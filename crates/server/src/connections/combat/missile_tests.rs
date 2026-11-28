@@ -13,7 +13,7 @@ use super::tests::{received, run};
 use crate::connections::tests::TestClient;
 
 /// A player in a castle with a dwarf four cells east.
-fn four_cells_off() -> (TestClient, Id) {
+pub(super) fn four_cells_off() -> (TestClient, Id) {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevEnterSite {
         kind: PoiKind::Castle,

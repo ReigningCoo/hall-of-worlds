@@ -13,7 +13,7 @@ Today's Heal becomes two spells: **Heal** (a Heal step alone, on yourself) and *
   - **a where step:** one or more wheres in order, each with a count (Missile ×2, or Missile then Surround merged), plus, in the first step only, filters (below); or
   - **an effect step:** one or more effects with counts, read in order (so Void knows what comes after it).
 - **A spell with no where before its first effect step** happens on the caster.
-- **Steps resolve one at a time, about a second apart.** A missile's flight is its own delay: the next step starts when it lands.
+- **Steps resolve one at a time.** The effects after a where land on the same tick as it (owner, 2026-11-28: a fireball's harm came a second after its burst); only after an effect step does the next where wait, a second at Magic 0% down to half a second at 100% (`spell::step_millis`), and the wind-up quickens alike (`cast_wind_up`). A missile's flight is its own delay: the next step starts when it lands.
 - **What a step hits becomes the target of the next step.** The next where starts from each hit, facing away from where it came from, and follows the creature hit if it moves. If nothing was hit, the next where starts from the spot itself.
 - Only the first where can make use of the caster's target. Later ones start from the earlier step's hits.
 
@@ -26,7 +26,7 @@ So:
 | Touch → Missile → Fire | A missile flies on in the direction you face, burning what it hits |
 | Missile → Surround → Fire | Fire round whoever the missile hits, but not them |
 | Surround → Missile → Fire | 8 missiles fly outward from round you |
-| Missile → Heal → Surround → Fire | Heals the target, then a second later burns everything round them |
+| Missile → Heal → Surround → Fire | Heals the target, then a step later burns everything round them |
 
 ## Wheres
 

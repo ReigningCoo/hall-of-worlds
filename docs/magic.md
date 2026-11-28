@@ -18,7 +18,7 @@ Magic sits on the action bar from the start; if you take it off, the Spells tab 
 
 ## Steps
 
-A spell is a row of up to ten steps, cast one after another, about a second apart.
+A spell is a row of up to ten steps, cast one after another. What a where carries lands on whatever it hits at once; after an effect, the next where comes a second later, half a second once you are a master of Magic, and the wind-up before a spell quickens the same way.
 
 - A **where** step says where the spell happens: one or more of the wheres below.
 - An **effect** step says what it does there: one or more of the effects below, read in order.

@@ -28,3 +28,25 @@ fn spells_leave_the_caster_and_friends_one_health() {
     assert_eq!(spared_harm(harm, health, Side::Enemy), harm);
     assert_eq!(spared_harm(harm, Points::whole(1), Side::Friend), Points(0));
 }
+
+#[test]
+fn casting_quickens_with_magic_from_a_second_to_half() {
+    use crate::skill::{SkillId, Skills, practice_for};
+    let magic = SkillId::find("magic").unwrap();
+    let at = |percent: u32| {
+        let mut skills = Skills::default();
+        skills.practise(magic, practice_for(percent));
+        skills
+    };
+    assert_eq!(step_millis(None), 1000);
+    assert_eq!(step_millis(Some(&Skills::default())), 1000);
+    assert_eq!(step_millis(Some(&at(50))), 750);
+    assert_eq!(step_millis(Some(&at(100))), 500);
+    assert_eq!(cast_wind_up(None), CAST_WIND_UP);
+    assert_eq!(
+        cast_wind_up(Some(&at(100))),
+        CAST_WIND_UP - CAST_WIND_UP / 2
+    );
+    let half = cast_wind_up(Some(&at(50)));
+    assert!(half < CAST_WIND_UP && half > CAST_WIND_UP / 2);
+}

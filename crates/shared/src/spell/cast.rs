@@ -1,19 +1,48 @@
 //! Casting's timing and Heal as an effect (magic plan PR 5): the wind-up
-//! before the first step, a second between steps, and how much a Heal step
-//! restores. The server casts by these; the client shows the wait by them.
+//! before the first step, the time between steps, and how much a Heal step
+//! restores. Both quicken with the caster's Magic (owner, 2026-11-28): a
+//! second between steps at 0%, half a second at 100%, the wind-up alike.
+//! The server casts by these and tells the client the wind-up it waits.
 
 use crate::magic::{HEAL_COST, heal_amount};
-use crate::skill::Skills;
+use crate::skill::{SkillId, Skills, VALUE_SCALE};
 use crate::vitals::Points;
 
 /// Energy a cast costs, as the Heal ability did: a second at normal speed.
 pub const CAST_COST: u32 = HEAL_COST;
 
-/// The wind-up before the first step lands: half of it.
+/// The wind-up before the first step lands at Magic 0%: half the cost.
 pub const CAST_WIND_UP: u32 = CAST_COST / 2;
 
-/// Real milliseconds between one step and the next (a first guess).
+/// Real milliseconds between one step and the next at Magic 0%.
 pub const STEP_MILLIS: u64 = 1000;
+
+/// Magic's own value at or past 100%, in hundredths of a percent.
+const FULL_MAGIC: u64 = 100 * VALUE_SCALE as u64;
+
+/// The `magic` node's own value (the one `unlocked_wheres` reads), in
+/// hundredths of a percent, at most 100%; 0 for a creature without skills.
+fn magic_value(skills: Option<&Skills>) -> u64 {
+    let Some(skills) = skills else { return 0 };
+    let magic = SkillId::find("magic").expect("the skill tree has Magic");
+    u64::from(skills.value(magic)).min(FULL_MAGIC)
+}
+
+/// `slowest` shortened by up to half as Magic goes from 0% to 100%.
+fn quickened(slowest: u64, skills: Option<&Skills>) -> u64 {
+    slowest - slowest / 2 * magic_value(skills) / FULL_MAGIC
+}
+
+/// Real milliseconds from one step to the next after an effect step:
+/// `STEP_MILLIS` at Magic 0%, half that at 100%.
+pub fn step_millis(skills: Option<&Skills>) -> u64 {
+    quickened(STEP_MILLIS, skills)
+}
+
+/// The wind-up's energy: `CAST_WIND_UP` at Magic 0%, half that at 100%.
+pub fn cast_wind_up(skills: Option<&Skills>) -> u32 {
+    quickened(u64::from(CAST_WIND_UP), skills) as u32
+}
 
 /// What `count` Heals restore, by the caster's Healing: today's line
 /// (`magic::heal_amount`) each, as casting it that many times.

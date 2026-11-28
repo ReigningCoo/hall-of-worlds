@@ -1,13 +1,15 @@
 //! Once every client has had its turn: each spell's step that is due
-//! resolves, then the next is due a second later (`spell::STEP_MILLIS`), or,
-//! after a missile step, as soon as its missiles have landed. The first step
-//! lands as the Mana is paid, or fizzles.
+//! resolves. What follows a where (its merged wheres, the effects it
+//! carries) goes on in the same tick, so harm and deaths come with the
+//! burst; after a missile step, as its missiles land. Only after an effect
+//! step does the next wait, `spell::step_millis` by the caster's Magic. The
+//! first step lands as the Mana is paid, or fizzles.
 
 use bevy::prelude::*;
 use shared::magic::PRACTICE_PER_CAST;
 use shared::protocol::{Landed, ServerMessage, SpellNews};
 use shared::skill::SkillId;
-use shared::spell::{Look, STEP_MILLIS, Step, Where, acts_on_place, spell_cost};
+use shared::spell::{Look, Step, Where, acts_on_place, spell_cost, step_millis};
 use shared::vitals::Vital;
 
 use super::super::Client;
@@ -27,34 +29,51 @@ pub(in crate::connections) fn run_casts(clients: &mut [Client], worlds: &mut Ser
     }
 }
 
-/// Resolves client `i`'s step if it is due on `world`, its world, or flies
-/// its missiles on.
+/// Resolves client `i`'s steps that are due on `world`, its world, or flies
+/// its missiles on: everything due this tick, so a where's effects land with
+/// it.
 pub(in crate::connections) fn run_due(clients: &mut [Client], i: usize, world: &mut ServerWorld) {
+    // Each pass resolves a where or a step; a spell has at most
+    // `MAX_STEPS` × `MAX_WHERES` of them.
+    for _ in 0..PASSES {
+        if !run_once(clients, i, world) {
+            return;
+        }
+    }
+}
+
+/// More than any spell's wheres and steps.
+const PASSES: usize = shared::spell::MAX_STEPS * (shared::spell::MAX_WHERES + 1);
+
+/// One pass of `run_due`. Whether something more may be due this tick.
+fn run_once(clients: &mut [Client], i: usize, world: &mut ServerWorld) -> bool {
     let tick = world.action_clock.ticks();
     let Some(cast) = clients[i].casting.running.as_ref() else {
-        return;
+        return false;
     };
     let flying = !cast.flying.is_empty();
     if clients[i].gone || !(flying || cast.due <= tick) {
-        return;
+        return false;
     }
     let Some(mut cast) = clients[i].casting.running.take() else {
-        return;
+        return false;
     };
     let Some(present) = present(clients, i, world, cast.place) else {
         debug!("A spell stopped: its caster left the level");
-        return;
+        return false;
     };
     if flying {
-        if let Some(aimed) = fly(clients, &mut cast, &present, tick) {
-            // The next step starts as the last missile lands.
-            finish_where(&mut clients[i], cast, aimed, tick, 0);
-        } else {
+        let Some(aimed) = fly(clients, &mut cast, &present, tick) else {
             clients[i].casting.running = Some(cast);
-        }
-        return;
+            return false;
+        };
+        // The next step starts as the last missile lands.
+        finish_where(&mut clients[i], cast, aimed, tick);
+        return true;
     }
     run_step(clients, i, world, cast, &present);
+    // A missile just launched flies from the next tick.
+    (clients[i].casting.running.as_ref()).is_some_and(|cast| cast.flying.is_empty())
 }
 
 /// Resolves client `i`'s next step, ending the spell after its last or when
@@ -93,7 +112,7 @@ fn run_step(
                         );
                     }
                 }
-                finish_where(&mut clients[i], cast, aimed, tick, STEP_TICKS);
+                finish_where(&mut clients[i], cast, aimed, tick);
                 return;
             }
             let paths = missile_paths(&cast, (place, present, level), heading);
@@ -103,7 +122,7 @@ fn run_step(
                 if cast.part == 0 {
                     fizzle(&mut clients[i], cast.toward);
                 } else {
-                    finish_where(&mut clients[i], cast, Vec::new(), tick, STEP_TICKS);
+                    finish_where(&mut clients[i], cast, Vec::new(), tick);
                 }
                 return;
             }
@@ -145,23 +164,20 @@ fn run_step(
         let skills = cast.forms.iter().copied().chain(skills);
         practise(&mut clients[i], skills, tick);
     }
-    next_step(&mut clients[i], cast, tick + STEP_TICKS);
+    let after = step_ticks(&clients[i]);
+    next_step(&mut clients[i], cast, tick + after);
 }
 
-/// Action ticks between steps (`spell::STEP_MILLIS`).
-const STEP_TICKS: u64 = STEP_MILLIS * TICKS_PER_SECOND as u64 / 1000;
+/// Action ticks from an effect step to the next (`spell::step_millis`).
+fn step_ticks(client: &Client) -> u64 {
+    step_millis(Some(&client.sheet.skills)) * TICKS_PER_SECOND as u64 / 1000
+}
 
 /// A where has hit `aimed`. A merged where follows from those hits on the
-/// next tick; after a step's last where, everything its wheres hit is the
-/// next step's targets, due `after` ticks on. A first step that hit nobody,
-/// or without the Mana as it lands, fizzles.
-fn finish_where(
-    client: &mut Client,
-    mut cast: super::Cast,
-    aimed: Vec<Aimed>,
-    tick: u64,
-    after: u64,
-) {
+/// same tick; after a step's last where, everything its wheres hit is the
+/// next step's targets, due at once. A first step that hit nobody, or
+/// without the Mana as it lands, fizzles.
+fn finish_where(client: &mut Client, mut cast: super::Cast, aimed: Vec<Aimed>, tick: u64) {
     let Some(Step::Where(step)) = cast.spell.steps.get(cast.next) else {
         return;
     };
@@ -192,7 +208,7 @@ fn finish_where(
         return;
     }
     cast.aimed = all;
-    next_step(client, cast, tick + after);
+    next_step(client, cast, tick);
 }
 
 /// On to the next step, due at `due`, if there is one.

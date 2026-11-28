@@ -1,8 +1,10 @@
 //! A player casting a spell from their spellbook (magic plan PR 5), or a
 //! design from the spell design panel: asked for with `SpellbookAsk::Cast`
-//! or `CastDesign`, checked alike, wound up as the Magic ability, then its
-//! steps resolve about a second apart once every client has had its turn
-//! (`cast/run.rs`), a missile step's once its missiles land (`cast/flight.rs`).
+//! or `CastDesign`, checked alike, wound up as the Magic ability (quicker
+//! with Magic, `spell::cast_wind_up`), then its steps resolve once every
+//! client has had its turn (`cast/run.rs`): the steps after a where on the
+//! same tick, a missile's once its missiles land (`cast/flight.rs`), and a
+//! where after an effect step `spell::step_millis` later.
 //! A first step that hits nobody fizzles, costing only the time; otherwise
 //! the Mana is paid all at once as it lands.
 
@@ -27,7 +29,7 @@ use shared::facing::Heading;
 use shared::id::Id;
 use shared::protocol::ServerMessage;
 use shared::skill::SkillId;
-use shared::spell::{CAST_COST, CAST_WIND_UP, Spell, SpellKey, spell_cost};
+use shared::spell::{CAST_COST, Spell, SpellKey, cast_wind_up, spell_cost};
 use shared::spot::Spot;
 use shared::vitals::Vital;
 
@@ -160,7 +162,8 @@ pub(super) fn start_cast(
     if let Some(at) = at {
         crate::entities::make_noise(world, place, shared::noise::Source::Spell, at);
     }
-    let lands_in = ticks_for(CAST_WIND_UP, client.speed);
+    let wind_up = cast_wind_up(Some(&client.sheet.skills));
+    let lands_in = ticks_for(wind_up, client.speed);
     client.fight.pending = Some(Pending {
         target: target.unwrap_or(me),
         act: Act::Cast,
