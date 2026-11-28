@@ -93,6 +93,7 @@ mod scroll;
 mod setting_look;
 mod sheet;
 mod spawn;
+mod warm_up;
 
 use batch::Batch;
 use copy::{PageCopies, copy_pictures, extract_copies};
@@ -145,10 +146,17 @@ impl Plugin for ItemArtPlugin {
             .init_resource::<CreatureModels>()
             .init_resource::<StillCompiling>()
             .init_resource::<PageCopies>()
-            .add_systems(Startup, samples::warm_up)
+            .init_resource::<warm_up::WarmUp>()
+            .add_systems(Startup, warm_up::plan_warm_up)
             .add_systems(
                 PostUpdate,
-                (follow_interface_scale, fill_pictures, draw_pictures).chain(),
+                (
+                    follow_interface_scale,
+                    warm_up::warm_up_next,
+                    fill_pictures,
+                    draw_pictures,
+                )
+                    .chain(),
             );
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
         debug_api::add(app);
