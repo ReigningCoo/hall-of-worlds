@@ -96,9 +96,9 @@ function between(from, to) {
 }
 
 /// The game's marks from `main` on, in the order they were reached (which
-/// differs between browsers and builds): how-main, the plugin groups added
-/// (how-bevy-plugins, how-plugins-1 to 4, how-app-built), main returning
-/// (how-wasm-ready), every plugin's finish and cleanup (how-finish-start,
+/// differs between browsers and builds): how-main, main returning
+/// (how-wasm-ready), the app's build steps between the browser's turns
+/// (how-bevy-1 to 5, how-bevy-plugins, how-plugins-0 to 4, how-app-built), every plugin's finish and cleanup (how-finish-start,
 /// how-finish-done, how-cleanup-done), Startup (how-startup-start,
 /// how-startup-done), how-first-frame, how-first-render and
 /// how-page-screen-removed.

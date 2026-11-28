@@ -52,6 +52,12 @@ winit = { version = "0.30", default-features = false }
 # what they are (`XmlHttpRequest`), and the music's own Web Audio output.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2"
+# Building the app in steps, handing the page its thread back between them
+# (MIT/Apache-2.0; already in the build through Bevy).
+wasm-bindgen-futures = "0.4"
+# A handle to the page's canvas for the renderer before the window is made
+# (MIT/Apache-2.0/Zlib; the version Bevy already uses).
+raw-window-handle = "0.6"
 js-sys = "0.3"
 web-sys = { version = "0.3", features = [
     "AudioBuffer",
