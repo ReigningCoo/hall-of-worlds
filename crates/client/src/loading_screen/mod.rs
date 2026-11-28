@@ -13,16 +13,22 @@ use crate::common::{
     ServerStatus, Session, TouchGesture, interface_area,
 };
 
+mod bevy_pieces;
+mod build_steps;
 mod frames;
 mod marks;
 #[cfg(target_arch = "wasm32")]
 mod page;
+#[cfg(target_arch = "wasm32")]
+mod page_canvas;
 mod screen;
 #[cfg(any(target_arch = "wasm32", test))]
 mod stage;
 mod takes_input;
 use crate::dom::DomInput;
 use crate::dom::{Dom, DrawObjects};
+pub use bevy_pieces::{BevySettings, bevy_steps};
+pub use build_steps::{Step, build_in_steps};
 use frames::keep_frame_rate;
 pub use marks::StartupMarks;
 #[cfg(target_arch = "wasm32")]
