@@ -96,6 +96,8 @@ impl Plugin for DomPlugin {
             .init_resource::<later::StartupDocumentsLater>()
             .init_resource::<later::Pace>()
             .add_systems(PostStartup, later::leave_for_later)
+            .add_systems(First, later::begin_work)
+            .add_systems(Last, later::end_work)
             .insert_resource(Theme::parchment())
             .init_resource::<Pictures>()
             // (`common` makes it too: here for an `object`'s items wherever

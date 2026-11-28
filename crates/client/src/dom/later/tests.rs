@@ -46,9 +46,9 @@ fn startup_documents_wait_and_changes_to_them_wait_too() {
 
 #[test]
 fn quick_frames_build_more_and_slow_ones_fewer() {
-    assert_eq!(Pace(1).after(0.01), 2);
-    assert_eq!(Pace(16).after(0.01), 16);
-    assert_eq!(Pace(4).after(0.05), 4);
-    assert_eq!(Pace(4).after(0.2), 2);
-    assert_eq!(Pace(1).after(0.2), 1);
+    assert_eq!(Pace::after(1, 0.01), 2);
+    assert_eq!(Pace::after(16, 0.01), 16);
+    assert_eq!(Pace::after(4, 0.05), 4);
+    assert_eq!(Pace::after(4, 0.2), 2);
+    assert_eq!(Pace::after(1, 0.2), 1);
 }
