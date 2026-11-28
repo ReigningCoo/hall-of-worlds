@@ -8,7 +8,7 @@ use super::{
     TITLE_SHADOW, Title, title_font_size,
 };
 use crate::common::{Session, interface_area};
-use crate::dom::{Template, document};
+use crate::dom::{BuildAtOnce, Template, document};
 use crate::html;
 use crate::widgets::{UiId, layer_z};
 
@@ -39,7 +39,13 @@ pub(super) fn spawn_screen(mut commands: Commands) {
     // Above everything but the full-screen layers, so the system menu can be
     // the startup menu over it.
     let over = GlobalZIndex(layer_z(0) - 1);
-    let screen = (LoadingScreen, BackgroundColor(BACKGROUND), over);
+    // The one document the first frame shows: the others wait (`dom`).
+    let screen = (
+        LoadingScreen,
+        BuildAtOnce,
+        BackgroundColor(BACKGROUND),
+        over,
+    );
     commands.spawn((screen, document(&LOADING))).insert(fills);
 }
 

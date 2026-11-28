@@ -79,3 +79,27 @@ Bevy's plugins on the web, split by probes after some of them (temporary, not co
 | `main` to the page's screen removed | 3.4–4.0 s | 3.1–4.7 s |
 
 The breaks cost about 10–25 ms each in this browser (12 of them, plus the renderer's adapter and device now made between them rather than after `App::run`); loads vary more than that difference, so the total is about the same. Still to see: the owner's cold load in Chrome with the screen on, that "Starting..." shows and the stripe keeps moving.
+
+**Unthrottled, after PRs 2 and 3 (master f989c036):** the same release web build with a temporary change (not committed) logging 5,000 frames and telling the 10 longest, loaded in the app's built-in browser with the pane visible, so frames weren't throttled. Frame times are wall / drawing, ms:
+
+| Load | Page screen gone after first render | Worst warm-up frame (startup menu) | Entering the game (Play to welcome) |
+| --- | --- | --- | --- |
+| First load of the build (cold shader cache) | 1,525 | 7,164 / 6,192 and 6,592 / 5,645 (2 pipelines each) | 16,879 / 16,026 (13 pipelines), then 4,958 / 4,437 (8) |
+| Reload (warm) | 1,398 | 1,109 / 356 (2 pipelines) | (a new character, cold: as above) |
+| Reload again (warm) | about the same | 1,006 / 152 | 3,006 / 1,294 (13), then 2,006 / 329 (10) |
+
+Frame 0 was still 1.7–2.4 s (update 840–940, drawing 550–940, 1 pipeline): the screens built on `Startup`, PR 4's target. With a warm cache every loading frame draws in under 1 s, the warm-up's in 150–360 ms, and entering the game takes about 5 s. With a cold shader cache (a new build, or a browser that has never run it) the PBR shaders are very slow to compile, about 3 s a pipeline for the item pictures and 1.2 s for the scene's, each once: PR 2 moved them, so the item pictures' now freeze the startup menu for about 6 s twice and the scene's freeze "Connecting..." for about 21 s after Play (before, about 13 of them froze the page's screen in frame 1). Possible follow-ups, the owner's choice: the warm-up after Play (behind "Connecting..."), the item pictures drawn with the scene's shader set-up so they share programs, or `KHR_parallel_shader_compile` (wgpu's WebGL backend doesn't seem to use it).
+
+**After web start-up PR 4 (screens built a few a frame; adopted):** every document spawned on `Startup` but the loading screen waits (`dom::BuildLater`) and is built in the order spawned from frame 1, one a frame at first, doubling after frames whose own work was quick and halving after slow ones (`dom/later.rs`; the work from `First` to `Last`, not wall time: going by wall time, a hidden page at a frame a second built one a second and stayed on `Starting` for 32 s); changes by id to one not yet built wait for it; `Starting` lasts until none wait, with the startup menu hidden meanwhile. 32 documents wait. Native release, startup menu, update time from `First` to `Last` (temporary timing, not committed), two runs each:
+
+| Frame | Before (all at once) | After |
+| --- | --- | --- |
+| 0 | 98–100 ms | 81 ms |
+| 1 | 41 ms | 12–14 ms |
+| 2 | 28–30 ms | 7–8 ms |
+| 3 to 8 | 4–8 ms | 5–31 ms (16 documents a frame once quick) |
+| `Connecting` from | frame 3 (0.60 s) | frame 9–10 (0.83 s) |
+
+So about 65 ms of building leaves frames 0 to 2, at the cost of the startup menu coming about 0.2 s later natively (frames are cheap there; in a browser each frame builds one or two). At the web's 10–20 times, about 0.7–1.3 s out of the first three frames. What is left of frame 0 is mostly something else: Bevy building the `Update` schedule's graph on its first run, measured natively by initialising the schedules in `PreStartup` (temporary): `Update` 59 ms, `PostUpdate` 11, `PreUpdate` 5, after which frame 0's update was 20 ms. That is probably most of the web's 840–940 ms frame 0 update; a possible follow-up is initialising the schedules in a step of their own (`loading_screen::build_in_steps`) before the first frame.
+
+Web, release build, the app's built-in browser with the pane hidden (a frame every 1–2 s, so wall times useless; the game's own work in a frame holds), five loads over two builds: frame 0's update 424–1,153 ms (master unthrottled 840–940; PR 1's loads 390–740), and no other loading frame's update over 33 ms (master's frame 1: 220–420); `Starting` over by frame 7. The loads vary too much in this browser to put a figure on frame 0; most of what is left there is the schedules' build above. Still to see: the owner's cold load in Chrome with the screen on.

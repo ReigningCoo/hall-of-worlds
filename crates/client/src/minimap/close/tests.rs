@@ -36,6 +36,8 @@ fn app() -> App {
             full_marks: Handle::default(),
         })
         .init_resource::<FullMap>()
+        // Built in the first frame, even though spawned before it.
+        .insert_resource(crate::dom::StartupDocumentsLater(false))
         .add_systems(Update, (bind_maps, close_on_button).chain());
     app.world_mut().spawn(document(&FULL_MAP));
     app.update();

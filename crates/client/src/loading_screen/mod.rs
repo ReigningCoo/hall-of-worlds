@@ -26,7 +26,7 @@ mod screen;
 mod stage;
 mod takes_input;
 use crate::dom::DomInput;
-use crate::dom::{Dom, DrawObjects};
+use crate::dom::{BuildLater, Dom, DrawObjects};
 pub use bevy_pieces::{BevySettings, bevy_steps};
 pub use build_steps::{Step, build_in_steps};
 use frames::keep_frame_rate;
@@ -120,10 +120,11 @@ struct Title;
 #[derive(Component)]
 struct BarText;
 
-/// The next step: `frames` is how many frames have been run, `settled` how many
-/// of them in a row the client has spent welcomed.
-fn next_step(step: LoadingStep, frames: u32, settled: u32) -> LoadingStep {
-    if step == LoadingStep::Starting && frames < FRAMES_TO_DRAW {
+/// The next step: `frames` is how many frames have been run, `building`
+/// whether screens are still waiting to be built (`dom::BuildLater`),
+/// `settled` how many frames in a row the client has spent welcomed.
+fn next_step(step: LoadingStep, frames: u32, building: bool, settled: u32) -> LoadingStep {
+    if step == LoadingStep::Starting && (frames < FRAMES_TO_DRAW || building) {
         LoadingStep::Starting
     } else if settled > FRAMES_TO_SETTLE {
         LoadingStep::Ready
@@ -172,12 +173,14 @@ fn update_step(
     status: Res<ServerStatus>,
     view: Res<State<GameView>>,
     hold: Res<HoldLoadingScreen>,
+    building: Query<(), With<BuildLater>>,
     mut step: ResMut<LoadingStep>,
     mut settled: Local<u32>,
 ) {
     let welcomed = status.is_connected() && *view.get() != GameView::Connecting && !hold.0;
     *settled = if welcomed { *settled + 1 } else { 0 };
-    step.set_if_neq(next_step(*step, frames.0, *settled));
+    let building = !building.is_empty();
+    step.set_if_neq(next_step(*step, frames.0, building, *settled));
 }
 
 #[allow(clippy::too_many_arguments)]

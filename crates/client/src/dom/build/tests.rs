@@ -31,7 +31,9 @@ pub(crate) fn app() -> App {
         .add_message::<ChooseTab>()
         .add_message::<ColourChosen>()
         .add_message::<KeyChosen>()
-        .init_resource::<TextFocus>();
+        .init_resource::<TextFocus>()
+        // Built in the first frame, even when spawned before it.
+        .insert_resource(crate::dom::StartupDocumentsLater(false));
     app
 }
 

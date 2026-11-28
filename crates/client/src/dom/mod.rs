@@ -15,6 +15,7 @@ mod error;
 mod help_mark;
 mod hold;
 mod input;
+mod later;
 mod layout;
 mod markup;
 mod object_ability;
@@ -43,6 +44,9 @@ pub use hold::{Dropped, Hand, HeldItem, HeldObject, HeldOver, HeldThing, HeldWha
 pub use input::Hit;
 #[cfg(test)]
 pub use input::find_now;
+#[cfg(test)]
+pub(crate) use later::StartupDocumentsLater;
+pub use later::{BuildAtOnce, BuildLater};
 pub use object_ability::{
     AbilityCell, AbilityGridShown, AbilityMarks, AbilitySlotShown, AbilityThing, KnownAbilities,
     SlotPart,
@@ -88,6 +92,12 @@ pub struct DomPlugin;
 impl Plugin for DomPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<change::DomChange>()
+            .init_resource::<change::WaitingChanges>()
+            .init_resource::<later::StartupDocumentsLater>()
+            .init_resource::<later::Pace>()
+            .add_systems(PostStartup, later::leave_for_later)
+            .add_systems(First, later::begin_work)
+            .add_systems(Last, later::end_work)
             .insert_resource(Theme::parchment())
             .init_resource::<Pictures>()
             // (`common` makes it too: here for an `object`'s items wherever
@@ -112,6 +122,7 @@ impl Plugin for DomPlugin {
                     (
                         surfaces::clear_surfaces,
                         build::build_documents,
+                        later::build_later,
                         change::apply_changes,
                         surfaces::tidy_surfaces,
                     )

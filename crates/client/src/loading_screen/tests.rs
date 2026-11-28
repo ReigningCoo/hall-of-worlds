@@ -3,12 +3,17 @@ use super::*;
 #[test]
 fn starting_lasts_until_the_screen_has_been_drawn() {
     assert_eq!(
-        next_step(LoadingStep::Starting, 0, 0),
+        next_step(LoadingStep::Starting, 0, false, 0),
         LoadingStep::Starting
     );
     assert_eq!(
-        next_step(LoadingStep::Starting, FRAMES_TO_DRAW, 0),
+        next_step(LoadingStep::Starting, FRAMES_TO_DRAW, false, 0),
         LoadingStep::Connecting
+    );
+    // Not while screens are still to be built.
+    assert_eq!(
+        next_step(LoadingStep::Starting, FRAMES_TO_DRAW, true, 0),
+        LoadingStep::Starting
     );
 }
 
@@ -16,15 +21,15 @@ fn starting_lasts_until_the_screen_has_been_drawn() {
 fn ready_only_once_settled_and_gone_when_the_connection_is() {
     let many = 1000;
     assert_eq!(
-        next_step(LoadingStep::Connecting, many, FRAMES_TO_SETTLE),
+        next_step(LoadingStep::Connecting, many, false, FRAMES_TO_SETTLE),
         LoadingStep::Connecting
     );
     assert_eq!(
-        next_step(LoadingStep::Connecting, many, FRAMES_TO_SETTLE + 1),
+        next_step(LoadingStep::Connecting, many, false, FRAMES_TO_SETTLE + 1),
         LoadingStep::Ready
     );
     assert_eq!(
-        next_step(LoadingStep::Ready, many, 0),
+        next_step(LoadingStep::Ready, many, false, 0),
         LoadingStep::Connecting
     );
 }
