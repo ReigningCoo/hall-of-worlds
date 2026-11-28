@@ -9,7 +9,7 @@ mod apply;
 mod options;
 mod rows;
 
-pub(super) use apply::apply_changes;
+pub(super) use apply::{WaitingChanges, apply_changes};
 
 /// Something to change about the element with this id (`form/name`).
 #[derive(Message, Clone, Debug, PartialEq)]

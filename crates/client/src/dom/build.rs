@@ -168,55 +168,77 @@ impl Builder<'_, '_, '_> {
     }
 }
 
-/// Builds each new document from its template. One with something wrong in it
-/// is left empty, with the error in the log.
 /// A document to build: its root, its template, what it is in (if it is
 /// inside another's element) and which of several alike it is.
-type NewDocument = (
+pub(super) type NewDocument = (
     Entity,
     &'static Document,
     Option<&'static ChildOf>,
     Option<&'static DocumentOf>,
 );
 
+/// What building a document reads.
+#[derive(bevy::ecs::system::SystemParam)]
+pub(super) struct BuildWith<'w, 's> {
+    pub commands: Commands<'w, 's>,
+    theme: Res<'w, Theme>,
+    pictures: Res<'w, Pictures>,
+    assets: Res<'w, AssetServer>,
+    styles: Query<'w, 's, &'static TextStyle>,
+}
+
+/// Builds each new document from its template, but those left for later
+/// (`later::BuildLater`, built a few a frame).
 pub(super) fn build_documents(
-    mut commands: Commands,
-    theme: Res<Theme>,
-    pictures: Res<Pictures>,
-    assets: Res<AssetServer>,
-    new: Query<NewDocument, Added<Document>>,
-    styles: Query<&TextStyle>,
+    mut with: BuildWith,
+    new: Query<NewDocument, (Added<Document>, Without<super::later::BuildLater>)>,
 ) {
-    for (root, Document(template), parent, which) in &new {
-        match template.checked() {
-            Ok(nodes) => {
-                // Inside another document's element, it writes as that does.
-                let around = parent.and_then(|parent| styles.get(parent.parent()).ok());
-                let style = around.copied().unwrap_or(TextStyle {
-                    size: theme.text,
-                    colour: theme.colour,
-                    justify: Justify::Left,
-                    icons: false,
-                });
-                commands.entity(root).insert(style);
-                let mut builder = Builder {
-                    commands: &mut commands,
-                    theme: &theme,
-                    pictures: &pictures,
-                    assets: &assets,
-                };
-                let inside = Inside {
-                    style,
-                    index: None,
-                    document: root,
-                    footer: false,
-                    which: which.map(|DocumentOf(which)| *which),
-                };
-                builder.nodes(root, &nodes, inside);
-            }
-            Err(error) => error!("markup `{}`:{error}", template.name),
-        }
+    for document in &new {
+        build_document(&mut with, document);
     }
+}
+
+/// Builds one document from its template. One with something wrong in it is
+/// left empty, with the error in the log.
+pub(super) fn build_document(
+    with: &mut BuildWith,
+    (root, Document(template), parent, which): (
+        Entity,
+        &Document,
+        Option<&ChildOf>,
+        Option<&DocumentOf>,
+    ),
+) {
+    let nodes = match template.checked() {
+        Ok(nodes) => nodes,
+        Err(error) => {
+            error!("markup `{}`:{error}", template.name);
+            return;
+        }
+    };
+    // Inside another document's element, it writes as that does.
+    let around = parent.and_then(|parent| with.styles.get(parent.parent()).ok());
+    let style = around.copied().unwrap_or(TextStyle {
+        size: with.theme.text,
+        colour: with.theme.colour,
+        justify: Justify::Left,
+        icons: false,
+    });
+    with.commands.entity(root).insert(style);
+    let mut builder = Builder {
+        commands: &mut with.commands,
+        theme: &with.theme,
+        pictures: &with.pictures,
+        assets: &with.assets,
+    };
+    let inside = Inside {
+        style,
+        index: None,
+        document: root,
+        footer: false,
+        which: which.map(|DocumentOf(which)| *which),
+    };
+    builder.nodes(root, &nodes, inside);
 }
 
 #[cfg(test)]

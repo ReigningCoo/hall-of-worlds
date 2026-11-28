@@ -10,6 +10,7 @@ use super::options::{set_option_pictures, set_options, set_options_greyed};
 use super::rows::{are_rows, copy_rows};
 use super::{Change, DomChange};
 use crate::dom::build::{Builder, Inside, has_items};
+use crate::dom::later::BuildLater;
 use crate::dom::parts::{
     Bar, Control, ControlOf, DocumentOf, Element, SurfaceOf, TemplateBody, TextStyle, Words,
 };
@@ -22,8 +23,27 @@ pub(in crate::dom) fn apply_changes(world: &mut World) {
         .resource_mut::<Messages<DomChange>>()
         .drain()
         .collect();
-    for DomChange { id, change } in asked {
-        let Some(entity) = find(world, &id) else {
+    let kept = std::mem::take(&mut world.resource_mut::<WaitingChanges>().0);
+    let waiting = world
+        .query_filtered::<(), With<BuildLater>>()
+        .iter(world)
+        .next()
+        .is_some();
+    // Those kept go first, in order.
+    let mut still = Vec::new();
+    for DomChange { id, change } in kept.into_iter().chain(asked) {
+        // A change to an element of a document still waiting to be built
+        // waits too, and so does any after it to the same one.
+        let behind = still.iter().any(|kept: &DomChange| kept.id == id);
+        let found = match behind {
+            true => None,
+            false => find(world, &id),
+        };
+        if behind || (waiting && found.is_none()) {
+            still.push(DomChange { id, change });
+            continue;
+        }
+        let Some(entity) = found else {
             warn!("no element is `{id}`");
             continue;
         };
@@ -51,7 +71,12 @@ pub(in crate::dom) fn apply_changes(world: &mut World) {
         }
         world.flush();
     }
+    world.resource_mut::<WaitingChanges>().0 = still;
 }
+
+/// Changes to documents still waiting to be built (`later`), kept in order.
+#[derive(Resource, Default)]
+pub(in crate::dom) struct WaitingChanges(Vec<DomChange>);
 
 /// The element with this id, as written.
 fn find(world: &mut World, id: &str) -> Option<Entity> {

@@ -5,7 +5,7 @@ use bevy::window::PrimaryWindow;
 use shared::protocol::ClientMessage;
 
 use super::{GearButton, Layer, MenuButton, PausedText, SystemMenu};
-use crate::common::{GameView, Preferences, ServerClock, Session};
+use crate::common::{GameView, LoadingStep, Preferences, ServerClock, Session};
 use crate::connection::ToServer;
 use crate::dom::Dom;
 
@@ -23,10 +23,12 @@ pub(super) fn show_ended_page() {
     }
 }
 
-/// Shows what is open.
+/// Shows what is open: nothing while starting, until every screen is built
+/// (`dom::BuildLater`), so the startup menu comes whole.
 #[allow(clippy::type_complexity)]
 pub(super) fn show_menu(
     menu: Res<SystemMenu>,
+    step: Res<LoadingStep>,
     view: Res<State<GameView>>,
     clock: Res<ServerClock>,
     mut layers: Query<(&Layer, &mut Visibility)>,
@@ -41,7 +43,8 @@ pub(super) fn show_menu(
         }
     };
     for (layer, mut visibility) in &mut layers {
-        visibility.set_if_neq(shown_if(layer.0.contains(&menu)));
+        let open = layer.0.contains(&menu) && *step != LoadingStep::Starting;
+        visibility.set_if_neq(shown_if(open));
     }
     // (Not there until its markup is built.)
     if let Some(mut gear) = gear {
