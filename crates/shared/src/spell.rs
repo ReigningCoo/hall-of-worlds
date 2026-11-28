@@ -55,7 +55,7 @@ pub use book::{
     BookRefusal, BookSpell, LONGEST_NAME, MOST_SPELLS, Spellbook, heal_spell, healing_missile,
     tidy_name,
 };
-pub use cast::{CAST_COST, CAST_WIND_UP, STEP_MILLIS, heal_restores};
+pub use cast::{CAST_COST, CAST_WIND_UP, STEP_MILLIS, cast_wind_up, heal_restores, step_millis};
 pub use check::{DesignError, check, is_unlocked, unlocked_wheres};
 pub use combination::{COMBINATIONS, Combination, Mixture, Outcome, outcomes};
 pub use condition::{

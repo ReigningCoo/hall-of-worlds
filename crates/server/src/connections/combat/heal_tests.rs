@@ -165,7 +165,7 @@ fn a_first_step_hitting_nobody_fizzles_and_costs_nothing() {
 }
 
 #[test]
-fn steps_resolve_a_second_apart() {
+fn effect_steps_resolve_a_step_apart() {
     let (mut test, _) = beside(CreatureKind::Dwarf);
     // Healing at 64%: each Heal costs 1 Mana, so two steps cost 1 × 1.
     let healing = shared::magic::heal_skill();
@@ -189,11 +189,14 @@ fn steps_resolve_a_second_apart() {
             })
             .count()
     };
-    // The wind-up is half a second (10 ticks at normal speed).
-    run(&mut test, 12, false);
+    // Healing's practice flows up into Magic, quickening both waits.
+    let skills = Some(&test.client.sheet.skills);
+    let wind_up = crate::combat::ticks_for(shared::spell::cast_wind_up(skills), test.client.speed);
+    let step = shared::spell::step_millis(skills) * crate::TICKS_PER_SECOND as u64 / 1000;
+    run(&mut test, wind_up, false);
     assert_eq!(healed(&mut test), 1);
-    run(&mut test, 12, false);
+    run(&mut test, step - 1, false);
     assert_eq!(healed(&mut test), 0);
-    run(&mut test, 10, false);
+    run(&mut test, 1, false);
     assert_eq!(healed(&mut test), 1);
 }

@@ -302,6 +302,8 @@ mod campfire_tests;
 #[cfg(test)]
 mod cast_design_tests;
 #[cfg(test)]
+mod cast_timing_tests;
+#[cfg(test)]
 mod collect_water_tests;
 #[cfg(test)]
 mod cook_tests;
