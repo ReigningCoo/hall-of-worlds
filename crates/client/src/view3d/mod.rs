@@ -13,6 +13,7 @@ mod grid;
 mod light_clusters;
 mod place;
 mod render_scale;
+mod scene_shown;
 mod token;
 
 use bevy::prelude::*;
@@ -75,6 +76,7 @@ impl Plugin for View3dPlugin {
                     token::find_token_under_cursor.in_set(View3dSystems::Click),
                     anti_aliasing::apply_anti_aliasing,
                     render_scale::apply_render_scale,
+                    scene_shown::show_scene_when_welcomed,
                 ),
             )
             .add_systems(
@@ -141,6 +143,8 @@ fn spawn_camera(
         Tonemapping::None,
         // Dithering only works with tonemapping.
         DebandDither::Disabled,
+        // Nothing of the scene until welcomed (`scene_shown`).
+        scene_shown::layers_for(false),
     ));
 
     commands.insert_resource(TokenAssets::new(

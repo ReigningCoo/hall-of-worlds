@@ -1,8 +1,6 @@
 //! Looks of items as the server would make them, the same every time: for timing
-//! drawing, and for drawing a few while the game loads, so that the graphics card's
-//! programs are ready before the first panel full of pictures.
+//! drawing, and for the warm-up (`warm_up.rs`).
 
-use bevy::prelude::*;
 use shared::creature::Size;
 use shared::id::Id;
 use shared::item::{Item, ItemKind, Quality};
@@ -10,7 +8,7 @@ use shared::item_form::give_form;
 use std::collections::HashSet;
 use std::mem::discriminant;
 
-use super::{ItemPictures, Look, look_of};
+use super::{Look, look_of};
 
 /// Where the looks drawn while loading start, well away from those timed.
 const WARM_UP_FROM: u128 = 1 << 40;
@@ -44,14 +42,15 @@ pub(super) fn looks(first: u128, count: usize) -> Vec<Look> {
     looks
 }
 
-/// Asks for one picture of each kind of look (gem, ring, weapon, each place armour
-/// goes, ...), so their programs are compiled while the game is loading.
-pub(super) fn warm_up(mut pictures: ResMut<ItemPictures>, mut images: ResMut<Assets<Image>>) {
+/// One look of each kind (gem, ring, weapon, each place armour goes, ...) and a
+/// herb, with the pixels the inventory would ask for, for the warm-up.
+pub(super) fn warm_up_looks() -> Vec<(Look, u32)> {
     let mut kinds = HashSet::new();
+    let mut chosen = Vec::new();
     for look in looks(WARM_UP_FROM, 300) {
         if kinds.insert(discriminant(&look)) {
             let pixels = look.longest() as u32 * PIXELS_PER_CELL;
-            pictures.picture(look, pixels, &mut images);
+            chosen.push((look, pixels));
         }
     }
     // Herbs have no form to roll here, and are drawn from the herb table.
@@ -59,5 +58,15 @@ pub(super) fn warm_up(mut pictures: ResMut<ItemPictures>, mut images: ResMut<Ass
         herb: "roseroot".to_owned(),
         variant: 0,
     });
-    pictures.picture(herb, PIXELS_PER_CELL, &mut images);
+    chosen.push((herb, PIXELS_PER_CELL));
+    // A coin first: one plain material, so the pages' own programs (edges, copying)
+    // come without many of the models' at the same time.
+    if let Some(coin) = chosen
+        .iter()
+        .position(|(look, _)| matches!(look, Look::Coin(_)))
+    {
+        let first = chosen.remove(coin);
+        chosen.insert(0, first);
+    }
+    chosen
 }
