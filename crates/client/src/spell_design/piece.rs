@@ -4,9 +4,10 @@
 //! the three filters, round toggles above the steps (`toggles.rs`).
 
 use bevy::prelude::*;
+use shared::lang::Lang;
 use shared::sheet::Attribute;
 use shared::skill::Skills;
-use shared::spell::{Effect, Filters, Where};
+use shared::spell::{Effect, Filters, Where, effect_about};
 
 use super::words::unlock_words;
 use crate::craft_panel::{ToolLook, ToolShape};
@@ -155,10 +156,16 @@ impl Piece {
     }
 
     /// How it is drawn as a tool: pale when `locked`, its tip then saying
-    /// when it unlocks (a where, by `skills`).
-    pub(super) fn tool(self, locked: bool, skills: &Skills, assets: &AssetServer) -> ToolLook {
+    /// when it unlocks (a where, by `skills`); an effect's tip says what it
+    /// does and what it does after a Void (`spell::effect_about`).
+    pub(super) fn tool(
+        self,
+        locked: bool,
+        (skills, assets, lang): (&Skills, &AssetServer, &Lang),
+    ) -> ToolLook {
         let tip = match (self, locked) {
             (Self::Where(place), true) => format!("{} {}", self.tip(), unlock_words(place, skills)),
+            (Self::Effect(effect), _) => effect_about(effect, lang),
             _ => self.tip(),
         };
         ToolLook {

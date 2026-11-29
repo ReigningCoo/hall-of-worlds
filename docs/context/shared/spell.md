@@ -14,6 +14,7 @@ Designed spells' rules (magic plan PR 2, `docs/context/magic-system.md`): a spel
 - `spell/auto_cast.rs`: `Aim` (Helpful, Harmful, Neutral) per `Outcome::aim`, `AutoCast` (WhenLow, AtEnemy, ByHand), `auto_cast(spell)`.
 - `spell/check.rs`: `DesignError`, `check(spell, skills)`, `unlocked_wheres(skills)`, `is_unlocked`.
 - `spell/cost.rs`: `effect_cost`, `effect_step_cost`, `where_part_cost`, `where_step_cost`, `step_cost`, `spell_cost` (a `vitals::Points`), `EFFECT_BASE`, `LEAST`, `FORM_SAVING`.
+- `spell/about.rs` (crafting panels plan PR 5): `effect_about(effect, lang)`: an effect's tip for the Magic panel, what it does and, after a Void, its reversed part's noun (`spell.ftl`) and what that does (`craft.ftl`), both from `Part` as casting reads them; Void's own line, and "Void has no effect on it" for a part that reverses to itself. Tests in `spell/about_tests.rs`.
 - `spell/name.rs`: `auto_name(spell, lang)`, worded by `lang/en/spell.ftl`.
 - `spell/hit.rs`: `Side` (Caster, Friend, Enemy, Neutral: `allowed_by(filters)`: Friend and Enemy limit hits to theirs, Self limits nothing, the caster is never a friend; `same_as`), `Creature { body: combat::Body, side }`, `Origin { at, height, heading, creature }` (`from_creature`), `Hit { creature, at, height, heading }` (`origin()`: the next step's), `hit_anyone`.
 - `spell/toward.rs`: `Toward` (Creature, Spot, Ahead): what a where is aimed at.

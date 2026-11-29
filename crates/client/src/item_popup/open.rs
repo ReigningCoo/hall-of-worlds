@@ -2,6 +2,7 @@
 //! pointer is on the item, and replacing it with another item's.
 
 use bevy::prelude::*;
+use shared::alchemy::Known;
 use shared::id::Id;
 use shared::item::Item;
 
@@ -9,6 +10,7 @@ use super::fungus::fungus_words;
 use super::herb::herb_words;
 use super::keys::key_lines;
 use super::knowledge::knowledge_lines;
+use super::mixture::mixture_words;
 use super::needs::Viewer;
 use super::show::{ITEM_POPUP, KeyWords, fill};
 use crate::character::{CharacterSheet, WithBonuses};
@@ -147,7 +149,14 @@ pub(super) fn follow_pointed(
         name
     });
     let herb = herb_words(&pointed.item, &herbs.0, &sheet.0.herbs, &wording.0)
-        .or_else(|| fungus_words(&pointed.item, &sheet.0.fungi, &wording.0));
+        .or_else(|| fungus_words(&pointed.item, &sheet.0.fungi, &wording.0))
+        .or_else(|| {
+            let known = Known {
+                herbs: &sheet.0.herbs,
+                fungi: &sheet.0.fungi,
+            };
+            mixture_words(&pointed.item, known, &herbs.0, &wording.0)
+        });
     let name = herb.as_ref().map(|herb| herb.name.clone());
     // Staff with any debug tool see the item's id, to copy.
     let staff = role.powers.debug_tools().next().is_some();

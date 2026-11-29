@@ -154,10 +154,6 @@ item-turns-wild = { $days ->
 }
 item-at-once = { $amount } { $stat } at once
 
-## Ointment whose doses come to nothing on the skin (a quarter of each).
-
-item-too-weak = Too weak to do anything on the skin
-
 ## What food that doesn't suit the eater's kind does to them, before its line.
 
 item-poisons = Poisons other kinds: { $line }

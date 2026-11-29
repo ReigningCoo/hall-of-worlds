@@ -8,6 +8,7 @@
 use bevy::prelude::*;
 use shared::spell::{Filters, Step};
 
+use shared::lang::Lang;
 use shared::skill::Skills;
 
 use super::drag::{DesignAim, Dragging};
@@ -47,7 +48,7 @@ pub(super) fn draw_steps(
     row: &mut ChildSpawnerCommands,
     (steps, filters, unlocked): (&[Step], Filters, usize),
     aim: &DesignAim,
-    (skills, assets): (&Skills, &AssetServer),
+    (skills, assets, lang): (&Skills, &AssetServer, &Lang),
 ) {
     row.spawn(row_node()).with_children(|row| {
         let insert = aim.insert.filter(|_| aim.dragging.is_some());
@@ -88,7 +89,7 @@ pub(super) fn draw_steps(
                     inside.spawn(stack()).with_children(|stack| {
                         for (n, unit) in units(step).into_iter().enumerate() {
                             let marks = (EntryNode(at, n), id("entry", at * 100 + n));
-                            let look = unit.piece().tool(false, skills, assets);
+                            let look = unit.piece().tool(false, (skills, assets, lang));
                             spawn_tool(stack, look, false, marks);
                         }
                     });

@@ -22,6 +22,7 @@ mod pelican;
 mod plan;
 mod process;
 mod quality;
+mod recognise;
 mod retort;
 mod run;
 mod salt;
@@ -44,6 +45,7 @@ pub use pelican::{CIRCULATION_PERCENT, circulated_quality, worked_quality};
 pub use plan::{Planned, Product, plan};
 pub use process::{Form, Process, RETORT_UNITS, Refused, Solvent, Step, Stored};
 pub use quality::{LUCKY_ONCE, LUCKY_TWICE, least_quality, luck_steps, moved, skill_steps};
+pub use recognise::{recognises, seen_on_item};
 pub use run::{HERB_PRACTICE, STEP_PRACTICE, learn_sub_skills, run_seconds, run_ticks};
 pub use salt::{SALT_GRAMS, new_salt};
 pub use skills::AlchemySkills;
@@ -60,6 +62,8 @@ mod fungus_tests;
 mod order_tests;
 #[cfg(test)]
 mod pelican_tests;
+#[cfg(test)]
+mod recognise_tests;
 #[cfg(test)]
 mod solid_tests;
 #[cfg(test)]

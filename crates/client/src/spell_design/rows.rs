@@ -5,6 +5,7 @@
 //! changes.
 
 use bevy::prelude::*;
+use shared::lang::Lang;
 use shared::skill::{SkillId, Skills};
 use shared::spell::{Effect, Step, Where, unlocked_wheres};
 
@@ -15,6 +16,7 @@ use super::piece::{Piece, capitalised};
 use super::steps::draw_steps;
 use super::toggles::draw_toggles;
 use crate::character::CharacterSheet;
+use crate::common::Wording;
 use crate::craft_panel::spawn_tool;
 
 /// The top canvas.
@@ -65,7 +67,12 @@ pub(super) fn effect_sections() -> Vec<(String, Vec<Effect>)> {
 #[allow(clippy::too_many_arguments)]
 pub(super) fn draw_rows(
     draft: Res<Draft>,
-    (sheet, aim, assets): (Res<CharacterSheet>, Res<DesignAim>, Res<AssetServer>),
+    (sheet, aim, assets, wording): (
+        Res<CharacterSheet>,
+        Res<DesignAim>,
+        Res<AssetServer>,
+        Res<Wording>,
+    ),
     top: Query<Entity, With<PiecesRow>>,
     filters: Query<Entity, With<FiltersRow>>,
     steps: Query<Entity, With<StepsRow>>,
@@ -84,10 +91,10 @@ pub(super) fn draw_rows(
             row.spawn(column()).with_children(|lines| {
                 let wheres = Where::ALL.into_iter().enumerate();
                 let wheres = wheres.map(|(at, place)| (Piece::Where(place), at >= unlocked));
-                line(lines, "Where", wheres, (skills, &assets));
+                line(lines, "Where", wheres, (skills, &assets, &wording.0));
                 for (heading, effects) in effect_sections() {
                     let effects = effects.into_iter().map(|e| (Piece::Effect(e), false));
-                    line(lines, &heading, effects, (skills, &assets));
+                    line(lines, &heading, effects, (skills, &assets, &wording.0));
                 }
             });
         });
@@ -106,7 +113,7 @@ pub(super) fn draw_rows(
                 row,
                 (&draft.steps, draft.filters, unlocked),
                 &aim,
-                (skills, &assets),
+                (skills, &assets, &wording.0),
             );
         });
     }
@@ -117,14 +124,19 @@ fn line(
     lines: &mut ChildSpawnerCommands,
     heading: &str,
     pieces: impl Iterator<Item = (Piece, bool)>,
-    (skills, assets): (&Skills, &AssetServer),
+    (skills, assets, lang): (&Skills, &AssetServer, &Lang),
 ) {
     lines.spawn(row_node()).with_children(|line| {
         spawn_words(line, heading, Some(HEADING));
         for (piece, locked) in pieces {
             let (name, at) = piece.id();
             let marks = (PieceNode(piece, locked), id(name, at));
-            spawn_tool(line, piece.tool(locked, skills, assets), false, marks);
+            spawn_tool(
+                line,
+                piece.tool(locked, (skills, assets, lang)),
+                false,
+                marks,
+            );
         }
     });
 }
