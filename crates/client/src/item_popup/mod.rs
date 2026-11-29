@@ -1,5 +1,6 @@
 //! Item popups: resting the pointer (or a finger) on an item anywhere it is
 //! drawn opens a `hover` popup (`dom`) with its name in its quality's colour,
+//! a weapon's damage and its cut, stab and blunt split (`shared::combat`),
 //! what it gives (`shared::bonus`, worded through `shared::lang`), its set's
 //! pieces and bonuses (`shared::item_set`), what it
 //! asks of its wearer (`shared::requirement`), what a key remembers, its weight,
@@ -25,6 +26,7 @@ mod set;
 mod show;
 mod size;
 mod value;
+mod weapon;
 mod words;
 mod yeast;
 

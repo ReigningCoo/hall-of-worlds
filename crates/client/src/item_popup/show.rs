@@ -1,5 +1,5 @@
 //! What an item's popup shows: its name in its quality's colour, its
-//! description if it has one, anything about where it is, a line for each
+//! description if it has one, a weapon's damage (`weapon.rs`), anything about where it is, a line for each
 //! bonus, a set item's set (`set.rs`), the size it was made in when not the
 //! viewer's, what it asks of its wearer (what the viewer falls short of as a
 //! warning), what a key remembers
@@ -14,6 +14,7 @@ use super::open::{FORM, ItemPopups};
 use super::set::{set_lines, show_set};
 use super::size::size_line;
 use super::value::{show_value, value_pieces};
+use super::weapon::weapon_lines;
 use super::words::bonus_lines;
 use crate::common::{NO_QUALITY_NAME, quality_colour};
 use crate::dom::{Dom, Template};
@@ -34,6 +35,7 @@ pub(super) static ITEM_POPUP: Template = html!(
   <popup id="box" hover>
     <canvas id="name" margin-right="20"/>
     <p id="about" max-width="300" hidden>.</p>
+    <p id="damage" max-width="300" hidden>.</p>
     <p id="notes" max-width="300" hidden>.</p>
     <p id="bonuses" max-width="300" hidden>.</p>
     <div id="set" class="tight" hidden/>
@@ -92,7 +94,7 @@ pub(super) fn fill(
     of: Id,
     pointed: &Pointed,
     at: Vec2,
-    (lang, viewer, yours, worn): (&Lang, Option<Viewer>, Size, &[Item]),
+    (lang, viewer, yours, worn, strength): (&Lang, Option<Viewer>, Size, &[Item], u16),
     (keys, herb, staff): (KeyWords, Option<HerbWords>, bool),
 ) {
     let form = UiId::of(FORM, of, "box").form();
@@ -104,6 +106,16 @@ pub(super) fn fill(
     let about = part.or_else(|| about(&pointed.item, lang));
     dom.set_flag(&id("about"), "hidden", about.is_none());
     dom.set_text(&id("about"), about.unwrap_or_default());
+    // A weapon's damage in the viewer's hands, and its split.
+    let damage = weapon_lines(&pointed.item, strength, lang);
+    dom.set_flag(&id("damage"), "hidden", damage.is_empty());
+    dom.set_text(
+        &id("damage"),
+        damage.join(
+            "
+",
+        ),
+    );
     let notes = &pointed.notes;
     dom.set_flag(&id("notes"), "hidden", notes.is_empty());
     dom.set_text(&id("notes"), notes.clone());

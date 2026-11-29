@@ -5,9 +5,11 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 ## Files
 
 - `crates/shared/src/combat/mod.rs`: re-exports.
-- `combat/weapon.rs`: `Weapon { family, grams, length_mm, quality, metal_tier }`, `UNARMED`, `of(item)` (blades only), `handling_grams`, `reach`, `is_edged`.
+- `combat/weapon.rs`: `Weapon { family, grams, length_mm, quality, metal_tier, skill, split }`, `UNARMED`, `of(item)` (blades only), `handling_grams`, `reach`, `is_edged`.
 - `combat/cost.rs`: `attack_cost`, `weapon_cost`, `agility_quickens`, `skill_percent`, `wind_up`, and their constants.
 - `combat/damage.rs`: the three stages (`blow`, `past_defence`, `through_armour`), `Blow` (all of them, `harm() -> Points`), `roll_blow`, `off_hand_share`, `quality_factor`, `metal_factor`, `weapon_base`, `strength_hits`.
+- `combat/split.rs`: `DamageType`, `Split` (`of` a blade form, `BLUNT`, `new`, `of_type`) (weapon damage and armour plan PR 1).
+- `combat/ideal.rs`: `ideal_damage`, `DamageRange`.
 - `combat/power.rs`: `power`, `SKILL_FLOOR`.
 - `combat/wielded.rs`: `Wielded`.
 - `combat/fighter.rs`: `Fighter`, `Swing`, `PRACTICE_PER_BLOW`.
@@ -30,13 +32,16 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 - Critical hits (mob behaviour plan PR 7): `Critical::of_blow(off_guard)`: a blow on someone caught off guard (`alertness::Wariness::off_guard`) is always one, `Critical::Unaware`; `critical_harm` × `CRITICAL_TIMES` (2). Its own rule, so later criticals (chances by skill, weak spots) add reasons; the server applies it to players' blows and kicks on mobs (`entities/fight.rs` `hit_mob`) and mobs' blows on mobs (`mob_blows.rs`), never to spells, and not yet to blows on players (who have no alertness).
 - Reach by distance (free positions PR 7): `Body { at: Spot, height, size }` (`Body::on(relief, at, size)`: the ground's height from a `relief::Relief`, 0 where flat). `reach_between(attacker, weapon, target)`: the attacker's radius + `arm_reach` (`ARM_PER_QUARTER` 45 units a quarter of size: 180 for Medium, so bare hands just reach a Medium neighbour diagonally, 339 units) + the weapon's `reach` + the target's radius. `distance` between middles in 3D; `within(level, from, to, range)`: that distance at most `range` and a clear line (`dungeon::spots_are_clear`); `in_reach(level, attacker, weapon, target)`. Heal's range uses `within` (`magic`). For Medium against Medium: fists and a dagger reach the next cell (340, 390), a sword 465, a 2 m spear 590 (two cells straight, not two diagonally).
 
+- Damage types (weapon damage and armour plan PR 1, `docs/context/combat-armour.md`): `DamageType { Cut, Stab, Blunt }` (`ALL`); `Split { cut, stab, blunt }` per mille adding to 1000, on every `Weapon` (`Split::of(form)` by `Weapon::of`, `Split::BLUNT` for bare hands). Along the handle: a blunt way by family (knives and daggers none, swords 100, spears and polearms 150, axes 250), the rest stab by family (dagger 600, knife and short sword 400, swords 334, spear all) unless a point only (all stab) or no point (none), less for a curve, more when narrow. A side head: its parts (axe blade 750 cut, hook 500 cut, spike 300 and beak 400 stab, lug 50 blunt; top spike or blade 400 stab; back spike 200 stab, hammer 400 and pipe 100 blunt) plus the haft's blunt, normalised. Not used by harm yet (PR 4).
+- `ideal_damage(weapon, strength) -> DamageRange { low, average, high }`: the blow stage alone at luck 500, 1000 and 1500, in thousandths of Health; for the weapon popup.
+
 ## Depends on
 
-- `shared::blade` (`Family`), `skill` (`SkillId`, `Skills`, `key_of`), `creature` (`Location::Held`), `item` (`Item`, `Quality`), `item_form` (`ItemForm::Blade`), `material` (`tier`), `sheet` (`Attributes`), `dungeon` (`Level`, `spots_are_clear`), `relief` (`Relief`), `spot` (`Spot`, `root`), `creature` (`Size`), `rng`, `vitals` (`Points`).
+- `shared::blade` (`Family`, `BladeForm` and its parts for the split), `skill` (`SkillId`, `Skills`, `key_of`), `creature` (`Location::Held`), `item` (`Item`, `Quality`), `item_form` (`ItemForm::Blade`), `material` (`tier`), `sheet` (`Attributes`), `dungeon` (`Level`, `spots_are_clear`), `relief` (`Relief`), `spot` (`Spot`, `root`), `creature` (`Size`), `rng`, `vitals` (`Points`).
 
 ## Used by
 
-- `magic` (`Body`, `within`, `skill_percent`), `xtask` (`fight`), `server` (`combat.rs`, `connections/combat.rs`, `entities/fight.rs`), client `abilities` (reach, for automatic use). Bodies come from the server's `Population::relief` and the client's `DrawnGround`.
+- `magic` (`Body`, `within`, `skill_percent`), `xtask` (`fight`), `server` (`combat.rs`, `connections/combat.rs`, `entities/fight.rs`), client `abilities` (reach, for automatic use), client `item_popup` (`ideal_damage`, `Split`). Bodies come from the server's `Population::relief` and the client's `DrawnGround`.
 
 ## Notes
 
