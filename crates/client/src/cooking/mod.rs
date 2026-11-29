@@ -22,6 +22,7 @@ mod ghosts;
 mod grid;
 mod grid_nodes;
 mod kitchen;
+mod limits;
 mod markup;
 mod open;
 mod order;

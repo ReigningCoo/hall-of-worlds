@@ -1,7 +1,7 @@
-//! How a ghost is drawn (`ghosts`): the kind's usual item, faint, with how
-//! many are missing (liquids in 100 ml), framed red unless something held is
-//! aimed at it; and a row's missing intermediate, its source space framed
-//! red. Each tip says what is wanted.
+//! What a cooking ghost (`ghosts`) is drawn as, by `craft_panel::ghost_shown`:
+//! the kind's usual item, faint, with how many are missing (liquids in
+//! 100 ml), its tip naming the foods; and a row's missing intermediate,
+//! its source space framed red. Each tip says what is wanted.
 
 use shared::cooking::RecipeInput;
 use shared::item::Inventory;
@@ -10,10 +10,11 @@ use shared::item_text::KindToken;
 use super::bench::Bench;
 use super::reading::{foods_named, input_token};
 use super::spaces::{ML_STEP, Place, SpaceIcons};
-use crate::craft_panel::space_shown;
+use crate::craft_panel;
 use crate::dom::SlotShown;
 
-/// The step's `n`th ghost's look and tip, if it has one.
+/// The step's `n`th ghost's look and tip, if it has one
+/// (`craft_panel::ghost_shown`).
 pub(super) fn ghost_shown(
     (bench, carried): (&Bench, &Inventory),
     (step, n): (usize, usize),
@@ -38,17 +39,14 @@ pub(super) fn ghost_shown(
             format!("{} ml of water", ghost.missing),
         ),
     };
-    let stack = item.as_ref().map(|item| (item, count.max(1)));
-    let mut shown = space_shown(
-        stack,
-        icons.of(Place::Ghost(step, n)),
-        aimed.or(Some(false)),
+    let icon = icons.of(Place::Ghost(step, n));
+    let shown = craft_panel::ghost_shown(
+        (item.as_ref(), count),
+        icon,
+        aimed,
+        (&words, "cook without it"),
     );
-    if let Some(thing) = &mut shown.thing {
-        thing.faded = true;
-    }
-    let tip = format!("Missing {words}: drop one here, or click or tap to cook without it");
-    Some((shown, tip))
+    Some(shown)
 }
 
 /// A row's source space while the intermediate a recipe wants is missing.

@@ -53,4 +53,5 @@ pub(super) static COOKING: Template = html!(
 pub(super) const WORDS: &str = "Drag a tool down onto a place in a row, or click it to add \
     it to the top row; drag steps to move them, or off the grid to take them out; click a \
     step to join both rows there. Drag foods, water, milk and honey from the Inventory into \
-    the spaces under each step (again for one more); click one to take it out.";
+    the boxes under each step (again for one more); click one to take it out, or drag it \
+    to another box.";

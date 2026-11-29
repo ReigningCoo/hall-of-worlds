@@ -13,7 +13,8 @@ use shared::id::Id;
 use super::OpenCooking;
 use super::bench::{Bench, Station};
 use super::kitchen::Kitchens;
-use super::spaces::{Place, more_faced, put, takes};
+use super::limits::{fits, put, swap_boxes, swap_fits};
+use super::spaces::{Place, more_faced};
 use crate::inventory::Carried;
 
 pub(super) fn add(app: &mut App) {
@@ -29,10 +30,13 @@ struct CookingParams {
     /// "height": 1}`.
     steps: Option<Vec<StepParams>>,
     /// A stack put in a space by its widget id's name: `source.<row>`,
-    /// `food.<step × 100 + n>`, `liquid.<step × 100 + n>`, `faced.<step>`
-    /// (100 ml more), `culture`; no `stack` empties it. Putting a stack again
-    /// adds one more (or 100 ml).
+    /// `input.<step × 100 + n>`, `faced.<step>` (100 ml more), `culture`;
+    /// no `stack` empties it. Putting a stack again in its step adds one
+    /// more (or 100 ml) where it is.
     put: Option<PutParams>,
+    /// One input box dragged onto another (`input.<step × 100 + n>` each):
+    /// the two swap, or it moves into an empty one.
+    swap: Option<(String, String)>,
     count: Option<u32>,
 }
 
@@ -76,11 +80,25 @@ fn cooking(
         let place = place_named(&space).ok_or_else(|| refused(format!("No space {space}")))?;
         match (place, stack) {
             (Place::Faced(step), Some(_)) => more_faced(&mut bench, step),
-            (_, Some(id)) if !takes(&carried.0, &kitchens.0, place, id) => {
-                return Err(refused(format!("{space} doesn't take {id}")));
+            (_, Some(id)) => {
+                if let Err(why) = fits((&bench, &carried.0, &kitchens.0), place, id) {
+                    return Err(refused(format!("{space} doesn't take {id}: {why}")));
+                }
+                put(&mut bench, (&carried.0, &kitchens.0), place, stack);
             }
-            _ => put(&mut bench, &carried.0, place, stack),
+            (_, None) => put(&mut bench, (&carried.0, &kitchens.0), place, None),
         }
+    }
+    if let Some((from, to)) = asked.swap {
+        let boxed = |name: &str| match place_named(name) {
+            Some(Place::Input(step, n)) => Ok((step, n)),
+            _ => Err(refused(format!("No box {name}"))),
+        };
+        let boxes = (boxed(&from)?, boxed(&to)?);
+        if let Err(why) = swap_fits(&bench, boxes) {
+            return Err(refused(format!("{from} can't go to {to}: {why}")));
+        }
+        swap_boxes(&mut bench, boxes);
     }
     if let Some(count) = asked.count {
         bench.count = count.max(1);
@@ -92,8 +110,8 @@ fn cooking(
                 "column": step.column,
                 "row": step.row,
                 "height": step.height,
-                "foods": step.foods,
-                "liquids": step.liquids,
+                "foods": step.foods(),
+                "liquids": step.liquids(),
                 "faced": step.faced,
                 "ghosts": (step.ghosts(&carried.0).iter())
                     .map(|ghost| json!({"input": ghost.input, "missing": ghost.missing}))
@@ -125,8 +143,7 @@ fn place_named(name: &str) -> Option<Place> {
     let at: usize = at.parse().ok()?;
     match kind {
         "source" => Some(Place::Source(u8::try_from(at).ok()?)),
-        "food" => Some(Place::Food(at / 100, at % 100)),
-        "liquid" => Some(Place::Liquid(at / 100, at % 100)),
+        "input" => Some(Place::Input(at / 100, at % 100)),
         "faced" => Some(Place::Faced(at)),
         _ => None,
     }

@@ -43,8 +43,8 @@ pub(super) static ALCHEMY: Template = html!(
 /// The words along the top.
 pub(super) const WORDS: &str = "Drag an apparatus down to add a step, or click it; drag \
     steps to reorder them, or off the row to take them out. Drag herbs, oils and \
-    liquids from the Inventory into the spaces under each step; click one to take \
-    it out.";
+    liquids from the Inventory into the boxes under each step; click one to take \
+    it out, or drag it to another box.";
 
 /// Under the steps while at an Alchemy Bench (`common::BenchHere`).
 pub(super) const AT_BENCH: &str = "At the Alchemy Bench: its apparatus are used \

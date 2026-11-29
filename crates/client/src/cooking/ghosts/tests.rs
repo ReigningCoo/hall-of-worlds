@@ -60,8 +60,8 @@ fn make_fills_from_what_is_carried_and_ghosts_the_rest() {
     bench.load(&recipe(), &carried, &KitchenNow::default());
     let step = &bench.steps[0];
     assert_eq!((step.tool, step.column, step.row), (Tool::Bowl, 0, 0));
-    assert_eq!(step.foods.iter().map(|f| f.1).sum::<u32>(), 2);
-    assert_eq!(step.liquids.iter().map(|l| l.1).sum::<u32>(), 200);
+    assert_eq!(step.foods().iter().map(|f| f.1).sum::<u32>(), 2);
+    assert_eq!(step.liquids().iter().map(|l| l.1).sum::<u32>(), 200);
     // One egg short: a ghost, and Start stays off.
     let short = Ghost {
         input: 0,
@@ -85,7 +85,7 @@ fn water_faced_gives_water_and_a_ghost_can_be_given_up() {
     let mut bench = Bench::default();
     bench.load(&recipe(), &carried, &kitchen);
     assert_eq!(bench.steps[0].faced, 200);
-    assert!(bench.steps[0].liquids.is_empty());
+    assert!(bench.steps[0].liquids().is_empty());
     let ghosts = bench.steps[0].ghosts(&carried);
     assert_eq!(ghosts.len(), 1);
     // Cooking without the missing eggs.
@@ -106,6 +106,6 @@ fn a_stack_dropped_on_a_ghost_goes_in_as_far_as_is_missing() {
     // Not the water's ghost.
     assert!(!bench.ghost_takes(&carried, (0, 1), egg));
     bench.drop_on_ghost(&carried, &KitchenNow::default(), (0, 0), egg);
-    assert_eq!(bench.steps[0].foods, [(egg, 3)]);
+    assert_eq!(bench.steps[0].foods(), [(egg, 3)]);
     assert_eq!(bench.steps[0].ghosts(&carried).len(), 1);
 }

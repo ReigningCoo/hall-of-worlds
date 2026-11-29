@@ -12,27 +12,27 @@ use shared::herb::Herbs;
 use shared::id::Id;
 use shared::item::Inventory;
 
-use super::bench::{Bench, Station};
+use super::bench::{Bench, Kind, Station};
 use crate::common::BenchHere;
 
 impl Station {
-    /// The step as asked for.
+    /// The step as asked for: its boxes sorted into the order's fields.
     fn order_step(&self) -> OrderStep {
         match self.apparatus {
             Apparatus::Mortar => OrderStep::Mortar {
-                herbs: self.herbs.clone(),
-                solvent: self.oil,
+                herbs: self.all(Kind::Herb),
+                solvent: self.one(Kind::Solvent),
             },
             Apparatus::Retort => OrderStep::Retort {
-                liquids: self.liquids.clone(),
-                solid: self.solid,
+                liquids: self.all(Kind::Liquid),
+                solid: self.one(Kind::Solid),
             },
             Apparatus::Alembic => OrderStep::Alembic {
-                alcohol: self.alcohol,
+                alcohol: self.one(Kind::Alcohol),
             },
             Apparatus::Crucible => OrderStep::Crucible,
             Apparatus::Filter => OrderStep::Filter {
-                powder: self.powder,
+                powder: self.one(Kind::Powder),
             },
             Apparatus::Pelican => OrderStep::Pelican,
         }

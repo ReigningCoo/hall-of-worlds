@@ -14,7 +14,7 @@ use shared::cooking::{CookingSkills, Tool};
 use shared::id::Id;
 use shared::item::Inventory;
 
-use super::bench::{Bench, ROWS};
+use super::bench::{Bench, Kind, ROWS};
 use super::boxes::{FORM, id, tool_look};
 use super::drag::{BenchAim, Dragging};
 use super::ghost_space::{ghost_shown, source_missing_tip};
@@ -239,13 +239,15 @@ impl Draw<'_> {
             _ => 0,
         };
         let water = (faced > 0).then(water_shown);
+        let liquid = match place {
+            Place::Input(step, n) => (self.bench.steps.get(step))
+                .and_then(|s| s.inputs.get(n))
+                .is_some_and(|input| input.kind == Kind::Liquid),
+            _ => false,
+        };
         let stack = in_place(self.bench, place).and_then(|(id, n)| {
             let item = self.carried.find(id).or_else(|| self.kitchen.stored(id))?;
-            let shown = match place {
-                Place::Liquid(..) => n / ML_STEP,
-                _ => n,
-            };
-            Some((item, shown))
+            Some((item, if liquid { n / ML_STEP } else { n }))
         });
         let stack = stack.or(water.as_ref().map(|item| (item, faced / ML_STEP)));
         let aimed = self
@@ -253,8 +255,13 @@ impl Draw<'_> {
             .space
             .filter(|(on, _)| *on == place)
             .map(|(_, ok)| ok);
-        let mut shown = space_shown(stack, self.icons.of(place), aimed);
+        let filled = stack.is_some();
+        let mut shown = space_shown(stack, self.icons.of(place), aimed.map(|ok| ok.is_ok()));
         let mut words = tip(place).to_owned();
+        if let (Place::Input(..), true) = (place, filled) {
+            words.push_str(". Click or tap to take it out, or drag it to another box");
+        }
+        let aimed = aimed.map(|ok| ok.is_ok());
         if let Place::Ghost(step, n) = place
             && let Some(ghost) =
                 ghost_shown((self.bench, self.carried), (step, n), aimed, self.icons)
@@ -266,6 +273,11 @@ impl Draw<'_> {
         {
             shown.aim = aimed.or(Some(false));
             words = missing;
+        }
+        if let Some((on, Err(why))) = self.aim.space
+            && on == place
+        {
+            words = why.to_owned();
         }
         let (name, at) = place_id(place);
         parent.spawn((

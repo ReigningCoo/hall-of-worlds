@@ -2,9 +2,10 @@
 //! top row goes in as a step where it is let go (between two, or at the end),
 //! or at the end on a click or tap; a step dragged along the row moves there,
 //! and dragged off the row is taken out. An item dragged from a grid onto a
-//! drop space goes in if it may (the item itself goes back where it was, as on
-//! the action bar); a click or tap on a filled space empties it. Nothing
-//! changes while it runs. An apparatus not known yet is neither clicked
+//! drop space goes in if it may, replacing what is there (the item itself
+//! goes back where it was, as on the action bar); a filled box dragged onto
+//! another swaps with it, and dragged anywhere else is emptied; a click or
+//! tap on a filled space empties it. Nothing changes while it runs. An apparatus not known yet is neither clicked
 //! nor dragged.
 //!
 //! What is dragged is `dom`'s (`HeldObject`), drawn as a kind of item is on
@@ -18,9 +19,9 @@ use shared::alchemy::Apparatus;
 
 use super::bench::Bench;
 use super::rows::{ApparatusNode, EndNode, ProcessRow, SpaceNode, StepNode};
-use super::spaces::{Place, in_place, put, takes};
-use crate::common::{TouchGesture, UiPointer};
-use crate::craft_panel::{Press, Presser, pick_up_tool};
+use super::spaces::{Place, drop_in, fits, in_place, put, swap_boxes, swap_fits};
+use crate::common::{HeldRefusal, TouchGesture, UiPointer};
+use crate::craft_panel::{Press, Presser, Refusal, pick_up_input, pick_up_tool};
 use crate::dom::{Dropped, Finder, HeldObject};
 use crate::inventory::Carried;
 use crate::widgets::logical_rect;
@@ -32,6 +33,8 @@ pub(super) enum Dragging {
     New(Apparatus),
     /// The step at this place.
     Step(usize),
+    /// A step's filled input box: the step and its place there.
+    Input(usize, usize),
 }
 
 /// What is at a point of the panel.
@@ -48,12 +51,12 @@ pub(super) struct BenchDrag(Presser<Spot>);
 
 /// What a drag would do, for the rows to show: what is dragged, the place in
 /// the row it would go, and the drop space an item is over with whether it
-/// may go there.
+/// may go there (or why not).
 #[derive(Resource, Default, Clone, Copy, PartialEq, Debug)]
 pub(super) struct BenchAim {
     pub(super) dragging: Option<Dragging>,
     pub(super) insert: Option<usize>,
-    pub(super) space: Option<(Place, bool)>,
+    pub(super) space: Option<(Place, Result<(), Refusal>)>,
 }
 
 /// Finds what of the panel is at a point, or a node is in.
@@ -87,12 +90,14 @@ impl BenchSpots<'_, '_> {
 }
 
 /// Presses on the panel, before widgets see them: clicks and taps add a step
-/// or empty a space; dragging an apparatus or a step picks it up.
+/// or empty a space; dragging an apparatus, a step or a filled box picks it
+/// up.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn press_bench(
     mut mouse: ResMut<ButtonInput<MouseButton>>,
     (pointer, gesture, ui_scale): (Res<UiPointer>, Res<TouchGesture>, Res<UiScale>),
     spots: BenchSpots,
+    carried: Res<Carried>,
     mut bench: ResMut<Bench>,
     (mut drag, mut aim, mut object): (ResMut<BenchDrag>, ResMut<BenchAim>, ResMut<HeldObject>),
 ) {
@@ -104,6 +109,16 @@ pub(super) fn press_bench(
     let locked = bench.is_running();
     let pointing = (&*pointer, &*gesture, &*ui_scale);
     let act = |press: Press<Spot>| match press {
+        Press::PickUp(Spot::Space(Place::Input(step, n)), by) => {
+            let Some(item) =
+                (in_place(&bench, Place::Input(step, n))).and_then(|id| carried.0.find(id))
+            else {
+                return false;
+            };
+            pick_up_input(&mut object, item, Ability::Alchemy, by);
+            aim.dragging = Some(Dragging::Input(step, n));
+            true
+        }
         Press::PickUp(spot, by) => {
             let (dragging, apparatus) = match spot {
                 Spot::Apparatus(apparatus) => (Dragging::New(apparatus), apparatus),
@@ -134,6 +149,7 @@ pub(super) fn press_bench(
 }
 
 /// Where a drag would go, and making the change when it is let go.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn drop_on_bench(
     object: Res<HeldObject>,
     mut dropped: MessageReader<Dropped>,
@@ -142,30 +158,44 @@ pub(super) fn drop_on_bench(
     carried: Res<Carried>,
     mut bench: ResMut<Bench>,
     mut aim: ResMut<BenchAim>,
+    mut refusal: ResMut<HeldRefusal>,
 ) {
     let mut now = BenchAim {
         dragging: aim.dragging,
         ..default()
     };
+    let running = bench.is_running();
     if let Some(held) = object.thing() {
-        if held.ability().is_some() && aim.dragging.is_some() {
+        if held.ability().is_some()
+            && matches!(aim.dragging, Some(Dragging::New(_) | Dragging::Step(_)))
+        {
             now.insert = object.at.and_then(|at| places.insert_at(at));
         }
-        if let Some(item) = held.item()
-            && let Some(Spot::Space(place)) = object.over.front.and_then(|f| spots.of(f))
-        {
-            let ok = !bench.is_running() && takes(&bench, &carried.0, place, item.id);
-            now.space = Some((place, ok));
+        let over = object.over.front.and_then(|f| spots.of(f));
+        if let Some(Spot::Space(place)) = over {
+            let ok = match (held.item(), aim.dragging) {
+                _ if running => Err("Not while it runs"),
+                (Some(item), _) => fits(&bench, &carried.0, place, item.id).map(|_| ()),
+                (None, Some(Dragging::Input(step, n))) => match place {
+                    Place::Input(to_step, to) => {
+                        swap_fits(&bench, &carried.0, ((step, n), (to_step, to))).map(|_| ())
+                    }
+                    Place::Source => Err("Only a Paste, Ointment or Powder to start from"),
+                },
+                _ => Ok(()),
+            };
+            if held.item().is_some() || matches!(aim.dragging, Some(Dragging::Input(..))) {
+                now.space = Some((place, ok));
+            }
         }
     }
     for drop in dropped.read() {
         let over = drop.over.front.and_then(|front| spots.of(front));
         if let Some(item) = drop.thing.item()
             && let Some(Spot::Space(place)) = over
-            && !bench.is_running()
-            && takes(&bench, &carried.0, place, item.id)
+            && !running
         {
-            put(&mut bench, place, Some(item.id));
+            drop_in(&mut bench, &carried.0, place, Some(item.id));
         }
         if drop.thing.ability().is_none() {
             continue;
@@ -173,18 +203,33 @@ pub(super) fn drop_on_bench(
         let Some(dragging) = now.dragging.take() else {
             continue;
         };
+        if let Dragging::Input(step, n) = dragging {
+            match over {
+                Some(Spot::Space(Place::Input(to_step, to))) => {
+                    swap_boxes(&mut bench, &carried.0, ((step, n), (to_step, to)));
+                }
+                // Back on itself, or refused: nothing changes.
+                Some(Spot::Space(_)) => {}
+                _ => put(&mut bench, Place::Input(step, n), None),
+            }
+            continue;
+        }
         let insert = drop.at.and_then(|at| places.insert_at(at));
         match (dragging, insert) {
             (Dragging::New(apparatus), Some(at)) => bench.insert(at, apparatus),
             (Dragging::Step(from), Some(to)) => bench.shift(from, to),
             (Dragging::Step(from), None) => bench.remove(from),
-            (Dragging::New(_), None) => {}
+            _ => {}
         }
         now.insert = None;
     }
     if object.thing().is_none() {
         // Let go, or put back with Esc.
         now = BenchAim::default();
+    }
+    // Said in the held item's name tip, which hides the box's own.
+    if let (Some((_, Err(why))), Some(_)) = (now.space, object.thing().and_then(|h| h.item())) {
+        refusal.0 = Some(why);
     }
     aim.set_if_neq(now);
 }

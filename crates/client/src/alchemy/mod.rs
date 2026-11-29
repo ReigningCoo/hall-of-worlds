@@ -13,6 +13,7 @@ mod boxes;
 mod debug_api;
 mod drag;
 mod fit;
+mod limits;
 mod markup;
 mod open;
 mod order;

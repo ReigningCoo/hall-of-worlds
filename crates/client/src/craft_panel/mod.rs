@@ -10,6 +10,8 @@
 //! its form. See `docs/context/client/craft_panel.md`.
 
 mod book;
+mod ghost;
+mod inputs;
 mod markup;
 mod name_box;
 mod octagon;
@@ -23,10 +25,12 @@ mod tool;
 use bevy::prelude::*;
 
 pub use book::{BookPress, BookRow, book_press, show_asking, show_book};
+pub use ghost::{Ghost, Wants, ghost_shown, ghosts};
+pub use inputs::{Input, Inputs, Refusal, swap};
 pub use name_box::show_name_box;
 pub use octagon::Octagon;
 pub use picture::{EMPTY_TINT, space_shown, spawn_picture, spawn_place};
-pub use press::{Press, Presser, pick_up_tool};
+pub use press::{Press, Presser, pick_up_input, pick_up_tool};
 pub use run::{Fill, Running, Wash, paint_fill, run_done, spawn_running};
 pub use side::{fit_side, press_count, show_buttons};
 pub use tabs::{BOOK, DESIGN, chosen_tab, show_tab};

@@ -11,8 +11,9 @@ use shared::alchemy::Apparatus;
 use shared::id::Id;
 
 use super::OpenAlchemy;
+use super::bench::Kind;
 use super::bench::{Bench, Station};
-use super::spaces::{Place, put, takes};
+use super::spaces::{Place, drop_in, fits, swap_boxes, swap_fits};
 use crate::inventory::Carried;
 
 pub(super) fn add(app: &mut App) {
@@ -27,10 +28,11 @@ struct AlchemyParams {
     /// The steps, emptied, by apparatus names (`"Mortar"`, `"Retort"`).
     steps: Option<Vec<Apparatus>>,
     /// A stack put in a space by its widget id's name: `source`,
-    /// `herb.<step × 100 + n>`, `oil.<step>`, `liquid.<step × 100 + n>`, `alcohol.<step>`,
-    /// `powder.<step>`, `solid.<step>`;
-    /// no `stack` empties it.
+    /// `input.<step × 100 + n>`; no `stack` empties it.
     put: Option<PutParams>,
+    /// One input box dragged onto another (`input.<step × 100 + n>` each):
+    /// the two swap, or it moves into an empty one.
+    swap: Option<(String, String)>,
     count: Option<u32>,
 }
 
@@ -57,11 +59,22 @@ fn alchemy(
     if let Some(PutParams { space, stack }) = asked.put {
         let place = place_named(&space).ok_or_else(|| refused(format!("No space {space}")))?;
         if let Some(id) = stack
-            && !takes(&bench, &carried.0, place, id)
+            && let Err(why) = fits(&bench, &carried.0, place, id)
         {
-            return Err(refused(format!("{space} doesn't take {id}")));
+            return Err(refused(format!("{space} doesn't take {id}: {why}")));
         }
-        put(&mut bench, place, stack);
+        drop_in(&mut bench, &carried.0, place, stack);
+    }
+    if let Some((from, to)) = asked.swap {
+        let boxed = |name: &str| match place_named(name) {
+            Some(Place::Input(step, n)) => Ok((step, n)),
+            _ => Err(refused(format!("No box {name}"))),
+        };
+        let boxes = (boxed(&from)?, boxed(&to)?);
+        if let Err(why) = swap_fits(&bench, &carried.0, boxes) {
+            return Err(refused(format!("{from} can't go to {to}: {why}")));
+        }
+        swap_boxes(&mut bench, &carried.0, boxes);
     }
     if let Some(count) = asked.count {
         bench.count = count.max(1);
@@ -70,12 +83,15 @@ fn alchemy(
         .map(|station| {
             json!({
                 "apparatus": station.apparatus,
-                "herbs": station.herbs,
-                "oil": station.oil,
-                "alcohol": station.alcohol,
-                "powder": station.powder,
-                "solid": station.solid,
-                "liquids": station.liquids,
+                "inputs": (station.inputs.0.iter())
+                    .map(|input| json!({"stack": input.id, "as": format!("{:?}", input.kind)}))
+                    .collect::<Vec<Value>>(),
+                "herbs": station.all(Kind::Herb),
+                "oil": station.one(Kind::Solvent),
+                "alcohol": station.one(Kind::Alcohol),
+                "powder": station.one(Kind::Powder),
+                "solid": station.one(Kind::Solid),
+                "liquids": station.all(Kind::Liquid),
             })
         })
         .collect();
@@ -98,12 +114,7 @@ fn place_named(name: &str) -> Option<Place> {
     let (kind, at) = name.split_once('.')?;
     let at: usize = at.parse().ok()?;
     match kind {
-        "herb" => Some(Place::Herb(at / 100, at % 100)),
-        "oil" => Some(Place::Oil(at)),
-        "alcohol" => Some(Place::Alcohol(at)),
-        "powder" => Some(Place::Powder(at)),
-        "solid" => Some(Place::Solid(at)),
-        "liquid" => Some(Place::Liquid(at / 100, at % 100)),
+        "input" => Some(Place::Input(at / 100, at % 100)),
         _ => None,
     }
 }
