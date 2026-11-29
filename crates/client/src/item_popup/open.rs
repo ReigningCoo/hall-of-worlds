@@ -8,6 +8,7 @@ use shared::item::Item;
 use super::fungus::fungus_words;
 use super::herb::herb_words;
 use super::keys::key_lines;
+use super::knowledge::knowledge_lines;
 use super::needs::Viewer;
 use super::show::{ITEM_POPUP, KeyWords, fill};
 use crate::character::{CharacterSheet, WithBonuses};
@@ -134,13 +135,10 @@ pub(super) fn follow_pointed(
         attributes,
         kind: carried.0.creature,
     });
-    let (mut lines, runes) = key_lines(&pointed.item, &wording.0, world.map(|world| world.id));
-    // A recipe scroll's: in the book already, or how to read it in.
-    lines.extend(super::recipe::recipe_line(
-        &pointed.item,
-        &sheet.0.book,
-        &wording.0,
-    ));
+    let (key_said, runes) = key_lines(&pointed.item, &wording.0, world.map(|world| world.id));
+    // What it teaches, first: "Known" or "Not known" (a recipe scroll's).
+    let mut lines = knowledge_lines(&pointed.item, &sheet.0, &wording.0);
+    lines.extend(key_said);
     let runes = runes.map(|code| {
         let name = format!("planet-runes-{code}");
         if !pictures.has(&name) {

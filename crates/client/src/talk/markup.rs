@@ -1,8 +1,8 @@
 //! The talk panel as markup: one of several alike, by building
 //! (`talk#<key>/...`). Its title names who is behind the door. The quests
 //! page is a list of what the giver has, or one quest in full with its
-//! buttons; it is written out by `quests_page`. A shop's stock is the trade
-//! window's (`trade`).
+//! buttons; it is written out by `quests_page`. A shop's has a Trade button
+//! at the bottom, opening the trade window (`trade`) in its place.
 
 use crate::dom::Template;
 use crate::html;
@@ -29,6 +29,9 @@ pub(super) static TALK: Template = html!(
         </span>
       </div>
       <p id="refused" class="warning" hidden/>
+      <span id="trade_row" hidden>
+        <button id="trade" class="main">Trade</button>
+      </span>
     </div>
     <template id="offer"><button id="offer" class="quiet"/></template>
     <template id="hint"><p id="hint" class="faint"/></template>

@@ -9,7 +9,7 @@ use shared::story::Story;
 
 use super::detail::{Detail, detail_of};
 use super::words::{giver_title, hint_text, plain};
-use super::{OpenTalk, OpenTalks};
+use super::{Keepers, OpenTalk, OpenTalks};
 use crate::common::{CurrentDungeon, Wording};
 use crate::dom::Dom;
 use crate::quests::QuestBook;
@@ -17,6 +17,7 @@ use crate::quests::QuestBook;
 pub(super) fn show_pages(
     mut open: ResMut<OpenTalks>,
     book: Res<QuestBook>,
+    keepers: Res<Keepers>,
     wording: Res<Wording>,
     dungeon: Res<CurrentDungeon>,
     mut dom: Dom,
@@ -28,16 +29,22 @@ pub(super) fn show_pages(
         let ids = Ids(format!("talk#{}", talk.key()));
         let lang = &wording.0;
         let kind = (dungeon.buildings.iter()).find(|look| look.id == talk.building);
-        if let (Some(look), Some(offer)) = (kind, talk.offers.first()) {
-            let title = giver_title(lang, &offer.giver, look.kind);
+        // Named by the first offer's giver, else by the shop's keeper.
+        let keeper = keepers.0.get(&talk.building);
+        let giver =
+            (talk.offers.first().map(|offer| &offer.giver)).or(keeper.map(|keeper| &keeper.person));
+        if let (Some(look), Some(giver)) = (kind, giver) {
+            let title = giver_title(lang, giver, look.kind);
             dom.set(&ids.of("panel"), "title", &title);
         }
+        // A shop's Trade button, at the bottom of whichever page shows.
+        dom.set_flag(&ids.of("trade_row"), "hidden", keeper.is_none());
         let refused = talk.refused.clone().unwrap_or_default();
         dom.set_flag(&ids.of("refused"), "hidden", refused.is_empty());
         dom.set_text(&ids.of("refused"), refused);
         match detail_of(talk, &book, lang) {
             Some(detail) => show_detail(&ids, &detail, &mut dom),
-            None => show_list(&ids, talk, &book, lang, &mut dom),
+            None => show_list(&ids, talk, (&book, keeper.is_some()), lang, &mut dom),
         }
     }
 }
@@ -57,11 +64,18 @@ impl Ids {
 
 /// Everything the giver has: a button for each quest that can be taken,
 /// handed in or is under way, and what they say of those that can't be yet.
-fn show_list(ids: &Ids, talk: &OpenTalk, book: &QuestBook, lang: &Lang, dom: &mut Dom) {
+/// A shop with no quests says nothing: its Trade button is what it has.
+fn show_list(
+    ids: &Ids,
+    talk: &OpenTalk,
+    (book, shop): (&QuestBook, bool),
+    lang: &Lang,
+    dom: &mut Dom,
+) {
     dom.set_flag(&ids.of("detail"), "hidden", true);
     dom.set_flag(&ids.of("list"), "hidden", false);
     dom.empty(&ids.of("list"));
-    if talk.offers.is_empty() {
+    if talk.offers.is_empty() && !shop {
         dom.copy_template(&ids.of("hint"), &ids.of("list"), 0);
         dom.set_text(&ids.at("hint", 0), plain(lang, "talk-nothing"));
     }

@@ -17,9 +17,9 @@ use super::{
 
 /// Over an item filtered out: `GRID_COLOUR`, letting a little of it through.
 const DIMMING: Color = Color::srgba(0.55, 0.46, 0.33, 0.65);
-/// Over something with the bag, in a trade: darker by about a third (final
+/// Over something with the bag, in a trade: darker by half (final
 /// trade tweaks, owner).
-const IN_TRADE: Color = Color::srgba(0.0, 0.0, 0.0, 0.33);
+const IN_TRADE: Color = Color::srgba(0.0, 0.0, 0.0, 0.5);
 
 /// An item's cells, in a parent placing them, with the shape's corner at `corner`.
 /// `on_each` gives what goes on a cell, and on the label if it is the first, from
