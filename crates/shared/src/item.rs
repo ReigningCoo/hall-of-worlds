@@ -15,6 +15,7 @@ mod def;
 mod drop;
 mod inventory;
 // Named after the type it holds, as every file here is.
+mod butchery_def;
 mod feet_def;
 mod food_def;
 #[allow(clippy::module_inception)]

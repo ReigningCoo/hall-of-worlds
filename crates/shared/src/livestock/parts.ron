@@ -1,7 +1,8 @@
 // Organs, fats and other parts butchering gives (`shared::livestock::Parts`),
 // from the research in `docs/context/research-livestock.md`. Effects are the
 // research's proposals: Alchemy's use of organs is still to be decided
-// (decision 10). Drop chances: `livestock::organ_chance` (decision 9).
+// (decision 10). How hard each is to take: `livestock::organ_requirement`
+// (from decision 9's base percent); rare stones: `livestock::stone_chance`.
 (
     organs: [
         (key: "liver", name: "liver", from: [All], food: "pâté, liver sausage; calf's liver prized",
@@ -89,6 +90,7 @@
             from: [Animal("horse"), Animal("cattle"), Animal("highland_cattle"), Animal("donkey"), Animal("mule"), Animal("dromedary"), Animal("bactrian_camel")],
             uses: "glue"),
         (key: "tusks", name: "tusks", from: [Animal("pig")], only: Some(IntactMale), uses: "carving, charms"),
+        (key: "fangs", name: "fangs", from: [Animal("wolf")], uses: "charms, necklaces, arrowheads"),
         (key: "sinew", name: "sinew", from: [Mammals], uses: "thread, bowstrings, bow backing, lashings; shrinks tight as it dries"),
         (key: "feathers", name: "feathers", from: [Birds], uses: "fletching, quill pens (goose), stuffing, ornament (guineafowl, turkey)"),
         (key: "down", name: "down", from: [Animal("goose"), Animal("duck"), Animal("muscovy_duck")], uses: "bedding, quilted padding; goose's best"),

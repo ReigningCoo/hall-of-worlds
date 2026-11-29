@@ -4,6 +4,7 @@
 //! so 1 copper at Common.
 
 use super::per_kg;
+use crate::butchery::Piece;
 use crate::fruit::{self, Fruits};
 use crate::fungus::Fungi;
 use crate::item::{Item, ItemKind};
@@ -52,6 +53,9 @@ pub(super) fn of(item: &Item) -> Option<u64> {
             (item.own_weight(), per_kg(form.wood))
         }
         (ItemKind::Ash, _) => (item.own_weight(), ASH_PER_KG),
+        (ItemKind::Meat | ItemKind::AnimalPart, Some(ItemForm::Butchered(form))) => {
+            (form.grams, butchered_per_kg(&form.piece))
+        }
         (
             ItemKind::Fruit
             | ItemKind::Vegetable
@@ -59,7 +63,9 @@ pub(super) fn of(item: &Item) -> Option<u64> {
             | ItemKind::Egg
             | ItemKind::Flour
             | ItemKind::Log
-            | ItemKind::Kindling,
+            | ItemKind::Kindling
+            | ItemKind::Meat
+            | ItemKind::AnimalPart,
             _,
         ) => (item.own_weight(), UNKNOWN_PER_KG),
         _ => return None,
@@ -83,5 +89,24 @@ fn vegetable_per_kg(abundance: vegetable::Abundance) -> u64 {
         vegetable::Abundance::Uncommon => 2_500,
         vegetable::Abundance::Rare => 6_000,
         vegetable::Abundance::VeryRare => 15_000,
+    }
+}
+
+/// Parts taken from corpses (`shared::butchery`), first guesses: meat a
+/// little dearer than fruit, organs dearer still, the rare stones worth a
+/// fortune for their few grams.
+fn butchered_per_kg(piece: &Piece) -> u64 {
+    match piece {
+        Piece::Meat => 3_000,
+        Piece::Hide => 2_000,
+        Piece::Organ(key) if matches!(key.as_str(), "gallstone" | "bezoar" | "os_cordis") => {
+            5_000_000
+        }
+        Piece::Organ(_) => 4_000,
+        Piece::Fat(_) => 2_500,
+        Piece::Other(key) if matches!(key.as_str(), "fangs" | "antlers" | "tusks" | "horn") => {
+            3_000
+        }
+        Piece::Other(_) => 1_000,
     }
 }

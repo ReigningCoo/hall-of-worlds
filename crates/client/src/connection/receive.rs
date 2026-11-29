@@ -245,6 +245,7 @@ pub(super) fn receive(
                 | ServerMessage::MobAlert(_)
                 | ServerMessage::DoorRefused { .. }
                 | ServerMessage::Pick(_)
+                | ServerMessage::Butcher(_)
                 | ServerMessage::VinegarSoon(_)
                 | ServerMessage::AbilityStarted { .. }
                 | ServerMessage::AbilityLanded { .. }

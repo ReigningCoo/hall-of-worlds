@@ -45,6 +45,9 @@ pub fn look_of(item: &Item) -> Option<Look> {
         kind @ (ItemKind::Bread | ItemKind::DwarvenBread | ItemKind::RawMeat) => {
             return Some(Look::Food(kind));
         }
+        // Parts taken from corpses (`shared::butchery`): the raw meat's
+        // picture for now, a placeholder until they have their own.
+        ItemKind::Meat | ItemKind::AnimalPart => return Some(Look::Food(ItemKind::RawMeat)),
         _ => {}
     }
     if let Some(flour) = super::FlourLook::of(item) {

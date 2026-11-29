@@ -13,6 +13,7 @@ mod behaviours;
 mod clock;
 mod combat;
 mod connections;
+mod corpses;
 pub mod debug_api;
 mod embedded;
 mod entities;

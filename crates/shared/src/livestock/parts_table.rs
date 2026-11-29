@@ -1,11 +1,11 @@
 //! `Parts`: the organs, fats and other parts butchering gives, built in from
-//! `parts.ron`, each naming animals in the livestock table.
+//! `parts.ron`, each naming animals in the livestock or hunted table.
 
 use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
 
-use super::{Animals, Fat, Livestock, LivestockDef, Organ, Part};
+use super::{Animals, Carcass, Fat, Hunted, Livestock, LivestockDef, Organ, Part};
 
 /// The parts built into the game, as written.
 const BUILT_IN: &str = include_str!("parts.ron");
@@ -54,7 +54,8 @@ impl Parts {
                 Animals::Animal(animal) => Some(animal),
                 _ => None,
             });
-            if let Some(missing) = named.chain(except).find(|a| animals.get(a).is_none()) {
+            let unknown = |a: &&String| animals.get(a).is_none() && Hunted::get(a).is_none();
+            if let Some(missing) = named.chain(except).find(unknown) {
                 return Err(format!("{key}: no animal {missing}"));
             }
         }
@@ -89,5 +90,24 @@ impl Parts {
     /// The other parts this animal gives.
     pub fn others_of<'a>(&'a self, def: &'a LivestockDef) -> impl Iterator<Item = &'a Part> {
         self.others.iter().filter(move |part| part.comes_from(def))
+    }
+
+    /// The organs a kept or hunted animal may give.
+    pub fn organs_for<'a>(&'a self, animal: Carcass<'a>) -> impl Iterator<Item = &'a Organ> {
+        let from = move |organ: &&Organ| organ.comes_from_carcass(&animal);
+        self.organs.iter().filter(from)
+    }
+
+    /// The fats a kept or hunted animal gives.
+    pub fn fats_for<'a>(&'a self, animal: Carcass<'a>) -> impl Iterator<Item = &'a Fat> {
+        self.fats
+            .iter()
+            .filter(move |fat| fat.comes_from_carcass(&animal))
+    }
+
+    /// The other parts a kept or hunted animal gives.
+    pub fn others_for<'a>(&'a self, animal: Carcass<'a>) -> impl Iterator<Item = &'a Part> {
+        let from = move |part: &&Part| part.comes_from_carcass(&animal);
+        self.others.iter().filter(from)
     }
 }

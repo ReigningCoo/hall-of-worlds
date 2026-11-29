@@ -1,0 +1,29 @@
+// Animals hunted but never kept (`shared::livestock::Hunted`): what their
+// carcasses give, in the livestock table's style (`livestock.ron`). Organs,
+// fats and other parts come from `parts.ron` by class, as for kept animals.
+[
+    (
+        key: "wolf",
+        name: "Wolf",
+        class: Mammal,
+        kind: Wolf,
+        meat: (
+            name: "wolf",
+            young: "wolf cub",
+            cuts: (
+                poor: ["wolf neck", "wolf ribs"],
+                common: ["wolf shoulder", "wolf foreleg"],
+                uncommon: ["wolf haunch"],
+                rare: ["wolf loin", "wolf backstrap"],
+            ),
+        ),
+        hide: Some((
+            name: "wolf skin",
+            cure: Pelt,
+            cured: "wolf pelt",
+            lowest: Poor,
+            highest: Epic,
+            note: "cloaks, hoods and trims; a winter coat's best",
+        )),
+    ),
+]

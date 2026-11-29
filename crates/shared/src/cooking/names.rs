@@ -6,7 +6,6 @@ use crate::farmyard::{honey_name, milk_name};
 use crate::fruit::Fruits;
 use crate::fungus::Fungi;
 use crate::herb::Herbs;
-use crate::livestock::Livestock;
 use crate::vegetable::Vegetables;
 
 /// The name of the food with this source and key in a dish: a herb's,
@@ -21,9 +20,7 @@ pub fn food_name(source: Source, key: &str) -> String {
         Source::Fruit => Fruits::built_in().get(key).map(|def| def.name.clone()),
         Source::Vegetable => Vegetables::built_in().get(key).map(|def| def.name.clone()),
         Source::Fungus => Fungi::built_in().get(key).map(|_| "Mushroom".to_owned()),
-        Source::Meat => Livestock::built_in()
-            .get(key)
-            .map(|def| words(&def.meat.name)),
+        Source::Meat => crate::livestock::Carcass::of_key(key).map(|c| words(&c.meat.name)),
         Source::Milk if key == "cattle" => Some("Milk".to_owned()),
         Source::Milk => Some(milk_name(key)),
         Source::Egg if key == "chicken" => Some("Egg".to_owned()),

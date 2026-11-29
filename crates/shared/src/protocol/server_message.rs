@@ -247,9 +247,8 @@ pub enum ServerMessage {
     /// The wilderness window's cells round known pois' cutouts (`Cutout::border`),
     /// sent with each window: hatched, a click walks there and leaves (`Up`).
     Borders(Vec<(i64, i64)>),
-    /// Ground the wilderness keeps level (pois' covered cells, `Cutout::flats`: a
-    /// rectangle each, its open cells not levelled), with a cutout's first cell sent in
-    /// each window: heights for drawing and steps (`movement::WildHeights::with_flats`).
+    /// Ground the wilderness keeps level (pois' covered cells, `Cutout::flats`: a rectangle each, its
+    /// open cells not levelled), with a cutout's first cell sent in each window (`WildHeights::with_flats`).
     FlatGround(Vec<crate::movement::FlatGround>),
     /// The player has just found a poi in the wilderness, by seeing its way in or
     /// stepping inside it: known from now on (not sent for towns, known to all).
@@ -272,8 +271,7 @@ pub enum ServerMessage {
     MobAlert(bool),
     /// A door asked to open (`DoorAsk::Open`) stays shut, `locked` if locked without its key.
     DoorRefused { x: i64, y: i64, locked: bool },
-    /// Everyone in sight who turned this tick without moving (a stretch in `Moves` turns
-    /// them by itself), and the way they face now: one message a tick at most.
+    /// Everyone in sight who turned this tick without moving (a stretch in `Moves` turns them), one a tick.
     Turned(Vec<(Id, crate::facing::Heading)>),
     /// About quests (`QuestNews`).
     Quest(super::QuestNews),
@@ -283,6 +281,8 @@ pub enum ServerMessage {
     DevPlace(super::PlaceAnswer),
     /// About harvesting a herb patch or fruit plant (`PickNews`).
     Pick(super::PickNews),
+    /// About corpses on the player's level and butchering them (`ButcherNews`).
+    Butcher(super::ButcherNews),
     /// An opened drink in a cask carried or in reach will soon be vinegar: the cask's name.
     VinegarSoon(String),
     /// About the character's personal map marks (`MarkNews`).

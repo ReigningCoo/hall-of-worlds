@@ -44,9 +44,8 @@ fn every_row_names_something_in_its_table() {
             Source::Fruit => Fruits::built_in().get(key).is_some(),
             Source::Vegetable => Vegetables::built_in().get(key).is_some(),
             Source::Fungus => Fungi::built_in().get(key).is_some(),
-            Source::Meat | Source::Milk | Source::Egg | Source::Honey => {
-                Livestock::built_in().get(key).is_some()
-            }
+            Source::Meat => crate::livestock::Carcass::of_key(key).is_some(),
+            Source::Milk | Source::Egg | Source::Honey => Livestock::built_in().get(key).is_some(),
             Source::Part => part_keys.contains(&key),
             Source::Pantry => PANTRY.contains(&key),
         };
@@ -56,9 +55,9 @@ fn every_row_names_something_in_its_table() {
 
 #[test]
 fn the_research_is_all_there() {
-    assert_eq!(table().len(), 485);
+    assert_eq!(table().len(), 486);
     assert_eq!(table().from_source(Source::Pantry).count(), PANTRY.len());
-    assert_eq!(table().from_source(Source::Meat).count(), 25);
+    assert_eq!(table().from_source(Source::Meat).count(), 26);
     assert_eq!(table().from_source(Source::Part).count(), 45);
 }
 

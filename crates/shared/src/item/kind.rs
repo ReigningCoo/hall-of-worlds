@@ -40,6 +40,12 @@ pub enum ItemKind {
     Bread,
     DwarvenBread,
     RawMeat,
+    /// A cut of meat taken from a corpse (`shared::butchery`), with quality:
+    /// its animal, name and weight are in its form.
+    Meat,
+    /// A hide, organ, fat or other part taken from a corpse
+    /// (`shared::butchery`), with quality: what it is is in its form.
+    AnimalPart,
     ArmArmour,
     ArmingCap,
     ArmingVest,
