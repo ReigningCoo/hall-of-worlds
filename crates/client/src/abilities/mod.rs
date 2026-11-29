@@ -13,6 +13,7 @@ use crate::player::PlayerSystems;
 mod approach;
 mod bar;
 mod cancel;
+mod cast_bar;
 mod cast_design;
 mod drag;
 mod ferment;
@@ -36,6 +37,7 @@ mod use_ability;
 mod use_slots;
 mod vitals_now;
 mod wait;
+mod wind_up_bar;
 mod woodcutting;
 
 pub struct AbilitiesPlugin;
@@ -51,6 +53,7 @@ impl Plugin for AbilitiesPlugin {
             .init_resource::<press_juice::JuiceChooser>()
             .init_resource::<ferment::Fermenting>()
             .init_resource::<spellbook::SpellbookTab>()
+            .init_resource::<cast_bar::CastBar>()
             .add_message::<use_ability::UseSlot>()
             .add_message::<use_ability::UseListed>()
             .add_systems(
@@ -99,7 +102,11 @@ impl Plugin for AbilitiesPlugin {
                     use_ability::use_automatic,
                     marks::tell_own_panels,
                     (bar::place_bar, bar::show_bar),
-                    wait::show_wait,
+                    (
+                        wait::show_wait,
+                        (cast_bar::note_cast_asked, cast_bar::show_cast_bar),
+                        wind_up_bar::show_wind_up_bar,
+                    ),
                     (press_oil::answer_requester, press_oil::show_requester),
                     (press_juice::answer_requester, press_juice::show_requester),
                     (ferment::answer_panel, ferment::show_panel),

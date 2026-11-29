@@ -9,6 +9,10 @@ use crate::item::Quality;
 /// The answer to `ClientMessage::Pick`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PickNews {
+    /// Picking the patch or plant at `(x, y)` has begun: what it gives
+    /// follows in `takes` action ticks (as long as two steps), unless it is
+    /// refused then. Refusals known at once come without it.
+    Started { x: i64, y: i64, takes: u32 },
     /// The patch at `(x, y)` was harvested: `count` of the herb with key
     /// `herb`, at `quality`, now carried (or on the ground under the player, if
     /// it didn't fit). `Inventory`, `Sheet` and the patch's chunk follow.

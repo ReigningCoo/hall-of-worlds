@@ -44,6 +44,18 @@ pub fn cast_wind_up(skills: Option<&Skills>) -> u32 {
     quickened(u64::from(CAST_WIND_UP), skills) as u32
 }
 
+/// Real milliseconds a spell's steps wait after its wind-up, missiles'
+/// flights left out (they depend on where they go): `step_millis` after
+/// every effect step that has another step after it, as the server waits.
+/// For the caster's bar while it is cast.
+pub fn steps_millis(spell: &super::Spell, skills: Option<&Skills>) -> u64 {
+    let before_last = spell.steps.len().saturating_sub(1);
+    let waits = (spell.steps[..before_last].iter())
+        .filter(|step| matches!(step, super::Step::Effects(_)))
+        .count() as u64;
+    waits * step_millis(skills)
+}
+
 /// What `count` Heals restore, by the caster's Healing: today's line
 /// (`magic::heal_amount`) each, as casting it that many times.
 pub fn heal_restores(count: u32, skills: Option<&Skills>) -> Points {

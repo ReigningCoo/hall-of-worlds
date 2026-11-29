@@ -248,6 +248,7 @@ pub(super) fn receive(
                 | ServerMessage::VinegarSoon(_)
                 | ServerMessage::AbilityStarted { .. }
                 | ServerMessage::AbilityLanded { .. }
+                | ServerMessage::CastEnded
                 | ServerMessage::Killed { .. }
                 | ServerMessage::Harmed { .. }
                 | ServerMessage::TreeChopped { .. }

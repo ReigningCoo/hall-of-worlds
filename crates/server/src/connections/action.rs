@@ -66,6 +66,11 @@ pub(super) enum Action {
         x: i64,
         y: i64,
     },
+    /// The harvest itself, once a `Pick`'s time has passed (`pick_herb/start.rs`).
+    Picking {
+        x: i64,
+        y: i64,
+    },
     /// Putting a tool on a crafting bench or taking one off (`bench.rs`).
     Bench(shared::protocol::BenchAsk),
     /// Reading a scroll into the recipe book or taking a recipe out
