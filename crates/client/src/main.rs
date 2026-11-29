@@ -7,6 +7,7 @@ mod abilities;
 mod accounts_panel;
 mod alchemy;
 mod app_icon;
+mod butcher;
 mod character;
 mod character_create;
 mod character_select;
@@ -187,6 +188,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(spell_design::SpellDesignPlugin);
             app.add_plugins(cooking::CookingPlugin);
             app.add_plugins(crafting_bench::CraftingBenchPlugin);
+            app.add_plugins(butcher::ButcherPlugin);
             app.add_plugins(lantern::LanternPlugin);
             app.add_plugins(lightning::LightningPlugin);
             app.add_plugins(step_pad::StepPadPlugin);

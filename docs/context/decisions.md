@@ -2013,3 +2013,7 @@ Every document spawned on `Startup` waits (`dom::BuildLater`, marked in `PostSta
 ## 2026-11-29: Corpses hold every part; hunted animals have their own small table
 
 Butchery (action feedback plan PR 4, owner 2026-11-28): a killed animal leaves a corpse (`shared::butchery::Corpse`) holding every part its body gives, kept in its level's save (`LevelSave::corpses`) for an hour or until emptied, and told to everyone on the level. Decision 9's organ drop chances became how hard each organ is to take whole (`livestock::organ_requirement`); only the rare stones are rolled, once at death from the animal's id. Each taker's quality is worked out from their own Butchery, so the server sends a corpse's parts per player (`ButcherNews::Parts`). Wolves, hunted but never kept, are not livestock rows (which would make them kept on farms): they are `livestock::Hunted`, and butchering sees kept and hunted animals alike as a `Carcass`.
+
+## 2026-11-29: Corpses are tokens lying down, not others
+
+The client draws each corpse (action feedback plan PR 5, `client: butcher`) as an ordinary token with no base whose owner carries `common::Lying`, so `view3d` lays its model on its side and measures clicks by it. Corpses are never `common::Other`, which keeps them out of targeting, Tab and everything `entities` does for the living, with no special cases there. The open Butcher panel asks the server again every 2 s, as the server tells only the taker when a part goes.

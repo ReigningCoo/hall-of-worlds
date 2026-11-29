@@ -1,0 +1,109 @@
+//! Coming to a corpse: a click or tap on it opens the Butcher panel if it is
+//! in reach (`shared::ground::in_reach`, as a bag), or else walks to its cell
+//! and opens it on arriving; walking anywhere else calls that off.
+
+use bevy::prelude::*;
+use shared::ground::in_reach;
+use shared::id::Id;
+
+use super::corpses::{Corpse, Corpses};
+use super::panel::{ButcherPanel, open_panel};
+use crate::common::{ClickMode, FaceTowards, PlayerSize, SpotPosition};
+use crate::connection::ToServer;
+use crate::dom::Dom;
+use crate::player::{Arrived, Player, TakeStep, TravelTo, Walking};
+use crate::view3d::ClickedToken;
+
+/// A corpse clicked some other way than on its token (the debug API).
+#[derive(Message, Clone, Copy, Debug)]
+pub(super) struct CorpseClicked(pub(super) Id);
+
+/// The corpse walked to, and its cell.
+#[derive(Resource, Default)]
+pub(super) struct Heading(pub(super) Option<(Id, (i64, i64))>);
+
+/// Walking anywhere else, or a step of their own: they aren't going to it.
+pub(super) fn change_of_mind(
+    (mut steps, mut walking): (MessageReader<TakeStep>, MessageReader<Walking>),
+    mut journeys: MessageReader<TravelTo>,
+    mut heading: ResMut<Heading>,
+) {
+    let stepped = steps.read().count() + walking.read().count() > 0;
+    let cell = heading.0.map(|(_, cell)| cell);
+    let elsewhere = (journeys.read()).any(|journey| Some((journey.x, journey.y)) != cell);
+    if stepped || elsewhere {
+        heading.0 = None;
+    }
+}
+
+/// What opening the panel needs.
+type Opening<'w, 's> = (
+    ResMut<'w, ButcherPanel>,
+    MessageWriter<'w, ToServer>,
+    MessageWriter<'w, FaceTowards>,
+    Dom<'w>,
+    Commands<'w, 's>,
+);
+
+/// A click or tap on a corpse: its panel at once in reach, else a walk to it.
+pub(super) fn follow_click(
+    (clicked, mode): (Res<ClickedToken>, Res<ClickMode>),
+    (mut asked, found): (MessageReader<CorpseClicked>, Query<&Corpse>),
+    corpses: Res<Corpses>,
+    (player, size): (Single<&SpotPosition, With<Player>>, Res<PlayerSize>),
+    mut heading: ResMut<Heading>,
+    mut travel: MessageWriter<TravelTo>,
+    (mut panel, mut to_server, mut face, mut dom, mut commands): Opening,
+) {
+    let on_token = clicked.0.and_then(|entity| found.get(entity).ok());
+    let asked = asked.read().last().map(|&CorpseClicked(id)| id);
+    let Some(id) = on_token.map(|&Corpse(id)| id).or(asked) else {
+        return;
+    };
+    let Some(look) = corpses.get(id).filter(|_| *mode == ClickMode::Normal) else {
+        return;
+    };
+    if in_reach(size.0, player.0, look.at) {
+        heading.0 = None;
+        face.write(FaceTowards(look.at));
+        let name = super::corpses::dead_name(look);
+        open_panel(
+            &mut panel,
+            (id, name),
+            &mut to_server,
+            &mut dom,
+            &mut commands,
+        );
+    } else {
+        let (x, y) = look.at.cell();
+        heading.0 = Some((id, (x, y)));
+        travel.write(TravelTo { x, y });
+    }
+}
+
+/// Arriving at the corpse walked to opens its panel (a cell's middle reaches
+/// all of it).
+pub(super) fn open_on_arrival(
+    mut arrivals: MessageReader<Arrived>,
+    mut heading: ResMut<Heading>,
+    corpses: Res<Corpses>,
+    (mut panel, mut to_server, mut face, mut dom, mut commands): Opening,
+) {
+    let Some(&Arrived { x, y }) = arrivals.read().last() else {
+        return;
+    };
+    let Some((id, cell)) = heading.0.take() else {
+        return;
+    };
+    if let Some(look) = corpses.get(id).filter(|_| cell == (x, y)) {
+        face.write(FaceTowards(look.at));
+        let name = super::corpses::dead_name(look);
+        open_panel(
+            &mut panel,
+            (id, name),
+            &mut to_server,
+            &mut dom,
+            &mut commands,
+        );
+    }
+}

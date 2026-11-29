@@ -1,13 +1,14 @@
 //! Turning creatures' models towards the way their owners face
 //! (`common::Facing`), smoothly, or at once with Reduce Motion. A model
-//! whose owner faces no way turns to the camera, as the icons do.
+//! whose owner faces no way turns to the camera, as the icons do. One lying
+//! down (`common::Lying`, a corpse) is laid on its side along its heading.
 
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use bevy::prelude::*;
 
 use super::{ModelAnchor, TokenAssets, TokenView};
-use crate::common::{Facing, Preferences};
+use crate::common::{Facing, Lying, Preferences};
 use crate::view3d::ViewCamera;
 use crate::view3d::place::ViewRoll;
 
@@ -23,7 +24,7 @@ pub fn turn_models(
     camera: Single<&Transform, (With<ViewCamera>, Without<ModelAnchor>)>,
     roll: Res<ViewRoll>,
     views: Query<&TokenView>,
-    facings: Query<&Facing>,
+    facings: Query<(&Facing, Option<&Lying>)>,
     mut anchors: Query<(&mut ModelAnchor, &ChildOf, &mut Transform)>,
 ) {
     let snap = preferences.graphics.reduce_motion;
@@ -35,7 +36,7 @@ pub fn turn_models(
             .get(child_of.parent())
             .ok()
             .and_then(|view| facings.get(view.owner).ok());
-        let Some(facing) = facing else {
+        let Some((facing, lying)) = facing else {
             anchor.angle = None;
             transform.rotation = to_camera;
             continue;
@@ -48,7 +49,20 @@ pub fn turn_models(
         };
         anchor.angle = Some(shown.rem_euclid(TAU));
         transform.rotation = Quat::from_rotation_y(shown);
+        if let Some(lying) = lying {
+            lay_down(&mut transform, lying);
+        }
     }
+}
+
+/// Lays a model on its right side (its up turned to its right), raised and
+/// moved so it lies on the ground over its place. Its translation was set
+/// this frame (`place_camera_and_tokens`), so this adds to it once.
+fn lay_down(transform: &mut Transform, lying: &Lying) {
+    let along = transform.rotation;
+    let offset = Vec3::new(lying.shift, lying.lift, 0.0) * super::MODEL_SCALE;
+    transform.translation += along * offset;
+    transform.rotation = along * Quat::from_rotation_z(FRAC_PI_2);
 }
 
 /// An angle brought into -π to π: the short way round.

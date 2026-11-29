@@ -13,6 +13,7 @@ mod hover;
 mod kind_words;
 mod local_time;
 mod login;
+mod lying;
 mod other_floor_looks;
 mod quest_colours;
 pub use controls::{Action, Binding, Controls, Group, Mods};
@@ -130,6 +131,7 @@ pub use kind_words::kinds_words;
 pub use lightning::{BoltStruck, Lightning, LightningStrike};
 pub use local_time::local_date_time;
 pub use login::{AccountDiscord, AccountEmail, LoggingIn, LoginChoice, LoginProvider};
+pub use lying::Lying;
 #[cfg(not(target_arch = "wasm32"))]
 pub use map::in_map_measure;
 pub use map::{
