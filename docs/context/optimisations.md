@@ -103,3 +103,14 @@ Frame 0 was still 1.7–2.4 s (update 840–940, drawing 550–940, 1 pipeline):
 So about 65 ms of building leaves frames 0 to 2, at the cost of the startup menu coming about 0.2 s later natively (frames are cheap there; in a browser each frame builds one or two). At the web's 10–20 times, about 0.7–1.3 s out of the first three frames. What is left of frame 0 is mostly something else: Bevy building the `Update` schedule's graph on its first run, measured natively by initialising the schedules in `PreStartup` (temporary): `Update` 59 ms, `PostUpdate` 11, `PreUpdate` 5, after which frame 0's update was 20 ms. That is probably most of the web's 840–940 ms frame 0 update; a possible follow-up is initialising the schedules in a step of their own (`loading_screen::build_in_steps`) before the first frame.
 
 Web, release build, the app's built-in browser with the pane hidden (a frame every 1–2 s, so wall times useless; the game's own work in a frame holds), five loads over two builds: frame 0's update 424–1,153 ms (master unthrottled 840–940; PR 1's loads 390–740), and no other loading frame's update over 33 ms (master's frame 1: 220–420); `Starting` over by frame 7. The loads vary too much in this browser to put a figure on frame 0; most of what is left there is the schedules' build above. Still to see: the owner's cold load in Chrome with the screen on.
+
+**After web start-up PR 5 (warm-up after Play; adopted):** the item pictures' warm-up (`item_art/warm_up.rs`) waits for `common::Session` to be playing, so it runs behind "Connecting..." once Play (or Characters) is pressed, never at the startup menu; still one look at a time. Web, release build (master 97ec0785 plus this), the app's built-in browser with the screen on, timed from the page's long tasks (over 50 ms; `PerformanceObserver`, unaffected by the pane being throttled), two loads:
+
+| | Before (master f989c036, unthrottled table above) | After |
+| --- | --- | --- |
+| Startup menu, warm cache | warm-up frames 1,109 / 356 and 1,006 / 152 ms | no task over 75 ms (one load), none over 50 ms for a minute (the other) |
+| Startup menu, cold cache | 7,164 / 6,192 and 6,592 / 5,645 ms | none: the warm-up isn't run there |
+| Characters pressed, warm (the warm-up) | (at the menu) | longest tasks 369, 242, 235 ms |
+| Entering the game, warm | 3,006 / 1,294 (13 pipelines), then 2,006 / 329 | 2,046, 1,041 and 387 ms; 1,845, 570 and 307 ms |
+
+A cold cache couldn't be had again: the built-in browser keeps its compiled programs on disk across builds and a closed pane while the shaders are unchanged. Cold, the item pictures' programs (about 3 s each) now come while "Connecting..." is up, beside the scene's, instead of freezing the menu.
