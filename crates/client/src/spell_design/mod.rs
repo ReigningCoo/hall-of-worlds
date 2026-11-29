@@ -1,15 +1,18 @@
-//! The spell design panel (magic plan PR 9, `docs/context/magic-system.md`):
-//! opened by the Magic ability, it builds a spell from the wheres unlocked,
-//! the filters and the effects along the top, clicked or dragged down into a
-//! row of steps; a step holds wheres (the same one, as often as it was added,
-//! and in the first step the filters) or effects in order, never both, with
-//! no counts: one used twice is added twice (owner, 2026-11-23). Steps, and
-//! the wheres and effects in them, are moved by dragging, and dragged off (or
-//! right-clicked) to take them out. What it costs, the picture it will have and
-//! what is wrong show as it is built (`shared::spell`, the server's own
-//! rules), and Save keeps it in the spellbook with a name or the automatic
-//! one. A spell taken out of the book (`EditSpell`) comes back here to be
-//! changed. See `docs/context/client/spell_design.md`.
+//! The Magic panel (magic plan PR 9, `docs/context/magic-system.md`, on
+//! `craft_panel` since 2026-11-28): opened by the Magic ability on its
+//! Design tab, or by P on Grimoire (the spellbook, filled by `abilities`).
+//! Design builds a spell from the wheres and the effects along the top
+//! (wheres not yet unlocked pale), clicked or dragged down into a row of
+//! steps; a step holds wheres (the same one, as often as it was added) or
+//! effects in order, never both, with no counts: one used twice is added
+//! twice (owner, 2026-11-23); the filters are toggles over the first step.
+//! Steps, and the wheres and effects in them, are moved by dragging, and
+//! dragged off (or right-clicked) to take them out. What it costs, the
+//! picture it will have and what is wrong show as it is built
+//! (`shared::spell`, the server's own rules); Save keeps it in the spellbook
+//! under the Name box's name or the automatic one, and Replace swaps a spell
+//! loaded by Grimoire's Edit (`EditSpell`) for it. See
+//! `docs/context/client/spell_design.md`.
 
 mod cast;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
@@ -18,7 +21,6 @@ mod draft;
 mod drag;
 mod markup;
 mod nodes;
-mod octagon;
 mod open;
 mod piece;
 mod places;
@@ -28,6 +30,7 @@ mod rows;
 mod side;
 mod spots;
 mod steps;
+mod toggles;
 mod units;
 mod words;
 
@@ -37,14 +40,14 @@ use shared::spell::{BookSpell, Spell};
 use crate::common::PointerSystems;
 use crate::dom::{DomInput, HoldObjects};
 
-/// Opens the panel, or closes it if it is open (the Magic ability used, or
-/// the Spells tab's Design a Spell, by `abilities`).
+/// Opens the panel on its Design tab, or closes it if it is open (the Magic
+/// ability used, by `abilities`).
 #[derive(Message, Clone, Copy, Debug, Default)]
 pub struct OpenSpellDesign;
 
-/// Puts a spell taken out of the spellbook on the panel to be changed, in
-/// place of the design there, opening the panel if closed (`abilities`, on
-/// Remove).
+/// Puts a spell from the spellbook on the Design tab to be changed, in
+/// place of the design there, opening the panel if closed, with Replace
+/// offered (`abilities`, on Grimoire's Edit).
 #[derive(Message, Clone, Debug)]
 pub struct EditSpell(pub BookSpell);
 
@@ -63,8 +66,7 @@ pub struct SpellDesignPlugin;
 
 impl Plugin for SpellDesignPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(UiMaterialPlugin::<octagon::OctagonMaterial>::default())
-            .init_resource::<draft::Draft>()
+        app.init_resource::<draft::Draft>()
             .init_resource::<drag::DesignDrag>()
             .init_resource::<drag::DesignAim>()
             .init_resource::<PreviewSpell>()
@@ -91,12 +93,13 @@ impl Plugin for SpellDesignPlugin {
                 (
                     open::open_panel,
                     open::bind_panel,
+                    open::answer_tabs,
                     open::notice_closed,
+                    open::show_tabs,
                     open::tell_open,
                     side::answer_panel,
                     cast::answer_cast,
                     rows::draw_rows,
-                    octagon::give_octagons,
                     side::show_side,
                     cast::show_cast,
                     preview::show_preview,

@@ -1,41 +1,73 @@
-//! Drawing the panel's two canvases: along the top the pieces (the wheres
-//! unlocked, the filters, every effect: `PieceNode`), and under them the
-//! steps (`steps.rs`). Drawn again whenever the design, the skills or a
-//! drag's aim changes.
+//! Drawing the panel's canvases: along the top the tools (every where, those
+//! not yet unlocked pale; the effects in sections by the skill they come
+//! under: `PieceNode`), the filters' toggles (`toggles.rs`), and the steps
+//! (`steps.rs`). Drawn again whenever the design, the skills or a drag's aim
+//! changes.
 
 use bevy::prelude::*;
+use shared::skill::{SkillId, Skills};
 use shared::spell::{Effect, Step, Where, unlocked_wheres};
 
 use super::draft::Draft;
 use super::drag::DesignAim;
-use super::nodes::{id, spawn_piece, spawn_words};
-use super::piece::{FilterKind, Piece};
+use super::nodes::{id, spawn_words};
+use super::piece::{Piece, capitalised};
 use super::steps::draw_steps;
+use super::toggles::draw_toggles;
 use crate::character::CharacterSheet;
+use crate::craft_panel::spawn_tool;
 
 /// The top canvas.
 #[derive(Component)]
 pub(super) struct PiecesRow;
 
+/// The filters' canvas, over the steps.
+#[derive(Component)]
+pub(super) struct FiltersRow;
+
 /// The steps' canvas.
 #[derive(Component)]
 pub(super) struct StepsRow;
 
-/// A piece along the top.
+/// A tool along the top, and whether it is locked.
 #[derive(Component, Clone, Copy)]
-pub(super) struct PieceNode(pub(super) Piece);
+pub(super) struct PieceNode(pub(super) Piece, pub(super) bool);
 
-/// Effects in a line along the top before the next.
-const EFFECTS_A_LINE: usize = 9;
+/// How wide a line's heading is.
+const HEADING: f32 = 80.0;
 
 /// A canvas just built.
-type NewRow = Or<(Added<PiecesRow>, Added<StepsRow>)>;
+type NewRow = Or<(Added<PiecesRow>, Added<FiltersRow>, Added<StepsRow>)>;
+
+/// The effects in sections by the branch of Magic they come under (the
+/// second part of their skill's path: Arcane, Divine, Insight), in the skill
+/// tree's order, each in `Effect::ALL`'s, so a new branch makes its own.
+pub(super) fn effect_sections() -> Vec<(String, Vec<Effect>)> {
+    let mut sections: Vec<(Option<SkillId>, String, Vec<Effect>)> = Vec::new();
+    for effect in Effect::ALL {
+        let branch = effect.skill_path().split('/').nth(1).unwrap_or("magic");
+        let heading = capitalised(branch);
+        match sections.iter_mut().find(|(_, name, _)| *name == heading) {
+            Some((_, _, effects)) => effects.push(effect),
+            None => {
+                let node = SkillId::find(&format!("magic/{branch}"));
+                sections.push((node, heading, vec![effect]));
+            }
+        }
+    }
+    sections.sort_by_key(|(node, ..)| *node);
+    let sections = sections.into_iter();
+    sections
+        .map(|(_, heading, effects)| (heading, effects))
+        .collect()
+}
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn draw_rows(
     draft: Res<Draft>,
     (sheet, aim, assets): (Res<CharacterSheet>, Res<DesignAim>, Res<AssetServer>),
     top: Query<Entity, With<PiecesRow>>,
+    filters: Query<Entity, With<FiltersRow>>,
     steps: Query<Entity, With<StepsRow>>,
     added: Query<(), NewRow>,
     mut commands: Commands,
@@ -44,60 +76,55 @@ pub(super) fn draw_rows(
     if !(changed || !added.is_empty()) {
         return;
     }
-    let unlocked = unlocked_wheres(Some(&sheet.0.skills));
-    let first_where = matches!(draft.steps.first(), Some(Step::Where(_)));
+    let skills = &sheet.0.skills;
+    let unlocked = unlocked_wheres(Some(skills));
     for row in &top {
         commands.entity(row).despawn_related::<Children>();
         commands.entity(row).with_children(|row| {
             row.spawn(column()).with_children(|lines| {
-                let wheres = Where::ALL.into_iter().take(unlocked);
-                line(
-                    lines,
-                    "Wheres",
-                    wheres.map(|w| (Piece::Where(w), true)),
-                    &assets,
-                );
-                // Greyed with no where first to filter, or once used.
-                let filters = FilterKind::ALL.into_iter().map(|filter| {
-                    (
-                        Piece::Filter(filter),
-                        first_where && !draft.has_filter(filter),
-                    )
-                });
-                line(lines, "Filters", filters, &assets);
-                for (at, chunk) in Effect::ALL.chunks(EFFECTS_A_LINE).enumerate() {
-                    let label = if at == 0 { "Effects" } else { "" };
-                    let effects = chunk.iter().map(|effect| (Piece::Effect(*effect), true));
-                    line(lines, label, effects, &assets);
+                let wheres = Where::ALL.into_iter().enumerate();
+                let wheres = wheres.map(|(at, place)| (Piece::Where(place), at >= unlocked));
+                line(lines, "Where", wheres, (skills, &assets));
+                for (heading, effects) in effect_sections() {
+                    let effects = effects.into_iter().map(|e| (Piece::Effect(e), false));
+                    line(lines, &heading, effects, (skills, &assets));
                 }
             });
+        });
+    }
+    let first_where = matches!(draft.steps.first(), Some(Step::Where(_)));
+    for row in &filters {
+        commands.entity(row).despawn_related::<Children>();
+        commands.entity(row).with_children(|row| {
+            draw_toggles(row, draft.filters, first_where, &assets);
         });
     }
     for row in &steps {
         commands.entity(row).despawn_related::<Children>();
         commands.entity(row).with_children(|row| {
-            draw_steps(row, (&draft.steps, draft.filters, unlocked), &aim, &assets);
+            draw_steps(
+                row,
+                (&draft.steps, draft.filters, unlocked),
+                &aim,
+                (skills, &assets),
+            );
         });
     }
 }
 
-/// A labelled line of pieces.
+/// A headed line of tools, each `(piece, locked)`.
 fn line(
     lines: &mut ChildSpawnerCommands,
-    label: &str,
+    heading: &str,
     pieces: impl Iterator<Item = (Piece, bool)>,
-    assets: &AssetServer,
+    (skills, assets): (&Skills, &AssetServer),
 ) {
     lines.spawn(row_node()).with_children(|line| {
-        spawn_words(line, label, Some(70.0));
-        for (piece, usable) in pieces {
+        spawn_words(line, heading, Some(HEADING));
+        for (piece, locked) in pieces {
             let (name, at) = piece.id();
-            spawn_piece(
-                line,
-                (piece, usable),
-                (PieceNode(piece), id(name, at)),
-                assets,
-            );
+            let marks = (PieceNode(piece, locked), id(name, at));
+            spawn_tool(line, piece.tool(locked, skills, assets), false, marks);
         }
     });
 }
@@ -111,7 +138,7 @@ fn column() -> Node {
     }
 }
 
-/// A line of pieces, 4 apart.
+/// A line of tools, 4 apart.
 fn row_node() -> Node {
     Node {
         flex_direction: FlexDirection::Row,

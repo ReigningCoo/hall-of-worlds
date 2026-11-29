@@ -27,12 +27,11 @@ impl Unit {
         }
     }
 
-    /// The unit a piece adds, if it isn't a filter.
-    pub(super) const fn of(piece: Piece) -> Option<Self> {
+    /// The unit a piece adds.
+    pub(super) const fn of(piece: Piece) -> Self {
         match piece {
-            Piece::Where(place) => Some(Self::Where(place)),
-            Piece::Effect(effect) => Some(Self::Effect(effect)),
-            Piece::Filter(_) => None,
+            Piece::Where(place) => Self::Where(place),
+            Piece::Effect(effect) => Self::Effect(effect),
         }
     }
 }

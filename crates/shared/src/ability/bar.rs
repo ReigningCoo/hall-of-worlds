@@ -192,6 +192,16 @@ impl ActionBar {
         self.slots[slot] = Some(BarSlot { thing, auto });
     }
 
+    /// A spell replaced in the book by a changed design: every slot holding
+    /// the old one holds the new, keeping its `auto`.
+    pub fn replace_spell(&mut self, old: SpellKey, new: SpellKey) {
+        for held in self.slots.iter_mut().flatten() {
+            if held.thing == BarThing::Spell(old) {
+                held.thing = BarThing::Spell(new);
+            }
+        }
+    }
+
     /// The slot holding this ability, kind of item, potion or spell, if any.
     pub fn slot_of(&self, thing: impl Into<BarThing>) -> Option<usize> {
         let thing = thing.into();

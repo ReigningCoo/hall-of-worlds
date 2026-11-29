@@ -1,5 +1,5 @@
-//! The filters' octagonal frame (owner, 2026-11-23: wheres round, filters
-//! octagons): a UI material (`assets/shaders/octagon.wesl`) drawing an
+//! The tools' octagonal frame (owner, 2026-11-28: every tool on a crafting
+//! panel an octagon of one size): a UI material (`assets/shaders/octagon.wesl`) drawing an
 //! octagon filled in one colour with an edge in another, under the icon.
 
 use bevy::prelude::*;
@@ -11,9 +11,9 @@ const EDGE_WIDTH: f32 = 2.0;
 
 /// An octagon behind a node's children: its fill and its edge.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
-pub(super) struct Octagon {
-    pub(super) fill: Color,
-    pub(super) edge: Color,
+pub struct Octagon {
+    pub fill: Color,
+    pub edge: Color,
 }
 
 /// Order matches `struct Octagon` in the shader; 48 bytes, as WebGL 2 wants

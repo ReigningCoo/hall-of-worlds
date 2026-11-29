@@ -41,7 +41,7 @@ pub enum Action {
     Abilities,
     /// The Skills page.
     Skills,
-    /// The Character panel on its Spells tab (the spellbook).
+    /// The Magic panel on its Grimoire tab (the spellbook).
     Spellbook,
     /// The Quest Log panel.
     QuestLog,
@@ -120,7 +120,7 @@ impl Action {
             Self::Inventory => "Inventory",
             Self::Abilities => "Abilities",
             Self::Skills => "Skills",
-            Self::Spellbook => "Spellbook",
+            Self::Spellbook => "Grimoire",
             Self::QuestLog => "Quest Log",
             Self::Trade => "Trade",
             Self::UseSlot(slot) => BAR_NAMES[slot as usize % BAR_NAMES.len()],

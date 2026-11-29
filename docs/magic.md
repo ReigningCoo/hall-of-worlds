@@ -6,13 +6,13 @@ parent: Gameplay
 
 # Magic
 
-Every character can cast spells, and every spell is one you design yourself. **Magic**, an ability everyone knows from the start, opens the spell design panel. There you build a spell from **steps**, give it a name, and keep it in your **spellbook**. From the spellbook you drag spells onto the action bar and cast them like any ability. See [Fighting](fighting) for the action bar and targets.
+Every character can cast spells, and every spell is one you design yourself. **Magic**, an ability everyone knows from the start, opens the Magic panel. There you build a spell from **steps**, give it a name, and keep it in your **spellbook**. From the spellbook you drag spells onto the action bar and cast them like any ability. See [Fighting](fighting) for the action bar and targets.
 
 New characters' spellbooks start with **Heal** (a Heal on yourself) and **Healing Missile** (a missile that heals whoever it hits first).
 
 ## Designing a spell
 
-Magic sits on the action bar from the start; if you take it off, the Spells tab (P) has a **Design a Spell** button too. In the design panel, click a where, filter or effect along the top, or drag it down, to add it to the spell. Drag steps, and the wheres and effects in them, to move them; drag them off the row, or right-click them, to take them out. Beside the spell's name and cost is the picture it will have on the action bar, greyed until it can be saved.
+Magic sits on the action bar from the start, and opens the Magic panel on its **Design** tab (P opens it on **Grimoire**, your spellbook). Click a where or an effect along the top, or drag it down, to add it to the spell; wheres you haven't learnt yet are pale, and resting on one says when it unlocks. Drag steps, and the wheres and effects in them, to move them; drag them off the row, or right-click them, to take them out. **Self**, **Friend** and **Enemy**, the round buttons above the steps, each turn on or off for a first where. Give the spell a name in the Name box, or leave it empty for the name made from its steps, and press **Save** to keep it. Under the buttons is the picture it will have on the action bar, greyed until it can be saved.
 
 **Cast** tries the spell as it is, saved or not. It goes at your target just as a spell on the action bar would, walking you into reach first, and it is greyed whenever a spell on the bar would be: when your skills don't allow it, when you haven't the Mana, or in The Way Inn for a spell that isn't on yourself.
 
@@ -101,7 +101,7 @@ No spell reaches anyone else in [The Way Inn](the-way-inn).
 
 ## Your spellbook
 
-The Spells tab (P) lists your spells, favourites first. Click the star to make one a favourite, Rename to give it your own name, and Remove to take it out of the book and back into the design panel to change it. A spell without a name of yours is named from its steps: Heal, Healing Missile, Ball of Fire. You can keep up to 100 spells.
+The Grimoire tab (P) lists your spells, favourites first. Click the star to make one a favourite, and Remove to take it out of the book (asked first). **Edit** puts a spell on the Design tab: change its steps or its name, then **Replace** keeps the change in its place, on the action bar too, or **Save** keeps it as a new spell beside the old one. A spell without a name of yours is named from its steps: Heal, Healing Missile, Ball of Fire. You can keep up to 100 spells.
 
 ## Skills
 

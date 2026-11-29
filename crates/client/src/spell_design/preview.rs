@@ -63,7 +63,8 @@ pub(super) fn show_preview(
     }
     let spell = draft.spell();
     let usable = can_store(&draft, &sheet.0).is_ok();
-    let mut look = design_look(&spell, draft.name.as_deref(), &wording.0, usable, &assets);
+    let name = draft.own_name();
+    let mut look = design_look(&spell, name.as_deref(), &wording.0, usable, &assets);
     // No plain tip: the spell popup says what it is.
     look.name = String::new();
     let thing = AbilityThing {
@@ -72,7 +73,7 @@ pub(super) fn show_preview(
     };
     known.set(PREVIEW, thing);
     dom.set_flag("spell_design/preview", "hidden", spell.steps.is_empty());
-    let now = (!spell.steps.is_empty()).then(|| (spell, draft.name.clone()));
+    let now = (!spell.steps.is_empty()).then_some((spell, name));
     if preview.0 != now {
         preview.0 = now;
     }

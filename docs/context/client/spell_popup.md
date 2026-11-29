@@ -1,6 +1,6 @@
 # client: spell_popup
 
-A spell's popup on every spell picture (owner, 2026-11-27): the action bar's spell slots, the Spells tab's pictures and the spell design panel's preview. Resting the pointer (or a finger) there opens a `dom` `popup hover` with the spell's name (its own or automatic), its key on the bar, and `shared::spell::tip_lines`: its cost and each step with numbers for the player as their skills are now, before the target resists. Not the pictures themselves (`abilities`, `spell_design`) nor how popups behave (`dom`).
+A spell's popup on every spell picture (owner, 2026-11-27): the action bar's spell slots, the Grimoire's pictures and the Magic panel's preview. Resting the pointer (or a finger) there opens a `dom` `popup hover` with the spell's name (its own or automatic), its key on the bar, and `shared::spell::tip_lines`: its cost and each step with numbers for the player as their skills are now, before the target resists. Not the pictures themselves (`abilities`, `spell_design`) nor how popups behave (`dom`).
 
 ## Files
 
@@ -19,7 +19,7 @@ A spell's popup on every spell picture (owner, 2026-11-27): the action bar's spe
 
 ## Used by
 
-- Nothing: the pictures' owners leave their looks unnamed for spells (`abilities`' bar and Spells tab, `spell_design`'s preview), so no plain tip shows beside it.
+- Nothing: the pictures' owners leave their looks unnamed for spells (`abilities`' bar and Grimoire, `spell_design`'s preview), so no plain tip shows beside it.
 
 ## Notes
 

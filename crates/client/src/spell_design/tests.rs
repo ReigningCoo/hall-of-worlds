@@ -192,7 +192,7 @@ fn a_where_dragged_onto_a_where_step_merges_after_the_rest() {
 }
 
 #[test]
-fn a_right_click_takes_out_a_where_effect_or_filter_but_not_a_piece() {
+fn a_right_click_takes_out_a_where_or_effect_but_not_a_piece_or_toggle() {
     let mut draft = Draft::default();
     draft.append(Unit::Where(Where::Missile));
     draft.append(Unit::Effect(Effect::Heal));
@@ -204,8 +204,11 @@ fn a_right_click_takes_out_a_where_effect_or_filter_but_not_a_piece() {
     ));
     assert!(remove(&mut draft, Spot::Entry(1, 0)));
     assert_eq!(draft.steps[1], Step::effects(&[(Effect::Fire, 1)]));
-    assert!(remove(&mut draft, Spot::Filter(FilterKind::Enemy)));
-    assert!(!draft.has_filter(FilterKind::Enemy));
+    assert!(!remove(&mut draft, Spot::Toggle(FilterKind::Enemy)));
+    assert!(
+        draft.has_filter(FilterKind::Enemy),
+        "toggled only by a click"
+    );
     // The last in its step takes the step with it.
     assert!(remove(&mut draft, Spot::Entry(1, 0)));
     assert_eq!(draft.steps.len(), 1);
@@ -219,4 +222,61 @@ fn a_design_healing_first_shows_heals_icon_else_magics() {
     draft.clear();
     draft.append(Unit::Effect(Effect::Fire));
     assert_eq!(spell_icon(&draft.spell()), MAGIC_ICON);
+}
+
+#[test]
+fn toggles_go_on_and_off_each_by_itself_with_a_where_first() {
+    let mut draft = Draft::default();
+    draft.toggle_filter(FilterKind::Friend);
+    assert!(
+        !draft.has_filter(FilterKind::Friend),
+        "greyed with no where"
+    );
+    draft.append(Unit::Where(Where::Touch));
+    draft.toggle_filter(FilterKind::Friend);
+    draft.toggle_filter(FilterKind::Enemy);
+    assert!(draft.has_filter(FilterKind::Friend) && draft.has_filter(FilterKind::Enemy));
+    draft.toggle_filter(FilterKind::Friend);
+    assert!(!draft.has_filter(FilterKind::Friend));
+    draft.toggle_filter(FilterKind::Enemy);
+    assert_eq!(draft.filters, Filters::NONE, "none on is allowed");
+}
+
+#[test]
+fn edit_loads_the_name_and_what_replace_swaps_and_clear_forgets_them() {
+    use shared::spell::{BookSpell, healing_missile};
+    let mut draft = Draft::default();
+    let kept = BookSpell {
+        spell: healing_missile(),
+        name: Some("Mend".to_owned()),
+        favourite: false,
+    };
+    let set = draft.name_set;
+    draft.load(kept);
+    assert_eq!(draft.spell(), healing_missile());
+    assert_eq!(draft.own_name().as_deref(), Some("Mend"));
+    assert_eq!(draft.editing, Some(healing_missile()));
+    assert!(draft.name_set > set, "the box is filled again");
+    draft.name = "  ".to_owned();
+    assert_eq!(draft.own_name(), None, "only spaces: the automatic name");
+    draft.clear();
+    assert_eq!((draft.editing.clone(), draft.name.as_str()), (None, ""));
+}
+
+#[test]
+fn effects_come_in_sections_by_the_branch_of_magic() {
+    let sections = super::rows::effect_sections();
+    let names: Vec<&str> = sections.iter().map(|(name, _)| name.as_str()).collect();
+    assert_eq!(names, ["Arcane", "Divine", "Insight"]);
+    let all: usize = sections.iter().map(|(_, effects)| effects.len()).sum();
+    assert_eq!(all, Effect::ALL.len());
+    assert!(sections[1].1.contains(&Effect::Heal));
+}
+
+#[test]
+fn a_locked_where_says_when_it_unlocks() {
+    let skills = shared::skill::Skills::default();
+    let words = super::words::unlock_words(Where::Missile, &skills);
+    // Missile, the second: Magic 2³ ÷ 6 = 1.34%.
+    assert!(words.contains("1.34%"), "{words}");
 }
