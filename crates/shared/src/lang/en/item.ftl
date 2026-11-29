@@ -272,6 +272,37 @@ item-damage-share = { $type ->
    *[blunt] Blunt
 } { $percent }%
 
+## Armour's figures: what it takes off one damage type ($type: cut, stab,
+## blunt; $percent), joined with commas; what it covers, a place ($place)
+## and how much of it ($percent), joined with commas into $places; and for
+## a set made differently in places, a place's cover before its figures.
+
+item-armour-share = { $type ->
+    [cut] Cut
+    [stab] Stab
+   *[blunt] Blunt
+} −{ $percent }%
+item-covers = Covers { $places }
+item-cover-place = { $place ->
+    [head] Head
+    [neck] Neck
+    [shoulders] Shoulders
+    [arms] Arms
+    [wings] Wings
+    [torso] Torso
+    [waist] Waist
+    [hands] Hands
+    [fingers] Fingers
+    [legs] Legs
+    [feet] Feet
+    [forelegs] Forelegs
+    [hindlegs] Hind legs
+    [tail] Tail
+    [back] Back
+   *[held] Held
+} { $percent }%
+item-armour-place = { $cover }: { $figures }
+
 ## The size a worn thing was made in, when not the viewer's own, and
 ## sizes' names ($size: tiny, small, medium, large, huge, giant).
 

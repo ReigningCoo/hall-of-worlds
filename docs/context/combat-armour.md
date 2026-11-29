@@ -11,7 +11,7 @@ Every hit has a damage type (cut, stab or blunt) from the weapon's split, a hit 
 - The weapon's popup: "Damage 1.2–3.6" and "Cut 60%, Stab 30%, Blunt 10%" (types it never does left out).
 - Blunt weapon families (maces, hammers, clubs) come later, not in this plan.
 
-## Armour figures (PR 2)
+## Armour figures (PR 2, built: `shared::protection`; client `item_popup`'s `armour.rs`)
 
 - Per layer: material up to 25% + quality up to 25%, added (at most 50%).
 - Shaped per type by the construction: plate very strong (fluffed), mail weak to stab and blunt, padding best against blunt.
@@ -20,6 +20,7 @@ Every hit has a damage type (cut, stab or blunt) from the weapon's split, a hit 
 - The requirement's "Working at N%" (`shared::requirement`) scales it.
 - The Toughness bonus by the kg stays (quality's health bonuses are the player's choice).
 - The armour popup shows its figures per type and its coverage.
+- As built (Claude's first guesses, `docs/context/shared/protection.md`): materials from 3% (grass) to 25% (adamantine), steel 20%, iron 16.5%, hardened leather 15%, linen 13%; quality Poor 0, Common 5%, 4% more a step, Artifact 25%. Profiles per mille of that, cut/stab/blunt: plate 1000/950/800, mail 900/450/350, padding 500/450/750, leather 650/500/500, and the rest between. Cover: limbs measured from their spans (one side half, open behind ¾), a breast without a back 60%, helmets by face (open 65% to closed 98%), waist pieces by shape (front only 60%). Each worn item is one check at its own layer; clothes give nothing yet. The popup: "Cut −25%, Stab −24%, Blunt −20%" and "Covers Torso 100%", or a line per place for a set made differently in places; the item's own figures, with "Working at N%" warning when less.
 
 ## Hit locations (PR 3)
 

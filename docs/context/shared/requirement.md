@@ -21,11 +21,11 @@ What an item asks of whoever uses it, and how well it works for someone who fall
 
 ## Used by
 
-- `sheet` (`Sheet::totals`, `attributes_without_worn`), client `item_popup` (requirement lines), server `entities/suited.rs` (mobs' armour made again when it works at under half for them).
+- `protection` (`effectiveness` scales armour's reduction), `sheet` (`Sheet::totals`, `attributes_without_worn`), client `item_popup` (requirement lines), server `entities/suited.rs` (mobs' armour made again when it works at under half for them).
 
 ## Notes
 
 - Armour (owner, 2026-11-14): by mg per cm² covered, which depends only on construction and material, so every piece of a set and every size asks the same. Each construction's figure at a reference density is arm armour's table (plate 870, mail 750, ring mail 400, mail and plate 800, splint 600, other plates 1000 at steel; leather 400 at hardened leather; padding 220 at linen; woven 480 at rattan), scaled by the material's density. A metal construction in a non-metal (horn scales, leather lamellae, wooden slats) is that material 6 mm thick (`NON_METAL_PLATE_MG`). This replaced the brief's weight ÷ area per piece: torso plate is modelled at 2.5 mm against 1 mm on the limbs, so per-piece figures would split sets.
 - Padding, leather, mail and ring mail ask Agility; anything else Strength; over 600 mg/cm² both. The amount is in step with mg/cm², steel plate's 870 asking 110 (first guesses).
 - Requirements are checked against the wearer's attributes with effects but not other worn items (`Sheet::attributes_without_worn`), so nothing loops.
-- Combat's armour stage is still 0, so armour reaches combat only through its Toughness bonus, which the factor already scales.
+- Combat's armour stage is still 0 until the server's hits use `shared::protection` (combat armour plan PR 4); its reductions are scaled by the same factor (`guards_at`), as is the Toughness bonus.

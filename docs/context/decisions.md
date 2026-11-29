@@ -2033,3 +2033,7 @@ Crafting panels plan PR 6 (the Codex): an `AlchemyOrder` names carried stacks by
 ## 2026-11-29: Damage types are a split worked out from the blade
 
 Weapon damage and armour plan PR 1 (`docs/context/combat-armour.md`): every weapon carries a `combat::Split` of cut, stab and blunt in per mille, put on `combat::Weapon` by `Weapon::of` from the blade's form (its family, point, edges, curve, width, and a side head's parts) rather than typed per family or per named weapon, so new rows and rolled variants get a sensible split by themselves. Bare hands are all blunt. The split lives on `Weapon` so the server's hits (PR 4) and mobs' natural weapons (PR 6) read it the same way.
+
+## 2026-11-29: Armour's figures in their own module
+
+Weapon damage and armour plan PR 2: what armour does against blows is `shared::protection`, apart from `shared::armour` (which shapes the pieces) and `shared::bonus` (Toughness by the kg, kept). A reduction per damage type is material + quality shaped by the construction (owner's rule), cover per place is worked out from each form's own shape (limbs measured on a person's frame, so every size covers the same share), a set guards each place by its own piece, and each worn item is one check at its own layer, Outer to Skin, met or missed by a roll under its cover. Pure functions taking a roll, so the server's hits (PR 4) and the popup share them.

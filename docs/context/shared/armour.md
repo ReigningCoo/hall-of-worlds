@@ -51,7 +51,7 @@ What all armour shares, the pieces for each body location, and sets: single item
 
 ## Used by
 
-- `shared::item_form` (requests: "must be" style, construction, material, finish and dye, rolled again and given them where `allowed()` takes them: see `item.md`; `ItemForm::Hands`, `Shoulders`, `Torso`, `Head`, `Arms`, `Legs`, `Waist`, `Feet`, `Neck`, `Set`, `give_form`), `shared::item` (a form's cells and weight, a torso or arm form's padding: `Item::padded`), `shared::wear` (mittens fit any fingers), `shared::requirement` (Strength or Agility by construction and material), client `item_art` (the models of every location) and `debug_menu` (Item Pictures).
+- `shared::item_form` (requests: "must be" style, construction, material, finish and dye, rolled again and given them where `allowed()` takes them: see `item.md`; `ItemForm::Hands`, `Shoulders`, `Torso`, `Head`, `Arms`, `Legs`, `Waist`, `Feet`, `Neck`, `Set`, `give_form`), `shared::item` (a form's cells and weight, a torso or arm form's padding: `Item::padded`), `shared::wear` (mittens fit any fingers), `shared::requirement` (Strength or Agility by construction and material), `shared::protection` (reduction by construction and material, cover from each form's shape), client `item_art` (the models of every location) and `debug_menu` (Item Pictures).
 
 ## Notes
 
