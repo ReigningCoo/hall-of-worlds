@@ -1,7 +1,7 @@
-//! `Draft`: the spell being designed on the panel (its steps, and the
-//! player's own name kept from a spell taken out of the book to change), and
-//! every change the panel makes to it, one where or effect at a time
-//! (`units.rs`). Kept when the panel closes.
+//! `Draft`: the spell being designed on the panel (its steps, the name in
+//! the Name box, and the spell in the book it was loaded from to change),
+//! the tab shown, and every change the panel makes to it, one where or
+//! effect at a time (`units.rs`). Kept when the panel closes.
 
 use bevy::prelude::*;
 use shared::spell::{BookSpell, Filters, MAX_STEPS, Spell, Step};
@@ -14,17 +14,21 @@ use super::units::{Unit, click_joins, filters_of, step_of, units, with};
 pub(super) struct Draft {
     /// The panel's document while it is open.
     pub(super) document: Option<Entity>,
+    /// The tab shown (`craft_panel::DESIGN`, `BOOK`).
+    pub(super) tab: usize,
     /// The steps, their wheres never holding filters: those are `filters`.
     pub(super) steps: Vec<Step>,
     /// The filters, always the first step's (owner, 2026-11-23): put on its
     /// where when it has one (`spell`).
     pub(super) filters: Filters,
-    /// The player's own name of a spell taken out of the book, offered again
-    /// on saving.
-    pub(super) name: Option<String>,
-    /// Whether the Save requester is up, and the name typed in it.
-    pub(super) naming: bool,
-    pub(super) typed: String,
+    /// What the Name box says: empty for the automatic name.
+    pub(super) name: String,
+    /// Counts changes to `name` made by the panel rather than by typing
+    /// (loading, clearing), for the box to be filled again only then.
+    pub(super) name_set: u32,
+    /// The spell in the book this design was loaded from by Edit, which
+    /// Replace swaps for it.
+    pub(super) editing: Option<Spell>,
 }
 
 impl Draft {
@@ -60,19 +64,31 @@ impl Draft {
         self.steps = steps;
     }
 
-    /// Puts a spell from the book on the panel, in place of what was there.
+    /// Puts a spell from the book on the panel to change, in place of what
+    /// was there: its name in the box, and Replace offered.
     pub(super) fn load(&mut self, kept: BookSpell) {
-        self.set_steps(kept.spell.steps);
-        self.name = kept.name;
-        self.naming = false;
+        self.set_steps(kept.spell.steps.clone());
+        self.set_name(kept.name.unwrap_or_default());
+        self.editing = Some(kept.spell);
     }
 
-    /// Empties the panel.
+    /// Empties the panel, the Name box too.
     pub(super) fn clear(&mut self) {
         self.steps.clear();
         self.filters = Filters::NONE;
-        self.name = None;
-        self.naming = false;
+        self.set_name(String::new());
+        self.editing = None;
+    }
+
+    /// Puts a name in the Name box.
+    fn set_name(&mut self, name: String) {
+        self.name = name;
+        self.name_set += 1;
+    }
+
+    /// The name typed, as sent: `None` for the automatic one.
+    pub(super) fn own_name(&self) -> Option<String> {
+        Some(self.name.trim().to_owned()).filter(|name| !name.is_empty())
     }
 
     /// A new step at `at` (at most the end) holding one where or effect.
@@ -119,6 +135,12 @@ impl Draft {
             return;
         }
         filter.set(&mut self.filters, on);
+    }
+
+    /// Turns a filter on or off (its toggle pressed).
+    pub(super) fn toggle_filter(&mut self, filter: FilterKind) {
+        let on = !self.has_filter(filter);
+        self.set_filter(filter, on);
     }
 
     /// Whether this filter is on.

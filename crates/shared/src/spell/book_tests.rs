@@ -125,3 +125,25 @@ fn renaming_and_removing() {
     assert_eq!(book.len(), 1);
     assert_eq!(book.remove(&heal_spell()), Err(BookRefusal::NotInBook));
 }
+
+#[test]
+fn replacing_keeps_the_place_and_favourite_and_refuses_another_kept_spell() {
+    let mut book = Spellbook::default();
+    book.set_favourite(&healing_missile(), true).unwrap();
+    let light = spell_of(Effect::Light);
+    book.replace(&healing_missile(), light.clone(), Some("Glow"), None)
+        .unwrap();
+    let kept = book.get(&light).unwrap();
+    assert!(kept.favourite);
+    assert_eq!(kept.name.as_deref(), Some("Glow"));
+    assert!(!book.knows(&healing_missile()));
+    assert_eq!(book.len(), 2);
+    // Only the name changed: allowed.
+    book.replace(&light, light.clone(), None, None).unwrap();
+    assert_eq!(book.get(&light).unwrap().name, None);
+    // Onto a design kept already: refused, nothing changed.
+    let refused = book.replace(&light, heal_spell(), None, None);
+    assert_eq!(refused, Err(BookRefusal::Known));
+    let gone = book.replace(&fire_missile(), light, None, None);
+    assert_eq!(gone, Err(BookRefusal::NotInBook));
+}

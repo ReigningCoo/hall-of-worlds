@@ -1,5 +1,5 @@
 //! The panel's words: what is wrong with a design, what it costs step by
-//! step, and when the next where unlocks.
+//! step, and when a where not yet unlocked unlocks.
 
 use shared::skill::{SkillId, Skills, VALUE_SCALE};
 use shared::spell::{DesignError, Spell, Where, step_cost};
@@ -55,18 +55,15 @@ fn percent(hundredths: u64) -> String {
     format!("{}.{:02}%", hundredths / scale, hundredths % scale)
 }
 
-/// When the next where unlocks: at Magic ⌈n³ ÷ 6⌉%, n wheres in all; none
-/// once all are.
-pub(super) fn next_words(unlocked: usize, skills: &Skills) -> String {
-    let Some(next) = Where::ALL.get(unlocked) else {
-        return "Every where is unlocked.".to_owned();
-    };
-    let n = unlocked as u64 + 1;
+/// When a where unlocks, for its tip while it is locked: at Magic
+/// ⌈n³ ÷ 6⌉%, n being its place counting from 1
+/// (`shared::spell::unlocked_wheres`), with the Magic now.
+pub(super) fn unlock_words(place: Where, skills: &Skills) -> String {
+    let n = place as u64 + 1;
     let needed = (n * n * n * u64::from(VALUE_SCALE)).div_ceil(6);
     let magic = SkillId::find("magic").map_or(0, |id| u64::from(skills.value(id)));
     format!(
-        "{} unlocks at Magic {} (now {}).",
-        where_name(*next),
+        "(Unlocks at Magic {}; now {}.)",
         percent(needed),
         percent(magic)
     )

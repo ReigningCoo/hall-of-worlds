@@ -1,12 +1,13 @@
 //! The spellbook (`ClientMessage::Spellbook`, magic plan PR 4): storing a
-//! design checked against the character's skills, renaming, favourites and
-//! removing, by `shared::spell::Spellbook`'s rules. Done at once, as it takes
+//! design checked against the character's skills, replacing one with a
+//! changed design (its action bar slots following it), renaming, favourites
+//! and removing, by `shared::spell::Spellbook`'s rules. Done at once, as it takes
 //! no time; answered with `Sheet` whether or not it could be done, refusals
 //! only logged (the client checks the same rules first).
 
 use bevy::log::warn;
 use shared::protocol::SpellbookAsk;
-use shared::spell::BookRefusal;
+use shared::spell::{BookRefusal, SpellKey};
 
 use super::Client;
 use super::cast::Asked;
@@ -28,6 +29,17 @@ pub(super) fn answer(client: &mut Client, world: &ServerWorld, ask: SpellbookAsk
     let done = match &ask {
         SpellbookAsk::Store { spell, name } => {
             book.store(spell.clone(), name.as_deref(), Some(&skills))
+        }
+        SpellbookAsk::Replace { old, spell, name } => {
+            let done = book.replace(old, spell.clone(), name.as_deref(), Some(&skills));
+            if done.is_ok() {
+                let (old, new) = (SpellKey::of(old), SpellKey::of(spell));
+                client.action_bar.replace_spell(old, new);
+                if !client.send_action_bar() {
+                    return false;
+                }
+            }
+            done
         }
         SpellbookAsk::Rename { spell, name } => book.rename(spell, name.as_deref()),
         SpellbookAsk::Favourite { spell, favourite } => book.set_favourite(spell, *favourite),

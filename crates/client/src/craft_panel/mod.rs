@@ -1,0 +1,36 @@
+//! What the crafting panels share (owner, 2026-11-28: the Magic, Cooking and
+//! Alchemy panels made consistent, and future crafts built on the same): a
+//! moving panel with a design tab and a book tab; the book tab's rows
+//! (picture with its popup, name, favourite star, a load button, Remove
+//! asked first, favourites at the top); the Name box; the tools along the
+//! top, octagons of one size, locked ones pale; the gold insert mark; the
+//! column of buttons on the right with the picture of what is made under
+//! them. Markup pieces are macros for a panel's own `html!`
+//! (`markup.rs`); the rest are helpers and spawners each panel calls with
+//! its form. See `docs/context/client/craft_panel.md`.
+
+mod book;
+mod markup;
+mod name_box;
+mod octagon;
+mod tabs;
+mod tool;
+
+use bevy::prelude::*;
+
+pub use book::{BookPress, BookRow, book_press, show_asking, show_book};
+pub use name_box::show_name_box;
+pub use tabs::{BOOK, DESIGN, chosen_tab, show_tab};
+pub use tool::{DRAG_PIXELS, TOOL, ToolLook, WRONG, spawn_insert_mark, spawn_tool};
+
+pub struct CraftPanelPlugin;
+
+impl Plugin for CraftPanelPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_plugins(UiMaterialPlugin::<octagon::OctagonMaterial>::default())
+            .add_systems(PostUpdate, octagon::give_octagons);
+    }
+}
+
+#[cfg(test)]
+mod tests;

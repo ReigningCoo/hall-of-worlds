@@ -71,3 +71,29 @@ fn renaming_favouring_and_removing() {
     })]);
     assert!(!test.client.sheet.spellbook.knows(&spell));
 }
+
+#[test]
+fn replacing_a_spell_keeps_its_slot_on_the_bar() {
+    use shared::ability::BarThing;
+    use shared::spell::SpellKey;
+    let mut test = TestClient::new();
+    let heal = heal_spell();
+    let slot = (test.client.action_bar).slot_of(BarThing::Spell(SpellKey::of(&heal)));
+    assert!(slot.is_some(), "a new bar holds Heal");
+    let light = Spell::new(vec![Step::effects(&[(Effect::Light, 1)])]);
+    let answers = test.send(&[ask(SpellbookAsk::Replace {
+        old: heal,
+        spell: light.clone(),
+        name: Some("Glow".to_owned()),
+    })]);
+    assert!(told_sheet(&answers));
+    assert!(
+        answers
+            .iter()
+            .any(|answer| matches!(answer, ServerMessage::ActionBar(_)))
+    );
+    let book = &test.client.sheet.spellbook;
+    assert_eq!(book.get(&light).unwrap().name.as_deref(), Some("Glow"));
+    let now = (test.client.action_bar).slot_of(BarThing::Spell(SpellKey::of(&light)));
+    assert_eq!(now, slot);
+}

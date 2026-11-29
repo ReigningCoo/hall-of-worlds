@@ -1,12 +1,11 @@
 //! Building the spell by mouse or finger, one where or effect at a time (no
-//! counts: one used twice is added twice). A click or tap on a piece along
+//! counts: one used twice is added twice). A click or tap on a tool along
 //! the top adds it to the last step if it takes it (the same where again, an
-//! effect to effects), else as a new last step; a filter goes into the first
-//! step, above its where (only ever there, and only with a where to filter).
-//! A piece dragged down goes where it is let go: into the step under it if
-//! it takes it, else between two steps; a filter anywhere on the row into the
-//! first step. A step, or one where or effect in a step, dragged moves the
-//! same way, and anything dragged off the row is taken out, a filter too.
+//! effect to effects), else as a new last step; one on a filter's toggle
+//! turns it on or off. A locked where does nothing. A tool dragged down goes
+//! where it is let go: into the step under it if it takes it, else between
+//! two steps. A step, or one where or effect in a step, dragged moves the
+//! same way, and anything dragged off the row is taken out.
 //!
 //! What is dragged is `dom`'s (`HeldObject`), drawn as an ability is:
 //! `press_design` picks up before it, `drop_on_design` says what a drop
@@ -17,15 +16,13 @@ use shared::ability::{Ability, BarThing};
 use shared::spell::Step;
 
 use super::draft::{Draft, Goes};
-use super::piece::{FilterKind, Piece};
+use super::piece::Piece;
 use super::places::Places;
 use super::spots::{DesignSpots, Spot};
 use super::units::{Unit, units};
 use crate::common::{TouchGesture, UiPointer, in_interface};
+use crate::craft_panel::{DESIGN, DRAG_PIXELS};
 use crate::dom::{AbilityThing, Dropped, Hand, HeldObject, HeldThing, HeldWhat};
-
-/// How far the mouse moves with its button down before a press is a drag.
-const DRAG_PIXELS: f32 = 6.0;
 
 /// What of the panel is being dragged.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,8 +33,6 @@ pub(super) enum Dragging {
     Step(usize),
     /// One where or effect in a step: the step and its place there.
     Entry(usize, usize),
-    /// A filter in the first step.
-    Filter(FilterKind),
 }
 
 /// A mouse press on the panel that may become a drag.
@@ -55,9 +50,9 @@ pub(super) struct DesignAim {
     pub(super) into: Option<usize>,
 }
 
-/// Presses on the panel, before widgets see them: clicks and taps add pieces;
-/// dragging a piece, a step, or a where, effect or filter in a step picks it
-/// up.
+/// Presses on the panel, before widgets see them: clicks and taps add tools
+/// and turn filters on or off; dragging a tool, a step, or a where or effect
+/// in a step picks it up.
 pub(super) fn press_design(
     mut mouse: ResMut<ButtonInput<MouseButton>>,
     (pointer, gesture, ui_scale): (Res<UiPointer>, Res<TouchGesture>, Res<UiScale>),
@@ -66,7 +61,7 @@ pub(super) fn press_design(
     (mut drag, mut aim, mut object): (ResMut<DesignDrag>, ResMut<DesignAim>, ResMut<HeldObject>),
     assets: Res<AssetServer>,
 ) {
-    if !draft.is_open() || draft.naming {
+    if !draft.is_open() || draft.tab != DESIGN {
         drag.pressed = None;
         return;
     }
@@ -82,7 +77,7 @@ pub(super) fn press_design(
         };
         let thing = AbilityThing {
             thing: BarThing::Ability(Ability::Magic),
-            look: piece.look(true, &assets),
+            look: piece.look(&assets),
         };
         let what = HeldWhat::Ability(thing);
         object.pick_up(HeldThing { what, by }, None);
@@ -133,19 +128,16 @@ fn dragged(spot: Spot, steps: &[Step]) -> Option<(Dragging, Piece)> {
                 _ => Some((Dragging::Entry(at, n), piece)),
             }
         }
-        Spot::Filter(filter) => Some((Dragging::Filter(filter), Piece::Filter(filter))),
-        Spot::End => None,
+        Spot::Locked | Spot::Toggle(_) | Spot::End => None,
     }
 }
 
 /// A click or tap let go where it was pressed.
 fn click(draft: &mut Draft, spot: Spot) {
     match spot {
-        Spot::Piece(Piece::Where(place)) => draft.append(Unit::Where(place)),
-        Spot::Piece(Piece::Effect(effect)) => draft.append(Unit::Effect(effect)),
-        // Always the first step's, above its where.
-        Spot::Piece(Piece::Filter(filter)) => draft.set_filter(filter, true),
-        Spot::Step(_) | Spot::Entry(..) | Spot::Filter(_) | Spot::End => {}
+        Spot::Piece(piece) => draft.append(Unit::of(piece)),
+        Spot::Toggle(filter) => draft.toggle_filter(filter),
+        Spot::Locked | Spot::Step(_) | Spot::Entry(..) | Spot::End => {}
     }
 }
 
@@ -181,20 +173,8 @@ pub(super) fn drop_on_design(
         let (insert, into) = target(dragging, over, gap, &draft);
         let draft = &mut *draft;
         match (dragging, insert, into) {
-            (Dragging::Piece(Piece::Filter(filter)), _, Some(_)) => {
-                draft.set_filter(filter, true);
-            }
-            (Dragging::Filter(filter), None, None) => draft.set_filter(filter, false),
-            (Dragging::Piece(piece), _, Some(step)) => {
-                if let Some(unit) = Unit::of(piece) {
-                    draft.add_to(step, unit);
-                }
-            }
-            (Dragging::Piece(piece), Some(at), _) => {
-                if let Some(unit) = Unit::of(piece) {
-                    draft.add_step(at, unit);
-                }
-            }
+            (Dragging::Piece(piece), _, Some(step)) => draft.add_to(step, Unit::of(piece)),
+            (Dragging::Piece(piece), Some(at), _) => draft.add_step(at, Unit::of(piece)),
             (Dragging::Step(from), Some(to), _) => draft.shift(from, to),
             (Dragging::Step(from), None, _) => draft.remove(from),
             (Dragging::Entry(step, n), _, Some(to)) => draft.move_unit((step, n), Goes::Step(to)),
@@ -225,16 +205,8 @@ fn target(
 ) -> (Option<usize>, Option<usize>) {
     let over_step = over.and_then(Spot::step);
     let unit = match dragging {
-        // Anywhere on the row: they only ever go in the first step.
-        Dragging::Piece(Piece::Filter(_)) => {
-            let first_where = matches!(draft.steps.first(), Some(Step::Where(_)));
-            let on_row = gap.is_some() || over_step.is_some();
-            return (None, (on_row && first_where).then_some(0));
-        }
-        // Off the row it comes off; on it, it stays.
-        Dragging::Filter(_) => return (gap.or(over_step), None),
         Dragging::Step(_) => return (gap, None),
-        Dragging::Piece(piece) => Unit::of(piece),
+        Dragging::Piece(piece) => Some(Unit::of(piece)),
         Dragging::Entry(at, n) => draft
             .steps
             .get(at)

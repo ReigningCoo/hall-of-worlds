@@ -1,5 +1,5 @@
-//! A right-click on a where, effect or filter in the spell's steps takes it
-//! out at once, as dragging it off the row does (its step too once empty)
+//! A right-click on a where or effect in the spell's steps takes it out at
+//! once, as dragging it off the row does (its step too once empty)
 //! (owner, 2026-11-27). Touch has no counterpart: dragging off is easier
 //! there (owner).
 
@@ -8,6 +8,7 @@ use bevy::prelude::*;
 use super::draft::Draft;
 use super::spots::{DesignSpots, Spot};
 use crate::common::UiPointer;
+use crate::craft_panel::DESIGN;
 use crate::dom::HeldObject;
 
 /// Takes out what was right-clicked in the steps, before anything else sees
@@ -19,7 +20,7 @@ pub(super) fn remove_on_right_click(
     mut draft: ResMut<Draft>,
     object: Res<HeldObject>,
 ) {
-    if !draft.is_open() || draft.naming || object.thing().is_some() {
+    if !draft.is_open() || draft.tab != DESIGN || object.thing().is_some() {
         return;
     }
     if !mouse.just_pressed(MouseButton::Right) {
@@ -33,14 +34,10 @@ pub(super) fn remove_on_right_click(
     }
 }
 
-/// Takes out the where, effect or filter at this spot; whether it was one.
+/// Takes out the where or effect at this spot; whether it was one.
 pub(super) fn remove(draft: &mut Draft, spot: Spot) -> bool {
     match spot {
         Spot::Entry(step, n) => draft.remove_unit(step, n).is_some(),
-        Spot::Filter(filter) => {
-            draft.set_filter(filter, false);
-            true
-        }
-        Spot::Piece(_) | Spot::Step(_) | Spot::End => false,
+        _ => false,
     }
 }

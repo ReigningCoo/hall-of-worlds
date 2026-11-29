@@ -113,6 +113,29 @@ impl Spellbook {
         Ok(())
     }
 
+    /// Swaps a spell in the book for a changed design (the Magic panel's
+    /// Replace), in its place and keeping whether it is a favourite, under
+    /// the name given; checked as `store` is. The new design may be the old
+    /// one (only the name changes), but not another spell already kept.
+    pub fn replace(
+        &mut self,
+        old: &Spell,
+        spell: Spell,
+        name: Option<&str>,
+        skills: Option<&Skills>,
+    ) -> Result<(), BookRefusal> {
+        check(&spell, skills).map_err(BookRefusal::Design)?;
+        let name = tidy_name(name)?;
+        let index = self.find(old).ok_or(BookRefusal::NotInBook)?;
+        if spell != *old && self.find(&spell).is_some() {
+            return Err(BookRefusal::Known);
+        }
+        let kept = &mut self.spells[index];
+        kept.spell = spell;
+        kept.name = name;
+        Ok(())
+    }
+
     /// Gives a spell the player's own name, or the automatic one with `None`
     /// (or a name of only spaces).
     pub fn rename(&mut self, spell: &Spell, name: Option<&str>) -> Result<(), BookRefusal> {

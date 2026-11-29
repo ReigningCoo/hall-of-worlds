@@ -1,11 +1,15 @@
-//! What a spell is built from on the panel: the wheres, the three filters and
-//! the effects, each drawn as an ability is (`widgets::spawn_ability`), with
-//! its skill's icon on the colour of what that skill leans on.
+//! What a spell is built from on the panel: the wheres and the effects, each
+//! a tool (`craft_panel::spawn_tool`, an octagon) with its skill's icon on the
+//! colour of what that skill leans on, a where not yet unlocked pale; and
+//! the three filters, round toggles above the steps (`toggles.rs`).
 
 use bevy::prelude::*;
 use shared::sheet::Attribute;
+use shared::skill::Skills;
 use shared::spell::{Effect, Filters, Where};
 
+use super::words::unlock_words;
+use crate::craft_panel::ToolLook;
 use crate::skills_page::skill_icon;
 use crate::widgets::{AbilityLook, Shade, attribute_colour};
 
@@ -41,7 +45,12 @@ impl FilterKind {
         }
     }
 
-    const fn icon(self) -> &'static str {
+    /// Its tip: its name and what it does.
+    pub(super) fn tip(self) -> String {
+        format!("{}: {} (on the first where)", self.name(), self.about())
+    }
+
+    pub(super) const fn icon(self) -> &'static str {
         match self {
             Self::Caster => "icons/delapouite/person.png",
             Self::Friend => "icons/delapouite/shaking-hands.png",
@@ -67,15 +76,14 @@ impl FilterKind {
     }
 }
 
-/// Anything along the top of the panel.
+/// A tool along the top of the panel, or in a step.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) enum Piece {
     Where(Where),
-    Filter(FilterKind),
     Effect(Effect),
 }
 
-/// A where's or an effect's name, as the panel writes it.
+/// A where's name, as the panel writes it.
 pub(super) fn where_name(place: Where) -> &'static str {
     match place {
         Where::Touch => "Touch",
@@ -87,8 +95,12 @@ pub(super) fn where_name(place: Where) -> &'static str {
 }
 
 pub(super) fn effect_name(effect: Effect) -> String {
-    let key = effect.key();
-    let mut letters = key.chars();
+    capitalised(effect.key())
+}
+
+/// A word with its first letter a capital.
+pub(super) fn capitalised(word: &str) -> String {
+    let mut letters = word.chars();
     letters
         .next()
         .map(|first| first.to_uppercase().chain(letters).collect())
@@ -112,9 +124,6 @@ impl Piece {
     pub(super) fn tip(self) -> String {
         match self {
             Self::Where(place) => format!("{}: {}", where_name(place), where_about(place)),
-            Self::Filter(filter) => {
-                format!("{}: {} (first step only)", filter.name(), filter.about())
-            }
             Self::Effect(Effect::Void) => {
                 "Void: reverses every effect after it in its step".to_owned()
             }
@@ -126,7 +135,6 @@ impl Piece {
     pub(super) fn id(self) -> (&'static str, usize) {
         match self {
             Self::Where(place) => ("where", place as usize),
-            Self::Filter(filter) => ("filter", filter as usize),
             Self::Effect(effect) => ("effect", effect as usize),
         }
     }
@@ -134,7 +142,6 @@ impl Piece {
     fn leans(self) -> &'static [Attribute] {
         match self {
             Self::Where(place) => place.skill().leans(),
-            Self::Filter(_) => &[],
             Self::Effect(effect) => effect.skill().leans(),
         }
     }
@@ -142,21 +149,40 @@ impl Piece {
     pub(super) fn icon_path(self) -> String {
         let skill = match self {
             Self::Where(place) => place.skill(),
-            Self::Filter(filter) => return filter.icon().to_owned(),
             Self::Effect(effect) => effect.skill(),
         };
         skill_icon(skill).unwrap_or_else(|| "icons/lorc/magic-swirl.png".to_owned())
     }
 
-    /// How it is drawn: as an ability, greyed when `usable` is false.
-    pub(super) fn look(self, usable: bool, assets: &AssetServer) -> AbilityLook {
+    /// How it is drawn as a tool: pale when `locked`, its tip then saying
+    /// when it unlocks (a where, by `skills`).
+    pub(super) fn tool(self, locked: bool, skills: &Skills, assets: &AssetServer) -> ToolLook {
+        let tip = match (self, locked) {
+            (Self::Where(place), true) => format!("{} {}", self.tip(), unlock_words(place, skills)),
+            _ => self.tip(),
+        };
+        ToolLook {
+            icon: assets.load(self.icon_path()),
+            colour: self.colour(),
+            tip,
+            locked,
+        }
+    }
+
+    /// The colour of what its skill leans on.
+    fn colour(self) -> Color {
+        attribute_colour(self.leans(), Shade::Active)
+    }
+
+    /// How it is drawn while dragged: as an ability (wheres round, effects
+    /// square), as `dom` draws what is held.
+    pub(super) fn look(self, assets: &AssetServer) -> AbilityLook {
         AbilityLook {
             icon: assets.load(self.icon_path()),
             name: self.tip(),
-            // Wheres round, filters octagons (`nodes.rs`), effects square.
             passive: matches!(self, Self::Where(_)),
-            usable,
-            colour: attribute_colour(self.leans(), Shade::Active),
+            usable: true,
+            colour: self.colour(),
             item: None,
         }
     }

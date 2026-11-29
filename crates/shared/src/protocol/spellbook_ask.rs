@@ -12,6 +12,15 @@ pub enum SpellbookAsk {
     /// Keep a design, checked against the caster's skills (`spell::check`),
     /// under the player's own name or the automatic one (`None`).
     Store { spell: Spell, name: Option<String> },
+    /// Swap a spell in the book for a changed design (the Magic panel's
+    /// Replace), checked as `Store` is, keeping its place, whether it is a
+    /// favourite and its slots on the action bar; under the player's own
+    /// name or the automatic one (`None`).
+    Replace {
+        old: Spell,
+        spell: Spell,
+        name: Option<String>,
+    },
     /// Give a spell in the book the player's own name, or the automatic one.
     Rename { spell: Spell, name: Option<String> },
     /// Mark a spell a favourite, or not.

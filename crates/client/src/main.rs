@@ -14,6 +14,7 @@ mod character_select;
 mod common;
 mod connection;
 mod cooking;
+mod craft_panel;
 mod crafting_bench;
 mod debug_info;
 mod debug_menu;
@@ -185,6 +186,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
         Step::new("how-plugins-4", |app| {
             app.add_plugins(skills_page::SkillsPagePlugin);
             app.add_plugins(alchemy::AlchemyPlugin);
+            app.add_plugins(craft_panel::CraftPanelPlugin);
             app.add_plugins(spell_design::SpellDesignPlugin);
             app.add_plugins(cooking::CookingPlugin);
             app.add_plugins(crafting_bench::CraftingBenchPlugin);

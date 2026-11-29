@@ -1,20 +1,21 @@
 //! Drawing the steps: each in a box (`StepNode`), its wheres or effects in
-//! order one under another, each as often as it was added (`EntryNode`),
-//! and in the first step any filters used, above its where (`FilterNode`);
-//! ">" between; a last box for a new step
-//! (`EndNode`). A step outlined red is wrong where it is; one a dragged
-//! effect would join is outlined green; the gold mark is where a dragged
-//! piece or step would go.
+//! order one under another as tools, each as often as it was added
+//! (`EntryNode`); ">" between; a last box for a new step (`EndNode`). A step
+//! outlined red is wrong where it is (a first step of effects is, with
+//! filters on); one a dragged where or effect would join is outlined green;
+//! the gold mark is where a dragged piece or step would go.
 
 use bevy::prelude::*;
 use shared::spell::{Filters, Step};
 
+use shared::skill::Skills;
+
 use super::drag::{DesignAim, Dragging};
-use super::nodes::{WRONG, id, spawn_filter, spawn_insert_mark, spawn_piece, spawn_words};
-use super::piece::FilterKind;
+use super::nodes::{id, spawn_words};
 use super::units::units;
+use crate::craft_panel::{TOOL, WRONG, spawn_insert_mark, spawn_tool};
 use crate::dom::Solid;
-use crate::widgets::{ABILITY, ALLOWED, HoverTip, INK};
+use crate::widgets::{ALLOWED, HoverTip, INK};
 
 /// A step's box.
 #[derive(Component, Clone, Copy)]
@@ -46,7 +47,7 @@ pub(super) fn draw_steps(
     row: &mut ChildSpawnerCommands,
     (steps, filters, unlocked): (&[Step], Filters, usize),
     aim: &DesignAim,
-    assets: &AssetServer,
+    (skills, assets): (&Skills, &AssetServer),
 ) {
     row.spawn(row_node()).with_children(|row| {
         let insert = aim.insert.filter(|_| aim.dragging.is_some());
@@ -83,20 +84,12 @@ pub(super) fn draw_steps(
             );
             row.spawn((node, BorderColor::from(edge), marks))
                 .with_children(|inside| {
-                    // One under another, first at the top, the filters (only
-                    // ever in the first step) above its where (owner,
-                    // 2026-11-23).
+                    // One under another, first at the top (owner, 2026-11-23).
                     inside.spawn(stack()).with_children(|stack| {
-                        if at == 0 {
-                            let stranded = !matches!(step, Step::Where(_));
-                            let on = FilterKind::ALL.into_iter().filter(|f| f.of(filters));
-                            for filter in on {
-                                spawn_filter(stack, filter, stranded, assets);
-                            }
-                        }
                         for (n, unit) in units(step).into_iter().enumerate() {
                             let marks = (EntryNode(at, n), id("entry", at * 100 + n));
-                            spawn_piece(stack, (unit.piece(), true), marks, assets);
+                            let look = unit.piece().tool(false, skills, assets);
+                            spawn_tool(stack, look, false, marks);
                         }
                     });
                 });
@@ -105,8 +98,8 @@ pub(super) fn draw_steps(
             spawn_insert_mark(row);
         }
         let end = Node {
-            width: px(ABILITY),
-            height: px(ABILITY),
+            width: px(TOOL),
+            height: px(TOOL),
             border: UiRect::all(px(2)),
             border_radius: BorderRadius::all(px(6)),
             justify_content: JustifyContent::Center,
@@ -136,7 +129,7 @@ fn row_node() -> Node {
         flex_direction: FlexDirection::Row,
         column_gap: px(6),
         align_items: AlignItems::Center,
-        min_height: px(ABILITY + 12.0),
+        min_height: px(TOOL + 12.0),
         ..default()
     }
 }
