@@ -19,7 +19,10 @@ impl Plugin for SneakEyePlugin {
             .add_systems(Update, alert::take_alert)
             .add_systems(
                 PostUpdate,
-                show::show_eye.after(TransformSystems::Propagate),
+                // Placed before the interface's layout, or it shows a frame late.
+                show::show_eye
+                    .after(TransformSystems::Propagate)
+                    .before(bevy::ui::UiSystems::Layout),
             );
     }
 }
