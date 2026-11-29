@@ -76,5 +76,6 @@ fn row(kept: &BookSpell, cost: u32, lang: &Lang) -> BookRow {
         name,
         about,
         favourite: kept.favourite,
+        ..BookRow::default()
     }
 }

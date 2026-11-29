@@ -1,5 +1,5 @@
 //! Reading recipe scrolls into the recipe book and taking recipes out
-//! (`shared::recipe`, recipes plan PR 3).
+//! (`shared::recipe`, recipes plan PR 3), and marking favourites.
 
 use serde::{Deserialize, Serialize};
 
@@ -17,4 +17,7 @@ pub enum RecipeAsk {
     /// Take this recipe out of the book (`RecipeBook::remove`): a learnt one
     /// read from a scroll gives the scroll back, carried or at the feet.
     Remove(Entry),
+    /// Mark this recipe a favourite, or not (`RecipeBook::set_favourite`):
+    /// favourites are listed first.
+    Favourite { entry: Entry, favourite: bool },
 }

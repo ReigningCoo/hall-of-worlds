@@ -30,7 +30,7 @@ impl Shown {
                     cuisine: Some(def.cuisine.clone()),
                 })
             }
-            Entry::Own(Own::Cooking { recipe, name }) => Some(Self {
+            Entry::Own(Own::Cooking { recipe, name, .. }) => Some(Self {
                 recipe: recipe.clone(),
                 dish: name.name(dishes),
                 cuisine: None,

@@ -74,12 +74,13 @@ macro_rules! craft_run_buttons {
 
 /// A whole book tab as a form of its own, built into the panel's
 /// `book_page` with `dom::document_in`: a word on it, "empty" words, the
-/// list (`book`, a copy of `book_row` each: picture, name, about, the
-/// favourite star, the load button, Remove) and Remove's question
-/// (`asking`). `$picture` is the `object`'s type (`ability`, `item`).
+/// list (`book`, a copy of `book_row` each: picture, name (or `hand`, the
+/// player's own in ink), about, a warning, the favourite star, perhaps an
+/// `open` button (`$open`: Read), the load button, Remove) and Remove's
+/// question (`asking`). `$picture` is the `object`'s type (`ability`, `item`).
 #[macro_export]
 macro_rules! craft_book {
-    ($form:literal, $words:literal, $empty:literal, $removing:literal, $picture:literal, $load:literal) => {
+    ($form:literal, $words:literal, $empty:literal, $removing:literal, $picture:literal, $load:literal $(, $open:literal)?) => {
         concat!(
             r#"<form id=""#,
             $form,
@@ -93,8 +94,9 @@ macro_rules! craft_book {
             r#"" depth="1" hidden><p id="question" class="medium" width="360"/><footer><button id="really_remove" class="danger">Remove</button><button id="keep">Keep</button></footer></dialog>"#,
             r#"<template id="book_row"><tr><td><object id="picture" type=""#,
             $picture,
-            r#""/></td><td fills><p id="name"/><p id="about" class="faint"/></td>"#,
+            r#""/></td><td fills><p id="name"/><p id="hand" class="hand" hidden/><p id="about" class="faint"/><p id="warning" class="warning" hidden/></td>"#,
             r#"<td><button id="favourite" class="small" title="Favourite"><img src="icon:delapouite/round-star"/></button></td>"#,
+            $(r#"<td><button id="open">"#, $open, r#"</button></td>"#,)?
             r#"<td><button id="load" class="main">"#,
             $load,
             r#"</button></td><td><button id="remove">Remove</button></td></tr></template></form>"#

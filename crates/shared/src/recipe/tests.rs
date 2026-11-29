@@ -101,9 +101,52 @@ fn own_recipes_move_to_the_front_and_the_oldest_go() {
     book.remember_cooking(recipe.clone(), name.clone());
     assert_eq!(
         book.iter().next(),
-        Some(&Entry::Own(Own::Cooking { recipe, name }))
+        Some(&Entry::Own(Own::Cooking {
+            recipe,
+            name,
+            favourite: false
+        }))
     );
     assert_eq!(book.len(), MOST_OWN + 1);
+}
+
+#[test]
+fn favourites_are_listed_first_and_kept() {
+    let mut book = RecipeBook::default();
+    book.learn(&RecipeForm::cooking("naan"), true);
+    let (recipe, name) = own(1);
+    book.remember_cooking(recipe.clone(), name.clone());
+    book.learn(&RecipeForm::cooking("pita"), false);
+    let first = |book: &RecipeBook| book.listed().next().cloned().expect("listed");
+    assert!(matches!(first(&book), Entry::Learnt { dish, .. } if dish == "pita"));
+    let own_entry = book.iter().nth(1).expect("own").clone();
+    assert!(book.set_favourite(&own_entry, true));
+    assert!(first(&book).favourite());
+    assert!(matches!(first(&book), Entry::Own(_)));
+    // Cooking it again keeps it a favourite.
+    book.remember_cooking(recipe, name);
+    assert!(book.iter().next().expect("front").favourite());
+    // Never dropped for newer own recipes, nor counted.
+    for ml in 2..MOST_OWN as u32 + 10 {
+        let (recipe, name) = own(ml);
+        book.remember_cooking(recipe, name);
+    }
+    assert!(first(&book).favourite());
+    let owns = book.iter().filter(|e| matches!(e, Entry::Own(_))).count();
+    assert_eq!(owns, MOST_OWN + 1);
+    book.remove(&own_entry).expect("in it");
+    assert!(!book.set_favourite(&own_entry, true), "not in the book");
+}
+
+#[test]
+fn older_books_load_with_no_favourites() {
+    let mut book = RecipeBook::default();
+    book.learn(&RecipeForm::cooking("naan"), true);
+    let text = ron::to_string(&book).expect("saved");
+    let without = text.replace(",favourite:false", "");
+    assert_ne!(text, without, "the flag is saved");
+    let loaded: RecipeBook = ron::from_str(&without).expect("loaded");
+    assert_eq!(loaded, book);
 }
 
 #[test]

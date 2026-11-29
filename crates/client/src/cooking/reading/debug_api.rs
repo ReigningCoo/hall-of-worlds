@@ -48,9 +48,10 @@ fn read_recipe(
             craft: Craft::Cooking,
             dish,
             scroll: false,
+            favourite: false,
         }),
         (None, Some(at)) => {
-            let entry = sheet.0.book.iter().nth(at);
+            let entry = sheet.0.book.listed().nth(at);
             Some(
                 entry
                     .cloned()

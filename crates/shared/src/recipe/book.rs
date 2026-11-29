@@ -3,7 +3,7 @@
 //! (which is used up) or from elsewhere later; own ones are every process
 //! they cooked well, the same process again moving to the front, at most
 //! `MOST_OWN` kept. Removing a learnt one read from a scroll gives the scroll
-//! back.
+//! back. Any may be a favourite: `listed` puts favourites first.
 
 use serde::{Deserialize, Serialize};
 
@@ -18,7 +18,13 @@ pub const MOST_OWN: usize = 100;
 /// was named as when made (generic dishes too).
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Own {
-    Cooking { recipe: Recipe, name: DishName },
+    Cooking {
+        recipe: Recipe,
+        name: DishName,
+        /// Marked a favourite (none in older saves).
+        #[serde(default)]
+        favourite: bool,
+    },
 }
 
 impl Own {
@@ -45,6 +51,9 @@ pub enum Entry {
         craft: Craft,
         dish: String,
         scroll: bool,
+        /// Marked a favourite (none in older saves).
+        #[serde(default)]
+        favourite: bool,
     },
     /// A process the character cooked.
     Own(Own),
@@ -63,6 +72,23 @@ impl Entry {
             ) => craft == c && dish == d,
             (Self::Own(a), Self::Own(b)) => a.same(b),
             _ => false,
+        }
+    }
+
+    /// Whether it is marked a favourite.
+    pub fn favourite(&self) -> bool {
+        match self {
+            Self::Learnt { favourite, .. } | Self::Own(Own::Cooking { favourite, .. }) => {
+                *favourite
+            }
+        }
+    }
+
+    fn set_favourite(&mut self, to: bool) {
+        match self {
+            Self::Learnt { favourite, .. } | Self::Own(Own::Cooking { favourite, .. }) => {
+                *favourite = to;
+            }
         }
     }
 }
@@ -112,6 +138,7 @@ impl RecipeBook {
             craft: form.craft,
             dish: form.dish.clone(),
             scroll,
+            favourite: false,
         };
         self.0.insert(0, entry);
         true
@@ -126,25 +153,34 @@ impl RecipeBook {
     }
 
     /// Remembers a process just made well: to the front, replacing the same
-    /// process made before, the oldest own ones beyond `MOST_OWN` dropped.
+    /// process made before (a favourite still), the oldest own ones beyond
+    /// `MOST_OWN` dropped (favourites are kept, and not counted).
     pub fn remember(&mut self, own: Own) {
-        self.0
-            .retain(|entry| !matches!(entry, Entry::Own(old) if old.same(&own)));
-        self.0.insert(0, Entry::Own(own));
+        let mut entry = Entry::Own(own);
+        let before = self.0.iter().position(|old| old.same(&entry));
+        if let Some(at) = before {
+            entry.set_favourite(self.0.remove(at).favourite());
+        }
+        self.0.insert(0, entry);
         let mut kept = 0;
         self.0.retain(|entry| match entry {
-            Entry::Own(_) => {
+            Entry::Own(_) if !entry.favourite() => {
                 kept += 1;
                 kept <= MOST_OWN
             }
-            Entry::Learnt { .. } => true,
+            _ => true,
         });
     }
 
     /// Remembers a cooking process (`Recipe::normalised`) and what it made.
     pub fn remember_cooking(&mut self, recipe: Recipe, name: DishName) {
         let recipe = recipe.normalised();
-        self.remember(Own::Cooking { recipe, name });
+        let favourite = false;
+        self.remember(Own::Cooking {
+            recipe,
+            name,
+            favourite,
+        });
     }
 
     /// Takes `entry` out of the book: what comes back, or `None` if it isn't
@@ -156,10 +192,24 @@ impl RecipeBook {
                 craft,
                 dish,
                 scroll: true,
+                ..
             } => Some(RecipeForm { craft, dish }),
             _ => None,
         };
         Some(Removed { scroll })
+    }
+
+    /// Marks `entry` a favourite, or not: `false` if it isn't in the book.
+    pub fn set_favourite(&mut self, entry: &Entry, favourite: bool) -> bool {
+        let found = self.0.iter_mut().find(|e| e.same(entry));
+        found.map(|e| e.set_favourite(favourite)).is_some()
+    }
+
+    /// Every recipe as the book lists it: favourites first, then the rest,
+    /// each latest first.
+    pub fn listed(&self) -> impl Iterator<Item = &Entry> {
+        let favourites = self.0.iter().filter(|e| e.favourite());
+        favourites.chain(self.0.iter().filter(|e| !e.favourite()))
     }
 
     /// Every recipe, latest first.
