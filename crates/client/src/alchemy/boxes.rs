@@ -5,7 +5,9 @@
 use shared::alchemy::Apparatus;
 use shared::skill::SkillId;
 
-use crate::craft_panel::ToolLook;
+use shared::lang::Lang;
+
+use crate::craft_panel::{ToolLook, tool_tip};
 use crate::widgets::{CELL, GRID_COLOUR, ToolEdge, UiId};
 
 /// A step's column: its tool over two drop spaces side by side.
@@ -26,14 +28,27 @@ pub(super) fn apparatus_look(apparatus: Apparatus, edge: ToolEdge, tip: String) 
     }
 }
 
+/// What an apparatus does, as a message id in `craft.ftl`.
+pub(super) fn does_id(apparatus: Apparatus) -> &'static str {
+    match apparatus {
+        Apparatus::Mortar => "apparatus-does-mortar",
+        Apparatus::Retort => "apparatus-does-retort",
+        Apparatus::Alembic => "apparatus-does-alembic",
+        Apparatus::Crucible => "apparatus-does-crucible",
+        Apparatus::Filter => "apparatus-does-filter",
+        Apparatus::Pelican => "apparatus-does-pelican",
+    }
+}
+
 /// An apparatus whose sub-skill is not known yet: pale, its tip naming the
-/// skill carrying one first teaches.
-pub(super) fn locked_look(apparatus: Apparatus) -> ToolLook {
+/// skill carrying one first teaches, then what it does.
+pub(super) fn locked_look(apparatus: Apparatus, lang: &Lang) -> ToolLook {
     let skill = SkillId::find(apparatus.sub_skill()).map_or("its", SkillId::name);
-    let tip = format!(
-        "{} (not known yet): carry one to learn {skill}",
+    let name = format!(
+        "{} (not known yet, carry one to learn {skill})",
         apparatus.name()
     );
+    let tip = tool_tip(&name, does_id(apparatus), lang);
     ToolLook {
         locked: true,
         ..apparatus_look(apparatus, ToolEdge::PLAIN, tip)

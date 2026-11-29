@@ -23,6 +23,7 @@ The Alchemy rules (Alchemy plan PR 2, `docs/context/alchemy.md`): a process of a
 - `alchemy/quality.rs`: `skill_steps`, `least_quality`, `moved`, `luck_steps`, `LUCKY_ONCE`, `LUCKY_TWICE`.
 - `alchemy/outcome.rs`: `outcome`, `Outcome`.
 - `alchemy/learn.rs`: `preview`, `Seen`, `lesson`, `Lesson` (`learn`), `Known`, `Contribution::is_known`.
+- `alchemy/recognise.rs` (crafting panels plan PR 5): `seen_on_item(contents, known, herbs, fungi)` and `recognises(dose, ...)`: a made thing keeps only its doses, not its herbs, so a dose is `Seen::Known` when the character knows an effect on its stat (the one it was made from, for a transformation's) on any herb or fungus, either way (Claude's choice); for item popups. Tests in `alchemy/recognise_tests.rs`.
 - `alchemy/order.rs`: `AlchemyOrder`, `OrderStep`, `OrderRefused`, `Checked`, `MOST_REPEATS`, `Inventory::check_alchemy`. Tests in `alchemy/order_tests.rs` (with `paste.rs` and `run.rs`) and `alchemy/fungus_tests.rs` (fungi in the Mortar).
 - `alchemy/paste.rs`: `PASTE_GRAMS`, `POWDER_GRAMS`, `new_mixture`, `Item::paste`, `Item::powder`, `Item::mixture`.
 - `alchemy/run.rs`: `Apparatus::item`, `run_seconds`, `run_ticks`, `STEP_PRACTICE`, `HERB_PRACTICE`, `learn_sub_skills`.

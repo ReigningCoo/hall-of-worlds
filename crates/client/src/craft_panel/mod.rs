@@ -9,6 +9,7 @@
 //! (`markup.rs`); the rest are helpers and spawners each panel calls with
 //! its form. See `docs/context/client/craft_panel.md`.
 
+mod about;
 mod book;
 mod ghost;
 mod inputs;
@@ -24,6 +25,7 @@ mod tool;
 
 use bevy::prelude::*;
 
+pub use about::tool_tip;
 pub use book::{BookPress, BookRow, book_press, show_asking, show_book};
 pub use ghost::{Ghost, Wants, ghost_shown, ghosts};
 pub use inputs::{Input, Inputs, Refusal, swap};

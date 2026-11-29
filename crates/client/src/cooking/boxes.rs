@@ -6,9 +6,10 @@
 use bevy::prelude::*;
 use shared::cooking::Tool;
 use shared::item::ItemKind;
+use shared::lang::Lang;
 
 use super::spaces::SpaceIcons;
-use crate::craft_panel::{EMPTY_TINT, ToolLook};
+use crate::craft_panel::{EMPTY_TINT, ToolLook, tool_tip};
 use crate::widgets::{CELL, GRID_COLOUR, ToolEdge, UiId};
 
 /// A step's column: its tool over two drop spaces side by side.
@@ -28,6 +29,30 @@ pub(super) fn tool_item(tool: Tool) -> Option<ItemKind> {
         Tool::Mortar => Some(ItemKind::MortarAndPestle),
         Tool::Knife | Tool::Oven => None,
     }
+}
+
+/// What a kitchen tool does, as a message id in `craft.ftl`.
+pub(super) fn does_id(tool: Tool) -> &'static str {
+    match tool {
+        Tool::Knife => "kitchen-does-knife",
+        Tool::Pan => "kitchen-does-pan",
+        Tool::Cauldron => "kitchen-does-cauldron",
+        Tool::Bowl => "kitchen-does-bowl",
+        Tool::Oven => "kitchen-does-oven",
+        Tool::Sieve => "kitchen-does-sieve",
+        Tool::Mortar => "kitchen-does-mortar",
+    }
+}
+
+/// A kitchen tool's tip along the top: its name, whether it is to hand, and
+/// what it does.
+pub(super) fn top_tip(tool: Tool, to_hand: bool, lang: &Lang) -> String {
+    let name = match to_hand {
+        true => tool.name().to_owned(),
+        false if tool == Tool::Oven => "Oven (only at a lit hearth)".to_owned(),
+        false => format!("{} (not to hand)", tool.name()),
+    };
+    tool_tip(&name, does_id(tool), lang)
 }
 
 /// A kitchen tool as a tool: its picture, `edge` (red when not to hand or

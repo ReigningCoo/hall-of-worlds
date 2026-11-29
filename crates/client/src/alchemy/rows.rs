@@ -15,15 +15,15 @@ use shared::item::{Inventory, Quality};
 use shared::skill::{SkillId, Skills};
 
 use super::bench::Bench;
-use super::boxes::{COLUMN, FORM, apparatus_look, id, locked_look};
+use super::boxes::{COLUMN, FORM, apparatus_look, does_id, id, locked_look};
 use super::drag::{BenchAim, Dragging};
 use super::limits::{SOURCE_TIP, tip};
 use super::spaces::{Place, SpaceIcons, in_place, places};
 use crate::character::CharacterSheet;
-use crate::common::BenchHere;
+use crate::common::{BenchHere, Wording};
 use crate::craft_panel::{
     Octagon, TOOL, space_shown, spawn_insert_mark, spawn_picture, spawn_running, spawn_step,
-    spawn_tool,
+    spawn_tool, tool_tip,
 };
 use crate::dom::Solid;
 use crate::inventory::Carried;
@@ -67,7 +67,7 @@ type NewRow = Or<(Added<ApparatusRow>, Added<ProcessRow>)>;
 pub(super) fn draw_rows(
     mut bench: ResMut<Bench>,
     (carried, sheet, here): (Res<Carried>, Res<CharacterSheet>, Res<BenchHere>),
-    (aim, icons): (Res<BenchAim>, Res<SpaceIcons>),
+    (aim, icons, wording): (Res<BenchAim>, Res<SpaceIcons>, Res<Wording>),
     top: Query<Entity, With<ApparatusRow>>,
     process: Query<Entity, With<ProcessRow>>,
     added: Query<(), NewRow>,
@@ -97,7 +97,7 @@ pub(super) fn draw_rows(
                         id("kit", apparatus.index()),
                     );
                     if locked {
-                        spawn_tool(row, locked_look(apparatus), false, marks);
+                        spawn_tool(row, locked_look(apparatus, &wording.0), false, marks);
                         continue;
                     }
                     let kind = apparatus.item();
@@ -108,6 +108,7 @@ pub(super) fn draw_rows(
                         (false, true) => apparatus.name().to_owned(),
                         (false, false) => format!("{} (not carried)", apparatus.name()),
                     };
+                    let tip = tool_tip(&tip, does_id(apparatus), &wording.0);
                     let edge = ToolEdge::of(used(apparatus));
                     spawn_tool(row, apparatus_look(apparatus, edge, tip), false, marks);
                 }

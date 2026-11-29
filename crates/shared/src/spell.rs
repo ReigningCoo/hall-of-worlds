@@ -5,6 +5,7 @@
 //! step hits, and the spellbook. See
 //! `docs/context/shared/spell.md`.
 
+mod about;
 mod acts;
 mod aim;
 mod auto_cast;
@@ -45,6 +46,7 @@ mod toward;
 mod under;
 mod utility;
 
+pub use about::effect_about;
 pub use acts::{
     Acts, ICE_SECONDS, Knock, STEAM_SECONDS, acts, acts_on_place, cloud_cells, frozen_cells,
 };
@@ -108,6 +110,8 @@ pub use utility::{
     utility_bonuses, utility_seconds,
 };
 
+#[cfg(test)]
+mod about_tests;
 #[cfg(test)]
 mod book_tests;
 #[cfg(test)]

@@ -188,3 +188,17 @@ fn tools_are_outlined_by_the_one_used() {
         Some(Quality::Common)
     );
 }
+
+#[test]
+fn every_kitchen_tool_says_what_it_does() {
+    let lang = shared::lang::Lang::new(shared::lang::Language::English);
+    for tool in shared::cooking::Tool::ALL {
+        let id = super::boxes::does_id(tool);
+        assert!(lang.render(id, &shared::lang::Args::new()).is_ok(), "{id}");
+        let tip = super::boxes::top_tip(tool, true, &lang);
+        assert!(
+            tip.starts_with(tool.name()) && tip.len() > tool.name().len() + 10,
+            "{tip}"
+        );
+    }
+}

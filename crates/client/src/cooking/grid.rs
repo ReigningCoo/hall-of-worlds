@@ -15,13 +15,14 @@ use shared::id::Id;
 use shared::item::Inventory;
 
 use super::bench::{Bench, Kind, ROWS};
-use super::boxes::{FORM, id, tool_look};
+use super::boxes::{FORM, id, tool_look, top_tip};
 use super::drag::{BenchAim, Dragging};
 use super::ghost_space::{ghost_shown, source_missing_tip};
 use super::grid_nodes::{at, place_id, row_node, spaces_node, water_shown};
 use super::kitchen::{KitchenNow, Kitchens};
 use super::spaces::{ML_STEP, Place, SpaceIcons, in_place, places, tip};
 use crate::character::CharacterSheet;
+use crate::common::Wording;
 use crate::craft_panel::{space_shown, spawn_place, spawn_running, spawn_step, spawn_tool};
 use crate::dom::Solid;
 use crate::inventory::Carried;
@@ -65,12 +66,13 @@ type Reads<'w> = (
     Res<'w, Kitchens>,
     Res<'w, BenchAim>,
     Res<'w, SpaceIcons>,
+    Res<'w, Wording>,
 );
 
 #[allow(clippy::type_complexity)]
 pub(super) fn draw_grid(
     mut bench: ResMut<Bench>,
-    (carried, sheet, kitchens, aim, icons): Reads,
+    (carried, sheet, kitchens, aim, icons, wording): Reads,
     canvases: Query<
         (Entity, Has<ToolRow>, Has<GridCanvas>),
         Or<(With<ToolRow>, With<GridCanvas>, With<CultureCanvas>)>,
@@ -103,6 +105,7 @@ pub(super) fn draw_grid(
         kitchen,
         aim: &aim,
         icons: &icons,
+        lang: &wording.0,
     };
     for (canvas, tools, grid) in &canvases {
         commands.entity(canvas).despawn_related::<Children>();
@@ -125,6 +128,7 @@ struct Draw<'a> {
     kitchen: &'a KitchenNow,
     aim: &'a BenchAim,
     icons: &'a SpaceIcons,
+    lang: &'a shared::lang::Lang,
 }
 
 impl Draw<'_> {
@@ -133,11 +137,7 @@ impl Draw<'_> {
         parent.spawn(row_node()).with_children(|row| {
             for tool in Tool::ALL {
                 let to_hand = self.carried.has_cooking_tool(tool, self.kitchen.kitchen());
-                let tip = match to_hand {
-                    true => format!("{}: drag it down, or click or tap it", tool.name()),
-                    false if tool == Tool::Oven => "Oven (only at a lit hearth)".to_owned(),
-                    false => format!("{} (not to hand)", tool.name()),
-                };
+                let tip = top_tip(tool, to_hand, self.lang);
                 let marks = (ToolNode(tool), id("tool", tool.index()));
                 let edge = ToolEdge::of(self.kitchen.used_quality(tool, self.carried));
                 spawn_tool(row, tool_look(tool, edge, tip, self.icons), false, marks);

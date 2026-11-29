@@ -149,9 +149,20 @@ fn clear_takes_every_step_and_the_source_out() {
 
 #[test]
 fn an_apparatus_not_known_is_locked_and_says_how_to_learn_it() {
-    let look = super::boxes::locked_look(Apparatus::Alembic);
+    let lang = shared::lang::Lang::new(shared::lang::Language::English);
+    let look = super::boxes::locked_look(Apparatus::Alembic, &lang);
     assert!(look.locked);
     assert!(look.tip.contains("carry one to learn"), "{}", look.tip);
+    assert!(look.tip.contains("distils"), "{}", look.tip);
+}
+
+#[test]
+fn every_apparatus_says_what_it_does() {
+    let lang = shared::lang::Lang::new(shared::lang::Language::English);
+    for apparatus in Apparatus::ALL {
+        let id = super::boxes::does_id(apparatus);
+        assert!(lang.render(id, &shared::lang::Args::new()).is_ok(), "{id}");
+    }
 }
 
 #[test]
