@@ -78,6 +78,7 @@ pub mod poi;
 pub mod potion;
 pub mod pour;
 pub mod produce;
+pub mod protection;
 pub mod protocol;
 pub mod quest;
 pub mod recipe;

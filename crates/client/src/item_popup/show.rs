@@ -1,5 +1,5 @@
 //! What an item's popup shows: its name in its quality's colour, its
-//! description if it has one, a weapon's damage (`weapon.rs`), anything about where it is, a line for each
+//! description if it has one, a weapon's damage (`weapon.rs`), armour's figures and cover (`armour.rs`), anything about where it is, a line for each
 //! bonus, a set item's set (`set.rs`), the size it was made in when not the
 //! viewer's, what it asks of its wearer (what the viewer falls short of as a
 //! warning), what a key remembers
@@ -8,6 +8,7 @@
 //! (`copy.rs`).
 
 use super::about::about;
+use super::armour::armour_lines;
 use super::herb::HerbWords;
 use super::needs::{Viewer, need_lines};
 use super::open::{FORM, ItemPopups};
@@ -106,8 +107,10 @@ pub(super) fn fill(
     let about = part.or_else(|| about(&pointed.item, lang));
     dom.set_flag(&id("about"), "hidden", about.is_none());
     dom.set_text(&id("about"), about.unwrap_or_default());
-    // A weapon's damage in the viewer's hands, and its split.
-    let damage = weapon_lines(&pointed.item, strength, lang);
+    // A weapon's damage in the viewer's hands, and its split; armour's
+    // figures and cover.
+    let mut damage = weapon_lines(&pointed.item, strength, lang);
+    damage.extend(armour_lines(pointed.item.top(), lang));
     dom.set_flag(&id("damage"), "hidden", damage.is_empty());
     dom.set_text(
         &id("damage"),
