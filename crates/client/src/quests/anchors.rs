@@ -10,14 +10,15 @@ use shared::poi::ChunkPos;
 use shared::protocol::LevelKind;
 use shared::quest::QuestKind;
 
+use super::signs::OverMark;
 use super::{BossMarks, DoorMarkers, FindMarks, GateQuests, MarkLook, QuestPois};
 use crate::common::{CurrentDungeon, DrawnGround, Other, Portal};
-use crate::dungeon_map::CELL_SIZE;
+use crate::dungeon_map::{CELL_SIZE, DOOR_TOP};
 use crate::view3d::{TOKEN_DIAMETER, TokenView};
 
-/// How high over the ground at a door its marker floats, in cells: above the
-/// door, under the eaves.
-const OVER_DOOR: f32 = 1.35;
+/// How high over the ground at a door its marker's foot is, in cells: just
+/// over the top of the door and its frame.
+const OVER_DOOR: f32 = DOOR_TOP / CELL_SIZE + 0.12;
 /// How far a door is out from its cell's middle, in cells: the walls are
 /// thin, and a door is drawn on the outside of its wall's middle
 /// (`dungeon_map`'s `WALL_OUT`).
@@ -42,6 +43,18 @@ pub(super) enum MarkOver {
     Creature(Id),
     Find(shared::spot::Spot),
 }
+
+/// The tokens in the view, which markers may be over (not the markers).
+pub(super) type Tokens<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static TokenView,
+        &'static GlobalTransform,
+        &'static InheritedVisibility,
+    ),
+    Without<OverMark>,
+>;
 
 /// One marker to show: what it is over, where in the view, and how it looks.
 pub(super) type Anchor = (MarkOver, Vec3, MarkLook);
@@ -106,7 +119,7 @@ pub(super) fn gate_anchors(dungeon: &CurrentDungeon, gates: &GateQuests) -> Vec<
 /// The world map's pois in view with a quest step, over their tokens.
 pub(super) fn poi_anchors(
     pois: &QuestPois,
-    tokens: &Query<(&TokenView, &GlobalTransform, &InheritedVisibility)>,
+    tokens: &Tokens,
     portals: &Query<&Portal>,
 ) -> Vec<Anchor> {
     if pois.0.is_empty() {
@@ -126,7 +139,7 @@ pub(super) fn poi_anchors(
 /// The quest bosses in sight with a sign, over their heads.
 pub(super) fn boss_anchors(
     bosses: &BossMarks,
-    tokens: &Query<(&TokenView, &GlobalTransform, &InheritedVisibility)>,
+    tokens: &Tokens,
     others: &Query<&Other>,
 ) -> Vec<Anchor> {
     if bosses.0.is_empty() {

@@ -4,7 +4,7 @@ The sneaking eye (mob behaviour plan PR 6): only while Sneak is on and on a leve
 
 ## Files
 
-- `crates/client/src/sneak_eye/mod.rs`: `SneakEyePlugin` (`take_alert` in `Update`, `show_eye` in `PostUpdate` after transforms; inits `common::MobAlert`).
+- `crates/client/src/sneak_eye/mod.rs`: `SneakEyePlugin` (`take_alert` in `Update`, `show_eye` in `PostUpdate` after transforms and before `UiSystems::Layout`, or it would show a frame late; inits `common::MobAlert`).
 - `sneak_eye/alert.rs`: `take_alert`: `common::MobAlert` from `ServerMessage::MobAlert` (mob behaviour plan PR 7), off on `Welcome`.
 - `sneak_eye/noticeable.rs`: `noticeable(level, at, steps, mobs)`: the best chance (per mille, `shared::noise::chance`) any mob in sight has of hearing the player's next step.
 - `sneak_eye/show.rs`: `show_eye` (the player's `Footsteps::of` from `character::CharacterSheet` and `inventory::Carried`, the mobs among `common::Other` with their `SpotPosition`, the level from `common::CurrentDungeon`; a UI almond projected over the token through `view3d::ViewCamera`, `ABOVE` its middle), `look` (height and pupil by openness, or wide for Alert).

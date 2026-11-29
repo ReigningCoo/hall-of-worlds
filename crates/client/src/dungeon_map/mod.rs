@@ -56,6 +56,7 @@ mod walls;
 
 pub use theme::TOWN_ATLAS;
 pub use town::door_picture;
+pub(crate) use walls::DOOR_TOP;
 
 use bevy::prelude::*;
 use daylight::{OutsideLight, TownLights};

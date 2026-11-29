@@ -11,9 +11,11 @@ mod anchors;
 mod book;
 mod dots;
 mod look;
-mod over_view;
+mod on_top;
 mod poi_marks;
 mod read;
+mod sign_mesh;
+mod signs;
 mod words;
 
 pub use book::{
@@ -28,7 +30,8 @@ pub struct QuestsPlugin;
 
 impl Plugin for QuestsPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<QuestBook>()
+        app.add_plugins(MaterialPlugin::<on_top::OnTopMaterial>::default())
+            .init_resource::<QuestBook>()
             .init_resource::<DoorMarkers>()
             .init_resource::<GateQuests>()
             .init_resource::<QuestPlanets>()
@@ -46,12 +49,9 @@ impl Plugin for QuestsPlugin {
                     dots::find_tracked_dots,
                 )
                     .chain(),
-            )
-            // After everything has moved, so the markers stay on what they mark.
-            .add_systems(
-                PostUpdate,
-                over_view::show_marks.after(TransformSystems::Propagate),
             );
+        // After everything has moved, so the markers stay on what they mark.
+        signs::add_systems(app);
     }
 }
 

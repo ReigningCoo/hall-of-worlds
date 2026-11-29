@@ -84,8 +84,9 @@ const BLEND_LIFT: f32 = 0.02;
 /// the cell's width).
 const OPENING_HALF: f32 = CELL_SIZE * 0.4;
 
-/// A door's height, and where an arched door's curve starts.
-const DOOR_TOP: f32 = WALL_HEIGHT * 0.78;
+/// A door's height (quests' markers float just over it), and where an arched
+/// door's curve starts.
+pub(crate) const DOOR_TOP: f32 = WALL_HEIGHT * 0.78;
 const ARCH_START: f32 = WALL_HEIGHT * 0.5;
 
 /// The bottom and top of a window's hole: the frame below is taller than the

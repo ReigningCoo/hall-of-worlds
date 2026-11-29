@@ -49,7 +49,9 @@ impl Plugin for EntitiesPlugin {
                     wind_up_bars::show_wind_up_bars,
                 )
                     .chain()
-                    .after(TransformSystems::Propagate),
+                    // Placed before the interface's layout, or they show a frame late.
+                    .after(TransformSystems::Propagate)
+                    .before(bevy::ui::UiSystems::Layout),
             )
             .add_systems(
                 Update,

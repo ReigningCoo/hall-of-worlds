@@ -102,7 +102,7 @@ fn no_system_asks_for_what_another_of_its_parameters_has() {
     }
     starts(read::read_server);
     starts(poi_marks::find_quest_pois);
-    starts(over_view::show_marks);
+    starts(signs::show_marks);
 }
 
 #[test]
@@ -169,4 +169,42 @@ fn a_boss_dealt_with_marks_its_givers_town_until_the_quest_is_taken() {
     assert_eq!(red.glyph(), "!");
     assert_ne!(red.rgb, MarkLook::new(QuestKind::Normal, false).rgb);
     assert_eq!(own, MarkLook::new(QuestKind::Daily, false));
+}
+
+/// A sign's black ring comes first, so the sign drawn over it covers it, and
+/// both stand on the anchor, about a unit tall.
+#[test]
+fn a_sign_is_ringed_in_black_under_its_colour() {
+    use bevy::mesh::{Indices, VertexAttributeValues};
+    for ready in [false, true] {
+        let look = MarkLook::new(QuestKind::Daily, ready);
+        let mesh = super::sign_mesh::sign_mesh(look);
+        let Some(VertexAttributeValues::Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("no colours");
+        };
+        let Some(Indices::U32(indices)) = mesh.indices() else {
+            panic!("no indices");
+        };
+        let colour_of = |index: &u32| colours[*index as usize];
+        let black = [0.0, 0.0, 0.0, 1.0];
+        let first_colour = indices.iter().position(|i| colour_of(i) != black).unwrap();
+        assert!(first_colour > 0, "the ring comes first");
+        assert!(
+            indices[first_colour..]
+                .iter()
+                .all(|i| colour_of(i) != black)
+        );
+        let Some(VertexAttributeValues::Float32x3(positions)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("no positions");
+        };
+        let (low, high) = positions
+            .iter()
+            .fold((f32::MAX, f32::MIN), |(low, high), p| {
+                (low.min(p[1]), high.max(p[1]))
+            });
+        assert!((-0.1..=0.0).contains(&low) && (1.0..=1.1).contains(&high));
+    }
 }
