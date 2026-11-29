@@ -170,7 +170,8 @@ pub(crate) fn kill(
 /// A mob on this level (`place`, whose own level is `here_index`) has died: it
 /// goes, never to be made again, and if it `leaves` anything (it wasn't
 /// deleted by developer tools or eaten by hunters) what it had falls where it
-/// stood and its killers count it.
+/// stood, an animal leaves its corpse (`corpses::leave`) and its killers count
+/// it.
 pub(super) fn bury(
     world: &mut ServerWorld,
     place: (SiteId, u32),
@@ -226,6 +227,7 @@ pub(super) fn bury(
     if !leaves {
         return;
     }
+    crate::corpses::leave(world, (place.0, here_index), &dead);
     let mut left = record.gear.map_or_else(Vec::new, Inventory::spilled);
     left.extend(record.carried);
     if !left.is_empty() {

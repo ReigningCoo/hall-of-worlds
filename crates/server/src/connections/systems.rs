@@ -116,12 +116,14 @@ pub(crate) fn follow_quests(
     for_each_world(&mut connections.clients, &mut worlds, crate::quests::follow);
 }
 
-/// Every tick: tells everyone what has come to be on the ground under them.
+/// Every tick: tells everyone what has come to be on the ground under them,
+/// and the corpses on their level.
 pub(crate) fn sync_ground(mut connections: ResMut<Connections>, mut worlds: ResMut<ServerWorlds>) {
     let now = std::time::Instant::now();
     crate::sites::clear_litter(worlds.home_mut(), now);
     crate::sites::restock_inns(worlds.home_mut(), now);
     for_each_world(&mut connections.clients, &mut worlds, ground::sync);
+    for_each_world(&mut connections.clients, &mut worlds, crate::corpses::sync);
 }
 
 /// Every tick: tells everyone playing in each world if its time was moved, or has

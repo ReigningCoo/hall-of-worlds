@@ -73,6 +73,8 @@ pub(crate) struct GroundTold {
     pub(crate) again: bool,
     /// It has been told the bags its character remembers on this map.
     bags_told: bool,
+    /// The level and corpses it was last told of (`corpses::sync`).
+    pub(crate) corpses: Option<((crate::storage::SiteId, u32), Vec<Id>)>,
 }
 
 /// Moves something carried to the ground by the player: what it cost.

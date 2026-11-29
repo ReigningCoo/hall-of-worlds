@@ -274,6 +274,8 @@ pub enum ClientMessage {
     Quest(super::QuestAsk),
     /// Harvest the herb patch or fruit plant at `(x, y)`: answered with `Pick`.
     Pick { x: i64, y: i64 },
+    /// About corpses (`ButcherAsk`), in turn with the player's steps: answered with `Butcher`.
+    Butcher(super::ButcherAsk),
     /// Developer tools: learn or forget herbs (`DevHerbs`), answered with `Sheet`.
     DevHerbs(super::DevHerbs),
     /// Runs an Alchemy process `count` times, as `UseAbility(Alchemy)` (`Landed::Alchemy`).

@@ -70,7 +70,7 @@ fn the_parts_name_animals_in_the_table() {
     let parts = Parts::built_in();
     assert_eq!(parts.organs.len(), 26);
     assert_eq!(parts.fats.len(), 9);
-    assert_eq!(parts.others.len(), 10);
+    assert_eq!(parts.others.len(), 11);
     let organs = |key| {
         parts
             .organs_of(def(key))
@@ -183,13 +183,35 @@ fn furry_hides_are_pelts() {
 }
 
 #[test]
-fn organ_chances_follow_butchery() {
-    assert_eq!(organ_chance(70, false, 0), 7000);
-    assert_eq!(organ_chance(70, false, 100), 9500);
-    assert_eq!(organ_chance(30, false, 50), 3000 + 65 * 50);
-    assert_eq!(organ_chance(100, false, 100), OUT_OF);
-    assert_eq!(organ_chance(1, true, 0), 50);
-    assert_eq!(organ_chance(1, true, 100), 150);
+fn smaller_organs_are_harder_and_stones_rare() {
+    assert_eq!(organ_requirement(70, false), 21);
+    assert_eq!(organ_requirement(30, false), 49);
+    assert_eq!(organ_requirement(100, false), 0);
+    assert_eq!(organ_requirement(1, true), 100);
+    assert!(organ_requirement(20, false) > organ_requirement(60, false));
+    assert_eq!(stone_chance(1), 100);
+    assert_eq!(stone_chance(100), OUT_OF);
+}
+
+#[test]
+fn wolves_are_hunted_with_a_pelt_and_fangs() {
+    let wolf = Carcass::of_kind(CreatureKind::Wolf).expect("a wolf's carcass");
+    assert_eq!(wolf.key, "wolf");
+    assert!(wolf.stages.is_none());
+    assert_eq!(wolf.hide.map(|hide| hide.cure), Some(Cure::Pelt));
+    let parts = Parts::built_in();
+    let others: Vec<&str> = parts.others_for(wolf).map(|p| p.key.as_str()).collect();
+    assert!(
+        others.contains(&"fangs") && others.contains(&"bones"),
+        "{others:?}"
+    );
+    let organs: Vec<&str> = parts.organs_for(wolf).map(|o| o.key.as_str()).collect();
+    assert!(
+        organs.contains(&"liver") && !organs.contains(&"tripe"),
+        "{organs:?}"
+    );
+    assert!(Carcass::of_kind(CreatureKind::Orc).is_none());
+    assert_eq!(Carcass::of_key("cattle").map(|c| c.name), Some("Cattle"));
 }
 
 #[test]

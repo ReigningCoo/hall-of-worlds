@@ -142,7 +142,8 @@ impl ItemKind {
             | Self::Egg
             | Self::Dish
             | Self::Intermediate
-            | Self::RawMeat => Food,
+            | Self::RawMeat
+            | Self::Meat => Food,
             Self::CopperCoin | Self::SilverCoin | Self::GoldCoin | Self::Gem => Valuables,
             Self::Stone
             | Self::Herb
@@ -153,7 +154,8 @@ impl ItemKind {
             | Self::Yeast
             | Self::Salt
             | Self::Sulphur
-            | Self::Mercury => Materials,
+            | Self::Mercury
+            | Self::AnimalPart => Materials,
             Self::Lantern
             | Self::OilPress
             | Self::MortarAndPestle

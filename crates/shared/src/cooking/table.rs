@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 use super::{IngredientDef, Source};
+use crate::butchery::Piece;
 use crate::item::{Item, ItemKind};
 use crate::item_form::ItemForm;
 use crate::potion::Liquid;
@@ -75,7 +76,8 @@ impl Ingredients {
 
     /// What an item with this form is as an ingredient: herbs, fruit,
     /// vegetables and fungi by their key, flour as its grain, eggs by their
-    /// animal, and a bottle, vessel or cask by the milk or honey in it. `None`
+    /// animal, parts taken from corpses as their meat (by animal) or part (by
+    /// key), and a bottle, vessel or cask by the milk or honey in it. `None`
     /// for anything else (and for a server's own herbs, which have no row).
     pub fn of_form(&self, form: &ItemForm) -> Option<&IngredientDef> {
         match form {
@@ -85,6 +87,13 @@ impl Ingredients {
             ItemForm::Fungus(fungus) => self.get(Source::Fungus, &fungus.fungus),
             ItemForm::Flour(flour) => self.get(Source::Vegetable, &flour.grain),
             ItemForm::Egg(egg) => self.get(Source::Egg, &egg.animal),
+            ItemForm::Butchered(part) => match &part.piece {
+                Piece::Meat => self.get(Source::Meat, &part.animal),
+                Piece::Organ(key) | Piece::Fat(key) | Piece::Other(key) => {
+                    self.get(Source::Part, key)
+                }
+                Piece::Hide => None,
+            },
             ItemForm::Bottle(bottle) => self.of_liquid(bottle.liquid.as_ref()?),
             ItemForm::Vessel(vessel) => self.of_liquid(vessel.liquid.as_ref()?),
             ItemForm::Cask(cask) => self.of_liquid(cask.liquid.as_ref()?),

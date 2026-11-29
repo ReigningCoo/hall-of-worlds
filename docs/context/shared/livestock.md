@@ -6,7 +6,9 @@ The animals people keep (owner's research, 2026-11-19): a table of data with loo
 
 - `crates/shared/src/livestock.rs`: the module list and re-exports. Tests in `livestock/tests.rs`.
 - `livestock/livestock.ron`: the 26 animals, written once from the research's `design.py`; edit by hand. Read by `include_str!`.
-- `livestock/parts.ron`: the organs (26), fats (9) and other parts (10), each naming the animals it comes from.
+- `livestock/parts.ron`: the organs (26), fats (9) and other parts (11, a wolf's fangs too), each naming the animals it comes from (kept or hunted).
+- `livestock/hunted.ron`, `hunted.rs`: `Hunted`, animals hunted but never kept (the wolf): key, name, class, kind, meat and hide in the table's style (butchery, action feedback plan PR 4).
+- `livestock/carcass.rs`: `Carcass`, a kept or hunted animal as butchering sees it.
 - `livestock/def.rs`: `LivestockDef`, `Wild`, `Pet`, `check`.
 - `livestock/traits.rs`: `Class`, `Rarity`, `Diet`, `Water`, `Often`.
 - `livestock/wild_place.rs`: `Place`, `Warmth`, `COLD_UP_TO`, `HOT_FROM` (PR 7).
@@ -17,7 +19,7 @@ The animals people keep (owner's research, 2026-11-19): a table of data with loo
 - `livestock/hide.rs`: `Hide`, `YoungHide`, `Cure`, `HIDE_ROTS_AFTER_SECONDS`.
 - `livestock/parts.rs`: `Organ`, `Fat`, `Part`, `Animals`, `Only`.
 - `livestock/parts_table.rs`: `Parts`.
-- `livestock/drop.rs`: `organ_chance`, `OUT_OF`.
+- `livestock/drop.rs`: `organ_requirement`, `stone_chance`, `OUT_OF`.
 - `livestock/table.rs`: `Livestock`.
 
 ## Public API
@@ -29,7 +31,8 @@ The animals people keep (owner's research, 2026-11-19): a table of data with loo
 - `Meat { name, young, cuts: ByQuality }`: `ByQuality { poor .. legendary }` lists of names, empty for a quality never given (`get`, `qualities`); `cut_name(quality, hash)` one chosen by hash (decision 4); `young_lowest()` a step above the worst (decision 5); `shares(young)` each quality's percent of a carcass, `SHARES` kept for its qualities and scaled to 100 (decision 6); `YOUNG_YIELD_PERCENT` (25) a young animal's meat.
 - `Hide { name, cure, cured, lowest, highest, young, note }`: `Cure::Leather` or `Pelt` (furry, decision 7), a `YoungHide` (calfskin, lambskin, kidskin), none for birds and insects; `HIDE_ROTS_AFTER_SECONDS` (7 h, decision 8; salt stops it).
 - `Parts { organs, fats, others }`: `built_in()`, `read(text, animals)` (checked against the animals), `organs_of(def)`, `fats_of(def)`, `others_of(def)`. `Organ { key, name, from, except, only, food, effects, other, base, stone, bottled, quest }` (`effects` herb `Effect`s, proposed; decision 10 leaves Alchemy's use open; `bottled` blood, decision 12), `Fat { key, name, from, rendered_from, note }` (every fat an ointment base, decision 11), `Part { key, name, from, only, uses }`; `Animals` (`All` mammals and birds, `Mammals`, `Birds`, `Ruminants`, `Animal(key)`), `Only` (`Young`, `Old`, `IntactMale`, `Fattened`, `GrowingAntlers`), `comes_from(def)` ignoring `only`.
-- `organ_chance(base, stone, butchery) -> u32` out of `OUT_OF` (10,000): base + (95 − base) × Butchery%, a stone base × 0.5 to 1.5 (decision 9).
+- `organ_requirement(base, stone) -> u8` (owner 2026-11-28, replacing decision 9's drop chances: every organ is there, the lower its base the harder to take whole): 70% of 100 − base, a stone 60 more, at most 100. `stone_chance(base)` out of `OUT_OF` (10,000): the base percent, rolled once at death (`shared::butchery`).
+- `Hunted { key, name, class, kind, meat, hide }`: `built_in()`, `get(key)`, `by_kind(kind)`, `read(text, kept)` (keys and kinds never a kept animal's). `Carcass { key, name, class, ruminant, meat, hide, stages }`: `of_def`, `of_hunted`, `of_kind(kind)` and `of_key(key)` (kept first, then hunted; `None` for people). `Animals::includes_carcass`, `Organ`/`Fat`/`Part::comes_from_carcass`, `Parts::{organs_for, fats_for, others_for}(carcass)`: as the `_of(def)` ones, for either.
 - `LivestockDef::gives(product)`, `egg_grams()`: in `shared::farmyard` (`farmyard/animals.rs`).
 - `Livestock`: `built_in()`, `read(ron_text)` (each checked; keys and kinds once; variants of a row that is no variant), `new(defs)`, `get(key)`, `by_kind(kind)`, `variants(key)`, `iter`, `len`.
 
@@ -39,7 +42,7 @@ The animals people keep (owner's research, 2026-11-19): a table of data with loo
 
 ## Used by
 
-- `body` (`Stage` for `Layout::of_stage`), `mob` (`EntityLook::stage`; `wild_spawns` from wild forms, feral herds, stages and `age_hours`, PR 7), server `entities/sync.rs` (`stage_of`), client `item_art` and `entities`. `mob::site_spawns` (kept animals by `kept` biomes, PR 8). `farmyard` (milk, egg and honey items by the animals giving them). Production will read the rest.
+- `body` (`Stage` for `Layout::of_stage`), `mob` (`EntityLook::stage`; `wild_spawns` from wild forms, feral herds, stages and `age_hours`, PR 7), server `entities/sync.rs` (`stage_of`), client `item_art` and `entities`. `mob::site_spawns` (kept animals by `kept` biomes, PR 8). `farmyard` (milk, egg and honey items by the animals giving them). `butchery` (corpses' parts by `Carcass`, `Parts`, `organ_requirement`, `stone_chance`); `cooking` (`Carcass::of_key` for meat names). Production will read the rest.
 
 ## Notes
 

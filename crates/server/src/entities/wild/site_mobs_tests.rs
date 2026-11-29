@@ -62,6 +62,9 @@ fn a_site_mob_killed_in_the_wilderness_stays_dead_in_its_site() {
     assert!(saved.dead.contains(&dead.number), "kept with the farm");
     let wild = test.world.site(SiteId::Wilderness).levels.get(&0);
     assert!(wild.is_none_or(|level| !level.dead.contains(&dead.number)));
+    // A kept animal leaves its corpse where it fell (`corpses::leave`).
+    let wild = test.world.site(SiteId::Wilderness).levels.get(&0);
+    assert!(wild.is_some_and(|level| level.corpses.contains_key(&dead.id)));
 
     // Out to the world map and into the farm again, by a click: in the
     // wilderness, with the others back and the dead one still gone.

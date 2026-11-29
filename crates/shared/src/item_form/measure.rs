@@ -32,6 +32,7 @@ impl ItemForm {
             Self::Log(log) => Some(log.shape()),
             Self::Kindling(kindling) => Some(kindling.shape()),
             Self::Recipe(recipe) => Some(recipe.shape()),
+            Self::Butchered(part) => Some(part.shape()),
             Self::Gem(_)
             | Self::Ring(_)
             | Self::Hands(_)
@@ -82,6 +83,7 @@ impl ItemForm {
             Self::Log(log) => Some(log.grams()),
             Self::Kindling(_) => Some(crate::woodcutting::KINDLING_GRAMS),
             Self::Recipe(_) => Some(crate::recipe::RECIPE_GRAMS),
+            Self::Butchered(part) => Some(part.grams),
             Self::Lantern(lantern) => {
                 Some(crate::item::ItemKind::Lantern.def().weight + lantern.grams())
             }

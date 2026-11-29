@@ -4,8 +4,9 @@ use super::ItemKind;
 
 impl ItemKind {
     /// Every kind, alphabetically by name.
-    pub const ALL: [Self; 129] = [
+    pub const ALL: [Self; 131] = [
         Self::Alembic,
+        Self::AnimalPart,
         Self::ArmArmour,
         Self::ArmingCap,
         Self::ArmingVest,
@@ -82,6 +83,7 @@ impl ItemKind {
         Self::Loincloth,
         Self::Longsword,
         Self::Mantle,
+        Self::Meat,
         Self::Mercury,
         Self::MortarAndPestle,
         Self::Necklace,

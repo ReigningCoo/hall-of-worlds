@@ -18,6 +18,7 @@ pub mod body;
 pub mod bonus;
 pub mod bottle_rack;
 pub mod brewing;
+pub mod butchery;
 pub mod campfire;
 pub mod cask;
 pub mod cask_rack;

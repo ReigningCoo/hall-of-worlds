@@ -1,5 +1,4 @@
-//! Connected clients: reading their messages, answering them, and saving
-//! their characters.
+//! Connected clients: reading their messages, answering them, saving their characters.
 
 use bevy::prelude::*;
 use shared::creature::CreatureKind;
@@ -30,6 +29,7 @@ mod answer_items;
 mod bar_pour;
 mod bench;
 mod bonuses;
+mod butcher;
 mod campfire;
 mod cast;
 mod change_kind;

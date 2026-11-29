@@ -172,6 +172,10 @@ pub struct LevelSave {
     /// day, a felled one until grown again (`sites::trees`). A reset never undoes it.
     #[serde(default)]
     pub trees: BTreeMap<(i64, i64), super::TreeSave>,
+    /// Corpses of animals killed here, until emptied or an hour old
+    /// (`crate::corpses`).
+    #[serde(default)]
+    pub corpses: crate::corpses::Corpses,
 }
 
 /// Cells of a level by chunk: one bit per cell (see

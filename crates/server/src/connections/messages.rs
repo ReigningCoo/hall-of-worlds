@@ -179,6 +179,7 @@ pub(super) fn act(client: &mut Client, world: &mut ServerWorld) -> bool {
             Action::Picking { x, y } => super::pick_herb::pick_now(client, world, x, y),
             Action::Bench(ask) => super::bench::bench_act(client, world, ask),
             Action::Recipe(ask) => super::recipe_book::answer(client, world, ask),
+            Action::Butcher { ask, now } => super::butcher::act(client, world, ask, now),
             // Nothing may harm anyone in The Way Inn.
             Action::UseAbility { ability, .. } if sites::refuses_harm(client, ability) => (true, 0),
             Action::UseAbility { ability, target } => {

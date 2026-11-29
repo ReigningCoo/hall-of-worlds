@@ -255,6 +255,7 @@ pub(crate) fn answer(
             client.queue(Action::FillLantern { lantern, bottle })
         }
         ClientMessage::Pick { x, y } => client.queue(Action::Pick { x, y }),
+        ClientMessage::Butcher(ask) => client.queue(Action::Butcher { ask, now: false }),
         ClientMessage::Bench(BenchAsk::Dev(order)) => {
             crate::sites::create_bench(client, world, order)
         }

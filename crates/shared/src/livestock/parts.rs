@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Class, LivestockDef};
+use super::{Carcass, Class, LivestockDef};
 use crate::herb;
 
 /// Animals a part comes from.
@@ -21,12 +21,17 @@ pub enum Animals {
 
 impl Animals {
     pub fn includes(&self, def: &LivestockDef) -> bool {
+        self.includes_carcass(&Carcass::of_def(def))
+    }
+
+    /// As `includes`, for a kept or hunted animal.
+    pub fn includes_carcass(&self, animal: &Carcass) -> bool {
         match self {
-            Self::All => def.class != Class::Insect,
-            Self::Mammals => def.class == Class::Mammal,
-            Self::Birds => def.class == Class::Bird,
-            Self::Ruminants => def.ruminant,
-            Self::Animal(key) => *key == def.key,
+            Self::All => animal.class != Class::Insect,
+            Self::Mammals => animal.class == Class::Mammal,
+            Self::Birds => animal.class == Class::Bird,
+            Self::Ruminants => animal.ruminant,
+            Self::Animal(key) => key == animal.key,
         }
     }
 }
@@ -47,12 +52,13 @@ pub enum Only {
 }
 
 /// Whether any of `from` and none of `except` is this animal.
-fn comes_from(from: &[Animals], except: &[String], def: &LivestockDef) -> bool {
-    from.iter().any(|from| from.includes(def)) && !except.contains(&def.key)
+fn comes_from(from: &[Animals], except: &[String], animal: &Carcass) -> bool {
+    let excepted = except.iter().any(|key| key == animal.key);
+    from.iter().any(|from| from.includes_carcass(animal)) && !excepted
 }
 
-/// An organ, with what it is good for and how likely butchering gives it
-/// (`organ_chance`).
+/// An organ, with what it is good for and how hard it is to take
+/// (`organ_requirement`).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Organ {
     pub key: String,
@@ -72,9 +78,10 @@ pub struct Organ {
     /// Other uses, in words.
     #[serde(default)]
     pub other: String,
-    /// The base percent butchering gives it.
+    /// The base percent butchering gave it (decision 9), now how easy it is
+    /// to take whole: the lower, the harder (`organ_requirement`).
     pub base: u8,
-    /// A rare stone, staying rare (`organ_chance`).
+    /// A rare stone, there or not by a roll at death (`stone_chance`).
     #[serde(default)]
     pub stone: bool,
     /// Taken only into an empty bottle (blood, decision 12).
@@ -87,7 +94,12 @@ pub struct Organ {
 
 impl Organ {
     pub fn comes_from(&self, def: &LivestockDef) -> bool {
-        comes_from(&self.from, &self.except, def)
+        self.comes_from_carcass(&Carcass::of_def(def))
+    }
+
+    /// As `comes_from`, for a kept or hunted animal.
+    pub fn comes_from_carcass(&self, animal: &Carcass) -> bool {
+        comes_from(&self.from, &self.except, animal)
     }
 }
 
@@ -107,7 +119,12 @@ pub struct Fat {
 
 impl Fat {
     pub fn comes_from(&self, def: &LivestockDef) -> bool {
-        comes_from(&self.from, &[], def)
+        self.comes_from_carcass(&Carcass::of_def(def))
+    }
+
+    /// As `comes_from`, for a kept or hunted animal.
+    pub fn comes_from_carcass(&self, animal: &Carcass) -> bool {
+        comes_from(&self.from, &[], animal)
     }
 }
 
@@ -125,6 +142,11 @@ pub struct Part {
 
 impl Part {
     pub fn comes_from(&self, def: &LivestockDef) -> bool {
-        comes_from(&self.from, &[], def)
+        self.comes_from_carcass(&Carcass::of_def(def))
+    }
+
+    /// As `comes_from`, for a kept or hunted animal.
+    pub fn comes_from_carcass(&self, animal: &Carcass) -> bool {
+        comes_from(&self.from, &[], animal)
     }
 }
