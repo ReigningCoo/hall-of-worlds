@@ -116,6 +116,10 @@ pub(super) struct DragParams {
     /// picks things up).
     #[serde(default)]
     hold_frames: u32,
+    /// Frames held still at `to` before letting go (to look at what a drop
+    /// there would do).
+    #[serde(default)]
+    end_frames: u32,
 }
 
 pub(super) fn ten() -> u32 {
@@ -139,6 +143,7 @@ pub(super) fn drag(
         button,
         touch,
         hold_frames,
+        end_frames,
     } = params(request)?;
     let end = |id: Option<&str>, at: Option<[f32; 2]>| {
         aim_needed(&places, id, at.map(|a| a[0]), at.map(|a| a[1]))
@@ -150,6 +155,9 @@ pub(super) fn drag(
     let pressed = if touch { 1 } else { 3 };
     let still = (0..hold_frames).map(|_| Step::Wait);
     steps.splice(pressed..pressed, still);
+    // Before the release (and the wait after it).
+    let release = steps.len() - 2;
+    steps.splice(release..release, (0..end_frames).map(|_| Step::Wait));
     queued(&mut fake, steps)
 }
 

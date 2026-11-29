@@ -1,5 +1,6 @@
 //! A recipe loaded onto the bench by the Recipes tab's Make (recipes plan
-//! PR 5): its steps placed, and what each asks for (`Station::wanted`, each
+//! PR 5; the ghosts themselves are `craft_panel`'s since crafting panels
+//! PR 4, for the Codex too): its steps placed, and what each asks for (`Station::wanted`, each
 //! row's intermediate in `Bench::wanted_sources`) filled from matching
 //! carried stacks with the recipe's counts and millilitres; the water faced
 //! gives water when there is some. Whatever is still missing is a ghost: a
@@ -11,55 +12,46 @@
 use shared::cooking::{Ingredients, Recipe, RecipeInput};
 use shared::food::Rest;
 use shared::id::Id;
-use shared::item::Inventory;
+use shared::item::{Inventory, Item};
 
-use super::bench::{Bench, ROWS, Station};
+use super::bench::{Bench, Kind, ROWS, Station};
 use super::kitchen::KitchenNow;
 use super::spaces::{ML_STEP, MOST_FOODS, MOST_LIQUIDS, most_ml};
+use crate::craft_panel::{Ghost, Input, Wants, ghosts};
 
-/// One ghost: which of the step's wanted inputs, and how much of it is
-/// still missing (items, or millilitres).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct Ghost {
-    pub(super) input: usize,
-    pub(super) missing: u32,
+/// The most boxes of `kind` a step takes.
+fn most(kind: Kind) -> usize {
+    match kind {
+        Kind::Food => MOST_FOODS,
+        Kind::Liquid => MOST_LIQUIDS,
+    }
+}
+
+impl Wants for RecipeInput {
+    fn amount(&self) -> u32 {
+        RecipeInput::amount(self)
+    }
+
+    fn takes(&self, item: &Item) -> bool {
+        RecipeInput::takes(self, item, Ingredients::built_in())
+    }
 }
 
 impl Station {
-    /// What of `wanted` is not put in yet: each input takes from the stacks
-    /// put in that match it (the water faced counting as water), in order.
+    /// What of `wanted` is not put in yet (`craft_panel::ghosts`): each
+    /// input takes from the boxes holding what matches it, the water faced
+    /// counting as water first.
     pub(super) fn ghosts(&self, carried: &Inventory) -> Vec<Ghost> {
-        let ingredients = Ingredients::built_in();
-        let mut foods: Vec<(Id, u32)> = self.foods.clone();
-        let mut liquids: Vec<(Id, u32)> = self.liquids.clone();
+        let put: Vec<(Id, u32)> = (self.inputs.0.iter()).map(|i| (i.id, i.amount)).collect();
         let mut faced = self.faced;
-        let mut ghosts = Vec::new();
-        for (input, wanted) in self.wanted.iter().enumerate() {
-            let mut need = wanted.amount();
-            if matches!(wanted, RecipeInput::Water { .. }) {
-                let taken = need.min(faced);
-                (need, faced) = (need - taken, faced - taken);
+        ghosts(&self.wanted, &put, carried, |wanted, need| {
+            if !matches!(wanted, RecipeInput::Water { .. }) {
+                return 0;
             }
-            let list = if wanted.is_liquid() {
-                &mut liquids
-            } else {
-                &mut foods
-            };
-            for (id, left) in list.iter_mut() {
-                let fits = (carried.find(*id)).is_some_and(|s| wanted.takes(s.top(), ingredients));
-                if need > 0 && fits {
-                    let taken = need.min(*left);
-                    (need, *left) = (need - taken, *left - taken);
-                }
-            }
-            if need > 0 {
-                ghosts.push(Ghost {
-                    input,
-                    missing: need,
-                });
-            }
-        }
-        ghosts
+            let taken = need.min(faced);
+            faced -= taken;
+            taken
+        })
     }
 }
 
@@ -205,17 +197,30 @@ impl Bench {
                 .find(|u| u.0 == id)
                 .map_or(0, |(_, count, ml)| if liquid { ml } else { count });
             let take = need.min(has.saturating_sub(used));
-            let station = &mut self.steps[step];
-            let (list, most) = match liquid {
-                true => (&mut station.liquids, MOST_LIQUIDS),
-                false => (&mut station.foods, MOST_FOODS),
-            };
             if take == 0 {
                 continue;
             }
-            match list.iter().position(|(it, _)| *it == id) {
-                Some(at) => list[at].1 += take,
-                None if list.len() < most => list.push((id, take)),
+            let kind = if liquid { Kind::Liquid } else { Kind::Food };
+            let input = Input {
+                id,
+                amount: take,
+                kind,
+            };
+            let inputs = &mut self.steps[step].inputs;
+            match inputs.find(id) {
+                Some(at) => {
+                    let had = inputs.get(at).map_or(0, |input| input.amount);
+                    inputs.set(
+                        at,
+                        Some(Input {
+                            amount: had + take,
+                            ..input
+                        }),
+                    );
+                }
+                None if inputs.room_for(kind, usize::MAX, most(kind), "").is_ok() => {
+                    inputs.set(usize::MAX, Some(input));
+                }
                 None => continue,
             }
             need -= take;

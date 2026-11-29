@@ -17,7 +17,8 @@ use shared::skill::{SkillId, Skills};
 use super::bench::Bench;
 use super::boxes::{COLUMN, FORM, apparatus_look, id, locked_look};
 use super::drag::{BenchAim, Dragging};
-use super::spaces::{Place, SpaceIcons, in_place, places, tip};
+use super::limits::{SOURCE_TIP, tip};
+use super::spaces::{Place, SpaceIcons, in_place, places};
 use crate::character::CharacterSheet;
 use crate::common::BenchHere;
 use crate::craft_panel::{
@@ -157,8 +158,16 @@ fn draw_process(
         let stack = in_place(bench, place).and_then(|id| carried.find(id));
         let aimed = aim.space.filter(|(on, _)| *on == place).map(|(_, ok)| ok);
         let stack = stack.map(|item| (item, item.count()));
-        let shown = space_shown(stack, icons.of(place), aimed);
-        let tip = HoverTip(tip(place).to_owned());
+        let shown = space_shown(stack, icons.of(place, bench), aimed.map(|ok| ok.is_ok()));
+        let words = match (place, aimed) {
+            (_, Some(Err(why))) => why.to_owned(),
+            (Place::Source, _) => SOURCE_TIP.to_owned(),
+            (Place::Input(step, _), _) => {
+                let apparatus = bench.steps.get(step).map(|s| s.apparatus);
+                (apparatus.map(|a| tip(a, stack.is_some()))).unwrap_or_default()
+            }
+        };
+        let tip = HoverTip(words);
         row.spawn((shown, SpaceNode(place), tip, Solid, id(at.0, at.1)));
     };
     let insert = aim.insert.filter(|_| aim.dragging.is_some());
@@ -227,17 +236,11 @@ fn draw_process(
 /// A widget id's name and index.
 type UiIdAt = (&'static str, usize);
 
-/// A space's id: `alchemy/herb.<step × 100 + n>`, `oil.<step>`, `alcohol.<step>`,
-/// `liquid.<step × 100 + n>`, `powder.<step>`, `solid.<step>`, `source.0`.
+/// A space's id: `alchemy/input.<step × 100 + n>`, `source.0`.
 fn place_id(place: Place) -> UiIdAt {
     match place {
         Place::Source => ("source", 0),
-        Place::Herb(step, n) => ("herb", step * 100 + n),
-        Place::Oil(step) => ("oil", step),
-        Place::Alcohol(step) => ("alcohol", step),
-        Place::Liquid(step, n) => ("liquid", step * 100 + n),
-        Place::Powder(step) => ("powder", step),
-        Place::Solid(step) => ("solid", step),
+        Place::Input(step, n) => ("input", step * 100 + n),
     }
 }
 

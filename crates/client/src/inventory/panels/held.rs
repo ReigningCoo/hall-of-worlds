@@ -8,7 +8,7 @@ use super::super::hold::Target;
 use super::super::{Carried, Holding, item_cell_in_front};
 use super::{HELD_NAME_ABOVE, InventoryButton, ItemCell, OpenGrids, TOOLTIP_OFFSET};
 use crate::character::CharacterSheet;
-use crate::common::{GROUND, GameView, UiPointer, Wording, item_name};
+use crate::common::{GROUND, GameView, HeldRefusal, UiPointer, Wording, item_name};
 use crate::dom::Hit;
 use crate::widgets::{CELL, ItemTip, ItemTooltip, Pointed, PointedItem};
 
@@ -24,7 +24,10 @@ pub(in crate::inventory) fn show_tooltip(
     (mut tooltip, mut pointed): (ResMut<ItemTooltip>, ResMut<PointedItem>),
     split: Res<super::super::split::Split>,
     (sheet, wording): (Res<CharacterSheet>, Res<Wording>),
+    mut refusal: ResMut<HeldRefusal>,
 ) {
+    // A panel's word on letting go here, for this frame only.
+    let refused = refusal.0.take();
     // A fungus by what the character knows of it.
     let named = |item: &Item| item_name(item, &sheet.0.fungi, &wording.0);
     let shown = if let Some(held) = holding.held {
@@ -54,21 +57,24 @@ pub(in crate::inventory) fn show_tooltip(
     let (Some((name, quality, set)), Some(at)) = (name, pointer.0.or(holding.at)) else {
         return;
     };
-    let words = match holding.aim {
-        Some(Target::Someone(GROUND)) | Some(Target::Drop { allowed: true }) => {
-            format!("Drop {name}")
-        }
-        Some(Target::Drop { allowed: false }) => format!("Can't drop {name}"),
-        // Onto a crafting bench's panel.
-        Some(Target::Someone(to)) if crate::common::Benches::at_of(to).is_some() => {
-            format!("Put {name} on the bench")
-        }
-        Some(Target::Someone(_)) => format!("Give {name}"),
-        Some(Target::Bin) => match carried.0.bin.as_ref() {
-            Some(old) => format!("Throw away {name}, destroying {}", named(old)),
-            None => format!("Throw away {name}"),
+    let words = match (refused, holding.aim) {
+        (Some(why), _) => format!("Can't put {name} here: {why}"),
+        (None, aim) => match aim {
+            Some(Target::Someone(GROUND)) | Some(Target::Drop { allowed: true }) => {
+                format!("Drop {name}")
+            }
+            Some(Target::Drop { allowed: false }) => format!("Can't drop {name}"),
+            // Onto a crafting bench's panel.
+            Some(Target::Someone(to)) if crate::common::Benches::at_of(to).is_some() => {
+                format!("Put {name} on the bench")
+            }
+            Some(Target::Someone(_)) => format!("Give {name}"),
+            Some(Target::Bin) => match carried.0.bin.as_ref() {
+                Some(old) => format!("Throw away {name}, destroying {}", named(old)),
+                None => format!("Throw away {name}"),
+            },
+            _ => name,
         },
-        _ => name,
     };
     let top = match holding.held {
         // Above what is held, so as not to hide any of it.

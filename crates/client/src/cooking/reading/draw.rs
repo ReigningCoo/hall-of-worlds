@@ -124,17 +124,17 @@ fn draw_input(
     let (count, place, words) = match input {
         RecipeInput::Food { foods, count } => (
             *count,
-            Place::Food(s, i),
+            Place::Input(s, i),
             format!("{count} × {}", foods_named(foods)),
         ),
         RecipeInput::Liquid { foods, ml } => (
             ml.div_ceil(ML_STEP),
-            Place::Liquid(s, i),
+            Place::Input(s, i),
             format!("{ml} ml of {}", foods_named(foods)),
         ),
         RecipeInput::Water { ml } => (
             ml.div_ceil(ML_STEP),
-            Place::Liquid(s, i),
+            Place::Input(s, i),
             format!("{ml} ml of water"),
         ),
     };

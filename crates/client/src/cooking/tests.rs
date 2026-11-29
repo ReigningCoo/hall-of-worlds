@@ -3,11 +3,13 @@ use shared::alchemy::CERTAIN;
 use shared::cooking::Tool;
 use shared::id::Id;
 
-use super::bench::Bench;
+use super::bench::{Bench, Kind};
 use super::kitchen::KitchenNow;
+use super::limits::station_ok;
 use super::markup::COOKING;
-use super::spaces::{MOST_FACED, MOST_FOODS, Place, places};
+use super::spaces::{MOST_FACED, MOST_FOODS, MOST_LIQUIDS, Place, places};
 use super::words::chance_words;
+use crate::craft_panel::Input;
 
 #[test]
 fn markup_is_good() {
@@ -66,20 +68,40 @@ fn steps_go_in_move_join_and_come_out() {
     assert_eq!(bench.columns_shown(), 5);
 }
 
+/// `amount` of the stand-in stack `n` counted as `kind`.
+fn input(n: u64, amount: u32, kind: Kind) -> Input<Kind> {
+    Input {
+        id: Id::stand_in(n),
+        amount,
+        kind,
+    }
+}
+
 #[test]
-fn spaces_grow_as_they_fill() {
+fn boxes_grow_as_they_fill() {
     let mut bench = Bench::default();
     bench.add(Tool::Cauldron);
     let kitchen = KitchenNow::default();
     assert_eq!(
         places(0, &bench.steps[0], kitchen.water_faced, 0),
-        [Place::Food(0, 0), Place::Liquid(0, 0)]
+        [Place::Input(0, 0)]
     );
-    for n in 0..MOST_FOODS + 2 {
-        bench.steps[0].foods.push((Id::stand_in(n as u64 + 1), 1));
+    for n in 0..MOST_FOODS {
+        let food = input(n as u64 + 1, 1, Kind::Food);
+        bench.steps[0].inputs.set(n, Some(food));
+    }
+    // Full of foods, still room for a liquid; then full.
+    assert_eq!(places(0, &bench.steps[0], false, 0).len(), MOST_FOODS + 1);
+    assert!(station_ok(&bench.steps[0]).is_ok());
+    let mut more = bench.steps[0].clone();
+    more.inputs.set(99, Some(input(50, 1, Kind::Food)));
+    assert!(station_ok(&more).unwrap_err().contains("at most 6"));
+    for n in 0..MOST_LIQUIDS {
+        let liquid = input(n as u64 + 60, 100, Kind::Liquid);
+        bench.steps[0].inputs.set(99, Some(liquid));
     }
     let shown = places(0, &bench.steps[0], true, 0);
-    assert_eq!(shown.len(), MOST_FOODS + 2);
+    assert_eq!(shown.len(), MOST_FOODS + MOST_LIQUIDS + 1);
     assert_eq!(shown.last(), Some(&Place::Faced(0)));
     // Water faced goes up by 100 ml and back to none past the most.
     for _ in 0..MOST_FACED / 100 {
@@ -95,8 +117,11 @@ fn the_order_lists_inputs_by_step() {
     let mut bench = Bench::default();
     bench.add(Tool::Knife);
     bench.place(Tool::Cauldron, 0, 1);
-    bench.steps[0].foods.push((Id::stand_in(1), 2));
-    bench.steps[1].liquids.push((Id::stand_in(2), 300));
+    // A liquid in the first box still goes after the foods.
+    bench.steps[1]
+        .inputs
+        .set(0, Some(input(2, 300, Kind::Liquid)));
+    bench.steps[0].inputs.set(0, Some(input(1, 2, Kind::Food)));
     bench.steps[1].faced = 200;
     let order = bench.order(3, &KitchenNow::default());
     assert_eq!(order.count, 3);

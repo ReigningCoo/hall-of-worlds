@@ -7,36 +7,48 @@ use shared::alchemy::{Apparatus, Planned};
 use shared::id::Id;
 use shared::item::Item;
 
-/// One step: an apparatus and the carried stacks put into its drop spaces.
+use crate::craft_panel::Inputs;
+
+/// What an input counts as in its step (`limits::kind_in`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Kind {
+    /// A Mortar's herb (or fungus used like one), one of each kind.
+    Herb,
+    /// A Mortar's bottle of oil or pure alcohol (none: a Paste).
+    Solvent,
+    /// An Alembic's bottle of a drink or pure alcohol fed in.
+    Alcohol,
+    /// A Filter's Powder.
+    Powder,
+    /// A Retort's solid.
+    Solid,
+    /// A Retort's 100 ml bottle of liquid (one stack may be listed again).
+    Liquid,
+}
+
+/// One step: an apparatus and the carried stacks put into its boxes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Station {
     pub(super) apparatus: Apparatus,
-    /// A Mortar's herb stacks, one of each kind.
-    pub(super) herbs: Vec<Id>,
-    /// A Mortar's bottle of oil or pure alcohol, or none (dry: a Paste).
-    pub(super) oil: Option<Id>,
-    /// An Alembic's bottle of a drink or pure alcohol fed in, or none.
-    pub(super) alcohol: Option<Id>,
-    /// A Filter's Powder, or none.
-    pub(super) powder: Option<Id>,
-    /// A Retort's solid, or none.
-    pub(super) solid: Option<Id>,
-    /// A Retort's liquids, a 100 ml bottle each, in order (one stack may be
-    /// listed again).
-    pub(super) liquids: Vec<Id>,
+    pub(super) inputs: Inputs<Kind>,
 }
 
 impl Station {
     pub(super) fn new(apparatus: Apparatus) -> Self {
         Self {
             apparatus,
-            herbs: Vec::new(),
-            oil: None,
-            alcohol: None,
-            powder: None,
-            solid: None,
-            liquids: Vec::new(),
+            inputs: Inputs::default(),
         }
+    }
+
+    /// The stacks counting as `kind`, in order.
+    pub(super) fn all(&self, kind: Kind) -> Vec<Id> {
+        self.inputs.of(kind).map(|input| input.id).collect()
+    }
+
+    /// The first stack counting as `kind`, if any.
+    pub(super) fn one(&self, kind: Kind) -> Option<Id> {
+        self.inputs.of(kind).next().map(|input| input.id)
     }
 }
 
@@ -121,15 +133,7 @@ impl Bench {
 
     /// Every stack named anywhere on it.
     pub(super) fn stacks(&self) -> impl Iterator<Item = Id> + '_ {
-        let steps = self.steps.iter().flat_map(|station| {
-            let herbs = station.herbs.iter().copied();
-            herbs
-                .chain(station.oil)
-                .chain(station.alcohol)
-                .chain(station.powder)
-                .chain(station.solid)
-                .chain(station.liquids.iter().copied())
-        });
+        let steps = (self.steps.iter()).flat_map(|station| station.inputs.0.iter().map(|i| i.id));
         self.source.into_iter().chain(steps)
     }
 
@@ -139,20 +143,7 @@ impl Bench {
             self.source = None;
         }
         for station in &mut self.steps {
-            station.herbs.retain(|id| carried(*id));
-            station.liquids.retain(|id| carried(*id));
-            if station.oil.is_some_and(|id| !carried(id)) {
-                station.oil = None;
-            }
-            if station.alcohol.is_some_and(|id| !carried(id)) {
-                station.alcohol = None;
-            }
-            if station.powder.is_some_and(|id| !carried(id)) {
-                station.powder = None;
-            }
-            if station.solid.is_some_and(|id| !carried(id)) {
-                station.solid = None;
-            }
+            station.inputs.retain(&carried);
         }
     }
 }

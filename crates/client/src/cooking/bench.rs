@@ -9,8 +9,19 @@ use shared::food::Rest;
 use shared::id::Id;
 use shared::item::Item;
 
+use crate::craft_panel::Inputs;
+
 /// The rows the panel shows: as many as the rules allow.
 pub(super) const ROWS: usize = MOST_ROWS as usize;
+
+/// What an input counts as in its step (`spaces::kind_of`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Kind {
+    /// A raw food, counted in items.
+    Food,
+    /// Water, milk or honey, counted in millilitres.
+    Liquid,
+}
 
 /// One step: its tool, its place in the grid, and what is put into it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -21,11 +32,10 @@ pub(super) struct Station {
     pub(super) row: u8,
     /// 1, or 2 when it joins both rows.
     pub(super) height: u8,
-    /// Carried stacks of raw food, each with how many of it go in.
-    pub(super) foods: Vec<(Id, u32)>,
-    /// Carried bottles, vessels or casks of water, milk or honey, each with
-    /// how many millilitres go in (bottles in whole 100 ml).
-    pub(super) liquids: Vec<(Id, u32)>,
+    /// Its input boxes: carried stacks of raw food, each with how many of
+    /// it go in, and bottles, vessels or casks of water, milk or honey, each
+    /// with how many millilitres (bottles in whole 100 ml).
+    pub(super) inputs: Inputs<Kind>,
     /// Millilitres of the water faced.
     pub(super) faced: u32,
     /// What a recipe loaded by Make asks of this step (`ghosts`): whatever
@@ -40,11 +50,24 @@ impl Station {
             column,
             row,
             height: 1,
-            foods: Vec::new(),
-            liquids: Vec::new(),
+            inputs: Inputs::default(),
             faced: 0,
             wanted: Vec::new(),
         }
+    }
+
+    /// The raw foods put in, with how many of each.
+    pub(super) fn foods(&self) -> Vec<(Id, u32)> {
+        (self.inputs.of(Kind::Food))
+            .map(|i| (i.id, i.amount))
+            .collect()
+    }
+
+    /// The liquids put in, with how many millilitres of each.
+    pub(super) fn liquids(&self) -> Vec<(Id, u32)> {
+        (self.inputs.of(Kind::Liquid))
+            .map(|i| (i.id, i.amount))
+            .collect()
     }
 
     /// Whether it covers the grid's place `(column, row)`.
@@ -235,11 +258,11 @@ impl Bench {
             add(*id, 1, 0);
         }
         for step in &self.steps {
-            for &(id, count) in &step.foods {
-                add(id, count, 0);
-            }
-            for &(id, ml) in &step.liquids {
-                add(id, 0, ml);
+            for input in &step.inputs.0 {
+                match input.kind {
+                    Kind::Food => add(input.id, input.amount, 0),
+                    Kind::Liquid => add(input.id, 0, input.amount),
+                }
             }
         }
         uses
@@ -257,8 +280,7 @@ impl Bench {
             self.culture = None;
         }
         for step in &mut self.steps {
-            step.foods.retain(|(id, _)| there(*id));
-            step.liquids.retain(|(id, _)| there(*id));
+            step.inputs.retain(&there);
         }
     }
 }

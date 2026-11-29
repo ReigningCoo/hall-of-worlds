@@ -13,10 +13,12 @@ use super::bench::{Bench, ROWS, Station};
 use super::kitchen::KitchenNow;
 
 impl Station {
-    /// The step as asked for.
+    /// The step as asked for: its boxes sorted into foods, then liquids.
     fn order_step(&self) -> OrderStep {
-        let foods = (self.foods.iter()).map(|&(stack, count)| OrderInput::Food { stack, count });
-        let liquids = (self.liquids.iter()).map(|&(stack, ml)| OrderInput::Liquid { stack, ml });
+        let foods =
+            (self.foods().into_iter()).map(|(stack, count)| OrderInput::Food { stack, count });
+        let liquids =
+            (self.liquids().into_iter()).map(|(stack, ml)| OrderInput::Liquid { stack, ml });
         let faced = (self.faced > 0).then_some(OrderInput::WaterFaced { ml: self.faced });
         OrderStep {
             tool: self.tool,

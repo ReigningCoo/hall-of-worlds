@@ -1,5 +1,6 @@
 //! The abilities whose panels are open now: shown as on, on the action bar
-//! and the Abilities page, as a toggle is.
+//! and the Abilities page, as a toggle is; and why the item held can't be
+//! let go on a panel where it is (`HeldRefusal`).
 
 use bevy::prelude::*;
 use shared::ability::Ability;
@@ -28,3 +29,10 @@ impl OpenPanels {
         }
     }
 }
+
+/// Why the item held can't be let go where it is, for this frame: a
+/// crafting panel whose input box refuses it sets it (crafting panels plan
+/// PR 4, after `dom::HoldObjects`), and `inventory` words it in the held
+/// item's name tip, which would hide the box's own tip, and takes it back.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct HeldRefusal(pub Option<&'static str>);

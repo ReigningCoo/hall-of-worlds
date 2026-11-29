@@ -115,3 +115,22 @@ pub fn pick_up_tool(
     let what = HeldWhat::Ability(thing);
     object.pick_up(HeldThing { what, by }, None);
 }
+
+/// Picks up what is in an input box by `by`, drawn as the stack itself
+/// (it stays carried: a drop only moves it between boxes, `inputs`).
+pub fn pick_up_input(object: &mut HeldObject, item: &Item, ability: Ability, by: Hand) {
+    let look = AbilityLook {
+        icon: default(),
+        name: String::new(),
+        passive: false,
+        usable: true,
+        colour: GRID_COLOUR,
+        item: Some(item.clone()),
+    };
+    let thing = AbilityThing {
+        thing: BarThing::Ability(ability),
+        look,
+    };
+    let what = HeldWhat::Ability(thing);
+    object.pick_up(HeldThing { what, by }, None);
+}
