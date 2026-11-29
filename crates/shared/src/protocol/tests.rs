@@ -774,6 +774,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             }],
             remembered: true,
         }),
+        ServerMessage::CastEnded,
         ServerMessage::TreeChopped {
             x: -3,
             y: 16,
@@ -804,6 +805,11 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             fungus: "glowcap".into(),
             count: 3,
             named: true,
+        }),
+        ServerMessage::Pick(super::PickNews::Started {
+            x: 2,
+            y: -3,
+            takes: 36,
         }),
         ServerMessage::Pick(super::PickNews::Refused { x: 1, y: -2 }),
         ServerMessage::DoorRefused {

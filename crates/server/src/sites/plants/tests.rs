@@ -86,6 +86,14 @@ fn picking_a_bed_gives_herbs_and_is_kept() {
         _ => None,
     });
     assert!(count.is_some_and(|count| count > 0), "{answers:?}");
+    // Said to have begun, with its time, before what it gave.
+    let started = (answers.iter()).position(|answer| {
+        matches!(answer, ServerMessage::Pick(PickNews::Started { x, y, takes })
+            if (*x, *y) == at && *takes > 0)
+    });
+    let picked = (answers.iter())
+        .position(|answer| matches!(answer, ServerMessage::Pick(PickNews::Picked { .. })));
+    assert!(started.is_some() && started < picked, "{answers:?}");
     assert!(format!("{:?}", test.client.inventory).contains(&format!("herb: {herb:?}")));
     assert!(test.client.sheet.herbs.knows_name(&herb));
     let foraging = SkillId::find(FORAGING).unwrap();
@@ -126,12 +134,15 @@ fn picking_out_of_reach_is_refused() {
     let at = on_a_ripe_patch(&mut test);
     let before = test.client.inventory.clone();
     let far = (at.0 + 3, at.1);
-    assert!(
-        pick(&mut test, far).contains(&ServerMessage::Pick(PickNews::Refused {
-            x: far.0,
-            y: far.1
-        }))
-    );
+    let answers = pick(&mut test, far);
+    assert!(answers.contains(&ServerMessage::Pick(PickNews::Refused {
+        x: far.0,
+        y: far.1
+    })));
+    // Refused at once, never begun.
+    let begun =
+        |answer: &ServerMessage| matches!(answer, ServerMessage::Pick(PickNews::Started { .. }));
+    assert!(!answers.iter().any(begun), "{answers:?}");
     let visit = test.client.visit.as_ref().unwrap();
     let (min_x, min_y, width, height) = visit.level.level.bounds();
     let bare = (min_y..min_y + height)

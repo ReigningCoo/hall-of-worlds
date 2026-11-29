@@ -175,7 +175,8 @@ pub(super) fn act(client: &mut Client, world: &mut ServerWorld) -> bool {
             Action::FillLantern { lantern, bottle } => {
                 super::lantern::fill_lantern(client, world, lantern, bottle)
             }
-            Action::Pick { x, y } => super::pick_fruit::pick(client, world, x, y),
+            Action::Pick { x, y } => super::pick_herb::start_pick(client, world, x, y),
+            Action::Picking { x, y } => super::pick_herb::pick_now(client, world, x, y),
             Action::Bench(ask) => super::bench::bench_act(client, world, ask),
             Action::Recipe(ask) => super::recipe_book::answer(client, world, ask),
             // Nothing may harm anyone in The Way Inn.

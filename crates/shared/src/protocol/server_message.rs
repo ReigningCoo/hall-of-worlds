@@ -211,9 +211,8 @@ pub enum ServerMessage {
     /// `ClientMessage::ActionBar`, so a refused change is put right.
     ActionBar(ActionBar),
     /// Someone has begun an ability: `who` is `None` for the player, `target`
-    /// `None` when it is aimed at the player. It lands in `lands_in` action ticks
-    /// and they can act again in `ready_in`. The player is told of their own, and
-    /// of those aimed at them.
+    /// `None` when aimed at the player. It lands in `lands_in` action ticks and
+    /// they can act again in `ready_in`. Told of their own and those at them.
     AbilityStarted {
         who: Option<Id>,
         ability: Ability,
@@ -224,9 +223,10 @@ pub enum ServerMessage {
     /// What became of it (`who` and `target` as in `AbilityStarted`).
     #[rustfmt::skip]
     AbilityLanded { who: Option<Id>, target: Option<Id>, landed: Landed },
-    /// The player was killed: they are on the world map, at full Health, and
-    /// are to be told so. `permanent` on Ironman: the character has been
-    /// deleted, and `Characters` follows for a new one.
+    /// The player's spell is over: done, stopped or fizzled.
+    CastEnded,
+    /// The player was killed: on the world map at full Health now. `permanent`
+    /// on Ironman: the character is deleted, `Characters` following.
     Killed { permanent: bool },
     /// Someone in sight was harmed by a blow the player neither struck nor took
     /// (`AbilityLanded` tells those): `left` per mille of their Health.

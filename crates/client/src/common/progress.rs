@@ -14,9 +14,6 @@ pub enum ProgressFill {
     Share(f32),
 }
 
-// Not used outside the debug API until the action feedback plan's PR 3; the
-// `allow` goes then.
-#[allow(dead_code)]
 impl ProgressFill {
     /// Filling by itself over `seconds` from `now`.
     pub fn timed(now: f64, seconds: f64) -> Self {
@@ -28,10 +25,7 @@ impl ProgressFill {
 }
 
 /// A bar asked for, by its key (any words its owner chooses, such as
-/// `"dressing"`; one bar a key). Read by `progress`. Only `Open` is used
-/// outside the debug API until the action feedback plan's PR 3; the `allow`
-/// goes then.
-#[allow(dead_code)]
+/// `"dressing"`; one bar a key). Read by `progress`.
 #[derive(Message, Clone, Debug, PartialEq)]
 pub enum ProgressAsk {
     /// Opens a bar saying what is being done ("Changing clothes"), at the

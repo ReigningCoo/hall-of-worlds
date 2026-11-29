@@ -25,7 +25,11 @@ use crate::{ServerWorld, ServerWorlds, TICKS_PER_SECOND};
 pub(in crate::connections) fn run_casts(clients: &mut [Client], worlds: &mut ServerWorlds) {
     for i in 0..clients.len() {
         let world = worlds.of(clients[i].world);
+        let was = clients[i].casting.running.is_some();
         run_due(clients, i, world);
+        if was && clients[i].casting.running.is_none() && !clients[i].gone {
+            clients[i].link.send(&ServerMessage::CastEnded);
+        }
     }
 }
 

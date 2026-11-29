@@ -89,7 +89,9 @@ mod wild_ground;
 
 use click::pick_on_click;
 pub use click::{BenchClicked, DoorClicked};
-use herbs::{DrawnPatches, HerbHeading, aim_at_herbs, pick_on_arrival, update_herbs};
+use herbs::{
+    DrawnPatches, HerbHeading, aim_at_herbs, pick_on_arrival, show_pick_bar, update_herbs,
+};
 pub use inn_way_click::InnWayClicked;
 use lights::sync_lights;
 pub use parts::Shown;
@@ -230,6 +232,7 @@ impl Plugin for DungeonMapPlugin {
                             .chain(),
                         aim_at_herbs,
                         pick_on_arrival,
+                        show_pick_bar,
                     ),
                     hide_unseen_tokens,
                     sync_lights,

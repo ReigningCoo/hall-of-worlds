@@ -14,10 +14,12 @@ use super::sight_lines::SurfaceMaterial;
 
 mod draw;
 mod pick;
+mod pick_bar;
 mod showcase;
 
 pub(super) use draw::{DrawnPatches, update_herbs};
 pub(super) use pick::{HerbHeading, aim_at_herbs, beside_trunk, pick_on_arrival};
+pub(super) use pick_bar::show_pick_bar;
 
 /// How many stages the Drawing States panel's shift goes through before
 /// everything looks as it is again.

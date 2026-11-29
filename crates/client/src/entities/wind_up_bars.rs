@@ -1,7 +1,7 @@
-//! Long wind-ups shown: a bar filling under the token of whoever is winding up
-//! an ability that takes a while to land, so a player waiting on their own
-//! doesn't think the game has stopped, and can see one aimed at them coming.
-//! Quick ones (every attack so far) show only on the action bar.
+//! Others' long wind-ups shown: a bar filling under the token of whoever is
+//! winding up an ability aimed at the player that takes a while to land, so
+//! they can see it coming. The player's own go on the stack of progress bars
+//! (`abilities`). Quick ones (every attack so far) show no bar.
 
 use std::collections::BTreeMap;
 
@@ -11,9 +11,8 @@ use shared::id::Id;
 use shared::protocol::ServerMessage;
 
 use super::health_bars::under_token;
-use crate::common::{Other, OwnAbility};
+use crate::common::Other;
 use crate::connection::FromServer;
-use crate::player::Player;
 use crate::view3d::{TokenView, ViewCamera};
 
 /// Wind-ups at least this long, in seconds, get a bar.
@@ -69,11 +68,10 @@ fn progress(started: f64, lands: f64, now: f64) -> Option<f32> {
 pub(super) fn show_wind_up_bars(
     time: Res<Time>,
     seen: Res<SeenWindUps>,
-    own: Res<OwnAbility>,
     ui_scale: Res<UiScale>,
     camera: Single<(&Camera, &GlobalTransform), With<ViewCamera>>,
     tokens: Query<(&TokenView, &GlobalTransform, &InheritedVisibility)>,
-    owners: Query<(Option<&Other>, Has<Player>)>,
+    owners: Query<&Other>,
     mut bars: Query<(Entity, &WindUpBar, &mut Node, &Children)>,
     mut fills: Query<&mut Node, (With<WindUpFill>, Without<WindUpBar>)>,
     mut commands: Commands,
@@ -81,11 +79,8 @@ pub(super) fn show_wind_up_bars(
     let now = time.elapsed_secs_f64();
     let (camera, eye) = *camera;
     let progress_of = |owner: Entity| -> Option<f32> {
-        let (other, is_player) = owners.get(owner).ok()?;
-        if is_player {
-            return progress(own.started, own.lands, now);
-        }
-        let &(started, lands) = seen.0.get(&other?.id)?;
+        let other = owners.get(owner).ok()?;
+        let &(started, lands) = seen.0.get(&other.id)?;
         progress(started, lands, now)
     };
     let mut placed = Vec::new();

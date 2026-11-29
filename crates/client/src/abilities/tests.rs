@@ -142,3 +142,12 @@ fn potions_are_described_and_greyed_while_cooling_down() {
     let later = (10 + DRINK_COOLDOWN_TICKS) as f64;
     assert!(can_drink(potion, 1, &sheet, Some(later)));
 }
+
+#[test]
+fn only_own_long_wind_ups_other_than_spells_get_a_bar() {
+    use super::wind_up_bar::shows;
+    use shared::ability::Ability;
+    assert!(shows(Ability::FellTree, 1.5));
+    assert!(!shows(Ability::Attack, 0.5), "an attack is quick");
+    assert!(!shows(Ability::Magic, 2.0), "spells have their own bar");
+}

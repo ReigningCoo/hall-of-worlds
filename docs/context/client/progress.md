@@ -26,7 +26,7 @@ In `common` (`common/progress.rs`), so no module depends on this one:
 
 ## Used by
 
-- `inventory` (`dressing_bar.rs`: "Changing clothes" while putting on or taking off keeps the player a second or more), `notices` (`ProgressStack`: its row goes below the bars). Planned (action feedback plan PR 3): casting, picking when not instant and the player's own long wind-ups; PR 5: taking parts from a corpse.
+- `inventory` (`dressing_bar.rs`: "Changing clothes" while putting on or taking off keeps the player a second or more), `notices` (`ProgressStack`: its row goes below the bars), `abilities` (`cast_bar.rs`: "Casting Ball of Fire" through the wind-up and every step; `wind_up_bar.rs`: the player's own long wind-ups), `dungeon_map` (`herbs/pick_bar.rs`: "Picking Sage"). Planned (action feedback plan PR 5): taking parts from a corpse.
 
 ## Notes
 

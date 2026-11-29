@@ -14,9 +14,12 @@ use shared::rng::Seed;
 use shared::skill::SkillId;
 
 use super::Client;
+
+mod start;
 use crate::ServerWorld;
 use crate::ids::new_id;
 use crate::sites::{keep_harvest, update_sight};
+pub(super) use start::{pick_now, start_pick};
 
 /// Foraging practice for one harvest (as much as one Heal gives Healing).
 pub(super) const PICK_PRACTICE: u32 = 8;

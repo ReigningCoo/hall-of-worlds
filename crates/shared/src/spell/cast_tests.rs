@@ -50,3 +50,15 @@ fn casting_quickens_with_magic_from_a_second_to_half() {
     let half = cast_wind_up(Some(&at(50)));
     assert!(half < CAST_WIND_UP && half > CAST_WIND_UP / 2);
 }
+
+#[test]
+fn steps_wait_only_after_effect_steps_with_more_to_come() {
+    let heal = Spell::new(vec![Step::effects(&[(Effect::Heal, 1)])]);
+    assert_eq!(steps_millis(&heal, None), 0);
+    let twice = Spell::new(vec![
+        Step::effects(&[(Effect::Heal, 1)]),
+        Step::effects(&[(Effect::Heal, 1)]),
+        Step::effects(&[(Effect::Heal, 1)]),
+    ]);
+    assert_eq!(steps_millis(&twice, None), 2 * STEP_MILLIS);
+}
