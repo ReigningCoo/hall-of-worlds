@@ -22,7 +22,7 @@ The bar of timed effects at the top middle of the window: an icon for each effec
 
 ## Used by
 
-- Nothing. `notices` sits below it (72 down).
+- Nothing. `progress`'s bars stack below it (72 down), and `notices` below them.
 
 ## Notes
 

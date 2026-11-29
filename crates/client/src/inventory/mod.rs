@@ -20,6 +20,7 @@ use crate::dom::DomInput;
 // Split into files (`cargo xtask lint` keeps files small).
 #[cfg(not(target_arch = "wasm32"))]
 mod debug;
+mod dressing_bar;
 mod early_pictures;
 mod filter;
 mod finger;
@@ -64,6 +65,9 @@ impl Plugin for InventoryPlugin {
             .init_resource::<wear_note::WearNote>()
             .init_resource::<strength_room::StrengthRoom>()
             .init_resource::<quest_drop::QuestDrop>()
+            .init_resource::<dressing_bar::DressingWait>()
+            .add_message::<crate::common::Dressing>()
+            .add_message::<crate::common::ProgressAsk>()
             .add_message::<TookItem>()
             .add_message::<OpenCharacter>()
             .add_message::<EatKind>()
@@ -142,6 +146,7 @@ impl Plugin for InventoryPlugin {
             panels::mark_grids.after(crate::dom::DrawObjects),
         );
         app.add_systems(Update, early_pictures::ask_early);
+        app.add_systems(PostUpdate, dressing_bar::take_dressing);
         app.add_systems(Update, (eat_kind, drink_potion).before(panels::show_grids));
         app.add_systems(
             Update,

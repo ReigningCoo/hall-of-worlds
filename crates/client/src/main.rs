@@ -41,6 +41,7 @@ mod notices;
 mod planet_view;
 mod plants;
 mod player;
+mod progress;
 mod quest_log;
 mod quests;
 mod site;
@@ -192,6 +193,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(notices::NoticesPlugin);
             app.add_plugins(tutorial::TutorialPlugin);
             app.add_plugins(effect_bar::EffectBarPlugin);
+            app.add_plugins(progress::ProgressPlugin);
             app.add_plugins(accounts_panel::AccountsPanelPlugin);
             app.add_plugins(quests::QuestsPlugin);
             app.add_plugins(quest_log::QuestLogPlugin);
