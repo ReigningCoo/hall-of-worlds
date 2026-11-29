@@ -1,5 +1,5 @@
 //! What a spell is built from on the panel: the wheres and the effects, each
-//! a tool (`craft_panel::spawn_tool`, an octagon) with its skill's icon on the
+//! a tool (`craft_panel::spawn_tool`: wheres octagons, effects squares) with its skill's icon on the
 //! colour of what that skill leans on, a where not yet unlocked pale; and
 //! the three filters, round toggles above the steps (`toggles.rs`).
 
@@ -9,7 +9,7 @@ use shared::skill::Skills;
 use shared::spell::{Effect, Filters, Where};
 
 use super::words::unlock_words;
-use crate::craft_panel::ToolLook;
+use crate::craft_panel::{ToolLook, ToolShape};
 use crate::skills_page::skill_icon;
 use crate::widgets::{AbilityLook, Shade, attribute_colour};
 
@@ -166,6 +166,12 @@ impl Piece {
             colour: self.colour(),
             tip,
             locked,
+            // Only wheres are octagons; effects stay square (owner,
+            // 2026-11-29).
+            shape: match self {
+                Self::Where(_) => ToolShape::Octagon,
+                Self::Effect(_) => ToolShape::Square,
+            },
         }
     }
 

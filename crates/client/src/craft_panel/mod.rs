@@ -21,7 +21,7 @@ use bevy::prelude::*;
 pub use book::{BookPress, BookRow, book_press, show_asking, show_book};
 pub use name_box::show_name_box;
 pub use tabs::{BOOK, DESIGN, chosen_tab, show_tab};
-pub use tool::{DRAG_PIXELS, TOOL, ToolLook, WRONG, spawn_insert_mark, spawn_tool};
+pub use tool::{DRAG_PIXELS, TOOL, ToolLook, ToolShape, WRONG, spawn_insert_mark, spawn_tool};
 
 pub struct CraftPanelPlugin;
 

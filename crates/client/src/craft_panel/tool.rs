@@ -1,6 +1,7 @@
 //! A tool on a crafting panel (an apparatus, a kitchen tool, a where or an
-//! effect): an octagon of one size for every panel (owner, 2026-11-28), its
-//! icon on its colour. A locked one (not learnt, not unlocked) is pale, and
+//! effect): one size for every panel, an octagon (owner, 2026-11-28) or, for
+//! the Magic panel's effects, a square (owner, 2026-11-29: only wheres are
+//! octagons there), its icon on its colour. A locked one (not learnt, not unlocked) is pale, and
 //! its owner neither lets it be clicked nor dragged; one wrong where it is
 //! has a red edge.
 
@@ -33,9 +34,24 @@ pub struct ToolLook {
     /// Its name and what it does, resting on it.
     pub tip: String,
     pub locked: bool,
+    pub shape: ToolShape,
 }
 
-/// A tool as an octagon carrying `marks` (its owner's components and id),
+/// A tool's outline.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ToolShape {
+    #[default]
+    Octagon,
+    /// A square with rounded corners, as an active ability is drawn.
+    Square,
+}
+
+/// How round a square tool's corners are.
+const CORNER: f32 = 6.0;
+/// How wide a square tool's edge is, as the octagon's.
+const EDGE: f32 = 2.0;
+
+/// A tool in its shape carrying `marks` (its owner's components and id),
 /// the edge red when `wrong`.
 pub fn spawn_tool(
     parent: &mut ChildSpawnerCommands,
@@ -60,10 +76,19 @@ pub fn spawn_tool(
         ..default()
     };
     let image = ImageNode::new(look.icon).with_color(tint);
-    parent
-        .spawn((node, Octagon { fill, edge }, HoverTip(look.tip), Solid))
-        .insert(marks)
-        .with_child((filling, image));
+    let mut tool = parent.spawn((HoverTip(look.tip), Solid));
+    match look.shape {
+        ToolShape::Octagon => tool.insert((node, Octagon { fill, edge })),
+        ToolShape::Square => {
+            let node = Node {
+                border: UiRect::all(px(EDGE)),
+                border_radius: BorderRadius::all(px(CORNER)),
+                ..node
+            };
+            tool.insert((node, BackgroundColor(fill), BorderColor::from(edge)))
+        }
+    };
+    tool.insert(marks).with_child((filling, image));
 }
 
 /// Where something dragged would go: a gold bar as tall as a tool and a
