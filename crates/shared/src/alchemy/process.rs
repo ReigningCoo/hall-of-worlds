@@ -1,6 +1,8 @@
 //! A process as the player builds it: perhaps a stored source, then steps,
 //! each an apparatus and what goes into it; and why one can be refused.
 
+use serde::{Deserialize, Serialize};
+
 use super::{Apparatus, Solid};
 use crate::brewing::GroundHerb;
 use crate::potion::{Contents, Liquid, Oil};
@@ -79,14 +81,14 @@ pub enum Solvent {
 }
 
 /// A carried mixture used as a process's source.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Stored {
     pub form: Form,
     pub contents: Contents,
 }
 
 /// What a mixture is between steps or as a stored source.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Form {
     Paste,
     Ointment,

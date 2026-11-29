@@ -1,9 +1,9 @@
 //! `Bench`: the process being built on the panel (its source, its steps and
-//! what is in each step's drop spaces), how many runs, and whether it is
-//! running.
+//! what is in each step's drop spaces, and what a loaded formula still
+//! asks of each), how many runs, and whether it is running.
 
 use bevy::prelude::*;
-use shared::alchemy::{Apparatus, Planned};
+use shared::alchemy::{Apparatus, Form, Planned, Wanted};
 use shared::id::Id;
 use shared::item::Item;
 
@@ -31,6 +31,8 @@ pub(super) enum Kind {
 pub(super) struct Station {
     pub(super) apparatus: Apparatus,
     pub(super) inputs: Inputs<Kind>,
+    /// What a formula loaded by the Codex's Make asks of it (`ghosts`).
+    pub(super) wanted: Vec<Wanted>,
 }
 
 impl Station {
@@ -38,6 +40,7 @@ impl Station {
         Self {
             apparatus,
             inputs: Inputs::default(),
+            wanted: Vec::new(),
         }
     }
 
@@ -69,6 +72,8 @@ pub(super) struct Bench {
     /// What the last run made, shown at the end of the last step until the
     /// process changes.
     pub(super) made: Option<Item>,
+    /// The form of source a loaded formula asks for.
+    pub(super) wanted_source: Option<Form>,
 }
 
 impl Default for Bench {
@@ -80,6 +85,7 @@ impl Default for Bench {
             count: 1,
             running: None,
             made: None,
+            wanted_source: None,
         }
     }
 }
@@ -97,6 +103,7 @@ impl Bench {
     pub(super) fn clear(&mut self) {
         self.steps.clear();
         self.source = None;
+        self.wanted_source = None;
         self.made = None;
     }
 
@@ -128,6 +135,7 @@ impl Bench {
         }
         if self.steps.is_empty() {
             self.source = None;
+            self.wanted_source = None;
         }
     }
 

@@ -159,3 +159,54 @@ fn older_sheets_load_with_an_empty_book() {
     let loaded: crate::sheet::Sheet = ron::from_str(&without).expect("loaded");
     assert!(loaded.book.is_empty());
 }
+
+/// How many of the book's recipes are for `craft`.
+fn of(book: &RecipeBook, craft: Craft) -> usize {
+    book.iter().filter(|e| e.craft() == craft).count()
+}
+
+/// A formula of `crucibles` Crucibles after a stored Powder.
+fn formula(crucibles: usize) -> crate::alchemy::Formula {
+    use crate::alchemy::{Form, FormulaStep, Stored};
+    crate::alchemy::Formula {
+        source: Some(Stored {
+            form: Form::Powder,
+            contents: Default::default(),
+        }),
+        steps: vec![FormulaStep::Crucible; crucibles],
+    }
+}
+
+#[test]
+fn written_formulas_are_kept_apart_from_cooking() {
+    let mut book = RecipeBook::default();
+    for ml in 0..MOST_OWN as u32 {
+        let (recipe, name) = own(ml);
+        book.remember_cooking(recipe, name);
+    }
+    for crucibles in 1..=MOST_OWN + 3 {
+        book.write(formula(crucibles), format!("Powder {crucibles}"));
+    }
+    assert_eq!(
+        of(&book, Craft::Cooking),
+        MOST_OWN,
+        "cooking's are never pushed out"
+    );
+    assert_eq!(of(&book, Craft::Alchemy), MOST_OWN);
+    // The same formula again is renamed, keeping its mark.
+    let entry = book.iter().next().unwrap().clone();
+    assert!(book.set_favourite(&entry, true));
+    book.write(formula(MOST_OWN + 3), "Fine dust".to_owned());
+    let first = book.iter().next().unwrap();
+    assert!(first.favourite());
+    assert!(matches!(first, Entry::Own(Own::Alchemy { name, .. }) if name == "Fine dust"));
+    assert_eq!(of(&book, Craft::Alchemy), MOST_OWN);
+}
+
+#[test]
+fn names_are_trimmed_and_checked() {
+    assert_eq!(fitting_name("  Elixir "), Some("Elixir".to_owned()));
+    assert_eq!(fitting_name("   "), None);
+    assert_eq!(fitting_name("a\nb"), None);
+    assert_eq!(fitting_name(&"x".repeat(MOST_NAME_CHARS + 1)), None);
+}

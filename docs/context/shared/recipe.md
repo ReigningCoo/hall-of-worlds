@@ -1,6 +1,6 @@
 # shared: recipe
 
-Recipes (plan: `docs/context/recipes.md`): recipe scrolls as items, and each character's recipe book of learnt and own recipes. Craft-agnostic (Cooking now, Alchemy later). A cooking recipe itself, and every real dish's, is `shared::cooking`'s `Recipe`.
+Recipes (plan: `docs/context/recipes.md`): recipe scrolls as items, and each character's recipe book of learnt and own recipes. Cooking's recipes, and Alchemy's formulas written on the Mix tab (crafting panels plan PR 6, the Codex). A cooking recipe itself, and every real dish's, is `shared::cooking`'s `Recipe`.
 
 ## Files
 
@@ -8,17 +8,18 @@ Recipes (plan: `docs/context/recipes.md`): recipe scrolls as items, and each cha
 - `recipe/craft.rs`: `Craft` (Cooking, Alchemy; `name`).
 - `recipe/form.rs`: `RecipeForm`, `RECIPE_GRAMS`, `new_item`, `dev_recipe`, `Item::recipe`.
 - `recipe/book.rs`: `RecipeBook`, `Entry`, `Own`, `Refused`, `Removed`, `MOST_OWN`.
+- `recipe/write.rs`: `RecipeBook::write`, `fitting_name`, `MOST_NAME_CHARS`.
 
 ## Public API
 
 - `ItemKind::Recipe` (Other, 1 × 1, counted, no quality, `RECIPE_GRAMS` 20 g) with `ItemForm::Recipe(RecipeForm { craft, dish })`: stacks by craft and dish. `RecipeForm::cooking(dish)`, `name()` ("Recipe for Naan"), `is_known()` (its dish has a recipe), `shape()`. `new_item(form, count, id, made_at)`. `dev_recipe(dish, seed)`: Give Item's, the dish asked for or one rolled.
-- `RecipeBook` (`Sheet::book`, saved and sent with the sheet, empty in older saves), latest first: `read(&scroll)` (learns it, `Refused::{NotAScroll, Unknown, Known}`; the caller uses the scroll up on `Ok`), `learn(form, scroll)`, `knows(form)`, `remember(Own)` / `remember_cooking(recipe, name)` (to the front, the same process replaced, own ones past `MOST_OWN` (100) dropped oldest first), `remove(&entry) -> Option<Removed { scroll }>` (a learnt one read from a scroll gives it back), `set_favourite(&entry, bool)` (`false` if not in it), `listed` (favourites first, then the rest, each latest first: the Recipes tab's order), `iter` (latest first), `len`, `is_empty`. Favourites keep their mark when cooked again and are never dropped past `MOST_OWN`, nor counted towards it.
-- `Entry::{Learnt { craft, dish, scroll, favourite }, Own(Own)}` (`same`: learnt by craft and dish, own by process, whatever the mark; `favourite()`); `Own::Cooking { recipe: cooking::Recipe, name: cooking::DishName, favourite }` (`craft`, `same`). `favourite` is `#[serde(default)]`: older saves load unmarked.
+- `RecipeBook` (`Sheet::book`, saved and sent with the sheet, empty in older saves), latest first: `read(&scroll)` (learns it, `Refused::{NotAScroll, Unknown, Known}`; the caller uses the scroll up on `Ok`), `learn(form, scroll)`, `knows(form)`, `remember(Own)` / `remember_cooking(recipe, name)` (to the front, the same process replaced, own ones of the same craft past `MOST_OWN` (100 each, so formulas never push cooking's out) dropped oldest first), `write(formula, name)` (an `Own::Alchemy` remembered; the same formula renamed), `fitting_name(name)` (trimmed, 1 to `MOST_NAME_CHARS` (40) characters, no control characters), `remove(&entry) -> Option<Removed { scroll }>` (a learnt one read from a scroll gives it back), `set_favourite(&entry, bool)` (`false` if not in it), `listed` (favourites first, then the rest, each latest first: the Recipes tab's order), `iter` (latest first), `len`, `is_empty`. Favourites keep their mark when cooked again and are never dropped past `MOST_OWN`, nor counted towards it.
+- `Entry::{Learnt { craft, dish, scroll, favourite }, Own(Own)}` (`same`: learnt by craft and dish, own by process, whatever the mark; `favourite()`); `Own::Cooking { recipe: cooking::Recipe, name: cooking::DishName, favourite }`, `Own::Alchemy { formula: alchemy::Formula, name: String, favourite }` (`craft`, `same`, `favourite`); `Entry::craft`. `favourite` is `#[serde(default)]`: older saves load unmarked.
 
 ## Depends on
 
-- `cooking` (`Dishes`, `dish_recipe`, `Recipe`, `DishName`), `item` (`Item`, `ItemKind`, `Shape`, `MadeAt`), `item_form`, `id`, `rng` (`Seed`), `serde`.
+- `cooking` (`Dishes`, `dish_recipe`, `Recipe`, `DishName`), `alchemy` (`Formula`), `item` (`Item`, `ItemKind`, `Shape`, `MadeAt`), `item_form`, `id`, `rng` (`Seed`), `serde`.
 
 ## Used by
 
-- `sheet` (`Sheet::book`), `item` (`ItemKind::Recipe`'s row), `item_form` (`ItemForm::Recipe`, Give Item); the server (`connections/recipe_book.rs`: reading, removing and favourites; `cook.rs`: own recipes; `quests/prize.rs`: reward scrolls), `shop` (scroll shops, inns and taverns), `protocol` (`RecipeAsk`, `RecipeInserted`), the client (`inventory`'s `read.rs`, `item_art`'s `scroll.rs`, `item_popup`'s `recipe.rs`, `cooking`'s reading panel: `Entry`); PR 5 to come.
+- `sheet` (`Sheet::book`), `item` (`ItemKind::Recipe`'s row), `item_form` (`ItemForm::Recipe`, Give Item); the server (`connections/recipe_book.rs`: reading, removing and favourites; `cook.rs`: own recipes; `quests/prize.rs`: reward scrolls), `shop` (scroll shops, inns and taverns), `protocol` (`RecipeAsk`, `RecipeInserted`), the client (`inventory`'s `read.rs`, `item_art`'s `scroll.rs`, `item_popup`'s `recipe.rs`, `cooking`'s reading panel and Recipes tab: `Entry`; `alchemy`'s Codex and Write); the server's `recipe_book.rs` writes formulas (`RecipeAsk::Write`).

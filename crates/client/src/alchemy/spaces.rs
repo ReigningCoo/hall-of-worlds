@@ -3,7 +3,8 @@
 //! taking anything the apparatus uses (a Mortar's herbs and an oil or pure
 //! alcohol, a Retort's liquids and a solid, an Alembic's drink or pure
 //! alcohol, a Filter's Powder), with a new empty one while there is room.
-//! What each takes and its limits are in `limits`.
+//! What each takes and its limits are in `limits`; a loaded formula's
+//! ghosts (`ghosts`) come after them.
 
 use bevy::prelude::*;
 use shared::alchemy::Apparatus;
@@ -14,9 +15,8 @@ use super::bench::{Bench, Kind, Station};
 use super::limits::{has_room, kind_in, station_ok};
 use crate::craft_panel::{Input, Refusal, swap};
 
-/// The most herb boxes a Mortar takes: more kinds than Alchemy allows still
-/// go in, halving the chance for each.
-pub(super) const MOST_HERBS: usize = 8;
+/// The most herb boxes a Mortar takes (the rules' own, for formulas too).
+pub(super) use shared::alchemy::MOST_HERBS;
 
 /// One drop space.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -25,6 +25,8 @@ pub(super) enum Place {
     Source,
     /// The step's `n`th input box.
     Input(usize, usize),
+    /// The step's `n`th ghost: what a loaded formula still asks for.
+    Ghost(usize, usize),
 }
 
 /// The boxes a step shows: those filled and one more while there is room;
@@ -34,11 +36,18 @@ pub(super) fn places(step: usize, station: &Station) -> Vec<Place> {
     (0..shown).map(|n| Place::Input(step, n)).collect()
 }
 
+/// The ghosts a step shows, after its boxes.
+pub(super) fn ghost_places(step: usize, station: &Station, carried: &Inventory) -> Vec<Place> {
+    let ghosts = station.ghosts(carried).len();
+    (0..ghosts).map(|n| Place::Ghost(step, n)).collect()
+}
+
 /// What is in a drop space.
 pub(super) fn in_place(bench: &Bench, place: Place) -> Option<Id> {
     match place {
         Place::Source => bench.source,
         Place::Input(step, n) => Some(bench.steps.get(step)?.inputs.get(n)?.id),
+        Place::Ghost(..) => None,
     }
 }
 
@@ -55,6 +64,12 @@ pub(super) fn fits(
         return Err("Take it off first");
     }
     let stack = carried.find(id).ok_or("Not carried")?;
+    if let Place::Ghost(step, n) = place {
+        return match bench.ghost_takes(carried, (step, n), id) {
+            true => Ok(None),
+            false => Err("That isn't what is missing here, or it won't fit"),
+        };
+    }
     let Place::Input(step, n) = place else {
         return match stack.top().mixture() {
             Some(_) => Ok(None),
@@ -82,6 +97,11 @@ pub(super) fn drop_in(
     place: Place,
     id: Option<Id>,
 ) -> bool {
+    if let (Place::Ghost(step, n), Some(id)) = (place, id) {
+        let before = bench.steps.clone();
+        bench.drop_on_ghost(carried, (step, n), id);
+        return bench.steps != before;
+    }
     let input = match id {
         None => None,
         Some(id) => match fits(bench, carried, place, id) {
@@ -108,6 +128,7 @@ pub(super) fn put(bench: &mut Bench, place: Place, input: Option<Input<Kind>>) {
                 station.inputs.set(n, input);
             }
         }
+        Place::Ghost(..) => {}
     }
 }
 
@@ -182,7 +203,9 @@ impl SpaceIcons {
     pub(super) fn of(&self, place: Place, bench: &Bench) -> Handle<Image> {
         let apparatus = match place {
             Place::Source => return self.source.clone(),
-            Place::Input(step, _) => bench.steps.get(step).map(|s| s.apparatus),
+            Place::Input(step, _) | Place::Ghost(step, _) => {
+                bench.steps.get(step).map(|s| s.apparatus)
+            }
         };
         match apparatus {
             Some(Apparatus::Retort) => self.liquid.clone(),

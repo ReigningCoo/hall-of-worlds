@@ -3,14 +3,17 @@
 //! told back as `RecipeInserted` for the client to open; a recipe taken out
 //! (`RecipeBook::remove`), a learnt one read from a scroll giving the scroll
 //! back, carried or at the feet; a recipe marked a favourite or not
-//! (`RecipeBook::set_favourite`). Answered with `Inventory` and `Sheet`,
+//! (`RecipeBook::set_favourite`); an alchemy formula written in under a
+//! name (`RecipeBook::write`, crafting panels plan PR 6), any the rules
+//! accept (`Formula::check`). Answered with `Inventory` and `Sheet`,
 //! refusals only logged (the client checks the same rules first).
 
 use bevy::prelude::*;
+use shared::alchemy::{AlchemySkills, Formula};
 use shared::energy::handling_cost;
 use shared::id::Id;
 use shared::protocol::{RecipeAsk, ServerMessage};
-use shared::recipe::{Entry, RECIPE_GRAMS, new_item};
+use shared::recipe::{Entry, RECIPE_GRAMS, fitting_name, new_item};
 
 use super::Client;
 use super::give::give;
@@ -18,7 +21,8 @@ use crate::ServerWorld;
 use crate::ids::new_id;
 
 /// Answers a `RecipeAsk` in its turn: whether the client is still there, and
-/// what it cost (handling a scroll; nothing for a favourite), nothing if
+/// what it cost (handling a scroll; nothing for a favourite or a formula
+/// written), nothing if
 /// refused.
 pub(super) fn answer(client: &mut Client, world: &mut ServerWorld, ask: RecipeAsk) -> (bool, u32) {
     let done = match &ask {
@@ -28,8 +32,9 @@ pub(super) fn answer(client: &mut Client, world: &mut ServerWorld, ask: RecipeAs
             let marked = client.sheet.book.set_favourite(entry, *favourite);
             marked.then_some(None).ok_or("not in the book")
         }
+        RecipeAsk::Write { formula, name } => written(client, world, formula, name).map(|()| None),
     };
-    let handled = !matches!(ask, RecipeAsk::Favourite { .. });
+    let handled = matches!(ask, RecipeAsk::Insert { .. } | RecipeAsk::Remove(_));
     let tick = world.action_clock.ticks();
     let (read, cost) = match done {
         Ok(read) => (
@@ -89,6 +94,21 @@ fn take_carried(client: &mut Client, item: Id) -> Result<(), &'static str> {
     }
     let taken = client.inventory.take_one(item, &mut new_id);
     taken.map(|_| ()).ok_or("it can't be taken from there")
+}
+
+/// Writes `formula` into the book under `name`, if the rules accept it and
+/// the name fits.
+fn written(
+    client: &mut Client,
+    world: &ServerWorld,
+    formula: &Formula,
+    name: &str,
+) -> Result<(), &'static str> {
+    let name = fitting_name(name).ok_or("not a name a recipe may have")?;
+    let skills = AlchemySkills::of(&client.sheet.skills);
+    (formula.check(&world.herbs, skills)).map_err(|_| "the rules refuse that formula")?;
+    client.sheet.book.write(formula.clone(), name);
+    Ok(())
 }
 
 /// Takes `entry` out of the book, giving back the scroll it was read from.

@@ -55,6 +55,9 @@ pub(super) fn answer_panel(
                 let Ok(checked) = bench.check(&carried.0, &table.0, skills, &here) else {
                     continue;
                 };
+                if bench.missing_any(&carried.0) {
+                    continue;
+                }
                 let order = bench.order(bench.count.min(most), here.at());
                 to_server.write(ToServer(ClientMessage::Alchemy(order)));
                 bench.made = None;
@@ -101,7 +104,8 @@ pub(super) fn show_side(
         .is_some_and(|tools| tools.craft == Craft::Alchemy);
     dom.set_flag("alchemy/at_bench", "hidden", !at_bench);
     dom.set_text("alchemy/at_bench", AT_BENCH);
-    let running = (bench.is_running(), checked.is_ok());
+    let missing = bench.missing_any(&carried.0);
+    let running = (bench.is_running(), checked.is_ok() && !missing);
     show_buttons(&mut dom, FORM, (bench.count, most), running);
     let item = checked.as_ref().ok().and_then(|c| product_item(&c.planned));
     for mut shown in &mut product {
@@ -111,6 +115,14 @@ pub(super) fn show_side(
         shown.set_if_neq(new);
     }
     match &checked {
+        _ if missing => {
+            dom.set_text(
+                "alchemy/product_name",
+                "Something is missing: shown in red.",
+            );
+            dom.set_text("alchemy/chance", "");
+            dom.set_text("alchemy/effects", "");
+        }
         Ok(checked) => {
             let known = Known {
                 herbs: &sheet.0.herbs,

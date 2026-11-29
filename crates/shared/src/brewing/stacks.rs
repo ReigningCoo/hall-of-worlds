@@ -31,7 +31,7 @@ pub struct OilStack {
 
 /// What a Mortar can grind an item as: a herb, or a fungus with herb effects
 /// (not a serving cut from one), by key.
-fn ingredient_of(item: &Item) -> Option<(Ingredient, String)> {
+pub fn ingredient_of(item: &Item) -> Option<(Ingredient, String)> {
     if let Some(herb) = item.herb() {
         return Some((Ingredient::Herb, herb.herb.clone()));
     }

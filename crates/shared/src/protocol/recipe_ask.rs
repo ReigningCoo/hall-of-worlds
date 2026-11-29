@@ -1,8 +1,10 @@
 //! Reading recipe scrolls into the recipe book and taking recipes out
-//! (`shared::recipe`, recipes plan PR 3), and marking favourites.
+//! (`shared::recipe`, recipes plan PR 3), marking favourites, and writing
+//! alchemy formulas in.
 
 use serde::{Deserialize, Serialize};
 
+use crate::alchemy::Formula;
 use crate::id::Id;
 use crate::recipe::Entry;
 
@@ -20,4 +22,9 @@ pub enum RecipeAsk {
     /// Mark this recipe a favourite, or not (`RecipeBook::set_favourite`):
     /// favourites are listed first.
     Favourite { entry: Entry, favourite: bool },
+    /// Write this alchemy formula into the book under `name`
+    /// (`RecipeBook::write`, crafting panels plan PR 6): any formula the
+    /// rules accept (`Formula::check`), whether or not it was ever made,
+    /// under a name `recipe::fitting_name` allows.
+    Write { formula: Formula, name: String },
 }

@@ -1,14 +1,15 @@
 //! Showing the Recipes tab: the book's form put in the panel's `book_page`,
 //! which page is shown, the question while a removal is asked about, and
 //! the list again whenever the book, the Cooking skill or whether a run is
-//! under way changes (`craft_panel::show_book`): each row the dish's
+//! under way changes (`craft_panel::show_book`), cooking's recipes only
+//! (Alchemy's are the Codex's): each row the dish's
 //! picture, its name (an own recipe's in ink), where it is from or "Your
 //! recipe", and the beyond-skill note; Make greyed while a run is under way.
 
 use bevy::prelude::*;
 use shared::cooking::CookingSkills;
 use shared::lang::{Args, Lang};
-use shared::recipe::Entry;
+use shared::recipe::{Craft, Entry};
 
 use super::super::bench::Bench;
 use super::super::beyond::beyond_words;
@@ -59,7 +60,8 @@ pub(in crate::cooking) fn show_recipes(
         return;
     };
     let skills = CookingSkills::of(&sheet.0.skills);
-    let book: Vec<Entry> = sheet.0.book.listed().cloned().collect();
+    let cooking = |entry: &&Entry| entry.craft() == Craft::Cooking;
+    let book: Vec<Entry> = sheet.0.book.listed().filter(cooking).cloned().collect();
     let now = Some((book_form, skills.cooking_percent(), bench.is_running()));
     if recipes.listed == book && recipes.drawn_for == now {
         return;
