@@ -12,6 +12,7 @@ mod apparatus;
 mod batch;
 mod chance;
 mod crucible;
+mod formula;
 mod learn;
 mod mix;
 mod mortar;
@@ -29,12 +30,14 @@ mod salt;
 mod skills;
 mod solid;
 mod transform;
+mod wanted;
 
 pub use alembic::{STRENGTH_A_DIVISION, reduced_by};
 pub use apparatus::{Apparatus, CALCINING, CIRCULATING, DISTILLING, FILTERING, GRINDING, INFUSING};
 pub use batch::ALCOHOL_A_BOTTLE;
 pub use chance::{CERTAIN, chance, square_root_up, steps_allowed, succeeds};
 pub use crucible::POWDER_PERCENT;
+pub use formula::{Formula, FormulaRefused, FormulaStep, HerbKey, MOST_FORMULA_STEPS, MOST_HERBS};
 pub use learn::{Known, Lesson, Seen, lesson, preview};
 pub use mix::{HUNDREDTHS, Mix, boosted};
 pub use mortar::{Contribution, TINCTURE_PERCENT};
@@ -51,11 +54,14 @@ pub use salt::{SALT_GRAMS, new_salt};
 pub use skills::AlchemySkills;
 pub use solid::{LEAN_PERCENT, MERCURY_GRAMS, SULPHUR_GRAMS, Solid, new_solid};
 pub use transform::{TRANSFORMATIONS, Transformation, made_from, transformation};
+pub use wanted::{Wanted, same_kind, source_takes};
 
 #[cfg(test)]
 mod alembic_tests;
 #[cfg(test)]
 mod crucible_tests;
+#[cfg(test)]
+mod formula_tests;
 #[cfg(test)]
 mod fungus_tests;
 #[cfg(test)]

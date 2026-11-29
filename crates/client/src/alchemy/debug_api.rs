@@ -1,7 +1,8 @@
 //! `client.alchemy`: the Alchemy panel's process, after opening the panel,
 //! setting its steps, putting a carried stack in a drop space (or emptying
 //! one) and setting the count, if asked; as dragging would, so the panel can
-//! be tested by id. Start and the count's buttons are pressed with
+//! be tested by id; it also answers the carried herb, water and oil stacks'
+//! ids to put in. Start and the count's buttons are pressed with
 //! `client.ui.press` (`alchemy/start`, ...). See `docs/context/debug-api.md`.
 
 use bevy::prelude::*;
@@ -92,6 +93,7 @@ fn alchemy(
                 "powder": station.one(Kind::Powder),
                 "solid": station.one(Kind::Solid),
                 "liquids": station.all(Kind::Liquid),
+                "ghosts": station.ghosts(&carried.0).len(),
             })
         })
         .collect();
@@ -100,6 +102,12 @@ fn alchemy(
         "source": bench.source,
         "steps": steps,
         "count": bench.count,
+        "missing": bench.missing_any(&carried.0),
+        "carried": {
+            "herbs": (carried.0.herb_stacks().iter()).map(|h| h.stack).collect::<Vec<_>>(),
+            "waters": (carried.0.water_stacks().iter()).map(|w| w.stack).collect::<Vec<_>>(),
+            "oils": (carried.0.oil_stacks().iter()).map(|o| o.stack).collect::<Vec<_>>(),
+        },
         "most_runs": bench.most_runs(&carried.0),
         "running": bench.running.as_ref().map(|running| running.started),
         "made": bench.made.as_ref().map(|item| format!("{:?} {:?}", item.quality, item.kind)),
@@ -115,6 +123,7 @@ fn place_named(name: &str) -> Option<Place> {
     let at: usize = at.parse().ok()?;
     match kind {
         "input" => Some(Place::Input(at / 100, at % 100)),
+        "ghost" => Some(Place::Ghost(at / 100, at % 100)),
         _ => None,
     }
 }

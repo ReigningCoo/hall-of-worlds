@@ -2,7 +2,8 @@
 //! apparatus (`ApparatusNode`), those whose sub-skill the character doesn't
 //! know yet pale and locked; under it, the process: each step's tool
 //! (`StepNode`) with its drop spaces under it (`SpaceNode`; the first
-//! step's start with the source's), and a last place (`EndNode`) for a new
+//! step's start with the source's, a loaded formula's ghosts after them:
+//! `ghost_look`), and a last place (`EndNode`) for a new
 //! step, where what the last run made is shown. Tools are outlined red when
 //! not carried (or past the steps allowed), else in the quality of the
 //! apparatus used: the bench's first, else the best carried. Drawn again
@@ -17,10 +18,11 @@ use shared::skill::{SkillId, Skills};
 use super::bench::Bench;
 use super::boxes::{COLUMN, FORM, apparatus_look, does_id, id, locked_look};
 use super::drag::{BenchAim, Dragging};
+use super::ghost_look::{Naming, ghost_shown, source_missing_tip};
 use super::limits::{SOURCE_TIP, tip};
-use super::spaces::{Place, SpaceIcons, in_place, places};
+use super::spaces::{Place, SpaceIcons, ghost_places, in_place, places};
 use crate::character::CharacterSheet;
-use crate::common::{BenchHere, Wording};
+use crate::common::{BenchHere, HerbTable, Wording};
 use crate::craft_panel::{
     Octagon, TOOL, space_shown, spawn_insert_mark, spawn_picture, spawn_running, spawn_step,
     spawn_tool, tool_tip,
@@ -68,6 +70,7 @@ pub(super) fn draw_rows(
     mut bench: ResMut<Bench>,
     (carried, sheet, here): (Res<Carried>, Res<CharacterSheet>, Res<BenchHere>),
     (aim, icons, wording): (Res<BenchAim>, Res<SpaceIcons>, Res<Wording>),
+    table: Res<HerbTable>,
     top: Query<Entity, With<ApparatusRow>>,
     process: Query<Entity, With<ProcessRow>>,
     added: Query<(), NewRow>,
@@ -78,6 +81,9 @@ pub(super) fn draw_rows(
         let gone = bench.stacks().any(|id| carried.find(id).is_none());
         if gone {
             bench.keep_carried(|id| carried.find(id).is_some());
+        }
+        if bench.missing_any(carried) && !bench.is_running() {
+            bench.top_up(carried);
         }
     }
     let changed = bench.is_changed() || carried.is_changed() || sheet.is_changed();
@@ -121,7 +127,8 @@ pub(super) fn draw_rows(
         commands.entity(row).with_children(|row| {
             row.spawn(row_node()).with_children(|row| {
                 let draw: ProcessDraw = (&bench, &carried.0, &used);
-                draw_process(row, draw, allowed, (&aim, &icons));
+                let naming = (&table.0, &sheet.0.fungi, &wording.0);
+                draw_process(row, draw, allowed, (&aim, &icons, naming));
             });
         });
     }
@@ -153,16 +160,25 @@ fn draw_process(
     row: &mut ChildSpawnerCommands,
     (bench, carried, used): ProcessDraw,
     allowed: usize,
-    (aim, icons): (&BenchAim, &SpaceIcons),
+    (aim, icons, naming): (&BenchAim, &SpaceIcons, Naming),
 ) {
     let space = |row: &mut ChildSpawnerCommands, place: Place, at: UiIdAt| {
         let stack = in_place(bench, place).and_then(|id| carried.find(id));
         let aimed = aim.space.filter(|(on, _)| *on == place).map(|(_, ok)| ok);
         let stack = stack.map(|item| (item, item.count()));
-        let shown = space_shown(stack, icons.of(place, bench), aimed.map(|ok| ok.is_ok()));
+        let (icon, ok) = (icons.of(place, bench), aimed.map(|ok| ok.is_ok()));
+        let missing = place == Place::Source && bench.source_missing();
+        let mut shown = space_shown(stack, icon.clone(), ok.or(missing.then_some(false)));
+        let mut ghost_tip = None;
+        if let Place::Ghost(step, n) = place
+            && let Some((ghost, tip)) = ghost_shown((bench, carried), (step, n), (ok, icon), naming)
+        {
+            (shown, ghost_tip) = (ghost, Some(tip));
+        }
         let words = match (place, aimed) {
             (_, Some(Err(why))) => why.to_owned(),
-            (Place::Source, _) => SOURCE_TIP.to_owned(),
+            (Place::Ghost(..), _) => ghost_tip.unwrap_or_default(),
+            (Place::Source, _) => source_missing_tip(bench).unwrap_or(SOURCE_TIP.to_owned()),
             (Place::Input(step, _), _) => {
                 let apparatus = bench.steps.get(step).map(|s| s.apparatus);
                 (apparatus.map(|a| tip(a, stack.is_some()))).unwrap_or_default()
@@ -210,6 +226,9 @@ fn draw_process(
                 for place in places(at, station) {
                     space(spaces, place, place_id(place));
                 }
+                for place in ghost_places(at, station, carried) {
+                    space(spaces, place, place_id(place));
+                }
             });
         });
     }
@@ -237,11 +256,13 @@ fn draw_process(
 /// A widget id's name and index.
 type UiIdAt = (&'static str, usize);
 
-/// A space's id: `alchemy/input.<step × 100 + n>`, `source.0`.
+/// A space's id: `alchemy/input.<step × 100 + n>`, `ghost.<step × 100 + n>`,
+/// `source.0`.
 fn place_id(place: Place) -> UiIdAt {
     match place {
         Place::Source => ("source", 0),
         Place::Input(step, n) => ("input", step * 100 + n),
+        Place::Ghost(step, n) => ("ghost", step * 100 + n),
     }
 }
 

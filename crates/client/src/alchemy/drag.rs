@@ -5,8 +5,9 @@
 //! drop space goes in if it may, replacing what is there (the item itself
 //! goes back where it was, as on the action bar); a filled box dragged onto
 //! another swaps with it, and dragged anywhere else is emptied; a click or
-//! tap on a filled space empties it. Nothing changes while it runs. An apparatus not known yet is neither clicked
-//! nor dragged.
+//! tap on a filled space empties it, and on a ghost gives up on it. Nothing
+//! changes while it runs. An apparatus not known yet is neither clicked nor
+//! dragged.
 //!
 //! What is dragged is `dom`'s (`HeldObject`), drawn as a kind of item is on
 //! the action bar: `press_bench` picks up before it, `drop_on_bench` says what
@@ -138,6 +139,10 @@ pub(super) fn press_bench(
             bench.insert(end, apparatus);
             false
         }
+        Press::Click(Spot::Space(Place::Ghost(step, n))) => {
+            bench.give_up(&carried.0, (step, n));
+            false
+        }
         Press::Click(Spot::Space(place)) if in_place(&bench, place).is_some() => {
             put(&mut bench, place, None);
             false
@@ -181,6 +186,7 @@ pub(super) fn drop_on_bench(
                         swap_fits(&bench, &carried.0, ((step, n), (to_step, to))).map(|_| ())
                     }
                     Place::Source => Err("Only a Paste, Ointment or Powder to start from"),
+                    Place::Ghost(..) => Err("Drop it on an empty box"),
                 },
                 _ => Ok(()),
             };

@@ -2,6 +2,8 @@
 //! mixture towards one row of attributes, or a vegetable transforming it
 //! (`transform`). One solid a Retort, used up each run.
 
+use serde::{Deserialize, Serialize};
+
 use super::Mix;
 use super::transform::transformation;
 use crate::id::Id;
@@ -18,7 +20,7 @@ pub const MERCURY_GRAMS: u32 = 30;
 pub const LEAN_PERCENT: i32 = 25;
 
 /// A solid in a Retort.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Solid {
     /// The Body row +25%, Mind and Spirit −25%.
     Salt,

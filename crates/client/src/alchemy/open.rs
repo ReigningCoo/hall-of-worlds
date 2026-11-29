@@ -43,6 +43,7 @@ pub(super) fn bind_panel(mut commands: Commands, new: Query<(Entity, &UiId), Add
         match name {
             "apparatus" => commands.entity(entity).insert(ApparatusRow),
             "process" => commands.entity(entity).insert(ProcessRow),
+            "book_page" => commands.entity(entity).insert(super::codex::CodexPage),
             "product" => commands
                 .entity(entity)
                 .insert((ProductSlot, SlotShown::default())),

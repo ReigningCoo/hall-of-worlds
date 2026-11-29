@@ -42,7 +42,7 @@ pub use skill::{
     BrewSkills, cut_steps, most_doses, most_kinds, per_herb_cap, square_root, stat_cap,
 };
 pub use skin::{ATTRIBUTE_PER_STEP, Applied, VITAL_PER_STEP, applied, skin_effect};
-pub use stacks::{HerbStack, OilStack};
+pub use stacks::{HerbStack, OilStack, ingredient_of};
 
 #[cfg(test)]
 mod brew_item_tests;

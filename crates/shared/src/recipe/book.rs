@@ -1,17 +1,19 @@
 //! `RecipeBook`: the recipes one character knows, saved on their sheet
 //! (`Sheet::book`), latest first. Learnt ones come from reading a scroll
 //! (which is used up) or from elsewhere later; own ones are every process
-//! they cooked well, the same process again moving to the front, at most
-//! `MOST_OWN` kept. Removing a learnt one read from a scroll gives the scroll
+//! they cooked well, the same process again moving to the front, and every
+//! alchemy formula written (crafting panels plan PR 6, `write`), at most
+//! `MOST_OWN` of each craft kept. Removing a learnt one read from a scroll gives the scroll
 //! back. Any may be a favourite: `listed` puts favourites first.
 
 use serde::{Deserialize, Serialize};
 
 use super::{Craft, RecipeForm};
+use crate::alchemy::Formula;
 use crate::cooking::{DishName, Recipe};
 use crate::item::Item;
 
-/// The most own recipes kept: the oldest go first.
+/// The most own recipes kept of each craft: the oldest go first.
 pub const MOST_OWN: usize = 100;
 
 /// A recipe a character worked out themselves: what they did, and what it
@@ -25,12 +27,22 @@ pub enum Own {
         #[serde(default)]
         favourite: bool,
     },
+    /// An alchemy formula written down on the Mix tab, with the name the
+    /// player gave it (crafting panels plan PR 6, the Codex).
+    Alchemy {
+        formula: Formula,
+        name: String,
+        #[serde(default)]
+        favourite: bool,
+    },
+    // New kinds go at the end: messages carry one by its place in this list.
 }
 
 impl Own {
     pub fn craft(&self) -> Craft {
         match self {
             Self::Cooking { .. } => Craft::Cooking,
+            Self::Alchemy { .. } => Craft::Alchemy,
         }
     }
 
@@ -38,6 +50,21 @@ impl Own {
     pub fn same(&self, other: &Own) -> bool {
         match (self, other) {
             (Self::Cooking { recipe: a, .. }, Self::Cooking { recipe: b, .. }) => a == b,
+            (Self::Alchemy { formula: a, .. }, Self::Alchemy { formula: b, .. }) => a == b,
+            _ => false,
+        }
+    }
+
+    /// Whether it is marked a favourite.
+    pub fn favourite(&self) -> bool {
+        match self {
+            Self::Cooking { favourite, .. } | Self::Alchemy { favourite, .. } => *favourite,
+        }
+    }
+
+    fn favourite_mut(&mut self) -> &mut bool {
+        match self {
+            Self::Cooking { favourite, .. } | Self::Alchemy { favourite, .. } => favourite,
         }
     }
 }
@@ -78,17 +105,23 @@ impl Entry {
     /// Whether it is marked a favourite.
     pub fn favourite(&self) -> bool {
         match self {
-            Self::Learnt { favourite, .. } | Self::Own(Own::Cooking { favourite, .. }) => {
-                *favourite
-            }
+            Self::Learnt { favourite, .. } => *favourite,
+            Self::Own(own) => own.favourite(),
         }
     }
 
     fn set_favourite(&mut self, to: bool) {
         match self {
-            Self::Learnt { favourite, .. } | Self::Own(Own::Cooking { favourite, .. }) => {
-                *favourite = to;
-            }
+            Self::Learnt { favourite, .. } => *favourite = to,
+            Self::Own(own) => *own.favourite_mut() = to,
+        }
+    }
+
+    /// The craft it is for.
+    pub fn craft(&self) -> Craft {
+        match self {
+            Self::Learnt { craft, .. } => *craft,
+            Self::Own(own) => own.craft(),
         }
     }
 }
@@ -154,8 +187,10 @@ impl RecipeBook {
 
     /// Remembers a process just made well: to the front, replacing the same
     /// process made before (a favourite still), the oldest own ones beyond
-    /// `MOST_OWN` dropped (favourites are kept, and not counted).
+    /// `MOST_OWN` of its craft dropped (favourites are kept, and not
+    /// counted), so one craft never pushes another's out.
     pub fn remember(&mut self, own: Own) {
+        let craft = own.craft();
         let mut entry = Entry::Own(own);
         let before = self.0.iter().position(|old| old.same(&entry));
         if let Some(at) = before {
@@ -164,7 +199,7 @@ impl RecipeBook {
         self.0.insert(0, entry);
         let mut kept = 0;
         self.0.retain(|entry| match entry {
-            Entry::Own(_) if !entry.favourite() => {
+            Entry::Own(own) if own.craft() == craft && !entry.favourite() => {
                 kept += 1;
                 kept <= MOST_OWN
             }

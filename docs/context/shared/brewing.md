@@ -12,7 +12,7 @@ The brewing rules (brewing plan PR 4, owner's decisions 6 to 16 and 18 in `docs/
 - `brewing/ingredient.rs`: `Ingredient` (Herb or Fungus), `GroundHerb` (`herb`, `fungus`, `same_kind`).
 - `brewing/brew.rs`: `watered`, `brew`, `POTION_AT`, `KEPT_FROM`.
 - `brewing/ointment.rs`: `OintmentForm`, `new_ointment`, `OINTMENT_GRAMS`, `Item::ointment`.
-- `brewing/stacks.rs`: `HerbStack`, `OilStack`, `Inventory::herb_stacks`, `oil_stacks`. Tests in `brewing/grind_item_tests.rs` (with the other PR 6 pieces).
+- `brewing/stacks.rs`: `HerbStack`, `OilStack`, `Inventory::herb_stacks`, `oil_stacks`, `ingredient_of` (what a Mortar grinds an item as, by table and key; `alchemy`'s formulas too). Tests in `brewing/grind_item_tests.rs` (with the other PR 6 pieces).
 - `brewing/recipe.rs`: `Recipe`, `BrewedWith`, `Recipes`, `MOST_RECIPES`.
 - `brewing/bottles.rs`: `OintmentStack`, `WaterStack`, `Inventory::ointment_stacks`, `water_stacks`, `brewed_into`. Tests in `brewing/brew_item_tests.rs` (with `lesson.rs` and recipes' brewing).
 - `brewing/lesson.rs`: `learn_from_potion`.

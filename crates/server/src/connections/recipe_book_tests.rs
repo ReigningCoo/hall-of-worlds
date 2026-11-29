@@ -1,7 +1,7 @@
 //! The recipe book through a connected client (recipes plan PR 3): a scroll
 //! carried or on the ground read in and used up, told back for the client to
 //! open; one already known refused and kept; a learnt one removed giving its
-//! scroll back.
+//! scroll back; alchemy formulas written in (crafting panels plan PR 6).
 
 use shared::id::Id;
 use shared::item::{ItemKind, StackLimits};
@@ -91,4 +91,37 @@ fn a_recipe_is_marked_a_favourite() {
     assert!(test.client.sheet.book.iter().next().unwrap().favourite());
     test.send(&[favourite(false)]);
     assert!(!test.client.sheet.book.iter().next().unwrap().favourite());
+}
+
+/// A formula of a stored Powder through a Crucible, or a Pelican alone.
+fn formula(allowed: bool) -> shared::alchemy::Formula {
+    use shared::alchemy::{Form, Formula, FormulaStep, Stored};
+    let source = Stored {
+        form: Form::Powder,
+        contents: Default::default(),
+    };
+    Formula {
+        source: allowed.then_some(source),
+        steps: vec![FormulaStep::Pelican],
+    }
+}
+
+fn write(formula: shared::alchemy::Formula, name: &str) -> ClientMessage {
+    let name = name.to_owned();
+    ClientMessage::Recipe(RecipeAsk::Write { formula, name })
+}
+
+#[test]
+fn a_formula_the_rules_allow_is_written_under_its_name() {
+    let mut test = TestClient::new();
+    test.enter_a_castle();
+    test.send(&[
+        write(formula(false), "Nothing to circulate"),
+        write(formula(true), "   "),
+        write(formula(true), "  Circled dust "),
+    ]);
+    let book: Vec<&Entry> = test.client.sheet.book.iter().collect();
+    assert_eq!(book.len(), 1, "refused: the rules, then the name");
+    assert!(matches!(book[0],
+        Entry::Own(shared::recipe::Own::Alchemy { name, .. }) if name == "Circled dust"));
 }
