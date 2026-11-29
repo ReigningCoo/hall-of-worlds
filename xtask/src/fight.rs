@@ -5,7 +5,7 @@
 use std::process::ExitCode;
 
 use shared::blade::Family;
-use shared::combat::{Blow, Weapon, attack_cost, off_hand_share, roll_blow, wind_up};
+use shared::combat::{Blow, Split, Weapon, attack_cost, off_hand_share, roll_blow, wind_up};
 use shared::item::Quality;
 use shared::rng::{Rng, Seed};
 
@@ -30,6 +30,7 @@ fn blade(family: Family, grams: u32, length_mm: u32) -> Weapon {
         quality: Quality::Common,
         metal_tier: 2,
         skill: None,
+        split: Split::BLUNT,
     }
 }
 

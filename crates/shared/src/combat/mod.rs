@@ -7,9 +7,11 @@ mod critical;
 mod damage;
 mod fighter;
 mod guard;
+mod ideal;
 mod kick;
 mod power;
 mod reach;
+mod split;
 mod weapon;
 mod wielded;
 
@@ -24,11 +26,13 @@ pub use damage::{
 };
 pub use fighter::{Fighter, PRACTICE_PER_BLOW, Swing};
 pub use guard::Guard;
+pub use ideal::{DamageRange, ideal_damage};
 pub use kick::{KICK_COST_PER_MILLE, KICK_FORCE_PER_MILLE, KICK_HARM_PER_MILLE, kick_skill};
 pub use power::{SKILL_FLOOR, power};
 pub use reach::{
     ARM_PER_QUARTER, Body, MM_PER_UNIT, arm_reach, distance, in_reach, reach_between, within,
 };
+pub use split::{DamageType, Split};
 pub use weapon::Weapon;
 pub use wielded::Wielded;
 
@@ -36,6 +40,8 @@ pub use wielded::Wielded;
 mod critical_tests;
 #[cfg(test)]
 mod kick_tests;
+#[cfg(test)]
+mod split_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

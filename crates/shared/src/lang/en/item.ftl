@@ -261,6 +261,17 @@ item-working = Working at { $percent }%
 
 item-kinds-only = { $kinds } only
 
+## A weapon's ideal damage in the viewer's hands, in Health to one place
+## ($low, $high), and one damage type's share of its blows ($type: cut,
+## stab, blunt; $percent), joined with commas.
+
+item-damage = Damage { $low }–{ $high }
+item-damage-share = { $type ->
+    [cut] Cut
+    [stab] Stab
+   *[blunt] Blunt
+} { $percent }%
+
 ## The size a worn thing was made in, when not the viewer's own, and
 ## sizes' names ($size: tiny, small, medium, large, huge, giant).
 

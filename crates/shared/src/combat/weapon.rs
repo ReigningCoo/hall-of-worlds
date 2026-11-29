@@ -6,6 +6,7 @@ use crate::item::{Item, Quality};
 use crate::item_form::ItemForm;
 use crate::skill::{SkillId, key_of};
 
+use super::Split;
 use super::reach::MM_PER_UNIT;
 
 /// What an attack is made with, as far as the rules care: bare hands (or claws,
@@ -24,6 +25,8 @@ pub struct Weapon {
     /// Its own skill node (`combat/melee/<type>/<weapon>`), when the tree has one
     /// by its name.
     pub skill: Option<SkillId>,
+    /// How its blows cut, stab or strike blunt (`Split::of` its blade).
+    pub split: Split,
 }
 
 impl Weapon {
@@ -35,6 +38,7 @@ impl Weapon {
         quality: Quality::Common,
         metal_tier: 2,
         skill: None,
+        split: Split::BLUNT,
     };
 
     /// The weapon an item is, if it is one: so far only blades, which know their
@@ -53,6 +57,7 @@ impl Weapon {
             quality: item.quality.unwrap_or_default(),
             metal_tier: blade.blade_metal.tier(),
             skill: SkillId::find(&own),
+            split: Split::of(blade),
         })
     }
 

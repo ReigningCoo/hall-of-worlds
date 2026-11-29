@@ -158,6 +158,11 @@ pub(super) fn follow_pointed(
             mixture_words(&pointed.item, known, &herbs.0, &wording.0)
         });
     let name = herb.as_ref().map(|herb| herb.name.clone());
+    // A weapon's damage goes by the viewer's strength with every bonus, as
+    // the server last said, else their own.
+    let strength = told
+        .0
+        .map_or(sheet.0.attributes.strength, |with| with.strength);
     // Staff with any debug tool see the item's id, to copy.
     let staff = role.powers.debug_tools().next().is_some();
     fill(
@@ -165,7 +170,7 @@ pub(super) fn follow_pointed(
         of,
         &pointed,
         (pointed.at + OFFSET).round(),
-        (&wording.0, viewer, size.0, &carried.0.worn),
+        (&wording.0, viewer, size.0, &carried.0.worn, strength),
         (KeyWords { lines, runes }, herb, staff),
     );
     kept.0.push(box_id(of));

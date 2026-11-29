@@ -1,0 +1,54 @@
+# Weapon damage and armour plan
+
+Every hit has a damage type (cut, stab or blunt) from the weapon's split, a hit location chosen on the server, and armour layers that reduce harm by type. In 7 PRs; PRs 5, 6 and 7 can land in any order once PR 4 is in. The owner's decisions (2026-11-29), planned in chat local_a7414b61 ("Weapon damage and armour"); this file is now the source for them. Marked **(built)** as each PR lands.
+
+## Damage types (PR 1, built: `shared::combat`'s `split.rs`, `ideal.rs`; client `item_popup`'s `weapon.rs`)
+
+- `DamageType { Cut, Stab, Blunt }`, and each weapon's `Split` in per mille, adding to 1000.
+- Unnatural but possible ways get low numbers (the flat or pommel of a sword, an axe's or polearm's butt); a dagger has no blunt; fists and kicks are all blunt. First guesses: sword 600/300/100, dagger 400/600/0, axe 750/0/250, spear 0/850/150.
+- Worked out from the blade rather than typed per family (as built, Claude's): a blade along the handle shares what isn't blunt by its family (dagger 60% stab, knife and short sword 40%, swords a third, spears all), a point with no edge all stab, no point no stab, a curve less stab (slight ¾, strong or inward ½), narrow more (×1.5 up to 90%); a head at the side by its parts (axe blade and hook cut, spikes and beaks stab, a hammer back blunt) plus the haft.
+- Ideal damage: the blow stage only (no Defence, no armour) at the viewer's strength with bonuses, from the least luck (½) to the most (1½), the average in the middle.
+- The weapon's popup: "Damage 1.2–3.6" and "Cut 60%, Stab 30%, Blunt 10%" (types it never does left out).
+- Blunt weapon families (maces, hammers, clubs) come later, not in this plan.
+
+## Armour figures (PR 2)
+
+- Per layer: material up to 25% + quality up to 25%, added (at most 50%).
+- Shaped per type by the construction: plate very strong (fluffed), mail weak to stab and blunt, padding best against blunt.
+- Each piece has a cover %, from its shape: a blow that misses the cover meets what is under it (or the bare part).
+- Layers Outer → Middle → Skin, each checked in turn.
+- The requirement's "Working at N%" (`shared::requirement`) scales it.
+- The Toughness bonus by the kg stays (quality's health bonuses are the player's choice).
+- The armour popup shows its figures per type and its coverage.
+
+## Hit locations (PR 3)
+
+- From `shared::body` layouts (people and beasts; left and right limbs), with chances by size and damage multipliers, and the armour location each maps to.
+- Reachable by height: shoulder + arm + weapon + the ground's difference, with a small lunge allowance.
+- By range: near parts only at the edge of reach.
+- By facing: no rear leg from the front, no face from behind.
+
+## Hits on the server (PR 4)
+
+- Weapon skill against the defender's Defence skill decides both:
+  - Location: from size-weighted random towards the most vulnerable reachable, but the best at most about ⅓ even for masters.
+  - Type: from random by the split (0%) to the most harmful for that location (100%).
+- Harm passes through the layers; the location is sent with the hit; `cargo xtask fight` updated.
+- Spells hit the whole body. Ranged weapons (later) are locational.
+
+## Out of position (PR 5, needs PR 4)
+
+- Attacks off zone (legs, a full-reach lunge) lower the attacker's own Defence for a short time: first guess −25% for 3 s.
+
+## Mobs' natural weapons and armour (PR 6, needs PR 4)
+
+- Natural weapons by kind: claws cut, bites and horns stab, hooves blunt.
+- Natural armour by kind (hide, scales, shell).
+
+## The hit flash (PR 7, needs PR 4)
+
+- The whole model flashes dull red and the part hit the current red, by the models' vertex body-part tags.
+
+## Later
+
+- Blunt weapon families; injuries (RimWorld-like, lighter); ranged weapons hitting locations.
