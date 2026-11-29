@@ -43,6 +43,7 @@ fn a_locked_door_shows_a_notice_that_goes_by_itself() {
         .init_resource::<HerbTable>()
         .init_resource::<CharacterSheet>()
         .init_resource::<Wording>()
+        .init_resource::<ProgressStack>()
         .add_plugins(NoticesPlugin);
     // Each frame is a second long.
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs(1)));

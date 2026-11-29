@@ -1,10 +1,10 @@
 # client: notices
 
-Short notices that go by themselves (a snackbar), at the top middle of the window, under the bar of timed effects (`effect_bar`). For now "Found: <kind>" when the server says the player has found a poi in the wilderness, "Locked" when a door the player tried is locked (`DoorRefused` with `locked`), and "Picked 3 Roseroot" after a harvest (`PickNews::Picked`, named from `common::HerbTable`; `PickedFruit`, from `shared::fruit::Fruits`; `PickedVegetable`, from `shared::vegetable::Vegetables`; `PickedFungus`, from `shared::fungus::Fungi`), and what a run of Alchemy made, "Made 2 Rare potions", "Made Rare Paste", "The process failed" or "The mix came to nothing", with ": 3 more to go" while runs are left (`Landed::Alchemy`), and each Press Juice pressing, "Pressed 690 ml of juice" (`Landed::Juiced`), a cask set fermenting, "Fermenting: ready in 36 days" (`Landed::Fermented`), and "<cask> turns to vinegar soon" (`ServerMessage::VinegarSoon`, once, in an opened drink's last tenth). Not for anything that needs an answer (that is a dialog).
+Short notices that go by themselves (a snackbar), at the top middle of the window, under the bar of timed effects (`effect_bar`) and any progress bars (`progress`). For now "Found: <kind>" when the server says the player has found a poi in the wilderness, "Locked" when a door the player tried is locked (`DoorRefused` with `locked`), and "Picked 3 Roseroot" after a harvest (`PickNews::Picked`, named from `common::HerbTable`; `PickedFruit`, from `shared::fruit::Fruits`; `PickedVegetable`, from `shared::vegetable::Vegetables`; `PickedFungus`, from `shared::fungus::Fungi`), and what a run of Alchemy made, "Made 2 Rare potions", "Made Rare Paste", "The process failed" or "The mix came to nothing", with ": 3 more to go" while runs are left (`Landed::Alchemy`), and each Press Juice pressing, "Pressed 690 ml of juice" (`Landed::Juiced`), a cask set fermenting, "Fermenting: ready in 36 days" (`Landed::Fermented`), and "<cask> turns to vinegar soon" (`ServerMessage::VinegarSoon`, once, in an opened drink's last tenth). Not for anything that needs an answer (that is a dialog).
 
 ## Files
 
-- `crates/client/src/notices/mod.rs`: `NoticesPlugin`; `NOTICES` (the notice as markup: `notices/row`, a row across the window 72 down, below `effect_bar`, `inert` and hidden, holding a parchment `panel` with `notices/words`), `spawn_notice` (Startup: the document, on `dom::top_strip()`), `show_notices` (Update, through `Dom`: `ServerMessage::PoiFound` or a locked `DoorRefused` sets the words and shows the row for `SHOWN_FOR` (4 s), the newest in place of any showing), `found` (what the notice says, the kind in words), `picked` (a harvest's words), `picked_fungus` (a fungus named as known, `common::fungus_key_name`: "Picked 2 Unknown mushroom"; "Picked 2 Morel, and learned its name" when `PickNews::PickedFungus::named`, as the sheet that knows it may come after).
+- `crates/client/src/notices/mod.rs`: `NoticesPlugin`; `NOTICES` (the notice as markup: `notices/row`, a row across the window 72 down, below `effect_bar`, `inert` and hidden, holding a parchment `panel` with `notices/words`), `spawn_notice` (Startup: the document, on `dom::top_strip()`), `below_bars` (the row's `top` 72 plus `common::ProgressStack`, sliding with the bars), `show_notices` (Update, through `Dom`: `ServerMessage::PoiFound` or a locked `DoorRefused` sets the words and shows the row for `SHOWN_FOR` (4 s), the newest in place of any showing), `found` (what the notice says, the kind in words), `picked` (a harvest's words), `picked_fungus` (a fungus named as known, `common::fungus_key_name`: "Picked 2 Unknown mushroom"; "Picked 2 Morel, and learned its name" when `PickNews::PickedFungus::named`, as the sheet that knows it may come after).
 
 ## Public API
 
@@ -12,7 +12,7 @@ Short notices that go by themselves (a snackbar), at the top middle of the windo
 
 ## Depends on
 
-- `common` (`words`, `HerbTable`), `connection` (`FromServer`), `dom` (`Template`, `Dom`, `document`), `shared::protocol`.
+- `common` (`words`, `HerbTable`, `ProgressStack`), `connection` (`FromServer`), `dom` (`Template`, `Dom`, `document`), `shared::protocol`.
 
 ## Used by
 

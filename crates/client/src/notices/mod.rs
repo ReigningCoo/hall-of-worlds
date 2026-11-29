@@ -9,7 +9,7 @@ use shared::protocol::{Alchemised, Landed, PickNews, ServerMessage};
 use shared::sheet::Sheet;
 
 use crate::character::CharacterSheet;
-use crate::common::{HerbTable, Wording, fungus_key_name, words};
+use crate::common::{HerbTable, ProgressStack, Wording, fungus_key_name, words};
 use crate::connection::FromServer;
 use crate::dom::{Dom, Template, document, top_strip};
 use crate::html;
@@ -24,12 +24,13 @@ impl Plugin for NoticesPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Shown>()
             .add_systems(Startup, spawn_notice)
-            .add_systems(Update, show_notices);
+            .add_systems(Update, (show_notices, below_bars));
     }
 }
 
 /// The notice: a panel in the middle of a row across the window, under the
-/// bar of timed effects (`effect_bar`). The pointer is never on it (`inert`).
+/// bar of timed effects (`effect_bar`) and any progress bars (`progress`).
+/// The pointer is never on it (`inert`).
 static NOTICES: Template = html!(
     "notices",
     r#"
@@ -40,6 +41,16 @@ static NOTICES: Template = html!(
 </form>
 "#
 );
+
+/// Where the row's top is with no progress bars, under the bar of timed effects.
+const TOP: f32 = 72.0;
+
+/// Keeps the notice below the progress bars, sliding with them.
+fn below_bars(stack: Res<ProgressStack>, mut dom: Dom) {
+    if stack.is_changed() {
+        dom.set("notices/row", "top", &(TOP + stack.0).to_string());
+    }
+}
 
 /// How long the notice showing has left, in seconds (0: none).
 #[derive(Resource, Default)]

@@ -58,6 +58,7 @@ mod model_material;
 mod open_panels;
 mod own_ability;
 mod pointer;
+mod progress;
 mod rivers;
 mod roads;
 mod runes;
@@ -144,6 +145,7 @@ pub use pointer::{
     PointerOverride, PointerPosition, PointerSystems, TouchGesture, UiPointer, in_interface,
     interface_area,
 };
+pub use progress::{ProgressAsk, ProgressFill, ProgressStack};
 pub use quest_colours::{QUEST_BLUE, QUEST_GREY, QUEST_ORANGE, QUEST_RED, QUEST_YELLOW};
 pub use rivers::NearRivers;
 pub use roads::KnownRoads;
