@@ -1,7 +1,7 @@
 //! Talking at town doors: clicking one opens a panel named for who is behind
 //! it, with the quests they have (taking and handing them in), walking there
-//! first if the player isn't beside it; a shop's door also opens the trade
-//! window (`trade`) on it. What there is comes from the server, which only
+//! first if the player isn't beside it; a shop's panel always opens, with
+//! a Trade button opening the trade window (`trade`) on it. What there is comes from the server, which only
 //! tells someone in reach. See `docs/context/client/talk.md`.
 
 use bevy::prelude::*;

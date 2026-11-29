@@ -1,11 +1,11 @@
 //! Talking at a door: clicking it, walking there, and asking the server what
-//! the giver has and (for a shop) to trade, which the trade window (`trade`)
-//! opens on.
+//! the giver has. A shop's panel opens even with no quests, and its Trade
+//! button opens the trade window (`trade`) on it.
 
 use bevy::prelude::*;
 use shared::protocol::{ClientMessage, QuestAsk};
 
-use super::{Heading, Keepers, OpenTalks, beside, front_of, key_of};
+use super::{Heading, OpenTalks, beside, front_of, key_of};
 use crate::common::{CurrentDungeon, MapPosition};
 use crate::connection::ToServer;
 use crate::dom::Dom;
@@ -31,20 +31,11 @@ pub(super) fn change_of_mind(
 }
 
 /// What the server is asked on coming to a door: what its giver has, in the
-/// town the player is in, and its stock if it is a shop. The panel opens on
-/// the answers.
-fn ask_at_door(
-    building: u16,
-    keepers: &Keepers,
-    doors: &DoorMarkers,
-    to_server: &mut MessageWriter<ToServer>,
-) {
+/// town the player is in. The panel opens on the answer.
+fn ask_at_door(building: u16, doors: &DoorMarkers, to_server: &mut MessageWriter<ToServer>) {
     if let Some(town) = doors.town {
         let talk = QuestAsk::Talk { town, building };
         to_server.write(ToServer(ClientMessage::Quest(talk)));
-    }
-    if let Some(&with) = keepers.0.get(&building) {
-        to_server.write(ToServer(ClientMessage::OpenTrade { with }));
     }
 }
 
@@ -54,7 +45,7 @@ fn ask_at_door(
 pub(super) fn follow_clicked_door(
     mut clicks: MessageReader<DoorClicked>,
     dungeon: Res<CurrentDungeon>,
-    (keepers, doors): (Res<Keepers>, Res<DoorMarkers>),
+    doors: Res<DoorMarkers>,
     open: Res<OpenTalks>,
     player: Single<&MapPosition, With<Player>>,
     mut heading: ResMut<Heading>,
@@ -72,7 +63,7 @@ pub(super) fn follow_clicked_door(
             dom.raise(&UiId::of("talk", key_of(building.id), "panel").to_string());
         } else if beside(**player, building.door) {
             heading.0 = None;
-            ask_at_door(building.id, &keepers, &doors, &mut to_server);
+            ask_at_door(building.id, &doors, &mut to_server);
         } else {
             heading.0 = Some((building.id, front));
             travel.write(TravelTo {
@@ -87,7 +78,7 @@ pub(super) fn open_on_arrival(
     mut arrivals: MessageReader<Arrived>,
     mut heading: ResMut<Heading>,
     open: Res<OpenTalks>,
-    (keepers, doors): (Res<Keepers>, Res<DoorMarkers>),
+    doors: Res<DoorMarkers>,
     mut to_server: MessageWriter<ToServer>,
 ) {
     let Some(&Arrived { x, y }) = arrivals.read().last() else {
@@ -98,6 +89,6 @@ pub(super) fn open_on_arrival(
         && !open.is_open(building)
     {
         // After the steps there, so the server has the player at it.
-        ask_at_door(building, &keepers, &doors, &mut to_server);
+        ask_at_door(building, &doors, &mut to_server);
     }
 }

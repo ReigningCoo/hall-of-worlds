@@ -28,7 +28,7 @@ pub(super) fn read_server(
                 close_all(&mut open, &nodes, &mut commands);
             }
             ServerMessage::Keepers(list) => {
-                keepers.0 = list.iter().map(|one| (one.building, one.id)).collect();
+                keepers.0 = list.iter().map(|one| (one.building, one.clone())).collect();
             }
             _ => {}
         }

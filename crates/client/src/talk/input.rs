@@ -1,24 +1,32 @@
-//! What the player does on a talk panel: its tabs, choosing a quest from the
-//! list, and Accept, Decline, Complete and Back. Taking or handing in a quest
+//! What the player does on a talk panel: choosing a quest from the list,
+//! Accept, Decline, Complete and Back, and a shop's Trade (closing the panel
+//! and opening the trade window on its keeper). Taking or handing in a quest
 //! asks the giver again after, so the panel shows what they have now. A tap
 //! arrives as a press, so all of it works by touch.
 
 use bevy::prelude::*;
+use shared::id::Id;
 use shared::protocol::{ClientMessage, QuestAsk};
 
-use super::{OpenTalk, OpenTalks};
+use super::{Keepers, OpenTalk, OpenTalks};
 use crate::connection::ToServer;
 use crate::dom::{UiEvent, UiValue};
 
 pub(super) fn read_events(
     mut events: MessageReader<UiEvent>,
     mut open: ResMut<OpenTalks>,
+    keepers: Res<Keepers>,
     mut to_server: MessageWriter<ToServer>,
+    mut commands: Commands,
 ) {
     for event in events.read() {
         let (("talk", name), Some(key)) = (event.id.parts(), event.id.which()) else {
             continue;
         };
+        if name == "trade" && event.value == UiValue::Pressed {
+            trade(&mut open, key, &keepers, &mut to_server, &mut commands);
+            continue;
+        }
         let Some(talk) = open.by_key(key) else {
             continue;
         };
@@ -29,6 +37,26 @@ pub(super) fn read_events(
         for ask in asks {
             to_server.write(ToServer(ClientMessage::Quest(ask)));
         }
+    }
+}
+
+/// A shop's Trade: its panel closes and the trade window opens on its keeper,
+/// as the trade window's dropdown opens one.
+fn trade(
+    open: &mut OpenTalks,
+    key: Id,
+    keepers: &Keepers,
+    to_server: &mut MessageWriter<ToServer>,
+    commands: &mut Commands,
+) {
+    let Some(at) = open.0.iter().position(|talk| talk.key() == key) else {
+        return;
+    };
+    let talk = open.0.remove(at);
+    commands.entity(talk.panel).try_despawn();
+    if let Some(keeper) = keepers.0.get(&talk.building) {
+        let with = keeper.id;
+        to_server.write(ToServer(ClientMessage::OpenTrade { with }));
     }
 }
 

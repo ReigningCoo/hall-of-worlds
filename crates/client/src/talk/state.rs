@@ -4,7 +4,7 @@
 use bevy::prelude::*;
 use shared::id::Id;
 use shared::poi::ChunkPos;
-use shared::protocol::Offer;
+use shared::protocol::{Keeper, Offer};
 use shared::quest::QuestId;
 use shared::shop::beside_door;
 use shared::site::BuildingLook;
@@ -83,9 +83,10 @@ impl OpenTalks {
     }
 }
 
-/// Who keeps each shop on this level, by building.
+/// Who keeps each shop on this level, by building: their id to trade with
+/// and who they are, to name the panel.
 #[derive(Resource, Default)]
-pub(super) struct Keepers(pub(super) BTreeMap<u16, Id>);
+pub(super) struct Keepers(pub(super) BTreeMap<u16, Keeper>);
 
 /// The building whose door the player is walking to, to talk on arrival, and
 /// the cell in front of it.

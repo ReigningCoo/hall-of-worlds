@@ -299,10 +299,11 @@ key-place-at = at ({ $x }, { $y })
 key-place-hall = in the Hall of Worlds
 key-place-elsewhere = { $place }, on another planet
 
-## A recipe scroll (recipes plan PR 3): whether the reader's recipe book has
-## it, or how to read it in.
+## What an item teaches (a recipe scroll's recipe): whether the character
+## knows it already, and if not how to learn it.
 
-recipe-known = Already in your recipe book
+knowledge-known = Known
+knowledge-not-known = Not known
 recipe-drop-on-self = Drop on yourself to add it to your recipe book
 
 ## An item's value in its popup, after a stack's whole value in coins: what

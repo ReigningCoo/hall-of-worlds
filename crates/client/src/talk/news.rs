@@ -1,13 +1,13 @@
-//! What the server says of givers: what one has (opening their panel at its
-//! Quests tab, if there is anything), a quest handed in, and something asked
-//! that couldn't be done.
+//! What the server says of givers: what one has (opening their panel if
+//! there is anything, or always for a shop, which has its Trade button), a
+//! quest handed in, and something asked that couldn't be done.
 
 use bevy::prelude::*;
 use shared::protocol::{OfferState, QuestNews, ServerMessage};
 
-use super::OpenTalks;
 use super::spawn::open_panel;
 use super::words::refusal;
+use super::{Keepers, OpenTalks};
 use crate::common::{CurrentDungeon, Wording};
 use crate::connection::FromServer;
 use crate::dom::Dom;
@@ -17,6 +17,7 @@ pub(super) fn read_quest_news(
     mut from_server: MessageReader<FromServer>,
     dungeon: Res<CurrentDungeon>,
     wording: Res<Wording>,
+    keepers: Res<Keepers>,
     mut open: ResMut<OpenTalks>,
     mut dom: Dom,
     mut commands: Commands,
@@ -31,7 +32,9 @@ pub(super) fn read_quest_news(
                 building,
                 offers,
             } => {
-                let talk = match open.is_open(*building) || !offers.is_empty() {
+                // A shop's keeper always has their trade to offer.
+                let shop = keepers.0.contains_key(building);
+                let talk = match open.is_open(*building) || shop || !offers.is_empty() {
                     true => {
                         let (open, dungeon) = (&mut open, &dungeon);
                         open_panel(open, *building, dungeon, &mut dom, &mut commands)
