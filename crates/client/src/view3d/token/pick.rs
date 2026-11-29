@@ -4,7 +4,7 @@ use bevy::prelude::*;
 
 use super::super::ViewCamera;
 use super::{ICON_ART_SIZE, IconAnchor, MODEL_SCALE, ModelAnchor, TokenView};
-use crate::common::{Clickable, HoverName, PointerPosition};
+use crate::common::{Clickable, HoverName, Lying, PointerPosition};
 
 /// The `Clickable` token the left mouse button was just pressed on, if any
 /// (nearest the camera when several overlap). Set every frame in
@@ -29,6 +29,7 @@ pub fn find_token_under_cursor(
     views: Views,
     anchors: Anchors,
     models: Models,
+    lying: Query<&'static Lying>,
     clickable: Query<(), With<Clickable>>,
     named: Query<(), With<HoverName>>,
     mut hovered: ResMut<HoveredToken>,
@@ -41,6 +42,7 @@ pub fn find_token_under_cursor(
                 views: &views,
                 anchors: &anchors,
                 models: &models,
+                lying: &lying,
             };
             token_at(cursor, camera, camera_transform, &shown, wanted)
         })
@@ -75,6 +77,8 @@ pub(super) struct Shown<'a, 'w, 's> {
     pub(super) views: &'a Views<'w, 's>,
     pub(super) anchors: &'a Anchors<'w, 's>,
     pub(super) models: &'a Models<'w, 's>,
+    /// Models lying down (corpses): their box is low and long.
+    pub(super) lying: &'a Query<'w, 's, &'static Lying>,
 }
 
 /// The nearest token at a point on the screen whose owner is `wanted`: on its base,
@@ -137,8 +141,16 @@ pub(super) fn token_at(
         if let Ok((anchor, model_transform)) = shown.models.get(view.model)
             && let Some(model) = anchor.model()
         {
-            let (half, tall) = (model.0.reach * MODEL_SCALE, model.0.height * MODEL_SCALE);
-            hit |= on_box(model_transform.translation(), half, tall);
+            let (reach, height) = (model.0.reach, model.0.height);
+            let mut feet = model_transform.translation();
+            let (half, tall) = match shown.lying.get(view.owner) {
+                Ok(lying) => {
+                    feet -= Vec3::Y * lying.lift * MODEL_SCALE;
+                    (reach.max(height / 2.0), lying.thick)
+                }
+                Err(_) => (reach, height),
+            };
+            hit |= on_box(feet, half * MODEL_SCALE, tall * MODEL_SCALE);
         }
         let distance = eye.distance(base);
         if hit && best.is_none_or(|(d, _)| distance < d) {

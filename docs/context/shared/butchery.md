@@ -1,6 +1,6 @@
 # shared: butchery
 
-Butchering corpses (action feedback plan PR 4, owner 2026-11-28): what a killed animal's corpse holds, how hard each part is to take, the quality each taker gets, and the items parts become. The server keeps corpses and runs the taking (`crates/server/src/corpses`, `connections/butcher.rs`); the client's corpse model and Butcher panel are PR 5. Hides rotting and curing, blood (bottled), fattening and antler seasons are left for the later production task.
+Butchering corpses (action feedback plan PR 4, owner 2026-11-28): what a killed animal's corpse holds, how hard each part is to take, the quality each taker gets, and the items parts become. The server keeps corpses and runs the taking (`crates/server/src/corpses`, `connections/butcher.rs`); the client's corpse model and Butcher panel are `client: butcher` (PR 5). Hides rotting and curing, blood (bottled), fattening and antler seasons are left for the later production task.
 
 ## Files
 
@@ -27,7 +27,7 @@ Butchering corpses (action feedback plan PR 4, owner 2026-11-28): what a killed 
 
 ## Used by
 
-- `protocol` (`PartOffer` in `ButcherNews::Parts`), `cooking` (`Ingredients::of_form`: meat by animal as `Source::Meat`, organs, fats and others by key as `Source::Part`, hides none), `value` (`value/raw.rs`, by the kg per piece), server `corpses` and `connections/butcher.rs`, client `item_art` (placeholder picture).
+- `protocol` (`PartOffer` in `ButcherNews::Parts`), `cooking` (`Ingredients::of_form`: meat by animal as `Source::Meat`, organs, fats and others by key as `Source::Part`, hides none), `value` (`value/raw.rs`, by the kg per piece), server `corpses` and `connections/butcher.rs`, client `item_art` (placeholder picture) and `butcher` (`PartOffer`, `Taking`).
 
 ## Notes
 
