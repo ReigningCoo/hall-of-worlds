@@ -2,7 +2,8 @@
 //! carried or lying in reach read into it and used up (`RecipeBook::read`),
 //! told back as `RecipeInserted` for the client to open; a recipe taken out
 //! (`RecipeBook::remove`), a learnt one read from a scroll giving the scroll
-//! back, carried or at the feet. Answered with `Inventory` and `Sheet`,
+//! back, carried or at the feet; a recipe marked a favourite or not
+//! (`RecipeBook::set_favourite`). Answered with `Inventory` and `Sheet`,
 //! refusals only logged (the client checks the same rules first).
 
 use bevy::prelude::*;
@@ -17,15 +18,28 @@ use crate::ServerWorld;
 use crate::ids::new_id;
 
 /// Answers a `RecipeAsk` in its turn: whether the client is still there, and
-/// what it cost (handling a scroll), nothing if refused.
+/// what it cost (handling a scroll; nothing for a favourite), nothing if
+/// refused.
 pub(super) fn answer(client: &mut Client, world: &mut ServerWorld, ask: RecipeAsk) -> (bool, u32) {
     let done = match &ask {
         RecipeAsk::Insert { item } => inserted(client, world, *item),
         RecipeAsk::Remove(entry) => removed(client, world, entry).map(|()| None),
+        RecipeAsk::Favourite { entry, favourite } => {
+            let marked = client.sheet.book.set_favourite(entry, *favourite);
+            marked.then_some(None).ok_or("not in the book")
+        }
     };
+    let handled = !matches!(ask, RecipeAsk::Favourite { .. });
     let tick = world.action_clock.ticks();
     let (read, cost) = match done {
-        Ok(read) => (read, handling_cost(RECIPE_GRAMS)),
+        Ok(read) => (
+            read,
+            if handled {
+                handling_cost(RECIPE_GRAMS)
+            } else {
+                0
+            },
+        ),
         Err(why) => {
             warn!("{} refused {ask:?}: {why}", client.in_log());
             (None, 0)

@@ -48,6 +48,7 @@ pub(in crate::abilities) fn answer_spellbook(
                 }
             }
             BookPress::Keep => tab.asking = None,
+            BookPress::Open(_) => {}
         }
     }
 }

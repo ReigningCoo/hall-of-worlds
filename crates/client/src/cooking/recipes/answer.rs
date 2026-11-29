@@ -1,8 +1,10 @@
-//! What the player does on the Recipes tab: choosing a tab; Read opens the
-//! reading panel on the recipe; Make lays it on the bench, filled from what
-//! is carried (`Bench::load`), and goes back to the Cook tab, where the
-//! player presses Start; Remove asks first, and Remove in the requester asks
-//! the server (`RecipeAsk::Remove`), Keep or a press outside leaves it.
+//! What the player does on the Recipes tab: choosing a tab; the star marks a
+//! favourite or not (`RecipeAsk::Favourite`, the list following the sheet
+//! the server sends back); Read opens the reading panel on the recipe; Make
+//! lays it on the bench, filled from what is carried (`Bench::load`), and
+//! goes back to the Cook tab, where the player presses Start; Remove asks
+//! first, and Remove in the question asks the server (`RecipeAsk::Remove`),
+//! Keep or a press outside leaves it.
 
 use bevy::prelude::*;
 use shared::protocol::{ClientMessage, RecipeAsk};
@@ -11,10 +13,10 @@ use super::super::ReadRecipe;
 use super::super::bench::Bench;
 use super::super::kitchen::Kitchens;
 use super::super::reading::Shown;
-use super::Recipes;
+use super::{FORM, Recipes};
 use crate::connection::ToServer;
-use crate::craft_panel::{DESIGN, chosen_tab};
-use crate::dom::{UiEvent, UiValue};
+use crate::craft_panel::{BookPress, DESIGN, book_press, chosen_tab};
+use crate::dom::UiEvent;
 use crate::inventory::Carried;
 
 pub(in crate::cooking) fn answer_recipes(
@@ -25,38 +27,46 @@ pub(in crate::cooking) fn answer_recipes(
     mut read: MessageWriter<ReadRecipe>,
     mut to_server: MessageWriter<ToServer>,
 ) {
+    let mut ask = |ask: RecipeAsk| {
+        to_server.write(ToServer(ClientMessage::Recipe(ask)));
+    };
     for event in events.read() {
-        let ("cooking", name) = event.id.parts() else {
-            continue;
-        };
         if let Some(tab) = chosen_tab(event, "cooking") {
             if tab != recipes.tab {
                 recipes.tab = tab;
             }
             continue;
         }
-        let entry = (event.id.index()).and_then(|at| recipes.listed.get(at).cloned());
-        match (name, &event.value, entry) {
-            ("read", UiValue::Pressed, Some(entry)) => {
-                read.write(ReadRecipe(entry));
+        let Some(press) = book_press(event, FORM) else {
+            continue;
+        };
+        let row = |at: usize| recipes.listed.get(at).cloned();
+        match press {
+            BookPress::Favourite(at) => {
+                if let Some(entry) = row(at) {
+                    let favourite = !entry.favourite();
+                    ask(RecipeAsk::Favourite { entry, favourite });
+                }
             }
-            ("make", UiValue::Pressed, Some(entry)) if !bench.is_running() => {
-                if let Some(shown) = Shown::of(&entry) {
+            BookPress::Open(at) => {
+                if let Some(entry) = row(at) {
+                    read.write(ReadRecipe(entry));
+                }
+            }
+            BookPress::Load(at) if !bench.is_running() => {
+                if let Some(shown) = row(at).as_ref().and_then(Shown::of) {
                     bench.load(&shown.recipe, &carried.0, &kitchens.0);
                     recipes.tab = DESIGN;
                 }
             }
-            ("remove", UiValue::Pressed, Some(entry)) => recipes.asking = Some(entry),
-            ("really_remove", UiValue::Pressed, _) => {
+            BookPress::Load(_) => {}
+            BookPress::Remove(at) => recipes.asking = row(at),
+            BookPress::ReallyRemove => {
                 if let Some(entry) = recipes.asking.take() {
-                    let ask = RecipeAsk::Remove(entry);
-                    to_server.write(ToServer(ClientMessage::Recipe(ask)));
+                    ask(RecipeAsk::Remove(entry));
                 }
             }
-            ("keep", UiValue::Pressed, _) | ("asking", UiValue::Dismissed, _) => {
-                recipes.asking = None;
-            }
-            _ => {}
+            BookPress::Keep => recipes.asking = None,
         }
     }
 }

@@ -1,8 +1,9 @@
-//! Showing the Recipes tab: which page is shown, the requester while a
-//! removal is asked about, and the list again whenever the book, the Cooking
-//! skill or whether a run is under way changes: each row the dish (an own
-//! recipe's in ink, with a quill), where it is from or "Your recipe", and
-//! the beyond-skill note.
+//! Showing the Recipes tab: the book's form put in the panel's `book_page`,
+//! which page is shown, the question while a removal is asked about, and
+//! the list again whenever the book, the Cooking skill or whether a run is
+//! under way changes (`craft_panel::show_book`): each row the dish's
+//! picture, its name (an own recipe's in ink), where it is from or "Your
+//! recipe", and the beyond-skill note; Make greyed while a run is under way.
 
 use bevy::prelude::*;
 use shared::cooking::CookingSkills;
@@ -12,19 +13,31 @@ use shared::recipe::Entry;
 use super::super::bench::Bench;
 use super::super::beyond::beyond_words;
 use super::super::reading::Shown;
-use super::{Recipes, TABS};
+use super::markup::RECIPE_BOOK;
+use super::picture::keep_picture;
+use super::{FORM, Recipes, RecipesPage, TABS};
 use crate::character::CharacterSheet;
-use crate::common::Wording;
-use crate::craft_panel::show_tab;
-use crate::dom::Dom;
+use crate::common::{KnownItems, Wording};
+use crate::craft_panel::{BookRow, show_asking, show_book, show_tab};
+use crate::dom::{Dom, document_in};
 
-/// Where the form's ids are.
-const FORM: &str = "cooking";
+/// Puts the book's form in each new Cooking panel's `book_page`.
+pub(in crate::cooking) fn spawn_book(
+    pages: Query<Entity, Added<RecipesPage>>,
+    mut recipes: ResMut<Recipes>,
+    mut commands: Commands,
+) {
+    for page in &pages {
+        recipes.book = Some(commands.spawn(document_in(&RECIPE_BOOK, page)).id());
+    }
+}
 
 pub(in crate::cooking) fn show_recipes(
     bench: Res<Bench>,
     mut recipes: ResMut<Recipes>,
     (sheet, wording): (Res<CharacterSheet>, Res<Wording>),
+    mut known: ResMut<KnownItems>,
+    entities: Query<()>,
     mut dom: Dom,
 ) {
     let Some(document) = bench.document else {
@@ -39,75 +52,70 @@ pub(in crate::cooking) fn show_recipes(
         recipes.listed.clear();
     }
     if recipes.is_changed() {
-        show_tab(&mut dom, FORM, TABS, recipes.tab);
-        show_asking(&mut dom, recipes.asking.as_ref());
+        show_tab(&mut dom, "cooking", TABS, recipes.tab);
+        show_asking(&mut dom, FORM, question(recipes.asking.as_ref()).as_deref());
     }
+    let Some(book_form) = recipes.book.filter(|book| entities.contains(*book)) else {
+        return;
+    };
     let skills = CookingSkills::of(&sheet.0.skills);
-    let book: Vec<Entry> = sheet.0.book.iter().cloned().collect();
-    let now = Some((skills.cooking_percent(), bench.is_running()));
+    let book: Vec<Entry> = sheet.0.book.listed().cloned().collect();
+    let now = Some((book_form, skills.cooking_percent(), bench.is_running()));
     if recipes.listed == book && recipes.drawn_for == now {
         return;
     }
     recipes.drawn_for = now;
-    let list = format!("{FORM}/recipes");
-    dom.empty(&list);
-    dom.set_flag(&format!("{FORM}/no_recipes"), "hidden", !book.is_empty());
-    dom.set_flag(&format!("{FORM}/recipes_scroll"), "hidden", book.is_empty());
-    for (at, entry) in book.iter().enumerate() {
-        dom.copy_template(&format!("{FORM}/recipe"), &list, at);
-        show_row(
-            &mut dom,
-            (at, entry),
-            (skills, bench.is_running()),
-            &wording.0,
-        );
+    let rows: Vec<BookRow> = (book.iter().enumerate())
+        .map(|(at, entry)| row(&mut known, (at, entry), skills, &wording.0))
+        .collect();
+    show_book(&mut dom, FORM, &rows);
+    for at in 0..rows.len() {
+        let make = format!("{FORM}/load.{at}");
+        dom.set_flag(&make, "disabled", bench.is_running());
     }
     recipes.listed = book;
 }
 
-/// One row of the list.
-fn show_row(
-    dom: &mut Dom,
+/// One row: the dish's picture, its name, where it is from, the
+/// beyond-skill note.
+fn row(
+    known: &mut KnownItems,
     (at, entry): (usize, &Entry),
-    (skills, running): (CookingSkills, bool),
+    skills: CookingSkills,
     lang: &Lang,
-) {
-    let id = |name: &str| format!("{FORM}/{name}.{at}");
+) -> BookRow {
+    let favourite = entry.favourite();
     let Some(shown) = Shown::of(entry) else {
-        dom.set_text(&id("dish"), "A recipe of another craft");
-        for button in ["read", "make"] {
-            dom.set_flag(&id(button), "disabled", true);
-        }
-        return;
+        let name = "A recipe of another craft".to_owned();
+        return BookRow {
+            name,
+            favourite,
+            ..BookRow::default()
+        };
     };
     let own = shown.cuisine.is_none();
-    dom.set_flag(&id("quill"), "hidden", !own);
-    dom.set_flag(&id("dish"), "hidden", own);
-    dom.set_flag(&id("own_dish"), "hidden", !own);
-    dom.set_text(&id(if own { "own_dish" } else { "dish" }), &shown.dish);
-    let whose = match &shown.cuisine {
+    let about = match &shown.cuisine {
         Some(cuisine) => {
             let args = Args::new().text("cuisine", cuisine.clone());
             render(lang, "recipe-cuisine", &args)
         }
         None => render(lang, "recipe-own", &Args::new()),
     };
-    dom.set_text(&id("whose"), whose);
-    let beyond = beyond_words(shown.recipe.halves(), skills, lang);
-    dom.set_flag(&id("recipe_beyond"), "hidden", beyond.is_none());
-    dom.set_text(&id("recipe_beyond"), beyond.unwrap_or_default());
-    dom.set_flag(&id("make"), "disabled", running);
+    BookRow {
+        picture: keep_picture(known, at, entry),
+        name: shown.dish,
+        about,
+        hand: own,
+        warning: beyond_words(shown.recipe.halves(), skills, lang),
+        favourite,
+    }
 }
 
-/// The requester asking before a recipe is removed, up while one is asked
-/// about.
-fn show_asking(dom: &mut Dom, asking: Option<&Entry>) {
-    dom.set_flag(&format!("{FORM}/asking"), "hidden", asking.is_none());
-    let Some(entry) = asking else {
-        return;
-    };
+/// Remove's question about `asking`, if a removal is asked about.
+fn question(asking: Option<&Entry>) -> Option<String> {
+    let entry = asking?;
     let dish = Shown::of(entry).map_or_else(|| "this recipe".to_owned(), |shown| shown.dish);
-    let question = match entry {
+    Some(match entry {
         Entry::Learnt { scroll: true, .. } => {
             format!("Remove the recipe for {dish} from your book? You get its scroll back.")
         }
@@ -115,8 +123,7 @@ fn show_asking(dom: &mut Dom, asking: Option<&Entry>) {
         Entry::Own(_) => {
             format!("Remove your own recipe for {dish}? It comes back only if you cook it again.")
         }
-    };
-    dom.set_text(&format!("{FORM}/question"), question);
+    })
 }
 
 fn render(lang: &Lang, id: &str, args: &Args) -> String {

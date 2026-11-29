@@ -3,8 +3,8 @@
 //! rows under it (canvases `grid` fills), the beyond-skill note, the kitchen
 //! in words, and on the right Start, the count with its buttons, Clear, the
 //! culture's space, the product's frame and what one run would make.
-//! Recipes (`book_page`, its own rows until the book's shared ones come). Recipes: the recipe book, a copy of the template
-//! `recipe` each, with Read, Make and Remove; Remove asks first.
+//! Recipes (`book_page`): the recipe book's own form goes in it
+//! (`recipes`, `craft_panel::craft_book!`).
 
 use crate::dom::Template;
 use crate::{craft_run_buttons, craft_side, craft_tabs, html};
@@ -43,37 +43,8 @@ pub(super) static COOKING: Template = html!(
         ),
         r#"</span>
     </div>
-    <div id="book_page" width="760" hidden>
-      <p class="faint" width="760">Read a recipe, or Make it: its steps go onto the Cook tab, filled from what you carry, with anything missing shown in red. Recipe scrolls are read by dropping them on yourself.</p>
-      <p id="no_recipes" class="faint" hidden>Your recipe book is empty. Read a recipe scroll, or cook something: whatever you cook is remembered here.</p>
-      <scroll id="recipes_scroll" max-height="440">
-        <table id="recipes" class="striped" cellpadding="4"/>
-      </scroll>
-    </div>
+    <div id="book_page" width="760" hidden/>
   </panel>
-  <dialog id="asking" title="Remove recipe" depth="1" hidden>
-    <p id="question" class="medium" width="360"/>
-    <footer>
-      <button id="really_remove" class="danger">Remove</button>
-      <button id="keep">Keep</button>
-    </footer>
-  </dialog>
-  <template id="recipe">
-    <tr>
-      <td fills>
-        <span nowrap valign="middle">
-          <img id="quill" src="icon:lorc/quill-ink" hidden/>
-          <p id="dish"/>
-          <p id="own_dish" class="hand" hidden/>
-        </span>
-        <p id="whose" class="faint"/>
-        <p id="recipe_beyond" class="warning" hidden/>
-      </td>
-      <td><button id="read">Read</button></td>
-      <td><button id="make" class="main">Make</button></td>
-      <td><button id="remove">Remove</button></td>
-    </tr>
-  </template>
 </form>"#
     )
 );

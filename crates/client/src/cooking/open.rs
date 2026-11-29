@@ -34,7 +34,7 @@ pub(super) fn open_panel(
     open_character.write(OpenCharacter);
 }
 
-/// Marks the built canvases and the product's frame.
+/// Marks the built canvases, the product's frame and the Recipes tab's page.
 pub(super) fn bind_panel(mut commands: Commands, new: Query<(Entity, &UiId), Added<UiId>>) {
     for (entity, id) in &new {
         let ("cooking", name) = id.parts() else {
@@ -44,6 +44,7 @@ pub(super) fn bind_panel(mut commands: Commands, new: Query<(Entity, &UiId), Add
             "tools" => commands.entity(entity).insert(ToolRow),
             "grid" => commands.entity(entity).insert(GridCanvas),
             "culture_space" => commands.entity(entity).insert(CultureCanvas),
+            "book_page" => commands.entity(entity).insert(super::recipes::RecipesPage),
             "product" => commands
                 .entity(entity)
                 .insert((ProductSlot, SlotShown::default())),

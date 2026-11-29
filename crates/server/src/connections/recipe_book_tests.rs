@@ -75,3 +75,20 @@ fn removing_a_learnt_recipe_gives_its_scroll_back() {
     test.send(&[ClientMessage::Recipe(RecipeAsk::Remove(entry))]);
     assert_eq!(scrolls(&test), 1, "not in the book: nothing given");
 }
+
+#[test]
+fn a_recipe_is_marked_a_favourite() {
+    let (mut test, stack) = with_scrolls(1);
+    test.send(&[insert(stack)]);
+    let entry = test.client.sheet.book.iter().next().cloned().unwrap();
+    let favourite = |favourite| {
+        ClientMessage::Recipe(RecipeAsk::Favourite {
+            entry: entry.clone(),
+            favourite,
+        })
+    };
+    test.send(&[favourite(true)]);
+    assert!(test.client.sheet.book.iter().next().unwrap().favourite());
+    test.send(&[favourite(false)]);
+    assert!(!test.client.sheet.book.iter().next().unwrap().favourite());
+}

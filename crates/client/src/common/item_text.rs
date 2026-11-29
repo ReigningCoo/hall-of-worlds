@@ -61,6 +61,16 @@ impl KnownItems {
     pub fn set(&mut self, id: Id, known: KnownItem) {
         self.items.insert(id, known);
     }
+
+    /// Keeps an item made here under a stand-in id (`Id::stand_in`), for an
+    /// `object` to show (the Recipes tab's dishes): never asked of the
+    /// server, as it is never stale.
+    pub fn keep(&mut self, id: Id, item: Item) {
+        self.items.remove(&id);
+        self.wanted.remove(&id);
+        self.items
+            .insert(id, KnownItem::Found(Box::new(item), f64::INFINITY));
+    }
 }
 
 /// On a text box that takes items, and the parts of it the pointer may be on:

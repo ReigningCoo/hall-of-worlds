@@ -76,6 +76,7 @@ impl Plugin for CookingPlugin {
                 (
                     open::open_panel,
                     open::bind_panel,
+                    recipes::spawn_book,
                     open::notice_closed,
                     open::tell_open,
                     kitchen::keep_kitchen,
