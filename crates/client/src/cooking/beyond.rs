@@ -1,6 +1,6 @@
 //! The beyond-skill note (recipes plan): when a process has more steps than
 //! the cook's Cooking skill allows, how many and the chance left, in the
-//! Recipes tab's list, under the Cooking tab's grid (after Make, or any
+//! Recipes tab's list, under the Cook tab's grid (after Make, or any
 //! process built by hand) and on the reading panel.
 
 use shared::alchemy::{CERTAIN, steps_allowed};

@@ -8,8 +8,9 @@ use shared::item::{Item, ItemKind};
 use shared::item_form::ItemForm;
 use shared::potion::{BottleForm, Liquid, Water};
 
-use super::boxes::BOX;
+use super::boxes::COLUMN;
 use super::spaces::Place;
+use crate::craft_panel::TOOL;
 
 /// A bottle of water standing for the water faced in a space.
 pub(super) fn water_shown() -> Item {
@@ -39,25 +40,26 @@ pub(super) fn at(column: u8, row: u8, height: u8) -> Node {
         grid_column: GridPlacement::start(i16::from(column) + 1),
         grid_row: GridPlacement::start_span(i16::from(row) + 1, u16::from(height)),
         flex_direction: FlexDirection::Column,
+        align_items: AlignItems::Center,
         row_gap: px(4),
         ..default()
     }
 }
 
-/// A row of boxes, 8 apart.
+/// A row of tools, 8 apart.
 pub(super) fn row_node() -> Node {
     Node {
         flex_direction: FlexDirection::Row,
         column_gap: px(8),
-        min_height: px(BOX),
+        min_height: px(TOOL),
         ..default()
     }
 }
 
-/// A step's spaces, two to a row under its box.
+/// A step's spaces, two to a row under its tool.
 pub(super) fn spaces_node() -> Node {
     Node {
-        width: px(BOX),
+        width: px(COLUMN),
         flex_wrap: FlexWrap::Wrap,
         ..default()
     }

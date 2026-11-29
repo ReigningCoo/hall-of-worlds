@@ -1,11 +1,13 @@
 //! Drawing the panel's two rows into their canvases: along the top, every
-//! apparatus whose sub-skill the character knows (`ApparatusNode`); under
-//! it, the process: each step's box (`StepNode`) with its drop spaces under
-//! it (`SpaceNode`; the first step's start with the source's), and a last box
-//! (`EndNode`) for a new step, where what the last run made is shown. Boxes
-//! are outlined red when not carried (or past the steps allowed), else in
-//! the quality of the apparatus used: the bench's first, else the best carried. Drawn again whenever the process, what is carried,
-//! the skills or a drag's aim changes.
+//! apparatus (`ApparatusNode`), those whose sub-skill the character doesn't
+//! know yet pale and locked; under it, the process: each step's tool
+//! (`StepNode`) with its drop spaces under it (`SpaceNode`; the first
+//! step's start with the source's), and a last place (`EndNode`) for a new
+//! step, where what the last run made is shown. Tools are outlined red when
+//! not carried (or past the steps allowed), else in the quality of the
+//! apparatus used: the bench's first, else the best carried. Drawn again
+//! whenever the process, what is carried, the skills or a drag's aim
+//! changes.
 
 use bevy::prelude::*;
 use shared::alchemy::{AlchemySkills, Apparatus, steps_allowed};
@@ -13,16 +15,18 @@ use shared::item::{Inventory, Quality};
 use shared::skill::{SkillId, Skills};
 
 use super::bench::Bench;
-use super::boxes::{
-    BOX, id, space_shown, spawn_box, spawn_insert_mark, spawn_picture, spawn_running,
-};
+use super::boxes::{COLUMN, FORM, apparatus_look, id, locked_look};
 use super::drag::{BenchAim, Dragging};
 use super::spaces::{Place, SpaceIcons, in_place, places, tip};
 use crate::character::CharacterSheet;
 use crate::common::BenchHere;
+use crate::craft_panel::{
+    Octagon, TOOL, space_shown, spawn_insert_mark, spawn_picture, spawn_running, spawn_step,
+    spawn_tool,
+};
 use crate::dom::Solid;
 use crate::inventory::Carried;
-use crate::widgets::{HoverTip, ToolEdge};
+use crate::widgets::{GRID_COLOUR, GRID_LINE, HoverTip, ToolEdge};
 
 /// The top row's canvas.
 #[derive(Component)]
@@ -32,15 +36,16 @@ pub(super) struct ApparatusRow;
 #[derive(Component)]
 pub(super) struct ProcessRow;
 
-/// An apparatus in the top row.
+/// An apparatus in the top row, and whether it is locked (its sub-skill
+/// not known yet: neither clicked nor dragged).
 #[derive(Component, Clone, Copy)]
-pub(super) struct ApparatusNode(pub(super) Apparatus);
+pub(super) struct ApparatusNode(pub(super) Apparatus, pub(super) bool);
 
-/// A step's box in the process row.
+/// A step's tool in the process row.
 #[derive(Component, Clone, Copy)]
 pub(super) struct StepNode(pub(super) usize);
 
-/// The box after the last step.
+/// The place after the last step.
 #[derive(Component)]
 pub(super) struct EndNode;
 
@@ -84,7 +89,16 @@ pub(super) fn draw_rows(
         commands.entity(row).despawn_related::<Children>();
         commands.entity(row).with_children(|row| {
             row.spawn(row_node()).with_children(|row| {
-                for apparatus in &known {
+                for apparatus in Apparatus::ALL {
+                    let locked = !known.contains(&apparatus);
+                    let marks = (
+                        ApparatusNode(apparatus, locked),
+                        id("kit", apparatus.index()),
+                    );
+                    if locked {
+                        spawn_tool(row, locked_look(apparatus), false, marks);
+                        continue;
+                    }
                     let kind = apparatus.item();
                     let carried = kind.is_some_and(|kind| carried.0.count_of(kind) > 0);
                     let on_bench = kind.zip(here.tools()).is_some_and(|(k, t)| t.has(k));
@@ -93,9 +107,8 @@ pub(super) fn draw_rows(
                         (false, true) => apparatus.name().to_owned(),
                         (false, false) => format!("{} (not carried)", apparatus.name()),
                     };
-                    let marks = (ApparatusNode(*apparatus), id("kit", apparatus.index()));
-                    let edge = ToolEdge::of(used(*apparatus));
-                    spawn_box(row, (kind, edge), tip, marks, |_| {});
+                    let edge = ToolEdge::of(used(apparatus));
+                    spawn_tool(row, apparatus_look(apparatus, edge, tip), false, marks);
                 }
             });
         });
@@ -133,7 +146,7 @@ type ProcessDraw<'a> = (
     &'a dyn Fn(Apparatus) -> Option<Quality>,
 );
 
-/// The steps with their spaces (the source's first), and the end box.
+/// The steps with their spaces (the source's first), and the end place.
 fn draw_process(
     row: &mut ChildSpawnerCommands,
     (bench, carried, used): ProcessDraw,
@@ -143,6 +156,7 @@ fn draw_process(
     let space = |row: &mut ChildSpawnerCommands, place: Place, at: UiIdAt| {
         let stack = in_place(bench, place).and_then(|id| carried.find(id));
         let aimed = aim.space.filter(|(on, _)| *on == place).map(|(_, ok)| ok);
+        let stack = stack.map(|item| (item, item.count()));
         let shown = space_shown(stack, icons.of(place), aimed);
         let tip = HoverTip(tip(place).to_owned());
         row.spawn((shown, SpaceNode(place), tip, Solid, id(at.0, at.1)));
@@ -165,14 +179,17 @@ fn draw_process(
                 }
                 false => station.apparatus.name().to_owned(),
             };
-            let kind = station.apparatus.item().filter(|_| !dragged);
             let marks = (StepNode(at), id("step", at));
             let edge = match over {
                 true => ToolEdge::MISSING,
                 false => ToolEdge::of(used(station.apparatus)),
             };
-            spawn_box(column, (kind, edge), tip, marks, |inside| {
-                spawn_running(inside, at)
+            let mut look = apparatus_look(station.apparatus, edge, tip);
+            if dragged {
+                look.item = None;
+            }
+            spawn_step(column, (look, 1), false, marks, |inside| {
+                spawn_running(inside, FORM, at)
             });
             column.spawn(spaces_node()).with_children(|spaces| {
                 // A stored Paste, Ointment or Powder to start from goes in
@@ -189,9 +206,18 @@ fn draw_process(
     if insert == Some(bench.steps.len()) {
         spawn_insert_mark(row);
     }
-    let tip = "Drop an apparatus here".to_owned();
-    let end = (EndNode, id("end", 0));
-    spawn_box(row, (None, ToolEdge::PLAIN), tip, end, |inside| {
+    let tip = HoverTip("Drop an apparatus here".to_owned());
+    let node = Node {
+        width: px(TOOL),
+        height: px(TOOL),
+        ..default()
+    };
+    let octagon = Octagon {
+        width: 1.0,
+        ..Octagon::new(GRID_COLOUR, GRID_LINE)
+    };
+    let end = (EndNode, id("end", 0), Solid, tip);
+    row.spawn((node, octagon, end)).with_children(|inside| {
         if let Some(made) = &bench.made {
             spawn_picture(inside, made);
         }
@@ -215,29 +241,30 @@ fn place_id(place: Place) -> UiIdAt {
     }
 }
 
-/// A row of boxes, 8 apart.
+/// A row of tools, 8 apart.
 fn row_node() -> Node {
     Node {
         flex_direction: FlexDirection::Row,
         column_gap: px(8),
-        min_height: px(BOX),
+        min_height: px(TOOL),
         ..default()
     }
 }
 
-/// A step: its box with its spaces under it.
+/// A step: its tool with its spaces under it.
 fn column() -> Node {
     Node {
         flex_direction: FlexDirection::Column,
+        align_items: AlignItems::Center,
         row_gap: px(4),
         ..default()
     }
 }
 
-/// A step's spaces, two to a row under its box.
+/// A step's spaces, two to a row under its tool.
 fn spaces_node() -> Node {
     Node {
-        width: px(BOX),
+        width: px(COLUMN),
         flex_wrap: FlexWrap::Wrap,
         ..default()
     }

@@ -1,23 +1,20 @@
-//! The Cooking panel as markup: a moving panel with two tabs. Cooking: the
-//! tools along the top, the grid of rows under it (canvases `grid` fills),
-//! the beyond-skill note, the kitchen in words, and on the right Start, the
-//! count with its buttons, the culture's space, the product's frame and what
-//! one run would make. Recipes: the recipe book, a copy of the template
+//! The Cooking panel as markup, from `craft_panel`'s pieces: a moving panel
+//! with two tabs. Cook (`design_page`): the tools along the top, the grid of
+//! rows under it (canvases `grid` fills), the beyond-skill note, the kitchen
+//! in words, and on the right Start, the count with its buttons, Clear, the
+//! culture's space, the product's frame and what one run would make.
+//! Recipes (`book_page`, its own rows until the book's shared ones come). Recipes: the recipe book, a copy of the template
 //! `recipe` each, with Read, Make and Remove; Remove asks first.
 
 use crate::dom::Template;
-use crate::html;
+use crate::{craft_run_buttons, craft_side, craft_tabs, html};
 
 pub(super) static COOKING: Template = html!(
     "cooking",
-    r#"
-<form id="cooking">
-  <panel id="panel" title="Cooking" moveable left="46" top="22">
-    <tab-bar id="tabs">
-      <option>Cooking</option>
-      <option>Recipes</option>
-    </tab-bar>
-    <div id="cooking_page">
+    concat!(
+        r#"<form id="cooking"><panel id="panel" title="Cooking" moveable left="46" top="22">"#,
+        craft_tabs!("Cook", "Recipes"),
+        r#"<div id="design_page">
       <p id="words" class="faint" width="760"/>
       <canvas id="tools"/>
       <hr/>
@@ -27,17 +24,12 @@ pub(super) static COOKING: Template = html!(
           <canvas id="grid"/>
           <p id="beyond" class="warning" width="500" hidden/>
           <p id="kitchen" class="faint" width="500"/>
-        </div>
-        <div width="240" class="tight">
-          <button id="start" class="main">Start</button>
-          <span nowrap valign="middle">
-            <button id="fewest" title="Once">|&lt;</button>
-            <button id="fewer" title="One fewer">&lt;</button>
-            <p id="count" width="36" align="center">1</p>
-            <button id="more" title="One more">&gt;</button>
-            <button id="most" title="As many as the ingredients allow">&gt;|</button>
-          </span>
-          <span nowrap valign="middle">
+        </div>"#,
+        craft_side!(
+            "240",
+            concat!(
+                craft_run_buttons!(),
+                r#"<span nowrap valign="middle">
             <canvas id="culture_space"/>
             <p class="faint" width="190">Culture, for what ferments</p>
           </span>
@@ -46,12 +38,13 @@ pub(super) static COOKING: Template = html!(
             <p id="product_name" width="190"/>
           </span>
           <p id="chance"/>
-          <p id="about" width="240"/>
-        </div>
-      </span>
+          <p id="about" width="240"/>"#
+            )
+        ),
+        r#"</span>
     </div>
-    <div id="recipes_page" width="760" hidden>
-      <p class="faint" width="760">Read a recipe, or Make it: its steps go onto the Cooking tab, filled from what you carry, with anything missing shown in red. Recipe scrolls are read by dropping them on yourself.</p>
+    <div id="book_page" width="760" hidden>
+      <p class="faint" width="760">Read a recipe, or Make it: its steps go onto the Cook tab, filled from what you carry, with anything missing shown in red. Recipe scrolls are read by dropping them on yourself.</p>
       <p id="no_recipes" class="faint" hidden>Your recipe book is empty. Read a recipe scroll, or cook something: whatever you cook is remembered here.</p>
       <scroll id="recipes_scroll" max-height="440">
         <table id="recipes" class="striped" cellpadding="4"/>
@@ -81,8 +74,8 @@ pub(super) static COOKING: Template = html!(
       <td><button id="remove">Remove</button></td>
     </tr>
   </template>
-</form>
-"#
+</form>"#
+    )
 );
 
 /// The words along the top.

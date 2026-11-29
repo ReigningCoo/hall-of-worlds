@@ -13,23 +13,21 @@
 
 use bevy::prelude::*;
 use bevy::ui::UiGlobalTransform;
-use shared::ability::{Ability, BarThing};
+use shared::ability::Ability;
 use shared::cooking::Tool;
 use shared::id::Id;
-use shared::item::{Inventory, Item};
+use shared::item::Inventory;
 
 use super::bench::Bench;
 use super::boxes::tool_item;
 use super::grid::{GridCanvas, PlaceNode, SpaceNode, StepNode, ToolNode};
 use super::kitchen::{KitchenNow, Kitchens};
 use super::spaces::{Place, SpaceIcons, in_place, more_faced, put, takes};
-use crate::common::{TouchGesture, UiPointer, in_interface};
-use crate::dom::{AbilityThing, Dropped, Finder, Hand, HeldObject, HeldThing, HeldWhat};
+use crate::common::{TouchGesture, UiPointer};
+use crate::craft_panel::{Press, Presser, pick_up_tool};
+use crate::dom::{Dropped, Finder, HeldObject};
 use crate::inventory::Carried;
-use crate::widgets::{AbilityLook, GRID_COLOUR, logical_rect};
-
-/// How far the mouse moves with its button down before a press is a drag.
-const DRAG_PIXELS: f32 = 6.0;
+use crate::widgets::logical_rect;
 
 /// What of the panel is being dragged.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -51,9 +49,7 @@ enum Spot {
 
 /// A mouse press on the panel that may become a drag.
 #[derive(Resource, Default)]
-pub(super) struct BenchDrag {
-    pressed: Option<(Spot, Vec2)>,
-}
+pub(super) struct BenchDrag(Presser<Spot>);
 
 /// What a drag would do, for the grid to show: what is dragged, the empty
 /// place it is over with whether it may go there, and the drop space an item
@@ -110,82 +106,44 @@ pub(super) fn press_bench(
     (mut drag, mut aim, mut object): (ResMut<BenchDrag>, ResMut<BenchAim>, ResMut<HeldObject>),
 ) {
     if !bench.is_open() {
-        drag.pressed = None;
+        drag.0.forget();
         return;
     }
-    let spot = pointer.0.and_then(|at| spots.at(at));
     let free = object.thing().is_none();
-    if mouse.just_pressed(MouseButton::Left) && free && spot.is_some() {
-        mouse.clear_just_pressed(MouseButton::Left);
-        drag.pressed = spot.zip(pointer.0);
-    }
-    if bench.is_running() {
-        // Locked: presses on it do nothing.
-        drag.pressed = None;
-        return;
-    }
-    let mut pick_up = |spot: Spot, by: Hand, aim: &mut BenchAim| {
-        let (dragging, tool) = match spot {
-            Spot::Tool(tool) => (Dragging::New(tool), tool),
-            Spot::Step(at) => (Dragging::Step(at), bench.steps[at].tool),
-            Spot::Place(..) | Spot::Space(_) => return false,
-        };
-        let kind = tool_item(tool);
-        let look = AbilityLook {
-            icon: if kind.is_none() {
-                icons.tool(tool)
-            } else {
-                Handle::default()
-            },
-            name: tool.name().to_owned(),
-            passive: false,
-            usable: true,
-            colour: GRID_COLOUR,
-            item: kind.map(|kind| Item::new(Id::stand_in(0), kind)),
-        };
-        let thing = AbilityThing {
-            thing: kind.map_or(BarThing::Ability(Ability::Cook), BarThing::Item),
-            look,
-        };
-        let what = HeldWhat::Ability(thing);
-        object.pick_up(HeldThing { what, by }, None);
-        aim.dragging = Some(dragging);
-        true
-    };
-    if let (Some((spot, start)), Some(at)) = (drag.pressed, pointer.0)
-        && mouse.pressed(MouseButton::Left)
-        && at.distance(start) > DRAG_PIXELS
-    {
-        drag.pressed = None;
-        pick_up(spot, Hand::Mouse, &mut aim);
-        return;
-    }
-    if free && gesture.drag != Vec2::ZERO {
-        let start = in_interface(gesture.drag_start, &ui_scale);
-        if let Some(spot) = spots.at(start)
-            && pick_up(spot, Hand::Finger, &mut aim)
-        {
-            return;
-        }
-    }
-    if free && mouse.just_released(MouseButton::Left) {
-        match drag.pressed.take() {
-            Some((Spot::Tool(tool), _)) => {
+    let locked = bench.is_running();
+    let pointing = (&*pointer, &*gesture, &*ui_scale);
+    let act = |press: Press<Spot>| {
+        match press {
+            Press::PickUp(spot, by) => {
+                let (dragging, tool) = match spot {
+                    Spot::Tool(tool) => (Dragging::New(tool), tool),
+                    Spot::Step(at) => (Dragging::Step(at), bench.steps[at].tool),
+                    Spot::Place(..) | Spot::Space(_) => return false,
+                };
+                let held = (tool.name(), tool_item(tool), icons.tool(tool));
+                pick_up_tool(&mut object, held, Ability::Cook, by);
+                aim.dragging = Some(dragging);
+                return true;
+            }
+            Press::Click(Spot::Tool(tool)) => {
                 bench.add(tool);
             }
-            Some((Spot::Step(at), _)) => {
+            Press::Click(Spot::Step(at)) => {
                 bench.toggle_join(at);
             }
-            Some((Spot::Space(Place::Faced(step)), _)) => more_faced(&mut bench, step),
-            Some((Spot::Space(Place::Ghost(step, n)), _)) => {
+            Press::Click(Spot::Space(Place::Faced(step))) => more_faced(&mut bench, step),
+            Press::Click(Spot::Space(Place::Ghost(step, n))) => {
                 bench.give_up(&carried.0, (step, n));
             }
-            Some((Spot::Space(place), _)) if in_place(&bench, place).is_some() => {
+            Press::Click(Spot::Space(place)) if in_place(&bench, place).is_some() => {
                 put(&mut bench, &carried.0, place, None);
             }
-            _ => {}
+            Press::Click(_) => {}
         }
-    }
+        false
+    };
+    let at = |at: Vec2| spots.at(at);
+    drag.0.read(&mut mouse, pointing, at, (free, locked), act);
 }
 
 /// Where a drag would go, and making the change when it is let go.

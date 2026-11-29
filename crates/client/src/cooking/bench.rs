@@ -53,15 +53,8 @@ impl Station {
     }
 }
 
-/// A run under way: when it was asked for (by `Time`, to give up if the
-/// server never starts it), whether the server has started a run, and what
-/// one run makes, as worked out on Start.
-#[derive(Clone, Debug, PartialEq)]
-pub(super) struct Running {
-    pub(super) asked: f64,
-    pub(super) started: bool,
-    pub(super) planned: Option<Planned>,
-}
+/// A run under way (`craft_panel::Running`), with what one run makes.
+pub(super) type Running = crate::craft_panel::Running<Planned>;
 
 /// The process on the panel.
 #[derive(Resource, Debug)]
@@ -106,6 +99,16 @@ impl Bench {
 
     pub(super) fn is_running(&self) -> bool {
         self.running.is_some()
+    }
+
+    /// Takes every step out, with what was put in them, the rows' sources
+    /// and the culture (Clear).
+    pub(super) fn clear(&mut self) {
+        self.steps.clear();
+        self.sources = [None; ROWS];
+        self.wanted_sources = [None; ROWS];
+        self.culture = None;
+        self.made = None;
     }
 
     /// The step covering `(column, row)`, if any.

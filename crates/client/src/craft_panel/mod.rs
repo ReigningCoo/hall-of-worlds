@@ -13,6 +13,10 @@ mod book;
 mod markup;
 mod name_box;
 mod octagon;
+mod picture;
+mod press;
+mod run;
+mod side;
 mod tabs;
 mod tool;
 
@@ -20,8 +24,15 @@ use bevy::prelude::*;
 
 pub use book::{BookPress, BookRow, book_press, show_asking, show_book};
 pub use name_box::show_name_box;
+pub use octagon::Octagon;
+pub use picture::{EMPTY_TINT, space_shown, spawn_picture, spawn_place};
+pub use press::{Press, Presser, pick_up_tool};
+pub use run::{Fill, Running, Wash, paint_fill, run_done, spawn_running};
+pub use side::{fit_side, press_count, show_buttons};
 pub use tabs::{BOOK, DESIGN, chosen_tab, show_tab};
-pub use tool::{DRAG_PIXELS, TOOL, ToolLook, ToolShape, WRONG, spawn_insert_mark, spawn_tool};
+pub use tool::{
+    DRAG_PIXELS, TOOL, ToolLook, ToolShape, WRONG, spawn_insert_mark, spawn_step, spawn_tool,
+};
 
 pub struct CraftPanelPlugin;
 
