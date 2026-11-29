@@ -1,5 +1,6 @@
 //! The right of the panel: Start (Stop while it runs), the count with `|<`
-//! `<` `>` `>|`, and what one run would make: the first output's frame (it
+//! `<` `>` `>|`, Clear (every step, source and culture out; greyed while
+//! running), and what one run would make: the first output's frame (it
 //! can't be picked up) at its least quality, every output's name, the
 //! chance, diet labels and Well Fed (`shared::cooking::plan`, by the
 //! server's own check); and, under the grid, the steps allowed and the
@@ -12,7 +13,7 @@ use shared::protocol::ClientMessage;
 
 use super::bench::{Bench, Running};
 use super::beyond::beyond_words;
-use super::boxes::space_shown;
+use super::boxes::FORM;
 use super::kitchen::Kitchens;
 use super::markup::WORDS;
 use super::words::{
@@ -21,6 +22,8 @@ use super::words::{
 use crate::character::CharacterSheet;
 use crate::common::Wording;
 use crate::connection::ToServer;
+use crate::craft_panel::space_shown;
+use crate::craft_panel::{press_count, show_buttons};
 use crate::dom::{Dom, SlotShown, UiEvent, UiValue};
 use crate::inventory::Carried;
 
@@ -31,7 +34,7 @@ const MISSING: &str = "Missing ingredients (red): pick them up or drop them on t
 #[derive(Component)]
 pub(super) struct ProductSlot;
 
-/// Start, Stop and the count's buttons.
+/// Start, Stop, Clear and the count's buttons.
 pub(super) fn answer_panel(
     mut events: MessageReader<UiEvent>,
     mut bench: ResMut<Bench>,
@@ -47,6 +50,9 @@ pub(super) fn answer_panel(
             continue;
         }
         let most = bench.most_runs(&carried.0);
+        if press_count(name, &mut bench.count, most) {
+            continue;
+        }
         match name {
             "start" if bench.is_running() => {
                 to_server.write(ToServer(ClientMessage::CancelAbility));
@@ -60,16 +66,10 @@ pub(super) fn answer_panel(
                 let order = bench.order(bench.count.min(most), &kitchens.0);
                 to_server.write(ToServer(ClientMessage::Cook(order)));
                 bench.made = None;
-                bench.running = Some(Running {
-                    asked: time.elapsed_secs_f64(),
-                    started: false,
-                    planned: Some(checked.planned),
-                });
+                let now = time.elapsed_secs_f64();
+                bench.running = Some(Running::asked(now, checked.planned));
             }
-            "fewest" => bench.count = 1,
-            "fewer" => bench.count = bench.count.saturating_sub(1).max(1),
-            "more" => bench.count = (bench.count + 1).min(most),
-            "most" => bench.count = most,
+            "clear" if !bench.is_running() => bench.clear(),
             _ => {}
         }
     }
@@ -106,23 +106,12 @@ pub(super) fn show_side(
         ),
     );
     let most = bench.most_runs(&carried.0);
-    let count = bench.count.min(most);
-    dom.set_text("cooking/count", count.to_string());
     let checked = bench.check(&carried.0, kitchen, skills);
-    let running = bench.is_running();
     let missing = bench.missing_any(&carried.0);
-    dom.set_text("cooking/start", if running { "Stop" } else { "Start" });
-    let off = checked.is_err() || missing;
-    dom.set_flag("cooking/start", "disabled", !running && off);
+    let can_start = checked.is_ok() && !missing;
+    let running = (bench.is_running(), can_start);
+    show_buttons(&mut dom, FORM, (bench.count, most), running);
     show_beyond(&mut dom, &bench, skills, &wording.0);
-    for (button, off) in [
-        ("cooking/fewest", count <= 1),
-        ("cooking/fewer", count <= 1),
-        ("cooking/more", count >= most),
-        ("cooking/most", count >= most),
-    ] {
-        dom.set_flag(button, "disabled", running || off);
-    }
     let first = checked
         .as_ref()
         .ok()

@@ -1,8 +1,9 @@
 //! Drawing the panel into its canvases: along the top, every tool
-//! (`ToolNode`, outlined red when not to hand, else in the quality of the
-//! one used: the kitchen's first, else the best carried); under it, the
-//! grid of places, each an empty place (`PlaceNode`) or a step's box
-//! (`StepNode`, a join two rows tall, outlined as its tool) with its drop
+//! (`ToolNode`, an octagon outlined red when not to hand, else in the
+//! quality of the one used: the kitchen's first, else the best carried);
+//! under it, the grid of places, each an empty place (`PlaceNode`) or a
+//! step's tool (`StepNode`, a join stretched over both rows, outlined as its
+//! tool) with its drop
 //! spaces under it (`SpaceNode`; a row's first step's start with the row's
 //! source); and the culture's space. Drawn again whenever the process,
 //! what is carried, the skills, the kitchen or a drag's aim changes.
@@ -14,13 +15,14 @@ use shared::id::Id;
 use shared::item::Inventory;
 
 use super::bench::{Bench, ROWS};
-use super::boxes::{Picture, id, space_shown, spawn_box, spawn_place, spawn_running, tool_item};
+use super::boxes::{FORM, id, tool_look};
 use super::drag::{BenchAim, Dragging};
 use super::ghost_space::{ghost_shown, source_missing_tip};
 use super::grid_nodes::{at, place_id, row_node, spaces_node, water_shown};
 use super::kitchen::{KitchenNow, Kitchens};
 use super::spaces::{ML_STEP, Place, SpaceIcons, in_place, places, tip};
 use crate::character::CharacterSheet;
+use crate::craft_panel::{space_shown, spawn_place, spawn_running, spawn_step, spawn_tool};
 use crate::dom::Solid;
 use crate::inventory::Carried;
 use crate::widgets::{HoverTip, ToolEdge};
@@ -138,17 +140,9 @@ impl Draw<'_> {
                 };
                 let marks = (ToolNode(tool), id("tool", tool.index()));
                 let edge = ToolEdge::of(self.kitchen.used_quality(tool, self.carried));
-                spawn_box(row, (self.picture(tool), edge, 1.0), tip, marks, |_| {});
+                spawn_tool(row, tool_look(tool, edge, tip, self.icons), false, marks);
             }
         });
-    }
-
-    /// A tool's picture.
-    fn picture(&self, tool: Tool) -> Picture {
-        match tool_item(tool) {
-            Some(kind) => Picture::Item(kind),
-            None => Picture::Icon(self.icons.tool(tool)),
-        }
     }
 
     /// The grid: the places of each row.
@@ -184,7 +178,7 @@ impl Draw<'_> {
                                     PlaceNode(column, row),
                                     id("place", usize::from(column) * 10 + usize::from(row)),
                                 );
-                                spawn_place(cell, aimed, marks);
+                                spawn_place(cell, (aimed, "Drop a tool here"), marks);
                             });
                         }
                     }
@@ -208,21 +202,19 @@ impl Draw<'_> {
             None => format!("{tip} (not to hand)"),
             Some(_) => tip,
         };
-        let picture = if dragged {
-            Picture::None
-        } else {
-            self.picture(station.tool)
-        };
         let column = at(station.column, station.row, station.height);
         grid.spawn(column).with_children(|column| {
-            let height = if join { 2.0 } else { 1.0 };
             let marks = (StepNode(step), id("step", step));
             let edge = match over {
                 true => ToolEdge::MISSING,
                 false => ToolEdge::of(self.kitchen.used_quality(station.tool, self.carried)),
             };
-            spawn_box(column, (picture, edge, height), tip, marks, |inside| {
-                spawn_running(inside, step)
+            let mut look = tool_look(station.tool, edge, tip, self.icons);
+            if dragged {
+                (look.item, look.icon) = (None, Handle::default());
+            }
+            spawn_step(column, (look, station.height), false, marks, |inside| {
+                spawn_running(inside, FORM, step)
             });
             column.spawn(spaces_node()).with_children(|spaces| {
                 // The intermediate a row starts from goes in with its first

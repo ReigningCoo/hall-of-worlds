@@ -6,13 +6,26 @@ use shared::id::Id;
 use super::bench::Bench;
 use super::kitchen::KitchenNow;
 use super::markup::COOKING;
-use super::run::stage_colour;
 use super::spaces::{MOST_FACED, MOST_FOODS, Place, places};
 use super::words::chance_words;
 
 #[test]
 fn markup_is_good() {
     COOKING.assert_good();
+}
+
+#[test]
+fn clear_takes_every_step_and_source_out() {
+    let mut bench = Bench::default();
+    assert!(bench.add(Tool::Bowl));
+    assert!(bench.add(Tool::Pan));
+    bench.sources[0] = Some(shared::id::Id::stand_in(3));
+    bench.culture = Some(shared::id::Id::stand_in(4));
+    bench.clear();
+    assert!(bench.steps.is_empty());
+    assert_eq!(bench.sources, [None; super::bench::ROWS]);
+    assert_eq!(bench.culture, None);
+    assert!(bench.add(Tool::Knife));
 }
 
 #[test]
@@ -98,16 +111,6 @@ fn the_order_lists_inputs_by_step() {
 fn chance_in_words() {
     assert_eq!(chance_words(CERTAIN), "Chance 100%");
     assert_eq!(chance_words(CERTAIN / 8), "Chance 12.5%");
-}
-
-#[test]
-fn colour_runs_black_white_gold_product() {
-    let product = Color::srgb(0.0, 0.0, 1.0);
-    assert_eq!(
-        stage_colour(0.0, product).to_srgba(),
-        Color::BLACK.to_srgba()
-    );
-    assert_eq!(stage_colour(1.0, product).to_srgba(), product.to_srgba());
 }
 
 #[test]

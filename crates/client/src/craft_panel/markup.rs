@@ -6,8 +6,16 @@
 
 /// The tab bar: the design tab first, the book tab second (ids `tabs`; the
 /// pages `design_page` and `book_page`, shown one at a time by `show_tab`).
+/// With one word, the design tab alone (a craft with no book tab yet).
 #[macro_export]
 macro_rules! craft_tabs {
+    ($design:literal) => {
+        concat!(
+            r#"<tab-bar id="tabs"><option>"#,
+            $design,
+            r#"</option></tab-bar>"#
+        )
+    };
     ($design:literal, $book:literal) => {
         concat!(
             r#"<tab-bar id="tabs"><option>"#,
@@ -29,14 +37,37 @@ macro_rules! craft_name_box {
 }
 
 /// The column of buttons on the right, `$inner` its buttons and, under them,
-/// the picture of what is made (`side`).
+/// the picture of what is made (`side`), 150 wide or `$width`.
 #[macro_export]
 macro_rules! craft_side {
     ($inner:expr) => {
+        $crate::craft_side!("150", $inner)
+    };
+    ($width:literal, $inner:expr) => {
         concat!(
-            r#"<div id="side" width="150" class="tight">"#,
+            r#"<div id="side" width=""#,
+            $width,
+            r#"" class="tight">"#,
             $inner,
             r#"</div>"#
+        )
+    };
+}
+
+/// Start (Stop while running), the count with its buttons (`fewest`,
+/// `fewer`, `count`, `more`, `most`) and Clear, for a side column
+/// (`side::show_buttons`, `side::press_count`).
+#[macro_export]
+macro_rules! craft_run_buttons {
+    () => {
+        concat!(
+            r#"<button id="start" class="main">Start</button>"#,
+            r#"<span nowrap valign="middle"><button id="fewest" title="Once">|&lt;</button>"#,
+            r#"<button id="fewer" title="One fewer">&lt;</button>"#,
+            r#"<p id="count" width="36" align="center">1</p>"#,
+            r#"<button id="more" title="One more">&gt;</button>"#,
+            r#"<button id="most" title="As many as the ingredients allow">&gt;|</button></span>"#,
+            r#"<button id="clear" title="Take every step and ingredient out">Clear</button>"#
         )
     };
 }

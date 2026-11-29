@@ -2,7 +2,6 @@ use shared::alchemy::{Apparatus, CERTAIN};
 
 use super::bench::Bench;
 use super::markup::ALCHEMY;
-use super::run::stage_colour;
 use super::spaces::{MOST_HERBS, Place, places, put};
 use super::words::chance_words;
 use bevy::prelude::*;
@@ -74,15 +73,21 @@ fn chance_in_words() {
 }
 
 #[test]
-fn colour_runs_black_white_gold_product() {
-    let product = Color::srgb(0.0, 0.0, 1.0);
-    assert_eq!(
-        stage_colour(0.0, product).to_srgba(),
-        Color::BLACK.to_srgba()
-    );
-    let white = stage_colour(1.0 / 3.0, product).to_srgba();
-    assert!(white.red > 0.99 && white.blue > 0.99);
-    assert_eq!(stage_colour(1.0, product).to_srgba(), product.to_srgba());
+fn clear_takes_every_step_and_the_source_out() {
+    let mut bench = Bench::default();
+    bench.insert(0, Apparatus::Retort);
+    bench.insert(1, Apparatus::Crucible);
+    bench.source = Some(Id::stand_in(7));
+    bench.clear();
+    assert!(bench.steps.is_empty());
+    assert_eq!(bench.source, None);
+}
+
+#[test]
+fn an_apparatus_not_known_is_locked_and_says_how_to_learn_it() {
+    let look = super::boxes::locked_look(Apparatus::Alembic);
+    assert!(look.locked);
+    assert!(look.tip.contains("carry one to learn"), "{}", look.tip);
 }
 
 #[test]

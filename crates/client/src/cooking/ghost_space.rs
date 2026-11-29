@@ -8,9 +8,9 @@ use shared::item::Inventory;
 use shared::item_text::KindToken;
 
 use super::bench::Bench;
-use super::boxes::space_shown;
 use super::reading::{foods_named, input_token};
 use super::spaces::{ML_STEP, Place, SpaceIcons};
+use crate::craft_panel::space_shown;
 use crate::dom::SlotShown;
 
 /// The step's `n`th ghost's look and tip, if it has one.

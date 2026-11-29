@@ -8,10 +8,11 @@ use bevy::prelude::*;
 use shared::cooking::{Recipe, RecipeInput, RecipeStep};
 use shared::item_text::KindToken;
 
-use super::super::boxes::{Picture, space_shown, spawn_box, tool_item};
+use super::super::boxes::tool_look;
 use super::super::grid_nodes::{at, spaces_node};
 use super::super::spaces::{ML_STEP, Place, SpaceIcons};
 use super::have::{Have, foods_named, input_token};
+use crate::craft_panel::{space_shown, spawn_step};
 use crate::dom::Solid;
 use crate::widgets::{HoverTip, UiId};
 
@@ -86,10 +87,6 @@ fn draw_step(
     have: &Have,
     icons: &SpaceIcons,
 ) {
-    let picture = match tool_item(step.tool) {
-        Some(kind) => Picture::Item(kind),
-        None => Picture::Icon(icons.tool(step.tool)),
-    };
     let missing = !have.tool(s);
     let name = step.tool.name();
     let tip = match step.height > 1 {
@@ -97,12 +94,12 @@ fn draw_step(
         false => name.to_owned(),
     };
     let tip = with_missing(tip, missing);
-    let height = f32::from(step.height.max(1));
     grid.spawn(at(step.column, step.row, step.height.max(1)))
         .with_children(|column| {
             let marks = UiId::new("recipe", "tool").at(s);
             let edge = have.tool_edge(s);
-            spawn_box(column, (picture, edge, height), tip, marks, |_| {});
+            let look = tool_look(step.tool, edge, tip, icons);
+            spawn_step(column, (look, step.height.max(1)), false, marks, |_| {});
             column.spawn(spaces_node()).with_children(|spaces| {
                 for row in 0..recipe.sources.len() {
                     if first_in_row(recipe, row) == Some(s) {

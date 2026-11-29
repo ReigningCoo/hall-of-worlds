@@ -172,6 +172,7 @@ impl Piece {
                 Self::Where(_) => ToolShape::Octagon,
                 Self::Effect(_) => ToolShape::Square,
             },
+            ..Default::default()
         }
     }
 

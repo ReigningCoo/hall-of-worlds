@@ -1,8 +1,8 @@
 //! The Cooking panel's Recipes tab (recipes plan PR 5,
-//! `docs/context/recipes.md`): the tab bar (Cooking, Recipes), the recipe
+//! `docs/context/recipes.md`): the tab bar (Cook, Recipes), the recipe
 //! book listed latest first (own recipes in ink with a quill), each with
 //! Read (the reading panel), Make (the recipe onto the bench, `ghosts`, then
-//! back to the Cooking tab) and Remove (asked first: a learnt one read from
+//! back to the Cook tab) and Remove (asked first: a learnt one read from
 //! a scroll gives the scroll back), and the beyond-skill note.
 
 mod answer;
@@ -15,7 +15,7 @@ pub(super) use answer::answer_recipes;
 pub(super) use show::show_recipes;
 
 /// The tab bar's tabs.
-pub(super) const TABS: [&str; 2] = ["Cooking", "Recipes"];
+pub(super) const TABS: [&str; 2] = ["Cook", "Recipes"];
 
 /// The Recipes tab: which tab is shown, the entries listed (a row's index is
 /// its place here), and the recipe whose removal is being asked about.

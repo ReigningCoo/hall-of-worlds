@@ -15,6 +15,7 @@ use super::super::reading::Shown;
 use super::{Recipes, TABS};
 use crate::character::CharacterSheet;
 use crate::common::Wording;
+use crate::craft_panel::show_tab;
 use crate::dom::Dom;
 
 /// Where the form's ids are.
@@ -30,7 +31,7 @@ pub(in crate::cooking) fn show_recipes(
         return;
     };
     if recipes.document != Some(document) {
-        // A panel just opened: on its Cooking tab, the list drawn afresh.
+        // A panel just opened: on its Cook tab, the list drawn afresh.
         recipes.document = Some(document);
         recipes.tab = 0;
         recipes.asking = None;
@@ -38,9 +39,7 @@ pub(in crate::cooking) fn show_recipes(
         recipes.listed.clear();
     }
     if recipes.is_changed() {
-        dom.set(&format!("{FORM}/tabs"), "value", TABS[recipes.tab]);
-        dom.set_flag(&format!("{FORM}/cooking_page"), "hidden", recipes.tab != 0);
-        dom.set_flag(&format!("{FORM}/recipes_page"), "hidden", recipes.tab != 1);
+        show_tab(&mut dom, FORM, TABS, recipes.tab);
         show_asking(&mut dom, recipes.asking.as_ref());
     }
     let skills = CookingSkills::of(&sheet.0.skills);

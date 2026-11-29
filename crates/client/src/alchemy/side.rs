@@ -1,6 +1,7 @@
 //! The right of the panel: Start (Stop while it runs), the count with `|<`
 //! `<` `>` `>|` (once, one fewer, one more, as many as the ingredients allow),
-//! and what one run would make: the product's frame (it can't be picked up)
+//! Clear (every step and what is in them out; greyed while running), and
+//! what one run would make: the product's frame (it can't be picked up)
 //! at its least quality, its name, the chance, and each effect, Unknown until
 //! it is known on every herb that gives to it (`shared::alchemy::preview`).
 
@@ -10,13 +11,14 @@ use shared::crafting_bench::Craft;
 use shared::protocol::ClientMessage;
 
 use super::bench::{Bench, Running};
-use super::boxes::space_shown;
+use super::boxes::FORM;
 use super::markup::{AT_BENCH, NONE_KNOWN, WORDS};
 use super::rows::known_apparatus;
 use super::words::{chance_words, effect_words, product_item, product_name, refused_words};
 use crate::character::CharacterSheet;
 use crate::common::{BenchHere, HerbTable};
 use crate::connection::ToServer;
+use crate::craft_panel::{press_count, show_buttons, space_shown};
 use crate::dom::{Dom, SlotShown, UiEvent, UiValue};
 use crate::inventory::Carried;
 
@@ -24,7 +26,7 @@ use crate::inventory::Carried;
 #[derive(Component)]
 pub(super) struct ProductSlot;
 
-/// Start, Stop and the count's buttons.
+/// Start, Stop, Clear and the count's buttons.
 pub(super) fn answer_panel(
     mut events: MessageReader<UiEvent>,
     mut bench: ResMut<Bench>,
@@ -41,6 +43,9 @@ pub(super) fn answer_panel(
             continue;
         }
         let most = bench.most_runs(&carried.0);
+        if press_count(name, &mut bench.count, most) {
+            continue;
+        }
         match name {
             "start" if bench.is_running() => {
                 to_server.write(ToServer(ClientMessage::CancelAbility));
@@ -53,16 +58,10 @@ pub(super) fn answer_panel(
                 let order = bench.order(bench.count.min(most), here.at());
                 to_server.write(ToServer(ClientMessage::Alchemy(order)));
                 bench.made = None;
-                bench.running = Some(Running {
-                    asked: time.elapsed_secs_f64(),
-                    started: false,
-                    planned: Some(checked.planned),
-                });
+                let now = time.elapsed_secs_f64();
+                bench.running = Some(Running::asked(now, checked.planned));
             }
-            "fewest" => bench.count = 1,
-            "fewer" => bench.count = bench.count.saturating_sub(1).max(1),
-            "more" => bench.count = (bench.count + 1).min(most),
-            "most" => bench.count = most,
+            "clear" if !bench.is_running() => bench.clear(),
             _ => {}
         }
     }
@@ -96,28 +95,18 @@ pub(super) fn show_side(
         format!("Steps: {steps} ({allowed} allowed; each past that halves the chance)"),
     );
     let most = bench.most_runs(&carried.0);
-    let count = bench.count.min(most);
-    dom.set_text("alchemy/count", count.to_string());
     let checked = bench.check(&carried.0, &table.0, skills, &here);
     let at_bench = here
         .tools()
         .is_some_and(|tools| tools.craft == Craft::Alchemy);
     dom.set_flag("alchemy/at_bench", "hidden", !at_bench);
     dom.set_text("alchemy/at_bench", AT_BENCH);
-    let running = bench.is_running();
-    dom.set_text("alchemy/start", if running { "Stop" } else { "Start" });
-    dom.set_flag("alchemy/start", "disabled", !running && checked.is_err());
-    for (button, off) in [
-        ("alchemy/fewest", count <= 1),
-        ("alchemy/fewer", count <= 1),
-        ("alchemy/more", count >= most),
-        ("alchemy/most", count >= most),
-    ] {
-        dom.set_flag(button, "disabled", running || off);
-    }
+    let running = (bench.is_running(), checked.is_ok());
+    show_buttons(&mut dom, FORM, (bench.count, most), running);
     let item = checked.as_ref().ok().and_then(|c| product_item(&c.planned));
     for mut shown in &mut product {
-        let new = space_shown(item.as_ref(), Handle::default(), None);
+        let stack = item.as_ref().map(|item| (item, item.count()));
+        let new = space_shown(stack, Handle::default(), None);
         let new = SlotShown { icon: None, ..new };
         shown.set_if_neq(new);
     }

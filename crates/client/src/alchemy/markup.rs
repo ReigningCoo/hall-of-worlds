@@ -1,16 +1,18 @@
-//! The Alchemy panel as markup: a moving panel with the apparatus known along
-//! the top, the process row under it (both canvases `rows` fills), and on the
-//! right Start, the count with its buttons, the product's frame and what it
+//! The Alchemy panel as markup, from `craft_panel`'s pieces: a moving panel
+//! with one tab, Mix (the Codex comes later): every apparatus along the top,
+//! the process row under it (both canvases `rows` fills), and on the right
+//! Start, the count with its buttons, Clear, the product's frame and what it
 //! would make.
 
 use crate::dom::Template;
-use crate::html;
+use crate::{craft_run_buttons, craft_side, craft_tabs, html};
 
 pub(super) static ALCHEMY: Template = html!(
     "alchemy",
-    r#"
-<form id="alchemy">
-  <panel id="panel" title="Alchemy" moveable left="46" top="22">
+    concat!(
+        r#"<form id="alchemy"><panel id="panel" title="Alchemy" moveable left="46" top="22">"#,
+        craft_tabs!("Mix"),
+        r#"<div id="design_page">
     <p id="words" class="faint" width="700"/>
     <canvas id="apparatus"/>
     <hr/>
@@ -19,27 +21,23 @@ pub(super) static ALCHEMY: Template = html!(
         <p id="steps"/>
         <p id="at_bench" class="faint" hidden/>
         <canvas id="process"/>
-      </div>
-      <div width="220" class="tight">
-        <button id="start" class="main">Start</button>
-        <span nowrap valign="middle">
-          <button id="fewest" title="Once">|&lt;</button>
-          <button id="fewer" title="One fewer">&lt;</button>
-          <p id="count" width="36" align="center">1</p>
-          <button id="more" title="One more">&gt;</button>
-          <button id="most" title="As many as the ingredients allow">&gt;|</button>
-        </span>
-        <span nowrap valign="middle">
+      </div>"#,
+        craft_side!(
+            "220",
+            concat!(
+                craft_run_buttons!(),
+                r#"<span nowrap valign="middle">
           <object-slot id="product"/>
           <p id="product_name" width="170"/>
         </span>
         <p id="chance"/>
-        <p id="effects" width="220"/>
-      </div>
-    </span>
-  </panel>
-</form>
-"#
+        <p id="effects" width="220"/>"#
+            )
+        ),
+        r#"</span>
+  </div>
+</panel></form>"#
+    )
 );
 
 /// The words along the top.
