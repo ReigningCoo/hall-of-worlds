@@ -109,6 +109,7 @@ pub(crate) fn handle_messages(
     }
     sites::close_empty_inns(clients, &mut worlds);
     super::cast::run_casts(clients, &mut worlds);
+    super::combat::fly_shots(clients, &mut worlds);
     super::for_others::do_for_others(clients, &mut worlds);
     super::trade::do_deals(clients, &mut worlds);
     answer_look_ups(clients, &mut worlds);
@@ -200,9 +201,8 @@ pub(super) fn act(client: &mut Client, world: &mut ServerWorld) -> bool {
     super::trade::keep_in_reach(client, world)
 }
 
-/// Puts anyone but client `i` (who did the forgetting, and has been dealt with)
-/// out of any site of its world just forgotten: what they are on is no longer
-/// that site.
+/// Puts anyone but client `i` (who did the forgetting, and has been dealt with) out of any
+/// site of its world just forgotten: what they are on is no longer that site.
 pub(super) fn put_out_of_forgotten_sites(
     clients: &mut [Client],
     i: usize,

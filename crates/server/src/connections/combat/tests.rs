@@ -34,6 +34,8 @@ pub(super) fn run(test: &mut TestClient, ticks: u64, mobs: bool) {
         act(&mut test.client, &mut test.world);
         let alone = std::slice::from_mut(&mut test.client);
         crate::connections::cast::run_due(alone, 0, &mut test.world);
+        let world = alone[0].world;
+        super::shoot::fly_due(alone, 0, &mut test.world, world);
         if mobs {
             crate::entities::run_mobs(std::slice::from_mut(&mut test.client), &mut test.world);
         }

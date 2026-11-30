@@ -194,8 +194,7 @@ pub struct Client {
     /// The world it has asked to go to (dev tools), moved to once its
     /// messages this tick have been read.
     going_to: Option<(shared::world::WorldSeed, moving::Arrival)>,
-    /// The place it has asked to go to (Load in Debug Info), gone to after
-    /// any `going_to`.
+    /// The place it has asked to go to (Load in Debug Info), gone to after any `going_to`.
     going_place: Option<shared::protocol::DevGoToPlace>,
     /// Its trading (`trade.rs`): any trade open, and its saved setting and receive box.
     trade: trade::Trading,
@@ -259,8 +258,9 @@ pub struct Client {
     cooking: Option<shared::cooking::CookOrder>,
     /// What Ferment sets going while it winds up (`ferment.rs`).
     fermenting: Option<shared::ferment::FermentOrder>,
-    /// The spell asked for, and the one under way (`cast.rs`).
+    /// The spell asked for, and the one under way (`cast.rs`); shots in flight (`combat/shoot.rs`).
     casting: cast::Casting,
+    shooting: combat::Shooting,
     /// Its open practice windows, by skill and by kind of foe.
     learning: crate::combat::Learning,
     /// What a character being made here asked to be, for when they first join.

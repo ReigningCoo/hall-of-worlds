@@ -103,9 +103,8 @@ pub enum ServerMessage {
     Lightning { flash: bool, strike: Option<Strike> },
     /// The world's time has been moved, or now runs at another rate.
     WorldClock(WorldTime),
-    /// The server's clock has stopped or started again, at this many seconds,
-    /// and every world's time with it. While stopped, the clock in `Pong` says
-    /// nothing new.
+    /// The server's clock has stopped or started again, at this many seconds, and every world's
+    /// time with it. While stopped, the clock in `Pong` says nothing new.
     Paused { paused: bool, clock: f64 },
     /// The answer to `Ping`: its `sent`, and the server's clock (seconds) when
     /// answering, which every world's time is worked out from.
@@ -121,8 +120,7 @@ pub enum ServerMessage {
     /// Whether the server is open to other players, the answer to `SetOnline`.
     Online(OnlineState),
     /// The server is closing to other players on purpose (its host turned Online
-    /// off), so this connection is ending and isn't worth trying again: the
-    /// server's name.
+    /// off), so this connection is ending and isn't worth trying again: the server's name.
     GoingOffline(String),
     /// Whether this networked server is locked down: told to accounts with
     /// Server Options after `Welcome` and whenever it changes, so their
@@ -295,6 +293,8 @@ pub enum ServerMessage {
     Tutorial(super::Tutorial),
     /// About missiles flying on the player's level (`MissileNews`).
     Missile(super::MissileNews),
+    /// About shots and throws flying on the player's level (`ShotNews`).
+    Shot(super::ShotNews),
     /// Spells happening on the player's level, to draw (`SpellNews`).
     Spell(super::SpellNews),
 }

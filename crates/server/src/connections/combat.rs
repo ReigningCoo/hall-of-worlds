@@ -114,6 +114,7 @@ pub(super) fn start_ability(
     match ability {
         Ability::Magic => return super::cast::start_cast(client, world, target),
         Ability::Kick => return super::kick::start_kick(client, world, target),
+        Ability::RangedAttack => return shoot::start_shot(client, world, target),
         Ability::CollectWater => return super::collect_water::start_collect(client, world),
         Ability::PressOil => return super::press_oil::choose_press(client, world, target),
         Ability::PressJuice => return super::press_juice::choose_juice(client, world, target),
@@ -171,6 +172,7 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         Act::Strike(swing) => swing,
         Act::Cast => return super::cast::land_cast(client, world),
         Act::Kick(swing) => return super::kick::land_kick(client, world, pending.target, swing),
+        Act::Shoot => return shoot::land_shot(client, world, pending.target),
         Act::KickDoor(at) => return super::kick::land_door_kick(client, world, at),
         Act::CollectWater => return super::collect_water::land_collect(client, world),
         Act::PressOil => return super::press_oil::land_press(client, world),
@@ -242,8 +244,10 @@ pub(super) fn cancel_ability(client: &mut Client, world: &ServerWorld) -> bool {
 }
 
 mod mob_blows;
+mod shoot;
 mod struck;
 pub(crate) use mob_blows::take_mob_blows;
+pub(super) use shoot::{Shooting, fly_shots};
 pub(crate) use struck::die_of_poison;
 
 #[cfg(test)]

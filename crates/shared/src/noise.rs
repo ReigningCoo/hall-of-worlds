@@ -30,6 +30,10 @@ pub enum Source {
     DoorKicked,
     /// An alarm call (`behaviour::Alarm`: its loudness by race).
     Call,
+    /// A shot loosed or a throw (a bowstring's snap, a sling's whirr).
+    Shot,
+    /// A shot or throw striking something: a wall, armour, flesh, the floor.
+    Impact,
 }
 
 impl Source {
@@ -43,6 +47,8 @@ impl Source {
             Self::Door => 5,
             Self::DoorKicked => 12,
             Self::Call => 12,
+            Self::Shot => 4,
+            Self::Impact => 6,
         }
     }
 }

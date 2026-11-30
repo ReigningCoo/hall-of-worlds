@@ -77,6 +77,7 @@ impl Client {
             cooking: None,
             fermenting: None,
             casting: Default::default(),
+            shooting: Default::default(),
             for_others: Vec::new(),
             learning: Default::default(),
             starting_as: None,

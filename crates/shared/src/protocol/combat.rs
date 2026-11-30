@@ -16,6 +16,9 @@ pub enum Landed {
         left: u16,
         struck: Option<crate::combat::Struck>,
     },
+    /// A shot or throw left (Ranged Attack): what became of it follows as
+    /// `ShotNews`, and a `Hit` on whoever it harmed.
+    Loosed,
     /// Its target was no longer there to be reached (`shared::combat::in_reach`).
     Fizzled,
     /// It was called off before it landed.
