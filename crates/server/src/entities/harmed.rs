@@ -28,6 +28,9 @@ pub(crate) struct MobHit {
     pub kind: CreatureKind,
     /// Where the blow struck, as the harmer said.
     pub struck: Option<shared::combat::Struck>,
+    /// Whether the blow was within the striker's natural zone
+    /// (`combat::Hit::natural`): set by `hit_mob`, true for anything else.
+    pub natural: bool,
 }
 
 /// Who harmed a mob, a player or another mob: who, where they stand, and what
@@ -120,5 +123,6 @@ pub(crate) fn harm_mob(
         left,
         kind,
         struck: by.struck,
+        natural: true,
     })
 }

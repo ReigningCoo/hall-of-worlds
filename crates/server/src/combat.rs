@@ -58,12 +58,14 @@ pub(crate) struct Pending {
     pub lands_at: u64,
 }
 
-/// One creature's part in fighting: what it is winding up, and how many
-/// attacks it has made (so hands take turns).
+/// One creature's part in fighting: what it is winding up, how many attacks
+/// it has made (so hands take turns), and until when its last blow off its
+/// natural zone leaves its Defence lowered.
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Fight {
     pub pending: Option<Pending>,
     pub attacks: u64,
+    pub out_of_position: shared::combat::OutOfPosition,
 }
 
 /// A player's open practice windows (`shared::skill::Windows`): one per skill, and

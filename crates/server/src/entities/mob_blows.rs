@@ -1,7 +1,8 @@
 //! A mob's blow landing on another mob (mob behaviour plan PR 4): by the same
 //! combat rules as on a player (`Fighter::harm`), then harmed as by a player
 //! (`harm_mob`): it remembers the attacker by its id, turns on it or flees,
-//! its band and allies who see it join in, and it may die.
+//! its band and allies who see it join in, and it may die. A blow off the
+//! attacker's natural zone leaves it out of position (`OutOfPosition`).
 
 use shared::combat::{Body, Critical, Fighter, Placed, critical_harm};
 
@@ -41,7 +42,7 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
         heading: defender.heading,
     };
     let mut rng = luck(tick, mob, target);
-    let hit = fighter.harm(&swing, &defender.fighter(), Some(&placed), &mut rng);
+    let hit = fighter.harm(&swing, &defender.defender(tick), Some(&placed), &mut rng);
     // A blow on one caught off guard is a critical.
     let harm = critical_harm(hit.harm, Critical::of_blow(defender.off_guard()));
     let by = Harmer {
@@ -51,10 +52,27 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
         member: Some(attacker.member()),
         struck: hit.struck,
     };
+    mob_out_of_position(world, place, mob, hit.natural, tick);
     // The wilderness's live areas are all on its one level.
     let here_index = match place.0 {
         SiteId::Wilderness => 0,
         _ => place.1,
     };
     harm_mob(world, (place, here_index), target, harm, by, tick);
+}
+
+/// Leaves mob `id` on `place` out of position if its blow landed off its
+/// natural zone (`OutOfPosition::after`).
+pub(crate) fn mob_out_of_position(
+    world: &mut ServerWorld,
+    place: (SiteId, u32),
+    id: shared::id::Id,
+    natural: bool,
+    tick: u64,
+) {
+    let population = world.populations.0.get_mut(&place);
+    let mob = population.and_then(|p| p.mobs.iter_mut().find(|one| one.id == id));
+    if let Some(mob) = mob {
+        mob.fight.out_of_position.after(natural, tick);
+    }
 }

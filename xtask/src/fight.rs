@@ -1,14 +1,18 @@
 //! `cargo xtask fight`: thousands of fights between two equal median people,
 //! by `shared::combat`'s rules (blows landing on places, through the armour
-//! there), printing how long they last. For balancing combat before playing it.
+//! there, a blow off the natural zone leaving the attacker out of position),
+//! printing how long they last. For balancing combat before playing it.
 
 use std::process::ExitCode;
 
 use shared::armour::Construction;
 use shared::blade::Family;
 use shared::bonus::Raised;
-use shared::combat::{Body, Fighter, Guard, Placed, Split, Weapon, Wielded};
+use shared::combat::{
+    Body, Fighter, Guard, OUT_OF_POSITION_TICKS, OutOfPosition, Placed, Split, Weapon, Wielded,
+};
 use shared::creature::{CreatureKind, Size};
+use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::facing::Heading;
 use shared::id::Id;
 use shared::item::{Item, ItemKind, Quality};
@@ -115,24 +119,86 @@ fn placed() -> Placed {
     }
 }
 
-/// How long one side takes to bring the other down, the seconds its blows land.
-fn time_to_kill(attacker: &Fighter, defender: &Fighter, rng: &mut Rng) -> f64 {
-    let placed = placed();
-    let (mut left, mut ready) = (HEALTH, 0.0);
-    for n in 0.. {
-        let swing = attacker.swing(n);
-        let lands = ready + f64::from(swing.wind_up) / ENERGY_A_SECOND;
-        if lands > 600.0 {
-            break;
+/// One side's fight so far: Health left, when it is next ready, its attacks,
+/// and until when it is out of position (in seconds).
+struct Side {
+    left: u64,
+    ready: f64,
+    attacks: u64,
+    open_until: f64,
+}
+
+impl Side {
+    fn new() -> Self {
+        Self {
+            left: HEALTH,
+            ready: 0.0,
+            attacks: 0,
+            open_until: 0.0,
         }
-        let hit = attacker.harm(&swing, defender, Some(&placed), rng);
-        left = left.saturating_sub(u64::from(hit.harm.0));
-        if left == 0 {
-            return lands;
-        }
-        ready += f64::from(swing.cost) / ENERGY_A_SECOND;
     }
-    f64::INFINITY
+}
+
+/// What one fight came to: how long it lasted, and how many blows (and of
+/// them off the natural zone) were struck.
+struct Outcome {
+    seconds: f64,
+    blows: u32,
+    off_zone: u32,
+}
+
+/// Both sides striking in turn, each blow landing after its wind-up: a blow off
+/// the attacker's natural zone leaves its Defence lowered for a while
+/// (`OutOfPosition`, as ticks in seconds), so the other's blows do more.
+/// `open` is the same fighter out of position.
+fn fight(fighter: &Fighter, open: &Fighter, rng: &mut Rng) -> Outcome {
+    let placed = placed();
+    let open_for = OUT_OF_POSITION_TICKS as f64 / ACTION_TICKS_PER_SECOND;
+    let mut sides = [Side::new(), Side::new()];
+    let (mut blows, mut off_zone) = (0, 0);
+    loop {
+        // Whoever's next blow lands first strikes.
+        let lands = |side: &Side| {
+            let swing = fighter.swing(side.attacks);
+            side.ready + f64::from(swing.wind_up) / ENERGY_A_SECOND
+        };
+        let at = lands(&sides[0]).min(lands(&sides[1]));
+        let me = if lands(&sides[0]) <= lands(&sides[1]) {
+            0
+        } else {
+            1
+        };
+        if at > 600.0 {
+            return Outcome {
+                seconds: f64::INFINITY,
+                blows,
+                off_zone,
+            };
+        }
+        let swing = fighter.swing(sides[me].attacks);
+        let defender = match at < sides[1 - me].open_until {
+            true => open,
+            false => fighter,
+        };
+        let hit = fighter.harm(&swing, defender, Some(&placed), rng);
+        blows += 1;
+        if !hit.natural {
+            off_zone += 1;
+            sides[me].open_until = sides[me].open_until.max(at + open_for);
+        }
+        let them = &mut sides[1 - me];
+        them.left = them.left.saturating_sub(u64::from(hit.harm.0));
+        if them.left == 0 {
+            return Outcome {
+                seconds: at,
+                blows,
+                off_zone,
+            };
+        }
+        let side = &mut sides[me];
+        side.ready += f64::from(swing.cost) / ENERGY_A_SECOND;
+        side.attacks += 1;
+    }
 }
 
 struct Options {
@@ -181,12 +247,13 @@ pub fn run(args: &[String]) -> ExitCode {
     };
     println!(
         "{} fights a side between equal median people (20 Health, skills {}%, a step apart \
-         face to face, both in {} torso armour): seconds until one falls",
+         face to face, both in {} torso armour): seconds until one falls, and the share of \
+         blows off the natural zone",
         options.fights, options.skill, options.armour
     );
     println!(
-        "{:<28} {:>6} {:>6} {:>6} {:>6} {:>6}",
-        "Both using", "least", "10%", "half", "90%", "most"
+        "{:<28} {:>6} {:>6} {:>6} {:>6} {:>6} {:>9}",
+        "Both using", "least", "10%", "half", "90%", "most", "off zone"
     );
     let attributes = Attributes::all(100);
     for (n, arms) in arms().iter().enumerate() {
@@ -200,25 +267,29 @@ pub fn run(args: &[String]) -> ExitCode {
             guard: Guard::NONE,
             worn: &worn,
         };
+        let open = Fighter {
+            raised: Raised::default(),
+            guard: OutOfPosition { until: 1 }.guard(Guard::NONE, 0),
+            ..fighter
+        };
         let mut rng = Seed::new(n as u64).derive("fight").rng();
-        let mut times: Vec<f64> = (0..options.fights)
-            .map(|_| {
-                // A fight ends when the quicker of the two lands the last blow.
-                let one = time_to_kill(&fighter, &fighter, &mut rng);
-                let other = time_to_kill(&fighter, &fighter, &mut rng);
-                one.min(other)
-            })
+        let outcomes: Vec<Outcome> = (0..options.fights)
+            .map(|_| fight(&fighter, &open, &mut rng))
             .collect();
+        let blows: u32 = outcomes.iter().map(|outcome| outcome.blows).sum();
+        let off_zone: u32 = outcomes.iter().map(|outcome| outcome.off_zone).sum();
+        let mut times: Vec<f64> = outcomes.iter().map(|outcome| outcome.seconds).collect();
         times.sort_by(f64::total_cmp);
         let at = |share: usize| times[(times.len() - 1) * share / 100];
         println!(
-            "{:<28} {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>6.1}",
+            "{:<28} {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>8}%",
             arms.name,
             at(0),
             at(10),
             at(50),
             at(90),
-            at(100)
+            at(100),
+            u64::from(off_zone) * 100 / u64::from(blows.max(1))
         );
     }
     ExitCode::SUCCESS

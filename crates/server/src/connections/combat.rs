@@ -28,6 +28,13 @@ impl Client {
         }
     }
 
+    /// As a defender at `tick`: their Defence lowered while out of position.
+    pub(super) fn defender(&self, tick: u64) -> Fighter<'_> {
+        let mut fighter = self.fighter();
+        fighter.guard = self.fight.out_of_position.guard(fighter.guard, tick);
+        fighter
+    }
+
     /// A mob on the player's level where it stands, if it is there and in sight.
     pub(super) fn mob_in_sight(&mut self, world: &ServerWorld, mob: Id) -> Option<Body> {
         let visit = self.visit.as_mut()?;
@@ -200,6 +207,8 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         return true;
     };
     client.practise(practised, hit.kind, tick);
+    // A blow off their natural zone (legs, a lunge) leaves them open.
+    client.fight.out_of_position.after(hit.natural, tick);
     debug!(
         "A player's blow did {:?} to {target:?}, {} per mille left",
         hit.harm, hit.left

@@ -1,5 +1,7 @@
 //! Mobs' blows on players: told as they begin, fizzle or land, and harming
-//! the player where they land (`Fighter::harm` with where both stand).
+//! the player where they land (`Fighter::harm` with where both stand), with
+//! the player's Defence lowered while out of position, and leaving the mob out
+//! of position after a blow off its natural zone.
 
 use bevy::prelude::*;
 use shared::ability::Ability;
@@ -10,7 +12,7 @@ use super::super::Client;
 use super::struck;
 use crate::ServerWorld;
 use crate::combat::luck;
-use crate::entities::MobBlow;
+use crate::entities::{MobBlow, mob_out_of_position};
 
 /// Tells players what mobs did to them this tick, harming them, and putting
 /// out anyone killed.
@@ -60,7 +62,11 @@ pub(crate) fn take_mob_blows(
                     heading: client.heading,
                 });
                 let mut rng = luck(tick, mob, target);
-                let hit = attacker.harm(&swing, &client.fighter(), placed.as_ref(), &mut rng);
+                let hit = attacker.harm(&swing, &client.defender(tick), placed.as_ref(), &mut rng);
+                // It struck on the player's level.
+                if let Some(visit) = client.visit.as_ref() {
+                    mob_out_of_position(world, visit.population(), mob, hit.natural, tick);
+                }
                 // Less on Easy, more on Hard and Ironman.
                 let harm = client.playing_on().harm_taken(hit.harm);
                 let left = struck::struck(client, world, (harm, hit.struck), kind, tick);

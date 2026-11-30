@@ -102,6 +102,7 @@ pub(crate) use harmed_by::Kill;
 pub(crate) use heal::{heal_mob, mobs_for_spell};
 #[cfg(test)]
 pub(crate) use made::BOSS_NUMBER;
+pub(crate) use mob_blows::mob_out_of_position;
 use moves::{Taken, act, nearest_free, take_step};
 pub(crate) use noise::make_noise;
 use notice::{Maps, Someone, Spot, cells_apart, everyone_playing};
