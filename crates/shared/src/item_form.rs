@@ -21,6 +21,7 @@ use crate::blade::BladeForm;
 use crate::clothing::ClothingForm;
 use crate::footwear::FootwearForm;
 use crate::item::Item;
+use crate::ranged::RangedForm;
 use crate::underclothes::UnderForm;
 
 mod armour;
@@ -69,6 +70,8 @@ pub enum ItemForm {
     /// A cord, chain or torc, and anything hung from it.
     Necklace(Box<NecklaceForm>),
     Blade(Box<BladeForm>),
+    /// A bow, crossbow, sling or other ranged weapon (`shared::ranged`).
+    Ranged(RangedForm),
     /// Gauntlets and other hand pieces.
     Hands(HandsForm),
     /// A pair of pauldrons or other shoulder pieces.
@@ -148,6 +151,7 @@ impl ItemForm {
             Self::Ring(ring) => ring.name(),
             Self::Necklace(necklace) => necklace.name(),
             Self::Blade(blade) => blade.name().to_owned(),
+            Self::Ranged(ranged) => ranged.name().to_owned(),
             Self::Hands(hands) => hands.name().to_owned(),
             Self::Shoulders(shoulders) => shoulders.name().to_owned(),
             Self::Torso(torso) => torso.name().to_owned(),
@@ -206,6 +210,7 @@ impl ItemForm {
             Self::Necklace(necklace) => necklace.settings.as_slice(),
             Self::Gem(_)
             | Self::Blade(_)
+            | Self::Ranged(_)
             | Self::Hands(_)
             | Self::Shoulders(_)
             | Self::Torso(_)

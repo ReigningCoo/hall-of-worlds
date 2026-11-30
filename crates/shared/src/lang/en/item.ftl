@@ -272,6 +272,22 @@ item-damage-share = { $type ->
    *[blunt] Blunt
 } { $percent }%
 
+## A bow's or crossbow's draw weight in kg ($kg); a crossbow's spanning
+## ($spanning: hand, belthook, goatsfoot, pulley, windlass, cranequin,
+## lever); a weapon held in both hands.
+
+item-draw = Draw weight { $kg } kg
+item-spanning = Spanned { $spanning ->
+    [hand] by hand
+    [belthook] with a belt hook
+    [goatsfoot] with a goat's foot
+    [pulley] with a belt and pulley
+    [windlass] with a windlass
+    [cranequin] with a cranequin
+   *[lever] by its lever
+}
+item-two-handed = Two-handed
+
 ## Armour's figures: what it takes off one damage type ($type: cut, stab,
 ## blunt; $percent), joined with commas; what it covers, a place ($place)
 ## and how much of it ($percent), joined with commas into $places; and for

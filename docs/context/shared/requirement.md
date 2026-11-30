@@ -11,13 +11,13 @@ What an item asks of whoever uses it, and how well it works for someone who fall
 
 ## Public API
 
-- `item_requirements(item)`: armour's (below), and `Kinds` for food that suits only some kinds (`bonus::food`: Dwarven Bread, Raw Meat). `Skill` is for later. `met_by` and `effectiveness` count `Skill` and `Kinds` as met; `suits(kind)` checks `Kinds` (anyone suits the others).
+- `item_requirements(item)`: armour's (below), a bow's or crossbow's Strength by its draw (`ranged::RangedForm::strength_asked`, `docs/context/shared/ranged.md`), and `Kinds` for food that suits only some kinds (`bonus::food`: Dwarven Bread, Raw Meat). `Skill` is for later. `met_by` and `effectiveness` count `Skill` and `Kinds` as met; `suits(kind)` checks `Kinds` (anyone suits the others).
 - `effectiveness(requirements, attributes)`: thousandths (`FULL` 1000); per attribute `factor_for(min, value)` = (value − min/2) ÷ (min/2), clamped 0..1000; the lowest counts.
 - `effective_bonuses(item, attributes)`: `bonus::item_bonuses` with every positive amount × the factor, negative ones in full. `Sheet::totals` uses it, so players (server `connections/bonuses.rs`), mobs (`entities/made.rs`) and the client's sheet all follow it.
 
 ## Depends on
 
-- `bonus` (`item_bonuses`, `Bonus`, `Amount`, `food`), `armour` (`Construction`), `item`, `item_form`, `material` (`density`, `Category`), `sheet` (`Attribute`, `Attributes`), `skill` (`SkillId`), `creature` (`CreatureKind`).
+- `bonus` (`item_bonuses`, `Bonus`, `Amount`, `food`), `armour` (`Construction`), `item`, `item_form`, `material` (`density`, `Category`), `sheet` (`Attribute`, `Attributes`), `skill` (`SkillId`), `creature` (`CreatureKind`), `ranged` (`RangedForm`).
 
 ## Used by
 

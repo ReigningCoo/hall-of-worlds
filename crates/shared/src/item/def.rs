@@ -4,9 +4,6 @@ use super::item_def::{HELD, plain, wear};
 use super::{ItemDef, ItemKind, Shape, WearDef};
 use crate::creature::{Layer, Location};
 
-/// All but its top-right cell: an L.
-const BOOMERANG: Shape = Shape::rectangle(2, 2).without(1 << 1);
-
 impl ItemKind {
     pub const fn def(self) -> ItemDef {
         use Layer::{Middle, Outer, Over, Skin};
@@ -78,7 +75,8 @@ impl ItemKind {
                 // Its own plates guard the throat, as a gorget would.
                 Self::BevoredHelm => plain("Bevored Helm", 4000, Shape::rectangle(2, 3))
                     .worn(wear(Outer, &[Head, Neck], (0, 0), false)),
-                Self::Boomerang => plain("Boomerang", 400, BOOMERANG),
+                // Bows to spear-throwers, and boomerangs: in `ranged_def.rs`.
+                _ if self.ranged_family().is_some() => self.ranged_def(),
                 // Cloth over barding, to below the knees, which doesn't count as the legs.
                 Self::Caparison => plain("Caparison", 4000, Shape::rectangle(3, 3)).worn(wear(
                     Over,
@@ -250,13 +248,9 @@ impl ItemKind {
             _ if self.has_food_row() => 10,
             Self::Stone => 10,
             _ if self.coin_value().is_some() => 10,
-            Self::Ring
-            | Self::Pouch
-            | Self::Bag
-            | Self::Belt
-            | Self::Boomerang
-            | Self::Keyring
-            | Self::HerbPouch => 75,
+            Self::Ring | Self::Pouch | Self::Bag | Self::Belt | Self::Keyring | Self::HerbPouch => {
+                75
+            }
             Self::Tabard => 50,
             _ if self.is_under() || self.is_clothing() => 50,
             Self::Gauntlets
@@ -287,6 +281,11 @@ impl ItemKind {
             | Self::Polearm
             | Self::ShortSword
             | Self::Spear => 200,
+            Self::Sling | Self::Lasso | Self::Bolas | Self::ThrowingClub => 75,
+            Self::Boomerang | Self::ThrowingDart | Self::SpearThrower | Self::Blowgun => 100,
+            Self::ThrowingNet => 150,
+            Self::Bow => 250,
+            Self::Crossbow => 400,
             Self::FullArmour | Self::HalfArmour | Self::Barding => 400,
             Self::ArmourCoat | Self::Corslet => 300,
             _ => 100,

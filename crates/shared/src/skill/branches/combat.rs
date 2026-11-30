@@ -105,6 +105,14 @@ const RANGED: Draft = branch(
                 leaf("axe", "Throwing Axe", &[]),
                 leaf("javelin", "Javelin", &[]),
                 leaf("stone", "Stone", &[]),
+                // Ranged weapons plan PR 1: darts, clubs and boomerangs; spear-throwers
+                // and entangling here too, though not strictly thrown (owner, 2026-11-30).
+                leaf("dart", "Throwing Dart", &[]),
+                leaf("club", "Throwing Club", &[Strength]),
+                leaf("boomerang", "Boomerang", &[]),
+                leaf("spearthrower", "Spear-thrower", &[Strength]),
+                // Bolas, nets and lassos: a leaf, as the tree goes no deeper.
+                leaf("entangling", "Entangling", &[]),
             ],
         ),
         branch(
@@ -135,6 +143,8 @@ const RANGED: Draft = branch(
                 leaf("staff", "Staff Sling", &[]),
             ],
         ),
+        // Breath alone (owner, 2026-11-30).
+        leaf("blowgun", "Blowgun", &[Perception]),
     ],
 );
 

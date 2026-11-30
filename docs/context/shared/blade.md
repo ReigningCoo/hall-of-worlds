@@ -39,4 +39,5 @@ Weapons made of a handle with a blade or head on it, from knives to polearms: wh
 - One cell of length per 20 cm, at most 8; heads with an edge of 15 cm or more are 2 wide. Weight comes from volume and `Material::density`, plus fixed amounts for fittings: first guesses, calibrated to a sword of 1 to 1.5 kg.
 - Saved swords from before this have no form and stay as they were.
 - Changes from the reviewed tables, to fit the grids: a pilum's head is short, with its long iron shank counted in the handle; a kris stops at 60 cm; a greatsword's handle stops at 40 cm. `Great Axe`, `Short Spear` and `Stabbing Spear` are added as generic names for their cells.
+- The Angon (a barbed head up to 52 cm on a short shaft) was added after the Pilum for the ranged weapons plan; blades made to be thrown are told by `ranged::thrown_blade`.
 - Where it all came from: `docs/context/research-bladed-weapons.md`.

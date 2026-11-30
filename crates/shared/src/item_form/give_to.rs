@@ -149,6 +149,14 @@ pub fn give_form_to(
                 _ => (ItemForm::Ointment(form), Size::Medium),
             }
         }
+        // A ranged weapon (`shared::ranged`), its main part of the material
+        // asked for.
+        kind if let Some(family) = kind.ranged_family() => {
+            let size = size.unwrap_or(Size::Medium);
+            let ranged = crate::ranged::roll_ranged(&mut rng, family, size, request.material)
+                .ok_or(Refused(Field::Material))?;
+            (ItemForm::Ranged(ranged), size)
+        }
         ItemKind::Gem => {
             let ask = GemAsk::of(request);
             ask.check(quality, true)?;

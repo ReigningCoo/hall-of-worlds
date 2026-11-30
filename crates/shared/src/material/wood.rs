@@ -30,7 +30,7 @@ use Material::*;
 /// Pine stays 5, under Scots pine's 5.5 (default too); fig is 5, its 500 to
 /// 600 kg/m³ rounded as pine's (owner, 2026-11-19). Banana, papaya and
 /// saguaro are fibre, pith and ribs rather than true wood, for their kindling.
-pub const WOODS: [Wood; 63] = [
+pub const WOODS: [Wood; 65] = [
     wood(Acacia, "Acacia", 8, [190, 160, 70]),
     wood(Alder, "Alder", 5, [200, 140, 100]),
     wood(Apple, "Apple", 8, [175, 115, 85]),
@@ -56,6 +56,7 @@ pub const WOODS: [Wood; 63] = [
     wood(Fir, "Fir", 4, [225, 205, 175]),
     wood(Guava, "Guava", 7, [205, 170, 140]),
     wood(Hickory, "Hickory", 8, [175, 125, 85]),
+    wood(Hazel, "Hazel", 6, [215, 185, 145]),
     wood(HolmOak, "Holm Oak", 10, [150, 95, 65]),
     wood(Jackwood, "Jackwood", 6, [225, 170, 50]),
     wood(Juniper, "Juniper", 6, [180, 110, 90]),
@@ -94,6 +95,8 @@ pub const WOODS: [Wood; 63] = [
     wood(Walnut, "Walnut", 6, [110, 75, 50]),
     wood(Whitewood, "Whitewood", 3, [230, 215, 175]),
     wood(Willow, "Willow", 4, [205, 170, 135]),
+    // For bows (ranged weapons plan), not yet a tree of the wild.
+    wood(Yew, "Yew", 7, [190, 105, 60]),
 ];
 
 impl Material {

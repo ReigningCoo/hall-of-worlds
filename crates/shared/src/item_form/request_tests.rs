@@ -53,6 +53,7 @@ fn material_of(form: &ItemForm) -> Option<Material> {
         ItemForm::Ring(ring) => ring.metal,
         ItemForm::Necklace(necklace) => necklace.metal,
         ItemForm::Blade(blade) => blade.blade_metal,
+        ItemForm::Ranged(ranged) => ranged.main,
         ItemForm::Gem(gem) => gem.material,
         ItemForm::Cask(cask) => cask.wood,
         ItemForm::Key(_)

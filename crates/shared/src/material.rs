@@ -32,6 +32,7 @@ pub enum Material {
     Ash,
     Aspen,
     Avocado,
+    Bamboo,
     Banana,
     Baobab,
     Beech,
@@ -69,8 +70,10 @@ pub enum Material {
     /// Grass and leaves, hung from a band (the grass skirt).
     Grass,
     Guava,
+    Gut,
     Haircloth,
     HardenedLeather,
+    Hazel,
     Hemp,
     Hickory,
     HolmOak,
@@ -81,6 +84,7 @@ pub enum Material {
     Kapok,
     Kola,
     Larch,
+    Lead,
     Leather,
     Linden,
     Linen,
@@ -117,6 +121,7 @@ pub enum Material {
     Shea,
     Silk,
     Silver,
+    Sinew,
     Spruce,
     Steel,
     Straw,
@@ -131,6 +136,7 @@ pub enum Material {
     Willow,
     Wood,
     Wool,
+    Yew,
 }
 
 impl Material {
@@ -139,9 +145,11 @@ impl Material {
             Self::Bone | Self::Chitin | Self::DragonScale | Self::Horn => Category::Bone,
             Self::BuffLeather
             | Self::Fur
+            | Self::Gut
             | Self::HardenedLeather
             | Self::Leather
             | Self::Rawhide
+            | Self::Sinew
             | Self::Suede => Category::Leather,
             Self::Adamantine
             | Self::Brass
@@ -149,10 +157,13 @@ impl Material {
             | Self::Copper
             | Self::Gold
             | Self::Iron
+            | Self::Lead
             | Self::Mithril
             | Self::Silver
             | Self::Steel => Category::Metal,
-            Self::Coir | Self::Cork | Self::Grass | Self::Rattan | Self::Straw => Category::Plant,
+            Self::Bamboo | Self::Coir | Self::Cork | Self::Grass | Self::Rattan | Self::Straw => {
+                Category::Plant
+            }
             Self::Cotton
             | Self::Felt
             | Self::Haircloth

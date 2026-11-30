@@ -82,6 +82,7 @@ pub mod produce;
 pub mod protection;
 pub mod protocol;
 pub mod quest;
+pub mod ranged;
 pub mod recipe;
 pub mod relief;
 pub mod requirement;

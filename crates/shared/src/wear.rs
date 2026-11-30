@@ -34,11 +34,14 @@ fn made_for_fingers(item: &Item, wear: &WearDef) -> bool {
 }
 
 /// Whether it takes only one place of its location (a ring, a one-handed weapon),
-/// rather than all of it: a two-handed blade takes both hands, though its kind
-/// says one place, as blades of one kind differ.
+/// rather than all of it: a two-handed blade or ranged weapon (a bow) takes both
+/// hands, though its kind says one place, as weapons of one kind differ.
 pub fn takes_one_place(item: &Item) -> bool {
-    let two_handed =
-        matches!(&item.form, Some(ItemForm::Blade(blade)) if blade.hands == Hands::Two);
+    let two_handed = match &item.form {
+        Some(ItemForm::Blade(blade)) => blade.hands == Hands::Two,
+        Some(ItemForm::Ranged(ranged)) => ranged.hands() == 2,
+        _ => false,
+    };
     item.kind.def().wear.is_some_and(|wear| wear.one_place) && !two_handed
 }
 

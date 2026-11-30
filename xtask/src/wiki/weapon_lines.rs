@@ -190,6 +190,10 @@ pub(super) const LINES: &[(&str, &str)] = &[
         "Pilum",
         "A throwing spear with a small head on a long iron shank.",
     ),
+    (
+        "Angon",
+        "A throwing spear with a long barbed iron head, to drag a shield down.",
+    ),
     ("Sarissa", "The longest spear of all, held in two hands."),
     (
         "Yari",
