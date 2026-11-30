@@ -56,6 +56,7 @@ impl Mob {
             chilled: None,
             spells: Default::default(),
             shown: carrying.shown(),
+            worn: carrying.worn.clone(),
             scent: scent_strength(carrying),
             attributes: bonuses.attributes(&spawn.attributes),
             bonuses,

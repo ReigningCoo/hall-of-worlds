@@ -86,6 +86,8 @@ pub(crate) struct Harm {
     /// The player told already, by `AbilityLanded`: the one who struck, or
     /// the one struck.
     pub told: Id,
+    /// Where a blow struck (`None` for spells).
+    pub struck: Option<shared::combat::Struck>,
 }
 
 /// How many action ticks this much energy takes to come back, at this speed.

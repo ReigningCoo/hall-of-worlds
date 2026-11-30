@@ -31,13 +31,15 @@ Every hit has a damage type (cut, stab or blunt) from the weapon's split, a hit 
 - As built (Claude's first guesses, `docs/context/shared/hit_location.md`): places from the layout's geometry (heights in mm, sizes as side areas): a person's head, face, neck, shoulders, upper arms, forearms, hands, chest, belly, back, waist, thighs, knees, shins, feet; beasts' breast, flanks (a bird's wings), back, belly, rump, fore and hind legs in three, tail; a spider's legs whole; a taur both. Damage ×1.5 head and neck to ×0.4 tail. Armour by place, and along a person's arms and legs by stretch (a vambrace guards the forearm, not the upper arm; one side's piece not the other side), front-only breasts not the back.
 - Reach as built: the plain band shoulder ± (arm + weapon); bending to the hips − (arm + weapon) and lunging 150 mm higher or 20 units further count as lunges; within 40 units of the reach's end only hands, forearms, lower legs, feet and tails. Sectors 60° either side of ahead or behind; flanks hide the far side's limbs. The natural zone (for PR 5): no lunge, and the part's middle between the attacker's hips less a quarter arm and its crown plus half an arm.
 
-## Hits on the server (PR 4)
+## Hits on the server (PR 4, built: `shared::combat`'s `aim.rs`, `landing.rs`, `struck.rs`; the server's blows; `cargo xtask fight`)
 
 - Weapon skill against the defender's Defence skill decides both:
   - Location: from size-weighted random towards the most vulnerable reachable, but the best at most about ⅓ even for masters.
   - Type: from random by the split (0%) to the most harmful for that location (100%).
 - Harm passes through the layers; the location is sent with the hit; `cargo xtask fight` updated.
 - Spells hit the whole body. Ranged weapons (later) are locational.
+- As built (Claude's first guesses, `docs/context/shared/combat.md`): aim per mille = weapon (or Kick) skill % × 10 × 100 ÷ (100 + Defence %): a master on a novice 1000, equal masters 500, a novice (and mobs, with no skills yet) 0. Places: size shares at no aim; at full aim the most vulnerable (damage × what its armour lets through on average) gets ⅓ (`BEST_MOST` 333, or its size if bigger), the rest by size × vulnerability; between, mixed by aim. Type: the split at no aim, the type getting most through that place's armour at full aim. Then the place's multiplier and its layers. The defender's armour works by their attributes with every bonus. Kicks land as bare hands until PR 6. Mobs keep what they were made wearing (`Mob::worn`). `Landed::Hit` and `Harmed` carry `Struck { part, side, damage }` (protocol 184), `None` for spells. The weapon skill each blow already practises is what aims; nothing else was added.
+- `cargo xtask fight` (2026-11-30, 1000 fights, a step apart face to face, a Common torso piece): untrained in no armour, fists 22.6 s, dagger 19.3, sword 19.2, polearm 18.7, sword and dagger 23.5 (mastered 15.5); in steel plate 23.6, 20.5, 20.2, 18.7, 24.2 (16.3); all skills 100% bare 16.4 to 16.7 (two weapons 13.2), in plate 15.9 to 17.5 (13.8). Before places (PR 3) fists 20, weapons 15 to 16, a master of two 13: the places' multipliers average under 1 (limbs are large), so fights run about a fifth longer; a first guess to tune by playing.
 
 ## Out of position (PR 5, needs PR 4)
 

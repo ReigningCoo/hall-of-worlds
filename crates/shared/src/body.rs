@@ -49,7 +49,7 @@ pub use rings::{HEAD_RINGS, RINGS, Ring};
 pub use taurs::{TAURS, Taur};
 
 /// Which side of the body, as its owner sees it: left is towards the picture's right.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Side {
     Left,
     Right,

@@ -26,7 +26,7 @@ fn harmed(answers: &[ServerMessage]) -> Vec<(Id, u16)> {
     answers
         .iter()
         .filter_map(|answer| match answer {
-            ServerMessage::Harmed { id, left } => Some((*id, *left)),
+            ServerMessage::Harmed { id, left, .. } => Some((*id, *left)),
             _ => None,
         })
         .collect()
@@ -44,18 +44,21 @@ fn onlookers_are_told_who_was_harmed_unless_they_struck_or_took_the_blow() {
             id: mob,
             left: 700,
             told: someone_else,
+            struck: None,
         },
         // Struck by this player, who knows from `AbilityLanded`.
         Harm {
             id: mob,
             left: 600,
             told: me,
+            struck: None,
         },
         // Out of sight.
         Harm {
             id: Id::for_test(2),
             left: 500,
             told: someone_else,
+            struck: None,
         },
     ];
     let answers = test.send(&[]);

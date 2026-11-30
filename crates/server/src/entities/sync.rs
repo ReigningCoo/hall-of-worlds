@@ -170,6 +170,7 @@ fn tell_harmed(client: &mut Client, harmed: &[Harm]) {
             client.link.send(&ServerMessage::Harmed {
                 id: harm.id,
                 left: harm.left,
+                struck: harm.struck,
             });
         }
     }

@@ -90,6 +90,7 @@ pub(super) fn land_kick(
         fighter: client.fighter(),
         swing,
         kicked: Some(free),
+        body: client.body(world),
     };
     let Some(hit) = hit_mob(world, place, target, striker, tick) else {
         return true;
@@ -105,6 +106,7 @@ pub(super) fn land_kick(
             landed: Landed::Hit {
                 harm: hit.harm,
                 left: hit.left,
+                struck: hit.struck,
             },
         })
 }

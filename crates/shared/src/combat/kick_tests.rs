@@ -19,6 +19,7 @@ fn a_kick_is_slower_than_two_punches_and_weaker_than_one() {
             off: None,
         },
         guard: Guard::NONE,
+        worn: &[],
     };
     let punch = fighter.swing(0);
     let kick = fighter.kick();
@@ -27,9 +28,9 @@ fn a_kick_is_slower_than_two_punches_and_weaker_than_one() {
     assert!(kick_skill().is_some());
     for seed in 0..50 {
         let luck = || Seed::new(seed).rng();
-        let blow = fighter.harm(&punch, &fighter, &mut luck()).0;
-        let shoved = fighter.kick_harm(&fighter, true, &mut luck()).0;
-        let held = fighter.kick_harm(&fighter, false, &mut luck()).0;
+        let blow = fighter.harm(&punch, &fighter, None, &mut luck()).harm.0;
+        let shoved = fighter.kick_harm(&fighter, true, None, &mut luck()).harm.0;
+        let held = fighter.kick_harm(&fighter, false, None, &mut luck()).harm.0;
         assert!(held < blow, "seed {seed}: {held} against {blow}");
         assert!(shoved * 2 <= held + 1 && held <= shoved * 2 + 1);
         // Against a thing it does more than a punch would.

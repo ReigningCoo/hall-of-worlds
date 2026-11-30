@@ -26,6 +26,8 @@ pub(crate) struct MobHit {
     pub left: u16,
     /// What kind of creature it is.
     pub kind: CreatureKind,
+    /// Where the blow struck, as the harmer said.
+    pub struck: Option<shared::combat::Struck>,
 }
 
 /// Who harmed a mob, a player or another mob: who, where they stand, and what
@@ -37,6 +39,8 @@ pub(crate) struct Harmer {
     pub kind: CreatureKind,
     /// A mob's race and band (mob behaviour plan PR 4); `None` for a player.
     pub member: Option<Member>,
+    /// Where its blow struck (`None` for spells), for those who see it.
+    pub struck: Option<shared::combat::Struck>,
 }
 
 /// A mob on `place` (whose own level is `here_index`) takes `harm` from a
@@ -70,6 +74,7 @@ pub(crate) fn harm_mob(
             id: mob,
             left,
             told: by.id,
+            struck: by.struck,
         });
     }
     // A player's entity id is their character's; a mob is remembered by its
@@ -110,5 +115,10 @@ pub(crate) fn harm_mob(
     if dead {
         bury(world, place, here_index, mob, !eaten);
     }
-    Some(MobHit { harm, left, kind })
+    Some(MobHit {
+        harm,
+        left,
+        kind,
+        struck: by.struck,
+    })
 }

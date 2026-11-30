@@ -228,13 +228,13 @@ pub enum ServerMessage {
     /// The player was killed: on the world map at full Health now. `permanent`
     /// on Ironman: the character is deleted, `Characters` following.
     Killed { permanent: bool },
-    /// Someone in sight was harmed by a blow the player neither struck nor took
-    /// (`AbilityLanded` tells those): `left` per mille of their Health.
-    Harmed { id: Id, left: u16 },
+    /// Someone in sight harmed by a blow the player neither struck nor took
+    /// (`AbilityLanded` tells those): `left` per mille, `struck` where (spells `None`).
+    #[rustfmt::skip]
+    Harmed { id: Id, left: u16, struck: Option<crate::combat::Struck> },
     /// A tree in sight at `(x, y)` was chopped at: `done` per mille felled.
     TreeChopped { x: i64, y: i64, done: u16 },
-    /// Developer tools: what the server knows of a mob, as lines to show
-    /// (`DevMobTool::Inspect`).
+    /// Developer tools: what the server knows of a mob, as lines (`DevMobTool::Inspect`).
     DevMobInfo { mob: Id, lines: Vec<String> },
     /// Developer tools: the hidden alignment, after `ClientMessage::DevAlignment` alone.
     DevAlignment(Alignment),

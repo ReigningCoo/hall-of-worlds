@@ -6,7 +6,7 @@ use crate::creature::Location;
 
 /// A kind of place on a body a blow can land. Limbs on both sides are told apart
 /// by `HitPart::side`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum PartKind {
     /// The skull; on a beast the head but its face.
     Head,

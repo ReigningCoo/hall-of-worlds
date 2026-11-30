@@ -87,12 +87,9 @@ fn blows_land_between_half_and_half_again_mostly_near_the_middle() {
 }
 
 #[test]
-fn equals_take_half_and_armour_halves_at_its_half_point() {
+fn equals_take_half() {
     assert_eq!(past_defence(1000, 50, 50), 500);
     assert_eq!(past_defence(1000, 10, 90), 100);
-    assert_eq!(through_armour(1000, 0), 1000);
-    assert_eq!(through_armour(1000, ARMOUR_HALF), 500);
-    assert!(through_armour(1000, 10_000) > 0);
 }
 
 #[test]
@@ -112,7 +109,6 @@ fn a_whole_blow_between_equals() {
         hand: 1000,
         attack: 7,
         defence: 7,
-        armour: 0,
     };
     assert_eq!(blow.harm(), crate::vitals::Points(500));
 }
@@ -221,6 +217,7 @@ fn a_fighter_swings_and_practises_its_own_skills() {
             off: None,
         },
         guard: Guard::NONE,
+        worn: &[],
     };
     let swing = unarmed.swing(0);
     assert_eq!(swing.cost, UNARMED_COST);

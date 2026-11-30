@@ -43,6 +43,7 @@ pub(super) fn harm_targets(
             .map_or((0, 0), |visit| visit.position()),
         kind: client.inventory.creature,
         member: None,
+        struck: None,
     };
     let mut changed = false;
     for &index in targets {
@@ -99,6 +100,7 @@ fn harm_player(
             id: me,
             left,
             told: me,
+            struck: None,
         });
     }
     client.unsaved = true;
@@ -112,6 +114,10 @@ fn tell_harmed(caster: &mut Client, target: Option<Id>, harm: Points, left: u16)
     caster.link.send(&ServerMessage::AbilityLanded {
         who: None,
         target,
-        landed: Landed::Hit { harm, left },
+        landed: Landed::Hit {
+            harm,
+            left,
+            struck: None,
+        },
     });
 }

@@ -2,6 +2,7 @@
 
 use bevy::prelude::*;
 use shared::bonus::{Cancel, Source};
+use shared::combat::Struck;
 use shared::creature::CreatureKind;
 use shared::protocol::ServerMessage;
 use shared::vitals::{Points, Vital};
@@ -16,7 +17,7 @@ use crate::combat::{Harm, health_left};
 pub(super) fn struck(
     client: &mut Client,
     world: &mut ServerWorld,
-    harm: Points,
+    (harm, at): (Points, Option<Struck>),
     foe: CreatureKind,
     tick: u64,
 ) -> u16 {
@@ -35,6 +36,7 @@ pub(super) fn struck(
             id: me,
             left,
             told: me,
+            struck: at,
         });
     }
     if client.sheet.vitals.at(Vital::Health, limits, tick) == Points::ZERO {
