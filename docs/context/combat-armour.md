@@ -22,12 +22,14 @@ Every hit has a damage type (cut, stab or blunt) from the weapon's split, a hit 
 - The armour popup shows its figures per type and its coverage.
 - As built (Claude's first guesses, `docs/context/shared/protection.md`): materials from 3% (grass) to 25% (adamantine), steel 20%, iron 16.5%, hardened leather 15%, linen 13%; quality Poor 0, Common 5%, 4% more a step, Artifact 25%. Profiles per mille of that, cut/stab/blunt: plate 1000/950/800, mail 900/450/350, padding 500/450/750, leather 650/500/500, and the rest between. Cover: limbs measured from their spans (one side half, open behind ¾), a breast without a back 60%, helmets by face (open 65% to closed 98%), waist pieces by shape (front only 60%). Each worn item is one check at its own layer; clothes give nothing yet. The popup: "Cut −25%, Stab −24%, Blunt −20%" and "Covers Torso 100%", or a line per place for a set made differently in places; the item's own figures, with "Working at N%" warning when less.
 
-## Hit locations (PR 3)
+## Hit locations (PR 3, built: `shared::hit_location`; `shared::protection`'s `spread.rs`, `guards_on`)
 
 - From `shared::body` layouts (people and beasts; left and right limbs), with chances by size and damage multipliers, and the armour location each maps to.
 - Reachable by height: shoulder + arm + weapon + the ground's difference, with a small lunge allowance.
 - By range: near parts only at the edge of reach.
 - By facing: no rear leg from the front, no face from behind.
+- As built (Claude's first guesses, `docs/context/shared/hit_location.md`): places from the layout's geometry (heights in mm, sizes as side areas): a person's head, face, neck, shoulders, upper arms, forearms, hands, chest, belly, back, waist, thighs, knees, shins, feet; beasts' breast, flanks (a bird's wings), back, belly, rump, fore and hind legs in three, tail; a spider's legs whole; a taur both. Damage ×1.5 head and neck to ×0.4 tail. Armour by place, and along a person's arms and legs by stretch (a vambrace guards the forearm, not the upper arm; one side's piece not the other side), front-only breasts not the back.
+- Reach as built: the plain band shoulder ± (arm + weapon); bending to the hips − (arm + weapon) and lunging 150 mm higher or 20 units further count as lunges; within 40 units of the reach's end only hands, forearms, lower legs, feet and tails. Sectors 60° either side of ahead or behind; flanks hide the far side's limbs. The natural zone (for PR 5): no lunge, and the part's middle between the attacker's hips less a quarter arm and its crown plus half an arm.
 
 ## Hits on the server (PR 4)
 

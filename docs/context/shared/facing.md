@@ -20,6 +20,7 @@ Which way creatures face, and the field of view that goes with it (owner, 2026-1
 
 ## Used by
 
+- `hit_location` (`Heading`: which side a blow comes from, `Sector`).
 - `shared::dungeon` (`Sight::add_view_in`, `add_glimpses_in`), `protocol` (`EntityLook::heading`, `ClientMessage::Face`, `ServerMessage::Turned`), `server` (players' and mobs' headings, sight, noticing, Observation practice), `shared::potion` (`water_faced`) and `shared::woodcutting` (`tree_faced`) by `faced_cell`, client `common` (`Facing`, `PlayerField`, `PlayerCone`), `player`, `entities`, `view3d`, `dungeon_map`, `character`.
 
 ## Notes

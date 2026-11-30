@@ -54,6 +54,7 @@ Where things are on a standing body, in millimetres: the frame every worn thing'
 
 ## Used by
 
+- `hit_location` (`Layout`: every body's places a blow can land on, and an attacker's reach).
 - client `item_art` (the body's model), `debug_menu` (Item Pictures). Armour pieces will be built on it.
 
 ## Notes

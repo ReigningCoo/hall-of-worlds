@@ -55,6 +55,7 @@ pub mod gender;
 pub mod ground;
 pub mod hall;
 pub mod herb;
+pub mod hit_location;
 pub mod id;
 pub mod inn;
 pub mod item;

@@ -17,6 +17,10 @@ use crate::item_form::ItemForm;
 /// All of a place.
 pub const FULL_COVER: u32 = 1000;
 
+/// A piece over the front only (a breast without a back, a front-only waist
+/// piece) covers this much of its place.
+pub(super) const FRONT_ONLY: u32 = 600;
+
 /// How much of `location` a piece of this form covers: none where it isn't.
 pub(super) fn form_cover(form: &ItemForm, location: Location) -> u32 {
     use Location as L;
@@ -66,7 +70,7 @@ fn torso(form: &TorsoForm) -> u32 {
     } else if form.back {
         FULL_COVER
     } else {
-        600
+        FRONT_ONLY
     }
 }
 
@@ -114,7 +118,7 @@ fn waist(form: &WaistForm) -> u32 {
         WaistPiece::Pteruges => 650,
         WaistPiece::Girdle => 400,
     };
-    let front = if form.front { 600 } else { FULL_COVER };
+    let front = if form.front { FRONT_ONLY } else { FULL_COVER };
     let opening = match form.opening {
         Opening::Closed => FULL_COVER,
         Opening::Sides | Opening::FrontAndBack => 850,

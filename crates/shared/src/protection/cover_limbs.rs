@@ -10,7 +10,7 @@ use crate::creature::CreatureKind;
 
 /// Pieces open behind (strapped, or over the front and outside) cover this much
 /// of what they reach over.
-const OPEN_BEHIND: u32 = 750;
+pub(super) const OPEN_BEHIND: u32 = 750;
 
 /// The share of the arms: its reach against a whole arm harness's, on one arm
 /// or both.

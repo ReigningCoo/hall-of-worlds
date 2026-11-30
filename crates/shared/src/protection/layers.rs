@@ -3,10 +3,11 @@
 //! reduction off, or is missed and the blow goes on to the next. So layers add
 //! up, and a bare patch lets a blow through to the skin.
 
-use super::made::pieces;
+use super::made::{Piece, pieces};
 use super::reduction::Reduction;
 use crate::combat::DamageType;
 use crate::creature::{Layer, Location};
+use crate::hit_location::HitPart;
 use crate::item::Item;
 use crate::requirement::{effectiveness, item_requirements};
 use crate::rng::Rng;
@@ -25,6 +26,24 @@ pub struct Guard {
 /// reduction is times its "Working at N%" for a wearer with `attributes` (their
 /// own with effects, as `requirement::effectiveness` takes them).
 pub fn guards_at(worn: &[Item], location: Location, attributes: &Attributes) -> Vec<Guard> {
+    guards_where(worn, location, attributes, |piece| piece.cover)
+}
+
+/// The armour over one part of a body (`hit_location`), outermost first: as
+/// `guards_at` its place, each covering as much of the part as it lies over
+/// (`Piece::cover_of`: a vambrace all of the forearm, none of the upper arm).
+pub fn guards_on(worn: &[Item], part: &HitPart, attributes: &Attributes) -> Vec<Guard> {
+    guards_where(worn, part.location(), attributes, |piece| {
+        piece.cover_of(part)
+    })
+}
+
+fn guards_where(
+    worn: &[Item],
+    location: Location,
+    attributes: &Attributes,
+    cover: impl Fn(&Piece) -> u32,
+) -> Vec<Guard> {
     let mut guards: Vec<Guard> = Vec::new();
     for item in worn {
         let Some(layer) = item.kind.def().wear.map(|wear| wear.layer) else {
@@ -33,10 +52,14 @@ pub fn guards_at(worn: &[Item], location: Location, attributes: &Attributes) -> 
         let working = effectiveness(&item_requirements(item), attributes);
         for piece in pieces(item).into_iter().filter(|p| p.location == location) {
             let reduction = Reduction::of(piece.construction, piece.material, item.quality);
+            let cover = cover(&piece);
+            if cover == 0 {
+                continue;
+            }
             guards.push(Guard {
                 layer,
                 reduction: reduction.scaled(working),
-                cover: piece.cover,
+                cover,
             });
         }
     }

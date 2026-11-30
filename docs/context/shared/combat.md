@@ -42,6 +42,7 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 
 ## Used by
 
+- `hit_location` (`Body`, `Weapon`, `distance`, `reach_between`, `MM_PER_UNIT`: where a blow can land).
 - `magic` (`Body`, `within`, `skill_percent`), `xtask` (`fight`), `server` (`combat.rs`, `connections/combat.rs`, `entities/fight.rs`), client `abilities` (reach, for automatic use), client `item_popup` (`ideal_damage`, `Split`). Bodies come from the server's `Population::relief` and the client's `DrawnGround`.
 
 ## Notes
