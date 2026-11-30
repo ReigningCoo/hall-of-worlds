@@ -78,6 +78,26 @@ impl MobSpells {
         self.attributes.as_ref()
     }
 
+    /// Lays `effect` on it in place of one from the same source (entangling,
+    /// `entangle.rs`).
+    pub(super) fn lay(&mut self, effect: Effect) {
+        self.effects.retain(|old| old.source != effect.source);
+        self.effects.push(effect);
+    }
+
+    /// Takes away the effect from `source`: whether there was one.
+    pub(super) fn take_off(&mut self, source: Source) -> bool {
+        let before = self.effects.len();
+        self.effects.retain(|old| old.source != source);
+        self.effects.len() != before
+    }
+
+    /// Whether an effect from `source` lies on it.
+    #[cfg(test)]
+    pub(super) fn is_under(&self, source: Source) -> bool {
+        self.effects.iter().any(|e| e.source == source)
+    }
+
     /// Whether a spell's `part` lies on it.
     pub(crate) fn has(&self, part: shared::spell::Part) -> bool {
         (self.effects.iter()).any(|e| e.source == Source::Spell(part))
@@ -166,7 +186,7 @@ pub(crate) fn lay_on_mob(
 
 impl Mob {
     /// Works out what its spells do again at `tick`, its pace too.
-    fn refresh_spells(&mut self, tick: u64) {
+    pub(super) fn refresh_spells(&mut self, tick: u64) {
         self.spells.refresh(tick, &self.attributes);
         self.repace(tick);
     }
@@ -215,7 +235,7 @@ pub(crate) fn poison_mobs(world: &mut ServerWorld, tick: u64) {
     }
 }
 
-fn find(world: &mut ServerWorld, place: (SiteId, u32), mob: Id) -> Option<&mut Mob> {
+pub(super) fn find(world: &mut ServerWorld, place: (SiteId, u32), mob: Id) -> Option<&mut Mob> {
     let population = world.populations.0.get_mut(&place)?;
     population.mobs.iter_mut().find(|one| one.id == mob)
 }

@@ -4,7 +4,7 @@
 //! the weapon's quality, the ammunition's head and damage; its split; the
 //! skill aiming it; a fire arrow's fire.
 
-use super::{AmmoForm, HeldLauncher, Launch, launch};
+use super::{AmmoForm, Family, HeldLauncher, Launch, launch};
 use crate::combat::{Shot, quality_factor};
 use crate::skill::SkillId;
 
@@ -20,8 +20,8 @@ pub struct Loosed {
 }
 
 /// `held` shooting `ammo` (or throwing itself, with none), by someone of
-/// `strength`. `None` when it harms nobody (a net, a lasso) or shoots
-/// ammunition and has none.
+/// `strength`. `None` when it shoots ammunition and has none. A net or a
+/// lasso harms nobody: it catches (PR 7, `Entangler`).
 pub fn loose(held: &HeldLauncher, ammo: Option<&AmmoForm>, strength: u16) -> Option<Loosed> {
     let skill: Option<SkillId> = held.skill();
     let quality = quality_factor(held.quality());
@@ -43,10 +43,15 @@ pub fn loose(held: &HeldLauncher, ammo: Option<&AmmoForm>, strength: u16) -> Opt
     }
     let split = held.launcher.thrown_split()?;
     let launch = launch(held, strength, held.item.total_weight());
+    let catches = matches!(held.family(), Family::Net | Family::Lasso);
     Some(Loosed {
         launch,
         shot: Shot {
-            harm: launch.harm() * quality / 1000,
+            harm: if catches {
+                0
+            } else {
+                launch.harm() * quality / 1000
+            },
             split,
             skill,
             fire: 0,

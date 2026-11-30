@@ -19,6 +19,7 @@ pub(crate) fn take_shots(
                 shots.launch(*id, *flight, (**item).clone(), now);
             }
             ServerMessage::Shot(ShotNews::Landed { id, .. }) => shots.land(*id),
+            ServerMessage::Shot(ShotNews::Holds { id, on }) => shots.hold(*id, *on),
             ServerMessage::Welcome { .. }
             | ServerMessage::EnterLevel { .. }
             | ServerMessage::EnterHall { .. }

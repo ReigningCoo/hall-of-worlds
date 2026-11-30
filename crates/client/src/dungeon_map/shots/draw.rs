@@ -1,7 +1,8 @@
 //! Each shot flying put where it is now: point first along its heading at
 //! the height it left at, a thrown thing (anything not ammunition) turning
 //! end over end, dropping to the ground over the last part of a flight that
-//! ends on the floor. Spawned and taken away as shots come and go.
+//! ends on the floor; a net or lasso holding someone lying over them
+//! (`held.rs`). Spawned and taken away as shots come and go.
 
 use std::collections::HashMap;
 use std::f32::consts::TAU;
@@ -15,6 +16,7 @@ use shared::spot::{CELL_SPAN, Spot};
 
 use super::super::herbs::HerbMaterials;
 use super::super::{CELL_SIZE, DungeonScene};
+use super::held::{Creatures, placed_on};
 use super::models::ShotModels;
 use crate::common::{DrawnGround, InFlight, Shots};
 
@@ -31,7 +33,7 @@ const SPIN: f32 = 2.5;
 pub(crate) struct DrawnShots(HashMap<ShotId, Entity>);
 
 /// `spot`'s place on the drawn ground, in world units.
-fn ground_at(ground: &DrawnGround, spot: Spot) -> Vec3 {
+pub(super) fn ground_at(ground: &DrawnGround, spot: Spot) -> Vec3 {
     let span = CELL_SPAN as f32;
     let (x, y) = (spot.x as f32 / span, spot.y as f32 / span);
     Vec3::new(x, ground.drawn_between(x, y), y) * CELL_SIZE
@@ -77,18 +79,23 @@ pub(crate) fn draw_shots(
     (mut models, mut meshes): (ResMut<ShotModels>, ResMut<Assets<Mesh>>),
     mut drawn: ResMut<DrawnShots>,
     mut places: Query<&mut Transform>,
+    creatures: Creatures,
 ) {
     if shots.is_empty() && drawn.0.is_empty() {
         return;
     }
     let now = time.elapsed_secs_f64();
     let mut keep = HashMap::with_capacity(drawn.0.len());
-    for (id, shot) in shots.iter() {
-        let place = placed(shot, &ground, now);
+    let flying = (shots.iter()).map(|(id, shot)| (id, &shot.item, placed(shot, &ground, now)));
+    let held = (shots.held()).filter_map(|(id, held)| {
+        let at = creatures.at(held.on)?;
+        Some((id, &held.item, placed_on(at, &ground)))
+    });
+    for (id, item, place) in flying.chain(held) {
         let entity = match drawn.0.remove(id) {
             Some(entity) => entity,
             None => {
-                let Some(model) = models.get(&shot.item, &mut meshes) else {
+                let Some(model) = models.get(item, &mut meshes) else {
                     continue;
                 };
                 let mut spawned = commands.spawn((place, Visibility::default()));

@@ -1,5 +1,6 @@
 //! Being held still: collapsing drunk (`shared::alcohol::Stage::Collapsed`)
-//! or paralysed by a spell's Earth (`shared::spell::PARALYSED`). The server
+//! or paralysed by a spell's Earth (`shared::spell::PARALYSED`), or caught
+//! by bolas, a net or a lasso (`shared::ranged::Tangle::holds`). The server
 //! spends the energy it lasts, so the player can't act until it is over; this
 //! spends the same here, so nothing is tried meanwhile.
 
@@ -13,10 +14,11 @@ use crate::common::{PlayerSpeed, SpentEnergy};
 
 /// Whether an effect holds its bearer still.
 fn holds(effect: &Effect) -> bool {
-    matches!(
-        effect.source,
-        Source::Alcohol(Stage::Collapsed) | Source::Spell(PARALYSED)
-    )
+    match effect.source {
+        Source::Alcohol(Stage::Collapsed) | Source::Spell(PARALYSED) => true,
+        Source::Entangled(tangle) => tangle.holds(),
+        _ => false,
+    }
 }
 
 /// When the sheet first shows an effect holding the player still (by its

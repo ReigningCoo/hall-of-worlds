@@ -100,7 +100,8 @@ fn a_blowgun_dart_harms_little_and_a_net_none() {
     let puff = loose(&held(&blowgun), Some(&dart), 100).expect("shot");
     assert!(puff.shot.harm < 1000, "{}", puff.shot.harm);
     let net = design(Design::ThrowingNet);
-    assert!(loose(&held(&net), None, 100).is_none());
+    let cast = loose(&held(&net), None, 100).expect("thrown");
+    assert_eq!(cast.shot.harm, 0, "a net catches, never harms");
     let club = design(Design::Knobkerrie);
     let thrown = loose(&held(&club), None, 100).expect("thrown");
     assert!(thrown.shot.harm > 1000 && thrown.launch.range() > 240);

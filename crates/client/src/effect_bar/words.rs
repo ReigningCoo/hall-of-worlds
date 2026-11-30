@@ -83,6 +83,10 @@ pub(super) fn name(source: Source, known: &FungusKnowledge, lang: &Lang) -> Stri
             let args = Args::new().text("part", part.key());
             lang.render("effect-spell", &args)
         }
+        Source::Entangled(tangle) => {
+            let args = Args::new().text("tangle", tangle.key());
+            lang.render("effect-tangle", &args)
+        }
     };
     written(words)
 }
@@ -125,6 +129,13 @@ pub(super) fn bonus_lines(effect: &Effect, lang: &Lang) -> Vec<String> {
         if !does.is_empty() {
             lines.push(does);
         }
+    }
+    // Being caught: what it does, as only a slowing has a bonus.
+    if let Source::Entangled(tangle) = effect.source
+        && tangle.holds()
+    {
+        let args = Args::new().text("tangle", tangle.key());
+        lines.push(written(lang.render("effect-tangle-does", &args)));
     }
     lines
 }

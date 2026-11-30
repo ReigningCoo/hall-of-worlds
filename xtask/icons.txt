@@ -215,3 +215,6 @@ lorc/broken-shield
 delapouite/speaker
 delapouite/speaker-off
 delapouite/token
+delapouite/hunting-bolas
+lorc/fishing-net
+delapouite/lasso

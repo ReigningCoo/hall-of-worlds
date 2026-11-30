@@ -39,6 +39,7 @@ mod dev_mob;
 mod doing;
 mod doors;
 mod doubling_back;
+mod entangle;
 mod escortee;
 mod facing;
 #[cfg(test)]
@@ -93,11 +94,14 @@ pub(crate) use dev_mob::dev_mobs;
 pub use doing::Doing;
 pub(crate) use doors::{MobDoors, Opened};
 use doubling_back::Pacing;
+#[cfg(test)]
+pub(crate) use entangle::is_tangled;
+pub(crate) use entangle::{entangle_mob, free_mob, held_mob};
 pub(crate) use escortee::{Escortee, escortee_mob, escortee_worn};
 pub(crate) use fight::{MobBlow, Striker, hit_mob};
 use gear::dressed;
 pub(super) use gear::{give, give_within, kill};
-pub(crate) use harmed::{Harmer, harm_mob};
+pub(crate) use harmed::{Harmer, MobHit, harm_mob};
 use harmed_by::HarmedBy;
 pub(crate) use harmed_by::Kill;
 pub(crate) use heal::{heal_mob, mobs_for_spell};

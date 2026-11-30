@@ -7,8 +7,13 @@
 //! (`ranged::deviate`), and flies a stretch every tick (`shoot/fly.rs`) as a
 //! spell's missiles do, until it meets someone, a wall or the floor
 //! (`shoot/stop.rs`). Every player on the level is told (`ShotNews`).
+//! PR 7: a boomerang meeting nobody comes back to be caught, and nets,
+//! lassos and harpoons are pulled back on their lines (`shoot/back.rs`);
+//! bolas trip or slow a mob, and nets and lassos hold it (`shoot/hold.rs`).
 
+mod back;
 mod fly;
+mod hold;
 mod loose;
 mod stop;
 
@@ -32,10 +37,12 @@ pub(in crate::connections) use fly::fly_due;
 pub(in crate::connections) use fly::fly_shots;
 pub(super) use loose::land_shot;
 
-/// A player's shots and throws still in flight.
+/// A player's shots and throws still in flight, and nets and lassos holding
+/// someone.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Shooting {
     flying: Vec<InFlight>,
+    holds: Vec<hold::Hold>,
     /// Shots loosed so far, numbering the next (`ShotId`).
     shots: u32,
 }
@@ -61,6 +68,17 @@ struct InFlight {
     /// Whether the level has been told it is flying (once every client has
     /// had its turn, `fly_shots`).
     told: bool,
+    /// Out from its thrower, or coming back to them.
+    way: Way,
+}
+
+/// Which way a flight goes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Way {
+    /// Out, meeting whoever is in its way.
+    Out,
+    /// Back to its thrower (a boomerang, a line pulled in), meeting nobody.
+    Back,
 }
 
 impl Client {
@@ -133,5 +151,7 @@ pub(super) fn start_shot(
     (stayed, cost)
 }
 
+#[cfg(test)]
+mod catch_tests;
 #[cfg(test)]
 mod tests;
