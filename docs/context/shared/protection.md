@@ -6,21 +6,23 @@ What armour does against blows (weapon damage and armour plan PR 2, `docs/contex
 
 - `crates/shared/src/protection.rs`: the module list, re-exports. Tests.
 - `protection/reduction.rs`: `Reduction { cut, stab, blunt }` per mille (`of(construction, material, quality)`, `of_type`, `scaled`, `NONE`), `material_share`, `quality_share`, `profile`, `MATERIAL_MOST`, `QUALITY_MOST`.
-- `protection/made.rs`: `Piece { location, construction, material, cover }`, `pieces(item)` (a set's places by its own pieces; formless kinds taken as padding, mail or steel plate).
+- `protection/made.rs`: `Piece { location, construction, material, cover, spread }`, `Piece::cover_of(part)`, `pieces(item)` (a set's places by its own pieces; formless kinds taken as padding, mail or steel plate).
 - `protection/cover.rs`: `FULL_COVER`, `form_cover(form, location)`: each location's pieces by their shape.
-- `protection/cover_limbs.rs`: arms' and legs' cover measured from `Reach::span` and `Cover::span` on a person's frame, by sides, less when open behind.
-- `protection/layers.rs`: `Guard { layer, reduction, cover }`, `guards_at(worn, location, attributes)`, `through(guards, type, harm, rng)`, `expected_through`.
+- `protection/cover_limbs.rs`: arms' and legs' cover measured from `Reach::span` and `Cover::span` on a person's frame, by sides, less when open behind (`OPEN_BEHIND`).
+- `protection/spread.rs`: `Spread` (Even, Front, `Limb { along, sides, round }`) and `form_spread`: where on its place a piece lies, for a blow on one part (`hit_location`). Tests in `spread_tests.rs`.
+- `protection/layers.rs`: `Guard { layer, reduction, cover }`, `guards_at(worn, location, attributes)`, `guards_on(worn, part, attributes)`, `through(guards, type, harm, rng)`, `expected_through`.
 
 ## Public API
 
 - `Reduction::of`: (material share up to 25% + quality share up to 25%) × the construction's `profile` per type, per mille, so never over 50%. `scaled(factor)`: × a per mille factor (`requirement::effectiveness`, "Working at N%").
 - `pieces(item)`: every place an armour item guards with its make there and cover per mille, none for what is not armour (`ItemCategory::Armour`) or places it leaves bare.
 - `guards_at(worn, location, attributes)`: the armour over a place, outermost layer first (`Layer` Over, Outer, Middle, Skin), each reduction scaled by how well it works for the wearer's attributes (their own with effects).
+- `guards_on(worn, part, attributes)`: the same over one `hit_location::HitPart`, each piece's cover of that part (`Piece::cover_of`): an arm or leg piece by how much of the part's stretch it reaches over (on its sides, `round` when open behind: a vambrace all of the forearm but by the elbow, none of the upper arm), a front-only piece (a breast without a back, a front-only waist piece) all of a front part and none of a rear one, anything else its share of the place.
 - `through`: each guard met by a roll under its cover takes its share off; missed, the blow goes on. `expected_through`: the average, for showing and tests.
 
 ## Depends on
 
-- `armour` (forms and their parts), `combat` (`DamageType`), `creature` (`Layer`, `Location`, `CreatureKind`), `body` (`Frame`), `item` (`Item`, `ItemKind`, `ItemCategory`, `Quality`), `item_form`, `material`, `requirement` (`effectiveness`, `item_requirements`), `rng`, `sheet` (`Attributes`).
+- `armour` (forms and their parts), `hit_location` (`HitPart`, `Along`, `Facing`), `combat` (`DamageType`), `creature` (`Layer`, `Location`, `CreatureKind`), `body` (`Frame`), `item` (`Item`, `ItemKind`, `ItemCategory`, `Quality`), `item_form`, `material`, `requirement` (`effectiveness`, `item_requirements`), `rng`, `sheet` (`Attributes`).
 
 ## Used by
 

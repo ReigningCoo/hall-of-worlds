@@ -11,13 +11,17 @@ mod cover_limbs;
 mod layers;
 mod made;
 mod reduction;
+mod spread;
 
 pub use cover::FULL_COVER;
-pub use layers::{Guard, expected_through, guards_at, through};
+pub use layers::{Guard, expected_through, guards_at, guards_on, through};
 pub use made::{Piece, pieces};
 pub use reduction::{
     MATERIAL_MOST, QUALITY_MOST, Reduction, material_share, profile, quality_share,
 };
+pub use spread::Spread;
 
+#[cfg(test)]
+mod spread_tests;
 #[cfg(test)]
 mod tests;

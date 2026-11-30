@@ -3,6 +3,7 @@
 //! mail aventail is mail).
 
 use super::cover::{FULL_COVER, form_cover};
+use super::spread::{Spread, form_spread};
 use crate::armour::Construction;
 use crate::creature::Location;
 use crate::item::{Item, ItemCategory, ItemKind};
@@ -10,13 +11,22 @@ use crate::item_form::ItemForm;
 use crate::material::Material;
 
 /// One place an armour item guards: how it is made there, of what, and how much
-/// of the place it covers, per mille (`FULL_COVER` all of it).
+/// of the place it covers, per mille (`FULL_COVER` all of it), and where on it
+/// (`Spread`), for a blow on one part of it (`Piece::cover_of`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Piece {
     pub location: Location,
     pub construction: Construction,
     pub material: Material,
     pub cover: u32,
+    pub spread: Spread,
+}
+
+impl Piece {
+    /// How much of `part` (on this piece's place) it covers, per mille.
+    pub fn cover_of(&self, part: &crate::hit_location::HitPart) -> u32 {
+        self.spread.cover_of(self.cover, part)
+    }
 }
 
 /// Every place an armour item guards, in its kind's order; nothing for what is
@@ -30,14 +40,15 @@ pub fn pieces(item: &Item) -> Vec<Piece> {
         let found = match item.form.as_ref() {
             Some(ItemForm::Set(set)) => set_part(set, location),
             Some(form) => made_of(form).map(|(construction, material)| {
-                (construction, material, form_cover(form, location))
+                let (cover, spread) = (form_cover(form, location), form_spread(form, location));
+                (construction, material, cover, spread)
             }),
             None => {
                 let (construction, material) = formless(item.kind);
-                Some((construction, material, FULL_COVER))
+                Some((construction, material, FULL_COVER, Spread::Even))
             }
         };
-        if let Some((construction, material, cover)) = found
+        if let Some((construction, material, cover, spread)) = found
             && cover > 0
         {
             list.push(Piece {
@@ -45,6 +56,7 @@ pub fn pieces(item: &Item) -> Vec<Piece> {
                 construction,
                 material,
                 cover,
+                spread,
             });
         }
     }
@@ -55,7 +67,7 @@ pub fn pieces(item: &Item) -> Vec<Piece> {
 fn set_part(
     set: &crate::armour::set::SetForm,
     location: Location,
-) -> Option<(Construction, Material, u32)> {
+) -> Option<(Construction, Material, u32, Spread)> {
     let forms = [
         Some(ItemForm::Torso(set.torso)),
         set.head.map(ItemForm::Head),
@@ -72,10 +84,11 @@ fn set_part(
         .flatten()
         .filter_map(|form| {
             let (construction, material) = made_of(form)?;
-            Some((construction, material, form_cover(form, location)))
+            let spread = form_spread(form, location);
+            Some((construction, material, form_cover(form, location), spread))
         })
-        .max_by_key(|&(_, _, cover)| cover)
-        .filter(|&(_, _, cover)| cover > 0)
+        .max_by_key(|&(_, _, cover, _)| cover)
+        .filter(|&(_, _, cover, _)| cover > 0)
 }
 
 /// How a piece's form is made and of what.
