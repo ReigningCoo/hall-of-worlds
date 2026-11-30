@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 use shared::alcohol::Stage;
 use shared::bonus::{Amount, Effect, Source, Stat};
+use shared::coating::Wound;
 use shared::ranged::Tangle;
 use shared::sheet::Sheet;
 use shared::spell::{
@@ -95,6 +96,8 @@ pub(super) fn icon_path(source: Source) -> &'static str {
             Tangle::Netted => "icons/lorc/fishing-net.png",
             Tangle::Lassoed => "icons/delapouite/lasso.png",
         },
+        Source::Coated(Wound::Draining) => "icons/lorc/dripping-blade.png",
+        Source::Coated(Wound::Weakening) => "icons/lorc/dripping-knife.png",
     }
 }
 

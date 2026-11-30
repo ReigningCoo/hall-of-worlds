@@ -4,6 +4,7 @@
 //! (`HeldObject`), which runs between `hold_items` and `aim_items`.
 
 mod aim;
+mod coat;
 mod eat;
 mod feed;
 mod let_go;

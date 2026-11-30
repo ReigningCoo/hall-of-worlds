@@ -4,6 +4,7 @@
 
 use shared::alcohol::Stage;
 use shared::bonus::{Effect, Source};
+use shared::coating::Wound;
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::fruit::{FruitTag, Fruits};
 use shared::fungus::{Fungi, FungusKnowledge, FungusTag};
@@ -87,8 +88,20 @@ pub(super) fn name(source: Source, known: &FungusKnowledge, lang: &Lang) -> Stri
             let args = Args::new().text("tangle", tangle.key());
             lang.render("effect-tangle", &args)
         }
+        Source::Coated(wound) => {
+            let args = Args::new().text("wound", wound_key(wound));
+            lang.render("effect-coated", &args)
+        }
     };
     written(words)
+}
+
+/// A coated weapon's wound's selector in `effect.ftl`.
+fn wound_key(wound: Wound) -> &'static str {
+    match wound {
+        Wound::Draining => "draining",
+        Wound::Weakening => "weakening",
+    }
 }
 
 /// A drinking stage's selector in `effect.ftl`.

@@ -6,9 +6,12 @@
 //! Paralysis is the energy it would have gained meanwhile, spent at once.
 //! PR 13: Haste and Slow change its pace (`chill.rs`), Blessing and Weakness
 //! its attributes in a fight, a Calm keeps it from being unfriendly to anyone
-//! (`feeling.rs`), and Fear sends it fleeing whoever cast it.
+//! (`feeling.rs`), and Fear sends it fleeing whoever cast it. A coated
+//! weapon's poison (ranged weapons plan PR 8, `coating::wound`) drains and
+//! weakens it the same way, as from whoever struck it.
 
 use shared::bonus::{Effect, Source, Stat, Totals};
+use shared::coating::Wound;
 use shared::combat::Guard;
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::id::Id;
@@ -93,7 +96,6 @@ impl MobSpells {
     }
 
     /// Whether an effect from `source` lies on it.
-    #[cfg(test)]
     pub(super) fn is_under(&self, source: Source) -> bool {
         self.effects.iter().any(|e| e.source == source)
     }
@@ -109,13 +111,10 @@ impl MobSpells {
         self.guard = Guard::of(&totals);
         self.resisting = totals.per_mille(Stat::Resistance);
         self.pace = totals.per_mille(Stat::Speed);
-        let blessed = self.has(BLESSED) || self.has(WEAKENED);
+        let weakened = self.is_under(Source::Coated(Wound::Weakening));
+        let blessed = self.has(BLESSED) || self.has(WEAKENED) || weakened;
         self.attributes = blessed.then(|| totals.attributes(base));
-        if !self
-            .effects
-            .iter()
-            .any(|e| e.source == Source::Spell(POISONED))
-        {
+        if !self.effects.iter().any(|e| drains(e.source)) {
             self.poisoner = None;
         }
     }
@@ -131,6 +130,15 @@ impl MobSpells {
         let harm = Points(totals.draining(Vital::Health));
         Some((harm, by, index))
     }
+}
+
+/// Whether an effect from `source` drains Health as its harmer's: a spell's
+/// poison, a coated weapon's (`coating::wound`).
+fn drains(source: Source) -> bool {
+    matches!(
+        source,
+        Source::Spell(POISONED) | Source::Coated(Wound::Draining)
+    )
 }
 
 /// What lying on a mob does nothing to: light, floating and teleporting are
@@ -164,7 +172,7 @@ pub(crate) fn lay_on_mob(
         one.energy
             .spend(tick, one.speed, u32::try_from(cost).unwrap_or(u32::MAX));
     }
-    if effect.source == Source::Spell(POISONED) {
+    if drains(effect.source) {
         one.spells.poisoner = Some((by, index));
         one.spells.next_poison = tick + SECOND;
     }

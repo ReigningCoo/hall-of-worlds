@@ -89,6 +89,10 @@ effect-tangle = { $tangle ->
     [netted] Netted
    *[lassoed] Lassoed
 }
+effect-coated = { $wound ->
+    [draining] Poisoned wound
+   *[weakening] Weakened by poison
+}
 effect-tangle-does = { $tangle ->
     [tripped] Down, held still
     [slowed] Slower

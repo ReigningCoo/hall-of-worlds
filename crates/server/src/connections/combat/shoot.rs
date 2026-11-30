@@ -154,4 +154,4 @@ pub(super) fn start_shot(
 #[cfg(test)]
 mod catch_tests;
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

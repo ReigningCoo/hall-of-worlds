@@ -76,6 +76,9 @@ pub enum Source {
     /// Caught by bolas, a net or a lasso (`ranged::Tangle`, ranged weapons
     /// plan PR 7): its own per kind, so being caught again starts it again.
     Entangled(crate::ranged::Tangle),
+    /// A coated weapon's poison in a wound (`coating::wound`, ranged weapons
+    /// plan PR 8): its own per `Wound`, so another coated hit starts it again.
+    Coated(crate::coating::Wound),
     // New sources go at the end: messages carry one by its place in this list.
 }
 

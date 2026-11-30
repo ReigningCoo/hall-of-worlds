@@ -251,6 +251,7 @@ pub(crate) fn answer(
         }
         ClientMessage::Consume { item } => client.queue(Action::Consume { item }),
         ClientMessage::Pour { from, into } => client.queue(Action::Pour { from, into }),
+        ClientMessage::Coat { paste, target } => super::combat::coat(client, paste, target),
         ClientMessage::FillLantern { lantern, bottle } => {
             client.queue(Action::FillLantern { lantern, bottle })
         }

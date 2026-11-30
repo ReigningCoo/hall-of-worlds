@@ -22,7 +22,7 @@ use crate::ids::new_id;
 
 /// A player in a castle holding `design`, with a sheaf of arrows, skilled
 /// with it; a dwarf `off` cells east (none for 0).
-pub(super) fn archer(design: Design, off: i64) -> (TestClient, Option<Id>) {
+pub(in crate::connections::combat) fn archer(design: Design, off: i64) -> (TestClient, Option<Id>) {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevEnterSite {
         kind: PoiKind::Castle,
@@ -72,7 +72,7 @@ pub(super) fn arm(test: &mut TestClient, design: Design) {
 }
 
 /// Lets ticks go by, shots flying, and what was said.
-pub(super) fn run(test: &mut TestClient, ticks: u64) -> Vec<ServerMessage> {
+pub(in crate::connections::combat) fn run(test: &mut TestClient, ticks: u64) -> Vec<ServerMessage> {
     let mut said = Vec::new();
     for _ in 0..ticks {
         test.world.action_clock.advance(1);
@@ -87,7 +87,7 @@ pub(super) fn run(test: &mut TestClient, ticks: u64) -> Vec<ServerMessage> {
     said
 }
 
-pub(super) fn shoot(target: Option<Id>) -> ClientMessage {
+pub(in crate::connections::combat) fn shoot(target: Option<Id>) -> ClientMessage {
     ClientMessage::UseAbility {
         ability: Ability::RangedAttack,
         target,
@@ -102,7 +102,7 @@ fn arrows_carried(test: &TestClient) -> u32 {
 }
 
 /// Every item lying on the ground of any level.
-pub(super) fn on_ground(test: &mut TestClient) -> Vec<Item> {
+pub(in crate::connections::combat) fn on_ground(test: &mut TestClient) -> Vec<Item> {
     let site = test.client.visit.as_ref().unwrap().ground_site();
     (test.world.site(site).levels.values())
         .flat_map(|level| level.ground.values().flatten())
