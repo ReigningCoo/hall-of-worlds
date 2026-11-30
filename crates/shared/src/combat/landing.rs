@@ -1,12 +1,13 @@
 //! Where a blow lands and what its armour leaves of it (weapon damage and armour
 //! plan PR 4): the places the attacker reaches (`hit_location`), one chosen and
 //! a damage type by aim (`aim`), the place's damage multiplier, then the armour
-//! over it layer by layer (`protection::through`).
+//! over it layer by layer, then the defender's own coat (`protection::through`,
+//! `natural_guard`).
 
 use super::aim::{aim, best_type, choose_place, choose_type};
 use super::{Fighter, Placed, Struck, Weapon, skill_percent};
 use crate::hit_location::{Approach, Reached, Striker, hit_parts, reachable, size_shares};
-use crate::protection::{guards_on, through};
+use crate::protection::{guards_on, natural_guard, through};
 use crate::rng::Rng;
 use crate::skill::SkillId;
 
@@ -18,19 +19,20 @@ pub(super) struct Landing {
 }
 
 impl Fighter<'_> {
-    /// Lands `harm` (past Defence) from `weapon`, aimed by `skill`, on
-    /// `defender`: where, how, and what is left through its armour. With no
-    /// `placed`, or nothing in reach by it, anywhere on it may be struck.
+    /// Lands `harm` (past Defence) from `weapon`, aimed by `skill`, struck
+    /// from `striker` (an arm or head, or a leg for a kick), on `defender`:
+    /// where, how, and what is left through its armour and its own coat. With
+    /// no `placed`, or nothing in reach by it, anywhere on it may be struck.
     pub(super) fn land(
         &self,
-        (weapon, skill): (&Weapon, Option<SkillId>),
+        (weapon, skill, striker): (&Weapon, Option<SkillId>, Option<Striker>),
         harm: u64,
         defender: &Fighter,
         placed: Option<&Placed>,
         rng: &mut Rng,
     ) -> Landing {
         let parts = hit_parts(defender.kind);
-        let mut reached = match (placed, Striker::of_kind(self.kind)) {
+        let mut reached = match (placed, striker) {
             (Some(placed), Some(striker)) => {
                 let approach = Approach::new(
                     striker,
@@ -62,7 +64,11 @@ impl Fighter<'_> {
         }
         let guards: Vec<_> = reached
             .iter()
-            .map(|r| guards_on(defender.worn, &r.part, defender.attributes))
+            .map(|r| {
+                let mut guards = guards_on(defender.worn, &r.part, defender.attributes);
+                guards.extend(natural_guard(defender.kind, &r.part));
+                guards
+            })
             .collect();
         let best: Vec<_> = guards.iter().map(|g| best_type(&weapon.split, g)).collect();
         let vulnerable: Vec<u64> = reached

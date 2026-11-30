@@ -66,6 +66,8 @@ pub fn blow(weapon: &Weapon, strength: u16, luck: u64) -> u64 {
         harm = harm * EDGE / 1000;
         harm = harm * quality_factor(weapon.quality) / 1000;
         harm = harm * metal_factor(weapon.metal_tier) / 1000;
+    } else {
+        harm = harm * weapon.natural_harm() / 1000;
     }
     harm * luck / 1000
 }

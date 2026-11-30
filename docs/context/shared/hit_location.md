@@ -11,7 +11,7 @@ Where on a body a blow can land (weapon damage and armour plan PR 3, `docs/conte
 - `hit_location/trunk.rs`: an upright spine's waist, belly, chest, back; a level one's breast (`Chest`), rump, flanks (wings on a bird), back, belly; `area` (sizes in cm²).
 - `hit_location/head.rs`: neck, head and face (a beast's head out in front by its `HeadShape`), tail (curled up with a sting).
 - `hit_location/limbs.rs`: limbs bone by bone: shoulder, upper arm, forearm, hand; thigh, knee, shin, foot; fore and hind legs' upper, lower, foot; a jointed leg whole.
-- `hit_location/striker.rs`: `Striker { shoulder, arm, hip, crown }` (`of`, `of_kind`): an arm's from its shoulder, a taur's from its person, a beast's with no arms its head on its neck (hip 0: it can bring it to the ground).
+- `hit_location/striker.rs`: `Striker { shoulder, arm, hip, crown }` (`of`, `of_kind`; `kick`, `kick_of`: from the hip with a leg's length, a beast's hind leg, down to the ground): an arm's from its shoulder, a taur's from its person, a beast's with no arms its head on its neck (hip 0: it can bring it to the ground).
 - `hit_location/sector.rs`: `Sector` (Front, `Flank(Side)`, Rear: `of(heading, target, attacker)`, 60° each way front and back), `sees(part)`.
 - `hit_location/reach.rs`: `Approach` (`new` from `combat::Body`s, the `Weapon` and the target's `Heading`), `Reached { part, lunge, natural }`, `reachable`, `size_shares`, `LUNGE_MM`, `LUNGE_UNITS`, `EDGE_UNITS`.
 
@@ -35,4 +35,4 @@ Where on a body a blow can land (weapon damage and armour plan PR 3, `docs/conte
 - First guesses, to balance by playing: the damage multipliers, the lunge and edge allowances, the sectors' 60°, the face's 40% of a head.
 - Stretches along limbs are measured on a person's frame, as armour's cover is, so they are the same at every size. Beasts' legs have none: armour over them is even.
 - A beast's head span is rough (its line from the chin dropped by its pitch); `Striker::crown` of a beast is its chin plus its head's length, only for the natural zone.
-- Kicks and natural weapons (PR 6) will want their own `Striker` (a leg's reach, claws).
+- Kicks have their own `Striker` (PR 6); natural weapons strike from the arm or the head as before.

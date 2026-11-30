@@ -6,8 +6,8 @@ use crate::item::{Item, Quality};
 use crate::item_form::ItemForm;
 use crate::skill::{SkillId, key_of};
 
-use super::Split;
 use super::reach::MM_PER_UNIT;
+use super::{Natural, Split};
 
 /// What an attack is made with, as far as the rules care: bare hands (or claws,
 /// hooves, beaks: whatever a kind fights with) or a blade.
@@ -27,6 +27,9 @@ pub struct Weapon {
     pub skill: Option<SkillId>,
     /// How its blows cut, stab or strike blunt (`Split::of` its blade).
     pub split: Split,
+    /// The way it strikes with the body, for no blade (`Weapon::natural`):
+    /// `None` is a plain fist.
+    pub natural: Option<Natural>,
 }
 
 impl Weapon {
@@ -39,6 +42,7 @@ impl Weapon {
         metal_tier: 2,
         skill: None,
         split: Split::BLUNT,
+        natural: None,
     };
 
     /// The weapon an item is, if it is one: so far only blades, which know their
@@ -58,11 +62,17 @@ impl Weapon {
             metal_tier: blade.blade_metal.tier(),
             skill: SkillId::find(&own),
             split: Split::of(blade),
+            natural: None,
         })
     }
 
     pub fn is_unarmed(&self) -> bool {
         self.family.is_none()
+    }
+
+    /// How hard it strikes unarmed, per mille of a fist (`Natural::harm`).
+    pub fn natural_harm(&self) -> u64 {
+        self.natural.map_or(1000, Natural::harm)
     }
 
     /// How heavy it feels to swing: its weight, counted for more the longer it

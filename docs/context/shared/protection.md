@@ -10,6 +10,7 @@ What armour does against blows (weapon damage and armour plan PR 2, `docs/contex
 - `protection/cover.rs`: `FULL_COVER`, `form_cover(form, location)`: each location's pieces by their shape.
 - `protection/cover_limbs.rs`: arms' and legs' cover measured from `Reach::span` and `Cover::span` on a person's frame, by sides, less when open behind (`OPEN_BEHIND`).
 - `protection/spread.rs`: `Spread` (Even, Front, `Limb { along, sides, round }`) and `form_spread`: where on its place a piece lies, for a blow on one part (`hit_location`). Tests in `spread_tests.rs`.
+- `protection/natural.rs`: `coat_reduction`, `natural_guard` (weapon damage and armour plan PR 6). Tests in `natural_tests.rs`.
 - `protection/layers.rs`: `Guard { layer, reduction, cover }`, `guards_at(worn, location, attributes)`, `guards_on(worn, part, attributes)`, `through(guards, type, harm, rng)`, `expected_through`.
 
 ## Public API
@@ -18,6 +19,7 @@ What armour does against blows (weapon damage and armour plan PR 2, `docs/contex
 - `pieces(item)`: every place an armour item guards with its make there and cover per mille, none for what is not armour (`ItemCategory::Armour`) or places it leaves bare.
 - `guards_at(worn, location, attributes)`: the armour over a place, outermost layer first (`Layer` Over, Outer, Middle, Skin), each reduction scaled by how well it works for the wearer's attributes (their own with effects).
 - `guards_on(worn, part, attributes)`: the same over one `hit_location::HitPart`, each piece's cover of that part (`Piece::cover_of`): an arm or leg piece by how much of the part's stretch it reaches over (on its sides, `round` when open behind: a vambrace all of the forearm but by the elbow, none of the upper arm), a front-only piece (a breast without a back, a front-only waist piece) all of a front part and none of a rear one, anything else its share of the place.
+- `natural_guard(kind, part)`: the kind's own coat (`creature::NaturalArmour`) on that part, if it lies there, as a Skin-layer guard to add after the worn ones (`combat`'s `landing.rs` does); `coat_reduction(coat)` per mille (tough skin 40/30/20 to chitin 200/150/80, fleece best against blunt).
 - `through`: each guard met by a roll under its cover takes its share off; missed, the blow goes on. `expected_through`: the average, for showing and tests.
 
 ## Depends on

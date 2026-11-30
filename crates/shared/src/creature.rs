@@ -16,6 +16,7 @@ mod livestock;
 mod livestock_birds;
 mod livestock_more;
 mod names;
+mod natural;
 mod peoples;
 mod senses;
 mod size;
@@ -26,6 +27,7 @@ pub use def::{BodyPart, CreatureDef};
 pub use kind::CreatureKind;
 pub use layer::{Layer, Location};
 pub(crate) use names::three_alike;
+pub use natural::{Coat, NaturalArmour, Over};
 pub use senses::{Acuity, DarkSight, Senses};
 pub use size::Size;
 

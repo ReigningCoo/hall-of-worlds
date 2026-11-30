@@ -1,6 +1,6 @@
 //! How high and how far an attacker's blows reach, from its body: a person
 //! strikes from the shoulder with an arm's length, a beast with no arms from
-//! its neck with its head.
+//! its neck with its head; a kick from the hip with a leg.
 
 use crate::body::{Layout, Role};
 use crate::creature::CreatureKind;
@@ -25,6 +25,29 @@ impl Striker {
     /// A kind's at its usual size; `None` for a kind not laid out.
     pub fn of_kind(kind: CreatureKind) -> Option<Striker> {
         Layout::at_size(kind).map(|layout| Striker::of(&layout))
+    }
+
+    /// A kind's kick at its usual size (plan PR 6); `None` for a kind not laid
+    /// out or with no legs.
+    pub fn kick(kind: CreatureKind) -> Option<Striker> {
+        Layout::at_size(kind).and_then(|layout| Striker::kick_of(&layout))
+    }
+
+    /// A body's kick: from the hip with a leg's length (a beast's hind leg),
+    /// down to the ground. Its crown is the hip, as nothing of a kick is out of
+    /// position (out of position leaves kicks out).
+    pub fn kick_of(layout: &Layout) -> Option<Striker> {
+        let leg = layout
+            .limbs()
+            .find(|limb| matches!(limb.role, Role::Leg | Role::Hindleg))?;
+        let hip = layout.root(leg)[1];
+        let length = leg.bones.iter().flatten().map(|bone| bone.span).sum();
+        Some(Striker {
+            shoulder: hip,
+            arm: length,
+            hip: 0,
+            crown: hip,
+        })
     }
 
     /// A body's (at its real size): a taur's from its person's arms.

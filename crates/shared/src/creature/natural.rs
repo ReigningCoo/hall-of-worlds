@@ -1,0 +1,155 @@
+//! What each kind fights with and wears by nature (weapon damage and armour
+//! plan PR 6, owner 2026-11-29: some creatures are known for attacking, others
+//! for taking blows). Its natural weapons strike when nothing is in its hands,
+//! taking turns; its coat is a layer under anything worn. How hard each weapon
+//! strikes is `combat::Natural`'s, what each coat takes off `protection`'s.
+//! People's kinds have next to nothing. First guesses, to balance by playing.
+
+use super::CreatureKind;
+use crate::combat::Natural;
+use crate::hit_location::PartKind;
+
+/// A kind's natural covering, from the thinnest.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Coat {
+    /// A thick skin: orcs, giants, minotaurs, horses.
+    ToughSkin,
+    /// Small scales: kobolds, lizardfolk.
+    FineScales,
+    Feathers,
+    /// A short coat of fur: wolves, goats, reindeer, rabbits.
+    Fur,
+    /// A long, shaggy coat: the coo, yaks.
+    Shaggy,
+    /// Wool: sheep, llamas, alpacas; best against blunt blows.
+    Fleece,
+    /// A thick hide: cattle, water buffalo, pigs, camels.
+    Hide,
+    /// A spider's or a scorpion's shell.
+    Chitin,
+}
+
+/// Where on the body a coat lies.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Over {
+    All,
+    /// Only these places: a drider's spider half, not its person.
+    Only(&'static [PartKind]),
+}
+
+/// A kind's natural armour: its coat, over how much of each place it lies on
+/// (per mille) and where.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct NaturalArmour {
+    pub coat: Coat,
+    pub cover: u32,
+    pub over: Over,
+}
+
+impl NaturalArmour {
+    const fn all(coat: Coat) -> Option<Self> {
+        Some(Self {
+            coat,
+            cover: 1000,
+            over: Over::All,
+        })
+    }
+
+    /// Whether it lies on this place.
+    pub fn on(&self, part: PartKind) -> bool {
+        match self.over {
+            Over::All => true,
+            Over::Only(parts) => parts.contains(&part),
+        }
+    }
+}
+
+/// A spider's or scorpion's lower half (a taur's beast parts).
+const SPIDER: &[PartKind] = &[PartKind::Leg, PartKind::Flank, PartKind::Rump];
+const SCORPION: &[PartKind] = &[
+    PartKind::Leg,
+    PartKind::Flank,
+    PartKind::Rump,
+    PartKind::Tail,
+];
+
+impl CreatureKind {
+    /// What it strikes with when nothing is in its hands, taking turns in this
+    /// order (never empty).
+    pub const fn natural_weapons(self) -> &'static [Natural] {
+        use CreatureKind::*;
+        use Natural as N;
+        match self {
+            Beggar | Centaur | Dwarf | Elf | Giant | Goblin | Halfling | Human | Orc => &[N::Fist],
+            Kobold => &[N::Fist, N::Claws],
+            Lizardfolk => &[N::Claws, N::Bite],
+            Minotaur => &[N::Fist, N::Horns],
+            Birdfolk => &[N::Beak, N::Spurs],
+            Drider => &[N::Fist, N::Bite],
+            ScorpionMan => &[N::Fist, N::Sting],
+            Wolf => &[N::Bite],
+            Cattle | Coo | WaterBuffalo | Yak => &[N::Horns],
+            Goat | Sheep => &[N::Butt],
+            Reindeer => &[N::Antlers],
+            Horse | Donkey | Mule => &[N::Bite, N::Hooves],
+            Alpaca | BactrianCamel | Dromedary | Llama => &[N::Bite],
+            Pig => &[N::Tusks, N::Bite],
+            Rabbit => &[N::Bite, N::Claws],
+            Chicken | Guineafowl | Turkey => &[N::Beak, N::Spurs],
+            Duck | Goose | MuscovyDuck | Pigeon | Quail => &[N::Beak],
+        }
+    }
+
+    /// Its `n`th natural blow in a row.
+    pub fn natural_attack(self, n: u64) -> Natural {
+        let weapons = self.natural_weapons();
+        weapons[(n % weapons.len() as u64) as usize]
+    }
+
+    /// What its kicks strike with: hooves for the hoofed, spurs for fowl, else
+    /// a foot.
+    pub const fn kick_with(self) -> Natural {
+        use CreatureKind::*;
+        match self {
+            Alpaca | BactrianCamel | Cattle | Centaur | Coo | Donkey | Dromedary | Goat | Horse
+            | Llama | Minotaur | Mule | Pig | Reindeer | Sheep | WaterBuffalo | Yak => {
+                Natural::Hooves
+            }
+            Chicken | Guineafowl | Turkey => Natural::Spurs,
+            _ => Natural::Foot,
+        }
+    }
+
+    /// Its natural armour, under anything it wears: none for most people.
+    pub const fn natural_armour(self) -> Option<NaturalArmour> {
+        use Coat::*;
+        use CreatureKind::*;
+        match self {
+            Beggar | Dwarf | Elf | Goblin | Halfling | Human => None,
+            Centaur | Giant | Horse | Donkey | Minotaur | Mule | Orc => {
+                NaturalArmour::all(ToughSkin)
+            }
+            Kobold | Lizardfolk => NaturalArmour::all(FineScales),
+            Birdfolk | Chicken | Duck | Goose | Guineafowl | MuscovyDuck | Pigeon | Quail
+            | Turkey => Some(NaturalArmour {
+                coat: Feathers,
+                cover: 800,
+                over: Over::All,
+            }),
+            Goat | Rabbit | Reindeer | Wolf => NaturalArmour::all(Fur),
+            Coo | Yak => NaturalArmour::all(Shaggy),
+            Alpaca | Llama | Sheep => NaturalArmour::all(Fleece),
+            BactrianCamel | Cattle | Dromedary | Pig | WaterBuffalo => NaturalArmour::all(Hide),
+            Drider => Some(NaturalArmour {
+                coat: Chitin,
+                cover: 1000,
+                over: Over::Only(SPIDER),
+            }),
+            ScorpionMan => Some(NaturalArmour {
+                coat: Chitin,
+                cover: 1000,
+                over: Over::Only(SCORPION),
+            }),
+        }
+    }
+}

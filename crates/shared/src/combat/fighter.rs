@@ -3,6 +3,7 @@
 
 use crate::bonus::Raised;
 use crate::creature::CreatureKind;
+use crate::hit_location::Striker;
 use crate::item::Item;
 use crate::rng::Rng;
 use crate::sheet::Attributes;
@@ -96,9 +97,14 @@ impl Fighter<'_> {
         self.wielded.is_dual().then_some(dual)
     }
 
-    /// Its `n`th attack in a row: hands take turns when dual wielding.
+    /// Its `n`th attack in a row: hands take turns when dual wielding, and
+    /// with nothing in its hands its natural weapons take turns
+    /// (`CreatureKind::natural_weapons`: a fist, a wolf's bite, horns).
     pub fn swing(&self, n: u64) -> Swing {
-        let (weapon, off_hand) = self.wielded.for_attack(n);
+        let (mut weapon, off_hand) = self.wielded.for_attack(n);
+        if weapon.is_unarmed() {
+            weapon = Weapon::natural(self.kind.natural_attack(n));
+        }
         let skill = skill_percent(self.value(weapon.attack_skill(self.kind)));
         let agility = self.attributes.agility;
         let cost = attack_cost(&weapon, agility, skill, self.dual_percent());
@@ -148,7 +154,7 @@ impl Fighter<'_> {
         }
         .harm();
         let skill = swing.weapon.attack_skill(self.kind);
-        let weapon = (&swing.weapon, skill);
+        let weapon = (&swing.weapon, skill, Striker::of_kind(self.kind));
         let landing = self.land(weapon, u64::from(harm.0), defender, placed, rng);
         let harm = landing.harm.min(u64::from(u32::MAX)) as u32;
         Hit {
