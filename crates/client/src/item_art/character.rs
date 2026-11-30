@@ -146,6 +146,7 @@ fn piece_look(worn: &WornLook) -> Option<Look> {
         | ItemForm::Ring(_)
         | ItemForm::Blade(_)
         | ItemForm::Ranged(_)
+        | ItemForm::Ammo(_)
         | ItemForm::Key(_)
         | ItemForm::Herb(_)
         | ItemForm::Bottle(_)

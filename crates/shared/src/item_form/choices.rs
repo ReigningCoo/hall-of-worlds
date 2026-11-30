@@ -34,6 +34,8 @@ pub struct Choices {
     pub cask_sizes: Vec<crate::cask::CaskSize>,
     /// Which vessels, smallest first.
     pub vessels: Vec<crate::vessel::VesselKind>,
+    /// Ammunition's makes, whole ones first.
+    pub ammo: Vec<crate::ranged::AmmoMake>,
     /// Whether it takes limits (sizes and weights, which aren't a list).
     pub limits: bool,
 }
@@ -93,6 +95,21 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
             }),
             ..Choices::default()
         },
+        // Every make of the kind's ammunition, and its shafts' woods.
+        _ if kind.is_ammo() => {
+            let ammos = crate::ranged::Ammo::of_kind(kind);
+            let mut materials: Vec<Material> = (ammos.iter())
+                .flat_map(|&(ammo, _)| crate::ranged::shafts(ammo).iter().map(|&(wood, _)| wood))
+                .collect();
+            materials.sort();
+            Choices {
+                ammo: (ammos.iter())
+                    .flat_map(|&(ammo, _)| crate::ranged::AmmoMake::every(ammo))
+                    .collect(),
+                materials,
+                ..Choices::default()
+            }
+        }
         // What any of the family's designs' main parts are made of.
         _ if let Some(family) = kind.ranged_family() => Choices {
             materials: crate::ranged::main_materials(family),

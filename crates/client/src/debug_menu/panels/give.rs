@@ -41,6 +41,7 @@ pub(super) static GIVE_ITEM: Template = html!(
     </span>
     <span id="form_line" valign="middle" hidden>
       Form
+      <select id="ammo" searchable width="220" hidden><option>Any make</option></select>
       <select id="cask_size" width="170" hidden><option>Any size</option></select>
       <select id="vessel" width="170" hidden><option>Any vessel</option></select>
       <select id="style" width="170" hidden><option>Any style</option></select>

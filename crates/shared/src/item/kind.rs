@@ -74,6 +74,25 @@ pub enum ItemKind {
     Lasso,
     Blowgun,
     SpearThrower,
+    // Ammunition (`shared::ranged`, ranged weapons plan PR 2): counted, its
+    // form saying its make, so stacking by it.
+    Arrow,
+    CrossbowBolt,
+    /// Sling stones, clay shot and lead bullets, told apart by their forms.
+    SlingShot,
+    BlowgunDart,
+    ClayPellet,
+    SpearThrowerDart,
+    // Belt holders for ammunition (`ItemDef::holding`).
+    Quiver,
+    BoltCase,
+    ShotPouch,
+    // Spanning tools for crossbows, tied to the belt (`ItemDef::belt_tool`):
+    // only quicker, never needed (`ranged::span_ms`).
+    BeltHook,
+    GoatsFoot,
+    Windlass,
+    Cranequin,
     Boots,
     /// A glass bottle, empty or a potion (`shared::potion`), counted: what it
     /// holds is in its form.

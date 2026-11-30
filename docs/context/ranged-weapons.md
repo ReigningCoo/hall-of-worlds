@@ -31,12 +31,14 @@ Handheld weapons shot or thrown by muscle alone, their ammunition, holders and s
 - New materials: Yew and Hazel (woods), Bamboo (plant), Sinew and Gut (as leather), Lead (metal).
 - Placeholder pictures; models are PR 3.
 
-## Ammunition, holders and reloading (PR 2)
+## Ammunition, holders and reloading (PR 2, built: `shared::ranged`'s `ammo`, `takes`, `reload`)
 
-- Ammunition as counted items: arrows by head (bodkin, broadhead, barbed, trilobate, blunt, fire, whistling, flu-flu), bolts, sling stones, clay shot and lead bullets, blowgun darts and clay pellets, spear-thrower darts; a sheaf of 24 arrows. Broken arrows and deformed bullets still usable, much worse.
-- Belt holders: quiver, bolt case, shot pouch.
-- Spanning tools as belt items (belt hook, goat's foot, windlass, cranequin), only speeding reloads.
-- Reload rules: from a belt holder fast, from the inventory much slower; spanning times by class and tool.
+- Ammunition as counted items: arrows by head (bodkin, broadhead, barbed, trilobate, blunt, fire, whistling, flu-flu), bolts (bodkin, broadhead, blunt, fire), sling stones, clay shot and lead bullets (one kind, Sling Shot), blowgun darts and clay pellets, spear-thrower darts; shafts of wood or bamboo; stacking by make; a sheaf of 24 arrows, which shops sell as one stack. Broken arrows, bolts and darts and deformed bullets still usable, much worse (40% accuracy, 50% harm, first guesses); stones never break and clay shatters (PR 4).
+- Which ammunition each weapon shoots (a bullet crossbow shot and pellets), and where a shot comes from: a tied holder first, whole ones before damaged.
+- Belt holders: quiver (arrows), bolt case (bolts), shot pouch (shot, blowgun darts, pellets), limited by weight; spear-thrower darts have none.
+- Spanning tools as belt tools (belt hook, goat's foot, windlass, cranequin), only speeding spanning: the quickest of hands and tools is used.
+- Reload rules: from a belt holder fast, from the inventory four times slower; spanning by draw squared over the tool's advantage, plus its set-up (first guesses for PR 4 to tune).
+- Give Item (a make dropdown, the shaft as its material), shops (fletchers, weaponsmiths, leatherworkers, carpenters), values (shafts, lead, stones and clay as raw goods, damaged a quarter), popup lines (what shoots it, damaged, a tool's use). Placeholder pictures; models are PR 3.
 
 ## Models and wiki pages (PR 3)
 

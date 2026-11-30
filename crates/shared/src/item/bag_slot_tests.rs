@@ -261,9 +261,12 @@ fn only_pouches_bags_and_holders_go_on_belts() {
         tied,
         [
             ItemKind::Bag,
+            ItemKind::BoltCase,
             ItemKind::HerbPouch,
             ItemKind::Keyring,
-            ItemKind::Pouch
+            ItemKind::Pouch,
+            ItemKind::Quiver,
+            ItemKind::ShotPouch
         ]
     );
     let bag = ItemKind::Bag.def().container.unwrap();

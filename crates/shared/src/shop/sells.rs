@@ -9,14 +9,16 @@ use crate::site::BuildingKind;
 /// (`shared::produce`, by the server).
 pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
-        Alembic, ArmingCap, ArmingVest, Backpack, Bag, Belt, Blowgun, Bolas, Boomerang, Boots,
-        Bottle, Bow, Bowl, Braies, BreastBand, Cap, Cask, Cauldron, Cloak, Clogs, Crossbow,
-        Crucible, Egg, Filter, Flour, Fruit, Gauntlets, Gloves, Hat, Headcloth, Headdress,
-        HerbPouch, Hood, Hose, Keyring, Lantern, Lasso, LinenCoif, Loincloth, Mercury,
-        MortarAndPestle, Necklace, Neckwear, OilPress, PaddedChausses, PaddedGloves, Pan, Pelican,
-        Petticoat, Pouch, Recipe, Retort, Ring, Sandals, Shawl, Shirt, Shoes, Sieve, Sling,
-        Slippers, SmallBox, Socks, SpearThrower, Sulphur, Surcoat, Sword, Tabard, Tap,
-        ThrowingClub, ThrowingDart, ThrowingNet, Trousers, Vegetable, Vessel, Wimple, Yeast,
+        Alembic, ArmingCap, ArmingVest, Arrow, Backpack, Bag, Belt, BeltHook, Blowgun, BlowgunDart,
+        Bolas, BoltCase, Boomerang, Boots, Bottle, Bow, Bowl, Braies, BreastBand, Cap, Cask,
+        Cauldron, ClayPellet, Cloak, Clogs, Cranequin, Crossbow, CrossbowBolt, Crucible, Egg,
+        Filter, Flour, Fruit, Gauntlets, Gloves, GoatsFoot, Hat, Headcloth, Headdress, HerbPouch,
+        Hood, Hose, Keyring, Lantern, Lasso, LinenCoif, Loincloth, Mercury, MortarAndPestle,
+        Necklace, Neckwear, OilPress, PaddedChausses, PaddedGloves, Pan, Pelican, Petticoat, Pouch,
+        Quiver, Recipe, Retort, Ring, Sandals, Shawl, Shirt, Shoes, ShotPouch, Sieve, Sling,
+        SlingShot, Slippers, SmallBox, Socks, SpearThrower, SpearThrowerDart, Sulphur, Surcoat,
+        Sword, Tabard, Tap, ThrowingClub, ThrowingDart, ThrowingNet, Trousers, Vegetable, Vessel,
+        Wimple, Windlass, Yeast,
     };
     match kind {
         BuildingKind::Blacksmith => &[
@@ -56,6 +58,9 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (ThrowingClub, 1),
             (SpearThrower, 1),
             (Blowgun, 1),
+            (BlowgunDart, 1),
+            (ClayPellet, 1),
+            (SpearThrowerDart, 1),
             (Clogs, 1),
             (OilPress, 1),
             (Cask, 1),
@@ -104,16 +109,37 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (Gloves, 1),
             (Vessel, 1),
             (Sling, 1),
+            (SlingShot, 1),
+            (ShotPouch, 1),
+            (Quiver, 1),
             (Bolas, 1),
             (Lasso, 1),
             (ThrowingNet, 1),
         ],
-        // Bows and what is shot or thrown (ranged weapons plan PR 1);
-        // arrows and quivers come with ammunition (PR 2).
-        BuildingKind::Fletcher => &[(Bow, 4), (Crossbow, 1), (ThrowingDart, 1), (Boomerang, 1)],
-        BuildingKind::Weaponsmith => {
-            &[(Sword, 2), (Crossbow, 1), (ThrowingDart, 1), (Boomerang, 1)]
-        }
+        // Bows and what is shot or thrown (ranged weapons plan PR 1), arrows
+        // and bolts in sheaves with their holders (PR 2; `ranged::Ammo::bundle`).
+        BuildingKind::Fletcher => &[
+            (Bow, 4),
+            (Arrow, 4),
+            (Quiver, 2),
+            (Crossbow, 1),
+            (CrossbowBolt, 2),
+            (BoltCase, 1),
+            (ThrowingDart, 1),
+            (Boomerang, 1),
+        ],
+        // Crossbows with their bolts and spanning tools.
+        BuildingKind::Weaponsmith => &[
+            (Sword, 2),
+            (Crossbow, 1),
+            (CrossbowBolt, 1),
+            (BeltHook, 1),
+            (GoatsFoot, 1),
+            (Windlass, 1),
+            (Cranequin, 1),
+            (ThrowingDart, 1),
+            (Boomerang, 1),
+        ],
         BuildingKind::Armoursmith => super::armoursmith::ARMOURSMITH,
         BuildingKind::PotionShop => &[
             (Bottle, 3),

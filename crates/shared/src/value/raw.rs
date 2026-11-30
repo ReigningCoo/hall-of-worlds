@@ -16,6 +16,9 @@ const HERB_PER_KG: u64 = 30_000;
 const EGG_PER_KG: u64 = 4_000;
 const FLOUR_PER_KG: u64 = 2_000;
 const ASH_PER_KG: u64 = 200;
+/// River stones picked up for a sling, and fired clay shot and pellets.
+const STONE_PER_KG: u64 = 200;
+const CLAY_PER_KG: u64 = 2_000;
 /// What anything gathered is if its table doesn't know it.
 const UNKNOWN_PER_KG: u64 = 1_500;
 
@@ -53,6 +56,14 @@ pub(super) fn of(item: &Item) -> Option<u64> {
             (item.own_weight(), per_kg(form.wood))
         }
         (ItemKind::Ash, _) => (item.own_weight(), ASH_PER_KG),
+        // Stones and clay are gathered, worth their weight; the rest is made.
+        (_, Some(ItemForm::Ammo(form))) => match form.make.ammo {
+            crate::ranged::Ammo::SlingStone => (form.grams(), STONE_PER_KG),
+            crate::ranged::Ammo::ClayShot | crate::ranged::Ammo::ClayPellet => {
+                (form.grams(), CLAY_PER_KG)
+            }
+            _ => return None,
+        },
         (ItemKind::Meat | ItemKind::AnimalPart, Some(ItemForm::Butchered(form))) => {
             (form.grams, butchered_per_kg(&form.piece))
         }
