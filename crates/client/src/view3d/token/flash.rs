@@ -1,11 +1,20 @@
 //! Tokens flashing red for a moment when their owner is harmed: the body
-//! and its picture, while the black outline stays (owner, 2026-11-07).
+//! and its picture, while the black outline stays (owner, 2026-11-07); a model
+//! dull red with the place struck bright (`models`, owner 2026-11-29).
+
+#[cfg(feature = "debug-api")]
+pub(super) mod debug_api;
+mod material;
+mod models;
 
 use bevy::prelude::*;
+use shared::combat::Struck;
 
-use super::{HullMaterials, IconAnchor, ModelPart, TokenAssets, TokenView};
-use crate::common::ModelMaterial;
+use super::{IconAnchor, TokenAssets, TokenView};
 use crate::common::Token;
+
+pub use material::{FlashMaterial, FlashMaterials};
+pub use models::flash_models;
 
 /// How long a flash lasts: a few frames at 60 a second, by the clock so it
 /// looks the same at any frame rate. It is always seen for at least a frame.
@@ -15,21 +24,35 @@ pub const FLASH_SECONDS: f32 = 0.1;
 pub(super) const FLASH_RED: Color = Color::srgb(0.9, 0.05, 0.05);
 
 /// On a token's owner: its token is drawn red until the time is up, and then
-/// this is taken off. Adding it again starts the flash again.
+/// this is taken off. Adding it again starts the flash again. With the place a
+/// blow struck, a model flashes dull red with that place bright; without one
+/// (a spell, a picture with no model) all of it is bright.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub struct TokenFlash {
     left: f32,
+    struck: Option<Struck>,
 }
 
 impl Default for TokenFlash {
     fn default() -> Self {
-        Self {
-            left: FLASH_SECONDS,
-        }
+        Self::at(None)
     }
 }
 
 impl TokenFlash {
+    /// A flash for a blow on this place, or on the whole of it.
+    pub fn at(struck: Option<Struck>) -> Self {
+        Self {
+            left: FLASH_SECONDS,
+            struck,
+        }
+    }
+
+    /// Whether it is still red this frame, before `tick` counts the frame off.
+    pub(super) fn red(&self) -> bool {
+        self.left > 0.0
+    }
+
     /// Whether to draw red this frame, counting the frame off; `false` once
     /// the time is up. A flash is drawn at least once, however long the frame.
     pub(super) fn tick(&mut self, seconds: f32) -> bool {
@@ -52,9 +75,6 @@ pub fn flash_tokens(
     mut owners: Query<(&Token, Option<&mut TokenFlash>)>,
     views: Query<&TokenView>,
     anchors: Query<(&IconAnchor, Option<&Children>)>,
-    (models, model_parts): (Query<&Children>, Query<&ModelPart>),
-    mut model_materials: Query<&mut MeshMaterial3d<ModelMaterial>>,
-    hulls: Res<HullMaterials>,
     mut parts: Query<&mut MeshMaterial3d<StandardMaterial>>,
 ) {
     let seconds = time.delta_secs();
@@ -77,20 +97,6 @@ pub fn flash_tokens(
             false => assets.colours[token.completed as usize][token.attitude as usize].clone(),
         };
         set(&mut parts, view.body, body);
-        // A model's every piece, as the body.
-        for piece in models.get(view.model).into_iter().flatten() {
-            if let Ok(usual) = model_parts.get(*piece) {
-                let material = match red {
-                    true => hulls.flash.clone(),
-                    false => usual.0.clone(),
-                };
-                if let Ok(mut now) = model_materials.get_mut(*piece)
-                    && now.0 != material
-                {
-                    now.0 = material;
-                }
-            }
-        }
         let Ok((anchor, Some(children))) = anchors.get(view.anchor) else {
             continue;
         };

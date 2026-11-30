@@ -2,6 +2,7 @@
 //! their target struck by them, or anyone else in sight (`ServerMessage::Harmed`).
 
 use bevy::prelude::*;
+use shared::combat::Struck;
 use shared::id::Id;
 use shared::protocol::{Landed, ServerMessage};
 use shared::vitals::Points;
@@ -20,25 +21,28 @@ pub(super) enum Harmed {
     Other(Id),
 }
 
-/// Who a message says was harmed, if anyone. A blow that did no harm
-/// (stopped by armour) doesn't count.
-pub(super) fn harmed(message: &ServerMessage) -> Option<Harmed> {
+/// Who a message says was harmed, if anyone, and where a blow struck them
+/// (`None` for a spell). A blow that did no harm (stopped by armour) doesn't count.
+pub(super) fn harmed(message: &ServerMessage) -> Option<(Harmed, Option<Struck>)> {
     match message {
         ServerMessage::AbilityLanded {
             target,
-            landed: Landed::Hit { harm, .. },
+            landed: Landed::Hit { harm, struck, .. },
             ..
-        } if *harm != Points::ZERO => Some(match target {
-            // Aimed at the player.
-            None => Harmed::Player,
-            Some(id) => Harmed::Other(*id),
-        }),
-        ServerMessage::Harmed { id, .. } => Some(Harmed::Other(*id)),
+        } if *harm != Points::ZERO => Some((
+            match target {
+                // Aimed at the player.
+                None => Harmed::Player,
+                Some(id) => Harmed::Other(*id),
+            },
+            *struck,
+        )),
+        ServerMessage::Harmed { id, struck, .. } => Some((Harmed::Other(*id), *struck)),
         _ => None,
     }
 }
 
-/// Starts a flash on the token of anyone harmed.
+/// Starts a flash on the token of anyone harmed, on the place struck.
 pub(super) fn flash_harmed(
     mut from_server: MessageReader<FromServer>,
     others: Res<Others>,
@@ -46,15 +50,17 @@ pub(super) fn flash_harmed(
     mut commands: Commands,
 ) {
     for FromServer(message) in from_server.read() {
-        let owner = match harmed(message) {
-            Some(Harmed::Player) => player.single().ok(),
-            Some(Harmed::Other(id)) => others.0.get(&id).copied(),
-            None => None,
+        let Some((who, struck)) = harmed(message) else {
+            continue;
+        };
+        let owner = match who {
+            Harmed::Player => player.single().ok(),
+            Harmed::Other(id) => others.0.get(&id).copied(),
         };
         if let Some(owner) = owner
             && let Ok(mut owner) = commands.get_entity(owner)
         {
-            owner.try_insert(TokenFlash::default());
+            owner.try_insert(TokenFlash::at(struck));
         }
     }
 }

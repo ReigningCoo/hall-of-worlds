@@ -1,3 +1,6 @@
+use shared::body::Side;
+use shared::combat::{DamageType, Struck};
+use shared::hit_location::PartKind;
 use shared::id::Id;
 use shared::protocol::{Landed, ServerMessage};
 use shared::vitals::Points;
@@ -5,13 +8,17 @@ use shared::vitals::Points;
 use super::{Harmed, harmed};
 
 fn hit(target: Option<Id>, harm: Points) -> ServerMessage {
+    hit_on(target, harm, None)
+}
+
+fn hit_on(target: Option<Id>, harm: Points, struck: Option<Struck>) -> ServerMessage {
     ServerMessage::AbilityLanded {
         who: target.is_none().then(|| Id::for_test(9)),
         target,
         landed: Landed::Hit {
             harm,
             left: 500,
-            struck: None,
+            struck,
         },
     }
 }
@@ -20,14 +27,35 @@ fn hit(target: Option<Id>, harm: Points) -> ServerMessage {
 fn blows_that_harm_flash_whoever_took_them() {
     let mob = Id::for_test(1);
     let harm = Points::whole(3);
-    assert_eq!(harmed(&hit(Some(mob), harm)), Some(Harmed::Other(mob)));
-    assert_eq!(harmed(&hit(None, harm)), Some(Harmed::Player));
+    assert_eq!(
+        harmed(&hit(Some(mob), harm)),
+        Some((Harmed::Other(mob), None))
+    );
+    assert_eq!(harmed(&hit(None, harm)), Some((Harmed::Player, None)));
     let seen = ServerMessage::Harmed {
         id: mob,
         left: 10,
         struck: None,
     };
-    assert_eq!(harmed(&seen), Some(Harmed::Other(mob)));
+    assert_eq!(harmed(&seen), Some((Harmed::Other(mob), None)));
+}
+
+#[test]
+fn a_blow_flashes_the_place_it_struck() {
+    let mob = Id::for_test(1);
+    let struck = Some(Struck {
+        part: PartKind::Forearm,
+        side: Some(Side::Left),
+        damage: DamageType::Cut,
+    });
+    let blow = hit_on(Some(mob), Points::whole(2), struck);
+    assert_eq!(harmed(&blow), Some((Harmed::Other(mob), struck)));
+    let seen = ServerMessage::Harmed {
+        id: mob,
+        left: 10,
+        struck,
+    };
+    assert_eq!(harmed(&seen), Some((Harmed::Other(mob), struck)));
 }
 
 #[test]

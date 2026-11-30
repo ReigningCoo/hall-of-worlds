@@ -1,17 +1,12 @@
 //! Which part of the body each point of a model moves with, for animating it later:
 //! the bone it is nearest, the trunk, neck, head or a limb's bone.
 
-use bevy::mesh::{MeshVertexAttribute, VertexFormat};
 use bevy::prelude::*;
 use shared::body::{Layout, MAX_BONES};
 
 use super::super::body::{HeadAxes, neck_root};
 
-/// On every vertex of a creature model's parts: the `BodyPart` it moves with.
-pub const ATTRIBUTE_BODY_PART: MeshVertexAttribute =
-    MeshVertexAttribute::new("Vertex_BodyPart", 0x484f_5701, VertexFormat::Uint32);
-
-/// A part of the body, as a number on each vertex: `TRUNK`, `NECK`, `HEAD`, then each
+/// A part of the body, as a number on each vertex (`common::ATTRIBUTE_BODY_PART`): `TRUNK`, `NECK`, `HEAD`, then each
 /// limb's bones in turn (`limb`), and the same again past `UPPER` for a taur's upper
 /// body.
 pub struct BodyPart;
