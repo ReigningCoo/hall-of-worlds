@@ -1,5 +1,6 @@
-//! How much harm an attack that lands does, in three stages: the blow itself, the
-//! attacker's power against the defender's Defence, then armour. Factors are per
+//! How much harm an attack that lands does: the blow itself, then the
+//! attacker's power against the defender's Defence; where it lands and the
+//! armour there follow (`landing`). Factors are per
 //! mille; the result is `Points` (thousandths of Health). Numbers are first
 //! guesses, to balance by playing (owner, 2026-11-07).
 
@@ -14,8 +15,6 @@ use super::cost::{MEDIAN, UNARMED_COST, weapon_cost};
 pub const UNARMED_DAMAGE: u64 = 1000;
 /// Weapons cut or stab: this much more than a fist, per mille.
 pub const EDGE: u64 = 1200;
-/// Armour's half point: this much armour takes half of what gets through.
-pub const ARMOUR_HALF: u64 = 100;
 
 /// Quality counts most (owner): Poor to Artifact, per mille.
 pub const fn quality_factor(quality: Quality) -> u64 {
@@ -83,13 +82,7 @@ pub fn past_defence(harm: u64, attack: u64, defence: u64) -> u64 {
     harm * attack.max(1) / (attack.max(1) + defence)
 }
 
-/// Stage 3: what gets through armour, `ARMOUR_HALF ÷ (ARMOUR_HALF + armour)` of
-/// it: never nothing, and each point of armour adds as much as the one before.
-pub fn through_armour(harm: u64, armour: u64) -> u64 {
-    harm * ARMOUR_HALF / (ARMOUR_HALF + armour)
-}
-
-/// All of an attack that lands, as Health lost.
+/// An attack that lands, as Health lost before where it lands and armour.
 pub struct Blow {
     pub weapon: Weapon,
     pub strength: u16,
@@ -101,14 +94,12 @@ pub struct Blow {
     pub attack: u64,
     /// The defender's Defence power (`power`).
     pub defence: u64,
-    pub armour: u64,
 }
 
 impl Blow {
     pub fn harm(&self) -> Points {
         let harm = blow(&self.weapon, self.strength, self.luck) * self.hand / 1000;
         let harm = past_defence(harm, self.attack, self.defence);
-        let harm = through_armour(harm, self.armour);
         Points(harm.min(u64::from(u32::MAX)) as u32)
     }
 }

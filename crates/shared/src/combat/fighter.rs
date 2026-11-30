@@ -3,14 +3,15 @@
 
 use crate::bonus::Raised;
 use crate::creature::CreatureKind;
+use crate::item::Item;
 use crate::rng::Rng;
 use crate::sheet::Attributes;
 use crate::skill::{SkillId, Skills};
 use crate::vitals::Points;
 
 use super::{
-    Blow, Guard, Weapon, Wielded, attack_cost, off_hand_share, power, roll_blow, skill_percent,
-    wind_up,
+    Blow, Guard, Hit, Placed, Weapon, Wielded, attack_cost, off_hand_share, power, roll_blow,
+    skill_percent, wind_up,
 };
 
 /// How much practice each blow gives its skill: halved at each level up the
@@ -29,6 +30,8 @@ pub struct Fighter<'a> {
     pub wielded: Wielded,
     /// What spells lying on it do to blows (Illusion, Curse, Stoneskin).
     pub guard: Guard,
+    /// What it wears: its armour, where blows land on it (`protection`).
+    pub worn: &'a [Item],
 }
 
 /// One attack: what it is made with and what it costs.
@@ -51,11 +54,13 @@ fn leans(skill: Option<SkillId>) -> &'static [crate::sheet::Attribute] {
 }
 
 impl<'a> Fighter<'a> {
-    /// A mob: no skills or raised ones yet, so counting from the floor.
+    /// A mob: no skills or raised ones yet, so counting from the floor;
+    /// wearing `worn`.
     pub fn mob(
         kind: CreatureKind,
         attributes: &'a Attributes,
         wielded: Wielded,
+        worn: &'a [Item],
         guard: Guard,
     ) -> Self {
         Self {
@@ -65,6 +70,7 @@ impl<'a> Fighter<'a> {
             raised: Raised::default(),
             wielded,
             guard,
+            worn,
         }
     }
 }
@@ -118,10 +124,16 @@ impl Fighter<'_> {
         power * self.guard.defence / 1000
     }
 
-    /// What its swing does to `defender`, with luck rolled from `rng`, less
-    /// if it is cursed or `defender` has Stoneskin. Armour counts for nothing
-    /// yet.
-    pub fn harm(&self, swing: &Swing, defender: &Fighter, rng: &mut Rng) -> Points {
+    /// What its swing does to `defender`, with luck rolled from `rng`: where
+    /// it lands (by where they stand, `placed`, and aim) and what its armour
+    /// there leaves of it, less if it is cursed or `defender` has Stoneskin.
+    pub fn harm(
+        &self,
+        swing: &Swing,
+        defender: &Fighter,
+        placed: Option<&Placed>,
+        rng: &mut Rng,
+    ) -> Hit {
         let hand = match (swing.off_hand, self.dual_percent()) {
             (true, Some(dual)) => off_hand_share(dual),
             _ => 1000,
@@ -133,10 +145,17 @@ impl Fighter<'_> {
             hand,
             attack: self.attack_power(&swing.weapon),
             defence: defender.defence_power(),
-            armour: 0,
         }
         .harm();
-        Points(self.guard.blow(defender.guard, harm.0))
+        let skill = swing.weapon.attack_skill(self.kind);
+        let weapon = (&swing.weapon, skill);
+        let landing = self.land(weapon, u64::from(harm.0), defender, placed, rng);
+        let harm = landing.harm.min(u64::from(u32::MAX)) as u32;
+        Hit {
+            harm: Points(self.guard.blow(defender.guard, harm)),
+            struck: landing.struck,
+            natural: landing.natural,
+        }
     }
 
     /// The skills a blow that lands practises: the weapon's, and dual wielding's

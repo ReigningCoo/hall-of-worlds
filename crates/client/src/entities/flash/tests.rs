@@ -8,7 +8,11 @@ fn hit(target: Option<Id>, harm: Points) -> ServerMessage {
     ServerMessage::AbilityLanded {
         who: target.is_none().then(|| Id::for_test(9)),
         target,
-        landed: Landed::Hit { harm, left: 500 },
+        landed: Landed::Hit {
+            harm,
+            left: 500,
+            struck: None,
+        },
     }
 }
 
@@ -18,7 +22,11 @@ fn blows_that_harm_flash_whoever_took_them() {
     let harm = Points::whole(3);
     assert_eq!(harmed(&hit(Some(mob), harm)), Some(Harmed::Other(mob)));
     assert_eq!(harmed(&hit(None, harm)), Some(Harmed::Player));
-    let seen = ServerMessage::Harmed { id: mob, left: 10 };
+    let seen = ServerMessage::Harmed {
+        id: mob,
+        left: 10,
+        struck: None,
+    };
     assert_eq!(harmed(&seen), Some(Harmed::Other(mob)));
 }
 

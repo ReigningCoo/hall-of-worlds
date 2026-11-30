@@ -41,6 +41,7 @@ pub(super) fn lay_lasting(
         position: me.visit.as_ref().map_or((0, 0), |visit| visit.position()),
         kind: me.inventory.creature,
         member: None,
+        struck: None,
     };
     let mut changed = false;
     for &index in targets {

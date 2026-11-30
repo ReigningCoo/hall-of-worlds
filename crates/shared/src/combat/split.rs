@@ -7,7 +7,7 @@ use crate::blade::{
 };
 
 /// The three ways a blow does harm, which armour stops differently.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum DamageType {
     Cut,
     Stab,

@@ -62,7 +62,7 @@ Tasks:
           Write a delta (deltas/<hash>.dcz) into a web build for each old
           build's wasm given, for the server to send browsers that have
           that old build. Give the wasm as published, never rebuilt.
-  fight [fights=2000] [armour=0]
+  fight [fights=2000] [armour=none|padded|leather|mail|plate] [skill=0]
           Fights between equal median creatures by the combat rules, with
           each kind of weapon: how many seconds they last.
 ";

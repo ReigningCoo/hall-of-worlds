@@ -1,6 +1,6 @@
 //! Mobs fighting: attacking an enemy in reach, and being hit by a player.
 
-use shared::combat::{Body, Fighter, Guard, Swing, Wielded, in_reach};
+use shared::combat::{Body, Fighter, Guard, Placed, Swing, Wielded, in_reach};
 use shared::creature::CreatureKind;
 use shared::dungeon::Level;
 use shared::id::Id;
@@ -34,6 +34,8 @@ pub(crate) enum MobBlow {
         /// What spells on it do to its blow (a Curse).
         guard: Guard,
         swing: Swing,
+        /// Where it stood as the blow landed.
+        body: Body,
     },
     Fizzled {
         mob: Id,
@@ -55,7 +57,13 @@ impl MobBlow {
 impl Mob {
     pub(super) fn fighter(&self) -> Fighter<'_> {
         let attributes = self.spells.attributes().unwrap_or(&self.attributes);
-        Fighter::mob(self.kind, attributes, self.wielded, self.spells.guard())
+        Fighter::mob(
+            self.kind,
+            attributes,
+            self.wielded,
+            &self.worn,
+            self.spells.guard(),
+        )
     }
 
     /// How much Health it has at this tick.
@@ -99,7 +107,9 @@ pub(super) fn mob_turn(
         };
         mob.fight.attacks += 1;
         let target = pending.target;
-        blows.push(if reaches(mob, target, &swing) {
+        let landing = bodies(mob, target)
+            .filter(|(me, them)| in_reach(level, me, swing.weapon.reach(), them));
+        blows.push(if let Some((body, _)) = landing {
             MobBlow::Landed {
                 mob: mob.id,
                 target,
@@ -108,6 +118,7 @@ pub(super) fn mob_turn(
                 wielded: mob.wielded,
                 guard: mob.spells.guard(),
                 swing,
+                body,
             }
         } else {
             MobBlow::Fizzled {
@@ -164,6 +175,8 @@ pub(crate) struct Striker<'a> {
     pub swing: Swing,
     /// A kick, not a blow: whether it shoves the mob a step away (`Fighter::kick_harm`).
     pub kicked: Option<bool>,
+    /// Where it stands, for where its blow can land (`None` off levels).
+    pub body: Option<Body>,
 }
 
 /// A player's blow lands on a mob on `place` (whose own level is `here_index`):
@@ -175,21 +188,27 @@ pub(crate) fn hit_mob(
     by: Striker,
     tick: u64,
 ) -> Option<MobHit> {
-    let population = world.populations.0.get_mut(&place)?;
-    let one = population.mobs.iter_mut().find(|one| one.id == mob)?;
+    let population = world.populations.0.get(&place)?;
+    let one = population.mobs.iter().find(|one| one.id == mob)?;
+    let placed = by.body.map(|attacker| Placed {
+        attacker,
+        target: Body::on(population.relief(), one.spot, one.size()),
+        heading: one.heading,
+    });
     let mut rng = luck(tick, by.id, mob);
-    let harm = match by.kicked {
-        Some(shoved) => by.fighter.kick_harm(&one.fighter(), shoved, &mut rng),
-        None => by.fighter.harm(&by.swing, &one.fighter(), &mut rng),
+    let hit = match by.kicked {
+        Some(shoved) => (by.fighter).kick_harm(&one.fighter(), shoved, placed.as_ref(), &mut rng),
+        None => (by.fighter).harm(&by.swing, &one.fighter(), placed.as_ref(), &mut rng),
     };
     // A sneak attack: a blow on one caught off guard.
     let critical = shared::combat::Critical::of_blow(one.off_guard());
-    let harm = shared::combat::critical_harm(harm, critical);
+    let harm = shared::combat::critical_harm(hit.harm, critical);
     let harmer = Harmer {
         id: by.id,
         position: by.position,
         kind: by.fighter.kind,
         member: None,
+        struck: hit.struck,
     };
     harm_mob(world, (place, here_index), mob, harm, harmer, tick)
 }

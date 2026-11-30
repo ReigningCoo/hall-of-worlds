@@ -28,7 +28,7 @@ Where on a body a blow can land (weapon damage and armour plan PR 3, `docs/conte
 
 ## Used by
 
-- `protection` (`guards_on`, `Spread`). The server's hits from PR 4.
+- `protection` (`guards_on`, `Spread`). `combat`'s `landing.rs` (`hit_parts`, `Approach`, `reachable`, `size_shares`; `PartKind` in `combat::Struck`), so every blow on the server (PR 4).
 
 ## Notes
 

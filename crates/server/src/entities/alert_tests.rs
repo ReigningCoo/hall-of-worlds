@@ -73,6 +73,7 @@ fn a_blow_on_a_mob_caught_off_guard_does_double_harm() {
             CreatureKind::Human,
             &attributes,
             Wielded::of(&Inventory::default()),
+            &[],
             Guard::default(),
         )
     };
@@ -84,6 +85,7 @@ fn a_blow_on_a_mob_caught_off_guard_does_double_harm() {
             fighter: fighter(),
             swing: fighter().swing(0),
             kicked: None,
+            body: None,
         };
         hit_mob(&mut test.world, (place, place.1), id, by, tick)
             .unwrap()

@@ -6,7 +6,10 @@ use crate::rng::Rng;
 use crate::skill::SkillId;
 use crate::vitals::Points;
 
-use super::{Blow, Fighter, Swing, Weapon, attack_cost, power, roll_blow, skill_percent, wind_up};
+use super::{
+    Blow, Fighter, Hit, Placed, Swing, Weapon, attack_cost, power, roll_blow, skill_percent,
+    wind_up,
+};
 
 /// A kick takes this much longer than an unarmed attack, per mille: more than twice.
 pub const KICK_COST_PER_MILLE: u32 = 2500;
@@ -51,16 +54,30 @@ impl Fighter<'_> {
     }
 
     /// What a kick does to `defender`: less if it shoves them away (`shoved`),
-    /// twice that if it can't.
-    pub fn kick_harm(&self, defender: &Fighter, shoved: bool, rng: &mut Rng) -> Points {
+    /// twice that if it can't; landing as a bare-handed blow aimed by the Kick
+    /// skill (its own reach comes with natural weapons, plan PR 6).
+    pub fn kick_harm(
+        &self,
+        defender: &Fighter,
+        shoved: bool,
+        placed: Option<&Placed>,
+        rng: &mut Rng,
+    ) -> Hit {
         let share = if shoved {
             KICK_HARM_PER_MILLE
         } else {
             2 * KICK_HARM_PER_MILLE
         };
         let harm = self.kick_blow(defender.defence_power(), rng).harm();
-        let harm = self.guard.blow(defender.guard, harm.0);
-        Points((u64::from(harm) * share / 1000) as u32)
+        let foot = (&Weapon::UNARMED, kick_skill());
+        let landing = self.land(foot, u64::from(harm.0), defender, placed, rng);
+        let harm = landing.harm.min(u64::from(u32::MAX)) as u32;
+        let harm = self.guard.blow(defender.guard, harm);
+        Hit {
+            harm: Points((u64::from(harm) * share / 1000) as u32),
+            struck: landing.struck,
+            natural: landing.natural,
+        }
     }
 
     /// What a kick does to a thing, such as a door, in points of its toughness.
@@ -77,7 +94,6 @@ impl Fighter<'_> {
             hand: 1000,
             attack: self.kick_power(),
             defence,
-            armour: 0,
         }
     }
 }

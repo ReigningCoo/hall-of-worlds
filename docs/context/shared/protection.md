@@ -26,7 +26,7 @@ What armour does against blows (weapon damage and armour plan PR 2, `docs/contex
 
 ## Used by
 
-- client `item_popup` (`armour.rs`: figures and cover). The server's hits from PR 4.
+- client `item_popup` (`armour.rs`: figures and cover). `combat`'s `aim.rs` and `landing.rs` (`guards_on`, `expected_through`, `through`): every blow (PR 4).
 
 ## Notes
 

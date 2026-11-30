@@ -170,6 +170,8 @@ pub(crate) struct Mob {
     /// What can be seen of what it wears, from when it was made: mobs don't change
     /// clothes.
     shown: Vec<WornLook>,
+    /// What it wears, for its armour where blows land (`combat::Fighter::worn`).
+    worn: Vec<shared::item::Item>,
     /// How strong a trail it leaves, as a percentage.
     scent: u32,
     /// What it is like, for fighting (`Spawn::attributes`), with what it wears'.

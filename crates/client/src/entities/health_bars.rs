@@ -48,7 +48,7 @@ pub(super) fn take_health(
             } => {
                 seen.0.insert(*id, (*left, now));
             }
-            ServerMessage::Harmed { id, left } => {
+            ServerMessage::Harmed { id, left, .. } => {
                 seen.0.insert(*id, (*left, now));
             }
             ServerMessage::EntityGone { id, .. } => {

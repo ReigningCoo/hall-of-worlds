@@ -11,8 +11,8 @@ use shared::skill::{familiarity, taught};
 
 use super::{Client, fell_tree};
 use crate::ServerWorld;
-use crate::combat::{Act, Pending, luck, ticks_for};
-use crate::entities::{MobBlow, Striker, hit_mob};
+use crate::combat::{Act, Pending, ticks_for};
+use crate::entities::{Striker, hit_mob};
 
 impl Client {
     pub(super) fn fighter(&self) -> Fighter<'_> {
@@ -24,6 +24,7 @@ impl Client {
             raised: self.bonused.raised.clone(),
             wielded: Wielded::of(&self.inventory),
             guard: self.bonused.guard,
+            worn: &self.inventory.worn,
         }
     }
 
@@ -192,6 +193,7 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         fighter: client.fighter(),
         swing,
         kicked: None,
+        body: client.body(world),
     };
     let practised = striker.fighter.practised_by(&swing);
     let Some(hit) = hit_mob(world, place, target, striker, tick) else {
@@ -205,6 +207,7 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
     let landed = Landed::Hit {
         harm: hit.harm,
         left: hit.left,
+        struck: hit.struck,
     };
     client.send_sheet(tick)
         && client.link.send(&ServerMessage::AbilityLanded {
@@ -229,64 +232,9 @@ pub(super) fn cancel_ability(client: &mut Client, world: &ServerWorld) -> bool {
     })
 }
 
-/// Tells players what mobs did to them this tick, harming them, and putting
-/// out anyone killed.
-pub(crate) fn take_mob_blows(
-    clients: &mut [Client],
-    world: &mut ServerWorld,
-    blows: Vec<MobBlow>,
-    tick: u64,
-) {
-    for blow in blows {
-        let target = blow.target();
-        let Some(client) = clients.iter_mut().find(|c| c.entity_id() == target) else {
-            continue;
-        };
-        let message = match blow {
-            MobBlow::Started {
-                mob,
-                lands_in,
-                ready_in,
-                ..
-            } => ServerMessage::AbilityStarted {
-                who: Some(mob),
-                ability: Ability::Attack,
-                target: None,
-                lands_in,
-                ready_in,
-            },
-            MobBlow::Fizzled { mob, .. } => ServerMessage::AbilityLanded {
-                who: Some(mob),
-                target: None,
-                landed: Landed::Fizzled,
-            },
-            MobBlow::Landed {
-                mob,
-                kind,
-                attributes,
-                wielded,
-                guard,
-                swing,
-                ..
-            } => {
-                let attacker = Fighter::mob(kind, &attributes, wielded, guard);
-                let harm = attacker.harm(&swing, &client.fighter(), &mut luck(tick, mob, target));
-                // Less on Easy, more on Hard and Ironman.
-                let harm = client.playing_on().harm_taken(harm);
-                let left = struck::struck(client, world, harm, kind, tick);
-                debug!("{mob:?} did {harm:?} to a player, {left} per mille left");
-                ServerMessage::AbilityLanded {
-                    who: Some(mob),
-                    target: None,
-                    landed: Landed::Hit { harm, left },
-                }
-            }
-        };
-        client.link.send(&message);
-    }
-}
-
+mod mob_blows;
 mod struck;
+pub(crate) use mob_blows::take_mob_blows;
 pub(crate) use struck::die_of_poison;
 
 #[cfg(test)]

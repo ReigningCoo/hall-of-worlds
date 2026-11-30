@@ -30,6 +30,7 @@ fn wolf_struck_beside(band: Option<Band>, heading: Heading) -> TestClient {
         position: (x, y),
         kind: CreatureKind::Human,
         member: None,
+        struck: None,
     };
     let tick = test.world.action_clock.ticks();
     harm_mob(

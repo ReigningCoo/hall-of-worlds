@@ -1,6 +1,7 @@
 //! Mobs fighting mobs (`foes`, `mob_blows`).
 
 use shared::behaviour::{Band, Member};
+use shared::combat::Body;
 use shared::creature::CreatureKind;
 use shared::facing::Heading;
 use shared::id::Id;
@@ -92,6 +93,7 @@ fn a_mobs_blow_harms_another_and_it_remembers_the_attacker() {
         wielded: attacker.wielded,
         guard: Default::default(),
         swing: attacker.fighter().swing(0),
+        body: Body::on(None, attacker.spot, attacker.size()),
     };
     let tick = test.world.action_clock.ticks();
     strike_mob(&mut test.world, place, blow, tick);
@@ -119,6 +121,7 @@ fn a_pack_defends_its_own_against_another_mob() {
             kind: CreatureKind::Wolf,
             band: Band(12345),
         }),
+        struck: None,
     };
     let tick = test.world.action_clock.ticks();
     harm_mob(

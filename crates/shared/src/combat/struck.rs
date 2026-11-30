@@ -1,0 +1,40 @@
+//! What a blow struck (weapon damage and armour plan PR 4): the place it landed
+//! on and the way it did harm, sent with the hit for the client to show, and
+//! where both sides stood, for working out where it could land.
+
+use serde::{Deserialize, Serialize};
+
+use super::{Body, DamageType};
+use crate::body::Side;
+use crate::facing::Heading;
+use crate::hit_location::PartKind;
+use crate::vitals::Points;
+
+/// Where a blow landed and how it harmed: `side` tells a left limb from a
+/// right one (`None` for a head, a chest, a tail).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Struck {
+    pub part: PartKind,
+    pub side: Option<Side>,
+    pub damage: DamageType,
+}
+
+/// Where the attacker and its target stand, and which way the target faces,
+/// for working out what of it the blow can reach (`hit_location::reachable`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Placed {
+    pub attacker: Body,
+    pub target: Body,
+    pub heading: Heading,
+}
+
+/// A blow that landed: its harm, and what it struck (`None` for a body with no
+/// places laid out, struck as a whole with no armour).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Hit {
+    pub harm: Points,
+    pub struck: Option<Struck>,
+    /// The place was within the attacker's natural zone, without stretching
+    /// (`hit_location::Reached::natural`): out of position otherwise (plan PR 5).
+    pub natural: bool,
+}
