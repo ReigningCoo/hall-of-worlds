@@ -93,6 +93,11 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
             }),
             ..Choices::default()
         },
+        // What any of the family's designs' main parts are made of.
+        _ if let Some(family) = kind.ranged_family() => Choices {
+            materials: crate::ranged::main_materials(family),
+            ..Choices::default()
+        },
         _ => Choices::default(),
     };
     choices.limits = fields(kind).contains(&Field::Limits);

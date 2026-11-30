@@ -141,6 +141,8 @@ pub(super) fn look(wood: Material) -> Option<BarkLook> {
             Marks::Patches([135, 145, 120]),
         ),
         Hickory => bark([135, 130, 122], [65, 62, 58], plates(9.0, 4.0), STRONG),
+        // Smooth and coppery grey, for bows (ranged weapons plan).
+        Hazel => bark([140, 112, 88], [88, 70, 55], Smooth, FAINT),
         HolmOak => bark([70, 66, 62], [32, 30, 28], plates(22.0, 18.0), MEDIUM),
         Jackwood => bark([120, 110, 95], [80, 72, 62], Smooth, FAINT),
         Juniper => bark([135, 85, 65], [80, 48, 36], Stringy, MEDIUM),
@@ -203,6 +205,8 @@ pub(super) fn look(wood: Material) -> Option<BarkLook> {
         Thorn => bark([75, 62, 52], [30, 24, 20], furrows(9.0), FAINT),
         Walnut => bark([150, 148, 140], [70, 68, 64], furrows(8.0), MEDIUM),
         Whitewood => bark([125, 115, 100], [80, 72, 62], Smooth, FAINT),
+        // Thin, reddish and flaking in scales, for bows (ranged weapons plan).
+        Yew => bark([140, 78, 58], [92, 46, 32], Scaly, MEDIUM),
         Willow => bark(
             [105, 95, 82],
             [45, 40, 34],

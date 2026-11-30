@@ -41,6 +41,8 @@ pub(super) fn necklace_metals() -> impl Iterator<Item = Material> {
     Material::ALL
         .into_iter()
         .filter(|material| material.category() == Category::Metal)
+        // Too soft and dull for jewellery: sling bullets and net weights.
+        .filter(|&material| material != Material::Lead)
 }
 
 /// How fine a necklace's work is: its metal and quality.

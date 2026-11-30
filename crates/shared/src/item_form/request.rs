@@ -153,6 +153,9 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
     if kind.blade_family().is_some() {
         return &[Material, Limits];
     }
+    if kind.ranged_family().is_some() {
+        return &[Material];
+    }
     match kind {
         ItemKind::Gem => &[GemMaterial, GemCut],
         ItemKind::Bottle => &[Liquid, Effects],

@@ -92,6 +92,20 @@ pub(super) const SPEARS: &[Row] = &[
         tips: &[Tips::Single, Tips::Barbed],
         ..BLANK
     },
+    // A barbed iron head up to 52 cm on a short shaft: stepped on to drag a
+    // shield down (ranged weapons plan PR 1; thrown: `ranged::thrown_blade`).
+    Row {
+        name: "Angon",
+        family: Family::Spear,
+        weight: KNOWN,
+        blade: (360, 520),
+        handle: (1300, 1600),
+        edges: THRUST,
+        width: &[BladeWidth::Narrow],
+        hands: ONE,
+        tips: &[Tips::Barbed],
+        ..BLANK
+    },
     Row {
         name: "Sarissa",
         family: Family::Spear,

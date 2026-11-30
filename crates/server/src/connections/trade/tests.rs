@@ -210,7 +210,10 @@ fn nothing_bought_that_cant_be_paid_for() {
 fn bought_things_lie_in_the_buying_box_where_put() {
     let (mut test, with, _) = at_a_shop();
     let stock = stock_in(&test.send(&[ClientMessage::OpenTrade { with }])).unwrap();
-    let (first, second) = (stock[0].id, stock[1].id);
+    // A one-cell second, so it lies over the first wherever that is.
+    let first = stock[0].id;
+    let small = stock[1..].iter().find(|item| item.shape().size() == 1);
+    let second = small.expect("the shop has something small").id;
     let at = |x, y| {
         Some(BoxPlace {
             x,

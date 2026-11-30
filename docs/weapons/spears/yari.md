@@ -1,6 +1,6 @@
 ---
 title: Yari
-nav_order: 9
+nav_order: 10
 parent: Spears
 grand_parent: Weapons
 ---

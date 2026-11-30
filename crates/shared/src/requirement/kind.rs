@@ -4,6 +4,7 @@ use super::armour::armour_requirements;
 use crate::bonus::food;
 use crate::creature::CreatureKind;
 use crate::item::{Item, ItemCategory};
+use crate::item_form::ItemForm;
 use crate::sheet::{Attribute, Attributes};
 use crate::skill::SkillId;
 
@@ -39,10 +40,21 @@ impl Requirement {
 }
 
 /// What this item asks of whoever wears or uses it: armour by how heavy it is
-/// for what it covers, food the kinds it suits (`bonus::food`).
+/// for what it covers, a bow or crossbow Strength by its draw
+/// (`RangedForm::strength_asked`), food the kinds it suits (`bonus::food`).
 pub fn item_requirements(item: &Item) -> Vec<Requirement> {
     if item.kind.category() == ItemCategory::Armour {
         return armour_requirements(item);
+    }
+    if let Some(ItemForm::Ranged(ranged)) = &item.form {
+        let asked = ranged.strength_asked(item.made.size);
+        return asked
+            .map(|min| Requirement::Attribute {
+                attribute: Attribute::Strength,
+                min,
+            })
+            .into_iter()
+            .collect();
     }
     match food(item.kind) {
         Some(food) if !food.kinds.is_empty() => vec![Requirement::Kinds(food.kinds.to_vec())],

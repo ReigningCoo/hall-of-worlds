@@ -14,6 +14,8 @@ const GEM_PER_KG: [u64; 4] = [20_000_000, 100_000_000, 500_000_000, 2_000_000_00
 pub fn per_kg(material: Material) -> u64 {
     let tier = (material.tier().clamp(1, 4) - 1) as usize;
     match material {
+        // Soft and common, cheaper than copper: sling bullets.
+        Material::Lead => 5_000,
         Material::Copper => 6_000,
         Material::Iron => 8_000,
         Material::Brass => 10_000,

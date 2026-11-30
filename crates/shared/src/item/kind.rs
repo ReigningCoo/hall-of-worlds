@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::blade::Family;
+use crate::ranged;
 
 /// A kind of item. Saved by name, so new ones can go anywhere in the list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -59,7 +60,20 @@ pub enum ItemKind {
     Belt,
     BevoredHelm,
     Bevor,
+    /// A boomerang (`shared::ranged`): its form says the rest.
     Boomerang,
+    // Ranged weapons (`shared::ranged`), each rolled with a form; thrown
+    // blades (javelins, throwing knives and axes) are blades.
+    Bow,
+    Crossbow,
+    Sling,
+    ThrowingDart,
+    ThrowingClub,
+    Bolas,
+    ThrowingNet,
+    Lasso,
+    Blowgun,
+    SpearThrower,
     Boots,
     /// A glass bottle, empty or a potion (`shared::potion`), counted: what it
     /// holds is in its form.
@@ -213,10 +227,14 @@ pub enum ItemKind {
 }
 
 impl ItemKind {
-    /// Whether it can be made at other sizes: what is worn, gems and blades. Everything
+    /// Whether it can be made at other sizes: what is worn, gems, blades and
+    /// ranged weapons. Everything
     /// else is always `Medium`, whoever carries it.
     pub const fn comes_in_sizes(self) -> bool {
-        self.def().wear.is_some() || matches!(self, Self::Gem) || self.blade_family().is_some()
+        self.def().wear.is_some()
+            || matches!(self, Self::Gem)
+            || self.blade_family().is_some()
+            || self.ranged_family().is_some()
     }
 
     /// The family of weapon this makes, for those rolled as blades.
@@ -232,5 +250,24 @@ impl ItemKind {
             Self::Polearm => Some(Family::Polearm),
             _ => None,
         }
+    }
+
+    /// The family of ranged weapon this makes (`shared::ranged`).
+    pub const fn ranged_family(self) -> Option<ranged::Family> {
+        use ranged::Family as F;
+        Some(match self {
+            Self::Bow => F::Bow,
+            Self::Crossbow => F::Crossbow,
+            Self::Sling => F::Sling,
+            Self::ThrowingDart => F::Dart,
+            Self::ThrowingClub => F::Club,
+            Self::Boomerang => F::Boomerang,
+            Self::Bolas => F::Bolas,
+            Self::ThrowingNet => F::Net,
+            Self::Lasso => F::Lasso,
+            Self::Blowgun => F::Blowgun,
+            Self::SpearThrower => F::SpearThrower,
+            _ => return None,
+        })
     }
 }

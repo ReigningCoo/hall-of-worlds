@@ -1,0 +1,76 @@
+# Ranged weapons plan
+
+Handheld weapons shot or thrown by muscle alone, their ammunition, holders and spanning tools, the shooting rules, and mobs using them. In 9 PRs; PRs 7, 8 and 9 can land in any order once PR 6 is in. The owner's decisions (2026-11-29 and 2026-11-30), planned in chat local_3384dc26 ("Ranged weapons"); this file is now the source for them. Research: `research-ranged-weapons.md`. Marked **(built)** as each PR lands.
+
+## Owner's decisions
+
+- Handheld only. Siege engines and mounted engines are a separate later task (`todo-siege-engines`).
+- Nets and bolas are in, catching rather than harming. Entangling: bolas trip or slow, nets hold until cut or struggled free, lassos hold while pulled.
+- Poisons coat a weapon or ammunition: enough to cover its harming part, within reason. A sheaf of arrows, one weapon or a handful of darts is each one coating. For ranged and melee weapons alike (PR 8).
+- Every projectile is a physical item. A miss flies on until it hits a creature, wall or floor or runs out of momentum, then drops to be picked up. Hitting something hard (a wall, armour) may break it: a "Broken arrow" and the like for now, real item health later. Broken arrows and deformed bullets can still be shot, much worse.
+- Fire arrows are in, with little fire damage until there is more to burn.
+- Ammunition stacks as its own items; a sheaf of arrows is 24. Reloading from the inventory is much slower than from a holder on the belt (a quiver for arrows, a bolt case, a shot pouch for stones, bullets and darts).
+- Spanning tools (belt hook, goat's foot, windlass, cranequin) are their own items carried on the belt. They shorten reloading and are never required, even for the heaviest crossbows: without one, spanning is just very slow.
+- One Ranged Attack ability for every ranged weapon (as Attack is for melee), learned the first time a ranged weapon is wielded.
+- Metal bows exist, far rarer than other bows, asking much more Strength.
+- Returning boomerangs are caught again; nets and harpoons come back on a line.
+- Arrows left in a body are recovered when butchering or looting it.
+- No slingshots, no kunai, no stringing action, no damp weakening composite bows, no recasting lead bullets (later, with smithing).
+- Skill tree: blowguns under ranged; spear-throwers and entangling under thrown.
+- Shields: pila and angons in a shield fall out at once, lowering its bearer's Defence for about 5 s; shields holding ammunition (plumbatae in the hollow) give storage shown in the middle of the inventory. Both wait until shields are items (`todo-shield-ranged-parts`).
+- Mobs use ranged weapons too (PR 9).
+
+## Ranged weapons as items (PR 1, built: `shared::ranged`)
+
+- `shared::ranged` built the way `shared::blade` is: families, designs (specific and generic names, each specific one with its generic), spans of length and draw weight per design, rolled properties (construction, profile, materials, spanning, weights), weights from size and material, grid cells, hands.
+- Families with their own items: bows (self, longbow, flat, composite, recurve and reflex; laminated; metal bows far rarer), crossbows (by spanning class, hand to cranequin, and the repeating crossbow), slings and staff slings, darts (thrown darts, plumbatae, shuriken, chakrams, throwing irons), throwing clubs (throwing sticks, kylies, knobkerries, rungus, waddies, valari), boomerangs, bolas, throwing nets, lassos, blowguns and spear-throwers.
+- As built (Claude's): javelins, pila, angons, harpoons, throwing knives and throwing axes are already blades (`shared::blade`: Javelin, Pilum, Harpoon, Assegai, Throwing Knife, Throwing Axe, Francisca, Tomahawk), so they stay blades, held and swung like any, and `ranged::thrown_blade` says which blades are made to be thrown and under which thrown skill. The Angon is added to blade's spears.
+- Strength asked by draw weight (`shared::requirement`): a bow's draw at an ordinary size, a crossbow's divided by how much its spanning class helps; metal bows ask half again more.
+- Skill tree: blowgun under ranged; dart, club, boomerang, spear-thrower and entangling (bolas, nets and lassos, one leaf: the tree goes no deeper) under thrown.
+- Items: an `ItemKind` per family (Boomerang kept), `ItemForm::Ranged`, held in the hands (two for bows, crossbows, staff slings and blowguns), Give Item (main material asked for), shops (fletchers bows, weaponsmiths crossbows and darts, carpenters clubs, boomerangs and spear-throwers, leatherworkers slings, bolas and lassos), values from materials, and the popup's draw weight and spanning.
+- New materials: Yew and Hazel (woods), Bamboo (plant), Sinew and Gut (as leather), Lead (metal).
+- Placeholder pictures; models are PR 3.
+
+## Ammunition, holders and reloading (PR 2)
+
+- Ammunition as counted items: arrows by head (bodkin, broadhead, barbed, trilobate, blunt, fire, whistling, flu-flu), bolts, sling stones, clay shot and lead bullets, blowgun darts and clay pellets, spear-thrower darts; a sheaf of 24 arrows. Broken arrows and deformed bullets still usable, much worse.
+- Belt holders: quiver, bolt case, shot pouch.
+- Spanning tools as belt items (belt hook, goat's foot, windlass, cranequin), only speeding reloads.
+- Reload rules: from a belt holder fast, from the inventory much slower; spanning times by class and tool.
+
+## Models and wiki pages (PR 3)
+
+- 3D models for every family and its ammunition (`client: item_art`), black outlines as always.
+- `cargo xtask wiki` pages per family and design, as the blades' are.
+
+## Shooting rules (PR 4)
+
+- Ranged Attack, learned on first wielding a ranged weapon.
+- Timing (draw, aim, loose; reloads), damage from draw weight or thrown weight and the head's split, accuracy by skill, range and Perception.
+- Physical flight to a creature, wall, floor or the end of its momentum, then on the ground; breaking on hard hits.
+- Ranged hit locations (`shared::hit_location`); fire arrows' little fire damage.
+
+## Server (PR 5)
+
+- Flights in stretches like spell missiles, through armour, misses as ground items, ammunition left in bodies recovered by looting and butchering, practice, noise (`shared::noise`).
+
+## Client (PR 6)
+
+- The action bar's Ranged Attack, aiming at a target or a spot, draw and reload bars, projectiles drawn in flight, picking them up.
+
+## Boomerangs, lines and entangling (PR 7, independent)
+
+- Boomerangs return to be caught; nets and harpoons on lines pulled back.
+- Entangling effects: bolas trip or slow, nets hold until cut or struggled free, lassos hold while pulled.
+
+## Poison coatings (PR 8, independent)
+
+- Poison pastes from Alchemy coating ranged and melee weapons: one coating a weapon, a sheaf or a handful. Clears `todo-poison-coated-weapons`.
+
+## Mobs with ranged weapons (PR 9, independent)
+
+- Bandits and hunters with bows, slings and javelins: keeping their distance and shooting (`server`'s `entities/choice`).
+
+## Later
+
+- Shields' parts (`todo-shield-ranged-parts`), siege engines (`todo-siege-engines`), stringing and damp, recasting bullets, archers' gear (bracers, thumb rings, tabs).

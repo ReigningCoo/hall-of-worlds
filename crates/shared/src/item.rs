@@ -31,6 +31,7 @@ mod placed;
 mod quality;
 mod quest_def;
 mod quest_items;
+mod ranged_def;
 mod refused;
 mod saved;
 mod secrets;

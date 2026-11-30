@@ -1,6 +1,6 @@
 ---
 title: Harpoon
-nav_order: 2
+nav_order: 3
 parent: Spears
 grand_parent: Weapons
 ---

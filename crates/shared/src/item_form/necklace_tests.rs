@@ -112,9 +112,10 @@ fn every_metal_can_be_rolled_and_nothing_else() {
             seen.push(necklace.metal);
         }
     }
+    // Lead is too soft and dull for jewellery.
     let metals = Material::ALL
         .iter()
-        .filter(|m| m.category() == Category::Metal);
+        .filter(|m| m.category() == Category::Metal && **m != Material::Lead);
     assert_eq!(seen.len(), metals.count());
 }
 

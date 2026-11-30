@@ -1,6 +1,6 @@
 ---
 title: Trident
-nav_order: 8
+nav_order: 9
 parent: Spears
 grand_parent: Weapons
 ---

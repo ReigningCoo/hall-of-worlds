@@ -1,6 +1,6 @@
 ---
 title: Pilum
-nav_order: 6
+nav_order: 7
 parent: Spears
 grand_parent: Weapons
 ---

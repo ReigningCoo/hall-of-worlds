@@ -36,7 +36,7 @@ impl Shape {
     }
 
     /// A rectangle without some of its cells (bits as in `cells`).
-    pub(super) const fn without(self, missing: u64) -> Self {
+    pub(crate) const fn without(self, missing: u64) -> Self {
         Self {
             cells: self.cells & !missing,
             ..self

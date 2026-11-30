@@ -1,6 +1,6 @@
 ---
 title: Pike
-nav_order: 5
+nav_order: 6
 parent: Spears
 grand_parent: Weapons
 ---

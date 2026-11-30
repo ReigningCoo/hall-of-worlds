@@ -34,6 +34,8 @@ impl Material {
             Self::Cork | Self::Grass | Self::Straw => 2,
             Self::Felt => 3,
             Self::Rattan => 5,
+            // Culms, hollow: lighter than their wall.
+            Self::Bamboo => 6,
             Self::Wood => 7,
             // Trees' woods, seasoned (`wood.rs`).
             _ if let Some(wood) = self.wood() => wood.density,
@@ -43,6 +45,7 @@ impl Material {
             Self::Rawhide => 12,
             Self::HardenedLeather => 11,
             Self::Chitin | Self::Horn | Self::Silk | Self::Wool => 13,
+            Self::Gut | Self::Sinew => 13,
             Self::Cotton | Self::Hemp | Self::Linen | Self::Ramie => 15,
             Self::Haircloth => 14,
             Self::Bone => 19,
@@ -58,6 +61,7 @@ impl Material {
             Self::Copper => 90,
             Self::Silver => 105,
             Self::Gold => 193,
+            Self::Lead => 113,
             _ => 35,
         }
     }

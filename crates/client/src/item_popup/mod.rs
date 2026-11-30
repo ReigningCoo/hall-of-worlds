@@ -24,6 +24,7 @@ mod mixture;
 mod needs;
 mod open;
 mod place;
+mod ranged;
 mod set;
 mod show;
 mod size;

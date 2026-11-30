@@ -55,6 +55,16 @@ impl ItemKind {
         match self {
             Self::Axe
             | Self::Boomerang
+            | Self::Blowgun
+            | Self::Bolas
+            | Self::Bow
+            | Self::Crossbow
+            | Self::Lasso
+            | Self::Sling
+            | Self::SpearThrower
+            | Self::ThrowingClub
+            | Self::ThrowingDart
+            | Self::ThrowingNet
             | Self::Dagger
             | Self::Knife
             | Self::Longsword
