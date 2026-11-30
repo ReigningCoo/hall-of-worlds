@@ -27,7 +27,7 @@ mod hits;
 mod key;
 mod knock;
 mod lasting;
-mod line;
+pub(crate) mod line;
 mod look;
 mod mana;
 mod missile;

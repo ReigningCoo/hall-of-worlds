@@ -24,5 +24,6 @@ pub(super) fn icon_path(ability: Ability) -> &'static str {
         Ability::MakeCampfire => "icons/lorc/campfire.png",
         Ability::Cook => "icons/delapouite/cooking-pot.png",
         Ability::Magic => MAGIC_ICON,
+        Ability::RangedAttack => "icons/delapouite/bow-arrow.png",
     }
 }

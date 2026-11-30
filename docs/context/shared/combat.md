@@ -19,6 +19,7 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 - `combat/reach.rs`: `Body`, `ARM_PER_QUARTER`, `MM_PER_UNIT`, `arm_reach`, `reach_between`, `distance`, `within`, `in_reach`.
 - `combat/guard.rs`: `Guard` (magic plan PR 12).
 - `combat/out_of_position.rs`: `OutOfPosition`, `OUT_OF_POSITION_DEFENCE`, `OUT_OF_POSITION_TICKS` (weapon damage and armour plan PR 5).
+- `combat/shot.rs`: `Shot`, `ShotHit`, `Fighter::shot_harm` (ranged weapons plan PR 4).
 - `combat/critical.rs`: `Critical` (`Unaware`), `of_blow`, `harm`, `critical_harm`, `CRITICAL_TIMES` (mob behaviour plan PR 7).
 - `combat/natural.rs`: `Natural` (fist, foot, claws, bite, horns, antlers, butt, tusks, hooves, beak, spurs, sting: `split`, `harm`), `Weapon::natural` (weapon damage and armour plan PR 6). Tests in `natural_tests.rs`.
 - `combat/kick.rs`: Kick (`Fighter::kick`, `kick_harm`, `kick_force`, `kick_skill`) and its constants.
@@ -42,6 +43,7 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 - Armour's figures per damage type and cover are `shared::protection` (PR 2), which uses `DamageType`.
 - Where blows land (weapon damage and armour plan PR 4, owner 2026-11-29): `harm` and `kick_harm` take a `Placed { attacker, target: Body, heading }` (the target's heading) and return `Hit { harm, struck: Option<Struck>, natural }`. `land`: the target's places (`hit_location::hit_parts`) the attacker reaches (`reachable`, by `Striker::of_kind` and the weapon; all of them with no `Placed` or none in reach; kicks by a leg's reach, `Striker::kick`, with what the kind kicks with, PR 6); each one's armour (`protection::guards_on` over the defender's `worn`, working by its attributes) and its `best_type` of the weapon's split (most getting through on average, ties to the larger share); `aim(attack %, defence %)` = attack × 10 × 100 ÷ (100 + defence) per mille, the weapon's (or Kick's) attack skill against the defender's Defence skill (master on novice 1000, equal masters 500, mobs 0 until they have skills); `choose_place`: size shares × (1000 − aim) + aimed × aim, aimed giving the most vulnerable (damage × what gets through) `BEST_MOST` (333, or its size share if bigger) and the rest by size × vulnerability; `choose_type`: the split × (1000 − aim), plus the best type × aim. Harm (past Defence) × the place's `damage`, then `protection::through` its layers, then Curse and Stoneskin; criticals still after, by the server. `Struck { part, side, damage }` (serde) goes to clients. The weapon skill each blow practises is what aims.
 - Out of position (PR 5, owner 2026-11-29: lowering Defence, as in fencing): `Hit::natural` false (the place was off the attacker's natural zone, `hit_location::Reached::natural`: legs, a lunge) and `OutOfPosition::after(natural, tick)` keeps until when (`OUT_OF_POSITION_TICKS`, 3 s); `guard(guard, tick)` lowers a `Guard`'s Defence to `OUT_OF_POSITION_DEFENCE` (750 per mille) meanwhile, `is_out`. The server keeps one per creature and lowers defenders' guards by it; kicks don't count (low by nature).
+- Shots (ranged weapons plan PR 4): `Shot { harm, split, skill, fire }` (from `ranged::loose`); `Fighter::shot_harm(shot, defender, (from, at, heading), rng) -> ShotHit { hit, armour, fire }`: luck (`roll_blow`), then any of the defender's places its `Sector` from `from` sees (not limited by reach), chosen by `choose_place` with aim by the shot's skill against no Defence (missing is the flight's), its type by `choose_type`, the place's damage, its armour and coat (`through`; `armour` when they took anything off, a hard hit for `ranged::after_stop`), Curse and Stoneskin; the fire harm separately, past armour.
 - `ideal_damage(weapon, strength) -> DamageRange { low, average, high }`: the blow stage alone at luck 500, 1000 and 1500, in thousandths of Health; for the weapon popup.
 
 ## Depends on
@@ -50,7 +52,7 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 
 ## Used by
 
-- `hit_location` (`Body`, `Weapon`, `distance`, `reach_between`, `MM_PER_UNIT`: where a blow can land); `combat` uses it back (`landing.rs`), and `protection`.
+- `ranged` (`Shot`, `quality_factor`, `strength_hits`, `MEDIAN`, `MM_PER_UNIT`, `Body`); `hit_location` (`Body`, `Weapon`, `distance`, `reach_between`, `MM_PER_UNIT`: where a blow can land); `combat` uses it back (`landing.rs`), and `protection`.
 - `magic` (`Body`, `within`, `skill_percent`), `xtask` (`fight`), `server` (`combat.rs`, `connections/combat.rs`, `entities/fight.rs`), client `abilities` (reach, for automatic use), client `item_popup` (`ideal_damage`, `Split`). Bodies come from the server's `Population::relief` and the client's `DrawnGround`.
 
 ## Notes

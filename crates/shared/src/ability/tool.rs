@@ -17,13 +17,26 @@ impl Ability {
     /// Whether `carried` has its tool, or it needs none. Collect Water needs an
     /// empty bottle to fill, or a cask with room for water (`shared::cask`);
     /// Fell Tree and Cut Kindling a one-handed axe held, not just carried
-    /// (`shared::woodcutting`).
+    /// (`shared::woodcutting`); Ranged Attack a ranged weapon or throwing blade
+    /// held, with ammunition for it carried if it shoots.
     pub fn has_tool(self, carried: &Inventory) -> bool {
         match self {
             Self::CollectWater => {
                 return carried.empty_bottle().is_some() || carried.cask_for_water();
             }
             Self::FellTree | Self::CutKindling => return carried.held_axe().is_some(),
+            // A ranged weapon or throwing blade held, with something to
+            // shoot if it shoots.
+            Self::RangedAttack => {
+                return carried
+                    .held_launcher()
+                    .is_some_and(|held| match held.ranged() {
+                        Some(form) if held.shoots() => {
+                            crate::ranged::ammo_to_use(carried, form).is_some()
+                        }
+                        _ => true,
+                    });
+            }
             // Any apparatus carried (`alchemy::Apparatus::item`).
             Self::Alchemy => {
                 let apparatus = crate::alchemy::Apparatus::ALL.into_iter();

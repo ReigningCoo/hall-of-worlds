@@ -6,7 +6,7 @@ use crate::facing::{Heading, UNIT};
 use crate::spot::{Spot, root};
 
 /// The spot `length` units from `from` going `heading`.
-pub(super) fn ahead(from: Spot, heading: Heading, length: u64) -> Spot {
+pub(crate) fn ahead(from: Spot, heading: Heading, length: u64) -> Spot {
     let (dx, dy) = heading.unit();
     let length = length as i64;
     from.offset(dx * length / UNIT, dy * length / UNIT)
@@ -15,7 +15,7 @@ pub(super) fn ahead(from: Spot, heading: Heading, length: u64) -> Spot {
 /// How far along the line from `from` to `to` stays clear of walls, as the
 /// spot where it stops: `to` itself when nothing is in the way. A line clear
 /// to a point is clear to every point before it, so this halves its way there.
-pub(super) fn wall_stop(level: &Level, from: Spot, to: Spot) -> Spot {
+pub(crate) fn wall_stop(level: &Level, from: Spot, to: Spot) -> Spot {
     if spots_are_clear(level, from, to) {
         return to;
     }
@@ -42,7 +42,7 @@ pub(super) fn wall_stop(level: &Level, from: Spot, to: Spot) -> Spot {
 /// How far along the line from `from` to `to` (in units from `from`) a point
 /// moving along it first comes within `radius` of `centre`; `None` if it never
 /// does before `to`. One already inside meets it at 0.
-pub(super) fn entry_along(from: Spot, to: Spot, centre: Spot, radius: u64) -> Option<u64> {
+pub(crate) fn entry_along(from: Spot, to: Spot, centre: Spot, radius: u64) -> Option<u64> {
     let (dx, dy) = (i128::from(to.x - from.x), i128::from(to.y - from.y));
     let (cx, cy) = (i128::from(centre.x - from.x), i128::from(centre.y - from.y));
     let radius = i128::from(radius);

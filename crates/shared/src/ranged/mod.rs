@@ -3,36 +3,57 @@
 //! lassos, blowguns and spear-throwers. A form is rolled once from a design's
 //! row and kept. Thrown blades stay blades (`thrown_blade`). Their ammunition,
 //! what each shoots and reloading (PR 2): `Ammo`, `AmmoForm`, `reload_ms`.
+//! Shooting (PR 4): what is held (`HeldLauncher`), timing (`shot_timing`),
+//! what leaves (`loose`, `launch`), accuracy (`spread`, `deviate`), flight
+//! (`Flight`) and breaking (`after_stop`).
 //! See `docs/context/shared/ranged.md`.
 
+mod accuracy;
 mod ammo;
 mod ammo_form;
+mod breaking;
 mod design;
 mod family;
+mod flight;
 mod form;
 mod head;
+mod held;
 mod parts;
+mod power;
 mod reload;
 mod roll;
+mod shot;
 mod skill;
+mod split;
 mod strength;
 mod table;
 mod takes;
+mod timing;
 
+pub use accuracy::{base_spread, deviate, spread};
 pub use ammo::{Ammo, SHEAF};
 pub use ammo_form::{
     AmmoForm, AmmoMake, DAMAGED_ACCURACY_PERCENT, DAMAGED_HARM_PERCENT, roll_ammo, shafts,
 };
+pub use breaking::{Stop, after_stop};
 pub use design::Design;
 pub use family::Family;
+pub use flight::{Ending, FLU_FLU_UNITS, Flight};
 pub use form::RangedForm;
 pub use head::Head;
+pub use held::{HeldLauncher, Launcher};
 pub use parts::{Construction, Profile, Spanning};
+pub use power::{Launch, MAX_FLIGHT_UNITS, launch};
 pub use reload::{PACK_TIMES, SPANNING_TOOLS, fetch_ms, reload_ms, span_ms, tied_tools};
 pub use roll::{roll_design, roll_ranged};
+pub use shot::{Loosed, loose};
 pub use skill::thrown_blade;
+pub use split::FIRE_HARM;
 pub use strength::STRENGTH_METAL_PERCENT;
 pub use takes::{AmmoFrom, ammo_to_use};
+pub use timing::{
+    AIM_MS, AIM_SKILL_SAVING_MS, LOOSE_MS, ShotTiming, aim_ms, draw_ms, ms_energy, shot_timing,
+};
 
 /// Every design, in the order they are rolled from.
 pub fn designs() -> impl Iterator<Item = Design> {
@@ -54,5 +75,7 @@ pub fn main_materials(family: Family) -> Vec<crate::material::Material> {
 mod ammo_tests;
 #[cfg(test)]
 mod reload_tests;
+#[cfg(test)]
+mod shoot_tests;
 #[cfg(test)]
 mod tests;
