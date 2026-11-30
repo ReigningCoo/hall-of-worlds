@@ -12,7 +12,7 @@ use shared::sheet::Feeling;
 use super::manual::Manual;
 use super::own_bar::OwnBar;
 use super::spells::{Standing, ask_cast, auto_aim, can_cast, spell_of};
-use crate::character::CharacterSheet;
+use crate::character::{CharacterSheet, WithBonuses};
 use crate::common::{
     CurrentDungeon, DrawnGround, Facing, GameView, Other, OwnAbility, OwnVitals, PlayerSize,
     PlayerSpeed, SpentEnergy, SpotPosition, Target,
@@ -97,7 +97,8 @@ type PlayerAt<'w, 's> = Single<'w, 's, (&'static SpotPosition, &'static Facing),
 
 /// Automatic abilities and spells, done whenever they can be, taking turns in
 /// the bar's order: the first whose time has come is asked for (owner,
-/// 2026-11-07). Attack with an enemy targeted, in sight and in reach; a
+/// 2026-11-07). Attack with an enemy targeted, in sight and in reach; Ranged
+/// Attack with one in sight and in range with no wall between; a
 /// spell by its effects (`spells::auto_aim`: a heal on the player at a
 /// quarter of their Health, a harmful one when its first step would hit the
 /// enemy targeted), with the Mana. Never while the player is moving or
@@ -106,7 +107,7 @@ type PlayerAt<'w, 's> = Single<'w, 's, (&'static SpotPosition, &'static Facing),
 pub(super) fn use_automatic(
     view: Res<State<GameView>>,
     bar: Res<OwnBar>,
-    (carried, sheet): (Res<Carried>, Res<CharacterSheet>),
+    (carried, sheet, bonused): (Res<Carried>, Res<CharacterSheet>, Res<WithBonuses>),
     target: Res<Target>,
     (dungeon, ground): (Res<CurrentDungeon>, Res<DrawnGround>),
     (time, vitals): (Res<Time>, Res<OwnVitals>),
@@ -152,6 +153,26 @@ pub(super) fn use_automatic(
                 let reached = enemy.filter(|(_, them)| in_reach(&dungeon.level, &me, reach, them));
                 if let Some((id, _)) = reached {
                     ask(Ability::Attack, Some(id), now, &mut own, &mut to_server);
+                    return;
+                }
+            }
+            BarThing::Ability(Ability::RangedAttack)
+                if Ability::RangedAttack.can_use(&carried.0, &sheet.0)
+                    && !peace.refuses(Ability::RangedAttack) =>
+            {
+                let strength = (bonused.0.as_ref()).unwrap_or(&sheet.0.attributes).strength;
+                let shooting = (&carried.0, strength);
+                let reached = enemy.filter(|(_, them)| {
+                    super::shoot::in_range(&dungeon.level, shooting, &me, them)
+                });
+                if let Some((id, _)) = reached {
+                    ask(
+                        Ability::RangedAttack,
+                        Some(id),
+                        now,
+                        &mut own,
+                        &mut to_server,
+                    );
                     return;
                 }
             }

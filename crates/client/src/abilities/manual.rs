@@ -7,6 +7,7 @@ use std::collections::VecDeque;
 use bevy::prelude::*;
 use shared::ability::{Ability, BarThing};
 use shared::campfire::can_make_fire;
+use shared::facing::Heading;
 use shared::id::Id;
 use shared::protocol::ClientMessage;
 use shared::sheet::Sheet;
@@ -52,6 +53,9 @@ pub(super) struct Manual {
     /// queued as `BarThing::Spell` of its key: cast as it is when the book
     /// doesn't hold it.
     pub(super) design: Option<Spell>,
+    /// The spot chosen to shoot at with no target (`shoot.rs`), for Ranged
+    /// Attack queued: the player turns to it as it is asked for.
+    pub(super) aimed: Option<Spot>,
 }
 
 impl Manual {
@@ -103,6 +107,7 @@ impl Manual {
         self.sent = None;
         self.approaching = None;
         self.settle = false;
+        self.aimed = None;
     }
 }
 
@@ -115,7 +120,8 @@ type PlayerFacing<'w, 's> = Query<'w, 's, (&'static SpotPosition, &'static Facin
 /// taken back first, so this goes in its place. Fell Tree turns the player to
 /// a tree in reach first if none is faced. Attack, Kick and spells at a
 /// target out of reach walk into reach first (`player::Approach`), waiting at
-/// the front meanwhile.
+/// the front meanwhile. Ranged Attack goes at the target, or with none at the
+/// spot chosen (`Manual::aimed`), turning to it first.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn ask_wanted(
     (carried, sheet, ground): (Res<Carried>, Res<CharacterSheet>, Res<GroundShown>),
@@ -188,9 +194,21 @@ pub(super) fn ask_wanted(
             Ability::FellTree => standing
                 .and_then(|(at, heading)| tree_to_fell(&dungeon.level, at, heading))
                 .map(|turning| {
-                    turn = turning;
+                    turn = turning.map(|(cell, heading)| (Spot::middle_of(cell), heading));
                     None
                 }),
+            // At the target, else the spot chosen, turned to.
+            Ability::RangedAttack if target.0.is_none() => {
+                let spot = manual.aimed.take();
+                let from = standing.map(|(at, _)| at);
+                let heading = spot
+                    .zip(from)
+                    .and_then(|(to, from)| Heading::towards(from, to));
+                spot.zip(heading).map(|turning| {
+                    turn = Some(turning);
+                    None
+                })
+            }
             Ability::CutKindling => log_aim(&carried.0, &ground.0),
             // A fire faced to feed, or ground faced to light one on.
             Ability::MakeCampfire => standing
@@ -211,9 +229,9 @@ pub(super) fn ask_wanted(
             approach.write(going);
             return;
         }
-        if let Some((cell, heading)) = turn {
+        if let Some((spot, heading)) = turn {
             to_server.write(ToServer(ClientMessage::Face(heading)));
-            face.write(FaceTowards(Spot::middle_of(cell)));
+            face.write(FaceTowards(spot));
         }
         ask(ability, at, now, &mut own, &mut to_server);
         manual.sent = Some(thing);

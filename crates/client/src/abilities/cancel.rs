@@ -1,13 +1,14 @@
 //! Calling off the player's ability while it winds up: Esc, or moving (owner,
-//! 2026-11-07); and walking into reach for one (Esc too). Once it has landed
-//! there is nothing to call off, and Esc opens the menu as usual.
+//! 2026-11-07); and walking into reach for one (Esc too), and choosing where
+//! to shoot (`common::ShotAim`). Once it has landed there is nothing to call
+//! off, and Esc opens the menu as usual.
 
 use bevy::prelude::*;
 use shared::combat::CANCEL_PENALTY;
 use shared::protocol::ClientMessage;
 
 use super::manual::Manual;
-use crate::common::{CancelledEnergy, OwnAbility};
+use crate::common::{CancelledEnergy, OwnAbility, ShotAim};
 use crate::connection::ToServer;
 use crate::debug_menu::DebugMenu;
 use crate::minimap::FullMap;
@@ -43,15 +44,20 @@ pub(super) fn cancel_by_escape(
     (mut manual, mut stop): (ResMut<Manual>, MessageWriter<StopApproach>),
     mut to_server: MessageWriter<ToServer>,
     mut cancelled: MessageWriter<CancelledEnergy>,
+    mut aim: ResMut<ShotAim>,
 ) {
     let now = time.elapsed_secs_f64();
     let open = menu.is_open() || debug_menu.open || full_map.open;
     let approaching = manual.approaching.is_some();
-    let busy = own.is_winding_up(now) || approaching;
+    let busy = own.is_winding_up(now) || approaching || aim.0;
     if open || !busy || !keys.just_pressed(KeyCode::Escape) {
         return;
     }
     keys.clear_just_pressed(KeyCode::Escape);
+    if aim.0 {
+        aim.0 = false;
+        return;
+    }
     if approaching {
         stop.write(StopApproach);
         manual.forget();
@@ -63,13 +69,14 @@ pub(super) fn cancel_by_escape(
 
 /// A step or a journey asked for takes the place of any ability: one chosen
 /// by hand is forgotten, one asked for and still waiting on the server is
-/// taken back, and one winding up is called off, so the player can move away.
+/// taken back, and one winding up is called off, so the player can move away;
+/// choosing where to shoot stops too.
 pub(super) fn cancel_by_moving(
     (mut steps, mut walking): (MessageReader<TakeStep>, MessageReader<Walking>),
     mut journeys: MessageReader<TravelTo>,
     time: Res<Time>,
     mut own: ResMut<OwnAbility>,
-    mut manual: ResMut<Manual>,
+    (mut manual, mut aim): (ResMut<Manual>, ResMut<ShotAim>),
     mut to_server: MessageWriter<ToServer>,
     mut cancelled: MessageWriter<CancelledEnergy>,
 ) {
@@ -79,6 +86,9 @@ pub(super) fn cancel_by_moving(
     }
     let now = time.elapsed_secs_f64();
     manual.forget();
+    if aim.0 {
+        aim.0 = false;
+    }
     if now < own.asked_until {
         to_server.write(ToServer(ClientMessage::WithdrawAbility));
         own.asked_until = 0.0;

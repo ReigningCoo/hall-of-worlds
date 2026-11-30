@@ -12,6 +12,7 @@ use crate::player::PlayerSystems;
 use crate::view3d::View3dSystems;
 
 // Split into files (`cargo xtask lint` keeps files small).
+mod ammo;
 mod assets;
 mod cask;
 mod clicks;

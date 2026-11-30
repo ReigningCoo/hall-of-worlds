@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use shared::cask::{CaskLook, CaskSize, WOODS};
 use shared::ground::Load;
 use shared::material::Material;
+use shared::ranged::{Ammo, AmmoMake};
 use shared::spot::Spot;
 
 use super::{BagAssets, Bags, set_bag};
@@ -41,7 +42,16 @@ pub(super) fn run_debug(
             (Material::Pine, 3),
         ]
         .map(|(wood, count)| Load::Logs { wood, count });
-        let looks = Load::ALL.into_iter().chain(casks).chain(logs);
+        // A pile of each ammunition, one to three of its first make.
+        let ammo = Ammo::ALL
+            .into_iter()
+            .enumerate()
+            .map(|(index, ammo)| Load::Ammo {
+                make: AmmoMake::every(ammo)[0],
+                shaft: None,
+                count: index as u8 % 3 + 1,
+            });
+        let looks = (Load::ALL.into_iter()).chain(casks).chain(logs).chain(ammo);
         for (index, load) in looks.enumerate() {
             let at = Spot::middle_of((player.x + index as i64, player.y));
             super::assets::ensure_meshes(&mut assets, &mut meshes, load);

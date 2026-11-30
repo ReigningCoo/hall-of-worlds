@@ -287,3 +287,88 @@ fn a_design_cast_from_the_panel_that_is_in_the_book_is_cast_by_its_key() {
         [ClientMessage::Spellbook(SpellbookAsk::Cast { spell, target: None })] if spell == key
     ));
 }
+
+/// Carrying a longbow held and a sheaf of arrows, knowing Ranged Attack.
+fn archer(app: &mut App) {
+    use shared::creature::{CreatureKind, Size};
+    use shared::item::{Inventory, Item, ItemKind, StackLimits};
+    use shared::item_form::ItemForm;
+    use shared::ranged::{AmmoMake, Design, Head, roll_ammo, roll_design};
+    use shared::rng::Seed;
+    let mut rng = Seed::new(3).rng();
+    let form = roll_design(&mut rng, Design::Longbow, Size::Medium, None).expect("a bow");
+    let mut bow = Item::new(Id::for_test(2), form.family().kind());
+    bow.form = Some(ItemForm::Ranged(form));
+    let make = AmmoMake {
+        ammo: shared::ranged::Ammo::Arrow,
+        head: Some(Head::Bodkin),
+        damaged: false,
+    };
+    let ammo = roll_ammo(&mut rng, ItemKind::Arrow, Some(make), None).expect("arrows");
+    let mut arrows = Item::new(Id::for_test(3), ItemKind::Arrow);
+    arrows.form = Some(ItemForm::Ammo(ammo));
+    arrows.count = 24;
+    let mut carried = Inventory {
+        creature: CreatureKind::Human,
+        size: (20, 20),
+        ..Inventory::default()
+    };
+    for item in [bow, arrows] {
+        (carried.give(item, StackLimits::NONE, &mut shared::id::stand_ins())).expect("room");
+    }
+    carried.wear(Id::for_test(2)).expect("held");
+    let mut sheet = app
+        .world_mut()
+        .resource_mut::<crate::character::CharacterSheet>();
+    sheet.0.abilities.learn_from(&carried);
+    app.insert_resource(Carried(carried));
+}
+
+#[test]
+fn ranged_attack_with_no_target_turns_to_the_spot_chosen_and_shoots_that_way() {
+    use crate::common::{Facing, SpotPosition};
+    use shared::facing::Heading;
+    use shared::spot::Spot;
+    let mut app = app(OwnAbility::default());
+    archer(&mut app);
+    app.insert_resource(Target(None));
+    app.world_mut().spawn((
+        crate::player::Player,
+        SpotPosition(Spot::new(0, 0)),
+        Facing(Heading(16384)),
+    ));
+    app.insert_resource(Manual {
+        queued: [BarThing::from(Ability::RangedAttack)].into(),
+        aimed: Some(Spot::new(2400, 0)),
+        ..default()
+    });
+    app.update();
+    let sent = sent(&mut app);
+    assert!(
+        matches!(
+            sent[..],
+            [
+                ClientMessage::Face(Heading(0)),
+                ClientMessage::UseAbility {
+                    ability: Ability::RangedAttack,
+                    target: None
+                }
+            ]
+        ),
+        "{sent:?}"
+    );
+    assert_eq!(app.world().resource::<Manual>().aimed, None);
+}
+
+#[test]
+fn ranged_attack_with_no_target_and_no_spot_is_passed_over() {
+    let mut app = app(OwnAbility::default());
+    archer(&mut app);
+    app.insert_resource(Target(None));
+    app.insert_resource(Manual {
+        queued: [BarThing::from(Ability::RangedAttack)].into(),
+        ..default()
+    });
+    app.update();
+    assert!(sent(&mut app).is_empty());
+}

@@ -236,10 +236,11 @@ impl Ability {
 
     /// Whether it may be made automatic on the action bar, to be done whenever it
     /// can be (owner, 2026-11-07): only what is safe to leave on, as it waits
-    /// until it can be done. Attack (a target, in reach, an enemy) so far;
-    /// spells by their own rule (`spell::auto_cast`).
+    /// until it can be done. Attack (a target, in reach, an enemy) and
+    /// Ranged Attack (an enemy targeted, in range: ranged weapons plan PR 6)
+    /// so far; spells by their own rule (`spell::auto_cast`).
     pub const fn can_be_automatic(self) -> bool {
-        matches!(self, Self::Attack)
+        matches!(self, Self::Attack | Self::RangedAttack)
     }
 }
 

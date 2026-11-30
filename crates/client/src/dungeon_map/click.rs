@@ -3,14 +3,14 @@
 use bevy::prelude::*;
 use shared::dungeon::Cell;
 use shared::protocol::{ClientMessage, DevMob, DevMobTool};
-use shared::spot::Spot;
+use shared::spot::{CELL_SPAN, Spot};
 
 use super::Shown;
 use super::ground_hit::Ground;
 use super::inn_way_click::InnWayClicked;
 use crate::common::{
-    ClickMode, CreateMobOrder, CurrentDungeon, DrawnGround, FurnitureClicked, HallBend, HoveredBag,
-    MapPosition, PointerPosition,
+    AimedAt, ClickMode, CreateMobOrder, CurrentDungeon, DrawnGround, FurnitureClicked, HallBend,
+    HoveredBag, MapPosition, PointerPosition, ShotAim,
 };
 use crate::connection::ToServer;
 use crate::player::{Player, TravelTo};
@@ -27,11 +27,12 @@ use crate::view3d::{ClickedToken, ViewCamera};
 /// which cell was clicked (`FurnitureClicked`), for Place Furniture's or
 /// Create Crafting Bench's panel. A click on
 /// a crafting bench is `BenchClicked`. In the Hall, a click on a hidden way
-/// into the inn goes there and through (`InnWayClicked`).
+/// into the inn goes there and through (`InnWayClicked`). While choosing where
+/// to shoot (`ShotAim`), the ground clicked is the spot (`AimedAt`) instead.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn pick_on_click(
     mouse: Res<ButtonInput<MouseButton>>,
-    mode: Res<ClickMode>,
+    (mode, mut aim, mut aimed): (Res<ClickMode>, ResMut<ShotAim>, MessageWriter<AimedAt>),
     clicked: Res<ClickedToken>,
     pointer: Res<PointerPosition>,
     camera: Single<(&Camera, &GlobalTransform), With<ViewCamera>>,
@@ -55,10 +56,6 @@ pub(super) fn pick_on_click(
     if !mouse.just_pressed(MouseButton::Left) || clicked.0.is_some() {
         return;
     }
-    // Left to `ground`.
-    if bag.0.is_some() && *mode == ClickMode::Normal {
-        return;
-    }
     let Some(cursor) = pointer.0 else {
         return;
     };
@@ -69,6 +66,19 @@ pub(super) fn pick_on_click(
     // In the Hall, into the straight walkway under the bent one drawn.
     let ray = bend.unbend_ray(ray, super::CELL_SIZE, 0.0);
     let ground = Ground(Some(&heights));
+    // Ranged Attack with no target: the spot to shoot at.
+    if aim.0 && *mode == ClickMode::Normal {
+        if let Some((_, point, _)) = ground.hit(ray) {
+            let units = |world: f32| (world / super::CELL_SIZE * CELL_SPAN as f32).round() as i64;
+            aimed.write(AimedAt(Spot::new(units(point.x), units(point.z))));
+        }
+        aim.0 = false;
+        return;
+    }
+    // Left to `ground`.
+    if bag.0.is_some() && *mode == ClickMode::Normal {
+        return;
+    }
     // Dev tools: Mob Mode puts the mob Create Mob has set up on the cell.
     if *mode == ClickMode::PlaceMob {
         if let Some((x, y)) = super::picking::floor_cell(ray, ground) {

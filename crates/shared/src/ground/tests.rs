@@ -59,3 +59,34 @@ fn logs_show_as_a_pile_of_up_to_three() {
     assert_eq!(Load::of(&many), pile(MOST_LOGS));
     assert!(!matches!(Load::of(&[kindling]), Load::Logs { .. }));
 }
+
+#[test]
+fn ammunition_alone_shows_as_itself_up_to_three() {
+    use crate::id::Id;
+    use crate::item::ItemKind;
+    use crate::item_form::ItemForm;
+    use crate::ranged::roll_ammo;
+    use crate::rng::Seed;
+    let form = roll_ammo(&mut Seed::new(5).rng(), ItemKind::Arrow, None, None).expect("an arrow");
+    let arrows = |n: u128, count: u32| {
+        let mut item = Item::new(Id::for_test(n), ItemKind::Arrow);
+        item.form = Some(ItemForm::Ammo(form));
+        item.count = count;
+        item
+    };
+    let pile = |count| Load::Ammo {
+        make: form.make,
+        shaft: form.shaft,
+        count,
+    };
+    assert_eq!(Load::of(&[arrows(1, 1)]), pile(1));
+    assert_eq!(Load::of(&[arrows(1, 1), arrows(2, 1)]), pile(2));
+    assert_eq!(Load::of(&[arrows(1, 24)]), pile(MOST_AMMO));
+    // With anything else, a bag.
+    let log = crate::woodcutting::new_log(crate::material::Material::Oak, Id::for_test(3), None);
+    assert!(!matches!(
+        Load::of(&[arrows(1, 1), Item::new(Id::for_test(4), ItemKind::Bag)]),
+        Load::Ammo { .. }
+    ));
+    assert!(matches!(Load::of(&[arrows(1, 1), log]), Load::Logs { .. }));
+}

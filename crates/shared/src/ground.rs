@@ -1,5 +1,5 @@
 //! What can be told of something on the ground from afar: how full its bag looks,
-//! the cask standing there, or the logs lying there.
+//! the cask standing there, the logs or the ammunition lying there.
 //! What is in it is only told to someone within reach of it. See
 //! `docs/context/shared/ground.md`.
 
@@ -29,10 +29,21 @@ pub enum Load {
         wood: crate::material::Material,
         count: u8,
     },
+    /// Nothing but ammunition lying there (ranged weapons plan PR 6: a shot
+    /// that missed, or arrows dropped): the first stack's make and shaft,
+    /// and how many show, 1 to `MOST_AMMO`.
+    Ammo {
+        make: crate::ranged::AmmoMake,
+        shaft: Option<crate::material::Material>,
+        count: u8,
+    },
 }
 
 /// The most logs a pile shows: three or more look alike (owner).
 pub const MOST_LOGS: u8 = 3;
+
+/// The most pieces of ammunition a pile shows (Claude's, as logs).
+pub const MOST_AMMO: u8 = 3;
 
 impl Load {
     /// Every bag's look (casks have their own).
@@ -56,7 +67,7 @@ impl Load {
     }
 
     /// How full a bag holding these looks, or the biggest cask among them,
-    /// or the logs among them.
+    /// or the logs among them, or the ammunition when that is all there is.
     pub fn of(items: &[Item]) -> Self {
         let cask = items
             .iter()
@@ -75,8 +86,26 @@ impl Load {
                 count: count.min(u32::from(MOST_LOGS)) as u8,
             };
         }
+        if let Some(ammo) = Self::all_ammo(items) {
+            return ammo;
+        }
         let grams = items.iter().map(Item::total_weight).sum();
         Self::of_weight(grams)
+    }
+
+    /// The ammunition lying there, if nothing else is.
+    fn all_ammo(items: &[Item]) -> Option<Self> {
+        let first = items.first()?.ammo()?;
+        let mut count: u32 = 0;
+        for item in items {
+            item.ammo()?;
+            count = count.saturating_add(item.count());
+        }
+        Some(Self::Ammo {
+            make: first.make,
+            shaft: first.shaft,
+            count: count.clamp(1, u32::from(MOST_AMMO)) as u8,
+        })
     }
 }
 

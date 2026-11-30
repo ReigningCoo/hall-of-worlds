@@ -5,7 +5,8 @@
 //! what each shoots and reloading (PR 2): `Ammo`, `AmmoForm`, `reload_ms`.
 //! Shooting (PR 4): what is held (`HeldLauncher`), timing (`shot_timing`),
 //! what leaves (`loose`, `launch`), accuracy (`spread`, `deviate`), flight
-//! (`Flight`) and breaking (`after_stop`).
+//! (`Flight`) and breaking (`after_stop`). Whether a shot would reach (PR 6):
+//! `shot_range`, `clear_shot`.
 //! See `docs/context/shared/ranged.md`.
 
 mod accuracy;
@@ -20,6 +21,7 @@ mod head;
 mod held;
 mod parts;
 mod power;
+mod range;
 mod reload;
 mod roll;
 mod shot;
@@ -44,6 +46,7 @@ pub use head::Head;
 pub use held::{HeldLauncher, Launcher};
 pub use parts::{Construction, Profile, Spanning};
 pub use power::{Launch, MAX_FLIGHT_UNITS, launch};
+pub use range::{clear_shot, shot_range};
 pub use reload::{PACK_TIMES, SPANNING_TOOLS, fetch_ms, reload_ms, span_ms, tied_tools};
 pub use roll::{roll_design, roll_ranged};
 pub use shot::{Loosed, loose};

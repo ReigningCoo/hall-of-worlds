@@ -36,7 +36,7 @@ pub(super) fn is_held(look: &Look) -> bool {
     matches!(look, Look::Blade { .. } | Look::Ranged { .. })
 }
 
-fn held_of(look: &Look) -> Option<Held> {
+pub(super) fn held_of(look: &Look) -> Option<Held> {
     match look {
         Look::Blade { blade, quality } => Some(super::blade::held(blade, *quality)),
         Look::Ranged { ranged, quality } => Some(super::ranged::held(ranged, *quality)),

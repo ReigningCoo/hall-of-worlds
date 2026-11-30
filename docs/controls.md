@@ -48,6 +48,8 @@ Anyone with legs can kick: put Kick on your action bar from the Abilities page. 
 
 Using Attack, Kick or a spell aimed at your target by hand (its key, a click or a tap) when the target is out of reach walks you up to it first, following it as it moves, and then attacks, kicks or casts. Moving yourself, clicking somewhere else or Esc calls that off, and it gives up if the target goes out of sight or can't be got nearer. Abilities used automatically never walk you anywhere: they wait until the target is in reach.
 
+Holding a ranged weapon (a bow, a crossbow, a sling, something to throw) gives you Ranged Attack. Used with a target, you shoot at it from where you stand; with no target, click or tap the ground where you want to shoot, and you turn and shoot that way (Esc, moving or using it again stops choosing). Bars at the top show the draw or aim, then the reload. Made automatic, it shoots your enemy whenever it is in range with no wall in the way. What you shoot flies on until it hits someone, a wall or the ground, and lies there to be picked up like a bag.
+
 ## Targeting
 
 | Action | Keyboard and mouse | Touch |

@@ -17,7 +17,7 @@ use super::press_oil::PressChooser;
 use super::use_ability::{UseListed, UseSlot};
 use crate::alchemy::OpenAlchemy;
 use crate::character::CharacterSheet;
-use crate::common::{BenchHere, OpenPanels, ServerTick};
+use crate::common::{BenchHere, OpenPanels, ServerTick, ShotAim, Target};
 use crate::connection::ToServer;
 use crate::cooking::OpenCooking;
 use crate::inventory::{Carried, DrinkPotion, EatKind};
@@ -30,7 +30,8 @@ use crate::spell_design::OpenSpellDesign;
 /// Juice's or Ferment's panel opened or closed, or the Alchemy, Cooking or
 /// spell design panel (`alchemy::OpenAlchemy`, `cooking::OpenCooking`,
 /// `spell_design::OpenSpellDesign`), which can be closed
-/// so even when the ability can't be used now.
+/// so even when the ability can't be used now. Ranged Attack with no target
+/// starts or stops choosing where to shoot (`common::ShotAim`, `shoot.rs`).
 #[allow(clippy::too_many_arguments)]
 pub(super) fn use_slots(
     (mut used, mut listed): (MessageReader<UseSlot>, MessageReader<UseListed>),
@@ -41,6 +42,7 @@ pub(super) fn use_slots(
     (mut eat, mut drink): (MessageWriter<EatKind>, MessageWriter<DrinkPotion>),
     (mut press, mut juice, mut fermenting, mut alchemy, mut cooking, mut design): Panels,
     open: Res<OpenPanels>,
+    (target, mut aim): (Res<Target>, ResMut<ShotAim>),
 ) {
     let slots = used.read().filter_map(|&UseSlot(slot)| {
         let held = bar.0.slots.get(usize::from(slot)).copied().flatten()?;
@@ -99,6 +101,9 @@ pub(super) fn use_slots(
         } else if ability == Ability::Ferment {
             // And Ferment's in its own (`ferment/`).
             fermenting.open = !fermenting.open;
+        } else if ability == Ability::RangedAttack && target.0.is_none() {
+            // Where to shoot is chosen first, on the map.
+            aim.0 = !aim.0;
         } else if ability.is_toggle() {
             to_server.write(ToServer(ClientMessage::UseAbility {
                 ability,
