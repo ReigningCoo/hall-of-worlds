@@ -69,6 +69,10 @@ pub enum Ability {
     /// Opens the spell design panel, where spells are made for the spellbook
     /// (`shared::spell`, magic plan): every creature knows it.
     Magic,
+    /// Shooting or throwing with the ranged weapon or throwing blade held
+    /// (`shared::ranged`, ranged weapons plan PR 4): learned on first holding
+    /// one.
+    RangedAttack,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -84,8 +88,9 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 16] = [
+    pub const ALL: [Ability; 17] = [
         Self::Attack,
+        Self::RangedAttack,
         Self::Magic,
         Self::Sneak,
         Self::Flutter,
@@ -122,14 +127,19 @@ impl Ability {
             Self::MakeCampfire => "Make Campfire",
             Self::Cook => "Cook",
             Self::Magic => "Magic",
+            Self::RangedAttack => "Ranged Attack",
         }
     }
 
-    /// Whether it harms someone (or a door): Attack, Kick and Trample. None
+    /// Whether it harms someone (or a door): Attack, Ranged Attack, Kick and
+    /// Trample. None
     /// of these can be used in The Way Inn (`shared::inn`), where nothing
     /// may harm anyone.
     pub const fn harms(self) -> bool {
-        matches!(self, Self::Attack | Self::Kick | Self::Trample)
+        matches!(
+            self,
+            Self::Attack | Self::RangedAttack | Self::Kick | Self::Trample
+        )
     }
 
     /// Whether it is done when asked or works by itself.
@@ -150,7 +160,8 @@ impl Ability {
             | Self::Ferment
             | Self::MakeCampfire
             | Self::Cook
-            | Self::Magic => Use::Active,
+            | Self::Magic
+            | Self::RangedAttack => Use::Active,
         }
     }
 
@@ -172,6 +183,8 @@ impl Ability {
             // Cook as its skill, Cooking.
             Self::NightVision | Self::CollectWater | Self::Ferment | Self::Cook => &[Perception],
             Self::Sneak => &[Agility],
+            // As the ranged skills.
+            Self::RangedAttack => &[Agility, Perception],
             // As their skill, Alchemy.
             Self::PressOil | Self::PressJuice | Self::Alchemy => &[Intellect],
             // As spells' Form, which every spell uses.
@@ -201,6 +214,9 @@ impl Ability {
             }
             Self::Cook => "Cooks food through your tools, step by step, in rows that can join.",
             Self::Magic => "Designs spells, step by step, for your spellbook.",
+            Self::RangedAttack => {
+                "Shoots or throws at your target with the ranged weapon you hold."
+            }
             Self::Ferment => {
                 "Sets a cask of juice, or of water with fruit or grain, fermenting with yeast."
             }

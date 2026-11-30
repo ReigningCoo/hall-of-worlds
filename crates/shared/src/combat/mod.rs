@@ -15,6 +15,7 @@ mod natural;
 mod out_of_position;
 mod power;
 mod reach;
+mod shot;
 mod split;
 mod struck;
 mod weapon;
@@ -40,6 +41,7 @@ pub use power::{SKILL_FLOOR, power};
 pub use reach::{
     ARM_PER_QUARTER, Body, MM_PER_UNIT, arm_reach, distance, in_reach, reach_between, within,
 };
+pub use shot::{Shot, ShotHit};
 pub use split::{DamageType, Split};
 pub use struck::{Hit, Placed, Struck};
 pub use weapon::Weapon;

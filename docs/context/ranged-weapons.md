@@ -46,12 +46,13 @@ Handheld weapons shot or thrown by muscle alone, their ammunition, holders and s
 - Weapons held on creature models (blades too, which weren't before): held blades and ranged weapons are in `Inventory::shown`, drawn in the hand on the 3D model only (as built, Claude's: a lone bow in the left hand, long ones upright, coils and nets hanging, the rest forwards).
 - `cargo xtask wiki` pages: `docs/ranged-weapons/` (Ranged weapons under Items, after Weapons), a page per family and per named design with its picture (`--pictures`, `docs/assets/ranged-weapons/`), the ammunition, holders and tools on the overview.
 
-## Shooting rules (PR 4)
+## Shooting rules (PR 4, built: `shared::ranged`'s `held`, `timing`, `power`, `split`, `accuracy`, `flight`, `breaking`, `shot`; `shared::combat`'s `shot.rs`; `Ability::RangedAttack`)
 
 - Ranged Attack, learned on first wielding a ranged weapon.
 - Timing (draw, aim, loose; reloads), damage from draw weight or thrown weight and the head's split, accuracy by skill, range and Perception.
 - Physical flight to a creature, wall, floor or the end of its momentum, then on the ground; breaking on hard hits.
 - Ranged hit locations (`shared::hit_location`); fire arrows' little fire damage.
+- As built (Claude's, first guesses): energy from draw (bows only as far as Strength draws them) or speed by muscle, harm by its square root; no Defence against shots, the rolled spread being the miss, so whoever is in the way is hit; flat flights at the shooter's height to a wall or the end of momentum (45° range, at most 64 cells; flu-flus 30 m); breaking by chance on walls, armour, flesh and floor; practice to the weapon's node (`HeldLauncher::skill`); thrown blades thrown by Ranged Attack too. Numbers in `docs/context/shared/ranged.md`.
 
 ## Server (PR 5)
 

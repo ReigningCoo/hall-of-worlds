@@ -2053,3 +2053,7 @@ Ranged weapons plan PR 2: ammunition is six counted kinds (Arrow, Crossbow Bolt,
 ## 2026-11-30: Held weapons drawn on creature models, not in pictures
 
 Ranged weapons plan PR 3 (brief from the plan's chat): held blades and ranged weapons are part of `Inventory::shown` (`ItemForm::drawn_held`), so every creature's 3D model shows them in its hands with no new message or field; `client: item_art`'s `held.rs` builds each in millimetres as its picture is and puts its grip at the middle of a hand. Character pictures and portraits leave them out, as fitting a long weapon would shrink the body. No hand pose yet; animation will move them with the hand's bone, which their vertices are already tagged by.
+
+## 2026-11-30: Shots land through combat, fly as physical things
+
+Ranged weapons plan PR 4: a shot's numbers (energy from draw or muscle, harm by its square root, the head's split, the spread, the flight, breaking) are `shared::ranged`'s, and what one does on landing is `combat::Fighter::shot_harm`, sharing blows' aim, places and armour (any place facing the shooter, no Defence: the rolled spread is the miss, so whoever is in the way is hit). Flights reuse spell missiles' lines (`spell::line`, now crate-visible) rather than copying them. One Ranged Attack ability for every ranged weapon and throwing blade, learned on first holding one.

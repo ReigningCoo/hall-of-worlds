@@ -201,5 +201,6 @@ pub(super) fn ability_id(ability: Ability) -> &'static str {
         Ability::MakeCampfire => "make_campfire",
         Ability::Cook => "cook",
         Ability::Magic => "magic",
+        Ability::RangedAttack => "ranged_attack",
     }
 }

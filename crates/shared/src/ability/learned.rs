@@ -28,7 +28,8 @@ impl Learned {
     /// Learns what carrying these items teaches: Collect Water on a first
     /// empty bottle (brewing plan, decision 5), Fell Tree and Cut Kindling on
     /// first holding a one-handed axe (woodcutting plan), Make Campfire on
-    /// first carrying kindling (cooking plan). `true` if anything is new.
+    /// first carrying kindling (cooking plan), Ranged Attack on first holding a
+    /// ranged weapon or throwing blade (ranged weapons plan). `true` if anything is new.
     pub fn learn_from(&mut self, carried: &Inventory) -> bool {
         let mut new = carried.empty_bottle().is_some() && self.learn(Ability::CollectWater);
         if carried.held_axe().is_some() {
@@ -37,6 +38,9 @@ impl Learned {
         }
         if carried.count_of(crate::item::ItemKind::Kindling) > 0 {
             new |= self.learn(Ability::MakeCampfire);
+        }
+        if carried.held_launcher().is_some() {
+            new |= self.learn(Ability::RangedAttack);
         }
         new
     }
