@@ -1,0 +1,54 @@
+---
+title: Ranged weapons
+nav_order: 11
+parent: Items
+grand_parent: Gameplay
+has_children: true
+---
+
+<!-- Written by `cargo xtask wiki` from the game's ranged weapons: change them, not this page. -->
+
+# Ranged weapons
+
+Weapons that shoot or are thrown, by muscle alone, in eleven families. As with [Weapons](../weapons/), no two are quite alike: each is made with its own length, materials and, for bows and crossbows, draw weight, which is how hard it is to pull and how much Strength it asks. Javelins, throwing knives and throwing axes are on [Weapons](../weapons/), as they are blades. Back to [Items](../items).
+
+- [Bows](bows/): A stave bent by a string, shooting arrows. Self bows are one piece of wood; laminated bows layers of it; composite bows horn, wood and sinew, far shorter for the same strength; steel bows are rare.
+- [Crossbows](crossbows/): A short bow, the prod, across a stock, shooting bolts. The stronger the prod, the more it takes to span: by hand, or much quicker with a spanning tool on your belt.
+- [Slings](slings/): A pouch on two cords, whirled and let go, throwing stones, clay shot or lead bullets.
+- [Darts and stars](darts/): Small weapons thrown by hand: darts with flights, throwing stars, rings and irons.
+- [Throwing clubs](throwing-clubs/): Clubs and sticks of hard wood, thrown at game or foes.
+- [Boomerangs](boomerangs/): A bent, flat stick shaped to fly in a curve.
+- [Bolas](bolas/): Weights on cords, thrown to wrap round legs and bring down what runs.
+- [Throwing nets](throwing-nets/): A weighted net, thrown to catch and hold.
+- [Lassos](lassos/): A rope with a running noose, thrown to catch and pulled to hold.
+- [Blowguns](blowguns/): A long tube that shoots light darts and clay pellets with a breath, held in both hands.
+- [Spear-throwers](spear-throwers/): A stick or board with a spur at its end that lengthens the arm, throwing long darts much harder than a hand alone.
+
+## Names
+
+A weapon is called by its named kind, such as a Yumi or an Arbalest. One made larger or smaller than usual has its size in its name: by chance only the plain name (Giant Longbow), made to order its own (Tiny Yumi).
+
+## Ammunition
+
+Arrows, bolts and darts come in sheaves of 24, and stack by their make. Arrows and bolts are named by their heads (bodkin, broadhead, barbed, trilobate, blunt, fire, whistling, flu-flu); bolts only bodkin, broadhead, blunt, fire. A broken arrow, bolt or dart, or a deformed lead bullet, can still be shot, but much worse.
+
+| Ammunition | Shot by | Weight each |
+| ---------- | ------- | ----------- |
+| Arrow | Bows | About 70 g |
+| Bolt | Crossbows | About 70 g |
+| Sling Stone | Slings, the Bullet Crossbow | About 80 g |
+| Clay Shot | Slings, the Bullet Crossbow | About 50 g |
+| Lead Bullet | Slings, the Bullet Crossbow | About 30 g |
+| Blowgun Dart | Blowguns | About 1 g |
+| Clay Pellet | Blowguns, the Bullet Crossbow | About 5 g |
+| Spear-thrower Dart | Spear-throwers | About 200 g |
+
+## Holders and spanning tools
+
+Tied to your belt, a Quiver holds arrows, a Bolt Case bolts, and a Shot Pouch shot, blowgun darts and clay pellets. Reloading from one is quick; from your pack it takes four times as long. Spear-thrower darts have no holder.
+
+A Belt Hook, Goat's Foot, Windlass or Cranequin tied to your belt spans a crossbow much more quickly than your hands: the quickest you have is used, and none is ever needed.
+
+## Weights and pictures
+
+Weights are for an ordinary-sized weapon in its usual materials; its size and what it is made of change them. Each picture shows one weapon of that name, as the game draws it.

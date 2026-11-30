@@ -116,7 +116,7 @@ fn fitted(look: &BladeLook) -> Vec<(Stuff, Vec<Triangle>)> {
 }
 
 /// A flat-faced mesh of these triangles: they are small, and it shows off the bevels.
-fn mesh_of(triangles: &[Triangle]) -> Mesh {
+pub(super) fn mesh_of(triangles: &[Triangle]) -> Mesh {
     let mut positions = Vec::with_capacity(triangles.len() * 3);
     let mut normals = Vec::with_capacity(triangles.len() * 3);
     for [a, b, c] in triangles {
@@ -169,6 +169,28 @@ fn material_of(stuff: Stuff, form: &BladeForm, quality: Option<Quality>) -> Stan
             perceptual_roughness: 0.9,
             ..default()
         },
+    }
+}
+
+/// A weapon held in a hand: in millimetres, gripped partway down its handle,
+/// upright if it is long (a spear, a polearm), else pointing forwards.
+pub(super) fn held(look: &BladeLook, quality: Option<Quality>) -> super::held::Held {
+    use super::held::{Held, Hold};
+    let form = &look.form;
+    let model = build(form);
+    let long = form.blade + form.handle > 1300;
+    let grip = handle_at(form, if form.handle >= 400 { 0.6 } else { 0.45 });
+    let pieces = STUFFS
+        .iter()
+        .zip(model.triangles)
+        .filter(|(_, triangles)| !triangles.is_empty())
+        .map(|(&stuff, triangles)| (triangles, material_of(stuff, form, quality)))
+        .collect();
+    Held {
+        pieces,
+        grip: grip.extend(0.0),
+        hold: if long { Hold::Upright } else { Hold::Forward },
+        left: false,
     }
 }
 

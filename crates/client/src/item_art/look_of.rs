@@ -34,6 +34,7 @@ pub fn look_of(item: &Item) -> Option<Look> {
         | ItemKind::Sieve) => {
             return Some(Look::Tool(kind));
         }
+        kind if super::ranged::is_gear(kind) => return Some(Look::Gear(kind)),
         ItemKind::Yeast => return Some(Look::Yeast),
         ItemKind::Recipe => {
             let craft = item.recipe().map(|form| form.craft).unwrap_or_default();
@@ -102,6 +103,11 @@ pub fn look_of(item: &Item) -> Option<Look> {
     let quality = item.quality;
     match item.form.as_ref()? {
         ItemForm::Blade(form) => Some(super::looks::blade_look(item, form)),
+        ItemForm::Ranged(form) => Some(Look::Ranged {
+            ranged: super::ranged::ranged_look(item, form),
+            quality,
+        }),
+        ItemForm::Ammo(form) => Some(Look::Ammo(super::ranged::ammo_look(item, form))),
         ItemForm::Gem(gem) => Some(Look::Gem { gem: *gem, quality }),
         ItemForm::Ring(ring) => Some(Look::Ring {
             ring: RingLook {

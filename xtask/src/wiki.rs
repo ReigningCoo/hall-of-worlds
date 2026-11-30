@@ -9,14 +9,16 @@
 //! `shared::fungus`; the Logs and kindling
 //! page's table of woods (`shared::tree`, `shared::woodcutting`);
 //! and the Weapons page, a page per
-//! family and a page per named weapon (`docs/weapons/`), from `shared::blade`. A test fails if the pages
+//! family and a page per named weapon (`docs/weapons/`), from `shared::blade`;
+//! and the Ranged weapons page, a page per family and per named ranged weapon
+//! (`docs/ranged-weapons/`), from `shared::ranged`. A test fails if the pages
 //! checked in differ from what this writes. With `--pictures` it also starts a
 //! development copy of the game and saves each herb's, fruit's, vegetable's,
-//! flour's, fungus's, log's and named weapon's picture into `docs/assets/herbs/`,
+//! flour's, fungus's, log's, named weapon's and named ranged weapon's picture into `docs/assets/herbs/`,
 //! `docs/assets/fruit/`, `docs/assets/vegetables/`, `docs/assets/flour/`,
 //! `docs/assets/fungi/`,
 //! `docs/assets/logs/` and
-//! `docs/assets/weapons/`.
+//! `docs/assets/weapons/` and `docs/assets/ranged-weapons/`.
 
 mod flour_pictures;
 mod fruit_facts;
@@ -30,6 +32,11 @@ mod herb_page;
 mod herb_table;
 mod log_pictures;
 mod pictures;
+mod ranged_facts;
+mod ranged_family;
+mod ranged_lines;
+mod ranged_page;
+mod ranged_pictures;
 #[cfg(test)]
 mod tests;
 mod vegetable_facts;
@@ -58,13 +65,14 @@ pub const USAGE: &str = "\
             pulse and grain in docs/vegetables/ and that page's table, a
             page per mushroom, fungus and lichen in docs/fungi/ and that
             page's table, the Logs and kindling page's table of woods, and the
-            weapons' pages in docs/weapons/. --pictures also builds and starts
-            the game (debug API on, scratch data, title \"Dev:\") and saves
-            each herb's, fruit's, vegetable's, flour's, fungus's, log's and
-            named weapon's picture into docs/assets/herbs/,
-            docs/assets/fruit/, docs/assets/vegetables/, docs/assets/flour/,
-            docs/assets/fungi/, docs/assets/logs/
-            and docs/assets/weapons/.";
+            weapons' pages in docs/weapons/ and docs/ranged-weapons/.
+            --pictures also builds and starts the game (debug API on, scratch
+            data, title \"Dev:\") and saves each herb's, fruit's,
+            vegetable's, flour's, fungus's, log's and named (ranged) weapon's
+            picture into docs/assets/herbs/, docs/assets/fruit/,
+            docs/assets/vegetables/, docs/assets/flour/, docs/assets/fungi/,
+            docs/assets/logs/, docs/assets/weapons/ and
+            docs/assets/ranged-weapons/.";
 
 /// Where the herbs' pages are, from the workspace root.
 const HERB_FOLDER: &str = "docs/herbs";
@@ -91,6 +99,9 @@ const WEAPON_FOLDER: &str = "docs/weapons";
 /// The Logs and kindling page, whose table of woods is written between
 /// `wood_table`'s comments.
 const LOGS_PAGE: &str = "docs/logs.md";
+/// Where the ranged weapons' pages are, from the workspace root: the Ranged
+/// weapons page and a folder per family.
+const RANGED_FOLDER: &str = "docs/ranged-weapons";
 
 pub fn run(root: &Path, args: &[String]) -> ExitCode {
     let pictures = match args {
@@ -154,6 +165,8 @@ pub(crate) fn pages(root: &Path) -> Result<Vec<(PathBuf, String)>, String> {
     pages.push((LOGS_PAGE.into(), wood_table::put_in(&logs)?));
     let weapons = weapon_family::pages().into_iter();
     pages.extend(weapons.map(|(file, text)| (Path::new(WEAPON_FOLDER).join(file), text)));
+    let ranged = ranged_family::pages().into_iter();
+    pages.extend(ranged.map(|(file, text)| (Path::new(RANGED_FOLDER).join(file), text)));
     Ok(pages)
 }
 
@@ -162,16 +175,20 @@ pub(crate) fn pages(root: &Path) -> Result<Vec<(PathBuf, String)>, String> {
 pub(crate) fn folders() -> Vec<PathBuf> {
     let families = weapon_family::FAMILIES.iter();
     let families = families.map(|family| Path::new(WEAPON_FOLDER).join(family.folder));
+    let ranged = ranged_family::FAMILIES.iter();
+    let ranged = ranged.map(|family| Path::new(RANGED_FOLDER).join(family.folder));
     [
         HERB_FOLDER,
         FRUIT_FOLDER,
         VEGETABLE_FOLDER,
         FUNGUS_FOLDER,
         WEAPON_FOLDER,
+        RANGED_FOLDER,
     ]
     .into_iter()
     .map(PathBuf::from)
     .chain(families)
+    .chain(ranged)
     .collect()
 }
 

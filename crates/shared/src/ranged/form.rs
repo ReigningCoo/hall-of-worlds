@@ -11,7 +11,7 @@ use crate::material::Material;
 /// What one ranged weapon is like, rolled once. Lengths are whole millimetres
 /// and draws whole kgf, at an ordinary person's scale: an item's size goes on
 /// top (`grams_at`, `draw_at`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct RangedForm {
     pub design: Design,
     /// Its length (`Row::length` says of what).

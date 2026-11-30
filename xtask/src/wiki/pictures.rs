@@ -1,6 +1,6 @@
 //! `cargo xtask wiki --pictures`: starts a development copy of the game and has
 //! it save each herb's, fruit's, vegetable's and fungus's (and a big one's
-//! slice), grain's flour and named weapon's picture (`client.save_picture`) for the wiki.
+//! slice), grain's flour, named weapon's and named ranged weapon's picture (`client.save_picture`) for the wiki.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -40,6 +40,7 @@ pub(super) fn save(root: &Path) -> Result<(), String> {
     let flours = super::flour_pictures::flour_pictures(root)?;
     let logs = super::log_pictures::log_pictures(root)?;
     let fungi = super::fungus_pictures::fungus_pictures(root)?;
+    let ranged = super::ranged_pictures::ranged_pictures(root)?;
     let fruits = fruit_pictures(root)?;
     let vegetables = vegetable_pictures(root)?;
     let mut game = crate::scenario::start_game(root)?;
@@ -54,16 +55,20 @@ pub(super) fn save(root: &Path) -> Result<(), String> {
         ])
     });
     let saved = saved.and_then(|()| {
-        (weapons.iter().chain(&flours).chain(&logs).chain(&fungi)).try_for_each(
-            |(path, pixels, item)| {
-                crate::api::perform(&[
-                    "client.save_picture".into(),
-                    format!("item={item}"),
-                    format!("pixels={pixels}"),
-                    format!("path={}", path.display()),
-                ])
-            },
-        )
+        (weapons
+            .iter()
+            .chain(&ranged)
+            .chain(&flours)
+            .chain(&logs)
+            .chain(&fungi))
+        .try_for_each(|(path, pixels, item)| {
+            crate::api::perform(&[
+                "client.save_picture".into(),
+                format!("item={item}"),
+                format!("pixels={pixels}"),
+                format!("path={}", path.display()),
+            ])
+        })
     });
     let saved = saved.and_then(|()| {
         fruits.iter().try_for_each(|(path, pixels, key, serving)| {
@@ -106,6 +111,11 @@ pub(super) fn save(root: &Path) -> Result<(), String> {
     println!(
         "==> Saved {} weapon pictures in {WEAPON_PICTURES}",
         weapons.len()
+    );
+    println!(
+        "==> Saved {} ranged weapon pictures in {}",
+        ranged.len(),
+        super::ranged_pictures::RANGED_PICTURES
     );
     println!(
         "==> Saved {} flour pictures in {}",

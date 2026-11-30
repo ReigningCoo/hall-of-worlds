@@ -40,16 +40,27 @@ impl ItemForm {
     }
 }
 
-/// Its form, if a picture draws it.
+impl ItemForm {
+    /// Whether a creature's model draws it in a hand when it is held: blades and
+    /// ranged weapons (ranged weapons plan PR 3).
+    pub fn drawn_held(&self) -> bool {
+        matches!(self, Self::Blade(_) | Self::Ranged(_))
+    }
+}
+
+/// Its form, if a picture or model draws it: worn, or held in a hand.
 fn drawn(item: &Item) -> Option<&ItemForm> {
-    item.form.as_ref().filter(|form| form.drawn_worn())
+    item.form
+        .as_ref()
+        .filter(|form| form.drawn_worn() || form.drawn_held())
 }
 
 impl Inventory {
     /// What a picture of this creature shows of what it wears, innermost first:
     /// everything drawn, except what something else drawn covers at every place it
-    /// is (a gambeson under a harness). A surcoat isn't drawn yet, so what it covers
-    /// still shows.
+    /// is (a gambeson under a harness), and the blades and ranged weapons it holds,
+    /// in the order taken up. A surcoat isn't drawn yet, so what it covers still
+    /// shows.
     pub fn shown(&self) -> Vec<WornLook> {
         let mut shown: Vec<&Item> = self
             .worn
