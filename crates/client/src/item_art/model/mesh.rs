@@ -8,7 +8,8 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
 use super::super::body::{Triangle, mesh_of};
-use super::bones::{ATTRIBUTE_BODY_PART, Bones};
+use super::bones::Bones;
+use crate::common::ATTRIBUTE_BODY_PART;
 
 /// Points every mesh of a model gets a triangle of no size at, so all have the same
 /// bounds, reaching far below the ground. Bevy sorts what it draws with see-through

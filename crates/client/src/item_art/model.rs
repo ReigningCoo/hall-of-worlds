@@ -6,6 +6,7 @@ mod bones;
 pub(super) use bones::{BodyPart, Bones};
 mod mesh;
 mod pieces;
+mod struck;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -36,6 +37,7 @@ impl CreatureModels {
         }
         let built = pieces::pieces(look)?;
         let bones = bones::Bones::of(&built.layout);
+        let struck = struck::struck_areas(&built.layout);
         let bounds = mesh::bounds_of(built.pieces.iter().flat_map(|(triangles, _)| triangles));
         let mut all = Vec::new();
         let mut parts = Vec::new();
@@ -57,6 +59,7 @@ impl CreatureModels {
             skin: meshes.add(mesh::hull_mesh(&built.skin, bounds)),
             height,
             reach,
+            struck,
         }));
         self.built.insert(look.clone(), model.clone());
         Some(model)

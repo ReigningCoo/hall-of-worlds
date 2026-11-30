@@ -2,7 +2,15 @@
 
 use std::sync::Arc;
 
+use bevy::mesh::{MeshVertexAttribute, VertexFormat};
 use bevy::prelude::*;
+use shared::body::Side;
+use shared::hit_location::PartKind;
+
+/// On every vertex of a creature model's parts: the part of the body it moves with
+/// (`item_art`'s `BodyPart` numbers), read by animation later and by the hit's flash.
+pub const ATTRIBUTE_BODY_PART: MeshVertexAttribute =
+    MeshVertexAttribute::new("Vertex_BodyPart", 0x484f_5701, VertexFormat::Uint32);
 
 /// A 3D model shown standing on an entity's token in place of its `Icon` (a creature,
 /// as it is dressed). Made by `item_art`, kept by its look, so creatures that look the
@@ -33,4 +41,40 @@ pub struct ModelMeshes {
     /// How tall it stands and how far it reaches from its middle, in millimetres.
     pub height: f32,
     pub reach: f32,
+    /// Where each place a blow can land is on it (`shared::hit_location`), for the
+    /// flash of a hit there.
+    pub struck: Vec<(PartKind, Option<Side>, FlashArea)>,
+}
+
+impl ModelMeshes {
+    /// Where a blow on this place and side lands: every place of it the model has
+    /// together (a spider's legs on one side, a taur's two chests), `None` if none.
+    pub fn struck_area(&self, part: PartKind, side: Option<Side>) -> Option<FlashArea> {
+        self.struck
+            .iter()
+            .filter(|(kind, on, _)| *kind == part && *on == side)
+            .map(|(.., area)| *area)
+            .reduce(FlashArea::with)
+    }
+}
+
+/// A part of a model, to draw in the hit's red while the rest flashes duller: the
+/// vertices tagged with one of `parts` (bits by `item_art`'s `Vertex_BodyPart`)
+/// inside the box from `low` to `high`, in the model's millimetres.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct FlashArea {
+    pub parts: [u32; 4],
+    pub low: [i32; 3],
+    pub high: [i32; 3],
+}
+
+impl FlashArea {
+    /// Everything that is in either, as one box round both.
+    pub fn with(self, other: Self) -> Self {
+        Self {
+            parts: std::array::from_fn(|i| self.parts[i] | other.parts[i]),
+            low: std::array::from_fn(|i| self.low[i].min(other.low[i])),
+            high: std::array::from_fn(|i| self.high[i].max(other.high[i])),
+        }
+    }
 }

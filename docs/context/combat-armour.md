@@ -54,9 +54,10 @@ Every hit has a damage type (cut, stab or blunt) from the weapon's split, a hit 
 - As built (Claude's first guesses): `Natural` ways of striking, each with its split and harm against a fist: fist and foot blunt ×1, butt blunt ×1.1, claws (800 cut) ×1.2, bite (600 stab, 300 cut) ×1.3, horns (700 stab) ×1.3, antlers ×1.2, tusks ×1.3, hooves blunt ×1.3, beak ×0.7, spurs ×0.9, sting all stab ×1.2; still unarmed (as quick as a punch, the kind's unarmed skill). Each kind's list takes turns with nothing in hand (people a fist; wolves bite; cattle, the coo, buffalo and yaks horns; sheep and goats butt; horses, donkeys and mules bite then hooves; pigs tusks and bite; fowl beak and spurs; minotaurs fist and horns; driders bite, scorpion men sting, lizardfolk claws and bite). Kicks strike with hooves (the hoofed), spurs (fowl) or a foot, from the hip with a leg's length (`Striker::kick`, a beast's hind leg).
 - Natural armour: a coat (`creature::Coat`) as the innermost guard (Skin layer, after everything worn) on every place or only some (a drider's and a scorpion man's shell on their lower half): tough skin 4/3/2% (orcs, giants, minotaurs, centaurs, horses, donkeys, mules), fine scales 6/4/1% (kobolds, lizardfolk), feathers 6/2/5% over 80% (birds, birdfolk), fur 8/3/6% (wolves, goats, reindeer, rabbits), shaggy 12/4/12% (coo, yaks), fleece 12/5/18% (sheep, llamas, alpacas), hide 12/8/6% (cattle, buffalo, pigs, camels), chitin 20/15/8%; none for humans, elves, dwarves, halflings, goblins and beggars, and at most 6% for any playable kind.
 
-## The hit flash (PR 7, needs PR 4)
+## The hit flash (PR 7, built: client `view3d`'s `token/flash/`, `item_art`'s `model/struck.rs`)
 
 - The whole model flashes dull red and the part hit the current red, by the models' vertex body-part tags.
+- As built (Claude's): each model keeps where every place is on it (`FlashArea`: the bones' bits and a box in millimetres, from `hit_location::parts_of`); a blow's flash swaps its pieces to a material reading the vertex tags (`model_flash.wesl`), dull red `0.42, 0.08, 0.08` and the place `FLASH_RED`. A place the model lacks, a spell (`struck` `None`) or a picture with no model flash whole as before. Taurs' two chests and a spider's legs on one side light together (`Struck` doesn't say which). `client.flash {part, side, seconds}` shows it.
 
 ## Later
 

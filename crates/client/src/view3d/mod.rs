@@ -57,6 +57,8 @@ impl Plugin for View3dPlugin {
         app.add_plugins(MaterialPlugin::<XrayMaterial>::default())
             .add_plugins(MaterialPlugin::<token::HullMaterial>::default())
             .add_plugins(MaterialPlugin::<crate::common::ModelMaterial>::default())
+            .add_plugins(MaterialPlugin::<token::FlashMaterial>::default())
+            .init_resource::<token::FlashMaterials>()
             .init_resource::<token::HullMaterials>()
             .init_resource::<ViewGrid>()
             .init_resource::<ViewRoll>()
@@ -87,6 +89,7 @@ impl Plugin for View3dPlugin {
                     token::sync_tokens,
                     token::sync_icons,
                     token::sync_models,
+                    token::flash_models,
                     token::flash_tokens,
                     place_camera_and_tokens,
                     token::turn_models,
@@ -96,6 +99,8 @@ impl Plugin for View3dPlugin {
                     .in_set(View3dSystems::Place)
                     .after(PlayerSystems::Travel),
             );
+        #[cfg(feature = "debug-api")]
+        token::add_flash_debug_api(app);
     }
 }
 

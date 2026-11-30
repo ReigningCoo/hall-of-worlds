@@ -23,7 +23,9 @@ mod xray;
 
 pub use assets::TokenAssets;
 use assets::{base_radius, outline_width, prism, raised_prism};
-pub use flash::{TokenFlash, flash_tokens};
+#[cfg(feature = "debug-api")]
+pub(super) use flash::debug_api::add as add_flash_debug_api;
+pub use flash::{FlashMaterial, FlashMaterials, TokenFlash, flash_models, flash_tokens};
 pub use hull::{HullMaterial, HullMaterials, grow_hulls};
 use model::ModelPart;
 pub use model::{MODEL_SCALE, ModelAnchor, sync_models};
