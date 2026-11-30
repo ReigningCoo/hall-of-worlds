@@ -1,6 +1,7 @@
 //! `Wielded`: what a creature fights with, from what it holds.
 
 use crate::creature::Location;
+use crate::id::Id;
 use crate::item::Inventory;
 
 use super::Weapon;
@@ -17,25 +18,18 @@ pub struct Wielded {
 impl Wielded {
     /// What this inventory holds (`Location::Held`).
     pub fn of(inventory: &Inventory) -> Self {
-        let mut held: Vec<Weapon> = inventory
-            .worn
-            .iter()
-            .filter(|item| {
-                item.kind
-                    .def()
-                    .wear
-                    .is_some_and(|wear| wear.locations.contains(&Location::Held))
-            })
-            .filter_map(Weapon::of)
-            .collect();
-        // Heaviest to swing first; ties by weight, then length, so both sides agree.
-        held.sort_by_key(|weapon| {
-            std::cmp::Reverse((weapon.handling_grams(), weapon.grams, weapon.length_mm))
-        });
+        let held = held_weapons(inventory);
         Self {
-            main: held.first().copied().unwrap_or(Weapon::UNARMED),
-            off: held.get(1).copied(),
+            main: held.first().map_or(Weapon::UNARMED, |(weapon, _)| *weapon),
+            off: held.get(1).map(|(weapon, _)| *weapon),
         }
+    }
+
+    /// The held item making blows with the main hand, or the off hand: `None`
+    /// unarmed (for a coating on it, `shared::coating`).
+    pub fn item_of(inventory: &Inventory, off_hand: bool) -> Option<Id> {
+        let held = held_weapons(inventory);
+        held.get(usize::from(off_hand)).map(|(_, id)| *id)
     }
 
     /// Whether it has a weapon in each hand, so dual wielding counts.
@@ -51,4 +45,24 @@ impl Wielded {
             _ => (self.main, false),
         }
     }
+}
+
+/// The held weapons with their items' ids, heaviest to swing first; ties by
+/// weight, then length, so both sides agree.
+fn held_weapons(inventory: &Inventory) -> Vec<(Weapon, Id)> {
+    let mut held: Vec<(Weapon, Id)> = inventory
+        .worn
+        .iter()
+        .filter(|item| {
+            item.kind
+                .def()
+                .wear
+                .is_some_and(|wear| wear.locations.contains(&Location::Held))
+        })
+        .filter_map(|item| Weapon::of(item).map(|weapon| (weapon, item.id)))
+        .collect();
+    held.sort_by_key(|(weapon, _)| {
+        std::cmp::Reverse((weapon.handling_grams(), weapon.grams, weapon.length_mm))
+    });
+    held
 }

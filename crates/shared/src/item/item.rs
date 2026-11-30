@@ -66,6 +66,9 @@ pub struct Item {
     /// quest fails or is given up. Each character's own.
     #[serde(default)]
     pub quest: Option<QuestId>,
+    /// A poison spread on it (`shared::coating`), for the hits it has left.
+    #[serde(default)]
+    pub coating: Option<crate::coating::Coating>,
 }
 
 /// What `count` is when a save doesn't say.
@@ -90,6 +93,7 @@ impl Item {
             above: Vec::new(),
             count: 1,
             quest: None,
+            coating: None,
         }
     }
 

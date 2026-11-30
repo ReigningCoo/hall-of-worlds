@@ -6,6 +6,7 @@ use shared::alchemy::Known;
 use shared::id::Id;
 use shared::item::Item;
 
+use super::coating::coating_lines;
 use super::fungus::fungus_words;
 use super::herb::herb_words;
 use super::keys::key_lines;
@@ -157,6 +158,11 @@ pub(super) fn follow_pointed(
             };
             mixture_words(&pointed.item, known, &herbs.0, &wording.0)
         });
+    let known = Known {
+        herbs: &sheet.0.herbs,
+        fungi: &sheet.0.fungi,
+    };
+    let coating = coating_lines(&pointed.item, known, &herbs.0, &wording.0);
     let name = herb.as_ref().map(|herb| herb.name.clone());
     // A weapon's damage goes by the viewer's strength with every bonus, as
     // the server last said, else their own.
@@ -171,7 +177,15 @@ pub(super) fn follow_pointed(
         &pointed,
         (pointed.at + OFFSET).round(),
         (&wording.0, viewer, size.0, &carried.0.worn, strength),
-        (KeyWords { lines, runes }, herb, staff),
+        (
+            KeyWords {
+                lines,
+                runes,
+                coating,
+            },
+            herb,
+            staff,
+        ),
     );
     kept.0.push(box_id(of));
     popups.open.push(OpenPopup {

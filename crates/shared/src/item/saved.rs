@@ -39,6 +39,8 @@ pub(super) struct Saved {
     count: u32,
     #[serde(default)]
     quest: Option<QuestId>,
+    #[serde(default)]
+    coating: Option<crate::coating::Coating>,
 }
 
 impl From<Saved> for Item {
@@ -58,6 +60,7 @@ impl From<Saved> for Item {
             above: saved.above,
             count: saved.count,
             quest: saved.quest,
+            coating: saved.coating,
         };
         if item.kind.def().counted {
             // The bottom's id and `made_at` stay the stack's.

@@ -72,7 +72,8 @@ fn aimed(
             into: onto,
             allowed,
         }
-        | Target::Feed { onto, allowed } => {
+        | Target::Feed { onto, allowed }
+        | Target::Coat { onto, allowed } => {
             let (holder, placed) = carried.placed(onto)?;
             let cells = placed.cells().map(|(x, y)| (x as i32, y as i32)).collect();
             (holder, cells, allowed)

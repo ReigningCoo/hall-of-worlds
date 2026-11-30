@@ -72,7 +72,7 @@ Handheld weapons shot or thrown by muscle alone, their ammunition, holders and s
 
 ## Poison coatings (PR 8, independent)
 
-- Poison pastes from Alchemy coating ranged and melee weapons: one coating a weapon, a sheaf or a handful. Clears `todo-poison-coated-weapons`.
+- Built (`shared: coating`): a Paste's harmful doses coat whatever cuts or stabs (blades, arrows and bolts but blunt heads, blowgun and spear-thrower darts, thrown darts and chakrams; never bows, slings, shot or blunt throwers), dropped on it in the inventory (`ClientMessage::Coat`). One paste a weapon, a sheaf (24) or a handful (6) of stacked thrown things; a larger stack is refused. A blade's coating lasts 3 hits, ammunition and thrown darts 1 each (Claude's proposal). A coated blow or shot that harms by a cut or stab lets the poison in: Health (and Mana) drained 5 a step over 10 s as from the striker, attributes a point lower a step for a potion's time by the paste's quality (`bonus::Source::Coated`). Mobs only for now (no fighting between players; mobs' weapons aren't items). The item popup says "Coated with poison: N hits left" and its doses as known. Coating a held weapon means taking it into a grid first (the clothes panel takes no drops onto worn items).
 
 ## Mobs with ranged weapons (PR 9, independent)
 

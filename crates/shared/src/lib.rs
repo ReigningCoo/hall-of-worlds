@@ -28,6 +28,7 @@ pub mod chest;
 pub mod clearance;
 pub mod climate;
 pub mod clothing;
+pub mod coating;
 pub mod combat;
 pub mod cooking;
 pub mod crafting_bench;

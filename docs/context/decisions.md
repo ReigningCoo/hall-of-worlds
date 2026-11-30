@@ -2057,3 +2057,7 @@ Ranged weapons plan PR 3 (brief from the plan's chat): held blades and ranged we
 ## 2026-11-30: Shots land through combat, fly as physical things
 
 Ranged weapons plan PR 4: a shot's numbers (energy from draw or muscle, harm by its square root, the head's split, the spread, the flight, breaking) are `shared::ranged`'s, and what one does on landing is `combat::Fighter::shot_harm`, sharing blows' aim, places and armour (any place facing the shooter, no Defence: the rolled spread is the miss, so whoever is in the way is hit). Flights reuse spell missiles' lines (`spell::line`, now crate-visible) rather than copying them. One Ranged Attack ability for every ranged weapon and throwing blade, learned on first holding one.
+
+## 2026-11-30: Poison coatings live on the item, wounds as lasting effects
+
+Ranged weapons plan PR 8: a coating is a field on `Item` (`Item::coating`, `shared::coating`), saved, sent and compared when stacking, so a coated sheaf splits into coated arrows and never stacks with plain ones; one paste covers a weapon, a sheaf or a handful, and a blade's lasts 3 hits, anything shot or thrown 1 (Claude's proposal, the owner left it open). The poison gets in only through a cut or stab that harmed, as two lasting effects (`bonus::Source::Coated`) laid on mobs like spells' (`lay_on_mob`), so its draining counts as the striker's harm. Combat's numbers (`Fighter::harm`, `shot_harm`) stay free of it: the server applies the coating after a hit lands.

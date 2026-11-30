@@ -86,6 +86,8 @@ pub(super) static ITEM_POPUP: Template = html!(
 pub(super) struct KeyWords {
     pub(super) lines: Vec<String>,
     pub(super) runes: Option<String>,
+    /// A coating's poison, as far as it is known (`coating.rs`).
+    pub(super) coating: Vec<String>,
 }
 
 /// Places the popup about `of` at `at` and writes what it says, its
@@ -114,6 +116,7 @@ pub(super) fn fill(
     let mut damage = weapon_lines(&pointed.item, strength, lang);
     damage.extend(ranged_lines(pointed.item.top(), lang));
     damage.extend(armour_lines(pointed.item.top(), lang));
+    damage.extend(keys.coating.iter().cloned());
     dom.set_flag(&id("damage"), "hidden", damage.is_empty());
     dom.set_text(
         &id("damage"),

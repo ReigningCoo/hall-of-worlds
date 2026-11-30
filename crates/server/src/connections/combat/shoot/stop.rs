@@ -7,8 +7,10 @@
 //! `entities::lodge`), or falls to the ground where it stopped, to be picked
 //! up. Hard stops and hits are heard (`noise::Source::Impact`). PR 7: bolas,
 //! nets and lassos catch the mob they hit (`hold.rs`); a boomerang meeting
-//! nobody turns back, and anything on a line is pulled in (`back.rs`).
+//! nobody turns back, and anything on a line is pulled in (`back.rs`). PR 8:
+//! a coated shot's poison gets into a mob it cuts or stabs (`wound_mob`).
 
+use shared::coating::enters;
 use shared::creature::Size;
 use shared::id::Id;
 use shared::item::Item;
@@ -25,7 +27,7 @@ use super::fly::{Present, tell};
 use super::hold::entangle;
 use crate::ServerWorld;
 use crate::connections::Client;
-use crate::entities::{Shooter, lodge, make_noise, shoot_mob};
+use crate::entities::{Harmer, MobHit, Shooter, lodge, make_noise, shoot_mob, wound_mob};
 
 /// `shot` met `present`'s creature `index` `along` units into its flight:
 /// whether it flies on (pulled back on its line).
@@ -65,6 +67,7 @@ pub(super) fn on_creature(
             (Stop::Floor, None),
         );
     };
+    poison(&clients[i], world, (shot, id, &hit), tick);
     let shooter = &mut clients[i];
     shooter.practise(shot.shot.skill, hit.kind, tick);
     shooter.send_sheet(tick);
@@ -89,6 +92,31 @@ pub(super) fn on_creature(
         (at, Some(id)),
         (stop, into),
     )
+}
+
+/// A coated `shot` that landed `hit` on mob `id` wipes off its coating's hit,
+/// the poison getting in by a cut or stab that harmed (`wound_mob`).
+fn poison(
+    shooter: &Client,
+    world: &mut ServerWorld,
+    (shot, id, hit): (&mut InFlight, Id, &MobHit),
+    tick: u64,
+) {
+    let Some(coating) = shot.item.spend_coating() else {
+        return;
+    };
+    let damage = hit.struck.map(|struck| struck.damage);
+    if hit.left == 0 || !enters(damage, hit.harm) {
+        return;
+    }
+    let by = Harmer {
+        id: shooter.entity_id(),
+        position: shot.flight.from.cell(),
+        kind: shooter.inventory.creature,
+        member: None,
+        struck: hit.struck,
+    };
+    wound_mob(world, (shot.place, shot.here), id, &coating, by, tick);
 }
 
 /// `shot` reached its flight's end: a wall, or the floor where its momentum

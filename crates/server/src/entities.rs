@@ -84,6 +84,7 @@ mod watching;
 #[cfg(test)]
 mod watching_tests;
 mod wild;
+mod wound;
 
 pub(crate) use alert::tell_alerts;
 pub(crate) use chill::chill_mob;
@@ -120,6 +121,9 @@ pub(crate) use spells::{end_mob_spells, lay_on_mob, poison_mobs};
 pub(super) use sync::{in_hall, sync};
 pub(crate) use watching::watched_warily;
 pub(crate) use wild::{WildAreas, keep_wild_areas};
+#[cfg(test)]
+pub(crate) use wound::is_wounded;
+pub(crate) use wound::wound_mob;
 
 /// How long a level nobody is on stays in use.
 const KEPT_FOR: Duration = Duration::from_secs(60);

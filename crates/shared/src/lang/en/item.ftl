@@ -301,6 +301,14 @@ item-ammo-for = Shot from { $weapon ->
 item-ammo-damaged = Damaged: much less accurate and harmful
 item-span-tool = Spans crossbows faster when tied to the belt
 
+## A poison coating (`shared::coating`): the hits it has left; its doses
+## follow, as a paste's.
+
+item-coated = Coated with poison: { $hits ->
+    [one] 1 hit left
+   *[other] { $hits } hits left
+}
+
 ## Armour's figures: what it takes off one damage type ($type: cut, stab,
 ## blunt; $percent), joined with commas; what it covers, a place ($place)
 ## and how much of it ($percent), joined with commas into $places; and for

@@ -196,9 +196,10 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         });
     };
     let place = (visit.population(), visit.index());
+    let visit_position = visit.position();
     let striker = Striker {
         id: client.entity_id(),
-        position: visit.position(),
+        position: visit_position,
         fighter: client.fighter(),
         swing,
         kicked: None,
@@ -209,6 +210,10 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         return true;
     };
     client.practise(practised, hit.kind, tick);
+    let at = (place, visit_position);
+    if coated::after_blow(client, world, at, (target, &swing, &hit), tick) {
+        client.send_inventory();
+    }
     // A blow off their natural zone (legs, a lunge) leaves them open.
     client.fight.out_of_position.after(hit.natural, tick);
     debug!(
@@ -243,9 +248,12 @@ pub(super) fn cancel_ability(client: &mut Client, world: &ServerWorld) -> bool {
     })
 }
 
+mod coat;
+mod coated;
 mod mob_blows;
 mod shoot;
 mod struck;
+pub(super) use coat::coat;
 pub(crate) use mob_blows::take_mob_blows;
 pub(super) use shoot::{Shooting, fly_shots};
 pub(crate) use struck::die_of_poison;
@@ -264,6 +272,8 @@ mod campfire_tests;
 mod cast_design_tests;
 #[cfg(test)]
 mod cast_timing_tests;
+#[cfg(test)]
+mod coat_tests;
 #[cfg(test)]
 mod collect_water_tests;
 #[cfg(test)]

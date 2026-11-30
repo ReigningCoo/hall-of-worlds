@@ -236,9 +236,8 @@ pub enum ClientMessage {
     /// with their generators' current versions. Anyone else in a forgotten site
     /// is put out at its poi (`OnWorldMap`). Towns too.
     DevForgetMapOnServer,
-    /// Developer tools: make a site of this kind, seed and ruin (0 to 5) as if
-    /// new, and go straight into it, where the player stands on the world map.
-    /// It is not added to the world map.
+    /// Developer tools: make a site of this kind, seed and ruin (0 to 5) as if new, and go
+    /// into it where the player stands on the world map, without adding it to the map.
     DevGenerateSite { kind: PoiKind, seed: u64, ruin: u8 },
     /// Developer tools: make a Dev Area as if new and go into it; its way out
     /// leads back to where the player was before the first of them.
@@ -294,7 +293,8 @@ pub enum ClientMessage {
     Recipe(super::RecipeAsk),
     /// Change the spellbook (`SpellbookAsk`): answered with `Sheet`.
     Spellbook(super::SpellbookAsk),
-    /// A Teleport's move (`Sheet::may_teleport`): straight to a seen cell, `spell::may_teleport_to`;
-    /// `map` and `number` as `Move`'s, answered with `Position` either way.
+    /// A Teleport's move to a seen cell (`spell::may_teleport_to`), numbered as `Move`: `Position`.
     Teleport { map: u32, number: u32, to: Spot },
+    /// Coat a carried weapon or ammunition with one carried paste (`shared::coating`): `Inventory`.
+    Coat { paste: Id, target: Id },
 }

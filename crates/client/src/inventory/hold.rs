@@ -5,6 +5,7 @@ use shared::id::Id;
 use shared::item::{Holder, Inventory, Item, ItemKind, Placed, Rotation, StackLimits};
 use shared::pour::{Held as Liquid, pour};
 
+mod coat;
 mod feed;
 mod quick;
 pub(super) use feed::feeding;
@@ -50,6 +51,9 @@ pub(super) enum Target {
     /// Flour on yeast, fed with it, or on a bottle of fresh water, beginning
     /// a starter (`shared::yeast`), if it can be.
     Feed { onto: Id, allowed: bool },
+    /// A paste on a weapon or ammunition, coated with its poison
+    /// (`shared::coating`), if it can be.
+    Coat { onto: Id, allowed: bool },
     /// On a closed bag: on the first stack in it it all fits on, or else wherever
     /// there is room in it, if there is.
     Bag {
@@ -97,7 +101,10 @@ fn onto_item(
             allowed: inventory.stack_room(item, id, limits).is_ok(),
         });
     }
-    feed::feed_aim(inventory, item, &under.item).or_else(|| pour_aim(inventory, item, &under.item))
+    let under = &under.item;
+    (feed::feed_aim(inventory, item, under))
+        .or_else(|| coat::coat_aim(inventory, item, under))
+        .or_else(|| pour_aim(inventory, item, under))
 }
 
 /// Pouring `item` into `under`, if both are casks, vessels or bottles: allowed
@@ -211,6 +218,7 @@ pub(super) fn drop_move(
         | Target::Stack { .. }
         | Target::Pour { .. }
         | Target::Feed { .. }
+        | Target::Coat { .. }
         | Target::Cells { allowed: false, .. }
         | Target::Bag { place: None, .. }
         | Target::Bag { onto: Some(_), .. } => {

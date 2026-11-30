@@ -254,3 +254,42 @@ fn a_container_on_another_pours_into_it() {
         }
     );
 }
+
+#[test]
+fn a_poison_paste_on_arrows_coats_them_and_on_a_bow_does_nothing_special() {
+    use shared::alchemy::{Form, new_mixture};
+    use shared::herb::Stat;
+    use shared::item::Quality;
+    use shared::potion::{Contents, Dose};
+    let mut inventory = Inventory::default();
+    let poison = Contents::new([Dose {
+        stat: Stat::Health,
+        step: -4,
+    }]);
+    let paste = new_mixture(Form::Paste, poison, Quality::Common, 1, id(1));
+    let mut arrows = Item::new(id(2), ItemKind::Arrow);
+    shared::item_form::give_form(&mut arrows, None, &mut shared::id::stand_ins());
+    arrows.count = 12;
+    let mut bow = Item::new(id(3), ItemKind::Bow);
+    shared::item_form::give_form(&mut bow, None, &mut shared::id::stand_ins());
+    for item in [paste, arrows, bow] {
+        (inventory.give(item, LIMITS, &mut shared::id::stand_ins())).expect("room");
+    }
+    let at = |n: u128| {
+        let (holder, placed) = inventory.placed(id(n)).expect("carried");
+        Some((holder, i32::from(placed.x), i32::from(placed.y)))
+    };
+    let on_arrows = at(2);
+    let aim = target(&inventory, held(1), on_arrows, LIMITS);
+    assert_eq!(
+        aim,
+        Target::Coat {
+            onto: id(2),
+            allowed: true
+        }
+    );
+    assert_eq!(drop_move(&inventory, held(1), aim), None);
+    let on_bow = at(3);
+    let aim = target(&inventory, held(1), on_bow, LIMITS);
+    assert!(!matches!(aim, Target::Coat { .. }));
+}

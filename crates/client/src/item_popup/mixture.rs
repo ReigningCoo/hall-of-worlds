@@ -100,7 +100,7 @@ fn dose_lines(dose: Dose, way: &Use, lang: &Lang) -> Vec<String> {
 }
 
 /// "Strength +4", "Health −2".
-fn held_line(dose: Dose, lang: &Lang) -> String {
+pub(super) fn held_line(dose: Dose, lang: &Lang) -> String {
     let stat = match dose.stat {
         Stat::Health => BonusStat::Restore(Vital::Health),
         Stat::Mana => BonusStat::Restore(Vital::Mana),
