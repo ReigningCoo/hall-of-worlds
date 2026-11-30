@@ -76,6 +76,7 @@ impl Mob {
             wariness: Default::default(),
             foes: Default::default(),
             passed_over: None,
+            archery: super::archer::Archery::of(carrying),
         }
     }
 

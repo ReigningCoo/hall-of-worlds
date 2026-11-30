@@ -1,0 +1,194 @@
+//! Mobs shooting (ranged weapons plan PR 9).
+
+use shared::creature::{CreatureKind, Size};
+use shared::facing::Heading;
+use shared::item::{Inventory, Item, ItemKind, Quality, StackLimits};
+use shared::item_form::ItemForm;
+use shared::mob::Habitat;
+use shared::protocol::{ClientMessage, Landed, ServerMessage};
+use shared::ranged::{Ammo, AmmoMake, Design, Head, roll_ammo, roll_design};
+use shared::rng::Seed;
+use shared::sheet::Attributes;
+
+use super::super::gear::{dressed, record_of};
+use super::super::tests::{CASTLE, player, run};
+use super::super::{ATTACK_GAP, Doing, Mob, cells_apart};
+use super::Archery;
+use super::turn::TOO_NEAR;
+use crate::connections::tests::TestClient;
+use crate::ids::new_id;
+
+/// A goblin with a longbow and `arrows` arrows, `apart` cells east of the
+/// player along a clear row, facing them, going after them; the level's
+/// other mobs gone.
+fn goblin_archer(apart: i64, arrows: u32) -> TestClient {
+    let mut test = TestClient::new();
+    test.send(&[CASTLE]);
+    let (x, y) = test
+        .client
+        .visit
+        .as_ref()
+        .unwrap()
+        .room_to_walk_east(apart + 4);
+    test.send(&[ClientMessage::DevTeleport { x, y }]);
+    test.client.heading = Heading::EAST;
+    let me = test.client.entity_id();
+    let carrying = bow_and_arrows(arrows);
+    let population = test.world.populations.0.values_mut().next().unwrap();
+    let mob = population.remake_for_test(0, CreatureKind::Goblin, (x + apart, y));
+    mob.heading = Heading::WEST;
+    mob.archery = Archery::of(&carrying);
+    mob.doing = Doing::Going {
+        after: me,
+        last_seen: (x, y),
+        gap: ATTACK_GAP,
+    };
+    let keep = (mob.id, mob.home_level, mob.home);
+    let site = mob.kept_with(test.client.visit.as_ref().unwrap().id());
+    population.mobs.truncate(1);
+    population.due.clear();
+    let tick = test.world.action_clock.ticks();
+    let population = test.world.populations.0.values_mut().next().unwrap();
+    population.due.insert((tick, population.mobs[0].id));
+    record_of(&mut test.world, site, keep).gear = Some(carrying);
+    test
+}
+
+/// A goblin's longbow held, and `count` bodkin arrows.
+fn bow_and_arrows(count: u32) -> Inventory {
+    let mut rng = Seed::new(3).rng();
+    let form = roll_design(&mut rng, Design::Longbow, Size::Small, None).expect("made");
+    let mut bow = Item::new(new_id(), ItemKind::Bow);
+    bow.form = Some(ItemForm::Ranged(form));
+    let make = AmmoMake {
+        ammo: Ammo::Arrow,
+        head: Some(Head::Bodkin),
+        damaged: false,
+    };
+    let mut arrows = Item::new(new_id(), ItemKind::Arrow);
+    let ammo = roll_ammo(&mut rng, ItemKind::Arrow, Some(make), None).expect("made");
+    arrows.form = Some(ItemForm::Ammo(ammo));
+    arrows.count = count;
+    let mut carrying = Inventory {
+        creature: CreatureKind::Goblin,
+        size: CreatureKind::Goblin.def().inventory,
+        ..Inventory::default()
+    };
+    carrying.wear_new(bow).expect("held");
+    if count > 0 {
+        carrying
+            .give(arrows, StackLimits::NONE, &mut new_id)
+            .expect("room");
+    }
+    carrying
+}
+
+fn the_mob(test: &TestClient) -> Mob {
+    test.world.populations.0.values().next().unwrap().mobs[0].clone()
+}
+
+fn arrows_left(test: &mut TestClient) -> u32 {
+    let mob = the_mob(test);
+    let site = mob.kept_with(test.client.visit.as_ref().unwrap().id());
+    let keep = (mob.id, mob.home_level, mob.home);
+    let gear = record_of(&mut test.world, site, keep).gear.clone().unwrap();
+    (gear.items.iter())
+        .filter(|placed| placed.item.kind == ItemKind::Arrow)
+        .map(|placed| placed.item.count())
+        .sum()
+}
+
+/// What the player was told over `ticks` ticks of mobs acting.
+fn told(test: &mut TestClient, ticks: u64) -> Vec<ServerMessage> {
+    let mut said = Vec::new();
+    for _ in 0..ticks {
+        run(test, 1);
+        said.extend(std::iter::from_fn(|| test.end.receive().unwrap()));
+    }
+    said
+}
+
+#[test]
+fn a_mob_made_with_a_bow_carries_arrows_for_it() {
+    let land = Habitat::typical(shared::climate::Biome::Tundra);
+    let made_at = TestClient::new().world.made_now();
+    let gear = [(ItemKind::Bow, Some(Quality::Common))];
+    let attributes = Attributes::default();
+    let carrying = dressed(CreatureKind::Orc, &attributes, &gear, 0, made_at, &land);
+    let archery = Archery::of(&carrying).expect("a bow and arrows");
+    assert!(archery.left >= 10, "{}", archery.left);
+}
+
+#[test]
+fn an_archer_keeps_its_distance_and_shoots() {
+    let mut test = goblin_archer(6, 12);
+    let start = the_mob(&test).position;
+    let said = told(&mut test, 400);
+    let loosed = said.iter().any(|message| {
+        matches!(
+            message,
+            ServerMessage::AbilityLanded {
+                who: Some(_),
+                landed: Landed::Loosed,
+                ..
+            }
+        )
+    });
+    assert!(loosed, "no shot loosed");
+    assert!(arrows_left(&mut test) < 12, "no arrow taken");
+    assert!(cells_apart(the_mob(&test).position, player(&test)) > TOO_NEAR);
+    assert_eq!(the_mob(&test).position, start, "it walked");
+}
+
+#[test]
+fn an_archer_harms_a_player_it_hits() {
+    let mut test = goblin_archer(4, 24);
+    let said = told(&mut test, 1200);
+    let hit = said.iter().any(|message| {
+        matches!(
+            message,
+            ServerMessage::AbilityLanded {
+                who: Some(_),
+                landed: Landed::Hit { .. },
+                ..
+            }
+        )
+    });
+    assert!(hit, "never hit");
+}
+
+#[test]
+fn an_archer_steps_back_from_someone_too_near() {
+    let mut test = goblin_archer(1, 12);
+    told(&mut test, 60);
+    let apart = cells_apart(the_mob(&test).position, player(&test));
+    assert!(apart > 1, "still {apart} apart");
+}
+
+#[test]
+fn an_archer_with_nothing_left_fights_hand_to_hand() {
+    let mut test = goblin_archer(4, 0);
+    assert!(the_mob(&test).archery.is_none());
+    told(&mut test, 200);
+    assert!(cells_apart(the_mob(&test).position, player(&test)) <= ATTACK_GAP);
+}
+
+#[test]
+fn what_an_archer_has_left_is_found_on_its_body() {
+    let mut test = goblin_archer(6, 12);
+    told(&mut test, 400);
+    let left = arrows_left(&mut test);
+    assert!(left < 12, "no arrow taken");
+    let mob = the_mob(&test);
+    let visit = test.client.visit.as_ref().unwrap();
+    let (place, here) = (visit.population(), visit.index());
+    let site = visit.id();
+    super::super::gear::bury(&mut test.world, place, here, mob.id, true);
+    let found: u32 = (test.world.site(site).levels.values())
+        .flat_map(|level| level.ground.values().flatten())
+        .filter(|item| item.kind == ItemKind::Arrow)
+        .map(Item::count)
+        .sum();
+    // Those it shot lie about too, unless they broke.
+    assert!(found >= left, "{found} found, {left} left");
+}

@@ -22,6 +22,8 @@ pub(crate) struct Shooter<'a> {
     pub shot: Shot,
     /// Where it was loosed from, for which side it lands on.
     pub from: Spot,
+    /// A mob's race and band, if a mob shot it (PR 9); `None` for a player.
+    pub member: Option<shared::behaviour::Member>,
 }
 
 /// A shot lands on `mob` on `place` (whose own level is `here_index`): what
@@ -48,7 +50,7 @@ pub(crate) fn shoot_mob(
         id: by.id,
         position: by.position,
         kind: by.fighter.kind,
-        member: None,
+        member: by.member,
         struck: hit.struck,
     };
     let mob_hit = harm_mob(world, (place, here_index), mob, harm, harmer, tick)?;

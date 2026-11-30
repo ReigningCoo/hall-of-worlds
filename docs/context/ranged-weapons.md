@@ -1,6 +1,6 @@
 # Ranged weapons plan
 
-Handheld weapons shot or thrown by muscle alone, their ammunition, holders and spanning tools, the shooting rules, and mobs using them. In 9 PRs; PRs 7, 8 and 9 can land in any order once PR 6 is in. The owner's decisions (2026-11-29 and 2026-11-30), planned in chat local_3384dc26 ("Ranged weapons"); this file is now the source for them. Research: `research-ranged-weapons.md`. Marked **(built)** as each PR lands.
+Handheld weapons shot or thrown by muscle alone, their ammunition, holders and spanning tools, the shooting rules, and mobs using them. In 9 PRs, all built; PRs 7, 8 and 9 could land in any order once PR 6 was in. The owner's decisions (2026-11-29 and 2026-11-30), planned in chat local_3384dc26 ("Ranged weapons"); this file is now the source for them. Research: `research-ranged-weapons.md`. Marked **(built)** as each PR lands.
 
 ## Owner's decisions
 
@@ -74,10 +74,12 @@ Handheld weapons shot or thrown by muscle alone, their ammunition, holders and s
 
 - Built (`shared: coating`): a Paste's harmful doses coat whatever cuts or stabs (blades, arrows and bolts but blunt heads, blowgun and spear-thrower darts, thrown darts and chakrams; never bows, slings, shot or blunt throwers), dropped on it in the inventory (`ClientMessage::Coat`). One paste a weapon, a sheaf (24) or a handful (6) of stacked thrown things; a larger stack is refused. A blade's coating lasts 3 hits, ammunition and thrown darts 1 each (Claude's proposal). A coated blow or shot that harms by a cut or stab lets the poison in: Health (and Mana) drained 5 a step over 10 s as from the striker, attributes a point lower a step for a potion's time by the paste's quality (`bonus::Source::Coated`). Mobs only for now (no fighting between players; mobs' weapons aren't items). The item popup says "Coated with poison: N hits left" and its doses as known. Coating a held weapon means taking it into a grid first (the clothes panel takes no drops onto worn items).
 
-## Mobs with ranged weapons (PR 9, independent)
+## Mobs with ranged weapons (PR 9, built: `shared::mob`'s `ranged_gear.rs`; the server's `entities/archer`, `connections/combat/shoot/mob.rs`, `on_player.rs`)
 
 - Bandits and hunters with bows, slings and javelins: keeping their distance and shooting (`server`'s `entities/choice`).
+- As built (Claude's, first guesses): there are no bandits, hunters or guards among the mobs yet, so the people kinds that go armed carry them: goblins (35% a sling or a bow), kobolds (35% a sling or a blowgun) and orcs (30% a bow or a crossbow), rolled apart from the rest of their gear and held before any blade, with ammunition for it (12 arrows, 10 bolts, 15 sling shot, 10 blowgun darts) in their pack, reached for as from a player's pack (four times slower than a belt holder). One going after an enemy shoots by the same rules as a player (timing, launch, spread by Strength and Perception, physical flights) at no skill, mobs having none yet, at anyone within its range (at most 16 cells) with nothing in the way, standing where it is; it walks nearer when out of range or sight, steps back to the furthest free cell from anyone within 2 cells, and fights hand to hand when cornered or out of ammunition. The scorer is unchanged: shooting is how an archer attacks. Shots meet anyone in their way; a player hit is harmed through their armour as by a blow (less on Easy, more on Hard), a mob as by a player's shot (its pack defending it). What a mob shot leaves its pack (`take_mob_ammo`), so only what is left is found on its body; what was shot lies where it stopped or stays in a mob it hit. Javelins, bolas, nets and lassos are not thrown by mobs yet (no throwing their only weapon away), so nothing entangles a player yet; poison coatings on mobs' ammunition are left for later.
 
 ## Later
 
 - Shields' parts (`todo-shield-ranged-parts`), siege engines (`todo-siege-engines`), stringing and damp, recasting bullets, archers' gear (bracers, thumb rings, tabs).
+- Left by PR 9 (`todo-ranged-leftovers`): mobs throwing javelins, bolas, nets and lassos (needing an `entangle_player`, and players caught held as a spell's paralysis holds them), mobs cutting themselves out of nets, mobs' ammunition coated with poison and poison reaching players, mobs' skills for aim and reloading, belt holders on mobs, real bandits, hunters and guards.

@@ -57,28 +57,29 @@ pub(super) fn gear_of(kind: CreatureKind) -> &'static [(u64, &'static [(ItemKind
 }
 
 /// Rolls a mob's gear, each place on its own so changing one moves no others.
+/// A ranged weapon (`ranged_gear`) comes first, so it is held.
 pub(super) fn roll_gear(
     roll: &impl Fn(i64) -> u64,
     kind: CreatureKind,
 ) -> Vec<(ItemKind, Option<Quality>)> {
+    let ranged = super::ranged_gear::roll_ranged_gear(roll, kind);
     let places = gear_of(kind).iter().zip(GEAR_ROLLS..);
-    places
-        .filter_map(|(&(chance, kinds), place)| {
-            let mut rng = Seed::new(roll(place)).rng();
-            if rng.range_u64(0, 100) >= chance {
-                return None;
-            }
-            let table: Vec<Drop> = Quality::ALL
-                .iter()
-                .flat_map(|&quality| {
-                    kinds.iter().map(move |&(kind, weight)| Drop {
-                        quality,
-                        kind,
-                        weight,
-                    })
+    let rest = places.filter_map(|(&(chance, kinds), place)| {
+        let mut rng = Seed::new(roll(place)).rng();
+        if rng.range_u64(0, 100) >= chance {
+            return None;
+        }
+        let table: Vec<Drop> = Quality::ALL
+            .iter()
+            .flat_map(|&quality| {
+                kinds.iter().map(move |&(kind, weight)| Drop {
+                    quality,
+                    kind,
+                    weight,
                 })
-                .collect();
-            roll_drop(&mut rng, &table)
-        })
-        .collect()
+            })
+            .collect();
+        roll_drop(&mut rng, &table)
+    });
+    ranged.into_iter().chain(rest).collect()
 }
