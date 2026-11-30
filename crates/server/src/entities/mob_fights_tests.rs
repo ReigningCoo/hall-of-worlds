@@ -147,3 +147,45 @@ fn a_pack_defends_its_own_against_another_mob() {
         defender_now.doing
     );
 }
+
+/// Wolf 0's blow on wolf 1 at the tick now, with wolf 1 out of position or
+/// not: how much Health it leaves, per mille.
+fn left_after_blow(out_of_position: bool) -> u16 {
+    let mut test = two_wolves(Some(Band(12345)));
+    let place = *test.world.populations.0.keys().next().unwrap();
+    let tick = test.world.action_clock.ticks();
+    let (attacker, target) = (wolf(&test, 0), wolf(&test, 1));
+    if out_of_position {
+        super::mob_out_of_position(&mut test.world, place, target.id, false, tick);
+    }
+    let blow = MobBlow::Landed {
+        mob: attacker.id,
+        target: target.id,
+        kind: attacker.kind,
+        attributes: attacker.attributes,
+        wielded: attacker.wielded,
+        guard: Default::default(),
+        swing: attacker.fighter().swing(0),
+        body: Body::on(None, attacker.spot, attacker.size()),
+    };
+    strike_mob(&mut test.world, place, blow, tick);
+    let harm = test.world.harmed.iter().find(|harm| harm.id == target.id);
+    harm.expect("the blow landed").left
+}
+
+#[test]
+fn a_mob_out_of_position_defends_less() {
+    let mut test = two_wolves(Some(Band(12345)));
+    let place = *test.world.populations.0.keys().next().unwrap();
+    let tick = test.world.action_clock.ticks();
+    let id = wolf(&test, 1).id;
+    super::mob_out_of_position(&mut test.world, place, id, true, tick);
+    assert_eq!(wolf(&test, 1).defender(tick).guard.defence, 1000);
+    super::mob_out_of_position(&mut test.world, place, id, false, tick);
+    let lowered = wolf(&test, 1).defender(tick).guard.defence;
+    assert_eq!(lowered, shared::combat::OUT_OF_POSITION_DEFENCE);
+    let later = tick + shared::combat::OUT_OF_POSITION_TICKS;
+    assert_eq!(wolf(&test, 1).defender(later).guard.defence, 1000);
+    // The same blow, with the same luck, harms it more.
+    assert!(left_after_blow(true) < left_after_blow(false));
+}

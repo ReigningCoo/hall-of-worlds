@@ -66,6 +66,13 @@ impl Mob {
         )
     }
 
+    /// As a defender at `tick`: its Defence lowered while out of position.
+    pub(crate) fn defender(&self, tick: u64) -> Fighter<'_> {
+        let mut fighter = self.fighter();
+        fighter.guard = self.fight.out_of_position.guard(fighter.guard, tick);
+        fighter
+    }
+
     /// How much Health it has at this tick.
     pub(crate) fn health(&self, tick: u64) -> Points {
         let limits = self.limits();
@@ -197,8 +204,10 @@ pub(crate) fn hit_mob(
     });
     let mut rng = luck(tick, by.id, mob);
     let hit = match by.kicked {
-        Some(shoved) => (by.fighter).kick_harm(&one.fighter(), shoved, placed.as_ref(), &mut rng),
-        None => (by.fighter).harm(&by.swing, &one.fighter(), placed.as_ref(), &mut rng),
+        Some(shoved) => {
+            (by.fighter).kick_harm(&one.defender(tick), shoved, placed.as_ref(), &mut rng)
+        }
+        None => (by.fighter).harm(&by.swing, &one.defender(tick), placed.as_ref(), &mut rng),
     };
     // A sneak attack: a blow on one caught off guard.
     let critical = shared::combat::Critical::of_blow(one.off_guard());
@@ -210,5 +219,9 @@ pub(crate) fn hit_mob(
         member: None,
         struck: hit.struck,
     };
-    harm_mob(world, (place, here_index), mob, harm, harmer, tick)
+    let mob_hit = harm_mob(world, (place, here_index), mob, harm, harmer, tick)?;
+    Some(MobHit {
+        natural: hit.natural,
+        ..mob_hit
+    })
 }
