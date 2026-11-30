@@ -5,7 +5,9 @@
 //! arrows may break, clay shatters on anything hard) stays in a mob it hit,
 //! if it is the kind to stick and the mob lives (found when it dies,
 //! `entities::lodge`), or falls to the ground where it stopped, to be picked
-//! up. Hard stops and hits are heard (`noise::Source::Impact`).
+//! up. Hard stops and hits are heard (`noise::Source::Impact`). PR 7: bolas,
+//! nets and lassos catch the mob they hit (`hold.rs`); a boomerang meeting
+//! nobody turns back, and anything on a line is pulled in (`back.rs`).
 
 use shared::creature::Size;
 use shared::id::Id;
@@ -13,35 +15,37 @@ use shared::item::Item;
 use shared::item_form::ItemForm;
 use shared::noise::Source;
 use shared::protocol::{Landed, ServerMessage, ShotNews};
-use shared::ranged::{Ending, Family, Stop, after_stop};
+use shared::ranged::{Ending, Family, Stop, after_stop, returns};
 use shared::rng::Seed;
 use shared::spot::Spot;
 
 use super::InFlight;
+use super::back::{pull_in, turn_back};
 use super::fly::{Present, tell};
+use super::hold::entangle;
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::entities::{Shooter, lodge, make_noise, shoot_mob};
 
-/// `shot` met `present`'s creature `index` `along` units into its flight.
+/// `shot` met `present`'s creature `index` `along` units into its flight:
+/// whether it flies on (pulled back on its line).
 pub(super) fn on_creature(
     clients: &mut [Client],
     i: usize,
     world: &mut ServerWorld,
     (shot, present): (&mut InFlight, &Present),
     (along, index): (u64, usize),
-) {
+) -> bool {
     let at = shot.flight.at(along);
     let id = present.ids[index];
     if present.players[index].is_some() {
-        land(
+        return finish(
             clients,
-            world,
+            (i, world),
             (shot, present),
             (at, Some(id)),
             (Stop::Flesh, None),
         );
-        return;
     }
     let tick = world.action_clock.ticks();
     let shooter = &clients[i];
@@ -53,14 +57,13 @@ pub(super) fn on_creature(
         from: shot.flight.from,
     };
     let Some((hit, armour)) = shoot_mob(world, (shot.place, shot.here), id, by, tick) else {
-        land(
+        return finish(
             clients,
-            world,
+            (i, world),
             (shot, present),
             (at, None),
             (Stop::Floor, None),
         );
-        return;
     };
     let shooter = &mut clients[i];
     shooter.practise(shot.shot.skill, hit.kind, tick);
@@ -74,41 +77,71 @@ pub(super) fn on_creature(
             struck: hit.struck,
         },
     });
+    if hit.left > 0 && entangle(clients, (i, world), (shot, present), (id, &hit)) {
+        return false;
+    }
     let stop = if armour { Stop::Armour } else { Stop::Flesh };
     let into = (hit.left > 0).then_some(id);
-    land(
+    finish(
         clients,
-        world,
+        (i, world),
         (shot, present),
         (at, Some(id)),
         (stop, into),
-    );
+    )
 }
 
 /// `shot` reached its flight's end: a wall, or the floor where its momentum
-/// gave out.
+/// gave out. A boomerang that fell short turns back. Whether it flies on.
 pub(super) fn at_end(
     clients: &mut [Client],
+    i: usize,
     world: &mut ServerWorld,
     shot: &mut InFlight,
     present: &Present,
-) {
+) -> bool {
+    let tick = world.action_clock.ticks();
+    if shot.flight.ending == Ending::Floor && returns(&shot.item) {
+        turn_back(shot, shot.flight.returning(), tick);
+        return true;
+    }
     let stop = match shot.flight.ending {
         Ending::Wall => Stop::Wall,
-        Ending::Floor => Stop::Floor,
+        Ending::Floor | Ending::Back => Stop::Floor,
     };
-    land(
+    let to = shot.flight.to;
+    finish(
         clients,
-        world,
+        (i, world),
         (shot, present),
-        (shot.flight.to, None),
+        (to, None),
         (stop, None),
-    );
+    )
+}
+
+/// `shot` stopped at `at`: pulled back if it is on a line its thrower holds
+/// within reach (heard if it struck something), else left there (`land`).
+/// Whether it flies on.
+fn finish(
+    clients: &mut [Client],
+    (i, world): (usize, &mut ServerWorld),
+    (shot, present): (&mut InFlight, &Present),
+    (at, on): (Spot, Option<Id>),
+    (stop, into): (Stop, Option<Id>),
+) -> bool {
+    if pull_in(&clients[i], world, shot, at) {
+        if stop != Stop::Floor {
+            make_noise(world, shot.place, Source::Impact, at);
+        }
+        return true;
+    }
+    land(clients, world, (shot, present), (at, on), (stop, into));
+    false
 }
 
 /// What is left of `shot` stopped at `at` (on someone, `on`), by `stop`:
 /// into the mob `into` if it sticks, else on the ground; heard, and told.
-fn land(
+pub(super) fn land(
     clients: &mut [Client],
     world: &mut ServerWorld,
     (shot, present): (&InFlight, &Present),
@@ -123,12 +156,7 @@ fn land(
             None => Some(item),
         };
         if let Some(item) = item {
-            let level = world
-                .site_mut(shot.ground)
-                .levels
-                .entry(shot.here)
-                .or_default();
-            crate::ground::drop_at(&mut level.ground, Size::Tiny, at, [item]);
+            drop_left(world, shot, at, item);
         }
     }
     if stop != Stop::Floor {
@@ -141,6 +169,14 @@ fn land(
         left: kept,
     };
     tell(clients, present, &ServerMessage::Shot(news));
+}
+
+/// `item` left on the ground at `at` on `shot`'s level.
+pub(super) fn drop_left(world: &mut ServerWorld, shot: &InFlight, at: Spot, item: Item) {
+    let level = (world.site_mut(shot.ground).levels)
+        .entry(shot.here)
+        .or_default();
+    crate::ground::drop_at(&mut level.ground, Size::Tiny, at, [item]);
 }
 
 /// What is left of the shot's item after `stop`: ammunition breaks or

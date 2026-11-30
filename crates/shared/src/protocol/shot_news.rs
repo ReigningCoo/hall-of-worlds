@@ -36,4 +36,8 @@ pub enum ShotNews {
         on: Option<Id>,
         left: bool,
     },
+    /// A net or lasso (ranged weapons plan PR 7) caught `on` and holds them,
+    /// to be drawn on them until it is pulled back (`Flying` again, along
+    /// its line) or left lying (`Landed`).
+    Holds { id: ShotId, on: Id },
 }

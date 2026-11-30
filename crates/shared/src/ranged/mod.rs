@@ -6,14 +6,17 @@
 //! Shooting (PR 4): what is held (`HeldLauncher`), timing (`shot_timing`),
 //! what leaves (`loose`, `launch`), accuracy (`spread`, `deviate`), flight
 //! (`Flight`) and breaking (`after_stop`). Whether a shot would reach (PR 6):
-//! `shot_range`, `clear_shot`.
+//! `shot_range`, `clear_shot`. Boomerangs coming back, lines and entangling
+//! (PR 7): `returns`, `line_units`, `Flight::returning`, `Entangler`, `Tangle`.
 //! See `docs/context/shared/ranged.md`.
 
 mod accuracy;
 mod ammo;
 mod ammo_form;
+mod back;
 mod breaking;
 mod design;
+mod entangle;
 mod family;
 mod flight;
 mod form;
@@ -37,8 +40,16 @@ pub use ammo::{Ammo, SHEAF};
 pub use ammo_form::{
     AmmoForm, AmmoMake, DAMAGED_ACCURACY_PERCENT, DAMAGED_HARM_PERCENT, roll_ammo, shafts,
 };
+pub use back::{
+    CATCH_LIMITS, CATCH_PER_MILLE, HARPOON_LINE_MM, NET_LINE_MM, PULL_UNITS_PER_SECOND,
+    RETURN_SPEED_PERCENT, catch_per_mille, line_units, returns,
+};
 pub use breaking::{Stop, after_stop};
 pub use design::Design;
+pub use entangle::{
+    CUT_PERCENT, Entangler, HOLD_MS, LASSO_MS, LASSO_STEP_MS, NET_MS, SLOW_PERCENT, SLOW_SECONDS,
+    TRIP_SECONDS, Tangle, bolas, hold, hold_ms, ms_ticks,
+};
 pub use family::Family;
 pub use flight::{Ending, FLU_FLU_UNITS, Flight};
 pub use form::RangedForm;
@@ -76,6 +87,8 @@ pub fn main_materials(family: Family) -> Vec<crate::material::Material> {
 
 #[cfg(test)]
 mod ammo_tests;
+#[cfg(test)]
+mod back_tests;
 #[cfg(test)]
 mod reload_tests;
 #[cfg(test)]

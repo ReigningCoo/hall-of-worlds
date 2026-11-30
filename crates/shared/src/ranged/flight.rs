@@ -21,6 +21,9 @@ pub enum Ending {
     Wall,
     /// Its momentum spent, falling to the floor.
     Floor,
+    /// Coming back to its thrower's hands (a boomerang, a line pulled in,
+    /// PR 7): it neither drops nor strikes anything.
+    Back,
 }
 
 /// One flight's way: from where it left to where it stops if it meets

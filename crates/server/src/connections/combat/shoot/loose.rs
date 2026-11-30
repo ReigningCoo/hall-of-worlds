@@ -10,7 +10,7 @@ use shared::ranged::{Flight, Loosed, ammo_to_use, deviate, loose, spread};
 use shared::rng::Seed;
 use shared::wear::Remover;
 
-use super::InFlight;
+use super::{InFlight, Way};
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::ids::new_id;
@@ -49,7 +49,7 @@ fn ready(client: &Client) -> Option<Ready> {
 }
 
 /// Whether there is something to shoot or throw now (Ranged Attack's check
-/// as it begins): nets and lassos wait for PR 7.
+/// as it begins).
 pub(super) fn can_loose(client: &Client) -> bool {
     ready(client).is_some()
 }
@@ -116,6 +116,7 @@ pub(in crate::connections) fn land_shot(
         launched: tick,
         along: 0,
         told: false,
+        way: Way::Out,
     });
     crate::entities::make_noise(world, place, shared::noise::Source::Shot, body.at);
     client.unsaved = true;

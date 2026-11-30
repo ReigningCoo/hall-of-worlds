@@ -166,6 +166,7 @@ impl Plugin for DungeonMapPlugin {
             .init_resource::<basket_logs::DrawnBasketLogs>()
             .init_resource::<spell_fx::DrawnBolts>()
             .init_resource::<shots::DrawnShots>()
+            .init_resource::<shots::DrawnLines>()
             .init_resource::<shots::ShotModels>()
             .init_resource::<spell_fx::FxKit>()
             .init_resource::<spell_fx::FxQueue>()
@@ -247,6 +248,7 @@ impl Plugin for DungeonMapPlugin {
                         spell_fx::drift_sparkles,
                         spell_fx::fade_fx,
                         shots::draw_shots,
+                        shots::draw_lines,
                     )
                         .chain(),
                     border::draw_borders,

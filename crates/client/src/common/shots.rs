@@ -2,7 +2,9 @@
 //! as the server tells of them (`ShotNews`): each one's flight, what flies
 //! and when it left, so the views can follow it (`at`). Kept and drawn by
 //! `dungeon_map`. Also the player choosing where to shoot with no target
-//! (`ShotAim`, `AimedAt`), between `abilities` and the map's clicks.
+//! (`ShotAim`, `AimedAt`), between `abilities` and the map's clicks. PR 7:
+//! a net or lasso holding someone (`Held`), drawn on them until it is
+//! pulled back (flying again, the same id) or left lying.
 
 use std::collections::HashMap;
 
@@ -40,27 +42,51 @@ impl InFlight {
     }
 }
 
-/// The shots flying now, by id.
+/// A net or lasso holding someone: what it is, and who.
+#[derive(Clone, Debug)]
+pub struct Held {
+    pub item: Item,
+    pub on: shared::id::Id,
+}
+
+/// The shots flying now, and nets and lassos holding someone, by id.
 #[derive(Resource, Default, Debug)]
 pub struct Shots {
     flying: HashMap<ShotId, InFlight>,
+    held: HashMap<ShotId, Held>,
 }
 
 impl Shots {
     /// One loosed `now`.
     pub fn launch(&mut self, id: ShotId, flight: Flight, item: Item, now: f64) {
         let left = now;
+        self.held.remove(&id);
         self.flying.insert(id, InFlight { flight, item, left });
+    }
+
+    /// One caught `on`: it holds them, no longer flying.
+    pub fn hold(&mut self, id: ShotId, on: shared::id::Id) {
+        if let Some(shot) = self.flying.remove(&id) {
+            self.held.insert(
+                id,
+                Held {
+                    item: shot.item,
+                    on,
+                },
+            );
+        }
     }
 
     /// One landed: it is gone.
     pub fn land(&mut self, id: ShotId) {
         self.flying.remove(&id);
+        self.held.remove(&id);
     }
 
     /// Every one, as on another level they mean nothing.
     pub fn clear(&mut self) {
         self.flying.clear();
+        self.held.clear();
     }
 
     /// Forgets those long past the end of their flight.
@@ -75,8 +101,13 @@ impl Shots {
         self.flying.iter()
     }
 
+    /// Every net and lasso holding someone, by id.
+    pub fn held(&self) -> impl Iterator<Item = (&ShotId, &Held)> {
+        self.held.iter()
+    }
+
     pub fn is_empty(&self) -> bool {
-        self.flying.is_empty()
+        self.flying.is_empty() && self.held.is_empty()
     }
 }
 

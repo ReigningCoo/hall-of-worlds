@@ -1,14 +1,18 @@
 //! Shots in flight, once every client has had its turn: each newly loosed
 //! one told to the level, then every one flown on a stretch a tick
 //! (`Flight::meets`), stopping on the first creature in its way (the shooter
-//! never), or at its flight's end (`stop.rs`). They fly on whether or not the
-//! shooter is still there.
+//! never), or at its flight's end (`stop.rs`); one coming back meets nobody
+//! and arrives in its thrower's hands (`back.rs`). They fly on whether or not
+//! the shooter is still there. Holds are kept up after them (`hold.rs`).
 
 use shared::combat::Body;
 use shared::id::Id;
 use shared::protocol::{ServerMessage, ShotNews};
 use shared::world::WorldId;
 
+use super::Way;
+use super::back::arrive;
+use super::hold::keep_holds;
 use super::stop::{at_end, on_creature};
 use crate::connections::Client;
 use crate::storage::SiteId;
@@ -22,15 +26,21 @@ pub(super) struct Present {
     pub players: Vec<Option<usize>>,
 }
 
-/// Flies every client's shots on.
+/// Flies every client's shots on, and keeps up their holds.
 pub(in crate::connections) fn fly_shots(clients: &mut [Client], worlds: &mut ServerWorlds) {
     for i in 0..clients.len() {
-        let mut on: Vec<Option<WorldId>> = (clients[i].shooting.flying.iter())
-            .map(|shot| shot.world)
-            .collect();
-        on.dedup();
+        let shooting = &clients[i].shooting;
+        let mut on: Vec<Option<WorldId>> = Vec::new();
+        let worlds_on = (shooting.flying.iter().map(|shot| shot.world))
+            .chain(shooting.holds.iter().map(|hold| hold.shot.world));
+        for world in worlds_on {
+            if !on.contains(&world) {
+                on.push(world);
+            }
+        }
         for world in on {
             fly_due(clients, i, worlds.of(world), world);
+            keep_holds(clients, i, worlds.of(world), world);
         }
     }
 }
@@ -62,26 +72,33 @@ pub(in crate::connections) fn fly_due(
         }
         let millis = tick.saturating_sub(shot.launched) * 1000 / TICKS_PER_SECOND as u64;
         let along = shot.flight.along_after(millis);
+        if shot.way == Way::Back {
+            if along < shot.flight.length {
+                shot.along = along;
+                return true;
+            }
+            arrive(clients, i, world, shot, &present);
+            return false;
+        }
         let except = present.ids.iter().position(|id| *id == shot.id.shooter);
         let met = (shot.flight).meets((shot.along, along), &present.bodies, except);
         match met {
             Some((along, index)) => {
                 on_creature(clients, i, world, (shot, &present), (along, index))
             }
-            None if along >= shot.flight.length => at_end(clients, world, shot, &present),
+            None if along >= shot.flight.length => at_end(clients, i, world, shot, &present),
             None => {
                 shot.along = along;
-                return true;
+                true
             }
         }
-        false
     });
     flying.append(&mut clients[i].shooting.flying);
     clients[i].shooting.flying = flying;
 }
 
 /// Everyone on `place` in world `on`: its players, then its mobs.
-fn present(
+pub(super) fn present(
     clients: &[Client],
     world: &ServerWorld,
     on: Option<WorldId>,

@@ -73,6 +73,9 @@ pub enum Source {
     /// A spell's effect lasting a while (magic plan PR 11: wet, chilled):
     /// its own per part, so wetting again starts it again.
     Spell(crate::spell::Part),
+    /// Caught by bolas, a net or a lasso (`ranged::Tangle`, ranged weapons
+    /// plan PR 7): its own per kind, so being caught again starts it again.
+    Entangled(crate::ranged::Tangle),
     // New sources go at the end: messages carry one by its place in this list.
 }
 

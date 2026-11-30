@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 use shared::alcohol::Stage;
 use shared::bonus::{Amount, Effect, Source, Stat};
+use shared::ranged::Tangle;
 use shared::sheet::Sheet;
 use shared::spell::{
     ANCHORED, Aim, BLESSED, CALMED, CURSED, DARKENED, FRIGHTENED, HASTED, ILLUSION, LEVITATING,
@@ -43,6 +44,9 @@ pub(super) fn timed(effects: &[Effect], now: f64) -> impl Iterator<Item = &Effec
 pub(super) fn is_harmful(effect: &Effect) -> bool {
     if let Source::Spell(part) = effect.source {
         return Outcome::Part(part).aim() == Aim::Harmful;
+    }
+    if let Source::Entangled(_) = effect.source {
+        return true;
     }
     effect.bonuses.iter().any(|bonus| {
         let less = match bonus.amount {
@@ -85,6 +89,12 @@ pub(super) fn icon_path(source: Source) -> &'static str {
             Stage::Hangover => "icons/lorc/brain-freeze.png",
         },
         Source::Spell(part) => spell_icon(part),
+        Source::Entangled(tangle) => match tangle {
+            Tangle::Tripped => "icons/lorc/bolas.png",
+            Tangle::Slowed => "icons/delapouite/hunting-bolas.png",
+            Tangle::Netted => "icons/lorc/fishing-net.png",
+            Tangle::Lassoed => "icons/delapouite/lasso.png",
+        },
     }
 }
 
