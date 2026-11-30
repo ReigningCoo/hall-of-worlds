@@ -534,7 +534,8 @@ fn counted_kinds_are_plain() {
                         | ItemKind::Paste
                         | ItemKind::Powder
                         | ItemKind::Dish
-                ),
+                )
+                || kind.is_ammo(),
             "{kind:?} has quality"
         );
         assert!(def.container.is_none(), "{kind:?} has a grid");
@@ -560,7 +561,7 @@ fn counted_kinds_are_plain() {
                 | ItemKind::Paste
                 | ItemKind::Powder
                 | ItemKind::Recipe
-        );
+        ) || kind.is_ammo();
         assert_eq!(item.form.is_some(), form, "{kind:?} has a form");
         assert!(item.name.is_none(), "{kind:?} has its own name");
         assert!(!item.can_be_magical(), "{kind:?} can be magical");

@@ -149,6 +149,15 @@ pub fn give_form_to(
                 _ => (ItemForm::Ointment(form), Size::Medium),
             }
         }
+        // Ammunition (`shared::ranged`) of the make and shaft asked for.
+        kind if kind.is_ammo() => {
+            let form = crate::ranged::roll_ammo(&mut rng, kind, request.ammo, request.material);
+            let refused = match request.ammo {
+                Some(_) => Field::Ammo,
+                None => Field::Material,
+            };
+            (ItemForm::Ammo(form.ok_or(Refused(refused))?), Size::Medium)
+        }
         // A ranged weapon (`shared::ranged`), its main part of the material
         // asked for.
         kind if let Some(family) = kind.ranged_family() => {

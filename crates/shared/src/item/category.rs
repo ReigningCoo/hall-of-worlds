@@ -54,6 +54,12 @@ impl ItemKind {
         use ItemCategory::*;
         match self {
             Self::Axe
+            | Self::Arrow
+            | Self::CrossbowBolt
+            | Self::SlingShot
+            | Self::BlowgunDart
+            | Self::ClayPellet
+            | Self::SpearThrowerDart
             | Self::Boomerang
             | Self::Blowgun
             | Self::Bolas
@@ -143,6 +149,9 @@ impl ItemKind {
             | Self::HerbPouch
             | Self::Keyring
             | Self::Pouch
+            | Self::Quiver
+            | Self::BoltCase
+            | Self::ShotPouch
             | Self::SmallBox => Containers,
             Self::Fruit
             | Self::Vegetable
@@ -167,6 +176,10 @@ impl ItemKind {
             | Self::Mercury
             | Self::AnimalPart => Materials,
             Self::Lantern
+            | Self::BeltHook
+            | Self::GoatsFoot
+            | Self::Windlass
+            | Self::Cranequin
             | Self::OilPress
             | Self::MortarAndPestle
             | Self::Retort

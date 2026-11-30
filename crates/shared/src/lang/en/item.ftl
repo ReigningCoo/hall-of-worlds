@@ -288,6 +288,19 @@ item-spanning = Spanned { $spanning ->
 }
 item-two-handed = Two-handed
 
+## Ammunition: what shoots it ($weapon: bow, crossbow, sling, blowgun,
+## spearthrower); a broken or deformed one; a crossbow's spanning tool.
+
+item-ammo-for = Shot from { $weapon ->
+    [bow] a bow
+    [crossbow] a crossbow
+    [sling] a sling or bullet crossbow
+    [blowgun] a blowgun
+   *[spearthrower] a spear-thrower
+}
+item-ammo-damaged = Damaged: much less accurate and harmful
+item-span-tool = Spans crossbows faster when tied to the belt
+
 ## Armour's figures: what it takes off one damage type ($type: cut, stab,
 ## blunt; $percent), joined with commas; what it covers, a place ($place)
 ## and how much of it ($percent), joined with commas into $places; and for

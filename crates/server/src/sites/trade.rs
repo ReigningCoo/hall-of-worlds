@@ -90,6 +90,10 @@ pub(crate) fn open_trade(client: &mut Client, world: &mut ServerWorld, with: Id)
         let request = stock_request(kind, new.kind, seed);
         give_form_to(&mut item, None, seed, &request, &mut new_id)
             .expect("a shop asks only for what can be made");
+        // Arrows and bolts by the sheaf, shot and darts by the bag.
+        if let Some(ammo) = item.ammo() {
+            item.count = ammo.make.ammo.bundle();
+        }
         suit_to_place(&mut item, &land, Source::Grown);
         item.roll_secrets();
         item

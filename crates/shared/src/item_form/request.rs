@@ -11,6 +11,7 @@ use crate::item::ItemKind;
 use crate::item_form::{Cut, Limits};
 use crate::material::Material;
 use crate::potion::LiquidKind;
+use crate::ranged::AmmoMake;
 use crate::underclothes::UnderPiece;
 use crate::vessel::VesselKind;
 
@@ -47,6 +48,8 @@ pub struct RollRequest {
     pub cask_size: Option<CaskSize>,
     /// Which vessel (`shared::vessel`).
     pub vessel: Option<VesselKind>,
+    /// Ammunition's make (`shared::ranged`): what, its head, damaged.
+    pub ammo: Option<AmmoMake>,
 }
 
 /// One of the options in a `RollRequest`.
@@ -65,6 +68,7 @@ pub enum Field {
     Effects,
     CaskSize,
     Vessel,
+    Ammo,
 }
 
 /// A request that can't be met, naming the option that couldn't be: one the kind
@@ -87,6 +91,7 @@ impl RollRequest {
         effects: None,
         cask_size: None,
         vessel: None,
+        ammo: None,
     };
 
     /// The options it asks for.
@@ -105,6 +110,7 @@ impl RollRequest {
             (Field::Effects, self.effects.is_some()),
             (Field::CaskSize, self.cask_size.is_some()),
             (Field::Vessel, self.vessel.is_some()),
+            (Field::Ammo, self.ammo.is_some()),
         ];
         asked
             .into_iter()
@@ -128,6 +134,7 @@ impl RollRequest {
             Field::Effects => self.effects = None,
             Field::CaskSize => self.cask_size = None,
             Field::Vessel => self.vessel = None,
+            Field::Ammo => self.ammo = None,
         }
         self
     }
@@ -155,6 +162,13 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
     }
     if kind.ranged_family().is_some() {
         return &[Material];
+    }
+    // Ammunition's make, and the wood of a shaft if it has one.
+    if let Some(&(ammo, _)) = crate::ranged::Ammo::of_kind(kind).first() {
+        return match ammo.has_shaft() {
+            true => &[Ammo, Material],
+            false => &[Ammo],
+        };
     }
     match kind {
         ItemKind::Gem => &[GemMaterial, GemCut],

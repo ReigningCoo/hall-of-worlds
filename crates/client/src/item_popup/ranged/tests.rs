@@ -43,3 +43,12 @@ fn a_sling_says_nothing_of_draw_and_a_sword_nothing() {
     assert!(ranged_lines(&made(ItemKind::Sling), &lang).is_empty());
     assert!(ranged_lines(&made(ItemKind::Sword), &lang).is_empty());
 }
+
+#[test]
+fn arrows_say_what_shoots_them_and_tools_what_they_do() {
+    let lang = Lang::new(Language::English);
+    let lines = ranged_lines(&made(ItemKind::Arrow), &lang);
+    assert_eq!(lines, ["Shot from a bow"]);
+    let lines = ranged_lines(&made(ItemKind::Windlass), &lang);
+    assert_eq!(lines, ["Spans crossbows faster when tied to the belt"]);
+}

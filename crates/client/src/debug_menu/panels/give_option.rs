@@ -6,10 +6,12 @@ use shared::cask::CaskSize;
 use shared::item_form::{Choices, Cut, Field, Limits, RollRequest};
 use shared::material::Material;
 use shared::potion::LiquidKind;
+use shared::ranged::AmmoMake;
 use shared::vessel::VesselKind;
 
 /// Every option, in the order the panel shows them.
-pub(super) const FIELDS: [Field; 13] = [
+pub(super) const FIELDS: [Field; 14] = [
+    Field::Ammo,
     Field::CaskSize,
     Field::Vessel,
     Field::Style,
@@ -49,6 +51,8 @@ pub(in crate::debug_menu) enum OptionValue {
     CaskSize(CaskSize),
     /// Which vessel.
     Vessel(VesselKind),
+    /// Ammunition's make.
+    Ammo(AmmoMake),
 }
 
 /// What the dropdown says when nothing is asked for.
@@ -68,6 +72,7 @@ pub(super) fn ui_name(field: Field) -> &'static str {
         Field::Effects => "effects",
         Field::CaskSize => "cask_size",
         Field::Vessel => "vessel",
+        Field::Ammo => "ammo",
     }
 }
 
@@ -86,6 +91,7 @@ pub(super) fn any(field: Field) -> &'static str {
         Field::Effects => "Empty",
         Field::CaskSize => "Any size",
         Field::Vessel => "Any vessel",
+        Field::Ammo => "Any make",
     }
 }
 
@@ -114,6 +120,7 @@ pub(super) fn values(field: Field, choices: &Choices) -> Vec<OptionValue> {
             .collect(),
         Field::CaskSize => choices.cask_sizes.iter().map(|&v| V::CaskSize(v)).collect(),
         Field::Vessel => choices.vessels.iter().map(|&v| V::Vessel(v)).collect(),
+        Field::Ammo => choices.ammo.iter().map(|&v| V::Ammo(v)).collect(),
     }
 }
 
@@ -136,6 +143,7 @@ pub(super) fn words(value: OptionValue) -> String {
         OptionValue::Effects(count) => format!("Potion, {count} effects"),
         OptionValue::CaskSize(size) => format!("{} ({} L)", size.name(), size.litres()),
         OptionValue::Vessel(vessel) => format!("{} ({} ml)", vessel.name(), vessel.most_ml()),
+        OptionValue::Ammo(make) => make.name(),
     }
 }
 
@@ -158,6 +166,7 @@ pub(super) fn asked(request: &RollRequest, field: Field) -> Option<OptionValue> 
         Field::Effects => request.effects.filter(|&v| v > 0).map(V::Effects),
         Field::CaskSize => request.cask_size.map(V::CaskSize),
         Field::Vessel => request.vessel.map(V::Vessel),
+        Field::Ammo => request.ammo.map(V::Ammo),
     }
 }
 
@@ -210,6 +219,10 @@ pub(super) fn asking(request: RollRequest, value: OptionValue) -> RollRequest {
         },
         OptionValue::Vessel(vessel) => RollRequest {
             vessel: Some(vessel),
+            ..request
+        },
+        OptionValue::Ammo(make) => RollRequest {
+            ammo: Some(make),
             ..request
         },
         OptionValue::Long(cells) => {

@@ -77,6 +77,8 @@ impl ItemKind {
                     .worn(wear(Outer, &[Head, Neck], (0, 0), false)),
                 // Bows to spear-throwers, and boomerangs: in `ranged_def.rs`.
                 _ if self.ranged_family().is_some() => self.ranged_def(),
+                // Ammunition, its holders and spanning tools: in `ammo_def.rs`.
+                _ if self.is_ammo_gear() => self.ammo_def(),
                 // Cloth over barding, to below the knees, which doesn't count as the legs.
                 Self::Caparison => plain("Caparison", 4000, Shape::rectangle(3, 3)).worn(wear(
                     Over,
@@ -285,6 +287,7 @@ impl ItemKind {
             Self::Boomerang | Self::ThrowingDart | Self::SpearThrower | Self::Blowgun => 100,
             Self::ThrowingNet => 150,
             Self::Bow => 250,
+            _ if self.is_ammo_gear() => self.ammo_make_percent(), // `ammo_def.rs`
             Self::Crossbow => 400,
             Self::FullArmour | Self::HalfArmour | Self::Barding => 400,
             Self::ArmourCoat | Self::Corslet => 300,

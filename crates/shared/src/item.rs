@@ -7,6 +7,7 @@
 //! grids of their own.
 
 mod alchemy_def;
+mod ammo_def;
 mod bag_def;
 mod category;
 mod clothing_def;

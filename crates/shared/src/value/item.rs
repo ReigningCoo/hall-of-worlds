@@ -24,6 +24,11 @@ pub fn each(item: &Item) -> u64 {
     }
     let times = quality_times(item.quality.unwrap_or_default());
     let own = raw::of(item).unwrap_or_else(|| made(item));
+    // A broken arrow or deformed bullet: still shot, worth a quarter.
+    let own = match item.ammo().is_some_and(|ammo| ammo.make.damaged) {
+        true => own / 4,
+        false => own,
+    };
     // A bottle's quality is its potion's; any other liquid counts as Common.
     let poured = match poured(item) {
         Some((liquid @ Liquid::Potion(_), ml)) => liquid::of(&liquid, ml) * times,
@@ -89,6 +94,7 @@ fn material(item: &Item) -> Option<Material> {
     Some(match item.form.as_ref()? {
         ItemForm::Blade(blade) => blade.blade_metal,
         ItemForm::Ranged(ranged) => ranged.main,
+        ItemForm::Ammo(ammo) => return ammo.material(),
         ItemForm::Ring(ring) => ring.metal,
         ItemForm::Necklace(necklace) => necklace.metal,
         ItemForm::Gem(gem) => gem.material,
