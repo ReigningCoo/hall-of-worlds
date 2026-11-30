@@ -11,6 +11,7 @@ mod guard;
 mod ideal;
 mod kick;
 mod landing;
+mod natural;
 mod out_of_position;
 mod power;
 mod reach;
@@ -33,6 +34,7 @@ pub use fighter::{Fighter, PRACTICE_PER_BLOW, Swing};
 pub use guard::Guard;
 pub use ideal::{DamageRange, ideal_damage};
 pub use kick::{KICK_COST_PER_MILLE, KICK_FORCE_PER_MILLE, KICK_HARM_PER_MILLE, kick_skill};
+pub use natural::Natural;
 pub use out_of_position::{OUT_OF_POSITION_DEFENCE, OUT_OF_POSITION_TICKS, OutOfPosition};
 pub use power::{SKILL_FLOOR, power};
 pub use reach::{
@@ -49,6 +51,8 @@ mod aim_tests;
 mod critical_tests;
 #[cfg(test)]
 mod kick_tests;
+#[cfg(test)]
+mod natural_tests;
 #[cfg(test)]
 mod out_of_position_tests;
 #[cfg(test)]

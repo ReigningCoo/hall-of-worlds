@@ -86,6 +86,7 @@ fn sword() -> Weapon {
         metal_tier: 2,
         skill: None,
         split: Split::new(600, 300, 100),
+        natural: None,
     }
 }
 

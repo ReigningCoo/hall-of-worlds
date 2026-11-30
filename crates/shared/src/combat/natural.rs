@@ -1,0 +1,76 @@
+//! Natural weapons (weapon damage and armour plan PR 6, owner 2026-11-29): what a
+//! creature fights with when nothing is in its hands, each with its own split
+//! (claws cut, bites and horns stab, hooves and fists blunt) and how hard it
+//! strikes against a fist. Which kinds have which is `creature`'s
+//! (`CreatureKind::natural_weapons`, `kick_with`). First guesses, to balance by
+//! playing.
+
+use serde::{Deserialize, Serialize};
+
+use super::{Split, Weapon};
+
+/// One way of striking with the body.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Natural {
+    /// A punch: bare hands, all blunt.
+    Fist,
+    /// A kick with a foot or a paw.
+    Foot,
+    Claws,
+    /// Teeth or fangs.
+    Bite,
+    Horns,
+    Antlers,
+    /// A ram's or a goat's head brought down: blunt.
+    Butt,
+    Tusks,
+    Hooves,
+    Beak,
+    /// A bird's spurs or talons.
+    Spurs,
+    /// A scorpion's sting.
+    Sting,
+}
+
+impl Natural {
+    /// How its blows cut, stab or strike blunt.
+    pub const fn split(self) -> Split {
+        match self {
+            Natural::Fist | Natural::Foot | Natural::Butt | Natural::Hooves => Split::BLUNT,
+            Natural::Claws => Split::new(800, 150, 50),
+            Natural::Bite => Split::new(300, 600, 100),
+            Natural::Horns => Split::new(0, 700, 300),
+            Natural::Antlers => Split::new(0, 500, 500),
+            Natural::Tusks => Split::new(500, 400, 100),
+            Natural::Beak => Split::new(0, 700, 300),
+            Natural::Spurs => Split::new(450, 550, 0),
+            Natural::Sting => Split::new(0, 1000, 0),
+        }
+    }
+
+    /// How hard it strikes, per mille of a fist with the same strength: teeth,
+    /// horns and hooves are what such creatures are known for, a beak is small.
+    pub const fn harm(self) -> u64 {
+        match self {
+            Natural::Fist | Natural::Foot => 1000,
+            Natural::Butt => 1100,
+            Natural::Claws | Natural::Antlers | Natural::Sting => 1200,
+            Natural::Bite | Natural::Horns | Natural::Tusks | Natural::Hooves => 1300,
+            Natural::Spurs => 900,
+            Natural::Beak => 700,
+        }
+    }
+}
+
+impl Weapon {
+    /// Striking with the body this way: unarmed (no blade, weighing nothing, so
+    /// as quick as a punch and practising the kind's unarmed skill), with its
+    /// own split and harm.
+    pub const fn natural(natural: Natural) -> Self {
+        Self {
+            split: natural.split(),
+            natural: Some(natural),
+            ..Weapon::UNARMED
+        }
+    }
+}

@@ -17,6 +17,7 @@ fn blade(family: Family, grams: u32, length_mm: u32) -> Weapon {
         metal_tier: 2,
         skill: None,
         split: Split::BLUNT,
+        natural: None,
     }
 }
 
