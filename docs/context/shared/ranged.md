@@ -1,6 +1,6 @@
 # shared: ranged
 
-Ranged weapons shot or thrown by muscle alone (ranged weapons plan PR 1, `docs/context/ranged-weapons.md`): bows, crossbows, slings and staff slings, darts, throwing clubs, boomerangs, bolas, throwing nets, lassos, blowguns and spear-throwers, as items. What one is like, rolling one, what it is called, weighs, takes up in a grid and asks of its user; their ammunition, what each shoots, where a shot comes from and how long reloading takes (PR 2); the shooting rules (PR 4): what is held to shoot or throw, timing, the energy and harm of what leaves, accuracy, flight and breaking. Putting them in play is the server's (PR 5) and the client's (PR 6).
+Ranged weapons shot or thrown by muscle alone (ranged weapons plan PR 1, `docs/context/ranged-weapons.md`): bows, crossbows, slings and staff slings, darts, throwing clubs, boomerangs, bolas, throwing nets, lassos, blowguns and spear-throwers, as items. What one is like, rolling one, what it is called, weighs, takes up in a grid and asks of its user; their ammunition, what each shoots, where a shot comes from and how long reloading takes (PR 2); the shooting rules (PR 4): what is held to shoot or throw, timing, the energy and harm of what leaves, accuracy, flight and breaking. Putting them in play is the server's (PR 5, built: the server's `connections/combat/shoot`) and the client's (PR 6).
 
 ## Files
 
@@ -34,7 +34,7 @@ Ranged weapons shot or thrown by muscle alone (ranged weapons plan PR 1, `docs/c
 
 ## Used by
 
-- `ability` (Ranged Attack: `held_launcher`, `ammo_to_use`), `item` (`ItemKind::ranged_family`, `ranged_def.rs`, `ammo_def.rs`: ammunition, holders and tools as kinds), `item_form` (`ItemForm::Ranged`, Give Item's material), `wear` (two-handed ones take both hands), `requirement` (Strength), `value` (the main material; ammunition's shaft or lead, stones and clay as raw goods, damaged ones a quarter); server `sites/trade.rs` (shops' ammunition by `Ammo::bundle`); client `item_popup` (`ranged.rs`: draw, spanning, two-handed; what shoots ammunition, damaged; spanning tools), `debug_menu` (Give Item's `Field::Ammo`), `item_art` (`ranged.rs`, `ranged/`: models of every family, ammunition, holders and tools; `held.rs`: held on creature models; PR 3); xtask `wiki` (`ranged_*.rs`: `docs/ranged-weapons/`).
+- `ability` (Ranged Attack: `held_launcher`, `ammo_to_use`), server `connections/combat/shoot` (PR 5: Ranged Attack in play, `shot_timing`, `loose`, `spread`, `deviate`, `Flight`, `after_stop`), `entities/shot.rs` (`Fighter::shot_harm`), `protocol::ShotNews` (`Flight`), `item` (`ItemKind::ranged_family`, `ranged_def.rs`, `ammo_def.rs`: ammunition, holders and tools as kinds), `item_form` (`ItemForm::Ranged`, Give Item's material), `wear` (two-handed ones take both hands), `requirement` (Strength), `value` (the main material; ammunition's shaft or lead, stones and clay as raw goods, damaged ones a quarter); server `sites/trade.rs` (shops' ammunition by `Ammo::bundle`); client `item_popup` (`ranged.rs`: draw, spanning, two-handed; what shoots ammunition, damaged; spanning tools), `debug_menu` (Give Item's `Field::Ammo`), `item_art` (`ranged.rs`, `ranged/`: models of every family, ammunition, holders and tools; `held.rs`: held on creature models; PR 3); xtask `wiki` (`ranged_*.rs`: `docs/ranged-weapons/`).
 
 ## Notes
 

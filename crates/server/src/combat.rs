@@ -17,6 +17,9 @@ pub(crate) enum Act {
     /// A spell's wind-up (players only): the spell is the client's
     /// `casting` (`connections/cast.rs`).
     Cast,
+    /// A shot or throw (players only, `connections/shoot.rs`) at
+    /// `Pending::target`, or the way they face when that is themselves.
+    Shoot,
     /// A kick at a creature (`Pending::target`).
     Kick(Swing),
     /// A kick at the door at this cell of the player's level.

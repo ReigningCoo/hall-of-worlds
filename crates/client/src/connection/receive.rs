@@ -266,6 +266,7 @@ pub(super) fn receive(
                 | ServerMessage::RecipeInserted(_)
                 | ServerMessage::Tutorial(_)
                 | ServerMessage::Missile(_)
+                | ServerMessage::Shot(_)
                 | ServerMessage::Spell(_)
                 | ServerMessage::EntityGone { .. }),
             )) => {

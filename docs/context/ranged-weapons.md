@@ -54,9 +54,10 @@ Handheld weapons shot or thrown by muscle alone, their ammunition, holders and s
 - Ranged hit locations (`shared::hit_location`); fire arrows' little fire damage.
 - As built (Claude's, first guesses): energy from draw (bows only as far as Strength draws them) or speed by muscle, harm by its square root; no Defence against shots, the rolled spread being the miss, so whoever is in the way is hit; flat flights at the shooter's height to a wall or the end of momentum (45° range, at most 64 cells; flu-flus 30 m); breaking by chance on walls, armour, flesh and floor; practice to the weapon's node (`HeldLauncher::skill`); thrown blades thrown by Ranged Attack too. Numbers in `docs/context/shared/ranged.md`.
 
-## Server (PR 5)
+## Server (PR 5, built: the server's `connections/combat/shoot`, `entities/shot.rs`; `protocol::ShotNews`)
 
 - Flights in stretches like spell missiles, through armour, misses as ground items, ammunition left in bodies recovered by looting and butchering, practice, noise (`shared::noise`).
+- As built (Claude's): with a target in sight the shot is aimed at it, with none the way the player faces (the client turns them first, PR 6); refused in The Way Inn. The ammunition (or the thing thrown) leaves the inventory only as it is loosed, so calling a wind-up off costs nothing. Another player met stops a shot but takes no harm (no fighting between players yet). Arrows, bolts, darts and thrown blades stay in a living mob they hit, falling with its things when it dies (by an animal's corpse rather than inside it); shot, clubs, boomerangs and bolas fall at its feet. Thrown things never break yet (item health later). Shots fly on if the shooter leaves the level, and are lost if they disconnect. Noise: loosing 4 cells, a shot striking anything but the floor 6.
 
 ## Client (PR 6)
 
