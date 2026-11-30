@@ -40,10 +40,11 @@ Handheld weapons shot or thrown by muscle alone, their ammunition, holders and s
 - Reload rules: from a belt holder fast, from the inventory four times slower; spanning by draw squared over the tool's advantage, plus its set-up (first guesses for PR 4 to tune).
 - Give Item (a make dropdown, the shaft as its material), shops (fletchers, weaponsmiths, leatherworkers, carpenters), values (shafts, lead, stones and clay as raw goods, damaged a quarter), popup lines (what shoots it, damaged, a tool's use). Placeholder pictures; models are PR 3.
 
-## Models and wiki pages (PR 3)
+## Models and wiki pages (PR 3, built: `client: item_art`'s `ranged`, xtask `wiki`'s `ranged_*`)
 
-- 3D models for every family and its ammunition (`client: item_art`), black outlines as always.
-- `cargo xtask wiki` pages per family and design, as the blades' are.
+- 3D models for every family, its ammunition (broken and deformed ones too), the belt holders and spanning tools (`client: item_art`), black outlines as always.
+- Weapons held on creature models (blades too, which weren't before): held blades and ranged weapons are in `Inventory::shown`, drawn in the hand on the 3D model only (as built, Claude's: a lone bow in the left hand, long ones upright, coils and nets hanging, the rest forwards).
+- `cargo xtask wiki` pages: `docs/ranged-weapons/` (Ranged weapons under Items, after Weapons), a page per family and per named design with its picture (`--pictures`, `docs/assets/ranged-weapons/`), the ammunition, holders and tools on the overview.
 
 ## Shooting rules (PR 4)
 

@@ -140,7 +140,19 @@ fn guard(guard: Guard) -> &'static str {
 
 /// A weight rounded as the wiki gives them, saying what changes it.
 pub(super) fn weight(grams: u32) -> String {
-    let about = if grams < 1000 {
+    format!(
+        "{} with a steel blade; its size and what it is made of change it",
+        about_weight(grams)
+    )
+}
+
+/// A weight rounded as the wiki gives them: "About 1.2 kg".
+pub(super) fn about_weight(grams: u32) -> String {
+    let about = if grams < 20 {
+        format!("{grams} g")
+    } else if grams < 100 {
+        format!("{} g", (grams + 2) / 5 * 5)
+    } else if grams < 1000 {
         format!("{} g", (grams + 25) / 50 * 50)
     } else if grams < 10_000 {
         let tenths = (grams + 50) / 100;
@@ -148,7 +160,7 @@ pub(super) fn weight(grams: u32) -> String {
     } else {
         format!("{} kg", (grams + 500) / 1000)
     };
-    format!("About {about} with a steel blade; its size and what it is made of change it")
+    format!("About {about}")
 }
 
 /// The cells it takes in a pack, across by along: the fewest to the most.

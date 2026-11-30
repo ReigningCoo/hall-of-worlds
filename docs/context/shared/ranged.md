@@ -13,7 +13,7 @@ Ranged weapons shot or thrown by muscle alone (ranged weapons plan PR 1, `docs/c
 ## Public API
 
 - `roll_ranged(rng, family, size, material) -> Option<RangedForm>`: a design of the family by weight (only those whose main part may be `material`, if asked), then `roll_design(rng, design, size, material)`. `None` when nothing is made of that material. Items normally get these through `item_form` (`give_form_to`, `ItemForm::Ranged`).
-- `RangedForm { design, length, draw, main, second, profile, spanning, count, generic_only }`: length in mm, draw in kgf (bows and crossbows only), main and second parts' materials (`Row::mains`, `Row::seconds` say which parts), a bow's profile, a crossbow's spanning, bolas' weights. `name()`, `family()`, `hands()`, `construction()`, `shape()`, `grams()`, `grams_at(size)`, `draw_at(size)`, `strength_asked(size)`, `skill_path()`, `skill()`.
+- `RangedForm` (Hash, for pictures' looks) `{ design, length, draw, main, second, profile, spanning, count, generic_only }`: length in mm, draw in kgf (bows and crossbows only), main and second parts' materials (`Row::mains`, `Row::seconds` say which parts), a bow's profile, a crossbow's spanning, bolas' weights. `name()`, `family()`, `hands()`, `construction()`, `shape()`, `grams()`, `grams_at(size)`, `draw_at(size)`, `strength_asked(size)`, `skill_path()`, `skill()`.
 - `Family::ALL`, `Family::kind`, `Family::draws`; `Design::name`, `family`, `generic`, `is_generic`; `designs()`; `main_materials(family)` (Give Item's choices); `Construction::of(material)`, `Profile`, `Spanning::draw`, `Spanning::advantage`; `STRENGTH_METAL_PERCENT`.
 - `thrown_blade(&BladeForm) -> Option<&str>`: the thrown skill a blade made to be thrown goes under (javelins, pila, angons, harpoons, assegais, throwing knives and axes, franciscas, tomahawks).
 - `Ammo` (`ALL`, `kind`, `of_kind`, `name`, `damaged_word`, `has_head`, `has_shaft`, `shape`, `grams`, `bundle`), `Head` (`of(ammo)`, `name`, `extra_grams`), `SHEAF`.
@@ -27,7 +27,7 @@ Ranged weapons shot or thrown by muscle alone (ranged weapons plan PR 1, `docs/c
 
 ## Used by
 
-- `item` (`ItemKind::ranged_family`, `ranged_def.rs`, `ammo_def.rs`: ammunition, holders and tools as kinds), `item_form` (`ItemForm::Ranged`, Give Item's material), `wear` (two-handed ones take both hands), `requirement` (Strength), `value` (the main material; ammunition's shaft or lead, stones and clay as raw goods, damaged ones a quarter); server `sites/trade.rs` (shops' ammunition by `Ammo::bundle`); client `item_popup` (`ranged.rs`: draw, spanning, two-handed; what shoots ammunition, damaged; spanning tools), `debug_menu` (Give Item's `Field::Ammo`).
+- `item` (`ItemKind::ranged_family`, `ranged_def.rs`, `ammo_def.rs`: ammunition, holders and tools as kinds), `item_form` (`ItemForm::Ranged`, Give Item's material), `wear` (two-handed ones take both hands), `requirement` (Strength), `value` (the main material; ammunition's shaft or lead, stones and clay as raw goods, damaged ones a quarter); server `sites/trade.rs` (shops' ammunition by `Ammo::bundle`); client `item_popup` (`ranged.rs`: draw, spanning, two-handed; what shoots ammunition, damaged; spanning tools), `debug_menu` (Give Item's `Field::Ammo`), `item_art` (`ranged.rs`, `ranged/`: models of every family, ammunition, holders and tools; `held.rs`: held on creature models; PR 3); xtask `wiki` (`ranged_*.rs`: `docs/ranged-weapons/`).
 
 ## Notes
 

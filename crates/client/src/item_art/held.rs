@@ -1,0 +1,106 @@
+//! Weapons held in a creature's hands on its model (ranged weapons plan PR 3):
+//! each built in millimetres as its picture is, then turned and moved so its grip
+//! is in the hand. A bow is held upright in the left hand, anything long upright at
+//! the side, a coil or net hanging from the hand, anything else pointing forwards
+//! and a little down. Pictures leave them out, so a pike never shrinks the body.
+
+use bevy::prelude::*;
+use shared::body::{Layout, Role, Side};
+
+use super::Look;
+use super::armour::set::Coloured;
+
+/// How a held thing is held.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Hold {
+    /// Pointing forwards and a little down, its edge or face downwards.
+    Forward,
+    /// Standing upright at the side, its front (a bow's back) forwards.
+    Upright,
+    /// Hanging from the hand, its face to the side.
+    Hanging,
+}
+
+/// A held thing's model in millimetres, point (or top) along +y: its pieces,
+/// where in it the hand holds it, and how.
+pub(super) struct Held {
+    pub pieces: Coloured,
+    pub grip: Vec3,
+    pub hold: Hold,
+    /// Whether it is held in the left hand when it is the only thing held.
+    pub left: bool,
+}
+
+/// Whether this look is drawn in a hand rather than worn.
+pub(super) fn is_held(look: &Look) -> bool {
+    matches!(look, Look::Blade { .. } | Look::Ranged { .. })
+}
+
+fn held_of(look: &Look) -> Option<Held> {
+    match look {
+        Look::Blade { blade, quality } => Some(super::blade::held(blade, *quality)),
+        Look::Ranged { ranged, quality } => Some(super::ranged::held(ranged, *quality)),
+        _ => None,
+    }
+}
+
+/// How far a hold is turned: where the model's x (across) and y (along) go.
+fn axes(hold: Hold) -> (Vec3, Vec3) {
+    match hold {
+        Hold::Forward => (
+            Vec3::new(0.0, -1.0, -0.45).normalize(),
+            Vec3::new(0.0, -0.45, 1.0).normalize(),
+        ),
+        Hold::Upright | Hold::Hanging => (Vec3::Z, Vec3::Y),
+    }
+}
+
+/// The middle of a hand: halfway along the last bone of an arm.
+fn hand(layout: &Layout, side: Side) -> Option<Vec3> {
+    let arm = layout.limb(Role::Arm, side)?;
+    let joints = layout.joints(arm);
+    let [wrist, end] = [joints.len().checked_sub(2)?, joints.len() - 1].map(|at| {
+        let [x, y, z] = joints[at];
+        Vec3::new(x as f32, y as f32, z as f32)
+    });
+    Some((wrist + end) / 2.0)
+}
+
+/// Everything held in these looks, in the hands of this body (a taur's upper
+/// body's), in millimetres on it: the first in the right hand (a lone bow in the
+/// left), the second in the other.
+pub(super) fn held_pieces(layout: &Layout, worn: &[Look]) -> Coloured {
+    let body = layout.upper_body().unwrap_or(*layout);
+    let mut pieces = Coloured::new();
+    let mut free = vec![Side::Right, Side::Left];
+    for held in worn.iter().filter_map(held_of) {
+        if free.is_empty() {
+            break;
+        }
+        let wanted = if held.left { Side::Left } else { Side::Right };
+        let at = free.iter().position(|&side| side == wanted).unwrap_or(0);
+        let side = free.remove(at);
+        let Some(middle) = hand(&body, side) else {
+            continue;
+        };
+        let (across, along) = axes(held.hold);
+        let depth = across.cross(along);
+        let outwards = Vec3::X * middle.x.signum();
+        let beside = match held.hold {
+            Hold::Forward => Vec3::ZERO,
+            Hold::Upright | Hold::Hanging => outwards * 30.0,
+        };
+        let place = |point: Vec3| {
+            let from = point - held.grip;
+            middle + beside + across * from.x + along * from.y + depth * from.z
+        };
+        for (triangles, material) in held.pieces {
+            let moved = triangles.into_iter().map(|t| t.map(place)).collect();
+            pieces.push((moved, material));
+        }
+    }
+    pieces
+}
+
+#[cfg(test)]
+mod tests;

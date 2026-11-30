@@ -26,6 +26,11 @@ pub(super) fn parts_of(
         Look::Blade { blade, quality } => {
             super::blade::blade_parts(&blade, quality, meshes, materials)
         }
+        Look::Ranged { ranged, quality } => {
+            super::ranged::ranged_parts(&ranged, quality, meshes, materials)
+        }
+        Look::Ammo(ammo) => super::ranged::ammo_parts(&ammo, meshes, materials),
+        Look::Gear(kind) => super::ranged::gear_parts(kind, meshes, materials),
         Look::Body {
             layout,
             height,

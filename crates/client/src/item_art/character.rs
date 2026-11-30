@@ -142,10 +142,23 @@ fn piece_look(worn: &WornLook) -> Option<Look> {
             clothing: super::ClothingLook::new(*form, ANY).with_digits(Hand::digits(worn.fingers)),
             quality,
         },
+        // Held: drawn in a hand on the model (`held.rs`), never in pictures.
+        ItemForm::Blade(form) => Look::Blade {
+            blade: super::BladeLook {
+                form: **form,
+                cells: ANY,
+            },
+            quality,
+        },
+        ItemForm::Ranged(form) => Look::Ranged {
+            ranged: super::RangedLook {
+                form: *form,
+                cells: ANY,
+            },
+            quality,
+        },
         ItemForm::Gem(_)
         | ItemForm::Ring(_)
-        | ItemForm::Blade(_)
-        | ItemForm::Ranged(_)
         | ItemForm::Ammo(_)
         | ItemForm::Key(_)
         | ItemForm::Herb(_)
@@ -185,7 +198,13 @@ pub(super) fn character_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
-    let Some((pieces, layout)) = dressed(kind, worn, colours, hair) else {
+    // What is held is drawn on the model only: a pike would shrink the picture.
+    let worn: Vec<Look> = worn
+        .iter()
+        .filter(|look| !super::held::is_held(look))
+        .cloned()
+        .collect();
+    let Some((pieces, layout)) = dressed(kind, &worn, colours, hair) else {
         return Vec::new();
     };
     let cells = if standing.is_some() {
@@ -242,6 +261,7 @@ pub(super) fn dressed(
             pieces.push((moved, stuff));
         }
     }
+    pieces.extend(super::held::held_pieces(&layout, worn));
     Some((pieces, layout))
 }
 

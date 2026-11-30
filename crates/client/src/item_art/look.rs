@@ -38,6 +38,15 @@ pub enum Look {
         blade: BladeLook,
         quality: Option<Quality>,
     },
+    /// A ranged weapon (`ranged.rs`).
+    Ranged {
+        ranged: super::RangedLook,
+        quality: Option<Quality>,
+    },
+    /// A piece of ammunition.
+    Ammo(super::AmmoLook),
+    /// A belt holder (quiver, bolt case, shot pouch) or a spanning tool.
+    Gear(shared::item::ItemKind),
     /// A pair of gauntlets or other hand pieces.
     Hands {
         hands: HandsLook,
@@ -228,6 +237,9 @@ impl Look {
             Self::Vegetable(vegetable) => vegetable.cells,
             Self::Fungus(fungus) => fungus.cells,
             Self::Blade { blade, .. } => blade.cells,
+            Self::Ranged { ranged, .. } => ranged.cells,
+            Self::Ammo(ammo) => ammo.cells,
+            Self::Gear(kind) => super::ranged::gear_cells(*kind),
             Self::Hands { hands, .. } => hands.cells,
             Self::Shoulders { shoulders, .. } => shoulders.cells,
             Self::Torso { torso, .. } => torso.cells,
