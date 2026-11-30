@@ -23,6 +23,7 @@ use crate::storage::SiteId;
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod alert;
+mod archer;
 mod chill;
 mod choice;
 mod close_in;
@@ -87,6 +88,7 @@ mod wild;
 mod wound;
 
 pub(crate) use alert::tell_alerts;
+pub(crate) use archer::{MobShot, take_mob_ammo};
 pub(crate) use chill::chill_mob;
 use choice::{Scores, Ways};
 use crossing::cross;
@@ -219,6 +221,8 @@ pub(crate) struct Mob {
     wariness: shared::alertness::Wariness,
     /// A bag it couldn't get to, and until when it passes it over (`desire.rs`).
     passed_over: Option<(shared::spot::Spot, u64)>,
+    /// What it shoots with, if anything (`archer`).
+    archery: Option<archer::Archery>,
 }
 
 /// Stairs a mob has come by: where they are here, and where they lead back to.
@@ -294,6 +298,7 @@ impl Population {
 pub(crate) struct Populations(
     pub(crate) BTreeMap<(SiteId, u32), Population>,
     pub(crate) std::sync::Arc<shared::behaviour::Behaviours>,
+    pub(crate) crate::connections::MobShots, // their shots in flight
 );
 
 impl Populations {

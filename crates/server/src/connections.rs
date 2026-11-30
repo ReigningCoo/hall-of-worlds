@@ -106,7 +106,7 @@ mod welcome;
 
 use action::Action;
 pub(super) use answer::answer;
-pub(crate) use combat::take_mob_blows;
+pub(crate) use combat::{MobShots, fly_mob_shots, loose_mob_shots, take_mob_blows};
 pub(super) use keys_found::note_found as note_found_keys;
 pub(super) use lightning::tell_of_lightning;
 pub(crate) use login::check_discord;

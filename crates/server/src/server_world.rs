@@ -190,7 +190,7 @@ impl ServerWorld {
             sites: BTreeMap::new(),
             unsaved_sites: Unsaved::default(),
             unreachable_sites: BTreeSet::new(),
-            populations: Populations(Default::default(), shared.behaviours.clone()),
+            populations: Populations(default(), shared.behaviours.clone(), default()),
             litter: default(),
             inn_restocked: default(),
             died: BTreeSet::new(),

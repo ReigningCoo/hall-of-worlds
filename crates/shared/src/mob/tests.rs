@@ -227,3 +227,40 @@ fn each_race_on_a_site_is_one_band_on_every_level() {
         }
     }
 }
+
+#[test]
+fn armed_people_sometimes_start_with_something_to_shoot_and_ammunition_for_it() {
+    for kind in [
+        CreatureKind::Goblin,
+        CreatureKind::Kobold,
+        CreatureKind::Orc,
+    ] {
+        let mut shooters = 0;
+        for seed in 0..200 {
+            let roll = |what: i64| Seed::new(seed).at(&[PURPOSE, what]);
+            let gear = roll_gear(&roll, kind);
+            let Some(&(first, _)) = gear.first() else {
+                continue;
+            };
+            if first.ranged_family().is_some() {
+                shooters += 1;
+            }
+        }
+        assert!((30..110).contains(&shooters), "{kind:?}: {shooters}");
+    }
+    for family in crate::ranged::Family::ALL {
+        let mut rng = Seed::new(1).rng();
+        let Some(form) =
+            crate::ranged::roll_ranged(&mut rng, family, crate::creature::Size::Medium, None)
+        else {
+            continue;
+        };
+        match mob_ammo(&form) {
+            Some((kind, count)) => {
+                assert!(form.ammo().iter().any(|ammo| ammo.kind() == kind));
+                assert!(count > 0);
+            }
+            None => assert!(form.ammo().is_empty(), "{family:?}"),
+        }
+    }
+}

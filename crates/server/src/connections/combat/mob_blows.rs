@@ -4,7 +4,6 @@
 //! of position after a blow off its natural zone.
 
 use bevy::prelude::*;
-use shared::ability::Ability;
 use shared::combat::{Fighter, Placed};
 use shared::protocol::{Landed, ServerMessage};
 
@@ -30,12 +29,13 @@ pub(crate) fn take_mob_blows(
         let message = match blow {
             MobBlow::Started {
                 mob,
+                ability,
                 lands_in,
                 ready_in,
                 ..
             } => ServerMessage::AbilityStarted {
                 who: Some(mob),
-                ability: Ability::Attack,
+                ability,
                 target: None,
                 lands_in,
                 ready_in,
@@ -44,6 +44,12 @@ pub(crate) fn take_mob_blows(
                 who: Some(mob),
                 target: None,
                 landed: Landed::Fizzled,
+            },
+            // What it shot is told as it flies (`shoot::mob`).
+            MobBlow::Loosed { mob, .. } => ServerMessage::AbilityLanded {
+                who: Some(mob),
+                target: None,
+                landed: Landed::Loosed,
             },
             MobBlow::Landed {
                 mob,

@@ -2,12 +2,13 @@
 
 use shared::dungeon::line_is_clear;
 
+use super::archer::MobShot;
 use super::choice::{choose, others_of, with_fire};
 use super::doors::{Opened, open_on_the_way, way_level};
 use super::escortee::mind_escort;
 use super::fight::{MobBlow, mob_turn};
 use super::foes::with_mobs;
-use super::mob_blows::strike_mob;
+use super::mob_blows::{sort_blows, strike_mob};
 use super::noise::{Made, Overheard, made_here};
 use super::on_ground::on_ground;
 use super::territory::mind_territory;
@@ -15,6 +16,7 @@ use super::tracking::track;
 use super::{Doing, Maps, Population, Spot, Taken, act, cross, everyone_playing};
 use crate::ServerWorld;
 use crate::connections::Client;
+use crate::storage::SiteId;
 
 /// How often old scent marks are thrown away, in ticks: every 10 seconds.
 const SWEEP_EVERY: u64 = 200;
@@ -35,6 +37,9 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     let behaviours = world.populations.1.clone();
     let mut crossings = Vec::new();
     let mut blows: Vec<MobBlow> = Vec::new();
+    let mut shots: Vec<((SiteId, u32), MobShot)> = Vec::new();
+    // Shots loosed before fly on, meeting whoever is in their way.
+    crate::connections::fly_mob_shots(clients, world);
     let mut on_mobs = Vec::new();
     let mut opened: Vec<Opened> = Vec::new();
     let mut unheard = Vec::new();
@@ -153,6 +158,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         taken.extend(mobs.iter().map(|mob| mob.position));
         let mut maps = Maps::default();
         let first_blow = blows.len();
+        let mut shot_here = Vec::new();
         while let Some(&(when, id)) = due.first() {
             if when > tick {
                 break;
@@ -184,7 +190,13 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             let ground = (&*level, relief.as_ref());
             let fighting = match mob.escort {
                 Some(_) => None,
-                None => mob_turn(mob, ground, &creatures, (tick, taken_now), &mut blows),
+                None => mob_turn(
+                    mob,
+                    ground,
+                    &creatures,
+                    (tick, taken_now),
+                    (&mut blows, &mut shot_here),
+                ),
             };
             let cost = if let Some(cost) = fighting {
                 cost
@@ -257,17 +269,9 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
                 due.insert((mob.next_due(tick), id));
             }
         }
+        shots.extend(shot_here.into_iter().map(|shot| (place, shot)));
         // Blows on other mobs land once every level has had its turn.
-        let made: Vec<MobBlow> = blows.drain(first_blow..).collect();
-        for blow in made {
-            match creatures
-                .iter()
-                .any(|one| one.id == blow.target() && one.member.is_some())
-            {
-                true => on_mobs.push((place, blow)),
-                false => blows.push(blow),
-            }
-        }
+        sort_blows(place, &creatures, (&mut blows, first_blow), &mut on_mobs);
     }
     // Mobs opening doors are heard next tick.
     for door in &opened {
@@ -290,6 +294,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     for door in opened {
         crate::sites::mob_opened(world, door);
     }
+    crate::connections::loose_mob_shots(world, shots);
     crate::connections::take_mob_blows(clients, world, blows, tick);
     super::tell_alerts(clients, world);
 }

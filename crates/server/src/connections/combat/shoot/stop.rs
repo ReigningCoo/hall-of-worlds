@@ -57,6 +57,7 @@ pub(super) fn on_creature(
         fighter: shooter.fighter(),
         shot: shot.shot,
         from: shot.flight.from,
+        member: None,
     };
     let Some((hit, armour)) = shoot_mob(world, (shot.place, shot.here), id, by, tick) else {
         return finish(

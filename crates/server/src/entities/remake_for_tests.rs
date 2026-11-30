@@ -30,6 +30,7 @@ impl Population {
         mob.wariness = Default::default();
         mob.energy = Default::default();
         mob.wielded = shared::combat::Wielded::of(&empty);
+        mob.archery = None;
         mob.speed = Sheet::new(kind).speed(&empty);
         let id = mob.id;
         self.due.retain(|&(_, due)| due != id);

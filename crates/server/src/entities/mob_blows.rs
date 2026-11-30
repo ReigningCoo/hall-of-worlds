@@ -61,6 +61,25 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
     harm_mob(world, (place, here_index), target, harm, by, tick);
 }
 
+/// Moves the blows struck on `place` this tick (`blows` from `first`) at
+/// mobs among `creatures` into `on_mobs`, to land once every level has had
+/// its turn; those at players stay.
+pub(super) fn sort_blows(
+    place: (SiteId, u32),
+    creatures: &[super::Spot],
+    (blows, first): (&mut Vec<MobBlow>, usize),
+    on_mobs: &mut Vec<((SiteId, u32), MobBlow)>,
+) {
+    let made: Vec<MobBlow> = blows.drain(first..).collect();
+    for blow in made {
+        let at = |one: &super::Spot| one.id == blow.target() && one.member.is_some();
+        match creatures.iter().any(at) {
+            true => on_mobs.push((place, blow)),
+            false => blows.push(blow),
+        }
+    }
+}
+
 /// Leaves mob `id` on `place` out of position if its blow landed off its
 /// natural zone (`OutOfPosition::after`).
 pub(crate) fn mob_out_of_position(

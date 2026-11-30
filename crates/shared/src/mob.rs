@@ -23,6 +23,7 @@ mod kept;
 mod looks;
 mod memory;
 mod purse;
+mod ranged_gear;
 mod scent;
 mod trail;
 mod wild;
@@ -39,6 +40,7 @@ pub use memory::{
     Event, FIRST_HARM_OPINION, GIFT_OPINION, Memory, Regard, TRESPASS_FORGOTTEN_AFTER,
 };
 use purse::roll_coins;
+pub use ranged_gear::mob_ammo;
 pub use scent::{BASE_SCENT, MOST_SCENT, SCENT_KEPT_FOR, can_smell, scent_strength, smells_for};
 pub use trail::{TRAIL_LONGEST, TRAIL_SHORTEST, wild_trail};
 pub use wild::{Habitat, wild_mob_id, wild_spawns};

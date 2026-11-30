@@ -1,5 +1,6 @@
 //! Mobs fighting: attacking an enemy in reach, and being hit by a player.
 
+use shared::ability::Ability;
 use shared::combat::{Body, Fighter, Guard, Placed, Swing, Wielded, in_reach};
 use shared::creature::CreatureKind;
 use shared::dungeon::Level;
@@ -8,6 +9,7 @@ use shared::relief::Relief;
 use shared::sheet::Attributes;
 use shared::vitals::{Points, Vital};
 
+use super::archer::{MobShot, archer_turn, loose_shot};
 use super::close_in::close_in;
 use super::harmed::{Harmer, MobHit, harm_mob};
 use super::timid::strikes_at;
@@ -22,6 +24,8 @@ pub(crate) enum MobBlow {
     Started {
         mob: Id,
         target: Id,
+        /// Attack, or Ranged Attack for an archer's shot (`archer`).
+        ability: Ability,
         lands_in: u32,
         ready_in: u32,
     },
@@ -41,6 +45,11 @@ pub(crate) enum MobBlow {
         mob: Id,
         target: Id,
     },
+    /// An archer's shot left (`archer`): it flies on its own from here.
+    Loosed {
+        mob: Id,
+        target: Id,
+    },
 }
 
 impl MobBlow {
@@ -49,7 +58,8 @@ impl MobBlow {
         match self {
             Self::Started { target, .. }
             | Self::Landed { target, .. }
-            | Self::Fizzled { target, .. } => *target,
+            | Self::Fizzled { target, .. }
+            | Self::Loosed { target, .. } => *target,
         }
     }
 }
@@ -91,13 +101,14 @@ impl Mob {
 /// A mob's turn in a fight, if it is in one: its blow landing, or a new one
 /// begun at an enemy in reach. What it cost; `None` to go about its business.
 /// One not yet in reach of an enemy in the next cell closes in on them
-/// (`close_in`). `taken` is where everyone stands, by cell.
+/// (`close_in`). An archer keeps its distance and shoots (`archer`), its
+/// shots leaving into `shots`. `taken` is where everyone stands, by cell.
 pub(super) fn mob_turn(
     mob: &mut Mob,
     (level, relief): (&Level, Option<&Relief>),
     spots: &[Spot],
     (tick, taken): (u64, &Taken),
-    blows: &mut Vec<MobBlow>,
+    (blows, shots): (&mut Vec<MobBlow>, &mut Vec<MobShot>),
 ) -> Option<u32> {
     let bodies = |mob: &Mob, target: Id| {
         let spot = spots.iter().find(|spot| spot.id == target)?;
@@ -109,8 +120,14 @@ pub(super) fn mob_turn(
             .is_some_and(|(me, them)| in_reach(level, &me, swing.weapon.reach(), &them))
     };
     if let Some(pending) = mob.fight.pending.take() {
-        let Act::Strike(swing) = pending.act else {
-            return Some(0);
+        let swing = match pending.act {
+            Act::Strike(swing) => swing,
+            Act::Shoot => {
+                let aim = (spots, pending.target, tick);
+                loose_shot(mob, (level, relief), aim, shots, blows);
+                return Some(0);
+            }
+            _ => return Some(0),
         };
         mob.fight.attacks += 1;
         let target = pending.target;
@@ -142,6 +159,11 @@ pub(super) fn mob_turn(
         (None, Doing::Going { after, gap, .. }) if gap == ATTACK_GAP => after,
         _ => return None,
     };
+    if timid.is_none()
+        && let Some(cost) = archer_turn(mob, (level, relief), spots, (tick, taken), after, blows)
+    {
+        return Some(cost);
+    }
     let swing = mob.fighter().swing(mob.fight.attacks);
     if !reaches(mob, after, &swing) {
         let (me, them) = bodies(mob, after)?;
@@ -168,6 +190,7 @@ pub(super) fn mob_turn(
     blows.push(MobBlow::Started {
         mob: mob.id,
         target: after,
+        ability: Ability::Attack,
         lands_in: lands_in as u32,
         ready_in: ticks_for(swing.cost, mob.speed) as u32,
     });

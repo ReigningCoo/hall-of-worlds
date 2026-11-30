@@ -1,0 +1,53 @@
+//! A player struck by a mob's shot (ranged weapons plan PR 9): harmed
+//! through their armour where it lands (`Fighter::shot_harm`, from where it
+//! was loosed and the way they face), less on Easy and more on Hard, as a
+//! mob's blow would be (`struck`), and told who hit them.
+
+use shared::combat::{Fighter, Guard, ShotHit, Wielded};
+use shared::creature::CreatureKind;
+use shared::id::Id;
+use shared::item::Inventory;
+use shared::protocol::{Landed, ServerMessage};
+use shared::ranged::Stop;
+use shared::sheet::Attributes;
+use shared::vitals::Points;
+
+use super::super::struck::struck;
+use super::InFlight;
+use crate::ServerWorld;
+use crate::combat::luck;
+use crate::connections::Client;
+
+/// `shot`, loosed by mob `mob` (a `kind` with `attributes`), strikes
+/// `client`: how it stopped (armour or flesh), for whether it breaks.
+pub(super) fn shot_player(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    (shot, (mob, kind, attributes)): (&InFlight, (Id, CreatureKind, &Attributes)),
+    tick: u64,
+) -> Stop {
+    let Some(body) = client.body(world) else {
+        return Stop::Flesh;
+    };
+    let wielded = Wielded::of(&Inventory::default());
+    let shooter = Fighter::mob(kind, attributes, wielded, &[], Guard::NONE);
+    let target = client.entity_id();
+    let mut rng = luck(tick, mob, target);
+    let where_it_is = (shot.flight.from, body.at, client.heading);
+    let ShotHit { hit, armour, fire } =
+        shooter.shot_harm(&shot.shot, &client.defender(tick), where_it_is, &mut rng);
+    let harm = Points(hit.harm.milli().saturating_add(fire.milli()));
+    // Less on Easy, more on Hard and Ironman.
+    let harm = client.playing_on().harm_taken(harm);
+    let left = struck(client, world, (harm, hit.struck), kind, tick);
+    client.link.send(&ServerMessage::AbilityLanded {
+        who: Some(mob),
+        target: None,
+        landed: Landed::Hit {
+            harm,
+            left,
+            struck: hit.struck,
+        },
+    });
+    if armour { Stop::Armour } else { Stop::Flesh }
+}

@@ -255,6 +255,7 @@ mod shoot;
 mod struck;
 pub(super) use coat::coat;
 pub(crate) use mob_blows::take_mob_blows;
+pub(crate) use shoot::{MobShots, fly_mob_shots, loose_mob_shots};
 pub(super) use shoot::{Shooting, fly_shots};
 pub(crate) use struck::die_of_poison;
 

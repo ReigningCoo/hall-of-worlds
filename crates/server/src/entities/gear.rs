@@ -65,6 +65,8 @@ pub(super) fn dressed(
             let _ = carrying.give(new, StackLimits::NONE, &mut crate::ids::new_id);
         }
     }
+    // Something to shoot with what it holds.
+    super::archer::with_ammo(&mut carrying, made_at);
     // Whole stacks, each put where it fits.
     let most = StackLimits::default().most;
     for coins in coin_items(coins, most, Some(made_at), &mut new_id) {

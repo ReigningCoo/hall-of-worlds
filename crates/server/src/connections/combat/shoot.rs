@@ -10,11 +10,15 @@
 //! PR 7: a boomerang meeting nobody comes back to be caught, and nets,
 //! lassos and harpoons are pulled back on their lines (`shoot/back.rs`);
 //! bolas trip or slow a mob, and nets and lassos hold it (`shoot/hold.rs`).
+//! PR 9: mobs' shots fly the same way, kept with their world, harming
+//! players they meet (`shoot/mob.rs`, `shoot/on_player.rs`).
 
 mod back;
 mod fly;
 mod hold;
 mod loose;
+mod mob;
+mod on_player;
 mod stop;
 
 use bevy::prelude::*;
@@ -36,6 +40,7 @@ use crate::storage::SiteId;
 pub(in crate::connections) use fly::fly_due;
 pub(in crate::connections) use fly::fly_shots;
 pub(super) use loose::land_shot;
+pub(crate) use mob::{MobShots, fly_mob_shots, loose_mob_shots};
 
 /// A player's shots and throws still in flight, and nets and lassos holding
 /// someone.

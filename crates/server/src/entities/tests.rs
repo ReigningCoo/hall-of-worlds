@@ -17,7 +17,7 @@ use crate::connections::tests::{HELLO, TestClient};
 use crate::storage::Storage;
 use crate::storage::tests::TestFolder;
 
-const CASTLE: ClientMessage = ClientMessage::DevEnterSite {
+pub(super) const CASTLE: ClientMessage = ClientMessage::DevEnterSite {
     kind: PoiKind::Castle,
     seed: 7,
     level: 0,
