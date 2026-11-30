@@ -35,7 +35,7 @@ pub(super) const STUFFS: [Stuff; 8] = [
     Stuff::Light,
 ];
 
-pub(super) type Triangle = [Vec3; 3];
+pub(in crate::item_art) type Triangle = [Vec3; 3];
 
 /// Sides of anything round.
 const SIDES: usize = 8;

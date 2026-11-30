@@ -29,6 +29,8 @@ mod peace;
 mod press_juice;
 mod press_oil;
 mod rain_here;
+mod shoot;
+mod shot_bars;
 mod sneak;
 mod spellbook;
 mod spells;
@@ -97,15 +99,16 @@ impl Plugin for AbilitiesPlugin {
                     cancel::cancel_by_moving,
                     approach::take_approached,
                     use_slots::use_slots,
-                    cast_design::take_cast_designs,
+                    (cast_design::take_cast_designs, shoot::take_aimed),
                     manual::ask_wanted,
                     use_ability::use_automatic,
-                    marks::tell_own_panels,
+                    (marks::tell_own_panels, shoot::show_aiming),
                     (bar::place_bar, bar::show_bar),
                     (
                         wait::show_wait,
                         (cast_bar::note_cast_asked, cast_bar::show_cast_bar),
                         wind_up_bar::show_wind_up_bar,
+                        shot_bars::show_shot_bars,
                     ),
                     (press_oil::answer_requester, press_oil::show_requester),
                     (press_juice::answer_requester, press_juice::show_requester),

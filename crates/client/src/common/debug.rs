@@ -108,3 +108,15 @@ pub struct InspectedMob {
     pub mob: Option<Id>,
     pub lines: Vec<String>,
 }
+
+/// Registers the debug tools' resources.
+pub(super) fn register(app: &mut App) {
+    app.init_resource::<DetectMonsters>()
+        .init_resource::<GodMode>()
+        .init_resource::<Truesight>()
+        .init_resource::<CreateMobOrder>()
+        .init_resource::<FreezeMobs>()
+        .init_resource::<InspectedMob>()
+        .init_resource::<DebugTools>()
+        .init_resource::<DebugInfo>();
+}

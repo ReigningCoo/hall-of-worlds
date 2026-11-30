@@ -48,12 +48,13 @@ pub(super) fn name_of(found: Found) -> Option<String> {
 }
 
 /// What something on the ground is called from afar: "Bag", "Oak Cask",
-/// "Oak Log" or "Oak Logs".
+/// "Oak Log", "Oak Logs" or the ammunition's make ("Bodkin Arrow").
 pub(super) fn bag_name(load: Load) -> String {
     match load {
         Load::Cask(cask) => format!("{} Cask", cask.wood.name()),
         Load::Logs { wood, count: 1 } => format!("{} Log", wood.name()),
         Load::Logs { wood, .. } => format!("{} Logs", wood.name()),
+        Load::Ammo { make, .. } => make.name(),
         _ => "Bag".to_owned(),
     }
 }

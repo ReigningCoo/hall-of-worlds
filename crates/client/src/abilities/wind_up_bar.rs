@@ -2,8 +2,8 @@
 //! feedback plan PR 3): an ability taking `LONG` or more to land (Fell Tree's
 //! blows, Cut Kindling) shows a bar named for it, filling as the server timed
 //! it and finishing as it lands, called off with it. Spells have their own
-//! (`cast_bar.rs`); others' wind-ups aimed at the player stay under their
-//! tokens (`entities`).
+//! (`cast_bar.rs`), and so do shots (`shot_bars.rs`); others' wind-ups aimed
+//! at the player stay under their tokens (`entities`).
 
 use bevy::prelude::*;
 use shared::ability::Ability;
@@ -21,7 +21,7 @@ pub(super) const LONG: f64 = 1.0;
 
 /// Whether an ability's wind-up of `seconds` shows a bar.
 pub(super) fn shows(ability: Ability, seconds: f64) -> bool {
-    ability != Ability::Magic && seconds >= LONG
+    !matches!(ability, Ability::Magic | Ability::RangedAttack) && seconds >= LONG
 }
 
 /// Opens a bar for each long wind-up the server starts; calls it off when

@@ -64,6 +64,7 @@ mod rivers;
 mod roads;
 mod runes;
 mod sepia;
+mod shots;
 mod sky;
 mod sneaking;
 mod spell_cast;
@@ -153,6 +154,7 @@ pub use rivers::NearRivers;
 pub use roads::KnownRoads;
 pub use runes::rune_picture;
 pub use sepia::{lightness, sepia, sepia_linear};
+pub use shots::{AimedAt, InFlight, ShotAim, Shots};
 pub use sky::SkyNow;
 use sky::update_sky;
 pub use sneaking::{MobAlert, Sneaking};
@@ -265,14 +267,6 @@ impl Plugin for CommonPlugin {
             .init_resource::<AccountDiscord>()
             .add_message::<LoginChoice>()
             .init_resource::<MakesCharacters>()
-            .init_resource::<DetectMonsters>()
-            .init_resource::<GodMode>()
-            .init_resource::<Truesight>()
-            .init_resource::<CreateMobOrder>()
-            .init_resource::<FreezeMobs>()
-            .init_resource::<InspectedMob>()
-            .init_resource::<DebugTools>()
-            .init_resource::<DebugInfo>()
             .init_resource::<PointerPosition>()
             .init_resource::<UiPointer>()
             .init_resource::<TouchGesture>()
@@ -282,6 +276,8 @@ impl Plugin for CommonPlugin {
                 PreUpdate,
                 update_sky.run_if(resource_exists::<CurrentWorld>),
             );
+        debug::register(app);
+        shots::register(app);
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             Update,

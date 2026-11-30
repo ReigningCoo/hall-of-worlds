@@ -26,9 +26,10 @@ mod tubes;
 
 pub use look::{AmmoLook, RangedLook};
 pub(super) use look::{ammo_look, ranged_look};
+pub(super) use model::Triangle;
 
 use fit::{Fit, fitted};
-use model::{Model, Stuff, Triangle};
+use model::{Model, Stuff};
 use stuff::{CLAY, Palette, STONE, look_of};
 
 /// A weapon's model in millimetres and how it is fitted.
@@ -161,12 +162,9 @@ pub(super) fn ranged_parts(
     )
 }
 
-/// A piece of ammunition's parts: the shaft in its wood, stone, clay or lead.
-pub(super) fn ammo_parts(
-    look: &AmmoLook,
-    meshes: &mut Assets<Mesh>,
-    materials: &mut Assets<StandardMaterial>,
-) -> Vec<Part> {
+/// A piece of ammunition's model, how it is fitted, and what each stuff is
+/// drawn in: the shaft in its wood, stone, clay or lead.
+fn ammo_build(look: &AmmoLook) -> (Model, Fit, impl Fn(Stuff) -> StandardMaterial) {
     let make = look.form.make;
     let model = ammo::ammo(make);
     let main = look.form.material().unwrap_or(Material::Ash);
@@ -180,12 +178,32 @@ pub(super) fn ammo_parts(
         Ammo::Arrow | Ammo::Bolt | Ammo::BlowgunDart | Ammo::SpearThrowerDart => Fit::Long,
         _ => Fit::Even,
     };
-    let material = |stuff| match stuff {
+    let material = move |stuff| match stuff {
         Stuff::Second => super::armour::matte(second, 0.85),
         Stuff::Main => look_of(main, None),
         other => palette.material(other),
     };
+    (model, fit, material)
+}
+
+/// A piece of ammunition's parts.
+pub(super) fn ammo_parts(
+    look: &AmmoLook,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) -> Vec<Part> {
+    let (model, fit, material) = ammo_build(look);
     parts(&model, look.cells, fit, material, meshes, materials)
+}
+
+/// A piece of ammunition in millimetres, point up (+y), with each stuff's
+/// material: for drawing it in flight or lying on the ground (`flying.rs`).
+pub(super) fn ammo_pieces(look: &AmmoLook) -> Vec<(Vec<Triangle>, StandardMaterial)> {
+    let (model, _, material) = ammo_build(look);
+    (model::STUFFS.iter().zip(model.triangles))
+        .filter(|(_, triangles)| !triangles.is_empty())
+        .map(|(&stuff, triangles)| (triangles, material(stuff)))
+        .collect()
 }
 
 /// A belt holder's or spanning tool's parts.

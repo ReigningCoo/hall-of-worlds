@@ -42,6 +42,7 @@ mod rack_bottles;
 mod rack_casks;
 mod rain;
 mod rampart;
+mod shots;
 mod sight_lines;
 mod spell_fx;
 mod stairs;
@@ -164,6 +165,8 @@ impl Plugin for DungeonMapPlugin {
             .init_resource::<hearth_fires::DrawnHearthFires>()
             .init_resource::<basket_logs::DrawnBasketLogs>()
             .init_resource::<spell_fx::DrawnBolts>()
+            .init_resource::<shots::DrawnShots>()
+            .init_resource::<shots::ShotModels>()
             .init_resource::<spell_fx::FxKit>()
             .init_resource::<spell_fx::FxQueue>()
             .add_plugins(MaterialPlugin::<rain::RainMaterial>::default())
@@ -243,6 +246,7 @@ impl Plugin for DungeonMapPlugin {
                         spell_fx::draw_bolts,
                         spell_fx::drift_sparkles,
                         spell_fx::fade_fx,
+                        shots::draw_shots,
                     )
                         .chain(),
                     border::draw_borders,
@@ -265,7 +269,7 @@ impl Plugin for DungeonMapPlugin {
                 Update,
                 (sepia_pictures, plain_pictures::plain_pictures).chain(),
             )
-            .add_systems(Update, spell_fx::take_news)
+            .add_systems(Update, (spell_fx::take_news, shots::take_shots))
             .add_systems(
                 Update,
                 fixed_lights::follow_spell_lights.before(fixed_lights::update_fixed_lights),

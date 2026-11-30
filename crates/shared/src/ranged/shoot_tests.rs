@@ -252,3 +252,25 @@ fn a_shot_from_behind_never_lands_on_the_face_and_fire_adds_a_little() {
         assert!(hit.hit.harm.0 > 0 && !hit.armour);
     }
 }
+
+#[test]
+fn a_shot_reaches_only_with_something_to_shoot_and_no_wall_between() {
+    let bow = design(Design::Longbow);
+    let strength = bow.ranged_strength();
+    assert_eq!(shot_range(&holding(bow.clone(), None), strength), None);
+    let mut arrows = Item::new(Id::for_test(3), crate::item::ItemKind::Arrow);
+    arrows.form = Some(ItemForm::Ammo(arrow(Head::Bodkin)));
+    let range = shot_range(&holding(bow, Some(arrows.clone())), strength).expect("arrows");
+    assert!(range > 1000 && range <= MAX_FLIGHT_UNITS, "{range}");
+    arrows.form = Some(ItemForm::Ammo(arrow(Head::FluFlu)));
+    let flu_flu = shot_range(&holding(design(Design::Longbow), Some(arrows)), strength);
+    assert_eq!(flu_flu, Some(FLU_FLU_UNITS.min(range)));
+    let club = holding(design(Design::Knobkerrie), None);
+    assert!(shot_range(&club, 50).is_some(), "thrown itself");
+    // The test room's wall stands at x = -2, from y = -1 to 1.
+    let level = Level::test_room();
+    let clear = (Spot::middle_of((-6, -3)), Spot::middle_of((4, -3)));
+    assert!(clear_shot(&level, clear.0, clear.1));
+    let walled = (Spot::middle_of((-6, 0)), Spot::middle_of((4, 0)));
+    assert!(!clear_shot(&level, walled.0, walled.1));
+}

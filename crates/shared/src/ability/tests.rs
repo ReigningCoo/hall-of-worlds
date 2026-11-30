@@ -253,6 +253,7 @@ fn only_some_abilities_can_be_made_automatic() {
         Err(BarRefusal::NotAutomatic)
     );
     assert!(Ability::Attack.can_be_automatic());
+    assert!(Ability::RangedAttack.can_be_automatic());
     assert!(
         bar.apply(
             BarChange::ToggleAuto { slot: 0 },
