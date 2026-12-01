@@ -5,9 +5,9 @@ use shared::poi::CHUNK_SIZE;
 
 use crate::common::CurrentWorld;
 
-/// How the ground slopes at a stored point: height gained per world point
-/// going east, and going south. Flat ground, the sea and ice are `[0.0, 0.0]`.
-pub(super) type Slope = [f32; 2];
+// How the ground slopes at a stored point: height gained per world point
+// going east, and going south. Flat ground, the sea and ice are `[0.0, 0.0]`.
+pub(super) use crate::minimap::shade::Slope;
 
 /// The heights at a chunk's stored points, with a one-point strip all round
 /// it, so the points on its edges have neighbours too.

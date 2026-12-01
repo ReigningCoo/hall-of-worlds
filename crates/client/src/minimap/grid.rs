@@ -6,11 +6,13 @@
 mod colour;
 mod looks;
 mod paint;
+mod slope;
 
 pub use colour::colour_at;
 use colour::ground_colour;
 pub use looks::{CellLook, Looks, Sides, look_of};
 pub use paint::draw;
+pub use slope::Shading;
 
 const WHITE: [u8; 3] = [255, 255, 255];
 const LINE: [u8; 3] = [200, 200, 200];

@@ -1,5 +1,7 @@
 //! Where things on a map's grid land in its picture.
 
+use super::shade::Light;
+
 /// A view of a grid in a picture: turned, scaled and centred on a point.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Projection {
@@ -57,6 +59,18 @@ impl Projection {
             max = (max.0.max(at.0), max.1.max(at.1));
         }
         (min, max)
+    }
+
+    /// The hill shading's light for this view: from the same side of the
+    /// picture however it is turned (as `world/paint.rs` works it out).
+    pub fn light(&self) -> Light {
+        let origin = self.to_grid(0.0, 0.0);
+        let right = self.to_grid(1.0, 0.0);
+        let down = self.to_grid(0.0, 1.0);
+        Light::for_view(
+            (right.0 - origin.0, right.1 - origin.1),
+            (down.0 - origin.0, down.1 - origin.1),
+        )
     }
 }
 

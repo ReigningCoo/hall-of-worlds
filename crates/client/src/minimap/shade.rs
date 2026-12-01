@@ -1,12 +1,17 @@
-//! Hill shading on the world map's maps (owner's decision): slopes facing the
-//! light are lighter and those facing away darker, as if lit by a low sun.
-//! The light always comes from the same side of the screen, however the map
-//! is turned, and never follows the time of day or the planet's suns.
+//! Hill shading on the maps (owner's decision): slopes facing the light are
+//! lighter and those facing away darker, as if lit by a low sun. The light
+//! always comes from the same side of the screen, however the map is turned,
+//! and never follows the time of day or the planet's suns. The world map's
+//! maps and the grid maps (wilderness and site levels) share it, each with its
+//! own exaggeration, as their heights are on different scales.
 
-use super::relief::Slope;
+/// How the ground slopes at a place: height gained going east, and going
+/// south, each per the same distance. Flat ground is `[0.0, 0.0]`.
+pub(super) type Slope = [f32; 2];
 
-/// How much steeper slopes look than they are: heights rise a few units over
-/// many world points, so without this the shading would hardly show.
+/// How much steeper the world map's slopes look than they are: heights rise a
+/// few units over many world points, so without this the shading would hardly
+/// show. (The grid maps' is `grid::GRID_RELIEF_EXAGGERATION`.)
 pub const RELIEF_EXAGGERATION: f32 = 6.0;
 /// The most a slope facing the light is lightened: 0.25 is 25% brighter.
 pub const HIGHLIGHT: f32 = 0.22;
@@ -40,12 +45,18 @@ impl Light {
         Self { towards }
     }
 
-    /// A colour shaded by its ground's slope. Flat ground keeps its colour
-    /// exactly.
-    pub fn shade(self, colour: [u8; 3], [east, south]: Slope) -> [u8; 3] {
+    /// A world map colour shaded by its ground's slope. Flat ground keeps its
+    /// colour exactly.
+    pub fn shade(self, colour: [u8; 3], slope: Slope) -> [u8; 3] {
+        self.shade_by(colour, slope, RELIEF_EXAGGERATION)
+    }
+
+    /// A colour shaded by its ground's slope made `exaggeration` times
+    /// steeper. Flat ground keeps its colour exactly.
+    pub fn shade_by(self, colour: [u8; 3], [east, south]: Slope, exaggeration: f32) -> [u8; 3] {
         // Ground rising away from the light faces it: the slope points
         // uphill, the light's direction towards where it comes from.
-        let facing = -(east * self.towards.0 + south * self.towards.1) * RELIEF_EXAGGERATION;
+        let facing = -(east * self.towards.0 + south * self.towards.1) * exaggeration;
         if facing == 0.0 {
             return colour;
         }
