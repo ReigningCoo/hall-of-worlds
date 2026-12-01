@@ -11,18 +11,25 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
         Alembic, ArmingCap, ArmingVest, Arrow, Backpack, Bag, Belt, BeltHook, Blowgun, BlowgunDart,
         Bolas, BoltCase, Boomerang, Boots, Bottle, Bow, Bowl, Braies, BreastBand, Cap, Cask,
-        Cauldron, ClayPellet, Cloak, Clogs, Cranequin, Crossbow, CrossbowBolt, Crucible, Egg,
-        Filter, Flour, Fruit, Gauntlets, Gloves, GoatsFoot, Hat, Headcloth, Headdress, HerbPouch,
-        Hood, Hose, Keyring, Lantern, Lasso, LinenCoif, Loincloth, Mercury, MortarAndPestle,
-        Necklace, Neckwear, OilPress, PaddedChausses, PaddedGloves, Pan, Pelican, Petticoat, Pouch,
-        Quiver, Recipe, Retort, Ring, Sandals, Shawl, Shirt, Shoes, ShotPouch, Sieve, Sling,
-        SlingShot, Slippers, SmallBox, Socks, SpearThrower, SpearThrowerDart, Sulphur, Surcoat,
-        Sword, Tabard, Tap, ThrowingClub, ThrowingDart, ThrowingNet, Trousers, Vegetable, Vessel,
-        Wimple, Windlass, Yeast,
+        Cauldron, ChainWeapon, ClayPellet, Cloak, Clogs, Club, Cranequin, Crossbow, CrossbowBolt,
+        Crucible, Egg, FightingStick, Filter, Flail, Flour, Fruit, Gauntlets, Gloves, GoatsFoot,
+        Hammer, Hat, Headcloth, Headdress, HerbPouch, Hood, Hose, Keyring, Knuckles, Lantern,
+        Lasso, LinenCoif, Loincloth, Mace, Mercury, MortarAndPestle, Necklace, Neckwear, OilPress,
+        PaddedChausses, PaddedGloves, Pan, Pelican, Petticoat, Pouch, Quiver, Recipe, Retort, Ring,
+        Sandals, Shawl, Shirt, Shoes, ShotPouch, Sieve, Sling, SlingShot, Slippers, SmallBox,
+        Socks, SpearThrower, SpearThrowerDart, Staff, Sulphur, Surcoat, Sword, Tabard, Tap,
+        ThrowingClub, ThrowingDart, ThrowingNet, Trousers, Vegetable, Vessel, Whip, Wimple,
+        Windlass, Yeast,
     };
     match kind {
+        // Its blunt weapons are work tools (`give_stock_form`): hammers,
+        // pickaxes, a crowbar, a shovel, a threshing flail.
         BuildingKind::Blacksmith => &[
             (Sword, 2),
+            (Hammer, 2),
+            (Club, 1),
+            (Staff, 1),
+            (Flail, 1),
             (Gauntlets, 2),
             (Lantern, 1),
             (Keyring, 1),
@@ -54,6 +61,9 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
         ],
         BuildingKind::Carpenter => &[
             (SmallBox, 2),
+            (Club, 1),
+            (Staff, 1),
+            (FightingStick, 1),
             (Boomerang, 1),
             (ThrowingClub, 1),
             (SpearThrower, 1),
@@ -108,6 +118,7 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (Backpack, 1),
             (Gloves, 1),
             (Vessel, 1),
+            (Whip, 1),
             (Sling, 1),
             (SlingShot, 1),
             (ShotPouch, 1),
@@ -128,9 +139,15 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (ThrowingDart, 1),
             (Boomerang, 1),
         ],
-        // Crossbows with their bolts and spanning tools.
+        // Crossbows with their bolts and spanning tools; maces, war hammers,
+        // flails and the like, never tools (`give_stock_form`).
         BuildingKind::Weaponsmith => &[
             (Sword, 2),
+            (Mace, 2),
+            (Hammer, 1),
+            (Flail, 1),
+            (ChainWeapon, 1),
+            (Knuckles, 1),
             (Crossbow, 1),
             (CrossbowBolt, 1),
             (BeltHook, 1),
@@ -159,7 +176,13 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
         BuildingKind::Inn | BuildingKind::Tavern => &[(Recipe, 1)],
         BuildingKind::Jeweller => &[(Ring, 2), (Necklace, 1), (Vessel, 1)],
         BuildingKind::GemCutter => &[(Ring, 1), (Necklace, 1)],
-        BuildingKind::BlackMarket => &[(Sword, 1), (Ring, 1), (Necklace, 1), (Cloak, 1)],
+        BuildingKind::BlackMarket => &[
+            (Sword, 1),
+            (Knuckles, 1),
+            (Ring, 1),
+            (Necklace, 1),
+            (Cloak, 1),
+        ],
         // Flour of grains grown near the town (`shared::produce`); his own
         // setting is in `Shop` (`MILLER_MOST`).
         BuildingKind::Miller => &[(Flour, 1)],

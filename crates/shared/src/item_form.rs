@@ -51,7 +51,7 @@ mod words;
 
 pub use choices::{Choices, choices};
 pub use gem::{Cut, GemForm};
-pub use give::{give_blade_within, give_commission, give_form, give_form_from};
+pub use give::{give_blade_within, give_blunt_within, give_commission, give_form, give_form_from};
 pub use give_to::give_form_to;
 pub use key::{KeyForm, KeyFound, KeyPlace, KeyUse, Turned};
 pub use limits::Limits;

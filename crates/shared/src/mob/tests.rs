@@ -57,10 +57,11 @@ fn mobs_start_with_what_their_kind_can_have_and_animals_with_nothing() {
     for seed in 0..300 {
         let roll = |what: i64| Seed::new(seed).at(&[PURPOSE, what]);
         let gear = roll_gear(&roll, CreatureKind::Kobold);
-        kobolds_armed += gear
-            .iter()
-            .any(|&(kind, _)| kind == ItemKind::Boomerang || kind.blade_family().is_some())
-            as u32;
+        kobolds_armed += gear.iter().any(|&(kind, _)| {
+            kind == ItemKind::Boomerang
+                || kind.blade_family().is_some()
+                || kind.blunt_family().is_some()
+        }) as u32;
         for (kind, quality) in gear {
             assert_eq!(quality.is_some(), kind.def().has_quality, "{kind:?}");
             qualities.extend(quality);
@@ -74,7 +75,8 @@ fn mobs_start_with_what_their_kind_can_have_and_animals_with_nothing() {
     assert!(qualities.contains(&Quality::Poor) && qualities.contains(&Quality::Rare));
 }
 
-/// Blades are left out: they are rolled within what the mob can carry. Anything else
+/// Weapons (blades and blunt ones) are left out: they are rolled within what
+/// the mob can carry. Anything else
 /// must go on it, made for it, or else in its inventory, at the size it is made.
 #[test]
 fn mobs_can_wear_or_carry_all_they_can_start_with() {
@@ -86,7 +88,9 @@ fn mobs_can_wear_or_carry_all_they_can_start_with() {
             ..Inventory::default()
         };
         let places = gear_of(creature).iter().flat_map(|(_, kinds)| kinds.iter());
-        for &(kind, _) in places.filter(|(kind, _)| kind.blade_family().is_none()) {
+        let weapon =
+            |kind: ItemKind| kind.blade_family().is_some() || kind.blunt_family().is_some();
+        for &(kind, _) in places.filter(|(kind, _)| !weapon(*kind)) {
             let item = Item {
                 made: Made::for_body(kind, body.size, body.fingers(), false),
                 ..Item::new(Id::for_test(1), kind)
@@ -290,4 +294,27 @@ fn a_named_mob_is_worded_with_its_occupation() {
         occupation: Occupation::Cook,
     };
     assert_eq!(cook.text(&lang).unwrap(), "Mara Tull, cook");
+}
+
+#[test]
+fn goblins_carry_clubs_orcs_maces_and_flails_and_beggars_staves() {
+    let wanted = [
+        (CreatureKind::Goblin, vec![ItemKind::Club]),
+        (CreatureKind::Orc, vec![ItemKind::Mace, ItemKind::Flail]),
+        (CreatureKind::Giant, vec![ItemKind::Club, ItemKind::Hammer]),
+        (CreatureKind::Beggar, vec![ItemKind::Staff]),
+    ];
+    for (creature, kinds) in wanted {
+        for kind in kinds {
+            let carried = (0..300)
+                .filter(|&seed| {
+                    let roll = |what: i64| Seed::new(seed).at(&[PURPOSE, what]);
+                    roll_gear(&roll, creature)
+                        .iter()
+                        .any(|&(one, _)| one == kind)
+                })
+                .count();
+            assert!(carried > 5, "{creature:?} {kind:?}: {carried}");
+        }
+    }
 }

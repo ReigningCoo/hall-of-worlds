@@ -11,7 +11,7 @@ use crate::rng::Seed;
 
 /// The kinds an artifact may be: weapons, armour pieces (not whole suits,
 /// nor a horse's) and jewellery. Set items are any of a set's pieces.
-pub const PRIZE_KINDS: [ItemKind; 33] = [
+pub const PRIZE_KINDS: [ItemKind; 38] = [
     ItemKind::Axe,
     ItemKind::Dagger,
     ItemKind::Knife,
@@ -20,6 +20,11 @@ pub const PRIZE_KINDS: [ItemKind; 33] = [
     ItemKind::ShortSword,
     ItemKind::Spear,
     ItemKind::Sword,
+    ItemKind::Club,
+    ItemKind::Mace,
+    ItemKind::Hammer,
+    ItemKind::Flail,
+    ItemKind::Staff,
     ItemKind::ArmArmour,
     ItemKind::ArmingCap,
     ItemKind::ArmingVest,

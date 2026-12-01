@@ -1,6 +1,7 @@
-//! `weapon_names` and `head_materials`: every name a weapon of one family may
-//! go by (for the skill tree, blunt weapons plan PR 2), and what its heads may
-//! be made of (Give Item's choices).
+//! `weapon_names`, `head_materials` and `tool_names`: every name a weapon of
+//! one family may go by (for the skill tree, blunt weapons plan PR 2), what
+//! its heads may be made of (Give Item's choices), and its work tools' names
+//! (what a smith makes, PR 6).
 
 use super::table::rows;
 use super::{CELLS, Family, overlap};
@@ -38,4 +39,16 @@ pub fn head_materials(family: Family) -> Vec<Material> {
     materials.sort();
     materials.dedup();
     materials
+}
+
+/// The names of this family's work tools (a hammer, a shovel, a threshing
+/// flail...), in the table's order: what a smith makes of it (`shop`).
+pub fn tool_names(family: Family) -> Vec<&'static str> {
+    let mut names: Vec<&'static str> = Vec::new();
+    for row in rows().filter(|row| row.family == family && row.tool) {
+        if !names.contains(&row.name) {
+            names.push(row.name);
+        }
+    }
+    names
 }
