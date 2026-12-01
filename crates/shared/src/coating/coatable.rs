@@ -1,7 +1,8 @@
 //! What can be coated: what harms by an edge or a point. Blades, arrows and
 //! bolts with a cutting or stabbing head, blowgun and spear-thrower darts,
-//! thrown darts and chakrams; never bows, slings or their shot, clubs,
-//! boomerangs, bolas, nets or lassos, which harm only blunt or not at all.
+//! thrown darts and chakrams, blunt weapons with spikes, a beak or a lash;
+//! never bows, slings or their shot, plain clubs and staves, boomerangs,
+//! bolas, nets or lassos, which harm only blunt or not at all.
 
 use crate::combat::Split;
 use crate::item::Item;
@@ -23,6 +24,7 @@ pub fn harming_split(item: &Item) -> Option<Split> {
     }
     match &top.form {
         Some(ItemForm::Blade(blade)) => Some(Split::of(blade)),
+        Some(ItemForm::Blunt(blunt)) => Some(Split::of_blunt(blunt)),
         Some(ItemForm::Ranged(form)) if form.ammo().is_empty() => {
             HeldLauncher::of(top).and_then(|held| held.launcher.thrown_split())
         }
@@ -52,7 +54,7 @@ pub fn pieces_a_coating(item: &Item) -> u32 {
 /// thrown as a ranged weapon only the one it lands with.
 pub(super) fn hits_for(item: &Item) -> u8 {
     match item.top().form {
-        Some(ItemForm::Blade(_)) => WEAPON_HITS,
+        Some(ItemForm::Blade(_) | ItemForm::Blunt(_)) => WEAPON_HITS,
         _ => AMMO_HITS,
     }
 }

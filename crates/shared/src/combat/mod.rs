@@ -19,6 +19,8 @@ mod shot;
 mod split;
 mod struck;
 mod weapon;
+mod weapon_blunt;
+mod weapon_type;
 mod wielded;
 
 pub use aim::{BEST_MOST, aim, best_type, choose_place, choose_type};
@@ -45,10 +47,14 @@ pub use shot::{Shot, ShotHit};
 pub use split::{DamageType, Split};
 pub use struck::{Hit, Placed, Struck};
 pub use weapon::Weapon;
+pub use weapon_blunt::LASH_MOST_MM;
+pub use weapon_type::WeaponType;
 pub use wielded::Wielded;
 
 #[cfg(test)]
 mod aim_tests;
+#[cfg(test)]
+mod blunt_tests;
 #[cfg(test)]
 mod critical_tests;
 #[cfg(test)]

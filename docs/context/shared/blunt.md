@@ -1,6 +1,6 @@
 # shared: blunt
 
-Blunt and flexible weapons (blunt weapons plan PR 1, `docs/context/blunt-weapons.md`): clubs, maces, hammers (with the blunt polearms and hammers as tools), flails, chain and cord weapons, staves, short sticks, whips and knuckledusters, as items. What one is like, rolling one, what it is called, weighs, takes up in a grid, how loud it is and how its harm divides. Only fully blunt weapons (and whips) are here: a rigid head cutting more than 10% is a blade (`shared::blade`). Combat (PR 2), throwing (PR 4), models (PR 5), shops and mobs (PR 6), noise (PR 7), ensnaring (PR 8) and hidden parts in play (PR 9) come later.
+Blunt and flexible weapons (blunt weapons plan PR 1, `docs/context/blunt-weapons.md`): clubs, maces, hammers (with the blunt polearms and hammers as tools), flails, chain and cord weapons, staves, short sticks, whips and knuckledusters, as items. What one is like, rolling one, what it is called, weighs, takes up in a grid, how loud it is and how its harm divides. Only fully blunt weapons (and whips) are here: a rigid head cutting more than 10% is a blade (`shared::blade`). Combat takes them up through `combat::Weapon::of` and `Split::of_blunt` (PR 2: `combat.md`); throwing (PR 4), models (PR 5), shops and mobs (PR 6), noise (PR 7), ensnaring (PR 8) and hidden parts in play (PR 9) come later.
 
 ## Files
 
@@ -16,7 +16,7 @@ Blunt and flexible weapons (blunt weapons plan PR 1, `docs/context/blunt-weapons
 - `roll_blunt(rng, family, quality)`, `roll_blunt_at(.., size)`, `roll_blunt_at_within(.., size, limits) -> Option<BluntForm>`, `roll_blunt_within(.., limits) -> Option<Rolled>`, `commission_blunt(rng, name, quality, size, limits)`: as blades' (`blade.md`), `Limits::metal` being the head's material. Items get these through `item_form` (`ItemForm::Blunt`, Give Item's material and limits, `give_commission` after blades).
 - `BluntForm { family, build, head, handle, girth, thickness, head_kind, face, flanges, spikes, top, back, section, taper, join, sections, tails, hands, fittings, hidden, head_material, haft_material, decoration, generic_only }`: lengths in mm at an ordinary person's scale (what `head` and `handle` measure goes by the build: a lash's length, a cord's, the knuckle bar's width), `girth` the head's cross-section in mm² and `thickness` the haft's or cord's in mm, by which it weighs. `name()`, `is_tool()` (its name's row is a work tool's), `two_handed()`, `shape()`, `grams()`, `grams_at(size)`, `loudness()` (`Loudness`: whips Loud, saps and rope cords Silent, wood, bone and leather Quiet, metal Ordinary), `shares()` (`Shares { cut, stab, blunt }` in thousandths, from the head's parts; a hidden part counts nothing).
 - `Family::{ALL, kind}`, `Build`, `Head`, `Face`, `Top`, `Back`, `Section`, `Taper`, `Join`, `Hidden`, `Decoration`, `Loudness`, `Fitting`, `Fittings::{NONE, has, with, iter}`, `MOST_RIGID_CUT` (100).
-- `weapon_names(family)`: its rows' names, then the generic names of cells they reach (for the skill tree, PR 2). `head_materials(family)`: what its heads may be made of (Give Item's choices).
+- `weapon_names(family)`: its rows' names, then the generic names of cells they reach (the skill tree's leaves, `skill::Filled::BluntWeapons`). `head_materials(family)`: what its heads may be made of (Give Item's choices).
 
 ## Depends on
 
@@ -24,7 +24,7 @@ Blunt and flexible weapons (blunt weapons plan PR 1, `docs/context/blunt-weapons
 
 ## Used by
 
-- `item` (`ItemKind::blunt_family`, `blunt_def.rs`), `item_form` (`ItemForm::Blunt`, `give_weapon.rs`, `choices`, `fields`); client `item_art` (placeholders until PR 5).
+- `item` (`ItemKind::blunt_family`, `blunt_def.rs`), `item_form` (`ItemForm::Blunt`, `give_weapon.rs`, `choices`, `fields`), `combat` (`Weapon::of_blunt`, `Split::of_blunt`, `WeaponType`), `skill` (`weapon_names`), `wear` (`two_handed`), `coating` (`shares` by `Split::of_blunt`), `value` (the head's material); client `item_art` (placeholders until PR 5).
 
 ## Notes
 

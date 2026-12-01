@@ -6,11 +6,8 @@
 use std::process::ExitCode;
 
 use shared::armour::Construction;
-use shared::blade::Family;
 use shared::bonus::Raised;
-use shared::combat::{
-    Body, Fighter, Guard, OUT_OF_POSITION_TICKS, OutOfPosition, Placed, Split, Weapon, Wielded,
-};
+use shared::combat::{Body, Fighter, Guard, OUT_OF_POSITION_TICKS, OutOfPosition, Placed};
 use shared::creature::{CreatureKind, Size};
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::facing::Heading;
@@ -23,58 +20,14 @@ use shared::sheet::Attributes;
 use shared::skill::{SkillId, Skills};
 use shared::spot::Spot;
 
+mod arms;
+
+use arms::arms;
+
 /// Energy gained a second at normal speed: 210 a tick, 20 ticks a second.
 const ENERGY_A_SECOND: f64 = 4200.0;
 /// A median creature's Health, in thousandths.
 const HEALTH: u64 = 20_000;
-
-/// What one side fights with: a weapon in one hand or one in each.
-struct Arms {
-    name: &'static str,
-    wielded: Wielded,
-    /// Dual wielding skill as a percentage, when there are two.
-    dual: u32,
-}
-
-fn blade(family: Family, grams: u32, length_mm: u32, split: Split) -> Weapon {
-    Weapon {
-        family: Some(family),
-        grams,
-        length_mm,
-        quality: Quality::Common,
-        metal_tier: 2,
-        skill: None,
-        split,
-        natural: None,
-    }
-}
-
-fn arms() -> Vec<Arms> {
-    let dagger = blade(Family::Dagger, 300, 350, Split::new(400, 600, 0));
-    let sword = blade(Family::Sword, 1200, 1000, Split::new(600, 300, 100));
-    let polearm = blade(Family::Polearm, 2600, 2200, Split::new(400, 450, 150));
-    let one = |name, main| Arms {
-        name,
-        wielded: Wielded { main, off: None },
-        dual: 0,
-    };
-    let two = |name, dual| Arms {
-        name,
-        wielded: Wielded {
-            main: sword,
-            off: Some(dagger),
-        },
-        dual,
-    };
-    vec![
-        one("Bare hands", Weapon::UNARMED),
-        one("Dagger (300 g)", dagger),
-        one("Sword (1.2 kg)", sword),
-        one("Polearm (2.6 kg)", polearm),
-        two("Sword + dagger, untrained", 0),
-        two("Sword + dagger, mastered", 100),
-    ]
-}
 
 /// A Common torso armour of this make, front and back.
 fn torso(construction: Construction, material: Material) -> Item {

@@ -7,11 +7,23 @@
 //! change.
 
 use crate::blade::Family;
+use crate::blunt::Family as Blunt;
+use crate::sheet::Attribute;
 use crate::sheet::Attribute::{Agility, Empathy, Perception, Strength, Toughness};
 
 use super::super::draft::{Draft, Filled, branch, filled, leaf, rusting};
 use super::super::rust::Rust;
 use super::defence::DEFENCE;
+
+/// A blunt weapon type, its weapons filled in from `blunt::weapon_names`.
+const fn blunt(
+    key: &'static str,
+    name: &'static str,
+    leans: &'static [Attribute],
+    family: Blunt,
+) -> Draft {
+    filled(key, name, leans, Filled::BluntWeapons(family))
+}
 
 // Weapon skills rust when set aside, all of them through Melee (owner, 2026-11-08).
 const MELEE: Draft = rusting(
@@ -59,27 +71,16 @@ const MELEE: Draft = rusting(
                 &[Strength],
                 Filled::Weapons(Family::Polearm),
             ),
-            branch("club", "Club", &[Strength], &[leaf("club", "Club", &[])]),
-            branch("mace", "Mace", &[Strength], &[leaf("mace", "Mace", &[])]),
-            branch(
-                "hammer",
-                "Hammer",
-                &[Strength],
-                &[leaf("warhammer", "War Hammer", &[])],
-            ),
-            branch(
-                "flail",
-                "Flail",
-                &[Strength, Agility],
-                &[leaf("flail", "Flail", &[])],
-            ),
-            branch(
-                "staff",
-                "Staff",
-                &[Agility],
-                &[leaf("quarterstaff", "Quarterstaff", &[])],
-            ),
-            branch("whip", "Whip", &[Agility], &[leaf("whip", "Whip", &[])]),
+            // Blunt weapons (blunt weapons plan PR 2, owner 2026-12-01): chain
+            // and cord weapons with no handle, and short sticks, their own.
+            blunt("club", "Club", &[Strength], Blunt::Club),
+            blunt("mace", "Mace", &[Strength], Blunt::Mace),
+            blunt("hammer", "Hammer", &[Strength], Blunt::Hammer),
+            blunt("flail", "Flail", &[Strength, Agility], Blunt::Flail),
+            blunt("chain", "Chain", &[Agility], Blunt::Chain),
+            blunt("staff", "Staff", &[Agility], Blunt::Staff),
+            blunt("stick", "Stick", &[Agility], Blunt::Stick),
+            blunt("whip", "Whip", &[Agility], Blunt::Whip),
             // A weapon in each hand, taking turns: beside the weapon types so it can be
             // specialised like them (owner, 2026-11-07). Not a type to defend with.
             leaf("dual", "Dual Wielding", &[Agility]),

@@ -93,6 +93,7 @@ fn material(item: &Item) -> Option<Material> {
     }
     Some(match item.form.as_ref()? {
         ItemForm::Blade(blade) => blade.blade_metal,
+        ItemForm::Blunt(blunt) => blunt.head_material,
         ItemForm::Ranged(ranged) => ranged.main,
         ItemForm::Ammo(ammo) => return ammo.material(),
         ItemForm::Ring(ring) => ring.metal,
