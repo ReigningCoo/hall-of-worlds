@@ -33,7 +33,7 @@ The trade window (trading plan, `docs/context/trading.md`): one window for tradi
 
 ## Used by
 
-- `main.rs` only.
+- `lib.rs` only.
 
 ## Notes
 

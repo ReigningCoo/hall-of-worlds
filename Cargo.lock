@@ -182,6 +182,7 @@ dependencies = [
  "ndk-context",
  "ndk-sys",
  "num_enum",
+ "simd_cesu8",
  "thiserror 2.0.21",
 ]
 
@@ -2397,7 +2398,6 @@ version = "0.1.0"
 dependencies = [
  "arboard",
  "bevy",
- "dirs",
  "js-sys",
  "midly",
  "raw-window-handle",
@@ -8067,6 +8067,7 @@ dependencies = [
 name = "xtask"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "brotli",
  "resvg",
  "serde_json",

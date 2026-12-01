@@ -1,11 +1,12 @@
 //! The system clipboard: what Ctrl+V pastes into a text box, and where Ctrl+C,
-//! Ctrl+X and a Copy button put text. Natively through `arboard`; in a browser
-//! through its own clipboard, which answers a paste a frame or more later
-//! (`arrived`), and may ask the player first.
+//! Ctrl+X and a Copy button put text. On desktops through `arboard`; in a
+//! browser through its own clipboard, which answers a paste a frame or more
+//! later (`arrived`), and may ask the player first. Not yet on Android and iOS
+//! (`arboard` has no side for them): nothing is pasted or copied there.
 
 /// What the clipboard holds as text, if anything, straight away. In a browser
 /// this asks for it, and it comes from `arrived`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(desktop)]
 pub(super) fn paste() -> Option<String> {
     match arboard::Clipboard::new().and_then(|mut clipboard| clipboard.get_text()) {
         Ok(text) => Some(text),
@@ -17,13 +18,13 @@ pub(super) fn paste() -> Option<String> {
 }
 
 /// Text asked for by `paste` that has come since: only ever in a browser.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(desktop)]
 pub(super) fn arrived() -> Option<String> {
     None
 }
 
 /// Puts this text on the clipboard; `false` if it couldn't.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(desktop)]
 pub fn copy_to_clipboard(text: &str) -> bool {
     match arboard::Clipboard::new().and_then(|mut clipboard| clipboard.set_text(text)) {
         Ok(()) => true,
@@ -34,10 +35,33 @@ pub fn copy_to_clipboard(text: &str) -> bool {
     }
 }
 
+#[cfg(mobile)]
+pub use phone::copy_to_clipboard;
+#[cfg(mobile)]
+pub(super) use phone::{arrived, paste};
+
 #[cfg(target_arch = "wasm32")]
 pub use browser::copy_to_clipboard;
 #[cfg(target_arch = "wasm32")]
 pub(super) use browser::{arrived, paste};
+
+/// No clipboard on phones and tablets yet.
+#[cfg(mobile)]
+mod phone {
+    pub fn paste() -> Option<String> {
+        bevy::log::debug!("Nothing to paste: no clipboard here yet");
+        None
+    }
+
+    pub fn arrived() -> Option<String> {
+        None
+    }
+
+    pub fn copy_to_clipboard(_text: &str) -> bool {
+        bevy::log::warn!("Can't copy to the clipboard: none here yet");
+        false
+    }
+}
 
 #[cfg(target_arch = "wasm32")]
 mod browser {

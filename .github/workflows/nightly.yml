@@ -5,6 +5,7 @@
 #   (no second build of the slow web client)
 # - native packages (`cargo xtask package`: client, server and assets) for
 #   Windows, macOS and Linux, built from the same commit as the image
+# - the Android app (`cargo xtask package-android`), from the same commit
 # The web client also gets deltas (`cargo xtask web-deltas`) from the last
 # `PAST_NIGHTLIES` nightlies' wasm, read back out of their images exactly as
 # they were served, so a browser that played on a nightly server in the past
@@ -203,9 +204,50 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+  android:
+    name: Build (Android)
+    needs: image
+    if: needs.image.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.image.outputs.sha }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      # Android's Gradle plugin (mobile/android/) needs Gradle 8.6 or newer.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.6"
+      - run: rustup target add aarch64-linux-android
+      # Its own cache: the Linux build's has no Android target in it.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: android
+      # cargo-ndk (MIT/Apache-2.0) builds with the runner's own NDK
+      # (ANDROID_NDK_HOME).
+      - run: cargo install cargo-ndk --locked --version 4.1.2
+      # Signed with the release key from these secrets, or the debug key
+      # without them (as on forks).
+      - name: Build the APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: cargo xtask package-android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hall-of-worlds-Android-${{ needs.image.outputs.date }}-${{ needs.image.outputs.short }}
+          path: target/android
+          retention-days: 14
+          if-no-files-found: error
+
   tag:
     name: Tag the image
-    needs: [image, native]
+    needs: [image, native, android]
     runs-on: ubuntu-24.04
     permissions:
       packages: write

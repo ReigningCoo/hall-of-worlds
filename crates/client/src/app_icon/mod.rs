@@ -1,8 +1,9 @@
-//! The game's icon on its window (native): the stylised HW drawn by
+//! The game's icon on its window (desktop): the stylised HW drawn by
 //! `cargo xtask app-icon`. The program file gets the same icon from
-//! `build.rs`, and the web page from `index.html`'s favicons.
+//! `build.rs`, the web page from `index.html`'s favicons, and the Android app
+//! from its launcher icons (`mobile/android/`).
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(desktop)]
 mod set;
 
 use bevy::prelude::*;
@@ -10,9 +11,9 @@ use bevy::prelude::*;
 pub struct AppIconPlugin;
 
 impl Plugin for AppIconPlugin {
-    #[cfg_attr(target_arch = "wasm32", allow(unused_variables))]
+    #[cfg_attr(not(desktop), allow(unused_variables))]
     fn build(&self, app: &mut App) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(desktop)]
         app.add_systems(Update, set::set_window_icon);
     }
 }

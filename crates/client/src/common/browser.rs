@@ -1,5 +1,6 @@
-//! Opening a page in the player's own browser: natively, the system's default
-//! browser; on the web, a new tab.
+//! Opening a page in the player's own browser: on desktops, the system's
+//! default browser; on the web, a new tab. Not yet on Android and iOS, which
+//! can't start other programs: it says so.
 
 /// Whether an address from a server may be opened: `https://`, or plain
 /// `http://` on this machine (a provider tried out locally), with nothing in it
@@ -27,7 +28,7 @@ pub fn open_in_browser(url: &str) -> Result<(), String> {
 
 /// The system's own way to open an address, each word given to it apart, so no
 /// shell reads it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(desktop)]
 fn open(url: &str) -> Result<(), String> {
     use std::process::{Command, Stdio};
     #[cfg(windows)]
@@ -55,6 +56,13 @@ fn open(url: &str) -> Result<(), String> {
         .spawn()
         .map(|_| ())
         .map_err(|error| format!("can't open the browser: {error}"))
+}
+
+/// Not yet on phones and tablets.
+#[cfg(mobile)]
+fn open(url: &str) -> Result<(), String> {
+    bevy::log::warn!("Can't open {url} in a browser here yet");
+    Err("this device can't open a browser yet".into())
 }
 
 /// A new tab. A browser may block it, unless it follows a press closely enough.

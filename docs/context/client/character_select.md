@@ -4,7 +4,7 @@ The Character Select screen: the account's characters in a grid on the left, eac
 
 ## Files
 
-- `crates/client/src/character_select/mod.rs`: `CharacterSelectPlugin` (registered with `login`'s in `main.rs`, as the plugin tuples are full); its systems run only while `CharacterSelect::open`.
+- `crates/client/src/character_select/mod.rs`: `CharacterSelectPlugin` (registered with `login`'s in `lib.rs`, as the plugin tuples are full); its systems run only while `CharacterSelect::open`.
 - `screen.rs`: the screen as markup (`dom`: `CHARACTER_SELECT`): a full-screen `modal` dialog, depth 0, hidden, with two columns as tall as it (`valign="stretch"`): "Characters" over a `scroll` that `fills`, holding the grid's `canvas` (which `bind_screen` gives the wrapping `Grid` the cells go in), with Change User's row under it; and the right column 380 wide: name, words, a gap that `fills`, Created, and Play / Delete / Cancel at the right. The Delete requester is a second dialog (`asking`, depth 1). `bind_screen` gives the buttons their `Button` and `Answer`; `show_screen` shows the layer while `CharacterSelect::open`.
 - `cells.rs`: `fill_cells` (again whenever the list changes: a button per character, `CharacterSelect::sorted`, with its `item_art::portrait_look` picture 128 × 192, name and `common::local_date_time` of last played; then the "+" cell if `can_create`), `show_chosen` (the chosen cell `Selected`, its words light), `Cell`.
 - `chosen.rs`: `Chosen` (resource: the character chosen, and whether Delete is being asked about), `keep_chosen` (on a new list: the same one if still there, or else the latest).

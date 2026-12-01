@@ -15,7 +15,7 @@ The project owner is new to Rust: explain Rust concepts briefly when they come u
 
 Rust stable (pinned in `rust-toolchain.toml`), Bevy 0.20, Trunk for the web build, WebSockets between client and server, postcard for messages. Details: `docs/context/project.md`.
 
-Crates: `crates/shared` (plain Rust, no Bevy: rules and generation), `crates/client` (Bevy app, binary `hall-of-worlds`; native builds embed the server for single player), `crates/server` (native only, binary `hall-of-worlds-server`: the networked server, also serving the web client), `crates/web_delta` (native only: delta downloads of the web client, for the server and xtask), `xtask` (helper commands).
+Crates: `crates/shared` (plain Rust, no Bevy: rules and generation), `crates/client` (Bevy app: the library `client`, started by the binary `hall-of-worlds`, the browser build and the Android app in `mobile/android/`; native builds embed the server for single player), `crates/server` (native only, binary `hall-of-worlds-server`: the networked server, also serving the web client), `crates/web_delta` (native only: delta downloads of the web client, for the server and xtask), `xtask` (helper commands).
 
 ## How to load context (read this first)
 
@@ -228,7 +228,7 @@ If a task touches a module not listed here, it doesn't exist yet: create it (see
 
 ## Module rules
 
-- **Client:** every feature is a folder `crates/client/src/<module>/` whose `mod.rs` exposes one Bevy `Plugin` (`<Name>Plugin`), registered in `crates/client/src/main.rs`, which contains no game logic.
+- **Client:** every feature is a folder `crates/client/src/<module>/` whose `mod.rs` exposes one Bevy `Plugin` (`<Name>Plugin`), registered in `crates/client/src/lib.rs` (the client as a library, which `main.rs`, the browser build and the Android app all start), which contains no game logic.
 - **Shared:** plain Rust modules (`crates/shared/src/<module>.rs`, or a folder when it grows) with no Bevy dependency so far. Anything the server will need to agree on goes here (see `architecture.md`).
 - A module may use `common` freely. It should not reach into another feature module's internals. Cross-module communication goes through types the owning module deliberately makes `pub` (components, resources, messages/events), and each context file lists them under "Public API".
 - If two modules need the same type, move it to `common` rather than having them depend on each other.
@@ -290,7 +290,7 @@ When the owner says a branch is ready to merge (or asks for a PR):
 
 ## Adding a module
 
-1. Client: create `crates/client/src/<module>/mod.rs` with a `<Name>Plugin` and register it in `main.rs`. Shared: add `crates/shared/src/<module>.rs` and `pub mod` it in `lib.rs`.
+1. Client: create `crates/client/src/<module>/mod.rs` with a `<Name>Plugin` and register it in `lib.rs`. Shared: add `crates/shared/src/<module>.rs` and `pub mod` it in `lib.rs`.
 2. Copy `docs/context/_template.md` to `docs/context/<crate>/<module>.md` and fill it in.
 3. Add a row to the table above.
 

@@ -1,6 +1,6 @@
 # client: app_icon
 
-The game window's icon (native): the stylised HW, a large bronze W behind a smaller gold H, from the title font. The pictures are drawn by `cargo xtask app-icon` (`xtask/src/app_icon.rs`, design in `app_icon/svg.rs`) into `crates/client/assets/app_icon/` and kept in git. The program file's icon comes from `crates/client/build.rs` (`icon.ico`), and the web page's from `index.html` (`icon-<size>.png`, `apple-touch-icon.png`), not from this module.
+The game window's icon (desktops, `cfg(desktop)`; Android's launcher icon is put in by `cargo xtask package-android`): the stylised HW, a large bronze W behind a smaller gold H, from the title font. The pictures are drawn by `cargo xtask app-icon` (`xtask/src/app_icon.rs`, design in `app_icon/svg.rs`) into `crates/client/assets/app_icon/` and kept in git. The program file's icon comes from `crates/client/build.rs` (`icon.ico`), and the web page's from `index.html` (`icon-<size>.png`, `apple-touch-icon.png`), not from this module.
 
 ## Files
 
@@ -13,7 +13,7 @@ The game window's icon (native): the stylised HW, a large bronze W behind a smal
 
 ## Depends on
 
-- Nothing of the game's: Bevy's `WINIT_WINDOWS` and the `winit` crate (native only, the same version as Bevy's).
+- Nothing of the game's: Bevy's `WINIT_WINDOWS` and the `winit` crate (desktops only, the same version as Bevy's).
 
 ## Notes
 
