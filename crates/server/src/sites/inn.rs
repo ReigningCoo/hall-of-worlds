@@ -36,7 +36,7 @@ mod own_room;
 mod peace;
 mod stock;
 
-pub(crate) use folk::{InnFolks, InnRole, Standing, populate_folk, run_folk};
+pub(crate) use folk::{InnFolks, InnRole, Standing, populate_folk, run_folk, share_inn_mess};
 pub(crate) use litter::{Litter, clear_litter};
 pub(crate) use moving::{close_empty_inns, move_inn, out_of_inn};
 pub(crate) use own_room::{close_own_room, hidden_in_own_room, keep_own_room};
@@ -62,6 +62,9 @@ pub(crate) struct InnState {
     /// A new character on their way in for the first time: told about the
     /// inn and how to come back once inside (`Tutorial::WayInn`).
     pub(crate) welcome: bool,
+    /// The floor and the mess marks' version it was last told (`folk`'s
+    /// `share_inn_mess`).
+    pub(crate) mess_told: Option<((crate::storage::SiteId, u32), u64)>,
 }
 
 /// Going into or out of the inn, done by `move_inn`.

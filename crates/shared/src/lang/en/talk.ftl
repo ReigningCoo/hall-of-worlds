@@ -37,6 +37,7 @@ occupation-miller = miller
 occupation-cook = cook
 occupation-barkeep = barkeep
 occupation-waiter = waiter
+occupation-cleaner = cleaner
 
 ## What the panel says with nothing to offer.
 

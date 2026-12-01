@@ -1,8 +1,10 @@
 //! Minding the inn's folk each tick, before the mobs run (`entities`'
 //! `mind_inn_folk`): those who have got where they were going sit down,
-//! leave or go upstairs; then talking, moving, coming and going.
+//! leave or go upstairs; then talking, moving, coming and going, and the
+//! staff's work (cleaners clearing what they reach).
 
 use shared::door::Swing;
+use shared::inn;
 use shared::inn::spots::{ENTRANCE, STAIRS};
 
 use super::comings::send;
@@ -30,6 +32,9 @@ pub(crate) fn run_folk(world: &mut ServerWorld, standing: &[Standing], tick: u64
             .filter(|(at, _)| *at == place)
             .map(|&(_, cell)| cell)
             .collect();
+        folk.find_bags(world, place);
+        folk.tidy.players_up =
+            (standing.iter()).any(|&((site, floor), _)| site == place.0 && floor == inn::UPSTAIRS);
         let coming = folk.coming(world, place, &here, tick);
         let mut opened = Vec::new();
         if let Some(population) = world.populations.0.get_mut(&place) {
@@ -37,11 +42,13 @@ pub(crate) fn run_folk(world: &mut ServerWorld, standing: &[Standing], tick: u64
             folk.come_back(population, &here, tick);
             folk.talk(population, tick);
             folk.move_one(population, &here, tick);
+            folk.come_down(population, &here, tick);
             folk.work(population, &here, tick);
             if let Some(coming) = coming {
                 folk.come_or_go((population, place), coming, tick, &mut opened);
             }
         }
+        folk.take_cleared(world, place);
         for door in opened {
             crate::sites::mob_opened(world, door);
         }
@@ -84,7 +91,8 @@ impl Folk {
                     let free = self.free_seats(&population.mobs, standing);
                     let mut to = seat;
                     if standing.contains(&self.seats[seat].at) {
-                        match self.pick_seat(&free, (11, tick), None) {
+                        let kind = population.mobs[index].kind;
+                        match self.pick_seat(&free, (11, tick), None, kind) {
                             Some(other) => to = other,
                             None => continue,
                         }

@@ -1,7 +1,8 @@
 //! The staff's uniforms: one per job, the same on everyone doing it (owner,
 //! 2026-11-30). Clothing only, never armour; each piece made from a fixed
 //! seed and given its job's colour, plain, so only the fit to each wearer's
-//! body differs. Waiters who are women wear a skirt instead of trousers.
+//! body differs. Waiters and cleaners who are women wear a skirt instead of
+//! trousers.
 
 use shared::armour::Dye;
 use shared::clothing::{Pattern, Weave};
@@ -42,6 +43,16 @@ fn pieces(job: Job, gender: Gender) -> Vec<(ItemKind, Dye)> {
                 Gender::Female => (ItemKind::Skirt, Dye::Black),
                 _ => (ItemKind::Trousers, Dye::Black),
             },
+            (ItemKind::Shoes, Dye::Brown),
+        ],
+        Job::Cleaner => vec![
+            (ItemKind::Shirt, Dye::Natural),
+            (ItemKind::Tunic, Dye::Blue),
+            match gender {
+                Gender::Female => (ItemKind::Skirt, Dye::Brown),
+                _ => (ItemKind::Trousers, Dye::Brown),
+            },
+            (ItemKind::Headcloth, Dye::Blue),
             (ItemKind::Shoes, Dye::Brown),
         ],
     }

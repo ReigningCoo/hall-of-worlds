@@ -268,6 +268,7 @@ pub(super) fn receive(
                 | ServerMessage::Missile(_)
                 | ServerMessage::Shot(_)
                 | ServerMessage::Spell(_)
+                | ServerMessage::InnMess(_)
                 | ServerMessage::EntityGone { .. }),
             )) => {
                 from_server.write(FromServer(message));

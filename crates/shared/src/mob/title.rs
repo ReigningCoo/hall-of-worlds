@@ -20,10 +20,11 @@ pub enum Occupation {
     Cook,
     Barkeep,
     Waiter,
+    Cleaner,
 }
 
 impl Occupation {
-    pub const ALL: [Self; 3] = [Self::Cook, Self::Barkeep, Self::Waiter];
+    pub const ALL: [Self; 4] = [Self::Cook, Self::Barkeep, Self::Waiter, Self::Cleaner];
 
     /// Its message's id.
     pub fn message(self) -> &'static str {
@@ -31,6 +32,7 @@ impl Occupation {
             Self::Cook => "occupation-cook",
             Self::Barkeep => "occupation-barkeep",
             Self::Waiter => "occupation-waiter",
+            Self::Cleaner => "occupation-cleaner",
         }
     }
 }

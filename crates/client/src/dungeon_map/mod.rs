@@ -34,6 +34,7 @@ mod ground_hit;
 mod holes;
 mod liquid;
 mod mesh;
+mod mess;
 mod oasis;
 mod other_floors;
 mod outlined;
@@ -168,6 +169,7 @@ impl Plugin for DungeonMapPlugin {
             .init_resource::<shots::DrawnShots>()
             .init_resource::<shots::DrawnLines>()
             .init_resource::<shots::ShotModels>()
+            .init_resource::<mess::InnMess>()
             .init_resource::<spell_fx::FxKit>()
             .init_resource::<spell_fx::FxQueue>()
             .add_plugins(MaterialPlugin::<rain::RainMaterial>::default())
@@ -249,6 +251,7 @@ impl Plugin for DungeonMapPlugin {
                         spell_fx::fade_fx,
                         shots::draw_shots,
                         shots::draw_lines,
+                        mess::draw_mess,
                     )
                         .chain(),
                     border::draw_borders,
@@ -271,7 +274,10 @@ impl Plugin for DungeonMapPlugin {
                 Update,
                 (sepia_pictures, plain_pictures::plain_pictures).chain(),
             )
-            .add_systems(Update, (spell_fx::take_news, shots::take_shots))
+            .add_systems(
+                Update,
+                (spell_fx::take_news, shots::take_shots, mess::take_mess),
+            )
             .add_systems(
                 Update,
                 fixed_lights::follow_spell_lights.before(fixed_lights::update_fixed_lights),

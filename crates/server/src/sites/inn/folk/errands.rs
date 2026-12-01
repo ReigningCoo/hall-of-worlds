@@ -2,7 +2,8 @@
 //! a cook works at its station, now and then fetching from another station,
 //! a worktable or the stores; a barkeep serves along its stretch of the
 //! counter and goes to the racks behind it ("pouring"); a waiter takes a
-//! table's order (`waiter.rs`).
+//! table's order (`waiter.rs`); a cleaner clears mess and what is left lying,
+//! now and then going upstairs (`cleaner.rs`).
 
 use std::collections::VecDeque;
 
@@ -34,6 +35,7 @@ impl Folk {
         };
         let away = match job {
             Job::Waiter => return self.order(worker, mobs, standing, tick),
+            Job::Cleaner => return self.tidy(worker, mobs, tick),
             Job::Cook if roll.is_multiple_of(2) => {
                 let owned: Vec<_> = self.staff.iter().map(|w| w.post).collect();
                 let others: Vec<_> = (self.posts.stations.iter())

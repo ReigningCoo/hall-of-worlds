@@ -21,6 +21,7 @@ pub(crate) enum Job {
     Cook,
     Barkeep,
     Waiter,
+    Cleaner,
 }
 
 impl Job {
@@ -30,6 +31,7 @@ impl Job {
             Self::Cook => Occupation::Cook,
             Self::Barkeep => Occupation::Barkeep,
             Self::Waiter => Occupation::Waiter,
+            Self::Cleaner => Occupation::Cleaner,
         }
     }
 }

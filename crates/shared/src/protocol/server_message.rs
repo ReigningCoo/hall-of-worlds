@@ -5,15 +5,12 @@ use super::level::{LevelChunk, LevelInfo, RememberedLevel};
 use super::login::{EmailAddress, LoginMethod, SessionToken};
 use super::{Keeper, Landed, OnlineState, Strike, TradeNews, WorldChunk, WorldInfo};
 use crate::ability::{Ability, ActionBar};
-use crate::alignment::Alignment;
 use crate::difficulty::{Difficulties, Difficulty};
 use crate::ground::Load;
 use crate::id::Id;
 use crate::item::{Inventory, Item, StackLimits};
 use crate::mob::EntityLook;
-use crate::road::Road;
 use crate::role::{DebugTool, Powers, RoleBadge, ShownRole};
-use crate::sheet::Sheet;
 use crate::vitals::VitalNow;
 use crate::world::WorldTime;
 use serde::{Deserialize, Serialize};
@@ -133,7 +130,7 @@ pub enum ServerMessage {
     /// A road between two towns, sent once it is worked out to anyone near
     /// enough to see any of it (towns are seen by all, so it gives nothing
     /// away). Sent once per connection; the client keeps it.
-    Road(Road),
+    Road(crate::road::Road),
     /// The player is now on this site level (or the wilderness); its cells follow.
     EnterLevel(LevelInfo),
     /// The wilderness's level is now this rectangle round the player: what
@@ -181,7 +178,7 @@ pub enum ServerMessage {
     /// All it carries, as the server has it: after Welcome and any ask to change it.
     Inventory(Inventory),
     /// What the character is like, for them alone: after `Welcome`, and when it changes.
-    Sheet(Sheet),
+    Sheet(crate::sheet::Sheet),
     /// The player's attributes with every bonus (`Sheet::attributes_with`), what
     /// rules go by: after `Sheet` on joining, and whenever they change.
     Attributes(crate::sheet::Attributes),
@@ -235,7 +232,7 @@ pub enum ServerMessage {
     /// Developer tools: what the server knows of a mob, as lines (`DevMobTool::Inspect`).
     DevMobInfo { mob: Id, lines: Vec<String> },
     /// Developer tools: the hidden alignment, after `ClientMessage::DevAlignment` alone.
-    DevAlignment(Alignment),
+    DevAlignment(crate::alignment::Alignment),
     /// Developer tools: the skills of the character (`who` none) or of another
     /// player, after `ClientMessage::DevSkills` asked or changed them.
     DevSkillsOf {
@@ -297,4 +294,6 @@ pub enum ServerMessage {
     Shot(super::ShotNews),
     /// Spells happening on the player's level, to draw (`SpellNews`).
     Spell(super::SpellNews),
+    /// Every mess mark on the player's floor of The Way Inn, whenever they change.
+    InnMess(Vec<crate::inn::MessMark>),
 }
