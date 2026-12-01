@@ -25,6 +25,7 @@ mod memory;
 mod purse;
 mod ranged_gear;
 mod scent;
+mod title;
 mod trail;
 mod wild;
 mod wild_looks;
@@ -42,6 +43,7 @@ pub use memory::{
 use purse::roll_coins;
 pub use ranged_gear::mob_ammo;
 pub use scent::{BASE_SCENT, MOST_SCENT, SCENT_KEPT_FOR, can_smell, scent_strength, smells_for};
+pub use title::{MobTitle, Occupation};
 pub use trail::{TRAIL_LONGEST, TRAIL_SHORTEST, wild_trail};
 pub use wild::{Habitat, wild_mob_id, wild_spawns};
 
@@ -226,6 +228,9 @@ pub struct EntityLook {
     /// A player set never to trade (`trade::TradingSetting::Never`), shown
     /// greyed out in the trade window's list; `false` for everyone else.
     pub never_trades: bool,
+    /// A named mob's name and occupation ("Mara Tull, cook": the inn's
+    /// staff); `None` for players and every other mob.
+    pub title: Option<MobTitle>,
 }
 
 /// What everyone sees of a quest boss (`quest::boss_of`, `quest::boss_tier`).

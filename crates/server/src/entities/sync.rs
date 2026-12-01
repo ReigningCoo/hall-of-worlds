@@ -108,6 +108,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                     stage: Stage::Adult,
                     light: someone.light,
                     never_trades: someone.never_trades,
+                    title: None,
                 };
                 seen.push((look, someone.speed));
             }
@@ -145,6 +146,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                         // Mobs carry no light: they have no darkness rule yet.
                         light: 0,
                         never_trades: false,
+                        title: mob.title.clone(),
                     };
                     seen.push((look, mob.speed()));
                 }

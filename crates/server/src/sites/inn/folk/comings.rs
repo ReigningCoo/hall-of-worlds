@@ -49,7 +49,9 @@ impl Folk {
         self.next_coming = self.after(COMING, tick, COMING_EVERY);
         let population = world.populations.0.get(&place)?;
         let mobs = &population.mobs;
-        let patrons = mobs.iter().filter(|mob| mob.inn.is_some()).count();
+        let patrons = (mobs.iter())
+            .filter(|mob| mob.inn.is_some_and(InnRole::is_patron))
+            .count();
         if patrons + self.upstairs.len() > self.target {
             return Some(Coming::Out);
         }

@@ -72,6 +72,7 @@ impl Mob {
             kept_in: None,
             escort: None,
             inn: None,
+            title: None,
             penned: spawn.penned,
             band: spawn.band,
             // The game's own until the server's are set (`run_mobs`).

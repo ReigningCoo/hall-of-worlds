@@ -1,5 +1,6 @@
-//! The Way Inn's folk (inn folk plan, `docs/context/inn-folk.md`): for now
-//! its patrons. About 7 to every 10 seats on an instance's ground floor,
+//! The Way Inn's folk (inn folk plan, `docs/context/inn-folk.md`): its
+//! patrons and staff (`staff.rs`). About 7 patrons to every 10 seats on an
+//! instance's ground floor,
 //! of every playable kind in plain clothes, standing at their seats facing
 //! their tables (no seated pose yet), turning to whoever at their table is
 //! talking; now and then one moves to another table, comes in through the
@@ -12,7 +13,7 @@
 //! home do, closing doors behind them. Seated ones are at rest, so cost
 //! nothing.
 
-use shared::inn::Seat;
+use shared::inn::{Seat, StaffPosts};
 use shared::rng::Seed;
 use std::collections::BTreeMap;
 
@@ -20,14 +21,19 @@ use crate::entities::Mob;
 use crate::storage::SiteId;
 
 mod comings;
+mod duties;
+mod errands;
 mod patron;
 mod role;
 mod run;
 mod seating;
+mod staff;
 mod talk;
+mod uniform;
+mod waiter;
 
 pub(crate) use patron::populate_folk;
-pub(crate) use role::{Aim, InnRole};
+pub(crate) use role::{Aim, InnRole, Job};
 pub(crate) use run::{Standing, run_folk};
 
 /// Ticks a second (`ActionClock`).
@@ -55,6 +61,11 @@ pub(crate) struct Folk {
     made: u32,
     /// Those upstairs, and when each comes back down.
     upstairs: Vec<(u64, Mob)>,
+    /// Where the staff stand and go, the staff, and when each table was last
+    /// served (`None`: never).
+    posts: StaffPosts,
+    staff: Vec<staff::Worker>,
+    served: Vec<Option<u64>>,
 }
 
 impl Folk {
@@ -70,5 +81,7 @@ impl Folk {
     }
 }
 
+#[cfg(test)]
+mod staff_tests;
 #[cfg(test)]
 mod tests;

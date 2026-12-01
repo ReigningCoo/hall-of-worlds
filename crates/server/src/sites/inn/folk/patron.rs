@@ -24,9 +24,10 @@ pub(super) const TALK: i64 = 4;
 pub(super) const MOVE: i64 = 5;
 pub(super) const COMING: i64 = 6;
 
-/// Fills a newly opened instance's ground floor: its folk, and patrons at
-/// whole tables in a rolled order, `PER_TEN_SEATS` to every 10 seats, each
-/// on their seat facing its table. Other levels have none.
+/// Fills a newly opened instance's ground floor: its folk, patrons at whole
+/// tables in a rolled order, `PER_TEN_SEATS` to every 10 seats, each on
+/// their seat facing its table, and the staff at their places. Other levels
+/// have none.
 pub(crate) fn populate_folk(world: &mut ServerWorld, place: (SiteId, u32)) {
     let (SiteId::InnInstance(number), inn::GROUND) = place else {
         return;
@@ -51,11 +52,12 @@ pub(crate) fn populate_folk(world: &mut ServerWorld, place: (SiteId, u32)) {
             patrons.push(patron);
         }
     }
+    let staff = folk.hire(world);
     let Some(population) = world.populations.0.get_mut(&place) else {
         return;
     };
-    for patron in patrons {
-        population.add_mob(patron, tick);
+    for mob in patrons.into_iter().chain(staff) {
+        population.add_mob(mob, tick);
     }
     world.populations.3.0.insert(place, folk);
 }
@@ -73,6 +75,9 @@ impl Folk {
             next_coming: 0,
             made: 0,
             upstairs: Vec::new(),
+            posts: inn::staff_posts(),
+            staff: Vec::new(),
+            served: vec![None; tables],
         };
         folk.next_talk = (0..tables as u64)
             .map(|table| tick + folk.roll(TALK, table) % (8 * SECOND))

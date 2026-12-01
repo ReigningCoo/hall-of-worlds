@@ -32,6 +32,12 @@ occupation-black-market = fence
 occupation-cathedral = bishop
 occupation-miller = miller
 
+## What named mobs do (`mob::Occupation`): The Way Inn's staff.
+
+occupation-cook = cook
+occupation-barkeep = barkeep
+occupation-waiter = waiter
+
 ## What the panel says with nothing to offer.
 
 talk-nothing = I've nothing for you just now.

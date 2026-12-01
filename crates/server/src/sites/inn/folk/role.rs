@@ -1,6 +1,9 @@
 //! What one of the inn's folk is, kept on its mob (`Mob::inn`).
 
-/// One of the inn's folk: for now only patrons.
+use shared::mob::Occupation;
+
+/// One of the inn's folk: a patron, or one of the staff (minded by
+/// `Folk::staff`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum InnRole {
     Patron {
@@ -9,6 +12,26 @@ pub(crate) enum InnRole {
         /// It has got there and sits (stands) facing its table.
         seated: bool,
     },
+    Staff(Job),
+}
+
+/// What one of the staff does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Job {
+    Cook,
+    Barkeep,
+    Waiter,
+}
+
+impl Job {
+    /// What it is called after its name.
+    pub(crate) fn occupation(self) -> Occupation {
+        match self {
+            Self::Cook => Occupation::Cook,
+            Self::Barkeep => Occupation::Barkeep,
+            Self::Waiter => Occupation::Waiter,
+        }
+    }
 }
 
 /// Where a patron is going.
@@ -38,15 +61,20 @@ impl InnRole {
                 aim: Aim::Seat(seat),
                 ..
             } => Some(seat),
-            Self::Patron { .. } => None,
+            _ => None,
         }
+    }
+
+    /// Whether it is a patron.
+    pub(crate) fn is_patron(self) -> bool {
+        matches!(self, Self::Patron { .. })
     }
 
     /// The seat it sits on.
     pub(crate) fn seated_on(self) -> Option<usize> {
         match self {
             Self::Patron { seated: true, .. } => self.seat(),
-            Self::Patron { .. } => None,
+            _ => None,
         }
     }
 }
