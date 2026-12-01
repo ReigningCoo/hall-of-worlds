@@ -1,8 +1,8 @@
 //! Swords: rows of the blade table.
 
 use super::{
-    BLANK, BladeShape, BladeWidth, COMMON, Curve, DOUBLE, Family, GENERIC, Guard, KNOWN, ONE,
-    Point, Pommel, RARE, Row, SINGLE, SLIGHT, STRAIGHT, STRONG, THRUST, TWO,
+    BLANK, BladeShape, BladeWidth, COMMON, Curve, DOUBLE, Family, GENERIC, Guard, Hands, KNOWN,
+    ONE, Point, Pommel, RARE, Row, SINGLE, SLIGHT, STRAIGHT, STRONG, THRUST, TWO,
 };
 
 /// Swords, in the order they are rolled from.
@@ -179,6 +179,24 @@ pub(super) const SWORDS: &[Row] = &[
         curve: SLIGHT,
         guard: &[Guard::Disc],
         point: &[Point::Clip, Point::Flared],
+        ..BLANK
+    },
+    // A wooden club edged with obsidian: it cuts, so it is a blade (blunt
+    // weapons research, owner 2026-12-01).
+    Row {
+        name: "Macuahuitl",
+        family: Family::Sword,
+        weight: RARE,
+        blade: (600, 900),
+        handle: (150, 330),
+        width: &[BladeWidth::Broad],
+        edges: DOUBLE,
+        curve: STRAIGHT,
+        point: &[Point::Rounded, Point::None],
+        shape: &[BladeShape::Parallel],
+        guard: &[Guard::None],
+        pommel: &[Pommel::None],
+        hands: &[Hands::OneOrTwo],
         ..BLANK
     },
 ];

@@ -20,7 +20,7 @@ A weapon of this family that matches none of the named ones below goes by a plai
 | ---- | ----- | ------ |
 | Short Sword | 45 to 60 cm | 15 to 20 cm |
 | Sword | 60 to 100 cm | 10 to 20 cm |
-| Longsword | 60 to 80 cm | 20 to 30 cm |
+| Longsword | 60 to 90 cm | 20 to 33 cm |
 
 ## Named swords
 
@@ -35,6 +35,7 @@ Each has its own page. Lengths are those it can be made in.
 | [Falchion](falchion) | 70 to 80 cm | 12 to 15 cm | A broad blade with one edge, heavier towards the tip. |
 | [Jian](jian) | 45 to 80 cm | 15 to 25 cm | A straight blade with two edges and a tassel on the pommel. |
 | [Katana](katana) | 60 to 80 cm | 25 to 30 cm | A slightly curved blade with one edge, a round or square guard and a long grip for two hands. |
+| [Macuahuitl](macuahuitl) | 60 to 90 cm | 15 to 33 cm | A broad wooden blade edged on both sides with sharp stones, from Mexico. |
 | [Rapier](rapier) | 100 to 130 cm | 12 to 15 cm | A long, narrow blade for thrusting, with a cup or a bow guarding the hand. |
 | [Sabre](sabre) | 70 to 90 cm | 12 to 15 cm | A curved blade with one edge and a bow guarding the knuckles. |
 | [Scimitar](scimitar) | 75 to 90 cm | 12 to 15 cm | A broad blade, strongly curved, with one edge. |

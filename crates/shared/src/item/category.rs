@@ -71,6 +71,15 @@ impl ItemKind {
             | Self::ThrowingClub
             | Self::ThrowingDart
             | Self::ThrowingNet
+            | Self::Club
+            | Self::Mace
+            | Self::Hammer
+            | Self::Flail
+            | Self::ChainWeapon
+            | Self::Staff
+            | Self::FightingStick
+            | Self::Whip
+            | Self::Knuckles
             | Self::Dagger
             | Self::Knife
             | Self::Longsword

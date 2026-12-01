@@ -157,7 +157,7 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
     {
         return &[Material, Dye];
     }
-    if kind.blade_family().is_some() {
+    if kind.blade_family().is_some() || kind.blunt_family().is_some() {
         return &[Material, Limits];
     }
     if kind.ranged_family().is_some() {

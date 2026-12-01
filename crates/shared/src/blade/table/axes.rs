@@ -1,8 +1,8 @@
 //! Axes: rows of the blade table.
 
 use super::{
-    Back, BladeWidth, Build, COMMON, Family, GENERIC, HandleShape, ONE, RARE, Row, SIDE_HEAD,
-    SINGLE, SLIGHT, STRONG, SidePart, TWO,
+    Back, BladeWidth, Build, COMMON, EITHER, Family, GENERIC, HandleShape, ONE, RARE, Row,
+    SIDE_HEAD, SINGLE, SLIGHT, STRONG, SidePart, TWO, Top,
 };
 
 /// Axes, in the order they are rolled from.
@@ -107,6 +107,46 @@ pub(super) const AXES: &[Row] = &[
         curve: SLIGHT,
         width: &[BladeWidth::Narrow],
         back: &[Back::None],
+        ..SIDE_HEAD
+    },
+    // Bladed forms of blunt weapons (blunt weapons research, owner
+    // 2026-12-01): a sickle on a chain, a gunstock club with a blade at its
+    // elbow, the Scythian axe with a hammer or point behind.
+    Row {
+        name: "Kusarigama",
+        family: Family::Axe,
+        weight: RARE,
+        blade: (80, 150),
+        handle: (400, 600),
+        curve: STRONG,
+        hands: ONE,
+        back: &[Back::None],
+        side_two: &[SidePart::None],
+        top: &[Top::None],
+        handle_shape: &[HandleShape::Straight],
+        ..SIDE_HEAD
+    },
+    Row {
+        name: "Gunstock War Club",
+        family: Family::Axe,
+        weight: RARE,
+        blade: (50, 120),
+        handle: (600, 850),
+        hands: ONE,
+        handle_shape: &[HandleShape::Angled],
+        back: &[Back::None],
+        side_two: &[SidePart::None],
+        ..SIDE_HEAD
+    },
+    Row {
+        name: "Sagaris",
+        family: Family::Axe,
+        weight: RARE,
+        blade: (60, 120),
+        handle: (600, 900),
+        hands: EITHER,
+        back: &[Back::Hammer, Back::Spike],
+        side_two: &[SidePart::None],
         ..SIDE_HEAD
     },
 ];

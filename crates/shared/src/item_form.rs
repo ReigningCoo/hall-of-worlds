@@ -18,6 +18,7 @@ use crate::armour::shoulders::ShouldersForm;
 use crate::armour::torso::TorsoForm;
 use crate::armour::waist::WaistForm;
 use crate::blade::BladeForm;
+use crate::blunt::BluntForm;
 use crate::clothing::ClothingForm;
 use crate::footwear::FootwearForm;
 use crate::item::Item;
@@ -32,6 +33,7 @@ mod choices;
 mod gem;
 mod give;
 mod give_to;
+mod give_weapon;
 mod key;
 mod limits;
 mod make;
@@ -70,6 +72,9 @@ pub enum ItemForm {
     /// A cord, chain or torc, and anything hung from it.
     Necklace(Box<NecklaceForm>),
     Blade(Box<BladeForm>),
+    /// A club, mace, hammer, flail, staff, whip or other blunt weapon
+    /// (`shared::blunt`).
+    Blunt(Box<BluntForm>),
     /// A bow, crossbow, sling or other ranged weapon (`shared::ranged`).
     Ranged(RangedForm),
     /// Arrows, bolts, shot or darts (`shared::ranged`): their make.
@@ -153,6 +158,7 @@ impl ItemForm {
             Self::Ring(ring) => ring.name(),
             Self::Necklace(necklace) => necklace.name(),
             Self::Blade(blade) => blade.name().to_owned(),
+            Self::Blunt(blunt) => blunt.name().to_owned(),
             Self::Ranged(ranged) => ranged.name().to_owned(),
             Self::Ammo(ammo) => ammo.name(),
             Self::Hands(hands) => hands.name().to_owned(),
@@ -213,6 +219,7 @@ impl ItemForm {
             Self::Necklace(necklace) => necklace.settings.as_slice(),
             Self::Gem(_)
             | Self::Blade(_)
+            | Self::Blunt(_)
             | Self::Ranged(_)
             | Self::Ammo(_)
             | Self::Hands(_)

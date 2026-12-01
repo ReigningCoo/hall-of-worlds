@@ -1,6 +1,6 @@
 ---
 title: Rapier
-nav_order: 8
+nav_order: 9
 parent: Swords
 grand_parent: Weapons
 ---

@@ -16,6 +16,7 @@ mod def;
 mod drop;
 mod inventory;
 // Named after the type it holds, as every file here is.
+mod blunt_def;
 mod butchery_def;
 mod feet_def;
 mod food_def;
@@ -24,6 +25,7 @@ mod item;
 mod item_def;
 mod kind;
 mod kind_all;
+mod kind_weapons;
 mod kitchen_def;
 mod look_up;
 mod made;

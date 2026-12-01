@@ -1,6 +1,6 @@
 ---
 title: Labrys
-nav_order: 5
+nav_order: 7
 parent: Axes
 grand_parent: Weapons
 ---

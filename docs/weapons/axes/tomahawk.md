@@ -1,6 +1,6 @@
 ---
 title: Tomahawk
-nav_order: 8
+nav_order: 11
 parent: Axes
 grand_parent: Weapons
 ---

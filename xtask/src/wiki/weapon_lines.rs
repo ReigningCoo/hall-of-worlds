@@ -42,6 +42,10 @@ pub(super) const LINES: &[(&str, &str)] = &[
         "Fighting Knife",
         "A straight, tapering knife with two edges and a cross guard, made for fighting.",
     ),
+    (
+        "Vajra-mushti",
+        "Short points over the knuckles, held in the fist: the war form of an Indian knuckleduster.",
+    ),
     // Daggers
     ("Tanto", "A short, slightly curved blade with one edge."),
     ("Stiletto", "A thin blade that is all point, for thrusting."),
@@ -141,6 +145,10 @@ pub(super) const LINES: &[(&str, &str)] = &[
         "A straight blade with two edges and a tassel on the pommel.",
     ),
     ("Dao", "A broad, curved blade with one edge."),
+    (
+        "Macuahuitl",
+        "A broad wooden blade edged on both sides with sharp stones, from Mexico.",
+    ),
     // Long swords
     (
         "Claymore",
@@ -175,6 +183,18 @@ pub(super) const LINES: &[(&str, &str)] = &[
     (
         "Dane Axe",
         "A long two-handed axe with a thin, crescent-shaped head.",
+    ),
+    (
+        "Kusarigama",
+        "A sickle on a short handle, with a weighted chain to catch and bind.",
+    ),
+    (
+        "Gunstock War Club",
+        "A club bent like a gun's stock, with a small blade set at its elbow.",
+    ),
+    (
+        "Sagaris",
+        "A Scythian axe on a long handle, with a hammer or a point behind its blade.",
     ),
     // Spears
     (

@@ -1,6 +1,6 @@
 ---
 title: Sabre
-nav_order: 9
+nav_order: 10
 parent: Swords
 grand_parent: Weapons
 ---

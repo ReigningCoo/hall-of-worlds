@@ -2,9 +2,6 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::blade::Family;
-use crate::ranged;
-
 /// A kind of item. Saved by name, so new ones can go anywhere in the list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ItemKind {
@@ -62,6 +59,16 @@ pub enum ItemKind {
     Bevor,
     /// A boomerang (`shared::ranged`): its form says the rest.
     Boomerang,
+    // Blunt weapons (`shared::blunt`), each rolled with a form.
+    Club,
+    Mace,
+    Hammer,
+    Flail,
+    ChainWeapon,
+    Staff,
+    FightingStick,
+    Whip,
+    Knuckles,
     // Ranged weapons (`shared::ranged`), each rolled with a form; thrown
     // blades (javelins, throwing knives and axes) are blades.
     Bow,
@@ -243,50 +250,4 @@ pub enum ItemKind {
     /// A recipe scroll (`shared::recipe`): its form says which craft and
     /// dish; read into the recipe book, which uses it up.
     Recipe,
-}
-
-impl ItemKind {
-    /// Whether it can be made at other sizes: what is worn, gems, blades and
-    /// ranged weapons. Everything
-    /// else is always `Medium`, whoever carries it.
-    pub const fn comes_in_sizes(self) -> bool {
-        self.def().wear.is_some()
-            || matches!(self, Self::Gem)
-            || self.blade_family().is_some()
-            || self.ranged_family().is_some()
-    }
-
-    /// The family of weapon this makes, for those rolled as blades.
-    pub const fn blade_family(self) -> Option<Family> {
-        match self {
-            Self::Knife => Some(Family::Knife),
-            Self::Dagger => Some(Family::Dagger),
-            Self::ShortSword => Some(Family::ShortSword),
-            Self::Sword => Some(Family::Sword),
-            Self::Longsword => Some(Family::LongSword),
-            Self::Axe => Some(Family::Axe),
-            Self::Spear => Some(Family::Spear),
-            Self::Polearm => Some(Family::Polearm),
-            _ => None,
-        }
-    }
-
-    /// The family of ranged weapon this makes (`shared::ranged`).
-    pub const fn ranged_family(self) -> Option<ranged::Family> {
-        use ranged::Family as F;
-        Some(match self {
-            Self::Bow => F::Bow,
-            Self::Crossbow => F::Crossbow,
-            Self::Sling => F::Sling,
-            Self::ThrowingDart => F::Dart,
-            Self::ThrowingClub => F::Club,
-            Self::Boomerang => F::Boomerang,
-            Self::Bolas => F::Bolas,
-            Self::ThrowingNet => F::Net,
-            Self::Lasso => F::Lasso,
-            Self::Blowgun => F::Blowgun,
-            Self::SpearThrower => F::SpearThrower,
-            _ => return None,
-        })
-    }
 }

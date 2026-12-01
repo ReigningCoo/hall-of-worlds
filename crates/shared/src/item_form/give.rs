@@ -1,11 +1,11 @@
-//! Giving a new item its form: `give_form`, and blades rolled to a request.
+//! Giving a new item its form: `give_form`, and weapons rolled to a request.
 
-use crate::blade::{self};
 use crate::creature::Size;
 use crate::id::Id;
 use crate::item::{Item, Made};
 use crate::item_form::{ItemForm, Limits, RollRequest, give_form_to};
 use crate::rng::Seed;
+use crate::{blade, blunt};
 
 /// Gives a new item its form, for kinds that have one, going by its quality. `size`
 /// is what it must be, such as a mob's own; without one, it is rolled. Only the server
@@ -38,18 +38,29 @@ pub fn give_blade_within(item: &mut Item, limits: &Limits) -> bool {
     rolled.map(|rolled| set_blade(item, rolled)).is_some()
 }
 
-/// Makes a new item into a specific weapon at any size, keeping its name: only for when
-/// that is asked for, as a commission from a shop or an ability might. `false` if there
-/// is no such weapon, or it can't keep to the limits.
+/// Makes a new item into a specific weapon, a blade or a blunt one, at any size,
+/// keeping its name: only for when that is asked for, as a commission from a shop
+/// or an ability might. `false` if there is no such weapon, or it can't keep to
+/// the limits.
 pub fn give_commission(item: &mut Item, name: &str, size: Size, limits: &Limits) -> bool {
     let mut rng = item.id.seed().derive("item form").rng();
     let quality = item.quality.unwrap_or_default();
-    let rolled = blade::commission_blade(&mut rng, name, quality, size, limits);
-    rolled.map(|rolled| set_blade(item, rolled)).is_some()
+    if let Some(rolled) = blade::commission_blade(&mut rng, name, quality, size, limits) {
+        set_blade(item, rolled);
+        return true;
+    }
+    let rolled = blunt::commission_blunt(&mut rng, name, quality, size, limits);
+    rolled.map(|rolled| set_blunt(item, rolled)).is_some()
 }
 
 pub(super) fn set_blade(item: &mut Item, rolled: blade::Rolled) {
     item.kind = rolled.form.family.kind();
     item.made = Made::for_body(item.kind, rolled.size, item.made.fingers, item.made.magical);
     item.form = Some(ItemForm::Blade(Box::new(rolled.form)));
+}
+
+pub(super) fn set_blunt(item: &mut Item, rolled: blunt::Rolled) {
+    item.kind = rolled.form.family.kind();
+    item.made = Made::for_body(item.kind, rolled.size, item.made.fingers, item.made.magical);
+    item.form = Some(ItemForm::Blunt(Box::new(rolled.form)));
 }

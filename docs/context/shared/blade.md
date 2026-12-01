@@ -25,7 +25,7 @@ Weapons made of a handle with a blade or head on it, from knives to polearms: wh
 
 ## Used by
 
-- `item`, `item_form`, `skill`; `xtask wiki` (the weapons' wiki pages); `server` (`entities`, for mobs' gear); client `item_art` (models) and `debug_menu` (Item Pictures).
+- `item`, `item_form` (`give_weapon.rs`), `skill`, `blunt` (`Hands`); `xtask wiki` (the weapons' wiki pages); `server` (`entities`, for mobs' gear); client `item_art` (models) and `debug_menu` (Item Pictures).
 
 ## Notes
 
@@ -40,4 +40,5 @@ Weapons made of a handle with a blade or head on it, from knives to polearms: wh
 - Saved swords from before this have no form and stay as they were.
 - Changes from the reviewed tables, to fit the grids: a pilum's head is short, with its long iron shank counted in the handle; a kris stops at 60 cm; a greatsword's handle stops at 40 cm. `Great Axe`, `Short Spear` and `Stabbing Spear` are added as generic names for their cells.
 - The Angon (a barbed head up to 52 cm on a short shaft) was added after the Pilum for the ranged weapons plan; blades made to be thrown are told by `ranged::thrown_blade`.
+- Bladed forms of blunt weapons are blade rows (blunt weapons plan PR 1, `research-blunt-weapons.md`): the Macuahuitl (a sword: wood edged with obsidian, its materials rolled as any blade's for now), the Kusarigama (an axe row, its chain and weight not yet modelled), the Gunstock War Club and Sagaris (axes; their blunt forms are `shared::blunt` rows of the same names) and the Vajra-mushti (a knife).
 - Where it all came from: `docs/context/research-bladed-weapons.md`.

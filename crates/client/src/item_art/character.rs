@@ -157,7 +157,9 @@ fn piece_look(worn: &WornLook) -> Option<Look> {
             },
             quality,
         },
-        ItemForm::Gem(_)
+        // Blunt weapons get models in blunt weapons plan PR 5.
+        ItemForm::Blunt(_)
+        | ItemForm::Gem(_)
         | ItemForm::Ring(_)
         | ItemForm::Ammo(_)
         | ItemForm::Key(_)

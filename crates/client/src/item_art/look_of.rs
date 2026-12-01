@@ -103,6 +103,8 @@ pub fn look_of(item: &Item) -> Option<Look> {
     let quality = item.quality;
     match item.form.as_ref()? {
         ItemForm::Blade(form) => Some(super::looks::blade_look(item, form)),
+        // The kind's placeholder until blunt weapons plan PR 5's models.
+        ItemForm::Blunt(_) => None,
         ItemForm::Ranged(form) => Some(Look::Ranged {
             ranged: super::ranged::ranged_look(item, form),
             quality,
