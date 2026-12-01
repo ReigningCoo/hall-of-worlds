@@ -21,7 +21,7 @@ fn is_garrick(mob: &Mob) -> bool {
     let title = mob.title.as_ref().expect("named");
     title.occupation == Occupation::Innkeeper
         && title.person.given == "Garrick"
-        && title.person.family.as_deref() == Some("Miller")
+        && title.person.family.as_deref() == Some("Tailor")
         && mob.kind == shared::creature::CreatureKind::Human
         && mob.gender == shared::gender::Gender::Male
         && mob.appearance.hair(mob.kind).beard != shared::body::Beard::None

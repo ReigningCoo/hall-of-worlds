@@ -21,7 +21,7 @@ pub enum Occupation {
     Barkeep,
     Waiter,
     Cleaner,
-    /// Garrick Miller, The Way Inn's innkeeper (inn folk plan PR 4).
+    /// Garrick Tailor, The Way Inn's innkeeper (inn folk plan PR 4).
     Innkeeper,
 }
 

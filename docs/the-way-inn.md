@@ -14,7 +14,7 @@ Nobody remembers the inn being built. It has always been here, somewhere off the
 
 ## Starting here
 
-A new character wakes in their own room upstairs. Garrick Miller, the innkeeper, comes in to welcome them and tells them about the inn; once they have heard him out, he heads back downstairs. The inn's door opens onto the Hall of Worlds: a marble walkway hanging in a void, with a gate to a different world every few steps along both sides. The first time you leave, you come out somewhere along the Hall, a place of its own for each character.
+A new character wakes in their own room upstairs. Garrick Tailor, the innkeeper, comes in to welcome them and tells them about the inn; once they have heard him out, he heads back downstairs. The inn's door opens onto the Hall of Worlds: a marble walkway hanging in a void, with a gate to a different world every few steps along both sides. The first time you leave, you come out somewhere along the Hall, a place of its own for each character.
 
 ## Finding it again
 
@@ -37,6 +37,6 @@ The inn is never empty:
 
 - **Patrons** of every people sit (for now, stand) at the tables and talk, move between tables, come and go through the entrance, and now and then head upstairs.
 - **Staff** in uniform, each with a name: cooks at the kitchen's hearths, bar staff behind the counter, waiters carrying orders between the tables, the kitchen and the bar, and cleaners clearing up crumbs, spills and anything left lying.
-- **Garrick Miller**, the innkeeper: a bearded man in plain but finely made clothes, who walks the main room, stops his staff for a word and sometimes chats with the patrons.
+- **Garrick Tailor**, the innkeeper: a bearded man in plain but finely made clothes, who walks the main room, stops his staff for a word and sometimes chats with the patrons.
 
 Point at any of them to see their name. You can't talk to them or trade with them yet.

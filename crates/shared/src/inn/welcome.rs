@@ -1,6 +1,6 @@
 //! Where a new character starts (inn folk plan PR 4): in their own tier-1
 //! room upstairs (`own_rooms`), on the free cell furthest from its door,
-//! with Garrick Miller, the innkeeper, coming in just inside the door to
+//! with Garrick Tailor, the innkeeper, coming in just inside the door to
 //! welcome them.
 
 use super::{OPEN_TIER, UPSTAIRS, level, own_rooms};

@@ -23,7 +23,14 @@ impl Mob {
     /// their own id, `foes.rs`).
     pub(super) fn feeling_from(&self, who: Option<&CharacterId>, start: Feeling) -> Feeling {
         if self.peaceful() {
-            return Feeling::Friendly;
+            // The inn's patrons are strangers minding their own drink, shown
+            // blue; its staff, Garrick and anyone escorted are friends, green.
+            let patron = self.inn.is_some_and(|role| role.is_patron());
+            return if patron {
+                Feeling::Neutral
+            } else {
+                Feeling::Friendly
+            };
         }
         let feeling = who.map_or(start, |who| self.memory.standing(who, start));
         // A Calm leaves it unfriendly to nobody (magic plan PR 13).

@@ -16,6 +16,11 @@ pub struct Other {
     pub never_trades: bool,
 }
 
+/// What a named mob does (`EntityLook::title`'s occupation): the inn's
+/// staff and its innkeeper. Kept beside `Other` for those who have one.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Occupied(pub shared::mob::Occupation);
+
 /// The Character panel's Abilities page, which `abilities` fills in.
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct AbilitiesPage;

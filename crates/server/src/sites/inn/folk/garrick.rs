@@ -1,4 +1,4 @@
-//! Garrick Miller, The Way Inn's innkeeper (inn folk plan PR 4): a bearded
+//! Garrick Tailor, The Way Inn's innkeeper (inn folk plan PR 4): a bearded
 //! human man in plain clothes of Legendary quality, the same in every
 //! instance and in every new character's room (owner, 2026-11-30). Each
 //! instance has its own, wandering the ground floor (`keeper.rs`); a new
@@ -52,7 +52,7 @@ pub(crate) fn garrick(world: &ServerWorld, at: (i64, i64)) -> Mob {
             kind,
             gender: Gender::Male,
             given: "Garrick".into(),
-            family: Some("Miller".into()),
+            family: Some("Tailor".into()),
         },
         occupation: Occupation::Innkeeper,
     });
