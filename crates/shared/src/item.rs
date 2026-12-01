@@ -37,6 +37,7 @@ mod quest_items;
 mod ranged_def;
 mod refused;
 mod saved;
+mod saved_club;
 mod secrets;
 mod set_def;
 mod shape;

@@ -1,9 +1,11 @@
 //! What a creature shoots or throws with (ranged weapons plan PR 4): a ranged
-//! weapon held, or a blade made to be thrown (`thrown_blade`). Ranged Attack
+//! weapon held, a blade made to be thrown (`thrown_blade`), or a club made to
+//! be thrown (`thrown_blunt`, blunt weapons plan PR 4). Ranged Attack
 //! is learned on first holding one, and works with whichever is held.
 
-use super::{Family, RangedForm, thrown_blade};
+use super::{Family, RangedForm, thrown_blade, thrown_blunt};
 use crate::blade::BladeForm;
+use crate::blunt::BluntForm;
 use crate::creature::Location;
 use crate::item::{Inventory, Item, Quality};
 use crate::item_form::ItemForm;
@@ -16,6 +18,9 @@ pub enum Launcher<'a> {
     Ranged(&'a RangedForm),
     /// A javelin, throwing knife or throwing axe: thrown itself.
     Blade(&'a BladeForm),
+    /// A knobkerrie, rungu, waddy or throwing club, thrown itself; an aklys
+    /// or rope dart thrown on its cord and pulled back. Swung with Attack too.
+    Blunt(&'a BluntForm),
 }
 
 /// A held item Ranged Attack can use, with what it is.
@@ -31,16 +36,17 @@ impl<'a> HeldLauncher<'a> {
         let launcher = match &item.form {
             Some(ItemForm::Ranged(form)) => Launcher::Ranged(form),
             Some(ItemForm::Blade(blade)) if thrown_blade(blade).is_some() => Launcher::Blade(blade),
+            Some(ItemForm::Blunt(blunt)) if thrown_blunt(blunt).is_some() => Launcher::Blunt(blunt),
             _ => return None,
         };
         Some(Self { item, launcher })
     }
 
-    /// The ranged weapon's form, if it is one (not a thrown blade).
+    /// The ranged weapon's form, if it is one (not a thrown blade or club).
     pub fn ranged(&self) -> Option<&'a RangedForm> {
         match self.launcher {
             Launcher::Ranged(form) => Some(form),
-            Launcher::Blade(_) => None,
+            Launcher::Blade(_) | Launcher::Blunt(_) => None,
         }
     }
 
@@ -55,12 +61,18 @@ impl<'a> HeldLauncher<'a> {
         match self.launcher {
             Launcher::Ranged(form) => form.skill(),
             Launcher::Blade(blade) => thrown_blade(blade).and_then(SkillId::find),
+            Launcher::Blunt(blunt) => thrown_blunt(blunt).and_then(SkillId::find),
         }
     }
 
-    /// Its family, for timing and accuracy: a thrown blade counts as a dart.
+    /// Its family, for timing and accuracy: a thrown blade counts as a dart,
+    /// a thrown blunt weapon as a club.
     pub fn family(&self) -> Family {
-        self.ranged().map_or(Family::Dart, RangedForm::family)
+        match self.launcher {
+            Launcher::Ranged(form) => form.family(),
+            Launcher::Blade(_) => Family::Dart,
+            Launcher::Blunt(_) => Family::Club,
+        }
     }
 
     pub fn quality(&self) -> Quality {

@@ -1,8 +1,9 @@
-//! Which skill a ranged weapon is shot or thrown by, and which blades are
-//! made to be thrown.
+//! Which skill a ranged weapon is shot or thrown by, and which blades and
+//! blunt weapons are made to be thrown.
 
 use super::{Design, Family, Profile, RangedForm};
 use crate::blade::BladeForm;
+use crate::blunt::BluntForm;
 use crate::skill::SkillId;
 
 /// A bow this long or longer is a longbow to the skill tree.
@@ -51,6 +52,19 @@ pub fn thrown_blade(blade: &BladeForm) -> Option<&'static str> {
         "Throwing Knife" => "combat/ranged/thrown/knife",
         "Throwing Axe" | "Francisca" | "Tomahawk" => "combat/ranged/thrown/axe",
         "Javelin" | "Pilum" | "Angon" | "Harpoon" | "Assegai" => "combat/ranged/thrown/javelin",
+        _ => return None,
+    })
+}
+
+/// The thrown skill a blunt weapon is made to be thrown by, if it is (blunt
+/// weapons plan PR 4, owner 2026-12-01: one item, swung with Attack and
+/// thrown with Ranged Attack): the knobkerrie, rungu, waddy and throwing club
+/// by the club skill, as when they were ranged weapons; the aklys on its strap
+/// too; the rope dart, on its cord, as a dart.
+pub fn thrown_blunt(blunt: &BluntForm) -> Option<&'static str> {
+    Some(match blunt.name() {
+        "Knobkerrie" | "Rungu" | "Waddy" | "Throwing Club" | "Aklys" => "combat/ranged/thrown/club",
+        "Rope Dart" => "combat/ranged/thrown/dart",
         _ => return None,
     })
 }

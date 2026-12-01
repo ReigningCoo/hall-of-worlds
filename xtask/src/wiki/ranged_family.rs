@@ -57,9 +57,9 @@ pub(super) const FAMILIES: [FamilyPage; 11] = [
     ),
     page(
         Family::Club,
-        "Throwing clubs",
-        "throwing-clubs",
-        "Clubs and sticks of hard wood, thrown at game or foes.",
+        "Throwing sticks",
+        "throwing-sticks",
+        "Flat or curved sticks of hard wood or iron, thrown at game or foes. Throwing clubs such as the knobkerrie are clubs, swung or thrown.",
     ),
     page(
         Family::Boomerang,

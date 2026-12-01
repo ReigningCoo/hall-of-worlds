@@ -16,7 +16,7 @@ impl ItemKind {
             Self::Crossbow => plain("Crossbow", 3000, Shape::rectangle(2, 4)),
             Self::Sling => plain("Sling", 50, Shape::rectangle(1, 1)),
             Self::ThrowingDart => plain("Throwing Dart", 150, Shape::rectangle(1, 2)),
-            Self::ThrowingClub => plain("Throwing Club", 500, Shape::rectangle(1, 3)),
+            Self::ThrowingClub => plain("Throwing Stick", 500, Shape::rectangle(1, 3)),
             Self::Bolas => plain("Bolas", 450, Shape::rectangle(2, 1)),
             Self::ThrowingNet => plain("Throwing Net", 2500, Shape::rectangle(2, 2)),
             Self::Lasso => plain("Lasso", 1200, Shape::rectangle(2, 2)),

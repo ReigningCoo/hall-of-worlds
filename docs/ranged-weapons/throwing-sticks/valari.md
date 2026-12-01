@@ -1,7 +1,7 @@
 ---
 title: Valari
-nav_order: 4
-parent: Throwing clubs
+nav_order: 2
+parent: Throwing sticks
 grand_parent: Ranged weapons
 ---
 
@@ -11,7 +11,7 @@ grand_parent: Ranged weapons
 
 ![Valari]({{ '/assets/ranged-weapons/valari.png' | relative_url }})
 
-A crescent-shaped throwing club from southern India, of wood or iron. One of the [throwing clubs](./). No two are quite alike: this is what one usually is.
+A crescent-shaped throwing stick from southern India, of wood or iron. One of the [throwing sticks](./). No two are quite alike: this is what one usually is.
 
 | | |
 | - | - |

@@ -1,6 +1,6 @@
 # shared: blunt
 
-Blunt and flexible weapons (blunt weapons plan PR 1, `docs/context/blunt-weapons.md`): clubs, maces, hammers (with the blunt polearms and hammers as tools), flails, chain and cord weapons, staves, short sticks, whips and knuckledusters, as items. What one is like, rolling one, what it is called, weighs, takes up in a grid, how loud it is and how its harm divides. Only fully blunt weapons (and whips) are here: a rigid head cutting more than 10% is a blade (`shared::blade`). Combat takes them up through `combat::Weapon::of` and `Split::of_blunt` (PR 2: `combat.md`); throwing (PR 4), models (PR 5), shops and mobs (PR 6), noise (PR 7), ensnaring (PR 8) and hidden parts in play (PR 9) come later.
+Blunt and flexible weapons (blunt weapons plan PR 1, `docs/context/blunt-weapons.md`): clubs, maces, hammers (with the blunt polearms and hammers as tools), flails, chain and cord weapons, staves, short sticks, whips and knuckledusters, as items. What one is like, rolling one, what it is called, weighs, takes up in a grid, how loud it is and how its harm divides. Only fully blunt weapons (and whips) are here: a rigid head cutting more than 10% is a blade (`shared::blade`). Combat takes them up through `combat::Weapon::of` and `Split::of_blunt` (PR 2: `combat.md`); throwing (PR 4, built: `ranged::thrown_blunt`, `Launcher::Blunt`), models (PR 5), shops and mobs (PR 6), noise (PR 7), ensnaring (PR 8) and hidden parts in play (PR 9) come later.
 
 ## Files
 
@@ -24,7 +24,7 @@ Blunt and flexible weapons (blunt weapons plan PR 1, `docs/context/blunt-weapons
 
 ## Used by
 
-- `item` (`ItemKind::blunt_family`, `blunt_def.rs`), `item_form` (`ItemForm::Blunt`, `give_weapon.rs`, `choices`, `fields`), `combat` (`Weapon::of_blunt`, `Split::of_blunt`, `WeaponType`), `skill` (`weapon_names`), `wear` (`two_handed`), `coating` (`shares` by `Split::of_blunt`), `value` (the head's material); client `item_art` (placeholders until PR 5).
+- `item` (`ItemKind::blunt_family`, `blunt_def.rs`), `item_form` (`ItemForm::Blunt`, `give_weapon.rs`, `choices`, `fields`), `combat` (`Weapon::of_blunt`, `Split::of_blunt`, `WeaponType`), `skill` (`weapon_names`), `wear` (`two_handed`), `coating` (`shares` by `Split::of_blunt`), `value` (the head's material), `ranged` (`thrown_blunt`, `Launcher::Blunt`, `line_units`), `item/saved_club.rs` (`give_commission`); client `item_art` (placeholders until PR 5).
 
 ## Notes
 
@@ -34,5 +34,5 @@ Blunt and flexible weapons (blunt weapons plan PR 1, `docs/context/blunt-weapons
 - Weights: head length × girth × the head material's density (× tails on joins, cords and lashes), the haft as a cylinder, plus fixed grams for spikes, tops, backs, joins and fittings. First guesses calibrated to museum pieces; `weights_match_the_museum_pieces` keeps a few in range, and the ignored `print_weights` lists every name's.
 - Shares (the research's proposed splits): rigid heads never over `MOST_RIGID_CUT`; lashes may cut (one tail 400, rawhide 300, many or barbed tails 600). Spikes add 200 stab (250 on a weight), a top spike 100 or 200, a beak, spike or pick behind 400 (a quarter of that behind a pick), at most 900 in all.
 - Tools (hammer, mallet, sledgehammer, pickaxe, splitting maul, crowbar, shovel, threshing flail) are rows of the family they fight like; the shovel is a Staff row with a head on top. Hidden parts: the makila's spike and the jitte's blade always, the walking stick's blade and the chigiriki's chain sometimes.
-- The knobkerrie, rungu and throwing club are also `shared::ranged` designs until PR 4 moves them here. The gunstock war club's, sagaris's and vajra-mushti's bladed forms, the macuahuitl and the kusarigama are blade rows; the gunstock war club and sagaris share their names with their blunt rows (`give_commission` finds the blade first).
+- The knobkerrie, rungu, waddy, throwing club and aklys are thrown too (Ranged Attack, `ranged::thrown_blunt`), the aklys and rope dart on their cords, pulled back (`ranged::line_units`); they were `shared::ranged` designs until PR 4, and saved ones load as these rows (`item/saved_club.rs`). The gunstock war club's, sagaris's and vajra-mushti's bladed forms, the macuahuitl and the kusarigama are blade rows; the gunstock war club and sagaris share their names with their blunt rows (`give_commission` finds the blade first).
 - Where it all came from: `docs/context/research-blunt-weapons.md`.

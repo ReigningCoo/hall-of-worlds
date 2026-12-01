@@ -17,10 +17,23 @@ fn design(design: Design) -> Item {
     item
 }
 
+/// A blunt weapon made by name (a knobkerrie, an aklys), as a commission.
+fn blunt(name: &str) -> Item {
+    let mut item = Item::new(Id::for_test(10), crate::item::ItemKind::Club);
+    let limits = crate::item_form::Limits::NONE;
+    assert!(crate::item_form::give_commission(
+        &mut item,
+        name,
+        Size::Medium,
+        &limits
+    ));
+    item
+}
+
 #[test]
 fn boomerangs_return_and_lines_reach() {
     assert!(returns(&design(Design::Boomerang)));
-    assert!(!returns(&design(Design::Knobkerrie)));
+    assert!(!returns(&blunt("Knobkerrie")));
     let net = design(Design::ThrowingNet);
     assert_eq!(line_units(&net), Some(NET_LINE_MM / 8));
     let lasso = design(Design::Lasso);
@@ -29,6 +42,13 @@ fn boomerangs_return_and_lines_reach() {
     };
     assert_eq!(line_units(&lasso), Some(u64::from(form.length) / 8));
     assert_eq!(line_units(&design(Design::Bolas)), None);
+    assert_eq!(line_units(&blunt("Aklys")), Some(AKLYS_LINE_MM / 8));
+    let rope_dart = blunt("Rope Dart");
+    let Some(ItemForm::Blunt(form)) = &rope_dart.form else {
+        panic!("a rope dart");
+    };
+    assert_eq!(line_units(&rope_dart), Some(u64::from(form.handle) / 8));
+    assert_eq!(line_units(&blunt("Knobkerrie")), None);
     assert_eq!(Entangler::of(&net), Some(Entangler::Net));
     assert_eq!(Entangler::of(&design(Design::Boomerang)), None);
 }

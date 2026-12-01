@@ -47,12 +47,18 @@ pub enum Design {
     Shuriken,
     Chakram,
     ThrowingIron,
-    // Clubs.
+    // Throwing sticks.
     ThrowingStick,
+    /// Old saves only: these four are blunt clubs now (blunt weapons plan
+    /// PR 4), and have no row. An item saved as one loads as the blunt club of
+    /// its name (`item/saved.rs`), so nothing else ever sees them.
     ThrowingClub,
     Kylie,
+    /// Old saves only (see `ThrowingClub`).
     Knobkerrie,
+    /// Old saves only (see `ThrowingClub`).
     Rungu,
+    /// Old saves only (see `ThrowingClub`).
     Waddy,
     Valari,
     // The rest.
