@@ -1,6 +1,6 @@
 ---
 title: Throwing Axe
-nav_order: 7
+nav_order: 10
 parent: Axes
 grand_parent: Weapons
 ---

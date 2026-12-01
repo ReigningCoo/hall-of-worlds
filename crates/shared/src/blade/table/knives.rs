@@ -1,8 +1,8 @@
 //! Knives: rows of the blade table.
 
 use super::{
-    BLANK, BladeShape, BladeWidth, COMMON, DOUBLE, Family, GENERIC, Guard, INWARD, ONE, Point,
-    Pommel, RARE, Row, SINGLE, SLIGHT, STRAIGHT,
+    BLANK, BladeShape, BladeWidth, COMMON, DOUBLE, Edges, Family, GENERIC, Guard, HandleShape,
+    INWARD, ONE, Point, Pommel, RARE, Row, SINGLE, SLIGHT, STRAIGHT,
 };
 
 /// Knives, in the order they are rolled from.
@@ -123,6 +123,21 @@ pub(super) const KNIVES: &[Row] = &[
         curve: STRAIGHT,
         shape: &[BladeShape::Tapered],
         guard: &[Guard::Cross],
+        ..BLANK
+    },
+    // The vajra-mushti's war form, bladed over the knuckles (blunt weapons
+    // research, owner 2026-12-01): held in the fist.
+    Row {
+        name: "Vajra-mushti",
+        family: Family::Knife,
+        weight: RARE,
+        blade: (50, 90),
+        handle: (80, 110),
+        edges: &[Edges::PointOnly],
+        guard: &[Guard::None],
+        pommel: &[Pommel::None],
+        handle_shape: &[HandleShape::Angled],
+        hands: ONE,
         ..BLANK
     },
 ];

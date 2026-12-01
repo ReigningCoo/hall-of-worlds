@@ -18,7 +18,7 @@ A weapon of this family that matches none of the named ones below goes by a plai
 
 | Name | Blade | Handle |
 | ---- | ----- | ------ |
-| Knife or Dagger | 8 to 35 cm | 8 to 20 cm |
+| Knife or Dagger | 5 to 35 cm | 8 to 20 cm |
 | Short Sword | 35 to 60 cm | 10 to 20 cm |
 | Sword | 60 to 91 cm | 10 to 20 cm |
 
@@ -37,3 +37,4 @@ Each has its own page. Lengths are those it can be made in.
 | [Parang](parang) | 25 to 91 cm | 10 to 15 cm | A chopping knife whose broad blade widens towards the tip. |
 | [Seax](seax) | 8 to 75 cm | 10 to 20 cm | A straight, single-edged knife with a clipped point, from short to nearly sword length. |
 | [Throwing Knife](throwing-knife) | 15 to 30 cm | 8 to 12 cm | A plain, balanced blade with two edges and hardly a handle, made to be thrown. |
+| [Vajra-mushti](vajra-mushti) | 5 to 9 cm | 8 to 11 cm | Short points over the knuckles, held in the fist: the war form of an Indian knuckleduster. |

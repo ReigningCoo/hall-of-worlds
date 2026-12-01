@@ -1,6 +1,6 @@
 ---
 title: Spatha
-nav_order: 13
+nav_order: 14
 parent: Swords
 grand_parent: Weapons
 ---

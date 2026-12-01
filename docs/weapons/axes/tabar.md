@@ -1,6 +1,6 @@
 ---
 title: Tabar
-nav_order: 6
+nav_order: 9
 parent: Axes
 grand_parent: Weapons
 ---

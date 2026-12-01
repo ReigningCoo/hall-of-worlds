@@ -1,17 +1,16 @@
 //! Giving a new item its form as asked for: `give_form_to`, which every other way of
 //! giving a form comes down to.
 
+use super::ItemForm;
 use super::armour::Piece;
 use super::armour_ask::armour_form_to;
 use super::gem::{GemAsk, GemForm, roll_gem};
-use super::give::set_blade;
+use super::give_weapon::{blade_form_to, blunt_form_to};
 use super::necklace_ask::NecklaceAsk;
 use super::necklace_roll::roll_necklace;
-use super::request::{Field, Refused, RollRequest, keep_only};
+use super::request::{Field, Refused, RollRequest};
 use super::ring_ask::RingAsk;
 use super::ring_roll::{roll_ring, roll_ring_size};
-use super::{ItemForm, Limits};
-use crate::blade;
 use crate::creature::Size;
 use crate::id::Id;
 use crate::item::{Item, ItemKind, Made, MadeAt, Quality};
@@ -192,30 +191,18 @@ pub fn give_form_to(
             let necklace = roll_necklace(&mut rng, quality, size, ask, &mut new_gem);
             (ItemForm::Necklace(Box::new(necklace)), size)
         }
+        // Blades and blunt weapons, which limits may turn into another
+        // family's kind (`give_weapon.rs`).
         kind => {
-            let Some(family) = kind.blade_family() else {
-                return Ok(());
+            let done = match (kind.blunt_family(), kind.blade_family()) {
+                (Some(family), _) => blunt_form_to(item, family, size, &mut rng, quality, request)?,
+                (_, Some(family)) => blade_form_to(item, family, size, &mut rng, quality, request)?,
+                _ => None,
             };
-            if !keep_only(&mut blade::blade_metals(quality), request.material) {
-                return Err(Refused(Field::Material));
+            match done {
+                Some(done) => done,
+                None => return Ok(()),
             }
-            let limits = Limits {
-                metal: request.material,
-                ..request.limits.unwrap_or(Limits::NONE)
-            };
-            if request.limits.is_some() {
-                let limits = Limits {
-                    wielder: limits.wielder.or(size),
-                    ..limits
-                };
-                let rolled = blade::roll_blade_within(&mut rng, family, quality, &limits);
-                set_blade(item, rolled.ok_or(Refused(Field::Limits))?);
-                return Ok(());
-            }
-            let size = size.unwrap_or(Size::Medium);
-            let blade = blade::roll_blade_at_within(&mut rng, family, quality, size, &limits)
-                .ok_or(Refused(Field::Material))?;
-            (ItemForm::Blade(Box::new(blade)), size)
         }
     };
     let size = size.unwrap_or(rolled_size);

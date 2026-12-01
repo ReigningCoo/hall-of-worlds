@@ -110,6 +110,11 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
                 ..Choices::default()
             }
         }
+        // What any of the family's heads may be made of (`shared::blunt`).
+        _ if let Some(family) = kind.blunt_family() => Choices {
+            materials: crate::blunt::head_materials(family),
+            ..Choices::default()
+        },
         // What any of the family's designs' main parts are made of.
         _ if let Some(family) = kind.ranged_family() => Choices {
             materials: crate::ranged::main_materials(family),

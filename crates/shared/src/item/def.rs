@@ -77,6 +77,7 @@ impl ItemKind {
                     .worn(wear(Outer, &[Head, Neck], (0, 0), false)),
                 // Bows to spear-throwers, and boomerangs: in `ranged_def.rs`.
                 _ if self.ranged_family().is_some() => self.ranged_def(),
+                _ if self.blunt_family().is_some() => self.blunt_def(), // `blunt_def.rs`
                 // Ammunition, its holders and spanning tools: in `ammo_def.rs`.
                 _ if self.is_ammo_gear() => self.ammo_def(),
                 // Cloth over barding, to below the knees, which doesn't count as the legs.
@@ -283,6 +284,7 @@ impl ItemKind {
             | Self::Polearm
             | Self::ShortSword
             | Self::Spear => 200,
+            _ if self.blunt_family().is_some() => 150,
             Self::Sling | Self::Lasso | Self::Bolas | Self::ThrowingClub => 75,
             Self::Boomerang | Self::ThrowingDart | Self::SpearThrower | Self::Blowgun => 100,
             Self::ThrowingNet => 150,

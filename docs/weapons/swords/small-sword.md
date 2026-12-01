@@ -1,6 +1,6 @@
 ---
 title: Small Sword
-nav_order: 12
+nav_order: 13
 parent: Swords
 grand_parent: Weapons
 ---

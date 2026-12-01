@@ -1,0 +1,36 @@
+# Blunt weapons: plan
+
+The owner's plan for blunt weapons (2026-12-01), from the reviewed research (`research-blunt-weapons.md`): a `shared::blunt` module beside `blade` and `ranged`, holding only fully blunt weapons (a rigid head over 10% cut goes in `blade`; whips stay blunt whatever their split). It fills the skill tree's empty Club, Mace, Hammer, Flail, Staff and Whip branches.
+
+## Families (one `blunt::Family` and one `ItemKind` each)
+
+| Family | Kind | Skill | What | Tools as rows |
+| --- | --- | --- | --- | --- |
+| Club | Club | melee/club | Clubs, truncheon, shillelagh, kanabō, knobkerrie, rungu, waddy, patu, throwing club, blackjack, cosh, sap | Crowbar |
+| Mace | Mace | melee/mace | Flanged, morning star, gada, pernach, bulawa, goedendag, plançon, aklys | |
+| Hammer | Hammer | melee/hammer | War hammer, horseman's pick, obuch, sagaris, maul, ōtsuchi, Lucerne hammer, bec de corbin | Hammer, mallet, sledgehammer, pickaxe, splitting maul |
+| Flail | Flail | melee/flail | Flail, military flail, kisten, nunchaku, two- and three-section staves, chigiriki | Threshing flail |
+| Chain | ChainWeapon | melee/chain (new) | Meteor hammer, rope dart, kusari-fundo, surujin, slungshot | |
+| Staff | Staff | melee/staff | Quarterstaff, bō, jō, hanbō, gun, lathi, makila, walking stick, singlestick, naboot, eku | Shovel |
+| Stick | FightingStick | melee/stick (new) | Baston, tonfa, jitte, sai, tanbō, tekkan, war fan, yawara, kubotan | |
+| Whip | Whip | melee/whip | Whip, bullwhip, stockwhip, sjambok, knout, nagaika, scourge, cat o' nine tails, chain whip, riding crop, quirt | |
+| Fist | Knuckles | unarmed/<kind> | Brass knuckles, cestus, tekkō, vajra-mushti | |
+
+Moved to `blade` as rows: the macuahuitl (a sword), the kusarigama, the gunstock war club's bladed form and the sagaris's axe form (axes), the vajra-mushti's war form (a knife).
+
+## PRs
+
+1. **`shared::blunt` and the items** (built): the module, nine kinds, `ItemForm::Blunt`, Give Item, the bladed rows; placeholder pictures.
+2. **Combat**: `Weapon` by weapon type (blade or blunt family), `Split::of_blunt` from `BluntForm::shares`, the skill tree's blunt leaves (Chain and Stick added, `skill/old.rs` mappings), two-handed in `wear.rs`, coatable when it stabs, value's main material, whips reaching their lash plus reach (at most 3 m), `cargo xtask fight` with a mace and a staff.
+3. **Knuckledusters** (after 2): held on the hand, the Unarmed skill, adding harm and their split to the punch.
+4. **Throwing clubs move from `ranged`** (after 2): one item swung and thrown, the aklys and rope dart on their cords, saved throwing clubs loading as blunt clubs.
+5. **Models** (after 1): `item_art`'s blunt models by build, held on creature models.
+6. **Gear and shops** (after 2): shops' maces, hammers, clubs, staves and tools; mobs' gear; quest prizes.
+7. **Quiet and loud blows** (after 2): `BluntForm::loudness` given to `Noise`.
+8. **Chains and whips ensnaring** (after 2): through `ranged::entangle`.
+9. **Hidden parts** (after 2): past 25% weapon skill, aim's weakest place, a first-time `Critical::Hidden`.
+10. **Wiki** (after 5): a page per family and named weapon.
+
+## Defaults used (open questions)
+
+Hidden parts' minimum skill 25%; the cestus held like the other knuckledusters; chain weapons with no handle on their own Chain skill; tools as rows of the family they fight like.

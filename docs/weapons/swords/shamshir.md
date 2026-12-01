@@ -1,6 +1,6 @@
 ---
 title: Shamshir
-nav_order: 11
+nav_order: 12
 parent: Swords
 grand_parent: Weapons
 ---
