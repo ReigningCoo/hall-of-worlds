@@ -5,7 +5,7 @@ use shared::creature::CreatureKind;
 use shared::dungeon::line_is_clear;
 use shared::id::Id;
 use shared::item::{Inventory, ItemKind, MadeAt, Quality, StackLimits, coin_items};
-use shared::item_form::give_blade_within;
+use shared::item_form::{give_blade_within, give_blunt_within};
 use shared::mob::{GIVE_REACH, Habitat};
 use shared::produce::{Source, suit_to_place};
 use shared::protocol::CharacterId;
@@ -19,7 +19,7 @@ use crate::storage::{MobRecord, SiteId};
 
 /// A new mob's belongings: it wears what it can, and keeps the rest in its
 /// inventory while there is room, its money last as the fewest coins. Only what is
-/// worn or a blade is made to its size. Armour is made to suit its `attributes`
+/// worn or a weapon (a blade or a blunt one) is made to its size. Armour is made to suit its `attributes`
 /// where it can be (`suited`). Its fruit and vegetables are what it foraged on
 /// `land`.
 pub(super) fn dressed(
@@ -44,14 +44,19 @@ pub(super) fn dressed(
         let mut new = super::suited::suited(attributes, || {
             crate::connections::made_for(&carrying, item, None, false, quality, made_at)
         });
-        if item.blade_family().is_some() {
-            // A blade it can lift and that suits its size, or none at all.
+        let (blade, blunt) = (item.blade_family().is_some(), item.blunt_family().is_some());
+        if blade || blunt {
+            // A weapon it can lift and that suits its size, or none at all.
             let spare = lifting.saturating_sub(carrying.total_weight());
             let mut limits = limits_for_wielder(kind.def().size, spare);
             let (width, height) = kind.def().inventory;
             let longest = limits.fits.map_or(u8::MAX, |(_, longest)| longest);
             limits.fits = Some((width.min(height), width.max(height).min(longest)));
-            if !give_blade_within(&mut new, &limits) {
+            let made = match blade {
+                true => give_blade_within(&mut new, &limits),
+                false => give_blunt_within(&mut new, &limits),
+            };
+            if !made {
                 continue;
             }
         }

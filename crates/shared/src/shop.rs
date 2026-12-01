@@ -14,6 +14,7 @@ mod herb_stock;
 mod sells;
 #[allow(clippy::module_inception)]
 mod shop;
+mod stock_form;
 
 pub use bottled::{bottled, stock_request};
 pub use catch_up::{NewStock, Restocked, catch_up};
@@ -21,6 +22,7 @@ pub use herb_stock::could_stock_herb;
 pub use sells::sells;
 use sells::{base_minutes, sell_weight, steps_from_common};
 pub use shop::Shop;
+pub use stock_form::give_stock_form;
 
 /// Marks these hashes as being for shops, apart from anything else from the seed.
 const PURPOSE: i64 = 0x0073_686f;

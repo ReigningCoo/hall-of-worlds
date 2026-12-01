@@ -306,6 +306,8 @@ impl Population {
 #[cfg(test)]
 mod alert_tests;
 #[cfg(test)]
+mod blunt_gear_tests;
+#[cfg(test)]
 mod dev_mob_tests;
 #[cfg(test)]
 mod doors_tests;

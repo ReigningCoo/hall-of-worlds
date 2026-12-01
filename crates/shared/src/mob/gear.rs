@@ -12,9 +12,9 @@ const GEAR_ROLLS: i64 = 1000;
 /// Fruit and vegetables are what it foraged there (`shared::produce`, by the server).
 pub(super) fn gear_of(kind: CreatureKind) -> &'static [(u64, &'static [(ItemKind, u64)])] {
     use ItemKind::{
-        Axe, Belt, Boomerang, Boots, Cloak, Dagger, Fruit, FullArmour, Gloves, Hat, Knife,
-        Longsword, Pouch, Sandals, Shirt, Shoes, ShortSword, Socks, Spear, Stone, Sword, Trousers,
-        Vegetable,
+        Axe, Belt, Boomerang, Boots, Cloak, Club, Dagger, Flail, Fruit, FullArmour, Gloves, Hammer,
+        Hat, Knife, Longsword, Mace, Pouch, Sandals, Shirt, Shoes, ShortSword, Socks, Spear, Staff,
+        Stone, Sword, Trousers, Vegetable,
     };
     match kind {
         CreatureKind::Beggar => &[
@@ -22,12 +22,24 @@ pub(super) fn gear_of(kind: CreatureKind) -> &'static [(u64, &'static [(ItemKind
             (100, &[(Trousers, 1)]),
             (50, &[(Shoes, 2), (Sandals, 1), (Socks, 1), (Hat, 1)]),
             (40, &[(Fruit, 1), (Vegetable, 1), (Stone, 1)]),
+            // A staff to lean on, sometimes.
+            (15, &[(Staff, 1)]),
         ],
         CreatureKind::Giant => &[
             (100, &[(Trousers, 1)]),
             (60, &[(Belt, 1), (Boots, 2), (Cloak, 1)]),
             (20, &[(FullArmour, 1)]),
-            (40, &[(Sword, 2), (Longsword, 1), (Axe, 2), (Spear, 1)]),
+            (
+                40,
+                &[
+                    (Sword, 2),
+                    (Longsword, 1),
+                    (Axe, 2),
+                    (Spear, 1),
+                    (Club, 3),
+                    (Hammer, 1),
+                ],
+            ),
             (30, &[(Stone, 2), (Pouch, 1)]),
         ],
         CreatureKind::Kobold => &[
@@ -36,20 +48,29 @@ pub(super) fn gear_of(kind: CreatureKind) -> &'static [(u64, &'static [(ItemKind
             (30, &[(Gloves, 1), (Hat, 1)]),
             (
                 70,
-                &[(Knife, 1), (Dagger, 2), (ShortSword, 1), (Boomerang, 2)],
+                &[
+                    (Knife, 1),
+                    (Dagger, 2),
+                    (ShortSword, 1),
+                    (Boomerang, 2),
+                    (Club, 1),
+                ],
             ),
             (30, &[(Stone, 2), (Fruit, 1), (Vegetable, 1), (Pouch, 1)]),
         ],
         CreatureKind::Goblin => &[
             (50, &[(Shirt, 1), (Trousers, 1)]),
             (30, &[(Gloves, 1), (Boots, 1), (Hat, 1)]),
-            (70, &[(Knife, 2), (Dagger, 2), (ShortSword, 1)]),
+            (70, &[(Knife, 2), (Dagger, 2), (ShortSword, 1), (Club, 2)]),
             (30, &[(Stone, 2), (Fruit, 1), (Vegetable, 1), (Pouch, 1)]),
         ],
         CreatureKind::Orc => &[
             (100, &[(Trousers, 1)]),
             (60, &[(Belt, 1), (Boots, 2), (Cloak, 1)]),
-            (70, &[(Axe, 2), (Sword, 2), (Spear, 1)]),
+            (
+                70,
+                &[(Axe, 2), (Sword, 2), (Spear, 1), (Mace, 2), (Flail, 1)],
+            ),
             (30, &[(Stone, 1), (Pouch, 1)]),
         ],
         _ => &[],

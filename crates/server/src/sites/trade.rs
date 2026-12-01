@@ -3,11 +3,10 @@
 use bevy::prelude::*;
 use shared::id::Id;
 use shared::item::{Item, MadeAt, Quality};
-use shared::item_form::give_form_to;
 use shared::produce::{Source, suit_to_place};
 use shared::protocol::ServerMessage;
 use shared::rng::Seed;
-use shared::shop::{Shop, catch_up, sells, sold_gone, stock_request};
+use shared::shop::{Shop, catch_up, give_stock_form, sells, sold_gone};
 
 use super::shop_here::shop_of;
 use crate::ServerWorld;
@@ -84,11 +83,9 @@ pub(crate) fn open_trade(client: &mut Client, world: &mut ServerWorld, with: Id)
             }),
             ..Item::new(new_id(), new.kind)
         };
-        // A bottle holds one of the shop's liquids; fruit and vegetables are
-        // what is grown near the town.
-        let seed = item.id.seed();
-        let request = stock_request(kind, new.kind, seed);
-        give_form_to(&mut item, None, seed, &request, &mut new_id)
+        // A bottle holds one of the shop's liquids, a smith's blunt weapon is
+        // a tool; fruit and vegetables are what is grown near the town.
+        give_stock_form(kind, &mut item, &mut new_id)
             .expect("a shop asks only for what can be made");
         // Arrows and bolts by the sheaf, shot and darts by the bag.
         if let Some(ammo) = item.ammo() {

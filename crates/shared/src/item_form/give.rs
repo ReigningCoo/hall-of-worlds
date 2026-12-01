@@ -38,6 +38,18 @@ pub fn give_blade_within(item: &mut Item, limits: &Limits) -> bool {
     rolled.map(|rolled| set_blade(item, rolled)).is_some()
 }
 
+/// Gives a new blunt weapon its form within limits, which may make it another
+/// family's kind. `false` if nothing can be made within them.
+pub fn give_blunt_within(item: &mut Item, limits: &Limits) -> bool {
+    let Some(family) = item.kind.blunt_family() else {
+        return false;
+    };
+    let mut rng = item.id.seed().derive("item form").rng();
+    let quality = item.quality.unwrap_or_default();
+    let rolled = blunt::roll_blunt_within(&mut rng, family, quality, limits);
+    rolled.map(|rolled| set_blunt(item, rolled)).is_some()
+}
+
 /// Makes a new item into a specific weapon, a blade or a blunt one, at any size,
 /// keeping its name: only for when that is asked for, as a commission from a shop
 /// or an ability might. `false` if there is no such weapon, or it can't keep to
