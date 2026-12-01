@@ -98,7 +98,8 @@ pub fn find_sized_path_among(
     };
     let level = way.level;
     let (start, goal) = (from.cell(), to.cell());
-    if !rooms.has_room(start.0, start.1) {
+    let seeds = starts(&way, rooms, others, from, &allowed);
+    if seeds.is_empty() {
         return SizedPath::default();
     }
     let (min_x, min_y, width, height) = level.bounds();
@@ -113,11 +114,16 @@ pub fn find_sized_path_among(
     };
 
     let mut best = vec![u64::MAX; (width * height) as usize];
+    // A cell the route starts from comes from itself.
     let mut came_from = vec![start; best.len()];
-    best[index(start)] = 0;
     let mut open = BinaryHeap::new();
-    open.push(Reverse((least(start), distance(start), 0, start)));
-    let mut nearest = (distance(start), start);
+    let mut nearest = (u64::MAX, start);
+    for (cell, cost) in seeds {
+        best[index(cell)] = cost;
+        came_from[index(cell)] = cell;
+        open.push(Reverse((cost + least(cell), distance(cell), cost, cell)));
+        nearest = nearest.min((distance(cell), cell));
+    }
 
     while let Some(Reverse((_, left, cost, at))) = open.pop() {
         if cost > best[index(at)] {
@@ -158,13 +164,12 @@ pub fn find_sized_path_among(
     }
 
     let end = nearest.1;
-    let mut cells = Vec::new();
+    let mut cells = vec![end];
     let mut at = end;
-    while at != start {
-        cells.push(at);
+    while came_from[index(at)] != at {
         at = came_from[index(at)];
+        cells.push(at);
     }
-    cells.push(start);
     cells.reverse();
     let mut spots = vec![from];
     spots.extend(cells.into_iter().map(Spot::middle_of));
@@ -184,6 +189,32 @@ pub fn find_sized_path_among(
         cost,
         reached,
     }
+}
+
+/// The cells a route from `from` starts at, with what getting to each takes:
+/// its own cell, if its middle has room; else (beside a tree's trunk inside
+/// its cell, say) each neighbour with room that a straight walk from `from`
+/// reaches, so a journey asked again there carries on. None: boxed in.
+fn starts(
+    way: &LevelWay,
+    rooms: &RoomMap,
+    others: &[Other],
+    from: Spot,
+    allowed: &impl Fn(i64, i64) -> bool,
+) -> Vec<((i64, i64), u64)> {
+    let start = from.cell();
+    if rooms.has_room(start.0, start.1) {
+        return vec![(start, 0)];
+    }
+    DIRECTIONS
+        .into_iter()
+        .map(|(dx, dy)| (start.0 + dx, start.1 + dy))
+        .filter(|&(x, y)| rooms.has_room(x, y) && allowed(x, y))
+        .filter_map(|cell| {
+            let cost = move_cost(way, rooms, others, (from, Spot::middle_of(cell)), false)?;
+            Some((cell, cost))
+        })
+        .collect()
 }
 
 /// Whether a cell is one a jump can go over (water isn't, for a swimmer).
