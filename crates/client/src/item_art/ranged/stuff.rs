@@ -10,7 +10,7 @@ use super::model::Stuff;
 
 /// The materials a model's stuffs are drawn in.
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Palette {
+pub(in crate::item_art) struct Palette {
     pub main: Material,
     pub second: Material,
     pub string: Material,
@@ -18,7 +18,7 @@ pub(super) struct Palette {
 }
 
 impl Palette {
-    pub(super) fn new(main: Material, second: Material, string: Material) -> Self {
+    pub(in crate::item_art) fn new(main: Material, second: Material, string: Material) -> Self {
         Self {
             main,
             second,
@@ -27,7 +27,7 @@ impl Palette {
         }
     }
 
-    pub(super) fn material(&self, stuff: Stuff) -> StandardMaterial {
+    pub(in crate::item_art) fn material(&self, stuff: Stuff) -> StandardMaterial {
         match stuff {
             Stuff::Main => look_of(self.main, self.quality),
             Stuff::Second => look_of(self.second, self.quality),
@@ -43,7 +43,10 @@ impl Palette {
 
 /// What a material looks like on a ranged weapon or its ammunition: woods in
 /// their heartwood's colour, metals as metal, the rest as worn things are.
-pub(super) fn look_of(material: Material, quality: Option<Quality>) -> StandardMaterial {
+pub(in crate::item_art) fn look_of(
+    material: Material,
+    quality: Option<Quality>,
+) -> StandardMaterial {
     if material == Material::Lead {
         return StandardMaterial {
             base_color: Color::srgb(0.44, 0.45, 0.48),
@@ -77,5 +80,5 @@ pub(super) fn look_of(material: Material, quality: Option<Quality>) -> StandardM
 }
 
 /// Sling stones' grey, fired clay's red-brown and a flint point's.
-pub(super) const STONE: Color = Color::srgb(0.55, 0.53, 0.5);
-pub(super) const CLAY: Color = Color::srgb(0.68, 0.38, 0.24);
+pub(in crate::item_art) const STONE: Color = Color::srgb(0.55, 0.53, 0.5);
+pub(in crate::item_art) const CLAY: Color = Color::srgb(0.68, 0.38, 0.24);

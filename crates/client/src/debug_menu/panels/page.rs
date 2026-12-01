@@ -6,8 +6,8 @@ use shared::material::Material;
 
 use super::{
     RING_ROWS, Shown, armour, arms, beast_heads, bottles, clothes, feet, footwear, fruit, hair,
-    legs, markings, neck, necklaces, sets, spawn_blade_row, spawn_body_row, spawn_picture_heading,
-    spawn_picture_row, spawn_ring_row, under, vegetables, waist,
+    legs, markings, neck, necklaces, sets, spawn_blade_row, spawn_blunt_row, spawn_body_row,
+    spawn_picture_heading, spawn_picture_row, spawn_ring_row, under, vegetables, waist,
 };
 use crate::common::Preferences;
 
@@ -124,9 +124,14 @@ impl PicturePage {
             Self::Waist => waist::spawn_waist_rows(grid),
             Self::Torso => armour::spawn_torso_rows(grid),
             Self::Head => armour::spawn_head_rows(grid),
-            Self::Weapons => Family::ALL
-                .into_iter()
-                .for_each(|f| spawn_blade_row(grid, f)),
+            Self::Weapons => {
+                Family::ALL
+                    .into_iter()
+                    .for_each(|f| spawn_blade_row(grid, f));
+                shared::blunt::Family::ALL
+                    .into_iter()
+                    .for_each(|f| spawn_blunt_row(grid, f));
+            }
             Self::Gems => {
                 spawn_picture_heading(grid);
                 for material in Material::GEMS {

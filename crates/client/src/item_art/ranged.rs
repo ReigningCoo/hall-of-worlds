@@ -16,11 +16,11 @@ mod bows;
 mod clubs;
 mod crossbows;
 mod entangling;
-mod fit;
+pub(super) mod fit;
 mod gear;
 mod look;
-mod model;
-mod stuff;
+pub(super) mod model;
+pub(super) mod stuff;
 mod thrown;
 mod tubes;
 
@@ -80,7 +80,7 @@ fn mesh_of(triangles: &[Triangle]) -> Mesh {
 }
 
 /// The parts of a fitted model, each stuff in its material.
-fn parts(
+pub(super) fn parts(
     model: &Model,
     cells: (u8, u8),
     fit: Fit,
