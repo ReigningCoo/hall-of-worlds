@@ -141,3 +141,32 @@ fn distance_maps_by_size() {
     assert!(giant.cost((4, 0)).is_some());
     assert!(large.towards(&level, from, |_| true).is_some());
 }
+
+/// Grass round a tree at `(0, 0)`.
+fn tree_in_grass() -> Level {
+    let mut level = room(4);
+    for y in -4..=4 {
+        for x in -4..=4 {
+            level.set(x, y, Cell::Grass);
+        }
+    }
+    level.set(0, 0, Cell::Tree);
+    level
+}
+
+/// From beside a trunk inside its cell (whose middle has no room), routes
+/// start at the neighbours a straight walk reaches, either way round.
+#[test]
+fn from_beside_a_trunk_inside_its_cell() {
+    let level = tree_in_grass();
+    let rooms = RoomMap::new(&level, Size::Medium);
+    assert!(!rooms.has_room(0, 0));
+    let beside = m(0, 0).offset(-115, -14);
+    for goal in [m(3, 0), m(-3, 0), m(2, 3), m(0, -3)] {
+        let path = route(&level, Size::Medium, beside, goal);
+        assert!(path.reached, "{goal:?}");
+        assert_eq!(path.spots.first(), Some(&beside));
+        assert_eq!(path.spots.last(), Some(&goal));
+        assert!(!path.spots.contains(&m(0, 0)), "{:?}", path.spots);
+    }
+}
