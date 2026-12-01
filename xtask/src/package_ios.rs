@@ -161,7 +161,7 @@ fn library(triple: &str, target: &Path, into: &Path) -> Result<String, String> {
     if let Some(stderr) = child.stderr.take() {
         for line in BufReader::new(stderr).lines().map_while(Result::ok) {
             eprintln!("{line}");
-            if let Some(found) = line.split("native-static-libs:").nth(1) {
+            if let Some(found) = plain(&line).split("native-static-libs:").nth(1) {
                 libs = Some(found.trim().to_string());
             }
         }
@@ -176,6 +176,27 @@ fn library(triple: &str, target: &Path, into: &Path) -> Result<String, String> {
         println!("==> rustc printed no native libraries: linking the usual ones");
         FALLBACK_LIBS.to_string()
     }))
+}
+
+/// A line of cargo's output without its colours: in CI cargo colours its
+/// notes, and an escape code left on the last library (`-lm\x1b[0m`) makes
+/// the linker look for a library that isn't there.
+fn plain(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut chars = line.chars();
+    while let Some(c) = chars.next() {
+        if c == '\x1b' {
+            // An escape code runs to its first letter (`m` for colours).
+            for end in chars.by_ref() {
+                if end.is_ascii_alphabetic() {
+                    break;
+                }
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out
 }
 
 /// Zips a file or folder as Finder would, keeping the folder itself.

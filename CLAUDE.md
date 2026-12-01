@@ -15,7 +15,7 @@ The project owner is new to Rust: explain Rust concepts briefly when they come u
 
 Rust stable (pinned in `rust-toolchain.toml`), Bevy 0.20, Trunk for the web build, WebSockets between client and server, postcard for messages. Details: `docs/context/project.md`.
 
-Crates: `crates/shared` (plain Rust, no Bevy: rules and generation), `crates/client` (Bevy app: the library `client`, started by the binary `hall-of-worlds`, the browser build and the Android app in `mobile/android/`; native builds embed the server for single player), `crates/server` (native only, binary `hall-of-worlds-server`: the networked server, also serving the web client), `crates/web_delta` (native only: delta downloads of the web client, for the server and xtask), `xtask` (helper commands).
+Crates: `crates/shared` (plain Rust, no Bevy: rules and generation), `crates/client` (Bevy app: the library `client`, started by the binary `hall-of-worlds`, the browser build, the Android app in `mobile/android/` and the iOS app in `mobile/ios/`; native builds embed the server for single player), `crates/server` (native only, binary `hall-of-worlds-server`: the networked server, also serving the web client), `crates/web_delta` (native only: delta downloads of the web client, for the server and xtask), `xtask` (helper commands).
 
 ## How to load context (read this first)
 
@@ -228,7 +228,7 @@ If a task touches a module not listed here, it doesn't exist yet: create it (see
 
 ## Module rules
 
-- **Client:** every feature is a folder `crates/client/src/<module>/` whose `mod.rs` exposes one Bevy `Plugin` (`<Name>Plugin`), registered in `crates/client/src/lib.rs` (the client as a library, which `main.rs`, the browser build and the Android app all start), which contains no game logic.
+- **Client:** every feature is a folder `crates/client/src/<module>/` whose `mod.rs` exposes one Bevy `Plugin` (`<Name>Plugin`), registered in `crates/client/src/lib.rs` (the client as a library, which `main.rs`, the browser build and the Android and iOS apps all start), which contains no game logic.
 - **Shared:** plain Rust modules (`crates/shared/src/<module>.rs`, or a folder when it grows) with no Bevy dependency so far. Anything the server will need to agree on goes here (see `architecture.md`).
 - A module may use `common` freely. It should not reach into another feature module's internals. Cross-module communication goes through types the owning module deliberately makes `pub` (components, resources, messages/events), and each context file lists them under "Public API".
 - If two modules need the same type, move it to `common` rather than having them depend on each other.
