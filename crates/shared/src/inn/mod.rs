@@ -28,6 +28,7 @@ mod seats;
 mod site;
 pub mod spots;
 mod upstairs;
+mod welcome;
 
 pub use mess::{MessKind, MessMark};
 pub use own_room::{OwnRoom, own_room_at, own_rooms};
@@ -35,6 +36,7 @@ pub use posts::{Post, StaffPosts, staff_posts};
 pub use room::{CORNER_TIER, InnRoom, OPEN_TIER, RoomKind};
 pub use seats::{Seat, seats};
 pub use site::{KIND, is_way_out, look_only, site};
+pub use welcome::{Welcome, welcome};
 
 use crate::site::{Exit, SiteLevel, Stairs, StairsDirection};
 

@@ -21,10 +21,18 @@ pub enum Occupation {
     Barkeep,
     Waiter,
     Cleaner,
+    /// Garrick Miller, The Way Inn's innkeeper (inn folk plan PR 4).
+    Innkeeper,
 }
 
 impl Occupation {
-    pub const ALL: [Self; 4] = [Self::Cook, Self::Barkeep, Self::Waiter, Self::Cleaner];
+    pub const ALL: [Self; 5] = [
+        Self::Cook,
+        Self::Barkeep,
+        Self::Waiter,
+        Self::Cleaner,
+        Self::Innkeeper,
+    ];
 
     /// Its message's id.
     pub fn message(self) -> &'static str {
@@ -33,6 +41,7 @@ impl Occupation {
             Self::Barkeep => "occupation-barkeep",
             Self::Waiter => "occupation-waiter",
             Self::Cleaner => "occupation-cleaner",
+            Self::Innkeeper => "occupation-inn",
         }
     }
 }

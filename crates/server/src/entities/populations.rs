@@ -21,10 +21,12 @@ impl Populations {
     pub(crate) fn forget_site(&mut self, id: SiteId) {
         self.0.retain(|(site, _), _| *site != id);
         (self.3).0.retain(|(site, _), _| *site != id);
+        (self.3).1.retain(|_, welcome| welcome.site() != id);
     }
 
     pub(crate) fn forget_all(&mut self) {
         self.0.clear();
         (self.3).0.clear();
+        (self.3).1.clear();
     }
 }

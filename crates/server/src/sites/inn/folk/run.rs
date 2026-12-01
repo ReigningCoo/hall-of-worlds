@@ -44,6 +44,7 @@ pub(crate) fn run_folk(world: &mut ServerWorld, standing: &[Standing], tick: u64
             folk.move_one(population, &here, tick);
             folk.come_down(population, &here, tick);
             folk.work(population, &here, tick);
+            folk.keep(population, tick);
             if let Some(coming) = coming {
                 folk.come_or_go((population, place), coming, tick, &mut opened);
             }

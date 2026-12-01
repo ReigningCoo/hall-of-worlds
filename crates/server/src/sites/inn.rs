@@ -36,7 +36,10 @@ mod own_room;
 mod peace;
 mod stock;
 
-pub(crate) use folk::{InnFolks, InnRole, Standing, populate_folk, run_folk, share_inn_mess};
+pub(crate) use folk::{
+    InnFolks, InnRole, Player, Standing, populate_folk, run_folk, run_welcomes, share_inn_mess,
+    tell_welcomes, tutorial_read,
+};
 pub(crate) use litter::{Litter, clear_litter};
 pub(crate) use moving::{close_empty_inns, move_inn, out_of_inn};
 pub(crate) use own_room::{close_own_room, hidden_in_own_room, keep_own_room};
@@ -59,8 +62,9 @@ pub(crate) struct InnState {
     /// What is in their own rooms upstairs (`own_room.rs`), as saved with
     /// the character: kept by the home world while they are in the inn.
     pub(crate) room: crate::storage::LevelSave,
-    /// A new character on their way in for the first time: told about the
-    /// inn and how to come back once inside (`Tutorial::WayInn`).
+    /// A new character on their way in for the first time: welcomed in
+    /// their room by Garrick, who tells them about the inn
+    /// (`Tutorial::WayInn`).
     pub(crate) welcome: bool,
     /// The floor and the mess marks' version it was last told (`folk`'s
     /// `share_inn_mess`).
@@ -145,15 +149,16 @@ pub(crate) fn dev_to_inn(
     true
 }
 
-/// A new character (`welcome`): into an instance, in its main room
-/// (`spots::START`), to come out the first time somewhere along the Hall
-/// (`first_exit`), and told about the inn once in.
+/// A new character (`welcome`): into an instance, in their own tier-1 room
+/// upstairs (`inn::welcome`), to come out the first time somewhere along the
+/// Hall (`first_exit`), and welcomed there by Garrick (`folk`'s
+/// `welcome.rs`).
 pub(crate) fn start_in_inn(client: &mut Client) -> bool {
     let Some(id) = client.character_id else {
         return true;
     };
     let back = first_exit::first_way_back(&id);
-    let at = Some((inn::GROUND, Spot::middle_of(inn::spots::START)));
+    let at = Some((inn::UPSTAIRS, Spot::middle_of(inn::welcome().start)));
     client.inn.moving = Some(InnMove::In { back, at });
     client.inn.welcome = true;
     true

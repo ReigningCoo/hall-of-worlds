@@ -22,10 +22,8 @@ use crate::world::ClockRate;
 /// From a client to the server.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum ClientMessage {
-    /// The first message on a new connection, answered with `LoginOptions` (the embedded server's
-    /// own player, who needs no login: with `Characters`). `makes_characters`: the client has
-    /// screens for choosing and making characters (else the account's latest is played, or a plain
-    /// one made). `difficulty`: the player's default, for a character with none saved.
+    /// The first message on a connection: `LoginOptions` (the embedded server's own player: `Characters`).
+    /// `makes_characters`: it can choose and make characters; `difficulty`: the player's default.
     Hello {
         protocol: u32,
         makes_characters: bool,
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     Teleport { map: u32, number: u32, to: Spot },
     /// Coat a carried weapon or ammunition with one carried paste (`shared::coating`): `Inventory`.
     Coat { paste: Id, target: Id },
+    /// A note for new players (`ServerMessage::Tutorial`) has been read and closed.
+    TutorialRead(super::Tutorial),
 }

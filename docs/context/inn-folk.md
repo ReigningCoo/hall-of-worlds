@@ -21,13 +21,15 @@ Owner's request and decisions (2026-11-30). The Way Inn (`docs/context/the-way-i
 1. **Patrons** (built): `shared::inn::seats` (every ground floor seat and the table it belongs to), the server's `sites/inn/folk/` (patrons of every playable kind in plain clothes, 7 to every 10 seats from an instance's opening, talking, moving seats, coming in and leaving by the entrance, upstairs trips), inn folk closing doors behind them, `sites::mob_opened` using the inn's own doors.
 2. **Staff** (built): cooks, bar staff and waiters in uniforms per role (clothing only, a fixed seed and dye); names and roles for mobs in `EntityLook` (protocol bumped, the client's hover); cooks at their stations, bar staff behind the bar going to the racks, waiters taking virtual orders table → kitchen door → bar → table. Counts (tunable): 3 cooks, 2 bar staff, 4 waiters.
 3. **Cleaners and mess** (built; independent): patrons sometimes leave a mess mark when leaving a seat, kept per instance and sent to the level, drawn as a decal; 2 cleaners clear marks and dropped bags (`litter.rs`'s clearing kept as a fallback), and now and then go upstairs (vanishing) when no player is up there.
-4. **Garrick Miller and the welcome** (independent): one per instance wandering and stopping staff and patrons; new characters start in their tier-1 own room with a personal Garrick seen only by them, the Way Inn dialog in his voice, then he walks to the stairs and vanishes; `docs/the-way-inn.md`.
+4. **Garrick Miller and the welcome** (built; independent): one per instance wandering and stopping staff and patrons; new characters start in their tier-1 own room with a personal Garrick seen only by them, the Way Inn dialog in his voice, then he walks to the stairs and vanishes; `docs/the-way-inn.md`.
 
 ## Left for later
 
 - A seated pose (bending the finished model by bone tags), so "sit (stand)" becomes sitting.
 - Real food and drink served once trade and cooking by NPCs exist; talking to staff or Garrick.
 - Closing doors for other mobs.
+- The personal Garrick walks the instance's shared upstairs level, so the own room's door swings for others in the corridor as he comes and goes.
+- Re-reading the welcome later (The Way Inn's leftovers).
 
 ## Settled in PR 1 (Claude's choices)
 
@@ -52,3 +54,12 @@ Owner's request and decisions (2026-11-30). The Way Inn (`docs/context/the-way-i
 - 2 cleaners (`Job::Cleaner`, "cleaner"), kinds with hands like the other staff, in a natural shirt, blue tunic and headcloth, brown trousers or (women) skirt and brown shoes, wait just inside the brewing room door (`StaffPosts::cleaners`). Each walks to the nearest mark or cell with something lying on it that the other isn't going to, stays 3–6 s and clears it: the mark goes and anything lying on that cell is destroyed, as `litter.rs` does after its two minutes (kept as the fallback).
 - Every 3–6 minutes one cleaner walks to the stairs and goes up (vanishing) for 2–4 minutes, only while no player is upstairs in the instance (checked on setting off and on reaching the stairs); it comes back down the stairs once they are clear and carries on. Own rooms are their own sites, so a player in one doesn't count.
 - Patrons without hands never get a seat behind a door (the private rooms'), whether filling the tables on opening, coming in, moving or coming back down.
+
+All built.
+
+## Settled in PR 4 (Claude's choices)
+
+- Garrick Miller is a human man with a full beard, his looks rolled once from a fixed seed, in a natural shirt, brown trousers, a green tunic, a brown belt and brown shoes, plain and Legendary (`uniform.rs`' `plain_made`); "Garrick Miller, innkeeper" on hover (`Occupation::Innkeeper`, worded by the existing `occupation-inn`).
+- One per instance, made with its folk just inside the archway (`spots::START`). When done with his last visit he picks the next: one of the staff half the time, a seated patron a quarter, else a table's corner, the bar's end or the archway. Beside someone he stops and faces them and they him for 8–16 s; staff are held from their duties meanwhile (`Worker::held`), patrons turn back to their table's talk as usual. A place is looked round for 5–12 s. He gives up on someone after 4 tries or 12 s held up.
+- A new character starts on the free cell of the tier-1 own room furthest from its door (`shared::inn::welcome`), on the upstairs level of an instance. Their own Garrick appears on the free cell just inside the door, seen by them alone (`Mob::seen_by`), and walks up to them; once beside them (or after 6 tries) he faces them and the Way Inn note is sent, its words now his: "Ah, you're awake! Welcome to The Way Inn. I'm Garrick Miller, and I keep this place.", the legend, the room being theirs, the door onto the Hall and the way back, with a Thank you button.
+- Closing the note sends `ClientMessage::TutorialRead`; he walks out to the stairs and vanishes there. If the player leaves the floor first, he vanishes at once (the note is still sent if he had not reached them).

@@ -117,6 +117,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
         if let Some(escortee) = crate::quests::escort_on_world_map(client, world) {
             seen.push(escortee);
         }
+        let me_id = client.entity_id();
         if let (Some(level), Some(visit)) = (here, &mut client.visit)
             && let Some(population) = world.populations.0.get(&level)
         {
@@ -126,7 +127,8 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                 boss: shared::quest::boss_of(poi),
                 tier: shared::quest::boss_tier(poi),
             });
-            for mob in &population.mobs {
+            let mine = |mob: &&super::Mob| mob.seen_by.is_none_or(|id| id == me_id);
+            for mob in population.mobs.iter().filter(mine) {
                 if detect || (visit.can_see(mob.position.0, mob.position.1) && ahead(mob.spot)) {
                     let (x, y) = (mob.spot.x, mob.spot.y);
                     let look = EntityLook {
