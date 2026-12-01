@@ -6,6 +6,7 @@
 //! blades are. See `docs/context/shared/blunt.md`.
 
 mod cells;
+mod ensnare;
 mod family;
 mod fittings;
 mod form;
@@ -19,6 +20,7 @@ mod weight;
 mod within;
 
 pub use crate::noise::Loudness;
+pub use ensnare::{Snare, WRAP_PER_MILLE, wrap_per_mille};
 pub use family::Family;
 pub use fittings::{Fitting, Fittings};
 pub use form::BluntForm;
@@ -36,5 +38,7 @@ use cells::{
     overlap, within,
 };
 
+#[cfg(test)]
+mod ensnare_tests;
 #[cfg(test)]
 mod tests;
