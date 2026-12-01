@@ -100,7 +100,7 @@ pub(super) fn take_score(desire: u8, apart: i64) -> i32 {
 /// home, looking into a noise, or going for something already.
 fn free_to_take(mob: &Mob) -> bool {
     !mob.penned
-        && mob.escort.is_none()
+        && !mob.peaceful()
         && matches!(
             mob.doing,
             Doing::Idle

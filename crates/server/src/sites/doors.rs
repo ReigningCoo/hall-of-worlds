@@ -145,6 +145,10 @@ pub(crate) fn mob_opened(world: &mut ServerWorld, opened: Opened) {
     let saved = world.site(site).levels.get(&index);
     let saved = saved.and_then(|level| level.doors.get(&opened.at).copied());
     let door = saved.or_else(|| {
+        // The inn's doors start as its layout has them, as in `set_doors`.
+        if site.is_inn() {
+            return Some(inn_door());
+        }
         let level = world.populations.0.get(&opened.place)?.level();
         let poi = &opened.poi;
         let ruined = Generator::for_site(poi.kind, poi.seed, poi.desert, [false; 4]).ruin() > 0;

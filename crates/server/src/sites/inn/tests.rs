@@ -35,7 +35,7 @@ fn in_inn(test: &TestClient) -> bool {
 
 /// In the Hall, walked along to the way in just past the gate, then off it:
 /// the client, and the tile walked off from.
-fn into_the_inn() -> (TestClient, (i64, i64)) {
+pub(super) fn into_the_inn() -> (TestClient, (i64, i64)) {
     let (mut test, (x, y)) = in_the_hall();
     test.steps(&[(1, 0), (1, 0)]);
     let front = test

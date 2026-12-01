@@ -50,9 +50,10 @@ pub(super) fn start_feeling(relation: Relation) -> Feeling {
 }
 
 /// Whether a mob fights other mobs and may be fought by them: never a kept
-/// animal in its pen, someone escorted, or one developer tools hold still.
+/// animal in its pen, someone escorted, the inn's folk, or one developer
+/// tools hold still.
 pub(super) fn in_mob_fights(mob: &Mob) -> bool {
-    !mob.penned && mob.escort.is_none() && !mob.still
+    !mob.penned && !mob.peaceful() && !mob.still
 }
 
 impl Mob {

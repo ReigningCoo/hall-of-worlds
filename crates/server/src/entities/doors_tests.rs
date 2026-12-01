@@ -73,3 +73,22 @@ fn a_mob_without_hands_is_stopped_by_a_closed_door() {
     let population = test.world.populations.0.values().next().unwrap();
     assert!(population.level.is_shut(door.0, door.1));
 }
+
+#[test]
+fn the_inns_folk_close_a_door_behind_them() {
+    let (mut test, door, home) = going_home_through_a_door(CreatureKind::Human);
+    let population = test.world.populations.0.values_mut().next().unwrap();
+    population.mobs[0].inn = Some(crate::sites::inn::InnRole::to_seat(0));
+    run(&mut test, 400);
+    assert_eq!(the_mob(&test).position, home);
+    let population = test.world.populations.0.values().next().unwrap();
+    assert!(population.level.is_shut(door.0, door.1));
+    // Kept shut, for whoever comes next.
+    let saved = test
+        .world
+        .sites
+        .values()
+        .flat_map(|site| site.levels.values());
+    let kept = saved.flat_map(|level| level.doors.get(&door)).next();
+    assert!(kept.is_some_and(|d| d.swing.is_shut()));
+}

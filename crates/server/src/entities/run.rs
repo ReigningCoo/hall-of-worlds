@@ -4,7 +4,7 @@ use shared::dungeon::line_is_clear;
 
 use super::archer::MobShot;
 use super::choice::{choose, others_of, with_fire};
-use super::doors::{Opened, open_on_the_way, way_level};
+use super::doors::{Opened, close_behind, open_doors, way_level};
 use super::escortee::mind_escort;
 use super::fight::{MobBlow, mob_turn};
 use super::foes::with_mobs;
@@ -31,6 +31,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     // Spells' poison harms before anyone acts.
     super::poison_mobs(world, tick);
     let everyone = everyone_playing(clients);
+    super::inn_folk::mind_inn_folk(world, &everyone, tick);
     let fires = super::choice::fires_by_place(clients, world);
     let lying = super::desire::lying_by_place(world);
     let mut reached = Vec::new();
@@ -113,8 +114,9 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         let mut creatures = with_mobs(&spots, mobs);
         for mob in mobs.iter_mut().filter(|mob| !mob.still) {
             mob.thaw(tick);
-            // One escorted only keeps near its quester (`escortee`).
-            if mob.escort.is_some() {
+            // One escorted only keeps near its quester (`escortee`); the
+            // inn's folk are minded by the inn (`mind_inn_folk`).
+            if mob.peaceful() {
                 if mind_escort(mob, &spots) {
                     due.insert((mob.energy.ready_at(tick, mob.speed), mob.id));
                 }
@@ -188,9 +190,9 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             };
             let taken_now = feared.as_ref().unwrap_or(&taken);
             let ground = (&*level, relief.as_ref());
-            let fighting = match mob.escort {
-                Some(_) => None,
-                None => mob_turn(
+            let fighting = match mob.peaceful() {
+                true => None,
+                false => mob_turn(
                     mob,
                     ground,
                     &creatures,
@@ -228,24 +230,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
                 Some(_) => cost,
             };
             // One with hands that came to a closed door opens it instead.
-            if let Some(doors) = doors
-                && let Some((at, swing)) = open_on_the_way(mob, level, was_spot)
-            {
-                let poi = doors.poi;
-                // A gate's other leaf opens with it.
-                let other = shared::door::gate_partner(level, at.0, at.1);
-                let other = other.filter(|&(x, y)| level.is_shut(x, y));
-                for at in std::iter::once(at).chain(other) {
-                    level.set_swing(at.0, at.1, swing);
-                    opened.push(Opened {
-                        place,
-                        poi,
-                        at,
-                        swing,
-                    });
-                }
-                doors.open = level.with_doors_open();
-            }
+            open_doors(mob, level, doors, (was_spot, place), &mut opened);
             mob.turn_after(was_spot, &creatures);
             super::desire::reached(mob, place, tick, &mut reached);
             // Others see it where it now stands.
@@ -257,6 +242,8 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             mob.pacing.turn_ended(was_at, mob.position);
             taken.remove(&was_at);
             taken.insert(mob.position);
+            let through = (&taken, &mut opened);
+            close_behind(mob, level, doors.as_ref(), (was_at, place), through);
             mob.energy.spend(tick, mob.speed, cost);
             mob.target = mob.doing.target();
             if mob.doing.gave_up() {
