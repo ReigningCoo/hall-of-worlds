@@ -1,6 +1,6 @@
 use serde_json::json;
 
-use super::member::{MemberSettings, Membership, Read, member_from, read};
+use super::member::{MemberSettings, Read, member_from, read};
 use super::tests::variables;
 use super::*;
 

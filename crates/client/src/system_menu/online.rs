@@ -1,7 +1,8 @@
 //! "Online": a check button with Server Options' gear attached, opening this
-//! game's own server to other players (native). The ports open once playing on
-//! it (`connection` asks); while playing there, turning it either way asks
-//! first. If it can't open, it goes back off and says why.
+//! game's own server to other players (desktops only: `common::CAN_HOST`). The
+//! ports open once playing on it (`connection` asks); while playing there,
+//! turning it either way asks first. If it can't open, it goes back off and
+//! says why.
 //!
 //! On a networked server, for staff who may change it (`common::Lockdown`), it
 //! shows whether the server is open to everyone, and turning it off locks it
@@ -105,7 +106,7 @@ pub(super) fn show_online(
         }
     }
     // In a browser there are no Server Options.
-    let gear = !remote && !cfg!(target_arch = "wasm32");
+    let gear = !remote && crate::common::CAN_HOST;
     if *gear_shown != Some(gear) {
         *gear_shown = Some(gear);
         dom.set_flag("menu/server_options", "hidden", !gear);

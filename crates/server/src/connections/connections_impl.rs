@@ -1,9 +1,8 @@
 //! Adding clients to the server's `Connections`, and asking about them.
 
-use shared::protocol::{CharacterId, ServerLink, ServerMessage};
+use shared::protocol::{CharacterId, ServerLink};
 
 use super::{Client, Connections};
-use crate::ServerWorlds;
 use crate::accounts::Accounts;
 
 impl Connections {
@@ -54,42 +53,5 @@ impl Connections {
     #[cfg(feature = "debug-api")]
     pub(crate) fn clients(&self) -> &[Client] {
         &self.clients
-    }
-
-    /// What the host has asked of opening the server to others, if anything.
-    pub(crate) fn take_online_request(
-        &mut self,
-    ) -> Option<Option<shared::protocol::OnlineSettings>> {
-        let host = self.clients.iter_mut().find(|client| client.host)?;
-        host.asked_online.take()
-    }
-
-    /// Tells the host (the embedded server's own player), if connected.
-    pub(crate) fn tell_host(&self, message: &ServerMessage) {
-        for client in self
-            .clients
-            .iter()
-            .filter(|client| client.host && !client.gone)
-        {
-            client.link.send(message);
-        }
-    }
-
-    /// Tells everyone but the host this, and disconnects them, saving them
-    /// (the server is closing to others).
-    pub(crate) fn send_others_away(&mut self, worlds: &mut ServerWorlds, message: &ServerMessage) {
-        for client in self.clients.iter_mut().filter(|client| !client.host) {
-            client.link.send(message);
-            client.disconnect(worlds.of(client.world));
-        }
-        self.clients.retain(|client| !client.gone);
-    }
-
-    /// Disconnects everyone, saving them (the server is stopping).
-    pub(crate) fn disconnect_all(&mut self, worlds: &mut ServerWorlds) {
-        for client in &mut self.clients {
-            client.disconnect(worlds.of(client.world));
-        }
-        self.clients.clear();
     }
 }

@@ -5,10 +5,9 @@
 //! `HOW_DISCORD_INVITE` for a "Join our Discord" button and `HOW_DISCORD_ONLY`
 //! to offer nothing else.
 
-use std::fmt;
-
 use serde_json::Value;
 
+use super::DiscordUser;
 use super::config::secure_enough;
 use crate::environment::{option_value, secret_value};
 
@@ -75,23 +74,6 @@ pub(super) fn discord_from(
         site: DISCORD_SITE.into(),
     };
     (Some(settings), only, warnings)
-}
-
-/// A Discord user, as Discord vouched for them: only for this login, never
-/// kept but for the id (`AccountSave::discord`) and never logged.
-#[derive(Clone, PartialEq, Eq)]
-pub(crate) struct DiscordUser {
-    /// Discord's id for them, which never changes.
-    pub id: u64,
-    /// Their Discord name, for their own client's menus only.
-    pub name: String,
-}
-
-/// By hand, so neither reaches a log.
-impl fmt::Debug for DiscordUser {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("DiscordUser(hidden)")
-    }
 }
 
 /// The user in Discord's answer to `/users/@me`.

@@ -74,7 +74,7 @@ pub(super) fn spawn_menu(
     let icons = super::icons::ConnectIcons::new(&mut images);
     super::connect::spawn_connect(&mut commands, &mut dom, &mut pictures, &icons);
     super::connect::spawn_popups(&mut commands);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
     super::server_options::spawn_server_options(&mut commands);
     commands.insert_resource(icons);
 }

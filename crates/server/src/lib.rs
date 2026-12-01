@@ -23,9 +23,12 @@ mod ground;
 mod hall;
 mod herbs;
 mod ids;
+#[cfg(feature = "listen")]
 mod latency;
+#[cfg(feature = "listen")]
 mod lets_encrypt;
 mod mods;
+#[cfg(feature = "listen")]
 mod network;
 mod oidc;
 mod quests;
@@ -55,13 +58,17 @@ pub use embedded::{EmbeddedServer, start_embedded};
 pub use environment::{
     difficulties_from_environment, log_plugin, option_on, upnp_from_environment,
 };
+#[cfg(feature = "listen")]
 pub use network::{
     NetworkPlugin, OnlinePlugin, StatsKey, UpnpChoice, UpnpPlugin, WebClient, check_health,
 };
+#[cfg(feature = "listen")]
 pub use oidc::Logins;
 pub use shared::protocol::CharacterId;
 pub use storage::{DATA_FOLDER_VARIABLE, default_data_folder};
-pub use tls::{CertificateFacts, CertificateSource, Security, certificate_facts};
+pub use tls::{CertificateFacts, certificate_facts};
+#[cfg(feature = "listen")]
+pub use tls::{CertificateSource, Security};
 
 use save_queue::SaveQueue;
 use storage::Storage;

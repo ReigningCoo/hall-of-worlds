@@ -185,6 +185,7 @@ impl Storage {
         }
     }
 
+    #[cfg_attr(not(feature = "listen"), allow(dead_code))]
     /// Waits for everything saved so far to be written (the server is stopping),
     /// within `FINISH_WITHIN`, logging what wasn't.
     pub(crate) fn finish_writing(&self) {

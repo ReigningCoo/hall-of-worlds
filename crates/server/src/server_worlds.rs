@@ -224,6 +224,7 @@ impl ServerWorlds {
         info!("Closed world {:?}: nobody has been in it for a while", id.0);
     }
 
+    #[cfg_attr(not(feature = "listen"), allow(dead_code))]
     /// Saves what has changed of every world's mobs and sites, and the server's
     /// clocks.
     pub(crate) fn save_worlds(&mut self) {

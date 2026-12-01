@@ -65,6 +65,8 @@ mod fungus_harm;
 mod give;
 mod give_items;
 mod go_to_place;
+#[cfg(feature = "listen")]
+mod hosting;
 mod keys_found;
 mod kick;
 mod lantern;
@@ -92,6 +94,7 @@ mod role;
 mod role_ask;
 mod rub_ointment;
 mod send_sheet;
+mod set_online;
 mod spellbook;
 mod stack_parts;
 mod starting_kit;
@@ -132,15 +135,6 @@ pub struct Connections {
     accounts: Accounts,
 }
 
-impl Connections {
-    /// Players in the game now, and characters on the server in all.
-    pub(crate) fn player_counts(&self) -> (usize, usize) {
-        let online = self.clients.iter();
-        let online = online.filter(|client| client.phase == Phase::Playing);
-        (online.count(), self.accounts.names_taken())
-    }
-}
-
 /// What a client is told when saves can't be reached. Nothing has been lost.
 const SAVES_TROUBLE: &str = "the server can't reach its saves just now: try again soon";
 
@@ -170,6 +164,7 @@ pub struct Client {
     pub(crate) host: bool,
     /// Its account's role, once logged in, and what it is shown as (`role.rs`).
     role: role::RoleState,
+    #[cfg(feature = "listen")]
     /// What the host last asked of opening the server to others, not yet done.
     pub(crate) asked_online: Option<Option<shared::protocol::OnlineSettings>>,
     /// What it last asked of lockdown (`lockdown.rs`), not yet done.

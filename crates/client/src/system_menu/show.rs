@@ -65,7 +65,7 @@ pub(super) fn show_menu(
 /// player's there; Characters at the startup menu, with that server there;
 /// Logout while playing on another computer's server, or at the startup menu
 /// with an account kept for this computer's own (`AccountEmail`: a browser's
-/// page's server); Online for this computer's own server (native) or, while
+/// page's server); Online for this computer's own server (desktops) or, while
 /// playing on another, for staff who may lock it down; Connect... only usable
 /// at the startup menu.
 #[allow(clippy::too_many_arguments)]
@@ -91,11 +91,12 @@ pub(super) fn show_buttons(
                 true => (!clock.local_server, true),
                 false => (account.0.is_some(), true),
             },
-            // Its looks are `online::show_online`'s. A browser has no server
-            // of its own; another computer's shows it only to its staff.
+            // Its looks are `online::show_online`'s. Only a desktop's own
+            // server can be opened (`CAN_HOST`); another computer's shows it
+            // only to its staff.
             MenuButton::Online => match (playing, clock.local_server) {
-                (false, _) => (!cfg!(target_arch = "wasm32"), true),
-                (true, true) => (true, true),
+                (false, _) => (crate::common::CAN_HOST, true),
+                (true, true) => (crate::common::CAN_HOST, true),
                 (true, false) => (lockdown.0.is_some(), true),
             },
             // Log out first to go to another server.

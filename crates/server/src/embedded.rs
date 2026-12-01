@@ -53,7 +53,9 @@ pub fn start_embedded(
             // Made on the thread itself: a Bevy `App` can't move between
             // threads.
             let mut app = headless_app(world_seed, options, data.clone());
-            // Its player may open it to others.
+            // Its player may open it to others, unless built without the
+            // networked side (mobile clients): then it never can be.
+            #[cfg(feature = "listen")]
             app.add_plugins(crate::OnlinePlugin { data });
             // The client's own debug API takes the usual port.
             app.add_plugins(DebugApiPlugin { port_offset: 1 });

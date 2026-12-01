@@ -20,7 +20,7 @@ mod online;
 mod panel;
 mod refusal;
 mod requesters;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
 mod server_options;
 mod show;
 mod slow_drawing;
@@ -33,17 +33,17 @@ use spawn::spawn_menu;
 pub use state::SystemMenu;
 use state::{Action, GearButton, Layer, MenuButton, PausedText};
 
-// Server Options', which a browser doesn't have.
-#[cfg(not(target_arch = "wasm32"))]
+// Server Options', which only desktops have (`common::CAN_HOST`).
+#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
 const MARGIN: f32 = 20.0;
-// Server Options', which a browser doesn't have.
-#[cfg(not(target_arch = "wasm32"))]
+// Server Options', which only desktops have (`common::CAN_HOST`).
+#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
 const BUTTON_ROW: f32 = 38.0;
-// Server Options', which a browser doesn't have.
-#[cfg(not(target_arch = "wasm32"))]
+// Server Options', which only desktops have (`common::CAN_HOST`).
+#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
 const GAP: f32 = 8.0;
-// Server Options', which a browser doesn't have.
-#[cfg(not(target_arch = "wasm32"))]
+// Server Options', which only desktops have (`common::CAN_HOST`).
+#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
 const FONT: crate::widgets::TextSize = crate::widgets::TextSize::Large;
 
 pub struct SystemMenuPlugin;
@@ -125,15 +125,17 @@ impl Plugin for SystemMenuPlugin {
                 )
                     .chain(),
             );
-        // Alt+Enter, and this game's own server opened to others: native only.
+        // Alt+Enter: native only.
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             PreUpdate,
             full_screen_key::toggle_full_screen
                 .after(bevy::input::InputSystems)
                 .before(DomInput::Presses),
-        )
-        .add_systems(
+        );
+        // This game's own server opened to others: desktops only.
+        #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+        app.add_systems(
             Update,
             (
                 (

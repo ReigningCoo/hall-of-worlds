@@ -97,6 +97,20 @@ const LINTS: &[Check] = &[
             "warnings",
         ],
     ),
+    // Phones' and tablets' embedded server: without its networked side
+    // (`listen`). Its tests need that side, so only the library.
+    (
+        "Lint (server without listen)",
+        &[
+            "clippy",
+            "--package",
+            "server",
+            "--no-default-features",
+            "--",
+            "-D",
+            "warnings",
+        ],
+    ),
     // Only the client (and the shared crate it uses) runs in the browser.
     (
         "Lint (web)",
