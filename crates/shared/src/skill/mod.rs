@@ -33,6 +33,8 @@ pub use tree::key_of;
 pub use window::{WINDOW_TICKS, Windows};
 
 #[cfg(test)]
+mod blunt_tests;
+#[cfg(test)]
 mod dev_tests;
 #[cfg(test)]
 mod rust_tests;

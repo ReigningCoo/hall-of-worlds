@@ -79,7 +79,7 @@ fn plate() -> Item {
 
 fn sword() -> Weapon {
     Weapon {
-        family: Some(crate::blade::Family::Sword),
+        family: Some(WeaponType::Blade(crate::blade::Family::Sword)),
         grams: 1200,
         length_mm: 1000,
         quality: Quality::Common,

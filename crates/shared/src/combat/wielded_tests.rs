@@ -56,10 +56,13 @@ fn the_bigger_weapon_is_the_main_hand_whichever_went_on_first() {
     inventory.wear(Id::for_test(2)).unwrap();
     let wielded = Wielded::of(&inventory);
     assert!(wielded.is_dual());
-    assert_eq!(wielded.main.family, Some(crate::blade::Family::Sword));
+    assert_eq!(
+        wielded.main.family,
+        Some(WeaponType::Blade(crate::blade::Family::Sword))
+    );
     assert_eq!(
         wielded.off.unwrap().family,
-        Some(crate::blade::Family::Dagger)
+        Some(WeaponType::Blade(crate::blade::Family::Dagger))
     );
     // Hands take turns, the main first.
     assert!(!wielded.for_attack(0).1);

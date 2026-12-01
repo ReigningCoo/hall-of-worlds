@@ -119,6 +119,11 @@ impl Tree {
                     self.add(key_of(name), name, &[], None, Some(id));
                 }
             }
+            Filled::BluntWeapons(family) => {
+                for name in crate::blunt::weapon_names(family) {
+                    self.add(key_of(name), name, &[], None, Some(id));
+                }
+            }
             Filled::Kinds => {
                 for kind in CreatureKind::ALL {
                     let name = kind.def().name;

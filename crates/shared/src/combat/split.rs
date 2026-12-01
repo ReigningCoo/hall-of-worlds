@@ -5,6 +5,7 @@
 use crate::blade::{
     Back, BladeForm, BladeWidth, Build, Curve, Edges, Family, Point, SidePart, Top,
 };
+use crate::blunt::BluntForm;
 
 /// The three ways a blow does harm, which armour stops differently.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
@@ -87,6 +88,13 @@ impl Split {
                 Self::weighed(cut, stab, blunt + parts_blunt)
             }
         }
+    }
+
+    /// How a blunt weapon is used, from its head's parts
+    /// (`BluntForm::shares`): rigid heads never cut more than 10%, a lash may.
+    pub fn of_blunt(form: &BluntForm) -> Self {
+        let shares = form.shares();
+        Self::new(shares.cut, shares.stab, shares.blunt)
     }
 
     /// Weights made into shares adding to 1000, what rounding leaves going to

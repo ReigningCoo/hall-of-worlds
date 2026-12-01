@@ -10,7 +10,7 @@ use crate::spot::Spot;
 
 fn blade(family: Family, grams: u32, length_mm: u32) -> Weapon {
     Weapon {
-        family: Some(family),
+        family: Some(WeaponType::Blade(family)),
         grams,
         length_mm,
         quality: Quality::Common,
@@ -195,7 +195,7 @@ fn a_blade_item_is_a_weapon_and_other_things_are_not() {
         &mut new_id,
     );
     let weapon = Weapon::of(&item).expect("a longsword is a weapon");
-    assert_eq!(weapon.family, Some(Family::LongSword));
+    assert_eq!(weapon.family, Some(WeaponType::Blade(Family::LongSword)));
     assert_eq!(weapon.quality, Quality::Rare);
     assert_eq!(weapon.grams, item.total_weight());
     assert!(weapon.length_mm > 500);

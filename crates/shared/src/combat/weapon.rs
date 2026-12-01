@@ -1,20 +1,20 @@
 //! `Weapon`: what combat needs to know of what a creature attacks with.
 
-use crate::blade::Family;
 use crate::creature::CreatureKind;
 use crate::item::{Item, Quality};
 use crate::item_form::ItemForm;
 use crate::skill::{SkillId, key_of};
 
 use super::reach::MM_PER_UNIT;
-use super::{Natural, Split};
+use super::{Natural, Split, WeaponType};
 
 /// What an attack is made with, as far as the rules care: bare hands (or claws,
-/// hooves, beaks: whatever a kind fights with) or a blade.
+/// hooves, beaks: whatever a kind fights with), a blade or a blunt weapon.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Weapon {
-    /// The family of blade, or `None` for no weapon.
-    pub family: Option<Family>,
+    /// The type of weapon (a family of blade or of blunt weapon), or `None`
+    /// for no weapon.
+    pub family: Option<WeaponType>,
     /// What it weighs, in grams.
     pub grams: u32,
     /// From the end of the handle to the tip, in millimetres, at its size.
@@ -25,7 +25,8 @@ pub struct Weapon {
     /// Its own skill node (`combat/melee/<type>/<weapon>`), when the tree has one
     /// by its name.
     pub skill: Option<SkillId>,
-    /// How its blows cut, stab or strike blunt (`Split::of` its blade).
+    /// How its blows cut, stab or strike blunt (`Split::of` its blade,
+    /// `Split::of_blunt` a blunt weapon).
     pub split: Split,
     /// The way it strikes with the body, for no blade (`Weapon::natural`):
     /// `None` is a plain fist.
@@ -45,25 +46,28 @@ impl Weapon {
         natural: None,
     };
 
-    /// The weapon an item is, if it is one: so far only blades, which know their
-    /// own weight and length.
+    /// The weapon an item is, if it is one: a blade or a blunt weapon, which
+    /// know their own weight and length. Not knuckledusters yet, which are
+    /// fought with as bare hands (blunt weapons plan PR 3).
     pub fn of(item: &Item) -> Option<Self> {
-        let Some(ItemForm::Blade(blade)) = &item.form else {
-            return None;
-        };
-        let length = u32::from(blade.blade) + u32::from(blade.handle);
-        let family = family_key(blade.family);
-        let own = format!("combat/melee/{family}/{}", key_of(blade.name()));
-        Some(Self {
-            family: Some(blade.family),
-            grams: item.total_weight(),
-            length_mm: length * item.made.size.quarters() / 4,
-            quality: item.quality.unwrap_or_default(),
-            metal_tier: blade.blade_metal.tier(),
-            skill: SkillId::find(&own),
-            split: Split::of(blade),
-            natural: None,
-        })
+        match &item.form {
+            Some(ItemForm::Blade(blade)) => {
+                let length = u32::from(blade.blade) + u32::from(blade.handle);
+                let family = WeaponType::Blade(blade.family);
+                Some(Self {
+                    family: Some(family),
+                    grams: item.total_weight(),
+                    length_mm: length * item.made.size.quarters() / 4,
+                    quality: item.quality.unwrap_or_default(),
+                    metal_tier: blade.blade_metal.tier(),
+                    skill: own_skill(family, blade.name()),
+                    split: Split::of(blade),
+                    natural: None,
+                })
+            }
+            Some(ItemForm::Blunt(blunt)) => Self::of_blunt(item, blunt),
+            _ => None,
+        }
     }
 
     pub fn is_unarmed(&self) -> bool {
@@ -90,9 +94,9 @@ impl Weapon {
         u64::from(self.length_mm / MM_PER_UNIT)
     }
 
-    /// Whether it cuts or stabs, doing more than a fist.
+    /// Whether it is a blade, cutting or stabbing along its edge or point.
     pub fn is_edged(&self) -> bool {
-        self.family.is_some()
+        self.family.is_some_and(WeaponType::is_blade)
     }
 
     /// The skill attacking with it practises and is checked by: its own node or
@@ -101,7 +105,7 @@ impl Weapon {
         match self.family {
             Some(family) => self
                 .skill
-                .or_else(|| SkillId::find(&format!("combat/melee/{}", family_key(family)))),
+                .or_else(|| SkillId::find(&format!("combat/melee/{}", family.key()))),
             None => {
                 let kind = key_of(kind.def().name);
                 SkillId::find(&format!("combat/melee/unarmed/{kind}"))
@@ -112,21 +116,13 @@ impl Weapon {
     /// The skill defending with it in hand practises and is checked by
     /// (`combat/melee/defence/<type>`, or unarmed).
     pub fn defence_skill(&self) -> Option<SkillId> {
-        let kind = self.family.map_or("unarmed", family_key);
+        let kind = self.family.map_or("unarmed", WeaponType::key);
         SkillId::find(&format!("combat/melee/defence/{kind}"))
     }
 }
 
-/// A family's key in the skill tree, under melee.
-fn family_key(family: Family) -> &'static str {
-    match family {
-        Family::Knife => "knife",
-        Family::Dagger => "dagger",
-        Family::ShortSword => "shortsword",
-        Family::Sword => "sword",
-        Family::LongSword => "longsword",
-        Family::Axe => "axe",
-        Family::Spear => "spear",
-        Family::Polearm => "polearm",
-    }
+/// A weapon's own skill node by its name (`combat/melee/<type>/<weapon>`), if
+/// the tree has one.
+pub(super) fn own_skill(family: WeaponType, name: &str) -> Option<SkillId> {
+    SkillId::find(&format!("combat/melee/{}/{}", family.key(), key_of(name)))
 }

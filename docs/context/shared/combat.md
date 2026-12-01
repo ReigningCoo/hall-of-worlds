@@ -5,13 +5,15 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 ## Files
 
 - `crates/shared/src/combat/mod.rs`: re-exports.
-- `combat/weapon.rs`: `Weapon { family, grams, length_mm, quality, metal_tier, skill, split, natural }`, `UNARMED`, `of(item)` (blades only), `handling_grams`, `reach`, `is_edged`.
+- `combat/weapon.rs`: `Weapon { family, grams, length_mm, quality, metal_tier, skill, split, natural }`, `UNARMED`, `of(item)` (blades and blunt weapons), `handling_grams`, `reach`, `is_edged`, `attack_skill`, `defence_skill`.
+- `combat/weapon_type.rs`: `WeaponType` (`Blade(blade::Family)`, `Blunt(blunt::Family)`), its skill key (blunt weapons plan PR 2).
+- `combat/weapon_blunt.rs`: `Weapon::of_blunt`, `LASH_MOST_MM`. Tests in `blunt_tests.rs`.
 - `combat/cost.rs`: `attack_cost`, `weapon_cost`, `agility_quickens`, `skill_percent`, `wind_up`, and their constants.
 - `combat/damage.rs`: the first two stages (`blow`, `past_defence`), `Blow` (both, `harm() -> Points`), `roll_blow`, `off_hand_share`, `quality_factor`, `metal_factor`, `weapon_base`, `strength_hits`.
 - `combat/aim.rs`: `aim`, `BEST_MOST`, `best_type`, `choose_place`, `choose_type` (weapon damage and armour plan PR 4). Tests in `aim_tests.rs`.
 - `combat/landing.rs`: `Fighter::land` (the place, the type, the place's multiplier and its armour).
 - `combat/struck.rs`: `Struck`, `Placed`, `Hit`.
-- `combat/split.rs`: `DamageType`, `Split` (`of` a blade form, `BLUNT`, `new`, `of_type`) (weapon damage and armour plan PR 1).
+- `combat/split.rs`: `DamageType`, `Split` (`of` a blade form, `of_blunt` a blunt one, `BLUNT`, `new`, `of_type`) (weapon damage and armour plan PR 1).
 - `combat/ideal.rs`: `ideal_damage`, `DamageRange`.
 - `combat/power.rs`: `power`, `SKILL_FLOOR`.
 - `combat/wielded.rs`: `Wielded`.
@@ -32,7 +34,8 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 - `power(attributes, leans, total)`: the average of the attributes a skill leans on × its total along its path (`Skills::total`, hundredths), never below `SKILL_FLOOR`. `skill_percent(value)`: a node's own value as a percentage, at most 100.
 - `Wielded { main, off }` (`of(inventory)`, `is_dual`, `for_attack(n)`, `item_of(inventory, off_hand)`: the held item's id making that hand's blows, for its coating): the weapons held (`creature::Location::Held`), the bigger to swing always the main hand (owner); bare hands when nothing is held; hands take turns when dual wielding, the main first.
 - `Fighter { kind, attributes, skills, raised, wielded, guard, worn }` (skills `None` for mobs, counting from the floor; `raised`, `bonus::Raised`, what gear's quality bonuses add to skills, every value along a path raised, kicking too): `swing(n)` (the `n`th attack: weapon, hand, cost, wind-up), `attack_power`, `defence_power` (by the main hand's Defence node), `harm(swing, defender, placed, rng) -> Hit`, `practised_by(swing)` (the weapon's node, and `combat/melee/dual` with two weapons), `practised_defending()`. `PRACTICE_PER_BLOW` (8: halved each level up, so all four levels gain; a first guess; the server gives it at most once per skill every 5 seconds, `skill::Windows`). `CANCEL_PENALTY` (420: two ticks at normal speed).
-- `Weapon::skill` (its own node by name, `combat/melee/<type>/<weapon>`), `attack_skill(kind)` (that, its type's, or `unarmed/<kind>`), `defence_skill()` (`defence/<type>` or `defence/unarmed`).
+- `Weapon::family`: its `WeaponType`, `None` for bare hands. `Weapon::skill` (its own node by name, `combat/melee/<type>/<weapon>`, `WeaponType::key`), `attack_skill(kind)` (that, its type's, or `unarmed/<kind>`), `defence_skill()` (`defence/<type>` or `defence/unarmed`). `is_edged`: a blade.
+- Blunt weapons (blunt weapons plan PR 2): `Weapon::of` a `BluntForm` (not knuckledusters, still bare hands until PR 3): its head's material's tier as the metal, `Split::of_blunt` from `BluntForm::shares` (rigid heads at most 10% cut, lashes more), its length from the hand to the furthest it strikes (a shaft's whole length, a side head's haft, a flail's handle and head, a whip's handle and lash, a cord), at most `LASH_MOST_MM` (3 m: the lash plus the wielder's reach, owner 2026-12-01), so `reach` and `hit_location`'s reach follow. Blunt blows take `EDGE` like any weapon's.
 - `Guard { defence, blows_done, blows_taken }` per mille (`NONE` all 1000; `of(totals)` from `bonus::Stat::Defence`, `BlowHarm`, `HarmTaken`): what spells on a fighter do to blows. `Fighter::guard`: `defence_power` × its `defence` (an Illusion); `harm` and `kick_harm` × the attacker's `blows_done` (a Curse) × the defender's `blows_taken` (Stoneskin), `Guard::blow`.
 - Kick (owner, 2026-11-09; anyone with legs): `Fighter::kick()` an unarmed attack's cost by agility and the Kick skill (`combat/melee/kick`) × `KICK_COST_PER_MILLE` (2500: more than twice); `kick_harm(defender, shoved, placed, rng) -> Hit` an unarmed blow by the Kick skill's power × `KICK_HARM_PER_MILLE` (400) if it shoves the target (half a cell, free positions PR 5), twice that if it can't (still less than a punch); `kick_force(rng)` against a thing (a door), the blow with no defence × `KICK_FORCE_PER_MILLE` (2000).
 - Critical hits (mob behaviour plan PR 7): `Critical::of_blow(off_guard)`: a blow on someone caught off guard (`alertness::Wariness::off_guard`) is always one, `Critical::Unaware`; `critical_harm` × `CRITICAL_TIMES` (2). Its own rule, so later criticals (chances by skill, weak spots) add reasons; the server applies it to players' blows and kicks on mobs (`entities/fight.rs` `hit_mob`) and mobs' blows on mobs (`mob_blows.rs`), never to spells, and not yet to blows on players (who have no alertness).
@@ -48,7 +51,7 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 
 ## Depends on
 
-- `shared::creature` (`natural_weapons`, `kick_with`), `shared::blade` (`Family`, `BladeForm` and its parts for the split), `skill` (`SkillId`, `Skills`, `key_of`), `creature` (`Location::Held`), `item` (`Item`, `Quality`), `item_form` (`ItemForm::Blade`), `material` (`tier`), `sheet` (`Attributes`), `dungeon` (`Level`, `spots_are_clear`), `relief` (`Relief`), `spot` (`Spot`, `root`), `creature` (`Size`), `rng`, `vitals` (`Points`).
+- `shared::creature` (`natural_weapons`, `kick_with`), `shared::blade` (`Family`, `BladeForm` and its parts for the split), `shared::blunt` (`Family`, `BluntForm`, `Build`, `shares`), `skill` (`SkillId`, `Skills`, `key_of`), `creature` (`Location::Held`), `item` (`Item`, `Quality`), `item_form` (`ItemForm::Blade`, `ItemForm::Blunt`), `material` (`tier`), `sheet` (`Attributes`), `dungeon` (`Level`, `spots_are_clear`), `relief` (`Relief`), `spot` (`Spot`, `root`), `creature` (`Size`), `rng`, `vitals` (`Points`).
 
 ## Used by
 
@@ -58,5 +61,5 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 ## Notes
 
 - Integers only, factors per mille, so both sides agree; luck is rolled by the server alone, so a client predicts timings, never results.
-- Quality counts most, then metal, then weight (owner, 2026-11-07); all numbers are first guesses to balance by playing. `cargo xtask fight` prints how long fights between equal people a step apart last with each weapon, landing on places through a Common torso armour (`armour=none|padded|leather|mail|plate`, `skill=N`): untrained and bare about 20 s with fists, 17 s with weapons, 13.7 s for a master of two (before out of position 22.6, 19 and 15.5; before places 20, 15 to 16 and 13), with the share of blows off the natural zone (about 40%, 30% at full skill); steel plate adds about a second; all skills at 100% about 14 to 15 s, two weapons 11 s.
+- Quality counts most, then metal, then weight (owner, 2026-11-07); all numbers are first guesses to balance by playing. `cargo xtask fight` prints how long fights between equal people a step apart last with each weapon, landing on places through a Common torso armour (`armour=none|padded|leather|mail|plate`, `skill=N`): untrained and bare about 20 s with fists, 17 s with weapons, 13.7 s for a master of two (before out of position 22.6, 19 and 15.5; before places 20, 15 to 16 and 13), with the share of blows off the natural zone (about 40%, 30% at full skill); steel plate adds about a second; all skills at 100% about 14 to 15 s, two weapons 11 s. A 1.2 kg mace and a 1.8 kg staff (blunt weapons plan PR 2) land with the sword and the polearm, about 17 and 16 s untrained and unarmoured.
 - No hit or miss roll: every blow that lands does something; misses are to come from Parry and Dodge. Armour works by place and damage type (`shared::protection`, scaled by "Working at N%"), and its Toughness bonus still counts. Spells strike the whole body, never a place.

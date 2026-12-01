@@ -1,8 +1,8 @@
 //! `Draft`: how the tree is written in `branches/`, one node and what is under it.
 
 use super::rust::Rust;
-use crate::blade::Family;
 use crate::sheet::Attribute;
+use crate::{blade, blunt};
 
 /// A node as written: its key in paths, its name, the attributes it leans on (none to
 /// lean on its parent's), and what is under it.
@@ -21,7 +21,10 @@ pub(super) struct Draft {
 pub(super) enum Filled {
     Nothing,
     /// Every name a weapon of this family may go by (`blade::weapon_names`).
-    Weapons(Family),
+    Weapons(blade::Family),
+    /// Every name a blunt weapon of this family may go by
+    /// (`blunt::weapon_names`, blunt weapons plan PR 2).
+    BluntWeapons(blunt::Family),
     /// Every kind of creature, for fighting with its own body.
     Kinds,
 }
