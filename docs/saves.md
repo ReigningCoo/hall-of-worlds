@@ -10,7 +10,7 @@ parent: Client
 
 ## Where things are kept
 
-The user's data folder is `%APPDATA%` on Windows, `~/Library/Application Support` on macOS and `~/.local/share` on Linux.
+The user's data folder is `%APPDATA%` on Windows, `~/Library/Application Support` on macOS and `~/.local/share` on Linux. On Android it is the app's own folder, which only the app can reach and which goes when it is uninstalled.
 
 | What | Where |
 | ---- | ----- |

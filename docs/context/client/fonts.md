@@ -17,7 +17,7 @@ Sets the game's default font, Lexend, used by all text with no font of its own. 
 
 ## Used by
 
-- `main.rs`: registers the plugin, straight after `DefaultPlugins`.
+- `lib.rs`: registers the plugin, straight after `DefaultPlugins`.
 - `ui` (`with_icons`).
 
 ## Notes
