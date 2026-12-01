@@ -134,4 +134,4 @@ Typing or pasting with something selected writes over it. A box you leave keeps 
 
 ## While the system menu is open
 
-The menu takes all the keys, the wheel and the gestures, so nothing behind it reacts. In single player the game is paused too, unless Online is on (and, if you turn on "Pause When Not in Focus" under Settings, Gameplay, while another window is in front). On a networked server it isn't, and a journey you clicked on carries on: see [Pausing](client#pausing).
+The menu takes all the keys, the wheel and the gestures, so nothing behind it reacts. In single player the game is paused too, unless Online is on (and, if you turn on "Pause When Not in Focus" under Settings, Gameplay, while another window is in front; on a phone or tablet, always while you are in another app). On a networked server it isn't, and a journey you clicked on carries on: see [Pausing](client#pausing).

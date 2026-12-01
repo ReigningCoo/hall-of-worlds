@@ -3,16 +3,25 @@
 
 use bevy::prelude::*;
 
-/// Super's name: what the key is called on this kind of computer.
-#[cfg(target_os = "macos")]
+/// Super's name: what the key is called on this kind of computer. A
+/// keyboard plugged into a phone or tablet: Cmd and Option on an iPad's, Meta
+/// on Android's.
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 const SUPER: &str = "Cmd";
 #[cfg(target_os = "windows")]
 const SUPER: &str = "Win";
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[cfg(target_os = "android")]
+const SUPER: &str = "Meta";
+#[cfg(not(any(
+    target_os = "macos",
+    target_os = "ios",
+    target_os = "windows",
+    target_os = "android"
+)))]
 const SUPER: &str = "Super";
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 const ALT: &str = "Option";
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "ios")))]
 const ALT: &str = "Alt";
 
 /// Every key that can be bound, with its label. Modifiers are their left keys

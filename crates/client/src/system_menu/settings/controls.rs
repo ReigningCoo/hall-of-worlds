@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use bevy::prelude::*;
 
 use crate::common::controls::SLOTS;
-use crate::common::{Action, Binding, Controls, DebugTools, Group, IN_BROWSER, Preferences};
+use crate::common::{Action, Binding, Controls, DebugTools, Group, Preferences};
 use crate::dom::Dom;
 use crate::widgets::{ButtonPressed, KeyChosen, UiId};
 
@@ -49,11 +49,12 @@ pub(super) fn bind_controls(bound: &mut EntityCommands, id: &UiId) {
 }
 
 /// The actions with a row, in order: no debug menu without anything in it
-/// (owner), and no full screen in a browser.
+/// (owner), and no full screen but on desktops (a browser and a phone look
+/// after the window).
 fn listed(debug_menu: bool) -> impl Iterator<Item = Action> {
     Action::ALL
         .into_iter()
-        .filter(|&action| !(IN_BROWSER && action == Action::FullScreen))
+        .filter(|&action| cfg!(desktop) || action != Action::FullScreen)
         .filter(move |&action| debug_menu || action != Action::DebugMenu)
 }
 

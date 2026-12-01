@@ -46,7 +46,6 @@ mod world_map;
 
 use bevy::app::ScheduleRunnerPlugin;
 use bevy::prelude::*;
-use bevy::time::common_conditions::on_timer;
 use shared::difficulty::Difficulties;
 use shared::world::WorldSeed;
 use std::path::PathBuf;
@@ -88,7 +87,7 @@ pub const TICKS_PER_SECOND: f64 = shared::energy::ACTION_TICKS_PER_SECOND;
 pub const DEFAULT_WORLD_SEED: u64 = 12345;
 
 /// How often what has changed is saved (it is also saved when a client
-/// leaves).
+/// leaves, and at once on pausing: `connections::save_due`).
 const SAVE_EVERY: Duration = Duration::from_secs(5);
 
 /// The server sends what is visible from every walkable cell within this
@@ -218,7 +217,7 @@ impl Plugin for ServerPlugin {
                     connections::sync_ground,
                     connections::tell_the_time,
                     connections::tell_of_lightning,
-                    connections::save_changes.run_if(on_timer(SAVE_EVERY)),
+                    connections::save_changes.run_if(connections::save_due),
                     exit_when_alone.run_if(|options: Res<ServerOptions>| options.exit_when_alone),
                 )
                     .chain(),

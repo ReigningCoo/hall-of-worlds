@@ -22,6 +22,7 @@ mod edit;
 mod keys;
 mod layout;
 mod lines;
+mod raise;
 mod selection;
 mod show;
 mod spots;
@@ -35,6 +36,7 @@ pub(super) use caret::show_carets;
 pub(super) use clicks::{drag_to_select, select_by_pointer};
 pub(super) use dropped::take_dropped_items;
 pub(super) use keys::{Held, take_text};
+pub(super) use raise::raise_soft_keyboard;
 pub(super) use selection::show_selections;
 pub(super) use show::{place_soft_keyboard, show_text_boxes};
 

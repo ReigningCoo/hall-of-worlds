@@ -2398,8 +2398,12 @@ version = "0.1.0"
 dependencies = [
  "arboard",
  "bevy",
+ "jni 0.21.1",
  "js-sys",
  "midly",
+ "objc2 0.5.3",
+ "objc2-foundation 0.2.2",
+ "objc2-ui-kit",
  "raw-window-handle",
  "rcgen",
  "ron",

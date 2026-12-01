@@ -149,6 +149,13 @@ fn press(key: &KeyboardInput, held: &Held, edited: &mut Edited, rules: Rules) ->
     true
 }
 
+/// A line break typed as a character, as iOS's on-screen keyboard sends its
+/// Return.
+fn typed_line_break(key: &KeyboardInput) -> bool {
+    key.state == KeyState::Pressed
+        && matches!(&key.logical_key, Key::Character(typed) if typed == "\n" || typed == "\r")
+}
+
 fn copy(text: &str) {
     if !text.is_empty() {
         clipboard::copy_to_clipboard(text);
@@ -189,7 +196,11 @@ pub(in crate::widgets) fn take_text(
         focus.0 = None;
     }
     let typed: Vec<KeyboardInput> = typed.read().cloned().collect();
-    let soft: Vec<_> = soft_keyboard::take_keys();
+    let mut soft: Vec<_> = soft_keyboard::take_keys();
+    // A phone's own keyboard types Return as a line break (iOS); a real
+    // keyboard's Return is a named key, never this.
+    let line_breaks = typed.iter().filter(|key| typed_line_break(key));
+    soft.extend(line_breaks.map(|_| soft_keyboard::Key::Return));
     for &key in &soft {
         soft_keys.write(SoftKeyPressed(key));
     }

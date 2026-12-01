@@ -62,11 +62,37 @@ winit = { version = "0.30", default-features = false }
 # without its networked side, it is single player over the in-process link only.
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 server = { workspace = true, default-features = false }
+# The window's view and safe area (MIT/Apache-2.0): the same version as
+# Bevy's own.
+winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
 
 # Android starts the game from a GameActivity (`mobile/android/`), which Bevy
 # no longer turns on by default.
 [target.'cfg(target_os = "android")'.dependencies]
 bevy = { workspace = true, features = ["default", "android-game-activity"] }
+# Android's Java side through JNI: opening the browser, the clipboard and the
+# screen's insets (MIT/Apache-2.0; the version already in the build, through
+# cpal).
+jni = "0.21"
+
+# iOS's UIKit: opening the browser, the clipboard and the safe area
+# (MIT; the versions winit already uses).
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2 = "0.5"
+objc2-foundation = { version = "0.2", features = [
+    "NSDictionary",
+    "NSString",
+    "NSThread",
+    "NSURL",
+] }
+objc2-ui-kit = { version = "0.2", features = [
+    "block2",
+    "UIApplication",
+    "UIGeometry",
+    "UIPasteboard",
+    "UIResponder",
+    "UIView",
+] }
 
 # The browser's WebSocket, location, storage and clipboard, and asking servers
 # what they are (`XmlHttpRequest`), and the music's own Web Audio output.

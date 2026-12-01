@@ -22,6 +22,25 @@ The native client runs on Windows, macOS and Linux, and includes a server for si
 
 Single player starts straight away. To join a server instead, see [Connecting a native client](hosting/#connecting-a-native-client).
 
+## Android
+
+The Android app runs on phones and tablets with Android 12 or newer, in landscape. It plays single player on the device, or connects to a server with Connect... in the menu. Its single-player game can't be opened to others.
+
+It isn't in the Play Store yet, so it is installed by hand (sideloaded):
+
+1. On the project's GitHub page, open **Actions**, then the latest **Nightly** run, and download its `hall-of-worlds-Android-…` file (named with the date). You need to be signed in to GitHub to download it.
+2. Unzip it. Inside is `hall-of-worlds.apk`.
+3. Copy the APK to the phone or tablet, or download it there, and open it.
+4. Android asks whether to allow installing apps from where you opened it (the Files app or the browser). Allow it, then go back and install.
+
+A newer APK installs over the old one and keeps your saves. If Android says the app conflicts with one already installed, the new one was signed with a different key: uninstall the old one first, which deletes its saves.
+
+When you switch away from the game, single player pauses and saves, and the music stops until you come back.
+
+## iOS
+
+There is an iOS app for iPhones and iPads, but it can't be installed yet: it isn't signed, which iOS needs for any app outside the App Store.
+
 ## A server
 
 The simplest way is the published Docker image, `ghcr.io/reigningcoo/hall-of-worlds:latest`, which also serves the web client. See [Hosting a server](hosting/).

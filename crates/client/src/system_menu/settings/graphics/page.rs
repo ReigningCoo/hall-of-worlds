@@ -23,7 +23,7 @@ pub(super) static GRAPHICS: Template = html!(
   </span>
   <scroll id="scroll" fills>
     <div class="groups">
-      <div class="rows">
+      <div id="window_rows" class="rows">
         <div class="tight"><h2>Window</h2><hr/></div>
         <span id="display_mode_row" class="labelled" nowrap>
           <label for="display_mode" width="240">Display mode</label>

@@ -1,6 +1,7 @@
 //! The Graphics page's Window section: Display mode and full screen's
 //! Resolution, which change nothing until Apply. In a browser they are
-//! shown, disabled, as the browser looks after the window.
+//! shown, disabled, as the browser looks after the window; on phones and
+//! tablets the whole section is hidden, as the game always fills the screen.
 
 use bevy::prelude::*;
 use bevy::window::Monitor;
@@ -13,8 +14,8 @@ const DISPLAY_MODE: &str = "How the game fills the screen: in a window, in a win
     without edges covering the screen, or full screen.";
 const RESOLUTION: &str = "The screen's resolution in full screen.";
 const BROWSER_WINDOW: &str = "The browser looks after the window.";
-/// Whether this build can change the window.
-pub(super) const CAN_CHANGE: bool = cfg!(not(target_arch = "wasm32"));
+/// Whether this build can change the window: only desktops'.
+pub(super) const CAN_CHANGE: bool = cfg!(desktop);
 
 /// Which entry is this resolution: the same one, else the same size, else the
 /// screen's own.
@@ -58,6 +59,8 @@ pub(super) fn show_fixed(dom: &mut Dom) {
     let tip = tip_words(RESOLUTION, Some(why_not.unwrap_or("Only for Full screen.")));
     dom.set("settings.graphics/resolution_row", "title", &tip);
     dom.set_flag("settings.graphics/browser_note", "hidden", CAN_CHANGE);
+    let phone = cfg!(mobile);
+    dom.set_flag("settings.graphics/window_rows", "hidden", phone);
 }
 
 /// Shows how the window is, and the resolutions its monitor has. Each

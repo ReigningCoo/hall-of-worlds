@@ -1,6 +1,8 @@
 package com.hallofworlds.game;
 
+import android.os.Bundle;
 import android.view.View;
+import android.view.WindowManager;
 
 import com.google.androidgamesdk.GameActivity;
 
@@ -8,6 +10,17 @@ import com.google.androidgamesdk.GameActivity;
 public class MainActivity extends GameActivity {
     static {
         System.loadLibrary("client");
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // Into the screen's notch or camera hole along its short edges too: the
+        // game draws there, and keeps its interface out (its safe area).
+        WindowManager.LayoutParams attributes = getWindow().getAttributes();
+        attributes.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        getWindow().setAttributes(attributes);
     }
 
     @Override

@@ -3,24 +3,57 @@
 //! typing (a `textarea`, so a box of several lines gets its line breaks; a box
 //! of one line drops them, and Return there gives up the keyboard).
 //! Browsers only let it take focus during the tap itself, not a frame later, so
-//! a listener on the canvas does that, using the boxes' places sent each frame.
-//! Native builds have real keys, and all of this does nothing.
+//! a listener on the canvas does that, using the boxes' places sent each frame
+//! (`browser.rs`).
+//! On Android, GameActivity's own text input works the same way, raised and
+//! put away as a box gains and loses the keyboard (`raise`; `android.rs`).
+//! On iOS winit raises it (the window's IME) and types into the game as keys
+//! (`text_box::raise_soft_keyboard`), so nothing here is needed.
+//! Desktops have real keys, and all of this does nothing.
 
 use bevy::math::Rect;
 
 /// A key pressed in the hidden input, which the game's own keys don't see.
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#[cfg_attr(
+    not(any(target_arch = "wasm32", target_os = "android")),
+    allow(dead_code)
+)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Key {
     Return,
     Escape,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+/// Where a place in characters is in UTF-16 units, as browsers and Java count.
+#[cfg_attr(
+    not(any(target_arch = "wasm32", target_os = "android")),
+    allow(dead_code)
+)]
+fn utf16(text: &str, place: usize) -> u32 {
+    text.chars().take(place).map(char::len_utf16).sum::<usize>() as u32
+}
+
+/// How many characters come before this place in UTF-16 units.
+#[cfg_attr(
+    not(any(target_arch = "wasm32", target_os = "android")),
+    allow(dead_code)
+)]
+fn chars_before(text: &str, units: usize) -> usize {
+    let mut counted = 0;
+    text.chars()
+        .take_while(|c| {
+            counted += c.len_utf16();
+            counted <= units
+        })
+        .count()
+}
+
+#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
 mod platform {
     use super::{Key, Rect};
 
     pub fn set_boxes(_places: Vec<Rect>) {}
+    pub fn raise(_wanted: bool) {}
     pub fn show_text(_text: &str, _anchor: usize, _caret: usize) {}
     pub fn typed(_current: &str) -> Option<(String, usize)> {
         None
@@ -31,160 +64,16 @@ mod platform {
 }
 
 #[cfg(target_arch = "wasm32")]
-mod platform {
-    use std::cell::RefCell;
-    use std::rc::Rc;
+mod browser;
+#[cfg(target_arch = "wasm32")]
+use browser as platform;
 
-    use wasm_bindgen::JsCast;
-    use wasm_bindgen::closure::Closure;
-    use web_sys::{HtmlElement, HtmlTextAreaElement, KeyboardEvent, PointerEvent};
+#[cfg(target_os = "android")]
+mod android;
+#[cfg(target_os = "android")]
+use android as platform;
 
-    use super::{Key, Rect};
+pub(super) use platform::{raise, set_boxes, show_text, take_keys, typed};
 
-    struct Hidden {
-        input: HtmlTextAreaElement,
-        places: Rc<RefCell<Vec<Rect>>>,
-        keys: Rc<RefCell<Vec<Key>>>,
-    }
-
-    thread_local! {
-        static HIDDEN: Option<Hidden> = make_hidden();
-    }
-
-    fn make_hidden() -> Option<Hidden> {
-        let document = web_sys::window()?.document()?;
-        let canvas: HtmlElement = document.query_selector("#game").ok()??.dyn_into().ok()?;
-        let input: HtmlTextAreaElement =
-            document.create_element("textarea").ok()?.dyn_into().ok()?;
-        let style = input.style();
-        // Under 16 px, iPads zoom the page to the input.
-        for (name, value) in [
-            ("position", "fixed"),
-            ("top", "0"),
-            ("left", "0"),
-            ("width", "1px"),
-            ("height", "1px"),
-            ("opacity", "0"),
-            ("font-size", "16px"),
-        ] {
-            style.set_property(name, value).ok()?;
-        }
-        input.set_attribute("autocomplete", "off").ok()?;
-        input.set_attribute("autocapitalize", "off").ok()?;
-        document.body()?.append_child(&input).ok()?;
-
-        let places = Rc::new(RefCell::new(Vec::<Rect>::new()));
-        let on_lift = {
-            let (places, input, canvas) = (places.clone(), input.clone(), canvas.clone());
-            Closure::<dyn FnMut(PointerEvent)>::new(move |event: PointerEvent| {
-                let corner = canvas.get_bounding_client_rect();
-                let at = bevy::math::Vec2::new(
-                    event.client_x() as f32 - corner.left() as f32,
-                    event.client_y() as f32 - corner.top() as f32,
-                );
-                if places.borrow().iter().any(|place| place.contains(at)) {
-                    let _ = input.focus();
-                }
-            })
-        };
-        canvas
-            .add_event_listener_with_callback("pointerup", on_lift.as_ref().unchecked_ref())
-            .ok()?;
-        // (It lasts as long as the page.)
-        on_lift.forget();
-
-        let keys = Rc::new(RefCell::new(Vec::new()));
-        let on_key = {
-            let keys = keys.clone();
-            Closure::<dyn FnMut(KeyboardEvent)>::new(move |event: KeyboardEvent| {
-                match event.key().as_str() {
-                    "Enter" => keys.borrow_mut().push(Key::Return),
-                    "Escape" => keys.borrow_mut().push(Key::Escape),
-                    _ => {}
-                }
-            })
-        };
-        input
-            .add_event_listener_with_callback("keydown", on_key.as_ref().unchecked_ref())
-            .ok()?;
-        on_key.forget();
-
-        Some(Hidden {
-            input,
-            places,
-            keys,
-        })
-    }
-
-    /// Where text boxes are, in logical pixels; none puts the on-screen keyboard
-    /// away.
-    pub fn set_boxes(places: Vec<Rect>) {
-        HIDDEN.with(|hidden| {
-            if let Some(hidden) = hidden {
-                if places.is_empty() && !hidden.places.borrow().is_empty() {
-                    let _ = hidden.input.blur();
-                }
-                *hidden.places.borrow_mut() = places;
-            }
-        });
-    }
-
-    /// What the box says, with its selection from `anchor` to `caret` (in
-    /// characters), so typing there goes where the caret is.
-    pub fn show_text(text: &str, anchor: usize, caret: usize) {
-        HIDDEN.with(|hidden| {
-            if let Some(hidden) = hidden {
-                hidden.input.set_value(text);
-                let (from, to) = (
-                    utf16(text, anchor.min(caret)),
-                    utf16(text, anchor.max(caret)),
-                );
-                let way = if caret < anchor {
-                    "backward"
-                } else {
-                    "forward"
-                };
-                let _ = hidden
-                    .input
-                    .set_selection_range_with_direction(from, to, way);
-            }
-        });
-    }
-
-    /// The browser counts places in UTF-16 units, the box in characters.
-    fn utf16(text: &str, place: usize) -> u32 {
-        text.chars().take(place).map(char::len_utf16).sum::<usize>() as u32
-    }
-
-    /// What has been typed there, if it differs from `current`, and where the
-    /// caret is now, in characters.
-    pub fn typed(current: &str) -> Option<(String, usize)> {
-        HIDDEN.with(|hidden| {
-            let input = &hidden.as_ref()?.input;
-            let value = input.value();
-            if value == current {
-                return None;
-            }
-            let units = input.selection_end().ok().flatten().unwrap_or(u32::MAX) as usize;
-            let mut counted = 0;
-            let caret = value
-                .chars()
-                .take_while(|c| {
-                    counted += c.len_utf16();
-                    counted <= units
-                })
-                .count();
-            Some((value, caret))
-        })
-    }
-
-    pub fn take_keys() -> Vec<Key> {
-        HIDDEN.with(|hidden| {
-            hidden.as_ref().map_or_else(Vec::new, |hidden| {
-                hidden.keys.borrow_mut().drain(..).collect()
-            })
-        })
-    }
-}
-
-pub(super) use platform::{set_boxes, show_text, take_keys, typed};
+#[cfg(test)]
+mod tests;
