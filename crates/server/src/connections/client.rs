@@ -32,6 +32,7 @@ impl Client {
             // Playing a character without logging in: a test's.
             host: character_id.is_some(),
             role: Default::default(),
+            #[cfg(feature = "listen")]
             asked_online: None,
             asked_lockdown: None,
             phase: Phase::Greeting,

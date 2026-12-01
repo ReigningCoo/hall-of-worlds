@@ -21,7 +21,7 @@ mod preferences;
 mod servers;
 pub use floors::{FirstFloor, OtherLevels};
 pub use herbs::{FruitShowcase, FungusShowcase, HerbShowcase, HerbTable, VegetableShowcase};
-pub use hosting::{Hosting, Lockdown};
+pub use hosting::{CAN_HOST, Hosting, Lockdown};
 pub use other_floor_looks::OtherFloorLooks;
 #[cfg(not(target_arch = "wasm32"))]
 pub use preferences::client_file;

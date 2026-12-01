@@ -180,6 +180,7 @@ impl SaveQueue {
         Ok(found)
     }
 
+    #[cfg_attr(not(feature = "listen"), allow(dead_code))]
     /// Waits for everything queued so far to be written, for up to `limit`.
     /// `false` if some of it wasn't.
     pub fn flush(&self, limit: Duration) -> bool {

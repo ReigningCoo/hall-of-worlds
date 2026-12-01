@@ -10,8 +10,9 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 use std::time::Duration;
 
+use super::Membership;
 use super::http::Http;
-use super::member::{MemberSettings, Membership, Read, read};
+use super::member::{MemberSettings, Read, read};
 
 /// How many times one question waits out a rate limit before giving up.
 const TRIES: usize = 4;

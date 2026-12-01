@@ -55,6 +55,7 @@ impl Accounts {
         Ok(())
     }
 
+    #[cfg(feature = "listen")]
     /// How many names are taken: every character on the server.
     pub(crate) fn names_taken(&self) -> usize {
         self.names.names.len()

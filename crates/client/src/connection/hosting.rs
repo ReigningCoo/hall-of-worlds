@@ -1,6 +1,7 @@
-//! Opening the built-in server to other players (native): once playing on it,
-//! it is asked to go online with "Online"'s settings, or offline, whenever they
-//! differ from what it was last asked.
+//! Opening the built-in server to other players (desktops only:
+//! `common::CAN_HOST`): once playing on it, it is asked to go online with
+//! "Online"'s settings, or offline, whenever they differ from what it was last
+//! asked.
 
 use bevy::prelude::*;
 use shared::protocol::{ClientMessage, OnlineSettings, OnlineState, ServerMessage};
@@ -31,8 +32,9 @@ pub(super) fn ask_to_host(
             return;
         }
     }
-    let wanted = preferences
-        .online
+    // A phone's or tablet's server can't be opened (`CAN_HOST`): it is only
+    // ever asked to stay offline.
+    let wanted = (preferences.online && crate::common::CAN_HOST)
         .then(|| preferences.online_settings.clone());
     if asked.as_ref() != Some(&wanted) {
         to_server.write(ToServer(ClientMessage::SetOnline(wanted.clone())));

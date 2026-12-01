@@ -1,5 +1,6 @@
 use axum::http::StatusCode;
 use serde_json::json;
+use shared::protocol::LoginMethod;
 
 use super::config::providers_from;
 use super::discord::{DISCORD_SITE, DiscordSettings, discord_from, discord_user};

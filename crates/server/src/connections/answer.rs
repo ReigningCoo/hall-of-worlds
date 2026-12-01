@@ -154,10 +154,7 @@ pub(crate) fn answer(
             client.ask_after(ids);
             true
         }
-        ClientMessage::SetOnline(_) if !client.host => {
-            warn!("A client asked to open the server to others, which only its host may");
-            true
-        }
+        ClientMessage::SetOnline(settings) => super::set_online::set_online(client, settings),
         ClientMessage::SetLockdown(_)
             if !options.lockable || !client.may(Permission::ServerOptions) =>
         {
@@ -167,11 +164,6 @@ pub(crate) fn answer(
         ClientMessage::SetLockdown(on) => {
             // For `lockdown::apply_lockdown`, which reaches everyone.
             client.asked_lockdown = Some(on);
-            true
-        }
-        ClientMessage::SetOnline(settings) => {
-            // For `network::online`, which can reach the ports.
-            client.asked_online = Some(settings);
             true
         }
         ClientMessage::SetDifficulty(to) => {
