@@ -170,10 +170,10 @@ mod store {
     use bevy::prelude::*;
 
     /// `HOW_PREFERENCES`, or `Hall of Worlds/client/client.ron` in the user's data
-    /// folder.
+    /// folder (the app's own on Android: `server::user_data_folder`).
     pub(in crate::common) fn path() -> Option<PathBuf> {
         env::var_os("HOW_PREFERENCES").map(Into::into).or_else(|| {
-            dirs::data_dir().map(|folder| {
+            server::user_data_folder().map(|folder| {
                 folder
                     .join("Hall of Worlds")
                     .join("client")

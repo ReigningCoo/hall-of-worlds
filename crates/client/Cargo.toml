@@ -8,6 +8,14 @@ repository.workspace = true
 license.workspace = true
 publish.workspace = true
 
+# The game itself, as a library (`src/lib.rs`): the desktop program below and
+# the browser build start it through `main`, and Android's app loads it as a
+# shared library. Only an rlib here, so desktop builds don't also link a large
+# cdylib or staticlib every time: `cargo xtask package-android` asks for a
+# `cdylib` itself (`cargo rustc --crate-type cdylib`).
+[lib]
+path = "src/lib.rs"
+
 [[bin]]
 name = "hall-of-worlds"
 path = "src/main.rs"
@@ -35,27 +43,30 @@ midly = { version = "0.5", default-features = false, features = ["alloc"] }
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tungstenite.workspace = true
 rustls.workspace = true
-# Where the client keeps its files.
-dirs.workspace = true
-# Pasting into text boxes and copying (MIT/Apache-2.0). In a browser, the
-# browser pastes into the page's hidden input.
-arboard = { version = "3", default-features = false }
 # The local time zone, for when characters were made and last played
 # (MIT/Apache-2.0); a browser has its own.
 time = { workspace = true, features = ["local-offset"] }
-# The window's icon, which Bevy has no setting for (Apache-2.0): the same
-# version as Bevy's own, already built with it.
-winit = { version = "0.30", default-features = false }
 
 # Desktop clients' embedded server can be opened to others: its networked side
 # (`listen`, on by default).
 [target.'cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))'.dependencies]
 server.workspace = true
+# Pasting into text boxes and copying (MIT/Apache-2.0). In a browser, the
+# browser pastes into the page's hidden input; it has no Android or iOS side.
+arboard = { version = "3", default-features = false }
+# The window's icon, which Bevy has no setting for (Apache-2.0): the same
+# version as Bevy's own, already built with it. Phones' apps have their own.
+winit = { version = "0.30", default-features = false }
 
 # Phones' and tablets' embedded server never is (owner, 2026-11-30): built
 # without its networked side, it is single player over the in-process link only.
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 server = { workspace = true, default-features = false }
+
+# Android starts the game from a GameActivity (`mobile/android/`), which Bevy
+# no longer turns on by default.
+[target.'cfg(target_os = "android")'.dependencies]
+bevy = { workspace = true, features = ["default", "android-game-activity"] }
 
 # The browser's WebSocket, location, storage and clipboard, and asking servers
 # what they are (`XmlHttpRequest`), and the music's own Web Audio output.

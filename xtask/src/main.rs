@@ -3,6 +3,7 @@
 //! Plain Rust instead of shell scripts so the same commands work on Windows,
 //! macOS, Linux and in CI without installing anything extra.
 
+mod android_lint;
 mod api;
 mod app_icon;
 mod compress_web;
@@ -11,6 +12,7 @@ mod fight;
 mod icons;
 mod latest;
 mod package;
+mod package_android;
 mod scenario;
 mod shapes;
 mod sizes;
@@ -38,6 +40,8 @@ Tasks:
           the CI variable being set) runs every one.
   lint    The same checks without the tests, and the file size, WebGL 2,
           Dockerfile and icon checks. The pre-commit hook runs this.
+          Both also lint the client for Android when ANDROID_NDK_HOME is
+          set (with cargo-ndk), and otherwise say it was skipped.
   sizes   Lower the entries in xtask/large-files.txt to the files' sizes
           now, removing files back under the limit.
   icons   Draw the game-icons.net icons listed in xtask/icons.txt into
@@ -50,6 +54,13 @@ Tasks:
           with the game assets in package/ in cargo's target folder
           (target/package/ unless cargo is set to build elsewhere: what
           the Build workflow uploads).
+  package-android
+          The Android app (an APK, 64-bit ARM) in android/ in cargo's
+          target folder: cargo-ndk, then Gradle in mobile/android/. Signed
+          with the release key from ANDROID_KEYSTORE_BASE64,
+          ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and
+          ANDROID_KEY_PASSWORD, or the debug key without them. Needs the
+          Android NDK and SDK, Java 17 and Gradle: built in CI.
   latest  Debug build with the debug API, copied with the assets into
           latest/ in cargo's target folder as hall-of-worlds-latest, with
           play.cmd to start it (debug API on port 15712): a copy to play
@@ -134,6 +145,7 @@ fn main() -> ExitCode {
     match env::args().nth(1).as_deref() {
         Some("test") => all_passed([
             run_checks(LINTS),
+            android_lint::check(),
             test_cache::run(
                 &workspace_root(),
                 env::args().skip(2).any(|arg| arg == "--all"),
@@ -147,6 +159,7 @@ fn main() -> ExitCode {
         ]),
         Some("lint") => all_passed([
             run_checks(LINTS),
+            android_lint::check(),
             sizes::check(&workspace_root()),
             webgl::check(&workspace_root()),
             dockerfiles::check(&workspace_root()),
@@ -157,6 +170,7 @@ fn main() -> ExitCode {
         Some("app-icon") => app_icon::make(&workspace_root()),
         Some("hooks") => hooks(),
         Some("package") => package::run(),
+        Some("package-android") => package_android::run(),
         Some("latest") => latest::run(),
         Some("compress-web") => compress_web::run(&env::args().skip(2).collect::<Vec<_>>()),
         Some("web-deltas") => web_deltas::run(&env::args().skip(2).collect::<Vec<_>>()),

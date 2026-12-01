@@ -1,0 +1,6 @@
+# Made by Gradle and `cargo xtask package-android`.
+.gradle/
+build/
+app/build/
+app/src/main/jniLibs/
+local.properties

@@ -65,7 +65,7 @@ pub use network::{
 #[cfg(feature = "listen")]
 pub use oidc::Logins;
 pub use shared::protocol::CharacterId;
-pub use storage::{DATA_FOLDER_VARIABLE, default_data_folder};
+pub use storage::{DATA_FOLDER_VARIABLE, default_data_folder, user_data_folder};
 pub use tls::{CertificateFacts, certificate_facts};
 #[cfg(feature = "listen")]
 pub use tls::{CertificateSource, Security};

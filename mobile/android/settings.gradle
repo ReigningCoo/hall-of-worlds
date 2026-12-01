@@ -1,0 +1,26 @@
+// The Android app around the game client (a GameActivity loading the client
+// library), after Bevy 0.20's own Android example. Built by
+// `cargo xtask package-android`, which builds the library first.
+pluginManagement {
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\.android.*")
+                includeGroupByRegex("com\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "Hall of Worlds"
+include ':app'

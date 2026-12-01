@@ -7,6 +7,8 @@
 //! people. Fields added later must have `#[serde(default)]`, so older saves
 //! still load.
 
+mod user_data;
+
 use std::env;
 #[cfg(test)]
 use std::path::Path;
@@ -18,6 +20,7 @@ use shared::world::WorldId;
 
 use crate::save_queue::{FINISH_WITHIN, SaveQueue};
 use crate::saves::{LoadError, Save, SaveKey};
+pub use user_data::user_data_folder;
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod building_save;
@@ -69,13 +72,14 @@ pub const OLDEST_SAVE_FORMAT: u32 = 4;
 
 /// The server's data folder: `HOW_DATA` if set, otherwise
 /// `Hall of Worlds/server` in the user's data folder (`%APPDATA%` on
-/// Windows), otherwise `server-data` here. A client keeps its own data
+/// Windows, the app's own folder on Android: `user_data_folder`), otherwise
+/// `server-data` here. A client keeps its own data
 /// beside it, never in it.
 pub fn default_data_folder() -> PathBuf {
     if let Some(folder) = env::var_os(DATA_FOLDER_VARIABLE) {
         return folder.into();
     }
-    match dirs::data_dir() {
+    match user_data_folder() {
         Some(data) => data.join("Hall of Worlds").join("server"),
         None => "server-data".into(),
     }

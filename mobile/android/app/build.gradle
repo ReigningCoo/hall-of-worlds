@@ -1,0 +1,65 @@
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+// The release key, when `cargo xtask package-android` was given one (from
+// GitHub secrets); otherwise Android's debug key.
+def keystore = System.getenv('ANDROID_KEYSTORE_FILE')
+
+android {
+    namespace 'com.hallofworlds.game'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.hallofworlds.game"
+        // Keep the same as `PLATFORM` in xtask/src/package_android.rs.
+        minSdk 31
+        targetSdk 34
+        versionCode 1
+        versionName "0.1.0"
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+    }
+    signingConfigs {
+        release {
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildFeatures {
+        prefab true
+    }
+    sourceSets {
+        main {
+            // The game's assets at the APK's assets root, where Bevy's Android
+            // asset reader looks.
+            assets.srcDirs += files('../../../crates/client/assets')
+            // The launcher icon, copied in from the game's own by xtask.
+            res.srcDirs += files('build/icon-res')
+        }
+    }
+    // The SoundFont and pictures are already compressed or read whole.
+    androidResources {
+        noCompress += ['sf2', 'png', 'ogg']
+    }
+}
+
+dependencies {
+    implementation libs.appcompat
+    implementation libs.games.activity
+}
