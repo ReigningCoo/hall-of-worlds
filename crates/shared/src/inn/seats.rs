@@ -27,6 +27,12 @@ pub struct Seat {
 /// Every ground floor seat, in the furniture's order (a table's seats
 /// together).
 pub fn seats() -> Vec<Seat> {
+    seats_and_tables().0
+}
+
+/// Every ground floor seat, and the piece each table number stands for (a
+/// table, games table, barrel, run of counter or fire).
+pub(super) fn seats_and_tables() -> (Vec<Seat>, Vec<Piece>) {
     let pieces = furnish::pieces(GROUND, &rooms(GROUND));
     let mut tables: Vec<usize> = Vec::new();
     let mut seats = Vec::new();
@@ -52,7 +58,8 @@ pub fn seats() -> Vec<Seat> {
             });
         }
     }
-    seats
+    let tables = tables.into_iter().map(|anchor| pieces[anchor]).collect();
+    (seats, tables)
 }
 
 fn is_seat(furniture: Furniture) -> bool {

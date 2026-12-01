@@ -2065,3 +2065,7 @@ Ranged weapons plan PR 8: a coating is a field on `Item` (`Item::coating`, `shar
 ## 2026-12-01: The Way Inn's folk are mobs minded by the inn
 
 Patrons (inn folk plan PR 1, `inn-folk.md`) are ordinary mobs with an `InnRole` (`Mob::inn`), never kept, and their own brain in `sites/inn/folk/` run before the mobs each tick, rather than a separate kind of creature or a new behaviour in `entities/choice`. Like escortees they are `Mob::peaceful`: friendly to everyone, out of fighting, hunting, guarding, listening and choosing, so even orcs and goblins sit quietly. They walk as mobs going home do (`Mob::walk_to`), so the pathfinding, door opening, drawing and telling clients are the mobs' own, and seated ones are at rest, costing nothing however many there are. Their state per level (`InnFolks`, timers and those upstairs) sits beside the populations and goes with them; nothing is saved, as instances aren't. Only inn folk close doors behind them for now: other mobs closing doors would change how sites behave.
+
+## 2026-12-01: Named mobs carry a title in their look
+
+The inn's staff (inn folk plan PR 2) are named. Rather than reuse `EntityLook::name` (which marks another player: the client treats a name as a player), a mob's name and role travel as `EntityLook::title`, a `mob::MobTitle` of a `story::Person` and an `Occupation`, worded by the client in the player's language ("Mara Tull, cook") with the talk panel's `giver-title`. Other named NPCs (Garrick Miller, later townsfolk) use the same field with new occupations.

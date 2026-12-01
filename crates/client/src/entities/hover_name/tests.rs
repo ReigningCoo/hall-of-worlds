@@ -1,0 +1,44 @@
+use shared::creature::CreatureKind;
+use shared::gender::Gender;
+use shared::lang::{Lang, Language};
+use shared::mob::{EntityLook, MobTitle, Occupation};
+use shared::story::Person;
+
+use super::hover_name;
+
+fn look(title: Option<MobTitle>) -> EntityLook {
+    EntityLook {
+        id: shared::id::Id::for_test(7),
+        kind: CreatureKind::Human,
+        gender: Gender::Female,
+        name: None,
+        appearance: shared::sheet::Appearance::default(),
+        feeling: shared::sheet::Feeling::Friendly,
+        x: 0,
+        y: 0,
+        worn: Vec::new(),
+        mark: None,
+        heading: shared::facing::Heading::WEST,
+        boss: None,
+        stage: shared::livestock::Stage::Adult,
+        light: 0,
+        never_trades: false,
+        title,
+    }
+}
+
+#[test]
+fn a_named_mob_goes_by_its_name_and_occupation_others_by_their_kind() {
+    let lang = Lang::new(Language::English);
+    let title = MobTitle {
+        person: Person {
+            kind: CreatureKind::Human,
+            gender: Gender::Female,
+            given: "Mara".into(),
+            family: Some("Tull".into()),
+        },
+        occupation: Occupation::Waiter,
+    };
+    assert_eq!(hover_name(&look(Some(title)), &lang).0, "Mara Tull, waiter");
+    assert_eq!(hover_name(&look(None), &lang).0, "Human");
+}

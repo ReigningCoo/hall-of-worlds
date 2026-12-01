@@ -11,7 +11,7 @@ use crate::storage::SiteId;
 
 /// In an instance of the inn, the player out of the way in the kitchen's
 /// empty corner: the client and its ground floor.
-fn in_the_inn() -> (TestClient, (SiteId, u32)) {
+pub(super) fn in_the_inn() -> (TestClient, (SiteId, u32)) {
     let (mut test, _) = into_the_inn();
     let corner = (spots::STAIR_DOWN_CORNER.x, spots::STAIR_DOWN_CORNER.y);
     test.send(&[ClientMessage::DevTeleport {
@@ -24,23 +24,24 @@ fn in_the_inn() -> (TestClient, (SiteId, u32)) {
     (test, place)
 }
 
-fn population(test: &TestClient, place: (SiteId, u32)) -> &Population {
+pub(super) fn population(test: &TestClient, place: (SiteId, u32)) -> &Population {
     &test.world.populations.0[&place]
 }
 
 fn patrons(test: &TestClient, place: (SiteId, u32)) -> Vec<&Mob> {
     let mobs = population(test, place).mobs.iter();
-    mobs.filter(|mob| mob.inn.is_some()).collect()
+    mobs.filter(|mob| mob.inn.is_some_and(InnRole::is_patron))
+        .collect()
 }
 
 /// Lets `seconds` go by, mobs and folk acting.
-fn run(test: &mut TestClient, seconds: u64) {
+pub(super) fn run(test: &mut TestClient, seconds: u64) {
     for _ in 0..seconds * SECOND {
         tick(test);
     }
 }
 
-fn tick(test: &mut TestClient) {
+pub(super) fn tick(test: &mut TestClient) {
     test.world.action_clock.advance(1);
     crate::entities::run_mobs(std::slice::from_mut(&mut test.client), &mut test.world);
 }

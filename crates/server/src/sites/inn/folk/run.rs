@@ -37,6 +37,7 @@ pub(crate) fn run_folk(world: &mut ServerWorld, standing: &[Standing], tick: u64
             folk.come_back(population, &here, tick);
             folk.talk(population, tick);
             folk.move_one(population, &here, tick);
+            folk.work(population, &here, tick);
             if let Some(coming) = coming {
                 folk.come_or_go((population, place), coming, tick, &mut opened);
             }
@@ -65,7 +66,9 @@ impl Folk {
             .filter_map(|mob| Some((mob.id, mob.inn?, mob.position)))
             .collect();
         for (id, role, at) in resting {
-            let InnRole::Patron { aim, seated } = role;
+            let InnRole::Patron { aim, seated } = role else {
+                continue;
+            };
             let index = population.mobs.iter().position(|mob| mob.id == id);
             let Some(index) = index else {
                 continue;

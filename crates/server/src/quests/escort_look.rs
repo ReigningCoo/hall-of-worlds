@@ -70,6 +70,7 @@ pub(crate) fn world_look(
         stage: shared::livestock::Stage::Adult,
         light: 0,
         never_trades: false,
+        title: None,
     };
     Some((look, client.speed))
 }

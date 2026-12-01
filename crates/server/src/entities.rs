@@ -110,7 +110,7 @@ pub(crate) use harmed::{Harmer, MobHit, harm_mob};
 use harmed_by::HarmedBy;
 pub(crate) use harmed_by::Kill;
 pub(crate) use heal::{heal_mob, mobs_for_spell};
-pub(crate) use inn_folk::inn_mob;
+pub(crate) use inn_folk::{inn_mob, inn_mob_wearing};
 #[cfg(test)]
 pub(crate) use made::BOSS_NUMBER;
 pub(crate) use made::INN_NUMBERS;
@@ -215,6 +215,8 @@ pub(crate) struct Mob {
     /// One of The Way Inn's folk and what they are about (`sites::inn::folk`):
     /// never kept, friendly to all, minded by the inn.
     pub(crate) inn: Option<crate::sites::inn::InnRole>,
+    /// A named mob's name and occupation, told with its look (the inn's staff).
+    pub(crate) title: Option<shared::mob::MobTitle>,
     /// A kept animal (`Spawn::penned`): never through a gate or over a fence.
     penned: bool,
     /// Its wild pack or herd (`Spawn::band`): worked out, never saved.

@@ -12,8 +12,18 @@ use crate::ServerWorld;
 /// One of the inn's folk as rolled (`spawn`), dressed in what it was rolled
 /// with, about `role`.
 pub(crate) fn inn_mob(world: &ServerWorld, spawn: &Spawn, role: crate::sites::inn::InnRole) -> Mob {
+    inn_mob_wearing(world, spawn, role, Vec::new())
+}
+
+/// `inn_mob`, also wearing `wearing` (the staff's uniforms).
+pub(crate) fn inn_mob_wearing(
+    world: &ServerWorld,
+    spawn: &Spawn,
+    role: crate::sites::inn::InnRole,
+    wearing: Vec<shared::item::Item>,
+) -> Mob {
     let land = shared::mob::Habitat::typical(shared::climate::Biome::Grassland);
-    let carrying = dressed(
+    let mut carrying = dressed(
         spawn.kind,
         &spawn.attributes,
         &spawn.gear,
@@ -21,6 +31,11 @@ pub(crate) fn inn_mob(world: &ServerWorld, spawn: &Spawn, role: crate::sites::in
         world.made_now(),
         &land,
     );
+    for item in wearing {
+        if carrying.check_wear_new(&item).is_ok() {
+            let _ = carrying.wear_new(item);
+        }
+    }
     Mob {
         memory: Memory::default(),
         inn: Some(role),
@@ -29,6 +44,12 @@ pub(crate) fn inn_mob(world: &ServerWorld, spawn: &Spawn, role: crate::sites::in
 }
 
 impl Mob {
+    /// What it wears (the staff's uniforms, for tests).
+    #[cfg(test)]
+    pub(crate) fn wearing(&self) -> &[shared::item::Item] {
+        &self.worn
+    }
+
     /// Whether it never fights and minds its own way: someone escorted, or
     /// one of the inn's folk.
     pub(crate) fn peaceful(&self) -> bool {

@@ -146,6 +146,7 @@ fn a_look_reads_back_from_a_message() {
         stage: crate::livestock::Stage::Young,
         light: 0,
         never_trades: false,
+        title: None,
     };
     let bytes = postcard::to_allocvec(&look).unwrap();
     assert_eq!(postcard::from_bytes::<EntityLook>(&bytes).unwrap(), look);
@@ -263,4 +264,30 @@ fn armed_people_sometimes_start_with_something_to_shoot_and_ammunition_for_it() 
             None => assert!(form.ammo().is_empty(), "{family:?}"),
         }
     }
+}
+
+#[test]
+fn a_named_mob_is_worded_with_its_occupation() {
+    use crate::lang::{Lang, Language};
+    use crate::story::Person;
+    let lang = Lang::new(Language::English);
+    let person = Person {
+        kind: crate::creature::CreatureKind::Human,
+        gender: crate::gender::Gender::Female,
+        given: "Mara".into(),
+        family: Some("Tull".into()),
+    };
+    for occupation in Occupation::ALL {
+        let title = MobTitle {
+            person: person.clone(),
+            occupation,
+        };
+        let text = title.text(&lang).expect("worded");
+        assert!(text.starts_with("Mara Tull, "), "{text}");
+    }
+    let cook = MobTitle {
+        person,
+        occupation: Occupation::Cook,
+    };
+    assert_eq!(cook.text(&lang).unwrap(), "Mara Tull, cook");
 }

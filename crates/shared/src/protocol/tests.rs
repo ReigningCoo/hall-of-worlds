@@ -877,6 +877,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             stage: crate::livestock::Stage::Juvenile,
             light: crate::lantern::LANTERN_LIGHT,
             never_trades: true,
+            title: None,
         }),
         ServerMessage::Moves(vec![crate::protocol::Stretch {
             id: Id(uuid::Uuid::from_u128(4)),
