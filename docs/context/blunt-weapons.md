@@ -22,7 +22,7 @@ Moved to `blade` as rows: the macuahuitl (a sword), the kusarigama, the gunstock
 
 1. **`shared::blunt` and the items** (built): the module, nine kinds, `ItemForm::Blunt`, Give Item, the bladed rows; placeholder pictures.
 2. **Combat** (built: `shared: combat`'s `WeaponType`, `weapon_blunt.rs`; `shared: skill`): `Weapon` by weapon type (blade or blunt family), `Split::of_blunt` from `BluntForm::shares`, the skill tree's blunt leaves (Chain and Stick added; the old placeholder leaves are all weapons' names, so no `skill/old.rs` mappings were needed), two-handed in `wear.rs`, coatable when it stabs, value's main material, whips reaching their lash plus reach (at most 3 m), `cargo xtask fight` with a mace and a staff.
-3. **Knuckledusters** (after 2): held on the hand, the Unarmed skill, adding harm and their split to the punch.
+3. **Knuckledusters** (built: `shared: combat`'s `Weapon::is_bare` and `is_unarmed`): held on the hand, punching by the Unarmed skill and Defence, never swapped for the kind's natural attacks, the blow counting the edge, quality and metal as any weapon's and its split (spiked: some stab); two dual wielded; their quality raising the Unarmed node; `cargo xtask fight` with brass knuckles.
 4. **Throwing clubs move from `ranged`** (after 2): one item swung and thrown, the aklys and rope dart on their cords, saved throwing clubs loading as blunt clubs.
 5. **Models** (after 1): `item_art`'s blunt models by build, held on creature models.
 6. **Gear and shops** (after 2): shops' maces, hammers, clubs, staves and tools; mobs' gear; quest prizes.

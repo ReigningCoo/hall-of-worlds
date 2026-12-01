@@ -47,8 +47,8 @@ impl Weapon {
     };
 
     /// The weapon an item is, if it is one: a blade or a blunt weapon, which
-    /// know their own weight and length. Not knuckledusters yet, which are
-    /// fought with as bare hands (blunt weapons plan PR 3).
+    /// know their own weight and length. Knuckledusters too, which punch by
+    /// the Unarmed skill (`is_unarmed`) but are not bare hands (`is_bare`).
     pub fn of(item: &Item) -> Option<Self> {
         match &item.form {
             Some(ItemForm::Blade(blade)) => {
@@ -70,8 +70,15 @@ impl Weapon {
         }
     }
 
-    pub fn is_unarmed(&self) -> bool {
+    /// Whether nothing is held: bare hands, or a kind's natural weapons.
+    pub fn is_bare(&self) -> bool {
         self.family.is_none()
+    }
+
+    /// Whether it is fought with by the Unarmed skill and Defence: bare hands,
+    /// or a knuckleduster on the hand (blunt weapons plan PR 3).
+    pub fn is_unarmed(&self) -> bool {
+        self.family.is_none_or(WeaponType::is_unarmed)
     }
 
     /// How hard it strikes unarmed, per mille of a fist (`Natural::harm`).
@@ -103,10 +110,10 @@ impl Weapon {
     /// its type's, or fighting unarmed as this kind of creature.
     pub fn attack_skill(&self, kind: CreatureKind) -> Option<SkillId> {
         match self.family {
-            Some(family) => self
+            Some(family) if !family.is_unarmed() => self
                 .skill
                 .or_else(|| SkillId::find(&format!("combat/melee/{}", family.key()))),
-            None => {
+            _ => {
                 let kind = key_of(kind.def().name);
                 SkillId::find(&format!("combat/melee/unarmed/{kind}"))
             }

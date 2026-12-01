@@ -1,7 +1,7 @@
 //! `Weapon::of_blunt`: what combat needs of a blunt weapon (blunt weapons plan
 //! PR 2), and how far it reaches by its build.
 
-use crate::blunt::{BluntForm, Build, Family};
+use crate::blunt::{BluntForm, Build};
 use crate::item::Item;
 
 use super::weapon::own_skill;
@@ -13,11 +13,9 @@ use super::{Split, Weapon, WeaponType};
 pub const LASH_MOST_MM: u32 = 3000;
 
 impl Weapon {
-    /// A blunt weapon's figures; `None` for knuckledusters, still bare hands.
+    /// A blunt weapon's figures. A knuckleduster has no skill of its own: it
+    /// punches by the holder's Unarmed skill (`attack_skill`).
     pub(super) fn of_blunt(item: &Item, blunt: &BluntForm) -> Option<Self> {
-        if blunt.family == Family::Fist {
-            return None;
-        }
         let family = WeaponType::Blunt(blunt.family);
         let length = striking_length(blunt) * item.made.size.quarters() / 4;
         Some(Self {
@@ -26,7 +24,9 @@ impl Weapon {
             length_mm: length.min(LASH_MOST_MM),
             quality: item.quality.unwrap_or_default(),
             metal_tier: blunt.head_material.tier(),
-            skill: own_skill(family, blunt.name()),
+            skill: (!family.is_unarmed())
+                .then(|| own_skill(family, blunt.name()))
+                .flatten(),
             split: Split::of_blunt(blunt),
             natural: None,
         })

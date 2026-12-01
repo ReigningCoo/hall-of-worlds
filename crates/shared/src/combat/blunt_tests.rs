@@ -38,15 +38,11 @@ fn rigid_heads_cut_a_tenth_at_most_and_whips_may_cut_more() {
 }
 
 #[test]
-fn a_blunt_weapon_practises_its_own_skill_and_knuckles_stay_bare_hands() {
-    for family in Family::ALL {
+fn a_blunt_weapon_practises_its_own_skill() {
+    // Knuckledusters punch by Unarmed instead: `knuckle_tests.rs`.
+    for family in Family::ALL.into_iter().filter(|&f| f != Family::Fist) {
         for form in rolled(family).take(50) {
-            let weapon = Weapon::of(&item(form));
-            if family == Family::Fist {
-                assert_eq!(weapon, None);
-                continue;
-            }
-            let weapon = weapon.expect("a blunt weapon");
+            let weapon = Weapon::of(&item(form)).expect("a blunt weapon");
             assert_eq!(weapon.family, Some(WeaponType::Blunt(family)));
             let own = weapon.skill.expect("a leaf for every name");
             assert_eq!(weapon.attack_skill(CreatureKind::Human), Some(own));

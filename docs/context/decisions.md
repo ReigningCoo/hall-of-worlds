@@ -2104,4 +2104,8 @@ Owner's tweaks after the inn folk plan. The token's colour comes from how a mob 
 
 ## 2026-12-01: Weapons by type, blade or blunt
 
-Blunt weapons plan PR 2: `combat::Weapon::family` holds a `WeaponType` (a `blade::Family` or a `blunt::Family`) rather than a blade family, so one `Weapon` (and one set of rules: cost, blow, aim, landing) serves both, and the skill key comes from `WeaponType::key`. Knuckledusters are no `Weapon` yet: they stay bare hands until PR 3 adds them to the punch. Whips and cord weapons count at most 3 m of length towards reach (`LASH_MOST_MM`), the research's settled limit.
+Blunt weapons plan PR 2: `combat::Weapon::family` holds a `WeaponType` (a `blade::Family` or a `blunt::Family`) rather than a blade family, so one `Weapon` (and one set of rules: cost, blow, aim, landing) serves both, and the skill key comes from `WeaponType::key`. Knuckledusters are a `Weapon` of `Blunt(Fist)` since PR 3 (below). Whips and cord weapons count at most 3 m of length towards reach (`LASH_MOST_MM`), the research's settled limit.
+
+## 2026-12-01: Unarmed skill apart from nothing held
+
+Blunt weapons plan PR 3 (owner: knuckledusters use the normal Unarmed skill and add damage to the punch): `combat::Weapon` tells two things apart. `is_bare` (no `family`) is nothing held, the only case `Fighter::swing` swaps for the kind's natural weapons and `blow` multiplies by their harm; `is_unarmed` (bare, or `WeaponType::Blunt(Fist)`) picks the skills, `unarmed/<kind>` and `defence/unarmed`. A knuckleduster is otherwise a held weapon like any other (edge, quality, metal, weight, its split, dual wielding), and its quality bonuses raise the Unarmed node itself, as its leaf depends on the kind holding it.

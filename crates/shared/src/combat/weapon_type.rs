@@ -13,7 +13,8 @@ pub enum WeaponType {
 
 impl WeaponType {
     /// Its key in the skill tree, under melee and under its Defence.
-    /// Knuckledusters are fought with as Unarmed (blunt weapons plan PR 3).
+    /// Knuckledusters are fought with as Unarmed (blunt weapons plan PR 3):
+    /// their own leaf is by the kind holding them (`Weapon::attack_skill`).
     pub fn key(self) -> &'static str {
         match self {
             Self::Blade(family) => blade_key(family),
@@ -24,6 +25,11 @@ impl WeaponType {
     /// Whether it is a blade, cutting or stabbing along its edge or point.
     pub fn is_blade(self) -> bool {
         matches!(self, Self::Blade(_))
+    }
+
+    /// Whether it is fought with by the Unarmed skill: knuckledusters.
+    pub fn is_unarmed(self) -> bool {
+        self == Self::Blunt(blunt::Family::Fist)
     }
 }
 
