@@ -68,6 +68,17 @@ pub(crate) fn held_mob(
     Some((one.spot, strength, one.size()))
 }
 
+/// Whether anything entangling lies on mob `mob` on `place` (tripped,
+/// slowed, netted or lassoed), so a blow doesn't ensnare it again.
+pub(crate) fn entangled_mob(world: &mut ServerWorld, place: (SiteId, u32), mob: Id) -> bool {
+    use Tangle::*;
+    find(world, place, mob).is_some_and(|one| {
+        [Tripped, Slowed, Netted, Lassoed]
+            .into_iter()
+            .any(|tangle| one.spells.is_under(Source::Entangled(tangle)))
+    })
+}
+
 /// Whether `tangle` lies on mob `mob` on `place` (for tests).
 #[cfg(test)]
 pub(crate) fn is_tangled(

@@ -214,6 +214,7 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
     if coated::after_blow(client, world, at, (target, &swing, &hit), tick) {
         client.send_inventory();
     }
+    ensnare::after_blow(client, world, place.0, (target, &swing, &hit), tick);
     // A blow off their natural zone (legs, a lunge) leaves them open.
     client.fight.out_of_position.after(hit.natural, tick);
     debug!(
@@ -250,6 +251,7 @@ pub(super) fn cancel_ability(client: &mut Client, world: &ServerWorld) -> bool {
 
 mod coat;
 mod coated;
+mod ensnare;
 mod mob_blows;
 mod shoot;
 mod struck;
@@ -285,6 +287,8 @@ mod death_tests;
 mod drink_tests;
 #[cfg(test)]
 mod elements_tests;
+#[cfg(test)]
+mod ensnare_tests;
 #[cfg(test)]
 mod feed_yeast_tests;
 #[cfg(test)]
