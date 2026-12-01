@@ -1,6 +1,7 @@
 //! Reading an `Item`: the same fields, then any counted kind's old stack (from
 //! before counted stacks, 2026-11-12: one item with an id for each coin) folded
-//! into its count, an old set item's flag into a piece of a set, the apple's form for an apple saved before fruit, and a form for a necklace saved before necklaces had one. Works
+//! into its count, an old set item's flag into a piece of a set, the apple's form for an apple saved before fruit, a form for a necklace saved before necklaces had one, and a ranged throwing club
+//! as the blunt club it now is (`saved_club.rs`). Works
 //! the same for messages, which never have such stacks or necklaces.
 
 use serde::Deserialize;
@@ -77,6 +78,7 @@ impl From<Saved> for Item {
         if item.kind == ItemKind::Necklace && item.form.is_none() {
             give_old_necklace_form(&mut item);
         }
+        super::saved_club::fix_old_throwing_club(&mut item);
         item
     }
 }

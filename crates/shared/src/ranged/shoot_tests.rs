@@ -23,6 +23,19 @@ fn design(design: Design) -> Item {
     item
 }
 
+/// A blunt weapon made by name (a knobkerrie, an aklys), as a commission.
+fn blunt(name: &str) -> Item {
+    let mut item = Item::new(Id::for_test(10), crate::item::ItemKind::Club);
+    let limits = crate::item_form::Limits::NONE;
+    assert!(crate::item_form::give_commission(
+        &mut item,
+        name,
+        Size::Medium,
+        &limits
+    ));
+    item
+}
+
 fn ammo(make: AmmoMake) -> AmmoForm {
     let mut rng = Seed::new(3).rng();
     roll_ammo(&mut rng, make.ammo.kind(), Some(make), None).expect("made")
@@ -102,7 +115,7 @@ fn a_blowgun_dart_harms_little_and_a_net_none() {
     let net = design(Design::ThrowingNet);
     let cast = loose(&held(&net), None, 100).expect("thrown");
     assert_eq!(cast.shot.harm, 0, "a net catches, never harms");
-    let club = design(Design::Knobkerrie);
+    let club = blunt("Knobkerrie");
     let thrown = loose(&held(&club), None, 100).expect("thrown");
     assert!(thrown.shot.harm > 1000 && thrown.launch.range() > 240);
 }
@@ -222,7 +235,7 @@ fn ranged_attack_is_learned_on_holding_one_and_needs_its_ammunition() {
     arrows.form = Some(ItemForm::Ammo(arrow(Head::Broadhead)));
     let armed = holding(bow, Some(arrows));
     assert!(Ability::RangedAttack.has_tool(&armed));
-    let club = holding(design(Design::Knobkerrie), None);
+    let club = holding(blunt("Knobkerrie"), None);
     assert!(Ability::RangedAttack.has_tool(&club), "thrown itself");
     assert!(Ability::RangedAttack.harms() && Ability::RangedAttack.is_active());
 }
@@ -266,7 +279,7 @@ fn a_shot_reaches_only_with_something_to_shoot_and_no_wall_between() {
     arrows.form = Some(ItemForm::Ammo(arrow(Head::FluFlu)));
     let flu_flu = shot_range(&holding(design(Design::Longbow), Some(arrows)), strength);
     assert_eq!(flu_flu, Some(FLU_FLU_UNITS.min(range)));
-    let club = holding(design(Design::Knobkerrie), None);
+    let club = holding(blunt("Knobkerrie"), None);
     assert!(shot_range(&club, 50).is_some(), "thrown itself");
     // The test room's wall stands at x = -2, from y = -1 to 1.
     let level = Level::test_room();
@@ -274,4 +287,39 @@ fn a_shot_reaches_only_with_something_to_shoot_and_no_wall_between() {
     assert!(clear_shot(&level, clear.0, clear.1));
     let walled = (Spot::middle_of((-6, 0)), Spot::middle_of((4, 0)));
     assert!(!clear_shot(&level, walled.0, walled.1));
+}
+
+#[test]
+fn throwing_clubs_are_blunt_clubs_swung_and_thrown() {
+    let club = blunt("Knobkerrie");
+    let thrown = held(&club);
+    assert_eq!(
+        thrown.family(),
+        Family::Club,
+        "a club's timing and accuracy"
+    );
+    assert_eq!(
+        thrown.skill(),
+        crate::skill::SkillId::find("combat/ranged/thrown/club")
+    );
+    assert!(thrown.ranged().is_none() && !thrown.shoots());
+    let Some(ItemForm::Blunt(form)) = &club.form else {
+        panic!("blunt");
+    };
+    let split = thrown.launcher.thrown_split().expect("thrown");
+    assert_eq!(split, crate::combat::Split::of_blunt(form));
+    assert!(Weapon::of(&club).is_some(), "swung with Attack too");
+    let rope_dart = held_blunt("Rope Dart");
+    assert_eq!(
+        rope_dart,
+        crate::skill::SkillId::find("combat/ranged/thrown/dart")
+    );
+    assert!(
+        HeldLauncher::of(&blunt("Truncheon")).is_none(),
+        "only those made to be thrown"
+    );
+}
+
+fn held_blunt(name: &str) -> Option<crate::skill::SkillId> {
+    HeldLauncher::of(&blunt(name)).and_then(|held| held.skill())
 }

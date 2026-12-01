@@ -67,11 +67,12 @@ impl AmmoForm {
 
 impl Launcher<'_> {
     /// The split of what is thrown itself: a blade's own, a dart's point, a
-    /// chakram's edge, a club's weight; nets and lassos blunt, though they harm
+    /// chakram's edge, a club's weight (a blunt weapon's own); nets and lassos blunt, though they harm
     /// nobody (`loose`).
     pub fn thrown_split(&self) -> Option<Split> {
         let form = match self {
             Self::Blade(blade) => return Some(Split::of(blade)),
+            Self::Blunt(blunt) => return Some(Split::of_blunt(blunt)),
             Self::Ranged(form) => form,
         };
         Some(match (form.family(), form.design) {

@@ -14,7 +14,8 @@ pub enum Family {
     Sling,
     /// Thrown darts, plumbatae, shuriken, chakrams, throwing irons.
     Dart,
-    /// Throwing sticks and clubs that don't come back.
+    /// Throwing sticks that don't come back (the kylie, the valari); throwing
+    /// clubs are blunt clubs, thrown too (`thrown_blunt`).
     Club,
     /// Boomerangs, which come back to be caught.
     Boomerang,

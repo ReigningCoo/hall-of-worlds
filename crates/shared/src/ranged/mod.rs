@@ -41,8 +41,8 @@ pub use ammo_form::{
     AmmoForm, AmmoMake, DAMAGED_ACCURACY_PERCENT, DAMAGED_HARM_PERCENT, roll_ammo, shafts,
 };
 pub use back::{
-    CATCH_LIMITS, CATCH_PER_MILLE, HARPOON_LINE_MM, NET_LINE_MM, PULL_UNITS_PER_SECOND,
-    RETURN_SPEED_PERCENT, catch_per_mille, line_units, returns,
+    AKLYS_LINE_MM, CATCH_LIMITS, CATCH_PER_MILLE, HARPOON_LINE_MM, NET_LINE_MM,
+    PULL_UNITS_PER_SECOND, RETURN_SPEED_PERCENT, catch_per_mille, line_units, returns,
 };
 pub use breaking::{Stop, after_stop};
 pub use design::Design;
@@ -61,7 +61,7 @@ pub use range::{clear_shot, shot_range};
 pub use reload::{PACK_TIMES, SPANNING_TOOLS, fetch_ms, reload_ms, span_ms, tied_tools};
 pub use roll::{roll_design, roll_ranged};
 pub use shot::{Loosed, loose};
-pub use skill::thrown_blade;
+pub use skill::{thrown_blade, thrown_blunt};
 pub use split::FIRE_HARM;
 pub use strength::STRENGTH_METAL_PERCENT;
 pub use takes::{AmmoFrom, ammo_to_use};

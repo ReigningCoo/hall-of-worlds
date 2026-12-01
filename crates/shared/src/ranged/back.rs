@@ -3,7 +3,9 @@
 //! (by a roll on the boomerang skill and Agility) or else to land there;
 //! nets, lassos and harpoons are on a line, pulled back to the thrower's
 //! hands once they stop or let go, if the thrower is still within the
-//! line's reach (else it lies where it is). Numbers are first guesses.
+//! line's reach (else it lies where it is). So are the aklys on its strap
+//! and the rope dart on its cord (blunt weapons plan PR 4). Numbers are first
+//! guesses.
 
 use super::{Ending, Family, Flight};
 use crate::combat::{MEDIAN, MM_PER_UNIT};
@@ -19,6 +21,9 @@ pub const PULL_UNITS_PER_SECOND: u64 = 4_000 / MM_PER_UNIT as u64;
 /// A net's line and a harpoon's, in millimetres; a lasso's is its own length.
 pub const NET_LINE_MM: u64 = 10_000;
 pub const HARPOON_LINE_MM: u64 = 12_000;
+/// An aklys's strap, in millimetres (Claude's first guess: the research has
+/// none); a rope dart's cord is its own length.
+pub const AKLYS_LINE_MM: u64 = 3_000;
 /// The chance of catching a boomerang coming back at no skill and median
 /// Agility, per mille, and the most and least it can be.
 pub const CATCH_PER_MILLE: u64 = 500;
@@ -29,8 +34,8 @@ pub fn returns(item: &Item) -> bool {
     matches!(&item.form, Some(ItemForm::Ranged(form)) if form.family() == Family::Boomerang)
 }
 
-/// How far `item`'s line reaches, in units, if it is on one: a net's and a
-/// harpoon's fixed, a lasso's its length.
+/// How far `item`'s line reaches, in units, if it is on one: a net's, a
+/// harpoon's and an aklys's fixed, a lasso's and a rope dart's its length.
 pub fn line_units(item: &Item) -> Option<u64> {
     let mm = match &item.form {
         Some(ItemForm::Ranged(form)) => match form.family() {
@@ -39,6 +44,11 @@ pub fn line_units(item: &Item) -> Option<u64> {
             _ => return None,
         },
         Some(ItemForm::Blade(blade)) if blade.name() == "Harpoon" => HARPOON_LINE_MM,
+        Some(ItemForm::Blunt(blunt)) => match blunt.name() {
+            "Aklys" => AKLYS_LINE_MM,
+            "Rope Dart" => u64::from(blunt.handle),
+            _ => return None,
+        },
         _ => return None,
     };
     Some(mm / MM_PER_UNIT as u64)

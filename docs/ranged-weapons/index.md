@@ -16,7 +16,7 @@ Weapons that shoot or are thrown, by muscle alone, in eleven families. As with [
 - [Crossbows](crossbows/): A short bow, the prod, across a stock, shooting bolts. The stronger the prod, the more it takes to span: by hand, or much quicker with a spanning tool on your belt.
 - [Slings](slings/): A pouch on two cords, whirled and let go, throwing stones, clay shot or lead bullets.
 - [Darts and stars](darts/): Small weapons thrown by hand: darts with flights, throwing stars, rings and irons.
-- [Throwing clubs](throwing-clubs/): Clubs and sticks of hard wood, thrown at game or foes.
+- [Throwing sticks](throwing-sticks/): Flat or curved sticks of hard wood or iron, thrown at game or foes. Throwing clubs such as the knobkerrie are clubs, swung or thrown.
 - [Boomerangs](boomerangs/): A bent, flat stick shaped to fly in a curve.
 - [Bolas](bolas/): Weights on cords, thrown to wrap round legs and bring down what runs.
 - [Throwing nets](throwing-nets/): A weighted net, thrown to catch and hold.

@@ -1,5 +1,7 @@
-//! Slings, darts, throwing clubs and boomerangs: what is thrown or slung by
-//! hand. Weights are first guesses where the research had none.
+//! Slings, darts, throwing sticks and boomerangs: what is thrown or slung by
+//! hand. Weights are first guesses where the research had none. Throwing
+//! clubs (knobkerrie, rungu, waddy) are blunt clubs, thrown too
+//! (`thrown_blunt`, blunt weapons plan PR 4).
 
 use super::super::{Design as D, Family};
 use super::{BASE, Cells, Row};
@@ -140,14 +142,6 @@ pub(super) const THROWN: &[Row] = &[
         grams: (300, 600),
         ..CLUB
     },
-    // Knobbed: thrown or swung.
-    Row {
-        design: D::ThrowingClub,
-        weight: 15,
-        length: (450, 900),
-        grams: (300, 700),
-        ..CLUB
-    },
     // Heavy, curved, and never comes back.
     Row {
         design: D::Kylie,
@@ -156,31 +150,6 @@ pub(super) const THROWN: &[Row] = &[
         length: (600, 1000),
         grams: (300, 500),
         mains: &[(M::Acacia, 2), (M::Mopane, 1)],
-        ..CLUB
-    },
-    Row {
-        design: D::Knobkerrie,
-        generic: Some(D::ThrowingClub),
-        weight: 15,
-        length: (600, 900),
-        grams: (400, 700),
-        ..CLUB
-    },
-    Row {
-        design: D::Rungu,
-        generic: Some(D::ThrowingClub),
-        weight: 8,
-        length: (450, 600),
-        grams: (300, 500),
-        ..CLUB
-    },
-    // Hardwood that splits shields.
-    Row {
-        design: D::Waddy,
-        generic: Some(D::ThrowingClub),
-        weight: 5,
-        length: (800, 1000),
-        grams: (500, 800),
         ..CLUB
     },
     // Curved iron or wood: at the neck to kill, the legs to stop.

@@ -120,25 +120,12 @@ pub(super) const LINES: &[(&str, &str)] = &[
         "A plain, slightly curved stick, thrown at small game.",
     ),
     (
-        "Throwing Club",
-        "A club swelling to a heavy end, thrown or swung.",
-    ),
-    (
         "Kylie",
         "A long, flat curved hunting stick of hard wood that flies straight and does not come back.",
     ),
     (
-        "Knobkerrie",
-        "A shaft with a round knob at its end, thrown or swung.",
-    ),
-    ("Rungu", "A throwing club with a heavy, egg-shaped head."),
-    (
-        "Waddy",
-        "A heavy club with a flattened head, thrown or swung.",
-    ),
-    (
         "Valari",
-        "A crescent-shaped throwing club from southern India, of wood or iron.",
+        "A crescent-shaped throwing stick from southern India, of wood or iron.",
     ),
     (
         "Boomerang",

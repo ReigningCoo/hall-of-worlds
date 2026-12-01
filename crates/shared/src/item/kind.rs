@@ -75,6 +75,8 @@ pub enum ItemKind {
     Crossbow,
     Sling,
     ThrowingDart,
+    /// Throwing sticks (kylie, valari), still saved by this name; throwing
+    /// clubs are blunt `Club`s now (blunt weapons plan PR 4).
     ThrowingClub,
     Bolas,
     ThrowingNet,

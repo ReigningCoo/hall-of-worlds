@@ -8,12 +8,12 @@ use shared::creature::{CreatureKind, Size};
 use shared::facing::Heading;
 use shared::id::Id;
 use shared::item::{Item, ItemKind, StackLimits};
-use shared::item_form::ItemForm;
+use shared::item_form::{ItemForm, Limits, give_commission};
 use shared::poi::PoiKind;
 use shared::protocol::{ClientMessage, Landed, ServerMessage, ShotNews};
-use shared::ranged::{Ammo, AmmoMake, Design, Head, roll_ammo, roll_design};
+use shared::ranged::{Ammo, AmmoMake, Design, Head, HeldLauncher, roll_ammo, roll_design};
 use shared::rng::Seed;
-use shared::skill::practice_for;
+use shared::skill::{SkillId, practice_for};
 
 use crate::connections::combat::land_ability;
 use crate::connections::messages::act;
@@ -23,6 +23,14 @@ use crate::ids::new_id;
 /// A player in a castle holding `design`, with a sheaf of arrows, skilled
 /// with it; a dwarf `off` cells east (none for 0).
 pub(in crate::connections::combat) fn archer(design: Design, off: i64) -> (TestClient, Option<Id>) {
+    let (mut test, mob) = placed(off);
+    arm(&mut test, design);
+    (test, mob)
+}
+
+/// A player in a castle, holding nothing yet; a dwarf `off` cells east
+/// (none for 0).
+fn placed(off: i64) -> (TestClient, Option<Id>) {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevEnterSite {
         kind: PoiKind::Castle,
@@ -38,7 +46,6 @@ pub(in crate::connections::combat) fn archer(design: Design, off: i64) -> (TestC
             .remake_for_test(0, CreatureKind::Dwarf, (x + off, y))
             .id
     });
-    arm(&mut test, design);
     (test, mob)
 }
 
@@ -49,6 +56,23 @@ pub(super) fn arm(test: &mut TestClient, design: Design) {
     let skill = form.skill().expect("a skill");
     let mut weapon = Item::new(new_id(), form.family().kind());
     weapon.form = Some(ItemForm::Ranged(form));
+    arm_with(test, weapon, skill);
+}
+
+/// Gives the player the blunt weapon `name` held (a knobkerrie: thrown, blunt
+/// weapons plan PR 4), a sheaf of arrows, and full skill throwing it.
+fn arm_blunt(test: &mut TestClient, name: &str) {
+    let mut weapon = Item::new(new_id(), ItemKind::Club);
+    let made = give_commission(&mut weapon, name, Size::Medium, &Limits::NONE);
+    assert!(made, "a {name}");
+    let held = HeldLauncher::of(&weapon).expect("thrown");
+    let skill = held.skill().expect("a skill");
+    arm_with(test, weapon, skill);
+}
+
+/// Gives the player `weapon` held, a sheaf of arrows, and full `skill`.
+fn arm_with(test: &mut TestClient, weapon: Item, skill: SkillId) {
+    let mut rng = Seed::new(3).rng();
     let make = AmmoMake {
         ammo: Ammo::Arrow,
         head: Some(Head::Bodkin),
@@ -183,7 +207,8 @@ fn an_arrow_at_nobody_falls_to_the_ground() {
 
 #[test]
 fn a_thrown_club_leaves_the_hand() {
-    let (mut test, mob) = archer(Design::Knobkerrie, 2);
+    let (mut test, mob) = placed(2);
+    arm_blunt(&mut test, "Knobkerrie");
     test.send(&[shoot(mob)]);
     let said = run(&mut test, 120);
     assert!(
@@ -195,7 +220,7 @@ fn a_thrown_club_leaves_the_hand() {
     assert!(
         on_ground(&mut test)
             .iter()
-            .any(|item| item.kind == ItemKind::ThrowingClub)
+            .any(|item| item.kind == ItemKind::Club)
     );
 }
 

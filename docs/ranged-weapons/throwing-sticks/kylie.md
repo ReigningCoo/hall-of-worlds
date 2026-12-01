@@ -1,7 +1,7 @@
 ---
 title: Kylie
-nav_order: 2
-parent: Throwing clubs
+nav_order: 1
+parent: Throwing sticks
 grand_parent: Ranged weapons
 ---
 
@@ -11,7 +11,7 @@ grand_parent: Ranged weapons
 
 ![Kylie]({{ '/assets/ranged-weapons/kylie.png' | relative_url }})
 
-A long, flat curved hunting stick of hard wood that flies straight and does not come back. One of the [throwing clubs](./). No two are quite alike: this is what one usually is.
+A long, flat curved hunting stick of hard wood that flies straight and does not come back. One of the [throwing sticks](./). No two are quite alike: this is what one usually is.
 
 | | |
 | - | - |
