@@ -56,11 +56,12 @@ impl Folk {
             return Some(Coming::Out);
         }
         let clear = !standing.contains(&ENTRANCE) && mobs.iter().all(|m| m.position != ENTRANCE);
+        if !clear {
+            return None;
+        }
         let free = self.free_seats(mobs, standing);
-        let seat = self
-            .pick_seat(&free, (SEAT, tick), None)
-            .filter(|_| clear)?;
         let patron = make_patron(world, self, ENTRANCE);
+        let seat = self.pick_seat(&free, (SEAT, tick), None, patron.kind)?;
         Some(Coming::In(Box::new(patron), seat))
     }
 
@@ -89,6 +90,9 @@ impl Folk {
                     return;
                 }
                 let index = seated[(self.roll(LEAVER, tick) % seated.len() as u64) as usize];
+                if let Some(seat) = population.mobs[index].inn.and_then(InnRole::seat) {
+                    self.leave_mess(population, seat, tick);
+                }
                 let up = self.roll(UPSTAIRS, tick).is_multiple_of(UPSTAIRS_ONE_IN);
                 let (aim, to) = if up {
                     (Aim::Upstairs, STAIRS)
@@ -119,7 +123,11 @@ impl Folk {
         let from = population.mobs[index].inn.and_then(InnRole::seat);
         let table = from.map(|seat| self.seats[seat].table);
         let free = self.free_seats(&population.mobs, standing);
-        if let Some(seat) = self.pick_seat(&free, (SEAT, tick), table) {
+        let kind = population.mobs[index].kind;
+        if let Some(seat) = self.pick_seat(&free, (SEAT, tick), table, kind) {
+            if let Some(from) = from {
+                self.leave_mess(population, from, tick);
+            }
             send(
                 population,
                 index,
@@ -144,7 +152,8 @@ impl Folk {
         let mobs = &population.mobs;
         let clear = !standing.contains(&STAIRS) && mobs.iter().all(|m| m.position != STAIRS);
         let free = self.free_seats(mobs, standing);
-        let Some(seat) = self.pick_seat(&free, (SEAT, tick), None).filter(|_| clear) else {
+        let kind = self.upstairs[at].1.kind;
+        let Some(seat) = (self.pick_seat(&free, (SEAT, tick), None, kind)).filter(|_| clear) else {
             return;
         };
         let (_, mut patron) = self.upstairs.remove(at);

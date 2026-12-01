@@ -48,6 +48,9 @@ pub(crate) fn populate_folk(world: &mut ServerWorld, place: (SiteId, u32)) {
             }
             let at = folk.seats[seat];
             let mut patron = make_patron(world, &mut folk, at.at);
+            if !folk.may_sit(seat, patron.kind) {
+                continue;
+            }
             sit(&mut patron, &at, seat);
             patrons.push(patron);
         }
@@ -69,6 +72,7 @@ impl Folk {
         let mut folk = Folk {
             seed,
             target: seats.len() * PER_TEN_SEATS / 10,
+            behind_door: behind_door(&seats),
             seats,
             next_talk: Vec::new(),
             next_move: 0,
@@ -78,6 +82,11 @@ impl Folk {
             posts: inn::staff_posts(),
             staff: Vec::new(),
             served: vec![None; tables],
+            tidy: super::cleaner::Tidying {
+                version: tick,
+                next_up: tick + super::cleaner::UP_EVERY.0 * SECOND,
+                ..Default::default()
+            },
         };
         folk.next_talk = (0..tables as u64)
             .map(|table| tick + folk.roll(TALK, table) % (8 * SECOND))
@@ -86,6 +95,18 @@ impl Folk {
         folk.next_coming = folk.after(COMING, tick, super::comings::COMING_EVERY);
         folk
     }
+}
+
+/// Which seats are behind a door: those in private rooms.
+fn behind_door(seats: &[Seat]) -> Vec<bool> {
+    let rooms = inn::rooms(inn::GROUND);
+    (seats.iter())
+        .map(|seat| {
+            let (x, y) = seat.at;
+            (rooms.iter())
+                .any(|room| room.kind == inn::RoomKind::PrivateRoom && room.contains(x, y))
+        })
+        .collect()
 }
 
 /// A new patron at `at`, of a kind rolled evenly from the playable ones.

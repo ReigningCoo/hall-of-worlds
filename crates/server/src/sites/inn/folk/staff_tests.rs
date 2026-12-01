@@ -3,14 +3,14 @@ use shared::item::{Item, ItemKind};
 use shared::item_form::ItemForm;
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::staff::{BARKEEPS, COOKS, WAITERS};
+use super::staff::{BARKEEPS, CLEANERS, COOKS, WAITERS};
 use super::tests::{in_the_inn, population, tick};
 use super::{Folk, InnRole, Job, SECOND};
 use crate::connections::tests::TestClient;
 use crate::entities::Mob;
 use crate::storage::SiteId;
 
-fn folk(test: &TestClient, place: (SiteId, u32)) -> &Folk {
+pub(super) fn folk(test: &TestClient, place: (SiteId, u32)) -> &Folk {
     &test.world.populations.3.0[&place]
 }
 
@@ -47,6 +47,7 @@ fn the_staff_are_there_named_and_in_their_uniforms() {
         (Job::Cook, COOKS),
         (Job::Barkeep, BARKEEPS),
         (Job::Waiter, WAITERS),
+        (Job::Cleaner, CLEANERS),
     ] {
         let staff = staff(&test, place, job);
         assert_eq!(staff.len(), count, "{job:?}");
@@ -107,7 +108,7 @@ fn cooks_and_bar_staff_keep_to_their_places_and_come_back_to_them() {
     for worker in &folk(&test, place).staff {
         let cells = &seen[&worker.id];
         let home = cells.iter().filter(|&&at| at == worker.post.at).count();
-        if worker.job != Job::Waiter {
+        if matches!(worker.job, Job::Cook | Job::Barkeep) {
             assert!(
                 home * 2 >= cells.len(),
                 "{:?} home {home} of {}",
@@ -121,7 +122,7 @@ fn cooks_and_bar_staff_keep_to_their_places_and_come_back_to_them() {
                 assert!(cells.iter().all(|&(x, y)| spots::BAR_GAP.contains(x, y)));
                 assert!(cells.iter().any(|&at| at != worker.post.at), "never moved");
             }
-            Job::Waiter => {}
+            Job::Waiter | Job::Cleaner => {}
         }
     }
 }

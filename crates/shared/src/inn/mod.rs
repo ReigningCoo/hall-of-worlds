@@ -20,6 +20,7 @@
 mod builder;
 mod furnish;
 mod ground;
+mod mess;
 mod own_room;
 mod posts;
 mod room;
@@ -28,6 +29,7 @@ mod site;
 pub mod spots;
 mod upstairs;
 
+pub use mess::{MessKind, MessMark};
 pub use own_room::{OwnRoom, own_room_at, own_rooms};
 pub use posts::{Post, StaffPosts, staff_posts};
 pub use room::{CORNER_TIER, InnRoom, OPEN_TIER, RoomKind};

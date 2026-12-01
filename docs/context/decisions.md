@@ -2069,3 +2069,7 @@ Patrons (inn folk plan PR 1, `inn-folk.md`) are ordinary mobs with an `InnRole` 
 ## 2026-12-01: Named mobs carry a title in their look
 
 The inn's staff (inn folk plan PR 2) are named. Rather than reuse `EntityLook::name` (which marks another player: the client treats a name as a player), a mob's name and role travel as `EntityLook::title`, a `mob::MobTitle` of a `story::Person` and an `Occupation`, worded by the client in the player's language ("Mara Tull, cook") with the talk panel's `giver-title`. Other named NPCs (Garrick Miller, later townsfolk) use the same field with new occupations.
+
+## 2026-12-01: The inn's mess is virtual, sent whole per floor
+
+Inn folk plan PR 3 (owner: mess, not items): patrons' crumbs and spills are `shared::inn::MessMark`s kept with an instance's folk on the server, never saved and never on the level's cells, and sent whole to everyone on the ground floor in their own message (`ServerMessage::InnMess`) whenever they change, rather than as level cells or ground items: there are only ever a few dozen, they come and go every minute, and nothing but drawing needs them. The client draws them as decals over the ground. The cleaners clearing them, and things lying on the floor, are staff like the rest (`Job::Cleaner`); `litter.rs`' two-minute clearing stays as a fallback.

@@ -9,7 +9,7 @@ use shared::inn::Post;
 use shared::inn::spots::{BAR_FLAP, BAR_GAP};
 use std::collections::VecDeque;
 
-use super::staff::Stop;
+use super::staff::{Stop, Then};
 use super::{Folk, SECOND};
 use crate::entities::Mob;
 
@@ -45,7 +45,7 @@ impl Folk {
         let bar_end = posts.bar_end[number % posts.bar_end.len()];
         let (front, behind) = flap();
         let mut back = Stop::at(corner, SERVING);
-        back.serves = Some(table);
+        back.then = Then::Serve(table);
         VecDeque::from([
             Stop::at(corner, ORDERING),
             Stop::at(front, PASSING),

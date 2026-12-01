@@ -91,6 +91,7 @@ pub(crate) fn share_doors(mut connections: ResMut<Connections>, mut worlds: ResM
         crate::sites::share_trees(clients, world);
         crate::sites::sync_campfires(clients, world);
         crate::sites::sync_spell_marks(clients, world);
+        crate::sites::inn::share_inn_mess(clients, world);
     });
 }
 

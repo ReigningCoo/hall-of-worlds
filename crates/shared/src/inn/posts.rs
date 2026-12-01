@@ -6,7 +6,7 @@
 //! end), and the free cells at each table's corners where they take orders.
 
 use super::seats::seats_and_tables;
-use super::spots::{BAR, BAR_FLAP, BAR_GAP, KITCHEN_DOOR, STORAGE};
+use super::spots::{BAR, BAR_FLAP, BAR_GAP, BREWING_DOOR, KITCHEN_DOOR, STORAGE};
 use super::{GROUND, RoomKind, level, rooms};
 use crate::door::Side;
 use crate::dungeon::Level;
@@ -39,6 +39,9 @@ pub struct StaffPosts {
     /// Before the counter's east end, past the stools: where waiters fetch
     /// drink.
     pub bar_end: Vec<Post>,
+    /// Just inside the brewing room's door, facing on in: where the cleaners
+    /// wait with nothing to clear (inn folk plan PR 3).
+    pub cleaners: Vec<Post>,
     /// Each table's corners (by `Seat::table`): free cells diagonal to its
     /// corners, facing them. None for a counter's or a fire's.
     pub corners: Vec<Vec<Post>>,
@@ -72,6 +75,7 @@ pub fn staff_posts() -> StaffPosts {
         racks: racks(&floor),
         kitchen: kitchen_inside(&floor),
         bar_end: bar_end(&floor),
+        cleaners: brewing_inside(&floor),
         corners: (table_pieces.iter())
             .map(|table| corners(&floor, table))
             .collect(),
@@ -147,6 +151,19 @@ fn kitchen_inside(floor: &Level) -> Vec<Post> {
         .map(|at| Post {
             at,
             faces: (at.0 - 1, at.1),
+        })
+        .collect()
+}
+
+/// Just inside the brewing room's door, east of it, facing on in.
+fn brewing_inside(floor: &Level) -> Vec<Post> {
+    let (x, y) = BREWING_DOOR;
+    [(x + 1, y), (x + 1, y - 1), (x + 1, y + 1), (x + 2, y)]
+        .into_iter()
+        .filter(|&at| free(floor, at))
+        .map(|at| Post {
+            at,
+            faces: (at.0 + 1, at.1),
         })
         .collect()
 }

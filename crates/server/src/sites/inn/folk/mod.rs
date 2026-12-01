@@ -1,5 +1,6 @@
 //! The Way Inn's folk (inn folk plan, `docs/context/inn-folk.md`): its
-//! patrons and staff (`staff.rs`). About 7 patrons to every 10 seats on an
+//! patrons, staff (`staff.rs`) and cleaners (`cleaner.rs`), and the mess
+//! patrons leave (`mess.rs`). About 7 patrons to every 10 seats on an
 //! instance's ground floor,
 //! of every playable kind in plain clothes, standing at their seats facing
 //! their tables (no seated pose yet), turning to whoever at their table is
@@ -20,21 +21,25 @@ use std::collections::BTreeMap;
 use crate::entities::Mob;
 use crate::storage::SiteId;
 
+mod cleaner;
 mod comings;
 mod duties;
 mod errands;
+mod mess;
 mod patron;
 mod role;
 mod run;
 mod seating;
 mod staff;
 mod talk;
+mod tidy;
 mod uniform;
 mod waiter;
 
 pub(crate) use patron::populate_folk;
 pub(crate) use role::{Aim, InnRole, Job};
 pub(crate) use run::{Standing, run_folk};
+pub(crate) use tidy::share_inn_mess;
 
 /// Ticks a second (`ActionClock`).
 const SECOND: u64 = 20;
@@ -48,8 +53,11 @@ pub(crate) struct InnFolks(pub(crate) BTreeMap<(SiteId, u32), Folk>);
 pub(crate) struct Folk {
     /// Everything rolled for them comes from this.
     seed: Seed,
-    /// The level's seats, and how many patrons it should have.
+    /// The level's seats, those behind a door (in private rooms: never for
+    /// patrons without hands to open it), and how many patrons it should
+    /// have.
     seats: Vec<Seat>,
+    behind_door: Vec<bool>,
     target: usize,
     /// When each table (`Seat::table`) next has someone else talking.
     next_talk: Vec<u64>,
@@ -66,6 +74,8 @@ pub(crate) struct Folk {
     posts: StaffPosts,
     staff: Vec<staff::Worker>,
     served: Vec<Option<u64>>,
+    /// The cleaners' work: mess, things lying, trips upstairs.
+    tidy: cleaner::Tidying,
 }
 
 impl Folk {
@@ -81,6 +91,8 @@ impl Folk {
     }
 }
 
+#[cfg(test)]
+mod cleaner_tests;
 #[cfg(test)]
 mod staff_tests;
 #[cfg(test)]

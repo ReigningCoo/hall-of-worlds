@@ -1,5 +1,6 @@
 //! The inn's staff (inn folk plan PR 2): cooks at their stations, bar staff
-//! behind the counter, waiters between the tables, kitchen and bar. Each is
+//! behind the counter, waiters between the tables, kitchen and bar, and
+//! cleaners (PR 3, `cleaner.rs`) clearing mess and what is left lying. Each is
 //! named from a household of their kind ("Mara Tull, cook"), wears their
 //! job's uniform, and has their own place they always come back to. Made
 //! when an instance opens, at their places; they never leave.
@@ -21,6 +22,7 @@ use crate::entities::{INN_NUMBERS, Mob, inn_mob_wearing};
 pub(super) const COOKS: usize = 3;
 pub(super) const BARKEEPS: usize = 2;
 pub(super) const WAITERS: usize = 4;
+pub(super) const CLEANERS: usize = 2;
 
 /// Staff are numbered from here, past any patron's number.
 const STAFF_NUMBERS: u32 = INN_NUMBERS + (1 << 20);
@@ -33,7 +35,8 @@ pub(super) struct Worker {
     pub(super) id: Id,
     pub(super) job: Job,
     /// Its own place, always come back to: a cook's station, a barkeep's
-    /// place behind the counter, where a waiter waits with nothing to do.
+    /// place behind the counter, where a waiter or cleaner waits with nothing
+    /// to do.
     pub(super) post: Post,
     /// A barkeep's own stretch of the counter, and the racks behind it.
     pub(super) stretch: Vec<Post>,
@@ -52,13 +55,25 @@ pub(super) struct Worker {
     pub(super) number: u32,
 }
 
-/// Somewhere to go, and how long to stay there in seconds; a waiter's last
-/// stop at a table serves it.
+/// Somewhere to go, how long to stay there in seconds, and what is done
+/// there.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Stop {
     pub(super) post: Post,
     pub(super) stay: (u64, u64),
-    pub(super) serves: Option<usize>,
+    pub(super) then: Then,
+}
+
+/// What a stop is for, besides being there.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Then {
+    Nothing,
+    /// A waiter's last stop at a table serves it.
+    Serve(usize),
+    /// A cleaner clears the mess and anything left lying on this cell.
+    Clear((i64, i64)),
+    /// A cleaner goes up the stairs for a while (`cleaner.rs`).
+    GoUp,
 }
 
 impl Stop {
@@ -66,7 +81,7 @@ impl Stop {
         Self {
             post,
             stay,
-            serves: None,
+            then: Then::Nothing,
         }
     }
 }
@@ -104,6 +119,9 @@ impl Folk {
             .collect();
         for &post in waiting.iter().take(WAITERS) {
             hired.push(self.hire_one(world, Job::Waiter, post, (Vec::new(), Vec::new())));
+        }
+        for &post in posts.cleaners.iter().take(CLEANERS) {
+            hired.push(self.hire_one(world, Job::Cleaner, post, (Vec::new(), Vec::new())));
         }
         hired
     }

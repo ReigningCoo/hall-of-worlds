@@ -14,6 +14,7 @@ fn everyone(posts: &StaffPosts) -> Vec<Post> {
         &posts.racks,
         &posts.kitchen,
         &posts.bar_end,
+        &posts.cleaners,
     ];
     let mut all: Vec<Post> = lists.into_iter().flatten().copied().collect();
     all.extend(posts.corners.iter().flatten().copied());
@@ -43,6 +44,7 @@ fn there_are_enough_posts_for_the_staff() {
     assert!(posts.racks.len() >= 10, "{:?}", posts.racks);
     assert!(posts.kitchen.len() >= 2);
     assert!(posts.bar_end.len() >= 2);
+    assert!(posts.cleaners.len() >= 2, "{:?}", posts.cleaners);
 }
 
 #[test]
@@ -78,4 +80,15 @@ fn most_tables_have_a_corner_for_a_waiter() {
         "{with} of {}",
         posts.corners.len()
     );
+}
+
+#[test]
+fn cleaners_wait_in_the_brewing_room() {
+    let posts = staff_posts();
+    let brewing = (super::super::rooms(GROUND).into_iter())
+        .find(|room| room.kind == RoomKind::Brewing)
+        .expect("a brewing room");
+    for post in &posts.cleaners {
+        assert!(brewing.contains(post.at.0, post.at.1), "{post:?}");
+    }
 }

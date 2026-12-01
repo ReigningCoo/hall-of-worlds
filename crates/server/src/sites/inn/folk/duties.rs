@@ -4,7 +4,7 @@
 
 use shared::spot::Spot;
 
-use super::staff::Stop;
+use super::staff::Then;
 use super::{Folk, SECOND};
 use crate::entities::{Doing, Population};
 
@@ -47,14 +47,22 @@ impl Folk {
             let Some(stop) = self.staff[worker].stops.front().copied() else {
                 continue;
             };
-            let mob = &mut population.mobs[index];
-            let (x, y) = (
-                mob.position.0 - stop.post.at.0,
-                mob.position.1 - stop.post.at.1,
-            );
+            let at = population.mobs[index].position;
+            let (x, y) = (at.0 - stop.post.at.0, at.1 - stop.post.at.1);
             let tries = self.staff[worker].tries;
             let near = x.abs() <= 1 && y.abs() <= 1;
-            if (x, y) == (0, 0) || (near && tries >= NEAR_AFTER) || tries >= GIVE_UP_AFTER {
+            let there = (x, y) == (0, 0);
+            if there || (near && tries >= NEAR_AFTER) || tries >= GIVE_UP_AFTER {
+                if stop.then == Then::GoUp {
+                    // Up the stairs only if on them and nobody is up there.
+                    self.staff[worker].stops.pop_front();
+                    self.staff[worker].tries = 0;
+                    if there {
+                        self.went_up(population, id, tick);
+                    }
+                    continue;
+                }
+                let mob = &mut population.mobs[index];
                 mob.face(Spot::middle_of(stop.post.faces));
                 let roll = tick + u64::from(self.staff[worker].number) * SECOND;
                 let stay = self.after(STAY, roll, stop.stay) - roll;
@@ -63,24 +71,28 @@ impl Folk {
                 worker.until = Some(tick + stay);
             } else {
                 self.staff[worker].tries += 1;
-                mob.walk_to(stop.post.at, tick);
+                population.mobs[index].walk_to(stop.post.at, tick);
                 population.wake(id, tick);
             }
         }
     }
 
-    /// Done at the first stop: a waiter back at its table has served it.
+    /// Done at the first stop: a waiter back at its table has served it; a
+    /// cleaner has cleared its cell.
     fn leave_stop(&mut self, worker: usize, tick: u64) {
         let worker = &mut self.staff[worker];
         worker.until = None;
-        if let Some(Stop {
-            serves: Some(table),
-            ..
-        }) = worker.stops.pop_front()
-        {
-            self.served[table] = Some(tick);
-            worker.last_table = Some(table);
-            worker.table = None;
+        let Some(stop) = worker.stops.pop_front() else {
+            return;
+        };
+        match stop.then {
+            Then::Serve(table) => {
+                self.served[table] = Some(tick);
+                worker.last_table = Some(table);
+                worker.table = None;
+            }
+            Then::Clear(cell) => self.clear_at(cell, tick),
+            Then::Nothing | Then::GoUp => {}
         }
     }
 }
