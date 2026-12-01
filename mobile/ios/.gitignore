@@ -1,0 +1,4 @@
+# Made by `cargo xtask package-ios` (XcodeGen, the libraries, the icon).
+build/
+*.xcodeproj/
+Assets.xcassets/AppIcon.appiconset/icon-1024.png

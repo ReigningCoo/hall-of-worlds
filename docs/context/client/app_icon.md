@@ -1,6 +1,6 @@
 # client: app_icon
 
-The game window's icon (desktops, `cfg(desktop)`; Android's launcher icon is put in by `cargo xtask package-android`): the stylised HW, a large bronze W behind a smaller gold H, from the title font. The pictures are drawn by `cargo xtask app-icon` (`xtask/src/app_icon.rs`, design in `app_icon/svg.rs`) into `crates/client/assets/app_icon/` and kept in git. The program file's icon comes from `crates/client/build.rs` (`icon.ico`), and the web page's from `index.html` (`icon-<size>.png`, `apple-touch-icon.png`), not from this module.
+The game window's icon (desktops, `cfg(desktop)`; Android's launcher icon is put in by `cargo xtask package-android`, the iOS app's by `cargo xtask package-ios` from `ios-icon-1024.png`, a full opaque square as iOS asks): the stylised HW, a large bronze W behind a smaller gold H, from the title font. The pictures are drawn by `cargo xtask app-icon` (`xtask/src/app_icon.rs`, design in `app_icon/svg.rs`) into `crates/client/assets/app_icon/` and kept in git. The program file's icon comes from `crates/client/build.rs` (`icon.ico`), and the web page's from `index.html` (`icon-<size>.png`, `apple-touch-icon.png`), not from this module.
 
 ## Files
 

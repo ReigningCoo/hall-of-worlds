@@ -5,6 +5,8 @@
 #   Linux
 # - web: the browser client (no server code)
 # - Android: the app (`cargo xtask package-android`), an APK for 64-bit ARM
+# - iOS: the app (`cargo xtask package-ios`), the simulator's app zipped and
+#   an unsigned .ipa
 # A successful run on master is announced on Discord (`discord.yml`).
 name: Build
 
@@ -85,6 +87,27 @@ jobs:
         with:
           name: hall-of-worlds-Android
           path: target/android
+          if-no-files-found: error
+
+  ios:
+    name: Build (iOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      # XcodeGen (MIT) writes the Xcode project from mobile/ios/project.yml.
+      - run: brew install xcodegen
+      - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+      # Its own cache: the macOS build's has no iOS targets in it.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ios
+      # The simulator's app zipped and an unsigned .ipa (no signing until
+      # there is an Apple Developer account).
+      - run: cargo xtask package-ios
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hall-of-worlds-iOS
+          path: target/ios
           if-no-files-found: error
 
   web:

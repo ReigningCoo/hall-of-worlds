@@ -1,0 +1,49 @@
+# The iOS app's Xcode project, written out by XcodeGen (MIT,
+# https://github.com/yonaskolb/XcodeGen) when `cargo xtask package-ios` runs;
+# the .xcodeproj itself is made fresh each time and not kept in git.
+#
+# The game is the client library built as a static library for each target
+# (`build/lib/device` and `build/lib/simulator`, put there by xtask), linked
+# into a small program whose `main.m` starts it. The game's assets go into the
+# app beside the program as `assets/`, where the client looks for them.
+name: HallOfWorlds
+options:
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  HallOfWorlds:
+    type: application
+    platform: iOS
+    sources:
+      - path: main.m
+      - path: Assets.xcassets
+      - path: Info.plist
+        buildPhase: none
+      - path: ../../crates/client/assets
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: Hall of Worlds
+        PRODUCT_BUNDLE_IDENTIFIER: com.hallofworlds.game
+        INFOPLIST_FILE: Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # iPhone and iPad.
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # 64-bit ARM only: phones, and simulators on Apple silicon Macs.
+        ARCHS: arm64
+        ONLY_ACTIVE_ARCH: NO
+        "LIBRARY_SEARCH_PATHS[sdk=iphoneos*]": $(PROJECT_DIR)/build/lib/device
+        "LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]": $(PROJECT_DIR)/build/lib/simulator
+        # The libraries and frameworks the game needs are passed by xtask
+        # (what rustc says the static library needs), with -lclient.
+        DEAD_CODE_STRIPPING: YES
+        # Unsigned until there is an Apple Developer account.
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
