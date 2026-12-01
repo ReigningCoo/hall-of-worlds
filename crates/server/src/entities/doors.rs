@@ -1,5 +1,6 @@
 //! Mobs and doors: a mob with hands finds its way through closed doors and
-//! opens them as it comes to them; one without hands is stopped by them. Only
+//! opens them as it comes to them; one without hands is stopped by them. The
+//! inn's folk close them behind them (`close_behind`). Only
 //! on site levels for now: in the wilderness, a cutout's closed door is a wall
 //! to every mob.
 
@@ -103,4 +104,63 @@ pub(super) fn open_on_the_way(
     let swing = Swing::Open(side);
     level.set_swing(x, y, swing);
     Some(((x, y), swing))
+}
+
+/// After a mob's step from `was` (`run_mobs`): one with hands that came to a
+/// closed door opens it instead (a gate's other leaf with it), noted in
+/// `opened`.
+pub(super) fn open_doors(
+    mob: &mut Mob,
+    level: &mut Level,
+    doors: &mut Option<MobDoors>,
+    (was, place): (Spot, (crate::storage::SiteId, u32)),
+    opened: &mut Vec<Opened>,
+) {
+    let Some(doors) = doors else {
+        return;
+    };
+    let Some((at, swing)) = open_on_the_way(mob, level, was) else {
+        return;
+    };
+    let poi = doors.poi;
+    let other = shared::door::gate_partner(level, at.0, at.1);
+    let other = other.filter(|&(x, y)| level.is_shut(x, y));
+    for at in std::iter::once(at).chain(other) {
+        level.set_swing(at.0, at.1, swing);
+        opened.push(Opened {
+            place,
+            poi,
+            at,
+            swing,
+        });
+    }
+    doors.open = level.with_doors_open();
+}
+
+/// The inn's folk close a door behind them once through it (`was_at`, the
+/// cell they stepped off), unless someone is standing in it (`taken`, as it
+/// is after the step). Other mobs leave doors as they are.
+pub(super) fn close_behind(
+    mob: &Mob,
+    level: &mut Level,
+    doors: Option<&MobDoors>,
+    (was_at, place): ((i64, i64), (crate::storage::SiteId, u32)),
+    (taken, opened): (&super::Taken, &mut Vec<Opened>),
+) {
+    let (x, y) = was_at;
+    let through = mob.inn.is_some() && mob.position != was_at && !taken.contains(&was_at);
+    let open = matches!(level.swing(x, y), Some(Swing::Open(_)));
+    let (Some(doors), true, true) = (doors, through, open) else {
+        return;
+    };
+    if level.cell(x, y) != Cell::Door {
+        return;
+    }
+    level.set_swing(x, y, Swing::Closed);
+    opened.push(Opened {
+        place,
+        poi: doors.poi,
+        at: was_at,
+        swing: Swing::Closed,
+    });
 }

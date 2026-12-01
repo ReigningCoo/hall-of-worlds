@@ -21,6 +21,9 @@ pub(super) const ESCORT_NUMBER: u32 = BOSS_NUMBER - 1;
 /// Numbers from here up to the escortee's are extras a quest's "Slay" brings
 /// (`quest_mobs`): never kept.
 pub(super) const EXTRA_NUMBERS: u32 = 1 << 30;
+/// Numbers from here up to the extras' are The Way Inn's folk
+/// (`sites::inn::folk`): never kept.
+pub(crate) const INN_NUMBERS: u32 = 1 << 29;
 
 impl Mob {
     /// A mob as rolled (`spawn`), carrying `carrying`, belonging on level
@@ -68,6 +71,7 @@ impl Mob {
             still: false,
             kept_in: None,
             escort: None,
+            inn: None,
             penned: spawn.penned,
             band: spawn.band,
             // The game's own until the server's are set (`run_mobs`).
@@ -118,8 +122,8 @@ impl Mob {
     }
 
     /// Whether its site's save keeps it: a level's own or the boss, not one
-    /// developer tools made or a quest's extra.
+    /// developer tools made, a quest's extra or the inn's folk.
     pub(crate) fn is_kept(&self) -> bool {
-        self.number < EXTRA_NUMBERS || self.is_boss()
+        self.number < INN_NUMBERS || self.is_boss()
     }
 }

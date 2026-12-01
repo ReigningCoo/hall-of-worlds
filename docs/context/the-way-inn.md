@@ -26,7 +26,7 @@ Owner's request and decisions (2026-11-22). The Way Inn is the starting place fo
 15. Instances of at most 30 players: the fullest with room, else a new one; you see only your own. Friends and parties joining one later.
 16. No fighting anywhere in the inn (attacks, kicks, harmful abilities refused both ways; Heal allowed).
 17. Private rooms: one door per tier; every player going through it gets their own copy at the same time (looking out shows the shared instance; looking in from the corridor, your own room). Other tiers' doors locked. A room's storage (chest, wardrobe) is saved with the character, the same on every world.
-18. The kitchen, brewery and bar can be used by players (drinks free until there is trade). Staff later.
+18. The kitchen, brewery and bar can be used by players (drinks free until there is trade). Its folk (patrons, staff, cleaners, the innkeeper): the inn folk plan, `docs/context/inn-folk.md`.
 19. Items dropped in public rooms are cleared after a short time (about 2 minutes, to tune) and destroyed: a stand-in for cleaners.
 
 ## PRs

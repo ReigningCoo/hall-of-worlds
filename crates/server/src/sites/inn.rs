@@ -8,7 +8,8 @@
 //! anywhere in it (`peace.rs`); things left lying in its public rooms cleared
 //! after a while (`litter.rs`); players' own rooms upstairs each their own
 //! copy (`own_room.rs`); its racks, fires, hearths and treasury stocked as
-//! each instance's floors are made, the racks refilling (`stock.rs`). Going in and out are asked for here and done
+//! each instance's floors are made, the racks refilling (`stock.rs`); its
+//! patrons (`folk`). Going in and out are asked for here and done
 //! once a client's messages have been read (`move_inn`), as they need every
 //! world and everyone else in the inn.
 
@@ -28,12 +29,14 @@ use crate::{ServerWorld, hall as server_hall};
 use shared::protocol::LevelKind;
 
 pub(crate) mod first_exit;
+mod folk;
 mod litter;
 mod moving;
 mod own_room;
 mod peace;
 mod stock;
 
+pub(crate) use folk::{InnFolks, InnRole, Standing, populate_folk, run_folk};
 pub(crate) use litter::{Litter, clear_litter};
 pub(crate) use moving::{close_empty_inns, move_inn, out_of_inn};
 pub(crate) use own_room::{close_own_room, hidden_in_own_room, keep_own_room};

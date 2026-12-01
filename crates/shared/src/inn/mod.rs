@@ -22,12 +22,14 @@ mod furnish;
 mod ground;
 mod own_room;
 mod room;
+mod seats;
 mod site;
 pub mod spots;
 mod upstairs;
 
 pub use own_room::{OwnRoom, own_room_at, own_rooms};
 pub use room::{CORNER_TIER, InnRoom, OPEN_TIER, RoomKind};
+pub use seats::{Seat, seats};
 pub use site::{KIND, is_way_out, look_only, site};
 
 use crate::site::{Exit, SiteLevel, Stairs, StairsDirection};

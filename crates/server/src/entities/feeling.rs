@@ -22,7 +22,7 @@ impl Mob {
     /// what it remembers of them (players by their character; other mobs by
     /// their own id, `foes.rs`).
     pub(super) fn feeling_from(&self, who: Option<&CharacterId>, start: Feeling) -> Feeling {
-        if self.escort.is_some() {
+        if self.peaceful() {
             return Feeling::Friendly;
         }
         let feeling = who.map_or(start, |who| self.memory.standing(who, start));

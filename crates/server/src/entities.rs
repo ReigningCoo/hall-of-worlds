@@ -54,6 +54,7 @@ mod harmed;
 mod harmed_by;
 mod heal;
 mod hunt;
+mod inn_folk;
 mod inspect;
 #[cfg(test)]
 mod light_tests;
@@ -66,6 +67,7 @@ mod noise_tests;
 mod notice;
 mod on_ground;
 mod population;
+mod populations;
 mod quest_mobs;
 #[cfg(test)]
 mod remake_for_tests;
@@ -108,12 +110,15 @@ pub(crate) use harmed::{Harmer, MobHit, harm_mob};
 use harmed_by::HarmedBy;
 pub(crate) use harmed_by::Kill;
 pub(crate) use heal::{heal_mob, mobs_for_spell};
+pub(crate) use inn_folk::inn_mob;
 #[cfg(test)]
 pub(crate) use made::BOSS_NUMBER;
+pub(crate) use made::INN_NUMBERS;
 pub(crate) use mob_blows::mob_out_of_position;
 use moves::{Taken, act, nearest_free, take_step};
 pub(crate) use noise::make_noise;
 use notice::{Maps, Someone, Spot, cells_apart, everyone_playing};
+pub(crate) use populations::Populations;
 pub(super) use run::run_mobs;
 pub(crate) use scent::Scents;
 pub(crate) use shot::{Shooter, lodge, shoot_mob};
@@ -207,6 +212,9 @@ pub(crate) struct Mob {
     kept_in: Option<SiteId>,
     /// Someone a quester escorts (`escortee`): never kept, friendly to all.
     escort: Option<Escortee>,
+    /// One of The Way Inn's folk and what they are about (`sites::inn::folk`):
+    /// never kept, friendly to all, minded by the inn.
+    pub(crate) inn: Option<crate::sites::inn::InnRole>,
     /// A kept animal (`Spawn::penned`): never through a gate or over a fence.
     penned: bool,
     /// Its wild pack or herd (`Spawn::band`): worked out, never saved.
@@ -288,27 +296,6 @@ impl Population {
     /// Whether every mob is at rest, so nothing is going on here.
     fn is_settled(&self) -> bool {
         self.away == 0 && self.mobs.iter().all(|mob| mob.doing == Doing::Idle)
-    }
-}
-
-/// The mobs on the levels in use.
-/// The second is how each race behaves on this server (`BehaviourTable`, its
-/// mods'), which mobs' choices go by.
-#[derive(Debug, Default)]
-pub(crate) struct Populations(
-    pub(crate) BTreeMap<(SiteId, u32), Population>,
-    pub(crate) std::sync::Arc<shared::behaviour::Behaviours>,
-    pub(crate) crate::connections::MobShots, // their shots in flight
-);
-
-impl Populations {
-    /// Forgets a site's: it is being made anew.
-    pub(crate) fn forget_site(&mut self, id: SiteId) {
-        self.0.retain(|(site, _), _| *site != id);
-    }
-
-    pub(crate) fn forget_all(&mut self) {
-        self.0.clear();
     }
 }
 

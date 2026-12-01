@@ -43,7 +43,7 @@ impl ServerWorld {
         let land = self.habitat_of_poi(&poi);
         let mut plan = match id {
             SiteId::DevArea(area) => area.spawns(level),
-            // Nobody lives in the inn (staff later).
+            // The inn's folk are its own (`sites::populate_folk`, below).
             SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnRoom(_) => Vec::new(),
             // A quest's own dungeon: its own creatures, enough for its count.
             SiteId::Quest { quest, .. } => match crate::quests::dungeon_of(self, quest) {
@@ -123,6 +123,7 @@ impl ServerWorld {
             noises: Vec::new(),
         };
         self.populations.0.insert((id, index), population);
+        crate::sites::inn::populate_folk(self, (id, index));
     }
 
     /// The mobs about a player on `place`, as far as their moves go
@@ -187,7 +188,7 @@ impl ServerWorld {
         for mob in &mut population.mobs {
             if let Doing::Going { after, gap, .. } = mob.doing
                 && after == taken.who
-                && mob.escort.is_none()
+                && !mob.peaceful()
                 && mob.kind.def().uses_stairs
                 && line_is_clear(&population.level, mob.position, taken.stairs)
             {

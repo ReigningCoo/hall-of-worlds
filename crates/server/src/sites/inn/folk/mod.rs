@@ -1,0 +1,74 @@
+//! The Way Inn's folk (inn folk plan, `docs/context/inn-folk.md`): for now
+//! its patrons. About 7 to every 10 seats on an instance's ground floor,
+//! of every playable kind in plain clothes, standing at their seats facing
+//! their tables (no seated pose yet), turning to whoever at their table is
+//! talking; now and then one moves to another table, comes in through the
+//! entrance, leaves by it, or goes upstairs for a while (vanishing at the
+//! stairs). Never saved, as instances aren't.
+//!
+//! Each is a mob (`entities::inn_mob`) with an `InnRole`, kept out of
+//! everything mobs otherwise do (`Mob::peaceful`): the inn minds them here,
+//! once a tick before the mobs run (`run_folk`), and they walk as mobs going
+//! home do, closing doors behind them. Seated ones are at rest, so cost
+//! nothing.
+
+use shared::inn::Seat;
+use shared::rng::Seed;
+use std::collections::BTreeMap;
+
+use crate::entities::Mob;
+use crate::storage::SiteId;
+
+mod comings;
+mod patron;
+mod role;
+mod run;
+mod seating;
+mod talk;
+
+pub(crate) use patron::populate_folk;
+pub(crate) use role::{Aim, InnRole};
+pub(crate) use run::{Standing, run_folk};
+
+/// Ticks a second (`ActionClock`).
+const SECOND: u64 = 20;
+
+/// Every open instance's folk, by level (only ground floors have any).
+#[derive(Debug, Default)]
+pub(crate) struct InnFolks(pub(crate) BTreeMap<(SiteId, u32), Folk>);
+
+/// One level's folk: what is not kept on its mobs.
+#[derive(Debug)]
+pub(crate) struct Folk {
+    /// Everything rolled for them comes from this.
+    seed: Seed,
+    /// The level's seats, and how many patrons it should have.
+    seats: Vec<Seat>,
+    target: usize,
+    /// When each table (`Seat::table`) next has someone else talking.
+    next_talk: Vec<u64>,
+    /// When a patron next moves to another table, and when one next comes in
+    /// or leaves.
+    next_move: u64,
+    next_coming: u64,
+    /// Patrons made so far: the next one's number.
+    made: u32,
+    /// Those upstairs, and when each comes back down.
+    upstairs: Vec<(u64, Mob)>,
+}
+
+impl Folk {
+    /// A number rolled from the folk's seed for `what` at `tick`.
+    fn roll(&self, what: i64, tick: u64) -> u64 {
+        self.seed.at(&[what, tick as i64])
+    }
+
+    /// A tick from `low` to `high` seconds after `tick`, rolled for `what`.
+    fn after(&self, what: i64, tick: u64, (low, high): (u64, u64)) -> u64 {
+        let span = (high - low) * SECOND + 1;
+        tick + low * SECOND + self.roll(what, tick) % span
+    }
+}
+
+#[cfg(test)]
+mod tests;

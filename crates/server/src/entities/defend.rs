@@ -70,7 +70,7 @@ pub(super) fn rally(
     };
     let character = CharacterId(by.id);
     let defenders: Vec<usize> = (population.mobs.iter().enumerate())
-        .filter(|(_, one)| one.id != victim.id && !one.still && one.escort.is_none())
+        .filter(|(_, one)| one.id != victim.id && !one.still && !one.peaceful())
         .filter(|(_, one)| one.id != by.id && !sides_with(one, by, behaviours))
         .filter(|(_, one)| defends(one, &victim, behaviours) && sees(one, &victim, population))
         .map(|(index, _)| index)

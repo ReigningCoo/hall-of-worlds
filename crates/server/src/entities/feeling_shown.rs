@@ -20,7 +20,7 @@ impl Mob {
         character: Option<&CharacterId>,
     ) -> Feeling {
         let feeling = self.feeling(kind, character);
-        if self.escort.is_some() {
+        if self.peaceful() {
             return feeling;
         }
         let Some(&CharacterId(id)) = character else {
