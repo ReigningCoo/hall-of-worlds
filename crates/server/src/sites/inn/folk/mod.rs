@@ -1,6 +1,6 @@
 //! The Way Inn's folk (inn folk plan, `docs/context/inn-folk.md`): its
 //! patrons, staff (`staff.rs`) and cleaners (`cleaner.rs`), the mess
-//! patrons leave (`mess.rs`), and Garrick Miller, the innkeeper
+//! patrons leave (`mess.rs`), and Garrick Tailor, the innkeeper
 //! (`garrick.rs`, `keeper.rs`), who also welcomes new characters in their
 //! room upstairs (`welcome.rs`). About 7 patrons to every 10 seats on an
 //! instance's ground floor,

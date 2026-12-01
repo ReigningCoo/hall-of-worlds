@@ -1,7 +1,7 @@
 //! Straightening a route of cells' middles to any angle.
 
 use super::sized_path::move_cost;
-use crate::clearance::RoomMap;
+use crate::clearance::{Other, RoomMap};
 use crate::movement::LevelWay;
 use crate::spot::Spot;
 
@@ -11,10 +11,22 @@ use crate::spot::Spot;
 /// size, so squeezes and slopes are never made worse. Jumps stay as they are.
 /// The first and last spots are kept.
 pub fn straighten_spots(way: &LevelWay, rooms: &RoomMap, spots: &[Spot]) -> Vec<Spot> {
+    straighten_among(way, rooms, &[], spots)
+}
+
+/// `straighten_spots` with `others` in the way, priced as the search prices
+/// them (`sized_path::move_cost`), so a corner cut never goes through someone
+/// the route went round.
+pub(super) fn straighten_among(
+    way: &LevelWay,
+    rooms: &RoomMap,
+    others: &[Other],
+    spots: &[Spot],
+) -> Vec<Spot> {
     let Some(&first) = spots.first() else {
         return Vec::new();
     };
-    let cost = |a: Spot, b: Spot| move_cost(way, rooms, (a, b), true).unwrap_or(u64::MAX);
+    let cost = |a: Spot, b: Spot| move_cost(way, rooms, others, (a, b), true).unwrap_or(u64::MAX);
     let mut out = vec![first];
     let mut i = 0;
     while i + 1 < spots.len() {
@@ -23,7 +35,7 @@ pub fn straighten_spots(way: &LevelWay, rooms: &RoomMap, spots: &[Spot]) -> Vec<
         let mut through = cost(spots[i], spots[j]);
         while j + 1 < spots.len() {
             through = through.saturating_add(cost(spots[j], spots[j + 1]));
-            match move_cost(way, rooms, (spots[i], spots[j + 1]), false) {
+            match move_cost(way, rooms, others, (spots[i], spots[j + 1]), false) {
                 Some(direct) if direct <= through => j += 1,
                 _ => break,
             }

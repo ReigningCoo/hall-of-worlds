@@ -13,7 +13,7 @@ pub(crate) enum InnRole {
         seated: bool,
     },
     Staff(Job),
-    /// Garrick Miller (`garrick.rs`): the instance's own, or one welcoming
+    /// Garrick Tailor (`garrick.rs`): the instance's own, or one welcoming
     /// a new character.
     Innkeeper,
 }

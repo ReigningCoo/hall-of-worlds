@@ -2,16 +2,21 @@
 //! middles with room for them (`clearance::RoomMap`), each move checked by the
 //! one rule (`clearance::check_segment_by`: a good swimmer swims water) and
 //! priced as moves are (`movement::LevelWay`: slopes, wading, jumps) with its
-//! squeeze, then straightened to any angle (`straighten_spots`).
+//! squeeze, then straightened to any angle (`straighten_spots`). Others in
+//! the way (`find_sized_path_among`) are gone round where there is a
+//! reasonable way, squeezed past where there isn't.
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
-use super::{DIRECTIONS, straighten_spots};
-use crate::clearance::{Footing, RoomMap, check_segment_by, has_footing_by};
+use super::DIRECTIONS;
+use super::straighten_spots::straighten_among;
+use crate::clearance::{
+    Footing, Other, RoomMap, check_segment_by, crowd_per_mille, has_footing_by, passes_through,
+};
 use crate::dungeon::{Cell, Level};
 use crate::movement::{LevelWay, PIECE};
-use crate::spot::Spot;
+use crate::spot::{CELL_SPAN, Spot};
 
 /// A route of straight moves.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -26,11 +31,19 @@ pub struct SizedPath {
     pub reached: bool,
 }
 
+/// What going through (squeezing past) someone adds to a move, on top of the
+/// squeeze itself: three cells' flat walk, so a route goes round people when
+/// that is no more than about three cells longer, and through them otherwise.
+pub const PAST_SOMEONE: u64 = 3 * CELL_SPAN as u64;
+
 /// What a straight move from `a` to `b` takes along `way` for `rooms`'s size,
-/// squeezes and all, if it can be taken (a jump only if `jumps`).
+/// squeezes and all, if it can be taken (a jump only if `jumps`): past
+/// `others` (never enemies: they are left out by `allowed`), slower by the
+/// squeeze and `PAST_SOMEONE` dearer.
 pub(super) fn move_cost(
     way: &LevelWay,
     rooms: &RoomMap,
+    others: &[Other],
     (a, b): (Spot, Spot),
     jumps: bool,
 ) -> Option<u64> {
@@ -39,7 +52,13 @@ pub(super) fn move_cost(
     if jumped && !jumps {
         return None;
     }
-    Some(way.cost(a, b, jumped) * u64::from(passage.squeeze_per_mille) / 1000)
+    let crowd = crowd_per_mille(rooms.size(), a, b, others)?;
+    let squeeze = u64::from(passage.squeeze_per_mille.max(crowd));
+    let past = match passes_through(rooms.size(), a, b, others) {
+        true => PAST_SOMEONE,
+        false => 0,
+    };
+    Some(way.cost(a, b, jumped) * squeeze / 1000 + past)
 }
 
 /// The quickest route along `way` (its level, ground and gait) for creatures
@@ -54,6 +73,22 @@ pub fn find_sized_path(
     rooms: &RoomMap,
     from: Spot,
     to: Spot,
+    max_cost: Option<u64>,
+    allowed: impl Fn(i64, i64) -> bool,
+) -> SizedPath {
+    find_sized_path_among(way, rooms, (from, to), &[], max_cost, allowed)
+}
+
+/// `find_sized_path` with `others` in the way (creatures that aren't
+/// enemies: leave enemies' cells out by `allowed`): each move through one is
+/// slower by the squeeze and `PAST_SOMEONE` dearer, so the route goes round
+/// them where it reasonably can and squeezes past where it can't. `cost`
+/// counts both.
+pub fn find_sized_path_among(
+    way: &LevelWay,
+    rooms: &RoomMap,
+    (from, to): (Spot, Spot),
+    others: &[Other],
     max_cost: Option<u64>,
     allowed: impl Fn(i64, i64) -> bool,
 ) -> SizedPath {
@@ -103,7 +138,7 @@ pub fn find_sized_path(
                     continue;
                 }
                 let between = (Spot::middle_of(at), Spot::middle_of(next));
-                let Some(step) = move_cost(&way, rooms, between, jumps) else {
+                let Some(step) = move_cost(&way, rooms, others, between, jumps) else {
                     continue;
                 };
                 let next_cost = cost + step;
@@ -134,15 +169,15 @@ pub fn find_sized_path(
     let mut spots = vec![from];
     spots.extend(cells.into_iter().map(Spot::middle_of));
     let last = *spots.last().expect("there is a start");
-    let reached = end == goal && move_cost(&way, rooms, (last, to), true).is_some();
+    let reached = end == goal && move_cost(&way, rooms, others, (last, to), true).is_some();
     if reached {
         spots.push(to);
     }
     spots.dedup();
-    let spots = straighten_spots(&way, rooms, &spots);
+    let spots = straighten_among(&way, rooms, others, &spots);
     let cost = spots
         .windows(2)
-        .map(|pair| move_cost(&way, rooms, (pair[0], pair[1]), true).unwrap_or(0))
+        .map(|pair| move_cost(&way, rooms, others, (pair[0], pair[1]), true).unwrap_or(0))
         .sum();
     SizedPath {
         spots,

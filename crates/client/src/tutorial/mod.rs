@@ -1,6 +1,6 @@
 //! Notes for new players, when the server says one is wanted
 //! (`ServerMessage::Tutorial`): for now The Way Inn's, on a new character's
-//! first arrival there, in the words of Garrick Miller, its innkeeper, who has
+//! first arrival there, in the words of Garrick Tailor, its innkeeper, who has
 //! come to their room: what it is and how to come back to it. Closing it
 //! tells the server (`ClientMessage::TutorialRead`), and he leaves. See
 //! `docs/context/client/tutorial.md`.
@@ -30,8 +30,8 @@ static NOTES: Template = html!(
     "tutorial",
     r#"
 <form id="tutorial">
-  <dialog id="way_inn" title="Garrick Miller" depth="1" hidden>
-    <p class="medium" width="420">Ah, you're awake! Welcome to The Way Inn. I'm Garrick Miller, and I keep this place.</p>
+  <dialog id="way_inn" title="Garrick Tailor" depth="1" hidden>
+    <p class="medium" width="420">Ah, you're awake! Welcome to The Way Inn. I'm Garrick Tailor, and I keep this place.</p>
     <p class="medium" width="420">The inn has always stood here, between the worlds: a meeting place for those who travel the Hall of Worlds. Its magic stops all fighting inside these walls, so no harm comes to anyone under my roof.</p>
     <p class="medium" width="420">This room is yours whenever you're here. Downstairs, our front door opens onto the Hall: a marble walkway with gates to countless worlds along both sides.</p>
     <p class="medium" width="420">When you want to come back, step off the walkway's edge halfway between two gates, or click there, and you'll be at our door.</p>

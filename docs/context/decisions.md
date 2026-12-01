@@ -2068,7 +2068,7 @@ Patrons (inn folk plan PR 1, `inn-folk.md`) are ordinary mobs with an `InnRole` 
 
 ## 2026-12-01: Named mobs carry a title in their look
 
-The inn's staff (inn folk plan PR 2) are named. Rather than reuse `EntityLook::name` (which marks another player: the client treats a name as a player), a mob's name and role travel as `EntityLook::title`, a `mob::MobTitle` of a `story::Person` and an `Occupation`, worded by the client in the player's language ("Mara Tull, cook") with the talk panel's `giver-title`. Other named NPCs (Garrick Miller, later townsfolk) use the same field with new occupations.
+The inn's staff (inn folk plan PR 2) are named. Rather than reuse `EntityLook::name` (which marks another player: the client treats a name as a player), a mob's name and role travel as `EntityLook::title`, a `mob::MobTitle` of a `story::Person` and an `Occupation`, worded by the client in the player's language ("Mara Tull, cook") with the talk panel's `giver-title`. Other named NPCs (Garrick Tailor, later townsfolk) use the same field with new occupations.
 
 ## 2026-12-01: The inn's mess is virtual, sent whole per floor
 
@@ -2093,3 +2093,7 @@ Mobile builds plan PR 3. The Xcode project is written by XcodeGen from `mobile/i
 ## 2026-12-01: Phones' platform pieces (mobile builds PR 4)
 
 Each mobile piece sits behind `cfg(target_os = ...)` beside its desktop and browser sides, behind the same API, so desktops are unchanged: the browser opens by an Android Intent or iOS's `openURL` (on the main thread, queued); the clipboard is Android's `ClipboardManager` or iOS's `UIPasteboard`. Android's Java is reached through `jni` 0.21 (MIT/Apache-2.0, already built for cpal) from one helper, `phone::java::with_activity`; iOS's UIKit through `objc2-ui-kit` 0.2 (MIT, as winit uses). The on-screen keyboard follows the browser's model on Android (GameActivity's own text input mirrors the box) and winit's IME on iOS (typing as keys). Single player pauses whenever a phone's game is in the background ("Pause When Not in Focus" always on there), and the server saves on pausing. The safe area moves the HUD's documents (roots placed by their edges) in from the edges, rather than shrinking the camera's viewport, so the game is still drawn under a notch. Login needs no redirect back: the client waits on the server.
+
+## 2026-12-01: The inn's patrons are neutral; routes go round people
+
+Owner's tweaks after the inn folk plan. The token's colour comes from how a mob feels about the player, so patrons are made Neutral (blue) in `Mob::feeling_from` rather than a separate colour rule on the client: the inn's staff, Garrick and escortees stay Friendly (green). Nothing else tells Neutral from Friendly for peaceful mobs (they are left out of fighting, guarding and choosing either way). Click-travel routes on a level now price a move through someone who isn't an enemy (patrons, staff, other players) at the crowd's squeeze plus a toll of three cells' walk (`pathfinding::PAST_SOMEONE`), in the search and in straightening alike, rather than marking their cells forbidden: a route goes round people where that is reasonable and still squeezes past where it is the only way (being neutral had not done it: squeezing only slows a move, and the search ignored others). Only the client's journeys use it; mobs' routes are unchanged.

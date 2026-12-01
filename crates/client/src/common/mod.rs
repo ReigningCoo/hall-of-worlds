@@ -104,8 +104,8 @@ pub use coins::Metal;
 pub use coins::{CoinPiece, coin_pieces, show_coins};
 pub use creatures::{
     AbilitiesPage, Attacked, CancelledEnergy, CarryLimit, CharacterRefused, Dressing, EscortGait,
-    MakesCharacters, MakingCharacter, Other, PlayerGait, PlayerSize, PlayerSpeed, SkillsPage,
-    SpellsPage, SpentEnergy,
+    MakesCharacters, MakingCharacter, Occupied, Other, PlayerGait, PlayerSize, PlayerSpeed,
+    SkillsPage, SpellsPage, SpentEnergy,
 };
 pub use debug::{
     CreateMobOrder, DebugInfo, DebugTools, DetectMonsters, FreezeMobs, FurnitureClicked, GodMode,

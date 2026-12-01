@@ -97,3 +97,22 @@ pub fn crowded_at(size: Size, at: Spot, others: &[Other]) -> bool {
             && at.distance(other.at) < (size.radius() + other.size.radius()) as u64
     })
 }
+
+/// Whether a move of a creature of `size` from `from` to `to` goes through
+/// (or squeezes past) anyone in `others` it can't pass through freely, as
+/// `crowd_per_mille` counts it: moving away from someone already overlapped
+/// doesn't. For routes going round people (`pathfinding::find_sized_path_among`).
+pub fn passes_through(size: Size, from: Spot, to: Spot, others: &[Other]) -> bool {
+    let radius = size.radius();
+    others.iter().any(|other| {
+        if other.crowding == Crowding::Pass {
+            return false;
+        }
+        let body = Shape::Post {
+            at: other.at,
+            radius: other.size.radius(),
+        };
+        let away = point_to_segment(other.at, from, to) >= other.at.distance_squared(from);
+        body.clearance(from, to) < radius && !away
+    })
+}

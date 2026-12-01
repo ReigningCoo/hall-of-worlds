@@ -140,6 +140,10 @@ fn read_server(
                         darkvision: 0,
                     });
                 }
+                if let Some(title) = &look.title {
+                    let occupied = crate::common::Occupied(title.occupation);
+                    commands.entity(spawned).insert(occupied);
+                }
                 if let Some(boss) = &look.boss {
                     commands
                         .entity(spawned)

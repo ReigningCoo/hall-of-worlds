@@ -144,3 +144,28 @@ fn the_entrance_door_is_closed_again_behind_those_coming_and_going() {
         if opened { "opened" } else { "never opened" }
     );
 }
+
+/// Patrons are shown neutral (a blue circle), the staff and the innkeeper
+/// friendly (green).
+#[test]
+fn patrons_are_neutral_and_the_staff_friendly() {
+    use shared::sheet::Feeling;
+    let (test, place) = in_the_inn();
+    let kind = test.client.inventory.creature;
+    let character = test.client.character_id.as_ref();
+    let mut seen = (0, 0);
+    for mob in &population(&test, place).mobs {
+        let shown = mob.feeling_shown(kind, character);
+        match mob.inn.expect("only the inn's folk") {
+            InnRole::Patron { .. } => {
+                assert_eq!(shown, Feeling::Neutral);
+                seen.0 += 1;
+            }
+            _ => {
+                assert_eq!(shown, Feeling::Friendly);
+                seen.1 += 1;
+            }
+        }
+    }
+    assert!(seen.0 > 0 && seen.1 > 0, "{seen:?}");
+}

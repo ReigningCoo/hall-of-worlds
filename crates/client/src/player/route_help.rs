@@ -53,6 +53,26 @@ pub(super) fn crowd(others: &Others, god: GodMode) -> Vec<Crowded> {
         .collect()
 }
 
+/// Everyone a route on a level would rather go round (`level_route`): those
+/// who aren't enemies, other players included (walked through, but better
+/// round), not the dead. Enemies are left out of routes altogether
+/// (`enemy_cells`).
+pub(super) fn people(others: &Others) -> Vec<Crowded> {
+    others
+        .iter()
+        .filter(|(other, ..)| match other.feeling {
+            Feeling::Unfriendly => false,
+            Feeling::None => other.player,
+            _ => true,
+        })
+        .map(|(other, _, spot)| Crowded {
+            at: spot.0,
+            size: other.kind.def().size,
+            crowding: Crowding::Squeeze,
+        })
+        .collect()
+}
+
 /// The grid point a position is nearest: its cell, in a dungeon.
 pub(super) fn nearest_cell(position: DVec2) -> MapPosition {
     MapPosition {
