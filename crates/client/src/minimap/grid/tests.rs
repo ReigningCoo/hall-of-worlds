@@ -231,7 +231,7 @@ fn looks_list_their_signs() {
         door: (2, 2),
         faces: (0, 1),
     }];
-    let looks = Looks::of(&dungeon, (1, 1), (3, 3));
+    let looks = Looks::of(&dungeon, (1, 1), (3, 3), None);
     let signs: Vec<_> = looks.signs().collect();
     assert_eq!(signs, [((2, 2), BuildingKind::Inn)]);
     assert_eq!(looks.at(100, 100), CellLook::Empty);
@@ -249,10 +249,10 @@ fn a_secret_door_is_drawn_as_a_door_and_listed_for_its_s() {
     for (u, v) in [(0.0, 0.0), (0.25, 0.1), (0.45, 0.0), (0.0, 0.4)] {
         assert_eq!(colour_at(secret, u, v, 0.05), colour_at(door, u, v, 0.05));
     }
-    let looks = Looks::of(&dungeon, (1, 1), (3, 3));
+    let looks = Looks::of(&dungeon, (1, 1), (3, 3), None);
     assert_eq!(looks.secret_doors().collect::<Vec<_>>(), [(2, 2)]);
 
     dungeon.level.set(2, 2, Cell::Door);
-    let looks = Looks::of(&dungeon, (1, 1), (3, 3));
+    let looks = Looks::of(&dungeon, (1, 1), (3, 3), None);
     assert_eq!(looks.secret_doors().count(), 0);
 }

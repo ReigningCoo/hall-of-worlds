@@ -8,6 +8,7 @@ mod frame;
 mod grid;
 mod lines;
 mod projection;
+mod shade;
 mod sky;
 mod sprites;
 mod world;

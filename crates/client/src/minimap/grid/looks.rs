@@ -5,7 +5,7 @@ use shared::hall;
 use shared::protocol::LevelKind;
 use shared::site::BuildingKind;
 
-use super::{WHITE, ground_colour};
+use super::{Shading, WHITE, ground_colour};
 use crate::common::CurrentDungeon;
 
 /// Which sides of a wall cell are hatched.
@@ -57,13 +57,23 @@ pub struct Looks {
 }
 
 impl Looks {
-    /// Works out the cells from `min` to `max`, inclusive.
-    pub fn of(dungeon: &CurrentDungeon, min: (i64, i64), max: (i64, i64)) -> Self {
+    /// Works out the cells from `min` to `max`, inclusive, their ground
+    /// shaded by its slopes when `shading` is given (the player's own level).
+    pub fn of(
+        dungeon: &CurrentDungeon,
+        min: (i64, i64),
+        max: (i64, i64),
+        shading: Option<Shading>,
+    ) -> Self {
         let size = (max.0 - min.0 + 1, max.1 - min.1 + 1);
         let mut looks = Vec::with_capacity((size.0 * size.1) as usize);
         for y in min.1..=max.1 {
             for x in min.0..=max.0 {
-                looks.push(look_of(dungeon, x, y));
+                let look = look_of(dungeon, x, y);
+                looks.push(match shading {
+                    Some(shading) => shading.look(look, &dungeon.level, x, y),
+                    None => look,
+                });
             }
         }
         Self { min, size, looks }

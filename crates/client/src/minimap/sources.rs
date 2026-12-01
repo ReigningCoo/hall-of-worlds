@@ -44,4 +44,6 @@ pub(super) struct Sources<'w, 's> {
     pub(super) full: Res<'w, FullMap>,
     pub(super) quest_pois: Res<'w, crate::quests::QuestPois>,
     pub(super) marks: Res<'w, crate::common::MapMarks>,
+    /// The player's level's ground, for the grid maps' hill shading.
+    pub(super) ground: Res<'w, crate::common::DrawnGround>,
 }

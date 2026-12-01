@@ -4,7 +4,7 @@ use bevy::prelude::*;
 
 use super::canvas::Canvas;
 use super::frame::FrameCache;
-use super::grid::Looks;
+use super::grid::{Looks, Shading};
 use super::lines::MapRivers;
 use super::overlay::{MarksLayer, Under};
 use super::projection::Projection;
@@ -51,6 +51,7 @@ pub(super) fn draw_maps(
         full,
         quest_pois,
         marks,
+        ground,
     } = sources;
     let view = *view.get();
     let window = Room::of(&window, &ui_scale);
@@ -113,7 +114,8 @@ pub(super) fn draw_maps(
     let on_the_clock = view != GameView::WorldMap || !full.open;
     let world_changed = world.as_ref().is_some_and(|world| world.is_changed())
         || quest_pois.is_changed()
-        || marks.is_changed();
+        || marks.is_changed()
+        || ground.is_changed();
     let due = on_the_clock && *since >= REDRAW_SECONDS;
     let why = Redraw::of(last.as_ref(), &now, (*pending, world_changed, due));
     if why == Redraw::No {
@@ -143,10 +145,17 @@ pub(super) fn draw_maps(
     // What can be got ready before the picture is taken out of the assets.
     let looks = (view != GameView::WorldMap).then(|| {
         let cell = |at: f64| (at + 0.5).floor() as i64;
+        // Hill shading only on the player's own level: the only one whose
+        // ground is known.
+        let shading = (!on_other_floor).then(|| Shading {
+            ground: &ground,
+            light: projection.light(),
+        });
         Looks::of(
             dungeon,
             (cell(grid_box.0.0), cell(grid_box.0.1)),
             (cell(grid_box.1.0), cell(grid_box.1.1)),
+            shading,
         )
     });
     let (stamps, mut busy) = prepare_stamps(

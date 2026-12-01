@@ -3,10 +3,10 @@
 use shared::poi::CHUNK_SIZE;
 
 use super::relief::Slope;
-use super::shade::Light;
 use super::{Tile, WorldTiles, chunk_of, columns};
 use crate::minimap::canvas::Canvas;
 use crate::minimap::projection::Projection;
+use crate::minimap::shade::Light;
 
 impl WorldTiles {
     /// Paints the chunks it has, unknown ones staying `parchment`. Pixels

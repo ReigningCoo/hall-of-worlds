@@ -206,7 +206,6 @@ pub fn shows_known(world: &CurrentWorld, (min, max): ((f64, f64), (f64, f64))) -
 
 mod paint;
 mod relief;
-mod shade;
 
 #[cfg(test)]
 mod tests;
