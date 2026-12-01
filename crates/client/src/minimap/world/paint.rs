@@ -2,6 +2,8 @@
 
 use shared::poi::CHUNK_SIZE;
 
+use super::relief::Slope;
+use super::shade::Light;
 use super::{Tile, WorldTiles, chunk_of, columns};
 use crate::minimap::canvas::Canvas;
 use crate::minimap::projection::Projection;
@@ -29,6 +31,7 @@ impl WorldTiles {
         let down = view.to_grid(0.0, 1.0);
         let across = (right.0 - origin.0, right.1 - origin.1);
         let along = (down.0 - origin.0, down.1 - origin.1);
+        let light = Light::for_view(across, along);
         let mut lookup = Lookup {
             tiles: self,
             width,
@@ -56,9 +59,11 @@ impl WorldTiles {
                     );
                     let grid_x = origin.0 + px * across.0 + py * along.0;
                     let grid_y = origin.1 + px * across.1 + py * along.1;
+                    // Shaded before samples are averaged, so a pixel over a
+                    // ridge shows both its sides.
                     lookup
                         .colour(floor(grid_x), floor(grid_y))
-                        .unwrap_or(parchment)
+                        .map_or(parchment, |(colour, slope)| light.shade(colour, slope))
                 };
                 let [red, green, blue] = if let [only] = samples {
                     colour_at(&mut lookup, *only)
@@ -100,8 +105,9 @@ struct Lookup<'a> {
 }
 
 impl<'a> Lookup<'a> {
-    /// The colour kept for a grid point, if its chunk has been worked out.
-    fn colour(&mut self, x: i64, y: i64) -> Option<[u8; 3]> {
+    /// The colour and slope kept for a grid point, if its chunk has been
+    /// worked out.
+    fn colour(&mut self, x: i64, y: i64) -> Option<([u8; 3], Slope)> {
         // Wrapped first: chunks line up from the seam at `x` = 0.
         let x = if (0..self.width).contains(&x) {
             x
@@ -134,7 +140,7 @@ impl<'a> Lookup<'a> {
         } else {
             row / tile.step * tile.across as i64 + column / tile.step
         };
-        Some(tile.colours[at as usize])
+        Some((tile.colours[at as usize], tile.slopes[at as usize]))
     }
 }
 

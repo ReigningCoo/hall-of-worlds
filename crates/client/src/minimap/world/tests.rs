@@ -23,11 +23,13 @@ fn a_chunk_is_coarse_first_and_detailed_only_where_the_zoom_shows_it() {
         step: COARSE_STEP,
         across: 16,
         colours: Vec::new(),
+        slopes: Vec::new(),
     };
     let detailed = Tile {
         step: 1,
         across: 64,
         colours: Vec::new(),
+        slopes: Vec::new(),
     };
     // Nothing yet: the quick version, however close the zoom.
     assert_eq!(next_step(None, 0.5), Some(COARSE_STEP));

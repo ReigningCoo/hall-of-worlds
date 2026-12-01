@@ -12,6 +12,7 @@ use shared::poi::{CHUNK_SIZE, ChunkPos};
 
 use crate::common::CurrentWorld;
 use crate::surface_style::SurfaceStyle;
+use relief::{Relief, Slope};
 
 /// World points per stored colour in a chunk's first, quick version: a
 /// sixteenth of the work, so the whole map fills at once and sharpens after.
@@ -25,6 +26,8 @@ struct Tile {
     /// Colours across a row: the last column of chunks is wider than the rest.
     across: usize,
     colours: Vec<[u8; 3]>,
+    /// The ground's slope at each colour, for hill shading.
+    slopes: Vec<Slope>,
 }
 
 /// The colours worked out so far, by chunk (as the server numbers them, so
@@ -164,21 +167,25 @@ fn tile_colours(
     let across = (wide + step - 1) / step;
     let rows = CHUNK_SIZE / step;
     let mut colours = Vec::with_capacity((across * rows) as usize);
+    let mut relief = Relief::new(across as usize, rows as usize, conditions.water);
     for row in 0..rows {
         for column in 0..across {
             let x = chunk_x * CHUNK_SIZE + (column * step + step / 2).min(wide - 1);
             let y = chunk_y * CHUNK_SIZE + row * step + step / 2;
             let sample = world.surface.sample(x, y);
+            relief.set(column, row, sample.height);
             let climate = world.climate.sample(x, y, sample.height);
             let [red, green, blue, _] =
                 style.ground_colour(sample, climate, conditions.water, world.surface.floor());
             colours.push([red, green, blue]);
         }
     }
+    relief.fill_strip(world, (chunk_x, chunk_y), step);
     Tile {
         step,
         across: across as usize,
         colours,
+        slopes: relief.slopes(step),
     }
 }
 
@@ -198,6 +205,8 @@ pub fn shows_known(world: &CurrentWorld, (min, max): ((f64, f64), (f64, f64))) -
 }
 
 mod paint;
+mod relief;
+mod shade;
 
 #[cfg(test)]
 mod tests;
