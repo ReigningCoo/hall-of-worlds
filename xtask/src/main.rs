@@ -13,6 +13,7 @@ mod icons;
 mod latest;
 mod package;
 mod package_android;
+mod package_ios;
 mod scenario;
 mod shapes;
 mod sizes;
@@ -61,6 +62,11 @@ Tasks:
           ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and
           ANDROID_KEY_PASSWORD, or the debug key without them. Needs the
           Android NDK and SDK, Java 17 and Gradle: built in CI.
+  package-ios
+          The iOS app in ios/ in cargo's target folder: the simulator's
+          app zipped and an unsigned .ipa (64-bit ARM), from static
+          libraries, XcodeGen and xcodebuild in mobile/ios/. Needs macOS,
+          Xcode and XcodeGen: built in CI.
   latest  Debug build with the debug API, copied with the assets into
           latest/ in cargo's target folder as hall-of-worlds-latest, with
           play.cmd to start it (debug API on port 15712): a copy to play
@@ -171,6 +177,7 @@ fn main() -> ExitCode {
         Some("hooks") => hooks(),
         Some("package") => package::run(),
         Some("package-android") => package_android::run(),
+        Some("package-ios") => package_ios::run(),
         Some("latest") => latest::run(),
         Some("compress-web") => compress_web::run(&env::args().skip(2).collect::<Vec<_>>()),
         Some("web-deltas") => web_deltas::run(&env::args().skip(2).collect::<Vec<_>>()),

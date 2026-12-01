@@ -6,6 +6,8 @@
 # - native packages (`cargo xtask package`: client, server and assets) for
 #   Windows, macOS and Linux, built from the same commit as the image
 # - the Android app (`cargo xtask package-android`), from the same commit
+# - the iOS app (`cargo xtask package-ios`: the simulator's app zipped and an
+#   unsigned .ipa), from the same commit
 # The web client also gets deltas (`cargo xtask web-deltas`) from the last
 # `PAST_NIGHTLIES` nightlies' wasm, read back out of their images exactly as
 # they were served, so a browser that played on a nightly server in the past
@@ -245,9 +247,35 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+  ios:
+    name: Build (iOS)
+    needs: image
+    if: needs.image.outputs.build == 'true'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.image.outputs.sha }}
+      # XcodeGen (MIT) writes the Xcode project from mobile/ios/project.yml.
+      - run: brew install xcodegen
+      - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+      # Its own cache: the macOS build's has no iOS targets in it.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ios
+      # The simulator's app zipped and an unsigned .ipa (no signing until
+      # there is an Apple Developer account).
+      - run: cargo xtask package-ios
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hall-of-worlds-iOS-${{ needs.image.outputs.date }}-${{ needs.image.outputs.short }}
+          path: target/ios
+          retention-days: 14
+          if-no-files-found: error
+
   tag:
     name: Tag the image
-    needs: [image, native, android]
+    needs: [image, native, android, ios]
     runs-on: ubuntu-24.04
     permissions:
       packages: write

@@ -4,6 +4,8 @@
 //! - `icon-<size>.png`: the window's icon (native) and the web page's
 //!   favicons.
 //! - `apple-touch-icon.png`: for phones' home screens, as a full square.
+//! - `ios-icon-1024.png`: the iOS app's icon, a full square as App Store
+//!   icons must be (`cargo xtask package-ios` puts it in).
 //! - `icon.ico`: the Windows program's icon, built into it by the client's
 //!   `build.rs`.
 //!
@@ -37,6 +39,8 @@ const PNGS: &[(u32, Style)] = &[
 const ICO_SIZES: &[u32] = &[16, 24, 32, 48, 64, 128, 256];
 /// The size iPhones and iPads ask for.
 const APPLE_TOUCH: u32 = 180;
+/// The one size an iOS app's icon is given in, which iOS scales down.
+const IOS_ICON: u32 = 1024;
 
 /// Draws every picture of the icon.
 pub fn make(root: &Path) -> ExitCode {
@@ -70,8 +74,10 @@ fn make_all(root: &Path) -> Result<usize, String> {
     }
     let apple = render(&svg::icon(&font, Style::Square)?, APPLE_TOUCH)?;
     write("apple-touch-icon.png", &apple)?;
+    let ios = render(&svg::icon(&font, Style::Square)?, IOS_ICON)?;
+    write("ios-icon-1024.png", &ios)?;
     write("icon.ico", &ico::ico(&for_ico))?;
-    Ok(PNGS.len() + 2)
+    Ok(PNGS.len() + 3)
 }
 
 /// The SVG drawn as a PNG `size` pixels square.

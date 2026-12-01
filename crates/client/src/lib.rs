@@ -97,6 +97,15 @@ fn asset_folder() -> String {
     "assets".to_string()
 }
 
+/// The iOS app's way in: its `main.m` (`mobile/ios/`) calls this, as Bevy's
+/// `#[bevy_main]` adds an entry only for Android. `extern "C"` and
+/// `no_mangle` keep the name as written, so C can find it in the library.
+#[cfg(target_os = "ios")]
+#[unsafe(no_mangle)]
+pub extern "C" fn main_rs() {
+    main();
+}
+
 /// Builds and runs the game. On Android `#[bevy_main]` calls this from the
 /// `android_main` it adds, once it has kept the `AndroidApp`.
 #[bevy::prelude::bevy_main]
