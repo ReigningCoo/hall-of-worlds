@@ -2,8 +2,8 @@
 
 use shared::mob::Occupation;
 
-/// One of the inn's folk: a patron, or one of the staff (minded by
-/// `Folk::staff`).
+/// One of the inn's folk: a patron, one of the staff (minded by
+/// `Folk::staff`), or the innkeeper.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum InnRole {
     Patron {
@@ -13,6 +13,9 @@ pub(crate) enum InnRole {
         seated: bool,
     },
     Staff(Job),
+    /// Garrick Miller (`garrick.rs`): the instance's own, or one welcoming
+    /// a new character.
+    Innkeeper,
 }
 
 /// What one of the staff does.

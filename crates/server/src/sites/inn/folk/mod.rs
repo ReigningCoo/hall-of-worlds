@@ -1,6 +1,8 @@
 //! The Way Inn's folk (inn folk plan, `docs/context/inn-folk.md`): its
-//! patrons, staff (`staff.rs`) and cleaners (`cleaner.rs`), and the mess
-//! patrons leave (`mess.rs`). About 7 patrons to every 10 seats on an
+//! patrons, staff (`staff.rs`) and cleaners (`cleaner.rs`), the mess
+//! patrons leave (`mess.rs`), and Garrick Miller, the innkeeper
+//! (`garrick.rs`, `keeper.rs`), who also welcomes new characters in their
+//! room upstairs (`welcome.rs`). About 7 patrons to every 10 seats on an
 //! instance's ground floor,
 //! of every playable kind in plain clothes, standing at their seats facing
 //! their tables (no seated pose yet), turning to whoever at their table is
@@ -25,6 +27,8 @@ mod cleaner;
 mod comings;
 mod duties;
 mod errands;
+mod garrick;
+mod keeper;
 mod mess;
 mod patron;
 mod role;
@@ -35,18 +39,24 @@ mod talk;
 mod tidy;
 mod uniform;
 mod waiter;
+mod welcome;
 
 pub(crate) use patron::populate_folk;
 pub(crate) use role::{Aim, InnRole, Job};
 pub(crate) use run::{Standing, run_folk};
 pub(crate) use tidy::share_inn_mess;
+pub(crate) use welcome::{Player, greet, run_welcomes, tell_welcomes, tutorial_read};
 
 /// Ticks a second (`ActionClock`).
 const SECOND: u64 = 20;
 
-/// Every open instance's folk, by level (only ground floors have any).
+/// Every open instance's folk, by level (only ground floors have any), and
+/// new characters' welcomes, by player (`welcome.rs`).
 #[derive(Debug, Default)]
-pub(crate) struct InnFolks(pub(crate) BTreeMap<(SiteId, u32), Folk>);
+pub(crate) struct InnFolks(
+    pub(crate) BTreeMap<(SiteId, u32), Folk>,
+    pub(crate) BTreeMap<shared::id::Id, welcome::Welcome>,
+);
 
 /// One level's folk: what is not kept on its mobs.
 #[derive(Debug)]
@@ -76,6 +86,8 @@ pub(crate) struct Folk {
     served: Vec<Option<u64>>,
     /// The cleaners' work: mess, things lying, trips upstairs.
     tidy: cleaner::Tidying,
+    /// The innkeeper (`keeper.rs`).
+    keeper: Option<keeper::Keeper>,
 }
 
 impl Folk {
@@ -93,6 +105,8 @@ impl Folk {
 
 #[cfg(test)]
 mod cleaner_tests;
+#[cfg(test)]
+mod garrick_tests;
 #[cfg(test)]
 mod staff_tests;
 #[cfg(test)]

@@ -14,7 +14,7 @@ Nobody remembers the inn being built. It has always been here, somewhere off the
 
 ## Starting here
 
-A new character starts in the inn's main room, just inside the archway from the entrance. The inn's door opens onto the Hall of Worlds: a marble walkway hanging in a void, with a gate to a different world every few steps along both sides. The first time you leave, you come out somewhere along the Hall, a place of its own for each character.
+A new character wakes in their own room upstairs. Garrick Miller, the innkeeper, comes in to welcome them and tells them about the inn; once they have heard him out, he heads back downstairs. The inn's door opens onto the Hall of Worlds: a marble walkway hanging in a void, with a gate to a different world every few steps along both sides. The first time you leave, you come out somewhere along the Hall, a place of its own for each character.
 
 ## Finding it again
 
@@ -30,3 +30,13 @@ Every way in leads to the same inn, whichever world you came from. Leaving throu
 - **Your own room**: upstairs, a bedroom that is yours alone, with a chest and a wardrobe. What you leave in it is kept, and it is the same room whichever world you came from. Nobody else sees you in it.
 
 The inn is shared with up to 30 other travellers at a time; when it is full, a new copy of it opens. Anything left lying in its public rooms is cleared away after a couple of minutes, so don't leave things on the floor.
+
+## The folk
+
+The inn is never empty:
+
+- **Patrons** of every people sit (for now, stand) at the tables and talk, move between tables, come and go through the entrance, and now and then head upstairs.
+- **Staff** in uniform, each with a name: cooks at the kitchen's hearths, bar staff behind the counter, waiters carrying orders between the tables, the kitchen and the bar, and cleaners clearing up crumbs, spills and anything left lying.
+- **Garrick Miller**, the innkeeper: a bearded man in plain but finely made clothes, who walks the main room, stops his staff for a word and sometimes chats with the patrons.
+
+Point at any of them to see their name. You can't talk to them or trade with them yet.

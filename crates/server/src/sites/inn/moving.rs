@@ -33,6 +33,7 @@ pub(crate) fn move_inn(clients: &mut [Client], i: usize, worlds: &mut ServerWorl
             let client = &mut clients[i];
             go_in(client, worlds, instance, back, at, fresh)
                 && (!std::mem::take(&mut client.inn.welcome)
+                    || super::folk::greet(client, worlds.home_mut())
                     || (client.link).send(&ServerMessage::Tutorial(Tutorial::WayInn)))
         }
         InnMove::Out => out_of_inn(&mut clients[i], worlds),

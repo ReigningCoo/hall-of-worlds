@@ -53,6 +53,8 @@ pub(super) struct Worker {
     pub(super) last_table: Option<usize>,
     /// Its number among the staff, for its rolls.
     pub(super) number: u32,
+    /// Stopped by the innkeeper to talk until then (`keeper.rs`).
+    pub(super) held: Option<u64>,
 }
 
 /// Somewhere to go, how long to stay there in seconds, and what is done
@@ -167,6 +169,7 @@ impl Folk {
             table: None,
             last_table: None,
             number,
+            held: None,
         });
         mob
     }

@@ -25,6 +25,9 @@ impl Folk {
             let Some(index) = population.mobs.iter().position(|mob| mob.id == id) else {
                 continue;
             };
+            if self.staff[worker].held.is_some_and(|held| held > tick) {
+                continue;
+            }
             match population.mobs[index].doing {
                 Doing::Idle => {}
                 // Held up (in a doorway, or by someone coming the other way):

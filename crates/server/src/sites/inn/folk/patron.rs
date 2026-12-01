@@ -26,8 +26,8 @@ pub(super) const COMING: i64 = 6;
 
 /// Fills a newly opened instance's ground floor: its folk, patrons at whole
 /// tables in a rolled order, `PER_TEN_SEATS` to every 10 seats, each on
-/// their seat facing its table, and the staff at their places. Other levels
-/// have none.
+/// their seat facing its table, the staff at their places and the innkeeper
+/// just inside the archway. Other levels have none.
 pub(crate) fn populate_folk(world: &mut ServerWorld, place: (SiteId, u32)) {
     let (SiteId::InnInstance(number), inn::GROUND) = place else {
         return;
@@ -56,10 +56,12 @@ pub(crate) fn populate_folk(world: &mut ServerWorld, place: (SiteId, u32)) {
         }
     }
     let staff = folk.hire(world);
+    let keeper = super::garrick::garrick(world, inn::spots::START);
+    folk.keeper = Some(super::keeper::Keeper::new(keeper.id));
     let Some(population) = world.populations.0.get_mut(&place) else {
         return;
     };
-    for mob in patrons.into_iter().chain(staff) {
+    for mob in patrons.into_iter().chain(staff).chain([keeper]) {
         population.add_mob(mob, tick);
     }
     world.populations.3.0.insert(place, folk);
@@ -87,6 +89,7 @@ impl Folk {
                 next_up: tick + super::cleaner::UP_EVERY.0 * SECOND,
                 ..Default::default()
             },
+            keeper: None,
         };
         folk.next_talk = (0..tables as u64)
             .map(|table| tick + folk.roll(TALK, table) % (8 * SECOND))

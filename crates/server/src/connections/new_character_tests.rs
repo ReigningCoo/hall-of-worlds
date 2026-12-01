@@ -263,9 +263,12 @@ fn a_character_made_on_the_screen_starts_in_the_way_inn() {
     end.send(&make("Brin", CreatureKind::Dwarf, strong()));
     let (connections, _world) = tick(connections, world);
     let told = answers(&end);
+    // Garrick tells them about the inn once he has come up to them.
     let note = ServerMessage::Tutorial(shared::protocol::Tutorial::WayInn);
-    assert!(told.contains(&note), "{told:?}");
-    assert!(crate::sites::in_inn(&connections.clients[0]));
+    assert!(!told.contains(&note), "{told:?}");
+    let visit = connections.clients[0].visit.as_ref().expect("in the inn");
+    assert!(visit.id().is_inn());
+    assert_eq!(visit.index(), shared::inn::UPSTAIRS);
 }
 
 #[test]

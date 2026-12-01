@@ -1,13 +1,15 @@
 //! Notes for new players, when the server says one is wanted
 //! (`ServerMessage::Tutorial`): for now The Way Inn's, on a new character's
-//! first arrival there, saying what it is and how to come back to it. See
+//! first arrival there, in the words of Garrick Miller, its innkeeper, who has
+//! come to their room: what it is and how to come back to it. Closing it
+//! tells the server (`ClientMessage::TutorialRead`), and he leaves. See
 //! `docs/context/client/tutorial.md`.
 
 use bevy::prelude::*;
-use shared::protocol::{ServerMessage, Tutorial};
+use shared::protocol::{ClientMessage, ServerMessage, Tutorial};
 
 use crate::common::LoadingStep;
-use crate::connection::FromServer;
+use crate::connection::{FromServer, ToServer};
 use crate::dom::{Dom, Template, UiEvent, UiValue, document, top_strip};
 use crate::html;
 
@@ -22,18 +24,19 @@ impl Plugin for TutorialPlugin {
     }
 }
 
-/// The Way Inn's note: a requester over the game, closed by its button or a
-/// press outside.
+/// The Way Inn's note, in Garrick's voice: a requester over the game,
+/// closed by its button or a press outside.
 static NOTES: Template = html!(
     "tutorial",
     r#"
 <form id="tutorial">
-  <dialog id="way_inn" title="The Way Inn" depth="1" hidden>
-    <p class="medium" width="420">The Way Inn has always been here, between the worlds: a meeting place for those who travel the Hall of Worlds. Its magic stops all fighting inside its walls.</p>
-    <p class="medium" width="420">Its door opens onto the Hall, a marble walkway with gates to countless worlds along both sides.</p>
-    <p class="medium" width="420">To come back, step off the walkway's edge halfway between two gates, or click there.</p>
+  <dialog id="way_inn" title="Garrick Miller" depth="1" hidden>
+    <p class="medium" width="420">Ah, you're awake! Welcome to The Way Inn. I'm Garrick Miller, and I keep this place.</p>
+    <p class="medium" width="420">The inn has always stood here, between the worlds: a meeting place for those who travel the Hall of Worlds. Its magic stops all fighting inside these walls, so no harm comes to anyone under my roof.</p>
+    <p class="medium" width="420">This room is yours whenever you're here. Downstairs, our front door opens onto the Hall: a marble walkway with gates to countless worlds along both sides.</p>
+    <p class="medium" width="420">When you want to come back, step off the walkway's edge halfway between two gates, or click there, and you'll be at our door.</p>
     <footer>
-      <button id="close" class="main">Onward</button>
+      <button id="close" class="main">Thank you</button>
     </footer>
   </dialog>
 </form>
@@ -67,8 +70,13 @@ fn show_notes(step: Res<LoadingStep>, mut waiting: ResMut<Waiting>, mut dom: Dom
     }
 }
 
-/// Onward, or a press outside, closes it.
-fn close_notes(mut events: MessageReader<UiEvent>, mut dom: Dom) {
+/// Its button, or a press outside, closes it, and the server is told it
+/// has been read.
+fn close_notes(
+    mut events: MessageReader<UiEvent>,
+    mut dom: Dom,
+    mut to_server: MessageWriter<ToServer>,
+) {
     for event in events.read() {
         let ("tutorial", name) = event.id.parts() else {
             continue;
@@ -78,6 +86,7 @@ fn close_notes(mut events: MessageReader<UiEvent>, mut dom: Dom) {
             (UiValue::Pressed, "close") | (UiValue::Dismissed, _)
         ) {
             dom.set_flag("tutorial/way_inn", "hidden", true);
+            to_server.write(ToServer(ClientMessage::TutorialRead(Tutorial::WayInn)));
         }
     }
 }

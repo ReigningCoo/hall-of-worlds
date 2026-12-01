@@ -65,12 +65,25 @@ pub(super) fn uniform(
     wearer: CreatureKind,
     gender: Gender,
 ) -> Vec<Item> {
+    let pieces = pieces(job, gender);
+    plain_made(world, wearer, &pieces, Quality::Common, job as i64)
+}
+
+/// `pieces` made to fit a `wearer` at `quality`, each plain and all in its
+/// dye, from the fixed seed for `which` (a job, or the innkeeper's).
+pub(super) fn plain_made(
+    world: &ServerWorld,
+    wearer: CreatureKind,
+    pieces: &[(ItemKind, Dye)],
+    quality: Quality,
+    which: i64,
+) -> Vec<Item> {
     let seed = Seed::new(UNIFORM_SEED).derive("inn uniform");
     let made_at = Some(world.made_now());
-    (pieces(job, gender).into_iter().enumerate())
+    (pieces.iter().copied().enumerate())
         .map(|(index, (kind, dye))| {
-            let order = ItemOrder::plain(kind, Quality::Common);
-            let own = Seed::new(seed.at(&[job as i64, index as i64]));
+            let order = ItemOrder::plain(kind, quality);
+            let own = Seed::new(seed.at(&[which, index as i64]));
             let id = crate::ids::new_id();
             let mut item = make_item(&order, wearer, id, own, made_at, &mut crate::ids::new_id);
             dyed(&mut item, dye);

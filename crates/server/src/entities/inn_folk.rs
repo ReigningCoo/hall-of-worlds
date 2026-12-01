@@ -111,6 +111,12 @@ impl Population {
 
 /// Lets the inn mind its folk, everyone playing as they stand now.
 pub(super) fn mind_inn_folk(world: &mut ServerWorld, everyone: &[Someone], tick: u64) {
+    if !(world.populations.3).1.is_empty() {
+        let players: Vec<crate::sites::inn::Player> = (everyone.iter())
+            .map(|someone| (someone.id, someone.level, someone.position))
+            .collect();
+        crate::sites::inn::run_welcomes(world, &players, tick);
+    }
     if (world.populations.3).0.is_empty() {
         return;
     }
