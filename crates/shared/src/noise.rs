@@ -5,12 +5,14 @@
 
 mod footsteps;
 mod hear;
+mod loudness;
 mod muffle;
 
 pub use footsteps::{
     ARMOUR_GRAMS_PER_CELL, Footsteps, SNEAK_BEST_PER_MILLE, SNEAK_WORST_PER_MILLE, WALK_CELLS,
 };
 pub use hear::{Hearer, chance, heard, hearing_per_mille, reach, roll};
+pub use loudness::Loudness;
 pub use muffle::{DOOR_PER_MILLE, WALL_PER_MILLE, muffled};
 
 use crate::spot::{CELL_SPAN, Spot};
@@ -20,7 +22,8 @@ use crate::spot::{CELL_SPAN, Spot};
 pub enum Source {
     /// Someone walking (`Footsteps`).
     Footsteps,
-    /// A blow being wound up or landing.
+    /// A blow being wound up or landing (`Noise::blow` by the weapon's
+    /// `Loudness`; `cells` is an ordinary one's).
     Blow,
     /// A spell being cast.
     Spell,
@@ -70,6 +73,17 @@ impl Noise {
             source,
             at,
             loudness: source.cells() * CELL_SPAN as u32,
+        }
+    }
+
+    /// A blow wound up at `at` with a weapon this loud
+    /// (`combat::Weapon::loudness`): a cosh near silent, a whip's crack
+    /// carrying twice a fight's usual.
+    pub const fn blow(at: Spot, loudness: Loudness) -> Self {
+        Self {
+            source: Source::Blow,
+            at,
+            loudness: loudness.blow_cells() * CELL_SPAN as u32,
         }
     }
 

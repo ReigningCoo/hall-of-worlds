@@ -5,7 +5,7 @@
 use shared::behaviour::Behaviours;
 use shared::dungeon::Level;
 use shared::id::Id;
-use shared::noise::{Hearer, Noise, Source, chance, heard};
+use shared::noise::{Hearer, Loudness, Noise, Source, chance, heard};
 use shared::spot::Spot as Units;
 
 use super::choice::Other;
@@ -56,18 +56,18 @@ pub(crate) fn make_noise(world: &mut ServerWorld, place: (SiteId, u32), source: 
 }
 
 /// Every noise this tick: those kept since last tick (doors, spells), blows
-/// being wound up (players `fighting`, and mobs), and `steps` taken.
+/// being wound up (players `fighting`, and mobs), each as loud as its weapon
+/// (`Act::loudness`), and `steps` taken.
 pub(super) fn made_here(
     kept: Vec<Made>,
-    fighting: &[Units],
+    fighting: &[(Units, Loudness)],
     mobs: &[Mob],
     steps: Vec<Made>,
 ) -> Vec<Made> {
-    let striking = (mobs.iter())
-        .filter(|mob| mob.fight.pending.is_some())
-        .map(|mob| mob.spot);
-    let blows = (fighting.iter().copied().chain(striking)).map(|at| Made {
-        noise: Noise::new(Source::Blow, at),
+    let striking =
+        (mobs.iter()).filter_map(|mob| Some((mob.spot, mob.fight.pending?.act.loudness())));
+    let blows = (fighting.iter().copied().chain(striking)).map(|(at, loudness)| Made {
+        noise: Noise::blow(at, loudness),
         by: None,
         sneaker: None,
     });

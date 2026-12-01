@@ -87,6 +87,7 @@ fn sword() -> Weapon {
         skill: None,
         split: Split::new(600, 300, 100),
         natural: None,
+        loudness: crate::noise::Loudness::Ordinary,
     }
 }
 

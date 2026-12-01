@@ -101,8 +101,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
 
         // Those at rest turn to noises they hear.
         let fighting: Vec<_> = here()
-            .filter(|someone| someone.fighting)
-            .map(|someone| someone.spot)
+            .filter_map(|someone| Some((someone.spot, someone.fighting?)))
             .collect();
         let made = made_here(std::mem::take(kept), &fighting, mobs, steps);
         let mut overheard = Overheard::of(&made);

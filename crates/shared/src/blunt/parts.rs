@@ -158,13 +158,3 @@ pub enum Decoration {
     /// Soot-black, as a shillelagh.
     Blackened,
 }
-
-/// How loud its blows are (`shared::noise`, blunt weapons plan PR 7).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-pub enum Loudness {
-    Silent,
-    Quiet,
-    Ordinary,
-    /// A whip's crack.
-    Loud,
-}
