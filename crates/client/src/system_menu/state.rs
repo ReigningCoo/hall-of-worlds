@@ -141,10 +141,10 @@ pub(super) enum Action {
     #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     ServerOptions,
     /// Copies the server's certificate.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(not(desktop), allow(dead_code))]
     CopyCertificate,
     /// Copies the address the router says players on the internet connect to.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(not(desktop), allow(dead_code))]
     CopyRouterAddress,
     Quit,
     ReallyQuit,

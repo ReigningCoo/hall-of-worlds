@@ -37,8 +37,8 @@ use bevy::prelude::*;
 
 pub use change::Dom;
 pub use controls::{UiEvent, UiValue};
-// (Only native Server Options' rows use it so far.)
-#[cfg_attr(target_arch = "wasm32", allow(unused_imports))]
+// (Only desktop Server Options' rows use it so far.)
+#[cfg_attr(not(desktop), allow(unused_imports))]
 pub use help_mark::HelpAfter;
 pub use hold::{Dropped, Hand, HeldItem, HeldObject, HeldOver, HeldThing, HeldWhat, HoldObjects};
 pub use input::Hit;
