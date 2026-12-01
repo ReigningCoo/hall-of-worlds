@@ -60,6 +60,8 @@ mod critical_tests;
 #[cfg(test)]
 mod kick_tests;
 #[cfg(test)]
+mod knuckle_tests;
+#[cfg(test)]
 mod natural_tests;
 #[cfg(test)]
 mod out_of_position_tests;

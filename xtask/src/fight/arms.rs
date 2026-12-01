@@ -1,7 +1,7 @@
 //! The weapons `cargo xtask fight` tries, blades and blunt.
 
 use shared::blade::Family::{Dagger, Polearm, Sword};
-use shared::blunt::Family::{Mace, Staff};
+use shared::blunt::Family::{Fist, Mace, Staff};
 use shared::combat::{Split, Weapon, WeaponType, Wielded};
 use shared::item::Quality;
 
@@ -35,6 +35,8 @@ pub(super) fn arms() -> Vec<Arms> {
     // A flanged mace and a quarterstaff, split as `BluntForm::shares` has them.
     let mace = weapon(blunt(Mace), 1200, 700, Split::new(0, 50, 950));
     let staff = weapon(blunt(Staff), 1800, 1800, Split::new(0, 100, 900));
+    // Brass knuckles: a punch by Unarmed, harder (blunt weapons plan PR 3).
+    let knuckles = weapon(blunt(Fist), 300, 0, Split::BLUNT);
     let one = |name, main| Arms {
         name,
         wielded: Wielded { main, off: None },
@@ -55,6 +57,7 @@ pub(super) fn arms() -> Vec<Arms> {
         one("Polearm (2.6 kg)", polearm),
         one("Mace (1.2 kg)", mace),
         one("Staff (1.8 kg)", staff),
+        one("Brass knuckles (300 g)", knuckles),
         two("Sword + dagger, untrained", 0),
         two("Sword + dagger, mastered", 100),
     ]

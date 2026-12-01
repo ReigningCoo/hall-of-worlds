@@ -59,10 +59,12 @@ pub fn roll_blow(rng: &mut Rng) -> u64 {
 }
 
 /// Stage 1: the blow, in thousandths of Health, with its luck (`roll_blow`).
+/// Anything held counts its edge, quality and metal, a knuckleduster's punch
+/// too (blunt weapons plan PR 3); bare hands their natural weapon's harm.
 pub fn blow(weapon: &Weapon, strength: u16, luck: u64) -> u64 {
     let mut harm = UNARMED_DAMAGE * weapon_base(weapon) / 1000;
     harm = harm * strength_hits(strength) / 1000;
-    if !weapon.is_unarmed() {
+    if !weapon.is_bare() {
         harm = harm * EDGE / 1000;
         harm = harm * quality_factor(weapon.quality) / 1000;
         harm = harm * metal_factor(weapon.metal_tier) / 1000;

@@ -99,10 +99,11 @@ impl Fighter<'_> {
 
     /// Its `n`th attack in a row: hands take turns when dual wielding, and
     /// with nothing in its hands its natural weapons take turns
-    /// (`CreatureKind::natural_weapons`: a fist, a wolf's bite, horns).
+    /// (`CreatureKind::natural_weapons`: a fist, a wolf's bite, horns). A
+    /// knuckleduster held is a punch with it, never swapped for those.
     pub fn swing(&self, n: u64) -> Swing {
         let (mut weapon, off_hand) = self.wielded.for_attack(n);
-        if weapon.is_unarmed() {
+        if weapon.is_bare() {
             weapon = Weapon::natural(self.kind.natural_attack(n));
         }
         let skill = skill_percent(self.value(weapon.attack_skill(self.kind)));
