@@ -203,15 +203,19 @@ pub(super) enum MenuButton {
     /// Native at the startup menu and on this game's own server; on a
     /// networked server only for staff who may lock it down.
     Online,
+    /// Everywhere but on iOS, where apps never quit themselves (Apple's rule):
+    /// the player goes to the home screen instead.
+    Quit,
 }
 
 impl MenuButton {
-    pub(super) const ALL: [Self; 5] = [
+    pub(super) const ALL: [Self; 6] = [
         Self::Continue,
         Self::Characters,
         Self::LogOut,
         Self::Connect,
         Self::Online,
+        Self::Quit,
     ];
 
     /// The id of what is shown and hidden for it, and of the button that is
@@ -224,6 +228,7 @@ impl MenuButton {
             Self::Connect => ("menu/connect", "menu/connect"),
             // With its gear, in one row.
             Self::Online => ("menu/online_row", "menu/online"),
+            Self::Quit => ("menu/quit", "menu/quit"),
         }
     }
 }

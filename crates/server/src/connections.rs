@@ -122,7 +122,8 @@ pub(super) use roads::send_roads;
 #[cfg(feature = "debug-api")]
 pub(super) use systems::save_all;
 pub(super) use systems::{
-    follow_quests, run_mobs, save_changes, share_doors, sync_entities, sync_ground, tell_the_time,
+    follow_quests, run_mobs, save_changes, save_due, share_doors, sync_entities, sync_ground,
+    tell_the_time,
 };
 pub(crate) use trade::trade_opened;
 pub(super) use welcome::made_for;

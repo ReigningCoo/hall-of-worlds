@@ -493,3 +493,14 @@ fn coming_back_to_a_save_in_the_inn_puts_them_in_an_instance() {
     assert_eq!(client.world, Some(HOME.id()));
     assert_eq!(client.inn.from, Some(OTHER.id()));
 }
+
+#[test]
+fn a_save_is_due_at_once_when_the_server_is_paused() {
+    let folder = TestFolder::new();
+    let mut app = server(&folder, &[]);
+    app.init_resource::<bevy::prelude::Time<bevy::prelude::Real>>();
+    // (Each run starts afresh: not paused before, the last save now.)
+    assert!(!app.run_system_once(save_due).unwrap());
+    app.resource::<ServerWorlds>().clock().pause();
+    assert!(app.run_system_once(save_due).unwrap());
+}

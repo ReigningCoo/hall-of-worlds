@@ -2,6 +2,7 @@
 
 use bevy::audio::{GlobalVolume, Volume};
 use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
 
 use crate::common::{AudioPrefs, Preferences, SoundSwitches};
 
@@ -32,19 +33,26 @@ pub(super) fn gains(prefs: AudioPrefs, switches: SoundSwitches) -> (f32, f32) {
 }
 
 /// Sets `GlobalVolume` and `MusicVolume` when the preferences change (and at
-/// the start).
+/// the start). On phones and tablets both are 0 while the game is in the
+/// background (its window not in focus), so nothing plays there.
 pub(super) fn apply_volumes(
     preferences: Res<Preferences>,
     switches: Res<SoundSwitches>,
     global: Option<ResMut<GlobalVolume>>,
     mut music: ResMut<MusicVolume>,
-    mut done: Local<bool>,
+    window: Option<Single<&Window, With<PrimaryWindow>>>,
+    mut done: Local<Option<bool>>,
 ) {
-    if *done && !preferences.is_changed() && !switches.is_changed() {
+    let away = cfg!(mobile) && window.is_some_and(|window| !window.focused);
+    let changed = preferences.is_changed() || switches.is_changed();
+    if *done == Some(away) && !changed {
         return;
     }
-    *done = true;
-    let (general, music_gain) = gains(preferences.audio, *switches);
+    *done = Some(away);
+    let (general, music_gain) = match away {
+        true => (0.0, 0.0),
+        false => gains(preferences.audio, *switches),
+    };
     if let Some(mut global) = global {
         global.volume = Volume::Linear(general);
     }

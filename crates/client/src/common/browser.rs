@@ -1,6 +1,8 @@
 //! Opening a page in the player's own browser: on desktops, the system's
-//! default browser; on the web, a new tab. Not yet on Android and iOS, which
-//! can't start other programs: it says so.
+//! default browser; on the web, a new tab; on Android an Intent to view it
+//! (`android`); on iOS `UIApplication`'s `openURL` (`ios`), on the main thread.
+//! Logging in needs no way back: the game waits on the server, which hears
+//! from the provider itself.
 
 /// Whether an address from a server may be opened: `https://`, or plain
 /// `http://` on this machine (a provider tried out locally), with nothing in it
@@ -58,12 +60,17 @@ fn open(url: &str) -> Result<(), String> {
         .map_err(|error| format!("can't open the browser: {error}"))
 }
 
-/// Not yet on phones and tablets.
-#[cfg(mobile)]
-fn open(url: &str) -> Result<(), String> {
-    bevy::log::warn!("Can't open {url} in a browser here yet");
-    Err("this device can't open a browser yet".into())
-}
+#[cfg(target_os = "android")]
+mod android;
+#[cfg(target_os = "android")]
+use android::open;
+
+#[cfg(target_os = "ios")]
+mod ios;
+#[cfg(target_os = "ios")]
+use ios::open;
+#[cfg(target_os = "ios")]
+pub use ios::open_waiting_pages;
 
 /// A new tab. A browser may block it, unless it follows a press closely enough.
 #[cfg(target_arch = "wasm32")]

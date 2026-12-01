@@ -44,6 +44,7 @@ mod map_marks;
 mod minimap;
 mod music;
 mod notices;
+mod phone;
 mod planet_view;
 mod plants;
 mod player;
@@ -228,6 +229,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(sound::SoundPlugin);
             app.add_plugins(music::MusicPlugin);
             app.add_plugins(sneak_eye::SneakEyePlugin);
+            app.add_plugins(phone::PhonePlugin);
         }),
         Step::new("how-app-built", |app| {
             // Native only: developer tools. (The embedded single-player server

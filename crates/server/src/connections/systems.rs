@@ -38,6 +38,28 @@ pub(crate) fn save_changes(mut connections: ResMut<Connections>, mut worlds: Res
     worlds.close_idle(&in_use);
 }
 
+/// Whether `save_changes` is due: every `SAVE_EVERY` of real time, and at
+/// once when the server has just been paused (a phone's player sending the
+/// game to the background pauses it, and the phone may then stop it without
+/// asking).
+pub(crate) fn save_due(
+    time: Res<Time<Real>>,
+    worlds: Res<ServerWorlds>,
+    mut last: Local<Option<std::time::Duration>>,
+    mut was_paused: Local<bool>,
+) -> bool {
+    let now = time.elapsed();
+    let paused = worlds.clock().is_paused();
+    let just_paused = paused && !*was_paused;
+    *was_paused = paused;
+    let last = last.get_or_insert(now);
+    let due = just_paused || now >= *last + crate::SAVE_EVERY;
+    if due {
+        *last = now;
+    }
+    due
+}
+
 /// Queues everything changed to be saved: mobs, characters and sites, in every
 /// world, and the server's clocks.
 pub(crate) fn save_all(connections: &mut Connections, worlds: &mut ServerWorlds) {

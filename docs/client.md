@@ -43,4 +43,4 @@ The system menu opens with Esc or the gear button in the top-right corner. Wheth
 
 Playtime only counts while you are doing something: it stops 5 minutes after you last did anything. On a networked server, or as a guest on a game that is Online, doing nothing for 15 minutes disconnects you (the server may set another time). Single player never disconnects you.
 
-So pausing needs both of these: a server that allows it, which only the built-in one does while it isn't online, and the system menu being open (or, with "Pause When Not in Focus" on under Settings, Gameplay, another window being in front). A networked server never pauses, for anyone, whatever its settings. The game carries on as soon as the menu is closed.
+So pausing needs both of these: a server that allows it, which only the built-in one does while it isn't online, and the system menu being open (or, with "Pause When Not in Focus" on under Settings, Gameplay, another window being in front; on a phone or tablet, always when you switch away from the game). A networked server never pauses, for anyone, whatever its settings. The game carries on as soon as the menu is closed.

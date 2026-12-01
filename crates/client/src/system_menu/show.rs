@@ -67,7 +67,7 @@ pub(super) fn show_menu(
 /// with an account kept for this computer's own (`AccountEmail`: a browser's
 /// page's server); Online for this computer's own server (desktops) or, while
 /// playing on another, for staff who may lock it down; Connect... only usable
-/// at the startup menu.
+/// at the startup menu; Quit but on iOS.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn show_buttons(
     session: Res<Session>,
@@ -77,7 +77,7 @@ pub(super) fn show_buttons(
     home: Res<crate::common::HomeServer>,
     lockdown: Res<crate::common::Lockdown>,
     mut dom: Dom,
-    mut before: Local<[Option<(bool, bool)>; 5]>,
+    mut before: Local<[Option<(bool, bool)>; 6]>,
 ) {
     let playing = session.is_playing();
     let home = *home == crate::common::HomeServer::Found;
@@ -101,6 +101,7 @@ pub(super) fn show_buttons(
             },
             // Log out first to go to another server.
             MenuButton::Connect => (true, !playing),
+            MenuButton::Quit => (!cfg!(target_os = "ios"), true),
         };
         if *before != Some(now) {
             *before = Some(now);
@@ -113,9 +114,11 @@ pub(super) fn show_buttons(
 }
 
 /// While the menu is open, or the window is in the background with "Pause When
-/// Not in Focus" on, asks a server that can pause to do so, and to carry on
-/// once neither is so. The server's answer is what stops the client
-/// (`connection`).
+/// Not in Focus" on (always on phones and tablets, where the game in the
+/// background isn't seen and may be stopped), asks a server that can pause to
+/// do so, and to carry on once neither is so. The server's answer is what stops
+/// the client (`connection`); pausing also saves (the server's
+/// `save_due`).
 pub(super) fn ask_for_pause(
     menu: Res<SystemMenu>,
     clock: Res<ServerClock>,
@@ -124,7 +127,7 @@ pub(super) fn ask_for_pause(
     mut asked: Local<bool>,
     mut to_server: MessageWriter<ToServer>,
 ) {
-    let away = preferences.pause_unfocused && !window.focused;
+    let away = (preferences.pause_unfocused || cfg!(mobile)) && !window.focused;
     let wanted = (menu.is_open() || away) && clock.can_pause;
     if wanted != *asked {
         *asked = wanted;

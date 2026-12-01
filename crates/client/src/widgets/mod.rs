@@ -263,7 +263,7 @@ impl Plugin for WidgetsPlugin {
                         text_box::show_selections,
                     )
                         .chain(),
-                    text_box::place_soft_keyboard,
+                    (text_box::place_soft_keyboard, text_box::raise_soft_keyboard),
                     dropdown::show_dropdowns,
                     (switch::flip_switches, switch::show_switches).chain(),
                     buttons::show_checks,

@@ -6,7 +6,7 @@ Whether this run plays sound at all, and the volumes chosen in Settings, Audio, 
 
 - `crates/client/src/sound/mod.rs`: `SoundPlugin`: inserts `common::SoundSwitches` from the environment, `MusicVolume`, and runs `apply_volumes` in `Update`.
 - `crates/client/src/sound/switches.rs`: `from_environment`: `HOW_SOUND` (off by default in debug builds, on in releases: `SOUND_BY_DEFAULT`) and `HOW_MUSIC` (on by default), read with `server::option_on` natively; a browser has the defaults.
-- `crates/client/src/sound/volume.rs`: `MusicVolume`, `gain` (a percentage squared, so the middle sounds about half as loud), `gains` (general and music, 0 while muted or switched off), `apply_volumes` (Bevy's `GlobalVolume` from General, `MusicVolume` from Music, when `Preferences` or the switches change).
+- `crates/client/src/sound/volume.rs`: `MusicVolume`, `gain` (a percentage squared, so the middle sounds about half as loud), `gains` (general and music, 0 while muted or switched off), `apply_volumes` (Bevy's `GlobalVolume` from General, `MusicVolume` from Music, when `Preferences` or the switches change; both 0 on phones and tablets while the window isn't in focus, the game in the background).
 
 ## Public API
 
