@@ -38,6 +38,11 @@ pub enum Look {
         blade: BladeLook,
         quality: Option<Quality>,
     },
+    /// A blunt weapon (`blunt.rs`).
+    Blunt {
+        blunt: super::BluntLook,
+        quality: Option<Quality>,
+    },
     /// A ranged weapon (`ranged.rs`).
     Ranged {
         ranged: super::RangedLook,
@@ -237,6 +242,7 @@ impl Look {
             Self::Vegetable(vegetable) => vegetable.cells,
             Self::Fungus(fungus) => fungus.cells,
             Self::Blade { blade, .. } => blade.cells,
+            Self::Blunt { blunt, .. } => blunt.cells,
             Self::Ranged { ranged, .. } => ranged.cells,
             Self::Ammo(ammo) => ammo.cells,
             Self::Gear(kind) => super::ranged::gear_cells(*kind),

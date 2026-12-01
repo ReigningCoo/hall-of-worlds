@@ -68,6 +68,8 @@ pub(super) enum Shown {
     Ring(u128),
     /// A weapon of this family, likewise.
     Blade(Family, u128),
+    /// A blunt weapon of this family, likewise.
+    Blunt(shared::blunt::Family, u128),
     /// A kind's bare body, at its usual height beside a person.
     Body(CreatureKind),
     /// One of `BEASTS` drawn before it is a kind, filling its picture.
@@ -121,6 +123,12 @@ impl Shown {
                 blade.quality = Some(quality);
                 give_form(&mut blade, Some(Size::Medium), &mut || Id::for_test(0));
                 look_of(&blade)
+            }
+            Self::Blunt(family, seed) => {
+                let mut blunt = Item::new(Id::for_test(seed), family.kind());
+                blunt.quality = Some(quality);
+                give_form(&mut blunt, Some(Size::Medium), &mut || Id::for_test(0));
+                look_of(&blunt)
             }
             Self::Body(kind) => Some(Look::Body {
                 layout: Box::new(Layout::of(kind)?),

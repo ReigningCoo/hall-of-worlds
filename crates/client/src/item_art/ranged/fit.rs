@@ -19,7 +19,7 @@ const TURN: f32 = 0.35;
 
 /// How a model is fitted to its cells.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Fit {
+pub(in crate::item_art) enum Fit {
     /// Squeezed along its length, less across.
     Long,
     /// Kept in proportion.
@@ -40,7 +40,11 @@ fn bounds(model: &Model, turn: Quat) -> (Vec3, Vec3) {
 }
 
 /// The model placed to fill these cells: its triangles by what they are made of.
-pub(super) fn fitted(model: &Model, cells: (u8, u8), fit: Fit) -> Vec<(Stuff, Vec<Triangle>)> {
+pub(in crate::item_art) fn fitted(
+    model: &Model,
+    cells: (u8, u8),
+    fit: Fit,
+) -> Vec<(Stuff, Vec<Triangle>)> {
     let turn = Quat::from_rotation_y(TURN);
     let (low, high) = bounds(model, turn);
     let (wide, long) = (f32::from(cells.0), f32::from(cells.1));
@@ -73,7 +77,7 @@ pub(super) fn fitted(model: &Model, cells: (u8, u8), fit: Fit) -> Vec<(Stuff, Ve
 /// Whether every corner of what was fitted is inside the picture with room for
 /// its edge, for tests.
 #[cfg(test)]
-pub(super) fn inside(fitted: &[(Stuff, Vec<Triangle>)], cells: (u8, u8)) -> bool {
+pub(in crate::item_art) fn inside(fitted: &[(Stuff, Vec<Triangle>)], cells: (u8, u8)) -> bool {
     let (wide, long) = (f32::from(cells.0), f32::from(cells.1));
     let world_per_pixel = VIEW_WIDTH / (wide.max(long) * PIXELS_PER_CELL);
     let half = |cells: f32| (cells * PIXELS_PER_CELL / 2.0 - OUTLINE_PIXELS) * world_per_pixel;

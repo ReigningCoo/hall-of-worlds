@@ -7,7 +7,7 @@ use std::f32::consts::TAU;
 
 /// What each piece is made of, as one mesh (and one material) is made for each.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Stuff {
+pub(in crate::item_art) enum Stuff {
     /// The weapon's main part: a bow's limbs, a crossbow's prod, a club.
     Main,
     /// Its second part: a crossbow's stock, a dart's shaft, a sling's pouch.
@@ -24,7 +24,7 @@ pub(super) enum Stuff {
     Light,
 }
 
-pub(super) const STUFFS: [Stuff; 8] = [
+pub(in crate::item_art) const STUFFS: [Stuff; 8] = [
     Stuff::Main,
     Stuff::Second,
     Stuff::String,
@@ -42,19 +42,19 @@ const SIDES: usize = 8;
 
 /// Triangles for each stuff, each kept facing the way it should.
 #[derive(Default)]
-pub(super) struct Model {
-    pub(super) triangles: [Vec<Triangle>; STUFFS.len()],
+pub(in crate::item_art) struct Model {
+    pub(in crate::item_art) triangles: [Vec<Triangle>; STUFFS.len()],
 }
 
 impl Model {
-    pub(super) fn face(&mut self, stuff: Stuff, [a, b, c]: Triangle, out: Vec3) {
+    pub(in crate::item_art) fn face(&mut self, stuff: Stuff, [a, b, c]: Triangle, out: Vec3) {
         let forward = (b - a).cross(c - a).dot(out) >= 0.0;
         let triangle = if forward { [a, b, c] } else { [a, c, b] };
         self.triangles[stuff as usize].push(triangle);
     }
 
     /// Skin over rings of equally many points, with the ends closed.
-    pub(super) fn loft(&mut self, stuff: Stuff, rings: &[Vec<Vec3>]) {
+    pub(in crate::item_art) fn loft(&mut self, stuff: Stuff, rings: &[Vec<Vec3>]) {
         let middle = |ring: &[Vec3]| ring.iter().copied().sum::<Vec3>() / ring.len() as f32;
         for pair in rings.windows(2) {
             let centre = (middle(&pair[0]) + middle(&pair[1])) / 2.0;
@@ -84,7 +84,7 @@ impl Model {
     }
 
     /// Something round along a path: places and radii.
-    pub(super) fn tube(&mut self, stuff: Stuff, path: &[(Vec3, f32)]) {
+    pub(in crate::item_art) fn tube(&mut self, stuff: Stuff, path: &[(Vec3, f32)]) {
         let rings = rings_along(path, |radius, angle| {
             Vec2::new(angle.cos(), angle.sin()) * radius
         });
@@ -92,19 +92,19 @@ impl Model {
     }
 
     /// The same along a path in the picture's plane.
-    pub(super) fn rod(&mut self, stuff: Stuff, path: &[(Vec2, f32)]) {
+    pub(in crate::item_art) fn rod(&mut self, stuff: Stuff, path: &[(Vec2, f32)]) {
         let path: Vec<(Vec3, f32)> = path.iter().map(|&(at, r)| (at.extend(0.0), r)).collect();
         self.tube(stuff, &path);
     }
 
     /// A straight round piece between two points.
-    pub(super) fn bar(&mut self, stuff: Stuff, from: Vec3, to: Vec3, radius: f32) {
+    pub(in crate::item_art) fn bar(&mut self, stuff: Stuff, from: Vec3, to: Vec3, radius: f32) {
         self.tube(stuff, &[(from, radius), (to, radius)]);
     }
 
     /// A flat strip along a path in the picture's plane: places, its half
     /// thickness in the plane, and its half width towards the camera.
-    pub(super) fn slab(&mut self, stuff: Stuff, path: &[(Vec2, f32, f32)]) {
+    pub(in crate::item_art) fn slab(&mut self, stuff: Stuff, path: &[(Vec2, f32, f32)]) {
         let points: Vec<Vec2> = path.iter().map(|&(at, ..)| at).collect();
         let rings = (0..path.len())
             .map(|at| {
@@ -119,7 +119,7 @@ impl Model {
     }
 
     /// A ball, squashed by `scale`.
-    pub(super) fn ball(&mut self, stuff: Stuff, centre: Vec3, scale: Vec3) {
+    pub(in crate::item_art) fn ball(&mut self, stuff: Stuff, centre: Vec3, scale: Vec3) {
         let rings: Vec<Vec<Vec3>> = (1..8)
             .map(|step| {
                 let up = (step as f32 / 8.0 - 0.5) * std::f32::consts::PI;
@@ -137,7 +137,7 @@ impl Model {
     }
 
     /// A box with these half sizes.
-    pub(super) fn block(&mut self, stuff: Stuff, centre: Vec3, half: Vec3) {
+    pub(in crate::item_art) fn block(&mut self, stuff: Stuff, centre: Vec3, half: Vec3) {
         let ring = |y: f32| {
             [(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)]
                 .map(|(x, z)| centre + Vec3::new(x, y, z) * half)
@@ -148,7 +148,14 @@ impl Model {
 
     /// A ring round `centre` in the picture's plane (a coil, a chakram): its
     /// radius, and its cord's half width in the plane and towards the camera.
-    pub(super) fn hoop(&mut self, stuff: Stuff, centre: Vec3, radius: f32, thick: f32, deep: f32) {
+    pub(in crate::item_art) fn hoop(
+        &mut self,
+        stuff: Stuff,
+        centre: Vec3,
+        radius: f32,
+        thick: f32,
+        deep: f32,
+    ) {
         let steps = 24;
         let mut rings: Vec<Vec<Vec3>> = (0..=steps)
             .map(|step| {
@@ -179,7 +186,7 @@ impl Model {
     }
 
     /// A flat plate from an outline in the picture's plane, `half` thick.
-    pub(super) fn plate(&mut self, stuff: Stuff, outline: &[Vec2], half: f32) {
+    pub(in crate::item_art) fn plate(&mut self, stuff: Stuff, outline: &[Vec2], half: f32) {
         let ring = |z: f32| outline.iter().map(|at| at.extend(z)).collect::<Vec<_>>();
         let (front, back) = (ring(half), ring(-half));
         let middle = outline.iter().copied().sum::<Vec2>() / outline.len() as f32;
@@ -196,7 +203,7 @@ impl Model {
     }
 
     /// A point: a cone from a round base to its tip.
-    pub(super) fn cone(&mut self, stuff: Stuff, base: Vec3, tip: Vec3, radius: f32) {
+    pub(in crate::item_art) fn cone(&mut self, stuff: Stuff, base: Vec3, tip: Vec3, radius: f32) {
         self.tube(stuff, &[(base, radius), (tip, 0.2)]);
     }
 }

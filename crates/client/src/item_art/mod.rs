@@ -50,6 +50,7 @@ mod yeast;
 use bevy::prelude::*;
 use bevy::render::{ExtractSchedule, Render, RenderApp, RenderSystems};
 
+pub use blunt::BluntLook;
 pub use bottle::{
     BottleLook, Glass as BottleGlass, LiquidLook, Shape as BottleShape, Stopper as BottleStopper,
 };
@@ -82,6 +83,7 @@ pub use vegetable::{VEGETABLE_VARIANTS, VegetableItemLook};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod batch;
+mod blunt;
 mod copy;
 mod draw;
 mod drawing;

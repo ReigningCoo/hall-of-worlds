@@ -41,10 +41,23 @@ impl ItemForm {
 }
 
 impl ItemForm {
-    /// Whether a creature's model draws it in a hand when it is held: blades and
-    /// ranged weapons (ranged weapons plan PR 3).
+    /// Whether a creature's model draws it in a hand when it is held: blades,
+    /// ranged weapons (ranged weapons plan PR 3) and blunt weapons (blunt
+    /// weapons plan PR 5).
     pub fn drawn_held(&self) -> bool {
-        matches!(self, Self::Blade(_) | Self::Ranged(_))
+        matches!(self, Self::Blade(_) | Self::Blunt(_) | Self::Ranged(_))
+    }
+
+    /// It as others may see it: a blunt weapon's hidden part left out, so it
+    /// never reaches another player's client.
+    pub fn as_seen(&self) -> Self {
+        match self {
+            Self::Blunt(form) => Self::Blunt(Box::new(crate::blunt::BluntForm {
+                hidden: crate::blunt::Hidden::None,
+                ..**form
+            })),
+            other => other.clone(),
+        }
     }
 }
 
@@ -84,7 +97,7 @@ impl Inventory {
             .into_iter()
             .filter_map(|item| {
                 Some(WornLook {
-                    form: drawn(item)?.clone(),
+                    form: drawn(item)?.as_seen(),
                     quality: item.quality,
                     fingers: item.made.fingers,
                 })

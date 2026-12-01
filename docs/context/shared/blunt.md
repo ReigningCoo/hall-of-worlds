@@ -1,6 +1,6 @@
 # shared: blunt
 
-Blunt and flexible weapons (blunt weapons plan PR 1, `docs/context/blunt-weapons.md`): clubs, maces, hammers (with the blunt polearms and hammers as tools), flails, chain and cord weapons, staves, short sticks, whips and knuckledusters, as items. What one is like, rolling one, what it is called, weighs, takes up in a grid, how loud it is and how its harm divides. Only fully blunt weapons (and whips) are here: a rigid head cutting more than 10% is a blade (`shared::blade`). Combat takes them up through `combat::Weapon::of` and `Split::of_blunt` (PR 2: `combat.md`); throwing (PR 4, built: `ranged::thrown_blunt`, `Launcher::Blunt`), models (PR 5), shops and mobs (PR 6), noise (PR 7), ensnaring (PR 8) and hidden parts in play (PR 9) come later.
+Blunt and flexible weapons (blunt weapons plan PR 1, `docs/context/blunt-weapons.md`): clubs, maces, hammers (with the blunt polearms and hammers as tools), flails, chain and cord weapons, staves, short sticks, whips and knuckledusters, as items. What one is like, rolling one, what it is called, weighs, takes up in a grid, how loud it is and how its harm divides. Only fully blunt weapons (and whips) are here: a rigid head cutting more than 10% is a blade (`shared::blade`). Combat takes them up through `combat::Weapon::of` and `Split::of_blunt` (PR 2: `combat.md`); throwing (PR 4, built: `ranged::thrown_blunt`, `Launcher::Blunt`), models (PR 5, built: `client: item_art`'s `blunt.rs`), shops and mobs (PR 6), noise (PR 7), ensnaring (PR 8) and hidden parts in play (PR 9) come later.
 
 ## Files
 
@@ -24,7 +24,7 @@ Blunt and flexible weapons (blunt weapons plan PR 1, `docs/context/blunt-weapons
 
 ## Used by
 
-- `item` (`ItemKind::blunt_family`, `blunt_def.rs`), `item_form` (`ItemForm::Blunt`, `give_weapon.rs`, `choices`, `fields`), `combat` (`Weapon::of_blunt`, `Split::of_blunt`, `WeaponType`), `skill` (`weapon_names`), `wear` (`two_handed`), `coating` (`shares` by `Split::of_blunt`), `value` (the head's material), `ranged` (`thrown_blunt`, `Launcher::Blunt`, `line_units`), `item/saved_club.rs` (`give_commission`); client `item_art` (placeholders until PR 5).
+- `item` (`ItemKind::blunt_family`, `blunt_def.rs`), `item_form` (`ItemForm::Blunt`, `give_weapon.rs`, `choices`, `fields`), `combat` (`Weapon::of_blunt`, `Split::of_blunt`, `WeaponType`), `skill` (`weapon_names`), `wear` (`two_handed`), `coating` (`shares` by `Split::of_blunt`), `value` (the head's material), `ranged` (`thrown_blunt`, `Launcher::Blunt`, `line_units`), `item/saved_club.rs` (`give_commission`); `wear` (`ItemForm::drawn_held`, `as_seen`: held ones shown to others without their hidden part); client `item_art` (models, PR 5: `blunt.rs`).
 
 ## Notes
 

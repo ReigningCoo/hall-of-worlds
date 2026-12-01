@@ -135,6 +135,8 @@ mod clothing_tests;
 #[cfg(test)]
 mod death_tests;
 #[cfg(test)]
+mod shown_tests;
+#[cfg(test)]
 mod swap_tests;
 #[cfg(test)]
 mod tests;

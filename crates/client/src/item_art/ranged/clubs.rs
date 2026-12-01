@@ -1,4 +1,4 @@
-//! Throwing clubs standing head up, and the boomerang lying in its L.
+//! Throwing sticks standing head up, and the boomerang lying in its L.
 
 use bevy::prelude::*;
 use shared::ranged::{Design, RangedForm};
@@ -8,9 +8,8 @@ use super::model::{Model, Stuff};
 /// Points along a curved stick.
 const STEPS: usize = 12;
 
-/// A throwing club by design: a flat curved stick, a club swelling to its end,
-/// a knobkerrie's or rungu's ball on a shaft, a waddy's paddle, a valari's
-/// crescent.
+/// A throwing stick by design: a flat curved stick, a valari's crescent, or
+/// a plain stick swelling to its end.
 pub(super) fn club(form: &RangedForm) -> Model {
     let mut model = Model::default();
     let long = f32::from(form.length);
@@ -40,39 +39,8 @@ pub(super) fn club(form: &RangedForm) -> Model {
                 model.ball(Stuff::Main, Vec3::new(0.0, bottom, 0.0), Vec3::splat(16.0));
             }
         }
-        Design::Knobkerrie | Design::Rungu => {
-            let knob = if form.design == Design::Rungu {
-                45.0
-            } else {
-                38.0
-            };
-            model.rod(
-                Stuff::Main,
-                &[
-                    (Vec2::new(0.0, bottom), 14.0),
-                    (Vec2::new(0.0, top - knob), 12.0),
-                ],
-            );
-            let squash = if form.design == Design::Rungu {
-                1.25
-            } else {
-                1.0
-            };
-            model.ball(
-                Stuff::Main,
-                Vec3::new(0.0, top - knob, 0.0),
-                Vec3::new(knob, knob * squash, knob),
-            );
-        }
-        Design::Waddy => model.slab(
-            Stuff::Main,
-            &[
-                (Vec2::new(0.0, bottom), 13.0, 13.0),
-                (Vec2::new(0.0, along(0.4)), 14.0, 14.0),
-                (Vec2::new(0.0, along(0.85)), 34.0, 16.0),
-                (Vec2::new(0.0, top), 12.0, 10.0),
-            ],
-        ),
+        // Clubs thrown are blunt clubs now (blunt weapons plan PR 4), drawn by
+        // `item_art::blunt`; anything else is a plain swelling stick.
         _ => model.rod(
             Stuff::Main,
             &[

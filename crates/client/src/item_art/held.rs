@@ -33,12 +33,16 @@ pub(super) struct Held {
 
 /// Whether this look is drawn in a hand rather than worn.
 pub(super) fn is_held(look: &Look) -> bool {
-    matches!(look, Look::Blade { .. } | Look::Ranged { .. })
+    matches!(
+        look,
+        Look::Blade { .. } | Look::Blunt { .. } | Look::Ranged { .. }
+    )
 }
 
 pub(super) fn held_of(look: &Look) -> Option<Held> {
     match look {
         Look::Blade { blade, quality } => Some(super::blade::held(blade, *quality)),
+        Look::Blunt { blunt, quality } => Some(super::blunt::held(blunt, *quality)),
         Look::Ranged { ranged, quality } => Some(super::ranged::held(ranged, *quality)),
         _ => None,
     }

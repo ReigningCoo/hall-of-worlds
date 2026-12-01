@@ -70,3 +70,39 @@ fn a_lone_bow_is_held_left_and_a_second_weapon_in_the_other_hand() {
     let both = middle(&[bow(1), bow(2)]);
     assert!(both.x.abs() < alone.x.abs(), "one each side");
 }
+
+/// Every named blunt weapon held by a person is drawn by their hand.
+#[test]
+fn every_blunt_weapon_held_by_a_person_is_drawn_by_their_hand() {
+    use shared::blunt::{Family, commission_blunt, weapon_names};
+    use shared::item::Quality;
+    use shared::item_form::Limits;
+    let layout = Layout::of(CreatureKind::Human).expect("a person has a layout");
+    let right = hand(&layout, Side::Right).expect("a right hand");
+    for name in Family::ALL.into_iter().flat_map(weapon_names) {
+        let mut rng = Seed::new(1).derive(name).rng();
+        let limits = Limits::default();
+        let Some(rolled) = commission_blunt(&mut rng, name, Quality::Common, Size::Medium, &limits)
+        else {
+            continue;
+        };
+        let form = rolled.form;
+        let look = Look::Blunt {
+            blunt: crate::item_art::BluntLook::new(&form, (1, 1)),
+            quality: None,
+        };
+        let pieces = held_pieces(&layout, &[look]);
+        let corners: Vec<Vec3> = pieces
+            .iter()
+            .flat_map(|(triangles, _)| triangles.iter().flatten().copied())
+            .collect();
+        assert!(!corners.is_empty(), "{name}");
+        let reach = f32::from(form.head) + f32::from(form.handle) + 400.0;
+        for corner in corners {
+            assert!(
+                corner.is_finite() && corner.distance(right) < reach,
+                "{name}: {corner}"
+            );
+        }
+    }
+}

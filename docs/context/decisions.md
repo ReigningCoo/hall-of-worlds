@@ -2113,3 +2113,7 @@ Blunt weapons plan PR 3 (owner: knuckledusters use the normal Unarmed skill and 
 ## 2026-12-01: Throwing clubs are blunt clubs, thrown too
 
 Blunt weapons plan PR 4 (owner: a club made for throwing is one item, swung with Attack and thrown with Ranged Attack): the knobkerrie, rungu, waddy and throwing club left `shared::ranged` for `shared::blunt`'s Club rows, and `ranged::thrown_blunt` says which blunt weapons are thrown (those four and the aklys by the club skill, the rope dart as a dart), as `thrown_blade` does for blades; `Launcher::Blunt` throws them with a club's timing and accuracy and their own split. Their old `Design` variants stay only so saves read, with no row, and `item/saved_club.rs` makes a saved one the blunt club of its name on loading, keeping its wood. The ranged Club family keeps the throwing sticks (kylie, valari) under `ItemKind::ThrowingClub`, shown as Throwing Stick.
+
+## 2026-12-01: Blunt weapons drawn with the ranged kit, hidden parts never shown
+
+Blunt weapons plan PR 5: `client: item_art`'s `blunt.rs` builds blunt weapons with `ranged`'s `Model`, `Fit` and `Palette` (now shared within `item_art`) rather than a kit of its own, one builder per build. Held ones join `ItemForm::drawn_held`, so others' models show them; `ItemForm::as_seen` clears a blunt weapon's hidden part before `Inventory::shown` gives it to the server to send, and `BluntLook` leaves it out too, so no picture or model gives a hidden spike, blade or chain away (blunt weapons plan PR 9 keeps them secret).
