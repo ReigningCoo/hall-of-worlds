@@ -109,3 +109,15 @@ fn a_call_carries_by_its_loudness() {
     assert_eq!(call.loudness, 20 * CELL_SPAN as u32);
     assert_eq!(call.source, Source::Call);
 }
+
+#[test]
+fn a_blow_carries_by_its_weapons_loudness() {
+    let reach = |loudness: Loudness| Noise::blow(at(0), loudness).loudness;
+    assert_eq!(
+        reach(Loudness::Ordinary),
+        Noise::new(Source::Blow, at(0)).loudness
+    );
+    assert!(reach(Loudness::Silent) < reach(Loudness::Quiet));
+    assert!(reach(Loudness::Quiet) < reach(Loudness::Ordinary));
+    assert!(reach(Loudness::Ordinary) < reach(Loudness::Loud));
+}

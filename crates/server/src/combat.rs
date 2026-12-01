@@ -5,6 +5,7 @@
 use shared::combat::Swing;
 use shared::creature::CreatureKind;
 use shared::id::Id;
+use shared::noise::Loudness;
 use shared::rng::{Rng, Seed};
 use shared::skill::{SkillId, Windows};
 use shared::vitals::{Limits, Vital, Vitals};
@@ -49,6 +50,17 @@ pub(crate) enum Act {
     /// A run of a cooking process (players only): the order is the client's
     /// `cooking`.
     Cook,
+}
+
+impl Act {
+    /// How loud winding it up is (`noise::Noise::blow`): a strike by its
+    /// weapon's loudness, anything else a fight's usual.
+    pub(crate) fn loudness(&self) -> Loudness {
+        match self {
+            Self::Strike(swing) => swing.weapon.loudness,
+            _ => Loudness::Ordinary,
+        }
+    }
 }
 
 /// An ability begun and not landed yet.

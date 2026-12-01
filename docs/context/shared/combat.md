@@ -5,7 +5,7 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 ## Files
 
 - `crates/shared/src/combat/mod.rs`: re-exports.
-- `combat/weapon.rs`: `Weapon { family, grams, length_mm, quality, metal_tier, skill, split, natural }`, `UNARMED`, `of(item)` (blades and blunt weapons, knuckledusters too), `is_bare`, `is_unarmed`, `handling_grams`, `reach`, `is_edged`, `attack_skill`, `defence_skill`.
+- `combat/weapon.rs`: `Weapon { family, grams, length_mm, quality, metal_tier, skill, split, natural, loudness }` (`loudness`: `noise::Loudness`, a blunt weapon's by `BluntForm::loudness`, blades and bare hands Ordinary), `UNARMED`, `of(item)` (blades and blunt weapons, knuckledusters too), `is_bare`, `is_unarmed`, `handling_grams`, `reach`, `is_edged`, `attack_skill`, `defence_skill`.
 - `combat/weapon_type.rs`: `WeaponType` (`Blade(blade::Family)`, `Blunt(blunt::Family)`), its skill key, `is_unarmed` (knuckledusters) (blunt weapons plan PR 2).
 - `combat/weapon_blunt.rs`: `Weapon::of_blunt`, `LASH_MOST_MM`. Tests in `blunt_tests.rs`.
 - `combat/cost.rs`: `attack_cost`, `weapon_cost`, `agility_quickens`, `skill_percent`, `wind_up`, and their constants.

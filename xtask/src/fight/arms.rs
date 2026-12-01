@@ -23,6 +23,7 @@ fn weapon(family: WeaponType, grams: u32, length_mm: u32, split: Split) -> Weapo
         skill: None,
         split,
         natural: None,
+        loudness: shared::noise::Loudness::Ordinary,
     }
 }
 

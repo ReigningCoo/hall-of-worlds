@@ -96,3 +96,49 @@ fn a_two_handed_blunt_weapon_takes_both_hands() {
         .unwrap();
     assert!(takes_one_place(&item(one)));
 }
+
+/// A blunt weapon named `name`, rolled in `family`, for combat.
+fn weapon_named(family: Family, name: &str) -> Weapon {
+    let form = rolled(family).find(|form| form.name() == name).unwrap();
+    Weapon::of(&item(form)).unwrap()
+}
+
+#[test]
+fn a_cosh_is_heard_less_far_than_a_mace_and_a_whip_further() {
+    use crate::dungeon::{Cell, Level};
+    use crate::noise::{Hearer, Loudness, Noise, chance};
+    use crate::spot::Spot;
+
+    let mut level = Level::new(0, 0, 40, 3);
+    for x in 0..40 {
+        for y in 0..3 {
+            level.set(x, y, Cell::Floor);
+        }
+    }
+    let at = |x: i64| Spot::middle_of((x, 1));
+    let hears = |weapon: &Weapon, x: i64| {
+        let hearer = Hearer {
+            at: at(x),
+            hearing: crate::creature::Acuity::Normal,
+            seed: Seed::new(7),
+        };
+        chance(&level, &Noise::blow(at(0), weapon.loudness), &hearer) > 0
+    };
+    let cosh = weapon_named(Family::Club, "Cosh");
+    let mace = weapon_named(Family::Mace, "Mace");
+    let whip = weapon_named(Family::Whip, "Bullwhip");
+    let slungshot = weapon_named(Family::Chain, "Slungshot");
+    assert_eq!(cosh.loudness, Loudness::Silent);
+    assert_eq!(slungshot.loudness, Loudness::Silent);
+    assert_eq!(mace.loudness, Loudness::Ordinary);
+    assert_eq!(whip.loudness, Loudness::Loud);
+    // A blade, bare hands: a fight's usual.
+    assert_eq!(Weapon::UNARMED.loudness, Loudness::Ordinary);
+
+    // Beside it, all are heard; a few cells off, the cosh no longer.
+    assert!(hears(&cosh, 0) || hears(&cosh, 1));
+    assert!(!hears(&cosh, 3) && hears(&mace, 3));
+    // Past a mace's reach, the whip's crack still carries.
+    assert!(!hears(&mace, 10) && hears(&whip, 10));
+    assert!(!hears(&whip, 17));
+}

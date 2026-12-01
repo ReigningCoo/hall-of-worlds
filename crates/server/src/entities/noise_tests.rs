@@ -89,3 +89,44 @@ fn a_noise_made_is_kept_for_the_level_s_mobs() {
     let population = test.world.populations.0.values().next().unwrap();
     assert!(population.noises.is_empty());
 }
+
+#[test]
+fn a_blow_wound_up_is_as_loud_as_its_weapon() {
+    use shared::combat::{Swing, Weapon};
+    use shared::noise::Loudness;
+
+    use crate::combat::{Act, Pending};
+
+    let mut test = beside_a_mob(CreatureKind::Kobold, 3);
+    let at = Spot::middle_of(player(&test));
+    let population = test.world.populations.0.values_mut().next().unwrap();
+    let swing = Swing {
+        weapon: Weapon {
+            loudness: Loudness::Silent,
+            ..Weapon::UNARMED
+        },
+        off_hand: false,
+        cost: 100,
+        wind_up: 50,
+    };
+    population.mobs[0].fight.pending = Some(Pending {
+        target: Id::for_test(99),
+        act: Act::Strike(swing),
+        lands_at: 10,
+    });
+    let mob_at = population.mobs[0].spot;
+    let made = super::noise::made_here(
+        Vec::new(),
+        &[(at, Loudness::Loud)],
+        &population.mobs,
+        Vec::new(),
+    );
+    let noises: Vec<Noise> = made.iter().map(|made| made.noise).collect();
+    assert_eq!(
+        noises,
+        vec![
+            Noise::blow(at, Loudness::Loud),
+            Noise::blow(mob_at, Loudness::Silent)
+        ]
+    );
+}

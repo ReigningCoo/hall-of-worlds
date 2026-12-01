@@ -46,8 +46,8 @@ pub(crate) struct Someone {
     pub(super) heading: shared::facing::Heading,
     /// What their steps sound like (`noise::Footsteps`, sneaking or not).
     pub(super) footsteps: Footsteps,
-    /// Winding up a blow: a noise mobs near enough hear.
-    pub(super) fighting: bool,
+    /// Winding up a blow, this loud: a noise mobs near enough hear.
+    pub(super) fighting: Option<shared::noise::Loudness>,
     /// How far their light reaches (`Inventory::light_reach`: a lit lantern's
     /// further), which everyone who sees them is told.
     pub(super) light: u32,

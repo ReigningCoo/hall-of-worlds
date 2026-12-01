@@ -3,6 +3,7 @@
 use crate::creature::CreatureKind;
 use crate::item::{Item, Quality};
 use crate::item_form::ItemForm;
+use crate::noise::Loudness;
 use crate::skill::{SkillId, key_of};
 
 use super::reach::MM_PER_UNIT;
@@ -31,6 +32,9 @@ pub struct Weapon {
     /// The way it strikes with the body, for no blade (`Weapon::natural`):
     /// `None` is a plain fist.
     pub natural: Option<Natural>,
+    /// How far its blows are heard (`noise::Noise::blow`): blunt weapons by
+    /// their make (`BluntForm::loudness`), blades and bare hands Ordinary.
+    pub loudness: Loudness,
 }
 
 impl Weapon {
@@ -44,6 +48,7 @@ impl Weapon {
         skill: None,
         split: Split::BLUNT,
         natural: None,
+        loudness: Loudness::Ordinary,
     };
 
     /// The weapon an item is, if it is one: a blade or a blunt weapon, which
@@ -63,6 +68,7 @@ impl Weapon {
                     skill: own_skill(family, blade.name()),
                     split: Split::of(blade),
                     natural: None,
+                    loudness: Loudness::Ordinary,
                 })
             }
             Some(ItemForm::Blunt(blunt)) => Self::of_blunt(item, blunt),

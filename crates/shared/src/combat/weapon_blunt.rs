@@ -29,6 +29,7 @@ impl Weapon {
                 .flatten(),
             split: Split::of_blunt(blunt),
             natural: None,
+            loudness: blunt.loudness(),
         })
     }
 }
