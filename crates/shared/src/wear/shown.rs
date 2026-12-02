@@ -42,10 +42,13 @@ impl ItemForm {
 
 impl ItemForm {
     /// Whether a creature's model draws it in a hand when it is held: blades,
-    /// ranged weapons (ranged weapons plan PR 3) and blunt weapons (blunt
-    /// weapons plan PR 5).
+    /// ranged weapons (ranged weapons plan PR 3), blunt weapons (blunt
+    /// weapons plan PR 5) and shields (shields plan PR 2).
     pub fn drawn_held(&self) -> bool {
-        matches!(self, Self::Blade(_) | Self::Blunt(_) | Self::Ranged(_))
+        matches!(
+            self,
+            Self::Blade(_) | Self::Blunt(_) | Self::Ranged(_) | Self::Shield(_)
+        )
     }
 
     /// It as others may see it: a blunt weapon's hidden part left out, so it

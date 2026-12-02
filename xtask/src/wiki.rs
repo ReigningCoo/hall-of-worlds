@@ -12,17 +12,19 @@
 //! family and a page per named weapon (`docs/weapons/`), from `shared::blade`;
 //! the Blunt weapons page, a page per family and per named blunt weapon
 //! (`docs/blunt-weapons/`), from `shared::blunt`;
-//! and the Ranged weapons page, a page per family and per named ranged weapon
-//! (`docs/ranged-weapons/`), from `shared::ranged`. A test fails if the pages
+//! the Ranged weapons page, a page per family and per named ranged weapon
+//! (`docs/ranged-weapons/`), from `shared::ranged`; and a page per shield
+//! family and design under the Shields page (`docs/shields/`), from
+//! `shared::shield`. A test fails if the pages
 //! checked in differ from what this writes. With `--pictures` it also starts a
 //! development copy of the game and saves each herb's, fruit's, vegetable's,
-//! flour's, fungus's, log's, named weapon's, named blunt weapon's and named
-//! ranged weapon's picture into `docs/assets/herbs/`,
+//! flour's, fungus's, log's, named weapon's, named blunt weapon's, named
+//! ranged weapon's and shield design's picture into `docs/assets/herbs/`,
 //! `docs/assets/fruit/`, `docs/assets/vegetables/`, `docs/assets/flour/`,
 //! `docs/assets/fungi/`,
 //! `docs/assets/logs/` and
-//! `docs/assets/weapons/`, `docs/assets/blunt-weapons/` and
-//! `docs/assets/ranged-weapons/`.
+//! `docs/assets/weapons/`, `docs/assets/blunt-weapons/`,
+//! `docs/assets/ranged-weapons/` and `docs/assets/shields/`.
 
 mod blunt_facts;
 mod blunt_family;
@@ -50,6 +52,14 @@ mod ranged_family;
 mod ranged_lines;
 mod ranged_page;
 mod ranged_pictures;
+mod shield_facts;
+mod shield_family;
+mod shield_lines;
+mod shield_page;
+mod shield_pictures;
+#[cfg(test)]
+mod shield_tests;
+mod shield_words;
 #[cfg(test)]
 mod tests;
 mod vegetable_facts;
@@ -79,14 +89,15 @@ pub const USAGE: &str = "\
             page per mushroom, fungus and lichen in docs/fungi/ and that
             page's table, the Logs and kindling page's table of woods, and the
             weapons' pages in docs/weapons/, docs/blunt-weapons/ and
-            docs/ranged-weapons/.
+            docs/ranged-weapons/, and the shields' in docs/shields/.
             --pictures also builds and starts the game (debug API on, scratch
             data, title \"Dev:\") and saves each herb's, fruit's,
-            vegetable's, flour's, fungus's, log's and named (ranged) weapon's
-            picture into docs/assets/herbs/, docs/assets/fruit/,
+            vegetable's, flour's, fungus's, log's, named (ranged) weapon's
+            and shield's picture into docs/assets/herbs/, docs/assets/fruit/,
             docs/assets/vegetables/, docs/assets/flour/, docs/assets/fungi/,
             docs/assets/logs/, docs/assets/weapons/,
-            docs/assets/blunt-weapons/ and docs/assets/ranged-weapons/.";
+            docs/assets/blunt-weapons/, docs/assets/ranged-weapons/ and
+            docs/assets/shields/.";
 
 /// Where the herbs' pages are, from the workspace root.
 const HERB_FOLDER: &str = "docs/herbs";
@@ -119,6 +130,9 @@ const RANGED_FOLDER: &str = "docs/ranged-weapons";
 /// Where the blunt weapons' pages are, from the workspace root: the Blunt
 /// weapons page and a folder per family.
 const BLUNT_FOLDER: &str = "docs/blunt-weapons";
+/// Where the shields' pages are, from the workspace root: a folder per family
+/// under the Shields page (`index.md`, written by hand).
+const SHIELD_FOLDER: &str = "docs/shields";
 
 pub fn run(root: &Path, args: &[String]) -> ExitCode {
     let pictures = match args {
@@ -186,6 +200,8 @@ pub(crate) fn pages(root: &Path) -> Result<Vec<(PathBuf, String)>, String> {
     pages.extend(blunt.map(|(file, text)| (Path::new(BLUNT_FOLDER).join(file), text)));
     let ranged = ranged_family::pages().into_iter();
     pages.extend(ranged.map(|(file, text)| (Path::new(RANGED_FOLDER).join(file), text)));
+    let shields = shield_family::pages().into_iter();
+    pages.extend(shields.map(|(file, text)| (Path::new(SHIELD_FOLDER).join(file), text)));
     Ok(pages)
 }
 
@@ -198,6 +214,9 @@ pub(crate) fn folders() -> Vec<PathBuf> {
     let ranged = ranged.map(|family| Path::new(RANGED_FOLDER).join(family.folder));
     let blunt = blunt_family::FAMILIES.iter();
     let blunt = blunt.map(|family| Path::new(BLUNT_FOLDER).join(family.folder));
+    // Not the Shields page's own folder: its index is written by hand.
+    let shields = shield_family::FAMILIES.iter();
+    let shields = shields.map(|family| Path::new(SHIELD_FOLDER).join(family.folder));
     [
         HERB_FOLDER,
         FRUIT_FOLDER,
@@ -212,6 +231,7 @@ pub(crate) fn folders() -> Vec<PathBuf> {
     .chain(families)
     .chain(blunt)
     .chain(ranged)
+    .chain(shields)
     .collect()
 }
 

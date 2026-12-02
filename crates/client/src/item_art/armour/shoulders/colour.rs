@@ -10,7 +10,10 @@ use super::super::{Stuff, colour_of, darker, matte};
 use crate::item_art::ring::metal_material;
 
 /// What a tincture looks like.
-pub(super) fn tincture(tincture: Tincture, quality: Option<Quality>) -> StandardMaterial {
+pub(in crate::item_art) fn tincture(
+    tincture: Tincture,
+    quality: Option<Quality>,
+) -> StandardMaterial {
     match tincture {
         Tincture::Or => metal_material(Material::Gold, quality),
         Tincture::Argent => metal_material(Material::Silver, quality),

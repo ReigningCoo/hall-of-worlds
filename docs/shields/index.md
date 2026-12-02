@@ -3,13 +3,19 @@ title: Shields
 nav_order: 13
 parent: Items
 grand_parent: Gameplay
+has_children: true
 ---
 
 # Shields
 
-A shield is held in one hand. It fills that hand: you can hold one weapon in your other hand, but not a weapon that needs both hands, a second weapon or a second shield. A shield is never a weapon itself. Armoursmiths sell them. Back to [Items](items).
+A shield is held in one hand. It fills that hand: you can hold one weapon in your other hand, but not a weapon that needs both hands, a second weapon or a second shield. A shield is never a weapon itself. Armoursmiths sell them. Back to [Items](../items).
 
-Shields come in four kinds, each trained by its own part of the Defence skill: Buckler, Round Shield, Kite Shield and Tower Shield. Blocking with them, stopping arrows and the rest are still to come.
+Shields come in four kinds, each trained by its own part of the Defence skill: Buckler, Round Shield, Kite Shield and Tower Shield. Blocking with them, stopping arrows and the rest are still to come. Each kind has its own page, with a page and a picture for every named shield:
+
+- [Bucklers](bucklers/)
+- [Round shields](round-shields/)
+- [Kite shields](kite-shields/)
+- [Tower shields](tower-shields/)
 
 No two shields are quite alike: each is made at its own size, in its own way and of its own materials, and painted in its own colours. A shield that matches a kind from history takes that kind's name, such as a Targe or a Pavise. One made larger or smaller than usual is called by the plain name of its kind (Round Shield, Kite Shield).
 

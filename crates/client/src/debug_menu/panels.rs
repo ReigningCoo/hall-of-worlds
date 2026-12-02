@@ -116,7 +116,7 @@ pub(super) use pictures_form::{
 };
 use pictures_spawn::{
     picture_label, spawn_blade_row, spawn_blunt_row, spawn_body_row, spawn_picture,
-    spawn_picture_heading, spawn_picture_row, spawn_ring_row,
+    spawn_picture_heading, spawn_picture_row, spawn_ring_row, spawn_shield_row,
 };
 pub(super) use pictures_systems::{choose_pictures, fill_pictures, show_pictures};
 pub(super) use place_furniture::{FurnitureChoice, FurnitureClickToPlace, FurniturePlace};

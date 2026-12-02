@@ -23,7 +23,7 @@ use crate::item_art::{CAMERA_AT, CAMERA_UP, OUTLINE_PIXELS, Part, ShouldersLook,
 mod adornment;
 mod arm;
 mod cape;
-mod colour;
+pub(in crate::item_art) mod colour;
 mod disc;
 mod guards;
 mod look;

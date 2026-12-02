@@ -26,6 +26,9 @@ pub(super) fn parts_of(
         Look::Blade { blade, quality } => {
             super::blade::blade_parts(&blade, quality, meshes, materials)
         }
+        Look::Shield { shield, quality } => {
+            super::shield::shield_parts(&shield, quality, meshes, materials)
+        }
         Look::Blunt { blunt, quality } => {
             super::blunt::blunt_parts(&blunt, quality, meshes, materials)
         }

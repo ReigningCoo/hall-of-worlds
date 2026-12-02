@@ -137,7 +137,7 @@ fn shares(made: &[BluntForm]) -> (u32, u32, u32) {
 }
 
 /// Each value once, the most often seen first; ties in the order first seen.
-fn most_often<T: PartialEq + Copy>(values: impl Iterator<Item = T>) -> Vec<T> {
+pub(super) fn most_often<T: PartialEq + Copy>(values: impl Iterator<Item = T>) -> Vec<T> {
     let mut counted: Vec<(T, usize)> = Vec::new();
     for value in values {
         match counted.iter_mut().find(|(seen, _)| *seen == value) {

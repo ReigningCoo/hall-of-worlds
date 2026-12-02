@@ -13,6 +13,7 @@ pub(super) fn file_name(name: &str) -> String {
         .map(|letter| match letter {
             'ā' | 'à' | 'á' | 'ä' => 'a',
             'ō' | 'ó' | 'ö' => 'o',
+            'ī' | 'í' | 'ï' => 'i',
             'ū' | 'ü' => 'u',
             'é' | 'è' => 'e',
             'ç' => 'c',

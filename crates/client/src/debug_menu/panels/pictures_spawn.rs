@@ -162,6 +162,20 @@ pub(super) fn spawn_blunt_row(grid: &mut ChildSpawnerCommands, family: shared::b
     });
 }
 
+pub(super) fn spawn_shield_row(grid: &mut ChildSpawnerCommands, family: shared::shield::Family) {
+    grid.spawn(Node {
+        align_items: AlignItems::Center,
+        ..default()
+    })
+    .with_children(|cells| {
+        cells.spawn(picture_label(family.name(), PICTURE_ROW_LABEL));
+        for cell in 0..RING_COLUMNS {
+            let seed = (family as u128 + 1) * 1000 + 700 + cell;
+            spawn_picture(cells, Shown::Shield(family, seed));
+        }
+    });
+}
+
 pub(super) fn spawn_picture(row: &mut ChildSpawnerCommands, shown: Shown) {
     row.spawn((
         GemPicture(shown),

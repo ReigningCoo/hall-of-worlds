@@ -36,4 +36,4 @@ Shields as items (shields plan PR 1, `docs/context/shields.md`): bucklers, round
 - Weights: face area (× 1.15 curved) × (thickness × density + facing), rim along the edge, then boss (smaller under 60 cm across), grip, guige and extras. `weights_match_the_museum_pieces` keeps the targe, rotella, dhal, buckler, targhetta, pavise, hand pavise and a 50 cm adarga within 25% of museum figures; the ignored `print_weights` lists every design's.
 - Every design's family is its Defence leaf; generic names: Buckler, Round Shield, Oval Shield, Kite Shield, Heater Shield, Tower Shield, Pavise (the Madu stays a Madu). The Tower Shield row is only a name.
 - Shields are Armour in the categories (sold by armoursmiths, practising Defence when held), but a held shield gets none of armour's bonuses by the kg (`bonus::item_bonuses`) nor guards a place (`protection::pieces`): it blocks instead (PR 3).
-- Pictures and models come with PR 2 (`client: item_art`); until then a shield has the plain item picture.
+- Pictures and models are `client: item_art`'s (`shield/`, PR 2), and its wiki pages `xtask wiki`'s (`shield_*.rs`, `docs/shields/`).

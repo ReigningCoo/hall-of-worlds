@@ -107,6 +107,10 @@ pub fn look_of(item: &Item) -> Option<Look> {
             blunt: super::blunt::blunt_look(item, form),
             quality,
         }),
+        ItemForm::Shield(form) => Some(Look::Shield {
+            shield: super::shield::shield_look(item, form),
+            quality,
+        }),
         ItemForm::Ranged(form) => Some(Look::Ranged {
             ranged: super::ranged::ranged_look(item, form),
             quality,
