@@ -50,3 +50,11 @@ recipe-beyond = { $over ->
     [one] One step beyond your Cooking skill: a { $chance }% chance.
    *[other] { $over } steps beyond your Cooking skill: a { $chance }% chance.
 }
+
+# When a draft (an item craft's design) has more steps than the reader's
+# skill in that craft ($skill, its name) allows: how many more ($over), and
+# the chance that leaves ($chance, a whole percentage).
+draft-beyond = { $over ->
+    [one] One step beyond your { $skill } skill: a { $chance }% chance.
+   *[other] { $over } steps beyond your { $skill } skill: a { $chance }% chance.
+}

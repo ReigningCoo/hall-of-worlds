@@ -5,15 +5,17 @@
 //! back, carried or at the feet; a recipe marked a favourite or not
 //! (`RecipeBook::set_favourite`); an alchemy formula written in under a
 //! name (`RecipeBook::write`, crafting panels plan PR 6), any the rules
-//! accept (`Formula::check`). Answered with `Inventory` and `Sheet`,
+//! accept (`Formula::check`); a draft written in for an item craft
+//! (`RecipeBook::write_draft`, crafting foundations PR 3). Answered with `Inventory` and `Sheet`,
 //! refusals only logged (the client checks the same rules first).
 
 use bevy::prelude::*;
 use shared::alchemy::{AlchemySkills, Formula};
+use shared::craft::Draft;
 use shared::energy::handling_cost;
 use shared::id::Id;
 use shared::protocol::{RecipeAsk, ServerMessage};
-use shared::recipe::{Entry, RECIPE_GRAMS, fitting_name, new_item};
+use shared::recipe::{Craft, Entry, RECIPE_GRAMS, fitting_name, new_item};
 
 use super::Client;
 use super::give::give;
@@ -33,6 +35,9 @@ pub(super) fn answer(client: &mut Client, world: &mut ServerWorld, ask: RecipeAs
             marked.then_some(None).ok_or("not in the book")
         }
         RecipeAsk::Write { formula, name } => written(client, world, formula, name).map(|()| None),
+        RecipeAsk::WriteDraft { craft, draft, name } => {
+            drafted(client, *craft, draft, name).map(|()| None)
+        }
     };
     let handled = matches!(ask, RecipeAsk::Insert { .. } | RecipeAsk::Remove(_));
     let tick = world.action_clock.ticks();
@@ -108,6 +113,26 @@ fn written(
     let skills = AlchemySkills::of(&client.sheet.skills);
     (formula.check(&world.herbs, skills)).map_err(|_| "the rules refuse that formula")?;
     client.sheet.book.write(formula.clone(), name);
+    Ok(())
+}
+
+/// Writes `draft` into the book for `craft` under `name`, if the craft
+/// takes drafts, the draft fits its kind and the name fits (crafting
+/// foundations PR 3). Anyone may draft anything: skill counts on use.
+fn drafted(
+    client: &mut Client,
+    craft: Craft,
+    draft: &Draft,
+    name: &str,
+) -> Result<(), &'static str> {
+    if !craft.takes_drafts() {
+        return Err("that craft keeps no drafts");
+    }
+    if !draft.fits() {
+        return Err("that draft asks for options its kind doesn't take");
+    }
+    let name = fitting_name(name).ok_or("not a name a draft may have")?;
+    client.sheet.book.write_draft(craft, *draft, name);
     Ok(())
 }
 

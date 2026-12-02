@@ -1,5 +1,7 @@
-//! Give Item's options for an item's form (`RollRequest`): the values each can take,
-//! their words, and reading and setting them in a request.
+//! The options of an item's form (`RollRequest`), as dropdowns offer them:
+//! the values each can take (from `item_form::choices`), their words, and
+//! reading and setting them in a request. A draft's writer
+//! (`draft_writer.rs`) and the debug menu's Give Item both use them.
 
 use shared::armour::{Construction, Dye, Finish, Style};
 use shared::cask::CaskSize;
@@ -10,7 +12,7 @@ use shared::ranged::AmmoMake;
 use shared::vessel::VesselKind;
 
 /// Every option, in the order the panel shows them.
-pub(super) const FIELDS: [Field; 14] = [
+pub const FIELDS: [Field; 14] = [
     Field::Ammo,
     Field::CaskSize,
     Field::Vessel,
@@ -32,7 +34,7 @@ const LONGEST: u8 = 8;
 
 /// A value one of the options can take.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in crate::debug_menu) enum OptionValue {
+pub enum OptionValue {
     Style(Style),
     Construction(Construction),
     Material(Material),
@@ -55,9 +57,8 @@ pub(in crate::debug_menu) enum OptionValue {
     Ammo(AmmoMake),
 }
 
-/// What the dropdown says when nothing is asked for.
-/// A field's dropdown's name in Give Item's form.
-pub(super) fn ui_name(field: Field) -> &'static str {
+/// A field's dropdown's name in a form.
+pub fn ui_name(field: Field) -> &'static str {
     match field {
         Field::Style => "style",
         Field::Construction => "construction",
@@ -76,7 +77,8 @@ pub(super) fn ui_name(field: Field) -> &'static str {
     }
 }
 
-pub(super) fn any(field: Field) -> &'static str {
+/// What the dropdown says when nothing is asked for.
+pub fn any(field: Field) -> &'static str {
     match field {
         Field::Style => "Any style",
         Field::Construction => "Any construction",
@@ -96,7 +98,7 @@ pub(super) fn any(field: Field) -> &'static str {
 }
 
 /// The values this option can take, as `choices` found them.
-pub(super) fn values(field: Field, choices: &Choices) -> Vec<OptionValue> {
+pub fn values(field: Field, choices: &Choices) -> Vec<OptionValue> {
     use OptionValue as V;
     match field {
         Field::Style => choices.styles.iter().map(|&v| V::Style(v)).collect(),
@@ -125,7 +127,7 @@ pub(super) fn values(field: Field, choices: &Choices) -> Vec<OptionValue> {
 }
 
 /// How a value reads in its dropdown.
-pub(super) fn words(value: OptionValue) -> String {
+pub fn words(value: OptionValue) -> String {
     match value {
         OptionValue::Style(style) => style.name().to_owned(),
         OptionValue::Construction(construction) => format!("{construction:?}"),
@@ -148,7 +150,7 @@ pub(super) fn words(value: OptionValue) -> String {
 }
 
 /// What a request asks of this option.
-pub(super) fn asked(request: &RollRequest, field: Field) -> Option<OptionValue> {
+pub fn asked(request: &RollRequest, field: Field) -> Option<OptionValue> {
     use OptionValue as V;
     match field {
         Field::Style => request.style.map(V::Style),
@@ -171,7 +173,7 @@ pub(super) fn asked(request: &RollRequest, field: Field) -> Option<OptionValue> 
 }
 
 /// The request asking for this value of its option.
-pub(super) fn asking(request: RollRequest, value: OptionValue) -> RollRequest {
+pub fn asking(request: RollRequest, value: OptionValue) -> RollRequest {
     match value {
         OptionValue::Style(style) => RollRequest {
             style: Some(style),

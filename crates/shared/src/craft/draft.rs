@@ -25,6 +25,25 @@ pub struct Draft {
 }
 
 impl Draft {
+    /// A draft of `kind`, asking only for the options it takes.
+    pub fn new(kind: ItemKind, size: Option<Size>, request: RollRequest) -> Self {
+        let takes = fields(kind);
+        let request = (request.asked().into_iter())
+            .filter(|field| !takes.contains(field))
+            .fold(request, |request, field| request.without(field));
+        Self {
+            kind,
+            size,
+            request,
+        }
+    }
+
+    /// Whether it asks only for options its kind takes, as one written in
+    /// must (`RecipeAsk::WriteDraft`).
+    pub fn fits(&self) -> bool {
+        *self == Self::new(self.kind, self.size, self.request)
+    }
+
     /// The options it asks for that its kind takes.
     pub fn asked(&self) -> Vec<Field> {
         let takes = fields(self.kind);

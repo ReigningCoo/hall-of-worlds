@@ -5,8 +5,8 @@ use bevy::prelude::*;
 use shared::item::{ItemKind, Quality};
 use shared::item_form::{Choices, RollRequest, choices, fields};
 
-use super::give_option::{any, asked, asking, ui_name, values, words};
 use super::{GiveForm, GiveOption};
+use crate::craft_panel::{any, asked, asking, ui_name, values, words};
 use crate::dom::Dom;
 use crate::widgets::DropdownChosen;
 

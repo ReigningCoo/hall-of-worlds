@@ -20,4 +20,11 @@ impl Craft {
             Self::Alchemy => "Alchemy",
         }
     }
+
+    /// Whether drafts may be written for it (`Own::Draft`, crafting
+    /// foundations PR 3): every item craft, not Cooking or Alchemy, which
+    /// keep recipes and formulas instead.
+    pub const fn takes_drafts(self) -> bool {
+        !matches!(self, Self::Cooking | Self::Alchemy)
+    }
 }

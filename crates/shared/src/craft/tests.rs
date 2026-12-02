@@ -261,3 +261,17 @@ fn give_item_makes_a_blank() {
     assert_eq!(piece.own_weight(), 1500);
     assert_eq!(piece.shape(), ItemKind::Longsword.def().shape);
 }
+
+#[test]
+fn a_draft_asks_only_for_what_its_kind_takes() {
+    let request = RollRequest {
+        material: Some(Material::Iron),
+        settings: Some(2),
+        ..RollRequest::default()
+    };
+    let draft = Draft::new(ItemKind::Longsword, None, request);
+    assert_eq!(draft.asked(), vec![Field::Material]);
+    assert!(draft.fits());
+    let unfitting = Draft { request, ..draft };
+    assert!(!unfitting.fits());
+}
