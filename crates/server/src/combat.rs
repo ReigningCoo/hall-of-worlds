@@ -2,7 +2,7 @@
 //! and counting attacks. The rules are `shared::combat`'s; who does what is in
 //! `connections/combat.rs` (players) and `entities/fight.rs` (mobs).
 
-use shared::combat::Swing;
+use shared::combat::{Critical, Swing};
 use shared::creature::CreatureKind;
 use shared::id::Id;
 use shared::noise::Loudness;
@@ -74,13 +74,30 @@ pub(crate) struct Pending {
 }
 
 /// One creature's part in fighting: what it is winding up, how many attacks
-/// it has made (so hands take turns), and until when its last blow off its
-/// natural zone leaves its Defence lowered.
+/// it has made (so hands take turns), until when its last blow off its
+/// natural zone leaves its Defence lowered, and whose hidden parts it has met
+/// in the fights it is in.
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Fight {
     pub pending: Option<Pending>,
     pub attacks: u64,
     pub out_of_position: shared::combat::OutOfPosition,
+    pub revealed: shared::combat::Revealed,
+}
+
+impl Fight {
+    /// A blow by `attacker` landing on this creature at `tick`: its critical,
+    /// if it is one (caught `off_guard`, or a hidden part met for the first
+    /// time this fight: blunt weapons plan PR 9).
+    pub(crate) fn critical(
+        &mut self,
+        attacker: Id,
+        (off_guard, hidden): (bool, bool),
+        tick: u64,
+    ) -> Option<Critical> {
+        let first = self.revealed.struck(attacker, hidden, tick);
+        Critical::of_blow(off_guard).or(Critical::of_hidden(first))
+    }
 }
 
 /// A player's open practice windows (`shared::skill::Windows`): one per skill, and

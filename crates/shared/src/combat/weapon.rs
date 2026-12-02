@@ -7,7 +7,7 @@ use crate::noise::Loudness;
 use crate::skill::{SkillId, key_of};
 
 use super::reach::MM_PER_UNIT;
-use super::{Natural, Split, WeaponType};
+use super::{DamageType, Natural, Split, WeaponType};
 
 /// What an attack is made with, as far as the rules care: bare hands (or claws,
 /// hooves, beaks: whatever a kind fights with), a blade or a blunt weapon.
@@ -35,6 +35,9 @@ pub struct Weapon {
     /// How far its blows are heard (`noise::Noise::blow`): blunt weapons by
     /// their make (`BluntForm::loudness`), blades and bare hands Ordinary.
     pub loudness: Loudness,
+    /// How a part kept out of sight harms, if it has one (`BluntForm::hidden`,
+    /// blunt weapons plan PR 9): never in `split`, only by aim (`hidden.rs`).
+    pub hidden: Option<DamageType>,
 }
 
 impl Weapon {
@@ -49,6 +52,7 @@ impl Weapon {
         split: Split::BLUNT,
         natural: None,
         loudness: Loudness::Ordinary,
+        hidden: None,
     };
 
     /// The weapon an item is, if it is one: a blade or a blunt weapon, which
@@ -69,6 +73,7 @@ impl Weapon {
                     split: Split::of(blade),
                     natural: None,
                     loudness: Loudness::Ordinary,
+                    hidden: None,
                 })
             }
             Some(ItemForm::Blunt(blunt)) => Self::of_blunt(item, blunt),

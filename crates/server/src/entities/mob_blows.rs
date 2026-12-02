@@ -2,9 +2,10 @@
 //! combat rules as on a player (`Fighter::harm`), then harmed as by a player
 //! (`harm_mob`): it remembers the attacker by its id, turns on it or flees,
 //! its band and allies who see it join in, and it may die. A blow off the
-//! attacker's natural zone leaves it out of position (`OutOfPosition`).
+//! attacker's natural zone leaves it out of position (`OutOfPosition`). A
+//! critical by `Fight::critical`.
 
-use shared::combat::{Body, Critical, Fighter, Placed, critical_harm};
+use shared::combat::{Body, Fighter, Placed, critical_harm};
 
 use super::fight::MobBlow;
 use super::harmed::{Harmer, harm_mob};
@@ -43,8 +44,6 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
     };
     let mut rng = luck(tick, mob, target);
     let hit = fighter.harm(&swing, &defender.defender(tick), Some(&placed), &mut rng);
-    // A blow on one caught off guard is a critical.
-    let harm = critical_harm(hit.harm, Critical::of_blow(defender.off_guard()));
     let by = Harmer {
         id: mob,
         position: attacker.position,
@@ -52,6 +51,16 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
         member: Some(attacker.member()),
         struck: hit.struck,
     };
+    // A blow on one caught off guard is a critical, as is a hidden part met
+    // for the first time this fight.
+    let off_guard = defender.off_guard();
+    let Some(defender) = (world.populations.0.get_mut(&place))
+        .and_then(|population| population.mobs.iter_mut().find(|one| one.id == target))
+    else {
+        return;
+    };
+    let critical = (defender.fight).critical(mob, (off_guard, hit.hidden), tick);
+    let harm = critical_harm(hit.harm, critical);
     mob_out_of_position(world, place, mob, hit.natural, tick);
     // The wilderness's live areas are all on its one level.
     let here_index = match place.0 {

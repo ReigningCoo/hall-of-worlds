@@ -5,6 +5,7 @@
 //! `natural_guard`).
 
 use super::aim::{aim, best_type, choose_place, choose_type};
+use super::hidden::hidden_strike;
 use super::{Fighter, Placed, Struck, Weapon, skill_percent};
 use crate::hit_location::{Approach, Reached, Striker, hit_parts, reachable, size_shares};
 use crate::protection::{guards_on, natural_guard, through};
@@ -16,6 +17,8 @@ pub(super) struct Landing {
     pub harm: u64,
     pub struck: Option<Struck>,
     pub natural: bool,
+    /// By the weapon's hidden part.
+    pub hidden: bool,
 }
 
 impl Fighter<'_> {
@@ -60,6 +63,7 @@ impl Fighter<'_> {
                 harm,
                 struck: None,
                 natural: true,
+                hidden: false,
             };
         }
         let guards: Vec<_> = reached
@@ -77,9 +81,16 @@ impl Fighter<'_> {
             .map(|(r, (_, through))| u64::from(r.part.damage()) * through / 1000)
             .collect();
         let defence = defender.value(defender.wielded.main.defence_skill());
-        let aim = aim(skill_percent(self.value(skill)), skill_percent(defence));
-        let at = choose_place(&size_shares(&reached), &vulnerable, aim, rng);
-        let damage = choose_type(&weapon.split, best[at].0, aim, rng);
+        let skill = skill_percent(self.value(skill));
+        let aim = aim(skill, skill_percent(defence));
+        let shares = size_shares(&reached);
+        let at = choose_place(&shares, &vulnerable, aim, rng);
+        let weakest = (0..reached.len()).max_by_key(|&i| (vulnerable[i], shares[i])) == Some(at);
+        let hidden = hidden_strike(weapon, skill, weakest, &guards[at], best[at].1);
+        let damage = match hidden {
+            Some(kind) => kind,
+            None => choose_type(&weapon.split, best[at].0, aim, rng),
+        };
         let part = reached[at].part;
         let harm = harm * u64::from(part.damage()) / 1000;
         Landing {
@@ -90,6 +101,7 @@ impl Fighter<'_> {
                 damage,
             }),
             natural: reached[at].natural,
+            hidden: hidden.is_some(),
         }
     }
 }

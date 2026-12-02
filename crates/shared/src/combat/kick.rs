@@ -85,6 +85,7 @@ impl Fighter<'_> {
             harm: Points((u64::from(harm) * share / 1000) as u32),
             struck: landing.struck,
             natural: landing.natural,
+            hidden: landing.hidden,
         }
     }
 

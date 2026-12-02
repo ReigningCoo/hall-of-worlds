@@ -272,6 +272,15 @@ item-damage-share = { $type ->
    *[blunt] Blunt
 } { $percent }%
 
+## A blunt weapon's part kept out of sight, noted only to its holder ($part:
+## spike, blade, chain).
+
+item-hidden-part = Hidden { $part ->
+    [spike] spike
+    [blade] blade
+   *[chain] chain
+}
+
 ## A bow's or crossbow's draw weight in kg ($kg); a crossbow's spanning
 ## ($spanning: hand, belthook, goatsfoot, pulley, windlass, cranequin,
 ## lever); a weapon held in both hands.
