@@ -1,4 +1,5 @@
-//! `weapon_names`, `head_materials` and `tool_names`: every name a weapon of
+//! `weapon_names`, `named_weapons`, `generic_names`, `head_materials` and
+//! `tool_names`: every name a weapon of
 //! one family may go by (for the skill tree, blunt weapons plan PR 2), what
 //! its heads may be made of (Give Item's choices), and its work tools' names
 //! (what a smith makes, PR 6).
@@ -51,4 +52,24 @@ pub fn tool_names(family: Family) -> Vec<&'static str> {
         }
     }
     names
+}
+
+/// The specific names of this family (its rows that aren't generic), in the
+/// table's order, each once: the weapons with a page of their own in the wiki.
+pub fn named_weapons(family: Family) -> Vec<&'static str> {
+    let mut names: Vec<&'static str> = Vec::new();
+    for row in rows().filter(|row| row.family == family && !row.generic) {
+        if !names.contains(&row.name) {
+            names.push(row.name);
+        }
+    }
+    names
+}
+
+/// The plain names a weapon of this family may go by: `weapon_names` less the
+/// specific ones.
+pub fn generic_names(family: Family) -> Vec<&'static str> {
+    let named = named_weapons(family);
+    let names = weapon_names(family).into_iter();
+    names.filter(|name| !named.contains(name)).collect()
 }

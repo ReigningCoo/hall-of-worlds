@@ -24,7 +24,7 @@ pub use ensnare::{Snare, WRAP_PER_MILLE, wrap_per_mille};
 pub use family::Family;
 pub use fittings::{Fitting, Fittings};
 pub use form::BluntForm;
-pub use names::{head_materials, tool_names, weapon_names};
+pub use names::{generic_names, head_materials, named_weapons, tool_names, weapon_names};
 pub use parts::{Back, Build, Decoration, Face, Head, Hidden, Join, Section, Taper, Top};
 pub use roll::{
     Rolled, commission_blunt, roll_blunt, roll_blunt_at, roll_blunt_at_within, roll_blunt_within,

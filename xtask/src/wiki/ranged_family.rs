@@ -178,7 +178,7 @@ fn overview() -> String {
     format!(
         "---
 title: Ranged weapons
-nav_order: 11
+nav_order: 12
 parent: Items
 grand_parent: Gameplay
 has_children: true
@@ -188,7 +188,7 @@ has_children: true
 
 # Ranged weapons
 
-Weapons that shoot or are thrown, by muscle alone, in eleven families. As with [Weapons](../weapons/), no two are quite alike: each is made with its own length, materials and, for bows and crossbows, draw weight, which is how hard it is to pull and how much Strength it asks. Javelins, throwing knives and throwing axes are on [Weapons](../weapons/), as they are blades. Back to [Items](../items).
+Weapons that shoot or are thrown, by muscle alone, in eleven families. As with [Weapons](../weapons/), no two are quite alike: each is made with its own length, materials and, for bows and crossbows, draw weight, which is how hard it is to pull and how much Strength it asks. Javelins, throwing knives and throwing axes are on [Weapons](../weapons/), as they are blades, and throwing clubs, the aklys and the rope dart on [Blunt weapons](../blunt-weapons/). Back to [Items](../items).
 
 {families}
 ## Names

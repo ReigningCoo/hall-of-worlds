@@ -10,7 +10,7 @@ has_children: true
 
 # Weapons
 
-Weapons with a blade or a head on a handle, from knives to polearms, in eight families. No two are quite alike: each is made with its own lengths, edges, curve, guard and materials, and what it turns out like decides its name. How to fight with them is on [Fighting](../fighting). Back to [Items](../items).
+Weapons with a blade or a head on a handle, from knives to polearms, in eight families. No two are quite alike: each is made with its own lengths, edges, curve, guard and materials, and what it turns out like decides its name. Clubs, maces and other weapons that strike rather than cut are on [Blunt weapons](../blunt-weapons/). How to fight with them is on [Fighting](../fighting). Back to [Items](../items).
 
 - [Knives](knives/): Short blades on a grip for one hand, mostly with one edge: tools as much as weapons.
 - [Daggers](daggers/): Short blades on a grip for one hand, made for stabbing, mostly with two edges or only a point.
