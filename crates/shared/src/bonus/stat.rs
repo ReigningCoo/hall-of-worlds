@@ -52,6 +52,12 @@ pub enum Stat {
     /// Only from effects: its own light reaching this many cells round it (a
     /// spell's Light: `Sheet::light_reach`).
     Light,
+    /// Only from effects, as a percentage: how long its attacks take to wind
+    /// up (Defend's recharge, more: `combat::Guard::wind_up`).
+    WindUp,
+    /// Only from effects, as a percentage: what its moves on a level cost
+    /// (Defend's recharge with a shield held, more: `energy::paced_move`).
+    MoveCost,
     // New stats go at the end: messages carry one by its place in this list.
 }
 

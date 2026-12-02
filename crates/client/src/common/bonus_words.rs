@@ -102,6 +102,8 @@ pub fn does_words(stat: Stat, lang: &Lang) -> String {
         Stat::Resistance => "does-resistance".to_owned(),
         Stat::Speed => "does-speed".to_owned(),
         Stat::Light => "does-light".to_owned(),
+        Stat::WindUp => "does-wind-up".to_owned(),
+        Stat::MoveCost => "does-move-cost".to_owned(),
         Stat::Skill(_) => "does-skill".to_owned(),
     };
     written(lang.render(&id, &Args::new()))
@@ -126,6 +128,8 @@ pub fn stat_words(stat: Stat, lang: &Lang) -> String {
         Stat::Resistance => "stat-resistance".to_owned(),
         Stat::Speed => "stat-speed".to_owned(),
         Stat::Light => "stat-light".to_owned(),
+        Stat::WindUp => "stat-wind-up".to_owned(),
+        Stat::MoveCost => "stat-move-cost".to_owned(),
         Stat::Skill(skill) => {
             let args = Args::new().text("skill", skill.name());
             return written(lang.render("stat-skill", &args));

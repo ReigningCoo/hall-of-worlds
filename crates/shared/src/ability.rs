@@ -3,7 +3,7 @@
 //!
 //! Active ones are done when asked (and can go on the action bar), toggles
 //! turned on and off there; passive ones work by themselves. Every creature
-//! knows Attack, Magic and Sneak; others come with its kind, from a skill
+//! knows Attack, Defend, Magic and Sneak; others come with its kind, from a skill
 //! (`skill.rs`) or are learned (`Learned`), and some need a tool (`tool.rs`).
 
 use serde::{Deserialize, Serialize};
@@ -73,6 +73,9 @@ pub enum Ability {
     /// (`shared::ranged`, ranged weapons plan PR 4): learned on first holding
     /// one.
     RangedAttack,
+    /// Raising the guard for a moment with the shield held, or else the
+    /// weapon (`combat::defend`, shields plan PR 5): every creature knows it.
+    Defend,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -88,9 +91,10 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 17] = [
+    pub const ALL: [Ability; 18] = [
         Self::Attack,
         Self::RangedAttack,
+        Self::Defend,
         Self::Magic,
         Self::Sneak,
         Self::Flutter,
@@ -128,6 +132,7 @@ impl Ability {
             Self::Cook => "Cook",
             Self::Magic => "Magic",
             Self::RangedAttack => "Ranged Attack",
+            Self::Defend => "Defend",
         }
     }
 
@@ -161,7 +166,8 @@ impl Ability {
             | Self::MakeCampfire
             | Self::Cook
             | Self::Magic
-            | Self::RangedAttack => Use::Active,
+            | Self::RangedAttack
+            | Self::Defend => Use::Active,
         }
     }
 
@@ -172,6 +178,8 @@ impl Ability {
         use Attribute::*;
         match self {
             Self::Attack | Self::Kick => &[Strength, Agility],
+            // As Defence, which it raises.
+            Self::Defend => &[Agility, Perception],
             // Trample by its body; Fell Tree and Cut Kindling as their skill,
             // Woodcutting.
             Self::Trample | Self::FellTree | Self::CutKindling => &[Strength, Toughness],
@@ -217,6 +225,9 @@ impl Ability {
             Self::RangedAttack => {
                 "Shoots or throws at your target with the ranged weapon you hold."
             }
+            Self::Defend => {
+                "Raises your guard for a moment; you attack and move slower until it is ready again."
+            }
             Self::Ferment => {
                 "Sets a cask of juice, or of water with fruit or grain, fermenting with yeast."
             }
@@ -238,9 +249,10 @@ impl Ability {
     /// can be (owner, 2026-11-07): only what is safe to leave on, as it waits
     /// until it can be done. Attack (a target, in reach, an enemy) and
     /// Ranged Attack (an enemy targeted, in range: ranged weapons plan PR 6)
-    /// so far; spells by their own rule (`spell::auto_cast`).
+    /// and Defend (an enemy targeted and near, once recharged: shields plan
+    /// PR 5) so far; spells by their own rule (`spell::auto_cast`).
     pub const fn can_be_automatic(self) -> bool {
-        matches!(self, Self::Attack | Self::RangedAttack)
+        matches!(self, Self::Attack | Self::RangedAttack | Self::Defend)
     }
 }
 

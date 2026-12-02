@@ -34,6 +34,7 @@ fn it_lowers_an_illusions_defence_too_and_nothing_else() {
         defence: 1200,
         blows_done: 900,
         blows_taken: 800,
+        wind_up: 1000,
     };
     let mut open = OutOfPosition::default();
     open.after(false, 0);

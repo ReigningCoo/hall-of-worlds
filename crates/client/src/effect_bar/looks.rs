@@ -41,7 +41,8 @@ pub(super) fn timed(effects: &[Effect], now: f64) -> impl Iterator<Item = &Effec
         .filter(move |effect| effect.end.is_some_and(|end| now < end as f64))
 }
 
-/// Whether it does harm: draining, or less of anything.
+/// Whether it does harm: draining, less of anything, or slower attacks or
+/// moves (Defend recharging).
 pub(super) fn is_harmful(effect: &Effect) -> bool {
     if let Source::Spell(part) = effect.source {
         return Outcome::Part(part).aim() == Aim::Harmful;
@@ -53,7 +54,8 @@ pub(super) fn is_harmful(effect: &Effect) -> bool {
         let less = match bonus.amount {
             Amount::Flat(milli) | Amount::Percent(milli) => milli < 0,
         };
-        less || matches!(bonus.stat, Stat::Drain(_) | Stat::DeadlyDrain(_))
+        let slower = matches!(bonus.stat, Stat::WindUp | Stat::MoveCost) && !less;
+        less || slower || matches!(bonus.stat, Stat::Drain(_) | Stat::DeadlyDrain(_))
     })
 }
 
@@ -99,6 +101,8 @@ pub(super) fn icon_path(source: Source) -> &'static str {
         Source::Coated(Wound::Draining) => "icons/lorc/dripping-blade.png",
         Source::Coated(Wound::Weakening) => "icons/lorc/dripping-knife.png",
         Source::ShieldPierced => "icons/lorc/broken-shield.png",
+        Source::Defending => "icons/lorc/shield-reflect.png",
+        Source::DefendRecharge => "icons/delapouite/temporary-shield.png",
     }
 }
 

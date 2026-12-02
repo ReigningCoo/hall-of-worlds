@@ -20,6 +20,12 @@ Right-click Attack on the action bar (or hold a finger on it) to have it used by
 
 **Kick** is known by every creature with legs; drag it onto your action bar from the Abilities page. It takes more than twice as long as a punch. Kicking your target shoves it a step away and hurts it less than a punch; if it has nowhere to go, against a wall or someone else, it hurts it twice as much, still less than a punch. With no target in reach, you kick the closed door beside you instead, and enough kicks break it open for good. Kicking practises the Kick skill, under Melee.
 
+## Defending
+
+**Defend** is known by every creature; drag it onto your action bar from the Abilities page. It raises your guard for 2 seconds: you defend half as well again, with your shield if you hold one, or else your weapon, against blows and against shots your shield could stop. It takes as long as a punch to raise, and then it recharges for 6 seconds from when you used it: its slot stays shaded until it is ready again. While it recharges your attacks wind up half as long again, and with a shield in hand you move slower by its size: a buckler hardly at all, the biggest shields about a third slower.
+
+Made automatic, Defend raises your guard whenever it is ready and an enemy you have targeted is within two cells. Put it before Attack on the action bar, or Attack will always come first.
+
 ## Healing
 
 **Heal** is a spell from your spellbook (see [Magic](magic) for designing your own): it turns about 5 Mana into Health, on you. It heals 12 Health at first, rising with the Healing skill to 120 for a master, and costs less Mana as Healing grows. It always spends its Mana, even when you are already whole; healing beyond your most is lost, and teaches nothing.
@@ -62,7 +68,7 @@ Every attack that lands does some harm; there are no misses. How much depends on
 
 Two even beginners fighting with fists last about 20 seconds; with weapons, a little less. Light weapons give steady fights; heavy ones are swingier, as each blow counts for more.
 
-Armour doesn't protect you yet. Parrying and blocking with a shield are planned.
+Armour doesn't protect you yet. A shield blocks blows and stops shots: see [Shields](shields).
 
 ## Health
 

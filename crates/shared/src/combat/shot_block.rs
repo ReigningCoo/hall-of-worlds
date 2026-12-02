@@ -56,7 +56,10 @@ impl Fighter<'_> {
         let share = shield_share(held.family, sector);
         let aimed = skill_percent(shooter.value(shot.skill));
         let defence = skill_percent(self.value(held.family.skill()));
-        block_chance(cover, share, (aimed, defence), seen)
+        let chance = block_chance(cover, share, (aimed, defence), seen);
+        // A raised guard (Defend) stops more, a pierced one fewer.
+        let guarded = u64::from(chance) * self.guard.defence / 1000;
+        guarded.min(u64::from(MOST_COVER)) as u32
     }
 
     /// Whether its held shield stops `shot` (`shot_block_chance`), rolled

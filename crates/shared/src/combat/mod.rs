@@ -7,6 +7,7 @@ mod block;
 mod cost;
 mod critical;
 mod damage;
+mod defend;
 mod fighter;
 mod guard;
 mod held_shield;
@@ -37,6 +38,10 @@ pub use critical::{CRITICAL_TIMES, Critical, critical_harm};
 pub use damage::{
     Blow, EDGE, UNARMED_DAMAGE, blow, metal_factor, off_hand_share, past_defence, quality_factor,
     roll_blow, strength_hits, weapon_base,
+};
+pub use defend::{
+    DEFEND_COST, FREE_COVER, GUARD_PERCENT, GUARD_SECONDS, MOST_MOVE_PERCENT, RECHARGE_SECONDS,
+    WIND_UP_PERCENT, defend, move_slowing, recharge_span, recharging,
 };
 pub use fighter::{FLAIL_RECOVERY, Fighter, PRACTICE_PER_BLOW, Swing};
 pub use guard::Guard;

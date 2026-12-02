@@ -43,6 +43,7 @@ mod cook;
 mod cook_kitchen;
 mod cook_use;
 mod cut_kindling;
+mod defend;
 mod delete_character;
 mod dev_alignment;
 mod dev_audit;

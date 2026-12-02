@@ -5,7 +5,7 @@
 //! heavy load (`shared::movement`'s training settings), at
 //! most once per skill every 5 seconds, as blows are.
 
-use shared::energy::level_move_energy;
+use shared::energy::{level_move_energy, paced_move};
 use shared::movement::{
     Gait, JUMP_PRACTICE, LevelWay, MOVEMENT_SKILLS, PIONEER_PRACTICE, RIVER_SWIM_PRACTICE,
     RUN_PRACTICE, SNEAK_PRACTICE, SWIM_PRACTICE, Terrain, WildHeights, climb_practice, climbed,
@@ -76,7 +76,8 @@ pub(super) fn terrain_at(world: &ServerWorld, (x, y): (i64, i64)) -> Option<Terr
 
 impl Client {
     /// What a move on a level takes (`walked`, in the wilderness if `wild`): no
-    /// quicker than a sneaking pace while sneaking. Moving into another cell
+    /// quicker than a sneaking pace while sneaking, and dearer while Defend
+    /// recharges with a shield held (`Stat::MoveCost`). Moving into another cell
     /// practises Climbing by its steepness, Swimming by wading, Jumping and,
     /// slowly in the wilderness under a wary eye, Sneaking. Whether the client
     /// is still there, and the cost.
@@ -86,11 +87,13 @@ impl Client {
         walked: Walked,
         wild: bool,
     ) -> (bool, u32) {
+        let now = world.action_clock.ticks();
         let cost = self.sneak_cost(walked.energy, walked.length);
+        // Dearer while Defend recharges with a shield held.
+        let cost = paced_move(cost, self.sheet.move_cost_per_mille(now));
         if walked.cells == 0 {
             return (true, cost);
         }
-        let now = world.action_clock.ticks();
         let slow = self.learning.sneak.stepped(now, walked.cells);
         let sneaked = wild && slow && self.watched(world);
         let moved = Moved {

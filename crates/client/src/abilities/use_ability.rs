@@ -9,13 +9,14 @@ use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::protocol::{ClientMessage, Landed, ServerMessage};
 use shared::sheet::Feeling;
 
+use super::defend;
 use super::manual::Manual;
 use super::own_bar::OwnBar;
 use super::spells::{Standing, ask_cast, auto_aim, can_cast, spell_of};
 use crate::character::{CharacterSheet, WithBonuses};
 use crate::common::{
     CurrentDungeon, DrawnGround, Facing, GameView, Other, OwnAbility, OwnVitals, PlayerSize,
-    PlayerSpeed, SpentEnergy, SpotPosition, Target,
+    PlayerSpeed, ServerTick, SpentEnergy, SpotPosition, Target,
 };
 use crate::connection::{FromServer, ToServer};
 use crate::inventory::Carried;
@@ -98,7 +99,8 @@ type PlayerAt<'w, 's> = Single<'w, 's, (&'static SpotPosition, &'static Facing),
 /// Automatic abilities and spells, done whenever they can be, taking turns in
 /// the bar's order: the first whose time has come is asked for (owner,
 /// 2026-11-07). Attack with an enemy targeted, in sight and in reach; Ranged
-/// Attack with one in sight and in range with no wall between; a
+/// Attack with one in sight and in range with no wall between; Defend,
+/// recharged, with one within two cells (`defend.rs`); a
 /// spell by its effects (`spells::auto_aim`: a heal on the player at a
 /// quarter of their Health, a harmful one when its first step would hit the
 /// enemy targeted), with the Mana. Never while the player is moving or
@@ -110,7 +112,7 @@ pub(super) fn use_automatic(
     (carried, sheet, bonused): (Res<Carried>, Res<CharacterSheet>, Res<WithBonuses>),
     target: Res<Target>,
     (dungeon, ground): (Res<CurrentDungeon>, Res<DrawnGround>),
-    (time, vitals): (Res<Time>, Res<OwnVitals>),
+    (time, vitals, clock): (Res<Time>, Res<OwnVitals>, Res<ServerTick>),
     (player, size): (PlayerAt, Res<PlayerSize>),
     others: Query<(&Other, &SpotPosition)>,
     (moving, manual, peace): (Res<PlayerMoving>, Res<Manual>, Res<super::peace::Peace>),
@@ -173,6 +175,16 @@ pub(super) fn use_automatic(
                         &mut own,
                         &mut to_server,
                     );
+                    return;
+                }
+            }
+            BarThing::Ability(Ability::Defend)
+                if Ability::Defend.can_use(&carried.0, &sheet.0)
+                    && defend::recharged(&sheet.0, &clock, now) =>
+            {
+                let near = enemy.is_some_and(|(_, them)| defend::near(&dungeon.level, &me, &them));
+                if near {
+                    ask(Ability::Defend, None, now, &mut own, &mut to_server);
                     return;
                 }
             }

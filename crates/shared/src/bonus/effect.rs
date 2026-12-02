@@ -83,6 +83,13 @@ pub enum Source {
     /// plan PR 4, `ranged::pierced`): Defence lower a few seconds; another
     /// starts it again.
     ShieldPierced,
+    /// The Defend ability's raised guard (shields plan PR 5,
+    /// `combat::defend`): Defence higher for a moment.
+    Defending,
+    /// The Defend ability recharging (`combat::defend`): attacks wind up
+    /// slower, and moves cost more by the shield held; Defend can't be used
+    /// again until it ends.
+    DefendRecharge,
     // New sources go at the end: messages carry one by its place in this list.
 }
 

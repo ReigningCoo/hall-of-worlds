@@ -104,8 +104,8 @@ pub use coins::Metal;
 pub use coins::{CoinPiece, coin_pieces, show_coins};
 pub use creatures::{
     AbilitiesPage, Attacked, CancelledEnergy, CarryLimit, CharacterRefused, Dressing, EscortGait,
-    MakesCharacters, MakingCharacter, Occupied, Other, PlayerGait, PlayerSize, PlayerSpeed,
-    SkillsPage, SpellsPage, SpentEnergy,
+    MakesCharacters, MakingCharacter, Occupied, Other, PlayerGait, PlayerMoveCost, PlayerSize,
+    PlayerSpeed, SkillsPage, SpellsPage, SpentEnergy,
 };
 pub use debug::{
     CreateMobOrder, DebugInfo, DebugTools, DetectMonsters, FreezeMobs, FurnitureClicked, GodMode,
@@ -248,6 +248,7 @@ impl Plugin for CommonPlugin {
             .init_resource::<ViewTurn>()
             .init_resource::<ClickMode>()
             .init_resource::<PlayerSpeed>()
+            .init_resource::<PlayerMoveCost>()
             .init_resource::<PlayerGait>()
             .init_resource::<EscortGait>()
             .init_resource::<PlayerSize>()
