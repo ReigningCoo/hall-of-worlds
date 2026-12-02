@@ -118,10 +118,7 @@ pub(super) fn grid_weight(carried: &Inventory, holder: Holder, limit: u32) -> St
                 .iter()
                 .map(|placed| placed.item.total_weight())
                 .sum();
-            weight_words(
-                held,
-                item.kind.def().container.and_then(|bag| bag.max_total),
-            )
+            weight_words(held, item.container().and_then(|bag| bag.max_total))
         }
     }
 }

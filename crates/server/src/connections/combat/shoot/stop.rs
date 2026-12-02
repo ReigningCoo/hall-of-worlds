@@ -9,6 +9,9 @@
 //! nets and lassos catch the mob they hit (`hold.rs`); a boomerang meeting
 //! nobody turns back, and anything on a line is pulled in (`back.rs`). PR 8:
 //! a coated shot's poison gets into a mob it cuts or stabs (`wound_mob`).
+//! Shields plan PR 4: one a mob's shield stops does no harm and falls at its
+//! feet, as from anything hard; a pilum or angon so stopped lowers the
+//! mob's Defence a while (`pierce_mob`).
 
 use shared::coating::enters;
 use shared::creature::Size;
@@ -17,7 +20,7 @@ use shared::item::Item;
 use shared::item_form::ItemForm;
 use shared::noise::Source;
 use shared::protocol::{Landed, ServerMessage, ShotNews};
-use shared::ranged::{Ending, Family, Stop, after_stop, returns};
+use shared::ranged::{Ending, Family, Stop, after_stop, pierces_shields, returns};
 use shared::rng::Seed;
 use shared::spot::Spot;
 
@@ -27,7 +30,9 @@ use super::fly::{Present, tell};
 use super::hold::entangle;
 use crate::ServerWorld;
 use crate::connections::Client;
-use crate::entities::{Harmer, MobHit, Shooter, lodge, make_noise, shoot_mob, wound_mob};
+use crate::entities::{
+    Harmer, MobHit, Shooter, ShotOnMob, lodge, make_noise, pierce_mob, shoot_mob, wound_mob,
+};
 
 /// `shot` met `present`'s creature `index` `along` units into its flight:
 /// whether it flies on (pulled back on its line).
@@ -59,7 +64,13 @@ pub(super) fn on_creature(
         from: shot.flight.from,
         member: None,
     };
-    let Some((hit, armour)) = shoot_mob(world, (shot.place, shot.here), id, by, tick) else {
+    let landed = shoot_mob(world, (shot.place, shot.here), id, by, tick);
+    let Some(ShotOnMob {
+        hit,
+        armour,
+        blocked,
+    }) = landed
+    else {
         return finish(
             clients,
             (i, world),
@@ -68,19 +79,38 @@ pub(super) fn on_creature(
             (Stop::Floor, None),
         );
     };
-    poison(&clients[i], world, (shot, id, &hit), tick);
+    if blocked && pierces_shields(&shot.item) {
+        pierce_mob(world, shot.place, id, tick);
+    }
+    if !blocked {
+        poison(&clients[i], world, (shot, id, &hit), tick);
+    }
     let shooter = &mut clients[i];
     shooter.practise(shot.shot.skill, hit.kind, tick);
     shooter.send_sheet(tick);
-    shooter.link.send(&ServerMessage::AbilityLanded {
-        who: None,
-        target: Some(id),
-        landed: Landed::Hit {
+    let landed = match blocked {
+        true => Landed::Blocked,
+        false => Landed::Hit {
             harm: hit.harm,
             left: hit.left,
             struck: hit.struck,
         },
+    };
+    shooter.link.send(&ServerMessage::AbilityLanded {
+        who: None,
+        target: Some(id),
+        landed,
     });
+    if blocked {
+        let on = (at, Some(id));
+        return finish(
+            clients,
+            (i, world),
+            (shot, present),
+            on,
+            (Stop::Armour, None),
+        );
+    }
     if hit.left > 0 && entangle(clients, (i, world), (shot, present), (id, &hit)) {
         return false;
     }

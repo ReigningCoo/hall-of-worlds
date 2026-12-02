@@ -38,6 +38,20 @@ impl Inventory {
                 })
     }
 
+    /// How many more things this grid takes, each of a stack counted, when it
+    /// has a most (`ContainerDef::most`: a shield's hollow); `None` without.
+    pub(super) fn room_left(&self, holder: Holder) -> Option<u32> {
+        let Holder::Inside(id) = holder else {
+            return None;
+        };
+        let item = self.find(id)?;
+        let most = u32::from(item.container()?.most?);
+        let inside: u32 = (item.contents.iter())
+            .map(|placed| placed.item.count())
+            .sum();
+        Some(most.saturating_sub(inside))
+    }
+
     /// Whether this carried item may go in this grid, wherever in it: all but
     /// the room.
     pub(super) fn may_hold(&self, holder: Holder, item: &Item) -> Result<(), MoveRefused> {
@@ -48,11 +62,17 @@ impl Inventory {
             return Err(MoveRefused::IntoItself);
         }
         let target_item = self.find(target).ok_or(MoveRefused::NoSuchGrid)?;
-        let Some(container) = target_item.kind.def().container else {
+        let Some(container) = target_item.container() else {
             return Err(MoveRefused::NoSuchGrid);
         };
         if item.members().any(|one| !container.takes(one.kind)) {
             return Err(MoveRefused::NotTaken);
+        }
+        if container.most.is_some() && !target_item.holds_or_is(item.id) {
+            let left = self.room_left(holder).unwrap_or(u32::MAX);
+            if item.count() > left {
+                return Err(MoveRefused::TooMany);
+            }
         }
         if !item.shape().smaller_than(target_item.shape()) {
             return Err(MoveRefused::TooBig);
@@ -72,11 +92,7 @@ impl Inventory {
         let mut lying_in_it = item.members().map(Item::own_weight).max().unwrap_or(0);
         for &container in chain.iter().rev() {
             let holding = self.find(container).ok_or(MoveRefused::NoSuchGrid)?;
-            let def = holding
-                .kind
-                .def()
-                .container
-                .ok_or(MoveRefused::NoSuchGrid)?;
+            let def = holding.container().ok_or(MoveRefused::NoSuchGrid)?;
             let gained = if holding.holds_or_is(item.id) {
                 0
             } else {

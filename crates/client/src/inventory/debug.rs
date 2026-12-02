@@ -33,7 +33,7 @@ pub(super) fn run_debug(
             }
             InventoryDebug::OpenBags => {
                 for placed in &carried.0.items {
-                    if placed.item.kind.def().container.is_some() {
+                    if placed.item.container().is_some() {
                         let bag = Holder::Inside(placed.item.id);
                         open.open(bag, &carried.0, &mut commands, &mut dom);
                     }

@@ -12,6 +12,7 @@ mod design;
 mod family;
 mod form;
 mod grid;
+mod hollow;
 mod outline;
 mod paint;
 mod parts;
@@ -21,11 +22,12 @@ mod table;
 mod weight;
 
 pub use construction::Construction;
-pub use cover::MOST_COVER;
+pub use cover::{MOST_COVER, cover_of};
 pub use design::Design;
 pub use family::Family;
 pub use form::ShieldForm;
 pub use grid::{GRIDS, Grid, STEP_CM, Width, grid_of};
+pub use hollow::{HOLLOW_CELLS, HOLLOW_TAKES};
 pub use outline::Outline;
 pub use paint::{Paint, Pattern};
 pub use parts::{Boss, Extra, Extras, Facing, Grip, Profile, Rim};
@@ -44,5 +46,7 @@ pub fn rolled_designs() -> impl Iterator<Item = (Design, Outline, (u16, u16), Wi
         .map(|row| (row.design, row.outline, row.height, row.width))
 }
 
+#[cfg(test)]
+mod hollow_tests;
 #[cfg(test)]
 mod tests;

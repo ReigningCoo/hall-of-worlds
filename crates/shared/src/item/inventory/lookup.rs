@@ -37,7 +37,7 @@ impl Inventory {
             Holder::Inside(id) if self.adds_to_grid(id) => None,
             Holder::Inside(id) => {
                 let item = self.find(id)?;
-                item.kind.def().container?;
+                item.container()?;
                 Some(&item.contents)
             }
         }
@@ -49,7 +49,7 @@ impl Inventory {
             Holder::Inventory => Some(self.combined_size()),
             Holder::Inside(id) if self.adds_to_grid(id) => None,
             Holder::Inside(id) => {
-                let container = self.find(id)?.kind.def().container?;
+                let container = self.find(id)?.container()?;
                 Some((container.width, container.height))
             }
         }

@@ -11,7 +11,7 @@ use shared::behaviour::Member;
 use shared::creature::CreatureKind;
 use shared::noise::Source;
 use shared::protocol::{ServerMessage, ShotId, ShotNews};
-use shared::ranged::{Ending, Stop};
+use shared::ranged::{Ending, Stop, pierces_shields};
 use shared::sheet::Attributes;
 
 use super::fly::{Present, present, tell};
@@ -19,7 +19,9 @@ use super::on_player::shot_player;
 use super::stop::land;
 use super::{InFlight, Way};
 use crate::connections::Client;
-use crate::entities::{MobShot, Shooter, make_noise, shoot_mob, take_mob_ammo};
+use crate::entities::{
+    MobShot, Shooter, ShotOnMob, make_noise, pierce_mob, shoot_mob, take_mob_ammo,
+};
 use crate::ids::new_id;
 use crate::storage::SiteId;
 use crate::{ServerWorld, TICKS_PER_SECOND};
@@ -169,7 +171,13 @@ fn meet(
     };
     let landed = shoot_mob(world, (flight.place, flight.here), id, by, tick);
     let (on, stop, into) = match landed {
-        Some((hit, armour)) => {
+        Some(ShotOnMob { blocked: true, .. }) => {
+            if pierces_shields(&flight.item) {
+                pierce_mob(world, flight.place, id, tick);
+            }
+            (Some(id), Stop::Armour, None)
+        }
+        Some(ShotOnMob { hit, armour, .. }) => {
             let stop = if armour { Stop::Armour } else { Stop::Flesh };
             (Some(id), stop, (hit.left > 0).then_some(id))
         }

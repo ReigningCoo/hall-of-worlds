@@ -19,6 +19,7 @@ fn shield(family: Family) -> HeldShield {
         grams: 4000,
         quality: Quality::Common,
         size: Size::Medium,
+        face_cm2: 4500,
     }
 }
 

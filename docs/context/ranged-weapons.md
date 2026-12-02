@@ -17,7 +17,7 @@ Handheld weapons shot or thrown by muscle alone, their ammunition, holders and s
 - Arrows left in a body are recovered when butchering or looting it.
 - No slingshots, no kunai, no stringing action, no damp weakening composite bows, no recasting lead bullets (later, with smithing).
 - Skill tree: blowguns under ranged; spear-throwers and entangling under thrown.
-- Shields: pila and angons in a shield fall out at once, lowering its bearer's Defence for about 5 s; shields holding ammunition (plumbatae in the hollow) give storage shown in the middle of the inventory. Both wait until shields are items (`todo-shield-ranged-parts`).
+- Shields: pila and angons in a shield fall out at once, lowering its bearer's Defence for about 5 s; shields holding ammunition (plumbatae in the hollow) give storage shown in the middle of the inventory. Both built by the shields plan's PR 4 (`docs/context/shields.md`).
 - Mobs use ranged weapons too (PR 9).
 
 ## Ranged weapons as items (PR 1, built: `shared::ranged`)
@@ -81,5 +81,5 @@ Handheld weapons shot or thrown by muscle alone, their ammunition, holders and s
 
 ## Later
 
-- Shields' parts (`todo-shield-ranged-parts`), siege engines (`todo-siege-engines`), stringing and damp, recasting bullets, archers' gear (bracers, thumb rings, tabs).
+- Siege engines (`todo-siege-engines`), stringing and damp, recasting bullets, archers' gear (bracers, thumb rings, tabs).
 - Left by PR 9 (`todo-ranged-leftovers`): mobs throwing javelins, bolas, nets and lassos (needing an `entangle_player`, and players caught held as a spell's paralysis holds them), mobs cutting themselves out of nets, mobs' ammunition coated with poison and poison reaching players, mobs' skills for aim and reloading, belt holders on mobs, real bandits, hunters and guards.

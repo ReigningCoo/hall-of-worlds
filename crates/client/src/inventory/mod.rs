@@ -7,6 +7,7 @@ mod ground;
 mod ground_shown;
 mod hands;
 mod hold;
+mod hollow;
 mod panels;
 mod quest_drop;
 
@@ -156,6 +157,12 @@ impl Plugin for InventoryPlugin {
         app.add_systems(Update, panels::switch_pages.after(panels::toggle_inventory));
         // Before the grids are drawn, so a sort shows at once.
         app.add_systems(Update, sort::press_sort.before(panels::show_grids));
+        app.add_systems(
+            Update,
+            (hollow::bind_hollow, hollow::show_hollow)
+                .chain()
+                .before(panels::show_grids),
+        );
         #[cfg(not(target_arch = "wasm32"))]
         app.add_message::<InventoryDebug>()
             .add_systems(Update, run_debug.before(panels::forget_closed));

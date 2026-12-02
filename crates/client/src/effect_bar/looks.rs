@@ -98,6 +98,7 @@ pub(super) fn icon_path(source: Source) -> &'static str {
         },
         Source::Coated(Wound::Draining) => "icons/lorc/dripping-blade.png",
         Source::Coated(Wound::Weakening) => "icons/lorc/dripping-knife.png",
+        Source::ShieldPierced => "icons/lorc/broken-shield.png",
     }
 }
 

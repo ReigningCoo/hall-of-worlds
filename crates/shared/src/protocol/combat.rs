@@ -67,6 +67,10 @@ pub enum Landed {
     /// A moromi was pressed (Press Oil: `target` is `None`) into this many
     /// bottles of soy sauce (cooking plan PR 12).
     SoySauce { bottles: u32 },
+    /// A shot or throw was stopped by the shield of the one it met (shields
+    /// plan PR 4): no harm. Told to the shooter (`target` the one it met)
+    /// and to a player whose shield stopped it (`who` the shooter).
+    Blocked,
 }
 
 /// What one run of an Alchemy process made (`Landed::Alchemy`). The

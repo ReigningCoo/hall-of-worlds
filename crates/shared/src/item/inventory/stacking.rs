@@ -17,7 +17,10 @@ impl Inventory {
             return Err(MoveRefused::IntoItself);
         }
         let plain = limits.room(&placed.item, item);
-        let count = self.coin_room(item, onto, holder, limits, plain);
+        let mut count = self.coin_room(item, onto, holder, limits, plain);
+        if let Some(left) = self.room_left(holder) {
+            count = count.min(left);
+        }
         if count == 0 {
             return Err(MoveRefused::NoStackRoom);
         }

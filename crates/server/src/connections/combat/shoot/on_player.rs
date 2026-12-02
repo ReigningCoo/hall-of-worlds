@@ -1,14 +1,17 @@
 //! A player struck by a mob's shot (ranged weapons plan PR 9): harmed
 //! through their armour where it lands (`Fighter::shot_harm`, from where it
 //! was loosed and the way they face), less on Easy and more on Hard, as a
-//! mob's blow would be (`struck`), and told who hit them.
+//! mob's blow would be (`struck`), and told who hit them. Their held shield
+//! may stop it (shields plan PR 4), more often when they see it coming (the
+//! shooter in their field of view): no harm, the shield's leaf practised,
+//! and a pilum or angon so stopped lowers their Defence a while.
 
 use shared::combat::{Fighter, Guard, ShotHit, Wielded};
 use shared::creature::CreatureKind;
 use shared::id::Id;
 use shared::item::Inventory;
 use shared::protocol::{Landed, ServerMessage};
-use shared::ranged::Stop;
+use shared::ranged::{Stop, pierced, pierces_shields};
 use shared::sheet::Attributes;
 use shared::vitals::Points;
 
@@ -33,9 +36,17 @@ pub(super) fn shot_player(
     let shooter = Fighter::mob(kind, attributes, wielded, &[], Guard::NONE);
     let target = client.entity_id();
     let mut rng = luck(tick, mob, target);
-    let where_it_is = (shot.flight.from, body.at, client.heading);
-    let ShotHit { hit, armour, fire } =
-        shooter.shot_harm(&shot.shot, &client.defender(tick), where_it_is, &mut rng);
+    let seen = client.cone().is_none_or(|cone| cone.sees(shot.flight.from));
+    let where_it_is = ((shot.flight.from, body.at, client.heading), seen);
+    let ShotHit {
+        hit,
+        armour,
+        fire,
+        blocked,
+    } = shooter.shot_harm(&shot.shot, &client.defender(tick), where_it_is, &mut rng);
+    if blocked {
+        return blocked_by_shield(client, world, (shot, mob, kind), tick);
+    }
     let harm = Points(hit.harm.milli().saturating_add(fire.milli()));
     // Less on Easy, more on Hard and Ironman.
     let harm = client.playing_on().harm_taken(harm);
@@ -50,4 +61,28 @@ pub(super) fn shot_player(
         },
     });
     if armour { Stop::Armour } else { Stop::Flesh }
+}
+
+/// `shot` by mob `mob` (a `kind`) stopped by `client`'s shield: the leaf
+/// practised, a pilum's effect laid on, and told. It stops as on anything
+/// hard.
+fn blocked_by_shield(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    (shot, mob, kind): (&InFlight, Id, CreatureKind),
+    tick: u64,
+) -> Stop {
+    if pierces_shields(&shot.item) {
+        let (sheet, situation) = client.sheet_and_situation();
+        sheet.add_effect(pierced(tick), situation, tick);
+        client.refresh_attributes(tick);
+        client.unsaved = true;
+    }
+    struck(client, world, (Points::ZERO, None, true), kind, tick);
+    client.link.send(&ServerMessage::AbilityLanded {
+        who: Some(mob),
+        target: None,
+        landed: Landed::Blocked,
+    });
+    Stop::Armour
 }

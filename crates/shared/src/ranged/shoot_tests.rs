@@ -257,7 +257,8 @@ fn a_shot_from_behind_never_lands_on_the_face_and_fire_adds_a_little() {
     let (at, behind) = (Spot::middle_of((0, 0)), Spot::middle_of((-4, 0)));
     let mut rng = Seed::new(6).rng();
     for _ in 0..200 {
-        let hit = shooter.shot_harm(&fire.shot, &target, (behind, at, Heading::EAST), &mut rng);
+        let place = ((behind, at, Heading::EAST), false);
+        let hit = shooter.shot_harm(&fire.shot, &target, place, &mut rng);
         let part = hit.hit.struck.expect("a place").part;
         assert!(
             !matches!(part, PartKind::Face | PartKind::Chest),

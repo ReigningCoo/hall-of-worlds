@@ -83,16 +83,32 @@ impl<'a> HeldLauncher<'a> {
 impl Inventory {
     /// The ranged weapon or throwing blade held, if any: a ranged weapon
     /// before a blade, as with a sword in one hand and a bow in the other
-    /// Ranged Attack shoots the bow.
+    /// Ranged Attack shoots the bow. With none in hand, a dart in a held
+    /// shield's hollow (shields plan PR 4: `shield::ShieldForm::hollow`).
     pub fn held_launcher(&self) -> Option<HeldLauncher<'_>> {
         let held = |item: &&Item| {
             (item.kind.def().wear).is_some_and(|wear| wear.locations.contains(&Location::Held))
         };
         let mut launchers = self.worn.iter().filter(held).filter_map(HeldLauncher::of);
-        let first = launchers.next()?;
+        let Some(first) = launchers.next() else {
+            return self.hollow_dart();
+        };
         Some(match first.ranged() {
             Some(_) => first,
             None => launchers.find(|l| l.ranged().is_some()).unwrap_or(first),
         })
+    }
+
+    /// A dart in a held shield's hollow, to throw: the smallest stack, so
+    /// stacks are used up.
+    fn hollow_dart(&self) -> Option<HeldLauncher<'_>> {
+        let shields = self.worn.iter().filter(|item| {
+            matches!(item.form, Some(ItemForm::Shield(_))) && item.container().is_some()
+        });
+        shields
+            .flat_map(|shield| shield.contents.iter().map(|placed| &placed.item))
+            .filter(|stack| !stack.holds_quest_item())
+            .filter_map(HeldLauncher::of)
+            .min_by_key(|launcher| launcher.item.count())
     }
 }

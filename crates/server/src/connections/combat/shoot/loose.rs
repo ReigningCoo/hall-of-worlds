@@ -129,9 +129,12 @@ pub(in crate::connections) fn land_shot(
         })
 }
 
-/// One of the held stack (a dart off a handful), or the held thing itself.
+/// One of the held stack (a dart off a handful), or the held thing itself;
+/// else one from a shield's hollow (shields plan PR 4: `held_launcher`).
 fn take_thrown(inventory: &mut Inventory, held: Id) -> Option<Item> {
-    let worn = inventory.worn.iter_mut().find(|item| item.id == held)?;
+    let Some(worn) = inventory.worn.iter_mut().find(|item| item.id == held) else {
+        return inventory.take_one(held, &mut new_id);
+    };
     match worn.take_top(&mut new_id) {
         Some(one) => Some(one),
         None => inventory.hand_over(held),

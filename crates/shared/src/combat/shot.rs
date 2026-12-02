@@ -4,7 +4,8 @@
 //! a damage type by the shot's split; then the armour there, the creature's
 //! own coat, Curse and Stoneskin, as a blow's (`landing`). Defence turns no
 //! shot: missing is the flight's own (`ranged::deviate`). A fire arrow's
-//! little fire harm goes on top, past armour.
+//! little fire harm goes on top, past armour. First, a held shield may stop
+//! it (shields plan PR 4, `shot_block.rs`): then it does no harm at all.
 
 use super::aim::{aim, best_type, choose_place, choose_type};
 use super::{Fighter, Hit, Split, Struck, roll_blow, skill_percent};
@@ -27,26 +28,43 @@ pub struct Shot {
 }
 
 /// A shot that landed: as a blow's `Hit`, whether armour took something off
-/// it (a hard hit, for breaking), and the fire harm it did.
+/// it (a hard hit, for breaking), and the fire harm it did. `blocked`: the
+/// defender's shield stopped it (`Hit::shield`, no harm, no place struck).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ShotHit {
     pub hit: Hit,
     pub armour: bool,
     pub fire: Points,
+    pub blocked: bool,
 }
 
 impl Fighter<'_> {
     /// What `shot`, coming from `from`, does to `defender` standing at `at`
-    /// facing `heading`, with luck rolled from `rng`.
+    /// facing `heading` (who saw it coming, or not: `seen`), with luck
+    /// rolled from `rng`.
     pub fn shot_harm(
         &self,
         shot: &Shot,
         defender: &Fighter,
-        (from, at, heading): (Spot, Spot, Heading),
+        ((from, at, heading), seen): ((Spot, Spot, Heading), bool),
         rng: &mut Rng,
     ) -> ShotHit {
-        let harm = shot.harm * roll_blow(rng) / 1000;
         let sector = Sector::of(heading, at, from);
+        if defender.blocks_shot(shot, self, (sector, seen), rng) {
+            return ShotHit {
+                hit: Hit {
+                    harm: Points(0),
+                    struck: None,
+                    natural: true,
+                    hidden: false,
+                    shield: true,
+                },
+                armour: false,
+                fire: Points(0),
+                blocked: true,
+            };
+        }
+        let harm = shot.harm * roll_blow(rng) / 1000;
         let parts = hit_parts(defender.kind);
         let mut reached: Vec<Reached> = (parts.iter())
             .filter(|part| sector.sees(part))
@@ -81,6 +99,7 @@ impl Fighter<'_> {
             },
             armour,
             fire: Points(shot.fire.min(u64::from(u32::MAX)) as u32),
+            blocked: false,
         }
     }
 

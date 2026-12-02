@@ -10,7 +10,7 @@ has_children: true
 
 A shield is held in one hand. It fills that hand: you can hold one weapon in your other hand, but not a weapon that needs both hands, a second weapon or a second shield. A shield is never a weapon itself. Armoursmiths sell them. Back to [Items](../items).
 
-Shields come in four kinds, each trained by its own part of the Defence skill: Buckler, Round Shield, Kite Shield and Tower Shield. Blocking with them, stopping arrows and the rest are still to come. Each kind has its own page, with a page and a picture for every named shield:
+Shields come in four kinds, each trained by its own part of the Defence skill: Buckler, Round Shield, Kite Shield and Tower Shield. Each kind has its own page, with a page and a picture for every named shield:
 
 - [Bucklers](bucklers/)
 - [Round shields](round-shields/)
@@ -27,6 +27,14 @@ No two shields are quite alike: each is made at its own size, in its own way and
 | Round Shield | A round shield, or an oval, crescent or notched one about as long as wide | 45 cm to 1.1 m | Round Shield, Viking Shield, Targe, Rotella, Aspis, Clipeus, Parma, Chīmalli, Taming, Rattan Shield, Yetholm Shield, Oval Shield, Boeotian Shield (notched), Figure-of-eight Shield, Adarga (two overlapping ovals), Pelta (a crescent) |
 | Kite Shield | A shield pointed at the bottom, with straps for the forearm or a hand strap | 50 cm to 1.3 m tall | Kite Shield, Flat-topped Kite Shield, Heater Shield, Bouche (with a notch for a lance), Hungarian Shield (its top sweeping up into a wing) |
 | Tower Shield | A body shield: curved, long, long and narrow, or standing | 55 cm to 1.5 m tall | Scutum (curved), Oval Scutum, Thyreos, Isihlangu (hide on a staff), Umbumbuluzo, Kalasag (with prongs), Klebit (six-sided), Baluse, Kurabit, Kanta, Salawaku (waisted), Qauata, Roromaraugi, Pavise, Hand Pavise |
+
+## Blocking
+
+A shield blocks blows from the front and from the shield side (your left) with your skill in its kind of shield, if that is better than your weapon's Defence. From your weapon side it counts for half, and from behind not at all. A buckler, held out at arm's length, counts fully on both sides. Flails get round part of a shield.
+
+A shield can also stop arrows, bolts, stones and anything thrown at you. The bigger it is, the more of you it covers and the more often it stops them, but never from behind and only half as well from your weapon side. A much better archer gets past it more often. You stop far more when you can see the shot coming: when whoever shoots is in your field of view (for a creature, when it is the one it is fighting). A stopped shot does no harm and falls at your feet. A pilum or angon stopped by a shield sticks in it: you wrench it out and drop it, and defend less well for about 5 seconds.
+
+A shield with a hollow, such as the Clipeus, carries darts behind it. While you hold it, its hollow shows below your bag slots on the inventory screen: put darts in it, and Ranged Attack throws them when you have no dart in hand.
 
 ## How they are made
 

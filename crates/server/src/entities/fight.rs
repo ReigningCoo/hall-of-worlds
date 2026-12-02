@@ -34,7 +34,8 @@ pub(crate) enum MobBlow {
         target: Id,
         kind: CreatureKind,
         attributes: Attributes,
-        wielded: Wielded,
+        /// Boxed, as it is the most of this blow (`clippy::large_enum_variant`).
+        wielded: Box<Wielded>,
         /// What spells on it do to its blow (a Curse).
         guard: Guard,
         swing: Swing,
@@ -139,7 +140,7 @@ pub(super) fn mob_turn(
                 target,
                 kind: mob.kind,
                 attributes: *mob.spells.attributes().unwrap_or(&mob.attributes),
-                wielded: mob.wielded,
+                wielded: Box::new(mob.wielded),
                 guard: mob.spells.guard(),
                 swing,
                 body,

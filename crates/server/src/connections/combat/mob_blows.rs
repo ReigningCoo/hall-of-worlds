@@ -61,7 +61,7 @@ pub(crate) fn take_mob_blows(
                 body,
                 ..
             } => {
-                let attacker = Fighter::mob(kind, &attributes, wielded, &[], guard);
+                let attacker = Fighter::mob(kind, &attributes, *wielded, &[], guard);
                 let placed = client.body(world).map(|target| Placed {
                     attacker: body,
                     target,

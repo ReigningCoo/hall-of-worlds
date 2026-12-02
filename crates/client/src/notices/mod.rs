@@ -141,6 +141,17 @@ fn show_notices(
                 ..
             } => fermenting(*days),
             ServerMessage::VinegarSoon(cask) => format!("{cask} turns to vinegar soon"),
+            // Shields plan PR 4: a shot stopped by a shield.
+            ServerMessage::AbilityLanded {
+                who: Some(_),
+                landed: Landed::Blocked,
+                ..
+            } => "Your shield stopped it".to_owned(),
+            ServerMessage::AbilityLanded {
+                who: None,
+                landed: Landed::Blocked,
+                ..
+            } => "Stopped by a shield".to_owned(),
             _ => continue,
         };
         dom.set_text("notices/words", words);
