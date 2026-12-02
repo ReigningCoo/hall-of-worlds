@@ -108,6 +108,7 @@ mod visited_gates;
 mod vitals;
 mod wearing;
 mod welcome;
+mod woodwork;
 
 use action::Action;
 pub(super) use answer::answer;
@@ -252,8 +253,9 @@ pub struct Client {
     pressing: Option<shared::potion::Pressing>,
     /// The Alchemy process being run and the runs left (`alchemy.rs`).
     alchemy: Option<shared::alchemy::AlchemyOrder>,
-    /// The cooking process being run and the runs left (`cook.rs`).
+    /// The cooking process and woodworking order being run, with their runs left.
     cooking: Option<shared::cooking::CookOrder>,
+    woodwork: Option<shared::woodwork::WoodworkOrder>,
     /// What Ferment sets going while it winds up (`ferment.rs`).
     fermenting: Option<shared::ferment::FermentOrder>,
     /// The spell asked for, and the one under way (`cast.rs`); shots in flight (`combat/shoot.rs`).

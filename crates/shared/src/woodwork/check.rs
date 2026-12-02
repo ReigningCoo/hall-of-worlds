@@ -1,0 +1,165 @@
+//! An order checked against what is carried and where (woodwork plan PR 3):
+//! both sides use it, the server before each run and when it lands.
+
+use super::{
+    MakeRefused, Making, ProcessRefused, Processing, Product, Tool, WoodStep, WoodworkOrder,
+    Workshop, part_uses, plan_making, processing,
+};
+use crate::cask::Toast;
+use crate::craft::{Draft, Planned, Quench, sub_root};
+use crate::id::Id;
+use crate::item::{Inventory, Item};
+use crate::skill::Skills;
+
+/// Why an order can't be run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WoodRefused {
+    /// No steps, or more than one to process with.
+    Steps,
+    /// A step's tool is nowhere to hand (the Lathe away from a Workbench).
+    NoTool(Tool),
+    /// Something named isn't carried nor lying in reach, or is named twice.
+    NotCarried,
+    /// The finish isn't oil or a potion.
+    Finish,
+    Process(ProcessRefused),
+    Make(MakeRefused),
+}
+
+/// A processing step checked.
+#[derive(Clone, Debug)]
+pub struct ProcessChecked {
+    pub processing: Processing,
+    /// The log or piece as carried now.
+    pub input: Item,
+    pub step: WoodStep,
+    /// The ∛ of its tool's sub-skill (the yield).
+    pub root: u32,
+}
+
+/// A making checked, owning what `Making` borrows.
+#[derive(Clone, Debug)]
+pub struct MakeChecked {
+    pub product: &'static Product,
+    pub draft: Draft,
+    pub steps: Vec<WoodStep>,
+    /// The parts as carried now, in order.
+    pub parts: Vec<Item>,
+    /// The finish and the bottle it comes from.
+    pub finish: Option<(Quench, Id)>,
+    pub toast: Toast,
+    pub place: super::Place,
+    pub today: u64,
+    pub planned: Planned,
+}
+
+impl MakeChecked {
+    /// The making, for the rules.
+    pub fn with_making<R>(&self, f: impl FnOnce(&Making) -> R) -> R {
+        let parts: Vec<&Item> = self.parts.iter().collect();
+        f(&Making {
+            draft: &self.draft,
+            steps: &self.steps,
+            parts: &parts,
+            finish: self.finish.as_ref().map(|(quench, _)| quench.clone()),
+            toast: self.toast,
+            place: self.place,
+            today: self.today,
+        })
+    }
+}
+
+/// What one run of an order does.
+#[derive(Clone, Debug)]
+pub enum WoodChecked {
+    Process(Box<ProcessChecked>),
+    Make(Box<MakeChecked>),
+}
+
+impl Inventory {
+    /// Checks one run of `order` at `shop` for a woodworker with `skills`.
+    pub fn check_woodwork(
+        &self,
+        order: &WoodworkOrder,
+        shop: &Workshop,
+        skills: &Skills,
+    ) -> Result<WoodChecked, WoodRefused> {
+        if order.steps.is_empty() {
+            return Err(WoodRefused::Steps);
+        }
+        let mut steps = Vec::new();
+        for &tool in &order.steps {
+            let (step, _) = self
+                .woodwork_tool(tool, shop)
+                .ok_or(WoodRefused::NoTool(tool))?;
+            steps.push(step);
+        }
+        match &order.work {
+            super::Work::Process { input, rive_into } => {
+                let [step] = steps[..] else {
+                    return Err(WoodRefused::Steps);
+                };
+                let input = self
+                    .woodwork_piece(*input, shop)
+                    .ok_or(WoodRefused::NotCarried)?;
+                let processing =
+                    processing(step.tool, input, *rive_into).map_err(WoodRefused::Process)?;
+                Ok(WoodChecked::Process(Box::new(ProcessChecked {
+                    processing,
+                    input: input.clone(),
+                    step,
+                    root: sub_root(skills, step.tool.sub_skill()),
+                })))
+            }
+            super::Work::Make {
+                draft,
+                parts,
+                finish,
+                toast,
+            } => {
+                let mut held: Vec<Item> = Vec::new();
+                for (at, &id) in parts.iter().enumerate() {
+                    let part = self
+                        .woodwork_piece(id, shop)
+                        .ok_or(WoodRefused::NotCarried)?;
+                    if parts[..at].contains(&id) {
+                        return Err(WoodRefused::NotCarried);
+                    }
+                    held.push(part.clone());
+                }
+                let finish = match finish {
+                    None => None,
+                    Some(id) => {
+                        let bottle = self.carried_piece(*id).ok_or(WoodRefused::NotCarried)?;
+                        Some((Quench::of(bottle).ok_or(WoodRefused::Finish)?, *id))
+                    }
+                };
+                let refs: Vec<&Item> = held.iter().collect();
+                let making = Making {
+                    draft,
+                    steps: &steps,
+                    parts: &refs,
+                    finish: finish.as_ref().map(|(quench, _)| quench.clone()),
+                    toast: *toast,
+                    place: shop.place(),
+                    today: shop.today,
+                };
+                let product = making.check().map_err(WoodRefused::Make)?;
+                part_uses(&making, product, Id::stand_in(0)).map_err(WoodRefused::Make)?;
+                let planned = plan_making(&making, product, skills);
+                let checked = MakeChecked {
+                    product,
+                    draft: *draft,
+                    steps,
+                    parts: held,
+                    finish,
+                    toast: *toast,
+                    place: shop.place(),
+                    today: shop.today,
+                    planned,
+                };
+                Ok(WoodChecked::Make(Box::new(checked)))
+            }
+        }
+    }
+}

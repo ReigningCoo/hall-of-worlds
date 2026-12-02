@@ -63,6 +63,7 @@ impl Client {
                 | Act::PressJuice
                 | Act::Alchemy
                 | Act::Cook
+                | Act::Woodwork
                 | Act::Ferment
                 | Act::FellTree { .. }
                 | Act::CutKindling(_)
@@ -76,6 +77,7 @@ impl Client {
         match pending.act {
             Act::Alchemy => self.alchemy = None,
             Act::Cook => self.cooking = None,
+            Act::Woodwork => self.woodwork = None,
             _ => {}
         }
         self.energy.cancel(now, self.speed, 0);
