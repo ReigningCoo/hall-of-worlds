@@ -1,0 +1,138 @@
+//! `Stock`: which in-between material a piece is, and what that one is like:
+//! its materials, the size a piece usually comes in, the largest one, and the
+//! cells a piece takes by its grams.
+
+use serde::{Deserialize, Serialize};
+
+use crate::item::{ItemKind, Shape};
+use crate::material::{Category, Material, WOODS};
+
+/// One of the in-between materials, each its own `ItemKind`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Stock {
+    /// A cast bar of one metal.
+    Ingot,
+    /// A tanned skin: leather, suede, rawhide, buff leather or fur.
+    Leather,
+    /// A bolt of woven (or felted) cloth.
+    Cloth,
+    /// A skein of spun thread.
+    Thread,
+    /// A sawn plank of one wood.
+    Plank,
+}
+
+/// The tannages leather comes in (owner): fur keeps its hair on.
+pub const TANNAGES: [Material; 5] = [
+    Material::Leather,
+    Material::Suede,
+    Material::Rawhide,
+    Material::BuffLeather,
+    Material::Fur,
+];
+
+/// The fibres thread is spun from.
+pub const FIBRES: [Material; 7] = [
+    Material::Linen,
+    Material::Hemp,
+    Material::Ramie,
+    Material::Cotton,
+    Material::Wool,
+    Material::Silk,
+    Material::Haircloth,
+];
+
+impl Stock {
+    pub const ALL: [Self; 5] = [
+        Self::Ingot,
+        Self::Leather,
+        Self::Cloth,
+        Self::Thread,
+        Self::Plank,
+    ];
+
+    /// Its kind of item.
+    pub const fn kind(self) -> ItemKind {
+        match self {
+            Self::Ingot => ItemKind::Ingot,
+            Self::Leather => ItemKind::Leather,
+            Self::Cloth => ItemKind::Cloth,
+            Self::Thread => ItemKind::Thread,
+            Self::Plank => ItemKind::Plank,
+        }
+    }
+
+    /// The stock a kind of item is, if any.
+    pub fn of(kind: ItemKind) -> Option<Self> {
+        Self::ALL.into_iter().find(|stock| stock.kind() == kind)
+    }
+
+    /// Every material a piece of it may be, in a fixed order.
+    pub fn materials(self) -> Vec<Material> {
+        match self {
+            Self::Ingot => (Material::ALL.into_iter())
+                .filter(|material| material.category() == Category::Metal)
+                .collect(),
+            Self::Leather => TANNAGES.to_vec(),
+            // Felt is pressed, not woven, but sold by the bolt all the same.
+            Self::Cloth => [FIBRES.as_slice(), &[Material::Felt]].concat(),
+            Self::Thread => FIBRES.to_vec(),
+            Self::Plank => WOODS.iter().map(|wood| wood.material).collect(),
+        }
+    }
+
+    /// Whether a piece of it may be `material`.
+    pub fn takes(self, material: Material) -> bool {
+        self.materials().contains(&material)
+    }
+
+    /// What a piece usually weighs, as shops sell and Give Item gives it: a
+    /// kilogram bar, a side of leather, a bolt, a skein, a plank.
+    pub const fn usual_grams(self) -> u32 {
+        match self {
+            Self::Ingot => 1000,
+            Self::Leather => 1500,
+            Self::Cloth => 1000,
+            Self::Thread => 100,
+            Self::Plank => 3000,
+        }
+    }
+
+    /// The most one piece may weigh: pieces join no further.
+    pub const fn most_grams(self) -> u32 {
+        match self {
+            Self::Ingot | Self::Leather | Self::Cloth => 10_000,
+            Self::Thread => 1000,
+            Self::Plank => 20_000,
+        }
+    }
+
+    /// The cells a piece of `grams` takes: larger pieces more, planks long.
+    pub fn shape(self, grams: u32) -> Shape {
+        let (width, height) = match self {
+            Self::Ingot => match grams {
+                ..=2000 => (1, 1),
+                2001..=5000 => (2, 1),
+                _ => (2, 2),
+            },
+            Self::Leather | Self::Cloth => match grams {
+                ..=1000 => (1, 1),
+                1001..=3000 => (2, 1),
+                3001..=6000 => (2, 2),
+                _ => (3, 2),
+            },
+            Self::Thread => match grams {
+                ..=250 => (1, 1),
+                _ => (2, 1),
+            },
+            // A log is 8 cells for its metre: a whole plank is as long.
+            Self::Plank => match grams {
+                ..=1000 => (2, 1),
+                1001..=2500 => (4, 1),
+                2501..=6000 => (8, 1),
+                _ => (8, 2),
+            },
+        };
+        Shape::rectangle(width, height)
+    }
+}

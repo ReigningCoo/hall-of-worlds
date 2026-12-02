@@ -44,6 +44,7 @@ mod set_def;
 mod shape;
 mod shield_def;
 mod stack;
+mod stock_def;
 mod under_def;
 mod wood_def;
 mod worn_at;

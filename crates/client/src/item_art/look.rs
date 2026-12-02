@@ -136,6 +136,9 @@ pub enum Look {
     Tool(shared::item::ItemKind),
     /// A sack of flour, by its flour's colour (`flour.rs`).
     Flour(super::FlourLook),
+    /// A piece of stock: ingots, leather, cloth, thread or planks, by what it
+    /// is of and its cells (`stock.rs`).
+    Stock(super::stock::StockLook),
     /// An egg, by the animal that laid it (`egg.rs`).
     Egg(super::EggLook),
     /// A Dish by its form or an intermediate by its kind, tinted by its foods
@@ -238,6 +241,7 @@ impl Look {
             Self::Keyring | Self::HerbPouch => (2, 1),
             Self::Food(_) => (2, 1),
             Self::Dish(dish) => dish.cells,
+            Self::Stock(stock) => stock.cells,
             Self::Tool(kind) => super::tool::cells(*kind),
             Self::Cask(cask) => super::cask::cells(*cask),
             Self::Log(_) => (8, 3),

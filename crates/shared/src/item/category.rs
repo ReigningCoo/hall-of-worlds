@@ -180,6 +180,11 @@ impl ItemKind {
             | Self::Log
             | Self::Kindling
             | Self::Ash
+            | Self::Ingot
+            | Self::Leather
+            | Self::Cloth
+            | Self::Thread
+            | Self::Plank
             | Self::Yeast
             | Self::Salt
             | Self::Sulphur

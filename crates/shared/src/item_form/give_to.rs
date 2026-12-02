@@ -96,6 +96,12 @@ pub fn give_form_to(
             };
             (form, Size::Medium)
         }
+        // A piece of stock of the material asked for, or rolled
+        // (`stock::dev_stock`).
+        kind if let Some(stock) = crate::stock::Stock::of(kind) => {
+            let form = crate::stock::dev_stock(stock, request.material, seed)?;
+            (ItemForm::Stock(form), Size::Medium)
+        }
         // A sample cooked by the rules, chosen from the seed (`food::dev_food`).
         ItemKind::Dish | ItemKind::Intermediate => {
             let form = crate::food::dev_food(item.kind, quality, seed);

@@ -48,6 +48,13 @@ pub fn bottled(kind: BuildingKind) -> &'static [LiquidKind] {
 /// the shop makes, empty (`vessel::vessel_for_shop`); anything else is rolled
 /// as usual.
 pub fn stock_request(shop: BuildingKind, item: ItemKind, seed: Seed) -> RollRequest {
+    // Stock of what a town's shop keeps (`stock::shop_material`).
+    if let Some(stock) = crate::stock::Stock::of(item) {
+        return RollRequest {
+            material: Some(crate::stock::shop_material(stock, seed)),
+            ..RollRequest::NONE
+        };
+    }
     let vessels = crate::vessel::vessel_for_shop(shop);
     if item == ItemKind::Vessel && !vessels.is_empty() {
         let mut rng = seed.derive("shop vessel").rng();

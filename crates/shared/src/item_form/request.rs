@@ -176,6 +176,11 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
         ItemKind::Ointment | ItemKind::Paste | ItemKind::Powder => &[Effects],
         ItemKind::Cask => &[CaskSize, Material, Liquid],
         ItemKind::Log | ItemKind::Kindling => &[Material],
+        ItemKind::Ingot
+        | ItemKind::Leather
+        | ItemKind::Cloth
+        | ItemKind::Thread
+        | ItemKind::Plank => &[Material],
         ItemKind::Vessel => &[Vessel, Liquid],
         ItemKind::Ring | ItemKind::Necklace => &[Material, Settings, GemMaterial, GemCut],
         // Their cloth is a material, and shoulders' finish is leather's own.
