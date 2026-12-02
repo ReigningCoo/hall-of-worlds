@@ -42,16 +42,18 @@ fn serve(on: bool) -> SocketAddr {
     address
 }
 
-/// Posts `body` to `/_memlog`, and returns the answer's status line.
+/// Posts `body` to `/_memlog`, and returns the answer's status line. The
+/// request goes in one write: sent in pieces, a body arriving after the
+/// server has answered and closed draws a reset, and on Windows a reset
+/// throws away the answer not yet read.
 fn post_line(address: SocketAddr, body: &str) -> String {
     use std::io::{Read, Write};
     let mut stream = std::net::TcpStream::connect(address).unwrap();
-    write!(
-        stream,
+    let request = format!(
         "POST {MEMLOG_PATH} HTTP/1.1\r\nHost: localhost\r\nContent-Type: text/plain\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
         body.len()
-    )
-    .unwrap();
+    );
+    stream.write_all(request.as_bytes()).unwrap();
     let mut answer = String::new();
     let _ = stream.read_to_string(&mut answer);
     answer.lines().next().unwrap_or_default().to_owned()
@@ -60,7 +62,8 @@ fn post_line(address: SocketAddr, body: &str) -> String {
 #[test]
 fn off_it_isnt_there() {
     let address = serve(false);
-    assert!(post_line(address, "{}").starts_with("HTTP/1.1 404"));
+    // No body, so nothing is left unread when it answers.
+    assert!(post_line(address, "").starts_with("HTTP/1.1 404"));
 }
 
 #[test]

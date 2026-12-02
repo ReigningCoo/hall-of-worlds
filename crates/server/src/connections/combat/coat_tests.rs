@@ -21,6 +21,7 @@ use crate::entities::is_wounded;
 use crate::ids::new_id;
 
 const PASTE: u128 = 900;
+const SWORD: u128 = 901;
 
 fn give(test: &mut TestClient, item: Item) {
     let given = test
@@ -80,7 +81,8 @@ fn cut_or_stabbed(said: &[ServerMessage], mob: Id) -> bool {
 #[test]
 fn a_coated_sword_poisons_the_mob_it_cuts() {
     let (mut test, mob) = beside(CreatureKind::Dwarf);
-    let mut sword = Item::new(new_id(), ItemKind::Sword);
+    // A fixed id, so the same sword is rolled every run.
+    let mut sword = Item::new(Id::for_test(SWORD), ItemKind::Sword);
     give_form(&mut sword, None, &mut new_id);
     let sword_id = sword.id;
     give(&mut test, sword);

@@ -29,7 +29,10 @@ fn wolf_and_rabbit(second: bool) -> TestClient {
     }
     population.mobs[0].heading = Heading::EAST;
     let pack = population.mobs[0].band;
-    population.remake_for_test(1, CreatureKind::Rabbit, (x + 5, y));
+    // Facing the wolf, so it sees it.
+    population
+        .remake_for_test(1, CreatureKind::Rabbit, (x + 5, y))
+        .heading = Heading::WEST;
     if second {
         let other = population.remake_for_test(2, CreatureKind::Wolf, (x + 1, y));
         other.band = pack;
@@ -182,7 +185,9 @@ fn bolder_prey_keeps_away_from_hunters_too() {
     let mut test = wolf_and_rabbit(false);
     let (x, y) = mob(&test, 1).position;
     let population = test.world.populations.0.values_mut().next().unwrap();
-    population.remake_for_test(1, CreatureKind::Sheep, (x, y));
+    population
+        .remake_for_test(1, CreatureKind::Sheep, (x, y))
+        .heading = Heading::WEST;
     run(&mut test, 1);
     let (wolf, sheep) = (mob(&test, 0), mob(&test, 1));
     assert!(after(&wolf, sheep.id), "{:?}", wolf.doing);
