@@ -1,7 +1,7 @@
 //! Mobs fighting mobs (`foes`, `mob_blows`).
 
 use shared::behaviour::{Band, Member};
-use shared::combat::Body;
+use shared::combat::{Body, Placed};
 use shared::creature::CreatureKind;
 use shared::facing::Heading;
 use shared::id::Id;
@@ -13,6 +13,7 @@ use super::fight::MobBlow;
 use super::mob_blows::strike_mob;
 use super::tests::{beside_a_mob, player, run};
 use super::{ATTACK_GAP, Doing, Harmer, Mob, harm_mob};
+use crate::combat::luck;
 use crate::connections::tests::TestClient;
 
 /// Two wolves facing each other, mob 0 four cells east of the player and mob 1
@@ -148,29 +149,25 @@ fn a_pack_defends_its_own_against_another_mob() {
     );
 }
 
-/// Wolf 0's blow on wolf 1 at the tick now, with wolf 1 out of position or
-/// not: how much Health it leaves, per mille.
-fn left_after_blow(out_of_position: bool) -> u16 {
-    let mut test = two_wolves(Some(Band(12345)));
-    let place = *test.world.populations.0.keys().next().unwrap();
-    let tick = test.world.action_clock.ticks();
-    let (attacker, target) = (wolf(&test, 0), wolf(&test, 1));
-    if out_of_position {
-        super::mob_out_of_position(&mut test.world, place, target.id, false, tick);
-    }
-    let blow = MobBlow::Landed {
-        mob: attacker.id,
-        target: target.id,
-        kind: attacker.kind,
-        attributes: attacker.attributes,
-        wielded: Box::new(attacker.wielded),
-        guard: Default::default(),
-        swing: attacker.fighter().swing(0),
-        body: Body::on(None, attacker.spot, attacker.size()),
+/// The harm, in thousandths, of wolf 0's blow on `target` at `tick`, by the
+/// same rule and luck `strike_mob` uses, changing nothing.
+fn harm_of_blow(test: &TestClient, target: &Mob, tick: u64) -> u64 {
+    let population = test.world.populations.0.values().next().unwrap();
+    let attacker = wolf(test, 0);
+    let fighter = attacker.fighter();
+    let placed = Placed {
+        attacker: Body::on(None, attacker.spot, attacker.size()),
+        target: Body::on(population.relief(), target.spot, target.size()),
+        heading: target.heading,
     };
-    strike_mob(&mut test.world, place, blow, tick);
-    let harm = test.world.harmed.iter().find(|harm| harm.id == target.id);
-    harm.expect("the blow landed").left
+    let mut rng = luck(tick, attacker.id, target.id);
+    let hit = fighter.harm(
+        &fighter.swing(0),
+        &target.defender(tick),
+        Some(&placed),
+        &mut rng,
+    );
+    u64::from(hit.harm.milli())
 }
 
 #[test]
@@ -186,6 +183,21 @@ fn a_mob_out_of_position_defends_less() {
     assert_eq!(lowered, shared::combat::OUT_OF_POSITION_DEFENCE);
     let later = tick + shared::combat::OUT_OF_POSITION_TICKS;
     assert_eq!(wolf(&test, 1).defender(later).guard.defence, 1000);
-    // The same blow, with the same luck, harms it more.
-    assert!(left_after_blow(true) < left_after_blow(false));
+    // The same blow with the same luck never harms it less out of position,
+    // and with some luck harms it more.
+    let pairs: Vec<(u64, u64)> = (0..16)
+        .map(|offset| {
+            let at = tick + offset;
+            let mut out = wolf(&test, 1);
+            out.fight.out_of_position.after(false, at);
+            let mut ready = wolf(&test, 1);
+            ready.fight.out_of_position = Default::default();
+            (
+                harm_of_blow(&test, &out, at),
+                harm_of_blow(&test, &ready, at),
+            )
+        })
+        .collect();
+    assert!(pairs.iter().all(|(out, ready)| out >= ready), "{pairs:?}");
+    assert!(pairs.iter().any(|(out, ready)| out > ready), "{pairs:?}");
 }
