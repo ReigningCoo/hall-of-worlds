@@ -8,6 +8,7 @@
 
 mod choose;
 mod fire;
+mod guard_up;
 mod morale;
 mod option;
 mod score;
@@ -17,6 +18,7 @@ mod zigzag;
 
 pub(super) use choose::{after_harm, choose};
 pub(super) use fire::{fires_by_place, near_fire, with_fire};
+pub(super) use guard_up::defend_turn;
 pub(crate) use option::{Choice, Scored, Scores};
 pub(super) use seen::{Other, friends_seen, others_of};
 #[cfg(test)]
@@ -24,5 +26,7 @@ pub(super) use seen::{Wants, wants};
 pub(crate) use ways::Ways;
 pub(super) use zigzag::zigzag;
 
+#[cfg(test)]
+mod guard_up_tests;
 #[cfg(test)]
 mod tests;

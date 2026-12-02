@@ -25,6 +25,7 @@ mod memory;
 mod purse;
 mod ranged_gear;
 mod scent;
+mod shield_gear;
 mod title;
 mod trail;
 mod wild;
@@ -43,6 +44,7 @@ pub use memory::{
 use purse::roll_coins;
 pub use ranged_gear::mob_ammo;
 pub use scent::{BASE_SCENT, MOST_SCENT, SCENT_KEPT_FOR, can_smell, scent_strength, smells_for};
+pub use shield_gear::give_mob_shield;
 pub use title::{MobTitle, Occupation};
 pub use trail::{TRAIL_LONGEST, TRAIL_SHORTEST, wild_trail};
 pub use wild::{Habitat, wild_mob_id, wild_spawns};

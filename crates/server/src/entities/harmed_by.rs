@@ -31,6 +31,11 @@ impl HarmedBy {
         self.0.clear();
     }
 
+    /// Whether `who` harmed it at `since` or later.
+    pub fn harmed_since(&self, who: Id, since: u64) -> bool {
+        self.0.iter().any(|&(id, at)| id == who && at >= since)
+    }
+
     /// Who shares in its death at `now`: everyone who harmed it recently enough.
     pub fn credited(&self, now: u64) -> impl Iterator<Item = Id> + '_ {
         self.0
