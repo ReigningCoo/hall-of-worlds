@@ -144,3 +144,20 @@ fn drafts_are_refused_for_crafts_keeping_none() {
     ]);
     assert_eq!(test.client.sheet.book.iter().count(), 0);
 }
+
+#[test]
+fn woodwork_drafts_are_written() {
+    use shared::craft::Draft;
+    use shared::recipe::Craft;
+    let mut test = TestClient::new();
+    test.enter_a_castle();
+    let draft = Draft::new(ItemKind::Bow, None, Default::default());
+    test.send(&[ClientMessage::Recipe(RecipeAsk::WriteDraft {
+        craft: Craft::Woodwork,
+        draft,
+        name: "Plain bow".to_owned(),
+    })]);
+    let book: Vec<_> = test.client.sheet.book.iter().collect();
+    assert!(matches!(book[..],
+        [Entry::Own(shared::recipe::Own::Draft { craft: Craft::Woodwork, name, .. })] if name == "Plain bow"));
+}

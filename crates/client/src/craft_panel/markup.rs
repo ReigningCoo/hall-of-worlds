@@ -111,15 +111,16 @@ macro_rules! craft_book {
     };
 }
 
-/// Writing a draft (crafting foundations PR 3, `draft_writer.rs`): the kind
-/// (`draft_kind`), its size (`draft_size`), a dropdown for each option
+/// Writing a draft (crafting foundations PR 3, `draft_writer.rs`): its
+/// heading (`draft_heading`, "Write a draft" unless a craft words it as its
+/// own), the kind (`draft_kind`), its size (`draft_size`), a dropdown for each option
 /// (`draft_<option>`, hidden until the kind takes it), the Name box and
 /// Write (`write`).
 #[macro_export]
 macro_rules! craft_draft_writer {
     () => {
         concat!(
-            r#"<div id="draft_writer"><p class="medium">Write a draft</p>"#,
+            r#"<div id="draft_writer"><p id="draft_heading" class="medium">Write a draft</p>"#,
             r#"<span nowrap valign="middle"><select id="draft_kind" width="220" searchable><option>Kind</option></select>"#,
             r#"<select id="draft_size" width="170" hidden><option>Whoever wears it</option></select></span>"#,
             r#"<div width="560"><select id="draft_ammo" width="170" hidden><option>Any</option></select><select id="draft_cask_size" width="170" hidden><option>Any</option></select>"#,
