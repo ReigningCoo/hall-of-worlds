@@ -94,13 +94,16 @@ fn meshes_of(
     }
 }
 
-/// Makes a log pile's or ammunition's meshes the first time one is seen:
-/// there are too many woods and makes to make them all at the start.
+/// Makes a log pile's, ammunition's or a shield's meshes the first time one
+/// is seen: there are too many woods, makes and shields to make them all at
+/// the start. Shields facing every way share theirs (`shield::mesh_key`).
 pub(super) fn ensure_meshes(assets: &mut BagAssets, meshes: &mut Assets<Mesh>, load: Load) {
+    let load = super::shield::mesh_key(load);
     let (lit, for_outline) = match load {
         _ if assets.bags.contains_key(&(load, 0)) => return,
         Load::Logs { wood, count } => super::logs::log_models(wood, count),
         Load::Ammo { .. } => super::ammo::ammo_models(load),
+        Load::Shield(_) => super::shield::shield_models(load),
         _ => return,
     };
     let made = meshes_of(load, lit, &for_outline, meshes);

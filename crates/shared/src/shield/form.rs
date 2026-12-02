@@ -38,6 +38,10 @@ pub struct ShieldForm {
     /// where it is, not what it is like, so set by wearing, never rolled.
     #[serde(default)]
     pub slung: bool,
+    /// Standing on the ground facing this way (shields plan PR 8,
+    /// `placed.rs`): set by placing it, never rolled, cleared on taking it up.
+    #[serde(default)]
+    pub placed: Option<crate::facing::Heading>,
 }
 
 /// A cell of a grid holds this many cm of a shield.

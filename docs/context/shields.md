@@ -159,6 +159,7 @@ Blunt weapons plan: its PR 2 changes `combat::Weapon` and the skill tree. Whiche
 - A missile crossing the shield from its front is blocked by the shield's cover against the height of whoever is behind it: full for a pavise, part for a round shield. Blows are not blocked.
 - It doesn't block walking (a step over it costs as furniture does). Anyone can pick it up.
 - Client: drawn as itself from PR 2's model; hover names it.
+- As built: `shield::PlacedShield` (`ShieldForm::placed`, the heading), `ground::Load::Shield`, `combat::placed_block` (sheltered within a cell behind it, the shot from in front crossing it within its half width and their radius; its height against 60% of theirs, at most `MOST_COVER`), the server's `ground/shield.rs` (`Act::Shield`, `ShieldNews`), the client's `ground/shield.rs` and `placing.rs`. Walking over it costing as furniture is left for later (a leftover below): the server's and client's level copies would all have to learn it.
 
 ### PR 9: mobs with shields
 
@@ -173,6 +174,7 @@ Blunt weapons plan: its PR 2 changes `combat::Weapon` and the skill tree. Whiche
 - Shield walls (a neighbour's shield covering your weapon side)
 - Hooking and trapping (isihlangu, salawaku, madu, hook shield)
 - Arrows stuck in shields, adding weight
+- Walking over a shield standing on the ground costing as furniture (PR 8 left it: `Level::move_cost_per_mille` on both sides, kept as felled trees are)
 - Mounted shields (no mounts yet)
 - Better mob gear
 

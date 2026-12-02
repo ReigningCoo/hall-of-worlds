@@ -171,8 +171,12 @@ fn meet(
     };
     let landed = shoot_mob(world, (flight.place, flight.here), id, by, tick);
     let (on, stop, into) = match landed {
-        Some(ShotOnMob { blocked: true, .. }) => {
-            if pierces_shields(&flight.item) {
+        Some(ShotOnMob {
+            blocked: true,
+            placed,
+            ..
+        }) => {
+            if !placed && pierces_shields(&flight.item) {
                 pierce_mob(world, flight.place, id, tick);
             }
             (Some(id), Stop::Armour, None)

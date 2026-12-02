@@ -20,8 +20,10 @@ mod clicks;
 mod debug;
 mod logs;
 mod parts;
+mod placing;
 mod raise;
 mod server;
+mod shield;
 mod show;
 mod spawn;
 
@@ -32,6 +34,7 @@ pub use debug::GroundDebug;
 #[cfg(not(target_arch = "wasm32"))]
 use debug::run_debug;
 use parts::{Bag, BagAssets, BagMeshes, BagPart, Bags, Heading, OfBag, Sparkle, Star};
+use placing::show_placing;
 use raise::raise_bags;
 use server::read_server;
 use show::show_bags;
@@ -84,6 +87,7 @@ impl Plugin for GroundPlugin {
                 Update,
                 (
                     read_server,
+                    show_placing.after(PlayerSystems::Travel),
                     raise_bags.after(read_server),
                     find_hovered.in_set(View3dSystems::Click),
                     (change_of_mind, follow_click)

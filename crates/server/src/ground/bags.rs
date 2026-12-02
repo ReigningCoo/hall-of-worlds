@@ -22,7 +22,10 @@ pub(super) fn standing_at(client: &Client) -> Option<(SiteId, u32, Spot)> {
 }
 
 /// The level the player is on, to change.
-fn level_mut<'a>(world: &'a mut ServerWorld, client: &Client) -> Option<&'a mut LevelSave> {
+pub(super) fn level_mut<'a>(
+    world: &'a mut ServerWorld,
+    client: &Client,
+) -> Option<&'a mut LevelSave> {
     let (id, index, _) = standing_at(client)?;
     Some(world.site_mut(id).levels.entry(index).or_default())
 }
@@ -37,14 +40,17 @@ pub(super) fn bags_in_reach(bags: &Bags, size: Size, at: Spot) -> Vec<Spot> {
 }
 
 /// Puts these on the ground for someone of this size at `at`: into the nearest
-/// bag in reach, or a new one at their feet, whose place is returned.
+/// bag in reach (not a shield standing alone), or a new one at their feet,
+/// whose place is returned.
 pub(crate) fn drop_at(
     bags: &mut Bags,
     size: Size,
     at: Spot,
     items: impl IntoIterator<Item = Item>,
 ) -> Option<Spot> {
-    let nearest = bags_in_reach(bags, size, at).first().copied();
+    // Never into a shield standing on its own (shields plan PR 8).
+    let nearest = (bags_in_reach(bags, size, at).into_iter())
+        .find(|bag| !bags[bag].iter().any(|item| item.placed_heading().is_some()));
     let into = nearest.unwrap_or(at);
     // Yeast and casks on the ground go by real time (`shared::yeast`,
     // `shared::ferment`).

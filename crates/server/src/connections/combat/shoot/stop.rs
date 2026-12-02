@@ -69,6 +69,7 @@ pub(super) fn on_creature(
         hit,
         armour,
         blocked,
+        placed,
     }) = landed
     else {
         return finish(
@@ -79,7 +80,7 @@ pub(super) fn on_creature(
             (Stop::Floor, None),
         );
     };
-    if blocked && pierces_shields(&shot.item) {
+    if blocked && !placed && pierces_shields(&shot.item) {
         pierce_mob(world, shot.place, id, tick);
     }
     if !blocked {

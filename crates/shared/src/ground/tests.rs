@@ -90,3 +90,37 @@ fn ammunition_alone_shows_as_itself_up_to_three() {
     ));
     assert!(matches!(Load::of(&[arrows(1, 1), log]), Load::Logs { .. }));
 }
+
+#[test]
+fn a_shield_standing_there_shows_as_itself() {
+    use crate::creature::Size;
+    use crate::facing::Heading;
+    use crate::id::Id;
+    use crate::item::{ItemKind, Quality};
+    use crate::item_form::{ItemOrder, make_item};
+    use crate::rng::Seed;
+    let order = ItemOrder::plain(ItemKind::Shield, Quality::Common);
+    let mut new_id = || Id::for_test(2);
+    let kind = crate::creature::CreatureKind::Human;
+    let shield = make_item(
+        &order,
+        kind,
+        Id::for_test(1),
+        Seed::new(1),
+        None,
+        &mut new_id,
+    );
+    // Lying in a bag, it is only in the bag.
+    assert!(!matches!(
+        Load::of(std::slice::from_ref(&shield)),
+        Load::Shield(_)
+    ));
+    let standing = shield.placed(Some(Heading::NORTH));
+    let Load::Shield(placed) = Load::of(std::slice::from_ref(&standing)) else {
+        panic!("a shield standing there");
+    };
+    assert_eq!(placed.heading, Heading::NORTH);
+    assert_eq!(placed.size, Size::Medium);
+    let taken = standing.placed(None);
+    assert_eq!(taken.placed_heading(), None);
+}

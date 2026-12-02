@@ -26,7 +26,10 @@ pub(super) fn spawn_bag(
     load: Load,
 ) -> Entity {
     let hash = spot_hash(at);
-    let cask = matches!(load, Load::Cask(_) | Load::Logs { .. } | Load::Ammo { .. });
+    let cask = matches!(
+        load,
+        Load::Cask(_) | Load::Logs { .. } | Load::Ammo { .. } | Load::Shield(_)
+    );
     let variety = match cask {
         true => 0,
         false => (hash % super::bag::VARIETIES as u32) as u8,
@@ -36,9 +39,12 @@ pub(super) fn spawn_bag(
         true => (&assets.cask_lit, &assets.cask_remembered),
         false => (&assets.lit, &assets.remembered),
     };
-    let meshes = &assets.bags[&(load, variety)];
+    let meshes = &assets.bags[&(super::shield::mesh_key(load), variety)];
     let size = size_of(load);
-    let turned = Quat::from_rotation_y((hash >> 8) as f32 % 8.0 * std::f32::consts::FRAC_PI_4);
+    // A shield faces its way; the rest are turned by where they are.
+    let turned = super::shield::turn_of(load).unwrap_or_else(|| {
+        Quat::from_rotation_y((hash >> 8) as f32 % 8.0 * std::f32::consts::FRAC_PI_4)
+    });
     let of_bag = OfBag(at);
     let (x, y) = in_cells(at);
     let place = Transform::from_xyz(x * CELL_SIZE, 0.0, y * CELL_SIZE);

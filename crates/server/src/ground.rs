@@ -16,6 +16,7 @@ use crate::ids::new_id;
 mod bags;
 mod eat;
 mod pour;
+mod shield;
 mod take;
 mod tell;
 
@@ -23,6 +24,7 @@ pub(crate) use bags::{drop_at, put_down};
 use bags::{leave_on_ground, lying, standing_at, take_up};
 pub(crate) use eat::{food_lying, take_food, take_one_lying};
 pub(crate) use pour::{lying_stack, replace_lying, take_top_lying};
+pub(crate) use shield::{ShieldMove, land as land_shield, placed_on};
 pub(crate) use take::take_lying;
 use tell::InReach;
 pub(crate) use tell::sync;
@@ -127,13 +129,29 @@ fn dropped(
     Ok(cost)
 }
 
-/// Does what was asked. Whether the client is still there, and what it cost, which
-/// is nothing if it was refused. Anything refused is put right by the answers.
+/// Does what was asked: setting a shield down or taking one up begins a
+/// wind-up (`shield.rs`), the rest is done at once. Whether the client is
+/// still there, and what it cost, which is nothing if it was refused.
+/// Anything refused is put right by the answers.
 pub(crate) fn act(
     client: &mut Client,
     world: &mut ServerWorld,
     action: GroundAction,
 ) -> (bool, u32) {
+    if let Some(begun) = shield::begin(client, world, &action) {
+        return begun;
+    }
+    let (stayed, done) = act_now(client, world, action);
+    (stayed, done.unwrap_or(0))
+}
+
+/// Does what was asked now: whether the client is still there, and what it
+/// cost if it was done.
+fn act_now(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    action: GroundAction,
+) -> (bool, Option<u32>) {
     // The player's own quest item: taking it in any way finds it.
     let taking = match action {
         GroundAction::Drop { .. } => None,
@@ -153,6 +171,8 @@ pub(crate) fn act(
             y,
             rotation,
         } => lying(client, world, item).and_then(|found| {
+            // A shield standing there is taken up (`shield.rs`).
+            let found = found.placed(None);
             let grams = found.total_weight();
             client
                 .inventory
@@ -171,7 +191,8 @@ pub(crate) fn act(
             leave_on_ground(client, world, item, rest);
             Ok(handling_cost(found.total_weight() - left))
         }),
-        GroundAction::Wear { item, at } => lying(client, world, item).and_then(|mut found| {
+        GroundAction::Wear { item, at } => lying(client, world, item).and_then(|found| {
+            let mut found = found.placed(None);
             // Only the top of a stack goes on: the rest stays on the ground.
             let top = found.take_top(&mut new_id);
             let rest = top.is_some().then(|| found.clone());
@@ -196,11 +217,11 @@ pub(crate) fn act(
             if let Some(find) = find {
                 crate::quests::picked_up(client, world, find.quest);
             }
-            cost
+            Some(cost)
         }
         Err(why) => {
             warn!("Refused {action:?}: {why}");
-            0
+            None
         }
     };
     client.update_speed(world.action_clock.ticks());

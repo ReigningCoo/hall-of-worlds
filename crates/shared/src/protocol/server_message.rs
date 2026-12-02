@@ -14,7 +14,6 @@ use crate::role::{DebugTool, Powers, RoleBadge, ShownRole};
 use crate::vitals::VitalNow;
 use crate::world::WorldTime;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
 
 /// From the server to a client.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -74,7 +73,7 @@ pub enum ServerMessage {
         /// The debug tools this client may use: by its role, everything but the
         /// Admin-only ones on a server with `HOW_DEBUG_TOOLS`, or all of them for
         /// a single player's own.
-        debug_tools: BTreeSet<DebugTool>,
+        debug_tools: std::collections::BTreeSet<DebugTool>,
         /// Whether this server pauses when asked: only single player's.
         can_pause: bool,
         /// How big stacks of items may get here.
@@ -296,4 +295,6 @@ pub enum ServerMessage {
     Spell(super::SpellNews),
     /// Every mess mark on the player's floor of The Way Inn, whenever they change.
     InnMess(Vec<crate::inn::MessMark>),
+    /// The player's shield being set on the ground or taken up (`ShieldNews`).
+    Shield(super::ShieldNews),
 }

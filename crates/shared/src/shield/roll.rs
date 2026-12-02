@@ -101,6 +101,7 @@ pub fn roll_design(
         paint,
         generic_only: size != Size::Medium,
         slung: false,
+        placed: None,
     })
 }
 
