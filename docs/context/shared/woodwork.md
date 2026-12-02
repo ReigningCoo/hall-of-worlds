@@ -1,6 +1,6 @@
 # shared: woodwork
 
-Woodwork (woodwork plan, owner 2026-12-01; its 10 PRs are in the Crafting chats' notes, `woodwork-plan.md`): one row of steps, as Alchemy's, each step with one of seven tools, each tool with its own sub-skill under `crafting/woodwork`. PR 1 gave the tools and their sub-skills; PR 2 the rules, on `shared::craft`: processing logs into wood stock, green wood seasoning, what is made from a draft (all-wood things only for now), which tool decides which option, the order both sides check, its chance and quality, and the finished item. PR 3 the order both sides check against what is carried and where, run times, practice and learning sub-skills, with the server's side (`connections/woodwork.rs`); the panel is PR 4. The Workbench that holds the tools and has the Lathe is `crafting_bench`'s (`Craft::Workbench`).
+Woodwork (woodwork plan, owner 2026-12-01; its 10 PRs are in the Crafting chats' notes, `woodwork-plan.md`): one row of steps, as Alchemy's, each step with one of seven tools, each tool with its own sub-skill under `crafting/woodwork`. PR 1 gave the tools and their sub-skills; PR 2 the rules, on `shared::craft`: processing logs into wood stock, green wood seasoning, what is made from a draft (all-wood things only for now), which tool decides which option, the order both sides check, its chance and quality, and the finished item. PR 3 the order both sides check against what is carried and where, run times, practice and learning sub-skills, with the server's side (`connections/woodwork.rs`); PR 4 the panel (`client: woodwork`). The Workbench that holds the tools and has the Lathe is `crafting_bench`'s (`Craft::Workbench`).
 
 ## Files
 
@@ -42,7 +42,7 @@ Woodwork (woodwork plan, owner 2026-12-01; its 10 PRs are in the Crafting chats'
 
 ## Used by
 
-- `crafting_bench` (`Craft::takes_item`, `new_tool`), `shop` (`give_stock_form`'s Mallet), `stock` (`WoodCut` on `StockForm`), `woodcutting` (`made_day` for new logs). `ability` (`WOODWORK`, `Ability::Woodwork` given for now), `protocol` (`ClientMessage::Woodwork`, `Woodworked`'s `Blank`); the server's `connections/woodwork.rs` (with `woodwork/make.rs`, `shop.rs`, `take.rs`), and `client.rs`' `send_inventory` (`learn_sub_skills`).
+- `crafting_bench` (`Craft::takes_item`, `new_tool`), `shop` (`give_stock_form`'s Mallet), `stock` (`WoodCut` on `StockForm`), `woodcutting` (`made_day` for new logs). `ability` (`WOODWORK`, `Ability::Woodwork` given for now), `protocol` (`ClientMessage::Woodwork`, `Woodworked`'s `Blank`); the server's `connections/woodwork.rs` (with `woodwork/make.rs`, `shop.rs`, `take.rs`), and `client.rs`' `send_inventory` (`learn_sub_skills`). The client's `woodwork` panel (PR 4: `check_woodwork` for the preview, `process`, `Product`, `PRODUCTS`, `OPTIONS`, `Tool::seconds`), its Plans written as `recipe::Craft::Woodwork` drafts.
 
 ## Notes
 

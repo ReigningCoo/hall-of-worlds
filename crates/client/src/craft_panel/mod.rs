@@ -11,11 +11,7 @@
 
 mod about;
 mod book;
-// Drafts (crafting foundations PR 3) are used by each item craft's panel,
-// the first of them Woodwork's: none is built yet.
-#[allow(dead_code)]
 mod draft_book;
-#[allow(dead_code)]
 mod draft_writer;
 mod ghost;
 mod inputs;
@@ -29,19 +25,14 @@ mod run;
 mod side;
 mod tabs;
 mod tool;
-#[allow(dead_code)]
 mod work_space;
 
 use bevy::prelude::*;
 
 pub use about::tool_tip;
 pub use book::{BookPress, BookRow, book_press, show_asking, show_book};
-#[allow(unused_imports)]
-pub use draft_book::{beyond_words, draft_about, draft_entries, draft_item, draft_row};
-#[allow(unused_imports)]
-pub use draft_writer::{
-    DraftPress, DraftWriter, automatic_name, draft_press, show_draft_writer, write_ask,
-};
+pub use draft_book::{draft_entries, draft_item, draft_row};
+pub use draft_writer::{DraftPress, DraftWriter, draft_press, show_draft_writer, write_ask};
 pub use ghost::{Ghost, Wants, ghost_shown, ghosts};
 pub use inputs::{Input, Inputs, Refusal, swap};
 pub use name_box::show_name_box;
@@ -55,8 +46,11 @@ pub use tabs::{BOOK, DESIGN, chosen_tab, show_tab};
 pub use tool::{
     DRAG_PIXELS, TOOL, ToolLook, ToolShape, WRONG, spawn_insert_mark, spawn_step, spawn_tool,
 };
+// A work piece's box: for the crafts that keep work pieces between runs
+// (Smithing's blanks); Woodwork's parts are wood stock.
 #[allow(unused_imports)]
-pub use work_space::{draft_shown, output_item, work_refusal};
+pub use work_space::work_refusal;
+pub use work_space::{draft_shown, output_item};
 
 pub struct CraftPanelPlugin;
 

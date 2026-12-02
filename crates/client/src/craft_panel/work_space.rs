@@ -18,6 +18,8 @@ use super::picture::{EMPTY_TINT, space_shown};
 use crate::dom::SlotShown;
 
 /// Whether a box for a work piece takes `item` while `draft` is loaded.
+/// No panel keeps work pieces yet (Woodwork's parts are wood stock).
+#[allow(dead_code)]
 pub fn work_refusal(item: &Item, draft: Option<&Draft>) -> Result<(), Refusal> {
     let Some(work) = item.work() else {
         return Err("Only a work piece goes here");

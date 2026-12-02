@@ -22,13 +22,15 @@ use crate::connection::ToServer;
 use crate::cooking::OpenCooking;
 use crate::inventory::{Carried, DrinkPotion, EatKind};
 use crate::spell_design::OpenSpellDesign;
+use crate::woodwork::OpenWoodwork;
 
 /// A slot used, or an ability on the Abilities page clicked: its ability
 /// queued, or taken out of the queue; a toggle (Sneak) asked for at once, as
 /// it needs no target and takes no time; one of a kind of item eaten
 /// (`inventory::EatKind`), a potion drunk (`DrinkPotion`); Press Oil's, Press
-/// Juice's or Ferment's panel opened or closed, or the Alchemy, Cooking or
-/// spell design panel (`alchemy::OpenAlchemy`, `cooking::OpenCooking`,
+/// Juice's or Ferment's panel opened or closed, or the Alchemy, Cooking,
+/// Woodwork or spell design panel (`alchemy::OpenAlchemy`,
+/// `cooking::OpenCooking`, `woodwork::OpenWoodwork`,
 /// `spell_design::OpenSpellDesign`), which can be closed
 /// so even when the ability can't be used now. Ranged Attack with no target
 /// starts or stops choosing where to shoot (`common::ShotAim`, `shoot.rs`).
@@ -41,6 +43,7 @@ pub(super) fn use_slots(
     mut to_server: MessageWriter<ToServer>,
     (mut eat, mut drink): (MessageWriter<EatKind>, MessageWriter<DrinkPotion>),
     (mut press, mut juice, mut fermenting, mut alchemy, mut cooking, mut design): Panels,
+    mut woodwork: MessageWriter<OpenWoodwork>,
     open: Res<OpenPanels>,
     (target, mut aim): (Res<Target>, ResMut<ShotAim>),
 ) {
@@ -95,6 +98,9 @@ pub(super) fn use_slots(
         } else if ability == Ability::Cook {
             // And Cook by the Cooking panel (`cooking`).
             cooking.write(OpenCooking);
+        } else if ability == Ability::Woodwork {
+            // And Woodwork by its panel (`woodwork`).
+            woodwork.write(OpenWoodwork);
         } else if ability == Ability::Magic {
             // And Magic by the spell design panel (`spell_design`).
             design.write(OpenSpellDesign);

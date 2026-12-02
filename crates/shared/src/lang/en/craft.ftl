@@ -67,3 +67,11 @@ item-dose = { $stat } { $amount }
 # A known dose that does nothing drunk or rubbed on (too weak, or lowering
 # Darkvision).
 item-dose-nothing = { $line }: does nothing
+
+woodwork-does-saw = saws a log into planks, more of it by Sawing; the offcuts come back as kindling. A step of its own, with no plan.
+woodwork-does-axe = hews: roughs out what is made, a bow's stave or a boomerang. Any one-handed axe will do.
+woodwork-does-froe = rives a log along its grain into staves, or billets if asked: stronger wood for bows, hafts and casks. A step of its own, with no plan.
+woodwork-does-drawknife = shaves staves and billets into shafts, with no plan; in a plan it shapes, planes and tillers.
+woodwork-does-chisel = carves and bores: arrowheads, a blowgun's bore, joints.
+woodwork-does-lathe = turns round things: bowls, taps, handles. Only a Workbench has one.
+woodwork-does-mallet = joins the parts in its boxes; at a lit fire it bends staves, hardens points and toasts a cask. Blunt weapons' Mallet.

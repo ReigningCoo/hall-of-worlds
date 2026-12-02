@@ -223,3 +223,13 @@ lorc/fishing-net
 delapouite/lasso
 delapouite/shield-opposition
 delapouite/temporary-shield
+# Woodwork panel: its tools until their models are drawn (woodwork/tools.rs; the Axe is lorc/wood-axe),
+# and empty boxes for wood and a plan (woodwork/spaces.rs)
+delapouite/hand-saw
+caro-asercion/froe-and-mallet
+lorc/curvy-knife
+delapouite/chisel
+skoll/spinning-top
+delapouite/toy-mallet
+delapouite/log
+delapouite/scroll-quill

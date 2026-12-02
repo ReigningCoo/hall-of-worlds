@@ -70,6 +70,7 @@ mod ui;
 mod view3d;
 mod vitals;
 mod widgets;
+mod woodwork;
 mod world_map;
 
 use bevy::prelude::*;
@@ -207,6 +208,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(craft_panel::CraftPanelPlugin);
             app.add_plugins(spell_design::SpellDesignPlugin);
             app.add_plugins(cooking::CookingPlugin);
+            app.add_plugins(woodwork::WoodworkPlugin);
             app.add_plugins(crafting_bench::CraftingBenchPlugin);
             app.add_plugins(butcher::ButcherPlugin);
             app.add_plugins(lantern::LanternPlugin);

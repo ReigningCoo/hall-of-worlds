@@ -3,7 +3,8 @@
 use serde::{Deserialize, Serialize};
 
 /// The craft a recipe is for: Cooking now, Alchemy later (its scrolls' art
-/// and emblem to tell them apart).
+/// and emblem to tell them apart); Woodwork's drafts, its Plans (woodwork
+/// plan PR 4). New crafts go at the end: saves carry one by its place.
 #[derive(
     Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
 )]
@@ -11,6 +12,7 @@ pub enum Craft {
     #[default]
     Cooking,
     Alchemy,
+    Woodwork,
 }
 
 impl Craft {
@@ -18,6 +20,7 @@ impl Craft {
         match self {
             Self::Cooking => "Cooking",
             Self::Alchemy => "Alchemy",
+            Self::Woodwork => "Woodwork",
         }
     }
 
