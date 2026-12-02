@@ -77,7 +77,7 @@ pub(super) fn terrain_at(world: &ServerWorld, (x, y): (i64, i64)) -> Option<Terr
 impl Client {
     /// What a move on a level takes (`walked`, in the wilderness if `wild`): no
     /// quicker than a sneaking pace while sneaking, and dearer while Defend
-    /// recharges with a shield held (`Stat::MoveCost`). Moving into another cell
+    /// recharges with a shield held, or with one slung (`Stat::MoveCost`). Moving into another cell
     /// practises Climbing by its steepness, Swimming by wading, Jumping and,
     /// slowly in the wilderness under a wary eye, Sneaking. Whether the client
     /// is still there, and the cost.
@@ -89,8 +89,9 @@ impl Client {
     ) -> (bool, u32) {
         let now = world.action_clock.ticks();
         let cost = self.sneak_cost(walked.energy, walked.length);
-        // Dearer while Defend recharges with a shield held.
-        let cost = paced_move(cost, self.sheet.move_cost_per_mille(now));
+        // Dearer while Defend recharges with a shield held, or one is slung.
+        let pace = (self.sheet).move_cost_per_mille(&self.bonused.wearing, now);
+        let cost = paced_move(cost, pace);
         if walked.cells == 0 {
             return (true, cost);
         }

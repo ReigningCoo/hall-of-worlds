@@ -5,6 +5,7 @@ use shared::bonus::{Cancel, Source};
 use shared::combat::Struck;
 use shared::creature::CreatureKind;
 use shared::protocol::ServerMessage;
+use shared::shield::Family;
 use shared::vitals::{Points, Vital};
 
 use super::super::Client;
@@ -17,7 +18,7 @@ use crate::combat::{Harm, health_left};
 pub(super) fn struck(
     client: &mut Client,
     world: &mut ServerWorld,
-    (harm, at, shield): (Points, Option<Struck>, bool),
+    (harm, at, shield): (Points, Option<Struck>, Option<Family>),
     foe: CreatureKind,
     tick: u64,
 ) -> u16 {

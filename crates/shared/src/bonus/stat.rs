@@ -61,6 +61,17 @@ pub enum Stat {
     // New stats go at the end: messages carry one by its place in this list.
 }
 
+impl Stat {
+    /// Whether more of it is worse: moves or wind-ups taking longer, harm
+    /// taken, Health or Mana drained. Such an amount above 0 is bad.
+    pub fn worse_when_higher(self) -> bool {
+        matches!(
+            self,
+            Stat::MoveCost | Stat::WindUp | Stat::HarmTaken | Stat::Drain(_) | Stat::DeadlyDrain(_)
+        )
+    }
+}
+
 /// How much: a flat amount in thousandths of the stat's unit, or a share of the
 /// stat's base (what it is without bonuses) in thousandths of a percent.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]

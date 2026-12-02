@@ -12,6 +12,7 @@ mod pour;
 mod press;
 mod quick;
 mod read;
+mod slot_at;
 mod tie;
 mod trade;
 
@@ -22,9 +23,10 @@ pub(super) use eat::{drink_potion, eat_kind};
 use let_go::let_go_of;
 use press::take_presses;
 use shared::wear::{Fit, WearRefused};
+use slot_at::slot_at;
 
 use super::bag_slots::BagSlotNode;
-use super::body::BodyNode;
+use super::body::{BodyNode, ClothesSlot};
 use super::panels::{BinNode, DropNode, GridOwner, ItemCell, OpenGrids};
 use super::split::{PickRow, Split, SplitCell};
 use super::{Carried, HeldBy, Holding};
@@ -69,6 +71,8 @@ pub(super) struct Under<'w, 's> {
     sheet: Res<'w, crate::character::CharacterSheet>,
     /// The trade open: what is being bought takes room, and must be paid for.
     trading: Res<'w, crate::common::Trading>,
+    /// The clothes' slots, for the Back row (`slot_at`).
+    slots: Query<'w, 's, &'static ClothesSlot>,
 }
 
 /// What letting go of something tells the server and the rest of the client.

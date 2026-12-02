@@ -1,6 +1,5 @@
 //! `Wielded`: what a creature fights with, from what it holds.
 
-use crate::creature::Location;
 use crate::id::Id;
 use crate::item::Inventory;
 
@@ -9,22 +8,30 @@ use super::{HeldShield, Weapon};
 /// The weapons in a creature's hands: the main hand's always the bigger (owner,
 /// 2026-11-07: nobody is left or right handed), and an off hand only when both
 /// hold one. Bare hands when nothing is held. A held shield is never a
-/// weapon: it is kept apart (shields plan PR 1), filling its hand.
+/// weapon: it is kept apart (shields plan PR 1), filling its hand; one slung
+/// on the back (PR 6) beside it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Wielded {
     pub main: Weapon,
     pub off: Option<Weapon>,
     pub shield: Option<HeldShield>,
+    /// A shield slung on the back: Defence from behind, less from the front.
+    pub slung: Option<HeldShield>,
 }
 
 impl Wielded {
-    /// What this inventory holds (`Location::Held`).
+    /// What this inventory holds (`Location::Held`), and has slung.
     pub fn of(inventory: &Inventory) -> Self {
         let held = held_weapons(inventory);
         Self {
             main: held.first().map_or(Weapon::UNARMED, |(weapon, _)| *weapon),
             off: held.get(1).map(|(weapon, _)| *weapon),
-            shield: (inventory.worn.iter()).find_map(HeldShield::of),
+            shield: (inventory.worn.iter())
+                .filter(|item| !item.is_slung())
+                .find_map(HeldShield::of),
+            slung: (inventory.worn.iter())
+                .filter(|item| item.is_slung())
+                .find_map(HeldShield::of),
         }
     }
 
@@ -56,12 +63,7 @@ fn held_weapons(inventory: &Inventory) -> Vec<(Weapon, Id)> {
     let mut held: Vec<(Weapon, Id)> = inventory
         .worn
         .iter()
-        .filter(|item| {
-            item.kind
-                .def()
-                .wear
-                .is_some_and(|wear| wear.locations.contains(&Location::Held))
-        })
+        .filter(|item| item.is_held())
         .filter_map(|item| Weapon::of(item).map(|weapon| (weapon, item.id)))
         .collect();
     held.sort_by_key(|(weapon, _)| {

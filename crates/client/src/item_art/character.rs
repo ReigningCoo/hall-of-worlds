@@ -270,6 +270,7 @@ pub(super) fn dressed(
         }
     }
     pieces.extend(super::held::held_pieces(&layout, worn));
+    pieces.extend(super::shield::slung_on(&layout, worn));
     Some((pieces, layout))
 }
 

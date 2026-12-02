@@ -13,7 +13,7 @@ What an item asks of whoever uses it, and how well it works for someone who fall
 
 - `item_requirements(item)`: armour's (below), a bow's or crossbow's Strength by its draw (`ranged::RangedForm::strength_asked`, `docs/context/shared/ranged.md`), a shield's Strength by its weight (`shield::ShieldForm::strength_asked`: 40 + 15 a kg, checked before armour's, as shields are Armour), and `Kinds` for food that suits only some kinds (`bonus::food`: Dwarven Bread, Raw Meat). `Skill` is for later. `met_by` and `effectiveness` count `Skill` and `Kinds` as met; `suits(kind)` checks `Kinds` (anyone suits the others).
 - `effectiveness(requirements, attributes)`: thousandths (`FULL` 1000); per attribute `factor_for(min, value)` = (value − min/2) ÷ (min/2), clamped 0..1000; the lowest counts.
-- `effective_bonuses(item, attributes)`: `bonus::item_bonuses` with every positive amount × the factor, negative ones in full. `Sheet::totals` uses it, so players (server `connections/bonuses.rs`), mobs (`entities/made.rs`) and the client's sheet all follow it.
+- `effective_bonuses(item, attributes)`: `bonus::item_bonuses` with every good amount × the factor, bad ones in full (negative, or positive where `Stat::worse_when_higher`, a slung shield's slower moves). `Sheet::totals` uses it, so players (server `connections/bonuses.rs`), mobs (`entities/made.rs`) and the client's sheet all follow it.
 
 ## Depends on
 

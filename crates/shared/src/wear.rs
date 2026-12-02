@@ -12,6 +12,7 @@ use crate::id::Id;
 use crate::item::{Item, Made, Quality, WearDef};
 use crate::item_form::ItemForm;
 
+mod at;
 mod changes;
 mod check;
 mod death;
@@ -20,6 +21,7 @@ mod secrets;
 mod shown;
 mod swap;
 
+pub use at::WearAt;
 pub use death::kept_on_hard;
 pub use shown::WornLook;
 pub use swap::Swapped;
@@ -43,7 +45,8 @@ pub fn takes_one_place(item: &Item) -> bool {
         Some(ItemForm::Ranged(ranged)) => ranged.hands() == 2,
         _ => false,
     };
-    item.kind.def().wear.is_some_and(|wear| wear.one_place) && !two_handed
+    // A slung shield takes the whole of the back's Over layer: one at a time.
+    item.kind.def().wear.is_some_and(|wear| wear.one_place) && !two_handed && !item.is_slung()
 }
 
 /// How an item fits its wearer.
@@ -76,6 +79,8 @@ pub enum WearRefused {
     /// It would take off the belt, or put a worse one on, leaving bags without
     /// slots.
     BagsTied,
+    /// Only a round, kite or tower shield goes on the back (shields plan PR 6).
+    NotOnBack,
 }
 
 impl WearRefused {
@@ -116,13 +121,13 @@ impl Made {
 /// Each location a worn item takes, with the layer it takes there: its own layer
 /// everywhere, and Middle too where it is padded.
 fn coverage(item: &Item) -> Vec<(Location, Layer)> {
-    let Some(wear) = item.kind.def().wear else {
+    let Some(layer) = item.worn_layer() else {
         return Vec::new();
     };
     let own = item
         .worn_locations()
         .into_iter()
-        .map(|location| (location, wear.layer));
+        .map(|location| (location, layer));
     let padding = item
         .padded()
         .iter()

@@ -100,6 +100,7 @@ pub fn roll_design(
         darts: row.hollow,
         paint,
         generic_only: size != Size::Medium,
+        slung: false,
     })
 }
 

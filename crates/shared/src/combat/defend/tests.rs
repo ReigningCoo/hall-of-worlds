@@ -25,7 +25,7 @@ fn shield(family: Family, face_cm2: u32) -> HeldShield {
 
 fn guard_at(now: u64, held: Option<&HeldShield>) -> Guard {
     let effects = Effects(defend(0, held, CreatureKind::Human).to_vec());
-    Guard::of(&Totals::of(effects.bonuses(now)))
+    Guard::of(&crate::bonus::Totals::of(effects.bonuses(now)))
 }
 
 #[test]
@@ -83,6 +83,7 @@ fn defence_is_raised_then_attacks_wind_up_slower_while_it_recharges() {
             main: Weapon::UNARMED,
             off: None,
             shield: None,
+            slung: None,
         },
         guard,
         worn: &[],
@@ -107,10 +108,10 @@ fn defence_is_raised_then_attacks_wind_up_slower_while_it_recharges() {
 #[test]
 fn moves_cost_more_while_it_recharges_with_a_shield() {
     let mut sheet = Sheet::default();
-    assert_eq!(sheet.move_cost_per_mille(0), 1000);
+    assert_eq!(sheet.move_cost_per_mille(&[], 0), 1000);
     let held = shield(Family::Kite, 20_000);
     sheet.effects = Effects(defend(0, Some(&held), CreatureKind::Human).to_vec());
-    assert_eq!(sheet.move_cost_per_mille(10), 1330);
-    assert_eq!(sheet.move_cost_per_mille(120), 1000);
+    assert_eq!(sheet.move_cost_per_mille(&[], 10), 1330);
+    assert_eq!(sheet.move_cost_per_mille(&[], 120), 1000);
     assert_eq!(paced_move(300, 1330), 399);
 }

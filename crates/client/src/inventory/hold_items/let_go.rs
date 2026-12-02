@@ -7,6 +7,7 @@ use shared::bonus::{may_use_on_self, usable_on_self};
 use shared::energy::handling_cost;
 use shared::item::Item;
 use shared::protocol::{BenchAsk, ClientMessage};
+use shared::wear::WearAt;
 
 use super::super::hold::{Target, stack_onto};
 use super::super::quest_drop::holds_quest_item;
@@ -53,7 +54,13 @@ pub(super) fn let_go_of(
         quest_drop,
         ..
     } = out;
-    if aim == (Target::Body { allowed: false }) {
+    // Where something let go on the clothes goes: on the back on the Back row.
+    let at = match aim {
+        Target::Body { at, .. } => at,
+        _ => WearAt::Usual,
+    };
+    let on_body = matches!(aim, Target::Body { allowed: true, .. });
+    if matches!(aim, Target::Body { allowed: false, .. }) {
         let new = holding.stock.as_ref().map(|(_, item)| item);
         let now = time.elapsed_secs_f64();
         let item = new.or_else(|| carried.0.find(held.item.id));
@@ -61,7 +68,7 @@ pub(super) fn let_go_of(
         if let Some(why) = item.and_then(|item| refusal(item, eater, &wording.0)) {
             // Food refused to the player's kind: the server would refuse it too.
             note.say_words(why, now);
-        } else if let Err(why) = try_wearing(&carried.0, (held.item.id, new), god.0, stacks.0) {
+        } else if let Err(why) = try_wearing(&carried.0, (held.item.id, new), at, god.0, stacks.0) {
             note.say(why, &carried.0, now);
         }
     }
@@ -88,14 +95,14 @@ pub(super) fn let_go_of(
             carried.0.to_bin_new(item);
             to_server.write(ToServer(ClientMessage::BinFromGround { item: id }));
             took.write(TookItem { with, item: id });
-        } else if aim == (Target::Body { allowed: true })
+        } else if on_body
             && usable_on_self(item.top())
             && may_use_on_self(item.top(), carried.0.creature)
         {
             super::eat::eat_from_ground(held.item.id, item, with, out);
-        } else if aim == (Target::Body { allowed: true }) {
+        } else if on_body {
             let id = held.item.id;
-            to_server.write(ToServer(ClientMessage::WearFromGround { item: id }));
+            to_server.write(ToServer(ClientMessage::WearFromGround { item: id, at }));
             // Only the top of a stack goes on, and the rest stays on the ground.
             let mut item = item;
             // One off a counted stack is new: a stand-in until the server says.
@@ -104,7 +111,7 @@ pub(super) fn let_go_of(
             let wearing = top.unwrap_or(item);
             let grams = wearing.total_weight();
             // Otherwise only the server can say. What is in its way comes off.
-            if let Ok(swapped) = carried.0.wear_new_swapping(wearing, god.0, stacks.0) {
+            if let Ok(swapped) = carried.0.wear_new_swapping_at(wearing, at, god.0, stacks.0) {
                 if all_of_it {
                     took.write(TookItem { with, item: id });
                 }
@@ -164,7 +171,7 @@ pub(super) fn let_go_of(
     let food = super::eat::carried_food(&carried.0, holding, held.item.id);
     let group = holding.group.take();
     let counted = holding.counted.take();
-    if let Some(stack) = food.filter(|_| aim == (Target::Body { allowed: true })) {
+    if let Some(stack) = food.filter(|_| on_body) {
         super::eat::eat_carried(stack, &mut carried.0, &mut || holding.stand_in(), out);
         return;
     }
@@ -183,12 +190,12 @@ pub(super) fn let_go_of(
             (None, None) => then,
         }));
     };
-    if aim == (Target::Body { allowed: true }) {
+    if on_body {
         let item = held.item.id;
         // Only the top of a stack goes on.
-        send(ToServer(ClientMessage::WearItem { item }));
+        send(ToServer(ClientMessage::WearItem { item, at }));
         // Otherwise only the server can say. What is in its way comes off.
-        if let Ok(swapped) = carried.0.wear_swapping(item, god.0, stacks.0) {
+        if let Ok(swapped) = carried.0.wear_swapping_at(item, at, god.0, stacks.0) {
             spent.write(SpentEnergy(swapped.cost));
             dressing.write(Dressing(swapped.cost));
         }

@@ -9,6 +9,7 @@ use crate::item::{Item, ItemCategory, Quality};
 use crate::item_form::ItemForm;
 use crate::material::Material;
 use crate::sheet::Attribute;
+use crate::shield::{SLUNG_AGILITY_PERCENT, SLUNG_MOVE_PERCENT, by_cover};
 use crate::underclothes::Garment;
 use crate::vitals::Vital;
 
@@ -39,12 +40,15 @@ pub const fn quality_factor(quality: Option<Quality>) -> i64 {
 pub const HAIR_SHIRT_WILL: i32 = -5 * PER_CENT;
 
 /// What this item gives while worn or held: armour by its weight
-/// (`armour_bonuses`; not a held shield, which blocks instead), a hair shirt
-/// less Will, then its quality's bonuses (`quality_bonuses`).
+/// (`armour_bonuses`; not a held shield, which blocks instead), a shield
+/// slung on the back slower moves and less Agility (`slung_bonuses`), a hair
+/// shirt less Will, then its quality's bonuses (`quality_bonuses`).
 pub fn item_bonuses(item: &Item) -> Vec<Bonus> {
     let shield = matches!(item.form, Some(ItemForm::Shield(_)));
     let mut bonuses = if item.kind.category() == ItemCategory::Armour && !shield {
         armour_bonuses(item)
+    } else if item.is_slung() {
+        slung_bonuses(item)
     } else if is_hair_shirt(item) {
         vec![Bonus::percent(
             Stat::Attribute(Attribute::Will),
@@ -55,6 +59,23 @@ pub fn item_bonuses(item: &Item) -> Vec<Bonus> {
     };
     bonuses.extend(quality_bonuses(item));
     bonuses
+}
+
+/// A shield slung on the back's (shields plan PR 6): moves cost more and
+/// Agility is lower by how much of a body it covers (`shield::by_cover`).
+fn slung_bonuses(item: &Item) -> Vec<Bonus> {
+    let Some(ItemForm::Shield(shield)) = &item.form else {
+        return Vec::new();
+    };
+    let face = shield.face_cm2();
+    let share = |most: u32| clamp(by_cover(face, u64::from(most) * PER_CENT as u64) as i64);
+    vec![
+        Bonus::percent(Stat::MoveCost, share(SLUNG_MOVE_PERCENT)),
+        Bonus::percent(
+            Stat::Attribute(Attribute::Agility),
+            -share(SLUNG_AGILITY_PERCENT),
+        ),
+    ]
 }
 
 /// A shirt of haircloth (not a horsehair petticoat, which is haircloth too).

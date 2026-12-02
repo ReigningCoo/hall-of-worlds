@@ -46,6 +46,7 @@ fn fighter<'a>(
             main: Weapon::UNARMED,
             off: None,
             shield,
+            slung: None,
         },
         guard: Guard::NONE,
         worn: &[],
@@ -70,7 +71,7 @@ fn a_shield_blocks_in_front_and_on_its_side_half_on_the_other_none_behind() {
     let by = &Weapon::UNARMED;
     let weapon = bare.block(Sector::Front, by).power;
     let front = held.block(Sector::Front, by);
-    assert!(front.shield);
+    assert!(front.shield.is_some());
     assert!(front.power > weapon);
     let left = held.block(Sector::Flank(Side::Left), by);
     assert_eq!(left, front);
@@ -81,7 +82,7 @@ fn a_shield_blocks_in_front_and_on_its_side_half_on_the_other_none_behind() {
         rear,
         Block {
             power: weapon,
-            shield: false
+            shield: None
         }
     );
     // Without a shield, the same from everywhere.
@@ -98,7 +99,7 @@ fn a_buckler_counts_the_same_on_both_sides() {
     let by = &Weapon::UNARMED;
     let left = held.block(Sector::Flank(Side::Left), by);
     assert_eq!(held.block(Sector::Flank(Side::Right), by), left);
-    assert!(!held.block(Sector::Rear, by).shield);
+    assert!(held.block(Sector::Rear, by).shield.is_none());
 }
 
 #[test]
@@ -111,7 +112,7 @@ fn the_better_of_weapon_and_shield_counts() {
     let held = fighter(&attributes, &skills, Some(shield(Family::Round)));
     let bare = fighter(&attributes, &skills, None);
     let block = held.block(Sector::Front, &Weapon::UNARMED);
-    assert!(!block.shield);
+    assert!(block.shield.is_none());
     assert_eq!(
         block.power,
         bare.block(Sector::Front, &Weapon::UNARMED).power
@@ -151,9 +152,12 @@ fn blocks_by_the_shield_practise_its_leaf() {
     let attributes = Attributes::all(100);
     let skills = skilled(Family::Tower);
     let held = fighter(&attributes, &skills, Some(shield(Family::Tower)));
-    assert_eq!(held.practised_defending(true), Family::Tower.skill());
     assert_eq!(
-        held.practised_defending(false),
+        held.practised_defending(Some(Family::Tower)),
+        Family::Tower.skill()
+    );
+    assert_eq!(
+        held.practised_defending(None),
         SkillId::find("combat/melee/defence/unarmed")
     );
 }
@@ -178,7 +182,7 @@ fn a_blow_from_behind_meets_no_shield() {
     let swing = attacker.swing(0);
     let mut rng = crate::rng::Seed::new(1).rng();
     let front = attacker.harm(&swing, &defender, Some(&placed(240)), &mut rng);
-    assert!(front.shield);
+    assert!(front.shield.is_some());
     let behind = attacker.harm(&swing, &defender, Some(&placed(-240)), &mut rng);
-    assert!(!behind.shield);
+    assert!(behind.shield.is_none());
 }

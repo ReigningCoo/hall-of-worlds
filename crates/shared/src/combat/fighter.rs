@@ -7,6 +7,7 @@ use crate::hit_location::{Sector, Striker};
 use crate::item::Item;
 use crate::rng::Rng;
 use crate::sheet::Attributes;
+use crate::shield::Family;
 use crate::skill::{SkillId, Skills};
 use crate::vitals::Points;
 
@@ -193,11 +194,11 @@ impl Fighter<'_> {
     }
 
     /// The skill being attacked practises: defending with what is held, the
-    /// shield's leaf when its shield was what counted (`Hit::shield`).
-    pub fn practised_defending(&self, shield: bool) -> Option<SkillId> {
-        match self.wielded.shield {
-            Some(held) if shield => held.family.skill(),
-            _ => self.wielded.main.defence_skill(),
+    /// leaf of the shield that counted (`Hit::shield`), held or slung.
+    pub fn practised_defending(&self, shield: Option<Family>) -> Option<SkillId> {
+        match shield {
+            Some(family) => family.skill(),
+            None => self.wielded.main.defence_skill(),
         }
     }
 }

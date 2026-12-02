@@ -133,9 +133,9 @@ pub enum ClientMessage {
     LookUpItems(Vec<Id>),
     /// A change to the open trade, completing or closing it (`TradeAsk`).
     Trade(TradeAsk),
-    /// Puts on something the character carries, answered with `Inventory`, whether
-    /// or not it could go on. Taking it off is `MoveItem`.
-    WearItem { item: Id },
+    /// Puts on something carried (a shield in a hand or slung, `at`), answered
+    /// with `Inventory`, whether or not it went on. Taking it off is `MoveItem`.
+    WearItem { item: Id, at: crate::wear::WearAt },
     /// Ties a carried, empty bag that can go on a belt to this bag slot (from 0):
     /// after the last bag if that slot is empty, or in place of the bag there,
     /// which goes in the own grid, empty (`Inventory::tie_bag`). Answered with
@@ -157,8 +157,8 @@ pub enum ClientMessage {
         y: u8,
         rotation: Rotation,
     },
-    /// Puts on something from a bag in the player's reach.
-    WearFromGround { item: Id },
+    /// Puts on something from a bag in the player's reach, `at` as `WearItem`.
+    WearFromGround { item: Id, at: crate::wear::WearAt },
     /// Throws away something from a bag in the player's reach, as `BinItem`.
     BinFromGround { item: Id },
     /// Eats the top one of something carried or in a bag in reach (`bonus::is_food`), in turn

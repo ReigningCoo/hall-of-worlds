@@ -94,7 +94,7 @@ impl Inventory {
             return self.bin.take();
         }
         if let Some(index) = self.worn.iter().position(|item| item.id == id) {
-            return Some(self.worn.remove(index));
+            return Some(self.worn.remove(index).taken_off());
         }
         if let Some(index) = self.bag_slots.iter().position(|item| item.id == id) {
             return Some(self.bag_slots.remove(index));

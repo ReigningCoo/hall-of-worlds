@@ -50,14 +50,14 @@ impl Fighter<'_> {
         rng: &mut Rng,
     ) -> ShotHit {
         let sector = Sector::of(heading, at, from);
-        if defender.blocks_shot(shot, self, (sector, seen), rng) {
+        if let Some(family) = defender.blocks_shot(shot, self, (sector, seen), rng) {
             return ShotHit {
                 hit: Hit {
                     harm: Points(0),
                     struck: None,
                     natural: true,
                     hidden: false,
-                    shield: true,
+                    shield: Some(family),
                 },
                 armour: false,
                 fire: Points(0),
@@ -95,7 +95,7 @@ impl Fighter<'_> {
                 struck,
                 natural: true,
                 hidden: false,
-                shield: false,
+                shield: None,
             },
             armour,
             fire: Points(shot.fire.min(u64::from(u32::MAX)) as u32),

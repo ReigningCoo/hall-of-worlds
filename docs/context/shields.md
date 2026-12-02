@@ -1,6 +1,6 @@
 # Shields: plan
 
-The owner's plan for shields (2026-12-01), from the reviewed research (`research-shields.md`), in 9 PRs. PR 1 is built: `shared::shield` (`shared/shield.md`). PR 2 is built: models, pictures and wiki pages (`client: item_art`'s `shield/`, `xtask wiki`'s `shield_*.rs`, `docs/shields/`). PR 3 is built: blocking by facing (`shared: combat`'s `block.rs`). PR 4 is built: stopping missiles, pila and hollows (`shared: combat`'s `shot_block.rs`, `shared: ranged`'s `pierce.rs`, `shared: shield`'s `hollow.rs`, `client: inventory`'s `hollow.rs`).
+The owner's plan for shields (2026-12-01), from the reviewed research (`research-shields.md`), in 9 PRs. PR 1 is built: `shared::shield` (`shared/shield.md`). PR 2 is built: models, pictures and wiki pages (`client: item_art`'s `shield/`, `xtask wiki`'s `shield_*.rs`, `docs/shields/`). PR 3 is built: blocking by facing (`shared: combat`'s `block.rs`). PR 4 is built: stopping missiles, pila and hollows (`shared: combat`'s `shot_block.rs`, `shared: ranged`'s `pierce.rs`, `shared: shield`'s `hollow.rs`, `client: inventory`'s `hollow.rs`). PR 6 is built: shields slung on the back (`shared: shield`'s `sling.rs`, `shared::wear`'s `WearAt`, `combat::Wielded::slung`, the clothes' Back row, `client: item_art`'s `slung_on`).
 
 ## Context
 

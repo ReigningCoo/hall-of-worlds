@@ -12,13 +12,16 @@ impl Inventory {
         self.worn.iter().any(|item| item.id == id)
     }
 
-    /// Whether this worn item is on a higher layer than any of these places.
+    /// Whether this worn item is on a higher layer than any of these places. A
+    /// shield slung on the back hangs over a pack or a cloak without getting
+    /// in its way (shields plan PR 6).
     fn is_over(other: &Item, places: &[(Location, Layer)]) -> bool {
-        coverage(other).iter().any(|&(theirs, their_layer)| {
-            places
-                .iter()
-                .any(|&(location, layer)| theirs == location && their_layer > layer)
-        })
+        !other.is_slung()
+            && coverage(other).iter().any(|&(theirs, their_layer)| {
+                places
+                    .iter()
+                    .any(|&(location, layer)| theirs == location && their_layer > layer)
+            })
     }
 
     /// Something on top of this worn item. It still comes off, only more slowly
@@ -85,8 +88,10 @@ impl Inventory {
     /// each other's way once every place is taken.
     pub(super) fn clash(&self, item: &Item) -> Option<Id> {
         // A shield fills its hand: one is held at a time (owner, 2026-12-01).
-        // A two-handed weapon or a second weapon finds no hand left anyway.
-        let shield = |other: &Item| matches!(other.form, Some(ItemForm::Shield(_)));
+        // A two-handed weapon or a second weapon finds no hand left anyway. One
+        // slung on the back is no hand's (shields plan PR 6).
+        let shield =
+            |other: &Item| matches!(other.form, Some(ItemForm::Shield(_))) && !other.is_slung();
         if shield(item)
             && let Some(other) =
                 (self.worn.iter()).find(|other| other.id != item.id && shield(other))

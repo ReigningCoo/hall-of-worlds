@@ -6,6 +6,7 @@ use server::debug_api::{BrpResult, Value, params, refused};
 use shared::creature::CreatureKind;
 use shared::item::{Favour, ItemKind, Quality};
 use shared::protocol::ClientMessage;
+use shared::wear::WearAt;
 
 use super::done;
 use crate::connection::ToServer;
@@ -142,16 +143,20 @@ pub(super) fn set_creature(
 pub(super) struct WearItemParams {
     /// By name: `"FullArmour"`, `"Helmet"`, ...
     kind: ItemKind,
+    /// A shield slung on the back rather than held.
+    #[serde(default)]
+    back: bool,
 }
 
 /// `client.wear_item { "kind": "FullArmour" }`: puts on the first thing of this kind
-/// in the inventory, as dragging it onto the clothes panel does.
+/// in the inventory, as dragging it onto the clothes panel does; with
+/// `"back": true`, a shield slung on the back, as onto the Back row.
 pub(super) fn wear_item(
     In(request): In<Option<Value>>,
     carried: Res<Carried>,
     mut to_server: MessageWriter<ToServer>,
 ) -> BrpResult {
-    let WearItemParams { kind } = params(request)?;
+    let WearItemParams { kind, back } = params(request)?;
     let Some(placed) = carried
         .0
         .items
@@ -161,6 +166,7 @@ pub(super) fn wear_item(
         return Err(refused(format!("no {kind:?} in the inventory")));
     };
     let item = placed.item.id;
-    to_server.write(ToServer(ClientMessage::WearItem { item }));
+    let at = if back { WearAt::Back } else { WearAt::Usual };
+    to_server.write(ToServer(ClientMessage::WearItem { item, at }));
     done()
 }

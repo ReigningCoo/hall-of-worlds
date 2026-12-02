@@ -12,6 +12,7 @@ fn bare(kind: CreatureKind, attributes: &Attributes) -> Fighter<'_> {
             main: Weapon::UNARMED,
             off: None,
             shield: None,
+            slung: None,
         },
         &[],
         Guard::NONE,

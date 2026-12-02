@@ -28,7 +28,7 @@ pub(super) fn answer_items(
     if let ClientMessage::MoveItem { item, .. }
     | ClientMessage::StackItem { item, .. }
     | ClientMessage::GiveItem { item, .. }
-    | ClientMessage::WearItem { item }
+    | ClientMessage::WearItem { item, .. }
     | ClientMessage::BinItem { item } = message
     {
         client.inventory.lift_part(item);
@@ -60,8 +60,8 @@ pub(super) fn answer_items(
             client.waiting.push_back(action);
             true
         }
-        ClientMessage::WearFromGround { item } => {
-            let action = Action::Ground(GroundAction::Wear { item });
+        ClientMessage::WearFromGround { item, at } => {
+            let action = Action::Ground(GroundAction::Wear { item, at });
             client.waiting.push_back(action);
             true
         }
@@ -158,10 +158,10 @@ pub(super) fn answer_items(
             client.update_speed(world.action_clock.ticks());
             client.send_inventory()
         }
-        ClientMessage::WearItem { item } => {
+        ClientMessage::WearItem { item, at } => {
             let tick = world.action_clock.ticks();
             // What is in its way comes off, or the player is told why not.
-            client.put_on(item, world.stacks, tick);
+            client.put_on(item, at, world.stacks, tick);
             client.update_speed(world.action_clock.ticks());
             client.send_inventory()
         }

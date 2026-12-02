@@ -4,12 +4,13 @@
 //! lowered when the shooter's skill is well above the bearer's with the
 //! shield, and raised a lot when the bearer sees it coming (the shooter in
 //! their field of view; for a mob, the creature it is fighting). A shot
-//! stopped does no harm.
+//! stopped does no harm. From behind, a shield slung on the back (PR 6)
+//! stops shots by its face as a held one would from the front.
 
 use crate::body::Frame;
 use crate::hit_location::Sector;
 use crate::rng::Rng;
-use crate::shield::{MOST_COVER, cover_of};
+use crate::shield::{Family, MOST_COVER, cover_of};
 
 use super::{Fighter, Shot, shield_share, skill_percent};
 
@@ -37,41 +38,50 @@ pub fn block_chance(cover: u32, share: u64, (shooter, defence): (u64, u64), seen
 }
 
 impl Fighter<'_> {
-    /// The chance, per mille, its held shield stops `shot` by `shooter` from
-    /// `sector`, `seen` coming or not: 0 with no shield, or from behind.
+    /// The chance, per mille, its shields stop `shot` by `shooter` from
+    /// `sector`, `seen` coming or not, with the family of the shield that
+    /// would: the held one (none from behind), or one slung on the back from
+    /// behind, by its face (shields plan PR 6). 0 with neither.
     pub fn shot_block_chance(
         &self,
         shot: &Shot,
         shooter: &Fighter,
         sector: Sector,
         seen: bool,
-    ) -> u32 {
-        let Some(held) = self.wielded.shield else {
-            return 0;
-        };
+    ) -> (u32, Option<Family>) {
         let Some(frame) = Frame::of(self.kind) else {
-            return 0;
+            return (0, None);
         };
-        let cover = cover_of(held.face_cm2, held.size, &frame);
-        let share = shield_share(held.family, sector);
+        let held = (self.wielded.shield).map(|held| (held, shield_share(held.family, sector)));
+        let slung = (self.wielded.slung)
+            .filter(|_| sector == Sector::Rear)
+            .map(|slung| (slung, 1000));
         let aimed = skill_percent(shooter.value(shot.skill));
-        let defence = skill_percent(self.value(held.family.skill()));
-        let chance = block_chance(cover, share, (aimed, defence), seen);
-        // A raised guard (Defend) stops more, a pierced one fewer.
-        let guarded = u64::from(chance) * self.guard.defence / 1000;
-        guarded.min(u64::from(MOST_COVER)) as u32
+        let mut best = (0, None);
+        for (shield, share) in held.into_iter().chain(slung) {
+            let cover = cover_of(shield.face_cm2, shield.size, &frame);
+            let defence = skill_percent(self.value(shield.family.skill()));
+            let chance = block_chance(cover, share, (aimed, defence), seen);
+            // A raised guard (Defend) stops more, a pierced one fewer.
+            let guarded = u64::from(chance) * self.guard.defence / 1000;
+            let chance = guarded.min(u64::from(MOST_COVER)) as u32;
+            if chance > best.0 {
+                best = (chance, Some(shield.family));
+            }
+        }
+        best
     }
 
-    /// Whether its held shield stops `shot` (`shot_block_chance`), rolled
-    /// from `rng`.
+    /// The shield that stops `shot` (`shot_block_chance`), rolled from `rng`.
     pub fn blocks_shot(
         &self,
         shot: &Shot,
         shooter: &Fighter,
         (sector, seen): (Sector, bool),
         rng: &mut Rng,
-    ) -> bool {
-        let chance = self.shot_block_chance(shot, shooter, sector, seen);
-        chance > 0 && rng.range_u64(0, 1000) < u64::from(chance)
+    ) -> Option<Family> {
+        let (chance, family) = self.shot_block_chance(shot, shooter, sector, seen);
+        let stops = chance > 0 && rng.range_u64(0, 1000) < u64::from(chance);
+        family.filter(|_| stops)
     }
 }

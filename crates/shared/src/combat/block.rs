@@ -5,10 +5,12 @@
 //! still parries from wherever it did, so without a shield nothing changes.
 //! Flails and three-section staves swing round a shield, so it counts for
 //! less against them (and they recover slower after each blow, `swing`).
+//! A shield slung on the back (PR 6) defends from behind at half its leaf's,
+//! and takes something off the rest from the front and sides.
 
 use crate::body::Side;
 use crate::hit_location::Sector;
-use crate::shield::Family;
+use crate::shield::{Family, SLUNG_FRONT_LOSS, SLUNG_SHARE, by_cover};
 
 use super::{Fighter, Placed, Weapon, power};
 
@@ -25,11 +27,11 @@ pub const ROUNDED_SHARE: u64 = 750;
 pub const SHIELD_SIDE: Side = Side::Left;
 
 /// How a fighter defends against one blow: its Defence power (before any
-/// Illusion), and whether its shield was what counted.
+/// Illusion), and the family of the shield that counted, if one did.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Block {
     pub power: u64,
-    pub shield: bool,
+    pub shield: Option<Family>,
 }
 
 /// Where a blow comes from: in front when nobody knows where anyone stands.
@@ -54,33 +56,47 @@ pub fn shield_share(family: Family, sector: Sector) -> u64 {
 impl Fighter<'_> {
     /// How it defends against a blow by `by` from `sector`: the weapon in its
     /// main hand by its Defence node, or a held shield by its leaf where that
-    /// is higher (by `shield_share`, less against a flail).
+    /// is higher (by `shield_share`, less against a flail), or from behind a
+    /// slung one at half (`SLUNG_SHARE`). A slung shield is in the way from
+    /// the front and sides: less of either there (`slung_loss`).
     pub fn block(&self, sector: Sector, by: &Weapon) -> Block {
         let skill = self.wielded.main.defence_skill();
-        let weapon = power(self.attributes, leans(skill), self.total(skill));
-        let Some(held) = self.wielded.shield else {
-            return Block {
-                power: weapon,
-                shield: false,
-            };
+        let loss = self.slung_loss(sector);
+        let weapon = power(self.attributes, leans(skill), self.total(skill)) * loss / 1000;
+        let held = (self.wielded.shield).map(|held| (held, shield_share(held.family, sector)));
+        let slung = (self.wielded.slung)
+            .filter(|_| sector == Sector::Rear)
+            .map(|slung| (slung, SLUNG_SHARE));
+        let mut best = Block {
+            power: weapon,
+            shield: None,
         };
-        let leaf = held.family.skill();
-        let full = power(self.attributes, leans(leaf), self.total(leaf));
-        let mut share = shield_share(held.family, sector);
-        if by.rounds_shields() {
-            share = share * ROUNDED_SHARE / 1000;
+        for (shield, mut share) in held.into_iter().chain(slung) {
+            if by.rounds_shields() {
+                share = share * ROUNDED_SHARE / 1000;
+            }
+            let leaf = shield.family.skill();
+            let full = power(self.attributes, leans(leaf), self.total(leaf));
+            let power = full * share / 1000 * loss / 1000;
+            if share > 0 && power >= best.power {
+                best = Block {
+                    power,
+                    shield: Some(shield.family),
+                };
+            }
         }
-        let shield = full * share / 1000;
-        if share > 0 && shield >= weapon {
-            Block {
-                power: shield,
-                shield: true,
+        best
+    }
+
+    /// What a slung shield leaves of Defence power from `sector`, per mille:
+    /// all of it from behind or with none slung, less by its size elsewhere
+    /// (`SLUNG_FRONT_LOSS` for the largest).
+    pub fn slung_loss(&self, sector: Sector) -> u64 {
+        match self.wielded.slung {
+            Some(slung) if sector != Sector::Rear => {
+                1000 - by_cover(slung.face_cm2, SLUNG_FRONT_LOSS)
             }
-        } else {
-            Block {
-                power: weapon,
-                shield: false,
-            }
+            _ => 1000,
         }
     }
 }

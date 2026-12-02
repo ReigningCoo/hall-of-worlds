@@ -6,7 +6,6 @@
 use super::{Family, RangedForm, thrown_blade, thrown_blunt};
 use crate::blade::BladeForm;
 use crate::blunt::BluntForm;
-use crate::creature::Location;
 use crate::item::{Inventory, Item, Quality};
 use crate::item_form::ItemForm;
 use crate::skill::SkillId;
@@ -86,9 +85,7 @@ impl Inventory {
     /// Ranged Attack shoots the bow. With none in hand, a dart in a held
     /// shield's hollow (shields plan PR 4: `shield::ShieldForm::hollow`).
     pub fn held_launcher(&self) -> Option<HeldLauncher<'_>> {
-        let held = |item: &&Item| {
-            (item.kind.def().wear).is_some_and(|wear| wear.locations.contains(&Location::Held))
-        };
+        let held = |item: &&Item| item.is_held();
         let mut launchers = self.worn.iter().filter(held).filter_map(HeldLauncher::of);
         let Some(first) = launchers.next() else {
             return self.hollow_dart();
@@ -103,7 +100,10 @@ impl Inventory {
     /// stacks are used up.
     fn hollow_dart(&self) -> Option<HeldLauncher<'_>> {
         let shields = self.worn.iter().filter(|item| {
-            matches!(item.form, Some(ItemForm::Shield(_))) && item.container().is_some()
+            // Not one slung on the back: out of reach (shields plan PR 6).
+            matches!(item.form, Some(ItemForm::Shield(_)))
+                && item.is_held()
+                && item.container().is_some()
         });
         shields
             .flat_map(|shield| shield.contents.iter().map(|placed| &placed.item))

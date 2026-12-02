@@ -45,6 +45,7 @@ pub(super) fn arms() -> Vec<Arms> {
             main,
             off: None,
             shield: None,
+            slung: None,
         },
         dual: 0,
     };
@@ -54,6 +55,7 @@ pub(super) fn arms() -> Vec<Arms> {
             main: sword,
             off: Some(dagger),
             shield: None,
+            slung: None,
         },
         dual,
     };

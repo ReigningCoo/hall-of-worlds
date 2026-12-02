@@ -37,13 +37,16 @@ pub fn effectiveness(requirements: &[Requirement], attributes: &Attributes) -> u
 
 /// What this item gives while worn by someone with these attributes (their own
 /// with effects, never other worn items', so nothing goes round in a loop): its
-/// good bonuses times its effectiveness, its bad ones always in full.
+/// good bonuses times its effectiveness, its bad ones always in full (less of
+/// a stat, or more of one worse when higher: `Stat::worse_when_higher`).
 pub fn effective_bonuses(item: &Item, attributes: &Attributes) -> Vec<Bonus> {
     let factor = effectiveness(&item_requirements(item), attributes);
     let mut bonuses = item_bonuses(item);
     if factor < FULL {
         for bonus in &mut bonuses {
-            bonus.amount = scaled(bonus.amount, factor);
+            if !bonus.stat.worse_when_higher() {
+                bonus.amount = scaled(bonus.amount, factor);
+            }
         }
     }
     bonuses

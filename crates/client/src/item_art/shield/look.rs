@@ -10,6 +10,9 @@ pub struct ShieldLook {
     pub(in crate::item_art) form: ShieldForm,
     /// What it takes up, wide and long, not turned.
     pub(in crate::item_art) cells: (u8, u8),
+    /// Slung on the back of a creature's model (shields plan PR 6), not in a
+    /// hand: never for a picture of it alone.
+    pub(in crate::item_art) slung: bool,
 }
 
 impl ShieldLook {
@@ -19,9 +22,11 @@ impl ShieldLook {
                 guige: false,
                 darts: 0,
                 generic_only: false,
+                slung: false,
                 ..*form
             },
             cells,
+            slung: form.slung,
         }
     }
 }
@@ -29,5 +34,8 @@ impl ShieldLook {
 /// How a shield looks.
 pub(in crate::item_art) fn shield_look(item: &Item, form: &ShieldForm) -> ShieldLook {
     let shape = item.shape();
-    ShieldLook::new(form, (shape.width, shape.height))
+    ShieldLook {
+        slung: false,
+        ..ShieldLook::new(form, (shape.width, shape.height))
+    }
 }

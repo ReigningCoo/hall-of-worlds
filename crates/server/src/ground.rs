@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use shared::energy::handling_cost;
 use shared::id::Id;
 use shared::item::{Holder, Item, Rotation};
+use shared::wear::WearAt;
 
 use crate::ServerWorld;
 use crate::connections::Client;
@@ -48,6 +49,7 @@ pub(crate) enum GroundAction {
     },
     Wear {
         item: Id,
+        at: WearAt,
     },
     Bin {
         item: Id,
@@ -137,7 +139,7 @@ pub(crate) fn act(
         GroundAction::Drop { .. } => None,
         GroundAction::Take { item, .. }
         | GroundAction::Stack { item, .. }
-        | GroundAction::Wear { item }
+        | GroundAction::Wear { item, .. }
         | GroundAction::Bin { item } => Some(item),
     };
     let find = (taking.zip(bags::standing_at(client)))
@@ -169,7 +171,7 @@ pub(crate) fn act(
             leave_on_ground(client, world, item, rest);
             Ok(handling_cost(found.total_weight() - left))
         }),
-        GroundAction::Wear { item } => lying(client, world, item).and_then(|mut found| {
+        GroundAction::Wear { item, at } => lying(client, world, item).and_then(|mut found| {
             // Only the top of a stack goes on: the rest stays on the ground.
             let top = found.take_top(&mut new_id);
             let rest = top.is_some().then(|| found.clone());
@@ -177,7 +179,7 @@ pub(crate) fn act(
             let grams = wearing.total_weight();
             // What is in its way comes off, or the player is told why not.
             let dressing = client
-                .put_on_new(wearing, world.stacks, world.action_clock.ticks())
+                .put_on_new(wearing, at, world.stacks, world.action_clock.ticks())
                 .map_err(|_| "it can't go on")?;
             leave_on_ground(client, world, item, rest);
             Ok(dressing + handling_cost(grams))
