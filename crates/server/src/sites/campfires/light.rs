@@ -54,7 +54,7 @@ pub(crate) fn fire_target(
 ) -> Option<FireTarget> {
     let hearth = visit
         .bench_faced(heading)
-        .filter(|bench| bench.craft.is_hearth());
+        .filter(|bench| bench.craft.is_fired());
     if let Some(hearth) = hearth
         && !bench_tools(world, hearth.key, hearth.craft).always_lit
     {
@@ -122,7 +122,7 @@ fn hearth_fire(
     wood: Material,
     now: u64,
 ) -> Option<usize> {
-    let hearth = visit.bench_at(at.0, at.1).filter(|b| b.craft.is_hearth())?;
+    let hearth = visit.bench_at(at.0, at.1).filter(|b| b.craft.is_fired())?;
     let mut tools = bench_tools(world, hearth.key, hearth.craft);
     if tools.always_lit {
         return None;

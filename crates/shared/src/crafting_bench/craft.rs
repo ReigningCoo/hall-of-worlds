@@ -68,6 +68,13 @@ impl Craft {
         matches!(self, Self::Stove | Self::Hearth | Self::Range)
     }
 
+    /// Whether it is fired: lit by kindling as a hearth is, or always lit,
+    /// for steps needing heat (`craft::Heat`). The hearths for now; a forge,
+    /// kiln or furnace a craft adds says so here.
+    pub fn is_fired(self) -> bool {
+        self.is_hearth()
+    }
+
     /// Whether it has a storage space (`STORAGE_PLACES`): only the Range.
     pub fn has_storage(self) -> bool {
         self == Self::Range

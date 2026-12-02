@@ -18,6 +18,7 @@ about-leather = A tanned skin, to be cut and sewn into something. A piece can be
 about-cloth = A bolt of cloth, to be cut and sewn into something. A piece can be cut down, and pieces alike join into one.
 about-thread = A skein of spun thread, for sewing and weaving. A piece can be cut down, and pieces alike join into one.
 about-plank = A sawn plank, to be worked into something. A piece can be cut down, and pieces alike join into one.
+about-work-piece = A blank, half made: the next steps of its craft finish it into what it will become.
 about-flour = Grain stone-ground into wholemeal flour, in an open hessian sack.
 about-ointment = Herbs ground with oil. Let go of it on yourself to rub it on: it does a quarter of what a potion of it would.
 about-paste = Herbs ground dry in a mortar. It does nothing by itself: it is a start for Alchemy, mixed with an oil or a water in a retort.

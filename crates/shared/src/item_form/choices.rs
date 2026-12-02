@@ -82,6 +82,11 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
             materials: stock.materials(),
             ..Choices::default()
         },
+        // A work piece (`craft::dev_work_piece`): a blank of any metal.
+        ItemKind::WorkPiece => Choices {
+            materials: crate::stock::Stock::Ingot.materials(),
+            ..Choices::default()
+        },
         // Any vessel; empty, or full of a water or an oil.
         ItemKind::Vessel => Choices {
             vessels: crate::vessel::VesselKind::ALL.to_vec(),

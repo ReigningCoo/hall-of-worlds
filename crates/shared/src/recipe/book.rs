@@ -35,6 +35,16 @@ pub enum Own {
         #[serde(default)]
         favourite: bool,
     },
+    /// A draft (`shared::craft::Draft`, crafting foundations PR 2): an
+    /// item's design for an item craft, named by the player. Each craft's
+    /// kept apart, at most `MOST_OWN` of each.
+    Draft {
+        craft: Craft,
+        draft: crate::craft::Draft,
+        name: String,
+        #[serde(default)]
+        favourite: bool,
+    },
     // New kinds go at the end: messages carry one by its place in this list.
 }
 
@@ -43,6 +53,7 @@ impl Own {
         match self {
             Self::Cooking { .. } => Craft::Cooking,
             Self::Alchemy { .. } => Craft::Alchemy,
+            Self::Draft { craft, .. } => *craft,
         }
     }
 
@@ -51,6 +62,14 @@ impl Own {
         match (self, other) {
             (Self::Cooking { recipe: a, .. }, Self::Cooking { recipe: b, .. }) => a == b,
             (Self::Alchemy { formula: a, .. }, Self::Alchemy { formula: b, .. }) => a == b,
+            (
+                Self::Draft {
+                    craft: c, draft: a, ..
+                },
+                Self::Draft {
+                    craft: d, draft: b, ..
+                },
+            ) => c == d && a == b,
             _ => false,
         }
     }
@@ -58,13 +77,17 @@ impl Own {
     /// Whether it is marked a favourite.
     pub fn favourite(&self) -> bool {
         match self {
-            Self::Cooking { favourite, .. } | Self::Alchemy { favourite, .. } => *favourite,
+            Self::Cooking { favourite, .. }
+            | Self::Alchemy { favourite, .. }
+            | Self::Draft { favourite, .. } => *favourite,
         }
     }
 
     fn favourite_mut(&mut self) -> &mut bool {
         match self {
-            Self::Cooking { favourite, .. } | Self::Alchemy { favourite, .. } => favourite,
+            Self::Cooking { favourite, .. }
+            | Self::Alchemy { favourite, .. }
+            | Self::Draft { favourite, .. } => favourite,
         }
     }
 }
@@ -190,7 +213,9 @@ impl RecipeBook {
     /// `MOST_OWN` of its craft dropped (favourites are kept, and not
     /// counted), so one craft never pushes another's out.
     pub fn remember(&mut self, own: Own) {
-        let craft = own.craft();
+        // Each craft's own recipes, and its drafts apart, keep `MOST_OWN`.
+        let shelf = |own: &Own| (own.craft(), matches!(own, Own::Draft { .. }));
+        let kept_on = shelf(&own);
         let mut entry = Entry::Own(own);
         let before = self.0.iter().position(|old| old.same(&entry));
         if let Some(at) = before {
@@ -199,7 +224,7 @@ impl RecipeBook {
         self.0.insert(0, entry);
         let mut kept = 0;
         self.0.retain(|entry| match entry {
-            Entry::Own(own) if own.craft() == craft && !entry.favourite() => {
+            Entry::Own(own) if shelf(own) == kept_on && !entry.favourite() => {
                 kept += 1;
                 kept <= MOST_OWN
             }

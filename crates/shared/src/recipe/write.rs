@@ -29,4 +29,16 @@ impl RecipeBook {
             favourite: false,
         });
     }
+
+    /// Remembers a draft for `craft` (crafting foundations PR 2), to the
+    /// front; the same draft again only renamed. The caller checks the name
+    /// with `fitting_name`.
+    pub fn write_draft(&mut self, craft: super::Craft, draft: crate::craft::Draft, name: String) {
+        self.remember(Own::Draft {
+            craft,
+            draft,
+            name,
+            favourite: false,
+        });
+    }
 }

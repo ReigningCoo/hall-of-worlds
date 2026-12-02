@@ -69,6 +69,9 @@ pub struct Item {
     /// A poison spread on it (`shared::coating`), for the hits it has left.
     #[serde(default)]
     pub coating: Option<crate::coating::Coating>,
+    /// What a potion it was quenched in left on it (`shared::craft`).
+    #[serde(default)]
+    pub quenched: Option<crate::craft::Quenched>,
 }
 
 /// What `count` is when a save doesn't say.
@@ -94,6 +97,7 @@ impl Item {
             count: 1,
             quest: None,
             coating: None,
+            quenched: None,
         }
     }
 

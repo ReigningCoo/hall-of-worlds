@@ -79,10 +79,11 @@ impl BenchTools {
         self.tool(kind).is_some()
     }
 
-    /// Whether it gives a hearth's heat at `now` (server seconds): a hearth
-    /// always lit, or one whose fire still burns.
+    /// Whether it gives a fired bench's heat at `now` (server seconds), a
+    /// hearth's for cooking (`Craft::is_fired`): always lit, or its fire still
+    /// burning.
     pub fn is_lit(&self, now: u64) -> bool {
-        self.craft.is_hearth()
+        self.craft.is_fired()
             && (self.always_lit || self.fire.as_ref().is_some_and(|fire| fire.is_lit(now)))
     }
 

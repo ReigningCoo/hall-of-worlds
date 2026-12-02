@@ -40,6 +40,9 @@ pub enum ItemKind {
     Thread,
     /// A sawn plank of a wood.
     Plank,
+    /// An unstyled blank a craft's steps made (`shared::craft`): what it will
+    /// become and its history are in its form.
+    WorkPiece,
     /// A yeast (`shared::yeast`): each its own item, with its own clock.
     Yeast,
     /// A dish cooked (`shared::food`), counted in servings: what it is in its

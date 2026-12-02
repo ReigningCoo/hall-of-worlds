@@ -7,7 +7,6 @@ The Alchemy rules (Alchemy plan PR 2, `docs/context/alchemy.md`): a process of a
 - `crates/shared/src/alchemy.rs`: the module list and re-exports. Tests in `alchemy/tests.rs`.
 - `alchemy/apparatus.rs`: `Apparatus` (Mortar, Retort, Alembic, Crucible, Filter, Pelican; `ALL`, `name`, `sub_skill`, `index`) and the sub-skills' paths (`GRINDING` ... `CIRCULATING`).
 - `alchemy/skills.rs`: `AlchemySkills { brew, sub }` (`of`, `alchemy_percent`, `sub_root`).
-- `alchemy/chance.rs`: `CERTAIN`, `square_root_up`, `steps_allowed`, `chance`, `succeeds`.
 - `alchemy/mix.rs`: `Mix` (each stat in hundredths: `of`, `is_empty`, `scale`, `boost_row`, `boost_way`, `lean`, `transform`, `remove_strongest`, `diluted`), `boosted`, `HUNDREDTHS`.
 - `alchemy/batch.rs`: `Batch` (crate-private: what a process holds between steps: mix, form, 100 ml units, alcohol in ml, Salt Water units, salt made, whether distilled, Pelicans gone through) and `finished` (the product), `ALCOHOL_A_BOTTLE`.
 - `alchemy/process.rs`: `Process { source, steps }`, `Step`, `Solvent`, `Stored`, `Form`, `Refused`, `RETORT_UNITS`.
@@ -20,7 +19,7 @@ The Alchemy rules (Alchemy plan PR 2, `docs/context/alchemy.md`): a process of a
 - `alchemy/crucible.rs`: the Crucible and Filter steps, `POWDER_PERCENT`. Tests in `alchemy/crucible_tests.rs`.
 - `alchemy/pelican.rs`: the Pelican step, `CIRCULATION_PERCENT`, `circulated_quality`, `worked_quality`. Tests in `alchemy/pelican_tests.rs`.
 - `alchemy/plan.rs`: `plan`, `Planned`, `Product`.
-- `alchemy/quality.rs`: `skill_steps`, `least_quality`, `moved`, `luck_steps`, `LUCKY_ONCE`, `LUCKY_TWICE`.
+- `alchemy/quality.rs`: `skill_steps`, `least_quality`. `CERTAIN`, `square_root_up`, `steps_allowed`, `chance`, `succeeds`, `moved`, `luck_steps`, `LUCKY_ONCE` and `LUCKY_TWICE` are every craft's sums (`shared::craft`, moved unchanged), re-exported here.
 - `alchemy/outcome.rs`: `outcome`, `Outcome`.
 - `alchemy/learn.rs`: `preview`, `Seen`, `lesson`, `Lesson` (`learn`), `Known`, `Contribution::is_known`.
 - `alchemy/recognise.rs` (crafting panels plan PR 5): `seen_on_item(contents, known, herbs, fungi)` and `recognises(dose, ...)`: a made thing keeps only its doses, not its herbs, so a dose is `Seen::Known` when the character knows an effect on its stat (the one it was made from, for a transformation's) on any herb or fungus, either way (Claude's choice); for item popups. Tests in `alchemy/recognise_tests.rs`.
@@ -45,7 +44,7 @@ The Alchemy rules (Alchemy plan PR 2, `docs/context/alchemy.md`): a process of a
 
 ## Depends on
 
-- `crafting_bench` (`BenchTools`, `BENCH_PERCENT`), `item` (`Inventory`, `ItemKind`, `Item`), `item_form` (`ItemForm::Paste`, `ItemForm::Powder`), `herb` (`Herbs`), `energy` (`ACTION_TICKS_PER_SECOND`), `id`.
+- `craft` (the sums), `crafting_bench` (`BenchTools`, `BENCH_PERCENT`), `item` (`Inventory`, `ItemKind`, `Item`), `item_form` (`ItemForm::Paste`, `ItemForm::Powder`), `herb` (`Herbs`), `energy` (`ACTION_TICKS_PER_SECOND`), `id`.
 - `fungus` (`Fungi`, `FungusKnowledge`), `vegetable` (`VegetableTag`, `Item::vegetable`), `brewing` (`Ingredient`, `purity`, `quality_of_purity`, `GroundHerb`, `BrewSkills`, `herb_stacks`, `oil_stacks`, `OintmentForm`, `new_ointment`, `ground_doses`, `herb_steps`, `most_kinds`, `stat_row`, `oil_suits`, `quality`, `POTION_AT`, `KEPT_FROM`, `square_root`), `herb` (`Stat`, `HerbKnowledge`, `cube_root`, `skill_value`, `skill_percent`), `potion` (`Contents`, `Dose`, `Liquid`, `Oil`, `Water`), `item` (`Quality`), `skill` (`Skills`), `sheet` (`Row`).
 
 ## Used by

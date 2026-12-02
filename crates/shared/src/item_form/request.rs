@@ -17,7 +17,7 @@ use crate::vessel::VesselKind;
 
 /// What a new item must be like. Anything left `None` is rolled as usual, so
 /// `RollRequest::NONE` rolls exactly what `give_form` does.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct RollRequest {
     /// Armour: its style (a set's pieces share it).
     pub style: Option<Style>,
@@ -180,7 +180,8 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
         | ItemKind::Leather
         | ItemKind::Cloth
         | ItemKind::Thread
-        | ItemKind::Plank => &[Material],
+        | ItemKind::Plank
+        | ItemKind::WorkPiece => &[Material],
         ItemKind::Vessel => &[Vessel, Liquid],
         ItemKind::Ring | ItemKind::Necklace => &[Material, Settings, GemMaterial, GemCut],
         // Their cloth is a material, and shoulders' finish is leather's own.

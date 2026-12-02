@@ -42,7 +42,8 @@ pub const HAIR_SHIRT_WILL: i32 = -5 * PER_CENT;
 /// What this item gives while worn or held: armour by its weight
 /// (`armour_bonuses`; not a held shield, which blocks instead), a shield
 /// slung on the back slower moves and less Agility (`slung_bonuses`), a hair
-/// shirt less Will, then its quality's bonuses (`quality_bonuses`).
+/// shirt less Will, then its quality's bonuses (`quality_bonuses`) and a
+/// potion's quench (`craft::Quenched`).
 pub fn item_bonuses(item: &Item) -> Vec<Bonus> {
     let shield = matches!(item.form, Some(ItemForm::Shield(_)));
     let mut bonuses = if item.kind.category() == ItemCategory::Armour && !shield {
@@ -58,6 +59,8 @@ pub fn item_bonuses(item: &Item) -> Vec<Bonus> {
         Vec::new()
     };
     bonuses.extend(quality_bonuses(item));
+    // A potion it was quenched in (`shared::craft`).
+    bonuses.extend(item.quenched.and_then(|quenched| quenched.bonus()));
     bonuses
 }
 

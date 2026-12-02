@@ -61,7 +61,7 @@ pub(crate) fn douse(world: &mut ServerWorld, visit: &Visit, (x, y): (i64, i64)) 
         keep_campfire(world, key, None);
         return true;
     }
-    if let Some(hearth) = visit.bench_at(x, y).filter(|b| b.craft.is_hearth()) {
+    if let Some(hearth) = visit.bench_at(x, y).filter(|b| b.craft.is_fired()) {
         let mut tools = bench_tools(world, hearth.key, hearth.craft);
         if tools.always_lit || !tools.fire.as_ref().is_some_and(|f| f.is_lit(now)) {
             return false;
