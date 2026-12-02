@@ -93,6 +93,8 @@ pub(super) fn name(source: Source, known: &FungusKnowledge, lang: &Lang) -> Stri
             lang.render("effect-coated", &args)
         }
         Source::ShieldPierced => lang.render("effect-shield-pierced", &Args::new()),
+        Source::Defending => lang.render("effect-defending", &Args::new()),
+        Source::DefendRecharge => lang.render("effect-defend-recharge", &Args::new()),
     };
     written(words)
 }

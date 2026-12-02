@@ -15,6 +15,7 @@ use shared::spell::{Spell, SpellKey};
 use shared::spot::Spot;
 
 use super::approach::Reaching;
+use super::defend;
 use super::peace::Peace;
 use super::rain_here::WaterHere;
 use super::spells::{ask_cast, ask_cast_design, hand_aim, spell_of};
@@ -22,7 +23,7 @@ use super::use_ability::{ASK_WAIT, ask};
 use super::woodcutting::{log_aim, tree_to_fell};
 use crate::character::CharacterSheet;
 use crate::common::{
-    CurrentDungeon, FaceTowards, Facing, OwnAbility, OwnVitals, SpotPosition, Target,
+    CurrentDungeon, FaceTowards, Facing, OwnAbility, OwnVitals, ServerTick, SpotPosition, Target,
     can_cast_spell,
 };
 use crate::connection::ToServer;
@@ -127,7 +128,7 @@ pub(super) fn ask_wanted(
     (carried, sheet, ground): (Res<Carried>, Res<CharacterSheet>, Res<GroundShown>),
     target: Res<Target>,
     vitals: Res<OwnVitals>,
-    time: Res<Time>,
+    (time, clock): (Res<Time>, Res<ServerTick>),
     mut manual: ResMut<Manual>,
     mut own: ResMut<OwnAbility>,
     (mut to_server, mut face): (MessageWriter<ToServer>, MessageWriter<FaceTowards>),
@@ -210,6 +211,8 @@ pub(super) fn ask_wanted(
                 })
             }
             Ability::CutKindling => log_aim(&carried.0, &ground.0),
+            // Only once recharged, as the server checks.
+            Ability::Defend => defend::recharged(&sheet.0, &clock, now).then_some(None),
             // A fire faced to feed, or ground faced to light one on.
             Ability::MakeCampfire => standing
                 .filter(|&(at, heading)| can_make_fire(&dungeon.level, at, heading))

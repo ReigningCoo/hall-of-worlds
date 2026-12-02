@@ -51,11 +51,12 @@ impl Fighter<'_> {
             None,
         );
         let cost = cost * KICK_COST_PER_MILLE / 1000;
+        let (cost, wind_up) = self.guard.wound_up(cost, wind_up(cost));
         Swing {
             weapon: self.foot(),
             off_hand: false,
             cost,
-            wind_up: wind_up(cost),
+            wind_up,
         }
     }
 

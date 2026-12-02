@@ -34,6 +34,7 @@ fn walking_is_paced_by_the_squeeze_it_is_charged() {
         gait: Gait::default(),
         sneaking: false,
         speed: shared::energy::NORMAL_SPEED,
+        move_cost: 1000,
         size: Size::Medium,
         others: &giant,
     };

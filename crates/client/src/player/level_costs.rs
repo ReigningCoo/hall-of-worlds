@@ -1,12 +1,13 @@
 //! What moves on a level cost the player, as the server prices them: the
 //! smooth ground's slopes, wading, terrain, jumps and squeezes
-//! (`shared::movement::LevelWay`), and a sneaking pace while sneaking.
+//! (`shared::movement::LevelWay`), a sneaking pace while sneaking, and
+//! dearer while Defend recharges with a shield held.
 
 use bevy::math::DVec2;
 use shared::clearance::{Other, crowd_per_mille};
 use shared::creature::Size;
 use shared::dungeon::Level;
-use shared::energy::{level_move_energy, site_move_cost, sneak_move_energy};
+use shared::energy::{level_move_energy, paced_move, site_move_cost, sneak_move_energy};
 use shared::movement::{Gait, LevelWay, move_on_level};
 use shared::relief::Relief;
 use shared::spot::{CELL_SPAN, Spot};
@@ -28,6 +29,9 @@ pub(super) struct LevelCosts<'a> {
     pub sneaking: bool,
     /// The player's speed, which a sneaking pace is worked out from.
     pub speed: u32,
+    /// What moves cost now, per mille (`common::PlayerMoveCost`: more while
+    /// Defend recharges with a shield held).
+    pub move_cost: u64,
     /// How big the player is, and who else is about: squeezing through gaps
     /// and past others is slower (`shared::clearance`).
     pub size: Size,
@@ -46,14 +50,15 @@ impl LevelCosts<'_> {
     }
 
     /// The energy a move takes before squeezing: no quicker than a sneaking
-    /// pace while sneaking.
+    /// pace while sneaking, dearer while Defend recharges with a shield.
     fn time(&self, from: Spot, to: Spot, jumped: bool) -> u32 {
         let cost = level_move_energy(self.way(to).cost(from, to, jumped));
-        if self.sneaking {
+        let cost = if self.sneaking {
             sneak_move_energy(cost, from.distance(to), self.speed)
         } else {
             cost
-        }
+        };
+        paced_move(cost, self.move_cost)
     }
 
     /// The energy a move in units takes, as the server prices it, slower for

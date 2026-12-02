@@ -45,6 +45,19 @@ impl Default for PlayerSpeed {
     }
 }
 
+/// What the player's moves on a level cost now, per mille
+/// (`shared::sheet::Sheet::move_cost_per_mille`: more while Defend recharges
+/// with a shield held), for pricing them as the server does
+/// (`shared::energy::paced_move`).
+#[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PlayerMoveCost(pub u64);
+
+impl Default for PlayerMoveCost {
+    fn default() -> Self {
+        Self(1000)
+    }
+}
+
 /// How well the player climbs and runs (`shared::movement::Gait`), from their
 /// skills, which `character` keeps up to date: world map steps cost by it, as
 /// the server charges them.

@@ -67,6 +67,13 @@ pub fn sneak_move_energy(cost: u32, length: u64, speed: u32) -> u32 {
     cost.max(least as u32)
 }
 
+/// A move on a level costing `cost`, made `per_mille` as costly: more while
+/// Defend recharges with a shield held (`Stat::MoveCost`,
+/// `Sheet::move_cost_per_mille`; shields plan PR 5).
+pub fn paced_move(cost: u32, per_mille: u64) -> u32 {
+    (u64::from(cost) * per_mille / 1000).clamp(1, u64::from(u32::MAX)) as u32
+}
+
 /// Ticks a cell takes at least while sneaking (`ability::Ability::Sneak`): one
 /// every 2 seconds, the pace Sneaking is learned at (owner, 2026-11-08: to tweak
 /// once the movement skills are done).

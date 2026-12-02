@@ -204,6 +204,8 @@ stat-harm-taken = harm from blows taken
 stat-resistance = resistance to magic
 stat-speed = speed
 stat-light = cells of light
+stat-wind-up = time your attacks wind up
+stat-move-cost = time your moves take
 stat-skill = { $skill }
 
 ## A quality bonus raising a skill: signed levels, each one percentage point
@@ -247,6 +249,8 @@ does-harm-taken = how much blows hurt you
 does-resistance = how much harmful magic does to you
 does-speed = how fast you act and move
 does-light = how far your light reaches
+does-wind-up = how long your attacks take to wind up
+does-move-cost = how long your moves take
 does-skill = how well you fight
 
 ## What wearing it asks of the wearer: an attribute at least this much

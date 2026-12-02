@@ -9,7 +9,9 @@ use shared::protocol::ServerMessage;
 use shared::sheet::{Attributes, Sheet};
 use shared::vitals::VitalNow;
 
-use crate::common::{CarryLimit, OwnVitals, PlayerGait, PlayerSize, PlayerSpeed};
+use crate::common::{
+    CarryLimit, OwnVitals, PlayerGait, PlayerMoveCost, PlayerSize, PlayerSpeed, ServerTick,
+};
 use crate::connection::FromServer;
 use crate::dom::Dom;
 use crate::inventory::Carried;
@@ -87,15 +89,20 @@ fn publish_field(
     field.set_if_neq(crate::common::PlayerField(now));
 }
 
-/// What the player's speed and gait come to, for moving them.
+/// What the player's speed, gait and moves' cost come to, for moving them:
+/// the cost by the effects lasting at the server's tick (Defend recharging).
 fn publish_speed(
-    sheet: Res<CharacterSheet>,
-    carried: Res<Carried>,
+    (sheet, carried): (Res<CharacterSheet>, Res<Carried>),
+    (time, clock): (Res<Time>, Res<ServerTick>),
     mut speed: ResMut<PlayerSpeed>,
     mut gait: ResMut<PlayerGait>,
+    mut move_cost: ResMut<PlayerMoveCost>,
 ) {
     speed.set_if_neq(PlayerSpeed(sheet.0.speed(&carried.0)));
     gait.set_if_neq(PlayerGait(Gait::of_sheet(&sheet.0)));
+    let now = clock.now(time.elapsed_secs_f64());
+    let cost = now.map_or(1000, |now| sheet.0.move_cost_per_mille(now as u64));
+    move_cost.set_if_neq(PlayerMoveCost(cost));
 }
 
 /// The most the player can carry, for the weight under the inventory.

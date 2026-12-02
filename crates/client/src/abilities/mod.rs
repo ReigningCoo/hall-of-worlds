@@ -15,6 +15,7 @@ mod bar;
 mod cancel;
 mod cast_bar;
 mod cast_design;
+mod defend;
 mod drag;
 mod ferment;
 mod held;

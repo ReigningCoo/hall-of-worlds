@@ -16,8 +16,8 @@ use super::{
 };
 use crate::common::{
     CancelledEnergy, CurrentDungeon, CurrentWorld, DrawnGround, EscortGait, GameClock, GameView,
-    GodMode, MapPosition, NearRivers, PlayerGait, PlayerSize, PlayerSpeed, Sneaking, SpentEnergy,
-    SpotPosition, WildCellHeights,
+    GodMode, MapPosition, NearRivers, PlayerGait, PlayerMoveCost, PlayerSize, PlayerSpeed,
+    Sneaking, SpentEnergy, SpotPosition, WildCellHeights,
 };
 use shared::clearance::crowd_per_mille;
 use shared::spot::Spot;
@@ -38,7 +38,7 @@ pub(super) fn take_steps(
     world: Option<Res<CurrentWorld>>,
     clock: Res<GameClock>,
     time: Res<Time>,
-    speed: Res<PlayerSpeed>,
+    (speed, move_cost): (Res<PlayerSpeed>, Res<PlayerMoveCost>),
     (gait, escort, sneaking): (Res<PlayerGait>, Res<EscortGait>, Res<Sneaking>),
     (heights, rivers, drawn): (Res<WildCellHeights>, Res<NearRivers>, Res<DrawnGround>),
     mut energy: ResMut<PlayerEnergy>,
@@ -89,6 +89,7 @@ pub(super) fn take_steps(
                 gait: gait.0,
                 sneaking: sneaking.0,
                 speed: speed.0,
+                move_cost: move_cost.0,
                 size: size.0,
                 others: &crowd,
             };

@@ -114,6 +114,7 @@ pub(super) fn start_ability(
     match ability {
         Ability::Magic => return super::cast::start_cast(client, world, target),
         Ability::Kick => return super::kick::start_kick(client, world, target),
+        Ability::Defend => return super::defend::start_defend(client, world),
         Ability::RangedAttack => return shoot::start_shot(client, world, target),
         Ability::CollectWater => return super::collect_water::start_collect(client, world),
         Ability::PressOil => return super::press_oil::choose_press(client, world, target),

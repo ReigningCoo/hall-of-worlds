@@ -90,6 +90,8 @@ effect-tangle = { $tangle ->
    *[lassoed] Lassoed
 }
 effect-shield-pierced = Shield pierced
+effect-defending = Guard raised
+effect-defend-recharge = Defend recharging
 effect-coated = { $wound ->
     [draining] Poisoned wound
    *[weakening] Weakened by poison

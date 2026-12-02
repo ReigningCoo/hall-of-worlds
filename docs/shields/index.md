@@ -34,6 +34,8 @@ A shield blocks blows from the front and from the shield side (your left) with y
 
 A shield can also stop arrows, bolts, stones and anything thrown at you. The bigger it is, the more of you it covers and the more often it stops them, but never from behind and only half as well from your weapon side. A much better archer gets past it more often. You stop far more when you can see the shot coming: when whoever shoots is in your field of view (for a creature, when it is the one it is fighting). A stopped shot does no harm and falls at your feet. A pilum or angon stopped by a shield sticks in it: you wrench it out and drop it, and defend less well for about 5 seconds.
 
+The **Defend** ability raises your guard for 2 seconds, so your shield blocks blows and stops shots better; while it recharges you attack and move slower, more so the bigger your shield (see [Fighting](../fighting)).
+
 A shield with a hollow, such as the Clipeus, carries darts behind it. While you hold it, its hollow shows below your bag slots on the inventory screen: put darts in it, and Ranged Attack throws them when you have no dart in hand.
 
 ## How they are made

@@ -20,6 +20,7 @@ fn app(own: OwnAbility) -> App {
         .init_resource::<crate::common::CurrentDungeon>()
         .init_resource::<super::super::peace::Peace>()
         .init_resource::<crate::common::ServerClock>()
+        .init_resource::<crate::common::ServerTick>()
         .init_resource::<crate::common::WorldReturn>()
         .init_resource::<crate::common::DrawnGround>()
         .init_resource::<crate::common::PlayerSize>()

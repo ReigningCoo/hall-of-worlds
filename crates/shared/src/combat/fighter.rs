@@ -124,11 +124,13 @@ impl Fighter<'_> {
         let skill = skill_percent(self.value(weapon.attack_skill(self.kind)));
         let agility = self.attributes.agility;
         let cost = attack_cost(&weapon, agility, skill, self.dual_percent());
+        // Slower to wind up while Defend recharges (`Guard::wind_up`).
+        let (cost, wind_up) = (self.guard).wound_up(recovered(&weapon, cost), wind_up(cost));
         Swing {
             weapon,
             off_hand,
-            cost: recovered(&weapon, cost),
-            wind_up: wind_up(cost),
+            cost,
+            wind_up,
         }
     }
 
