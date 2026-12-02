@@ -1,6 +1,6 @@
 ---
 title: Yeast
-nav_order: 14
+nav_order: 15
 parent: Items
 grand_parent: Gameplay
 ---

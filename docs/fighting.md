@@ -70,7 +70,9 @@ Your Health is the red half of the circle at the bottom of the screen, and comes
 
 ## Holding weapons
 
-Weapons are held, not worn: drag one onto the Held row of the clothes panel in the Character panel. You have two hands. A two-handed weapon takes both. Creatures without hands always fight with their bodies.
+Weapons are held, not worn: drag one onto the Held row of the clothes panel in the Character panel. You have two hands. A two-handed weapon takes both. Creatures without hands always fight with their bodies. Every weapon is on [Weapons](weapons/), [Blunt weapons](blunt-weapons/) or [Ranged weapons](ranged-weapons/).
+
+A knuckleduster is held too, but you still punch with it, by the Unarmed skill, and harder. Chains, cords and whips can wind round whoever you strike with them, tripping them or slowing them as bolas do. Blows are heard, so a quiet weapon suits sneaking: wood, leather and a sap's lead in leather make little noise, a whip's crack a lot. A few blunt weapons hide a spike, a blade or a chain that only you can see; once you are skilled enough with the weapon it comes into play, catching a foe off guard the first time in a fight.
 
 With a weapon in each hand you **fight with two weapons**: your hands take turns, the bigger weapon first. Your other hand hits softer, and you get quicker as you learn the Dual Wielding skill, until a master attacks about a quarter faster than with one weapon. Untrained, fighting with two weapons is worse than with one.
 

@@ -1,6 +1,6 @@
 ---
 title: Ranged weapons
-nav_order: 11
+nav_order: 12
 parent: Items
 grand_parent: Gameplay
 has_children: true
@@ -10,7 +10,7 @@ has_children: true
 
 # Ranged weapons
 
-Weapons that shoot or are thrown, by muscle alone, in eleven families. As with [Weapons](../weapons/), no two are quite alike: each is made with its own length, materials and, for bows and crossbows, draw weight, which is how hard it is to pull and how much Strength it asks. Javelins, throwing knives and throwing axes are on [Weapons](../weapons/), as they are blades. Back to [Items](../items).
+Weapons that shoot or are thrown, by muscle alone, in eleven families. As with [Weapons](../weapons/), no two are quite alike: each is made with its own length, materials and, for bows and crossbows, draw weight, which is how hard it is to pull and how much Strength it asks. Javelins, throwing knives and throwing axes are on [Weapons](../weapons/), as they are blades, and throwing clubs, the aklys and the rope dart on [Blunt weapons](../blunt-weapons/). Back to [Items](../items).
 
 - [Bows](bows/): A stave bent by a string, shooting arrows. Self bows are one piece of wood; laminated bows layers of it; composite bows horn, wood and sinew, far shorter for the same strength; steel bows are rare.
 - [Crossbows](crossbows/): A short bow, the prod, across a stock, shooting bolts. The stronger the prod, the more it takes to span: by hand, or much quicker with a spanning tool on your belt.
