@@ -12,7 +12,7 @@ use shared::skill::{familiarity, taught};
 use super::Client;
 use crate::ServerWorld;
 use crate::combat::{Act, Pending, luck, ticks_for};
-use crate::entities::{Striker, hit_mob, shove, shoved_to};
+use crate::entities::{StrikeWith, Striker, hit_mob, shove, shoved_to};
 use crate::sites::{door_to_kick, kick_door};
 
 /// Begins a kick, if there is something to kick: whether the client is still
@@ -89,7 +89,7 @@ pub(super) fn land_kick(
         position: from,
         fighter: client.fighter(),
         swing,
-        kicked: Some(free),
+        with: StrikeWith::Kick { shoved: free },
         body: client.body(world),
     };
     let Some(hit) = hit_mob(world, place, target, striker, tick) else {

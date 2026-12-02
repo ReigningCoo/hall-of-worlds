@@ -13,7 +13,7 @@ Shields as items (shields plan PR 1, `docs/context/shields.md`): bucklers, round
   - `paint.rs`: `Pattern`, `Paint` (a pattern in the two tinctures of a `Heraldry`, the charge only for `Arms`; `armour::shoulders::Heraldry` shared).
   - `design.rs`: `Design` (45 named designs, saved by name), `name`, `family`, `generic`.
   - `table.rs`: `Row` (what a design may be like), pattern lists, `BASE`, `rows()` in roll order, `row`. The rows are in `table/`, one file a family (`bucklers.rs`, `rounds.rs`, `kites.rs`, `towers.rs`): changing the order changes rolls.
-  - `form.rs`: `ShieldForm`, `family`, `outline`, `name`, `shape` (a cell a 25 cm). `weight.rs`: `face_cm2`, `grams`, `grams_at`. `strength.rs`: `strength_asked`. `cover.rs`: `cover`, `cover_of`, `MOST_COVER`. `hollow.rs`: `ShieldForm::hollow`, `HOLLOW_TAKES`, `HOLLOW_CELLS` (PR 4; tests in `hollow_tests.rs`).
+  - `form.rs`: `ShieldForm`, `family`, `outline`, `name`, `shape` (a cell a 25 cm). `weight.rs`: `face_cm2`, `grams`, `grams_at`. `strength.rs`: `strength_asked`. `cover.rs`: `cover`, `cover_of`, `MOST_COVER`. `hollow.rs`: `ShieldForm::hollow`, `HOLLOW_TAKES`, `HOLLOW_CELLS` (PR 4; tests in `hollow_tests.rs`). `bash.rs`: `ShieldForm::bash_split` (PR 7: blunt, stab added by a spiked boss `SPIKED_BOSS_STAB` and spikes, a point, prongs or horns `EXTRA_STAB` each, at most `MOST_BASH_STAB`).
   - `roll.rs`: `roll_any_shield`, `roll_shield`, `roll_design`, `main_materials`.
   - `sling.rs` (PR 6): `Family::slings`, `ShieldForm::slings`, `slung_cover`, `by_cover`, `SLUNG_MOVE_PERCENT`, `SLUNG_AGILITY_PERCENT`, `SLUNG_FRONT_LOSS`, `SLUNG_SHARE`.
 

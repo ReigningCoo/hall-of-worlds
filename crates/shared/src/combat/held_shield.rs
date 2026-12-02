@@ -3,9 +3,11 @@
 
 use crate::creature::Size;
 use crate::id::Id;
-use crate::item::{Item, Quality};
+use crate::item::{Inventory, Item, Quality};
 use crate::item_form::ItemForm;
 use crate::shield::Family;
+
+use super::Split;
 
 /// A held shield: which item, its family (the Defence leaf it uses), and
 /// what it weighs and how well it is made.
@@ -19,6 +21,8 @@ pub struct HeldShield {
     pub size: Size,
     /// Its face's area in cm², for its cover (`shield::cover_of`).
     pub face_cm2: u32,
+    /// How its bash strikes (`ShieldForm::bash_split`, shields plan PR 7).
+    pub bash: Split,
 }
 
 impl HeldShield {
@@ -34,6 +38,17 @@ impl HeldShield {
             quality: item.quality.unwrap_or_default(),
             size: item.made.size,
             face_cm2: shield.face_cm2(),
+            bash: shield.bash_split(),
         })
+    }
+}
+
+impl Inventory {
+    /// The shield held in a hand, if any: not one slung on the back (Bash's,
+    /// shields plan PR 7).
+    pub fn held_shield(&self) -> Option<HeldShield> {
+        (self.worn.iter())
+            .filter(|item| item.is_held())
+            .find_map(HeldShield::of)
     }
 }

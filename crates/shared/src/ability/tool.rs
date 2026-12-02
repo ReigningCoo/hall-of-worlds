@@ -18,13 +18,15 @@ impl Ability {
     /// empty bottle to fill, or a cask with room for water (`shared::cask`);
     /// Fell Tree and Cut Kindling a one-handed axe held, not just carried
     /// (`shared::woodcutting`); Ranged Attack a ranged weapon or throwing blade
-    /// held, with ammunition for it carried if it shoots.
+    /// held, with ammunition for it carried if it shoots; Bash a shield held,
+    /// not slung.
     pub fn has_tool(self, carried: &Inventory) -> bool {
         match self {
             Self::CollectWater => {
                 return carried.empty_bottle().is_some() || carried.cask_for_water();
             }
             Self::FellTree | Self::CutKindling => return carried.held_axe().is_some(),
+            Self::Bash => return carried.held_shield().is_some(),
             // A ranged weapon or throwing blade held, with something to
             // shoot if it shoots.
             Self::RangedAttack => {

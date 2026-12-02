@@ -20,6 +20,10 @@ Right-click Attack on the action bar (or hold a finger on it) to have it used by
 
 **Kick** is known by every creature with legs; drag it onto your action bar from the Abilities page. It takes more than twice as long as a punch. Kicking your target shoves it a step away and hurts it less than a punch; if it has nowhere to go, against a wall or someone else, it hurts it twice as much, still less than a punch. With no target in reach, you kick the closed door beside you instead, and enough kicks break it open for good. Kicking practises the Kick skill, under Melee.
 
+## Bashing
+
+**Bash** is learned the first time you hold a shield; drag it onto your action bar from the Abilities page. It strikes your target with the shield in your hand, by your Unarmed skill, from as close as a punch. It takes half as long again as a punch with a light shield, and up to twice as long with the heaviest, and hits from as hard as a fist to as hard as a club by the shield's weight. A spiked boss, spikes, a point, prongs or horns make it stab as well. A bash that lands puts your target back a moment before it can act. Made automatic, it bashes an enemy you have targeted whenever one is in reach, taking turns with the rest of the bar. A shield slung on your back can't bash. Bashing practises the Unarmed skill.
+
 ## Defending
 
 **Defend** is known by every creature; drag it onto your action bar from the Abilities page. It raises your guard for 2 seconds: you defend half as well again, with your shield if you hold one, or else your weapon, against blows and against shots your shield could stop. It takes as long as a punch to raise, and then it recharges for 6 seconds from when you used it: its slot stays shaded until it is ready again. While it recharges your attacks wind up half as long again, and with a shield in hand you move slower by its size: a buckler hardly at all, the biggest shields about a third slower.

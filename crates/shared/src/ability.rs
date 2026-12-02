@@ -76,6 +76,9 @@ pub enum Ability {
     /// Raising the guard for a moment with the shield held, or else the
     /// weapon (`combat::defend`, shields plan PR 5): every creature knows it.
     Defend,
+    /// A blow with the shield held, on the Unarmed skill (`combat`'s
+    /// `bash.rs`, shields plan PR 7): learned on first holding a shield.
+    Bash,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -91,10 +94,11 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 18] = [
+    pub const ALL: [Ability; 19] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
+        Self::Bash,
         Self::Magic,
         Self::Sneak,
         Self::Flutter,
@@ -133,17 +137,18 @@ impl Ability {
             Self::Magic => "Magic",
             Self::RangedAttack => "Ranged Attack",
             Self::Defend => "Defend",
+            Self::Bash => "Bash",
         }
     }
 
-    /// Whether it harms someone (or a door): Attack, Ranged Attack, Kick and
-    /// Trample. None
+    /// Whether it harms someone (or a door): Attack, Ranged Attack, Kick,
+    /// Trample and Bash. None
     /// of these can be used in The Way Inn (`shared::inn`), where nothing
     /// may harm anyone.
     pub const fn harms(self) -> bool {
         matches!(
             self,
-            Self::Attack | Self::RangedAttack | Self::Kick | Self::Trample
+            Self::Attack | Self::RangedAttack | Self::Kick | Self::Trample | Self::Bash
         )
     }
 
@@ -167,7 +172,8 @@ impl Ability {
             | Self::Cook
             | Self::Magic
             | Self::RangedAttack
-            | Self::Defend => Use::Active,
+            | Self::Defend
+            | Self::Bash => Use::Active,
         }
     }
 
@@ -177,7 +183,7 @@ impl Ability {
     pub const fn leans(self) -> &'static [Attribute] {
         use Attribute::*;
         match self {
-            Self::Attack | Self::Kick => &[Strength, Agility],
+            Self::Attack | Self::Kick | Self::Bash => &[Strength, Agility],
             // As Defence, which it raises.
             Self::Defend => &[Agility, Perception],
             // Trample by its body; Fell Tree and Cut Kindling as their skill,
@@ -228,6 +234,7 @@ impl Ability {
             Self::Defend => {
                 "Raises your guard for a moment; you attack and move slower until it is ready again."
             }
+            Self::Bash => "Strikes your target with the shield you hold.",
             Self::Ferment => {
                 "Sets a cask of juice, or of water with fruit or grain, fermenting with yeast."
             }
@@ -250,9 +257,12 @@ impl Ability {
     /// until it can be done. Attack (a target, in reach, an enemy) and
     /// Ranged Attack (an enemy targeted, in range: ranged weapons plan PR 6)
     /// and Defend (an enemy targeted and near, once recharged: shields plan
-    /// PR 5) so far; spells by their own rule (`spell::auto_cast`).
+    /// PR 5) and Bash (as Attack: PR 7) so far; spells by their own rule (`spell::auto_cast`).
     pub const fn can_be_automatic(self) -> bool {
-        matches!(self, Self::Attack | Self::RangedAttack | Self::Defend)
+        matches!(
+            self,
+            Self::Attack | Self::RangedAttack | Self::Defend | Self::Bash
+        )
     }
 }
 

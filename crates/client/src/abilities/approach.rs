@@ -30,7 +30,7 @@ pub(super) fn weapon_reach(wielded: &Wielded) -> u64 {
 
 /// How near (between middles, in 3D) `me` must be to `them` for `thing` to
 /// reach them, if it is aimed at them: Attack by the weapons held, Kick
-/// barefoot, a spell by its first where (none for one aimed at the caster).
+/// barefoot and Bash by a fist's reach, a spell by its first where (none for one aimed at the caster).
 pub(super) fn reach_needed(
     thing: BarThing,
     (sheet, wielded): (&Sheet, &Wielded),
@@ -41,7 +41,7 @@ pub(super) fn reach_needed(
         BarThing::Ability(Ability::Attack) => {
             Some(reach_between(me.size, weapon_reach(wielded), them.size))
         }
-        BarThing::Ability(Ability::Kick) => {
+        BarThing::Ability(Ability::Kick | Ability::Bash) => {
             Some(reach_between(me.size, Weapon::UNARMED.reach(), them.size))
         }
         BarThing::Spell(key) => spell_reach(spell_of(key, sheet)?, me, them),

@@ -6,6 +6,7 @@
 //! takes, the Strength it asks and how much of a body it covers are worked
 //! out from it. See `docs/context/shared/shield.md`.
 
+mod bash;
 mod construction;
 mod cover;
 mod design;
@@ -22,6 +23,7 @@ mod strength;
 mod table;
 mod weight;
 
+pub use bash::{EXTRA_STAB, MOST_BASH_STAB, SPIKED_BOSS_STAB};
 pub use construction::Construction;
 pub use cover::{MOST_COVER, cover_of};
 pub use design::Design;

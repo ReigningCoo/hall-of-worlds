@@ -23,6 +23,9 @@ pub(crate) enum Act {
     Shoot,
     /// A kick at a creature (`Pending::target`).
     Kick(Swing),
+    /// A bash with the shield held at a creature (`Pending::target`,
+    /// `connections/bash.rs`).
+    Bash(Swing),
     /// A kick at the door at this cell of the player's level.
     KickDoor((i64, i64)),
     /// A bottle being filled at the water faced (players only).

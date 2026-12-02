@@ -27,7 +27,8 @@ impl Mob {
             return feeling;
         };
         let striking = (self.fight.pending).is_some_and(|pending| {
-            pending.target == id && matches!(pending.act, Act::Strike(_) | Act::Kick(_))
+            pending.target == id
+                && matches!(pending.act, Act::Strike(_) | Act::Kick(_) | Act::Bash(_))
         });
         if self.target == Some(id) || striking {
             Feeling::Unfriendly

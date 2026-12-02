@@ -12,7 +12,7 @@ use shared::skill::{familiarity, taught};
 use super::{Client, fell_tree};
 use crate::ServerWorld;
 use crate::combat::{Act, Pending, ticks_for};
-use crate::entities::{Striker, hit_mob};
+use crate::entities::{StrikeWith, Striker, hit_mob};
 
 impl Client {
     pub(super) fn fighter(&self) -> Fighter<'_> {
@@ -114,6 +114,7 @@ pub(super) fn start_ability(
     match ability {
         Ability::Magic => return super::cast::start_cast(client, world, target),
         Ability::Kick => return super::kick::start_kick(client, world, target),
+        Ability::Bash => return super::bash::start_bash(client, world, target),
         Ability::Defend => return super::defend::start_defend(client, world),
         Ability::RangedAttack => return shoot::start_shot(client, world, target),
         Ability::CollectWater => return super::collect_water::start_collect(client, world),
@@ -173,6 +174,7 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         Act::Strike(swing) => swing,
         Act::Cast => return super::cast::land_cast(client, world),
         Act::Kick(swing) => return super::kick::land_kick(client, world, pending.target, swing),
+        Act::Bash(swing) => return super::bash::land_bash(client, world, pending.target, swing),
         Act::Shoot => return shoot::land_shot(client, world, pending.target),
         Act::KickDoor(at) => return super::kick::land_door_kick(client, world, at),
         Act::CollectWater => return super::collect_water::land_collect(client, world),
@@ -203,7 +205,7 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         position: visit_position,
         fighter: client.fighter(),
         swing,
-        kicked: None,
+        with: StrikeWith::Swing,
         body: client.body(world),
     };
     let practised = striker.fighter.practised_by(&swing);
@@ -268,6 +270,8 @@ mod alchemy_tests;
 mod alcohol_tests;
 #[cfg(test)]
 mod alignment_tests;
+#[cfg(test)]
+mod bash_tests;
 #[cfg(test)]
 mod bench_alchemy_tests;
 #[cfg(test)]

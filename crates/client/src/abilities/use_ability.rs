@@ -4,7 +4,7 @@
 
 use bevy::prelude::*;
 use shared::ability::{Ability, BAR_SLOTS, BarThing};
-use shared::combat::{Body, CANCEL_PENALTY, Wielded, in_reach};
+use shared::combat::{Body, CANCEL_PENALTY, Weapon, Wielded, in_reach};
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::protocol::{ClientMessage, Landed, ServerMessage};
 use shared::sheet::Feeling;
@@ -98,7 +98,7 @@ type PlayerAt<'w, 's> = Single<'w, 's, (&'static SpotPosition, &'static Facing),
 
 /// Automatic abilities and spells, done whenever they can be, taking turns in
 /// the bar's order: the first whose time has come is asked for (owner,
-/// 2026-11-07). Attack with an enemy targeted, in sight and in reach; Ranged
+/// 2026-11-07). Attack (and Bash) with an enemy targeted, in sight and in reach; Ranged
 /// Attack with one in sight and in range with no wall between; Defend,
 /// recharged, with one within two cells (`defend.rs`); a
 /// spell by its effects (`spells::auto_aim`: a heal on the player at a
@@ -147,14 +147,17 @@ pub(super) fn use_automatic(
         .map(|slot| slot.thing);
     for thing in automatic {
         match thing {
-            BarThing::Ability(Ability::Attack)
-                if Ability::Attack.can_use(&carried.0, &sheet.0)
-                    && !peace.refuses(Ability::Attack) =>
+            // Bash (shields plan PR 7) as Attack, by a fist's reach.
+            BarThing::Ability(ability @ (Ability::Attack | Ability::Bash))
+                if ability.can_use(&carried.0, &sheet.0) && !peace.refuses(ability) =>
             {
-                let reach = Wielded::of(&carried.0).main.reach();
+                let reach = match ability {
+                    Ability::Bash => Weapon::UNARMED.reach(),
+                    _ => Wielded::of(&carried.0).main.reach(),
+                };
                 let reached = enemy.filter(|(_, them)| in_reach(&dungeon.level, &me, reach, them));
                 if let Some((id, _)) = reached {
-                    ask(Ability::Attack, Some(id), now, &mut own, &mut to_server);
+                    ask(ability, Some(id), now, &mut own, &mut to_server);
                     return;
                 }
             }
