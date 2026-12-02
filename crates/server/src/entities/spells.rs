@@ -95,6 +95,11 @@ impl MobSpells {
         self.effects.len() != before
     }
 
+    /// Every effect lying on it, for what reads them (Defend's recharge).
+    pub(super) fn effects(&self) -> &[Effect] {
+        &self.effects
+    }
+
     /// Whether an effect from `source` lies on it.
     pub(super) fn is_under(&self, source: Source) -> bool {
         self.effects.iter().any(|e| e.source == source)

@@ -1,6 +1,6 @@
 # Shields: plan
 
-The owner's plan for shields (2026-12-01), from the reviewed research (`research-shields.md`), in 9 PRs. PR 1 is built: `shared::shield` (`shared/shield.md`). PR 2 is built: models, pictures and wiki pages (`client: item_art`'s `shield/`, `xtask wiki`'s `shield_*.rs`, `docs/shields/`). PR 3 is built: blocking by facing (`shared: combat`'s `block.rs`). PR 4 is built: stopping missiles, pila and hollows (`shared: combat`'s `shot_block.rs`, `shared: ranged`'s `pierce.rs`, `shared: shield`'s `hollow.rs`, `client: inventory`'s `hollow.rs`). PR 6 is built: shields slung on the back (`shared: shield`'s `sling.rs`, `shared::wear`'s `WearAt`, `combat::Wielded::slung`, the clothes' Back row, `client: item_art`'s `slung_on`).
+The owner's plan for shields (2026-12-01), from the reviewed research (`research-shields.md`), in 9 PRs. PR 1 is built: `shared::shield` (`shared/shield.md`). PR 2 is built: models, pictures and wiki pages (`client: item_art`'s `shield/`, `xtask wiki`'s `shield_*.rs`, `docs/shields/`). PR 3 is built: blocking by facing (`shared: combat`'s `block.rs`). PR 4 is built: stopping missiles, pila and hollows (`shared: combat`'s `shot_block.rs`, `shared: ranged`'s `pierce.rs`, `shared: shield`'s `hollow.rs`, `client: inventory`'s `hollow.rs`). PR 5 is built: the Defend ability (`combat`'s `defend.rs`). PR 7 is built: the bash. PR 8 is built: shields set on the ground. PR 9 is built: mobs with shields (`shared: mob`'s `shield_gear.rs`, the server's `entities/choice/guard_up.rs`). PR 6 is built: shields slung on the back (`shared: shield`'s `sling.rs`, `shared::wear`'s `WearAt`, `combat::Wielded::slung`, the clothes' Back row, `client: item_art`'s `slung_on`).
 
 ## Context
 
@@ -114,7 +114,7 @@ Blunt weapons plan: its PR 2 changes `combat::Weapon` and the skill tree. Whiche
 - Update the context files for `shared::ranged` and `combat`.
 - As built: the chance is `combat::block_chance` (cover × the side's share; above the bearer's leaf the shooter's skill takes it down by (100 + defence) ÷ (100 + shooter), never below half; × 1.75 seen; at most 95%). A blocked shot is `Landed::Blocked` to the shooter and to a player whose shield stopped it (the notice "Your shield stopped it" or "Stopped by a shield"), falls at the bearer's feet as off armour, and practises the shield's leaf. A pilum or angon so stopped lays `bonus::Source::ShieldPierced` (Defence 30% lower 5 s). The hollow is a grid of its own on the shield item (`Item::container`, 1 × 3, throwing darts only, at most the design's count), shown under the bag slots while held; Ranged Attack throws from it with no dart in hand. Spear-thrower darts (6 cells long) don't fit it.
 
-### PR 5: the Defence ability
+### PR 5: the Defence ability (built)
 
 - `Ability::Defend`:
   - everyone knows it, Active, automatic on the bar under the usual rules
@@ -128,7 +128,7 @@ Blunt weapons plan: its PR 2 changes `combat::Weapon` and the skill tree. Whiche
 - Client: the bar's wait and the effect bar's icon. Server: using it; mobs' choice scoring gets it in PR 9.
 - Update `docs/context/shared/ability.md`, `client/abilities.md`, and the players' wiki page on abilities if there is one.
 
-### PR 6: shields slung on the back
+### PR 6: shields slung on the back (built)
 
 - Round, Kite and Tower shields can be worn on the back. They sit over whatever is there: a backpack stays worn and reachable. Wearing one takes changing-clothes time.
 - From behind, a slung shield gives:
@@ -141,7 +141,7 @@ Blunt weapons plan: its PR 2 changes `combat::Weapon` and the skill tree. Whiche
 - One held and one slung is fine. A two-handed weapon works with a slung shield.
 - Update `docs/context/shared/creature.md` (wearing) and `client: inventory`.
 
-### PR 7: shield bash
+### PR 7: shield bash (built)
 
 - The Bash ability:
   - learned on first holding a shield (as Fell Tree on first holding an axe)
@@ -152,7 +152,7 @@ Blunt weapons plan: its PR 2 changes `combat::Weapon` and the skill tree. Whiche
 - Not dual wielding: the main hand's attacks are unchanged.
 - Update `docs/context/shared/combat.md` and `ability.md`.
 
-### PR 8: shields set on the ground
+### PR 8: shields set on the ground (built)
 
 - Dropping a held shield on the ground places it standing (or propped), facing where the bearer faces. It is not put in a bag: it becomes its own ground thing (`ground::Load::Shield` with its heading, kept by the server as ground items are).
 - Placing it and picking it up each take about 2 s, with a progress bar (`common::ProgressAsk`). Meanwhile the bearer has no shield Defence and can't act; moving calls it off.
@@ -161,12 +161,13 @@ Blunt weapons plan: its PR 2 changes `combat::Weapon` and the skill tree. Whiche
 - Client: drawn as itself from PR 2's model; hover names it.
 - As built: `shield::PlacedShield` (`ShieldForm::placed`, the heading), `ground::Load::Shield`, `combat::placed_block` (sheltered within a cell behind it, the shot from in front crossing it within its half width and their radius; its height against 60% of theirs, at most `MOST_COVER`), the server's `ground/shield.rs` (`Act::Shield`, `ShieldNews`), the client's `ground/shield.rs` and `placing.rs`. Walking over it costing as furniture is left for later (a leftover below): the server's and client's level copies would all have to learn it.
 
-### PR 9: mobs with shields
+### PR 9: mobs with shields (built)
 
 - `shared::mob`'s gear (`gear.rs`, as `ranged_gear.rs`): goblins carry hide shields, orcs round shields, town guards heaters. Shown on their models.
 - The server's choice scoring (`entities/choice`) uses Defend when attacked and recharging allows.
 - Mobs' missiles and blows meet shields through PRs 3 and 4 already.
 - Better mob and NPC equipment generation is later (in the leftovers TODO).
+- As built: `shared::mob`'s `shield_gear.rs` (a file of its own beside `gear.rs`, which already held the rest of their gear): goblins 40 in 100 a round shield of rawhide, orcs 45 a round one of linden, last in their gear so it is held in the other hand (beside a two-handed weapon or a bow it is carried instead); `give_mob_shield` on the server. Towns have no guards yet, so heaters wait for them (a leftover). The server's `entities/choice/guard_up.rs`: Defend when whom it fights harmed it in the last 3 s and it isn't recharging, scored 70 with a shield, 20 without. Mobs' `Stat::MoveCost` isn't applied, so the recharge doesn't slow their steps (a leftover).
 
 ## Leftovers to record as TODOs when finished
 
@@ -176,7 +177,8 @@ Blunt weapons plan: its PR 2 changes `combat::Weapon` and the skill tree. Whiche
 - Arrows stuck in shields, adding weight
 - Walking over a shield standing on the ground costing as furniture (PR 8 left it: `Level::move_cost_per_mille` on both sides, kept as felled trees are)
 - Mounted shields (no mounts yet)
-- Better mob gear
+- Better mob gear, town guards with heaters once towns have guards
+- Mobs' steps slowed by `Stat::MoveCost` (Defend's recharge, a slung shield)
 
 ## Verification
 

@@ -324,6 +324,8 @@ mod mob_fights_tests;
 #[cfg(test)]
 mod quest_mobs_tests;
 #[cfg(test)]
+mod shield_gear_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod timid_tests;

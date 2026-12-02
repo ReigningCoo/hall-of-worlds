@@ -170,6 +170,12 @@ pub(super) fn mob_turn(
         let (me, them) = bodies(mob, after)?;
         return close_in(mob, level, (&me, &them), swing.weapon.reach(), taken);
     }
+    // Hurt by them lately: it may raise its guard instead (`choice`).
+    if timid.is_none()
+        && let Some(cost) = super::choice::defend_turn(mob, after, tick)
+    {
+        return Some(cost);
+    }
     let lands_in = ticks_for(swing.wind_up, mob.speed);
     mob.fight.pending = Some(Pending {
         target: after,
