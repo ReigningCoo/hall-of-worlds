@@ -71,6 +71,9 @@ pub enum Landed {
     /// plan PR 4): no harm. Told to the shooter (`target` the one it met)
     /// and to a player whose shield stopped it (`who` the shooter).
     Blocked,
+    /// One run of a woodworking order ended (Woodwork: `target` is `None`):
+    /// what came of it and how many runs are left.
+    Woodwork { made: Woodworked, left: u32 },
 }
 
 /// What one run of an Alchemy process made (`Landed::Alchemy`). The
@@ -105,5 +108,28 @@ pub enum Cooked {
         count: u32,
         quality: Quality,
         outputs: u32,
+    },
+}
+
+/// What one run of a woodworking order made (`Landed::Woodwork`). What it
+/// used is used up whatever it was.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Woodworked {
+    /// The chance roll failed.
+    Failed,
+    /// A log or piece was processed into this many pieces of this blank,
+    /// and this many pieces of kindling from the offcuts.
+    Processed {
+        blank: crate::woodwork::Blank,
+        pieces: u32,
+        kindling: u32,
+    },
+    /// It made this many of a kind at this quality, and this many pieces of
+    /// kindling from the offcuts.
+    Made {
+        kind: crate::item::ItemKind,
+        count: u32,
+        quality: Quality,
+        kindling: u32,
     },
 }

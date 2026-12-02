@@ -79,6 +79,10 @@ pub enum Ability {
     /// A blow with the shield held, on the Unarmed skill (`combat`'s
     /// `bash.rs`, shields plan PR 7): learned on first holding a shield.
     Bash,
+    /// A row of woodworking tool steps worked through the Woodwork panel
+    /// (`shared::woodwork`): from Woodwork, at a Workbench, a town or with
+    /// what is carried.
+    Woodwork,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -94,7 +98,7 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 19] = [
+    pub const ALL: [Ability; 20] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
@@ -109,6 +113,7 @@ impl Ability {
         Self::PressJuice,
         Self::Alchemy,
         Self::Cook,
+        Self::Woodwork,
         Self::Ferment,
         Self::CollectWater,
         Self::FellTree,
@@ -138,6 +143,7 @@ impl Ability {
             Self::RangedAttack => "Ranged Attack",
             Self::Defend => "Defend",
             Self::Bash => "Bash",
+            Self::Woodwork => "Woodwork",
         }
     }
 
@@ -170,6 +176,7 @@ impl Ability {
             | Self::Ferment
             | Self::MakeCampfire
             | Self::Cook
+            | Self::Woodwork
             | Self::Magic
             | Self::RangedAttack
             | Self::Defend
@@ -189,6 +196,8 @@ impl Ability {
             // Trample by its body; Fell Tree and Cut Kindling as their skill,
             // Woodcutting.
             Self::Trample | Self::FellTree | Self::CutKindling => &[Strength, Toughness],
+            // Handwork with heavy tools.
+            Self::Woodwork => &[Agility, Strength],
             Self::Flutter => &[Agility],
             // Fire-making, as survival.
             Self::MakeCampfire => &[Toughness, Perception],
@@ -227,6 +236,7 @@ impl Ability {
                 "Lights a campfire on the ground you face with kindling, or feeds the fire you face."
             }
             Self::Cook => "Cooks food through your tools, step by step, in rows that can join.",
+            Self::Woodwork => "Works wood through your tools, step by step, into what you draft.",
             Self::Magic => "Designs spells, step by step, for your spellbook.",
             Self::RangedAttack => {
                 "Shoots or throws at your target with the ranged weapon you hold."

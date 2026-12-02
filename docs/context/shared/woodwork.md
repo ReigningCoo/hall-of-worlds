@@ -1,10 +1,10 @@
 # shared: woodwork
 
-Woodwork (woodwork plan, owner 2026-12-01; its 10 PRs are in the Crafting chats' notes, `woodwork-plan.md`): one row of steps, as Alchemy's, each step with one of seven tools, each tool with its own sub-skill under `crafting/woodwork`. PR 1 gave the tools and their sub-skills; PR 2 the rules, on `shared::craft`: processing logs into wood stock, green wood seasoning, what is made from a draft (all-wood things only for now), which tool decides which option, the order both sides check, its chance and quality, and the finished item. The server's side is PR 3, the panel PR 4. The Workbench that holds the tools and has the Lathe is `crafting_bench`'s (`Craft::Workbench`).
+Woodwork (woodwork plan, owner 2026-12-01; its 10 PRs are in the Crafting chats' notes, `woodwork-plan.md`): one row of steps, as Alchemy's, each step with one of seven tools, each tool with its own sub-skill under `crafting/woodwork`. PR 1 gave the tools and their sub-skills; PR 2 the rules, on `shared::craft`: processing logs into wood stock, green wood seasoning, what is made from a draft (all-wood things only for now), which tool decides which option, the order both sides check, its chance and quality, and the finished item. PR 3 the order both sides check against what is carried and where, run times, practice and learning sub-skills, with the server's side (`connections/woodwork.rs`); the panel is PR 4. The Workbench that holds the tools and has the Lathe is `crafting_bench`'s (`Craft::Workbench`).
 
 ## Files
 
-- `crates/shared/src/woodwork.rs`: the module list and re-exports. Tests in `woodwork/tests.rs` (tools), `processing_tests.rs` (blanks, seasoning, processing) and `making_tests.rs` (making).
+- `crates/shared/src/woodwork.rs`: the module list and re-exports. Tests in `woodwork/tests.rs` (tools), `processing_tests.rs` (blanks, seasoning, processing), `making_tests.rs` (making) and `run_tests.rs` (orders, run times, learning).
 - `woodwork/tool.rs`: `Tool`, the sub-skills' paths, `MALLET`, `is_mallet`.
 - `woodwork/blank.rs`: `Blank`, `WoodCut`.
 - `woodwork/seasoning.rs`: `DAY_MINUTES`, `MM_A_DAY`, `LOG_MM`, `game_day`, `made_day`, `season_days`, `is_green`, `WoodCut::is_green`, `Item::is_green_wood`, `Item::wood_cut`.
@@ -15,6 +15,10 @@ Woodwork (woodwork plan, owner 2026-12-01; its 10 PRs are in the Crafting chats'
 - `woodwork/making.rs`: `Place`, `WoodStep`, `Making` (`check`, `tools`, `green`, `riven`, `at_fire_with_mallet`), `MakeRefused`, `parts_of`.
 - `woodwork/plan.rs`: `plan_making`, `rolled`, `capped`, `chance_steps`, `wood_steps`, `RIVEN_STEPS`, `GREEN_STEPS`, `HARDENED_STEPS`, `AWAY_BEST`.
 - `woodwork/make.rs`: `part_uses`, `make`, `Made`, `WASTE_PERCENT`.
+- `woodwork/order.rs`: `WoodworkOrder`, `Work`.
+- `woodwork/workshop.rs`: `Workshop`, `ToolFrom`, `Inventory::woodwork_tool`, `carried_piece`, `woodwork_piece`.
+- `woodwork/check.rs`: `Inventory::check_woodwork`, `WoodChecked`, `ProcessChecked`, `MakeChecked`, `WoodRefused`.
+- `woodwork/run.rs`: `Tool::first_seconds`, `Tool::seconds`, `run_seconds`, `run_ticks`, `FINISH_SECONDS`, `WOOD_PRACTICE`, `learn_sub_skills`.
 
 ## Public API
 
@@ -29,13 +33,16 @@ Woodwork (woodwork plan, owner 2026-12-01; its 10 PRs are in the Crafting chats'
 - Chance and quality: `plan_making(making, product, skills) -> craft::Planned`: chance by `chance_steps` (the row's steps, the finish one more) and the Woodwork skill; quality from the parts' least, moved by `wood_steps` (riven +1 for what wants it, green −1 for what wants it seasoned, hardened at a fire +1), every step's sub-skill root (the Lathe's through `WorkHistory::add_bench_step`) and tool quality, 10% more at a Workbench, held to `AWAY_BEST` (Rare) away from one (owner). `rolled(planned, workbench, chance_roll, luck_roll)`: `craft::outcome`, capped likewise.
 - `part_uses(making, product, work_piece) -> Result<Vec<craft::MaterialUse>, MakeRefused::TooLittle(index)>`: the product's weight (its usual make from `craft::finish_seed(work_piece)`, a batch's) shared among the parts, `WASTE_PERCENT` (25) on top. `make(making, product, uses, history, quality, wearer, work_piece, made_at, new_id) -> Result<Made { item, kindling }, craft::FinishRefused>`: a work piece of the parts' wood finished by `craft::finish` (options by `request_for`), counted by its batch, the finish applied (`Quench::apply`: a potion's weak lasting bonus), a cask's toast, offcuts back as kindling. The server takes the parts (`craft::take_material`).
 
+- The order (PR 3): `WoodworkOrder { steps: Vec<Tool>, work, bench: Option<cell>, count }` (serde, `ClientMessage::Woodwork`), `Work::{Process { input, rive_into }, Make { draft, parts, finish, toast }}` (ids of carried pieces, or lying in reach; the finish a carried bottle of oil or a potion, given back empty; the draft carried whole, so any draft, written in the book or not). `Workshop { bench: Option<&[Item]>, town, fire, today, lying }` (`workbench()`: a real one or a town's; `place()`). `Inventory::woodwork_tool(tool, shop) -> Option<(WoodStep, ToolFrom::{Bench, Carried, Workshop})>`: the Workbench's best before the best carried, then a town's at Common; the Lathe at any Workbench, else none. `woodwork_piece(id, shop)`: carried (not the bin), else lying. `check_woodwork(order, shop, skills) -> Result<WoodChecked::{Process(ProcessChecked { processing, input, step, root }), Make(Box<MakeChecked>)}, WoodRefused::{Steps, NoTool, NotCarried, Finish, Process, Make}>`: processing one step only; a making by `Making::check`, `part_uses` for a stand-in work piece (the server checks again with the real one), and `plan_making`; `MakeChecked::with_making` lends the rules a `Making`.
+- Running (PR 3): `Tool::first_seconds` (Saw, Chisel, Lathe 30 s; Axe, Froe, Drawknife, Mallet 20), `seconds(skills)` (less twice the ∛ of its sub-skill%), `run_seconds(order, skills)` (the steps', a finish `FINISH_SECONDS` 10 more), `run_ticks`; `WOOD_PRACTICE` (8, each step's sub-skill each run, as Cooking's); `learn_sub_skills(carried, skills)`: a tool's sub-skill on first carrying it, as Alchemy's apparatus (the Lathe's only by practice at a Workbench).
+
 ## Depends on
 
 - `craft` (sums, `Draft`, `OptionTable`, `Planned`, `WorkHistory`, `MaterialUse`, `WorkForm`, `finish`, `Quench`), `item` (`Item`, `ItemKind`, `Quality`, `MadeAt`), `item_form` (`ItemForm::Blunt`, `RollRequest`, `Field`, `try_make_item`), `woodcutting` (`HeldAxe`, `LogForm`, `new_kindling`, `KINDLING_GRAMS`), `stock` (`StockForm`, `new_item`), `cask` (`Toast`), `ranged` (`Ammo`, `AmmoMake`, `Head`), `crafting_bench` (`Craft`), `herb` (skill values), `skill`, `material`, `creature`, `id`, `rng`, `serde`.
 
 ## Used by
 
-- `crafting_bench` (`Craft::takes_item`, `new_tool`), `shop` (`give_stock_form`'s Mallet), `stock` (`WoodCut` on `StockForm`), `woodcutting` (`made_day` for new logs).
+- `crafting_bench` (`Craft::takes_item`, `new_tool`), `shop` (`give_stock_form`'s Mallet), `stock` (`WoodCut` on `StockForm`), `woodcutting` (`made_day` for new logs). `ability` (`WOODWORK`, `Ability::Woodwork` given for now), `protocol` (`ClientMessage::Woodwork`, `Woodworked`'s `Blank`); the server's `connections/woodwork.rs` (with `woodwork/make.rs`, `shop.rs`, `take.rs`), and `client.rs`' `send_inventory` (`learn_sub_skills`).
 
 ## Notes
 
@@ -43,4 +50,4 @@ Woodwork (woodwork plan, owner 2026-12-01; its 10 PRs are in the Crafting chats'
 - The Lathe is no item, so its step's sub-skill is kept by its bench (`craft::WorkHistory::bench_roots`) and it decides no option.
 - Left out here: items needing metal parts (metal heads, iron hoops, steel prods, fittings, hafts) wait for Smithing (PR 9); furniture is PR 6; blunt weapons' and shields' wooden forms PRs 7 and 8. Throwing clubs are blunt clubs now, so they are PR 7's.
 - Claude's first guesses for the owner to tune: yields, seasoning days, the blanks' weights, each product's parts and tools, the wood's quality steps, waste, toasting's speed.
-- Sub-skills aren't learned or practised yet: the server's side is PR 3.
+- Seasoning needs no clock run by the server: whether wood is green is worked out from the world's game day each time (`game_day` of the server's `made_now`), wherever the wood lies. Processing usually takes a log lying in reach rather than carried: logs are heavy (8 × 3 cells).

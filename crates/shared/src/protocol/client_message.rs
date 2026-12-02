@@ -88,8 +88,7 @@ pub enum ClientMessage {
         rotation: Rotation,
     },
     /// Puts as much of a carried stack as fits on another carried stack that looks the same, from
-    /// its top, the rest staying where it was. Answered with `Inventory`, whether or not it could
-    /// be done.
+    /// its top, the rest staying where it was. Answered with `Inventory`, done or not.
     StackItem { item: Id, onto: Id },
     /// Lays out a carried grid again, in one go (`Inventory::sort_grid`): what looks
     /// the same stacked, then largest first from the top left. Answered with
@@ -124,8 +123,7 @@ pub enum ClientMessage {
     /// `TradeNews::Opened` (a shop), `TradeNews::Between` or `Asking` (a
     /// character) if it can, else `Refused`; any trade open is closed.
     OpenTrade { with: Id },
-    /// How the character takes trades with players, answered with
-    /// `TradeNews::Setting`.
+    /// How the character takes trades with players, answered with `TradeNews::Setting`.
     SetTrading(crate::trade::TradingSetting),
     /// What these items are, for showing them where they are written into text
     /// (`crate::item_text`): answered with `ItemsLookedUp`. Only the first
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     Coat { paste: Id, target: Id },
     /// A note for new players (`ServerMessage::Tutorial`) has been read and closed.
     TutorialRead(super::Tutorial),
+    /// Runs a woodworking order `count` times, as `UseAbility(Woodwork)` (`Landed::Woodwork`).
+    Woodwork(crate::woodwork::WoodworkOrder),
 }

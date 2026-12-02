@@ -9,8 +9,13 @@ pub const ALCHEMY: &str = "crafting/alchemy";
 
 /// Skills whose abilities everyone knows for now, skill or not: Alchemy, until
 /// it can be learned (TODO `todo-learn-alchemy`), and Fermenting and Cooking,
-/// until something teaches them.
-const GIVEN_FOR_NOW: &[&str] = &[ALCHEMY, crate::ferment::FERMENTING, crate::cooking::COOKING];
+/// until something teaches them, and Woodwork likewise.
+const GIVEN_FOR_NOW: &[&str] = &[
+    ALCHEMY,
+    crate::ferment::FERMENTING,
+    crate::cooking::COOKING,
+    crate::woodwork::WOODWORK,
+];
 
 impl Ability {
     /// The skill it comes from, by path, if any.
@@ -19,6 +24,7 @@ impl Ability {
             Self::PressOil | Self::PressJuice | Self::Alchemy => Some(ALCHEMY),
             Self::Ferment => Some(crate::ferment::FERMENTING),
             Self::Cook => Some(crate::cooking::COOKING),
+            Self::Woodwork => Some(crate::woodwork::WOODWORK),
             _ => None,
         }
     }

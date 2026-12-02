@@ -252,12 +252,14 @@ fn aim(ability: Ability, target: Option<Id>) -> Option<Option<Id>> {
         // the closed door beside the player.
         Ability::Kick => Some(target),
         // Asked for by their panels (`press_oil.rs`, `press_juice.rs`,
-        // `ferment/`, `alchemy`, `cooking`), never queued.
+        // `ferment/`, `alchemy`, `cooking`; Woodwork's from woodwork plan
+        // PR 4), never queued.
         Ability::PressOil
         | Ability::PressJuice
         | Ability::Alchemy
         | Ability::Ferment
         | Ability::Cook
+        | Ability::Woodwork
         // Opens the design panel (magic plan PR 9), never sent.
         | Ability::Magic => None,
         // On no one: the water or tree faced, or the log chosen

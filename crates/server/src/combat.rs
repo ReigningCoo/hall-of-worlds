@@ -53,6 +53,9 @@ pub(crate) enum Act {
     /// A run of a cooking process (players only): the order is the client's
     /// `cooking`.
     Cook,
+    /// A run of a woodworking order (players only): the order is the
+    /// client's `woodwork`.
+    Woodwork,
     /// A shield being set on the ground or taken up (players only,
     /// `ground/shield.rs`): no shield guards them meanwhile.
     Shield(crate::ground::ShieldMove),
