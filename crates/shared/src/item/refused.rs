@@ -36,4 +36,6 @@ pub enum MoveRefused {
     NotTaken,
     /// A holder of this kind is tied already: only one of each at a time.
     HolderTied,
+    /// It would hold more than it can: a shield's hollow, so many darts.
+    TooMany,
 }

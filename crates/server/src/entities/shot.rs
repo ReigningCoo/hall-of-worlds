@@ -1,6 +1,9 @@
 //! A mob struck by a shot or throw (ranged weapons plan PR 5): harmed through
 //! its armour where it lands (`Fighter::shot_harm`), doubled on one caught
 //! off guard (a sneak attack), as a blow would be; and what stays in it.
+//! Its held shield may stop it (shields plan PR 4), far more often when it
+//! sees it coming: the shooter is whoever it is after, in its field of view.
+//! A pilum stopped so lowers its Defence a while (`pierce_mob`).
 
 use shared::combat::{Critical, Fighter, Shot, ShotHit, critical_harm};
 use shared::id::Id;
@@ -26,22 +29,34 @@ pub(crate) struct Shooter<'a> {
     pub member: Option<shared::behaviour::Member>,
 }
 
+/// What a shot did to a mob: as a blow's `MobHit`, whether armour took
+/// something off it (for breaking), and whether its shield stopped it.
+pub(crate) struct ShotOnMob {
+    pub hit: MobHit,
+    pub armour: bool,
+    pub blocked: bool,
+}
+
 /// A shot lands on `mob` on `place` (whose own level is `here_index`): what
-/// it did, and whether armour took something off it (for breaking). `None`
-/// if it is no longer there.
+/// it did. `None` if it is no longer there.
 pub(crate) fn shoot_mob(
     world: &mut ServerWorld,
     (place, here_index): ((SiteId, u32), u32),
     mob: Id,
     by: Shooter,
     tick: u64,
-) -> Option<(MobHit, bool)> {
+) -> Option<ShotOnMob> {
     let population = world.populations.0.get(&place)?;
     let one = population.mobs.iter().find(|one| one.id == mob)?;
     let mut rng = luck(tick, by.id, mob);
-    let where_it_is = (by.from, one.spot, one.heading);
-    let ShotHit { hit, armour, fire } =
-        (by.fighter).shot_harm(&by.shot, &one.defender(tick), where_it_is, &mut rng);
+    let seen = one.target == Some(by.id) && one.cone().sees(by.from);
+    let where_it_is = ((by.from, one.spot, one.heading), seen);
+    let ShotHit {
+        hit,
+        armour,
+        fire,
+        blocked,
+    } = (by.fighter).shot_harm(&by.shot, &one.defender(tick), where_it_is, &mut rng);
     // A sneak attack: a shot at one caught off guard.
     let critical = Critical::of_blow(one.off_guard());
     let harm = critical_harm(hit.harm, critical);
@@ -53,8 +68,21 @@ pub(crate) fn shoot_mob(
         member: by.member,
         struck: hit.struck,
     };
-    let mob_hit = harm_mob(world, (place, here_index), mob, harm, harmer, tick)?;
-    Some((mob_hit, armour))
+    let hit = harm_mob(world, (place, here_index), mob, harm, harmer, tick)?;
+    Some(ShotOnMob {
+        hit,
+        armour: armour || blocked,
+        blocked,
+    })
+}
+
+/// A pilum or angon stopped by mob `mob`'s shield on `place`: its Defence
+/// lower a while (`ranged::pierced`), as it wrenches it out.
+pub(crate) fn pierce_mob(world: &mut ServerWorld, place: (SiteId, u32), mob: Id, tick: u64) {
+    if let Some(one) = super::spells::find(world, place, mob) {
+        one.spells.lay(shared::ranged::pierced(tick));
+        one.refresh_spells(tick);
+    }
 }
 
 /// `item` (an arrow, a thrown knife) stays in `mob` on `place`, found with

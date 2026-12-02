@@ -92,6 +92,7 @@ pub(super) fn name(source: Source, known: &FungusKnowledge, lang: &Lang) -> Stri
             let args = Args::new().text("wound", wound_key(wound));
             lang.render("effect-coated", &args)
         }
+        Source::ShieldPierced => lang.render("effect-shield-pierced", &Args::new()),
     };
     written(words)
 }

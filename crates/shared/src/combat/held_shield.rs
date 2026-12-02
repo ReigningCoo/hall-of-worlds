@@ -17,6 +17,8 @@ pub struct HeldShield {
     pub quality: Quality,
     /// The size it was made at, for its cover (`ShieldForm::cover`).
     pub size: Size,
+    /// Its face's area in cm², for its cover (`shield::cover_of`).
+    pub face_cm2: u32,
 }
 
 impl HeldShield {
@@ -31,6 +33,7 @@ impl HeldShield {
             grams: item.total_weight(),
             quality: item.quality.unwrap_or_default(),
             size: item.made.size,
+            face_cm2: shield.face_cm2(),
         })
     }
 }

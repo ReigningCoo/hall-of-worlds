@@ -79,6 +79,10 @@ pub enum Source {
     /// A coated weapon's poison in a wound (`coating::wound`, ranged weapons
     /// plan PR 8): its own per `Wound`, so another coated hit starts it again.
     Coated(crate::coating::Wound),
+    /// A pilum or angon stopped by the held shield, wrenched out (shields
+    /// plan PR 4, `ranged::pierced`): Defence lower a few seconds; another
+    /// starts it again.
+    ShieldPierced,
     // New sources go at the end: messages carry one by its place in this list.
 }
 

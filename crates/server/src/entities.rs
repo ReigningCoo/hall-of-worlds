@@ -121,7 +121,7 @@ use notice::{Maps, Someone, Spot, cells_apart, everyone_playing};
 pub(crate) use populations::Populations;
 pub(super) use run::run_mobs;
 pub(crate) use scent::Scents;
-pub(crate) use shot::{Shooter, lodge, shoot_mob};
+pub(crate) use shot::{Shooter, ShotOnMob, lodge, pierce_mob, shoot_mob};
 pub(crate) use shove::{knock_mob, shove, shoved_to};
 use spells::MobSpells;
 pub(crate) use spells::{end_mob_spells, lay_on_mob, poison_mobs};

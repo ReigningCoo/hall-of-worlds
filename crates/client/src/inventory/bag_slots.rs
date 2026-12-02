@@ -127,6 +127,7 @@ pub(super) fn explain_move(why: MoveRefused) -> String {
             "Only a pouch, a bag, a keyring or a lantern can be tied to a belt.".into()
         }
         MoveRefused::HolderTied => "Only one of those can be tied at a time.".into(),
+        MoveRefused::TooMany => "It holds no more.".into(),
         MoveRefused::NotTaken => "That doesn't go in there.".into(),
         MoveRefused::NotEmpty => "Only an empty bag can be tied to a belt.".into(),
         MoveRefused::NoSlot => "Your belt has no slot for it.".into(),

@@ -38,7 +38,7 @@ impl StackLimits {
 
     /// The most of this item one stack could hold: 1 for what can't stack.
     pub fn most_of(&self, item: &Item) -> u32 {
-        if item.kind.def().container.is_some() {
+        if item.container().is_some() {
             return 1;
         }
         let cells = item.shape().cells().count() as u32;
@@ -124,7 +124,7 @@ impl Item {
     /// ids, when they were made and what is stacked on them. Going by what is
     /// known, the server's answer gives nothing away.
     pub fn looks_like(&self, other: &Item) -> bool {
-        self.kind.def().container.is_none() && self.as_compared() == other.as_compared()
+        self.container().is_none() && self.as_compared() == other.as_compared()
     }
 
     /// Takes the top off a stack. `None` if it is alone. One off a counted stack is

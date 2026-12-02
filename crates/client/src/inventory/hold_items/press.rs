@@ -51,7 +51,7 @@ pub(super) fn take_presses(
         && carried
             .0
             .find(id)
-            .is_some_and(|item| item.kind.def().container.is_some())
+            .is_some_and(|item| item.container().is_some())
         && !carried.0.in_bin(id)
         && !carried.0.adds_to_grid(id)
     {
@@ -119,7 +119,7 @@ pub(super) fn take_presses(
                 let again = last_press
                     .is_some_and(|(last, when)| last == id && now - when < DOUBLE_PRESS_SECONDS);
                 *last_press = Some((id, now));
-                let bag = cell.item.kind.def().container.is_some();
+                let bag = cell.item.container().is_some();
                 if again && !bag && cell.with == GROUND {
                     holding.quick = Some(QuickFrom::Ground(Box::new(cell.item.clone())));
                     *last_press = None;
@@ -153,7 +153,7 @@ pub(super) fn take_presses(
         let is_bag = carried
             .0
             .find(cell.id)
-            .is_some_and(|item| item.kind.def().container.is_some())
+            .is_some_and(|item| item.container().is_some())
             && !carried.0.in_bin(cell.id)
             // A bag tied to the belt is part of the own grid (owner, 2026-11-15),
             // but a holder (a keyring) keeps its own and opens (2026-11-17).
@@ -203,7 +203,7 @@ pub(super) fn take_presses(
 
 /// Whether it is a bag (or pouch): two taps open it rather than move it.
 fn is_container(item: &shared::item::Item) -> bool {
-    item.kind.def().container.is_some()
+    item.container().is_some()
 }
 
 /// Whether it is a lantern carried, not in the bin: two taps or clicks open

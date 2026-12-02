@@ -11,7 +11,7 @@ pub(super) fn shown_size(carried: &Inventory, holder: Holder) -> Option<(u8, u8)
         return Some((width, height));
     };
     let bag = carried.find(id)?;
-    let Some(container) = bag.kind.def().container.filter(|inside| inside.grows) else {
+    let Some(container) = bag.container().filter(|inside| inside.grows) else {
         return Some((width, height));
     };
     // Anything put in must be smaller than its outside, so this is room enough.
@@ -39,7 +39,7 @@ pub(super) fn grows(carried: &Inventory, holder: Holder) -> bool {
     let Holder::Inside(id) = holder else {
         return false;
     };
-    let container = carried.find(id).and_then(|bag| bag.kind.def().container);
+    let container = carried.find(id).and_then(|bag| bag.container());
     container.is_some_and(|container| container.grows)
 }
 

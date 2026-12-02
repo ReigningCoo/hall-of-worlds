@@ -1,6 +1,6 @@
 # Shields: plan
 
-The owner's plan for shields (2026-12-01), from the reviewed research (`research-shields.md`), in 9 PRs. PR 1 is built: `shared::shield` (`shared/shield.md`). PR 2 is built: models, pictures and wiki pages (`client: item_art`'s `shield/`, `xtask wiki`'s `shield_*.rs`, `docs/shields/`). PR 3 is built: blocking by facing (`shared: combat`'s `block.rs`).
+The owner's plan for shields (2026-12-01), from the reviewed research (`research-shields.md`), in 9 PRs. PR 1 is built: `shared::shield` (`shared/shield.md`). PR 2 is built: models, pictures and wiki pages (`client: item_art`'s `shield/`, `xtask wiki`'s `shield_*.rs`, `docs/shields/`). PR 3 is built: blocking by facing (`shared: combat`'s `block.rs`). PR 4 is built: stopping missiles, pila and hollows (`shared: combat`'s `shot_block.rs`, `shared: ranged`'s `pierce.rs`, `shared: shield`'s `hollow.rs`, `client: inventory`'s `hollow.rs`).
 
 ## Context
 
@@ -102,7 +102,7 @@ Blunt weapons plan: its PR 2 changes `combat::Weapon` and the skill tree. Whiche
 - Flails and three-section staves get round part of a shield's block (25% of the shield's share lost) with a slower recovery. Only if blunt PR 2 has landed; otherwise a note in `todo-shield-ranged-parts`.
 - Update `docs/context/shared/combat.md`.
 
-### PR 4: stopping missiles, pila and hollows
+### PR 4: stopping missiles, pila and hollows (built)
 
 - In `combat/shot.rs`, before landing, a block chance for a shot:
   - the cover share on that side (`shield::cover`)
@@ -112,6 +112,7 @@ Blunt weapons plan: its PR 2 changes `combat::Weapon` and the skill tree. Whiche
 - Pila and angons that are blocked fall out and lower the bearer's Defence for about 5 s (`bonus` effect).
 - The hollow: a shield whose design holds darts is an ammunition source for Ranged Attack (`ranged`'s holders, after belt holders). Its space shows in the middle of the inventory screen (`client: inventory`).
 - Update the context files for `shared::ranged` and `combat`.
+- As built: the chance is `combat::block_chance` (cover × the side's share; above the bearer's leaf the shooter's skill takes it down by (100 + defence) ÷ (100 + shooter), never below half; × 1.75 seen; at most 95%). A blocked shot is `Landed::Blocked` to the shooter and to a player whose shield stopped it (the notice "Your shield stopped it" or "Stopped by a shield"), falls at the bearer's feet as off armour, and practises the shield's leaf. A pilum or angon so stopped lays `bonus::Source::ShieldPierced` (Defence 30% lower 5 s). The hollow is a grid of its own on the shield item (`Item::container`, 1 × 3, throwing darts only, at most the design's count), shown under the bag slots while held; Ranged Attack throws from it with no dart in hand. Spear-thrower darts (6 cells long) don't fit it.
 
 ### PR 5: the Defence ability
 

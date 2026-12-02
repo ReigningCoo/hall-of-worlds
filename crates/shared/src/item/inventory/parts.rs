@@ -158,7 +158,7 @@ impl Inventory {
             }
         }
         fn collect(item: &Item, found: &mut Vec<Id>) {
-            if item.kind.def().container.is_some() {
+            if item.container().is_some() {
                 found.push(item.id);
                 search(&item.contents, found);
             }

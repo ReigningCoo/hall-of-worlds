@@ -158,9 +158,7 @@ impl Item {
         let own = own.unwrap_or(self.kind.def().weight);
         let mut inside = weight_of(&self.contents);
         if self
-            .kind
-            .def()
-            .container
+            .container()
             .is_some_and(|container| container.lighter_by_quality)
         {
             inside = self.quality.unwrap_or_default().lightened(inside);
@@ -212,7 +210,7 @@ impl Item {
     /// How many grids deep it is, itself and what could be in it now: 0 if it
     /// has no grid.
     pub(super) fn grids_deep(&self) -> u32 {
-        if self.kind.def().container.is_none() {
+        if self.container().is_none() {
             return 0;
         }
         let inside = self.contents.iter().map(|placed| placed.item.grids_deep());

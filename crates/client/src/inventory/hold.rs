@@ -87,7 +87,7 @@ fn onto_item(
     place: impl FnOnce(Id) -> Option<(u8, u8, Rotation)>,
 ) -> Option<Target> {
     let id = under.item.id;
-    if under.item.kind.def().container.is_some() {
+    if under.item.container().is_some() {
         let onto = inventory.first_stack_for(item, Holder::Inside(id), limits);
         return Some(Target::Bag {
             bag: id,

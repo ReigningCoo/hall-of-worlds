@@ -1,6 +1,6 @@
 # shared: shield
 
-Shields as items (shields plan PR 1, `docs/context/shields.md`): bucklers, round shields, kite and heater shields and body shields, every one held in one hand (owner, 2026-12-01). What one is like, rolling one, what it is called, weighs, takes up in a grid, the Strength it asks and how much of a body it covers. Blocking by facing is `shared::combat`'s (`block.rs`, PR 3). Not missiles (PR 4), the Defend ability (PR 5), slinging on the back (PR 6), bashing (PR 7), placing (PR 8) or mobs' shields (PR 9). Research: `docs/context/research-shields.md`.
+Shields as items (shields plan PR 1, `docs/context/shields.md`): bucklers, round shields, kite and heater shields and body shields, every one held in one hand (owner, 2026-12-01). What one is like, rolling one, what it is called, weighs, takes up in a grid, the Strength it asks and how much of a body it covers. Blocking by facing is `shared::combat`'s (`block.rs`, PR 3), stopping shots too (`shot_block.rs`, PR 4). Not the Defend ability (PR 5), slinging on the back (PR 6), bashing (PR 7), placing (PR 8) or mobs' shields (PR 9). Research: `docs/context/research-shields.md`.
 
 ## Files
 
@@ -13,13 +13,13 @@ Shields as items (shields plan PR 1, `docs/context/shields.md`): bucklers, round
   - `paint.rs`: `Pattern`, `Paint` (a pattern in the two tinctures of a `Heraldry`, the charge only for `Arms`; `armour::shoulders::Heraldry` shared).
   - `design.rs`: `Design` (45 named designs, saved by name), `name`, `family`, `generic`.
   - `table.rs`: `Row` (what a design may be like), pattern lists, `BASE`, `rows()` in roll order, `row`. The rows are in `table/`, one file a family (`bucklers.rs`, `rounds.rs`, `kites.rs`, `towers.rs`): changing the order changes rolls.
-  - `form.rs`: `ShieldForm`, `family`, `outline`, `name`, `shape` (a cell a 25 cm). `weight.rs`: `face_cm2`, `grams`, `grams_at`. `strength.rs`: `strength_asked`. `cover.rs`: `cover`, `MOST_COVER`.
+  - `form.rs`: `ShieldForm`, `family`, `outline`, `name`, `shape` (a cell a 25 cm). `weight.rs`: `face_cm2`, `grams`, `grams_at`. `strength.rs`: `strength_asked`. `cover.rs`: `cover`, `cover_of`, `MOST_COVER`. `hollow.rs`: `ShieldForm::hollow`, `HOLLOW_TAKES`, `HOLLOW_CELLS` (PR 4; tests in `hollow_tests.rs`).
   - `roll.rs`: `roll_any_shield`, `roll_shield`, `roll_design`, `main_materials`.
 
 ## Public API
 
 - `roll_any_shield(rng, size, material)` (a family by weight first: Round 40, Kite 25, Buckler 20, Tower 15), `roll_shield(rng, family, size, material)`, `roll_design(rng, design, size, material) -> Option<ShieldForm>`: `None` only when nothing is made of the material asked. Give Item and shops through `item_form` (`ItemKind::Shield` → `ItemForm::Shield`); `main_materials()` are Give Item's choices.
-- `ShieldForm { design, height, width, construction, main, facing, rim, boss, grip, guige, profile, extras, darts, paint, generic_only }`: sizes in whole cm at an ordinary person's scale, `darts` the hollow's (Clipeus 5; ranged's holders in PR 4). `family()`, `outline()`, `name()` (generic when made at another size), `shape()`, `face_cm2()`, `grams()`, `grams_at(size)`, `strength_asked(size)` (40 + 15 a kg, through `requirement::item_requirements`), `cover(size, &Frame)` (face against the bearer's height × width across the arms, per mille, at most `MOST_COVER` 950; PR 4).
+- `ShieldForm { design, height, width, construction, main, facing, rim, boss, grip, guige, profile, extras, darts, paint, generic_only }`: sizes in whole cm at an ordinary person's scale, `darts` the hollow's (Clipeus 5). `family()`, `outline()`, `name()` (generic when made at another size), `shape()`, `face_cm2()`, `grams()`, `grams_at(size)`, `strength_asked(size)` (40 + 15 a kg, through `requirement::item_requirements`), `cover(size, &Frame)` (face against the bearer's height × width across the arms, per mille, at most `MOST_COVER` 950); `cover_of(face_cm2, size, frame)` the same from a face's area, for `combat::HeldShield` (PR 4: shots stopped, `combat`'s `shot_block.rs`). `hollow()`: with `darts`, its own grid (`ContainerDef`, `HOLLOW_CELLS` 1 × 3, throwing darts only, at most `darts`), so `Item::container()` gives it one: darts go in and out as in any grid, and Ranged Attack throws from it with no dart in hand (`ranged::held`).
 - `Family::{ALL, name, leaf_key, skill}`, `Design::{name, family, generic}`, `designs()`, `rolled_designs()`, `Outline`, `Grid`, `GRIDS`, `grid_of`, `Width`, `STEP_CM`, `Construction`, `Facing`, `Rim`, `Boss`, `Grip`, `Profile`, `Extra`, `Extras`, `Paint`, `Pattern`.
 
 ## Depends on

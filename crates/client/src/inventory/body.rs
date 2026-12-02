@@ -21,7 +21,7 @@ use crate::widgets::{ALLOWED, REFUSED, UiId};
 /// The clothes: the body's kind, a heading for each layer, a row for each place
 /// on the body (copied from the template), then the Held column: the hands side
 /// by side, and below them the belt's bag slots, two to a row (`bag_slots`), as
-/// many as the most a belt gives. Each slot is a place for one that draws itself
+/// many as the most a belt gives, then a held shield's hollow (`hollow`). Each slot is a place for one that draws itself
 /// (`dom::SlotShown`), where the body has one.
 static CLOTHES: Template = html!(
     "inventory.clothes",
@@ -62,6 +62,10 @@ static CLOTHES: Template = html!(
           <object-slot id="bag4" accepts="item" width="32" height="32"/>
           <object-slot id="bag5" accepts="item" width="32" height="32"/>
         </span>
+      </div>
+      <div id="hollow" class="joined" hidden>
+        <small width="64">Darts</small>
+        <object-grid id="hollow_grid" type="item" places="kept"/>
       </div>
     </div>
   </span>

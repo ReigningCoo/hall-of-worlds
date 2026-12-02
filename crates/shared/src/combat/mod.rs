@@ -19,6 +19,7 @@ mod out_of_position;
 mod power;
 mod reach;
 mod shot;
+mod shot_block;
 mod split;
 mod struck;
 mod weapon;
@@ -50,6 +51,7 @@ pub use reach::{
     ARM_PER_QUARTER, Body, MM_PER_UNIT, arm_reach, distance, in_reach, reach_between, within,
 };
 pub use shot::{Shot, ShotHit};
+pub use shot_block::{SEEN_PER_MILLE, SKILL_LEAST, block_chance};
 pub use split::{DamageType, Split};
 pub use struck::{Hit, Placed, Struck};
 pub use weapon::Weapon;
@@ -77,6 +79,8 @@ mod knuckle_tests;
 mod natural_tests;
 #[cfg(test)]
 mod out_of_position_tests;
+#[cfg(test)]
+mod shot_block_tests;
 #[cfg(test)]
 mod split_tests;
 #[cfg(test)]

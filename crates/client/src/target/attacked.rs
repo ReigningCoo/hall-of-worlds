@@ -50,7 +50,7 @@ pub(super) fn hostile(message: &ServerMessage, feelings: &mut HashMap<Id, Feelin
         ServerMessage::AbilityLanded {
             who,
             target,
-            landed: Landed::Hit { .. },
+            landed: Landed::Hit { .. } | Landed::Blocked,
         } => match (who, target) {
             // A blow on the player.
             (Some(_), None) => true,

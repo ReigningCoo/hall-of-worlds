@@ -34,6 +34,9 @@ pub struct ContainerDef {
     /// What is in it weighs less by its quality, in even steps from nothing off
     /// at Poor to all of it at Artifact (`Quality::lightens`), wherever it is.
     pub lighter_by_quality: bool,
+    /// The most things it holds, each of a stack counted (a shield's hollow,
+    /// `shield::ShieldForm::hollow`); `None` for no limit but room and weight.
+    pub most: Option<u8>,
 }
 
 impl ContainerDef {
@@ -119,6 +122,7 @@ pub(super) const fn bag(
             only: &[],
             holder: false,
             lighter_by_quality: false,
+            most: None,
         }),
         ..plain(name, weight, shape)
     }
