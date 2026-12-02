@@ -1,6 +1,6 @@
 //! Brewing's and Alchemy's tools (`shared::ability::Ability::tool`,
 //! `shared::alchemy::Apparatus::item`): the cauldron, the mortar and pestle,
-//! the retort, the alembic, the crucible, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); and the kitchen tools (`kitchen.rs`). Each is built standing upright (y up) and then
+//! the retort, the alembic, the crucible, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); and the woodworking tools (`woodwork.rs`, built as weapons are, not tipped). Each is built standing upright (y up) and then
 //! tipped towards the camera, so its picture shows it from the front and a
 //! little above rather than from the top.
 
@@ -20,6 +20,7 @@ mod oil_press;
 mod pelican;
 mod retort;
 mod tap;
+mod woodwork;
 
 /// How far a tool is tipped back about x, so its front faces the camera more.
 const TIP: f32 = -0.7;
@@ -31,6 +32,9 @@ pub(super) fn tool_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
+    if woodwork::is_woodwork(kind) {
+        return woodwork::picture_parts(kind, meshes, materials);
+    }
     let parts = upright_parts(kind, meshes, materials);
     let tipped = Transform::from_rotation(Quat::from_rotation_x(TIP));
     parts
@@ -73,14 +77,18 @@ pub struct ToolPiece {
     pub colour: Vec3,
 }
 
-/// A tool's pieces standing upright, in the pictures' units (about 2 across),
-/// for a model of it on the maps: a crafting bench's tools (`dungeon_map`).
+/// A tool's pieces standing upright (woodworking tools lying flat, as on a
+/// Workbench), in the pictures' units (about 2 across), for a model of it on
+/// the maps: a crafting bench's tools (`dungeon_map`).
 pub fn tool_pieces(
     kind: ItemKind,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<ToolPiece> {
-    let parts = upright_parts(kind, meshes, materials);
+    let parts = match woodwork::lies_on_bench(kind) {
+        true => woodwork::lying_parts(kind, meshes, materials),
+        false => upright_parts(kind, meshes, materials),
+    };
     let pieces = parts.iter().filter_map(|part| {
         let mesh = meshes.get(&part.mesh)?.clone();
         let colour = materials.get(&part.material)?.base_color.to_linear();

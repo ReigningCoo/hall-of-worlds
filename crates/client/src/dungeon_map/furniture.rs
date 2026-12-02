@@ -37,6 +37,7 @@ mod settle;
 mod stone_tables;
 mod tables;
 mod wooden_tables;
+mod workbench;
 
 use bevy::prelude::*;
 use part::{Grain, Part};

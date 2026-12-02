@@ -31,7 +31,11 @@ pub fn look_of(item: &Item) -> Option<Look> {
         | ItemKind::Lantern
         | ItemKind::Pan
         | ItemKind::Bowl
-        | ItemKind::Sieve) => {
+        | ItemKind::Sieve
+        | ItemKind::Saw
+        | ItemKind::Froe
+        | ItemKind::Drawknife
+        | ItemKind::Chisel) => {
             return Some(Look::Tool(kind));
         }
         kind if super::ranged::is_gear(kind) => return Some(Look::Gear(kind)),

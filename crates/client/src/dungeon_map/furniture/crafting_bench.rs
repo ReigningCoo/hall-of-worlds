@@ -2,9 +2,10 @@
 //! a joined table with a second layer raised over its rear third, the side
 //! by the wall behind it, and where each of its tools stands: tall ones on
 //! that shelf, the rest on the table in front of it. Hearths are drawn by
-//! `hearth.rs`.
+//! `hearth.rs`, the Workbench by `workbench.rs`.
 
 use bevy::prelude::*;
+use shared::crafting_bench::Craft;
 use shared::door::Side;
 use shared::furniture::{Furniture, Piece};
 use shared::item::ItemKind;
@@ -36,6 +37,9 @@ pub(super) fn parts(piece: &Piece) -> Option<Vec<Part>> {
     };
     if craft.is_hearth() {
         return super::hearth::parts(piece);
+    }
+    if craft == Craft::Workbench {
+        return Some(super::workbench::parts(piece));
     }
     let table = Table::of(piece);
     let mut parts = wooden_tables::joined(&table);
@@ -78,7 +82,7 @@ pub(in crate::dungeon_map) fn ghost_boxes(piece: &Piece) -> Vec<(Vec3, Vec3)> {
 
 /// Where across its depth the shelf lies: its rear third, by the wall behind
 /// (a bench faces away from it, `Piece::facing`), within the top's inset.
-fn shelf_band(piece: &Piece, depth: f32) -> (f32, f32) {
+pub(super) fn shelf_band(piece: &Piece, depth: f32) -> (f32, f32) {
     let third = (depth - 2.0 * INSET) / 3.0;
     match piece.facing {
         // Its frame runs east or south from the wall's side.
@@ -93,6 +97,14 @@ fn shelf_band(piece: &Piece, depth: f32) -> (f32, f32) {
 pub(in crate::dungeon_map) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
     if let Some((local, room)) = super::hearth::tool_place(piece, kind) {
         return Some((Frame::of(piece).place(local), room));
+    }
+    if matches!(
+        piece.furniture,
+        Furniture::CraftingBench {
+            craft: Craft::Workbench
+        }
+    ) {
+        return super::workbench::tool_spot(piece, kind);
     }
     let table = Table::of(piece);
     let (back, front) = shelf_band(piece, table.length);

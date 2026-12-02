@@ -3,14 +3,19 @@
 //! grow with its grams. Ingots as bars, one a cell; leather as a flat hide
 //! with its top rolled; cloth as a folded bolt; thread as skeins, one a cell;
 //! planks as long boards, one a row. Coloured by the metal, tannage, fibre or
-//! wood. Work pieces (`shared::craft`) as the stock of their material.
+//! wood; a plank by its cut (`woodwork::Blank`: a board, a riven stave, a
+//! thick billet, a round shaft; `plank.rs`). Work pieces (`shared::craft`)
+//! as the stock of their material.
 
 use bevy::prelude::*;
 use shared::item::Item;
 use shared::material::{Category, Material};
 use shared::stock::Stock;
+use shared::woodwork::Blank;
 
 use super::Part;
+
+mod plank;
 
 /// How a piece of stock looks: which, of what, and its cells.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -18,6 +23,8 @@ pub struct StockLook {
     pub stock: Stock,
     pub material: Material,
     pub cells: (u8, u8),
+    /// A plank's cut (a Board for one without), `None` for other stock.
+    pub cut: Option<Blank>,
 }
 
 impl StockLook {
@@ -33,6 +40,7 @@ impl StockLook {
                     .find(|stock| stock.takes(work.material))?,
                 material: work.material,
                 cells: (shape.width, shape.height),
+                cut: None,
             });
         }
         let stock = item.stock()?;
@@ -41,6 +49,7 @@ impl StockLook {
             stock: stock.stock,
             material: stock.material,
             cells: (shape.width, shape.height),
+            cut: item.wood_cut().map(|cut| cut.blank),
         })
     }
 }
@@ -102,28 +111,8 @@ pub(super) fn stock_parts(
                 )
             })
             .collect(),
-        // A board a row, the length of the piece, its end grain darker.
-        Stock::Plank => (0..look.cells.1)
-            .flat_map(|row| {
-                let z = (f32::from(row) + 0.5 - long / 2.0) * cell;
-                let length = 0.96 * wide * cell;
-                let board = Cuboid::new(length, 0.12 * cell, 0.8 * cell);
-                let end = Cuboid::new(0.02 * cell, 0.12 * cell, 0.8 * cell);
-                let end_at = Vec3::new(length / 2.0, 0.0, z);
-                [
-                    part(
-                        meshes.add(board),
-                        &material,
-                        Transform::from_xyz(0.0, 0.0, z),
-                    ),
-                    part(
-                        meshes.add(end),
-                        &darker,
-                        Transform::from_translation(end_at),
-                    ),
-                ]
-            })
-            .collect(),
+        // A piece a row, the length of the piece, by its cut.
+        Stock::Plank => plank::plank_parts(look, cell, (&material, &darker), meshes, materials),
         // A flat hide, its top edge rolled.
         Stock::Leather => {
             let hide = Cylinder::new(0.5, 0.04);

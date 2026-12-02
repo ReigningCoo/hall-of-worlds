@@ -1,9 +1,9 @@
 //! How a woodworking tool is drawn (`craft_panel`: an octagon of one size
-//! with the tool's icon, until its model is drawn), when one is
+//! with the tool's picture, or its icon for those with none), when one is
 //! locked, a step's width with its boxes under it, and the panel's ids.
 
 use bevy::prelude::*;
-use shared::item::{Inventory, Quality};
+use shared::item::{Inventory, ItemKind, Quality};
 use shared::lang::Lang;
 use shared::skill::{SkillId, Skills};
 use shared::woodwork::Tool;
@@ -31,9 +31,18 @@ pub(super) fn does_id(tool: Tool) -> &'static str {
     }
 }
 
-/// Each tool's icon: drawn instead of its item's picture until the tools'
-/// models are drawn (woodwork plan PR 5), and for the Lathe, which is no
-/// item.
+/// The item a tool is drawn as (woodwork plan PR 5): the Saw, Froe,
+/// Drawknife and Chisel; the Axe and Mallet have no one picture (any
+/// one-handed axe, the Mallet's rolled form) and the Lathe is no item, so
+/// those keep their icons.
+pub(super) fn tool_item(tool: Tool) -> Option<ItemKind> {
+    match tool {
+        Tool::Saw | Tool::Froe | Tool::Drawknife | Tool::Chisel => tool.item(),
+        Tool::Axe | Tool::Lathe | Tool::Mallet => None,
+    }
+}
+
+/// Each tool's icon, for those drawn without a picture (`tool_item`).
 #[derive(Resource)]
 pub(super) struct ToolIcons(Vec<Handle<Image>>);
 
@@ -59,11 +68,16 @@ impl ToolIcons {
     }
 }
 
-/// A tool as drawn: its icon, `edge` (red when not to hand, else the
-/// quality of the one used) and `tip`.
+/// A tool as drawn: its picture or icon, `edge` (red when not to hand, else
+/// the quality of the one used) and `tip`.
 pub(super) fn tool_look(tool: Tool, icons: &ToolIcons, edge: ToolEdge, tip: String) -> ToolLook {
+    let item = tool_item(tool);
     ToolLook {
-        icon: icons.of(tool),
+        icon: match item {
+            Some(_) => Handle::default(),
+            None => icons.of(tool),
+        },
+        item,
         colour: GRID_COLOUR,
         tip,
         edge: Some(edge),

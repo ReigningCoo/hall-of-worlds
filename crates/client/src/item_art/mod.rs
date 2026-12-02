@@ -79,6 +79,7 @@ pub use necklace::NecklaceLook;
 pub use ranged::{AmmoLook, RangedLook};
 pub use scroll::ScrollLook;
 pub use shield::{ShieldLook, placed_shield_pieces};
+pub use stock::StockLook;
 pub use tool::tool_pieces;
 pub use under::UnderLook;
 pub use vegetable::{VEGETABLE_VARIANTS, VegetableItemLook};

@@ -21,7 +21,7 @@ use super::here::Shop;
 use super::limits::to_hand;
 use super::rows::{EndNode, SpaceNode, StepNode, StepRow, ToolNode};
 use super::spaces::{Place, drop_in, fits, in_place, put, swap_boxes, swap_fits};
-use super::tools::ToolIcons;
+use super::tools::{ToolIcons, tool_item};
 use crate::common::{HeldRefusal, TouchGesture, UiPointer};
 use crate::craft_panel::{Press, Presser, Refusal, pick_up_input, pick_up_tool};
 use crate::dom::{Dropped, Finder, HeldObject};
@@ -126,7 +126,7 @@ pub(super) fn press_bench(
                 Spot::Step(at) => (Dragging::Step(at), bench.steps[at].tool),
                 Spot::Space(_) => return false,
             };
-            let held = (tool.name(), None, icons.of(tool));
+            let held = (tool.name(), tool_item(tool), icons.of(tool));
             pick_up_tool(&mut object, held, Ability::Woodwork, by);
             aim.dragging = Some(dragging);
             true
