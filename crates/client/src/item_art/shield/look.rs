@@ -23,6 +23,7 @@ impl ShieldLook {
                 darts: 0,
                 generic_only: false,
                 slung: false,
+                placed: None,
                 ..*form
             },
             cells,

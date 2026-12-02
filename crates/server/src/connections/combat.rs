@@ -22,10 +22,29 @@ impl Client {
             attributes: &self.bonused.attributes,
             skills: Some(&self.sheet.skills),
             raised: self.bonused.raised.clone(),
-            wielded: Wielded::of(&self.inventory),
+            wielded: self.wielded(),
             guard: self.bonused.guard,
             worn: &self.inventory.worn,
         }
+    }
+
+    /// Begins a wind-up of theirs that lands at `pending.lands_at`.
+    pub(crate) fn wind_up(&mut self, pending: Pending) {
+        self.fight.pending = Some(pending);
+    }
+
+    /// What they hold: no shield guards them while one is set down or taken
+    /// up (shields plan PR 8).
+    fn wielded(&self) -> Wielded {
+        let mut wielded = Wielded::of(&self.inventory);
+        if let Some(Pending {
+            act: Act::Shield(_),
+            ..
+        }) = self.fight.pending
+        {
+            wielded.shield = None;
+        }
+        wielded
     }
 
     /// As a defender at `tick`: their Defence lowered while out of position.
@@ -186,6 +205,7 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         Act::FellTree { at, ticks } => return fell_tree::land_fell(client, world, at, ticks),
         Act::CutKindling(log) => return super::cut_kindling::land_cut(client, world, log),
         Act::MakeCampfire(at) => return super::campfire::land_fire(client, world, at),
+        Act::Shield(shield) => return crate::ground::land_shield(client, world, shield),
     };
     client.fight.attacks += 1;
     let target = pending.target;
@@ -245,6 +265,10 @@ pub(super) fn cancel_ability(client: &mut Client, world: &ServerWorld) -> bool {
     };
     super::cast::call_off(client, pending.act);
     client.energy.cancel(tick, client.speed, CANCEL_PENALTY);
+    if let Act::Shield(_) = pending.act {
+        let news = shared::protocol::ShieldNews::CalledOff;
+        return client.link.send(&ServerMessage::Shield(news));
+    }
     client.link.send(&ServerMessage::AbilityLanded {
         who: None,
         target: Some(pending.target),
@@ -312,6 +336,8 @@ mod kick_tests;
 mod merged_where_tests;
 #[cfg(test)]
 mod missile_tests;
+#[cfg(test)]
+mod place_shield_tests;
 #[cfg(test)]
 mod pour_tests;
 #[cfg(test)]

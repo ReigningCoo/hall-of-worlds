@@ -6,7 +6,7 @@
 //! shooter in their field of view): no harm, the shield's leaf practised,
 //! and a pilum or angon so stopped lowers their Defence a while.
 
-use shared::combat::{Fighter, Guard, ShotHit, Wielded};
+use shared::combat::{Fighter, Guard, ShotHit, Wielded, placed_block};
 use shared::creature::CreatureKind;
 use shared::id::Id;
 use shared::item::Inventory;
@@ -39,6 +39,15 @@ pub(super) fn shot_player(
     let mut rng = luck(tick, mob, target);
     let seen = client.cone().is_none_or(|cone| cone.sees(shot.flight.from));
     let where_it_is = ((shot.flight.from, body.at, client.heading), seen);
+    // A shield standing on the ground in its way first (shields plan PR 8).
+    let placed = (client.visit.as_ref())
+        .map(|visit| crate::ground::placed_on(world, (visit.ground_site(), visit.index())))
+        .unwrap_or_default();
+    let crouched = (client.inventory.creature, client.size(), body.at);
+    if let Some(family) = placed_block(&placed, crouched, shot.flight.from, &mut rng) {
+        let stopped = (shot, mob, kind, Some(family));
+        return blocked_by_shield(client, world, stopped, (true, tick));
+    }
     let ShotHit {
         hit,
         armour,
@@ -46,7 +55,7 @@ pub(super) fn shot_player(
         blocked,
     } = shooter.shot_harm(&shot.shot, &client.defender(tick), where_it_is, &mut rng);
     if blocked {
-        return blocked_by_shield(client, world, (shot, mob, kind, hit.shield), tick);
+        return blocked_by_shield(client, world, (shot, mob, kind, hit.shield), (false, tick));
     }
     let harm = Points(hit.harm.milli().saturating_add(fire.milli()));
     // Less on Easy, more on Hard and Ironman.
@@ -66,14 +75,15 @@ pub(super) fn shot_player(
 
 /// `shot` by mob `mob` (a `kind`) stopped by `client`'s shield, held or slung: the leaf
 /// practised, a pilum's effect laid on, and told. It stops as on anything
-/// hard.
+/// hard. One standing on the ground (`placed`) does neither: no one held it.
 fn blocked_by_shield(
     client: &mut Client,
     world: &mut ServerWorld,
     (shot, mob, kind, shield): (&InFlight, Id, CreatureKind, Option<Family>),
-    tick: u64,
+    (placed, tick): (bool, u64),
 ) -> Stop {
-    if pierces_shields(&shot.item) {
+    let shield = shield.filter(|_| !placed);
+    if !placed && pierces_shields(&shot.item) {
         let (sheet, situation) = client.sheet_and_situation();
         sheet.add_effect(pierced(tick), situation, tick);
         client.refresh_attributes(tick);

@@ -296,4 +296,6 @@ pub enum ServerMessage {
     Spell(super::SpellNews),
     /// Every mess mark on the player's floor of The Way Inn, whenever they change.
     InnMess(Vec<crate::inn::MessMark>),
+    /// The player's shield being set on the ground or taken up (`ShieldNews`).
+    Shield(super::ShieldNews),
 }

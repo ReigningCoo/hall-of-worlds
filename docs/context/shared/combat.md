@@ -24,6 +24,7 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 - `combat/defend.rs`: the Defend ability's rules (shields plan PR 5): `defend`, `move_slowing`, `recharging`, `recharge_span`, `Sheet::move_cost_per_mille`, and its constants. Tests in `defend/tests.rs`.
 - `combat/out_of_position.rs`: `OutOfPosition`, `OUT_OF_POSITION_DEFENCE`, `OUT_OF_POSITION_TICKS` (weapon damage and armour plan PR 5).
 - `combat/shot.rs`: `Shot`, `ShotHit`, `Fighter::shot_harm` (ranged weapons plan PR 4).
+- `combat/placed_block.rs`: `placed_block_chance`, `placed_block` (shields plan PR 8): shields standing on the ground (`shield::PlacedShield`, with where each stands) stopping a shot at someone crouched behind one, by the best cover among those sheltering them, rolled once; `ShotHit::stopped(family)` (`shot.rs`) is what the server answers with. Blows aren't stopped. Tests in `placed_block_tests.rs`.
 - `combat/shot_block.rs`: `block_chance`, `Fighter::shot_block_chance`, `Fighter::blocks_shot`, `SEEN_PER_MILLE`, `SKILL_LEAST` (shields plan PR 4). Tests in `shot_block_tests.rs`; slung shields' (PR 6) in `slung_tests.rs`.
 - `combat/critical.rs`: `Critical` (`Unaware`, `Hidden`), `of_blow`, `of_hidden`, `harm`, `critical_harm`, `CRITICAL_TIMES` (mob behaviour plan PR 7).
 - `combat/hidden.rs`: `hidden_strike`, `HIDDEN_LEAST_PERCENT`, `Revealed`, `REVEALED_KEPT` (blunt weapons plan PR 9). Tests in `hidden_tests.rs`.

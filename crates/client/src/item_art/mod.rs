@@ -77,7 +77,7 @@ pub use morph::{MORPH_STEPS, MorphLook, morph_look};
 pub use necklace::NecklaceLook;
 pub use ranged::{AmmoLook, RangedLook};
 pub use scroll::ScrollLook;
-pub use shield::ShieldLook;
+pub use shield::{ShieldLook, placed_shield_pieces};
 pub use tool::tool_pieces;
 pub use under::UnderLook;
 pub use vegetable::{VEGETABLE_VARIANTS, VegetableItemLook};

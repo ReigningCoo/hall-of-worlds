@@ -17,6 +17,7 @@ mod hollow;
 mod outline;
 mod paint;
 mod parts;
+mod placed;
 mod roll;
 mod sling;
 mod strength;
@@ -34,6 +35,7 @@ pub use hollow::{HOLLOW_CELLS, HOLLOW_TAKES};
 pub use outline::Outline;
 pub use paint::{Paint, Pattern};
 pub use parts::{Boss, Extra, Extras, Facing, Grip, Profile, Rim};
+pub use placed::{CROUCHED, PLACING_TICKS, PlacedShield, SET_AHEAD, SHELTER_DEPTH};
 pub use roll::{main_materials, roll_any_shield, roll_design, roll_shield};
 pub use sling::{
     SLUNG_AGILITY_PERCENT, SLUNG_FRONT_LOSS, SLUNG_MOVE_PERCENT, SLUNG_SHARE, by_cover, slung_cover,

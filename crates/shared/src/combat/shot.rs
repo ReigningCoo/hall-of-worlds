@@ -38,6 +38,25 @@ pub struct ShotHit {
     pub blocked: bool,
 }
 
+impl ShotHit {
+    /// A shot a shield of this family stopped: no harm, no place struck (a
+    /// held or slung one, or one set on the ground: `placed_block`).
+    pub fn stopped(family: crate::shield::Family) -> Self {
+        Self {
+            hit: Hit {
+                harm: Points(0),
+                struck: None,
+                natural: true,
+                hidden: false,
+                shield: Some(family),
+            },
+            armour: false,
+            fire: Points(0),
+            blocked: true,
+        }
+    }
+}
+
 impl Fighter<'_> {
     /// What `shot`, coming from `from`, does to `defender` standing at `at`
     /// facing `heading` (who saw it coming, or not: `seen`), with luck
@@ -51,18 +70,7 @@ impl Fighter<'_> {
     ) -> ShotHit {
         let sector = Sector::of(heading, at, from);
         if let Some(family) = defender.blocks_shot(shot, self, (sector, seen), rng) {
-            return ShotHit {
-                hit: Hit {
-                    harm: Points(0),
-                    struck: None,
-                    natural: true,
-                    hidden: false,
-                    shield: Some(family),
-                },
-                armour: false,
-                fire: Points(0),
-                blocked: true,
-            };
+            return ShotHit::stopped(family);
         }
         let harm = shot.harm * roll_blow(rng) / 1000;
         let parts = hit_parts(defender.kind);

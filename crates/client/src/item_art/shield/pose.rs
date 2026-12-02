@@ -1,10 +1,11 @@
 //! A shield away from the hand: slung on the back (shields plan PR 6), drawn
 //! on creature models (`slung_on`), and lying or standing on the ground (PR
-//! 8), not drawn yet.
+//! 8, `placed_shield_pieces`: standing, as `ground` draws one set down).
 
 use bevy::prelude::*;
 use shared::body::Layout;
 use shared::item::Quality;
+use shared::shield::ShieldForm;
 
 use super::{ShieldLook, held};
 use crate::item_art::Look;
@@ -12,10 +13,10 @@ use crate::item_art::armour::set::Coloured;
 use crate::item_art::tool::ToolPiece;
 
 /// How a shield is set on the ground.
-#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::item_art) enum ShieldPose {
     /// Flat on its back, face up.
+    #[cfg_attr(not(test), allow(dead_code))]
     Lying,
     /// Standing on its lower edge, face forwards (+z), propped back a little.
     Standing,
@@ -24,9 +25,8 @@ pub(in crate::item_art) enum ShieldPose {
 /// How far a standing shield leans back.
 const PROPPED: f32 = 0.2;
 
-/// A shield on the ground (not drawn until PR 8), in millimetres, its lowest point on y = 0 and
+/// A shield on the ground, in millimetres, its lowest point on y = 0 and
 /// the middle of its bounds over the origin.
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::item_art) fn shield_pieces(
     look: &ShieldLook,
     quality: Option<Quality>,
@@ -50,6 +50,15 @@ pub(in crate::item_art) fn shield_pieces(
             }
         })
         .collect()
+}
+
+/// A shield standing on the ground as set down (shields plan PR 8), face
+/// forwards (+z) and propped back a little, in millimetres, its lowest point
+/// on y = 0 and its middle over the origin; at its ordinary size.
+pub fn placed_shield_pieces(form: &ShieldForm, quality: Option<Quality>) -> Vec<ToolPiece> {
+    let shape = form.shape();
+    let look = ShieldLook::new(form, (shape.width, shape.height));
+    shield_pieces(&look, quality, ShieldPose::Standing)
 }
 
 /// A shield slung on the back of this body (a taur's upper body's), in

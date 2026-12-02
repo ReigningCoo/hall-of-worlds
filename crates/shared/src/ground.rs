@@ -1,5 +1,6 @@
 //! What can be told of something on the ground from afar: how full its bag looks,
-//! the cask standing there, the logs or the ammunition lying there.
+//! the cask standing there, the logs or the ammunition lying there, or the
+//! shield standing there.
 //! What is in it is only told to someone within reach of it. See
 //! `docs/context/shared/ground.md`.
 
@@ -37,6 +38,9 @@ pub enum Load {
         shaft: Option<crate::material::Material>,
         count: u8,
     },
+    /// A shield standing there on its own, facing its way (shields plan PR
+    /// 8, `shield::PlacedShield`).
+    Shield(crate::shield::PlacedShield),
 }
 
 /// The most logs a pile shows: three or more look alike (owner).
@@ -67,8 +71,12 @@ impl Load {
     }
 
     /// How full a bag holding these looks, or the biggest cask among them,
-    /// or the logs among them, or the ammunition when that is all there is.
+    /// or the logs among them, or the ammunition when that is all there is;
+    /// a shield standing there before all (it lies alone).
     pub fn of(items: &[Item]) -> Self {
+        if let Some(placed) = items.iter().find_map(crate::shield::PlacedShield::of) {
+            return Self::Shield(placed);
+        }
         let cask = items
             .iter()
             .filter_map(Item::cask)

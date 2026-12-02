@@ -30,6 +30,7 @@ mod pose;
 
 pub use look::ShieldLook;
 pub(super) use look::shield_look;
+pub use pose::placed_shield_pieces;
 pub(super) use pose::slung_on;
 
 /// A shield's model in millimetres, its face's front towards +z and its top

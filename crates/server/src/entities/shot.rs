@@ -5,7 +5,7 @@
 //! sees it coming: the shooter is whoever it is after, in its field of view.
 //! A pilum stopped so lowers its Defence a while (`pierce_mob`).
 
-use shared::combat::{Critical, Fighter, Shot, ShotHit, critical_harm};
+use shared::combat::{Critical, Fighter, Shot, ShotHit, critical_harm, placed_block};
 use shared::id::Id;
 use shared::item::Item;
 use shared::spot::Spot;
@@ -35,6 +35,8 @@ pub(crate) struct ShotOnMob {
     pub hit: MobHit,
     pub armour: bool,
     pub blocked: bool,
+    /// By a shield standing on the ground, which no one held.
+    pub placed: bool,
 }
 
 /// A shot lands on `mob` on `place` (whose own level is `here_index`): what
@@ -46,9 +48,13 @@ pub(crate) fn shoot_mob(
     by: Shooter,
     tick: u64,
 ) -> Option<ShotOnMob> {
+    // A shield standing on the ground in its way first (shields plan PR 8).
+    let placed = crate::ground::placed_on(world, place);
     let population = world.populations.0.get(&place)?;
     let one = population.mobs.iter().find(|one| one.id == mob)?;
     let mut rng = luck(tick, by.id, mob);
+    let crouched = (one.kind, one.size(), one.spot);
+    let behind = placed_block(&placed, crouched, by.from, &mut rng);
     let seen = one.target == Some(by.id) && one.cone().sees(by.from);
     let where_it_is = ((by.from, one.spot, one.heading), seen);
     let ShotHit {
@@ -56,7 +62,10 @@ pub(crate) fn shoot_mob(
         armour,
         fire,
         blocked,
-    } = (by.fighter).shot_harm(&by.shot, &one.defender(tick), where_it_is, &mut rng);
+    } = match behind {
+        Some(family) => ShotHit::stopped(family),
+        None => (by.fighter).shot_harm(&by.shot, &one.defender(tick), where_it_is, &mut rng),
+    };
     // A sneak attack: a shot at one caught off guard.
     let critical = Critical::of_blow(one.off_guard());
     let harm = critical_harm(hit.harm, critical);
@@ -73,6 +82,7 @@ pub(crate) fn shoot_mob(
         hit,
         armour: armour || blocked,
         blocked,
+        placed: behind.is_some(),
     })
 }
 

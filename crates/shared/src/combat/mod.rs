@@ -18,6 +18,7 @@ mod kick;
 mod landing;
 mod natural;
 mod out_of_position;
+mod placed_block;
 mod power;
 mod reach;
 mod shot;
@@ -56,6 +57,7 @@ pub use ideal::{DamageRange, ideal_damage};
 pub use kick::{KICK_COST_PER_MILLE, KICK_FORCE_PER_MILLE, KICK_HARM_PER_MILLE, kick_skill};
 pub use natural::Natural;
 pub use out_of_position::{OUT_OF_POSITION_DEFENCE, OUT_OF_POSITION_TICKS, OutOfPosition};
+pub use placed_block::{placed_block, placed_block_chance};
 pub use power::{SKILL_FLOOR, power};
 pub use reach::{
     ARM_PER_QUARTER, Body, MM_PER_UNIT, arm_reach, distance, in_reach, reach_between, within,
@@ -91,6 +93,8 @@ mod knuckle_tests;
 mod natural_tests;
 #[cfg(test)]
 mod out_of_position_tests;
+#[cfg(test)]
+mod placed_block_tests;
 #[cfg(test)]
 mod shot_block_tests;
 #[cfg(test)]

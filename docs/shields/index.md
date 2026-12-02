@@ -46,6 +46,12 @@ From behind, a slung shield blocks blows with half your skill in its kind of shi
 
 A shield with a hollow, such as the Clipeus, carries darts behind it. While you hold it, its hollow shows below your bag slots on the inventory screen: put darts in it, and Ranged Attack throws them when you have no dart in hand.
 
+## On the ground
+
+Drop the shield you hold on the ground and you set it standing in front of you, facing the way you face, as cover. Setting it down takes 2 seconds, and so does taking one up again; meanwhile your shield doesn't guard you and you can't do anything else, and moving calls it off. Anyone may take up a shield standing on the ground.
+
+Crouched just behind it, you are covered from shots coming from in front of it: a pavise stops nearly all of them, a round shield fewer, a buckler few. It doesn't stop blows.
+
 ## How they are made
 
 | Make | What it is | Weight for its size |
