@@ -35,7 +35,7 @@ pub enum Stat {
     /// draining of that one has no floor.
     DeadlyDrain(Vital),
     /// Only from effects, as a percentage: how well it defends against blows
-    /// (`combat::defence_power`; a spell's Illusion).
+    /// (`combat::Fighter::defence_power`; a spell's Illusion).
     Defence,
     /// Only from effects, as a percentage: the harm its own blows do (a
     /// spell's Curse, less).

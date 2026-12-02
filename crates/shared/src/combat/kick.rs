@@ -8,8 +8,8 @@ use crate::skill::SkillId;
 use crate::vitals::Points;
 
 use super::{
-    Blow, Fighter, Hit, Placed, Swing, Weapon, attack_cost, power, roll_blow, skill_percent,
-    wind_up,
+    Blow, Fighter, Hit, Placed, Swing, Weapon, attack_cost, power, roll_blow, sector_of,
+    skill_percent, wind_up,
 };
 
 /// A kick takes this much longer than an unarmed attack, per mille: more than twice.
@@ -75,7 +75,9 @@ impl Fighter<'_> {
         } else {
             2 * KICK_HARM_PER_MILLE
         };
-        let harm = self.kick_blow(defender.defence_power(), rng).harm();
+        let block = defender.block(sector_of(placed), &self.foot());
+        let defence = block.power * defender.guard.defence / 1000;
+        let harm = self.kick_blow(defence, rng).harm();
         let striker = Striker::kick(self.kind).or_else(|| Striker::of_kind(self.kind));
         let foot = (&self.foot(), kick_skill(), striker);
         let landing = self.land(foot, u64::from(harm.0), defender, placed, rng);
@@ -86,6 +88,7 @@ impl Fighter<'_> {
             struck: landing.struck,
             natural: landing.natural,
             hidden: landing.hidden,
+            shield: block.shield,
         }
     }
 
