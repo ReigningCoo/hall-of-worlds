@@ -91,7 +91,10 @@ pub fn give_form_to(
         ItemKind::Log | ItemKind::Kindling => {
             let wood = crate::woodcutting::dev_wood(request.material, seed)?;
             let form = match item.kind {
-                ItemKind::Log => ItemForm::Log(crate::woodcutting::LogForm { wood }),
+                ItemKind::Log => ItemForm::Log(crate::woodcutting::LogForm {
+                    wood,
+                    green_day: None,
+                }),
                 _ => ItemForm::Kindling(crate::woodcutting::KindlingForm { wood }),
             };
             (form, Size::Medium)

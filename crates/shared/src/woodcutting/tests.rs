@@ -148,12 +148,14 @@ fn a_tree_is_felled_only_when_faced_and_near() {
 fn logs_weigh_their_wood_and_split_by_the_kilogram() {
     let oak = LogForm {
         wood: Material::Oak,
+        green_day: None,
     };
     assert_eq!((oak.name(), oak.grams()), ("Oak Log".to_owned(), 63_000));
     assert_eq!(oak.shape(), crate::item::Shape::rectangle(8, 3));
     assert_eq!(
         LogForm {
-            wood: Material::Pine
+            wood: Material::Pine,
+            green_day: None,
         }
         .grams(),
         45_000

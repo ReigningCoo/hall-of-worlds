@@ -134,6 +134,17 @@ fn a_sealed_cider_ages_up_a_step_in_oak_and_never_spoils() {
 }
 
 #[test]
+fn a_toasted_cask_ages_faster() {
+    let mut cask = started(&apple_juice());
+    if let Some(ItemForm::Cask(form)) = &mut cask.form {
+        form.toast = crate::cask::Toast::Heavy;
+    }
+    // Ageing's 14 days at 130%: under 11 days.
+    passed(&mut cask, 36 * DAY + 11 * DAY);
+    assert_eq!(drink(&cask).quality, Quality::Uncommon);
+}
+
+#[test]
 fn an_opened_drink_warns_once_then_turns_to_vinegar() {
     let mut cask = started(&apple_juice());
     passed(&mut cask, 36 * DAY);

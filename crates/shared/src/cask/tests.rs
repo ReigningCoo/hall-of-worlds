@@ -167,9 +167,11 @@ fn casks_load_from_saves_in_litres_sealed() {
     let old = "(size: Pin, wood: Oak, liquid: Some(Water(Moon)), litres: 12)";
     let cask: CaskForm = ron::from_str(old).unwrap();
     assert_eq!((cask.ml, cask.opened), (12_000, false));
-    let now = CaskForm::new(CaskSize::Pin, Material::Oak)
+    assert_eq!(cask.toast, Toast::Untoasted, "older saves are untoasted");
+    let mut now = CaskForm::new(CaskSize::Pin, Material::Oak)
         .full_of(Liquid::Water(Water::Plain))
         .opened();
+    now.toast = Toast::Medium;
     let again: CaskForm = ron::from_str(&ron::to_string(&now).unwrap()).unwrap();
     assert_eq!(again, now);
     let wire: CaskForm = postcard::from_bytes(&postcard::to_allocvec(&now).unwrap()).unwrap();

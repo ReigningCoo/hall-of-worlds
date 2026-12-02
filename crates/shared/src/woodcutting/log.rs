@@ -6,6 +6,7 @@ use crate::id::Id;
 use crate::item::{Item, ItemKind, MadeAt, Shape};
 use crate::item_form::ItemForm;
 use crate::material::Material;
+use crate::woodwork::made_day;
 
 /// A log's size in cubic centimetres: 30 × 30 × 100 (owner).
 pub const LOG_CM3: u32 = 30 * 30 * 100;
@@ -14,6 +15,11 @@ pub const LOG_CM3: u32 = 30 * 30 * 100;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct LogForm {
     pub wood: Material,
+    /// The game day it was felled (woodwork plan PR 2): green until it
+    /// seasons (`woodwork::seasoning`). Older saves and Give Item's logs are
+    /// seasoned.
+    #[serde(default)]
+    pub green_day: Option<u64>,
 }
 
 impl LogForm {
@@ -34,11 +40,13 @@ impl LogForm {
     }
 }
 
-/// A new log of `wood`, with id `id`.
+/// A new log of `wood`, with id `id`: green from the day it was made, when
+/// that is known (a tree felled now), else seasoned.
 pub fn new_log(wood: Material, id: Id, made_at: Option<MadeAt>) -> Item {
     let mut item = Item::new(id, ItemKind::Log);
     item.made_at = made_at;
-    item.form = Some(ItemForm::Log(LogForm { wood }));
+    let green_day = made_day(made_at);
+    item.form = Some(ItemForm::Log(LogForm { wood, green_day }));
     item
 }
 

@@ -9,6 +9,7 @@ use crate::item::{Item, Shape};
 use crate::item_form::ItemForm;
 use crate::livestock::Carcass;
 use crate::material::Material;
+use crate::woodwork::WoodCut;
 
 /// One piece of stock: which, of what, from which animal, how woven, and what
 /// it weighs.
@@ -26,11 +27,15 @@ pub struct StockForm {
     pub weave: Option<Weave>,
     /// What this piece weighs, in grams.
     pub grams: u32,
+    /// A plank's cut and green clock (woodwork plan PR 2): none for the rest,
+    /// and for shop planks and older saves, which are seasoned Boards.
+    #[serde(default)]
+    pub wood: Option<WoodCut>,
 }
 
 impl StockForm {
     /// What it is called: "Iron Ingot", "Cow Suede", "Silk Velvet Cloth",
-    /// "Wool Thread", "Oak Plank".
+    /// "Wool Thread", "Oak Plank" (a Board), "Yew Stave", "Ash Shaft".
     pub fn name(&self) -> String {
         let material = self.material.name();
         match self.stock {
@@ -44,7 +49,10 @@ impl StockForm {
                 None => format!("{material} Cloth"),
             },
             Stock::Thread => format!("{material} Thread"),
-            Stock::Plank => format!("{material} Plank"),
+            Stock::Plank => {
+                let cut = self.wood.unwrap_or_default().blank;
+                format!("{material} {}", cut.word())
+            }
         }
     }
 

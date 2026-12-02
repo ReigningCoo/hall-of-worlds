@@ -22,7 +22,7 @@ The crafting rules every item craft builds on (crafting foundations PR 2, owner 
 
 - Sums: `chance(skill%, steps, extra)` (hundredths of a percent: 100% + skill%, halved once per step past `steps_allowed` = ⌈√skill%⌉ and per `extra`), `succeeds`, `skill_steps(steps, roots)` (steps × mean root ÷ 10, rounded down once), `moved` (Poor to Legendary), `luck_steps` (+1 at 1%, +2 at 0.1%).
 - `ToolSkill { tool, skill }` (a craft's list; `ToolSkill::of(list, tool)`), `sub_root(skills, path)`: ∛ of the sub-skill's percent, as `AlchemySkills::sub_root`.
-- `WorkHistory { steps, roots: Vec<(ItemKind, u32)>, tool_tenths }`: every step so far, each tool's lowest root, the tools' quality in tenths of a step; `add_step(tool, root, quality)`, `merge`, `root_values`.
+- `WorkHistory { steps, roots: Vec<(ItemKind, u32)>, tool_tenths, bench_roots: Vec<(Craft, u32)> }`: every step so far, each tool's lowest root, the tools' quality in tenths of a step, and the lowest root of a bench's own tool that is no item (the Workbench's Lathe, woodwork plan PR 2; serde default, none in older saves); `add_step(tool, root, quality)`, `add_bench_step(bench, root)` (as Common), `merge`, `root_values` (both kinds).
 - `least_quality(materials, chance, history, bench)`: the materials' least quality moved by (steps × mean root ÷ 10 + tool tenths ÷ 10) × 110% at a bench (`crafting_bench::BENCH_PERCENT`), worked in hundredths and rounded down once; only when the chance is `CERTAIN`, though a shortfall from Poor tools always counts. `tool_tenths(quality)`: Common 0, a tenth a step above, Poor −1.
 - `plan(materials, before, steps: &[StepUse { tool, root, quality }], skill%, extra, bench) -> Planned { chance, history, quality }`: the chance by this process's steps; the history and quality by every step since the first. `outcome(planned, chance_roll, luck_roll) -> Option<Quality>`.
 - `MaterialUse { grams, waste_percent }` (`taken()`: rounded up), `take_material(piece, used, id) -> Option<Taken::{Whole, Cut(Box<Item>)}>` (through `stock::take_grams`; `None` for too little or not stock), `least_material_quality(items)` (none as Common).
@@ -35,11 +35,11 @@ The crafting rules every item craft builds on (crafting foundations PR 2, owner 
 
 ## Depends on
 
-- `item` (`Item`, `ItemKind`, `Quality`, `Shape`, `MadeAt`), `item_form` (`RollRequest`, `Field`, `fields`, `ItemOrder`, `try_make_item`, `Refused`), `stock` (`take_grams`, `Stock`), `crafting_bench` (`BenchTools`, `BENCH_PERCENT`), `recipe` (`MOST_NAME_CHARS`), `potion` (`Contents`, `Liquid`, `Water`), `brewing` (`square_root`, `ATTRIBUTE_PER_STEP`, `VITAL_PER_STEP`), `herb` (`Stat`, `cube_root`, `skill_value`, `skill_percent`), `bonus`, `vitals`, `material`, `creature`, `id`, `rng`, `serde`.
+- `item` (`Item`, `ItemKind`, `Quality`, `Shape`, `MadeAt`), `item_form` (`RollRequest`, `Field`, `fields`, `ItemOrder`, `try_make_item`, `Refused`), `stock` (`take_grams`, `Stock`), `crafting_bench` (`BenchTools`, `BENCH_PERCENT`, `Craft`), `recipe` (`MOST_NAME_CHARS`), `potion` (`Contents`, `Liquid`, `Water`), `brewing` (`square_root`, `ATTRIBUTE_PER_STEP`, `VITAL_PER_STEP`), `herb` (`Stat`, `cube_root`, `skill_value`, `skill_percent`), `bonus`, `vitals`, `material`, `creature`, `id`, `rng`, `serde`.
 
 ## Used by
 
-- `alchemy` (the sums, re-exported unchanged; `skill_steps` through them), `cooking` (through `alchemy`'s names), `recipe` (`Own::Draft`), `item` (`ItemKind::WorkPiece`'s row, `Item::quenched`), `item_form` (`ItemForm::Work`, Give Item), `bonus` (`Quenched::bonus`), `value` (a work piece's material); client `item_art` (work pieces drawn as their material's stock, `stock.rs`). Each craft's children later.
+- `woodwork` (its rules: sums, quality, history with `add_bench_step`, `OptionTable`, `finish`, `Quench`, `MaterialUse`, work pieces), `alchemy` (the sums, re-exported unchanged; `skill_steps` through them), `cooking` (through `alchemy`'s names), `recipe` (`Own::Draft`), `item` (`ItemKind::WorkPiece`'s row, `Item::quenched`), `item_form` (`ItemForm::Work`, Give Item), `bonus` (`Quenched::bonus`), `value` (a work piece's material); client `item_art` (work pieces drawn as their material's stock, `stock.rs`). Each craft's children later.
 
 ## Notes
 

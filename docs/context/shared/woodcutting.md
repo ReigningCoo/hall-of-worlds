@@ -20,7 +20,7 @@ Woodcutting's rules (plan: `docs/context/woodcutting.md`): the one-handed axe he
 - `fell_ticks(skills, axe)` / `fell_seconds`: 60 s untrained with a Common axe, less up to 15 s by ∛Woodcutting (as `herb::skill_value`) and up to 15 s by ∛the axe's steps above Common (Poor as Common), so 30 s at best; any axe but a hatchet × 1.5.
 - `Damage { per_mille, at }` (saved later by the server): `chopped(now, ticks, whole)`, `left(now)` (whole within `DAMAGE_KEPT_MINUTES`, a day of game minutes, of the last blow, then none), `is_felled`, `ticks_left(now, whole)`. Per mille of the tree, so fellers with different times share it.
 - `holds_tree(level, x, y)` (a standing tree, `Level::stands_tree`, or one felled and grown back young or half grown, `TreeStage::can_fell`), `tree_faced(level, at, heading)`: as Collect Water's water (`facing::faced_cell`, `potion::COLLECT_REACH`, `FACING_HALF`).
-- `LogForm { wood }` (`ItemForm::Log`): `name` ("Oak Log"), `grams` (`LOG_CM3`, 30 × 30 × 100 cm, × `Material::density`: oak 63 kg, pine 45 kg), `shape` (8 × 3). `new_log(wood, id, made_at)`, `Item::log()`.
+- `LogForm { wood, green_day }` (`ItemForm::Log`; `green_day` the game day it was felled, woodwork plan PR 2: green until it seasons, `woodwork::seasoning`; none for older saves and Give Item's, seasoned): `name` ("Oak Log"), `grams` (`LOG_CM3`, 30 × 30 × 100 cm, × `Material::density`: oak 63 kg, pine 45 kg), `shape` (8 × 3). `new_log(wood, id, made_at)` (green from `made_at`'s day when given), `Item::log()`.
 - `KindlingForm { wood }` (`ItemForm::Kindling`): `name` ("Oak Kindling"), `shape` (2 × 1); `KINDLING_GRAMS` (1 kg a piece); `kindling_from(log)` (a piece a whole kilogram, at least 1); `new_kindling(wood, count, id, made_at)`, `Item::kindling()`.
 - `LogAt::{Carried(Id), Ground(Id)}`, `log_to_cut(carried, ground)`: the first log carried (own grid top to bottom, left to right, then bags), else the first in `ground` (given only while the inventory is open with the ground's storage shown); `cut_seconds(skills)` / `cut_ticks` (20 − ∛Woodcutting%, 20 to 16).
 - `dev_wood(asked, seed)`: Give Item's wood: the one asked if it is a tree's (`Material::wood`), refused otherwise (`Field::Material`), else rolled from the seed.
@@ -32,7 +32,7 @@ Woodcutting's rules (plan: `docs/context/woodcutting.md`): the one-handed axe he
 
 ## Used by
 
-- `ability` (`Inventory::held_axe` for the tool and learning), `item` (`ItemKind::Log`, `Kindling`), `item_form` (names, cells, weights; `give_form_to` through `dev_wood`; `Choices::materials`).
+- `ability` (`Inventory::held_axe` for the tool and learning), `item` (`ItemKind::Log`, `Kindling`), `item_form` (names, cells, weights; `give_form_to` through `dev_wood`; `Choices::materials`), `woodwork` (logs sawn and riven, `green_day`, kindling back as offcuts: `KINDLING_GRAMS`, `new_kindling`, `LOG_CM3`).
 
 ## Notes
 

@@ -2149,3 +2149,11 @@ Crafting foundations PR 3 (owner, 2026-12-01): an item craft's designs are draft
 ## 2026-12-02: Woodwork's tools are items of their own or ones that already exist, on a Workbench with its own Lathe
 
 Woodwork plan PR 1 (owner, 2026-12-01): seven tools, one sub-skill each under `crafting/woodwork` (now a branch; its path kept, so saved practice stays). The Saw, Froe, Drawknife and Chisel are new plain items; the Axe is any one-handed axe (`woodcutting::HeldAxe`, as Cooking's Knife is any knife), and the Mallet is blunt weapons' existing Mallet row rather than a second item (found on re-checking the plan against blunt weapons). The Lathe is the Workbench's own, not an item (owner: only at a Workbench), as a hearth's Oven. `crafting_bench::Craft::Workbench` (wood, 1 × 2) is last in `Craft::ALL`; since two of its kinds (Axe, Hammer) hold other things, a bench checks the item itself (`Craft::takes_item`), still with the one `NotTaken`. Towns give a virtual Workbench as they give a hearth (`town_workbench`).
+
+## 2026-12-02: A bench's own tool in the crafting rules' history
+
+The crafting rules (`shared::craft`) count tools by their item kind, but the Workbench's Lathe is no item (owner: only at a Workbench). Its step's sub-skill root is kept by its bench (`WorkHistory::bench_roots`, a serde default, so older work pieces load), and it decides no option, rather than giving the Lathe a stand-in item kind or rekeying every craft's tools (woodwork plan PR 2).
+
+## 2026-12-02: Woodwork's blanks are cuts of plank stock
+
+Woodwork's Boards, Staves, Billets and Shafts are planks (`stock::Stock::Plank`) with a `WoodCut` (the cut and the game day it was cut green), not new kinds of item: they share stock's grams, joining and cutting, and shop planks and older saves read as seasoned Boards. Green or seasoned is worked out from the world's day, never saved (woodwork plan PR 2).

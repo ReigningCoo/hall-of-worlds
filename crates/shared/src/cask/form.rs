@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 mod saved;
 
-use super::{CaskSize, CaskTime};
+use super::{CaskSize, CaskTime, Toast};
 use crate::item::Item;
 use crate::item_form::ItemForm;
 use crate::material::Material;
@@ -47,6 +47,9 @@ pub struct CaskForm {
     /// Its clocks: fermenting, ageing, opened (drinks plan PR 6). Emptied
     /// casks start again. Boxed, so every item doesn't grow by them.
     pub time: Box<CaskTime>,
+    /// How far its inside was toasted when made (woodwork plan PR 2): a
+    /// sealed drink ages faster in a toasted cask. Older saves are untoasted.
+    pub toast: Toast,
 }
 
 impl CaskForm {
@@ -59,6 +62,7 @@ impl CaskForm {
             ml: 0,
             opened: false,
             time: Box::default(),
+            toast: Toast::Untoasted,
         }
     }
 
