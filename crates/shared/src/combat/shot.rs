@@ -77,6 +77,7 @@ impl Fighter<'_> {
                 struck,
                 natural: true,
                 hidden: false,
+                shield: false,
             },
             armour,
             fire: Points(shot.fire.min(u64::from(u32::MAX)) as u32),

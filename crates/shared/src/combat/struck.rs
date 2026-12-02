@@ -39,4 +39,7 @@ pub struct Hit {
     pub natural: bool,
     /// It struck by the weapon's hidden part (`hidden.rs`).
     pub hidden: bool,
+    /// The defender's shield was what defended against it (`Fighter::block`):
+    /// its Defence leaf practises.
+    pub shield: bool,
 }

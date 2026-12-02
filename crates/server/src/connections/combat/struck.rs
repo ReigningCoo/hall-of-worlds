@@ -12,12 +12,12 @@ use crate::ServerWorld;
 use crate::combat::{Harm, health_left};
 
 /// The player takes this much harm from a creature of this kind, practising
-/// Defence, and is killed if it was the last of their Health. How much is left,
+/// Defence (its shield's leaf when the shield blocked it), and is killed if it was the last of their Health. How much is left,
 /// per mille.
 pub(super) fn struck(
     client: &mut Client,
     world: &mut ServerWorld,
-    (harm, at): (Points, Option<Struck>),
+    (harm, at, shield): (Points, Option<Struck>, bool),
     foe: CreatureKind,
     tick: u64,
 ) -> u16 {
@@ -28,7 +28,7 @@ pub(super) fn struck(
     let limits = client.limits(tick);
     let played = client.activity.played;
     client.sheet.vitals.hurt(harm, limits, tick, played);
-    client.practise(client.fighter().practised_defending(), foe, tick);
+    client.practise(client.fighter().practised_defending(shield), foe, tick);
     let left = health_left(&client.sheet.vitals, limits, tick);
     if harm != Points::ZERO {
         let me = client.entity_id();

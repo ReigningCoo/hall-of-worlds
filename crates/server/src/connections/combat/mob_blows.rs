@@ -78,7 +78,8 @@ pub(crate) fn take_mob_blows(
                 let harm = shared::combat::critical_harm(hit.harm, critical);
                 // Less on Easy, more on Hard and Ironman.
                 let harm = client.playing_on().harm_taken(harm);
-                let left = struck::struck(client, world, (harm, hit.struck), kind, tick);
+                let left =
+                    struck::struck(client, world, (harm, hit.struck, hit.shield), kind, tick);
                 debug!("{mob:?} did {harm:?} to a player, {left} per mille left");
                 ServerMessage::AbilityLanded {
                     who: Some(mob),

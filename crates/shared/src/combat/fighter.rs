@@ -3,7 +3,7 @@
 
 use crate::bonus::Raised;
 use crate::creature::CreatureKind;
-use crate::hit_location::Striker;
+use crate::hit_location::{Sector, Striker};
 use crate::item::Item;
 use crate::rng::Rng;
 use crate::sheet::Attributes;
@@ -12,7 +12,7 @@ use crate::vitals::Points;
 
 use super::{
     Blow, Guard, Hit, Placed, Weapon, Wielded, attack_cost, off_hand_share, power, roll_blow,
-    skill_percent, wind_up,
+    sector_of, skill_percent, wind_up,
 };
 
 /// How much practice each blow gives its skill: halved at each level up the
@@ -44,6 +44,21 @@ pub struct Swing {
     pub cost: u32,
     /// The part of `cost` waited before it lands.
     pub wind_up: u32,
+}
+
+/// A flail's or three-section staff's recovery after a blow, per mille of
+/// another weapon's (the part of an attack after it lands): slower, for
+/// swinging round shields (owner, 2026-12-01; a first guess).
+pub const FLAIL_RECOVERY: u32 = 1200;
+
+/// An attack's cost with its recovery (all but the wind-up) slowed for a
+/// weapon that swings round shields.
+fn recovered(weapon: &Weapon, cost: u32) -> u32 {
+    if !weapon.rounds_shields() {
+        return cost;
+    }
+    let wind_up = wind_up(cost);
+    wind_up + (cost - wind_up) * FLAIL_RECOVERY / 1000
 }
 
 fn dual_skill() -> Option<SkillId> {
@@ -112,7 +127,7 @@ impl Fighter<'_> {
         Swing {
             weapon,
             off_hand,
-            cost,
+            cost: recovered(&weapon, cost),
             wind_up: wind_up(cost),
         }
     }
@@ -123,12 +138,11 @@ impl Fighter<'_> {
         power(self.attributes, leans(skill), self.total(skill))
     }
 
-    /// How good it is at defending, with what is in its main hand, and more
+    /// How good it is at defending against a blow by `by` from `sector`,
+    /// with what is in its main hand or a held shield (`block`), and more
     /// under an Illusion.
-    pub fn defence_power(&self) -> u64 {
-        let skill = self.wielded.main.defence_skill();
-        let power = power(self.attributes, leans(skill), self.total(skill));
-        power * self.guard.defence / 1000
+    pub fn defence_power(&self, sector: Sector, by: &Weapon) -> u64 {
+        self.block(sector, by).power * self.guard.defence / 1000
     }
 
     /// What its swing does to `defender`, with luck rolled from `rng`: where
@@ -141,6 +155,7 @@ impl Fighter<'_> {
         placed: Option<&Placed>,
         rng: &mut Rng,
     ) -> Hit {
+        let block = defender.block(sector_of(placed), &swing.weapon);
         let hand = match (swing.off_hand, self.dual_percent()) {
             (true, Some(dual)) => off_hand_share(dual),
             _ => 1000,
@@ -151,7 +166,7 @@ impl Fighter<'_> {
             luck: roll_blow(rng),
             hand,
             attack: self.attack_power(&swing.weapon),
-            defence: defender.defence_power(),
+            defence: block.power * defender.guard.defence / 1000,
         }
         .harm();
         let skill = swing.weapon.attack_skill(self.kind);
@@ -163,6 +178,7 @@ impl Fighter<'_> {
             struck: landing.struck,
             natural: landing.natural,
             hidden: landing.hidden,
+            shield: block.shield,
         }
     }
 
@@ -174,8 +190,12 @@ impl Fighter<'_> {
         weapon.into_iter().chain(dual).collect()
     }
 
-    /// The skill being attacked practises: defending with what is held.
-    pub fn practised_defending(&self) -> Option<SkillId> {
-        self.wielded.main.defence_skill()
+    /// The skill being attacked practises: defending with what is held, the
+    /// shield's leaf when its shield was what counted (`Hit::shield`).
+    pub fn practised_defending(&self, shield: bool) -> Option<SkillId> {
+        match self.wielded.shield {
+            Some(held) if shield => held.family.skill(),
+            _ => self.wielded.main.defence_skill(),
+        }
     }
 }

@@ -3,6 +3,7 @@
 //! `docs/context/abilities-skills.md`.
 
 mod aim;
+mod block;
 mod cost;
 mod critical;
 mod damage;
@@ -26,6 +27,7 @@ mod weapon_type;
 mod wielded;
 
 pub use aim::{BEST_MOST, aim, best_type, choose_place, choose_type};
+pub use block::{Block, ROUNDED_SHARE, SHIELD_SIDE, WEAPON_SIDE_SHARE, sector_of, shield_share};
 pub use cost::{
     ATTACK_WIND_UP, CANCEL_PENALTY, COST_PER_GRAM_MILLI, DUAL_SAVING, MEDIAN, SKILL_SAVING,
     UNARMED_COST, agility_quickens, attack_cost, skill_percent, weapon_cost, wind_up,
@@ -35,7 +37,7 @@ pub use damage::{
     Blow, EDGE, UNARMED_DAMAGE, blow, metal_factor, off_hand_share, past_defence, quality_factor,
     roll_blow, strength_hits, weapon_base,
 };
-pub use fighter::{Fighter, PRACTICE_PER_BLOW, Swing};
+pub use fighter::{FLAIL_RECOVERY, Fighter, PRACTICE_PER_BLOW, Swing};
 pub use guard::Guard;
 pub use held_shield::HeldShield;
 pub use hidden::{HIDDEN_LEAST_PERCENT, REVEALED_KEPT, Revealed, hidden_strike};
@@ -57,6 +59,8 @@ pub use wielded::Wielded;
 
 #[cfg(test)]
 mod aim_tests;
+#[cfg(test)]
+mod block_tests;
 #[cfg(test)]
 mod blunt_tests;
 #[cfg(test)]

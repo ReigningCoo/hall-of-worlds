@@ -1,6 +1,6 @@
 # Shields: plan
 
-The owner's plan for shields (2026-12-01), from the reviewed research (`research-shields.md`), in 9 PRs. PR 1 is built: `shared::shield` (`shared/shield.md`).
+The owner's plan for shields (2026-12-01), from the reviewed research (`research-shields.md`), in 9 PRs. PR 1 is built: `shared::shield` (`shared/shield.md`). PR 3 is built: blocking by facing (`shared: combat`'s `block.rs`).
 
 ## Context
 
@@ -88,7 +88,7 @@ Blunt weapons plan: its PR 2 changes `combat::Weapon` and the skill tree. Whiche
 - `cargo xtask wiki`: a page per family and named design, like weapons, with pictures.
 - Update `docs/context/client/item_art.md`.
 
-### PR 3: blocking by facing
+### PR 3: blocking by facing (built)
 
 - `Fighter::defence_power` takes the attacker's `Sector`:
   - with a shield held: front and the shield side use the higher of the weapon's Defence and the shield's leaf

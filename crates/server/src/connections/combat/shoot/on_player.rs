@@ -39,7 +39,7 @@ pub(super) fn shot_player(
     let harm = Points(hit.harm.milli().saturating_add(fire.milli()));
     // Less on Easy, more on Hard and Ironman.
     let harm = client.playing_on().harm_taken(harm);
-    let left = struck(client, world, (harm, hit.struck), kind, tick);
+    let left = struck(client, world, (harm, hit.struck, hit.shield), kind, tick);
     client.link.send(&ServerMessage::AbilityLanded {
         who: Some(mob),
         target: None,

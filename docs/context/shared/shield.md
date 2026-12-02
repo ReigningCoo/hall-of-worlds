@@ -1,6 +1,6 @@
 # shared: shield
 
-Shields as items (shields plan PR 1, `docs/context/shields.md`): bucklers, round shields, kite and heater shields and body shields, every one held in one hand (owner, 2026-12-01). What one is like, rolling one, what it is called, weighs, takes up in a grid, the Strength it asks and how much of a body it covers. Not blocking (PR 3), missiles (PR 4), the Defend ability (PR 5), slinging on the back (PR 6), bashing (PR 7), placing (PR 8) or mobs' shields (PR 9). Research: `docs/context/research-shields.md`.
+Shields as items (shields plan PR 1, `docs/context/shields.md`): bucklers, round shields, kite and heater shields and body shields, every one held in one hand (owner, 2026-12-01). What one is like, rolling one, what it is called, weighs, takes up in a grid, the Strength it asks and how much of a body it covers. Blocking by facing is `shared::combat`'s (`block.rs`, PR 3). Not missiles (PR 4), the Defend ability (PR 5), slinging on the back (PR 6), bashing (PR 7), placing (PR 8) or mobs' shields (PR 9). Research: `docs/context/research-shields.md`.
 
 ## Files
 

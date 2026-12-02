@@ -117,6 +117,13 @@ impl Weapon {
         self.family.is_some_and(WeaponType::is_blade)
     }
 
+    /// Whether it swings round a shield's block: flails and three-section
+    /// staves (the Flail family), for a quarter of the shield's Defence lost
+    /// and a slower recovery (`block.rs`, owner 2026-12-01).
+    pub fn rounds_shields(&self) -> bool {
+        self.family == Some(WeaponType::Blunt(crate::blunt::Family::Flail))
+    }
+
     /// The skill attacking with it practises and is checked by: its own node or
     /// its type's, or fighting unarmed as this kind of creature.
     pub fn attack_skill(&self, kind: CreatureKind) -> Option<SkillId> {

@@ -231,7 +231,7 @@ fn a_fighter_swings_and_practises_its_own_skills() {
         vec![SkillId::find("combat/melee/unarmed/human").unwrap()]
     );
     assert_eq!(
-        unarmed.practised_defending(),
+        unarmed.practised_defending(false),
         SkillId::find("combat/melee/defence/unarmed")
     );
     // Two hands: turns, the off hand with dual wielding practised too.
