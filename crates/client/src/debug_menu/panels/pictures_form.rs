@@ -101,6 +101,8 @@ pub(super) enum Shown {
     Fruit(super::fruit::FruitShown),
     /// The `n`th vegetable in the table, whole or a slice, in a variant.
     Vegetable(super::vegetables::VegetableShown),
+    /// A woodworking tool, or a plank by its cut.
+    Woodwork(super::woodwork::WoodShown),
 }
 
 impl Shown {
@@ -163,6 +165,7 @@ impl Shown {
             Self::Coin(metal) => Some(Look::Coin(metal)),
             Self::Fruit(shown) => shown.look(),
             Self::Vegetable(shown) => shown.look(),
+            Self::Woodwork(shown) => Some(shown.look()),
         }
     }
 }

@@ -21,6 +21,7 @@ mod sets;
 mod under;
 mod vegetables;
 mod waist;
+mod woodwork;
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod alignment;

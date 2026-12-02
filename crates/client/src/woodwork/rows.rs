@@ -189,6 +189,7 @@ fn draw_steps(
             let mut look = tool_look(station.tool, tool_icons, ToolEdge::of(quality), tip);
             if dragged {
                 look.icon = Handle::default();
+                look.item = None;
             }
             spawn_step(column, (look, 1), false, marks, |inside| {
                 spawn_running(inside, FORM, at)
