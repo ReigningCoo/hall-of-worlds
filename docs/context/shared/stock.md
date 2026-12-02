@@ -14,7 +14,7 @@ Stock: the in-between materials crafts work from (crafting foundations PR 1, own
 ## Public API
 
 - `Stock`: one per `ItemKind` (`Ingot`, `Leather`, `Cloth`, `Thread`, `Plank`). Materials: every metal; Leather, Suede, Rawhide, BuffLeather, Fur; the fibres Linen, Hemp, Ramie, Cotton, Wool, Silk, Haircloth (cloth also Felt); every wood (`material::WOODS`). Usual pieces 1 kg, 1.5 kg, 1 kg, 100 g, 3 kg; most 10 kg (thread 1 kg, planks 20 kg). Cells grow with grams (planks long: 2 to 8 cells, then two rows).
-- `StockForm { stock, material, source, weave, grams }` (`ItemForm::Stock`): `source` is leather's animal by key (`livestock::Carcass::of_key`), `weave` cloth's (`clothing::Weave`). `name()`: "Iron Ingot", "Cow Suede" (the animal from its hide's cured name), "Silk Velvet Cloth", "Wool Thread", "Oak Plank". `shape()`.
+- `StockForm { stock, material, source, weave, grams, wood }` (`ItemForm::Stock`): `source` is leather's animal by key (`livestock::Carcass::of_key`), `weave` cloth's (`clothing::Weave`), `wood` a plank's cut and green day (`woodwork::WoodCut`, woodwork plan PR 2; none for shop planks and older saves: seasoned Boards). `name()`: "Iron Ingot", "Cow Suede" (the animal from its hide's cured name), "Silk Velvet Cloth", "Wool Thread", "Oak Plank" (a Board), "Yew Stave", "Ash Billet", "Ash Shaft". `shape()`.
 - `new_item(form, quality, id, made_at)`; `Item::stock()`.
 - `joins(piece, adding)`: whether two pieces become one: both alone, alike but for grams (`Item::looks_like`, which ignores stock's grams), together within `most_grams` and in the same cells as `piece` (so the joined piece still fits where it lies). `StackLimits::room` answers 1 or 0 by it and `Item::put_on` adds the grams; `StackLimits::most_of` is 1, so Give Item makes separate pieces.
 - `take_grams(piece, grams, id)`: a new piece of `grams` cut off, the rest left; `None` for all of it or none.
@@ -23,7 +23,7 @@ Stock: the in-between materials crafts work from (crafting foundations PR 1, own
 
 ## Depends on
 
-- `item` (`Item`, `ItemKind`, `Shape`, `Quality`), `item_form` (`ItemForm`, `Refused`), `material`, `clothing` (`Weave`), `livestock` (`Carcass`, `Livestock`, `Hunted`, `Cure`), `rng`, `id`, `serde`.
+- `item` (`Item`, `ItemKind`, `Shape`, `Quality`), `item_form` (`ItemForm`, `Refused`), `material`, `clothing` (`Weave`), `livestock` (`Carcass`, `Livestock`, `Hunted`, `Cure`), `woodwork` (`WoodCut`), `rng`, `id`, `serde`.
 
 ## Used by
 

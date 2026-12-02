@@ -35,7 +35,10 @@ fn table() -> String {
         if from.is_empty() {
             continue;
         }
-        let log = LogForm { wood };
+        let log = LogForm {
+            wood,
+            green_day: None,
+        };
         let name = wood.name();
         let (picture, weight, kindling) = match only_kindling(wood) {
             true => (

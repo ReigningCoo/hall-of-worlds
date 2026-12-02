@@ -57,7 +57,8 @@ impl CaskForm {
     }
 
     /// Lets `secs` pass, a sealed drink ageing `ageing_percent`% as fast
-    /// (racks: `cask_rack::RACK_AGEING_PERCENT`); fermenting and an opened
+    /// (racks: `cask_rack::RACK_AGEING_PERCENT`), and faster again in a
+    /// toasted cask (`Toast::ageing_percent`); fermenting and an opened
     /// drink's clock to vinegar go at the usual pace.
     pub fn pass_ageing(&mut self, secs: u64, ageing_percent: u64) -> CaskSettled {
         let mut settled = CaskSettled::default();
@@ -74,7 +75,8 @@ impl CaskForm {
         }
         match self.liquid.clone() {
             Some(Liquid::Drink(drink)) if !self.opened => {
-                let secs = secs.saturating_mul(ageing_percent) / 100;
+                let percent = ageing_percent * self.toast.ageing_percent() / 100;
+                let secs = secs.saturating_mul(percent) / 100;
                 self.age(*drink, secs, &mut settled)
             }
             Some(Liquid::Drink(drink)) => self.sour(*drink, secs, &mut settled),

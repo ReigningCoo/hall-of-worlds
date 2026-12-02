@@ -1,11 +1,12 @@
 //! Reading a `CaskForm` back: messages (postcard) carry exactly what is
 //! written; saves (RON) may be from before millilitres and opening
-//! (2026-11-18), with whole `litres` and no `opened`: those load sealed.
+//! (2026-11-18), with whole `litres` and no `opened`: those load sealed;
+//! saves from before toasting (2026-12-02) load untoasted.
 
 use serde::{Deserialize, Deserializer};
 
 use super::CaskForm;
-use crate::cask::{CaskSize, CaskTime};
+use crate::cask::{CaskSize, CaskTime, Toast};
 use crate::material::Material;
 use crate::potion::Liquid;
 
@@ -17,6 +18,7 @@ impl<'de> Deserialize<'de> for CaskForm {
             return Ok(CaskForm {
                 opened: wire.opened,
                 time: wire.time,
+                toast: wire.toast,
                 ..cask
             });
         }
@@ -29,6 +31,7 @@ impl<'de> Deserialize<'de> for CaskForm {
         Ok(CaskForm {
             opened: saved.opened,
             time: saved.time,
+            toast: saved.toast,
             ..cask
         })
     }
@@ -44,6 +47,7 @@ struct Wire {
     ml: u32,
     opened: bool,
     time: Box<CaskTime>,
+    toast: Toast,
 }
 
 /// What `ml` reads as when a save has only `litres`.
@@ -69,4 +73,6 @@ struct Saved {
     opened: bool,
     #[serde(default)]
     time: Box<CaskTime>,
+    #[serde(default)]
+    toast: Toast,
 }

@@ -1,0 +1,132 @@
+//! What Woodwork makes from a draft, for now only things wholly of wood
+//! (woodwork plan PR 2; items needing metal parts wait for Smithing, PR 9;
+//! furniture for PR 6; blunt weapons and shields for PRs 7 and 8): which
+//! blanks go in the input boxes, the tools it needs, and what suits it.
+//! Claude's first guesses, to tune by playing.
+
+use super::{Blank, Tool};
+use crate::item::ItemKind;
+use crate::material::Material;
+
+/// One thing Woodwork makes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Product {
+    pub kind: ItemKind,
+    /// The blank each input box takes, in order (more than one only with a
+    /// Mallet to join them).
+    pub parts: &'static [Blank],
+    /// The tools its row must have, in any order; more add steps.
+    pub tools: &'static [Tool],
+    /// Its staves or rim are steam-bent: the Mallet's step at a fire.
+    pub bends: bool,
+    /// Worse made from green wood (owner: joinery, casks and bows).
+    pub wants_seasoned: bool,
+    /// How many one process makes (ammunition and darts by the dozen).
+    pub batch: u32,
+}
+
+const fn product(kind: ItemKind, parts: &'static [Blank], tools: &'static [Tool]) -> Product {
+    Product {
+        kind,
+        parts,
+        tools,
+        bends: false,
+        wants_seasoned: false,
+        batch: 1,
+    }
+}
+
+const fn seasoned(product: Product) -> Product {
+    Product {
+        wants_seasoned: true,
+        ..product
+    }
+}
+
+const fn bent(product: Product) -> Product {
+    Product {
+        bends: true,
+        ..seasoned(product)
+    }
+}
+
+const fn dozen(product: Product) -> Product {
+    Product {
+        batch: 12,
+        ..product
+    }
+}
+
+use Blank::{Billet, Board, Shaft, Stave};
+use ItemKind as K;
+use Tool::{Axe, Chisel, Drawknife, Lathe, Mallet, Saw};
+
+/// Every product, in the order the panel lists them.
+pub const PRODUCTS: [Product; 17] = [
+    // Self bows; horn-and-sinew ones are wood at the core.
+    seasoned(product(K::Bow, &[Stave], &[Axe, Drawknife])),
+    // A wooden prod joined to a wooden stock.
+    seasoned(product(
+        K::Crossbow,
+        &[Stave, Board],
+        &[Drawknife, Chisel, Mallet],
+    )),
+    // Shafts with Blunt and Fire heads; the Chisel shapes the head.
+    dozen(product(K::Arrow, &[Shaft], &[Drawknife, Chisel])),
+    dozen(product(K::CrossbowBolt, &[Shaft], &[Drawknife, Chisel])),
+    dozen(product(K::BlowgunDart, &[Shaft], &[Drawknife])),
+    dozen(product(K::SpearThrowerDart, &[Shaft], &[Drawknife])),
+    // Bored through with the Chisel.
+    product(K::Blowgun, &[Billet], &[Drawknife, Chisel]),
+    product(K::Boomerang, &[Board], &[Saw, Drawknife]),
+    product(K::SpearThrower, &[Board], &[Saw, Chisel]),
+    seasoned(product(
+        K::BoltCase,
+        &[Board, Board],
+        &[Saw, Chisel, Mallet],
+    )),
+    // Wooden hoops: staves bent over a fire, perhaps toasted.
+    bent(product(K::Cask, &[Stave, Stave], &[Drawknife, Mallet])),
+    product(K::Tap, &[Billet], &[Lathe, Chisel]),
+    product(K::Bowl, &[Billet], &[Lathe]),
+    bent(product(K::Sieve, &[Board], &[Drawknife, Mallet])),
+    seasoned(product(
+        K::OilPress,
+        &[Board, Billet],
+        &[Saw, Lathe, Mallet],
+    )),
+    seasoned(product(K::SmallBox, &[Board], &[Saw, Chisel, Mallet])),
+    product(K::Clogs, &[Billet], &[Axe, Chisel]),
+];
+
+impl Product {
+    /// The product of that kind, if Woodwork makes it.
+    pub fn of(kind: ItemKind) -> Option<&'static Product> {
+        PRODUCTS.iter().find(|product| product.kind == kind)
+    }
+
+    /// Better from riven wood (owner: bows, hafts, shafts and casks): those
+    /// made from Staves or Shafts.
+    pub fn wants_riven(&self) -> bool {
+        (self.parts.iter()).any(|&part| matches!(part, Stave | Shaft))
+    }
+
+    /// The material it is made of from `wood`: the wood itself, but clogs
+    /// carved whole are of plain Wood (footwear's material, its uppers'
+    /// choices).
+    pub fn made_of(&self, wood: Material) -> Material {
+        match self.kind {
+            K::Clogs => Material::Wood,
+            _ => wood,
+        }
+    }
+
+    /// Ammunition or darts whose points a fire hardens (the Mallet's step at
+    /// a fire).
+    pub fn hardens(&self) -> bool {
+        matches!(
+            self.kind,
+            K::Arrow | K::CrossbowBolt | K::BlowgunDart | K::SpearThrowerDart
+        )
+    }
+}

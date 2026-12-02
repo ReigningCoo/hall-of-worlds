@@ -48,6 +48,7 @@ pub fn dev_stock(stock: Stock, asked: Option<Material>, seed: Seed) -> Result<St
         source,
         weave,
         grams: stock.usual_grams(),
+        wood: None,
     })
 }
 
