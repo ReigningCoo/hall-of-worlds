@@ -40,6 +40,8 @@ const RUN_TIME_DATA: &[(&str, &[&str])] = &[
             "docs/assets/weapons",
             "docs/blunt-weapons",
             "docs/assets/blunt-weapons",
+            "docs/shields",
+            "docs/assets/shields",
             "docs/ranged-weapons",
             "docs/assets/ranged-weapons",
             "crates/client/assets/fonts/HallOfWorldsTitle.ttf",

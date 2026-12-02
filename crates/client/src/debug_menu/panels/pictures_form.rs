@@ -70,6 +70,8 @@ pub(super) enum Shown {
     Blade(Family, u128),
     /// A blunt weapon of this family, likewise.
     Blunt(shared::blunt::Family, u128),
+    /// A shield of this family, rolled from this number.
+    Shield(shared::shield::Family, u128),
     /// A kind's bare body, at its usual height beside a person.
     Body(CreatureKind),
     /// One of `BEASTS` drawn before it is a kind, filling its picture.
@@ -129,6 +131,14 @@ impl Shown {
                 blunt.quality = Some(quality);
                 give_form(&mut blunt, Some(Size::Medium), &mut || Id::for_test(0));
                 look_of(&blunt)
+            }
+            Self::Shield(family, seed) => {
+                let mut rng = shared::rng::Seed::new(seed as u64).rng();
+                let form = shared::shield::roll_shield(&mut rng, family, Size::Medium, None)?;
+                let mut shield = Item::new(Id::for_test(seed), shared::item::ItemKind::Shield);
+                shield.quality = Some(quality);
+                shield.form = Some(shared::item_form::ItemForm::Shield(Box::new(form)));
+                look_of(&shield)
             }
             Self::Body(kind) => Some(Look::Body {
                 layout: Box::new(Layout::of(kind)?),

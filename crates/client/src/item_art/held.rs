@@ -19,6 +19,9 @@ pub(super) enum Hold {
     Upright,
     /// Hanging from the hand, its face to the side.
     Hanging,
+    /// A shield on the off arm: its face forwards, its top up, a little in
+    /// front of the hand and never through the ground.
+    Shield,
 }
 
 /// A held thing's model in millimetres, point (or top) along +y: its pieces,
@@ -35,7 +38,7 @@ pub(super) struct Held {
 pub(super) fn is_held(look: &Look) -> bool {
     matches!(
         look,
-        Look::Blade { .. } | Look::Blunt { .. } | Look::Ranged { .. }
+        Look::Blade { .. } | Look::Blunt { .. } | Look::Ranged { .. } | Look::Shield { .. }
     )
 }
 
@@ -44,6 +47,7 @@ pub(super) fn held_of(look: &Look) -> Option<Held> {
         Look::Blade { blade, quality } => Some(super::blade::held(blade, *quality)),
         Look::Blunt { blunt, quality } => Some(super::blunt::held(blunt, *quality)),
         Look::Ranged { ranged, quality } => Some(super::ranged::held(ranged, *quality)),
+        Look::Shield { shield, quality } => Some(super::shield::held(shield, *quality)),
         _ => None,
     }
 }
@@ -56,6 +60,7 @@ fn axes(hold: Hold) -> (Vec3, Vec3) {
             Vec3::new(0.0, -0.45, 1.0).normalize(),
         ),
         Hold::Upright | Hold::Hanging => (Vec3::Z, Vec3::Y),
+        Hold::Shield => (Vec3::X, Vec3::Y),
     }
 }
 
@@ -93,18 +98,47 @@ pub(super) fn held_pieces(layout: &Layout, worn: &[Look]) -> Coloured {
         let beside = match held.hold {
             Hold::Forward => Vec3::ZERO,
             Hold::Upright | Hold::Hanging => outwards * 30.0,
+            Hold::Shield => outwards * 30.0 + Vec3::Z * 40.0,
         };
         let place = |point: Vec3| {
             let from = point - held.grip;
             middle + beside + across * from.x + along * from.y + depth * from.z
         };
-        for (triangles, material) in held.pieces {
-            let moved = triangles.into_iter().map(|t| t.map(place)).collect();
-            pieces.push((moved, material));
+        let mut moved: Coloured = (held.pieces.into_iter())
+            .map(|(triangles, material)| {
+                (
+                    triangles.into_iter().map(|t| t.map(place)).collect(),
+                    material,
+                )
+            })
+            .collect();
+        if held.hold == Hold::Shield {
+            off_the_ground(&mut moved);
         }
+        pieces.extend(moved);
     }
     pieces
 }
+
+/// Raises what is held clear of the ground (y = 0), as a long shield in a
+/// hanging hand would reach into it.
+fn off_the_ground(pieces: &mut Coloured) {
+    let lowest = (pieces
+        .iter()
+        .flat_map(|(triangles, _)| triangles.iter().flatten()))
+    .map(|point| point.y)
+    .fold(f32::MAX, f32::min);
+    let rise = (CLEAR_OF_THE_GROUND - lowest).max(0.0);
+    for point in pieces
+        .iter_mut()
+        .flat_map(|(triangles, _)| triangles.iter_mut().flatten())
+    {
+        point.y += rise;
+    }
+}
+
+/// How far above the ground a held shield's lowest point is kept, in mm.
+const CLEAR_OF_THE_GROUND: f32 = 30.0;
 
 #[cfg(test)]
 mod tests;

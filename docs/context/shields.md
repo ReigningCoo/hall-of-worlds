@@ -1,6 +1,6 @@
 # Shields: plan
 
-The owner's plan for shields (2026-12-01), from the reviewed research (`research-shields.md`), in 9 PRs. PR 1 is built: `shared::shield` (`shared/shield.md`). PR 3 is built: blocking by facing (`shared: combat`'s `block.rs`).
+The owner's plan for shields (2026-12-01), from the reviewed research (`research-shields.md`), in 9 PRs. PR 1 is built: `shared::shield` (`shared/shield.md`). PR 2 is built: models, pictures and wiki pages (`client: item_art`'s `shield/`, `xtask wiki`'s `shield_*.rs`, `docs/shields/`). PR 3 is built: blocking by facing (`shared: combat`'s `block.rs`).
 
 ## Context
 
@@ -81,12 +81,13 @@ Blunt weapons plan: its PR 2 changes `combat::Weapon` and the skill tree. Whiche
   - `docs/shields.md` hand-written overview, with a row in CLAUDE.md's user documentation table
 - Tests: every design rolls within its grid; weights against the research's museum figures (targe, rotella, dhal, buckler, pavise within ±25%); holding rules.
 
-### PR 2: models, pictures and wiki pages
+### PR 2: models, pictures and wiki pages (built)
 
 - `client: item_art`'s `shield/`: outlines by shape, profile (flat, dished, curved, ridged), boss, rim, staff and strips, prongs, horns, lantern. Paint and heraldry on the face. Black outlines.
 - Held on the off arm in `held.rs`. Drawn on the back for PR 6, and lying or standing on the ground for PR 8.
 - `cargo xtask wiki`: a page per family and named design, like weapons, with pictures.
 - Update `docs/context/client/item_art.md`.
+- As built: the Shields page moved to `docs/shields/index.md` (still written by hand), with a generated page per family (`bucklers/`, `round-shields/`, `kite-shields/`, `tower-shields/`) and per design, pictures in `docs/assets/shields/`. The back and ground poses are `item_art`'s `shield/pose.rs`, tested but not drawn until PRs 6 and 8.
 
 ### PR 3: blocking by facing (built)
 
