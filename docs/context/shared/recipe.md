@@ -5,7 +5,7 @@ Recipes (plan: `docs/context/recipes.md`): recipe scrolls as items, and each cha
 ## Files
 
 - `crates/shared/src/recipe.rs`: the module list and re-exports. Tests in `recipe/tests.rs`.
-- `recipe/craft.rs`: `Craft` (Cooking, Alchemy; `name`).
+- `recipe/craft.rs`: `Craft` (Cooking, Alchemy; `name`; `takes_drafts`: every craft but those two, so the item crafts added later do).
 - `recipe/form.rs`: `RecipeForm`, `RECIPE_GRAMS`, `new_item`, `dev_recipe`, `Item::recipe`.
 - `recipe/book.rs`: `RecipeBook`, `Entry`, `Own`, `Refused`, `Removed`, `MOST_OWN`.
 - `recipe/write.rs`: `RecipeBook::write`, `write_draft`, `fitting_name`, `MOST_NAME_CHARS`. Drafts' tests in `recipe/draft_tests.rs`.

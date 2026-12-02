@@ -125,3 +125,22 @@ fn a_formula_the_rules_allow_is_written_under_its_name() {
     assert!(matches!(book[0],
         Entry::Own(shared::recipe::Own::Alchemy { name, .. }) if name == "Circled dust"));
 }
+
+#[test]
+fn drafts_are_refused_for_crafts_keeping_none() {
+    use shared::craft::Draft;
+    use shared::recipe::Craft;
+    let mut test = TestClient::new();
+    test.enter_a_castle();
+    let draft = Draft::new(ItemKind::Longsword, None, Default::default());
+    let ask = |craft| RecipeAsk::WriteDraft {
+        craft,
+        draft,
+        name: "Plain sword".to_owned(),
+    };
+    test.send(&[
+        ClientMessage::Recipe(ask(Craft::Cooking)),
+        ClientMessage::Recipe(ask(Craft::Alchemy)),
+    ]);
+    assert_eq!(test.client.sheet.book.iter().count(), 0);
+}

@@ -40,7 +40,6 @@ mod generate_form;
 mod give;
 mod give_form;
 mod give_herb;
-mod give_option;
 mod give_options;
 mod give_preview;
 mod give_systems;
@@ -68,6 +67,8 @@ mod vitals;
 mod world_rate;
 mod world_time;
 
+pub(super) use crate::craft_panel::OptionValue;
+use crate::craft_panel::{FIELDS, any, ui_name};
 pub(super) use alignment::add_alignment_panel;
 pub(super) use bind::bind_panels;
 pub(super) use change_creature::{ChosenChange, press_creature_buttons, update_creature_buttons};
@@ -91,8 +92,6 @@ pub(super) use give_form::{
     GivePreview, GiveRandomSeed, GiveSeed, SetChoice,
 };
 pub(super) use give_herb::{GiveHerb, choose_give_herb, fill_give_herb};
-pub(super) use give_option::OptionValue;
-use give_option::{FIELDS, any, ui_name};
 pub(super) use give_options::{choose_give_option, fill_give_options};
 pub(super) use give_preview::show_give_preview;
 pub(super) use give_systems::{

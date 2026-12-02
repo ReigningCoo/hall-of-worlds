@@ -1,12 +1,13 @@
 //! Reading recipe scrolls into the recipe book and taking recipes out
 //! (`shared::recipe`, recipes plan PR 3), marking favourites, and writing
-//! alchemy formulas in.
+//! alchemy formulas and drafts in.
 
 use serde::{Deserialize, Serialize};
 
 use crate::alchemy::Formula;
+use crate::craft::Draft;
 use crate::id::Id;
-use crate::recipe::Entry;
+use crate::recipe::{Craft, Entry};
 
 /// A client asking about its recipe book, in turn with its steps. Answered
 /// with `Inventory` and `Sheet` (the book is on it), whether or not it could
@@ -27,4 +28,13 @@ pub enum RecipeAsk {
     /// rules accept (`Formula::check`), whether or not it was ever made,
     /// under a name `recipe::fitting_name` allows.
     Write { formula: Formula, name: String },
+    /// Write this draft into the book for `craft` under `name`
+    /// (`RecipeBook::write_draft`, crafting foundations PR 3): any craft
+    /// that takes drafts (`Craft::takes_drafts`), any draft that fits its
+    /// kind (`Draft::fits`), under a name `recipe::fitting_name` allows.
+    WriteDraft {
+        craft: Craft,
+        draft: Draft,
+        name: String,
+    },
 }

@@ -1,5 +1,7 @@
 use crate::dom::Template;
-use crate::{craft_book, craft_name_box, craft_run_buttons, craft_side, craft_tabs, html};
+use crate::{
+    craft_book, craft_designs, craft_name_box, craft_run_buttons, craft_side, craft_tabs, html,
+};
 
 static PANEL: Template = html!(
     "craft_panel.sample",
@@ -36,11 +38,17 @@ static BOOK: Template = html!(
     )
 );
 
+static DESIGNS: Template = html!(
+    "craft_panel.designs",
+    craft_designs!("sample_plans", "Words.", "Empty.", "Use")
+);
+
 #[test]
 fn the_shared_pieces_are_good_markup() {
     PANEL.assert_good();
     ONE_TAB.assert_good();
     BOOK.assert_good();
+    DESIGNS.assert_good();
 }
 
 #[test]

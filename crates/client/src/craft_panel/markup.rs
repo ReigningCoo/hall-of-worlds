@@ -81,10 +81,15 @@ macro_rules! craft_run_buttons {
 #[macro_export]
 macro_rules! craft_book {
     ($form:literal, $words:literal, $empty:literal, $removing:literal, $picture:literal, $load:literal $(, $open:literal)?) => {
+        $crate::craft_book!(@top "", "", $form, $words, $empty, $removing, $picture, $load $(, $open)?)
+    };
+    (@top $top:expr, $sized:literal, $form:literal, $words:literal, $empty:literal, $removing:literal, $picture:literal, $load:literal $(, $open:literal)?) => {
         concat!(
             r#"<form id=""#,
             $form,
-            r#""><div><p class="faint" width="560">"#,
+            r#""><div>"#,
+            $top,
+            r#"<p class="faint" width="560">"#,
             $words,
             r#"</p><p id="book_empty" class="faint" hidden>"#,
             $empty,
@@ -94,12 +99,51 @@ macro_rules! craft_book {
             r#"" depth="1" hidden><p id="question" class="medium" width="360"/><footer><button id="really_remove" class="danger">Remove</button><button id="keep">Keep</button></footer></dialog>"#,
             r#"<template id="book_row"><tr><td><object id="picture" type=""#,
             $picture,
-            r#""/></td><td fills><p id="name"/><p id="hand" class="hand" hidden/><p id="about" class="faint"/><p id="warning" class="warning" hidden/></td>"#,
+            r#"""#,
+            $sized,
+            r#"/></td><td fills><p id="name"/><p id="hand" class="hand" hidden/><p id="about" class="faint"/><p id="warning" class="warning" hidden/></td>"#,
             r#"<td><button id="favourite" class="small" title="Favourite"><img src="icon:delapouite/round-star"/></button></td>"#,
             $(r#"<td><button id="open">"#, $open, r#"</button></td>"#,)?
             r#"<td><button id="load" class="main">"#,
             $load,
             r#"</button></td><td><button id="remove">Remove</button></td></tr></template></form>"#
         )
+    };
+}
+
+/// Writing a draft (crafting foundations PR 3, `draft_writer.rs`): the kind
+/// (`draft_kind`), its size (`draft_size`), a dropdown for each option
+/// (`draft_<option>`, hidden until the kind takes it), the Name box and
+/// Write (`write`).
+#[macro_export]
+macro_rules! craft_draft_writer {
+    () => {
+        concat!(
+            r#"<div id="draft_writer"><p class="medium">Write a draft</p>"#,
+            r#"<span nowrap valign="middle"><select id="draft_kind" width="220" searchable><option>Kind</option></select>"#,
+            r#"<select id="draft_size" width="170" hidden><option>Whoever wears it</option></select></span>"#,
+            r#"<div width="560"><select id="draft_ammo" width="170" hidden><option>Any</option></select><select id="draft_cask_size" width="170" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_vessel" width="170" hidden><option>Any</option></select><select id="draft_style" width="170" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_construction" width="170" hidden><option>Any</option></select><select id="draft_material" width="170" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_finish" width="170" hidden><option>Any</option></select><select id="draft_dye" width="170" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_settings" width="170" hidden><option>Any</option></select><select id="draft_gem_material" width="170" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_gem_cut" width="170" hidden><option>Any</option></select><select id="draft_limits" width="170" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_liquid" width="170" hidden><option>Any</option></select><select id="draft_effects" width="170" hidden><option>Any</option></select></div>"#,
+            r#"<span nowrap valign="middle">"#,
+            $crate::craft_name_box!(),
+            r#"<button id="write" class="main">Write</button></span><hr/></div>"#
+        )
+    };
+}
+
+/// A designs tab (crafting foundations PR 3): `craft_book!` with the draft
+/// writer on top, its words given by each craft (owner: each names its
+/// page fittingly, as Cooking's "Recipes"): a word on it, "empty" words,
+/// the load button's (Use). Its pictures are items, fitted in 64 pixels
+/// (a longsword's is 8 cells long).
+#[macro_export]
+macro_rules! craft_designs {
+    ($form:literal, $words:literal, $empty:literal, $load:literal) => {
+        $crate::craft_book!(@top $crate::craft_draft_writer!(), r#" width="64" height="64""#, $form, $words, $empty, "Remove draft", "item", $load)
     };
 }
