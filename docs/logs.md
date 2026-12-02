@@ -1,6 +1,6 @@
 ---
 title: Logs and kindling
-nav_order: 16
+nav_order: 17
 parent: Items
 grand_parent: Gameplay
 ---

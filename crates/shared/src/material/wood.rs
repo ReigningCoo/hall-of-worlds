@@ -30,7 +30,7 @@ use Material::*;
 /// Pine stays 5, under Scots pine's 5.5 (default too); fig is 5, its 500 to
 /// 600 kg/m³ rounded as pine's (owner, 2026-11-19). Banana, papaya and
 /// saguaro are fibre, pith and ribs rather than true wood, for their kindling.
-pub const WOODS: [Wood; 65] = [
+pub const WOODS: [Wood; 66] = [
     wood(Acacia, "Acacia", 8, [190, 160, 70]),
     wood(Alder, "Alder", 5, [200, 140, 100]),
     wood(Apple, "Apple", 8, [175, 115, 85]),
@@ -83,6 +83,8 @@ pub const WOODS: [Wood; 65] = [
     wood(Pine, "Pine", 5, [196, 150, 105]),
     wood(Pistachio, "Pistachio", 9, [170, 140, 90]),
     wood(Plum, "Plum", 8, [180, 110, 80]),
+    // For shields (shields plan), not yet a tree of the wild.
+    wood(Poplar, "Poplar", 4, [230, 222, 195]),
     wood(RedCedar, "Red Cedar", 4, [165, 95, 65]),
     wood(Saguaro, "Saguaro", 4, [175, 145, 100]),
     wood(Sandalwood, "Sandalwood", 9, [210, 160, 130]),

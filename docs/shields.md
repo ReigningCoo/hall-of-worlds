@@ -1,0 +1,66 @@
+---
+title: Shields
+nav_order: 13
+parent: Items
+grand_parent: Gameplay
+---
+
+# Shields
+
+A shield is held in one hand. It fills that hand: you can hold one weapon in your other hand, but not a weapon that needs both hands, a second weapon or a second shield. A shield is never a weapon itself. Armoursmiths sell them. Back to [Items](items).
+
+Shields come in four kinds, each trained by its own part of the Defence skill: Buckler, Round Shield, Kite Shield and Tower Shield. Blocking with them, stopping arrows and the rest are still to come.
+
+No two shields are quite alike: each is made at its own size, in its own way and of its own materials, and painted in its own colours. A shield that matches a kind from history takes that kind's name, such as a Targe or a Pavise. One made larger or smaller than usual is called by the plain name of its kind (Round Shield, Kite Shield).
+
+## Kinds
+
+| Kind | What it is | Size | Named kinds |
+| ---- | ---------- | ---- | ----------- |
+| Buckler | A small shield held in the fist at arm's length, moving with your sword hand | 20 to 45 cm across | Buckler, Targhetta (square), Dhal (hide), Peurise Teumaga (bronze or brass), Peurise Awe (rattan), Lantern Shield (with a lantern and a spike), Madu (two horns joined), Hook Shield (iron, with hooks) |
+| Round Shield | A round shield, or an oval, crescent or notched one about as long as wide | 45 cm to 1.1 m | Round Shield, Viking Shield, Targe, Rotella, Aspis, Clipeus, Parma, Chīmalli, Taming, Rattan Shield, Yetholm Shield, Oval Shield, Boeotian Shield (notched), Figure-of-eight Shield, Adarga (two overlapping ovals), Pelta (a crescent) |
+| Kite Shield | A shield pointed at the bottom, with straps for the forearm or a hand strap | 50 cm to 1.3 m tall | Kite Shield, Flat-topped Kite Shield, Heater Shield, Bouche (with a notch for a lance), Hungarian Shield (its top sweeping up into a wing) |
+| Tower Shield | A body shield: curved, long, long and narrow, or standing | 55 cm to 1.5 m tall | Scutum (curved), Oval Scutum, Thyreos, Isihlangu (hide on a staff), Umbumbuluzo, Kalasag (with prongs), Klebit (six-sided), Baluse, Kurabit, Kanta, Salawaku (waisted), Qauata, Roromaraugi, Pavise, Hand Pavise |
+
+## How they are made
+
+| Make | What it is | Weight for its size |
+| ---- | ---------- | ------------------- |
+| Planks | Soft wood planks butted edge to edge | Light |
+| Laminated | Thin layers of wood glued crosswise | Middling |
+| Carved | One piece of wood, or horn | Middling to heavy |
+| Wicker | A wicker frame covered in hide | Light |
+| Rattan | Coiled or woven rattan or cane | Light |
+| Rawhide on a staff | One pounded hide on a stick down the back | Light |
+| Layered hide | Layers of hide sewn and glued | Middling |
+| Leather over wood | Thick board under leather | Heavy |
+| Metal over wood | Wood under a thin bronze skin | Heavy |
+| Metal | All steel, iron, bronze or brass; never more than 65 cm | Heavy |
+| Sheet metal | A thin hammered sheet of bronze or brass | Light |
+
+The face may be covered with rawhide, leather, canvas, parchment, gesso and paint, a bronze skin or feathers, and its edge bound with rawhide, leather, iron, bronze or rattan. Many have a boss, a metal bowl over the hand in the middle; kites, heaters and pavises never do. Some have extras: spikes, a point, prongs, a lantern, horns or a staff. A few, such as the Clipeus, have a hollow behind that holds darts.
+
+## Looks
+
+Shields are mostly painted: one colour, halves, quarters, a cross or a sun wheel. Kites, heaters and pavises often carry a coat of arms. Others are left bare, studded with nails, embossed, lacquered, or striped with hide.
+
+## Materials
+
+The woods are linden, fir, poplar, alder, spruce and willow for planks and layers, and ash, oak or ebony for some carved shields. Hide shields are rawhide or hardened leather, rattan ones rattan or bamboo, and metal ones steel, iron, bronze or brass.
+
+## Weights
+
+Typical weights for an ordinary-sized shield (size and material change them):
+
+| Shield | Weight |
+| ------ | ------ |
+| Buckler | about 1.5 to 2 kg |
+| Targe | about 2.5 kg |
+| Round Shield (about 90 cm) | about 4 kg |
+| Rotella | about 4 kg |
+| Kite Shield | about 4 kg |
+| Heater Shield | about 3.5 kg |
+| Scutum | about 8 kg |
+| Pavise | about 6 kg |
+
+A heavier shield asks for more Strength: below what it asks, it works less well.

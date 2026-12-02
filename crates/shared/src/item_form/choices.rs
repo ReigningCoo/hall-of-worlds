@@ -120,6 +120,11 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
             materials: crate::ranged::main_materials(family),
             ..Choices::default()
         },
+        // What any shield's face is made of (`shared::shield`).
+        ItemKind::Shield => Choices {
+            materials: crate::shield::main_materials(),
+            ..Choices::default()
+        },
         _ => Choices::default(),
     };
     choices.limits = fields(kind).contains(&Field::Limits);

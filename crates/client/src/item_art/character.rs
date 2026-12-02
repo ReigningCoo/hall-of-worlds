@@ -161,7 +161,9 @@ fn piece_look(worn: &WornLook) -> Option<Look> {
             blunt: super::BluntLook::new(form, ANY),
             quality,
         },
-        ItemForm::Gem(_)
+        // Shields' models come with shields plan PR 2.
+        ItemForm::Shield(_)
+        | ItemForm::Gem(_)
         | ItemForm::Ring(_)
         | ItemForm::Ammo(_)
         | ItemForm::Key(_)

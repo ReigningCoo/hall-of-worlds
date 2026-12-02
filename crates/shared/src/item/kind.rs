@@ -240,6 +240,8 @@ pub enum ItemKind {
     Headdress,
     Neckwear,
     Shawl,
+    /// A shield (`shared::shield`), held in one hand: its form says the rest.
+    Shield,
     /// What a campfire leaves when it burns out (`shared::campfire`),
     /// counted: for nixtamal later (cooking plan).
     Ash,

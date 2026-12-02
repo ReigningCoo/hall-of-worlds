@@ -110,7 +110,9 @@ fn arms_cover_by_reach_and_sides() {
 #[test]
 fn every_armour_kind_guards_where_it_is_worn() {
     for kind in ItemKind::ALL {
-        if kind.category() != ItemCategory::Armour {
+        // A shield blocks (shields plan PR 3) rather than guarding where it
+        // is held.
+        if kind.category() != ItemCategory::Armour || kind == ItemKind::Shield {
             continue;
         }
         for seed in 0..40 {

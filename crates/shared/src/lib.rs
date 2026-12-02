@@ -93,6 +93,7 @@ pub mod rng;
 pub mod road;
 pub mod role;
 pub mod sheet;
+pub mod shield;
 pub mod shop;
 pub mod site;
 pub mod skill;

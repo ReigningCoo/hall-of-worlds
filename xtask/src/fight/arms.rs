@@ -41,7 +41,11 @@ pub(super) fn arms() -> Vec<Arms> {
     let knuckles = weapon(blunt(Fist), 300, 0, Split::BLUNT);
     let one = |name, main| Arms {
         name,
-        wielded: Wielded { main, off: None },
+        wielded: Wielded {
+            main,
+            off: None,
+            shield: None,
+        },
         dual: 0,
     };
     let two = |name, dual| Arms {
@@ -49,6 +53,7 @@ pub(super) fn arms() -> Vec<Arms> {
         wielded: Wielded {
             main: sword,
             off: Some(dagger),
+            shield: None,
         },
         dual,
     };

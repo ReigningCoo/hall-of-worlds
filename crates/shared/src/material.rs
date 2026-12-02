@@ -62,6 +62,8 @@ pub enum Material {
     Elm,
     Emerald,
     Felt,
+    /// Feathers, glued or tied on: a shield's face (shields plan).
+    Feathers,
     Fig,
     Fir,
     Fur,
@@ -102,6 +104,8 @@ pub enum Material {
     Olive,
     Onyx,
     Palm,
+    /// Animal skin scraped thin and dried: a shield's face (shields plan).
+    Parchment,
     Papaya,
     Pear,
     Peridot,
@@ -110,6 +114,8 @@ pub enum Material {
     Pine,
     Pistachio,
     Plum,
+    /// Poplar: light, tough timber for shields (shields plan).
+    Poplar,
     Ramie,
     Rattan,
     Rawhide,
@@ -148,6 +154,7 @@ impl Material {
             | Self::Gut
             | Self::HardenedLeather
             | Self::Leather
+            | Self::Parchment
             | Self::Rawhide
             | Self::Sinew
             | Self::Suede => Category::Leather,
@@ -165,6 +172,7 @@ impl Material {
                 Category::Plant
             }
             Self::Cotton
+            | Self::Feathers
             | Self::Felt
             | Self::Haircloth
             | Self::Hemp

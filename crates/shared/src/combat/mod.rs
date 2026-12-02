@@ -8,6 +8,7 @@ mod critical;
 mod damage;
 mod fighter;
 mod guard;
+mod held_shield;
 mod hidden;
 mod ideal;
 mod kick;
@@ -36,6 +37,7 @@ pub use damage::{
 };
 pub use fighter::{Fighter, PRACTICE_PER_BLOW, Swing};
 pub use guard::Guard;
+pub use held_shield::HeldShield;
 pub use hidden::{HIDDEN_LEAST_PERCENT, REVEALED_KEPT, Revealed, hidden_strike};
 pub use ideal::{DamageRange, ideal_damage};
 pub use kick::{KICK_COST_PER_MILLE, KICK_FORCE_PER_MILLE, KICK_HARM_PER_MILLE, kick_skill};
@@ -59,6 +61,8 @@ mod aim_tests;
 mod blunt_tests;
 #[cfg(test)]
 mod critical_tests;
+#[cfg(test)]
+mod held_shield_tests;
 #[cfg(test)]
 mod hidden_tests;
 #[cfg(test)]

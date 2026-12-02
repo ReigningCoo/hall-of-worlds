@@ -165,6 +165,14 @@ pub fn give_form_to(
                 .ok_or(Refused(Field::Material))?;
             (ItemForm::Ranged(ranged), size)
         }
+        // A shield (`shared::shield`) of any family, its face's main part of
+        // the material asked for.
+        ItemKind::Shield => {
+            let size = size.unwrap_or(Size::Medium);
+            let shield = crate::shield::roll_any_shield(&mut rng, size, request.material)
+                .ok_or(Refused(Field::Material))?;
+            (ItemForm::Shield(Box::new(shield)), size)
+        }
         ItemKind::Gem => {
             let ask = GemAsk::of(request);
             ask.check(quality, true)?;

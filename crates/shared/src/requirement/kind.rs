@@ -41,8 +41,15 @@ impl Requirement {
 
 /// What this item asks of whoever wears or uses it: armour by how heavy it is
 /// for what it covers, a bow or crossbow Strength by its draw
-/// (`RangedForm::strength_asked`), food the kinds it suits (`bonus::food`).
+/// (`RangedForm::strength_asked`), a shield Strength by its weight
+/// (`ShieldForm::strength_asked`), food the kinds it suits (`bonus::food`).
 pub fn item_requirements(item: &Item) -> Vec<Requirement> {
+    if let Some(ItemForm::Shield(shield)) = &item.form {
+        return vec![Requirement::Attribute {
+            attribute: Attribute::Strength,
+            min: shield.strength_asked(item.made.size),
+        }];
+    }
     if item.kind.category() == ItemCategory::Armour {
         return armour_requirements(item);
     }
