@@ -11,15 +11,15 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
         Alembic, ArmingCap, ArmingVest, Arrow, Backpack, Bag, Belt, BeltHook, Blowgun, BlowgunDart,
         Bolas, BoltCase, Boomerang, Boots, Bottle, Bow, Bowl, Braies, BreastBand, Cap, Cask,
-        Cauldron, ChainWeapon, ClayPellet, Cloak, Clogs, Cloth, Club, Cranequin, Crossbow,
-        CrossbowBolt, Crucible, Egg, FightingStick, Filter, Flail, Flour, Fruit, Gauntlets, Gloves,
-        GoatsFoot, Hammer, Hat, Headcloth, Headdress, HerbPouch, Hood, Hose, Ingot, Keyring,
-        Knuckles, Lantern, Lasso, Leather, LinenCoif, Loincloth, Mace, Mercury, MortarAndPestle,
-        Necklace, Neckwear, OilPress, PaddedChausses, PaddedGloves, Pan, Pelican, Petticoat, Plank,
-        Pouch, Quiver, Recipe, Retort, Ring, Sandals, Shawl, Shirt, Shoes, ShotPouch, Sieve, Sling,
-        SlingShot, Slippers, SmallBox, Socks, SpearThrower, SpearThrowerDart, Staff, Sulphur,
-        Surcoat, Sword, Tabard, Tap, Thread, ThrowingClub, ThrowingDart, ThrowingNet, Trousers,
-        Vegetable, Vessel, Whip, Wimple, Windlass, Yeast,
+        Cauldron, ChainWeapon, Chisel, ClayPellet, Cloak, Clogs, Cloth, Club, Cranequin, Crossbow,
+        CrossbowBolt, Crucible, Drawknife, Egg, FightingStick, Filter, Flail, Flour, Froe, Fruit,
+        Gauntlets, Gloves, GoatsFoot, Hammer, Hat, Headcloth, Headdress, HerbPouch, Hood, Hose,
+        Ingot, Keyring, Knuckles, Lantern, Lasso, Leather, LinenCoif, Loincloth, Mace, Mercury,
+        MortarAndPestle, Necklace, Neckwear, OilPress, PaddedChausses, PaddedGloves, Pan, Pelican,
+        Petticoat, Plank, Pouch, Quiver, Recipe, Retort, Ring, Sandals, Saw, Shawl, Shirt, Shoes,
+        ShotPouch, Sieve, Sling, SlingShot, Slippers, SmallBox, Socks, SpearThrower,
+        SpearThrowerDart, Staff, Sulphur, Surcoat, Sword, Tabard, Tap, Thread, ThrowingClub,
+        ThrowingDart, ThrowingNet, Trousers, Vegetable, Vessel, Whip, Wimple, Windlass, Yeast,
     };
     match kind {
         // Its blunt weapons are work tools (`give_stock_form`): hammers,
@@ -81,6 +81,13 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (Bowl, 1),
             (Sieve, 1),
             (Plank, 2),
+            // Woodwork's tools (woodwork plan PR 1); the hammer is a Mallet
+            // (`give_stock_form`).
+            (Saw, 1),
+            (Froe, 1),
+            (Drawknife, 1),
+            (Chisel, 1),
+            (Hammer, 1),
         ],
         BuildingKind::Tailor => &[
             (Shirt, 3),

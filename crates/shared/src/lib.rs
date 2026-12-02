@@ -115,6 +115,7 @@ pub mod wear;
 pub mod weather;
 pub mod wilderness;
 pub mod woodcutting;
+pub mod woodwork;
 pub mod world;
 pub mod world_gate;
 pub mod yeast;

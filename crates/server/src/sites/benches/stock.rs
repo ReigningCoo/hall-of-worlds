@@ -1,9 +1,8 @@
 //! Generated benches' starting tools, made once with the server's ids, and
 //! benches made with the developer tool put back on their level.
 
-use shared::crafting_bench::{BenchTools, always_lit, starting_tools};
+use shared::crafting_bench::{BenchTools, always_lit, new_tool, starting_tools};
 use shared::furniture::Furniture;
-use shared::item::Item;
 use shared::poi::Poi;
 use shared::site::SiteLevel;
 
@@ -46,8 +45,7 @@ pub(in crate::sites) fn stock_benches(
         let mut tools = BenchTools::new(craft);
         tools.always_lit = craft.is_hearth() && always_lit(poi.kind);
         for (kind, quality) in starting_tools(poi.kind, poi.seed, index, piece) {
-            let mut item = Item::new(new_id(), kind);
-            item.quality = Some(quality);
+            let item = new_tool(new_id(), kind, quality);
             // Each kind is rolled once, so nothing is swapped off.
             let _ = tools.put(item);
         }

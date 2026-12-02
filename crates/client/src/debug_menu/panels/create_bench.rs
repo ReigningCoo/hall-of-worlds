@@ -87,7 +87,7 @@ impl BenchOrder {
 pub(super) fn craft_name(craft: Craft) -> &'static str {
     match craft {
         Craft::Alchemy => "Alchemy",
-        hearth => hearth.name(),
+        other => other.name(),
     }
 }
 

@@ -12,6 +12,9 @@
 //! Hearths (cooking plan PR 8) are benches of the crafts Stove (1 × 1), Hearth
 //! (1 × 2, the kitchen tools) and Range (1 × 3, a storage space too), of
 //! stone, giving cooking a hearth's heat while lit (`hearth.rs`).
+//!
+//! The Workbench (woodwork plan PR 1) is a wooden bench 1 × 2 holding the
+//! woodworking tools, with its own Lathe (`workbench.rs`).
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod craft;
@@ -21,6 +24,7 @@ mod place;
 mod spot;
 mod starting;
 mod tools;
+mod workbench;
 
 pub use craft::{Craft, KITCHEN_TOOLS};
 pub use faced::bench_faced;
@@ -29,8 +33,9 @@ pub use hearth::{
     town_hearth, town_tools,
 };
 pub use place::{bench_percent, crafts_on_level, place_benches};
-pub use starting::starting_tools;
+pub use starting::{new_tool, starting_tools};
 pub use tools::{BenchTools, NotTaken, STORAGE_PLACES};
+pub use workbench::{WORKBENCH_TOOLS, town_workbench, town_workbench_tools, workbench_percent};
 
 /// How much better work at a bench comes out, in percent: the purity score ×
 /// (100 + this)%, alongside each Pelican's (owner's 10%).
@@ -40,3 +45,5 @@ pub const BENCH_PERCENT: i32 = 10;
 mod hearth_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod workbench_tests;

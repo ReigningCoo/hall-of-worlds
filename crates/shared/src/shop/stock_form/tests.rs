@@ -52,6 +52,11 @@ fn other_shops_blunt_weapons_are_never_tools() {
             }
             for n in 1..80 {
                 let item = stocked(shop, kind, n);
+                // A carpenter's hammer is woodwork's Mallet (woodwork plan PR 1).
+                if shop == BuildingKind::Carpenter && kind == ItemKind::Hammer {
+                    assert!(crate::woodwork::is_mallet(&item), "{n}");
+                    continue;
+                }
                 assert!(!is_tool(&item), "{shop:?} {kind:?} {n}");
             }
         }
