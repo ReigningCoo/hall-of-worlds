@@ -2,9 +2,8 @@
 //! the player's site level and keeps it, unlike Place Furniture.
 
 use bevy::prelude::*;
-use shared::crafting_bench::BenchTools;
+use shared::crafting_bench::{BenchTools, new_tool};
 use shared::furniture::{Furniture, free_for_bench};
-use shared::item::Item;
 use shared::protocol::DevBench;
 
 use super::keep_bench;
@@ -36,8 +35,7 @@ pub(crate) fn create_bench(client: &mut Client, world: &mut ServerWorld, order: 
     }
     let mut tools = BenchTools::new(craft);
     for &(kind, quality) in &order.tools {
-        let mut item = Item::new(new_id(), kind);
-        item.quality = Some(quality);
+        let item = new_tool(new_id(), kind, quality);
         if tools.put(item).is_err() {
             info!("Refused creating a crafting bench: it doesn't take {kind:?}");
             return true;

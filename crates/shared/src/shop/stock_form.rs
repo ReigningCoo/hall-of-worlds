@@ -1,7 +1,8 @@
 //! Giving a new item in a shop's stock its form (blunt weapons plan PR 6): as
 //! `stock_request` asks, except that a blacksmith's blunt weapons are work
 //! tools (a hammer, a pickaxe, a crowbar, a shovel, a threshing flail) and
-//! nobody else's are.
+//! nobody else's are, but for a carpenter's hammer, the Mallet (woodwork
+//! plan PR 1).
 
 use crate::blunt;
 use crate::creature::Size;
@@ -26,6 +27,11 @@ pub fn give_stock_form(
 ) -> Result<(), Refused> {
     let seed = item.id.seed();
     let family = item.kind.blunt_family();
+    if shop == BuildingKind::Carpenter && item.kind == crate::item::ItemKind::Hammer {
+        let made = give_commission(item, crate::woodwork::MALLET, Size::Medium, &Limits::NONE);
+        assert!(made, "the Mallet's own row makes it");
+        return Ok(());
+    }
     if shop == BuildingKind::Blacksmith
         && let Some(family) = family
     {

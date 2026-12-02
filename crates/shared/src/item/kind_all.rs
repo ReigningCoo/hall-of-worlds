@@ -4,7 +4,7 @@ use super::ItemKind;
 
 impl ItemKind {
     /// Every kind, alphabetically by name.
-    pub const ALL: [Self; 170] = [
+    pub const ALL: [Self; 174] = [
         Self::Alembic,
         Self::AnimalPart,
         Self::ArmArmour,
@@ -42,6 +42,7 @@ impl ItemKind {
         Self::Cauldron,
         Self::ChainWeapon,
         Self::Chausses,
+        Self::Chisel,
         Self::ClayPellet,
         Self::Cloak,
         Self::Clogs,
@@ -60,6 +61,7 @@ impl ItemKind {
         Self::DemiGauntlets,
         Self::Dish,
         Self::Doublet,
+        Self::Drawknife,
         Self::DwarvenBread,
         Self::Egg,
         Self::FightingStick,
@@ -68,6 +70,7 @@ impl ItemKind {
         Self::Flail,
         Self::Flour,
         Self::FootArmour,
+        Self::Froe,
         Self::Fruit,
         Self::FullArmour,
         Self::Fungus,
@@ -133,6 +136,7 @@ impl ItemKind {
         Self::Robe,
         Self::Salt,
         Self::Sandals,
+        Self::Saw,
         Self::Shawl,
         Self::Shield,
         Self::Shirt,

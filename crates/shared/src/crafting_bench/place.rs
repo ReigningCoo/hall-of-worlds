@@ -5,6 +5,7 @@
 use super::Craft;
 use super::hearth::{hearth_percent, hearth_weights};
 use super::spot::spots;
+use super::workbench::workbench_percent;
 use crate::furniture::place::reach::Reach;
 use crate::furniture::place::rooms::{rooms_of, usable_cells};
 use crate::poi::PoiKind;
@@ -27,13 +28,15 @@ const HEARTH: i64 = -4;
 /// How likely a site of `kind` is to have benches of `craft`, in percent
 /// (Claude's first guesses): Alchemy in every herbalist's hut, 30% of stone
 /// towers and 20% of castles; a hearth by `hearth_percent` and
-/// `hearth_weights` (a site has one craft of hearth at most).
+/// `hearth_weights` (a site has one craft of hearth at most); a Workbench by
+/// `workbench_percent`.
 pub fn bench_percent(craft: Craft, kind: PoiKind) -> u64 {
     match (craft, kind) {
         (Craft::Alchemy, PoiKind::HerbalistHut) => 100,
         (Craft::Alchemy, PoiKind::StoneTower) => 30,
         (Craft::Alchemy, PoiKind::Castle) => 20,
         (Craft::Alchemy, _) => 0,
+        (Craft::Workbench, _) => workbench_percent(kind),
         (hearth, _) => {
             let weights = hearth_weights(kind);
             let total: u64 = weights.iter().map(|&(_, weight)| weight).sum();
@@ -72,7 +75,12 @@ pub fn crafts_on_level(kind: PoiKind, seed: Seed, levels: u32, index: u32) -> Ve
                 true => hearth_percent(kind),
                 false => bench_percent(craft, kind),
             };
-            if seed.at(&[c.min(1), HAS]) % 100 >= percent || !chosen(craft, kind, seed) {
+            // Every hearth shares one roll for having hearths.
+            let has = match craft.is_hearth() {
+                true => 1,
+                false => c,
+            };
+            if seed.at(&[has, HAS]) % 100 >= percent || !chosen(craft, kind, seed) {
                 return false;
             }
             let mut order: Vec<u32> = (0..levels).collect();

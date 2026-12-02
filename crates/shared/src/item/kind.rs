@@ -270,4 +270,12 @@ pub enum ItemKind {
     /// A recipe scroll (`shared::recipe`): its form says which craft and
     /// dish; read into the recipe book, which uses it up.
     Recipe,
+    /// A woodworking tool (woodwork plan PR 1): a saw, the Saw step's.
+    Saw,
+    /// A woodworking tool: a froe, riving logs into staves and billets.
+    Froe,
+    /// A woodworking tool: a drawknife, shaving (planing and tillering too).
+    Drawknife,
+    /// A woodworking tool: a chisel, carving (boring too).
+    Chisel,
 }

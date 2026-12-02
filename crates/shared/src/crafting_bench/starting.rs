@@ -2,10 +2,17 @@
 //! more in grander sites, rolled from hashes for the server to make once.
 
 use super::Craft;
+use crate::creature::Size;
 use crate::furniture::{Furniture, Piece};
-use crate::item::{ItemKind, Quality};
+use crate::id::Id;
+use crate::item::{Item, ItemKind, Quality};
+use crate::item_form::{Limits, give_commission};
 use crate::poi::PoiKind;
 use crate::rng::Seed;
+use crate::woodwork::MALLET;
+
+/// A one-handed axe's name, for an axe made for a Workbench.
+const HATCHET: &str = "Hatchet";
 
 /// Each tool a site of `kind` may start with on a bench of `craft`, and how
 /// likely, in percent (owner's, chances Claude's first guesses): a herbalist
@@ -14,8 +21,8 @@ use crate::rng::Seed;
 /// a Hearth or Range a Pan and Cauldron and perhaps more kitchen tools.
 fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
-        Alembic, Bowl, Cauldron, Crucible, Filter, Knife, MortarAndPestle, Pan, Pelican, Retort,
-        Sieve,
+        Alembic, Bowl, Cauldron, Chisel, Crucible, Drawknife, Filter, Froe, Hammer, Knife,
+        MortarAndPestle, Pan, Pelican, Retort, Saw, Sieve,
     };
     match (craft, kind) {
         (Craft::Alchemy, PoiKind::StoneTower) => &[(MortarAndPestle, 100), (Retort, 100)],
@@ -29,6 +36,23 @@ fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
         ],
         (Craft::Alchemy, _) => &[(MortarAndPestle, 100)],
         (Craft::Stove, _) => &[],
+        // A Workbench: a saw and a mallet always, the rest more often in
+        // castles (Claude's first guesses). Never an axe: players bring
+        // their own.
+        (Craft::Workbench, PoiKind::Castle) => &[
+            (Saw, 100),
+            (Hammer, 100),
+            (Chisel, 100),
+            (Drawknife, 50),
+            (Froe, 50),
+        ],
+        (Craft::Workbench, _) => &[
+            (Saw, 100),
+            (Hammer, 100),
+            (Chisel, 50),
+            (Drawknife, 25),
+            (Froe, 25),
+        ],
         // Hearths: a pan and a pot always, the rest more often in grander
         // sites (Claude's first guesses).
         (Craft::Hearth | Craft::Range, PoiKind::Castle | PoiKind::Fort) => &[
@@ -76,4 +100,21 @@ pub fn starting_tools(
         }
     }
     tools
+}
+
+/// A new tool of `kind` and `quality` for a bench, as the server makes the
+/// starting ones and the developer's: a hammer for a Workbench is the Mallet
+/// (`woodwork::MALLET`) and an axe a Hatchet (one-handed), anything else as
+/// `Item::new` makes it.
+pub fn new_tool(id: Id, kind: ItemKind, quality: Quality) -> Item {
+    let mut item = Item::new(id, kind);
+    item.quality = Some(quality);
+    let name = match kind {
+        ItemKind::Hammer => MALLET,
+        ItemKind::Axe => HATCHET,
+        _ => return item,
+    };
+    let made = give_commission(&mut item, name, Size::Medium, &Limits::NONE);
+    debug_assert!(made, "a row of its own makes it");
+    item
 }

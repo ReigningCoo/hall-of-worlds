@@ -207,6 +207,10 @@ impl ItemKind {
             | Self::Pan
             | Self::Bowl
             | Self::Sieve
+            | Self::Saw
+            | Self::Froe
+            | Self::Drawknife
+            | Self::Chisel
             | Self::Cask
             | Self::Tap
             | Self::Vessel

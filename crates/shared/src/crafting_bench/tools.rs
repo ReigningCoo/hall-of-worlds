@@ -90,13 +90,15 @@ impl BenchTools {
     /// Puts `item` in its kind's place, giving back the tool that was there
     /// (a swap); food (a Dish or intermediate) goes in a Range's storage
     /// while there is room. Anything else is refused: a kind the craft
-    /// doesn't take, more than one tool at once, or a full storage.
+    /// doesn't take (or, on a Workbench, an item of its kind that isn't the
+    /// tool: `Craft::takes_item`), more than one tool at once, or a full
+    /// storage.
     pub fn put(&mut self, item: Item) -> Result<Option<Item>, NotTaken> {
         let order = self.craft.tools();
         let Some(place) = order.iter().position(|&kind| kind == item.kind) else {
             return self.store(item).map(|()| None);
         };
-        if item.count() != 1 {
+        if item.count() != 1 || !self.craft.takes_item(&item) {
             return Err(NotTaken);
         }
         let old = self.tools.iter().position(|tool| tool.kind == item.kind);

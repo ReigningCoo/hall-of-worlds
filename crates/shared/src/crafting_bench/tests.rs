@@ -169,9 +169,17 @@ fn levels(kind: PoiKind, count: u64) -> Vec<(u64, u32, u32, SiteLevel)> {
     all
 }
 
-/// The Alchemy benches on a level (hearths are `hearth_tests.rs`').
+/// The Alchemy benches on a level (hearths are `hearth_tests.rs`',
+/// Workbenches `workbench_tests.rs`').
 fn benches(level: &Level) -> Vec<Piece> {
-    let is_bench = |p: &&Piece| matches!(p.furniture, Furniture::CraftingBench { craft } if !craft.is_hearth());
+    let is_bench = |p: &&Piece| {
+        matches!(
+            p.furniture,
+            Furniture::CraftingBench {
+                craft: Craft::Alchemy
+            }
+        )
+    };
     level.furniture().filter(is_bench).copied().collect()
 }
 
