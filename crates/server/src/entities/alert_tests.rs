@@ -84,7 +84,7 @@ fn a_blow_on_a_mob_caught_off_guard_does_double_harm() {
             position,
             fighter: fighter(),
             swing: fighter().swing(0),
-            kicked: None,
+            with: super::StrikeWith::Swing,
             body: None,
         };
         hit_mob(&mut test.world, (place, place.1), id, by, tick)

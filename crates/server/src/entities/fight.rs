@@ -204,10 +204,21 @@ pub(crate) struct Striker<'a> {
     pub position: (i64, i64),
     pub fighter: Fighter<'a>,
     pub swing: Swing,
-    /// A kick, not a blow: whether it shoves the mob a step away (`Fighter::kick_harm`).
-    pub kicked: Option<bool>,
+    /// A blow, a kick or a shield's bash.
+    pub with: StrikeWith,
     /// Where it stands, for where its blow can land (`None` off levels).
     pub body: Option<Body>,
+}
+
+/// How a player struck a mob.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum StrikeWith {
+    /// A blow with what is held (`Fighter::harm`).
+    Swing,
+    /// A kick, and whether it shoves the mob a step away (`Fighter::kick_harm`).
+    Kick { shoved: bool },
+    /// A bash with the shield held (`Fighter::bash_harm`).
+    Bash,
 }
 
 /// A player's blow lands on a mob on `place` (whose own level is `here_index`):
@@ -227,11 +238,13 @@ pub(crate) fn hit_mob(
         heading: one.heading,
     });
     let mut rng = luck(tick, by.id, mob);
-    let hit = match by.kicked {
-        Some(shoved) => {
-            (by.fighter).kick_harm(&one.defender(tick), shoved, placed.as_ref(), &mut rng)
+    let defender = one.defender(tick);
+    let hit = match by.with {
+        StrikeWith::Kick { shoved } => {
+            (by.fighter).kick_harm(&defender, shoved, placed.as_ref(), &mut rng)
         }
-        None => (by.fighter).harm(&by.swing, &one.defender(tick), placed.as_ref(), &mut rng),
+        StrikeWith::Bash => (by.fighter).bash_harm(&defender, placed.as_ref(), &mut rng),
+        StrikeWith::Swing => (by.fighter).harm(&by.swing, &defender, placed.as_ref(), &mut rng),
     };
     // A sneak attack (a blow on one caught off guard), or a hidden part met
     // for the first time this fight.

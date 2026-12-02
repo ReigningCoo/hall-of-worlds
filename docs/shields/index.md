@@ -36,6 +36,8 @@ A shield can also stop arrows, bolts, stones and anything thrown at you. The big
 
 The **Defend** ability raises your guard for 2 seconds, so your shield blocks blows and stops shots better; while it recharges you attack and move slower, more so the bigger your shield (see [Fighting](../fighting)).
 
+The **Bash** ability strikes with the shield you hold. You learn it the first time you hold a shield. It is a blow with your Unarmed skill: a light shield hits about as hard as a fist, the heaviest as hard as a club, and the heavier it is the longer a bash takes. A spiked boss, spikes, a point, prongs or horns make it stab as well. A bash that lands puts whoever it hits back a moment before they can act. Your weapon hand's attacks are unchanged.
+
 ## On your back
 
 A round, kite or tower shield can be slung on your back instead: drop it on the Back row of your clothes. It goes over a backpack or cloak, which stay on and in reach, and putting it on takes as long as changing clothes. You can sling one shield and hold another, or sling one and hold a weapon that needs both hands. Drop it on the clothes anywhere else to take it back in your hand.

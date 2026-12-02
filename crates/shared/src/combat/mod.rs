@@ -3,6 +3,7 @@
 //! `docs/context/abilities-skills.md`.
 
 mod aim;
+mod bash;
 mod block;
 mod cost;
 mod critical;
@@ -29,6 +30,10 @@ mod weapon_type;
 mod wielded;
 
 pub use aim::{BEST_MOST, aim, best_type, choose_place, choose_type};
+pub use bash::{
+    BASH_CLUB_HARM, BASH_COST_PER_MILLE, BASH_HEAVY_COST, BASH_HEAVY_GRAMS, BASH_STAGGER,
+    bash_harm_per_mille,
+};
 pub use block::{Block, ROUNDED_SHARE, SHIELD_SIDE, WEAPON_SIDE_SHARE, sector_of, shield_share};
 pub use cost::{
     ATTACK_WIND_UP, CANCEL_PENALTY, COST_PER_GRAM_MILLI, DUAL_SAVING, MEDIAN, SKILL_SAVING,
@@ -66,6 +71,8 @@ pub use wielded::Wielded;
 
 #[cfg(test)]
 mod aim_tests;
+#[cfg(test)]
+mod bash_tests;
 #[cfg(test)]
 mod block_tests;
 #[cfg(test)]

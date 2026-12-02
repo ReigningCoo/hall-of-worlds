@@ -3,6 +3,7 @@
 lorc/pointy-sword
 lorc/feathered-wing
 delapouite/high-kick
+delapouite/shield-bash
 delapouite/night-vision
 lorc/boot-stomp
 delapouite/healing

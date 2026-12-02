@@ -20,6 +20,7 @@ fn shield(family: Family) -> HeldShield {
         quality: Quality::Common,
         size: Size::Medium,
         face_cm2: 4500,
+        bash: crate::combat::Split::BLUNT,
     }
 }
 

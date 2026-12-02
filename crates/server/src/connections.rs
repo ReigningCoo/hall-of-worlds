@@ -27,6 +27,7 @@ mod answer;
 mod answer_dev;
 mod answer_items;
 mod bar_pour;
+mod bash;
 mod bench;
 mod bonuses;
 mod butcher;
