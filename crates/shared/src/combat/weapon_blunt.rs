@@ -1,11 +1,11 @@
 //! `Weapon::of_blunt`: what combat needs of a blunt weapon (blunt weapons plan
 //! PR 2), and how far it reaches by its build.
 
-use crate::blunt::{BluntForm, Build};
+use crate::blunt::{BluntForm, Build, Hidden};
 use crate::item::Item;
 
 use super::weapon::own_skill;
-use super::{Split, Weapon, WeaponType};
+use super::{DamageType, Split, Weapon, WeaponType};
 
 /// The most a lash or a cord counts towards reach, in millimetres: whips are
 /// often used indoors, and longer would need room round the user (owner,
@@ -18,6 +18,9 @@ impl Weapon {
     pub(super) fn of_blunt(item: &Item, blunt: &BluntForm) -> Option<Self> {
         let family = WeaponType::Blunt(blunt.family);
         let length = striking_length(blunt) * item.made.size.quarters() / 4;
+        let split = Split::of_blunt(blunt);
+        // A hidden part only brings a type nothing in sight does already.
+        let hidden = hidden_type(blunt.hidden).filter(|kind| split.of_type(*kind) == 0);
         Some(Self {
             family: Some(family),
             grams: item.total_weight(),
@@ -27,9 +30,10 @@ impl Weapon {
             skill: (!family.is_unarmed())
                 .then(|| own_skill(family, blunt.name()))
                 .flatten(),
-            split: Split::of_blunt(blunt),
+            split,
             natural: None,
             loudness: blunt.loudness(),
+            hidden,
         })
     }
 }
@@ -43,5 +47,16 @@ fn striking_length(blunt: &BluntForm) -> u32 {
         Build::Shaft | Build::Thickened | Build::Top | Build::Joined | Build::Lash => head + handle,
         Build::Side | Build::Cord => handle,
         Build::Hand => 0,
+    }
+}
+
+/// How a hidden part harms: a spike stabs, a blade cuts. A chain hidden in a
+/// staff strikes blunt as its weight already does in sight, so it brings no
+/// type of its own (blunt weapons plan PR 9).
+fn hidden_type(hidden: Hidden) -> Option<DamageType> {
+    match hidden {
+        Hidden::Spike => Some(DamageType::Stab),
+        Hidden::Blade => Some(DamageType::Cut),
+        Hidden::Chain | Hidden::None => None,
     }
 }

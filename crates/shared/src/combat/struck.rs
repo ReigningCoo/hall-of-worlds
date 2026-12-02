@@ -37,4 +37,6 @@ pub struct Hit {
     /// The place was within the attacker's natural zone, without stretching
     /// (`hit_location::Reached::natural`): out of position otherwise (plan PR 5).
     pub natural: bool,
+    /// It struck by the weapon's hidden part (`hidden.rs`).
+    pub hidden: bool,
 }

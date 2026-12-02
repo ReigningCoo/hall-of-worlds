@@ -19,6 +19,7 @@ fn blade(family: Family, grams: u32, length_mm: u32) -> Weapon {
         split: Split::BLUNT,
         natural: None,
         loudness: crate::noise::Loudness::Ordinary,
+        hidden: None,
     }
 }
 

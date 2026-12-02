@@ -162,6 +162,7 @@ impl Fighter<'_> {
             harm: Points(self.guard.blow(defender.guard, harm)),
             struck: landing.struck,
             natural: landing.natural,
+            hidden: landing.hidden,
         }
     }
 
