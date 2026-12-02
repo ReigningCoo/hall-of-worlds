@@ -418,7 +418,10 @@ fn clothes_go_on_by_the_rules_and_come_off_with_a_move() {
     let mut test = TestClient::new();
     let answers = test.send(&[give(ItemKind::FootArmour)]);
     let sabatons = inventory(&answers).items[0].item.id;
-    let wear = ClientMessage::WearItem { item: sabatons };
+    let wear = ClientMessage::WearItem {
+        item: sabatons,
+        at: shared::wear::WearAt::Usual,
+    };
     let worn = inventory(&test.send(std::slice::from_ref(&wear)));
     assert!(worn.is_worn(sabatons));
     assert!(worn.items.is_empty());
@@ -694,7 +697,10 @@ pub(super) fn given(
 fn secretly_cursed_hat() -> (TestClient, Id) {
     let mut test = TestClient::new();
     let hat = given(&mut test, ItemKind::Hat, None, true, Some(Favour::Cursed));
-    test.send(&[ClientMessage::WearItem { item: hat }]);
+    test.send(&[ClientMessage::WearItem {
+        item: hat,
+        at: shared::wear::WearAt::Usual,
+    }]);
     (test, hat)
 }
 
@@ -765,7 +771,10 @@ fn in_god_mode_a_curse_comes_off_and_stays_secret() {
 fn a_blessing_lets_its_wearer_take_it_off_and_stays_secret() {
     let mut test = TestClient::new();
     let hat = given(&mut test, ItemKind::Hat, None, false, Some(Favour::Blessed));
-    test.send(&[ClientMessage::WearItem { item: hat }]);
+    test.send(&[ClientMessage::WearItem {
+        item: hat,
+        at: shared::wear::WearAt::Usual,
+    }]);
     let seen = inventory(&test.send(&[ClientMessage::BinItem { item: hat }]));
     assert!(seen.in_bin(hat));
     assert_eq!(seen.bin.unwrap().favour, None);
@@ -776,13 +785,19 @@ fn wrong_sized_magic_gives_itself_away_by_fitting() {
     use shared::creature::Size;
     let mut test = TestClient::new();
     let own = given(&mut test, ItemKind::Hat, None, true, None);
-    let answers = test.send(&[ClientMessage::WearItem { item: own }]);
+    let answers = test.send(&[ClientMessage::WearItem {
+        item: own,
+        at: shared::wear::WearAt::Usual,
+    }]);
     assert!(!inventory(&answers).find(own).unwrap().made.magical);
 
     // Too small for a medium wearer, were it not magical. Rare reaches 2.
     let mut test = TestClient::new();
     let tiny = given(&mut test, ItemKind::Hat, Some(Size::Tiny), true, None);
-    let answers = test.send(&[ClientMessage::WearItem { item: tiny }]);
+    let answers = test.send(&[ClientMessage::WearItem {
+        item: tiny,
+        at: shared::wear::WearAt::Usual,
+    }]);
     let seen = inventory(&answers);
     assert!(seen.is_worn(tiny));
     assert!(seen.find(tiny).unwrap().made.magical);
@@ -794,7 +809,10 @@ fn wrong_sized_magic_gives_itself_away_by_fitting() {
         how: KindChange::Permanent,
     }]);
     let far = given(&mut test, ItemKind::Hat, Some(Size::Tiny), true, None);
-    let answers = test.send(&[ClientMessage::WearItem { item: far }]);
+    let answers = test.send(&[ClientMessage::WearItem {
+        item: far,
+        at: shared::wear::WearAt::Usual,
+    }]);
     assert!(!inventory(&answers).is_worn(far), "past its reach");
 }
 
@@ -930,7 +948,10 @@ fn heavy_loads_slow_a_character_and_dressing_takes_time() {
     test.time_passes = false;
     let answers = test.send(&[give(ItemKind::Hat)]);
     let hat = inventory(&answers).items[0].item.id;
-    test.send(&[ClientMessage::WearItem { item: hat }]);
+    test.send(&[ClientMessage::WearItem {
+        item: hat,
+        at: shared::wear::WearAt::Usual,
+    }]);
     assert!(!test.client.energy.ready(0, test.client.speed));
 }
 
@@ -943,10 +964,16 @@ fn a_ring_goes_on_under_gloves_but_takes_longer() {
     let id_of = |kind| items.iter().find(|placed| placed.item.kind == kind);
     let gloves = id_of(ItemKind::Gloves).unwrap().item.id;
     let ring = id_of(ItemKind::Ring).unwrap().item.id;
-    test.send(&[ClientMessage::WearItem { item: gloves }]);
+    test.send(&[ClientMessage::WearItem {
+        item: gloves,
+        at: shared::wear::WearAt::Usual,
+    }]);
     let speed = test.client.speed;
     let after_gloves = test.client.energy.at(0, speed);
-    test.send(&[ClientMessage::WearItem { item: ring }]);
+    test.send(&[ClientMessage::WearItem {
+        item: ring,
+        at: shared::wear::WearAt::Usual,
+    }]);
     assert!(test.client.inventory.is_worn(ring));
     // Half a second for the ring, and more than a second more past the gloves.
     let a_second = i64::from(speed) * 20;
@@ -1654,7 +1681,10 @@ fn things_given_stack_and_wearing_a_stack_puts_on_only_its_top() {
     let hats = &carried.items[0].item;
     assert_eq!(hats.count(), 2);
     let (bottom, top) = (hats.id, hats.top().id);
-    let worn = inventory(&test.send(&[ClientMessage::WearItem { item: bottom }]));
+    let worn = inventory(&test.send(&[ClientMessage::WearItem {
+        item: bottom,
+        at: shared::wear::WearAt::Usual,
+    }]));
     assert!(worn.is_worn(top));
     assert_eq!(worn.find(bottom).map(Item::count), Some(1));
 }

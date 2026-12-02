@@ -32,6 +32,7 @@ pub(super) fn aim_at(
         god,
         sheet,
         trading,
+        slots,
     } = under;
     let inventory = &carried.0;
     let from_stock = holding.stock.as_ref().map(|(with, _)| *with);
@@ -64,6 +65,8 @@ pub(super) fn aim_at(
         })
         .unwrap_or_default();
     let on_row = on_gifts;
+    // The Back row slings a shield there (shields plan PR 6).
+    let wear_at = super::slot_at(over.front, parents, slots);
     // Something of theirs can only go back to them (a shop's stock to the
     // Buying box too, and back); something carried not to a shop's.
     let on_gifts = on_gifts.filter(|&to| match from_stock {
@@ -104,18 +107,25 @@ pub(super) fn aim_at(
         if from_ground && on_body && item.recipe().is_some() {
             // One scroll is read into the recipe book (`read`).
             let allowed = super::read::readable(&sheet.0.book, item);
-            return Target::Body { allowed };
+            return Target::Body {
+                allowed,
+                at: wear_at,
+            };
         }
         if from_ground && on_body && usable_on_self(item.top()) {
             // Its top one is eaten (`eat`), unless refused to the player's kind.
             let allowed = may_use_on_self(item.top(), carried.0.creature);
-            return Target::Body { allowed };
+            return Target::Body {
+                allowed,
+                at: wear_at,
+            };
         }
         if from_ground && on_body {
             // Only the top of a stack goes on.
-            let tried = try_wearing(&carried.0, (held.id, Some(item)), god.0, stacks.0);
+            let tried = try_wearing(&carried.0, (held.id, Some(item)), wear_at, god.0, stacks.0);
             return Target::Body {
                 allowed: worth_wearing(tried),
+                at: wear_at,
             };
         }
         // A shop's goes only into the Buying box, never the inventory.
@@ -149,25 +159,34 @@ pub(super) fn aim_at(
         return Target::Someone(someone);
     }
     if on_body {
-        // On it already: nothing happens, whatever it is over.
-        if carried.0.is_worn(held.id) {
+        // On it already: nothing happens, whatever it is over, unless a
+        // shield goes between the hand and the back.
+        let moves = (carried.0.worn.iter()).any(|worn| worn.id == held.id && wear_at.moves(worn));
+        if carried.0.is_worn(held.id) && !moves {
             return Target::Nowhere;
         }
         if let Some((_, scroll)) = super::read::held_scroll(&carried.0, holding, held.id) {
             // One scroll is read into the recipe book (`read`).
             let allowed = super::read::readable(&sheet.0.book, &scroll);
-            return Target::Body { allowed };
+            return Target::Body {
+                allowed,
+                at: wear_at,
+            };
         }
         if let Some(stack) = super::eat::carried_food(&carried.0, holding, held.id) {
             // Its top one is eaten (`eat`), unless refused to the player's kind.
             let top = carried.0.find(stack).map(|item| item.top());
             let allowed = top.is_some_and(|top| may_use_on_self(top, carried.0.creature));
-            return Target::Body { allowed };
+            return Target::Body {
+                allowed,
+                at: wear_at,
+            };
         }
         // What is in its way comes off (owner, 2026-11-07).
-        let tried = try_wearing(&carried.0, (held.id, None), god.0, stacks.0);
+        let tried = try_wearing(&carried.0, (held.id, None), wear_at, god.0, stacks.0);
         return Target::Body {
             allowed: worth_wearing(tried),
+            at: wear_at,
         };
     }
     super::super::hold::target(inventory, held, cell, stacks.0)

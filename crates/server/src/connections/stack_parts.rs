@@ -68,7 +68,7 @@ fn naming(message: ClientMessage, id: Id) -> ClientMessage {
         },
         ClientMessage::StackItem { onto, .. } => ClientMessage::StackItem { item: id, onto },
         ClientMessage::GiveItem { to, .. } => ClientMessage::GiveItem { item: id, to },
-        ClientMessage::WearItem { .. } => ClientMessage::WearItem { item: id },
+        ClientMessage::WearItem { at, .. } => ClientMessage::WearItem { item: id, at },
         ClientMessage::BinItem { .. } => ClientMessage::BinItem { item: id },
         ClientMessage::DropItem { .. } => ClientMessage::DropItem { item: id },
         other => other,

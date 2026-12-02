@@ -18,6 +18,7 @@ fn a_kick_is_slower_than_two_punches_and_weaker_than_one() {
             main: Weapon::UNARMED,
             off: None,
             shield: None,
+            slung: None,
         },
         guard: Guard::NONE,
         worn: &[],

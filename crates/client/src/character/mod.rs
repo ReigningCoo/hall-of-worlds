@@ -90,7 +90,8 @@ fn publish_field(
 }
 
 /// What the player's speed, gait and moves' cost come to, for moving them:
-/// the cost by the effects lasting at the server's tick (Defend recharging).
+/// the cost by the effects lasting at the server's tick (Defend recharging)
+/// and what is worn (a slung shield).
 fn publish_speed(
     (sheet, carried): (Res<CharacterSheet>, Res<Carried>),
     (time, clock): (Res<Time>, Res<ServerTick>),
@@ -101,7 +102,8 @@ fn publish_speed(
     speed.set_if_neq(PlayerSpeed(sheet.0.speed(&carried.0)));
     gait.set_if_neq(PlayerGait(Gait::of_sheet(&sheet.0)));
     let now = clock.now(time.elapsed_secs_f64());
-    let cost = now.map_or(1000, |now| sheet.0.move_cost_per_mille(now as u64));
+    let worn = &carried.0.worn;
+    let cost = now.map_or(1000, |now| sheet.0.move_cost_per_mille(worn, now as u64));
     move_cost.set_if_neq(PlayerMoveCost(cost));
 }
 

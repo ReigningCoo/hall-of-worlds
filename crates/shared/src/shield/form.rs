@@ -34,6 +34,10 @@ pub struct ShieldForm {
     pub paint: Paint,
     /// Made at another size by a roll, so called by its generic name.
     pub generic_only: bool,
+    /// Worn on the back rather than held (shields plan PR 6, `sling.rs`):
+    /// where it is, not what it is like, so set by wearing, never rolled.
+    #[serde(default)]
+    pub slung: bool,
 }
 
 /// A cell of a grid holds this many cm of a shield.

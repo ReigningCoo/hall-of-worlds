@@ -17,6 +17,7 @@ mod outline;
 mod paint;
 mod parts;
 mod roll;
+mod sling;
 mod strength;
 mod table;
 mod weight;
@@ -32,6 +33,9 @@ pub use outline::Outline;
 pub use paint::{Paint, Pattern};
 pub use parts::{Boss, Extra, Extras, Facing, Grip, Profile, Rim};
 pub use roll::{main_materials, roll_any_shield, roll_design, roll_shield};
+pub use sling::{
+    SLUNG_AGILITY_PERCENT, SLUNG_FRONT_LOSS, SLUNG_MOVE_PERCENT, SLUNG_SHARE, by_cover, slung_cover,
+};
 
 /// Every design, in the order they are rolled from.
 pub fn designs() -> impl Iterator<Item = Design> {

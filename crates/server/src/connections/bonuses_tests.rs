@@ -123,7 +123,10 @@ fn armour_changes_attributes_and_keeps_healths_share() {
     let before = test.client.sheet.vitals.at(Vital::Health, limits, now);
     test.send(&[give(ItemKind::Gambeson, 1)]);
     let gambeson = carried(&test, ItemKind::Gambeson).unwrap();
-    test.send(&[ClientMessage::WearItem { item: gambeson }]);
+    test.send(&[ClientMessage::WearItem {
+        item: gambeson,
+        at: shared::wear::WearAt::Usual,
+    }]);
     assert!(test.client.inventory.is_worn(gambeson));
     let with = test.client.bonused.attributes;
     assert!(with.toughness > base.toughness, "{with:?}");

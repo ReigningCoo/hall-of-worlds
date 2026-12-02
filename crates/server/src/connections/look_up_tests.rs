@@ -25,7 +25,10 @@ fn look_up(test: &mut TestClient, ids: &[Id]) -> (Vec<shared::item::Item>, Vec<I
 fn what_is_carried_is_found_alone_and_keeps_its_secrets() {
     let mut test = TestClient::new();
     let hat = given(&mut test, ItemKind::Hat, None, true, Some(Favour::Cursed));
-    test.send(&[ClientMessage::WearItem { item: hat }]);
+    test.send(&[ClientMessage::WearItem {
+        item: hat,
+        at: shared::wear::WearAt::Usual,
+    }]);
     let bag = given(&mut test, ItemKind::Backpack, None, false, None);
     let nowhere = Id::for_test(999);
     let (found, unknown) = look_up(&mut test, &[hat, nowhere, hat, bag]);

@@ -222,7 +222,8 @@ pub(super) fn show_clothes(
                 let here: Vec<&Item> = worn
                     .filter(|item| Some(item.id) != held)
                     .filter(|item| {
-                        item.kind.def().wear.is_some_and(|wear| wear.layer == layer)
+                        // A slung shield is Over on the back (shields plan PR 6).
+                        item.worn_layer() == Some(layer)
                             && item.worn_locations().contains(&location)
                     })
                     .collect();
@@ -242,8 +243,8 @@ pub(super) fn show_body_aim(
     mut rows: Query<&mut BackgroundColor, With<BodyRows>>,
 ) {
     let tint = match holding.aim {
-        Some(Target::Body { allowed: true }) => ALLOWED,
-        Some(Target::Body { allowed: false }) => REFUSED,
+        Some(Target::Body { allowed: true, .. }) => ALLOWED,
+        Some(Target::Body { allowed: false, .. }) => REFUSED,
         _ => Color::NONE,
     };
     for mut background in &mut rows {

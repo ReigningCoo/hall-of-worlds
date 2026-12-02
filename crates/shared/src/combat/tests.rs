@@ -219,6 +219,7 @@ fn a_fighter_swings_and_practises_its_own_skills() {
             main: Weapon::UNARMED,
             off: None,
             shield: None,
+            slung: None,
         },
         guard: Guard::NONE,
         worn: &[],
@@ -231,7 +232,7 @@ fn a_fighter_swings_and_practises_its_own_skills() {
         vec![SkillId::find("combat/melee/unarmed/human").unwrap()]
     );
     assert_eq!(
-        unarmed.practised_defending(false),
+        unarmed.practised_defending(None),
         SkillId::find("combat/melee/defence/unarmed")
     );
     // Two hands: turns, the off hand with dual wielding practised too.
@@ -240,6 +241,7 @@ fn a_fighter_swings_and_practises_its_own_skills() {
             main: sword(),
             off: Some(blade(Family::Dagger, 300, 350)),
             shield: None,
+            slung: None,
         },
         ..unarmed
     };

@@ -13,6 +13,7 @@ use shared::item::Inventory;
 use shared::protocol::{Landed, ServerMessage};
 use shared::ranged::{Stop, pierced, pierces_shields};
 use shared::sheet::Attributes;
+use shared::shield::Family;
 use shared::vitals::Points;
 
 use super::super::struck::struck;
@@ -45,7 +46,7 @@ pub(super) fn shot_player(
         blocked,
     } = shooter.shot_harm(&shot.shot, &client.defender(tick), where_it_is, &mut rng);
     if blocked {
-        return blocked_by_shield(client, world, (shot, mob, kind), tick);
+        return blocked_by_shield(client, world, (shot, mob, kind, hit.shield), tick);
     }
     let harm = Points(hit.harm.milli().saturating_add(fire.milli()));
     // Less on Easy, more on Hard and Ironman.
@@ -63,13 +64,13 @@ pub(super) fn shot_player(
     if armour { Stop::Armour } else { Stop::Flesh }
 }
 
-/// `shot` by mob `mob` (a `kind`) stopped by `client`'s shield: the leaf
+/// `shot` by mob `mob` (a `kind`) stopped by `client`'s shield, held or slung: the leaf
 /// practised, a pilum's effect laid on, and told. It stops as on anything
 /// hard.
 fn blocked_by_shield(
     client: &mut Client,
     world: &mut ServerWorld,
-    (shot, mob, kind): (&InFlight, Id, CreatureKind),
+    (shot, mob, kind, shield): (&InFlight, Id, CreatureKind, Option<Family>),
     tick: u64,
 ) -> Stop {
     if pierces_shields(&shot.item) {
@@ -78,7 +79,7 @@ fn blocked_by_shield(
         client.refresh_attributes(tick);
         client.unsaved = true;
     }
-    struck(client, world, (Points::ZERO, None, true), kind, tick);
+    struck(client, world, (Points::ZERO, None, shield), kind, tick);
     client.link.send(&ServerMessage::AbilityLanded {
         who: Some(mob),
         target: None,

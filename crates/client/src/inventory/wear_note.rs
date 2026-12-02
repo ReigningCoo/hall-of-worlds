@@ -8,7 +8,7 @@ use shared::creature::CreatureKind;
 use shared::id::Id;
 use shared::item::{Inventory, Item, StackLimits};
 use shared::lang::{Args, Lang};
-use shared::wear::{Fit, WearRefused};
+use shared::wear::{Fit, WearAt, WearRefused};
 
 use super::bag_slots::{explain_move, lift_refused};
 use super::hold::Target;
@@ -59,18 +59,19 @@ pub(super) fn wear_note() -> impl Bundle {
     )
 }
 
-/// What putting this on would come to, by the server's rule: what is in its way
-/// comes off. `new` for something not carried (from the ground).
+/// What putting this on `at` would come to, by the server's rule: what is in
+/// its way comes off. `new` for something not carried (from the ground).
 pub(super) fn try_wearing(
     carried: &Inventory,
     (id, new): (Id, Option<&Item>),
+    at: WearAt,
     god: bool,
     limits: StackLimits,
 ) -> Result<Fit, WearRefused> {
     let mut copy = carried.clone();
     let swapped = match new {
-        Some(item) => copy.wear_new_swapping(item.top().clone(), god, limits),
-        None => copy.wear_swapping(id, god, limits),
+        Some(item) => copy.wear_new_swapping_at(item.top().clone(), at, god, limits),
+        None => copy.wear_swapping_at(id, at, god, limits),
     };
     swapped.map(|swapped| swapped.fit)
 }
@@ -86,23 +87,24 @@ pub(super) fn show_wear_note(
     (note, wording, strength): (Res<WearNote>, Res<Wording>, Res<StrengthRoom>),
     mut texts: Query<&mut Text, With<WearNoteText>>,
 ) {
-    let aiming = (holding.aim == Some(Target::Body { allowed: false }))
-        .then_some(holding.held)
-        .flatten()
-        .and_then(|held| {
-            let new = holding
-                .stock
-                .as_ref()
-                .filter(|(with, _)| *with == GROUND)
-                .map(|(_, item)| item);
-            let refused = new.or_else(|| carried.0.find(held.item.id));
-            let eater = carried.0.creature;
-            if let Some(why) = refused.and_then(|item| refusal(item, eater, &wording.0)) {
-                return Some(why);
-            }
-            let tried = try_wearing(&carried.0, (held.item.id, new), god.0, stacks.0);
-            tried.err().map(|why| explain(why, &carried.0))
-        });
+    let at = match holding.aim {
+        Some(Target::Body { allowed: false, at }) => Some(at),
+        _ => None,
+    };
+    let aiming = (at.zip(holding.held)).and_then(|(at, held)| {
+        let new = holding
+            .stock
+            .as_ref()
+            .filter(|(with, _)| *with == GROUND)
+            .map(|(_, item)| item);
+        let refused = new.or_else(|| carried.0.find(held.item.id));
+        let eater = carried.0.creature;
+        if let Some(why) = refused.and_then(|item| refusal(item, eater, &wording.0)) {
+            return Some(why);
+        }
+        let tried = try_wearing(&carried.0, (held.item.id, new), at, god.0, stacks.0);
+        tried.err().map(|why| explain(why, &carried.0))
+    });
     let aiming = slot_refusal(&holding, &carried.0, &strength).or(aiming);
     let words = match aiming {
         Some(why) => why,
@@ -160,5 +162,6 @@ pub(super) fn explain(why: WearRefused, carried: &Inventory) -> String {
         WearRefused::Stuck(id) => format!("{} won't come off.", name(id)),
         WearRefused::NoRoom(id) => format!("No room to take off {}.", name(id)),
         WearRefused::BagsTied => "The bags tied to your belt need its slots.".into(),
+        WearRefused::NotOnBack => "Only round, kite and tower shields go on the back.".into(),
     }
 }

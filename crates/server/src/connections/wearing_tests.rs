@@ -40,10 +40,16 @@ fn wearing_a_second_hat_takes_the_first_off_into_the_inventory() {
     let mut test = TestClient::new();
     test.send(&[hat(1, None)]);
     let first = hats(&test)[0];
-    test.send(&[ClientMessage::WearItem { item: first }]);
+    test.send(&[ClientMessage::WearItem {
+        item: first,
+        at: shared::wear::WearAt::Usual,
+    }]);
     test.send(&[hat(2, None)]);
     let second = hats(&test)[0];
-    test.send(&[ClientMessage::WearItem { item: second }]);
+    test.send(&[ClientMessage::WearItem {
+        item: second,
+        at: shared::wear::WearAt::Usual,
+    }]);
     assert!(test.client.inventory.is_worn(second));
     assert_eq!(hats(&test), [first]);
 }
@@ -53,10 +59,16 @@ fn a_cursed_hat_holds_and_the_player_is_told_why() {
     let mut test = TestClient::new();
     test.send(&[hat(1, Some(Favour::Cursed))]);
     let cursed = hats(&test)[0];
-    test.send(&[ClientMessage::WearItem { item: cursed }]);
+    test.send(&[ClientMessage::WearItem {
+        item: cursed,
+        at: shared::wear::WearAt::Usual,
+    }]);
     test.send(&[hat(2, None)]);
     let other = hats(&test)[0];
-    let answers = test.send(&[ClientMessage::WearItem { item: other }]);
+    let answers = test.send(&[ClientMessage::WearItem {
+        item: other,
+        at: shared::wear::WearAt::Usual,
+    }]);
     assert!(answers.contains(&ServerMessage::NotWorn {
         item: other,
         why: WearRefused::Stuck(cursed),

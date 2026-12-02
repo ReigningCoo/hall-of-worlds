@@ -4,6 +4,7 @@
 use shared::id::Id;
 use shared::item::{Holder, Inventory, Item, ItemKind, Placed, Rotation, StackLimits};
 use shared::pour::{Held as Liquid, pour};
+use shared::wear::WearAt;
 
 mod coat;
 mod feed;
@@ -32,8 +33,9 @@ pub(super) enum Target {
     Drop { allowed: bool },
     /// On someone's row: it would be given to them.
     Someone(Id),
-    /// On the clothes panel: it would be put on, if it can be.
-    Body { allowed: bool },
+    /// On the clothes panel: it would be put on, if it can be; `at` the back
+    /// on the Back row (a shield slung, shields plan PR 6).
+    Body { allowed: bool, at: WearAt },
     /// On one of the belt's bag slots: it would be tied there (`bag_slots`).
     BagSlot { slot: u8, allowed: bool },
     /// In this grid with its top left cell here, which may be off the grid.

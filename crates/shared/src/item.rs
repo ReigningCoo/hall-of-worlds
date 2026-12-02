@@ -46,6 +46,7 @@ mod shield_def;
 mod stack;
 mod under_def;
 mod wood_def;
+mod worn_at;
 
 pub use category::ItemCategory;
 pub use coin::{COINS, COINS_PER_NEXT, coin_items, coin_stacks};

@@ -31,7 +31,7 @@ impl Inventory {
         let (kept, worn): (Vec<Item>, Vec<Item>) =
             std::mem::take(&mut self.worn).into_iter().partition(keeps);
         self.worn = kept;
-        dropped.extend(worn);
+        dropped.extend(worn.into_iter().map(Item::taken_off));
         dropped
     }
 }

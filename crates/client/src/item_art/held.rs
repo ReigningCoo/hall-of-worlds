@@ -47,6 +47,8 @@ pub(super) fn held_of(look: &Look) -> Option<Held> {
         Look::Blade { blade, quality } => Some(super::blade::held(blade, *quality)),
         Look::Blunt { blunt, quality } => Some(super::blunt::held(blunt, *quality)),
         Look::Ranged { ranged, quality } => Some(super::ranged::held(ranged, *quality)),
+        // Slung on the back, not in a hand (`slung_on`).
+        Look::Shield { shield, .. } if shield.slung => None,
         Look::Shield { shield, quality } => Some(super::shield::held(shield, *quality)),
         _ => None,
     }

@@ -38,6 +38,7 @@ fn fighter<'a>(
             main: Weapon::UNARMED,
             off: None,
             shield,
+            slung: None,
         },
         guard: Guard::NONE,
         worn: &[],
@@ -82,12 +83,14 @@ fn a_bigger_shield_stops_more_and_none_from_behind() {
     let small = fighter(&attributes, &none, Some(shield(Family::Buckler, 900)));
     let large = fighter(&attributes, &none, Some(shield(Family::Round, 6000)));
     let shot = arrow();
-    let chance = |who: &Fighter, sector| who.shot_block_chance(&shot, &shooter, sector, false);
+    let chance = |who: &Fighter, sector| who.shot_block_chance(&shot, &shooter, sector, false).0;
     assert!(chance(&small, Sector::Front) < chance(&large, Sector::Front));
     assert_eq!(chance(&large, Sector::Rear), 0);
     let bare = fighter(&attributes, &none, None);
     assert_eq!(chance(&bare, Sector::Front), 0);
-    let seen = large.shot_block_chance(&shot, &shooter, Sector::Front, true);
+    let seen = large
+        .shot_block_chance(&shot, &shooter, Sector::Front, true)
+        .0;
     assert!(seen > chance(&large, Sector::Front));
 }
 
@@ -125,7 +128,7 @@ fn a_blocked_shot_does_no_harm() {
         );
         if shot.blocked {
             assert_eq!(shot.hit.harm.0, 0);
-            assert!(shot.hit.shield && shot.hit.struck.is_none());
+            assert!(shot.hit.shield.is_some() && shot.hit.struck.is_none());
             blocked += 1;
         } else {
             hit += 1;

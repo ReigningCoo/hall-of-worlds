@@ -3,7 +3,6 @@
 //! each hand holds.
 
 use bevy::prelude::*;
-use shared::creature::Location;
 use shared::id::Id;
 use shared::item::{Inventory, Item};
 use shared::wear::takes_one_place;
@@ -14,12 +13,8 @@ pub(super) fn held_now(inventory: &Inventory, picked_up: Option<Id>) -> Vec<&Ite
         .worn
         .iter()
         .filter(|item| Some(item.id) != picked_up)
-        .filter(|item| {
-            item.kind
-                .def()
-                .wear
-                .is_some_and(|wear| wear.locations.contains(&Location::Held))
-        })
+        // Not a shield slung on the back (shields plan PR 6).
+        .filter(|item| item.is_held())
         .collect()
 }
 

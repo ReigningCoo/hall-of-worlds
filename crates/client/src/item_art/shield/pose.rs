@@ -1,17 +1,18 @@
-//! A shield away from the hand: slung on the back (shields plan PR 6) and
-//! lying or standing on the ground (PR 8). Built here with the model so the
-//! later PRs only place them; nothing draws them yet.
-#![cfg_attr(not(test), allow(dead_code))]
+//! A shield away from the hand: slung on the back (shields plan PR 6), drawn
+//! on creature models (`slung_on`), and lying or standing on the ground (PR
+//! 8), not drawn yet.
 
 use bevy::prelude::*;
 use shared::body::Layout;
 use shared::item::Quality;
 
 use super::{ShieldLook, held};
+use crate::item_art::Look;
 use crate::item_art::armour::set::Coloured;
 use crate::item_art::tool::ToolPiece;
 
 /// How a shield is set on the ground.
+#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::item_art) enum ShieldPose {
     /// Flat on its back, face up.
@@ -23,8 +24,9 @@ pub(in crate::item_art) enum ShieldPose {
 /// How far a standing shield leans back.
 const PROPPED: f32 = 0.2;
 
-/// A shield on the ground, in millimetres, its lowest point on y = 0 and
+/// A shield on the ground (not drawn until PR 8), in millimetres, its lowest point on y = 0 and
 /// the middle of its bounds over the origin.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::item_art) fn shield_pieces(
     look: &ShieldLook,
     quality: Option<Quality>,
@@ -72,6 +74,19 @@ pub(in crate::item_art) fn slung_pieces(
         Vec3::new(x - middle.x, y - middle.y, back - high.z),
     );
     pieces
+}
+
+/// Every shield slung among these looks on the back of this body: one, as
+/// only one goes there.
+pub(in crate::item_art) fn slung_on(layout: &Layout, worn: &[Look]) -> Coloured {
+    (worn.iter())
+        .find_map(|look| match look {
+            Look::Shield { shield, quality } if shield.slung => {
+                Some(slung_pieces(layout, shield, *quality))
+            }
+            _ => None,
+        })
+        .unwrap_or_default()
 }
 
 fn turned(pieces: Coloured, turn: Quat) -> Coloured {

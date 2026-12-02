@@ -158,7 +158,10 @@ fn what_cant_go_where_it_was_asked_stays_on_the_ground() {
 fn clothes_go_straight_on_and_off() {
     let (mut test, sabatons) = holding(ItemKind::FootArmour);
     test.send(&[ClientMessage::DropItem { item: sabatons }]);
-    let answers = test.send(&[ClientMessage::WearFromGround { item: sabatons }]);
+    let answers = test.send(&[ClientMessage::WearFromGround {
+        item: sabatons,
+        at: shared::wear::WearAt::Usual,
+    }]);
     assert!(carrying(&answers).is_worn(sabatons));
     assert!(ground(&answers).is_empty());
 
@@ -170,7 +173,10 @@ fn clothes_go_straight_on_and_off() {
 #[test]
 fn what_is_under_something_comes_off_too() {
     let (mut test, sabatons) = holding(ItemKind::FootArmour);
-    let worn = carrying(&test.send(&[ClientMessage::WearItem { item: sabatons }]));
+    let worn = carrying(&test.send(&[ClientMessage::WearItem {
+        item: sabatons,
+        at: shared::wear::WearAt::Usual,
+    }]));
     let shoes = worn.worn.iter().find(|item| item.kind == ItemKind::Shoes);
     let shoes = shoes.unwrap().id;
     let answers = test.send(&[ClientMessage::DropItem { item: shoes }]);
@@ -184,7 +190,10 @@ fn a_curse_doesnt_let_go_for_the_ground_either() {
     let mut test = in_a_site();
     let answers = test.send(&[give_cursed(ItemKind::Hat)]);
     let hat = carrying(&answers).items.last().unwrap().item.id;
-    test.send(&[ClientMessage::WearItem { item: hat }]);
+    test.send(&[ClientMessage::WearItem {
+        item: hat,
+        at: shared::wear::WearAt::Usual,
+    }]);
     let answers = test.send(&[ClientMessage::DropItem { item: hat }]);
     let seen = carrying(&answers);
     assert!(seen.is_worn(hat));
@@ -333,7 +342,10 @@ fn wearing_a_stack_from_the_ground_leaves_the_rest_there() {
     let hats = &hats.items[0].item;
     let (bottom, top) = (hats.id, hats.top().id);
     test.send(&[ClientMessage::DropItem { item: bottom }]);
-    let answers = test.send(&[ClientMessage::WearFromGround { item: bottom }]);
+    let answers = test.send(&[ClientMessage::WearFromGround {
+        item: bottom,
+        at: shared::wear::WearAt::Usual,
+    }]);
     assert!(carrying(&answers).is_worn(top));
     let left = ground(&answers);
     assert_eq!((left[0].id, left[0].count()), (bottom, 1));

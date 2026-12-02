@@ -29,10 +29,11 @@ pub(super) const fn part(location: Location, layers: &'static [Layer]) -> BodyPa
     }
 }
 
-/// Room for a pack and a cloak.
+/// Room for a pack and a cloak, and a shield slung over them (Over, shields
+/// plan PR 6).
 pub(super) const BACK: BodyPart = BodyPart {
     location: Location::Back,
-    layers: &[Layer::Outer],
+    layers: &[Layer::Outer, Layer::Over],
     places: 2,
 };
 

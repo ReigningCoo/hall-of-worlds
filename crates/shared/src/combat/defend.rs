@@ -9,9 +9,10 @@
 //! effects on the sheet, so the client predicts them as the server rules.
 
 use crate::body::Frame;
-use crate::bonus::{Bonus, Effect, EndsOn, PER_CENT, Source, Stat, Totals};
+use crate::bonus::{Bonus, Effect, EndsOn, PER_CENT, Source, Stat};
 use crate::creature::CreatureKind;
 use crate::energy::ACTION_TICKS_PER_SECOND;
+use crate::item::Item;
 use crate::sheet::Sheet;
 use crate::shield::{MOST_COVER, cover_of};
 
@@ -103,9 +104,10 @@ pub fn recharge_span<'a>(
 
 impl Sheet {
     /// What its moves on a level cost at `now`, per mille (`Stat::MoveCost`
-    /// from its effects; 1000 with none), for `energy::paced_move`.
-    pub fn move_cost_per_mille(&self, now: u64) -> u64 {
-        Totals::of(self.effects.bonuses(now)).per_mille(Stat::MoveCost)
+    /// from its effects and what it wears, a slung shield's; 1000 with none),
+    /// for `energy::paced_move`.
+    pub fn move_cost_per_mille(&self, worn: &[Item], now: u64) -> u64 {
+        self.totals(worn, now).per_mille(Stat::MoveCost)
     }
 }
 

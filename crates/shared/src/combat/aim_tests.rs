@@ -102,6 +102,7 @@ fn fighter<'a>(attributes: &'a Attributes, skills: &'a Skills, worn: &'a [Item])
             main: sword(),
             off: None,
             shield: None,
+            slung: None,
         },
         guard: Guard::NONE,
         worn,

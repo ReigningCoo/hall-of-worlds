@@ -46,7 +46,10 @@ fn bags_are_tied_to_a_worn_belt_by_the_rules_and_untied_with_a_move() {
 
     test.send(&[give(ItemKind::Belt)]);
     let belt = carried(&test, ItemKind::Belt);
-    test.send(&[ClientMessage::WearItem { item: belt }]);
+    test.send(&[ClientMessage::WearItem {
+        item: belt,
+        at: shared::wear::WearAt::Usual,
+    }]);
     assert_eq!(test.client.inventory.bag_slot_count(), 3, "a Rare belt");
     test.send(&[ClientMessage::TieBag {
         item: backpack,

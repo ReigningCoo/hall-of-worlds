@@ -248,6 +248,7 @@ fn a_shot_from_behind_never_lands_on_the_face_and_fire_adds_a_little() {
             main: Weapon::UNARMED,
             off: None,
             shield: None,
+            slung: None,
         };
         Fighter::mob(CreatureKind::Human, &attributes, wielded, &[], Guard::NONE)
     };

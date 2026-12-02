@@ -6,7 +6,7 @@
 
 use crate::id::Id;
 use crate::item::{Inventory, Item, StackLimits};
-use crate::wear::{Fit, Remover, WearRefused};
+use crate::wear::{Fit, Remover, WearAt, WearRefused};
 
 /// What putting something on did: how it fits, what came off for it, and the
 /// energy all that took (`Inventory::changing_cost`).
@@ -19,21 +19,15 @@ pub struct Swapped {
 
 impl Inventory {
     /// Puts this carried item on (only the top of a stack), taking off what is in
-    /// its way. `god` takes off even what won't come off (dev tools).
+    /// its way. `god` takes off even what won't come off (dev tools). A shield
+    /// goes in a hand, from the back if it was slung (`wear_swapping_at`).
     pub fn wear_swapping(
         &mut self,
         id: Id,
         god: bool,
         limits: StackLimits,
     ) -> Result<Swapped, WearRefused> {
-        if self.is_worn(id) {
-            return Err(WearRefused::AlreadyWorn);
-        }
-        let mut after = self.clone();
-        let item = after.take_top(id).ok_or(WearRefused::NoSuchItem)?;
-        let swapped = after.swap_in(item, god, limits)?;
-        *self = after;
-        Ok(swapped)
+        self.wear_swapping_at(id, WearAt::Usual, god, limits)
     }
 
     /// The same for something not carried, such as from the ground.
@@ -43,15 +37,12 @@ impl Inventory {
         god: bool,
         limits: StackLimits,
     ) -> Result<Swapped, WearRefused> {
-        let mut after = self.clone();
-        let swapped = after.swap_in(item, god, limits)?;
-        *self = after;
-        Ok(swapped)
+        self.wear_new_swapping_at(item, WearAt::Usual, god, limits)
     }
 
     /// Takes off what clashes, puts it on, and puts what came off in the inventory.
     /// Leaves `self` part done when refused: callers work on a copy.
-    fn swap_in(
+    pub(super) fn swap_in(
         &mut self,
         item: Item,
         god: bool,
@@ -68,7 +59,7 @@ impl Inventory {
                 return Err(WearRefused::Stuck(other));
             }
             let at = self.worn.iter().position(|worn| worn.id == other);
-            off.extend(at.map(|at| self.worn.remove(at)));
+            off.extend(at.map(|at| self.worn.remove(at).taken_off()));
         }
         let fit = self.check_wear_new(&item)?;
         // A belt coming off, or a worse one going on, must leave slots for the bags.

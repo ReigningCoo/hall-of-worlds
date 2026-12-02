@@ -1,6 +1,6 @@
 # shared: shield
 
-Shields as items (shields plan PR 1, `docs/context/shields.md`): bucklers, round shields, kite and heater shields and body shields, every one held in one hand (owner, 2026-12-01). What one is like, rolling one, what it is called, weighs, takes up in a grid, the Strength it asks and how much of a body it covers. Blocking by facing is `shared::combat`'s (`block.rs`, PR 3), stopping shots too (`shot_block.rs`, PR 4). Not the Defend ability (PR 5), slinging on the back (PR 6), bashing (PR 7), placing (PR 8) or mobs' shields (PR 9). Research: `docs/context/research-shields.md`.
+Shields as items (shields plan PR 1, `docs/context/shields.md`): bucklers, round shields, kite and heater shields and body shields, every one held in one hand (owner, 2026-12-01). What one is like, rolling one, what it is called, weighs, takes up in a grid, the Strength it asks and how much of a body it covers. Blocking by facing is `shared::combat`'s (`block.rs`, PR 3), stopping shots too (`shot_block.rs`, PR 4). Slinging on the back (PR 6) is here (`sling.rs`) and in `shared::wear` (`WearAt`). Not the Defend ability (PR 5, `combat`'s), bashing (PR 7), placing (PR 8) or mobs' shields (PR 9). Research: `docs/context/research-shields.md`.
 
 ## Files
 
@@ -15,6 +15,7 @@ Shields as items (shields plan PR 1, `docs/context/shields.md`): bucklers, round
   - `table.rs`: `Row` (what a design may be like), pattern lists, `BASE`, `rows()` in roll order, `row`. The rows are in `table/`, one file a family (`bucklers.rs`, `rounds.rs`, `kites.rs`, `towers.rs`): changing the order changes rolls.
   - `form.rs`: `ShieldForm`, `family`, `outline`, `name`, `shape` (a cell a 25 cm). `weight.rs`: `face_cm2`, `grams`, `grams_at`. `strength.rs`: `strength_asked`. `cover.rs`: `cover`, `cover_of`, `MOST_COVER`. `hollow.rs`: `ShieldForm::hollow`, `HOLLOW_TAKES`, `HOLLOW_CELLS` (PR 4; tests in `hollow_tests.rs`).
   - `roll.rs`: `roll_any_shield`, `roll_shield`, `roll_design`, `main_materials`.
+  - `sling.rs` (PR 6): `Family::slings`, `ShieldForm::slings`, `slung_cover`, `by_cover`, `SLUNG_MOVE_PERCENT`, `SLUNG_AGILITY_PERCENT`, `SLUNG_FRONT_LOSS`, `SLUNG_SHARE`.
 
 ## Public API
 
@@ -31,6 +32,8 @@ Shields as items (shields plan PR 1, `docs/context/shields.md`): bucklers, round
 - `item` (`ItemKind::Shield`, Armour, `def.rs`), `item_form` (`ItemForm::Shield`, `give_to.rs`, `choices.rs`, `measure.rs`, Material its only field), `combat` (`HeldShield`, `Wielded::shield`), `wear` (one shield held: `check.rs`), `requirement` (Strength), `value` (the face's main material), `shop` (armoursmiths), `bonus` (no armour bonuses for a shield).
 
 ## Notes
+
+- Slung on the back (PR 6, owner 2026-12-01): `ShieldForm::slung` says a worn shield is on the back (set by `wear::WearAt::set_on`, never rolled, cleared by `Item::taken_off`); only Round, Kite and Tower ones (`slings`). It is worn at Over on the Back (`Item::worn_locations`, `worn_layer`), over a pack or cloak without covering them, one at a time, beside a held shield or a two-handed weapon. Its costs go by `slung_cover`, its face against an ordinary person at its own scale, so the same shield costs the same to anyone it fits: `by_cover(face, most)` scales `most` from 0 to all at `MOST_COVER`. Moves (`Stat::MoveCost`, up to 20%) and Agility (up to −15%) are its worn bonuses (`bonus::item_bonuses`); front Defence (up to −20%) and its rear defence (half its leaf, `SLUNG_SHARE`; shots by its whole face) are `combat`'s. First guesses, all.
 
 - Rolling: a row of the family by weight, then a height among the row's 5 cm steps that some construction can be made at (and of the material asked), a width among `Width::at`, then construction, main, facing, rim, boss, grip, guige, profile and paint in that order. A row's own lists only pick among what its construction allows (else the construction's own), and a spiked boss becomes domed on rattan or hide. The research's never-made list holds by the rows and these rules (tested): no metal over 65 cm, no boss on kites, heaters or pavises, the Argive grip only on dished round shields of 80 cm or more.
 - Weights: face area (× 1.15 curved) × (thickness × density + facing), rim along the edge, then boss (smaller under 60 cm across), grip, guige and extras. `weights_match_the_museum_pieces` keeps the targe, rotella, dhal, buckler, targhetta, pavise, hand pavise and a 50 cm adarga within 25% of museum figures; the ignored `print_weights` lists every design's.

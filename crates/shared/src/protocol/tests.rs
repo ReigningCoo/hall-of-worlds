@@ -137,6 +137,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
         },
         ClientMessage::WearItem {
             item: Id(uuid::Uuid::from_u128(7)),
+            at: crate::wear::WearAt::Back,
         },
         ClientMessage::TieBag {
             item: Id(uuid::Uuid::from_u128(7)),
@@ -217,6 +218,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
         },
         ClientMessage::WearFromGround {
             item: Id::for_test(7),
+            at: crate::wear::WearAt::Usual,
         },
         ClientMessage::BinFromGround {
             item: Id::for_test(8),

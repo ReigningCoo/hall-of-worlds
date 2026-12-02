@@ -57,6 +57,10 @@ pub(super) fn held_hollow(carried: &Inventory) -> Option<Id> {
     carried
         .worn
         .iter()
-        .find(|item| matches!(item.form, Some(ItemForm::Shield(_))) && item.container().is_some())
+        .find(|item| {
+            matches!(item.form, Some(ItemForm::Shield(_)))
+                && item.is_held()
+                && item.container().is_some()
+        })
         .map(|item| item.id)
 }

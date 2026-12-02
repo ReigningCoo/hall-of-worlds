@@ -190,8 +190,12 @@ impl Item {
         }
     }
 
-    /// Where it is worn: its kind's locations, less any its form leaves bare.
+    /// Where it is worn: its kind's locations, less any its form leaves bare;
+    /// a shield slung on the back, the back (`worn_at.rs`).
     pub fn worn_locations(&self) -> Vec<Location> {
+        if self.is_slung() {
+            return vec![Location::Back];
+        }
         let bare = self.bare();
         self.kind.def().wear.map_or(Vec::new(), |wear| {
             wear.locations

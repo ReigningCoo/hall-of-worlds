@@ -46,7 +46,10 @@ fn taking_off_what_the_grid_needs_is_refused_with_words() {
         Some(MoveRefused::StrengthInUse)
     );
     // Back on the body, or never leaving, nothing is refused.
-    let on = Target::Body { allowed: true };
+    let on = Target::Body {
+        allowed: true,
+        at: shared::wear::WearAt::Usual,
+    };
     assert_eq!(room.refused(&inventory, id(1), on), None);
     assert_eq!(room.refused(&inventory, id(2), Target::Bin), None);
     let words = super::super::bag_slots::explain_move(MoveRefused::StrengthInUse);

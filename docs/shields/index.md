@@ -36,6 +36,12 @@ A shield can also stop arrows, bolts, stones and anything thrown at you. The big
 
 The **Defend** ability raises your guard for 2 seconds, so your shield blocks blows and stops shots better; while it recharges you attack and move slower, more so the bigger your shield (see [Fighting](../fighting)).
 
+## On your back
+
+A round, kite or tower shield can be slung on your back instead: drop it on the Back row of your clothes. It goes over a backpack or cloak, which stay on and in reach, and putting it on takes as long as changing clothes. You can sling one shield and hold another, or sling one and hold a weapon that needs both hands. Drop it on the clothes anywhere else to take it back in your hand.
+
+From behind, a slung shield blocks blows with half your skill in its kind of shield, and stops shots as one held in front would. It gets in your way, more so the bigger it is: you move slower, your Agility is lower, and you defend less well from the front and sides.
+
 A shield with a hollow, such as the Clipeus, carries darts behind it. While you hold it, its hollow shows below your bag slots on the inventory screen: put darts in it, and Ranged Attack throws them when you have no dart in hand.
 
 ## How they are made
