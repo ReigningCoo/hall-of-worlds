@@ -105,7 +105,11 @@ fn fighter<'a>(attributes: &'a Attributes, skills: &'a Skills, main: Weapon) -> 
         attributes,
         skills: Some(skills),
         raised: Raised::default(),
-        wielded: Wielded { main, off: None },
+        wielded: Wielded {
+            main,
+            off: None,
+            shield: None,
+        },
         guard: Guard::NONE,
         worn: &[],
     }

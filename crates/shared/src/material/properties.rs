@@ -31,6 +31,7 @@ impl Material {
     /// How heavy it is, as tenths of a gram for each cubic centimetre. A first guess.
     pub fn density(self) -> u32 {
         match self {
+            Self::Feathers => 1,
             Self::Cork | Self::Grass | Self::Straw => 2,
             Self::Felt => 3,
             Self::Rattan => 5,
@@ -42,7 +43,7 @@ impl Material {
             Self::Coir => 12,
             Self::Suede => 8,
             Self::BuffLeather | Self::Fur | Self::Leather => 9,
-            Self::Rawhide => 12,
+            Self::Rawhide | Self::Parchment => 12,
             Self::HardenedLeather => 11,
             Self::Chitin | Self::Horn | Self::Silk | Self::Wool => 13,
             Self::Gut | Self::Sinew => 13,

@@ -114,7 +114,8 @@ impl ItemKind {
             | Self::ShoulderArmour
             | Self::TorsoArmour
             | Self::CuirassierTassets
-            | Self::WaistArmour => Armour,
+            | Self::WaistArmour
+            | Self::Shield => Armour,
             Self::Belt
             | Self::Boots
             | Self::Caparison

@@ -28,6 +28,7 @@ fn dual_wielding_reaches_as_far_as_the_shorter_weapon() {
     let spear = Wielded {
         main: weapon(300),
         off: None,
+        shield: None,
     };
     assert_eq!(weapon_reach(&spear), 300);
     let and_dagger = Wielded {
@@ -43,6 +44,7 @@ fn attack_and_kick_reach_by_the_weapon_and_barefoot() {
     let spear = Wielded {
         main: weapon(300),
         off: None,
+        shield: None,
     };
     let (me, them) = (body(0, Size::Medium), body(2000, Size::Large));
     let needed = |thing: BarThing| reach_needed(thing, (&sheet, &spear), &me, &them);
@@ -61,6 +63,7 @@ fn a_spell_reaches_by_its_first_where_and_one_on_the_caster_by_none() {
     let wielded = Wielded {
         main: Weapon::UNARMED,
         off: None,
+        shield: None,
     };
     let (me, them) = (body(0, Size::Medium), body(3000, Size::Medium));
     let needed = |spell| reach_needed(BarThing::Spell(spell), (&sheet, &wielded), &me, &them);

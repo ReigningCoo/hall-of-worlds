@@ -218,6 +218,7 @@ fn a_fighter_swings_and_practises_its_own_skills() {
         wielded: Wielded {
             main: Weapon::UNARMED,
             off: None,
+            shield: None,
         },
         guard: Guard::NONE,
         worn: &[],
@@ -238,6 +239,7 @@ fn a_fighter_swings_and_practises_its_own_skills() {
         wielded: Wielded {
             main: sword(),
             off: Some(blade(Family::Dagger, 300, 350)),
+            shield: None,
         },
         ..unarmed
     };

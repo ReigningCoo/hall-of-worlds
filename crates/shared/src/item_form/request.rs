@@ -160,7 +160,7 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
     if kind.blade_family().is_some() || kind.blunt_family().is_some() {
         return &[Material, Limits];
     }
-    if kind.ranged_family().is_some() {
+    if kind.ranged_family().is_some() || kind == ItemKind::Shield {
         return &[Material];
     }
     // Ammunition's make, and the wood of a shaft if it has one.

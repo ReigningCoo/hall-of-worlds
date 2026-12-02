@@ -39,10 +39,11 @@ pub const fn quality_factor(quality: Option<Quality>) -> i64 {
 pub const HAIR_SHIRT_WILL: i32 = -5 * PER_CENT;
 
 /// What this item gives while worn or held: armour by its weight
-/// (`armour_bonuses`), a hair shirt less Will, then its quality's bonuses
-/// (`quality_bonuses`).
+/// (`armour_bonuses`; not a held shield, which blocks instead), a hair shirt
+/// less Will, then its quality's bonuses (`quality_bonuses`).
 pub fn item_bonuses(item: &Item) -> Vec<Bonus> {
-    let mut bonuses = if item.kind.category() == ItemCategory::Armour {
+    let shield = matches!(item.form, Some(ItemForm::Shield(_)));
+    let mut bonuses = if item.kind.category() == ItemCategory::Armour && !shield {
         armour_bonuses(item)
     } else if is_hair_shirt(item) {
         vec![Bonus::percent(

@@ -77,6 +77,8 @@ pub enum ItemForm {
     Blunt(Box<BluntForm>),
     /// A bow, crossbow, sling or other ranged weapon (`shared::ranged`).
     Ranged(RangedForm),
+    /// A shield (`shared::shield`).
+    Shield(Box<crate::shield::ShieldForm>),
     /// Arrows, bolts, shot or darts (`shared::ranged`): their make.
     Ammo(crate::ranged::AmmoForm),
     /// Gauntlets and other hand pieces.
@@ -160,6 +162,7 @@ impl ItemForm {
             Self::Blade(blade) => blade.name().to_owned(),
             Self::Blunt(blunt) => blunt.name().to_owned(),
             Self::Ranged(ranged) => ranged.name().to_owned(),
+            Self::Shield(shield) => shield.name().to_owned(),
             Self::Ammo(ammo) => ammo.name(),
             Self::Hands(hands) => hands.name().to_owned(),
             Self::Shoulders(shoulders) => shoulders.name().to_owned(),
@@ -221,6 +224,7 @@ impl ItemForm {
             | Self::Blade(_)
             | Self::Blunt(_)
             | Self::Ranged(_)
+            | Self::Shield(_)
             | Self::Ammo(_)
             | Self::Hands(_)
             | Self::Shoulders(_)

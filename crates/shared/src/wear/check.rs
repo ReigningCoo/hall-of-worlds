@@ -84,6 +84,15 @@ impl Inventory {
     /// What on the same layer is in its way. Things taking one place only get in
     /// each other's way once every place is taken.
     pub(super) fn clash(&self, item: &Item) -> Option<Id> {
+        // A shield fills its hand: one is held at a time (owner, 2026-12-01).
+        // A two-handed weapon or a second weapon finds no hand left anyway.
+        let shield = |other: &Item| matches!(other.form, Some(ItemForm::Shield(_)));
+        if shield(item)
+            && let Some(other) =
+                (self.worn.iter()).find(|other| other.id != item.id && shield(other))
+        {
+            return Some(other.id);
+        }
         let one_place = takes_one_place(item);
         for (location, layer) in coverage(item) {
             let here = || {

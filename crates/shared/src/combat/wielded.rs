@@ -4,15 +4,17 @@ use crate::creature::Location;
 use crate::id::Id;
 use crate::item::Inventory;
 
-use super::Weapon;
+use super::{HeldShield, Weapon};
 
 /// The weapons in a creature's hands: the main hand's always the bigger (owner,
 /// 2026-11-07: nobody is left or right handed), and an off hand only when both
-/// hold one. Bare hands when nothing is held.
+/// hold one. Bare hands when nothing is held. A held shield is never a
+/// weapon: it is kept apart (shields plan PR 1), filling its hand.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Wielded {
     pub main: Weapon,
     pub off: Option<Weapon>,
+    pub shield: Option<HeldShield>,
 }
 
 impl Wielded {
@@ -22,6 +24,7 @@ impl Wielded {
         Self {
             main: held.first().map_or(Weapon::UNARMED, |(weapon, _)| *weapon),
             off: held.get(1).map(|(weapon, _)| *weapon),
+            shield: (inventory.worn.iter()).find_map(HeldShield::of),
         }
     }
 

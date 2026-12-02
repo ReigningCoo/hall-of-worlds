@@ -55,6 +55,7 @@ fn material_of(form: &ItemForm) -> Option<Material> {
         ItemForm::Blade(blade) => blade.blade_metal,
         ItemForm::Blunt(blunt) => blunt.head_material,
         ItemForm::Ranged(ranged) => ranged.main,
+        ItemForm::Shield(shield) => shield.main,
         ItemForm::Ammo(ammo) => return ammo.shaft,
         ItemForm::Gem(gem) => gem.material,
         ItemForm::Cask(cask) => cask.wood,

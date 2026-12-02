@@ -1,4 +1,5 @@
-//! What an armoursmith sells: every piece of armour, sets, and horse armour.
+//! What an armoursmith sells: every piece of armour, sets, horse armour and
+//! shields.
 
 use crate::item::ItemKind;
 
@@ -7,12 +8,13 @@ pub(super) const ARMOURSMITH: &[(ItemKind, u64)] = {
     use ItemKind::{
         ArmArmour, ArmourCoat, Aventail, Barding, Bevor, BevoredHelm, Boots, Caparison, Chausses,
         Coif, Corslet, CuirassierTassets, DemiGauntlets, FootArmour, FullArmour, Gambeson,
-        Gauntlets, Gorget, HalfArmour, Helmet, LegArmour, Mantle, PaddedGloves, ShoulderArmour,
-        TorsoArmour, WaistArmour,
+        Gauntlets, Gorget, HalfArmour, Helmet, LegArmour, Mantle, PaddedGloves, Shield,
+        ShoulderArmour, TorsoArmour, WaistArmour,
     };
     &[
         (TorsoArmour, 3),
         (Helmet, 3),
+        (Shield, 2),
         (ShoulderArmour, 2),
         (ArmArmour, 2),
         (Gauntlets, 2),

@@ -77,6 +77,7 @@ fn a_knuckleduster_punch_practises_unarmed_and_is_never_swapped() {
     let wielded = Wielded {
         main: knuckles,
         off: None,
+        shield: None,
     };
     let fighter = holding(kind, &attributes, &skills, wielded);
     for n in 0..8 {
@@ -128,6 +129,7 @@ fn two_knuckledusters_are_dual_wielded() {
     let wielded = Wielded {
         main: weapon(1),
         off: Some(weapon(2)),
+        shield: None,
     };
     let fighter = holding(CreatureKind::Human, &attributes, &skills, wielded);
     let (first, second) = (fighter.swing(0), fighter.swing(1));

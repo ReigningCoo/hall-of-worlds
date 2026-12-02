@@ -194,6 +194,8 @@ pub(super) fn look(wood: Material) -> Option<BarkLook> {
             bark([100, 80, 80], [55, 42, 42], Smooth, MEDIUM),
             Marks::Dashes([150, 125, 110]),
         ),
+        // Grey and deeply furrowed on old trunks (black poplar), for shields.
+        Poplar => bark([120, 115, 105], [60, 57, 52], furrows(14.0), FAINT),
         RedCedar => bark([140, 95, 75], [95, 65, 50], Stringy, MEDIUM),
         Saguaro => dotted(bark([95, 130, 80], [55, 80, 45], Ribbed, 0.0)),
         Sandalwood => bark([60, 58, 56], [28, 27, 26], plates(16.0, 12.0), FAINT),
