@@ -29,13 +29,16 @@ fn dev(what: DevVitals) -> ClientMessage {
     ClientMessage::DevVitals(what)
 }
 
-/// The most of each the test character has, from its attributes.
+/// The most of each the test character has now: from its attributes and
+/// what it wears. Its first clothes are rolled anew each run, and what they
+/// weigh can take a point off, so the bare attributes aren't enough.
 fn most(test: &TestClient) -> (u32, u32) {
+    let limits = test.client.limits(test.world.action_clock.ticks());
     let attributes = &test.client.sheet.attributes;
-    (
-        u32::from(attributes.toughness) / ATTRIBUTE_PER_POINT,
-        u32::from(attributes.will) / ATTRIBUTE_PER_POINT,
-    )
+    // Never more than the attributes give.
+    assert!(limits.health <= u32::from(attributes.toughness) / ATTRIBUTE_PER_POINT);
+    assert!(limits.mana <= u32::from(attributes.will) / ATTRIBUTE_PER_POINT);
+    (limits.health, limits.mana)
 }
 
 #[test]

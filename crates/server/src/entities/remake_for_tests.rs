@@ -2,6 +2,8 @@
 //! kind in their own place.
 
 use shared::creature::CreatureKind;
+use shared::facing::Heading;
+use shared::id::Id;
 use shared::item::Inventory;
 use shared::sheet::Sheet;
 
@@ -11,7 +13,10 @@ impl Population {
     /// Mob `index` made over as a fresh `kind` at rest at `cell` (its home
     /// too), bare handed and as quick as its kind, for tests: nothing of what
     /// it was made with or did before, which can differ from run to run (its
-    /// gear is rolled anew, and how long the level ran first varies).
+    /// gear is rolled anew, and how long the level ran first varies). Its id is
+    /// fixed by `index` (`remade_id`), and it faces the way a mob made with that
+    /// id would, as ids decide blows' luck and a new mob's heading: a random id
+    /// made tests pass or fail by chance.
     pub(crate) fn remake_for_test(
         &mut self,
         index: usize,
@@ -19,6 +24,10 @@ impl Population {
         cell: (i64, i64),
     ) -> &mut Mob {
         let mob = &mut self.mobs[index];
+        let old = mob.id;
+        self.due.retain(|&(_, due)| due != old);
+        mob.id = remade_id(index);
+        mob.heading = Heading(mob.id.0.as_u128() as u16);
         let empty = Inventory::default();
         mob.kind = kind;
         mob.put(cell);
@@ -32,8 +41,11 @@ impl Population {
         mob.wielded = shared::combat::Wielded::of(&empty);
         mob.archery = None;
         mob.speed = Sheet::new(kind).speed(&empty);
-        let id = mob.id;
-        self.due.retain(|&(_, due)| due != id);
         &mut self.mobs[index]
     }
+}
+
+/// The id `remake_for_test` gives mob `index`: the same in every run.
+fn remade_id(index: usize) -> Id {
+    Id::for_test(0x7e57_0000 + index as u128)
 }
