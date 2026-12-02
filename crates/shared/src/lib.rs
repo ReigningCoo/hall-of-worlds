@@ -32,6 +32,7 @@ pub mod clothing;
 pub mod coating;
 pub mod combat;
 pub mod cooking;
+pub mod craft;
 pub mod crafting_bench;
 pub mod creature;
 pub mod debug_report;

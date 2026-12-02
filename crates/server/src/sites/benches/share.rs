@@ -46,7 +46,7 @@ pub(crate) fn share_benches(clients: &mut [Client], world: &mut ServerWorld) {
             let told = visit.benches_sent.get(&piece.at).copied();
             let lit = match bench.holder {
                 Holder::Bench(craft) => {
-                    craft.is_hearth() && bench_tools(world, bench.key, craft).is_lit(now)
+                    craft.is_fired() && bench_tools(world, bench.key, craft).is_lit(now)
                 }
                 Holder::Fire(fireplace) => fireside(world, bench.key, fireplace).is_lit(now),
                 Holder::Casks(_) | Holder::Bottles(_) | Holder::Bar(_) | Holder::Store(_) => false,

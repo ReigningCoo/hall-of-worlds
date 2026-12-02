@@ -1,0 +1,83 @@
+//! Work pieces (owner): a few tool steps make an unstyled blank, an item that
+//! is the input to the next process (a sword: most likely two). Its form keeps
+//! what it will become, its material, grams, the materials' least quality and
+//! every step so far (`WorkHistory`); the item's own quality is its least
+//! quality so far.
+
+use serde::{Deserialize, Serialize};
+
+use super::WorkHistory;
+use crate::id::Id;
+use crate::item::{Item, ItemKind, MadeAt, Quality, Shape};
+use crate::item_form::{Field, ItemForm, Refused};
+use crate::material::Material;
+use crate::stock::Stock;
+
+/// Labour in a work piece's worth, as a share of a Common item's own: half
+/// made (first guess, `item::work_def`).
+pub const WORK_LABOUR_PERCENT: u64 = 50;
+
+/// One work piece: what it becomes and what it has been through.
+#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct WorkForm {
+    /// The kind it will be finished into.
+    pub becomes: ItemKind,
+    /// Its main material (a blade's metal, a shield's wood).
+    pub material: Material,
+    /// What it weighs.
+    pub grams: u32,
+    /// The least quality of the materials that went into it.
+    pub materials: Quality,
+    /// Every step so far.
+    pub history: WorkHistory,
+    /// Processes it has been through: 1 after the first.
+    pub stage: u8,
+}
+
+impl WorkForm {
+    /// "Iron Longsword Blank".
+    pub fn name(&self) -> String {
+        format!("{} {} Blank", self.material.name(), self.becomes.def().name)
+    }
+
+    /// The cells it takes: those of what it becomes.
+    pub fn shape(&self) -> Shape {
+        self.becomes.def().shape
+    }
+}
+
+/// Give Item's: an Iron longsword's blank, or of the metal asked for
+/// (refused for anything an ingot can't be).
+pub fn dev_work_piece(material: Option<Material>) -> Result<WorkForm, Refused> {
+    let material = material.unwrap_or(Material::Iron);
+    if !Stock::Ingot.takes(material) {
+        return Err(Refused(Field::Material));
+    }
+    Ok(WorkForm {
+        becomes: ItemKind::Longsword,
+        material,
+        grams: 1500,
+        materials: Quality::Common,
+        history: WorkHistory::default(),
+        stage: 1,
+    })
+}
+
+/// A new work piece at `quality` (its least so far) with id `id`.
+pub fn new_work_piece(form: WorkForm, quality: Quality, id: Id, made_at: Option<MadeAt>) -> Item {
+    let mut item = Item::new(id, ItemKind::WorkPiece);
+    item.quality = Some(quality);
+    item.made_at = made_at;
+    item.form = Some(ItemForm::Work(Box::new(form)));
+    item
+}
+
+impl Item {
+    /// Which work piece it is, if it is one.
+    pub fn work(&self) -> Option<&WorkForm> {
+        match &self.form {
+            Some(ItemForm::Work(work)) => Some(work),
+            _ => None,
+        }
+    }
+}

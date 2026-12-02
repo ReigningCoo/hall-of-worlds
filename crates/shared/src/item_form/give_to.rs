@@ -102,6 +102,11 @@ pub fn give_form_to(
             let form = crate::stock::dev_stock(stock, request.material, seed)?;
             (ItemForm::Stock(form), Size::Medium)
         }
+        // A blade's blank of the metal asked for (`craft::dev_work_piece`).
+        ItemKind::WorkPiece => {
+            let form = crate::craft::dev_work_piece(request.material)?;
+            (ItemForm::Work(Box::new(form)), Size::Medium)
+        }
         // A sample cooked by the rules, chosen from the seed (`food::dev_food`).
         ItemKind::Dish | ItemKind::Intermediate => {
             let form = crate::food::dev_food(item.kind, quality, seed);

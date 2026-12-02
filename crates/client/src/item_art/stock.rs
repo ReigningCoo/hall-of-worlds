@@ -3,7 +3,7 @@
 //! grow with its grams. Ingots as bars, one a cell; leather as a flat hide
 //! with its top rolled; cloth as a folded bolt; thread as skeins, one a cell;
 //! planks as long boards, one a row. Coloured by the metal, tannage, fibre or
-//! wood.
+//! wood. Work pieces (`shared::craft`) as the stock of their material.
 
 use bevy::prelude::*;
 use shared::item::Item;
@@ -21,8 +21,20 @@ pub struct StockLook {
 }
 
 impl StockLook {
-    /// A piece of stock's look, or `None` for anything else.
+    /// A piece of stock's look, a work piece drawn as the stock of its
+    /// material in its cells (until crafts draw their blanks), or `None` for
+    /// anything else.
     pub fn of(item: &Item) -> Option<Self> {
+        if let Some(work) = item.work() {
+            let shape = work.shape();
+            return Some(Self {
+                stock: Stock::ALL
+                    .into_iter()
+                    .find(|stock| stock.takes(work.material))?,
+                material: work.material,
+                cells: (shape.width, shape.height),
+            });
+        }
         let stock = item.stock()?;
         let shape = stock.shape();
         Some(Self {

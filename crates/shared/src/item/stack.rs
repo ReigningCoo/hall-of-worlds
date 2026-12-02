@@ -39,7 +39,7 @@ impl StackLimits {
     /// The most of this item one stack could hold: 1 for what can't stack.
     pub fn most_of(&self, item: &Item) -> u32 {
         // Pieces of stock join instead (`stock::joins`).
-        if item.container().is_some() || item.stock().is_some() {
+        if item.container().is_some() || item.stock().is_some() || item.work().is_some() {
             return 1;
         }
         let cells = item.shape().cells().count() as u32;

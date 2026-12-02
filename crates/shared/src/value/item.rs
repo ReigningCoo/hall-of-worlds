@@ -105,6 +105,7 @@ fn material(item: &Item) -> Option<Material> {
         ItemForm::Clothing(clothing) => clothing.material,
         ItemForm::Cask(cask) => cask.wood,
         ItemForm::Stock(stock) => stock.material,
+        ItemForm::Work(work) => work.material,
         _ => return None,
     })
 }

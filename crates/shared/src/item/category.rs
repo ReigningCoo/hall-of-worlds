@@ -185,6 +185,7 @@ impl ItemKind {
             | Self::Cloth
             | Self::Thread
             | Self::Plank
+            | Self::WorkPiece
             | Self::Yeast
             | Self::Salt
             | Self::Sulphur

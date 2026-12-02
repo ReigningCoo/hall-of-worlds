@@ -152,6 +152,8 @@ pub enum ItemForm {
     Butchered(crate::butchery::ButcheredForm),
     /// A piece of stock (`shared::stock`): which, of what, and its grams.
     Stock(crate::stock::StockForm),
+    /// A work piece (`shared::craft`): what it becomes and its history.
+    Work(Box<crate::craft::WorkForm>),
 }
 
 impl ItemForm {
@@ -202,6 +204,7 @@ impl ItemForm {
             Self::Lantern(_) => "Lantern".to_owned(),
             Self::Butchered(part) => part.name.clone(),
             Self::Stock(stock) => stock.name(),
+            Self::Work(work) => work.name(),
         }
     }
 
@@ -262,7 +265,8 @@ impl ItemForm {
             | Self::Recipe(_)
             | Self::Lantern(_)
             | Self::Butchered(_)
-            | Self::Stock(_) => &[],
+            | Self::Stock(_)
+            | Self::Work(_) => &[],
         };
         settings.iter().filter_map(|setting| setting.gem.as_ref())
     }

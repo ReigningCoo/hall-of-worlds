@@ -27,7 +27,7 @@ Stock: the in-between materials crafts work from (crafting foundations PR 1, own
 
 ## Used by
 
-- `item` (the five kinds: Materials, with quality, little labour, `stock_def.rs`; stacking in `stack.rs`), `item_form` (name, shape, grams, `choices`' materials, `give_form_to`), `value` (material by weight × `per_kg` + a few minutes' labour), `shop` (blacksmiths ingots, carpenters planks, tailors cloth and thread, leatherworkers leather), client `item_art` (`StockLook`), `item_popup` (`about-ingot` and the rest).
+- `craft` (`take_material` through `take_grams`; work pieces drawn as stock), `item` (the five kinds: Materials, with quality, little labour, `stock_def.rs`; stacking in `stack.rs`), `item_form` (name, shape, grams, `choices`' materials, `give_form_to`), `value` (material by weight × `per_kg` + a few minutes' labour), `shop` (blacksmiths ingots, carpenters planks, tailors cloth and thread, leatherworkers leather), client `item_art` (`StockLook`), `item_popup` (`about-ingot` and the rest).
 
 ## Notes
 

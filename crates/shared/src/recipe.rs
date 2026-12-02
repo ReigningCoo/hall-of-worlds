@@ -15,4 +15,6 @@ pub use form::{RECIPE_GRAMS, RecipeForm, dev_recipe, new_item};
 pub use write::{MOST_NAME_CHARS, fitting_name};
 
 #[cfg(test)]
+mod draft_tests;
+#[cfg(test)]
 mod tests;

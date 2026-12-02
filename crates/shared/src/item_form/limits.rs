@@ -7,7 +7,7 @@ use crate::item::Shape;
 use crate::material::Material;
 
 /// What whoever asks for an item needs of it. Anything left out doesn't matter.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Limits {
     /// A space it must fit in, turned either way.
     pub fits: Option<(u8, u8)>,
