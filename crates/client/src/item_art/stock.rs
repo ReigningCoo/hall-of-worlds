@@ -1,0 +1,171 @@
+//! Stock (`shared::stock`, crafting foundations PR 1): simple pictures of the
+//! in-between materials crafts work from, filling the piece's cells, which
+//! grow with its grams. Ingots as bars, one a cell; leather as a flat hide
+//! with its top rolled; cloth as a folded bolt; thread as skeins, one a cell;
+//! planks as long boards, one a row. Coloured by the metal, tannage, fibre or
+//! wood.
+
+use bevy::prelude::*;
+use shared::item::Item;
+use shared::material::{Category, Material};
+use shared::stock::Stock;
+
+use super::Part;
+
+/// How a piece of stock looks: which, of what, and its cells.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct StockLook {
+    pub stock: Stock,
+    pub material: Material,
+    pub cells: (u8, u8),
+}
+
+impl StockLook {
+    /// A piece of stock's look, or `None` for anything else.
+    pub fn of(item: &Item) -> Option<Self> {
+        let stock = item.stock()?;
+        let shape = stock.shape();
+        Some(Self {
+            stock: stock.stock,
+            material: stock.material,
+            cells: (shape.width, shape.height),
+        })
+    }
+}
+
+/// What the picture spans along its longer side (`VIEW_WIDTH` of 2.5).
+const SPAN: f32 = 2.5;
+
+/// A piece's parts (`Look::Stock`), the picture's camera looking down with -z
+/// up the picture.
+pub(super) fn stock_parts(
+    look: StockLook,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) -> Vec<Part> {
+    let (wide, long) = (f32::from(look.cells.0), f32::from(look.cells.1));
+    let cell = SPAN / wide.max(long);
+    let material = materials.add(material_of(look.material));
+    let darker = materials.add(StandardMaterial {
+        base_color: material_of(look.material).base_color.darker(0.12),
+        ..material_of(look.material)
+    });
+    // The middle of each cell, in rows from the top of the picture.
+    let cells = (0..look.cells.1).flat_map(|row| {
+        (0..look.cells.0).map(move |column| {
+            let x = (f32::from(column) + 0.5 - wide / 2.0) * cell;
+            let z = (f32::from(row) + 0.5 - long / 2.0) * cell;
+            Vec3::new(x, 0.0, z)
+        })
+    });
+    let part = |mesh, material: &Handle<StandardMaterial>, transform| Part {
+        mesh,
+        material: material.clone(),
+        transform,
+    };
+    match look.stock {
+        // A bar a cell, its top narrower than its foot.
+        Stock::Ingot => cells
+            .flat_map(|at| {
+                let foot = Cuboid::new(0.8 * cell, 0.18 * cell, 0.45 * cell);
+                let top = Cuboid::new(0.68 * cell, 0.12 * cell, 0.33 * cell);
+                [
+                    part(meshes.add(foot), &material, Transform::from_translation(at)),
+                    part(
+                        meshes.add(top),
+                        &darker,
+                        Transform::from_translation(at + Vec3::Y * 0.15 * cell),
+                    ),
+                ]
+            })
+            .collect(),
+        // A skein a cell: a fat ring of thread.
+        Stock::Thread => cells
+            .map(|at| {
+                let skein = Torus::new(0.16 * cell, 0.36 * cell);
+                part(
+                    meshes.add(skein),
+                    &material,
+                    Transform::from_translation(at),
+                )
+            })
+            .collect(),
+        // A board a row, the length of the piece, its end grain darker.
+        Stock::Plank => (0..look.cells.1)
+            .flat_map(|row| {
+                let z = (f32::from(row) + 0.5 - long / 2.0) * cell;
+                let length = 0.96 * wide * cell;
+                let board = Cuboid::new(length, 0.12 * cell, 0.8 * cell);
+                let end = Cuboid::new(0.02 * cell, 0.12 * cell, 0.8 * cell);
+                let end_at = Vec3::new(length / 2.0, 0.0, z);
+                [
+                    part(
+                        meshes.add(board),
+                        &material,
+                        Transform::from_xyz(0.0, 0.0, z),
+                    ),
+                    part(
+                        meshes.add(end),
+                        &darker,
+                        Transform::from_translation(end_at),
+                    ),
+                ]
+            })
+            .collect(),
+        // A flat hide, its top edge rolled.
+        Stock::Leather => {
+            let hide = Cylinder::new(0.5, 0.04);
+            let roll = Cylinder::new(0.09 * long * cell, 0.86 * wide * cell);
+            vec![
+                part(
+                    meshes.add(hide),
+                    &material,
+                    Transform::from_scale(Vec3::new(0.94 * wide * cell, 1.0, 0.9 * long * cell)),
+                ),
+                part(
+                    meshes.add(roll),
+                    &material,
+                    Transform::from_xyz(0.0, 0.06 * cell, -0.36 * long * cell)
+                        .with_rotation(Quat::from_rotation_z(std::f32::consts::FRAC_PI_2)),
+                ),
+            ]
+        }
+        // A bolt folded in three, each fold a little in from the last.
+        Stock::Cloth => (0..3)
+            .map(|fold| {
+                let fold = fold as f32;
+                let size = Vec3::new(
+                    (0.9 - 0.05 * fold) * wide * cell,
+                    0.08 * cell,
+                    (0.8 - 0.06 * fold) * long * cell,
+                );
+                let colour = if fold == 1.0 { &darker } else { &material };
+                part(
+                    meshes.add(Cuboid::from_size(size)),
+                    colour,
+                    Transform::from_xyz(0.02 * fold * cell, 0.08 * fold * cell, 0.0),
+                )
+            })
+            .collect(),
+    }
+}
+
+/// What it looks like: metals shine, the rest are matte.
+fn material_of(material: Material) -> StandardMaterial {
+    if material.category() == Category::Metal {
+        return super::ring::metal_material(material, None);
+    }
+    let base_color = match material.wood() {
+        Some(wood) => {
+            let [red, green, blue] = wood.heartwood;
+            Color::srgb_u8(red, green, blue)
+        }
+        None => super::armour::colour_of(material),
+    };
+    StandardMaterial {
+        base_color,
+        perceptual_roughness: 0.9,
+        reflectance: 0.1,
+        ..default()
+    }
+}

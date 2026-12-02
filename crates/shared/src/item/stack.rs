@@ -38,7 +38,8 @@ impl StackLimits {
 
     /// The most of this item one stack could hold: 1 for what can't stack.
     pub fn most_of(&self, item: &Item) -> u32 {
-        if item.container().is_some() {
+        // Pieces of stock join instead (`stock::joins`).
+        if item.container().is_some() || item.stock().is_some() {
             return 1;
         }
         let cells = item.shape().cells().count() as u32;
@@ -50,6 +51,10 @@ impl StackLimits {
     /// How many of `adding`'s items, taken from its top, could go on `stack`: 0 if
     /// they don't all look the same as it, or it is full.
     pub fn room(&self, stack: &Item, adding: &Item) -> u32 {
+        if stack.stock().is_some() {
+            // Pieces of stock join into one (`stock::joins`).
+            return u32::from(crate::stock::joins(stack, adding));
+        }
         if stack.id == adding.id
             || !stack.is_even()
             || !adding.members().all(|one| one.looks_like(stack))
@@ -159,8 +164,14 @@ impl Item {
     }
 
     /// Puts all of `part` on top, keeping its order. On a counted stack it adds
-    /// to the count, and the part's id and `made_at` go: the bottom's stay.
+    /// to the count, and the part's id and `made_at` go: the bottom's stay. A
+    /// piece of stock joins into a piece (`stock::joins` allowed it), its
+    /// grams added.
     pub fn put_on(&mut self, mut part: Item) {
+        if self.stock().is_some() && part.stock().is_some() {
+            self.join_stock(&part);
+            return;
+        }
         if self.is_counted() {
             self.count += part.count();
             return;
@@ -212,6 +223,10 @@ impl Item {
             if !bottle.is_potion() {
                 copy.quality = None;
             }
+        }
+        if let Some(ItemForm::Stock(stock)) = &mut copy.form {
+            // Pieces keep their own grams: they join, keyed on the rest.
+            stock.grams = 0;
         }
         if let Some(ItemForm::Vessel(vessel)) = &mut copy.form {
             vessel.glass = Default::default();

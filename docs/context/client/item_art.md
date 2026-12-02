@@ -67,6 +67,7 @@ Pictures of items: each look is drawn once in 3D, off screen, a page of them at 
 - `Look::Fungus(FungusItemLook)`, `FungusItemLook::of(form)`, `FUNGUS_VARIANTS`: a fungus item, by fungus, slice or not, and variant (a stack shows its bottom one's look seed). `fungus_one(def, variant) -> Vec<FungusPiece>` (`fungus/model.rs`; `FungusPiece { mesh, transform, shiny }`, vertex-coloured, for a white material): one fungus standing, foot at the origin, for `plants`' fungus patches.
 - `Look::Vegetable(VegetableItemLook)`, `VegetableItemLook::of(form)`, `VEGETABLE_VARIANTS`: a vegetable, pulse or grain item, by vegetable, slice or not, and variant (a stack shows its bottom one's look seed), at most 16 pictures each.
 - `Look::Flour(FlourLook)`, `FlourLook::of(item)`: a sack of flour, by its flour's colour.
+- `Look::Stock(StockLook)` (`stock.rs`), `StockLook::of(item)`: a piece of stock (`shared::stock`) filling its cells: ingots as bars, one a cell; leather a flat hide with its top rolled; cloth a folded bolt; thread skeins, one a cell; planks boards, one a row; metals shining (`ring::metal_material`), woods their heartwood, the rest `armour::colour_of`.
 - `Look::Egg(EggLook)`, `EggLook::of(item)`: an egg, by the animal that laid it.
 - `Look::Yeast`: a crock of yeast, the same for every one.
 - `Look::Fruit(FruitItemLook)`, `FruitItemLook::of(form)`, `FRUIT_VARIANTS`: a fruit item, by fruit, slice or not, and variant (a stack shows its bottom one's look seed), at most 16 pictures a fruit.
@@ -108,7 +109,7 @@ Pictures of items: each look is drawn once in 3D, off screen, a page of them at 
 
 ## Depends on
 
-- `common` (`TokenModel`, `ModelMeshes`, `ModelMaterial`, `HerbTable`), `shared::ranged`, `shared::blunt`, `shared::herb`, `shared::fruit`, `shared::vegetable`, `shared::fungus`, `shared::flour`, `shared::farmyard`, `shared::yeast`, `shared::item`, `shared::item_form`, `shared::blade`, `shared::armour`, `shared::body`, `shared::creature`, `shared::material`, `shared::rng`, `shared::underclothes`, `shared::clothing`, `shared::potion`. No other module.
+- `common` (`TokenModel`, `ModelMeshes`, `ModelMaterial`, `HerbTable`), `shared::ranged`, `shared::blunt`, `shared::herb`, `shared::fruit`, `shared::vegetable`, `shared::fungus`, `shared::flour`, `shared::stock`, `shared::farmyard`, `shared::yeast`, `shared::item`, `shared::item_form`, `shared::blade`, `shared::armour`, `shared::body`, `shared::creature`, `shared::material`, `shared::rng`, `shared::underclothes`, `shared::clothing`, `shared::potion`. No other module.
 
 ## Used by
 

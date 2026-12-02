@@ -1,0 +1,79 @@
+//! `StockForm`: what one piece of stock is (`ItemForm::Stock`), its name and
+//! its cells.
+
+use serde::{Deserialize, Serialize};
+
+use super::Stock;
+use crate::clothing::Weave;
+use crate::item::{Item, Shape};
+use crate::item_form::ItemForm;
+use crate::livestock::Carcass;
+use crate::material::Material;
+
+/// One piece of stock: which, of what, from which animal, how woven, and what
+/// it weighs.
+#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct StockForm {
+    pub stock: Stock,
+    /// The metal, tannage, fibre or wood.
+    pub material: Material,
+    /// Leather's animal, by key (`livestock::Carcass::of_key`); none for the
+    /// rest.
+    #[serde(default)]
+    pub source: Option<String>,
+    /// Cloth's weave; none for the rest.
+    #[serde(default)]
+    pub weave: Option<Weave>,
+    /// What this piece weighs, in grams.
+    pub grams: u32,
+}
+
+impl StockForm {
+    /// What it is called: "Iron Ingot", "Cow Suede", "Silk Velvet Cloth",
+    /// "Wool Thread", "Oak Plank".
+    pub fn name(&self) -> String {
+        let material = self.material.name();
+        match self.stock {
+            Stock::Ingot => format!("{material} Ingot"),
+            Stock::Leather => match self.animal() {
+                Some(animal) => format!("{animal} {material}"),
+                None => material.to_owned(),
+            },
+            Stock::Cloth => match self.weave.and_then(|weave| weave.name()) {
+                Some(weave) => format!("{material} {weave} Cloth"),
+                None => format!("{material} Cloth"),
+            },
+            Stock::Thread => format!("{material} Thread"),
+            Stock::Plank => format!("{material} Plank"),
+        }
+    }
+
+    /// Leather's animal as its leather is named ("Cow" for cattle, from the
+    /// hide's "cow leather"), if the table knows it.
+    fn animal(&self) -> Option<String> {
+        let hide = Carcass::of_key(self.source.as_deref()?)?.hide?;
+        let words: Vec<&str> = hide.cured.split_whitespace().collect();
+        let (_, animal) = words.split_last()?;
+        let capital = |word: &&str| {
+            let mut letters = word.chars();
+            let first = letters.next().map(|c| c.to_uppercase().collect::<String>());
+            first.unwrap_or_default() + letters.as_str()
+        };
+        (!animal.is_empty()).then(|| animal.iter().map(capital).collect::<Vec<_>>().join(" "))
+    }
+
+    /// The cells it takes, by its grams.
+    pub fn shape(&self) -> Shape {
+        self.stock.shape(self.grams)
+    }
+}
+
+impl Item {
+    /// Which piece of stock it is, if it is stock.
+    pub fn stock(&self) -> Option<&StockForm> {
+        match &self.form {
+            Some(ItemForm::Stock(stock)) => Some(stock),
+            _ => None,
+        }
+    }
+}

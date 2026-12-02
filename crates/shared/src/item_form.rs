@@ -150,6 +150,8 @@ pub enum ItemForm {
     Lantern(crate::lantern::LanternForm),
     /// A part taken from a corpse (`shared::butchery`): which and from what.
     Butchered(crate::butchery::ButcheredForm),
+    /// A piece of stock (`shared::stock`): which, of what, and its grams.
+    Stock(crate::stock::StockForm),
 }
 
 impl ItemForm {
@@ -199,6 +201,7 @@ impl ItemForm {
             Self::Recipe(recipe) => recipe.name(),
             Self::Lantern(_) => "Lantern".to_owned(),
             Self::Butchered(part) => part.name.clone(),
+            Self::Stock(stock) => stock.name(),
         }
     }
 
@@ -258,7 +261,8 @@ impl ItemForm {
             | Self::Food(_)
             | Self::Recipe(_)
             | Self::Lantern(_)
-            | Self::Butchered(_) => &[],
+            | Self::Butchered(_)
+            | Self::Stock(_) => &[],
         };
         settings.iter().filter_map(|setting| setting.gem.as_ref())
     }

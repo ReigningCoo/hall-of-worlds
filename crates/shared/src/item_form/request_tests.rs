@@ -59,6 +59,7 @@ fn material_of(form: &ItemForm) -> Option<Material> {
         ItemForm::Ammo(ammo) => return ammo.shaft,
         ItemForm::Gem(gem) => gem.material,
         ItemForm::Cask(cask) => cask.wood,
+        ItemForm::Stock(stock) => stock.material,
         ItemForm::Key(_)
         | ItemForm::Herb(_)
         | ItemForm::Bottle(_)

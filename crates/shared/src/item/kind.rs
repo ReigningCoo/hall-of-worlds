@@ -27,6 +27,19 @@ pub enum ItemKind {
     /// Kindling split from a log (`shared::woodcutting`), counted: which wood
     /// is in its form.
     Kindling,
+    // Stock (`shared::stock`): in-between materials crafts work from, each
+    // piece its own item keeping its grams, with quality; what it is is in
+    // its form.
+    /// A cast bar of a metal.
+    Ingot,
+    /// A tanned skin of an animal: leather, suede, rawhide, buff or fur.
+    Leather,
+    /// A bolt of cloth of a fibre and weave.
+    Cloth,
+    /// A skein of thread of a fibre.
+    Thread,
+    /// A sawn plank of a wood.
+    Plank,
     /// A yeast (`shared::yeast`): each its own item, with its own clock.
     Yeast,
     /// A dish cooked (`shared::food`), counted in servings: what it is in its

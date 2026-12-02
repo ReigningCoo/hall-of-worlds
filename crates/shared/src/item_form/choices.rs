@@ -77,6 +77,11 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
                 .collect(),
             ..Choices::default()
         },
+        // Stock (`shared::stock`): its metals, tannages, fibres or woods.
+        _ if let Some(stock) = crate::stock::Stock::of(kind) => Choices {
+            materials: stock.materials(),
+            ..Choices::default()
+        },
         // Any vessel; empty, or full of a water or an oil.
         ItemKind::Vessel => Choices {
             vessels: crate::vessel::VesselKind::ALL.to_vec(),

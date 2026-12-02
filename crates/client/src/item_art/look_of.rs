@@ -51,6 +51,9 @@ pub fn look_of(item: &Item) -> Option<Look> {
         ItemKind::Meat | ItemKind::AnimalPart => return Some(Look::Food(ItemKind::RawMeat)),
         _ => {}
     }
+    if let Some(stock) = super::stock::StockLook::of(item) {
+        return Some(Look::Stock(stock));
+    }
     if let Some(flour) = super::FlourLook::of(item) {
         return Some(Look::Flour(flour));
     }

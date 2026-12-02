@@ -99,6 +99,7 @@ pub mod site;
 pub mod skill;
 pub mod spell;
 pub mod spot;
+pub mod stock;
 pub mod story;
 pub mod surface;
 pub mod trade;
