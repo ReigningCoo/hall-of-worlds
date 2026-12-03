@@ -87,7 +87,10 @@ pub(super) fn pick_on_click(
         }
         return;
     }
-    if matches!(*mode, ClickMode::PlaceFurniture | ClickMode::PlaceBench) {
+    if matches!(
+        *mode,
+        ClickMode::PlaceFurniture | ClickMode::PlaceBench | ClickMode::PlaceOwn
+    ) {
         if let Some((x, y)) = super::picking::floor_cell(ray, ground) {
             furniture.write(FurnitureClicked { x, y });
         }

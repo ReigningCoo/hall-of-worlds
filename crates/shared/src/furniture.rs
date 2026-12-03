@@ -30,7 +30,8 @@ pub use bed::Bed;
 pub use booth::booth;
 pub use candles::Candles;
 pub use carried::{
-    FURNITURE_KINDS, FurnitureForm, design_name, designs, furniture_to, has_sizes, kind_of, sizes,
+    FURNITURE_KINDS, FurnitureForm, PlacedPiece, design_name, designs, furniture_to, has_sizes,
+    kind_of, sizes,
 };
 pub use clutter::{Barrel, Crates, Sacks};
 pub use free::{free_for_bench, takes_furniture};

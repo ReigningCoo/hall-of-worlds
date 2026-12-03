@@ -34,6 +34,10 @@ pub enum ClickMode {
     /// Puts the crafting bench Create Crafting Bench has set up on the cell
     /// (in a site), shown first as a ghost (`BenchGhost`); right click turns it.
     PlaceBench,
+    /// Puts a furniture item down in the player's own room at the inn
+    /// (Place, `place_furniture`), shown first as a ghost (`PlacingGhost`), or
+    /// takes back a piece they put there.
+    PlaceOwn,
 }
 
 /// Whether the client is connected to the server (set by `connection`).

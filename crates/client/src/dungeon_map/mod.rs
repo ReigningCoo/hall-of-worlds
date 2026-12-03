@@ -27,6 +27,7 @@ mod fruit_showcase;
 mod fungi;
 mod furniture;
 mod herbs;
+mod own_ghost;
 pub use field::CROP_STAGES;
 pub use herbs::HERB_STAGES;
 mod gate_picking;
@@ -264,8 +265,10 @@ impl Plugin for DungeonMapPlugin {
             )
             .add_systems(
                 Update,
-                (bench_ghost::follow_pointer, bench_ghost::draw_ghost)
-                    .chain()
+                (
+                    (bench_ghost::follow_pointer, bench_ghost::draw_ghost).chain(),
+                    (own_ghost::follow_pointer, own_ghost::draw_ghost).chain(),
+                )
                     .after(PlayerSystems::Travel)
                     .after(View3dSystems::Place)
                     .run_if(in_state(GameView::Dungeon)),

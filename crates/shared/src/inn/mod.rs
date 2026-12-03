@@ -22,6 +22,7 @@ mod furnish;
 mod ground;
 mod mess;
 mod own_room;
+mod placing;
 mod posts;
 mod room;
 mod seats;
@@ -32,6 +33,7 @@ mod welcome;
 
 pub use mess::{MessKind, MessMark};
 pub use own_room::{OwnRoom, own_room_at, own_rooms};
+pub use placing::{PlaceRefused, may_place};
 pub use posts::{Post, StaffPosts, staff_posts};
 pub use room::{CORNER_TIER, InnRoom, OPEN_TIER, RoomKind};
 pub use seats::{Seat, seats};
@@ -93,5 +95,7 @@ pub fn rooms(index: u32) -> Vec<InnRoom> {
     }
 }
 
+#[cfg(test)]
+mod placing_tests;
 #[cfg(test)]
 mod tests;

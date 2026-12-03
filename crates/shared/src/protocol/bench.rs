@@ -34,6 +34,8 @@ pub enum BenchAsk {
     },
     /// Developer tools: make a crafting bench (`DevBench`).
     Dev(DevBench),
+    /// Furniture in the player's own room at the inn (`FurnitureAsk`).
+    Own(super::FurnitureAsk),
 }
 
 /// About crafting benches (`ServerMessage::Bench`).

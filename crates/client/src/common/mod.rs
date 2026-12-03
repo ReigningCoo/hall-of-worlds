@@ -91,7 +91,7 @@ mod world;
 pub use account_role::{AccountRole, OpenAccounts};
 pub use action_tick::{ServerTick, take_clock};
 pub use audio::{AudioPrefs, SoundSwitches};
-pub use bench_ghost::BenchGhost;
+pub use bench_ghost::{BenchGhost, PlacingGhost};
 pub use benches::{BenchHere, Benches};
 pub use bonus_words::{amount_of, bonus_line, does_words, effect_lines, stat_words, written};
 pub use browser::open_in_browser;

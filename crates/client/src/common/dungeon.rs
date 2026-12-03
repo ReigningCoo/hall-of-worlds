@@ -1,5 +1,7 @@
 //! The site level the player is on, as far as they know it.
 
+mod gone;
+
 use bevy::prelude::*;
 use shared::dungeon::{Cell, Level, RoomId, Sight};
 use shared::movement::FlatGround;
@@ -204,6 +206,8 @@ impl CurrentDungeon {
                 self.remembered.insert(x, y);
             }
         }
+        // A piece no longer there (taken back, say) goes from the cells sent.
+        self.drop_gone_furniture(chunk);
         for piece in &chunk.furniture {
             // Its move costs then match the server's.
             self.level.place_furniture(*piece);
