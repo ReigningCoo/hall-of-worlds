@@ -3,8 +3,8 @@
 //! under Woodwork (PR 1). The rules (PR 2), on the crafting rules
 //! (`shared::craft`): processing logs into wood stock cut as Boards, Staves,
 //! Billets and Shafts (offcuts back as kindling), green wood seasoning on
-//! world time, what is made from a draft (all-wood things for now, wooden
-//! blunt weapons since PR 8), which
+//! world time, what is made from a draft (all-wood things, wooden blunt
+//! weapons since PR 8, and with Smithing's metal parts since PR 10), which
 //! tool decides which option, the order both sides check, its chance and
 //! quality, and the finished item with its finish of oil or a potion and a
 //! cask's toast. The Workbench (`crafting_bench::Craft::Workbench`) holds
@@ -14,8 +14,10 @@
 mod blank;
 mod blunt;
 mod check;
+mod fitted;
 mod make;
 mod making;
+mod metal;
 mod options;
 mod order;
 mod plan;
@@ -31,13 +33,15 @@ mod workshop;
 pub use blank::{Blank, WoodCut};
 pub use blunt::{BLUNT_ROLL_WOOD, blunt_in_wood};
 pub use check::{MakeChecked, ProcessChecked, WoodChecked, WoodRefused};
+pub use fitted::{FITTED, Fit, HAFTED, part_form};
 pub use make::{Made, WASTE_PERCENT, make, part_uses};
 pub use making::{MakeRefused, Making, Place, WoodStep, parts_of};
+pub use metal::{check_metal, fit_metal, fitted_draft, is_hafted, material_for, metal_grams};
 pub use options::{OPTIONS, WOODEN_HEADS, head_allowed, request_for, tool_kind};
 pub use order::{WoodworkOrder, Work};
 pub use plan::{
-    AWAY_BEST, GREEN_STEPS, HARDENED_STEPS, RIVEN_STEPS, capped, chance_steps, plan_making, rolled,
-    wood_steps,
+    AWAY_BEST, FITTED_STEPS, GREEN_STEPS, HARDENED_STEPS, RIVEN_STEPS, capped, chance_steps,
+    plan_making, rolled, wood_steps,
 };
 pub use processing::{GREEN_PERCENT, ProcessRefused, Processed, Processing, process, processing};
 pub use product::{PRODUCTS, Product};
@@ -59,6 +63,8 @@ mod blunt_tests;
 mod furniture_tests;
 #[cfg(test)]
 mod making_tests;
+#[cfg(test)]
+mod metal_tests;
 #[cfg(test)]
 mod processing_tests;
 #[cfg(test)]

@@ -97,6 +97,7 @@ fn bowl(bench: bool, count: u32) -> WoodworkOrder {
         work: Work::Make {
             draft: Draft::new(ItemKind::Bowl, None, RollRequest::NONE),
             parts: vec![Id::for_test(91)],
+            metal: Vec::new(),
             finish: None,
             toast: Toast::Untoasted,
         },

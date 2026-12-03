@@ -38,6 +38,7 @@ fn making<'a>(draft: &'a Draft, row: &'a [WoodStep], parts: &'a [&'a Item]) -> M
         draft,
         steps: row,
         parts,
+        metal: &[],
         finish: None,
         toast: Toast::Untoasted,
         place: BENCH_FIRE,

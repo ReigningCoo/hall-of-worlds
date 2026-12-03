@@ -86,7 +86,8 @@ pub(in crate::woodwork) fn answer_plans(
 /// Puts a plan on the bench; with no steps yet, the tools it needs too.
 pub(in crate::woodwork) fn use_plan(bench: &mut Bench, draft: shared::craft::Draft, name: String) {
     if bench.steps.is_empty()
-        && let Some(product) = Product::of(draft.kind)
+        && let Some(product) =
+            (Product::of(draft.kind)).or_else(|| Product::for_making(draft.kind, true))
     {
         for &tool in product.tools {
             let end = bench.steps.len();

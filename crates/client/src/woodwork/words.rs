@@ -8,7 +8,7 @@ use shared::craft::CERTAIN;
 use shared::id::{Id, stand_ins};
 use shared::item::{Inventory, Item, ItemKind};
 use shared::woodwork::{
-    MakeRefused, ProcessRefused, Product, WoodChecked, WoodRefused, process, wood_of,
+    Fit, MakeRefused, ProcessRefused, Product, WoodChecked, WoodRefused, process, wood_of,
 };
 
 use super::order::Unready;
@@ -70,15 +70,50 @@ pub(super) fn chance_words(chance: u32) -> String {
 /// What a plan's kind takes: "Takes a Stave and a Plank; needs Drawknife,
 /// Chisel and Mallet; bent at a fire."
 pub(super) fn needs_words(kind: ItemKind) -> Option<String> {
-    let product = Product::of(kind)?;
-    let parts: Vec<&str> = product.parts.iter().map(|blank| blank.word()).collect();
+    let product = Product::of(kind).or_else(|| Product::for_making(kind, true))?;
+    let mut parts: Vec<&str> = product.parts.iter().map(|blank| blank.word()).collect();
+    parts.extend(product.metal.iter().map(|&fit| fit_word(fit)));
     let tools: Vec<&str> = product.tools.iter().map(|tool| tool.name()).collect();
     let mut words = format!("Takes {}; needs {}", parts.join(" and "), list(&tools));
     if product.bends {
         words.push_str("; bent at a lit fire with the Mallet");
     }
+    let extras: Vec<&str> = product.extras.iter().map(|&fit| fit_word(fit)).collect();
+    if !extras.is_empty() {
+        words.push_str(&format!("; may be fitted with {}", or_list(&extras)));
+    }
+    if let Some(fitted) = Product::for_making(kind, true).filter(|f| !std::ptr::eq(*f, product)) {
+        let metal: Vec<&str> = fitted.metal.iter().map(|&fit| fit_word(fit)).collect();
+        let metal = metal
+            .into_iter()
+            .chain(fitted.extras.iter().map(|&fit| fit_word(fit)));
+        words.push_str(&format!(
+            "; or with Smithing's {}",
+            or_list(&metal.collect::<Vec<_>>())
+        ));
+    }
     words.push('.');
     Some(words)
+}
+
+/// A metal part's word, as a box takes it.
+fn fit_word(fit: Fit) -> &'static str {
+    match fit {
+        Fit::Arrowheads => "Arrowheads",
+        Fit::BoltHeads => "Bolt Heads",
+        Fit::Hoops => "Cask Hoops",
+        Fit::Prod => "a Crossbow Prod",
+        Fit::Head => "a Weapon Head",
+        Fit::Fitting(fitting) => fitting.name(),
+    }
+}
+
+/// "A, B or C".
+fn or_list(names: &[&str]) -> String {
+    match names {
+        [rest @ .., last] if !rest.is_empty() => format!("{} or {last}", rest.join(", ")),
+        _ => list(names),
+    }
 }
 
 /// "A, B and C".
@@ -133,7 +168,11 @@ fn make_words(why: MakeRefused) -> &'static str {
         MakeRefused::PartCount => "Not as many pieces of wood as it takes.",
         MakeRefused::WrongPart(_) => "A piece of wood isn't the blank this takes.",
         MakeRefused::TooLittle(_) => "A piece of wood is too small.",
-        MakeRefused::Head => "Only Blunt and Fire heads are made of wood.",
+        MakeRefused::Head => "Only Blunt and Fire heads are made of wood; fit metal arrowheads.",
+        MakeRefused::MetalCount => "Not as many metal parts as it takes, or too few heads.",
+        MakeRefused::WrongMetal(_) => {
+            "A metal part isn't one this takes, or doesn't suit the plan."
+        }
         MakeRefused::Toast => "Only a cask is toasted.",
         MakeRefused::Finish => "Only oil or a potion finishes wood.",
     }

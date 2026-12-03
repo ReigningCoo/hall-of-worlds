@@ -19,6 +19,8 @@ pub(super) enum Kind {
     Wood,
     /// A bottle of oil or a potion, the finish.
     Finish,
+    /// One of Smithing's parts, carried (woodwork plan PR 10).
+    Metal,
 }
 
 /// One step: a tool and the stacks put into its boxes.

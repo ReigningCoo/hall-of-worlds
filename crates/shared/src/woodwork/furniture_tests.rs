@@ -41,6 +41,7 @@ fn made(kind: ItemKind, request: RollRequest, tools: &[Tool]) -> Item {
         draft: &draft,
         steps: &row,
         parts: &parts,
+        metal: &[],
         finish: None,
         toast: Toast::Untoasted,
         place: Place {

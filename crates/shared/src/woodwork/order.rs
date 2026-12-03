@@ -19,11 +19,13 @@ pub enum Work {
     /// (Staves unless Billets).
     Process { input: Id, rive_into: Blank },
     /// A making from a draft (`Making`): the carried pieces of wood stock in
-    /// its input boxes in order, a carried bottle of oil or a potion as its
-    /// finish (given back empty), and a cask's toast.
+    /// its input boxes in order, Smithing's carried parts after them (PR 10),
+    /// a carried bottle of oil or a potion as its finish (given back empty),
+    /// and a cask's toast.
     Make {
         draft: Draft,
         parts: Vec<Id>,
+        metal: Vec<Id>,
         finish: Option<Id>,
         toast: Toast,
     },

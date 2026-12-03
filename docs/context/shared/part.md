@@ -28,7 +28,7 @@ Smithing's part items (smithing plan PR 5, owner 2026-12-01; plan in `docs/conte
 
 ## Used by
 
-- `item` (the kinds' rows, category, stacking), `item_form` (`ItemForm::Part`, `give_form_to`, `choices`, `fields`), `value` (the part's metal), `smithing` (`Blank::of` parts, `batch` in `product_grams` and `completed`), `shop` (blacksmiths sell buckles, rivets, arrowheads, hoops and fittings); client `item_art` (`part.rs`, `PartLook`), `craft_panel` (`OptionValue::Part`). Leatherwork's goods and Woodwork PR 10 join them.
+- `item` (the kinds' rows, category, stacking), `item_form` (`ItemForm::Part`, `give_form_to`, `choices`, `fields`), `value` (the part's metal), `smithing` (`Blank::of` parts, `batch` in `product_grams` and `completed`), `shop` (blacksmiths sell buckles, rivets, arrowheads, hoops and fittings); client `item_art` (`part.rs`, `PartLook`), `craft_panel` (`OptionValue::Part`). Leatherwork's goods join them; `woodwork` (PR 10: `Fit`, `check_metal`, `fit_metal`, hafting by `Fitted::with_wood`) and the server's `connections/woodwork/make.rs` join and take them.
 
 ## Notes
 

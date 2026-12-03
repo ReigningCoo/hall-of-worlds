@@ -13,6 +13,7 @@ mod show;
 
 use bevy::prelude::*;
 use shared::item::ItemKind;
+use shared::part::HeadOf;
 use shared::recipe::Entry;
 use shared::woodwork::PRODUCTS;
 
@@ -54,7 +55,14 @@ pub(super) struct Plans {
 
 /// Every kind Woodwork makes, in the order the writer lists them.
 pub(super) fn kinds() -> Vec<ItemKind> {
-    PRODUCTS.iter().map(|product| product.kind).collect()
+    let mut kinds: Vec<ItemKind> = PRODUCTS.iter().map(|product| product.kind).collect();
+    // Hafted weapons, made from Smithing's heads (PR 10).
+    for head in HeadOf::ALL {
+        if !kinds.contains(&head.kind()) {
+            kinds.push(head.kind());
+        }
+    }
+    kinds
 }
 
 #[cfg(test)]
