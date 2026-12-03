@@ -6,4 +6,4 @@ has_children: true
 
 # Gameplay
 
-How to play: making a character, The Way Inn where you start, the controls, fighting, how hard the game is, the things you can find, wear and carry, alchemy, woodcutting, woodwork and butchery.
+How to play: making a character, The Way Inn where you start, the controls, fighting, how hard the game is, the things you can find, wear and carry, alchemy, woodcutting, woodwork, smithing and butchery.
