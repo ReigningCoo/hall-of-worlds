@@ -12,6 +12,7 @@ use crate::sheet::Attribute;
 
 mod bar;
 mod bar_slot;
+mod description;
 mod knowing;
 mod learned;
 mod skill;
@@ -91,6 +92,11 @@ pub enum Ability {
     /// (`shared::smithing`, smithing plan PR 3): from Smithing, at a Forge, a
     /// town or with what is carried.
     Smith,
+    /// The weapon in the next sheath, scabbard or frog hung at the belt drawn
+    /// into a hand, the held one put back first if its holder is empty
+    /// (`shared::sheath`'s `draw.rs`, leatherwork plan PR 2): learned on first
+    /// hanging one.
+    DrawWeapon,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -106,11 +112,12 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 22] = [
+    pub const ALL: [Ability; 23] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
         Self::Bash,
+        Self::DrawWeapon,
         Self::Magic,
         Self::Sneak,
         Self::Flutter,
@@ -156,6 +163,7 @@ impl Ability {
             Self::Woodwork => "Woodwork",
             Self::Place => "Place",
             Self::Smith => "Smith",
+            Self::DrawWeapon => "Draw Weapon",
         }
     }
 
@@ -194,7 +202,8 @@ impl Ability {
             | Self::Magic
             | Self::RangedAttack
             | Self::Defend
-            | Self::Bash => Use::Active,
+            | Self::Bash
+            | Self::DrawWeapon => Use::Active,
         }
     }
 
@@ -223,53 +232,14 @@ impl Ability {
             // Collect Water and Ferment as their skills, Water and Fermenting.
             // Cook as its skill, Cooking.
             Self::NightVision | Self::CollectWater | Self::Ferment | Self::Cook => &[Perception],
-            Self::Sneak => &[Agility],
+            // Quick hands.
+            Self::Sneak | Self::DrawWeapon => &[Agility],
             // As the ranged skills.
             Self::RangedAttack => &[Agility, Perception],
             // As their skill, Alchemy.
             Self::PressOil | Self::PressJuice | Self::Alchemy => &[Intellect],
             // As spells' Form, which every spell uses.
             Self::Magic => &[Intellect, Will],
-        }
-    }
-
-    /// What it does, in a line for its tip.
-    pub const fn description(self) -> &'static str {
-        match self {
-            Self::Attack => "Strikes your target with what you hold, or without.",
-            Self::Flutter => "Takes to the air for a moment.",
-            Self::Kick => "Kicks your target a step away, or the closed door beside you.",
-            Self::NightVision => "Sees in the dark.",
-            Self::Trample => "Charges down whoever is in the way.",
-            Self::Sneak => "Moves slowly and quietly while it is on.",
-            Self::PressOil => "Presses vegetables, nuts or seeds into a bottle of oil.",
-            Self::PressJuice => "Presses fruit into juice, in a cask or vessel you carry.",
-            Self::Alchemy => "Works herbs and liquids through your apparatus, step by step.",
-            Self::CollectWater => {
-                "Fills your empty bottles, one after another, at the water you face."
-            }
-            Self::FellTree => "Fells the tree you face with the one-handed axe you hold.",
-            Self::CutKindling => "Splits a log into kindling with the one-handed axe you hold.",
-            Self::MakeCampfire => {
-                "Lights a campfire on the ground you face with kindling, or feeds the fire you face."
-            }
-            Self::Cook => "Cooks food through your tools, step by step, in rows that can join.",
-            Self::Woodwork => "Works wood through your tools, step by step, into what you draft.",
-            Self::Smith => "Works metal through your tools, step by step, into what you draft.",
-            Self::Place => {
-                "Puts furniture down in your own room at the inn, or takes back what you put there."
-            }
-            Self::Magic => "Designs spells, step by step, for your spellbook.",
-            Self::RangedAttack => {
-                "Shoots or throws at your target with the ranged weapon you hold."
-            }
-            Self::Defend => {
-                "Raises your guard for a moment; you attack and move slower until it is ready again."
-            }
-            Self::Bash => "Strikes your target with the shield you hold.",
-            Self::Ferment => {
-                "Sets a cask of juice, or of water with fruit or grain, fermenting with yeast."
-            }
         }
     }
 

@@ -135,6 +135,7 @@ pub(super) fn start_ability(
         Ability::Kick => return super::kick::start_kick(client, world, target),
         Ability::Bash => return super::bash::start_bash(client, world, target),
         Ability::Defend => return super::defend::start_defend(client, world),
+        Ability::DrawWeapon => return draw_weapon::start_draw(client, world),
         Ability::RangedAttack => return shoot::start_shot(client, world, target),
         Ability::CollectWater => return super::collect_water::start_collect(client, world),
         Ability::PressOil => return super::press_oil::choose_press(client, world, target),
@@ -282,6 +283,7 @@ pub(super) fn cancel_ability(client: &mut Client, world: &ServerWorld) -> bool {
 
 mod coat;
 mod coated;
+mod draw_weapon;
 mod ensnare;
 mod mob_blows;
 mod shoot;
@@ -316,6 +318,8 @@ mod collect_water_tests;
 mod cook_tests;
 #[cfg(test)]
 mod death_tests;
+#[cfg(test)]
+mod draw_weapon_tests;
 #[cfg(test)]
 mod drink_tests;
 #[cfg(test)]

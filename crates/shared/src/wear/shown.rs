@@ -8,12 +8,16 @@ use crate::item::{Inventory, Item, Quality};
 use crate::item_form::ItemForm;
 
 /// One worn thing as others see it: its form, how well made it looks, and the
-/// fingers it is made for. Nothing secret: no id, magic or curses.
+/// fingers it is made for. Nothing secret: no id, magic or curses. `sheathed`:
+/// a weapon in the holder hung at the belt just before it in the list
+/// (leatherwork plan PR 2), drawn there rather than in a hand.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WornLook {
     pub form: ItemForm,
     pub quality: Option<Quality>,
     pub fingers: Option<u8>,
+    #[serde(default)]
+    pub sheathed: bool,
 }
 
 impl ItemForm {
@@ -75,7 +79,8 @@ impl Inventory {
     /// What a picture of this creature shows of what it wears, innermost first:
     /// everything drawn, except what something else drawn covers at every place it
     /// is (a gambeson under a harness), and the blades and ranged weapons it holds,
-    /// in the order taken up, then the sheaths hung from the belt. A surcoat
+    /// in the order taken up, then the sheaths hung from the belt, each with
+    /// the weapon in it (`WornLook::sheathed`). A surcoat
     /// isn't drawn yet, so what it covers still shows.
     pub fn shown(&self) -> Vec<WornLook> {
         let mut shown: Vec<&Item> = self
@@ -101,20 +106,32 @@ impl Inventory {
                 form: drawn(item)?.as_seen(),
                 quality: item.quality,
                 fingers: item.made.fingers,
+                sheathed: false,
             })
         });
         // Sheaths hung from the belt last, in their places' order (left hip,
-        // then right: `shared::sheath`).
-        let hung = self.tied_in(true).filter_map(|item| {
+        // then right: `shared::sheath`), each followed by the weapon in it.
+        let hung = self.tied_in(true).flat_map(|item| {
             let form = item
                 .form
                 .clone()
-                .filter(|form| matches!(form, ItemForm::Sheath(_)))?;
-            Some(WornLook {
+                .filter(|form| matches!(form, ItemForm::Sheath(_)));
+            let holder = form.map(|form| WornLook {
                 form,
                 quality: item.quality,
                 fingers: None,
-            })
+                sheathed: false,
+            });
+            let weapon = self.sheathed_in(item.id).filter(|_| holder.is_some());
+            let weapon = weapon.and_then(|weapon| {
+                Some(WornLook {
+                    form: drawn(weapon)?.as_seen(),
+                    quality: weapon.quality,
+                    fingers: None,
+                    sheathed: true,
+                })
+            });
+            holder.into_iter().chain(weapon)
         });
         worn.chain(hung).collect()
     }

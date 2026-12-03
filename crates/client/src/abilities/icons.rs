@@ -32,5 +32,6 @@ pub(super) fn icon_path(ability: Ability) -> &'static str {
         Ability::Magic => MAGIC_ICON,
         Ability::RangedAttack => "icons/delapouite/bow-arrow.png",
         Ability::Bash => "icons/delapouite/shield-bash.png",
+        Ability::DrawWeapon => "icons/delapouite/sword-brandish.png",
     }
 }

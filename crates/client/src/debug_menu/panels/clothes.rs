@@ -51,6 +51,7 @@ impl ClothesShown {
             form: ItemForm::Clothing(form),
             quality: Some(quality),
             fingers: None,
+            sheathed: false,
         };
         let others = self.with.iter().map(|&piece| {
             wear(clothing::roll(

@@ -4,7 +4,8 @@
 //! first at the left hip, a second at the right. A sheath or scabbard tapers
 //! from its throat to its tip, a wooden one a little thicker, with a metal
 //! locket and chape when fitted and a strap to the belt; a frog is a leather
-//! loop on a tab, or a metal ring on one (a hanger).
+//! loop on a tab, or a metal ring on one (a hanger). The weapon in one is
+//! drawn with it (`sheathed.rs`: leatherwork plan PR 2).
 
 use bevy::prelude::*;
 use shared::body::Layout;
@@ -16,6 +17,8 @@ use super::ranged::fit::Fit;
 use super::ranged::model::{self, Model, Stuff};
 use super::ranged::stuff::Palette;
 use super::{Look, Part};
+
+mod sheathed;
 
 /// How a holder looks: its form, quality and item's cells.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -144,34 +147,52 @@ pub(super) fn sheath_parts(
 
 /// Every holder among these looks hung from the belt of this body (a taur's
 /// upper body's), in millimetres on it: the first at the left hip, the
-/// second at the right, throat at the waist, leaning back.
+/// second at the right, throat at the waist, leaning back; each with the
+/// weapon in it (`Look::Sheathed`, just after it), as `sheathed.rs` builds it.
 pub(super) fn hung_on(layout: &Layout, worn: &[Look]) -> Coloured {
     let body = layout.upper_body().unwrap_or(*layout);
     let spine = body.spine;
     let [x, y, z] = spine.at(spine.waist.along).map(|v| v as f32);
     let half = spine.waist.half.0 as f32;
-    let hung = worn.iter().filter_map(|look| match look {
-        Look::Sheath(sheath) => Some(sheath),
-        _ => None,
-    });
+    let turn = Quat::from_rotation_x(LEAN);
+    let mut sides = [1.0, -1.0].into_iter();
+    // Where the last holder hung, and what it is, for the weapon after it.
+    let mut last: Option<(Vec3, Hanger)> = None;
     let mut pieces = Coloured::new();
-    for (side, look) in [1.0, -1.0].into_iter().zip(hung) {
-        let palette = palette(look);
-        let turn = Quat::from_rotation_x(LEAN);
-        let at = Vec3::new(x + side * (half + OUT), y, z - 10.0);
-        let model = build(&look.form);
-        for (&stuff, triangles) in model::STUFFS.iter().zip(model.triangles) {
-            if triangles.is_empty() {
-                continue;
+    for look in worn {
+        let (placed, at) = match look {
+            Look::Sheath(sheath) => {
+                let Some(side) = sides.next() else {
+                    break;
+                };
+                let at = Vec3::new(x + side * (half + OUT), y, z - 10.0);
+                last = Some((at, sheath.form.hanger));
+                (holder_pieces(sheath), at)
             }
-            let placed = triangles
+            Look::Sheathed(weapon) => match last.take() {
+                Some((at, hanger)) => (sheathed::sheathed_pieces(weapon, hanger), at),
+                None => continue,
+            },
+            _ => continue,
+        };
+        for (triangles, material) in placed {
+            let moved = triangles
                 .into_iter()
-                .map(|triangle| triangle.map(|corner| at + turn * corner))
-                .collect();
-            pieces.push((placed, palette.material(stuff)));
+                .map(|triangle| triangle.map(|corner| at + turn * corner));
+            pieces.push((moved.collect(), material));
         }
     }
     pieces
+}
+
+/// A holder's model with its materials, in its own frame.
+fn holder_pieces(look: &SheathLook) -> Coloured {
+    let palette = palette(look);
+    let model = build(&look.form);
+    (model::STUFFS.iter().zip(model.triangles))
+        .filter(|(_, triangles)| !triangles.is_empty())
+        .map(|(&stuff, triangles)| (triangles, palette.material(stuff)))
+        .collect()
 }
 
 #[cfg(test)]

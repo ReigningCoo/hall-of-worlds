@@ -188,6 +188,8 @@ pub(super) fn take_presses(
         if tapped {
             continue;
         }
+        // A full sheath hung at the belt gives up its weapon, to draw.
+        let cell = super::super::bag_slots::drawn_from(&carried.0, cell);
         let Some(item) = carried.0.find(cell.id) else {
             continue;
         };

@@ -1,6 +1,6 @@
 //! What moving things costs in energy, on both sides.
 
-use crate::energy::{covered_cost, dressing_cost, handling_cost};
+use crate::energy::{covered_cost, drawing_cost, dressing_cost, handling_cost};
 use crate::id::Id;
 use crate::item::{Holder, Inventory, Item};
 
@@ -29,12 +29,17 @@ impl Inventory {
         }
     }
 
-    /// What moving this carried item to this grid costs: nothing within a grid.
+    /// What moving this carried item to this grid costs: nothing within a grid,
+    /// and a held weapon put back into a holder hung at the belt quickly
+    /// (`drawing_cost`).
     pub fn move_cost(&self, id: Id, to: Holder) -> u32 {
         let Some(item) = self.find(id) else {
             return 0;
         };
-        if self.is_worn(id) {
+        let hung = matches!(to, Holder::Inside(holder) if self.is_hung(holder));
+        if hung && self.is_worn(id) {
+            drawing_cost(item.total_weight())
+        } else if self.is_worn(id) {
             self.taking_off_cost(id)
         } else if self.placed(id).is_some_and(|(from, _)| from == to) {
             0

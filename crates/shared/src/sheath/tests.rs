@@ -8,12 +8,12 @@ use crate::item::{Holder, Inventory, Item, ItemKind, MoveRefused, Quality, Rotat
 use crate::item_form::{ItemForm, RollRequest, give_form_to};
 use crate::rng::Seed;
 
-fn id(n: u128) -> Id {
+pub(super) fn id(n: u128) -> Id {
     Id::for_test(n)
 }
 
 /// An item of this kind with its form rolled from `n`.
-fn rolled(n: u128, kind: ItemKind) -> Item {
+pub(super) fn rolled(n: u128, kind: ItemKind) -> Item {
     let mut item = Item::new(id(n), kind);
     item.quality = Some(Quality::Common);
     let seed = Seed::new(n as u64 * 7919);
@@ -135,7 +135,7 @@ fn no_holder_takes_a_two_handed_weapon_or_another_kind() {
 }
 
 /// A human with a 6 × 6 grid, carrying these with ids from 1.
-fn carrying(items: Vec<Item>) -> Inventory {
+pub(super) fn carrying(items: Vec<Item>) -> Inventory {
     let mut inventory = Inventory {
         creature: CreatureKind::Human,
         size: (6, 6),
@@ -150,7 +150,7 @@ fn carrying(items: Vec<Item>) -> Inventory {
 }
 
 /// A sword (2) and a sheath made for it (3), with a Common belt (1).
-fn belt_sword_and_scabbard() -> Inventory {
+pub(super) fn belt_sword_and_scabbard() -> Inventory {
     let mut sword = rolled(2, ItemKind::Sword);
     let mut n = 2;
     while sheath_for(&mut Seed::new(1).rng(), &sword, Quality::Common).is_none() {

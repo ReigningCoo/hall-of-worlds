@@ -12,6 +12,8 @@ use shared::material::Material;
 pub use super::setting_look::RingLook;
 pub(super) use super::setting_look::{SettingLook, setting_looks};
 
+mod cells;
+
 use super::looks::{
     ArmsLook, BladeLook, FeetLook, HandsLook, HeadLook, LegsLook, NeckLook, SetLook, ShouldersLook,
     TorsoLook, WaistLook,
@@ -57,6 +59,10 @@ pub enum Look {
     Ammo(super::AmmoLook),
     /// A belt holder (quiver, bolt case, shot pouch) or a spanning tool.
     Gear(shared::item::ItemKind),
+    /// A weapon in the holder hung at the belt just before it in a
+    /// character's looks (leatherwork plan PR 2): drawn at the hip with it
+    /// (`sheath::hung_on`), never alone or in a hand.
+    Sheathed(Box<Look>),
     /// A pair of gauntlets or other hand pieces.
     Hands {
         hands: HandsLook,
@@ -224,67 +230,6 @@ pub enum Look {
 }
 
 impl Look {
-    /// The cells it is drawn to fill, wide and long: only the proportions matter.
-    pub fn cells(&self) -> (u8, u8) {
-        match self {
-            Self::Gem { .. } | Self::Ring { .. } | Self::Necklace { .. } => (1, 1),
-            Self::Parcel => (2, 2),
-            Self::Keepsake
-            | Self::Herb(_)
-            | Self::Key(_)
-            | Self::Bottle { .. }
-            | Self::Ointment(_)
-            | Self::Paste(_)
-            | Self::Powder(_)
-            | Self::Flour(_)
-            | Self::Egg(_)
-            | Self::Yeast
-            | Self::Recipe(_)
-            | Self::Solid(_)
-            | Self::Coin(_) => (1, 1),
-            Self::Bag => (3, 3),
-            Self::Pouch => (2, 2),
-            Self::Keyring | Self::HerbPouch => (2, 1),
-            Self::Food(_) => (2, 1),
-            Self::Dish(dish) => dish.cells,
-            Self::Stock(stock) => stock.cells,
-            Self::Tool(kind) => super::tool::cells(*kind),
-            Self::Cask(cask) => super::cask::cells(*cask),
-            Self::Furniture(form) => super::furniture::cells(form),
-            Self::Part(part) => part.cells,
-            Self::Sheath(sheath) => sheath.cells,
-            Self::Blank(blank) => blank.cells,
-            Self::Log(_) => (8, 3),
-            Self::Kindling(_) => (2, 1),
-            Self::Vessel(vessel) => super::vessel::cells(*vessel),
-            Self::Fruit(fruit) => fruit.cells,
-            Self::Vegetable(vegetable) => vegetable.cells,
-            Self::Fungus(fungus) => fungus.cells,
-            Self::Blade { blade, .. } => blade.cells,
-            Self::Blunt { blunt, .. } => blunt.cells,
-            Self::Shield { shield, .. } => shield.cells,
-            Self::Ranged { ranged, .. } => ranged.cells,
-            Self::Ammo(ammo) => ammo.cells,
-            Self::Gear(kind) => super::ranged::gear_cells(*kind),
-            Self::Hands { hands, .. } => hands.cells,
-            Self::Shoulders { shoulders, .. } => shoulders.cells,
-            Self::Torso { torso, .. } => torso.cells,
-            Self::Head { head, .. } => head.cells,
-            Self::Arms { arms, .. } => arms.cells,
-            Self::Legs { legs, .. } => legs.cells,
-            Self::Waist { waist, .. } => waist.cells,
-            Self::Feet { feet, .. } => feet.cells,
-            Self::Neck { neck, .. } => neck.cells,
-            Self::Footwear { footwear, .. } => footwear.cells,
-            Self::Under { under, .. } => under.cells,
-            Self::Clothing { clothing, .. } => clothing.cells,
-            Self::Set { set, .. } => set.cells,
-            Self::Body { layout, .. } => super::body::cells(layout),
-            Self::Character { .. } | Self::Morph(_) => super::character::CELLS,
-            Self::Portrait(_) => super::character::PORTRAIT_CELLS,
-        }
-    }
-
     /// The most cells it reaches along either side.
     pub fn longest(&self) -> u8 {
         let (wide, long) = self.cells();

@@ -264,11 +264,12 @@ fn aim(ability: Ability, target: Option<Id>) -> Option<Option<Id>> {
         // Opens the design panel (magic plan PR 9), never sent.
         | Ability::Magic => None,
         // On no one: the water or tree faced, or the log chosen
-        // (`ask_wanted`).
+        // (`ask_wanted`); Draw Weapon on the player's own belt.
         Ability::CollectWater
         | Ability::FellTree
         | Ability::CutKindling
-        | Ability::MakeCampfire => Some(None),
+        | Ability::MakeCampfire
+        | Ability::DrawWeapon => Some(None),
         _ => target.map(Some),
     }
 }

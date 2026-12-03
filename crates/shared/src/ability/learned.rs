@@ -30,7 +30,9 @@ impl Learned {
     /// first holding a one-handed axe (woodcutting plan), Make Campfire on
     /// first carrying kindling (cooking plan), Ranged Attack on first holding a
     /// ranged weapon or throwing blade (ranged weapons plan), Bash on first
-    /// holding a shield (shields plan PR 7). `true` if anything is new.
+    /// holding a shield (shields plan PR 7), Draw Weapon on first hanging a
+    /// sheath, scabbard or frog at the belt (leatherwork plan PR 2). `true` if
+    /// anything is new.
     pub fn learn_from(&mut self, carried: &Inventory) -> bool {
         let mut new = carried.empty_bottle().is_some() && self.learn(Ability::CollectWater);
         if carried.held_axe().is_some() {
@@ -48,6 +50,9 @@ impl Learned {
         }
         if carried.carries_furniture() {
             new |= self.learn(Ability::Place);
+        }
+        if carried.tied_in(true).next().is_some() {
+            new |= self.learn(Ability::DrawWeapon);
         }
         new
     }

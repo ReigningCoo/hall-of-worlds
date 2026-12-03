@@ -59,6 +59,8 @@ pub(super) fn pick_up_by_finger(
             split.0 = Some(super::split::Splitting::open(cell.id, stack.count(), start));
             return;
         }
+        // A full sheath hung at the belt gives up its weapon, to draw.
+        let cell = super::bag_slots::drawn_from(&carried.0, cell);
         if let Some(item) = carried.0.find(cell.id) {
             let held = Held {
                 id: cell.id,
