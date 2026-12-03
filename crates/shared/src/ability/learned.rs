@@ -46,6 +46,9 @@ impl Learned {
         if carried.held_shield().is_some() {
             new |= self.learn(Ability::Bash);
         }
+        if carried.carries_furniture() {
+            new |= self.learn(Ability::Place);
+        }
         new
     }
 

@@ -189,6 +189,7 @@ fn saves_are_read_back() {
                 corpses: Default::default(),
                 scents: Default::default(),
                 wild_blocks: BTreeMap::from([((2, 5), 77)]),
+                placed: Vec::new(),
                 plants_picked: BTreeMap::from([((4, -3), 12_345)]),
                 trees: BTreeMap::from([(
                     (5, -3),

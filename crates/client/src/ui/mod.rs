@@ -94,6 +94,7 @@ fn update_status_text(
         ClickMode::PlaceMob => "Mob Mode",
         ClickMode::PlaceFurniture => "Furniture Mode",
         ClickMode::PlaceBench => "Bench Mode",
+        ClickMode::PlaceOwn => "Placing",
     };
     let says = [
         (god.0, GOD_MODE_ICON),

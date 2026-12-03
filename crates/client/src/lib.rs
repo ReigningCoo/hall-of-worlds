@@ -45,6 +45,7 @@ mod minimap;
 mod music;
 mod notices;
 mod phone;
+mod place_furniture;
 mod planet_view;
 mod plants;
 mod player;
@@ -215,6 +216,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(lightning::LightningPlugin);
             app.add_plugins(step_pad::StepPadPlugin);
             app.add_plugins(notices::NoticesPlugin);
+            app.add_plugins(place_furniture::PlaceFurniturePlugin);
             app.add_plugins(tutorial::TutorialPlugin);
             app.add_plugins(effect_bar::EffectBarPlugin);
             app.add_plugins(progress::ProgressPlugin);

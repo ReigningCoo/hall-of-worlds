@@ -83,6 +83,10 @@ pub enum Ability {
     /// (`shared::woodwork`): from Woodwork, at a Workbench, a town or with
     /// what is carried.
     Woodwork,
+    /// Putting furniture carried (or lying in reach) down in the player's own
+    /// room at The Way Inn, or taking back what they put there (woodwork
+    /// plan PR 6): learned on first carrying a piece of furniture.
+    Place,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -98,7 +102,7 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 20] = [
+    pub const ALL: [Ability; 21] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
@@ -114,6 +118,7 @@ impl Ability {
         Self::Alchemy,
         Self::Cook,
         Self::Woodwork,
+        Self::Place,
         Self::Ferment,
         Self::CollectWater,
         Self::FellTree,
@@ -144,6 +149,7 @@ impl Ability {
             Self::Defend => "Defend",
             Self::Bash => "Bash",
             Self::Woodwork => "Woodwork",
+            Self::Place => "Place",
         }
     }
 
@@ -177,6 +183,7 @@ impl Ability {
             | Self::MakeCampfire
             | Self::Cook
             | Self::Woodwork
+            | Self::Place
             | Self::Magic
             | Self::RangedAttack
             | Self::Defend
@@ -198,6 +205,8 @@ impl Ability {
             Self::Trample | Self::FellTree | Self::CutKindling => &[Strength, Toughness],
             // Handwork with heavy tools.
             Self::Woodwork => &[Agility, Strength],
+            // Carrying and setting down heavy pieces.
+            Self::Place => &[Strength],
             Self::Flutter => &[Agility],
             // Fire-making, as survival.
             Self::MakeCampfire => &[Toughness, Perception],
@@ -237,6 +246,9 @@ impl Ability {
             }
             Self::Cook => "Cooks food through your tools, step by step, in rows that can join.",
             Self::Woodwork => "Works wood through your tools, step by step, into what you draft.",
+            Self::Place => {
+                "Puts furniture down in your own room at the inn, or takes back what you put there."
+            }
             Self::Magic => "Designs spells, step by step, for your spellbook.",
             Self::RangedAttack => {
                 "Shoots or throws at your target with the ranged weapon you hold."

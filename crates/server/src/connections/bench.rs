@@ -28,6 +28,9 @@ pub(super) fn bench_act(
     world: &mut ServerWorld,
     ask: BenchAsk,
 ) -> (bool, u32) {
+    if let BenchAsk::Own(ask) = ask {
+        return (crate::sites::inn::own_furniture(client, world, ask), 0);
+    }
     let (BenchAsk::Put { bench, .. } | BenchAsk::Take { bench, .. } | BenchAsk::Pour { bench, .. }) =
         ask
     else {
@@ -54,7 +57,7 @@ pub(super) fn bench_act(
             return (client.send_inventory(), cost);
         }
         BenchAsk::Put { item, .. } => !put(client, world, here, item),
-        BenchAsk::Dev(_) => false,
+        BenchAsk::Dev(_) | BenchAsk::Own(_) => false,
         BenchAsk::Take { item, .. } => {
             take(client, world, here, item);
             false

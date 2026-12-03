@@ -10,6 +10,10 @@ use shared::shop::sells;
 use shared::site::{Exit, Site, SiteLevel, Stairs, StairsDirection};
 use shared::spot::Spot;
 
+mod arrive;
+
+pub(super) use arrive::arrive_again;
+
 use super::remembered::{mirror_of_first, send_remembered};
 use super::{
     Arrival, DoorSite, NewKeepers, Place, Visit, VisitDoors, beside, door_looks, ensure_locks,
@@ -234,6 +238,7 @@ pub(super) fn enter_level(
         benches_sent: Default::default(),
         own_room: (id.is_inn().then_some(client.character_id).flatten()).map(SiteId::InnRoom),
     };
+    super::inn::put_own_furniture(world, &mut visit);
     if visit.is_town() {
         let looks = visit.level.buildings.iter().map(|b| b.look.clone());
         let message = ServerMessage::Buildings(looks.collect());
@@ -272,29 +277,4 @@ pub(super) fn enter_level(
     client.character.hall = None;
     client.unsaved = true;
     update_sight(client)
-}
-
-/// Sends the level the player is on again, as if arriving where they stand.
-pub(super) fn arrive_again(client: &mut Client, world: &mut ServerWorld) -> bool {
-    let Some(visit) = client.visit.take() else {
-        return true;
-    };
-    let from_wilderness = visit.came_from_wilderness();
-    let Visit {
-        place,
-        id,
-        index,
-        position,
-        ..
-    } = visit;
-    let Place::Site { poi, site, .. } = place else {
-        return super::wild::enter_wilderness(client, world, position);
-    };
-    let new = NewVisit {
-        poi,
-        id,
-        site: *site,
-        from_wilderness,
-    };
-    enter_level(client, world, new, index, Arrival::At(position), false)
 }

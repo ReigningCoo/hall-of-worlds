@@ -2161,3 +2161,7 @@ Woodwork's Boards, Staves, Billets and Shafts are planks (`stock::Stock::Plank`)
 ## 2026-12-03: Furniture items are a kind of item a kind of piece
 
 Wooden furniture is carried as items (woodwork plan PR 6): one `ItemKind` for each kind of piece (Table, Chair, Bench, Bed, Chest, Wardrobe, Games Table, Standing Barrel, Crates, Candles, Cask Rack, Bottle Rack, Bar Counter, Workbench, Alchemy Bench), each with `ItemForm::Furniture(FurnitureForm { furniture, size, wood })`, rather than one Furniture kind, so drafts, Woodwork's products and the option table pick a kind as for any other item. The design (a whole `Furniture`, styles included) and size are two new options (`Field::Furniture`, `Field::FurnitureSize`); the wood is the tree's (`material::Material`), the placed piece drawn in the nearest of furniture's eight model woods. Placing them was split into its own PR, as the whole was too big for one.
+
+## 2026-12-03: Players' own furniture is kept with their own room
+
+Furniture a player puts down (woodwork plan PR 6) is kept in their own rooms' copy of The Way Inn (`LevelSave::placed`, saved with the character as the rest of the room is), each piece with the whole item it came from and who put it there, and laid on that player's own level only when they arrive upstairs: nobody else sees into an own room, and taking it back gives the same item. Placing goes through `BenchAsk::Own` rather than a new `ClientMessage`, as that enum is at its size limit; refusals are only logged, the client checking first by the same rule (`inn::may_place`).

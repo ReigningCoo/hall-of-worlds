@@ -154,6 +154,10 @@ pub struct LevelSave {
     /// (Create Crafting Bench, Place Furniture), put on the level each time.
     #[serde(default)]
     pub made_benches: Vec<shared::furniture::Piece>,
+    /// Furniture players put down in their own rooms at the inn (woodwork
+    /// plan PR 6), with the item each came from and who put it there.
+    #[serde(default)]
+    pub placed: Vec<shared::furniture::PlacedPiece>,
     /// Campfires burning, by cell as plants are (`sites::campfires`).
     #[serde(default)]
     pub campfires: BTreeMap<(i64, i64), shared::campfire::Campfire>,

@@ -21,6 +21,7 @@ use crate::common::{BenchHere, OpenPanels, ServerTick, ShotAim, Target};
 use crate::connection::ToServer;
 use crate::cooking::OpenCooking;
 use crate::inventory::{Carried, DrinkPotion, EatKind};
+use crate::place_furniture::TogglePlacing;
 use crate::spell_design::OpenSpellDesign;
 use crate::woodwork::OpenWoodwork;
 
@@ -43,7 +44,7 @@ pub(super) fn use_slots(
     mut to_server: MessageWriter<ToServer>,
     (mut eat, mut drink): (MessageWriter<EatKind>, MessageWriter<DrinkPotion>),
     (mut press, mut juice, mut fermenting, mut alchemy, mut cooking, mut design): Panels,
-    mut woodwork: MessageWriter<OpenWoodwork>,
+    (mut woodwork, mut place): (MessageWriter<OpenWoodwork>, MessageWriter<TogglePlacing>),
     open: Res<OpenPanels>,
     (target, mut aim): (Res<Target>, ResMut<ShotAim>),
 ) {
@@ -101,6 +102,9 @@ pub(super) fn use_slots(
         } else if ability == Ability::Woodwork {
             // And Woodwork by its panel (`woodwork`).
             woodwork.write(OpenWoodwork);
+        } else if ability == Ability::Place {
+            // And Place turns placing on or off (`place_furniture`).
+            place.write(TogglePlacing);
         } else if ability == Ability::Magic {
             // And Magic by the spell design panel (`spell_design`).
             design.write(OpenSpellDesign);
