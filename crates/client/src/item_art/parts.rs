@@ -95,6 +95,7 @@ pub(super) fn parts_of(
         Look::Cask(cask) => super::cask::cask_parts(cask, meshes, materials),
         Look::Furniture(form) => super::furniture::furniture_parts(&form, meshes, materials),
         Look::Part(part) => super::part::part_parts(&part, meshes, materials),
+        Look::Sheath(sheath) => super::sheath::sheath_parts(&sheath, meshes, materials),
         Look::Blank(blank) => super::blank::blank_parts(&blank, meshes, materials),
         Look::Log(wood) => super::log::log_parts(wood, meshes, materials),
         Look::Kindling(wood) => super::log::kindling_parts(wood, meshes, materials),

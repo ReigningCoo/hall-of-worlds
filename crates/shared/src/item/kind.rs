@@ -79,8 +79,7 @@ pub enum ItemKind {
     Crossbow,
     Sling,
     ThrowingDart,
-    /// Throwing sticks (kylie, valari), still saved by this name; throwing
-    /// clubs are blunt `Club`s now (blunt weapons plan PR 4).
+    /// Throwing sticks (kylie, valari), saved by this name; throwing clubs are blunt `Club`s.
     ThrowingClub,
     Bolas,
     ThrowingNet,
@@ -191,8 +190,7 @@ pub enum ItemKind {
     Salt,
     /// A Retort solid (`shared::alchemy`) leaning a mixture to the Mind row; sold only, counted.
     Sulphur,
-    /// Quicksilver in a little stoppered phial: a Retort solid (`shared::alchemy`) leaning
-    /// a mixture to the Spirit row; sold only, counted.
+    /// Quicksilver in a phial: a Retort solid (`shared::alchemy`) for the Spirit row; sold, counted.
     Mercury,
     Pouch,
     Ring,
@@ -270,8 +268,7 @@ pub enum ItemKind {
     /// "Crucible": a smith's, not Alchemy's Cupel, which was called Crucible.
     SmithsCrucible,
     Moulds,
-    /// Wooden furniture carried as items (woodwork plan PR 6), one kind a kind
-    /// of piece: its form (`furniture::FurnitureForm`) says the rest.
+    /// Wooden furniture as items (woodwork plan PR 6), a kind a piece: see `FurnitureForm`.
     Table,
     Chair,
     Bench,
@@ -296,4 +293,8 @@ pub enum ItemKind {
     CaskHoops,
     CrossbowProd,
     Fittings,
+    /// Weapons' holders hung from the belt (`shared::sheath`): length and make in the form.
+    Sheath,
+    Scabbard,
+    Frog,
 }

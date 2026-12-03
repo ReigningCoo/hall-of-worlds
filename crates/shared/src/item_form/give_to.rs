@@ -146,6 +146,13 @@ pub fn give_form_to(
             let part = crate::part::part_to(&mut rng, kind, made, request, new_id)?;
             (ItemForm::Part(part), Size::Medium)
         }
+        // A sheath, scabbard or frog (`shared::sheath`) of a length it is made
+        // in, of the leather, core wood or fittings' metal asked for.
+        kind if let Some(hanger) = crate::sheath::Hanger::of(kind) => {
+            let sheath = crate::sheath::roll_sheath(&mut rng, hanger, quality, request.material)
+                .ok_or(Refused(Field::Material))?;
+            (ItemForm::Sheath(sheath), size.unwrap_or(Size::Medium))
+        }
         // Size and wood rolled or as asked, empty or full of a water or oil.
         ItemKind::Cask => {
             let cask = crate::cask::cask_to(&mut rng, request)?;

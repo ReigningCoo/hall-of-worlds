@@ -36,13 +36,7 @@ impl ItemKind {
                 Self::Recipe => plain("Recipe", crate::recipe::RECIPE_GRAMS, square)
                     .without_quality()
                     .counted(),
-                Self::Backpack
-                | Self::Bag
-                | Self::BagOfHolding
-                | Self::HerbPouch
-                | Self::Keyring
-                | Self::Pouch
-                | Self::SmallBox => self.bag_def(), // Bags, boxes, backpacks: `bag_def.rs`.
+                _ if self.has_bag_row() => self.bag_def(), // Bags, boxes, backpacks: `bag_def.rs`.
                 // Both arms, or one; its form says its name, cells, weight and padding.
                 Self::ArmArmour => plain("Arm Armour", 2000, Shape::rectangle(2, 3)).worn(wear(
                     Outer,
@@ -81,6 +75,7 @@ impl ItemKind {
                 Self::Shield => self.shield_def(),                      // `shield_def.rs`
                 // Ammunition, its holders and spanning tools: in `ammo_def.rs`.
                 _ if self.is_ammo_gear() => self.ammo_def(),
+                _ if self.is_hanger() => self.sheath_def(), // `sheath_def.rs`
                 // Cloth over barding, to below the knees, which doesn't count as the legs.
                 Self::Caparison => plain("Caparison", 4000, Shape::rectangle(3, 3)).worn(wear(
                     Over,

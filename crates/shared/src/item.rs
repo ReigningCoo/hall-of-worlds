@@ -44,6 +44,7 @@ mod saved_club;
 mod secrets;
 mod set_def;
 mod shape;
+mod sheath_def;
 mod shield_def;
 mod smithing_def;
 mod stack;
@@ -59,7 +60,7 @@ pub use coin::{COINS, COINS_PER_NEXT, coin_items, coin_stacks};
 pub use drop::{Drop, ODDS_OUT_OF, roll_drop};
 pub use inventory::{
     Inventory, PLAYER_GRID_WIDTH, PLAYER_MAX_CELLS, PLAYER_MIN_CELLS, PayRefused, belt_slots,
-    cells_for_strength, grams_off,
+    cells_for_strength, grams_off, hangs_from_belt,
 };
 pub use item::{Item, MadeAt};
 pub use item_def::{ContainerDef, ItemDef, WearDef};

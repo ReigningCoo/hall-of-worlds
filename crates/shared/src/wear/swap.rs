@@ -67,7 +67,7 @@ impl Inventory {
         if belts.any(|item| item.kind == crate::item::ItemKind::Belt) {
             let mut after = self.clone();
             after.worn.push(item.clone());
-            if after.bag_slots.len() > after.bag_slot_count() {
+            if !after.belt_holds_tied() {
                 return Err(WearRefused::BagsTied);
             }
         }

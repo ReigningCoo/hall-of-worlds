@@ -13,15 +13,16 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
         Blowgun, BlowgunDart, Bolas, BoltCase, Boomerang, Boots, Bottle, Bow, Bowl, Braies,
         BreastBand, Buckle, Cap, Cask, CaskHoops, Cauldron, ChainWeapon, Chisel, ClayPellet, Cloak,
         Clogs, Cloth, Club, Cranequin, Crossbow, CrossbowBolt, Cupel, DrawPlate, Drawknife, Egg,
-        FightingStick, Files, Filter, Fittings, Flail, Flour, Froe, Fruit, Gauntlets, Gloves,
+        FightingStick, Files, Filter, Fittings, Flail, Flour, Froe, Frog, Fruit, Gauntlets, Gloves,
         GoatsFoot, Grindstone, Hammer, Hat, Headcloth, Headdress, HerbPouch, Hood, Hose, Ingot,
         Keyring, Knuckles, Lantern, Lasso, Leather, LinenCoif, Loincloth, Mace, MailPliers,
         Mercury, MortarAndPestle, Moulds, Necklace, Neckwear, OilPress, PaddedChausses,
         PaddedGloves, Pan, Pelican, Petticoat, Plank, Pouch, Quiver, Recipe, Retort, Ring, Rivets,
-        Sandals, Saw, Shawl, Shirt, Shoes, ShotPouch, Sieve, SlackTub, Sling, SlingShot, Slippers,
-        SmallAnvil, SmallBox, SmithsCrucible, Socks, SpearThrower, SpearThrowerDart, Staff, Stakes,
-        Sulphur, Surcoat, SwageBlock, Sword, Tabard, Tap, Thread, ThrowingClub, ThrowingDart,
-        ThrowingNet, Tongs, Trousers, Vegetable, Vessel, Vise, Whip, Wimple, Windlass, Yeast,
+        Sandals, Saw, Scabbard, Shawl, Sheath, Shirt, Shoes, ShotPouch, Sieve, SlackTub, Sling,
+        SlingShot, Slippers, SmallAnvil, SmallBox, SmithsCrucible, Socks, SpearThrower,
+        SpearThrowerDart, Staff, Stakes, Sulphur, Surcoat, SwageBlock, Sword, Tabard, Tap, Thread,
+        ThrowingClub, ThrowingDart, ThrowingNet, Tongs, Trousers, Vegetable, Vessel, Vise, Whip,
+        Wimple, Windlass, Yeast,
     };
     match kind {
         // Its blunt weapons are work tools (`give_stock_form`): hammers,
@@ -159,6 +160,10 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (SlingShot, 1),
             (ShotPouch, 1),
             (Quiver, 1),
+            // Weapons' holders hung from the belt (`shared::sheath`).
+            (Sheath, 2),
+            (Scabbard, 1),
+            (Frog, 1),
             (Bolas, 1),
             (Lasso, 1),
             (ThrowingNet, 1),
@@ -180,6 +185,8 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
         // flails and the like, never tools (`give_stock_form`).
         BuildingKind::Weaponsmith => &[
             (Sword, 2),
+            (Scabbard, 1),
+            (Sheath, 1),
             (Mace, 2),
             (Hammer, 1),
             (Flail, 1),

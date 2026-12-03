@@ -43,6 +43,7 @@ mod ring;
 mod salt;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod save_picture;
+mod sheath;
 mod solids;
 mod stock;
 mod tool;
@@ -83,6 +84,7 @@ pub use necklace::NecklaceLook;
 pub use part::PartLook;
 pub use ranged::{AmmoLook, RangedLook};
 pub use scroll::ScrollLook;
+pub use sheath::SheathLook;
 pub use shield::{ShieldLook, placed_shield_pieces};
 pub use stock::StockLook;
 pub use tool::tool_pieces;

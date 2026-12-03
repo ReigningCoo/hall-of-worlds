@@ -10,7 +10,7 @@ use shared::item::{Inventory, Item, StackLimits};
 use shared::lang::{Args, Lang};
 use shared::wear::{Fit, WearAt, WearRefused};
 
-use super::bag_slots::{explain_move, lift_refused};
+use super::bag_slots::{check_place, explain_move, lift_refused};
 use super::hold::Target;
 use super::strength_room::StrengthRoom;
 use super::{Carried, Holding};
@@ -127,7 +127,7 @@ fn slot_refusal(holding: &Holding, carried: &Inventory, strength: &StrengthRoom)
         Target::BagSlot {
             slot,
             allowed: false,
-        } => carried.check_tie(id, slot).err(),
+        } => check_place(carried, id, slot).err(),
         aim => lift_refused(carried, id, aim).or_else(|| strength.refused(carried, id, aim)),
     };
     why.map(explain_move)

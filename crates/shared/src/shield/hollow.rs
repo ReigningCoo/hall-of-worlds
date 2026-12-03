@@ -28,6 +28,7 @@ impl ShieldForm {
             holder: false,
             lighter_by_quality: false,
             most: Some(self.darts),
+            hangs: false,
         })
     }
 }

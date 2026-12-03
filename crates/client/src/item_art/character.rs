@@ -165,6 +165,8 @@ fn piece_look(worn: &WornLook) -> Option<Look> {
             shield: super::ShieldLook::new(form, ANY),
             quality,
         },
+        // Hung at a hip (`sheath::hung_on`).
+        ItemForm::Sheath(form) => Look::Sheath(super::SheathLook::new(*form, quality)),
         ItemForm::Gem(_)
         | ItemForm::Ring(_)
         | ItemForm::Ammo(_)
@@ -275,6 +277,7 @@ pub(super) fn dressed(
     }
     pieces.extend(super::held::held_pieces(&layout, worn));
     pieces.extend(super::shield::slung_on(&layout, worn));
+    pieces.extend(super::sheath::hung_on(&layout, worn));
     Some((pieces, layout))
 }
 

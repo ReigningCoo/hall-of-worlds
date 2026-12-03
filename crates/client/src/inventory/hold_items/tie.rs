@@ -5,7 +5,7 @@ use shared::energy::handling_cost;
 use shared::item::Item;
 use shared::protocol::ClientMessage;
 
-use super::super::bag_slots::{explain_move, lift_refused};
+use super::super::bag_slots::{check_place, explain_move, lift_refused, split_place};
 use super::super::hold::Target;
 use super::super::{Carried, HeldBy, Holding};
 use super::Outbox;
@@ -40,11 +40,16 @@ pub(super) fn let_go_on_slot(
         note.say_words(explain_move(why), now);
         return true;
     }
-    let Target::BagSlot { slot, allowed } = aim else {
+    let Target::BagSlot {
+        slot: place,
+        allowed,
+    } = aim
+    else {
         return false;
     };
+    let (_, slot) = split_place(place);
     if !allowed {
-        let why = carried.0.check_tie(id, slot).err();
+        let why = check_place(&carried.0, id, place).err();
         if holding.stock.is_none()
             && let Some(why) = why
         {

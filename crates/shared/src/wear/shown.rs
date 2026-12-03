@@ -75,8 +75,8 @@ impl Inventory {
     /// What a picture of this creature shows of what it wears, innermost first:
     /// everything drawn, except what something else drawn covers at every place it
     /// is (a gambeson under a harness), and the blades and ranged weapons it holds,
-    /// in the order taken up. A surcoat isn't drawn yet, so what it covers still
-    /// shows.
+    /// in the order taken up, then the sheaths hung from the belt. A surcoat
+    /// isn't drawn yet, so what it covers still shows.
     pub fn shown(&self) -> Vec<WornLook> {
         let mut shown: Vec<&Item> = self
             .worn
@@ -96,15 +96,26 @@ impl Inventory {
             })
             .collect();
         shown.sort_by_key(|item| item.kind.def().wear.map(|wear| wear.layer));
-        shown
-            .into_iter()
-            .filter_map(|item| {
-                Some(WornLook {
-                    form: drawn(item)?.as_seen(),
-                    quality: item.quality,
-                    fingers: item.made.fingers,
-                })
+        let worn = shown.into_iter().filter_map(|item| {
+            Some(WornLook {
+                form: drawn(item)?.as_seen(),
+                quality: item.quality,
+                fingers: item.made.fingers,
             })
-            .collect()
+        });
+        // Sheaths hung from the belt last, in their places' order (left hip,
+        // then right: `shared::sheath`).
+        let hung = self.tied_in(true).filter_map(|item| {
+            let form = item
+                .form
+                .clone()
+                .filter(|form| matches!(form, ItemForm::Sheath(_)))?;
+            Some(WornLook {
+                form,
+                quality: item.quality,
+                fingers: None,
+            })
+        });
+        worn.chain(hung).collect()
     }
 }

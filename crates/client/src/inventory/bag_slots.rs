@@ -3,7 +3,9 @@
 //! row, none without a belt. An empty bag that can go on a belt is dropped on
 //! one to tie it (`TieBag`); its inside then adds to the end of the own grid.
 //! Dragged off into a grid, it is untied (`MoveItem`), if the cells it adds are
-//! empty.
+//! empty. Below them, with any belt, its two places for sheaths, scabbards
+//! and frogs (`shared::sheath`), numbered on from the bag slots here
+//! (`split_place`).
 
 use bevy::prelude::*;
 use shared::id::Id;
@@ -16,31 +18,61 @@ use crate::dom::{Dom, SlotShown, SlotThing};
 /// As many slots as the best belt gives (Artifact): the markup has this many.
 pub(super) const MOST_SLOTS: usize = 6;
 
-/// The picture in an empty slot, saying a bag goes there.
+/// The places for weapons' holders hung from the belt, after the bag slots.
+pub(super) const HANG_PLACES: usize = shared::sheath::HUNG_MOST;
+
+/// The picture in an empty slot, saying a bag goes there, and in an empty
+/// place for a sheath.
 const EMPTY_ICON: &str = "icons/lorc/swap-bag.png";
+const EMPTY_HANG_ICON: &str = "icons/delapouite/scabbard.png";
 
 /// What the empty slot's (white) icon is drawn in: the bin's ink, faint.
 const EMPTY_TINT: Color = Color::srgba(0.24, 0.16, 0.08, 0.55);
 
 /// The picture in an empty slot, loaded once.
 #[derive(Resource)]
-pub(super) struct EmptyIcon(Handle<Image>);
+pub(super) struct EmptyIcon(Handle<Image>, Handle<Image>);
 
 impl FromWorld for EmptyIcon {
     fn from_world(world: &mut World) -> Self {
-        Self(world.resource::<AssetServer>().load(EMPTY_ICON))
+        let assets = world.resource::<AssetServer>();
+        Self(assets.load(EMPTY_ICON), assets.load(EMPTY_HANG_ICON))
     }
 }
 
-/// On a bag slot (counting from 0) and what is drawn in it: dropping here ties
-/// a bag to the belt.
+/// On a bag slot (counting from 0, then the hung places on from those:
+/// `split_place`) and what is drawn in it: dropping here ties a bag to the belt.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct BagSlotNode(pub u8);
 
-/// The slot named so in the clothes' markup (`bag0` to `bag5`).
+/// The place named so in the clothes' markup (`bag0` to `bag5`, `hang0` and
+/// `hang1`).
 pub(super) fn bag_slot_named(name: &str) -> Option<u8> {
+    if let Some(hang) = name.strip_prefix("hang") {
+        let slot: u8 = hang.parse().ok()?;
+        return ((slot as usize) < HANG_PLACES).then_some(MOST_SLOTS as u8 + slot);
+    }
     let slot: u8 = name.strip_prefix("bag")?.parse().ok()?;
     ((slot as usize) < MOST_SLOTS).then_some(slot)
+}
+
+/// Whether a place is a hung one, and its slot among its own kind.
+pub(super) fn split_place(place: u8) -> (bool, u8) {
+    match (place as usize).checked_sub(MOST_SLOTS) {
+        Some(hung) => (true, hung as u8),
+        None => (false, place),
+    }
+}
+
+/// Whether this carried thing could be tied to this place: a sheath only to
+/// a hung one, anything else only to a bag slot.
+pub(super) fn check_place(carried: &Inventory, id: Id, place: u8) -> Result<(), MoveRefused> {
+    let (hangs, slot) = split_place(place);
+    let item = carried.find(id).ok_or(MoveRefused::NoSuchItem)?;
+    if shared::item::hangs_from_belt(item) != hangs {
+        return Err(MoveRefused::NotForBelt);
+    }
+    carried.check_tie(id, slot)
 }
 
 /// What a bag slot's node holds: the slot, drawing itself.
@@ -51,7 +83,7 @@ pub(super) fn bag_slot(slot: u8) -> impl Bundle {
 /// What dropping something carried on this slot would do: tie it there, if it
 /// is an empty bag for a belt (`Inventory::check_tie`).
 pub(super) fn tie_aim(carried: &Inventory, held: Held, slot: u8) -> Target {
-    let allowed = carried.check_tie(held.id, slot).is_ok();
+    let allowed = check_place(carried, held.id, slot).is_ok();
     Target::BagSlot { slot, allowed }
 }
 
@@ -74,13 +106,15 @@ pub(super) fn show_bag_slots(
     mut slots: Query<(&BagSlotNode, &mut SlotShown)>,
     new_slots: Query<(), Added<BagSlotNode>>,
     mut dom: Dom,
-    mut shown_count: Local<Option<usize>>,
+    mut shown_count: Local<Option<(usize, usize)>>,
     empty_icon: Res<EmptyIcon>,
 ) {
     let inventory = &carried.0;
     let count = inventory.bag_slot_count().min(MOST_SLOTS);
-    if *shown_count != Some(count) || !new_slots.is_empty() {
-        *shown_count = Some(count);
+    let hung = inventory.slots_for(true).min(HANG_PLACES);
+    if *shown_count != Some((count, hung)) || !new_slots.is_empty() {
+        *shown_count = Some((count, hung));
+        dom.set_flag("clothes/hung", "hidden", hung == 0);
         dom.set_flag("clothes/bags", "hidden", count == 0);
         for row in 0..MOST_SLOTS / 2 {
             dom.set_flag(&format!("clothes/bag_row{row}"), "hidden", row * 2 >= count);
@@ -90,10 +124,9 @@ pub(super) fn show_bag_slots(
         }
     }
     let held = holding.held.map(|held| held.item.id);
-    for (&BagSlotNode(slot), mut shown) in &mut slots {
-        let thing = inventory
-            .bag_slots
-            .get(slot as usize)
+    for (&BagSlotNode(place), mut shown) in &mut slots {
+        let (hangs, slot) = split_place(place);
+        let thing = (inventory.tied_in(hangs).nth(slot as usize))
             .filter(|bag| Some(bag.id) != held)
             .map(|bag| SlotThing {
                 item: bag.clone(),
@@ -102,7 +135,7 @@ pub(super) fn show_bag_slots(
                 pressable: true,
             });
         let aim = match holding.aim {
-            Some(Target::BagSlot { slot: at, allowed }) if at == slot => Some(allowed),
+            Some(Target::BagSlot { slot: at, allowed }) if at == place => Some(allowed),
             _ => None,
         };
         // (Only when it differs: the slot draws itself again when changed.)
@@ -112,7 +145,8 @@ pub(super) fn show_bag_slots(
         if shown.aim != aim {
             shown.aim = aim;
         }
-        let icon = shown.thing.is_none().then(|| empty_icon.0.clone());
+        let empty = if hangs { &empty_icon.1 } else { &empty_icon.0 };
+        let icon = shown.thing.is_none().then(|| empty.clone());
         if shown.icon != icon {
             shown.icon = icon;
             shown.icon_tint = EMPTY_TINT;
@@ -124,7 +158,7 @@ pub(super) fn show_bag_slots(
 pub(super) fn explain_move(why: MoveRefused) -> String {
     match why {
         MoveRefused::NotForBelt => {
-            "Only a pouch, a bag, a keyring or a lantern can be tied to a belt.".into()
+            "Only a pouch, a bag, a keyring or a lantern goes in a bag slot, and a sheath, scabbard or frog in a weapon's place.".into()
         }
         MoveRefused::HolderTied => "Only one of those can be tied at a time.".into(),
         MoveRefused::TooMany => "It holds no more.".into(),
