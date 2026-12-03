@@ -27,6 +27,9 @@ pub enum OrderRefused {
     QuenchLiquid,
     /// The ingot is too small for the draft.
     TooLittle,
+    /// A key without a carried key to copy, or a key to copy for anything
+    /// else.
+    KeyToCopy,
     /// The metals don't alloy.
     Alloy(AlloyRefused),
     /// The smithing rules refuse it.
@@ -55,6 +58,8 @@ pub enum SmithInputs {
         piece: Item,
         draft: Draft,
         quench: Option<(Quench, Id)>,
+        /// The lock a key is filed to (the copied key's).
+        lock: Option<Id>,
     },
     /// Two ingots welded and folded.
     Weld { a: Item, b: Item, folds: u8 },
@@ -129,7 +134,8 @@ impl Inventory {
                 piece,
                 draft,
                 quench,
-            } => self.check_finish(steps, (*piece, *quench), draft, smithy, skills),
+                copy,
+            } => self.check_finish(steps, (*piece, *quench, *copy), draft, smithy, skills),
             SmithWork::Weld { a, b, folds } => {
                 self.check_welding(steps, (*a, *b), *folds, smithy, skills)
             }

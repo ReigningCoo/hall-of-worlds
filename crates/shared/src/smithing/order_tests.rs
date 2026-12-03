@@ -239,6 +239,7 @@ fn a_blank_is_finished_only_into_what_it_becomes() {
         piece: Id::for_test(7),
         draft,
         quench: None,
+        copy: None,
     };
     let steps = [Step::Sharpen, Step::Fit];
     let asked = order(&steps, finish(draft));

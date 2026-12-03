@@ -43,10 +43,12 @@ impl Bench {
         if let Some((draft, _)) = &self.draft {
             if let Some(&piece) = self.all(Kind::Blank).first() {
                 let quench = self.all(Kind::Quench).first().copied();
+                let copy = self.all(Kind::Key).first().copied();
                 return Ok(SmithWork::Finish {
                     piece,
                     draft: *draft,
                     quench,
+                    copy,
                 });
             }
             let ingot = *ingots.first().ok_or(Unready::NoMetal)?;

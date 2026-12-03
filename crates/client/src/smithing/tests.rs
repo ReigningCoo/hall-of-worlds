@@ -195,3 +195,31 @@ fn a_sword_blank_is_shown_with_its_chance_and_steps_times() {
     let away = bench.check(&carried, &SmithyNow::default(), &skills());
     assert!(away.is_err(), "hot steps need a forge");
 }
+
+#[test]
+fn a_key_to_copy_goes_in_a_box_and_with_a_pattern_into_the_order() {
+    let key = Draft::new(ItemKind::Key, None, RollRequest::NONE);
+    let mut old = Item::new(Id::for_test(6), ItemKind::Key);
+    old.form = Some(ItemForm::key(Id::for_test(600)));
+    let piece = shared::smithing::shaped(
+        &key,
+        Material::Iron,
+        30,
+        (Default::default(), Quality::Common, Quality::Common),
+        Id::for_test(7),
+        None,
+    );
+    let carried = carrying(vec![old, piece]);
+    let mut bench = bench_of(&[Step::Finish]);
+    for (n, id) in [6, 7].into_iter().enumerate() {
+        let place = Place::Input(0, n);
+        assert!(drop_in(&mut bench, &carried, place, Id::for_test(id)));
+    }
+    assert_eq!(bench.all(Kind::Key), [Id::for_test(6)]);
+    bench.draft = Some((key, String::new()));
+    let order = bench.order(1, None).unwrap();
+    assert!(matches!(
+        order.work,
+        SmithWork::Finish { copy: Some(copy), .. } if copy == Id::for_test(6)
+    ));
+}

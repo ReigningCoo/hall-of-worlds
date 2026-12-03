@@ -11,7 +11,7 @@ use crate::craft::{
 use crate::creature::CreatureKind;
 use crate::id::{Id, stand_ins};
 use crate::item::{Item, MadeAt, Quality};
-use crate::item_form::{ItemOrder, try_make_item};
+use crate::item_form::{Field, ItemOrder, fields, try_make_item};
 use crate::material::Material;
 use crate::rng::Seed;
 
@@ -21,7 +21,9 @@ use crate::rng::Seed;
 /// its metal can't keep to.
 pub fn product_grams(draft: &Draft, metal: Material, seed: Seed) -> Option<u32> {
     let mut request = draft.request;
-    request.material = Some(metal);
+    if fields(draft.kind).contains(&Field::Material) {
+        request.material = Some(metal);
+    }
     let draft = Draft::new(draft.kind, draft.size, request);
     let order = ItemOrder {
         size: draft.size,

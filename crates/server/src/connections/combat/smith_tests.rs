@@ -204,6 +204,7 @@ fn a_lit_forge_shapes_an_ingot_into_a_blank_then_a_sword() {
         piece,
         draft: sword(),
         quench: None,
+        copy: None,
     };
     test.send(&[ClientMessage::Smith(order(
         &[Step::Sharpen, Step::Fit],
