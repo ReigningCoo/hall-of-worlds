@@ -21,11 +21,10 @@ pub enum ItemKind {
     Log,
     /// Kindling split from a log (`shared::woodcutting`), counted: which wood is in its form.
     Kindling,
-    // Stock (`shared::stock`): in-between materials crafts work from, each piece its own
-    // item keeping its grams, with quality; what it is is in its form.
+    // Stock (`shared::stock`): crafts' in-between materials, each piece keeping its grams.
     /// A cast bar of a metal.
     Ingot,
-    /// A tanned skin of an animal: leather, suede, rawhide, buff or fur.
+    /// A tanned skin of an animal: leather, suede, rawhide, buff, fur or parchment.
     Leather,
     /// A bolt of cloth of a fibre and weave.
     Cloth,
@@ -73,8 +72,7 @@ pub enum ItemKind {
     FightingStick,
     Whip,
     Knuckles,
-    // Ranged weapons (`shared::ranged`), each rolled with a form; thrown
-    // blades (javelins, throwing knives and axes) are blades.
+    // Ranged weapons (`shared::ranged`), each with a form; thrown blades are blades.
     Bow,
     Crossbow,
     Sling,
@@ -99,8 +97,7 @@ pub enum ItemKind {
     Quiver,
     BoltCase,
     ShotPouch,
-    // Spanning tools for crossbows, tied to the belt (`ItemDef::belt_tool`):
-    // only quicker, never needed (`ranged::span_ms`).
+    // Crossbows' spanning tools, tied to the belt: only quicker (`ranged::span_ms`).
     BeltHook,
     GoatsFoot,
     Windlass,
@@ -297,4 +294,7 @@ pub enum ItemKind {
     Sheath,
     Scabbard,
     Frog,
+    // Tanning's raw goods (`shared::tanning`, `item/tanning_def.rs`), counted.
+    Tanbark,
+    Alum,
 }

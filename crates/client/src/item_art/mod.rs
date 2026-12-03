@@ -46,6 +46,7 @@ mod save_picture;
 mod sheath;
 mod solids;
 mod stock;
+mod tanning;
 mod tool;
 mod under;
 mod vegetable;

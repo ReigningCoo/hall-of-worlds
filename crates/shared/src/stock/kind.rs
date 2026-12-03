@@ -12,7 +12,7 @@ use crate::material::{Category, Material, WOODS};
 pub enum Stock {
     /// A cast bar of one metal.
     Ingot,
-    /// A tanned skin: leather, suede, rawhide, buff leather or fur.
+    /// A tanned skin: leather, suede, rawhide, buff leather, fur or parchment.
     Leather,
     /// A bolt of woven (or felted) cloth.
     Cloth,
@@ -22,13 +22,15 @@ pub enum Stock {
     Plank,
 }
 
-/// The tannages leather comes in (owner): fur keeps its hair on.
-pub const TANNAGES: [Material; 5] = [
+/// The tannages leather comes in (owner): fur keeps its hair on; parchment
+/// (leatherwork plan PR 3) is limed and scraped thin.
+pub const TANNAGES: [Material; 6] = [
     Material::Leather,
     Material::Suede,
     Material::Rawhide,
     Material::BuffLeather,
     Material::Fur,
+    Material::Parchment,
 ];
 
 /// The fibres thread is spun from.

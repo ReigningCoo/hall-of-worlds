@@ -18,6 +18,9 @@
 //!
 //! The Forge (smithing plan PR 1) is a stone bench 1 × 2 holding the full
 //! anvil, slack tub and grindstone, fired as a hearth is (`forge.rs`).
+//!
+//! The Tannery (leatherwork plan PR 3) is a wooden bench 1 × 3 with only its
+//! own Vat, where hides are tanned (`tannery.rs`, `shared::tanning`).
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod craft;
@@ -27,6 +30,7 @@ mod hearth;
 mod place;
 mod spot;
 mod starting;
+mod tannery;
 mod tools;
 mod workbench;
 
@@ -39,6 +43,7 @@ pub use hearth::{
 };
 pub use place::{bench_percent, crafts_on_level, place_benches};
 pub use starting::{new_tool, starting_tools};
+pub use tannery::{tannery_percent, town_tannery};
 pub use tools::{BenchTools, NotTaken, STORAGE_PLACES};
 pub use workbench::{WORKBENCH_TOOLS, town_workbench, town_workbench_tools, workbench_percent};
 

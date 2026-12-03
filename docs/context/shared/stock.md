@@ -1,6 +1,6 @@
 # shared: stock
 
-Stock: the in-between materials crafts work from (crafting foundations PR 1, owner 2026-12-01): ingots of a metal, leather of an animal by its tannage, cloth of a fibre and weave, thread of a fibre, planks of a wood. Not processing (smelting, tanning, weaving, sawing), which belongs to each craft, and not the crafting rules (`shared::craft`, foundations PR 2). Plan: `foundations-plan.md` in the Crafting chats' notes.
+Stock: the in-between materials crafts work from (crafting foundations PR 1, owner 2026-12-01): ingots of a metal, leather of an animal by its tannage, cloth of a fibre and weave, thread of a fibre, planks of a wood. Not processing (smelting, tanning (`shared::tanning`), weaving, sawing), which belongs to each craft, and not the crafting rules (`shared::craft`, foundations PR 2). Plan: `foundations-plan.md` in the Crafting chats' notes.
 
 ## Files
 
@@ -13,7 +13,7 @@ Stock: the in-between materials crafts work from (crafting foundations PR 1, own
 
 ## Public API
 
-- `Stock`: one per `ItemKind` (`Ingot`, `Leather`, `Cloth`, `Thread`, `Plank`). Materials: every metal; Leather, Suede, Rawhide, BuffLeather, Fur; the fibres Linen, Hemp, Ramie, Cotton, Wool, Silk, Haircloth (cloth also Felt); every wood (`material::WOODS`). Usual pieces 1 kg, 1.5 kg, 1 kg, 100 g, 3 kg; most 10 kg (thread 1 kg, planks 20 kg). Cells grow with grams (planks long: 2 to 8 cells, then two rows).
+- `Stock`: one per `ItemKind` (`Ingot`, `Leather`, `Cloth`, `Thread`, `Plank`). Materials: every metal; Leather, Suede, Rawhide, BuffLeather, Fur, Parchment (leatherwork plan PR 3, tanned in a Tannery: `shared::tanning`); the fibres Linen, Hemp, Ramie, Cotton, Wool, Silk, Haircloth (cloth also Felt); every wood (`material::WOODS`). Usual pieces 1 kg, 1.5 kg, 1 kg, 100 g, 3 kg; most 10 kg (thread 1 kg, planks 20 kg). Cells grow with grams (planks long: 2 to 8 cells, then two rows).
 - `StockForm { stock, material, source, weave, grams, wood }` (`ItemForm::Stock`): `source` is leather's animal by key (`livestock::Carcass::of_key`), `weave` cloth's (`clothing::Weave`), `wood` a plank's cut and green day (`woodwork::WoodCut`, woodwork plan PR 2; none for shop planks and older saves: seasoned Boards), `pattern` a pattern-welded ingot's (`smithing::Pattern`, smithing plan PR 2; none for the rest). `name()`: "Iron Ingot", "Pattern-welded Steel Ingot", "Cow Suede" (the animal from its hide's cured name), "Silk Velvet Cloth", "Wool Thread", "Oak Plank" (a Board), "Yew Stave", "Ash Billet", "Ash Shaft". `shape()`.
 - `new_item(form, quality, id, made_at)`; `Item::stock()`.
 - `joins(piece, adding)`: whether two pieces become one: both alone, alike but for grams (`Item::looks_like`, which ignores stock's grams), together within `most_grams` and in the same cells as `piece` (so the joined piece still fits where it lies). `StackLimits::room` answers 1 or 0 by it and `Item::put_on` adds the grams; `StackLimits::most_of` is 1, so Give Item makes separate pieces.

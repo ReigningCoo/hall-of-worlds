@@ -1,7 +1,8 @@
 //! The crafts benches are made for: each one's length and the tools it takes.
 //! Hearths (cooking plan PR 8) are benches too: the Stove, Hearth and Range;
 //! the Workbench (woodwork plan PR 1) holds woodworking tools; the Forge
-//! (smithing plan PR 1) the full anvil, slack tub and grindstone.
+//! (smithing plan PR 1) the full anvil, slack tub and grindstone; the Tannery
+//! (leatherwork plan PR 3) only its own Vat.
 
 use serde::{Deserialize, Serialize};
 
@@ -28,6 +29,10 @@ pub enum Craft {
     /// A stone Forge 1 × 2 (smithing plan PR 1), fired as a hearth is: a
     /// place for the Anvil, Slack Tub and Grindstone (`FORGE_TOOLS`).
     Forge,
+    /// A wooden Tannery 1 × 3 (leatherwork plan PR 3): its Vat is its own,
+    /// as a hearth's Oven, so it holds no tools; hides soak in it
+    /// (`shared::tanning`).
+    Tannery,
 }
 
 /// The kitchen tools a Hearth or Range holds, one place each, in order
@@ -43,13 +48,14 @@ pub const KITCHEN_TOOLS: [ItemKind; 6] = [
 ];
 
 impl Craft {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Alchemy,
         Self::Stove,
         Self::Hearth,
         Self::Range,
         Self::Workbench,
         Self::Forge,
+        Self::Tannery,
     ];
 
     /// Its place in `ALL`, for hashes.
@@ -60,7 +66,8 @@ impl Craft {
             .unwrap_or(0)
     }
 
-    /// "Alchemy Bench", "Stove", "Hearth", "Range", "Workbench", "Forge".
+    /// "Alchemy Bench", "Stove", "Hearth", "Range", "Workbench", "Forge",
+    /// "Tannery".
     pub fn name(self) -> &'static str {
         match self {
             Self::Alchemy => "Alchemy Bench",
@@ -69,17 +76,18 @@ impl Craft {
             Self::Range => "Range",
             Self::Workbench => "Workbench",
             Self::Forge => "Forge",
+            Self::Tannery => "Tannery",
         }
     }
 
     /// Its bench's length along the wall, in cells (1 to 3); every bench is
     /// 1 deep. Alchemy's is 2 (owner's); hearths 1, 2 and 3 (owner's); the
-    /// Workbench and Forge 2 (owner's).
+    /// Workbench and Forge 2 (owner's); the Tannery 3 (owner's).
     pub fn length(self) -> u8 {
         match self {
             Self::Stove => 1,
             Self::Alchemy | Self::Hearth | Self::Workbench | Self::Forge => 2,
-            Self::Range => 3,
+            Self::Range | Self::Tannery => 3,
         }
     }
 
@@ -109,11 +117,12 @@ impl Craft {
 
     /// The kinds of tool its bench holds, one place each, in order: Alchemy's
     /// apparatus, the kitchen tools, nothing on a Stove, the woodworking
-    /// tools, the Forge's anvil, slack tub and grindstone.
+    /// tools, the Forge's anvil, slack tub and grindstone; nothing on a
+    /// Tannery, whose Vat is its own.
     pub fn tools(self) -> Vec<ItemKind> {
         match self {
             Self::Alchemy => Apparatus::ALL.iter().filter_map(|a| a.item()).collect(),
-            Self::Stove => Vec::new(),
+            Self::Stove | Self::Tannery => Vec::new(),
             Self::Hearth | Self::Range => KITCHEN_TOOLS.to_vec(),
             Self::Workbench => WORKBENCH_TOOLS.to_vec(),
             Self::Forge => FORGE_TOOLS.to_vec(),

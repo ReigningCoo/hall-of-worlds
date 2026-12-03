@@ -49,6 +49,7 @@ mod shield_def;
 mod smithing_def;
 mod stack;
 mod stock_def;
+mod tanning_def;
 mod tool_def;
 mod under_def;
 mod wood_def;

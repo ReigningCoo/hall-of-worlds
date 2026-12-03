@@ -29,6 +29,7 @@ impl ItemKind {
                 }
                 _ if self.has_food_row() => self.food_def(), // `food_def.rs`
                 Self::Log | Self::Kindling | Self::Ash => self.wood_def(), // `wood_def.rs`
+                Self::Tanbark | Self::Alum => self.tanning_def(), // `tanning_def.rs`
                 Self::Meat | Self::AnimalPart => self.butchery_def(), // `butchery_def.rs`
                 _ if self.is_stock_or_work() => self.stock_def(), // `stock_def.rs`
                 _ if self.has_tool_row() => self.tool_def(), // `tool_def.rs`

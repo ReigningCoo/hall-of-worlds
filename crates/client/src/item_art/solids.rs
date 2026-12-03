@@ -97,7 +97,7 @@ pub(super) fn mercury_parts(
 
 /// Built standing up, tipped, then turned to face the pictures' camera, which
 /// looks down from above with -z up the picture.
-fn facing_camera(parts: Vec<Part>) -> Vec<Part> {
+pub(super) fn facing_camera(parts: Vec<Part>) -> Vec<Part> {
     let facing = Transform::from_rotation(Quat::from_rotation_x(TIP - FRAC_PI_2));
     parts
         .into_iter()

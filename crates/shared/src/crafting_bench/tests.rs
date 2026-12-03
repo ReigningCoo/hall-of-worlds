@@ -26,7 +26,9 @@ fn tool(kind: ItemKind, id: u128) -> Item {
 fn crafts_have_lengths_and_tools() {
     for craft in Craft::ALL {
         assert!((1..=3).contains(&craft.length()), "{craft:?}");
-        assert_eq!(craft.tools().is_empty(), craft == Craft::Stove);
+        // A Stove's oven and a Tannery's Vat are their own.
+        let toolless = matches!(craft, Craft::Stove | Craft::Tannery);
+        assert_eq!(craft.tools().is_empty(), toolless, "{craft:?}");
     }
     assert_eq!(Craft::Alchemy.length(), 2);
     let apparatus: Vec<_> = Apparatus::ALL.iter().filter_map(|a| a.item()).collect();

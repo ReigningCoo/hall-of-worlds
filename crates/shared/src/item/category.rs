@@ -183,6 +183,8 @@ impl ItemKind {
             | Self::Log
             | Self::Kindling
             | Self::Ash
+            | Self::Tanbark
+            | Self::Alum
             | Self::Ingot
             | Self::Leather
             | Self::Cloth
