@@ -55,7 +55,14 @@ fn made(item: &Item) -> u64 {
         None => grams * FOOD_PER_KG / 1000,
     };
     let labour = BASE_MINUTES * def.make_percent / 100 * LABOUR_PER_MINUTE;
-    materials + labour
+    // A pattern-welded ingot is worth more (smithing plan PR 2).
+    match item
+        .stock()
+        .and_then(|stock| Some((stock.material, stock.pattern?)))
+    {
+        Some((metal, pattern)) => (materials + labour) * pattern.value_percent(metal) / 100,
+        None => materials + labour,
+    }
 }
 
 /// What it weighs itself, without anything in it, set in it or poured in it.
