@@ -3,7 +3,8 @@
 //! under Woodwork (PR 1). The rules (PR 2), on the crafting rules
 //! (`shared::craft`): processing logs into wood stock cut as Boards, Staves,
 //! Billets and Shafts (offcuts back as kindling), green wood seasoning on
-//! world time, what is made from a draft (all-wood things for now), which
+//! world time, what is made from a draft (all-wood things for now, wooden
+//! blunt weapons since PR 8), which
 //! tool decides which option, the order both sides check, its chance and
 //! quality, and the finished item with its finish of oil or a potion and a
 //! cask's toast. The Workbench (`crafting_bench::Craft::Workbench`) holds
@@ -11,6 +12,7 @@
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod blank;
+mod blunt;
 mod check;
 mod make;
 mod making;
@@ -26,6 +28,7 @@ mod wood_piece;
 mod workshop;
 
 pub use blank::{Blank, WoodCut};
+pub use blunt::{BLUNT_ROLL_WOOD, blunt_in_wood};
 pub use check::{MakeChecked, ProcessChecked, WoodChecked, WoodRefused};
 pub use make::{Made, WASTE_PERCENT, make, part_uses};
 pub use making::{MakeRefused, Making, Place, WoodStep, parts_of};
@@ -48,6 +51,8 @@ pub use wood_piece::{
 
 pub use workshop::{ToolFrom, Workshop};
 
+#[cfg(test)]
+mod blunt_tests;
 #[cfg(test)]
 mod furniture_tests;
 #[cfg(test)]

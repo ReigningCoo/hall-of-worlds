@@ -1,10 +1,11 @@
 //! What Woodwork makes from a draft, for now only things wholly of wood
 //! (woodwork plan PR 2; items needing metal parts wait for Smithing, PR 9;
-//! furniture since PR 6; blunt weapons and shields for PRs 7 and 8): which
+//! furniture since PR 6; wooden blunt weapons since PR 8, shields next):
+//! which
 //! blanks go in the input boxes, the tools it needs, and what suits it.
 //! Claude's first guesses, to tune by playing.
 
-use super::{Blank, Tool};
+use super::{BLUNT_ROLL_WOOD, Blank, Tool};
 use crate::item::ItemKind;
 use crate::material::Material;
 
@@ -62,7 +63,7 @@ use ItemKind as K;
 use Tool::{Axe, Chisel, Drawknife, Lathe, Mallet, Saw};
 
 /// Every product, in the order the panel lists them.
-pub const PRODUCTS: [Product; 32] = [
+pub const PRODUCTS: [Product; 37] = [
     // Self bows; horn-and-sinew ones are wood at the core.
     seasoned(product(K::Bow, &[Stave], &[Axe, Drawknife])),
     // A wooden prod joined to a wooden stock.
@@ -149,6 +150,19 @@ pub const PRODUCTS: [Product; 32] = [
         &[Board, Billet],
         &[Saw, Chisel, Mallet],
     )),
+    // Wooden blunt weapons (PR 8), made wholly of wood (`blunt_in_wood`):
+    // clubs hewn and carved, staves hewn and shaved from riven staves,
+    // sticks turned, mallets' and mauls' heads hewn and joined to a shaved
+    // haft, flails' sticks shaved and joined.
+    product(K::Club, &[Billet], &[Axe, Chisel]),
+    product(K::Staff, &[Stave], &[Axe, Drawknife]),
+    product(K::FightingStick, &[Billet], &[Lathe, Chisel]),
+    product(
+        K::Hammer,
+        &[Billet, Stave],
+        &[Axe, Drawknife, Chisel, Mallet],
+    ),
+    product(K::Flail, &[Stave, Stave], &[Drawknife, Chisel, Mallet]),
 ];
 
 impl Product {
@@ -165,10 +179,12 @@ impl Product {
 
     /// The material it is made of from `wood`: the wood itself, but clogs
     /// carved whole are of plain Wood (footwear's material, its uppers'
-    /// choices).
+    /// choices), and blunt weapons are rolled in `BLUNT_ROLL_WOOD`.
     pub fn made_of(&self, wood: Material) -> Material {
         match self.kind {
             K::Clogs => Material::Wood,
+            // Rolled in oak, then made of the wood itself (`blunt_in_wood`).
+            _ if self.kind.blunt_family().is_some() => BLUNT_ROLL_WOOD,
             _ => wood,
         }
     }

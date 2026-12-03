@@ -105,7 +105,7 @@ impl Row {
             && self
                 .heads_of()
                 .iter()
-                .any(|&(material, _)| material == form.head_material)
+                .any(|&(material, _)| alike(material, form.head_material))
     }
 
     /// What its head may be made of: the haft's materials for one piece.
@@ -153,4 +153,12 @@ pub(super) fn rows() -> impl Iterator<Item = &'static Row> {
     ]
     .into_iter()
     .flatten()
+}
+
+/// Whether a head of `made` answers to a row's `listed` material: the same,
+/// or any wood for a wooden one (Woodwork makes them of every wood: woodwork
+/// plan PR 8).
+fn alike(listed: Material, made: Material) -> bool {
+    use crate::material::Category::Wood;
+    listed == made || (listed.category() == Wood && made.category() == Wood)
 }

@@ -18,6 +18,7 @@ mod split;
 mod table;
 mod weight;
 mod within;
+mod wooden;
 
 pub use crate::noise::Loudness;
 pub use ensnare::{Snare, WRAP_PER_MILLE, wrap_per_mille};

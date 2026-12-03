@@ -17,7 +17,7 @@ A long staff of springy wood, tapering to its tip. One of the [staves](./). No t
 | - | - |
 | Length | 180 to 185 cm |
 | Hands | Two hands |
-| Made of | Mostly hickory; some wood; some oak; some ash |
+| Made of | Mostly oak; some ash; some hickory; some wood |
 | Blows | Blunt 90%, Stab 10% |
 | Noise | Quiet |
 | Skill | Staff, and the weapon's own under it |
