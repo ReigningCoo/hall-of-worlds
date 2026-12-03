@@ -177,6 +177,7 @@ fn piece_look(worn: &WornLook) -> Option<Look> {
         | ItemForm::Stock(_)
         | ItemForm::Work(_)
         | ItemForm::Furniture(_)
+        | ItemForm::Part(_)
         | ItemForm::Egg(_)
         | ItemForm::Butchered(_)
         | ItemForm::Food(_)

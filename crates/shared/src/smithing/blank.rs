@@ -110,10 +110,14 @@ impl Blank {
     /// The blank `kind` is worked from: a blade's, a blunt weapon's head,
     /// armour's by its `construction` (smiths make plate, laminar, splint,
     /// mirror and mail and plate from sheet, mail and ring mail from rings,
-    /// scale and lamellar from scales); `None` for armour with none or not of
-    /// metal, and anything else for now (tools and hardware come with their
-    /// PR).
+    /// scale and lamellar from scales), a part's (PR 5: heads, arrowheads and
+    /// bolt heads from a head, the rest from a bar); `None` for armour with
+    /// none or not of metal, and anything else for now (tools and hardware
+    /// come with their PR).
     pub fn of(kind: ItemKind, construction: Option<Construction>) -> Option<Self> {
+        if kind.is_part() {
+            return Some(Self::of_part(kind));
+        }
         if kind.blade_family().is_some() {
             return Some(Self::Blade);
         }
@@ -124,6 +128,16 @@ impl Blank {
             return None;
         }
         Self::for_construction(construction?)
+    }
+
+    /// The blank a part is smithed from: a weapon's head, arrowheads and bolt
+    /// heads from a head blank (Weaponsmithing), the rest from a bar
+    /// (Blacksmithing).
+    fn of_part(kind: ItemKind) -> Self {
+        match kind {
+            ItemKind::WeaponHead | ItemKind::Arrowheads | ItemKind::BoltHeads => Self::Head,
+            _ => Self::Bar,
+        }
     }
 
     /// The blank armour of `construction` is smithed from.
@@ -139,6 +153,9 @@ impl Blank {
 
     /// The kinds of draft it can be: for the panel.
     pub fn takes(self, kind: ItemKind) -> bool {
+        if kind.is_part() {
+            return Self::of_part(kind) == self;
+        }
         match self {
             Self::Blade => kind.blade_family().is_some(),
             Self::Head => kind.blunt_family().is_some(),

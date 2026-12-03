@@ -1,6 +1,7 @@
 //! Which smithing step decides which option of a draft (owner: options
 //! belong to tools; smithing plan PR 2): the anvil's Forge a blade's or
-//! head's shape (its limits), the vise's Fit armour's style, the files'
+//! head's shape (its limits) and a part's design and hoops' cask size (PR 5),
+//! the vise's Fit armour's style, the files'
 //! Finish armour's finish. A piece's metal is always its ingot's, and
 //! armour's construction its blank's; the rest (armour's cloth and lacing)
 //! are rolled.
@@ -15,6 +16,16 @@ pub const OPTIONS: OptionTable = OptionTable(&[
     Decides {
         tool: ItemKind::Anvil,
         field: Field::Limits,
+        kinds: &[],
+    },
+    Decides {
+        tool: ItemKind::Anvil,
+        field: Field::Part,
+        kinds: &[],
+    },
+    Decides {
+        tool: ItemKind::Anvil,
+        field: Field::CaskSize,
         kinds: &[],
     },
     Decides {

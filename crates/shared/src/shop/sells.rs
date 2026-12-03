@@ -9,19 +9,19 @@ use crate::site::BuildingKind;
 /// (`shared::produce`, by the server).
 pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
-        Alembic, Anvil, ArmingCap, ArmingVest, Arrow, Backpack, Bag, Belt, BeltHook, Blowgun,
-        BlowgunDart, Bolas, BoltCase, Boomerang, Boots, Bottle, Bow, Bowl, Braies, BreastBand, Cap,
-        Cask, Cauldron, ChainWeapon, Chisel, ClayPellet, Cloak, Clogs, Cloth, Club, Cranequin,
-        Crossbow, CrossbowBolt, Cupel, DrawPlate, Drawknife, Egg, FightingStick, Files, Filter,
-        Flail, Flour, Froe, Fruit, Gauntlets, Gloves, GoatsFoot, Grindstone, Hammer, Hat,
-        Headcloth, Headdress, HerbPouch, Hood, Hose, Ingot, Keyring, Knuckles, Lantern, Lasso,
-        Leather, LinenCoif, Loincloth, Mace, MailPliers, Mercury, MortarAndPestle, Moulds,
-        Necklace, Neckwear, OilPress, PaddedChausses, PaddedGloves, Pan, Pelican, Petticoat, Plank,
-        Pouch, Quiver, Recipe, Retort, Ring, Sandals, Saw, Shawl, Shirt, Shoes, ShotPouch, Sieve,
-        SlackTub, Sling, SlingShot, Slippers, SmallAnvil, SmallBox, SmithsCrucible, Socks,
-        SpearThrower, SpearThrowerDart, Staff, Stakes, Sulphur, Surcoat, SwageBlock, Sword, Tabard,
-        Tap, Thread, ThrowingClub, ThrowingDart, ThrowingNet, Tongs, Trousers, Vegetable, Vessel,
-        Vise, Whip, Wimple, Windlass, Yeast,
+        Alembic, Anvil, ArmingCap, ArmingVest, Arrow, Arrowheads, Backpack, Bag, Belt, BeltHook,
+        Blowgun, BlowgunDart, Bolas, BoltCase, Boomerang, Boots, Bottle, Bow, Bowl, Braies,
+        BreastBand, Buckle, Cap, Cask, CaskHoops, Cauldron, ChainWeapon, Chisel, ClayPellet, Cloak,
+        Clogs, Cloth, Club, Cranequin, Crossbow, CrossbowBolt, Cupel, DrawPlate, Drawknife, Egg,
+        FightingStick, Files, Filter, Fittings, Flail, Flour, Froe, Fruit, Gauntlets, Gloves,
+        GoatsFoot, Grindstone, Hammer, Hat, Headcloth, Headdress, HerbPouch, Hood, Hose, Ingot,
+        Keyring, Knuckles, Lantern, Lasso, Leather, LinenCoif, Loincloth, Mace, MailPliers,
+        Mercury, MortarAndPestle, Moulds, Necklace, Neckwear, OilPress, PaddedChausses,
+        PaddedGloves, Pan, Pelican, Petticoat, Plank, Pouch, Quiver, Recipe, Retort, Ring, Rivets,
+        Sandals, Saw, Shawl, Shirt, Shoes, ShotPouch, Sieve, SlackTub, Sling, SlingShot, Slippers,
+        SmallAnvil, SmallBox, SmithsCrucible, Socks, SpearThrower, SpearThrowerDart, Staff, Stakes,
+        Sulphur, Surcoat, SwageBlock, Sword, Tabard, Tap, Thread, ThrowingClub, ThrowingDart,
+        ThrowingNet, Tongs, Trousers, Vegetable, Vessel, Vise, Whip, Wimple, Windlass, Yeast,
     };
     match kind {
         // Its blunt weapons are work tools (`give_stock_form`): hammers,
@@ -53,6 +53,12 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (Vise, 1),
             (SmithsCrucible, 1),
             (Moulds, 1),
+            // Smiths' parts for other crafts (smithing plan PR 5).
+            (Buckle, 1),
+            (Rivets, 1),
+            (Arrowheads, 1),
+            (CaskHoops, 1),
+            (Fittings, 1),
         ],
         // Their bottles hold waters and oils (`bottled`); fruit and
         // vegetables are what is grown near the town (`shared::produce`).

@@ -40,6 +40,7 @@ impl ItemForm {
             Self::Stock(stock) => Some(stock.shape()),
             Self::Work(work) => Some(work.shape()),
             Self::Furniture(furniture) => Some(furniture.shape()),
+            Self::Part(part) => Some(part.shape()),
             Self::Gem(_)
             | Self::Ring(_)
             | Self::Hands(_)
@@ -98,6 +99,7 @@ impl ItemForm {
             Self::Stock(stock) => Some(stock.grams),
             Self::Work(work) => Some(work.grams),
             Self::Furniture(furniture) => Some(furniture.grams()),
+            Self::Part(part) => Some(part.grams()),
             Self::Lantern(lantern) => {
                 Some(crate::item::ItemKind::Lantern.def().weight + lantern.grams())
             }

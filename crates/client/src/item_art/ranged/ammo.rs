@@ -109,7 +109,13 @@ fn shaft(model: &mut Model, ammo: Ammo, make: AmmoMake) {
 }
 
 /// An arrow's or bolt's head, from its base up to its tip.
-fn add_head(model: &mut Model, head: Head, base: f32, top: f32, radius: f32) {
+pub(in crate::item_art) fn add_head(
+    model: &mut Model,
+    head: Head,
+    base: f32,
+    top: f32,
+    radius: f32,
+) {
     let at = |x: f32, y: f32| Vec2::new(x, y);
     let length = top - base;
     let socket = |model: &mut Model| {

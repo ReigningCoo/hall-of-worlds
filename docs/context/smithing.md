@@ -1,6 +1,6 @@
 # Smithing: plan
 
-The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan, built on the Crafting foundations (`shared::stock` ingots by weight; `shared::craft` blanks, drafts, options by tool step, quench and quality; the drafts tab in `craft_panel`) and fitted to the Woodwork and Leatherwork plans. Research: `research-smithing.md`. Built so far: PR 1 (`shared: smithing`, `crafting_bench`'s Forge, the tool items, the Cupel), PR 2 (the rules in `shared: smithing`), PR 3 (the server's Smith ability), PR 4 (`client: smithing`, the panel).
+The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan, built on the Crafting foundations (`shared::stock` ingots by weight; `shared::craft` blanks, drafts, options by tool step, quench and quality; the drafts tab in `craft_panel`) and fitted to the Woodwork and Leatherwork plans. Research: `research-smithing.md`. Built so far: PR 1 (`shared: smithing`, `crafting_bench`'s Forge, the tool items, the Cupel), PR 2 (the rules in `shared: smithing`), PR 3 (the server's Smith ability), PR 4 (`client: smithing`, the panel), PR 5 (`shared: part`, the part items).
 
 ## Owner's decisions
 
@@ -40,6 +40,11 @@ The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan,
 - `client: smithing`: the Smithing panel on `craft_panel`, opened by the Smith ability: the eleven steps' tools along the top (pale until their general sub-skills are known, outlined red when not to hand, else in the quality of the poorest used, a Forge's own first), one row of steps, input boxes for carried ingots, blanks, kindling and a quench bottle; with a pattern an ingot shaped or a blank finished, with none Weld and fold (with its Folds) or Found; the product at its least quality with its chance and the beyond-skill note by the blank's product sub-skill; a run's wash and fill; the Patterns tab (`recipe::Craft::Smithing`, protocol 208).
 - Left for later PRs: wood, leather and Straps in Fit's boxes (the order has no field for them yet: hilting is PR 7, plate's Straps PR 8); the tools' own pictures (PR 10).
 
+## Built in PR 5
+
+- `shared::part`: part items, one `ItemKind` a part (Buckle, Rivets, Weapon Head, Arrowheads, Bolt Heads, Cask Hoops, Crossbow Prod, Fittings) with `ItemForm::Part`, keeping metal, quality and a quench's bonus; rivets, arrowheads and bolt heads counted, a run making a batch (20, 12, 12). A weapon head (axe, spear, polearm, mace, hammer) and a prod carry the whole weapon they become, shaped at the anvil (`Fitted`, `with_wood` for Woodwork's hafting). Their design is a new option (`Field::Part`) the Anvil decides, as it decides hoops' cask size. Weapon heads, arrowheads and bolt heads are worked from the head blank (Weaponsmithing), the rest from a bar (Blacksmithing). Blacksmiths sell buckles, rivets, arrowheads, hoops and fittings. Pictures in `item_art/part.rs`. Protocol 209.
+- Re-checked against blunt weapons and blades: heads are those of the Axe, Spear and Polearm (blades) and Mace and Hammer (blunt) families, rolled by those families' own rules; flails, chains and wooden heads stay whole weapons.
+
 ## Rules from the research (for PR 2)
 
 Wrought iron can't be hardened by quenching; steel hardens and must be tempered; copper, bronze and brass harden only by cold hammering (work hardening) and crack when worked too far without annealing; quench liquids fastest to slowest brine, water, oil (foundations: a potion gives a weak lasting bonus); up to a third of quenches fail at low skill; folding evens carbon and removes voids, past about 20 folds no more gain; copper alloys forge weld poorly; the anvil's quality counts (rebound). Waste (first guesses): forging 3% a step, each fold 2% more, grinding 10% of a blade, raising, swaging, drawing and fitting 0%, casting 2% (sprues back as a smaller piece). Times about 20 to 90 s a step by grams, mail much longer. No temperature mini-game: the lit forge is the heat; the skills stand for judging colour.
@@ -56,7 +61,7 @@ Blade: ingot (or pattern-welded ingot) → Forge → Swage → blade blank; blad
 | 2 | Rules (`shared::smithing`): the step table (which step decides which option), blanks, metals' rules and special tool needs, quench and rework, alloying and refining, pattern-welded ingots (strength and value rules), waste and times, on `shared::craft` (built) | 1 | in order |
 | 3 | Server: the Smith ability, forges lit and fed, the order checked, steps run, practice to the three skills, the pattern check by product skill (built) | 2 | in order |
 | 4 | The Smithing panel on `craft_panel` and the Patterns tab (built) | 3 | in order |
-| 5 | Parts: buckles and rivets first (Leatherwork), then heads, arrowheads and bolt heads, cask hoops, steel prods, fittings (Woodwork PR 9) | 3 | in order |
+| 5 | Parts: buckles and rivets first (Leatherwork), then heads, arrowheads and bolt heads, cask hoops, steel prods, fittings (Woodwork PR 10) (built) | 3 | in order |
 | 6 | Tools and hardware: knives, axes, kitchen tools (pans, cauldrons, taps), lanterns, keys, the smith's own tools | 5 | in order |
 | 7 | Weapons: blades through both processes with hilting, and blunt heads finished (re-check against Blunt weapons) | 6 | in order |
 | 8 | Plate armour, taking Leatherwork's Straps | 7 | in order |

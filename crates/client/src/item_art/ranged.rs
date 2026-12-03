@@ -11,7 +11,7 @@ use super::held::{Held, Hold};
 use super::{CAMERA_AT, CAMERA_UP, Part};
 
 // Split into files (`cargo xtask lint` keeps files small).
-mod ammo;
+pub(super) mod ammo;
 mod bows;
 mod clubs;
 mod crossbows;

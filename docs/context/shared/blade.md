@@ -5,7 +5,7 @@ Weapons made of a handle with a blade or head on it, from knives to polearms: wh
 ## Files
 
 - `crates/shared/src/blade/mod.rs`: the module list and re-exports, and the helpers the files share. Tests in `tests.rs`. In `blade/`:
-  - `family.rs`: `Family`. `parts.rs`: the property enums. `form.rs`: `BladeForm`, its `name`, cells and weight.
+  - `family.rs`: `Family`. `parts.rs`: the property enums. `form.rs`: `BladeForm`, its `name`, cells and weight (`handle_grams`, the handle alone, for a smith's head: `shared::part`).
   - `cells.rs`: the size grids (`CELLS`), the length spans and which cell a blade falls in.
   - `roll.rs`: `roll_blade`, `roll_blade_at`, `roll_blade_at_within`, `roll_blade_within`, `commission_blade`, `limits_for_wielder`, `Rolled`. `within.rs`: finding lengths and rows within a request's limits. `properties.rs`: `roll_properties`, everything rolled from a row, in three steps in `properties/` (`blade.rs`, `hilt.rs`, `materials.rs`), always in that order: they take rolls in turn from one generator, so reordering them changes every blade.
   - `catalogue.rs`: `named_weapons`, `generic_weapons`, `WeaponName`, for the wiki.

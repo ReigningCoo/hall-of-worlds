@@ -17,7 +17,8 @@ use crate::rng::Seed;
 
 /// What `draft` would weigh made of `metal` at its usual make, rolled from
 /// `seed` (`craft::finish_seed` of the work piece to be) with every option
-/// it asks; `None` for a draft its metal can't keep to.
+/// it asks, a counted part's whole batch (`part::batch`); `None` for a draft
+/// its metal can't keep to.
 pub fn product_grams(draft: &Draft, metal: Material, seed: Seed) -> Option<u32> {
     let mut request = draft.request;
     request.material = Some(metal);
@@ -36,7 +37,7 @@ pub fn product_grams(draft: &Draft, metal: Material, seed: Seed) -> Option<u32> 
         None,
         &mut ids,
     );
-    Some(item.ok()?.own_weight())
+    Some(item.ok()?.own_weight() * crate::part::batch(draft.kind))
 }
 
 /// A blank's grams for an item of `grams`: what its finishing grinds away
@@ -81,7 +82,8 @@ pub fn shaped(
 
 /// The item the second process finishes `piece` into after `steps`, at
 /// `quality` (rolled, the quench held), with `id`; a potion's quench leaves
-/// its weak bonus. Armour keeps its blank's construction.
+/// its weak bonus. Armour keeps its blank's construction; a counted part
+/// comes as its whole batch.
 #[allow(clippy::too_many_arguments)]
 pub fn completed(
     piece: &Item,
@@ -102,5 +104,6 @@ pub fn completed(
     if let Some(liquid) = quench {
         liquid.apply(&mut item);
     }
+    item.count = crate::part::batch(item.kind);
     Ok(item)
 }

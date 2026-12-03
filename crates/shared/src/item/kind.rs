@@ -39,17 +39,14 @@ pub enum ItemKind {
     Yeast,
     /// A dish cooked (`shared::food`), counted in servings: what it is in its form.
     Dish,
-    /// An intermediate (`shared::food`: dough, stock, butter, ...), each its
-    /// own item with a rest clock in its form.
+    /// An intermediate (`shared::food`: dough, stock, butter, ...), a rest clock in its form.
     Intermediate,
     Bread,
     DwarvenBread,
     RawMeat,
-    /// A cut of meat taken from a corpse (`shared::butchery`), with quality:
-    /// its animal, name and weight are in its form.
+    /// A cut of meat from a corpse (`shared::butchery`), with quality: animal, name, grams in form.
     Meat,
-    /// A hide, organ, fat or other part taken from a corpse
-    /// (`shared::butchery`), with quality: what it is is in its form.
+    /// A hide, organ, fat or other part of a corpse (`shared::butchery`), with quality: see form.
     AnimalPart,
     ArmArmour,
     ArmingCap,
@@ -112,13 +109,11 @@ pub enum ItemKind {
     Boots,
     /// A glass bottle, empty or a potion (`shared::potion`), counted: what it holds is in its form.
     Bottle,
-    /// A wooden cask holding a liquid by the litre (`shared::cask`): its
-    /// size, wood and what is in it are in its form.
+    /// A wooden cask of a liquid by the litre (`shared::cask`): size, wood, contents in its form.
     Cask,
     /// A brass tap, knocked into a cask to draw from it (`shared::pour`).
     Tap,
-    /// A drinking vessel or a jug, holding a liquid by the millilitre
-    /// (`shared::vessel`): which one and what is in it are in its form.
+    /// A drinking vessel or jug, a liquid by the ml (`shared::vessel`): which, contents in form.
     Vessel,
     /// An iron pot, kept for cooking later (no longer an alchemy tool).
     Cauldron,
@@ -153,8 +148,7 @@ pub enum ItemKind {
     Herb,
     /// A holder for herbs on the belt (`bag_def.rs`).
     HerbPouch,
-    /// Something someone lost, found for a quest: a letter, a book, a toy
-    /// (owner: one picture for all, named for what it is).
+    /// A lost thing found for a quest: a letter, book, toy (owner: one picture, named for it).
     Keepsake,
     Key,
     Keyring,
@@ -177,8 +171,7 @@ pub enum ItemKind {
     /// Herbs ground dry (`shared::alchemy`), counted: doses in its form.
     Paste,
     Polearm,
-    /// A part of a creature brought back for a quest ("kobold scales"),
-    /// dropped only for the quester (owner).
+    /// A creature's part brought back for a quest ("kobold scales"), dropped only for the quester.
     Remains,
     /// The Retort apparatus (`shared::alchemy`): liquids infused.
     Retort,
@@ -194,8 +187,7 @@ pub enum ItemKind {
     Pelican,
     /// A Cupel's Powder (`shared::alchemy`), counted like a Paste.
     Powder,
-    /// What distilling Salt Water leaves (`shared::alchemy`), counted: a
-    /// Retort solid leaning a mixture to the Body row.
+    /// Left by distilling Salt Water (`shared::alchemy`), counted: a Retort solid for the Body row.
     Salt,
     /// A Retort solid (`shared::alchemy`) leaning a mixture to the Mind row; sold only, counted.
     Sulphur,
@@ -253,8 +245,7 @@ pub enum ItemKind {
     Bowl,
     /// A kitchen tool: a sieve, the Sieve step's.
     Sieve,
-    /// A recipe scroll (`shared::recipe`): its form says which craft and
-    /// dish; read into the recipe book, which uses it up.
+    /// A recipe scroll (`shared::recipe`): craft and dish in its form; read into the book, used up.
     Recipe,
     /// A woodworking tool (woodwork plan PR 1): a saw, the Saw step's.
     Saw,
@@ -296,4 +287,13 @@ pub enum ItemKind {
     StandingBarrel,
     Crates,
     Candles,
+    /// Smithing's part items (`shared::part`, smithing plan PR 5): their form says the rest.
+    Buckle,
+    Rivets,
+    WeaponHead,
+    Arrowheads,
+    BoltHeads,
+    CaskHoops,
+    CrossbowProd,
+    Fittings,
 }

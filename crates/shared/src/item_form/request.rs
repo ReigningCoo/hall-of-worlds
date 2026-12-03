@@ -56,6 +56,9 @@ pub struct RollRequest {
     /// A furniture item's size, long side first: one its design comes in.
     #[serde(default)]
     pub furniture_size: Option<(u8, u8)>,
+    /// A smith's part's design (`shared::part`): one of its kind's.
+    #[serde(default)]
+    pub part: Option<crate::part::PartDesign>,
 }
 
 /// One of the options in a `RollRequest`.
@@ -77,6 +80,7 @@ pub enum Field {
     Ammo,
     Furniture,
     FurnitureSize,
+    Part,
 }
 
 /// A request that can't be met, naming the option that couldn't be: one the kind
@@ -102,6 +106,7 @@ impl RollRequest {
         ammo: None,
         furniture: None,
         furniture_size: None,
+        part: None,
     };
 
     /// The options it asks for.
@@ -123,6 +128,7 @@ impl RollRequest {
             (Field::Ammo, self.ammo.is_some()),
             (Field::Furniture, self.furniture.is_some()),
             (Field::FurnitureSize, self.furniture_size.is_some()),
+            (Field::Part, self.part.is_some()),
         ];
         asked
             .into_iter()
@@ -149,6 +155,7 @@ impl RollRequest {
             Field::Ammo => self.ammo = None,
             Field::Furniture => self.furniture = None,
             Field::FurnitureSize => self.furniture_size = None,
+            Field::Part => self.part = None,
         }
         self
     }
@@ -188,6 +195,10 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
         return &[Furniture, FurnitureSize, Material];
     }
     match kind {
+        ItemKind::Rivets | ItemKind::CrossbowProd => &[Material],
+        ItemKind::CaskHoops => &[CaskSize, Material],
+        ItemKind::WeaponHead => &[Part, Material, Limits],
+        _ if kind.is_part() => &[Part, Material],
         ItemKind::Gem => &[GemMaterial, GemCut],
         ItemKind::Bottle => &[Liquid, Effects],
         ItemKind::Ointment | ItemKind::Paste | ItemKind::Powder => &[Effects],
