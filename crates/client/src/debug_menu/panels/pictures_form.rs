@@ -103,6 +103,8 @@ pub(super) enum Shown {
     Vegetable(super::vegetables::VegetableShown),
     /// A woodworking tool, or a plank by its cut.
     Woodwork(super::woodwork::WoodShown),
+    /// A smithing tool, or a blank in a metal.
+    Smithing(super::smithing::SmithShown),
 }
 
 impl Shown {
@@ -166,6 +168,7 @@ impl Shown {
             Self::Fruit(shown) => shown.look(),
             Self::Vegetable(shown) => shown.look(),
             Self::Woodwork(shown) => Some(shown.look()),
+            Self::Smithing(shown) => Some(shown.look()),
         }
     }
 }

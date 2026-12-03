@@ -18,6 +18,7 @@ mod neck;
 mod necklaces;
 mod page;
 mod sets;
+mod smithing;
 mod under;
 mod vegetables;
 mod waist;

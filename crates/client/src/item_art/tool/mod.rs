@@ -1,6 +1,6 @@
 //! Brewing's and Alchemy's tools (`shared::ability::Ability::tool`,
 //! `shared::alchemy::Apparatus::item`): the cauldron, the mortar and pestle,
-//! the retort, the alembic, the cupel, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); and the woodworking tools (`woodwork.rs`, built as weapons are, not tipped). Each is built standing upright (y up) and then
+//! the retort, the alembic, the cupel, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); the woodworking tools (`woodwork.rs`, built as weapons are, not tipped); and Smithing's tools (`smithing.rs`, built as weapons are, tipped by their own rule). Each is built standing upright (y up) and then
 //! tipped towards the camera, so its picture shows it from the front and a
 //! little above rather than from the top.
 
@@ -19,6 +19,7 @@ mod mortar;
 mod oil_press;
 mod pelican;
 mod retort;
+mod smithing;
 mod tap;
 mod woodwork;
 
@@ -34,6 +35,9 @@ pub(super) fn tool_parts(
 ) -> Vec<Part> {
     if woodwork::is_woodwork(kind) {
         return woodwork::picture_parts(kind, meshes, materials);
+    }
+    if smithing::is_smithing(kind) {
+        return smithing::picture_parts(kind, meshes, materials);
     }
     let parts = upright_parts(kind, meshes, materials);
     let tipped = Transform::from_rotation(Quat::from_rotation_x(TIP));
@@ -65,6 +69,7 @@ fn upright_parts(
         ItemKind::Pan => kitchen::pan_parts(meshes, materials),
         ItemKind::Bowl => kitchen::bowl_parts(meshes, materials),
         ItemKind::Sieve => kitchen::sieve_parts(meshes, materials),
+        kind if smithing::is_smithing(kind) => smithing::upright_parts(kind, meshes, materials),
         _ => oil_press::oil_press_parts(meshes, materials),
     }
 }

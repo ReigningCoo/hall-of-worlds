@@ -12,10 +12,21 @@ use super::super::CELL_SIZE;
 use crate::item_art::tool_pieces;
 use crate::plants::Shell;
 
-/// How far across the ground a tool may reach from its middle.
+/// How far across the ground a tool may reach from its middle, and how
+/// tall it may stand.
 const REACH: f32 = CELL_SIZE * 0.17;
-/// How tall a tool may stand.
 const TALLEST: f32 = CELL_SIZE * 0.34;
+
+/// The same for a tool of `kind`: a Forge's Anvil, Slack Tub and
+/// Grindstone stand on the floor and are larger (smithing plan PR 10).
+fn room(kind: ItemKind) -> (f32, f32) {
+    match kind {
+        ItemKind::Anvil => (CELL_SIZE * 0.2, CELL_SIZE * 0.2),
+        ItemKind::SlackTub => (CELL_SIZE * 0.17, CELL_SIZE * 0.3),
+        ItemKind::Grindstone => (CELL_SIZE * 0.2, CELL_SIZE * 0.45),
+        _ => (REACH, TALLEST),
+    }
+}
 /// How fine the map's copy is (`Shell::simplify`), in world units.
 const GRID: f32 = 0.25;
 
@@ -72,7 +83,8 @@ pub(super) fn tool_shell(
     let foot = Vec3::new((low.x + high.x) / 2.0, low.y, (low.z + high.z) / 2.0);
     let size = high - low;
     let across = (size.x.max(size.z) / 2.0).max(f32::EPSILON);
-    let scale = (REACH / across).min(TALLEST / size.y.max(f32::EPSILON));
+    let (reach, tallest) = room(kind);
+    let scale = (reach / across).min(tallest / size.y.max(f32::EPSILON));
     for point in &mut shell.positions {
         *point = (*point - foot) * scale;
     }

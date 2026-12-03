@@ -1,10 +1,10 @@
 //! How a smithing step is drawn (`craft_panel`: an octagon of one size with
-//! the step's icon; the tools' own pictures come with smithing plan PR 10),
+//! its tool's picture, smithing plan PR 10, or its icon for Weld and fold),
 //! when one is locked, a step's width with its boxes under it, and the
 //! panel's ids.
 
 use bevy::prelude::*;
-use shared::item::{Inventory, Quality};
+use shared::item::{Inventory, ItemKind, Quality};
 use shared::lang::Lang;
 use shared::skill::{SkillId, Skills};
 use shared::smithing::Step;
@@ -36,7 +36,17 @@ pub(super) fn does_id(step: Step) -> &'static str {
     }
 }
 
-/// Each step's icon.
+/// The item a step is drawn as: its first tool (the Anvil for Forge, the
+/// Crucible for Found); Weld and fold keeps its icon, so it isn't drawn as
+/// Forge is.
+pub(super) fn step_item(step: Step) -> Option<ItemKind> {
+    match step {
+        Step::Weld => None,
+        _ => step.tools().first().copied(),
+    }
+}
+
+/// Each step's icon, for Weld and fold and for anything with no picture.
 #[derive(Resource)]
 pub(super) struct StepIcons(Vec<Handle<Image>>);
 
@@ -66,11 +76,16 @@ impl StepIcons {
     }
 }
 
-/// A step as drawn: its icon, `edge` (red when its tools aren't to hand,
-/// else the quality of the poorest used) and `tip`.
+/// A step as drawn: its tool's picture or its icon, `edge` (red when its
+/// tools aren't to hand, else the quality of the poorest used) and `tip`.
 pub(super) fn step_look(step: Step, icons: &StepIcons, edge: ToolEdge, tip: String) -> ToolLook {
+    let item = step_item(step);
     ToolLook {
-        icon: icons.of(step),
+        icon: match item {
+            Some(_) => Handle::default(),
+            None => icons.of(step),
+        },
+        item,
         colour: GRID_COLOUR,
         tip,
         edge: Some(edge),
