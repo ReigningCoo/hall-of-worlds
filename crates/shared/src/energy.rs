@@ -91,6 +91,14 @@ pub fn dressing_cost(grams: u32) -> u32 {
     AT_LEAST + grams / 10
 }
 
+/// How much drawing a weapon this heavy from a sheath, scabbard or frog hung
+/// at the belt costs, or putting it back (leatherwork plan PR 2, Claude's
+/// default for the owner to change): half of taking it from anywhere else
+/// (`dressing_cost`), as it is kept to hand.
+pub fn drawing_cost(grams: u32) -> u32 {
+    dressing_cost(grams) / 2
+}
+
 /// What more it costs to get at something worn under this much (owner,
 /// 2026-11-09): a second, and four and a half more for every kilogram on top, so
 /// a ring takes about 2 s under gloves and over 5 s under gauntlets. To tweak.

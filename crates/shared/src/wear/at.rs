@@ -4,6 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::energy::{drawing_cost, dressing_cost};
 use crate::id::Id;
 use crate::item::{Inventory, Item, StackLimits};
 use crate::item_form::ItemForm;
@@ -43,7 +44,8 @@ impl WearAt {
 
 impl Inventory {
     /// `wear_swapping` (only the top of a stack), put on `at`: a worn shield
-    /// moved between the hand and the back, the rest as usual.
+    /// moved between the hand and the back, the rest as usual. A weapon drawn
+    /// from a holder hung at the belt takes `drawing_cost` for itself.
     pub fn wear_swapping_at(
         &mut self,
         id: Id,
@@ -52,6 +54,7 @@ impl Inventory {
         limits: StackLimits,
     ) -> Result<Swapped, WearRefused> {
         let mut after = self.clone();
+        let sheathed = self.is_sheathed(id);
         let worn = (after.worn.iter()).position(|item| item.id == id);
         let mut item = match worn {
             Some(place) if at.moves(&after.worn[place]) => after.worn.remove(place),
@@ -59,7 +62,12 @@ impl Inventory {
             None => after.take_top(id).ok_or(WearRefused::NoSuchItem)?,
         };
         at.set_on(&mut item)?;
-        let swapped = after.swap_in(item, god, limits)?;
+        let grams = item.total_weight();
+        let mut swapped = after.swap_in(item, god, limits)?;
+        if sheathed {
+            let quicker = dressing_cost(grams) - drawing_cost(grams);
+            swapped.cost = swapped.cost.saturating_sub(quicker);
+        }
         *self = after;
         Ok(swapped)
     }

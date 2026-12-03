@@ -5,13 +5,15 @@
 //! Dragged off into a grid, it is untied (`MoveItem`), if the cells it adds are
 //! empty. Below them, with any belt, its two places for sheaths, scabbards
 //! and frogs (`shared::sheath`), numbered on from the bag slots here
-//! (`split_place`).
+//! (`split_place`). A press on a full one picks up its weapon (`drawn_from`),
+//! to draw it into a hand; a weapon let go on one goes in (`hold_items/aim.rs`).
 
 use bevy::prelude::*;
 use shared::id::Id;
-use shared::item::{Inventory, MoveRefused};
+use shared::item::{Holder, Inventory, MoveRefused};
 
 use super::hold::{Held, Target};
+use super::panels::ItemCell;
 use super::{Carried, Holding};
 use crate::dom::{Dom, SlotShown, SlotThing};
 
@@ -75,16 +77,56 @@ pub(super) fn check_place(carried: &Inventory, id: Id, place: u8) -> Result<(), 
     carried.check_tie(id, slot)
 }
 
+/// What a press on this cell picks up: on a holder hung at the belt with a
+/// weapon in it, the weapon (leatherwork plan PR 2: drawn by dragging it to a
+/// hand, quickly), by its first cell; else the cell itself.
+pub(super) fn drawn_from(carried: &Inventory, cell: ItemCell) -> ItemCell {
+    let Some(weapon) = carried.sheathed_in(cell.id) else {
+        return cell;
+    };
+    let Some((_, placed)) = carried.placed(weapon.id) else {
+        return cell;
+    };
+    ItemCell {
+        id: weapon.id,
+        rotation: placed.rotation,
+        grip: placed.shape().cells().next().unwrap_or((0, 0)),
+    }
+}
+
 /// What a bag slot's node holds: the slot, drawing itself.
 pub(super) fn bag_slot(slot: u8) -> impl Bundle {
     (BagSlotNode(slot), SlotShown::default())
 }
 
 /// What dropping something carried on this slot would do: tie it there, if it
-/// is an empty bag for a belt (`Inventory::check_tie`).
+/// is an empty bag for a belt (`Inventory::check_tie`), or put it into the
+/// holder hung there (`sheathe_aim`).
 pub(super) fn tie_aim(carried: &Inventory, held: Held, slot: u8) -> Target {
+    if let Some(target) = sheathe_aim(carried, held, slot) {
+        return target;
+    }
     let allowed = check_place(carried, held.id, slot).is_ok();
     Target::BagSlot { slot, allowed }
+}
+
+/// Something other than a holder let go on a hung place with a holder there:
+/// into it, wherever it fits (leatherwork plan PR 2: a held weapon put back,
+/// quickly), if it takes it.
+fn sheathe_aim(carried: &Inventory, held: Held, place: u8) -> Option<Target> {
+    let (hangs, slot) = split_place(place);
+    let item = carried.find(held.id)?;
+    if !hangs || shared::item::hangs_from_belt(item) {
+        return None;
+    }
+    let holder = carried.tied_in(true).nth(slot as usize)?;
+    let inside = Holder::Inside(holder.id);
+    let room = carried.first_place_for(held.id, inside, held.rotation);
+    Some(Target::Bag {
+        bag: holder.id,
+        place: room,
+        onto: None,
+    })
 }
 
 /// Why something held can't leave where it is, as far as bag slots go, when
@@ -134,8 +176,16 @@ pub(super) fn show_bag_slots(
                 faded: false,
                 pressable: true,
             });
+        let tied = inventory
+            .tied_in(hangs)
+            .nth(slot as usize)
+            .map(|bag| bag.id);
         let aim = match holding.aim {
             Some(Target::BagSlot { slot: at, allowed }) if at == place => Some(allowed),
+            // Something held over the holder hung here, to go into it.
+            Some(Target::Bag { bag, place, .. }) if hangs && Some(bag) == tied => {
+                Some(place.is_some())
+            }
             _ => None,
         };
         // (Only when it differs: the slot draws itself again when changed.)

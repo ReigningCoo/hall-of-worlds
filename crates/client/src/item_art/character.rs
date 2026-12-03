@@ -83,6 +83,14 @@ pub fn character_look_at(
 
 /// How one worn thing looks, for its form.
 fn piece_look(worn: &WornLook) -> Option<Look> {
+    if worn.sheathed {
+        // In the holder before it, at the hip (`sheath::hung_on`).
+        let weapon = WornLook {
+            sheathed: false,
+            ..worn.clone()
+        };
+        return piece_look(&weapon).map(|look| Look::Sheathed(Box::new(look)));
+    }
     let quality = worn.quality;
     Some(match &worn.form {
         ItemForm::Hands(form) => Look::Hands {

@@ -6,13 +6,17 @@
 //! beside its bag slots, up to `HUNG_MOST` at a time (Claude's default, for
 //! the owner to change): `item::Inventory`'s `tying.rs`. Leather, a wooden
 //! core covered in leather, or fitted with metal. Shops sell them first;
-//! Leatherwork makes them later. Drawing them is the next PR.
+//! Leatherwork makes them later. Drawing a weapon from one, and putting it
+//! back, is quick (`draw.rs`, `energy::drawing_cost`, the Draw Weapon ability).
 
+mod draw;
 mod fit;
 mod form;
 mod hanger;
 mod roll;
+mod sheathed;
 
+pub use draw::{DrawRefused, Drawn};
 pub use fit::{fits, takes};
 pub use form::SheathForm;
 pub use hanger::Hanger;
@@ -22,5 +26,7 @@ pub use roll::{materials, roll_sheath, sheath_choices, sheath_for};
 /// a dagger.
 pub const HUNG_MOST: usize = 2;
 
+#[cfg(test)]
+mod draw_tests;
 #[cfg(test)]
 mod tests;

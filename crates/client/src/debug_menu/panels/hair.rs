@@ -43,6 +43,7 @@ impl HairShown {
                     form: item.form?,
                     quality: item.quality,
                     fingers: None,
+                    sheathed: false,
                 })
             })
             .collect();

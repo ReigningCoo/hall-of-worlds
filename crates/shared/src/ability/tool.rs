@@ -19,7 +19,8 @@ impl Ability {
     /// Fell Tree and Cut Kindling a one-handed axe held, not just carried
     /// (`shared::woodcutting`); Ranged Attack a ranged weapon or throwing blade
     /// held, with ammunition for it carried if it shoots; Bash a shield held,
-    /// not slung.
+    /// not slung; Draw Weapon a weapon sheathed or one held with an empty
+    /// holder hung for it (`Inventory::may_draw`).
     pub fn has_tool(self, carried: &Inventory) -> bool {
         match self {
             Self::CollectWater => {
@@ -27,6 +28,8 @@ impl Ability {
             }
             Self::FellTree | Self::CutKindling => return carried.held_axe().is_some(),
             Self::Bash => return carried.held_shield().is_some(),
+            // Something sheathed to draw, or held to put back.
+            Self::DrawWeapon => return carried.may_draw(),
             // A ranged weapon or throwing blade held, with something to
             // shoot if it shoots.
             Self::RangedAttack => {

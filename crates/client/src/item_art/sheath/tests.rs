@@ -75,3 +75,40 @@ fn every_picture_stays_inside_its_cells() {
         }
     }
 }
+
+/// A sword in its scabbard (leatherwork plan PR 2): its hilt drawn over the
+/// throat, its blade hidden, beside the scabbard at the hip.
+#[test]
+fn a_sheathed_sword_shows_its_hilt_at_the_hip() {
+    use shared::id::Id;
+    use shared::item::{Item, ItemKind, Quality};
+    use shared::item_form::{RollRequest, give_form_to};
+    use shared::rng::Seed;
+    let layout = Layout::of(CreatureKind::Human).expect("a person");
+    let mut sword = Item::new(Id::for_test(2), ItemKind::Sword);
+    sword.quality = Some(Quality::Common);
+    give_form_to(
+        &mut sword,
+        None,
+        Seed::new(7),
+        &RollRequest::NONE,
+        &mut shared::id::stand_ins(),
+    )
+    .expect("rolls");
+    let weapon = crate::item_art::look_of(&sword).expect("a look");
+    let scabbard = Look::Sheath(SheathLook::new(form(Hanger::Scabbard, None), None));
+    let alone = hung_on(&layout, std::slice::from_ref(&scabbard));
+    let with = hung_on(
+        &layout,
+        &[scabbard, Look::Sheathed(Box::new(weapon.clone()))],
+    );
+    assert!(with.len() > alone.len(), "the hilt is drawn");
+    // Only what is out of the throat: nothing far below the waist.
+    let hilt = with[alone.len()..]
+        .iter()
+        .flat_map(|(t, _)| t.iter().flatten());
+    let waist = layout.spine.at(layout.spine.waist.along)[1] as f32;
+    assert!(hilt.fold(f32::MAX, |low, p| low.min(p.y)) > waist - 50.0);
+    // Never in a hand as well.
+    assert!(crate::item_art::held::held_of(&Look::Sheathed(Box::new(weapon))).is_none());
+}
