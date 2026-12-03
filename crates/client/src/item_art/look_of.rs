@@ -89,6 +89,9 @@ pub fn look_of(item: &Item) -> Option<Look> {
     if let Some(kindling) = item.kindling() {
         return Some(Look::Kindling(kindling.wood));
     }
+    if let Some(ItemForm::Sheath(form)) = &item.form {
+        return Some(Look::Sheath(super::SheathLook::new(*form, item.quality)));
+    }
     if let Some(part) = super::PartLook::of(item) {
         return Some(Look::Part(part));
     }

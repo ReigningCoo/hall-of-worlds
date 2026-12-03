@@ -162,6 +162,9 @@ impl ItemKind {
             | Self::Quiver
             | Self::BoltCase
             | Self::ShotPouch
+            | Self::Sheath
+            | Self::Scabbard
+            | Self::Frog
             | Self::SmallBox => Containers,
             Self::Fruit
             | Self::Vegetable

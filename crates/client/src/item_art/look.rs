@@ -136,13 +136,11 @@ pub enum Look {
     Tool(shared::item::ItemKind),
     /// A sack of flour, by its flour's colour (`flour.rs`).
     Flour(super::FlourLook),
-    /// A piece of stock: ingots, leather, cloth, thread or planks, by what it
-    /// is of and its cells (`stock.rs`).
+    /// Stock (ingots, leather, cloth, thread, planks) by material and cells (`stock.rs`).
     Stock(super::stock::StockLook),
     /// An egg, by the animal that laid it (`egg.rs`).
     Egg(super::EggLook),
-    /// A Dish by its form or an intermediate by its kind, tinted by its foods
-    /// (`dish/`).
+    /// A Dish by its form or an intermediate by its kind, tinted by its foods (`dish/`).
     Dish(super::DishLook),
     /// A crock of yeast, the same for every one (`yeast.rs`).
     Yeast,
@@ -156,6 +154,8 @@ pub enum Look {
     Furniture(shared::furniture::FurnitureForm),
     /// A smith's part, by what it is, its metal and quality (`part.rs`).
     Part(super::PartLook),
+    /// A sheath, scabbard or frog (`sheath.rs`), and hung at a hip.
+    Sheath(super::SheathLook),
     /// A smith's blank, by which it is, its metal and cells (`blank.rs`).
     Blank(super::BlankLook),
     /// A log, by its wood (`log.rs`).
@@ -252,6 +252,7 @@ impl Look {
             Self::Cask(cask) => super::cask::cells(*cask),
             Self::Furniture(form) => super::furniture::cells(form),
             Self::Part(part) => part.cells,
+            Self::Sheath(sheath) => sheath.cells,
             Self::Blank(blank) => blank.cells,
             Self::Log(_) => (8, 3),
             Self::Kindling(_) => (2, 1),

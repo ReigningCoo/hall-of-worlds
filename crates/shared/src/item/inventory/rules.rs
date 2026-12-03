@@ -68,13 +68,17 @@ impl Inventory {
         if item.members().any(|one| !container.takes(one.kind)) {
             return Err(MoveRefused::NotTaken);
         }
+        // A sheath takes a weapon that fits it, whatever their cells.
+        if container.hangs && !crate::sheath::takes(target_item, item) {
+            return Err(MoveRefused::NotTaken);
+        }
         if container.most.is_some() && !target_item.holds_or_is(item.id) {
             let left = self.room_left(holder).unwrap_or(u32::MAX);
             if item.count() > left {
                 return Err(MoveRefused::TooMany);
             }
         }
-        if !item.shape().smaller_than(target_item.shape()) {
+        if !container.hangs && !item.shape().smaller_than(target_item.shape()) {
             return Err(MoveRefused::TooBig);
         }
         let mut chain = self

@@ -168,6 +168,8 @@ lorc/dripping-blade
 lorc/dripping-knife
 # An empty bag slot on the belt (inventory/bag_slots.rs)
 lorc/swap-bag
+# An empty place on the belt for a sheath (inventory/bag_slots.rs)
+delapouite/scabbard
 # The bug button, opening Debug Info (debug_info/button.rs)
 delapouite/ladybug
 # The Water skill (skills_page/icons.rs) and Collect Water (abilities/icons.rs)

@@ -24,6 +24,11 @@ pub(super) fn tied_cells(bag: &Item) -> u32 {
     }
 }
 
+/// Whether it is a weapon's holder hung from the belt (`ContainerDef::hangs`).
+pub fn hangs_from_belt(item: &Item) -> bool {
+    item.kind.def().container.is_some_and(|inside| inside.hangs)
+}
+
 impl Inventory {
     /// How many bag slots the worn belt gives: none without one.
     pub fn bag_slot_count(&self) -> usize {
@@ -33,6 +38,37 @@ impl Inventory {
             .map(|belt| belt_slots(belt.quality))
             .max()
             .unwrap_or(0)
+    }
+
+    /// How many places the belt gives for these: bag slots, or weapons'
+    /// holders (`ContainerDef::hangs`, `sheath::HUNG_MOST` with any belt).
+    pub fn slots_for(&self, hangs: bool) -> usize {
+        match (hangs, self.bag_slot_count()) {
+            (true, 0) => 0,
+            (true, _) => crate::sheath::HUNG_MOST,
+            (false, count) => count,
+        }
+    }
+
+    /// Where in `bag_slots` the tied bags are, in slot order, or the hung
+    /// weapons' holders: each counts its slots apart.
+    pub(super) fn slot_group(&self, hangs: bool) -> Vec<usize> {
+        (self.bag_slots.iter().enumerate())
+            .filter(|(_, bag)| hangs_from_belt(bag) == hangs)
+            .map(|(at, _)| at)
+            .collect()
+    }
+
+    /// The tied bags in slot order, or the hung weapons' holders in theirs.
+    pub fn tied_in(&self, hangs: bool) -> impl Iterator<Item = &Item> {
+        (self.bag_slots.iter()).filter(move |bag| hangs_from_belt(bag) == hangs)
+    }
+
+    /// Whether the worn belt (if any) has room for all that is tied to it.
+    pub fn belt_holds_tied(&self) -> bool {
+        [false, true]
+            .into_iter()
+            .all(|hangs| self.tied_in(hangs).count() <= self.slots_for(hangs))
     }
 
     /// Whether this is a bag tied to the belt.

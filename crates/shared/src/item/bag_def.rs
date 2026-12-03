@@ -16,6 +16,20 @@ const HOLDER_WIDTH: u8 = 6;
 const HOLDER_ROWS: u8 = u8::MAX;
 
 impl ItemKind {
+    /// Whether its row is in this file: a bag, box, backpack or holder.
+    pub(super) const fn has_bag_row(self) -> bool {
+        matches!(
+            self,
+            Self::Backpack
+                | Self::Bag
+                | Self::BagOfHolding
+                | Self::HerbPouch
+                | Self::Keyring
+                | Self::Pouch
+                | Self::SmallBox
+        )
+    }
+
     pub(super) const fn bag_def(self) -> ItemDef {
         match self {
             Self::Backpack => bag(

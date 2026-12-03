@@ -37,6 +37,10 @@ pub struct ContainerDef {
     /// The most things it holds, each of a stack counted (a shield's hollow,
     /// `shield::ShieldForm::hollow`); `None` for no limit but room and weight.
     pub most: Option<u8>,
+    /// A weapon's sheath, scabbard or frog (`shared::sheath`): a holder hung
+    /// from the belt beside its bag slots, up to `HUNG_MOST` at a time, taking
+    /// one weapon that fits it (`sheath::takes`) whatever its cells.
+    pub hangs: bool,
 }
 
 impl ContainerDef {
@@ -123,6 +127,7 @@ pub(super) const fn bag(
             holder: false,
             lighter_by_quality: false,
             most: None,
+            hangs: false,
         }),
         ..plain(name, weight, shape)
     }
@@ -205,6 +210,25 @@ impl ItemDef {
                 only,
                 holder: true,
                 lighter_by_quality: true,
+                ..container
+            }),
+            ..self
+        }
+    }
+
+    /// A weapon's holder hung from the belt, taking one of these kinds: see
+    /// `ContainerDef::hangs`.
+    pub(super) const fn hanging(self, only: &'static [ItemKind]) -> Self {
+        let Some(container) = self.container else {
+            panic!("only a bag can hang a weapon");
+        };
+        Self {
+            container: Some(ContainerDef {
+                on_belt: true,
+                only,
+                holder: true,
+                most: Some(1),
+                hangs: true,
                 ..container
             }),
             ..self

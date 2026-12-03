@@ -14,6 +14,7 @@ use crate::armour::{Construction, Dye, Finish, Style};
 use crate::blade;
 use crate::item::{ItemKind, Quality};
 use crate::material::Material;
+use crate::sheath::sheath_choices;
 
 /// The values each option can take. An option the kind doesn't take is empty (and
 /// `limits` false). Each list is in its type's own order.
@@ -149,7 +150,7 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
         // Its kind's designs, the sizes they come in, any tree's wood.
         kind if kind.is_furniture() => furniture_choices(kind, request),
         kind if kind.is_part() => crate::part::part_choices(kind, quality, request),
-        // What any shield's face is made of (`shared::shield`).
+        kind if let Some(hanger) = crate::sheath::Hanger::of(kind) => sheath_choices(hanger),
         ItemKind::Shield => Choices {
             materials: crate::shield::main_materials(),
             ..Choices::default()

@@ -81,7 +81,8 @@ fn material_of(form: &ItemForm) -> Option<Material> {
         | ItemForm::Powder(_)
         | ItemForm::Recipe(_)
         | ItemForm::Lantern(_)
-        | ItemForm::Butchered(_) => {
+        | ItemForm::Butchered(_)
+        | ItemForm::Sheath(_) => {
             return None;
         }
     })

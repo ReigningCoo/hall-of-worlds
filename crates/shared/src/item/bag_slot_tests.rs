@@ -262,10 +262,13 @@ fn only_pouches_bags_and_holders_go_on_belts() {
         [
             ItemKind::Bag,
             ItemKind::BoltCase,
+            ItemKind::Frog,
             ItemKind::HerbPouch,
             ItemKind::Keyring,
             ItemKind::Pouch,
             ItemKind::Quiver,
+            ItemKind::Scabbard,
+            ItemKind::Sheath,
             ItemKind::ShotPouch
         ]
     );

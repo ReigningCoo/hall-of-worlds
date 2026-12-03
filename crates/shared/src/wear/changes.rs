@@ -89,12 +89,14 @@ impl Inventory {
                 dropped.push(item);
             }
         }
-        let mut bags = old.bag_slots;
-        let slots = self.bag_slot_count();
-        while bags.len() > slots {
-            dropped.extend(bags.pop());
+        // Each group of tied things keeps what its places on the belt hold.
+        for bag in old.bag_slots {
+            let hangs = crate::item::hangs_from_belt(&bag);
+            match self.tied_in(hangs).count() < self.slots_for(hangs) {
+                true => self.bag_slots.push(bag),
+                false => dropped.push(bag),
+            }
         }
-        self.bag_slots = bags;
         let carried = old.items.into_iter().map(|placed| placed.item);
         dropped.extend(carried.filter_map(|item| self.give(item, limits, new_id).err()));
         dropped
