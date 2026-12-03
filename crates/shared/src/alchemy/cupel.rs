@@ -1,4 +1,4 @@
-//! The Crucible and the Filter (Alchemy plan PR 6). The Crucible calcines
+//! The Cupel and the Filter (Alchemy plan PR 6). The Cupel calcines
 //! whatever came before into a Powder, ¾ as strong, its liquid, alcohol and
 //! salt driven off (coagulation merged in). The Filter takes a Powder's doses:
 //! each stat in both what came before and the Powder adds together, a stat in
@@ -12,7 +12,7 @@ use crate::potion::Contents;
 pub const POWDER_PERCENT: i32 = 75;
 
 /// Calcines `batch` into a Powder.
-pub(super) fn crucible(batch: &mut Batch) -> Result<(), Refused> {
+pub(super) fn cupel(batch: &mut Batch) -> Result<(), Refused> {
     if batch.is_empty() {
         return Err(Refused::NothingToCalcine);
     }

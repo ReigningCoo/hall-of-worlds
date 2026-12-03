@@ -98,6 +98,7 @@ pub mod shield;
 pub mod shop;
 pub mod site;
 pub mod skill;
+pub mod smithing;
 pub mod spell;
 pub mod spot;
 pub mod stock;

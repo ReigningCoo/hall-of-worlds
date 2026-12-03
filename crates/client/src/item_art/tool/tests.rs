@@ -9,7 +9,7 @@ const TOOLS: [ItemKind; 17] = [
     ItemKind::MortarAndPestle,
     ItemKind::Retort,
     ItemKind::Alembic,
-    ItemKind::Crucible,
+    ItemKind::Cupel,
     ItemKind::Filter,
     ItemKind::Pelican,
     ItemKind::OilPress,

@@ -1,4 +1,4 @@
-//! The Crucible (Alchemy plan PR 6): a tall clay pot, narrow at the foot and
+//! The Cupel (Alchemy plan PR 6): a tall clay pot, narrow at the foot and
 //! wide at the mouth, with a pinched pouring lip, its inside glowing from the
 //! heat. One cell.
 
@@ -9,7 +9,7 @@ use super::{Part, matte};
 /// Where the mouth is.
 const RIM: f32 = 0.45;
 
-pub(super) fn crucible_parts(
+pub(super) fn cupel_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {

@@ -165,6 +165,8 @@ pub(super) fn metal_material(metal: Material, quality: Option<Quality>) -> Stand
             Material::Mithril => Color::srgb(0.82, 0.88, 0.96),
             Material::Silver => Color::srgb(0.88, 0.89, 0.92),
             Material::Steel => Color::srgb(0.64, 0.66, 0.7),
+            Material::Tin => Color::srgb(0.8, 0.81, 0.82),
+            Material::Zinc => Color::srgb(0.68, 0.72, 0.76),
             _ => Color::srgb(1.0, 0.76, 0.3),
         },
         // Fully metal shows only what it reflects, and there is nothing round it.

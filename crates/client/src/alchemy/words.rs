@@ -138,7 +138,7 @@ pub(super) fn refused_words(why: OrderRefused) -> &'static str {
             Refused::Liquid => "A Retort takes only waters, oils, drinks and pure alcohol.",
             Refused::NothingToDistil => "An Alembic needs a liquid before it to distil.",
             Refused::NotAlcohol => "An Alembic is fed only a drink or pure alcohol.",
-            Refused::NothingToCalcine => "A Crucible needs something before it to calcine.",
+            Refused::NothingToCalcine => "A Cupel needs something before it to calcine.",
             Refused::NothingToFilter => "A Filter needs something before it to filter.",
             Refused::NoPowder => "Put a Powder in the Filter.",
             Refused::NothingToCirculate => "A Pelican needs something before it to circulate.",

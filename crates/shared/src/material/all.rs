@@ -4,7 +4,7 @@ use super::Material;
 
 impl Material {
     /// Every material, alphabetically by name.
-    pub const ALL: [Self; 116] = [
+    pub const ALL: [Self; 118] = [
         Self::Acacia,
         Self::Adamantine,
         Self::Alder,
@@ -114,6 +114,7 @@ impl Material {
         Self::Teak,
         Self::Terminalia,
         Self::Thorn,
+        Self::Tin,
         Self::Topaz,
         Self::Walnut,
         Self::Whitewood,
@@ -121,6 +122,7 @@ impl Material {
         Self::Wood,
         Self::Wool,
         Self::Yew,
+        Self::Zinc,
     ];
 
     /// Every gem, cheapest first and alphabetically within a tier.

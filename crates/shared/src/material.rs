@@ -136,6 +136,8 @@ pub enum Material {
     Teak,
     Terminalia,
     Thorn,
+    /// Tin: soft and white, alloyed with copper into bronze (smithing plan).
+    Tin,
     Topaz,
     Walnut,
     Whitewood,
@@ -143,6 +145,8 @@ pub enum Material {
     Wood,
     Wool,
     Yew,
+    /// Zinc: brittle and grey, alloyed with copper into brass (smithing plan).
+    Zinc,
 }
 
 impl Material {
@@ -167,7 +171,9 @@ impl Material {
             | Self::Lead
             | Self::Mithril
             | Self::Silver
-            | Self::Steel => Category::Metal,
+            | Self::Steel
+            | Self::Tin
+            | Self::Zinc => Category::Metal,
             Self::Bamboo | Self::Coir | Self::Cork | Self::Grass | Self::Rattan | Self::Straw => {
                 Category::Plant
             }

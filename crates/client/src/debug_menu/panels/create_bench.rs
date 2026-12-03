@@ -53,8 +53,8 @@ impl BenchOrder {
             at,
             size: footprint(furniture, (self.craft.length(), 1), self.facing),
             facing: self.facing,
-            // Hearths are of stone (`Piece::is_well_made`).
-            material: match self.craft.is_hearth() {
+            // Hearths and forges are of stone (`Piece::is_well_made`).
+            material: match self.craft.is_stone() {
                 true => Material::Stone(Stone::Granite),
                 false => Material::Wood(Wood::Oak),
             },

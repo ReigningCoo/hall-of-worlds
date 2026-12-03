@@ -9,7 +9,7 @@ Stock: the in-between materials crafts work from (crafting foundations PR 1, own
 - `stock/form.rs`: `StockForm`, its name and cells, `Item::stock`.
 - `stock/pieces.rs`: `new_item`, `joins`, `take_grams`, `Item::join_stock` (crate only).
 - `stock/dev.rs`: `dev_stock` (Give Item's and shops'), `hide_animals`, cloth's weave rolled.
-- `stock/shop.rs`: `shop_material`: what town shops keep of each (common metals, tannages, fibres, woods, weighted).
+- `stock/shop.rs`: `shop_material`: what town shops keep of each (common metals, Tin and Zinc since smithing plan PR 1, tannages, fibres, woods, weighted).
 
 ## Public API
 

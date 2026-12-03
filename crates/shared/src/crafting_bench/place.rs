@@ -3,6 +3,7 @@
 //! hashes of `seed.derive("crafting bench")`, after furniture.
 
 use super::Craft;
+use super::forge::forge_percent;
 use super::hearth::{hearth_percent, hearth_weights};
 use super::spot::spots;
 use super::workbench::workbench_percent;
@@ -29,7 +30,7 @@ const HEARTH: i64 = -4;
 /// (Claude's first guesses): Alchemy in every herbalist's hut, 30% of stone
 /// towers and 20% of castles; a hearth by `hearth_percent` and
 /// `hearth_weights` (a site has one craft of hearth at most); a Workbench by
-/// `workbench_percent`.
+/// `workbench_percent`; a Forge by `forge_percent`.
 pub fn bench_percent(craft: Craft, kind: PoiKind) -> u64 {
     match (craft, kind) {
         (Craft::Alchemy, PoiKind::HerbalistHut) => 100,
@@ -37,6 +38,7 @@ pub fn bench_percent(craft: Craft, kind: PoiKind) -> u64 {
         (Craft::Alchemy, PoiKind::Castle) => 20,
         (Craft::Alchemy, _) => 0,
         (Craft::Workbench, _) => workbench_percent(kind),
+        (Craft::Forge, _) => forge_percent(kind),
         (hearth, _) => {
             let weights = hearth_weights(kind);
             let total: u64 = weights.iter().map(|&(_, weight)| weight).sum();

@@ -16,7 +16,10 @@ pub fn per_kg(material: Material) -> u64 {
     match material {
         // Soft and common, cheaper than copper: sling bullets.
         Material::Lead => 5_000,
+        Material::Zinc => 5_500,
         Material::Copper => 6_000,
+        // Scarce, so dearer than copper: the dearer half of bronze.
+        Material::Tin => 9_000,
         Material::Iron => 8_000,
         Material::Brass => 10_000,
         Material::Bronze => 12_000,

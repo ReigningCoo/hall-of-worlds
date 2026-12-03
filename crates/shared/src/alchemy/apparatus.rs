@@ -9,7 +9,7 @@ pub const GRINDING: &str = "crafting/alchemy/grinding";
 pub const INFUSING: &str = "crafting/alchemy/infusing";
 /// Distilling: the Alembic's.
 pub const DISTILLING: &str = "crafting/alchemy/distilling";
-/// Calcining: the Crucible's.
+/// Calcining: the Cupel's.
 pub const CALCINING: &str = "crafting/alchemy/calcining";
 /// Filtering: the Filter's.
 pub const FILTERING: &str = "crafting/alchemy/filtering";
@@ -22,7 +22,9 @@ pub enum Apparatus {
     Mortar,
     Retort,
     Alembic,
-    Crucible,
+    /// Was `Crucible` (smithing plan PR 1 renamed it), so that name loads.
+    #[serde(alias = "Crucible")]
+    Cupel,
     Filter,
     Pelican,
     // New apparatus go at the end: messages carry one by its place in this list.
@@ -33,7 +35,7 @@ impl Apparatus {
         Self::Mortar,
         Self::Retort,
         Self::Alembic,
-        Self::Crucible,
+        Self::Cupel,
         Self::Filter,
         Self::Pelican,
     ];
@@ -44,7 +46,7 @@ impl Apparatus {
             Self::Mortar => "Mortar & Pestle",
             Self::Retort => "Retort",
             Self::Alembic => "Alembic",
-            Self::Crucible => "Crucible",
+            Self::Cupel => "Cupel",
             Self::Filter => "Filter",
             Self::Pelican => "Pelican",
         }
@@ -57,7 +59,7 @@ impl Apparatus {
             Self::Mortar => GRINDING,
             Self::Retort => INFUSING,
             Self::Alembic => DISTILLING,
-            Self::Crucible => CALCINING,
+            Self::Cupel => CALCINING,
             Self::Filter => FILTERING,
             Self::Pelican => CIRCULATING,
         }

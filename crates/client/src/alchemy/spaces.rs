@@ -30,7 +30,7 @@ pub(super) enum Place {
 }
 
 /// The boxes a step shows: those filled and one more while there is room;
-/// a Crucible and a Pelican none.
+/// a Cupel and a Pelican none.
 pub(super) fn places(step: usize, station: &Station) -> Vec<Place> {
     let shown = station.inputs.shown(has_room(station));
     (0..shown).map(|n| Place::Input(step, n)).collect()

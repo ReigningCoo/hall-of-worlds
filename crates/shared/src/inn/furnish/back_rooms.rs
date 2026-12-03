@@ -29,7 +29,7 @@ pub(super) fn pieces() -> Vec<Piece> {
 /// Alchemy bench of wood.
 fn bench(craft: Craft, at: (i64, i64), wall: Side) -> Piece {
     let furniture = Furniture::CraftingBench { craft };
-    let material = if craft.is_hearth() { GRANITE } else { OAK };
+    let material = if craft.is_stone() { GRANITE } else { OAK };
     against_wall(furniture, at, (craft.length(), 1), wall, material)
 }
 

@@ -139,7 +139,7 @@ fn a_formula_is_checked_by_the_rules() {
     );
     let long = Formula {
         source: None,
-        steps: vec![FormulaStep::Crucible; MOST_FORMULA_STEPS + 1],
+        steps: vec![FormulaStep::Cupel; MOST_FORMULA_STEPS + 1],
     };
     assert_eq!(
         long.check(&herbs, skills).unwrap_err(),

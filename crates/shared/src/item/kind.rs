@@ -9,27 +9,20 @@ pub enum ItemKind {
     /// Saved apples load as fruit, given the apple's form (`item::Saved`).
     #[serde(alias = "Apple")]
     Fruit,
-    /// A vegetable, pulse or grain (`shared::vegetable`), counted: which one
-    /// is in its form.
+    /// A vegetable, pulse or grain (`shared::vegetable`), counted: which one is in its form.
     Vegetable,
-    /// A mushroom, fungus or lichen (`shared::fungus`), counted: which one is
-    /// in its form.
+    /// A mushroom, fungus or lichen (`shared::fungus`), counted: which one is in its form.
     Fungus,
-    /// A sack of flour milled from a grain (`shared::flour`), counted: which
-    /// grain is in its form.
+    /// A sack of flour milled from a grain (`shared::flour`), counted: which grain is in its form.
     Flour,
-    /// An egg (`shared::farmyard`), counted: which animal laid it is in its
-    /// form.
+    /// An egg (`shared::farmyard`), counted: which animal laid it is in its form.
     Egg,
-    /// A log of a tree's wood, felled (`shared::woodcutting`): which wood is in
-    /// its form.
+    /// A log of a tree's wood, felled (`shared::woodcutting`): which wood is in its form.
     Log,
-    /// Kindling split from a log (`shared::woodcutting`), counted: which wood
-    /// is in its form.
+    /// Kindling split from a log (`shared::woodcutting`), counted: which wood is in its form.
     Kindling,
-    // Stock (`shared::stock`): in-between materials crafts work from, each
-    // piece its own item keeping its grams, with quality; what it is is in
-    // its form.
+    // Stock (`shared::stock`): in-between materials crafts work from, each piece its own
+    // item keeping its grams, with quality; what it is is in its form.
     /// A cast bar of a metal.
     Ingot,
     /// A tanned skin of an animal: leather, suede, rawhide, buff or fur.
@@ -40,13 +33,11 @@ pub enum ItemKind {
     Thread,
     /// A sawn plank of a wood.
     Plank,
-    /// An unstyled blank a craft's steps made (`shared::craft`): what it will
-    /// become and its history are in its form.
+    /// An unstyled blank a craft's steps made (`shared::craft`): its future and history in its form.
     WorkPiece,
     /// A yeast (`shared::yeast`): each its own item, with its own clock.
     Yeast,
-    /// A dish cooked (`shared::food`), counted in servings: what it is in its
-    /// form.
+    /// A dish cooked (`shared::food`), counted in servings: what it is in its form.
     Dish,
     /// An intermediate (`shared::food`: dough, stock, butter, ...), each its
     /// own item with a rest clock in its form.
@@ -119,8 +110,7 @@ pub enum ItemKind {
     Windlass,
     Cranequin,
     Boots,
-    /// A glass bottle, empty or a potion (`shared::potion`), counted: what it
-    /// holds is in its form.
+    /// A glass bottle, empty or a potion (`shared::potion`), counted: what it holds is in its form.
     Bottle,
     /// A wooden cask holding a liquid by the litre (`shared::cask`): its
     /// size, wood and what is in it are in its form.
@@ -176,8 +166,7 @@ pub enum ItemKind {
     /// The Mortar apparatus (`shared::alchemy`): herbs ground.
     MortarAndPestle,
     Necklace,
-    /// Herbs and an oil ground together (`shared::brewing`), counted: its
-    /// doses are in its form.
+    /// Herbs and an oil ground together (`shared::brewing`), counted: its doses are in its form.
     Ointment,
     /// A small screw press for oil (`ability::Ability::PressOil`).
     OilPress,
@@ -195,25 +184,23 @@ pub enum ItemKind {
     Retort,
     /// The Alembic apparatus (`shared::alchemy`): liquids distilled.
     Alembic,
-    /// The Crucible apparatus (`shared::alchemy`): anything calcined into a
-    /// Powder.
-    Crucible,
+    /// The Cupel apparatus (`shared::alchemy`, "an alchemist's crucible"): calcining into
+    /// a Powder. Called `Crucible` until smithing plan PR 1, so that name still loads.
+    #[serde(alias = "Crucible")]
+    Cupel,
     /// The Filter apparatus (`shared::alchemy`): filtered through a Powder.
     Filter,
-    /// The Pelican apparatus (`shared::alchemy`): circulation, raising a
-    /// product's purity.
+    /// The Pelican apparatus (`shared::alchemy`): circulation, raising a product's purity.
     Pelican,
-    /// A Crucible's Powder (`shared::alchemy`), counted like a Paste.
+    /// A Cupel's Powder (`shared::alchemy`), counted like a Paste.
     Powder,
     /// What distilling Salt Water leaves (`shared::alchemy`), counted: a
     /// Retort solid leaning a mixture to the Body row.
     Salt,
-    /// A Retort solid (`shared::alchemy`) leaning a mixture to the Mind row;
-    /// sold only, counted.
+    /// A Retort solid (`shared::alchemy`) leaning a mixture to the Mind row; sold only, counted.
     Sulphur,
-    /// Quicksilver in a little stoppered phial: a Retort solid
-    /// (`shared::alchemy`) leaning a mixture to the Spirit row; sold only,
-    /// counted.
+    /// Quicksilver in a little stoppered phial: a Retort solid (`shared::alchemy`) leaning
+    /// a mixture to the Spirit row; sold only, counted.
     Mercury,
     Pouch,
     Ring,
@@ -258,8 +245,7 @@ pub enum ItemKind {
     Shawl,
     /// A shield (`shared::shield`), held in one hand: its form says the rest.
     Shield,
-    /// What a campfire leaves when it burns out (`shared::campfire`),
-    /// counted: for nixtamal later (cooking plan).
+    /// What a campfire leaves when it burns out (`shared::campfire`), counted: for nixtamal later.
     Ash,
     /// A kitchen tool (cooking plan PR 8): a frying pan, the Pan step's.
     Pan,
@@ -278,6 +264,21 @@ pub enum ItemKind {
     Drawknife,
     /// A woodworking tool: a chisel, carving (boring too).
     Chisel,
+    // Smithing's tools (smithing plan PR 1, `item/smithing_def.rs` says each one's use).
+    Anvil,
+    SmallAnvil,
+    SlackTub,
+    Grindstone,
+    Tongs,
+    SwageBlock,
+    Stakes,
+    DrawPlate,
+    MailPliers,
+    Files,
+    Vise,
+    /// "Crucible": a smith's, not Alchemy's Cupel, which was called Crucible.
+    SmithsCrucible,
+    Moulds,
     /// Wooden furniture carried as items (woodwork plan PR 6), one kind a kind
     /// of piece: its form (`furniture::FurnitureForm`) says the rest.
     Table,

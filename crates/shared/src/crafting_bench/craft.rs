@@ -1,6 +1,7 @@
 //! The crafts benches are made for: each one's length and the tools it takes.
 //! Hearths (cooking plan PR 8) are benches too: the Stove, Hearth and Range;
-//! the Workbench (woodwork plan PR 1) holds woodworking tools.
+//! the Workbench (woodwork plan PR 1) holds woodworking tools; the Forge
+//! (smithing plan PR 1) the full anvil, slack tub and grindstone.
 
 use serde::{Deserialize, Serialize};
 
@@ -8,7 +9,7 @@ use crate::alchemy::Apparatus;
 use crate::item::{Item, ItemKind};
 use crate::woodwork::Tool;
 
-use super::WORKBENCH_TOOLS;
+use super::{FORGE_TOOLS, WORKBENCH_TOOLS};
 
 /// A craft a bench is for. New ones go at the end (saved and sent by index).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -24,6 +25,9 @@ pub enum Craft {
     /// A wooden Workbench 1 × 2 (woodwork plan PR 1): a place for each
     /// woodworking tool (`WORKBENCH_TOOLS`) and its own Lathe.
     Workbench,
+    /// A stone Forge 1 × 2 (smithing plan PR 1), fired as a hearth is: a
+    /// place for the Anvil, Slack Tub and Grindstone (`FORGE_TOOLS`).
+    Forge,
 }
 
 /// The kitchen tools a Hearth or Range holds, one place each, in order
@@ -39,12 +43,13 @@ pub const KITCHEN_TOOLS: [ItemKind; 6] = [
 ];
 
 impl Craft {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Alchemy,
         Self::Stove,
         Self::Hearth,
         Self::Range,
         Self::Workbench,
+        Self::Forge,
     ];
 
     /// Its place in `ALL`, for hashes.
@@ -55,7 +60,7 @@ impl Craft {
             .unwrap_or(0)
     }
 
-    /// "Alchemy Bench", "Stove", "Hearth", "Range", "Workbench".
+    /// "Alchemy Bench", "Stove", "Hearth", "Range", "Workbench", "Forge".
     pub fn name(self) -> &'static str {
         match self {
             Self::Alchemy => "Alchemy Bench",
@@ -63,16 +68,17 @@ impl Craft {
             Self::Hearth => "Hearth",
             Self::Range => "Range",
             Self::Workbench => "Workbench",
+            Self::Forge => "Forge",
         }
     }
 
     /// Its bench's length along the wall, in cells (1 to 3); every bench is
     /// 1 deep. Alchemy's is 2 (owner's); hearths 1, 2 and 3 (owner's); the
-    /// Workbench 2 (owner's).
+    /// Workbench and Forge 2 (owner's).
     pub fn length(self) -> u8 {
         match self {
             Self::Stove => 1,
-            Self::Alchemy | Self::Hearth | Self::Workbench => 2,
+            Self::Alchemy | Self::Hearth | Self::Workbench | Self::Forge => 2,
             Self::Range => 3,
         }
     }
@@ -84,10 +90,16 @@ impl Craft {
     }
 
     /// Whether it is fired: lit by kindling as a hearth is, or always lit,
-    /// for steps needing heat (`craft::Heat`). The hearths for now; a forge,
+    /// for steps needing heat (`craft::Heat`): the hearths and the Forge; a
     /// kiln or furnace a craft adds says so here.
     pub fn is_fired(self) -> bool {
-        self.is_hearth()
+        self.is_hearth() || self == Self::Forge
+    }
+
+    /// Whether its bench is of stone: the fired ones (hearths and the Forge);
+    /// the rest are of wood.
+    pub fn is_stone(self) -> bool {
+        self.is_fired()
     }
 
     /// Whether it has a storage space (`STORAGE_PLACES`): only the Range.
@@ -97,13 +109,14 @@ impl Craft {
 
     /// The kinds of tool its bench holds, one place each, in order: Alchemy's
     /// apparatus, the kitchen tools, nothing on a Stove, the woodworking
-    /// tools.
+    /// tools, the Forge's anvil, slack tub and grindstone.
     pub fn tools(self) -> Vec<ItemKind> {
         match self {
             Self::Alchemy => Apparatus::ALL.iter().filter_map(|a| a.item()).collect(),
             Self::Stove => Vec::new(),
             Self::Hearth | Self::Range => KITCHEN_TOOLS.to_vec(),
             Self::Workbench => WORKBENCH_TOOLS.to_vec(),
+            Self::Forge => FORGE_TOOLS.to_vec(),
         }
     }
 

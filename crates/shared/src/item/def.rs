@@ -177,7 +177,7 @@ impl ItemKind {
                 | Self::MortarAndPestle
                 | Self::Retort
                 | Self::Alembic
-                | Self::Crucible
+                | Self::Cupel
                 | Self::Filter
                 | Self::Pelican
                 | Self::Salt

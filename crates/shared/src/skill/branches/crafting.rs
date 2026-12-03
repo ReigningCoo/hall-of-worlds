@@ -1,6 +1,6 @@
 //! Crafting: making things, building included. A first draft, for the owner to change.
 
-use crate::sheet::Attribute::{Agility, Intellect, Perception, Strength};
+use crate::sheet::Attribute::{Agility, Intellect, Perception, Strength, Toughness};
 
 use super::super::draft::{Draft, branch, leaf};
 
@@ -14,7 +14,14 @@ pub(in super::super) const CRAFTING: Draft = branch(
             "smithing",
             "Smithing",
             &[Strength, Agility],
+            // Three general sub-skills every step draws a mix of, and three
+            // product ones checked when a pattern is used (smithing plan,
+            // owner, 2026-12-01): `smithing::Step`. The product ones kept
+            // their paths, so practice saved on them stays.
             &[
+                leaf("precision", "Precision", &[Perception]),
+                leaf("power", "Power", &[Strength]),
+                leaf("endurance", "Endurance", &[Toughness]),
                 leaf("weapons", "Weaponsmithing", &[]),
                 leaf("armour", "Armoursmithing", &[]),
                 leaf("tools", "Blacksmithing", &[]),
