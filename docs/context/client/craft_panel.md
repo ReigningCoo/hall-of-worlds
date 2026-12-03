@@ -28,7 +28,7 @@ What the crafting panels share (owner, 2026-11-28: the Magic, Cooking and Alchem
 - `CraftPanelPlugin`.
 - The macros `craft_tabs!`, `craft_name_box!`, `craft_side!`, `craft_run_buttons!`, `craft_book!` (at the crate's root).
 - `DESIGN`, `BOOK`, `show_tab`, `chosen_tab`; `BookRow`, `BookPress`, `book_press`, `show_book`, `show_asking`; `show_name_box`; `TOOL`, `ToolLook`, `ToolShape`, `spawn_tool`, `spawn_step`, `spawn_insert_mark`, `WRONG`, `DRAG_PIXELS`; `tool_tip`; `Octagon`; `spawn_picture`, `space_shown`, `spawn_place`, `EMPTY_TINT`; `Press`, `Presser`, `pick_up_tool`, `pick_up_input`; `Input`, `Inputs`, `Refusal`, `swap`; `Ghost`, `Wants`, `ghosts`, `ghost_shown`; `press_count`, `show_buttons`, `fit_side`; `Running`, `Fill`, `Wash`, `spawn_running`, `run_done`, `paint_fill`.
-- Drafts: the macros `craft_draft_writer!`, `craft_designs!`; `FIELDS`, `OptionValue`, `ui_name`, `any`, `values`, `words`, `asked`, `asking`; `DraftWriter`, `DraftPress`, `show_draft_writer`, `draft_press`, `write_ask`; `draft_entries`, `draft_row`, `draft_item`; `draft_shown`, `output_item`, used by the Woodwork panel (woodwork plan PR 4); `work_refusal` (a work piece's box) still waits for a craft keeping work pieces between runs, so it alone carries `allow(dead_code)`.
+- Drafts: the macros `craft_draft_writer!`, `craft_designs!`; `FIELDS`, `OptionValue`, `ui_name`, `any`, `values`, `words`, `asked`, `asking`; `DraftWriter`, `DraftPress`, `show_draft_writer`, `draft_press`, `write_ask`; `draft_entries`, `draft_row`, `draft_item`, `beyond_words` (also for the Smithing panel's own note, by its product sub-skill); `draft_shown`, `output_item`, used by the Woodwork panel (woodwork plan PR 4); `work_refusal` (a work piece's box) still waits for a craft keeping work pieces between runs, so it alone carries `allow(dead_code)`.
 
 ## Depends on
 
@@ -36,7 +36,7 @@ What the crafting panels share (owner, 2026-11-28: the Magic, Cooking and Alchem
 
 ## Used by
 
-- `spell_design` (the Magic panel: tabs, tools, Name box, side column), `abilities` (the Grimoire's rows, `craft_book!`), `cooking` (Cook and Recipes tabs, the Recipes tab's rows (`craft_book!`), tools, steps, spaces, presses, the side, the run; the reading panel's steps), `alchemy` (the Mix tab, the same, with the Name box; the Codex tab's rows; ghosts), `woodwork` (the Woodwork tab, the same; the Plans tab on `craft_designs!` with `DraftWriter`, `draft_row`; the plan's space by `draft_shown`, the finished item by `output_item`), `debug_menu` (Give Item's options, `option_value.rs`). Each later item craft's panel: drafts.
+- `spell_design` (the Magic panel: tabs, tools, Name box, side column), `abilities` (the Grimoire's rows, `craft_book!`), `cooking` (Cook and Recipes tabs, the Recipes tab's rows (`craft_book!`), tools, steps, spaces, presses, the side, the run; the reading panel's steps), `alchemy` (the Mix tab, the same, with the Name box; the Codex tab's rows; ghosts), `woodwork` (the Woodwork tab, the same; the Plans tab on `craft_designs!` with `DraftWriter`, `draft_row`; the plan's space by `draft_shown`, the finished item by `output_item`), `smithing` (the Smithing tab, the same; the Patterns tab on `craft_designs!` with `DraftWriter`, `draft_row` by each pattern's product sub-skill; the pattern's space by `draft_shown`; `beyond_words` under the steps), `debug_menu` (Give Item's options, `option_value.rs`). Each later item craft's panel: drafts.
 
 ## Notes
 

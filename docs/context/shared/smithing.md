@@ -51,7 +51,7 @@ Smithing (smithing plan, owner 2026-12-01; plan in `docs/context/smithing.md`, r
 
 ## Used by
 
-- `stock` (`Pattern` on `StockForm`), `value` (`Pattern::value_percent`), `ability` (`Ability::Smith` from `SMITHING`), `protocol` (`ClientMessage::Smith`), the server's `connections/smith.rs` (PR 3). The panel (PR 4) next.
+- `stock` (`Pattern` on `StockForm`), `value` (`Pattern::value_percent`), `ability` (`Ability::Smith` from `SMITHING`), `protocol` (`ClientMessage::Smith`), the server's `connections/smith.rs` (PR 3), the client's `smithing` panel (PR 4: `Inventory::check_smithing`, the routes, `shaped`, `completed`, `weld_ingot`, `alloy_ingot` for what one run makes, `Step::seconds` for its fill).
 
 ## Notes
 

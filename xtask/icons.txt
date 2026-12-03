@@ -234,3 +234,13 @@ delapouite/toy-mallet
 delapouite/log
 delapouite/scroll-quill
 caro-asercion/armchair
+delapouite/flint-spark
+delapouite/armor-punch
+delapouite/stake-hammer
+delapouite/wire-coil
+willdabeast/chain-mail
+delapouite/steam
+delapouite/stone-wheel
+delapouite/clamp
+delapouite/pouring-pot
+lorc/metal-bar

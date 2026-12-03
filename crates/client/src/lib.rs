@@ -54,6 +54,7 @@ mod quest_log;
 mod quests;
 mod site;
 mod skills_page;
+mod smithing;
 mod sneak_eye;
 mod sound;
 mod spell_design;
@@ -210,6 +211,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(spell_design::SpellDesignPlugin);
             app.add_plugins(cooking::CookingPlugin);
             app.add_plugins(woodwork::WoodworkPlugin);
+            app.add_plugins(smithing::SmithingPlugin);
             app.add_plugins(crafting_bench::CraftingBenchPlugin);
             app.add_plugins(butcher::ButcherPlugin);
             app.add_plugins(lantern::LanternPlugin);
