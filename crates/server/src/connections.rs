@@ -72,6 +72,7 @@ mod hosting;
 mod keys_found;
 mod kick;
 mod lantern;
+mod learn_carried;
 mod lightning;
 pub(crate) mod lockdown;
 mod login;
@@ -97,6 +98,7 @@ mod role_ask;
 mod rub_ointment;
 mod send_sheet;
 mod set_online;
+mod smith;
 mod spellbook;
 mod stack_parts;
 mod starting_kit;
@@ -190,8 +192,7 @@ pub struct Client {
     gone: bool,
     /// The world its character is in, once joining has decided it (in the Hall, the last).
     pub(crate) world: Option<WorldId>,
-    /// The world it has asked to go to (dev tools), moved to once its
-    /// messages this tick have been read.
+    /// The world it has asked to go to (dev tools), moved to once this tick's messages are read.
     going_to: Option<(shared::world::WorldSeed, moving::Arrival)>,
     /// The place it has asked to go to (Load in Debug Info), gone to after any `going_to`.
     going_place: Option<shared::protocol::DevGoToPlace>,
@@ -251,11 +252,11 @@ pub struct Client {
     fight: crate::combat::Fight,
     /// What Press Oil or Press Juice (a fruit) presses while it goes on.
     pressing: Option<shared::potion::Pressing>,
-    /// The Alchemy process being run and the runs left (`alchemy.rs`).
+    /// The Alchemy and cooking processes and woodworking and smithing orders run, with runs left.
     alchemy: Option<shared::alchemy::AlchemyOrder>,
-    /// The cooking process and woodworking order being run, with their runs left.
     cooking: Option<shared::cooking::CookOrder>,
     woodwork: Option<shared::woodwork::WoodworkOrder>,
+    smithing: Option<shared::smithing::SmithingOrder>,
     /// What Ferment sets going while it winds up (`ferment.rs`).
     fermenting: Option<shared::ferment::FermentOrder>,
     /// The spell asked for, and the one under way (`cast.rs`); shots in flight (`combat/shoot.rs`).
@@ -289,8 +290,7 @@ pub struct Client {
     last_step: Option<u32>,
     /// The last step dealt with on this map, for Air's `Position` (0: none).
     steps_done: u32,
-    /// Items it has asked after (`LookUpItems`), answered once every client's
-    /// messages this tick have been read.
+    /// Items it has asked after (`LookUpItems`), answered once this tick's messages are read.
     looking_up: Vec<Id>,
     /// Dev tools for other players (Give Item, Learn Skills), once messages are read.
     for_others: Vec<(Id, for_others::ForOther)>,

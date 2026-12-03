@@ -64,6 +64,7 @@ impl Client {
                 | Act::Alchemy
                 | Act::Cook
                 | Act::Woodwork
+                | Act::Smith
                 | Act::Ferment
                 | Act::FellTree { .. }
                 | Act::CutKindling(_)
@@ -78,6 +79,7 @@ impl Client {
             Act::Alchemy => self.alchemy = None,
             Act::Cook => self.cooking = None,
             Act::Woodwork => self.woodwork = None,
+            Act::Smith => self.smithing = None,
             _ => {}
         }
         self.energy.cancel(now, self.speed, 0);

@@ -56,12 +56,14 @@ pub fn ingot_use(blank: Blank, grams: u32, shaping: &[Step]) -> MaterialUse {
 }
 
 /// The blank the first process makes for `draft`, of `metal` and `grams`,
-/// at `quality` (rolled), with `history` (the plan's).
+/// at `quality` (rolled), with `history` (the plan's) and `materials` (the
+/// ingot's quality: the finishing plan moves it by every step again, so the
+/// rolled quality isn't kept as it).
 pub fn shaped(
     draft: &Draft,
     metal: Material,
     grams: u32,
-    (history, quality): (WorkHistory, Quality),
+    (history, materials, quality): (WorkHistory, Quality, Quality),
     id: Id,
     made_at: Option<MadeAt>,
 ) -> Item {
@@ -69,7 +71,7 @@ pub fn shaped(
         becomes: draft.kind,
         material: metal,
         grams,
-        materials: quality,
+        materials,
         history,
         stage: 1,
         construction: draft.request.construction,

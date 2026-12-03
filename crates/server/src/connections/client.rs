@@ -77,6 +77,7 @@ impl Client {
             alchemy: None,
             cooking: None,
             woodwork: None,
+            smithing: None,
             fermenting: None,
             casting: Default::default(),
             shooting: Default::default(),
@@ -155,12 +156,7 @@ impl Client {
         if self.inventory.settle_parts() {
             self.unsaved = true;
         }
-        // A first empty bottle teaches Collect Water, a first apparatus its
-        // Alchemy sub-skill, a first woodworking tool its Woodwork one.
-        let learned = self.sheet.abilities.learn_from(&self.inventory);
-        let skilled = shared::alchemy::learn_sub_skills(&self.inventory, &mut self.sheet.skills);
-        let wood = shared::woodwork::learn_sub_skills(&self.inventory, &mut self.sheet.skills);
-        if learned || skilled || wood {
+        if self.learn_by_carrying() {
             self.unsaved = true;
             if !self.link.send(&ServerMessage::Sheet(self.sheet.as_sent())) {
                 return false;

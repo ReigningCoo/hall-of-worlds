@@ -74,6 +74,9 @@ pub enum Landed {
     /// One run of a woodworking order ended (Woodwork: `target` is `None`):
     /// what came of it and how many runs are left.
     Woodwork { made: Woodworked, left: u32 },
+    /// One run of a smithing order ended (Smith: `target` is `None`): what
+    /// came of it and how many runs are left.
+    Smith { made: Smithed, left: u32 },
 }
 
 /// What one run of an Alchemy process made (`Landed::Alchemy`). The
@@ -131,5 +134,23 @@ pub enum Woodworked {
         count: u32,
         quality: Quality,
         kindling: u32,
+    },
+}
+
+/// What one run of a smithing order made (`Landed::Smith`). An ingot,
+/// ingots or kindling it used are used up whatever it was; a blank being
+/// finished is kept on a failure, a step poorer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Smithed {
+    /// The chance roll failed.
+    Failed,
+    /// The quench failed: the blank is back a step poorer, to be finished
+    /// again.
+    QuenchFailed,
+    /// It made one of a kind (a work piece, an ingot or the finished item)
+    /// at this quality.
+    Made {
+        kind: crate::item::ItemKind,
+        quality: Quality,
     },
 }

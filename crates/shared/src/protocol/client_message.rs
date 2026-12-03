@@ -41,12 +41,10 @@ pub enum ClientMessage {
     Role(super::RoleAsk),
     /// Makes a new character and plays them (`Welcome`), checking the name and the account's count.
     CreateCharacter(NewCharacter),
-    /// Changes the character's difficulty, answered with `Difficulty` either
-    /// way: refused unless the server allows it, and never to or from Ironman.
+    /// Changes the difficulty (`Difficulty` either way): refused unless allowed, never Ironman's.
     SetDifficulty(Difficulty),
-    /// The difficulties the server allows (none counts as all of them): only
-    /// the embedded server's own player, and not while `HOW_DIFFICULTIES` sets
-    /// them. Everyone on one no longer allowed is moved to the nearest.
+    /// The difficulties the server allows (none counts as all): only the embedded server's own
+    /// player, not while `HOW_DIFFICULTIES` sets them; anyone on one no longer allowed moves.
     SetDifficulties(Difficulties),
     /// Asks the server's clock now and then; `sent` (the client's time) comes back in `Pong`.
     Ping { sent: f64 },
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     TutorialRead(super::Tutorial),
     /// Runs a woodworking order `count` times, as `UseAbility(Woodwork)` (`Landed::Woodwork`).
     Woodwork(crate::woodwork::WoodworkOrder),
+    /// Runs a smithing order `count` times, as `UseAbility(Smith)` (`Landed::Smith`).
+    Smith(crate::smithing::SmithingOrder),
 }

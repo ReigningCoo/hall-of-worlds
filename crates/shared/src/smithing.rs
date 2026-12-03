@@ -9,7 +9,8 @@
 //! blanks and their routes, which step decides which option, metals'
 //! hardening, the quench, alloying, pattern-welded ingots, waste and times,
 //! the checks both sides make, chance and quality, and what each process
-//! gives.
+//! gives. PR 3 the order a smith sends (`SmithingOrder`), checked against
+//! what is carried and the Forge (`check_smithing`), practice and learning.
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod alloy;
@@ -17,15 +18,21 @@ mod blank;
 mod check;
 mod hammer;
 mod ingots;
+mod learn;
 mod make;
 mod metal;
 mod metal_rules;
 mod options;
+mod order;
+mod order_check;
+mod order_ingots;
+mod order_make;
 mod pattern;
 mod plan;
 mod quench;
 mod run;
 mod skills;
+mod smithy;
 mod step;
 
 pub use alloy::{
@@ -38,12 +45,15 @@ pub use check::{
 };
 pub use hammer::{SMITHS_HAMMERS, is_smiths_hammer};
 pub use ingots::{alloy_ingot, alloy_of, check_weld, ingot_of, weld_ingot};
+pub use learn::{SMITH_PRACTICE, learn_sub_skills};
 pub use make::{blank_grams, completed, ingot_use, product_grams, shaped};
 pub use metal::{MetalNeeds, metal_needs};
 pub use metal_rules::{
     COLD_WORK_LIMIT, Hardening, cracks_at, hardening, is_copper_family, work_hardened, works_cold,
 };
 pub use options::{OPTIONS, request_for, step_tools, used_tools};
+pub use order::{SmithWork, SmithingOrder};
+pub use order_check::{OrderRefused, SmithChecked, SmithInputs};
 pub use pattern::{
     FOLD_PER_MILLE, HELPFUL_FOLDS, MOST_FOLDS, PATTERN_VALUE_PERCENT, POOR_WELD_PER_MILLE,
     POOR_WELD_VALUE_PERCENT, Pattern, pattern_steps, stronger, welded,
@@ -62,6 +72,7 @@ pub use skills::{
     ARMOURSMITHING, BLACKSMITHING, ENDURANCE, GENERAL, POWER, PRECISION, PRODUCTS, SMITHING,
     WEAPONSMITHING,
 };
+pub use smithy::Smithy;
 pub use step::Step;
 
 /// The most metal the carried Small Anvil works, in grams (owner's "about
@@ -71,6 +82,8 @@ pub const SMALL_ANVIL_GRAMS: u32 = 500;
 
 #[cfg(test)]
 mod making_tests;
+#[cfg(test)]
+mod order_tests;
 #[cfg(test)]
 mod rules_tests;
 #[cfg(test)]

@@ -1,0 +1,126 @@
+//! The two processes of a smithed item checked (smithing plan PR 3): an
+//! ingot shaped into a draft's blank (its weight rolled from the work piece
+//! to be, so the server weighs it again for the real one), and a blank
+//! finished into its item with any quench.
+
+use super::{
+    Blank, OrderRefused, SmithChecked, SmithInputs, SmithRefused, SmithStep, Smithy, Work,
+    blank_grams, check_finishing, check_shaping, check_work, ingot_of, ingot_use, plan_smithing,
+    product_grams, run_seconds, steps_of,
+};
+use crate::craft::{Draft, Quench, WorkHistory, finish_seed};
+use crate::id::Id;
+use crate::item::{Inventory, Quality};
+use crate::skill::Skills;
+
+impl Inventory {
+    /// An ingot shaped into `draft`'s blank.
+    pub(super) fn check_shape(
+        &self,
+        steps: Vec<SmithStep>,
+        ingot: Id,
+        draft: &Draft,
+        smithy: &Smithy,
+        skills: &Skills,
+    ) -> Result<SmithChecked, OrderRefused> {
+        if !draft.fits() {
+            return Err(SmithRefused::DraftUnfit.into());
+        }
+        let blank = Blank::for_draft(draft).ok_or(SmithRefused::NotMade)?;
+        let item = self.smith_piece(ingot)?;
+        let (metal, have) = ingot_of(item).ok_or(SmithRefused::NotIngot)?;
+        let kinds = steps_of(&steps);
+        check_shaping(blank, &kinds)?;
+        let seed = finish_seed(Id::stand_in(0));
+        let grams = product_grams(draft, metal, seed).ok_or(SmithRefused::DraftUnfit)?;
+        if ingot_use(blank, grams, &kinds).taken() > have {
+            return Err(OrderRefused::TooLittle);
+        }
+        let blank_grams = blank_grams(blank, grams);
+        check_work(&steps, metal, blank_grams, smithy.heat)?;
+        let before = WorkHistory::default();
+        let product = blank.product_skill();
+        let work = Work {
+            steps: &steps,
+            metal,
+            materials: item.quality.unwrap_or(Quality::Common),
+            before: &before,
+            quench: None,
+            draft: Some((draft, product)),
+            folds: 0,
+            forge: smithy.heat.forge,
+        };
+        let planned = plan_smithing(&work, skills);
+        let seconds = run_seconds(&kinds, metal, blank_grams, 0, skills);
+        Ok(SmithChecked {
+            steps,
+            inputs: SmithInputs::Shape {
+                ingot: item.clone(),
+                draft: *draft,
+                blank,
+                metal,
+            },
+            planned,
+            seconds,
+            product: Some(product),
+        })
+    }
+
+    /// A blank finished into `draft`'s item, `quench` the bottle for its
+    /// Harden step.
+    pub(super) fn check_finish(
+        &self,
+        steps: Vec<SmithStep>,
+        (piece, quench): (Id, Option<Id>),
+        draft: &Draft,
+        smithy: &Smithy,
+        skills: &Skills,
+    ) -> Result<SmithChecked, OrderRefused> {
+        if !draft.fits() {
+            return Err(SmithRefused::DraftUnfit.into());
+        }
+        let item = self.smith_piece(piece)?;
+        let work_form = item.work().ok_or(SmithRefused::WrongPiece)?;
+        let blank = Blank::of_piece(work_form).ok_or(SmithRefused::WrongPiece)?;
+        if draft.kind != work_form.becomes {
+            return Err(SmithRefused::WrongPiece.into());
+        }
+        let liquid = match quench {
+            None => None,
+            Some(id) if id == piece => return Err(OrderRefused::NotCarried),
+            Some(id) => {
+                let bottle = self.smith_piece(id)?;
+                Some((Quench::of(bottle).ok_or(OrderRefused::QuenchLiquid)?, id))
+            }
+        };
+        let kinds = steps_of(&steps);
+        let metal = work_form.material;
+        let quenching = liquid.as_ref().map(|(liquid, _)| liquid);
+        check_finishing(blank, metal, &kinds, quenching)?;
+        check_work(&steps, metal, work_form.grams, smithy.heat)?;
+        let product = blank.product_skill();
+        let work = Work {
+            steps: &steps,
+            metal,
+            materials: work_form.materials,
+            before: &work_form.history,
+            quench: quenching,
+            draft: Some((draft, product)),
+            folds: 0,
+            forge: smithy.heat.forge,
+        };
+        let planned = plan_smithing(&work, skills);
+        let seconds = run_seconds(&kinds, metal, work_form.grams, 0, skills);
+        Ok(SmithChecked {
+            steps,
+            inputs: SmithInputs::Finish {
+                piece: item.clone(),
+                draft: *draft,
+                quench: liquid,
+            },
+            planned,
+            seconds,
+            product: Some(product),
+        })
+    }
+}
