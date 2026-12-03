@@ -5,6 +5,7 @@
 
 use shared::armour::{Construction, Dye, Finish, Style};
 use shared::cask::CaskSize;
+use shared::furniture::{Furniture, design_name};
 use shared::item_form::{Choices, Cut, Field, Limits, RollRequest};
 use shared::material::Material;
 use shared::potion::LiquidKind;
@@ -12,7 +13,9 @@ use shared::ranged::AmmoMake;
 use shared::vessel::VesselKind;
 
 /// Every option, in the order the panel shows them.
-pub const FIELDS: [Field; 14] = [
+pub const FIELDS: [Field; 16] = [
+    Field::Furniture,
+    Field::FurnitureSize,
     Field::Ammo,
     Field::CaskSize,
     Field::Vessel,
@@ -55,6 +58,10 @@ pub enum OptionValue {
     Vessel(VesselKind),
     /// Ammunition's make.
     Ammo(AmmoMake),
+    /// A furniture item's design.
+    Furniture(Furniture),
+    /// A furniture item's size, long side first.
+    FurnitureSize((u8, u8)),
 }
 
 /// A field's dropdown's name in a form.
@@ -74,6 +81,8 @@ pub fn ui_name(field: Field) -> &'static str {
         Field::CaskSize => "cask_size",
         Field::Vessel => "vessel",
         Field::Ammo => "ammo",
+        Field::Furniture => "furniture",
+        Field::FurnitureSize => "furniture_size",
     }
 }
 
@@ -94,6 +103,8 @@ pub fn any(field: Field) -> &'static str {
         Field::CaskSize => "Any size",
         Field::Vessel => "Any vessel",
         Field::Ammo => "Any make",
+        Field::Furniture => "Any design",
+        Field::FurnitureSize => "Any size",
     }
 }
 
@@ -123,6 +134,10 @@ pub fn values(field: Field, choices: &Choices) -> Vec<OptionValue> {
         Field::CaskSize => choices.cask_sizes.iter().map(|&v| V::CaskSize(v)).collect(),
         Field::Vessel => choices.vessels.iter().map(|&v| V::Vessel(v)).collect(),
         Field::Ammo => choices.ammo.iter().map(|&v| V::Ammo(v)).collect(),
+        Field::Furniture => choices.furniture.iter().map(|&v| V::Furniture(v)).collect(),
+        Field::FurnitureSize => (choices.furniture_sizes.iter())
+            .map(|&v| V::FurnitureSize(v))
+            .collect(),
     }
 }
 
@@ -146,6 +161,8 @@ pub fn words(value: OptionValue) -> String {
         OptionValue::CaskSize(size) => format!("{} ({} L)", size.name(), size.litres()),
         OptionValue::Vessel(vessel) => format!("{} ({} ml)", vessel.name(), vessel.most_ml()),
         OptionValue::Ammo(make) => make.name(),
+        OptionValue::Furniture(furniture) => design_name(furniture),
+        OptionValue::FurnitureSize((long, short)) => format!("{long} × {short}"),
     }
 }
 
@@ -169,6 +186,8 @@ pub fn asked(request: &RollRequest, field: Field) -> Option<OptionValue> {
         Field::CaskSize => request.cask_size.map(V::CaskSize),
         Field::Vessel => request.vessel.map(V::Vessel),
         Field::Ammo => request.ammo.map(V::Ammo),
+        Field::Furniture => request.furniture.map(V::Furniture),
+        Field::FurnitureSize => request.furniture_size.map(V::FurnitureSize),
     }
 }
 
@@ -225,6 +244,14 @@ pub fn asking(request: RollRequest, value: OptionValue) -> RollRequest {
         },
         OptionValue::Ammo(make) => RollRequest {
             ammo: Some(make),
+            ..request
+        },
+        OptionValue::Furniture(furniture) => RollRequest {
+            furniture: Some(furniture),
+            ..request
+        },
+        OptionValue::FurnitureSize(size) => RollRequest {
+            furniture_size: Some(size),
             ..request
         },
         OptionValue::Long(cells) => {

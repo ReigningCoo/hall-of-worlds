@@ -36,6 +36,11 @@ pub struct Choices {
     pub vessels: Vec<crate::vessel::VesselKind>,
     /// Ammunition's makes, whole ones first.
     pub ammo: Vec<crate::ranged::AmmoMake>,
+    /// A furniture item's designs (`shared::furniture`), its kind's.
+    pub furniture: Vec<crate::furniture::Furniture>,
+    /// A furniture item's sizes, long side first: the design asked for's, else
+    /// any of its kind's designs'.
+    pub furniture_sizes: Vec<(u8, u8)>,
     /// Whether it takes limits (sizes and weights, which aren't a list).
     pub limits: bool,
 }
@@ -130,6 +135,8 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
             materials: crate::ranged::main_materials(family),
             ..Choices::default()
         },
+        // Its kind's designs, the sizes they come in, any tree's wood.
+        kind if kind.is_furniture() => furniture_choices(kind, request),
         // What any shield's face is made of (`shared::shield`).
         ItemKind::Shield => Choices {
             materials: crate::shield::main_materials(),
@@ -254,4 +261,27 @@ pub(super) fn passing<T: Copy>(
     ok: impl Fn(T) -> bool,
 ) -> Vec<T> {
     values.into_iter().filter(|&value| ok(value)).collect()
+}
+
+/// A furniture item's designs, the sizes the design asked for comes in (else
+/// any of the kind's), and any tree's wood.
+fn furniture_choices(kind: ItemKind, request: &RollRequest) -> Choices {
+    use crate::furniture::{designs, sizes};
+    let designs = designs(kind);
+    let mut furniture_sizes: Vec<(u8, u8)> = match request.furniture {
+        Some(asked) if designs.contains(&asked) => sizes(asked),
+        _ => designs.iter().flat_map(|&design| sizes(design)).collect(),
+    };
+    furniture_sizes.sort();
+    furniture_sizes.dedup();
+    let mut materials: Vec<Material> = (crate::material::WOODS.iter())
+        .map(|wood| wood.material)
+        .collect();
+    materials.sort();
+    Choices {
+        furniture: designs,
+        furniture_sizes,
+        materials,
+        ..Choices::default()
+    }
 }

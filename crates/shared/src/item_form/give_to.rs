@@ -135,6 +135,11 @@ pub fn give_form_to(
             let bottle = bottle_to(&mut rng, request, look)?;
             (ItemForm::Bottle(bottle), Size::Medium)
         }
+        // Design, size and wood rolled or as asked (`shared::furniture`).
+        kind if kind.is_furniture() => {
+            let furniture = crate::furniture::furniture_to(&mut rng, kind, request)?;
+            (ItemForm::Furniture(furniture), Size::Medium)
+        }
         // Size and wood rolled or as asked, empty or full of a water or oil.
         ItemKind::Cask => {
             let cask = crate::cask::cask_to(&mut rng, request)?;

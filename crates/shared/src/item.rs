@@ -20,6 +20,7 @@ mod blunt_def;
 mod butchery_def;
 mod feet_def;
 mod food_def;
+mod furniture_def;
 mod grid_of;
 #[allow(clippy::module_inception)]
 mod item;

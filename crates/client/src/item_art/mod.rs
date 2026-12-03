@@ -21,6 +21,7 @@ mod food;
 mod footwear;
 mod fruit;
 mod fungus;
+mod furniture;
 mod gem;
 mod herb;
 mod herb_pouch;

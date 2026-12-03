@@ -152,6 +152,8 @@ pub enum Look {
     Solid(shared::item::ItemKind),
     /// A cask, by its size and wood (`cask.rs`).
     Cask(shared::cask::CaskLook),
+    /// A piece of furniture, by its design, size and wood (`furniture.rs`).
+    Furniture(shared::furniture::FurnitureForm),
     /// A log, by its wood (`log.rs`).
     Log(Material),
     /// Kindling, by its wood (`log.rs`).
@@ -244,6 +246,7 @@ impl Look {
             Self::Stock(stock) => stock.cells,
             Self::Tool(kind) => super::tool::cells(*kind),
             Self::Cask(cask) => super::cask::cells(*cask),
+            Self::Furniture(form) => super::furniture::cells(form),
             Self::Log(_) => (8, 3),
             Self::Kindling(_) => (2, 1),
             Self::Vessel(vessel) => super::vessel::cells(*vessel),

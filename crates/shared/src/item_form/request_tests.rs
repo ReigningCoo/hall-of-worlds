@@ -61,6 +61,7 @@ fn material_of(form: &ItemForm) -> Option<Material> {
         ItemForm::Cask(cask) => cask.wood,
         ItemForm::Stock(stock) => stock.material,
         ItemForm::Work(work) => work.material,
+        ItemForm::Furniture(furniture) => furniture.wood,
         ItemForm::Key(_)
         | ItemForm::Herb(_)
         | ItemForm::Bottle(_)

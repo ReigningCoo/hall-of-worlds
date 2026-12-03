@@ -2157,3 +2157,7 @@ The crafting rules (`shared::craft`) count tools by their item kind, but the Wor
 ## 2026-12-02: Woodwork's blanks are cuts of plank stock
 
 Woodwork's Boards, Staves, Billets and Shafts are planks (`stock::Stock::Plank`) with a `WoodCut` (the cut and the game day it was cut green), not new kinds of item: they share stock's grams, joining and cutting, and shop planks and older saves read as seasoned Boards. Green or seasoned is worked out from the world's day, never saved (woodwork plan PR 2).
+
+## 2026-12-03: Furniture items are a kind of item a kind of piece
+
+Wooden furniture is carried as items (woodwork plan PR 6): one `ItemKind` for each kind of piece (Table, Chair, Bench, Bed, Chest, Wardrobe, Games Table, Standing Barrel, Crates, Candles, Cask Rack, Bottle Rack, Bar Counter, Workbench, Alchemy Bench), each with `ItemForm::Furniture(FurnitureForm { furniture, size, wood })`, rather than one Furniture kind, so drafts, Woodwork's products and the option table pick a kind as for any other item. The design (a whole `Furniture`, styles included) and size are two new options (`Field::Furniture`, `Field::FurnitureSize`); the wood is the tree's (`material::Material`), the placed piece drawn in the nearest of furniture's eight model woods. Placing them was split into its own PR, as the whole was too big for one.
