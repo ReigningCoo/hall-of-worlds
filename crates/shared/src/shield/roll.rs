@@ -12,7 +12,7 @@ use crate::material::Material;
 use crate::rng::Rng;
 
 /// How often each family is rolled when any shield is asked for.
-const FAMILIES: [(Family, u64); 4] = [
+pub(super) const FAMILIES: [(Family, u64); 4] = [
     (Family::Buckler, 20),
     (Family::Round, 40),
     (Family::Kite, 25),
