@@ -40,14 +40,17 @@ fn order_words(why: OrderRefused) -> String {
     }
 }
 
-/// Why a handle's wood or leather can't be fitted, in words.
+/// Why what is given at Fit can't be fitted, in words.
 fn hilt_words(why: HiltRefused) -> &'static str {
     match why {
-        HiltRefused::NoFit => "Wood and leather go into a handle: add a Fit step.",
+        HiltRefused::NoFit => "Wood, leather and rivets go in at Fit: add a Fit step.",
         HiltRefused::NoHandle => "This has no handle to fit wood or leather to.",
         HiltRefused::NotWood => "A handle's wood is a plank.",
         HiltRefused::NotLeather => "That isn't leather.",
-        HiltRefused::TooLittle => "Too little wood or leather for the handle.",
+        HiltRefused::TooLittle => "Too little wood, leather or rivets for it.",
+        HiltRefused::NeedsStraps => "Plate needs leather for its straps and rivets at Fit.",
+        HiltRefused::NotRivets => "Those aren't rivets.",
+        HiltRefused::Unused => "This doesn't take that at Fit.",
     }
 }
 

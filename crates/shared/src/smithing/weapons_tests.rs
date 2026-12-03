@@ -192,6 +192,7 @@ fn an_order_takes_a_plank_and_leather_only_at_fit() {
     let hilt = Hilt {
         wood: Some(Id::for_test(20)),
         leather: Some(Id::for_test(21)),
+        rivets: None,
     };
     let ok = checked(&carried, &finish(ItemKind::Longsword, hilt)).unwrap();
     let SmithInputs::Finish { hilt: taken, .. } = ok.inputs else {
@@ -207,6 +208,7 @@ fn an_order_takes_a_plank_and_leather_only_at_fit() {
     let swapped = Hilt {
         wood: hilt.leather,
         leather: hilt.wood,
+        rivets: None,
     };
     assert_eq!(
         checked(&carried, &finish(ItemKind::Longsword, swapped)).unwrap_err(),
@@ -222,6 +224,7 @@ fn a_plank_too_small_for_the_grip_is_refused() {
     let hilt = Hilt {
         wood: Some(Id::for_test(20)),
         leather: None,
+        rivets: None,
     };
     assert_eq!(
         checked(&carried, &finish(ItemKind::Longsword, hilt)).unwrap_err(),

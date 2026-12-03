@@ -1,10 +1,10 @@
 //! Which smithing step decides which option of a draft (owner: options
 //! belong to tools; smithing plan PR 2): the anvil's Forge a blade's or
 //! head's shape (its limits) and a part's design and hoops' cask size (PR 5),
-//! the vise's Fit armour's style, the files'
-//! Finish armour's finish. A piece's metal is always its ingot's, and
-//! armour's construction its blank's; the rest (armour's cloth and lacing)
-//! are rolled.
+//! the vise's Fit armour's style and the dye of its cloth, lacing and straps
+//! (PR 8), the files' Finish armour's finish. A piece's metal is always its
+//! ingot's, and armour's construction its blank's; the rest (which cloth,
+//! lining) are rolled.
 
 use super::Step;
 use crate::craft::{Decides, Draft, OptionTable, WorkHistory};
@@ -31,6 +31,11 @@ pub const OPTIONS: OptionTable = OptionTable(&[
     Decides {
         tool: ItemKind::Vise,
         field: Field::Style,
+        kinds: &[],
+    },
+    Decides {
+        tool: ItemKind::Vise,
+        field: Field::Dye,
         kinds: &[],
     },
     Decides {

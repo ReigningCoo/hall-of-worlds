@@ -209,6 +209,7 @@ fn a_lit_forge_shapes_an_ingot_into_a_blank_then_a_sword() {
     let hilt = Hilt {
         wood: Some(Id::for_test(90)),
         leather: None,
+        rivets: None,
     };
     let finish = SmithWork::Finish {
         piece,

@@ -47,6 +47,7 @@ impl Bench {
                 let hilt = Hilt {
                     wood: self.all(Kind::Wood).first().copied(),
                     leather: self.all(Kind::Leather).first().copied(),
+                    rivets: self.all(Kind::Rivets).first().copied(),
                 };
                 return Ok(SmithWork::Finish {
                     piece,
