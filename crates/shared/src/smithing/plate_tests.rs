@@ -1,6 +1,7 @@
 //! Plate (smithing plan PR 8): armour from a sheet strapped and riveted at
-//! Fit, from carried leather and rivets, enough for its weight; its style
-//! and dye decided by the vise, its finish by the files.
+//! Fit, from carried Strap parts (leatherwork plan PR 5) and rivets, enough
+//! for its weight; its style and dye decided by the vise, its finish by the
+//! files.
 
 use super::*;
 use crate::armour::Construction;
@@ -32,6 +33,14 @@ fn sheet(draft: &Draft, id: u128) -> Item {
     let ranks = (WorkHistory::default(), Quality::Common, Quality::Common);
     let grams = blank_grams(Blank::Sheet, grams);
     shaped(draft, Material::Steel, grams, ranks, Id::for_test(id), None)
+}
+
+/// A stack of Leatherwork's Strap parts (leatherwork plan PR 5).
+fn straps_of(count: u32) -> Item {
+    let mut item = Item::new(Id::for_test(21), ItemKind::Strap);
+    item.quality = Some(Quality::Common);
+    item.count = count;
+    item
 }
 
 fn leather(grams: u32) -> Item {
@@ -153,15 +162,16 @@ fn rivets_and_straps_go_by_weight() {
     let grams = made.own_weight();
     let used = strap_use(&made);
     assert_eq!(used.rivets, grams.div_ceil(GRAMS_A_RIVET));
-    assert_eq!(used.leather, grams * STRAP_GRAMS_A_KG / 1000);
+    assert_eq!(used.straps, grams.div_ceil(GRAMS_A_STRAP).max(LEAST_STRAPS));
+    assert_eq!(used.leather, 0, "plate's straps are parts");
     assert!(used.rivets > 20, "a cuirass takes more than a batch");
 }
 
 #[test]
-fn plate_is_fitted_with_leather_and_rivets() {
+fn plate_is_fitted_with_straps_and_rivets() {
     let carried = carrying(vec![
         sheet(&cuirass(), 7),
-        leather(500),
+        straps_of(10),
         rivets(40),
         rivets(42),
     ]);
@@ -180,7 +190,7 @@ fn plate_is_fitted_with_leather_and_rivets() {
 #[test]
 fn plate_without_straps_or_rivets_is_refused() {
     let needs = Err(OrderRefused::Hilt(HiltRefused::NeedsStraps));
-    let carried = carrying(vec![sheet(&cuirass(), 7), leather(500), rivets(40)]);
+    let carried = carrying(vec![sheet(&cuirass(), 7), straps_of(10), rivets(40)]);
     let stack = Some(Id::for_test(41));
     assert_eq!(
         checked(&carried, &finish(&cuirass(), Hilt::default())).map(|_| ()),
@@ -203,10 +213,10 @@ fn plate_without_straps_or_rivets_is_refused() {
         checked(&carried, &finish(&cuirass(), straps(stack))).map(|_| ()),
         Err(OrderRefused::Hilt(HiltRefused::TooLittle))
     );
-    // Too little leather.
+    // Too few straps.
     let carried = carrying(vec![
         sheet(&cuirass(), 7),
-        leather(5),
+        straps_of(1),
         rivets(40),
         rivets(42),
     ]);
@@ -221,7 +231,7 @@ fn plate_without_straps_or_rivets_is_refused() {
 fn wood_for_plate_and_rivets_for_others_are_refused() {
     let carried = carrying(vec![
         sheet(&cuirass(), 7),
-        leather(500),
+        straps_of(10),
         rivets(40),
         rivets(42),
     ]);
@@ -248,5 +258,23 @@ fn the_vise_decides_style_and_dye_the_files_the_finish() {
     assert_eq!(
         OPTIONS.decided_by(kind, ItemKind::Vise),
         vec![Field::Style, Field::Dye, Field::Sleeves]
+    );
+}
+
+#[test]
+fn plate_takes_strap_parts_not_leather() {
+    let carried = carrying(vec![
+        sheet(&cuirass(), 7),
+        leather(500),
+        rivets(40),
+        rivets(42),
+    ]);
+    assert_eq!(
+        checked(
+            &carried,
+            &finish(&cuirass(), straps(Some(Id::for_test(41))))
+        )
+        .map(|_| ()),
+        Err(OrderRefused::Hilt(HiltRefused::NotStraps))
     );
 }

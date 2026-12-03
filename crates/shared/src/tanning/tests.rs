@@ -250,3 +250,63 @@ fn parchment_is_leather_stock_and_its_goods_are_sold() {
     assert!(!Craft::Tannery.is_fired());
     assert!(Craft::ALL.contains(&Craft::Tannery));
 }
+
+fn soaking(ready: u64) -> Soaking {
+    Soaking {
+        animal: "cattle".to_owned(),
+        tannage: Material::Leather,
+        grams: 500,
+        quality: Some(Quality::Common),
+        ready,
+    }
+}
+
+#[test]
+fn a_town_vat_keeps_each_characters_hides_apart() {
+    let (me, you) = (Id::for_test(1), Id::for_test(2));
+    let mine = |ready| VatHide {
+        owner: Some(me),
+        soaking: soaking(ready),
+    };
+    let mut vat = vec![mine(10), mine(99)];
+    vat.push(VatHide {
+        owner: Some(you),
+        soaking: soaking(10),
+    });
+    assert_eq!(seen_in(&vat, me).len(), 2);
+    assert_eq!(seen_in(&vat, you).len(), 1);
+    assert!(has_room(&vat, you));
+    vat.extend([mine(1), mine(1)]);
+    assert!(!has_room(&vat, me), "{VAT_HIDES} each");
+    assert_eq!(take_ready(&mut vat, me, 50).len(), 3, "only my ready ones");
+    assert_eq!(seen_in(&vat, me).len(), 1);
+    assert_eq!(seen_in(&vat, you).len(), 1);
+}
+
+#[test]
+fn a_real_vats_hides_are_anyones() {
+    let mut vat = vec![VatHide {
+        owner: None,
+        soaking: soaking(10),
+    }];
+    assert_eq!(take_ready(&mut vat, Id::for_test(7), 10).len(), 1);
+    assert!(vat.is_empty());
+}
+
+#[test]
+fn a_hide_rots_by_its_worlds_clock() {
+    use crate::item::MadeAt;
+    use crate::world::WorldId;
+    let world = WorldId(uuid::Uuid::from_u128(1));
+    let mut cow = hide("cattle", 1000);
+    let at = |minute| MadeAt { world, minute };
+    assert!(!rotten_at(&cow, &at(0)), "no time kept");
+    cow.made_at = Some(at(100));
+    assert!(!rotten_at(&cow, &at(100 + 7 * 60 - 1)));
+    assert!(rotten_at(&cow, &at(100 + 7 * 60)));
+    let elsewhere = MadeAt {
+        world: WorldId(uuid::Uuid::from_u128(2)),
+        minute: 10_000,
+    };
+    assert!(!rotten_at(&cow, &elsewhere), "another world's clock");
+}

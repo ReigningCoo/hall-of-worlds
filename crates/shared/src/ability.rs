@@ -97,6 +97,11 @@ pub enum Ability {
     /// (`shared::sheath`'s `draw.rs`, leatherwork plan PR 2): learned on first
     /// hanging one.
     DrawWeapon,
+    /// Tanning hides at a Tannery and a row of leatherworking tool steps,
+    /// through the Leatherwork panel (`shared::tanning`,
+    /// `shared::leatherwork`, leatherwork plan PR 5): from Leatherwork, at a
+    /// Tannery or a Leatherworker's Bench, a town or with what is carried.
+    Leatherwork,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -112,7 +117,7 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 23] = [
+    pub const ALL: [Ability; 24] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
@@ -130,6 +135,7 @@ impl Ability {
         Self::Cook,
         Self::Woodwork,
         Self::Smith,
+        Self::Leatherwork,
         Self::Place,
         Self::Ferment,
         Self::CollectWater,
@@ -164,6 +170,7 @@ impl Ability {
             Self::Place => "Place",
             Self::Smith => "Smith",
             Self::DrawWeapon => "Draw Weapon",
+            Self::Leatherwork => "Leatherwork",
         }
     }
 
@@ -198,6 +205,7 @@ impl Ability {
             | Self::Cook
             | Self::Woodwork
             | Self::Smith
+            | Self::Leatherwork
             | Self::Place
             | Self::Magic
             | Self::RangedAttack
@@ -223,6 +231,8 @@ impl Ability {
             Self::Woodwork => &[Agility, Strength],
             // Heavy blows placed well, as its sub-skills Power and Precision.
             Self::Smith => &[Strength, Agility],
+            // Cutting and stitching by hand.
+            Self::Leatherwork => &[Agility, Perception],
             // Carrying and setting down heavy pieces.
             Self::Place => &[Strength],
             Self::Flutter => &[Agility],

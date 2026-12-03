@@ -2,7 +2,7 @@
 //! weight and quality; and when a raw hide has rotted.
 
 use crate::butchery::Piece;
-use crate::item::{Item, Quality};
+use crate::item::{Item, MadeAt, Quality};
 use crate::livestock::{Carcass, Cure, HIDE_ROTS_AFTER_SECONDS};
 
 /// A hide taken from a corpse (`butchery`), as tanning sees it.
@@ -39,4 +39,14 @@ impl TanHide {
 /// server's to keep (salting stops it).
 pub fn hide_rotten(seconds: u64) -> bool {
     seconds >= HIDE_ROTS_AFTER_SECONDS
+}
+
+/// Whether the hide `item` has rotted by `now`: its clock is game time since
+/// it was taken (`Item::made_at`) on the same world. Taken on another world,
+/// or with no time kept, it is never rotten (its age can't be told).
+pub fn rotten_at(item: &Item, now: &MadeAt) -> bool {
+    let Some(taken) = item.made_at.as_ref().filter(|at| at.world == now.world) else {
+        return false;
+    };
+    hide_rotten(now.minute.saturating_sub(taken.minute) * 60)
 }

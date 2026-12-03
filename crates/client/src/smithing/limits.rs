@@ -1,7 +1,7 @@
 //! What each input box takes, all carried (the server's rule): an ingot, a
 //! blank to finish, kindling for steel, a bottle to quench in, a key to
 //! copy, a plank and leather for a whole weapon's handle at Fit (PR 7), or
-//! leather for plate's straps and rivets at Fit (PR 8), leather or cloth
+//! straps (Leatherwork's Strap parts) and rivets for plate at Fit (PR 8), leather or cloth
 //! for scales' backing (with rivets), leather for lamellae's laces and ring
 //! mail (PR 9).
 //! On the whole row at most two ingots (a weld's or an alloy's two pieces),
@@ -54,8 +54,8 @@ fn most(kind: Kind) -> usize {
 pub(super) fn tip(filled: bool) -> String {
     let takes = "An ingot (two to weld or alloy), a blank to finish, kindling to make \
         steel, a bottle of brine, water, oil or a potion to quench in, a key to copy, a \
-        plank and leather for a weapon's handle at Fit, leather for plate's straps and \
-        rivets, leather or cloth for scales' backing and rivets, or leather for lamellae's \
+        plank and leather for a weapon's handle at Fit, straps and rivets for plate, \
+        leather or cloth for scales' backing and rivets, or leather for lamellae's \
         laces and ring mail at Fit; all carried";
     match filled {
         true => format!("{takes}. Click to take it out, or drag it to another box."),
@@ -89,6 +89,10 @@ pub(super) fn kind_of(carried: &Inventory, id: Id) -> Result<Kind, Refusal> {
     if item.kind == ItemKind::Rivets {
         return Ok(Kind::Rivets);
     }
+    // Plate's Strap parts go in the leather box (leatherwork plan PR 5).
+    if item.kind == ItemKind::Strap {
+        return Ok(Kind::Leather);
+    }
     match item.stock().map(|form| form.stock) {
         Some(Stock::Plank) => return Ok(Kind::Wood),
         // Cloth goes in the same box: scales' backing (PR 9).
@@ -99,7 +103,7 @@ pub(super) fn kind_of(carried: &Inventory, id: Id) -> Result<Kind, Refusal> {
         Some(_) => Ok(Kind::Quench),
         None => Err(
             "Only ingots, blanks, kindling, a bottle to quench in, a key to copy, a \
-            plank, leather or cloth and rivets",
+            plank, leather or cloth, straps and rivets",
         ),
     }
 }
@@ -135,7 +139,7 @@ pub(super) fn bench_ok(steps: &[Station]) -> Result<(), Refusal> {
                 Kind::Quench => "One bottle to quench in",
                 Kind::Key => "One key to copy",
                 Kind::Wood => "One plank for a handle",
-                Kind::Leather => "One piece of leather or cloth for a handle or fitting",
+                Kind::Leather => "One piece of leather or cloth, or stack of straps, for Fit",
                 Kind::Rivets => "One stack of rivets",
             });
         }

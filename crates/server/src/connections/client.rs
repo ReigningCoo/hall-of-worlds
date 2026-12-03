@@ -78,6 +78,7 @@ impl Client {
             cooking: None,
             woodwork: None,
             smithing: None,
+            leatherwork: None,
             fermenting: None,
             casting: Default::default(),
             shooting: Default::default(),

@@ -48,9 +48,8 @@ pub enum ClientMessage {
     SetDifficulties(Difficulties),
     /// Asks the server's clock now and then; `sent` (the client's time) comes back in `Pong`.
     Ping { sent: f64 },
-    /// A step on the world map: checked, taken, then (once a tick)
-    /// `Position`. `map` counts the maps since `Welcome` (a step meant for the
-    /// last is ignored); `number` counts the client's steps and moves.
+    /// A step on the world map: checked, taken, then (once a tick) `Position`. `map` counts the
+    /// maps since `Welcome` (one meant for the last is ignored); `number` the steps and moves.
     Step { map: u32, number: u32, step: Step },
     /// A move on a level or in the Hall, straight to `to` (`protocol::moves`).
     Move { map: u32, number: u32, to: Spot },
@@ -60,8 +59,7 @@ pub enum ClientMessage {
     /// Use what is underfoot: stairs, or outside ground at the level's edge (to the world map); in
     /// the Hall, walking off its edge in front of a way into The Way Inn (`hall::inn_way_behind`).
     UseExit,
-    /// Down the stairs underfoot if they go down; on the world map, explore
-    /// the wilderness there (`EnterLevel`; refused in water).
+    /// Down the stairs underfoot; on the world map, explore the wilderness (`EnterLevel`; not in water).
     Down,
     /// Up the stairs underfoot if they go up; otherwise to the world map
     /// (`OnWorldMap`): the wilderness from outside ground, not into water; a
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     Woodwork(crate::woodwork::WoodworkOrder),
     /// Runs a smithing order `count` times, as `UseAbility(Smith)` (`Landed::Smith`).
     Smith(crate::smithing::SmithingOrder),
+    /// Runs a leatherwork order `count` times, as `UseAbility(Leatherwork)` (`Landed::Leatherwork`).
+    Leatherwork(crate::leatherwork::LeatherworkOrder),
 }

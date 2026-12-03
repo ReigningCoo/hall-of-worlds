@@ -209,6 +209,7 @@ pub(crate) fn answer(
         ClientMessage::Cook(order) => super::cook::ask_cook(client, order),
         ClientMessage::Woodwork(order) => super::woodwork::ask_woodwork(client, order),
         ClientMessage::Smith(order) => super::smith::ask_smith(client, order),
+        ClientMessage::Leatherwork(order) => super::leatherwork::ask_leatherwork(client, order),
         ClientMessage::Ferment(order) => super::ferment::ask_ferment(client, order),
         ClientMessage::CancelAbility => super::combat::cancel_ability(client, world),
         ClientMessage::WithdrawAbility => {

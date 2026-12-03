@@ -96,7 +96,7 @@ pub use skills::{
 pub use smithy::Smithy;
 pub use step::Step;
 pub use strap::{
-    GRAMS_A_RIVET, LEAST_RIVETS, LEAST_STRAPS, STRAP_GRAMS_A_KG, StrapUse, strap_use, strapped,
+    GRAMS_A_RIVET, GRAMS_A_STRAP, LEAST_RIVETS, LEAST_STRAPS, StrapUse, strap_use, strapped,
 };
 
 /// The most metal the carried Small Anvil works, in grams (owner's "about

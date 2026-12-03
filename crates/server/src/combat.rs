@@ -59,6 +59,9 @@ pub(crate) enum Act {
     /// A run of a smithing order (players only): the order is the client's
     /// `smithing`.
     Smith,
+    /// A run of a leatherwork order (players only): the order is the
+    /// client's `leatherwork`.
+    Leatherwork,
     /// A shield being set on the ground or taken up (players only,
     /// `ground/shield.rs`): no shield guards them meanwhile.
     Shield(crate::ground::ShieldMove),

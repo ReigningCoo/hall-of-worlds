@@ -73,6 +73,7 @@ mod keys_found;
 mod kick;
 mod lantern;
 mod learn_carried;
+mod leatherwork;
 mod lightning;
 pub(crate) mod lockdown;
 mod login;
@@ -144,8 +145,7 @@ pub struct Connections {
 /// What a client is told when saves can't be reached. Nothing has been lost.
 const SAVES_TROUBLE: &str = "the server can't reach its saves just now: try again soon";
 
-/// The most things a client can be waiting to do: a second or so of the quickest steps.
-/// More are going faster than it can: dropped, and put right by `Position`.
+/// The most a client can be waiting to do (a second of the quickest steps); more are dropped.
 const MOST_WAITING: usize = 64;
 
 /// How far a client has got, from connecting to playing.
@@ -200,8 +200,7 @@ pub struct Client {
     trade: trade::Trading,
     /// Where they are with The Way Inn (`sites::InnState`).
     pub(crate) inn: crate::sites::InnState,
-    /// What the character knows of this world and where they are in it: the
-    /// pois and cells they know (`visit` is filled in on saving).
+    /// What the character knows of this world, where in it, its pois and cells (`visit` on saving).
     pub(crate) character: CharacterWorldSave,
     /// What the character knows of other worlds, kept for saving.
     other_worlds: BTreeMap<WorldId, CharacterWorldSave>,
@@ -252,11 +251,12 @@ pub struct Client {
     fight: crate::combat::Fight,
     /// What Press Oil or Press Juice (a fruit) presses while it goes on.
     pressing: Option<shared::potion::Pressing>,
-    /// The Alchemy and cooking processes and woodworking and smithing orders run, with runs left.
+    /// The crafts' processes and orders run, with runs left.
     alchemy: Option<shared::alchemy::AlchemyOrder>,
     cooking: Option<shared::cooking::CookOrder>,
     woodwork: Option<shared::woodwork::WoodworkOrder>,
     smithing: Option<shared::smithing::SmithingOrder>,
+    leatherwork: Option<shared::leatherwork::LeatherworkOrder>,
     /// What Ferment sets going while it winds up (`ferment.rs`).
     fermenting: Option<shared::ferment::FermentOrder>,
     /// The spell asked for, and the one under way (`cast.rs`); shots in flight (`combat/shoot.rs`).
