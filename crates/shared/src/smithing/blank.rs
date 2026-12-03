@@ -2,7 +2,7 @@
 //! makes from an ingot, a work piece the second finishes. Blade: ingot →
 //! Forge → Swage → blade blank → Sharpen → Harden → Fit. Plate: ingot →
 //! Forge → sheet → Raise → Harden → Finish → Fit. Mail: ingot → Draw →
-//! rings → Weave mail. Scale and lamellar: ingot → Forge → Swage → scales →
+//! rings → Weave mail (ring mail sewn onto leather at Fit). Scale and lamellar: ingot → Forge → Swage → scales →
 //! Fit. Heads: ingot → Forge or Found → head blank → Sharpen → Harden, a
 //! whole blunt weapon's handle fitted at Fit (PR 7). Tools and hardware
 //! (PR 6, `Hardware`): ingot → Forge or Found → a bar, finished as each
@@ -81,7 +81,8 @@ impl Blank {
         match self {
             Self::Blade => route(&[Forge, Swage], &[], &[Sharpen, Fit], &[Harden, Finish]),
             Self::Sheet => route(&[Forge], &[], &[Raise, Fit], &[Harden, Finish, Swage]),
-            Self::Rings => route(&[Draw], &[], &[WeaveMail], &[Finish]),
+            // Ring mail's rings are sewn onto leather at Fit (PR 9).
+            Self::Rings => route(&[Draw], &[], &[WeaveMail], &[Finish, Fit]),
             Self::Scale => route(&[Forge, Swage], &[], &[Fit], &[Harden, Finish]),
             Self::Head => route(
                 &[Forge],

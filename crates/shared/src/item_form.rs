@@ -30,6 +30,7 @@ mod armour_ask;
 mod armour_choices;
 mod armour_parts;
 mod choices;
+mod fields;
 mod gem;
 mod give;
 mod give_to;
@@ -47,9 +48,11 @@ mod request;
 mod ring;
 mod ring_ask;
 mod ring_roll;
+mod torso_parts;
 mod words;
 
 pub use choices::{Choices, choices};
+pub use fields::fields;
 pub use gem::{Cut, GemForm};
 pub use give::{give_blade_within, give_blunt_within, give_commission, give_form, give_form_from};
 pub use give_to::give_form_to;
@@ -61,7 +64,7 @@ pub use necklace::{
     TorcEnd,
 };
 pub(crate) use request::keep_only;
-pub use request::{Field, Refused, RollRequest, fields};
+pub use request::{Field, Refused, RollRequest};
 pub use ring::{BandWidth, Mount, Pattern, Profile, RingForm, Setting};
 
 /// What an item is like, for kinds that have this.

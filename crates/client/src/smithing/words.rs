@@ -9,8 +9,8 @@ use shared::creature::CreatureKind;
 use shared::id::{Id, stand_ins};
 use shared::item::{Item, Quality};
 use shared::smithing::{
-    Blank, SmithChecked, SmithInputs, Step, alloy_ingot, blank_grams, completed, filed_to, hilted,
-    ingot_of, patterned, product_grams, shaped, steps_of, weld_ingot,
+    Blank, SmithChecked, SmithInputs, Step, alloy_ingot, backed, blank_grams, completed, filed_to,
+    hilted, ingot_of, patterned, product_grams, shaped, steps_of, weld_ingot,
 };
 
 /// The stand-in id what a run makes is shown under.
@@ -61,6 +61,9 @@ pub(super) fn product_item(checked: &SmithChecked, wearer: CreatureKind) -> Opti
                 filed_to(&mut made, *lock);
             }
             hilted(&mut made, hilt.of);
+            if let Some(backing) = hilt.backing {
+                backed(&mut made, backing);
+            }
             Some(made)
         }
         SmithInputs::Weld { a, b, folds } => {

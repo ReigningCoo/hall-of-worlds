@@ -247,6 +247,6 @@ fn the_vise_decides_style_and_dye_the_files_the_finish() {
     assert_eq!(OPTIONS.tool_for(kind, Field::Finish), Some(ItemKind::Files));
     assert_eq!(
         OPTIONS.decided_by(kind, ItemKind::Vise),
-        vec![Field::Style, Field::Dye]
+        vec![Field::Style, Field::Dye, Field::Sleeves]
     );
 }

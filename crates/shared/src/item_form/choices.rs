@@ -4,9 +4,10 @@
 use super::Cut;
 use super::armour::Piece;
 use super::armour_choices::armour_choices;
+use super::fields::fields;
 use super::gem::GemAsk;
 use super::necklace_ask::{NecklaceAsk, SETTINGS as NECKLACE_SETTINGS, necklace_metals};
-use super::request::{Field, RollRequest, fields};
+use super::request::{Field, RollRequest};
 use super::ring_ask::RingAsk;
 use super::ring_roll::RING_METALS;
 use crate::armour::{Construction, Dye, Finish, Style};
@@ -43,6 +44,14 @@ pub struct Choices {
     pub furniture_sizes: Vec<(u8, u8)>,
     /// A smith's part's designs (`shared::part`), its kind's.
     pub parts: Vec<crate::part::PartDesign>,
+    /// A torso piece's own parts (smithing plan PR 9): mail's links, weave
+    /// and rings, sleeves or none, scales' shape, scales' or lamellae's size.
+    pub links: Vec<crate::armour::torso::Links>,
+    pub weaves: Vec<crate::armour::torso::Weave>,
+    pub rings: Vec<crate::armour::torso::Rings>,
+    pub sleeves: Vec<bool>,
+    pub scale_shapes: Vec<crate::armour::torso::ScaleShape>,
+    pub plate_sizes: Vec<crate::armour::torso::PlateSize>,
     /// Whether it takes limits (sizes and weights, which aren't a list).
     pub limits: bool,
 }

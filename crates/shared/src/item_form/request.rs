@@ -1,18 +1,16 @@
-//! "Must be" options for rolling a new item: `RollRequest`, which of them each kind
-//! takes (`fields`), and `Refused`, for a request that can't be met.
+//! "Must be" options for rolling a new item: `RollRequest` and `Refused`, for a
+//! request that can't be met; which of them each kind takes is `fields.rs`.
 
 use serde::{Deserialize, Serialize};
 
+use crate::armour::torso::{Links, PlateSize, Rings, ScaleShape, Weave};
 use crate::armour::{Construction, Dye, Finish, Style};
 use crate::cask::CaskSize;
-use crate::clothing::ClothingPiece;
-use crate::footwear::FootwearPiece;
 use crate::item::ItemKind;
 use crate::item_form::{Cut, Limits};
 use crate::material::Material;
 use crate::potion::LiquidKind;
 use crate::ranged::AmmoMake;
-use crate::underclothes::UnderPiece;
 use crate::vessel::VesselKind;
 
 /// What a new item must be like. Anything left `None` is rolled as usual, so
@@ -59,6 +57,24 @@ pub struct RollRequest {
     /// A smith's part's design (`shared::part`): one of its kind's.
     #[serde(default)]
     pub part: Option<crate::part::PartDesign>,
+    /// Torso mail's links, weave and rings (smithing plan PR 9: the mail
+    /// pliers').
+    #[serde(default)]
+    pub links: Option<Links>,
+    #[serde(default)]
+    pub weave: Option<Weave>,
+    #[serde(default)]
+    pub rings: Option<Rings>,
+    /// Whether a torso piece of mail, ring mail, scale, plated mail or
+    /// padding has sleeves.
+    #[serde(default)]
+    pub sleeves: Option<bool>,
+    /// Torso scales' shape (the swage block's punch).
+    #[serde(default)]
+    pub scale_shape: Option<ScaleShape>,
+    /// Torso scales' or lamellae's size (the swage block's).
+    #[serde(default)]
+    pub plate_size: Option<PlateSize>,
 }
 
 /// One of the options in a `RollRequest`.
@@ -81,6 +97,12 @@ pub enum Field {
     Furniture,
     FurnitureSize,
     Part,
+    Links,
+    Weave,
+    Rings,
+    Sleeves,
+    ScaleShape,
+    PlateSize,
 }
 
 /// A request that can't be met, naming the option that couldn't be: one the kind
@@ -107,6 +129,12 @@ impl RollRequest {
         furniture: None,
         furniture_size: None,
         part: None,
+        links: None,
+        weave: None,
+        rings: None,
+        sleeves: None,
+        scale_shape: None,
+        plate_size: None,
     };
 
     /// The options it asks for.
@@ -129,6 +157,12 @@ impl RollRequest {
             (Field::Furniture, self.furniture.is_some()),
             (Field::FurnitureSize, self.furniture_size.is_some()),
             (Field::Part, self.part.is_some()),
+            (Field::Links, self.links.is_some()),
+            (Field::Weave, self.weave.is_some()),
+            (Field::Rings, self.rings.is_some()),
+            (Field::Sleeves, self.sleeves.is_some()),
+            (Field::ScaleShape, self.scale_shape.is_some()),
+            (Field::PlateSize, self.plate_size.is_some()),
         ];
         asked
             .into_iter()
@@ -156,69 +190,22 @@ impl RollRequest {
             Field::Furniture => self.furniture = None,
             Field::FurnitureSize => self.furniture_size = None,
             Field::Part => self.part = None,
+            Field::Links => self.links = None,
+            Field::Weave => self.weave = None,
+            Field::Rings => self.rings = None,
+            Field::Sleeves => self.sleeves = None,
+            Field::ScaleShape => self.scale_shape = None,
+            Field::PlateSize => self.plate_size = None,
         }
         self
     }
 
     /// The first option asked for that this kind doesn't take.
     pub(super) fn not_for(&self, kind: ItemKind) -> Option<Field> {
-        let takes = fields(kind);
+        let takes = super::fields(kind);
         self.asked()
             .into_iter()
             .find(|field| !takes.contains(field))
-    }
-}
-
-/// The options a kind of item takes; none for kinds without a form.
-pub fn fields(kind: ItemKind) -> &'static [Field] {
-    use Field::*;
-    if FootwearPiece::of(kind).is_some()
-        || UnderPiece::of(kind).is_some()
-        || ClothingPiece::of(kind).is_some()
-    {
-        return &[Material, Dye];
-    }
-    if kind.blade_family().is_some() || kind.blunt_family().is_some() {
-        return &[Material, Limits];
-    }
-    if kind.ranged_family().is_some() || kind == ItemKind::Shield {
-        return &[Material];
-    }
-    // Ammunition's make, and the wood of a shaft if it has one.
-    if let Some(&(ammo, _)) = crate::ranged::Ammo::of_kind(kind).first() {
-        return match ammo.has_shaft() {
-            true => &[Ammo, Material],
-            false => &[Ammo],
-        };
-    }
-    if kind.is_furniture() {
-        return &[Furniture, FurnitureSize, Material];
-    }
-    match kind {
-        ItemKind::Rivets | ItemKind::CrossbowProd => &[Material],
-        ItemKind::CaskHoops => &[CaskSize, Material],
-        ItemKind::WeaponHead => &[Part, Material, Limits],
-        _ if kind.is_part() => &[Part, Material],
-        ItemKind::Gem => &[GemMaterial, GemCut],
-        ItemKind::Bottle => &[Liquid, Effects],
-        ItemKind::Ointment | ItemKind::Paste | ItemKind::Powder => &[Effects],
-        ItemKind::Cask => &[CaskSize, Material, Liquid],
-        ItemKind::Log | ItemKind::Kindling => &[Material],
-        ItemKind::Ingot
-        | ItemKind::Leather
-        | ItemKind::Cloth
-        | ItemKind::Thread
-        | ItemKind::Plank
-        | ItemKind::WorkPiece => &[Material],
-        ItemKind::Vessel => &[Vessel, Liquid],
-        ItemKind::Ring | ItemKind::Necklace => &[Material, Settings, GemMaterial, GemCut],
-        // Their cloth is a material, and shoulders' finish is leather's own.
-        ItemKind::Gauntlets
-        | ItemKind::DemiGauntlets
-        | ItemKind::PaddedGloves
-        | ItemKind::ShoulderArmour => &[Style, Construction, Material],
-        _ if super::armour::is_armour(kind) => &[Style, Construction, Material, Finish, Dye],
-        _ => &[],
     }
 }
 

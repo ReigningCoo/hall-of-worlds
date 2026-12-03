@@ -5,7 +5,9 @@
 use super::armour::Piece;
 use super::armour_ask::armour_form_to;
 use super::choices::Choices;
-use super::request::{Field, RollRequest, fields};
+use super::fields::fields;
+use super::request::{Field, RollRequest};
+use crate::armour::torso::{Links, PlateSize, Rings, ScaleShape, Weave};
 use crate::armour::{Construction, Dye, Finish, Style};
 use crate::item::{ItemKind, Quality};
 use crate::material::Material;
@@ -53,6 +55,36 @@ pub(super) fn armour_choices(
         dyes: options.values(Field::Dye, Dye::ALL, |request, dye| RollRequest {
             dye: Some(dye),
             ..request
+        }),
+        links: options.values(Field::Links, Links::ALL, |request, links| RollRequest {
+            links: Some(links),
+            ..request
+        }),
+        weaves: options.values(Field::Weave, Weave::ALL, |request, weave| RollRequest {
+            weave: Some(weave),
+            ..request
+        }),
+        rings: options.values(Field::Rings, Rings::ALL, |request, rings| RollRequest {
+            rings: Some(rings),
+            ..request
+        }),
+        sleeves: options.values(Field::Sleeves, [true, false], |request, sleeves| {
+            RollRequest {
+                sleeves: Some(sleeves),
+                ..request
+            }
+        }),
+        scale_shapes: options.values(Field::ScaleShape, ScaleShape::ALL, |request, shape| {
+            RollRequest {
+                scale_shape: Some(shape),
+                ..request
+            }
+        }),
+        plate_sizes: options.values(Field::PlateSize, PlateSize::ALL, |request, size| {
+            RollRequest {
+                plate_size: Some(size),
+                ..request
+            }
         }),
         ..Choices::default()
     }
