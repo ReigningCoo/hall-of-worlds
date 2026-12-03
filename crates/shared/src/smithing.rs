@@ -85,6 +85,8 @@ mod making_tests;
 #[cfg(test)]
 mod order_tests;
 #[cfg(test)]
+mod parts_tests;
+#[cfg(test)]
 mod rules_tests;
 #[cfg(test)]
 mod tests;

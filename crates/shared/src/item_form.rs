@@ -157,6 +157,8 @@ pub enum ItemForm {
     /// A piece of wooden furniture (`shared::furniture`): its design, size
     /// and wood.
     Furniture(crate::furniture::FurnitureForm),
+    /// A smith's part (`shared::part`): what it is and its metal.
+    Part(crate::part::PartForm),
 }
 
 impl ItemForm {
@@ -209,6 +211,7 @@ impl ItemForm {
             Self::Stock(stock) => stock.name(),
             Self::Work(work) => work.name(),
             Self::Furniture(furniture) => furniture.name(),
+            Self::Part(part) => part.name(),
         }
     }
 
@@ -271,7 +274,8 @@ impl ItemForm {
             | Self::Butchered(_)
             | Self::Stock(_)
             | Self::Work(_)
-            | Self::Furniture(_) => &[],
+            | Self::Furniture(_)
+            | Self::Part(_) => &[],
         };
         settings.iter().filter_map(|setting| setting.gem.as_ref())
     }

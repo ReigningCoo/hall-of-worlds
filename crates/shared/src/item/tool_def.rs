@@ -19,10 +19,16 @@ impl ItemKind {
         ) || self.is_smithing_tool()
     }
 
-    /// Its row, from the kitchen's, woodwork's or furniture's table.
+    /// Whether its row is from this file's tables: tools, furniture, parts.
+    pub(super) const fn has_tool_row(self) -> bool {
+        self.is_plain_tool() || self.is_furniture() || self.is_part()
+    }
+
+    /// Its row, from the kitchen's, woodwork's, furniture's or parts' table.
     pub(super) const fn tool_def(self) -> ItemDef {
         match self {
             _ if self.is_furniture() => self.furniture_def(),
+            _ if self.is_part() => self.part_def(), // `part_def.rs`
             Self::Pan | Self::Bowl | Self::Sieve => self.kitchen_def(),
             _ if self.is_smithing_tool() => self.smithing_def(),
             _ => self.woodwork_def(),

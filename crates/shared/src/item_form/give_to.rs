@@ -140,6 +140,12 @@ pub fn give_form_to(
             let furniture = crate::furniture::furniture_to(&mut rng, kind, request)?;
             (ItemForm::Furniture(furniture), Size::Medium)
         }
+        // A smith's part (`shared::part`) as asked: a head's weapon at `size`.
+        kind if kind.is_part() => {
+            let made = (size, quality, seed);
+            let part = crate::part::part_to(&mut rng, kind, made, request, new_id)?;
+            (ItemForm::Part(part), Size::Medium)
+        }
         // Size and wood rolled or as asked, empty or full of a water or oil.
         ItemKind::Cask => {
             let cask = crate::cask::cask_to(&mut rng, request)?;

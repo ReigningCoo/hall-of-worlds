@@ -14,13 +14,8 @@ impl BluntForm {
             _ => 1,
         };
         let head_mm3 = self.head as u64 * self.girth as u64 * pieces;
-        let thickness = self.thickness as u64;
-        let haft_mm3 = match self.build {
-            Build::Hand => 0,
-            _ => self.handle as u64 * thickness * thickness * 785 / 1000,
-        };
         let head = head_mm3 * self.head_material.density() as u64 / 10_000;
-        let haft = haft_mm3 * self.haft_material.density() as u64 / 10_000;
+        let haft = self.haft_grams() as u64;
         let spikes = if self.spikes { 60 } else { 0 };
         let top = match self.top {
             Top::None => 0,
@@ -43,6 +38,17 @@ impl BluntForm {
         let join = if self.build == Build::Cord { 0 } else { join };
         let fittings: u32 = self.fittings.iter().map(|fitting| fitting.grams()).sum();
         (head + haft) as u32 + spikes + top + back + join + fittings
+    }
+
+    /// What its haft weighs at its ordinary size, in grams: the part Woodwork
+    /// adds to a smith's head (`shared::part`).
+    pub fn haft_grams(&self) -> u32 {
+        let thickness = self.thickness as u64;
+        let haft_mm3 = match self.build {
+            Build::Hand => 0,
+            _ => self.handle as u64 * thickness * thickness * 785 / 1000,
+        };
+        (haft_mm3 * self.haft_material.density() as u64 / 10_000) as u32
     }
 
     /// What it weighs at this size: size in each direction, so twice as big is

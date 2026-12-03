@@ -8,12 +8,14 @@ use shared::cask::CaskSize;
 use shared::furniture::{Furniture, design_name};
 use shared::item_form::{Choices, Cut, Field, Limits, RollRequest};
 use shared::material::Material;
+use shared::part::PartDesign;
 use shared::potion::LiquidKind;
 use shared::ranged::AmmoMake;
 use shared::vessel::VesselKind;
 
 /// Every option, in the order the panel shows them.
-pub const FIELDS: [Field; 16] = [
+pub const FIELDS: [Field; 17] = [
+    Field::Part,
     Field::Furniture,
     Field::FurnitureSize,
     Field::Ammo,
@@ -62,6 +64,8 @@ pub enum OptionValue {
     Furniture(Furniture),
     /// A furniture item's size, long side first.
     FurnitureSize((u8, u8)),
+    /// A smith's part's design.
+    Part(PartDesign),
 }
 
 /// A field's dropdown's name in a form.
@@ -83,6 +87,7 @@ pub fn ui_name(field: Field) -> &'static str {
         Field::Ammo => "ammo",
         Field::Furniture => "furniture",
         Field::FurnitureSize => "furniture_size",
+        Field::Part => "part",
     }
 }
 
@@ -105,6 +110,7 @@ pub fn any(field: Field) -> &'static str {
         Field::Ammo => "Any make",
         Field::Furniture => "Any design",
         Field::FurnitureSize => "Any size",
+        Field::Part => "Any design",
     }
 }
 
@@ -138,6 +144,7 @@ pub fn values(field: Field, choices: &Choices) -> Vec<OptionValue> {
         Field::FurnitureSize => (choices.furniture_sizes.iter())
             .map(|&v| V::FurnitureSize(v))
             .collect(),
+        Field::Part => choices.parts.iter().map(|&v| V::Part(v)).collect(),
     }
 }
 
@@ -163,6 +170,7 @@ pub fn words(value: OptionValue) -> String {
         OptionValue::Ammo(make) => make.name(),
         OptionValue::Furniture(furniture) => design_name(furniture),
         OptionValue::FurnitureSize((long, short)) => format!("{long} × {short}"),
+        OptionValue::Part(design) => design.name().to_string(),
     }
 }
 
@@ -188,6 +196,7 @@ pub fn asked(request: &RollRequest, field: Field) -> Option<OptionValue> {
         Field::Ammo => request.ammo.map(V::Ammo),
         Field::Furniture => request.furniture.map(V::Furniture),
         Field::FurnitureSize => request.furniture_size.map(V::FurnitureSize),
+        Field::Part => request.part.map(V::Part),
     }
 }
 
@@ -248,6 +257,10 @@ pub fn asking(request: RollRequest, value: OptionValue) -> RollRequest {
         },
         OptionValue::Furniture(furniture) => RollRequest {
             furniture: Some(furniture),
+            ..request
+        },
+        OptionValue::Part(design) => RollRequest {
+            part: Some(design),
             ..request
         },
         OptionValue::FurnitureSize(size) => RollRequest {

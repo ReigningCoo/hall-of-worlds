@@ -98,6 +98,16 @@ impl RangedForm {
         }
     }
 
+    /// What a crossbow's prod weighs at its ordinary size, in grams (a smith's
+    /// part, `shared::part`); 0 for anything else.
+    pub fn prod_grams(&self) -> u32 {
+        if self.family() != Family::Crossbow {
+            return 0;
+        }
+        let prod_mm = u32::from(self.length) * PROD_PER_MILLE / 1000;
+        prod_mm * limb_area(self.main, self.draw) * self.main.density() / 10_000
+    }
+
     /// What it weighs at this size: size in each direction, so twice as big
     /// is eight times as heavy.
     pub fn grams_at(&self, size: Size) -> u32 {

@@ -7,7 +7,7 @@ Blunt and flexible weapons (blunt weapons plan PR 1, `docs/context/blunt-weapons
 - `crates/shared/src/blunt/mod.rs`: the module list and re-exports. Tests in `tests.rs`. In `blunt/`:
   - `family.rs`: `Family` (9), the kind of item each is, `others` (smaller families first, `BY_SIZE`). `parts.rs`: the property enums. `fittings.rs`: `Fitting`, `Fittings` (a set, with each one's grams).
   - `cells.rs`: the size grid (`CELLS`, by `Build`, a generic name each), `carried` (the length that decides cells: a side head adds nothing, a joined head folds back, a cord or lash is coiled).
-  - `form.rs`: `BluntForm`, its `name`, `is_tool`, `two_handed`, `shape`, `loudness`. `weight.rs`: `grams`, `grams_at`. `split.rs`: `Shares`, `BluntForm::shares`, `MOST_RIGID_CUT`.
+  - `form.rs`: `BluntForm`, its `name`, `is_tool`, `two_handed`, `shape`, `loudness`. `weight.rs`: `grams`, `grams_at`, `haft_grams` (for a smith's head, `shared::part`). `split.rs`: `Shares`, `BluntForm::shares`, `MOST_RIGID_CUT`.
   - `table.rs`: `Row` (what a name asks for), `fits`, `specifics`, `heads_of`, and `rows()` in roll order. The rows are in `table/`, one file per family (`clubs.rs` … `fists.rs`), with `templates.rs` (a blank row and one per build, hands, materials by how often): changing the order changes rolls and which of two equal names wins.
   - `wooden.rs`: `BluntForm::in_wood`, `is_all_wood` (Woodwork's, woodwork plan PR 8).
   - `ensnare.rs` (PR 8): `Snare`, `BluntForm::snare`, `WRAP_PER_MILLE`, `wrap_per_mille`. Tests in `ensnare_tests.rs`.

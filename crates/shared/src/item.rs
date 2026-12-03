@@ -32,6 +32,7 @@ mod kitchen_def;
 mod look_up;
 mod made;
 mod neck_def;
+mod part_def;
 mod placed;
 mod quality;
 mod quest_def;

@@ -34,6 +34,7 @@ mod morph;
 mod necklace;
 mod ointment;
 mod parcel;
+mod part;
 mod paste;
 mod pouch;
 mod powder;
@@ -77,6 +78,7 @@ pub use looks::{
 pub use model::CreatureModels;
 pub use morph::{MORPH_STEPS, MorphLook, morph_look};
 pub use necklace::NecklaceLook;
+pub use part::PartLook;
 pub use ranged::{AmmoLook, RangedLook};
 pub use scroll::ScrollLook;
 pub use shield::{ShieldLook, placed_shield_pieces};

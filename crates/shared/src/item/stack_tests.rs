@@ -516,7 +516,8 @@ fn old_saves_fold_stacked_coins_into_a_count() {
 #[test]
 fn counted_kinds_are_plain() {
     // A stack of them is a number, so nothing may tell one from another but
-    // a herb's herb and quality (`herb/tests.rs`), or a bottle's, an
+    // a herb's herb and quality (`herb/tests.rs`), ammunition's or a part's
+    // make and quality, or a bottle's, an
     // ointment's or a paste's contents and quality (`potion/tests.rs`,
     // `brewing`, `alchemy`).
     for kind in ItemKind::ALL {
@@ -535,7 +536,8 @@ fn counted_kinds_are_plain() {
                         | ItemKind::Powder
                         | ItemKind::Dish
                 )
-                || kind.is_ammo(),
+                || kind.is_ammo()
+                || kind.is_part(),
             "{kind:?} has quality"
         );
         assert!(def.container.is_none(), "{kind:?} has a grid");
@@ -561,7 +563,8 @@ fn counted_kinds_are_plain() {
                 | ItemKind::Paste
                 | ItemKind::Powder
                 | ItemKind::Recipe
-        ) || kind.is_ammo();
+        ) || kind.is_ammo()
+            || kind.is_part();
         assert_eq!(item.form.is_some(), form, "{kind:?} has a form");
         assert!(item.name.is_none(), "{kind:?} has its own name");
         assert!(!item.can_be_magical(), "{kind:?} can be magical");

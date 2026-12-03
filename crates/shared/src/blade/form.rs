@@ -106,9 +106,8 @@ impl BladeForm {
                 heads * blade * (blade / 2).min(150) * 4
             }
         };
-        let handle_mm3 = self.handle as u64 * HANDLE_AREA_MM2;
         let head = head_mm3 * self.blade_metal.density() as u64 / 10_000;
-        let handle = handle_mm3 * self.handle_material.density() as u64 / 10_000;
+        let handle = self.handle_grams() as u64;
         let guard = match self.guard {
             Guard::None => 0,
             Guard::Disc => 80,
@@ -128,6 +127,13 @@ impl BladeForm {
         )) + part(self.top == Top::Spike)
             + part(self.back != Back::None);
         (head + handle) as u32 + guard + pommel + extras
+    }
+
+    /// What its handle (or haft) weighs at its ordinary size, in grams: the
+    /// part Woodwork adds to a smith's head (`shared::part`).
+    pub fn handle_grams(&self) -> u32 {
+        let handle_mm3 = self.handle as u64 * HANDLE_AREA_MM2;
+        (handle_mm3 * self.handle_material.density() as u64 / 10_000) as u32
     }
 
     /// What it weighs at this size: size in each direction, so twice as big is eight

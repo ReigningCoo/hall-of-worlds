@@ -41,6 +41,8 @@ pub struct Choices {
     /// A furniture item's sizes, long side first: the design asked for's, else
     /// any of its kind's designs'.
     pub furniture_sizes: Vec<(u8, u8)>,
+    /// A smith's part's designs (`shared::part`), its kind's.
+    pub parts: Vec<crate::part::PartDesign>,
     /// Whether it takes limits (sizes and weights, which aren't a list).
     pub limits: bool,
 }
@@ -137,6 +139,7 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
         },
         // Its kind's designs, the sizes they come in, any tree's wood.
         kind if kind.is_furniture() => furniture_choices(kind, request),
+        kind if kind.is_part() => crate::part::part_choices(kind, quality, request),
         // What any shield's face is made of (`shared::shield`).
         ItemKind::Shield => Choices {
             materials: crate::shield::main_materials(),

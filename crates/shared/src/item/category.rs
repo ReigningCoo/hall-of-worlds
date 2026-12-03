@@ -190,7 +190,16 @@ impl ItemKind {
             | Self::Salt
             | Self::Sulphur
             | Self::Mercury
-            | Self::AnimalPart => Materials,
+            | Self::AnimalPart
+            | Self::Buckle
+            | Self::Rivets
+            | Self::WeaponHead
+            | Self::Arrowheads
+            | Self::BoltHeads
+            | Self::CaskHoops
+            | Self::CrossbowProd
+            | Self::Fittings => Materials,
+
             Self::Lantern
             | Self::BeltHook
             | Self::GoatsFoot

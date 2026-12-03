@@ -76,6 +76,7 @@ pub mod mob;
 pub mod movement;
 pub mod name;
 pub mod noise;
+pub mod part;
 pub mod pathfinding;
 pub mod place_name;
 pub mod poi;
