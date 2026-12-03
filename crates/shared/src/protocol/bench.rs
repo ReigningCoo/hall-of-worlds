@@ -36,6 +36,9 @@ pub enum BenchAsk {
     Dev(DevBench),
     /// Furniture in the player's own room at the inn (`FurnitureAsk`).
     Own(super::FurnitureAsk),
+    /// What soaks in a Tannery's Vat, or taking out what is ready
+    /// (`leatherwork::VatAsk`, leatherwork plan PR 5): `BenchNews::Vat`.
+    Vat(crate::leatherwork::VatAsk),
 }
 
 /// About crafting benches (`ServerMessage::Bench`).
@@ -48,6 +51,14 @@ pub enum BenchNews {
     /// A piece wouldn't take what was put on it (`BenchAsk::Put`). Never why,
     /// so trying things doesn't tell which kinds a craft takes (owner's).
     Refused,
+    /// The hides the player sees in the Vat of the Tannery at `bench` (or
+    /// the town's, `None`), with the world's game minute now (each is ready
+    /// at `Soaking::ready`): after `BenchAsk::Vat` and every tanning.
+    Vat {
+        bench: Option<(i64, i64)>,
+        hides: Vec<crate::tanning::Soaking>,
+        now: u64,
+    },
 }
 
 /// What lies on a piece with places as it is now (`BenchNews::Tools`): the

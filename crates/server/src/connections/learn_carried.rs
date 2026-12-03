@@ -1,7 +1,8 @@
 //! Learning by carrying (`Client::send_inventory`): a first empty bottle
 //! teaches Collect Water (`Learned::learn_from`), a first apparatus its
 //! Alchemy sub-skill, a first woodworking tool its Woodwork one, a step's
-//! smithing tools its general Smithing ones.
+//! smithing tools its general Smithing ones, a leatherworking tool its
+//! Leatherwork one.
 
 use super::Client;
 
@@ -13,6 +14,7 @@ impl Client {
         let alchemy = shared::alchemy::learn_sub_skills(carried, skills);
         let wood = shared::woodwork::learn_sub_skills(carried, skills);
         let smith = shared::smithing::learn_sub_skills(carried, skills);
-        learned || alchemy || wood || smith
+        let leather = shared::leatherwork::learn_sub_skills(carried, skills);
+        learned || alchemy || wood || smith || leather
     }
 }

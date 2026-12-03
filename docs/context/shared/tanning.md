@@ -1,16 +1,17 @@
 # shared: tanning
 
-Tanning (leatherwork plan PR 3, owner 2026-12-01: shortened to one step and a wait): an unrotted hide goes into a Tannery's Vat (`crafting_bench::Craft::Tannery`, its own, as a hearth's Oven) with what goes in with it, and after a wait on world time comes out as leather stock (`shared::stock`) whose tannage is decided by what went in. Rules only: the server keeps soaking hides and runs the clock (PR 5), the panel is PR 6. The Leatherworker's Bench and its goods are PR 4. Plan: `C:/Users/rycoc/.claude/plans/leatherwork-code.md`.
+Tanning (leatherwork plan PR 3, owner 2026-12-01: shortened to one step and a wait): an unrotted hide goes into a Tannery's Vat (`crafting_bench::Craft::Tannery`, its own, as a hearth's Oven) with what goes in with it, and after a wait on world time comes out as leather stock (`shared::stock`) whose tannage is decided by what went in. The server keeps soaking hides in each Tannery's Vat and runs them on world time (PR 5, `connections/leatherwork.rs`); the panel is PR 6. The Leatherworker's Bench and its goods are PR 4. Plan: `C:/Users/rycoc/.claude/plans/leatherwork-code.md`.
 
 ## Files
 
 - `crates/shared/src/tanning.rs`: the module list, re-exports, `LEATHERWORK`, `TANNING`, `TANBARK_GRAMS`, `ALUM_GRAMS`, `TAN_PRACTICE`. Tests in `tanning/tests.rs`.
 - `tanning/agent.rs`: `Agent`, `OIL_GRAMS`, `grams_each`, `grams_in`.
-- `tanning/hide.rs`: `TanHide`, `hide_rotten`.
+- `tanning/hide.rs`: `TanHide`, `hide_rotten`, `rotten_at`.
 - `tanning/tannage.rs`: `tannage`, `wait_minutes`, `yield_percent`, `HOUR_MINUTES`.
 - `tanning/check.rs`: `Tanning`, `TanRefused`, `TanChecked`, `Taken`.
 - `tanning/plan.rs`: `plan_tanning`, `rolled`, `WORK_STEPS`.
 - `tanning/soak.rs`: `Soaking`.
+- `tanning/vat.rs` (PR 5): `VatHide`, `VAT_HIDES`, `seen_in`, `has_room`, `take_ready`.
 
 ## Public API
 
@@ -20,6 +21,7 @@ Tanning (leatherwork plan PR 3, owner 2026-12-01: shortened to one step and a wa
 - `Tanning { hide, agents, parchment, rotten }.check() -> Result<TanChecked { hide, tannage, grams, wait, taken: Vec<Taken { index, count }> }, TanRefused::{NotHide, Rotten, NotAgent(index), Mixture, NotPelt, TooLittle(Agent)}>`: just enough of each stack taken in order (a brain or fat whole), the leather's grams by the yield.
 - `plan_tanning(hide_quality, skills) -> craft::Planned`: the chance by Leatherwork for one step (always certain on the shared sums), the history the Vat's bench step (`WorkHistory::add_bench_step(Craft::Tannery, ..)`) counted `WORK_STEPS` (3) times so Tanning can move quality, the hide's quality with the bench's 10%. `rolled` is `craft::outcome`.
 - `Soaking { animal, tannage, grams, quality, ready }` (serde, for the server's Vat): `start(checked, quality, now)`, `is_ready(now)`, `minutes_left(now)`, `leather(made_at, new_id)`: pieces of leather stock no heavier than `Stock::most_grams` (10 kg), named by the animal ("Cow Leather"); nothing when spoilt (`quality` none).
+- The Vat (PR 5): `VatHide { owner, soaking }` kept on a Tannery's `crafting_bench::BenchTools::vat`; `owner` only in a town's virtual Vat (each character sees and takes only their own; a real one's are anyone's). `VAT_HIDES` (4) a Vat, a town's each. `seen_in(vat, character)`, `has_room`, `take_ready(vat, character, now)` (every ready hide they see, out). `rotten_at(item, now)`: a hide's age in game time since `Item::made_at` on the same world through `hide_rotten` (none kept, or another world: never rotten).
 - `LEATHERWORK`, `TANNING` (paths), `TANBARK_GRAMS` (250), `ALUM_GRAMS` (50), `TAN_PRACTICE` (8).
 
 ## Depends on
@@ -28,9 +30,10 @@ Tanning (leatherwork plan PR 3, owner 2026-12-01: shortened to one step and a wa
 
 ## Used by
 
-- `item` (`tanning_def.rs`: Tanbark and Alum rows), `value` (`raw.rs`), `shop` (leatherworkers sell Tanbark and Alum); client `item_art` (`tanning.rs`). The server and panel later (leatherwork plan PRs 5, 6).
+- `item` (`tanning_def.rs`: Tanbark and Alum rows), `value` (`raw.rs`), `shop` (leatherworkers sell Tanbark and Alum); client `item_art` (`tanning.rs`). `leatherwork` (the order checks a tanning, PR 5), `crafting_bench` (`BenchTools::vat`), `protocol` (`BenchNews::Vat`, `Leathered`), the server (`connections/leatherwork/`). The panel later (PR 6).
 
 ## Notes
 
 - Claude's first guesses for the owner to tune: every amount, wait and yield; `WORK_STEPS`; Fur needing Alum alone (no salt); a brain or oil, not both; any fat counting as oil; Ash standing in for lime (no lime item yet).
+- Claude's choices in PR 5: a hide rots by game time (7 game hours), salting not yet stopping it; four hides a Vat.
 - Tanning never fails outright (one step is within anyone's steps); skill shows in quality. A spoilt `Soaking` exists for a roll the server may still make.

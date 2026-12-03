@@ -31,6 +31,9 @@ pub(super) fn bench_act(
     if let BenchAsk::Own(ask) = ask {
         return (crate::sites::inn::own_furniture(client, world, ask), 0);
     }
+    if let BenchAsk::Vat(ask) = ask {
+        return (super::leatherwork::answer_vat(client, world, ask), 0);
+    }
     let (BenchAsk::Put { bench, .. } | BenchAsk::Take { bench, .. } | BenchAsk::Pour { bench, .. }) =
         ask
     else {
@@ -57,7 +60,7 @@ pub(super) fn bench_act(
             return (client.send_inventory(), cost);
         }
         BenchAsk::Put { item, .. } => !put(client, world, here, item),
-        BenchAsk::Dev(_) | BenchAsk::Own(_) => false,
+        BenchAsk::Dev(_) | BenchAsk::Own(_) | BenchAsk::Vat(_) => false,
         BenchAsk::Take { item, .. } => {
             take(client, world, here, item);
             false

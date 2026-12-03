@@ -24,13 +24,15 @@ mod hide;
 mod plan;
 mod soak;
 mod tannage;
+mod vat;
 
 pub use agent::{Agent, OIL_GRAMS, grams_each, grams_in};
 pub use check::{Taken, TanChecked, TanRefused, Tanning};
-pub use hide::{TanHide, hide_rotten};
+pub use hide::{TanHide, hide_rotten, rotten_at};
 pub use plan::{WORK_STEPS, plan_tanning, rolled};
 pub use soak::Soaking;
 pub use tannage::{HOUR_MINUTES, tannage, wait_minutes, yield_percent};
+pub use vat::{VAT_HIDES, VatHide, has_room, seen_in, take_ready};
 
 /// The Leatherwork skill's path: a branch since this PR, its path kept so
 /// practice saved on it stays.

@@ -1,5 +1,5 @@
 //! What lies on a bench: one place per kind of tool its craft takes, a
-//! Range's storage space, and a hearth's fire.
+//! Range's storage space, a hearth's fire, and a Tannery's Vat.
 
 use serde::{Deserialize, Serialize};
 
@@ -29,6 +29,10 @@ pub struct BenchTools {
     /// A hearth's fire of kindling (`campfire::Campfire`'s burning; no Ash).
     #[serde(default)]
     pub fire: Option<Campfire>,
+    /// A Tannery's Vat: the hides soaking in it (`shared::tanning`,
+    /// leatherwork plan PR 5).
+    #[serde(default)]
+    pub vat: Vec<crate::tanning::VatHide>,
 }
 
 /// Why a bench won't take an item. Only ever this one answer, so trying
@@ -45,6 +49,7 @@ impl BenchTools {
             storage: Vec::new(),
             always_lit: false,
             fire: None,
+            vat: Vec::new(),
         }
     }
 

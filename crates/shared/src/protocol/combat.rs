@@ -77,6 +77,9 @@ pub enum Landed {
     /// One run of a smithing order ended (Smith: `target` is `None`): what
     /// came of it and how many runs are left.
     Smith { made: Smithed, left: u32 },
+    /// One run of a leatherwork order ended (Leatherwork: `target` is
+    /// `None`): what came of it and how many runs are left.
+    Leatherwork { made: Leathered, left: u32 },
 }
 
 /// What one run of an Alchemy process made (`Landed::Alchemy`). The
@@ -151,6 +154,27 @@ pub enum Smithed {
     /// at this quality.
     Made {
         kind: crate::item::ItemKind,
+        quality: Quality,
+    },
+}
+
+/// What one run of a leatherwork order made (`Landed::Leatherwork`). What
+/// it used is used up whatever came of it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Leathered {
+    /// The chance roll failed.
+    Failed,
+    /// A hide went into the Vat, to come out as this tannage in so many game
+    /// minutes; `spoilt` if the tanning failed (it gives nothing).
+    Soaking {
+        tannage: crate::material::Material,
+        minutes: u64,
+        spoilt: bool,
+    },
+    /// It made this many of a kind at this quality.
+    Made {
+        kind: crate::item::ItemKind,
+        count: u32,
         quality: Quality,
     },
 }

@@ -26,6 +26,9 @@ impl Ability {
             Self::Cook => "Cooks food through your tools, step by step, in rows that can join.",
             Self::Woodwork => "Works wood through your tools, step by step, into what you draft.",
             Self::Smith => "Works metal through your tools, step by step, into what you draft.",
+            Self::Leatherwork => {
+                "Tans hides in a Tannery's vat and works leather through your tools into what you draft."
+            }
             Self::Place => {
                 "Puts furniture down in your own room at the inn, or takes back what you put there."
             }
