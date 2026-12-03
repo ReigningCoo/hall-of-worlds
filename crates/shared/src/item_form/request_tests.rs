@@ -63,6 +63,7 @@ fn material_of(form: &ItemForm) -> Option<Material> {
         ItemForm::Work(work) => work.material,
         ItemForm::Furniture(furniture) => furniture.wood,
         ItemForm::Part(part) => part.metal(),
+        ItemForm::Lace(lace) => lace.leather,
         ItemForm::Key(_)
         | ItemForm::Herb(_)
         | ItemForm::Bottle(_)

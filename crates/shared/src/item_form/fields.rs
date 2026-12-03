@@ -9,10 +9,13 @@ use crate::underclothes::UnderPiece;
 /// The options a kind of item takes; none for kinds without a form.
 pub fn fields(kind: ItemKind) -> &'static [Field] {
     use Field::*;
-    if FootwearPiece::of(kind).is_some()
-        || UnderPiece::of(kind).is_some()
-        || ClothingPiece::of(kind).is_some()
-    {
+    // Footwear's own options too (leatherwork plan PR 4).
+    if FootwearPiece::of(kind).is_some() {
+        return &[
+            Material, Dye, Build, Height, Toe, Heel, Fastening, Decoration,
+        ];
+    }
+    if UnderPiece::of(kind).is_some() || ClothingPiece::of(kind).is_some() {
         return &[Material, Dye];
     }
     if kind.blade_family().is_some() || kind.blunt_family().is_some() {
@@ -33,7 +36,7 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
     }
     match kind {
         ItemKind::Rivets | ItemKind::CrossbowProd => &[Material],
-        _ if kind.is_hanger() => &[Material],
+        _ if kind.is_hanger() || kind.is_lace() => &[Material],
         ItemKind::CaskHoops => &[CaskSize, Material],
         ItemKind::WeaponHead => &[Part, Material, Limits],
         _ if kind.is_part() => &[Part, Material],

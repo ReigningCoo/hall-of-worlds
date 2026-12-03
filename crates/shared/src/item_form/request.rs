@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::armour::torso::{Links, PlateSize, Rings, ScaleShape, Weave};
 use crate::armour::{Construction, Dye, Finish, Style};
 use crate::cask::CaskSize;
+use crate::footwear::{Build, Decoration, Fastening, Heel, Height, Toe};
 use crate::item::ItemKind;
 use crate::item_form::{Cut, Limits};
 use crate::material::Material;
@@ -75,6 +76,20 @@ pub struct RollRequest {
     /// Torso scales' or lamellae's size (the swage block's).
     #[serde(default)]
     pub plate_size: Option<PlateSize>,
+    /// Footwear's build, height, toe, heel, fastening and decoration
+    /// (leatherwork plan PR 4: the leatherwork tools').
+    #[serde(default)]
+    pub build: Option<Build>,
+    #[serde(default)]
+    pub height: Option<Height>,
+    #[serde(default)]
+    pub toe: Option<Toe>,
+    #[serde(default)]
+    pub heel: Option<Heel>,
+    #[serde(default)]
+    pub fastening: Option<Fastening>,
+    #[serde(default)]
+    pub decoration: Option<Decoration>,
 }
 
 /// One of the options in a `RollRequest`.
@@ -103,6 +118,12 @@ pub enum Field {
     Sleeves,
     ScaleShape,
     PlateSize,
+    Build,
+    Height,
+    Toe,
+    Heel,
+    Fastening,
+    Decoration,
 }
 
 /// A request that can't be met, naming the option that couldn't be: one the kind
@@ -135,6 +156,12 @@ impl RollRequest {
         sleeves: None,
         scale_shape: None,
         plate_size: None,
+        build: None,
+        height: None,
+        toe: None,
+        heel: None,
+        fastening: None,
+        decoration: None,
     };
 
     /// The options it asks for.
@@ -163,6 +190,12 @@ impl RollRequest {
             (Field::Sleeves, self.sleeves.is_some()),
             (Field::ScaleShape, self.scale_shape.is_some()),
             (Field::PlateSize, self.plate_size.is_some()),
+            (Field::Build, self.build.is_some()),
+            (Field::Height, self.height.is_some()),
+            (Field::Toe, self.toe.is_some()),
+            (Field::Heel, self.heel.is_some()),
+            (Field::Fastening, self.fastening.is_some()),
+            (Field::Decoration, self.decoration.is_some()),
         ];
         asked
             .into_iter()
@@ -196,6 +229,12 @@ impl RollRequest {
             Field::Sleeves => self.sleeves = None,
             Field::ScaleShape => self.scale_shape = None,
             Field::PlateSize => self.plate_size = None,
+            Field::Build => self.build = None,
+            Field::Height => self.height = None,
+            Field::Toe => self.toe = None,
+            Field::Heel => self.heel = None,
+            Field::Fastening => self.fastening = None,
+            Field::Decoration => self.decoration = None,
         }
         self
     }

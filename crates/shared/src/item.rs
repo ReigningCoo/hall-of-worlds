@@ -29,6 +29,7 @@ mod kind;
 mod kind_all;
 mod kind_weapons;
 mod kitchen_def;
+mod leather_def;
 mod look_up;
 mod made;
 mod neck_def;

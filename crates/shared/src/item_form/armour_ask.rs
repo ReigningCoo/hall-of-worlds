@@ -8,6 +8,7 @@ use super::request::{Field, Refused, RollRequest};
 use crate::armour::Style;
 use crate::armour::set::{self, SetKind};
 use crate::armour::torso::TorsoKind;
+use crate::footwear::{FootwearAsk, FootwearOption};
 use crate::item::Quality;
 use crate::rng::Rng;
 
@@ -58,7 +59,15 @@ fn roll_piece(
             (None, Some(construction)) => Some(Style::roll_allowing(rng, construction)),
             (None, None) => None,
         };
-        let mut form = piece.roll(rng, quality, style);
+        let mut form = match rolled(piece, rng, quality, style, request) {
+            Ok(form) => form,
+            Err(field) => {
+                if stage(field) > stage(furthest) {
+                    furthest = field;
+                }
+                continue;
+            }
+        };
         match keep_to(&mut form, piece, request, &fits) {
             Ok(()) => return Ok(form),
             Err(field) if stage(field) > stage(furthest) => furthest = field,
@@ -66,6 +75,38 @@ fn roll_piece(
         }
     }
     Err(Refused(furthest))
+}
+
+/// One roll of `piece`: footwear keeping to its own options (`footwear::
+/// roll_to`), or the option it couldn't keep to; anything else as usual.
+fn rolled(
+    piece: Piece,
+    rng: &mut Rng,
+    quality: Quality,
+    style: Option<Style>,
+    request: &RollRequest,
+) -> Result<ItemForm, Field> {
+    let Piece::Footwear(footwear) = piece else {
+        return Ok(piece.roll(rng, quality, style));
+    };
+    let ask = FootwearAsk {
+        build: request.build,
+        height: request.height,
+        toe: request.toe,
+        heel: request.heel,
+        fastening: request.fastening,
+        decoration: request.decoration,
+    };
+    let form =
+        crate::footwear::roll_to(rng, footwear, quality, &ask).map_err(|option| match option {
+            FootwearOption::Build => Field::Build,
+            FootwearOption::Height => Field::Height,
+            FootwearOption::Toe => Field::Toe,
+            FootwearOption::Heel => Field::Heel,
+            FootwearOption::Fastening => Field::Fastening,
+            FootwearOption::Decoration => Field::Decoration,
+        })?;
+    Ok(ItemForm::Footwear(form))
 }
 
 /// Checks a rolled piece against the request, giving it what it asks for. The first

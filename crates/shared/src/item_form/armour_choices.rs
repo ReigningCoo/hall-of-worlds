@@ -9,6 +9,7 @@ use super::fields::fields;
 use super::request::{Field, RollRequest};
 use crate::armour::torso::{Links, PlateSize, Rings, ScaleShape, Weave};
 use crate::armour::{Construction, Dye, Finish, Style};
+use crate::footwear::{Build, Decoration, Fastening, Heel, Height, Toe};
 use crate::item::{ItemKind, Quality};
 use crate::material::Material;
 use crate::rng::Seed;
@@ -83,6 +84,41 @@ pub(super) fn armour_choices(
         plate_sizes: options.values(Field::PlateSize, PlateSize::ALL, |request, size| {
             RollRequest {
                 plate_size: Some(size),
+                ..request
+            }
+        }),
+        ..footwear_choices(&options)
+    }
+}
+
+/// Footwear's own options (leatherwork plan PR 4); none for armour.
+fn footwear_choices(options: &Options) -> Choices {
+    Choices {
+        builds: options.values(Field::Build, Build::ALL, |request, build| RollRequest {
+            build: Some(build),
+            ..request
+        }),
+        heights: options.values(Field::Height, Height::ALL, |request, height| RollRequest {
+            height: Some(height),
+            ..request
+        }),
+        toes: options.values(Field::Toe, Toe::ALL, |request, toe| RollRequest {
+            toe: Some(toe),
+            ..request
+        }),
+        heels: options.values(Field::Heel, Heel::ALL, |request, heel| RollRequest {
+            heel: Some(heel),
+            ..request
+        }),
+        fastenings: options.values(Field::Fastening, Fastening::ALL, |request, fastening| {
+            RollRequest {
+                fastening: Some(fastening),
+                ..request
+            }
+        }),
+        decorations: options.values(Field::Decoration, Decoration::ALL, |request, decoration| {
+            RollRequest {
+                decoration: Some(decoration),
                 ..request
             }
         }),

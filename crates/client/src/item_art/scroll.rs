@@ -38,9 +38,11 @@ impl ScrollLook {
         match self.craft {
             // Alchemy, Woodwork and Smithing have no scrolls yet: their own angles and
             // emblems later.
-            Craft::Cooking | Craft::Alchemy | Craft::Woodwork | Craft::Smithing => {
-                (FRAC_PI_4, Emblem::ChefsHat)
-            }
+            Craft::Cooking
+            | Craft::Alchemy
+            | Craft::Woodwork
+            | Craft::Smithing
+            | Craft::Leatherwork => (FRAC_PI_4, Emblem::ChefsHat),
         }
     }
 }

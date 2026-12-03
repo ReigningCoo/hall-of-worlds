@@ -5,6 +5,7 @@ use super::Cut;
 use super::armour::Piece;
 use super::armour_choices::armour_choices;
 use super::fields::fields;
+use super::furniture_choices::furniture_choices;
 use super::gem::GemAsk;
 use super::necklace_ask::{NecklaceAsk, SETTINGS as NECKLACE_SETTINGS, necklace_metals};
 use super::request::{Field, RollRequest};
@@ -53,6 +54,13 @@ pub struct Choices {
     pub sleeves: Vec<bool>,
     pub scale_shapes: Vec<crate::armour::torso::ScaleShape>,
     pub plate_sizes: Vec<crate::armour::torso::PlateSize>,
+    /// Footwear's own options (leatherwork plan PR 4).
+    pub builds: Vec<crate::footwear::Build>,
+    pub heights: Vec<crate::footwear::Height>,
+    pub toes: Vec<crate::footwear::Toe>,
+    pub heels: Vec<crate::footwear::Heel>,
+    pub fastenings: Vec<crate::footwear::Fastening>,
+    pub decorations: Vec<crate::footwear::Decoration>,
     /// Whether it takes limits (sizes and weights, which aren't a list).
     pub limits: bool,
 }
@@ -274,27 +282,4 @@ pub(super) fn passing<T: Copy>(
     ok: impl Fn(T) -> bool,
 ) -> Vec<T> {
     values.into_iter().filter(|&value| ok(value)).collect()
-}
-
-/// A furniture item's designs, the sizes the design asked for comes in (else
-/// any of the kind's), and any tree's wood.
-fn furniture_choices(kind: ItemKind, request: &RollRequest) -> Choices {
-    use crate::furniture::{designs, sizes};
-    let designs = designs(kind);
-    let mut furniture_sizes: Vec<(u8, u8)> = match request.furniture {
-        Some(asked) if designs.contains(&asked) => sizes(asked),
-        _ => designs.iter().flat_map(|&design| sizes(design)).collect(),
-    };
-    furniture_sizes.sort();
-    furniture_sizes.dedup();
-    let mut materials: Vec<Material> = (crate::material::WOODS.iter())
-        .map(|wood| wood.material)
-        .collect();
-    materials.sort();
-    Choices {
-        furniture: designs,
-        furniture_sizes,
-        materials,
-        ..Choices::default()
-    }
 }

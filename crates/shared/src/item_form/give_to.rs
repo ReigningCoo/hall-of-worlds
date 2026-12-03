@@ -153,6 +153,13 @@ pub fn give_form_to(
                 .ok_or(Refused(Field::Material))?;
             (ItemForm::Sheath(sheath), size.unwrap_or(Size::Medium))
         }
+        // A strap or leather cord (`shared::leatherwork`) of the leather
+        // asked for, or rolled.
+        kind if kind.is_lace() => {
+            let lace = crate::leatherwork::roll_lace(&mut rng, kind, request.material)
+                .ok_or(Refused(Field::Material))?;
+            (ItemForm::Lace(lace), Size::Medium)
+        }
         // Size and wood rolled or as asked, empty or full of a water or oil.
         ItemKind::Cask => {
             let cask = crate::cask::cask_to(&mut rng, request)?;

@@ -15,8 +15,10 @@ use shared::potion::LiquidKind;
 use shared::ranged::AmmoMake;
 use shared::vessel::VesselKind;
 
+use super::footwear_value::{self, FootwearValue};
+
 /// Every option, in the order the panel shows them.
-pub const FIELDS: [Field; 23] = [
+pub const FIELDS: [Field; 29] = [
     Field::Part,
     Field::Furniture,
     Field::FurnitureSize,
@@ -28,6 +30,12 @@ pub const FIELDS: [Field; 23] = [
     Field::Material,
     Field::Finish,
     Field::Dye,
+    Field::Build,
+    Field::Height,
+    Field::Toe,
+    Field::Heel,
+    Field::Fastening,
+    Field::Decoration,
     Field::Links,
     Field::Weave,
     Field::Rings,
@@ -83,6 +91,8 @@ pub enum OptionValue {
     /// Torso scales' shape, and scales' or lamellae's size.
     ScaleShape(ScaleShape),
     PlateSize(PlateSize),
+    /// Footwear's own options (leatherwork plan PR 4).
+    Footwear(FootwearValue),
 }
 
 /// A field's dropdown's name in a form.
@@ -111,6 +121,7 @@ pub fn ui_name(field: Field) -> &'static str {
         Field::Sleeves => "sleeves",
         Field::ScaleShape => "scale_shape",
         Field::PlateSize => "plate_size",
+        field => footwear_value::ui_name(field),
     }
 }
 
@@ -140,6 +151,7 @@ pub fn any(field: Field) -> &'static str {
         Field::Sleeves => "Sleeves or not",
         Field::ScaleShape => "Any scales",
         Field::PlateSize => "Any plate size",
+        field => footwear_value::any(field),
     }
 }
 
@@ -184,6 +196,9 @@ pub fn values(field: Field, choices: &Choices) -> Vec<OptionValue> {
         Field::PlateSize => (choices.plate_sizes.iter())
             .map(|&v| V::PlateSize(v))
             .collect(),
+        field => (footwear_value::values(field, choices).into_iter())
+            .map(V::Footwear)
+            .collect(),
     }
 }
 
@@ -219,6 +234,7 @@ pub fn words(value: OptionValue) -> String {
         OptionValue::Sleeves(false) => "Sleeveless".to_owned(),
         OptionValue::ScaleShape(shape) => format!("{shape:?} scales"),
         OptionValue::PlateSize(size) => format!("{size:?} plates"),
+        OptionValue::Footwear(value) => footwear_value::words(value),
     }
 }
 
@@ -251,6 +267,7 @@ pub fn asked(request: &RollRequest, field: Field) -> Option<OptionValue> {
         Field::Sleeves => request.sleeves.map(V::Sleeves),
         Field::ScaleShape => request.scale_shape.map(V::ScaleShape),
         Field::PlateSize => request.plate_size.map(V::PlateSize),
+        field => footwear_value::asked(request, field).map(V::Footwear),
     }
 }
 

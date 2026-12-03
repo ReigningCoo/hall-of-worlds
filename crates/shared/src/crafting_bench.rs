@@ -21,12 +21,17 @@
 //!
 //! The Tannery (leatherwork plan PR 3) is a wooden bench 1 × 3 with only its
 //! own Vat, where hides are tanned (`tannery.rs`, `shared::tanning`).
+//!
+//! The Leatherworker's Bench (leatherwork plan PR 4) is a wooden bench 1 × 2
+//! holding the Round Knife, Awl, Last and Stamps (`leather_bench.rs`,
+//! `shared::leatherwork`).
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod craft;
 mod faced;
 mod forge;
 mod hearth;
+mod leather_bench;
 mod place;
 mod spot;
 mod starting;
@@ -40,6 +45,9 @@ pub use forge::{FORGE_TOOLS, forge_percent, town_forge, town_forge_tools};
 pub use hearth::{
     ASH_HEAT_SECONDS, always_lit, hearth_ash, hearth_faced, hearth_percent, hearth_weights,
     town_hearth, town_tools,
+};
+pub use leather_bench::{
+    LEATHER_BENCH_TOOLS, leather_bench_percent, town_leather_bench, town_leather_bench_tools,
 };
 pub use place::{bench_percent, crafts_on_level, place_benches};
 pub use starting::{new_tool, starting_tools};

@@ -248,5 +248,5 @@ fn parchment_is_leather_stock_and_its_goods_are_sold() {
     assert_eq!(Craft::Tannery.length(), 3);
     assert!(Craft::Tannery.tools().is_empty());
     assert!(!Craft::Tannery.is_fired());
-    assert_eq!(Craft::ALL.last(), Some(&Craft::Tannery));
+    assert!(Craft::ALL.contains(&Craft::Tannery));
 }

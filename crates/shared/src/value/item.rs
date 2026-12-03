@@ -116,6 +116,7 @@ fn material(item: &Item) -> Option<Material> {
         ItemForm::Furniture(furniture) => furniture.wood,
         ItemForm::Part(part) => part.metal(),
         ItemForm::Sheath(sheath) => sheath.leather,
+        ItemForm::Lace(lace) => lace.leather,
         _ => return None,
     })
 }

@@ -39,7 +39,9 @@ impl RecipeForm {
                 Some(def) => format!("Recipe for {}", def.name),
                 None => "Recipe".to_owned(),
             },
-            Craft::Alchemy | Craft::Woodwork | Craft::Smithing => "Recipe".to_owned(),
+            Craft::Alchemy | Craft::Woodwork | Craft::Smithing | Craft::Leatherwork => {
+                "Recipe".to_owned()
+            }
         }
     }
 
@@ -47,7 +49,7 @@ impl RecipeForm {
     pub fn is_known(&self) -> bool {
         match self.craft {
             Craft::Cooking => dish_recipe(&self.dish).is_some(),
-            Craft::Alchemy | Craft::Woodwork | Craft::Smithing => false,
+            Craft::Alchemy | Craft::Woodwork | Craft::Smithing | Craft::Leatherwork => false,
         }
     }
 

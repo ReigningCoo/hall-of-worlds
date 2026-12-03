@@ -203,7 +203,9 @@ impl ItemKind {
             | Self::BoltHeads
             | Self::CaskHoops
             | Self::CrossbowProd
-            | Self::Fittings => Materials,
+            | Self::Fittings
+            | Self::Strap
+            | Self::LeatherCord => Materials,
 
             Self::Lantern
             | Self::BeltHook
@@ -225,6 +227,10 @@ impl ItemKind {
             | Self::Froe
             | Self::Drawknife
             | Self::Chisel
+            | Self::RoundKnife
+            | Self::Awl
+            | Self::Last
+            | Self::Stamps
             | Self::Anvil
             | Self::SmallAnvil
             | Self::SlackTub

@@ -19,11 +19,13 @@ const HATCHET: &str = "Hatchet";
 /// a Mortar and Pestle; a tower a Retort too; a castle besides half the time
 /// an Alembic, and a quarter of the time each a Cupel, Filter and Pelican;
 /// a Hearth or Range a Pan and Cauldron and perhaps more kitchen tools; a
-/// Forge an Anvil and Slack Tub and mostly a Grindstone.
+/// Forge an Anvil and Slack Tub and mostly a Grindstone; a Leatherworker's
+/// Bench a Round Knife and Awl and perhaps a Last and Stamps.
 fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
-        Alembic, Anvil, Bowl, Cauldron, Chisel, Cupel, Drawknife, Filter, Froe, Grindstone, Hammer,
-        Knife, MortarAndPestle, Pan, Pelican, Retort, Saw, Sieve, SlackTub,
+        Alembic, Anvil, Awl, Bowl, Cauldron, Chisel, Cupel, Drawknife, Filter, Froe, Grindstone,
+        Hammer, Knife, Last, MortarAndPestle, Pan, Pelican, Retort, RoundKnife, Saw, Sieve,
+        SlackTub, Stamps,
     };
     match (craft, kind) {
         (Craft::Alchemy, PoiKind::StoneTower) => &[(MortarAndPestle, 100), (Retort, 100)],
@@ -41,6 +43,9 @@ fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
         // A Forge: an anvil and a slack tub always, a grindstone mostly
         // (Claude's first guesses).
         (Craft::Forge, _) => &[(Anvil, 100), (SlackTub, 100), (Grindstone, 75)],
+        // A Leatherworker's Bench: a round knife and an awl always, a last
+        // and stamps sometimes (Claude's first guesses).
+        (Craft::LeatherBench, _) => &[(RoundKnife, 100), (Awl, 100), (Last, 50), (Stamps, 30)],
         // A Workbench: a saw and a mallet always, the rest more often in
         // castles (Claude's first guesses). Never an axe: players bring
         // their own.
