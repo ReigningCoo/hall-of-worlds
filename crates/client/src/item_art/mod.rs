@@ -28,6 +28,7 @@ mod herb;
 mod herb_pouch;
 mod key;
 mod keyring;
+mod lace;
 mod log;
 mod looks;
 mod model;
@@ -74,6 +75,7 @@ pub use fruit::{FRUIT_VARIANTS, FruitItemLook};
 pub use fungus::{FungusItemLook, fungus_one};
 pub use herb::HerbLook;
 pub use key::KeyLook;
+pub use lace::LaceLook;
 pub use log::{GROUND_DETAIL, LOG_LENGTH, LOG_RADIUS, LogMesh, log_mesh};
 pub use looks::{
     ArmsLook, BladeLook, FeetLook, HandsLook, HeadLook, LegsLook, NeckLook, SetLook, ShouldersLook,

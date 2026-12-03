@@ -1,6 +1,6 @@
 # shared: leatherwork
 
-Leatherwork's goods (leatherwork plan PR 4, owner 2026-12-01; plan `C:/Users/rycoc/.claude/plans/leatherwork-code.md`): one row of steps, as Woodwork's, at a Leatherworker's Bench (`crafting_bench::Craft::LeatherBench`) or with carried tools, each with one of four tools, each tool with its own sub-skill under `crafting/leatherwork`. On the crafting rules (`shared::craft`): whatever is mainly leather is made from leather stock (`shared::stock`, tanned by `shared::tanning`), sewn with thread or sinew, with Smithing's buckles and rivets (`shared::part`), hardened in hot water on the Last, and finished with oil or a potion. Its parts, straps and leather cords, are for Smithing's plate and Jewellery's necklaces. Drafts are its Templates (`recipe::Craft::Leatherwork`). The order the server runs, tanning included, is PR 5's; the panel is PR 6.
+Leatherwork's goods (leatherwork plan PR 4, owner 2026-12-01; plan `C:/Users/rycoc/.claude/plans/leatherwork-code.md`): one row of steps, as Woodwork's, at a Leatherworker's Bench (`crafting_bench::Craft::LeatherBench`) or with carried tools, each with one of four tools, each tool with its own sub-skill under `crafting/leatherwork`. On the crafting rules (`shared::craft`): whatever is mainly leather is made from leather stock (`shared::stock`, tanned by `shared::tanning`), sewn with thread or sinew, with Smithing's buckles and rivets (`shared::part`), hardened in hot water on the Last, and finished with oil or a potion. Its parts, straps and leather cords, are for Smithing's plate and Jewellery's necklaces. Drafts are its Templates (`recipe::Craft::Leatherwork`). The order the server runs, tanning included, is PR 5's; the panel is PR 6's (`client: leatherwork`).
 
 ## Files
 
@@ -35,7 +35,7 @@ Leatherwork's goods (leatherwork plan PR 4, owner 2026-12-01; plan `C:/Users/ryc
 
 ## Used by
 
-- `item` (`leather_def.rs`: the tools' and laces' rows), `item_form` (`ItemForm::Lace`, `give_form_to`, `fields`), `value` (a lace's leather), `crafting_bench` (`Craft::LeatherBench`'s tools), `shop` (leatherworkers sell the tools, cords and straps), `smithing` (plate's Fit takes Strap parts, PR 5), `protocol` (the order, `VatAsk`), the server (`connections/leatherwork.rs`). The panel (PR 6) later.
+- `item` (`leather_def.rs`: the tools' and laces' rows), `item_form` (`ItemForm::Lace`, `give_form_to`, `fields`), `value` (a lace's leather), `crafting_bench` (`Craft::LeatherBench`'s tools), `shop` (leatherworkers sell the tools, cords and straps), `smithing` (plate's Fit takes Strap parts, PR 5), `protocol` (the order, `VatAsk`), the server (`connections/leatherwork.rs`). The panel (PR 6, `client: leatherwork`).
 
 ## Notes
 
@@ -43,4 +43,4 @@ Leatherwork's goods (leatherwork plan PR 4, owner 2026-12-01; plan `C:/Users/ryc
 - Brigandines' plates here are hardened leather: metal plates would need a smith's plate part, which doesn't exist yet. Smithing's Fit takes plate's straps as Strap parts since PR 5 (`smithing::strap_use`'s `straps`).
 - Claude's choices in PR 5 for the owner to check: every input carried (no leather lying in reach); a sinew taken whole for its thread; the times; Leatherwork given to everyone for now, as Woodwork and Smithing.
 - Hoods and bolas aren't made: no hood takes leather, and bolas aren't of it.
-- Tools and laces have no pictures of their own yet (PR 6, models).
+- Tools and laces are drawn by `client: item_art` (`tool/leatherwork.rs`, `lace.rs`, PR 6); the benches by `dungeon_map` (`furniture/leather_bench.rs`, `tannery.rs`).

@@ -161,6 +161,8 @@ pub enum Look {
     Furniture(shared::furniture::FurnitureForm),
     /// A smith's part, by what it is, its metal and quality (`part.rs`).
     Part(super::PartLook),
+    /// A strap, leather cord or thong, by its leather (`lace.rs`).
+    Lace(super::LaceLook),
     /// A sheath, scabbard or frog (`sheath.rs`), and hung at a hip.
     Sheath(super::SheathLook),
     /// A smith's blank, by which it is, its metal and cells (`blank.rs`).

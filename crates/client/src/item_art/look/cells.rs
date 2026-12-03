@@ -31,6 +31,7 @@ impl Look {
             Self::Cask(cask) => super::super::cask::cells(*cask),
             Self::Furniture(form) => super::super::furniture::cells(form),
             Self::Part(part) => part.cells,
+            Self::Lace(_) => (1, 1),
             Self::Sheath(sheath) => sheath.cells,
             Self::Blank(blank) => blank.cells,
             Self::Log(_) => (8, 3),

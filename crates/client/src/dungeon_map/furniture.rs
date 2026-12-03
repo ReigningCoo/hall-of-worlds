@@ -33,11 +33,13 @@ mod forge;
 mod frame;
 mod games_table;
 mod hearth;
+mod leather_bench;
 mod part;
 mod seats;
 mod settle;
 mod stone_tables;
 mod tables;
+mod tannery;
 mod wooden_tables;
 mod workbench;
 

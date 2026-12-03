@@ -1,6 +1,6 @@
 # shared: tanning
 
-Tanning (leatherwork plan PR 3, owner 2026-12-01: shortened to one step and a wait): an unrotted hide goes into a Tannery's Vat (`crafting_bench::Craft::Tannery`, its own, as a hearth's Oven) with what goes in with it, and after a wait on world time comes out as leather stock (`shared::stock`) whose tannage is decided by what went in. The server keeps soaking hides in each Tannery's Vat and runs them on world time (PR 5, `connections/leatherwork.rs`); the panel is PR 6. The Leatherworker's Bench and its goods are PR 4. Plan: `C:/Users/rycoc/.claude/plans/leatherwork-code.md`.
+Tanning (leatherwork plan PR 3, owner 2026-12-01: shortened to one step and a wait): an unrotted hide goes into a Tannery's Vat (`crafting_bench::Craft::Tannery`, its own, as a hearth's Oven) with what goes in with it, and after a wait on world time comes out as leather stock (`shared::stock`) whose tannage is decided by what went in. The server keeps soaking hides in each Tannery's Vat and runs them on world time (PR 5, `connections/leatherwork.rs`); the panel is PR 6's (`client: leatherwork`). The Leatherworker's Bench and its goods are PR 4. Plan: `C:/Users/rycoc/.claude/plans/leatherwork-code.md`.
 
 ## Files
 
@@ -30,7 +30,7 @@ Tanning (leatherwork plan PR 3, owner 2026-12-01: shortened to one step and a wa
 
 ## Used by
 
-- `item` (`tanning_def.rs`: Tanbark and Alum rows), `value` (`raw.rs`), `shop` (leatherworkers sell Tanbark and Alum); client `item_art` (`tanning.rs`). `leatherwork` (the order checks a tanning, PR 5), `crafting_bench` (`BenchTools::vat`), `protocol` (`BenchNews::Vat`, `Leathered`), the server (`connections/leatherwork/`). The panel later (PR 6).
+- `item` (`tanning_def.rs`: Tanbark and Alum rows), `value` (`raw.rs`), `shop` (leatherworkers sell Tanbark and Alum); client `item_art` (`tanning.rs`). `leatherwork` (the order checks a tanning, PR 5), `crafting_bench` (`BenchTools::vat`), `protocol` (`BenchNews::Vat`, `Leathered`), the server (`connections/leatherwork/`). The panel (PR 6, `client: leatherwork`: the Vat as a step, its hides listed).
 
 ## Notes
 

@@ -48,7 +48,11 @@ pub fn look_of(item: &Item) -> Option<Look> {
         | ItemKind::Files
         | ItemKind::Vise
         | ItemKind::SmithsCrucible
-        | ItemKind::Moulds) => {
+        | ItemKind::Moulds
+        | ItemKind::RoundKnife
+        | ItemKind::Awl
+        | ItemKind::Last
+        | ItemKind::Stamps) => {
             return Some(Look::Tool(kind));
         }
         kind if super::ranged::is_gear(kind) => return Some(Look::Gear(kind)),
@@ -96,6 +100,9 @@ pub fn look_of(item: &Item) -> Option<Look> {
     }
     if let Some(ItemForm::Sheath(form)) = &item.form {
         return Some(Look::Sheath(super::SheathLook::new(*form, item.quality)));
+    }
+    if let Some(lace) = super::LaceLook::of(item) {
+        return Some(Look::Lace(lace));
     }
     if let Some(part) = super::PartLook::of(item) {
         return Some(Look::Part(part));
