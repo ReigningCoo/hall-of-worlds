@@ -4,6 +4,7 @@
 mod armour;
 mod bag;
 mod blade;
+mod blank;
 mod body;
 mod bottle;
 mod cask;
@@ -53,6 +54,7 @@ mod yeast;
 use bevy::prelude::*;
 use bevy::render::{ExtractSchedule, Render, RenderApp, RenderSystems};
 
+pub use blank::BlankLook;
 pub use blunt::BluntLook;
 pub use bottle::{
     BottleLook, Glass as BottleGlass, LiquidLook, Shape as BottleShape, Stopper as BottleStopper,

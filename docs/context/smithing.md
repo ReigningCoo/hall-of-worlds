@@ -1,6 +1,6 @@
 # Smithing: plan
 
-The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan, built on the Crafting foundations (`shared::stock` ingots by weight; `shared::craft` blanks, drafts, options by tool step, quench and quality; the drafts tab in `craft_panel`) and fitted to the Woodwork and Leatherwork plans. Research: `research-smithing.md`. Built so far: PR 1 (`shared: smithing`, `crafting_bench`'s Forge, the tool items, the Cupel), PR 2 (the rules in `shared: smithing`), PR 3 (the server's Smith ability), PR 4 (`client: smithing`, the panel), PR 5 (`shared: part`, the part items), PR 6 (tools and hardware: `shared: smithing`'s `Hardware`), PR 7 (weapons: `shared: smithing`'s `hilt.rs`, `made_whole`, `Item::pattern`), PR 8 (plate: `shared: smithing`'s `strap.rs`), PR 9 (mail, scale and lamellar: `shared: smithing`'s `fitting.rs`, torso parts in `RollRequest`).
+The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan, built on the Crafting foundations (`shared::stock` ingots by weight; `shared::craft` blanks, drafts, options by tool step, quench and quality; the drafts tab in `craft_panel`) and fitted to the Woodwork and Leatherwork plans. Research: `research-smithing.md`. Built so far: PR 1 (`shared: smithing`, `crafting_bench`'s Forge, the tool items, the Cupel), PR 2 (the rules in `shared: smithing`), PR 3 (the server's Smith ability), PR 4 (`client: smithing`, the panel), PR 5 (`shared: part`, the part items), PR 6 (tools and hardware: `shared: smithing`'s `Hardware`), PR 7 (weapons: `shared: smithing`'s `hilt.rs`, `made_whole`, `Item::pattern`), PR 8 (plate: `shared: smithing`'s `strap.rs`), PR 9 (mail, scale and lamellar: `shared: smithing`'s `fitting.rs`, torso parts in `RollRequest`), PR 10 (models: `client: item_art`'s `tool/smithing*` and `blank.rs`, `dungeon_map`'s `furniture/forge.rs`).
 
 ## Owner's decisions
 
@@ -70,6 +70,12 @@ The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan,
 - Scale and lamellar from scales (ingot → Forge → Swage, the swage block deciding a torso's scale shape and plate size): scales backed with leather or cloth and riveted at Fit (owner), the backing shown on the coat (a Classical coat only on cloth); lamellae laced with leather (Claude's). All by the piece's weight, as plate's straps (`Fitting`). Protocol 213.
 - Brigandines stay Leatherwork's.
 
+## Built in PR 10
+
+- The Forge's own model (`dungeon_map`'s `furniture/forge.rs`): a raised stone hearth with coals, a hood and chimney, bellows on an oak stand; its second cell the working floor, the Anvil on an oak stump, the Grindstone and Slack Tub standing beside; a lit one's fire on the coals. Furniture parts may now be of another material than their piece's.
+- Every tool's picture (`item_art`'s `tool/smithing*`), the Forge's three standing on it; the Smithing panel draws each step as its tool's picture (Weld and fold keeps its icon, as it uses the Anvil too).
+- Blanks' pictures (`item_art`'s `blank.rs`) by blank and metal; parts already had theirs (PR 5). Item Pictures' Smithing page.
+
 ## Rules from the research (for PR 2)
 
 Wrought iron can't be hardened by quenching; steel hardens and must be tempered; copper, bronze and brass harden only by cold hammering (work hardening) and crack when worked too far without annealing; quench liquids fastest to slowest brine, water, oil (foundations: a potion gives a weak lasting bonus); up to a third of quenches fail at low skill; folding evens carbon and removes voids, past about 20 folds no more gain; copper alloys forge weld poorly; the anvil's quality counts (rebound). Waste (first guesses): forging 3% a step, each fold 2% more, grinding 10% of a blade, raising, swaging, drawing and fitting 0%, casting 2% (sprues back as a smaller piece). Times about 20 to 90 s a step by grams, mail much longer. No temperature mini-game: the lit forge is the heat; the skills stand for judging colour.
@@ -91,7 +97,7 @@ Blade: ingot (or pattern-welded ingot) → Forge → Swage → blade blank; blad
 | 7 | Weapons: blades through both processes with hilting, and blunt heads finished (re-check against Blunt weapons) (built) | 6 | in order |
 | 8 | Plate armour, taking Leatherwork's Straps (built; leather stock until Straps exist) | 7 | in order |
 | 9 | Mail, scale and lamellar (built) | 8 | in order |
-| 10 | Models and pictures: forge, anvils, tools, blanks, parts | 1 | independent |
+| 10 | Models and pictures: forge, anvils, tools, blanks, parts (built) | 1 | independent |
 | 11 | Players' Smithing wiki page | 9 | last |
 
 Blunt weapons and Shields add head and boss grids: PRs 5 and 7 re-check against them.

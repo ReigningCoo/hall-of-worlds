@@ -35,7 +35,20 @@ pub fn look_of(item: &Item) -> Option<Look> {
         | ItemKind::Saw
         | ItemKind::Froe
         | ItemKind::Drawknife
-        | ItemKind::Chisel) => {
+        | ItemKind::Chisel
+        | ItemKind::Anvil
+        | ItemKind::SmallAnvil
+        | ItemKind::SlackTub
+        | ItemKind::Grindstone
+        | ItemKind::Tongs
+        | ItemKind::SwageBlock
+        | ItemKind::Stakes
+        | ItemKind::DrawPlate
+        | ItemKind::MailPliers
+        | ItemKind::Files
+        | ItemKind::Vise
+        | ItemKind::SmithsCrucible
+        | ItemKind::Moulds) => {
             return Some(Look::Tool(kind));
         }
         kind if super::ranged::is_gear(kind) => return Some(Look::Gear(kind)),
@@ -78,6 +91,9 @@ pub fn look_of(item: &Item) -> Option<Look> {
     }
     if let Some(part) = super::PartLook::of(item) {
         return Some(Look::Part(part));
+    }
+    if let Some(blank) = super::BlankLook::of(item) {
+        return Some(Look::Blank(blank));
     }
     if let Some(ItemForm::Furniture(form)) = &item.form {
         return Some(Look::Furniture(*form));

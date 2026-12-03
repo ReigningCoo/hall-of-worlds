@@ -7,7 +7,8 @@
 //! level on sloping ground, their legs reaching down to it. Black outlines.
 //! Seats facing a table reach a little under its edge. Crafting benches are
 //! a table with a shelf over its back (`crafting_bench.rs`); hearths a stone
-//! stove with a hood, and a counter (`hearth.rs`). Cask racks are rails,
+//! stove with a hood, and a counter (`hearth.rs`); the Forge a raised hearth
+//! with bellows, its working floor beside it (`forge.rs`). Cask racks are rails,
 //! saddles or a stand under their casks (`cask_rack.rs`). Wine racks are a
 //! diamond lattice against a wall, spirit racks three steps standing on the
 //! table under them (`bottle_rack.rs`). Bar counters are a top over a front
@@ -28,6 +29,7 @@ mod colour;
 mod crafting_bench;
 mod draw;
 mod fireplace;
+mod forge;
 mod frame;
 mod games_table;
 mod hearth;

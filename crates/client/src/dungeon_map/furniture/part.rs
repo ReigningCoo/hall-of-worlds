@@ -1,6 +1,7 @@
 //! One board, leg or block of a piece of furniture, in the piece's own frame.
 
 use bevy::prelude::*;
+use shared::furniture::Material;
 
 /// Which way a part's grain runs (wood), or its layers lie flat (stone:
 /// `Up`, so bands run level round its sides).
@@ -27,6 +28,9 @@ pub(super) struct Part {
     pub(super) shade: f32,
     /// Its picture turned round, so boards side by side don't match.
     pub(super) flipped: bool,
+    /// What it is made of when not the piece's own material: a stone
+    /// Forge's wooden stump and bellows (smithing plan PR 10).
+    pub(super) material: Option<Material>,
 }
 
 impl Part {
@@ -39,6 +43,15 @@ impl Part {
             lean: Vec2::ZERO,
             shade: 1.0,
             flipped: false,
+            material: None,
+        }
+    }
+
+    /// The same, made of `material` rather than the piece's own.
+    pub(super) fn made_of(self, material: Material) -> Self {
+        Self {
+            material: Some(material),
+            ..self
         }
     }
 

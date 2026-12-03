@@ -58,10 +58,7 @@ pub(super) fn draw_parts(
         },
         tint: colour::of(piece.material),
         tile,
-        end_tile: match piece.material {
-            Material::Wood(_) => atlas::END_GRAIN,
-            Material::Stone(_) => tile,
-        },
+        end_tile: end_tile_of(piece.material),
         level: piece
             .cells()
             .map(|(cx, cy)| scene.ground(cx, cy))
@@ -84,6 +81,7 @@ pub(super) fn draw_parts(
             grain,
             shade: part.shade,
             flipped: part.flipped,
+            material: part.material,
         };
         if lean != Vec3::ZERO {
             // Whole, by the piece's cell nearest its middle.
@@ -116,6 +114,16 @@ struct WorldPart {
     grain: usize,
     shade: f32,
     flipped: bool,
+    /// Its own material, if not the piece's.
+    material: Option<Material>,
+}
+
+/// The picture a material's ends show: a wood's growth rings, a stone's own.
+fn end_tile_of(material: Material) -> usize {
+    match material {
+        Material::Wood(_) => atlas::END_GRAIN,
+        Material::Stone(_) => atlas::tile(material),
+    }
 }
 
 fn axis_of(direction: Vec3) -> usize {
@@ -177,12 +185,16 @@ impl Drawing<'_> {
             normal
         };
         // Grain runs down the picture; across it, a wood's end shows.
+        let (side_tile, end_tile) = match part.material {
+            Some(material) => (atlas::tile(material), end_tile_of(material)),
+            None => (self.tile, self.end_tile),
+        };
         let (tile, u_axis, v_axis) = if part.grain == p {
-            (self.tile, q, p)
+            (side_tile, q, p)
         } else if part.grain == q {
-            (self.tile, p, q)
+            (side_tile, p, q)
         } else {
-            (self.end_tile, p, q)
+            (end_tile, p, q)
         };
         let along = |c: Vec3, k: usize| (c[k] - self.cell_low[k]) / CELL_SIZE;
         let uvs = flat.map(|c| {
@@ -199,7 +211,8 @@ impl Drawing<'_> {
                 2 => NORTH_SOUTH_SHADE,
                 _ => 1.0,
             };
-        let colours = corners.map(|c| self.colour(c, shade));
+        let tint = part.material.map_or(self.tint, colour::of);
+        let colours = corners.map(|c| self.colour(c, shade, tint));
         let level = |c: Vec3| self.levelled(c);
         layers.builder(self.layer, Surface::Furniture).free(
             corners.map(level),
@@ -213,14 +226,14 @@ impl Drawing<'_> {
 
     /// The colour at a point: lit where it stands, or memory's shade (over its
     /// sepia picture) when remembered.
-    fn colour(&self, at: Vec3, shade: f32) -> Vec3 {
+    fn colour(&self, at: Vec3, shade: f32, tint: Vec3) -> Vec3 {
         if self.layer == Layer::Memory {
             return Vec3::splat(MEMORY_SHADE * shade);
         }
         let Scene { level, light, .. } = *self.scene;
         let (x, y) = self.cell;
         let here = corner_light(level, light, at).unwrap_or(light.at(x, y));
-        with_ambient(here) * self.tint * shade
+        with_ambient(here) * tint * shade
     }
 
     /// A point raised so that, once draped over the ground, everything above

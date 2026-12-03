@@ -156,6 +156,8 @@ pub enum Look {
     Furniture(shared::furniture::FurnitureForm),
     /// A smith's part, by what it is, its metal and quality (`part.rs`).
     Part(super::PartLook),
+    /// A smith's blank, by which it is, its metal and cells (`blank.rs`).
+    Blank(super::BlankLook),
     /// A log, by its wood (`log.rs`).
     Log(Material),
     /// Kindling, by its wood (`log.rs`).
@@ -250,6 +252,7 @@ impl Look {
             Self::Cask(cask) => super::cask::cells(*cask),
             Self::Furniture(form) => super::furniture::cells(form),
             Self::Part(part) => part.cells,
+            Self::Blank(blank) => blank.cells,
             Self::Log(_) => (8, 3),
             Self::Kindling(_) => (2, 1),
             Self::Vessel(vessel) => super::vessel::cells(*vessel),

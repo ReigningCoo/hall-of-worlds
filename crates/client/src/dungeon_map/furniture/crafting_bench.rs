@@ -2,7 +2,7 @@
 //! a joined table with a second layer raised over its rear third, the side
 //! by the wall behind it, and where each of its tools stands: tall ones on
 //! that shelf, the rest on the table in front of it. Hearths are drawn by
-//! `hearth.rs`, the Workbench by `workbench.rs`.
+//! `hearth.rs`, the Workbench by `workbench.rs`, the Forge by `forge.rs`.
 
 use bevy::prelude::*;
 use shared::crafting_bench::Craft;
@@ -31,6 +31,9 @@ pub(super) fn parts(piece: &Piece) -> Option<Vec<Part>> {
     let Furniture::CraftingBench { craft } = piece.furniture else {
         return None;
     };
+    if craft == Craft::Forge {
+        return Some(super::forge::parts(piece));
+    }
     if craft.is_fired() {
         return super::hearth::parts(piece);
     }
@@ -92,6 +95,15 @@ pub(super) fn shelf_band(piece: &Piece, depth: f32) -> (f32, f32) {
 /// room it has across the ground, or `None` for a kind it never shows.
 pub(in crate::dungeon_map) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
     if let Some((local, room)) = super::hearth::tool_place(piece, kind) {
+        return Some((Frame::of(piece).place(local), room));
+    }
+    if matches!(
+        piece.furniture,
+        Furniture::CraftingBench {
+            craft: Craft::Forge
+        }
+    ) {
+        let (local, room) = super::forge::tool_place(piece, kind)?;
         return Some((Frame::of(piece).place(local), room));
     }
     if matches!(
