@@ -36,6 +36,7 @@ fn made(wood: Material, work_piece: u64) -> (Item, u32) {
         draft: &draft,
         steps: &row,
         parts: &parts,
+        metal: &[],
         finish: None,
         toast: Toast::Untoasted,
         place: Place {

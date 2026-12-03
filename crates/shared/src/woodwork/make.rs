@@ -5,7 +5,8 @@
 //! offcuts back as kindling.
 
 use super::{
-    MakeRefused, Making, Product, blunt_in_wood, offcuts, request_for, shield_in_wood, wood_of,
+    MakeRefused, Making, Product, blunt_in_wood, fit_metal, fitted_draft, material_for,
+    metal_grams, offcuts, request_for, shield_in_wood, wood_of,
 };
 use crate::cask::Toast;
 use crate::craft::{
@@ -25,18 +26,20 @@ pub const WASTE_PERCENT: u32 = 25;
 /// tools decided, with a wooden head (`request_for`).
 fn finishing_draft(making: &Making, product: &Product) -> Draft {
     let request = request_for(making.draft, product, &making.tools());
-    Draft {
+    let draft = Draft {
         request,
         ..*making.draft
-    }
+    };
+    fitted_draft(draft, making.metal)
 }
 
 /// What the product of `making` would weigh in `wood`, all of a batch,
 /// rolled from `seed` as finishing would.
-fn product_grams(draft: &Draft, product: &Product, wood: Material, seed: Seed) -> Option<u32> {
+fn product_grams(making: &Making, product: &Product, wood: Material, seed: Seed) -> Option<u32> {
+    let draft = &finishing_draft(making, product);
     let mut request = draft.request;
     if fields(draft.kind).contains(&Field::Material) {
-        request.material = Some(product.made_of(wood));
+        request.material = Some(material_for(product, wood, making.metal));
     }
     let order = ItemOrder {
         size: draft.size,
@@ -53,12 +56,13 @@ fn product_grams(draft: &Draft, product: &Product, wood: Material, seed: Seed) -
         &mut ids,
     );
     let mut item = item.ok()?;
-    in_wood(&mut item, wood, seed);
+    in_wood(&mut item, wood, seed, making.metal);
     Some(item.own_weight() * product.batch)
 }
 
-/// What each part gives (the product's weight shared out, its waste on
-/// top), checked against what each holds. The weight is that of the usual
+/// What each part gives (the product's weight less its metal parts' shared
+/// out, a tenth of it at least, its waste on top), checked against what
+/// each holds. The weight is that of the usual
 /// make (`finish_seed` of `work_piece`, the id the work piece will have).
 pub fn part_uses(
     making: &Making,
@@ -66,10 +70,10 @@ pub fn part_uses(
     work_piece: Id,
 ) -> Result<Vec<MaterialUse>, MakeRefused> {
     let wood = making.parts.first().and_then(|part| wood_of(part));
-    let draft = finishing_draft(making, product);
     let grams = wood
-        .and_then(|wood| product_grams(&draft, product, wood, finish_seed(work_piece)))
+        .and_then(|wood| product_grams(making, product, wood, finish_seed(work_piece)))
         .ok_or(MakeRefused::NotMade)?;
+    let grams = (grams.saturating_sub(metal_grams(product, making.metal))).max(grams / 10);
     let share = grams.div_ceil(making.parts.len().max(1) as u32);
     let uses: Vec<MaterialUse> = (making.parts.iter())
         .map(|_| MaterialUse {
@@ -111,9 +115,10 @@ pub fn make(
         .and_then(|part| wood_of(part))
         .ok_or(FinishRefused::NotWorkPiece)?;
     let taken: u32 = uses.iter().map(|used| used.taken()).sum();
+    let draft = finishing_draft(making, product);
     let form = WorkForm {
-        becomes: product.kind,
-        material: product.made_of(wood),
+        becomes: draft.kind,
+        material: material_for(product, wood, making.metal),
         grams: taken,
         materials: quality,
         history,
@@ -121,9 +126,8 @@ pub fn make(
         construction: None,
     };
     let piece = new_work_piece(form, quality, work_piece, made_at);
-    let draft = finishing_draft(making, product);
     let mut item = finish(&piece, &draft, quality, wearer, new_id(), made_at, new_id)?;
-    in_wood(&mut item, wood, finish_seed(work_piece));
+    in_wood(&mut item, wood, finish_seed(work_piece), making.metal);
     if product.batch > 1 && item.is_counted() {
         item.count = product.batch;
     }
@@ -137,10 +141,12 @@ pub fn make(
 }
 
 /// A blunt weapon or shield made wholly of `wood` (rolled from `seed`, the
-/// finishing seed).
-fn in_wood(item: &mut Item, wood: Material, seed: Seed) {
+/// finishing seed), then its metal parts fitted (a hafted weapon's whole
+/// form is its head's).
+fn in_wood(item: &mut Item, wood: Material, seed: Seed, metal: &[&Item]) {
     blunt_in_wood(item, wood);
     shield_in_wood(item, wood, seed);
+    fit_metal(item, wood, metal);
 }
 
 /// A cask's inside toasted as asked.

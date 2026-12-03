@@ -45,6 +45,8 @@ pub struct MakeChecked {
     pub steps: Vec<WoodStep>,
     /// The parts as carried now, in order.
     pub parts: Vec<Item>,
+    /// The metal parts as carried now, in order.
+    pub metal: Vec<Item>,
     /// The finish and the bottle it comes from.
     pub finish: Option<(Quench, Id)>,
     pub toast: Toast,
@@ -57,10 +59,12 @@ impl MakeChecked {
     /// The making, for the rules.
     pub fn with_making<R>(&self, f: impl FnOnce(&Making) -> R) -> R {
         let parts: Vec<&Item> = self.parts.iter().collect();
+        let metal: Vec<&Item> = self.metal.iter().collect();
         f(&Making {
             draft: &self.draft,
             steps: &self.steps,
             parts: &parts,
+            metal: &metal,
             finish: self.finish.as_ref().map(|(quench, _)| quench.clone()),
             toast: self.toast,
             place: self.place,
@@ -114,6 +118,7 @@ impl Inventory {
             super::Work::Make {
                 draft,
                 parts,
+                metal,
                 finish,
                 toast,
             } => {
@@ -127,6 +132,14 @@ impl Inventory {
                     }
                     held.push(part.clone());
                 }
+                let mut fitted: Vec<Item> = Vec::new();
+                for (at, &id) in metal.iter().enumerate() {
+                    let part = self.carried_piece(id).ok_or(WoodRefused::NotCarried)?;
+                    if metal[..at].contains(&id) || parts.contains(&id) {
+                        return Err(WoodRefused::NotCarried);
+                    }
+                    fitted.push(part.clone());
+                }
                 let finish = match finish {
                     None => None,
                     Some(id) => {
@@ -135,10 +148,12 @@ impl Inventory {
                     }
                 };
                 let refs: Vec<&Item> = held.iter().collect();
+                let metal_refs: Vec<&Item> = fitted.iter().collect();
                 let making = Making {
                     draft,
                     steps: &steps,
                     parts: &refs,
+                    metal: &metal_refs,
                     finish: finish.as_ref().map(|(quench, _)| quench.clone()),
                     toast: *toast,
                     place: shop.place(),
@@ -152,6 +167,7 @@ impl Inventory {
                     draft: *draft,
                     steps,
                     parts: held,
+                    metal: fitted,
                     finish,
                     toast: *toast,
                     place: shop.place(),

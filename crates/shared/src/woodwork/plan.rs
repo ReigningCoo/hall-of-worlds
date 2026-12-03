@@ -19,6 +19,9 @@ pub const GREEN_STEPS: i32 = -1;
 /// Quality steps for points hardened at a fire.
 pub const HARDENED_STEPS: i32 = 1;
 
+/// Quality steps for a lock, hinges or corner plates fitted (PR 10).
+pub const FITTED_STEPS: i32 = 1;
+
 /// The best quality away from a Workbench (owner).
 pub const AWAY_BEST: Quality = Quality::Rare;
 
@@ -33,6 +36,9 @@ pub fn wood_steps(making: &Making, product: &Product) -> i32 {
     }
     if product.hardens() && making.at_fire_with_mallet() {
         steps += HARDENED_STEPS;
+    }
+    if (making.metal.iter()).any(|item| super::Fit::of(item).is_some_and(super::Fit::betters)) {
+        steps += FITTED_STEPS;
     }
     steps
 }
@@ -63,7 +69,7 @@ pub fn plan_making(making: &Making, product: &Product, skills: &Skills) -> Plann
             (_, Some(kind)) => history.add_step(kind, root, step.quality),
         }
     }
-    let parts = least_material_quality(making.parts.iter().copied());
+    let parts = least_material_quality(making.parts.iter().chain(making.metal).copied());
     let materials = moved(parts, wood_steps(making, product));
     let quality = least_quality(materials, chance, &history, making.place.workbench);
     Planned {

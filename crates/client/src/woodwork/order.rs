@@ -6,7 +6,7 @@ use shared::craft::MaterialUse;
 use shared::id::Id;
 use shared::item::Inventory;
 use shared::skill::Skills;
-use shared::woodwork::{WoodChecked, WoodRefused, WoodworkOrder, Work, part_uses};
+use shared::woodwork::{Fit, WoodChecked, WoodRefused, WoodworkOrder, Work, part_uses};
 
 use super::bench::{Bench, Kind};
 use super::here::ShopNow;
@@ -42,6 +42,7 @@ impl Bench {
             Some((draft, _)) => Work::Make {
                 draft: *draft,
                 parts: wood,
+                metal: self.all(Kind::Metal),
                 finish: self.all(Kind::Finish).first().copied(),
                 toast: self.toast,
             },
@@ -95,6 +96,10 @@ impl Bench {
                 };
                 for (at, used) in uses.unwrap_or_default().iter().enumerate() {
                     runs.push(have(at) / MaterialUse::taken(*used).max(1));
+                }
+                for part in &checked.metal {
+                    let uses = Fit::of(part).map_or(1, |fit| checked.product.uses_of(fit));
+                    runs.push(part.count() / uses.max(1));
                 }
             }
             None => {}

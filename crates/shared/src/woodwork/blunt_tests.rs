@@ -47,6 +47,7 @@ fn made(kind: ItemKind, work_piece: u64) -> Item {
         draft: &draft,
         steps: &row,
         parts: &parts,
+        metal: &[],
         finish: None,
         toast: Toast::Untoasted,
         place: Place {

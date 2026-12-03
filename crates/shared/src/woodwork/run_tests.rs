@@ -59,6 +59,7 @@ fn bowl(part: u128) -> WoodworkOrder {
         work: Work::Make {
             draft: Draft::new(ItemKind::Bowl, None, RollRequest::NONE),
             parts: vec![Id::for_test(part)],
+            metal: Vec::new(),
             finish: None,
             toast: Toast::Untoasted,
         },

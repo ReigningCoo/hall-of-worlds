@@ -1,7 +1,8 @@
 //! One run of a woodworking making landing (`woodwork.rs`, woodwork plan
 //! PR 3): each part's grams and waste taken (`craft::take_material`, the
-//! rest of a piece kept where it was), the finish's bottle given back empty, the
-//! chance and luck rolled (`woodwork::rolled`) and the item made
+//! rest of a piece kept where it was), the metal parts taken (a head a
+//! piece of ammunition, else one: PR 10), the finish's bottle given back
+//! empty, the chance and luck rolled (`woodwork::rolled`) and the item made
 //! (`woodwork::make`) with its offcuts as kindling.
 
 use bevy::prelude::*;
@@ -9,7 +10,7 @@ use shared::brewing::brewed_into;
 use shared::craft::{Taken, take_material};
 use shared::item::{Item, Quality};
 use shared::protocol::Woodworked;
-use shared::woodwork::{MakeChecked, make, part_uses, rolled};
+use shared::woodwork::{Fit, MakeChecked, make, part_uses, rolled};
 
 use super::take::{keep_rest, take_piece};
 use crate::ServerWorld;
@@ -39,6 +40,11 @@ pub(super) fn land_make(
             Some(Taken::Cut(_)) => keep_rest(client, world, left),
             None => {}
         }
+    }
+    for part in &checked.metal {
+        let count = Fit::of(part).map_or(1, |fit| checked.product.uses_of(fit));
+        let lifted = client.inventory.lift_count(part.id, count, &mut new_id);
+        lifted.and_then(|lifted| client.inventory.hand_over(lifted));
     }
     if let Some((_, bottle)) = &checked.finish
         && let Some(bottle) = client.inventory.take_one(*bottle, &mut new_id)

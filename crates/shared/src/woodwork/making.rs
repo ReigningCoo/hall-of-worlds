@@ -3,7 +3,7 @@
 //! input boxes, a finish of oil or a potion last, and where it is made.
 //! The Lathe works only at a Workbench; bending and toasting only at a fire.
 
-use super::{Blank, Product, Tool, head_allowed};
+use super::{Blank, Product, Tool, check_metal, head_allowed};
 use crate::cask::Toast;
 use crate::craft::{Draft, Quench};
 use crate::item::{Item, ItemKind, Quality};
@@ -33,6 +33,9 @@ pub struct Making<'a> {
     pub steps: &'a [WoodStep],
     /// The pieces of wood stock in the input boxes, in order.
     pub parts: &'a [&'a Item],
+    /// Smithing's parts in the boxes after the wood (PR 10): the product's
+    /// own in order, then any extras.
+    pub metal: &'a [&'a Item],
     /// The last step's finish: oil or a potion.
     pub finish: Option<Quench>,
     /// How far a cask's inside is toasted (only a cask, at a fire).
@@ -61,8 +64,14 @@ pub enum MakeRefused {
     WrongPart(usize),
     /// The piece in the input box at this place is too small.
     TooLittle(usize),
-    /// A head Woodwork can't make (metal ones wait for Smithing).
+    /// A head Woodwork can't make of wood (metal ones come as arrowheads
+    /// or bolt heads).
     Head,
+    /// Fewer metal parts than it takes, or too few in a count.
+    MetalCount,
+    /// The metal part at this place (among the metal boxes) isn't one it
+    /// takes there, is there twice, or doesn't suit the plan.
+    WrongMetal(usize),
     /// Toasting asked of something other than a cask.
     Toast,
     /// A finish of water or brine: only oil or a potion.
@@ -77,7 +86,8 @@ impl Making<'_> {
 
     /// Checks it, giving what it makes.
     pub fn check(&self) -> Result<&'static Product, MakeRefused> {
-        let product = Product::of(self.draft.kind).ok_or(MakeRefused::NotMade)?;
+        let product = Product::for_making(self.draft.kind, !self.metal.is_empty())
+            .ok_or(MakeRefused::NotMade)?;
         if !self.draft.fits() {
             return Err(MakeRefused::DraftUnfit);
         }
@@ -104,9 +114,10 @@ impl Making<'_> {
         {
             return Err(MakeRefused::WrongPart(wrong));
         }
-        if !head_allowed(self.draft) {
+        if self.metal.is_empty() && !head_allowed(self.draft) {
             return Err(MakeRefused::Head);
         }
+        check_metal(product, self.draft, self.metal)?;
         if matches!(self.finish, Some(Quench::Water | Quench::Brine)) {
             return Err(MakeRefused::Finish);
         }

@@ -1,10 +1,10 @@
-//! What Woodwork makes from a draft, for now only things wholly of wood
-//! (woodwork plan PR 2; items needing metal parts wait for Smithing, PR 9;
-//! furniture since PR 6; wooden blunt weapons since PR 8, shields since PR 9):
+//! What Woodwork makes from a draft, wholly of wood (woodwork plan PR 2;
+//! furniture since PR 6; wooden blunt weapons since PR 8, shields since PR 9;
+//! those with Smithing's metal parts are `FITTED`, PR 10):
 //! which blanks go in the input boxes, the tools it needs, and what suits it.
 //! Claude's first guesses, to tune by playing.
 
-use super::{BLUNT_ROLL_WOOD, Blank, SHIELD_ROLL_WOOD, Tool};
+use super::{BLUNT_ROLL_WOOD, Blank, Fit, SHIELD_ROLL_WOOD, Tool};
 use crate::item::ItemKind;
 use crate::material::Material;
 
@@ -23,9 +23,18 @@ pub struct Product {
     pub wants_seasoned: bool,
     /// How many one process makes (ammunition and darts by the dozen).
     pub batch: u32,
+    /// The metal parts it must have, in their boxes after the wood, in
+    /// order (`FITTED` only: PR 10).
+    pub metal: &'static [Fit],
+    /// Metal fittings it may also have, each at most once.
+    pub extras: &'static [Fit],
 }
 
-const fn product(kind: ItemKind, parts: &'static [Blank], tools: &'static [Tool]) -> Product {
+pub(super) const fn product(
+    kind: ItemKind,
+    parts: &'static [Blank],
+    tools: &'static [Tool],
+) -> Product {
     Product {
         kind,
         parts,
@@ -33,24 +42,26 @@ const fn product(kind: ItemKind, parts: &'static [Blank], tools: &'static [Tool]
         bends: false,
         wants_seasoned: false,
         batch: 1,
+        metal: &[],
+        extras: &[],
     }
 }
 
-const fn seasoned(product: Product) -> Product {
+pub(super) const fn seasoned(product: Product) -> Product {
     Product {
         wants_seasoned: true,
         ..product
     }
 }
 
-const fn bent(product: Product) -> Product {
+pub(super) const fn bent(product: Product) -> Product {
     Product {
         bends: true,
         ..seasoned(product)
     }
 }
 
-const fn dozen(product: Product) -> Product {
+pub(super) const fn dozen(product: Product) -> Product {
     Product {
         batch: 12,
         ..product
