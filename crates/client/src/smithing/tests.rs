@@ -273,3 +273,31 @@ fn a_plank_and_leather_go_in_boxes_and_into_the_orders_hilt() {
             if hilt.wood == Some(Id::for_test(20)) && hilt.leather == Some(Id::for_test(21))
     ));
 }
+
+#[test]
+fn rivets_go_in_a_box_and_into_the_orders_hilt() {
+    let draft = Draft::new(ItemKind::Rivets, None, RollRequest::NONE);
+    let piece = shared::smithing::shaped(
+        &draft,
+        Material::Iron,
+        200,
+        (Default::default(), Quality::Common, Quality::Common),
+        Id::for_test(30),
+        None,
+    );
+    let ids = (Id::for_test(31), None);
+    let human = shared::creature::CreatureKind::Human;
+    let quality = Quality::Common;
+    let mut new_ids = stand_ins();
+    let rivets =
+        shared::smithing::completed(&piece, &draft, &[], None, quality, human, ids, &mut new_ids);
+    let carried = carrying(vec![rivets.unwrap()]);
+    let mut bench = bench_of(&[Step::Fit]);
+    assert!(drop_in(
+        &mut bench,
+        &carried,
+        Place::Input(0, 0),
+        Id::for_test(31)
+    ));
+    assert_eq!(bench.all(Kind::Rivets), [Id::for_test(31)]);
+}

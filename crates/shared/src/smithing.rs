@@ -15,6 +15,8 @@
 //! filed to a carried key's lock. PR 7 its weapons: blades of any smithing
 //! metal hilted at Fit with wood and leather (`hilt.rs`), whole blunt
 //! weapons, a pattern-welded ingot's strength carried into what it makes.
+//! PR 8 its plate: armour from a sheet strapped and riveted at Fit
+//! (`strap.rs`), its style and dye decided by the vise.
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod alloy;
@@ -41,6 +43,7 @@ mod run;
 mod skills;
 mod smithy;
 mod step;
+mod strap;
 
 pub use alloy::{
     ALLOY_STEPS, AlloyRefused, BRASS_ZINC, BRONZE_TIN, STEEL_KINDLING_PER_KG, alloy, alloyed_grams,
@@ -85,6 +88,9 @@ pub use skills::{
 };
 pub use smithy::Smithy;
 pub use step::Step;
+pub use strap::{
+    GRAMS_A_RIVET, LEAST_RIVETS, LEAST_STRAPS, STRAP_GRAMS_A_KG, StrapUse, strap_use, strapped,
+};
 
 /// The most metal the carried Small Anvil works, in grams (owner's "about
 /// 500 g"): knives, arrowheads, rivets, buckles, nails, keys, repairs. Larger
@@ -99,6 +105,8 @@ mod making_tests;
 mod order_tests;
 #[cfg(test)]
 mod parts_tests;
+#[cfg(test)]
+mod plate_tests;
 #[cfg(test)]
 mod rules_tests;
 #[cfg(test)]

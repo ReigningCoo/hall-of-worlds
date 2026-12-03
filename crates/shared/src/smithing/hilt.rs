@@ -14,18 +14,21 @@ use crate::item::Item;
 use crate::item_form::ItemForm;
 use crate::material::Material;
 
-/// What the order gives the Fit step for a handle: a carried plank and a
-/// carried piece of leather, each perhaps.
+/// What the order gives the Fit step: for a handle a carried plank and a
+/// carried piece of leather, each perhaps; for plate (PR 8, `strap.rs`) the
+/// leather its straps are cut from and a carried stack of rivets, both.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Hilt {
     pub wood: Option<Id>,
     pub leather: Option<Id>,
+    #[serde(default)]
+    pub rivets: Option<Id>,
 }
 
 impl Hilt {
     /// Whether nothing is given.
     pub fn is_empty(&self) -> bool {
-        self.wood.is_none() && self.leather.is_none()
+        self.wood.is_none() && self.leather.is_none() && self.rivets.is_none()
     }
 }
 
@@ -120,16 +123,27 @@ pub enum HiltRefused {
     NotWood,
     /// The leather given isn't leather.
     NotLeather,
-    /// The plank or the leather is too small for the handle.
+    /// The plank or the leather is too small for the handle, or the leather
+    /// or rivets too few for plate's straps.
     TooLittle,
+    /// Plate finished without leather for its straps and rivets at Fit
+    /// (PR 8).
+    NeedsStraps,
+    /// The rivets given aren't rivets.
+    NotRivets,
+    /// Something given that what is finished doesn't take: wood for plate,
+    /// rivets for a handle.
+    Unused,
 }
 
-/// The handle a run fits, checked: what it is made of and the carried
-/// stacks it takes from (their grams worked out again for the real item
-/// when the run lands, `hilt_use`).
+/// The handle a run fits, or plate's straps and rivets, checked: what it is
+/// made of and the carried stacks it takes from (worked out again for the
+/// real item when the run lands, `hilt_use`, `strap_use`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct HiltTaken {
     pub of: HiltOf,
     pub wood: Option<Id>,
     pub leather: Option<Id>,
+    /// Plate's rivets (PR 8; its straps are `leather`, by `strap_use`).
+    pub rivets: Option<Id>,
 }

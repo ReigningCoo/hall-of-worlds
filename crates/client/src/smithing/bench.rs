@@ -26,8 +26,11 @@ pub(super) enum Kind {
     Key,
     /// A plank a whole weapon's handle is made of at Fit (PR 7).
     Wood,
-    /// Leather wrapped round a handle at Fit, or making it (PR 7).
+    /// Leather wrapped round a handle at Fit, or making it (PR 7); plate's
+    /// straps cut from it (PR 8).
     Leather,
+    /// Rivets for plate at Fit (PR 8).
+    Rivets,
 }
 
 /// One step: a tool and the stacks put into its boxes.
