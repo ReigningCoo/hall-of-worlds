@@ -36,9 +36,11 @@ impl ScrollLook {
     /// across it, as seen) and the emblem on it.
     fn style(self) -> (f32, Emblem) {
         match self.craft {
-            // Alchemy and Woodwork have no scrolls yet: their own angles and
+            // Alchemy, Woodwork and Smithing have no scrolls yet: their own angles and
             // emblems later.
-            Craft::Cooking | Craft::Alchemy | Craft::Woodwork => (FRAC_PI_4, Emblem::ChefsHat),
+            Craft::Cooking | Craft::Alchemy | Craft::Woodwork | Craft::Smithing => {
+                (FRAC_PI_4, Emblem::ChefsHat)
+            }
         }
     }
 }

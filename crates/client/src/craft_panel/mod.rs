@@ -31,7 +31,7 @@ use bevy::prelude::*;
 
 pub use about::tool_tip;
 pub use book::{BookPress, BookRow, book_press, show_asking, show_book};
-pub use draft_book::{draft_entries, draft_item, draft_row};
+pub use draft_book::{beyond_words, draft_entries, draft_item, draft_row};
 pub use draft_writer::{DraftPress, DraftWriter, draft_press, show_draft_writer, write_ask};
 pub use ghost::{Ghost, Wants, ghost_shown, ghosts};
 pub use inputs::{Input, Inputs, Refusal, swap};
