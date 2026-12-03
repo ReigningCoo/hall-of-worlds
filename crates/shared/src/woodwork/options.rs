@@ -11,7 +11,8 @@ use crate::item_form::{Field, RollRequest};
 use crate::ranged::{Ammo, AmmoMake, Head};
 
 /// The Chisel shapes an arrow's or bolt's head; the Mallet sets a cask's
-/// size as it is raised.
+/// size as it is raised; furniture's design is carved or joined and its
+/// size sawn.
 pub const OPTIONS: OptionTable = OptionTable(&[
     Decides {
         tool: ItemKind::Chisel,
@@ -22,6 +23,23 @@ pub const OPTIONS: OptionTable = OptionTable(&[
         tool: ItemKind::Hammer,
         field: Field::CaskSize,
         kinds: &[ItemKind::Cask],
+    },
+    // Furniture (PR 6): the Mallet a standing barrel's or crates' design, the
+    // Chisel any other piece's; the Saw its size.
+    Decides {
+        tool: ItemKind::Hammer,
+        field: Field::Furniture,
+        kinds: &[ItemKind::StandingBarrel, ItemKind::Crates],
+    },
+    Decides {
+        tool: ItemKind::Chisel,
+        field: Field::Furniture,
+        kinds: &[],
+    },
+    Decides {
+        tool: ItemKind::Saw,
+        field: Field::FurnitureSize,
+        kinds: &[],
     },
 ]);
 

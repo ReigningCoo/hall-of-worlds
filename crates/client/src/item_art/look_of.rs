@@ -76,6 +76,9 @@ pub fn look_of(item: &Item) -> Option<Look> {
     if let Some(kindling) = item.kindling() {
         return Some(Look::Kindling(kindling.wood));
     }
+    if let Some(ItemForm::Furniture(form)) = &item.form {
+        return Some(Look::Furniture(*form));
+    }
     if let Some(cask) = item.cask() {
         return Some(Look::Cask(cask.look()));
     }

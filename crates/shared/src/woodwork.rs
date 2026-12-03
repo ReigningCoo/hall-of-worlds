@@ -49,6 +49,8 @@ pub use wood_piece::{
 pub use workshop::{ToolFrom, Workshop};
 
 #[cfg(test)]
+mod furniture_tests;
+#[cfg(test)]
 mod making_tests;
 #[cfg(test)]
 mod processing_tests;

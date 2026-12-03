@@ -1,6 +1,6 @@
 //! What Woodwork makes from a draft, for now only things wholly of wood
 //! (woodwork plan PR 2; items needing metal parts wait for Smithing, PR 9;
-//! furniture for PR 6; blunt weapons and shields for PRs 7 and 8): which
+//! furniture since PR 6; blunt weapons and shields for PRs 7 and 8): which
 //! blanks go in the input boxes, the tools it needs, and what suits it.
 //! Claude's first guesses, to tune by playing.
 
@@ -62,7 +62,7 @@ use ItemKind as K;
 use Tool::{Axe, Chisel, Drawknife, Lathe, Mallet, Saw};
 
 /// Every product, in the order the panel lists them.
-pub const PRODUCTS: [Product; 17] = [
+pub const PRODUCTS: [Product; 32] = [
     // Self bows; horn-and-sinew ones are wood at the core.
     seasoned(product(K::Bow, &[Stave], &[Axe, Drawknife])),
     // A wooden prod joined to a wooden stock.
@@ -97,6 +97,58 @@ pub const PRODUCTS: [Product; 17] = [
     )),
     seasoned(product(K::SmallBox, &[Board], &[Saw, Chisel, Mallet])),
     product(K::Clogs, &[Billet], &[Axe, Chisel]),
+    // Furniture (PR 6): joinery of seasoned boards and legs; the Chisel
+    // decides its design, the Saw its size (`OPTIONS`).
+    seasoned(product(K::Table, &[Board, Billet], &[Saw, Chisel, Mallet])),
+    seasoned(product(
+        K::Chair,
+        &[Board, Shaft],
+        &[Saw, Drawknife, Chisel, Mallet],
+    )),
+    seasoned(product(K::Bench, &[Board, Billet], &[Saw, Chisel, Mallet])),
+    seasoned(product(K::Bed, &[Board, Billet], &[Saw, Chisel, Mallet])),
+    seasoned(product(K::Chest, &[Board, Board], &[Saw, Chisel, Mallet])),
+    seasoned(product(
+        K::Wardrobe,
+        &[Board, Board, Billet],
+        &[Saw, Chisel, Mallet],
+    )),
+    seasoned(product(
+        K::GamesTable,
+        &[Board, Billet],
+        &[Saw, Chisel, Mallet],
+    )),
+    // A barrel's staves bent over a fire, as a cask's; the Mallet decides
+    // whether it is topped.
+    bent(product(
+        K::StandingBarrel,
+        &[Stave, Stave],
+        &[Drawknife, Mallet],
+    )),
+    product(K::Crates, &[Board], &[Saw, Mallet]),
+    // Turned candlesticks.
+    product(K::Candles, &[Billet], &[Lathe, Chisel]),
+    seasoned(product(K::CaskRack, &[Board, Billet], &[Saw, Axe, Mallet])),
+    seasoned(product(
+        K::BottleRack,
+        &[Board, Shaft],
+        &[Saw, Chisel, Mallet],
+    )),
+    seasoned(product(
+        K::BarCounter,
+        &[Board, Board],
+        &[Saw, Chisel, Mallet],
+    )),
+    seasoned(product(
+        K::Workbench,
+        &[Board, Board, Billet],
+        &[Saw, Axe, Chisel, Mallet],
+    )),
+    seasoned(product(
+        K::AlchemyBench,
+        &[Board, Billet],
+        &[Saw, Chisel, Mallet],
+    )),
 ];
 
 impl Product {

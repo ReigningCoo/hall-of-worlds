@@ -278,4 +278,21 @@ pub enum ItemKind {
     Drawknife,
     /// A woodworking tool: a chisel, carving (boring too).
     Chisel,
+    /// Wooden furniture carried as items (woodwork plan PR 6), one kind a kind
+    /// of piece: its form (`furniture::FurnitureForm`) says the rest.
+    Table,
+    Chair,
+    Bench,
+    Workbench,
+    AlchemyBench,
+    CaskRack,
+    BottleRack,
+    BarCounter,
+    Chest,
+    Wardrobe,
+    Bed,
+    GamesTable,
+    StandingBarrel,
+    Crates,
+    Candles,
 }

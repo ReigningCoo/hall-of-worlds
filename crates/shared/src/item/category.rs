@@ -211,6 +211,21 @@ impl ItemKind {
             | Self::Froe
             | Self::Drawknife
             | Self::Chisel
+            | Self::Table
+            | Self::Chair
+            | Self::Bench
+            | Self::Workbench
+            | Self::AlchemyBench
+            | Self::CaskRack
+            | Self::BottleRack
+            | Self::BarCounter
+            | Self::Chest
+            | Self::Wardrobe
+            | Self::Bed
+            | Self::GamesTable
+            | Self::StandingBarrel
+            | Self::Crates
+            | Self::Candles
             | Self::Cask
             | Self::Tap
             | Self::Vessel

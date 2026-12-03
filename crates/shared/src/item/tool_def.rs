@@ -19,9 +19,10 @@ impl ItemKind {
         )
     }
 
-    /// Its row, from the kitchen's or woodwork's table.
+    /// Its row, from the kitchen's, woodwork's or furniture's table.
     pub(super) const fn tool_def(self) -> ItemDef {
         match self {
+            _ if self.is_furniture() => self.furniture_def(),
             Self::Pan | Self::Bowl | Self::Sieve => self.kitchen_def(),
             _ => self.woodwork_def(),
         }

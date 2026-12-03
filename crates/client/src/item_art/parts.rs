@@ -93,6 +93,7 @@ pub(super) fn parts_of(
         Look::Solid(shared::item::ItemKind::Ash) => super::salt::ash_parts(meshes, materials),
         Look::Solid(_) => super::salt::salt_parts(meshes, materials),
         Look::Cask(cask) => super::cask::cask_parts(cask, meshes, materials),
+        Look::Furniture(form) => super::furniture::furniture_parts(&form, meshes, materials),
         Look::Log(wood) => super::log::log_parts(wood, meshes, materials),
         Look::Kindling(wood) => super::log::kindling_parts(wood, meshes, materials),
         Look::Vessel(vessel) => super::vessel::vessel_parts(vessel, meshes, materials),
