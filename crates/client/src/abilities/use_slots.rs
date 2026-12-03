@@ -21,6 +21,7 @@ use crate::common::{BenchHere, OpenPanels, ServerTick, ShotAim, Target};
 use crate::connection::ToServer;
 use crate::cooking::OpenCooking;
 use crate::inventory::{Carried, DrinkPotion, EatKind};
+use crate::leatherwork::OpenLeatherwork;
 use crate::place_furniture::TogglePlacing;
 use crate::smithing::OpenSmithing;
 use crate::spell_design::OpenSpellDesign;
@@ -31,8 +32,9 @@ use crate::woodwork::OpenWoodwork;
 /// it needs no target and takes no time; one of a kind of item eaten
 /// (`inventory::EatKind`), a potion drunk (`DrinkPotion`); Press Oil's, Press
 /// Juice's or Ferment's panel opened or closed, or the Alchemy, Cooking,
-/// Woodwork, Smithing or spell design panel (`alchemy::OpenAlchemy`,
+/// Woodwork, Smithing, Leatherwork or spell design panel (`alchemy::OpenAlchemy`,
 /// `cooking::OpenCooking`, `woodwork::OpenWoodwork`, `smithing::OpenSmithing`,
+/// `leatherwork::OpenLeatherwork`,
 /// `spell_design::OpenSpellDesign`), which can be closed
 /// so even when the ability can't be used now. Ranged Attack with no target
 /// starts or stops choosing where to shoot (`common::ShotAim`, `shoot.rs`).
@@ -46,7 +48,7 @@ pub(super) fn use_slots(
     (mut eat, mut drink): (MessageWriter<EatKind>, MessageWriter<DrinkPotion>),
     (mut press, mut juice, mut fermenting, mut alchemy, mut cooking, mut design): Panels,
     (mut woodwork, mut place): (MessageWriter<OpenWoodwork>, MessageWriter<TogglePlacing>),
-    mut smithing: MessageWriter<OpenSmithing>,
+    (mut smithing, mut leatherwork): (MessageWriter<OpenSmithing>, MessageWriter<OpenLeatherwork>),
     open: Res<OpenPanels>,
     (target, mut aim): (Res<Target>, ResMut<ShotAim>),
 ) {
@@ -107,6 +109,9 @@ pub(super) fn use_slots(
         } else if ability == Ability::Smith {
             // And Smith by the Smithing panel (`smithing`).
             smithing.write(OpenSmithing);
+        } else if ability == Ability::Leatherwork {
+            // And Leatherwork by the Leatherwork panel (`leatherwork`).
+            leatherwork.write(OpenLeatherwork);
         } else if ability == Ability::Place {
             // And Place turns placing on or off (`place_furniture`).
             place.write(TogglePlacing);

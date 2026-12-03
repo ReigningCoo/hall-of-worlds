@@ -37,6 +37,7 @@ mod item_art;
 mod item_popup;
 mod item_text;
 mod lantern;
+mod leatherwork;
 mod lightning;
 mod loading_screen;
 mod login;
@@ -212,6 +213,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(cooking::CookingPlugin);
             app.add_plugins(woodwork::WoodworkPlugin);
             app.add_plugins(smithing::SmithingPlugin);
+            app.add_plugins(leatherwork::LeatherworkPlugin);
             app.add_plugins(crafting_bench::CraftingBenchPlugin);
             app.add_plugins(butcher::ButcherPlugin);
             app.add_plugins(lantern::LanternPlugin);
