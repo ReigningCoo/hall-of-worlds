@@ -189,7 +189,8 @@ fn draw_steps(
                 spawn_running(inside, FORM, at)
             });
             column.spawn(spaces_node()).with_children(|spaces| {
-                if at == 0 {
+                // The Vat tans with no template.
+                if at == 0 && !bench.tans() {
                     space(spaces, Place::Draft);
                 }
                 for place in places(bench, at) {

@@ -1,6 +1,6 @@
 //! Brewing's and Alchemy's tools (`shared::ability::Ability::tool`,
 //! `shared::alchemy::Apparatus::item`): the cauldron, the mortar and pestle,
-//! the retort, the alembic, the cupel, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); the woodworking tools (`woodwork.rs`, built as weapons are, not tipped); and Smithing's tools (`smithing.rs`, built as weapons are, tipped by their own rule). Each is built standing upright (y up) and then
+//! the retort, the alembic, the cupel, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); the woodworking and leatherworking tools (`woodwork.rs`, `leatherwork.rs`, built as weapons are, not tipped); and Smithing's tools (`smithing.rs`, built as weapons are, tipped by their own rule). Each is built standing upright (y up) and then
 //! tipped towards the camera, so its picture shows it from the front and a
 //! little above rather than from the top.
 
@@ -15,6 +15,7 @@ mod cupel;
 mod filter;
 mod kitchen;
 mod lantern;
+mod leatherwork;
 mod mortar;
 mod oil_press;
 mod pelican;
@@ -38,6 +39,9 @@ pub(super) fn tool_parts(
     }
     if smithing::is_smithing(kind) {
         return smithing::picture_parts(kind, meshes, materials);
+    }
+    if leatherwork::is_leatherwork(kind) {
+        return leatherwork::picture_parts(kind, meshes, materials);
     }
     let parts = upright_parts(kind, meshes, materials);
     let tipped = Transform::from_rotation(Quat::from_rotation_x(TIP));
@@ -90,9 +94,12 @@ pub fn tool_pieces(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<ToolPiece> {
-    let parts = match woodwork::lies_on_bench(kind) {
-        true => woodwork::lying_parts(kind, meshes, materials),
-        false => upright_parts(kind, meshes, materials),
+    let parts = if woodwork::lies_on_bench(kind) {
+        woodwork::lying_parts(kind, meshes, materials)
+    } else if leatherwork::is_leatherwork(kind) {
+        leatherwork::lying_parts(kind, meshes, materials)
+    } else {
+        upright_parts(kind, meshes, materials)
     };
     let pieces = parts.iter().filter_map(|part| {
         let mesh = meshes.get(&part.mesh)?.clone();

@@ -2,7 +2,9 @@
 //! a joined table with a second layer raised over its rear third, the side
 //! by the wall behind it, and where each of its tools stands: tall ones on
 //! that shelf, the rest on the table in front of it. Hearths are drawn by
-//! `hearth.rs`, the Workbench by `workbench.rs`, the Forge by `forge.rs`.
+//! `hearth.rs`, the Workbench by `workbench.rs`, the Forge by `forge.rs`,
+//! the Leatherworker's Bench by `leather_bench.rs`, the Tannery by
+//! `tannery.rs`.
 
 use bevy::prelude::*;
 use shared::crafting_bench::Craft;
@@ -39,6 +41,12 @@ pub(super) fn parts(piece: &Piece) -> Option<Vec<Part>> {
     }
     if craft == Craft::Workbench {
         return Some(super::workbench::parts(piece));
+    }
+    if craft == Craft::LeatherBench {
+        return Some(super::leather_bench::parts(piece));
+    }
+    if craft == Craft::Tannery {
+        return Some(super::tannery::parts(piece));
     }
     let table = Table::of(piece);
     let mut parts = wooden_tables::joined(&table);
@@ -113,6 +121,14 @@ pub(in crate::dungeon_map) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option
         }
     ) {
         return super::workbench::tool_spot(piece, kind);
+    }
+    if matches!(
+        piece.furniture,
+        Furniture::CraftingBench {
+            craft: Craft::LeatherBench
+        }
+    ) {
+        return super::leather_bench::tool_spot(piece, kind);
     }
     let table = Table::of(piece);
     let (back, front) = shelf_band(piece, table.length);

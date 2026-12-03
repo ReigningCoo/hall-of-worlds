@@ -55,7 +55,7 @@ fn palette() -> Palette {
 
 /// Blades a dull steel and fittings darker iron: flat polished metal
 /// faces the pictures' light and would draw white.
-fn steel(blade: bool) -> StandardMaterial {
+pub(super) fn steel(blade: bool) -> StandardMaterial {
     let grey = if blade { 0.58 } else { 0.34 };
     StandardMaterial {
         base_color: Color::srgb(grey, grey + 0.01, grey + 0.04),
@@ -100,7 +100,7 @@ pub(super) fn lying_parts(
 
 /// The same model turned about z (towards the camera) by `angle`, so a
 /// straight tool lies across its square picture.
-fn turned(mut model: Model, angle: f32) -> Model {
+pub(super) fn turned(mut model: Model, angle: f32) -> Model {
     let turn = Quat::from_rotation_z(angle);
     for triangles in &mut model.triangles {
         for triangle in triangles.iter_mut() {
