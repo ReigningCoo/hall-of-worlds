@@ -4,8 +4,8 @@
 //! finished into its item with any quench.
 
 use super::{
-    Blank, Hardware, OrderRefused, SmithChecked, SmithInputs, SmithRefused, SmithStep, Smithy,
-    Work, blank_grams, check_finishing, check_metal, check_shaping, check_work, ingot_of,
+    Blank, Hardware, Hilt, OrderRefused, SmithChecked, SmithInputs, SmithRefused, SmithStep,
+    Smithy, Work, blank_grams, check_finishing, check_metal, check_shaping, check_work, ingot_of,
     ingot_use, key_lock, plan_smithing, product_grams, run_seconds, steps_of,
 };
 use crate::craft::{Draft, Quench, WorkHistory, finish_seed};
@@ -68,11 +68,12 @@ impl Inventory {
     }
 
     /// A blank finished into `draft`'s item, `quench` the bottle for its
-    /// Harden step, `copy` the key a new key is filed to.
+    /// Harden step, `copy` the key a new key is filed to, `hilt` what its Fit
+    /// step makes a handle of.
     pub(super) fn check_finish(
         &self,
         steps: Vec<SmithStep>,
-        (piece, quench, copy): (Id, Option<Id>, Option<Id>),
+        (piece, quench, copy, hilt): (Id, Option<Id>, Option<Id>, Hilt),
         draft: &Draft,
         smithy: &Smithy,
         skills: &Skills,
@@ -103,6 +104,7 @@ impl Inventory {
             hardware.check_finishing(&kinds)?;
         }
         let lock = self.key_to_copy(draft.kind, piece, copy)?;
+        let hilt = self.check_hilt(hilt, item, draft, &kinds)?;
         check_work(&steps, metal, work_form.grams, smithy.heat)?;
         let product = blank.product_skill();
         let work = Work {
@@ -124,6 +126,7 @@ impl Inventory {
                 draft: *draft,
                 quench: liquid,
                 lock,
+                hilt,
             },
             planned,
             seconds,

@@ -2,7 +2,8 @@
 //! (a work piece) from an ingot, weighing what the finished item will plus
 //! what finishing grinds away; the second the item, finished by
 //! `craft::finish` with only the options its tools decided, a potion's quench
-//! leaving its weak bonus.
+//! leaving its weak bonus, a pattern-welded ingot's pattern carried through
+//! (PR 7).
 
 use super::{Blank, Step, request_for, used_tools, waste_percent};
 use crate::craft::{
@@ -11,7 +12,7 @@ use crate::craft::{
 use crate::creature::CreatureKind;
 use crate::id::{Id, stand_ins};
 use crate::item::{Item, MadeAt, Quality};
-use crate::item_form::{Field, ItemOrder, fields, try_make_item};
+use crate::item_form::{Field, ItemForm, ItemOrder, fields, try_make_item};
 use crate::material::Material;
 use crate::rng::Seed;
 
@@ -78,8 +79,18 @@ pub fn shaped(
         history,
         stage: 1,
         construction: draft.request.construction,
+        pattern: None,
     };
     new_work_piece(form, quality, id, made_at)
+}
+
+/// Keeps a pattern-welded `ingot`'s pattern on the blank shaped from it
+/// (PR 7), for what it is finished into.
+pub fn patterned(piece: &mut Item, ingot: &Item) {
+    let pattern = ingot.stock().and_then(|stock| stock.pattern);
+    if let Some(ItemForm::Work(work)) = &mut piece.form {
+        work.pattern = pattern;
+    }
 }
 
 /// The item the second process finishes `piece` into after `steps`, at
@@ -106,6 +117,7 @@ pub fn completed(
     if let Some(liquid) = quench {
         liquid.apply(&mut item);
     }
+    item.pattern = work.pattern;
     item.count = crate::part::batch(item.kind);
     Ok(item)
 }

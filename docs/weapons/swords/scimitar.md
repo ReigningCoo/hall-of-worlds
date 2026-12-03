@@ -21,5 +21,5 @@ A broad blade, strongly curved, with one edge. One of the [swords](./). No two a
 | Edges | One edge |
 | Curve | Strongly curved |
 | Guard | A cross guard |
-| Weight | About 1.3 kg with a steel blade; its size and what it is made of change it |
+| Weight | About 1.2 kg with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 4 to 1 × 5 cells |

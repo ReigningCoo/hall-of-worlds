@@ -21,5 +21,5 @@ A long, straight dagger, carried at the belt. One of the [daggers](./). No two a
 | Edges | One edge |
 | Curve | Straight |
 | Guard | No guard |
-| Weight | About 500 g with a steel blade; its size and what it is made of change it |
+| Weight | About 450 g with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 2 cells |

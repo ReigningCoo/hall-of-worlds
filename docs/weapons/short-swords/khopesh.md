@@ -21,5 +21,5 @@ A blade bent like a sickle, used as a sword. One of the [short swords](./). No t
 | Edges | One edge |
 | Curve | Strongly curved |
 | Guard | No guard |
-| Weight | About 650 g with a steel blade; its size and what it is made of change it |
+| Weight | About 600 g with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 2 to 1 × 3 cells |

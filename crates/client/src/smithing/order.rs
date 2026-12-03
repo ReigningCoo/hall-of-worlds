@@ -10,8 +10,8 @@ use shared::id::Id;
 use shared::item::Inventory;
 use shared::skill::Skills;
 use shared::smithing::{
-    OrderRefused, SmithChecked, SmithInputs, SmithWork, SmithingOrder, Step, ingot_of, ingot_use,
-    product_grams, steps_of,
+    Hilt, OrderRefused, SmithChecked, SmithInputs, SmithWork, SmithingOrder, Step, ingot_of,
+    ingot_use, product_grams, steps_of,
 };
 
 use super::bench::{Bench, Kind};
@@ -44,11 +44,16 @@ impl Bench {
             if let Some(&piece) = self.all(Kind::Blank).first() {
                 let quench = self.all(Kind::Quench).first().copied();
                 let copy = self.all(Kind::Key).first().copied();
+                let hilt = Hilt {
+                    wood: self.all(Kind::Wood).first().copied(),
+                    leather: self.all(Kind::Leather).first().copied(),
+                };
                 return Ok(SmithWork::Finish {
                     piece,
                     draft: *draft,
                     quench,
                     copy,
+                    hilt,
                 });
             }
             let ingot = *ingots.first().ok_or(Unready::NoMetal)?;

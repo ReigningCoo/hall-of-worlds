@@ -6,7 +6,7 @@ mod blade;
 mod hilt;
 mod materials;
 
-pub(crate) use materials::blade_metals;
+pub(crate) use materials::takes_blade_metal;
 
 use super::table::Row;
 use super::{BladeForm, Build, GRIP, SHAFT_FROM, within};

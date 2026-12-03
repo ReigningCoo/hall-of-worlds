@@ -19,5 +19,5 @@ A hook with a spike, on a pole. One of the [polearms](./). No two are quite alik
 | Handle | 180 to 250 cm |
 | Hands | Two hands |
 | Edges | One edge |
-| Weight | About 2.9 kg with a steel blade; its size and what it is made of change it |
+| Weight | About 2.8 kg with a steel blade; its size and what it is made of change it |
 | Takes up | 2 × 8 cells |

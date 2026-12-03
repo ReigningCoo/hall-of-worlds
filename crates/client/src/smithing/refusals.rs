@@ -2,7 +2,7 @@
 //! refusal of the smithing rules (`OrderRefused`, `SmithRefused`,
 //! `AlloyRefused`).
 
-use shared::smithing::{AlloyRefused, OrderRefused, SmithRefused, Step};
+use shared::smithing::{AlloyRefused, HiltRefused, OrderRefused, SmithRefused, Step};
 
 use super::order::Unready;
 
@@ -35,7 +35,19 @@ fn order_words(why: OrderRefused) -> String {
             "A key is filed to a carried key, put in a box; only a key takes one.".to_owned()
         }
         OrderRefused::Alloy(why) => alloy_words(why).to_owned(),
+        OrderRefused::Hilt(why) => hilt_words(why).to_owned(),
         OrderRefused::Smith(why) => smith_words(why),
+    }
+}
+
+/// Why a handle's wood or leather can't be fitted, in words.
+fn hilt_words(why: HiltRefused) -> &'static str {
+    match why {
+        HiltRefused::NoFit => "Wood and leather go into a handle: add a Fit step.",
+        HiltRefused::NoHandle => "This has no handle to fit wood or leather to.",
+        HiltRefused::NotWood => "A handle's wood is a plank.",
+        HiltRefused::NotLeather => "That isn't leather.",
+        HiltRefused::TooLittle => "Too little wood or leather for the handle.",
     }
 }
 

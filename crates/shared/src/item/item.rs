@@ -72,6 +72,10 @@ pub struct Item {
     /// What a potion it was quenched in left on it (`shared::craft`).
     #[serde(default)]
     pub quenched: Option<crate::craft::Quenched>,
+    /// The pattern of the pattern-welded ingot it was smithed from
+    /// (`shared::smithing`, PR 7): its blows' strength.
+    #[serde(default)]
+    pub pattern: Option<crate::smithing::Pattern>,
 }
 
 /// What `count` is when a save doesn't say.
@@ -98,6 +102,7 @@ impl Item {
             quest: None,
             coating: None,
             quenched: None,
+            pattern: None,
         }
     }
 

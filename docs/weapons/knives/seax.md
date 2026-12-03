@@ -21,5 +21,5 @@ A straight, single-edged knife with a clipped point, from short to nearly sword 
 | Edges | One edge |
 | Curve | Straight |
 | Guard | No guard |
-| Weight | About 750 g with a steel blade; its size and what it is made of change it |
+| Weight | About 700 g with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 1 to 1 × 5 cells |

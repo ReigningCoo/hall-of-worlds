@@ -4,7 +4,7 @@
 use crate::blunt::{BluntForm, Build, Hidden};
 use crate::item::Item;
 
-use super::weapon::own_skill;
+use super::weapon::{own_skill, patterned};
 use super::{DamageType, Split, Weapon, WeaponType};
 
 /// The most a lash or a cord counts towards reach, in millimetres: whips are
@@ -27,6 +27,7 @@ impl Weapon {
             length_mm: length.min(LASH_MOST_MM),
             quality: item.quality.unwrap_or_default(),
             metal_tier: blunt.head_material.tier(),
+            pattern: patterned(item, blunt.head_material),
             skill: (!family.is_unarmed())
                 .then(|| own_skill(family, blunt.name()))
                 .flatten(),

@@ -19,5 +19,5 @@ An axe with two matching heads, one each side. One of the [axes](./). No two are
 | Handle | 60 to 100 cm |
 | Hands | Mostly one hand or two; some two hands |
 | Edges | One edge |
-| Weight | About 1.2 kg with a steel blade; its size and what it is made of change it |
+| Weight | About 1.1 kg with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 3 to 2 × 5 cells |

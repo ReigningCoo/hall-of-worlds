@@ -102,6 +102,7 @@ fn finish(kind: ItemKind, copy: Option<Id>) -> SmithWork {
         draft: draft(kind),
         quench: None,
         copy,
+        hilt: Hilt::default(),
     }
 }
 
@@ -130,9 +131,10 @@ fn every_piece_of_hardware_is_a_plain_item_from_a_bar() {
 }
 
 #[test]
-fn knives_and_axes_are_made_as_blades() {
+fn knives_are_made_as_blades_and_axes_as_heads() {
     assert_eq!(Blank::of(ItemKind::Knife, None), Some(Blank::Blade));
-    assert_eq!(Blank::of(ItemKind::Axe, None), Some(Blank::Blade));
+    // An axe leaves the forge as a head for Woodwork to haft (PR 7).
+    assert_eq!(Blank::of(ItemKind::Axe, None), None);
     assert_eq!(Blank::of(ItemKind::WeaponHead, None), Some(Blank::Head));
     assert!(fields(ItemKind::Knife).contains(&Field::Material));
 }

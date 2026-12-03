@@ -21,5 +21,5 @@ A stiff thrusting dagger with a disc for a guard and another for a pommel. One o
 | Edges | Two edges |
 | Curve | Straight |
 | Guard | A disc |
-| Weight | About 650 g with a steel blade; its size and what it is made of change it |
+| Weight | About 600 g with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 2 to 1 × 3 cells |
