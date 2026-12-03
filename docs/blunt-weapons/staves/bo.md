@@ -17,9 +17,9 @@ A long, plain staff, often tapering to its ends. One of the [staves](./). No two
 | - | - |
 | Length | 184 to 269 cm |
 | Hands | Two hands |
-| Made of | Mostly hickory; some ebony; some oak; some ash |
+| Made of | Mostly oak; some hickory; some ash; some ebony |
 | Blows | Blunt 90%, Stab 10% |
 | Noise | Quiet |
 | Skill | Staff, and the weapon's own under it |
-| Weight | About 1.2 kg in its usual materials; its size and what it is made of change it |
+| Weight | About 1.1 kg in its usual materials; its size and what it is made of change it |
 | Takes up | 1 × 8 cells |
