@@ -176,7 +176,7 @@ Axes, spears, polearms, maces and hammers leave the forge as **heads** only (see
 
 ### Plate
 
-Plate armour of every kind, for every part of the body, is made from a Sheet: raised to shape, then strapped and riveted at Fit. Put **leather** for the straps and a stack of **rivets** in the spaces; how much of each depends on the piece's weight.
+Plate armour of every kind, for every part of the body, is made from a Sheet: raised to shape, then strapped and riveted at Fit. Put a stack of **straps**, made by a leatherworker, and a stack of **rivets** in the spaces; how much of each depends on the piece's weight.
 
 ### Mail, scale and lamellar
 

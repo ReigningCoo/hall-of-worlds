@@ -1,5 +1,5 @@
 //! What armour's Fit step joins it with (smithing plan PRs 8 and 9): plate
-//! (from a sheet) strapped with leather and riveted; scale armour's scales
+//! (from a sheet) strapped with Leatherwork's Straps and riveted; scale armour's scales
 //! riveted to a backing of leather or cloth; lamellae laced with leather;
 //! ring mail's rings sewn onto leather (owner: scales with leather or cloth
 //! at Fit; Claude's reading for lamellar and ring mail). Mail itself is
@@ -15,7 +15,7 @@ use crate::item_form::ItemForm;
 /// What Fit joins a piece of armour with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Fitting {
-    /// Plate: leather straps and rivets.
+    /// Plate: Leatherwork's Strap parts and rivets.
     Straps,
     /// Scale armour: a backing of leather or cloth, the scales riveted on.
     Backing,
@@ -65,12 +65,8 @@ impl Fitting {
             least_grams,
         };
         match self {
-            Self::Straps => rates(
-                super::GRAMS_A_RIVET,
-                super::LEAST_RIVETS,
-                super::STRAP_GRAMS_A_KG,
-                super::LEAST_STRAPS,
-            ),
+            // Plate's straps are counted parts (`strap_use`).
+            Self::Straps => rates(super::GRAMS_A_RIVET, super::LEAST_RIVETS, 0, 0),
             // A 10 kg scale coat 100 rivets and 1.5 kg of backing.
             Self::Backing => rates(100, 4, 150, 30),
             // A 7 kg lamellar coat 420 g of laces.
@@ -83,6 +79,9 @@ impl Fitting {
 
 /// What fitting `item` takes, by its weight.
 pub fn fitting_use(item: &Item, fitting: Fitting) -> StrapUse {
+    if fitting == Fitting::Straps {
+        return super::strap_use(item);
+    }
     let grams = item.own_weight();
     let rates = fitting.rates();
     let rivets = match rates.grams_a_rivet {
@@ -92,6 +91,7 @@ pub fn fitting_use(item: &Item, fitting: Fitting) -> StrapUse {
     StrapUse {
         rivets,
         leather: (grams * rates.grams_a_kg / 1000).max(rates.least_grams),
+        straps: 0,
     }
 }
 

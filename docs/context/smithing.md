@@ -61,8 +61,8 @@ The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan,
 
 ## Built in PR 8
 
-- Plate: every piece and set of armour smithed from a sheet (plate, laminar, splint, mirrors, mail and plate; any location) is strapped and riveted at Fit: the order's `Hilt` takes leather for the straps and a carried stack of rivets (`shared::part`'s), both needed, by the piece's weight (a rivet a 200 g, 12 g of leather a kilogram: Claude's first guesses), the server taking them when the run lands. The vise (Fit) decides armour's style and now its dye, the files (Finish) its finish, the blank its construction, the ingot its metal. The panel has a rivets box. Protocol 212.
-- Leatherwork's Strap parts aren't built yet (its goods PR): the straps are cut from leather stock until then, to be swapped for Straps when they land.
+- Plate: every piece and set of armour smithed from a sheet (plate, laminar, splint, mirrors, mail and plate; any location) is strapped and riveted at Fit: the order's `Hilt` takes a carried stack of Leatherwork's Strap parts (`hilt.leather`; leather stock until leatherwork plan PR 5) and a carried stack of rivets (`shared::part`'s), both needed, by the piece's weight (a rivet a 200 g, a strap a 2.5 kg and at least 2: Claude's first guesses), the server taking them when the run lands. The vise (Fit) decides armour's style and now its dye, the files (Finish) its finish, the blank its construction, the ingot its metal. The panel has a rivets box. Protocol 212.
+- Plate's straps are Leatherwork's Strap parts, counted by weight (swapped in by leatherwork plan PR 5; until then they were cut from leather stock).
 
 ## Built in PR 9
 
@@ -95,7 +95,7 @@ Blade: ingot (or pattern-welded ingot) → Forge → Swage → blade blank; blad
 | 5 | Parts: buckles and rivets first (Leatherwork), then heads, arrowheads and bolt heads, cask hoops, steel prods, fittings (Woodwork PR 10) (built) | 3 | in order |
 | 6 | Tools and hardware: knives, axes, kitchen tools (pans, cauldrons, taps), lanterns, keys, the smith's own tools (built) | 5 | in order |
 | 7 | Weapons: blades through both processes with hilting, and blunt heads finished (re-check against Blunt weapons) (built) | 6 | in order |
-| 8 | Plate armour, taking Leatherwork's Straps (built; leather stock until Straps exist) | 7 | in order |
+| 8 | Plate armour, taking Leatherwork's Straps (built; Straps since leatherwork plan PR 5) | 7 | in order |
 | 9 | Mail, scale and lamellar (built) | 8 | in order |
 | 10 | Models and pictures: forge, anvils, tools, blanks, parts (built) | 1 | independent |
 | 11 | Players' Smithing wiki page (built: `docs/smithing.md`) | 9 | last |

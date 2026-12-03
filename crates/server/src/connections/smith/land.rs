@@ -20,9 +20,9 @@ use shared::item::{Item, Quality};
 use shared::protocol::Smithed;
 use shared::rng::Seed;
 use shared::smithing::{
-    HiltTaken, SmithChecked, SmithInputs, alloy_ingot, backed, blank_grams, completed, filed_to,
-    fitting_use, hilt_use, hilted, ingot_of, ingot_use, patterned, product_grams, quench_failed,
-    quench_fails, quench_holds, shaped, steps_of, weld_ingot,
+    Fitting, HiltTaken, SmithChecked, SmithInputs, alloy_ingot, backed, blank_grams, completed,
+    filed_to, fitting_use, hilt_use, hilted, ingot_of, ingot_use, patterned, product_grams,
+    quench_failed, quench_fails, quench_holds, shaped, steps_of, weld_ingot,
 };
 
 use crate::ServerWorld;
@@ -160,7 +160,7 @@ pub(super) fn land_checked(
 /// Gives a finished weapon the handle its Fit step was given (PR 7), and
 /// takes what it uses of the plank and the leather: their grams for the
 /// real item, at most what is left of them. Armour (PRs 8 and 9) takes its
-/// fitting's leather or cloth and rivets instead, a scale coat given its
+/// fitting's Strap parts, leather or cloth and rivets instead, a scale coat given its
 /// backing.
 fn fit_hilt(client: &mut Client, item: &mut Item, hilt: &HiltTaken) {
     if let Some(fitting) = hilt.fitting {
@@ -168,8 +168,11 @@ fn fit_hilt(client: &mut Client, item: &mut Item, hilt: &HiltTaken) {
             backed(item, backing);
         }
         let used = fitting_use(item, fitting);
-        if let Some(leather) = hilt.leather {
-            take_stock(client, leather, used.leather);
+        match hilt.leather {
+            // Plate's Strap parts (leatherwork plan PR 5), counted.
+            Some(straps) if fitting == Fitting::Straps => take_count(client, straps, used.straps),
+            Some(leather) => take_stock(client, leather, used.leather),
+            None => {}
         }
         if let Some(rivets) = hilt.rivets {
             take_count(client, rivets, used.rivets);

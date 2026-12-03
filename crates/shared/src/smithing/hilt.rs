@@ -123,15 +123,17 @@ pub enum HiltRefused {
     NotWood,
     /// The leather given isn't leather.
     NotLeather,
-    /// The plank or the leather is too small for the handle, or the leather
-    /// or rivets too few for plate's straps.
+    /// The plank or the leather is too small for the handle, or the straps
+    /// or rivets too few for plate.
     TooLittle,
     /// Armour finished without what its Fit needs (PRs 8 and 9): plate's
-    /// leather and rivets, scales' backing and rivets, lamellae's or ring
+    /// Straps and rivets, scales' backing and rivets, lamellae's or ring
     /// mail's leather.
     NeedsStraps,
     /// The rivets given aren't rivets.
     NotRivets,
+    /// Plate's straps given aren't Strap parts (leatherwork plan PR 5).
+    NotStraps,
     /// Something given that what is finished doesn't take: wood for plate,
     /// rivets for a handle, lamellar or ring mail.
     Unused,
@@ -148,8 +150,8 @@ pub struct HiltTaken {
     pub of: HiltOf,
     pub wood: Option<Id>,
     pub leather: Option<Id>,
-    /// Plate's or scales' rivets (PRs 8 and 9; the straps, backing or laces
-    /// are `leather`, by `fitting_use`).
+    /// Plate's or scales' rivets (PRs 8 and 9; plate's Strap parts, the
+    /// backing or laces are `leather`, by `fitting_use`).
     pub rivets: Option<Id>,
     /// What armour is fitted with, if anything.
     pub fitting: Option<super::Fitting>,
