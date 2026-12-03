@@ -1,12 +1,14 @@
 //! The options of an item's form (`RollRequest`), as dropdowns offer them:
 //! the values each can take (from `item_form::choices`), their words, and
-//! reading and setting them in a request. A draft's writer
-//! (`draft_writer.rs`) and the debug menu's Give Item both use them.
+//! reading them in a request (setting them is `option_asking.rs`). A
+//! draft's writer (`draft_writer.rs`) and the debug menu's Give Item both use
+//! them.
 
+use shared::armour::torso::{Links, PlateSize, Rings, ScaleShape, Weave};
 use shared::armour::{Construction, Dye, Finish, Style};
 use shared::cask::CaskSize;
 use shared::furniture::{Furniture, design_name};
-use shared::item_form::{Choices, Cut, Field, Limits, RollRequest};
+use shared::item_form::{Choices, Cut, Field, RollRequest};
 use shared::material::Material;
 use shared::part::PartDesign;
 use shared::potion::LiquidKind;
@@ -14,7 +16,7 @@ use shared::ranged::AmmoMake;
 use shared::vessel::VesselKind;
 
 /// Every option, in the order the panel shows them.
-pub const FIELDS: [Field; 17] = [
+pub const FIELDS: [Field; 23] = [
     Field::Part,
     Field::Furniture,
     Field::FurnitureSize,
@@ -26,6 +28,12 @@ pub const FIELDS: [Field; 17] = [
     Field::Material,
     Field::Finish,
     Field::Dye,
+    Field::Links,
+    Field::Weave,
+    Field::Rings,
+    Field::Sleeves,
+    Field::ScaleShape,
+    Field::PlateSize,
     Field::Settings,
     Field::GemMaterial,
     Field::GemCut,
@@ -66,6 +74,15 @@ pub enum OptionValue {
     FurnitureSize((u8, u8)),
     /// A smith's part's design.
     Part(PartDesign),
+    /// Torso mail's links, weave and rings (smithing plan PR 9).
+    Links(Links),
+    Weave(Weave),
+    Rings(Rings),
+    /// A torso piece with sleeves, or without.
+    Sleeves(bool),
+    /// Torso scales' shape, and scales' or lamellae's size.
+    ScaleShape(ScaleShape),
+    PlateSize(PlateSize),
 }
 
 /// A field's dropdown's name in a form.
@@ -88,6 +105,12 @@ pub fn ui_name(field: Field) -> &'static str {
         Field::Furniture => "furniture",
         Field::FurnitureSize => "furniture_size",
         Field::Part => "part",
+        Field::Links => "links",
+        Field::Weave => "weave",
+        Field::Rings => "rings",
+        Field::Sleeves => "sleeves",
+        Field::ScaleShape => "scale_shape",
+        Field::PlateSize => "plate_size",
     }
 }
 
@@ -111,6 +134,12 @@ pub fn any(field: Field) -> &'static str {
         Field::Furniture => "Any design",
         Field::FurnitureSize => "Any size",
         Field::Part => "Any design",
+        Field::Links => "Any links",
+        Field::Weave => "Any weave",
+        Field::Rings => "Any rings",
+        Field::Sleeves => "Sleeves or not",
+        Field::ScaleShape => "Any scales",
+        Field::PlateSize => "Any plate size",
     }
 }
 
@@ -145,6 +174,16 @@ pub fn values(field: Field, choices: &Choices) -> Vec<OptionValue> {
             .map(|&v| V::FurnitureSize(v))
             .collect(),
         Field::Part => choices.parts.iter().map(|&v| V::Part(v)).collect(),
+        Field::Links => choices.links.iter().map(|&v| V::Links(v)).collect(),
+        Field::Weave => choices.weaves.iter().map(|&v| V::Weave(v)).collect(),
+        Field::Rings => choices.rings.iter().map(|&v| V::Rings(v)).collect(),
+        Field::Sleeves => choices.sleeves.iter().map(|&v| V::Sleeves(v)).collect(),
+        Field::ScaleShape => (choices.scale_shapes.iter())
+            .map(|&v| V::ScaleShape(v))
+            .collect(),
+        Field::PlateSize => (choices.plate_sizes.iter())
+            .map(|&v| V::PlateSize(v))
+            .collect(),
     }
 }
 
@@ -171,6 +210,15 @@ pub fn words(value: OptionValue) -> String {
         OptionValue::Furniture(furniture) => design_name(furniture),
         OptionValue::FurnitureSize((long, short)) => format!("{long} × {short}"),
         OptionValue::Part(design) => design.name().to_string(),
+        OptionValue::Links(links) => links_words(links).to_owned(),
+        OptionValue::Weave(Weave::FourInOne) => "4-in-1 weave".to_owned(),
+        OptionValue::Weave(Weave::SixInOne) => "6-in-1 weave".to_owned(),
+        OptionValue::Weave(Weave::Japanese) => "Japanese weave".to_owned(),
+        OptionValue::Rings(rings) => format!("{rings:?} rings ({} mm)", rings.outside()),
+        OptionValue::Sleeves(true) => "With sleeves".to_owned(),
+        OptionValue::Sleeves(false) => "Sleeveless".to_owned(),
+        OptionValue::ScaleShape(shape) => format!("{shape:?} scales"),
+        OptionValue::PlateSize(size) => format!("{size:?} plates"),
     }
 }
 
@@ -197,85 +245,21 @@ pub fn asked(request: &RollRequest, field: Field) -> Option<OptionValue> {
         Field::Furniture => request.furniture.map(V::Furniture),
         Field::FurnitureSize => request.furniture_size.map(V::FurnitureSize),
         Field::Part => request.part.map(V::Part),
+        Field::Links => request.links.map(V::Links),
+        Field::Weave => request.weave.map(V::Weave),
+        Field::Rings => request.rings.map(V::Rings),
+        Field::Sleeves => request.sleeves.map(V::Sleeves),
+        Field::ScaleShape => request.scale_shape.map(V::ScaleShape),
+        Field::PlateSize => request.plate_size.map(V::PlateSize),
     }
 }
 
-/// The request asking for this value of its option.
-pub fn asking(request: RollRequest, value: OptionValue) -> RollRequest {
-    match value {
-        OptionValue::Style(style) => RollRequest {
-            style: Some(style),
-            ..request
-        },
-        OptionValue::Construction(c) => RollRequest {
-            construction: Some(c),
-            ..request
-        },
-        OptionValue::Material(m) => RollRequest {
-            material: Some(m),
-            ..request
-        },
-        OptionValue::Finish(finish) => RollRequest {
-            finish: Some(finish),
-            ..request
-        },
-        OptionValue::Dye(dye) => RollRequest {
-            dye: Some(dye),
-            ..request
-        },
-        OptionValue::Settings(count) => RollRequest {
-            settings: Some(count),
-            ..request
-        },
-        OptionValue::Gem(m) => RollRequest {
-            gem_material: Some(m),
-            ..request
-        },
-        OptionValue::Cut(cut) => RollRequest {
-            gem_cut: Some(cut),
-            ..request
-        },
-        OptionValue::Liquid(liquid) => RollRequest {
-            liquid: Some(liquid),
-            ..request
-        },
-        OptionValue::Effects(count) => RollRequest {
-            effects: Some(count),
-            ..request
-        },
-        OptionValue::CaskSize(size) => RollRequest {
-            cask_size: Some(size),
-            ..request
-        },
-        OptionValue::Vessel(vessel) => RollRequest {
-            vessel: Some(vessel),
-            ..request
-        },
-        OptionValue::Ammo(make) => RollRequest {
-            ammo: Some(make),
-            ..request
-        },
-        OptionValue::Furniture(furniture) => RollRequest {
-            furniture: Some(furniture),
-            ..request
-        },
-        OptionValue::Part(design) => RollRequest {
-            part: Some(design),
-            ..request
-        },
-        OptionValue::FurnitureSize(size) => RollRequest {
-            furniture_size: Some(size),
-            ..request
-        },
-        OptionValue::Long(cells) => {
-            let limits = Limits {
-                at_least_long: Some(cells),
-                ..Limits::NONE
-            };
-            RollRequest {
-                limits: Some(limits),
-                ..request
-            }
-        }
+/// How mail's links read.
+fn links_words(links: Links) -> &'static str {
+    match links {
+        Links::Butted => "Butted links",
+        Links::Riveted => "Riveted links",
+        Links::RivetedSolid => "Riveted and solid links",
+        Links::Welded => "Welded links",
     }
 }

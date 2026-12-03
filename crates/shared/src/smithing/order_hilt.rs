@@ -1,21 +1,23 @@
 //! What a finishing order gives the Fit step, checked: for a whole weapon a
 //! carried plank and a carried piece of leather for its handle (smithing
 //! plan PR 7), each big enough for it as finished from the blank
-//! (`hilt_use`); for plate (PR 8) carried leather for its straps and carried
-//! rivets, both, enough for it (`strap_use`). Only with a Fit step.
+//! (`hilt_use`); for armour its `Fitting` (PRs 8 and 9): plate's straps and
+//! rivets, scales' backing of leather or cloth and rivets, lamellae's laces,
+//! ring mail's leather, enough for it (`fitting_use`). Only with a Fit step.
 
 use super::{
-    Hilt, HiltOf, HiltRefused, HiltTaken, OrderRefused, SmithRefused, Step, completed, hilt_use,
-    strap_use, strapped,
+    Fitting, Hilt, HiltOf, HiltRefused, HiltTaken, OrderRefused, SmithRefused, Step, backed,
+    completed, fitting_use, hilt_use,
 };
+use crate::armour::torso::Backing;
 use crate::craft::Draft;
 use crate::id::{Id, stand_ins};
 use crate::item::{Inventory, Item, ItemKind, Quality};
 use crate::material::Material;
 use crate::stock::Stock;
 
-/// A carried stack's material and grams, perhaps.
-type Have = Option<(Material, u32)>;
+/// A carried stack's material, grams and stock, perhaps.
+type Have = Option<(Material, u32, Stock)>;
 
 impl Inventory {
     /// What `hilt` gives `piece` finished into `draft` by `steps`.
@@ -26,52 +28,77 @@ impl Inventory {
         draft: &Draft,
         steps: &[Step],
     ) -> Result<HiltTaken, OrderRefused> {
-        let plate = strapped(draft);
-        if hilt.is_empty() && !plate {
+        let fitting = Fitting::of(draft);
+        if hilt.is_empty() && fitting.is_none() {
             return Ok(HiltTaken::default());
         }
         if !steps.contains(&Step::Fit) {
             return Err(HiltRefused::NoFit.into());
         }
-        let wood = self.hilt_stock(hilt.wood, Stock::Plank, HiltRefused::NotWood)?;
-        let leather = self.hilt_stock(hilt.leather, Stock::Leather, HiltRefused::NotLeather)?;
+        let wood = self.hilt_stock(hilt.wood, &[Stock::Plank], HiltRefused::NotWood)?;
+        let leathers: &[Stock] = match fitting.is_some_and(Fitting::takes_cloth) {
+            true => &[Stock::Leather, Stock::Cloth],
+            false => &[Stock::Leather],
+        };
+        let leather = self.hilt_stock(hilt.leather, leathers, HiltRefused::NotLeather)?;
         let of = HiltOf {
-            wood: wood.map(|(material, _)| material),
-            leather: leather.map(|(material, _)| material),
+            wood: wood.map(|(material, ..)| material),
+            leather: leather.map(|(material, ..)| material),
         };
         let made = self.as_finished(piece, draft, steps)?;
-        match plate {
-            true => self.check_straps(hilt, &made, wood, leather)?,
-            false => check_handle(hilt, &made, of, wood, leather)?,
-        }
+        let backing = match fitting {
+            Some(fitting) => self.check_fitting(hilt, made, fitting, wood, leather)?,
+            None => {
+                check_handle(hilt, &made, of, wood, leather)?;
+                None
+            }
+        };
         Ok(HiltTaken {
             of,
             wood: hilt.wood,
             leather: hilt.leather,
             rivets: hilt.rivets,
+            fitting,
+            backing,
         })
     }
 
-    /// Plate's straps and rivets: both given, no wood, enough of each.
-    fn check_straps(
+    /// Armour's fitting: its leather (or a scale coat's cloth) given, rivets
+    /// given if it takes them and not otherwise, no wood, enough of each; a
+    /// scale coat's backing, if its grid allows it.
+    fn check_fitting(
         &self,
         hilt: Hilt,
-        made: &Item,
+        mut made: Item,
+        fitting: Fitting,
         wood: Have,
         leather: Have,
-    ) -> Result<(), OrderRefused> {
-        if wood.is_some() {
+    ) -> Result<Option<Backing>, OrderRefused> {
+        if wood.is_some() || (hilt.rivets.is_some() && !fitting.riveted()) {
             return Err(HiltRefused::Unused.into());
         }
-        let rivets = self.rivets(hilt.rivets)?;
-        let (Some((_, grams)), Some(rivets)) = (leather, rivets) else {
+        let rivets = match fitting.riveted() {
+            true => self.rivets(hilt.rivets)?,
+            false => Some(0),
+        };
+        let (Some((_, grams, stock)), Some(rivets)) = (leather, rivets) else {
             return Err(HiltRefused::NeedsStraps.into());
         };
-        let need = strap_use(made);
+        let need = fitting_use(&made, fitting);
         if grams < need.leather || rivets < need.rivets {
             return Err(HiltRefused::TooLittle.into());
         }
-        Ok(())
+        if fitting != Fitting::Backing {
+            return Ok(None);
+        }
+        let backing = match stock {
+            Stock::Cloth => Backing::Cloth,
+            _ => Backing::Leather,
+        };
+        if !backed(&mut made, backing) {
+            return Err(HiltRefused::Backing.into());
+        }
+        Ok(Some(backing))
     }
 
     /// `piece` as `draft` finished from it at Common, for what it takes.
@@ -94,11 +121,12 @@ impl Inventory {
         Ok(made.map_err(|_| SmithRefused::DraftUnfit)?)
     }
 
-    /// A carried piece of `stock` named for a handle: its material and grams.
+    /// A carried piece of one of `stocks` named for a handle or fitting: its
+    /// material, grams and stock.
     fn hilt_stock(
         &self,
         id: Option<Id>,
-        stock: Stock,
+        stocks: &[Stock],
         wrong: HiltRefused,
     ) -> Result<Have, OrderRefused> {
         let Some(id) = id else {
@@ -107,9 +135,9 @@ impl Inventory {
         let item = self.smith_piece(id)?;
         let form = item
             .stock()
-            .filter(|form| form.stock == stock)
+            .filter(|form| stocks.contains(&form.stock))
             .ok_or(wrong)?;
-        Ok(Some((form.material, form.grams)))
+        Ok(Some((form.material, form.grams, form.stock)))
     }
 
     /// How many rivets the carried stack named holds.
@@ -140,7 +168,7 @@ fn check_handle(
     if need.wood == 0 && need.leather == 0 {
         return Err(HiltRefused::NoHandle.into());
     }
-    let short = |have: Have, need: u32| have.is_some_and(|(_, g)| g < need);
+    let short = |have: Have, need: u32| have.is_some_and(|(_, g, _)| g < need);
     if short(wood, need.wood) || short(leather, need.leather) {
         return Err(HiltRefused::TooLittle.into());
     }

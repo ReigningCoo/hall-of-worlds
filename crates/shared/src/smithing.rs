@@ -16,12 +16,17 @@
 //! metal hilted at Fit with wood and leather (`hilt.rs`), whole blunt
 //! weapons, a pattern-welded ingot's strength carried into what it makes.
 //! PR 8 its plate: armour from a sheet strapped and riveted at Fit
-//! (`strap.rs`), its style and dye decided by the vise.
+//! (`strap.rs`), its style and dye decided by the vise. PR 9 its mail,
+//! scale and lamellar: rings woven by the mail pliers, which decide mail's
+//! links, weave and rings; scales punched and dished at the swage block;
+//! scales backed and riveted, lamellae laced, ring mail sewn at Fit
+//! (`fitting.rs`).
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod alloy;
 mod blank;
 mod check;
+mod fitting;
 mod hammer;
 mod hardware;
 mod hilt;
@@ -53,6 +58,7 @@ pub use blank::{Blank, Route, made_whole};
 pub use check::{
     ForgeHeat, SmithRefused, SmithStep, check_finishing, check_shaping, check_work, steps_of,
 };
+pub use fitting::{Fitting, backed, fitting_use};
 pub use hammer::{SMITHS_HAMMERS, is_smiths_hammer};
 pub use hardware::{HARDWARE, Hardware, check_metal, filed_to, key_lock};
 pub use hilt::{
@@ -78,9 +84,10 @@ pub use plan::{
 };
 pub use quench::{quench_failed, quench_fails, quench_holds, quench_risk, quench_steps};
 pub use run::{
-    FOLD_SECONDS, FOLD_WASTE_PERCENT, FORGE_WASTE_PERCENT, FOUND_WASTE_PERCENT, GRAMS_A_SECOND,
-    LEAST_STEP_SECONDS, MAIL_TIMES, MOST_WASTE_PERCENT, SHARPEN_WASTE_PERCENT, STEP_SECONDS,
-    TEMPER_SECONDS, run_seconds, waste_percent,
+    DRAW_TIMES, FOLD_SECONDS, FOLD_WASTE_PERCENT, FORGE_WASTE_PERCENT, FOUND_WASTE_PERCENT,
+    GRAMS_A_SECOND, LEAST_STEP_SECONDS, MAIL_GRAMS_A_SECOND, MAIL_SECONDS, MOST_MAIL_SECONDS,
+    MOST_WASTE_PERCENT, SHARPEN_WASTE_PERCENT, STEP_SECONDS, TEMPER_SECONDS, run_seconds,
+    waste_percent,
 };
 pub use skills::{
     ARMOURSMITHING, BLACKSMITHING, ENDURANCE, GENERAL, POWER, PRECISION, PRODUCTS, SMITHING,
@@ -99,6 +106,8 @@ pub const SMALL_ANVIL_GRAMS: u32 = 500;
 
 #[cfg(test)]
 mod hardware_tests;
+#[cfg(test)]
+mod mail_tests;
 #[cfg(test)]
 mod making_tests;
 #[cfg(test)]

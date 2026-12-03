@@ -126,24 +126,33 @@ pub enum HiltRefused {
     /// The plank or the leather is too small for the handle, or the leather
     /// or rivets too few for plate's straps.
     TooLittle,
-    /// Plate finished without leather for its straps and rivets at Fit
-    /// (PR 8).
+    /// Armour finished without what its Fit needs (PRs 8 and 9): plate's
+    /// leather and rivets, scales' backing and rivets, lamellae's or ring
+    /// mail's leather.
     NeedsStraps,
     /// The rivets given aren't rivets.
     NotRivets,
     /// Something given that what is finished doesn't take: wood for plate,
-    /// rivets for a handle.
+    /// rivets for a handle, lamellar or ring mail.
     Unused,
+    /// A backing its scale coat's style doesn't have (PR 9): leather for a
+    /// Classical one.
+    Backing,
 }
 
 /// The handle a run fits, or plate's straps and rivets, checked: what it is
 /// made of and the carried stacks it takes from (worked out again for the
-/// real item when the run lands, `hilt_use`, `strap_use`).
+/// real item when the run lands, `hilt_use`, `fitting_use`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct HiltTaken {
     pub of: HiltOf,
     pub wood: Option<Id>,
     pub leather: Option<Id>,
-    /// Plate's rivets (PR 8; its straps are `leather`, by `strap_use`).
+    /// Plate's or scales' rivets (PRs 8 and 9; the straps, backing or laces
+    /// are `leather`, by `fitting_use`).
     pub rivets: Option<Id>,
+    /// What armour is fitted with, if anything.
+    pub fitting: Option<super::Fitting>,
+    /// A scale coat's backing, by the stock given: cloth or leather.
+    pub backing: Option<crate::armour::torso::Backing>,
 }

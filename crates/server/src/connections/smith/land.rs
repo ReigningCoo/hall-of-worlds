@@ -8,7 +8,9 @@
 //! blank comes back a step poorer, to be finished again (owner's). A key is
 //! filed to the copied key's lock, which is kept. A whole weapon's handle
 //! is fitted from the plank and leather given (PR 7), their grams taken;
-//! plate's straps' leather and rivets are taken (PR 8); a pattern-welded
+//! armour's fitting is taken (plate's straps' leather and rivets, PR 8;
+//! scales' backing and rivets, lamellae's laces, ring mail's leather, PR 9),
+//! a scale coat given the backing it was fitted with; a pattern-welded
 //! ingot's pattern goes on with its blank.
 
 use bevy::prelude::*;
@@ -18,9 +20,9 @@ use shared::item::{Item, Quality};
 use shared::protocol::Smithed;
 use shared::rng::Seed;
 use shared::smithing::{
-    HiltTaken, SmithChecked, SmithInputs, alloy_ingot, blank_grams, completed, filed_to, hilt_use,
-    hilted, ingot_of, ingot_use, patterned, product_grams, quench_failed, quench_fails,
-    quench_holds, shaped, steps_of, strap_use, weld_ingot,
+    HiltTaken, SmithChecked, SmithInputs, alloy_ingot, backed, blank_grams, completed, filed_to,
+    fitting_use, hilt_use, hilted, ingot_of, ingot_use, patterned, product_grams, quench_failed,
+    quench_fails, quench_holds, shaped, steps_of, weld_ingot,
 };
 
 use crate::ServerWorld;
@@ -157,15 +159,21 @@ pub(super) fn land_checked(
 
 /// Gives a finished weapon the handle its Fit step was given (PR 7), and
 /// takes what it uses of the plank and the leather: their grams for the
-/// real item, at most what is left of them. Plate (PR 8) takes its straps'
-/// leather and its rivets instead.
+/// real item, at most what is left of them. Armour (PRs 8 and 9) takes its
+/// fitting's leather or cloth and rivets instead, a scale coat given its
+/// backing.
 fn fit_hilt(client: &mut Client, item: &mut Item, hilt: &HiltTaken) {
-    if let Some(rivets) = hilt.rivets {
-        let used = strap_use(item);
+    if let Some(fitting) = hilt.fitting {
+        if let Some(backing) = hilt.backing {
+            backed(item, backing);
+        }
+        let used = fitting_use(item, fitting);
         if let Some(leather) = hilt.leather {
             take_stock(client, leather, used.leather);
         }
-        take_count(client, rivets, used.rivets);
+        if let Some(rivets) = hilt.rivets {
+            take_count(client, rivets, used.rivets);
+        }
         return;
     }
     let Some(used) = hilt_use(item, hilt.of) else {

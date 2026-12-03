@@ -46,11 +46,15 @@ fn hilt_words(why: HiltRefused) -> &'static str {
         HiltRefused::NoFit => "Wood, leather and rivets go in at Fit: add a Fit step.",
         HiltRefused::NoHandle => "This has no handle to fit wood or leather to.",
         HiltRefused::NotWood => "A handle's wood is a plank.",
-        HiltRefused::NotLeather => "That isn't leather.",
+        HiltRefused::NotLeather => "That isn't leather (or cloth, for scales' backing).",
         HiltRefused::TooLittle => "Too little wood, leather or rivets for it.",
-        HiltRefused::NeedsStraps => "Plate needs leather for its straps and rivets at Fit.",
+        HiltRefused::NeedsStraps => {
+            "At Fit plate needs leather and rivets, scales a backing of leather or cloth and \
+            rivets, lamellae and ring mail leather."
+        }
         HiltRefused::NotRivets => "Those aren't rivets.",
         HiltRefused::Unused => "This doesn't take that at Fit.",
+        HiltRefused::Backing => "Scales of this style aren't backed with that.",
     }
 }
 
