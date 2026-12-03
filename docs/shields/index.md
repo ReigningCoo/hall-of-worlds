@@ -70,6 +70,8 @@ Crouched just behind it, you are covered from shots coming from in front of it: 
 
 The face may be covered with rawhide, leather, canvas, parchment, gesso and paint, a bronze skin or feathers, and its edge bound with rawhide, leather, iron, bronze or rattan. Many have a boss, a metal bowl over the hand in the middle; kites, heaters and pavises never do. Some have extras: spikes, a point, prongs, a lantern, horns or a staff. A few, such as the Clipeus, have a hollow behind that holds darts.
 
+Woodworkers make shields of planks, laminated or carved, of any wood, from seasoned boards with a saw, a chisel and a mallet. Theirs are bare wood, with no facing, rim or boss, and only of the kinds that can be wholly wood: round, kite and body shields, never bucklers.
+
 ## Looks
 
 Shields are mostly painted: one colour, halves, quarters, a cross or a sun wheel. Kites, heaters and pavises often carry a coat of arms. Others are left bare, studded with nails, embossed, lacquered, or striped with hide.

@@ -23,6 +23,7 @@ mod sling;
 mod strength;
 mod table;
 mod weight;
+mod wooden;
 
 pub use bash::{EXTRA_STAB, MOST_BASH_STAB, SPIKED_BOSS_STAB};
 pub use construction::Construction;
@@ -40,6 +41,7 @@ pub use roll::{main_materials, roll_any_shield, roll_design, roll_shield};
 pub use sling::{
     SLUNG_AGILITY_PERCENT, SLUNG_FRONT_LOSS, SLUNG_MOVE_PERCENT, SLUNG_SHARE, by_cover, slung_cover,
 };
+pub use wooden::{WOODEN_CONSTRUCTIONS, roll_wooden, wooden_designs};
 
 /// Every design, in the order they are rolled from.
 pub fn designs() -> impl Iterator<Item = Design> {
@@ -58,3 +60,5 @@ pub fn rolled_designs() -> impl Iterator<Item = (Design, Outline, (u16, u16), Wi
 mod hollow_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod wooden_tests;
