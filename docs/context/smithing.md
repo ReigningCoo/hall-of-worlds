@@ -1,6 +1,6 @@
 # Smithing: plan
 
-The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan, built on the Crafting foundations (`shared::stock` ingots by weight; `shared::craft` blanks, drafts, options by tool step, quench and quality; the drafts tab in `craft_panel`) and fitted to the Woodwork and Leatherwork plans. Research: `research-smithing.md`. Built so far: PR 1 (`shared: smithing`, `crafting_bench`'s Forge, the tool items, the Cupel), PR 2 (the rules in `shared: smithing`), PR 3 (the server's Smith ability), PR 4 (`client: smithing`, the panel), PR 5 (`shared: part`, the part items), PR 6 (tools and hardware: `shared: smithing`'s `Hardware`), PR 7 (weapons: `shared: smithing`'s `hilt.rs`, `made_whole`, `Item::pattern`), PR 8 (plate: `shared: smithing`'s `strap.rs`), PR 9 (mail, scale and lamellar: `shared: smithing`'s `fitting.rs`, torso parts in `RollRequest`), PR 10 (models: `client: item_art`'s `tool/smithing*` and `blank.rs`, `dungeon_map`'s `furniture/forge.rs`).
+The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan, built on the Crafting foundations (`shared::stock` ingots by weight; `shared::craft` blanks, drafts, options by tool step, quench and quality; the drafts tab in `craft_panel`) and fitted to the Woodwork and Leatherwork plans. Research: `research-smithing.md`. Built so far: PR 1 (`shared: smithing`, `crafting_bench`'s Forge, the tool items, the Cupel), PR 2 (the rules in `shared: smithing`), PR 3 (the server's Smith ability), PR 4 (`client: smithing`, the panel), PR 5 (`shared: part`, the part items), PR 6 (tools and hardware: `shared: smithing`'s `Hardware`), PR 7 (weapons: `shared: smithing`'s `hilt.rs`, `made_whole`, `Item::pattern`), PR 8 (plate: `shared: smithing`'s `strap.rs`), PR 9 (mail, scale and lamellar: `shared: smithing`'s `fitting.rs`, torso parts in `RollRequest`), PR 10 (models: `client: item_art`'s `tool/smithing*` and `blank.rs`, `dungeon_map`'s `furniture/forge.rs`), PR 11 (the players' page `docs/smithing.md`).
 
 ## Owner's decisions
 
@@ -98,7 +98,7 @@ Blade: ingot (or pattern-welded ingot) → Forge → Swage → blade blank; blad
 | 8 | Plate armour, taking Leatherwork's Straps (built; leather stock until Straps exist) | 7 | in order |
 | 9 | Mail, scale and lamellar (built) | 8 | in order |
 | 10 | Models and pictures: forge, anvils, tools, blanks, parts (built) | 1 | independent |
-| 11 | Players' Smithing wiki page | 9 | last |
+| 11 | Players' Smithing wiki page (built: `docs/smithing.md`) | 9 | last |
 
 Blunt weapons and Shields add head and boss grids: PRs 5 and 7 re-check against them.
 
