@@ -1,11 +1,10 @@
 //! What Woodwork makes from a draft, for now only things wholly of wood
 //! (woodwork plan PR 2; items needing metal parts wait for Smithing, PR 9;
-//! furniture since PR 6; wooden blunt weapons since PR 8, shields next):
-//! which
-//! blanks go in the input boxes, the tools it needs, and what suits it.
+//! furniture since PR 6; wooden blunt weapons since PR 8, shields since PR 9):
+//! which blanks go in the input boxes, the tools it needs, and what suits it.
 //! Claude's first guesses, to tune by playing.
 
-use super::{BLUNT_ROLL_WOOD, Blank, Tool};
+use super::{BLUNT_ROLL_WOOD, Blank, SHIELD_ROLL_WOOD, Tool};
 use crate::item::ItemKind;
 use crate::material::Material;
 
@@ -63,7 +62,7 @@ use ItemKind as K;
 use Tool::{Axe, Chisel, Drawknife, Lathe, Mallet, Saw};
 
 /// Every product, in the order the panel lists them.
-pub const PRODUCTS: [Product; 37] = [
+pub const PRODUCTS: [Product; 38] = [
     // Self bows; horn-and-sinew ones are wood at the core.
     seasoned(product(K::Bow, &[Stave], &[Axe, Drawknife])),
     // A wooden prod joined to a wooden stock.
@@ -163,6 +162,10 @@ pub const PRODUCTS: [Product; 37] = [
         &[Axe, Drawknife, Chisel, Mallet],
     ),
     product(K::Flail, &[Stave, Stave], &[Drawknife, Chisel, Mallet]),
+    // Wooden shields (PR 9): boards sawn, glued edge to edge or laminated
+    // by Joinery, or carved from one piece, and the grip shaped; made wholly
+    // of wood (`shield_in_wood`).
+    seasoned(product(K::Shield, &[Board, Board], &[Saw, Chisel, Mallet])),
 ];
 
 impl Product {
@@ -185,6 +188,8 @@ impl Product {
             K::Clogs => Material::Wood,
             // Rolled in oak, then made of the wood itself (`blunt_in_wood`).
             _ if self.kind.blunt_family().is_some() => BLUNT_ROLL_WOOD,
+            // Rolled in linden, then rolled again wooden (`shield_in_wood`).
+            K::Shield => SHIELD_ROLL_WOOD,
             _ => wood,
         }
     }

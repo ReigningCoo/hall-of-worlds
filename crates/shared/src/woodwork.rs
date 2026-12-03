@@ -23,6 +23,7 @@ mod processing;
 mod product;
 mod run;
 mod seasoning;
+mod shield;
 mod tool;
 mod wood_piece;
 mod workshop;
@@ -42,6 +43,7 @@ pub use processing::{GREEN_PERCENT, ProcessRefused, Processed, Processing, proce
 pub use product::{PRODUCTS, Product};
 pub use run::{FINISH_SECONDS, WOOD_PRACTICE, learn_sub_skills, run_seconds, run_ticks};
 pub use seasoning::{DAY_MINUTES, LOG_MM, MM_A_DAY, game_day, is_green, made_day, season_days};
+pub use shield::{SHIELD_ROLL_WOOD, shield_in_wood};
 pub use tool::{
     CARVING, HEWING, JOINERY, MALLET, RIVING, SAWING, SHAVING, TURNING, Tool, WOODWORK, is_mallet,
 };
@@ -61,5 +63,7 @@ mod making_tests;
 mod processing_tests;
 #[cfg(test)]
 mod run_tests;
+#[cfg(test)]
+mod shield_tests;
 #[cfg(test)]
 mod tests;

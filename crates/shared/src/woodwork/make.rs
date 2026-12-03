@@ -1,10 +1,12 @@
 //! What a making uses and gives: each part's grams (the product's weight
 //! shared out, plus waste), the finished item (through a work piece and
 //! `craft::finish`, so its options are the draft's its tools decided), a
-//! blunt weapon made wholly of its wood, its finish, a cask's toast, and the
+//! blunt weapon or shield made wholly of its wood, its finish, a cask's toast, and the
 //! offcuts back as kindling.
 
-use super::{MakeRefused, Making, Product, blunt_in_wood, offcuts, request_for, wood_of};
+use super::{
+    MakeRefused, Making, Product, blunt_in_wood, offcuts, request_for, shield_in_wood, wood_of,
+};
 use crate::cask::Toast;
 use crate::craft::{
     Draft, FinishRefused, MaterialUse, WorkForm, WorkHistory, finish, finish_seed, new_work_piece,
@@ -51,7 +53,7 @@ fn product_grams(draft: &Draft, product: &Product, wood: Material, seed: Seed) -
         &mut ids,
     );
     let mut item = item.ok()?;
-    blunt_in_wood(&mut item, wood);
+    in_wood(&mut item, wood, seed);
     Some(item.own_weight() * product.batch)
 }
 
@@ -120,7 +122,7 @@ pub fn make(
     let piece = new_work_piece(form, quality, work_piece, made_at);
     let draft = finishing_draft(making, product);
     let mut item = finish(&piece, &draft, quality, wearer, new_id(), made_at, new_id)?;
-    blunt_in_wood(&mut item, wood);
+    in_wood(&mut item, wood, finish_seed(work_piece));
     if product.batch > 1 && item.is_counted() {
         item.count = product.batch;
     }
@@ -131,6 +133,13 @@ pub fn make(
     let lost = taken.saturating_sub(item.own_weight());
     let kindling = offcuts(wood, lost, made_at, new_id);
     Ok(Made { item, kindling })
+}
+
+/// A blunt weapon or shield made wholly of `wood` (rolled from `seed`, the
+/// finishing seed).
+fn in_wood(item: &mut Item, wood: Material, seed: Seed) {
+    blunt_in_wood(item, wood);
+    shield_in_wood(item, wood, seed);
 }
 
 /// A cask's inside toasted as asked.
