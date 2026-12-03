@@ -7,7 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::Step;
+use super::{Hilt, Step};
 use crate::craft::Draft;
 use crate::id::Id;
 
@@ -19,12 +19,16 @@ pub enum SmithWork {
     Shape { ingot: Id, draft: Draft },
     /// A carried blank finished into `draft`'s item: the second process,
     /// `quench` a carried bottle for its Harden step (given back empty),
-    /// `copy` a carried key a new key is filed to (kept).
+    /// `copy` a carried key a new key is filed to (kept), `hilt` the
+    /// carried plank and leather the Fit step makes a whole weapon's handle
+    /// of (PR 7).
     Finish {
         piece: Id,
         draft: Draft,
         quench: Option<Id>,
         copy: Option<Id>,
+        #[serde(default)]
+        hilt: Hilt,
     },
     /// Two carried ingots welded and folded `folds` times into a
     /// pattern-welded ingot.

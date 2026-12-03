@@ -23,6 +23,9 @@ pub struct Weapon {
     pub quality: Quality,
     /// How fine its metal is (`Material::tier`, 1 to 4).
     pub metal_tier: u64,
+    /// A pattern-welded weapon's own strength, per mille in place of its
+    /// metal's (`smithing::Pattern::strength`, smithing plan PR 7).
+    pub pattern: Option<u64>,
     /// Its own skill node (`combat/melee/<type>/<weapon>`), when the tree has one
     /// by its name.
     pub skill: Option<SkillId>,
@@ -48,6 +51,7 @@ impl Weapon {
         length_mm: 0,
         quality: Quality::Common,
         metal_tier: 2,
+        pattern: None,
         skill: None,
         split: Split::BLUNT,
         natural: None,
@@ -69,6 +73,7 @@ impl Weapon {
                     length_mm: length * item.made.size.quarters() / 4,
                     quality: item.quality.unwrap_or_default(),
                     metal_tier: blade.blade_metal.tier(),
+                    pattern: patterned(item, blade.blade_metal),
                     skill: own_skill(family, blade.name()),
                     split: Split::of(blade),
                     natural: None,
@@ -150,4 +155,9 @@ impl Weapon {
 /// the tree has one.
 pub(super) fn own_skill(family: WeaponType, name: &str) -> Option<SkillId> {
     SkillId::find(&format!("combat/melee/{}/{}", family.key(), key_of(name)))
+}
+
+/// A pattern-welded item's strength per mille, its own metal `metal`.
+pub(super) fn patterned(item: &Item, metal: crate::material::Material) -> Option<u64> {
+    (item.pattern).map(|pattern| u64::from(pattern.strength(metal)))
 }

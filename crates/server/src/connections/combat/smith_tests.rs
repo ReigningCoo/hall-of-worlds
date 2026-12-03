@@ -13,13 +13,13 @@ use shared::facing::Heading;
 use shared::furniture::{Furniture, Material, Piece, Stone};
 use shared::id::Id;
 use shared::item::{Item, ItemKind, Quality, StackLimits};
-use shared::item_form::{Limits, RollRequest, give_commission};
+use shared::item_form::{ItemForm, Limits, RollRequest, give_commission};
 use shared::material::Material as Metal;
 use shared::protocol::{BenchAsk, ClientMessage, DevBench, Landed, ServerMessage, Smithed};
 use shared::site::{DevArea, DevLayout, DevMobs};
 use shared::skill::SkillId;
 use shared::smithing::{
-    POWER, PRECISION, SMITHING, SmithWork, SmithingOrder, Step, WEAPONSMITHING,
+    Hilt, POWER, PRECISION, SMITHING, SmithWork, SmithingOrder, Step, WEAPONSMITHING,
 };
 use shared::stock::{Stock, StockForm, new_item};
 use shared::woodcutting::new_kindling;
@@ -200,11 +200,23 @@ fn a_lit_forge_shapes_an_ingot_into_a_blank_then_a_sword() {
         .find(|placed| placed.item.kind == ItemKind::WorkPiece)
         .map(|placed| placed.item.id)
         .expect("the blank");
+    // Hilted at Fit with an oak plank (smithing plan PR 7).
+    let mut plank = ingot(Metal::Oak, 2000, 90);
+    if let Some(ItemForm::Stock(form)) = &mut plank.form {
+        form.stock = Stock::Plank;
+    }
+    give(&mut test, plank);
+    let hilt = Hilt {
+        wood: Some(Id::for_test(90)),
+        leather: None,
+        rivets: None,
+    };
     let finish = SmithWork::Finish {
         piece,
         draft: sword(),
         quench: None,
         copy: None,
+        hilt,
     };
     test.send(&[ClientMessage::Smith(order(
         &[Step::Sharpen, Step::Fit],
@@ -226,6 +238,15 @@ fn a_lit_forge_shapes_an_ingot_into_a_blank_then_a_sword() {
         "{made:?}"
     );
     assert_eq!(test.client.inventory.count_of(ItemKind::WorkPiece), 0);
+    let sword = (test.client.inventory.items.iter())
+        .find(|placed| placed.item.kind == ItemKind::Longsword)
+        .expect("the sword");
+    match &sword.item.form {
+        Some(ItemForm::Blade(blade)) => assert_eq!(blade.handle_material, Metal::Oak),
+        other => panic!("{other:?}"),
+    }
+    let plank = test.client.inventory.find(Id::for_test(90));
+    assert!(plank.is_none_or(|plank| plank.stock().unwrap().grams < 2000));
 }
 
 #[test]

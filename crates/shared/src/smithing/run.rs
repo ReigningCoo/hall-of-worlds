@@ -25,8 +25,16 @@ pub const MOST_WASTE_PERCENT: u32 = 75;
 pub const STEP_SECONDS: (u32, u32) = (20, 90);
 /// Grams that add a second to a step's time, over the shortest.
 pub const GRAMS_A_SECOND: u32 = 40;
-/// Mail takes this many times as long: every ring linked and riveted.
-pub const MAIL_TIMES: u32 = 6;
+/// Weaving mail (PR 9): every ring linked and riveted, far slower than any
+/// other step, by the rings' grams: `MAIL_SECONDS` and a second a
+/// `MAIL_GRAMS_A_SECOND`, at most `MOST_MAIL_SECONDS` (Claude's first guess:
+/// a 1.2 kg coif 4 minutes, a 9 kg hauberk 17).
+pub const MAIL_SECONDS: u32 = 120;
+pub const MAIL_GRAMS_A_SECOND: u32 = 10;
+pub const MOST_MAIL_SECONDS: u32 = 1800;
+/// Drawing wire for rings: drawn about three times between anneals (the
+/// research), so three times as long as a step.
+pub const DRAW_TIMES: u32 = 3;
 /// A fold's seconds.
 pub const FOLD_SECONDS: u32 = 15;
 /// Tempering after a quench.
@@ -51,7 +59,8 @@ impl Step {
         let (least, most) = STEP_SECONDS;
         let seconds = (least + grams / GRAMS_A_SECOND).min(most);
         match self {
-            Self::WeaveMail => seconds * MAIL_TIMES,
+            Self::WeaveMail => (MAIL_SECONDS + grams / MAIL_GRAMS_A_SECOND).min(MOST_MAIL_SECONDS),
+            Self::Draw => seconds * DRAW_TIMES,
             _ => seconds,
         }
     }

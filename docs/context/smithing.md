@@ -1,6 +1,6 @@
 # Smithing: plan
 
-The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan, built on the Crafting foundations (`shared::stock` ingots by weight; `shared::craft` blanks, drafts, options by tool step, quench and quality; the drafts tab in `craft_panel`) and fitted to the Woodwork and Leatherwork plans. Research: `research-smithing.md`. Built so far: PR 1 (`shared: smithing`, `crafting_bench`'s Forge, the tool items, the Cupel), PR 2 (the rules in `shared: smithing`), PR 3 (the server's Smith ability), PR 4 (`client: smithing`, the panel), PR 5 (`shared: part`, the part items), PR 6 (tools and hardware: `shared: smithing`'s `Hardware`).
+The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan, built on the Crafting foundations (`shared::stock` ingots by weight; `shared::craft` blanks, drafts, options by tool step, quench and quality; the drafts tab in `craft_panel`) and fitted to the Woodwork and Leatherwork plans. Research: `research-smithing.md`. Built so far: PR 1 (`shared: smithing`, `crafting_bench`'s Forge, the tool items, the Cupel), PR 2 (the rules in `shared: smithing`), PR 3 (the server's Smith ability), PR 4 (`client: smithing`, the panel), PR 5 (`shared: part`, the part items), PR 6 (tools and hardware: `shared: smithing`'s `Hardware`), PR 7 (weapons: `shared: smithing`'s `hilt.rs`, `made_whole`, `Item::pattern`), PR 8 (plate: `shared: smithing`'s `strap.rs`), PR 9 (mail, scale and lamellar: `shared: smithing`'s `fitting.rs`, torso parts in `RollRequest`).
 
 ## Owner's decisions
 
@@ -51,6 +51,25 @@ The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan,
 - Keys are filed to a carried key's lock (`SmithWork::Finish`'s `copy`, kept; `OrderRefused::KeyToCopy`; `filed_to`, `key_lock`): never to a door, so smithing can't open locks no key was found for. The panel takes the key to copy in a box (`Kind::Key`). Protocol 210.
 - Left: pewter vessels wait for Glass and pottery's `material` field on vessels (its PR 1) rather than adding a second one; plain tools keep no metal of their own (no form), so a brass tap and an iron one look and are worth the same for now.
 
+## Built in PR 7
+
+- Blades are made of any metal a smith works that holds an edge (steel, bronze, brass, mithril, adamantine...; not tin, lead or zinc), the random rolls unchanged (`blade::takes_blade_metal`).
+- Hilting at Fit (owner: quench, then hilt; wood and leather stock): the order's `Hilt` takes a carried plank and a piece of leather; the handle is the leather wrapped outside, else the wood, else the weapon's own metal; the wood is taken by the grip's weight in it, the leather as a wrap (or the whole handle with no wood). Whole blunt weapons (flails, chains, sticks, fist weapons, metal clubs and whips...) have their haft fitted the same way, Fit optional.
+- Axes, spears, polearms, maces and hammers are made only as heads (PR 5's weapon heads) for Woodwork's Joinery to haft (decision 14), never whole; knives and swords are whole.
+- A pattern-welded ingot's pattern goes through its blank onto the weapon (`Item::pattern`), whose blows hit by the pattern's strength instead of its metal's. Protocol 211.
+- Left: a pattern-welded weapon's name and value (still a plain one's); Woodwork's hafting doesn't carry a head's pattern yet.
+
+## Built in PR 8
+
+- Plate: every piece and set of armour smithed from a sheet (plate, laminar, splint, mirrors, mail and plate; any location) is strapped and riveted at Fit: the order's `Hilt` takes leather for the straps and a carried stack of rivets (`shared::part`'s), both needed, by the piece's weight (a rivet a 200 g, 12 g of leather a kilogram: Claude's first guesses), the server taking them when the run lands. The vise (Fit) decides armour's style and now its dye, the files (Finish) its finish, the blank its construction, the ingot its metal. The panel has a rivets box. Protocol 212.
+- Leatherwork's Strap parts aren't built yet (its goods PR): the straps are cut from leather stock until then, to be swapped for Straps when they land.
+
+## Built in PR 9
+
+- Mail and ring mail from rings (ingot → Draw → rings; rings → Weave mail), for every location with them: the mail pliers decide a torso's links, weave, rings and sleeves (`RollRequest`'s new torso parts, the Patterns tab's dropdowns) and, as mail has no Fit, its style and dye. Weaving is slow: 2 minutes and a second a 10 g of rings (a 9 kg hauberk 17 minutes), drawing three times a step (the research: drawn about three times between anneals). Ring mail's rings are sewn onto leather at Fit.
+- Scale and lamellar from scales (ingot → Forge → Swage, the swage block deciding a torso's scale shape and plate size): scales backed with leather or cloth and riveted at Fit (owner), the backing shown on the coat (a Classical coat only on cloth); lamellae laced with leather (Claude's). All by the piece's weight, as plate's straps (`Fitting`). Protocol 213.
+- Brigandines stay Leatherwork's.
+
 ## Rules from the research (for PR 2)
 
 Wrought iron can't be hardened by quenching; steel hardens and must be tempered; copper, bronze and brass harden only by cold hammering (work hardening) and crack when worked too far without annealing; quench liquids fastest to slowest brine, water, oil (foundations: a potion gives a weak lasting bonus); up to a third of quenches fail at low skill; folding evens carbon and removes voids, past about 20 folds no more gain; copper alloys forge weld poorly; the anvil's quality counts (rebound). Waste (first guesses): forging 3% a step, each fold 2% more, grinding 10% of a blade, raising, swaging, drawing and fitting 0%, casting 2% (sprues back as a smaller piece). Times about 20 to 90 s a step by grams, mail much longer. No temperature mini-game: the lit forge is the heat; the skills stand for judging colour.
@@ -69,9 +88,9 @@ Blade: ingot (or pattern-welded ingot) → Forge → Swage → blade blank; blad
 | 4 | The Smithing panel on `craft_panel` and the Patterns tab (built) | 3 | in order |
 | 5 | Parts: buckles and rivets first (Leatherwork), then heads, arrowheads and bolt heads, cask hoops, steel prods, fittings (Woodwork PR 10) (built) | 3 | in order |
 | 6 | Tools and hardware: knives, axes, kitchen tools (pans, cauldrons, taps), lanterns, keys, the smith's own tools (built) | 5 | in order |
-| 7 | Weapons: blades through both processes with hilting, and blunt heads finished (re-check against Blunt weapons) | 6 | in order |
-| 8 | Plate armour, taking Leatherwork's Straps | 7 | in order |
-| 9 | Mail, scale and lamellar | 8 | in order |
+| 7 | Weapons: blades through both processes with hilting, and blunt heads finished (re-check against Blunt weapons) (built) | 6 | in order |
+| 8 | Plate armour, taking Leatherwork's Straps (built; leather stock until Straps exist) | 7 | in order |
+| 9 | Mail, scale and lamellar (built) | 8 | in order |
 | 10 | Models and pictures: forge, anvils, tools, blanks, parts | 1 | independent |
 | 11 | Players' Smithing wiki page | 9 | last |
 

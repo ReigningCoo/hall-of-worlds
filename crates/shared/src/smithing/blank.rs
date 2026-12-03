@@ -2,16 +2,19 @@
 //! makes from an ingot, a work piece the second finishes. Blade: ingot →
 //! Forge → Swage → blade blank → Sharpen → Harden → Fit. Plate: ingot →
 //! Forge → sheet → Raise → Harden → Finish → Fit. Mail: ingot → Draw →
-//! rings → Weave mail. Scale and lamellar: ingot → Forge → Swage → scales →
-//! Fit. Heads: ingot → Forge or Found → head blank → Sharpen → Harden. Tools
-//! and hardware (PR 6, `Hardware`): ingot → Forge or Found → a bar, finished
-//! as each needs.
+//! rings → Weave mail (ring mail sewn onto leather at Fit). Scale and lamellar: ingot → Forge → Swage → scales →
+//! Fit. Heads: ingot → Forge or Found → head blank → Sharpen → Harden, a
+//! whole blunt weapon's handle fitted at Fit (PR 7). Tools and hardware
+//! (PR 6, `Hardware`): ingot → Forge or Found → a bar, finished as each
+//! needs. Axes, spears, polearms, maces and hammers are made as heads
+//! (`part::WeaponHead`) for Woodwork to haft, never whole (`made_whole`).
 
 use super::{ARMOURSMITHING, BLACKSMITHING, Hardware, Step, WEAPONSMITHING};
 use crate::armour::Construction;
 use crate::craft::{Draft, WorkForm};
 use crate::item::ItemKind;
 use crate::item_form::{Field, fields};
+use crate::part::HeadOf;
 
 /// One blank.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -24,7 +27,8 @@ pub enum Blank {
     Rings,
     /// Scales or lamellae, punched and dished.
     Scale,
-    /// A blunt weapon's head.
+    /// A blunt weapon's head: a part's, or a whole blunt weapon's (its
+    /// handle fitted at Fit).
     Head,
     /// A bar for tools and hardware.
     Bar,
@@ -77,9 +81,15 @@ impl Blank {
         match self {
             Self::Blade => route(&[Forge, Swage], &[], &[Sharpen, Fit], &[Harden, Finish]),
             Self::Sheet => route(&[Forge], &[], &[Raise, Fit], &[Harden, Finish, Swage]),
-            Self::Rings => route(&[Draw], &[], &[WeaveMail], &[Finish]),
+            // Ring mail's rings are sewn onto leather at Fit (PR 9).
+            Self::Rings => route(&[Draw], &[], &[WeaveMail], &[Finish, Fit]),
             Self::Scale => route(&[Forge, Swage], &[], &[Fit], &[Harden, Finish]),
-            Self::Head => route(&[Forge], &[Found], &[], &[Swage, Sharpen, Harden, Finish]),
+            Self::Head => route(
+                &[Forge],
+                &[Found],
+                &[],
+                &[Swage, Sharpen, Harden, Finish, Fit],
+            ),
             Self::Bar => route(
                 &[Forge],
                 &[Found],
@@ -122,6 +132,9 @@ impl Blank {
         if kind.is_part() {
             return Some(Self::of_part(kind));
         }
+        if !made_whole(kind) {
+            return None;
+        }
         if kind.blade_family().is_some() {
             return Some(Self::Blade);
         }
@@ -163,6 +176,9 @@ impl Blank {
         if Hardware::of(kind).is_some() {
             return self == Self::Bar;
         }
+        if !made_whole(kind) {
+            return false;
+        }
         match self {
             Self::Blade => kind.blade_family().is_some(),
             Self::Head => kind.blunt_family().is_some(),
@@ -170,4 +186,12 @@ impl Blank {
             Self::Bar => false,
         }
     }
+}
+
+/// Whether a smith makes `kind` whole (smithing plan PR 7, owner's
+/// production line): everything but the weapons whose heads leave the forge
+/// as parts for Woodwork's Joinery to haft (axes, spears, polearms, maces and
+/// hammers: `part::HeadOf`).
+pub fn made_whole(kind: ItemKind) -> bool {
+    HeadOf::of(kind).is_none()
 }

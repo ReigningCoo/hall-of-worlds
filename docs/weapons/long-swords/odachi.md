@@ -21,5 +21,5 @@ A very long, curved blade with one edge, for two hands. One of the [long swords]
 | Edges | One edge |
 | Curve | Slightly curved |
 | Guard | A disc |
-| Weight | About 1.6 kg with a steel blade; its size and what it is made of change it |
+| Weight | About 1.5 kg with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 6 to 1 × 8 cells |

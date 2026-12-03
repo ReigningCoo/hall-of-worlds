@@ -2,7 +2,7 @@
 //! metal asked for, and limits, which may make one another family's kind.
 
 use super::give::{set_blade, set_blunt};
-use super::request::{Field, Refused, RollRequest, keep_only};
+use super::request::{Field, Refused, RollRequest};
 use super::{ItemForm, Limits};
 use crate::creature::Size;
 use crate::item::{Item, Quality};
@@ -32,7 +32,7 @@ pub(super) fn blade_form_to(
     quality: Quality,
     request: &RollRequest,
 ) -> Result<Option<(ItemForm, Size)>, Refused> {
-    if !keep_only(&mut blade::blade_metals(quality), request.material) {
+    if (request.material).is_some_and(|metal| !blade::takes_blade_metal(quality, metal)) {
         return Err(Refused(Field::Material));
     }
     let limits = limits_of(request, size);

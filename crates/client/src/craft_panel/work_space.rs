@@ -63,6 +63,7 @@ pub fn output_item(
             history: WorkHistory::default(),
             stage: 0,
             construction: draft.request.construction,
+            pattern: None,
         },
     };
     if blank.becomes != draft.kind {

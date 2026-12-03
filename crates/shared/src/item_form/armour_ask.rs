@@ -104,6 +104,10 @@ fn keep_to(
     {
         return Err(Field::Dye);
     }
+    form.adopt_torso_parts(request)?;
+    if !fits(form) {
+        return Err(Field::Construction);
+    }
     Ok(())
 }
 

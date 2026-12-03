@@ -4,7 +4,10 @@
 //! tongs, then the work's own rules (`order_make.rs`, `order_ingots.rs`):
 //! what it takes, its plan (chance, quality) and its seconds.
 
-use super::{AlloyRefused, Blank, SmithRefused, SmithStep, SmithWork, SmithingOrder, Smithy, Step};
+use super::{
+    AlloyRefused, Blank, HiltRefused, HiltTaken, SmithRefused, SmithStep, SmithWork, SmithingOrder,
+    Smithy, Step,
+};
 use crate::craft::{Draft, Planned, Quench};
 use crate::energy::ACTION_TICKS_PER_SECOND;
 use crate::id::Id;
@@ -32,8 +35,16 @@ pub enum OrderRefused {
     KeyToCopy,
     /// The metals don't alloy.
     Alloy(AlloyRefused),
+    /// What is given for a handle can't be fitted (PR 7).
+    Hilt(HiltRefused),
     /// The smithing rules refuse it.
     Smith(SmithRefused),
+}
+
+impl From<HiltRefused> for OrderRefused {
+    fn from(why: HiltRefused) -> Self {
+        Self::Hilt(why)
+    }
 }
 
 impl From<SmithRefused> for OrderRefused {
@@ -60,6 +71,8 @@ pub enum SmithInputs {
         quench: Option<(Quench, Id)>,
         /// The lock a key is filed to (the copied key's).
         lock: Option<Id>,
+        /// The handle fitted, and the stacks it takes from.
+        hilt: HiltTaken,
     },
     /// Two ingots welded and folded.
     Weld { a: Item, b: Item, folds: u8 },
@@ -135,7 +148,11 @@ impl Inventory {
                 draft,
                 quench,
                 copy,
-            } => self.check_finish(steps, (*piece, *quench, *copy), draft, smithy, skills),
+                hilt,
+            } => {
+                let named = (*piece, *quench, *copy, *hilt);
+                self.check_finish(steps, named, draft, smithy, skills)
+            }
             SmithWork::Weld { a, b, folds } => {
                 self.check_welding(steps, (*a, *b), *folds, smithy, skills)
             }

@@ -37,6 +37,11 @@ pub struct WorkForm {
     /// sheet, rings or scales (smithing plan PR 2). Older saves have none.
     #[serde(default)]
     pub construction: Option<Construction>,
+    /// The pattern of the pattern-welded ingot it was shaped from (smithing
+    /// plan PR 7), carried into what it is finished as. Older saves have
+    /// none.
+    #[serde(default)]
+    pub pattern: Option<crate::smithing::Pattern>,
 }
 
 impl WorkForm {
@@ -66,6 +71,7 @@ pub fn dev_work_piece(material: Option<Material>) -> Result<WorkForm, Refused> {
         history: WorkHistory::default(),
         stage: 1,
         construction: None,
+        pattern: None,
     })
 }
 

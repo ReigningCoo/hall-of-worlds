@@ -240,6 +240,7 @@ fn a_blank_is_finished_only_into_what_it_becomes() {
         draft,
         quench: None,
         copy: None,
+        hilt: Hilt::default(),
     };
     let steps = [Step::Sharpen, Step::Fit];
     let asked = order(&steps, finish(draft));

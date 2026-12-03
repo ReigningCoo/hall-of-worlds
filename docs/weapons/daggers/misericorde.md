@@ -21,5 +21,5 @@ A thin, narrow blade for finding the gaps in armour. One of the [daggers](./). N
 | Edges | Only a point |
 | Curve | Straight |
 | Guard | Mostly a cross guard; some no guard |
-| Weight | About 450 g with a steel blade; its size and what it is made of change it |
+| Weight | About 400 g with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 1 to 1 × 2 cells |

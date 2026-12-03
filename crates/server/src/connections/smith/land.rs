@@ -6,17 +6,23 @@
 //! steel's kindling) whole. Finishing takes the blank and the quench's
 //! bottle (given back empty): on a failed chance or a failed quench the
 //! blank comes back a step poorer, to be finished again (owner's). A key is
-//! filed to the copied key's lock, which is kept.
+//! filed to the copied key's lock, which is kept. A whole weapon's handle
+//! is fitted from the plank and leather given (PR 7), their grams taken;
+//! armour's fitting is taken (plate's straps' leather and rivets, PR 8;
+//! scales' backing and rivets, lamellae's laces, ring mail's leather, PR 9),
+//! a scale coat given the backing it was fitted with; a pattern-welded
+//! ingot's pattern goes on with its blank.
 
 use bevy::prelude::*;
 use shared::brewing::brewed_into;
-use shared::craft::{CERTAIN, Taken, finish_seed, outcome, take_material};
+use shared::craft::{CERTAIN, MaterialUse, Taken, finish_seed, outcome, take_material};
 use shared::item::{Item, Quality};
 use shared::protocol::Smithed;
 use shared::rng::Seed;
 use shared::smithing::{
-    SmithChecked, SmithInputs, alloy_ingot, blank_grams, completed, filed_to, ingot_of, ingot_use,
-    product_grams, quench_failed, quench_fails, quench_holds, shaped, steps_of, weld_ingot,
+    HiltTaken, SmithChecked, SmithInputs, alloy_ingot, backed, blank_grams, completed, filed_to,
+    fitting_use, hilt_use, hilted, ingot_of, ingot_use, patterned, product_grams, quench_failed,
+    quench_fails, quench_holds, shaped, steps_of, weld_ingot,
 };
 
 use crate::ServerWorld;
@@ -62,13 +68,16 @@ pub(super) fn land_checked(
             let history = checked.planned.history.clone();
             let grams = blank_grams(*blank, grams);
             let ranks = (history, materials, quality);
-            shaped(draft, *metal, grams, ranks, id, made_at)
+            let mut piece = shaped(draft, *metal, grams, ranks, id, made_at);
+            patterned(&mut piece, ingot);
+            piece
         }
         SmithInputs::Finish {
             piece,
             draft,
             quench,
             lock,
+            hilt,
         } => {
             let mut blank = client.inventory.take_one(piece.id, &mut new_id)?;
             if let Some((_, bottle)) = quench
@@ -104,6 +113,7 @@ pub(super) fn land_checked(
                     if let Some(lock) = lock {
                         filed_to(&mut item, *lock);
                     }
+                    fit_hilt(client, &mut item, hilt);
                     item
                 }
                 Err(why) => {
@@ -145,6 +155,79 @@ pub(super) fn land_checked(
         }
     };
     Some(told(client, world, made))
+}
+
+/// Gives a finished weapon the handle its Fit step was given (PR 7), and
+/// takes what it uses of the plank and the leather: their grams for the
+/// real item, at most what is left of them. Armour (PRs 8 and 9) takes its
+/// fitting's leather or cloth and rivets instead, a scale coat given its
+/// backing.
+fn fit_hilt(client: &mut Client, item: &mut Item, hilt: &HiltTaken) {
+    if let Some(fitting) = hilt.fitting {
+        if let Some(backing) = hilt.backing {
+            backed(item, backing);
+        }
+        let used = fitting_use(item, fitting);
+        if let Some(leather) = hilt.leather {
+            take_stock(client, leather, used.leather);
+        }
+        if let Some(rivets) = hilt.rivets {
+            take_count(client, rivets, used.rivets);
+        }
+        return;
+    }
+    let Some(used) = hilt_use(item, hilt.of) else {
+        return;
+    };
+    if !hilted(item, hilt.of) {
+        return;
+    }
+    for (stack, grams) in [(hilt.wood, used.wood), (hilt.leather, used.leather)] {
+        if let Some(stack) = stack {
+            take_stock(client, stack, grams);
+        }
+    }
+}
+
+/// Takes `count` of the carried counted stack `id`, at most what it holds.
+fn take_count(client: &mut Client, id: shared::id::Id, count: u32) {
+    let Some(have) = client.inventory.carried_piece(id).map(Item::count) else {
+        return;
+    };
+    let count = count.min(have);
+    if count == 0 {
+        return;
+    }
+    let part = client.inventory.lift_count(id, count, &mut new_id);
+    if let Some(part) = part {
+        client.inventory.hand_over(part);
+    }
+}
+
+/// Takes `grams` of the carried stock `id`: the whole piece when that is
+/// all of it, else a smaller piece left.
+fn take_stock(client: &mut Client, id: shared::id::Id, grams: u32) {
+    let Some(piece) = client.inventory.carried_piece(id) else {
+        return;
+    };
+    let mut left = piece.clone();
+    let have = left.stock().map_or(0, |stock| stock.grams);
+    let used = MaterialUse {
+        grams: grams.min(have),
+        waste_percent: 0,
+    };
+    if used.grams == 0 {
+        return;
+    }
+    match take_material(&mut left, used, new_id()) {
+        Some(Taken::Cut(_)) => {
+            client.inventory.replace_carried(left);
+        }
+        Some(Taken::Whole) => {
+            client.inventory.take_one(id, &mut new_id);
+        }
+        None => {}
+    }
 }
 
 /// Takes each carried item in `ids` whole; `None` (nothing taken) if one

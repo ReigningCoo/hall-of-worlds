@@ -13,7 +13,8 @@ use shared::item_form::{Field, RollRequest, choices, fields};
 use shared::protocol::{ClientMessage, RecipeAsk};
 use shared::recipe::{Craft, MOST_NAME_CHARS, fitting_name};
 
-use super::option_value::{FIELDS, OptionValue, any, asked, asking, ui_name, values, words};
+use super::option_asking::asking;
+use super::option_value::{FIELDS, OptionValue, any, asked, ui_name, values, words};
 use crate::dom::{Dom, UiEvent, UiValue};
 
 /// A draft being written, and what its dropdowns offer now.

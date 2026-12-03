@@ -1,8 +1,14 @@
 //! What each input box takes, all carried (the server's rule): an ingot, a
-//! blank to finish, kindling for steel, or a bottle to quench in. On the
-//! whole row at most two ingots (a weld's or an alloy's two pieces), one
-//! blank, one stack of kindling, one quench bottle and one key to copy (a
-//! new key is filed to its lock); at most `MOST_BOXES`
+//! blank to finish, kindling for steel, a bottle to quench in, a key to
+//! copy, a plank and leather for a whole weapon's handle at Fit (PR 7), or
+//! leather for plate's straps and rivets at Fit (PR 8), leather or cloth
+//! for scales' backing (with rivets), leather for lamellae's laces and ring
+//! mail (PR 9).
+//! On the whole row at most two ingots (a weld's or an alloy's two pieces),
+//! one blank, one stack of kindling, one quench bottle, one key to copy (a
+//! new key is filed to its lock), one plank, one piece of leather and one
+//! stack of rivets; at
+//! most `MOST_BOXES`
 //! a step. Which goes with which steps is the rules' to say
 //! (`Inventory::check_smithing`), shown beside the steps.
 
@@ -10,6 +16,7 @@ use shared::craft::Quench;
 use shared::id::Id;
 use shared::item::{Inventory, Item, ItemKind};
 use shared::smithing::{ingot_of, key_lock};
+use shared::stock::Stock;
 
 use super::bench::{Kind, Station};
 use crate::craft_panel::Refusal;
@@ -18,26 +25,38 @@ use crate::craft_panel::Refusal;
 pub(super) const MOST_BOXES: usize = 3;
 
 /// Every kind of box.
-const KINDS: [Kind; 5] = [
+const KINDS: [Kind; 8] = [
     Kind::Ingot,
     Kind::Blank,
     Kind::Kindling,
     Kind::Quench,
     Kind::Key,
+    Kind::Wood,
+    Kind::Leather,
+    Kind::Rivets,
 ];
 
 /// The most of each kind on the whole row.
 fn most(kind: Kind) -> usize {
     match kind {
         Kind::Ingot => 2,
-        Kind::Blank | Kind::Kindling | Kind::Quench | Kind::Key => 1,
+        Kind::Blank
+        | Kind::Kindling
+        | Kind::Quench
+        | Kind::Key
+        | Kind::Wood
+        | Kind::Leather
+        | Kind::Rivets => 1,
     }
 }
 
 /// What a box takes, and how to empty or move a filled one.
 pub(super) fn tip(filled: bool) -> String {
     let takes = "An ingot (two to weld or alloy), a blank to finish, kindling to make \
-        steel, a bottle of brine, water, oil or a potion to quench in, or a key to copy;         all carried";
+        steel, a bottle of brine, water, oil or a potion to quench in, a key to copy, a \
+        plank and leather for a weapon's handle at Fit, leather for plate's straps and \
+        rivets, leather or cloth for scales' backing and rivets, or leather for lamellae's \
+        laces and ring mail at Fit; all carried";
     match filled {
         true => format!("{takes}. Click to take it out, or drag it to another box."),
         false => format!("{takes}."),
@@ -67,9 +86,21 @@ pub(super) fn kind_of(carried: &Inventory, id: Id) -> Result<Kind, Refusal> {
     if key_lock(item).is_some() {
         return Ok(Kind::Key);
     }
+    if item.kind == ItemKind::Rivets {
+        return Ok(Kind::Rivets);
+    }
+    match item.stock().map(|form| form.stock) {
+        Some(Stock::Plank) => return Ok(Kind::Wood),
+        // Cloth goes in the same box: scales' backing (PR 9).
+        Some(Stock::Leather | Stock::Cloth) => return Ok(Kind::Leather),
+        _ => {}
+    }
     match Quench::of(item) {
         Some(_) => Ok(Kind::Quench),
-        None => Err("Only ingots, blanks, kindling, a bottle to quench in and a key to copy"),
+        None => Err(
+            "Only ingots, blanks, kindling, a bottle to quench in, a key to copy, a \
+            plank, leather or cloth and rivets",
+        ),
     }
 }
 
@@ -84,7 +115,7 @@ pub(super) fn station_ok(station: &Station) -> Result<(), Refusal> {
 /// Whether the whole row keeps to its limits, and a stack is in one box.
 pub(super) fn bench_ok(steps: &[Station]) -> Result<(), Refusal> {
     let mut seen: Vec<Id> = Vec::new();
-    let mut counts = [0usize; 5];
+    let mut counts = [0usize; KINDS.len()];
     for station in steps {
         station_ok(station)?;
         for input in &station.inputs.0 {
@@ -103,6 +134,9 @@ pub(super) fn bench_ok(steps: &[Station]) -> Result<(), Refusal> {
                 Kind::Kindling => "One stack of kindling",
                 Kind::Quench => "One bottle to quench in",
                 Kind::Key => "One key to copy",
+                Kind::Wood => "One plank for a handle",
+                Kind::Leather => "One piece of leather or cloth for a handle or fitting",
+                Kind::Rivets => "One stack of rivets",
             });
         }
     }

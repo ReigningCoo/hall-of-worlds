@@ -1,10 +1,13 @@
 //! Which smithing step decides which option of a draft (owner: options
 //! belong to tools; smithing plan PR 2): the anvil's Forge a blade's or
 //! head's shape (its limits) and a part's design and hoops' cask size (PR 5),
-//! the vise's Fit armour's style, the files'
-//! Finish armour's finish. A piece's metal is always its ingot's, and
-//! armour's construction its blank's; the rest (armour's cloth and lacing)
-//! are rolled.
+//! the vise's Fit armour's style and the dye of its cloth, lacing and straps
+//! (PR 8) and whether it has sleeves, the files' Finish armour's finish; the
+//! mail pliers' Weave mail mail's links, weave and rings, and on mail (which
+//! has no Fit) the vise's options too; the swage block's Swage scales' shape
+//! and scales' or lamellae's size (PR 9). A piece's metal is always its
+//! ingot's, and armour's construction its blank's; the rest (which cloth,
+//! lining) are rolled.
 
 use super::Step;
 use crate::craft::{Decides, Draft, OptionTable, WorkHistory};
@@ -34,8 +37,43 @@ pub const OPTIONS: OptionTable = OptionTable(&[
         kinds: &[],
     },
     Decides {
+        tool: ItemKind::Vise,
+        field: Field::Dye,
+        kinds: &[],
+    },
+    Decides {
+        tool: ItemKind::Vise,
+        field: Field::Sleeves,
+        kinds: &[],
+    },
+    Decides {
         tool: ItemKind::Files,
         field: Field::Finish,
+        kinds: &[],
+    },
+    Decides {
+        tool: ItemKind::MailPliers,
+        field: Field::Links,
+        kinds: &[],
+    },
+    Decides {
+        tool: ItemKind::MailPliers,
+        field: Field::Weave,
+        kinds: &[],
+    },
+    Decides {
+        tool: ItemKind::MailPliers,
+        field: Field::Rings,
+        kinds: &[],
+    },
+    Decides {
+        tool: ItemKind::SwageBlock,
+        field: Field::ScaleShape,
+        kinds: &[],
+    },
+    Decides {
+        tool: ItemKind::SwageBlock,
+        field: Field::PlateSize,
         kinds: &[],
     },
 ]);
@@ -62,9 +100,15 @@ pub fn used_tools(history: &WorkHistory, steps: &[Step]) -> Vec<ItemKind> {
 
 /// What `draft` is finished as once the tools `used` have worked it
 /// (`used_tools`): only the options they decided, and armour's construction
-/// always (its blank's). The metal is the work piece's (`craft::finish`).
+/// always (its blank's). Mail is finished by the mail pliers with no Fit
+/// step, so there they decide the vise's options too (style, dye, sleeves).
+/// The metal is the work piece's (`craft::finish`).
 pub fn request_for(draft: &Draft, used: &[ItemKind]) -> RollRequest {
-    let mut request = OPTIONS.kept(draft.kind, draft.request, used);
+    let mut used = used.to_vec();
+    if used.contains(&ItemKind::MailPliers) {
+        used.push(ItemKind::Vise);
+    }
+    let mut request = OPTIONS.kept(draft.kind, draft.request, &used);
     request.construction = draft.request.construction;
     request
 }

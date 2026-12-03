@@ -241,9 +241,9 @@ fn finishing_makes_the_draft_from_the_work_piece() {
     assert_eq!(finished(&piece, &draft, 8).unwrap().form, sword.form);
     let dagger = blank(ItemKind::Dagger);
     assert_eq!(finished(&dagger, &draft, 9), Err(FinishRefused::OtherKind));
-    // A metal blades can't be made of.
+    // A metal blades can't be made of: too soft to hold an edge.
     let steel = WorkForm {
-        material: Material::Steel,
+        material: Material::Tin,
         ..piece.work().unwrap().clone()
     };
     let steel = new_work_piece(steel, Quality::Rare, Id::for_test(10), None);

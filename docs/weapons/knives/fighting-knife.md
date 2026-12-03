@@ -21,5 +21,5 @@ A straight, tapering knife with two edges and a cross guard, made for fighting. 
 | Edges | Two edges |
 | Curve | Straight |
 | Guard | A cross guard |
-| Weight | About 550 g with a steel blade; its size and what it is made of change it |
+| Weight | About 500 g with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 1 to 1 × 2 cells |

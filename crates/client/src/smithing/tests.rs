@@ -223,3 +223,81 @@ fn a_key_to_copy_goes_in_a_box_and_with_a_pattern_into_the_order() {
         SmithWork::Finish { copy: Some(copy), .. } if copy == Id::for_test(6)
     ));
 }
+
+#[test]
+fn a_plank_and_leather_go_in_boxes_and_into_the_orders_hilt() {
+    let stock = |kind: Stock, material, id| {
+        let mut item = ingot(material, 500, id);
+        if let Some(ItemForm::Stock(form)) = &mut item.form {
+            form.stock = kind;
+        }
+        item
+    };
+    let carried = carrying(vec![
+        stock(Stock::Plank, Material::Oak, 20),
+        stock(Stock::Leather, Material::Leather, 21),
+        stock(Stock::Plank, Material::Ash, 22),
+    ]);
+    let mut bench = bench_of(&[Step::Fit]);
+    for (n, id) in [20, 21].into_iter().enumerate() {
+        let place = Place::Input(0, n);
+        assert!(drop_in(&mut bench, &carried, place, Id::for_test(id)));
+    }
+    assert_eq!(bench.all(Kind::Wood), [Id::for_test(20)]);
+    assert_eq!(bench.all(Kind::Leather), [Id::for_test(21)]);
+    let second = fits(&bench, &carried, Place::Input(0, 2), Id::for_test(22));
+    assert!(second.is_err(), "one plank");
+    let piece = shared::smithing::shaped(
+        &sword(),
+        Material::Iron,
+        1500,
+        (Default::default(), Quality::Common, Quality::Common),
+        Id::for_test(7),
+        None,
+    );
+    let carried = carrying(vec![
+        stock(Stock::Plank, Material::Oak, 20),
+        stock(Stock::Leather, Material::Leather, 21),
+        piece,
+    ]);
+    let mut bench = bench_of(&[Step::Fit]);
+    for (n, id) in [20, 21, 7].into_iter().enumerate() {
+        let place = Place::Input(0, n);
+        assert!(drop_in(&mut bench, &carried, place, Id::for_test(id)));
+    }
+    bench.draft = Some((sword(), String::new()));
+    let order = bench.order(1, None).unwrap();
+    assert!(matches!(
+        order.work,
+        SmithWork::Finish { hilt, .. }
+            if hilt.wood == Some(Id::for_test(20)) && hilt.leather == Some(Id::for_test(21))
+    ));
+}
+
+#[test]
+fn rivets_go_in_a_box_and_into_the_orders_hilt() {
+    let draft = Draft::new(ItemKind::Rivets, None, RollRequest::NONE);
+    let piece = shared::smithing::shaped(
+        &draft,
+        Material::Iron,
+        200,
+        (Default::default(), Quality::Common, Quality::Common),
+        Id::for_test(30),
+        None,
+    );
+    let ids = (Id::for_test(31), None);
+    let human = shared::creature::CreatureKind::Human;
+    let quality = Quality::Common;
+    let mut new_ids = stand_ins();
+    let rivets =
+        shared::smithing::completed(&piece, &draft, &[], None, quality, human, ids, &mut new_ids);
+    let carried = carrying(vec![rivets.unwrap()]);
+    let mut bench = bench_of(&[Step::Fit]);
+    assert!(drop_in(
+        &mut bench,
+        &carried,
+        Place::Input(0, 0),
+        Id::for_test(31)
+    ));
+    assert_eq!(bench.all(Kind::Rivets), [Id::for_test(31)]);
+}

@@ -21,5 +21,5 @@ A wavy blade, wider at its base, on an angled handle. One of the [daggers](./). 
 | Edges | Two edges |
 | Curve | Wavy |
 | Guard | No guard |
-| Weight | About 600 g with a steel blade; its size and what it is made of change it |
+| Weight | About 550 g with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 2 to 1 × 4 cells |

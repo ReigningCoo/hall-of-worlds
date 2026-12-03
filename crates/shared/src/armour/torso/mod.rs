@@ -6,6 +6,7 @@
 mod body;
 mod grid;
 mod grid_body;
+mod make;
 mod materials;
 mod names;
 mod names_plates;
@@ -25,6 +26,7 @@ mod tests;
 use serde::{Deserialize, Serialize};
 
 pub use body::TorsoBody;
+pub use make::TorsoPart;
 pub use parts::{Breast, Fluting, Links, Plackart, Quilting, Rings, Weave};
 pub use plates::{Backing, Lacing, LamellarCut, Mirrors, PlateRows, PlateSize, Rivets, ScaleShape};
 pub use roll::roll;
