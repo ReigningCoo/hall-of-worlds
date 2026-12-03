@@ -5,8 +5,7 @@ use serde::{Deserialize, Serialize};
 /// A kind of item. Saved by name, so new ones can go anywhere in the list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ItemKind {
-    /// A fruit or nut (`shared::fruit`), counted: which one is in its form.
-    /// Saved apples load as fruit, given the apple's form (`item::Saved`).
+    /// A fruit or nut (`shared::fruit`), counted, which in its form; saved apples load as one.
     #[serde(alias = "Apple")]
     Fruit,
     /// A vegetable, pulse or grain (`shared::vegetable`), counted: which one is in its form.
@@ -84,8 +83,7 @@ pub enum ItemKind {
     Lasso,
     Blowgun,
     SpearThrower,
-    // Ammunition (`shared::ranged`, ranged weapons plan PR 2): counted, its
-    // form saying its make, so stacking by it.
+    // Ammunition (`shared::ranged`, ranged weapons plan PR 2): counted, stacking by its make.
     Arrow,
     CrossbowBolt,
     /// Sling stones, clay shot and lead bullets, told apart by their forms.
@@ -173,8 +171,7 @@ pub enum ItemKind {
     Retort,
     /// The Alembic apparatus (`shared::alchemy`): liquids distilled.
     Alembic,
-    /// The Cupel apparatus (`shared::alchemy`, "an alchemist's crucible"): calcining into
-    /// a Powder. Called `Crucible` until smithing plan PR 1, so that name still loads.
+    /// The Cupel apparatus (`shared::alchemy`): calcining into a Powder; once `Crucible`.
     #[serde(alias = "Crucible")]
     Cupel,
     /// The Filter apparatus (`shared::alchemy`): filtered through a Powder.
@@ -234,21 +231,16 @@ pub enum ItemKind {
     Shield,
     /// What a campfire leaves when it burns out (`shared::campfire`), counted: for nixtamal later.
     Ash,
-    /// A kitchen tool (cooking plan PR 8): a frying pan, the Pan step's.
+    // Kitchen tools (cooking plan PR 8): the Pan, Bowl and Sieve steps'.
     Pan,
-    /// A kitchen tool: a mixing bowl, the Bowl step's.
     Bowl,
-    /// A kitchen tool: a sieve, the Sieve step's.
     Sieve,
     /// A recipe scroll (`shared::recipe`): craft and dish in its form; read into the book, used up.
     Recipe,
-    /// A woodworking tool (woodwork plan PR 1): a saw, the Saw step's.
+    // Woodworking tools (woodwork plan PR 1, `item/woodwork_def.rs` says each one's use).
     Saw,
-    /// A woodworking tool: a froe, riving logs into staves and billets.
     Froe,
-    /// A woodworking tool: a drawknife, shaving (planing and tillering too).
     Drawknife,
-    /// A woodworking tool: a chisel, carving (boring too).
     Chisel,
     // Smithing's tools (smithing plan PR 1, `item/smithing_def.rs` says each one's use).
     Anvil,
@@ -297,4 +289,11 @@ pub enum ItemKind {
     // Tanning's raw goods (`shared::tanning`, `item/tanning_def.rs`), counted.
     Tanbark,
     Alum,
+    // Leatherwork's tools and laces (`shared::leatherwork`, `item/leather_def.rs`).
+    RoundKnife,
+    Awl,
+    Last,
+    Stamps,
+    Strap,
+    LeatherCord,
 }

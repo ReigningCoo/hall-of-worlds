@@ -95,6 +95,7 @@ pub fn asking(request: RollRequest, value: OptionValue) -> RollRequest {
             plate_size: Some(size),
             ..request
         },
+        OptionValue::Footwear(value) => super::footwear_value::asking(request, value),
         OptionValue::Long(cells) => {
             let limits = Limits {
                 at_least_long: Some(cells),

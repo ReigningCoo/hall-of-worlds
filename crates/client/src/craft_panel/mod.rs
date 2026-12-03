@@ -13,6 +13,7 @@ mod about;
 mod book;
 mod draft_book;
 mod draft_writer;
+mod footwear_value;
 mod ghost;
 mod inputs;
 mod markup;

@@ -27,14 +27,21 @@ pub(in super::super) const CRAFTING: Draft = branch(
                 leaf("tools", "Blacksmithing", &[]),
             ],
         ),
-        // Sub-skills by step (leatherwork plan, owner, 2026-12-01):
-        // `tanning::TANNING` first, the Leatherworker's Bench's tools to come.
-        // Leatherwork itself kept its path, so practice saved on it stays.
+        // Sub-skills by step (leatherwork plan, owner, 2026-12-01): the
+        // Tannery's `tanning::TANNING`, then one per tool of the
+        // Leatherworker's Bench (`leatherwork::Tool`). Leatherwork itself
+        // kept its path, so practice saved on it stays.
         branch(
             "leatherwork",
             "Leatherwork",
             &[],
-            &[leaf("tanning", "Tanning", &[])],
+            &[
+                leaf("tanning", "Tanning", &[]),
+                leaf("clicking", "Clicking", &[]),
+                leaf("stitching", "Stitching", &[]),
+                leaf("moulding", "Moulding", &[]),
+                leaf("tooling", "Tooling", &[]),
+            ],
         ),
         leaf("tailoring", "Tailoring", &[Agility]),
         // One sub-skill per tool (woodwork plan, owner, 2026-12-01):

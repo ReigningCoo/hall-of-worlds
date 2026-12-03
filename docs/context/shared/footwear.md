@@ -11,7 +11,8 @@ Shoes, boots, sandals, clogs and slippers, all worn in the Middle layer on the f
 - `crates/shared/src/footwear/holding.rs`: fastenings by kind, build, height and toe.
 - `crates/shared/src/footwear/finish.rs`: top edges, decorations, what is under the sole, dyes, second colours.
 - `crates/shared/src/footwear/materials.rs`: uppers, and the sole that follows from them.
-- `crates/shared/src/footwear/roll.rs`: `roll`.
+- `crates/shared/src/footwear/roll.rs`: `roll`, `roll_to`.
+- `crates/shared/src/footwear/ask.rs`: `FootwearAsk`, `FootwearOption`.
 - `crates/shared/src/footwear/grid.rs`: `allowed`.
 - `crates/shared/src/footwear/names.rs`: specific names by signature, generic names, `name`.
 - `crates/shared/src/footwear/weight.rs`: `shape` (cells), `grams`, `grams_at`.
@@ -19,12 +20,13 @@ Shoes, boots, sandals, clogs and slippers, all worn in the Middle layer on the f
 ## Public API
 
 - `roll(rng, piece, quality)`: a `FootwearForm` for a `FootwearPiece::{Shoes, Boots, Sandals, Clogs, Slippers}` (the item kinds of the same names; `FootwearPiece::of(kind)`).
+- `roll_to(rng, piece, quality, ask)` (leatherwork plan PR 4): the same roll keeping to a `FootwearAsk { build, height, toe, heel, fastening, decoration }` (each `None` rolled; `item_form::keep_only`, so asking nothing rolls exactly what `roll` does), or `Err(FootwearOption)` naming the first option the choices before it left out. `item_form` asks it for `RollRequest`'s footwear options (`Field::{Build, Height, Toe, Heel, Fastening, Decoration}`), which Leatherwork's tools decide (`leatherwork::OPTIONS`).
 - `FootwearForm { piece, build, height, shaft, toe, point, width, heel, heel_mm, backless, fastening, top, decoration, under, upper, sole, dye, contrast }`: `allowed`, `name` (a `String`), `specific_name`, `generic_name`, `shape`, `grams`, `grams_at(size)`, `boot`, `open`.
 - `Build::{Sewn, Soft, Rawhide, Woven, Felted, Strapped, Wooden}`, `Height::{Low, Ankle, Calf, Knee, Thigh}` (`shaft`: hundredths of the foot's length), `Toe::{Round, Almond, Pointed, LongPoint, Square, Broad, Upturned, Open}`, `Heel::{Flat, Low, Riding, Louis, Teeth}`, `Fastening`, `Top`, `Decoration`, `Under`, each with `ALL`.
 
 ## Depends on
 
-- `shared::armour` (`Dye`), `shared::creature` (`Size`), `shared::item`, `shared::material`, `shared::rng`, `serde`.
+- `shared::armour` (`Dye`), `shared::creature` (`Size`), `shared::item`, `shared::item_form` (`keep_only`), `shared::material`, `shared::rng`, `serde`.
 
 ## Used by
 

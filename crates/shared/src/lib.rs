@@ -68,6 +68,7 @@ pub mod item_text;
 pub mod juice;
 pub mod lang;
 pub mod lantern;
+pub mod leatherwork;
 pub mod livestock;
 pub mod magic;
 pub mod map_mark;

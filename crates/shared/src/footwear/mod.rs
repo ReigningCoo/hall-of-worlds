@@ -4,6 +4,7 @@
 //! thrown away. Foot armour, worn over it, is `armour::feet`. See
 //! `docs/context/shared/footwear.md`.
 
+mod ask;
 mod details;
 mod finish;
 mod grid;
@@ -20,9 +21,10 @@ mod tests;
 
 use serde::{Deserialize, Serialize};
 
+pub use ask::{FootwearAsk, FootwearOption};
 pub use details::{Decoration, Fastening, Top, Under};
 pub use parts::{BROAD, Build, FootwearPiece, Heel, Height, LONG_POINT, Toe};
-pub use roll::roll;
+pub use roll::{roll, roll_to};
 
 pub(crate) use materials::sole_of;
 

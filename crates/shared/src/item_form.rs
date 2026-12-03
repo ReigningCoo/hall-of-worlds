@@ -31,6 +31,7 @@ mod armour_choices;
 mod armour_parts;
 mod choices;
 mod fields;
+mod furniture_choices;
 mod gem;
 mod give;
 mod give_to;
@@ -164,6 +165,9 @@ pub enum ItemForm {
     Part(crate::part::PartForm),
     /// A sheath, scabbard or frog (`shared::sheath`): its length and make.
     Sheath(crate::sheath::SheathForm),
+    /// A strap or leather cord (`shared::leatherwork`): which and of what
+    /// leather.
+    Lace(crate::leatherwork::LaceForm),
 }
 
 impl ItemForm {
@@ -218,6 +222,7 @@ impl ItemForm {
             Self::Furniture(furniture) => furniture.name(),
             Self::Part(part) => part.name(),
             Self::Sheath(sheath) => sheath.name(),
+            Self::Lace(lace) => lace.name(),
         }
     }
 
@@ -282,7 +287,8 @@ impl ItemForm {
             | Self::Work(_)
             | Self::Furniture(_)
             | Self::Part(_)
-            | Self::Sheath(_) => &[],
+            | Self::Sheath(_)
+            | Self::Lace(_) => &[],
         };
         settings.iter().filter_map(|setting| setting.gem.as_ref())
     }
