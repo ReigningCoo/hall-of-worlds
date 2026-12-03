@@ -16,6 +16,10 @@ const HERB_PER_KG: u64 = 30_000;
 const EGG_PER_KG: u64 = 4_000;
 const FLOUR_PER_KG: u64 = 2_000;
 const ASH_PER_KG: u64 = 200;
+/// Tanning's raw goods (leatherwork plan PR 3): bark stripped and ground,
+/// alum mined and boiled down, so dearer.
+const TANBARK_PER_KG: u64 = 1_000;
+const ALUM_PER_KG: u64 = 20_000;
 /// River stones picked up for a sling, and fired clay shot and pellets.
 const STONE_PER_KG: u64 = 200;
 const CLAY_PER_KG: u64 = 2_000;
@@ -56,6 +60,8 @@ pub(super) fn of(item: &Item) -> Option<u64> {
             (item.own_weight(), per_kg(form.wood))
         }
         (ItemKind::Ash, _) => (item.own_weight(), ASH_PER_KG),
+        (ItemKind::Tanbark, _) => (item.own_weight(), TANBARK_PER_KG),
+        (ItemKind::Alum, _) => (item.own_weight(), ALUM_PER_KG),
         // Stones and clay are gathered, worth their weight; the rest is made.
         (_, Some(ItemForm::Ammo(form))) => match form.make.ammo {
             crate::ranged::Ammo::SlingStone => (form.grams(), STONE_PER_KG),

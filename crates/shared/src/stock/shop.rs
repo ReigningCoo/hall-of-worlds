@@ -30,6 +30,7 @@ pub(super) fn kept(stock: Stock) -> &'static [(Material, u64)] {
             (Rawhide, 15),
             (BuffLeather, 10),
             (Fur, 10),
+            (Parchment, 5),
         ],
         Stock::Cloth => &[
             (Wool, 35),

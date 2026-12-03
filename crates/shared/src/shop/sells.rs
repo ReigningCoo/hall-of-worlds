@@ -9,20 +9,20 @@ use crate::site::BuildingKind;
 /// (`shared::produce`, by the server).
 pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
-        Alembic, Anvil, ArmingCap, ArmingVest, Arrow, Arrowheads, Backpack, Bag, Belt, BeltHook,
-        Blowgun, BlowgunDart, Bolas, BoltCase, Boomerang, Boots, Bottle, Bow, Bowl, Braies,
-        BreastBand, Buckle, Cap, Cask, CaskHoops, Cauldron, ChainWeapon, Chisel, ClayPellet, Cloak,
-        Clogs, Cloth, Club, Cranequin, Crossbow, CrossbowBolt, Cupel, DrawPlate, Drawknife, Egg,
-        FightingStick, Files, Filter, Fittings, Flail, Flour, Froe, Frog, Fruit, Gauntlets, Gloves,
-        GoatsFoot, Grindstone, Hammer, Hat, Headcloth, Headdress, HerbPouch, Hood, Hose, Ingot,
-        Keyring, Knuckles, Lantern, Lasso, Leather, LinenCoif, Loincloth, Mace, MailPliers,
-        Mercury, MortarAndPestle, Moulds, Necklace, Neckwear, OilPress, PaddedChausses,
+        Alembic, Alum, Anvil, ArmingCap, ArmingVest, Arrow, Arrowheads, Backpack, Bag, Belt,
+        BeltHook, Blowgun, BlowgunDart, Bolas, BoltCase, Boomerang, Boots, Bottle, Bow, Bowl,
+        Braies, BreastBand, Buckle, Cap, Cask, CaskHoops, Cauldron, ChainWeapon, Chisel,
+        ClayPellet, Cloak, Clogs, Cloth, Club, Cranequin, Crossbow, CrossbowBolt, Cupel, DrawPlate,
+        Drawknife, Egg, FightingStick, Files, Filter, Fittings, Flail, Flour, Froe, Frog, Fruit,
+        Gauntlets, Gloves, GoatsFoot, Grindstone, Hammer, Hat, Headcloth, Headdress, HerbPouch,
+        Hood, Hose, Ingot, Keyring, Knuckles, Lantern, Lasso, Leather, LinenCoif, Loincloth, Mace,
+        MailPliers, Mercury, MortarAndPestle, Moulds, Necklace, Neckwear, OilPress, PaddedChausses,
         PaddedGloves, Pan, Pelican, Petticoat, Plank, Pouch, Quiver, Recipe, Retort, Ring, Rivets,
         Sandals, Saw, Scabbard, Shawl, Sheath, Shirt, Shoes, ShotPouch, Sieve, SlackTub, Sling,
         SlingShot, Slippers, SmallAnvil, SmallBox, SmithsCrucible, Socks, SpearThrower,
-        SpearThrowerDart, Staff, Stakes, Sulphur, Surcoat, SwageBlock, Sword, Tabard, Tap, Thread,
-        ThrowingClub, ThrowingDart, ThrowingNet, Tongs, Trousers, Vegetable, Vessel, Vise, Whip,
-        Wimple, Windlass, Yeast,
+        SpearThrowerDart, Staff, Stakes, Sulphur, Surcoat, SwageBlock, Sword, Tabard, Tanbark, Tap,
+        Thread, ThrowingClub, ThrowingDart, ThrowingNet, Tongs, Trousers, Vegetable, Vessel, Vise,
+        Whip, Wimple, Windlass, Yeast,
     };
     match kind {
         // Its blunt weapons are work tools (`give_stock_form`): hammers,
@@ -168,6 +168,9 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (Lasso, 1),
             (ThrowingNet, 1),
             (Leather, 2),
+            // What goes into a Tannery's Vat with a hide (`shared::tanning`).
+            (Tanbark, 2),
+            (Alum, 1),
         ],
         // Bows and what is shot or thrown (ranged weapons plan PR 1), arrows
         // and bolts in sheaves with their holders (PR 2; `ranged::Ammo::bundle`).

@@ -57,7 +57,12 @@ pub fn look_of(item: &Item) -> Option<Look> {
             let craft = item.recipe().map(|form| form.craft).unwrap_or_default();
             return Some(Look::Recipe(super::ScrollLook { craft }));
         }
-        kind @ (ItemKind::Salt | ItemKind::Sulphur | ItemKind::Mercury | ItemKind::Ash) => {
+        kind @ (ItemKind::Salt
+        | ItemKind::Sulphur
+        | ItemKind::Mercury
+        | ItemKind::Ash
+        | ItemKind::Tanbark
+        | ItemKind::Alum) => {
             return Some(Look::Solid(kind));
         }
         kind @ (ItemKind::Bread | ItemKind::DwarvenBread | ItemKind::RawMeat) => {

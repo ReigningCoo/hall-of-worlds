@@ -36,7 +36,8 @@ fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
             (Pelican, 25),
         ],
         (Craft::Alchemy, _) => &[(MortarAndPestle, 100)],
-        (Craft::Stove, _) => &[],
+        // A Tannery's Vat is its own: no tools.
+        (Craft::Stove | Craft::Tannery, _) => &[],
         // A Forge: an anvil and a slack tub always, a grindstone mostly
         // (Claude's first guesses).
         (Craft::Forge, _) => &[(Anvil, 100), (SlackTub, 100), (Grindstone, 75)],
