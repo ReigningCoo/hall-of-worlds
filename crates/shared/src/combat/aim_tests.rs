@@ -84,6 +84,7 @@ fn sword() -> Weapon {
         length_mm: 1000,
         quality: Quality::Common,
         metal_tier: 2,
+        pattern: None,
         skill: None,
         split: Split::new(600, 300, 100),
         natural: None,

@@ -21,5 +21,5 @@ A broad wooden blade edged on both sides with sharp stones, from Mexico. One of 
 | Edges | Two edges |
 | Curve | Straight |
 | Guard | No guard |
-| Weight | About 1.4 kg with a steel blade; its size and what it is made of change it |
+| Weight | About 1.3 kg with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 4 to 1 × 6 cells |

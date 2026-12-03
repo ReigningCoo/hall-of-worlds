@@ -20,6 +20,7 @@ fn weapon(family: WeaponType, grams: u32, length_mm: u32, split: Split) -> Weapo
         length_mm,
         quality: Quality::Common,
         metal_tier: 2,
+        pattern: None,
         skill: None,
         split,
         natural: None,

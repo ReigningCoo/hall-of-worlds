@@ -6,7 +6,7 @@ use super::armour::Piece;
 use super::armour_choices::armour_choices;
 use super::gem::GemAsk;
 use super::necklace_ask::{NecklaceAsk, SETTINGS as NECKLACE_SETTINGS, necklace_metals};
-use super::request::{Field, RollRequest, fields, keep_only};
+use super::request::{Field, RollRequest, fields};
 use super::ring_ask::RingAsk;
 use super::ring_roll::RING_METALS;
 use crate::armour::{Construction, Dye, Finish, Style};
@@ -108,7 +108,7 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
         },
         _ if kind.blade_family().is_some() => Choices {
             materials: passing(Material::ALL, |metal| {
-                keep_only(&mut blade::blade_metals(quality), Some(metal))
+                blade::takes_blade_metal(quality, metal)
             }),
             ..Choices::default()
         },

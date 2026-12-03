@@ -44,6 +44,8 @@ pub(super) struct Saved {
     coating: Option<crate::coating::Coating>,
     #[serde(default)]
     quenched: Option<crate::craft::Quenched>,
+    #[serde(default)]
+    pattern: Option<crate::smithing::Pattern>,
 }
 
 impl From<Saved> for Item {
@@ -65,6 +67,7 @@ impl From<Saved> for Item {
             quest: saved.quest,
             coating: saved.coating,
             quenched: saved.quenched,
+            pattern: saved.pattern,
         };
         if item.kind.def().counted {
             // The bottom's id and `made_at` stay the stack's.

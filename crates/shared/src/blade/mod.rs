@@ -32,8 +32,8 @@ use cells::{
     SCALED_PERCENT_LARGE, SCALED_PERCENT_SMALL, SHAFT_FROM, Span, cell_of, length_of, overlap,
     within,
 };
-pub(crate) use properties::blade_metals;
 use properties::roll_properties;
+pub(crate) use properties::takes_blade_metal;
 use within::{pick, roll_row_within};
 
 #[cfg(test)]

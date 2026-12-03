@@ -21,5 +21,5 @@ A leaf-shaped blade with two edges. One of the [short swords](./). No two are qu
 | Edges | Two edges |
 | Curve | Straight |
 | Guard | A cross guard |
-| Weight | About 900 g with a steel blade; its size and what it is made of change it |
+| Weight | About 850 g with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 3 to 1 × 4 cells |

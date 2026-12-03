@@ -21,5 +21,5 @@ A short, broad blade with two edges and a sharp point, for stabbing. One of the 
 | Edges | Two edges |
 | Curve | Straight |
 | Guard | Mostly no guard; some a disc |
-| Weight | About 900 g with a steel blade; its size and what it is made of change it |
+| Weight | About 850 g with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 3 to 1 × 4 cells |

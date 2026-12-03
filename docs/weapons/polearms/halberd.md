@@ -19,5 +19,5 @@ An axe head with a spike or hook behind it and a spike on top. One of the [polea
 | Handle | 180 to 220 cm |
 | Hands | Two hands |
 | Edges | One edge |
-| Weight | About 2.3 kg with a steel blade; its size and what it is made of change it |
+| Weight | About 2.2 kg with a steel blade; its size and what it is made of change it |
 | Takes up | 2 × 8 cells |

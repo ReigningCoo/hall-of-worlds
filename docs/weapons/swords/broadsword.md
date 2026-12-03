@@ -21,5 +21,5 @@ A broad, straight blade with two edges and a basket guarding the hand. One of th
 | Edges | Two edges |
 | Curve | Straight |
 | Guard | A basket |
-| Weight | About 1.9 kg with a steel blade; its size and what it is made of change it |
+| Weight | About 1.8 kg with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 4 to 1 × 5 cells |

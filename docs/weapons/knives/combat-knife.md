@@ -21,5 +21,5 @@ A soldier's straight knife with a cross guard. One of the [knives](./). No two a
 | Edges | One edge |
 | Curve | Straight |
 | Guard | A cross guard |
-| Weight | About 500 g with a steel blade; its size and what it is made of change it |
+| Weight | About 450 g with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 1 to 1 × 2 cells |

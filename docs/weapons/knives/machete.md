@@ -21,5 +21,5 @@ A wide, heavy blade for chopping through growth, with no guard. One of the [kniv
 | Edges | One edge |
 | Curve | Straight |
 | Guard | No guard |
-| Weight | About 1.0 kg with a steel blade; its size and what it is made of change it |
+| Weight | About 1000 g with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 2 to 1 × 4 cells |

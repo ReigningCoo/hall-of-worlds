@@ -19,5 +19,5 @@ A very long axe blade, fixed to the pole at its lower end. One of the [polearms]
 | Handle | 120 to 150 cm |
 | Hands | Two hands |
 | Edges | One edge |
-| Weight | About 3.8 kg with a steel blade; its size and what it is made of change it |
+| Weight | About 3.7 kg with a steel blade; its size and what it is made of change it |
 | Takes up | 2 × 6 to 2 × 7 cells |

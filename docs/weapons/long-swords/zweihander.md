@@ -21,5 +21,5 @@ A huge two-handed sword with a blunt stretch above the guard and hooks to parry 
 | Edges | Two edges |
 | Curve | Mostly straight; some wavy |
 | Guard | A cross guard |
-| Weight | About 1.9 kg with a steel blade; its size and what it is made of change it |
+| Weight | About 1.8 kg with a steel blade; its size and what it is made of change it |
 | Takes up | 1 × 7 to 1 × 8 cells |

@@ -12,7 +12,9 @@
 //! gives. PR 3 the order a smith sends (`SmithingOrder`), checked against
 //! what is carried and the Forge (`check_smithing`), practice and learning.
 //! PR 6 its tools and hardware (`Hardware`): plain items from a Bar, keys
-//! filed to a carried key's lock.
+//! filed to a carried key's lock. PR 7 its weapons: blades of any smithing
+//! metal hilted at Fit with wood and leather (`hilt.rs`), whole blunt
+//! weapons, a pattern-welded ingot's strength carried into what it makes.
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod alloy;
@@ -20,6 +22,7 @@ mod blank;
 mod check;
 mod hammer;
 mod hardware;
+mod hilt;
 mod ingots;
 mod learn;
 mod make;
@@ -28,6 +31,7 @@ mod metal_rules;
 mod options;
 mod order;
 mod order_check;
+mod order_hilt;
 mod order_ingots;
 mod order_make;
 mod pattern;
@@ -42,15 +46,18 @@ pub use alloy::{
     ALLOY_STEPS, AlloyRefused, BRASS_ZINC, BRONZE_TIN, STEEL_KINDLING_PER_KG, alloy, alloyed_grams,
     steel, steel_kindling,
 };
-pub use blank::{Blank, Route};
+pub use blank::{Blank, Route, made_whole};
 pub use check::{
     ForgeHeat, SmithRefused, SmithStep, check_finishing, check_shaping, check_work, steps_of,
 };
 pub use hammer::{SMITHS_HAMMERS, is_smiths_hammer};
 pub use hardware::{HARDWARE, Hardware, check_metal, filed_to, key_lock};
+pub use hilt::{
+    Hilt, HiltOf, HiltRefused, HiltTaken, HiltUse, LEAST_WRAP, WRAP_MM_PER_GRAM, hilt_use, hilted,
+};
 pub use ingots::{alloy_ingot, alloy_of, check_weld, ingot_of, weld_ingot};
 pub use learn::{SMITH_PRACTICE, learn_sub_skills};
-pub use make::{blank_grams, completed, ingot_use, product_grams, shaped};
+pub use make::{blank_grams, completed, ingot_use, patterned, product_grams, shaped};
 pub use metal::{MetalNeeds, metal_needs};
 pub use metal_rules::{
     COLD_WORK_LIMIT, Hardening, cracks_at, hardening, is_copper_family, work_hardened, works_cold,
@@ -96,3 +103,5 @@ mod parts_tests;
 mod rules_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod weapons_tests;

@@ -176,8 +176,11 @@ fn armour(construction: Construction) -> Draft {
 fn blanks_by_what_is_made() {
     let sword = Draft::new(ItemKind::Longsword, None, RollRequest::NONE);
     assert_eq!(Blank::for_draft(&sword), Some(Blank::Blade));
+    let flail = Draft::new(ItemKind::Flail, None, RollRequest::NONE);
+    assert_eq!(Blank::for_draft(&flail), Some(Blank::Head));
+    // Maces are made as heads for Woodwork to haft (PR 7).
     let mace = Draft::new(ItemKind::Mace, None, RollRequest::NONE);
-    assert_eq!(Blank::for_draft(&mace), Some(Blank::Head));
+    assert_eq!(Blank::for_draft(&mace), None);
     assert_eq!(
         Blank::for_draft(&armour(Construction::Plate)),
         Some(Blank::Sheet)

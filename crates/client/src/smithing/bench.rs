@@ -24,6 +24,10 @@ pub(super) enum Kind {
     Quench,
     /// A key a new key is filed to (smithing plan PR 6).
     Key,
+    /// A plank a whole weapon's handle is made of at Fit (PR 7).
+    Wood,
+    /// Leather wrapped round a handle at Fit, or making it (PR 7).
+    Leather,
 }
 
 /// One step: a tool and the stacks put into its boxes.
