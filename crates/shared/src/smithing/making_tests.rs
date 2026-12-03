@@ -145,7 +145,7 @@ fn an_iron_longsword_is_shaped_then_finished() {
         &draft,
         Material::Iron,
         used.grams,
-        (history, planned.quality),
+        (history, Quality::Common, planned.quality),
         piece_id,
         None,
     );

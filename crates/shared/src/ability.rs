@@ -87,6 +87,10 @@ pub enum Ability {
     /// room at The Way Inn, or taking back what they put there (woodwork
     /// plan PR 6): learned on first carrying a piece of furniture.
     Place,
+    /// A row of smithing steps worked through the Smithing panel
+    /// (`shared::smithing`, smithing plan PR 3): from Smithing, at a Forge, a
+    /// town or with what is carried.
+    Smith,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -102,7 +106,7 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 21] = [
+    pub const ALL: [Ability; 22] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
@@ -118,6 +122,7 @@ impl Ability {
         Self::Alchemy,
         Self::Cook,
         Self::Woodwork,
+        Self::Smith,
         Self::Place,
         Self::Ferment,
         Self::CollectWater,
@@ -150,6 +155,7 @@ impl Ability {
             Self::Bash => "Bash",
             Self::Woodwork => "Woodwork",
             Self::Place => "Place",
+            Self::Smith => "Smith",
         }
     }
 
@@ -183,6 +189,7 @@ impl Ability {
             | Self::MakeCampfire
             | Self::Cook
             | Self::Woodwork
+            | Self::Smith
             | Self::Place
             | Self::Magic
             | Self::RangedAttack
@@ -205,6 +212,8 @@ impl Ability {
             Self::Trample | Self::FellTree | Self::CutKindling => &[Strength, Toughness],
             // Handwork with heavy tools.
             Self::Woodwork => &[Agility, Strength],
+            // Heavy blows placed well, as its sub-skills Power and Precision.
+            Self::Smith => &[Strength, Agility],
             // Carrying and setting down heavy pieces.
             Self::Place => &[Strength],
             Self::Flutter => &[Agility],
@@ -246,6 +255,7 @@ impl Ability {
             }
             Self::Cook => "Cooks food through your tools, step by step, in rows that can join.",
             Self::Woodwork => "Works wood through your tools, step by step, into what you draft.",
+            Self::Smith => "Works metal through your tools, step by step, into what you draft.",
             Self::Place => {
                 "Puts furniture down in your own room at the inn, or takes back what you put there."
             }

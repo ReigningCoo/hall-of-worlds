@@ -9,6 +9,7 @@ use super::PRECISION;
 use crate::craft::{CERTAIN, Quench, moved};
 use crate::herb::{skill_percent, skill_value};
 use crate::item::{Item, Quality};
+use crate::item_form::ItemForm;
 use crate::skill::Skills;
 
 /// Quality steps a quench that holds gives (Claude's first guess): brine
@@ -42,9 +43,13 @@ pub fn quench_holds(fails: u32, roll: u32) -> bool {
     roll % CERTAIN >= fails
 }
 
-/// A piece whose quench failed: a step poorer (Poor stays Poor), to be
+/// A piece whose quench failed: a step poorer (Poor stays Poor), its
+/// materials' quality too (what the next finishing is planned from), to be
 /// worked again from its blank as a new start.
 pub fn quench_failed(piece: &mut Item) {
     let quality = piece.quality.unwrap_or(Quality::Common);
     piece.quality = Some(moved(quality, -1));
+    if let Some(ItemForm::Work(work)) = &mut piece.form {
+        work.materials = moved(work.materials, -1);
+    }
 }

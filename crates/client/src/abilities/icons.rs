@@ -26,6 +26,8 @@ pub(super) fn icon_path(ability: Ability) -> &'static str {
         Ability::Cook => "icons/delapouite/cooking-pot.png",
         // As its skill, Woodwork.
         Ability::Woodwork => "icons/delapouite/wood-beam.png",
+        // As its tool, the anvil.
+        Ability::Smith => "icons/lorc/anvil.png",
         Ability::Place => "icons/caro-asercion/armchair.png",
         Ability::Magic => MAGIC_ICON,
         Ability::RangedAttack => "icons/delapouite/bow-arrow.png",

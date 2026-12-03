@@ -1,6 +1,6 @@
 # Smithing: plan
 
-The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan, built on the Crafting foundations (`shared::stock` ingots by weight; `shared::craft` blanks, drafts, options by tool step, quench and quality; the drafts tab in `craft_panel`) and fitted to the Woodwork and Leatherwork plans. Research: `research-smithing.md`. Built so far: PR 1 (`shared: smithing`, `crafting_bench`'s Forge, the tool items, the Cupel), PR 2 (the rules in `shared: smithing`).
+The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan, built on the Crafting foundations (`shared::stock` ingots by weight; `shared::craft` blanks, drafts, options by tool step, quench and quality; the drafts tab in `craft_panel`) and fitted to the Woodwork and Leatherwork plans. Research: `research-smithing.md`. Built so far: PR 1 (`shared: smithing`, `crafting_bench`'s Forge, the tool items, the Cupel), PR 2 (the rules in `shared: smithing`), PR 3 (the server's Smith ability).
 
 ## Owner's decisions
 
@@ -31,6 +31,10 @@ The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan,
 
 - `shared::smithing`'s rules on `shared::craft`: blanks with their routes (shaping, then finishing), the option table, metals' hardening and cold-work cracking, the quench's steps and risks with a failure lowering the blank, alloying (bronze, brass, steel from iron and kindling), pattern-welded ingots (`StockForm::pattern`: strength per mille, value, quality steps), waste and times, the checks (lit and always-lit forge, tool quality, Small Anvil), chance and quality, and the items each process gives. `WorkForm::construction` keeps which blank armour is. Protocol 206.
 
+## Built in PR 3
+
+- `shared::smithing`'s order (`SmithingOrder`: shape, finish, weld, alloy) checked against what is carried and the smithy (`check_smithing`: the Forge's tools, carried ones, a town's, the Small Anvil, hot steps' hammer, tongs and lit forge), practice to each step's general sub-skills and the draft's product one, general sub-skills learned on first carrying a step's tools; `Ability::Smith` (given to everyone for now, as Woodwork); the server's `connections/smith.rs` (`ClientMessage::Smith`, `Landed::Smith`), the Forge lit and fed with kindling as a hearth (always lit in castles and forts, towns' virtual one). Protocol 207.
+
 ## Rules from the research (for PR 2)
 
 Wrought iron can't be hardened by quenching; steel hardens and must be tempered; copper, bronze and brass harden only by cold hammering (work hardening) and crack when worked too far without annealing; quench liquids fastest to slowest brine, water, oil (foundations: a potion gives a weak lasting bonus); up to a third of quenches fail at low skill; folding evens carbon and removes voids, past about 20 folds no more gain; copper alloys forge weld poorly; the anvil's quality counts (rebound). Waste (first guesses): forging 3% a step, each fold 2% more, grinding 10% of a blade, raising, swaging, drawing and fitting 0%, casting 2% (sprues back as a smaller piece). Times about 20 to 90 s a step by grams, mail much longer. No temperature mini-game: the lit forge is the heat; the skills stand for judging colour.
@@ -45,7 +49,7 @@ Blade: ingot (or pattern-welded ingot) → Forge → Swage → blade blank; blad
 | - | -- | ----- | ----- |
 | 1 | Data: `Craft::Forge` and the Small Anvil; tool items; Alchemy's Crucible renamed Cupel; the six skill leaves; Tin and Zinc with ingots in shops; metals' requirements; where forges stand and what they start with; blacksmiths sell tools; this plan and the research into the repo (built) | foundations | first |
 | 2 | Rules (`shared::smithing`): the step table (which step decides which option), blanks, metals' rules and special tool needs, quench and rework, alloying and refining, pattern-welded ingots (strength and value rules), waste and times, on `shared::craft` (built) | 1 | in order |
-| 3 | Server: the Smith ability, forges lit and fed, the order checked, steps run, practice to the three skills, the pattern check by product skill | 2 | in order |
+| 3 | Server: the Smith ability, forges lit and fed, the order checked, steps run, practice to the three skills, the pattern check by product skill (built) | 2 | in order |
 | 4 | The Smithing panel on `craft_panel` and the Patterns tab | 3 | in order |
 | 5 | Parts: buckles and rivets first (Leatherwork), then heads, arrowheads and bolt heads, cask hoops, steel prods, fittings (Woodwork PR 9) | 3 | in order |
 | 6 | Tools and hardware: knives, axes, kitchen tools (pans, cauldrons, taps), lanterns, keys, the smith's own tools | 5 | in order |
