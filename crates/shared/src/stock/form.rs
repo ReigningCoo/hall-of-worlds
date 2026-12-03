@@ -9,6 +9,7 @@ use crate::item::{Item, Shape};
 use crate::item_form::ItemForm;
 use crate::livestock::Carcass;
 use crate::material::Material;
+use crate::smithing::Pattern;
 use crate::woodwork::WoodCut;
 
 /// One piece of stock: which, of what, from which animal, how woven, and what
@@ -31,15 +32,23 @@ pub struct StockForm {
     /// and for shop planks and older saves, which are seasoned Boards.
     #[serde(default)]
     pub wood: Option<WoodCut>,
+    /// An ingot's pattern when two metals were welded and folded into it
+    /// (smithing plan PR 2): none for the rest and older saves.
+    #[serde(default)]
+    pub pattern: Option<Pattern>,
 }
 
 impl StockForm {
-    /// What it is called: "Iron Ingot", "Cow Suede", "Silk Velvet Cloth",
-    /// "Wool Thread", "Oak Plank" (a Board), "Yew Stave", "Ash Shaft".
+    /// What it is called: "Iron Ingot", "Pattern-welded Steel Ingot", "Cow
+    /// Suede", "Silk Velvet Cloth", "Wool Thread", "Oak Plank" (a Board),
+    /// "Yew Stave", "Ash Shaft".
     pub fn name(&self) -> String {
         let material = self.material.name();
         match self.stock {
-            Stock::Ingot => format!("{material} Ingot"),
+            Stock::Ingot => match self.pattern {
+                Some(_) => format!("Pattern-welded {material} Ingot"),
+                None => format!("{material} Ingot"),
+            },
             Stock::Leather => match self.animal() {
                 Some(animal) => format!("{animal} {material}"),
                 None => material.to_owned(),

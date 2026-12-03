@@ -118,6 +118,7 @@ pub fn make(
         materials: quality,
         history,
         stage: 1,
+        construction: None,
     };
     let piece = new_work_piece(form, quality, work_piece, made_at);
     let draft = finishing_draft(making, product);

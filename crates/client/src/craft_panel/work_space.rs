@@ -62,6 +62,7 @@ pub fn output_item(
             materials: quality,
             history: WorkHistory::default(),
             stage: 0,
+            construction: draft.request.construction,
         },
     };
     if blank.becomes != draft.kind {

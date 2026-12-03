@@ -7,6 +7,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::WorkHistory;
+use crate::armour::Construction;
 use crate::id::Id;
 use crate::item::{Item, ItemKind, MadeAt, Quality, Shape};
 use crate::item_form::{Field, ItemForm, Refused};
@@ -32,6 +33,10 @@ pub struct WorkForm {
     pub history: WorkHistory,
     /// Processes it has been through: 1 after the first.
     pub stage: u8,
+    /// Armour's construction, when what it becomes asked for one: a smith's
+    /// sheet, rings or scales (smithing plan PR 2). Older saves have none.
+    #[serde(default)]
+    pub construction: Option<Construction>,
 }
 
 impl WorkForm {
@@ -60,6 +65,7 @@ pub fn dev_work_piece(material: Option<Material>) -> Result<WorkForm, Refused> {
         materials: Quality::Common,
         history: WorkHistory::default(),
         stage: 1,
+        construction: None,
     })
 }
 

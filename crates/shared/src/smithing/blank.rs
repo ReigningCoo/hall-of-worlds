@@ -1,0 +1,149 @@
+//! Smithing's blanks (smithing plan, "Blanks"): what the first process
+//! makes from an ingot, a work piece the second finishes. Blade: ingot →
+//! Forge → Swage → blade blank → Sharpen → Harden → Fit. Plate: ingot →
+//! Forge → sheet → Raise → Harden → Finish → Fit. Mail: ingot → Draw →
+//! rings → Weave mail. Scale and lamellar: ingot → Forge → Swage → scales →
+//! Fit. Heads: ingot → Forge or Found → head blank → Sharpen → Harden. Tools
+//! and hardware: ingot → Forge or Found → a bar, finished as each needs.
+
+use super::{ARMOURSMITHING, BLACKSMITHING, Step, WEAPONSMITHING};
+use crate::armour::Construction;
+use crate::craft::{Draft, WorkForm};
+use crate::item::ItemKind;
+use crate::item_form::{Field, fields};
+
+/// One blank.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Blank {
+    /// A blade's: its length, width and profile from the draft.
+    Blade,
+    /// A plate's sheet.
+    Sheet,
+    /// A coil of rings for mail, by weight.
+    Rings,
+    /// Scales or lamellae, punched and dished.
+    Scale,
+    /// A blunt weapon's head.
+    Head,
+    /// A bar for tools and hardware.
+    Bar,
+}
+
+/// The steps a blank is made and finished by: those each process must have
+/// (one of `shape` and `shape_or`, when it has another way), and those it
+/// may have besides.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Route {
+    pub shape: &'static [Step],
+    /// Another way to shape it (casting heads and bars), if any.
+    pub shape_or: &'static [Step],
+    pub finish: &'static [Step],
+    pub finish_may: &'static [Step],
+}
+
+use Step::*;
+
+impl Blank {
+    pub const ALL: [Self; 6] = [
+        Self::Blade,
+        Self::Sheet,
+        Self::Rings,
+        Self::Scale,
+        Self::Head,
+        Self::Bar,
+    ];
+
+    /// "Blade", "Sheet", ... for names.
+    pub fn word(self) -> &'static str {
+        match self {
+            Self::Blade => "Blade",
+            Self::Sheet => "Sheet",
+            Self::Rings => "Rings",
+            Self::Scale => "Scales",
+            Self::Head => "Head",
+            Self::Bar => "Bar",
+        }
+    }
+
+    /// Its steps (Claude's reading of the plan's blanks).
+    pub fn route(self) -> Route {
+        let route = |shape, shape_or, finish, finish_may| Route {
+            shape,
+            shape_or,
+            finish,
+            finish_may,
+        };
+        match self {
+            Self::Blade => route(&[Forge, Swage], &[], &[Sharpen, Fit], &[Harden, Finish]),
+            Self::Sheet => route(&[Forge], &[], &[Raise, Fit], &[Harden, Finish, Swage]),
+            Self::Rings => route(&[Draw], &[], &[WeaveMail], &[Finish]),
+            Self::Scale => route(&[Forge, Swage], &[], &[Fit], &[Harden, Finish]),
+            Self::Head => route(&[Forge], &[Found], &[], &[Swage, Sharpen, Harden, Finish]),
+            Self::Bar => route(
+                &[Forge],
+                &[Found],
+                &[],
+                &[Swage, Sharpen, Harden, Finish, Fit],
+            ),
+        }
+    }
+
+    /// The product sub-skill checked when a pattern of it is used.
+    pub fn product_skill(self) -> &'static str {
+        match self {
+            Self::Blade | Self::Head => WEAPONSMITHING,
+            Self::Sheet | Self::Rings | Self::Scale => ARMOURSMITHING,
+            Self::Bar => BLACKSMITHING,
+        }
+    }
+
+    /// The blank `draft` is worked from (`of`).
+    pub fn for_draft(draft: &Draft) -> Option<Self> {
+        Self::of(draft.kind, draft.request.construction)
+    }
+
+    /// The blank a work piece is, by what it becomes.
+    pub fn of_piece(work: &WorkForm) -> Option<Self> {
+        Self::of(work.becomes, work.construction)
+    }
+
+    /// The blank `kind` is worked from: a blade's, a blunt weapon's head,
+    /// armour's by its `construction` (smiths make plate, laminar, splint,
+    /// mirror and mail and plate from sheet, mail and ring mail from rings,
+    /// scale and lamellar from scales); `None` for armour with none or not of
+    /// metal, and anything else for now (tools and hardware come with their
+    /// PR).
+    pub fn of(kind: ItemKind, construction: Option<Construction>) -> Option<Self> {
+        if kind.blade_family().is_some() {
+            return Some(Self::Blade);
+        }
+        if kind.blunt_family().is_some() {
+            return Some(Self::Head);
+        }
+        if !fields(kind).contains(&Field::Construction) {
+            return None;
+        }
+        Self::for_construction(construction?)
+    }
+
+    /// The blank armour of `construction` is smithed from.
+    pub fn for_construction(construction: Construction) -> Option<Self> {
+        use Construction as C;
+        match construction {
+            C::Plate | C::Laminar | C::Splint | C::Mirror | C::MailAndPlate => Some(Self::Sheet),
+            C::Mail | C::RingMail => Some(Self::Rings),
+            C::Scale | C::Lamellar => Some(Self::Scale),
+            C::Padded | C::Leather | C::PlatesInCloth | C::Woven => None,
+        }
+    }
+
+    /// The kinds of draft it can be: for the panel.
+    pub fn takes(self, kind: ItemKind) -> bool {
+        match self {
+            Self::Blade => kind.blade_family().is_some(),
+            Self::Head => kind.blunt_family().is_some(),
+            Self::Sheet | Self::Rings | Self::Scale => fields(kind).contains(&Field::Construction),
+            Self::Bar => false,
+        }
+    }
+}

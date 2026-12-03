@@ -29,6 +29,7 @@ pub fn new_wood_piece(
         weave: None,
         grams,
         wood: Some(cut),
+        pattern: None,
     };
     new_item(form, quality, id, made_at)
 }

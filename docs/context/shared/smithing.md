@@ -1,14 +1,25 @@
 # shared: smithing
 
-Smithing (smithing plan, owner 2026-12-01; plan in `docs/context/smithing.md`, research in `research-smithing.md`): one row of steps, as Alchemy's and Woodwork's, each step a tool, drawing on a mix of three general sub-skills and checked against three product ones when a pattern is used. PR 1 is its data: the steps with their tools and skill mixes, the sub-skills' paths, what each metal asks of a smith, the smith's hammer and the carried Small Anvil's limit. Not the rules (PR 2: blanks, quench, alloying, pattern welding, waste and times), the server (PR 3) or the panel (PR 4). The Forge that holds the full anvil, slack tub and grindstone is `crafting_bench`'s (`Craft::Forge`); the tools are items (`item/smithing_def.rs`).
+Smithing (smithing plan, owner 2026-12-01; plan in `docs/context/smithing.md`, research in `research-smithing.md`): one row of steps, as Alchemy's and Woodwork's, each step a tool, drawing on a mix of three general sub-skills and checked against three product ones when a pattern is used. PR 1 is its data: the steps with their tools and skill mixes, the sub-skills' paths, what each metal asks of a smith, the smith's hammer and the carried Small Anvil's limit. PR 2 its rules, on `shared::craft`: blanks and their routes (two processes: an ingot shaped into a blank, the blank finished), which step decides which option, how each metal hardens, the quench, alloying, pattern-welded ingots, waste and times, the checks both sides make, chance and quality, and what each process gives. Not the order against what is carried, practice or the server (PR 3), or the panel (PR 4). The Forge that holds the full anvil, slack tub and grindstone is `crafting_bench`'s (`Craft::Forge`); the tools are items (`item/smithing_def.rs`).
 
 ## Files
 
-- `crates/shared/src/smithing.rs`: the module list, re-exports, `SMALL_ANVIL_GRAMS`. Tests in `smithing/tests.rs` (also the Forge, Tin and Zinc ingots and the Cupel's old name).
+- `crates/shared/src/smithing.rs`: the module list, re-exports, `SMALL_ANVIL_GRAMS`. Tests in `smithing/tests.rs` (data; also the Forge, Tin and Zinc ingots and the Cupel's old name), `rules_tests.rs` (metals, patterns, alloys, waste and times, quench, blanks, checks) and `making_tests.rs` (plans, shaping and finishing, welded and alloyed ingots).
 - `smithing/step.rs`: `Step`.
 - `smithing/skills.rs`: the sub-skills' paths, `GENERAL`, `PRODUCTS`.
 - `smithing/metal.rs`: `MetalNeeds`, `metal_needs`.
 - `smithing/hammer.rs`: `SMITHS_HAMMERS`, `is_smiths_hammer`.
+- `smithing/metal_rules.rs`: `Hardening`, `hardening`, `is_copper_family`, `works_cold`, `COLD_WORK_LIMIT`, `cracks_at`, `work_hardened`.
+- `smithing/blank.rs`: `Blank`, `Route`.
+- `smithing/options.rs`: `OPTIONS`, `Step::tool`, `step_tools`, `used_tools`, `request_for`.
+- `smithing/check.rs`: `SmithStep`, `ForgeHeat`, `SmithRefused`, `steps_of`, `check_work`, `check_shaping`, `check_finishing`.
+- `smithing/quench.rs`: `quench_steps`, `quench_risk`, `quench_fails`, `quench_holds`, `quench_failed`.
+- `smithing/alloy.rs`: `alloy`, `steel`, `steel_kindling`, `alloyed_grams`, `AlloyRefused`, `BRONZE_TIN`, `BRASS_ZINC`, `STEEL_KINDLING_PER_KG`, `ALLOY_STEPS`.
+- `smithing/pattern.rs`: `Pattern`, `stronger`, `welded`, `pattern_steps`, the fold and value constants.
+- `smithing/plan.rs`: `Work`, `plan_smithing`, `step_root`, `metal_steps`, `fold_halvings`, `skill_halvings`, `COLD_WORK_STEPS`, `ENDURANCE_PER_FOLD`, `FOLDS_A_HALVING`.
+- `smithing/run.rs`: `Step::waste_percent`, `first_seconds`, `seconds`, `waste_percent`, `run_seconds` and their constants.
+- `smithing/make.rs`: `product_grams`, `blank_grams`, `ingot_use`, `shaped`, `completed`.
+- `smithing/ingots.rs`: `ingot_of`, `check_weld`, `weld_ingot`, `alloy_of`, `alloy_ingot`.
 
 ## Public API
 
@@ -17,16 +28,29 @@ Smithing (smithing plan, owner 2026-12-01; plan in `docs/context/smithing.md`, r
 - `metal_needs(material) -> Option<MetalNeeds { skill, tools, always_lit }>`: `None` for anything not a metal. Smithing % by melting point and workability (owner's first guesses): tin and lead 0, copper 5, gold and silver 10, zinc and brass 15, bronze 20, iron 25, steel 40, mithril 70 (tools at least Rare), adamantine 90 (tools at least Epic, only at an always-lit forge); a metal not listed yet as iron.
 - `SMITHS_HAMMERS` ("Hammer", "Sledgehammer": blunt weapons' rows), `is_smiths_hammer(item)`: as Woodwork's Mallet, the smith's hammer is blunt weapons' rather than an item of its own.
 - `SMALL_ANVIL_GRAMS` (500): the most metal the Small Anvil works.
+- Metals (PR 2): `hardening(metal) -> Hardening::{Quench (steel, mithril, adamantine: hardened in the slack tub, then tempered), ColdWork (copper, bronze, brass, gold, silver), None (iron and the rest)}`; `is_copper_family` (copper, bronze, brass: weld poorly); `works_cold(step)` (Raise, Draw, Weave mail); `cracks_at(metal, steps)`: a cold-hardening metal cracks on the cold working step past `COLD_WORK_LIMIT` (3) since the last hot step (each process starts annealed); `work_hardened(metal, steps)` (a cold working step after the last hot one).
+- Blanks (PR 2): `Blank::{Blade, Sheet, Rings, Scale, Head, Bar}` (`ALL`, `word`, `product_skill`: Weaponsmithing for blades and heads, Armoursmithing for sheet, rings and scales, Blacksmithing for bars), `route() -> Route { shape, shape_or, finish, finish_may }` (Blade Forge + Swage, then Sharpen + Fit, Harden and Finish may; Sheet Forge, then Raise + Fit, Harden, Finish, Swage may; Rings Draw, then Weave mail, Finish may; Scale Forge + Swage, then Fit; Head and Bar Forge or Found, then any of their own), `of(kind, construction)` (blades, blunt weapons' heads, armour by construction: plate, laminar, splint, mirror, mail and plate from sheet; mail and ring mail from rings; scale and lamellar from scales; padded, leather, plates in cloth and woven none; tools and hardware later), `for_draft`, `of_piece` (by `WorkForm::becomes` and `construction`), `for_construction`, `takes`.
+- Options (PR 2): `OPTIONS` (`craft::OptionTable`, by a step's first tool, `Step::tool`): the Anvil (Forge, Weld) decides Limits (a blade's or blunt weapon's shape), the Vise (Fit) armour's Style, the Files (Finish) its Finish; metal is the ingot's, construction the blank's, the rest rolled. `used_tools(history, steps)` (both processes': the work piece's history and this row), `request_for(draft, used)`.
+- Checks (PR 2): `SmithStep { step, quality, small_anvil }`, `ForgeHeat { forge, lit, always_lit }`; `check_work(steps, metal, grams, heat)`: no steps, hot steps away from a lit forge (`NeedsForge`), adamantine away from an always-lit one, a tool under the metal's least quality, an anvil step on the Small Anvil over `SMALL_ANVIL_GRAMS`, cracking; `check_shaping(blank, steps)` (one way all there, nothing else); `check_finishing(blank, metal, steps, quench)` (the must-haves, nothing outside the route, Harden only on a quench-hardened metal and only with a liquid, Fit after Harden: owner's quench then hilt). `SmithRefused` names each.
+- Quench (PR 2): `quench_steps` (brine +2 quality steps, water, oil and potions +1), `quench_risk` (brine 33%, water 25%, oil and potions 15%, in hundredths of a percent), `quench_fails(liquid, skills)` (less Precision's share, none at 100%), `quench_holds(fails, roll)`, `quench_failed(piece)` (a step poorer, Poor stays; finished again later, owner). A potion's bonus is still `craft::Quench::apply`.
+- Alloying (PR 2): `alloy(a, b)` (copper and tin 5 to 25% `BRONZE_TIN` → Bronze, copper and zinc 10 to 40% `BRASS_ZINC` → Brass, either order), `steel(iron, grams, kindling)` (a piece a kilogram rounded up, `steel_kindling`), `alloyed_grams` (casting's 2% off), `AlloyRefused::{NoAlloy, TooLittle, TooMuch, Kindling}`; a Found step (`ALLOY_STEPS`).
+- Pattern welding (PR 2): `Pattern { with, with_percent, folds }` on `StockForm::pattern`; `stronger`, `welded(a, b, folds)` (the ingot's metal the stronger by tier, then grams); `Pattern::strength(own)` per mille as `combat::metal_factor`: the two by weight, `FOLD_PER_MILLE` (5) a fold to `HELPFUL_FOLDS` (20), `POOR_WELD_PER_MILLE` (150) less with a copper alloy; `value_percent(own)` (150, a poor weld 250, used by `value`); `pattern_steps(folds)` (+1 quality step, +1 more each 10 folds to 20); `MOST_FOLDS` 30.
+- Waste and times (PR 2): `Step::waste_percent(folds)` (Forge 3%, Weld 3% + 2% a fold, Sharpen 10%, Found 2%, the rest 0), `waste_percent(steps, folds)` (at most 75%); `Step::first_seconds(grams)` (20 s + a second a 40 g, at most 90, Weave mail ×6), `seconds(grams, skills)` (less twice each sub-skill's ∛, at least 10), `run_seconds(steps, metal, grams, folds, skills)` (folds 15 s each, a quench-hardened metal's tempering 30 s).
+- Chance and quality (PR 2): `step_root(step, skills)` (its sub-skills' ∛, the first twice); `Work { steps, metal, materials, before, quench, draft, folds, forge }`, `plan_smithing(work, skills) -> craft::Planned`: `craft::chance` by Smithing % and the steps, halved once below the metal's level, once for a draft beyond its product sub-skill (`skill_halvings`), and per 5 folds past Endurance % ÷ 5 (`fold_halvings`); quality from the materials moved by `metal_steps` (a held quench's, or `COLD_WORK_STEPS` 1), every step's root and tool, ×110% at a Forge. The server rolls with `craft::outcome`, then the quench.
+- Making (PR 2): `product_grams(draft, metal, seed)` (the item's weight at its usual make, rolled from `craft::finish_seed` of the work piece to be), `blank_grams(blank, grams)` (finishing's waste added), `ingot_use(blank, grams, shaping)` (`craft::MaterialUse`: shaping's waste on top), `shaped(draft, metal, grams, (history, quality), id, made_at)` (the blank, stage 1, armour's construction kept), `completed(piece, draft, steps, quench, quality, wearer, (id, made_at), new_id)` (`craft::finish` with `request_for`, the piece's construction, a potion's bonus). `ingot_of(item)`, `check_weld(a, b, steps, folds)` (two plain ingots, Weld and perhaps Forge), `weld_ingot(a, b, (steps, folds), quality, id, made_at)`, `alloy_of(a, b, kindling)`, `alloy_ingot(metal, grams, quality, id, made_at)`.
 
 ## Depends on
 
-- `item` (`Item`, `ItemKind`, `Quality`), `item_form` (`ItemForm::Blunt`), `material`, `serde`.
+- `craft` (sums, `Planned`, `WorkHistory`, `OptionTable`, `Draft`, `Quench`, `MaterialUse`, `WorkForm`, `finish`), `item` (`Item`, `ItemKind`, `Quality`, `MadeAt`), `item_form` (`ItemForm::Blunt`, `RollRequest`, `Field`, `fields`, `try_make_item`), `stock` (ingots), `armour` (`Construction`), `combat` (`metal_factor`), `herb` and `skill` (skill values), `material`, `creature`, `id`, `rng`, `serde`.
 
 ## Used by
 
-- Nothing yet: smithing's rules, server and panel come in its PRs 2 to 4.
+- `stock` (`Pattern` on `StockForm`), `value` (`Pattern::value_percent`). The server (PR 3) and panel (PR 4) next.
 
 ## Notes
 
 - Alchemy's Crucible became the Cupel ("an alchemist's crucible") in PR 1, so Smithing's `ItemKind::SmithsCrucible` can be called "Crucible"; saves load the old name as the Cupel (serde aliases on `ItemKind`, `alchemy::Apparatus` and `alchemy::FormulaStep`).
-- Steps' skill mixes and which are hot are Claude's, accepted with the plan; what each step does to a piece is PR 2's.
+- Steps' skill mixes and which are hot are Claude's, accepted with the plan.
+- Claude's first guesses for the owner to tune (PR 2): the routes (which steps each blank must and may have), the option table, the cold-work limit, the quench's steps and risks, alloy shares, kindling for steel, pattern strength, value and quality steps, fold halvings, waste, times.
+- A failed quench leaves the blank a step poorer to be finished again; nothing is lost. Cold-work cracking is a refusal the panel shows (add a hot step to anneal), not a roll.
+- Pattern strength is worked out but not yet used in combat: smithed weapons (PR 7) will carry it.
