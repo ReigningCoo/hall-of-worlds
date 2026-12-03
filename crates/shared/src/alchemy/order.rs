@@ -57,7 +57,7 @@ pub enum OrderStep {
     Alembic {
         alcohol: Option<Id>,
     },
-    Crucible,
+    Cupel,
     /// A carried Powder filtered through, or nothing (refused by the rules).
     Filter {
         powder: Option<Id>,
@@ -72,7 +72,7 @@ impl OrderStep {
             Self::Mortar { .. } => Apparatus::Mortar,
             Self::Retort { .. } => Apparatus::Retort,
             Self::Alembic { .. } => Apparatus::Alembic,
-            Self::Crucible => Apparatus::Crucible,
+            Self::Cupel => Apparatus::Cupel,
             Self::Filter { .. } => Apparatus::Filter,
             Self::Pelican => Apparatus::Pelican,
         }
@@ -223,7 +223,7 @@ impl Inventory {
                     };
                     Step::Alembic { fed }
                 }
-                OrderStep::Crucible => Step::Crucible,
+                OrderStep::Cupel => Step::Cupel,
                 OrderStep::Filter { powder } => {
                     let powder = match powder {
                         Some(id) => {

@@ -43,9 +43,9 @@ pub enum Step<'a> {
     Alembic {
         fed: Option<Liquid>,
     },
-    /// Calcines what came before into a Powder (`crucible`), at
+    /// Calcines what came before into a Powder (`cupel`), at
     /// `POWDER_PERCENT` of its strength, its liquid driven off.
-    Crucible,
+    Cupel,
     /// Filters what came before through a Powder's doses (`filter`): a stat
     /// in both adds together, one in only one is taken out.
     Filter {
@@ -61,7 +61,7 @@ impl Step<'_> {
             Self::Mortar { .. } => Apparatus::Mortar,
             Self::Retort { .. } => Apparatus::Retort,
             Self::Alembic { .. } => Apparatus::Alembic,
-            Self::Crucible => Apparatus::Crucible,
+            Self::Cupel => Apparatus::Cupel,
             Self::Filter { .. } => Apparatus::Filter,
             Self::Pelican => Apparatus::Pelican,
         }
@@ -92,7 +92,7 @@ pub struct Stored {
 pub enum Form {
     Paste,
     Ointment,
-    /// From the Crucible; never counts as old.
+    /// From the Cupel; never counts as old.
     Powder,
     /// Herbs ground in pure alcohol: a liquid, so a potion when last, never
     /// a stored source.
@@ -128,7 +128,7 @@ pub enum Refused {
     NothingToDistil,
     /// What an Alembic is fed holds no alcohol.
     NotAlcohol,
-    /// A Crucible with nothing before it to calcine.
+    /// A Cupel with nothing before it to calcine.
     NothingToCalcine,
     /// A Filter with nothing before it to filter.
     NothingToFilter,

@@ -58,7 +58,7 @@ impl FormulaStep {
             }
             Self::Alembic { alcohol } => wanted.extend(alcohol.clone().map(Wanted::Alcohol)),
             Self::Filter { powder } => wanted.extend(powder.as_ref().map(|_| Wanted::Powder)),
-            Self::Crucible | Self::Pelican => {}
+            Self::Cupel | Self::Pelican => {}
         }
         wanted
     }

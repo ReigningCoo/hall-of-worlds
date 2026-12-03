@@ -30,7 +30,7 @@ impl Station {
             Apparatus::Alembic => OrderStep::Alembic {
                 alcohol: self.one(Kind::Alcohol),
             },
-            Apparatus::Crucible => OrderStep::Crucible,
+            Apparatus::Cupel => OrderStep::Cupel,
             Apparatus::Filter => OrderStep::Filter {
                 powder: self.one(Kind::Powder),
             },

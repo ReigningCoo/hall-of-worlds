@@ -1,0 +1,60 @@
+# Smithing: plan
+
+The owner's plan for Smithing (agreed 2026-12-01), child 5 of the Crafting plan, built on the Crafting foundations (`shared::stock` ingots by weight; `shared::craft` blanks, drafts, options by tool step, quench and quality; the drafts tab in `craft_panel`) and fitted to the Woodwork and Leatherwork plans. Research: `research-smithing.md`. Built so far: PR 1 (`shared: smithing`, `crafting_bench`'s Forge, the tool items, the Cupel).
+
+## Owner's decisions
+
+1. **Skills:** Smithing has six leaves. Three general ones, **Precision, Power, Endurance** (the owner's "accuracy, strength, endurance", renamed so "Strength" doesn't clash with the attribute). Every tool step draws on a mix of them, and practice goes to the ones it uses. Three product ones, **Weaponsmithing, Armoursmithing, Blacksmithing** (tools), checked when a pattern is used (beyond skill: the note and a lower chance). This is an exception to the foundations' "one sub-skill per tool". Old saves' Smithing leaves map as they are.
+2. **Steps** (eleven, each a tool) and their mix (Claude's, accepted with the plan): Forge (anvil and hammer: Power + Precision), Weld and fold (anvil, two pieces in its input boxes: Endurance + Precision), Swage (swage block and fullers: Precision), Raise (stakes and raising hammers: Power + Endurance), Draw (draw plate and mandrel: Endurance + Precision), Weave mail (mail pliers and rivet set: Endurance + Precision), Harden (slack tub: Precision), Sharpen (grindstone and whetstone: Precision + Endurance), Finish (files and polishing: Precision), Fit (bench vise and fitting tools: Precision), Found (crucible and moulds: Power + Endurance). Tongs and a hammer are needed for hot steps but are not steps.
+3. **Bench and anvils:** `Craft::Forge` (stone, 1 × 2), fired as hearths are; the full anvil, slack tub and grindstone live only on it. Towns give a virtual forge (as their hearth); castles and forts have one. A carried **Small Anvil** works only small pieces (up to about 500 g of metal: knives, arrowheads, rivets, buckles, nails, keys, repairs) until carts exist. Hot steps need a lit forge (a campfire is too cool); cold steps work anywhere with the tools.
+4. **Fuel:** kindling until a charcoal item exists; charcoal later.
+5. **Metals:** add **Tin** and **Zinc** (materials and ingots, blacksmiths sell them). Alloying in the smith's Crucible: copper + tin → bronze, copper + zinc → brass, iron + charcoal (kindling stands in for now) → steel. Real mining for ores later, kept simple.
+6. **Crucible:** Alchemy's Crucible item is renamed **Cupel**, its description "an alchemist's crucible" (saves keep loading: serde alias); the smith's Crucible is a new item.
+7. **Failure:** a failed quench lowers quality; the piece can go back through the steps (reworked, quenched again) as a new start.
+8. **Order:** historical: quench, then hilt.
+9. **Scope and order:** tools first, then armour, all in this plan.
+10. **Metals' requirements:** every metal needs its own Smithing level, worked out from its melting point and workability (first guesses: tin and lead 0%, copper 5%, gold and silver 10%, zinc and brass 15%, bronze 20%, iron 25%, steel 40%, mithril 70%, adamantine 90%). Special materials ask more: mithril tools of at least Rare quality, adamantine at least Epic and an always-lit forge.
+11. **Pattern welding:** two ingots welded and folded again and again make an ingot of **pattern-welded <the stronger metal>**: more work (each fold more time and Endurance, helping up to 20 folds), a higher quality, its strength from both metals by a whole-number rule (by-weight mean plus a little per fold, the same on client and server); some pairs are weaker (copper alloys weld poorly: mokume-gane style) but worth more for their looks (a value multiplier). It is the stock's own pattern, not a decoration.
+12. **Designs page:** "Patterns".
+13. **Linear:** one row of steps, as Alchemy and Woodwork; welding takes two pieces in one step's input boxes.
+14. **Production line:** heads (axe, mace, hammer, spear, polearm), arrowheads and bolt heads, cask hoops, steel prods and fittings leave the forge as **part items** (material, quality, any quench bonus carried) for Woodwork's Joinery to haft (Woodwork PR 9). Sword and knife hilts stay Smithing's Fit, taking wood and leather stock directly. Smiths could make handles, but the game shows a production line.
+15. **Leatherwork's decisions:** buckles and rivets are Smithing part items and go first (Leatherwork's goods PR waits for them); brigandines and anything mainly leather with metal are Leatherwork's; plate's Fit takes Leatherwork's **Strap** part items; scabbards and sheaths are Leatherwork's, so hilting makes none.
+
+## Built in PR 1
+
+- `shared::smithing`: the eleven `Step`s with their tools, skill mixes and heat; the sub-skills' paths; `metal_needs` (decision 10); the smith's hammer as blunt weapons' Hammer or Sledgehammer (as Woodwork's Mallet is theirs); `SMALL_ANVIL_GRAMS`.
+- `crafting_bench::Craft::Forge` with `FORGE_TOOLS`, `forge_percent` (castles and forts), `town_forge`; generated forges start with an Anvil, a Slack Tub and mostly a Grindstone, always lit in castles and forts. Drawn as a hearth until PR 10.
+- The tool items (`item/smithing_def.rs`), sold by blacksmiths; Tin and Zinc as metals with ingots in blacksmiths' shops (kept out of necklaces, so those roll as before).
+- Alchemy's Crucible renamed the Cupel (`ItemKind`, `Apparatus`, the process steps), sold by herbalists and potion shops with the other apparatus.
+
+## Rules from the research (for PR 2)
+
+Wrought iron can't be hardened by quenching; steel hardens and must be tempered; copper, bronze and brass harden only by cold hammering (work hardening) and crack when worked too far without annealing; quench liquids fastest to slowest brine, water, oil (foundations: a potion gives a weak lasting bonus); up to a third of quenches fail at low skill; folding evens carbon and removes voids, past about 20 folds no more gain; copper alloys forge weld poorly; the anvil's quality counts (rebound). Waste (first guesses): forging 3% a step, each fold 2% more, grinding 10% of a blade, raising, swaging, drawing and fitting 0%, casting 2% (sprues back as a smaller piece). Times about 20 to 90 s a step by grams, mail much longer. No temperature mini-game: the lit forge is the heat; the skills stand for judging colour.
+
+## Blanks
+
+Blade: ingot (or pattern-welded ingot) → Forge → Swage → blade blank; blade blank → Sharpen → Harden → Fit (hilt) → weapon. Plate: ingot → Forge → sheet blank; sheet → Raise → Harden (steel) → Finish → Fit (rivets, Straps) → piece. Mail: ingot → Draw → ring blank (a coil by weight); rings → Weave → shirt, coif, chausses. Scale and lamellar: sheet → Swage (punch, dish) → scale blank; scales with leather or cloth → Fit. Heads: ingot → Forge or Found → head blank → Sharpen → Harden → head (a part).
+
+## PRs (all need Crafting foundations merged)
+
+| # | PR | Needs | Order |
+| - | -- | ----- | ----- |
+| 1 | Data: `Craft::Forge` and the Small Anvil; tool items; Alchemy's Crucible renamed Cupel; the six skill leaves; Tin and Zinc with ingots in shops; metals' requirements; where forges stand and what they start with; blacksmiths sell tools; this plan and the research into the repo (built) | foundations | first |
+| 2 | Rules (`shared::smithing`): the step table (which step decides which option), blanks, metals' rules and special tool needs, quench and rework, alloying and refining, pattern-welded ingots (strength and value rules), waste and times, on `shared::craft` | 1 | in order |
+| 3 | Server: the Smith ability, forges lit and fed, the order checked, steps run, practice to the three skills, the pattern check by product skill | 2 | in order |
+| 4 | The Smithing panel on `craft_panel` and the Patterns tab | 3 | in order |
+| 5 | Parts: buckles and rivets first (Leatherwork), then heads, arrowheads and bolt heads, cask hoops, steel prods, fittings (Woodwork PR 9) | 3 | in order |
+| 6 | Tools and hardware: knives, axes, kitchen tools (pans, cauldrons, taps), lanterns, keys, the smith's own tools | 5 | in order |
+| 7 | Weapons: blades through both processes with hilting, and blunt heads finished (re-check against Blunt weapons) | 6 | in order |
+| 8 | Plate armour, taking Leatherwork's Straps | 7 | in order |
+| 9 | Mail, scale and lamellar | 8 | in order |
+| 10 | Models and pictures: forge, anvils, tools, blanks, parts | 1 | independent |
+| 11 | Players' Smithing wiki page | 9 | last |
+
+Blunt weapons and Shields add head and boss grids: PRs 5 and 7 re-check against them.
+
+## From Glass and pottery's plan
+
+- Pottery makes the Cupel and Smithing's Crucible from refractory clay: PR 1 defines the Crucible item; how it is made may come from Pottery.
+- Pewter vessels stay Smithing's (PR 6; pewter is tin and lead, so a Pewter material with Tin).
+- Glass and pottery's PR 1 adds a `material` field to vessels, bottles and apparatus (old saves get a default per kind). If Smithing's pewter vessels land first, coordinate with it rather than adding a second field.

@@ -10,7 +10,7 @@
 mod alembic;
 mod apparatus;
 mod batch;
-mod crucible;
+mod cupel;
 mod formula;
 mod learn;
 mod mix;
@@ -36,7 +36,7 @@ pub use crate::craft::{LUCKY_ONCE, LUCKY_TWICE, luck_steps, moved};
 pub use alembic::{STRENGTH_A_DIVISION, reduced_by};
 pub use apparatus::{Apparatus, CALCINING, CIRCULATING, DISTILLING, FILTERING, GRINDING, INFUSING};
 pub use batch::ALCOHOL_A_BOTTLE;
-pub use crucible::POWDER_PERCENT;
+pub use cupel::POWDER_PERCENT;
 pub use formula::{Formula, FormulaRefused, FormulaStep, HerbKey, MOST_FORMULA_STEPS, MOST_HERBS};
 pub use learn::{Known, Lesson, Seen, lesson, preview};
 pub use mix::{HUNDREDTHS, Mix, boosted};
@@ -59,7 +59,7 @@ pub use wanted::{Wanted, same_kind, source_takes};
 #[cfg(test)]
 mod alembic_tests;
 #[cfg(test)]
-mod crucible_tests;
+mod cupel_tests;
 #[cfg(test)]
 mod formula_tests;
 #[cfg(test)]

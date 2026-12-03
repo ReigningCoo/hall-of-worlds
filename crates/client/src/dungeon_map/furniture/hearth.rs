@@ -70,12 +70,13 @@ impl Shape {
     }
 }
 
-/// A hearth's parts, or `None` for anything else.
+/// A hearth's parts (a Forge's too until it has a model of its own,
+/// smithing plan PR 10), or `None` for anything else.
 pub(super) fn parts(piece: &Piece) -> Option<Vec<Part>> {
     let Furniture::CraftingBench { craft } = piece.furniture else {
         return None;
     };
-    if !craft.is_hearth() {
+    if !craft.is_fired() {
         return None;
     }
     let table = Table::of(piece);
@@ -157,7 +158,7 @@ pub(super) fn tool_place(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
     ))
 }
 
-/// The middle of a hearth's firebox in the world (on flat floor), where its
+/// The middle of a hearth's (or Forge's) firebox in the world (on flat floor), where its
 /// flames stand, or `None` for anything else.
 pub(in crate::dungeon_map) fn firebox(piece: &Piece) -> Option<Vec3> {
     if let Furniture::Fireplace { fireplace } = piece.furniture {
@@ -166,7 +167,7 @@ pub(in crate::dungeon_map) fn firebox(piece: &Piece) -> Option<Vec3> {
     let Furniture::CraftingBench { craft } = piece.furniture else {
         return None;
     };
-    if !craft.is_hearth() {
+    if !craft.is_fired() {
         return None;
     }
     let shape = Shape::of(piece);

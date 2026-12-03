@@ -47,7 +47,9 @@ pub enum FormulaStep {
     Alembic {
         alcohol: Option<Liquid>,
     },
-    Crucible,
+    /// Was `Crucible` (smithing plan PR 1 renamed it), so that name loads.
+    #[serde(alias = "Crucible")]
+    Cupel,
     /// The Powder's doses as written (any Powder makes it).
     Filter {
         powder: Option<Contents>,
@@ -62,7 +64,7 @@ impl FormulaStep {
             Self::Mortar { .. } => Apparatus::Mortar,
             Self::Retort { .. } => Apparatus::Retort,
             Self::Alembic { .. } => Apparatus::Alembic,
-            Self::Crucible => Apparatus::Crucible,
+            Self::Cupel => Apparatus::Cupel,
             Self::Filter { .. } => Apparatus::Filter,
             Self::Pelican => Apparatus::Pelican,
         }
@@ -131,7 +133,7 @@ impl Formula {
                 OrderStep::Alembic { alcohol } => FormulaStep::Alembic {
                     alcohol: some(alcohol)?,
                 },
-                OrderStep::Crucible => FormulaStep::Crucible,
+                OrderStep::Cupel => FormulaStep::Cupel,
                 OrderStep::Filter { powder } => FormulaStep::Filter {
                     powder: match powder {
                         Some(id) => Some(top(id)?.powder()?.contents.clone()),
@@ -180,7 +182,7 @@ impl Formula {
                 FormulaStep::Alembic { alcohol } => Step::Alembic {
                     fed: alcohol.clone(),
                 },
-                FormulaStep::Crucible => Step::Crucible,
+                FormulaStep::Cupel => Step::Cupel,
                 FormulaStep::Filter { powder } => Step::Filter {
                     powder: powder.clone(),
                 },

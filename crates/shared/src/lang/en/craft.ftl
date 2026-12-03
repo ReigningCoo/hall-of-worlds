@@ -9,7 +9,7 @@ craft-tool-tip = { $name }: { $does }
 apparatus-does-mortar = grinds herbs into a Paste; with an oil, an Ointment; with pure alcohol, a Tincture. Only ever the first step.
 apparatus-does-retort = infuses what comes before it in up to 500 ml of waters, oils, drinks or pure alcohol; a solid (Salt, Sulphur, Mercury, a vegetable) leans or changes its effects.
 apparatus-does-alembic = distils a liquid down, fed a drink or pure alcohol: the stronger the drink, the more it reduces; drinks alone come over as pure alcohol, Salt Water leaves Salt.
-apparatus-does-crucible = calcines what comes before it into a Powder, at three quarters of its strength, driving off its liquid.
+apparatus-does-cupel = calcines what comes before it into a Powder, at three quarters of its strength, driving off its liquid.
 apparatus-does-filter = filters what comes before it through a Powder: effects both hold add together, those only one holds are taken out.
 apparatus-does-pelican = circulates what comes before it, changing nothing in it but making it a fifth purer, so of a better quality.
 

@@ -55,7 +55,9 @@ impl Material {
             Self::Steel => "Steel",
             Self::Straw => "Straw",
             Self::Suede => "Suede",
+            Self::Tin => "Tin",
             Self::Topaz => "Topaz",
+            Self::Zinc => "Zinc",
             Self::Wood => "Wood",
             Self::Wool => "Wool",
             // Trees' woods, named above.

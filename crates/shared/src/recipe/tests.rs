@@ -165,15 +165,15 @@ fn of(book: &RecipeBook, craft: Craft) -> usize {
     book.iter().filter(|e| e.craft() == craft).count()
 }
 
-/// A formula of `crucibles` Crucibles after a stored Powder.
-fn formula(crucibles: usize) -> crate::alchemy::Formula {
+/// A formula of `cupels` Cupels after a stored Powder.
+fn formula(cupels: usize) -> crate::alchemy::Formula {
     use crate::alchemy::{Form, FormulaStep, Stored};
     crate::alchemy::Formula {
         source: Some(Stored {
             form: Form::Powder,
             contents: Default::default(),
         }),
-        steps: vec![FormulaStep::Crucible; crucibles],
+        steps: vec![FormulaStep::Cupel; cupels],
     }
 }
 
@@ -184,8 +184,8 @@ fn written_formulas_are_kept_apart_from_cooking() {
         let (recipe, name) = own(ml);
         book.remember_cooking(recipe, name);
     }
-    for crucibles in 1..=MOST_OWN + 3 {
-        book.write(formula(crucibles), format!("Powder {crucibles}"));
+    for cupels in 1..=MOST_OWN + 3 {
+        book.write(formula(cupels), format!("Powder {cupels}"));
     }
     assert_eq!(
         of(&book, Craft::Cooking),

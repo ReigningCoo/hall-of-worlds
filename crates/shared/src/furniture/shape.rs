@@ -12,8 +12,8 @@ impl Furniture {
             Self::Table { style } => TableStyle::STONE.contains(&style),
             Self::Chair { style, .. } => style == ChairStyle::StoneBlock,
             Self::Bench { style } => style == BenchStyle::StoneSlab,
-            // Hearths are of stone, other benches of wood.
-            Self::CraftingBench { craft } => craft.is_hearth(),
+            // Hearths and forges are of stone, other benches of wood.
+            Self::CraftingBench { craft } => craft.is_stone(),
             Self::CaskRack { .. }
             | Self::BottleRack { .. }
             | Self::BarCounter { .. }

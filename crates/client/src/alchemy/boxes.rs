@@ -34,7 +34,7 @@ pub(super) fn does_id(apparatus: Apparatus) -> &'static str {
         Apparatus::Mortar => "apparatus-does-mortar",
         Apparatus::Retort => "apparatus-does-retort",
         Apparatus::Alembic => "apparatus-does-alembic",
-        Apparatus::Crucible => "apparatus-does-crucible",
+        Apparatus::Cupel => "apparatus-does-cupel",
         Apparatus::Filter => "apparatus-does-filter",
         Apparatus::Pelican => "apparatus-does-pelican",
     }

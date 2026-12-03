@@ -93,7 +93,7 @@ fn a_recipe_is_marked_a_favourite() {
     assert!(!test.client.sheet.book.iter().next().unwrap().favourite());
 }
 
-/// A formula of a stored Powder through a Crucible, or a Pelican alone.
+/// A formula of a stored Powder through a Cupel, or a Pelican alone.
 fn formula(allowed: bool) -> shared::alchemy::Formula {
     use shared::alchemy::{Form, Formula, FormulaStep, Stored};
     let source = Stored {

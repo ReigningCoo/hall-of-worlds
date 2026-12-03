@@ -1,6 +1,6 @@
 //! Brewing's and Alchemy's tools (`shared::ability::Ability::tool`,
 //! `shared::alchemy::Apparatus::item`): the cauldron, the mortar and pestle,
-//! the retort, the alembic, the crucible, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); and the woodworking tools (`woodwork.rs`, built as weapons are, not tipped). Each is built standing upright (y up) and then
+//! the retort, the alembic, the cupel, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); and the woodworking tools (`woodwork.rs`, built as weapons are, not tipped). Each is built standing upright (y up) and then
 //! tipped towards the camera, so its picture shows it from the front and a
 //! little above rather than from the top.
 
@@ -11,7 +11,7 @@ use super::Part;
 
 mod alembic;
 mod cauldron;
-mod crucible;
+mod cupel;
 mod filter;
 mod kitchen;
 mod lantern;
@@ -57,7 +57,7 @@ fn upright_parts(
         ItemKind::MortarAndPestle => mortar::mortar_parts(meshes, materials),
         ItemKind::Retort => retort::retort_parts(meshes, materials),
         ItemKind::Alembic => alembic::alembic_parts(meshes, materials),
-        ItemKind::Crucible => crucible::crucible_parts(meshes, materials),
+        ItemKind::Cupel => cupel::cupel_parts(meshes, materials),
         ItemKind::Filter => filter::filter_parts(meshes, materials),
         ItemKind::Pelican => pelican::pelican_parts(meshes, materials),
         ItemKind::Tap => tap::tap_parts(meshes, materials),

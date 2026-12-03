@@ -23,7 +23,7 @@ pub fn look_of(item: &Item) -> Option<Look> {
         | ItemKind::MortarAndPestle
         | ItemKind::Retort
         | ItemKind::Alembic
-        | ItemKind::Crucible
+        | ItemKind::Cupel
         | ItemKind::Filter
         | ItemKind::Pelican
         | ItemKind::OilPress

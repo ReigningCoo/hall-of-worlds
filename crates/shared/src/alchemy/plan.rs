@@ -4,7 +4,7 @@
 
 use super::alembic::alembic;
 use super::batch::Batch;
-use super::crucible::{crucible, filter};
+use super::cupel::{cupel, filter};
 use super::mortar::mortar;
 use super::pelican::pelican;
 use super::retort::retort;
@@ -26,7 +26,7 @@ pub enum Product {
     /// `POTION_AT` once diluted. The ingredients are still used up.
     Nothing,
     /// A Paste or an Ointment from a Mortar last, or a Powder from a
-    /// Crucible (a Filter after either keeping it).
+    /// Cupel (a Filter after either keeping it).
     Mixture { form: Form, contents: Contents },
     /// A potion in `bottles` bottles, one per 100 ml, each holding `contents`.
     Potion { contents: Contents, bottles: u32 },
@@ -109,9 +109,9 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
                 alembic(&mut batch, fed.as_ref())?;
                 practised.push(Apparatus::Alembic);
             }
-            Step::Crucible => {
-                crucible(&mut batch)?;
-                practised.push(Apparatus::Crucible);
+            Step::Cupel => {
+                cupel(&mut batch)?;
+                practised.push(Apparatus::Cupel);
             }
             Step::Filter { powder } => {
                 filter(&mut batch, powder.as_ref())?;

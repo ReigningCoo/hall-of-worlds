@@ -206,7 +206,7 @@ fn use_up(client: &mut Client, world: &mut ServerWorld, order: &AlchemyOrder) ->
             } => {
                 client.inventory.take_one(*powder, &mut new_id);
             }
-            OrderStep::Filter { powder: None } | OrderStep::Crucible | OrderStep::Pelican => {}
+            OrderStep::Filter { powder: None } | OrderStep::Cupel | OrderStep::Pelican => {}
         }
     }
     bottles

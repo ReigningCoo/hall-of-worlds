@@ -53,8 +53,8 @@ pub(super) fn spots(
                 continue;
             }
             let mut rng = Seed::new(hash(&[x, y, WOOD])).rng();
-            // Hearths are of stone, other benches of wood.
-            let material = match craft.is_hearth() {
+            // Hearths and forges are of stone, other benches of wood.
+            let material = match craft.is_stone() {
                 true => Material::Stone(rng.pick_weighted(&Stone::WEIGHTS)),
                 false => Material::Wood(rng.pick_weighted(&Wood::WEIGHTS)),
             };

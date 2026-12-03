@@ -23,11 +23,7 @@ const END_BOARD: f32 = CELL_SIZE * 0.04;
 
 /// Tools that stand on the shelf; the rest stand in front of it.
 const TALL: [ItemKind; 3] = [ItemKind::Retort, ItemKind::Alembic, ItemKind::Pelican];
-const LOW: [ItemKind; 3] = [
-    ItemKind::MortarAndPestle,
-    ItemKind::Crucible,
-    ItemKind::Filter,
-];
+const LOW: [ItemKind; 3] = [ItemKind::MortarAndPestle, ItemKind::Cupel, ItemKind::Filter];
 
 /// A bench's parts (a hearth's are `hearth.rs`'s), or `None` for anything
 /// else.
@@ -35,7 +31,7 @@ pub(super) fn parts(piece: &Piece) -> Option<Vec<Part>> {
     let Furniture::CraftingBench { craft } = piece.furniture else {
         return None;
     };
-    if craft.is_hearth() {
+    if craft.is_fired() {
         return super::hearth::parts(piece);
     }
     if craft == Craft::Workbench {

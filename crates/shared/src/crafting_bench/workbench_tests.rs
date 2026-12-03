@@ -40,11 +40,7 @@ fn a_workbench_is_wooden_two_long_and_holds_the_tools() {
     assert_eq!((craft.length(), craft.name()), (2, "Workbench"));
     assert!(!craft.is_hearth() && !craft.is_fired() && !craft.has_storage());
     assert_eq!(craft.tools(), WORKBENCH_TOOLS);
-    assert_eq!(
-        Craft::ALL.last(),
-        Some(&Craft::Workbench),
-        "new crafts last"
-    );
+    assert_eq!(Craft::ALL[4], Craft::Workbench, "new crafts last");
     assert!(workbench_piece().is_well_made());
 }
 

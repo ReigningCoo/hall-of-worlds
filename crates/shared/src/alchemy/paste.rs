@@ -1,7 +1,7 @@
 //! Paste as an item (Alchemy plan PR 3): `ItemKind::Paste`, herbs ground dry,
 //! counted and stacking by contents and quality like an ointment, with no way
 //! to apply it: a process's stored source. Powder (PR 6, `ItemKind::Powder`)
-//! the same, from a Crucible. Also what Alchemy gives for a mixture last
+//! the same, from a Cupel. Also what Alchemy gives for a mixture last
 //! (`new_mixture`) and what a carried mixture is (`Item::mixture`).
 
 use super::Form;

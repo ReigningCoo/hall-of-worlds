@@ -17,12 +17,13 @@ const HATCHET: &str = "Hatchet";
 /// Each tool a site of `kind` may start with on a bench of `craft`, and how
 /// likely, in percent (owner's, chances Claude's first guesses): a herbalist
 /// a Mortar and Pestle; a tower a Retort too; a castle besides half the time
-/// an Alembic, and a quarter of the time each a Crucible, Filter and Pelican;
-/// a Hearth or Range a Pan and Cauldron and perhaps more kitchen tools.
+/// an Alembic, and a quarter of the time each a Cupel, Filter and Pelican;
+/// a Hearth or Range a Pan and Cauldron and perhaps more kitchen tools; a
+/// Forge an Anvil and Slack Tub and mostly a Grindstone.
 fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
-        Alembic, Bowl, Cauldron, Chisel, Crucible, Drawknife, Filter, Froe, Hammer, Knife,
-        MortarAndPestle, Pan, Pelican, Retort, Saw, Sieve,
+        Alembic, Anvil, Bowl, Cauldron, Chisel, Cupel, Drawknife, Filter, Froe, Grindstone, Hammer,
+        Knife, MortarAndPestle, Pan, Pelican, Retort, Saw, Sieve, SlackTub,
     };
     match (craft, kind) {
         (Craft::Alchemy, PoiKind::StoneTower) => &[(MortarAndPestle, 100), (Retort, 100)],
@@ -30,12 +31,15 @@ fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
             (MortarAndPestle, 100),
             (Retort, 100),
             (Alembic, 50),
-            (Crucible, 25),
+            (Cupel, 25),
             (Filter, 25),
             (Pelican, 25),
         ],
         (Craft::Alchemy, _) => &[(MortarAndPestle, 100)],
         (Craft::Stove, _) => &[],
+        // A Forge: an anvil and a slack tub always, a grindstone mostly
+        // (Claude's first guesses).
+        (Craft::Forge, _) => &[(Anvil, 100), (SlackTub, 100), (Grindstone, 75)],
         // A Workbench: a saw and a mallet always, the rest more often in
         // castles (Claude's first guesses). Never an axe: players bring
         // their own.

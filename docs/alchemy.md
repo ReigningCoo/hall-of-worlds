@@ -16,12 +16,12 @@ Alchemy turns [herbs](herbs) into potions. Fill bottles with water and press oil
 | Mortar and Pestle | Alchemy: grinding herbs | Herbalists and potion shops |
 | Retort | Alchemy: infusing liquids | Herbalists and potion shops |
 | Alembic | Alchemy: distilling | Herbalists and potion shops |
-| Crucible | Alchemy: calcining | Blacksmiths |
+| Cupel | Alchemy: calcining | Herbalists |
 | Filter | Alchemy: filtering | Herbalists and potion shops |
 | Pelican | Alchemy: circulating | Herbalists and potion shops |
 | Sulphur, Mercury | Alchemy: solids for the Retort | Herbalists and potion shops |
 
-An ability whose tool you don't carry is greyed out. A tool in a bag counts. Alchemy needs at least one apparatus, carried or on an [Alchemy Bench](#alchemy-benches) you are at. The first time you carry an apparatus, you learn its skill: **Grinding** for the Mortar and Pestle, **Infusing** for the Retort, **Distilling** for the Alembic, **Calcining** for the Crucible, **Filtering** for the Filter, **Circulating** for the Pelican.
+An ability whose tool you don't carry is greyed out. A tool in a bag counts. Alchemy needs at least one apparatus, carried or on an [Alchemy Bench](#alchemy-benches) you are at. The first time you carry an apparatus, you learn its skill: **Grinding** for the Mortar and Pestle, **Infusing** for the Retort, **Distilling** for the Alembic, **Calcining** for the Cupel, **Filtering** for the Filter, **Circulating** for the Pelican.
 
 ## Alchemy Benches
 
@@ -80,7 +80,7 @@ While it runs, the panel is locked and its steps fade, then colour fills along t
 - **Mortar and Pestle** (first step only): one of each herb, ground dry into a **Paste**, with a bottle of oil into an **Ointment**, or with a bottle of pure alcohol into a **Tincture**. A herb's effects add up and opposite effects cancel out; how strong each is depends on its quality and your Herbalism, and Herbalism trims away effects you don't want. A tincture is already a liquid, 100 ml of it: its oil strengthens nothing, but every effect is a twentieth stronger, and on its own it makes a potion in one step.
 - **Retort**: up to five bottles of water, oil, [drink](drinks) or pure alcohol, each acting on what came before (see the tables above; drinks and pure alcohol do nothing to the effects), and one solid (see Solids, below), which acts after them. Each bottle is 100 ml, and the result fills one bottle per 100 ml. With something before it, a Retort may take a solid and no liquid.
 - **Alembic**: distils what came before, which must be a liquid. Feed it a bottle of a drink or pure alcohol, and the stronger that is, the more it boils away: drinks under 10% not at all, wine (10% to 19%) half, pure alcohol all but a tenth. The effects stay as strong as they were, so a potion comes out stronger in fewer bottles (never fewer than one). Salt Water leaves **Salt** behind, one for each bottle distilled.
-- **Crucible**: calcines whatever came before, paste, ointment or liquid, into a **Powder**, three quarters as strong. Any liquid is driven off, so a potion becomes a powder again.
+- **Cupel** (an alchemist's crucible): calcines whatever came before, paste, ointment or liquid, into a **Powder**, three quarters as strong. Any liquid is driven off, so a potion becomes a powder again.
 - **Filter**: put a Powder in it. An effect that both what came before and the Powder have is added together (opposite effects cancel); an effect only one of them has is taken out. Used well, it strengthens what you want and clears away the rest.
 - **Pelican**: circulates whatever came before, over and over. It changes nothing in it, but makes it purer: the quality is worked out as though its purity were a fifth more. That helps most when a potion is close to the next quality. Each Pelican takes a step, and two count twice.
 

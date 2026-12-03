@@ -1,4 +1,4 @@
-//! The Crucible and the Filter (Alchemy plan PR 6): Powder at ¾ of what was
+//! The Cupel and the Filter (Alchemy plan PR 6): Powder at ¾ of what was
 //! calcined, never old; filtering adds the stats both hold and drops the rest;
 //! the Powder item and the Filter's order.
 
@@ -71,11 +71,11 @@ fn powder(doses: &[(Stat, i16)]) -> Stored {
 }
 
 #[test]
-fn a_crucible_makes_a_powder_three_quarters_as_strong() {
+fn a_cupel_makes_a_powder_three_quarters_as_strong() {
     let herbs = strength_herbs();
     let paste = run(None, vec![dry(&herbs)]).unwrap();
     let strength = paste.product.contents().doses()[0].step;
-    let calcined = run(None, vec![dry(&herbs), Step::Crucible]).unwrap();
+    let calcined = run(None, vec![dry(&herbs), Step::Cupel]).unwrap();
     let Product::Mixture { form, contents } = &calcined.product else {
         panic!("{:?}", calcined.product);
     };
@@ -83,7 +83,7 @@ fn a_crucible_makes_a_powder_three_quarters_as_strong() {
     // In hundredths, ¾, rounded once, halves away from 0.
     let expected = (i32::from(strength) * POWDER_PERCENT + 50) / 100;
     assert_eq!(steps_of(contents), vec![(Stat::Strength, expected as i16)]);
-    assert_eq!(calcined.practised, [Apparatus::Mortar, Apparatus::Crucible]);
+    assert_eq!(calcined.practised, [Apparatus::Mortar, Apparatus::Cupel]);
     // A potion calcined loses its liquid: a Powder, no bottles.
     let water = Liquid::Water(Water::Plain);
     let potion = vec![
@@ -92,7 +92,7 @@ fn a_crucible_makes_a_powder_three_quarters_as_strong() {
             liquids: vec![water.clone(), water],
             solid: None,
         },
-        Step::Crucible,
+        Step::Cupel,
     ];
     let planned = run(None, potion).unwrap();
     assert!(matches!(
@@ -150,10 +150,7 @@ fn a_filter_adds_what_both_hold_and_drops_the_rest() {
 #[test]
 fn nothing_to_calcine_or_filter_is_refused() {
     let herbs = strength_herbs();
-    assert_eq!(
-        run(None, vec![Step::Crucible]),
-        Err(Refused::NothingToCalcine)
-    );
+    assert_eq!(run(None, vec![Step::Cupel]), Err(Refused::NothingToCalcine));
     let filter = Step::Filter {
         powder: Some(held(&[(Stat::Aura, 2)])),
     };

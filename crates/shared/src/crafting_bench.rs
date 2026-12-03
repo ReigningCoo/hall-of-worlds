@@ -15,10 +15,14 @@
 //!
 //! The Workbench (woodwork plan PR 1) is a wooden bench 1 × 2 holding the
 //! woodworking tools, with its own Lathe (`workbench.rs`).
+//!
+//! The Forge (smithing plan PR 1) is a stone bench 1 × 2 holding the full
+//! anvil, slack tub and grindstone, fired as a hearth is (`forge.rs`).
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod craft;
 mod faced;
+mod forge;
 mod hearth;
 mod place;
 mod spot;
@@ -28,6 +32,7 @@ mod workbench;
 
 pub use craft::{Craft, KITCHEN_TOOLS};
 pub use faced::bench_faced;
+pub use forge::{FORGE_TOOLS, forge_percent, town_forge, town_forge_tools};
 pub use hearth::{
     ASH_HEAT_SECONDS, always_lit, hearth_ash, hearth_faced, hearth_percent, hearth_weights,
     town_hearth, town_tools,

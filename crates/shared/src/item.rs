@@ -44,6 +44,7 @@ mod secrets;
 mod set_def;
 mod shape;
 mod shield_def;
+mod smithing_def;
 mod stack;
 mod stock_def;
 mod tool_def;

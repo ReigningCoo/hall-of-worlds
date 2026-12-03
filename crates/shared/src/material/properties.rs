@@ -54,6 +54,8 @@ impl Material {
             // Half the weight of steel, as the stories have it.
             Self::Mithril => 39,
             Self::Steel => 78,
+            Self::Tin => 73,
+            Self::Zinc => 71,
             Self::Iron => 79,
             Self::Brass => 85,
             Self::Bronze => 88,

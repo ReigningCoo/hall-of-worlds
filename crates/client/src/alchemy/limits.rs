@@ -2,7 +2,7 @@
 //! PR 4): a Mortar herbs (or fungi used like them), one of each, up to
 //! `MOST_HERBS`, and one oil or pure alcohol; a Retort water, oil, a drink
 //! or pure alcohol, 100 ml a box up to `RETORT_UNITS`, and one solid; an
-//! Alembic one drink or pure alcohol; a Filter one Powder; a Crucible and a
+//! Alembic one drink or pure alcohol; a Filter one Powder; a Cupel and a
 //! Pelican nothing. Each refusal says why, for the box's tip.
 
 use shared::alchemy::{Apparatus, RETORT_UNITS, Solid};
@@ -82,7 +82,7 @@ pub(super) fn has_room(station: &Station) -> bool {
         Apparatus::Retort => count(Kind::Liquid) < RETORT_UNITS || count(Kind::Solid) < 1,
         Apparatus::Alembic => count(Kind::Alcohol) < 1,
         Apparatus::Filter => count(Kind::Powder) < 1,
-        Apparatus::Crucible | Apparatus::Pelican => false,
+        Apparatus::Cupel | Apparatus::Pelican => false,
     }
 }
 
@@ -95,7 +95,7 @@ fn takes_words(apparatus: Apparatus) -> Refusal {
         Apparatus::Retort => "A Retort takes water, oil, a drink or pure alcohol, and a solid",
         Apparatus::Alembic => "An Alembic takes a drink or pure alcohol",
         Apparatus::Filter => "A Filter takes a Powder",
-        Apparatus::Crucible => "A Crucible takes nothing",
+        Apparatus::Cupel => "A Cupel takes nothing",
         Apparatus::Pelican => "A Pelican takes nothing",
     }
 }
@@ -113,7 +113,7 @@ pub(super) fn tip(apparatus: Apparatus, filled: bool) -> String {
             "A drink or pure alcohol, reducing what is distilled: the stronger, the more"
         }
         Apparatus::Filter => "A Powder: stats in both add together, the rest are taken out",
-        Apparatus::Crucible | Apparatus::Pelican => "",
+        Apparatus::Cupel | Apparatus::Pelican => "",
     };
     match filled {
         true => format!("{what}. Click or tap to take it out, or drag it to another box"),

@@ -9,17 +9,19 @@ use crate::site::BuildingKind;
 /// (`shared::produce`, by the server).
 pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
-        Alembic, ArmingCap, ArmingVest, Arrow, Backpack, Bag, Belt, BeltHook, Blowgun, BlowgunDart,
-        Bolas, BoltCase, Boomerang, Boots, Bottle, Bow, Bowl, Braies, BreastBand, Cap, Cask,
-        Cauldron, ChainWeapon, Chisel, ClayPellet, Cloak, Clogs, Cloth, Club, Cranequin, Crossbow,
-        CrossbowBolt, Crucible, Drawknife, Egg, FightingStick, Filter, Flail, Flour, Froe, Fruit,
-        Gauntlets, Gloves, GoatsFoot, Hammer, Hat, Headcloth, Headdress, HerbPouch, Hood, Hose,
-        Ingot, Keyring, Knuckles, Lantern, Lasso, Leather, LinenCoif, Loincloth, Mace, Mercury,
-        MortarAndPestle, Necklace, Neckwear, OilPress, PaddedChausses, PaddedGloves, Pan, Pelican,
-        Petticoat, Plank, Pouch, Quiver, Recipe, Retort, Ring, Sandals, Saw, Shawl, Shirt, Shoes,
-        ShotPouch, Sieve, Sling, SlingShot, Slippers, SmallBox, Socks, SpearThrower,
-        SpearThrowerDart, Staff, Sulphur, Surcoat, Sword, Tabard, Tap, Thread, ThrowingClub,
-        ThrowingDart, ThrowingNet, Trousers, Vegetable, Vessel, Whip, Wimple, Windlass, Yeast,
+        Alembic, Anvil, ArmingCap, ArmingVest, Arrow, Backpack, Bag, Belt, BeltHook, Blowgun,
+        BlowgunDart, Bolas, BoltCase, Boomerang, Boots, Bottle, Bow, Bowl, Braies, BreastBand, Cap,
+        Cask, Cauldron, ChainWeapon, Chisel, ClayPellet, Cloak, Clogs, Cloth, Club, Cranequin,
+        Crossbow, CrossbowBolt, Cupel, DrawPlate, Drawknife, Egg, FightingStick, Files, Filter,
+        Flail, Flour, Froe, Fruit, Gauntlets, Gloves, GoatsFoot, Grindstone, Hammer, Hat,
+        Headcloth, Headdress, HerbPouch, Hood, Hose, Ingot, Keyring, Knuckles, Lantern, Lasso,
+        Leather, LinenCoif, Loincloth, Mace, MailPliers, Mercury, MortarAndPestle, Moulds,
+        Necklace, Neckwear, OilPress, PaddedChausses, PaddedGloves, Pan, Pelican, Petticoat, Plank,
+        Pouch, Quiver, Recipe, Retort, Ring, Sandals, Saw, Shawl, Shirt, Shoes, ShotPouch, Sieve,
+        SlackTub, Sling, SlingShot, Slippers, SmallAnvil, SmallBox, SmithsCrucible, Socks,
+        SpearThrower, SpearThrowerDart, Staff, Stakes, Sulphur, Surcoat, SwageBlock, Sword, Tabard,
+        Tap, Thread, ThrowingClub, ThrowingDart, ThrowingNet, Tongs, Trousers, Vegetable, Vessel,
+        Vise, Whip, Wimple, Windlass, Yeast,
     };
     match kind {
         // Its blunt weapons are work tools (`give_stock_form`): hammers,
@@ -34,10 +36,23 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (Lantern, 1),
             (Keyring, 1),
             (Cauldron, 1),
-            (Crucible, 1),
             (Pan, 1),
             // Stock for crafts (crafting foundations PR 1).
             (Ingot, 2),
+            // Smithing's tools (smithing plan PR 1); hammers are above.
+            (Anvil, 1),
+            (SmallAnvil, 1),
+            (SlackTub, 1),
+            (Grindstone, 1),
+            (Tongs, 1),
+            (SwageBlock, 1),
+            (Stakes, 1),
+            (DrawPlate, 1),
+            (MailPliers, 1),
+            (Files, 1),
+            (Vise, 1),
+            (SmithsCrucible, 1),
+            (Moulds, 1),
         ],
         // Their bottles hold waters and oils (`bottled`); fruit and
         // vegetables are what is grown near the town (`shared::produce`).
@@ -54,6 +69,9 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (MortarAndPestle, 1),
             (Retort, 1),
             (Alembic, 1),
+            // An alchemist's crucible: the blacksmith sold it while it was
+            // called the Crucible (smithing plan PR 1).
+            (Cupel, 1),
             (Filter, 1),
             (Pelican, 1),
             (Sulphur, 1),
@@ -178,6 +196,7 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (MortarAndPestle, 1),
             (Retort, 1),
             (Alembic, 1),
+            (Cupel, 1),
             (Filter, 1),
             (Pelican, 1),
             (Sulphur, 1),

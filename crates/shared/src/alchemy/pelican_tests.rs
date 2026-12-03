@@ -74,7 +74,7 @@ fn the_score_is_raised_a_fifth_before_it_is_banded() {
 
 #[test]
 fn a_pelican_keeps_the_product_and_raises_its_quality() {
-    let plain = run(powder(&[(Stat::Aura, 13)]), vec![Step::Crucible]).unwrap();
+    let plain = run(powder(&[(Stat::Aura, 13)]), vec![Step::Cupel]).unwrap();
     let circulated = run(powder(&[(Stat::Aura, 13)]), vec![Step::Pelican]).unwrap();
     assert_eq!(
         circulated.product,
@@ -90,9 +90,9 @@ fn a_pelican_keeps_the_product_and_raises_its_quality() {
 }
 
 #[test]
-fn a_pelican_before_a_crucible_still_counts() {
+fn a_pelican_before_a_cupel_still_counts() {
     // 18 calcined is 13.5, so 14: Common; × 120% is 16, Uncommon.
-    let both = vec![Step::Pelican, Step::Crucible];
+    let both = vec![Step::Pelican, Step::Cupel];
     let planned = run(powder(&[(Stat::Aura, 18)]), both).unwrap();
     assert_eq!(planned.product.contents(), &held(&[(Stat::Aura, 14)]));
     assert_eq!(planned.quality, Some(Quality::Uncommon));

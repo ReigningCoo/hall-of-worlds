@@ -9,7 +9,7 @@ use super::show::steps_words;
 fn only_written_formulas_are_in_the_codex() {
     let formula = Formula {
         source: None,
-        steps: vec![FormulaStep::Crucible, FormulaStep::Pelican],
+        steps: vec![FormulaStep::Cupel, FormulaStep::Pelican],
     };
     let own = Own::Alchemy {
         formula: formula.clone(),
@@ -24,7 +24,7 @@ fn only_written_formulas_are_in_the_codex() {
         favourite: false,
     };
     assert!(!in_codex(&learnt));
-    assert_eq!(steps_words(&formula.steps), "Crucible, then Pelican");
+    assert_eq!(steps_words(&formula.steps), "Cupel, then Pelican");
 }
 
 #[test]

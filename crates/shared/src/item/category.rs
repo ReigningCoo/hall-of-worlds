@@ -200,7 +200,7 @@ impl ItemKind {
             | Self::MortarAndPestle
             | Self::Retort
             | Self::Alembic
-            | Self::Crucible
+            | Self::Cupel
             | Self::Filter
             | Self::Pelican
             | Self::Cauldron
@@ -211,6 +211,19 @@ impl ItemKind {
             | Self::Froe
             | Self::Drawknife
             | Self::Chisel
+            | Self::Anvil
+            | Self::SmallAnvil
+            | Self::SlackTub
+            | Self::Grindstone
+            | Self::Tongs
+            | Self::SwageBlock
+            | Self::Stakes
+            | Self::DrawPlate
+            | Self::MailPliers
+            | Self::Files
+            | Self::Vise
+            | Self::SmithsCrucible
+            | Self::Moulds
             | Self::Table
             | Self::Chair
             | Self::Bench

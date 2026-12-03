@@ -21,19 +21,19 @@ impl Apparatus {
             Self::Mortar => Some(ItemKind::MortarAndPestle),
             Self::Retort => Some(ItemKind::Retort),
             Self::Alembic => Some(ItemKind::Alembic),
-            Self::Crucible => Some(ItemKind::Crucible),
+            Self::Cupel => Some(ItemKind::Cupel),
             Self::Filter => Some(ItemKind::Filter),
             Self::Pelican => Some(ItemKind::Pelican),
         }
     }
 
     /// Seconds a step on it takes untrained (first guesses: the Mortar as
-    /// Grind, the Retort as Brew, the Alembic and the Crucible's heat longer,
+    /// Grind, the Retort as Brew, the Alembic and the Cupel's heat longer,
     /// the Pelican's slow circulation longest).
     fn first_seconds(self) -> u32 {
         match self {
             Self::Retort => 15,
-            Self::Alembic | Self::Crucible => 20,
+            Self::Alembic | Self::Cupel => 20,
             Self::Pelican => 30,
             _ => 10,
         }

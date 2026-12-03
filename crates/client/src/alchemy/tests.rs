@@ -47,7 +47,7 @@ fn boxes_grow_as_they_fill_and_keep_to_limits() {
     let mut bench = Bench::default();
     bench.insert(0, Apparatus::Mortar);
     bench.insert(1, Apparatus::Retort);
-    bench.insert(2, Apparatus::Crucible);
+    bench.insert(2, Apparatus::Cupel);
     assert_eq!(places(0, &bench.steps[0]), [Place::Input(0, 0)]);
     assert!(places(2, &bench.steps[2]).is_empty());
     for n in 0..MOST_HERBS {
@@ -140,7 +140,7 @@ fn chance_in_words() {
 fn clear_takes_every_step_and_the_source_out() {
     let mut bench = Bench::default();
     bench.insert(0, Apparatus::Retort);
-    bench.insert(1, Apparatus::Crucible);
+    bench.insert(1, Apparatus::Cupel);
     bench.source = Some(Id::stand_in(7));
     bench.clear();
     assert!(bench.steps.is_empty());
@@ -169,7 +169,7 @@ fn every_apparatus_says_what_it_does() {
 fn the_source_goes_with_the_last_step() {
     let mut bench = Bench::default();
     bench.insert(0, Apparatus::Retort);
-    bench.insert(1, Apparatus::Crucible);
+    bench.insert(1, Apparatus::Cupel);
     bench.source = Some(Id::stand_in(7));
     bench.remove(0);
     assert_eq!(bench.source, Some(Id::stand_in(7)));
