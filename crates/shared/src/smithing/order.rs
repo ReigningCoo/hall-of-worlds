@@ -18,11 +18,13 @@ pub enum SmithWork {
     /// first process.
     Shape { ingot: Id, draft: Draft },
     /// A carried blank finished into `draft`'s item: the second process,
-    /// `quench` a carried bottle for its Harden step (given back empty).
+    /// `quench` a carried bottle for its Harden step (given back empty),
+    /// `copy` a carried key a new key is filed to (kept).
     Finish {
         piece: Id,
         draft: Draft,
         quench: Option<Id>,
+        copy: Option<Id>,
     },
     /// Two carried ingots welded and folded `folds` times into a
     /// pattern-welded ingot.

@@ -5,7 +5,8 @@
 //! for the real work piece; welding and alloying use their ingots (and
 //! steel's kindling) whole. Finishing takes the blank and the quench's
 //! bottle (given back empty): on a failed chance or a failed quench the
-//! blank comes back a step poorer, to be finished again (owner's).
+//! blank comes back a step poorer, to be finished again (owner's). A key is
+//! filed to the copied key's lock, which is kept.
 
 use bevy::prelude::*;
 use shared::brewing::brewed_into;
@@ -14,7 +15,7 @@ use shared::item::{Item, Quality};
 use shared::protocol::Smithed;
 use shared::rng::Seed;
 use shared::smithing::{
-    SmithChecked, SmithInputs, alloy_ingot, blank_grams, completed, ingot_of, ingot_use,
+    SmithChecked, SmithInputs, alloy_ingot, blank_grams, completed, filed_to, ingot_of, ingot_use,
     product_grams, quench_failed, quench_fails, quench_holds, shaped, steps_of, weld_ingot,
 };
 
@@ -67,6 +68,7 @@ pub(super) fn land_checked(
             piece,
             draft,
             quench,
+            lock,
         } => {
             let mut blank = client.inventory.take_one(piece.id, &mut new_id)?;
             if let Some((_, bottle)) = quench
@@ -98,7 +100,12 @@ pub(super) fn land_checked(
                 ids,
                 &mut new_id,
             ) {
-                Ok(item) => item,
+                Ok(mut item) => {
+                    if let Some(lock) = lock {
+                        filed_to(&mut item, *lock);
+                    }
+                    item
+                }
                 Err(why) => {
                     warn!("Smithing finished nothing from a checked order: {why:?}");
                     give(client, world, blank);

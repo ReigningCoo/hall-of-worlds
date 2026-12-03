@@ -22,6 +22,8 @@ pub(super) enum Kind {
     Kindling,
     /// A bottle of brine, water, oil or a potion: the Harden step's quench.
     Quench,
+    /// A key a new key is filed to (smithing plan PR 6).
+    Key,
 }
 
 /// One step: a tool and the stacks put into its boxes.

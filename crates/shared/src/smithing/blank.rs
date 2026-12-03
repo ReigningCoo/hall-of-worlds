@@ -4,9 +4,10 @@
 //! Forge → sheet → Raise → Harden → Finish → Fit. Mail: ingot → Draw →
 //! rings → Weave mail. Scale and lamellar: ingot → Forge → Swage → scales →
 //! Fit. Heads: ingot → Forge or Found → head blank → Sharpen → Harden. Tools
-//! and hardware: ingot → Forge or Found → a bar, finished as each needs.
+//! and hardware (PR 6, `Hardware`): ingot → Forge or Found → a bar, finished
+//! as each needs.
 
-use super::{ARMOURSMITHING, BLACKSMITHING, Step, WEAPONSMITHING};
+use super::{ARMOURSMITHING, BLACKSMITHING, Hardware, Step, WEAPONSMITHING};
 use crate::armour::Construction;
 use crate::craft::{Draft, WorkForm};
 use crate::item::ItemKind;
@@ -83,7 +84,7 @@ impl Blank {
                 &[Forge],
                 &[Found],
                 &[],
-                &[Swage, Sharpen, Harden, Finish, Fit],
+                &[Swage, Raise, Sharpen, Harden, Finish, Fit],
             ),
         }
     }
@@ -111,10 +112,13 @@ impl Blank {
     /// armour's by its `construction` (smiths make plate, laminar, splint,
     /// mirror and mail and plate from sheet, mail and ring mail from rings,
     /// scale and lamellar from scales), a part's (PR 5: heads, arrowheads and
-    /// bolt heads from a head, the rest from a bar); `None` for armour with
-    /// none or not of metal, and anything else for now (tools and hardware
-    /// come with their PR).
+    /// bolt heads from a head, the rest from a bar), tools and hardware's
+    /// (PR 6: a bar); `None` for armour with none or not of metal, and
+    /// anything else.
     pub fn of(kind: ItemKind, construction: Option<Construction>) -> Option<Self> {
+        if Hardware::of(kind).is_some() {
+            return Some(Self::Bar);
+        }
         if kind.is_part() {
             return Some(Self::of_part(kind));
         }
@@ -155,6 +159,9 @@ impl Blank {
     pub fn takes(self, kind: ItemKind) -> bool {
         if kind.is_part() {
             return Self::of_part(kind) == self;
+        }
+        if Hardware::of(kind).is_some() {
+            return self == Self::Bar;
         }
         match self {
             Self::Blade => kind.blade_family().is_some(),

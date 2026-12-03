@@ -1,14 +1,15 @@
 //! What each input box takes, all carried (the server's rule): an ingot, a
 //! blank to finish, kindling for steel, or a bottle to quench in. On the
 //! whole row at most two ingots (a weld's or an alloy's two pieces), one
-//! blank, one stack of kindling and one quench bottle; at most `MOST_BOXES`
+//! blank, one stack of kindling, one quench bottle and one key to copy (a
+//! new key is filed to its lock); at most `MOST_BOXES`
 //! a step. Which goes with which steps is the rules' to say
 //! (`Inventory::check_smithing`), shown beside the steps.
 
 use shared::craft::Quench;
 use shared::id::Id;
 use shared::item::{Inventory, Item, ItemKind};
-use shared::smithing::ingot_of;
+use shared::smithing::{ingot_of, key_lock};
 
 use super::bench::{Kind, Station};
 use crate::craft_panel::Refusal;
@@ -16,18 +17,27 @@ use crate::craft_panel::Refusal;
 /// The most boxes a step shows.
 pub(super) const MOST_BOXES: usize = 3;
 
+/// Every kind of box.
+const KINDS: [Kind; 5] = [
+    Kind::Ingot,
+    Kind::Blank,
+    Kind::Kindling,
+    Kind::Quench,
+    Kind::Key,
+];
+
 /// The most of each kind on the whole row.
 fn most(kind: Kind) -> usize {
     match kind {
         Kind::Ingot => 2,
-        Kind::Blank | Kind::Kindling | Kind::Quench => 1,
+        Kind::Blank | Kind::Kindling | Kind::Quench | Kind::Key => 1,
     }
 }
 
 /// What a box takes, and how to empty or move a filled one.
 pub(super) fn tip(filled: bool) -> String {
     let takes = "An ingot (two to weld or alloy), a blank to finish, kindling to make \
-        steel, or a bottle of brine, water, oil or a potion to quench in; all carried";
+        steel, a bottle of brine, water, oil or a potion to quench in, or a key to copy;         all carried";
     match filled {
         true => format!("{takes}. Click to take it out, or drag it to another box."),
         false => format!("{takes}."),
@@ -54,9 +64,12 @@ pub(super) fn kind_of(carried: &Inventory, id: Id) -> Result<Kind, Refusal> {
     if item.kind == ItemKind::Kindling {
         return Ok(Kind::Kindling);
     }
+    if key_lock(item).is_some() {
+        return Ok(Kind::Key);
+    }
     match Quench::of(item) {
         Some(_) => Ok(Kind::Quench),
-        None => Err("Only ingots, blanks, kindling and a bottle to quench in"),
+        None => Err("Only ingots, blanks, kindling, a bottle to quench in and a key to copy"),
     }
 }
 
@@ -71,7 +84,7 @@ pub(super) fn station_ok(station: &Station) -> Result<(), Refusal> {
 /// Whether the whole row keeps to its limits, and a stack is in one box.
 pub(super) fn bench_ok(steps: &[Station]) -> Result<(), Refusal> {
     let mut seen: Vec<Id> = Vec::new();
-    let mut counts = [0usize; 4];
+    let mut counts = [0usize; 5];
     for station in steps {
         station_ok(station)?;
         for input in &station.inputs.0 {
@@ -82,14 +95,14 @@ pub(super) fn bench_ok(steps: &[Station]) -> Result<(), Refusal> {
             counts[input.kind as usize] += 1;
         }
     }
-    let kinds = [Kind::Ingot, Kind::Blank, Kind::Kindling, Kind::Quench];
-    for kind in kinds {
+    for kind in KINDS {
         if counts[kind as usize] > most(kind) {
             return Err(match kind {
                 Kind::Ingot => "Two ingots at most: a weld's or an alloy's",
                 Kind::Blank => "One blank at a time",
                 Kind::Kindling => "One stack of kindling",
                 Kind::Quench => "One bottle to quench in",
+                Kind::Key => "One key to copy",
             });
         }
     }
@@ -104,6 +117,5 @@ pub(super) fn has_room(steps: &[Station], station: &Station) -> bool {
             .map(|s| s.inputs.of(kind).count())
             .sum::<usize>()
     };
-    let kinds = [Kind::Ingot, Kind::Blank, Kind::Kindling, Kind::Quench];
-    station.inputs.0.len() < MOST_BOXES && kinds.iter().any(|&kind| count(kind) < most(kind))
+    station.inputs.0.len() < MOST_BOXES && KINDS.iter().any(|&kind| count(kind) < most(kind))
 }

@@ -11,12 +11,15 @@
 //! the checks both sides make, chance and quality, and what each process
 //! gives. PR 3 the order a smith sends (`SmithingOrder`), checked against
 //! what is carried and the Forge (`check_smithing`), practice and learning.
+//! PR 6 its tools and hardware (`Hardware`): plain items from a Bar, keys
+//! filed to a carried key's lock.
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod alloy;
 mod blank;
 mod check;
 mod hammer;
+mod hardware;
 mod ingots;
 mod learn;
 mod make;
@@ -44,6 +47,7 @@ pub use check::{
     ForgeHeat, SmithRefused, SmithStep, check_finishing, check_shaping, check_work, steps_of,
 };
 pub use hammer::{SMITHS_HAMMERS, is_smiths_hammer};
+pub use hardware::{HARDWARE, Hardware, check_metal, filed_to, key_lock};
 pub use ingots::{alloy_ingot, alloy_of, check_weld, ingot_of, weld_ingot};
 pub use learn::{SMITH_PRACTICE, learn_sub_skills};
 pub use make::{blank_grams, completed, ingot_use, product_grams, shaped};
@@ -80,6 +84,8 @@ pub use step::Step;
 /// pieces need a Forge's full anvil.
 pub const SMALL_ANVIL_GRAMS: u32 = 500;
 
+#[cfg(test)]
+mod hardware_tests;
 #[cfg(test)]
 mod making_tests;
 #[cfg(test)]

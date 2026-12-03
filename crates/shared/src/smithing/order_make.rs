@@ -4,13 +4,13 @@
 //! finished into its item with any quench.
 
 use super::{
-    Blank, OrderRefused, SmithChecked, SmithInputs, SmithRefused, SmithStep, Smithy, Work,
-    blank_grams, check_finishing, check_shaping, check_work, ingot_of, ingot_use, plan_smithing,
-    product_grams, run_seconds, steps_of,
+    Blank, Hardware, OrderRefused, SmithChecked, SmithInputs, SmithRefused, SmithStep, Smithy,
+    Work, blank_grams, check_finishing, check_metal, check_shaping, check_work, ingot_of,
+    ingot_use, key_lock, plan_smithing, product_grams, run_seconds, steps_of,
 };
 use crate::craft::{Draft, Quench, WorkHistory, finish_seed};
 use crate::id::Id;
-use crate::item::{Inventory, Quality};
+use crate::item::{Inventory, ItemKind, Quality};
 use crate::skill::Skills;
 
 impl Inventory {
@@ -31,6 +31,7 @@ impl Inventory {
         let (metal, have) = ingot_of(item).ok_or(SmithRefused::NotIngot)?;
         let kinds = steps_of(&steps);
         check_shaping(blank, &kinds)?;
+        check_metal(draft.kind, metal)?;
         let seed = finish_seed(Id::stand_in(0));
         let grams = product_grams(draft, metal, seed).ok_or(SmithRefused::DraftUnfit)?;
         if ingot_use(blank, grams, &kinds).taken() > have {
@@ -67,11 +68,11 @@ impl Inventory {
     }
 
     /// A blank finished into `draft`'s item, `quench` the bottle for its
-    /// Harden step.
+    /// Harden step, `copy` the key a new key is filed to.
     pub(super) fn check_finish(
         &self,
         steps: Vec<SmithStep>,
-        (piece, quench): (Id, Option<Id>),
+        (piece, quench, copy): (Id, Option<Id>, Option<Id>),
         draft: &Draft,
         smithy: &Smithy,
         skills: &Skills,
@@ -97,6 +98,11 @@ impl Inventory {
         let metal = work_form.material;
         let quenching = liquid.as_ref().map(|(liquid, _)| liquid);
         check_finishing(blank, metal, &kinds, quenching)?;
+        check_metal(draft.kind, metal)?;
+        if let Some(hardware) = Hardware::of(draft.kind) {
+            hardware.check_finishing(&kinds)?;
+        }
+        let lock = self.key_to_copy(draft.kind, piece, copy)?;
         check_work(&steps, metal, work_form.grams, smithy.heat)?;
         let product = blank.product_skill();
         let work = Work {
@@ -117,10 +123,30 @@ impl Inventory {
                 piece: item.clone(),
                 draft: *draft,
                 quench: liquid,
+                lock,
             },
             planned,
             seconds,
             product: Some(product),
         })
+    }
+
+    /// The lock a key being finished is filed to: a carried key's, other
+    /// than the blank; none for anything else.
+    fn key_to_copy(
+        &self,
+        kind: ItemKind,
+        piece: Id,
+        copy: Option<Id>,
+    ) -> Result<Option<Id>, OrderRefused> {
+        match (kind, copy) {
+            (ItemKind::Key, Some(id)) if id != piece => {
+                let key = self.smith_piece(id)?;
+                key_lock(key).map(Some).ok_or(OrderRefused::KeyToCopy)
+            }
+            (ItemKind::Key, _) => Err(OrderRefused::KeyToCopy),
+            (_, Some(_)) => Err(OrderRefused::KeyToCopy),
+            (_, None) => Ok(None),
+        }
     }
 }

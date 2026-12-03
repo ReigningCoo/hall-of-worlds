@@ -40,6 +40,8 @@ pub enum SmithRefused {
     DraftUnfit,
     /// Not an ingot of a metal.
     NotIngot,
+    /// A tool or piece of hardware not made of this metal (`Hardware`).
+    WrongMetal,
     /// Not a work piece of this draft's blank.
     WrongPiece,
     /// The route lacks a step it must have.

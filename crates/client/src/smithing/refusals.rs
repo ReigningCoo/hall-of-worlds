@@ -31,6 +31,9 @@ fn order_words(why: OrderRefused) -> String {
         OrderRefused::NotCarried => "Something in a box isn't carried.".to_owned(),
         OrderRefused::QuenchLiquid => "That bottle holds nothing to quench in.".to_owned(),
         OrderRefused::TooLittle => "The ingot is too small for this.".to_owned(),
+        OrderRefused::KeyToCopy => {
+            "A key is filed to a carried key, put in a box; only a key takes one.".to_owned()
+        }
         OrderRefused::Alloy(why) => alloy_words(why).to_owned(),
         OrderRefused::Smith(why) => smith_words(why),
     }
@@ -48,6 +51,7 @@ fn smith_words(why: SmithRefused) -> String {
         SmithRefused::NotMade => "Smithing can't make that yet.".to_owned(),
         SmithRefused::DraftUnfit => "The pattern asks for what can't be made.".to_owned(),
         SmithRefused::NotIngot => "That isn't a plain ingot of a metal.".to_owned(),
+        SmithRefused::WrongMetal => "It isn't made of that metal.".to_owned(),
         SmithRefused::WrongPiece => "The blank isn't one this pattern finishes.".to_owned(),
         SmithRefused::MissingStep(step) => format!("This needs a {} step.", step.name()),
         SmithRefused::StepNotHere(step) => format!("{} has no place here.", step.name()),
