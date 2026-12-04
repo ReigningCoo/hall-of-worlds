@@ -11,6 +11,7 @@ use crate::item_form::ItemForm;
 use crate::livestock::Carcass;
 use crate::material::Material;
 use crate::smithing::Pattern;
+use crate::tailoring::Textile;
 use crate::woodwork::WoodCut;
 
 /// One piece of stock: which, of what, from which animal, how woven, and what
@@ -37,6 +38,10 @@ pub struct StockForm {
     /// (smithing plan PR 2): none for the rest and older saves.
     #[serde(default)]
     pub pattern: Option<Pattern>,
+    /// What tailoring did to fibre, thread or cloth (tailoring plan PR 3):
+    /// none for the rest, shop stock and older saves.
+    #[serde(default)]
+    pub textile: Option<Textile>,
 }
 
 impl StockForm {
@@ -44,6 +49,20 @@ impl StockForm {
     /// Suede", "Silk Velvet Cloth", "Wool Thread", "Oak Plank" (a Board),
     /// "Yew Stave", "Ash Shaft", "Sheep's Wool" (raw fibre).
     pub fn name(&self) -> String {
+        let plain = self.plain_name();
+        let words = self
+            .textile
+            .as_ref()
+            .map(Textile::words)
+            .unwrap_or_default();
+        match words.is_empty() {
+            true => plain,
+            false => format!("{} {plain}", words.join(" ")),
+        }
+    }
+
+    /// Its name without tailoring's words: a narrow band "Wool Band".
+    fn plain_name(&self) -> String {
         let material = self.material.name();
         match self.stock {
             Stock::Ingot => match self.pattern {
@@ -54,10 +73,16 @@ impl StockForm {
                 Some(animal) => format!("{animal} {material}"),
                 None => material.to_owned(),
             },
-            Stock::Cloth => match self.weave.and_then(|weave| weave.name()) {
-                Some(weave) => format!("{material} {weave} Cloth"),
-                None => format!("{material} Cloth"),
-            },
+            Stock::Cloth => {
+                let cloth = match self.textile.as_ref().is_some_and(|textile| textile.narrow) {
+                    true => "Band",
+                    false => "Cloth",
+                };
+                match self.weave.and_then(|weave| weave.name()) {
+                    Some(weave) => format!("{material} {weave} {cloth}"),
+                    None => format!("{material} {cloth}"),
+                }
+            }
             Stock::Thread => format!("{material} Thread"),
             Stock::Fibre => match self.fibre() {
                 Some(fibre) => fibre.name().to_owned(),

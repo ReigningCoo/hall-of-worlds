@@ -15,6 +15,7 @@ fn piece(material: Material, grams: u32, quality: Quality, n: u128) -> Item {
         grams,
         wood: None,
         pattern: None,
+        textile: None,
     };
     new_item(form, quality, Id::for_test(n), None)
 }

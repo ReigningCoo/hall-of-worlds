@@ -1,6 +1,6 @@
 # Tailoring: plan
 
-The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan, built on the Crafting foundations (`shared::stock` cloth and thread by weight; `shared::craft` blanks, drafts, options by tool step, quality; the drafts tab in `craft_panel`) as Cooking, Alchemy, Woodwork, Smithing and Leatherwork are. Research: `research-tailoring.md`. Built so far: PR 1 (`shared: fibre`, `shared: dyestuff`, raw fibre as stock, woad, weld and madder herbs, Alum Stone, Twill); PR 2 (`shared: dye`, dyes and Alum through `shared: alchemy`, blending by Pour, `armour::Dye::Blend`).
+The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan, built on the Crafting foundations (`shared::stock` cloth and thread by weight; `shared::craft` blanks, drafts, options by tool step, quality; the drafts tab in `craft_panel`) as Cooking, Alchemy, Woodwork, Smithing and Leatherwork are. Research: `research-tailoring.md`. Built so far: PR 1 (`shared: fibre`, `shared: dyestuff`, raw fibre as stock, woad, weld and madder herbs, Alum Stone, Twill); PR 2 (`shared: dye`, dyes and Alum through `shared: alchemy`, blending by Pour, `armour::Dye::Blend`); PR 3 (`shared: tailoring`, the tools, processes and making; garments' own options follow in PR 3b).
 
 ## Owner's decisions (2026-12-01)
 
@@ -25,7 +25,8 @@ The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan
 | - | -- | ----- | ----- |
 | 1 | Fibres and dyestuffs as items: raw fibre (`Stock::Fibre`, `shared::fibre`) by grams and quality with each fibre's traits; woad, weld and madder herbs; bought dyestuffs (`shared::dyestuff`) and every dye source's colour and mordant; Alum Stone; `Weave::Twill`; shops, values, pictures, Give Item; wiki herb pages (built) | foundations PR 1 | first |
 | 2 | Dyes through Alchemy: a Dye liquid in bottles with a whole-number colour and whether it is fixed, made from dyestuffs in Mortar and Retort; Alum from Alum Stone; mixing by Pour (colours averaged by the ml); garments' dye gains a blended colour named from the nearest of a list of names; drawn by `item_art` (built) | 1 | in order |
-| 3 | Tailoring rules (`shared::tailoring` on `shared::craft`): the six tools as items, the branch's six leaves, steps and which decides which option, fibre traits, fulling and felt, dyeing with Dye bottles and heat, waste by step, padding layers, the potion bath, run times | 2, foundations | in order |
+| 3 | Tailoring rules (`shared::tailoring` on `shared::craft`): the six tools as items, the branch's six leaves, processes fibre to cloth, fibre traits, fulling and felt, dyeing with Dye bottles and heat, making garments, waste by step, padding layers, the potion bath, run times (built) | 2, foundations | in order |
+| 3b | Garments' own options in designs: the Shears deciding the garment and its cut, the Needle closures, decoration, lining, stays, quilting, fur lining and gold thread (`clothing`, `underclothes` and padding asked as footwear's are), the rest of the option table | 3 | in order |
 | 4 | Benches: Spinning Wheel, Loom, Tailor's Table on `crafting_bench`, placed in castles, towers and farmhouses, towns' virtual workshop, models | 3 | in order |
 | 5 | The server: the Tailor ability, the order checked against what is carried, at a bench or in town, heat, practice, outputs | 3, 4 | in order |
 | 6 | The client: the Tailoring panel on `craft_panel` (tabs Tailoring and Designs) | 5 | in order |
@@ -49,3 +50,13 @@ The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan
 - `armour::Dye::Blend(Rgb)` (last, saved by name; old saves load), named by `colour_name`, drawn in its colour by `item_art`'s `dye_colour` everywhere a dye is drawn.
 - The panel takes dyestuffs and a water bottle in the Mortar, Alum and Alum Stone in the Retort, and names the Dye it makes; the server fills the bottles and gives the Alum. Protocol 220. Players' page: `docs/alchemy.md`'s Dyes.
 - Claude's choices for the owner: the Cupel left out of making Alum (leached raw); every amount and colour name; an unfixed dye poured into a fixed one makes the whole unfixed; dye formulas can't be written in the Codex yet.
+
+## Built in PR 3
+
+- `shared::tailoring`: the six tools as items (`ItemKind::{Cards, Spindle, BandLoom, Vat, Shears, Needle}`, sold by tailors), each with its sub-skill: `crafting/tailoring` is now a branch (Carding, Spinning, Weaving, Dyeing, Cutting Out, Sewing), old saves' Tailoring practice kept on its path.
+- Processes along a row of steps with no design: raw fibre carded or combed (combing leaves 25% tow, which spins only coarse), spun into singles graded Coarse, Medium or Fine by Spinning, the fibre and combing, plied by a second Spindle; thread woven on the Band Loom into a narrow band, plain or twill, striped, checked or tartan (wool twill) from two thread colours, lawn (fine linen) or net; the heated Vat dyeing fibre, thread or cloth with Dye bottles (a ml per 2 g; an unfixed dye a quality step poorer), or with water felting loose wool into Felt or fulling wool cloth. What was done is kept on the stock (`StockForm::textile`), named ("Crimson Tartan Wool Twill Band", "Fine Plied Linen Thread").
+- Makings from a design: cut out with the Shears and sewn with the Needle and thread (about 2% of the garment), 15% offcuts back as a smaller piece; clothes, underclothes, surcoats, tabards, cloaks and padding (quilted 18 to 30 layers by Sewing); narrow bands only for belts and neckwear; a Vat after dyes the garment, or bathes it in a potion as the last step (the foundations' weak lasting bonus). The garment takes its cloth's weave, pattern and colours.
+- Harder steps: a step the fibre takes hard (its `Ease`) halves the chance once more while that step's sub-skill is low. Run times by tool, shorter with skill.
+- Plan change: the brief's full option table (the Shears deciding the garment and its cut, the Needle closures, decoration, lining, stays, quilting, fur lining and gold thread) needs a design to ask each garment's own options, as footwear's were added for Leatherwork; that is PR 3b. For now the Shears decide padding's style and construction, the Vat dye, the Needle finish, and a garment's own cut is rolled.
+- Claude's first guesses for the owner to tune: wastes, dye per gram, grade sums, times, layers, tool weights.
+

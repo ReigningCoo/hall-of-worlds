@@ -25,4 +25,16 @@ impl ClothingForm {
             && has(&dyes(material), self.dye)
             && coloured
     }
+
+    /// Whether it can be of cloth woven so (tailoring plan PR 3: a garment
+    /// takes its cloth's weave and pattern).
+    pub fn takes_cloth(&self, weave: super::Weave, pattern: super::Pattern) -> bool {
+        has(&weaves(&self.garment, self.material), weave)
+            && has(&patterns(&self.garment, self.material, weave), pattern)
+    }
+
+    /// Whether its cut and pattern show a second colour.
+    pub fn two_coloured(&self) -> bool {
+        two_coloured(&self.garment, self.pattern)
+    }
 }

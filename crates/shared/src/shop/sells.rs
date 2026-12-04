@@ -10,19 +10,20 @@ use crate::site::BuildingKind;
 pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
         Alembic, Alum, AlumStone, Anvil, ArmingCap, ArmingVest, Arrow, Arrowheads, Awl, Backpack,
-        Bag, Belt, BeltHook, Blowgun, BlowgunDart, Bolas, BoltCase, Boomerang, Boots, Bottle, Bow,
-        Bowl, Braies, BreastBand, Buckle, Cap, Cask, CaskHoops, Cauldron, ChainWeapon, Chisel,
-        ClayPellet, Cloak, Clogs, Cloth, Club, Cranequin, Crossbow, CrossbowBolt, Cupel, DrawPlate,
-        Drawknife, Dyestuff, Egg, Fibre, FightingStick, Files, Filter, Fittings, Flail, Flour,
-        Froe, Frog, Fruit, Gauntlets, Gloves, GoatsFoot, Grindstone, Hammer, Hat, Headcloth,
-        Headdress, HerbPouch, Hood, Hose, Ingot, Keyring, Knuckles, Lantern, Lasso, Last, Leather,
-        LeatherCord, LinenCoif, Loincloth, Mace, MailPliers, Mercury, MortarAndPestle, Moulds,
-        Necklace, Neckwear, OilPress, PaddedChausses, PaddedGloves, Pan, Pelican, Petticoat, Plank,
-        Pouch, Quiver, Recipe, Retort, Ring, Rivets, RoundKnife, Sandals, Saw, Scabbard, Shawl,
-        Sheath, Shirt, Shoes, ShotPouch, Sieve, SlackTub, Sling, SlingShot, Slippers, SmallAnvil,
-        SmallBox, SmithsCrucible, Socks, SpearThrower, SpearThrowerDart, Staff, Stakes, Stamps,
+        Bag, BandLoom, Belt, BeltHook, Blowgun, BlowgunDart, Bolas, BoltCase, Boomerang, Boots,
+        Bottle, Bow, Bowl, Braies, BreastBand, Buckle, Cap, Cards, Cask, CaskHoops, Cauldron,
+        ChainWeapon, Chisel, ClayPellet, Cloak, Clogs, Cloth, Club, Cranequin, Crossbow,
+        CrossbowBolt, Cupel, DrawPlate, Drawknife, Dyestuff, Egg, Fibre, FightingStick, Files,
+        Filter, Fittings, Flail, Flour, Froe, Frog, Fruit, Gauntlets, Gloves, GoatsFoot,
+        Grindstone, Hammer, Hat, Headcloth, Headdress, HerbPouch, Hood, Hose, Ingot, Keyring,
+        Knuckles, Lantern, Lasso, Last, Leather, LeatherCord, LinenCoif, Loincloth, Mace,
+        MailPliers, Mercury, MortarAndPestle, Moulds, Necklace, Neckwear, Needle, OilPress,
+        PaddedChausses, PaddedGloves, Pan, Pelican, Petticoat, Plank, Pouch, Quiver, Recipe,
+        Retort, Ring, Rivets, RoundKnife, Sandals, Saw, Scabbard, Shawl, Shears, Sheath, Shirt,
+        Shoes, ShotPouch, Sieve, SlackTub, Sling, SlingShot, Slippers, SmallAnvil, SmallBox,
+        SmithsCrucible, Socks, SpearThrower, SpearThrowerDart, Spindle, Staff, Stakes, Stamps,
         Strap, Sulphur, Surcoat, SwageBlock, Sword, Tabard, Tanbark, Tap, Thread, ThrowingClub,
-        ThrowingDart, ThrowingNet, Tongs, Trousers, Vegetable, Vessel, Vise, Whip, Wimple,
+        ThrowingDart, ThrowingNet, Tongs, Trousers, Vat, Vegetable, Vessel, Vise, Whip, Wimple,
         Windlass, Yeast,
     };
     match kind {
@@ -153,6 +154,13 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             // growing wait for the gathering plan.
             (Fibre, 2),
             (Dyestuff, 1),
+            // Tailoring's tools (tailoring plan PR 3).
+            (Cards, 1),
+            (Spindle, 1),
+            (BandLoom, 1),
+            (Vat, 1),
+            (Shears, 1),
+            (Needle, 1),
         ],
         BuildingKind::Leatherworker => &[
             (Belt, 2),

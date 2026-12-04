@@ -43,7 +43,22 @@ pub(in super::super) const CRAFTING: Draft = branch(
                 leaf("tooling", "Tooling", &[]),
             ],
         ),
-        leaf("tailoring", "Tailoring", &[Agility]),
+        // One sub-skill per tool (tailoring plan, owner, 2026-12-01):
+        // `tailoring::Tool`. Tailoring itself kept its path, so practice
+        // saved on it stays.
+        branch(
+            "tailoring",
+            "Tailoring",
+            &[Agility],
+            &[
+                leaf("carding", "Carding", &[]),
+                leaf("spinning", "Spinning", &[]),
+                leaf("weaving", "Weaving", &[]),
+                leaf("dyeing", "Dyeing", &[]),
+                leaf("cutting", "Cutting Out", &[]),
+                leaf("sewing", "Sewing", &[]),
+            ],
+        ),
         // One sub-skill per tool (woodwork plan, owner, 2026-12-01):
         // `woodwork::Tool`. Woodwork itself kept its path, so practice saved
         // on it stays.

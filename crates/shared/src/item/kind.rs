@@ -20,8 +20,7 @@ pub enum ItemKind {
     Log,
     /// Kindling split from a log (`shared::woodcutting`), counted: which wood is in its form.
     Kindling,
-    // Stock (`shared::stock`): crafts' in-between materials, each piece keeping its grams;
-    // cast bars, tanned skins, bolts, skeins, sawn planks and raw fibre (`shared::fibre`).
+    // Stock (`shared::stock`): crafts' in-between materials by the gram; raw fibre `shared::fibre`.
     Ingot,
     /// A tanned skin of an animal: leather, suede, rawhide, buff, fur or parchment.
     Leather,
@@ -90,12 +89,10 @@ pub enum ItemKind {
     BlowgunDart,
     ClayPellet,
     SpearThrowerDart,
-    // Belt holders for ammunition (`ItemDef::holding`).
-    Quiver,
+    Quiver, // Belt holders for ammunition (`ItemDef::holding`).
     BoltCase,
     ShotPouch,
-    // Crossbows' spanning tools, tied to the belt: only quicker (`ranged::span_ms`).
-    BeltHook,
+    BeltHook, // Crossbows' spanning tools, tied to the belt: quicker (`ranged::span_ms`).
     GoatsFoot,
     Windlass,
     Cranequin,
@@ -166,24 +163,20 @@ pub enum ItemKind {
     Polearm,
     /// A creature's part brought back for a quest ("kobold scales"), dropped only for the quester.
     Remains,
-    /// The Retort apparatus (`shared::alchemy`): liquids infused.
+    // Alchemy's apparatus (`shared::alchemy`): infusing, distilling, calcining into a Powder
+    // (the Cupel, once `Crucible`), filtering through one, circulating (raising purity).
     Retort,
-    /// The Alembic apparatus (`shared::alchemy`): liquids distilled.
     Alembic,
-    /// The Cupel apparatus (`shared::alchemy`): calcining into a Powder; once `Crucible`.
     #[serde(alias = "Crucible")]
     Cupel,
-    /// The Filter apparatus (`shared::alchemy`): filtered through a Powder.
     Filter,
-    /// The Pelican apparatus (`shared::alchemy`): circulation, raising a product's purity.
     Pelican,
     /// A Cupel's Powder (`shared::alchemy`), counted like a Paste.
     Powder,
-    /// Left by distilling Salt Water (`shared::alchemy`), counted: a Retort solid for the Body row.
+    // Retort solids (`shared::alchemy`), counted, leaning a mixture to a row: Salt (Body; left
+    // by distilling Salt Water), Sulphur (Mind; sold only), Mercury (Spirit; a phial, sold).
     Salt,
-    /// A Retort solid (`shared::alchemy`) leaning a mixture to the Mind row; sold only, counted.
     Sulphur,
-    /// Quicksilver in a phial: a Retort solid (`shared::alchemy`) for the Spirit row; sold, counted.
     Mercury,
     Pouch,
     Ring,
@@ -290,11 +283,18 @@ pub enum ItemKind {
     Alum,
     AlumStone,
     Dyestuff,
-    // Leatherwork's tools and laces (`shared::leatherwork`, `item/leather_def.rs`).
+    // Leatherwork's tools and laces (`shared::leatherwork`, `item/leather_def.rs`), then
+    // Tailoring's tools (`shared::tailoring`, `item/tailor_def.rs`).
     RoundKnife,
     Awl,
     Last,
     Stamps,
     Strap,
     LeatherCord,
+    Cards,
+    Spindle,
+    BandLoom,
+    Vat,
+    Shears,
+    Needle,
 }

@@ -20,6 +20,7 @@ impl ItemKind {
                 | Self::Chisel
         ) || self.is_smithing_tool()
             || self.is_leather_tool()
+            || self.is_tailor_tool()
     }
 
     /// Whether its row is from this file's tables: tools, furniture, parts.
@@ -35,6 +36,7 @@ impl ItemKind {
             Self::Pan | Self::Bowl | Self::Sieve => self.kitchen_def(),
             _ if self.is_smithing_tool() => self.smithing_def(),
             _ if self.is_leather_tool() || self.is_lace() => self.leather_def(), // `leather_def.rs`
+            _ if self.is_tailor_tool() => self.tailor_def(),                     // `tailor_def.rs`
             _ => self.woodwork_def(),
         }
     }

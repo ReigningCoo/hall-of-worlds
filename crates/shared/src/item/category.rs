@@ -234,6 +234,12 @@ impl ItemKind {
             | Self::Awl
             | Self::Last
             | Self::Stamps
+            | Self::Cards
+            | Self::Spindle
+            | Self::BandLoom
+            | Self::Vat
+            | Self::Shears
+            | Self::Needle
             | Self::Anvil
             | Self::SmallAnvil
             | Self::SlackTub
