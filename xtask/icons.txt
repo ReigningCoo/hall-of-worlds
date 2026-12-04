@@ -255,5 +255,5 @@ lorc/comb
 delapouite/sewing-string
 lorc/cauldron
 delapouite/shears
-# The Glassblowing panel's Lehr, the Glass Furnace's own (glassblowing/tools.rs)
+# The Glassblowing panel's Lehr, the Glass Furnace's own (glassblowing/tools.rs); the Pottery panel's kiln step too (pottery/tools.rs)
 delapouite/furnace

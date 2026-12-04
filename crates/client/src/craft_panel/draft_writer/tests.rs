@@ -55,3 +55,19 @@ fn write_is_asked_only_for_a_draft() {
     };
     assert_eq!((draft.kind, name.as_str()), (ItemKind::Dagger, "Dagger"));
 }
+
+#[test]
+fn only_keeps_an_option_to_a_crafts_values() {
+    let clay = [OptionValue::Material(Material::Stoneware)];
+    let offered = vec![
+        OptionValue::Material(Material::Glass),
+        OptionValue::Material(Material::Stoneware),
+    ];
+    assert_eq!(kept_to(offered.clone(), &clay), clay);
+    let other = [OptionValue::Material(Material::Iron)];
+    assert_eq!(
+        kept_to(offered.clone(), &other),
+        offered,
+        "none listed: all"
+    );
+}

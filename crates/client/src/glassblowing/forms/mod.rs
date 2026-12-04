@@ -12,11 +12,12 @@ mod markup;
 mod show;
 
 use bevy::prelude::*;
-use shared::glassblowing::PRODUCTS;
+use shared::glassblowing::{GLASS_VESSELS, PRODUCTS};
 use shared::item::ItemKind;
+use shared::material::Material;
 use shared::recipe::Entry;
 
-use crate::craft_panel::DraftWriter;
+use crate::craft_panel::{DraftWriter, OptionValue};
 
 pub(super) use answer::answer_forms;
 #[cfg(any(test, all(feature = "debug-api", not(target_arch = "wasm32"))))]
@@ -37,7 +38,7 @@ pub(super) struct FormsPage;
 /// The Forms tab: which tab is shown, the form being written, the forms
 /// listed (a row's index is its place here), and the one whose removal is
 /// being asked about.
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub(super) struct Forms {
     /// The panel's document these were shown on: a new one starts on the
     /// Glassblowing tab.
@@ -51,6 +52,31 @@ pub(super) struct Forms {
     /// Glassblowing's percent and whether a run was under way.
     pub(super) drawn_for: Option<(Entity, u32, bool)>,
     pub(super) asking: Option<Entry>,
+}
+
+impl Default for Forms {
+    fn default() -> Self {
+        let mut writer = DraftWriter::default();
+        writer.only = only();
+        Self {
+            document: None,
+            book: None,
+            tab: 0,
+            writer,
+            listed: Vec::new(),
+            drawn_for: None,
+            asking: None,
+        }
+    }
+}
+
+/// What the writer's dropdowns are kept to: glass, and the glass vessels.
+pub(super) fn only() -> Vec<OptionValue> {
+    let glass = std::iter::once(OptionValue::Material(Material::Glass));
+    let vessels = GLASS_VESSELS
+        .iter()
+        .map(|&vessel| OptionValue::Vessel(vessel));
+    glass.chain(vessels).collect()
 }
 
 /// Every kind glass makes (`glassblowing::PRODUCTS`), in `ItemKind::ALL`'s

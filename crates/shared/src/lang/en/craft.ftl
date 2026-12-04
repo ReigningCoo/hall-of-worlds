@@ -118,3 +118,12 @@ glassblowing-does-blowing-iron = gathers from a piece of glass and blows it, fre
 glassblowing-does-jacks = necks, opens and shapes the bubble. Not needed when blown into a mould, but then a step plainer. Shaping.
 glassblowing-does-pontil = carries the piece for its rim, handle, foot or arms: goblets, jugs and the alchemist's glass are finished on it. Finishing.
 glassblowing-does-lehr = the Glass Furnace's own: cools the piece slowly so it doesn't crack. Left out, the chance is halved and the piece a step poorer. Annealing.
+
+## The Pottery panel's tools (glass and pottery plan PR 5): what each step
+## does, then its sub-skill.
+
+pottery-does-wedging-wire = cuts and slams the clay, wedging in Sand or Grog to temper it; clay left unwedged throws worse. Wedging.
+pottery-does-wheel = throws the pot: what it is and how big. The Potter's Wheel's own; learnt by throwing on one. Throwing.
+pottery-does-turning-tool = trims a foot, pulls a handle: jugs, tankards and bowls need it. Turning.
+pottery-does-glaze-mop = lays a glaze on after the first firing: lead (green with a Copper Oxide), tin, ash or celadon, then the Kiln again. Salt needs no mop. Glazing.
+pottery-does-kiln = dries and fires Greenware, and fires it again after glazing (or with salt thrown in). The Kiln's own, lit; learnt by firing in one. Firing.
