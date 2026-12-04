@@ -2,7 +2,7 @@
 //! in-between materials crafts work from, filling the piece's cells, which
 //! grow with its grams. Ingots as bars, one a cell; leather as a flat hide
 //! with its top rolled; cloth as a folded bolt; thread as skeins, one a cell;
-//! planks as long boards, one a row. Coloured by the metal, tannage, fibre or
+//! planks as long boards, one a row; raw fibre as fluffy tufts, one a cell. Coloured by the metal, tannage, fibre or
 //! wood; a plank by its cut (`woodwork::Blank`: a board, a riven stave, a
 //! thick billet, a round shaft; `plank.rs`). Work pieces (`shared::craft`)
 //! as the stock of their material.
@@ -131,6 +131,34 @@ pub(super) fn stock_parts(
                 ),
             ]
         }
+        // Raw fibre (tailoring plan PR 1): a fluffy tuft a cell, a few
+        // squashed balls; silk cocoons as small ovals.
+        Stock::Fibre => cells
+            .flat_map(|at| {
+                let cocoons = look.material == Material::Silk;
+                let puffs: [(Vec3, f32); 3] = match cocoons {
+                    true => [
+                        (Vec3::new(-0.2, 0.0, -0.15), 0.12),
+                        (Vec3::new(0.2, 0.0, -0.05), 0.12),
+                        (Vec3::new(0.0, 0.0, 0.2), 0.12),
+                    ],
+                    false => [
+                        (Vec3::new(-0.15, 0.0, -0.1), 0.3),
+                        (Vec3::new(0.18, 0.02, 0.0), 0.28),
+                        (Vec3::new(-0.02, 0.08, 0.18), 0.26),
+                    ],
+                };
+                let stretch = if cocoons { 1.7 } else { 1.0 };
+                puffs.map(|(place, size)| {
+                    let scale = Vec3::new(size * stretch, size * 0.55, size) * cell;
+                    part(
+                        meshes.add(Sphere::new(1.0)),
+                        &material,
+                        Transform::from_translation(at + place * cell).with_scale(scale),
+                    )
+                })
+            })
+            .collect(),
         // A bolt folded in three, each fold a little in from the last.
         Stock::Cloth => (0..3)
             .map(|fold| {

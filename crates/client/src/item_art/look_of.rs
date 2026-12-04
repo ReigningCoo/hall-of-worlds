@@ -57,6 +57,9 @@ pub fn look_of(item: &Item) -> Option<Look> {
         }
         kind if super::ranged::is_gear(kind) => return Some(Look::Gear(kind)),
         ItemKind::Yeast => return Some(Look::Yeast),
+        ItemKind::Dyestuff => {
+            return item.dyestuff().map(|form| Look::Dyestuff(form.dyestuff));
+        }
         ItemKind::Recipe => {
             let craft = item.recipe().map(|form| form.craft).unwrap_or_default();
             return Some(Look::Recipe(super::ScrollLook { craft }));
@@ -66,7 +69,8 @@ pub fn look_of(item: &Item) -> Option<Look> {
         | ItemKind::Mercury
         | ItemKind::Ash
         | ItemKind::Tanbark
-        | ItemKind::Alum) => {
+        | ItemKind::Alum
+        | ItemKind::AlumStone) => {
             return Some(Look::Solid(kind));
         }
         kind @ (ItemKind::Bread | ItemKind::DwarvenBread | ItemKind::RawMeat) => {

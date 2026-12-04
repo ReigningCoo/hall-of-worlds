@@ -20,17 +20,16 @@ pub enum ItemKind {
     Log,
     /// Kindling split from a log (`shared::woodcutting`), counted: which wood is in its form.
     Kindling,
-    // Stock (`shared::stock`): crafts' in-between materials, each piece keeping its grams.
-    /// A cast bar of a metal.
+    // Stock (`shared::stock`): crafts' in-between materials, each piece keeping its grams;
+    // cast bars, tanned skins, bolts, skeins, sawn planks and raw fibre (`shared::fibre`).
     Ingot,
     /// A tanned skin of an animal: leather, suede, rawhide, buff, fur or parchment.
     Leather,
     /// A bolt of cloth of a fibre and weave.
     Cloth,
-    /// A skein of thread of a fibre.
     Thread,
-    /// A sawn plank of a wood.
     Plank,
+    Fibre,
     /// An unstyled blank a craft's steps made (`shared::craft`): its future and history in its form.
     WorkPiece,
     /// A yeast (`shared::yeast`): each its own item, with its own clock.
@@ -286,9 +285,11 @@ pub enum ItemKind {
     Sheath,
     Scabbard,
     Frog,
-    // Tanning's raw goods (`shared::tanning`, `item/tanning_def.rs`), counted.
+    // Counted raw goods: tanning's (`shared::tanning`) and dyeing's (`shared::dyestuff`).
     Tanbark,
     Alum,
+    AlumStone,
+    Dyestuff,
     // Leatherwork's tools and laces (`shared::leatherwork`, `item/leather_def.rs`).
     RoundKnife,
     Awl,

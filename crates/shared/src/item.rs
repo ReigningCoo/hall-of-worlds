@@ -14,6 +14,7 @@ mod clothing_def;
 mod coin;
 mod def;
 mod drop;
+mod dye_def;
 mod inventory;
 // Named after the type it holds, as every file here is.
 mod blunt_def;

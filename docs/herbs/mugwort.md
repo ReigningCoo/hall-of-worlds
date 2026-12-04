@@ -1,6 +1,6 @@
 ---
 title: Mugwort
-nav_order: 57
+nav_order: 58
 parent: Herbs
 grand_parent: Items
 ---

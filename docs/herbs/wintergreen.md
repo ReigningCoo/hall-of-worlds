@@ -1,6 +1,6 @@
 ---
 title: Wintergreen
-nav_order: 92
+nav_order: 94
 parent: Herbs
 grand_parent: Items
 ---

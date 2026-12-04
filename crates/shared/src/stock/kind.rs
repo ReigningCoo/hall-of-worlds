@@ -20,6 +20,9 @@ pub enum Stock {
     Thread,
     /// A sawn plank of one wood.
     Plank,
+    /// Raw fibre, cleaned but not yet carded or spun (tailoring plan PR 1):
+    /// which fibre is `StockForm::source` (`shared::fibre`).
+    Fibre,
 }
 
 /// The tannages leather comes in (owner): fur keeps its hair on; parchment
@@ -45,12 +48,13 @@ pub const FIBRES: [Material; 7] = [
 ];
 
 impl Stock {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Ingot,
         Self::Leather,
         Self::Cloth,
         Self::Thread,
         Self::Plank,
+        Self::Fibre,
     ];
 
     /// Its kind of item.
@@ -61,6 +65,7 @@ impl Stock {
             Self::Cloth => ItemKind::Cloth,
             Self::Thread => ItemKind::Thread,
             Self::Plank => ItemKind::Plank,
+            Self::Fibre => ItemKind::Fibre,
         }
     }
 
@@ -78,7 +83,8 @@ impl Stock {
             Self::Leather => TANNAGES.to_vec(),
             // Felt is pressed, not woven, but sold by the bolt all the same.
             Self::Cloth => [FIBRES.as_slice(), &[Material::Felt]].concat(),
-            Self::Thread => FIBRES.to_vec(),
+            // Fibre by the thread it is spun into.
+            Self::Thread | Self::Fibre => FIBRES.to_vec(),
             Self::Plank => WOODS.iter().map(|wood| wood.material).collect(),
         }
     }
@@ -89,7 +95,8 @@ impl Stock {
     }
 
     /// What a piece usually weighs, as shops sell and Give Item gives it: a
-    /// kilogram bar, a side of leather, a bolt, a skein, a plank.
+    /// kilogram bar, a side of leather, a bolt, a skein, a plank, a bundle of
+    /// fibre.
     pub const fn usual_grams(self) -> u32 {
         match self {
             Self::Ingot => 1000,
@@ -97,13 +104,14 @@ impl Stock {
             Self::Cloth => 1000,
             Self::Thread => 100,
             Self::Plank => 3000,
+            Self::Fibre => 500,
         }
     }
 
     /// The most one piece may weigh: pieces join no further.
     pub const fn most_grams(self) -> u32 {
         match self {
-            Self::Ingot | Self::Leather | Self::Cloth => 10_000,
+            Self::Ingot | Self::Leather | Self::Cloth | Self::Fibre => 10_000,
             Self::Thread => 1000,
             Self::Plank => 20_000,
         }
@@ -121,6 +129,13 @@ impl Stock {
                 ..=1000 => (1, 1),
                 1001..=3000 => (2, 1),
                 3001..=6000 => (2, 2),
+                _ => (3, 2),
+            },
+            // Loose and bulky: more cells than cloth of its weight.
+            Self::Fibre => match grams {
+                ..=500 => (1, 1),
+                501..=1500 => (2, 1),
+                1501..=4000 => (2, 2),
                 _ => (3, 2),
             },
             Self::Thread => match grams {

@@ -1,0 +1,42 @@
+# Tailoring: plan
+
+The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan, built on the Crafting foundations (`shared::stock` cloth and thread by weight; `shared::craft` blanks, drafts, options by tool step, quality; the drafts tab in `craft_panel`) as Cooking, Alchemy, Woodwork, Smithing and Leatherwork are. Research: `research-tailoring.md`. Built so far: PR 1 (`shared: fibre`, `shared: dyestuff`, raw fibre as stock, woad, weld and madder herbs, Alum Stone, Twill).
+
+## Owner's decisions (2026-12-01)
+
+1. **Six tools**, each a Tailoring sub-skill (Crafting → Tailoring becomes a branch): Cards (Carding; carding or combing its option), Spindle (Spinning; twice plies), Band Loom (Weaving; narrow cloth only), Vat (Dyeing: dye baths and fulling, felt), Shears (Cutting Out), Needle (Sewing: closures, decoration, lining, quilting padding).
+2. **Looms:** a carried band loom weaves only narrow cloth; wide cloth (and velvet, brocade, damask) needs a Loom bench.
+3. **Spinning Wheel** bench: faster and finer thread than a carried Spindle.
+4. **Dyestuffs:** every source is a choice: plants already in the game (saffron crocus, turmeric, henna; walnut, elder; onion), woad, weld and madder as new herbs, and bought kermes, indigo, orchil, murex purple, oak galls, safflower and cochineal (a TODO grows or gathers them later).
+5. **Dyes and mordants through Alchemy:** dyestuffs are made into **Dye** (not potions) with the alchemy apparatus, and Alum is made there from Alum Stone (the shops' Alum stays).
+6. **Mixing dyes:** dyes poured together blend their colours, no chemistry.
+7. **Heat:** the Vat needs heat as Cooking's Cauldron does.
+8. **Leather:** cloth, felt, fur linings and padding are Tailoring's; leather garments, leather armour and brigandines Leatherwork's.
+9. **Padding** by Tailoring, quilted at the Needle step (18 to 30 layers).
+10. **Knitting and nålbinding later**, a fireside hobby for anyone (a TODO).
+11. **Designs page:** "Designs".
+12. **Potion bath:** a potion as the last Vat bath gives a weak lasting bonus (the foundations' quench rule).
+13. **Raw fibre** sold by tailors; shearing and growing wait for the gathering plan.
+14. **Twill** added as a weave (tartan is woven in twill).
+
+## PRs
+
+| # | PR | Needs | Order |
+| - | -- | ----- | ----- |
+| 1 | Fibres and dyestuffs as items: raw fibre (`Stock::Fibre`, `shared::fibre`) by grams and quality with each fibre's traits; woad, weld and madder herbs; bought dyestuffs (`shared::dyestuff`) and every dye source's colour and mordant; Alum Stone; `Weave::Twill`; shops, values, pictures, Give Item; wiki herb pages (built) | foundations PR 1 | first |
+| 2 | Dyes through Alchemy: a Dye liquid in bottles with a whole-number colour and whether it is fixed, made from dyestuffs in Mortar and Retort; Alum from Alum Stone; mixing by Pour (colours averaged by the ml); garments' dye gains a blended colour named from the nearest of a list of names; drawn by `item_art` | 1 | in order |
+| 3 | Tailoring rules (`shared::tailoring` on `shared::craft`): the six tools as items, the branch's six leaves, steps and which decides which option, fibre traits, fulling and felt, dyeing with Dye bottles and heat, waste by step, padding layers, the potion bath, run times | 2, foundations | in order |
+| 4 | Benches: Spinning Wheel, Loom, Tailor's Table on `crafting_bench`, placed in castles, towers and farmhouses, towns' virtual workshop, models | 3 | in order |
+| 5 | The server: the Tailor ability, the order checked against what is carried, at a bench or in town, heat, practice, outputs | 3, 4 | in order |
+| 6 | The client: the Tailoring panel on `craft_panel` (tabs Tailoring and Designs) | 5 | in order |
+| 7 | Tool models and the players' wiki page on Tailoring | 3 | independent after 3 |
+
+## Built in PR 1
+
+- `shared::fibre`: the fourteen raw fibres (sheep's wool, llama and alpaca fleece, mohair, cashmere, angora, camel, yak and horse hair, flax, hemp, ramie, cotton, silk cocoons), each with its animal (`livestock` key), the thread it spins into, how readily it spins, weaves and dyes (`Ease`), whether it fulls and felts, how often shops have it and its price.
+- Raw fibre is stock (`Stock::Fibre`, `ItemKind::Fibre`): pieces by grams with quality, its material the thread it spins into, its fibre by key in `StockForm::source`, named for the fibre ("Sheep's Wool"); 500 g pieces, fluffy and bulky. Tailors sell it.
+- `shared::dyestuff`: bought dyestuffs (`ItemKind::Dyestuff`, counted, stacking by dyestuff, no quality) and `Dyeing` (a colour and a `Mordant`: none, alum or iron) for them and for the dye plants (`PLANT_DYES`); `Dyeing::of(item)`. Alum Stone (`ItemKind::AlumStone`, 200 g, counted). Herbalists sell Alum Stone and dyestuffs, tailors dyestuffs.
+- Woad, weld and madder in `herb/herbs.ron` (98 herbs) with cooking rows (inedible or medicinal only, colouring); their wiki pages.
+- `clothing::Weave::Twill` (115% weight): tartan only in wool twill, kilts and trews nearly always twill; "Twill" named on cloth and garments except tartan ones; shop and Give Item cloth sometimes twill.
+- Pictures (`client: item_art`): fibre as tufts (cocoons as ovals), dyestuffs by colour, Alum Stone a rough lump. Protocol 219.
+- Claude's first guesses for the owner to tune: every price, how often shops have each fibre and dyestuff, the colours, the herbs' effects, biomes and looks, fibre piece sizes.

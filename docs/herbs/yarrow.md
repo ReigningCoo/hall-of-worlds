@@ -1,6 +1,6 @@
 ---
 title: Yarrow
-nav_order: 94
+nav_order: 97
 parent: Herbs
 grand_parent: Items
 ---

@@ -1,6 +1,6 @@
 ---
 title: Turmeric
-nav_order: 83
+nav_order: 84
 parent: Herbs
 grand_parent: Items
 ---

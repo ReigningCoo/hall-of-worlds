@@ -1,6 +1,7 @@
 //! What clothes are made of, how the cloth is woven, its pattern and colours: each
 //! list goes by the garment rolled before it. Velvet, brocade and damask are weaves of
-//! silk (velvet of wool too), and tartan a pattern like stripes (owner, 2026-11-15).
+//! silk (velvet of wool too), and tartan a pattern like stripes (owner, 2026-11-15)
+//! woven in twill (tailoring plan PR 1, owner 2026-12-01).
 
 use serde::{Deserialize, Serialize};
 
@@ -19,6 +20,9 @@ pub enum Weave {
     Brocade,
     /// A pattern woven in the cloth's own sheen: silk.
     Damask,
+    /// Diagonal ribs, denser than plain (tailoring plan PR 1): serge, gabardine,
+    /// and every tartan.
+    Twill,
 }
 
 impl Weave {
@@ -28,6 +32,7 @@ impl Weave {
             Self::Velvet => Some("Velvet"),
             Self::Brocade => Some("Brocade"),
             Self::Damask => Some("Damask"),
+            Self::Twill => Some("Twill"),
         }
     }
 }
@@ -92,18 +97,30 @@ pub(super) fn weaves(garment: &Garment, material: Material) -> Vec<(Weave, u64)>
     };
     let silk = fine && material == Silk;
     let wool = fine && material == Wool;
+    // Tartan is woven in twill: kilts and trews mostly are.
+    let tartan = match garment {
+        Garment::Trousers(trousers) if trousers.fitted() => 100,
+        Garment::Skirt(skirt) if skirt.kilted() => 2000,
+        _ => 0,
+    };
+    let twilled = material.category() == crate::material::Category::Textile;
     vec![
         (Weave::Plain, 85),
         (Weave::Velvet, when(silk, 7) + when(wool, 4)),
         (Weave::Brocade, when(silk, 5)),
         (Weave::Damask, when(silk, 5)),
+        (
+            Weave::Twill,
+            when(twilled, 8) + when(material == Wool, tartan),
+        ),
     ]
 }
 
-/// Its pattern: plain cloth only, tartan only in wool, kilts and trews mostly tartan,
-/// tube skirts often checked (the longyi).
+/// Its pattern: plain or twill cloth only, tartan only in wool twill, kilts and trews
+/// mostly tartan, tube skirts often checked (the longyi).
 pub(super) fn patterns(garment: &Garment, material: Material, weave: Weave) -> Vec<(Pattern, u64)> {
-    let woven = weave == Weave::Plain && material.category() == crate::material::Category::Textile;
+    let woven = matches!(weave, Weave::Plain | Weave::Twill)
+        && material.category() == crate::material::Category::Textile;
     let patterned = woven
         && match garment {
             Garment::Tunic(tunic) => tunic.cut != super::Cut::Draped,
@@ -135,7 +152,10 @@ pub(super) fn patterns(garment: &Garment, material: Material, weave: Weave) -> V
         (Pattern::Checked, when(patterned, 3 + checked)),
         (
             Pattern::Tartan,
-            when(patterned && material == Wool, 3 + tartan),
+            when(
+                patterned && material == Wool && weave == Weave::Twill,
+                3 + tartan,
+            ),
         ),
     ]
 }

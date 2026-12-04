@@ -564,6 +564,7 @@ fn counted_kinds_are_plain() {
                 | ItemKind::Paste
                 | ItemKind::Powder
                 | ItemKind::Recipe
+                | ItemKind::Dyestuff
         ) || kind.is_ammo()
             || kind.is_part()
             || kind.is_lace();

@@ -185,6 +185,9 @@ impl ItemKind {
             | Self::Ash
             | Self::Tanbark
             | Self::Alum
+            | Self::AlumStone
+            | Self::Dyestuff
+            | Self::Fibre
             | Self::Ingot
             | Self::Leather
             | Self::Cloth

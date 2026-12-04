@@ -9,19 +9,19 @@ use crate::site::BuildingKind;
 /// (`shared::produce`, by the server).
 pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
-        Alembic, Alum, Anvil, ArmingCap, ArmingVest, Arrow, Arrowheads, Awl, Backpack, Bag, Belt,
-        BeltHook, Blowgun, BlowgunDart, Bolas, BoltCase, Boomerang, Boots, Bottle, Bow, Bowl,
-        Braies, BreastBand, Buckle, Cap, Cask, CaskHoops, Cauldron, ChainWeapon, Chisel,
+        Alembic, Alum, AlumStone, Anvil, ArmingCap, ArmingVest, Arrow, Arrowheads, Awl, Backpack,
+        Bag, Belt, BeltHook, Blowgun, BlowgunDart, Bolas, BoltCase, Boomerang, Boots, Bottle, Bow,
+        Bowl, Braies, BreastBand, Buckle, Cap, Cask, CaskHoops, Cauldron, ChainWeapon, Chisel,
         ClayPellet, Cloak, Clogs, Cloth, Club, Cranequin, Crossbow, CrossbowBolt, Cupel, DrawPlate,
-        Drawknife, Egg, FightingStick, Files, Filter, Fittings, Flail, Flour, Froe, Frog, Fruit,
-        Gauntlets, Gloves, GoatsFoot, Grindstone, Hammer, Hat, Headcloth, Headdress, HerbPouch,
-        Hood, Hose, Ingot, Keyring, Knuckles, Lantern, Lasso, Last, Leather, LeatherCord,
-        LinenCoif, Loincloth, Mace, MailPliers, Mercury, MortarAndPestle, Moulds, Necklace,
-        Neckwear, OilPress, PaddedChausses, PaddedGloves, Pan, Pelican, Petticoat, Plank, Pouch,
-        Quiver, Recipe, Retort, Ring, Rivets, RoundKnife, Sandals, Saw, Scabbard, Shawl, Sheath,
-        Shirt, Shoes, ShotPouch, Sieve, SlackTub, Sling, SlingShot, Slippers, SmallAnvil, SmallBox,
-        SmithsCrucible, Socks, SpearThrower, SpearThrowerDart, Staff, Stakes, Stamps, Strap,
-        Sulphur, Surcoat, SwageBlock, Sword, Tabard, Tanbark, Tap, Thread, ThrowingClub,
+        Drawknife, Dyestuff, Egg, Fibre, FightingStick, Files, Filter, Fittings, Flail, Flour,
+        Froe, Frog, Fruit, Gauntlets, Gloves, GoatsFoot, Grindstone, Hammer, Hat, Headcloth,
+        Headdress, HerbPouch, Hood, Hose, Ingot, Keyring, Knuckles, Lantern, Lasso, Last, Leather,
+        LeatherCord, LinenCoif, Loincloth, Mace, MailPliers, Mercury, MortarAndPestle, Moulds,
+        Necklace, Neckwear, OilPress, PaddedChausses, PaddedGloves, Pan, Pelican, Petticoat, Plank,
+        Pouch, Quiver, Recipe, Retort, Ring, Rivets, RoundKnife, Sandals, Saw, Scabbard, Shawl,
+        Sheath, Shirt, Shoes, ShotPouch, Sieve, SlackTub, Sling, SlingShot, Slippers, SmallAnvil,
+        SmallBox, SmithsCrucible, Socks, SpearThrower, SpearThrowerDart, Staff, Stakes, Stamps,
+        Strap, Sulphur, Surcoat, SwageBlock, Sword, Tabard, Tanbark, Tap, Thread, ThrowingClub,
         ThrowingDart, ThrowingNet, Tongs, Trousers, Vegetable, Vessel, Vise, Whip, Wimple,
         Windlass, Yeast,
     };
@@ -86,6 +86,9 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (Mercury, 1),
             (Vessel, 1),
             (Yeast, 1),
+            // For Alum and dyes in the Alchemy panel (tailoring plan PR 1).
+            (AlumStone, 1),
+            (Dyestuff, 1),
         ],
         BuildingKind::Carpenter => &[
             (SmallBox, 2),
@@ -146,6 +149,10 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (Slippers, 1),
             (Cloth, 2),
             (Thread, 2),
+            // Raw fibre and dyestuffs (tailoring plan PR 1): shearing and
+            // growing wait for the gathering plan.
+            (Fibre, 2),
+            (Dyestuff, 1),
         ],
         BuildingKind::Leatherworker => &[
             (Belt, 2),

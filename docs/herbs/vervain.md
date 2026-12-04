@@ -1,6 +1,6 @@
 ---
 title: Vervain
-nav_order: 86
+nav_order: 87
 parent: Herbs
 grand_parent: Items
 ---
