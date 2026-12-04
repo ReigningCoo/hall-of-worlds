@@ -12,8 +12,12 @@ const RIM: f32 = 0.45;
 pub(super) fn cupel_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
+    body: Option<&Handle<StandardMaterial>>,
 ) -> Vec<Part> {
-    let clay = materials.add(matte(0.78, 0.74, 0.66, 0.9));
+    let clay = match body {
+        Some(body) => body.clone(),
+        None => materials.add(matte(0.78, 0.74, 0.66, 0.9)),
+    };
     let scorched = materials.add(matte(0.3, 0.27, 0.25, 0.95));
     let glow = materials.add(StandardMaterial {
         base_color: Color::srgb(1.0, 0.55, 0.15),

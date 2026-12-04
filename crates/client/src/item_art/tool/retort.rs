@@ -14,14 +14,18 @@ const MIDDLE: Vec3 = Vec3::new(-0.12, -0.3, 0.0);
 pub(super) fn retort_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
+    body: Option<&Handle<StandardMaterial>>,
 ) -> Vec<Part> {
-    let glass = materials.add(StandardMaterial {
-        base_color: Color::srgba(0.72, 0.85, 0.8, 0.55),
-        alpha_mode: AlphaMode::Blend,
-        perceptual_roughness: 0.08,
-        reflectance: 0.6,
-        ..default()
-    });
+    let glass = match body {
+        Some(body) => body.clone(),
+        None => materials.add(StandardMaterial {
+            base_color: Color::srgba(0.72, 0.85, 0.8, 0.55),
+            alpha_mode: AlphaMode::Blend,
+            perceptual_roughness: 0.08,
+            reflectance: 0.6,
+            ..default()
+        }),
+    };
     let stand = iron(materials);
     let part = |mesh, material: &Handle<StandardMaterial>, transform| Part {
         mesh,

@@ -13,7 +13,7 @@ fn seeds_give_every_shape_glass_and_stopper() {
     let glasses: HashSet<Glass> = looks.iter().map(|look| look.glass).collect();
     let stoppers: HashSet<Stopper> = looks.iter().map(|look| look.stopper).collect();
     assert_eq!(shapes.len(), Shape::ALL.len());
-    assert_eq!(glasses.len(), Glass::ALL.len());
+    assert_eq!(glasses.len(), Glass::SEEDED);
     assert_eq!(stoppers.len(), Stopper::ALL.len());
 }
 
@@ -199,5 +199,17 @@ mod liquid_tests {
                     .all(|p| p.y >= bottom - 1e-3 && p.y <= top + 1e-3)
             );
         }
+    }
+}
+
+#[test]
+fn a_blown_bottle_is_drawn_in_its_glass() {
+    use shared::glass::GlassColour;
+    use shared::ware::Finish;
+    let mut blown = form(7);
+    blown.finish = Some(Finish::Glass(GlassColour::Ruby));
+    assert_eq!(BottleLook::of(&blown).glass, Glass::Ruby);
+    for colour in GlassColour::ALL {
+        assert!(Glass::ALL.contains(&Glass::of_colour(colour)));
     }
 }

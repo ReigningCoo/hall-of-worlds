@@ -13,14 +13,18 @@ const BELLY: f32 = -0.3;
 pub(super) fn pelican_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
+    body: Option<&Handle<StandardMaterial>>,
 ) -> Vec<Part> {
-    let glass = materials.add(StandardMaterial {
-        base_color: Color::srgba(0.72, 0.85, 0.8, 0.5),
-        alpha_mode: AlphaMode::Blend,
-        perceptual_roughness: 0.08,
-        reflectance: 0.6,
-        ..default()
-    });
+    let glass = match body {
+        Some(body) => body.clone(),
+        None => materials.add(StandardMaterial {
+            base_color: Color::srgba(0.72, 0.85, 0.8, 0.5),
+            alpha_mode: AlphaMode::Blend,
+            perceptual_roughness: 0.08,
+            reflectance: 0.6,
+            ..default()
+        }),
+    };
     let liquid = materials.add(StandardMaterial {
         base_color: Color::srgba(0.85, 0.55, 0.2, 0.85),
         alpha_mode: AlphaMode::Blend,

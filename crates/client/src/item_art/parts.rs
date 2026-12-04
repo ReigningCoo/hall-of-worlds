@@ -78,6 +78,7 @@ pub(super) fn parts_of(
         Look::HerbPouch => super::herb_pouch::herb_pouch_parts(meshes, materials),
         Look::Food(kind) => super::food::food_parts(kind, meshes, materials),
         Look::Tool(kind) => super::tool::tool_parts(kind, meshes, materials),
+        Look::Ware(kind, skin) => super::tool::ware_parts(kind, skin, meshes, materials),
         Look::Flour(flour) => super::flour::flour_parts(flour, meshes, materials),
         Look::Stock(stock) => super::stock::stock_parts(stock, meshes, materials),
         Look::Egg(egg) => super::egg::egg_parts(egg, meshes, materials),
@@ -119,7 +120,7 @@ pub(super) fn parts_of(
         Look::JewelBlank(blank) => super::jewel_blank::jewel_blank_parts(&blank, meshes, materials),
         Look::Log(wood) => super::log::log_parts(wood, meshes, materials),
         Look::Kindling(wood) => super::log::kindling_parts(wood, meshes, materials),
-        Look::Vessel(vessel) => super::vessel::vessel_parts(vessel, meshes, materials),
+        Look::Vessel(vessel, skin) => super::vessel::vessel_parts(vessel, skin, meshes, materials),
         Look::Bottle { bottle, liquid } => {
             super::bottle::bottle_parts(&bottle, liquid.as_ref(), meshes, materials)
         }

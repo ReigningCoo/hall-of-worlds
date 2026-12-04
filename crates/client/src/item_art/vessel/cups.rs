@@ -8,7 +8,7 @@ use super::{CLAY, Kit, PEWTER, handle, mouth};
 /// A pewter tankard, a little narrower at the top, with a hinged lid and a
 /// handle on the right.
 pub(super) fn tankard(kit: &mut Kit) {
-    let pewter = kit.metal(PEWTER);
+    let pewter = kit.body_or(|kit| kit.metal(PEWTER));
     let body = ConicalFrustum {
         radius_top: 0.5,
         radius_bottom: 0.58,
@@ -36,7 +36,7 @@ pub(super) fn tankard(kit: &mut Kit) {
 
 /// An earthenware cup, wider at the top, with a dark inside.
 pub(super) fn cup(kit: &mut Kit) {
-    let clay = kit.matte(CLAY, 0.85);
+    let clay = kit.body_or(|kit| kit.matte(CLAY, 0.85));
     let body = ConicalFrustum {
         radius_top: 0.68,
         radius_bottom: 0.48,
@@ -53,7 +53,7 @@ pub(super) fn cup(kit: &mut Kit) {
 
 /// A pewter goblet: a bowl on a stem and a round foot.
 pub(super) fn goblet(kit: &mut Kit) {
-    let pewter = kit.metal(PEWTER);
+    let pewter = kit.body_or(|kit| kit.metal(PEWTER));
     let bowl = ConicalFrustum {
         radius_top: 0.6,
         radius_bottom: 0.22,

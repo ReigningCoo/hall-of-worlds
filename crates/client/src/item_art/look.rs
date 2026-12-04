@@ -140,6 +140,9 @@ pub enum Look {
     /// One of brewing's and Alchemy's tools (a cauldron, a mortar and pestle,
     /// a retort, an alembic, a cupel, a filter, a pelican or an oil press) or a tap, by its kind (`tool/`).
     Tool(shared::item::ItemKind),
+    /// A ware (a Retort, Alembic, Pelican, Cupel, Crucible, Mortar and
+    /// Pestle or Bowl) drawn in what it is made of (`skin.rs`).
+    Ware(shared::item::ItemKind, super::Skin),
     /// A sack of flour, by its flour's colour (`flour.rs`).
     Flour(super::FlourLook),
     /// Stock (ingots, leather, cloth, thread, planks) by material and cells (`stock.rs`).
@@ -180,8 +183,9 @@ pub enum Look {
     Log(Material),
     /// Kindling, by its wood (`log.rs`).
     Kindling(Material),
-    /// A vessel, by which it is (`vessel.rs`).
-    Vessel(shared::vessel::VesselKind),
+    /// A vessel, by which it is (`vessel.rs`), and its material and finish
+    /// when not its kind's usual look (`skin.rs`).
+    Vessel(shared::vessel::VesselKind, Option<super::Skin>),
     /// Bread, Dwarven Bread or Raw Meat: placeholders (`food.rs`).
     Food(shared::item::ItemKind),
     /// A fruit or nuts, or a big fruit's slice, by fruit and variant (`fruit.rs`).

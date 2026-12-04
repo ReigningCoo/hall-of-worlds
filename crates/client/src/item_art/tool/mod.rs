@@ -24,7 +24,10 @@ mod retort;
 mod smithing;
 mod tailoring;
 mod tap;
+mod ware;
 mod woodwork;
+
+pub(super) use ware::ware_parts;
 
 /// How far a tool is tipped back about x, so its front faces the camera more.
 const TIP: f32 = -0.7;
@@ -70,16 +73,16 @@ fn upright_parts(
 ) -> Vec<Part> {
     match kind {
         ItemKind::Cauldron => cauldron::cauldron_parts(meshes, materials),
-        ItemKind::MortarAndPestle => mortar::mortar_parts(meshes, materials),
-        ItemKind::Retort => retort::retort_parts(meshes, materials),
-        ItemKind::Alembic => alembic::alembic_parts(meshes, materials),
-        ItemKind::Cupel => cupel::cupel_parts(meshes, materials),
+        ItemKind::MortarAndPestle => mortar::mortar_parts(meshes, materials, None),
+        ItemKind::Retort => retort::retort_parts(meshes, materials, None),
+        ItemKind::Alembic => alembic::alembic_parts(meshes, materials, None),
+        ItemKind::Cupel => cupel::cupel_parts(meshes, materials, None),
         ItemKind::Filter => filter::filter_parts(meshes, materials),
-        ItemKind::Pelican => pelican::pelican_parts(meshes, materials),
+        ItemKind::Pelican => pelican::pelican_parts(meshes, materials, None),
         ItemKind::Tap => tap::tap_parts(meshes, materials),
         ItemKind::Lantern => lantern::lantern_parts(meshes, materials),
         ItemKind::Pan => kitchen::pan_parts(meshes, materials),
-        ItemKind::Bowl => kitchen::bowl_parts(meshes, materials),
+        ItemKind::Bowl => kitchen::bowl_parts(meshes, materials, None),
         ItemKind::Sieve => kitchen::sieve_parts(meshes, materials),
         kind if smithing::is_smithing(kind) => smithing::upright_parts(kind, meshes, materials),
         _ => oil_press::oil_press_parts(meshes, materials),

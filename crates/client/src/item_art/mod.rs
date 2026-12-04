@@ -48,6 +48,7 @@ mod salt;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod save_picture;
 mod sheath;
+mod skin;
 mod solids;
 mod stock;
 mod stock_glass;
@@ -94,6 +95,7 @@ pub use ranged::{AmmoLook, RangedLook};
 pub use scroll::ScrollLook;
 pub use sheath::SheathLook;
 pub use shield::{ShieldLook, placed_shield_pieces};
+pub use skin::Skin;
 pub use stock::StockLook;
 pub use tool::tool_pieces;
 pub use under::UnderLook;
