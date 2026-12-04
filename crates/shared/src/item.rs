@@ -16,6 +16,7 @@ mod def;
 mod drop;
 mod dye_def;
 mod inventory;
+mod item_category;
 // Named after the type it holds, as every file here is.
 mod blunt_def;
 mod butchery_def;
@@ -23,6 +24,7 @@ mod feet_def;
 mod food_def;
 mod furniture_def;
 mod glass_def;
+mod glassblowing_def;
 mod grid_of;
 #[allow(clippy::module_inception)]
 mod item;
@@ -61,7 +63,6 @@ mod wood_def;
 mod woodwork_def;
 mod worn_at;
 
-pub use category::ItemCategory;
 pub use coin::{COINS, COINS_PER_NEXT, coin_items, coin_stacks};
 pub use drop::{Drop, ODDS_OUT_OF, roll_drop};
 pub use inventory::{
@@ -69,6 +70,7 @@ pub use inventory::{
     cells_for_strength, grams_off, hangs_from_belt,
 };
 pub use item::{Item, MadeAt};
+pub use item_category::ItemCategory;
 pub use item_def::{ContainerDef, ItemDef, WearDef};
 pub use kind::ItemKind;
 pub use made::Made;

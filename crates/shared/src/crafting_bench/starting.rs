@@ -26,10 +26,10 @@ const HATCHET: &str = "Hatchet";
 /// Pliers and perhaps the rest.
 fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
-        Alembic, Anvil, Awl, Blowpipe, Bowl, Burnisher, Cards, Cauldron, Chisel, Cupel, DrawPlate,
-        Drawknife, Filter, Froe, Graver, Grindstone, Hammer, JewellersHammer, Knife, Last,
-        MortarAndPestle, Needle, Pan, Pelican, Pliers, Retort, RoundKnife, Saw, Shears, Sieve,
-        SlackTub, SmithsCrucible, Spindle, Stamps, Vat,
+        Alembic, Anvil, Awl, BlowingIron, Blowpipe, Bowl, Burnisher, Cards, Cauldron, Chisel,
+        Cupel, DrawPlate, Drawknife, Filter, Froe, GlassPot, Graver, Grindstone, Hammer, Jacks,
+        JewellersHammer, Knife, Last, MortarAndPestle, Needle, Pan, Pelican, Pliers, Pontil,
+        Retort, RoundKnife, Saw, Shears, Sieve, SlackTub, SmithsCrucible, Spindle, Stamps, Vat,
     };
     match (craft, kind) {
         (Craft::Alchemy, PoiKind::StoneTower) => &[(MortarAndPestle, 100), (Retort, 100)],
@@ -55,6 +55,14 @@ fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
             (SmithsCrucible, 50),
             (DrawPlate, 50),
             (Graver, 40),
+        ],
+        // A Glass Furnace: a pot and a blowing iron always, the rest mostly
+        // (Claude's first guesses).
+        (Craft::GlassFurnace, _) => &[
+            (GlassPot, 100),
+            (BlowingIron, 100),
+            (Jacks, 75),
+            (Pontil, 60),
         ],
         // A Spinning Wheel: cards always, a spindle mostly; a Tailor's
         // Table: shears and a needle always, a vat half the time (Claude's
