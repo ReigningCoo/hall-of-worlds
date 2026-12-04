@@ -68,3 +68,54 @@ The harder a gem, the harder it is to cut: amethyst and citrine are 7 on the sca
 ## Weights
 
 A ring weighs about 10 g. A necklace weighs anything from a gram for a leather cord to about 10 g for a silver chain, 70 g for a long heavy gold chain and 120 g for a bronze torc; a gold torc is over 250 g. Gems add their own weight. Size and metal change these figures.
+
+## Making jewellery
+
+Rings and necklaces are made from ingots with a jeweller's tools, and gems are cut on a lapidary wheel. The Jewellery ability that works them is still to come.
+
+### Tools
+
+Each tool has its own skill under **Jewellery** (under Crafting), which you learn the first time you carry the tool.
+
+| Tool | Skill | What it does |
+| ---- | ----- | ------------ |
+| Crucible | Casting | Melts metal and casts a bar, a mount or a charm; needs a fire's heat |
+| Draw Plate | Wiredrawing | Draws a bar into wire for chains, claws and loops |
+| Jeweller's Hammer | Forming | Shapes and sizes a band on its tapered rod (a mandrel), hammers a surface, bends a torc and shapes its ends |
+| Pliers | Linking | Bends links for a chain, twists a band or torc, makes the small rings things hang from |
+| Blowpipe | Soldering | Blows a flame onto solder to join a band, settings, loops and stations; any fire will do |
+| Graver | Engraving | Engraves a surface, carves beasts' heads, cuts seats for stones |
+| Burnisher | Burnishing | Sets gems, polishes, and takes gems out again |
+| Lap | Gem Cutting | Cuts a rough gem; part of a Lapidary Wheel, never carried |
+
+The Crucible and Draw Plate are a smith's tools too. Jewellers sell all the carried tools.
+
+### Benches
+
+A **Jeweller's Bench** is a wooden bench with a bench pin jutting from its front and a small charcoal furnace at the back. It has a place for each of the seven carried tools. Its furnace is lit with [kindling](logs#kindling), as a fireplace is, and gives the Crucible and Blowpipe their heat; a Forge does as well.
+
+A **Lapidary Wheel** is a low frame with a flat iron wheel (the Lap) turning on top, a drip pot over it and a crank below. It has a place for abrasives.
+
+Towers, and now and then a castle, have them. A town with a jeweller has a Jeweller's Bench you use without seeing it, always lit and with every tool; a town with a gem cutter has a Lapidary Wheel the same way.
+
+### What is made
+
+Metal is first cast and worked into a blank, then finished into a ring or necklace:
+
+| Blank | What it is | Becomes |
+| ----- | ---------- | ------- |
+| Ring Blank | A plain band, sized | A ring |
+| Chain | A length of links | A necklace's chain |
+| Torc Blank | A bar bent round, open at the front | A torc |
+| Mount | A plate with a seat for a stone and a loop | A pendant or an amulet |
+| Charm | A small cast shape with its ring | A charm |
+
+Each step's tool decides part of what it becomes: the hammer a band's shape and a torc's ends, the pliers a chain's links and twists, the graver an engraving, the blowpipe the settings and stations, the burnisher which gems are set.
+
+### Cutting gems
+
+A rough gem is cut on the Lap with an abrasive, which is used up as you cut. **Emery** cuts anything up to topaz; it cuts ruby and sapphire too, but slowly and less surely, and never diamond. **Diamond dust** cuts everything. A faceted stone comes out a size smaller than the rough; a cabochon keeps its size. A cut stone is no better than the rough it came from.
+
+### Setting gems
+
+Gems are set as the last step, with the Burnisher. The Burnisher alone can also take the gems out of any ring or necklace and set others in their place.

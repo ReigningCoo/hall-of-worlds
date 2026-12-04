@@ -105,6 +105,8 @@ pub(super) enum Shown {
     Woodwork(super::woodwork::WoodShown),
     /// A smithing tool, or a blank in a metal.
     Smithing(super::smithing::SmithShown),
+    /// A jewellery tool, or a blank in a metal.
+    Jewellery(super::jewellery::JewelShown),
 }
 
 impl Shown {
@@ -169,6 +171,7 @@ impl Shown {
             Self::Vegetable(shown) => shown.look(),
             Self::Woodwork(shown) => Some(shown.look()),
             Self::Smithing(shown) => Some(shown.look()),
+            Self::Jewellery(shown) => Some(shown.look()),
         }
     }
 }

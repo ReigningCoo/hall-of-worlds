@@ -106,6 +106,7 @@ pub(super) fn parts_of(
         Look::Lace(lace) => super::lace::lace_parts(&lace, meshes, materials),
         Look::Sheath(sheath) => super::sheath::sheath_parts(&sheath, meshes, materials),
         Look::Blank(blank) => super::blank::blank_parts(&blank, meshes, materials),
+        Look::JewelBlank(blank) => super::jewel_blank::jewel_blank_parts(&blank, meshes, materials),
         Look::Log(wood) => super::log::log_parts(wood, meshes, materials),
         Look::Kindling(wood) => super::log::kindling_parts(wood, meshes, materials),
         Look::Vessel(vessel) => super::vessel::vessel_parts(vessel, meshes, materials),

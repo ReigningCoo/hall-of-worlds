@@ -35,6 +35,7 @@ impl Look {
             Self::Lace(_) => (1, 1),
             Self::Sheath(sheath) => sheath.cells,
             Self::Blank(blank) => blank.cells,
+            Self::JewelBlank(blank) => blank.cells,
             Self::Log(_) => (8, 3),
             Self::Kindling(_) => (2, 1),
             Self::Vessel(vessel) => super::super::vessel::cells(*vessel),
