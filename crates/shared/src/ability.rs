@@ -8,12 +8,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::sheet::Attribute;
-
 mod bar;
 mod bar_slot;
 mod description;
 mod knowing;
+mod leans;
 mod learned;
 mod skill;
 mod tool;
@@ -110,6 +109,12 @@ pub enum Ability {
     /// Two rows of jewellery tool steps (`shared::jewellery`, jewellery plan PR 3): blanks cast and
     /// worked, a ring or necklace finished, a gem cut or reset; from Jewellery, at a bench or anywhere.
     Jewellery,
+    /// A melt or a blowing at a Glass Furnace (`shared::glassblowing`, glass and pottery plan PR
+    /// 4): Glass stock melted, or a bottle, vessel or apparatus blown; from Glassblowing.
+    Glassblowing,
+    /// A forming at a Potter's Wheel or a firing at a Kiln (`shared::pottery`, glass and pottery
+    /// plan PR 4): Greenware thrown, or a pot fired, perhaps glazed; from Pottery.
+    Pottery,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -125,7 +130,7 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 26] = [
+    pub const ALL: [Ability; 28] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
@@ -146,6 +151,8 @@ impl Ability {
         Self::Leatherwork,
         Self::Tailor,
         Self::Jewellery,
+        Self::Glassblowing,
+        Self::Pottery,
         Self::Place,
         Self::Ferment,
         Self::CollectWater,
@@ -183,6 +190,8 @@ impl Ability {
             Self::Leatherwork => "Leatherwork",
             Self::Tailor => "Tailor",
             Self::Jewellery => "Jewellery",
+            Self::Glassblowing => "Glassblowing",
+            Self::Pottery => "Pottery",
         }
     }
 
@@ -220,54 +229,14 @@ impl Ability {
             | Self::Leatherwork
             | Self::Tailor
             | Self::Jewellery
+            | Self::Glassblowing
+            | Self::Pottery
             | Self::Place
             | Self::Magic
             | Self::RangedAttack
             | Self::Defend
             | Self::Bash
             | Self::DrawWeapon => Use::Active,
-        }
-    }
-
-    /// The attributes it leans on (first guesses, owner OK 2026-11-07), which colour
-    /// it: Attack as the combat skills (it may follow the weapon held's skill later),
-    /// the kinds' own by what their bodies do.
-    pub const fn leans(self) -> &'static [Attribute] {
-        use Attribute::*;
-        match self {
-            Self::Attack | Self::Kick | Self::Bash => &[Strength, Agility],
-            // As Defence, which it raises.
-            Self::Defend => &[Agility, Perception],
-            // Trample by its body; Fell Tree and Cut Kindling as their skill,
-            // Woodcutting.
-            Self::Trample | Self::FellTree | Self::CutKindling => &[Strength, Toughness],
-            // Handwork with heavy tools.
-            Self::Woodwork => &[Agility, Strength],
-            // Heavy blows placed well, as its sub-skills Power and Precision.
-            Self::Smith => &[Strength, Agility],
-            // Cutting and stitching by hand.
-            Self::Leatherwork => &[Agility, Perception],
-            // Fine handwork: drawing thread, cutting and stitching.
-            Self::Tailor => &[Agility, Perception],
-            // Fine work by hand and eye.
-            Self::Jewellery => &[Agility, Perception],
-            // Carrying and setting down heavy pieces.
-            Self::Place => &[Strength],
-            Self::Flutter => &[Agility],
-            // Fire-making, as survival.
-            Self::MakeCampfire => &[Toughness, Perception],
-            // As its skill, Water.
-            // Collect Water and Ferment as their skills, Water and Fermenting.
-            // Cook as its skill, Cooking.
-            Self::NightVision | Self::CollectWater | Self::Ferment | Self::Cook => &[Perception],
-            // Quick hands.
-            Self::Sneak | Self::DrawWeapon => &[Agility],
-            // As the ranged skills.
-            Self::RangedAttack => &[Agility, Perception],
-            // As their skill, Alchemy.
-            Self::PressOil | Self::PressJuice | Self::Alchemy => &[Intellect],
-            // As spells' Form, which every spell uses.
-            Self::Magic => &[Intellect, Will],
         }
     }
 

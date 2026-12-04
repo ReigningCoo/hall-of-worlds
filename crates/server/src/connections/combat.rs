@@ -334,6 +334,8 @@ mod fell_tree_tests;
 #[cfg(test)]
 mod fireplace_tests;
 #[cfg(test)]
+mod glass_pottery_tests;
+#[cfg(test)]
 mod grudge_tests;
 #[cfg(test)]
 mod heal_tests;

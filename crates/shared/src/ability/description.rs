@@ -26,6 +26,10 @@ impl Ability {
             Self::Cook => "Cooks food through your tools, step by step, in rows that can join.",
             Self::Woodwork => "Works wood through your tools, step by step, into what you draft.",
             Self::Smith => "Works metal through your tools, step by step, into what you draft.",
+            Self::Glassblowing => {
+                "Melts sand into glass, or blows glass through your tools into what you form."
+            }
+            Self::Pottery => "Throws clay on a wheel, or fires and glazes it into what you form.",
             Self::Jewellery => {
                 "Casts and works metal, cuts and sets gems through your tools into what you design."
             }

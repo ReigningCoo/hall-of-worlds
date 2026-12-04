@@ -16,17 +16,25 @@ pub const POTTERS_WHEEL_TOOLS: [ItemKind; 3] = [
     ItemKind::GlazeMop,
 ];
 
-/// How likely a site of `kind` is to have a Potter's Wheel, in percent:
-/// none until the server places them in castles and towers (glass and
-/// pottery plan PR 4).
-pub fn potters_wheel_percent(_kind: PoiKind) -> u64 {
-    0
+/// How likely a site of `kind` is to have a Potter's Wheel, in percent
+/// (owner: some castles and towers; glass and pottery plan PR 4, numbers
+/// Claude's first guesses).
+pub fn potters_wheel_percent(kind: PoiKind) -> u64 {
+    match kind {
+        PoiKind::Castle => 15,
+        PoiKind::StoneTower | PoiKind::WoodenTower => 10,
+        _ => 0,
+    }
 }
 
-/// How likely a site of `kind` is to have a Kiln, in percent: none until
-/// PR 4, as the Potter's Wheel.
-pub fn kiln_percent(_kind: PoiKind) -> u64 {
-    0
+/// How likely a site of `kind` is to have a Kiln, in percent (as the
+/// Potter's Wheel's; never in wooden towers: it is a stone kiln).
+pub fn kiln_percent(kind: PoiKind) -> u64 {
+    match kind {
+        PoiKind::Castle => 15,
+        PoiKind::StoneTower => 10,
+        _ => 0,
+    }
 }
 
 /// Whether a site of `kind` whose shops are `shops` gives a virtual

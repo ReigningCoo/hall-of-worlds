@@ -3,7 +3,8 @@
 //! Alchemy sub-skill, a first woodworking tool its Woodwork one, a step's
 //! smithing tools its general Smithing ones, a leatherworking tool its
 //! Leatherwork one, a tailoring tool its Tailoring one, a jewellery tool its
-//! Jewellery one.
+//! Jewellery one, a glassblowing or pottery tool its own (the lehr's, the
+//! wheel's and the kiln's are learned by practice at their benches).
 
 use super::Client;
 
@@ -18,6 +19,8 @@ impl Client {
         let leather = shared::leatherwork::learn_sub_skills(carried, skills);
         let tailor = shared::tailoring::learn_sub_skills(carried, skills);
         let jewel = shared::jewellery::learn_sub_skills(carried, skills);
-        learned || alchemy || wood || smith || leather || tailor || jewel
+        let glass = shared::glassblowing::learn_sub_skills(carried, skills);
+        let pottery = shared::pottery::learn_sub_skills(carried, skills);
+        learned || alchemy || wood || smith || leather || tailor || jewel || glass || pottery
     }
 }

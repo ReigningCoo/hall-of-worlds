@@ -68,6 +68,8 @@ impl Client {
                 | Act::Leatherwork
                 | Act::Tailor
                 | Act::Jewellery
+                | Act::Glassblow
+                | Act::Pottery
                 | Act::Ferment
                 | Act::FellTree { .. }
                 | Act::CutKindling(_)
@@ -86,6 +88,8 @@ impl Client {
             Act::Leatherwork => self.leatherwork = None,
             Act::Tailor => self.tailoring = None,
             Act::Jewellery => self.jewellery = None,
+            Act::Glassblow => self.glass_pottery.glass = None,
+            Act::Pottery => self.glass_pottery.pottery = None,
             _ => {}
         }
         self.energy.cancel(now, self.speed, 0);

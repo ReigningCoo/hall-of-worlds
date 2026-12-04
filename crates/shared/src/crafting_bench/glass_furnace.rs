@@ -15,11 +15,16 @@ pub const GLASS_FURNACE_TOOLS: [ItemKind; 4] = [
     ItemKind::Pontil,
 ];
 
-/// How likely a site of `kind` is to have a Glass Furnace, in percent:
-/// none until the server places them in castles and towers (glass and
-/// pottery plan PR 4).
-pub fn glass_furnace_percent(_kind: PoiKind) -> u64 {
-    0
+/// How likely a site of `kind` is to have a Glass Furnace, in percent
+/// (owner: some castles and towers; glass and pottery plan PR 4, numbers
+/// Claude's first guesses): rarer than a potter's, as glass was a trade of
+/// its own. Never in wooden towers: it is a stone furnace.
+pub fn glass_furnace_percent(kind: PoiKind) -> u64 {
+    match kind {
+        PoiKind::Castle => 10,
+        PoiKind::StoneTower => 10,
+        _ => 0,
+    }
 }
 
 /// Whether a site of `kind` whose shops are `shops` gives a virtual Glass

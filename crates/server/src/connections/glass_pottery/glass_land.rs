@@ -1,0 +1,78 @@
+//! One run of a glassblowing order landing (glass and pottery plan PR 4),
+//! its chance and luck rolled (`glassblowing::rolled`):
+//! - a melt takes the Sand, Lime, flux, cullet and colourant it needs (an
+//!   ingot's grams, the rest kept) and gives Glass stock;
+//! - a blowing takes the glass with its moil (the rest kept) and gives the
+//!   piece and the moil back as cullet.
+//!
+//! A failure uses up what it took.
+
+use bevy::prelude::*;
+use shared::glassblowing::{GlassChecked, blow, glass_use, melted, rolled};
+use shared::item::ItemKind;
+use shared::protocol::Crafted;
+
+use super::given;
+use super::take::{take_amount, take_count, take_grams, take_kind};
+use crate::ServerWorld;
+use crate::connections::Client;
+use crate::ids::new_id;
+
+/// Lands a checked run with these chance and luck rolls: what it made, or
+/// `None` if what it uses no longer gives enough.
+pub(super) fn land_checked(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    checked: &GlassChecked,
+    (chance_roll, luck_roll): (u32, u32),
+) -> Option<Crafted> {
+    let quality = rolled(checked.planned(), chance_roll, luck_roll);
+    let made_at = Some(world.made_now());
+    match checked {
+        GlassChecked::Melt { parts, checked, .. } => {
+            let mut took = take_kind(client, ItemKind::Sand, parts.sand)
+                && take_kind(client, ItemKind::Lime, checked.lime);
+            if let Some(flux) = &parts.flux {
+                took &= take_amount(client, flux, checked.flux);
+            }
+            if let Some(colourant) = &parts.colourant {
+                took &= take_amount(client, colourant, checked.colourant);
+            }
+            for cullet in &parts.cullet {
+                took &= take_count(client, cullet.id, cullet.count());
+            }
+            if !took {
+                return None;
+            }
+            let Some(quality) = quality else {
+                return Some(Crafted::Failed);
+            };
+            let made = melted(checked, quality, made_at, &mut new_id);
+            Some(given(client, world, made))
+        }
+        GlassChecked::Blow { parts, planned, .. } => {
+            let work_piece = new_id();
+            let used = parts.with_blowing(|blowing| glass_use(blowing, work_piece));
+            let used = used.ok()?;
+            if !take_grams(client, &parts.glass, used) {
+                return None;
+            }
+            let Some(quality) = quality else {
+                return Some(Crafted::Failed);
+            };
+            let wearer = client.inventory.creature;
+            let history = planned.history.clone();
+            let blown = parts.with_blowing(|blowing| {
+                let id = &mut new_id;
+                blow(
+                    blowing, used, history, quality, wearer, work_piece, made_at, id,
+                )
+            });
+            let blown = (blown
+                .inspect_err(|why| warn!("Blew nothing from a checked order: {why:?}")))
+            .ok()?;
+            let made = std::iter::once(blown.item).chain(blown.cullet).collect();
+            Some(given(client, world, made))
+        }
+    }
+}

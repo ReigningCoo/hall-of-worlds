@@ -8,7 +8,8 @@
 //! Pontil and the Glass Furnace's own lehr make a draft's bottle, vessel or
 //! apparatus (`PRODUCTS`) from a piece of glass, the moil back as cullet.
 //! Both only at a lit Glass Furnace (`crafting_bench::Craft::GlassFurnace`)
-//! or a town's. Glass's goods are `shared::glass`. PR 4 is the server.
+//! or a town's. Glass's goods are `shared::glass`. PR 4 the order the server
+//! runs (`GlassblowingOrder`, `Glassworks`, `Inventory::check_glassblowing`).
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod blow_plan;
@@ -19,6 +20,8 @@ mod make;
 mod melt;
 mod melt_plan;
 mod options;
+mod order;
+mod order_check;
 mod product;
 mod run;
 mod skills;
@@ -38,6 +41,8 @@ pub use melt::{
 };
 pub use melt_plan::{colour_halvings, glass_piece, melted, plan_melt};
 pub use options::{OPTIONS, request_for};
+pub use order::{GlassJob, GlassblowingOrder};
+pub use order_check::{BlowParts, GlassChecked, GlassOrderRefused, Glassworks, MeltParts};
 pub use product::{GLASS_VESSELS, PRODUCTS, Product};
 pub use run::{GLASS_PRACTICE, MELT_SECONDS_A_KG, blow_seconds, melt_seconds, ticks};
 pub use skills::{ANNEALING, BLOWING, FINISHING, GLASSBLOWING, MELTING, SHAPING, SUB_SKILLS};
@@ -47,5 +52,7 @@ pub use tool::Tool;
 mod blow_tests;
 #[cfg(test)]
 mod melt_tests;
+#[cfg(test)]
+mod order_tests;
 #[cfg(test)]
 mod tests;

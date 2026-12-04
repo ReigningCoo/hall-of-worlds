@@ -205,6 +205,8 @@ pub(super) fn ability_id(ability: Ability) -> &'static str {
         Ability::Leatherwork => "leatherwork",
         Ability::Tailor => "tailor",
         Ability::Jewellery => "jewellery",
+        Ability::Glassblowing => "glassblowing",
+        Ability::Pottery => "pottery",
         Ability::Place => "place",
         Ability::Magic => "magic",
         Ability::RangedAttack => "ranged_attack",

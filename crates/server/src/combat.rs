@@ -41,7 +41,10 @@ pub(crate) enum Act {
     Alchemy,
     /// A blow at the tree at this cell of the player's level, `ticks` long
     /// (players only, `connections/fell_tree.rs`).
-    FellTree { at: (i64, i64), ticks: u64 },
+    FellTree {
+        at: (i64, i64),
+        ticks: u64,
+    },
     /// A log being split into kindling (players only).
     CutKindling(shared::woodcutting::LogAt),
     /// A campfire being lit or fed at a cell of the player's level (players
@@ -68,6 +71,10 @@ pub(crate) enum Act {
     /// A run of a jewellery order (players only): the order is the client's
     /// `jewellery`.
     Jewellery,
+    /// A run of a glassblowing or pottery order (players only): the order
+    /// is the client's `glass_pottery`.
+    Glassblow,
+    Pottery,
     /// A shield being set on the ground or taken up (players only,
     /// `ground/shield.rs`): no shield guards them meanwhile.
     Shield(crate::ground::ShieldMove),

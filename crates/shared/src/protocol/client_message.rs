@@ -80,17 +80,15 @@ pub enum ClientMessage {
         y: u8,
         rotation: Rotation,
     },
-    /// Puts as much of a carried stack as fits on another carried stack that looks the same, from
-    /// its top, the rest staying where it was. Answered with `Inventory`, done or not.
+    /// Puts as much of a carried stack's top as fits on a carried look-alike: `Inventory`, done or not.
     StackItem { item: Id, onto: Id },
     /// Lays out a carried grid again, in one go (`Inventory::sort_grid`): what looks
     /// the same stacked, then largest first from the top left. Answered with
     /// `Inventory`; nothing changes if something wouldn't fit.
     SortGrid { holder: Holder },
-    /// Some of the items of a carried stack (a mixed one), lifted out together, keeping
-    /// their order: `then` is what to do with them, by the id of the lowest. It is
-    /// one of `MoveItem`, `StackItem`, `GiveItem`, `WearItem`, `BinItem` or
-    /// `DropItem`, and answered as that is.
+    /// Some of the items of a carried stack (a mixed one), lifted out together, keeping their
+    /// order: `then` is what to do with them, by the id of the lowest. It is one of `MoveItem`,
+    /// `StackItem`, `GiveItem`, `WearItem`, `BinItem` or `DropItem`, and answered as that is.
     FromStack {
         stack: Id,
         items: Vec<Id>,
@@ -109,17 +107,16 @@ pub enum ClientMessage {
     /// Gives something carried to a mob near enough and in sight, which remembers it,
     /// answered with `Inventory`, whether or not it could be done.
     GiveItem { item: Id, to: Id },
-    /// Opens a trade with someone: a shop's keeper (`Keepers`), within
-    /// `trade::REACH` of its door, or a player or NPC within `trade::REACH`,
-    /// after any steps to get there. Answered with `TradeStock` and
-    /// `TradeNews::Opened` (a shop), `TradeNews::Between` or `Asking` (a
+    /// Opens a trade with someone: a shop's keeper (`Keepers`), within `trade::REACH` of its door,
+    /// or a player or NPC within `trade::REACH`, after any steps to get there. Answered with
+    /// `TradeStock` and `TradeNews::Opened` (a shop), `TradeNews::Between` or `Asking` (a
     /// character) if it can, else `Refused`; any trade open is closed.
     OpenTrade { with: Id },
     /// How the character takes trades with players, answered with `TradeNews::Setting`.
     SetTrading(crate::trade::TradingSetting),
     /// What these items are, for showing them where they are written into text
-    /// (`crate::item_text`): answered with `ItemsLookedUp`. Only the first
-    /// `MOST_LOOKED_UP` of a message are looked up.
+    /// (`crate::item_text`): answered with `ItemsLookedUp`. Only the first `MOST_LOOKED_UP` of a
+    /// message are looked up.
     LookUpItems(Vec<Id>),
     /// A change to the open trade, completing or closing it (`TradeAsk`).
     Trade(TradeAsk),
@@ -219,10 +216,9 @@ pub enum ClientMessage {
     /// as if arriving there for the first time; or on the world map, all of it,
     /// answered with `ForgetWorldMap` and what is in sight. Not in towns.
     DevForgetMap,
-    /// Developer tools: as `DevForgetMap`, and the server forgets it too: the
-    /// site's save, or on the world map every site's, so they are made anew
-    /// with their generators' current versions. Anyone else in a forgotten site
-    /// is put out at its poi (`OnWorldMap`). Towns too.
+    /// Developer tools: as `DevForgetMap`, and the server forgets it too: the site's save, or on
+    /// the world map every site's, so they are made anew with their generators' current versions.
+    /// Anyone else in a forgotten site is put out at its poi (`OnWorldMap`). Towns too.
     DevForgetMapOnServer,
     /// Developer tools: make a site of this kind, seed and ruin (0 to 5) as if new, and go
     /// into it where the player stands on the world map, without adding it to the map.
@@ -297,4 +293,8 @@ pub enum ClientMessage {
     Tailor(crate::tailoring::TailoringOrder),
     /// Runs a jewellery order `count` times, as `UseAbility(Jewellery)` (`Landed::Jewellery`).
     Jewellery(crate::jewellery::JewelleryOrder),
+    /// Runs a glassblowing order `count` times, as `UseAbility(Glassblowing)` (`Landed::Glass`).
+    Glassblow(crate::glassblowing::GlassblowingOrder),
+    /// Runs a pottery order `count` times, as `UseAbility(Pottery)` (`Landed::Pottery`).
+    Pottery(crate::pottery::PotteryOrder),
 }
