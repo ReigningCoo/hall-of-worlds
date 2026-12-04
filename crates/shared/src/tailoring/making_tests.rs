@@ -3,6 +3,7 @@
 use super::tests::{dye_bottle, master, piece, steps, stock};
 use super::*;
 use crate::armour::{Construction, Dye};
+use crate::clothing::GarmentOpt;
 use crate::clothing::{Pattern, Weave};
 use crate::craft::{Draft, Quench};
 use crate::creature::CreatureKind;
@@ -274,4 +275,47 @@ fn every_product_finishes_from_a_plain_design() {
         });
         assert!(either, "{:?} can't be made of linen or wool", product.kind);
     }
+}
+
+#[test]
+fn a_designs_cut_and_stitching_are_kept() {
+    use crate::clothing::{ClothingPiece, GarmentAsk, offers};
+    use crate::rng::Seed;
+    let rng = &mut Seed::new(3).rng();
+    let given = offers(
+        rng,
+        ClothingPiece::Tunic,
+        Quality::Common,
+        &GarmentAsk::default(),
+    );
+    let length = given.iter().find(|o| o.opt == GarmentOpt::Length).unwrap();
+    let wanted = length.values.last().unwrap().0;
+    let request = RollRequest {
+        tailored: Some(GarmentAsk::default().with(GarmentOpt::Length, wanted)),
+        ..RollRequest::NONE
+    };
+    let tunic = Draft::new(ItemKind::Tunic, None, request);
+    assert_eq!(
+        OPTIONS.tool_for(ItemKind::Tunic, crate::item_form::Field::Tailored),
+        Some(ItemKind::Shears)
+    );
+    assert_eq!(
+        OPTIONS.tool_for(ItemKind::Tunic, crate::item_form::Field::Sewn),
+        Some(ItemKind::Needle)
+    );
+    let wool = cloth(Material::Wool, 5_000, Textile::default());
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let pieces = [&wool];
+    let (item, _) = made(&making(&tunic, &row, &pieces, Some(&thread)));
+    let Some(ItemForm::Clothing(form)) = &item.form else {
+        panic!("a tunic")
+    };
+    let crate::clothing::Garment::Tunic(made) = form.garment else {
+        panic!("a tunic")
+    };
+    assert_eq!(
+        format!("{:?}", made.length),
+        length.values.last().unwrap().1
+    );
 }

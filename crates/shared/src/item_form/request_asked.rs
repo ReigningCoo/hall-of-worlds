@@ -45,6 +45,8 @@ impl RollRequest {
             (Field::Thickness, self.thickness.is_some()),
             (Field::ChainLink, self.chain_link.is_some()),
             (Field::TorcEnds, self.torc_ends.is_some()),
+            (Field::Tailored, self.tailored.is_some()),
+            (Field::Sewn, self.sewn.is_some()),
         ];
         asked
             .into_iter()
@@ -93,6 +95,8 @@ impl RollRequest {
             Field::Thickness => self.thickness = None,
             Field::ChainLink => self.chain_link = None,
             Field::TorcEnds => self.torc_ends = None,
+            Field::Tailored => self.tailored = None,
+            Field::Sewn => self.sewn = None,
         }
         self
     }

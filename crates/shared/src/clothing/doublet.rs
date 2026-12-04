@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::rng::Rng;
+use crate::clothing::{GarmentOpt, Picker};
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -153,12 +153,12 @@ impl Doublet {
         self.collar != DoubletCollar::Band
     }
 
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let length = rng.pick_weighted(&LENGTHS);
-        let padding = rng.pick_weighted(&PADDINGS);
-        let fastening = rng.pick_weighted(&fastenings(padding));
-        let collar = rng.pick_weighted(&collars(length, padding, fastening));
-        let sleeves = rng.pick_weighted(&sleeves(padding, collar));
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let length = pick.one(GarmentOpt::Length, &LENGTHS);
+        let padding = pick.one(GarmentOpt::Padding, &PADDINGS);
+        let fastening = pick.one(GarmentOpt::Fastening, &fastenings(padding));
+        let collar = pick.one(GarmentOpt::Collar, &collars(length, padding, fastening));
+        let sleeves = pick.one(GarmentOpt::Sleeves, &sleeves(padding, collar));
         let mut doublet = Self {
             length,
             padding,
@@ -168,8 +168,9 @@ impl Doublet {
             decoration: DoubletDecoration::None,
             points: false,
         };
-        doublet.decoration = rng.pick_weighted(&decorations(&doublet));
-        doublet.points = doublet.arming() || (doublet.points_allowed() && rng.range_u64(0, 3) == 0);
+        doublet.decoration = pick.one(GarmentOpt::Decoration, &decorations(&doublet));
+        doublet.points =
+            doublet.arming() || (doublet.points_allowed() && pick.rng.range_u64(0, 3) == 0);
         doublet
     }
 

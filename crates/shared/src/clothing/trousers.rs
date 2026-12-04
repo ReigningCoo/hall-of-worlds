@@ -6,8 +6,8 @@
 use serde::{Deserialize, Serialize};
 
 use super::Pattern;
+use crate::clothing::{GarmentOpt, Picker};
 use crate::material::Material;
-use crate::rng::Rng;
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -128,13 +128,13 @@ fn wraps(length: TrouserLength, fullness: Fullness) -> [(bool, u64); 2] {
 }
 
 impl Trousers {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let length = rng.pick_weighted(&LENGTHS);
-        let fullness = rng.pick_weighted(&fullnesses(length));
-        let waist = rng.pick_weighted(&waists(fullness));
-        let ends = rng.pick_weighted(&ends(length, fullness));
-        let front = rng.pick_weighted(&fronts(waist));
-        let leg_wraps = rng.pick_weighted(&wraps(length, fullness));
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let length = pick.one(GarmentOpt::Length, &LENGTHS);
+        let fullness = pick.one(GarmentOpt::Fullness, &fullnesses(length));
+        let waist = pick.one(GarmentOpt::Waist, &waists(fullness));
+        let ends = pick.one(GarmentOpt::Ends, &ends(length, fullness));
+        let front = pick.one(GarmentOpt::Front, &fronts(waist));
+        let leg_wraps = pick.one(GarmentOpt::LegWraps, &wraps(length, fullness));
         Self {
             length,
             fullness,

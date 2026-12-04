@@ -15,7 +15,10 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
             Material, Dye, Build, Height, Toe, Heel, Fastening, Decoration,
         ];
     }
-    if UnderPiece::of(kind).is_some() || ClothingPiece::of(kind).is_some() {
+    if ClothingPiece::of(kind).is_some() {
+        return &[Material, Dye, Tailored, Sewn];
+    }
+    if UnderPiece::of(kind).is_some() {
         return &[Material, Dye];
     }
     if kind.blade_family().is_some() || kind.blunt_family().is_some() {

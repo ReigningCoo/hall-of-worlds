@@ -4,9 +4,9 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::clothing::{GarmentOpt, Picker};
 use crate::item::Quality;
 use crate::material::Material;
-use crate::rng::Rng;
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -134,15 +134,15 @@ fn pleats(form: BeltForm) -> [(bool, u64); 2] {
 }
 
 impl Belt {
-    pub(super) fn roll(rng: &mut Rng, quality: Quality) -> Self {
-        let form = rng.pick_weighted(&forms(quality));
+    pub(super) fn roll(pick: &mut Picker, quality: Quality) -> Self {
+        let form = pick.one(GarmentOpt::Form, &forms(quality));
         Self {
             form,
-            width: rng.pick_weighted(&widths(form)),
-            end: rng.pick_weighted(&ends(form)),
-            fittings: rng.pick_weighted(&fittings(form)),
-            fastening: rng.pick_weighted(&fastenings(form)),
-            pleated: rng.pick_weighted(&pleats(form)),
+            width: pick.one(GarmentOpt::Width, &widths(form)),
+            end: pick.one(GarmentOpt::End, &ends(form)),
+            fittings: pick.one(GarmentOpt::Fittings, &fittings(form)),
+            fastening: pick.one(GarmentOpt::Fastening, &fastenings(form)),
+            pleated: pick.one(GarmentOpt::Pleated, &pleats(form)),
         }
     }
 

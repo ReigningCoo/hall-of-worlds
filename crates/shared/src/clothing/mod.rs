@@ -7,6 +7,7 @@
 //! nothing is thrown away. See `docs/context/shared/clothing.md` and the research in
 //! `docs/context/research-clothing.md`.
 
+mod ask;
 mod belt;
 mod bodice;
 mod cap;
@@ -36,6 +37,7 @@ mod tests;
 
 use serde::{Deserialize, Serialize};
 
+pub use ask::{GarmentAsk, GarmentOpt, MOST_ASKED, Offer, Picker};
 pub use belt::{Belt, BeltEnd, BeltFastening, BeltForm, BeltWidth, Fittings};
 pub use bodice::{Bodice, BodiceLength, BodiceNeck, BodiceSleeves, Lacing, Stiffening};
 pub use cap::{Cap, CapBrim, CapMake, CapShape, CapTop};
@@ -53,7 +55,7 @@ pub use hood::{Edge, Hood, HoodCape, HoodFace, Tail};
 pub use neckwear::{Neckwear, NeckwearForm, RuffSize};
 pub use piece::ClothingPiece;
 pub use robe::{Collar, Fastening, Front, Lining, Robe, RobeDecoration, RobeLength, RobeSleeves};
-pub use roll::roll;
+pub use roll::{offers, roll, roll_to};
 pub use shawl::{Shawl, ShawlCollar, ShawlForm, ShawlLength};
 pub use skirt::{Skirt, SkirtFront, SkirtLength, SkirtMake, SkirtWaist};
 pub use trousers::{Fullness, LegEnds, TrouserFront, TrouserLength, TrouserWaist, Trousers};

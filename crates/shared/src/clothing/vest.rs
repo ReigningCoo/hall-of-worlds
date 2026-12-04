@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::rng::Rng;
+use crate::clothing::{GarmentOpt, Picker};
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -76,11 +76,11 @@ const FASTENINGS: [(VestFastening, u64); 4] = [
 ];
 
 impl Vest {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let length = rng.pick_weighted(&LENGTHS);
-        let make = rng.pick_weighted(&MAKES);
-        let fastening = rng.pick_weighted(&FASTENINGS);
-        let decoration = rng.pick_weighted(&decorations(make));
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let length = pick.one(GarmentOpt::Length, &LENGTHS);
+        let make = pick.one(GarmentOpt::Make, &MAKES);
+        let fastening = pick.one(GarmentOpt::Fastening, &FASTENINGS);
+        let decoration = pick.one(GarmentOpt::Decoration, &decorations(make));
         Self {
             length,
             make,

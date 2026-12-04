@@ -1,10 +1,11 @@
 //! Which of Tailoring's tools decides which option of what it makes
-//! (`craft::OptionTable`; owner: options belong to tool steps). For now the
-//! Shears decide padding's style and construction, the Vat its dye, the
-//! Needle its finish; a garment's weave, pattern, lawn or net and colours
-//! are its cloth's (the loom's and Vat's in a process before), and its
-//! material always its cloth's (`craft::finish`). A garment's own cut,
-//! closures, lining and trim follow in the next PR.
+//! (`craft::OptionTable`; owner: options belong to tool steps): the Shears
+//! padding's style and construction and a garment's cut (`Field::Tailored`),
+//! the Vat its dye, the Needle its finish and what is stitched on
+//! (`Field::Sewn`: closures, decoration, lining, quilting); a garment's
+//! weave, pattern, lawn or net and colours are its cloth's (the loom's and
+//! Vat's in a process before), and its material always its cloth's
+//! (`craft::finish`).
 
 use super::{Product, Tool};
 use crate::armour::Dye;
@@ -32,6 +33,18 @@ pub const OPTIONS: OptionTable = OptionTable(&[
     Decides {
         tool: ItemKind::Needle,
         field: Field::Finish,
+        kinds: &[],
+    },
+    // A garment's own options (PR 3b): its cut the Shears', what is
+    // stitched on the Needle's (`clothing::GarmentOpt::sewn`).
+    Decides {
+        tool: ItemKind::Shears,
+        field: Field::Tailored,
+        kinds: &[],
+    },
+    Decides {
+        tool: ItemKind::Needle,
+        field: Field::Sewn,
         kinds: &[],
     },
 ]);

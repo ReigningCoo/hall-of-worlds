@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::rng::Rng;
+use crate::clothing::{GarmentOpt, Picker};
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -156,14 +156,14 @@ const DECORATIONS: [(RobeDecoration, u64); 4] = [
 ];
 
 impl Robe {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let length = rng.pick_weighted(&LENGTHS);
-        let front = rng.pick_weighted(&FRONTS);
-        let fastening = rng.pick_weighted(&fastenings(front));
-        let sleeves = rng.pick_weighted(&sleeves(front));
-        let collar = rng.pick_weighted(&collars(front, sleeves));
-        let lining = rng.pick_weighted(&linings(front));
-        let decoration = rng.pick_weighted(&DECORATIONS);
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let length = pick.one(GarmentOpt::Length, &LENGTHS);
+        let front = pick.one(GarmentOpt::Front, &FRONTS);
+        let fastening = pick.one(GarmentOpt::Fastening, &fastenings(front));
+        let sleeves = pick.one(GarmentOpt::Sleeves, &sleeves(front));
+        let collar = pick.one(GarmentOpt::Collar, &collars(front, sleeves));
+        let lining = pick.one(GarmentOpt::Lining, &linings(front));
+        let decoration = pick.one(GarmentOpt::Decoration, &DECORATIONS);
         Self {
             length,
             front,

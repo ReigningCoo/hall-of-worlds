@@ -4,9 +4,9 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::clothing::{GarmentOpt, Picker};
 use crate::item::Quality;
 use crate::material::Material;
-use crate::rng::Rng;
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -67,11 +67,11 @@ fn ruffs(form: NeckwearForm, rank: bool) -> [(Option<RuffSize>, u64); 4] {
 }
 
 impl Neckwear {
-    pub(super) fn roll(rng: &mut Rng, quality: Quality) -> Self {
-        let form = rng.pick_weighted(&FORMS);
+    pub(super) fn roll(pick: &mut Picker, quality: Quality) -> Self {
+        let form = pick.one(GarmentOpt::Form, &FORMS);
         Self {
             form,
-            ruff: rng.pick_weighted(&ruffs(form, quality >= Quality::Rare)),
+            ruff: pick.one(GarmentOpt::Ruff, &ruffs(form, quality >= Quality::Rare)),
         }
     }
 

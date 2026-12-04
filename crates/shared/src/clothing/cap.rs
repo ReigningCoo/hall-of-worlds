@@ -4,8 +4,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::clothing::{GarmentOpt, Picker};
 use crate::material::Material;
-use crate::rng::Rng;
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -117,16 +117,16 @@ fn tops(shape: CapShape, make: CapMake) -> [(CapTop, u64); 4] {
 }
 
 impl Cap {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let shape = rng.pick_weighted(&SHAPES);
-        let make = rng.pick_weighted(&makes(shape));
-        let ear_flaps = rng.pick_weighted(&flaps(shape, make));
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let shape = pick.one(GarmentOpt::Shape, &SHAPES);
+        let make = pick.one(GarmentOpt::Make, &makes(shape));
+        let ear_flaps = pick.one(GarmentOpt::EarFlaps, &flaps(shape, make));
         Self {
             shape,
             make,
             ear_flaps,
-            brim: rng.pick_weighted(&brims(shape, make, ear_flaps)),
-            top: rng.pick_weighted(&tops(shape, make)),
+            brim: pick.one(GarmentOpt::Brim, &brims(shape, make, ear_flaps)),
+            top: pick.one(GarmentOpt::Top, &tops(shape, make)),
         }
     }
 
