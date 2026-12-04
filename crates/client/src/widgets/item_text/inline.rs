@@ -23,7 +23,7 @@ pub(in crate::widgets) struct InlineHeight(pub f32);
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum Inline {
     Item(Id),
-    Kind { shows: Shows, name: String },
+    Kind { shows: Box<Shows>, name: String },
 }
 
 /// An item in writing: a child of its text, in among its spans. `index`
@@ -39,7 +39,7 @@ pub(super) fn inline_item(token: &Token, index: usize, side: f32) -> impl Bundle
     let what = match token {
         Token::Item(id) => Inline::Item(*id),
         Token::Kind(kind) => Inline::Kind {
-            shows: Shows::of_kind(kind),
+            shows: Box::new(Shows::of_kind(kind)),
             name: kind.name(),
         },
     };

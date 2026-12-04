@@ -194,7 +194,7 @@ pub(in crate::widgets) fn place_frames(
                 };
                 (Shows::of(known), quality)
             }
-            Inline::Kind { shows, .. } => (shows.clone(), None),
+            Inline::Kind { shows, .. } => ((**shows).clone(), None),
         };
         if *shows != now {
             commands.entity(entity).despawn_related::<Children>();

@@ -102,6 +102,10 @@ pub fn pour(from: &Item, into: &Item, tap: bool) -> Result<Poured, PourRefused> 
                 (Liquid::Vinegar(_), Liquid::Drink(drink)) => {
                     made = Liquid::Drink(Box::new((**drink).clone().with_vinegar(target.ml, ml)));
                 }
+                // Dyes blend their colours by the millilitre (owner, 2026-12-01).
+                (Liquid::Dye(poured), Liquid::Dye(there)) => {
+                    made = Liquid::Dye(there.blend(target.ml, *poured, ml));
+                }
                 _ => return Err(PourRefused::Different),
             },
         }

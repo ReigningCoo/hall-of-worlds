@@ -5,8 +5,10 @@
 use super::alembic::alembic;
 use super::batch::Batch;
 use super::cupel::{cupel, filter};
+use super::dye::{DYE_PURITY, DyeBatch};
 use super::mortar::mortar;
 use super::pelican::pelican;
+use super::pelican::worked_score;
 use super::retort::retort;
 use super::worked_quality;
 use super::{
@@ -33,13 +35,19 @@ pub enum Product {
     /// Pure alcohol in `bottles` bottles: drinks distilled with nothing else
     /// in them (`ALCOHOL_A_BOTTLE`).
     Alcohol { bottles: u32 },
+    /// Dye in `bottles` bottles (tailoring plan PR 2): dyestuffs ground with
+    /// water and extracted in a Retort, not a potion.
+    Dye {
+        tint: crate::dye::Tint,
+        bottles: u32,
+    },
 }
 
 impl Product {
     /// Its doses; none for nothing.
     pub fn contents(&self) -> &Contents {
         match self {
-            Self::Nothing | Self::Alcohol { .. } => &NO_CONTENTS,
+            Self::Nothing | Self::Alcohol { .. } | Self::Dye { .. } => &NO_CONTENTS,
             Self::Mixture { contents, .. } | Self::Potion { contents, .. } => contents,
         }
     }
@@ -47,7 +55,10 @@ impl Product {
     /// Whether it has a quality: a mixture's or a potion's, not pure
     /// alcohol's (a liquid as plain as water) or nothing's.
     pub fn has_quality(&self) -> bool {
-        matches!(self, Self::Mixture { .. } | Self::Potion { .. })
+        matches!(
+            self,
+            Self::Mixture { .. } | Self::Potion { .. } | Self::Dye { .. }
+        )
     }
 }
 
@@ -68,6 +79,9 @@ pub struct Planned {
     /// Salt left behind in an Alembic, one for each 100 ml of Salt Water
     /// distilled: given with the product on success.
     pub salt: u32,
+    /// Alum left behind in an Alembic, `ALUM_A_STONE` for each Alum Stone
+    /// leached: given with the product on success.
+    pub alum: u32,
 }
 
 /// Works out what `process` makes.
@@ -99,9 +113,16 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
                 (contributions, extra_kinds) = (ground.contributions, ground.extra_kinds);
                 practised.push(Apparatus::Mortar);
             }
+            Step::Grind { dyes } => {
+                if at > 0 || source.is_some() {
+                    return Err(Refused::MortarNotFirst);
+                }
+                batch.dye = Some(DyeBatch::ground(dyes)?);
+                practised.push(Apparatus::Mortar);
+            }
             Step::Retort { liquids, solid } => {
                 retort(&mut batch, liquids, *solid)?;
-                if batch.form.is_some() {
+                if batch.form.is_some() || batch.dye.is_some() {
                     practised.push(Apparatus::Retort);
                 }
             }
@@ -129,7 +150,10 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
     let used: Vec<Apparatus> = process.steps.iter().map(Step::apparatus).collect();
     let old = source.is_some_and(|stored| stored.form.is_old());
     let quality = product.has_quality().then(|| {
-        let purity = worked_quality(product.contents(), batch.circulated, process.at_bench);
+        let purity = match product {
+            Product::Dye { .. } => worked_score(DYE_PURITY, batch.circulated, process.at_bench),
+            _ => worked_quality(product.contents(), batch.circulated, process.at_bench),
+        };
         least_quality(purity, chance, skill_steps(steps, &used, skills), old)
     });
     Ok(Planned {
@@ -139,5 +163,6 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
         practised,
         contributions,
         salt: batch.salt_made,
+        alum: batch.alum_made,
     })
 }

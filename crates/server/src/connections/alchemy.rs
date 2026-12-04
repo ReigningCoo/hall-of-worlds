@@ -5,8 +5,8 @@
 //! (`Inventory::check_alchemy`), the ingredients are used up, the chance and
 //! luck are rolled from a fresh seed (`alchemy::outcome`), and the product is
 //! given: a Paste, Ointment or Powder, or the liquids' bottles (a tincture's pure
-//! alcohol's first) holding the potion or pure alcohol (one per 100 ml left),
-//! the rest empty, and any Salt an Alembic left. The sub-skills used and
+//! alcohol's first) holding the potion, pure alcohol or Dye (one per 100 ml left),
+//! the rest empty, and any Salt or Alum an Alembic left. The sub-skills used and
 //! Herbalism are practised either way; a success teaches one herb effect (`alchemy::lesson`).
 //! A fungus ground that harms by touch or breath harms the alchemist as picking
 //! it would (`fungus_harm::handle_fungus`).
@@ -18,7 +18,7 @@ use bevy::prelude::*;
 use shared::ability::Ability;
 use shared::alchemy::{
     AlchemyOrder, AlchemySkills, CERTAIN, HERB_PRACTICE, Known, OrderStep, Outcome, Product,
-    STEP_PRACTICE, lesson, new_mixture, new_salt, outcome, run_ticks,
+    STEP_PRACTICE, lesson, new_mixture, new_salt, new_solid, outcome, run_ticks,
 };
 use shared::brewing::brewed_into;
 use shared::herb::HERBALISM;
@@ -141,6 +141,13 @@ pub(super) fn land_alchemy(client: &mut Client, world: &mut ServerWorld) -> bool
             if salt > 0 {
                 give(client, world, new_salt(salt, new_id()));
             }
+            if planned.alum > 0 {
+                give(
+                    client,
+                    world,
+                    new_solid(ItemKind::Alum, planned.alum, new_id()),
+                );
+            }
             give_product(client, world, product, quality, bottles)
         }
     };
@@ -217,14 +224,11 @@ fn holds(bottle: &Item, liquid: &Liquid) -> bool {
     bottle.bottle().and_then(|b| b.liquid.as_ref()) == Some(liquid)
 }
 
-/// `bottle` filled with pure alcohol, which has no quality.
-fn alcohol_in(mut bottle: Item) -> Item {
+/// `bottle` filled with `liquid` at `quality` (pure alcohol has none).
+fn filled_with(mut bottle: Item, liquid: Liquid, quality: Option<Quality>) -> Item {
     let look = bottle.bottle().map_or(0, |bottle| bottle.look);
-    bottle.quality = None;
-    bottle.form = Some(ItemForm::Bottle(BottleForm::new(
-        Some(Liquid::Alcohol),
-        look,
-    )));
+    bottle.quality = quality;
+    bottle.form = Some(ItemForm::Bottle(BottleForm::new(Some(liquid), look)));
     bottle
 }
 
@@ -240,7 +244,9 @@ fn give_product(
 ) -> Alchemised {
     let quality = quality.unwrap_or_default();
     let filled = match &product {
-        Product::Potion { bottles, .. } | Product::Alcohol { bottles } => *bottles as usize,
+        Product::Potion { bottles, .. }
+        | Product::Alcohol { bottles }
+        | Product::Dye { bottles, .. } => *bottles as usize,
         _ => 0,
     };
     let mut count = 0;
@@ -251,7 +257,10 @@ fn give_product(
                 potion.quality = Some(quality);
                 potion
             }
-            Product::Alcohol { .. } if at < filled => alcohol_in(bottle),
+            Product::Alcohol { .. } if at < filled => filled_with(bottle, Liquid::Alcohol, None),
+            Product::Dye { tint, .. } if at < filled => {
+                filled_with(bottle, Liquid::Dye(*tint), Some(quality))
+            }
             _ => brewed_into(bottle, None),
         };
         count += u32::from(at < filled);
@@ -268,7 +277,7 @@ fn give_product(
                 quality,
             }
         }
-        Product::Potion { .. } => Alchemised::Made {
+        Product::Potion { .. } | Product::Dye { .. } => Alchemised::Made {
             kind: ItemKind::Bottle,
             count,
             quality,

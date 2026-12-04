@@ -1,6 +1,6 @@
 # Tailoring: plan
 
-The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan, built on the Crafting foundations (`shared::stock` cloth and thread by weight; `shared::craft` blanks, drafts, options by tool step, quality; the drafts tab in `craft_panel`) as Cooking, Alchemy, Woodwork, Smithing and Leatherwork are. Research: `research-tailoring.md`. Built so far: PR 1 (`shared: fibre`, `shared: dyestuff`, raw fibre as stock, woad, weld and madder herbs, Alum Stone, Twill).
+The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan, built on the Crafting foundations (`shared::stock` cloth and thread by weight; `shared::craft` blanks, drafts, options by tool step, quality; the drafts tab in `craft_panel`) as Cooking, Alchemy, Woodwork, Smithing and Leatherwork are. Research: `research-tailoring.md`. Built so far: PR 1 (`shared: fibre`, `shared: dyestuff`, raw fibre as stock, woad, weld and madder herbs, Alum Stone, Twill); PR 2 (`shared: dye`, dyes and Alum through `shared: alchemy`, blending by Pour, `armour::Dye::Blend`).
 
 ## Owner's decisions (2026-12-01)
 
@@ -24,7 +24,7 @@ The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan
 | # | PR | Needs | Order |
 | - | -- | ----- | ----- |
 | 1 | Fibres and dyestuffs as items: raw fibre (`Stock::Fibre`, `shared::fibre`) by grams and quality with each fibre's traits; woad, weld and madder herbs; bought dyestuffs (`shared::dyestuff`) and every dye source's colour and mordant; Alum Stone; `Weave::Twill`; shops, values, pictures, Give Item; wiki herb pages (built) | foundations PR 1 | first |
-| 2 | Dyes through Alchemy: a Dye liquid in bottles with a whole-number colour and whether it is fixed, made from dyestuffs in Mortar and Retort; Alum from Alum Stone; mixing by Pour (colours averaged by the ml); garments' dye gains a blended colour named from the nearest of a list of names; drawn by `item_art` | 1 | in order |
+| 2 | Dyes through Alchemy: a Dye liquid in bottles with a whole-number colour and whether it is fixed, made from dyestuffs in Mortar and Retort; Alum from Alum Stone; mixing by Pour (colours averaged by the ml); garments' dye gains a blended colour named from the nearest of a list of names; drawn by `item_art` (built) | 1 | in order |
 | 3 | Tailoring rules (`shared::tailoring` on `shared::craft`): the six tools as items, the branch's six leaves, steps and which decides which option, fibre traits, fulling and felt, dyeing with Dye bottles and heat, waste by step, padding layers, the potion bath, run times | 2, foundations | in order |
 | 4 | Benches: Spinning Wheel, Loom, Tailor's Table on `crafting_bench`, placed in castles, towers and farmhouses, towns' virtual workshop, models | 3 | in order |
 | 5 | The server: the Tailor ability, the order checked against what is carried, at a bench or in town, heat, practice, outputs | 3, 4 | in order |
@@ -40,3 +40,12 @@ The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan
 - `clothing::Weave::Twill` (115% weight): tartan only in wool twill, kilts and trews nearly always twill; "Twill" named on cloth and garments except tartan ones; shop and Give Item cloth sometimes twill.
 - Pictures (`client: item_art`): fibre as tufts (cocoons as ovals), dyestuffs by colour, Alum Stone a rough lump. Protocol 219.
 - Claude's first guesses for the owner to tune: every price, how often shops have each fibre and dyestuff, the colours, the herbs' effects, biomes and looks, fibre piece sizes.
+
+## Built in PR 2
+
+- `shared::dye`: `Tint` (a colour and fixed), named from the nearest of 24 dyers' colours (`colour_name`), blended by the ml (`Tint::blend`); `Liquid::Dye` in bottles, vessels and casks (Give Item rolls one), worth 12 copper a litre.
+- Alchemy (`shared::alchemy`): dyestuffs ground in the Mortar with a bottle of water (a Grind), then a Retort's water extracts them: a bottle a 100 ml, up to 2 a dyestuff, the colours averaged; Alum as the Retort's solid fixes it; only waters, a Pelican purifies it, an Alembic, Cupel or Filter refuses it; Common, raised by Pelicans and a bench. Alum Stone with water in a Retort, then an Alembic, leaves 2 Alum (the leatherworkers' `ItemKind::Alum`). Every potion result unchanged.
+- The Pour rule blends dye into dye.
+- `armour::Dye::Blend(Rgb)` (last, saved by name; old saves load), named by `colour_name`, drawn in its colour by `item_art`'s `dye_colour` everywhere a dye is drawn.
+- The panel takes dyestuffs and a water bottle in the Mortar, Alum and Alum Stone in the Retort, and names the Dye it makes; the server fills the bottles and gives the Alum. Protocol 220. Players' page: `docs/alchemy.md`'s Dyes.
+- Claude's choices for the owner: the Cupel left out of making Alum (leached raw); every amount and colour name; an unfixed dye poured into a fixed one makes the whole unfixed; dye formulas can't be written in the Codex yet.

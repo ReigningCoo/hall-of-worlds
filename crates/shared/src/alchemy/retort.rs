@@ -31,6 +31,17 @@ pub(super) fn retort(
     if liquids.len() > RETORT_UNITS {
         return Err(Refused::TooMuchLiquid);
     }
+    let watered = liquids
+        .iter()
+        .any(|liquid| matches!(liquid, Liquid::Water(_)));
+    match solid {
+        Some(Solid::Alum) if batch.dye.is_none() => return Err(Refused::Solid),
+        Some(Solid::AlumStone) if !watered => return Err(Refused::NoLiquid),
+        _ => {}
+    }
+    if batch.dye.is_some() && !liquids.iter().all(|it| matches!(it, Liquid::Water(_))) {
+        return Err(Refused::Dye);
+    }
     for liquid in liquids {
         match liquid {
             Liquid::Water(water) => apply_water(&mut batch.mix, *water),
@@ -46,8 +57,11 @@ pub(super) fn retort(
         batch.salt += u32::from(*liquid == Liquid::Water(Water::Salt));
     }
     batch.units += liquids.len() as u32;
-    if let Some(solid) = solid {
-        apply_solid(&mut batch.mix, solid);
+    match (solid, batch.dye.as_mut()) {
+        (Some(Solid::Alum), Some(dye)) => dye.alum = true,
+        (Some(Solid::AlumStone), _) => batch.alum_stone += 1,
+        (Some(solid), _) => apply_solid(&mut batch.mix, solid),
+        (None, _) => {}
     }
     batch.distilled = false;
     Ok(())

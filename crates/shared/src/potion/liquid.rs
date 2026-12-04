@@ -97,6 +97,9 @@ pub enum Liquid {
     Honey(String),
     /// Soy sauce, pressed from moromi (`shared::food`, cooking plan PR 12).
     SoySauce,
+    /// A dye made from dyestuffs in the Alchemy panel (`shared::dye`,
+    /// tailoring plan PR 2): its colour and whether it is fixed.
+    Dye(crate::dye::Tint),
     // New liquids go at the end: messages carry one by its place in this list.
 }
 
@@ -115,6 +118,7 @@ impl Liquid {
             Self::Milk(_) => LiquidKind::Milk,
             Self::Honey(_) => LiquidKind::Honey,
             Self::SoySauce => LiquidKind::SoySauce,
+            Self::Dye(_) => LiquidKind::Dye,
         }
     }
 
@@ -152,6 +156,7 @@ impl Liquid {
             Self::Vinegar(base) => return base.vinegar_name().to_owned(),
             Self::Milk(animal) => return crate::farmyard::milk_name(animal),
             Self::Honey(animal) => return crate::farmyard::honey_name(animal),
+            Self::Dye(tint) => return tint.name(),
             _ => {}
         }
         let kind = self.kind().name();
@@ -190,6 +195,8 @@ pub enum LiquidKind {
     Honey,
     /// Soy sauce.
     SoySauce,
+    /// Some dye: Give Item rolls its colour.
+    Dye,
 }
 
 impl LiquidKind {
@@ -210,6 +217,7 @@ impl LiquidKind {
                 Self::Milk,
                 Self::Honey,
                 Self::SoySauce,
+                Self::Dye,
             ])
             .collect()
     }
@@ -228,6 +236,7 @@ impl LiquidKind {
             Self::Milk => "Milk",
             Self::Honey => "Honey",
             Self::SoySauce => "Soy Sauce",
+            Self::Dye => "Dye",
         }
     }
 }

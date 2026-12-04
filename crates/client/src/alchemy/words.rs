@@ -40,6 +40,13 @@ pub(super) fn product_item(planned: &Planned) -> Option<Item> {
             bottle.form = Some(ItemForm::Bottle(BottleForm::new(liquid, 0)));
             Some(bottle)
         }
+        Product::Dye { tint, .. } => {
+            let mut bottle = Item::new(Id::stand_in(0), ItemKind::Bottle);
+            let liquid = Some(Liquid::Dye(*tint));
+            bottle.form = Some(ItemForm::Bottle(BottleForm::new(liquid, 0)));
+            bottle.quality = Some(quality);
+            Some(bottle)
+        }
     }
 }
 
@@ -70,6 +77,10 @@ pub(super) fn product_name(planned: &Planned) -> String {
         Product::Potion { bottles, .. } => format!("{bottles} {quality:?} potions, at least"),
         Product::Alcohol { bottles: 1 } => "A bottle of pure alcohol".to_owned(),
         Product::Alcohol { bottles } => format!("{bottles} bottles of pure alcohol"),
+        Product::Dye { tint, bottles: 1 } => format!("A {quality:?} {}, at least", tint.name()),
+        Product::Dye { tint, bottles } => {
+            format!("{bottles} {quality:?} bottles of {}, at least", tint.name())
+        }
     }
 }
 
@@ -128,6 +139,7 @@ pub(super) fn refused_words(why: OrderRefused) -> &'static str {
         OrderRefused::Liquid => "A liquid isn't carried.",
         OrderRefused::Solid => "The Retort's solid isn't carried.",
         OrderRefused::TooFew => "Not enough is carried for one run.",
+        OrderRefused::Dyestuff => "Only dyestuffs are ground with water.",
         OrderRefused::Rules(why) => match why {
             Refused::Empty => "Add a step.",
             Refused::MortarNotFirst => "A Mortar can only be the first step, with no source.",
@@ -144,6 +156,9 @@ pub(super) fn refused_words(why: OrderRefused) -> &'static str {
             Refused::NothingToCirculate => "A Pelican needs something before it to circulate.",
             Refused::Solid => "That solid changes nothing in a Retort.",
             Refused::NotBuilt(_) => "That apparatus can't be used yet.",
+            Refused::Dye => {
+                "Dye is made only with water, and can't be distilled, calcined or filtered."
+            }
         },
     }
 }
