@@ -45,5 +45,5 @@ Glassblowing (glass and pottery plan PR 2, owner 2026-12-01; the plan and its de
 ## Notes
 
 - Claude's first guesses for the owner to tune: the flux per Sand, gold per kilogram, the yield and cullet loss, every quality step and halving, which products need the Pontil, a mould dropping the Jacks, the moil, times and the tools' weights.
-- A blown item doesn't keep its glass's colour yet (vessels, bottles and wares have only a material): PR 5 draws them by colour and will need it kept; the colour counts now only in chance and quality.
+- A blown item keeps its glass's colour (PR 5: `ware::Finish::Glass`, set by `blow`), which the client draws.
 - Nothing waits: melting and annealing are long steps of the run (owner).
