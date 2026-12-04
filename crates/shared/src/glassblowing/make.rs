@@ -12,6 +12,7 @@ use crate::id::{Id, stand_ins};
 use crate::item::{Item, MadeAt, Quality};
 use crate::item_form::{ItemOrder, try_make_item};
 use crate::material::Material;
+use crate::ware::Finish;
 
 /// The moil and trimmings, in percent of what the item keeps (Claude's
 /// first guess), all of it back as cullet.
@@ -108,7 +109,8 @@ pub fn blow(
         jewel: None,
     };
     let piece = new_work_piece(form, quality, work_piece, made_at);
-    let item = finish(&piece, &draft, quality, wearer, new_id(), made_at, new_id)?;
+    let mut item = finish(&piece, &draft, quality, wearer, new_id(), made_at, new_id)?;
+    item.set_finish(Finish::Glass(colour));
     let moil = taken.saturating_sub(item.own_weight());
     let glass = blowing.glass.quality.unwrap_or(Quality::Common);
     let cullet =

@@ -8,6 +8,7 @@ use crate::item::Item;
 use crate::item_form::ItemForm;
 use crate::material::Material;
 use crate::potion::Liquid;
+use crate::ware::Finish;
 
 /// A vessel (`ItemKind::Vessel`): which one, the one liquid in it by the
 /// millilitre, and whether it is sealed (only a wine bottle can be).
@@ -28,6 +29,10 @@ pub struct VesselForm {
     /// pottery plan PR 1): none for the usual one and older saves.
     #[serde(default)]
     pub material: Option<Material>,
+    /// Its glass's colour or glaze, when made with one (glass and pottery
+    /// plan PR 5). None in older saves.
+    #[serde(default)]
+    pub finish: Option<Finish>,
 }
 
 impl VesselForm {
@@ -40,6 +45,7 @@ impl VesselForm {
             sealed: false,
             glass: GlassTime::default(),
             material: None,
+            finish: None,
         }
     }
 

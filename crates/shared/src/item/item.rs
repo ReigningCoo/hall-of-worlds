@@ -134,6 +134,10 @@ impl Item {
     fn plain_name(&self) -> String {
         let plain = match &self.form {
             // "Stoneware Bowl" (`shared::ware`).
+            // Kept for a finish alone on its usual material: "Retort".
+            Some(ItemForm::Ware(ware)) if Some(ware.material) == self.kind.usual_material() => {
+                self.kind.def().name.to_owned()
+            }
             Some(ItemForm::Ware(ware)) => {
                 format!("{} {}", ware.material.name(), self.kind.def().name)
             }

@@ -9,9 +9,11 @@
 //! every craft: any material of the categories a kind may be made in
 //! (Woodwork's wooden bowls, Smithing's pewter, Pottery's stoneware).
 
+mod finish;
 mod form;
 mod kinds;
 
+pub use finish::Finish;
 pub use form::{WareForm, ware_to};
 pub use kinds::{materials_in, vessel_materials};
 

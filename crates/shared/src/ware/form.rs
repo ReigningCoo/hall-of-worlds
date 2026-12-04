@@ -7,11 +7,17 @@ use crate::item::{Item, ItemKind};
 use crate::item_form::{Field, ItemForm, Refused};
 use crate::material::Material;
 
+use super::Finish;
+
 /// A ware (`ItemKind::usual_material`) of another material than its usual
 /// one: "Earthenware Bowl", "Copper Alembic".
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct WareForm {
     pub material: Material,
+    /// Its glass's colour or glaze, when made with one (glass and pottery
+    /// plan PR 5): kept even on its usual material. None in older saves.
+    #[serde(default)]
+    pub finish: Option<Finish>,
 }
 
 /// The form a new `kind` of ware gets when `asked` for a material: none for
@@ -21,7 +27,10 @@ pub fn ware_to(kind: ItemKind, asked: Option<Material>) -> Result<Option<WareFor
     match asked {
         None => Ok(None),
         Some(material) if Some(material) == kind.usual_material() => Ok(None),
-        Some(material) if kind.ware_takes(material) => Ok(Some(WareForm { material })),
+        Some(material) if kind.ware_takes(material) => Ok(Some(WareForm {
+            material,
+            finish: None,
+        })),
         Some(_) => Err(Refused(Field::Material)),
     }
 }

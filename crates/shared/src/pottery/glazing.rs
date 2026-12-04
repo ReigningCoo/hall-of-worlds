@@ -4,6 +4,8 @@
 //! too, as it needs a stoneware kiln's heat. How much each takes for a pot
 //! of a weight.
 
+use serde::{Deserialize, Serialize};
+
 use crate::alchemy::SALT_GRAMS;
 use crate::campfire::ASH_GRAMS;
 use crate::clay::Glaze;
@@ -12,7 +14,7 @@ use crate::item::{Item, ItemKind};
 use crate::material::Material;
 
 /// One glaze as fired.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Glazing {
     /// Lead glaze: amber, or green with a Copper Oxide.
     Lead { green: bool },
