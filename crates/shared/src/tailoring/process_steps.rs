@@ -67,9 +67,10 @@ fn less(grams: u32, percent: u32) -> u32 {
     grams * (100 - percent) / 100
 }
 
-/// Thread's grade by Spinning, the fibre and how it was readied, a bench
-/// a step better (Claude's first guess at the sums).
-pub fn spun_grade(root: u32, fibre: Option<Fibre>, prep: Prep, bench: bool) -> Grade {
+/// Thread's grade by Spinning, the fibre and how it was readied, a
+/// Spinning Wheel a step better (owner's: finer than a Spindle; Claude's
+/// first guess at the sums).
+pub fn spun_grade(root: u32, fibre: Option<Fibre>, prep: Prep, wheel: bool) -> Grade {
     let ease = match fibre.map(Fibre::spins) {
         Some(Ease::Hard) => -1,
         Some(Ease::Fair) | None => 0,
@@ -81,7 +82,7 @@ pub fn spun_grade(root: u32, fibre: Option<Fibre>, prep: Prep, bench: bool) -> G
         Prep::Carded => 0,
         Prep::Tow => return Grade::Coarse,
     };
-    match root as i32 + ease + prep_bonus + i32::from(bench) {
+    match root as i32 + ease + prep_bonus + i32::from(wheel) {
         score if score >= 4 => Grade::Fine,
         score if score >= 2 => Grade::Medium,
         _ => Grade::Coarse,
@@ -143,7 +144,7 @@ pub(super) fn run(
             }
             (Tool::Spindle, Stage::Fibre { prep: Some(prep) }) => {
                 let root = sub_root(skills, SPINNING);
-                textile.grade = Some(spun_grade(root, fibre, prep, process.bench));
+                textile.grade = Some(spun_grade(root, fibre, prep, process.wheel));
                 textile.prep = None;
                 form.stock = Stock::Thread;
                 form.source = fibre.map(|fibre| fibre.key().to_owned());

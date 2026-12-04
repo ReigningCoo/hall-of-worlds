@@ -1,5 +1,5 @@
 //! What lies on a bench: one place per kind of tool its craft takes, a
-//! Range's storage space, a hearth's fire, and a Tannery's Vat.
+//! Range's or Tailor's Table's storage space, a hearth's fire, and a Tannery's Vat.
 
 use serde::{Deserialize, Serialize};
 
@@ -8,7 +8,7 @@ use crate::campfire::Campfire;
 use crate::id::Id;
 use crate::item::{Item, ItemKind};
 
-/// How many things a Range's storage space holds (each a stack as put),
+/// How many things a Range's or Tailor's Table's storage space holds (each a stack as put),
 /// Claude's first guess.
 pub const STORAGE_PLACES: usize = 8;
 
@@ -19,7 +19,7 @@ pub const STORAGE_PLACES: usize = 8;
 pub struct BenchTools {
     pub craft: Craft,
     tools: Vec<Item>,
-    /// A Range's storage, in the order put (`STORAGE_PLACES` at most).
+    /// A Range's or Tailor's Table's storage, in the order put (`STORAGE_PLACES` at most).
     #[serde(default)]
     storage: Vec<Item>,
     /// A hearth lit by the household for good (towers', castles'), needing
@@ -93,8 +93,9 @@ impl BenchTools {
     }
 
     /// Puts `item` in its kind's place, giving back the tool that was there
-    /// (a swap); food (a Dish or intermediate) goes in a Range's storage
-    /// while there is room. Anything else is refused: a kind the craft
+    /// (a swap); food (a Dish or intermediate) goes in a Range's storage,
+    /// cloth, thread and work pieces in a Tailor's Table's, while there is
+    /// room. Anything else is refused: a kind the craft
     /// doesn't take (or, on a Workbench, an item of its kind that isn't the
     /// tool: `Craft::takes_item`), more than one tool at once, or a full
     /// storage.
@@ -118,10 +119,11 @@ impl BenchTools {
         Ok(old)
     }
 
-    /// Puts food into the storage space, if it has one with room.
+    /// Puts something its storage takes (`Craft::stores`: a Range's food, a
+    /// Tailor's Table's cloth, thread and work pieces) into it, if there is
+    /// room.
     fn store(&mut self, item: Item) -> Result<(), NotTaken> {
-        let food = matches!(item.kind, ItemKind::Dish | ItemKind::Intermediate);
-        if !food || !self.craft.has_storage() || self.storage.len() >= STORAGE_PLACES {
+        if !self.craft.stores(item.kind) || self.storage.len() >= STORAGE_PLACES {
             return Err(NotTaken);
         }
         self.storage.push(item);

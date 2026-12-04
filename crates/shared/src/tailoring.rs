@@ -36,7 +36,7 @@ pub use process_steps::{
     CARD_WASTE, FELT_WASTE, FULL_WASTE, PLY_WASTE, SPIN_WASTE, TOW_PERCENT, WEAVE_WASTE, spun_grade,
 };
 pub use product::{OTHERS, Product, padding_layers};
-pub use run::{TAILOR_PRACTICE, learn_sub_skills, run_seconds, run_ticks};
+pub use run::{TAILOR_PRACTICE, WHEEL_SPEED, learn_sub_skills, run_seconds, run_ticks};
 pub use stage::{Stage, fibre_of, textile_of};
 pub use textile::{Grade, Prep, Textile};
 pub use tool::{CARDING, CUTTING_OUT, DYEING, SEWING, SPINNING, TAILORING, Tool, WEAVING};
