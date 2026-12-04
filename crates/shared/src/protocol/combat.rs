@@ -83,6 +83,9 @@ pub enum Landed {
     /// One run of a tailoring order ended (Tailor: `target` is `None`):
     /// what came of it and how many runs are left.
     Tailor { made: Tailored, left: u32 },
+    /// One run of a jewellery order ended (Jewellery: `target` is `None`):
+    /// what came of it and how many runs are left.
+    Jewellery { made: Jewelled, left: u32 },
 }
 
 /// What one run of an Alchemy process made (`Landed::Alchemy`). The
@@ -194,6 +197,21 @@ pub enum Tailored {
         kind: crate::item::ItemKind,
         count: u32,
         grams: Option<u32>,
+        quality: Quality,
+    },
+}
+
+/// What one run of a jewellery order made (`Landed::Jewellery`). A failure
+/// uses up the metal, blanks, abrasive and rough gem, never the gems to set.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Jewelled {
+    /// The chance roll failed.
+    Failed,
+    /// It made this many things, the first of this kind, at this quality: a
+    /// blank or two, a ring or necklace, a cut stone, or a piece reset.
+    Made {
+        kind: crate::item::ItemKind,
+        count: u32,
         quality: Quality,
     },
 }

@@ -130,6 +130,9 @@ pub(super) fn start_ability(
     {
         return (false, 0);
     }
+    if let Some(started) = crafts::start_craft(ability, client, world) {
+        return started;
+    }
     match ability {
         Ability::Magic => return super::cast::start_cast(client, world, target),
         Ability::Kick => return super::kick::start_kick(client, world, target),
@@ -140,12 +143,6 @@ pub(super) fn start_ability(
         Ability::CollectWater => return super::collect_water::start_collect(client, world),
         Ability::PressOil => return super::press_oil::choose_press(client, world, target),
         Ability::PressJuice => return super::press_juice::choose_juice(client, world, target),
-        Ability::Alchemy => return super::alchemy::start_alchemy(client, world),
-        Ability::Cook => return super::cook::start_cook(client, world),
-        Ability::Woodwork => return super::woodwork::start_woodwork(client, world),
-        Ability::Smith => return super::smith::start_smith(client, world),
-        Ability::Leatherwork => return super::leatherwork::start_leatherwork(client, world),
-        Ability::Tailor => return super::tailor::start_tailor(client, world),
         Ability::Ferment => return super::ferment::start_ferment(client, world),
         Ability::FellTree => return fell_tree::start_fell(client, world),
         Ability::CutKindling => return super::cut_kindling::start_cut(client, world, target),
@@ -194,6 +191,9 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         return true;
     };
     client.fight.pending = None;
+    if let Some(stayed) = crafts::land_craft(&pending.act, client, world) {
+        return stayed;
+    }
     let swing = match pending.act {
         Act::Strike(swing) => swing,
         Act::Cast => return super::cast::land_cast(client, world),
@@ -204,17 +204,13 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         Act::CollectWater => return super::collect_water::land_collect(client, world),
         Act::PressOil => return super::press_oil::land_press(client, world),
         Act::PressJuice => return super::press_juice::land_juice(client, world),
-        Act::Alchemy => return super::alchemy::land_alchemy(client, world),
-        Act::Cook => return super::cook::land_cook(client, world),
-        Act::Woodwork => return super::woodwork::land_woodwork(client, world),
-        Act::Smith => return super::smith::land_smith(client, world),
-        Act::Leatherwork => return super::leatherwork::land_leatherwork(client, world),
-        Act::Tailor => return super::tailor::land_tailor(client, world),
         Act::Ferment => return super::ferment::land_ferment(client, world),
         Act::FellTree { at, ticks } => return fell_tree::land_fell(client, world, at, ticks),
         Act::CutKindling(log) => return super::cut_kindling::land_cut(client, world, log),
         Act::MakeCampfire(at) => return super::campfire::land_fire(client, world, at),
         Act::Shield(shield) => return crate::ground::land_shield(client, world, shield),
+        // Landed by `crafts.rs` above.
+        _ => return true,
     };
     client.fight.attacks += 1;
     let target = pending.target;
@@ -287,6 +283,7 @@ pub(super) fn cancel_ability(client: &mut Client, world: &ServerWorld) -> bool {
 
 mod coat;
 mod coated;
+mod crafts;
 mod draw_weapon;
 mod ensnare;
 mod mob_blows;
@@ -342,6 +339,8 @@ mod grudge_tests;
 mod heal_tests;
 #[cfg(test)]
 mod hearth_fire_tests;
+#[cfg(test)]
+mod jewellery_tests;
 #[cfg(test)]
 mod kick_tests;
 #[cfg(test)]

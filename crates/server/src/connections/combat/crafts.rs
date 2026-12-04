@@ -1,0 +1,43 @@
+//! The crafts' abilities started and landed (`start_ability`,
+//! `land_ability`): Alchemy, Cook, Woodwork, Smith, Leatherwork, Tailor
+//! and Jewellery, each run from the order its client kept.
+
+use shared::ability::Ability;
+
+use crate::ServerWorld;
+use crate::combat::Act;
+use crate::connections::{Client, alchemy, cook, jewellery, leatherwork, smith, tailor, woodwork};
+
+/// A craft's ability started: whether the client is still there, and what
+/// it cost; `None` for any other ability.
+pub(super) fn start_craft(
+    ability: Ability,
+    client: &mut Client,
+    world: &mut ServerWorld,
+) -> Option<(bool, u32)> {
+    Some(match ability {
+        Ability::Alchemy => alchemy::start_alchemy(client, world),
+        Ability::Cook => cook::start_cook(client, world),
+        Ability::Woodwork => woodwork::start_woodwork(client, world),
+        Ability::Smith => smith::start_smith(client, world),
+        Ability::Leatherwork => leatherwork::start_leatherwork(client, world),
+        Ability::Tailor => tailor::start_tailor(client, world),
+        Ability::Jewellery => jewellery::start_jewellery(client, world),
+        _ => return None,
+    })
+}
+
+/// A craft's run landed: `false` if the client has gone; `None` for any
+/// other act.
+pub(super) fn land_craft(act: &Act, client: &mut Client, world: &mut ServerWorld) -> Option<bool> {
+    Some(match act {
+        Act::Alchemy => alchemy::land_alchemy(client, world),
+        Act::Cook => cook::land_cook(client, world),
+        Act::Woodwork => woodwork::land_woodwork(client, world),
+        Act::Smith => smith::land_smith(client, world),
+        Act::Leatherwork => leatherwork::land_leatherwork(client, world),
+        Act::Tailor => tailor::land_tailor(client, world),
+        Act::Jewellery => jewellery::land_jewellery(client, world),
+        _ => return None,
+    })
+}

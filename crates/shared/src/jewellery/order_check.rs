@@ -1,0 +1,172 @@
+//! An order checked against what is carried and where (jewellery plan PR
+//! 3): both sides use it, the server before each run and when it lands.
+//! The rules themselves are `JewelWork::check`, `uses` and `plan_jewellery`.
+
+use super::{
+    JewelJob, JewelRefused, JewelStep, JewelUses, JewelWork, JewelleryOrder, Jewelshop,
+    plan_jewellery, uses,
+};
+use crate::craft::{Draft, Planned, Quench};
+use crate::id::Id;
+use crate::item::{Inventory, Item};
+use crate::skill::Skills;
+
+/// Why an order can't be run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum JewelOrderRefused {
+    /// A step's tool is nowhere to hand.
+    NoTool(super::Tool),
+    /// Something named isn't carried, or is named twice.
+    NotCarried,
+    /// The abrasive is neither carried nor in the Lapidary Wheel's storage.
+    NoAbrasive,
+    /// The potion isn't a bottle of a potion.
+    Potion,
+    Work(JewelRefused),
+}
+
+/// One run of an order checked, owning what `JewelWork` borrows.
+#[derive(Clone, Debug)]
+pub struct JewelChecked {
+    pub draft: Option<Draft>,
+    pub steps: Vec<JewelStep>,
+    /// The pieces in each row, the gems and the abrasive, as they are now.
+    pub top: Option<Item>,
+    pub bottom: Option<Item>,
+    pub gems: Vec<Item>,
+    pub abrasive: Option<Item>,
+    /// Whether the abrasive lies in the Lapidary Wheel's storage.
+    pub abrasive_stored: bool,
+    pub cut: Option<crate::item_form::Cut>,
+    /// The potion and the bottle it comes from.
+    pub potion: Option<(Quench, Id)>,
+    pub shop_heat: super::Heat,
+    pub bench: bool,
+    pub lapidary: bool,
+    pub job: JewelJob,
+    /// What it takes, for a stand-in work piece (the weight is the same
+    /// for the server's: `uses` again with the real id when it lands).
+    pub uses: JewelUses,
+    pub planned: Planned,
+}
+
+impl JewelChecked {
+    /// The work, for the rules.
+    pub fn with_work<R>(&self, f: impl FnOnce(&JewelWork) -> R) -> R {
+        let gems: Vec<&Item> = self.gems.iter().collect();
+        f(&JewelWork {
+            draft: self.draft.as_ref(),
+            steps: &self.steps,
+            top: self.top.as_ref(),
+            bottom: self.bottom.as_ref(),
+            gems: &gems,
+            abrasive: self.abrasive.as_ref(),
+            cut: self.cut,
+            potion: self.potion.as_ref().map(|(quench, _)| quench.clone()),
+            heat: self.shop_heat,
+            bench: self.bench,
+            lapidary: self.lapidary,
+        })
+    }
+
+    /// Whether a chain is linked (`run_seconds`' `chain`).
+    pub fn links_chain(&self) -> bool {
+        use super::{Blank, Lane};
+        matches!(
+            self.job,
+            JewelJob::Make {
+                top: Lane::Cast(Blank::Chain) | Lane::Blank(Blank::Chain),
+                ..
+            }
+        )
+    }
+
+    /// How slowly a gem is cut, if one is.
+    pub fn cutting(&self) -> Option<super::Cutting> {
+        match self.job {
+            JewelJob::Cut { cutting, .. } => Some(cutting),
+            _ => None,
+        }
+    }
+}
+
+impl Inventory {
+    /// A carried piece named, if any.
+    fn jewel_piece(&self, id: Option<Id>) -> Result<Option<Item>, JewelOrderRefused> {
+        id.map(|id| self.carried_piece(id).cloned())
+            .map(|piece| piece.ok_or(JewelOrderRefused::NotCarried))
+            .transpose()
+    }
+
+    /// Checks one run of `order` at `shop` for a jeweller with `skills`.
+    pub fn check_jewellery(
+        &self,
+        order: &JewelleryOrder,
+        shop: &Jewelshop,
+        skills: &Skills,
+    ) -> Result<JewelChecked, JewelOrderRefused> {
+        let named = order.named();
+        if (named.iter().enumerate()).any(|(at, id)| named[..at].contains(id)) {
+            return Err(JewelOrderRefused::NotCarried);
+        }
+        let mut steps = Vec::new();
+        for &(tool, row) in &order.steps {
+            let step = self.jewel_tool(tool, row, shop);
+            steps.push(step.ok_or(JewelOrderRefused::NoTool(tool))?);
+        }
+        let potion = match self.jewel_piece(order.potion)? {
+            None => None,
+            Some(bottle) => match Quench::of(&bottle) {
+                Some(quench @ Quench::Potion(_)) => Some((quench, bottle.id)),
+                _ => return Err(JewelOrderRefused::Potion),
+            },
+        };
+        let (abrasive, abrasive_stored) = match order.abrasive {
+            None => (None, false),
+            Some(id) => match self.carried_piece(id) {
+                Some(piece) => (Some(piece.clone()), false),
+                None => match shop.storage.iter().find(|item| item.id == id) {
+                    Some(stored) => (Some(stored.clone()), true),
+                    None => return Err(JewelOrderRefused::NoAbrasive),
+                },
+            },
+        };
+        let gems = (order.gems.iter())
+            .map(|&id| self.carried_piece(id).cloned())
+            .collect::<Option<Vec<Item>>>()
+            .ok_or(JewelOrderRefused::NotCarried)?;
+        let mut checked = JewelChecked {
+            draft: order.draft,
+            steps,
+            top: self.jewel_piece(order.top)?,
+            bottom: self.jewel_piece(order.bottom)?,
+            gems,
+            abrasive,
+            abrasive_stored,
+            cut: order.cut,
+            potion,
+            shop_heat: shop.heat,
+            bench: shop.at_bench(),
+            lapidary: shop.lapidary,
+            job: JewelJob::Reset,
+            uses: JewelUses::default(),
+            planned: Planned {
+                chance: 0,
+                history: Default::default(),
+                quality: crate::item::Quality::Common,
+            },
+        };
+        let (job, used, planned) = checked
+            .with_work(|work| {
+                let job = work.check()?;
+                let used = uses(work, &job, Id::stand_in(0))?;
+                let planned = plan_jewellery(work, &job, skills);
+                Ok((job, used, planned))
+            })
+            .map_err(JewelOrderRefused::Work)?;
+        checked.job = job;
+        checked.uses = used;
+        checked.planned = planned;
+        Ok(checked)
+    }
+}

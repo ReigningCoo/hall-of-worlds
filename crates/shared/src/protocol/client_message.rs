@@ -72,8 +72,7 @@ pub enum ClientMessage {
     /// Locks a networked server down (only accounts with Server Options may play; the others are sent
     /// away) or opens it again, answered with `Lockdown` to everyone who may change it, if they may.
     SetLockdown(bool),
-    /// Moves something the character carries to this place in this grid, turned
-    /// this way, answered with `Inventory`, whether or not it could go.
+    /// Moves something carried to this place in this grid, turned this way: `Inventory`, moved or not.
     MoveItem {
         item: Id,
         to: Holder,
@@ -105,8 +104,7 @@ pub enum ClientMessage {
         count: u32,
         then: Box<ClientMessage>,
     },
-    /// Throws something the character carries in their bin, with all in it,
-    /// destroying what was there, answered with `Inventory`.
+    /// Throws something carried in the bin with all in it, destroying what was there: `Inventory`.
     BinItem { item: Id },
     /// Gives something carried to a mob near enough and in sight, which remembers it,
     /// answered with `Inventory`, whether or not it could be done.
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     Leatherwork(crate::leatherwork::LeatherworkOrder),
     /// Runs a tailoring order `count` times, as `UseAbility(Tailor)` (`Landed::Tailor`).
     Tailor(crate::tailoring::TailoringOrder),
+    /// Runs a jewellery order `count` times, as `UseAbility(Jewellery)` (`Landed::Jewellery`).
+    Jewellery(crate::jewellery::JewelleryOrder),
 }
