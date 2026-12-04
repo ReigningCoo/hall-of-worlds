@@ -80,6 +80,7 @@ pub fn shaped(
         stage: 1,
         construction: draft.request.construction,
         pattern: None,
+        jewel: None,
     };
     new_work_piece(form, quality, id, made_at)
 }

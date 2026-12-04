@@ -1,6 +1,6 @@
 # Jewellery: plan
 
-The owner's plan for Jewellery (agreed 2026-12-01, every recommendation accepted), child 6 of the Crafting plan, built on the Crafting foundations (`shared::stock`, `shared::craft`'s blanks, drafts, options by tool step and the potion quench; the drafts tab in `craft_panel`) and Smithing's Crucible and Draw Plate. Research: `research-jewellery.md`. Built so far: PR 1 (`shared: jewellery`, `crafting_bench`'s Jeweller's Bench and Lapidary Wheel, the tool items, Cabochon, gems' hardness, abrasives).
+The owner's plan for Jewellery (agreed 2026-12-01, every recommendation accepted), child 6 of the Crafting plan, built on the Crafting foundations (`shared::stock`, `shared::craft`'s blanks, drafts, options by tool step and the potion quench; the drafts tab in `craft_panel`) and Smithing's Crucible and Draw Plate. Research: `research-jewellery.md`. Built so far: PR 1 (`shared: jewellery`, `crafting_bench`'s Jeweller's Bench and Lapidary Wheel, the tool items, Cabochon, gems' hardness, abrasives) and PR 2 (the rules in `shared: jewellery`; rings' and necklaces' own options in `RollRequest`).
 
 ## Owner's decisions
 
@@ -20,7 +20,7 @@ The owner's plan for Jewellery (agreed 2026-12-01, every recommendation accepted
 ## PRs
 
 1. Data (built): the tool items, the skill branch and learning, Cabochon, gems' hardness, abrasives, the two benches with placement, starting tools and virtual town benches, ring metals, shops, values.
-2. Rules (`shared::jewellery`): steps, the option table, blanks, gem cutting by hardness, setting and unsetting, heat, finishing from a draft on `shared::craft`.
+2. Rules (`shared::jewellery`, built): steps, the option table, blanks, gem cutting by hardness, setting and unsetting, heat, finishing from a draft on `shared::craft`.
 3. Server: the Jewellery ability, orders checked, runs, practice, bench heat, learning Gem Cutting at a Lapidary Wheel.
 4. Client: the Jewellery panel on `craft_panel` (two rows, joins, the Designs tab), previews.
 5. Pictures and models (tools, blanks, benches) and the wiki (`docs/jewellery.md` gains Making). PRs 2 to 4 go in order; 5 any time after 1.
@@ -33,3 +33,11 @@ The owner's plan for Jewellery (agreed 2026-12-01, every recommendation accepted
 - `item_form::Cut::Cabochon` (last in the enum; favoured for soft stones and emeralds, drawn as a smooth dome); `material::Material::hardness`.
 - `stock::Stock::Abrasive` of the new minerals Emery and Diamond Dust (`Category::Mineral`), sold by gem cutters with gems, half of them rough.
 - Rings asked for a metal (drafts, Give Item) may be any jewellery metal, as necklaces'.
+
+## Built in PR 2
+
+- Steps in two rows with one join (`JewelStep`, `Row`): the top row a ring's band, a necklace's strand, a rough gem or a ring or necklace to reset; the bottom a necklace's ornament; the join (Blowpipe, or Pliers for a jump ring) only when finishing an ornament onto a strand, finishing's tools (Pliers, Blowpipe, Graver, Burnisher) after it.
+- Blanks (`Blank`: Ring Blank, Chain, Torc Blank, Mount, Charm) as work pieces (`craft::WorkForm::jewel`), cast from an ingot with the Crucible first and each blank's own tools; a making stopping short of the Burnisher gives each row's blank, one ending with it finishes the ring or necklace.
+- Rings' and necklaces' own options became `RollRequest` fields (profile, band width, surface; strand, ornament, length, thickness, chain links, torc ends), as footwear's did for Leatherwork, so designs can ask them; `OPTIONS` and `request_for` give each to its tool (Claude's reading where the plan's table depends on a value or the strand: hammered, twisted and engraved bands by their own tools, a chain's length by the Pliers, a torc's by the Hammer).
+- Gems: cutting by hardness at a Lapidary Wheel, the gems given set in the finished piece's settings (made round them), and the Burnisher alone taking every gem out and setting those given.
+- Left for PR 3: the server's order, practice, learning Gem Cutting at a Lapidary Wheel; for PR 4 the Designs tab's dropdowns for the new options (`client: craft_panel`'s `option_value.rs`).

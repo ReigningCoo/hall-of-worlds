@@ -5,6 +5,7 @@ use crate::item_form::gem::GemAsk;
 use crate::item_form::gem::fine_weight;
 use crate::item_form::necklace_ask::necklace_metals;
 use crate::item_form::request::{Field, Refused, RollRequest, keep_only};
+use crate::item_form::ring::{BandWidth, Pattern, Profile};
 use crate::item_form::ring_roll::{RING_METALS, setting_counts};
 use crate::material::Material;
 
@@ -14,6 +15,11 @@ pub(super) struct RingAsk {
     pub(super) metal: Option<Material>,
     pub(super) settings: Option<u8>,
     pub(super) gem: GemAsk,
+    /// The band's own options (jewellery plan PR 2), which every metal and
+    /// count of settings may have.
+    pub(super) profile: Option<Profile>,
+    pub(super) width: Option<BandWidth>,
+    pub(super) surface: Option<Pattern>,
 }
 
 impl RingAsk {
@@ -22,6 +28,9 @@ impl RingAsk {
             metal: request.material,
             settings: request.settings,
             gem: GemAsk::of(request),
+            profile: request.profile,
+            width: request.band_width,
+            surface: request.surface,
         }
     }
 

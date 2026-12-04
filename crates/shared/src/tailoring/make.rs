@@ -170,6 +170,7 @@ pub fn make(
         stage: 1,
         construction: draft.request.construction,
         pattern: None,
+        jewel: None,
     };
     let piece = new_work_piece(form, quality, work_piece, made_at);
     let mut item = finish(&piece, &draft, quality, wearer, new_id(), made_at, new_id)?;

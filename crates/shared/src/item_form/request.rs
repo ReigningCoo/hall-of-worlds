@@ -7,8 +7,10 @@ use crate::armour::torso::{Links, PlateSize, Rings, ScaleShape, Weave};
 use crate::armour::{Construction, Dye, Finish, Style};
 use crate::cask::CaskSize;
 use crate::footwear::{Build, Decoration, Fastening, Heel, Height, Toe};
-use crate::item::ItemKind;
-use crate::item_form::{Cut, Limits};
+use crate::item_form::{
+    BandWidth, Cut, Limits, Link, NecklaceLength, OrnamentKind, Pattern, Profile, StrandKind,
+    Thickness, TorcEnd,
+};
 use crate::material::Material;
 use crate::potion::LiquidKind;
 use crate::ranged::AmmoMake;
@@ -90,6 +92,28 @@ pub struct RollRequest {
     pub fastening: Option<Fastening>,
     #[serde(default)]
     pub decoration: Option<Decoration>,
+    /// A ring's band: its profile, width and surface (jewellery plan PR 2:
+    /// the Jeweller's Hammer's, and the Pliers' or Graver's surface).
+    #[serde(default)]
+    pub profile: Option<Profile>,
+    #[serde(default)]
+    pub band_width: Option<BandWidth>,
+    #[serde(default)]
+    pub surface: Option<Pattern>,
+    /// A necklace's strand, ornament and length, a chain's thickness and
+    /// links, a torc's ends (jewellery plan PR 2).
+    #[serde(default)]
+    pub strand: Option<StrandKind>,
+    #[serde(default)]
+    pub ornament: Option<OrnamentKind>,
+    #[serde(default)]
+    pub length: Option<NecklaceLength>,
+    #[serde(default)]
+    pub thickness: Option<Thickness>,
+    #[serde(default)]
+    pub chain_link: Option<Link>,
+    #[serde(default)]
+    pub torc_ends: Option<TorcEnd>,
 }
 
 /// One of the options in a `RollRequest`.
@@ -124,6 +148,15 @@ pub enum Field {
     Heel,
     Fastening,
     Decoration,
+    Profile,
+    BandWidth,
+    Surface,
+    Strand,
+    Ornament,
+    Length,
+    Thickness,
+    ChainLink,
+    TorcEnds,
 }
 
 /// A request that can't be met, naming the option that couldn't be: one the kind
@@ -162,90 +195,16 @@ impl RollRequest {
         heel: None,
         fastening: None,
         decoration: None,
+        profile: None,
+        band_width: None,
+        surface: None,
+        strand: None,
+        ornament: None,
+        length: None,
+        thickness: None,
+        chain_link: None,
+        torc_ends: None,
     };
-
-    /// The options it asks for.
-    pub fn asked(&self) -> Vec<Field> {
-        let asked = [
-            (Field::Style, self.style.is_some()),
-            (Field::Construction, self.construction.is_some()),
-            (Field::Material, self.material.is_some()),
-            (Field::Finish, self.finish.is_some()),
-            (Field::Dye, self.dye.is_some()),
-            (Field::GemMaterial, self.gem_material.is_some()),
-            (Field::GemCut, self.gem_cut.is_some()),
-            (Field::Settings, self.settings.is_some()),
-            (Field::Limits, self.limits.is_some()),
-            (Field::Liquid, self.liquid.is_some()),
-            (Field::Effects, self.effects.is_some()),
-            (Field::CaskSize, self.cask_size.is_some()),
-            (Field::Vessel, self.vessel.is_some()),
-            (Field::Ammo, self.ammo.is_some()),
-            (Field::Furniture, self.furniture.is_some()),
-            (Field::FurnitureSize, self.furniture_size.is_some()),
-            (Field::Part, self.part.is_some()),
-            (Field::Links, self.links.is_some()),
-            (Field::Weave, self.weave.is_some()),
-            (Field::Rings, self.rings.is_some()),
-            (Field::Sleeves, self.sleeves.is_some()),
-            (Field::ScaleShape, self.scale_shape.is_some()),
-            (Field::PlateSize, self.plate_size.is_some()),
-            (Field::Build, self.build.is_some()),
-            (Field::Height, self.height.is_some()),
-            (Field::Toe, self.toe.is_some()),
-            (Field::Heel, self.heel.is_some()),
-            (Field::Fastening, self.fastening.is_some()),
-            (Field::Decoration, self.decoration.is_some()),
-        ];
-        asked
-            .into_iter()
-            .filter_map(|(field, asked)| asked.then_some(field))
-            .collect()
-    }
-
-    /// The same, with one option rolled as usual again.
-    pub fn without(mut self, field: Field) -> Self {
-        match field {
-            Field::Style => self.style = None,
-            Field::Construction => self.construction = None,
-            Field::Material => self.material = None,
-            Field::Finish => self.finish = None,
-            Field::Dye => self.dye = None,
-            Field::GemMaterial => self.gem_material = None,
-            Field::GemCut => self.gem_cut = None,
-            Field::Settings => self.settings = None,
-            Field::Limits => self.limits = None,
-            Field::Liquid => self.liquid = None,
-            Field::Effects => self.effects = None,
-            Field::CaskSize => self.cask_size = None,
-            Field::Vessel => self.vessel = None,
-            Field::Ammo => self.ammo = None,
-            Field::Furniture => self.furniture = None,
-            Field::FurnitureSize => self.furniture_size = None,
-            Field::Part => self.part = None,
-            Field::Links => self.links = None,
-            Field::Weave => self.weave = None,
-            Field::Rings => self.rings = None,
-            Field::Sleeves => self.sleeves = None,
-            Field::ScaleShape => self.scale_shape = None,
-            Field::PlateSize => self.plate_size = None,
-            Field::Build => self.build = None,
-            Field::Height => self.height = None,
-            Field::Toe => self.toe = None,
-            Field::Heel => self.heel = None,
-            Field::Fastening => self.fastening = None,
-            Field::Decoration => self.decoration = None,
-        }
-        self
-    }
-
-    /// The first option asked for that this kind doesn't take.
-    pub(super) fn not_for(&self, kind: ItemKind) -> Option<Field> {
-        let takes = super::fields(kind);
-        self.asked()
-            .into_iter()
-            .find(|field| !takes.contains(field))
-    }
 }
 
 /// Leaves only `wanted` its weight, if it can come up; otherwise changes nothing and

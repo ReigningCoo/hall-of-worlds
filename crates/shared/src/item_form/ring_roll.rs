@@ -3,6 +3,7 @@
 use crate::creature::Size;
 use crate::item::{Item, Quality};
 use crate::item_form::gem::roll_gem;
+use crate::item_form::request::keep_only;
 use crate::item_form::ring_ask::RingAsk;
 use crate::item_form::{BandWidth, GemForm, Mount, Pattern, Profile, RingForm, Setting};
 use crate::material::Material;
@@ -51,24 +52,9 @@ pub(super) fn roll_ring(
     new_gem: &mut impl FnMut(GemForm, Size, Quality) -> Item,
 ) -> RingForm {
     let metal = rng.pick_weighted(&ask.metals(quality));
-    let profile = rng.pick_weighted(&[
-        (Profile::Domed, 30),
-        (Profile::Flat, 30),
-        (Profile::Round, 25),
-        (Profile::Square, 10),
-        (Profile::Knife, 5),
-    ]);
-    let width = rng.pick_weighted(&[
-        (BandWidth::Thin, 30),
-        (BandWidth::Medium, 50),
-        (BandWidth::Wide, 20),
-    ]);
-    let pattern = rng.pick_weighted(&[
-        (Pattern::Plain, 60),
-        (Pattern::Hammered, 15),
-        (Pattern::Engraved, 15),
-        (Pattern::Twisted, 10),
-    ]);
+    let profile = pick(rng, PROFILES, ask.profile);
+    let width = pick(rng, WIDTHS, ask.width);
+    let pattern = pick(rng, SURFACES, ask.surface);
     let count = rng.pick_weighted(&ask.counts(metal, quality));
     let smaller: i8 = rng.pick_weighted(&[(0, 50), (1, 35), (2, 15)]);
     let setting_size = size.stepped(-smaller);
@@ -100,6 +86,38 @@ pub(super) fn roll_ring(
         pattern,
         settings,
     }
+}
+
+/// Bands' profiles, widths and surfaces, by how often.
+const PROFILES: [(Profile, u64); 5] = [
+    (Profile::Domed, 30),
+    (Profile::Flat, 30),
+    (Profile::Round, 25),
+    (Profile::Square, 10),
+    (Profile::Knife, 5),
+];
+const WIDTHS: [(BandWidth, u64); 3] = [
+    (BandWidth::Thin, 30),
+    (BandWidth::Medium, 50),
+    (BandWidth::Wide, 20),
+];
+const SURFACES: [(Pattern, u64); 4] = [
+    (Pattern::Plain, 60),
+    (Pattern::Hammered, 15),
+    (Pattern::Engraved, 15),
+    (Pattern::Twisted, 10),
+];
+
+/// One of `options` by how often, only `wanted` if asked (drawing the same
+/// numbers either way, so nothing rolled after it changes).
+pub(super) fn pick<T: Copy + PartialEq>(
+    rng: &mut Rng,
+    options: impl Into<Vec<(T, u64)>>,
+    wanted: Option<T>,
+) -> T {
+    let mut options = options.into();
+    keep_only(&mut options, wanted);
+    rng.pick_weighted(&options)
 }
 
 /// How many settings, by how often. Most rings of poor metal have none; a finer metal

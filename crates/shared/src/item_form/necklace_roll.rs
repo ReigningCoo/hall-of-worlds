@@ -8,8 +8,9 @@ use crate::item_form::necklace::{
     Charm, CordStyle, Link, Medallion, NecklaceForm, NecklaceLength, Ornament, Strand, Thickness,
     TorcEnd,
 };
-use crate::item_form::necklace_ask::{NecklaceAsk, OrnamentKind, StrandKind, fine};
-use crate::item_form::ring_roll::{roll_gem_quality, roll_gem_size};
+use crate::item_form::necklace::{OrnamentKind, StrandKind};
+use crate::item_form::necklace_ask::{NecklaceAsk, fine};
+use crate::item_form::ring_roll::{pick, roll_gem_quality, roll_gem_size};
 use crate::item_form::{GemForm, Mount, Setting};
 use crate::material::Material;
 use crate::rng::Rng;
@@ -34,18 +35,26 @@ pub(super) fn roll_necklace(
     let metal = rng.pick_weighted(&ask.metals(quality));
     let fine = fine(metal, quality);
     let strand_kind = rng.pick_weighted(&ask.strands(fine));
-    let strand = roll_strand(rng, strand_kind);
+    let strand = roll_strand(rng, strand_kind, ask);
     let length = match strand_kind {
-        StrandKind::Torc => rng.pick_weighted(&[
-            (NecklaceLength::Choker, 30),
-            (NecklaceLength::Collarbone, 70),
-        ]),
-        _ => rng.pick_weighted(&[
-            (NecklaceLength::Choker, 20),
-            (NecklaceLength::Collarbone, 35),
-            (NecklaceLength::Chest, 30),
-            (NecklaceLength::Long, 15),
-        ]),
+        StrandKind::Torc => pick(
+            rng,
+            [
+                (NecklaceLength::Choker, 30),
+                (NecklaceLength::Collarbone, 70),
+            ],
+            ask.length,
+        ),
+        _ => pick(
+            rng,
+            [
+                (NecklaceLength::Choker, 20),
+                (NecklaceLength::Collarbone, 35),
+                (NecklaceLength::Chest, 30),
+                (NecklaceLength::Long, 15),
+            ],
+            ask.length,
+        ),
     };
     let ornament_kind = rng.pick_weighted(&ask.ornaments(strand_kind, fine));
     let ornament = roll_ornament(rng, ornament_kind);
@@ -93,7 +102,7 @@ pub(super) fn roll_necklace(
     }
 }
 
-fn roll_strand(rng: &mut Rng, kind: StrandKind) -> Strand {
+fn roll_strand(rng: &mut Rng, kind: StrandKind, ask: NecklaceAsk) -> Strand {
     match kind {
         StrandKind::Cord => Strand::Cord {
             leather: rng.pick_weighted(&[
@@ -108,26 +117,38 @@ fn roll_strand(rng: &mut Rng, kind: StrandKind) -> Strand {
             ]),
         },
         StrandKind::Chain => Strand::Chain {
-            thickness: rng.pick_weighted(&[
-                (Thickness::Fine, 40),
-                (Thickness::Medium, 40),
-                (Thickness::Heavy, 20),
-            ]),
-            link: rng.pick_weighted(&[
-                (Link::Cable, 50),
-                (Link::Rope, 20),
-                (Link::Box, 15),
-                (Link::Snake, 15),
-            ]),
+            thickness: pick(
+                rng,
+                [
+                    (Thickness::Fine, 40),
+                    (Thickness::Medium, 40),
+                    (Thickness::Heavy, 20),
+                ],
+                ask.thickness,
+            ),
+            link: pick(
+                rng,
+                [
+                    (Link::Cable, 50),
+                    (Link::Rope, 20),
+                    (Link::Box, 15),
+                    (Link::Snake, 15),
+                ],
+                ask.link,
+            ),
         },
         StrandKind::Torc => Strand::Torc {
-            ends: rng.pick_weighted(&[
-                (TorcEnd::Buffer, 30),
-                (TorcEnd::Ball, 25),
-                (TorcEnd::Scroll, 20),
-                (TorcEnd::Beast, 15),
-                (TorcEnd::Plain, 10),
-            ]),
+            ends: pick(
+                rng,
+                [
+                    (TorcEnd::Buffer, 30),
+                    (TorcEnd::Ball, 25),
+                    (TorcEnd::Scroll, 20),
+                    (TorcEnd::Beast, 15),
+                    (TorcEnd::Plain, 10),
+                ],
+                ask.ends,
+            ),
         },
     }
 }

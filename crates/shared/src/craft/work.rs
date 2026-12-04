@@ -42,12 +42,20 @@ pub struct WorkForm {
     /// none.
     #[serde(default)]
     pub pattern: Option<crate::smithing::Pattern>,
+    /// The jewellery blank it is (jewellery plan PR 2): a ring blank, chain,
+    /// torc blank, mount or charm. Older saves have none.
+    #[serde(default)]
+    pub jewel: Option<crate::jewellery::Blank>,
 }
 
 impl WorkForm {
     /// "Iron Longsword Blank".
+    /// "Gold Chain", "Silver Ring Blank" for jewellery's.
     pub fn name(&self) -> String {
-        format!("{} {} Blank", self.material.name(), self.becomes.def().name)
+        match self.jewel {
+            Some(blank) => format!("{} {}", self.material.name(), blank.word()),
+            None => format!("{} {} Blank", self.material.name(), self.becomes.def().name),
+        }
     }
 
     /// The cells it takes: those of what it becomes.
@@ -72,6 +80,7 @@ pub fn dev_work_piece(material: Option<Material>) -> Result<WorkForm, Refused> {
         stage: 1,
         construction: None,
         pattern: None,
+        jewel: None,
     })
 }
 

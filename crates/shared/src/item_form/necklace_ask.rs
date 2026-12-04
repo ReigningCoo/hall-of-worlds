@@ -3,6 +3,9 @@
 
 use crate::item::Quality;
 use crate::item_form::gem::{GemAsk, fine_weight};
+use crate::item_form::necklace::{
+    Link, NecklaceLength, OrnamentKind, StrandKind, Thickness, TorcEnd,
+};
 use crate::item_form::request::{Field, Refused, RollRequest, keep_only};
 use crate::material::{Category, Material};
 
@@ -10,34 +13,25 @@ use crate::material::{Category, Material};
 /// 3, 4 or 6 round its rim, and 3, 5 or 7 stations.
 pub(super) const SETTINGS: [u8; 7] = [0, 1, 3, 4, 5, 6, 7];
 
-/// What goes round the neck, before its details are rolled.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum StrandKind {
-    Cord,
-    Chain,
-    Torc,
-}
-
-/// What hangs from it, before its details are rolled.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum OrnamentKind {
-    None,
-    Pendant,
-    Amulet,
-    Stations,
-    Charm,
-}
-
 /// A request's necklace options.
 #[derive(Clone, Copy, Default)]
 pub(super) struct NecklaceAsk {
     pub(super) metal: Option<Material>,
     pub(super) settings: Option<u8>,
     pub(super) gem: GemAsk,
+    /// Its own options (jewellery plan PR 2): a chain's thickness and links
+    /// ask for a chain, a torc's ends for a torc, a length past the
+    /// collarbone or an ornament for anything but a torc.
+    pub(super) strand: Option<StrandKind>,
+    pub(super) ornament: Option<OrnamentKind>,
+    pub(super) length: Option<NecklaceLength>,
+    pub(super) thickness: Option<Thickness>,
+    pub(super) link: Option<Link>,
+    pub(super) ends: Option<TorcEnd>,
 }
 
 /// Every metal (owner's decision), in `Material`'s order.
-pub(super) fn necklace_metals() -> impl Iterator<Item = Material> {
+pub fn necklace_metals() -> impl Iterator<Item = Material> {
     Material::ALL
         .into_iter()
         .filter(|material| material.category() == Category::Metal)
@@ -57,6 +51,12 @@ impl NecklaceAsk {
             metal: request.material,
             settings: request.settings,
             gem: GemAsk::of(request),
+            strand: request.strand,
+            ornament: request.ornament,
+            length: request.length,
+            thickness: request.thickness,
+            link: request.chain_link,
+            ends: request.torc_ends,
         }
     }
 
@@ -85,9 +85,26 @@ impl NecklaceAsk {
             (StrandKind::Torc, 15),
         ]
         .map(|(strand, weight)| {
-            let possible = self.ornaments(strand, fine).iter().any(|&(_, w)| w > 0);
+            let possible = self.strand_fits(strand)
+                && self.ornaments(strand, fine).iter().any(|&(_, w)| w > 0);
             (strand, if possible { weight } else { 0 })
         })
+    }
+
+    /// Whether a strand keeps to what is asked of it.
+    fn strand_fits(self, strand: StrandKind) -> bool {
+        let chain = self.thickness.is_some() || self.link.is_some();
+        let long = matches!(
+            self.length,
+            Some(NecklaceLength::Chest | NecklaceLength::Long)
+        );
+        let hung = self.ornament.is_some_and(|o| o != OrnamentKind::None);
+        self.strand.is_none_or(|asked| asked == strand)
+            && match strand {
+                StrandKind::Torc => !chain && !long && !hung,
+                StrandKind::Chain => self.ends.is_none(),
+                StrandKind::Cord => !chain && self.ends.is_none(),
+            }
     }
 
     /// What hangs from this strand, by how often: finer work has more gems. Only
@@ -106,7 +123,8 @@ impl NecklaceAsk {
             (OrnamentKind::Charm, charm),
         ]
         .map(|(ornament, weight)| {
-            let possible = self.counts(ornament, fine).iter().any(|&(_, w)| w > 0);
+            let asked = self.ornament.is_none_or(|asked| asked == ornament);
+            let possible = asked && self.counts(ornament, fine).iter().any(|&(_, w)| w > 0);
             (ornament, if possible { weight } else { 0 })
         })
     }
