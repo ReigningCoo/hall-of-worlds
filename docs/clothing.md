@@ -15,6 +15,8 @@ Trousers and skirts both cover your legs, so you wear one or the other; a belt g
 
 A hood covers your head and neck, and its cape hangs over your shoulders, so a shawl still goes with it, unless the shawl has a collar. A cap, headcloth or headdress takes your head, and a headcloth that hangs to your shoulders takes your neck too. A hat goes over a hood, cap or headcloth, but not over a helmet. Skullcaps are [underclothes](underclothing), so a turban, hood or hat goes over one. Scarves and ruffs go over a necklace.
 
+You can make clothes of cloth yourself by [tailoring](tailoring).
+
 Some [mushrooms and lichens](fungi) harm whoever picks or handles them. Gloves keep off those that harm by touch. A bandana or a litham keeps out spores, as a closed helm or an aventail drawn over the face does.
 
 On Hard, clothes are dropped when you die, as everything else you wear is, apart from underclothes.

@@ -19,8 +19,7 @@ use super::here::Shop;
 use super::limits::{kind_of, tip, to_hand};
 use super::spaces::{Place, SpaceIcons, in_place, places};
 use super::tools::{
-    COLUMN, FORM, StepIcons, does_id, id, locked_look, locked_why, step_look, step_name,
-    used_quality,
+    COLUMN, FORM, does_id, id, locked_look, locked_why, step_look, step_name, used_quality,
 };
 use super::words::needs_words;
 use crate::character::CharacterSheet;
@@ -67,7 +66,7 @@ type Drawing<'a> = (
     &'a Carried,
     &'a Shop,
     &'a BenchAim,
-    (&'a SpaceIcons, &'a StepIcons),
+    &'a SpaceIcons,
 );
 
 #[allow(clippy::too_many_arguments)]
@@ -75,7 +74,6 @@ pub(super) fn draw_rows(
     mut bench: ResMut<Bench>,
     (carried, sheet, shop): (Res<Carried>, Res<CharacterSheet>, Res<Shop>),
     (aim, icons, wording): (Res<BenchAim>, Res<SpaceIcons>, Res<Wording>),
-    tool_icons: Res<StepIcons>,
     top: Query<Entity, With<ToolRow>>,
     steps: Query<Entity, With<StepRow>>,
     added: Query<(), NewRow>,
@@ -100,14 +98,14 @@ pub(super) fn draw_rows(
                     let locked = locked_why(tool, &sheet.0.skills);
                     let marks = (ToolNode(tool, locked.is_some()), id("kit", tool.index()));
                     if let Some(why) = locked {
-                        let look = locked_look(tool, &why, &tool_icons, &wording.0);
+                        let look = locked_look(tool, &why, &wording.0);
                         spawn_tool(row, look, false, marks);
                         continue;
                     }
                     let quality = used_quality(tool, &carried.0, &shop.0);
                     let name = step_name(tool, quality);
                     let tip = tool_tip(&name, does_id(tool), &wording.0);
-                    let look = step_look(tool, &tool_icons, ToolEdge::of(quality), tip);
+                    let look = step_look(tool, ToolEdge::of(quality), tip);
                     spawn_tool(row, look, false, marks);
                 }
             });
@@ -117,17 +115,14 @@ pub(super) fn draw_rows(
         commands.entity(row).despawn_related::<Children>();
         commands.entity(row).with_children(|row| {
             row.spawn(row_node()).with_children(|row| {
-                draw_steps(row, (&bench, &carried, &shop, &aim, (&icons, &tool_icons)));
+                draw_steps(row, (&bench, &carried, &shop, &aim, &icons));
             });
         });
     }
 }
 
 /// The steps with their boxes (the design's first), and the end place.
-fn draw_steps(
-    row: &mut ChildSpawnerCommands,
-    (bench, carried, shop, aim, (icons, tool_icons)): Drawing,
-) {
+fn draw_steps(row: &mut ChildSpawnerCommands, (bench, carried, shop, aim, icons): Drawing) {
     let space = |row: &mut ChildSpawnerCommands, place: Place| {
         let aimed = aim.space.filter(|(on, _)| *on == place).map(|(_, ok)| ok);
         let ok = aimed.map(|ok| ok.is_ok());
@@ -183,7 +178,7 @@ fn draw_steps(
             let quality = used_quality(station.tool, &carried.0, &shop.0);
             let tip = step_name(station.tool, quality);
             let marks = (StepNode(at), id("step", at));
-            let mut look = step_look(station.tool, tool_icons, ToolEdge::of(quality), tip);
+            let mut look = step_look(station.tool, ToolEdge::of(quality), tip);
             if dragged {
                 look.icon = Handle::default();
                 look.item = None;

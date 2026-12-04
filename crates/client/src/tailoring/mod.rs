@@ -52,7 +52,6 @@ impl Plugin for TailoringPlugin {
             .init_resource::<drag::BenchDrag>()
             .init_resource::<drag::BenchAim>()
             .init_resource::<spaces::SpaceIcons>()
-            .init_resource::<tools::StepIcons>()
             .init_resource::<here::Shop>()
             .init_resource::<designs::Designs>()
             .add_message::<OpenTailoring>()
