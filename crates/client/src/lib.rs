@@ -63,6 +63,7 @@ mod spell_popup;
 mod step_pad;
 mod surface_style;
 mod system_menu;
+mod tailoring;
 mod talk;
 mod target;
 mod touch;
@@ -214,6 +215,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(woodwork::WoodworkPlugin);
             app.add_plugins(smithing::SmithingPlugin);
             app.add_plugins(leatherwork::LeatherworkPlugin);
+            app.add_plugins(tailoring::TailoringPlugin);
             app.add_plugins(crafting_bench::CraftingBenchPlugin);
             app.add_plugins(butcher::ButcherPlugin);
             app.add_plugins(lantern::LanternPlugin);
