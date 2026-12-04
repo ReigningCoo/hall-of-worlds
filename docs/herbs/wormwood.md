@@ -1,6 +1,6 @@
 ---
 title: Wormwood
-nav_order: 93
+nav_order: 96
 parent: Herbs
 grand_parent: Items
 ---

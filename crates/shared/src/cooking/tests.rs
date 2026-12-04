@@ -55,7 +55,7 @@ fn every_row_names_something_in_its_table() {
 
 #[test]
 fn the_research_is_all_there() {
-    assert_eq!(table().len(), 486);
+    assert_eq!(table().len(), 489);
     assert_eq!(table().from_source(Source::Pantry).count(), PANTRY.len());
     assert_eq!(table().from_source(Source::Meat).count(), 26);
     assert_eq!(table().from_source(Source::Part).count(), 45);

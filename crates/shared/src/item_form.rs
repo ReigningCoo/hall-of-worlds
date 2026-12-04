@@ -168,6 +168,8 @@ pub enum ItemForm {
     /// A strap or leather cord (`shared::leatherwork`): which and of what
     /// leather.
     Lace(crate::leatherwork::LaceForm),
+    /// A bought dyestuff (`shared::dyestuff`): which.
+    Dyestuff(crate::dyestuff::DyestuffForm),
 }
 
 impl ItemForm {
@@ -223,6 +225,7 @@ impl ItemForm {
             Self::Part(part) => part.name(),
             Self::Sheath(sheath) => sheath.name(),
             Self::Lace(lace) => lace.name(),
+            Self::Dyestuff(dyestuff) => dyestuff.name(),
         }
     }
 
@@ -288,7 +291,8 @@ impl ItemForm {
             | Self::Furniture(_)
             | Self::Part(_)
             | Self::Sheath(_)
-            | Self::Lace(_) => &[],
+            | Self::Lace(_)
+            | Self::Dyestuff(_) => &[],
         };
         settings.iter().filter_map(|setting| setting.gem.as_ref())
     }

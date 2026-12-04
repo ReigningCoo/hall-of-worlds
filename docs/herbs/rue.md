@@ -1,6 +1,6 @@
 ---
 title: Rue
-nav_order: 72
+nav_order: 73
 parent: Herbs
 grand_parent: Items
 ---

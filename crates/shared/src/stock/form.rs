@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use super::Stock;
 use crate::clothing::Weave;
+use crate::fibre::Fibre;
 use crate::item::{Item, Shape};
 use crate::item_form::ItemForm;
 use crate::livestock::Carcass;
@@ -19,8 +20,8 @@ pub struct StockForm {
     pub stock: Stock,
     /// The metal, tannage, fibre or wood.
     pub material: Material,
-    /// Leather's animal, by key (`livestock::Carcass::of_key`); none for the
-    /// rest.
+    /// Leather's animal, by key (`livestock::Carcass::of_key`), or raw fibre's
+    /// fibre (`fibre::Fibre::of_key`); none for the rest.
     #[serde(default)]
     pub source: Option<String>,
     /// Cloth's weave; none for the rest.
@@ -41,7 +42,7 @@ pub struct StockForm {
 impl StockForm {
     /// What it is called: "Iron Ingot", "Pattern-welded Steel Ingot", "Cow
     /// Suede", "Silk Velvet Cloth", "Wool Thread", "Oak Plank" (a Board),
-    /// "Yew Stave", "Ash Shaft".
+    /// "Yew Stave", "Ash Shaft", "Sheep's Wool" (raw fibre).
     pub fn name(&self) -> String {
         let material = self.material.name();
         match self.stock {
@@ -58,6 +59,10 @@ impl StockForm {
                 None => format!("{material} Cloth"),
             },
             Stock::Thread => format!("{material} Thread"),
+            Stock::Fibre => match self.fibre() {
+                Some(fibre) => fibre.name().to_owned(),
+                None => format!("Raw {material}"),
+            },
             Stock::Plank => {
                 let cut = self.wood.unwrap_or_default().blank;
                 format!("{material} {}", cut.word())
@@ -77,6 +82,14 @@ impl StockForm {
             first.unwrap_or_default() + letters.as_str()
         };
         (!animal.is_empty()).then(|| animal.iter().map(capital).collect::<Vec<_>>().join(" "))
+    }
+
+    /// Raw fibre's fibre, if it is raw fibre the table knows.
+    pub fn fibre(&self) -> Option<Fibre> {
+        match self.stock {
+            Stock::Fibre => Fibre::of_key(self.source.as_deref()?),
+            _ => None,
+        }
     }
 
     /// The cells it takes, by its grams.

@@ -99,7 +99,10 @@ fn give_item_makes_what_is_asked_or_refuses() {
             let form = item.stock().unwrap();
             assert_eq!((form.stock, form.material), (stock, material));
             assert_eq!(item.own_weight(), stock.usual_grams());
-            assert_eq!(form.source.is_some(), stock == Stock::Leather);
+            assert_eq!(
+                form.source.is_some(),
+                matches!(stock, Stock::Leather | Stock::Fibre)
+            );
             assert_eq!(form.weave.is_some(), stock == Stock::Cloth);
         }
     }

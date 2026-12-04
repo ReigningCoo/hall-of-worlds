@@ -71,6 +71,7 @@ fn material_of(form: &ItemForm) -> Option<Material> {
         | ItemForm::Vegetable(_)
         | ItemForm::Fungus(_)
         | ItemForm::Flour(_)
+        | ItemForm::Dyestuff(_)
         | ItemForm::Egg(_)
         | ItemForm::Food(_)
         | ItemForm::Yeast(_)

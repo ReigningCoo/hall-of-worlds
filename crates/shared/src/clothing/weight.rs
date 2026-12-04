@@ -52,6 +52,7 @@ impl ClothingForm {
             Weave::Velvet => 160,
             Weave::Brocade => 140,
             Weave::Damask => 110,
+            Weave::Twill => 115,
         };
         material * weave / 100
     }

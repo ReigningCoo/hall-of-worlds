@@ -1,6 +1,6 @@
 ---
 title: Thyme
-nav_order: 82
+nav_order: 83
 parent: Herbs
 grand_parent: Items
 ---

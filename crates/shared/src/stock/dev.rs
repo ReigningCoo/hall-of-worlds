@@ -3,6 +3,7 @@
 
 use super::{Stock, StockForm};
 use crate::clothing::Weave;
+use crate::fibre::Fibre;
 use crate::item_form::{Field, Refused};
 use crate::livestock::{Cure, Hunted, Livestock};
 use crate::material::Material;
@@ -21,7 +22,8 @@ pub fn hide_animals(material: Material) -> Vec<&'static str> {
 }
 
 /// A piece of `stock` of its usual weight, of the material asked for or one
-/// rolled from `seed`; leather's animal and cloth's weave rolled too. Refused
+/// rolled from `seed`; leather's animal, raw fibre's fibre (the commoner more
+/// often) and cloth's weave rolled too. Refused
 /// for a material it can't be.
 pub fn dev_stock(stock: Stock, asked: Option<Material>, seed: Seed) -> Result<StockForm, Refused> {
     let materials = stock.materials();
@@ -39,6 +41,13 @@ pub fn dev_stock(stock: Stock, asked: Option<Material>, seed: Seed) -> Result<St
             let at = seed.derive("stock animal").value() % animals.len().max(1) as u64;
             animals.get(at as usize).map(|key| (*key).to_owned())
         }
+        Stock::Fibre => {
+            let fibres: Vec<_> = (Fibre::of_thread(material))
+                .map(|fibre| (fibre, fibre.often()))
+                .collect();
+            let fibre = seed.derive("stock fibre").rng().pick_weighted(&fibres);
+            Some(fibre.key().to_owned())
+        }
         _ => None,
     };
     let weave = (stock == Stock::Cloth).then(|| weave_of(material, seed));
@@ -53,10 +62,13 @@ pub fn dev_stock(stock: Stock, asked: Option<Material>, seed: Seed) -> Result<St
     })
 }
 
-/// Cloth's weave: mostly plain; velvet of silk or wool, brocade and damask of
-/// silk, as clothes have them (`clothing::cloth`).
+/// Cloth's weave: mostly plain; twill of any woven fibre; velvet of silk or
+/// wool, brocade and damask of silk, as clothes have them (`clothing::cloth`).
 fn weave_of(material: Material, seed: Seed) -> Weave {
     let mut weaves = vec![(Weave::Plain, 85)];
+    if material != Material::Felt {
+        weaves.push((Weave::Twill, 10));
+    }
     if matches!(material, Material::Silk | Material::Wool) {
         weaves.push((Weave::Velvet, 5));
     }

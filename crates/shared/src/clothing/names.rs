@@ -46,9 +46,10 @@ impl ClothingForm {
 
     /// The word for its cloth, when it is worth saying: a weave always, and a material
     /// other than its garment's usual one, unless its name says so already (a jerkin is
-    /// leather, lederhosen too, a grass skirt grass, tartan is wool).
+    /// leather, lederhosen too, a grass skirt grass, tartan is wool twill).
     fn cloth_word(&self) -> Option<&'static str> {
-        if let Some(weave) = self.weave.name() {
+        let tartan = self.pattern == Pattern::Tartan;
+        if let Some(weave) = self.weave.name().filter(|_| !tartan) {
             return Some(weave);
         }
         let usual = match &self.garment {
@@ -71,7 +72,7 @@ impl ClothingForm {
             Garment::Shawl(_) => self.specific_name() == "Rebozo",
             _ => false,
         };
-        let tartan = self.pattern == Pattern::Tartan && self.material == Material::Wool;
+        let tartan = tartan && self.material == Material::Wool;
         (!(usual || in_name || tartan)).then(|| self.material.name())
     }
 }

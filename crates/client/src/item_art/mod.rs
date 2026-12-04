@@ -15,6 +15,7 @@ mod colours;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
 mod dish;
+mod dye;
 mod egg;
 mod flour;
 mod flying;

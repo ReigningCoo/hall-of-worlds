@@ -20,6 +20,9 @@ const ASH_PER_KG: u64 = 200;
 /// alum mined and boiled down, so dearer.
 const TANBARK_PER_KG: u64 = 1_000;
 const ALUM_PER_KG: u64 = 20_000;
+/// Alunite dug and broken (tailoring plan PR 1): cheaper than the alum boiled
+/// from it.
+const ALUM_STONE_PER_KG: u64 = 2_000;
 /// River stones picked up for a sling, and fired clay shot and pellets.
 const STONE_PER_KG: u64 = 200;
 const CLAY_PER_KG: u64 = 2_000;
@@ -62,6 +65,16 @@ pub(super) fn of(item: &Item) -> Option<u64> {
         (ItemKind::Ash, _) => (item.own_weight(), ASH_PER_KG),
         (ItemKind::Tanbark, _) => (item.own_weight(), TANBARK_PER_KG),
         (ItemKind::Alum, _) => (item.own_weight(), ALUM_PER_KG),
+        // Tailoring's raw goods (tailoring plan PR 1): fibre by its own price
+        // (`fibre::Fibre::per_kg`), dyestuffs by theirs.
+        (ItemKind::AlumStone, _) => (item.own_weight(), ALUM_STONE_PER_KG),
+        (ItemKind::Dyestuff, Some(ItemForm::Dyestuff(form))) => {
+            (form.grams(), form.dyestuff.per_kg())
+        }
+        (ItemKind::Fibre, Some(ItemForm::Stock(form))) => (
+            form.grams,
+            form.fibre().map_or(UNKNOWN_PER_KG, |fibre| fibre.per_kg()),
+        ),
         // Stones and clay are gathered, worth their weight; the rest is made.
         (_, Some(ItemForm::Ammo(form))) => match form.make.ammo {
             crate::ranged::Ammo::SlingStone => (form.grams(), STONE_PER_KG),

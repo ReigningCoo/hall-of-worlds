@@ -1,6 +1,6 @@
 ---
 title: Purple loosestrife
-nav_order: 66
+nav_order: 67
 parent: Herbs
 grand_parent: Items
 ---

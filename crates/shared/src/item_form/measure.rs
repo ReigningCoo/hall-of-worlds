@@ -43,6 +43,7 @@ impl ItemForm {
             Self::Part(part) => Some(part.shape()),
             Self::Sheath(sheath) => Some(sheath.shape()),
             Self::Lace(lace) => Some(lace.shape()),
+            Self::Dyestuff(dyestuff) => Some(dyestuff.shape()),
             Self::Gem(_)
             | Self::Ring(_)
             | Self::Hands(_)
@@ -104,6 +105,7 @@ impl ItemForm {
             Self::Part(part) => Some(part.grams()),
             Self::Sheath(sheath) => Some(sheath.grams_at(size)),
             Self::Lace(lace) => Some(lace.grams()),
+            Self::Dyestuff(dyestuff) => Some(dyestuff.grams()),
             Self::Lantern(lantern) => {
                 Some(crate::item::ItemKind::Lantern.def().weight + lantern.grams())
             }

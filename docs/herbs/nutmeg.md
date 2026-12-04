@@ -1,6 +1,6 @@
 ---
 title: Nutmeg
-nav_order: 61
+nav_order: 62
 parent: Herbs
 grand_parent: Items
 ---

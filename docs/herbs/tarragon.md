@@ -1,6 +1,6 @@
 ---
 title: Tarragon
-nav_order: 81
+nav_order: 82
 parent: Herbs
 grand_parent: Items
 ---

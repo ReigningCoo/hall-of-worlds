@@ -20,6 +20,7 @@ impl Look {
             | Self::Yeast
             | Self::Recipe(_)
             | Self::Solid(_)
+            | Self::Dyestuff(_)
             | Self::Coin(_) => (1, 1),
             Self::Bag => (3, 3),
             Self::Pouch => (2, 2),

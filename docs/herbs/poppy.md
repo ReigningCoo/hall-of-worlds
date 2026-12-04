@@ -1,6 +1,6 @@
 ---
 title: Poppy
-nav_order: 65
+nav_order: 66
 parent: Herbs
 grand_parent: Items
 ---

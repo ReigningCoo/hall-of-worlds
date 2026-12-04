@@ -42,6 +42,16 @@ pub(super) fn kept(stock: Stock) -> &'static [(Material, u64)] {
             (Ramie, 3),
             (Haircloth, 2),
         ],
+        // Raw fibre by its thread (`fibre::Fibre::often` picks which).
+        Stock::Fibre => &[
+            (Wool, 40),
+            (Linen, 30),
+            (Hemp, 10),
+            (Cotton, 10),
+            (Silk, 5),
+            (Ramie, 3),
+            (Haircloth, 3),
+        ],
         Stock::Thread => &[
             (Wool, 35),
             (Linen, 35),

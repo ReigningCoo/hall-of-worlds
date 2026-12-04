@@ -1,5 +1,5 @@
 //! Stock's rows of the table of kinds (`def.rs`): ingots, leather, cloth,
-//! thread and planks (`shared::stock`), whose forms say their material, name,
+//! thread, planks and raw fibre (`shared::stock`), whose forms say their material, name,
 //! cells and weight. Each piece its own item, with quality. Little labour:
 //! their worth is mostly their material (`shared::value`). Also work pieces
 //! (`shared::craft`), half made.
@@ -12,7 +12,7 @@ impl ItemKind {
     pub const fn is_stock(self) -> bool {
         matches!(
             self,
-            Self::Ingot | Self::Leather | Self::Cloth | Self::Thread | Self::Plank
+            Self::Ingot | Self::Leather | Self::Cloth | Self::Thread | Self::Plank | Self::Fibre
         )
     }
 
@@ -29,6 +29,7 @@ impl ItemKind {
             Self::Cloth => plain("Cloth", 1000, square).taking(10),
             Self::Thread => plain("Thread", 100, square).taking(5),
             Self::Plank => plain("Plank", 3000, Shape::rectangle(8, 1)).taking(5),
+            Self::Fibre => plain("Fibre", 500, square).taking(2),
             // A work piece (`shared::craft`): its form says its cells and weight.
             _ => plain("Work Piece", 1000, square).taking(crate::craft::WORK_LABOUR_PERCENT),
         }

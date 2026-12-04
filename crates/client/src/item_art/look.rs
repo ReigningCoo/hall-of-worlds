@@ -152,9 +152,11 @@ pub enum Look {
     Yeast,
     /// A recipe scroll, by its craft: the same for every dish (`scroll.rs`).
     Recipe(super::ScrollLook),
-    /// Salt, Sulphur, Mercury, Ash, Tanbark or Alum, by kind (`salt.rs`,
-    /// `solids.rs`, `tanning.rs`).
+    /// Salt, Sulphur, Mercury, Ash, Tanbark, Alum or Alum Stone, by kind
+    /// (`salt.rs`, `solids.rs`, `tanning.rs`, `dye.rs`).
     Solid(shared::item::ItemKind),
+    /// A bought dyestuff, by which (`dye.rs`).
+    Dyestuff(shared::dyestuff::Dyestuff),
     /// A cask, by its size and wood (`cask.rs`).
     Cask(shared::cask::CaskLook),
     /// A piece of furniture, by its design, size and wood (`furniture.rs`).

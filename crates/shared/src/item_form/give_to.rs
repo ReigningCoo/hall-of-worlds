@@ -79,6 +79,12 @@ pub fn give_form_to(
             let form = crate::flour::FlourForm::of(def).expect("grain mills");
             (ItemForm::Flour(form), Size::Medium)
         }
+        // A bought dyestuff rolled from the seed (`dyestuff::dev_dyestuff`).
+        ItemKind::Dyestuff => {
+            let dyestuff = crate::dyestuff::dev_dyestuff(seed);
+            let form = crate::dyestuff::DyestuffForm { dyestuff };
+            (ItemForm::Dyestuff(form), Size::Medium)
+        }
         // Any animal's egg, rolled from the seed (`farmyard::dev_animal`).
         ItemKind::Egg => {
             let def = crate::farmyard::dev_animal(Product::Egg, None, seed);

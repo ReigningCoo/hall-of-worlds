@@ -95,6 +95,10 @@ pub(super) fn parts_of(
             super::tanning::tanbark_parts(meshes, materials)
         }
         Look::Solid(shared::item::ItemKind::Alum) => super::tanning::alum_parts(meshes, materials),
+        Look::Solid(shared::item::ItemKind::AlumStone) => {
+            super::dye::alum_stone_parts(meshes, materials)
+        }
+        Look::Dyestuff(dyestuff) => super::dye::dyestuff_parts(dyestuff, meshes, materials),
         Look::Solid(_) => super::salt::salt_parts(meshes, materials),
         Look::Cask(cask) => super::cask::cask_parts(cask, meshes, materials),
         Look::Furniture(form) => super::furniture::furniture_parts(&form, meshes, materials),

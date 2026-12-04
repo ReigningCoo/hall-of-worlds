@@ -1,6 +1,6 @@
 ---
 title: Vanilla
-nav_order: 85
+nav_order: 86
 parent: Herbs
 grand_parent: Items
 ---
