@@ -1,6 +1,6 @@
 //! Brewing's and Alchemy's tools (`shared::ability::Ability::tool`,
 //! `shared::alchemy::Apparatus::item`): the cauldron, the mortar and pestle,
-//! the retort, the alembic, the cupel, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); the woodworking and leatherworking tools (`woodwork.rs`, `leatherwork.rs`, built as weapons are, not tipped); and Smithing's tools (`smithing.rs`, built as weapons are, tipped by their own rule). Each is built standing upright (y up) and then
+//! the retort, the alembic, the cupel, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); the woodworking, leatherworking and tailoring tools (`woodwork.rs`, `leatherwork.rs`, `tailoring.rs`, built as weapons are, not tipped but for the Vat); and Smithing's tools (`smithing.rs`, built as weapons are, tipped by their own rule). Each is built standing upright (y up) and then
 //! tipped towards the camera, so its picture shows it from the front and a
 //! little above rather than from the top.
 
@@ -21,6 +21,7 @@ mod oil_press;
 mod pelican;
 mod retort;
 mod smithing;
+mod tailoring;
 mod tap;
 mod woodwork;
 
@@ -42,6 +43,9 @@ pub(super) fn tool_parts(
     }
     if leatherwork::is_leatherwork(kind) {
         return leatherwork::picture_parts(kind, meshes, materials);
+    }
+    if tailoring::is_tailoring(kind) {
+        return tailoring::picture_parts(kind, meshes, materials);
     }
     let parts = upright_parts(kind, meshes, materials);
     let tipped = Transform::from_rotation(Quat::from_rotation_x(TIP));
@@ -86,9 +90,10 @@ pub struct ToolPiece {
     pub colour: Vec3,
 }
 
-/// A tool's pieces standing upright (woodworking tools lying flat, as on a
-/// Workbench), in the pictures' units (about 2 across), for a model of it on
-/// the maps: a crafting bench's tools (`dungeon_map`).
+/// A tool's pieces standing upright (woodworking, leatherworking and small
+/// tailoring tools lying flat, as on their benches), in the pictures' units
+/// (about 2 across), for a model of it on the maps: a crafting bench's
+/// tools (`dungeon_map`).
 pub fn tool_pieces(
     kind: ItemKind,
     meshes: &mut Assets<Mesh>,
@@ -98,6 +103,8 @@ pub fn tool_pieces(
         woodwork::lying_parts(kind, meshes, materials)
     } else if leatherwork::is_leatherwork(kind) {
         leatherwork::lying_parts(kind, meshes, materials)
+    } else if tailoring::is_tailoring(kind) {
+        tailoring::bench_parts(kind, meshes, materials)
     } else {
         upright_parts(kind, meshes, materials)
     };

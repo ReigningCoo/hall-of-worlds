@@ -1,9 +1,7 @@
 //! How a step is drawn (`craft_panel`: an octagon of one size with its
-//! tool's icon, until the tools have models of their own: tailoring plan
-//! PR 7), when one is locked, a step's width with its boxes under
+//! tool's picture), when one is locked, a step's width with its boxes under
 //! it, and the panel's ids.
 
-use bevy::prelude::*;
 use shared::item::{Inventory, Quality};
 use shared::lang::Lang;
 use shared::skill::{SkillId, Skills};
@@ -31,40 +29,11 @@ pub(super) fn does_id(tool: Tool) -> &'static str {
     }
 }
 
-/// Each tool's icon.
-#[derive(Resource)]
-pub(super) struct StepIcons([Handle<Image>; 6]);
-
-impl FromWorld for StepIcons {
-    fn from_world(world: &mut World) -> Self {
-        let assets = world.resource::<AssetServer>();
-        Self(Tool::ALL.map(|tool| assets.load(icon_path(tool))))
-    }
-}
-
-impl StepIcons {
-    pub(super) fn of(&self, tool: Tool) -> Handle<Image> {
-        self.0[tool.index()].clone()
-    }
-}
-
-/// A tool's icon file.
-fn icon_path(tool: Tool) -> &'static str {
-    match tool {
-        Tool::Cards => "icons/lorc/comb.png",
-        Tool::Spindle => "icons/skoll/spinning-top.png",
-        Tool::BandLoom => "icons/delapouite/sewing-string.png",
-        Tool::Vat => "icons/lorc/cauldron.png",
-        Tool::Shears => "icons/delapouite/shears.png",
-        Tool::Needle => "icons/lorc/sewing-needle.png",
-    }
-}
-
-/// A step as drawn: its tool's icon, `edge` (red when not to hand, else
-/// the quality of the tool used) and `tip`.
-pub(super) fn step_look(tool: Tool, icons: &StepIcons, edge: ToolEdge, tip: String) -> ToolLook {
+/// A step as drawn: its tool's picture, `edge` (red when not to hand,
+/// else the quality of the tool used) and `tip`.
+pub(super) fn step_look(tool: Tool, edge: ToolEdge, tip: String) -> ToolLook {
     ToolLook {
-        icon: icons.of(tool),
+        item: Some(tool.item()),
         colour: GRID_COLOUR,
         tip,
         edge: Some(edge),
@@ -86,11 +55,11 @@ pub(super) fn locked_why(tool: Tool, skills: &Skills) -> Option<String> {
 }
 
 /// A locked tool: pale, its tip saying why, then what it does.
-pub(super) fn locked_look(tool: Tool, why: &str, icons: &StepIcons, lang: &Lang) -> ToolLook {
+pub(super) fn locked_look(tool: Tool, why: &str, lang: &Lang) -> ToolLook {
     let tip = tool_tip(why, does_id(tool), lang);
     ToolLook {
         locked: true,
-        ..step_look(tool, icons, ToolEdge::PLAIN, tip)
+        ..step_look(tool, ToolEdge::PLAIN, tip)
     }
 }
 

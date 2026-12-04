@@ -52,7 +52,13 @@ pub fn look_of(item: &Item) -> Option<Look> {
         | ItemKind::RoundKnife
         | ItemKind::Awl
         | ItemKind::Last
-        | ItemKind::Stamps) => {
+        | ItemKind::Stamps
+        | ItemKind::Cards
+        | ItemKind::Spindle
+        | ItemKind::BandLoom
+        | ItemKind::Vat
+        | ItemKind::Shears
+        | ItemKind::Needle) => {
             return Some(Look::Tool(kind));
         }
         kind if super::ranged::is_gear(kind) => return Some(Look::Gear(kind)),

@@ -1,6 +1,6 @@
 # Tailoring: plan
 
-The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan, built on the Crafting foundations (`shared::stock` cloth and thread by weight; `shared::craft` blanks, drafts, options by tool step, quality; the drafts tab in `craft_panel`) as Cooking, Alchemy, Woodwork, Smithing and Leatherwork are. Research: `research-tailoring.md`. Built so far: PR 1 (`shared: fibre`, `shared: dyestuff`, raw fibre as stock, woad, weld and madder herbs, Alum Stone, Twill); PR 2 (`shared: dye`, dyes and Alum through `shared: alchemy`, blending by Pour, `armour::Dye::Blend`); PR 3 (`shared: tailoring`, the tools, processes and making; garments' own options follow in PR 3b); PR 4 (the benches); PR 5 (the server: `Ability::Tailor`, `tailoring::TailoringOrder`, the server's `connections/tailor.rs`); PR 6 (the panel: `client: tailoring`).
+The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan, built on the Crafting foundations (`shared::stock` cloth and thread by weight; `shared::craft` blanks, drafts, options by tool step, quality; the drafts tab in `craft_panel`) as Cooking, Alchemy, Woodwork, Smithing and Leatherwork are. Research: `research-tailoring.md`. Built so far: PR 1 (`shared: fibre`, `shared: dyestuff`, raw fibre as stock, woad, weld and madder herbs, Alum Stone, Twill); PR 2 (`shared: dye`, dyes and Alum through `shared: alchemy`, blending by Pour, `armour::Dye::Blend`); PR 3 (`shared: tailoring`, the tools, processes and making; garments' own options follow in PR 3b); PR 4 (the benches); PR 5 (the server: `Ability::Tailor`, `tailoring::TailoringOrder`, the server's `connections/tailor.rs`); PR 6 (the panel: `client: tailoring`); PR 8 (tool models and the players' page `docs/tailoring.md`).
 
 ## Owner's decisions (2026-12-01)
 
@@ -30,7 +30,7 @@ The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan
 | 4 | Benches: Spinning Wheel, Loom, Tailor's Table on `crafting_bench`, placed in castles, towers and farmhouses, towns' virtual workshop, models | 3 | in order |
 | 5 | The server: the Tailor ability, the order checked against what is carried, at a bench or in town, heat, practice, outputs | 3, 4 | in order |
 | 6 | The client: the Tailoring panel on `craft_panel` (tabs Tailoring and Designs) | 5 | in order |
-| 7 | Tool models and the players' wiki page on Tailoring | 3 | independent after 3 |
+| 7 | Tool models and the players' wiki page on Tailoring (built as PR 8) | 3 | independent after 3 |
 
 ## Built in PR 1
 
@@ -83,3 +83,9 @@ The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan
 - Claude's choices for the owner to check: Dye named by stacks and trimmed to the bottles the bath needs (each emptied); tools drawn with icons until PR 7's models; Use on an empty row lays out the Shears and Needle; chance shown over 100% when the sums give it, as the other panels.
 - Checked in the game (a town, by the debug API): a design written and used, a dyed Kirtle shown with its chance and run (failed its roll at 0% skill); hemp spun into Common Hemp Thread at 80% skills, shown after the last step.
 
+## Built in PR 8 (planned as 7)
+
+- `client: item_art`'s `tool/tailoring.rs`: models of the six tools (Cards, Spindle, Band Loom, Vat, Shears, Needle) with black outlines, as item pictures and on the Spinning Wheel and Tailor's Table (`dungeon_map`'s `bench_tools` no longer skips them; the small ones lie flat, the Vat stands). The Tailoring panel draws the tools' pictures instead of icons.
+- No work-piece pictures were needed: PR 3 made processes' outputs stock (drawn as stock) and makings go straight to the garment.
+- The players' page `docs/tailoring.md` (tools, benches, fibre, steps, weaving, dyeing, designs as they are now, making, garments, finishing), linked from Gameplay, Clothing, Underclothing and Alchemy's Dyes. No item pictures, as the other craft pages.
+- Claude's choices for the owner to check: the tools' looks (spring shears, a drop spindle, a rigid-heddle band loom, a copper vat of indigo on legs).

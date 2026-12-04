@@ -1,6 +1,6 @@
 # shared: tailoring
 
-Tailoring's rules (tailoring plan PR 3, owner 2026-12-01; plan `docs/context/tailoring.md`): six tools, each an item with its own sub-skill under `crafting/tailoring`, on the crafting rules (`shared::craft`). A **process** works stock along a row of steps with no design: raw fibre (`shared::fibre`) carded or combed, spun and plied into thread, woven into narrow cloth on the Band Loom, dyed in a heated Vat with Dye (`shared::dye`), fulled or felted with water; what it did is kept on the stock (`stock::StockForm::textile`). A **making** cuts a design out of cloth with the Shears and sews it with the Needle and thread, perhaps dyeing it in a Vat after or bathing it in a potion as the last step. Benches (Spinning Wheel, Loom, Tailor's Table) are PR 4's (`crafting_bench`); the order the server runs (`TailoringOrder`, `check_tailoring`) PR 5's; the panel PR 6's, tool models PR 7's.
+Tailoring's rules (tailoring plan PR 3, owner 2026-12-01; plan `docs/context/tailoring.md`): six tools, each an item with its own sub-skill under `crafting/tailoring`, on the crafting rules (`shared::craft`). A **process** works stock along a row of steps with no design: raw fibre (`shared::fibre`) carded or combed, spun and plied into thread, woven into narrow cloth on the Band Loom, dyed in a heated Vat with Dye (`shared::dye`), fulled or felted with water; what it did is kept on the stock (`stock::StockForm::textile`). A **making** cuts a design out of cloth with the Shears and sews it with the Needle and thread, perhaps dyeing it in a Vat after or bathing it in a potion as the last step. Benches (Spinning Wheel, Loom, Tailor's Table) are PR 4's (`crafting_bench`); the order the server runs (`TailoringOrder`, `check_tailoring`) PR 5's; the panel PR 6's, tool models PR 8's.
 
 ## Files
 
@@ -52,4 +52,4 @@ Tailoring's rules (tailoring plan PR 3, owner 2026-12-01; plan `docs/context/tai
 - Padded armour keeps its rolled cover colour; only clothes and underclothes take the cloth's colours.
 - The Vat's heat is the workshop's (`Tailorshop::heat`): the server finds a lit fire faced, a lit campfire within 2 cells of a bench, or a town's.
 - Claude's choices in PR 5 for the owner to check: every input carried (nothing from the Tailor's Table's storage or lying in reach yet); dye named by stack and count, every bottle named emptied whatever is left; a failure uses everything up; a town's workshop has the Loom and Spinning Wheel too; Tailor given to everyone for now, as the other crafts.
-- Tools are drawn as nothing special yet: their models are PR 7's.
+- Tools' models are `client: item_art`'s `tool/tailoring.rs` (PR 8); the players' page is `docs/tailoring.md`.

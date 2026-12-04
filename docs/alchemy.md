@@ -99,7 +99,7 @@ A Retort's solid space takes one of these, used up each run:
 
 ### Dyes
 
-Alchemy also makes **dye** for cloth and thread. Put dyestuffs in the Mortar with a bottle of water: bought ones (kermes, indigo, orchil, murex purple, oak galls, safflower, cochineal) and plants that dye (woad, weld, madder, saffron crocus, turmeric, henna, walnuts, elderberries, onions), one of each. Then a Retort with water draws the colour out: one bottle of dye for each 100 ml of water, up to two for each dyestuff. Several dyestuffs give a colour between theirs. A Pelican makes a dye purer, as it does a potion; an Alembic, a Cupel or a Filter can't take one.
+Alchemy also makes **dye** for cloth and thread, for [tailoring](tailoring). Put dyestuffs in the Mortar with a bottle of water: bought ones (kermes, indigo, orchil, murex purple, oak galls, safflower, cochineal) and plants that dye (woad, weld, madder, saffron crocus, turmeric, henna, walnuts, elderberries, onions), one of each. Then a Retort with water draws the colour out: one bottle of dye for each 100 ml of water, up to two for each dyestuff. Several dyestuffs give a colour between theirs. A Pelican makes a dye purer, as it does a potion; an Alembic, a Cupel or a Filter can't take one.
 
 Most dyes need a mordant to hold fast in the fibre. Add **Alum** as the Retort's solid to fix one. Woad, indigo, orchil, murex purple, safflower, turmeric, henna and walnuts hold fast without one; oak galls' black wants iron, but Alum fixes it here too. A dye that isn't fixed is called "Unfixed" and dyes a quality poorer.
 
