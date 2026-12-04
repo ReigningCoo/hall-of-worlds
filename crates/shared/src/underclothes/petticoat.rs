@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::table::{has, when};
-use crate::rng::Rng;
+use crate::clothing::{GarmentOpt, Picker};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum SkirtLength {
@@ -84,14 +84,14 @@ fn waists(fullness: SkirtFullness) -> [(SkirtWaist, u64); 3] {
 }
 
 impl Petticoat {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let length = rng.pick_weighted(&LENGTHS);
-        let fullness = rng.pick_weighted(&FULLNESS);
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let length = pick.one(GarmentOpt::Length, &LENGTHS);
+        let fullness = pick.one(GarmentOpt::Fullness, &FULLNESS);
         Self {
             length,
             fullness,
-            make: rng.pick_weighted(&makes(fullness)),
-            waist: rng.pick_weighted(&waists(fullness)),
+            make: pick.one(GarmentOpt::Make, &makes(fullness)),
+            waist: pick.one(GarmentOpt::Waist, &waists(fullness)),
         }
     }
 

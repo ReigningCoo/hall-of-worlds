@@ -57,6 +57,17 @@ impl ClothingForm {
         material * weave / 100
     }
 
+    /// Grams of fur lining it (tailoring plan PR 3b: a making takes them
+    /// as Fur leather), at an ordinary size.
+    pub fn fur_grams(&self) -> u32 {
+        match &self.garment {
+            Garment::Robe(robe) => robe.fur_grams(),
+            Garment::Vest(vest) => vest.fur_grams(),
+            Garment::Gloves(gloves) => gloves.fur_grams(),
+            _ => 0,
+        }
+    }
+
     /// Grams added whatever its cloth: fur linings, a belt's metal, a headdress's pearls.
     fn extra(&self) -> u32 {
         match &self.garment {

@@ -3,8 +3,8 @@
 use serde::{Deserialize, Serialize};
 
 use super::table::has;
+use crate::clothing::{GarmentOpt, Picker};
 use crate::material::Material;
-use crate::rng::Rng;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum LoinForm {
@@ -48,10 +48,10 @@ const FORMS: [(LoinForm, u64); 6] = [
 ];
 
 impl Loincloth {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let form = rng.pick_weighted(&FORMS);
-        let twisted = form == LoinForm::Strip && rng.range_u64(0, 3) == 0;
-        let sewn = form == LoinForm::Narrow && rng.range_u64(0, 2) == 0;
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let form = pick.one(GarmentOpt::Form, &FORMS);
+        let twisted = form == LoinForm::Strip && pick.rng.range_u64(0, 3) == 0;
+        let sewn = form == LoinForm::Narrow && pick.rng.range_u64(0, 2) == 0;
         Self {
             form,
             twisted,

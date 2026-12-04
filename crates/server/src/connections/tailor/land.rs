@@ -104,6 +104,17 @@ pub(super) fn land_make(
         };
         take_from(client, thread, share);
     }
+    // A design's fur lining and gold thread (tailoring plan PR 3b).
+    let trims = [(&checked.fur, used.fur), (&checked.gold, used.gold)];
+    for (piece, grams) in trims {
+        if let Some(piece) = piece {
+            let share = MaterialUse {
+                grams,
+                waste_percent: 0,
+            };
+            take_from(client, piece, share);
+        }
+    }
     let potion = checked.potion.as_ref().map(|&(_, id)| (id, 1));
     let bottles: Vec<(Id, u32)> = (checked.dye_stacks.iter().copied()).chain(potion).collect();
     empty_bottles(client, world, &bottles);

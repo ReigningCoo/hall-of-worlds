@@ -52,6 +52,8 @@ fn tunic(dyes: Vec<(Id, u32)>) -> TailoringOrder {
     TailoringOrder {
         steps,
         job: TailorJob::Make {
+            fur: None,
+            gold: None,
             draft: Draft::new(ItemKind::Tunic, None, RollRequest::NONE),
             cloth: vec![Id::for_test(3)],
             thread: Some(Id::for_test(4)),

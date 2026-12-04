@@ -55,6 +55,10 @@ pub struct MakeChecked {
     /// The cloth, thread and bottles of Dye as carried now, in order.
     pub cloth: Vec<Item>,
     pub thread: Option<Item>,
+    /// Fur leather and a Gold Ingot for a design's fur lining and gold
+    /// thread (PR 3b).
+    pub fur: Option<Item>,
+    pub gold: Option<Item>,
     pub dyes: Vec<Item>,
     /// The stacks the Dye comes from and how many of each.
     pub dye_stacks: Vec<(Id, u32)>,
@@ -78,6 +82,8 @@ impl MakeChecked {
             steps: &self.steps,
             cloth: &cloth,
             thread: self.thread.as_ref(),
+            fur: self.fur.as_ref(),
+            gold: self.gold.as_ref(),
             dyes: &dyes,
             potion: self.potion.as_ref().map(|(quench, _)| quench.clone()),
             heat: self.heat,
@@ -209,6 +215,8 @@ impl Inventory {
                 draft,
                 cloth,
                 thread,
+                fur,
+                gold,
                 dyes,
                 potion,
             } => {
@@ -217,10 +225,11 @@ impl Inventory {
                     Some((quench @ Quench::Potion(_), id)) => Some((quench, id)),
                     Some(_) => return Err(TailorRefused::Potion),
                 };
-                let thread = match thread {
-                    Some(id) => self.tailor_pieces(&[*id])?.pop(),
-                    None => None,
+                let one = |id: &Option<Id>| match id {
+                    Some(id) => self.tailor_pieces(&[*id]).map(|mut found| found.pop()),
+                    None => Ok(None),
                 };
+                let (thread, fur, gold) = (one(thread)?, one(fur)?, one(gold)?);
                 let mut checked = MakeChecked {
                     product: Product::of(draft.kind, draft.request.construction)
                         .ok_or(TailorRefused::Make(MakeRefused::NotMade))?,
@@ -228,6 +237,8 @@ impl Inventory {
                     steps,
                     cloth: self.tailor_pieces(cloth)?,
                     thread,
+                    fur,
+                    gold,
                     dyes: self.tailor_bottles(dyes)?,
                     dye_stacks: dyes.clone(),
                     potion,
@@ -239,6 +250,8 @@ impl Inventory {
                         thread: 0,
                         dye_ml: 0,
                         layers: None,
+                        fur: 0,
+                        gold: 0,
                     },
                     planned: unplanned(),
                 };

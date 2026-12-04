@@ -55,6 +55,7 @@ pub use hood::{Edge, Hood, HoodCape, HoodFace, Tail};
 pub use neckwear::{Neckwear, NeckwearForm, RuffSize};
 pub use piece::ClothingPiece;
 pub use robe::{Collar, Fastening, Front, Lining, Robe, RobeDecoration, RobeLength, RobeSleeves};
+pub(crate) use roll::offered_at;
 pub use roll::{offers, roll, roll_to};
 pub use shawl::{Shawl, ShawlCollar, ShawlForm, ShawlLength};
 pub use skirt::{Skirt, SkirtFront, SkirtLength, SkirtMake, SkirtWaist};

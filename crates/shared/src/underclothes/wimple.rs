@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::table::has;
-use crate::rng::Rng;
+use crate::clothing::{GarmentOpt, Picker};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum WimpleForm {
@@ -21,9 +21,9 @@ pub struct Wimple {
 const FORMS: [(WimpleForm, u64); 2] = [(WimpleForm::Wimple, 80), (WimpleForm::Barbe, 20)];
 
 impl Wimple {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
+    pub(super) fn roll(pick: &mut Picker) -> Self {
         Self {
-            form: rng.pick_weighted(&FORMS),
+            form: pick.one(GarmentOpt::Form, &FORMS),
         }
     }
 

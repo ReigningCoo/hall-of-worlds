@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::table::{has, when};
-use crate::rng::Rng;
+use crate::clothing::{GarmentOpt, Picker};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum SockMake {
@@ -90,14 +90,14 @@ fn tops(make: SockMake, toe: Toe) -> &'static [(SockTop, u64)] {
 }
 
 impl Socks {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let make = rng.pick_weighted(&MAKES);
-        let toe = rng.pick_weighted(&toes(make));
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let make = pick.one(GarmentOpt::Make, &MAKES);
+        let toe = pick.one(GarmentOpt::Toe, &toes(make));
         Self {
             make,
             toe,
-            height: rng.pick_weighted(&heights(make, toe)),
-            top: rng.pick_weighted(tops(make, toe)),
+            height: pick.one(GarmentOpt::Height, &heights(make, toe)),
+            top: pick.one(GarmentOpt::Top, tops(make, toe)),
         }
     }
 
