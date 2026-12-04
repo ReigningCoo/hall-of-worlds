@@ -3,7 +3,7 @@
 
 use crate::item::Item;
 use crate::item_form::ItemForm;
-use crate::potion::{BottleForm, Liquid};
+use crate::potion::Liquid;
 
 /// What a bottle holds, in millilitres: a bottle is full or empty, never in
 /// between (what a full one weighs more, `potion::POTION_GRAMS`).
@@ -58,7 +58,7 @@ pub(super) fn holding(item: &Item, liquid: &Liquid, ml: u32, sealed: bool) -> It
             ItemForm::Vessel(if sealed { vessel.sealed() } else { vessel })
         }
         Some(ItemForm::Bottle(bottle)) => {
-            ItemForm::Bottle(BottleForm::new(liquid, bottle.look).with_seal(sealed))
+            ItemForm::Bottle(bottle.refilled(liquid).with_seal(sealed))
         }
         _ => return item.clone(),
     };

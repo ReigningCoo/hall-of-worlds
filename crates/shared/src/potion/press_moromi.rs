@@ -39,7 +39,6 @@ impl Inventory {
 
 /// The bottle `item` holding `liquid`, keeping its look.
 pub fn pressed_into(mut item: Item, liquid: Liquid) -> Item {
-    let look = item.bottle().map_or(0, |bottle| bottle.look);
-    item.form = Some(ItemForm::Bottle(BottleForm::new(Some(liquid), look)));
+    item.form = Some(ItemForm::Bottle(item.bottle_refilled(Some(liquid))));
     item
 }

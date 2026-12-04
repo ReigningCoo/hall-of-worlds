@@ -6,6 +6,7 @@ use super::super::grid::roll;
 use super::super::wall::{PoiWall, WallMaterial};
 use super::Town;
 use super::arms::choose_arms;
+use super::workshop::Workshops;
 use crate::rng::Seed;
 
 /// How a town is generated. The poi's kind decides these (and the road
@@ -37,6 +38,8 @@ pub struct Plan {
     wall: Option<WallMaterial>,
     /// How many millers it tries to fit in once finished.
     millers: u8,
+    /// The potter and glassworks it tries to fit in after them.
+    workshops: Workshops,
 }
 
 impl Plan {
@@ -61,12 +64,22 @@ impl Plan {
             arms,
             wall,
             millers,
+            workshops: Workshops::for_size(target),
         }
     }
 
     /// As made before towns had millers (`UNMILLED_TOWN_VERSION`).
     pub(in crate::site) fn without_millers(self) -> Self {
         Self { millers: 0, ..self }
+    }
+
+    /// As made before towns had potters and glassworks
+    /// (`UNWORKSHOPPED_TOWN_VERSION`).
+    pub(in crate::site) fn without_workshops(self) -> Self {
+        Self {
+            workshops: Workshops::NONE,
+            ..self
+        }
     }
 
     /// How many millers it tries to fit in (the world map shows these, as it
@@ -95,6 +108,7 @@ impl Plan {
 
     /// Generates the town (its only level).
     pub fn level(&self) -> SiteLevel {
-        Town::new(self.seed, self.target, self.arms, self.wall, self.millers).generate()
+        let extras = (self.millers, self.workshops);
+        Town::new(self.seed, self.target, self.arms, self.wall, extras).generate()
     }
 }

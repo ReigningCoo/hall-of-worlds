@@ -54,6 +54,15 @@ fn made(item: &Item) -> u64 {
         Some(material) => grams * per_kg(material) / 1000,
         None => grams * FOOD_PER_KG / 1000,
     };
+    // Glass by its colour; clay unfired at a quarter of what it fires into
+    // (glass and pottery plan PR 1).
+    let materials = match item.stock() {
+        Some(stock) if let Some(colour) = stock.glass_colour() => {
+            materials * colour.value_percent() / 100
+        }
+        Some(stock) if stock.stock == crate::stock::Stock::Clay => materials / 4,
+        _ => materials,
+    };
     let labour = BASE_MINUTES * def.make_percent / 100 * LABOUR_PER_MINUTE;
     // A pattern-welded ingot is worth more (smithing plan PR 2).
     match item
@@ -96,6 +105,10 @@ fn poured(item: &Item) -> Option<(Liquid, u32)> {
 /// What its form says it is made of, the main part if several.
 fn material(item: &Item) -> Option<Material> {
     if let Some(material) = armour_material(item) {
+        return Some(material);
+    }
+    // Wares, vessels and bottles (`shared::ware`).
+    if let Some(material) = item.made_of() {
         return Some(material);
     }
     Some(match item.form.as_ref()? {

@@ -22,7 +22,7 @@ pub use collect::{
     fill_seconds, fill_ticks, filled, holds_water, water_faced, water_from,
 };
 pub use contents::{Contents, Dose};
-pub use form::{BottleForm, EMPTY_GRAMS, POTION_GRAMS};
+pub use form::{BOTTLE_MATERIAL, BottleForm, EMPTY_GRAMS, POTION_GRAMS};
 pub use key::PotionKey;
 pub use liquid::{Liquid, LiquidKind, Oil, PURE_STRENGTH, Water};
 pub use press::{

@@ -4,7 +4,7 @@
 
 use crate::item::Item;
 use crate::item_form::ItemForm;
-use crate::potion::{BottleForm, Liquid};
+use crate::potion::Liquid;
 use crate::pour::BOTTLE_ML;
 
 /// Why a bottle can't fill a lantern.
@@ -49,7 +49,7 @@ pub fn fill(lantern: &Item, bottle: &Item) -> Result<Filled, FillRefused> {
     if let Some(fount) = lantern.lantern_mut() {
         fount.ml += ml;
     }
-    let empty = BottleForm::new(None, form.look);
+    let empty = form.refilled(None);
     let bottle = Item {
         form: Some(ItemForm::Bottle(empty)),
         above: Vec::new(),

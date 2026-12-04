@@ -3,6 +3,7 @@ use super::super::wall::WallMaterial;
 use super::super::{Generator, PoiLook, Site, leads_out};
 use super::arms::choose_arms;
 use super::wall::INSIDE;
+use super::workshop::Workshops;
 use super::*;
 use crate::door::gate_partner;
 use crate::dungeon::Cell;
@@ -18,7 +19,13 @@ fn walled() -> impl Iterator<Item = (i64, u64, SiteLevel)> {
                 let seed = seed * 37 + 11;
                 let mut rng = Seed::new(seed).derive("test arms").rng();
                 let arms = choose_arms(&mut rng, target, [false; 4]);
-                let town = Town::new(Seed::new(seed), target, arms, Some(WallMaterial::Stone), 1);
+                let town = Town::new(
+                    Seed::new(seed),
+                    target,
+                    arms,
+                    Some(WallMaterial::Stone),
+                    (1, Workshops::for_size(target)),
+                );
                 (target, seed, town.generate())
             })
         })

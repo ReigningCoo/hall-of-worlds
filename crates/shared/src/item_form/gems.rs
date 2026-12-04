@@ -54,7 +54,10 @@ impl ItemForm {
             | Self::Part(_)
             | Self::Sheath(_)
             | Self::Lace(_)
-            | Self::Dyestuff(_) => &[],
+            | Self::Dyestuff(_)
+            | Self::Colourant(_)
+            | Self::Glaze(_)
+            | Self::Ware(_) => &[],
         };
         settings.iter().filter_map(|setting| setting.gem.as_ref())
     }

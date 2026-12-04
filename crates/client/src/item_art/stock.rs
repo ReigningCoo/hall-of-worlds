@@ -2,12 +2,14 @@
 //! in-between materials crafts work from, filling the piece's cells, which
 //! grow with its grams. Ingots as bars, one a cell; leather as a flat hide
 //! with its top rolled; cloth as a folded bolt; thread as skeins, one a cell;
-//! planks as long boards, one a row; abrasives as heaps of grit; raw fibre as fluffy tufts, one a cell. Coloured by the metal, tannage, fibre or
+//! planks as long boards, one a row; abrasives as heaps of grit; raw fibre as fluffy tufts, one a cell;
+//! glass and clay (`stock_glass.rs`). Coloured by the metal, tannage, fibre or
 //! wood; a plank by its cut (`woodwork::Blank`: a board, a riven stave, a
 //! thick billet, a round shaft; `plank.rs`). Work pieces (`shared::craft`)
 //! as the stock of their material.
 
 use bevy::prelude::*;
+use shared::glass::GlassColour;
 use shared::item::Item;
 use shared::material::{Category, Material};
 use shared::stock::Stock;
@@ -25,6 +27,8 @@ pub struct StockLook {
     pub cells: (u8, u8),
     /// A plank's cut (a Board for one without), `None` for other stock.
     pub cut: Option<Blank>,
+    /// Glass's colour (glass and pottery plan PR 1), `None` for other stock.
+    pub glass: Option<GlassColour>,
 }
 
 impl StockLook {
@@ -41,6 +45,7 @@ impl StockLook {
                 material: work.material,
                 cells: (shape.width, shape.height),
                 cut: None,
+                glass: None,
             });
         }
         let stock = item.stock()?;
@@ -50,6 +55,7 @@ impl StockLook {
             material: stock.material,
             cells: (shape.width, shape.height),
             cut: item.wood_cut().map(|cut| cut.blank),
+            glass: stock.glass_colour(),
         })
     }
 }
@@ -66,6 +72,9 @@ pub(super) fn stock_parts(
 ) -> Vec<Part> {
     let (wide, long) = (f32::from(look.cells.0), f32::from(look.cells.1));
     let cell = SPAN / wide.max(long);
+    if let Some(parts) = super::stock_glass::glass_or_clay_parts(look, cell, meshes, materials) {
+        return parts;
+    }
     let material = materials.add(material_of(look.material));
     let darker = materials.add(StandardMaterial {
         base_color: material_of(look.material).base_color.darker(0.12),
@@ -100,6 +109,8 @@ pub(super) fn stock_parts(
                 ]
             })
             .collect(),
+        // Drawn by `stock_glass.rs`, above.
+        Stock::Glass | Stock::Clay => Vec::new(),
         // Abrasive (jewellery plan PR 1): a low heap of grit a cell.
         Stock::Abrasive => cells
             .map(|at| {

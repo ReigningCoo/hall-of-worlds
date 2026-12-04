@@ -6,6 +6,7 @@ use super::{Contents, Liquid};
 use crate::ferment::GlassTime;
 use crate::item::Item;
 use crate::item_form::ItemForm;
+use crate::material::{Category, Material};
 
 /// What an empty bottle weighs, in grams: small, thick glass and a stopper.
 pub const EMPTY_GRAMS: u32 = 120;
@@ -25,7 +26,13 @@ pub struct BottleForm {
     pub sealed: bool,
     /// A sealed drink's time ageing in it (`ferment::GlassTime`).
     pub glass: GlassTime,
+    /// What it is made of when not glass (glass and pottery plan PR 1): none
+    /// for glass and older saves.
+    pub material: Option<Material>,
 }
+
+/// What bottles usually are: glass.
+pub const BOTTLE_MATERIAL: Material = Material::Glass;
 
 impl BottleForm {
     /// One holding this, or empty; a potion with no doses is an empty bottle.
@@ -36,7 +43,35 @@ impl BottleForm {
             look,
             sealed: false,
             glass: GlassTime::default(),
+            material: None,
         }
+    }
+
+    /// This bottle holding `liquid` (or emptied) instead, unsealed, its look
+    /// and material kept.
+    pub fn refilled(&self, liquid: Option<Liquid>) -> Self {
+        Self {
+            material: self.material,
+            ..Self::new(liquid, self.look)
+        }
+    }
+
+    /// The same made of `material`, kept only if it isn't glass.
+    pub fn made_of(self, material: Material) -> Self {
+        Self {
+            material: (material != BOTTLE_MATERIAL).then_some(material),
+            ..self
+        }
+    }
+
+    /// What it is made of: glass unless it says.
+    pub fn material(&self) -> Material {
+        self.material.unwrap_or(BOTTLE_MATERIAL)
+    }
+
+    /// Whether a bottle may be made of `material`: glass or fired clay.
+    pub fn takes(material: Material) -> bool {
+        matches!(material.category(), Category::Glass | Category::Ceramic)
     }
 
     /// The same, sealed if it holds something; unsealed if not.
@@ -66,12 +101,17 @@ impl BottleForm {
         matches!(self.liquid, Some(Liquid::Potion(_)))
     }
 
-    /// "Empty Bottle", "Potion", or "Bottle of" its liquid ("Bottle of Moon Water").
+    /// "Empty Bottle", "Potion", or "Bottle of" its liquid ("Bottle of Moon
+    /// Water"); not of glass, its material too ("Empty Stoneware Bottle").
     pub fn name(&self) -> String {
+        let bottle = match self.material {
+            Some(material) => format!("{} Bottle", material.name()),
+            None => "Bottle".to_owned(),
+        };
         match &self.liquid {
-            None => "Empty Bottle".to_owned(),
+            None => format!("Empty {bottle}"),
             Some(Liquid::Potion(_)) => "Potion".to_owned(),
-            Some(liquid) => format!("Bottle of {}", liquid.name()),
+            Some(liquid) => format!("{bottle} of {}", liquid.name()),
         }
     }
 
@@ -94,6 +134,7 @@ impl<'de> Deserialize<'de> for BottleForm {
             let bottle = Self::new(wire.liquid, wire.look).with_seal(wire.sealed);
             return Ok(Self {
                 glass: wire.glass,
+                material: wire.material,
                 ..bottle
             });
         }
@@ -102,6 +143,7 @@ impl<'de> Deserialize<'de> for BottleForm {
         let bottle = Self::new(liquid, saved.look).with_seal(saved.sealed);
         Ok(Self {
             glass: saved.glass,
+            material: saved.material,
             ..bottle
         })
     }
@@ -115,6 +157,7 @@ struct Wire {
     look: u64,
     sealed: bool,
     glass: GlassTime,
+    material: Option<Material>,
 }
 
 /// A bottle as saved, now or before liquids.
@@ -130,9 +173,20 @@ struct Saved {
     sealed: bool,
     #[serde(default)]
     glass: GlassTime,
+    #[serde(default)]
+    material: Option<Material>,
 }
 
 impl Item {
+    /// Its bottle holding `liquid` instead (or emptied), its look and
+    /// material kept; a new glass one if it isn't a bottle.
+    pub fn bottle_refilled(&self, liquid: Option<Liquid>) -> BottleForm {
+        match self.bottle() {
+            Some(bottle) => bottle.refilled(liquid),
+            None => BottleForm::new(liquid, 0),
+        }
+    }
+
     /// Its bottle, if it is one.
     pub fn bottle(&self) -> Option<&BottleForm> {
         match &self.form {

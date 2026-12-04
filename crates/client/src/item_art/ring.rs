@@ -166,6 +166,7 @@ pub(super) fn metal_material(metal: Material, quality: Option<Quality>) -> Stand
             Material::Silver => Color::srgb(0.88, 0.89, 0.92),
             Material::Steel => Color::srgb(0.64, 0.66, 0.7),
             Material::Tin => Color::srgb(0.8, 0.81, 0.82),
+            Material::Pewter => Color::srgb(0.66, 0.67, 0.68),
             Material::Zinc => Color::srgb(0.68, 0.72, 0.76),
             _ => Color::srgb(1.0, 0.76, 0.3),
         },

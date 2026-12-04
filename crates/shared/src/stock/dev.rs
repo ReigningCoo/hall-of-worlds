@@ -4,6 +4,7 @@
 use super::{Stock, StockForm};
 use crate::clothing::Weave;
 use crate::fibre::Fibre;
+use crate::glass::GlassColour;
 use crate::item_form::{Field, Refused};
 use crate::livestock::{Cure, Hunted, Livestock};
 use crate::material::Material;
@@ -48,6 +49,8 @@ pub fn dev_stock(stock: Stock, asked: Option<Material>, seed: Seed) -> Result<St
             let fibre = seed.derive("stock fibre").rng().pick_weighted(&fibres);
             Some(fibre.key().to_owned())
         }
+        // Glass's colour, the plainest most often (`GlassColour::often`).
+        Stock::Glass => Some(glass_colour(seed).key().to_owned()),
         _ => None,
     };
     let weave = (stock == Stock::Cloth).then(|| weave_of(material, seed));
@@ -77,4 +80,13 @@ fn weave_of(material: Material, seed: Seed) -> Weave {
         weaves.extend([(Weave::Brocade, 5), (Weave::Damask, 5)]);
     }
     seed.derive("stock weave").rng().pick_weighted(&weaves)
+}
+
+/// A colour of glass rolled from `seed`, the commoner more often: shops'
+/// and Give Item's.
+pub fn glass_colour(seed: Seed) -> GlassColour {
+    let colours: Vec<_> = (GlassColour::ALL.into_iter())
+        .map(|colour| (colour, colour.often()))
+        .collect();
+    seed.derive("stock glass").rng().pick_weighted(&colours)
 }

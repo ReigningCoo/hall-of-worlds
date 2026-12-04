@@ -74,6 +74,10 @@ pub(super) fn kept(stock: Stock) -> &'static [(Material, u64)] {
         ],
         // Gem cutters' abrasives: emery far more often than diamond dust.
         Stock::Abrasive => &[(Emery, 80), (DiamondDust, 20)],
+        // Glass is all one material (its colour by `stock::glass_colour`);
+        // potters' clay mostly earthenware.
+        Stock::Glass => &[(Glass, 1)],
+        Stock::Clay => &[(Earthenware, 70), (Stoneware, 25), (Porcelain, 5)],
         Stock::Plank => &[
             (Oak, 20),
             (Pine, 20),

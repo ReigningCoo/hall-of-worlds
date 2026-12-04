@@ -21,13 +21,14 @@ use crate::rng::Seed;
 const MILL_SIZE: i64 = 9;
 const MILL_CORNER: i64 = 4;
 
-/// Where a mill can go: its corner, its door and the way the door faces.
+/// Where a mill (or a workshop, `workshop.rs`) can go: its corner, its door
+/// and the way the door faces.
 #[derive(Clone, Copy, Debug)]
-struct Spot {
-    x: i64,
-    y: i64,
-    door: (i64, i64),
-    faces: (i64, i64),
+pub(super) struct Spot {
+    pub(super) x: i64,
+    pub(super) y: i64,
+    pub(super) door: (i64, i64),
+    pub(super) faces: (i64, i64),
 }
 
 impl Town {
@@ -36,7 +37,7 @@ impl Town {
     pub(super) fn add_millers(&mut self, buildings: &mut Vec<TownBuilding>, area: Block) {
         let mut rng = Seed::new(self.seed.derive("miller").at(&[1])).rng();
         for _ in 0..self.millers {
-            let spots = self.mill_spots(area);
+            let spots = self.square_spots(area, MILL_SIZE, 1);
             if spots.is_empty() {
                 return;
             }
@@ -56,21 +57,21 @@ impl Town {
         }
     }
 
-    /// Every place a mill fits in `area` (its ring may reach a cell past it),
-    /// with its door on the side nearest
-    /// a road (by walking).
-    fn mill_spots(&self, area: Block) -> Vec<Spot> {
+    /// Every place a square of `side` cells fits in `area` with a ring of
+    /// `ring` cells of bare ground round it (which may reach past `area`),
+    /// with its door in the middle of the side nearest a road (by walking).
+    pub(super) fn square_spots(&self, area: Block, side: i64, ring: i64) -> Vec<Spot> {
         let level = &self.level;
         let bare = Bare::new(level);
         let roads = road_distances(level);
         let mut spots = Vec::new();
-        // The mill inside `area`, with a ring of one cell round it.
-        for y in area.y0..=area.y1 - MILL_SIZE {
-            for x in area.x0..=area.x1 - MILL_SIZE {
-                if !bare.all(x - 1, y - 1, MILL_SIZE + 2) {
+        // The square inside `area`, with its ring round it.
+        for y in area.y0..=area.y1 - side {
+            for x in area.x0..=area.x1 - side {
+                if !bare.all(x - ring, y - ring, side + 2 * ring) {
                     continue;
                 }
-                let middle = MILL_SIZE / 2;
+                let middle = side / 2;
                 let doors = STEPS.map(|(dx, dy)| {
                     let door = (x + middle + dx * (middle), y + middle + dy * (middle));
                     (door, (dx, dy))

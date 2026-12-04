@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 
 use super::super::SiteLevel;
 use super::super::grid::Reach;
+use super::workshop::Workshops;
 use super::*;
 use crate::dungeon::{Cell, Level, RoomId};
 use crate::rng::Seed;
@@ -14,7 +15,13 @@ fn town(target: i64, seed: u64) -> SiteLevel {
 fn new_town(target: i64, seed: u64, wall: Option<WallMaterial>) -> Town {
     let mut rng = Seed::new(seed).derive("test arms").rng();
     let arms = arms::choose_arms(&mut rng, target, [false; 4]);
-    Town::new(Seed::new(seed), target, arms, wall, 1)
+    Town::new(
+        Seed::new(seed),
+        target,
+        arms,
+        wall,
+        (1, Workshops::for_size(target)),
+    )
 }
 
 /// Towns of every size, from a few seeds.
@@ -43,10 +50,7 @@ fn the_same_seed_makes_the_same_town() {
 #[test]
 fn towns_have_about_the_buildings_asked_for() {
     for (target, site) in towns() {
-        let millers = site
-            .buildings
-            .iter()
-            .filter(|b| b.look.kind == BuildingKind::Miller);
+        let millers = site.buildings.iter().filter(|b| b.look.kind.fitted_in());
         let count = site.buildings.len() as i64 - millers.count() as i64;
         assert!(count >= 3, "{target}: only {count}");
         assert!(
@@ -115,7 +119,7 @@ fn doors_face_the_right_ground() {
             let front = level.cell(x + dx, y + dy);
             assert!(front.is_walkable());
             let kind = building.look.kind;
-            if !matches!(kind, BuildingKind::House | BuildingKind::Miller) {
+            if kind != BuildingKind::House && !kind.fitted_in() {
                 assert!(front.is_road(), "{kind:?}");
             }
             let same = |nx, ny| level.room(nx, ny) == Some(RoomId(building.look.id));
@@ -161,11 +165,9 @@ fn numbers_stay_in_range_and_grow_with_the_town() {
 #[test]
 fn building_kinds_follow_their_rules() {
     for (_, site) in towns() {
-        // Millers are put in afterwards, where they fit (`miller_tests.rs`).
-        let chosen = site
-            .buildings
-            .iter()
-            .filter(|b| b.look.kind != BuildingKind::Miller);
+        // Millers, potters and glassworks are put in afterwards, where they
+        // fit (`miller_tests.rs`, `workshop_tests.rs`).
+        let chosen = site.buildings.iter().filter(|b| !b.look.kind.fitted_in());
         let count = chosen.clone().count() as i64;
         let mut copies: BTreeMap<BuildingKind, i64> = BTreeMap::new();
         for building in chosen {

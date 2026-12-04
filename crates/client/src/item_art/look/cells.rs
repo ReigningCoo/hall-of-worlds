@@ -21,6 +21,8 @@ impl Look {
             | Self::Recipe(_)
             | Self::Solid(_)
             | Self::Dyestuff(_)
+            | Self::Colourant(_)
+            | Self::Glaze(_)
             | Self::Coin(_) => (1, 1),
             Self::Bag => (3, 3),
             Self::Pouch => (2, 2),

@@ -24,7 +24,7 @@ use shared::brewing::brewed_into;
 use shared::herb::HERBALISM;
 use shared::item::{Item, ItemKind, Quality};
 use shared::item_form::ItemForm;
-use shared::potion::{BottleForm, Liquid};
+use shared::potion::Liquid;
 use shared::protocol::{Alchemised, Landed, ServerMessage};
 use shared::rng::Seed;
 
@@ -226,9 +226,8 @@ fn holds(bottle: &Item, liquid: &Liquid) -> bool {
 
 /// `bottle` filled with `liquid` at `quality` (pure alcohol has none).
 fn filled_with(mut bottle: Item, liquid: Liquid, quality: Option<Quality>) -> Item {
-    let look = bottle.bottle().map_or(0, |bottle| bottle.look);
     bottle.quality = quality;
-    bottle.form = Some(ItemForm::Bottle(BottleForm::new(Some(liquid), look)));
+    bottle.form = Some(ItemForm::Bottle(bottle.bottle_refilled(Some(liquid))));
     bottle
 }
 

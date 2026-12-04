@@ -71,6 +71,10 @@ pub fn look_of(item: &Item) -> Option<Look> {
         ItemKind::Dyestuff => {
             return item.dyestuff().map(|form| Look::Dyestuff(form.dyestuff));
         }
+        ItemKind::Colourant => {
+            return item.colourant().map(|form| Look::Colourant(form.colourant));
+        }
+        ItemKind::Glaze => return item.glaze().map(|form| Look::Glaze(form.glaze)),
         ItemKind::Recipe => {
             let craft = item.recipe().map(|form| form.craft).unwrap_or_default();
             return Some(Look::Recipe(super::ScrollLook { craft }));
@@ -81,7 +85,11 @@ pub fn look_of(item: &Item) -> Option<Look> {
         | ItemKind::Ash
         | ItemKind::Tanbark
         | ItemKind::Alum
-        | ItemKind::AlumStone) => {
+        | ItemKind::AlumStone
+        | ItemKind::Sand
+        | ItemKind::Soda
+        | ItemKind::Lime
+        | ItemKind::Grog) => {
             return Some(Look::Solid(kind));
         }
         kind @ (ItemKind::Bread | ItemKind::DwarvenBread | ItemKind::RawMeat) => {

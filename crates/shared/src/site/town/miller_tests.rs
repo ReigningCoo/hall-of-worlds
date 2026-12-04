@@ -1,4 +1,4 @@
-use super::super::{Site, TOWN_VERSION, UNMILLED_TOWN_VERSION};
+use super::super::{Site, TOWN_VERSION, UNMILLED_TOWN_VERSION, UNWORKSHOPPED_TOWN_VERSION};
 use super::*;
 use crate::dungeon::{Cell, RoomId};
 use crate::poi::PoiKind;
@@ -11,12 +11,14 @@ const KINDS: [PoiKind; 4] = [
     PoiKind::City,
 ];
 
-/// Real towns of every size, from a few seeds.
+/// Real towns of every size, from a few seeds, as made before potters and
+/// glassworks (`workshop_tests.rs` checks those move nothing either).
 fn towns() -> impl Iterator<Item = (PoiKind, Seed, SiteLevel)> {
     KINDS.into_iter().flat_map(|kind| {
         (0..16).map(move |n| {
             let seed = Seed::new(n * 977 + 13);
-            (kind, seed, Site::new(kind, seed).level(0))
+            let site = Site::with_version(kind, seed, UNWORKSHOPPED_TOWN_VERSION);
+            (kind, seed, site.expect("saved towns still run").level(0))
         })
     })
 }
@@ -117,4 +119,5 @@ fn millers_move_nothing_else() {
         }
     }
     assert_ne!(TOWN_VERSION, UNMILLED_TOWN_VERSION);
+    assert_ne!(TOWN_VERSION, UNWORKSHOPPED_TOWN_VERSION);
 }

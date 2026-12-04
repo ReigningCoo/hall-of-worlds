@@ -85,6 +85,28 @@ pub fn give_form_to(
             let form = crate::dyestuff::DyestuffForm { dyestuff };
             (ItemForm::Dyestuff(form), Size::Medium)
         }
+        // A colourant or glaze rolled from the seed (`shared::glass`,
+        // `shared::clay`).
+        ItemKind::Colourant => {
+            let colourant = crate::glass::dev_colourant(seed);
+            let form = crate::glass::ColourantForm { colourant };
+            (ItemForm::Colourant(form), Size::Medium)
+        }
+        ItemKind::Glaze => {
+            let glaze = crate::clay::dev_glaze(seed);
+            (
+                ItemForm::Glaze(crate::clay::GlazeForm { glaze }),
+                Size::Medium,
+            )
+        }
+        // A ware of the material asked for (`shared::ware`): its usual one
+        // keeps no form.
+        kind if kind.usual_material().is_some() => {
+            match crate::ware::ware_to(kind, request.material)? {
+                Some(ware) => (ItemForm::Ware(ware), Size::Medium),
+                None => return Ok(()),
+            }
+        }
         // Any animal's egg, rolled from the seed (`farmyard::dev_animal`).
         ItemKind::Egg => {
             let def = crate::farmyard::dev_animal(Product::Egg, None, seed);

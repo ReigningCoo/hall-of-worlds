@@ -12,7 +12,7 @@ use super::request::{Field, RollRequest};
 use crate::armour::{Construction, Dye, Finish, Style};
 use crate::blade;
 use crate::item::{ItemKind, Quality};
-use crate::material::Material;
+use crate::material::{Category, Material};
 use crate::sheath::sheath_choices;
 
 /// The values each option can take. An option the kind doesn't take is empty (and
@@ -117,12 +117,19 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
             materials: crate::stock::Stock::Ingot.materials(),
             ..Choices::default()
         },
-        // Any vessel; empty, or full of a water or an oil.
+        // Any vessel; empty, or full of a water or an oil; of what the vessel
+        // asked for (or any) may be made of.
         ItemKind::Vessel => Choices {
             vessels: crate::vessel::VesselKind::ALL.to_vec(),
+            materials: crate::ware::vessel_materials(request.vessel),
             liquids: (crate::potion::LiquidKind::all().into_iter())
                 .filter(|liquid| *liquid != crate::potion::LiquidKind::Potion)
                 .collect(),
+            ..Choices::default()
+        },
+        // A ware's materials (`shared::ware`).
+        _ if kind.usual_material().is_some() => Choices {
+            materials: crate::ware::materials_in(kind.ware_categories()),
             ..Choices::default()
         },
         ItemKind::Ointment | ItemKind::Paste | ItemKind::Powder => Choices {
@@ -186,6 +193,7 @@ fn bottle_choices(request: &RollRequest) -> Choices {
     Choices {
         liquids: LiquidKind::all(),
         effects,
+        materials: crate::ware::materials_in(&[Category::Glass, Category::Ceramic]),
         ..Choices::default()
     }
 }

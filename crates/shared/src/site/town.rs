@@ -38,6 +38,7 @@ mod plot;
 mod road;
 mod town_building;
 mod wall;
+mod workshop;
 
 use finish::rects_of;
 pub use kind::BuildingKind;
@@ -115,6 +116,8 @@ struct Town {
     wall: Option<WallMaterial>,
     /// How many millers to try to fit in once finished.
     millers: u8,
+    /// The potter and glassworks to try to fit in after them.
+    workshops: workshop::Workshops,
 }
 
 impl Town {
@@ -123,7 +126,7 @@ impl Town {
         target: i64,
         arms: [bool; 4],
         wall: Option<WallMaterial>,
-        millers: u8,
+        (millers, workshops): (u8, workshop::Workshops),
     ) -> Self {
         // A generous area, cut down to what is used at the end.
         let span = (target * 90).isqrt().max(24) + 2 * BORDER;
@@ -147,6 +150,7 @@ impl Town {
             arms,
             wall,
             millers,
+            workshops,
         }
     }
 
@@ -181,3 +185,5 @@ mod miller_tests;
 mod tests;
 #[cfg(test)]
 mod wall_tests;
+#[cfg(test)]
+mod workshop_tests;

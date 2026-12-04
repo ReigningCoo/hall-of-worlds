@@ -1,5 +1,5 @@
 //! Stock's rows of the table of kinds (`def.rs`): ingots, leather, cloth,
-//! thread, planks, raw fibre and abrasives (`shared::stock`), whose forms say their material, name,
+//! thread, planks, raw fibre, abrasives, glass and clay (`shared::stock`), whose forms say their material, name,
 //! cells and weight. Each piece its own item, with quality. Little labour:
 //! their worth is mostly their material (`shared::value`). Also work pieces
 //! (`shared::craft`), half made.
@@ -19,6 +19,8 @@ impl ItemKind {
                 | Self::Plank
                 | Self::Fibre
                 | Self::Abrasive
+                | Self::Glass
+                | Self::Clay
         )
     }
 
@@ -38,6 +40,10 @@ impl ItemKind {
             Self::Fibre => plain("Fibre", 500, square).taking(2),
             // Emery or diamond dust in a pouch, for cutting gems (jewellery plan PR 1).
             Self::Abrasive => plain("Abrasive", 100, square).taking(2),
+            // A cake of glass by its colour, and a lump of clay by its body
+            // (glass and pottery plan PR 1).
+            Self::Glass => plain("Glass", 1000, square).taking(5),
+            Self::Clay => plain("Clay", 2000, Shape::rectangle(2, 1)).taking(2),
             // A work piece (`shared::craft`): its form says its cells and weight.
             _ => plain("Work Piece", 1000, square).taking(crate::craft::WORK_LABOUR_PERCENT),
         }

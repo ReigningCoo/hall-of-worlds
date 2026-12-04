@@ -16,6 +16,7 @@ mod sells;
 #[allow(clippy::module_inception)]
 mod shop;
 mod stock_form;
+mod workshops;
 
 pub use bottled::{bottled, stock_request};
 pub use catch_up::{NewStock, Restocked, catch_up};

@@ -95,11 +95,10 @@ pub fn fill_ticks(skills: &Skills) -> u64 {
 
 /// The bottle `item` filled with `water`, keeping its look.
 pub fn filled(mut item: Item, water: Water) -> Item {
-    let look = item.bottle().map_or(0, |bottle| bottle.look);
     let liquid = Some(super::Liquid::Water(water));
-    item.form = Some(crate::item_form::ItemForm::Bottle(BottleForm::new(
-        liquid, look,
-    )));
+    item.form = Some(crate::item_form::ItemForm::Bottle(
+        item.bottle_refilled(liquid),
+    ));
     item
 }
 

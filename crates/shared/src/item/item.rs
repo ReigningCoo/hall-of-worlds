@@ -133,6 +133,10 @@ impl Item {
     /// What it is called by its form or kind, with its size.
     fn plain_name(&self) -> String {
         let plain = match &self.form {
+            // "Stoneware Bowl" (`shared::ware`).
+            Some(ItemForm::Ware(ware)) => {
+                format!("{} {}", ware.material.name(), self.kind.def().name)
+            }
             Some(form) => form.name(),
             None => self.kind.def().name.to_owned(),
         };

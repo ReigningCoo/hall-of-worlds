@@ -46,7 +46,7 @@ use roof::{Roof, roof_centre};
 
 /// Tiles across and down the atlas.
 const COLUMNS: f32 = 8.0;
-const ROWS: f32 = 6.0;
+const ROWS: f32 = 7.0;
 /// Pixels across a tile of the atlas.
 const ATLAS_TILE_PIXELS: u32 = 32;
 
@@ -60,9 +60,9 @@ const LIT_WINDOW_TILE: usize = 19;
 const FIRST_DOOR_TILE: usize = 20;
 /// A dirt track's, also a pen's trodden earth.
 pub(super) const DIRT_TILE: usize = 0;
-pub(super) const PLOUGHED_TILE: usize = 44;
-pub(super) const GRASS_TILE: usize = 45;
-pub(super) const FENCE_TILE: usize = 46;
+pub(super) const PLOUGHED_TILE: usize = 46;
+pub(super) const GRASS_TILE: usize = 47;
+pub(super) const FENCE_TILE: usize = 48;
 
 const HALF_CELL: f32 = CELL_SIZE / 2.0;
 

@@ -14,6 +14,10 @@ pub enum Category {
     Metal,
     /// Rocks and minerals that are no gems: the abrasives (jewellery plan).
     Mineral,
+    /// Glass, blown or cast (glass and pottery plan).
+    Glass,
+    /// Fired clay: earthenware, stoneware, porcelain (glass and pottery plan).
+    Ceramic,
     /// Plant stuff other than timber: rattan, cork, straw, grass.
     Plant,
     /// Cloth and the fibres it is woven from: linen, hemp and ramie from plants,
@@ -64,6 +68,8 @@ pub enum Material {
     DragonScale,
     Durian,
     Ebony,
+    /// Porous fired clay, fired low (glass and pottery plan).
+    Earthenware,
     Elm,
     Emerald,
     /// A dark rock of corundum, crushed for an abrasive that cuts gems up
@@ -76,6 +82,9 @@ pub enum Material {
     Fir,
     Fur,
     Garnet,
+    /// Blown or cast glass (glass and pottery plan), of a colour its stock
+    /// keeps (`shared::glass`).
+    Glass,
     Gold,
     /// Grass and leaves, hung from a band (the grass skirt).
     Grass,
@@ -117,12 +126,17 @@ pub enum Material {
     Papaya,
     Pear,
     Peridot,
+    /// Pewter: tin with a little lead, cast into tankards and goblets (glass
+    /// and pottery plan PR 1, for vessels; Smithing works it).
+    Pewter,
     Persimmon,
     Pili,
     Pine,
     Pistachio,
     Plum,
     /// Poplar: light, tough timber for shields (shields plan).
+    /// White, fine fired clay, fired hottest (glass and pottery plan).
+    Porcelain,
     Poplar,
     Ramie,
     Rattan,
@@ -138,6 +152,8 @@ pub enum Material {
     Sinew,
     Spruce,
     Steel,
+    /// Dense fired clay, fired hot (glass and pottery plan).
+    Stoneware,
     Straw,
     Suede,
     Tamarind,
@@ -178,6 +194,7 @@ impl Material {
             | Self::Iron
             | Self::Lead
             | Self::Mithril
+            | Self::Pewter
             | Self::Silver
             | Self::Steel
             | Self::Tin
@@ -195,6 +212,8 @@ impl Material {
             | Self::Silk
             | Self::Wool => Category::Textile,
             Self::DiamondDust | Self::Emery => Category::Mineral,
+            Self::Glass => Category::Glass,
+            Self::Earthenware | Self::Porcelain | Self::Stoneware => Category::Ceramic,
             Self::Wood => Category::Wood,
             _ if self.wood().is_some() => Category::Wood,
             _ => Category::Gem,

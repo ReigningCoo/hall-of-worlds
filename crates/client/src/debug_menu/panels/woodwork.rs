@@ -28,6 +28,7 @@ impl WoodShown {
                 material,
                 cells,
                 cut: Some(cut),
+                glass: None,
             }),
         }
     }

@@ -25,8 +25,12 @@ pub const CAVE_VERSION: u32 = 1 + BOXED_CAVE_VERSION;
 pub const BOXED_CAVE_VERSION: u32 = 1 + FORGET_BEFORE;
 
 /// The town generator's version (as `BUILDING_VERSION`): millers fitted in
-/// once the town is finished.
-pub const TOWN_VERSION: u32 = 1 + UNMILLED_TOWN_VERSION;
+/// once the town is finished, then a potter and a glassworks.
+pub const TOWN_VERSION: u32 = 1 + UNWORKSHOPPED_TOWN_VERSION;
+
+/// Towns from before potters and glassworks, with millers, still made for
+/// saved towns.
+pub const UNWORKSHOPPED_TOWN_VERSION: u32 = 1 + UNMILLED_TOWN_VERSION;
 
 /// Towns from before millers, still made for saved towns.
 pub const UNMILLED_TOWN_VERSION: u32 = 1 + FORGET_BEFORE;
