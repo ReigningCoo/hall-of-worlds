@@ -15,4 +15,6 @@ pub use held::{BOTTLE_ML, Held};
 pub use rule::{PourRefused, Poured, pour, pour_cost};
 
 #[cfg(test)]
+mod dye_tests;
+#[cfg(test)]
 mod tests;

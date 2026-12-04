@@ -4,10 +4,11 @@
 use serde::{Deserialize, Serialize};
 
 use super::Style;
+use crate::herb::Rgb;
 use crate::item::Quality;
 use crate::rng::Rng;
 
-/// What colour cloth or lacing is dyed. Dyeing things comes later; for now it is rolled.
+/// What colour cloth or lacing is dyed: rolled, or a player's own dye (`Blend`).
 /// Saved by name, so new ones go at the end.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Dye {
@@ -23,6 +24,9 @@ pub enum Dye {
     Yellow,
     /// Rare.
     Purple,
+    /// Dyed by a player in a dye of their own (tailoring plan PR 2): any
+    /// colour, named from the nearest of `dye::COLOUR_NAMES`. Never rolled.
+    Blend(Rgb),
 }
 
 impl Dye {
@@ -40,6 +44,7 @@ impl Dye {
 
     pub fn name(self) -> &'static str {
         match self {
+            Self::Blend(colour) => crate::dye::colour_name(colour),
             Self::Natural => "Natural",
             Self::Red => "Red",
             Self::Blue => "Blue",

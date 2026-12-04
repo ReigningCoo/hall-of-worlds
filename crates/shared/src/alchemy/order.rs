@@ -6,12 +6,8 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::{
-    AlchemySkills, Apparatus, Planned, Process, Refused, Solid, Solvent, Step, Stored, plan,
-};
-use crate::brewing::{GroundHerb, Ingredient};
+use super::{AlchemySkills, Apparatus, Planned, Process, Refused, Solid, Step, Stored, plan};
 use crate::crafting_bench::BenchTools;
-use crate::fungus::Fungi;
 use crate::herb::Herbs;
 use crate::id::Id;
 use crate::item::{Inventory, Item};
@@ -42,7 +38,8 @@ pub struct AlchemyOrder {
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum OrderStep {
     /// Herb stacks, one of each kind, and a bottle of oil (an Ointment) or
-    /// pure alcohol (a Tincture), or nothing (dry: a Paste).
+    /// pure alcohol (a Tincture), or nothing (dry: a Paste); or dyestuffs
+    /// and a bottle of water (a Grind, for Dye).
     Mortar {
         herbs: Vec<Id>,
         solvent: Option<Id>,
@@ -104,6 +101,8 @@ pub enum OrderRefused {
     TooFew,
     /// The rules refused the process.
     Rules(Refused),
+    /// Ground with water, a stack that isn't a dyestuff or a plant that dyes.
+    Dyestuff,
 }
 
 /// An order checked: what one run makes, and the herbs handled (their keys,
@@ -160,41 +159,13 @@ impl Inventory {
                 OrderStep::Mortar {
                     herbs: ids,
                     solvent,
-                } => {
-                    let mut ground = Vec::new();
-                    for id in ids {
-                        let stack = herb_stacks.iter().find(|stack| stack.stack == *id);
-                        let stack = stack.ok_or(OrderRefused::Herb)?;
-                        let unknown = OrderRefused::UnknownHerb;
-                        ground.push(match stack.ingredient {
-                            Ingredient::Herb => {
-                                let def = herbs.get(&stack.herb).ok_or(unknown)?;
-                                GroundHerb::herb(def, stack.quality)
-                            }
-                            Ingredient::Fungus => {
-                                let def = Fungi::built_in().get(&stack.herb).ok_or(unknown)?;
-                                GroundHerb::fungus(def)
-                            }
-                        });
-                        handled.push(stack.herb.clone());
-                        *uses.entry(*id).or_insert(0) += 1;
-                    }
-                    let solvent = match solvent {
-                        Some(id) => {
-                            *uses.entry(*id).or_insert(0) += 1;
-                            match self.alchemy_liquid(*id) {
-                                Some(Liquid::Oil(oil)) => Solvent::Oil(oil),
-                                Some(Liquid::Alcohol) => Solvent::Alcohol,
-                                _ => return Err(OrderRefused::Solvent),
-                            }
-                        }
-                        None => Solvent::Dry,
-                    };
-                    Step::Mortar {
-                        herbs: ground,
-                        solvent,
-                    }
-                }
+                } => self.mortar_step(
+                    (ids, *solvent),
+                    herbs,
+                    &herb_stacks,
+                    &mut uses,
+                    &mut handled,
+                )?,
                 OrderStep::Retort {
                     liquids: ids,
                     solid,
@@ -276,13 +247,13 @@ impl Inventory {
     }
 
     /// The liquid in the carried bottle stack `id`, if it holds one.
-    fn alchemy_liquid(&self, id: Id) -> Option<Liquid> {
+    pub(super) fn alchemy_liquid(&self, id: Id) -> Option<Liquid> {
         let stack = self.alchemy_stack(id)?;
         stack.top().bottle()?.liquid.clone()
     }
 
     /// The stack `id`, if it is in what is carried and not worn.
-    fn alchemy_stack(&self, id: Id) -> Option<&Item> {
+    pub(super) fn alchemy_stack(&self, id: Id) -> Option<&Item> {
         let mut stacks = self.stacks_where(|_| true);
         let (stack, _) = stacks.find(|(stack, _)| stack.id == id)?;
         (!self.is_worn(id)).then_some(stack)

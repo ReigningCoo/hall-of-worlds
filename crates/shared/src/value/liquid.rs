@@ -27,6 +27,8 @@ pub fn per_litre(liquid: &Liquid) -> u64 {
         Liquid::Milk(_) => 2_000,
         Liquid::Honey(_) => 15_000,
         Liquid::SoySauce => 10_000,
+        // Dyestuffs' worth and the work (Claude's first guess).
+        Liquid::Dye(_) => 12_000,
     }
 }
 

@@ -3,13 +3,14 @@
 use bevy::prelude::*;
 use shared::armour::torso::{Rivets, TorsoBody, TorsoForm};
 use shared::armour::{Construction, Dye, Finish};
+use shared::herb::Rgb;
 use shared::item::Quality;
 use shared::material::{Category, Material};
 
 use crate::item_art::armour::{Stuff, colour_of, darker, matte};
 use crate::item_art::ring::metal_material;
 
-/// What a dye looks like; undyed is the cloth's own colour.
+/// What a dye looks like; undyed is the cloth's own colour, a player's blend its own.
 pub(in crate::item_art) fn dye_colour(dye: Dye, cloth: Material) -> Color {
     match dye {
         Dye::Natural => colour_of(cloth),
@@ -21,6 +22,7 @@ pub(in crate::item_art) fn dye_colour(dye: Dye, cloth: Material) -> Color {
         Dye::White => Color::srgb(0.92, 0.91, 0.88),
         Dye::Yellow => Color::srgb(0.85, 0.7, 0.2),
         Dye::Purple => Color::srgb(0.4, 0.14, 0.45),
+        Dye::Blend(Rgb(r, g, b)) => Color::srgb_u8(r, g, b),
     }
 }
 

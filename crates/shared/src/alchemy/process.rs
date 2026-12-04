@@ -30,6 +30,11 @@ pub enum Step<'a> {
         herbs: Vec<GroundHerb<'a>>,
         solvent: Solvent,
     },
+    /// Dyestuffs ground with water in the Mortar (`dye`): first only, making
+    /// Dye once a Retort's water extracts it.
+    Grind {
+        dyes: Vec<crate::dyestuff::Dyeing>,
+    },
     /// Liquids, one 100 ml unit each, applied in order to what came before:
     /// waters, oils, drinks and pure alcohol (the last two adding alcohol);
     /// then the solid, if any (`Solid`). A solid alone needs something
@@ -58,7 +63,7 @@ impl Step<'_> {
     /// The apparatus it uses.
     pub fn apparatus(&self) -> Apparatus {
         match self {
-            Self::Mortar { .. } => Apparatus::Mortar,
+            Self::Mortar { .. } | Self::Grind { .. } => Apparatus::Mortar,
             Self::Retort { .. } => Apparatus::Retort,
             Self::Alembic { .. } => Apparatus::Alembic,
             Self::Cupel => Apparatus::Cupel,
@@ -140,4 +145,8 @@ pub enum Refused {
     Solid,
     /// An apparatus or input whose rules come with a later PR.
     NotBuilt(Apparatus),
+    /// Dye through an apparatus it can't go through (an Alembic, a Cupel, a
+    /// Filter), or a liquid other than water in its Retort.
+    Dye,
+    // New refusals go at the end.
 }

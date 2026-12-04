@@ -118,6 +118,11 @@ impl LiquidLook {
                 colour: SOY_SAUCE,
                 cordial: false,
             })),
+            // In its own colour (tailoring plan PR 2).
+            Liquid::Dye(tint) => Some(plain(Base::Juice {
+                colour: tint.colour,
+                cordial: false,
+            })),
         }
     }
 

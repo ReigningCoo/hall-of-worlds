@@ -16,11 +16,15 @@ pub(super) fn cupel(batch: &mut Batch) -> Result<(), Refused> {
     if batch.is_empty() {
         return Err(Refused::NothingToCalcine);
     }
+    if batch.dye.is_some() {
+        return Err(Refused::Dye);
+    }
     batch.mix.scale(POWDER_PERCENT);
     *batch = Batch {
         mix: batch.mix,
         form: Some(Form::Powder),
         salt_made: batch.salt_made,
+        alum_made: batch.alum_made,
         circulated: batch.circulated,
         ..Batch::default()
     };
@@ -31,6 +35,9 @@ pub(super) fn cupel(batch: &mut Batch) -> Result<(), Refused> {
 pub(super) fn filter(batch: &mut Batch, powder: Option<&Contents>) -> Result<(), Refused> {
     if batch.is_empty() {
         return Err(Refused::NothingToFilter);
+    }
+    if batch.dye.is_some() {
+        return Err(Refused::Dye);
     }
     let powder = powder.ok_or(Refused::NoPowder)?;
     batch.mix = batch.mix.filtered(&Mix::of(powder));

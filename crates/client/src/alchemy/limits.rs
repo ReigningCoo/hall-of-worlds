@@ -1,11 +1,12 @@
 //! What each apparatus's boxes take and how many (crafting panels plan
-//! PR 4): a Mortar herbs (or fungi used like them), one of each, up to
-//! `MOST_HERBS`, and one oil or pure alcohol; a Retort water, oil, a drink
+//! PR 4): a Mortar herbs (or fungi used like them, or dyestuffs), one of
+//! each, up to `MOST_HERBS`, and one oil, pure alcohol or water; a Retort water, oil, a drink
 //! or pure alcohol, 100 ml a box up to `RETORT_UNITS`, and one solid; an
 //! Alembic one drink or pure alcohol; a Filter one Powder; a Cupel and a
 //! Pelican nothing. Each refusal says why, for the box's tip.
 
 use shared::alchemy::{Apparatus, RETORT_UNITS, Solid};
+use shared::dyestuff::Dyeing;
 use shared::id::Id;
 use shared::item::Inventory;
 use shared::potion::Liquid;
@@ -22,7 +23,14 @@ pub(super) fn kind_in(apparatus: Apparatus, carried: &Inventory, id: Id) -> Resu
     let liquid = top.bottle().and_then(|b| b.liquid.as_ref());
     let kind = match apparatus {
         Apparatus::Mortar if carried.herb_stacks().iter().any(|h| h.stack == id) => Kind::Herb,
-        Apparatus::Mortar if matches!(liquid, Some(Liquid::Oil(_) | Liquid::Alcohol)) => {
+        // A dyestuff, or a plant that dyes and isn't a herb (tailoring plan PR 2).
+        Apparatus::Mortar if Dyeing::of(top).is_some() => Kind::Herb,
+        Apparatus::Mortar
+            if matches!(
+                liquid,
+                Some(Liquid::Oil(_) | Liquid::Alcohol | Liquid::Water(_))
+            ) =>
+        {
             Kind::Solvent
         }
         Apparatus::Retort if Solid::of_item(top).is_some() => Kind::Solid,
@@ -55,7 +63,7 @@ pub(super) fn station_ok(station: &Station) -> Result<(), Refusal> {
         (twice, "That herb is in this Mortar already"),
         (
             count(Kind::Solvent) > 1,
-            "A Mortar takes one oil or pure alcohol",
+            "A Mortar takes one oil, pure alcohol or water",
         ),
         (
             count(Kind::Liquid) > RETORT_UNITS,
@@ -90,7 +98,7 @@ pub(super) fn has_room(station: &Station) -> bool {
 fn takes_words(apparatus: Apparatus) -> Refusal {
     match apparatus {
         Apparatus::Mortar => {
-            "A Mortar takes herbs, fungi used like them, and an oil or pure alcohol"
+            "A Mortar takes herbs, fungi used like them or dyestuffs, and an oil, pure alcohol or water"
         }
         Apparatus::Retort => "A Retort takes water, oil, a drink or pure alcohol, and a solid",
         Apparatus::Alembic => "An Alembic takes a drink or pure alcohol",
@@ -104,10 +112,10 @@ fn takes_words(apparatus: Apparatus) -> Refusal {
 pub(super) fn tip(apparatus: Apparatus, filled: bool) -> String {
     let what = match apparatus {
         Apparatus::Mortar => {
-            "Herbs, or fungi used like them, one of each kind; a bottle of oil, pure alcohol for a tincture, or none for a Paste"
+            "Herbs, or fungi used like them, one of each kind; a bottle of oil, pure alcohol for a tincture, or none for a Paste; or dyestuffs with a bottle of water, for Dye"
         }
         Apparatus::Retort => {
-            "100 ml of water, oil, a drink or pure alcohol a box; a solid: Salt leans to Body, Sulphur to Mind, Mercury to Spirit, a Carrot turns Perception into Darkvision"
+            "100 ml of water, oil, a drink or pure alcohol a box; a solid: Salt leans to Body, Sulphur to Mind, Mercury to Spirit, a Carrot turns Perception into Darkvision, Alum fixes a dye, Alum Stone leaves Alum once distilled"
         }
         Apparatus::Alembic => {
             "A drink or pure alcohol, reducing what is distilled: the stronger, the more"

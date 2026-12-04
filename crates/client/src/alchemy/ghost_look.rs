@@ -81,6 +81,8 @@ fn stand_in(wanted: &Wanted, herbs: &Herbs) -> Option<Item> {
         Wanted::Solid(Solid::Salt) => Some(new_salt(1, id)),
         Wanted::Solid(Solid::Sulphur) => Some(new_solid(ItemKind::Sulphur, 1, id)),
         Wanted::Solid(Solid::Mercury) => Some(new_solid(ItemKind::Mercury, 1, id)),
+        Wanted::Solid(Solid::Alum) => Some(new_solid(ItemKind::Alum, 1, id)),
+        Wanted::Solid(Solid::AlumStone) => Some(new_solid(ItemKind::AlumStone, 1, id)),
         Wanted::Solid(Solid::Vegetable(tag)) => {
             let def = Vegetables::built_in().by_tag(*tag)?;
             Some(shared::vegetable::new_item(def, 1, id, None))

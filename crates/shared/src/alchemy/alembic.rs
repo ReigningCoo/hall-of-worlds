@@ -6,6 +6,7 @@
 
 use super::Refused;
 use super::batch::Batch;
+use super::dye::ALUM_A_STONE;
 use crate::potion::Liquid;
 
 /// Each this many tenths of a percent of alcohol fed in divides the volume
@@ -24,6 +25,9 @@ pub(super) fn alembic(batch: &mut Batch, fed: Option<&Liquid>) -> Result<(), Ref
     if batch.units == 0 {
         return Err(Refused::NothingToDistil);
     }
+    if batch.dye.is_some() {
+        return Err(Refused::Dye);
+    }
     let strength = match fed {
         None => 0,
         Some(liquid) => match liquid.alcohol_strength() {
@@ -39,5 +43,6 @@ pub(super) fn alembic(batch: &mut Batch, fed: Option<&Liquid>) -> Result<(), Ref
     }
     batch.distilled = divisor > 1;
     batch.salt_made += std::mem::take(&mut batch.salt);
+    batch.alum_made += std::mem::take(&mut batch.alum_stone) * ALUM_A_STONE;
     Ok(())
 }

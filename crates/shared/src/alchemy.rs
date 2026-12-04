@@ -11,11 +11,13 @@ mod alembic;
 mod apparatus;
 mod batch;
 mod cupel;
+mod dye;
 mod formula;
 mod learn;
 mod mix;
 mod mortar;
 mod order;
+mod order_mortar;
 mod outcome;
 mod paste;
 mod pelican;
@@ -37,6 +39,7 @@ pub use alembic::{STRENGTH_A_DIVISION, reduced_by};
 pub use apparatus::{Apparatus, CALCINING, CIRCULATING, DISTILLING, FILTERING, GRINDING, INFUSING};
 pub use batch::ALCOHOL_A_BOTTLE;
 pub use cupel::POWDER_PERCENT;
+pub use dye::{ALUM_A_STONE, BOTTLES_A_DYESTUFF, DYE_PURITY};
 pub use formula::{Formula, FormulaRefused, FormulaStep, HerbKey, MOST_FORMULA_STEPS, MOST_HERBS};
 pub use learn::{Known, Lesson, Seen, lesson, preview};
 pub use mix::{HUNDREDTHS, Mix, boosted};
@@ -60,6 +63,8 @@ pub use wanted::{Wanted, same_kind, source_takes};
 mod alembic_tests;
 #[cfg(test)]
 mod cupel_tests;
+#[cfg(test)]
+mod dye_tests;
 #[cfg(test)]
 mod formula_tests;
 #[cfg(test)]

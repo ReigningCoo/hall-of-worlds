@@ -3,6 +3,7 @@
 //! alcohol and salt in it, and the salt the Alembic has left behind. Then
 //! what it finishes as (`finished`), dilution coming only there.
 
+use super::dye::DyeBatch;
 use super::{Form, Mix, Product};
 use crate::brewing::{KEPT_FROM, POTION_AT};
 use crate::potion::Contents;
@@ -32,12 +33,18 @@ pub(super) struct Batch {
     /// Pelicans it has been through, each raising the product's purity score
     /// (`circulated_quality`).
     pub circulated: u32,
+    /// Dyestuffs ground with water: what is made is Dye.
+    pub dye: Option<DyeBatch>,
+    /// Alum Stones leached in a Retort, their Alum not yet distilled out.
+    pub alum_stone: u32,
+    /// Alum the Alembic has left behind (`ALUM_A_STONE` a stone).
+    pub alum_made: u32,
 }
 
 impl Batch {
     /// Whether nothing has come before: no mixture and no liquid.
     pub fn is_empty(&self) -> bool {
-        self.form.is_none() && self.units == 0
+        self.form.is_none() && self.units == 0 && self.dye.is_none()
     }
 
     /// The product: with liquid in it, diluted over its units into a potion
@@ -45,6 +52,15 @@ impl Batch {
     /// distilled alcohol with no doses, pure alcohol; with no liquid, the
     /// mixture as it is.
     pub fn finished(&self) -> Product {
+        if let Some(dye) = &self.dye {
+            return match dye.bottles(self.units) {
+                0 => Product::Nothing,
+                bottles => Product::Dye {
+                    tint: dye.tint(),
+                    bottles,
+                },
+            };
+        }
         if self.units == 0 {
             let contents = self.mix.diluted(1);
             return match (self.form, contents.is_empty()) {

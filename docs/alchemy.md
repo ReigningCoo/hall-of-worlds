@@ -94,6 +94,18 @@ A Retort's solid space takes one of these, used up each run:
 | Sulphur | Herbalists and potion shops | Intellect, Perception, Will, Mana and Darkvision a quarter stronger; every other effect a quarter weaker |
 | Mercury | Herbalists and potion shops | Presence, Empathy and Aura a quarter stronger; every other effect a quarter weaker |
 | [Carrot](vegetables/carrot) | Grown on farms; herbalists sell what grows nearby | Turns raised Perception into **Darkvision**: every helpful effect is taken away and Darkvision takes its place, as strong as the Perception was. Harmful effects stay. Without raised Perception it does nothing. |
+| Alum | Leatherworkers, or made from Alum Stone (below) | Fixes a dye (below); nothing else |
+| Alum Stone | Herbalists | Leached by the Retort's water; an Alembic after it leaves 2 **Alum** behind |
+
+### Dyes
+
+Alchemy also makes **dye** for cloth and thread. Put dyestuffs in the Mortar with a bottle of water: bought ones (kermes, indigo, orchil, murex purple, oak galls, safflower, cochineal) and plants that dye (woad, weld, madder, saffron crocus, turmeric, henna, walnuts, elderberries, onions), one of each. Then a Retort with water draws the colour out: one bottle of dye for each 100 ml of water, up to two for each dyestuff. Several dyestuffs give a colour between theirs. A Pelican makes a dye purer, as it does a potion; an Alembic, a Cupel or a Filter can't take one.
+
+Most dyes need a mordant to hold fast in the fibre. Add **Alum** as the Retort's solid to fix one. Woad, indigo, orchil, murex purple, safflower, turmeric, henna and walnuts hold fast without one; oak galls' black wants iron, but Alum fixes it here too. A dye that isn't fixed is called "Unfixed" and dyes a quality poorer.
+
+Dyes poured together mix, their colours blending by how much of each there is, so a jug of blue and a jug of yellow make green. A colour is named after the nearest of the dyers' colours: Russet, Saffron, Indigo, Crimson, Murrey, Verdigris and the rest.
+
+To make Alum, put water and an **Alum Stone** in a Retort, then distil it in an Alembic: two Alum are left behind for each stone.
 
 ### Darkvision
 

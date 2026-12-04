@@ -30,6 +30,10 @@ pub enum Solid {
     Mercury,
     /// A vegetable with a transformation (`TRANSFORMATIONS`).
     Vegetable(VegetableTag),
+    /// Fixes a dye (tailoring plan PR 2): only after dyestuffs.
+    Alum,
+    /// Leached by the Retort's water; an Alembic then leaves its Alum.
+    AlumStone,
 }
 
 impl Solid {
@@ -40,6 +44,8 @@ impl Solid {
             ItemKind::Salt => Some(Self::Salt),
             ItemKind::Sulphur => Some(Self::Sulphur),
             ItemKind::Mercury => Some(Self::Mercury),
+            ItemKind::Alum => Some(Self::Alum),
+            ItemKind::AlumStone => Some(Self::AlumStone),
             ItemKind::Vegetable => {
                 let tag = VegetableTag::of(&item.vegetable()?.vegetable);
                 transformation(tag).map(|_| Self::Vegetable(tag))
@@ -54,7 +60,7 @@ impl Solid {
             Self::Salt => Some(Row::Body),
             Self::Sulphur => Some(Row::Mind),
             Self::Mercury => Some(Row::Spirit),
-            Self::Vegetable(_) => None,
+            Self::Vegetable(_) | Self::Alum | Self::AlumStone => None,
         }
     }
 }
