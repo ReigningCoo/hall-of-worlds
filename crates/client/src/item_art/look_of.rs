@@ -58,7 +58,12 @@ pub fn look_of(item: &Item) -> Option<Look> {
         | ItemKind::BandLoom
         | ItemKind::Vat
         | ItemKind::Shears
-        | ItemKind::Needle) => {
+        | ItemKind::Needle
+        | ItemKind::JewellersHammer
+        | ItemKind::Pliers
+        | ItemKind::Blowpipe
+        | ItemKind::Graver
+        | ItemKind::Burnisher) => {
             return Some(Look::Tool(kind));
         }
         kind if super::ranged::is_gear(kind) => return Some(Look::Gear(kind)),
@@ -86,6 +91,13 @@ pub fn look_of(item: &Item) -> Option<Look> {
         // picture for now, a placeholder until they have their own.
         ItemKind::Meat | ItemKind::AnimalPart => return Some(Look::Food(ItemKind::RawMeat)),
         _ => {}
+    }
+    // Blanks before stock, which draws any other work piece.
+    if let Some(blank) = super::JewelBlankLook::of(item) {
+        return Some(Look::JewelBlank(blank));
+    }
+    if let Some(blank) = super::BlankLook::of(item) {
+        return Some(Look::Blank(blank));
     }
     if let Some(stock) = super::stock::StockLook::of(item) {
         return Some(Look::Stock(stock));
@@ -116,9 +128,6 @@ pub fn look_of(item: &Item) -> Option<Look> {
     }
     if let Some(part) = super::PartLook::of(item) {
         return Some(Look::Part(part));
-    }
-    if let Some(blank) = super::BlankLook::of(item) {
-        return Some(Look::Blank(blank));
     }
     if let Some(ItemForm::Furniture(form)) = &item.form {
         return Some(Look::Furniture(*form));

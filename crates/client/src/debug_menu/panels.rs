@@ -12,6 +12,7 @@ mod feet;
 mod footwear;
 mod fruit;
 mod hair;
+mod jewellery;
 mod legs;
 mod markings;
 mod neck;

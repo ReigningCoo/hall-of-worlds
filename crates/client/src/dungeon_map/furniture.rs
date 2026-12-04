@@ -33,6 +33,8 @@ mod forge;
 mod frame;
 mod games_table;
 mod hearth;
+mod jewellers_bench;
+mod lapidary_wheel;
 mod leather_bench;
 mod loom;
 mod part;

@@ -6,7 +6,7 @@ use shared::material::Material;
 
 use super::{
     RING_ROWS, Shown, armour, arms, beast_heads, bottles, clothes, feet, footwear, fruit, hair,
-    legs, markings, neck, necklaces, sets, smithing, spawn_blade_row, spawn_blunt_row,
+    jewellery, legs, markings, neck, necklaces, sets, smithing, spawn_blade_row, spawn_blunt_row,
     spawn_body_row, spawn_picture_heading, spawn_picture_row, spawn_ring_row, spawn_shield_row,
     under, vegetables, waist, woodwork,
 };
@@ -41,10 +41,11 @@ pub(in crate::debug_menu) enum PicturePage {
     Vegetables,
     Woodwork,
     Smithing,
+    Jewellery,
 }
 
 impl PicturePage {
-    pub(super) const ALL: [Self; 24] = [
+    pub(super) const ALL: [Self; 25] = [
         Self::Bodies,
         Self::Hands,
         Self::Shoulders,
@@ -69,6 +70,7 @@ impl PicturePage {
         Self::Vegetables,
         Self::Woodwork,
         Self::Smithing,
+        Self::Jewellery,
     ];
 
     pub(super) fn name(self) -> &'static str {
@@ -97,6 +99,7 @@ impl PicturePage {
             Self::Vegetables => "Vegetables",
             Self::Woodwork => "Woodwork",
             Self::Smithing => "Smithing",
+            Self::Jewellery => "Jewellery",
         }
     }
 
@@ -155,6 +158,7 @@ impl PicturePage {
             Self::Vegetables => vegetables::spawn_vegetable_rows(grid),
             Self::Woodwork => woodwork::spawn_woodwork_rows(grid),
             Self::Smithing => smithing::spawn_smithing_rows(grid),
+            Self::Jewellery => jewellery::spawn_jewellery_rows(grid),
             Self::Coins => {
                 let coins = [Material::Copper, Material::Silver, Material::Gold];
                 armour::spawn_row(grid, "Coins", coins.into_iter().map(Shown::Coin));

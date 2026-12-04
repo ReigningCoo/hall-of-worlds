@@ -169,6 +169,8 @@ pub enum Look {
     Sheath(super::SheathLook),
     /// A smith's blank, by which it is, its metal and cells (`blank.rs`).
     Blank(super::BlankLook),
+    /// A jewellery blank, by which it is, its metal and cells (`jewel_blank.rs`).
+    JewelBlank(super::JewelBlankLook),
     /// A log, by its wood (`log.rs`).
     Log(Material),
     /// Kindling, by its wood (`log.rs`).

@@ -1,6 +1,6 @@
 # Jewellery: plan
 
-The owner's plan for Jewellery (agreed 2026-12-01, every recommendation accepted), child 6 of the Crafting plan, built on the Crafting foundations (`shared::stock`, `shared::craft`'s blanks, drafts, options by tool step and the potion quench; the drafts tab in `craft_panel`) and Smithing's Crucible and Draw Plate. Research: `research-jewellery.md`. Built so far: PR 1 (`shared: jewellery`, `crafting_bench`'s Jeweller's Bench and Lapidary Wheel, the tool items, Cabochon, gems' hardness, abrasives) PR 2 (the rules in `shared: jewellery`; rings' and necklaces' own options in `RollRequest`) PR 3 (the server: `Ability::Jewellery`, `shared: jewellery`'s order, the server's `connections/jewellery.rs`) and PR 4 (the panel: `client: jewellery`, the Designs tab's ring and necklace dropdowns in `client: craft_panel`'s `jewel_value.rs`).
+The owner's plan for Jewellery (agreed 2026-12-01, every recommendation accepted), child 6 of the Crafting plan, built on the Crafting foundations (`shared::stock`, `shared::craft`'s blanks, drafts, options by tool step and the potion quench; the drafts tab in `craft_panel`) and Smithing's Crucible and Draw Plate. Research: `research-jewellery.md`. Built so far: PR 1 (`shared: jewellery`, `crafting_bench`'s Jeweller's Bench and Lapidary Wheel, the tool items, Cabochon, gems' hardness, abrasives), PR 2 (the rules in `shared: jewellery`; rings' and necklaces' own options in `RollRequest`), PR 3 (the server: `Ability::Jewellery`, `shared: jewellery`'s order, the server's `connections/jewellery.rs`) and PR 4 (the panel: `client: jewellery`, the Designs tab's ring and necklace dropdowns in `client: craft_panel`'s `jewel_value.rs`) and PR 5 (pictures, bench models and the wiki); all built.
 
 ## Owner's decisions
 
@@ -58,3 +58,11 @@ The owner's plan for Jewellery (agreed 2026-12-01, every recommendation accepted
 - The workshop as the server finds it (a Jeweller's Bench, Lapidary Wheel or Forge faced, its furnace lit or not; a town's virtual benches by its Jeweller and Gem Cutter; carried tools, a lit fire faced a flame). What one run makes (the cut stone, the piece reset, each row's blank, or the finished ring or necklace) at its least quality with its chance and the beyond-skill note; Start, the count, Clear; the run's wash and gold fill.
 - Designs: the foundations' drafts tab for `recipe::Craft::Jewellery` (protocol 226); Use on empty rows lays out a ring's or necklace's usual steps. The ring and necklace options' dropdowns (`craft_panel`'s `jewel_value.rs`, the writer's markup).
 - Claude's choices for the owner to check: the cut as a dropdown under the steps rather than on the Lap's step itself (as Tailoring's loom); a piece in a row's first step's boxes or any of its steps before the join; the usual steps Use lays out.
+
+## Built in PR 5
+
+- Pictures of Jewellery's own five tools (`client: item_art`'s `tool/jewellery.rs`), lying flat on a Jeweller's Bench; the Crucible and Draw Plate keep Smithing's.
+- Pictures of the five blanks (`item_art`'s `jewel_blank.rs`, `Look::JewelBlank`), checked before stock in `look_of` (which also lets Smithing's blanks show at last: stock had been drawing every work piece). The Item Pictures debug panel has a Jewellery page.
+- Abrasives and the Cabochon cut already had pictures from PR 1.
+- Bench models (`dungeon_map`'s `furniture/jewellers_bench.rs`, `lapidary_wheel.rs`): the Jeweller's Bench's furnace with flames on its coals while lit, its bench pin and tool places; the Lapidary Wheel's Lap, drip pot, drive wheel and crank.
+- `docs/jewellery.md`'s Making jewellery (tools, benches, blanks, cutting, setting); the Jewellery panel's tool icons (`client: jewellery`'s `spaces.rs`) are these pictures.

@@ -5,7 +5,8 @@
 //! `hearth.rs`, the Workbench by `workbench.rs`, the Forge by `forge.rs`,
 //! the Leatherworker's Bench by `leather_bench.rs`, the Tannery by
 //! `tannery.rs`, the Spinning Wheel by `spinning_wheel.rs`, the Loom by
-//! `loom.rs`, the Tailor's Table by `tailor_table.rs`.
+//! `loom.rs`, the Tailor's Table by `tailor_table.rs`, the Jeweller's Bench
+//! by `jewellers_bench.rs`, the Lapidary Wheel by `lapidary_wheel.rs`.
 
 use bevy::prelude::*;
 use shared::crafting_bench::Craft;
@@ -37,8 +38,6 @@ pub(super) fn parts(piece: &Piece) -> Option<Vec<Part>> {
     if craft == Craft::Forge {
         return Some(super::forge::parts(piece));
     }
-    // Jewellery's (jewellery plan PR 1) are plain wooden benches until their
-    // own models (PR 5), the Jeweller's Bench's furnace unseen.
     if craft.is_hearth() {
         return super::hearth::parts(piece);
     }
@@ -53,6 +52,8 @@ pub(super) fn parts(piece: &Piece) -> Option<Vec<Part>> {
         Craft::SpinningWheel => return Some(super::spinning_wheel::parts(piece)),
         Craft::Loom => return Some(super::loom::parts(piece)),
         Craft::TailorTable => return Some(super::tailor_table::parts(piece)),
+        Craft::JewellersBench => return Some(super::jewellers_bench::parts(piece)),
+        Craft::LapidaryWheel => return Some(super::lapidary_wheel::parts(piece)),
         _ => {}
     }
     let table = Table::of(piece);
@@ -144,6 +145,9 @@ pub(in crate::dungeon_map) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option
         Furniture::CraftingBench {
             craft: Craft::TailorTable,
         } => return super::tailor_table::tool_spot(piece, kind),
+        Furniture::CraftingBench {
+            craft: Craft::JewellersBench,
+        } => return super::jewellers_bench::tool_spot(piece, kind),
         Furniture::CraftingBench { craft: Craft::Loom } => return None,
         _ => {}
     }

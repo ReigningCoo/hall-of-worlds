@@ -118,9 +118,8 @@ pub(super) fn swap_boxes(bench: &mut Bench, (from, to): ((usize, usize), (usize,
     true
 }
 
-/// The pictures for empty spaces, and for the tools drawn as icons: the
-/// Lap, which is no item, and those whose items have no model yet
-/// (jewellery plan PR 5 draws them).
+/// The pictures for empty spaces, and for the one tool drawn as an icon:
+/// the Lap, which is no item. Every other tool is drawn as its item.
 #[derive(Resource)]
 pub(super) struct SpaceIcons {
     pub(super) draft: Handle<Image>,
@@ -145,11 +144,11 @@ impl FromWorld for SpaceIcons {
             tools: [
                 Handle::default(),
                 Handle::default(),
-                assets.load("icons/delapouite/stake-hammer.png"),
-                assets.load("icons/delapouite/clamp.png"),
-                assets.load("icons/delapouite/flint-spark.png"),
-                assets.load("icons/delapouite/chisel.png"),
-                assets.load("icons/lorc/crystal-shine.png"),
+                Handle::default(),
+                Handle::default(),
+                Handle::default(),
+                Handle::default(),
+                Handle::default(),
                 assets.load("icons/delapouite/stone-wheel.png"),
             ],
         }

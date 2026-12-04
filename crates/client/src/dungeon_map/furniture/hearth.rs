@@ -159,7 +159,7 @@ pub(super) fn tool_place(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
 }
 
 /// The middle of a hearth's firebox in the world (on flat floor), where its
-/// flames stand (a Forge's on its coals), or `None` for anything else.
+/// flames stand (a Forge's and a Jeweller's Bench's on their coals), or `None` for anything else.
 pub(in crate::dungeon_map) fn firebox(piece: &Piece) -> Option<Vec3> {
     if let Furniture::Fireplace { fireplace } = piece.furniture {
         return Some(super::fireplace::fire_spot(piece, fireplace));
@@ -169,6 +169,9 @@ pub(in crate::dungeon_map) fn firebox(piece: &Piece) -> Option<Vec3> {
     };
     if craft == shared::crafting_bench::Craft::Forge {
         return Some(super::forge::fire_spot(piece));
+    }
+    if craft == shared::crafting_bench::Craft::JewellersBench {
+        return Some(super::jewellers_bench::fire_spot(piece));
     }
     if !craft.is_fired() {
         return None;
