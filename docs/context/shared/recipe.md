@@ -5,7 +5,7 @@ Recipes (plan: `docs/context/recipes.md`): recipe scrolls as items, and each cha
 ## Files
 
 - `crates/shared/src/recipe.rs`: the module list and re-exports. Tests in `recipe/tests.rs`.
-- `recipe/craft.rs`: `Craft` (Cooking, Alchemy, Woodwork (woodwork plan PR 4: its Plans), Smithing (smithing plan PR 4: its Patterns), Leatherwork (leatherwork plan PR 4: its Templates); new ones at the end; `name`; `takes_drafts`: every craft but Cooking and Alchemy). Woodwork, Smithing and Leatherwork have no scrolls: their `RecipeForm` is named "Recipe" and teaches nothing.
+- `recipe/craft.rs`: `Craft` (Cooking, Alchemy, Woodwork (woodwork plan PR 4: its Plans), Smithing (smithing plan PR 4: its Patterns), Leatherwork (leatherwork plan PR 4: its Templates), Tailoring (tailoring plan PR 6: its Designs); new ones at the end; `name`; `takes_drafts`: every craft but Cooking and Alchemy). Woodwork, Smithing, Leatherwork and Tailoring have no scrolls: their `RecipeForm` is named "Recipe" and teaches nothing.
 - `recipe/form.rs`: `RecipeForm`, `RECIPE_GRAMS`, `new_item`, `dev_recipe`, `Item::recipe`.
 - `recipe/book.rs`: `RecipeBook`, `Entry`, `Own`, `Refused`, `Removed`, `MOST_OWN`.
 - `recipe/write.rs`: `RecipeBook::write`, `write_draft`, `fitting_name`, `MOST_NAME_CHARS`. Drafts' tests in `recipe/draft_tests.rs`.

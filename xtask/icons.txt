@@ -247,3 +247,8 @@ delapouite/stone-wheel
 delapouite/clamp
 delapouite/pouring-pot
 lorc/metal-bar
+delapouite/rolled-cloth
+lorc/comb
+delapouite/sewing-string
+lorc/cauldron
+delapouite/shears

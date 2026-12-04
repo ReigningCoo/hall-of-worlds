@@ -43,7 +43,7 @@ Tailoring's rules (tailoring plan PR 3, owner 2026-12-01; plan `docs/context/tai
 
 ## Used by
 
-- `stock` (`StockForm::textile`, names), `item` (`tailor_def.rs`), `shop` (tailors sell the tools), `crafting_bench` (its benches hold the tools, PR 4; `Craft` for `Tailorshop`), `ability` (`Ability::Tailor`, PR 5), `protocol` (the order, `Tailored`), the server (`connections/tailor.rs`, PR 5). The panel (PR 6) later.
+- `stock` (`StockForm::textile`, names), `item` (`tailor_def.rs`), `shop` (tailors sell the tools), `crafting_bench` (its benches hold the tools, PR 4; `Craft` for `Tailorshop`), `ability` (`Ability::Tailor`, PR 5), `protocol` (the order, `Tailored`), the server (`connections/tailor.rs`, PR 5), the client's `tailoring` panel (PR 6).
 
 ## Notes
 
