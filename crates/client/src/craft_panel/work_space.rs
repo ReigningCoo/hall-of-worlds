@@ -64,6 +64,7 @@ pub fn output_item(
             stage: 0,
             construction: draft.request.construction,
             pattern: None,
+            jewel: None,
         },
     };
     if blank.becomes != draft.kind {

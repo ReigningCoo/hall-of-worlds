@@ -1,24 +1,65 @@
 //! Jewellery (jewellery plan, owner 2026-12-01): rings, necklaces and cut
-//! gems made along rows of steps, as Cooking's, each a tool with its own
+//! gems made along two rows of steps, as Cooking's, each a tool with its own
 //! sub-skill under Jewellery. PR 1 is its data: the eight tools (`Tool`:
 //! Smithing's Crucible and Draw Plate, the Jeweller's Hammer, Pliers,
 //! Blowpipe, Graver and Burnisher, and the Lapidary Wheel's own Lap), their
 //! sub-skills (`skills.rs`) and learning them by carrying a tool. The
 //! benches are `crafting_bench`'s Jeweller's Bench and Lapidary Wheel, gems'
 //! hardness `material::Material::hardness`, the abrasives `stock::Stock::
-//! Abrasive`. The rules come in PR 2.
+//! Abrasive`. PR 2 its rules, on `shared::craft`: steps in two rows with a
+//! join (`JewelStep`), blanks (`Blank`) and what a design needs (`Parts`),
+//! which step decides which option (`OPTIONS`, `request_for`), cutting gems
+//! by hardness (`cutting.rs`), setting and unsetting (`setting.rs`), heat
+//! (`Heat`), the process checked (`JewelWork::check`), what it takes
+//! (`uses`), its chance and quality (`plan_jewellery`), waste and times
+//! (`run.rs`) and what it gives (`make.rs`). The server's order is PR 3's.
 
 // Split into files (`cargo xtask lint` keeps files small).
+mod blank;
+mod check;
+mod cutting;
+mod lanes;
 mod learn;
+mod make;
+mod options;
+mod parts;
+mod plan;
+mod rows;
+mod run;
+mod setting;
 mod skills;
+mod step;
 mod tool;
+mod uses;
+mod work;
 
+pub use blank::Blank;
+pub use check::{FINISHING_TOOLS, JOINING_TOOLS};
+pub use cutting::{
+    Cutting, DIAMOND_DUST_GRAMS, EMERY_GRAMS, SLOW_TIMES, abrasive_grams, cut_gem, cut_size,
+    cutting, is_cut, rough_of,
+};
 pub use learn::learn_sub_skills;
+pub use make::{blank_piece, cut_stone, made_blanks, made_item, reset};
+pub use options::{OPTIONS, request_for, tool_kinds};
+pub use parts::{Main, Parts};
+pub use plan::{history_before, plan_jewellery, rolled};
+pub use rows::{Rows, split};
+pub use run::{
+    CAST_WASTE_PERCENT, CHAIN_TIMES, DRAW_WASTE_PERCENT, ENGRAVE_WASTE_PERCENT, LEAST_STEP_SECONDS,
+    run_seconds, waste_percent,
+};
+pub use setting::{SetRefused, places_for, set_gems, set_made, settings_mut, settings_of, unset};
 pub use skills::{
     BURNISHING, CASTING, ENGRAVING, FORMING, GEM_CUTTING, JEWELLERY, LINKING, SOLDERING,
     SUB_SKILLS, WIREDRAWING,
 };
+pub use step::{JewelStep, Row, tools_of};
 pub use tool::Tool;
+pub use uses::{JewelUses, blank_grams, is_cord, uses, usual};
+pub use work::{Heat, JewelJob, JewelRefused, JewelWork, Lane};
 
+#[cfg(test)]
+mod rules_tests;
 #[cfg(test)]
 mod tests;

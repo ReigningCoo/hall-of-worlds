@@ -21,7 +21,6 @@ use crate::blade::BladeForm;
 use crate::blunt::BluntForm;
 use crate::clothing::ClothingForm;
 use crate::footwear::FootwearForm;
-use crate::item::Item;
 use crate::ranged::RangedForm;
 use crate::underclothes::UnderForm;
 
@@ -33,9 +32,12 @@ mod choices;
 mod fields;
 mod furniture_choices;
 mod gem;
+mod gems;
 mod give;
 mod give_to;
 mod give_weapon;
+mod jewel_all;
+mod jewel_choices;
 mod key;
 mod limits;
 mod make;
@@ -46,6 +48,7 @@ mod necklace_name;
 mod necklace_roll;
 mod necklace_weight;
 mod request;
+mod request_asked;
 mod ring;
 mod ring_ask;
 mod ring_roll;
@@ -61,9 +64,10 @@ pub use key::{KeyForm, KeyFound, KeyPlace, KeyUse, Turned};
 pub use limits::Limits;
 pub use make::{ItemOrder, batch_seed, make_item, try_make_item};
 pub use necklace::{
-    Charm, CordStyle, Link, Medallion, NecklaceForm, NecklaceLength, Ornament, Strand, Thickness,
-    TorcEnd,
+    Charm, CordStyle, Link, Medallion, NecklaceForm, NecklaceLength, Ornament, OrnamentKind,
+    Strand, StrandKind, Thickness, TorcEnd,
 };
+pub use necklace_ask::necklace_metals as jewellery_metals;
 pub(crate) use request::keep_only;
 pub use request::{Field, Refused, RollRequest};
 pub use ring::{BandWidth, Mount, Pattern, Profile, RingForm, Setting};
@@ -241,63 +245,10 @@ impl ItemForm {
             _ => None,
         }
     }
-
-    /// The gems set in it.
-    pub fn gems(&self) -> impl Iterator<Item = &Item> {
-        let settings = match self {
-            Self::Ring(ring) => ring.settings.as_slice(),
-            Self::Necklace(necklace) => necklace.settings.as_slice(),
-            Self::Gem(_)
-            | Self::Blade(_)
-            | Self::Blunt(_)
-            | Self::Ranged(_)
-            | Self::Shield(_)
-            | Self::Ammo(_)
-            | Self::Hands(_)
-            | Self::Shoulders(_)
-            | Self::Torso(_)
-            | Self::Head(_)
-            | Self::Arms(_)
-            | Self::Legs(_)
-            | Self::Waist(_)
-            | Self::Feet(_)
-            | Self::Neck(_)
-            | Self::Footwear(_)
-            | Self::Under(_)
-            | Self::Clothing(_)
-            | Self::Set(_)
-            | Self::Key(_)
-            | Self::Herb(_)
-            | Self::Bottle(_)
-            | Self::Fruit(_)
-            | Self::Vegetable(_)
-            | Self::Fungus(_)
-            | Self::Ointment(_)
-            | Self::Paste(_)
-            | Self::Powder(_)
-            | Self::Cask(_)
-            | Self::Flour(_)
-            | Self::Egg(_)
-            | Self::Log(_)
-            | Self::Kindling(_)
-            | Self::Vessel(_)
-            | Self::Yeast(_)
-            | Self::Food(_)
-            | Self::Recipe(_)
-            | Self::Lantern(_)
-            | Self::Butchered(_)
-            | Self::Stock(_)
-            | Self::Work(_)
-            | Self::Furniture(_)
-            | Self::Part(_)
-            | Self::Sheath(_)
-            | Self::Lace(_)
-            | Self::Dyestuff(_) => &[],
-        };
-        settings.iter().filter_map(|setting| setting.gem.as_ref())
-    }
 }
 
+#[cfg(test)]
+mod jewel_tests;
 #[cfg(test)]
 mod make_tests;
 #[cfg(test)]

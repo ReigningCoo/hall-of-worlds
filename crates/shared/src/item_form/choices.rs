@@ -7,9 +7,8 @@ use super::armour_choices::armour_choices;
 use super::fields::fields;
 use super::furniture_choices::furniture_choices;
 use super::gem::GemAsk;
-use super::necklace_ask::{NecklaceAsk, SETTINGS as NECKLACE_SETTINGS, necklace_metals};
+use super::jewel_choices::{necklace_choices, ring_choices};
 use super::request::{Field, RollRequest};
-use super::ring_ask::RingAsk;
 use crate::armour::{Construction, Dye, Finish, Style};
 use crate::blade;
 use crate::item::{ItemKind, Quality};
@@ -60,12 +59,19 @@ pub struct Choices {
     pub heels: Vec<crate::footwear::Heel>,
     pub fastenings: Vec<crate::footwear::Fastening>,
     pub decorations: Vec<crate::footwear::Decoration>,
+    /// Rings' and necklaces' own options (jewellery plan PR 2).
+    pub profiles: Vec<super::Profile>,
+    pub band_widths: Vec<super::BandWidth>,
+    pub surfaces: Vec<super::Pattern>,
+    pub strands: Vec<super::StrandKind>,
+    pub ornaments: Vec<super::OrnamentKind>,
+    pub lengths: Vec<super::NecklaceLength>,
+    pub thicknesses: Vec<super::Thickness>,
+    pub chain_links: Vec<super::Link>,
+    pub torc_ends: Vec<super::TorcEnd>,
     /// Whether it takes limits (sizes and weights, which aren't a list).
     pub limits: bool,
 }
-
-/// The settings a ring may have.
-const SETTINGS: [u8; 5] = [0, 1, 2, 3, 5];
 
 /// What each option can be for a new item of this kind and quality, given the other
 /// options asked for in `request` (the option's own value there is ignored): a style
@@ -200,76 +206,6 @@ fn gem_choices(quality: Quality, request: &RollRequest) -> Choices {
                 ..ask
             };
             ask.check(quality, true).is_ok()
-        }),
-        ..Choices::default()
-    }
-}
-
-fn ring_choices(quality: Quality, request: &RollRequest) -> Choices {
-    let ask = RingAsk::of(request);
-    let ok = |ask: RingAsk| ask.check(quality).is_ok();
-    let gem = ask.gem;
-    Choices {
-        materials: passing(necklace_metals(), |metal| {
-            ok(RingAsk {
-                metal: Some(metal),
-                ..ask
-            })
-        }),
-        settings: passing(SETTINGS, |count| {
-            ok(RingAsk {
-                settings: Some(count),
-                ..ask
-            })
-        }),
-        gem_materials: passing(Material::GEMS, |material| {
-            let gem = GemAsk {
-                material: Some(material),
-                ..gem
-            };
-            ok(RingAsk { gem, ..ask })
-        }),
-        gem_cuts: passing(Cut::ALL, |cut| {
-            let gem = GemAsk {
-                cut: Some(cut),
-                ..gem
-            };
-            ok(RingAsk { gem, ..ask })
-        }),
-        ..Choices::default()
-    }
-}
-
-fn necklace_choices(quality: Quality, request: &RollRequest) -> Choices {
-    let ask = NecklaceAsk::of(request);
-    let ok = |ask: NecklaceAsk| ask.check(quality).is_ok();
-    let gem = ask.gem;
-    Choices {
-        materials: passing(necklace_metals(), |metal| {
-            ok(NecklaceAsk {
-                metal: Some(metal),
-                ..ask
-            })
-        }),
-        settings: passing(NECKLACE_SETTINGS, |count| {
-            ok(NecklaceAsk {
-                settings: Some(count),
-                ..ask
-            })
-        }),
-        gem_materials: passing(Material::GEMS, |material| {
-            let gem = GemAsk {
-                material: Some(material),
-                ..gem
-            };
-            ok(NecklaceAsk { gem, ..ask })
-        }),
-        gem_cuts: passing(Cut::ALL, |cut| {
-            let gem = GemAsk {
-                cut: Some(cut),
-                ..gem
-            };
-            ok(NecklaceAsk { gem, ..ask })
         }),
         ..Choices::default()
     }

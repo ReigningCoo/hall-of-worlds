@@ -54,6 +54,26 @@ pub enum Strand {
     Torc { ends: TorcEnd },
 }
 
+/// What goes round the neck, as a draft asks for it (`Strand` without its
+/// details).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum StrandKind {
+    Cord,
+    Chain,
+    Torc,
+}
+
+/// What hangs from it, as a draft asks for it (`Ornament` without its
+/// details).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum OrnamentKind {
+    None,
+    Pendant,
+    Amulet,
+    Stations,
+    Charm,
+}
+
 /// How far down it hangs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum NecklaceLength {

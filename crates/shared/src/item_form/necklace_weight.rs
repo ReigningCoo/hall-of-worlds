@@ -31,6 +31,13 @@ impl NecklaceForm {
             // A twisted bar some 6 mm across.
             Strand::Torc { .. } => grams(self.length_mm() * 30, self.metal),
         };
+        (strand + self.ornament_grams()).max(1)
+    }
+
+    /// Its ornament's own weight at an ordinary size, in grams (a pendant's or
+    /// amulet's mount, a charm, stations' settings): what a jeweller casts
+    /// for it apart from the strand (jewellery plan PR 2).
+    pub fn ornament_grams(&self) -> u32 {
         let ornament = match self.ornament {
             Ornament::None => 0,
             Ornament::Pendant => 200,
@@ -38,7 +45,13 @@ impl NecklaceForm {
             Ornament::Stations => 100 * self.settings.len() as u32,
             Ornament::Charm(_) => 400,
         };
-        (strand + grams(ornament, self.metal)).max(1)
+        grams(ornament, self.metal)
+    }
+
+    /// The same made at this size, as `grams_at` scales.
+    pub fn ornament_grams_at(&self, size: Size) -> u32 {
+        let quarters = size.quarters() as u64;
+        (self.ornament_grams() as u64 * quarters * quarters / 16) as u32
     }
 
     /// Its own weight made at this size, larger necks taking longer strands.
