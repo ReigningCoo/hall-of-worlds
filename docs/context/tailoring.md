@@ -28,7 +28,7 @@ The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan
 | 3 | Tailoring rules (`shared::tailoring` on `shared::craft`): the six tools as items, the branch's six leaves, processes fibre to cloth, fibre traits, fulling and felt, dyeing with Dye bottles and heat, making garments, waste by step, padding layers, the potion bath, run times (built) | 2, foundations | in order |
 | 3b-1 | Garments' own options in designs (owner chose per option, split by tool, 2026-12-04): the picker every garment's roll goes through, `RollRequest::tailored` (the Shears': garment and cut) and `sewn` (the Needle's: closures, decoration, lining, quilting), clothes' 16 garments (built) | 3 | in order |
 | 3b-2 | Underclothes' 9 garments and padding's sleeves the same way; a fur lining taking Fur leather and gold thread taking a Gold Ingot's grams in a making; the order and the server (built) | 3b-1 | in order |
-| 3b-3 | The Designs tab's pickers per option, reusable by the other crafts' draft writers | 3b-2 | in order |
+| 3b-3 | The Designs tab's pickers per option (the draft writer's extra dropdowns, reusable by the other crafts' writers), the panel's fur and gold boxes (built) | 3b-2 | in order |
 | 4 | Benches: Spinning Wheel, Loom, Tailor's Table on `crafting_bench`, placed in castles, towers and farmhouses, towns' virtual workshop, models | 3 | in order |
 | 5 | The server: the Tailor ability, the order checked against what is carried, at a bench or in town, heat, practice, outputs | 3, 4 | in order |
 | 6 | The client: the Tailoring panel on `craft_panel` (tabs Tailoring and Designs) | 5 | in order |

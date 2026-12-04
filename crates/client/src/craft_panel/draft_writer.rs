@@ -13,6 +13,8 @@ use shared::item_form::{Field, RollRequest, choices, fields};
 use shared::protocol::{ClientMessage, RecipeAsk};
 use shared::recipe::{Craft, MOST_NAME_CHARS, fitting_name};
 
+use super::draft_extras::{extra_press, show_extras};
+use super::extra_options::ExtraOption;
 use super::option_asking::asking;
 use super::option_value::{FIELDS, OptionValue, any, asked, ui_name, values, words};
 use crate::dom::{Dom, UiEvent, UiValue};
@@ -29,6 +31,8 @@ pub struct DraftWriter {
     kinds: Vec<ItemKind>,
     /// Each option's values offered, as last shown.
     offered: Vec<(Field, Vec<OptionValue>)>,
+    /// The extra dropdowns' options, as last shown (`draft_extras.rs`).
+    extras: Vec<ExtraOption>,
 }
 
 /// What a change on the writer did.
@@ -53,6 +57,7 @@ impl DraftWriter {
     pub fn forget_shown(&mut self) {
         self.kinds.clear();
         self.offered.clear();
+        self.extras.clear();
     }
 
     /// The name it is written under: the Name box's, else the automatic one.
@@ -156,6 +161,13 @@ fn show_options(dom: &mut Dom, form: &str, writer: &mut DraftWriter) {
             .map_or(0, |at| at + 1);
         dom.set(&id, "value", &selected.to_string());
     }
+    show_extras(
+        dom,
+        form,
+        writer.kind,
+        &mut writer.request,
+        &mut writer.extras,
+    );
 }
 
 /// What this event did on the writer in `form`, if anything.
@@ -174,6 +186,9 @@ pub fn draft_press(event: &UiEvent, form: &str, writer: &mut DraftWriter) -> Opt
             writer.size = index
                 .checked_sub(1)
                 .and_then(|at| Size::ALL.get(at).copied());
+        }
+        (name, UiValue::Choice { index, .. }) if name.starts_with("draft_extra_") => {
+            writer.request = extra_press(name, *index, &writer.extras, writer.request)?;
         }
         (name, UiValue::Choice { index, .. }) => {
             let field = FIELDS

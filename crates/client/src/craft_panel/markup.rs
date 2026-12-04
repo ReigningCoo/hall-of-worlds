@@ -114,7 +114,9 @@ macro_rules! craft_book {
 /// Writing a draft (crafting foundations PR 3, `draft_writer.rs`): its
 /// heading (`draft_heading`, "Write a draft" unless a craft words it as its
 /// own), the kind (`draft_kind`), its size (`draft_size`), a dropdown for each option
-/// (`draft_<option>`, hidden until the kind takes it), the Name box and
+/// (`draft_<option>`, hidden until the kind takes it), the kind's own
+/// options (`draft_extra_0` to `_7`, `draft_extras.rs`: a garment's cut and
+/// stitching), the Name box and
 /// Write (`write`).
 #[macro_export]
 macro_rules! craft_draft_writer {
@@ -135,6 +137,10 @@ macro_rules! craft_draft_writer {
             r#"<select id="draft_ornament" width="170" hidden><option>Any</option></select><select id="draft_length" width="170" hidden><option>Any</option></select>"#,
             r#"<select id="draft_thickness" width="170" hidden><option>Any</option></select><select id="draft_chain_link" width="170" hidden><option>Any</option></select>"#,
             r#"<select id="draft_torc_ends" width="170" hidden><option>Any</option></select></div>"#,
+            r#"<div width="560"><select id="draft_extra_0" width="270" hidden><option>Any</option></select><select id="draft_extra_1" width="270" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_extra_2" width="270" hidden><option>Any</option></select><select id="draft_extra_3" width="270" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_extra_4" width="270" hidden><option>Any</option></select><select id="draft_extra_5" width="270" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_extra_6" width="270" hidden><option>Any</option></select><select id="draft_extra_7" width="270" hidden><option>Any</option></select></div>"#,
             r#"<span nowrap valign="middle">"#,
             $crate::craft_name_box!(),
             r#"<button id="write" class="main">Write</button></span><hr/></div>"#

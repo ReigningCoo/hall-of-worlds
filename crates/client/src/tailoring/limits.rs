@@ -8,7 +8,7 @@
 use shared::craft::Quench;
 use shared::id::Id;
 use shared::item::{Inventory, Item};
-use shared::tailoring::{Stage, dye_in};
+use shared::tailoring::{Stage, dye_in, is_fur, is_gold};
 
 use super::bench::{Kind, Station};
 use crate::craft_panel::Refusal;
@@ -17,27 +17,29 @@ use crate::craft_panel::Refusal;
 pub(super) const MOST_BOXES: usize = 6;
 
 /// Every kind of box.
-const KINDS: [Kind; 6] = [
+const KINDS: [Kind; 8] = [
     Kind::Fibre,
     Kind::Thread,
     Kind::Cloth,
     Kind::Dye,
     Kind::Water,
     Kind::Potion,
+    Kind::Fur,
+    Kind::Gold,
 ];
 
 /// The most of each kind on the whole row.
 fn most(kind: Kind) -> usize {
     match kind {
         Kind::Fibre | Kind::Thread | Kind::Cloth | Kind::Dye => 4,
-        Kind::Water | Kind::Potion => 1,
+        Kind::Water | Kind::Potion | Kind::Fur | Kind::Gold => 1,
     }
 }
 
 /// What a box takes, and how to empty or move a filled one.
 pub(super) fn tip(filled: bool) -> String {
     let takes = "Fibre, thread or cloth to work; with a design, cloth and thread to \
-        sew it; bottles of Dye or a bottle of water for the Vat, or a potion to bathe \
+        sew it, fur leather for a fur lining or a gold ingot for gold thread; bottles of Dye or a bottle of water for the Vat, or a potion to bathe \
         it in last; all carried";
     match filled {
         true => format!("{takes}. Click to take it out, or drag it to another box."),
@@ -62,6 +64,12 @@ pub(super) fn kind_of(carried: &Inventory, id: Id) -> Result<Kind, Refusal> {
         Some(Stage::Cloth) => return Ok(Kind::Cloth),
         None => {}
     }
+    if is_fur(item) {
+        return Ok(Kind::Fur);
+    }
+    if is_gold(item) {
+        return Ok(Kind::Gold);
+    }
     if dye_in(item).is_some() {
         return Ok(Kind::Dye);
     }
@@ -69,7 +77,7 @@ pub(super) fn kind_of(carried: &Inventory, id: Id) -> Result<Kind, Refusal> {
         Some(Quench::Water) => Ok(Kind::Water),
         Some(Quench::Potion(_)) => Ok(Kind::Potion),
         Some(Quench::Brine) => Err("Salt water won't do: fresh water"),
-        _ => Err("Only fibre, thread, cloth, Dye, a bottle of water or a potion"),
+        _ => Err("Only fibre, thread, cloth, Dye, water, a potion, fur or gold"),
     }
 }
 
@@ -104,6 +112,8 @@ pub(super) fn bench_ok(steps: &[Station]) -> Result<(), Refusal> {
                 Kind::Dye => "Four stacks of Dye at most",
                 Kind::Water => "One bottle of water",
                 Kind::Potion => "One potion",
+                Kind::Fur => "One piece of fur",
+                Kind::Gold => "One gold ingot",
             });
         }
     }
