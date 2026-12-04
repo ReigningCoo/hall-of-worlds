@@ -4,7 +4,7 @@
 //! works, what the form takes and the beyond-skill note, and on the right
 //! Start, the count with its buttons, Clear, the product's frame and what
 //! one run makes. Forms (`book_page`): the designs tab's own form goes in
-//! it (`forms`, `craft_panel::craft_designs!`). The words set by code are
+//! it (`pot_forms`, `craft_panel::craft_designs!`). The words set by code are
 //! the language files' (`pottery.ftl`).
 
 use crate::dom::Template;

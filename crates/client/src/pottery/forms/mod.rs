@@ -29,7 +29,7 @@ pub(super) use show::{show_forms, spawn_book};
 pub(super) const TABS: [&str; 2] = ["Pottery", "Forms"];
 
 /// The book's own form (`craft_designs!`), inside the panel's `book_page`.
-const FORM: &str = "forms";
+const FORM: &str = "pot_forms";
 
 /// On the Pottery panel's `book_page`: the book's form goes in it.
 #[derive(Component)]
