@@ -14,7 +14,7 @@ use crate::material::Material;
 use crate::vessel::VesselKind;
 
 /// A Greenware pot of `body` formed from `draft`, its id 40.
-fn greenware(draft: &Draft, body: Material) -> Item {
+pub(super) fn greenware(draft: &Draft, body: Material) -> Item {
     let lump = clay(body, 20_000);
     let tools: &[Tool] = match Product::of(draft).unwrap().turned {
         true => &FULL,

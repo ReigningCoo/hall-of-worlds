@@ -266,6 +266,9 @@ fn aim(ability: Ability, target: Option<Id>) -> Option<Option<Id>> {
         | Ability::Leatherwork
         | Ability::Tailor
         | Ability::Jewellery
+        // Glassblowing's and Pottery's from glass and pottery plan PR 5.
+        | Ability::Glassblowing
+        | Ability::Pottery
         // Opens the design panel (magic plan PR 9), never sent.
         | Ability::Magic => None,
         // On no one: the water or tree faced, or the log chosen

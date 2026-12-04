@@ -67,6 +67,7 @@ mod for_others;
 mod fungus_harm;
 mod give;
 mod give_items;
+mod glass_pottery;
 mod go_to_place;
 #[cfg(feature = "listen")]
 mod hosting;
@@ -231,9 +232,8 @@ pub struct Client {
     pub(crate) seen_lights: BTreeMap<Id, (u32, bool)>,
     /// What the character is like.
     pub(crate) sheet: Sheet,
-    /// Its action bar (`CharacterSave::action_bar`).
+    /// Its action bar and the World Gates it has gone through (`CharacterSave::action_bar`, `gates`).
     action_bar: shared::ability::ActionBar,
-    /// The World Gates it has gone through (`CharacterSave::gates`).
     gates: BTreeSet<u32>,
     /// What it was last told is on the ground under the player.
     pub(crate) ground_told: GroundTold,
@@ -245,9 +245,8 @@ pub struct Client {
     /// How much it can do now, and how fast that comes back.
     energy: Energy,
     pub(crate) speed: u32,
-    /// What it has asked to do and hasn't had the energy for yet, in order.
+    /// What it asked to do and hasn't the energy for yet, in order; the ability winding up and attacks.
     waiting: VecDeque<Action>,
-    /// The ability it is winding up, and its attacks so far.
     fight: crate::combat::Fight,
     /// What Press Oil or Press Juice (a fruit) presses while it goes on.
     pressing: Option<shared::potion::Pressing>,
@@ -259,6 +258,7 @@ pub struct Client {
     leatherwork: Option<shared::leatherwork::LeatherworkOrder>,
     tailoring: Option<shared::tailoring::TailoringOrder>,
     jewellery: Option<shared::jewellery::JewelleryOrder>,
+    glass_pottery: glass_pottery::Orders,
     fermenting: Option<shared::ferment::FermentOrder>,
     /// The spell asked for, and the one under way (`cast.rs`); shots in flight (`combat/shoot.rs`).
     casting: cast::Casting,

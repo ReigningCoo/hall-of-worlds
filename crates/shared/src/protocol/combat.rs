@@ -86,6 +86,12 @@ pub enum Landed {
     /// One run of a jewellery order ended (Jewellery: `target` is `None`):
     /// what came of it and how many runs are left.
     Jewellery { made: Jewelled, left: u32 },
+    /// One run of a glassblowing order ended (Glassblowing: `target` is
+    /// `None`): what came of it and how many runs are left.
+    Glass { made: Crafted, left: u32 },
+    /// One run of a pottery order ended (Pottery: `target` is `None`): what
+    /// came of it and how many runs are left.
+    Pottery { made: Crafted, left: u32 },
 }
 
 /// What one run of an Alchemy process made (`Landed::Alchemy`). The
@@ -209,6 +215,21 @@ pub enum Jewelled {
     Failed,
     /// It made this many things, the first of this kind, at this quality: a
     /// blank or two, a ring or necklace, a cut stone, or a piece reset.
+    Made {
+        kind: crate::item::ItemKind,
+        count: u32,
+        quality: Quality,
+    },
+}
+
+/// What one run of a glassblowing or pottery order made (`Landed::Glass`,
+/// `Landed::Pottery`). A failure uses up what it took.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Crafted {
+    /// The chance roll failed.
+    Failed,
+    /// It made this many things, the first of this kind, at this quality:
+    /// Glass stock, a blown piece, Greenware or a fired pot.
     Made {
         kind: crate::item::ItemKind,
         count: u32,

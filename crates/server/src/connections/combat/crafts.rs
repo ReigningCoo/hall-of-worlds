@@ -1,12 +1,15 @@
 //! The crafts' abilities started and landed (`start_ability`,
 //! `land_ability`): Alchemy, Cook, Woodwork, Smith, Leatherwork, Tailor
-//! and Jewellery, each run from the order its client kept.
+//! Jewellery, Glassblowing and Pottery, each run from the order its client
+//! kept.
 
 use shared::ability::Ability;
 
 use crate::ServerWorld;
 use crate::combat::Act;
-use crate::connections::{Client, alchemy, cook, jewellery, leatherwork, smith, tailor, woodwork};
+use crate::connections::{
+    Client, alchemy, cook, glass_pottery, jewellery, leatherwork, smith, tailor, woodwork,
+};
 
 /// A craft's ability started: whether the client is still there, and what
 /// it cost; `None` for any other ability.
@@ -23,6 +26,8 @@ pub(super) fn start_craft(
         Ability::Leatherwork => leatherwork::start_leatherwork(client, world),
         Ability::Tailor => tailor::start_tailor(client, world),
         Ability::Jewellery => jewellery::start_jewellery(client, world),
+        Ability::Glassblowing => glass_pottery::start_glass(client, world),
+        Ability::Pottery => glass_pottery::start_pottery(client, world),
         _ => return None,
     })
 }
@@ -38,6 +43,8 @@ pub(super) fn land_craft(act: &Act, client: &mut Client, world: &mut ServerWorld
         Act::Leatherwork => leatherwork::land_leatherwork(client, world),
         Act::Tailor => tailor::land_tailor(client, world),
         Act::Jewellery => jewellery::land_jewellery(client, world),
+        Act::Glassblow => glass_pottery::land_glass(client, world),
+        Act::Pottery => glass_pottery::land_pottery(client, world),
         _ => return None,
     })
 }

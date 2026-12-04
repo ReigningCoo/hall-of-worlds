@@ -9,7 +9,8 @@
 //! celadon) and the Kiln fires it again (salt thrown in instead), giving a
 //! draft's cup, jug, tankard, flask, bowl, mortar, cupel or crucible
 //! (`PRODUCTS`), only at a lit Kiln. Pottery's goods are `shared::clay`. PR 4
-//! is the server.
+//! the order the server runs (`PotteryOrder`, `Potshop`,
+//! `Inventory::check_pottery`).
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod fire_make;
@@ -21,6 +22,8 @@ mod forming;
 mod glazing;
 mod learn;
 mod options;
+mod order;
+mod order_check;
 mod product;
 mod run;
 mod skills;
@@ -39,6 +42,8 @@ pub use forming::{FormRefused, Forming, PotStep, Temper};
 pub use glazing::{GLAZE_PER_KG, Glazing, SALT_PER_KG};
 pub use learn::learn_sub_skills;
 pub use options::{OPTIONS, WHEEL_DECIDES, request_for};
+pub use order::{PotJob, PotteryOrder};
+pub use order_check::{PotChecked, PotOrderRefused, PotParts, Potshop};
 pub use product::{CLAY_VESSELS, PRODUCTS, Product};
 pub use run::{DRYING_SECONDS, POTTERY_PRACTICE, fire_seconds, form_seconds, ticks};
 pub use skills::{FIRING, GLAZING, POTTERY, SUB_SKILLS, THROWING, TURNING, WEDGING};
@@ -49,5 +54,7 @@ pub use weight::{finishing_draft, fired_grams};
 mod fire_tests;
 #[cfg(test)]
 mod form_tests;
+#[cfg(test)]
+mod order_tests;
 #[cfg(test)]
 mod tests;

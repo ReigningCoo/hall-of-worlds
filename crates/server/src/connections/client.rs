@@ -81,6 +81,7 @@ impl Client {
             leatherwork: None,
             tailoring: None,
             jewellery: None,
+            glass_pottery: Default::default(),
             fermenting: None,
             casting: Default::default(),
             shooting: Default::default(),

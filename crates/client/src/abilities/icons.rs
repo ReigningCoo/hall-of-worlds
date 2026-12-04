@@ -34,6 +34,9 @@ pub(super) fn icon_path(ability: Ability) -> &'static str {
         Ability::Tailor => "icons/lorc/sewing-needle.png",
         // As what it makes and sets, gems.
         Ability::Jewellery => "icons/lorc/gems.png",
+        // As what each makes: a flask, and a pot (their shops' signs).
+        Ability::Glassblowing => "icons/lorc/round-bottom-flask.png",
+        Ability::Pottery => "icons/delapouite/amphora.png",
         Ability::Place => "icons/caro-asercion/armchair.png",
         Ability::Magic => MAGIC_ICON,
         Ability::RangedAttack => "icons/delapouite/bow-arrow.png",
