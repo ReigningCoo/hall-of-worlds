@@ -97,3 +97,15 @@ tailoring-does-band-loom = weaves thread into cloth: plain or twill, striped, ch
 tailoring-does-vat = a heated bath: bottles of Dye colour what is in it; a bottle of water fulls wool cloth or felts loose wool; a potion last bathes a garment in it. Needs a lit fire. Dyeing.
 tailoring-does-shears = cuts a design out of cloth, giving offcuts back: what it is and how it is built. Cutting Out.
 tailoring-does-needle = sews it with thread, and quilts padding in layers: its finish. Sewing.
+
+## The Jewellery panel's tools (jewellery plan PR 4): what each step does, then
+## its sub-skill.
+
+jewellery-does-crucible = melts an ingot and casts it: a ring's band, a chain's or torc's bar, a mount or a charm. Needs a furnace: a lit Jeweller's Bench or Forge. Casting.
+jewellery-does-draw-plate = draws a bar into wire: a chain's thickness. Wiredrawing.
+jewellery-does-hammer = shapes a band on the mandrel (profile, width, a hammered surface), or a torc and its ends. Forming.
+jewellery-does-pliers = links a chain, twists a band or torc; over both rows, joins an ornament by a jump ring. Linking.
+jewellery-does-blowpipe = solders a band's ends, settings for the stones and bails; over both rows, joins an ornament to its strand. Needs a flame. Soldering.
+jewellery-does-graver = engraves a surface, beast-head ends and seats for the stones. Engraving.
+jewellery-does-burnisher = sets cut stones, polishes, and finishes the piece, last; a potion in its box gives a weak lasting bonus. Alone, takes a piece's stones out and sets those given. Burnishing.
+jewellery-does-lap = cuts a rough gem with an abrasive into the cut chosen under the steps; a faceted stone comes out a size smaller. A Lapidary Wheel's own. Gem Cutting.

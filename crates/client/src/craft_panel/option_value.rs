@@ -16,9 +16,10 @@ use shared::ranged::AmmoMake;
 use shared::vessel::VesselKind;
 
 use super::footwear_value::{self, FootwearValue};
+use super::jewel_value::{self, JewelValue};
 
 /// Every option, in the order the panel shows them.
-pub const FIELDS: [Field; 29] = [
+pub const FIELDS: [Field; 38] = [
     Field::Part,
     Field::Furniture,
     Field::FurnitureSize,
@@ -36,6 +37,15 @@ pub const FIELDS: [Field; 29] = [
     Field::Heel,
     Field::Fastening,
     Field::Decoration,
+    Field::Profile,
+    Field::BandWidth,
+    Field::Surface,
+    Field::Strand,
+    Field::Ornament,
+    Field::Length,
+    Field::Thickness,
+    Field::ChainLink,
+    Field::TorcEnds,
     Field::Links,
     Field::Weave,
     Field::Rings,
@@ -93,6 +103,8 @@ pub enum OptionValue {
     PlateSize(PlateSize),
     /// Footwear's own options (leatherwork plan PR 4).
     Footwear(FootwearValue),
+    /// Rings' and necklaces' own options (jewellery plan PR 4).
+    Jewel(JewelValue),
 }
 
 /// A field's dropdown's name in a form.
@@ -121,7 +133,7 @@ pub fn ui_name(field: Field) -> &'static str {
         Field::Sleeves => "sleeves",
         Field::ScaleShape => "scale_shape",
         Field::PlateSize => "plate_size",
-        field => footwear_value::ui_name(field),
+        field => jewel_value::ui_name(field).unwrap_or_else(|| footwear_value::ui_name(field)),
     }
 }
 
@@ -151,7 +163,7 @@ pub fn any(field: Field) -> &'static str {
         Field::Sleeves => "Sleeves or not",
         Field::ScaleShape => "Any scales",
         Field::PlateSize => "Any plate size",
-        field => footwear_value::any(field),
+        field => jewel_value::any(field).unwrap_or_else(|| footwear_value::any(field)),
     }
 }
 
@@ -196,9 +208,12 @@ pub fn values(field: Field, choices: &Choices) -> Vec<OptionValue> {
         Field::PlateSize => (choices.plate_sizes.iter())
             .map(|&v| V::PlateSize(v))
             .collect(),
-        field => (footwear_value::values(field, choices).into_iter())
-            .map(V::Footwear)
-            .collect(),
+        field => match jewel_value::values(field, choices) {
+            Some(jewels) => jewels.into_iter().map(V::Jewel).collect(),
+            None => (footwear_value::values(field, choices).into_iter())
+                .map(V::Footwear)
+                .collect(),
+        },
     }
 }
 
@@ -225,7 +240,10 @@ pub fn words(value: OptionValue) -> String {
         OptionValue::Furniture(furniture) => design_name(furniture),
         OptionValue::FurnitureSize((long, short)) => format!("{long} × {short}"),
         OptionValue::Part(design) => design.name().to_string(),
-        OptionValue::Links(links) => links_words(links).to_owned(),
+        OptionValue::Links(Links::Butted) => "Butted links".to_owned(),
+        OptionValue::Links(Links::Riveted) => "Riveted links".to_owned(),
+        OptionValue::Links(Links::RivetedSolid) => "Riveted and solid links".to_owned(),
+        OptionValue::Links(Links::Welded) => "Welded links".to_owned(),
         OptionValue::Weave(Weave::FourInOne) => "4-in-1 weave".to_owned(),
         OptionValue::Weave(Weave::SixInOne) => "6-in-1 weave".to_owned(),
         OptionValue::Weave(Weave::Japanese) => "Japanese weave".to_owned(),
@@ -235,6 +253,7 @@ pub fn words(value: OptionValue) -> String {
         OptionValue::ScaleShape(shape) => format!("{shape:?} scales"),
         OptionValue::PlateSize(size) => format!("{size:?} plates"),
         OptionValue::Footwear(value) => footwear_value::words(value),
+        OptionValue::Jewel(value) => jewel_value::words(value),
     }
 }
 
@@ -267,16 +286,9 @@ pub fn asked(request: &RollRequest, field: Field) -> Option<OptionValue> {
         Field::Sleeves => request.sleeves.map(V::Sleeves),
         Field::ScaleShape => request.scale_shape.map(V::ScaleShape),
         Field::PlateSize => request.plate_size.map(V::PlateSize),
+        field if jewel_value::ui_name(field).is_some() => {
+            jewel_value::asked(request, field).map(V::Jewel)
+        }
         field => footwear_value::asked(request, field).map(V::Footwear),
-    }
-}
-
-/// How mail's links read.
-fn links_words(links: Links) -> &'static str {
-    match links {
-        Links::Butted => "Butted links",
-        Links::Riveted => "Riveted links",
-        Links::RivetedSolid => "Riveted and solid links",
-        Links::Welded => "Welded links",
     }
 }

@@ -1,6 +1,6 @@
 # Jewellery: plan
 
-The owner's plan for Jewellery (agreed 2026-12-01, every recommendation accepted), child 6 of the Crafting plan, built on the Crafting foundations (`shared::stock`, `shared::craft`'s blanks, drafts, options by tool step and the potion quench; the drafts tab in `craft_panel`) and Smithing's Crucible and Draw Plate. Research: `research-jewellery.md`. Built so far: PR 1 (`shared: jewellery`, `crafting_bench`'s Jeweller's Bench and Lapidary Wheel, the tool items, Cabochon, gems' hardness, abrasives) PR 2 (the rules in `shared: jewellery`; rings' and necklaces' own options in `RollRequest`) and PR 3 (the server: `Ability::Jewellery`, `shared: jewellery`'s order, the server's `connections/jewellery.rs`).
+The owner's plan for Jewellery (agreed 2026-12-01, every recommendation accepted), child 6 of the Crafting plan, built on the Crafting foundations (`shared::stock`, `shared::craft`'s blanks, drafts, options by tool step and the potion quench; the drafts tab in `craft_panel`) and Smithing's Crucible and Draw Plate. Research: `research-jewellery.md`. Built so far: PR 1 (`shared: jewellery`, `crafting_bench`'s Jeweller's Bench and Lapidary Wheel, the tool items, Cabochon, gems' hardness, abrasives) PR 2 (the rules in `shared: jewellery`; rings' and necklaces' own options in `RollRequest`) PR 3 (the server: `Ability::Jewellery`, `shared: jewellery`'s order, the server's `connections/jewellery.rs`) and PR 4 (the panel: `client: jewellery`, the Designs tab's ring and necklace dropdowns in `client: craft_panel`'s `jewel_value.rs`).
 
 ## Owner's decisions
 
@@ -22,7 +22,7 @@ The owner's plan for Jewellery (agreed 2026-12-01, every recommendation accepted
 1. Data (built): the tool items, the skill branch and learning, Cabochon, gems' hardness, abrasives, the two benches with placement, starting tools and virtual town benches, ring metals, shops, values.
 2. Rules (`shared::jewellery`, built): steps, the option table, blanks, gem cutting by hardness, setting and unsetting, heat, finishing from a draft on `shared::craft`.
 3. Server (built): the Jewellery ability, orders checked, runs, practice, bench heat, learning Gem Cutting at a Lapidary Wheel.
-4. Client: the Jewellery panel on `craft_panel` (two rows, joins, the Designs tab), previews.
+4. Client (built): the Jewellery panel on `craft_panel` (two rows, joins, the Designs tab), previews.
 5. Pictures and models (tools, blanks, benches) and the wiki (`docs/jewellery.md` gains Making). PRs 2 to 4 go in order; 5 any time after 1.
 
 ## Built in PR 1
@@ -49,3 +49,12 @@ The owner's plan for Jewellery (agreed 2026-12-01, every recommendation accepted
 - Heat: a Jeweller's Bench's furnace lit by Make Campfire and fed with kindling as a hearth (PR 1's `Craft::is_fired`, tested here); a Forge asked for heats the Crucible and Blowpipe; a lit campfire within 2 cells of a bench, or a lit fire faced away from one, is a flame for the Blowpipe.
 - Runs (the server's `connections/jewellery.rs`, `jewellery/`): practice for each step's sub-skill; Gem Cutting learned on first working at a Lapidary Wheel.
 - Claude's choices for the owner to check: the abrasive may be carried or lie in the Lapidary Wheel's storage (every other input carried); a failed cut or making uses up the metal, blanks, abrasive and rough stone, never the gems to set; a failed reset changes nothing; towns' virtual benches only within a town's own site, as the other crafts'.
+
+## Built in PR 4
+
+- `client: jewellery`: the Jewellery ability opens a panel with tabs Make and Designs (owner's name). The eight tools along the top as octagons (pale until their sub-skills are known; the Lap offered at a Lapidary Wheel before Gem Cutting is known, as the server teaches it there), outlined in the quality of the tool used or red when not to hand; the Lap drawn as a stone wheel, being no item.
+- Two rows of steps as Cooking's: a tool clicked goes to the end of the top row, dragged into either row where it is let go; a Blowpipe or Pliers step clicked becomes the join over both rows (clicked again, a step again), the top row's steps after it working the joined piece; no bottom step after the join.
+- Boxes under each step take carried ingots, blanks, leather cords, rough gems, rings and necklaces (what a row works: one a row, in its own steps before the join), cut stones (eight at most), an abrasive (only the Lap's, carried or in the Lapidary Wheel's storage) and a potion (only a Burnisher's). The Lap's cut is a dropdown under the steps while the Lap is on them.
+- The workshop as the server finds it (a Jeweller's Bench, Lapidary Wheel or Forge faced, its furnace lit or not; a town's virtual benches by its Jeweller and Gem Cutter; carried tools, a lit fire faced a flame). What one run makes (the cut stone, the piece reset, each row's blank, or the finished ring or necklace) at its least quality with its chance and the beyond-skill note; Start, the count, Clear; the run's wash and gold fill.
+- Designs: the foundations' drafts tab for `recipe::Craft::Jewellery` (protocol 226); Use on empty rows lays out a ring's or necklace's usual steps. The ring and necklace options' dropdowns (`craft_panel`'s `jewel_value.rs`, the writer's markup).
+- Claude's choices for the owner to check: the cut as a dropdown under the steps rather than on the Lap's step itself (as Tailoring's loom); a piece in a row's first step's boxes or any of its steps before the join; the usual steps Use lays out.

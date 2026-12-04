@@ -43,7 +43,8 @@ impl ScrollLook {
             | Craft::Woodwork
             | Craft::Smithing
             | Craft::Leatherwork
-            | Craft::Tailoring => (FRAC_PI_4, Emblem::ChefsHat),
+            | Craft::Tailoring
+            | Craft::Jewellery => (FRAC_PI_4, Emblem::ChefsHat),
         }
     }
 }
