@@ -9,11 +9,12 @@ Underclothes, all worn on the Skin layer: shirts and chemises (with stays as an 
 - `garment.rs`: `Garment` (which garment and how it is cut: `piece`, `bare`), passing each question to the garment's own file.
 - One file per garment, each with its options, roll, grid, names and base weight: `shirt.rs` (`Shirt`, `Length`, `Sleeves`, `Neck`, `Cut`, `Stays`), `braies.rs` (`Braies`, `BraiesLength`, `Fit`, `Waistband`, `Ends`), `band.rs` (`Band`, `BandForm`), `loincloth.rs` (`Loincloth`, `LoinForm`), `hose.rs` (`Hose`, `HoseFeet`, `HoseHeight`, `HoseMake`, `Held`, `Colours`), `socks.rs` (`Socks`, `SockMake`, `Toe`, `SockHeight`, `SockTop`), `petticoat.rs` (`Petticoat`, `SkirtLength`, `SkirtFullness`, `SkirtMake`, `SkirtWaist`), `coif.rs` (`Coif`, `CoifForm`, skullcaps included), `wimple.rs` (`Wimple`, `WimpleForm`).
 - `cloth.rs`: `Cloth` (plain, lawn, net), `Decoration`; materials, cloths, decorations, dyes and second colours by garment.
-- `roll.rs`: `roll`. `grid.rs`: `allowed`. `names.rs`: `specific_name`, `name`. `weight.rs`: `grams`, `grams_at`, `shape`. `table.rs`: `has`, `when` (`pub(crate)`: `shared::clothing` rolls from the same kind of tables).
+- `roll.rs`: `roll`, `roll_to`, `offers`. `grid.rs`: `allowed`. `names.rs`: `specific_name`, `name`. `weight.rs`: `grams`, `grams_at`, `shape`. `table.rs`: `has`, `when` (`pub(crate)`: `shared::clothing` rolls from the same kind of tables).
 
 ## Public API
 
 - `roll(rng, piece, quality)`: an `UnderForm` for an `UnderPiece::{Shirt, Braies, BreastBand, Loincloth, Hose, Socks, Petticoat, Coif, Wimple}` (the item kinds `Shirt`, `Braies`, `BreastBand`, `Loincloth`, `Hose`, `Socks`, `Petticoat`, `LinenCoif`, `Wimple`; `UnderPiece::of(kind)`).
+- Garments' own options (tailoring plan PR 3b-2): every garment's roll picks through `clothing::Picker` as clothes' do, the decoration (gold thread) the Needle's; `roll_to(rng, piece, quality, ask) -> Result<UnderForm, GarmentOpt>`, `offers(rng, piece, quality, ask)`; anything asked offers as Legendary, so a design may ask gold thread at any quality (`clothing::offered_at`).
 - `UnderForm { garment, material, cloth, decoration, dye, contrast }`: `piece`, `allowed`, `takes_cloth(cloth)` and `two_coloured()` (tailoring plan PR 3, `tailoring::dress`), `name` (a `String`), `specific_name`, `shape`, `grams`, `grams_at(size)`.
 - `Garment::{Shirt(Shirt), Braies(..), Band(..), Loincloth(..), Hose(..), Socks(..), Petticoat(..), Coif(..), Wimple(..)}`; `Garment::bare()`: the kind's locations this one leaves bare (a sleeveless shirt's arms, the feet of footless and stirrup hose), read through `Item::bare` / `Item::worn_locations`.
 

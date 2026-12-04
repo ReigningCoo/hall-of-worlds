@@ -21,6 +21,10 @@ pub struct Making<'a> {
     pub thread: Option<&'a Item>,
     /// Bottles of Dye for a Vat step.
     pub dyes: &'a [&'a Item],
+    /// Fur leather for a design's fur lining (PR 3b).
+    pub fur: Option<&'a Item>,
+    /// A Gold Ingot for a design's gold thread (PR 3b).
+    pub gold: Option<&'a Item>,
     /// A potion for a last Vat step.
     pub potion: Option<Quench>,
     /// The Vat is heated.
@@ -59,6 +63,12 @@ pub enum MakeRefused {
     /// dye or a potion with no Vat; a potion bath not the last step.
     Bath,
     TooLittleDye,
+    /// Fur missing, too little, not Fur leather, or given where the design
+    /// has no fur lining.
+    Fur,
+    /// Gold missing, too little, not a Gold Ingot, or given where the
+    /// design has no gold thread.
+    Gold,
 }
 
 impl Making<'_> {
@@ -99,6 +109,12 @@ impl Making<'_> {
             return Err(MakeRefused::Thread);
         }
         self.check_vat(&tools)?;
+        if self.fur.is_some_and(|item| !super::is_fur(item)) {
+            return Err(MakeRefused::Fur);
+        }
+        if self.gold.is_some_and(|item| !super::is_gold(item)) {
+            return Err(MakeRefused::Gold);
+        }
         Ok(product)
     }
 

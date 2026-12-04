@@ -24,6 +24,8 @@ mod weight;
 mod wimple;
 
 #[cfg(test)]
+mod ask_tests;
+#[cfg(test)]
 mod tests;
 
 use serde::{Deserialize, Serialize};
@@ -37,7 +39,7 @@ pub use hose::{Colours, Held, Hose, HoseFeet, HoseHeight, HoseMake};
 pub use loincloth::{LoinForm, Loincloth};
 pub use petticoat::{Petticoat, SkirtFullness, SkirtLength, SkirtMake, SkirtWaist};
 pub use piece::UnderPiece;
-pub use roll::roll;
+pub use roll::{offers, roll, roll_to};
 pub use shirt::{Cut, Length, Neck, Shirt, Sleeves, Stays};
 pub use socks::{SockHeight, SockMake, SockTop, Socks, Toe};
 pub use wimple::{Wimple, WimpleForm};

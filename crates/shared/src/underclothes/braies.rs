@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::table::{has, when};
-use crate::rng::Rng;
+use crate::clothing::{GarmentOpt, Picker};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum BraiesLength {
@@ -71,13 +71,13 @@ fn ends(length: BraiesLength) -> [(Ends, u64); 3] {
 }
 
 impl Braies {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let length = rng.pick_weighted(&LENGTHS);
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let length = pick.one(GarmentOpt::Length, &LENGTHS);
         Self {
             length,
-            fit: rng.pick_weighted(&FITS),
-            waist: rng.pick_weighted(&WAISTS),
-            ends: rng.pick_weighted(&ends(length)),
+            fit: pick.one(GarmentOpt::Fit, &FITS),
+            waist: pick.one(GarmentOpt::Waist, &WAISTS),
+            ends: pick.one(GarmentOpt::Ends, &ends(length)),
         }
     }
 

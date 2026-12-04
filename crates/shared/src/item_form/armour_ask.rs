@@ -89,6 +89,9 @@ fn rolled(
     if let Piece::Clothing(clothing) = piece {
         return super::garment_ask::clothing_to(rng, clothing, quality, request);
     }
+    if let Piece::Under(under) = piece {
+        return super::garment_ask::under_to(rng, under, quality, request);
+    }
     let Piece::Footwear(footwear) = piece else {
         return Ok(piece.roll(rng, quality, style));
     };

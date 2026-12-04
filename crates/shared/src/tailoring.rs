@@ -27,6 +27,7 @@ mod shop;
 mod stage;
 mod textile;
 mod tool;
+mod trim;
 
 pub use check::{MakeChecked, ProcessChecked, TailorChecked, TailorRefused};
 pub use cloth_ask::ClothAsk;
@@ -47,6 +48,7 @@ pub use shop::Tailorshop;
 pub use stage::{Stage, fibre_of, textile_of};
 pub use textile::{Grade, Prep, Textile};
 pub use tool::{CARDING, CUTTING_OUT, DYEING, SEWING, SPINNING, TAILORING, Tool, WEAVING};
+pub use trim::{GOLD_NET_GRAMS, GOLD_THREAD_GRAMS, fur_grams, gold_grams, is_fur, is_gold};
 
 #[cfg(test)]
 mod making_tests;

@@ -41,6 +41,8 @@ fn making<'a>(
         cloth,
         thread,
         dyes: &[],
+        fur: None,
+        gold: None,
         potion: None,
         heat: true,
         bench: false,
@@ -318,4 +320,113 @@ fn a_designs_cut_and_stitching_are_kept() {
         format!("{:?}", made.length),
         length.values.last().unwrap().1
     );
+}
+
+/// A design asking each option as the value named, in order, keeping the
+/// options picked before each as they came.
+fn asking(kind: ItemKind, wanted: &[(GarmentOpt, &str)]) -> Draft {
+    use crate::clothing::{ClothingPiece, GarmentAsk};
+    use crate::rng::Seed;
+    use crate::underclothes::UnderPiece;
+    let offers = |ask: &GarmentAsk| {
+        let rng = &mut Seed::new(1).rng();
+        match ClothingPiece::of(kind) {
+            Some(piece) => crate::clothing::offers(rng, piece, Quality::Legendary, ask),
+            None => {
+                let piece = UnderPiece::of(kind).unwrap();
+                crate::underclothes::offers(rng, piece, Quality::Legendary, ask)
+            }
+        }
+    };
+    let mut ask = GarmentAsk::default();
+    for &(opt, name) in wanted {
+        let given = offers(&ask);
+        for offer in given.iter().take_while(|offer| offer.opt != opt) {
+            ask = ask.with(offer.opt, offer.picked);
+        }
+        let offer = given.iter().find(|offer| offer.opt == opt).unwrap();
+        let value = offer
+            .values
+            .iter()
+            .find(|(_, named)| named == name)
+            .unwrap()
+            .0;
+        ask = ask.with(opt, value);
+    }
+    let request = RollRequest {
+        tailored: Some(ask),
+        sewn: Some(ask),
+        ..RollRequest::NONE
+    };
+    Draft::new(kind, None, request)
+}
+
+fn stock_piece(stock: Stock, material: Material, grams: u32, id: u128) -> Item {
+    piece(super::tests::stock(stock, material, grams), id)
+}
+
+#[test]
+fn a_fur_lining_takes_fur_leather() {
+    let robe = asking(ItemKind::Robe, &[(GarmentOpt::Lining, "Fur")]);
+    let silk = cloth(Material::Silk, 20_000, Textile::default());
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let pieces = [&silk];
+    let plain = making(&robe, &row, &pieces, Some(&thread));
+    let skills = master();
+    let product = plain.check().unwrap();
+    assert_eq!(
+        uses(&plain, &product, Id::for_test(50), &skills),
+        Err(MakeRefused::Fur)
+    );
+    let fur = stock_piece(Stock::Leather, Material::Fur, 5_000, 40);
+    let lined = Making {
+        fur: Some(&fur),
+        ..plain.clone()
+    };
+    let used = uses(&lined, &product, Id::for_test(50), &skills).unwrap();
+    assert!(used.fur > 0);
+    let (item, _) = made(&lined);
+    assert_eq!(fur_grams(&item), used.fur);
+    let leather = stock_piece(Stock::Leather, Material::Leather, 5_000, 41);
+    let wrong = Making {
+        fur: Some(&leather),
+        ..plain
+    };
+    assert_eq!(wrong.check(), Err(MakeRefused::Fur));
+}
+
+#[test]
+fn gold_thread_takes_gold() {
+    let coif = asking(
+        ItemKind::LinenCoif,
+        &[
+            (GarmentOpt::Form, "Net"),
+            (GarmentOpt::Decoration, "GoldThread"),
+        ],
+    );
+    let net = Textile {
+        cloth: Some(crate::underclothes::Cloth::Net),
+        ..Textile::default()
+    };
+    let linen = cloth(Material::Silk, 5_000, net);
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let pieces = [&linen];
+    let plain = making(&coif, &row, &pieces, Some(&thread));
+    let skills = master();
+    let product = plain.check().unwrap();
+    assert_eq!(
+        uses(&plain, &product, Id::for_test(50), &skills),
+        Err(MakeRefused::Gold)
+    );
+    let gold = stock_piece(Stock::Ingot, Material::Gold, 100, 42);
+    let golden = Making {
+        gold: Some(&gold),
+        ..plain
+    };
+    let used = uses(&golden, &product, Id::for_test(50), &skills).unwrap();
+    assert_eq!(used.gold, GOLD_THREAD_GRAMS);
+    let (item, _) = made(&golden);
+    assert_eq!(gold_grams(&item), GOLD_THREAD_GRAMS);
 }

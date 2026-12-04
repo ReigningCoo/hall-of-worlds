@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::table::{has, when};
-use crate::rng::Rng;
+use crate::clothing::{GarmentOpt, Picker};
 
 /// Where the hem falls on a standing body.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -149,11 +149,11 @@ impl Shirt {
         ]
     }
 
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let length = rng.pick_weighted(&LENGTHS);
-        let sleeves = rng.pick_weighted(&SLEEVES);
-        let neck = rng.pick_weighted(&necks(length, sleeves));
-        let cut = rng.pick_weighted(&cuts(length, sleeves, neck));
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let length = pick.one(GarmentOpt::Length, &LENGTHS);
+        let sleeves = pick.one(GarmentOpt::Sleeves, &SLEEVES);
+        let neck = pick.one(GarmentOpt::Neck, &necks(length, sleeves));
+        let cut = pick.one(GarmentOpt::Cut, &cuts(length, sleeves, neck));
         let mut shirt = Self {
             length,
             sleeves,
@@ -162,8 +162,8 @@ impl Shirt {
             night: false,
             stays: Stays::None,
         };
-        shirt.night = shirt.may_be_for_night() && rng.range_u64(0, 6) == 0;
-        shirt.stays = rng.pick_weighted(&shirt.stays_allowed());
+        shirt.night = shirt.may_be_for_night() && pick.rng.range_u64(0, 6) == 0;
+        shirt.stays = pick.one(GarmentOpt::Stays, &shirt.stays_allowed());
         shirt
     }
 

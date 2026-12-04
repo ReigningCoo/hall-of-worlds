@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::table::has;
-use crate::rng::Rng;
+use crate::clothing::{GarmentOpt, Picker};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum CoifForm {
@@ -56,9 +56,9 @@ const FORMS: [(CoifForm, u64); 9] = [
 ];
 
 impl Coif {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
+    pub(super) fn roll(pick: &mut Picker) -> Self {
         Self {
-            form: rng.pick_weighted(&FORMS),
+            form: pick.one(GarmentOpt::Form, &FORMS),
         }
     }
 

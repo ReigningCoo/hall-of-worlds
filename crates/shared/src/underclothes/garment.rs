@@ -5,7 +5,6 @@ use serde::{Deserialize, Serialize};
 
 use super::{Band, Braies, Coif, Hose, Loincloth, Petticoat, Shirt, Socks, UnderPiece, Wimple};
 use crate::creature::Location;
-use crate::rng::Rng;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Garment {
@@ -35,17 +34,17 @@ impl Garment {
         }
     }
 
-    pub(super) fn roll(rng: &mut Rng, piece: UnderPiece) -> Self {
+    pub(super) fn roll(pick: &mut crate::clothing::Picker, piece: UnderPiece) -> Self {
         match piece {
-            UnderPiece::Shirt => Self::Shirt(Shirt::roll(rng)),
-            UnderPiece::Braies => Self::Braies(Braies::roll(rng)),
-            UnderPiece::BreastBand => Self::Band(Band::roll(rng)),
-            UnderPiece::Loincloth => Self::Loincloth(Loincloth::roll(rng)),
-            UnderPiece::Hose => Self::Hose(Hose::roll(rng)),
-            UnderPiece::Socks => Self::Socks(Socks::roll(rng)),
-            UnderPiece::Petticoat => Self::Petticoat(Petticoat::roll(rng)),
-            UnderPiece::Coif => Self::Coif(Coif::roll(rng)),
-            UnderPiece::Wimple => Self::Wimple(Wimple::roll(rng)),
+            UnderPiece::Shirt => Self::Shirt(Shirt::roll(pick)),
+            UnderPiece::Braies => Self::Braies(Braies::roll(pick)),
+            UnderPiece::BreastBand => Self::Band(Band::roll(pick)),
+            UnderPiece::Loincloth => Self::Loincloth(Loincloth::roll(pick)),
+            UnderPiece::Hose => Self::Hose(Hose::roll(pick)),
+            UnderPiece::Socks => Self::Socks(Socks::roll(pick)),
+            UnderPiece::Petticoat => Self::Petticoat(Petticoat::roll(pick)),
+            UnderPiece::Coif => Self::Coif(Coif::roll(pick)),
+            UnderPiece::Wimple => Self::Wimple(Wimple::roll(pick)),
         }
     }
 

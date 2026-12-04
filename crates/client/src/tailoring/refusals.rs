@@ -86,5 +86,7 @@ fn make_words(why: MakeRefused) -> &'static str {
             the last step; and Dye or a potion needs the Vat."
         }
         MakeRefused::TooLittleDye => "Too little Dye for it: a bottle dyes 200 g.",
+        MakeRefused::Fur => "Its fur lining needs Fur leather (enough of it), and only it.",
+        MakeRefused::Gold => "Its gold thread needs a Gold Ingot (enough of it), and only it.",
     }
 }

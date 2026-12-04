@@ -42,6 +42,10 @@ pub struct TailorUses {
     pub dye_ml: u32,
     /// Padding's quilted layers (none for the rest).
     pub layers: Option<u32>,
+    /// Grams of Fur leather for a fur lining (PR 3b).
+    pub fur: u32,
+    /// Grams of gold for gold thread (PR 3b).
+    pub gold: u32,
 }
 
 fn finishing_draft(making: &Making, product: &Product) -> Draft {
@@ -88,7 +92,11 @@ pub fn uses(
     skills: &Skills,
 ) -> Result<TailorUses, MakeRefused> {
     let item = usual(making, product, finish_seed(work_piece)).ok_or(MakeRefused::WrongCloth)?;
-    let grams = item.own_weight();
+    let fur = super::fur_grams(&item);
+    let gold = super::gold_grams(&item);
+    check_trim(making, fur, gold)?;
+    // The fur and gold are part of its weight but not of its cloth.
+    let grams = item.own_weight().saturating_sub(fur + gold).max(1);
     let share = grams.div_ceil(making.cloth.len().max(1) as u32);
     let cloth: Vec<MaterialUse> = (making.cloth.iter())
         .map(|_| MaterialUse {
@@ -127,7 +135,24 @@ pub fn uses(
         thread,
         dye_ml,
         layers,
+        fur,
+        gold,
     })
+}
+
+/// Refuses fur or gold missing, too little, or given where none is needed.
+fn check_trim(making: &Making, fur: u32, gold: u32) -> Result<(), MakeRefused> {
+    let grams_of = |piece: Option<&Item>| piece.and_then(Item::stock).map(|form| form.grams);
+    let short = |piece: Option<&Item>, needed: u32| {
+        (needed > 0) != piece.is_some() || grams_of(piece).is_some_and(|have| have < needed)
+    };
+    if short(making.fur, fur) {
+        return Err(MakeRefused::Fur);
+    }
+    if short(making.gold, gold) {
+        return Err(MakeRefused::Gold);
+    }
+    Ok(())
 }
 
 /// The offcuts given back: a piece of the first cloth weighing

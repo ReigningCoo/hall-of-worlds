@@ -22,7 +22,7 @@ pub fn roll_to(
     ask: &GarmentAsk,
 ) -> Result<ClothingForm, GarmentOpt> {
     let mut pick = Picker::new(rng, *ask);
-    let garment = Garment::roll(&mut pick, piece, quality);
+    let garment = Garment::roll(&mut pick, piece, offered_at(quality, ask));
     if let Some(opt) = pick.refused() {
         return Err(opt);
     }
@@ -38,8 +38,18 @@ pub fn offers(
     ask: &GarmentAsk,
 ) -> Vec<Offer> {
     let mut pick = Picker::new(rng, *ask);
-    Garment::roll(&mut pick, piece, quality);
+    Garment::roll(&mut pick, piece, offered_at(quality, ask));
     pick.offers()
+}
+
+/// The quality a garment's options are offered at: a design may ask what
+/// only finer pieces roll (a trailing tunic, gold thread), so anything
+/// asked offers as Legendary. The item's own quality is unchanged.
+pub(crate) fn offered_at(quality: Quality, ask: &GarmentAsk) -> Quality {
+    match ask.is_empty() {
+        true => quality,
+        false => Quality::Legendary,
+    }
 }
 
 /// Its material, weave, pattern and colours rolled for its garment.

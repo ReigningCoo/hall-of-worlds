@@ -34,6 +34,12 @@ pub enum TailorJob {
         draft: Draft,
         cloth: Vec<Id>,
         thread: Option<Id>,
+        /// Fur leather for a fur lining and a Gold Ingot for gold thread
+        /// (PR 3b), grams taken off.
+        #[serde(default)]
+        fur: Option<Id>,
+        #[serde(default)]
+        gold: Option<Id>,
         dyes: Vec<(Id, u32)>,
         potion: Option<Id>,
     },
@@ -69,13 +75,20 @@ impl TailoringOrder {
             TailorJob::Make {
                 cloth,
                 thread,
+                fur,
+                gold,
                 dyes,
                 potion,
                 ..
-            } => (cloth.iter().copied().chain(*thread))
-                .chain(dyes.iter().map(|&(id, _)| id))
-                .chain(*potion)
-                .collect(),
+            } => (cloth
+                .iter()
+                .copied()
+                .chain(*thread)
+                .chain(*fur)
+                .chain(*gold))
+            .chain(dyes.iter().map(|&(id, _)| id))
+            .chain(*potion)
+            .collect(),
         }
     }
 }

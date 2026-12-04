@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::table::{has, when};
-use crate::rng::Rng;
+use crate::clothing::{GarmentOpt, Picker};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum HoseFeet {
@@ -131,20 +131,20 @@ impl Hose {
         self.feet == HoseFeet::Footed && self.make != HoseMake::Knitted
     }
 
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let feet = rng.pick_weighted(&FEET);
-        let height = rng.pick_weighted(&heights(feet));
-        let make = rng.pick_weighted(&makes(feet, height));
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let feet = pick.one(GarmentOpt::Feet, &FEET);
+        let height = pick.one(GarmentOpt::Height, &heights(feet));
+        let make = pick.one(GarmentOpt::Make, &makes(feet, height));
         let mut hose = Self {
             feet,
             height,
             make,
             sole: false,
-            held: rng.pick_weighted(helds(height)),
-            colours: rng.pick_weighted(&colourings(make, height)),
-            codpiece: height == HoseHeight::Waist && rng.range_u64(0, 2) == 0,
+            held: pick.one(GarmentOpt::Held, helds(height)),
+            colours: pick.one(GarmentOpt::Colours, &colourings(make, height)),
+            codpiece: height == HoseHeight::Waist && pick.rng.range_u64(0, 2) == 0,
         };
-        hose.sole = hose.may_be_soled() && rng.range_u64(0, 6) == 0;
+        hose.sole = hose.may_be_soled() && pick.rng.range_u64(0, 6) == 0;
         hose
     }
 

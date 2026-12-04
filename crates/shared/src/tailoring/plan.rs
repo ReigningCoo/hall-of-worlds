@@ -91,7 +91,9 @@ pub fn plan_making(making: &Making, skills: &Skills) -> Planned {
         .and_then(cloth_of)
         .and_then(fibre_of);
     let unfixed = bath(making.dyes).is_some_and(|(tint, _)| !tint.fixed);
-    let materials = making.cloth.iter().copied().chain(making.thread);
+    let materials = (making.cloth.iter().copied().chain(making.thread))
+        .chain(making.fur)
+        .chain(making.gold);
     planned(
         making.steps,
         materials,

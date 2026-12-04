@@ -246,6 +246,8 @@ fn a_tunic_is_cut_and_sewn_from_carried_cloth() {
     let order = TailoringOrder {
         steps: vec![Tool::Shears, Tool::Needle],
         job: TailorJob::Make {
+            fur: None,
+            gold: None,
             draft: Draft::new(ItemKind::Tunic, None, RollRequest::NONE),
             cloth: vec![Id::for_test(92)],
             thread: Some(Id::for_test(93)),

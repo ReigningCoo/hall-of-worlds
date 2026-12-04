@@ -3,8 +3,8 @@
 use serde::{Deserialize, Serialize};
 
 use super::table::has;
+use crate::clothing::{GarmentOpt, Picker};
 use crate::material::Material;
-use crate::rng::Rng;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum BandForm {
@@ -37,9 +37,9 @@ const FORMS: [(BandForm, u64); 6] = [
 ];
 
 impl Band {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
+    pub(super) fn roll(pick: &mut Picker) -> Self {
         Self {
-            form: rng.pick_weighted(&FORMS),
+            form: pick.one(GarmentOpt::Form, &FORMS),
         }
     }
 
