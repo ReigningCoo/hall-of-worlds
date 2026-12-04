@@ -107,6 +107,9 @@ pub enum Ability {
     /// dyed, or a design cut out and sewn; from Tailoring, at a Spinning
     /// Wheel, Loom or Tailor's Table, a town or with what is carried.
     Tailor,
+    /// Two rows of jewellery tool steps (`shared::jewellery`, jewellery plan PR 3): blanks cast and
+    /// worked, a ring or necklace finished, a gem cut or reset; from Jewellery, at a bench or anywhere.
+    Jewellery,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -122,7 +125,7 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 25] = [
+    pub const ALL: [Ability; 26] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
@@ -142,6 +145,7 @@ impl Ability {
         Self::Smith,
         Self::Leatherwork,
         Self::Tailor,
+        Self::Jewellery,
         Self::Place,
         Self::Ferment,
         Self::CollectWater,
@@ -178,6 +182,7 @@ impl Ability {
             Self::DrawWeapon => "Draw Weapon",
             Self::Leatherwork => "Leatherwork",
             Self::Tailor => "Tailor",
+            Self::Jewellery => "Jewellery",
         }
     }
 
@@ -214,6 +219,7 @@ impl Ability {
             | Self::Smith
             | Self::Leatherwork
             | Self::Tailor
+            | Self::Jewellery
             | Self::Place
             | Self::Magic
             | Self::RangedAttack
@@ -243,6 +249,8 @@ impl Ability {
             Self::Leatherwork => &[Agility, Perception],
             // Fine handwork: drawing thread, cutting and stitching.
             Self::Tailor => &[Agility, Perception],
+            // Fine work by hand and eye.
+            Self::Jewellery => &[Agility, Perception],
             // Carrying and setting down heavy pieces.
             Self::Place => &[Strength],
             Self::Flutter => &[Agility],

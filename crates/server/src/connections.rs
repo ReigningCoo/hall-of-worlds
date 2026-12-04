@@ -70,6 +70,7 @@ mod give_items;
 mod go_to_place;
 #[cfg(feature = "listen")]
 mod hosting;
+mod jewellery;
 mod keys_found;
 mod kick;
 mod lantern;
@@ -238,9 +239,8 @@ pub struct Client {
     pub(crate) ground_told: GroundTold,
     /// Its character's playtime, and when its player last did anything.
     pub(crate) activity: playtime::Activity,
-    /// How much Health and Mana there can be, as the client was last told.
+    /// Health and Mana's most as the client was last told; what its bonuses go by (`bonuses.rs`).
     vitals_told: Option<shared::vitals::Limits>,
-    /// What its bonuses go by (`bonuses.rs`).
     bonused: bonuses::Bonused,
     /// How much it can do now, and how fast that comes back.
     energy: Energy,
@@ -258,6 +258,7 @@ pub struct Client {
     smithing: Option<shared::smithing::SmithingOrder>,
     leatherwork: Option<shared::leatherwork::LeatherworkOrder>,
     tailoring: Option<shared::tailoring::TailoringOrder>,
+    jewellery: Option<shared::jewellery::JewelleryOrder>,
     fermenting: Option<shared::ferment::FermentOrder>,
     /// The spell asked for, and the one under way (`cast.rs`); shots in flight (`combat/shoot.rs`).
     casting: cast::Casting,
@@ -284,9 +285,8 @@ pub struct Client {
     pub(crate) sent_roads: BTreeSet<shared::road::RoadLink>,
     /// Every poi shown, known or not: while `ALL_POIS_KNOWN`, or by dev tools.
     pub(crate) reveal_pois: bool,
-    /// How many maps the player has been put on since `Welcome` (`Step`).
+    /// Maps the player has been put on since `Welcome` (`Step`); the last step dealt with this tick.
     map: u32,
-    /// The last step dealt with this tick, to send `Position` for.
     last_step: Option<u32>,
     /// The last step dealt with on this map, for Air's `Position` (0: none).
     steps_done: u32,

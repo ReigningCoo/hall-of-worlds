@@ -65,6 +65,9 @@ pub(crate) enum Act {
     /// A run of a tailoring order (players only): the order is the client's
     /// `tailoring`.
     Tailor,
+    /// A run of a jewellery order (players only): the order is the client's
+    /// `jewellery`.
+    Jewellery,
     /// A shield being set on the ground or taken up (players only,
     /// `ground/shield.rs`): no shield guards them meanwhile.
     Shield(crate::ground::ShieldMove),

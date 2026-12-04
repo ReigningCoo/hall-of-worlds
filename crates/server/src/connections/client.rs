@@ -80,6 +80,7 @@ impl Client {
             smithing: None,
             leatherwork: None,
             tailoring: None,
+            jewellery: None,
             fermenting: None,
             casting: Default::default(),
             shooting: Default::default(),

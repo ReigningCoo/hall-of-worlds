@@ -5,6 +5,7 @@
 
 use super::{Cutting, JewelStep, Tool};
 use crate::craft::sub_root;
+use crate::energy::ACTION_TICKS_PER_SECOND;
 use crate::skill::Skills;
 
 /// Casting's waste, in percent (the sprues).
@@ -16,6 +17,8 @@ pub const ENGRAVE_WASTE_PERCENT: u32 = 1;
 pub const LEAST_STEP_SECONDS: u32 = 5;
 /// Linking a chain, as many times as a step.
 pub const CHAIN_TIMES: u32 = 3;
+/// Practice for each step's sub-skill a run gives (as Tailoring's).
+pub const JEWEL_PRACTICE: u32 = 8;
 
 impl Tool {
     /// What it loses of the metal, in percent.
@@ -73,4 +76,14 @@ pub fn run_seconds(
             }
         })
         .sum()
+}
+
+/// `run_seconds` in action ticks.
+pub fn run_ticks(
+    steps: &[JewelStep],
+    chain: bool,
+    cutting: Option<Cutting>,
+    skills: &Skills,
+) -> u64 {
+    u64::from(run_seconds(steps, chain, cutting, skills)) * ACTION_TICKS_PER_SECOND as u64
 }
