@@ -66,6 +66,7 @@ impl Client {
                 | Act::Woodwork
                 | Act::Smith
                 | Act::Leatherwork
+                | Act::Tailor
                 | Act::Ferment
                 | Act::FellTree { .. }
                 | Act::CutKindling(_)
@@ -82,6 +83,7 @@ impl Client {
             Act::Woodwork => self.woodwork = None,
             Act::Smith => self.smithing = None,
             Act::Leatherwork => self.leatherwork = None,
+            Act::Tailor => self.tailoring = None,
             _ => {}
         }
         self.energy.cancel(now, self.speed, 0);

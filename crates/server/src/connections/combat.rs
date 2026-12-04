@@ -145,6 +145,7 @@ pub(super) fn start_ability(
         Ability::Woodwork => return super::woodwork::start_woodwork(client, world),
         Ability::Smith => return super::smith::start_smith(client, world),
         Ability::Leatherwork => return super::leatherwork::start_leatherwork(client, world),
+        Ability::Tailor => return super::tailor::start_tailor(client, world),
         Ability::Ferment => return super::ferment::start_ferment(client, world),
         Ability::FellTree => return fell_tree::start_fell(client, world),
         Ability::CutKindling => return super::cut_kindling::start_cut(client, world, target),
@@ -208,6 +209,7 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         Act::Woodwork => return super::woodwork::land_woodwork(client, world),
         Act::Smith => return super::smith::land_smith(client, world),
         Act::Leatherwork => return super::leatherwork::land_leatherwork(client, world),
+        Act::Tailor => return super::tailor::land_tailor(client, world),
         Act::Ferment => return super::ferment::land_ferment(client, world),
         Act::FellTree { at, ticks } => return fell_tree::land_fell(client, world, at, ticks),
         Act::CutKindling(log) => return super::cut_kindling::land_cut(client, world, log),
@@ -360,6 +362,8 @@ mod press_moromi_tests;
 mod press_oil_tests;
 #[cfg(test)]
 mod smith_tests;
+#[cfg(test)]
+mod tailor_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

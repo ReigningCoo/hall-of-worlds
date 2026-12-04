@@ -203,6 +203,7 @@ pub(super) fn ability_id(ability: Ability) -> &'static str {
         Ability::Woodwork => "woodwork",
         Ability::Smith => "smith",
         Ability::Leatherwork => "leatherwork",
+        Ability::Tailor => "tailor",
         Ability::Place => "place",
         Ability::Magic => "magic",
         Ability::RangedAttack => "ranged_attack",

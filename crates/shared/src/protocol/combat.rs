@@ -80,6 +80,9 @@ pub enum Landed {
     /// One run of a leatherwork order ended (Leatherwork: `target` is
     /// `None`): what came of it and how many runs are left.
     Leatherwork { made: Leathered, left: u32 },
+    /// One run of a tailoring order ended (Tailor: `target` is `None`):
+    /// what came of it and how many runs are left.
+    Tailor { made: Tailored, left: u32 },
 }
 
 /// What one run of an Alchemy process made (`Landed::Alchemy`). The
@@ -175,6 +178,22 @@ pub enum Leathered {
     Made {
         kind: crate::item::ItemKind,
         count: u32,
+        quality: Quality,
+    },
+}
+
+/// What one run of a tailoring order made (`Landed::Tailor`). What it used
+/// is used up whatever came of it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Tailored {
+    /// The chance roll failed.
+    Failed,
+    /// It made this many of a kind at this quality: a piece of fibre,
+    /// thread or cloth (`grams` of it), or what a design makes.
+    Made {
+        kind: crate::item::ItemKind,
+        count: u32,
+        grams: Option<u32>,
         quality: Quality,
     },
 }

@@ -31,7 +31,7 @@ pub(super) fn stock(stock: Stock, material: Material, grams: u32) -> StockForm {
     }
 }
 
-fn fibre(fibre: Fibre, grams: u32) -> StockForm {
+pub(super) fn fibre(fibre: Fibre, grams: u32) -> StockForm {
     StockForm {
         source: Some(fibre.key().to_owned()),
         ..stock(Stock::Fibre, fibre.thread(), grams)
