@@ -61,18 +61,16 @@ pub enum ClientMessage {
     UseExit,
     /// Down the stairs underfoot; on the world map, explore the wilderness (`EnterLevel`; not in water).
     Down,
-    /// Up the stairs underfoot if they go up; otherwise to the world map
-    /// (`OnWorldMap`): the wilderness from outside ground, not into water; a
-    /// site where `site::can_leave` allows; a Dev Area from anywhere.
+    /// Up the stairs underfoot if they go up; otherwise to the world map (`OnWorldMap`): the wilderness
+    /// from outside ground, not into water; a site where `site::can_leave` allows; a Dev Area anywhere.
     Up,
     /// Stop or restart the world's clock (`Paused`); only with just this player on (`can_pause`).
     SetPaused(bool),
     /// Opens the server to other players with these settings (or closes it, with `None`), answered
     /// with `Online`. Only the embedded server's own player may; others are ignored.
     SetOnline(Option<OnlineSettings>),
-    /// Locks a networked server down (only accounts with Server Options may
-    /// play; the others are sent away) or opens it again, answered with
-    /// `Lockdown` to everyone who may change it. Only for accounts that may.
+    /// Locks a networked server down (only accounts with Server Options may play; the others are sent
+    /// away) or opens it again, answered with `Lockdown` to everyone who may change it, if they may.
     SetLockdown(bool),
     /// Moves something the character carries to this place in this grid, turned
     /// this way, answered with `Inventory`, whether or not it could go.
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     Smith(crate::smithing::SmithingOrder),
     /// Runs a leatherwork order `count` times, as `UseAbility(Leatherwork)` (`Landed::Leatherwork`).
     Leatherwork(crate::leatherwork::LeatherworkOrder),
+    /// Runs a tailoring order `count` times, as `UseAbility(Tailor)` (`Landed::Tailor`).
+    Tailor(crate::tailoring::TailoringOrder),
 }

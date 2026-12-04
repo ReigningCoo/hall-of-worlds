@@ -62,6 +62,7 @@ mod facing;
 mod feed_yeast;
 mod fell_tree;
 mod ferment;
+mod fire_faced;
 mod for_others;
 mod fungus_harm;
 mod give;
@@ -106,6 +107,7 @@ mod starting_kit;
 mod strength_room;
 mod stumble;
 mod systems;
+mod tailor;
 mod trade;
 mod visited_gates;
 mod vitals;
@@ -206,19 +208,17 @@ pub struct Client {
     other_worlds: BTreeMap<WorldId, CharacterWorldSave>,
     /// What the character carries.
     pub(crate) inventory: Inventory,
-    /// Dev tools: it is told of every mob on its level, seen or not.
+    /// Dev tools: told of every mob on its level, seen or not; mobs taking no notice of it, and
+    /// it walking through them; told items' secrets, without them being found out.
     pub(crate) detect_monsters: bool,
-    /// Dev tools: mobs take no notice of it, and it can walk through them.
     pub(crate) god_mode: bool,
-    /// Dev tools: it is told items' secrets, without them being found out.
     pub(crate) truesight: bool,
     /// The way the character faces (`facing.rs`): not saved.
     pub(crate) heading: shared::facing::Heading,
     /// Who the client has been told is in sight, and where.
     pub(crate) seen_entities: BTreeMap<Id, (i64, i64)>,
-    /// The way each was last told facing (`EntityLook::heading`, `Turned`).
+    /// The way each was last told facing (`EntityLook::heading`, `Turned`), and feeling.
     pub(crate) seen_headings: BTreeMap<Id, shared::facing::Heading>,
-    /// How the client has been told they feel.
     pub(crate) seen_feelings: BTreeMap<Id, Feeling>,
     /// What each could be seen wearing when last told, to tell again on a change.
     pub(crate) seen_worn: BTreeMap<Id, Vec<WornLook>>,
@@ -251,13 +251,13 @@ pub struct Client {
     fight: crate::combat::Fight,
     /// What Press Oil or Press Juice (a fruit) presses while it goes on.
     pressing: Option<shared::potion::Pressing>,
-    /// The crafts' processes and orders run, with runs left.
+    /// The crafts' processes and orders run, with runs left; what Ferment sets going (`ferment.rs`).
     alchemy: Option<shared::alchemy::AlchemyOrder>,
     cooking: Option<shared::cooking::CookOrder>,
     woodwork: Option<shared::woodwork::WoodworkOrder>,
     smithing: Option<shared::smithing::SmithingOrder>,
     leatherwork: Option<shared::leatherwork::LeatherworkOrder>,
-    /// What Ferment sets going while it winds up (`ferment.rs`).
+    tailoring: Option<shared::tailoring::TailoringOrder>,
     fermenting: Option<shared::ferment::FermentOrder>,
     /// The spell asked for, and the one under way (`cast.rs`); shots in flight (`combat/shoot.rs`).
     casting: cast::Casting,

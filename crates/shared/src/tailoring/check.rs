@@ -1,0 +1,268 @@
+//! An order checked against what is carried and where (tailoring plan PR
+//! 5): both sides use it, the server before each run and when it lands.
+
+use super::{
+    MakeRefused, Making, Process, ProcessRefused, Processed, Product, TailorJob, TailorStep,
+    TailorUses, TailoringOrder, Tailorshop, plan_making, plan_process, uses,
+};
+use crate::craft::{Draft, Planned, Quench};
+use crate::id::Id;
+use crate::item::{Inventory, Item};
+use crate::skill::Skills;
+
+/// Why an order can't be run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TailorRefused {
+    /// A step's tool is nowhere to hand.
+    NoTool(super::Tool),
+    /// Something named isn't carried, or is named twice.
+    NotCarried,
+    /// The water isn't a bottle of fresh water.
+    Water,
+    /// The potion isn't a bottle of a potion.
+    Potion,
+    Process(ProcessRefused),
+    Make(MakeRefused),
+}
+
+/// A process checked: what it takes and gives.
+#[derive(Clone, Debug)]
+pub struct ProcessChecked {
+    pub steps: Vec<TailorStep>,
+    /// The pieces going in, the bottles of Dye and the water's bottle, as
+    /// carried now.
+    pub inputs: Vec<Item>,
+    pub dyes: Vec<Item>,
+    /// The stacks the Dye comes from and how many of each.
+    pub dye_stacks: Vec<(Id, u32)>,
+    pub water: Option<Id>,
+    pub combed: bool,
+    pub cloth: super::ClothAsk,
+    pub heat: bool,
+    pub bench: bool,
+    pub loom: bool,
+    pub wheel: bool,
+    pub processed: Processed,
+    pub planned: Planned,
+}
+
+/// A making checked, owning what `Making` borrows.
+#[derive(Clone, Debug)]
+pub struct MakeChecked {
+    pub product: Product,
+    pub draft: Draft,
+    pub steps: Vec<TailorStep>,
+    /// The cloth, thread and bottles of Dye as carried now, in order.
+    pub cloth: Vec<Item>,
+    pub thread: Option<Item>,
+    pub dyes: Vec<Item>,
+    /// The stacks the Dye comes from and how many of each.
+    pub dye_stacks: Vec<(Id, u32)>,
+    /// The potion and the bottle it comes from.
+    pub potion: Option<(Quench, Id)>,
+    pub heat: bool,
+    pub bench: bool,
+    /// What it takes, for a stand-in work piece (the weight is the same
+    /// for the server's: `uses` again with the real id when it lands).
+    pub uses: TailorUses,
+    pub planned: Planned,
+}
+
+impl MakeChecked {
+    /// The making, for the rules.
+    pub fn with_making<R>(&self, f: impl FnOnce(&Making) -> R) -> R {
+        let cloth: Vec<&Item> = self.cloth.iter().collect();
+        let dyes: Vec<&Item> = self.dyes.iter().collect();
+        f(&Making {
+            draft: &self.draft,
+            steps: &self.steps,
+            cloth: &cloth,
+            thread: self.thread.as_ref(),
+            dyes: &dyes,
+            potion: self.potion.as_ref().map(|(quench, _)| quench.clone()),
+            heat: self.heat,
+            bench: self.bench,
+        })
+    }
+}
+
+/// What one run of an order does.
+#[derive(Clone, Debug)]
+pub enum TailorChecked {
+    Process(Box<ProcessChecked>),
+    Make(Box<MakeChecked>),
+}
+
+impl TailorChecked {
+    /// The row's steps, as found.
+    pub fn steps(&self) -> &[TailorStep] {
+        match self {
+            Self::Process(checked) => &checked.steps,
+            Self::Make(checked) => &checked.steps,
+        }
+    }
+}
+
+impl Inventory {
+    /// Each of `ids` carried, none twice.
+    fn tailor_pieces(&self, ids: &[Id]) -> Result<Vec<Item>, TailorRefused> {
+        ids.iter()
+            .map(|&id| self.carried_piece(id).cloned())
+            .collect::<Option<Vec<Item>>>()
+            .ok_or(TailorRefused::NotCarried)
+    }
+
+    /// So many bottles from each carried stack named, one item each.
+    fn tailor_bottles(&self, stacks: &[(Id, u32)]) -> Result<Vec<Item>, TailorRefused> {
+        let mut bottles = Vec::new();
+        for &(id, count) in stacks {
+            let stack = self.carried_piece(id).ok_or(TailorRefused::NotCarried)?;
+            if count == 0 || count > stack.count() {
+                return Err(TailorRefused::NotCarried);
+            }
+            let mut one = stack.top().clone();
+            one.above.clear();
+            bottles.extend(std::iter::repeat_n(one, count as usize));
+        }
+        Ok(bottles)
+    }
+
+    /// A carried bottle named, as a quench (water or a potion); `wrong` if
+    /// it holds neither.
+    fn tailor_bottle(
+        &self,
+        id: Option<Id>,
+        wrong: TailorRefused,
+    ) -> Result<Option<(Quench, Id)>, TailorRefused> {
+        let Some(id) = id else {
+            return Ok(None);
+        };
+        let bottle = self.carried_piece(id).ok_or(TailorRefused::NotCarried)?;
+        Ok(Some((Quench::of(bottle).ok_or(wrong)?, id)))
+    }
+
+    /// Checks one run of `order` at `shop` for a tailor with `skills`.
+    pub fn check_tailoring(
+        &self,
+        order: &TailoringOrder,
+        shop: &Tailorshop,
+        skills: &Skills,
+    ) -> Result<TailorChecked, TailorRefused> {
+        let named = order.named();
+        if (named.iter().enumerate()).any(|(at, id)| named[..at].contains(id)) {
+            return Err(TailorRefused::NotCarried);
+        }
+        let mut steps = Vec::new();
+        for &tool in &order.steps {
+            let step = self.tailor_tool(tool, shop);
+            steps.push(step.ok_or(TailorRefused::NoTool(tool))?);
+        }
+        match &order.job {
+            TailorJob::Process {
+                inputs,
+                combed,
+                cloth,
+                dyes,
+                water,
+            } => {
+                let water = match self.tailor_bottle(*water, TailorRefused::Water)? {
+                    None => None,
+                    Some((Quench::Water, id)) => Some(id),
+                    Some(_) => return Err(TailorRefused::Water),
+                };
+                let input_items = self.tailor_pieces(inputs)?;
+                let dye_items = self.tailor_bottles(dyes)?;
+                let input_refs: Vec<&Item> = input_items.iter().collect();
+                let dye_refs: Vec<&Item> = dye_items.iter().collect();
+                let process = Process {
+                    steps: &steps,
+                    inputs: &input_refs,
+                    combed: *combed,
+                    cloth: *cloth,
+                    dyes: &dye_refs,
+                    water: water.is_some(),
+                    heat: shop.heat,
+                    bench: shop.at_bench(),
+                    loom: shop.loom(),
+                    wheel: shop.wheel(),
+                };
+                let processed = process.check(skills).map_err(TailorRefused::Process)?;
+                let planned = plan_process(&process, &processed, skills);
+                let checked = ProcessChecked {
+                    inputs: input_items.clone(),
+                    dyes: dye_items.clone(),
+                    dye_stacks: dyes.clone(),
+                    water,
+                    combed: *combed,
+                    cloth: *cloth,
+                    heat: shop.heat,
+                    bench: shop.at_bench(),
+                    loom: shop.loom(),
+                    wheel: shop.wheel(),
+                    processed,
+                    planned,
+                    steps,
+                };
+                Ok(TailorChecked::Process(Box::new(checked)))
+            }
+            TailorJob::Make {
+                draft,
+                cloth,
+                thread,
+                dyes,
+                potion,
+            } => {
+                let potion = match self.tailor_bottle(*potion, TailorRefused::Potion)? {
+                    None => None,
+                    Some((quench @ Quench::Potion(_), id)) => Some((quench, id)),
+                    Some(_) => return Err(TailorRefused::Potion),
+                };
+                let thread = match thread {
+                    Some(id) => self.tailor_pieces(&[*id])?.pop(),
+                    None => None,
+                };
+                let mut checked = MakeChecked {
+                    product: Product::of(draft.kind, draft.request.construction)
+                        .ok_or(TailorRefused::Make(MakeRefused::NotMade))?,
+                    draft: *draft,
+                    steps,
+                    cloth: self.tailor_pieces(cloth)?,
+                    thread,
+                    dyes: self.tailor_bottles(dyes)?,
+                    dye_stacks: dyes.clone(),
+                    potion,
+                    heat: shop.heat,
+                    bench: shop.at_bench(),
+                    uses: TailorUses {
+                        cloth: Vec::new(),
+                        offcuts: 0,
+                        thread: 0,
+                        dye_ml: 0,
+                        layers: None,
+                    },
+                    planned: unplanned(),
+                };
+                let (product, used, planned) = checked
+                    .with_making(|making| {
+                        let product = making.check()?;
+                        let used = uses(making, &product, Id::stand_in(0), skills)?;
+                        Ok((product, used, plan_making(making, skills)))
+                    })
+                    .map_err(TailorRefused::Make)?;
+                checked.product = product;
+                checked.uses = used;
+                checked.planned = planned;
+                Ok(TailorChecked::Make(Box::new(checked)))
+            }
+        }
+    }
+}
+
+/// A plan to fill in once the rules have checked.
+fn unplanned() -> Planned {
+    Planned {
+        chance: 0,
+        history: Default::default(),
+        quality: crate::item::Quality::Common,
+    }
+}

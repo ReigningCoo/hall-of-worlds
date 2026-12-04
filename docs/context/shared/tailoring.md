@@ -1,10 +1,10 @@
 # shared: tailoring
 
-Tailoring's rules (tailoring plan PR 3, owner 2026-12-01; plan `docs/context/tailoring.md`): six tools, each an item with its own sub-skill under `crafting/tailoring`, on the crafting rules (`shared::craft`). A **process** works stock along a row of steps with no design: raw fibre (`shared::fibre`) carded or combed, spun and plied into thread, woven into narrow cloth on the Band Loom, dyed in a heated Vat with Dye (`shared::dye`), fulled or felted with water; what it did is kept on the stock (`stock::StockForm::textile`). A **making** cuts a design out of cloth with the Shears and sews it with the Needle and thread, perhaps dyeing it in a Vat after or bathing it in a potion as the last step. Benches (Spinning Wheel, Loom, Tailor's Table) are PR 4's (`crafting_bench`), the server's order PR 5's, the panel PR 6's, tool models PR 7's.
+Tailoring's rules (tailoring plan PR 3, owner 2026-12-01; plan `docs/context/tailoring.md`): six tools, each an item with its own sub-skill under `crafting/tailoring`, on the crafting rules (`shared::craft`). A **process** works stock along a row of steps with no design: raw fibre (`shared::fibre`) carded or combed, spun and plied into thread, woven into narrow cloth on the Band Loom, dyed in a heated Vat with Dye (`shared::dye`), fulled or felted with water; what it did is kept on the stock (`stock::StockForm::textile`). A **making** cuts a design out of cloth with the Shears and sews it with the Needle and thread, perhaps dyeing it in a Vat after or bathing it in a potion as the last step. Benches (Spinning Wheel, Loom, Tailor's Table) are PR 4's (`crafting_bench`); the order the server runs (`TailoringOrder`, `check_tailoring`) PR 5's; the panel PR 6's, tool models PR 7's.
 
 ## Files
 
-- `crates/shared/src/tailoring.rs`: the module list and re-exports. Tests in `tailoring/tests.rs` (tools, processes) and `making_tests.rs` (making).
+- `crates/shared/src/tailoring.rs`: the module list and re-exports. Tests in `tailoring/tests.rs` (tools, processes), `making_tests.rs` (making) and `order_tests.rs` (the order).
 - `tailoring/tool.rs`: `Tool`, the paths.
 - `tailoring/textile.rs`: `Textile`, `Prep`, `Grade`.
 - `tailoring/stage.rs`: `Stage`, `fibre_of`, `textile_of`.
@@ -19,6 +19,9 @@ Tailoring's rules (tailoring plan PR 3, owner 2026-12-01; plan `docs/context/tai
 - `tailoring/dress.rs`: `dress`.
 - `tailoring/plan.rs`: `plan_process`, `plan_making`, `hard_steps`, `rolled`.
 - `tailoring/run.rs`: times, `TAILOR_PRACTICE`, `learn_sub_skills`.
+- `tailoring/order.rs` (PR 5): `TailoringOrder`, `TailorJob`.
+- `tailoring/shop.rs` (PR 5): `Tailorshop`, `Inventory::tailor_tool`.
+- `tailoring/check.rs` (PR 5): `Inventory::check_tailoring`, `TailorChecked`, `ProcessChecked`, `MakeChecked`, `TailorRefused`.
 
 ## Public API
 
@@ -32,18 +35,21 @@ Tailoring's rules (tailoring plan PR 3, owner 2026-12-01; plan `docs/context/tai
 - `plan_process`, `plan_making`: chance by the row's steps and Tailoring, one halving more for each step the fibre takes hard (`Ease::Hard`) while its sub-skill's root is under `HARD_UNTIL_ROOT` (2) (`hard_steps`); quality from the inputs' least, steps and tools, 10% at a bench, a step poorer for an unfixed dye. `rolled` is `craft::outcome`.
 - `Tool::first_seconds` (Cards and Shears 10, Spindle and Vat 30, Needle 40, Band Loom 60), `seconds(skills)` a tenth less per point of the sub-skill's root (at most half), `seconds_at(skills, wheel)` (a Spindle's step at a Spinning Wheel `WHEEL_SPEED`, 3, times as fast), `run_seconds(steps, skills, wheel)`, `run_ticks(steps, skills, wheel)`, `TAILOR_PRACTICE` (8 a step), `learn_sub_skills` (a tool carried teaches its sub-skill).
 
+- The order (PR 5): `TailoringOrder { steps, job, bench, count }` (`ClientMessage::Tailor`), `TailorJob::Process { inputs, combed, cloth, dyes, water }` or `Make { draft, cloth, thread, dyes, potion }`, all carried: inputs used up whole, cloth cut by `uses`, dyes as `(stack, count)` (every bottle emptied), water and a potion single bottles (given back empty); `named()`. `Tailorshop { bench, craft, town, heat }`: `tailor_tool(tool, shop)` the bench's best, else the best carried, else a town's at Common; `at_bench()` a real or town bench (10% better), `loom()` at a Loom or in town, `wheel()` at a Spinning Wheel or in town. `check_tailoring(order, shop, skills)`: nothing named twice or missing (`NotCarried`), each tool to hand (`NoTool`), the water fresh water (`Water`), the potion a potion (`Potion`), then `Process::check` with `plan_process` (`ProcessChecked { processed, planned, dye_stacks, .. }`) or `Making::check`, `uses` (a stand-in work piece) and `plan_making` (`MakeChecked { product, uses, planned, .. }`, `with_making`); `TailorChecked::steps()` for `run_ticks`.
+
 ## Depends on
 
 - `craft` (sums, `Draft`, `OptionTable`, `Planned`, `WorkHistory`, `MaterialUse`, `WorkForm`, `finish`, `Quench`), `stock`, `fibre` (`Fibre`, `Ease`), `dye` (`Tint`, `colour_name`), `potion` (`Liquid::Dye`), `clothing` (`Weave`, `Pattern`, `ClothingForm::takes_cloth`), `underclothes` (`Cloth`, `UnderForm::takes_cloth`), `armour` (`Construction`, `Dye`), `item`, `item_form`, `herb` (`Rgb`, skill values), `skill`, `energy`, `material`, `creature`, `id`, `rng`, `serde`.
 
 ## Used by
 
-- `stock` (`StockForm::textile`, names), `item` (`tailor_def.rs`), `shop` (tailors sell the tools), `crafting_bench` (its benches hold the tools, PR 4). The server (PR 5) and panel (PR 6) later.
+- `stock` (`StockForm::textile`, names), `item` (`tailor_def.rs`), `shop` (tailors sell the tools), `crafting_bench` (its benches hold the tools, PR 4; `Craft` for `Tailorshop`), `ability` (`Ability::Tailor`, PR 5), `protocol` (the order, `Tailored`), the server (`connections/tailor.rs`, PR 5). The panel (PR 6) later.
 
 ## Notes
 
 - Claude's first guesses for the owner to tune: every waste, the dye per gram, the grade sums, the times, padding's layers, which products may be of narrow bands, tools' weights and cells.
 - A garment's own cut, closures, decoration, lining, stays, quilting, fur lining and gold thread aren't asked of a design yet (all rolled): the next PR adds them to the option table (Shears the garment and its cut, Needle the rest), as Leatherwork added footwear's.
 - Padded armour keeps its rolled cover colour; only clothes and underclothes take the cloth's colours.
-- The Vat's heat is the order's (`heat`), given by the server as Cooking's Cauldron's.
+- The Vat's heat is the workshop's (`Tailorshop::heat`): the server finds a lit fire faced, a lit campfire within 2 cells of a bench, or a town's.
+- Claude's choices in PR 5 for the owner to check: every input carried (nothing from the Tailor's Table's storage or lying in reach yet); dye named by stack and count, every bottle named emptied whatever is left; a failure uses everything up; a town's workshop has the Loom and Spinning Wheel too; Tailor given to everyone for now, as the other crafts.
 - Tools are drawn as nothing special yet: their models are PR 7's.

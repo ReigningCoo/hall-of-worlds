@@ -102,6 +102,11 @@ pub enum Ability {
     /// `shared::leatherwork`, leatherwork plan PR 5): from Leatherwork, at a
     /// Tannery or a Leatherworker's Bench, a town or with what is carried.
     Leatherwork,
+    /// A row of tailoring tool steps through the Tailoring panel
+    /// (`shared::tailoring`, tailoring plan PR 5): fibre carded, spun, woven,
+    /// dyed, or a design cut out and sewn; from Tailoring, at a Spinning
+    /// Wheel, Loom or Tailor's Table, a town or with what is carried.
+    Tailor,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -117,7 +122,7 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 24] = [
+    pub const ALL: [Ability; 25] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
@@ -136,6 +141,7 @@ impl Ability {
         Self::Woodwork,
         Self::Smith,
         Self::Leatherwork,
+        Self::Tailor,
         Self::Place,
         Self::Ferment,
         Self::CollectWater,
@@ -171,6 +177,7 @@ impl Ability {
             Self::Smith => "Smith",
             Self::DrawWeapon => "Draw Weapon",
             Self::Leatherwork => "Leatherwork",
+            Self::Tailor => "Tailor",
         }
     }
 
@@ -206,6 +213,7 @@ impl Ability {
             | Self::Woodwork
             | Self::Smith
             | Self::Leatherwork
+            | Self::Tailor
             | Self::Place
             | Self::Magic
             | Self::RangedAttack
@@ -233,6 +241,8 @@ impl Ability {
             Self::Smith => &[Strength, Agility],
             // Cutting and stitching by hand.
             Self::Leatherwork => &[Agility, Perception],
+            // Fine handwork: drawing thread, cutting and stitching.
+            Self::Tailor => &[Agility, Perception],
             // Carrying and setting down heavy pieces.
             Self::Place => &[Strength],
             Self::Flutter => &[Agility],
