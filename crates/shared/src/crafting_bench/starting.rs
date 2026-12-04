@@ -27,9 +27,10 @@ const HATCHET: &str = "Hatchet";
 fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
         Alembic, Anvil, Awl, BlowingIron, Blowpipe, Bowl, Burnisher, Cards, Cauldron, Chisel,
-        Cupel, DrawPlate, Drawknife, Filter, Froe, GlassPot, Graver, Grindstone, Hammer, Jacks,
-        JewellersHammer, Knife, Last, MortarAndPestle, Needle, Pan, Pelican, Pliers, Pontil,
-        Retort, RoundKnife, Saw, Shears, Sieve, SlackTub, SmithsCrucible, Spindle, Stamps, Vat,
+        Cupel, DrawPlate, Drawknife, Filter, Froe, GlassPot, GlazeMop, Graver, Grindstone, Hammer,
+        Jacks, JewellersHammer, Knife, Last, MortarAndPestle, Needle, Pan, Pelican, Pliers, Pontil,
+        Retort, RoundKnife, Saw, Shears, Sieve, SlackTub, SmithsCrucible, Spindle, Stamps,
+        TurningTool, Vat, WedgingWire,
     };
     match (craft, kind) {
         (Craft::Alchemy, PoiKind::StoneTower) => &[(MortarAndPestle, 100), (Retort, 100)],
@@ -43,8 +44,11 @@ fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
         ],
         (Craft::Alchemy, _) => &[(MortarAndPestle, 100)],
         // A Tannery's Vat is its own: no tools.
-        // A Loom's loom is its own too, as a Lapidary Wheel's Lap.
-        (Craft::Stove | Craft::Tannery | Craft::Loom | Craft::LapidaryWheel, _) => &[],
+        // A Loom's loom is its own too, as a Lapidary Wheel's Lap and a
+        // Kiln's firing.
+        (Craft::Stove | Craft::Tannery | Craft::Loom | Craft::LapidaryWheel | Craft::Kiln, _) => {
+            &[]
+        }
         // A Jeweller's Bench: a hammer and pliers always, the rest
         // sometimes (Claude's first guesses).
         (Craft::JewellersBench, _) => &[
@@ -64,6 +68,9 @@ fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
             (Jacks, 75),
             (Pontil, 60),
         ],
+        // A Potter's Wheel: a wedging wire always, a turning tool mostly, a
+        // glaze mop half the time (Claude's first guesses).
+        (Craft::PottersWheel, _) => &[(WedgingWire, 100), (TurningTool, 75), (GlazeMop, 50)],
         // A Spinning Wheel: cards always, a spindle mostly; a Tailor's
         // Table: shears and a needle always, a vat half the time (Claude's
         // first guesses).

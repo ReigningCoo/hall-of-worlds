@@ -6,7 +6,8 @@
 //! (leatherwork plan PR 4) the leatherwork tools; the Spinning Wheel, Loom
 //! and Tailor's Table (tailoring plan PR 4) tailoring's; the Jeweller's
 //! Bench and Lapidary Wheel (jewellery plan PR 1) jewellery's; the Glass
-//! Furnace (glass and pottery plan PR 2) glassblowing's.
+//! Furnace (glass and pottery plan PR 2) glassblowing's; the Potter's Wheel
+//! and Kiln (glass and pottery plan PR 3) pottery's.
 
 use serde::{Deserialize, Serialize};
 
@@ -16,7 +17,7 @@ use crate::woodwork::Tool;
 
 use super::{
     FORGE_TOOLS, GLASS_FURNACE_TOOLS, JEWELLERS_BENCH_TOOLS, LEATHER_BENCH_TOOLS,
-    SPINNING_WHEEL_TOOLS, TAILOR_TABLE_TOOLS, WORKBENCH_TOOLS,
+    POTTERS_WHEEL_TOOLS, SPINNING_WHEEL_TOOLS, TAILOR_TABLE_TOOLS, WORKBENCH_TOOLS,
 };
 
 /// A craft a bench is for. New ones go at the end (saved and sent by index).
@@ -66,6 +67,13 @@ pub enum Craft {
     /// kindling as a hearth is: a place for each glassblowing tool
     /// (`GLASS_FURNACE_TOOLS`) and its own lehr, as a hearth's Oven.
     GlassFurnace,
+    /// A wooden Potter's Wheel 1 × 1 (glass and pottery plan PR 3): its
+    /// wheel its own (Throwing only at one), a place for each carried pottery
+    /// tool (`POTTERS_WHEEL_TOOLS`).
+    PottersWheel,
+    /// A stone Kiln 1 × 2 (glass and pottery plan PR 3), fired by kindling as
+    /// a hearth is and lit for the work: its firing its own, so no tools.
+    Kiln,
 }
 
 /// The kitchen tools a Hearth or Range holds, one place each, in order
@@ -81,7 +89,7 @@ pub const KITCHEN_TOOLS: [ItemKind; 6] = [
 ];
 
 impl Craft {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 16] = [
         Self::Alchemy,
         Self::Stove,
         Self::Hearth,
@@ -96,6 +104,8 @@ impl Craft {
         Self::JewellersBench,
         Self::LapidaryWheel,
         Self::GlassFurnace,
+        Self::PottersWheel,
+        Self::Kiln,
     ];
 
     /// Its place in `ALL`, for hashes.
@@ -108,7 +118,8 @@ impl Craft {
 
     /// "Alchemy Bench", "Stove", "Hearth", "Range", "Workbench", "Forge",
     /// "Tannery", "Leatherworker's Bench", "Spinning Wheel", "Loom",
-    /// "Tailor's Table", "Jeweller's Bench", "Lapidary Wheel", "Glass Furnace".
+    /// "Tailor's Table", "Jeweller's Bench", "Lapidary Wheel", "Glass Furnace",
+    /// "Potter's Wheel", "Kiln".
     pub fn name(self) -> &'static str {
         match self {
             Self::Alchemy => "Alchemy Bench",
@@ -125,6 +136,8 @@ impl Craft {
             Self::JewellersBench => "Jeweller's Bench",
             Self::LapidaryWheel => "Lapidary Wheel",
             Self::GlassFurnace => "Glass Furnace",
+            Self::PottersWheel => "Potter's Wheel",
+            Self::Kiln => "Kiln",
         }
     }
 
@@ -132,10 +145,11 @@ impl Craft {
     /// 1 deep. Alchemy's is 2 (owner's); hearths 1, 2 and 3 (owner's); the
     /// Workbench, Forge and Leatherworker's Bench 2 (owner's); the Tannery 3
     /// (owner's); the Spinning Wheel 1, the Loom and Tailor's Table 2; the
-    /// Jeweller's Bench 2 and the Lapidary Wheel 1 (owner's).
+    /// Jeweller's Bench 2 and the Lapidary Wheel 1 (owner's); the Glass
+    /// Furnace 3, the Potter's Wheel 1 and the Kiln 2 (owner's).
     pub fn length(self) -> u8 {
         match self {
-            Self::Stove | Self::SpinningWheel | Self::LapidaryWheel => 1,
+            Self::Stove | Self::SpinningWheel | Self::LapidaryWheel | Self::PottersWheel => 1,
             Self::Alchemy
             | Self::Hearth
             | Self::Workbench
@@ -143,7 +157,8 @@ impl Craft {
             | Self::LeatherBench
             | Self::Loom
             | Self::TailorTable
-            | Self::JewellersBench => 2,
+            | Self::JewellersBench
+            | Self::Kiln => 2,
             Self::Range | Self::Tannery | Self::GlassFurnace => 3,
         }
     }
@@ -156,28 +171,27 @@ impl Craft {
 
     /// Whether it is fired: lit by kindling as a hearth is, or always lit,
     /// for steps needing heat (`craft::Heat`): the hearths, the Forge, the
-    /// Jeweller's Bench's furnace and the Glass Furnace; a kiln a craft adds
-    /// says so here.
+    /// Jeweller's Bench's furnace, the Glass Furnace and the Kiln.
     pub fn is_fired(self) -> bool {
         self.is_hearth()
             || matches!(
                 self,
-                Self::Forge | Self::JewellersBench | Self::GlassFurnace
+                Self::Forge | Self::JewellersBench | Self::GlassFurnace | Self::Kiln
             )
     }
 
     /// Whether a household keeps it always lit (`always_lit`): every fired
-    /// bench but the Jeweller's Bench and the Glass Furnace, lit for the
-    /// work.
+    /// bench but the Jeweller's Bench, the Glass Furnace and the Kiln, lit
+    /// for the work.
     pub fn kept_lit(self) -> bool {
-        self.is_fired() && !matches!(self, Self::JewellersBench | Self::GlassFurnace)
+        self.is_fired() && !matches!(self, Self::JewellersBench | Self::GlassFurnace | Self::Kiln)
     }
 
-    /// Whether its bench is of stone: the hearths, the Forge and the Glass
-    /// Furnace; the rest (the Jeweller's Bench with its small furnace too)
-    /// are of wood.
+    /// Whether its bench is of stone: the hearths, the Forge, the Glass
+    /// Furnace and the Kiln; the rest (the Jeweller's Bench with its small
+    /// furnace too) are of wood.
     pub fn is_stone(self) -> bool {
-        self.kept_lit() || self == Self::GlassFurnace
+        self.kept_lit() || matches!(self, Self::GlassFurnace | Self::Kiln)
     }
 
     /// Whether it has a storage space (`STORAGE_PLACES`): the Range, the
@@ -210,11 +224,14 @@ impl Craft {
     /// Spindle on a Spinning Wheel; nothing on a Loom; the Shears, Needle and
     /// Vat on a Tailor's Table; the jewellery tools on a Jeweller's Bench;
     /// nothing on a Lapidary Wheel, whose Lap is its own; the glassblowing
-    /// tools on a Glass Furnace.
+    /// tools on a Glass Furnace; the carried pottery tools on a Potter's
+    /// Wheel; nothing on a Kiln, whose firing is its own.
     pub fn tools(self) -> Vec<ItemKind> {
         match self {
             Self::Alchemy => Apparatus::ALL.iter().filter_map(|a| a.item()).collect(),
-            Self::Stove | Self::Tannery | Self::Loom | Self::LapidaryWheel => Vec::new(),
+            Self::Stove | Self::Tannery | Self::Loom | Self::LapidaryWheel | Self::Kiln => {
+                Vec::new()
+            }
             Self::Hearth | Self::Range => KITCHEN_TOOLS.to_vec(),
             Self::Workbench => WORKBENCH_TOOLS.to_vec(),
             Self::Forge => FORGE_TOOLS.to_vec(),
@@ -223,6 +240,7 @@ impl Craft {
             Self::TailorTable => TAILOR_TABLE_TOOLS.to_vec(),
             Self::JewellersBench => JEWELLERS_BENCH_TOOLS.to_vec(),
             Self::GlassFurnace => GLASS_FURNACE_TOOLS.to_vec(),
+            Self::PottersWheel => POTTERS_WHEEL_TOOLS.to_vec(),
         }
     }
 

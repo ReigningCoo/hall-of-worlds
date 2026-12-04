@@ -118,8 +118,7 @@ pub enum ItemKind {
     HalfArmour,
     Hat,
     Helmet,
-    /// A herb (`shared::herb`), counted: which one is in its form.
-    Herb,
+    Herb, // A herb (`shared::herb`), counted: which one is in its form.
     HerbPouch,
     /// A lost thing found for a quest: a letter, book, toy (owner: one picture, named for it).
     Keepsake,
@@ -152,8 +151,7 @@ pub enum ItemKind {
     Cupel,
     Filter,
     Pelican,
-    /// A Cupel's Powder (`shared::alchemy`), counted like a Paste.
-    Powder,
+    Powder, // A Cupel's Powder (`shared::alchemy`), counted like a Paste.
     // Retort solids (`shared::alchemy`), counted, leaning a mixture to Body, Mind or Spirit.
     Salt,
     Sulphur,
@@ -199,8 +197,7 @@ pub enum ItemKind {
     Headdress,
     Neckwear,
     Shawl,
-    /// A shield (`shared::shield`), held in one hand: its form says the rest.
-    Shield,
+    Shield, // A shield (`shared::shield`), held in one hand: its form says the rest.
     /// What a campfire leaves when it burns out (`shared::campfire`), counted: for nixtamal later.
     Ash,
     // Kitchen tools (cooking plan PR 8): the Pan, Bowl and Sieve steps'.
@@ -292,9 +289,12 @@ pub enum ItemKind {
     Grog,
     Colourant,
     Glaze,
-    // Glassblowing's tools (`shared::glassblowing`, `item/glassblowing_def.rs`).
+    // Glassblowing's tools (`item/glassblowing_def.rs`), then Pottery's (`item/pottery_def.rs`).
     GlassPot,
     BlowingIron,
     Jacks,
     Pontil,
+    WedgingWire,
+    TurningTool,
+    GlazeMop,
 }
