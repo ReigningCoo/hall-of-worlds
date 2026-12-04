@@ -48,6 +48,7 @@ fn fibre(fibre: Fibre, grams: u32) -> crate::item::Item {
         grams,
         wood: None,
         pattern: None,
+        textile: None,
     };
     new_item(form, Quality::Common, Id::stand_in(1), None)
 }

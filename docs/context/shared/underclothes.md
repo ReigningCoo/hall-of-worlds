@@ -14,7 +14,7 @@ Underclothes, all worn on the Skin layer: shirts and chemises (with stays as an 
 ## Public API
 
 - `roll(rng, piece, quality)`: an `UnderForm` for an `UnderPiece::{Shirt, Braies, BreastBand, Loincloth, Hose, Socks, Petticoat, Coif, Wimple}` (the item kinds `Shirt`, `Braies`, `BreastBand`, `Loincloth`, `Hose`, `Socks`, `Petticoat`, `LinenCoif`, `Wimple`; `UnderPiece::of(kind)`).
-- `UnderForm { garment, material, cloth, decoration, dye, contrast }`: `piece`, `allowed`, `name` (a `String`), `specific_name`, `shape`, `grams`, `grams_at(size)`.
+- `UnderForm { garment, material, cloth, decoration, dye, contrast }`: `piece`, `allowed`, `takes_cloth(cloth)` and `two_coloured()` (tailoring plan PR 3, `tailoring::dress`), `name` (a `String`), `specific_name`, `shape`, `grams`, `grams_at(size)`.
 - `Garment::{Shirt(Shirt), Braies(..), Band(..), Loincloth(..), Hose(..), Socks(..), Petticoat(..), Coif(..), Wimple(..)}`; `Garment::bare()`: the kind's locations this one leaves bare (a sleeveless shirt's arms, the feet of footless and stirrup hose), read through `Item::bare` / `Item::worn_locations`.
 
 ## Depends on

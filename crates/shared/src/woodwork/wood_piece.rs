@@ -30,6 +30,7 @@ pub fn new_wood_piece(
         grams,
         wood: Some(cut),
         pattern: None,
+        textile: None,
     };
     new_item(form, quality, id, made_at)
 }

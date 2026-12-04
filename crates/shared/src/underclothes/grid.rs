@@ -23,4 +23,14 @@ impl UnderForm {
             && has(&dyes(garment, material), self.dye)
             && coloured
     }
+
+    /// Whether it can be of this cloth (tailoring plan PR 3: lawn, net).
+    pub fn takes_cloth(&self, cloth: super::Cloth) -> bool {
+        has(&cloths(&self.garment, self.material), cloth)
+    }
+
+    /// Whether its cut shows a second colour.
+    pub fn two_coloured(&self) -> bool {
+        two_coloured(&self.garment)
+    }
 }

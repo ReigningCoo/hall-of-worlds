@@ -68,6 +68,7 @@ impl Soaking {
                 grams,
                 wood: None,
                 pattern: None,
+                textile: None,
             };
             pieces.push(new_item(form, quality, new_id(), made_at));
         }

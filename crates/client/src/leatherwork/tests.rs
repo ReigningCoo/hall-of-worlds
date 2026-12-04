@@ -55,6 +55,7 @@ fn stock(stock: Stock, material: Material, grams: u32, id: u128) -> Item {
         grams,
         wood: None,
         pattern: None,
+        textile: None,
     };
     new_item(form, Quality::Common, Id::for_test(id), None)
 }

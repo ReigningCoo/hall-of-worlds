@@ -14,7 +14,7 @@ Clothes on the Middle layer: everything worn over underclothes and under cloaks 
 ## Public API
 
 - `roll(rng, piece, quality)`: a `ClothingForm` for a `ClothingPiece::{Tunic, Robe, Doublet, Bodice, Vest, Trousers, Skirt, Belt, Gloves, Hood, Cap, Headcloth, Headdress, Neckwear, Shawl, Hat}` (the item kinds of the same names; `ClothingPiece::of(kind)`).
-- `ClothingForm { garment, material, weave, pattern, dye, contrast }`: `piece`, `allowed`, `name` (a `String`), `specific_name`, `shape`, `grams`, `grams_at(size)`.
+- `ClothingForm { garment, material, weave, pattern, dye, contrast }`: `piece`, `allowed`, `takes_cloth(weave, pattern)` and `two_coloured()` (tailoring plan PR 3: a garment made of woven cloth takes its weave and pattern, `tailoring::dress`), `name` (a `String`), `specific_name`, `shape`, `grams`, `grams_at(size)`.
 - `Garment::{Tunic(Tunic), Robe(..), Doublet(..), Bodice(..), Vest(..), Trousers(..), Skirt(..), Belt(..), Gloves(..), Hood(..), Cap(..), Headcloth(..), Headdress(..), Neckwear(..), Shawl(..), Hat(..)}`; `Garment::bare()`: the arms of a sleeveless (or one-shouldered) tunic or bodice, fingerless gloves' Fingers (so rings stay free), the Neck of a headcloth on the head only or of a shawl without a collar, read through `Item::bare` / `Item::worn_locations`. `Doublet::arming()`.
 
 ## Depends on

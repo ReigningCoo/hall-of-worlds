@@ -106,6 +106,7 @@ fn ingot(grams: u32, quality: Quality) -> Item {
         grams,
         wood: None,
         pattern: None,
+        textile: None,
     };
     new_item(form, quality, Id::for_test(1), None)
 }

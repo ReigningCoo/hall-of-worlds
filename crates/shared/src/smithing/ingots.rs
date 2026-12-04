@@ -59,6 +59,7 @@ pub fn weld_ingot(
     new_item(
         StockForm {
             pattern: Some(pattern),
+            textile: None,
             ..form
         },
         quality,
@@ -105,5 +106,6 @@ fn ingot_form(metal: Material, grams: u32) -> StockForm {
         grams,
         wood: None,
         pattern: None,
+        textile: None,
     }
 }

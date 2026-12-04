@@ -52,6 +52,7 @@ fn leather(grams: u32) -> Item {
         grams,
         wood: None,
         pattern: None,
+        textile: None,
     };
     new_item(form, Quality::Common, Id::for_test(21), None)
 }

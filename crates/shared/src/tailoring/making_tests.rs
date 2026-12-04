@@ -1,0 +1,277 @@
+//! Making garments from designs (tailoring plan PR 3).
+
+use super::tests::{dye_bottle, master, piece, steps, stock};
+use super::*;
+use crate::armour::{Construction, Dye};
+use crate::clothing::{Pattern, Weave};
+use crate::craft::{Draft, Quench};
+use crate::creature::CreatureKind;
+use crate::herb::Rgb;
+use crate::id::{Id, stand_ins};
+use crate::item::{Item, ItemKind, Quality};
+use crate::item_form::{ItemForm, RollRequest};
+use crate::material::Material;
+use crate::potion::Contents;
+use crate::skill::Skills;
+use crate::stock::{Stock, StockForm};
+
+fn cloth(material: Material, grams: u32, textile: Textile) -> Item {
+    let form = StockForm {
+        weave: Some(Weave::Plain),
+        textile: Some(textile),
+        ..stock(Stock::Cloth, material, grams)
+    };
+    piece(form, 20)
+}
+
+fn thread() -> Item {
+    piece(stock(Stock::Thread, Material::Linen, 200), 21)
+}
+
+fn making<'a>(
+    draft: &'a Draft,
+    row: &'a [TailorStep],
+    cloth: &'a [&'a Item],
+    thread: Option<&'a Item>,
+) -> Making<'a> {
+    Making {
+        draft,
+        steps: row,
+        cloth,
+        thread,
+        dyes: &[],
+        potion: None,
+        heat: true,
+        bench: false,
+    }
+}
+
+/// Makes a checked `making` at Common, with what it used.
+fn made(making: &Making) -> (Item, TailorUses) {
+    let product = making.check().unwrap();
+    let skills = master();
+    let uses = uses(making, &product, Id::for_test(50), &skills).unwrap();
+    let history = plan_making(making, &skills).history;
+    let (id, mut ids) = (Id::for_test(50), stand_ins());
+    let human = CreatureKind::Human;
+    let item = make(
+        making,
+        &product,
+        &uses,
+        history,
+        Quality::Common,
+        human,
+        id,
+        None,
+        &mut ids,
+    )
+    .unwrap();
+    (item, uses)
+}
+
+fn draft(kind: ItemKind) -> Draft {
+    Draft::new(kind, None, RollRequest::NONE)
+}
+
+#[test]
+fn a_tunic_is_cut_and_sewn_in_its_cloths_colours() {
+    let tunic = draft(ItemKind::Tunic);
+    let red = Textile {
+        colour: Some(Rgb(180, 20, 20)),
+        ..Textile::default()
+    };
+    let wool = cloth(Material::Wool, 5_000, red);
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let pieces = [&wool];
+    let (item, uses) = made(&making(&tunic, &row, &pieces, Some(&thread)));
+    let Some(ItemForm::Clothing(form)) = &item.form else {
+        panic!("a tunic")
+    };
+    assert_eq!(form.material, Material::Wool);
+    assert_eq!(form.dye, Dye::Blend(Rgb(180, 20, 20)));
+    assert_eq!((form.weave, form.pattern), (Weave::Plain, Pattern::Plain));
+    let weight = item.own_weight();
+    assert!(uses.cloth[0].taken() > weight);
+    assert_eq!(uses.offcuts, uses.cloth[0].taken() - weight);
+    assert_eq!(uses.thread, (weight * 20 / 1000).max(LEAST_THREAD));
+    assert_eq!(uses.layers, None);
+}
+
+#[test]
+fn a_vat_after_sewing_dyes_the_garment() {
+    let shirt = draft(ItemKind::Shirt);
+    let linen = cloth(Material::Linen, 5_000, Textile::default());
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle, Tool::Vat]);
+    let pieces = [&linen];
+    let blue = dye_bottle(30, Rgb(20, 20, 160), true);
+    let dyes = [&blue; 10];
+    let dyed = Making {
+        dyes: &dyes,
+        ..making(&shirt, &row, &pieces, Some(&thread))
+    };
+    let (item, uses) = made(&dyed);
+    let Some(ItemForm::Under(form)) = &item.form else {
+        panic!("a shirt")
+    };
+    assert_eq!(form.dye, Dye::Blend(Rgb(20, 20, 160)));
+    assert_eq!(uses.dye_ml, ml_for(item.own_weight()));
+    let cold = Making {
+        heat: false,
+        ..dyed.clone()
+    };
+    assert_eq!(cold.check(), Err(MakeRefused::NoHeat));
+}
+
+#[test]
+fn a_potion_bath_must_be_the_last_step() {
+    let tunic = draft(ItemKind::Tunic);
+    let wool = cloth(Material::Wool, 5_000, Textile::default());
+    let thread = thread();
+    let pieces = [&wool];
+    let potion = Some(Quench::Potion(Contents::default()));
+    let row = steps(&[Tool::Shears, Tool::Vat, Tool::Needle]);
+    let early = Making {
+        potion: potion.clone(),
+        ..making(&tunic, &row, &pieces, Some(&thread))
+    };
+    assert_eq!(early.check(), Err(MakeRefused::Bath));
+    let row = steps(&[Tool::Shears, Tool::Needle, Tool::Vat]);
+    let water = Making {
+        potion: Some(Quench::Water),
+        ..making(&tunic, &row, &pieces, Some(&thread))
+    };
+    assert_eq!(water.check(), Err(MakeRefused::Bath));
+    let last = Making {
+        potion,
+        ..making(&tunic, &row, &pieces, Some(&thread))
+    };
+    assert!(last.check().is_ok());
+}
+
+#[test]
+fn narrow_bands_make_belts_but_not_tunics() {
+    let band = Textile {
+        narrow: true,
+        ..Textile::default()
+    };
+    let wool = cloth(Material::Wool, 2_000, band);
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let pieces = [&wool];
+    let tunic = draft(ItemKind::Tunic);
+    let refused = making(&tunic, &row, &pieces, Some(&thread)).check();
+    assert_eq!(refused, Err(MakeRefused::NeedsWideCloth));
+    let belt = draft(ItemKind::Belt);
+    assert!(making(&belt, &row, &pieces, Some(&thread)).check().is_ok());
+}
+
+#[test]
+fn padding_is_quilted_in_layers_by_sewing() {
+    let request = RollRequest {
+        construction: Some(Construction::Padded),
+        ..RollRequest::NONE
+    };
+    let gambeson = Draft::new(ItemKind::TorsoArmour, None, request);
+    let linen = cloth(Material::Linen, 20_000, Textile::default());
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let pieces = [&linen];
+    let (item, uses) = made(&making(&gambeson, &row, &pieces, Some(&thread)));
+    assert_eq!(item.kind, ItemKind::TorsoArmour);
+    assert_eq!(uses.layers, Some(padding_layers(4)));
+    assert_eq!(padding_layers(0), 18);
+    assert_eq!(padding_layers(9), 30);
+}
+
+#[test]
+fn what_goes_in_is_checked() {
+    let tunic = draft(ItemKind::Tunic);
+    let wool = cloth(Material::Wool, 5_000, Textile::default());
+    let linen = cloth(Material::Linen, 5_000, Textile::default());
+    let thread = thread();
+    let check = |row: &[Tool], cloth: &[&Item], thread: Option<&Item>| {
+        let row = steps(row);
+        making(&tunic, &row, cloth, thread).check().map(|_| ())
+    };
+    let both = [Tool::Shears, Tool::Needle];
+    assert_eq!(check(&both, &[&wool], Some(&thread)), Ok(()));
+    assert_eq!(check(&both, &[&wool], None), Err(MakeRefused::Thread));
+    assert_eq!(check(&both, &[], Some(&thread)), Err(MakeRefused::NoCloth));
+    assert_eq!(
+        check(&both, &[&thread], Some(&thread)),
+        Err(MakeRefused::NotCloth(0))
+    );
+    assert_eq!(
+        check(&both, &[&wool, &linen], Some(&thread)),
+        Err(MakeRefused::MixedCloth)
+    );
+    assert_eq!(
+        check(&[Tool::Shears], &[&wool], Some(&thread)),
+        Err(MakeRefused::MissingTool(Tool::Needle))
+    );
+    assert_eq!(
+        check(
+            &[Tool::Shears, Tool::Needle, Tool::Spindle],
+            &[&wool],
+            Some(&thread)
+        ),
+        Err(MakeRefused::NotInMaking(Tool::Spindle))
+    );
+    let scrap = cloth(Material::Wool, 10, Textile::default());
+    let row = steps(&both);
+    let pieces = [&scrap];
+    let small = making(&tunic, &row, &pieces, Some(&thread));
+    let product = small.check().unwrap();
+    let skills = Skills::default();
+    assert_eq!(
+        uses(&small, &product, Id::for_test(50), &skills),
+        Err(MakeRefused::TooLittle(0))
+    );
+}
+
+#[test]
+fn offcuts_come_back_as_a_smaller_piece_of_the_same_cloth() {
+    let tunic = draft(ItemKind::Tunic);
+    let wool = cloth(Material::Wool, 5_000, Textile::default());
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let pieces = [&wool];
+    let making = making(&tunic, &row, &pieces, Some(&thread));
+    let (_, used) = made(&making);
+    let left = offcuts(&making, &used, Id::for_test(60)).unwrap();
+    let form = left.stock().unwrap();
+    assert_eq!(form.grams, used.offcuts);
+    assert_eq!(form.material, Material::Wool);
+}
+
+#[test]
+fn every_product_finishes_from_a_plain_design() {
+    for product in Product::all() {
+        let fabric = match product.kind {
+            ItemKind::Hat => Material::Felt,
+            _ => Material::Linen,
+        };
+        let request = RollRequest {
+            construction: product.construction,
+            ..RollRequest::NONE
+        };
+        let design = Draft::new(product.kind, None, request);
+        let textile = Textile {
+            narrow: product.narrow,
+            ..Textile::default()
+        };
+        let plain = cloth(fabric, 40_000, textile);
+        let wool = cloth(Material::Wool, 40_000, Textile::default());
+        let thread = thread();
+        let row = steps(&[Tool::Shears, Tool::Needle]);
+        let linen = [&plain];
+        let woollen = [&wool];
+        let either = [&linen[..], &woollen[..]].into_iter().any(|cloth| {
+            let making = making(&design, &row, cloth, Some(&thread));
+            making.check().is_ok() && uses(&making, &product, Id::for_test(50), &master()).is_ok()
+        });
+        assert!(either, "{:?} can't be made of linen or wool", product.kind);
+    }
+}

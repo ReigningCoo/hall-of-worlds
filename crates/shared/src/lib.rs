@@ -110,6 +110,7 @@ pub mod spot;
 pub mod stock;
 pub mod story;
 pub mod surface;
+pub mod tailoring;
 pub mod tanning;
 pub mod trade;
 pub mod tree;
