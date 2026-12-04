@@ -51,6 +51,7 @@ mod place_furniture;
 mod planet_view;
 mod plants;
 mod player;
+mod pottery;
 mod progress;
 mod quest_log;
 mod quests;
@@ -218,6 +219,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(leatherwork::LeatherworkPlugin);
             app.add_plugins(tailoring::TailoringPlugin);
             app.add_plugins(jewellery::JewelleryPlugin);
+            app.add_plugins(pottery::PotteryPlugin);
             app.add_plugins(crafting_bench::CraftingBenchPlugin);
             app.add_plugins(butcher::ButcherPlugin);
             app.add_plugins(lantern::LanternPlugin);

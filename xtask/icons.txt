@@ -255,3 +255,5 @@ lorc/comb
 delapouite/sewing-string
 lorc/cauldron
 delapouite/shears
+# The Pottery panel's kiln step (pottery/tools.rs); its wheel is delapouite/stone-wheel (above)
+delapouite/furnace

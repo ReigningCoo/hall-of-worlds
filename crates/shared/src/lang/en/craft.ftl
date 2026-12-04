@@ -109,3 +109,12 @@ jewellery-does-blowpipe = solders a band's ends, settings for the stones and bai
 jewellery-does-graver = engraves a surface, beast-head ends and seats for the stones. Engraving.
 jewellery-does-burnisher = sets cut stones, polishes, and finishes the piece, last; a potion in its box gives a weak lasting bonus. Alone, takes a piece's stones out and sets those given. Burnishing.
 jewellery-does-lap = cuts a rough gem with an abrasive into the cut chosen under the steps; a faceted stone comes out a size smaller. A Lapidary Wheel's own. Gem Cutting.
+
+## The Pottery panel's tools (glass and pottery plan PR 5): what each step
+## does, then its sub-skill.
+
+pottery-does-wedging-wire = cuts and slams the clay, wedging in Sand or Grog to temper it; clay left unwedged throws worse. Wedging.
+pottery-does-wheel = throws the pot: what it is and how big. The Potter's Wheel's own; learnt by throwing on one. Throwing.
+pottery-does-turning-tool = trims a foot, pulls a handle: jugs, tankards and bowls need it. Turning.
+pottery-does-glaze-mop = lays a glaze on after the first firing: lead (green with a Copper Oxide), tin, ash or celadon, then the Kiln again. Salt needs no mop. Glazing.
+pottery-does-kiln = dries and fires Greenware, and fires it again after glazing (or with salt thrown in). The Kiln's own, lit; learnt by firing in one. Firing.
