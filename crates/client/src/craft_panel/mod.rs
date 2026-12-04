@@ -16,6 +16,7 @@ mod draft_writer;
 mod footwear_value;
 mod ghost;
 mod inputs;
+mod jewel_value;
 mod markup;
 mod name_box;
 mod octagon;
