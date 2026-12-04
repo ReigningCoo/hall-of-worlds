@@ -26,6 +26,10 @@ pub(super) enum Kind {
     Water,
     /// A bottle of a potion, bathed in last.
     Potion,
+    /// Fur leather for a design's fur lining (tailoring plan PR 3b).
+    Fur,
+    /// A Gold Ingot for a design's gold thread.
+    Gold,
 }
 
 /// One step: a tool and the stacks put into its boxes.

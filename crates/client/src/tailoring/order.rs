@@ -60,9 +60,8 @@ impl Bench {
                 draft: *draft,
                 cloth: self.all(&[Kind::Cloth]),
                 thread: first(Kind::Thread),
-                // Boxes for fur and gold come with the design pickers (PR 3b-3).
-                fur: None,
-                gold: None,
+                fur: first(Kind::Fur),
+                gold: first(Kind::Gold),
                 dyes,
                 potion: first(Kind::Potion),
             });

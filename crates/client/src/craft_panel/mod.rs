@@ -12,8 +12,11 @@
 mod about;
 mod book;
 mod draft_book;
+mod draft_extras;
 mod draft_writer;
+mod extra_options;
 mod footwear_value;
+mod garment_options;
 mod ghost;
 mod inputs;
 mod jewel_value;
@@ -65,5 +68,7 @@ impl Plugin for CraftPanelPlugin {
     }
 }
 
+#[cfg(test)]
+mod garment_tests;
 #[cfg(test)]
 mod tests;

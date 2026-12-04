@@ -38,6 +38,16 @@ impl GarmentAsk {
         self
     }
 
+    /// The same with `opt` no longer asked.
+    pub fn without(mut self, opt: GarmentOpt) -> Self {
+        for slot in &mut self.0 {
+            if slot.is_some_and(|(at, _)| at == opt) {
+                *slot = None;
+            }
+        }
+        self
+    }
+
     /// Every option asked, in order.
     pub fn iter(&self) -> impl Iterator<Item = (GarmentOpt, u8)> + '_ {
         self.0.iter().flatten().copied()
