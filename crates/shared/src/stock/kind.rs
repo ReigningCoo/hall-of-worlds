@@ -23,6 +23,9 @@ pub enum Stock {
     /// Raw fibre, cleaned but not yet carded or spun (tailoring plan PR 1):
     /// which fibre is `StockForm::source` (`shared::fibre`).
     Fibre,
+    /// A gem cutter's abrasive (jewellery plan PR 1): emery or diamond dust,
+    /// fed to a Lapidary Wheel's Lap.
+    Abrasive,
 }
 
 /// The tannages leather comes in (owner): fur keeps its hair on; parchment
@@ -36,6 +39,10 @@ pub const TANNAGES: [Material; 6] = [
     Material::Parchment,
 ];
 
+/// The abrasives gems are cut with (jewellery plan PR 1): emery cuts most
+/// stones, diamond dust every one.
+pub const ABRASIVES: [Material; 2] = [Material::Emery, Material::DiamondDust];
+
 /// The fibres thread is spun from.
 pub const FIBRES: [Material; 7] = [
     Material::Linen,
@@ -48,13 +55,14 @@ pub const FIBRES: [Material; 7] = [
 ];
 
 impl Stock {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Ingot,
         Self::Leather,
         Self::Cloth,
         Self::Thread,
         Self::Plank,
         Self::Fibre,
+        Self::Abrasive,
     ];
 
     /// Its kind of item.
@@ -66,6 +74,7 @@ impl Stock {
             Self::Thread => ItemKind::Thread,
             Self::Plank => ItemKind::Plank,
             Self::Fibre => ItemKind::Fibre,
+            Self::Abrasive => ItemKind::Abrasive,
         }
     }
 
@@ -86,6 +95,7 @@ impl Stock {
             // Fibre by the thread it is spun into.
             Self::Thread | Self::Fibre => FIBRES.to_vec(),
             Self::Plank => WOODS.iter().map(|wood| wood.material).collect(),
+            Self::Abrasive => ABRASIVES.to_vec(),
         }
     }
 
@@ -96,7 +106,7 @@ impl Stock {
 
     /// What a piece usually weighs, as shops sell and Give Item gives it: a
     /// kilogram bar, a side of leather, a bolt, a skein, a plank, a bundle of
-    /// fibre.
+    /// fibre, a pouch of abrasive.
     pub const fn usual_grams(self) -> u32 {
         match self {
             Self::Ingot => 1000,
@@ -105,6 +115,7 @@ impl Stock {
             Self::Thread => 100,
             Self::Plank => 3000,
             Self::Fibre => 500,
+            Self::Abrasive => 100,
         }
     }
 
@@ -112,7 +123,7 @@ impl Stock {
     pub const fn most_grams(self) -> u32 {
         match self {
             Self::Ingot | Self::Leather | Self::Cloth | Self::Fibre => 10_000,
-            Self::Thread => 1000,
+            Self::Thread | Self::Abrasive => 1000,
             Self::Plank => 20_000,
         }
     }
@@ -138,7 +149,7 @@ impl Stock {
                 1501..=4000 => (2, 2),
                 _ => (3, 2),
             },
-            Self::Thread => match grams {
+            Self::Thread | Self::Abrasive => match grams {
                 ..=250 => (1, 1),
                 _ => (2, 1),
             },

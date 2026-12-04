@@ -22,12 +22,14 @@ const HATCHET: &str = "Hatchet";
 /// Forge an Anvil and Slack Tub and mostly a Grindstone; a Leatherworker's
 /// Bench a Round Knife and Awl and perhaps a Last and Stamps; a Spinning
 /// Wheel Cards and mostly a Spindle; a Tailor's Table the Shears and Needle
-/// and half the time a Vat.
+/// and half the time a Vat; a Jeweller's Bench a Jeweller's Hammer and
+/// Pliers and perhaps the rest.
 fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
-        Alembic, Anvil, Awl, Bowl, Cards, Cauldron, Chisel, Cupel, Drawknife, Filter, Froe,
-        Grindstone, Hammer, Knife, Last, MortarAndPestle, Needle, Pan, Pelican, Retort, RoundKnife,
-        Saw, Shears, Sieve, SlackTub, Spindle, Stamps, Vat,
+        Alembic, Anvil, Awl, Blowpipe, Bowl, Burnisher, Cards, Cauldron, Chisel, Cupel, DrawPlate,
+        Drawknife, Filter, Froe, Graver, Grindstone, Hammer, JewellersHammer, Knife, Last,
+        MortarAndPestle, Needle, Pan, Pelican, Pliers, Retort, RoundKnife, Saw, Shears, Sieve,
+        SlackTub, SmithsCrucible, Spindle, Stamps, Vat,
     };
     match (craft, kind) {
         (Craft::Alchemy, PoiKind::StoneTower) => &[(MortarAndPestle, 100), (Retort, 100)],
@@ -41,8 +43,19 @@ fn chances(craft: Craft, kind: PoiKind) -> &'static [(ItemKind, u64)] {
         ],
         (Craft::Alchemy, _) => &[(MortarAndPestle, 100)],
         // A Tannery's Vat is its own: no tools.
-        // A Loom's loom is its own too.
-        (Craft::Stove | Craft::Tannery | Craft::Loom, _) => &[],
+        // A Loom's loom is its own too, as a Lapidary Wheel's Lap.
+        (Craft::Stove | Craft::Tannery | Craft::Loom | Craft::LapidaryWheel, _) => &[],
+        // A Jeweller's Bench: a hammer and pliers always, the rest
+        // sometimes (Claude's first guesses).
+        (Craft::JewellersBench, _) => &[
+            (JewellersHammer, 100),
+            (Pliers, 100),
+            (Blowpipe, 75),
+            (Burnisher, 60),
+            (SmithsCrucible, 50),
+            (DrawPlate, 50),
+            (Graver, 40),
+        ],
         // A Spinning Wheel: cards always, a spindle mostly; a Tailor's
         // Table: shears and a needle always, a vat half the time (Claude's
         // first guesses).

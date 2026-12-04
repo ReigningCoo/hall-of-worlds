@@ -12,6 +12,8 @@ pub enum Category {
     /// Hides: soft, hardened (cuir bouilli) or thick buff.
     Leather,
     Metal,
+    /// Rocks and minerals that are no gems: the abrasives (jewellery plan).
+    Mineral,
     /// Plant stuff other than timber: rattan, cork, straw, grass.
     Plant,
     /// Cloth and the fibres it is woven from: linen, hemp and ramie from plants,
@@ -55,12 +57,18 @@ pub enum Material {
     Cotton,
     Cypress,
     Diamond,
+    /// Crushed diamond (bort), the abrasive that cuts every gem (jewellery
+    /// plan PR 1).
+    DiamondDust,
     DouglasFir,
     DragonScale,
     Durian,
     Ebony,
     Elm,
     Emerald,
+    /// A dark rock of corundum, crushed for an abrasive that cuts gems up
+    /// to topaz (jewellery plan PR 1).
+    Emery,
     Felt,
     /// Feathers, glued or tied on: a shield's face (shields plan).
     Feathers,
@@ -186,6 +194,7 @@ impl Material {
             | Self::Ramie
             | Self::Silk
             | Self::Wool => Category::Textile,
+            Self::DiamondDust | Self::Emery => Category::Mineral,
             Self::Wood => Category::Wood,
             _ if self.wood().is_some() => Category::Wood,
             _ => Category::Gem,
@@ -194,10 +203,12 @@ impl Material {
 }
 
 mod all;
+mod hardness;
 mod name;
 mod properties;
 mod wood;
 
+pub use hardness::Hardness;
 pub use wood::{WOODS, Wood};
 
 #[cfg(test)]

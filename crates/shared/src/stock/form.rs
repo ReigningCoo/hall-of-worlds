@@ -84,6 +84,8 @@ impl StockForm {
                 }
             }
             Stock::Thread => format!("{material} Thread"),
+            // "Emery", "Diamond Dust".
+            Stock::Abrasive => material.to_owned(),
             Stock::Fibre => match self.fibre() {
                 Some(fibre) => fibre.name().to_owned(),
                 None => format!("Raw {material}"),

@@ -28,6 +28,10 @@ pub fn per_kg(material: Material) -> u64 {
         Material::Mithril => 2_000_000,
         Material::Adamantine => 3_000_000,
         Material::Gold => 12_000_000,
+        // Abrasives (jewellery plan PR 1): emery dug and crushed; diamond
+        // dust (bort) far dearer, though a hundredth of a cut diamond's.
+        Material::Emery => 4_000,
+        Material::DiamondDust => 20_000_000,
         _ => match material.category() {
             Category::Gem => GEM_PER_KG[tier],
             category => plainest(category) * TIER_TIMES[tier],
@@ -43,6 +47,7 @@ fn plainest(category: Category) -> u64 {
         Category::Bone => 4_000,
         Category::Leather | Category::Textile => 6_000,
         Category::Metal => 8_000,
+        Category::Mineral => 4_000,
         Category::Gem => GEM_PER_KG[0],
     }
 }

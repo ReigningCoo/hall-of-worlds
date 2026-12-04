@@ -194,6 +194,9 @@ pub(in crate::item_art) fn colour_of(material: Material) -> Color {
         Material::Hemp => Color::srgb(0.72, 0.66, 0.52),
         Material::Ramie => Color::srgb(0.9, 0.88, 0.8),
         Material::Haircloth => Color::srgb(0.26, 0.23, 0.2),
+        // Abrasives (jewellery plan PR 1): dark emery grit, pale diamond dust.
+        Material::Emery => Color::srgb(0.18, 0.17, 0.17),
+        Material::DiamondDust => Color::srgb(0.85, 0.86, 0.88),
         _ => Color::srgb(0.5, 0.5, 0.5),
     }
 }

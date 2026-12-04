@@ -51,6 +51,7 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
         | ItemKind::Thread
         | ItemKind::Plank
         | ItemKind::Fibre
+        | ItemKind::Abrasive
         | ItemKind::WorkPiece => &[Material],
         ItemKind::Vessel => &[Vessel, Liquid],
         ItemKind::Ring | ItemKind::Necklace => &[Material, Settings, GemMaterial, GemCut],

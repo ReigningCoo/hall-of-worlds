@@ -74,12 +74,13 @@ fn ring_with(settings: Vec<Setting>) -> ItemForm {
 
 #[test]
 fn the_same_seed_rolls_the_same_gem() {
-    // Golden: changing the rolls is fine, but should be noticed.
+    // Golden: changing the rolls is fine, but should be noticed (Cabochon,
+    // jewellery plan PR 1, moved it from Oval).
     let (rolled, size) = gem(1, Quality::Common);
     assert_eq!(gem(1, Quality::Common), (rolled, size));
     assert_eq!(
         (rolled.material, rolled.cut, size),
-        (Material::Emerald, Cut::Oval, Size::Medium)
+        (Material::Emerald, Cut::Pear, Size::Medium)
     );
 }
 

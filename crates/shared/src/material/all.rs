@@ -4,7 +4,7 @@ use super::Material;
 
 impl Material {
     /// Every material, alphabetically by name.
-    pub const ALL: [Self; 118] = [
+    pub const ALL: [Self; 120] = [
         Self::Acacia,
         Self::Adamantine,
         Self::Alder,
@@ -37,12 +37,14 @@ impl Material {
         Self::Cotton,
         Self::Cypress,
         Self::Diamond,
+        Self::DiamondDust,
         Self::DouglasFir,
         Self::DragonScale,
         Self::Durian,
         Self::Ebony,
         Self::Elm,
         Self::Emerald,
+        Self::Emery,
         Self::Feathers,
         Self::Felt,
         Self::Fig,

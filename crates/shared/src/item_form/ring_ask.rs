@@ -3,6 +3,7 @@
 use crate::item::Quality;
 use crate::item_form::gem::GemAsk;
 use crate::item_form::gem::fine_weight;
+use crate::item_form::necklace_ask::necklace_metals;
 use crate::item_form::request::{Field, Refused, RollRequest, keep_only};
 use crate::item_form::ring_roll::{RING_METALS, setting_counts};
 use crate::material::Material;
@@ -29,10 +30,21 @@ impl RingAsk {
         self.gem.material.is_some() || self.gem.cut.is_some()
     }
 
+    /// The metals a ring may be: rolled ones the four of `RING_METALS`; one
+    /// asked for (a draft's, Give Item's) any jewellery metal, as necklaces'
+    /// (jewellery plan PR 1, owner: crafted rings in any metal).
+    pub(super) fn pool(self) -> Vec<Material> {
+        match self.metal {
+            Some(_) => necklace_metals().collect(),
+            None => RING_METALS.to_vec(),
+        }
+    }
+
     /// The metals to roll from, by how often: only those that can have the settings
     /// asked for, and only the metal asked for.
     pub(super) fn metals(self, quality: Quality) -> Vec<(Material, u64)> {
-        let mut metals: Vec<_> = RING_METALS
+        let mut metals: Vec<_> = self
+            .pool()
             .into_iter()
             .map(|metal| {
                 let counts = self.counts(metal, quality);
@@ -68,7 +80,7 @@ impl RingAsk {
     pub(super) fn check(self, quality: Quality) -> Result<(), Refused> {
         if self
             .metal
-            .is_some_and(|metal| !RING_METALS.contains(&metal))
+            .is_some_and(|metal| !self.pool().contains(&metal))
         {
             return Err(Refused(Field::Material));
         }

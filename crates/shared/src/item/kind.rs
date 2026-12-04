@@ -10,31 +10,24 @@ pub enum ItemKind {
     Fruit,
     /// A vegetable, pulse or grain (`shared::vegetable`), counted: which one is in its form.
     Vegetable,
-    /// A mushroom, fungus or lichen (`shared::fungus`), counted: which one is in its form.
-    Fungus,
+    Fungus, // A mushroom, fungus or lichen (`shared::fungus`), counted: which one is in its form.
     /// A sack of flour milled from a grain (`shared::flour`), counted: which grain is in its form.
     Flour,
-    /// An egg (`shared::farmyard`), counted: which animal laid it is in its form.
-    Egg,
-    /// A log of a tree's wood, felled (`shared::woodcutting`): which wood is in its form.
-    Log,
+    Egg, // An egg (`shared::farmyard`), counted: which animal laid it is in its form.
+    Log, // A log of a tree's wood, felled (`shared::woodcutting`): which wood is in its form.
     /// Kindling split from a log (`shared::woodcutting`), counted: which wood is in its form.
     Kindling,
     // Stock (`shared::stock`): crafts' in-between materials by the gram; raw fibre `shared::fibre`.
     Ingot,
-    /// A tanned skin of an animal: leather, suede, rawhide, buff, fur or parchment.
-    Leather,
-    /// A bolt of cloth of a fibre and weave.
-    Cloth,
+    Leather, // A tanned skin of an animal: leather, suede, rawhide, buff, fur or parchment.
+    Cloth,   // A bolt of cloth of a fibre and weave.
     Thread,
     Plank,
     Fibre,
     /// An unstyled blank a craft's steps made (`shared::craft`): its future and history in its form.
     WorkPiece,
-    /// A yeast (`shared::yeast`): each its own item, with its own clock.
-    Yeast,
-    /// A dish cooked (`shared::food`), counted in servings: what it is in its form.
-    Dish,
+    Yeast, // A yeast (`shared::yeast`): each its own item, with its own clock.
+    Dish,  // A dish cooked (`shared::food`), counted in servings: what it is in its form.
     /// An intermediate (`shared::food`: dough, stock, butter, ...), a rest clock in its form.
     Intermediate,
     Bread,
@@ -57,8 +50,7 @@ pub enum ItemKind {
     Belt,
     BevoredHelm,
     Bevor,
-    /// A boomerang (`shared::ranged`): its form says the rest.
-    Boomerang,
+    Boomerang, // A boomerang (`shared::ranged`): its form says the rest.
     // Blunt weapons (`shared::blunt`), each rolled with a form.
     Club,
     Mace,
@@ -297,4 +289,11 @@ pub enum ItemKind {
     Vat,
     Shears,
     Needle,
+    // Jewellery's tools (`shared::jewellery`, `item/jewellery_def.rs`), then abrasives (stock).
+    JewellersHammer,
+    Pliers,
+    Blowpipe,
+    Graver,
+    Burnisher,
+    Abrasive,
 }

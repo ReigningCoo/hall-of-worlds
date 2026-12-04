@@ -1,0 +1,35 @@
+# Jewellery: plan
+
+The owner's plan for Jewellery (agreed 2026-12-01, every recommendation accepted), child 6 of the Crafting plan, built on the Crafting foundations (`shared::stock`, `shared::craft`'s blanks, drafts, options by tool step and the potion quench; the drafts tab in `craft_panel`) and Smithing's Crucible and Draw Plate. Research: `research-jewellery.md`. Built so far: PR 1 (`shared: jewellery`, `crafting_bench`'s Jeweller's Bench and Lapidary Wheel, the tool items, Cabochon, gems' hardness, abrasives).
+
+## Owner's decisions
+
+1. **Skills:** a branch **Jewellery** under Crafting (Agility, Perception), one sub-skill per tool, each learned on first carrying its tool: Casting (Crucible), Wiredrawing (Draw Plate), Forming (Jeweller's Hammer with its mandrel), Linking (Pliers), Soldering (Blowpipe), Engraving (Graver), Burnishing (Burnisher, setting gems too), Gem Cutting (the Lap).
+2. **Tools:** eight. The Crucible and Draw Plate are Smithing's items; the Jeweller's Hammer, Pliers, Blowpipe, Graver and Burnisher are Jewellery's; the Lap is the Lapidary Wheel's own, as a hearth's Oven. The Blowpipe keeps its name (Glass uses "Blowing Iron").
+3. **Benches:** the **Jeweller's Bench** (1 × 2) holds the seven carried tools, and its small charcoal furnace is lit with kindling, as a hearth not always lit, giving the Crucible and Blowpipe heat (a forge gives them heat too; the Blowpipe any flame). The **Lapidary Wheel** (1 × 1) is the Lap, with a storage place for abrasives. Towns with a Jeweller have a virtual Jeweller's Bench (always lit, every tool), towns with a Gem Cutter a virtual Lapidary Wheel. Generated ones stand in castles (rarely) and towers.
+4. **Gems:** **Cabochon** is added as a cut, the oldest one and the usual cut for stones under Mohs 7 and for emeralds; the modern cuts stay. Hardness by material: amethyst and citrine 7, garnet 6 to 7.5, onyx and peridot about 6.5 to 7, aquamarine and emerald 7.5 to 8, topaz 8, ruby and sapphire 9, diamond 10.
+5. **Abrasives** are stock: Emery and Diamond Dust. Emery cuts anything up to topaz, ruby and sapphire slowly at a lower chance, and never diamond; Diamond Dust cuts everything.
+6. **Cutting:** uncut into the cut set in the Lap step. A faceted stone drops one size (diamonds lose at least half their weight); a cabochon keeps its size. The cut stone's quality is the least of the rough's and the work's.
+7. **Rings:** crafted rings may be of any metal; rolled rings stay copper, iron, silver and gold.
+8. **Cords** come from Leatherwork (Leather Cord) or shops, not a jewellery tool.
+9. **Designs page:** "Designs".
+10. **Sources first:** jewellers sell the tools and silver and gold ingots; gem cutters sell rough and cut gems and the abrasives.
+11. **Processes** (two rows with joins, as Cooking's; blanks between): metal into a blank (Ring Blank, Chain, Torc Blank, Mount, Charm); finishing from a draft (blanks and cut gems, settings soldered, engraved, gems set and polished, a potion's weak bonus last); a gem cut (rough and abrasive, Lap, Burnisher). The Burnisher alone unsets and resets gems in any ring or necklace.
+12. **Which step decides which option:** metal the Crucible's stock; profile, width, hammered and a torc's length and ends the Hammer (beast heads also a Graver step); twisted, links and a chain's length the Pliers; engraved the Graver; settings, mounts and stations the Blowpipe; gems the Burnisher; chain thickness the Draw Plate; pendant, amulet and charm the Crucible; a gem's cut the Lap.
+
+## PRs
+
+1. Data (built): the tool items, the skill branch and learning, Cabochon, gems' hardness, abrasives, the two benches with placement, starting tools and virtual town benches, ring metals, shops, values.
+2. Rules (`shared::jewellery`): steps, the option table, blanks, gem cutting by hardness, setting and unsetting, heat, finishing from a draft on `shared::craft`.
+3. Server: the Jewellery ability, orders checked, runs, practice, bench heat, learning Gem Cutting at a Lapidary Wheel.
+4. Client: the Jewellery panel on `craft_panel` (two rows, joins, the Designs tab), previews.
+5. Pictures and models (tools, blanks, benches) and the wiki (`docs/jewellery.md` gains Making). PRs 2 to 4 go in order; 5 any time after 1.
+
+## Built in PR 1
+
+- `shared::jewellery`: the eight `Tool`s with their names, sub-skills, items (none for the Lap) and heat; the sub-skills' paths; `learn_sub_skills` (each carried tool's, wired into the server's learning by carrying).
+- `crafting_bench::Craft::JewellersBench` (wooden, fired but never kept lit by a household: `Craft::kept_lit`) with `JEWELLERS_BENCH_TOOLS` and `Craft::LapidaryWheel` (storage for abrasives); `jewellers_bench_percent`, `lapidary_wheel_percent` (castles rarely, towers); `town_jewellers_bench`, `town_lapidary_wheel` by a town's shops; starting tools. Both drawn as plain wooden benches until PR 5.
+- The tool items (`item/jewellery_def.rs`), sold by jewellers with Smithing's Crucible and Draw Plate and silver and gold ingots (`stock::jewellers_ingot`).
+- `item_form::Cut::Cabochon` (last in the enum; favoured for soft stones and emeralds, drawn as a smooth dome); `material::Material::hardness`.
+- `stock::Stock::Abrasive` of the new minerals Emery and Diamond Dust (`Category::Mineral`), sold by gem cutters with gems, half of them rough.
+- Rings asked for a metal (drafts, Give Item) may be any jewellery metal, as necklaces'.

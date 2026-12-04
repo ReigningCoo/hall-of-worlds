@@ -11,6 +11,7 @@ mod armoursmith;
 mod bottled;
 mod catch_up;
 mod herb_stock;
+mod jewellers;
 mod sells;
 #[allow(clippy::module_inception)]
 mod shop;

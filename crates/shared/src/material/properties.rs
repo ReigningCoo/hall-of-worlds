@@ -65,6 +65,8 @@ impl Material {
             Self::Silver => 105,
             Self::Gold => 193,
             Self::Lead => 113,
+            // Emery's corundum and magnetite (jewellery plan PR 1).
+            Self::Emery => 40,
             _ => 35,
         }
     }

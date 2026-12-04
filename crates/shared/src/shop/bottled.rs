@@ -44,10 +44,15 @@ pub fn bottled(kind: BuildingKind) -> &'static [LiquidKind] {
 }
 
 /// What a new item of `item`'s kind in this shop's stock is asked to be, from
-/// its own seed: a bottle holds one of `bottled`'s liquids; a vessel is one
+/// its own seed: a jeweller's ingot silver or gold, half a gem cutter's gems
+/// rough (`jewellers.rs`); a bottle holds one of `bottled`'s liquids; a vessel is one
 /// the shop makes, empty (`vessel::vessel_for_shop`); anything else is rolled
 /// as usual.
 pub fn stock_request(shop: BuildingKind, item: ItemKind, seed: Seed) -> RollRequest {
+    // A jeweller's silver and gold, a gem cutter's rough gems.
+    if let Some(request) = super::jewellers::jewellery_request(shop, item, seed) {
+        return request;
+    }
     // Stock of what a town's shop keeps (`stock::shop_material`).
     if let Some(stock) = crate::stock::Stock::of(item) {
         return RollRequest {

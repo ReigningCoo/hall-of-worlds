@@ -69,12 +69,47 @@ pub(super) fn at(point: Vec2, scale: f32, height: f32) -> Vec3 {
 pub(super) fn cut_mesh(cut: Cut, variation: f32) -> Mesh {
     let mut facets = Facets::new(cut as u64 + 1, variation);
     let outline = outline(cut);
-    if cut == Cut::Emerald {
-        stepped(&mut facets, &outline);
-    } else {
-        brilliant(&mut facets, &outline);
+    match cut {
+        Cut::Emerald => stepped(&mut facets, &outline),
+        Cut::Cabochon => dome(&mut facets, &outline),
+        _ => brilliant(&mut facets, &outline),
     }
     facets.into_mesh()
+}
+
+/// A cabochon: a smooth dome over the outline, its back flat.
+pub(super) fn dome(facets: &mut Facets, outline: &[Vec2]) {
+    /// How many rings from the girdle to the top, and how high the top is.
+    const RINGS: usize = 6;
+    const HEIGHT: f32 = 0.55;
+    let n = outline.len();
+    let ring = |k: usize| {
+        let angle = k as f32 / RINGS as f32 * std::f32::consts::FRAC_PI_2;
+        (angle.cos(), angle.sin() * HEIGHT)
+    };
+    for k in 0..RINGS {
+        let ((low, below), (high, above)) = (ring(k), ring(k + 1));
+        for i in 0..n {
+            let (here, next) = (outline[i], outline[(i + 1) % n]);
+            facets.triangle(
+                at(here, low, below),
+                at(next, low, below),
+                at(next, high, above),
+            );
+            if k + 1 < RINGS {
+                facets.triangle(
+                    at(here, low, below),
+                    at(next, high, above),
+                    at(here, high, above),
+                );
+            }
+        }
+    }
+    // The flat back.
+    for i in 0..n {
+        let (here, next) = (outline[i], outline[(i + 1) % n]);
+        facets.triangle(Vec3::ZERO, at(here, 1.0, 0.0), at(next, 1.0, 0.0));
+    }
 }
 
 /// Kites and stars from a flat top down to the outline, and long faces to a point

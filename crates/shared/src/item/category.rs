@@ -188,6 +188,7 @@ impl ItemKind {
             | Self::AlumStone
             | Self::Dyestuff
             | Self::Fibre
+            | Self::Abrasive
             | Self::Ingot
             | Self::Leather
             | Self::Cloth
@@ -240,6 +241,11 @@ impl ItemKind {
             | Self::Vat
             | Self::Shears
             | Self::Needle
+            | Self::JewellersHammer
+            | Self::Pliers
+            | Self::Blowpipe
+            | Self::Graver
+            | Self::Burnisher
             | Self::Anvil
             | Self::SmallAnvil
             | Self::SlackTub

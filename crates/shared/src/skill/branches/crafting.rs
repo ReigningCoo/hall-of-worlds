@@ -107,6 +107,23 @@ pub(in super::super) const CRAFTING: Draft = branch(
                 leaf("circulating", "Circulating", &[]),
             ],
         ),
+        // One sub-skill per tool (jewellery plan, owner, 2026-12-01):
+        // `jewellery::Tool`, each learned on first carrying it.
+        branch(
+            "jewellery",
+            "Jewellery",
+            &[Agility, Perception],
+            &[
+                leaf("casting", "Casting", &[]),
+                leaf("wiredrawing", "Wiredrawing", &[]),
+                leaf("forming", "Forming", &[]),
+                leaf("linking", "Linking", &[]),
+                leaf("soldering", "Soldering", &[]),
+                leaf("engraving", "Engraving", &[]),
+                leaf("burnishing", "Burnishing", &[]),
+                leaf("gemcutting", "Gem Cutting", &[]),
+            ],
+        ),
         // Keeping yeast and fermenting drinks (drinks plan).
         leaf("fermenting", "Fermenting", &[Perception]),
     ],

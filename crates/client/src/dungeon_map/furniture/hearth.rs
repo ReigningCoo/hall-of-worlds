@@ -76,7 +76,7 @@ pub(super) fn parts(piece: &Piece) -> Option<Vec<Part>> {
     let Furniture::CraftingBench { craft } = piece.furniture else {
         return None;
     };
-    if !craft.is_fired() {
+    if !craft.is_hearth() {
         return None;
     }
     let table = Table::of(piece);

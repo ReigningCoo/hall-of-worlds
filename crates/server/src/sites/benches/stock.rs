@@ -43,7 +43,7 @@ pub(in crate::sites) fn stock_benches(
             continue;
         }
         let mut tools = BenchTools::new(craft);
-        tools.always_lit = craft.is_fired() && always_lit(poi.kind);
+        tools.always_lit = craft.kept_lit() && always_lit(poi.kind);
         for (kind, quality) in starting_tools(poi.kind, poi.seed, index, piece) {
             let item = new_tool(new_id(), kind, quality);
             // Each kind is rolled once, so nothing is swapped off.
