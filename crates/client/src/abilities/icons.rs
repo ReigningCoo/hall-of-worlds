@@ -32,6 +32,8 @@ pub(super) fn icon_path(ability: Ability) -> &'static str {
         Ability::Leatherwork => "icons/delapouite/animal-hide.png",
         // As its last tool, the needle.
         Ability::Tailor => "icons/lorc/sewing-needle.png",
+        // As what it makes and sets, gems.
+        Ability::Jewellery => "icons/lorc/gems.png",
         Ability::Place => "icons/caro-asercion/armchair.png",
         Ability::Magic => MAGIC_ICON,
         Ability::RangedAttack => "icons/delapouite/bow-arrow.png",

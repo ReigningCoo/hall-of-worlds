@@ -254,7 +254,8 @@ fn aim(ability: Ability, target: Option<Id>) -> Option<Option<Id>> {
         // Asked for by their panels (`press_oil.rs`, `press_juice.rs`,
         // `ferment/`, `alchemy`, `cooking`; Woodwork's from woodwork plan
         // PR 4, Smith's from smithing plan PR 4, Leatherwork's from leatherwork plan
-        // PR 6, Tailor's from tailoring plan PR 6), never queued.
+        // PR 6, Tailor's from tailoring plan PR 6, Jewellery's from jewellery plan PR 4),
+        // never queued.
         Ability::PressOil
         | Ability::PressJuice
         | Ability::Alchemy
@@ -264,6 +265,7 @@ fn aim(ability: Ability, target: Option<Id>) -> Option<Option<Id>> {
         | Ability::Smith
         | Ability::Leatherwork
         | Ability::Tailor
+        | Ability::Jewellery
         // Opens the design panel (magic plan PR 9), never sent.
         | Ability::Magic => None,
         // On no one: the water or tree faced, or the log chosen

@@ -1,10 +1,10 @@
 # shared: jewellery
 
-Jewellery's data (jewellery plan PR 1) and rules (PR 2), on `shared::craft`: the eight tools with their sub-skills under Crafting › Jewellery and learning them by carrying a tool; steps in two rows with a join, as Cooking's; blanks and what a design needs; which step decides which option; cutting gems by hardness; setting and unsetting gems; heat; the process checked, what it takes, its chance and quality, waste and times, and what it gives. Not the benches (`crafting_bench`'s Jeweller's Bench and Lapidary Wheel), gems' hardness (`material::Material::hardness`) or the abrasives (`stock::Stock::Abrasive`). The server's order and running are PR 3's. Plan: `docs/context/jewellery.md`.
+Jewellery's data (jewellery plan PR 1) and rules (PR 2), on `shared::craft`: the eight tools with their sub-skills under Crafting › Jewellery and learning them by carrying a tool; steps in two rows with a join, as Cooking's; blanks and what a design needs; which step decides which option; cutting gems by hardness; setting and unsetting gems; heat; the process checked, what it takes, its chance and quality, waste and times, and what it gives. Not the benches (`crafting_bench`'s Jeweller's Bench and Lapidary Wheel), gems' hardness (`material::Material::hardness`) or the abrasives (`stock::Stock::Abrasive`). The order the server runs (PR 3): `JewelleryOrder`, `Jewelshop`, `Inventory::check_jewellery`. Plan: `docs/context/jewellery.md`.
 
 ## Files
 
-- `crates/shared/src/jewellery.rs`: the module list and re-exports. Tests in `jewellery/tests.rs` (PR 1's data) and `jewellery/rules_tests.rs` (the rules).
+- `crates/shared/src/jewellery.rs`: the module list and re-exports. Tests in `jewellery/tests.rs` (PR 1's data), `jewellery/rules_tests.rs` (the rules) and `jewellery/order_tests.rs` (the order).
 - `jewellery/tool.rs`: `Tool`. `skills.rs`: the sub-skills' paths. `learn.rs`: `learn_sub_skills`.
 - `jewellery/step.rs`: `Row`, `JewelStep`, `tools_of`. `rows.rs`: `Rows`, `split`.
 - `jewellery/blank.rs`: `Blank`. `parts.rs`: `Parts`, `Main`.
@@ -13,7 +13,8 @@ Jewellery's data (jewellery plan PR 1) and rules (PR 2), on `shared::craft`: the
 - `jewellery/setting.rs`: `settings_of`, `settings_mut`, `unset`, `places_for`, `set_gems`, `set_made`, `SetRefused`.
 - `jewellery/work.rs`: `Heat`, `JewelWork`, `Lane`, `JewelJob`, `JewelRefused`. `check.rs`: `JewelWork::check`, `JewelWork::used`, `FINISHING_TOOLS`, `JOINING_TOOLS`. `lanes.rs`: what each row does with what is in it.
 - `jewellery/uses.rs`: `JewelUses`, `uses`, `usual`, `blank_grams`, `is_cord`.
-- `jewellery/plan.rs`: `plan_jewellery`, `history_before`, `rolled`. `run.rs`: waste and `run_seconds`. `make.rs`: `blank_piece`, `made_blanks`, `made_item`, `cut_stone`, `reset`.
+- `jewellery/plan.rs`: `plan_jewellery`, `history_before`, `rolled`. `run.rs`: waste, `run_seconds`, `run_ticks`, `JEWEL_PRACTICE`. `make.rs`: `blank_piece`, `made_blanks`, `made_item`, `cut_stone`, `reset`.
+- `jewellery/order.rs`: `JewelleryOrder`. `shop.rs`: `Jewelshop`, `Inventory::jewel_tool`. `order_check.rs`: `JewelChecked`, `JewelOrderRefused`, `Inventory::check_jewellery`.
 
 ## Public API
 
@@ -28,6 +29,7 @@ Jewellery's data (jewellery plan PR 1) and rules (PR 2), on `shared::craft`: the
 - `uses(work, job, work_piece) -> JewelUses { top, bottom }`: each cast row's ingot by its blank's share of the usual finished item (`usual`, `blank_grams`), the row's waste on top; refused for a design that can't be kept to, more gems than settings, too little metal.
 - `plan_jewellery(work, job, skills) -> craft::Planned` (one more halving for a slow cut; the Lap as the Lapidary Wheel's bench step), `rolled`.
 - `waste_percent(tools)` (casting 3%, drawing and engraving 1%), `run_seconds(steps, chain, cutting, skills)` (15 to 60 s a step less twice its sub-skill's ∛, at least 5; linking a chain ×3, a slow cut ×2).
+- `JewelleryOrder { steps: (Tool, Row)s, draft, top, bottom, gems, abrasive, cut, potion, bench, count }` (`named`: every carried item but the abrasive). `Jewelshop { bench, town, lapidary, storage, heat }` (`at_bench`); `Inventory::jewel_tool` (the bench's best, else carried, else a town's at Common; the Lap only `lapidary`). `Inventory::check_jewellery(order, shop, skills) -> Result<JewelChecked, JewelOrderRefused>` (`NoTool`, `NotCarried`, `NoAbrasive`, `Potion`, `Work(JewelRefused)`): every named item carried once, the abrasive carried or in the shop's storage (`abrasive_stored`), then `check`, `uses` for a stand-in work piece and `plan_jewellery`; `JewelChecked::with_work`, `links_chain`, `cutting`. `run_ticks`, `JEWEL_PRACTICE` (8, as Tailoring's).
 - `made_blanks` (each row's blank when not finishing), `made_item` (the ring or necklace through `craft::finish`, a cord's leather the cord's, the gems given set, a potion's bonus), `cut_stone`, `reset` (the piece and its old gems).
 
 ## Depends on
@@ -36,10 +38,10 @@ Jewellery's data (jewellery plan PR 1) and rules (PR 2), on `shared::craft`: the
 
 ## Used by
 
-- `crafting_bench` (`JEWELLERS_BENCH_TOOLS`), `craft` (`WorkForm::jewel`), the server (`learn_by_carrying`); PR 3's order and PR 4's panel.
+- `crafting_bench` (`JEWELLERS_BENCH_TOOLS`), `craft` (`WorkForm::jewel`), `ability` (`Ability::Jewellery`), `protocol` (`ClientMessage::Jewellery`), the server (`learn_by_carrying`, `connections/jewellery.rs`); PR 4's panel.
 
 ## Notes
 
 - Claude's first guesses for the owner to tune: each blank's tools, abrasive grams, waste, times, the slow cut's halving and time, settings from the gems.
 - A blank cast without finishing is weighed as the design would be with every tool (`usual`), so finishing later never asks for more metal; its history is the whole process's.
-- Gem Cutting is learned on first using a Lapidary Wheel (the server, PR 3), as its Lap is no item.
+- Gem Cutting is learned on first working at a Lapidary Wheel (the server's `start_jewellery`, before the order is checked, so the panel may offer the Lap there before it is known), as its Lap is no item.

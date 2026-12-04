@@ -12,7 +12,8 @@
 //! by hardness (`cutting.rs`), setting and unsetting (`setting.rs`), heat
 //! (`Heat`), the process checked (`JewelWork::check`), what it takes
 //! (`uses`), its chance and quality (`plan_jewellery`), waste and times
-//! (`run.rs`) and what it gives (`make.rs`). The server's order is PR 3's.
+//! (`run.rs`) and what it gives (`make.rs`). PR 3 the order the server runs
+//! (`JewelleryOrder`, `Jewelshop`, `Inventory::check_jewellery`).
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod blank;
@@ -22,11 +23,14 @@ mod lanes;
 mod learn;
 mod make;
 mod options;
+mod order;
+mod order_check;
 mod parts;
 mod plan;
 mod rows;
 mod run;
 mod setting;
+mod shop;
 mod skills;
 mod step;
 mod tool;
@@ -42,14 +46,17 @@ pub use cutting::{
 pub use learn::learn_sub_skills;
 pub use make::{blank_piece, cut_stone, made_blanks, made_item, reset};
 pub use options::{OPTIONS, request_for, tool_kinds};
+pub use order::JewelleryOrder;
+pub use order_check::{JewelChecked, JewelOrderRefused};
 pub use parts::{Main, Parts};
 pub use plan::{history_before, plan_jewellery, rolled};
 pub use rows::{Rows, split};
 pub use run::{
-    CAST_WASTE_PERCENT, CHAIN_TIMES, DRAW_WASTE_PERCENT, ENGRAVE_WASTE_PERCENT, LEAST_STEP_SECONDS,
-    run_seconds, waste_percent,
+    CAST_WASTE_PERCENT, CHAIN_TIMES, DRAW_WASTE_PERCENT, ENGRAVE_WASTE_PERCENT, JEWEL_PRACTICE,
+    LEAST_STEP_SECONDS, run_seconds, run_ticks, waste_percent,
 };
 pub use setting::{SetRefused, places_for, set_gems, set_made, settings_mut, settings_of, unset};
+pub use shop::Jewelshop;
 pub use skills::{
     BURNISHING, CASTING, ENGRAVING, FORMING, GEM_CUTTING, JEWELLERY, LINKING, SOLDERING,
     SUB_SKILLS, WIREDRAWING,
@@ -59,6 +66,8 @@ pub use tool::Tool;
 pub use uses::{JewelUses, blank_grams, is_cord, uses, usual};
 pub use work::{Heat, JewelJob, JewelRefused, JewelWork, Lane};
 
+#[cfg(test)]
+mod order_tests;
 #[cfg(test)]
 mod rules_tests;
 #[cfg(test)]

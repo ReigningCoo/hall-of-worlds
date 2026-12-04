@@ -32,7 +32,7 @@ fn made(kind: ItemKind, request: RollRequest, size: Option<Size>, id: u64) -> It
     .unwrap()
 }
 
-fn ingot(metal: Material, id: u64) -> Item {
+pub(super) fn ingot(metal: Material, id: u64) -> Item {
     let request = RollRequest {
         material: Some(metal),
         ..RollRequest::NONE
@@ -40,7 +40,7 @@ fn ingot(metal: Material, id: u64) -> Item {
     made(ItemKind::Ingot, request, None, id)
 }
 
-fn gem(material: Material, cut: Cut, size: Size, id: u64) -> Item {
+pub(super) fn gem(material: Material, cut: Cut, size: Size, id: u64) -> Item {
     let request = RollRequest {
         gem_material: Some(material),
         gem_cut: Some(cut),
@@ -49,7 +49,7 @@ fn gem(material: Material, cut: Cut, size: Size, id: u64) -> Item {
     made(ItemKind::Gem, request, Some(size), id)
 }
 
-fn abrasive(material: Material) -> Item {
+pub(super) fn abrasive(material: Material) -> Item {
     let request = RollRequest {
         material: Some(material),
         ..RollRequest::NONE
