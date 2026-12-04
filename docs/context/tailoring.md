@@ -60,3 +60,12 @@ The owner's plan for Tailoring (agreed 2026-12-01), child 4 of the Crafting plan
 - Plan change: the brief's full option table (the Shears deciding the garment and its cut, the Needle closures, decoration, lining, stays, quilting, fur lining and gold thread) needs a design to ask each garment's own options, as footwear's were added for Leatherwork; that is PR 3b. For now the Shears decide padding's style and construction, the Vat dye, the Needle finish, and a garment's own cut is rolled.
 - Claude's first guesses for the owner to tune: wastes, dye per gram, grade sums, times, layers, tool weights.
 
+
+## Built in PR 4
+
+- `shared::crafting_bench`: three wooden benches, `Craft::{SpinningWheel, Loom, TailorTable}` at the end of the enum. The Spinning Wheel (1 × 1) has its own wheel, not an item: a Spindle's step there takes a third of the time (`tailoring::WHEEL_SPEED`, `Tool::seconds_at`, `run_seconds(.., wheel)`) and spins a grade finer (`Process::wheel`); places for Cards and a Spindle. The Loom (1 × 2) has its own broad loom and no tools: at one (`Process::loom`) cloth comes out wide and velvet, brocade and damask can be woven. The Tailor's Table (1 × 2) holds the Shears, Needle and Vat, and stores up to 8 pieces of cloth, thread or work pieces (`Craft::stores`).
+- Placed in castles, forts, towers and farms (`spinning_wheel_percent`, `loom_percent`, `tailor_table_percent`), starting with Cards and mostly a Spindle, or the Shears and a Needle and half the time a Vat; a Loom with nothing.
+- Towns give a virtual tailor's workshop (`town_tailor`, `town_tailor_tools`): all three benches, every tool at Common, none to take, for the server (PR 5).
+- Models (`client: dungeon_map`): the Spinning Wheel's stock, great wheel, flyer, distaff and treadle; the Loom's frame, warp beam, warp and woven cloth, heddles, beater and treadles; the Tailor's Table's bolt of cloth, folded cloth and measuring stick. The tools on them show once they have models (PR 7).
+- Plan changes: every town gives the virtual workshop, as Leatherwork's do, not only towns with a Tailor (towns' buildings aren't known to both sides by the poi alone). The finer thread is now the Spinning Wheel's alone, not any bench's.
+- Claude's first guesses for the owner to tune: every percent, what benches start with, the wheel's speed.

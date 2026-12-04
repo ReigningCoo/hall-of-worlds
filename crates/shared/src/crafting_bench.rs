@@ -25,6 +25,11 @@
 //! The Leatherworker's Bench (leatherwork plan PR 4) is a wooden bench 1 × 2
 //! holding the Round Knife, Awl, Last and Stamps (`leather_bench.rs`,
 //! `shared::leatherwork`).
+//!
+//! Tailoring's benches (tailoring plan PR 4) are wooden: the Spinning Wheel
+//! (1 × 1, Cards and a Spindle, its own wheel), the Loom (1 × 2, its own
+//! broad loom) and the Tailor's Table (1 × 2, the Shears, Needle and Vat,
+//! storage for cloth) (`tailoring_bench.rs`, `shared::tailoring`).
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod craft;
@@ -35,6 +40,7 @@ mod leather_bench;
 mod place;
 mod spot;
 mod starting;
+mod tailoring_bench;
 mod tannery;
 mod tools;
 mod workbench;
@@ -51,6 +57,10 @@ pub use leather_bench::{
 };
 pub use place::{bench_percent, crafts_on_level, place_benches};
 pub use starting::{new_tool, starting_tools};
+pub use tailoring_bench::{
+    SPINNING_WHEEL_TOOLS, TAILOR_TABLE_TOOLS, loom_percent, spinning_wheel_percent,
+    tailor_table_percent, town_tailor, town_tailor_tools,
+};
 pub use tannery::{tannery_percent, town_tannery};
 pub use tools::{BenchTools, NotTaken, STORAGE_PLACES};
 pub use workbench::{WORKBENCH_TOOLS, town_workbench, town_workbench_tools, workbench_percent};
@@ -61,6 +71,8 @@ pub const BENCH_PERCENT: i32 = 10;
 
 #[cfg(test)]
 mod hearth_tests;
+#[cfg(test)]
+mod tailoring_bench_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

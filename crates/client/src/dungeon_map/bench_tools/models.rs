@@ -63,12 +63,17 @@ impl ToolModels {
 }
 
 /// A tool as one shell, its foot's middle at the origin, fitted within
-/// `REACH` and `TALLEST`; `None` if it has no pieces.
+/// `REACH` and `TALLEST`; `None` if it has no pieces. Tailoring's tools
+/// have no models of their own yet (tailoring plan PR 7), so none rather
+/// than the stand-in picture.
 pub(super) fn tool_shell(
     kind: ItemKind,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Option<Shell> {
+    if kind.is_tailor_tool() {
+        return None;
+    }
     let mut shell = Shell::default();
     for piece in tool_pieces(kind, meshes, materials) {
         shell.add(&piece.mesh, piece.place, piece.colour);

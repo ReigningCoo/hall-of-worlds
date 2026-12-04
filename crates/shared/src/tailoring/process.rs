@@ -37,8 +37,13 @@ pub struct Process<'a> {
     pub heat: bool,
     /// At a bench (better work).
     pub bench: bool,
-    /// At PR 4's Loom bench: wide cloth and the fancy weaves.
+    /// At a Loom bench (tailoring plan PR 4): wide cloth and the fancy
+    /// weaves.
     pub loom: bool,
+    /// At a Spinning Wheel (tailoring plan PR 4): its own wheel spins a
+    /// grade finer than a Spindle, and `WHEEL_SPEED` times as fast
+    /// (`run_seconds`).
+    pub wheel: bool,
 }
 
 /// Why a process can't go ahead.

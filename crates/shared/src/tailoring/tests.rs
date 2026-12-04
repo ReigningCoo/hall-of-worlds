@@ -77,6 +77,7 @@ fn process<'a>(row: &'a [TailorStep], inputs: &'a [&'a Item]) -> Process<'a> {
         heat: true,
         bench: false,
         loom: false,
+        wheel: false,
     }
 }
 
@@ -302,6 +303,28 @@ fn a_hard_fibre_is_a_step_harder_until_the_sub_skill_grows() {
 #[test]
 fn steps_take_less_time_with_skill() {
     let row = steps(&Tool::ALL);
-    assert_eq!(run_seconds(&row, &Skills::default()), 180);
-    assert!(run_seconds(&row, &master()) <= 108);
+    assert_eq!(run_seconds(&row, &Skills::default(), false), 180);
+    assert!(run_seconds(&row, &master(), false) <= 108);
+}
+
+#[test]
+fn a_spinning_wheel_spins_faster_and_finer() {
+    let spin = steps(&[Tool::Spindle]);
+    let skills = Skills::default();
+    assert_eq!(run_seconds(&spin, &skills, false), 30);
+    assert_eq!(run_seconds(&spin, &skills, true), 30 / WHEEL_SPEED);
+    let card = steps(&[Tool::Cards]);
+    assert_eq!(
+        run_seconds(&card, &skills, true),
+        run_seconds(&card, &skills, false)
+    );
+    let grades = |root: u32| {
+        let by_hand = spun_grade(root, Some(Fibre::Flax), Prep::Carded, false);
+        (
+            by_hand,
+            spun_grade(root, Some(Fibre::Flax), Prep::Carded, true),
+        )
+    };
+    assert!((0..6).map(grades).all(|(hand, wheel)| wheel >= hand));
+    assert!((0..6).map(grades).any(|(hand, wheel)| wheel > hand));
 }

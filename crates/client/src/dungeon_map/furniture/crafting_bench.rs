@@ -4,7 +4,8 @@
 //! that shelf, the rest on the table in front of it. Hearths are drawn by
 //! `hearth.rs`, the Workbench by `workbench.rs`, the Forge by `forge.rs`,
 //! the Leatherworker's Bench by `leather_bench.rs`, the Tannery by
-//! `tannery.rs`.
+//! `tannery.rs`, the Spinning Wheel by `spinning_wheel.rs`, the Loom by
+//! `loom.rs`, the Tailor's Table by `tailor_table.rs`.
 
 use bevy::prelude::*;
 use shared::crafting_bench::Craft;
@@ -45,8 +46,12 @@ pub(super) fn parts(piece: &Piece) -> Option<Vec<Part>> {
     if craft == Craft::LeatherBench {
         return Some(super::leather_bench::parts(piece));
     }
-    if craft == Craft::Tannery {
-        return Some(super::tannery::parts(piece));
+    match craft {
+        Craft::Tannery => return Some(super::tannery::parts(piece)),
+        Craft::SpinningWheel => return Some(super::spinning_wheel::parts(piece)),
+        Craft::Loom => return Some(super::loom::parts(piece)),
+        Craft::TailorTable => return Some(super::tailor_table::parts(piece)),
+        _ => {}
     }
     let table = Table::of(piece);
     let mut parts = wooden_tables::joined(&table);
@@ -129,6 +134,16 @@ pub(in crate::dungeon_map) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option
         }
     ) {
         return super::leather_bench::tool_spot(piece, kind);
+    }
+    match piece.furniture {
+        Furniture::CraftingBench {
+            craft: Craft::SpinningWheel,
+        } => return super::spinning_wheel::tool_spot(piece, kind),
+        Furniture::CraftingBench {
+            craft: Craft::TailorTable,
+        } => return super::tailor_table::tool_spot(piece, kind),
+        Furniture::CraftingBench { craft: Craft::Loom } => return None,
+        _ => {}
     }
     let table = Table::of(piece);
     let (back, front) = shelf_band(piece, table.length);
