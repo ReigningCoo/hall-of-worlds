@@ -18,12 +18,16 @@ const REACH: f32 = CELL_SIZE * 0.17;
 const TALLEST: f32 = CELL_SIZE * 0.34;
 
 /// The same for a tool of `kind`: a Forge's Anvil, Slack Tub and
-/// Grindstone stand on the floor and are larger (smithing plan PR 10).
+/// Grindstone stand on the floor and are larger (smithing plan PR 10); a
+/// Glass Furnace's spare Glass Pot stands on the floor, its long irons lie
+/// along the lehr's roof (glass and pottery plan PR 5).
 fn room(kind: ItemKind) -> (f32, f32) {
     match kind {
         ItemKind::Anvil => (CELL_SIZE * 0.2, CELL_SIZE * 0.2),
         ItemKind::SlackTub => (CELL_SIZE * 0.17, CELL_SIZE * 0.3),
         ItemKind::Grindstone => (CELL_SIZE * 0.2, CELL_SIZE * 0.45),
+        ItemKind::GlassPot => (CELL_SIZE * 0.15, CELL_SIZE * 0.26),
+        ItemKind::BlowingIron | ItemKind::Pontil => (CELL_SIZE * 0.38, CELL_SIZE * 0.06),
         _ => (REACH, TALLEST),
     }
 }

@@ -4,7 +4,7 @@ use super::*;
 use crate::item_art::{CAMERA_AT, CAMERA_UP, OUTLINE_PIXELS, VIEW_WIDTH};
 
 /// Every kind drawn as a tool (`look_of`).
-const TOOLS: [ItemKind; 39] = [
+const TOOLS: [ItemKind; 46] = [
     ItemKind::Cauldron,
     ItemKind::MortarAndPestle,
     ItemKind::Retort,
@@ -44,6 +44,13 @@ const TOOLS: [ItemKind; 39] = [
     ItemKind::Blowpipe,
     ItemKind::Graver,
     ItemKind::Burnisher,
+    ItemKind::GlassPot,
+    ItemKind::BlowingIron,
+    ItemKind::Jacks,
+    ItemKind::Pontil,
+    ItemKind::WedgingWire,
+    ItemKind::TurningTool,
+    ItemKind::GlazeMop,
 ];
 
 /// A picture's pixels a cell, as the armour pieces' tests measure their edge by.

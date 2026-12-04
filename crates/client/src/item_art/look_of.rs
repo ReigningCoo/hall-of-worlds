@@ -66,7 +66,14 @@ pub fn look_of(item: &Item) -> Option<Look> {
         | ItemKind::Pliers
         | ItemKind::Blowpipe
         | ItemKind::Graver
-        | ItemKind::Burnisher) => {
+        | ItemKind::Burnisher
+        | ItemKind::GlassPot
+        | ItemKind::BlowingIron
+        | ItemKind::Jacks
+        | ItemKind::Pontil
+        | ItemKind::WedgingWire
+        | ItemKind::TurningTool
+        | ItemKind::GlazeMop) => {
             return Some(Look::Tool(kind));
         }
         kind if super::ranged::is_gear(kind) => return Some(Look::Gear(kind)),

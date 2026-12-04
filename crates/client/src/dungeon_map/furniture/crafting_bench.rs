@@ -6,7 +6,9 @@
 //! the Leatherworker's Bench by `leather_bench.rs`, the Tannery by
 //! `tannery.rs`, the Spinning Wheel by `spinning_wheel.rs`, the Loom by
 //! `loom.rs`, the Tailor's Table by `tailor_table.rs`, the Jeweller's Bench
-//! by `jewellers_bench.rs`, the Lapidary Wheel by `lapidary_wheel.rs`.
+//! by `jewellers_bench.rs`, the Lapidary Wheel by `lapidary_wheel.rs`, the
+//! Glass Furnace by `glass_furnace.rs`, the Potter's Wheel by
+//! `potters_wheel.rs`, the Kiln by `kiln.rs`.
 
 use bevy::prelude::*;
 use shared::crafting_bench::Craft;
@@ -54,6 +56,9 @@ pub(super) fn parts(piece: &Piece) -> Option<Vec<Part>> {
         Craft::TailorTable => return Some(super::tailor_table::parts(piece)),
         Craft::JewellersBench => return Some(super::jewellers_bench::parts(piece)),
         Craft::LapidaryWheel => return Some(super::lapidary_wheel::parts(piece)),
+        Craft::GlassFurnace => return Some(super::glass_furnace::parts(piece)),
+        Craft::PottersWheel => return Some(super::potters_wheel::parts(piece)),
+        Craft::Kiln => return Some(super::kiln::parts(piece)),
         _ => {}
     }
     let table = Table::of(piece);
@@ -148,7 +153,18 @@ pub(in crate::dungeon_map) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option
         Furniture::CraftingBench {
             craft: Craft::JewellersBench,
         } => return super::jewellers_bench::tool_spot(piece, kind),
-        Furniture::CraftingBench { craft: Craft::Loom } => return None,
+        Furniture::CraftingBench {
+            craft: Craft::GlassFurnace,
+        } => {
+            let (local, room) = super::glass_furnace::tool_place(piece, kind)?;
+            return Some((Frame::of(piece).place(local), room));
+        }
+        Furniture::CraftingBench {
+            craft: Craft::PottersWheel,
+        } => return super::potters_wheel::tool_spot(piece, kind),
+        Furniture::CraftingBench {
+            craft: Craft::Loom | Craft::Kiln,
+        } => return None,
         _ => {}
     }
     let table = Table::of(piece);

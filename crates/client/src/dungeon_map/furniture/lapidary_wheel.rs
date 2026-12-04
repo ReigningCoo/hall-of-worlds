@@ -23,7 +23,7 @@ const LAP: f32 = C * 0.24;
 
 /// A round thing lying flat round `middle` (x and z), from `low` to `high`:
 /// two crossed boxes, an octagon from above.
-fn round(middle: Vec3, half: f32, low: f32, high: f32) -> [Part; 2] {
+pub(super) fn round(middle: Vec3, half: f32, low: f32, high: f32) -> [Part; 2] {
     let narrow = half * 0.42;
     let piece = |x: f32, z: f32| {
         Part::block(
