@@ -31,6 +31,7 @@ mod armour_parts;
 mod choices;
 mod fields;
 mod furniture_choices;
+mod garment_ask;
 mod gem;
 mod gems;
 mod give;

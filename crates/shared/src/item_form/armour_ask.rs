@@ -86,6 +86,9 @@ fn rolled(
     style: Option<Style>,
     request: &RollRequest,
 ) -> Result<ItemForm, Field> {
+    if let Piece::Clothing(clothing) = piece {
+        return super::garment_ask::clothing_to(rng, clothing, quality, request);
+    }
     let Piece::Footwear(footwear) = piece else {
         return Ok(piece.roll(rng, quality, style));
     };

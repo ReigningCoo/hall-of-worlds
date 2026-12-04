@@ -4,9 +4,9 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::clothing::{GarmentOpt, Picker};
 use crate::item::Quality;
 use crate::material::Material;
-use crate::rng::Rng;
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -108,16 +108,16 @@ fn linings(fingers: Fingers, make: GloveMake) -> [(bool, u64); 2] {
 }
 
 impl Gloves {
-    pub(super) fn roll(rng: &mut Rng, quality: Quality) -> Self {
+    pub(super) fn roll(pick: &mut Picker, quality: Quality) -> Self {
         let rank = quality >= Quality::Rare;
-        let fingers = rng.pick_weighted(&FINGERS);
-        let make = rng.pick_weighted(&makes(fingers));
+        let fingers = pick.one(GarmentOpt::Fingers, &FINGERS);
+        let make = pick.one(GarmentOpt::Make, &makes(fingers));
         Self {
             fingers,
             make,
-            cuff: rng.pick_weighted(&cuffs(fingers, make, rank)),
-            decoration: rng.pick_weighted(&decorations(fingers, make, rank)),
-            fur_lined: rng.pick_weighted(&linings(fingers, make)),
+            cuff: pick.one(GarmentOpt::Cuff, &cuffs(fingers, make, rank)),
+            decoration: pick.one(GarmentOpt::Decoration, &decorations(fingers, make, rank)),
+            fur_lined: pick.one(GarmentOpt::FurLined, &linings(fingers, make)),
         }
     }
 

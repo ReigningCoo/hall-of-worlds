@@ -5,9 +5,9 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::clothing::{GarmentOpt, Picker};
 use crate::item::Quality;
 use crate::material::Material;
-use crate::rng::Rng;
 use crate::underclothes::table::{has, when};
 
 /// How far its cape reaches.
@@ -105,16 +105,16 @@ fn edges(cape: HoodCape) -> [(Edge, u64); 2] {
 }
 
 impl Hood {
-    pub(super) fn roll(rng: &mut Rng, quality: Quality) -> Self {
+    pub(super) fn roll(pick: &mut Picker, quality: Quality) -> Self {
         let rank = quality >= Quality::Rare;
-        let lappets = rng.pick_weighted(&LAPPETS);
-        let chaperon = rng.pick_weighted(&chaperons(lappets));
-        let cape = rng.pick_weighted(&capes(lappets, chaperon));
+        let lappets = pick.one(GarmentOpt::Lappets, &LAPPETS);
+        let chaperon = pick.one(GarmentOpt::Chaperon, &chaperons(lappets));
+        let cape = pick.one(GarmentOpt::Cape, &capes(lappets, chaperon));
         Self {
             cape,
-            tail: rng.pick_weighted(&tails(lappets, rank)),
-            face: rng.pick_weighted(&faces(lappets, chaperon)),
-            edge: rng.pick_weighted(&edges(cape)),
+            tail: pick.one(GarmentOpt::Tail, &tails(lappets, rank)),
+            face: pick.one(GarmentOpt::Face, &faces(lappets, chaperon)),
+            edge: pick.one(GarmentOpt::Edge, &edges(cape)),
             lappets,
             chaperon,
         }

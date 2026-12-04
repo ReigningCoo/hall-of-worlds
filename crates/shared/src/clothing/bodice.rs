@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::rng::Rng;
+use crate::clothing::{GarmentOpt, Picker};
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -112,12 +112,12 @@ impl Bodice {
         self.lacing == Lacing::Front && self.length != BodiceLength::Chest
     }
 
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let length = rng.pick_weighted(&LENGTHS);
-        let lacing = rng.pick_weighted(&lacings(length));
-        let neck = rng.pick_weighted(&necks(length));
-        let sleeves = rng.pick_weighted(&sleeves(length));
-        let stiffening = rng.pick_weighted(&stiffenings(length));
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let length = pick.one(GarmentOpt::Length, &LENGTHS);
+        let lacing = pick.one(GarmentOpt::Lacing, &lacings(length));
+        let neck = pick.one(GarmentOpt::Neck, &necks(length));
+        let sleeves = pick.one(GarmentOpt::Sleeves, &sleeves(length));
+        let stiffening = pick.one(GarmentOpt::Stiffening, &stiffenings(length));
         let mut bodice = Self {
             length,
             lacing,
@@ -126,7 +126,7 @@ impl Bodice {
             stiffening,
             stomacher: false,
         };
-        bodice.stomacher = bodice.stomacher_allowed() && rng.range_u64(0, 4) == 0;
+        bodice.stomacher = bodice.stomacher_allowed() && pick.rng.range_u64(0, 4) == 0;
         bodice
     }
 

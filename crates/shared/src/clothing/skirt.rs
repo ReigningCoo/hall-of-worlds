@@ -6,8 +6,8 @@
 use serde::{Deserialize, Serialize};
 
 use super::Pattern;
+use crate::clothing::{GarmentOpt, Picker};
 use crate::material::Material;
-use crate::rng::Rng;
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -123,11 +123,11 @@ fn fronts(make: SkirtMake, waist: SkirtWaist) -> [(SkirtFront, u64); 3] {
 }
 
 impl Skirt {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let length = rng.pick_weighted(&LENGTHS);
-        let make = rng.pick_weighted(&makes(length));
-        let waist = rng.pick_weighted(&waists(length, make));
-        let front = rng.pick_weighted(&fronts(make, waist));
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let length = pick.one(GarmentOpt::Length, &LENGTHS);
+        let make = pick.one(GarmentOpt::Make, &makes(length));
+        let waist = pick.one(GarmentOpt::Waist, &waists(length, make));
+        let front = pick.one(GarmentOpt::Front, &fronts(make, waist));
         Self {
             length,
             make,

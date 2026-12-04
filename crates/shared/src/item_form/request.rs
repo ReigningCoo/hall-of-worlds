@@ -114,6 +114,12 @@ pub struct RollRequest {
     pub chain_link: Option<Link>,
     #[serde(default)]
     pub torc_ends: Option<TorcEnd>,
+    /// A garment's cut and its stitched-on details (tailoring plan PR 3b):
+    /// the Shears' options and the Needle's (`clothing::GarmentOpt::sewn`).
+    #[serde(default)]
+    pub tailored: Option<crate::clothing::GarmentAsk>,
+    #[serde(default)]
+    pub sewn: Option<crate::clothing::GarmentAsk>,
 }
 
 /// One of the options in a `RollRequest`.
@@ -157,6 +163,8 @@ pub enum Field {
     Thickness,
     ChainLink,
     TorcEnds,
+    Tailored,
+    Sewn,
 }
 
 /// A request that can't be met, naming the option that couldn't be: one the kind
@@ -204,6 +212,8 @@ impl RollRequest {
         thickness: None,
         chain_link: None,
         torc_ends: None,
+        tailored: None,
+        sewn: None,
     };
 }
 

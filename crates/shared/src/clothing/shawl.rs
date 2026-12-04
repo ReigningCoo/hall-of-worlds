@@ -5,8 +5,8 @@
 use serde::{Deserialize, Serialize};
 
 use super::Pattern;
+use crate::clothing::{GarmentOpt, Picker};
 use crate::material::Material;
-use crate::rng::Rng;
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -87,12 +87,12 @@ fn collars(form: ShawlForm) -> [(ShawlCollar, u64); 3] {
 }
 
 impl Shawl {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let form = rng.pick_weighted(&FORMS);
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let form = pick.one(GarmentOpt::Form, &FORMS);
         Self {
             form,
-            length: rng.pick_weighted(&lengths(form)),
-            collar: rng.pick_weighted(&collars(form)),
+            length: pick.one(GarmentOpt::Length, &lengths(form)),
+            collar: pick.one(GarmentOpt::Collar, &collars(form)),
         }
     }
 

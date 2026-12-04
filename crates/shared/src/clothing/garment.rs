@@ -10,7 +10,6 @@ use super::{
 };
 use crate::creature::Location;
 use crate::item::Quality;
-use crate::rng::Rng;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Garment {
@@ -54,24 +53,24 @@ impl Garment {
         }
     }
 
-    pub(super) fn roll(rng: &mut Rng, piece: ClothingPiece, quality: Quality) -> Self {
+    pub(super) fn roll(pick: &mut super::Picker, piece: ClothingPiece, quality: Quality) -> Self {
         match piece {
-            ClothingPiece::Tunic => Self::Tunic(Tunic::roll(rng, quality)),
-            ClothingPiece::Robe => Self::Robe(Robe::roll(rng)),
-            ClothingPiece::Doublet => Self::Doublet(Doublet::roll(rng)),
-            ClothingPiece::Bodice => Self::Bodice(Bodice::roll(rng)),
-            ClothingPiece::Vest => Self::Vest(Vest::roll(rng)),
-            ClothingPiece::Trousers => Self::Trousers(Trousers::roll(rng)),
-            ClothingPiece::Skirt => Self::Skirt(Skirt::roll(rng)),
-            ClothingPiece::Belt => Self::Belt(Belt::roll(rng, quality)),
-            ClothingPiece::Gloves => Self::Gloves(Gloves::roll(rng, quality)),
-            ClothingPiece::Hood => Self::Hood(Hood::roll(rng, quality)),
-            ClothingPiece::Cap => Self::Cap(Cap::roll(rng)),
-            ClothingPiece::Headcloth => Self::Headcloth(Headcloth::roll(rng)),
-            ClothingPiece::Headdress => Self::Headdress(Headdress::roll(rng)),
-            ClothingPiece::Neckwear => Self::Neckwear(Neckwear::roll(rng, quality)),
-            ClothingPiece::Shawl => Self::Shawl(Shawl::roll(rng)),
-            ClothingPiece::Hat => Self::Hat(Hat::roll(rng)),
+            ClothingPiece::Tunic => Self::Tunic(Tunic::roll(pick, quality)),
+            ClothingPiece::Robe => Self::Robe(Robe::roll(pick)),
+            ClothingPiece::Doublet => Self::Doublet(Doublet::roll(pick)),
+            ClothingPiece::Bodice => Self::Bodice(Bodice::roll(pick)),
+            ClothingPiece::Vest => Self::Vest(Vest::roll(pick)),
+            ClothingPiece::Trousers => Self::Trousers(Trousers::roll(pick)),
+            ClothingPiece::Skirt => Self::Skirt(Skirt::roll(pick)),
+            ClothingPiece::Belt => Self::Belt(Belt::roll(pick, quality)),
+            ClothingPiece::Gloves => Self::Gloves(Gloves::roll(pick, quality)),
+            ClothingPiece::Hood => Self::Hood(Hood::roll(pick, quality)),
+            ClothingPiece::Cap => Self::Cap(Cap::roll(pick)),
+            ClothingPiece::Headcloth => Self::Headcloth(Headcloth::roll(pick)),
+            ClothingPiece::Headdress => Self::Headdress(Headdress::roll(pick)),
+            ClothingPiece::Neckwear => Self::Neckwear(Neckwear::roll(pick, quality)),
+            ClothingPiece::Shawl => Self::Shawl(Shawl::roll(pick)),
+            ClothingPiece::Hat => Self::Hat(Hat::roll(pick)),
         }
     }
 

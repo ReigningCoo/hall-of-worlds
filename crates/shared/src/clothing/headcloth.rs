@@ -6,8 +6,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::clothing::{GarmentOpt, Picker};
 use crate::material::Material;
-use crate::rng::Rng;
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -105,16 +105,16 @@ fn laces(form: HeadclothForm, reach: Reach, face_covered: bool) -> [(bool, u64);
 }
 
 impl Headcloth {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let form = rng.pick_weighted(&FORMS);
-        let reach = rng.pick_weighted(&reaches(form));
-        let face_covered = rng.pick_weighted(&faces(form));
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let form = pick.one(GarmentOpt::Form, &FORMS);
+        let reach = pick.one(GarmentOpt::Reach, &reaches(form));
+        let face_covered = pick.one(GarmentOpt::FaceCovered, &faces(form));
         Self {
             form,
             reach,
             face_covered,
-            turban: rng.pick_weighted(&turbans(form)),
-            lace: rng.pick_weighted(&laces(form, reach, face_covered)),
+            turban: pick.one(GarmentOpt::Turban, &turbans(form)),
+            lace: pick.one(GarmentOpt::Lace, &laces(form, reach, face_covered)),
         }
     }
 

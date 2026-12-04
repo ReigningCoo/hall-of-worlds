@@ -4,8 +4,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::clothing::{GarmentOpt, Picker};
 use crate::material::Material;
-use crate::rng::Rng;
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -87,12 +87,12 @@ fn decorations(form: HeaddressForm) -> [(HeaddressDecoration, u64); 4] {
 }
 
 impl Headdress {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let form = rng.pick_weighted(&FORMS);
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let form = pick.one(GarmentOpt::Form, &FORMS);
         Self {
             form,
-            veil: rng.pick_weighted(&veils(form)),
-            decoration: rng.pick_weighted(&decorations(form)),
+            veil: pick.one(GarmentOpt::Veil, &veils(form)),
+            decoration: pick.one(GarmentOpt::Decoration, &decorations(form)),
         }
     }
 

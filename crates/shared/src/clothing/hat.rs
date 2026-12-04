@@ -5,8 +5,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::clothing::{GarmentOpt, Picker};
 use crate::material::Material;
-use crate::rng::Rng;
 use crate::underclothes::table::{has, when};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -105,16 +105,16 @@ fn decorations(make: HatMake, brim: HatBrim) -> [(HatDecoration, u64); 4] {
 }
 
 impl Hat {
-    pub(super) fn roll(rng: &mut Rng) -> Self {
-        let crown = rng.pick_weighted(&CROWNS);
-        let brim = rng.pick_weighted(&brims(crown));
-        let make = rng.pick_weighted(&makes(crown, brim));
+    pub(super) fn roll(pick: &mut Picker) -> Self {
+        let crown = pick.one(GarmentOpt::Crown, &CROWNS);
+        let brim = pick.one(GarmentOpt::Brim, &brims(crown));
+        let make = pick.one(GarmentOpt::Make, &makes(crown, brim));
         Self {
             crown,
             brim,
             make,
-            chin_strap: rng.pick_weighted(&straps(brim)),
-            decoration: rng.pick_weighted(&decorations(make, brim)),
+            chin_strap: pick.one(GarmentOpt::ChinStrap, &straps(brim)),
+            decoration: pick.one(GarmentOpt::Decoration, &decorations(make, brim)),
         }
     }
 

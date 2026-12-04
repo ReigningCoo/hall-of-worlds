@@ -7,8 +7,8 @@ use serde::{Deserialize, Serialize};
 mod names;
 mod tables;
 
+use crate::clothing::{GarmentOpt, Picker};
 use crate::item::Quality;
-use crate::rng::Rng;
 use crate::underclothes::table::has;
 use tables::{LENGTHS, closures, cuts, decorations, necks, sleeves};
 
@@ -125,17 +125,18 @@ pub struct Tunic {
 
 impl Tunic {
     /// A new one; trailing to the floor only at Rare and better.
-    pub(super) fn roll(rng: &mut Rng, quality: Quality) -> Self {
+    pub(super) fn roll(pick: &mut Picker, quality: Quality) -> Self {
         let mut lengths = LENGTHS;
         if quality < Quality::Rare {
             lengths[5].1 = 0;
         }
-        let length = rng.pick_weighted(&lengths);
-        let cut = rng.pick_weighted(&cuts(length));
-        let sleeves = rng.pick_weighted(&sleeves(length, cut));
-        let closure = rng.pick_weighted(&closures(length, cut, sleeves));
-        let neck = rng.pick_weighted(&necks(cut, closure));
-        let overfold = cut == Cut::Draped && sleeves == Sleeves::None && rng.range_u64(0, 2) == 0;
+        let length = pick.one(GarmentOpt::Length, &lengths);
+        let cut = pick.one(GarmentOpt::Cut, &cuts(length));
+        let sleeves = pick.one(GarmentOpt::Sleeves, &sleeves(length, cut));
+        let closure = pick.one(GarmentOpt::Closure, &closures(length, cut, sleeves));
+        let neck = pick.one(GarmentOpt::Neck, &necks(cut, closure));
+        let overfold =
+            cut == Cut::Draped && sleeves == Sleeves::None && pick.rng.range_u64(0, 2) == 0;
         let mut tunic = Self {
             length,
             cut,
@@ -145,7 +146,7 @@ impl Tunic {
             overfold,
             decoration: TunicDecoration::None,
         };
-        tunic.decoration = rng.pick_weighted(&decorations(&tunic));
+        tunic.decoration = pick.one(GarmentOpt::Decoration, &decorations(&tunic));
         tunic
     }
 
