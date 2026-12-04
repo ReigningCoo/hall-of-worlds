@@ -26,11 +26,11 @@ fn tool(kind: ItemKind, id: u128) -> Item {
 fn crafts_have_lengths_and_tools() {
     for craft in Craft::ALL {
         assert!((1..=3).contains(&craft.length()), "{craft:?}");
-        // A Stove's oven, a Tannery's Vat, a Loom's loom and a Lapidary
-        // Wheel's Lap are their own.
+        // A Stove's oven, a Tannery's Vat, a Loom's loom, a Lapidary
+        // Wheel's Lap and a Kiln's firing are their own.
         let toolless = matches!(
             craft,
-            Craft::Stove | Craft::Tannery | Craft::Loom | Craft::LapidaryWheel
+            Craft::Stove | Craft::Tannery | Craft::Loom | Craft::LapidaryWheel | Craft::Kiln
         );
         assert_eq!(craft.tools().is_empty(), toolless, "{craft:?}");
     }

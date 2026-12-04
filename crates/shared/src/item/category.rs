@@ -213,6 +213,9 @@ impl ItemKind {
             | Self::BlowingIron
             | Self::Jacks
             | Self::Pontil
+            | Self::WedgingWire
+            | Self::TurningTool
+            | Self::GlazeMop
             | Self::Anvil
             | Self::SmallAnvil
             | Self::SlackTub

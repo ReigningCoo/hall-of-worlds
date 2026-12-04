@@ -50,11 +50,14 @@ pub struct WorkForm {
 
 impl WorkForm {
     /// "Iron Longsword Blank".
-    /// "Gold Chain", "Silver Ring Blank" for jewellery's.
+    /// "Gold Chain", "Silver Ring Blank" for jewellery's; "Greenware
+    /// Stoneware Jug" for an unfired pot (`pottery`).
     pub fn name(&self) -> String {
+        let (material, kind) = (self.material.name(), self.becomes.def().name);
         match self.jewel {
-            Some(blank) => format!("{} {}", self.material.name(), blank.word()),
-            None => format!("{} {} Blank", self.material.name(), self.becomes.def().name),
+            Some(blank) => format!("{material} {}", blank.word()),
+            None if self.is_greenware() => format!("Greenware {material} {kind}"),
+            None => format!("{material} {kind} Blank"),
         }
     }
 

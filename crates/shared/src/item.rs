@@ -40,6 +40,7 @@ mod made;
 mod neck_def;
 mod part_def;
 mod placed;
+mod pottery_def;
 mod quality;
 mod quest_def;
 mod quest_items;

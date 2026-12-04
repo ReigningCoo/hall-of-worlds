@@ -138,6 +138,21 @@ pub(in super::super) const CRAFTING: Draft = branch(
                 leaf("annealing", "Annealing", &[]),
             ],
         ),
+        // One sub-skill per tool (glass and pottery plan, owner, 2026-12-01):
+        // `pottery::Tool`, the Potter's Wheel's own Throwing and the Kiln's
+        // own Firing.
+        branch(
+            "pottery",
+            "Pottery",
+            &[Agility, Perception],
+            &[
+                leaf("wedging", "Wedging", &[]),
+                leaf("throwing", "Throwing", &[]),
+                leaf("turning", "Turning", &[]),
+                leaf("glazing", "Glazing", &[]),
+                leaf("firing", "Firing", &[]),
+            ],
+        ),
         // Keeping yeast and fermenting drinks (drinks plan).
         leaf("fermenting", "Fermenting", &[Perception]),
     ],

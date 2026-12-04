@@ -39,6 +39,11 @@
 //! The Glass Furnace (glass and pottery plan PR 2) is a stone bench 1 × 3
 //! holding the glassblowing tools, with its own lehr, fired by kindling and
 //! lit for the work (`glass_furnace.rs`, `shared::glassblowing`).
+//!
+//! Pottery's (glass and pottery plan PR 3): the Potter's Wheel, wooden
+//! 1 × 1, its wheel its own (Throwing only at one), holding the carried
+//! pottery tools, and the Kiln, stone 1 × 2, fired by kindling and lit for
+//! the work, its firing its own (`pottery_bench.rs`, `shared::pottery`).
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod craft;
@@ -49,6 +54,7 @@ mod hearth;
 mod jewellers_bench;
 mod leather_bench;
 mod place;
+mod pottery_bench;
 mod spot;
 mod starting;
 mod tailoring_bench;
@@ -74,6 +80,10 @@ pub use leather_bench::{
     LEATHER_BENCH_TOOLS, leather_bench_percent, town_leather_bench, town_leather_bench_tools,
 };
 pub use place::{bench_percent, crafts_on_level, place_benches};
+pub use pottery_bench::{
+    POTTERS_WHEEL_TOOLS, kiln_percent, potters_wheel_percent, town_kiln, town_potters_wheel,
+    town_potters_wheel_tools,
+};
 pub use starting::{new_tool, starting_tools};
 pub use tailoring_bench::{
     SPINNING_WHEEL_TOOLS, TAILOR_TABLE_TOOLS, loom_percent, spinning_wheel_percent,

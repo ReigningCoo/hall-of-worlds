@@ -1,6 +1,6 @@
 //! What potters and glassworks sell (glass and pottery plan PR 1), and what
 //! their new stock is asked to be made of. Glassworks sell Glassblowing's
-//! tools (PR 2); potters' come with the Pottery rules (PR 3).
+//! tools (PR 2), potters Pottery's (PR 3).
 
 use crate::item::ItemKind::{self, *};
 use crate::item_form::RollRequest;
@@ -10,7 +10,7 @@ use crate::site::BuildingKind;
 
 /// A potter's: clay (mostly earthenware), sand and grog to temper it,
 /// glazes and colourants, and fired pottery: vessels, bowls, mortars, cupels
-/// and crucibles.
+/// and crucibles; and the potter's tools.
 pub(super) const POTTER: &[(ItemKind, u64)] = &[
     (Clay, 4),
     (Sand, 1),
@@ -22,6 +22,9 @@ pub(super) const POTTER: &[(ItemKind, u64)] = &[
     (MortarAndPestle, 1),
     (Cupel, 1),
     (SmithsCrucible, 1),
+    (WedgingWire, 1),
+    (TurningTool, 1),
+    (GlazeMop, 1),
 ];
 
 /// A glassworks': the batch (sand, soda, lime, colourants), glass stock (to

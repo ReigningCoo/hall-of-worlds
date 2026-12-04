@@ -89,6 +89,7 @@ pub mod pathfinding;
 pub mod place_name;
 pub mod poi;
 pub mod potion;
+pub mod pottery;
 pub mod pour;
 pub mod produce;
 pub mod protection;
