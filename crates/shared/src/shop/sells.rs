@@ -246,8 +246,9 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
         // item's seed; inns and taverns keep a few from their kitchens.
         BuildingKind::ScrollShop => &[(Recipe, 3), (Lantern, 1), (SmallBox, 1)],
         BuildingKind::Inn | BuildingKind::Tavern => &[(Recipe, 1)],
-        BuildingKind::Jeweller => &[(Ring, 2), (Necklace, 1), (Vessel, 1)],
-        BuildingKind::GemCutter => &[(Ring, 1), (Necklace, 1)],
+        // Jewellery's tools, ingots, gems and abrasives (`jewellers.rs`).
+        BuildingKind::Jeweller => super::jewellers::JEWELLER,
+        BuildingKind::GemCutter => super::jewellers::GEM_CUTTER,
         BuildingKind::BlackMarket => &[
             (Sword, 1),
             (Knuckles, 1),

@@ -5,6 +5,7 @@
 use super::Craft;
 use super::forge::forge_percent;
 use super::hearth::{hearth_percent, hearth_weights};
+use super::jewellers_bench::{jewellers_bench_percent, lapidary_wheel_percent};
 use super::leather_bench::leather_bench_percent;
 use super::spot::spots;
 use super::tailoring_bench::{loom_percent, spinning_wheel_percent, tailor_table_percent};
@@ -36,7 +37,8 @@ const HEARTH: i64 = -4;
 /// `workbench_percent`; a Forge by `forge_percent`; a Tannery by
 /// `tannery_percent`; a Leatherworker's Bench by `leather_bench_percent`;
 /// tailoring's by `spinning_wheel_percent`, `loom_percent` and
-/// `tailor_table_percent`.
+/// `tailor_table_percent`; jewellery's by `jewellers_bench_percent` and
+/// `lapidary_wheel_percent`.
 pub fn bench_percent(craft: Craft, kind: PoiKind) -> u64 {
     match (craft, kind) {
         (Craft::Alchemy, PoiKind::HerbalistHut) => 100,
@@ -50,6 +52,8 @@ pub fn bench_percent(craft: Craft, kind: PoiKind) -> u64 {
         (Craft::SpinningWheel, _) => spinning_wheel_percent(kind),
         (Craft::Loom, _) => loom_percent(kind),
         (Craft::TailorTable, _) => tailor_table_percent(kind),
+        (Craft::JewellersBench, _) => jewellers_bench_percent(kind),
+        (Craft::LapidaryWheel, _) => lapidary_wheel_percent(kind),
         (hearth, _) => {
             let weights = hearth_weights(kind);
             let total: u64 = weights.iter().map(|&(_, weight)| weight).sum();

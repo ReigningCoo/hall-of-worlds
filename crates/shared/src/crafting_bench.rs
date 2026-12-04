@@ -30,12 +30,18 @@
 //! (1 × 1, Cards and a Spindle, its own wheel), the Loom (1 × 2, its own
 //! broad loom) and the Tailor's Table (1 × 2, the Shears, Needle and Vat,
 //! storage for cloth) (`tailoring_bench.rs`, `shared::tailoring`).
+//!
+//! Jewellery's benches (jewellery plan PR 1) are wooden: the Jeweller's
+//! Bench (1 × 2, the jewellery tools, a small furnace fired as a hearth not
+//! always lit) and the Lapidary Wheel (1 × 1, its own Lap, storage for
+//! abrasives) (`jewellers_bench.rs`, `shared::jewellery`).
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod craft;
 mod faced;
 mod forge;
 mod hearth;
+mod jewellers_bench;
 mod leather_bench;
 mod place;
 mod spot;
@@ -51,6 +57,10 @@ pub use forge::{FORGE_TOOLS, forge_percent, town_forge, town_forge_tools};
 pub use hearth::{
     ASH_HEAT_SECONDS, always_lit, hearth_ash, hearth_faced, hearth_percent, hearth_weights,
     town_hearth, town_tools,
+};
+pub use jewellers_bench::{
+    JEWELLERS_BENCH_TOOLS, jewellers_bench_percent, lapidary_wheel_percent, town_jewellers_bench,
+    town_jewellers_bench_tools, town_lapidary_wheel,
 };
 pub use leather_bench::{
     LEATHER_BENCH_TOOLS, leather_bench_percent, town_leather_bench, town_leather_bench_tools,

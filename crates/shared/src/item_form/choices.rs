@@ -10,7 +10,6 @@ use super::gem::GemAsk;
 use super::necklace_ask::{NecklaceAsk, SETTINGS as NECKLACE_SETTINGS, necklace_metals};
 use super::request::{Field, RollRequest};
 use super::ring_ask::RingAsk;
-use super::ring_roll::RING_METALS;
 use crate::armour::{Construction, Dye, Finish, Style};
 use crate::blade;
 use crate::item::{ItemKind, Quality};
@@ -211,7 +210,7 @@ fn ring_choices(quality: Quality, request: &RollRequest) -> Choices {
     let ok = |ask: RingAsk| ask.check(quality).is_ok();
     let gem = ask.gem;
     Choices {
-        materials: passing(RING_METALS, |metal| {
+        materials: passing(necklace_metals(), |metal| {
             ok(RingAsk {
                 metal: Some(metal),
                 ..ask

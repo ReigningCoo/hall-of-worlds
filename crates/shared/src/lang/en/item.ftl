@@ -21,6 +21,7 @@ about-fibre = Raw fibre, cleaned and ready to card or comb and spin into thread.
 about-dyestuff = A dyestuff for dyeing cloth and thread, made into a dye with Alchemy's apparatus.
 about-alum-stone = A lump of alunite, the stone alum is roasted and leached from with Alchemy's apparatus.
 about-plank = A sawn plank, to be worked into something. A piece can be cut down, and pieces alike join into one.
+about-abrasive = Emery or diamond dust, fed to a Lapidary Wheel to cut gems. A piece can be cut down, and pieces alike join into one.
 about-work-piece = A blank, half made: the next steps of its craft finish it into what it will become.
 about-flour = Grain stone-ground into wholemeal flour, in an open hessian sack.
 about-ointment = Herbs ground with oil. Let go of it on yourself to rub it on: it does a quarter of what a potion of it would.

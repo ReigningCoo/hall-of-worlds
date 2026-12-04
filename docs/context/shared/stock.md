@@ -1,25 +1,25 @@
 # shared: stock
 
-Stock: the in-between materials crafts work from (crafting foundations PR 1, owner 2026-12-01): ingots of a metal, leather of an animal by its tannage, cloth of a fibre and weave, thread of a fibre, planks of a wood, and raw fibre (tailoring plan PR 1, its traits in `shared::fibre`). Not processing (smelting, tanning (`shared::tanning`), weaving, sawing), which belongs to each craft, and not the crafting rules (`shared::craft`, foundations PR 2). Plan: `foundations-plan.md` in the Crafting chats' notes.
+Stock: the in-between materials crafts work from (crafting foundations PR 1, owner 2026-12-01): ingots of a metal, abrasives (jewellery plan PR 1: emery and diamond dust), leather of an animal by its tannage, cloth of a fibre and weave, thread of a fibre, planks of a wood, and raw fibre (tailoring plan PR 1, its traits in `shared::fibre`). Not processing (smelting, tanning (`shared::tanning`), weaving, sawing), which belongs to each craft, and not the crafting rules (`shared::craft`, foundations PR 2). Plan: `foundations-plan.md` in the Crafting chats' notes.
 
 ## Files
 
 - `crates/shared/src/stock.rs`: the module list and re-exports. Tests in `stock/tests.rs`.
-- `stock/kind.rs`: `Stock` (Ingot, Leather, Cloth, Thread, Plank, Fibre; `ALL`, `kind`, `of`, `materials`, `takes`, `usual_grams`, `most_grams`, `shape(grams)`), `TANNAGES`, `FIBRES`.
+- `stock/kind.rs`: `Stock` (Ingot, Leather, Cloth, Thread, Plank, Fibre, Abrasive; `ALL`, `kind`, `of`, `materials`, `takes`, `usual_grams`, `most_grams`, `shape(grams)`), `TANNAGES`, `FIBRES`.
 - `stock/form.rs`: `StockForm`, its name and cells, `Item::stock`.
 - `stock/pieces.rs`: `new_item`, `joins`, `take_grams`, `Item::join_stock` (crate only).
 - `stock/dev.rs`: `dev_stock` (Give Item's and shops'), `hide_animals`, cloth's weave rolled (twill too since tailoring plan PR 1), raw fibre's fibre.
-- `stock/shop.rs`: `shop_material`: what town shops keep of each (common metals, Tin and Zinc since smithing plan PR 1, tannages, fibres, woods, weighted).
+- `stock/shop.rs`: `shop_material`: what town shops keep of each (common metals, Tin and Zinc since smithing plan PR 1, tannages, fibres, woods, abrasives, weighted); `jewellers_ingot`.
 
 ## Public API
 
-- `Stock`: one per `ItemKind` (`Ingot`, `Leather`, `Cloth`, `Thread`, `Plank`, `Fibre`). Raw fibre's material is the thread it spins into (the thread's materials), its fibre by key in `source`; pieces of 500 g, at most 10 kg, bulkier than cloth. Materials: every metal; Leather, Suede, Rawhide, BuffLeather, Fur, Parchment (leatherwork plan PR 3, tanned in a Tannery: `shared::tanning`); the fibres Linen, Hemp, Ramie, Cotton, Wool, Silk, Haircloth (cloth also Felt); every wood (`material::WOODS`). Usual pieces 1 kg, 1.5 kg, 1 kg, 100 g, 3 kg; most 10 kg (thread 1 kg, planks 20 kg). Cells grow with grams (planks long: 2 to 8 cells, then two rows).
+- `Stock`: one per `ItemKind` (`Ingot`, `Leather`, `Cloth`, `Thread`, `Plank`, `Fibre`, `Abrasive`). Abrasives (jewellery plan PR 1, `ABRASIVES`) are Emery or Diamond Dust, pouches of 100 g, at most 1 kg, named for the mineral, put in a Lapidary Wheel's storage. Raw fibre's material is the thread it spins into (the thread's materials), its fibre by key in `source`; pieces of 500 g, at most 10 kg, bulkier than cloth. Materials: every metal; Leather, Suede, Rawhide, BuffLeather, Fur, Parchment (leatherwork plan PR 3, tanned in a Tannery: `shared::tanning`); the fibres Linen, Hemp, Ramie, Cotton, Wool, Silk, Haircloth (cloth also Felt); every wood (`material::WOODS`). Usual pieces 1 kg, 1.5 kg, 1 kg, 100 g, 3 kg; most 10 kg (thread 1 kg, planks 20 kg). Cells grow with grams (planks long: 2 to 8 cells, then two rows).
 - `StockForm { stock, material, source, weave, grams, wood, pattern, textile }` (`ItemForm::Stock`): `source` is leather's animal by key (`livestock::Carcass::of_key`) or raw fibre's fibre (`fibre::Fibre::of_key`; `StockForm::fibre()`), `weave` cloth's (`clothing::Weave`), `wood` a plank's cut and green day (`woodwork::WoodCut`, woodwork plan PR 2; none for shop planks and older saves: seasoned Boards), `pattern` a pattern-welded ingot's (`smithing::Pattern`, smithing plan PR 2; none for the rest), `textile` what Tailoring did to fibre, thread or cloth (`tailoring::Textile`, tailoring plan PR 3: carded, combed or tow, thread's grade and plies, a dyed colour, cloth's pattern, lawn or net, a narrow band, fulled; none for shop stock and older saves), its words before the name ("Crimson Striped Wool Twill Band"). `name()`: "Iron Ingot", "Pattern-welded Steel Ingot", "Cow Suede" (the animal from its hide's cured name), "Silk Velvet Cloth", "Wool Thread", "Oak Plank" (a Board), "Sheep's Wool" (raw fibre, by its fibre), "Yew Stave", "Ash Billet", "Ash Shaft". `shape()`.
 - `new_item(form, quality, id, made_at)`; `Item::stock()`.
 - `joins(piece, adding)`: whether two pieces become one: both alone, alike but for grams (`Item::looks_like`, which ignores stock's grams), together within `most_grams` and in the same cells as `piece` (so the joined piece still fits where it lies). `StackLimits::room` answers 1 or 0 by it and `Item::put_on` adds the grams; `StackLimits::most_of` is 1, so Give Item makes separate pieces.
 - `take_grams(piece, grams, id)`: a new piece of `grams` cut off, the rest left; `None` for all of it or none.
 - `dev_stock(stock, asked, seed)`: a usual piece of the material asked for (refused for one it can't be) or rolled; leather's animal, raw fibre's fibre (`Fibre::often`) and cloth's weave rolled from the seed. `hide_animals(material)`: kept then hunted animals with hides, fur only from pelts.
-- `shop_material(stock, seed)`: a shop's piece's material (`shop::stock_request` asks for it).
+- `shop_material(stock, seed)`: a shop's piece's material (`shop::stock_request` asks for it); abrasives emery 80, diamond dust 20. `jewellers_ingot(seed)`: a jeweller's ingots, silver (70) or gold (30) (jewellery plan PR 1).
 
 ## Depends on
 

@@ -2,7 +2,7 @@
 //! in-between materials crafts work from, filling the piece's cells, which
 //! grow with its grams. Ingots as bars, one a cell; leather as a flat hide
 //! with its top rolled; cloth as a folded bolt; thread as skeins, one a cell;
-//! planks as long boards, one a row; raw fibre as fluffy tufts, one a cell. Coloured by the metal, tannage, fibre or
+//! planks as long boards, one a row; abrasives as heaps of grit; raw fibre as fluffy tufts, one a cell. Coloured by the metal, tannage, fibre or
 //! wood; a plank by its cut (`woodwork::Blank`: a board, a riven stave, a
 //! thick billet, a round shaft; `plank.rs`). Work pieces (`shared::craft`)
 //! as the stock of their material.
@@ -98,6 +98,17 @@ pub(super) fn stock_parts(
                         Transform::from_translation(at + Vec3::Y * 0.15 * cell),
                     ),
                 ]
+            })
+            .collect(),
+        // Abrasive (jewellery plan PR 1): a low heap of grit a cell.
+        Stock::Abrasive => cells
+            .map(|at| {
+                let heap = Transform::from_translation(at).with_scale(Vec3::new(
+                    0.38 * cell,
+                    0.14 * cell,
+                    0.38 * cell,
+                ));
+                part(meshes.add(Sphere::new(1.0)), &material, heap)
             })
             .collect(),
         // A skein a cell: a fat ring of thread.

@@ -6,6 +6,17 @@ use super::Stock;
 use crate::material::Material::{self, *};
 use crate::rng::Seed;
 
+/// The ingots a jeweller keeps (jewellery plan PR 1): silver and gold only,
+/// silver more often.
+const JEWELLERS_INGOTS: [(Material, u64); 2] = [(Silver, 70), (Gold, 30)];
+
+/// The metal of an ingot new in a jeweller's shop, rolled from `seed`.
+pub fn jewellers_ingot(seed: Seed) -> Material {
+    seed.derive("shop stock")
+        .rng()
+        .pick_weighted(&JEWELLERS_INGOTS)
+}
+
 /// The material of a piece of `stock` new in a shop, rolled from `seed`.
 pub fn shop_material(stock: Stock, seed: Seed) -> Material {
     seed.derive("shop stock").rng().pick_weighted(kept(stock))
@@ -61,6 +72,8 @@ pub(super) fn kept(stock: Stock) -> &'static [(Material, u64)] {
             (Ramie, 3),
             (Haircloth, 2),
         ],
+        // Gem cutters' abrasives: emery far more often than diamond dust.
+        Stock::Abrasive => &[(Emery, 80), (DiamondDust, 20)],
         Stock::Plank => &[
             (Oak, 20),
             (Pine, 20),

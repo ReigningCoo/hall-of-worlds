@@ -22,6 +22,8 @@ pub(super) fn outline(cut: Cut) -> Vec<Vec2> {
     match cut {
         Cut::Round => round(OUTLINE_POINTS, &circle, Vec2::ONE),
         Cut::Oval => round(OUTLINE_POINTS, &circle, Vec2::new(0.72, 1.0)),
+        // An oval, domed over by `dome` (jewellery plan PR 1).
+        Cut::Cabochon => round(OUTLINE_POINTS, &circle, Vec2::new(0.8, 1.0)),
         Cut::Cushion => {
             // A circle pushed out towards a square.
             let squarish = |angle: f32| {

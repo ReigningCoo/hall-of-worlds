@@ -37,7 +37,9 @@ pub(super) fn parts(piece: &Piece) -> Option<Vec<Part>> {
     if craft == Craft::Forge {
         return Some(super::forge::parts(piece));
     }
-    if craft.is_fired() {
+    // Jewellery's (jewellery plan PR 1) are plain wooden benches until their
+    // own models (PR 5), the Jeweller's Bench's furnace unseen.
+    if craft.is_hearth() {
         return super::hearth::parts(piece);
     }
     if craft == Craft::Workbench {

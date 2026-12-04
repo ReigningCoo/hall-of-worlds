@@ -18,9 +18,9 @@ mod shop;
 
 pub use dev::{dev_stock, hide_animals};
 pub use form::StockForm;
-pub use kind::Stock;
+pub use kind::{ABRASIVES, Stock};
 pub use pieces::{joins, new_item, take_grams};
-pub use shop::shop_material;
+pub use shop::{jewellers_ingot, shop_material};
 
 #[cfg(test)]
 mod tests;

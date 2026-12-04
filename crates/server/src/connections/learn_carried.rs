@@ -2,7 +2,8 @@
 //! teaches Collect Water (`Learned::learn_from`), a first apparatus its
 //! Alchemy sub-skill, a first woodworking tool its Woodwork one, a step's
 //! smithing tools its general Smithing ones, a leatherworking tool its
-//! Leatherwork one, a tailoring tool its Tailoring one.
+//! Leatherwork one, a tailoring tool its Tailoring one, a jewellery tool its
+//! Jewellery one.
 
 use super::Client;
 
@@ -16,6 +17,7 @@ impl Client {
         let smith = shared::smithing::learn_sub_skills(carried, skills);
         let leather = shared::leatherwork::learn_sub_skills(carried, skills);
         let tailor = shared::tailoring::learn_sub_skills(carried, skills);
-        learned || alchemy || wood || smith || leather || tailor
+        let jewel = shared::jewellery::learn_sub_skills(carried, skills);
+        learned || alchemy || wood || smith || leather || tailor || jewel
     }
 }

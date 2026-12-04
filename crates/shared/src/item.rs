@@ -26,6 +26,7 @@ mod grid_of;
 #[allow(clippy::module_inception)]
 mod item;
 mod item_def;
+mod jewellery_def;
 mod kind;
 mod kind_all;
 mod kind_weapons;

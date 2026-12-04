@@ -246,7 +246,8 @@ fn rings_keep_their_metal_settings_and_stones() {
         ),
         (
             RollRequest {
-                material: Some(Material::Steel),
+                // Crafted rings take any jewellery metal, never lead.
+                material: Some(Material::Lead),
                 ..RollRequest::NONE
             },
             Field::Material,

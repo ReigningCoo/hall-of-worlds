@@ -19,10 +19,14 @@ pub enum Cut {
     Round,
     Trillion,
     Uncut,
+    /// Ground to a smooth dome, unfaceted (jewellery plan PR 1): the oldest
+    /// cut, usual for stones under Mohs 7 and for emeralds. Added last, so
+    /// saved and sent cuts keep their places.
+    Cabochon,
 }
 
 impl Cut {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::Cushion,
         Self::Emerald,
         Self::Oval,
@@ -31,6 +35,7 @@ impl Cut {
         Self::Round,
         Self::Trillion,
         Self::Uncut,
+        Self::Cabochon,
     ];
 
     pub fn name(self) -> &'static str {
@@ -43,6 +48,7 @@ impl Cut {
             Self::Round => "Round",
             Self::Trillion => "Trillion",
             Self::Uncut => "Uncut",
+            Self::Cabochon => "Cabochon",
         }
     }
 }
@@ -90,7 +96,7 @@ pub(super) fn materials(quality: Quality) -> [(Material, u64); 11] {
 }
 
 /// Every cut, by how often for this material.
-pub(super) fn cuts(material: Material, may_be_uncut: bool) -> [(Cut, u64); 8] {
+pub(super) fn cuts(material: Material, may_be_uncut: bool) -> [(Cut, u64); 9] {
     let weight = |cut| match (cut, may_be_uncut) {
         (Cut::Uncut, false) => 0,
         _ => cut_weight(cut, material),
@@ -147,11 +153,18 @@ pub(super) fn cut_weight(cut: Cut, material: Material) -> u64 {
         Cut::Uncut => 12,
         Cut::Princess | Cut::Pear => 10,
         Cut::Emerald | Cut::Trillion => 5,
+        Cut::Cabochon => 8,
     };
+    // Soft stones (under Mohs 7) scratch, so they are cut as cabochons, as
+    // emeralds are for their fissures (jewellery plan's research).
+    let soft = material
+        .hardness()
+        .is_some_and(|hardness| hardness.least < 70);
     let known_for = matches!(
         (material, cut),
-        (Material::Emerald, Cut::Emerald) | (Material::Diamond, Cut::Round | Cut::Princess)
-    );
+        (Material::Emerald, Cut::Emerald | Cut::Cabochon)
+            | (Material::Diamond, Cut::Round | Cut::Princess)
+    ) || (soft && cut == Cut::Cabochon);
     if known_for { base * 6 } else { base }
 }
 
