@@ -29,6 +29,7 @@ mod dungeon_map;
 mod effect_bar;
 mod entities;
 mod fonts;
+mod glassblowing;
 mod ground;
 mod hall_view;
 mod hover;
@@ -218,6 +219,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(leatherwork::LeatherworkPlugin);
             app.add_plugins(tailoring::TailoringPlugin);
             app.add_plugins(jewellery::JewelleryPlugin);
+            app.add_plugins(glassblowing::GlassblowingPlugin);
             app.add_plugins(crafting_bench::CraftingBenchPlugin);
             app.add_plugins(butcher::ButcherPlugin);
             app.add_plugins(lantern::LanternPlugin);
