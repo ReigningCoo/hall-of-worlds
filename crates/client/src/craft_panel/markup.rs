@@ -129,7 +129,12 @@ macro_rules! craft_draft_writer {
             r#"<select id="draft_finish" width="170" hidden><option>Any</option></select><select id="draft_dye" width="170" hidden><option>Any</option></select>"#,
             r#"<select id="draft_settings" width="170" hidden><option>Any</option></select><select id="draft_gem_material" width="170" hidden><option>Any</option></select>"#,
             r#"<select id="draft_gem_cut" width="170" hidden><option>Any</option></select><select id="draft_limits" width="170" hidden><option>Any</option></select>"#,
-            r#"<select id="draft_liquid" width="170" hidden><option>Any</option></select><select id="draft_effects" width="170" hidden><option>Any</option></select></div>"#,
+            r#"<select id="draft_liquid" width="170" hidden><option>Any</option></select><select id="draft_effects" width="170" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_profile" width="170" hidden><option>Any</option></select><select id="draft_band_width" width="170" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_surface" width="170" hidden><option>Any</option></select><select id="draft_strand" width="170" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_ornament" width="170" hidden><option>Any</option></select><select id="draft_length" width="170" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_thickness" width="170" hidden><option>Any</option></select><select id="draft_chain_link" width="170" hidden><option>Any</option></select>"#,
+            r#"<select id="draft_torc_ends" width="170" hidden><option>Any</option></select></div>"#,
             r#"<span nowrap valign="middle">"#,
             $crate::craft_name_box!(),
             r#"<button id="write" class="main">Write</button></span><hr/></div>"#

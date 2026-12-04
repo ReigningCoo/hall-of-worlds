@@ -71,7 +71,7 @@ A ring weighs about 10 g. A necklace weighs anything from a gram for a leather c
 
 ## Making jewellery
 
-Rings and necklaces are made from ingots with a jeweller's tools, and gems are cut on a lapidary wheel. Everyone knows the **Jewellery** ability for now; its panel is still to come.
+Rings and necklaces are made from ingots with a jeweller's tools, and gems are cut on a lapidary wheel. Use the **Jewellery** ability, which everyone knows for now, to work them step by step.
 
 ### Tools
 

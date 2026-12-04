@@ -6,7 +6,8 @@ use serde::{Deserialize, Serialize};
 /// and emblem to tell them apart); Woodwork's drafts, its Plans (woodwork
 /// plan PR 4); Smithing's, its Patterns (smithing plan PR 4); Leatherwork's,
 /// its Templates (leatherwork plan PR 4); Tailoring's, its Designs (tailoring
-/// plan PR 6). New crafts go at the end: saves
+/// plan PR 6); Jewellery's, its Designs too (jewellery plan PR 4). New crafts
+/// go at the end: saves
 /// carry one by its place.
 #[derive(
     Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
@@ -21,6 +22,8 @@ pub enum Craft {
     Leatherwork,
     /// Tailoring's Designs (tailoring plan PR 6).
     Tailoring,
+    /// Jewellery's Designs (jewellery plan PR 4).
+    Jewellery,
 }
 
 impl Craft {
@@ -32,6 +35,7 @@ impl Craft {
             Self::Smithing => "Smithing",
             Self::Leatherwork => "Leatherwork",
             Self::Tailoring => "Tailoring",
+            Self::Jewellery => "Jewellery",
         }
     }
 
