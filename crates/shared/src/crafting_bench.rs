@@ -35,11 +35,16 @@
 //! Bench (1 × 2, the jewellery tools, a small furnace fired as a hearth not
 //! always lit) and the Lapidary Wheel (1 × 1, its own Lap, storage for
 //! abrasives) (`jewellers_bench.rs`, `shared::jewellery`).
+//!
+//! The Glass Furnace (glass and pottery plan PR 2) is a stone bench 1 × 3
+//! holding the glassblowing tools, with its own lehr, fired by kindling and
+//! lit for the work (`glass_furnace.rs`, `shared::glassblowing`).
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod craft;
 mod faced;
 mod forge;
+mod glass_furnace;
 mod hearth;
 mod jewellers_bench;
 mod leather_bench;
@@ -54,6 +59,9 @@ mod workbench;
 pub use craft::{Craft, KITCHEN_TOOLS};
 pub use faced::bench_faced;
 pub use forge::{FORGE_TOOLS, forge_percent, town_forge, town_forge_tools};
+pub use glass_furnace::{
+    GLASS_FURNACE_TOOLS, glass_furnace_percent, town_glass_furnace, town_glass_furnace_tools,
+};
 pub use hearth::{
     ASH_HEAT_SECONDS, always_lit, hearth_ash, hearth_faced, hearth_percent, hearth_weights,
     town_hearth, town_tools,

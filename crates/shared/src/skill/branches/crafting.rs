@@ -124,6 +124,20 @@ pub(in super::super) const CRAFTING: Draft = branch(
                 leaf("gemcutting", "Gem Cutting", &[]),
             ],
         ),
+        // One sub-skill per tool (glass and pottery plan, owner, 2026-12-01):
+        // `glassblowing::Tool`, the lehr's (a Glass Furnace's own) Annealing.
+        branch(
+            "glassblowing",
+            "Glassblowing",
+            &[Agility, Toughness],
+            &[
+                leaf("melting", "Melting", &[]),
+                leaf("blowing", "Blowing", &[]),
+                leaf("shaping", "Shaping", &[]),
+                leaf("finishing", "Finishing", &[]),
+                leaf("annealing", "Annealing", &[]),
+            ],
+        ),
         // Keeping yeast and fermenting drinks (drinks plan).
         leaf("fermenting", "Fermenting", &[Perception]),
     ],

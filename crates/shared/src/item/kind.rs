@@ -11,12 +11,10 @@ pub enum ItemKind {
     /// A vegetable, pulse or grain (`shared::vegetable`), counted: which one is in its form.
     Vegetable,
     Fungus, // A mushroom, fungus or lichen (`shared::fungus`), counted: which one is in its form.
-    /// A sack of flour milled from a grain (`shared::flour`), counted: which grain is in its form.
-    Flour,
-    Egg, // An egg (`shared::farmyard`), counted: which animal laid it is in its form.
-    Log, // A log of a tree's wood, felled (`shared::woodcutting`): which wood is in its form.
-    /// Kindling split from a log (`shared::woodcutting`), counted: which wood is in its form.
-    Kindling,
+    Flour,  // A sack milled from a grain (`shared::flour`), counted: which grain is in its form.
+    Egg,    // An egg (`shared::farmyard`), counted: which animal laid it is in its form.
+    Log,    // A log of a tree's wood, felled (`shared::woodcutting`): which wood is in its form.
+    Kindling, // Split from a log (`shared::woodcutting`), counted: which wood is in its form.
     // Stock (`shared::stock`): crafts' in-between materials by the gram; raw fibre `shared::fibre`.
     Ingot,
     Leather, // A tanned skin of an animal: leather, suede, rawhide, buff, fur or parchment.
@@ -26,10 +24,9 @@ pub enum ItemKind {
     Fibre,
     /// An unstyled blank a craft's steps made (`shared::craft`): its future and history in its form.
     WorkPiece,
-    Yeast, // A yeast (`shared::yeast`): each its own item, with its own clock.
-    Dish,  // A dish cooked (`shared::food`), counted in servings: what it is in its form.
-    /// An intermediate (`shared::food`: dough, stock, butter, ...), a rest clock in its form.
-    Intermediate,
+    Yeast,        // A yeast (`shared::yeast`): each its own item, with its own clock.
+    Dish,         // A dish cooked (`shared::food`), counted in servings: what it is in its form.
+    Intermediate, // `shared::food`'s dough, stock, butter, ...: a rest clock in its form.
     Bread,
     DwarvenBread,
     RawMeat,
@@ -94,8 +91,7 @@ pub enum ItemKind {
     Cask,
     Tap,
     Vessel,
-    /// An iron pot, kept for cooking later (no longer an alchemy tool).
-    Cauldron,
+    Cauldron, // An iron pot, kept for cooking later (no longer an alchemy tool).
     Caparison,
     Chausses,
     Cloak,
@@ -111,8 +107,7 @@ pub enum ItemKind {
     CuirassierTassets,
     Dagger,
     DemiGauntlets,
-    /// Old fingerless gloves: no form, no longer made (gloves are rolled fingerless).
-    FingerlessGloves,
+    FingerlessGloves, // Old: no form, no longer made (gloves are rolled fingerless).
     FootArmour,
     FullArmour,
     Gambeson,
@@ -297,4 +292,9 @@ pub enum ItemKind {
     Grog,
     Colourant,
     Glaze,
+    // Glassblowing's tools (`shared::glassblowing`, `item/glassblowing_def.rs`).
+    GlassPot,
+    BlowingIron,
+    Jacks,
+    Pontil,
 }

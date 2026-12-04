@@ -1,8 +1,9 @@
 //! Plain tools' rows of the table of kinds (`def.rs`): cooking's kitchen
 //! tools (`kitchen_def.rs`), woodworking tools (`woodwork_def.rs`),
 //! smithing tools (`smithing_def.rs`), leatherwork's tools and parts
-//! (`leather_def.rs`), tailoring's (`tailor_def.rs`) and jewellery's
-//! (`jewellery_def.rs`), each one row.
+//! (`leather_def.rs`), tailoring's (`tailor_def.rs`), jewellery's
+//! (`jewellery_def.rs`) and glassblowing's (`glassblowing_def.rs`), each one
+//! row.
 
 use super::{ItemDef, ItemKind};
 
@@ -23,6 +24,7 @@ impl ItemKind {
             || self.is_leather_tool()
             || self.is_tailor_tool()
             || self.is_jewellery_tool()
+            || self.is_glassblowing_tool()
     }
 
     /// Whether its row is from this file's tables: tools, furniture, parts.
@@ -40,6 +42,7 @@ impl ItemKind {
             _ if self.is_leather_tool() || self.is_lace() => self.leather_def(), // `leather_def.rs`
             _ if self.is_tailor_tool() => self.tailor_def(),                     // `tailor_def.rs`
             _ if self.is_jewellery_tool() => self.jewellery_def(), // `jewellery_def.rs`
+            _ if self.is_glassblowing_tool() => self.glassblowing_def(),
             _ => self.woodwork_def(),
         }
     }

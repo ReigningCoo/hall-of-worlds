@@ -1,6 +1,6 @@
 //! What potters and glassworks sell (glass and pottery plan PR 1), and what
-//! their new stock is asked to be made of. Their tools come with the
-//! Glassblowing and Pottery rules (PRs 2 and 3).
+//! their new stock is asked to be made of. Glassworks sell Glassblowing's
+//! tools (PR 2); potters' come with the Pottery rules (PR 3).
 
 use crate::item::ItemKind::{self, *};
 use crate::item_form::RollRequest;
@@ -26,7 +26,7 @@ pub(super) const POTTER: &[(ItemKind, u64)] = &[
 
 /// A glassworks': the batch (sand, soda, lime, colourants), glass stock (to
 /// remelt as cullet or blow), and glassware: vessels, bottles, bowls and
-/// Alchemy's glass apparatus.
+/// Alchemy's glass apparatus; and the glassblower's tools.
 pub(super) const GLASSWORKS: &[(ItemKind, u64)] = &[
     (Sand, 2),
     (Soda, 2),
@@ -39,6 +39,10 @@ pub(super) const GLASSWORKS: &[(ItemKind, u64)] = &[
     (Retort, 1),
     (Alembic, 1),
     (Pelican, 1),
+    (GlassPot, 1),
+    (BlowingIron, 1),
+    (Jacks, 1),
+    (Pontil, 1),
 ];
 
 /// What a new ware or vessel in a potter's or glassworks' stock is made of

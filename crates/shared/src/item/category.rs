@@ -1,51 +1,6 @@
-//! `ItemCategory`: the broad sorts of item, for filtering and sorting grids.
+//! `ItemKind::category`: the category (`ItemCategory`) each kind is in.
 
-use serde::{Deserialize, Serialize};
-
-use super::ItemKind;
-
-/// A broad sort of item. Every kind is in exactly one.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum ItemCategory {
-    Weapons,
-    Armour,
-    Clothing,
-    Jewellery,
-    Containers,
-    Food,
-    Valuables,
-    Materials,
-    Other,
-}
-
-impl ItemCategory {
-    /// Every category, in the order they are listed.
-    pub const ALL: [Self; 9] = [
-        Self::Weapons,
-        Self::Armour,
-        Self::Clothing,
-        Self::Jewellery,
-        Self::Containers,
-        Self::Food,
-        Self::Valuables,
-        Self::Materials,
-        Self::Other,
-    ];
-
-    pub const fn name(self) -> &'static str {
-        match self {
-            Self::Weapons => "Weapons",
-            Self::Armour => "Armour",
-            Self::Clothing => "Clothing",
-            Self::Jewellery => "Jewellery",
-            Self::Containers => "Containers",
-            Self::Food => "Food",
-            Self::Valuables => "Valuables",
-            Self::Materials => "Materials",
-            Self::Other => "Other",
-        }
-    }
-}
+use super::{ItemCategory, ItemKind};
 
 impl ItemKind {
     /// Its category. Every kind is listed by hand, with no catch-all, so a new kind
@@ -254,6 +209,10 @@ impl ItemKind {
             | Self::Blowpipe
             | Self::Graver
             | Self::Burnisher
+            | Self::GlassPot
+            | Self::BlowingIron
+            | Self::Jacks
+            | Self::Pontil
             | Self::Anvil
             | Self::SmallAnvil
             | Self::SlackTub

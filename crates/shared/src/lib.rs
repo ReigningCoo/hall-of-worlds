@@ -60,6 +60,7 @@ pub mod furnishings;
 pub mod furniture;
 pub mod gender;
 pub mod glass;
+pub mod glassblowing;
 pub mod ground;
 pub mod hall;
 pub mod herb;

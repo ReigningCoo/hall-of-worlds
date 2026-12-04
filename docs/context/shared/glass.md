@@ -1,6 +1,6 @@
 # shared: glass
 
-Glass's goods (glass and pottery plan PR 1, owner 2026-12-01): the colours glass stock comes in and the colourants that make them. Not the Glassblowing rules (melting, blowing, annealing), which are PR 2's. Glass itself is stock (`shared::stock`'s `Stock::Glass`), its colour by key in `StockForm::source`. Plan: `C:/Users/rycoc/.claude/plans/glass-pottery-code.md`; research `glass-pottery-research.md` in the Crafting chats' notes.
+Glass's goods (glass and pottery plan PR 1, owner 2026-12-01): the colours glass stock comes in and the colourants that make them. The Glassblowing rules (melting, blowing, annealing) are `shared::glassblowing` (PR 2). Glass itself is stock (`shared::stock`'s `Stock::Glass`), its colour by key in `StockForm::source`. Plan: `C:/Users/rycoc/.claude/plans/glass-pottery-code.md`; research `glass-pottery-research.md` in the Crafting chats' notes.
 
 ## Files
 
@@ -20,7 +20,7 @@ Glass's goods (glass and pottery plan PR 1, owner 2026-12-01): the colours glass
 
 ## Used by
 
-- `stock` (glass's colour, `glass_colour`), `item` (the kinds' rows), `item_form` (`give_form_to`), `value` (colourants and the batch in `raw.rs`, glass by `value_percent`), `shop` (glassworks and potters), client `item_art` (`kiln_goods.rs`, `stock_glass.rs`).
+- `stock` (glass's colour, `glass_colour`), `item` (the kinds' rows), `item_form` (`give_form_to`), `value` (colourants and the batch in `raw.rs`, glass by `value_percent`), `shop` (glassworks and potters), `glassblowing` (melting and blowing: colours, colourants, the batch's grams), client `item_art` (`kiln_goods.rs`, `stock_glass.rs`).
 
 ## Notes
 
