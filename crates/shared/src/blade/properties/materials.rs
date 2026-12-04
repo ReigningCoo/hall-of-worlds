@@ -36,7 +36,10 @@ pub(crate) fn takes_blade_metal(quality: Quality, metal: Material) -> bool {
     if let Some(&(_, weight)) = metals.iter().find(|&&(rolled, _)| rolled == metal) {
         return weight > 0;
     }
-    let soft = matches!(metal, Material::Tin | Material::Lead | Material::Zinc);
+    let soft = matches!(
+        metal,
+        Material::Tin | Material::Lead | Material::Pewter | Material::Zinc
+    );
     crate::smithing::metal_needs(metal).is_some() && !soft
 }
 

@@ -185,6 +185,9 @@ lorc/spotted-mushroom
 delapouite/covered-jar
 # The miller's door sign, drawn into the town atlas (tools/make_town_atlas.py)
 delapouite/windmill
+# The potter's door sign, drawn into the town atlas (tools/make_town_atlas.py); the
+# glassworks' is lorc/round-bottom-flask (above)
+delapouite/amphora
 # Fell Tree (abilities/icons.rs; wood-axe is also the Woodcutting skill) and Cut Kindling
 delapouite/axe-in-log
 # Press Juice (abilities/icons.rs) and juice or cordial drunk (effect_bar/looks.rs)

@@ -4,15 +4,16 @@
 use serde::{Deserialize, Serialize};
 
 use crate::item::Shape;
+use crate::material::{Category, Material};
 
 /// Which vessel one is. Saved by name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum VesselKind {
-    /// A lidded pewter tankard: 0.5 L.
+    /// A lidded tankard, pewter unless made of something else: 0.5 L.
     Tankard,
-    /// A small earthenware cup: 0.25 L.
+    /// A small cup, earthenware unless made of something else: 0.25 L.
     Cup,
-    /// A stemmed pewter goblet: 0.2 L.
+    /// A stemmed goblet, pewter unless made of something else: 0.2 L.
     Goblet,
     /// A cow horn with a metal rim: 0.3 L.
     DrinkingHorn,
@@ -95,5 +96,40 @@ impl VesselKind {
     /// (drinks decision 15).
     pub const fn seals(self) -> bool {
         matches!(self, Self::WineBottle)
+    }
+
+    /// What it is made of when its form doesn't say (glass and pottery plan
+    /// PR 1): the material each was before vessels had one, so older saves
+    /// keep it.
+    pub const fn usual_material(self) -> Material {
+        match self {
+            Self::Tankard | Self::Goblet => Material::Pewter,
+            Self::Cup | Self::Jug => Material::Earthenware,
+            Self::DrinkingHorn => Material::Horn,
+            Self::WineBottle => Material::Glass,
+            Self::Flask | Self::Waterskin => Material::Leather,
+        }
+    }
+
+    /// The categories it may be made in (the usual one's first): any
+    /// craft's material of those (wood, metal, fired clay, glass, leather,
+    /// horn).
+    pub const fn categories(self) -> &'static [Category] {
+        use Category::{Bone, Ceramic, Glass, Leather, Metal, Wood};
+        match self {
+            Self::Tankard => &[Metal, Wood, Ceramic, Glass, Leather],
+            Self::Cup => &[Ceramic, Wood, Metal, Glass, Bone],
+            Self::Goblet => &[Metal, Glass, Wood, Ceramic],
+            Self::DrinkingHorn => &[Bone],
+            Self::WineBottle => &[Glass, Ceramic],
+            Self::Jug => &[Ceramic, Metal, Glass, Leather],
+            Self::Flask => &[Leather, Glass, Ceramic, Metal],
+            Self::Waterskin => &[Leather],
+        }
+    }
+
+    /// Whether one may be made of `material`.
+    pub fn takes(self, material: Material) -> bool {
+        self.categories().contains(&material.category())
     }
 }

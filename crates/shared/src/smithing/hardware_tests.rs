@@ -115,7 +115,9 @@ fn every_piece_of_hardware_is_a_plain_item_from_a_bar() {
         assert_eq!(Blank::of(kind, None), Some(Blank::Bar), "{kind:?}");
         assert!(Blank::Bar.takes(kind), "{kind:?}");
         assert!(!Blank::Head.takes(kind), "{kind:?}");
-        assert!(fields(kind).is_empty(), "{kind:?} has a form");
+        // Wares keep another metal than their usual one (`shared::ware`).
+        let ware = kind.usual_material().is_some();
+        assert!(fields(kind).is_empty() || ware, "{kind:?} has a form");
         assert!(!hardware.metals.is_empty(), "{kind:?}");
         assert!(hardware.metals.iter().all(|&m| metal_needs(m).is_some()));
         let steps = hardware.finish.iter().chain(hardware.one_of);

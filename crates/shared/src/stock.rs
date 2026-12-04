@@ -1,6 +1,7 @@
 //! Stock: the in-between materials crafts work from (crafting foundations PR 1,
 //! owner 2026-12-01): ingots of a metal, leather of an animal by its tannage,
-//! cloth of a fibre and weave, thread of a fibre, and planks of a wood.
+//! cloth of a fibre and weave, thread of a fibre, planks of a wood, and (glass
+//! and pottery plan PR 1) glass of a colour and clay of a body.
 //!
 //! Each piece is one item keeping its own grams (`StockForm`), with quality.
 //! Pieces of the same stock, material, animal, weave and quality join into one
@@ -16,7 +17,7 @@ mod kind;
 mod pieces;
 mod shop;
 
-pub use dev::{dev_stock, hide_animals};
+pub use dev::{dev_stock, glass_colour, hide_animals};
 pub use form::StockForm;
 pub use kind::{ABRASIVES, Stock};
 pub use pieces::{joins, new_item, take_grams};

@@ -20,6 +20,8 @@ pub fn per_kg(material: Material) -> u64 {
         Material::Copper => 6_000,
         // Scarce, so dearer than copper: the dearer half of bronze.
         Material::Tin => 9_000,
+        // Mostly tin, a little cheaper for its lead.
+        Material::Pewter => 8_500,
         Material::Iron => 8_000,
         Material::Brass => 10_000,
         Material::Bronze => 12_000,
@@ -48,6 +50,10 @@ fn plainest(category: Category) -> u64 {
         Category::Leather | Category::Textile => 6_000,
         Category::Metal => 8_000,
         Category::Mineral => 4_000,
+        // Glass and fired clay (glass and pottery plan): a kilogram of glass
+        // 5 copper, of earthenware 2 (stoneware 6, porcelain 20 by tier).
+        Category::Glass => 5_000,
+        Category::Ceramic => 2_000,
         Category::Gem => GEM_PER_KG[0],
     }
 }

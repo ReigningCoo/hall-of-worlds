@@ -64,6 +64,7 @@ fn material_of(form: &ItemForm) -> Option<Material> {
         ItemForm::Furniture(furniture) => furniture.wood,
         ItemForm::Part(part) => part.metal(),
         ItemForm::Lace(lace) => lace.leather,
+        ItemForm::Ware(ware) => ware.material,
         ItemForm::Key(_)
         | ItemForm::Herb(_)
         | ItemForm::Bottle(_)
@@ -72,6 +73,8 @@ fn material_of(form: &ItemForm) -> Option<Material> {
         | ItemForm::Fungus(_)
         | ItemForm::Flour(_)
         | ItemForm::Dyestuff(_)
+        | ItemForm::Colourant(_)
+        | ItemForm::Glaze(_)
         | ItemForm::Egg(_)
         | ItemForm::Food(_)
         | ItemForm::Yeast(_)

@@ -26,6 +26,12 @@ const ALUM_STONE_PER_KG: u64 = 2_000;
 /// River stones picked up for a sling, and fired clay shot and pellets.
 const STONE_PER_KG: u64 = 200;
 const CLAY_PER_KG: u64 = 2_000;
+/// Glass and pottery's raw goods (glass and pottery plan PR 1): sand dug
+/// and washed, soda from natron or ash, lime burnt, grog crushed.
+const SAND_PER_KG: u64 = 300;
+const SODA_PER_KG: u64 = 3_000;
+const LIME_PER_KG: u64 = 800;
+const GROG_PER_KG: u64 = 500;
 /// What anything gathered is if its table doesn't know it.
 const UNKNOWN_PER_KG: u64 = 1_500;
 
@@ -71,6 +77,16 @@ pub(super) fn of(item: &Item) -> Option<u64> {
         (ItemKind::Dyestuff, Some(ItemForm::Dyestuff(form))) => {
             (form.grams(), form.dyestuff.per_kg())
         }
+        // Glass and pottery's raw goods, colourants and glazes by their own
+        // prices (`shared::glass`, `shared::clay`).
+        (ItemKind::Sand, _) => (item.own_weight(), SAND_PER_KG),
+        (ItemKind::Soda, _) => (item.own_weight(), SODA_PER_KG),
+        (ItemKind::Lime, _) => (item.own_weight(), LIME_PER_KG),
+        (ItemKind::Grog, _) => (item.own_weight(), GROG_PER_KG),
+        (ItemKind::Colourant, Some(ItemForm::Colourant(form))) => {
+            (form.grams(), form.colourant.per_kg())
+        }
+        (ItemKind::Glaze, Some(ItemForm::Glaze(form))) => (form.grams(), form.glaze.per_kg()),
         (ItemKind::Fibre, Some(ItemForm::Stock(form))) => (
             form.grams,
             form.fibre().map_or(UNKNOWN_PER_KG, |fibre| fibre.per_kg()),

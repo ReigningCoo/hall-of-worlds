@@ -13,6 +13,7 @@ impl Material {
             | Self::Fur
             | Self::HardenedLeather
             | Self::Iron
+            | Self::Stoneware
             | Self::Suede
             | Self::Topaz => 2,
             Self::Emerald
@@ -50,11 +51,17 @@ impl Material {
             Self::Cotton | Self::Hemp | Self::Linen | Self::Ramie => 15,
             Self::Haircloth => 14,
             Self::Bone => 19,
+            // Fired clay, porous to dense, and glass (glass and pottery plan).
+            Self::Earthenware => 18,
+            Self::Stoneware => 23,
+            Self::Porcelain => 24,
+            Self::Glass => 25,
             Self::DragonScale => 20,
             // Half the weight of steel, as the stories have it.
             Self::Mithril => 39,
             Self::Steel => 78,
             Self::Tin => 73,
+            Self::Pewter => 74,
             Self::Zinc => 71,
             Self::Iron => 79,
             Self::Brass => 85,

@@ -6,7 +6,7 @@ use super::quality;
 use crate::id::Id;
 use crate::item::{Inventory, Item, ItemKind, Quality};
 use crate::item_form::ItemForm;
-use crate::potion::{BottleForm, Contents, Liquid, Water};
+use crate::potion::{Contents, Liquid, Water};
 
 /// A carried ointment stack the Alchemy panel can offer.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -28,10 +28,9 @@ pub struct WaterStack {
 /// A bottle (of water) given the potion brewed in it, keeping its look, and
 /// the potion's quality; empty when no potion formed.
 pub fn brewed_into(mut bottle: Item, potion: Option<Contents>) -> Item {
-    let look = bottle.bottle().map_or(0, |bottle| bottle.look);
     bottle.quality = potion.as_ref().map(quality);
     let liquid = potion.map(Liquid::Potion);
-    bottle.form = Some(ItemForm::Bottle(BottleForm::new(liquid, look)));
+    bottle.form = Some(ItemForm::Bottle(bottle.bottle_refilled(liquid)));
     bottle
 }
 

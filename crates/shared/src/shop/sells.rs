@@ -259,6 +259,10 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
         // Flour of grains grown near the town (`shared::produce`); his own
         // setting is in `Shop` (`MILLER_MOST`).
         BuildingKind::Miller => &[(Flour, 1)],
+        // Clay, glass and their goods (glass and pottery plan PR 1,
+        // `workshops.rs`).
+        BuildingKind::Potter => super::workshops::POTTER,
+        BuildingKind::Glassworks => super::workshops::GLASSWORKS,
         _ => &[],
     }
 }

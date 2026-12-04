@@ -53,6 +53,10 @@ pub fn stock_request(shop: BuildingKind, item: ItemKind, seed: Seed) -> RollRequ
     if let Some(request) = super::jewellers::jewellery_request(shop, item, seed) {
         return request;
     }
+    // A potter's and a glassworks' wares and vessels (`workshops.rs`).
+    if let Some(request) = super::workshops::workshop_request(shop, item, seed) {
+        return request;
+    }
     // Stock of what a town's shop keeps (`stock::shop_material`).
     if let Some(stock) = crate::stock::Stock::of(item) {
         return RollRequest {
@@ -66,6 +70,9 @@ pub fn stock_request(shop: BuildingKind, item: ItemKind, seed: Seed) -> RollRequ
         let at = rng.range_u64(0, vessels.len() as u64) as usize;
         return RollRequest {
             vessel: Some(vessels[at]),
+            // Carpenters' of a wood (`vessel::vessel_material_for_shop`).
+            material: crate::vessel::vessel_material_for_shop(shop, seed)
+                .filter(|material| vessels[at].takes(*material)),
             ..RollRequest::NONE
         };
     }

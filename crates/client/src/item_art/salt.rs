@@ -39,7 +39,7 @@ pub(super) fn ash_parts(
 }
 
 /// A heap and its loose grains, all of `white`.
-fn heap_parts(white: Handle<StandardMaterial>, meshes: &mut Assets<Mesh>) -> Vec<Part> {
+pub(super) fn heap_parts(white: Handle<StandardMaterial>, meshes: &mut Assets<Mesh>) -> Vec<Part> {
     let part = |mesh, transform| Part {
         mesh,
         material: white.clone(),

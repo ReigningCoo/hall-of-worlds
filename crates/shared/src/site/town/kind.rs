@@ -30,10 +30,16 @@ pub enum BuildingKind {
     Cathedral,
     /// Placed after the town is finished, where a round mill fits.
     Miller,
+    /// A potter's workshop (glass and pottery plan PR 1): placed after the
+    /// millers where it fits, in villages and larger.
+    Potter,
+    /// A glassworks (glass and pottery plan PR 1): placed after the potter
+    /// where it fits, in towns and cities.
+    Glassworks,
 }
 
 impl BuildingKind {
-    pub const ALL: [Self; 24] = [
+    pub const ALL: [Self; 26] = [
         Self::House,
         Self::Shrine,
         Self::Inn,
@@ -58,6 +64,8 @@ impl BuildingKind {
         Self::BlackMarket,
         Self::Cathedral,
         Self::Miller,
+        Self::Potter,
+        Self::Glassworks,
     ];
 
     /// What players call it.
@@ -87,6 +95,8 @@ impl BuildingKind {
             Self::BlackMarket => "Black market",
             Self::Cathedral => "Cathedral",
             Self::Miller => "Miller",
+            Self::Potter => "Potter",
+            Self::Glassworks => "Glassworks",
         }
     }
 
@@ -118,7 +128,14 @@ impl BuildingKind {
             Self::BlackMarket => (40, 1, 2),
             Self::Cathedral => (50, 1, 1),
             // Never chosen by weight: `miller.rs` places it where it fits.
-            Self::Miller => (i64::MAX, 0, 0),
+            // Nor these: `workshop.rs` places them.
+            Self::Miller | Self::Potter | Self::Glassworks => (i64::MAX, 0, 0),
         }
+    }
+
+    /// Whether it is fitted in once the town is finished, never chosen by
+    /// weight: millers, potters and glassworks.
+    pub fn fitted_in(self) -> bool {
+        matches!(self, Self::Miller | Self::Potter | Self::Glassworks)
     }
 }

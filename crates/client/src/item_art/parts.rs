@@ -99,6 +99,16 @@ pub(super) fn parts_of(
             super::dye::alum_stone_parts(meshes, materials)
         }
         Look::Dyestuff(dyestuff) => super::dye::dyestuff_parts(dyestuff, meshes, materials),
+        Look::Solid(
+            kind @ (shared::item::ItemKind::Sand
+            | shared::item::ItemKind::Soda
+            | shared::item::ItemKind::Lime
+            | shared::item::ItemKind::Grog),
+        ) => super::kiln_goods::raw_heap_parts(kind, meshes, materials),
+        Look::Colourant(colourant) => {
+            super::kiln_goods::colourant_parts(colourant, meshes, materials)
+        }
+        Look::Glaze(glaze) => super::kiln_goods::glaze_parts(glaze, meshes, materials),
         Look::Solid(_) => super::salt::salt_parts(meshes, materials),
         Look::Cask(cask) => super::cask::cask_parts(cask, meshes, materials),
         Look::Furniture(form) => super::furniture::furniture_parts(&form, meshes, materials),

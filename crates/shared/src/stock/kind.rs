@@ -26,6 +26,12 @@ pub enum Stock {
     /// A gem cutter's abrasive (jewellery plan PR 1): emery or diamond dust,
     /// fed to a Lapidary Wheel's Lap.
     Abrasive,
+    /// A cake of glass (glass and pottery plan PR 1): its colour by key in
+    /// `StockForm::source` (`glass::GlassColour`); cullet is any glass.
+    Glass,
+    /// A lump of clay of the body it fires into (glass and pottery plan PR 1:
+    /// Earthenware, Stoneware or Porcelain, `clay::BODIES`).
+    Clay,
 }
 
 /// The tannages leather comes in (owner): fur keeps its hair on; parchment
@@ -55,7 +61,7 @@ pub const FIBRES: [Material; 7] = [
 ];
 
 impl Stock {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 9] = [
         Self::Ingot,
         Self::Leather,
         Self::Cloth,
@@ -63,6 +69,8 @@ impl Stock {
         Self::Plank,
         Self::Fibre,
         Self::Abrasive,
+        Self::Glass,
+        Self::Clay,
     ];
 
     /// Its kind of item.
@@ -75,6 +83,8 @@ impl Stock {
             Self::Plank => ItemKind::Plank,
             Self::Fibre => ItemKind::Fibre,
             Self::Abrasive => ItemKind::Abrasive,
+            Self::Glass => ItemKind::Glass,
+            Self::Clay => ItemKind::Clay,
         }
     }
 
@@ -96,6 +106,8 @@ impl Stock {
             Self::Thread | Self::Fibre => FIBRES.to_vec(),
             Self::Plank => WOODS.iter().map(|wood| wood.material).collect(),
             Self::Abrasive => ABRASIVES.to_vec(),
+            Self::Glass => vec![Material::Glass],
+            Self::Clay => crate::clay::BODIES.to_vec(),
         }
     }
 
@@ -106,7 +118,7 @@ impl Stock {
 
     /// What a piece usually weighs, as shops sell and Give Item gives it: a
     /// kilogram bar, a side of leather, a bolt, a skein, a plank, a bundle of
-    /// fibre, a pouch of abrasive.
+    /// fibre, a pouch of abrasive, a cake of glass, a lump of clay.
     pub const fn usual_grams(self) -> u32 {
         match self {
             Self::Ingot => 1000,
@@ -116,13 +128,16 @@ impl Stock {
             Self::Plank => 3000,
             Self::Fibre => 500,
             Self::Abrasive => 100,
+            Self::Glass => 1000,
+            Self::Clay => 2000,
         }
     }
 
     /// The most one piece may weigh: pieces join no further.
     pub const fn most_grams(self) -> u32 {
         match self {
-            Self::Ingot | Self::Leather | Self::Cloth | Self::Fibre => 10_000,
+            Self::Ingot | Self::Leather | Self::Cloth | Self::Fibre | Self::Glass => 10_000,
+            Self::Clay => 20_000,
             Self::Thread | Self::Abrasive => 1000,
             Self::Plank => 20_000,
         }
@@ -131,7 +146,7 @@ impl Stock {
     /// The cells a piece of `grams` takes: larger pieces more, planks long.
     pub fn shape(self, grams: u32) -> Shape {
         let (width, height) = match self {
-            Self::Ingot => match grams {
+            Self::Ingot | Self::Glass => match grams {
                 ..=2000 => (1, 1),
                 2001..=5000 => (2, 1),
                 _ => (2, 2),
@@ -140,6 +155,12 @@ impl Stock {
                 ..=1000 => (1, 1),
                 1001..=3000 => (2, 1),
                 3001..=6000 => (2, 2),
+                _ => (3, 2),
+            },
+            // Heavy and dense: a lump grows slowly.
+            Self::Clay => match grams {
+                ..=2000 => (2, 1),
+                2001..=8000 => (2, 2),
                 _ => (3, 2),
             },
             // Loose and bulky: more cells than cloth of its weight.

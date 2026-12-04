@@ -11,7 +11,7 @@ use shared::id::Id;
 use shared::item::Item;
 use shared::item_form::ItemForm;
 use shared::juice::drink_effect;
-use shared::potion::{BottleForm, Liquid};
+use shared::potion::Liquid;
 use shared::pour::BOTTLE_ML;
 
 use super::Client;
@@ -76,7 +76,7 @@ pub(super) fn drink_bottle(
     if let Some(liquid) = &form.liquid {
         drink_effect_of(client, liquid, BOTTLE_ML, now);
     }
-    bottle.form = Some(ItemForm::Bottle(BottleForm::new(None, form.look)));
+    bottle.form = Some(ItemForm::Bottle(form.refilled(None)));
     bottle.quality = None;
     give(client, world, bottle);
     client.unsaved = true;

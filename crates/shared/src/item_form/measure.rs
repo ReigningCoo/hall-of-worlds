@@ -44,6 +44,8 @@ impl ItemForm {
             Self::Sheath(sheath) => Some(sheath.shape()),
             Self::Lace(lace) => Some(lace.shape()),
             Self::Dyestuff(dyestuff) => Some(dyestuff.shape()),
+            Self::Colourant(colourant) => Some(colourant.shape()),
+            Self::Glaze(glaze) => Some(glaze.shape()),
             Self::Gem(_)
             | Self::Ring(_)
             | Self::Hands(_)
@@ -55,7 +57,8 @@ impl ItemForm {
             | Self::Ointment(_)
             | Self::Paste(_)
             | Self::Powder(_)
-            | Self::Lantern(_) => None,
+            | Self::Lantern(_)
+            | Self::Ware(_) => None,
         }
     }
 
@@ -106,10 +109,12 @@ impl ItemForm {
             Self::Sheath(sheath) => Some(sheath.grams_at(size)),
             Self::Lace(lace) => Some(lace.grams()),
             Self::Dyestuff(dyestuff) => Some(dyestuff.grams()),
+            Self::Colourant(colourant) => Some(colourant.grams()),
+            Self::Glaze(glaze) => Some(glaze.grams()),
             Self::Lantern(lantern) => {
                 Some(crate::item::ItemKind::Lantern.def().weight + lantern.grams())
             }
-            Self::Gem(_) | Self::Ring(_) | Self::Key(_) | Self::Yeast(_) => None,
+            Self::Gem(_) | Self::Ring(_) | Self::Key(_) | Self::Yeast(_) | Self::Ware(_) => None,
         }
     }
 }

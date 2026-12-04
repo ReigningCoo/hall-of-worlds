@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 
 TILES = "spare_assets/angbandtk/"
 OUT = "crates/client/assets/town_atlas.png"
-COLUMNS, ROWS, SIZE = 8, 6, 32
+COLUMNS, ROWS, SIZE = 8, 7, 32
 
 
 def tile(sheet, row, column):
@@ -87,6 +87,16 @@ def windmill_sign():
     return out
 
 
+def icon_sign(path, colour):
+    """A sign with a game-icons.net icon on it (`cargo xtask icons` draws it
+    first), in one colour."""
+    out = signed(lambda d: None)
+    icon = Image.open(f"crates/client/assets/icons/{path}.png").convert("RGBA")
+    icon = icon.resize((11, 11), Image.LANCZOS)
+    out.paste(Image.new("RGBA", icon.size, colour), (11, 10), icon)
+    return out
+
+
 def furrows():
     """Bare earth in ridges, one every quarter of a cell, so they meet the next
     cell's."""
@@ -152,6 +162,8 @@ atlas = [
     tile("f", 8, 0),  # Black market
     tile("f", 2, 6),  # Cathedral
     windmill_sign(),  # Miller
+    icon_sign("delapouite/amphora", (200, 110, 70, 255)),  # Potter: terracotta
+    icon_sign("lorc/round-bottom-flask", (150, 215, 200, 255)),  # Glassworks: glass
     # A farm's fields: ploughed with furrows running north to south, grass, and
     # the wood of fences.
     furrows(),

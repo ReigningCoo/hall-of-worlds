@@ -91,11 +91,8 @@ pub enum ItemKind {
     Boots,
     /// A glass bottle, empty or a potion (`shared::potion`), counted: what it holds is in its form.
     Bottle,
-    /// A wooden cask of a liquid by the litre (`shared::cask`): size, wood, contents in its form.
     Cask,
-    /// A brass tap, knocked into a cask to draw from it (`shared::pour`).
     Tap,
-    /// A drinking vessel or jug, a liquid by the ml (`shared::vessel`): which, contents in form.
     Vessel,
     /// An iron pot, kept for cooking later (no longer an alchemy tool).
     Cauldron,
@@ -128,7 +125,6 @@ pub enum ItemKind {
     Helmet,
     /// A herb (`shared::herb`), counted: which one is in its form.
     Herb,
-    /// A holder for herbs on the belt (`bag_def.rs`).
     HerbPouch,
     /// A lost thing found for a quest: a letter, book, toy (owner: one picture, named for it).
     Keepsake,
@@ -144,7 +140,6 @@ pub enum ItemKind {
     Necklace,
     /// Herbs and an oil ground together (`shared::brewing`), counted: its doses are in its form.
     Ointment,
-    /// A small screw press for oil (`ability::Ability::PressOil`).
     OilPress,
     PaddedChausses,
     PaddedGloves,
@@ -155,8 +150,7 @@ pub enum ItemKind {
     Polearm,
     /// A creature's part brought back for a quest ("kobold scales"), dropped only for the quester.
     Remains,
-    // Alchemy's apparatus (`shared::alchemy`): infusing, distilling, calcining into a Powder
-    // (the Cupel, once `Crucible`), filtering through one, circulating (raising purity).
+    // Alchemy's apparatus (`shared::alchemy`), the Cupel once `Crucible`.
     Retort,
     Alembic,
     #[serde(alias = "Crucible")]
@@ -165,8 +159,7 @@ pub enum ItemKind {
     Pelican,
     /// A Cupel's Powder (`shared::alchemy`), counted like a Paste.
     Powder,
-    // Retort solids (`shared::alchemy`), counted, leaning a mixture to a row: Salt (Body; left
-    // by distilling Salt Water), Sulphur (Mind; sold only), Mercury (Spirit; a phial, sold).
+    // Retort solids (`shared::alchemy`), counted, leaning a mixture to Body, Mind or Spirit.
     Salt,
     Sulphur,
     Mercury,
@@ -275,8 +268,7 @@ pub enum ItemKind {
     Alum,
     AlumStone,
     Dyestuff,
-    // Leatherwork's tools and laces (`shared::leatherwork`, `item/leather_def.rs`), then
-    // Tailoring's tools (`shared::tailoring`, `item/tailor_def.rs`).
+    // Leatherwork's tools and laces (`leather_def.rs`), then Tailoring's tools (`tailor_def.rs`).
     RoundKnife,
     Awl,
     Last,
@@ -296,4 +288,13 @@ pub enum ItemKind {
     Graver,
     Burnisher,
     Abrasive,
+    // Glass and pottery's goods: glass and clay stock, then counted raw goods (`glass_def.rs`).
+    Glass,
+    Clay,
+    Sand,
+    Soda,
+    Lime,
+    Grog,
+    Colourant,
+    Glaze,
 }

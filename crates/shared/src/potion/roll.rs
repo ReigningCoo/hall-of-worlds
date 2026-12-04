@@ -57,6 +57,11 @@ pub fn bottle_to(rng: &mut Rng, request: &RollRequest, look: u64) -> Result<Bott
         (Some(LiquidKind::SoySauce), _) => Some(Liquid::SoySauce),
         (Some(LiquidKind::Dye), _) => Some(crate::dye::rolled_dye(rng)),
     };
-    // An empty potion is an empty bottle.
-    Ok(BottleForm::new(liquid, look))
+    // An empty potion is an empty bottle, of glass unless asked otherwise.
+    let bottle = BottleForm::new(liquid, look);
+    match request.material {
+        None => Ok(bottle),
+        Some(material) if BottleForm::takes(material) => Ok(bottle.made_of(material)),
+        Some(_) => Err(Refused(Field::Material)),
+    }
 }

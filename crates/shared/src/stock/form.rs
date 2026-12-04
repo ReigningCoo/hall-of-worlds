@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use super::Stock;
 use crate::clothing::Weave;
 use crate::fibre::Fibre;
+use crate::glass::GlassColour;
 use crate::item::{Item, Shape};
 use crate::item_form::ItemForm;
 use crate::livestock::Carcass;
@@ -22,7 +23,8 @@ pub struct StockForm {
     /// The metal, tannage, fibre or wood.
     pub material: Material,
     /// Leather's animal, by key (`livestock::Carcass::of_key`), or raw fibre's
-    /// fibre (`fibre::Fibre::of_key`); none for the rest.
+    /// fibre (`fibre::Fibre::of_key`), or glass's colour
+    /// (`glass::GlassColour::of_key`); none for the rest.
     #[serde(default)]
     pub source: Option<String>,
     /// Cloth's weave; none for the rest.
@@ -86,6 +88,13 @@ impl StockForm {
             Stock::Thread => format!("{material} Thread"),
             // "Emery", "Diamond Dust".
             Stock::Abrasive => material.to_owned(),
+            // "Green Glass", "Opaque White Glass".
+            Stock::Glass => match self.glass_colour() {
+                Some(colour) => format!("{} Glass", colour.name()),
+                None => "Glass".to_owned(),
+            },
+            // "Stoneware Clay".
+            Stock::Clay => format!("{material} Clay"),
             Stock::Fibre => match self.fibre() {
                 Some(fibre) => fibre.name().to_owned(),
                 None => format!("Raw {material}"),
@@ -115,6 +124,14 @@ impl StockForm {
     pub fn fibre(&self) -> Option<Fibre> {
         match self.stock {
             Stock::Fibre => Fibre::of_key(self.source.as_deref()?),
+            _ => None,
+        }
+    }
+
+    /// Glass's colour, if it is glass of a colour the table knows.
+    pub fn glass_colour(&self) -> Option<GlassColour> {
+        match self.stock {
+            Stock::Glass => GlassColour::of_key(self.source.as_deref()?),
             _ => None,
         }
     }

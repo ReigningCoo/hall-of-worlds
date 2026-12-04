@@ -102,7 +102,7 @@ fn give_item_makes_what_is_asked_or_refuses() {
             assert_eq!(item.own_weight(), stock.usual_grams());
             assert_eq!(
                 form.source.is_some(),
-                matches!(stock, Stock::Leather | Stock::Fibre)
+                matches!(stock, Stock::Leather | Stock::Fibre | Stock::Glass)
             );
             assert_eq!(form.weave.is_some(), stock == Stock::Cloth);
         }
@@ -150,4 +150,18 @@ fn worth_goes_by_weight_and_material() {
     assert!(value(&small) > 0);
     assert!(value(&large) > value(&small));
     assert!(value(&silver) > value(&large));
+}
+
+#[test]
+fn glass_comes_in_a_colour_and_clay_in_a_body() {
+    let glass = dev_stock(Stock::Glass, None, Seed::new(3)).unwrap();
+    assert_eq!(glass.material, Material::Glass);
+    let colour = glass.glass_colour().expect("a colour");
+    assert_eq!(glass.name(), format!("{} Glass", colour.name()));
+    let clay = dev_stock(Stock::Clay, Some(Material::Stoneware), Seed::new(3)).unwrap();
+    assert_eq!(clay.name(), "Stoneware Clay");
+    assert_eq!(
+        dev_stock(Stock::Clay, Some(Material::Glass), Seed::new(3)),
+        Err(Refused(Field::Material))
+    );
 }

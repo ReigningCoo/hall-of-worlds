@@ -175,6 +175,12 @@ pub enum ItemForm {
     Lace(crate::leatherwork::LaceForm),
     /// A bought dyestuff (`shared::dyestuff`): which.
     Dyestuff(crate::dyestuff::DyestuffForm),
+    /// A colourant for glass or glazes (`shared::glass`): which.
+    Colourant(crate::glass::ColourantForm),
+    /// A pot of glaze (`shared::clay`): which.
+    Glaze(crate::clay::GlazeForm),
+    /// A ware made of other than its usual material (`shared::ware`).
+    Ware(crate::ware::WareForm),
 }
 
 impl ItemForm {
@@ -231,6 +237,10 @@ impl ItemForm {
             Self::Sheath(sheath) => sheath.name(),
             Self::Lace(lace) => lace.name(),
             Self::Dyestuff(dyestuff) => dyestuff.name(),
+            Self::Colourant(colourant) => colourant.name(),
+            Self::Glaze(glaze) => glaze.name(),
+            // Its material: `Item::name` puts it before the kind's name.
+            Self::Ware(ware) => ware.material.name().to_owned(),
         }
     }
 

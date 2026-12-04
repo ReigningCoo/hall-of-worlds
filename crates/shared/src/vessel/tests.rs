@@ -102,3 +102,25 @@ fn shops_make_their_own_vessels() {
         assert!(every.contains(&vessel), "someone makes {vessel:?}");
     }
 }
+
+#[test]
+fn a_vessel_keeps_its_material_only_when_not_usual_and_through_pouring() {
+    let cup = VesselForm::new(VesselKind::Cup).made_of(crate::material::Material::Earthenware);
+    assert_eq!(cup.material, None);
+    let cup = VesselForm::new(VesselKind::Cup).made_of(crate::material::Material::Glass);
+    let full = cup.clone().full_of(Liquid::Water(Water::Plain));
+    assert_eq!(full.material(), crate::material::Material::Glass);
+    assert_eq!(full.name(), "Glass Cup of Water");
+    assert_eq!(full.holding(None, 0).material, cup.material);
+}
+
+#[test]
+fn a_vessel_refuses_a_material_it_cant_be() {
+    let request = RollRequest {
+        vessel: Some(VesselKind::Waterskin),
+        material: Some(crate::material::Material::Glass),
+        ..RollRequest::NONE
+    };
+    let mut rng = Seed::new(1).rng();
+    assert_eq!(vessel_to(&mut rng, &request), Err(Refused(Field::Material)));
+}

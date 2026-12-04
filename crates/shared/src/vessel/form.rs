@@ -6,6 +6,7 @@ use super::VesselKind;
 use crate::ferment::GlassTime;
 use crate::item::Item;
 use crate::item_form::ItemForm;
+use crate::material::Material;
 use crate::potion::Liquid;
 
 /// A vessel (`ItemKind::Vessel`): which one, the one liquid in it by the
@@ -23,6 +24,10 @@ pub struct VesselForm {
     /// A sealed drink's time ageing in it (`ferment::GlassTime`).
     #[serde(default)]
     pub glass: GlassTime,
+    /// What it is made of, when not its kind's usual material (glass and
+    /// pottery plan PR 1): none for the usual one and older saves.
+    #[serde(default)]
+    pub material: Option<Material>,
 }
 
 impl VesselForm {
@@ -34,7 +39,21 @@ impl VesselForm {
             ml: 0,
             sealed: false,
             glass: GlassTime::default(),
+            material: None,
         }
+    }
+
+    /// The same made of `material`, kept only if it isn't the usual one.
+    pub fn made_of(self, material: Material) -> Self {
+        Self {
+            material: (material != self.vessel.usual_material()).then_some(material),
+            ..self
+        }
+    }
+
+    /// What it is made of: its own material, else its kind's usual one.
+    pub fn material(&self) -> Material {
+        self.material.unwrap_or(self.vessel.usual_material())
     }
 
     /// The same holding `ml` of `liquid`, no more than it holds, unsealed;
@@ -49,7 +68,10 @@ impl VesselForm {
                 glass: GlassTime::default(),
                 ..self
             },
-            _ => Self::new(self.vessel),
+            _ => Self {
+                material: self.material,
+                ..Self::new(self.vessel)
+            },
         }
     }
 
@@ -76,11 +98,15 @@ impl VesselForm {
         self.vessel.most_ml() - self.ml
     }
 
-    /// "Tankard", or with what is in it: "Tankard of Water".
+    /// "Tankard", or with what is in it: "Tankard of Water"; made of other
+    /// than its usual material, that first: "Glass Tankard of Water".
     pub fn name(&self) -> String {
-        let vessel = self.vessel.name();
+        let vessel = match self.material {
+            Some(material) => format!("{} {}", material.name(), self.vessel.name()),
+            None => self.vessel.name().to_owned(),
+        };
         match &self.liquid {
-            None => vessel.to_owned(),
+            None => vessel,
             Some(liquid) => format!("{vessel} of {}", liquid.name()),
         }
     }

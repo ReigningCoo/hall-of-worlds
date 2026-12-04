@@ -13,7 +13,7 @@ mod roll;
 pub use drink::SERVING_ML;
 pub use form::VesselForm;
 pub use kind::VesselKind;
-pub use roll::{vessel_for_shop, vessel_to};
+pub use roll::{vessel_for_shop, vessel_material_for_shop, vessel_to};
 
 #[cfg(test)]
 mod tests;

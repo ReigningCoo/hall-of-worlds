@@ -189,6 +189,14 @@ impl ItemKind {
             | Self::Dyestuff
             | Self::Fibre
             | Self::Abrasive
+            | Self::Glass
+            | Self::Clay
+            | Self::Sand
+            | Self::Soda
+            | Self::Lime
+            | Self::Grog
+            | Self::Colourant
+            | Self::Glaze
             | Self::Ingot
             | Self::Leather
             | Self::Cloth

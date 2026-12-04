@@ -37,7 +37,7 @@ pub fn metal_needs(metal: Material) -> Option<MetalNeeds> {
         return None;
     }
     Some(match metal {
-        Material::Tin | Material::Lead => MetalNeeds::skill(0),
+        Material::Tin | Material::Lead | Material::Pewter => MetalNeeds::skill(0),
         Material::Copper => MetalNeeds::skill(5),
         Material::Gold | Material::Silver => MetalNeeds::skill(10),
         Material::Zinc | Material::Brass => MetalNeeds::skill(15),

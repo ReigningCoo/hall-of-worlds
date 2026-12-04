@@ -41,7 +41,9 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
         ItemKind::WeaponHead => &[Part, Material, Limits],
         _ if kind.is_part() => &[Part, Material],
         ItemKind::Gem => &[GemMaterial, GemCut],
-        ItemKind::Bottle => &[Liquid, Effects],
+        ItemKind::Bottle => &[Liquid, Effects, Material],
+        // Wares' material (`shared::ware`).
+        _ if kind.usual_material().is_some() => &[Material],
         ItemKind::Ointment | ItemKind::Paste | ItemKind::Powder => &[Effects],
         ItemKind::Cask => &[CaskSize, Material, Liquid],
         ItemKind::Log | ItemKind::Kindling => &[Material],
@@ -52,8 +54,10 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
         | ItemKind::Plank
         | ItemKind::Fibre
         | ItemKind::Abrasive
+        | ItemKind::Glass
+        | ItemKind::Clay
         | ItemKind::WorkPiece => &[Material],
-        ItemKind::Vessel => &[Vessel, Liquid],
+        ItemKind::Vessel => &[Vessel, Liquid, Material],
         // Their own options too (jewellery plan PR 2).
         ItemKind::Ring => &[
             Material,

@@ -31,6 +31,8 @@ occupation-gem-cutter = gem cutter
 occupation-black-market = fence
 occupation-cathedral = bishop
 occupation-miller = miller
+occupation-potter = potter
+occupation-glassworks = glassmaker
 
 ## What named mobs do (`mob::Occupation`): The Way Inn's staff.
 
