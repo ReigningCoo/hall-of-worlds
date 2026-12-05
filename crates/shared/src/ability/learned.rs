@@ -31,7 +31,9 @@ impl Learned {
     /// first carrying kindling (cooking plan), Ranged Attack on first holding a
     /// ranged weapon or throwing blade (ranged weapons plan), Bash on first
     /// holding a shield (shields plan PR 7), Draw Weapon on first hanging a
-    /// sheath, scabbard or frog at the belt (leatherwork plan PR 2). `true` if
+    /// sheath, scabbard or frog at the belt (leatherwork plan PR 2), Repair
+    /// when something carried can first be repaired or cleaned with what is
+    /// carried (durability plan PR 5). `true` if
     /// anything is new.
     pub fn learn_from(&mut self, carried: &Inventory) -> bool {
         let mut new = carried.empty_bottle().is_some() && self.learn(Ability::CollectWater);
@@ -53,6 +55,9 @@ impl Learned {
         }
         if carried.tied_in(true).next().is_some() {
             new |= self.learn(Ability::DrawWeapon);
+        }
+        if crate::durability::can_repair_carried(carried) {
+            new |= self.learn(Ability::Repair);
         }
         new
     }

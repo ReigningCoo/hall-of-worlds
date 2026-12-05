@@ -8,8 +8,7 @@ pub enum ItemKind {
     /// A fruit or nut (`shared::fruit`), counted, which in its form; saved apples load as one.
     #[serde(alias = "Apple")]
     Fruit,
-    /// A vegetable, pulse or grain (`shared::vegetable`), counted: which one is in its form.
-    Vegetable,
+    Vegetable, // A vegetable, pulse or grain (`shared::vegetable`), counted: which in its form.
     Fungus, // A mushroom, fungus or lichen (`shared::fungus`), counted: which one is in its form.
     Flour,  // A sack milled from a grain (`shared::flour`), counted: which grain is in its form.
     Egg,    // An egg (`shared::farmyard`), counted: which animal laid it is in its form.
@@ -297,4 +296,5 @@ pub enum ItemKind {
     WedgingWire,
     TurningTool,
     GlazeMop,
+    Whetstone, // A carried sharpening stone (durability plan PR 5): edges are honed on it.
 }

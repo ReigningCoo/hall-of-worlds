@@ -1,17 +1,21 @@
 //! The player's own long wind-ups on the stack of progress bars (action
 //! feedback plan PR 3): an ability taking `LONG` or more to land (Fell Tree's
-//! blows, Cut Kindling) shows a bar named for it, filling as the server timed
+//! blows, Cut Kindling) shows a bar named for it (Repair's by its item, in
+//! flavour words: `durability::repair_words`), filling as the server timed
 //! it and finishing as it lands, called off with it. Spells have their own
 //! (`cast_bar.rs`), and so do shots (`shot_bars.rs`); others' wind-ups aimed
 //! at the player stay under their tokens (`entities`).
 
 use bevy::prelude::*;
 use shared::ability::Ability;
+use shared::durability::{method, repair_words};
 use shared::energy::ACTION_TICKS_PER_SECOND;
+use shared::id::Id;
 use shared::protocol::{Landed, ServerMessage};
 
-use crate::common::{ProgressAsk, ProgressFill};
+use crate::common::{BenchHere, ProgressAsk, ProgressFill};
 use crate::connection::FromServer;
+use crate::inventory::Carried;
 
 /// The bar's key.
 const KEY: &str = "wind-up";
@@ -28,6 +32,7 @@ pub(super) fn shows(ability: Ability, seconds: f64) -> bool {
 /// cancelled. A timed bar finishes by itself as the wind-up lands.
 pub(super) fn show_wind_up_bar(
     mut from_server: MessageReader<FromServer>,
+    (carried, bench): (Option<Res<Carried>>, Option<Res<BenchHere>>),
     time: Res<Time>,
     mut open: Local<bool>,
     mut asks: MessageWriter<ProgressAsk>,
@@ -38,6 +43,7 @@ pub(super) fn show_wind_up_bar(
             ServerMessage::AbilityStarted {
                 who: None,
                 ability,
+                target,
                 lands_in,
                 ..
             } => {
@@ -45,7 +51,8 @@ pub(super) fn show_wind_up_bar(
                 *open = shows(*ability, seconds);
                 if *open {
                     let fill = ProgressFill::timed(now, seconds);
-                    asks.write(ProgressAsk::open(KEY, ability.name(), fill));
+                    let words = words(*ability, *target, carried.as_deref(), bench.as_deref());
+                    asks.write(ProgressAsk::open(KEY, words, fill));
                 }
             }
             ServerMessage::AbilityLanded {
@@ -59,5 +66,27 @@ pub(super) fn show_wind_up_bar(
             ServerMessage::AbilityLanded { who: None, .. } => *open = false,
             _ => {}
         }
+    }
+}
+
+/// The bar's words: the ability's name, or for Repair what is done to the
+/// item it names, carried or on the bench here.
+fn words(
+    ability: Ability,
+    target: Option<Id>,
+    carried: Option<&Carried>,
+    bench: Option<&BenchHere>,
+) -> String {
+    let on_bench = || {
+        let tools = bench?.tools()?.tools();
+        tools.iter().find(|tool| Some(tool.id) == target)
+    };
+    let carried = || carried?.0.find(target?);
+    let item = (ability == Ability::Repair)
+        .then(|| carried().or_else(on_bench))
+        .flatten();
+    match item.and_then(|item| method(item).map(|how| (item, how))) {
+        Some((item, how)) => repair_words(item, how),
+        None => ability.name().to_owned(),
     }
 }

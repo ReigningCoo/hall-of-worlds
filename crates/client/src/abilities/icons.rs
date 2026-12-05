@@ -42,5 +42,7 @@ pub(super) fn icon_path(ability: Ability) -> &'static str {
         Ability::RangedAttack => "icons/delapouite/bow-arrow.png",
         Ability::Bash => "icons/delapouite/shield-bash.png",
         Ability::DrawWeapon => "icons/delapouite/sword-brandish.png",
+        // As crafting's, a hammer and nails.
+        Ability::Repair => "icons/lorc/hammer-nails.png",
     }
 }

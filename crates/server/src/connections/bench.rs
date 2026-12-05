@@ -17,7 +17,9 @@ use crate::ServerWorld;
 use crate::sites::{HeldHere, keep_held, settle_held};
 
 // Tools wearing with use (durability plan PR 4), the bench's or carried.
+mod repair;
 mod tool_wear;
+pub(super) use repair::{land_repair, start_repair};
 pub(super) use tool_wear::{faced_bench, wear_tool};
 
 /// Real time now, in Unix seconds, as food on the ground rests by.

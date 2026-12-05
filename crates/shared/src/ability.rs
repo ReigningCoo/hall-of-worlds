@@ -115,6 +115,10 @@ pub enum Ability {
     /// A forming at a Potter's Wheel or a firing at a Kiln (`shared::pottery`, glass and pottery
     /// plan PR 4): Greenware thrown, or a pot fired, perhaps glazed; from Pottery.
     Pottery,
+    /// A worn item mended with the right tools, or a crafting tool cleaned
+    /// (`durability::plan_repair`, durability plan PR 5): learned when
+    /// something carried can first be repaired or cleaned.
+    Repair,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -130,7 +134,7 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 28] = [
+    pub const ALL: [Ability; 29] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
@@ -153,6 +157,7 @@ impl Ability {
         Self::Jewellery,
         Self::Glassblowing,
         Self::Pottery,
+        Self::Repair,
         Self::Place,
         Self::Ferment,
         Self::CollectWater,
@@ -192,6 +197,7 @@ impl Ability {
             Self::Jewellery => "Jewellery",
             Self::Glassblowing => "Glassblowing",
             Self::Pottery => "Pottery",
+            Self::Repair => "Repair",
         }
     }
 
@@ -231,6 +237,7 @@ impl Ability {
             | Self::Jewellery
             | Self::Glassblowing
             | Self::Pottery
+            | Self::Repair
             | Self::Place
             | Self::Magic
             | Self::RangedAttack

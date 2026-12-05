@@ -74,6 +74,7 @@ impl Client {
                 | Act::FellTree { .. }
                 | Act::CutKindling(_)
                 | Act::MakeCampfire(_)
+                | Act::Repair(_)
         ) || pending.lands_at <= now
         {
             return true;

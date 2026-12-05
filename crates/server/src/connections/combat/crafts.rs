@@ -1,14 +1,14 @@
 //! The crafts' abilities started and landed (`start_ability`,
 //! `land_ability`): Alchemy, Cook, Woodwork, Smith, Leatherwork, Tailor
 //! Jewellery, Glassblowing and Pottery, each run from the order its client
-//! kept.
+//! kept; and Repair (`bench/repair.rs`), aimed at the item to mend.
 
 use shared::ability::Ability;
 
 use crate::ServerWorld;
 use crate::combat::Act;
 use crate::connections::{
-    Client, alchemy, cook, glass_pottery, jewellery, leatherwork, smith, tailor, woodwork,
+    Client, alchemy, bench, cook, glass_pottery, jewellery, leatherwork, smith, tailor, woodwork,
 };
 
 /// A craft's ability started: whether the client is still there, and what
@@ -17,6 +17,7 @@ pub(super) fn start_craft(
     ability: Ability,
     client: &mut Client,
     world: &mut ServerWorld,
+    target: Option<shared::id::Id>,
 ) -> Option<(bool, u32)> {
     Some(match ability {
         Ability::Alchemy => alchemy::start_alchemy(client, world),
@@ -28,6 +29,7 @@ pub(super) fn start_craft(
         Ability::Jewellery => jewellery::start_jewellery(client, world),
         Ability::Glassblowing => glass_pottery::start_glass(client, world),
         Ability::Pottery => glass_pottery::start_pottery(client, world),
+        Ability::Repair => bench::start_repair(client, world, target),
         _ => return None,
     })
 }
@@ -45,6 +47,7 @@ pub(super) fn land_craft(act: &Act, client: &mut Client, world: &mut ServerWorld
         Act::Jewellery => jewellery::land_jewellery(client, world),
         Act::Glassblow => glass_pottery::land_glass(client, world),
         Act::Pottery => glass_pottery::land_pottery(client, world),
+        Act::Repair(item) => bench::land_repair(client, world, *item),
         _ => return None,
     })
 }

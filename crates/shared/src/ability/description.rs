@@ -30,6 +30,9 @@ impl Ability {
                 "Melts sand into glass, or blows glass through your tools into what you form."
             }
             Self::Pottery => "Throws clay on a wheel, or fires and glazes it into what you form.",
+            Self::Repair => {
+                "Mends your most worn item with the right tools, or cleans a crafting tool."
+            }
             Self::Jewellery => {
                 "Casts and works metal, cuts and sets gems through your tools into what you design."
             }
