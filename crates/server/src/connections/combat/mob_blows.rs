@@ -4,7 +4,8 @@
 //! of position after a blow off its natural zone.
 
 use bevy::prelude::*;
-use shared::combat::{Fighter, Placed};
+use shared::combat::{Fighter, Placed, Wielded};
+use shared::durability::Striking;
 use shared::protocol::{Landed, ServerMessage};
 
 use super::super::Client;
@@ -72,6 +73,13 @@ pub(crate) fn take_mob_blows(
                 // It struck on the player's level.
                 if let Some(visit) = client.visit.as_ref() {
                     mob_out_of_position(world, visit.population(), mob, hit.natural, tick);
+                }
+                // Their armour, shield or parrying weapon wears by it
+                // (durability plan PR 3).
+                let by = Striking::blow(&swing.weapon, hit.struck);
+                let parried = Wielded::item_of(&client.inventory, false);
+                if client.inventory.wear_struck(&hit.met, by, parried) {
+                    client.send_inventory();
                 }
                 // A hidden part met for the first time this fight.
                 let critical = client.fight.critical(mob, (false, hit.hidden), tick);

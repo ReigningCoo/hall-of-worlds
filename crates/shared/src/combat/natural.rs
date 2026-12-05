@@ -48,6 +48,17 @@ impl Natural {
         }
     }
 
+    /// How hard it is, steel 100 (durability plan PR 3): what it wears armour
+    /// and shields by. Fists and feet are flesh; claws, horns, hooves and
+    /// beaks horn; teeth a little harder.
+    pub const fn hardness(self) -> u16 {
+        match self {
+            Natural::Fist | Natural::Foot | Natural::Butt => crate::durability::SOFT,
+            Natural::Bite | Natural::Tusks => 40,
+            _ => 35,
+        }
+    }
+
     /// How hard it strikes, per mille of a fist with the same strength: teeth,
     /// horns and hooves are what such creatures are known for, a beak is small.
     pub const fn harm(self) -> u64 {
@@ -70,6 +81,7 @@ impl Weapon {
         Self {
             split: natural.split(),
             natural: Some(natural),
+            wear: super::WeaponWear::flesh(natural.hardness()),
             ..Weapon::UNARMED
         }
     }

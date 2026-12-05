@@ -21,6 +21,7 @@ fn blade(family: Family, grams: u32, length_mm: u32) -> Weapon {
         natural: None,
         loudness: crate::noise::Loudness::Ordinary,
         hidden: None,
+        wear: WeaponWear::BARE,
     }
 }
 

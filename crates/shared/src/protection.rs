@@ -15,7 +15,7 @@ mod reduction;
 mod spread;
 
 pub use cover::FULL_COVER;
-pub use layers::{Guard, expected_through, guards_at, guards_on, through};
+pub use layers::{Guard, expected_through, guards_at, guards_on, through, through_met};
 pub use made::{Piece, pieces};
 pub use natural::{coat_reduction, natural_guard};
 pub use reduction::{

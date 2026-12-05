@@ -2,7 +2,7 @@
 
 use shared::blade::Family::{Dagger, Polearm, Sword};
 use shared::blunt::Family::{Fist, Mace, Staff};
-use shared::combat::{Split, Weapon, WeaponType, Wielded};
+use shared::combat::{Split, Weapon, WeaponType, WeaponWear, Wielded};
 use shared::item::Quality;
 
 /// What one side fights with: a weapon in one hand or one in each.
@@ -26,6 +26,7 @@ fn weapon(family: WeaponType, grams: u32, length_mm: u32, split: Split) -> Weapo
         natural: None,
         loudness: shared::noise::Loudness::Ordinary,
         hidden: None,
+        wear: WeaponWear::BARE,
     }
 }
 

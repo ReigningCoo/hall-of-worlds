@@ -6,9 +6,19 @@
 
 use super::{AmmoForm, Family, HeldLauncher, Launch, launch};
 use crate::combat::{Shot, quality_factor};
+use crate::durability::{SOFT, hardness};
 use crate::skill::SkillId;
 
 use super::FIRE_HARM;
+
+/// How hard what strikes is (durability plan PR 3): a forged head iron, a
+/// blunt one or none the shaft's or shot's own material.
+fn head_hardness(ammo: &AmmoForm) -> u16 {
+    match ammo.make.head {
+        Some(head) if head != super::Head::Blunt => hardness(crate::material::Material::Iron),
+        _ => ammo.material().map_or(SOFT, hardness),
+    }
+}
 
 /// What leaves: how, and what it carries.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -37,6 +47,7 @@ pub fn loose(held: &HeldLauncher, ammo: Option<&AmmoForm>, strength: u16) -> Opt
                 split: ammo.split(),
                 skill,
                 fire,
+                hardness: head_hardness(ammo),
             },
             cap: ammo.range_cap(),
         });
@@ -55,6 +66,7 @@ pub fn loose(held: &HeldLauncher, ammo: Option<&AmmoForm>, strength: u16) -> Opt
             split,
             skill,
             fire: 0,
+            hardness: crate::value::main_material(held.item).map_or(SOFT, hardness),
         },
         cap: None,
     })

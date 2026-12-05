@@ -239,7 +239,9 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
     };
     client.practise(practised, hit.kind, tick);
     let at = (place, visit_position);
-    if coated::after_blow(client, world, at, (target, &swing, &hit), tick) {
+    let coated = coated::after_blow(client, world, at, (target, &swing, &hit), tick);
+    let worn = weapon_worn::after_blow(client, &swing, &hit.met);
+    if coated || worn {
         client.send_inventory();
     }
     ensnare::after_blow(client, world, place.0, (target, &swing, &hit), tick);
@@ -289,6 +291,7 @@ mod ensnare;
 mod mob_blows;
 mod shoot;
 mod struck;
+mod weapon_worn;
 pub(super) use coat::coat;
 pub(crate) use mob_blows::take_mob_blows;
 pub(crate) use shoot::{MobShots, fly_mob_shots, loose_mob_shots};
@@ -367,5 +370,7 @@ mod smith_tests;
 mod tailor_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod wear_tests;
 #[cfg(test)]
 mod woodwork_tests;

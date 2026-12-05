@@ -16,6 +16,7 @@ mod hidden;
 mod ideal;
 mod kick;
 mod landing;
+mod met;
 mod natural;
 mod out_of_position;
 mod placed_block;
@@ -28,6 +29,7 @@ mod struck;
 mod weapon;
 mod weapon_blunt;
 mod weapon_type;
+mod weapon_wear;
 mod wielded;
 
 pub use aim::{BEST_MOST, aim, best_type, choose_place, choose_type};
@@ -55,6 +57,7 @@ pub use held_shield::HeldShield;
 pub use hidden::{HIDDEN_LEAST_PERCENT, REVEALED_KEPT, Revealed, hidden_strike};
 pub use ideal::{DamageRange, ideal_damage};
 pub use kick::{KICK_COST_PER_MILLE, KICK_FORCE_PER_MILLE, KICK_HARM_PER_MILLE, kick_skill};
+pub use met::{Layered, MOST_MET, Met};
 pub use natural::Natural;
 pub use out_of_position::{OUT_OF_POSITION_DEFENCE, OUT_OF_POSITION_TICKS, OutOfPosition};
 pub use placed_block::{placed_block, placed_block_chance};
@@ -69,6 +72,7 @@ pub use struck::{Hit, Placed, Struck};
 pub use weapon::Weapon;
 pub use weapon_blunt::LASH_MOST_MM;
 pub use weapon_type::WeaponType;
+pub use weapon_wear::{BEAK_BITE, FLANGE_BITE, SPLIT_FACE_BITE, WeaponWear, head_bite};
 pub use wielded::Wielded;
 
 #[cfg(test)]
@@ -89,6 +93,8 @@ mod hidden_tests;
 mod kick_tests;
 #[cfg(test)]
 mod knuckle_tests;
+#[cfg(test)]
+mod met_tests;
 #[cfg(test)]
 mod natural_tests;
 #[cfg(test)]

@@ -99,6 +99,11 @@ pub(super) fn land_kick(
         shove(world, place.0, target, to);
     }
     client.practise(kick_skill(), hit.kind, tick);
+    // What is on their feet wears by what it met (durability plan PR 3).
+    let boots = client.inventory.kicking_with();
+    if boots.is_some_and(|boots| client.inventory.wear_striker(boots, &hit.met)) {
+        client.send_inventory();
+    }
     client.send_sheet(tick)
         && client.link.send(&ServerMessage::AbilityLanded {
             who: None,

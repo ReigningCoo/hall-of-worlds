@@ -85,6 +85,11 @@ pub(super) fn land_bash(
     };
     stagger_mob(world, place.0, target, BASH_STAGGER, tick);
     client.practise(skill, hit.kind, tick);
+    // The shield wears by what it met, as a weapon (durability plan PR 3).
+    let shield = client.inventory.held_shield().map(|held| held.id);
+    if shield.is_some_and(|shield| client.inventory.wear_striker(shield, &hit.met)) {
+        client.send_inventory();
+    }
     client.send_sheet(tick)
         && client.link.send(&ServerMessage::AbilityLanded {
             who: None,

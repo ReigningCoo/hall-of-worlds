@@ -241,6 +241,12 @@ pub(super) fn bury(
     }
     crate::corpses::leave(world, (place.0, here_index), &dead);
     let mut left = record.gear.map_or_else(Vec::new, Inventory::spilled);
+    // Its own gear falls a little worn (owner: 90 to 100%), not what it was
+    // given (durability plan PR 3).
+    let mut rng = crate::combat::luck(world.action_clock.ticks(), mob, mob);
+    for item in &mut left {
+        item.as_loot(&mut rng);
+    }
     left.extend(record.carried);
     if !left.is_empty() {
         let here = world

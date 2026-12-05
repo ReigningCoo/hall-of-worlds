@@ -22,6 +22,8 @@ fn shield(family: Family, face_cm2: u32) -> HeldShield {
         size: Size::Medium,
         face_cm2,
         bash: crate::combat::Split::BLUNT,
+        hardness: 100,
+        working: 1000,
     }
 }
 
@@ -52,6 +54,7 @@ fn arrow() -> Shot {
         split: Split::new(0, 1000, 0),
         skill: SkillId::find("combat/ranged/bow/longbow"),
         fire: 0,
+        hardness: 100,
     }
 }
 

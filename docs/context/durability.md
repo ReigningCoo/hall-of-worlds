@@ -1,6 +1,6 @@
 # Durability, decay and repair: plan
 
-The owner's plan of 2026-12-03 (chat local_8075d823), in 7 PRs. Built so far: PR 1, the core and display (`shared: durability`, the item popup's condition line, the grids' bar and crack, `server.condition`); PR 2, decay (its clock carried and lying, warmth, preserving and salting by holding Salt over meat or a hide, `ItemKind::Spoiled`, food and materials by condition, hides rotting by it, the popup's freshness line). The effectiveness curve's power (2: 50% works at 75%) is still the owner's to confirm; 2.3 would give about 80%.
+The owner's plan of 2026-12-03 (chat local_8075d823), in 7 PRs. Built so far: PR 1, the core and display (`shared: durability`, the item popup's condition line, the grids' bar and crack, `server.condition`); PR 2, decay (its clock carried and lying, warmth, preserving and salting by holding Salt over meat or a hide, `ItemKind::Spoiled`, food and materials by condition, hides rotting by it, the popup's freshness line); PR 3, combat wear (`combat::Met` on every hit, `WeaponWear` and shields' and armour's working by condition, `durability`'s `wear.rs`, `shield_wear.rs`, `combat_wear.rs`, the server wearing players' weapons, kicking boots, bashing shields, armour, shields and parrying weapons, and mobs' own gear dropped at 90–100%). The wear formula follows the owner's table, so my own hardness counts twice: `base × H_other × 100 × 100 ÷ (H_mine² × T_mine)`. The effectiveness curve's power (2: 50% works at 75%) is still the owner's to confirm; 2.3 would give about 80%.
 
 ## Context
 
@@ -75,7 +75,7 @@ This is the design other chats build from. Every craft's carried tools wear as t
   Quality adds toughness `T` (Common 100, +15 per step, Poor 85).
 - **Wear when two things meet** (a blade on armour, a weapon parried, a shield blocking): the wear on me is
 
-  `base × H_other × 100 / (H_mine × T_mine)` — that is, `base × (H_other / H_mine) × (100 / T_mine)`.
+  `base × H_other × 100 × 100 / (H_mine² × T_mine)` — that is, `base × (H_other / H_mine) × (100 / H_mine) × (100 / T_mine)`, as the table below needs (built so in PR 3).
 
   - The ratio `H_other / H_mine` puts the wear on the softer side.
   - Dividing by my own hardness again (the steel = 100 scale with `T`) means two hard things both wear less. Ignoring quality:
@@ -153,7 +153,7 @@ This is the design other chats build from. Every craft's carried tools wear as t
 
 1. **Core (built):** the `Condition` type and save compatibility; rules by kind; stacking averages; value; popup line and grid bar. Nothing changes condition yet. The server's debug API `server.condition` sets it for testing.
 2. **Decay (built):** server clocks carried and lying, preservation, spoiled forms (Rotten food, Waste); food and raw-material effects; the hide clock with salting. The vinegar rule stays its own (it changes a liquid in a cask or vessel, which don't decay).
-3. **Combat wear:** `Hit` names its items; weapons, armour and shields wear and lose effect; blunt head multipliers; broken at 0%; monster loot dropped at 90–100%.
+3. **Combat wear (built):** `Hit` names its items; weapons, armour and shields wear and lose effect; blunt head multipliers; broken at 0%; monster loot dropped at 90–100%.
 4. **Other wear:** tools in crafts and felling, footwear by walking and the ground, clothes and bags by playtime, and slower bag moves.
 5. **Repair:** the Whetstone item, the Repair ability and the server action, by tool and sub-skill, with cleaning for crafting tools.
 6. **Repair panel:** the four tabs, effectiveness backgrounds, and choosing and starting.

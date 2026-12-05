@@ -72,6 +72,18 @@ impl Split {
         }
     }
 
+    /// The type with the largest share (ties to the first in `DamageType::ALL`):
+    /// how a blow that landed nowhere, kept off by a shield, harmed it.
+    pub fn main(&self) -> DamageType {
+        let mut main = DamageType::ALL[0];
+        for kind in DamageType::ALL {
+            if self.of_type(kind) > self.of_type(main) {
+                main = kind;
+            }
+        }
+        main
+    }
+
     /// How a blade is used, from what it is like: a blade along the handle by
     /// its family, its point, edges, curve and width; a head at the side by its
     /// parts (axe blades and hooks cut, spikes and beaks stab, hammers strike).

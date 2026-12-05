@@ -5,7 +5,7 @@ use crate::blunt::{BluntForm, Build, Hidden};
 use crate::item::Item;
 
 use super::weapon::{own_skill, patterned};
-use super::{DamageType, Split, Weapon, WeaponType};
+use super::{DamageType, Split, Weapon, WeaponType, WeaponWear};
 
 /// The most a lash or a cord counts towards reach, in millimetres: whips are
 /// often used indoors, and longer would need room round the user (owner,
@@ -35,6 +35,7 @@ impl Weapon {
             natural: None,
             loudness: blunt.loudness(),
             hidden,
+            wear: WeaponWear::of_blunt(item, blunt),
         })
     }
 }

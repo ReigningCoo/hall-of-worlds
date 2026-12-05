@@ -6,9 +6,9 @@
 
 use super::aim::{aim, best_type, choose_place, choose_type};
 use super::hidden::hidden_strike;
-use super::{Fighter, Placed, Struck, Weapon, skill_percent};
+use super::{Fighter, Met, Placed, Struck, Weapon, skill_percent};
 use crate::hit_location::{Approach, Reached, Striker, hit_parts, reachable, size_shares};
-use crate::protection::{guards_on, natural_guard, through};
+use crate::protection::{guards_on, natural_guard, through_met};
 use crate::rng::Rng;
 use crate::skill::SkillId;
 
@@ -19,6 +19,8 @@ pub(super) struct Landing {
     pub natural: bool,
     /// By the weapon's hidden part.
     pub hidden: bool,
+    /// The armour it met there (durability plan PR 3).
+    pub met: Met,
 }
 
 impl Fighter<'_> {
@@ -64,6 +66,7 @@ impl Fighter<'_> {
                 struck: None,
                 natural: true,
                 hidden: false,
+                met: Met::FLESH,
             };
         }
         let guards: Vec<_> = reached
@@ -93,8 +96,9 @@ impl Fighter<'_> {
         };
         let part = reached[at].part;
         let harm = harm * u64::from(part.damage()) / 1000;
+        let (left, met) = through_met(&guards[at], damage, harm, rng);
         Landing {
-            harm: through(&guards[at], damage, harm, rng),
+            harm: left,
             struck: Some(Struck {
                 part: part.kind,
                 side: part.side,
@@ -102,6 +106,7 @@ impl Fighter<'_> {
             }),
             natural: reached[at].natural,
             hidden: hidden.is_some(),
+            met,
         }
     }
 }

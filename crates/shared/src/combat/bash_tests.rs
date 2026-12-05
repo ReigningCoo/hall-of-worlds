@@ -21,6 +21,8 @@ fn shield(grams: u32, bash: Split) -> HeldShield {
         size: Size::Medium,
         face_cm2: 4500,
         bash,
+        hardness: 100,
+        working: 1000,
     }
 }
 
