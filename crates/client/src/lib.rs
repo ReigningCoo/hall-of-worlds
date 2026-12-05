@@ -56,6 +56,7 @@ mod pottery;
 mod progress;
 mod quest_log;
 mod quests;
+mod repair;
 mod site;
 mod skills_page;
 mod smithing;
@@ -222,6 +223,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(jewellery::JewelleryPlugin);
             app.add_plugins(glassblowing::GlassblowingPlugin);
             app.add_plugins(pottery::PotteryPlugin);
+            app.add_plugins(repair::RepairPlugin);
             app.add_plugins(crafting_bench::CraftingBenchPlugin);
             app.add_plugins(butcher::ButcherPlugin);
             app.add_plugins(lantern::LanternPlugin);

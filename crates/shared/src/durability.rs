@@ -47,9 +47,10 @@ pub use hardness::{SOFT, hardness, toughness};
 pub use owed::{WearOwed, Worn};
 pub use preserve::{Life, PRESERVED_TIMES, is_hide, lifetime, maturing, saltable};
 pub use repair::{
-    CLEAN_SECONDS, Method, REPAIR_SECONDS, REPAIR_SECONDS_FULL, RepairAt, RepairMaterial,
-    RepairPlan, RepairRefused, RepairTool, Repaired, apply_repair, can_repair_carried,
-    choose_repair, material_grams, method, plan_repair, repair_words, repaired_to,
+    CLEAN_SECONDS, Method, Need, REPAIR_SECONDS, REPAIR_SECONDS_FULL, RepairAt, RepairMaterial,
+    RepairPlace, RepairPlan, RepairRefused, RepairTool, Repairable, Repaired, ToolNeed,
+    apply_repair, can_repair_carried, choose_repair, find_repairable, material_grams, method,
+    needs_repair, plan_repair, repair_seconds, repair_words, repairable, repaired_to,
 };
 pub use rules::{Rules, WearRule, rules};
 pub use salt::{SaltRefused, salt_needed};

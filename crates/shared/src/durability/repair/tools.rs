@@ -1,16 +1,12 @@
-//! What each way of repairing needs (owner): its tools, carried or on the
-//! crafting bench faced, and the small materials some use (rings, thread, a
-//! little wood).
+//! The tools a repair uses (found by `need.rs`), and the small materials
+//! some use (owner): rings, thread, a little wood.
 
 use super::Method;
 use super::every::every_item;
-use crate::crafting_bench::BenchTools;
 use crate::id::Id;
 use crate::item::{Inventory, Item, ItemKind};
-use crate::smithing::{Blank, is_smiths_hammer};
+use crate::smithing::Blank;
 use crate::stock::Stock;
-
-use super::super::best_tool;
 
 /// A tool a repair uses, worn by it as a crafting step wears one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,6 +15,8 @@ pub enum RepairTool {
     Carried(Id),
     /// The bench's own tool of this kind: a Forge's Grindstone or Anvil.
     Bench(ItemKind),
+    /// A town's virtual Forge's tool of this kind, which never wears.
+    Town(ItemKind),
 }
 
 /// A small material a repair uses up, by weight.
@@ -70,40 +68,6 @@ impl Method {
             Self::Carve => Some(RepairMaterial::Wood),
             Self::Sharpen | Self::Peen | Self::Clean => None,
         }
-    }
-
-    /// The tools it needs, or `None` without them: a Forge's Grindstone or a
-    /// carried Whetstone to sharpen; a smith's hammer with a Forge's Anvil
-    /// or a carried Small Anvil to peen; Mail Pliers; an Awl; a Chisel or
-    /// Drawknife. Cleaning needs none. A bench's tool is used before a
-    /// carried one; never a broken tool.
-    pub fn tools(self, carried: &Inventory, bench: Option<&BenchTools>) -> Option<Vec<RepairTool>> {
-        let on_bench = |kind: ItemKind| {
-            bench
-                .filter(|tools| tools.has_usable(|item| item.kind == kind))
-                .map(|_| RepairTool::Bench(kind))
-        };
-        let own = |is: &dyn Fn(&Item) -> bool| {
-            best_tool(every_item(carried).into_iter(), is).map(|tool| RepairTool::Carried(tool.id))
-        };
-        let of_kind = |kind: ItemKind| own(&|item: &Item| item.kind == kind);
-        Some(match self {
-            Self::Sharpen => {
-                vec![on_bench(ItemKind::Grindstone).or_else(|| of_kind(ItemKind::Whetstone))?]
-            }
-            Self::Peen => {
-                let hammer = own(&is_smiths_hammer)?;
-                let anvil = on_bench(ItemKind::Anvil).or_else(|| of_kind(ItemKind::SmallAnvil))?;
-                vec![hammer, anvil]
-            }
-            Self::Mail => vec![of_kind(ItemKind::MailPliers)?],
-            Self::Stitch => vec![of_kind(ItemKind::Awl)?],
-            Self::Carve => {
-                let is = |item: &Item| matches!(item.kind, ItemKind::Chisel | ItemKind::Drawknife);
-                vec![own(&is)?]
-            }
-            Self::Clean => Vec::new(),
-        })
     }
 }
 

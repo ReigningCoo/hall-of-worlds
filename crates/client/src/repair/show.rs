@@ -1,0 +1,159 @@
+//! Drawing the item chosen: its name and condition, the tools it needs as
+//! `craft_panel`'s octagons (in the quality of the one found, or a red
+//! edge when none is to hand), what it uses, the time, how much comes back
+//! and how well it will work then, why it can't be done now, and Repair or
+//! Clean (greyed while it can't, or while a repair is under way). Drawn
+//! again only when any of that changes.
+
+use bevy::prelude::*;
+use shared::durability::{Condition, Method, RepairRefused, ToolNeed};
+
+use super::details::{Details, details_of};
+use super::here::Near;
+use super::panel::RepairPanel;
+use super::rows::{condition_words, percent};
+use crate::character::CharacterSheet;
+use crate::craft_panel::{ToolLook, spawn_tool};
+use crate::dom::Dom;
+use crate::inventory::Carried;
+use crate::widgets::{GRID_COLOUR, ToolEdge};
+
+/// The canvas the tools are drawn in.
+#[derive(Component)]
+pub(super) struct ToolsCanvas;
+
+/// The smith's hammer's icon (a blunt weapon has no picture without its
+/// form).
+#[derive(Resource)]
+pub(super) struct HammerIcon(Handle<Image>);
+
+impl FromWorld for HammerIcon {
+    fn from_world(world: &mut World) -> Self {
+        let assets = world.resource::<AssetServer>();
+        Self(assets.load("icons/delapouite/stake-hammer.png"))
+    }
+}
+
+/// "A whetstone", capitalised.
+fn capital(words: &str) -> String {
+    let mut letters = words.chars();
+    letters
+        .next()
+        .map(|first| first.to_uppercase().chain(letters).collect())
+        .unwrap_or_default()
+}
+
+/// Why it can't be done now.
+fn refused_words(details: &Details) -> Option<String> {
+    Some(match details.refused? {
+        RepairRefused::NoTool => {
+            let missing: Vec<&str> = (details.tools.iter())
+                .filter(|(_, found)| found.is_none())
+                .map(|(need, _)| need.word())
+                .collect();
+            format!("Needs {} to hand.", missing.join(" and "))
+        }
+        RepairRefused::NoMaterial => match details.uses {
+            Some((material, grams)) => format!("Needs {grams} g of {} carried.", material.word()),
+            None => "Needs more carried.".to_owned(),
+        },
+        RepairRefused::NothingToRepair => {
+            "Nothing more comes back: decay is never undone.".to_owned()
+        }
+        RepairRefused::CantRepair | RepairRefused::NotHere => "It can't be mended here.".to_owned(),
+    })
+}
+
+/// Keeps the details to the item chosen.
+pub(super) fn show_details(
+    mut panel: ResMut<RepairPanel>,
+    (carried, sheet, near, time): (Res<Carried>, Res<CharacterSheet>, Near, Res<Time>),
+    canvases: Query<Entity, With<ToolsCanvas>>,
+    added: Query<(), Added<ToolsCanvas>>,
+    hammer: Res<HammerIcon>,
+    mut dom: Dom,
+    mut commands: Commands,
+) {
+    if panel.document.is_none() {
+        return;
+    }
+    let near = near.now();
+    let waiting = panel.waiting(time.elapsed_secs_f64());
+    let details = panel
+        .chosen
+        .and_then(|id| details_of(&carried.0, &near.place(), (id, &sheet.0.skills), waiting));
+    if details == panel.details && added.is_empty() {
+        return;
+    }
+    dom.set_flag("repair/pick", "hidden", details.is_some());
+    dom.set_flag("repair/details", "hidden", details.is_none());
+    for canvas in &canvases {
+        commands.entity(canvas).despawn_related::<Children>();
+    }
+    if let Some(details) = &details {
+        write_details(&mut dom, details);
+        for canvas in &canvases {
+            commands.entity(canvas).with_children(|row| {
+                for &(need, quality) in &details.tools {
+                    spawn_tool(row, tool_look(need, quality, &hammer.0), false, ());
+                }
+            });
+        }
+    }
+    panel.details = details;
+}
+
+/// The words and the button.
+fn write_details(dom: &mut Dom, details: &Details) {
+    let cleaning = details.method == Method::Clean;
+    dom.set_text(
+        "repair/chosen",
+        format!("{}: {}", details.name, condition_words(details.condition)),
+    );
+    dom.set_flag("repair/tools_row", "hidden", details.tools.is_empty());
+    let uses = match details.uses {
+        Some((material, grams)) => format!("Uses {grams} g of {}.", material.word()),
+        None if cleaning => "Uses nothing: a crafting tool is only cleaned.".to_owned(),
+        None => "Uses nothing but the tools.".to_owned(),
+    };
+    dom.set_text("repair/uses", uses);
+    dom.set_text("repair/time", format!("Takes about {} s.", details.seconds));
+    let after = Condition::new(details.to, details.condition.ceiling);
+    let back = format!(
+        "Brings it back to {}, working at {}.",
+        percent(details.to),
+        percent(after.effectiveness())
+    );
+    dom.set_text("repair/back", back);
+    let refused = refused_words(details);
+    dom.set_flag("repair/refused", "hidden", refused.is_none());
+    dom.set_text("repair/refused", refused.unwrap_or_default());
+    dom.set_text("repair/go", if cleaning { "Clean" } else { "Repair" });
+    let can = details.refused.is_none() && !details.waiting;
+    dom.set_flag("repair/go", "disabled", !can);
+}
+
+/// A needed tool's octagon: its item's picture (the hammer's icon), edged
+/// in the found one's quality, or red when none is to hand.
+fn tool_look(
+    need: ToolNeed,
+    quality: Option<shared::item::Quality>,
+    hammer: &Handle<Image>,
+) -> ToolLook {
+    let found = match quality {
+        Some(_) => "to hand",
+        None => "not to hand",
+    };
+    let (item, icon) = match need {
+        ToolNeed::Hammer => (None, hammer.clone()),
+        _ => (Some(need.kind()), Handle::default()),
+    };
+    ToolLook {
+        icon,
+        item,
+        colour: GRID_COLOUR,
+        tip: format!("{}: {found}", capital(need.word())),
+        edge: Some(ToolEdge::of(quality)),
+        ..Default::default()
+    }
+}

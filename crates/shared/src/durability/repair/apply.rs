@@ -17,6 +17,8 @@ pub struct Repaired {
     pub carried: bool,
     /// The bench's tools changed.
     pub bench: bool,
+    /// The item lying in reach changed.
+    pub lying: bool,
 }
 
 impl Item {
@@ -30,11 +32,13 @@ impl Item {
 }
 
 /// Carries out `plan`, checked just before (`plan_repair`), on what is
-/// carried and the bench faced: `None` if what it uses has gone after all.
+/// carried, the bench faced and the item lying in reach it names (if it is
+/// one): `None` if what it uses has gone after all.
 pub fn apply_repair(
     plan: &RepairPlan,
     carried: &mut Inventory,
     mut bench: Option<&mut BenchTools>,
+    lying: Option<&mut Item>,
     new_id: &mut impl FnMut() -> Id,
 ) -> Option<Repaired> {
     let mut done = Repaired::default();
@@ -52,10 +56,14 @@ pub fn apply_repair(
                     .find(|tool| tool.id == plan.item)
             })
             .map(|tool| tool.mend(plan.now)),
+        RepairAt::Lying => {
+            (lying.filter(|item| item.id == plan.item)).map(|item| item.mend(plan.now))
+        }
     };
     match plan.at {
         RepairAt::Carried => done.carried |= mended?,
         RepairAt::Bench => done.bench |= mended?,
+        RepairAt::Lying => done.lying |= mended?,
     }
     for tool in &plan.tools {
         match *tool {
@@ -69,6 +77,8 @@ pub fn apply_repair(
                     .is_some_and(|tools| tools.wear_tool(|item| item.kind == kind));
                 done.bench |= worn;
             }
+            // A town's Forge's tools never wear.
+            RepairTool::Town(_) => {}
         }
     }
     Some(done)

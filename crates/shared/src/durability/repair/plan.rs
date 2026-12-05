@@ -4,8 +4,7 @@
 
 use super::every::every_item;
 use super::tools::material_piece;
-use super::{Method, RepairTool, method};
-use crate::crafting_bench::BenchTools;
+use super::{Method, RepairPlace, RepairTool, method};
 use crate::herb::{skill_percent, skill_value};
 use crate::id::Id;
 use crate::item::{Inventory, Item};
@@ -32,6 +31,8 @@ pub enum RepairAt {
     Carried,
     /// A tool on the crafting bench faced.
     Bench,
+    /// Lying in reach, on its own.
+    Lying,
 }
 
 /// One repair as it would go now.
@@ -54,7 +55,7 @@ pub struct RepairPlan {
 /// Why a repair can't be done now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RepairRefused {
-    /// No such item carried or on the bench faced.
+    /// No such item carried, on the bench faced or lying in reach.
     NotHere,
     /// It is already at its ceiling: decay is never undone.
     NothingToRepair,
@@ -81,27 +82,49 @@ pub fn repaired_to(item: &Item, method: Method, skills: &Skills) -> u16 {
     now + back as u16
 }
 
-/// Works out repairing (or cleaning) the item `id`, carried or on `bench`
-/// (the crafting bench faced, if any), by what is carried and `skills`.
+/// The item `id` carried, on the bench or lying in reach, and where.
+pub fn find_repairable<'a>(
+    carried: &'a Inventory,
+    place: &RepairPlace<'a>,
+    id: Id,
+) -> Option<(&'a Item, RepairAt)> {
+    let carried = every_item(carried)
+        .into_iter()
+        .map(|item| (item, RepairAt::Carried));
+    let bench = place
+        .bench_tools()
+        .iter()
+        .map(|item| (item, RepairAt::Bench));
+    let lying = place.lying_items().map(|item| (item, RepairAt::Lying));
+    carried
+        .chain(bench)
+        .chain(lying)
+        .find(|(item, _)| item.id == id)
+}
+
+/// How long a repair by `method` bringing `back` hundredths takes, in
+/// seconds.
+pub fn repair_seconds(method: Method, back: u64) -> u64 {
+    match method {
+        Method::Clean => CLEAN_SECONDS,
+        _ => REPAIR_SECONDS + REPAIR_SECONDS_FULL * back / u64::from(FULL),
+    }
+}
+
+/// Works out repairing (or cleaning) the item `id`, carried, on the bench
+/// faced or lying in reach (`place`), by what is carried and `skills`.
 pub fn plan_repair(
     carried: &Inventory,
-    bench: Option<&BenchTools>,
+    place: &RepairPlace,
     id: Id,
     skills: &Skills,
 ) -> Result<RepairPlan, RepairRefused> {
-    let (item, at) = match every_item(carried).into_iter().find(|item| item.id == id) {
-        Some(item) => (item, RepairAt::Carried),
-        None => {
-            let tools = bench.map(BenchTools::tools).unwrap_or_default();
-            let item = tools.iter().find(|tool| tool.id == id);
-            (item.ok_or(RepairRefused::NotHere)?, RepairAt::Bench)
-        }
-    };
+    let (item, at) = find_repairable(carried, place, id).ok_or(RepairRefused::NotHere)?;
     let method = method(item).ok_or(RepairRefused::CantRepair)?;
     if item.condition.now >= item.condition.ceiling {
         return Err(RepairRefused::NothingToRepair);
     }
-    let tools = method.tools(carried, bench).ok_or(RepairRefused::NoTool)?;
+    let tools = method.tools(carried, place).ok_or(RepairRefused::NoTool)?;
     let now = repaired_to(item, method, skills);
     let back = u64::from(now - item.condition.now);
     let material = match method.material() {
@@ -116,10 +139,7 @@ pub fn plan_repair(
             Some((piece, grams))
         }
     };
-    let seconds = match method {
-        Method::Clean => CLEAN_SECONDS,
-        _ => REPAIR_SECONDS + REPAIR_SECONDS_FULL * back / u64::from(FULL),
-    };
+    let seconds = repair_seconds(method, back);
     Ok(RepairPlan {
         item: id,
         at,
@@ -142,16 +162,13 @@ pub fn material_grams(item: &Item, method: Method, back: u64) -> u32 {
 }
 
 /// The item a repair asked for without choosing would mend: of those that
-/// can be repaired or cleaned now, carried or on `bench`, the one working
-/// worst (least effective), the first found on a tie.
-pub fn choose_repair(
-    carried: &Inventory,
-    bench: Option<&BenchTools>,
-    skills: &Skills,
-) -> Option<Id> {
-    let on_bench = bench.map(BenchTools::tools).unwrap_or_default();
-    (every_item(carried).into_iter().chain(on_bench))
-        .filter(|item| plan_repair(carried, bench, item.id, skills).is_ok())
+/// can be repaired or cleaned now, carried, on the bench or lying in reach,
+/// the one working worst (least effective), the first found on a tie.
+pub fn choose_repair(carried: &Inventory, place: &RepairPlace, skills: &Skills) -> Option<Id> {
+    (every_item(carried).into_iter())
+        .chain(place.bench_tools())
+        .chain(place.lying_items())
+        .filter(|item| plan_repair(carried, place, item.id, skills).is_ok())
         .min_by_key(|item| item.condition.effectiveness())
         .map(|item| item.id)
 }
@@ -161,5 +178,5 @@ pub fn choose_repair(
 pub fn can_repair_carried(carried: &Inventory) -> bool {
     let skills = Skills::default();
     (every_item(carried).into_iter())
-        .any(|item| plan_repair(carried, None, item.id, &skills).is_ok())
+        .any(|item| plan_repair(carried, &RepairPlace::default(), item.id, &skills).is_ok())
 }

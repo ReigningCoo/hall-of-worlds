@@ -7,7 +7,6 @@ use std::collections::VecDeque;
 use bevy::prelude::*;
 use shared::ability::{Ability, BarThing};
 use shared::campfire::can_make_fire;
-use shared::durability::choose_repair;
 use shared::facing::Heading;
 use shared::id::Id;
 use shared::protocol::ClientMessage;
@@ -24,8 +23,8 @@ use super::use_ability::{ASK_WAIT, ask};
 use super::woodcutting::{log_aim, tree_to_fell};
 use crate::character::CharacterSheet;
 use crate::common::{
-    BenchHere, CurrentDungeon, FaceTowards, Facing, OwnAbility, OwnVitals, ServerTick,
-    SpotPosition, Target, can_cast_spell,
+    CurrentDungeon, FaceTowards, Facing, OwnAbility, OwnVitals, ServerTick, SpotPosition, Target,
+    can_cast_spell,
 };
 use crate::connection::ToServer;
 use crate::inventory::{Carried, GroundShown};
@@ -126,12 +125,7 @@ type PlayerFacing<'w, 's> = Query<'w, 's, (&'static SpotPosition, &'static Facin
 /// spot chosen (`Manual::aimed`), turning to it first.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn ask_wanted(
-    (carried, sheet, ground, bench): (
-        Res<Carried>,
-        Res<CharacterSheet>,
-        Res<GroundShown>,
-        Option<Res<BenchHere>>,
-    ),
+    (carried, sheet, ground): (Res<Carried>, Res<CharacterSheet>, Res<GroundShown>),
     target: Res<Target>,
     vitals: Res<OwnVitals>,
     (time, clock): (Res<Time>, Res<ServerTick>),
@@ -217,12 +211,6 @@ pub(super) fn ask_wanted(
                 })
             }
             Ability::CutKindling => log_aim(&carried.0, &ground.0),
-            // The item working worst that can be mended now, as the server
-            // chooses it (the Repair panel will choose: durability plan PR 6).
-            Ability::Repair => {
-                let bench = bench.as_ref().and_then(|bench| bench.tools());
-                choose_repair(&carried.0, bench, &sheet.0.skills).map(Some)
-            }
             // Only once recharged, as the server checks.
             Ability::Defend => defend::recharged(&sheet.0, &clock, now).then_some(None),
             // A fire faced to feed, or ground faced to light one on.
@@ -281,6 +269,8 @@ fn aim(ability: Ability, target: Option<Id>) -> Option<Option<Id>> {
         // Glassblowing's and Pottery's from glass and pottery plan PR 5.
         | Ability::Glassblowing
         | Ability::Pottery
+        // Repair's from its panel (`repair`, durability plan PR 6).
+        | Ability::Repair
         // Opens the design panel (magic plan PR 9), never sent.
         | Ability::Magic => None,
         // On no one: the water or tree faced, or the log chosen
