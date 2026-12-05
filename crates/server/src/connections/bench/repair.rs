@@ -9,14 +9,17 @@
 //! material taken, the item brought back (never past its ceiling), the
 //! tools worn, the sub-skill practised. Crafting tools are only cleaned:
 //! no skill or material. Moving, being harmed or Esc stop it
-//! (`stop_collecting`). Items lying on the ground aren't repaired yet.
+//! (`stop_collecting`). Items lying in reach are repaired where they lie
+//! (named by the target), and a town's virtual Forge lends its Grindstone
+//! and Anvil (durability plan PR 6).
 
 use bevy::prelude::*;
 use shared::ability::Ability;
-use shared::crafting_bench::BenchTools;
-use shared::durability::{RepairPlan, apply_repair, choose_repair, plan_repair};
+use shared::crafting_bench::{BenchTools, town_forge};
+use shared::durability::{RepairPlace, RepairPlan, apply_repair, choose_repair, plan_repair};
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::id::Id;
+use shared::item::Item;
 use shared::protocol::{Landed, ServerMessage};
 
 use crate::ServerWorld;
@@ -36,11 +39,42 @@ fn bench_here(client: &Client, world: &mut ServerWorld) -> Option<(BenchKey, Ben
     Some((bench.key, bench_tools(world, bench.key, bench.craft)))
 }
 
+/// What else is here: the bench, whether in a town (its Forge), and
+/// `item` if it lies in reach, as owned values `RepairPlace` borrows.
+struct Here {
+    bench: Option<(BenchKey, BenchTools)>,
+    town: bool,
+    lying: Vec<Item>,
+}
+
+impl Here {
+    fn find(client: &Client, world: &mut ServerWorld, item: Option<Id>) -> Self {
+        let carried = item.is_some_and(|id| client.inventory.find(id).is_some());
+        let lying = item
+            .filter(|_| !carried)
+            .and_then(|id| crate::ground::lying_stack(client, world, id).ok());
+        let site = client.visit.as_ref().and_then(|visit| visit.site());
+        Self {
+            bench: bench_here(client, world),
+            town: site.is_some_and(|site| town_forge(site.kind())),
+            lying: lying.into_iter().collect(),
+        }
+    }
+
+    fn place(&self) -> RepairPlace<'_> {
+        RepairPlace {
+            bench: self.bench.as_ref().map(|(_, tools)| tools),
+            town_forge: self.town,
+            lying: &self.lying,
+        }
+    }
+}
+
 /// The repair of `item` (or the one chosen) as it would go now.
-fn planned(client: &Client, bench: Option<&BenchTools>, item: Option<Id>) -> Option<RepairPlan> {
+fn planned(client: &Client, place: &RepairPlace, item: Option<Id>) -> Option<RepairPlan> {
     let skills = &client.sheet.skills;
-    let item = item.or_else(|| choose_repair(&client.inventory, bench, skills))?;
-    match plan_repair(&client.inventory, bench, item, skills) {
+    let item = item.or_else(|| choose_repair(&client.inventory, place, skills))?;
+    match plan_repair(&client.inventory, place, item, skills) {
         Ok(plan) => Some(plan),
         Err(why) => {
             debug!("Not repairing {item:?}: {why:?}");
@@ -56,8 +90,8 @@ pub(in crate::connections) fn start_repair(
     world: &mut ServerWorld,
     item: Option<Id>,
 ) -> (bool, u32) {
-    let bench = bench_here(client, world);
-    let Some(plan) = planned(client, bench.as_ref().map(|(_, tools)| tools), item) else {
+    let here = Here::find(client, world, item);
+    let Some(plan) = planned(client, &here.place(), item) else {
         return (true, 0);
     };
     let lands_in = (plan.seconds * ACTION_TICKS_PER_SECOND as u64).max(1);
@@ -85,11 +119,12 @@ pub(in crate::connections) fn land_repair(
     world: &mut ServerWorld,
     item: Id,
 ) -> bool {
-    let mut bench = bench_here(client, world);
-    let plan = planned(client, bench.as_ref().map(|(_, tools)| tools), Some(item));
-    let tools = bench.as_mut().map(|(_, tools)| tools);
+    let mut here = Here::find(client, world, Some(item));
+    let plan = planned(client, &here.place(), Some(item));
+    let tools = here.bench.as_mut().map(|(_, tools)| tools);
+    let lying = here.lying.first_mut();
     let done = (plan.as_ref())
-        .and_then(|plan| apply_repair(plan, &mut client.inventory, tools, &mut new_id));
+        .and_then(|plan| apply_repair(plan, &mut client.inventory, tools, lying, &mut new_id));
     let (Some(plan), Some(done)) = (plan, done) else {
         return client.link.send(&ServerMessage::AbilityLanded {
             who: None,
@@ -98,9 +133,15 @@ pub(in crate::connections) fn land_repair(
         });
     };
     if done.bench
-        && let Some((key, tools)) = bench
+        && let Some((key, tools)) = here.bench
     {
         keep_bench(world, key, tools);
+    }
+    if done.lying
+        && let Some(mended) = here.lying.pop()
+    {
+        crate::ground::replace_lying(client, world, mended);
+        client.ground_told.again = true;
     }
     let tick = world.action_clock.ticks();
     if let Some(path) = plan.method.sub_skill() {

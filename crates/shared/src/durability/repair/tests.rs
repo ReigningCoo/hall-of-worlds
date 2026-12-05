@@ -85,14 +85,14 @@ fn a_whetstone_sharpens_and_wears_but_never_lowers_the_ceiling() {
     let mut carried = carrying(vec![sword.clone()]);
     let skills = Skills::default();
     assert_eq!(
-        plan_repair(&carried, None, sword.id, &skills),
+        plan_repair(&carried, &RepairPlace::default(), sword.id, &skills),
         Err(RepairRefused::NoTool)
     );
     carried = carrying(vec![sword.clone(), stone.clone()]);
-    let plan = plan_repair(&carried, None, sword.id, &skills).unwrap();
+    let plan = plan_repair(&carried, &RepairPlace::default(), sword.id, &skills).unwrap();
     assert_eq!(plan.tools, vec![RepairTool::Carried(stone.id)]);
     assert!(plan.seconds > REPAIR_SECONDS);
-    let done = apply_repair(&plan, &mut carried, None, &mut || Id::for_test(99)).unwrap();
+    let done = apply_repair(&plan, &mut carried, None, None, &mut || Id::for_test(99)).unwrap();
     assert!(done.carried && !done.bench);
     let mended = carried.find(sword.id).unwrap().condition;
     assert_eq!(mended, Condition::new(7_000, 9_000));
@@ -110,7 +110,13 @@ fn a_forge_grindstone_is_used_before_a_carried_whetstone() {
         .put(Item::new(Id::for_test(3), ItemKind::Grindstone))
         .unwrap();
     let carried = carrying(vec![sword.clone()]);
-    let plan = plan_repair(&carried, Some(&forge), sword.id, &Skills::default()).unwrap();
+    let plan = plan_repair(
+        &carried,
+        &RepairPlace::at(Some(&forge)),
+        sword.id,
+        &Skills::default(),
+    )
+    .unwrap();
     assert_eq!(plan.tools, vec![RepairTool::Bench(ItemKind::Grindstone)]);
 }
 
@@ -121,15 +127,15 @@ fn stitching_uses_thread_by_what_comes_back() {
     let skills = Skills::default();
     let carried = carrying(vec![boots.clone(), awl.clone()]);
     assert_eq!(
-        plan_repair(&carried, None, boots.id, &skills),
+        plan_repair(&carried, &RepairPlace::default(), boots.id, &skills),
         Err(RepairRefused::NoMaterial)
     );
     let mut carried = carrying(vec![boots.clone(), awl, thread(3, 500)]);
-    let plan = plan_repair(&carried, None, boots.id, &skills).unwrap();
+    let plan = plan_repair(&carried, &RepairPlace::default(), boots.id, &skills).unwrap();
     let (piece, grams) = plan.material.unwrap();
     assert_eq!(piece, Id::for_test(3));
     assert_eq!(grams, material_grams(&boots, Method::Stitch, 5_000));
-    apply_repair(&plan, &mut carried, None, &mut || Id::for_test(99)).unwrap();
+    apply_repair(&plan, &mut carried, None, None, &mut || Id::for_test(99)).unwrap();
     let left = carried.find(piece).and_then(Item::stock).unwrap().grams;
     assert_eq!(left, 500 - grams);
 }
@@ -139,13 +145,19 @@ fn bench_tools_are_cleaned_for_nothing() {
     let mut forge = BenchTools::new(Craft::Forge);
     forge.put(worn(ItemKind::Anvil, 3, 2_000, FULL)).unwrap();
     let mut carried = Inventory::default();
-    let plan = plan_repair(&carried, Some(&forge), Id::for_test(3), &Skills::default()).unwrap();
+    let plan = plan_repair(
+        &carried,
+        &RepairPlace::at(Some(&forge)),
+        Id::for_test(3),
+        &Skills::default(),
+    )
+    .unwrap();
     assert_eq!(
         (plan.method, plan.at, plan.seconds),
         (Method::Clean, RepairAt::Bench, CLEAN_SECONDS)
     );
     assert!(plan.tools.is_empty() && plan.material.is_none());
-    let done = apply_repair(&plan, &mut carried, Some(&mut forge), &mut || {
+    let done = apply_repair(&plan, &mut carried, Some(&mut forge), None, &mut || {
         Id::for_test(9)
     })
     .unwrap();
@@ -160,7 +172,12 @@ fn nothing_past_its_ceiling_is_repaired() {
         sword.clone(),
         Item::new(Id::for_test(2), ItemKind::Whetstone),
     ]);
-    let refused = plan_repair(&carried, None, sword.id, &Skills::default());
+    let refused = plan_repair(
+        &carried,
+        &RepairPlace::default(),
+        sword.id,
+        &Skills::default(),
+    );
     assert_eq!(
         refused,
         Err(RepairRefused::NothingToRepair),
@@ -175,7 +192,7 @@ fn the_worst_working_item_is_chosen_and_teaches_repair() {
     let stone = Item::new(Id::for_test(3), ItemKind::Whetstone);
     let carried = carrying(vec![sword, knife.clone(), stone]);
     assert_eq!(
-        choose_repair(&carried, None, &Skills::default()),
+        choose_repair(&carried, &RepairPlace::default(), &Skills::default()),
         Some(knife.id)
     );
     assert!(can_repair_carried(&carried));
@@ -195,4 +212,72 @@ fn the_progress_bar_has_flavour() {
     );
     let sword = Item::new(Id::for_test(2), ItemKind::Sword);
     assert!(repair_words(&sword, Method::Sharpen).starts_with("Sharpening the "));
+}
+
+#[test]
+fn a_towns_forge_lends_its_grindstone_and_anvil_without_wearing() {
+    let sword = worn(ItemKind::Sword, 1, 5_000, FULL);
+    let carried = carrying(vec![sword.clone()]);
+    let town = RepairPlace {
+        town_forge: true,
+        ..RepairPlace::default()
+    };
+    let plan = plan_repair(&carried, &town, sword.id, &Skills::default()).unwrap();
+    assert_eq!(plan.tools, vec![RepairTool::Town(ItemKind::Grindstone)]);
+    let needs = Method::Peen.needs(&carried, &town);
+    assert_eq!(
+        needs[0],
+        Need {
+            tool: ToolNeed::Hammer,
+            found: None
+        }
+    );
+    assert_eq!(needs[1].found, Some(RepairTool::Town(ItemKind::Anvil)));
+}
+
+#[test]
+fn an_item_lying_in_reach_is_repaired_where_it_lies() {
+    let sword = worn(ItemKind::Sword, 1, 5_000, FULL);
+    let stone = Item::new(Id::for_test(2), ItemKind::Whetstone);
+    let mut carried = carrying(vec![stone]);
+    let mut lying = vec![sword.clone()];
+    let place = RepairPlace {
+        lying: &lying,
+        ..RepairPlace::default()
+    };
+    let plan = plan_repair(&carried, &place, sword.id, &Skills::default()).unwrap();
+    assert_eq!(plan.at, RepairAt::Lying);
+    assert_eq!(
+        choose_repair(&carried, &place, &Skills::default()),
+        Some(sword.id)
+    );
+    let listed = repairable(&carried, &place);
+    assert_eq!(listed.len(), 1);
+    assert!(!listed[0].worn);
+    let done = apply_repair(&plan, &mut carried, None, lying.first_mut(), &mut || {
+        Id::for_test(9)
+    })
+    .unwrap();
+    assert!(done.lying && !done.bench);
+    assert!(lying[0].condition.now > 5_000);
+}
+
+#[test]
+fn the_panel_lists_only_what_has_something_to_mend() {
+    let mut carried = carrying(vec![
+        worn(ItemKind::Sword, 1, 5_000, FULL),
+        worn(ItemKind::Knife, 2, 6_000, 6_000),
+        Item::new(Id::for_test(3), ItemKind::Fruit),
+    ]);
+    carried.worn.push(worn(ItemKind::Boots, 4, 100, FULL));
+    let listed = repairable(&carried, &RepairPlace::default());
+    let ids: Vec<(Id, bool)> = listed.iter().map(|one| (one.item.id, one.worn)).collect();
+    assert!(ids.contains(&(Id::for_test(1), false)));
+    assert!(ids.contains(&(Id::for_test(4), true)), "boots worn");
+    assert_eq!(
+        ids.len(),
+        2,
+        "the knife is at its ceiling, fruit doesn't wear"
+    );
+    assert_eq!(repair_seconds(Method::Clean, 5_000), CLEAN_SECONDS);
 }

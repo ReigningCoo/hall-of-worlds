@@ -140,3 +140,19 @@ fn a_forge_anvil_is_cleaned_for_nothing() {
     let tools = crate::sites::bench_tools(&mut test.world, bench.key, bench.craft);
     assert!(tools.tools()[0].condition.is_perfect());
 }
+
+#[test]
+fn a_sword_lying_in_reach_is_sharpened_where_it_lies() {
+    let mut test = at_work(None);
+    give(&mut test, worn(ItemKind::Sword, 70, 4_000));
+    give(&mut test, Item::new(Id::for_test(71), ItemKind::Whetstone));
+    test.send(&[ClientMessage::DropItem {
+        item: Id::for_test(70),
+    }]);
+    assert!(test.client.inventory.find(Id::for_test(70)).is_none());
+    test.send(&[repair(Some(Id::for_test(70)))]);
+    run(&mut test, REPAIR_TICKS, false);
+    assert_eq!(repaired(&received(&mut test)), Some(7_000));
+    let lying = crate::ground::lying_stack(&test.client, &mut test.world, Id::for_test(70));
+    assert_eq!(lying.expect("still lying").condition.now, 7_000);
+}
