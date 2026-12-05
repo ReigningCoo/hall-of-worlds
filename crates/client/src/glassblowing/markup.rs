@@ -23,7 +23,7 @@ pub(super) static GLASSBLOWING: Template = html!(
         <p id="where" class="faint" width="480"/>
         <canvas id="steps"/>
         <span id="mould_row" nowrap valign="middle" hidden>
-          <input id="mould" type="checkbox" switch label="Blown into a mould (no Jacks, a step plainer)"/>
+          <input id="mould" type="checkbox" label="Blown into a mould (no Jacks, a step plainer)"/>
         </span>
         <p id="needs" class="faint" width="480"/>
         <p id="beyond" width="480"/>

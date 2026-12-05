@@ -58,6 +58,8 @@ pub(super) fn product_name(item: &Item, grams: Option<u32>) -> String {
 
 /// "Chance 87.5%".
 pub(super) fn chance_words(chance: u32) -> String {
+    // Skill past certain shows as certain, never over 100%.
+    let chance = chance.min(CERTAIN);
     let whole = chance / (CERTAIN / 100);
     let tenths = chance % (CERTAIN / 100) / (CERTAIN / 1000);
     match tenths {
