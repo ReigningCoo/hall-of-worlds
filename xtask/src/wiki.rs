@@ -43,6 +43,7 @@ mod fungus_facts;
 mod fungus_page;
 mod fungus_pictures;
 mod fungus_table;
+mod glass_pottery_pictures;
 mod herb_page;
 mod herb_table;
 mod log_pictures;
