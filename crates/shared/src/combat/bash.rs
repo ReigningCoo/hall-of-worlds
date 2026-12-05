@@ -11,8 +11,8 @@ use crate::rng::Rng;
 use crate::vitals::Points;
 
 use super::{
-    Blow, Fighter, HeldShield, Hit, Placed, Swing, Weapon, attack_cost, quality_factor, roll_blow,
-    sector_of, skill_percent, wind_up,
+    Blow, Fighter, HeldShield, Hit, Placed, Swing, Weapon, WeaponWear, attack_cost, quality_factor,
+    roll_blow, sector_of, skill_percent, wind_up,
 };
 
 /// A bash with the lightest shield takes this much longer than a punch, per
@@ -50,8 +50,14 @@ impl Fighter<'_> {
     /// with the held shield's split. `None` with no shield held.
     fn bash_weapon(&self) -> Option<(Weapon, HeldShield)> {
         let shield = self.wielded.shield?;
+        // It strikes as hard as the shield is, and as well as it works.
         let weapon = Weapon {
             split: shield.bash,
+            wear: WeaponWear {
+                hardness: shield.hardness,
+                working: shield.working,
+                armour: 1000,
+            },
             ..Weapon::UNARMED
         };
         Some((weapon, shield))
@@ -82,25 +88,19 @@ impl Fighter<'_> {
     /// arm's reach as its split says. Nothing with no shield held.
     pub fn bash_harm(&self, defender: &Fighter, placed: Option<&Placed>, rng: &mut Rng) -> Hit {
         let Some((weapon, shield)) = self.bash_weapon() else {
-            return Hit {
-                harm: Points::ZERO,
-                struck: None,
-                natural: true,
-                hidden: false,
-                shield: None,
-            };
+            return Hit::NONE;
         };
         let block = defender.block(sector_of(placed), &weapon);
-        let harm = Blow {
+        let blow = Blow {
             weapon,
             strength: self.attributes.strength,
             luck: roll_blow(rng),
             hand: 1000,
             attack: self.attack_power(&weapon),
             defence: block.power * defender.guard.defence / 1000,
-        }
-        .harm();
-        let harm = u64::from(harm.0) * bash_harm_per_mille(&shield) / 1000;
+        };
+        let per_mille = bash_harm_per_mille(&shield);
+        let harm = u64::from(blow.harm().0) * per_mille / 1000;
         let skill = weapon.attack_skill(self.kind);
         let striker = (&weapon, skill, Striker::of_kind(self.kind));
         let landing = self.land(striker, harm, defender, placed, rng);
@@ -111,6 +111,7 @@ impl Fighter<'_> {
             natural: landing.natural,
             hidden: landing.hidden,
             shield: block.shield,
+            met: block.met(landing.met, blow.kept_off() * per_mille / 1000),
         }
     }
 }

@@ -8,6 +8,7 @@
 
 use shared::combat::{Fighter, Guard, ShotHit, Wielded, placed_block};
 use shared::creature::CreatureKind;
+use shared::durability::Striking;
 use shared::id::Id;
 use shared::item::Inventory;
 use shared::protocol::{Landed, ServerMessage};
@@ -54,6 +55,11 @@ pub(super) fn shot_player(
         fire,
         blocked,
     } = shooter.shot_harm(&shot.shot, &client.defender(tick), where_it_is, &mut rng);
+    // Their armour or shield wears by it (durability plan PR 3).
+    let by = Striking::shot(&shot.shot, hit.struck);
+    if client.inventory.wear_struck(&hit.met, by, None) {
+        client.send_inventory();
+    }
     if blocked {
         return blocked_by_shield(client, world, (shot, mob, kind, hit.shield), (false, tick));
     }

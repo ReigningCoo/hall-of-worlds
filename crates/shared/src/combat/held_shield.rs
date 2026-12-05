@@ -23,6 +23,12 @@ pub struct HeldShield {
     pub face_cm2: u32,
     /// How its bash strikes (`ShieldForm::bash_split`, shields plan PR 7).
     pub bash: Split,
+    /// Its main material's hardness (steel 100): what a blow on it, or its
+    /// bash, wears by (durability plan PR 3).
+    pub hardness: u16,
+    /// How well it works at its condition, per mille: its Defence, its
+    /// chance against shots and its bash times it, none broken.
+    pub working: u16,
 }
 
 impl HeldShield {
@@ -39,6 +45,8 @@ impl HeldShield {
             size: item.made.size,
             face_cm2: shield.face_cm2(),
             bash: shield.bash_split(),
+            hardness: crate::durability::hardness(shield.main),
+            working: item.condition.effectiveness() / 10,
         })
     }
 }

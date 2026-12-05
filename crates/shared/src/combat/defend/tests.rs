@@ -21,6 +21,8 @@ fn shield(family: Family, face_cm2: u32) -> HeldShield {
         size: Size::Medium,
         face_cm2,
         bash: crate::combat::Split::BLUNT,
+        hardness: 100,
+        working: 1000,
     }
 }
 

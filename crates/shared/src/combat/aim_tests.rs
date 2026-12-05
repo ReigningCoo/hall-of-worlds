@@ -90,6 +90,7 @@ fn sword() -> Weapon {
         natural: None,
         loudness: crate::noise::Loudness::Ordinary,
         hidden: None,
+        wear: WeaponWear::BARE,
     }
 }
 

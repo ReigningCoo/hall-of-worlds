@@ -163,15 +163,15 @@ impl Fighter<'_> {
             (true, Some(dual)) => off_hand_share(dual),
             _ => 1000,
         };
-        let harm = Blow {
+        let blow = Blow {
             weapon: swing.weapon,
             strength: self.attributes.strength,
             luck: roll_blow(rng),
             hand,
             attack: self.attack_power(&swing.weapon),
             defence: block.power * defender.guard.defence / 1000,
-        }
-        .harm();
+        };
+        let harm = blow.harm();
         let skill = swing.weapon.attack_skill(self.kind);
         let weapon = (&swing.weapon, skill, Striker::of_kind(self.kind));
         let landing = self.land(weapon, u64::from(harm.0), defender, placed, rng);
@@ -182,6 +182,7 @@ impl Fighter<'_> {
             natural: landing.natural,
             hidden: landing.hidden,
             shield: block.shield,
+            met: block.met(landing.met, blow.kept_off()),
         }
     }
 

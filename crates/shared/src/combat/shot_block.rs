@@ -12,7 +12,7 @@ use crate::hit_location::Sector;
 use crate::rng::Rng;
 use crate::shield::{Family, MOST_COVER, cover_of};
 
-use super::{Fighter, Shot, shield_share, skill_percent};
+use super::{Fighter, HeldShield, Shot, shield_share, skill_percent};
 
 /// How much more likely a shot seen coming is stopped, per mille.
 pub const SEEN_PER_MILLE: u64 = 1750;
@@ -49,6 +49,19 @@ impl Fighter<'_> {
         sector: Sector,
         seen: bool,
     ) -> (u32, Option<Family>) {
+        let (chance, shield) = self.shot_block_by(shot, shooter, sector, seen);
+        (chance, shield.map(|shield| shield.family))
+    }
+
+    /// As `shot_block_chance`, with the shield itself: worn, it stops fewer;
+    /// broken, none (durability plan PR 3).
+    fn shot_block_by(
+        &self,
+        shot: &Shot,
+        shooter: &Fighter,
+        sector: Sector,
+        seen: bool,
+    ) -> (u32, Option<HeldShield>) {
         let Some(frame) = Frame::of(self.kind) else {
             return (0, None);
         };
@@ -64,9 +77,10 @@ impl Fighter<'_> {
             let chance = block_chance(cover, share, (aimed, defence), seen);
             // A raised guard (Defend) stops more, a pierced one fewer.
             let guarded = u64::from(chance) * self.guard.defence / 1000;
+            let guarded = guarded * u64::from(shield.working) / 1000;
             let chance = guarded.min(u64::from(MOST_COVER)) as u32;
             if chance > best.0 {
-                best = (chance, Some(shield.family));
+                best = (chance, Some(shield));
             }
         }
         best
@@ -79,9 +93,9 @@ impl Fighter<'_> {
         shooter: &Fighter,
         (sector, seen): (Sector, bool),
         rng: &mut Rng,
-    ) -> Option<Family> {
-        let (chance, family) = self.shot_block_chance(shot, shooter, sector, seen);
+    ) -> Option<HeldShield> {
+        let (chance, shield) = self.shot_block_by(shot, shooter, sector, seen);
         let stops = chance > 0 && rng.range_u64(0, 1000) < u64::from(chance);
-        family.filter(|_| stops)
+        shield.filter(|_| stops)
     }
 }

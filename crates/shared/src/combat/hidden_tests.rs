@@ -44,6 +44,8 @@ fn padding() -> Armour {
         layer: Layer::Outer,
         reduction: Reduction::new(300, 200, 600),
         cover: 1000,
+        item: None,
+        hardness: 100,
     }
 }
 

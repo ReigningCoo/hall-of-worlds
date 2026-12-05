@@ -164,6 +164,8 @@ fn a_blow_missing_the_cover_goes_through() {
         layer: Layer::Outer,
         reduction: Reduction::new(500, 500, 500),
         cover,
+        item: None,
+        hardness: 100,
     };
     let mut rng = Seed::new(9).rng();
     let missed = through(&[guard(0)], DamageType::Cut, 1000, &mut rng);

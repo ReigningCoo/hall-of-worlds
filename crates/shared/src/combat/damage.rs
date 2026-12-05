@@ -73,6 +73,8 @@ pub fn blow(weapon: &Weapon, strength: u16, luck: u64) -> u64 {
     } else {
         harm = harm * weapon.natural_harm() / 1000;
     }
+    // Worn, it works less well; broken, not at all (durability plan PR 3).
+    harm = harm * u64::from(weapon.wear.working) / 1000;
     harm * luck / 1000
 }
 
@@ -107,5 +109,12 @@ impl Blow {
         let harm = blow(&self.weapon, self.strength, self.luck) * self.hand / 1000;
         let harm = past_defence(harm, self.attack, self.defence);
         Points(harm.min(u64::from(u32::MAX)) as u32)
+    }
+
+    /// What the defender's Defence kept off it, in thousandths of Health: what
+    /// a shield that counted takes (durability plan PR 3).
+    pub fn kept_off(&self) -> u64 {
+        let harm = blow(&self.weapon, self.strength, self.luck) * self.hand / 1000;
+        harm - past_defence(harm, self.attack, self.defence)
     }
 }

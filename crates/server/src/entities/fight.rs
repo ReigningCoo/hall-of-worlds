@@ -269,6 +269,7 @@ pub(crate) fn hit_mob(
     let mob_hit = harm_mob(world, (place, here_index), mob, harm, harmer, tick)?;
     Some(MobHit {
         natural: hit.natural,
+        met: hit.met,
         ..mob_hit
     })
 }

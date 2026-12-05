@@ -12,7 +12,7 @@ use crate::body::Side;
 use crate::hit_location::Sector;
 use crate::shield::{Family, SLUNG_FRONT_LOSS, SLUNG_SHARE, by_cover};
 
-use super::{Fighter, Placed, Weapon, power};
+use super::{Fighter, HeldShield, Met, Placed, Weapon, power};
 
 /// A shield's Defence counts this much, per mille, from the weapon side
 /// (bucklers in full).
@@ -32,6 +32,23 @@ pub const SHIELD_SIDE: Side = Side::Left;
 pub struct Block {
     pub power: u64,
     pub shield: Option<Family>,
+    /// That shield, for what it met (durability plan PR 3).
+    pub held: Option<HeldShield>,
+}
+
+impl Block {
+    /// What a blow it defended met of the shield: which, how hard, and what it
+    /// kept off (`kept`), on top of what the blow `met` where it landed.
+    pub fn met(&self, met: Met, kept: u64) -> Met {
+        match self.held {
+            Some(shield) => Met {
+                shield: Some(shield.id),
+                blocked: kept,
+                ..met.meeting(shield.hardness)
+            },
+            None => met,
+        }
+    }
 }
 
 /// Where a blow comes from: in front when nobody knows where anyone stands.
@@ -70,6 +87,7 @@ impl Fighter<'_> {
         let mut best = Block {
             power: weapon,
             shield: None,
+            held: None,
         };
         for (shield, mut share) in held.into_iter().chain(slung) {
             if by.rounds_shields() {
@@ -77,11 +95,13 @@ impl Fighter<'_> {
             }
             let leaf = shield.family.skill();
             let full = power(self.attributes, leans(leaf), self.total(leaf));
-            let power = full * share / 1000 * loss / 1000;
-            if share > 0 && power >= best.power {
+            // Worn, a shield defends less; broken, not at all.
+            let power = full * share / 1000 * loss / 1000 * u64::from(shield.working) / 1000;
+            if share > 0 && shield.working > 0 && power >= best.power {
                 best = Block {
                     power,
                     shield: Some(shield.family),
+                    held: Some(shield),
                 };
             }
         }

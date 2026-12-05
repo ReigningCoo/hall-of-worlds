@@ -196,6 +196,7 @@ fn from_behind_a_slung_shield_defends_at_half_and_less_elsewhere() {
         split: Split::new(0, 1000, 0),
         skill: SkillId::find("combat/ranged/bow/longbow"),
         fire: 0,
+        hardness: 100,
     };
     let chance = |sector| slung.shot_block_chance(&shot, &bare, sector, false);
     assert_eq!(chance(Sector::Rear).1, Some(Family::Kite));

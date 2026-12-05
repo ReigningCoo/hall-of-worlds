@@ -21,6 +21,8 @@ fn shield(family: Family) -> HeldShield {
         size: Size::Medium,
         face_cm2: 4500,
         bash: crate::combat::Split::BLUNT,
+        hardness: 100,
+        working: 1000,
     }
 }
 
@@ -83,7 +85,8 @@ fn a_shield_blocks_in_front_and_on_its_side_half_on_the_other_none_behind() {
         rear,
         Block {
             power: weapon,
-            shield: None
+            shield: None,
+            held: None,
         }
     );
     // Without a shield, the same from everywhere.

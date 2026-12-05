@@ -31,6 +31,9 @@ pub(crate) struct MobHit {
     /// Whether the blow was within the striker's natural zone
     /// (`combat::Hit::natural`): set by `hit_mob`, true for anything else.
     pub natural: bool,
+    /// What the blow met, for wearing the striker's things (durability plan
+    /// PR 3): set by `hit_mob`, flesh for anything else.
+    pub met: shared::combat::Met,
 }
 
 /// Who harmed a mob, a player or another mob: who, where they stand, and what
@@ -124,5 +127,6 @@ pub(crate) fn harm_mob(
         kind,
         struck: by.struck,
         natural: true,
+        met: shared::combat::Met::FLESH,
     })
 }

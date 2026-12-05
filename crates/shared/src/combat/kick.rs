@@ -78,7 +78,8 @@ impl Fighter<'_> {
         };
         let block = defender.block(sector_of(placed), &self.foot());
         let defence = block.power * defender.guard.defence / 1000;
-        let harm = self.kick_blow(defence, rng).harm();
+        let blow = self.kick_blow(defence, rng);
+        let harm = blow.harm();
         let striker = Striker::kick(self.kind).or_else(|| Striker::of_kind(self.kind));
         let foot = (&self.foot(), kick_skill(), striker);
         let landing = self.land(foot, u64::from(harm.0), defender, placed, rng);
@@ -90,6 +91,7 @@ impl Fighter<'_> {
             natural: landing.natural,
             hidden: landing.hidden,
             shield: block.shield,
+            met: block.met(landing.met, blow.kept_off() * share / 1000),
         }
     }
 

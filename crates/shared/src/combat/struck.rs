@@ -42,4 +42,19 @@ pub struct Hit {
     /// The family of the defender's shield, held or slung, when it was what
     /// defended against it (`Fighter::block`): its Defence leaf practises.
     pub shield: Option<crate::shield::Family>,
+    /// What it met that can wear (durability plan PR 3): armour, the shield
+    /// that kept some off, and the hardest of them.
+    pub met: super::Met,
+}
+
+impl Hit {
+    /// No harm and nothing struck: what a blow with nothing to make it does.
+    pub const NONE: Self = Self {
+        harm: Points::ZERO,
+        struck: None,
+        natural: true,
+        hidden: false,
+        shield: None,
+        met: super::Met::FLESH,
+    };
 }

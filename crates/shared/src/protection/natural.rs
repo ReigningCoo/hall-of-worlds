@@ -33,5 +33,7 @@ pub fn natural_guard(kind: CreatureKind, part: &HitPart) -> Option<Guard> {
         layer: Layer::Skin,
         reduction: coat_reduction(armour.coat),
         cover: armour.cover,
+        item: None,
+        hardness: crate::durability::SOFT,
     })
 }

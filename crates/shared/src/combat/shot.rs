@@ -8,10 +8,10 @@
 //! it (shields plan PR 4, `shot_block.rs`): then it does no harm at all.
 
 use super::aim::{aim, best_type, choose_place, choose_type};
-use super::{Fighter, Hit, Split, Struck, roll_blow, skill_percent};
+use super::{Fighter, Hit, Met, Split, Struck, roll_blow, skill_percent};
 use crate::facing::Heading;
 use crate::hit_location::{Reached, Sector, hit_parts, size_shares};
-use crate::protection::{guards_on, natural_guard, through};
+use crate::protection::{guards_on, natural_guard, through_met};
 use crate::rng::Rng;
 use crate::skill::SkillId;
 use crate::spot::Spot;
@@ -25,6 +25,9 @@ pub struct Shot {
     pub split: Split,
     pub skill: Option<SkillId>,
     pub fire: u64,
+    /// How hard its head is (steel 100): what it wears armour and shields by
+    /// (durability plan PR 3).
+    pub hardness: u16,
 }
 
 /// A shot that landed: as a blow's `Hit`, whether armour took something off
@@ -44,11 +47,8 @@ impl ShotHit {
     pub fn stopped(family: crate::shield::Family) -> Self {
         Self {
             hit: Hit {
-                harm: Points(0),
-                struck: None,
-                natural: true,
-                hidden: false,
                 shield: Some(family),
+                ..Hit::NONE
             },
             armour: false,
             fire: Points(0),
@@ -69,8 +69,14 @@ impl Fighter<'_> {
         rng: &mut Rng,
     ) -> ShotHit {
         let sector = Sector::of(heading, at, from);
-        if let Some(family) = defender.blocks_shot(shot, self, (sector, seen), rng) {
-            return ShotHit::stopped(family);
+        if let Some(shield) = defender.blocks_shot(shot, self, (sector, seen), rng) {
+            let mut stopped = ShotHit::stopped(shield.family);
+            stopped.hit.met = Met {
+                shield: Some(shield.id),
+                blocked: shot.harm,
+                ..Met::FLESH.meeting(shield.hardness)
+            };
+            return stopped;
         }
         let harm = shot.harm * roll_blow(rng) / 1000;
         let parts = hit_parts(defender.kind);
@@ -91,8 +97,8 @@ impl Fighter<'_> {
                 })
                 .collect();
         }
-        let (harm, struck, armour) = if reached.is_empty() {
-            (harm, None, false)
+        let (harm, struck, (armour, met)) = if reached.is_empty() {
+            (harm, None, (false, Met::FLESH))
         } else {
             self.land_shot(shot, &reached, harm, defender, rng)
         };
@@ -104,6 +110,7 @@ impl Fighter<'_> {
                 natural: true,
                 hidden: false,
                 shield: None,
+                met,
             },
             armour,
             fire: Points(shot.fire.min(u64::from(u32::MAX)) as u32),
@@ -120,7 +127,7 @@ impl Fighter<'_> {
         harm: u64,
         defender: &Fighter,
         rng: &mut Rng,
-    ) -> (u64, Option<Struck>, bool) {
+    ) -> (u64, Option<Struck>, (bool, Met)) {
         let guards: Vec<_> = (reached.iter())
             .map(|r| {
                 let mut guards = guards_on(defender.worn, &r.part, defender.attributes);
@@ -137,12 +144,12 @@ impl Fighter<'_> {
         let damage = choose_type(&shot.split, best[at].0, aim, rng);
         let part = reached[at].part;
         let harm = harm * u64::from(part.damage()) / 1000;
-        let left = through(&guards[at], damage, harm, rng);
+        let (left, met) = through_met(&guards[at], damage, harm, rng);
         let struck = Struck {
             part: part.kind,
             side: part.side,
             damage,
         };
-        (left, Some(struck), left < harm)
+        (left, Some(struck), (left < harm, met))
     }
 }
