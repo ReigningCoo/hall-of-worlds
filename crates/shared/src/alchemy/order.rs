@@ -149,9 +149,9 @@ impl Inventory {
         for step in &order.steps {
             let apparatus = step.apparatus();
             if let Some(kind) = apparatus.item() {
-                if bench.is_some_and(|bench| bench.has(kind)) {
+                if bench.is_some_and(|bench| bench.has_usable(|it| it.kind == kind)) {
                     at_bench = true;
-                } else if self.count_of(kind) == 0 {
+                } else if self.best_carried_tool(|it| it.kind == kind).is_none() {
                     return Err(OrderRefused::Apparatus(apparatus));
                 }
             }

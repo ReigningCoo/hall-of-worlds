@@ -118,6 +118,14 @@ pub fn handling_cost(grams: u32) -> u32 {
     (grams as u64 * step).div_ceil(GRAMS_PER_STEP) as u32
 }
 
+/// What putting something into a bag or taking it out costs besides its
+/// handling (durability plan PR 4, Claude's first guess): a quarter of a
+/// second at `percent` 100, longer as the bag wears (`durability`'s
+/// `bag_percent`, up to 400).
+pub fn bag_cost(percent: u32) -> u32 {
+    SECOND / 4 * percent / 100
+}
+
 /// How much energy something has, and the tick that was correct at.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Energy {

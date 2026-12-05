@@ -21,6 +21,7 @@ use shared::skill::SkillId;
 
 use super::Client;
 use super::action::Action;
+use super::bench::{faced_bench, wear_tool};
 use super::give::practise;
 use crate::ServerWorld;
 use crate::combat::{Act, Pending};
@@ -153,6 +154,8 @@ pub(super) fn land_jewellery(client: &mut Client, world: &mut ServerWorld) -> bo
     };
     for step in &checked.steps {
         practise(client, step.tool.sub_skill(), JEWEL_PRACTICE, tick);
+        let (bench, tool) = (faced_bench(client, order.bench), step.tool.item());
+        wear_tool(client, world, bench, |item| tool == Some(item.kind));
     }
     order.count -= 1;
     let left = order.count;

@@ -33,7 +33,7 @@ fn doing_something_starts_it_again() {
 #[test]
 fn counted_in_pieces_or_at_once_the_same() {
     let mut pieces = Activity::joined(0, 0);
-    let mut once = pieces;
+    let mut once = pieces.clone();
     for tick in (0..=ACTIVE_FOR * 2).step_by(7) {
         pieces.count(tick);
     }

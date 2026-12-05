@@ -145,10 +145,9 @@ impl Inventory {
         }
         let serves = |kind: &ItemKind| Tool::of_item(*kind) == Some(tool);
         kitchen.tools.iter().any(serves)
-            || TOOL_ITEMS
-                .iter()
-                .filter(|kind| serves(kind))
-                .any(|kind| self.count_of(*kind) > 0)
+            || self
+                .best_carried_tool(|item| TOOL_ITEMS.contains(&item.kind) && serves(&item.kind))
+                .is_some()
     }
 
     /// One input as a portion, noting what it takes of its stack.

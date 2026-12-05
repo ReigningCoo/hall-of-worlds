@@ -24,8 +24,11 @@ impl HeldAxe {
         let Some(ItemForm::Blade(blade)) = &item.form else {
             return None;
         };
+        // A worn axe works a step worse, a broken one not at all
+        // (`durability`'s `tool_quality`).
+        let quality = item.tool_quality()?;
         (blade.family == Family::Axe && blade.hands == Hands::One).then(|| Self {
-            quality: item.quality.unwrap_or_default(),
+            quality,
             hatchet: blade.name() == HATCHET,
         })
     }
@@ -35,11 +38,17 @@ impl Inventory {
     /// The one-handed axe held, if any: of two, a hatchet first, then the
     /// better.
     pub fn held_axe(&self) -> Option<HeldAxe> {
+        self.held_axe_item().and_then(HeldAxe::of)
+    }
+
+    /// The item `held_axe` is, to wear it (durability plan PR 4).
+    pub fn held_axe_item(&self) -> Option<&Item> {
         let held = |item: &&Item| {
             (item.kind.def().wear).is_some_and(|wear| wear.locations.contains(&Location::Held))
         };
         (self.worn.iter().filter(held))
-            .filter_map(HeldAxe::of)
-            .max_by_key(|axe| (axe.hatchet, axe.quality))
+            .filter_map(|item| HeldAxe::of(item).map(|axe| (axe, item)))
+            .max_by_key(|(axe, _)| (axe.hatchet, axe.quality))
+            .map(|(_, item)| item)
     }
 }

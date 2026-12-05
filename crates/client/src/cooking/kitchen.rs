@@ -128,7 +128,12 @@ impl KitchenHere<'_, '_> {
             let lit = self.benches.1.contains(&cell);
             now.heat = if lit { Heat::Hearth } else { Heat::Cold };
             now.oven = lit;
-            now.tools = tools.tools().iter().map(|tool| tool.kind).collect();
+            now.tools = (tools
+                .tools()
+                .iter()
+                .filter(|tool| !tool.condition.is_broken()))
+            .map(|tool| tool.kind)
+            .collect();
             let quality = |tool: &Item| tool.quality.unwrap_or(Quality::Common);
             now.qualities = tools.tools().iter().map(|t| (t.kind, quality(t))).collect();
             now.storage = tools.storage().to_vec();

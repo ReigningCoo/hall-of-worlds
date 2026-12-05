@@ -11,6 +11,7 @@ use super::{begin, fizzled, landed, pottery_land, rolls};
 use crate::ServerWorld;
 use crate::combat::Act;
 use crate::connections::Client;
+use crate::connections::bench::{faced_bench, wear_tool};
 use crate::connections::give::practise;
 
 /// The workshop and one run of the kept order checked, or `None` if it
@@ -68,6 +69,8 @@ pub(in crate::connections) fn land_pottery(client: &mut Client, world: &mut Serv
     };
     for tool in checked.parts().tools() {
         practise(client, tool.sub_skill(), POTTERY_PRACTICE, tick);
+        let (bench, kind) = (faced_bench(client, order.bench), tool.item());
+        wear_tool(client, world, bench, |item| kind == Some(item.kind));
     }
     order.count -= 1;
     let left = order.count;

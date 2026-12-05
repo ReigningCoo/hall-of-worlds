@@ -58,6 +58,11 @@ impl BenchTools {
         &self.tools
     }
 
+    /// Its tools, to wear them (`durability`'s `wear_tool`).
+    pub(crate) fn tools_mut(&mut self) -> &mut [Item] {
+        &mut self.tools
+    }
+
     /// What lies in its storage space, in the order put.
     pub fn storage(&self) -> &[Item] {
         &self.storage

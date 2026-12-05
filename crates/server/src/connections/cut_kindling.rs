@@ -87,6 +87,7 @@ pub(super) fn land_cut(client: &mut Client, world: &mut ServerWorld, log: LogAt)
     if matches!(log, LogAt::Ground(_)) {
         client.ground_told.again = true;
     }
+    client.inventory.wear_held_axe();
     let count = kindling_from(&form);
     let made = Some(world.made_now());
     give_or_drop(

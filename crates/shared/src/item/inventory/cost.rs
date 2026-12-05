@@ -30,8 +30,9 @@ impl Inventory {
     }
 
     /// What moving this carried item to this grid costs: nothing within a grid,
-    /// and a held weapon put back into a holder hung at the belt quickly
-    /// (`drawing_cost`).
+    /// a held weapon put back into a holder hung at the belt quickly
+    /// (`drawing_cost`), and a bag's own time in or out of one
+    /// (`bag_move_cost`).
     pub fn move_cost(&self, id: Id, to: Holder) -> u32 {
         let Some(item) = self.find(id) else {
             return 0;
@@ -44,7 +45,8 @@ impl Inventory {
         } else if self.placed(id).is_some_and(|(from, _)| from == to) {
             0
         } else {
-            handling_cost(item.total_weight())
+            // In or out of a bag, slower as it wears (`durability`).
+            handling_cost(item.total_weight()) + self.bag_move_cost(id, to)
         }
     }
 

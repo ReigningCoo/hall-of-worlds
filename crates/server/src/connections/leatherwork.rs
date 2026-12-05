@@ -16,13 +16,14 @@
 use bevy::prelude::*;
 use shared::ability::Ability;
 use shared::alchemy::CERTAIN;
-use shared::leatherwork::{LEATHER_PRACTICE, LeatherChecked, LeatherworkOrder, run_ticks};
+use shared::leatherwork::{LEATHER_PRACTICE, LeatherChecked, LeatherworkOrder, Tool, run_ticks};
 use shared::protocol::{Landed, ServerMessage};
 use shared::rng::Seed;
 use shared::tanning::{TAN_PRACTICE, TANNING};
 
 use super::Client;
 use super::action::Action;
+use super::bench::{faced_bench, wear_tool};
 use super::give::practise;
 use crate::ServerWorld;
 use crate::combat::{Act, Pending};
@@ -141,6 +142,11 @@ pub(super) fn land_leatherwork(client: &mut Client, world: &mut ServerWorld) -> 
             };
             for step in &checked.steps {
                 practise(client, step.tool.sub_skill(), LEATHER_PRACTICE, tick);
+                let bench = faced_bench(client, order.bench);
+                let tool = step.tool;
+                wear_tool(client, world, bench, |item| {
+                    Tool::of_item(item) == Some(tool)
+                });
             }
             made
         }

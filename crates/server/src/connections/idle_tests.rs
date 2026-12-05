@@ -31,7 +31,11 @@ fn the_idle_are_sent_away() {
     let mut test = joined();
     assert!(waits(&mut test, IDLE_TICKS - 1));
     assert!(!waits(&mut test, 1));
-    let told = test.end.receive().unwrap();
+    // Worn clothes may have been told of first (durability plan PR 4).
+    let mut told = test.end.receive().unwrap();
+    while matches!(told, Some(ServerMessage::Inventory(_))) {
+        told = test.end.receive().unwrap();
+    }
     assert!(matches!(told, Some(ServerMessage::Refused(reason)) if reason.contains("idle")));
 }
 

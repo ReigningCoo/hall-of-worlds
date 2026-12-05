@@ -10,6 +10,7 @@ mod hold;
 mod hollow;
 mod panels;
 mod quest_drop;
+mod rummage_bar;
 
 use bevy::prelude::*;
 use panels::OpenGrids;
@@ -68,7 +69,9 @@ impl Plugin for InventoryPlugin {
             .init_resource::<strength_room::StrengthRoom>()
             .init_resource::<quest_drop::QuestDrop>()
             .init_resource::<dressing_bar::DressingWait>()
+            .init_resource::<rummage_bar::RummageWait>()
             .add_message::<crate::common::Dressing>()
+            .add_message::<crate::common::Rummaging>()
             .add_message::<crate::common::ProgressAsk>()
             .add_message::<TookItem>()
             .add_message::<OpenCharacter>()
@@ -149,6 +152,7 @@ impl Plugin for InventoryPlugin {
         );
         app.add_systems(Update, early_pictures::ask_early);
         app.add_systems(PostUpdate, dressing_bar::take_dressing);
+        app.add_systems(PostUpdate, rummage_bar::take_rummaging);
         app.add_systems(Update, (eat_kind, drink_potion).before(panels::show_grids));
         app.add_systems(
             Update,

@@ -135,8 +135,7 @@ pub(super) fn act(client: &mut Client, world: &mut ServerWorld) -> bool {
                 let step = client.stumbled_step(number, step);
                 let taken = step_taken(client, world, step);
                 client.moved_from(from, map);
-                client.walked(from, tick);
-                taken
+                client.walked_on(from, map, tick, taken)
             }
             Action::Move { number, to } => {
                 client.last_step = Some(number);
@@ -147,8 +146,7 @@ pub(super) fn act(client: &mut Client, world: &mut ServerWorld) -> bool {
                     None => (true, 0),
                 };
                 client.moved_from(from, map);
-                client.walked(from, tick);
-                taken
+                client.walked_on(from, map, tick, taken)
             }
             Action::Teleport { number, to } => {
                 client.last_step = Some(number);

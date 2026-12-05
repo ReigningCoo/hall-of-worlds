@@ -95,7 +95,12 @@ pub(super) fn kitchen_here(
         let lit = tools.is_lit(now);
         here.heat = if lit { Heat::Hearth } else { Heat::Cold };
         here.oven = lit;
-        here.tools = tools.tools().iter().map(|tool| tool.kind).collect();
+        here.tools = (tools
+            .tools()
+            .iter()
+            .filter(|tool| !tool.condition.is_broken()))
+        .map(|tool| tool.kind)
+        .collect();
         here.storage = tools.storage().to_vec();
         here.bench = Some((bench.key, bench.craft));
         return Ok(here);

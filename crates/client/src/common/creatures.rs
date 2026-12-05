@@ -101,6 +101,12 @@ pub struct SpentEnergy(pub u32);
 #[derive(Message, Clone, Copy, Debug)]
 pub struct Dressing(pub u32);
 
+/// Moving something in or out of a bag took this much of the energy in
+/// `SpentEnergy` (durability plan PR 4: longer as worn bags wear), which
+/// `inventory` shows as a progress bar while it is a second or more.
+#[derive(Message, Clone, Copy, Debug)]
+pub struct Rummaging(pub u32);
+
 /// A hostile action involving the player: they were hit, they hit an enemy,
 /// or an enemy turned on them or began an attack at them (`target` notices
 /// these in what the server tells; `music` answers with combat music).

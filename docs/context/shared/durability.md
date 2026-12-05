@@ -1,6 +1,6 @@
 # shared: durability
 
-How good an item is now compared with perfect (durability plan, `docs/context/durability.md`): a `Condition` with a ceiling on every item, the rules for how each kind wears and decays, the effectiveness curve, hardness and toughness. PR 1 of 7 is the core; PR 2 is decay (its clock, preserving, spoiling, salting, and what it does to food and materials); wear (PRs 3 and 4) and repair (PR 5) build on these.
+How good an item is now compared with perfect (durability plan, `docs/context/durability.md`): a `Condition` with a ceiling on every item, the rules for how each kind wears and decays, the effectiveness curve, hardness and toughness. PR 1 of 7 is the core; PR 2 is decay (its clock, preserving, spoiling, salting, and what it does to food and materials); PR 3 combat wear; PR 4 other wear (tools by use, footwear by the ground, clothes and bags by playtime, worn bags slowing moves); repair (PR 5) builds on these.
 
 ## Files
 
@@ -19,24 +19,32 @@ How good an item is now compared with perfect (durability plan, `docs/context/du
 - `durability/shield_wear.rs` (PR 3): `shield_wear` (`SHIELD_WEAR_PER_HEALTH` 0.1% a Health kept off), `construction_wear` (cuts split planks, stabs pierce wicker and hide, blunt dents sheet and metal; rattan and hide don't split), `rim_wear` (a metal rim most).
 - `durability/worn_down.rs` (PR 3): `Item::wear_down` (now only, to 0 broken), `Inventory::wear_down(id, amount)`, `Item::as_loot(rng)` (a mob's own gear dropped at `LOOT_LEAST` 90% to 100%, never better than it was, the ceiling whole).
 - `durability/combat_wear.rs` (PR 3): `Striking { hardness, bite, damage }` (`blow(weapon, struck)`, `shot(shot, struck)`), `Inventory::wear_striker` (a weapon, a bashing shield or kicking boots, by `Met::hardest`), `wear_struck` (each worn piece by what it took off, the shield by what it kept off, else the parrying main-hand weapon as a blow on it), `kicking_with` (the footwear worn).
+- `durability/tool_wear.rs` (PR 4): `TOOL_WEAR` (0.1% a step at Common), `Item::tool_quality` (own quality a step worse below 75%, 50% and 25% effectiveness; `None` broken), `Item::tool_wear` (÷ toughness), `best_tool(items, is)` (the highest usable; every craft's tool lookup uses `tool_quality`, and the server wears the same one), `Inventory::{best_carried_tool, wear_carried_tool, wear_held_axe}`, `BenchTools::{has_usable, wear_tool}`. Alchemy's apparatus and Cooking's tools only refuse a broken one. Tests for PR 4 in `durability/other_wear_tests.rs`.
+- `durability/walk_wear.rs` (PR 4): `Ground` (`Soft` 0.2×, `Bare` 1×, `Road` 1.5×, `Rough` 2.5×, `Wet` 1× or leather 1.5×; `Ground::of(cell, rough)`), `FOOTWEAR_WEAR` (thousandths of a hundredth a cell of bare ground on Common leather), `WORLD_MAP_CELLS` (16), `footwear_wear(item, ground)` (× leather's hardness ÷ its own, ÷ toughness), `Inventory::walk_wear`.
+- `durability/time_wear.rs` (PR 4): `TIME_WEAR` (thousandths a second at Common: about 200 h), `time_wear(item, worn, secs)` (clothes while worn, bags worn or carried), `Inventory::wear_with_time`.
+- `durability/owed.rs` (PR 4): `WearOwed` (thousandths of a hundredth owed per item until whole; the server's, not saved), `Worn { changed, seen }` (`seen`: a tenth of a percent changed, or it broke).
+- `durability/bag_wear.rs` (PR 4): `MOST_SLOWED` (400%), `slowed_percent(effectiveness)`, `Inventory::bag_percent(bag)` (worn bags at their average effectiveness, a loose one its own), `bag_move_cost(id, to)` (`energy::bag_cost` for each bag left or entered; nothing within a grid), added to `Inventory::move_cost`.
 - `durability/rules.rs`: `Rules { wear, decay }`, `WearRule { wears, hardness, toughness }`, `rules(item)`: by kind, main material (`value::main_material`) and quality (decay's seconds × toughness ÷ 100).
 
 ## Public API
 
 - `Item::condition` (`shared::item`), `Condition`, `FULL`, `effectiveness`, `rules`, `Rules`, `WearRule`, `DecayRule`, `Spoils`, `Wears`, `wears`, `decay_rule`, `hardness`, `toughness`, `SOFT`.
+- PR 4: `TOOL_WEAR`, `best_tool`, `Item::{tool_quality, tool_wear}`, `Inventory::{best_carried_tool, wear_carried_tool, wear_held_axe, walk_wear, wear_with_time, bag_percent, bag_move_cost}`, `BenchTools::{has_usable, wear_tool}`, `Ground`, `FOOTWEAR_WEAR`, `WORLD_MAP_CELLS`, `footwear_wear`, `TIME_WEAR`, `time_wear`, `WearOwed`, `Worn`, `MOST_SLOWED`, `slowed_percent`.
 - PR 3: `met_wear`, `blow_wear`, `armour_wear`, `shield_wear`, `construction_wear`, `rim_wear`, `BLOW_WEAR`, `ARMOUR_WEAR_PER_HEALTH`, `SHIELD_WEAR_PER_HEALTH`, `LOOT_LEAST`, `Striking`, `Item::{wear_down, as_loot}`, `Inventory::{wear_down, wear_striker, wear_struck, kicking_with}`.
 - PR 2: `Item::decay`, `Decay`, `Decayed`, `Life`, `lifetime`, `maturing`, `PRESERVED_TIMES`, `is_hide`, `saltable`, `SpoiledForm`, `spoil`, `Item::spoiled`, `material_steps`, `as_material`, `Item::material_quality`, `freshened`, `freshen`, `salt_needed`, `SaltRefused`, `Inventory::{decay, check_salt, salt}`.
 
 ## Depends on
 
-- `shared::item`, `material`, `value` (`main_material`), PR 3: `combat` (`Met`, `DamageType`, `Weapon`, `Shot`, `Struck`), `shield` (`ShieldForm`, `Construction`, `Rim`), `butchery` (`Piece`), `livestock` (`HIDE_ROTS_AFTER_SECONDS`), `potion`; PR 2: `food` (`warmth_percent`, `CARRIED_CELSIUS`, `Curve`, `Rest`, `SALTED_PERCENT`), `alchemy` (`SALT_GRAMS`), `bonus` (`Effect`, `Source`).
+- `shared::item`, `material`, `value` (`main_material`), PR 3: `combat` (`Met`, `DamageType`, `Weapon`, `Shot`, `Struck`), `shield` (`ShieldForm`, `Construction`, `Rim`), `butchery` (`Piece`), `livestock` (`HIDE_ROTS_AFTER_SECONDS`), `potion`; PR 2: `food` (`warmth_percent`, `CARRIED_CELSIUS`, `Curve`, `Rest`, `SALTED_PERCENT`), `alchemy` (`SALT_GRAMS`), `bonus` (`Effect`, `Source`); PR 4: `crafting_bench` (`BenchTools`), `dungeon` (`Cell`), `energy` (`bag_cost`), `woodcutting` (`held_axe_item`).
 
 ## Used by
 
+- PR 4: every craft's tool lookup (`woodwork`, `smithing`, `leatherwork`, `tailoring`, `jewellery`, `glassblowing`, `pottery`, `alchemy`, `cooking`), `woodcutting` (`HeldAxe::of`), `requirement` (footwear's and clothes' bonuses), `item` (`move_cost`), the server (`connections/bench/tool_wear.rs`, `playtime/walk_wear.rs`, `playtime.rs`), client `inventory` (`rummage_bar.rs`).
 - `shared::item` (stacks: counted kinds and stock join at the average, compared without it; single items with different conditions don't stack), `shared::value` (× condition), client `item_popup` (the condition line), `widgets` (the grids' bar and crack), `common` (`condition_colour`), the server's debug API (`server.condition`). PR 2: `craft`, `cooking`, `brewing`, `tanning` (`material_quality`, `rotten`), the server (`playtime.rs`, `ground/`, benches' storage, eating and drinking, `connections/answer_items/salt.rs`), client `inventory` (`Target::Salt`), `item_art` (`spoiled.rs`), `item_popup` (freshness).
 
 ## Notes
 
+- Other wear (PR 4): the bases (`TOOL_WEAR`, `FOOTWEAR_WEAR`, `TIME_WEAR`, `energy::bag_cost`) are first guesses. Warmth from clothes doesn't exist yet, so only their bonuses go by effectiveness (`requirement::effective_bonuses`). Moves into the belt's tied bags (which add to the own grid) and from the ground into a bag don't pay a bag's time.
 - Combat wear (PR 3) is for players' things only: mobs have no inventory to wear. Effects: `combat` (weapons' blows, shields' Defence and chance against shots), `protection` (armour's reduction). Wear amounts are first guesses; leather (30) and wood (25) wear about 11 and 16 times steel by the owner's formula.
 
 - Owner's decisions: wear lowers only `now` and is repairable to the ceiling; decay lowers both and is never undone; at 0% a wearable item is broken but repairable; improving clocks (ageing, seasoning, resting) are separate and shown apart; nothing decays while still maturing (PR 2).

@@ -31,6 +31,7 @@ use shared::rng::Seed;
 use super::Client;
 use super::action::Action;
 use super::alchemy_bench::order_bench;
+use super::bench::{faced_bench, wear_tool};
 use super::fungus_harm::{fungi_in_order, handle_fungus};
 use super::give::{give, practise};
 use crate::ServerWorld;
@@ -153,6 +154,8 @@ pub(super) fn land_alchemy(client: &mut Client, world: &mut ServerWorld) -> bool
     };
     for apparatus in &planned.practised {
         practise(client, apparatus.sub_skill(), STEP_PRACTICE, tick);
+        let (bench, kind) = (faced_bench(client, order.bench), apparatus.item());
+        wear_tool(client, world, bench, |item| kind == Some(item.kind));
     }
     let handled = HERB_PRACTICE * checked.herbs.len() as u32;
     practise(client, HERBALISM, handled, tick);
