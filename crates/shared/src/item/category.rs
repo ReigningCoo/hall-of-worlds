@@ -163,6 +163,7 @@ impl ItemKind {
             | Self::Sulphur
             | Self::Mercury
             | Self::AnimalPart
+            | Self::Spoiled
             | Self::Buckle
             | Self::Rivets
             | Self::WeaponHead

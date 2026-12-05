@@ -92,6 +92,7 @@ pub(super) fn parts_of(
             super::solids::mercury_parts(meshes, materials)
         }
         Look::Solid(shared::item::ItemKind::Ash) => super::salt::ash_parts(meshes, materials),
+        Look::Spoiled(spoils) => super::spoiled::spoiled_parts(spoils, meshes, materials),
         Look::Solid(shared::item::ItemKind::Tanbark) => {
             super::tanning::tanbark_parts(meshes, materials)
         }

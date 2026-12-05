@@ -4,6 +4,7 @@
 //! (`Inventory::give`) or put on the ground when it lay there or there is no room.
 
 use bevy::prelude::*;
+use shared::durability::freshened;
 use shared::fruit::{Fruits, cut, eating};
 use shared::id::Id;
 use shared::item::Item;
@@ -33,7 +34,7 @@ pub(super) fn eat_fruit(
     }
     let (sheet, situation) = client.sheet_and_situation();
     sheet.change_effects(situation, now, |on| {
-        for effect in eating(def, now) {
+        for effect in freshened(eating(def, now), eaten.condition) {
             on.add(effect);
         }
     });

@@ -52,12 +52,13 @@ pub(crate) fn drop_at(
     let nearest = (bags_in_reach(bags, size, at).into_iter())
         .find(|bag| !bags[bag].iter().any(|item| item.placed_heading().is_some()));
     let into = nearest.unwrap_or(at);
-    // Yeast and casks on the ground go by real time (`shared::yeast`,
-    // `shared::ferment`).
+    // Yeast, casks, resting food and decay on the ground go by real time
+    // (`shared::yeast`, `shared::ferment`, `shared::food`, `shared::durability`).
     let now = crate::quests::unix_now().max(0) as u64;
     let items = items.into_iter().map(|mut item| {
         item.lay_yeast_down(now);
         item.lay_food_down(now);
+        item.lay_decay_down(now);
         item.lay_casks_down(now);
         item
     });

@@ -60,7 +60,7 @@ impl Inventory {
                     stack: stack.id,
                     ingredient,
                     herb,
-                    quality: stack.top().quality.unwrap_or(Quality::Common),
+                    quality: stack.top().material_quality().unwrap_or(Quality::Common),
                     count: stack.count(),
                 })
             })

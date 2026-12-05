@@ -7,13 +7,12 @@ use crate::butchery::{ButcheredForm, Piece};
 use crate::craft::Draft;
 use crate::crafting_bench::new_tool;
 use crate::id::Id;
-use crate::item::{Inventory, Item, ItemKind, MadeAt, Quality, StackLimits};
+use crate::item::{Inventory, Item, ItemKind, Quality, StackLimits};
 use crate::item_form::{ItemForm, RollRequest};
 use crate::material::Material;
 use crate::skill::{SkillId, Skills};
 use crate::stock::{Stock, StockForm, new_item};
 use crate::tanning::TanRefused;
-use crate::world::WorldId;
 
 fn carrying(items: Vec<Item>) -> Inventory {
     let mut inventory = Inventory::default();
@@ -24,17 +23,13 @@ fn carrying(items: Vec<Item>) -> Inventory {
     inventory
 }
 
-fn now() -> MadeAt {
-    MadeAt {
-        world: WorldId(uuid::Uuid::from_u128(1)),
-        minute: 1_000,
-    }
-}
-
-fn hide(made: Option<u64>) -> Item {
+/// A raw cowhide, rotten (its decay run out) or not.
+fn hide(rotten: bool) -> Item {
     let mut item = Item::new(Id::for_test(1), ItemKind::AnimalPart);
     item.quality = Some(Quality::Common);
-    item.made_at = made.map(|minute| MadeAt { minute, ..now() });
+    if rotten {
+        item.condition = crate::durability::Condition::new(0, 0);
+    }
     item.form = Some(ItemForm::Butchered(ButcheredForm {
         animal: "cattle".to_owned(),
         piece: Piece::Hide,
@@ -102,24 +97,24 @@ fn pouch_makings() -> Vec<Item> {
 
 #[test]
 fn tanning_needs_a_tannery_with_room_and_a_fresh_hide() {
-    let carried = carrying(vec![hide(None), bark()]);
+    let carried = carrying(vec![hide(false), bark()]);
     let skills = Skills::default();
     let mut shop = Leathershop::default();
-    let check = |shop: &Leathershop| carried.check_leatherwork(&tan(), shop, &skills, &now());
+    let check = |shop: &Leathershop| carried.check_leatherwork(&tan(), shop, &skills);
     assert_eq!(check(&shop).unwrap_err(), LeatherRefused::NoTannery);
     shop.tannery = true;
     assert_eq!(check(&shop).unwrap_err(), LeatherRefused::VatFull);
     shop.vat_room = true;
     assert!(matches!(check(&shop), Ok(LeatherChecked::Tan(_))));
-    let rotten = carrying(vec![hide(Some(0)), bark()]);
-    let refused = rotten.check_leatherwork(&tan(), &shop, &skills, &now());
+    let rotten = carrying(vec![hide(true), bark()]);
+    let refused = rotten.check_leatherwork(&tan(), &shop, &skills);
     assert_eq!(
         refused.unwrap_err(),
         LeatherRefused::Tan(TanRefused::Rotten)
     );
     let mut stepped = tan();
     stepped.steps = vec![Tool::Awl];
-    let refused = carried.check_leatherwork(&stepped, &shop, &skills, &now());
+    let refused = carried.check_leatherwork(&stepped, &shop, &skills);
     assert_eq!(refused.unwrap_err(), LeatherRefused::Steps);
 }
 
@@ -127,7 +122,7 @@ fn tanning_needs_a_tannery_with_room_and_a_fresh_hide() {
 fn a_making_takes_its_tools_from_the_bench_carried_or_town() {
     let skills = Skills::default();
     let bare = carrying(pouch_makings());
-    let refused = bare.check_leatherwork(&pouch(), &Leathershop::default(), &skills, &now());
+    let refused = bare.check_leatherwork(&pouch(), &Leathershop::default(), &skills);
     assert_eq!(
         refused.unwrap_err(),
         LeatherRefused::NoTool(Tool::RoundKnife)
@@ -136,8 +131,7 @@ fn a_making_takes_its_tools_from_the_bench_carried_or_town() {
         town: true,
         ..Leathershop::default()
     };
-    let Ok(LeatherChecked::Make(made)) = bare.check_leatherwork(&pouch(), &town, &skills, &now())
-    else {
+    let Ok(LeatherChecked::Make(made)) = bare.check_leatherwork(&pouch(), &town, &skills) else {
         panic!("a town has every tool");
     };
     assert!(made.bench, "a town's bench is a bench");
@@ -149,7 +143,7 @@ fn a_making_takes_its_tools_from_the_bench_carried_or_town() {
     ));
     items.push(new_tool(Id::for_test(6), ItemKind::Awl, Quality::Common));
     let carried = carrying(items);
-    let checked = carried.check_leatherwork(&pouch(), &Leathershop::default(), &skills, &now());
+    let checked = carried.check_leatherwork(&pouch(), &Leathershop::default(), &skills);
     let Ok(LeatherChecked::Make(made)) = checked else {
         panic!("carried tools: {checked:?}");
     };
@@ -169,7 +163,7 @@ fn what_is_named_must_be_carried_once() {
     if let LeatherJob::Make { thread, .. } = &mut twice.job {
         *thread = Some(Id::for_test(3));
     }
-    let refused = carried.check_leatherwork(&twice, &town, &skills, &now());
+    let refused = carried.check_leatherwork(&twice, &town, &skills);
     assert_eq!(refused.unwrap_err(), LeatherRefused::NotCarried);
 }
 

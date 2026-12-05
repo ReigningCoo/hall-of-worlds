@@ -34,7 +34,7 @@ pub(super) fn eat_vegetable(
     }
     let (sheet, situation) = client.sheet_and_situation();
     sheet.change_effects(situation, now, |on| {
-        for effect in eating(def, now) {
+        for effect in shared::durability::freshened(eating(def, now), eaten.condition) {
             on.add(effect);
         }
     });

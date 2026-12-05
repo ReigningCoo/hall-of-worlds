@@ -112,6 +112,7 @@ fn put(client: &mut Client, world: &mut ServerWorld, here: HeldHere, item: share
     // on a rack go by world time (tools have no clocks).
     let now = unix_now();
     item.lay_food_down(now);
+    item.lay_decay_down(now);
     item.lay_casks_down(now);
     let Ok(old) = tools.put(item) else {
         unreachable!("checked on a copy");
@@ -136,6 +137,7 @@ fn take(client: &mut Client, world: &mut ServerWorld, here: HeldHere, item: shar
     // seconds as on the ground), their clocks carried from now.
     let now = unix_now();
     tool.rest_food(0, now, celsius);
+    tool.decay(0, now, celsius);
     let _ = tool.age_casks(0, now);
     keep_held(world, here.key, tools);
     give(client, world, tool);

@@ -18,6 +18,7 @@ pub(super) fn rub_ointment(client: &mut Client, used: &Item, now: u64) {
     let played = client.activity.played;
     let (sheet, situation) = client.sheet_and_situation();
     if let Some(effect) = applied.effect {
+        let effect = shared::durability::freshen(effect, used.condition);
         sheet.add_effect(effect, situation, now);
     }
     for (vital, amount) in applied.vitals {

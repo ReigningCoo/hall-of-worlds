@@ -15,10 +15,9 @@ pub enum ItemKind {
     Egg,    // An egg (`shared::farmyard`), counted: which animal laid it is in its form.
     Log,    // A log of a tree's wood, felled (`shared::woodcutting`): which wood is in its form.
     Kindling, // Split from a log (`shared::woodcutting`), counted: which wood is in its form.
-    // Stock (`shared::stock`): crafts' in-between materials by the gram; raw fibre `shared::fibre`.
-    Ingot,
+    Ingot, // Stock (`shared::stock`): crafts' in-between materials by the gram; fibre `shared::fibre`.
     Leather, // A tanned skin of an animal: leather, suede, rawhide, buff, fur or parchment.
-    Cloth,   // A bolt of cloth of a fibre and weave.
+    Cloth, // A bolt of cloth of a fibre and weave.
     Thread,
     Plank,
     Fibre,
@@ -34,6 +33,7 @@ pub enum ItemKind {
     Meat,
     /// A hide, organ, fat or other part of a corpse (`shared::butchery`), with quality: see form.
     AnimalPart,
+    Spoiled, // Gone off (`shared::durability`): Rotten Food, Waste or a Spoiled Potion by its form.
     ArmArmour,
     ArmingCap,
     ArmingVest,

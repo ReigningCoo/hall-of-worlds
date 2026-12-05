@@ -114,9 +114,8 @@ pub enum ClientMessage {
     OpenTrade { with: Id },
     /// How the character takes trades with players, answered with `TradeNews::Setting`.
     SetTrading(crate::trade::TradingSetting),
-    /// What these items are, for showing them where they are written into text
-    /// (`crate::item_text`): answered with `ItemsLookedUp`. Only the first `MOST_LOOKED_UP` of a
-    /// message are looked up.
+    /// What these items are, for showing where written in text (`crate::item_text`): answered
+    /// with `ItemsLookedUp`. Only the first `MOST_LOOKED_UP` of a message are looked up.
     LookUpItems(Vec<Id>),
     /// A change to the open trade, completing or closing it (`TradeAsk`).
     Trade(TradeAsk),
@@ -183,8 +182,7 @@ pub enum ClientMessage {
     DevToInn,
     /// Developer tools: lightning near the player now, whatever the weather (a flash, a bolt near).
     DevLightning,
-    /// Developer tools: into a site of any kind and seed, at any level, ruined this much (0 to 5);
-    /// only an embedded (single-player) server accepts it.
+    /// Developer tools: into a site of any kind and seed, any level, ruined 0 to 5; embedded only.
     DevEnterSite {
         kind: PoiKind,
         seed: u64,
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     Glassblow(crate::glassblowing::GlassblowingOrder),
     /// Runs a pottery order `count` times, as `UseAbility(Pottery)` (`Landed::Pottery`).
     Pottery(crate::pottery::PotteryOrder),
+    /// Salt from a carried stack on carried meat or a raw hide (`shared::durability`): `Inventory`.
+    Salt { salt: Id, target: Id },
 }

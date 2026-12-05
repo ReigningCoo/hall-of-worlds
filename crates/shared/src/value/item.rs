@@ -13,10 +13,11 @@ use crate::pour::BOTTLE_ML;
 const FOOD_PER_KG: u64 = 3_000;
 
 /// What one of `item` is worth in fine units: its top alone, if a stack, with
-/// what is in it, set in it or poured in it. Quest items are worth nothing,
-/// and coins what they say.
+/// what is in it, set in it or poured in it. Quest items and spoiled things
+/// are worth nothing, and coins what they say.
 pub fn each(item: &Item) -> u64 {
-    if item.is_quest_item() {
+    // Quest items, and what has spoiled (durability plan PR 2).
+    if item.is_quest_item() || item.kind == crate::item::ItemKind::Spoiled {
         return 0;
     }
     if let Some(copper) = item.kind.coin_value() {

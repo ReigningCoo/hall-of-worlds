@@ -157,6 +157,7 @@ fn settle_stored(world: &mut ServerWorld, key: BenchKey, storage: Storage, celsi
     let mut changed = false;
     for item in stored.items_mut() {
         changed |= item.settle_lying_food(now, celsius).seen();
+        changed |= item.settle_lying_decay(now, celsius).seen();
     }
     if changed {
         let saved = world.site_mut(id).levels.entry(index).or_default();

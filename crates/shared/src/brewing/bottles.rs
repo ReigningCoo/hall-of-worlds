@@ -52,7 +52,7 @@ impl Inventory {
                 Some(OintmentStack {
                     stack: stack.id,
                     contents: stack.top().ointment()?.contents.clone(),
-                    quality: stack.top().quality.unwrap_or(Quality::Common),
+                    quality: stack.top().material_quality().unwrap_or(Quality::Common),
                     count: stack.count(),
                 })
             })

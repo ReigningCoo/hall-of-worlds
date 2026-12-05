@@ -50,6 +50,7 @@ mod save_picture;
 mod sheath;
 mod skin;
 mod solids;
+mod spoiled;
 mod stock;
 mod stock_glass;
 mod tanning;

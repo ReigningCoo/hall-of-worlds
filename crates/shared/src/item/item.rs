@@ -80,6 +80,10 @@ pub struct Item {
     /// durability`); perfect for anything saved before.
     #[serde(default)]
     pub condition: crate::durability::Condition,
+    /// Its decay clock (`shared::durability`, PR 2): what is left towards
+    /// its next hundredth, since when it lies on the ground, salted.
+    #[serde(default)]
+    pub decay: crate::durability::Decay,
 }
 
 /// What `count` is when a save doesn't say.
@@ -108,6 +112,7 @@ impl Item {
             quenched: None,
             pattern: None,
             condition: Default::default(),
+            decay: Default::default(),
         }
     }
 

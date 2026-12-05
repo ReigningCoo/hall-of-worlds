@@ -108,6 +108,7 @@ pub fn look_of(item: &Item) -> Option<Look> {
         // Parts taken from corpses (`shared::butchery`): the raw meat's
         // picture for now, a placeholder until they have their own.
         ItemKind::Meat | ItemKind::AnimalPart => return Some(Look::Food(ItemKind::RawMeat)),
+        ItemKind::Spoiled => return item.spoiled().map(|form| Look::Spoiled(form.spoils)),
         _ => {}
     }
     // Blanks before stock, which draws any other work piece.

@@ -7,9 +7,9 @@ use super::{
 };
 use crate::craft::{Draft, Planned, Quench, WorkHistory};
 use crate::id::Id;
-use crate::item::{Inventory, Item, MadeAt, Quality};
+use crate::item::{Inventory, Item, Quality};
 use crate::skill::Skills;
-use crate::tanning::{TanChecked, TanRefused, Tanning, plan_tanning, rotten_at};
+use crate::tanning::{TanChecked, TanRefused, Tanning, plan_tanning, rotten};
 
 /// Why an order can't be run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -100,13 +100,12 @@ impl Inventory {
     }
 
     /// Checks one run of `order` at `shop` for a leatherworker with
-    /// `skills`, at `now` (a hide's rot).
+    /// `skills` (a hide rotten by its decay clock refused).
     pub fn check_leatherwork(
         &self,
         order: &LeatherworkOrder,
         shop: &Leathershop,
         skills: &Skills,
-        now: &MadeAt,
     ) -> Result<LeatherChecked, LeatherRefused> {
         match &order.job {
             LeatherJob::Tan {
@@ -129,7 +128,7 @@ impl Inventory {
                     hide,
                     agents: &refs,
                     parchment: *parchment,
-                    rotten: rotten_at(hide, now),
+                    rotten: rotten(hide),
                 };
                 let checked = tanning.check().map_err(LeatherRefused::Tan)?;
                 if !shop.vat_room {

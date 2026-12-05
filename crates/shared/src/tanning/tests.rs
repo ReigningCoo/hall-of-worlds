@@ -117,11 +117,7 @@ fn only_an_unrotted_hide_with_agents() {
         check(&cow, &[&bark, &pan], false),
         Err(TanRefused::NotAgent(1))
     );
-    assert!(!hide_rotten(HIDE_SECONDS - 1));
-    assert!(hide_rotten(HIDE_SECONDS));
 }
-
-const HIDE_SECONDS: u64 = crate::livestock::HIDE_ROTS_AFTER_SECONDS;
 
 #[test]
 fn just_enough_is_taken_by_the_hide_s_weight() {
@@ -294,19 +290,21 @@ fn a_real_vats_hides_are_anyones() {
 }
 
 #[test]
-fn a_hide_rots_by_its_worlds_clock() {
-    use crate::item::MadeAt;
-    use crate::world::WorldId;
-    let world = WorldId(uuid::Uuid::from_u128(1));
+fn a_hide_rots_by_its_decay_clock() {
+    use crate::durability::Condition;
     let mut cow = hide("cattle", 1000);
-    let at = |minute| MadeAt { world, minute };
-    assert!(!rotten_at(&cow, &at(0)), "no time kept");
-    cow.made_at = Some(at(100));
-    assert!(!rotten_at(&cow, &at(100 + 7 * 60 - 1)));
-    assert!(rotten_at(&cow, &at(100 + 7 * 60)));
-    let elsewhere = MadeAt {
-        world: WorldId(uuid::Uuid::from_u128(2)),
-        minute: 10_000,
-    };
-    assert!(!rotten_at(&cow, &elsewhere), "another world's clock");
+    assert!(!rotten(&cow));
+    cow.condition = Condition::new(1, 1);
+    assert!(!rotten(&cow));
+    cow.condition = Condition::new(0, 0);
+    assert!(rotten(&cow));
+}
+
+#[test]
+fn a_decaying_hide_tans_as_a_poorer_one() {
+    use crate::durability::Condition;
+    let mut cow = hide("cattle", 1000);
+    let fresh = TanHide::of(&cow).unwrap().quality;
+    cow.condition = Condition::new(4_000, 4_000);
+    assert_eq!(TanHide::of(&cow).unwrap().quality, fresh.worse().worse());
 }

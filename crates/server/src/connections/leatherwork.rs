@@ -62,9 +62,8 @@ fn checked(
         debug!("Not at leatherwork: not at the bench asked for");
         return None;
     };
-    let now = world.made_now();
     let skills = &client.sheet.skills;
-    match (client.inventory).check_leatherwork(order, &here.shop(), skills, &now) {
+    match (client.inventory).check_leatherwork(order, &here.shop(), skills) {
         Ok(checked) => Some((here, checked)),
         Err(why) => {
             debug!("Not at leatherwork: {why:?}");

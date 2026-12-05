@@ -45,10 +45,11 @@ pub fn take_material(piece: &mut Item, used: MaterialUse, id: Id) -> Option<Take
 }
 
 /// The least quality among materials (owner: least material quality), those
-/// without quality as Common; Common for none.
+/// without quality as Common, each worse as it has decayed
+/// (`Item::material_quality`); Common for none.
 pub fn least_material_quality<'a>(materials: impl IntoIterator<Item = &'a Item>) -> Quality {
     (materials.into_iter())
-        .map(|item| item.quality.unwrap_or(Quality::Common))
+        .map(|item| item.material_quality().unwrap_or(Quality::Common))
         .min()
         .unwrap_or(Quality::Common)
 }

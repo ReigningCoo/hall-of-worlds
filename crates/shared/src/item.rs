@@ -54,6 +54,7 @@ mod shape;
 mod sheath_def;
 mod shield_def;
 mod smithing_def;
+mod spoiled_def;
 mod stack;
 mod stock_def;
 mod tailor_def;

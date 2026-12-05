@@ -47,7 +47,8 @@ pub(super) fn drink(client: &mut Client, world: &mut ServerWorld, mut potion: It
     let played = client.activity.played;
     let (sheet, situation) = client.sheet_and_situation();
     sheet.drinks.drank(Combination::of(contents), now);
-    for effect in done.effects {
+    // As long as it is fresh (`durability::freshen`); its vitals at once.
+    for effect in shared::durability::freshened(done.effects, potion.condition) {
         sheet.add_effect(effect, situation, now);
     }
     for (vital, amount) in done.vitals {

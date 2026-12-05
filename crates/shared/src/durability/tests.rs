@@ -61,10 +61,12 @@ fn items_saved_before_durability_load_perfect() {
     let saved = ron::to_string(&item).unwrap();
     let back: Item = ron::from_str(&saved).unwrap();
     assert_eq!(back.condition, Condition::new(1, 2), "kept when saved");
-    let old = saved.replace("condition:(now:1,ceiling:2)", "");
-    assert_ne!(old, saved, "the field was written as expected");
+    let fields = ",condition:(now:1,ceiling:2),decay:(part:0,lying_since:None,salted:false)";
+    let old = saved.replace(fields, "");
+    assert_ne!(old, saved, "the fields were written as expected");
     let old: Item = ron::from_str(&old).unwrap();
     assert!(old.condition.is_perfect());
+    assert_eq!(old.decay, Decay::default(), "nor a decay clock");
 }
 
 #[test]
