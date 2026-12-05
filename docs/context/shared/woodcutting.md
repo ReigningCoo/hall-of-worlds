@@ -5,7 +5,7 @@ Woodcutting's rules (plan: `docs/context/woodcutting.md`): the one-handed axe he
 ## Files
 
 - `crates/shared/src/woodcutting.rs`: the module list, re-exports, `WOODCUTTING_SKILL`, `FELL_PRACTICE`, `KINDLING_PRACTICE`. Tests in `woodcutting/tests.rs`.
-- `woodcutting/axe.rs`: `HeldAxe`, `Inventory::held_axe`.
+- `woodcutting/axe.rs`: `HeldAxe`, `Inventory::held_axe`, `held_axe_item` (the item, to wear it).
 - `woodcutting/felling.rs`: `fell_ticks`, `fell_seconds`.
 - `woodcutting/damage.rs`: `Damage`, `DAMAGE_KEPT_MINUTES`.
 - `woodcutting/faced.rs`: `holds_tree`, `tree_faced`.
@@ -16,7 +16,7 @@ Woodcutting's rules (plan: `docs/context/woodcutting.md`): the one-handed axe he
 
 ## Public API
 
-- `HeldAxe { quality, hatchet }` (`of(item)`: an axe-family blade with one hand; a hatchet by its name, "Hatchet", from its row or its generic cell), `Inventory::held_axe()` (worn with `Location::Held`; of two, a hatchet, then the better): what Fell Tree and Cut Kindling need (`Ability::has_tool`) and what teaches them (`Learned::learn_from`).
+- `HeldAxe { quality, hatchet }` (`of(item)`: an axe-family blade with one hand; a hatchet by its name, "Hatchet", from its row or its generic cell), `Inventory::held_axe()` (a worn axe a quality step worse by `Item::tool_quality`, a broken one none; `held_axe_item` the item itself, worn by each blow: durability plan PR 4) (worn with `Location::Held`; of two, a hatchet, then the better): what Fell Tree and Cut Kindling need (`Ability::has_tool`) and what teaches them (`Learned::learn_from`).
 - `fell_ticks(skills, axe)` / `fell_seconds`: 60 s untrained with a Common axe, less up to 15 s by ∛Woodcutting (as `herb::skill_value`) and up to 15 s by ∛the axe's steps above Common (Poor as Common), so 30 s at best; any axe but a hatchet × 1.5.
 - `Damage { per_mille, at }` (saved later by the server): `chopped(now, ticks, whole)`, `left(now)` (whole within `DAMAGE_KEPT_MINUTES`, a day of game minutes, of the last blow, then none), `is_felled`, `ticks_left(now, whole)`. Per mille of the tree, so fellers with different times share it.
 - `holds_tree(level, x, y)` (a standing tree, `Level::stands_tree`, or one felled and grown back young or half grown, `TreeStage::can_fell`), `tree_faced(level, at, heading)`: as Collect Water's water (`facing::faced_cell`, `potion::COLLECT_REACH`, `FACING_HALF`).

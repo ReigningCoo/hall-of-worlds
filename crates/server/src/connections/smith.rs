@@ -11,11 +11,13 @@
 
 use bevy::prelude::*;
 use shared::ability::Ability;
+use shared::item::ItemKind;
 use shared::protocol::{Landed, ServerMessage};
 use shared::smithing::{SMITH_PRACTICE, SmithChecked, SmithingOrder};
 
 use super::Client;
 use super::action::Action;
+use super::bench::{faced_bench, wear_tool};
 use super::give::practise;
 use crate::ServerWorld;
 use crate::combat::{Act, Pending};
@@ -115,6 +117,7 @@ pub(super) fn land_smith(client: &mut Client, world: &mut ServerWorld) -> bool {
     for path in checked.practised() {
         practise(client, path, SMITH_PRACTICE, tick);
     }
+    wear_tools(client, world, &order, &checked);
     order.count -= 1;
     let left = order.count;
     if left > 0 {
@@ -129,4 +132,24 @@ pub(super) fn land_smith(client: &mut Client, world: &mut ServerWorld) -> bool {
             target: None,
             landed: Landed::Smith { made, left },
         })
+}
+
+/// Wears every tool each step used (`tool_wear`): the Forge's, else carried;
+/// the Small Anvil where it stood in for an anvil.
+fn wear_tools(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    order: &SmithingOrder,
+    checked: &SmithChecked,
+) {
+    let bench = faced_bench(client, order.bench);
+    for step in &checked.steps {
+        for &kind in step.step.tools() {
+            let kind = match kind == ItemKind::Anvil && step.small_anvil {
+                true => ItemKind::SmallAnvil,
+                false => kind,
+            };
+            wear_tool(client, world, bench, |item| item.kind == kind);
+        }
+    }
 }

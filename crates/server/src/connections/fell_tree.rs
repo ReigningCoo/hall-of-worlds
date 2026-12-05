@@ -99,6 +99,13 @@ pub(super) fn land_fell(
     let now = world.minutes().max(0.0) as u64;
     let key = visit.plant_key(at.0, at.1);
     let save = saved_tree(world, key);
+    // Each blow wears the axe a little (durability plan PR 4).
+    if client.inventory.wear_held_axe() {
+        client.unsaved = true;
+        if !client.send_inventory() {
+            return false;
+        }
+    }
     let damage = save.damage.unwrap_or_default();
     if ticks >= damage.ticks_left(now, whole) {
         return fell(client, world, at);

@@ -43,7 +43,7 @@ impl Tailorshop<'_> {
 /// The best quality among `items` serving as `tool`.
 fn best<'a>(items: impl Iterator<Item = &'a Item>, tool: Tool) -> Option<Quality> {
     (items.filter(|item| Tool::of_item(item) == Some(tool)))
-        .map(|item| item.quality.unwrap_or(Quality::Common))
+        .filter_map(Item::tool_quality)
         .max()
 }
 

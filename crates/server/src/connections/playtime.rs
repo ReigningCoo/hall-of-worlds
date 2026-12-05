@@ -7,6 +7,9 @@ use shared::role::Permission;
 
 use super::Client;
 
+// Footwear wearing as its wearer walks (durability plan PR 4).
+mod walk_wear;
+
 /// Action ticks in a minute.
 const TICKS_PER_MINUTE: u64 = 60 * ACTION_TICKS_PER_SECOND as u64;
 
@@ -21,7 +24,7 @@ pub const IDLE_MINUTES: u16 = 15;
 
 /// Playtime and the last thing done, in action ticks: these stop with the
 /// clock when paused.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Activity {
     /// All the character's playtime, saved with them (`CharacterSave::playtime`).
     pub(crate) played: u64,
@@ -29,6 +32,9 @@ pub(crate) struct Activity {
     last_done: u64,
     /// The tick playtime has been counted to.
     counted_to: u64,
+    /// Wear owed by footwear walked in and clothes and bags worn or carried,
+    /// until a whole hundredth (`shared::durability::WearOwed`).
+    pub(crate) wear_owed: shared::durability::WearOwed,
 }
 
 impl Activity {
@@ -38,6 +44,7 @@ impl Activity {
             played,
             last_done: now,
             counted_to: now,
+            wear_owed: Default::default(),
         }
     }
 
@@ -100,6 +107,10 @@ impl Client {
         let yeast = self.inventory.decay(secs, now).seen() || yeast;
         // Lanterns held or tied burn their oil (`lantern.rs`).
         let yeast = self.burn_lanterns(secs) || yeast;
+        // Clothes worn and bags worn or carried wear slowly (`durability`).
+        let worn = (self.inventory).wear_with_time(&mut self.activity.wear_owed, secs);
+        self.activity.wear_owed.keep_carried(&self.inventory);
+        let yeast = worn.seen || yeast;
         let casks = self.inventory.age_casks(secs, now);
         for name in casks.warned {
             if !self.link.send(&ServerMessage::VinegarSoon(name)) {

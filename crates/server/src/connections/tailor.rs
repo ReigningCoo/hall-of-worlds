@@ -16,10 +16,11 @@ use shared::ability::Ability;
 use shared::alchemy::CERTAIN;
 use shared::protocol::{Landed, ServerMessage};
 use shared::rng::Seed;
-use shared::tailoring::{TAILOR_PRACTICE, TailorChecked, TailoringOrder, run_ticks};
+use shared::tailoring::{TAILOR_PRACTICE, TailorChecked, TailoringOrder, Tool, run_ticks};
 
 use super::Client;
 use super::action::Action;
+use super::bench::{faced_bench, wear_tool};
 use super::give::practise;
 use crate::ServerWorld;
 use crate::combat::{Act, Pending};
@@ -130,6 +131,10 @@ pub(super) fn land_tailor(client: &mut Client, world: &mut ServerWorld) -> bool 
     };
     for step in checked.steps() {
         practise(client, step.tool.sub_skill(), TAILOR_PRACTICE, tick);
+        let (bench, tool) = (faced_bench(client, order.bench), step.tool);
+        wear_tool(client, world, bench, |item| {
+            Tool::of_item(item) == Some(tool)
+        });
     }
     order.count -= 1;
     let left = order.count;

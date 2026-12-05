@@ -23,7 +23,7 @@ pub(super) struct DressingWait {
 
 impl DressingWait {
     /// Adds a change costing `seconds` at `now`: a new wait, or more of one.
-    fn add(&mut self, seconds: f64, now: f64) {
+    pub(super) fn add(&mut self, seconds: f64, now: f64) {
         if self.ends <= now {
             (self.started, self.ends) = (now, now);
         }
@@ -31,7 +31,7 @@ impl DressingWait {
     }
 
     /// The bar to show, if the wait is long enough for one.
-    fn bar(&self) -> Option<ProgressFill> {
+    pub(super) fn bar(&self) -> Option<ProgressFill> {
         (self.ends - self.started >= LONG).then_some(ProgressFill::Timed {
             started: self.started,
             ends: self.ends,

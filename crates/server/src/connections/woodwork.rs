@@ -19,10 +19,11 @@ use shared::alchemy::CERTAIN;
 use shared::item::Item;
 use shared::protocol::{Landed, ServerMessage, Woodworked};
 use shared::rng::Seed;
-use shared::woodwork::{WOOD_PRACTICE, WoodChecked, WoodworkOrder, process, run_ticks};
+use shared::woodwork::{Tool, WOOD_PRACTICE, WoodChecked, WoodworkOrder, process, run_ticks};
 
 use super::Client;
 use super::action::Action;
+use super::bench::{faced_bench, wear_tool};
 use super::give::{give, practise};
 use crate::ServerWorld;
 use crate::combat::{Act, Pending};
@@ -146,6 +147,7 @@ pub(super) fn land_woodwork(client: &mut Client, world: &mut ServerWorld) -> boo
                 give(client, world, piece);
             }
             practise(client, checked.step.tool.sub_skill(), WOOD_PRACTICE, tick);
+            wear(client, world, &order, checked.step.tool);
             made
         }
         WoodChecked::Make(checked) => {
@@ -157,6 +159,7 @@ pub(super) fn land_woodwork(client: &mut Client, world: &mut ServerWorld) -> boo
             };
             for step in &checked.steps {
                 practise(client, step.tool.sub_skill(), WOOD_PRACTICE, tick);
+                wear(client, world, &order, step.tool);
             }
             made
         }
@@ -175,4 +178,12 @@ pub(super) fn land_woodwork(client: &mut Client, world: &mut ServerWorld) -> boo
             target: None,
             landed: Landed::Woodwork { made, left },
         })
+}
+
+/// Wears the tool a step used (`tool_wear`): the Workbench's, else carried.
+fn wear(client: &mut Client, world: &mut ServerWorld, order: &WoodworkOrder, tool: Tool) {
+    let bench = faced_bench(client, order.bench);
+    wear_tool(client, world, bench, |item| {
+        Tool::of_item(item) == Some(tool)
+    });
 }

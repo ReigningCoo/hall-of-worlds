@@ -9,41 +9,57 @@
 //! salting in `salt.rs`), spoiling (`spoiled.rs`), and what it does to food
 //! and materials (`fresh.rs`). PR 3 is combat wear: when two things meet
 //! (`wear.rs`, `shield_wear.rs`), wearing an item down (`worn_down.rs`).
+//! PR 4 is other wear: tools by use (`tool_wear.rs`), footwear by the ground
+//! walked (`walk_wear.rs`), clothes and bags by playtime (`time_wear.rs`),
+//! wear owed until a whole hundredth (`owed.rs`), and worn bags slowing
+//! moves (`bag_wear.rs`).
 
+mod bag_wear;
 mod clock;
 mod combat_wear;
 mod condition;
 mod effect;
 mod fresh;
 mod hardness;
+mod owed;
 mod preserve;
 mod rules;
 mod salt;
 mod shield_wear;
 mod spoil;
 mod spoiled;
+mod time_wear;
+mod tool_wear;
+mod walk_wear;
 mod wear;
 mod wears;
 mod worn_down;
 
+pub use bag_wear::{MOST_SLOWED, slowed_percent};
 pub use clock::{Decay, Decayed};
 pub use combat_wear::Striking;
 pub use condition::{Condition, FULL};
 pub use effect::effectiveness;
 pub use fresh::{as_material, freshen, freshened, material_steps};
 pub use hardness::{SOFT, hardness, toughness};
+pub use owed::{WearOwed, Worn};
 pub use preserve::{Life, PRESERVED_TIMES, is_hide, lifetime, maturing, saltable};
 pub use rules::{Rules, WearRule, rules};
 pub use salt::{SaltRefused, salt_needed};
 pub use shield_wear::{construction_wear, rim_wear, shield_wear};
 pub use spoil::{DecayRule, Spoils, decay_rule};
 pub use spoiled::{SpoiledForm, spoil};
+pub use time_wear::{TIME_WEAR, time_wear};
+pub use tool_wear::{TOOL_WEAR, best_tool};
+pub use walk_wear::{FOOTWEAR_WEAR, Ground, WORLD_MAP_CELLS, footwear_wear};
 pub use wear::{
     ARMOUR_WEAR_PER_HEALTH, BLOW_WEAR, SHIELD_WEAR_PER_HEALTH, armour_wear, blow_wear, met_wear,
 };
 pub use wears::{Wears, wears};
 pub use worn_down::LOOT_LEAST;
 
+#[cfg(test)]
+mod other_wear_tests;
 #[cfg(test)]
 mod wear_tests;
 

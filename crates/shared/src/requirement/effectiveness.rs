@@ -37,10 +37,11 @@ pub fn effectiveness(requirements: &[Requirement], attributes: &Attributes) -> u
 
 /// What this item gives while worn by someone with these attributes (their own
 /// with effects, never other worn items', so nothing goes round in a loop): its
-/// good bonuses times its effectiveness, its bad ones always in full (less of
+/// good bonuses times its effectiveness (and footwear's and clothes' times
+/// how well they work as they wear), its bad ones always in full (less of
 /// a stat, or more of one worse when higher: `Stat::worse_when_higher`).
 pub fn effective_bonuses(item: &Item, attributes: &Attributes) -> Vec<Bonus> {
-    let factor = effectiveness(&item_requirements(item), attributes);
+    let factor = effectiveness(&item_requirements(item), attributes) * worn_factor(item) / FULL;
     let mut bonuses = item_bonuses(item);
     if factor < FULL {
         for bonus in &mut bonuses {
@@ -50,6 +51,19 @@ pub fn effective_bonuses(item: &Item, attributes: &Attributes) -> Vec<Bonus> {
         }
     }
     bonuses
+}
+
+/// How well worn footwear and clothes give their good bonuses as they wear
+/// (durability plan PR 4): `durability::effectiveness` in thousandths; other
+/// items in full here (weapons, armour and shields work by it elsewhere).
+fn worn_factor(item: &Item) -> u32 {
+    use crate::durability::{FULL as WHOLE, Wears, effectiveness, wears};
+    match wears(item.kind) {
+        Some(Wears::Footwear | Wears::Clothes) => {
+            u32::from(effectiveness(item.condition.now)) * FULL / u32::from(WHOLE)
+        }
+        _ => FULL,
+    }
 }
 
 /// A good amount times the factor; a bad one as it is.

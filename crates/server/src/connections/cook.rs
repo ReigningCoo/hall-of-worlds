@@ -33,6 +33,7 @@ use shared::rng::Seed;
 
 use super::Client;
 use super::action::Action;
+use super::bench::wear_tool;
 use super::cook_kitchen::{KitchenHere, kitchen_here};
 use super::cook_use::use_up;
 use super::fungus_harm::handle_fungus;
@@ -187,6 +188,9 @@ pub(super) fn land_cook(client: &mut Client, world: &mut ServerWorld) -> bool {
     }
     for tool in &planned.practised {
         practise(client, tool.sub_skill(), COOK_PRACTICE, tick);
+        let tool = *tool;
+        let serves = |item: &Item| shared::cooking::Tool::of_item(item.kind) == Some(tool);
+        wear_tool(client, world, here.bench, serves);
     }
     order.count -= 1;
     let left = order.count;

@@ -22,7 +22,7 @@ pub struct Smithy<'a> {
 /// The best quality among `items` of `kind`.
 fn best<'a>(items: impl Iterator<Item = &'a Item>, kind: ItemKind) -> Option<Quality> {
     (items.filter(|item| item.kind == kind))
-        .map(|item| item.quality.unwrap_or(Quality::Common))
+        .filter_map(Item::tool_quality)
         .max()
 }
 

@@ -16,6 +16,10 @@ use super::give::give;
 use crate::ServerWorld;
 use crate::sites::{HeldHere, keep_held, settle_held};
 
+// Tools wearing with use (durability plan PR 4), the bench's or carried.
+mod tool_wear;
+pub(super) use tool_wear::{faced_bench, wear_tool};
+
 /// Real time now, in Unix seconds, as food on the ground rests by.
 fn unix_now() -> u64 {
     crate::quests::unix_now().max(0) as u64

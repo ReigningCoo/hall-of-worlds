@@ -15,7 +15,7 @@ use super::super::wear_note::{refusal, try_wearing};
 use super::super::{Carried, HeldBy, Holding};
 use super::Outbox;
 use crate::common::{
-    Benches, Dressing, GROUND, GaveItem, HeldOverGifts, HeldStock, SpentEnergy, TookItem,
+    Benches, Dressing, GROUND, GaveItem, HeldOverGifts, HeldStock, Rummaging, SpentEnergy, TookItem,
 };
 use crate::connection::ToServer;
 
@@ -117,7 +117,7 @@ pub(super) fn let_go_of(
                     took.write(TookItem { with, item: id });
                 }
                 spent.write(SpentEnergy(swapped.cost + handling_cost(grams)));
-                dressing.write(Dressing(swapped.cost));
+                dressing.0.write(Dressing(swapped.cost));
             }
         } else if let Some(onto) = stack_onto(aim).filter(|_| with == GROUND) {
             let id = held.item.id;
@@ -198,7 +198,7 @@ pub(super) fn let_go_of(
         // Otherwise only the server can say. What is in its way comes off.
         if let Ok(swapped) = carried.0.wear_swapping_at(item, at, god.0, stacks.0) {
             spent.write(SpentEnergy(swapped.cost));
-            dressing.write(Dressing(swapped.cost));
+            dressing.0.write(Dressing(swapped.cost));
         }
         return;
     }
@@ -209,7 +209,7 @@ pub(super) fn let_go_of(
         if carried.0.hand_over(item).is_some() {
             send(ToServer(ClientMessage::DropItem { item }));
             spent.write(SpentEnergy(cost));
-            dressing.write(Dressing(taking_off));
+            dressing.0.write(Dressing(taking_off));
         }
         return;
     }
@@ -218,7 +218,7 @@ pub(super) fn let_go_of(
         let cost = carried.0.put_down_cost(item);
         let taking_off = carried.0.taking_off_cost(item);
         if carried.0.hand_over(item).is_some() {
-            dressing.write(Dressing(taking_off));
+            dressing.0.write(Dressing(taking_off));
             send(ToServer(match Benches::at_of(to) {
                 _ if to == GROUND => ClientMessage::DropItem { item },
                 // Onto a crafting bench's panel: the server places, swaps or
@@ -239,7 +239,7 @@ pub(super) fn let_go_of(
         if carried.0.to_bin(item) {
             send(ToServer(ClientMessage::BinItem { item }));
             spent.write(SpentEnergy(taking_off));
-            dressing.write(Dressing(taking_off));
+            dressing.0.write(Dressing(taking_off));
         }
         return;
     }
@@ -249,9 +249,11 @@ pub(super) fn let_go_of(
         let cost = to.map_or(0, |to| carried.0.move_cost(item, to));
         let taking_off = carried.0.taking_off_cost(item);
         let stand_in = &mut || holding.stand_in();
+        let rummaging = to.map_or(0, |to| carried.0.bag_move_cost(item, to));
         if carried.0.stack_onto(item, onto, stacks.0, stand_in).is_ok() {
             spent.write(SpentEnergy(cost));
-            dressing.write(Dressing(taking_off));
+            dressing.0.write(Dressing(taking_off));
+            dressing.1.write(Rummaging(rummaging));
             send(ToServer(ClientMessage::StackItem { item, onto }));
         }
         return;
@@ -261,9 +263,11 @@ pub(super) fn let_go_of(
         let item = held.item.id;
         let cost = carried.0.move_cost(item, to);
         let taking_off = carried.0.taking_off_cost(item);
+        let rummaging = carried.0.bag_move_cost(item, to);
         if carried.0.move_item(item, to, x, y, rotation).is_ok() {
             spent.write(SpentEnergy(cost));
-            dressing.write(Dressing(taking_off));
+            dressing.0.write(Dressing(taking_off));
+            dressing.1.write(Rummaging(rummaging));
             send(ToServer(ClientMessage::MoveItem {
                 item,
                 to,
