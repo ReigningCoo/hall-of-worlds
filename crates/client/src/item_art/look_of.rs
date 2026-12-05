@@ -73,7 +73,8 @@ pub fn look_of(item: &Item) -> Option<Look> {
         | ItemKind::Pontil
         | ItemKind::WedgingWire
         | ItemKind::TurningTool
-        | ItemKind::GlazeMop) => {
+        | ItemKind::GlazeMop
+        | ItemKind::Whetstone) => {
             return Some(Look::Tool(kind));
         }
         kind if super::ranged::is_gear(kind) => return Some(Look::Gear(kind)),

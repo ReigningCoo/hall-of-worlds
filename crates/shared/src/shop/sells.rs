@@ -23,8 +23,8 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
         Shoes, ShotPouch, Sieve, SlackTub, Sling, SlingShot, Slippers, SmallAnvil, SmallBox,
         SmithsCrucible, Socks, SpearThrower, SpearThrowerDart, Spindle, Staff, Stakes, Stamps,
         Strap, Sulphur, Surcoat, SwageBlock, Sword, Tabard, Tanbark, Tap, Thread, ThrowingClub,
-        ThrowingDart, ThrowingNet, Tongs, Trousers, Vat, Vegetable, Vessel, Vise, Whip, Wimple,
-        Windlass, Yeast,
+        ThrowingDart, ThrowingNet, Tongs, Trousers, Vat, Vegetable, Vessel, Vise, Whetstone, Whip,
+        Wimple, Windlass, Yeast,
     };
     match kind {
         // Its blunt weapons are work tools (`give_stock_form`): hammers,
@@ -47,6 +47,7 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (SmallAnvil, 1),
             (SlackTub, 1),
             (Grindstone, 1),
+            (Whetstone, 1),
             (Tongs, 1),
             (SwageBlock, 1),
             (Stakes, 1),

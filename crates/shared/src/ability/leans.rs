@@ -29,6 +29,8 @@ impl Ability {
             // Hot glass gathered and turned with care; clay thrown by hand.
             Self::Glassblowing => &[Agility, Toughness],
             Self::Pottery => &[Agility, Perception],
+            // Careful handwork with tools.
+            Self::Repair => &[Agility, Perception],
             // Carrying and setting down heavy pieces.
             Self::Place => &[Strength],
             Self::Flutter => &[Agility],

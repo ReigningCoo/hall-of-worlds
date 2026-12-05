@@ -27,7 +27,7 @@ impl ItemForm {
     }
 
     /// Its construction, for armour.
-    pub(super) fn armour_construction(&self) -> Option<Construction> {
+    pub(crate) fn armour_construction(&self) -> Option<Construction> {
         Some(match self {
             Self::Arms(form) => form.construction,
             Self::Hands(form) => form.construction,

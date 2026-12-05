@@ -1,6 +1,6 @@
 //! Brewing's and Alchemy's tools (`shared::ability::Ability::tool`,
 //! `shared::alchemy::Apparatus::item`): the cauldron, the mortar and pestle,
-//! the retort, the alembic, the cupel, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); the woodworking, leatherworking, tailoring, jewellery, glassblowing and pottery tools (`woodwork.rs`, `leatherwork.rs`, `tailoring.rs`, `jewellery.rs`, `glass_pottery.rs`, built as weapons are, not tipped but for the Vat and the Glass Pot); and Smithing's tools (`smithing.rs`, built as weapons are, tipped by their own rule). Each is built standing upright (y up) and then
+//! the retort, the alembic, the cupel, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the Whetstone (`whetstone.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); the woodworking, leatherworking, tailoring, jewellery, glassblowing and pottery tools (`woodwork.rs`, `leatherwork.rs`, `tailoring.rs`, `jewellery.rs`, `glass_pottery.rs`, built as weapons are, not tipped but for the Vat and the Glass Pot); and Smithing's tools (`smithing.rs`, built as weapons are, tipped by their own rule). Each is built standing upright (y up) and then
 //! tipped towards the camera, so its picture shows it from the front and a
 //! little above rather than from the top.
 
@@ -26,6 +26,7 @@ mod smithing;
 mod tailoring;
 mod tap;
 mod ware;
+mod whetstone;
 mod woodwork;
 
 pub(super) use ware::ware_parts;
@@ -84,6 +85,7 @@ fn upright_parts(
         ItemKind::Filter => filter::filter_parts(meshes, materials),
         ItemKind::Pelican => pelican::pelican_parts(meshes, materials, None),
         ItemKind::Tap => tap::tap_parts(meshes, materials),
+        ItemKind::Whetstone => whetstone::whetstone_parts(meshes, materials),
         ItemKind::Lantern => lantern::lantern_parts(meshes, materials),
         ItemKind::Pan => kitchen::pan_parts(meshes, materials),
         ItemKind::Bowl => kitchen::bowl_parts(meshes, materials, None),

@@ -20,6 +20,7 @@ impl ItemKind {
                 | Self::Froe
                 | Self::Drawknife
                 | Self::Chisel
+                | Self::Whetstone
         ) || self.is_smithing_tool()
             || self.is_leather_tool()
             || self.is_tailor_tool()
@@ -39,6 +40,10 @@ impl ItemKind {
             _ if self.is_furniture() => self.furniture_def(),
             _ if self.is_part() => self.part_def(), // `part_def.rs`
             Self::Pan | Self::Bowl | Self::Sieve => self.kitchen_def(),
+            // A fine sandstone hone, carried to sharpen edges (durability plan PR 5).
+            Self::Whetstone => {
+                super::item_def::plain("Whetstone", 300, super::Shape::rectangle(1, 1))
+            }
             _ if self.is_smithing_tool() => self.smithing_def(),
             _ if self.is_leather_tool() || self.is_lace() => self.leather_def(), // `leather_def.rs`
             _ if self.is_tailor_tool() => self.tailor_def(),                     // `tailor_def.rs`

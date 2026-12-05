@@ -130,7 +130,7 @@ pub(super) fn start_ability(
     {
         return (false, 0);
     }
-    if let Some(started) = crafts::start_craft(ability, client, world) {
+    if let Some(started) = crafts::start_craft(ability, client, world, target) {
         return started;
     }
     match ability {
@@ -364,6 +364,8 @@ mod press_juice_tests;
 mod press_moromi_tests;
 #[cfg(test)]
 mod press_oil_tests;
+#[cfg(test)]
+mod repair_tests;
 #[cfg(test)]
 mod smith_tests;
 #[cfg(test)]

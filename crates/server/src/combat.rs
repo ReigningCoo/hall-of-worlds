@@ -75,6 +75,9 @@ pub(crate) enum Act {
     /// is the client's `glass_pottery`.
     Glassblow,
     Pottery,
+    /// An item being repaired or a crafting tool cleaned (players only,
+    /// `connections/bench/repair.rs`): the item, carried or on the bench faced.
+    Repair(shared::id::Id),
     /// A shield being set on the ground or taken up (players only,
     /// `ground/shield.rs`): no shield guards them meanwhile.
     Shield(crate::ground::ShieldMove),

@@ -12,7 +12,8 @@
 //! PR 4 is other wear: tools by use (`tool_wear.rs`), footwear by the ground
 //! walked (`walk_wear.rs`), clothes and bags by playtime (`time_wear.rs`),
 //! wear owed until a whole hundredth (`owed.rs`), and worn bags slowing
-//! moves (`bag_wear.rs`).
+//! moves (`bag_wear.rs`). PR 5 is repair (`repair.rs`): tools by what an item
+//! is made of, how much comes back by sub-skill, crafting tools cleaned.
 
 mod bag_wear;
 mod clock;
@@ -23,6 +24,7 @@ mod fresh;
 mod hardness;
 mod owed;
 mod preserve;
+mod repair;
 mod rules;
 mod salt;
 mod shield_wear;
@@ -44,6 +46,11 @@ pub use fresh::{as_material, freshen, freshened, material_steps};
 pub use hardness::{SOFT, hardness, toughness};
 pub use owed::{WearOwed, Worn};
 pub use preserve::{Life, PRESERVED_TIMES, is_hide, lifetime, maturing, saltable};
+pub use repair::{
+    CLEAN_SECONDS, Method, REPAIR_SECONDS, REPAIR_SECONDS_FULL, RepairAt, RepairMaterial,
+    RepairPlan, RepairRefused, RepairTool, Repaired, apply_repair, can_repair_carried,
+    choose_repair, material_grams, method, plan_repair, repair_words, repaired_to,
+};
 pub use rules::{Rules, WearRule, rules};
 pub use salt::{SaltRefused, salt_needed};
 pub use shield_wear::{construction_wear, rim_wear, shield_wear};

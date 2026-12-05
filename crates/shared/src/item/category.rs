@@ -217,6 +217,7 @@ impl ItemKind {
             | Self::WedgingWire
             | Self::TurningTool
             | Self::GlazeMop
+            | Self::Whetstone
             | Self::Anvil
             | Self::SmallAnvil
             | Self::SlackTub

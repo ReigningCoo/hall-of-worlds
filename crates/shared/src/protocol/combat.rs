@@ -92,6 +92,9 @@ pub enum Landed {
     /// One run of a pottery order ended (Pottery: `target` is `None`): what
     /// came of it and how many runs are left.
     Pottery { made: Crafted, left: u32 },
+    /// A repair or cleaning landed (Repair, durability plan PR 5: `target`
+    /// is the item): its condition now, in hundredths of a percent.
+    Repaired { now: u16 },
 }
 
 /// What one run of an Alchemy process made (`Landed::Alchemy`). The

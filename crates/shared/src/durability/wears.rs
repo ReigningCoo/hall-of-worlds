@@ -77,6 +77,7 @@ fn is_tool(kind: ItemKind) -> bool {
                 | ItemKind::Froe
                 | ItemKind::Drawknife
                 | ItemKind::Chisel
+                | ItemKind::Whetstone
                 | ItemKind::OilPress
                 | ItemKind::MortarAndPestle
                 | ItemKind::Retort

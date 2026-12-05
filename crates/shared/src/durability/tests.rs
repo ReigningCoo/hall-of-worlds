@@ -108,6 +108,7 @@ fn every_carried_tool_wears_whatever_its_craft() {
         WedgingWire,
         TurningTool,
         GlazeMop,
+        Whetstone,
         Pan,
         Retort,
         Lantern,
