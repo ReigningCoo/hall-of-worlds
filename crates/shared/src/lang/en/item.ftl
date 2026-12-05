@@ -332,6 +332,13 @@ item-ammo-for = Shot from { $weapon ->
 item-ammo-damaged = Damaged: much less accurate and harmful
 item-span-tool = Spans crossbows faster when tied to the belt
 
+# An item's condition (durability plan PR 1): how good it is now, in
+# percent to a tenth, and the most repair brings it back to when lower.
+item-condition = Condition { $percent }%
+item-condition-ceiling = Condition { $percent }% (repairs to { $ceiling }%)
+item-broken = Broken
+item-broken-ceiling = Broken (repairs to { $ceiling }%)
+
 ## A poison coating (`shared::coating`): the hits it has left; its doses
 ## follow, as a paste's.
 

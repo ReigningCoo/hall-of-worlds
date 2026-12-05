@@ -25,19 +25,21 @@ pub fn fuel_share(item: &Item) -> Option<f32> {
 }
 
 /// The bar over an item's cells, if it has fuel to show. `edge` is how thick
-/// its frame is. Not what the pointer is on, as the count.
+/// its frame is, `lift` how far above the bottom it goes (over the
+/// condition's bar). Not what the pointer is on, as the count.
 pub(super) fn spawn_fuel(
     parent: &mut ChildSpawnerCommands,
     fuel: Option<f32>,
     shape: Shape,
     corner: (f32, f32),
     edge: f32,
+    lift: f32,
 ) {
     let Some(share) = fuel else {
         return;
     };
     let inside = edge + INSIDE;
-    let bottom = (corner.1 + shape.height as f32) * CELL - inside - HEIGHT;
+    let bottom = (corner.1 + shape.height as f32) * CELL - inside - HEIGHT - lift;
     let node = Node {
         position_type: PositionType::Absolute,
         left: px(corner.0 * CELL + inside),
@@ -66,11 +68,16 @@ pub fn fuel_in_slot(parent: &mut ChildSpawnerCommands, item: &Item, edge: f32) {
         return;
     };
     let inside = edge + INSIDE;
+    // Above the condition's bar when there is one (`wear.rs`).
+    let lift = match item.condition.is_perfect() {
+        true => 0.0,
+        false => super::wear::HEIGHT + 1.0,
+    };
     let node = Node {
         position_type: PositionType::Absolute,
         left: px(inside),
         right: px(inside),
-        bottom: px(inside),
+        bottom: px(inside + lift),
         height: px(HEIGHT),
         ..default()
     };

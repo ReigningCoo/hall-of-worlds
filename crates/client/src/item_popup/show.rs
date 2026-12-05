@@ -10,6 +10,7 @@
 
 use super::about::about;
 use super::armour::armour_lines;
+use super::condition::condition_line;
 use super::herb::HerbWords;
 use super::needs::{Viewer, need_lines};
 use super::open::{FORM, ItemPopups};
@@ -19,7 +20,7 @@ use super::size::size_line;
 use super::value::{show_value, value_pieces};
 use super::weapon::weapon_lines;
 use super::words::bonus_lines;
-use crate::common::{NO_QUALITY_NAME, quality_colour};
+use crate::common::{NO_QUALITY_NAME, Wording, quality_colour};
 use crate::dom::{Dom, Template};
 use crate::html;
 use crate::widgets::{Pointed, TextSize, UiId, weight_words};
@@ -37,6 +38,7 @@ pub(super) static ITEM_POPUP: Template = html!(
 <form id="item_popup">
   <popup id="box" hover>
     <canvas id="name" margin-right="20"/>
+    <canvas id="condition" hidden/>
     <p id="about" max-width="300" hidden>.</p>
     <p id="damage" max-width="300" hidden>.</p>
     <p id="notes" max-width="300" hidden>.</p>
@@ -106,6 +108,9 @@ pub(super) fn fill(
     let id = |name: &str| format!("{form}/{name}");
     dom.set(&id("box"), "left", &at.x.to_string());
     dom.set(&id("box"), "top", &at.y.to_string());
+    // Its condition, when not as good as new (`bind_names` writes it).
+    let perfect = condition_line(&pointed.item, lang).is_none();
+    dom.set_flag(&id("condition"), "hidden", perfect);
     // A herb's part ("Root"), and its effects as far as they are known.
     let (part, effects) = herb.map_or((None, None), |herb| (herb.part, Some(herb.effects)));
     let about = part.or_else(|| about(&pointed.item, lang));
@@ -154,20 +159,31 @@ pub(super) fn fill(
 }
 
 /// Writes each new popup's name, by its top (a herb's as known: `herb.rs`), in
-/// its quality's colour, as Give Item's lists do.
+/// its quality's colour, as Give Item's lists do; and its condition in the
+/// colour of how well it works (`condition.rs`).
 pub(super) fn bind_names(
     new: Query<(Entity, &UiId), Added<UiId>>,
     popups: Res<ItemPopups>,
+    wording: Res<Wording>,
     mut commands: Commands,
 ) {
     for (entity, id) in &new {
-        if id.parts() != (FORM, "name") {
-            continue;
-        }
         let open = popups.open.iter().find(|open| Some(open.of) == id.which());
         let Some(open) = open else {
             continue;
         };
+        if id.parts() == (FORM, "condition") {
+            if let Some((words, colour)) = condition_line(&open.item, &wording.0) {
+                let words = (Text::new(words), TextSize::Medium.font());
+                commands
+                    .entity(entity)
+                    .with_child((words, TextColor(colour)));
+            }
+            continue;
+        }
+        if id.parts() != (FORM, "name") {
+            continue;
+        }
         let top = open.item.top();
         let colour = top.quality.map_or(NO_QUALITY_NAME, quality_colour);
         let name = open.name.clone().unwrap_or_else(|| top.name().to_owned());

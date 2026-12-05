@@ -13,7 +13,7 @@ What every item is worth (trading plan PR 1, `docs/context/trading.md`): one det
 
 ## Public API
 
-- `each(item)`: one of the item (a stack's top), in fine units (thousandths of a copper), with what is in it, set in it and poured in it. `total(item)`: a whole stack.
+- `each(item)`: one of the item (a stack's top), in fine units (thousandths of a copper), with what is in it, set in it and poured in it; its own part × its condition (`shared::durability`, durability plan PR 1). `main_material(item)`: what it is mainly made of, its form's or its category's usual one (durability's hardness uses it). `total(item)`: a whole stack.
 - `copper_shown(fine)`: rounded **up** to whole copper. Only what is shown or paid is rounded (a stack's total, one "each", later a trade's total); values are kept fine.
 - `quality_times(quality)`: Poor 1, Common 2, Uncommon 4, Rare 8, Epic 16, Legendary 32, Artifact 64.
 - `Coins::from_copper(copper)`: the fewest coins, gold first, for showing.
@@ -25,7 +25,7 @@ What every item is worth (trading plan PR 1, `docs/context/trading.md`): one det
 
 ## Used by
 
-- client `item_popup` (the value at a popup's bottom right), `shared::trade` (prices).
+- `shared::durability` (`main_material`), client `item_popup` (the value at a popup's bottom right), `shared::trade` (prices).
 
 ## Notes
 

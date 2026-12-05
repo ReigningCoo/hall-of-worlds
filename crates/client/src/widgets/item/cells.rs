@@ -10,6 +10,7 @@ use super::count::spawn_count;
 use super::fuel::spawn_fuel;
 use super::mixed::spawn_mixed_mark;
 use super::trade_mark::spawn_trade_mark;
+use super::wear::spawn_wear;
 use super::{
     CELL, ITEM_LABEL_FONT, ItemLook, ItemMark, PICTURE_PIXELS_PER_CELL, at_cell, item_colour,
     item_edge, item_edge_width, item_label, item_picture, picture_node, picture_turned,
@@ -44,6 +45,7 @@ pub fn spawn_item_cells<B: Bundle>(
         dimmed,
         fuel,
         mark,
+        condition,
     } = look;
     let drawn = picture.is_some();
     let pixels = shape.width.max(shape.height) as u32 * PICTURE_PIXELS_PER_CELL;
@@ -112,7 +114,10 @@ pub fn spawn_item_cells<B: Bundle>(
     }
     spawn_count(parent, count, shape, corner, item_edge_width(quality));
     spawn_mixed_mark(parent, mixed, shape, corner, item_edge_width(quality));
-    spawn_fuel(parent, fuel, shape, corner, item_edge_width(quality));
+    spawn_wear(parent, condition, shape, corner, item_edge_width(quality));
+    // Above the condition's bar when there is one.
+    let lift = condition.map_or(0.0, |_| super::wear::HEIGHT + 1.0);
+    spawn_fuel(parent, fuel, shape, corner, item_edge_width(quality), lift);
     if mark != ItemMark::None {
         // Darkened, under the bag.
         for (x, y) in shape.cells() {

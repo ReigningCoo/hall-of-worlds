@@ -128,7 +128,8 @@ pub use hover::{HoverName, HoveredInSky, HoveredOnMap, StaffMark, poi_name, word
 pub use item_text::{DroppedOnText, HeldOverText, KnownItem, KnownItems, TakesItemText};
 pub use items::{
     BandShift, GROUND, GaveItem, HeldGift, HeldOverGifts, HeldStock, HoveredBag, HoveredLoad,
-    NO_QUALITY_NAME, OpenLantern, StockCell, TakesGifts, TookItem, quality_colour,
+    NO_QUALITY_NAME, OpenLantern, StockCell, TakesGifts, TookItem, condition_colour,
+    quality_colour,
 };
 pub use kind_words::kinds_words;
 pub use lightning::{BoltStruck, Lightning, LightningStrike};

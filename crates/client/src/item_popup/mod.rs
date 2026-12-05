@@ -15,6 +15,7 @@ mod about;
 mod armour;
 mod cask;
 mod coating;
+mod condition;
 mod copy;
 mod food;
 mod fungus;

@@ -76,6 +76,10 @@ pub struct Item {
     /// (`shared::smithing`, PR 7): its blows' strength.
     #[serde(default)]
     pub pattern: Option<crate::smithing::Pattern>,
+    /// How good it is now, and the most repair brings back (`shared::
+    /// durability`); perfect for anything saved before.
+    #[serde(default)]
+    pub condition: crate::durability::Condition,
 }
 
 /// What `count` is when a save doesn't say.
@@ -103,6 +107,7 @@ impl Item {
             coating: None,
             quenched: None,
             pattern: None,
+            condition: Default::default(),
         }
     }
 

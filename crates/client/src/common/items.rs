@@ -1,6 +1,7 @@
 //! Items between modules: quality colours, giving, held stock and taking.
 
 use bevy::prelude::*;
+use shared::durability::FULL;
 use shared::item::Quality;
 
 /// What an item's name is written in when it has no quality.
@@ -87,4 +88,23 @@ pub fn quality_colour(quality: Quality) -> Color {
         Quality::Legendary => Color::srgb(1.0, 0.55, 0.05),
         Quality::Artifact => Color::srgb(1.0, 0.84, 0.25),
     }
+}
+
+/// An item's condition (durability plan PR 1, owner) is coloured by how well
+/// it works (`shared::durability::effectiveness`), not the condition itself:
+/// red when it does nothing to green when it works fully.
+/// Working not at all, half and fully.
+const BROKEN: [f32; 3] = [0.80, 0.18, 0.15];
+const HALF: [f32; 3] = [0.92, 0.66, 0.12];
+const WHOLE: [f32; 3] = [0.25, 0.75, 0.25];
+
+/// The colour for an effectiveness in hundredths of a percent.
+pub fn condition_colour(effectiveness: u16) -> Color {
+    let share = effectiveness.min(FULL) as f32 / FULL as f32;
+    let (from, to, along) = match share < 0.5 {
+        true => (BROKEN, HALF, share * 2.0),
+        false => (HALF, WHOLE, (share - 0.5) * 2.0),
+    };
+    let mix = |i: usize| from[i] + (to[i] - from[i]) * along;
+    Color::srgb(mix(0), mix(1), mix(2))
 }
