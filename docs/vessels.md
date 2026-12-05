@@ -24,6 +24,8 @@ Vessels hold something to drink, or carry it: a tankard, a cup or a waterskin. L
 
 A goblet is pewter on a stem; a cup and a jug are earthenware; a tankard is pewter with a lid; a drinking horn is a cow's horn with a metal rim; a flask is leather over pewter; a waterskin is sewn leather. A wine bottle is tall, dark green glass with a cork, much bigger than a potion's bottle.
 
+Those are their usual makes. Many can be made of other things too: potters sell cups, jugs, tankards and flasks of fired clay, and glassworks sell cups, goblets, wine bottles, jugs and flasks of coloured glass. You can make them yourself by [Pottery](pottery) and [Glassblowing](glassblowing).
+
 ## The tap
 
 A **Tap** is a brass spigot, knocked into a cask to draw from it. Carpenters sell them. You need one with you to pour anything out of a cask; pouring into a cask needs none.
