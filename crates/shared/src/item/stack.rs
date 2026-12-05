@@ -173,7 +173,10 @@ impl Item {
             return;
         }
         if self.is_counted() {
-            self.count += part.count();
+            // At the count-weighted average (owner, durability plan).
+            let (mine, theirs) = (self.count, part.count());
+            self.condition = (self.condition).joined(mine, part.condition, theirs);
+            self.count += theirs;
             return;
         }
         let above = std::mem::take(&mut part.above);
@@ -197,6 +200,10 @@ impl Item {
         copy.made_at = None;
         copy.above.clear();
         copy.count = 1;
+        if copy.is_counted() {
+            // A counted stack joins at the average (durability plan).
+            copy.condition = Default::default();
+        }
         if let Some(ItemForm::Herb(herb)) = &mut copy.form {
             // Each one looks a little different: a stack keys on herb and quality.
             herb.look = 0;
@@ -225,8 +232,10 @@ impl Item {
             }
         }
         if let Some(ItemForm::Stock(stock)) = &mut copy.form {
-            // Pieces keep their own grams: they join, keyed on the rest.
+            // Pieces keep their own grams: they join, keyed on the rest,
+            // at the average condition by grams.
             stock.grams = 0;
+            copy.condition = Default::default();
         }
         if let Some(ItemForm::Vessel(vessel)) = &mut copy.form {
             vessel.glass = Default::default();

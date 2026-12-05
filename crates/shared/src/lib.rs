@@ -41,6 +41,7 @@ pub mod decor;
 pub mod difficulty;
 pub mod door;
 pub mod dungeon;
+pub mod durability;
 pub mod dye;
 pub mod dyestuff;
 pub mod energy;

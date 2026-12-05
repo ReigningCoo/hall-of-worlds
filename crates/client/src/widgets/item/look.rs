@@ -67,6 +67,9 @@ pub struct ItemLook {
     pub fuel: Option<f32>,
     /// Whether it is in a trade (`ItemMark`).
     pub mark: ItemMark,
+    /// Its condition, when not as good as new: a bar, and a crack if
+    /// broken (`wear.rs`).
+    pub condition: Option<shared::durability::Condition>,
 }
 
 /// How an item is marked by a trade (trading plan PR 4): carried and being
@@ -95,6 +98,7 @@ impl ItemLook {
             dimmed: false,
             fuel: super::fuel::fuel_share(item),
             mark: ItemMark::None,
+            condition: super::wear::shown_condition(item.condition),
         }
     }
 

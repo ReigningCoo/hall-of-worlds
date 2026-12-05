@@ -37,7 +37,9 @@ pub fn each(item: &Item) -> u64 {
     };
     let inside: u64 = item.contents.iter().map(|placed| total(&placed.item)).sum();
     let gems: u64 = item.set_gems().map(total).sum();
-    own * times + poured + inside + gems
+    // Worn or decayed, worth as much less (durability plan PR 1).
+    let own = own * times * item.condition.now as u64 / crate::durability::FULL as u64;
+    own + poured + inside + gems
 }
 
 /// What a whole stack is worth in fine units: every item in it.
@@ -46,11 +48,17 @@ pub fn total(item: &Item) -> u64 {
     each(item) * item.count as u64 + stacked
 }
 
+/// What it is mainly made of: by its form, else its category's usual
+/// material (none for food). Also durability's hardness.
+pub fn main_material(item: &Item) -> Option<Material> {
+    material(item).or_else(|| usual_material(item.kind))
+}
+
 /// A made item's materials and labour, before quality.
 fn made(item: &Item) -> u64 {
     let def = item.kind.def();
     let grams = own_grams(item) as u64;
-    let materials = match material(item).or_else(|| usual_material(item.kind)) {
+    let materials = match main_material(item) {
         Some(material) => grams * per_kg(material) / 1000,
         None => grams * FOOD_PER_KG / 1000,
     };

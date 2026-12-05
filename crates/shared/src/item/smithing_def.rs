@@ -9,7 +9,7 @@ use super::{ItemDef, ItemKind, Shape};
 
 impl ItemKind {
     /// Whether it is one of Smithing's tools.
-    pub(super) const fn is_smithing_tool(self) -> bool {
+    pub(crate) const fn is_smithing_tool(self) -> bool {
         matches!(
             self,
             Self::Anvil

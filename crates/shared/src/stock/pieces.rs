@@ -56,6 +56,9 @@ impl Item {
     pub(crate) fn join_stock(&mut self, part: &Item) {
         let grams = part.stock().map_or(0, |form| form.grams);
         if let Some(ItemForm::Stock(form)) = &mut self.form {
+            // At the average condition by grams (durability plan).
+            let joined = (self.condition).joined_by_grams(form.grams, part.condition, grams);
+            self.condition = joined;
             form.grams += grams;
         }
     }

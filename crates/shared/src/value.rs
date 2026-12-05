@@ -23,7 +23,7 @@ mod price;
 mod raw;
 
 pub use coins::Coins;
-pub use item::{each, total};
+pub use item::{each, main_material, total};
 pub use liquid::per_litre;
 pub use price::per_kg;
 

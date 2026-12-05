@@ -63,6 +63,7 @@ Shared building blocks for the client modules. Keep it small.
 - `TakesGifts`, `HeldOverGifts`, `HeldGift`, `GaveItem`: dropping a held item on something to give it to someone, between `inventory` and `talk`.
 - `BandShift`: how far the bands on set items' edges have slid, from `view3d` for `widgets`.
 - `quality_colour`, `NO_QUALITY_NAME`: how an item's quality is shown, for `inventory` and `widgets`.
+- `condition_colour(effectiveness)` (`items.rs`, durability plan PR 1): an item's condition by how well it works, red (broken) through amber (half) to green, for `item_popup`, `widgets`' bar and later the Repair panel.
 - `Portal` (component): `Poi(SeenPoi)` or `Gate(GateInfo)`: clicking it sends the player there and arriving enters its site, or goes through the World Gate into the Hall (`site`); `poi()`. World map pois and World Gates have one; stairs and the Hall's gates are cells of the level, not entities.
 - `Token::no_base`: draws no base, for a world map poi's model; still clickable.
 - `Clickable` (component, marker): its token can be clicked (`view3d::ClickedToken`).
