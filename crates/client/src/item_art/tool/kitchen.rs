@@ -61,9 +61,16 @@ pub(super) fn pan_parts(
 pub(super) fn bowl_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
+    body: Option<&Handle<StandardMaterial>>,
 ) -> Vec<Part> {
-    let clay = materials.add(matte(0.72, 0.5, 0.33, 0.7));
-    let glaze = materials.add(matte(0.86, 0.82, 0.7, 0.35));
+    let clay = match body {
+        Some(body) => body.clone(),
+        None => materials.add(matte(0.72, 0.5, 0.33, 0.7)),
+    };
+    let glaze = match body {
+        Some(body) => body.clone(),
+        None => materials.add(matte(0.86, 0.82, 0.7, 0.35)),
+    };
     vec![
         part(
             meshes.add(ConicalFrustum {

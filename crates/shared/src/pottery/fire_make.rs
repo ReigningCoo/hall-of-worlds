@@ -11,6 +11,7 @@ use crate::craft::{FinishRefused, finish};
 use crate::creature::CreatureKind;
 use crate::id::Id;
 use crate::item::{Item, MadeAt, Quality};
+use crate::ware::Finish;
 
 /// What a firing takes besides the pot.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -52,7 +53,7 @@ pub fn fire(
     let work = firing.work().ok_or(FinishRefused::NotWorkPiece)?;
     let draft = finishing_draft(firing.draft, work.material);
     let id = new_id();
-    finish(
+    let mut item = finish(
         firing.greenware,
         &draft,
         quality,
@@ -60,5 +61,9 @@ pub fn fire(
         id,
         made_at,
         new_id,
-    )
+    )?;
+    if let Some(glazing) = firing.glazing() {
+        item.set_finish(Finish::Glaze(glazing));
+    }
+    Ok(item)
 }

@@ -20,10 +20,12 @@ use crate::character::CharacterSheet;
 use crate::common::{BenchHere, OpenPanels, ServerTick, ShotAim, Target};
 use crate::connection::ToServer;
 use crate::cooking::OpenCooking;
+use crate::glassblowing::OpenGlassblowing;
 use crate::inventory::{Carried, DrinkPotion, EatKind};
 use crate::jewellery::OpenJewellery;
 use crate::leatherwork::OpenLeatherwork;
 use crate::place_furniture::TogglePlacing;
+use crate::pottery::OpenPottery;
 use crate::smithing::OpenSmithing;
 use crate::spell_design::OpenSpellDesign;
 use crate::tailoring::OpenTailoring;
@@ -34,10 +36,10 @@ use crate::woodwork::OpenWoodwork;
 /// it needs no target and takes no time; one of a kind of item eaten
 /// (`inventory::EatKind`), a potion drunk (`DrinkPotion`); Press Oil's, Press
 /// Juice's or Ferment's panel opened or closed, or the Alchemy, Cooking,
-/// Woodwork, Smithing, Leatherwork, Tailoring, Jewellery or spell design panel (`alchemy::OpenAlchemy`,
+/// Woodwork, Smithing, Leatherwork, Tailoring, Jewellery, Glassblowing, Pottery or spell design panel (`alchemy::OpenAlchemy`,
 /// `cooking::OpenCooking`, `woodwork::OpenWoodwork`, `smithing::OpenSmithing`,
 /// `leatherwork::OpenLeatherwork`, `tailoring::OpenTailoring`,
-/// `jewellery::OpenJewellery`,
+/// `jewellery::OpenJewellery`, `glassblowing::OpenGlassblowing`, `pottery::OpenPottery`,
 /// `spell_design::OpenSpellDesign`), which can be closed
 /// so even when the ability can't be used now. Ranged Attack with no target
 /// starts or stops choosing where to shoot (`common::ShotAim`, `shoot.rs`).
@@ -52,7 +54,7 @@ pub(super) fn use_slots(
     (mut press, mut juice, mut fermenting, mut alchemy, mut cooking, mut design): Panels,
     (mut woodwork, mut place): (MessageWriter<OpenWoodwork>, MessageWriter<TogglePlacing>),
     (mut smithing, mut leatherwork): (MessageWriter<OpenSmithing>, MessageWriter<OpenLeatherwork>),
-    (mut tailoring, mut jewellery): (MessageWriter<OpenTailoring>, MessageWriter<OpenJewellery>),
+    (mut tailoring, mut jewellery, mut glassblowing, mut pottery): Crafts,
     open: Res<OpenPanels>,
     (target, mut aim): (Res<Target>, ResMut<ShotAim>),
 ) {
@@ -122,6 +124,12 @@ pub(super) fn use_slots(
         } else if ability == Ability::Jewellery {
             // And Jewellery by the Jewellery panel (`jewellery`).
             jewellery.write(OpenJewellery);
+        } else if ability == Ability::Glassblowing {
+            // And Glassblowing by the Glassblowing panel (`glassblowing`).
+            glassblowing.write(OpenGlassblowing);
+        } else if ability == Ability::Pottery {
+            // And Pottery by the Pottery panel (`pottery`).
+            pottery.write(OpenPottery);
         } else if ability == Ability::Place {
             // And Place turns placing on or off (`place_furniture`).
             place.write(TogglePlacing);
@@ -153,6 +161,14 @@ type Standing<'w> = (
     Res<'w, Peace>,
     Res<'w, ServerTick>,
     Res<'w, Time>,
+);
+
+/// More crafts' panels.
+type Crafts<'w> = (
+    MessageWriter<'w, OpenTailoring>,
+    MessageWriter<'w, OpenJewellery>,
+    MessageWriter<'w, OpenGlassblowing>,
+    MessageWriter<'w, OpenPottery>,
 );
 
 /// The requesters and panels abilities open.

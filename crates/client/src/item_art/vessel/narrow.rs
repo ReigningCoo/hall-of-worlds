@@ -10,11 +10,13 @@ const BOTTLE_GLASS: [f32; 3] = [0.08, 0.22, 0.12];
 
 /// A wine bottle: a tall body, round shoulders, a long neck and its cork.
 pub(super) fn wine_bottle(kit: &mut Kit) {
-    let glass = kit.materials.add(StandardMaterial {
-        base_color: Color::srgb(BOTTLE_GLASS[0], BOTTLE_GLASS[1], BOTTLE_GLASS[2]),
-        perceptual_roughness: 0.15,
-        reflectance: 0.6,
-        ..default()
+    let glass = kit.body_or(|kit| {
+        kit.materials.add(StandardMaterial {
+            base_color: Color::srgb(BOTTLE_GLASS[0], BOTTLE_GLASS[1], BOTTLE_GLASS[2]),
+            perceptual_roughness: 0.15,
+            reflectance: 0.6,
+            ..default()
+        })
     });
     let cork = kit.matte(CORK, 0.9);
     kit.add(
@@ -44,7 +46,7 @@ pub(super) fn wine_bottle(kit: &mut Kit) {
 /// A flask: flat front to back, leather over its lower part, a pewter neck
 /// and stopper.
 pub(super) fn flask(kit: &mut Kit) {
-    let leather = kit.matte(LEATHER, 0.8);
+    let leather = kit.body_or(|kit| kit.matte(LEATHER, 0.8));
     let pewter = kit.metal(PEWTER);
     let flat = Vec3::new(0.62, 0.7, 0.3);
     kit.add(

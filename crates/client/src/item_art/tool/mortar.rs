@@ -13,10 +13,17 @@ const LEAN: f32 = 0.6;
 pub(super) fn mortar_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
+    body: Option<&Handle<StandardMaterial>>,
 ) -> Vec<Part> {
-    let stone = materials.add(matte(0.62, 0.6, 0.56, 0.85));
+    let stone = match body {
+        Some(body) => body.clone(),
+        None => materials.add(matte(0.62, 0.6, 0.56, 0.85)),
+    };
     let hollow = materials.add(matte(0.42, 0.4, 0.37, 0.95));
-    let pestle = materials.add(matte(0.74, 0.72, 0.68, 0.7));
+    let pestle = match body {
+        Some(body) => body.clone(),
+        None => materials.add(matte(0.74, 0.72, 0.68, 0.7)),
+    };
     let part = |mesh, material: &Handle<StandardMaterial>, transform| Part {
         mesh,
         material: material.clone(),

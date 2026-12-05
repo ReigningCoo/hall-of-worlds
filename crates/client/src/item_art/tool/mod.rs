@@ -1,6 +1,6 @@
 //! Brewing's and Alchemy's tools (`shared::ability::Ability::tool`,
 //! `shared::alchemy::Apparatus::item`): the cauldron, the mortar and pestle,
-//! the retort, the alembic, the cupel, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); the woodworking, leatherworking, tailoring and jewellery tools (`woodwork.rs`, `leatherwork.rs`, `tailoring.rs`, `jewellery.rs`, built as weapons are, not tipped but for the Vat); and Smithing's tools (`smithing.rs`, built as weapons are, tipped by their own rule). Each is built standing upright (y up) and then
+//! the retort, the alembic, the cupel, the filter, the pelican and the oil press; the tap casks are drawn from (`tap.rs`); the lantern (`lantern.rs`); the kitchen tools (`kitchen.rs`); the woodworking, leatherworking, tailoring, jewellery, glassblowing and pottery tools (`woodwork.rs`, `leatherwork.rs`, `tailoring.rs`, `jewellery.rs`, `glass_pottery.rs`, built as weapons are, not tipped but for the Vat and the Glass Pot); and Smithing's tools (`smithing.rs`, built as weapons are, tipped by their own rule). Each is built standing upright (y up) and then
 //! tipped towards the camera, so its picture shows it from the front and a
 //! little above rather than from the top.
 
@@ -13,6 +13,7 @@ mod alembic;
 mod cauldron;
 mod cupel;
 mod filter;
+mod glass_pottery;
 mod jewellery;
 mod kitchen;
 mod lantern;
@@ -24,7 +25,10 @@ mod retort;
 mod smithing;
 mod tailoring;
 mod tap;
+mod ware;
 mod woodwork;
+
+pub(super) use ware::ware_parts;
 
 /// How far a tool is tipped back about x, so its front faces the camera more.
 const TIP: f32 = -0.7;
@@ -51,6 +55,9 @@ pub(super) fn tool_parts(
     if jewellery::is_jewellery(kind) {
         return jewellery::picture_parts(kind, meshes, materials);
     }
+    if glass_pottery::is_glass_pottery(kind) {
+        return glass_pottery::picture_parts(kind, meshes, materials);
+    }
     let parts = upright_parts(kind, meshes, materials);
     let tipped = Transform::from_rotation(Quat::from_rotation_x(TIP));
     parts
@@ -70,16 +77,16 @@ fn upright_parts(
 ) -> Vec<Part> {
     match kind {
         ItemKind::Cauldron => cauldron::cauldron_parts(meshes, materials),
-        ItemKind::MortarAndPestle => mortar::mortar_parts(meshes, materials),
-        ItemKind::Retort => retort::retort_parts(meshes, materials),
-        ItemKind::Alembic => alembic::alembic_parts(meshes, materials),
-        ItemKind::Cupel => cupel::cupel_parts(meshes, materials),
+        ItemKind::MortarAndPestle => mortar::mortar_parts(meshes, materials, None),
+        ItemKind::Retort => retort::retort_parts(meshes, materials, None),
+        ItemKind::Alembic => alembic::alembic_parts(meshes, materials, None),
+        ItemKind::Cupel => cupel::cupel_parts(meshes, materials, None),
         ItemKind::Filter => filter::filter_parts(meshes, materials),
-        ItemKind::Pelican => pelican::pelican_parts(meshes, materials),
+        ItemKind::Pelican => pelican::pelican_parts(meshes, materials, None),
         ItemKind::Tap => tap::tap_parts(meshes, materials),
         ItemKind::Lantern => lantern::lantern_parts(meshes, materials),
         ItemKind::Pan => kitchen::pan_parts(meshes, materials),
-        ItemKind::Bowl => kitchen::bowl_parts(meshes, materials),
+        ItemKind::Bowl => kitchen::bowl_parts(meshes, materials, None),
         ItemKind::Sieve => kitchen::sieve_parts(meshes, materials),
         kind if smithing::is_smithing(kind) => smithing::upright_parts(kind, meshes, materials),
         _ => oil_press::oil_press_parts(meshes, materials),
@@ -111,6 +118,8 @@ pub fn tool_pieces(
         tailoring::bench_parts(kind, meshes, materials)
     } else if jewellery::is_jewellery(kind) {
         jewellery::bench_parts(kind, meshes, materials)
+    } else if glass_pottery::is_glass_pottery(kind) {
+        glass_pottery::bench_parts(kind, meshes, materials)
     } else {
         upright_parts(kind, meshes, materials)
     };

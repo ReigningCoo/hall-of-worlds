@@ -7,6 +7,7 @@ use crate::ferment::GlassTime;
 use crate::item::Item;
 use crate::item_form::ItemForm;
 use crate::material::{Category, Material};
+use crate::ware::Finish;
 
 /// What an empty bottle weighs, in grams: small, thick glass and a stopper.
 pub const EMPTY_GRAMS: u32 = 120;
@@ -29,6 +30,9 @@ pub struct BottleForm {
     /// What it is made of when not glass (glass and pottery plan PR 1): none
     /// for glass and older saves.
     pub material: Option<Material>,
+    /// Its glass's colour, when blown from coloured glass (glass and pottery
+    /// plan PR 5). None in older saves.
+    pub finish: Option<Finish>,
 }
 
 /// What bottles usually are: glass.
@@ -44,6 +48,7 @@ impl BottleForm {
             sealed: false,
             glass: GlassTime::default(),
             material: None,
+            finish: None,
         }
     }
 
@@ -52,6 +57,7 @@ impl BottleForm {
     pub fn refilled(&self, liquid: Option<Liquid>) -> Self {
         Self {
             material: self.material,
+            finish: self.finish,
             ..Self::new(liquid, self.look)
         }
     }
@@ -135,6 +141,7 @@ impl<'de> Deserialize<'de> for BottleForm {
             return Ok(Self {
                 glass: wire.glass,
                 material: wire.material,
+                finish: wire.finish,
                 ..bottle
             });
         }
@@ -144,6 +151,7 @@ impl<'de> Deserialize<'de> for BottleForm {
         Ok(Self {
             glass: saved.glass,
             material: saved.material,
+            finish: saved.finish,
             ..bottle
         })
     }
@@ -158,6 +166,7 @@ struct Wire {
     sealed: bool,
     glass: GlassTime,
     material: Option<Material>,
+    finish: Option<Finish>,
 }
 
 /// A bottle as saved, now or before liquids.
@@ -175,6 +184,8 @@ struct Saved {
     glass: GlassTime,
     #[serde(default)]
     material: Option<Material>,
+    #[serde(default)]
+    finish: Option<Finish>,
 }
 
 impl Item {

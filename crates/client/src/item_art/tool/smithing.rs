@@ -134,6 +134,23 @@ pub(super) fn picture_parts(
     crate::item_art::ranged::parts(&model, cells, Fit::Even, paint, meshes, materials)
 }
 
+/// A ware of Smithing's (the Crucible) in its picture, its body (built as
+/// leather) drawn in `body` instead (glass and pottery plan PR 5).
+pub(super) fn ware_picture_parts(
+    kind: ItemKind,
+    body: StandardMaterial,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) -> Vec<Part> {
+    let model = picture_model(kind);
+    let paint = |stuff| match stuff {
+        Stuff::Leather => body.clone(),
+        other => material(kind, other),
+    };
+    let cells = super::cells(kind);
+    crate::item_art::ranged::parts(&model, cells, Fit::Even, paint, meshes, materials)
+}
+
 /// A tool standing upright, untipped, in the pictures' units: how a Forge
 /// shows its Anvil, Slack Tub and Grindstone (`tool_pieces`).
 pub(super) fn upright_parts(

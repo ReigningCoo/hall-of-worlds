@@ -87,6 +87,7 @@ fn a_bisque_firing_alone_makes_the_pot_of_its_body() {
     .unwrap();
     assert_eq!(made.kind, ItemKind::Vessel);
     assert_eq!(made.made_of(), Some(Material::Earthenware));
+    assert_eq!(made.finish(), None, "unglazed");
     let grams = fired_grams(&cup, Material::Earthenware, pot.id).unwrap();
     assert_eq!(made.own_weight(), grams);
     assert_eq!(finish_seed(pot.id), finish_seed(Id::for_test(40)));
@@ -130,6 +131,20 @@ fn a_glaze_is_mopped_on_and_fired_again() {
     assert_eq!(glazing.glazing(), Some(Glazing::Lead { green: false }));
     let used = fire_use(&glazing).unwrap();
     assert!(used.glaze >= 1 && used.colourant == 0);
+    let mut ids = stand_ins();
+    let made = fire(
+        &glazing,
+        Quality::Common,
+        CreatureKind::Human,
+        None,
+        &mut || ids(),
+    )
+    .unwrap();
+    assert_eq!(
+        made.finish(),
+        Some(crate::ware::Finish::Glaze(Glazing::Lead { green: false })),
+        "it keeps its glaze"
+    );
     let once = steps(&[Tool::Kiln, Tool::GlazeMop]);
     assert_eq!(
         firing(&jug, &once, &pot, Some(&lead)).check(),
@@ -246,6 +261,7 @@ fn refractory_wares_are_never_glazed() {
     .unwrap();
     assert_eq!(made.kind, ItemKind::Cupel);
     assert_eq!(made.made_of(), Some(Material::Earthenware));
+    assert_eq!(made.name(), "Cupel");
 }
 
 #[test]

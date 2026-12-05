@@ -44,7 +44,9 @@ impl RecipeForm {
             | Craft::Smithing
             | Craft::Leatherwork
             | Craft::Tailoring
-            | Craft::Jewellery => "Recipe".to_owned(),
+            | Craft::Jewellery
+            | Craft::Glassblowing
+            | Craft::Pottery => "Recipe".to_owned(),
         }
     }
 
@@ -57,7 +59,9 @@ impl RecipeForm {
             | Craft::Smithing
             | Craft::Leatherwork
             | Craft::Tailoring
-            | Craft::Jewellery => false,
+            | Craft::Jewellery
+            | Craft::Glassblowing
+            | Craft::Pottery => false,
         }
     }
 

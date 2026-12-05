@@ -8,6 +8,9 @@ use super::look::{Look, RingLook, setting_looks};
 
 /// How this item looks, if it has a form to go by.
 pub fn look_of(item: &Item) -> Option<Look> {
+    if let Some(skin) = super::Skin::of_ware(item) {
+        return Some(Look::Ware(item.kind, skin));
+    }
     match item.kind {
         ItemKind::Parcel => return Some(Look::Parcel),
         ItemKind::Keepsake => return Some(Look::Keepsake),
@@ -63,7 +66,14 @@ pub fn look_of(item: &Item) -> Option<Look> {
         | ItemKind::Pliers
         | ItemKind::Blowpipe
         | ItemKind::Graver
-        | ItemKind::Burnisher) => {
+        | ItemKind::Burnisher
+        | ItemKind::GlassPot
+        | ItemKind::BlowingIron
+        | ItemKind::Jacks
+        | ItemKind::Pontil
+        | ItemKind::WedgingWire
+        | ItemKind::TurningTool
+        | ItemKind::GlazeMop) => {
             return Some(Look::Tool(kind));
         }
         kind if super::ranged::is_gear(kind) => return Some(Look::Gear(kind)),
@@ -120,7 +130,7 @@ pub fn look_of(item: &Item) -> Option<Look> {
         return Some(Look::Egg(egg));
     }
     if let Some(vessel) = item.vessel() {
-        return Some(Look::Vessel(vessel.vessel));
+        return Some(Look::Vessel(vessel.vessel, super::Skin::of_vessel(item)));
     }
     if let Some(log) = item.log() {
         return Some(Look::Log(log.wood));

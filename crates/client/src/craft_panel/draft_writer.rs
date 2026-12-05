@@ -27,6 +27,10 @@ pub struct DraftWriter {
     pub request: RollRequest,
     /// What is typed in the Name box (empty: the automatic name).
     pub name: String,
+    /// The values a craft keeps its dropdowns to (Pottery's clay bodies and
+    /// clay vessels): an option offering any of these offers only them;
+    /// empty, everything.
+    pub only: Vec<OptionValue>,
     /// The kinds offered, as last shown.
     kinds: Vec<ItemKind>,
     /// Each option's values offered, as last shown.
@@ -142,7 +146,7 @@ fn show_options(dom: &mut Dom, form: &str, writer: &mut DraftWriter) {
         let shown = takes.contains(&field);
         dom.set_flag(&id, "hidden", !shown);
         let now = match (&found, shown) {
-            (Some(found), true) => values(field, found),
+            (Some(found), true) => kept_to(values(field, found), &writer.only),
             _ => Vec::new(),
         };
         if (asked(&writer.request, field)).is_some_and(|value| !now.contains(&value)) {
@@ -168,6 +172,14 @@ fn show_options(dom: &mut Dom, form: &str, writer: &mut DraftWriter) {
         &mut writer.request,
         &mut writer.extras,
     );
+}
+
+/// `values` kept to those in `only` when any of them are there.
+fn kept_to(mut values: Vec<OptionValue>, only: &[OptionValue]) -> Vec<OptionValue> {
+    if values.iter().any(|value| only.contains(value)) {
+        values.retain(|value| only.contains(value));
+    }
+    values
 }
 
 /// What this event did on the writer in `form`, if anything.

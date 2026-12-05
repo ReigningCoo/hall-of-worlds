@@ -14,13 +14,17 @@ const RECEIVER: Vec3 = Vec3::new(0.65, -0.55, 0.0);
 pub(super) fn alembic_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
+    body: Option<&Handle<StandardMaterial>>,
 ) -> Vec<Part> {
-    let copper = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.78, 0.45, 0.25),
-        metallic: 0.8,
-        perceptual_roughness: 0.4,
-        ..default()
-    });
+    let copper = match body {
+        Some(body) => body.clone(),
+        None => materials.add(StandardMaterial {
+            base_color: Color::srgb(0.78, 0.45, 0.25),
+            metallic: 0.8,
+            perceptual_roughness: 0.4,
+            ..default()
+        }),
+    };
     let glass = materials.add(StandardMaterial {
         base_color: Color::srgba(0.72, 0.85, 0.8, 0.55),
         alpha_mode: AlphaMode::Blend,

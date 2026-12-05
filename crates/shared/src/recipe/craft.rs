@@ -24,6 +24,10 @@ pub enum Craft {
     Tailoring,
     /// Jewellery's Designs (jewellery plan PR 4).
     Jewellery,
+    /// Glassblowing's Forms (glass and pottery plan PR 5).
+    Glassblowing,
+    /// Pottery's Forms (glass and pottery plan PR 5).
+    Pottery,
 }
 
 impl Craft {
@@ -36,6 +40,8 @@ impl Craft {
             Self::Leatherwork => "Leatherwork",
             Self::Tailoring => "Tailoring",
             Self::Jewellery => "Jewellery",
+            Self::Glassblowing => "Glassblowing",
+            Self::Pottery => "Pottery",
         }
     }
 

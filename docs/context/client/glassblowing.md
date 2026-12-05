@@ -1,0 +1,44 @@
+# client: glassblowing
+
+The Glassblowing panel (glass and pottery plan PR 5, owner 2026-12-01; on `craft_panel`, as the Leatherwork and Smithing panels): opened by the Glassblowing ability, a moving panel with two tabs. Glassblowing: the five tools (Glass Pot, Blowing Iron, Jacks, Pontil, and the Glass Furnace's own Lehr) along the top as octagons, dragged or clicked down into one row of steps, each step's boxes taking carried Sand, Lime, a flux (Ash, Soda, a Lead ingot), a colourant (or a Gold ingot for ruby) and glass stock. The Glass Pot alone on the row melts what is in its boxes into glass (`GlassJob::Melt`: the Sand and Lime stacks' counts, the flux, the glass as cullet, the colourant); the other tools with a form from the Forms tab blow it from the one piece of glass in the boxes (`GlassJob::Blow`), into a mould with the Mould checkbox under the row. What one run makes is shown at its least quality with its chance and the beyond-skill note, by the server's own check (`Inventory::check_glassblowing`); Start sends `ClientMessage::Glassblow`, and colour fills along the steps as each run winds up. Forms (owner's name for the designs page): the foundations' drafts tab with Glassblowing's words. Not the rules (`shared::glassblowing`) nor the server's side (`connections/glass_pottery/`). Native and web.
+
+## Files
+
+- `crates/client/src/glassblowing/mod.rs`: `GlassblowingPlugin`, `OpenGlassblowing`, the module list.
+- `bench.rs`: `Kind` (Sand, Lime, Flux, Colourant, Glass), `Station` (a `glassblowing::Tool` and its inputs), `Bench` (resource: the panel's document, the steps, the form (`Draft` and its name), `mould`, the count, `Running`, each step's seconds for the fill (`spans`), what the last run made); `melts` (the Glass Pot on the row), `tools`, `clear`, `insert`, `shift`, `remove` (the form goes with the last step), `all` of a kind in step order, `stacks`, `keep_to_hand`. Kept when the panel closes.
+- `here.rs`: `WorksNow` (the Glass Furnace faced with its cell and tools, whether it is lit (`common::Benches`), a town's virtual one by its Glassworks (`town_glass_furnace` from `CurrentDungeon::buildings`); `glassworks()` as the rules take it, `has_lehr`, `bench_at`), `Works` (resource) kept by `keep_works` while the panel is open, found by `WorksHere` the way the server's `connections/glass_pottery/shop.rs` finds it.
+- `checker.rs`: `Checker` (system param: carried, sheet, workshop; `check`, `changed`).
+- `limits.rs`: `MOST_BOXES` (6 a step), at most three stacks of Sand and of Lime, one flux, one colourant and four pieces of glass on the row; `to_hand` (carried only), `kind_of` (Sand, Lime, a colourant or Gold ingot, a flux by `Flux::of`, Glass stock), `station_ok`, `bench_ok`, `has_room`, `tip`.
+- `spaces.rs`: `Place` (`Draft`, first among the first step's spaces while blowing, or `Input(step, n)`), `places`, `in_place`, `fits`, `drop_in`, `put` (emptying the form's space takes it off), `swap_fits`, `swap_boxes`, `SpaceIcons` (the form's scroll, a flask).
+- `order.rs`: `Unready::{NoSteps, PotAlone, NoForm, MeltOnly, OneGlass, Refused}`, `Bench::order` (a melt of everything in the boxes; a blowing of the form, the row's tools, the one piece of glass and the mould), `check` (`Inventory::check_glassblowing` at the workshop), `most_runs` (a melt as often as the carried Sand gives its batch; a blowing as often as the piece gives what one takes; the server stopping when anything runs out).
+- `tools.rs`: `COLUMN`, `FORM`, `does_id` (`glassblowing-does-*` in `craft.ftl`), `StepIcons` (the Lehr's furnace icon; the rest draw their item), `step_look`, `locked_why` (a tool's sub-skill not known yet, learnt on first carrying it; the Lehr away from a Glass Furnace, never by its sub-skill, learnt by working there), `locked_look`, `used_quality` (by `Inventory::glass_tool`: the furnace's, else the best carried, else a town's Common), `step_name`, `id`.
+- `rows.rs`: `draw_rows` (both canvases again when the row, what is carried, the skills, the workshop or a drag's aim changes), `ToolRow`, `StepRow`, `ToolNode`, `StepNode`, `EndNode`, `SpaceNode`.
+- `drag.rs`: `press_bench` and `drop_on_bench` as the Leatherwork panel's (`craft_panel::Presser`), `BenchDrag`, `BenchAim`, `Dragging`, `BenchSpots`, `Places`.
+- `fit.rs`: `fit_side` (the side below the steps once the row is wider than 480).
+- `side.rs`: `answer_panel` (Start sends the order and keeps what one run makes and its steps' seconds; Stop `CancelAbility`; Clear; the count's buttons; the Mould checkbox), `show_side` (the words, where the player works (a lit furnace, one not lit, a town's, away), the buttons, the product's frame, its name (a melt's whole weight too), the chance or why not; the Mould checkbox while blowing, what the form takes, `craft_panel::beyond_words` by Glassblowing), `ProductSlot`.
+- `words.rs`: `product_item` (a melt's first piece by `melted`, a blowing by `glassblowing::blow` at the least quality, in its glass's colour), `melt_grams`, `product_name`, `chance_words`, `needs_words` (a form's tools), `GLOW`.
+- `refusals.rs`: `unready_words` (the panel's reasons and every `GlassOrderRefused`, `MeltRefused` and `BlowRefused` in words).
+- `run.rs`: `follow_run` (`AbilityStarted` and `AbilityLanded` of Glassblowing: what it made (`Crafted::Made`) shown in the end place at the rolled quality), `step_seconds` (a melt's `melt_seconds` on the Glass Pot, a blowing's `Tool::seconds` each), `show_fill`.
+- `markup.rs`: `GLASSBLOWING` (`glassblowing/panel`, tabs Glassblowing and Forms, `design_page` with `words`, the canvases `tools` and `steps`, `where`, `mould_row`/`mould`, `needs`, `beyond`, the side's `start`, count buttons, `clear`, `product`, `product_name`, `chance`; `book_page`), `WORDS`, `AT_FURNACE`, `COLD_FURNACE`, `IN_TOWN`, `AWAY`.
+- `open.rs`: `open_panel` (with `inventory::OpenCharacter`), `bind_panel`, `notice_closed`, `tell_open` (`common::OpenPanels`).
+- `forms/`: `mod.rs` (`Forms`: the tab, the book's document, the `craft_panel::DraftWriter`, the forms listed, the removal asked about; `TABS`, `kinds` (every kind in `glassblowing::PRODUCTS`), `FormsPage`); `markup.rs` (`FORMS_BOOK`, form `glass_forms`); `show.rs` (`spawn_book`, `show_forms`, heading "Write a form"); `answer.rs` (`answer_forms`: Write sends `RecipeAsk::WriteDraft` for `recipe::Craft::Glassblowing`, the star, Use (`use_form`: the form on the bench, with the Blowing Iron, Jacks, the Pontil if it is finished on one, and the Lehr when the row is empty; back to the Glassblowing tab), Remove asked first).
+- `debug_api.rs` (debug API only): `client.glassblowing`.
+
+## Public API
+
+- `GlassblowingPlugin`.
+- `OpenGlassblowing` (message): opens the panel, or closes it if open (`abilities`, on using Glassblowing).
+
+## Depends on
+
+- `craft_panel` (the macros, tools, steps, spaces, input boxes, presses, the side, the run, drafts), `inventory` (`Carried`, `OpenCharacter`), `character` (`CharacterSheet`), `common` (`BenchHere`, `Benches`, `CurrentDungeon`, `GameView`, `HeldRefusal`, `KnownItems`, `OwnAbility`, `OpenPanels`, `Session`, `Wording`, `UiPointer`, `TouchGesture`, `PointerSystems`), `connection` (`ToServer`, `FromServer`), `dom`, `widgets`; shared `glassblowing`, `glass`, `craft`, `recipe` (`Craft::Glassblowing`), `crafting_bench` (`Craft::GlassFurnace`, `town_glass_furnace`), `herb` (skill values), `protocol` (`Landed::Glass`, `Crafted`).
+
+## Used by
+
+- `abilities` (`OpenGlassblowing`).
+
+## Notes
+
+- Owner's decisions (2026-12-01): one row; a tool per sub-skill; the designs page called "Forms"; everything that works by mouse works by touch (the shared `Presser`).
+- Claude's choices: the Lehr is the fifth octagon, pale only away from a Glass Furnace (faced, lit or not, or a town's), since its Annealing is learnt by practice there; the Glass Pot is alone on the row to melt; any step's boxes take any input (read in step order); a melt uses the whole of each Sand and Lime stack put in (split a stack in the Inventory for a smaller batch); blowing refuses Sand, Lime, a flux or a colourant in the boxes and wants exactly one piece of glass; Use on an empty row lays out the form's tools; the Mould checkbox shows while blowing and is sent with the order; the Forms tab's form is `glass_forms`, not `forms`, so the Pottery panel's can be open beside it; the beyond-skill note by Glassblowing itself.
+- Ids: `glassblowing/kit.<0..4>` (top row in `Tool::ALL`'s order, the Lehr 4), `glassblowing/step.<n>`, `glassblowing/end.0`, `glassblowing/draft.0`, `glassblowing/input.<step × 100 + n>`, `glassblowing/start`, `glassblowing/clear`, `glassblowing/mould`, `glassblowing/tabs`; the Forms tab's form `glass_forms` (`glass_forms/draft_kind`, `glass_forms/draft_<option>`, `glass_forms/name_box`, `glass_forms/write`, `glass_forms/load.<row>` (Use), `glass_forms/favourite.<row>`, `glass_forms/remove.<row>`, `glass_forms/really_remove`).

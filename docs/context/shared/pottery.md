@@ -50,5 +50,5 @@ Pottery (glass and pottery plan PR 3, owner 2026-12-01; the plan and its decisio
 ## Notes
 
 - Claude's first guesses for the owner to tune: every quality step and halving, which products are turned, the waste, temper and glaze amounts, the times and the tools' weights.
-- A fired pot doesn't keep its glaze yet (vessels and wares have only a material): PR 5 draws them by glaze and will need it kept; the glaze counts now only in quality.
+- A fired pot keeps its glaze (PR 5: `ware::Finish::Glaze`, set by `fire`; `Glazing` is serde), which the client draws.
 - Nothing waits: drying is part of the first firing (owner). The Turning Tool's foot, handle, slip or sgraffito and the glaze have no request fields, so they decide no options.

@@ -7,7 +7,7 @@ use super::{CLAY, CORK, Kit, LEATHER, handle, mouth};
 
 /// A jug: a round belly, a narrower neck with a rim, and a handle.
 pub(super) fn jug(kit: &mut Kit) {
-    let clay = kit.matte(CLAY, 0.85);
+    let clay = kit.body_or(|kit| kit.matte(CLAY, 0.85));
     let belly = Transform::from_xyz(-0.1, -0.3, 0.0).with_scale(Vec3::new(1.0, 0.9, 1.0));
     kit.add(Sphere::new(0.78), &clay, belly);
     let neck = ConicalFrustum {
@@ -28,7 +28,7 @@ pub(super) fn jug(kit: &mut Kit) {
 /// A waterskin: a soft leather bag, flatter front to back, its neck tied
 /// with a cord and stoppered.
 pub(super) fn waterskin(kit: &mut Kit) {
-    let leather = kit.matte(LEATHER, 0.75);
+    let leather = kit.body_or(|kit| kit.matte(LEATHER, 0.75));
     let cord = kit.matte([0.78, 0.7, 0.52], 0.9);
     let cork = kit.matte(CORK, 0.9);
     let bag = Transform::from_xyz(0.0, -0.25, 0.0).with_scale(Vec3::new(0.95, 0.72, 0.45));

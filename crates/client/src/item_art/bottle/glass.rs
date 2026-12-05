@@ -35,6 +35,9 @@ pub(super) fn shade(glass: Glass) -> Color {
         Glass::Smoky => Color::srgb(0.38, 0.38, 0.4),
         Glass::Violet => Color::srgb(0.52, 0.3, 0.78),
         Glass::Rose => Color::srgb(0.9, 0.5, 0.62),
+        Glass::Turquoise => Color::srgb(0.25, 0.75, 0.72),
+        Glass::Milky => Color::srgb(0.92, 0.92, 0.9),
+        Glass::Ruby => Color::srgb(0.78, 0.08, 0.2),
     }
 }
 

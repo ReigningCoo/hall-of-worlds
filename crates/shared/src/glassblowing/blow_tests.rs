@@ -225,6 +225,11 @@ fn blowing_makes_an_empty_glass_vessel_and_gives_the_moil_back() {
     assert_eq!(vessel.vessel, VesselKind::Jug);
     assert!(vessel.liquid.is_none());
     assert_eq!(blown.item.made_of(), Some(Material::Glass));
+    assert_eq!(
+        blown.item.finish(),
+        Some(crate::ware::Finish::Glass(GlassColour::Blue)),
+        "it keeps its glass's colour"
+    );
     assert_eq!(blown.item.own_weight(), used.grams);
     let cullet = blown.cullet.unwrap();
     assert_eq!(

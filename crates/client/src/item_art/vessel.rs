@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use shared::vessel::VesselKind;
 
 use super::Part;
+use super::skin::{Skin, skin_material};
 
 mod big;
 mod cups;
@@ -20,13 +21,16 @@ const TIP: f32 = -0.6;
 /// (a long one's built twice as big and halved).
 pub(super) fn vessel_parts(
     vessel: VesselKind,
+    skin: Option<Skin>,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
+    let body = skin.map(|skin| materials.add(skin_material(skin)));
     let mut kit = Kit {
         meshes,
         materials,
         parts: Vec::new(),
+        body,
     };
     match vessel {
         VesselKind::Tankard => cups::tankard(&mut kit),
@@ -64,6 +68,8 @@ struct Kit<'a> {
     meshes: &'a mut Assets<Mesh>,
     materials: &'a mut Assets<StandardMaterial>,
     parts: Vec<Part>,
+    /// Its body's look by material and finish, when not its usual one.
+    body: Option<Handle<StandardMaterial>>,
 }
 
 impl Kit<'_> {
@@ -74,6 +80,17 @@ impl Kit<'_> {
             material: material.clone(),
             transform: at,
         });
+    }
+
+    /// Its body's look: the skin's, else `usual`'s.
+    fn body_or(
+        &mut self,
+        usual: impl FnOnce(&mut Self) -> Handle<StandardMaterial>,
+    ) -> Handle<StandardMaterial> {
+        match self.body.clone() {
+            Some(body) => body,
+            None => usual(self),
+        }
     }
 
     /// A look that isn't metal: this colour and roughness.

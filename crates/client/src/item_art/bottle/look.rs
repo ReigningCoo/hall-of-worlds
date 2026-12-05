@@ -1,8 +1,10 @@
 //! `BottleLook`: a bottle's shape, glass and stopper, picked on the client from
 //! the bottle's look seed (owner, 2026-11-17: shapes are the client's alone).
 
+use shared::glass::GlassColour;
 use shared::potion::BottleForm;
 use shared::rng::Seed;
+use shared::ware::Finish;
 
 /// A bottle's outline. Most are turned on a lathe from a side outline; the
 /// square, hexagonal, hip flask and heart are not round.
@@ -58,10 +60,15 @@ pub enum Glass {
     Smoky,
     Violet,
     Rose,
+    /// Only blown from glass of these colours (glass and pottery plan PR 5),
+    /// never picked from a seed.
+    Turquoise,
+    Milky,
+    Ruby,
 }
 
 impl Glass {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 10] = [
         Self::Clear,
         Self::PaleGreen,
         Self::Amber,
@@ -69,7 +76,28 @@ impl Glass {
         Self::Smoky,
         Self::Violet,
         Self::Rose,
+        Self::Turquoise,
+        Self::Milky,
+        Self::Ruby,
     ];
+
+    /// The glass a seed may pick (the rest only blown).
+    #[cfg(test)]
+    pub const SEEDED: usize = 7;
+
+    /// The glass a bottle blown from glass of this colour is drawn in.
+    pub fn of_colour(colour: GlassColour) -> Self {
+        match colour {
+            GlassColour::Green => Self::PaleGreen,
+            GlassColour::Clear | GlassColour::Crystal => Self::Clear,
+            GlassColour::Blue => Self::Cobalt,
+            GlassColour::Amber => Self::Amber,
+            GlassColour::Purple => Self::Violet,
+            GlassColour::Turquoise => Self::Turquoise,
+            GlassColour::OpaqueWhite => Self::Milky,
+            GlassColour::Ruby => Self::Ruby,
+        }
+    }
 }
 
 /// What closes it: there is always one.
@@ -118,6 +146,11 @@ impl BottleLook {
             (Stopper::Glass, 2),
             (Stopper::Cloth, 2),
         ]);
+        // Blown from coloured glass (`shared::ware::Finish`): that colour.
+        let glass = match form.finish {
+            Some(Finish::Glass(colour)) => Glass::of_colour(colour),
+            _ => glass,
+        };
         Self {
             shape,
             glass,
