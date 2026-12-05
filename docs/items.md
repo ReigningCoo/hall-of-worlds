@@ -7,7 +7,11 @@ has_children: true
 
 # Items
 
-The things you can find, buy, wear and carry: armour, clothes and shoes worn in layers, jewellery, herbs, fruit and nuts, vegetables, pulses and grains, mushrooms, fungi and lichens, [weapons](weapons/), [blunt weapons](blunt-weapons/) and [ranged weapons](ranged-weapons/), casks, vessels to drink from and pour, yeast, logs and kindling, and the meat, hides and other parts taken from animals by [butchery](butchery). Back to [Gameplay](gameplay).
+The things you can find, buy, wear and carry: armour, clothes and shoes worn in layers, jewellery, herbs, fruit and nuts, vegetables, pulses and grains, mushrooms, fungi and lichens, [weapons](weapons/), [blunt weapons](blunt-weapons/) and [ranged weapons](ranged-weapons/), casks, vessels to drink from and pour, yeast, logs and kindling, and the meat, hides and other parts taken from animals by [butchery](butchery). How things wear, go off and are repaired is on [Condition and repair](durability). Back to [Gameplay](gameplay).
+
+## Condition
+
+Every item also has a condition: how good it is compared with new. Use wears things down and time makes food go off; worn things work less well until repaired. See [Condition and repair](durability).
 
 ## Quality
 
