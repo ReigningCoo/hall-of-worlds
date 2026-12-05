@@ -1,13 +1,13 @@
 # Durability, decay and repair: plan
 
-The owner's plan of 2026-12-03 (chat local_8075d823), in 7 PRs. Built so far: PR 1, the core and display (`shared: durability`, the item popup's condition line, the grids' bar and crack, `server.condition`). The effectiveness curve's power (2: 50% works at 75%) is still the owner's to confirm; 2.3 would give about 80%.
+The owner's plan of 2026-12-03 (chat local_8075d823), in 7 PRs. Built so far: PR 1, the core and display (`shared: durability`, the item popup's condition line, the grids' bar and crack, `server.condition`); PR 2, decay (its clock carried and lying, warmth, preserving and salting by holding Salt over meat or a hide, `ItemKind::Spoiled`, food and materials by condition, hides rotting by it, the popup's freshness line). The effectiveness curve's power (2: 50% works at 75%) is still the owner's to confirm; 2.3 would give about 80%.
 
 ## Context
 
 Items never wear or go off. The game has clocks that make things *better* (casks and bottles ageing, green wood seasoning, food resting, yeast developing). The only damage is ammunition's one-off `damaged` flag ("Real item health later" in `shared/src/ranged/breaking.rs`). Several things are waiting for durability:
 
 - `todo-item-durability`: blunt heads (flanges, split faces, beaks) should wear plate faster, and shields should take the harm they block.
-- Raw hides should rot after 7 h (`livestock::HIDE_ROTS_AFTER_SECONDS` and `tanning::hide_rotten` exist, but nothing runs the clock).
+- Raw hides should rot after 7 h (`livestock::HIDE_ROTS_AFTER_SECONDS` existed, but nothing ran the clock; done in PR 2).
 
 **Owner's decisions:**
 - Durability is a percentage: how good the item is compared with perfect.
@@ -152,7 +152,7 @@ This is the design other chats build from. Every craft's carried tools wear as t
 ## PRs (in order)
 
 1. **Core (built):** the `Condition` type and save compatibility; rules by kind; stacking averages; value; popup line and grid bar. Nothing changes condition yet. The server's debug API `server.condition` sets it for testing.
-2. **Decay:** server clocks carried and lying, preservation, spoiled forms (Rotten food, Waste); food and raw-material effects; the hide clock with salting. The vinegar rule moves onto decay if it fits cleanly.
+2. **Decay (built):** server clocks carried and lying, preservation, spoiled forms (Rotten food, Waste); food and raw-material effects; the hide clock with salting. The vinegar rule stays its own (it changes a liquid in a cask or vessel, which don't decay).
 3. **Combat wear:** `Hit` names its items; weapons, armour and shields wear and lose effect; blunt head multipliers; broken at 0%; monster loot dropped at 90–100%.
 4. **Other wear:** tools in crafts and felling, footwear by walking and the ground, clothes and bags by playtime, and slower bag moves.
 5. **Repair:** the Whetstone item, the Repair ability and the server action, by tool and sub-skill, with cleaning for crafting tools.

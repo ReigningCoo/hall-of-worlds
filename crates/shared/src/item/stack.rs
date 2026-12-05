@@ -204,6 +204,11 @@ impl Item {
             // A counted stack joins at the average (durability plan).
             copy.condition = Default::default();
         }
+        // Clocks run on whatever they are stacked with; salted stays apart.
+        copy.decay = crate::durability::Decay {
+            salted: copy.decay.salted,
+            ..Default::default()
+        };
         if let Some(ItemForm::Herb(herb)) = &mut copy.form {
             // Each one looks a little different: a stack keys on herb and quality.
             herb.look = 0;

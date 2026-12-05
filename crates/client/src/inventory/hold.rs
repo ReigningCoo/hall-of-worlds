@@ -9,6 +9,7 @@ use shared::wear::WearAt;
 mod coat;
 mod feed;
 mod quick;
+mod salt;
 pub(super) use feed::feeding;
 pub(super) use quick::{QuickFrom, quick_target};
 
@@ -56,6 +57,8 @@ pub(super) enum Target {
     /// A paste on a weapon or ammunition, coated with its poison
     /// (`shared::coating`), if it can be.
     Coat { onto: Id, allowed: bool },
+    /// Salt on meat or a raw hide, salted (`shared::durability`), if it can be.
+    Salt { onto: Id, allowed: bool },
     /// On a closed bag: on the first stack in it it all fits on, or else wherever
     /// there is room in it, if there is.
     Bag {
@@ -106,6 +109,7 @@ fn onto_item(
     let under = &under.item;
     (feed::feed_aim(inventory, item, under))
         .or_else(|| coat::coat_aim(inventory, item, under))
+        .or_else(|| salt::salt_aim(inventory, item, under))
         .or_else(|| pour_aim(inventory, item, under))
 }
 
@@ -221,6 +225,7 @@ pub(super) fn drop_move(
         | Target::Pour { .. }
         | Target::Feed { .. }
         | Target::Coat { .. }
+        | Target::Salt { .. }
         | Target::Cells { allowed: false, .. }
         | Target::Bag { place: None, .. }
         | Target::Bag { onto: Some(_), .. } => {

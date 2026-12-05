@@ -1,7 +1,7 @@
 //! Decay by kind (owner): how long something lasts at Common on its clock,
-//! and what it turns into at 0%. The clocks themselves (playtime carried,
-//! world time on the ground, warmth) and preserving come with PR 2; these
-//! lifetimes are first guesses.
+//! whether warmth paces it (what rots), and what it turns into at 0%. The
+//! clock itself is `clock.rs`, preserving `preserve.rs`; these lifetimes are
+//! first guesses.
 
 use crate::butchery::Piece;
 use crate::item::{Item, ItemKind};
@@ -11,7 +11,7 @@ const HOUR: u64 = 60 * 60;
 const DAY: u64 = 24 * HOUR;
 
 /// What a decayed item becomes at 0% (owner).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Spoils {
     /// One generic Rotten food item, its weight kept.
     RottenFood,
@@ -22,10 +22,12 @@ pub enum Spoils {
 }
 
 /// How an item decays: `seconds` of its clock at Common (quality lengthens
-/// it by toughness), and what it spoils into.
+/// it by toughness), whether warmth paces it (`food::warmth_percent`: what
+/// rots, stopped below freezing), and what it spoils into.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct DecayRule {
     pub seconds: u64,
+    pub warmth: bool,
     pub spoils: Spoils,
 }
 
@@ -34,19 +36,33 @@ pub struct DecayRule {
 /// everything made to last don't.
 pub fn decay_rule(item: &Item) -> Option<DecayRule> {
     use Spoils::*;
-    let rule = |seconds, spoils| Some(DecayRule { seconds, spoils });
+    // Everything rots, warmth pacing it, but ointments, pastes and potions.
+    let rot = |seconds, spoils| {
+        Some(DecayRule {
+            seconds,
+            warmth: true,
+            spoils,
+        })
+    };
+    let rule = |seconds, spoils| {
+        Some(DecayRule {
+            seconds,
+            warmth: false,
+            spoils,
+        })
+    };
     match item.kind {
-        ItemKind::Meat | ItemKind::RawMeat => rule(2 * DAY, RottenFood),
+        ItemKind::Meat | ItemKind::RawMeat => rot(2 * DAY, RottenFood),
         ItemKind::AnimalPart => match item.butchered().map(|form| &form.piece) {
-            Some(Piece::Hide) => rule(HIDE_ROTS_AFTER_SECONDS, Waste),
-            _ => rule(DAY, Waste),
+            Some(Piece::Hide) => rot(HIDE_ROTS_AFTER_SECONDS, Waste),
+            _ => rot(DAY, Waste),
         },
-        ItemKind::Fruit | ItemKind::Vegetable | ItemKind::Fungus => rule(7 * DAY, RottenFood),
-        ItemKind::Egg => rule(21 * DAY, RottenFood),
-        ItemKind::Dish | ItemKind::Intermediate => rule(3 * DAY, RottenFood),
-        ItemKind::Bread => rule(5 * DAY, RottenFood),
-        ItemKind::DwarvenBread => rule(90 * DAY, RottenFood),
-        ItemKind::Herb => rule(14 * DAY, Waste),
+        ItemKind::Fruit | ItemKind::Vegetable | ItemKind::Fungus => rot(7 * DAY, RottenFood),
+        ItemKind::Egg => rot(21 * DAY, RottenFood),
+        ItemKind::Dish | ItemKind::Intermediate => rot(3 * DAY, RottenFood),
+        ItemKind::Bread => rot(5 * DAY, RottenFood),
+        ItemKind::DwarvenBread => rot(90 * DAY, RottenFood),
+        ItemKind::Herb => rot(14 * DAY, Waste),
         ItemKind::Ointment | ItemKind::Paste => rule(30 * DAY, Waste),
         ItemKind::Bottle if item.bottle().is_some_and(|bottle| bottle.is_potion()) => {
             rule(60 * DAY, SpoiledPotion)

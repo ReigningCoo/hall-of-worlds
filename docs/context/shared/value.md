@@ -31,7 +31,7 @@ What every item is worth (trading plan PR 1, `docs/context/trading.md`): one det
 
 - The rule (owner, 2026-11-27): value = (materials + labour) × quality. Materials are the item's own weight × its material's price a kg; labour is the time to make it at Common with no bonuses (`BASE_MINUTES` × its kind's `make_percent`), paid in full however skilled the maker. Raw goods are priced by weight and abundance instead.
 - Anchored so a Common apple (200 g, Uncommon fruit) is 1 copper, a Poor one ½. Every other figure is Claude's first guess, to balance.
-- No quality counts as Common. Coins are worth what they say, never multiplied. Quest items are worth nothing (no shop takes them).
+- No quality counts as Common. Coins are worth what they say, never multiplied. Quest items are worth nothing (no shop takes them), and so is anything spoiled (`ItemKind::Spoiled`, durability plan PR 2).
 - Containers add their contents' own values (each at its own quality). Liquids add at Common, except a bottle's potion, which takes the bottle's quality (a bottle's quality is its potion's).
 - Set pieces (`shared::item_set`) are valued as any item of their kind and quality; nothing about sets changes value yet, and nothing stops them being traded.
 - A server's own herbs are valued as any herb (herbs go by weight and quality), so a client without its mods agrees.

@@ -12,6 +12,7 @@ mod pour;
 mod press;
 mod quick;
 mod read;
+mod salt;
 mod slot_at;
 mod tie;
 mod trade;

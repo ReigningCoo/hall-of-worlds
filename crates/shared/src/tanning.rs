@@ -28,7 +28,7 @@ mod vat;
 
 pub use agent::{Agent, OIL_GRAMS, grams_each, grams_in};
 pub use check::{Taken, TanChecked, TanRefused, Tanning};
-pub use hide::{TanHide, hide_rotten, rotten_at};
+pub use hide::{TanHide, rotten};
 pub use plan::{WORK_STEPS, plan_tanning, rolled};
 pub use soak::Soaking;
 pub use tannage::{HOUR_MINUTES, tannage, wait_minutes, yield_percent};

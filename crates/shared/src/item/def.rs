@@ -33,6 +33,7 @@ impl ItemKind {
                 Self::Dyestuff | Self::AlumStone => self.dye_def(), // `dye_def.rs`
                 _ if self.is_glass_or_clay_good() => self.glass_def(), // `glass_def.rs`
                 Self::Meat | Self::AnimalPart => self.butchery_def(), // `butchery_def.rs`
+                Self::Spoiled => self.spoiled_def(),         // `spoiled_def.rs`
                 _ if self.is_stock_or_work() => self.stock_def(), // `stock_def.rs`
                 _ if self.has_tool_row() => self.tool_def(), // `tool_def.rs`
                 // A recipe scroll (`shared::recipe`): one cell, counted, no quality.

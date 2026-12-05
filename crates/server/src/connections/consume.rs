@@ -9,6 +9,7 @@
 
 use bevy::prelude::*;
 use shared::bonus::{may_use_on_self, usable_on_self};
+use shared::durability::freshened;
 use shared::energy::handling_cost;
 use shared::id::Id;
 use shared::item::Item;
@@ -85,8 +86,15 @@ pub(super) fn consume(client: &mut Client, world: &mut ServerWorld, item: Id) ->
         }
         Ok(eaten) => {
             let eater = client.inventory.creature;
+            // As long as it is fresh (`durability::freshened`).
+            let effects = shared::bonus::eating(eaten.kind, eater, tick);
+            let effects = effects.map(|effects| freshened(effects, eaten.condition));
             let (sheet, situation) = client.sheet_and_situation();
-            sheet.eat(eaten.kind, eater, situation, tick);
+            sheet.change_effects(situation, tick, |on| {
+                for effect in effects.into_iter().flatten() {
+                    on.add(effect);
+                }
+            });
             client.unsaved = true;
             client.refresh_attributes(tick);
             handling_cost(eaten.total_weight())

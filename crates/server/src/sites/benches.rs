@@ -85,6 +85,7 @@ pub(crate) fn settle_storage(
     let mut changed = false;
     for item in tools.storage_mut() {
         changed |= item.settle_lying_food(now, celsius).seen();
+        changed |= item.settle_lying_decay(now, celsius).seen();
     }
     if changed {
         let (id, index, at) = key;

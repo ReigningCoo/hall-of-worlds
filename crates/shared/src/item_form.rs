@@ -181,6 +181,8 @@ pub enum ItemForm {
     Glaze(crate::clay::GlazeForm),
     /// A ware made of other than its usual material (`shared::ware`).
     Ware(crate::ware::WareForm),
+    /// Gone off (`shared::durability`): which, its weight and cells.
+    Spoiled(crate::durability::SpoiledForm),
 }
 
 impl ItemForm {
@@ -241,6 +243,7 @@ impl ItemForm {
             Self::Glaze(glaze) => glaze.name(),
             // Its material: `Item::name` puts it before the kind's name.
             Self::Ware(ware) => ware.material.name().to_owned(),
+            Self::Spoiled(spoiled) => spoiled.name().to_owned(),
         }
     }
 

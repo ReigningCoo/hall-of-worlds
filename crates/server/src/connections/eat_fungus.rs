@@ -35,7 +35,8 @@ pub(super) fn eat_fungus(
     let eater = eater(client, now);
     let known = recognises(client, def);
     let (sheet, situation) = client.sheet_and_situation();
-    sheet.lay_on(eating(def, now, eater), known, situation, now);
+    let effects = shared::durability::freshened(eating(def, now, eater), eaten.condition);
+    sheet.lay_on(effects, known, situation, now);
     client.unsaved = true;
     client.refresh_attributes(now);
 }

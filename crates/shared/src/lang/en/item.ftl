@@ -338,6 +338,19 @@ item-condition = Condition { $percent }%
 item-condition-ceiling = Condition { $percent }% (repairs to { $ceiling }%)
 item-broken = Broken
 item-broken-ceiling = Broken (repairs to { $ceiling }%)
+# What decays (durability plan PR 2): how fresh it is, and about how many
+# hours it has left carried (warmth and the ground change that); salted
+# meat keeps longer, a salted hide not at all until it is tanned.
+item-fresh = Fresh { $percent }%, spoils in about { $hours ->
+    [one] an hour
+   *[other] { $hours } hours
+}
+item-fresh-soon = Fresh { $percent }%, spoils within the hour
+item-fresh-salted = Fresh { $percent }%, salted: spoils in about { $hours ->
+    [one] an hour
+   *[other] { $hours } hours
+}
+item-salted-kept = Salted: keeps until it is tanned
 
 ## A poison coating (`shared::coating`): the hits it has left; its doses
 ## follow, as a paste's.

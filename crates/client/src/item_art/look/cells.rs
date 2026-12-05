@@ -20,6 +20,7 @@ impl Look {
             | Self::Yeast
             | Self::Recipe(_)
             | Self::Solid(_)
+            | Self::Spoiled(_)
             | Self::Dyestuff(_)
             | Self::Colourant(_)
             | Self::Glaze(_)

@@ -83,6 +83,8 @@ fn settle_yeast(clients: &mut [Client], world: &mut ServerWorld) {
             for item in items {
                 changed |= item.settle_lying_yeast(now).seen();
                 changed |= item.settle_lying_food(now, celsius).seen();
+                // Decay (`shared::durability`), rotting at the land's warmth.
+                changed |= item.settle_lying_decay(now, celsius).seen();
                 let casks = item.settle_lying_casks(now);
                 changed |= casks.seen;
                 for name in casks.warned {

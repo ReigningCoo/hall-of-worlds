@@ -159,6 +159,8 @@ pub enum Look {
     /// Lime or Grog, by kind (`salt.rs`, `solids.rs`, `tanning.rs`, `dye.rs`,
     /// `kiln_goods.rs`).
     Solid(shared::item::ItemKind),
+    /// Something spoiled, by what it spoiled into (`spoiled.rs`).
+    Spoiled(shared::durability::Spoils),
     /// A bought dyestuff, by which (`dye.rs`).
     Dyestuff(shared::dyestuff::Dyestuff),
     /// A colourant's powder, by which (`kiln_goods.rs`).

@@ -172,7 +172,7 @@ impl Inventory {
                     source: def.source,
                     key: def.key.clone(),
                     grams: top.own_weight().saturating_mul(count),
-                    quality: top.quality,
+                    quality: top.material_quality(),
                 })
             }
             OrderInput::Liquid { stack, ml } => {
@@ -193,7 +193,7 @@ impl Inventory {
                             source: def.source,
                             key: def.key.clone(),
                             grams: ml,
-                            quality: top.quality,
+                            quality: top.material_quality(),
                         })
                     }
                 }

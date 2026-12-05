@@ -42,3 +42,32 @@ fn percentages_go_to_a_tenth() {
     assert_eq!(percent(8_749), "87.4");
     assert_eq!(percent(5), "0");
 }
+
+fn meat(now: u16, salted: bool) -> Item {
+    let mut item = Item::new(Id::for_test(2), ItemKind::Meat);
+    item.quality = Some(shared::item::Quality::Common);
+    item.condition = Condition::new(now, now);
+    item.decay.salted = salted;
+    item
+}
+
+#[test]
+fn what_decays_says_how_fresh_it_is_and_how_long_it_has() {
+    // Meat lasts 2 days carried at Common: 48 hours fresh, 24 at half.
+    assert_eq!(
+        line(&meat(FULL, false)).as_deref(),
+        Some("Fresh 100%, spoils in about 48 hours")
+    );
+    assert_eq!(
+        line(&meat(5_000, false)).as_deref(),
+        Some("Fresh 50%, spoils in about 24 hours")
+    );
+    assert_eq!(
+        line(&meat(10, false)).as_deref(),
+        Some("Fresh 0.1%, spoils within the hour")
+    );
+    assert_eq!(
+        line(&meat(5_000, true)).as_deref(),
+        Some("Fresh 50%, salted: spoils in about 240 hours")
+    );
+}

@@ -19,6 +19,8 @@ pub(super) fn eat_dish(client: &mut Client, eaten: &Item, now: u64) {
     };
     let quality = eaten.quality.unwrap_or_default();
     let well_fed = eating(form, quality, now, Ingredients::built_in());
+    // Shorter as it has gone off (`durability::freshen`).
+    let well_fed = shared::durability::freshen(well_fed, eaten.condition);
     let fungi = Fungi::built_in();
     let poisons: Vec<_> = (food_poisons(form, fungi).into_iter())
         .filter_map(|def| Some((def, def.poison.as_ref()?)))

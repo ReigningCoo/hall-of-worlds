@@ -1,6 +1,6 @@
 # shared: butchery
 
-Butchering corpses (action feedback plan PR 4, owner 2026-11-28): what a killed animal's corpse holds, how hard each part is to take, the quality each taker gets, and the items parts become. The server keeps corpses and runs the taking (`crates/server/src/corpses`, `connections/butcher.rs`); the client's corpse model and Butcher panel are `client: butcher` (PR 5). Hides rotting and curing, blood (bottled), fattening and antler seasons are left for the later production task.
+Butchering corpses (action feedback plan PR 4, owner 2026-11-28): what a killed animal's corpse holds, how hard each part is to take, the quality each taker gets, and the items parts become. The server keeps corpses and runs the taking (`crates/server/src/corpses`, `connections/butcher.rs`); the client's corpse model and Butcher panel are `client: butcher` (PR 5). Parts decay by `shared::durability` (durability plan PR 2: hides rotting in hours unless salted, meat in days, other parts in a day). Curing, blood (bottled), fattening and antler seasons are left for the later production task.
 
 ## Files
 

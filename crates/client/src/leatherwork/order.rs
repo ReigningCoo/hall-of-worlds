@@ -98,8 +98,8 @@ impl Bench {
             true => checking.shop.tanning(checking.vat_room),
             false => checking.shop.making(),
         };
-        let now = checking.now.ok_or(Unready::NoWorld)?;
-        (carried.check_leatherwork(&order, &shop, checking.skills, &now)).map_err(Unready::Refused)
+        checking.now.ok_or(Unready::NoWorld)?;
+        (carried.check_leatherwork(&order, &shop, checking.skills)).map_err(Unready::Refused)
     }
 
     /// How many runs what is carried is enough for, 1 to `MOST_RUNS`: a

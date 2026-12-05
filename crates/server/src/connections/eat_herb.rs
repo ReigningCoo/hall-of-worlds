@@ -23,6 +23,7 @@ pub(super) fn eat_herb(client: &mut Client, world: &ServerWorld, eaten: &Item, n
     let herbalism = skill_value(&client.sheet.skills, HERBALISM);
     client.sheet.herbs.learn_effect(&def.key, 0);
     let effects = eating_herb(def, quality, herbalism, now);
+    let effects = shared::durability::freshened(effects, eaten.condition);
     let (sheet, situation) = client.sheet_and_situation();
     sheet.change_effects(situation, now, |on| {
         for effect in effects {

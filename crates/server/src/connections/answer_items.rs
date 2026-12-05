@@ -12,6 +12,8 @@ use crate::ground::GroundAction;
 use crate::ids::new_id;
 use crate::sites::{self};
 
+pub(super) mod salt;
+
 /// Answers a message about items. Whether the client is still welcome.
 pub(super) fn answer_items(
     client: &mut Client,

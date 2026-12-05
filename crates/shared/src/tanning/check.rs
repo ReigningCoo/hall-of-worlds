@@ -15,8 +15,8 @@ pub struct Tanning<'a> {
     pub agents: &'a [&'a Item],
     /// Parchment rather than Rawhide, when limed with Ash.
     pub parchment: bool,
-    /// Whether the hide has rotted (`hide_rotten` of its clock, the
-    /// server's to keep).
+    /// Whether the hide has rotted (`rotten`: its decay clock, the server's
+    /// to keep).
     pub rotten: bool,
 }
 

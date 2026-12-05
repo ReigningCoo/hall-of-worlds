@@ -100,7 +100,9 @@ fn coins_split_by_kind() {
 fn every_kind_has_a_value() {
     for kind in ItemKind::ALL {
         let item = Item::new(Id::for_test(6), kind);
-        if item.kind.coin_value().is_none() {
+        if kind == ItemKind::Spoiled {
+            assert_eq!(each(&item), 0, "spoiled things are worth nothing");
+        } else if item.kind.coin_value().is_none() {
             assert!(each(&item) > 0, "{kind:?} is worth nothing");
         }
     }

@@ -39,6 +39,7 @@ pub(super) fn let_go_of(
         || super::pour::pour_on(held, aim, holding, carried, held_stock, out)
         || super::feed::feed_on(held, aim, holding, carried, held_stock, out)
         || super::coat::coat_on(held, aim, holding, carried, held_stock, out)
+        || super::salt::salt_on(held, aim, holding, carried, held_stock, out)
         || super::read::read_on(held, aim, holding, carried, held_stock, out)
     {
         return;
