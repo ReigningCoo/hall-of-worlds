@@ -54,6 +54,7 @@ Trading with shops, NPCs and players, in 7 PRs, all in order, all built. The own
 
 - The Trading skill, under Social (`social/trading`, built; it was already in the tree). Negative practice (`Skills::unpractise`, built in PR 2): flows up halving as practice does, never below 1 on a known node, the best kept.
 - Beggars (`CreatureKind::Beggar`, in every town): the first NPCs in the list; giving them coins (their side empty) raises town standing slightly, by amount, with a daily cap. As built (PR 7, Claude's figures to balance): a point of standing a 10 copper, at most 3 points a town a UTC day (a fifth of a quest), counting past Known as tips do; by Give Item too; other gifts to a beggar still give the 2 points of a helpful act (the server's `quests/alms.rs`).
+- The Way Inn's barkeeps sell (tutorial plan PR 4, owner's "Pay at the bar" 2026-12-06; Claude's choices to check): a menu of a tankard of ale, a cup of cider and a cup of wine, made afresh and never running out, traded as a shop (a tavern) at a stranger's rates, about a silver each as the vessel is the buyer's; they buy nothing, and give no standing (`shared: trade`'s `bar.rs`, the server's `connections/trade/bar.rs`).
 - New characters get 1 gold for testing (to be lowered to a real starting amount; the server's `starting_kit.rs`); the Nearby panel (`inventory/give.rs`) is removed (speaking to and trading with any NPC later). Built in PR 2, with the T key and the trade button opening an empty window (`client: trade`) for PRs 4 and 6 to fill.
 
 ## PRs

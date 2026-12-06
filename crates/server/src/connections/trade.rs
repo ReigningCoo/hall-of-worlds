@@ -6,12 +6,14 @@
 //! bought stays the shop's and what is sold or offered stays carried, so
 //! closing, walking out of reach, leaving the level or going simply forgets
 //! the trade. While anything waits in the receive box (`received.rs`), no
-//! trade can start.
+//! trade can start. The Way Inn's barkeeps trade as a shop that only sells
+//! (`bar.rs`).
 
 use bevy::prelude::*;
 use shared::id::Id;
 use shared::poi::ChunkPos;
 use shared::protocol::{ServerMessage, TradeAsk, TradeEnd, TradeNews};
+use shared::quest::Standing;
 use shared::site::BuildingKind;
 use shared::skill::SkillId;
 use shared::trade::{Rates, Refusal, ShopTrade, TradingSetting};
@@ -20,6 +22,7 @@ use super::Client;
 use crate::ServerWorld;
 use crate::sites::{ShopTerms, shop_terms};
 
+mod bar;
 mod change;
 mod deal_change;
 mod deal_open;
@@ -49,6 +52,14 @@ pub(super) fn open(client: &mut Client, world: &mut ServerWorld, with: Id) -> bo
         );
         return tell(client, TradeNews::Refused(Refusal::Unclaimed));
     }
+    if bar::barkeep_in_reach(client, world, with) {
+        if let Some(dealing) = client.trade.dealing.take()
+            && !end(client, dealing.with, TradeEnd::Closed)
+        {
+            return false;
+        }
+        return bar::open_bar(client, world, with);
+    }
     if crate::sites::keeper_building(client, world, with).is_none() {
         client.trade.asked.push(DealAsk::Open(with));
         return true;
@@ -62,13 +73,13 @@ pub(super) fn open(client: &mut Client, world: &mut ServerWorld, with: Id) -> bo
     crate::sites::open_trade(client, world, with)
 }
 
-/// A trade was opened with the shop `with` keeps, in `town`: any other open
-/// one is closed, and its rates for this character are told. `false` if the
-/// client has gone.
+/// A trade was opened with the shop `with` keeps, in `town` (none: The Way
+/// Inn's bar): any other open one is closed, and its rates for this
+/// character are told. `false` if the client has gone.
 pub(crate) fn trade_opened(
     client: &mut Client,
     with: Id,
-    town: ChunkPos,
+    town: Option<ChunkPos>,
     shop: BuildingKind,
 ) -> bool {
     if let Some(old) = client.trade.shop.take().filter(|old| old.with != with)
@@ -103,7 +114,7 @@ pub(super) fn answer(client: &mut Client, world: &mut ServerWorld, ask: TradeAsk
         debug!("Refused {ask:?} with no trade open");
         return tell(client, TradeNews::Refused(Refusal::NotHere));
     };
-    let terms = shop_terms(client, world, trade.with).filter(|terms| terms.in_reach);
+    let terms = terms_of(client, world, trade.with).filter(|terms| terms.in_reach);
     let Some(terms) = terms else {
         return end(client, trade.with, TradeEnd::OutOfReach);
     };
@@ -130,7 +141,14 @@ pub(super) fn keep_in_reach(client: &mut Client, world: &mut ServerWorld) -> boo
     let Some(with) = client.trade.shop.as_ref().map(|trade| trade.with) else {
         return true;
     };
-    crate::sites::near_shop(client, world, with) || end(client, with, TradeEnd::OutOfReach)
+    crate::sites::near_shop(client, world, with)
+        || bar::barkeep_in_reach(client, world, with)
+        || end(client, with, TradeEnd::OutOfReach)
+}
+
+/// The side of the shop or bar `with` keeps, if any.
+fn terms_of(client: &Client, world: &mut ServerWorld, with: Id) -> Option<ShopTerms> {
+    shop_terms(client, world, with).or_else(|| bar::bar_terms(client, world, with))
 }
 
 impl Client {
@@ -142,9 +160,11 @@ impl Client {
 }
 
 /// The rates a shop of `town` gives this character, by their standing there
-/// and their Trading.
-fn rates(client: &Client, town: ChunkPos) -> Rates {
-    let standing = crate::quests::standing(&client.character.quests, town);
+/// and their Trading; The Way Inn's bar (no town) as to a stranger.
+fn rates(client: &Client, town: Option<ChunkPos>) -> Rates {
+    let standing = town.map_or(Standing::Stranger, |town| {
+        crate::quests::standing(&client.character.quests, town)
+    });
     Rates::for_shop(standing, trading(client))
 }
 
@@ -168,6 +188,7 @@ fn end(client: &mut Client, with: Id, why: TradeEnd) -> bool {
         .is_some_and(|shop| shop.with == with)
     {
         client.trade.shop = None;
+        client.trade.bar.clear();
     }
     if client
         .trade
@@ -185,6 +206,8 @@ fn tell(client: &mut Client, news: TradeNews) -> bool {
     client.link.send(&ServerMessage::Trade(news))
 }
 
+#[cfg(test)]
+mod bar_tests;
 #[cfg(test)]
 mod deal_tests;
 #[cfg(test)]

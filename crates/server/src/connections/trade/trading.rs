@@ -3,6 +3,7 @@
 //! (saved) its Trading setting and receive box.
 
 use shared::id::Id;
+use shared::item::Item;
 use shared::protocol::TradeAsk;
 use shared::trade::{Received, ShopTrade, Side, TradingSetting};
 
@@ -13,6 +14,9 @@ use crate::storage::TradeSave;
 pub(crate) struct Trading {
     /// The shop trade open, if any: not saved.
     pub(super) shop: Option<ShopTrade>,
+    /// The Way Inn's bar's menu while a trade with a barkeep is open
+    /// (`bar.rs`): made afresh each time one opens, never saved.
+    pub(super) bar: Vec<Item>,
     /// The trade with a character open, asked or being asked: not saved.
     pub(super) dealing: Option<Dealing>,
     /// What it asked this tick of trades with characters, done once every

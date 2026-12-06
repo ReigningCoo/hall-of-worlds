@@ -13,6 +13,7 @@ The rules every trade goes by (trading plan PR 3, `docs/context/trading.md`), sh
 - `trade/buying.rs` (trading tweaks PR 2): the Buying box, `BUYING_COLUMNS` (8), `BUYING_ROWS` (4), `BoxPlace { x, y, rotation }`, `ShopTrade::buy(item, at, stock)`, `unbuy`, `buying_rows(stock)`. Tests in `trade/buying_tests.rs`.
 - `trade/received.rs` (PR 5): `Place { item, to, x, y, rotation }` (where in the inventory a thing is taken out to), `Received { items }` (the receive box: `is_empty`, `take(place, carried)`, `take_all`), `TradingSetting` (`Allow`, `Ask` the default, `Never`).
 - `trade/complete.rs`: `complete(...) -> Completed { inventory, received, stock, totals, paid, payment }`.
+- `trade/bar.rs` (tutorial plan PR 4): The Way Inn's bar, `BAR_SHOP` (it trades as a `Tavern`), `bar_menu(new_id)`: a full oak tankard of ale, a cup of cider and a cup of wine (Common, fermented with a Common yeast), new ids each time; about a silver each at a shop's rates (mostly the vessel's own worth). Tests in `trade/bar_tests.rs`.
 - Coins carried and paid: `item/inventory/pay.rs` (`Inventory::coins_carried`, `pay_coins`, `receive_coins`, `PayRefused`; see `shared/item.md`).
 
 ## Public API
@@ -31,11 +32,11 @@ The rules every trade goes by (trading plan PR 3, `docs/context/trading.md`), sh
 
 ## Depends on
 
-- `shared::value` (`total`, `copper_shown`, `FINE_PER_COPPER`), `item` (inventory, coins), `quest` (`Standing`), `shop` (`sells`), `site` (`BuildingKind`), `spot`.
+- `shared::value` (`total`, `copper_shown`, `FINE_PER_COPPER`), `item` (inventory, coins), `quest` (`Standing`), `shop` (`sells`), `site` (`BuildingKind`), `spot`; for the bar `vessel`, `fermentation`, `fruit`, `vegetable`, `potion`, `material`.
 
 ## Used by
 
-- `shared::protocol` (`TradeAsk`, `TradeNews`, `ClientMessage::SetTrading`), `server` (`connections/trade.rs` and its `deal_*.rs`, `sites` reach, `storage::TradeSave`).
+- `shared::protocol` (`TradeAsk`, `TradeNews`, `ClientMessage::SetTrading`), `server` (`connections/trade.rs` and its `deal_*.rs` and `bar.rs`, `sites` reach, `storage::TradeSave`).
 
 ## Notes
 

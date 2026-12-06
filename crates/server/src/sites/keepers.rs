@@ -87,18 +87,39 @@ pub(crate) fn keeper_building(client: &Client, world: &mut ServerWorld, with: Id
     shop_of(client, world, with).map(|shop| shop.building.look.id)
 }
 
-/// A shop's side of a trade with the player, as their level has it.
+/// A shop's side of a trade with the player, as their level has it: a
+/// town's shop, or The Way Inn's bar (`connections::trade`'s `bar.rs`).
 pub(crate) struct ShopTerms {
-    /// The town it is in.
-    pub(crate) town: ChunkPos,
+    /// The town it is in: none at The Way Inn's bar, which only sells.
+    pub(crate) town: Option<ChunkPos>,
     /// What kind of shop it is (what it normally sells).
     pub(crate) kind: BuildingKind,
     /// What it has.
     pub(crate) stock: Vec<Item>,
     /// Whether the player is within `trade::REACH` of its door.
     pub(crate) in_reach: bool,
-    /// Where its save is: site, level and building.
-    at: (SiteId, u32, u16),
+    /// Where its save is: site, level and building. None at the bar, whose
+    /// stock is the client's own menu.
+    at: Option<(SiteId, u32, u16)>,
+}
+
+impl ShopTerms {
+    /// The Way Inn's bar's side: its menu, and whether the barkeep is near
+    /// enough.
+    pub(crate) fn bar(stock: Vec<Item>, in_reach: bool) -> Self {
+        Self {
+            town: None,
+            kind: shared::trade::BAR_SHOP,
+            stock,
+            in_reach,
+            at: None,
+        }
+    }
+
+    /// Whether it buys what players sell: every shop but the bar.
+    pub(crate) fn buys(&self) -> bool {
+        self.at.is_some()
+    }
 }
 
 /// The shop `with` keeps on the player's level, if any, with what it has.
@@ -108,13 +129,13 @@ pub(crate) fn shop_terms(client: &Client, world: &mut ServerWorld, with: Id) -> 
     let level = world.site(shop.id).levels.get(&shop.index);
     let stock = level.and_then(|level| level.records.get(&with));
     Some(ShopTerms {
-        town: shop.poi.chunk,
+        town: Some(shop.poi.chunk),
         kind: shop.building.look.kind,
         stock: stock
             .map(|record| record.carried.clone())
             .unwrap_or_default(),
         in_reach: shop.in_reach(at),
-        at: (shop.id, shop.index, shop.building.look.id),
+        at: Some((shop.id, shop.index, shop.building.look.id)),
     })
 }
 
@@ -128,6 +149,7 @@ pub(crate) fn near_shop(client: &Client, world: &mut ServerWorld, with: Id) -> b
 
 /// A trade with a shop completed: what it has now, `sold` to it at game
 /// minute `minute` (gone sooner than its own stock, `shop::sold_gone`).
+/// Nothing is kept of the bar's.
 pub(crate) fn traded_with(
     world: &mut ServerWorld,
     terms: &ShopTerms,
@@ -135,7 +157,9 @@ pub(crate) fn traded_with(
     stock: Vec<Item>,
     (sold, minute): (&[Id], u64),
 ) {
-    let (id, index, building) = terms.at;
+    let Some((id, index, building)) = terms.at else {
+        return;
+    };
     let level = world.site_mut(id).levels.entry(index).or_default();
     let level_stock_len = level.records.get(&with).map_or(0, |had| had.carried.len());
     let saved = level.buildings.entry(building).or_default();
