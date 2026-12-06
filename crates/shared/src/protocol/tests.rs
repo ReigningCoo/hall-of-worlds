@@ -165,6 +165,12 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             building: 4,
         }),
         ClientMessage::Quest(super::QuestAsk::Log),
+        ClientMessage::Quest(super::QuestAsk::Inn(super::InnAsk::Talk {
+            mob: Id::for_test(6),
+        })),
+        ClientMessage::Quest(super::QuestAsk::Inn(super::InnAsk::Accept(
+            crate::tutorial::InnQuest::Cooking,
+        ))),
         ClientMessage::Mark(super::MarkAsk::Add {
             at: (-3, 70),
             icon: crate::map_mark::MarkIcon::Camp,
@@ -490,6 +496,26 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
                 (6, super::Marker::Taken),
             ],
         }),
+        ServerMessage::Quest(super::QuestNews::Inn(super::InnNews::Talk {
+            mob: Id::for_test(6),
+            occupation: crate::mob::Occupation::Innkeeper,
+            offer: Some(super::InnOffer {
+                quest: crate::tutorial::InnQuest::Ale,
+                state: super::InnOfferState::Ready,
+            }),
+        })),
+        ServerMessage::Quest(super::QuestNews::Inn(super::InnNews::Book {
+            entries: vec![super::InnEntry {
+                quest: crate::tutorial::InnQuest::Hall,
+                state: super::QuestState::Taken,
+                counts: vec![1, 0, 0],
+            }],
+            tracked: true,
+        })),
+        ServerMessage::Quest(super::QuestNews::Inn(super::InnNews::Markers(vec![(
+            Id::for_test(6),
+            super::Marker::Ready(crate::quest::QuestKind::Normal),
+        )]))),
         ServerMessage::Quest(super::QuestNews::Talk {
             town: ChunkPos { x: 2, y: -1 },
             building: 4,

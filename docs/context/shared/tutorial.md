@@ -1,0 +1,39 @@
+# shared: tutorial
+
+The Way Inn's tutorial, told as quests from Garrick Tailor, the innkeeper (tutorial plan PR 1 of 5; owner's decisions 2026-12-06): a fixed chain, the same for every character, each quest teaching one thing. Nothing is generated (unlike `shared::quest`): the chain is data, its giver a mob by `mob::Occupation` rather than a door, and progress one `TutorialBook` per character, not per planet. The server raises a `Deed` where each thing is confirmed (PR 2); the client words everything from `tutorial.ftl` (PR 3).
+
+## Files
+
+- `crates/shared/src/tutorial.rs`: `mod` lines, re-exports, `TUTORIAL_DISH` (`boiled_egg`).
+- `tutorial/quest.rs`: `InnQuest` (the chain's order, `next`, `key`, `is_offered`).
+- `tutorial/chapter.rs`: `Chapter`, `TutorialStep`, `Handout`; `InnQuest::chapter` (every quest's steps, chest, handout, spell and reward).
+- `tutorial/deed.rs`: `Deed`, `Whose`.
+- `tutorial/gift.rs`: `Gift`.
+- `tutorial/spell.rs`: `given_spell`.
+- `tutorial/book.rs`: `TutorialBook`, `TutorialStage`.
+- `crates/shared/src/lang/en/tutorial.ftl`: Garrick's, the cook's and the barkeep's words.
+
+## Public API
+
+- `InnQuest::{Welcome, Room, Cooking, Ale, GivenSpell, OwnSpell, Hall, Wild}` (serde by place, new ones at the end; `ALL` in order): the note, then "A Room of Your Own", "Something to Eat", "A Drink at the Bar", "A Little Light", "A Spell of Your Own", "Out into the Hall", "Into the Wild". `chapter()`, `next()`, `key()` (`tutorial.ftl`'s), `is_offered()` (all but the note).
+- `Chapter { quest, giver, steps, chest, handout, spell, reward }`: `steps` one after another (`TutorialStep { deed, count }`); `chest` put into the player's own room's chest when taken (Room: belt, keyring, `Pouch`, 2 `Candles`; one `TookFromChest` a thing); `handout` given by the staff named when talked to (Cooking: the cook's 2 eggs and a Boiled Egg recipe scroll); `spell` written into the spellbook when taken (GivenSpell: `given_spell()`); `reward` on handing in (Cooking a kitchen knife, Ale a waterskin (the tankard bought is theirs), OwnSpell a Mana potion, Hall a `HerbPouch`, Wild a Mortar & Pestle; Room, GivenSpell none).
+- `Deed::{TookFromChest, TalkedTo(Occupation), ReadRecipe(dish), Cooked(dish), Ate(dish), Bought, Drank, Cast(Whose), Designed, ReachedHall, ThroughGate, BackIn, Picked}` (dishes by key), `Whose::{Given, Own}`; `key()` (`inn-step-<key>`), `dish()`.
+- `Gift::{Item(ItemKind), Candles(n), KitchenKnife, Waterskin, ManaPotion, Eggs(n), Recipe(dish)}`: described here, made by the server (ids, forms); `kind()`, `count()`, `quality()` (Common).
+- `given_spell()`: Light on the caster, effects only, so it works inside the inn.
+- `TutorialBook { taken, counts, done }` (serde defaults: old saves load empty): `offered()` (the first not done after the note while none is under way; characters who never read the note are offered Room too), `stage()` (`TutorialStage::{Offered, UnderWay, Ready, Finished}` for Garrick's marker), `read_welcome()` (the note done, Room taken), `take`, `step_at`, `deed(&Deed)` (moves the step under way on when it waits for that deed; nothing else), `is_ready`, `turn_in`, `abandon` (offered again from the start), `is_done`.
+- Messages are `protocol::inn_quest` (`QuestAsk::Inn`, `QuestNews::Inn`; `protocol.md`).
+
+## Depends on
+
+- `shared::mob` (`Occupation`), `shared::item` (`ItemKind`, `Quality`), `shared::spell` (`Spell`, `Effect::Light`).
+
+## Used by
+
+- `shared::protocol`'s `inn_quest.rs`. To come: the server (PR 2: saves, offers, deeds, rewards), the client (PR 3: talk panel, Quest Log, tracked quest).
+
+## Notes
+
+- One quest at a time, in order; a step's deed counts only while it is the step under way, so doing things early never counts.
+- `TalkedTo` is any staff of that occupation in the player's instance (names differ between instances).
+- Rewards and chest contents are Claude's suggestions from the plan, for the owner to change; the lantern and oil leave the starting kit in PR 2 (Light replaces them, the candles the fallback).
+- `inn-welcome-chest` is the line the welcome note gains (PR 2/3).

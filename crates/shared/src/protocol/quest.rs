@@ -52,6 +52,8 @@ pub enum QuestAsk {
     /// giver's door, while the quest is taken: answered by entering it
     /// (`EnterLevel`), or nothing.
     Enter(QuestId),
+    /// The Way Inn's tutorial quests (shared::tutorial).
+    Inn(super::InnAsk),
 }
 
 /// What the server tells a client about quests.
@@ -117,6 +119,8 @@ pub enum QuestNews {
     /// are paced by `Gait::slower` of it and the player's). `None` when
     /// nobody is with them. Sent whenever it changes.
     Escort(Option<crate::movement::Gait>),
+    /// The Way Inn's tutorial quests (shared::tutorial).
+    Inn(super::InnNews),
 }
 
 /// A quest a step of which the character has already done, not taken yet.
