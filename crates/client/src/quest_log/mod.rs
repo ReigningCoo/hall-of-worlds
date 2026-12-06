@@ -11,6 +11,7 @@ mod button;
 mod detail;
 mod entries;
 mod icon;
+mod inn;
 mod input;
 mod markup;
 mod open;

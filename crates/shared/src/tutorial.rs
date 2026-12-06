@@ -27,5 +27,10 @@ pub use spell::given_spell;
 /// The dish the cooking quest teaches: its key in `cooking::dishes`.
 pub const TUTORIAL_DISH: &str = "boiled_egg";
 
+/// How near (cells, any way: the larger of the two) the player must be to
+/// talk to one of the inn's folk. The server checks it; the client walks
+/// into it first.
+pub const TALK_CELLS: i64 = 2;
+
 #[cfg(test)]
 mod tests;

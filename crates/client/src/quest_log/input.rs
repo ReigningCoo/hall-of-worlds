@@ -3,19 +3,19 @@
 //! the full map there. A tap arrives as a press, so all of it works by touch.
 
 use bevy::prelude::*;
-use shared::protocol::{ClientMessage, QuestAsk};
+use shared::protocol::{AnyQuest, ClientMessage, InnAsk, QuestAsk};
 
 use super::state::LogPanel;
 use crate::common::CurrentWorld;
 use crate::connection::ToServer;
 use crate::dom::{UiEvent, UiValue};
 use crate::minimap::FullMap;
-use crate::quests::QuestBook;
+use crate::quests::{InnBook, QuestBook};
 
 pub(super) fn read_events(
     mut events: MessageReader<UiEvent>,
     mut panel: ResMut<LogPanel>,
-    book: Res<QuestBook>,
+    (book, mut inn): (Res<QuestBook>, ResMut<InnBook>),
     world: Option<Res<CurrentWorld>>,
     mut full_map: ResMut<FullMap>,
     mut to_server: MessageWriter<ToServer>,
@@ -32,15 +32,25 @@ pub(super) fn read_events(
                 panel.abandoning = false;
                 None
             }
-            (UiValue::Pressed, "track") => panel.chosen.map(|id| {
-                // Pressing the one chosen to follow stops following it.
-                let again = book.tracked == Some(id);
-                QuestAsk::Track((!again).then_some(id))
+            (UiValue::Pressed, "track") => panel.chosen.map(|quest| match quest {
+                AnyQuest::Town(id) => {
+                    // Pressing the one chosen to follow stops following it.
+                    let again = book.tracked == Some(id);
+                    if !again {
+                        // The server forgets Garrick's following unsaid.
+                        inn.tracked = false;
+                    }
+                    QuestAsk::Track((!again).then_some(id))
+                }
+                AnyQuest::Inn(_) => QuestAsk::Inn(InnAsk::Track(!inn.tracked)),
             }),
             (UiValue::Pressed, "abandon") => {
                 let sure = panel.abandoning;
                 panel.abandoning = !sure;
-                panel.chosen.filter(|_| sure).map(QuestAsk::Abandon)
+                panel.chosen.filter(|_| sure).map(|quest| match quest {
+                    AnyQuest::Town(id) => QuestAsk::Abandon(id),
+                    AnyQuest::Inn(quest) => QuestAsk::Inn(InnAsk::Abandon(quest)),
+                })
             }
             (UiValue::Pressed, "target") => {
                 let chunk = at.and_then(|at| panel.targets.get(at).copied());

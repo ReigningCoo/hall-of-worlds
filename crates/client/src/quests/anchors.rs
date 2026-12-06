@@ -1,20 +1,19 @@
 //! Where each quest marker goes in the 3D view: over the doors of the town's
 //! givers, over the Hall's gates to planets with quests, and over pois on the
-//! world map with a step to do there; and, for now, over The Way Inn's
-//! innkeeper (`keeper_anchors`).
+//! world map with a step to do there; and over The Way Inn's innkeeper
+//! (`inn_anchors`).
 
 use bevy::prelude::*;
 use shared::dungeon::{CELL_UNITS, WALL_HALF_UNITS};
 use shared::hall::{GatePlace, LEVEL_ROWS, LEVEL_TOP};
 use shared::id::Id;
-use shared::mob::Occupation;
 use shared::poi::ChunkPos;
 use shared::protocol::LevelKind;
 use shared::quest::QuestKind;
 
 use super::signs::OverMark;
-use super::{BossMarks, DoorMarkers, FindMarks, GateQuests, MarkLook, QuestPois};
-use crate::common::{CurrentDungeon, DrawnGround, Occupied, Other, Portal};
+use super::{BossMarks, DoorMarkers, FindMarks, GateQuests, InnMarks, MarkLook, QuestPois};
+use crate::common::{CurrentDungeon, DrawnGround, Other, Portal};
 use crate::dungeon_map::{CELL_SIZE, DOOR_TOP};
 use crate::view3d::{TOKEN_DIAMETER, TokenView};
 
@@ -159,22 +158,24 @@ pub(super) fn boss_anchors(
         .collect()
 }
 
-/// The Way Inn's innkeeper (Garrick Tailor) in sight, with a quest offer's
-/// "!" over his head. A placeholder, client-side only: he has no quests yet.
-/// Giving him real quests (a separate task) replaces this with markers the
-/// server sends, as the givers' doors have.
-pub(super) fn keeper_anchors(tokens: &Tokens, others: &Query<(&Other, &Occupied)>) -> Vec<Anchor> {
+/// The inn's folk in sight with a marker the server sent (Garrick's quest
+/// on offer, under way or ready), over their heads.
+pub(super) fn inn_anchors(
+    marks: &InnMarks,
+    tokens: &Tokens,
+    others: &Query<&Other>,
+) -> Vec<Anchor> {
+    if marks.0.is_empty() {
+        return Vec::new();
+    }
     (tokens.iter())
         .filter(|(.., shown)| shown.get())
         .filter_map(|(view, token, _)| {
-            let (other, occupied) = others.get(view.owner).ok()?;
-            if occupied.0 != Occupation::Innkeeper {
-                return None;
-            }
+            let other = others.get(view.owner).ok()?;
+            let marker = *marks.0.get(&other.id)?;
             let tall = other.kind.def().size.quarters() as f32 / 4.0;
             let at = token.translation() + Vec3::Y * CELL_SIZE * OVER_CREATURE * tall;
-            let look = MarkLook::new(QuestKind::Normal, false);
-            Some((MarkOver::Creature(other.id), at, look))
+            Some((MarkOver::Creature(other.id), at, MarkLook::of(marker)))
         })
         .collect()
 }

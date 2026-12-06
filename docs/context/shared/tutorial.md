@@ -4,14 +4,14 @@ The Way Inn's tutorial, told as quests from Garrick Tailor, the innkeeper (tutor
 
 ## Files
 
-- `crates/shared/src/tutorial.rs`: `mod` lines, re-exports, `TUTORIAL_DISH` (`boiled_egg`).
+- `crates/shared/src/tutorial.rs`: `mod` lines, re-exports, `TUTORIAL_DISH` (`boiled_egg`), `TALK_CELLS` (2: how near, any way, the player must be to talk to the inn's folk; the server checks it, the client walks into it).
 - `tutorial/quest.rs`: `InnQuest` (the chain's order, `next`, `key`, `is_offered`).
 - `tutorial/chapter.rs`: `Chapter`, `TutorialStep`, `Handout`; `InnQuest::chapter` (every quest's steps, chest, handout, spell and reward).
 - `tutorial/deed.rs`: `Deed`, `Whose`.
 - `tutorial/gift.rs`: `Gift`.
 - `tutorial/spell.rs`: `given_spell`.
 - `tutorial/book.rs`: `TutorialBook`, `TutorialStage`.
-- `crates/shared/src/lang/en/tutorial.ftl`: Garrick's, the cook's and the barkeep's words.
+- `crates/shared/src/lang/en/tutorial.ftl`: Garrick's, the cook's and the barkeep's words; each quest's reward in words (`inn-quest-<key>-reward`), the Quest Log's heading, giver and return lines (`inn-log-heading`, `inn-giver`, `inn-return`; PR 3).
 
 ## Public API
 
@@ -29,7 +29,7 @@ The Way Inn's tutorial, told as quests from Garrick Tailor, the innkeeper (tutor
 
 ## Used by
 
-- `shared::protocol`'s `inn_quest.rs`; the server's `quests/tutorial/` (PR 2: saves, offers, deeds, rewards, markers). To come: the client (PR 3: talk panel, Quest Log, tracked quest).
+- `shared::protocol`'s `inn_quest.rs`; the server's `quests/tutorial/` (PR 2: saves, offers, deeds, rewards, markers); the client (PR 3): `quests` (`InnBook`, `InnMarks`, the words), `talk`'s `inn/` (the panels), `quest_log`, `tracked_quest`.
 
 ## Notes
 

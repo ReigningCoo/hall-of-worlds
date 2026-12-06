@@ -87,7 +87,7 @@ pub(super) fn world_chunks(entry: &LogEntry) -> Vec<ChunkPos> {
 /// Asks the Quest Log to open on a quest (the tracked quest under the
 /// minimap, clicked).
 #[derive(Message, Clone, Copy, Debug)]
-pub struct OpenQuestLog(pub QuestId);
+pub struct OpenQuestLog(pub shared::protocol::AnyQuest);
 
 #[cfg(test)]
 mod tests;

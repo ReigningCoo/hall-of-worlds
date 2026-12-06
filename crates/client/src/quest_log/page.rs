@@ -1,17 +1,20 @@
 //! Writing out the log's list for the planet shown: each group's heading and
 //! quests (its giver's marker, then its name), then a line for each giver of
-//! dailies; and the quest chosen in full beside it (`detail`).
+//! dailies; The Way Inn's section first, on any planet (`inn`); and the quest
+//! chosen in full beside it (`detail`).
 
 use bevy::prelude::*;
 use shared::lang::{Args, Lang};
-use shared::protocol::{DailyDone, LogEntry};
+use shared::protocol::{AnyQuest, DailyDone, LogEntry};
 
 use super::detail::show_detail;
 use super::entries::grouped;
+use super::inn::inn_rows;
+use super::inn::show_inn_detail;
 use super::state::LogPanel;
 use crate::common::{CurrentWorld, local_date_time};
 use crate::dom::Dom;
-use crate::quests::{MarkLook, QuestBook, or_partly, plain};
+use crate::quests::{InnBook, MarkLook, QuestBook, followed_quest, or_partly, plain};
 
 /// A log's ids: `quest_log/<name>`.
 pub(super) fn id(name: &str) -> String {
@@ -39,7 +42,7 @@ pub(super) fn shown<'a>(
 
 pub(super) fn show_page(
     panel: &mut LogPanel,
-    book: &QuestBook,
+    (book, inn): (&QuestBook, &InnBook),
     lang: &Lang,
     world: Option<&CurrentWorld>,
     on_world_map: bool,
@@ -47,70 +50,77 @@ pub(super) fn show_page(
 ) {
     dom.empty(&id("list"));
     panel.rows.clear();
-    let Some((entries, dailies)) = shown(panel, book) else {
-        dom.set_flag(&id("detail"), "hidden", true);
-        dom.set_text(&id("choose"), plain(lang, "log-asking"));
-        dom.set_flag(&id("choose"), "hidden", false);
-        return;
-    };
     let mut headings = 0;
-    let mut lines = 0;
     let mut rows = Vec::new();
-    for (group, quests) in grouped(entries.iter().copied()) {
-        heading(&mut headings, plain(lang, group.heading()), dom);
-        for entry in quests {
-            let at = rows.len();
-            let look = MarkLook::of_state(entry.kind, entry.state);
-            // `mark-yellow` and so on, each its own template.
-            let template = look.class().replace("mark-", "row_");
-            dom.copy_template(&id(&template), &id("list"), at);
-            dom.set_text(&id_at("mark", at), format!(" {} ", look.glyph()));
-            dom.set_text(&id_at("quest", at), or_partly(entry.story.title(lang)));
-            dom.set_flag(
-                &id_at("quest", at),
-                "selected",
-                panel.chosen == Some(entry.id),
-            );
-            rows.push(entry.id);
+    // The Way Inn's quests are the same from every planet: first, always.
+    inn_rows(inn, panel.chosen, lang, dom, (&mut headings, &mut rows));
+    let told = shown(panel, book);
+    let mut lines = 0;
+    if let Some((entries, dailies)) = &told {
+        for (group, quests) in grouped(entries.iter().copied()) {
+            heading(&mut headings, plain(lang, group.heading()), dom);
+            for entry in quests {
+                let at = rows.len();
+                let look = MarkLook::of_state(entry.kind, entry.state);
+                // `mark-yellow` and so on, each its own template.
+                let template = look.class().replace("mark-", "row_");
+                dom.copy_template(&id(&template), &id("list"), at);
+                dom.set_text(&id_at("mark", at), format!(" {} ", look.glyph()));
+                dom.set_text(&id_at("quest", at), or_partly(entry.story.title(lang)));
+                let quest = AnyQuest::Town(entry.id);
+                dom.set_flag(&id_at("quest", at), "selected", panel.chosen == Some(quest));
+                rows.push(quest);
+            }
+        }
+        if !dailies.is_empty() {
+            heading(&mut headings, plain(lang, "log-dailies"), dom);
+            for daily in dailies.iter() {
+                dom.copy_template(&id("line"), &id("list"), lines);
+                dom.set_text(&id_at("line", lines), daily_line(daily, lang));
+                lines += 1;
+            }
+        }
+        if headings == 0 {
+            heading(&mut headings, plain(lang, "log-none"), dom);
         }
     }
-    if !dailies.is_empty() {
-        heading(&mut headings, plain(lang, "log-dailies"), dom);
-        for daily in dailies {
-            dom.copy_template(&id("line"), &id("list"), lines);
-            dom.set_text(&id_at("line", lines), daily_line(daily, lang));
-            lines += 1;
+    let followed = followed_quest(book, inn);
+    let mut targets = Vec::new();
+    let shows = match panel.chosen {
+        Some(AnyQuest::Inn(quest)) => match inn.entries.get(&quest) {
+            Some(entry) => {
+                let tracked = followed == Some(AnyQuest::Inn(quest)) && inn.tracked;
+                show_inn_detail(entry, tracked, panel.abandoning, lang, dom);
+                true
+            }
+            None => false,
+        },
+        Some(AnyQuest::Town(chosen)) => {
+            let entry = (told.as_ref())
+                .and_then(|(entries, _)| entries.iter().find(|e| e.id == chosen).copied());
+            if let Some(entry) = entry {
+                let place = panel.planet.is_none().then_some(world).flatten();
+                let town = match followed {
+                    Some(AnyQuest::Town(id)) => Some(id),
+                    _ => None,
+                };
+                let detail = (place, on_world_map, town, panel.abandoning);
+                targets = show_detail(entry, detail, lang, dom);
+            }
+            entry.is_some()
         }
-    }
-    if headings == 0 {
-        heading(&mut headings, plain(lang, "log-none"), dom);
-    }
-    let chosen = panel
-        .chosen
-        .and_then(|chosen| entries.iter().find(|e| e.id == chosen));
-    let chosen = chosen.copied();
-    dom.set_flag(&id("detail"), "hidden", chosen.is_none());
-    dom.set_flag(&id("choose"), "hidden", chosen.is_some());
-    dom.set_text(&id("choose"), plain(lang, "log-choose"));
-    let here = panel.planet.is_none();
-    let followed = book.followed();
-    let targets = match chosen {
-        Some(entry) => {
-            let place = here.then_some(world).flatten();
-            show_detail(
-                entry,
-                place,
-                on_world_map,
-                followed,
-                panel.abandoning,
-                lang,
-                dom,
-            )
-        }
-        None => Vec::new(),
+        None => false,
     };
-    panel.rows = rows;
+    dom.set_flag(&id("detail"), "hidden", !shows);
+    dom.set_flag(&id("choose"), "hidden", shows);
+    let choose = if told.is_some() {
+        "log-choose"
+    } else {
+        "log-asking"
+    };
+    dom.set_text(&id("choose"), plain(lang, choose));
     panel.targets = targets;
+    panel.rows = rows;
 }
 
 /// A heading in the list (or a line saying it is empty).
