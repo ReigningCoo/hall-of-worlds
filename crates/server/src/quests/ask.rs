@@ -60,6 +60,9 @@ pub(crate) fn answer_quest(client: &mut Client, world: &mut ServerWorld, ask: Qu
         }
         QuestAsk::Planets => tell_planets(client),
         QuestAsk::Track(id) => track(client, id),
+        // The Way Inn's tutorial quests: answered from the tutorial plan's
+        // PR 2 on.
+        QuestAsk::Inn(_) => true,
     }
 }
 

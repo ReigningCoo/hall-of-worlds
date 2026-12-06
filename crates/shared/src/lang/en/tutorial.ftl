@@ -1,0 +1,91 @@
+### English: The Way Inn's tutorial quests (`shared::tutorial`), in the words
+### of Garrick Tailor, the innkeeper, and of his cook and barkeep. Each quest
+### has a title, Garrick's offer, what he says while it is under way, and
+### what he says on its handing in.
+
+## The line the welcome note gains, pointing at quest 1.
+
+inn-welcome-chest = I've left a few things for you in the chest at the foot of your bed. Take them, then come and find me downstairs.
+
+## Titles.
+
+inn-quest-welcome-title = Welcome to The Way Inn
+inn-quest-room-title = A Room of Your Own
+inn-quest-cooking-title = Something to Eat
+inn-quest-ale-title = A Drink at the Bar
+inn-quest-given-spell-title = A Little Light
+inn-quest-own-spell-title = A Spell of Your Own
+inn-quest-hall-title = Out into the Hall
+inn-quest-wild-title = Into the Wild
+
+## Garrick's offers.
+
+inn-quest-welcome-offer = Ah, you're awake! Welcome to The Way Inn.
+inn-quest-room-offer = That room upstairs is yours for as long as you want it. There's a chest at the foot of the bed with a few things in it: a belt, a keyring, a pouch and a couple of candles. Take them out and come back down to me.
+inn-quest-cooking-offer = You'll want something in your belly before you go anywhere. Go and see the cook in the kitchen, who'll give you a couple of eggs and show you how the Range works.
+inn-quest-ale-offer = Nobody stays at my inn without trying the ale. See the barkeep at the bar, buy yourself a tankard and drink it. A few coppers, no more.
+inn-quest-given-spell-offer = There's a little magic in everyone, and a light is the first thing anyone should learn. I've written a spell of Light into your spellbook: put it on your action bar and cast it.
+inn-quest-own-spell-offer = Now make one of your own. Use Magic to open your spellbook, design a spell, save it and cast it. Mind, in here only spells on yourself will work: I'll have no fireballs in my inn.
+inn-quest-hall-offer = The inn's front door opens onto the Hall of Worlds. Step out, go through any gate you like onto its world, then come back. You get back in off the walkway's edge, halfway between two gates.
+inn-quest-wild-offer = One last thing. Out there, things grow that no inn kitchen ever saw. Pick a herb, or any plant, on a world through one of the gates, and come and tell me about it.
+
+## What Garrick says while a quest is under way.
+
+inn-quest-welcome-under-way = Have a look in that chest upstairs.
+inn-quest-room-under-way = The chest's at the foot of your bed. Take everything out of it.
+inn-quest-cooking-under-way = The cook will show you. Boil your egg, then eat it while it's hot.
+inn-quest-ale-under-way = The barkeep's at the bar. A tankard of ale, and drink it down.
+inn-quest-given-spell-under-way = Your Light spell's in your spellbook. Cast it.
+inn-quest-own-spell-under-way = Design a spell of your own, save it and cast it. Only on yourself in here, mind.
+inn-quest-hall-under-way = Out the front door, through a gate, and back in off the walkway's edge.
+inn-quest-wild-under-way = Pick something growing out on a world, and come back.
+
+## What Garrick says on each handing in.
+
+inn-quest-welcome-done = Good, good.
+inn-quest-room-done = There, that's better. A belt for your bags, a ring for your keys, and candles for when the night comes. Keep them.
+inn-quest-cooking-done = Nothing like a warm meal. Here, take this knife: every cook needs one.
+inn-quest-ale-done = Not bad, eh? The tankard's yours. And take this waterskin: water won't go to your head.
+inn-quest-given-spell-done = See? Light, whenever you need it.
+inn-quest-own-spell-done = A spell of your own making! Take this potion: it'll bring your Mana back when you've spent it.
+inn-quest-hall-done = Back in one piece. The Hall goes on further than anyone has walked. Here's a herb pouch for whatever you find out there.
+inn-quest-wild-done = Well found! Take this mortar and pestle: with it you can start making something of what you pick. That's all I have to teach you. The worlds are yours.
+
+## Garrick once every quest is done.
+
+inn-quest-finished = Good to see you again. Pull up a stool, the ale's still cold.
+
+## Steps, as the Quest Log and the tracked quest show them.
+
+inn-step-took-from-chest = Take the things out of your chest { $done }/{ $count }
+inn-step-talked-to-cook = Talk to the cook
+inn-step-talked-to-barkeep = Talk to the barkeep
+inn-step-talked-to-waiter = Talk to a waiter
+inn-step-talked-to-cleaner = Talk to a cleaner
+inn-step-talked-to-innkeeper = Talk to Garrick Tailor
+inn-step-read-recipe = Read the { $dish } recipe
+inn-step-cooked = Cook { $dish } at the Range
+inn-step-ate = Eat the { $dish }
+inn-step-bought = Buy a tankard of ale
+inn-step-drank = Drink the ale
+inn-step-cast-given = Cast your Light spell
+inn-step-cast-own = Cast your own spell
+inn-step-designed = Design and save a spell
+inn-step-reached-hall = Step out onto the Hall of Worlds
+inn-step-through-gate = Go through a gate
+inn-step-back-in = Come back into The Way Inn
+inn-step-picked = Pick a herb or plant on a world
+
+## The cook.
+
+inn-cook-cooking = Garrick sent you? Here, two eggs, and a recipe for boiling them. Read the recipe first. Then face the Range and use Cook: put the eggs in the Cauldron and start it. Eat it while it's warm and you'll feel well fed for a good while.
+inn-cook-hello = Mind the Range, it's hot.
+
+## The barkeep.
+
+inn-barkeep-ale = A tankard of ale? Open the trade window with me and it's yours for a few coppers. Go easy, mind: drink too much and you'll be stumbling about, and worse in the morning. The more you drink over time, the better you'll hold it.
+inn-barkeep-hello = What'll it be?
+
+## Anyone else on the staff.
+
+inn-staff-hello = Can't stop, I'm working.

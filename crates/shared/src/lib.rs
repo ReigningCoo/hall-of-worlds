@@ -120,6 +120,7 @@ pub mod tailoring;
 pub mod tanning;
 pub mod trade;
 pub mod tree;
+pub mod tutorial;
 pub mod underclothes;
 pub mod value;
 pub mod vegetable;
