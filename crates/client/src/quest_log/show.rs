@@ -7,12 +7,12 @@ use super::planets::show_planets;
 use super::state::LogPanel;
 use crate::common::{CurrentWorld, GameView, Wording};
 use crate::dom::Dom;
-use crate::quests::{QuestBook, QuestPlanets};
+use crate::quests::{InnBook, QuestBook, QuestPlanets};
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn show_log(
     mut panel: ResMut<LogPanel>,
-    book: Res<QuestBook>,
+    (book, inn): (Res<QuestBook>, Res<InnBook>),
     planets: Res<QuestPlanets>,
     wording: Res<Wording>,
     world: Option<Res<CurrentWorld>>,
@@ -32,12 +32,12 @@ pub(super) fn show_log(
     if view.is_changed() {
         panel.dirty = true;
     }
-    if panel.dirty {
+    if panel.dirty || inn.is_changed() {
         panel.dirty = false;
         let on_world_map = *view.get() == GameView::WorldMap;
         show_page(
             &mut panel,
-            &book,
+            (&book, &inn),
             lang,
             world.as_deref(),
             on_world_map,

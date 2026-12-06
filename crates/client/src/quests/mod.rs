@@ -1,7 +1,8 @@
 //! Quests as the client knows them: the character's log, the markers over the
 //! doors of the town they are in, the planets with quests for the Hall's
 //! gates, all from the server; and the "!" and "?" shown over doors, gates and
-//! the world map's pois (the maps draw theirs from `QuestPois`). See
+//! the world map's pois (the maps draw theirs from `QuestPois`); and The Way
+//! Inn's tutorial (Garrick's quests, `InnBook`) with the markers over him. See
 //! `docs/context/client/quests.md`.
 
 use bevy::prelude::*;
@@ -10,6 +11,8 @@ use bevy::prelude::*;
 mod anchors;
 mod book;
 mod dots;
+mod inn;
+mod inn_words;
 mod look;
 mod on_top;
 mod poi_marks;
@@ -22,6 +25,10 @@ pub use book::{
     BossMarks, DoorMarkers, FindMarks, GateQuests, QuestBook, QuestPlanets, done_steps,
 };
 pub use dots::{LevelDots, OpenQuestLog, TrackedDots};
+pub use inn::{InnBook, InnMarks, followed_quest};
+pub use inn_words::{
+    inn_objective, inn_reward_line, inn_said, inn_step_lines, inn_step_text, inn_title,
+};
 pub use look::MarkLook;
 pub use poi_marks::QuestPois;
 pub use words::{giver_title, occupation_id, or_partly, plain, reward_line, step_lines};
@@ -37,6 +44,8 @@ impl Plugin for QuestsPlugin {
             .init_resource::<QuestPlanets>()
             .init_resource::<QuestPois>()
             .init_resource::<BossMarks>()
+            .init_resource::<InnBook>()
+            .init_resource::<InnMarks>()
             .init_resource::<FindMarks>()
             .init_resource::<LevelDots>()
             .init_resource::<TrackedDots>()
@@ -55,5 +64,7 @@ impl Plugin for QuestsPlugin {
     }
 }
 
+#[cfg(test)]
+mod inn_tests;
 #[cfg(test)]
 pub(crate) mod tests;

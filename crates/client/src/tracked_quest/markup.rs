@@ -6,7 +6,7 @@
 use bevy::prelude::*;
 
 use crate::dom::{Click, Template, document, top_strip};
-use crate::quests::{OpenQuestLog, QuestBook};
+use crate::quests::{InnBook, OpenQuestLog, QuestBook, followed_quest};
 use crate::widgets::UiId;
 
 pub(super) static TRACKED: Template = crate::html!(
@@ -46,9 +46,13 @@ pub(super) fn bind_box(new: Query<(Entity, &UiId), Added<UiId>>, mut commands: C
     }
 }
 
-fn open_log(mut click: On<Click>, book: Res<QuestBook>, mut open: MessageWriter<OpenQuestLog>) {
+fn open_log(
+    mut click: On<Click>,
+    (book, inn): (Res<QuestBook>, Res<InnBook>),
+    mut open: MessageWriter<OpenQuestLog>,
+) {
     click.propagate(false);
-    if let Some(id) = book.followed() {
-        open.write(OpenQuestLog(id));
+    if let Some(quest) = followed_quest(&book, &inn) {
+        open.write(OpenQuestLog(quest));
     }
 }

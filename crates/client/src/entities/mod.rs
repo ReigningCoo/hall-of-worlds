@@ -141,8 +141,9 @@ fn read_server(
                     });
                 }
                 if let Some(title) = &look.title {
+                    // The inn's folk: a click or tap talks to them (`talk`).
                     let occupied = crate::common::Occupied(title.occupation);
-                    commands.entity(spawned).insert(occupied);
+                    (commands.entity(spawned)).insert((occupied, crate::common::Clickable));
                 }
                 if let Some(boss) = &look.boss {
                     commands

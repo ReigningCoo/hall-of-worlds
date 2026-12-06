@@ -1,6 +1,6 @@
 # client: talk
 
-Talking at town doors (owner: no one is inside yet, so the door is the person). Clicking a door opens its talk panel from beside it, or walks to the cell in front and opens it on arriving: a panel named for who is behind the door ("Mara Tull, baker"), with the quests they have. A shop's panel opens even when the keeper has no quests, with a Trade button at the bottom that closes it and opens the trade window (`trade`) on the shop (`OpenTrade`). Not the markers over doors (`quests`), nor the Quest Log.
+Talking at town doors (owner: no one is inside yet, so the door is the person). Clicking a door opens its talk panel from beside it, or walks to the cell in front and opens it on arriving: a panel named for who is behind the door ("Mara Tull, baker"), with the quests they have. A shop's panel opens even when the keeper has no quests, with a Trade button at the bottom that closes it and opens the trade window (`trade`) on the shop (`OpenTrade`). The Way Inn's folk (Garrick Tailor, his cook, barkeeps, waiters, cleaners) are talked to the same way by clicking them (`inn/`, tutorial plan PR 3). Not the markers over doors and Garrick (`quests`), nor the Quest Log.
 
 ## Files
 
@@ -16,6 +16,14 @@ Talking at town doors (owner: no one is inside yet, so the door is the person). 
 - `talk/detail.rs`: `Detail`, `detail_of` (on offer: story, steps from its asks, return, reward, Accept / Decline, and the player's "I've already dealt with it" (`talk-dealt-with`) when its boss is dead, or "I've already found it" (`talk-found`) when its item was picked up; taken: steps with counts and "(done)", Complete once ready, and while under way with a cellar of the giver's own (not a hidden way down, gone into from the world map) the Enter button with its words (`talk-enter-cellar`, "Enter Cellar"; accepting one goes straight in, owner); handed in: the ending and reward).
 - `talk/words.rs`: `giver_title` and `occupation_id` (`quests`', shared with `trade`: `occupation-<kind>` from `talk.ftl`, none for houses), `hint_text`, `heard_text` ("I heard you helped Mara Tull, the baker", first of an offer's paragraphs), `refusal`; `plain` and `or_partly` are `quests`' (shared with the Quest Log).
 - `talk/close.rs`: `close_on_escape`, `close_when_left`.
+- `talk/inn/mod.rs`: `add` (its systems, registered by `TalkPlugin`). The inn's folk's panels, the same `TALK` markup keyed by the mob's id (`talk#<mob>/...`).
+- `talk/inn/state.rs`: `InnTalk` (mob, occupation, document, `opened_at`: the player's cell, Garrick's `offer`, `ended`, `refused`, `dirty`), `InnTalks`, `Asking` (`Pending`: the mob walked up to, whether reached, the `InnAsk`s to send then), `near_folk` (within `shared::tutorial::TALK_CELLS` cells any way, as the server checks), `APPROACH` (1.5 cells).
+- `talk/inn/open.rs`: `FolkClicked` (the debug API's click), `ask_folk` (asks at once within reach, else `player::Approach` and the asks a frame after `Approached`), `follow_click` (a click or tap on a `common::Occupied` token: `InnAsk::Talk`), `on_approached`, `ask_when_near`.
+- `talk/inn/news.rs`: `read_inn_news` (`InnNews::Talk` opens the panel titled with the mob's `common::HoverName`, "Garrick Tailor, innkeeper"; `TurnedIn` shows Garrick's last words; `Refused`; `Changed` and `Book` rewrite).
+- `talk/inn/show.rs`: `show_inn_pages`: Garrick's quest on offer (his offer, the steps, the reward, Accept / Decline), under way (his under-way words, steps with counts, Complete once ready), handed in (his done words, the reward, Back), or `inn-quest-finished`; the cook's and barkeep's words for the quest under way (`inn-cook-cooking`, `inn-barkeep-ale`) or a greeting, the barkeep with Trade; anyone else `inn-staff-hello`.
+- `talk/inn/input.rs`: `read_inn_events`: Accept and Complete (each with `Talk` again, through `ask_folk`, so walking back up to Garrick if he has wandered off), Back, Decline (closes it), Trade (closes it, `OpenTrade` with the mob; selling is tutorial PR 4).
+- `talk/inn/close.rs`: `close_inn_on_escape` (before the doors'), `close_inn_when_left` (the close button, the player walking `STAYS_CELLS` (4) from where it opened unless walking back up to them, the mob gone from sight, off the map).
+- `talk/inn/debug_api.rs`: `client.inn_folk` (`debug-api.md`).
 
 ## Public API
 
@@ -23,7 +31,7 @@ Talking at town doors (owner: no one is inside yet, so the door is the person). 
 
 ## Depends on
 
-- `common` (`CurrentDungeon`, `GameView`, `MapPosition`, `PointerSystems`, `Wording`), `quests` (`DoorMarkers`, `QuestBook`, and its words: `or_partly`, `plain`, `step_lines`, `reward_line`), `inventory` (`Carried`), `connection` (`ToServer`, `FromServer`), `dungeon_map` (`DoorClicked`), `player` (`Player`, `Arrived`, `TakeStep`, `Walking`, `TravelTo`, `PlayerSystems`), `dom`, `widgets`, `shared::protocol` (`QuestAsk`, `QuestNews`, `Offer`, `OfferState`, `Hint`, `QuestRefusal`, `Keeper`, `ClientMessage::OpenTrade`), `shared::story` (wording), `shared::lang`, `shared::shop`, `shared::item`.
+- `common` (`CurrentDungeon`, `GameView`, `MapPosition`, `PointerSystems`, `Wording`; for the inn `Occupied`, `Other`, `SpotPosition`, `HoverName`, `ClickMode`), `view3d` (`ClickedToken`, `View3dSystems`), `quests`' inn words (`InnBook`, `inn_title`, `inn_said`, `inn_step_text`, `inn_step_lines`, `inn_reward_line`), `player` (`Approach`, `Approached`), `quests` (`DoorMarkers`, `QuestBook`, and its words: `or_partly`, `plain`, `step_lines`, `reward_line`), `inventory` (`Carried`), `connection` (`ToServer`, `FromServer`), `dungeon_map` (`DoorClicked`), `player` (`Player`, `Arrived`, `TakeStep`, `Walking`, `TravelTo`, `PlayerSystems`), `dom`, `widgets`, `shared::protocol` (`QuestAsk`, `QuestNews`, `Offer`, `OfferState`, `Hint`, `QuestRefusal`, `Keeper`, `ClientMessage::OpenTrade`), `shared::story` (wording), `shared::lang`, `shared::shop`, `shared::item`.
 
 ## Used by
 
@@ -39,4 +47,5 @@ Talking at town doors (owner: no one is inside yet, so the door is the person). 
 - Accept and Complete are followed by `Talk` again, so the list (and the quest now under way) are as the server has them. A turned-in quest's detail needs its log entry (`quests::QuestBook`), which `Changed` brings before `TurnedIn`.
 - A shop's stock, buying and selling are the trade window's (`trade`), opened from the panel's Trade button.
 - Esc closes the panel opened last, ahead of the system menu. The close button (`UiValue::Closed` by `talk#<key>/panel`), walking out of reach, a new level and leaving the map also close panels. `close_when_left` forgets panels whose entity doesn't exist, so it runs before `read_server`.
-- A tap arrives as a click and a press, so all of this works by touch.
+- A tap arrives as a click and a press, so all of this works by touch (a tap on one of the inn's folk too: they are `common::Clickable`, set by `entities` with `Occupied`).
+- Garrick wanders: his panel stays while the player stays near where it opened and he is in sight, and Accept or Complete walks back into his reach first, as the server ignores them from further away.

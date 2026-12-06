@@ -12,13 +12,13 @@ use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 
 use super::anchors::{
-    Anchor, MarkOver, Tokens, boss_anchors, door_anchors, find_anchors, gate_anchors,
-    keeper_anchors, poi_anchors,
+    Anchor, MarkOver, Tokens, boss_anchors, door_anchors, find_anchors, gate_anchors, inn_anchors,
+    poi_anchors,
 };
 use super::on_top::{OnTopMaterial, on_top};
 use super::sign_mesh::sign_mesh;
-use super::{BossMarks, DoorMarkers, FindMarks, GateQuests, MarkLook, QuestPois};
-use crate::common::{CurrentDungeon, DrawnGround, GameView, HallBend, Occupied, Other, Portal};
+use super::{BossMarks, DoorMarkers, FindMarks, GateQuests, InnMarks, MarkLook, QuestPois};
+use crate::common::{CurrentDungeon, DrawnGround, GameView, HallBend, Other, Portal};
 use crate::dungeon_map::CELL_SIZE;
 use crate::view3d::{TOKEN_DIAMETER, ViewCamera};
 
@@ -66,10 +66,10 @@ pub(super) fn show_marks(
     view: Res<State<GameView>>,
     (dungeon, ground, bend): (Res<CurrentDungeon>, Res<DrawnGround>, Res<HallBend>),
     (doors, gates, pois): (Res<DoorMarkers>, Res<GateQuests>, Res<QuestPois>),
-    (bosses, finds): (Res<BossMarks>, Res<FindMarks>),
+    (bosses, finds, inn): (Res<BossMarks>, Res<FindMarks>, Res<InnMarks>),
     camera: ViewEye,
     tokens: Tokens,
-    (portals, others, keepers): (Query<&Portal>, Query<&Other>, Query<(&Other, &Occupied)>),
+    (portals, others): (Query<&Portal>, Query<&Other>),
     mut marks: Query<(Entity, &OverMark, &mut Transform, &mut GlobalTransform)>,
     (mut assets, mut meshes, mut materials): (
         Local<SignAssets>,
@@ -88,7 +88,7 @@ pub(super) fn show_marks(
                 *at = bend.shift(*at, CELL_SIZE);
             }
             all.extend(boss_anchors(&bosses, &tokens, &others));
-            all.extend(keeper_anchors(&tokens, &keepers));
+            all.extend(inn_anchors(&inn, &tokens, &others));
             all
         }
         GameView::WorldMap => poi_anchors(&pois, &tokens, &portals),

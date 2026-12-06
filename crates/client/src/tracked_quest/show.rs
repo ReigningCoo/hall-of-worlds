@@ -2,13 +2,16 @@
 //! the minimap change; and keeping it under the minimap.
 
 use bevy::prelude::*;
-use shared::protocol::LogEntry;
+use shared::protocol::{AnyQuest, InnEntry, LogEntry, QuestState};
+use shared::quest::QuestKind;
 
 use super::lines::{objectives, return_line};
 use crate::common::{GameView, Wording};
 use crate::dom::Dom;
 use crate::minimap::MinimapArea;
-use crate::quests::{MarkLook, QuestBook, or_partly};
+use crate::quests::{
+    InnBook, MarkLook, QuestBook, followed_quest, inn_objective, inn_title, or_partly, plain,
+};
 
 /// The gap between the minimap's picture and the box.
 const GAP: f32 = 4.0;
@@ -17,33 +20,40 @@ const GAP: f32 = 4.0;
 #[derive(Clone, PartialEq)]
 pub(super) struct Shown {
     entry: Option<LogEntry>,
+    /// Garrick's quest, shown in place of a town quest.
+    inn: Option<InnEntry>,
     area: MinimapArea,
     playing: bool,
 }
 
 pub(super) fn show_tracked(
-    book: Res<QuestBook>,
+    (book, inn): (Res<QuestBook>, Res<InnBook>),
     wording: Res<Wording>,
     area: Res<MinimapArea>,
     view: Res<State<GameView>>,
     mut dom: Dom,
     mut was: Local<Option<Shown>>,
 ) {
-    if !(book.is_changed() || wording.is_changed() || area.is_changed() || view.is_changed())
-        && was.is_some()
-    {
+    let books = book.is_changed() || inn.is_changed();
+    if !(books || wording.is_changed() || area.is_changed() || view.is_changed()) && was.is_some() {
         return;
     }
-    let entry = book.followed().and_then(|id| book.entries.get(&id));
+    let (entry, inn_entry) = match followed_quest(&book, &inn) {
+        Some(AnyQuest::Town(id)) => (book.entries.get(&id).cloned(), None),
+        Some(AnyQuest::Inn(quest)) => (None, inn.entries.get(&quest).cloned()),
+        None => (None, None),
+    };
     let now = Shown {
-        entry: entry.cloned(),
+        entry,
+        inn: inn_entry,
         area: *area,
         playing: *view.get() != GameView::Connecting,
     };
     if was.as_ref() == Some(&now) {
         return;
     }
-    let shows = now.playing && now.area.shown && now.entry.is_some();
+    let any = now.entry.is_some() || now.inn.is_some();
+    let shows = now.playing && now.area.shown && any;
     dom.set_flag("tracked/box", "hidden", !shows);
     if was.as_ref().is_none_or(|was| was.area != now.area) {
         dom.set("tracked/box", "top", &(now.area.bottom + GAP).to_string());
@@ -51,6 +61,9 @@ pub(super) fn show_tracked(
     }
     if let Some(entry) = &now.entry {
         write_out(entry, &wording.0, &mut dom);
+    }
+    if let Some(entry) = &now.inn {
+        write_out_inn(entry, &wording.0, &mut dom);
     }
     *was = Some(now);
 }
@@ -73,6 +86,28 @@ fn write_out(entry: &LogEntry, lang: &shared::lang::Lang, dom: &mut Dom) {
         let template = ready.class().replace("mark-", "tracked/return_");
         dom.copy_template(&template, "tracked/lines", 0);
         dom.set_text("tracked/to.0", words);
+        dom.set_text("tracked/ready.0", format!(" {} ", ready.glyph()));
+    }
+}
+
+/// Garrick's quest: its marker and name, the step to do now, and "Return to
+/// Garrick Tailor" with "?" once it is ready.
+fn write_out_inn(entry: &InnEntry, lang: &shared::lang::Lang, dom: &mut Dom) {
+    dom.empty("tracked/lines");
+    let look = MarkLook::of_state(QuestKind::Normal, entry.state);
+    let head = look.class().replace("mark-", "tracked/head_");
+    dom.copy_template(&head, "tracked/lines", 0);
+    dom.set_text("tracked/mark.0", format!(" {} ", look.glyph()));
+    dom.set_text("tracked/name.0", inn_title(lang, entry.quest));
+    if let Some(line) = inn_objective(lang, entry) {
+        dom.copy_template("tracked/line", "tracked/lines", 0);
+        dom.set_text("tracked/line.0", line);
+    }
+    if entry.state == QuestState::Ready {
+        let ready = MarkLook::new(QuestKind::Normal, true);
+        let template = ready.class().replace("mark-", "tracked/return_");
+        dom.copy_template(&template, "tracked/lines", 0);
+        dom.set_text("tracked/to.0", plain(lang, "inn-return"));
         dom.set_text("tracked/ready.0", format!(" {} ", ready.glyph()));
     }
 }

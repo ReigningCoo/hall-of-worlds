@@ -1,7 +1,8 @@
 //! Talking at town doors: clicking one opens a panel named for who is behind
 //! it, with the quests they have (taking and handing them in), walking there
 //! first if the player isn't beside it; a shop's panel always opens, with
-//! a Trade button opening the trade window (`trade`) on it. What there is comes from the server, which only
+//! a Trade button opening the trade window (`trade`) on it. The Way Inn's
+//! folk are talked to the same way, clicking them (`inn`). What there is comes from the server, which only
 //! tells someone in reach. See `docs/context/client/talk.md`.
 
 use bevy::prelude::*;
@@ -13,6 +14,7 @@ use crate::player::PlayerSystems;
 // Split into files (`cargo xtask lint` keeps files small).
 mod close;
 mod detail;
+mod inn;
 mod input;
 mod markup;
 mod news;
@@ -48,6 +50,7 @@ impl Plugin for TalkPlugin {
             )
             // After the steps there have gone, so the server has the player at it.
             .add_systems(PostUpdate, open_on_arrival)
+            .add_plugins(inn::add)
             .add_systems(
                 Update,
                 (

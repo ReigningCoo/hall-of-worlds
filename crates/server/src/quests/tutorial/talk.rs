@@ -15,8 +15,7 @@ use super::news::tell;
 use crate::ServerWorld;
 use crate::connections::Client;
 
-/// How near (cells, any way) the player must be to talk to one of the folk.
-pub(super) const TALK_CELLS: i64 = 2;
+use shared::tutorial::TALK_CELLS;
 
 /// The occupation of mob `id` if it is one of the inn's folk in the
 /// player's instance (theirs alone, or everyone's) within reach.

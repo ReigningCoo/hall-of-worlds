@@ -55,6 +55,23 @@ inn-quest-wild-done = Well found! Take this mortar and pestle: with it you can s
 
 inn-quest-finished = Good to see you again. Pull up a stool, the ale's still cold.
 
+## Each quest's reward, as the talk panel and the Quest Log show it (after
+## "Reward:").
+
+inn-quest-room-reward = what is in the chest
+inn-quest-cooking-reward = a kitchen knife
+inn-quest-ale-reward = the tankard, and a waterskin
+inn-quest-given-spell-reward = a Mana potion
+inn-quest-own-spell-reward = a Mana potion
+inn-quest-hall-reward = a herb pouch
+inn-quest-wild-reward = a mortar and pestle
+
+## The Quest Log's section, who gives these quests, and handing one in.
+
+inn-log-heading = The Way Inn
+inn-giver = From Garrick Tailor of The Way Inn
+inn-return = Return to Garrick Tailor at The Way Inn
+
 ## Steps, as the Quest Log and the tracked quest show them.
 
 inn-step-took-from-chest = Take the things out of your chest { $done }/{ $count }

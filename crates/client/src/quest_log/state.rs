@@ -3,8 +3,7 @@
 
 use bevy::prelude::*;
 use shared::poi::ChunkPos;
-use shared::protocol::{DailyDone, LogEntry};
-use shared::quest::QuestId;
+use shared::protocol::{AnyQuest, DailyDone, LogEntry};
 use shared::world::WorldId;
 use std::collections::BTreeMap;
 
@@ -15,7 +14,7 @@ pub(super) struct LogPanel {
     /// The planet shown: `None` for the one the player is on.
     pub(super) planet: Option<WorldId>,
     /// The quest shown in full.
-    pub(super) chosen: Option<QuestId>,
+    pub(super) chosen: Option<AnyQuest>,
     /// Abandon was pressed once for the quest shown: a second press gives it
     /// up.
     pub(super) abandoning: bool,
@@ -25,7 +24,7 @@ pub(super) struct LogPanel {
     /// first), to know which a choice is.
     pub(super) choices: Vec<Option<WorldId>>,
     /// The quest each row of the list shows, by its index.
-    pub(super) rows: Vec<QuestId>,
+    pub(super) rows: Vec<AnyQuest>,
     /// The poi chunk each target button shows on the map, by its index.
     pub(super) targets: Vec<ChunkPos>,
     /// Pictures of each planet's runes, made once.

@@ -17,10 +17,12 @@ use crate::quests::{or_partly, plain, reward_line, step_lines};
 /// is on (for its places and buttons). The places' chunks, by button.
 pub(super) fn show_detail(
     entry: &LogEntry,
-    world: Option<&CurrentWorld>,
-    on_world_map: bool,
-    followed: Option<QuestId>,
-    abandoning: bool,
+    (world, on_world_map, followed, abandoning): (
+        Option<&CurrentWorld>,
+        bool,
+        Option<QuestId>,
+        bool,
+    ),
     lang: &Lang,
     dom: &mut Dom,
 ) -> Vec<ChunkPos> {
@@ -45,6 +47,7 @@ pub(super) fn show_detail(
         dom.copy_template(&id("step"), &id("steps"), at);
         dom.set_text(&id_at("step", at), step);
     }
+    dom.set_flag(&id("reward"), "hidden", false);
     dom.set_text(&id("reward"), reward_line(lang, &entry.reward));
     let targets = match (world, active) {
         (Some(world), true) => targets(entry, world),
@@ -81,7 +84,7 @@ fn giver_line(entry: &LogEntry, lang: &Lang) -> String {
     or_partly(lang.render("log-giver", &args))
 }
 
-fn state_message(state: QuestState) -> &'static str {
+pub(super) fn state_message(state: QuestState) -> &'static str {
     match state {
         QuestState::Taken => "log-state-taken",
         QuestState::Ready => "log-state-ready",
