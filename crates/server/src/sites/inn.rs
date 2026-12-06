@@ -72,6 +72,9 @@ pub(crate) struct InnState {
     /// The floor and the mess marks' version it was last told (`folk`'s
     /// `share_inn_mess`).
     pub(crate) mess_told: Option<((crate::storage::SiteId, u32), u64)>,
+    /// Garrick's quests (`quests::tutorial`), wherever they are: as saved,
+    /// and what the client was last told of them.
+    pub(crate) tutorial: crate::quests::TutorialState,
 }
 
 /// Going into or out of the inn, done by `move_inn`.

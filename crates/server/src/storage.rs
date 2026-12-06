@@ -38,6 +38,7 @@ mod spot_compat;
 mod spot_map;
 mod trade_save;
 mod tree_save;
+mod tutorial_save;
 mod unsaved;
 mod visit_save;
 mod world_save;
@@ -56,6 +57,7 @@ pub use saves::{
 pub use spot_map::SpotMap;
 pub use trade_save::TradeSave;
 pub use tree_save::TreeSave;
+pub use tutorial_save::TutorialSave;
 pub use unsaved::{Unsaved, now};
 
 /// Overrides where the server keeps its data (a folder path).

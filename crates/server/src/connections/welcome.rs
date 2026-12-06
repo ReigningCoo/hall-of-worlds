@@ -105,6 +105,7 @@ pub(super) fn welcome(
             let room = (
                 world.storage.load_inn_room(id)?,
                 world.storage.load_trading(id)?,
+                world.storage.load_tutorial(id)?,
             );
             Ok((
                 character,
@@ -120,6 +121,7 @@ pub(super) fn welcome(
         Ok((character, inventory, sheet, gates, (played, bar, difficulty, shown, room))) => {
             client.action_bar = bar;
             (client.inn.room, client.trade) = (room.0, super::trade::Trading::loaded(room.1));
+            client.inn.tutorial = crate::quests::TutorialState::loaded(room.2);
             client.show_saved(shown);
             client.decide_difficulty(difficulty, options.difficulties);
             (client.character, client.other_worlds) = character;

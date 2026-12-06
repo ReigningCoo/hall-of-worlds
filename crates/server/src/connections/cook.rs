@@ -147,6 +147,14 @@ pub(super) fn land_cook(client: &mut Client, world: &mut ServerWorld) -> bool {
             if let (Some(recipe), Some(last)) = (own, planned.outputs.last()) {
                 (client.sheet.book).remember_cooking(recipe, last.dish.name.clone());
             }
+            for output in &planned.outputs {
+                if let shared::cooking::DishName::Real(dish) = &output.dish.name {
+                    crate::quests::tutorial::deed(
+                        client,
+                        shared::tutorial::Deed::Cooked(dish.clone()),
+                    );
+                }
+            }
             let made_at = Some(world.made_now());
             let mut items: Vec<Item> = (planned.outputs.iter().zip(qualities))
                 .map(|(output, quality)| {

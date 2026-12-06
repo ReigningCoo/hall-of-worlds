@@ -41,6 +41,7 @@ mod progress;
 mod stage_door;
 mod standing;
 mod turn_in;
+pub(crate) mod tutorial;
 
 pub(crate) use alms::copper_in;
 pub(crate) use ask::answer_quest;
@@ -55,6 +56,7 @@ pub(crate) use finds::{Find, find_here, picked_up};
 pub(crate) use follow::{Seen, follow, killed};
 pub(crate) use planet_log::answer_planet_logs;
 pub(crate) use standing::{gave, standing, tipped, traded_in};
+pub(crate) use tutorial::{TutorialState, read_note};
 
 use shared::poi::ChunkPos;
 use shared::protocol::{QuestNews, ServerMessage};

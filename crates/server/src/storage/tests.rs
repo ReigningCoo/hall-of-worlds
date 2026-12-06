@@ -366,6 +366,7 @@ fn a_save_from_before_gates_playtime_and_the_action_bar_still_loads() {
         shown_as: None,
         trading: Default::default(),
         inn_room: None,
+        tutorial: Default::default(),
     };
     let text = ron::to_string(&save).unwrap();
     // Gates, playtime, the action bar and difficulty are the last fields: a

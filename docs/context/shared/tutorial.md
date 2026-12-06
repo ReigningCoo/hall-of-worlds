@@ -16,7 +16,7 @@ The Way Inn's tutorial, told as quests from Garrick Tailor, the innkeeper (tutor
 ## Public API
 
 - `InnQuest::{Welcome, Room, Cooking, Ale, GivenSpell, OwnSpell, Hall, Wild}` (serde by place, new ones at the end; `ALL` in order): the note, then "A Room of Your Own", "Something to Eat", "A Drink at the Bar", "A Little Light", "A Spell of Your Own", "Out into the Hall", "Into the Wild". `chapter()`, `next()`, `key()` (`tutorial.ftl`'s), `is_offered()` (all but the note).
-- `Chapter { quest, giver, steps, chest, handout, spell, reward }`: `steps` one after another (`TutorialStep { deed, count }`); `chest` put into the player's own room's chest when taken (Room: belt, keyring, `Pouch`, 2 `Candles`; one `TookFromChest` a thing); `handout` given by the staff named when talked to (Cooking: the cook's 2 eggs and a Boiled Egg recipe scroll); `spell` written into the spellbook when taken (GivenSpell: `given_spell()`); `reward` on handing in (Cooking a kitchen knife, Ale a waterskin (the tankard bought is theirs), OwnSpell a Mana potion, Hall a `HerbPouch`, Wild a Mortar & Pestle; Room, GivenSpell none).
+- `Chapter { quest, giver, steps, chest, handout, spell, reward }`: `steps` one after another (`TutorialStep { deed, count }`); `chest` put into the player's own room's chest when taken (Room: belt, keyring, `Pouch`, 2 `Candles`; one `TookFromChest` a thing); `handout` given by the staff named when talked to (Cooking: the cook's 2 eggs and a Boiled Egg recipe scroll); `spell` written into the spellbook when taken (GivenSpell: `given_spell()`); `reward` on handing in (Cooking a kitchen knife, Ale a waterskin (the tankard bought is theirs), GivenSpell and OwnSpell a Mana potion each (owner, 2026-12-06), Hall a `HerbPouch`, Wild a Mortar & Pestle; Room none).
 - `Deed::{TookFromChest, TalkedTo(Occupation), ReadRecipe(dish), Cooked(dish), Ate(dish), Bought, Drank, Cast(Whose), Designed, ReachedHall, ThroughGate, BackIn, Picked}` (dishes by key), `Whose::{Given, Own}`; `key()` (`inn-step-<key>`), `dish()`.
 - `Gift::{Item(ItemKind), Candles(n), KitchenKnife, Waterskin, ManaPotion, Eggs(n), Recipe(dish)}`: described here, made by the server (ids, forms); `kind()`, `count()`, `quality()` (Common).
 - `given_spell()`: Light on the caster, effects only, so it works inside the inn.
@@ -29,11 +29,11 @@ The Way Inn's tutorial, told as quests from Garrick Tailor, the innkeeper (tutor
 
 ## Used by
 
-- `shared::protocol`'s `inn_quest.rs`. To come: the server (PR 2: saves, offers, deeds, rewards), the client (PR 3: talk panel, Quest Log, tracked quest).
+- `shared::protocol`'s `inn_quest.rs`; the server's `quests/tutorial/` (PR 2: saves, offers, deeds, rewards, markers). To come: the client (PR 3: talk panel, Quest Log, tracked quest).
 
 ## Notes
 
 - One quest at a time, in order; a step's deed counts only while it is the step under way, so doing things early never counts.
 - `TalkedTo` is any staff of that occupation in the player's instance (names differ between instances).
-- Rewards and chest contents are Claude's suggestions from the plan, for the owner to change; the lantern and oil leave the starting kit in PR 2 (Light replaces them, the candles the fallback).
-- `inn-welcome-chest` is the line the welcome note gains (PR 2/3).
+- Rewards and chest contents are Claude's suggestions from the plan, for the owner to change; the lantern and oil left the starting kit in PR 2 (Light replaces them). `Gift::Candles` is made as one Candles item (a furniture piece to place, not a carried light); the server gives Garrick's Mana potion a dose step of 3.
+- `inn-welcome-chest` is the line the welcome note gained (PR 2; the note's words are still the client's markup).

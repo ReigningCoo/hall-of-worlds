@@ -9,7 +9,9 @@
 //! won't take is refused with `BenchRefused`, never saying why.
 
 use bevy::prelude::*;
+use shared::furniture::Furniture;
 use shared::protocol::{BenchAsk, BenchNews, ServerMessage};
+use shared::tutorial::Deed;
 
 use super::Client;
 use super::give::give;
@@ -68,7 +70,12 @@ pub(super) fn bench_act(
         BenchAsk::Put { item, .. } => !put(client, world, here, item),
         BenchAsk::Dev(_) | BenchAsk::Own(_) | BenchAsk::Vat(_) => false,
         BenchAsk::Take { item, .. } => {
-            take(client, world, here, item);
+            // From the chest in their own room at the inn: Garrick's Room quest.
+            let own = visit.own_room_at(bench.0, bench.1).is_some();
+            let chest = matches!(here.piece.furniture, Furniture::Chest { .. });
+            if take(client, world, here, item) && own && chest {
+                crate::quests::tutorial::deed(client, Deed::TookFromChest);
+            }
             false
         }
     };
@@ -133,11 +140,17 @@ fn put(client: &mut Client, world: &mut ServerWorld, here: HeldHere, item: share
 }
 
 /// Takes `item` off the piece into what is carried (or onto the ground).
-fn take(client: &mut Client, world: &mut ServerWorld, here: HeldHere, item: shared::id::Id) {
+/// Whether it was there to take.
+fn take(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    here: HeldHere,
+    item: shared::id::Id,
+) -> bool {
     let celsius = world.habitat_at(client.world_position()).celsius;
     let mut tools = settle_held(world, here.key, here.holder, celsius);
     let Some(mut tool) = tools.take(item) else {
-        return;
+        return false;
     };
     // Stored food's and racked casks' time lying there counted (a cask's last
     // seconds as on the ground), their clocks carried from now.
@@ -149,4 +162,5 @@ fn take(client: &mut Client, world: &mut ServerWorld, here: HeldHere, item: shar
     give(client, world, tool);
     client.unsaved = true;
     client.update_speed(world.action_clock.ticks());
+    true
 }

@@ -35,4 +35,7 @@ pub(super) fn eat_dish(client: &mut Client, eaten: &Item, now: u64) {
     sheet.change_effects(situation, now, |on| on.add(well_fed));
     client.unsaved = true;
     client.refresh_attributes(now);
+    if let shared::cooking::DishName::Real(dish) = &form.dish.name {
+        crate::quests::tutorial::deed(client, shared::tutorial::Deed::Ate(dish.clone()));
+    }
 }

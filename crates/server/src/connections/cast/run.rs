@@ -234,6 +234,11 @@ fn pay(client: &mut Client, cast: &super::Cast, tick: u64) -> bool {
         return false;
     }
     client.unsaved = true;
+    let whose = match cast.spell == shared::tutorial::given_spell() {
+        true => shared::tutorial::Whose::Given,
+        false => shared::tutorial::Whose::Own,
+    };
+    crate::quests::tutorial::deed(client, shared::tutorial::Deed::Cast(whose));
     let mana = client.sheet.vitals.at(Vital::Mana, limits, tick);
     debug!("A spell landed for {cost:?} Mana, {mana:?} left");
     client.send_vitals(tick);
