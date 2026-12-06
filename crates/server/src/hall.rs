@@ -49,6 +49,7 @@ pub(crate) fn moved(client: &mut Client, to: Spot) -> bool {
         if let Some(place) = GatePlace::at(cell.0, cell.1) {
             client.went_through(place.number());
         }
+        crate::quests::tutorial::deed(client, shared::tutorial::Deed::ThroughGate);
         client.go_to_world(seed, crate::connections::Arrival::Gate(entrance));
     }
     true

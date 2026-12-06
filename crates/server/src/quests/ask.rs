@@ -60,9 +60,8 @@ pub(crate) fn answer_quest(client: &mut Client, world: &mut ServerWorld, ask: Qu
         }
         QuestAsk::Planets => tell_planets(client),
         QuestAsk::Track(id) => track(client, id),
-        // The Way Inn's tutorial quests: answered from the tutorial plan's
-        // PR 2 on.
-        QuestAsk::Inn(_) => true,
+        // The Way Inn's tutorial quests, Garrick's.
+        QuestAsk::Inn(ask) => super::tutorial::answer_inn(client, world, ask),
     }
 }
 
@@ -72,6 +71,10 @@ fn track(client: &mut Client, id: Option<QuestId>) -> bool {
     let book = &mut client.character.quests;
     if id.is_none_or(|id| book.taken.contains_key(&id)) {
         book.tracked = id;
+        // One quest followed: a town quest in place of Garrick's.
+        if id.is_some() && std::mem::take(&mut client.inn.tutorial.saved.tracked) {
+            client.unsaved = true;
+        }
     }
     let news = QuestNews::Tracked(book.tracked);
     client.link.send(&ServerMessage::Quest(news))

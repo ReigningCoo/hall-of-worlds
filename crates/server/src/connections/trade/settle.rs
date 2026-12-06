@@ -44,6 +44,9 @@ pub(super) fn complete(
     let overflowed = !done.received.is_empty();
     (client.trade.saved.received.items).extend(done.received);
     client.unsaved = true;
+    if !trade.buying.is_empty() {
+        crate::quests::tutorial::deed(client, shared::tutorial::Deed::Bought);
+    }
     let things = (trade.buying.len() + trade.selling.len()) as u32;
     crate::quests::traded_in(client, terms.town, things);
     let sold = (trade.selling.as_slice(), made.minute);

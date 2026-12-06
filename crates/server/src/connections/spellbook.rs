@@ -46,6 +46,10 @@ pub(super) fn answer(client: &mut Client, world: &ServerWorld, ask: SpellbookAsk
         SpellbookAsk::Remove { spell } => book.remove(spell).map(|_| ()),
         SpellbookAsk::Cast { .. } | SpellbookAsk::CastDesign { .. } => return true,
     };
+    let stored = matches!(ask, SpellbookAsk::Store { .. }) && done.is_ok();
+    if stored {
+        crate::quests::tutorial::deed(client, shared::tutorial::Deed::Designed);
+    }
     match done {
         Ok(()) => client.unsaved = true,
         Err(why) => warn!(

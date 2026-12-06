@@ -117,6 +117,8 @@ fn go_in(
             resume(client, world, save)
         }
         None => {
+            // In from the Hall by a way in (not back to a save's place).
+            crate::quests::tutorial::deed(client, shared::tutorial::Deed::BackIn);
             close_entrance(world, id);
             let arrival = Arrival::From(Exit::WorldMap);
             enter_site(client, world, poi, id, inn::GROUND, arrival, false)
@@ -174,6 +176,7 @@ pub(crate) fn out_of_inn(client: &mut Client, worlds: &mut ServerWorlds) -> bool
     let back = client.character.inn_return.take();
     let back = back.unwrap_or_else(|| Spot::middle_of(super::first_way()));
     client.unsaved = true;
+    crate::quests::tutorial::deed(client, shared::tutorial::Deed::ReachedHall);
     // The home world's clock may not be theirs.
     client.link.send(&ServerMessage::WorldClock(world.time()))
         && server_hall::enter(client, world, back)

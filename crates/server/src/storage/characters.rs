@@ -10,7 +10,7 @@ use shared::sheet::Sheet;
 use shared::world::WorldId;
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::{CharacterSave, CharacterWorldSave, LevelSave, Storage, TradeSave};
+use super::{CharacterSave, CharacterWorldSave, LevelSave, Storage, TradeSave, TutorialSave};
 use crate::saves::{Save, SaveKey};
 
 /// What goes with a character from world to world, saved with what they know
@@ -33,6 +33,8 @@ pub struct Everywhere {
     pub inn_room: LevelSave,
     /// `CharacterSave::trading`.
     pub trading: TradeSave,
+    /// `CharacterSave::tutorial`.
+    pub tutorial: TutorialSave,
 }
 
 impl Storage {
@@ -150,6 +152,14 @@ impl Storage {
         Ok(save.and_then(|save| save.inn_room).unwrap_or_default())
     }
 
+    /// How far a character is through Garrick's quests (a new one's if none).
+    pub fn load_tutorial(&self, id: &CharacterId) -> Result<TutorialSave, String> {
+        Ok(self
+            .character(id)?
+            .map(|save| save.tutorial)
+            .unwrap_or_default())
+    }
+
     /// Deletes a character's save (dev tools), if they have one.
     pub fn remove_character(&self, id: &CharacterId) {
         if let Some(queue) = &self.queue {
@@ -189,6 +199,7 @@ impl Storage {
                     difficulty: everywhere.difficulty,
                     shown_as: everywhere.shown_as,
                     trading: everywhere.trading,
+                    tutorial: everywhere.tutorial,
                     inn_room: Some(everywhere.inn_room)
                         .filter(|room| *room != LevelSave::default()),
                 }),

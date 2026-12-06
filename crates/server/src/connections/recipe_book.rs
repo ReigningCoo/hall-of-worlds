@@ -57,6 +57,9 @@ pub(super) fn answer(client: &mut Client, world: &mut ServerWorld, ask: RecipeAs
     };
     client.unsaved = true;
     client.ground_told.again = true;
+    if let Some(shared::recipe::Entry::Learnt { dish, .. }) = &read {
+        crate::quests::tutorial::deed(client, shared::tutorial::Deed::ReadRecipe(dish.clone()));
+    }
     let mut told = client.send_inventory() && client.send_sheet(tick);
     if let Some(entry) = read {
         told = told && client.link.send(&ServerMessage::RecipeInserted(entry));

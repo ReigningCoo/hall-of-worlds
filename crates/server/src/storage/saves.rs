@@ -227,6 +227,11 @@ pub struct CharacterSave {
     /// their floors, the same on every world. Missing from older saves.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub inn_room: Option<LevelSave>,
+    /// How far they are through Garrick's quests at The Way Inn
+    /// (`quests::tutorial`), the same on every world. Missing from older
+    /// saves.
+    #[serde(default, skip_serializing_if = "super::TutorialSave::is_default")]
+    pub tutorial: super::TutorialSave,
 }
 
 /// What a character knows of one world, and where they are in it.

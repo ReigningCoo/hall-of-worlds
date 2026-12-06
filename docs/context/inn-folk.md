@@ -62,7 +62,8 @@ All built.
 - Patrons are shown Neutral (a blue circle) and the staff and Garrick Friendly (green): `Mob::feeling_from` makes peaceful mobs Neutral when they are patrons (`InnRole::is_patron`), Friendly otherwise (the staff, the innkeeper, anyone escorted). Neutral and Friendly are alike everywhere else (crowding, targeting, the trade list).
 - The innkeeper is Garrick Tailor (he was Garrick Miller; towns' millers are unrelated).
 - Click-travel routes go round patrons, staff and other players where there is a reasonable way, squeezing past only where there isn't (`shared::pathfinding::find_sized_path_among`, the client's `route_help::people`).
-- A yellow "!" floats over Garrick (the client's `quests::keeper_anchors`, by his `Occupation::Innkeeper`): a placeholder until his quests are populated, a separate task that replaces it with markers the server sends.
+- A yellow "!" floats over Garrick (the client's `quests::keeper_anchors`, by his `Occupation::Innkeeper`): a placeholder until his quests are populated. The server now sends his markers (tutorial plan PR 2: `InnNews::Markers` by mob id, from the server's `quests/tutorial/follow.rs`: "!" with a quest to offer, a grey "?" while one is under way, "?" when it is ready); the client puts them in its place in PR 3.
+- Garrick gives the tutorial's quests (`shared::tutorial`; the server's `quests/tutorial/`): talked to from within 2 cells (`InnAsk::Talk` by mob id, any Garrick in the player's instance or their own), taken and handed in beside him; the cook hands over 2 eggs and a Boiled Egg scroll when talked to for "Something to Eat", any barkeep counts for "A Drink at the Bar". Closing the welcome note takes the first quest, filling the chest at the foot of the bed (once per character).
 
 ## Settled in PR 4 (Claude's choices)
 

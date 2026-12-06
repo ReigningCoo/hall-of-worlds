@@ -101,6 +101,8 @@ impl InnQuest {
             Self::GivenSpell => {
                 chapter.spell = Some(given_spell());
                 chapter.steps = vec![once(Deed::Cast(Whose::Given))];
+                // Owner, 2026-12-06: a Mana potion, as quest 5's.
+                chapter.reward = vec![Gift::ManaPotion];
             }
             Self::OwnSpell => {
                 chapter.steps = vec![once(Deed::Designed), once(Deed::Cast(Whose::Own))];

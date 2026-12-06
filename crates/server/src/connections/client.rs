@@ -215,12 +215,9 @@ impl Client {
     /// Saves the character if anything changed (only once welcomed: before
     /// that nothing has been loaded).
     pub(super) fn save(&mut self, world: &mut ServerWorld) {
-        let Some(id) = self.character_id else {
+        let (Some(id), Phase::Playing) = (self.character_id, self.phase) else {
             return;
         };
-        if self.phase != Phase::Playing {
-            return;
-        }
         // Their own rooms in the inn change in the home world (`sites::inn`).
         sites::keep_own_room(self, world);
         if !self.unsaved {
@@ -243,6 +240,7 @@ impl Client {
                 shown_as: self.shown_to_save(),
                 inn_room: self.inn.room.clone(),
                 trading: self.trade.to_save(),
+                tutorial: self.inn.tutorial.saved.clone(),
             },
         );
         self.unsaved = false;

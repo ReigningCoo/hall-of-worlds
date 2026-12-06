@@ -1,0 +1,28 @@
+//! `TutorialState`: a playing character's tutorial, as saved, and what their
+//! client was last told of it.
+
+use shared::id::Id;
+use shared::protocol::Marker;
+
+use crate::storage::TutorialSave;
+
+/// A client's tutorial.
+#[derive(Debug, Default)]
+pub(crate) struct TutorialState {
+    /// Saved with the character.
+    pub(crate) saved: TutorialSave,
+    /// Whether its client has been told the whole book since joining.
+    pub(crate) told: bool,
+    /// The markers over the inn's folk last sent (`follow.rs`).
+    pub(crate) markers: Vec<(Id, Marker)>,
+}
+
+impl TutorialState {
+    /// As loaded on joining: nothing told yet.
+    pub(crate) fn loaded(saved: TutorialSave) -> Self {
+        Self {
+            saved,
+            ..Self::default()
+        }
+    }
+}

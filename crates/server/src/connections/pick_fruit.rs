@@ -22,7 +22,7 @@ use crate::sites::{keep_harvest, update_sight};
 /// client is still there, and what it cost.
 pub(super) fn pick(client: &mut Client, world: &mut ServerWorld, x: i64, y: i64) -> (bool, u32) {
     let visit = client.visit.as_ref();
-    if visit.is_some_and(|visit| visit.fruit_at(x, y).is_some()) {
+    let (stayed, cost) = if visit.is_some_and(|visit| visit.fruit_at(x, y).is_some()) {
         pick_fruit(client, world, x, y)
     } else if visit.is_some_and(|visit| visit.vegetable_at(x, y).is_some()) {
         super::pick_vegetable::pick_vegetable(client, world, x, y)
@@ -30,7 +30,12 @@ pub(super) fn pick(client: &mut Client, world: &mut ServerWorld, x: i64, y: i64)
         super::pick_fungus::pick_fungus(client, world, x, y)
     } else {
         pick_herb(client, world, x, y)
+    };
+    // Something picked costs time; a refusal costs nothing.
+    if cost > 0 {
+        crate::quests::tutorial::deed(client, shared::tutorial::Deed::Picked);
     }
+    (stayed, cost)
 }
 
 /// Picks the fruit plant at `(x, y)`. Whether the client is still there, and

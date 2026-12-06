@@ -45,6 +45,7 @@ pub(super) fn drink_vessel(
             drink_effect_of(client, &liquid, ml, world.action_clock.ticks());
         }
         client.unsaved = true;
+        crate::quests::tutorial::deed(client, shared::tutorial::Deed::Drank);
     }
     client.ground_told.again = true;
     Some((client.send_inventory(), handling_cost(ml)))
