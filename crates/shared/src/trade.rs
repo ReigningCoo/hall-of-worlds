@@ -16,7 +16,10 @@
 //!   box.
 //! - Trades between characters (`between.rs`): each side up to 8 × 8, settled
 //!   once both are locked in, into the other's receive box (`received.rs`).
+//! - The Way Inn's barkeeps sell a short menu of drinks as a shop does
+//!   (`bar.rs`).
 
+mod bar;
 mod between;
 mod buying;
 mod complete;
@@ -26,6 +29,7 @@ mod received;
 mod settle;
 mod shop_trade;
 
+pub use bar::{BAR_SHOP, bar_menu};
 pub use between::{Between, Offer, SIDE_CELLS, Side, for_trade};
 pub use buying::{BUYING_COLUMNS, BUYING_ROWS, BoxPlace};
 pub use complete::{Completed, complete};
@@ -55,6 +59,8 @@ pub fn in_reach(a: Spot, b: Spot) -> bool {
     a.distance(b) <= REACH
 }
 
+#[cfg(test)]
+mod bar_tests;
 #[cfg(test)]
 mod between_tests;
 #[cfg(test)]

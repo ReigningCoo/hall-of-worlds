@@ -48,13 +48,15 @@ pub(super) fn complete(
         crate::quests::tutorial::deed(client, shared::tutorial::Deed::Bought);
     }
     let things = (trade.buying.len() + trade.selling.len()) as u32;
-    crate::quests::traded_in(client, terms.town, things);
+    if let Some(town) = terms.town {
+        crate::quests::traded_in(client, town, things);
+    }
     let sold = (trade.selling.as_slice(), made.minute);
     traded_with(world, terms, trade.with, done.stock.clone(), sold);
     let tick = world.action_clock.ticks();
     practise(client, done.payment, tick);
-    if let Payment::Tip { copper, .. } = done.payment {
-        crate::quests::tipped(client, terms.town, copper);
+    if let (Payment::Tip { copper, .. }, Some(town)) = (done.payment, terms.town) {
+        crate::quests::tipped(client, town, copper);
     }
     info!("{} traded, paying {}", client.in_log(), done.paid);
     client.update_speed(tick);

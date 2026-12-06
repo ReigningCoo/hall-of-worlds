@@ -26,7 +26,7 @@ pub(super) fn changed(
                 return Err(Refusal::AlreadyIn);
             }
             let found = client.inventory.find(item).ok_or(Refusal::NotCarried)?;
-            if !for_sale(found) || !client.may_take_off(item) {
+            if !terms.buys() || !for_sale(found) || !client.may_take_off(item) {
                 return Err(Refusal::NotForSale);
             }
             trade.selling.push(item);

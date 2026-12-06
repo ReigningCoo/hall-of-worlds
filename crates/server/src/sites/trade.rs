@@ -100,5 +100,5 @@ pub(crate) fn open_trade(client: &mut Client, world: &mut ServerWorld, with: Id)
     saved.last_interaction = Some(now);
     let items = client.as_seen(items);
     client.link.send(&ServerMessage::TradeStock { with, items })
-        && crate::connections::trade_opened(client, with, town_at, kind)
+        && crate::connections::trade_opened(client, with, Some(town_at), kind)
 }
