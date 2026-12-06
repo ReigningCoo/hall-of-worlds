@@ -33,6 +33,7 @@ mod glassblowing;
 mod ground;
 mod hall_view;
 mod hover;
+mod inn_glints;
 mod inventory;
 mod item_art;
 mod item_popup;
@@ -248,6 +249,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(music::MusicPlugin);
             app.add_plugins(sneak_eye::SneakEyePlugin);
             app.add_plugins(phone::PhonePlugin);
+            app.add_plugins(inn_glints::InnGlintsPlugin);
         }),
         Step::new("how-app-built", |app| {
             // Native only: developer tools. (The embedded single-player server

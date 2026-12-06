@@ -18,7 +18,7 @@ A new character wakes in their own room upstairs. Garrick Tailor, the innkeeper,
 
 ## Finding it again
 
-The way in is hidden. Step off either edge of the Hall's walkway halfway between two gates on that side, or click or tap there, and you walk into the inn's entrance. Stepping off anywhere else does nothing. The marble looks a little worn in front of each way in, if you look closely.
+The way in is hidden. Step off either edge of the Hall's walkway halfway between two gates on that side, or click or tap there, and you walk into the inn's entrance. Stepping off anywhere else does nothing. The marble looks a little worn in front of each way in, and the way in itself glints faintly, like flecks of mica, if you look closely. The inn's entrance door glints the same way from inside.
 
 Every way in leads to the same inn, whichever world you came from. Leaving through the entrance door takes you back to the place in the Hall you came in from.
 
