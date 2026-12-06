@@ -5,9 +5,9 @@ Owner's request and decisions (2026-11-22). The Way Inn is the starting place fo
 ## Owner's decisions
 
 ### Getting in and out
-1. An invisible entrance: stepping off either edge of the Hall's walkway halfway between two gates on that side (the void tile in the gates' row, rows -1 and 3, midway between two gates) enters the inn. Nothing drawn marks it; stepping off anywhere else is refused as now (no death).
+1. An invisible entrance: stepping off either edge of the Hall's walkway halfway between two gates on that side (the void tile in the gates' row, rows -1 and 3, midway between two gates) enters the inn. Faint glints mark it (owner, 2026-12-06, in place of "nothing drawn"): many small flecks like mica in a sheet of glass, never a big obvious marker; stepping off anywhere else is refused as now (no death).
 2. The inn has no direction: you always arrive through its entrance door. Leaving through that door returns you to the walkway tile you stepped off from (saved on the character). Later: a random exit, revisiting places, exact places (with friends).
-3. New players start in the inn and are told how to come back (PR 6). In the Hall, at most a very slight worn look of the marble at those edge tiles, drawing only, as a reminder for returning players.
+3. New players start in the inn and are told how to come back (PR 6). In the Hall, a very slight worn look of the marble at those edge tiles, and the glints on the way-in tiles and on the inn's entrance door (owner, 2026-12-06, in place of "at most a very slight worn look"), drawing only, as a reminder for returning players.
 
 ### Layout (sizes Claude's to tune)
 4. No windows out: it exists in the void.
@@ -94,3 +94,7 @@ All built.
 - Their first way back is a walkway tile anywhere along the Hall, rolled from their id (`first_exit.rs`), kept as `inn_return` like any other; the world map start is still worked out as before, for the World Gate they would come out of. `HOW_DEBUG_INN_EXIT=x[,y]` puts every new character's there; `server.inn_exit` sets or rerolls a player's while they are in the inn.
 - The note about coming back is a dialog (`client::tutorial`) the server asks for once, when the new character is inside (`ServerMessage::Tutorial(Tutorial::WayInn)`), shown once the loading screen has gone: the legend in two sentences, the door onto the Hall, and the way back (off the edge halfway between two gates, or a click there). It isn't saved: a character only arrives new once.
 - The players' page is `docs/the-way-inn.md`, under Gameplay after Making a character.
+
+## Settled later
+
+- Glints (owner, 2026-12-06; decisions 1 and 3): the way-in tiles and the inn's entrance glint faintly, all moving done in a shader with nothing changed on the frames between (`client: inn_glints`, `assets/shaders/mica.wesl`). The door's lie over its threshold, half in the room, as a closed door hides its own cell's floor. Reduce Motion keeps only the shimmer by the view's angle. The worn marble stays.
