@@ -62,10 +62,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      # Android's Gradle plugin (mobile/android/) needs Gradle 8.6 or newer.
+      # Android's Gradle plugin (mobile/android/) needs Gradle 9.6 or newer.
       - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: "8.6"
+          gradle-version: "9.9.3"
       - run: rustup target add aarch64-linux-android
       # Its own cache: the Linux build's has no Android target in it.
       - uses: Swatinem/rust-cache@v2

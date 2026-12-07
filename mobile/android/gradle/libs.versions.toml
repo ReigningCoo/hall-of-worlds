@@ -1,7 +1,7 @@
-# As Bevy 0.20's Android example. Gradle itself must be 8.6 or newer (CI sets
+# As Bevy 0.20's Android example. Gradle itself must be 9.6 or newer (CI sets
 # it up: `.github/workflows/build.yml`).
 [versions]
-agp = "8.4.0"
+agp = "9.5.3"
 appcompat = "1.6.1"
 # Must suit the `android-activity` crate Bevy uses.
 gamesActivity = "4.4.0"
