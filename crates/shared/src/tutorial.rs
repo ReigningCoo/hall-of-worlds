@@ -24,8 +24,10 @@ pub use gift::Gift;
 pub use quest::InnQuest;
 pub use spell::given_spell;
 
-/// The dish the cooking quest teaches: its key in `cooking::dishes`.
-pub const TUTORIAL_DISH: &str = "boiled_egg";
+/// The dish the cooking quest teaches: its key in `cooking::dishes`. Egg
+/// Drop Soup rather than a Boiled Egg, whose recipe asks for 10 ml of water
+/// where the Cooking panel adds water a 100 ml bottle at a time.
+pub const TUTORIAL_DISH: &str = "egg_drop_soup";
 
 /// How near (cells, any way: the larger of the two) the player must be to
 /// talk to one of the inn's folk. The server checks it; the client walks

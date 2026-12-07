@@ -216,17 +216,18 @@ fn garrick_has_a_marker_and_gives_his_quest_beside_him() {
 }
 
 #[test]
-fn the_cook_hands_over_eggs_and_a_scroll() {
+fn the_cook_hands_over_eggs_water_and_a_scroll() {
     let mut test = downstairs();
     at(&mut test, InnQuest::Cooking);
     let cook = beside(&mut test, Occupation::Cook);
     ask(&mut test, InnAsk::Talk { mob: cook });
     assert_eq!(book(&test).counts, [1, 0, 0, 0]);
-    assert_eq!(carried(&test, ItemKind::Egg), 2);
+    assert_eq!(carried(&test, ItemKind::Egg), 4);
+    assert_eq!(carried(&test, ItemKind::Bottle), 4);
     assert_eq!(carried(&test, ItemKind::Recipe), 1);
     // Talking again gives nothing more.
     ask(&mut test, InnAsk::Talk { mob: cook });
-    assert_eq!(carried(&test, ItemKind::Egg), 2);
+    assert_eq!(carried(&test, ItemKind::Egg), 4);
 }
 
 #[test]

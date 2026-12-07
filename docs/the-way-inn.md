@@ -14,7 +14,7 @@ Nobody remembers the inn being built. It has always been here, somewhere off the
 
 ## Starting here
 
-A new character wakes in their own room upstairs. Garrick Tailor, the innkeeper, comes in to welcome them and tells them about the inn; once they have heard him out, he heads back downstairs. The inn's door opens onto the Hall of Worlds: a marble walkway hanging in a void, with a gate to a different world every few steps along both sides. The first time you leave, you come out somewhere along the Hall, a place of its own for each character.
+A new character wakes in their own room upstairs. Garrick Tailor, the innkeeper, comes in to welcome them and tells them about the inn; once they have heard him out, he heads back downstairs, and his first quest begins (see [Garrick's quests](#garricks-quests)). The inn's door opens onto the Hall of Worlds: a marble walkway hanging in a void, with a gate to a different world every few steps along both sides. The first time you leave, you come out somewhere along the Hall, a place of its own for each character.
 
 ## Finding it again
 
@@ -25,7 +25,7 @@ Every way in leads to the same inn, whichever world you came from. Leaving throu
 ## Inside
 
 - **The main room**: tables, booths along one side and private rooms along the other, fireplaces, and the staircase up in the middle.
-- **The bar**: at the counter, a drinking vessel you carry is filled from the wine, spirits and casks stored behind it. Drinks are free, and the racks fill up again by themselves.
+- **The bar**: at the counter, a drinking vessel you carry is filled from the wine, spirits and casks stored behind it. Drinks poured into your own vessel are free, and the racks fill up again by themselves. The barkeeps also sell a tankard of ale, a cup of cider or a cup of wine, vessel and all: talk to one and press Trade. They buy nothing.
 - **The kitchen, brewing and ageing rooms**: through the doors at either end of the back wall, with hearths, an alchemy bench and casks to cook, brew and ferment with.
 - **Your own room**: upstairs, a bedroom that is yours alone, with a chest and a wardrobe. What you leave in it is kept, and it is the same room whichever world you came from. Nobody else sees you in it. You can furnish it with furniture you make ([woodwork](woodwork#furniture-in-your-room)).
 
@@ -39,4 +39,23 @@ The inn is never empty:
 - **Staff** in uniform, each with a name: cooks at the kitchen's hearths, bar staff behind the counter, waiters carrying orders between the tables, the kitchen and the bar, and cleaners clearing up crumbs, spills and anything left lying.
 - **Garrick Tailor**, the innkeeper: a bearded man in plain but finely made clothes, who walks the main room, stops his staff for a word and sometimes chats with the patrons.
 
-Point at any of them to see their name. You can't talk to them or trade with them yet.
+Point at any of them to see their name, and click or tap one to talk to them: you walk up to them and a panel opens with what they have to say. Garrick has quests for you, the cook and the barkeeps help with his quests, and a barkeep's panel has a Trade button.
+
+## Garrick's quests
+
+Garrick shows new travellers how things work, one quest at a time. Each teaches one thing, and each ends back with him downstairs for a reward. They are all optional: decline one and it stays on offer, and characters made before the quests existed are offered them too. You have them whichever world you go to.
+
+A "!" over Garrick means he has a quest for you, a "?" that you can hand one in, and a grey "?" that you are still doing one. Click or tap him to take it (Accept), or to hand it in (Complete). Under way, the quest shows in your Quest Log (L), under The Way Inn whichever planet is chosen, and under the minimap while you follow it.
+
+| Quest | What you do | Reward |
+| ----- | ----------- | ------ |
+| Welcome to The Way Inn | Read Garrick's note in your room | The next quest |
+| A Room of Your Own | Take everything out of the chest at the foot of your bed: a belt, a keyring, a belt pouch and some candles | What was in the chest |
+| Something to Eat | Talk to a cook, who gives you four eggs, four bottles of water and a recipe for Egg Drop Soup; read the recipe (drop the scroll on your clothes, as you would to eat), face the kitchen's Range, use Cook to put the eggs and water in the Cauldron, then eat the soup | A kitchen knife |
+| A Drink at the Bar | Talk to a barkeep, buy a drink and drink it | The vessel you bought, and a waterskin |
+| A Little Light | Garrick writes a spell of Light into your spellbook: put it on your action bar and cast it | A Mana potion |
+| A Spell of Your Own | Design a spell of your own in the Magic panel, save it and cast it (inside the inn only spells on yourself work) | A Mana potion |
+| Out into the Hall | Step out of the front door onto the Hall of Worlds, go through any gate onto its world, then come back in | A herb pouch |
+| Into the Wild | Pick a herb, or any plant, out on a world | A mortar and pestle |
+
+Steps count only in order, while the quest is under way: something done early has to be done again. If your pack is too full for a reward, Garrick keeps it until you have made room: put on the belt and tie the pouch to it. The candles are for standing on a table, not for carrying, so take a light spell or a lantern into the dark. See [magic](magic) for designing spells and [alchemy](alchemy) for what to do with a mortar and pestle.

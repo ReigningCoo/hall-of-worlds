@@ -15,7 +15,7 @@ The Quest Log (L, `common::Action::QuestLog`, or its button right of the Charact
 - `quest_log/show.rs`: `show_log` (the chooser when `planets_dirty`, the page when `dirty` or the view changes).
 - `quest_log/planets.rs`: `choices`, `show_planets` (options by index, "Here" for the planet the player is on and no words for others, each option's runes (`common::rune_picture`) through `Dom::set_option_pictures` when every planet's code is known).
 - `quest_log/page.rs`: `id`, `id_at`, `shown` (the planet's entries and dailies, or `None` until told), `show_page` (headings, rows, daily lines, then `detail`).
-- `quest_log/detail.rs`: `show_detail` (name, "From <giver> of <town>", where it stands, story, steps and Return, reward, places still to go by known name (`common::poi_name`), Track selected for `QuestBook::followed`, Abandon's words).
+- `quest_log/detail.rs`: `show_detail` (name, "From <giver> of <town>", where it stands, story, steps and Return, reward, places still to go by known name (`common::poi_name`), Track selected for the town quest `quests::followed_quest` gives (none while Garrick's is followed), Abandon's words).
 - `quest_log/inn.rs`: `inn_rows` ("The Way Inn" heading and a row per quest, grouped as the rest, before the planet's), `show_inn_detail` (title, "From Garrick Tailor of The Way Inn", where it stands, his offer or done words, steps with counts and "Return to Garrick Tailor at The Way Inn", reward; Track and Abandon while under way, as `InnAsk::Track` and `InnAsk::Abandon`; no places).
 - `quest_log/entries.rs`: `Group` (`Active`, `Completed`, `Failed`; `of`, `heading`), `grouped`.
 

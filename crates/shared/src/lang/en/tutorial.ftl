@@ -22,7 +22,7 @@ inn-quest-wild-title = Into the Wild
 
 inn-quest-welcome-offer = Ah, you're awake! Welcome to The Way Inn.
 inn-quest-room-offer = That room upstairs is yours for as long as you want it. There's a chest at the foot of the bed with a few things in it: a belt, a keyring, a pouch and a couple of candles. Take them out and come back down to me.
-inn-quest-cooking-offer = You'll want something in your belly before you go anywhere. Go and see the cook in the kitchen, who'll give you a couple of eggs and show you how the Range works.
+inn-quest-cooking-offer = You'll want something in your belly before you go anywhere. Go and see the cook in the kitchen, who'll give you some eggs and water and show you how the Range works.
 inn-quest-ale-offer = Nobody stays at my inn without trying the ale. See the barkeep at the bar, buy yourself a tankard and drink it. A few coppers, no more.
 inn-quest-given-spell-offer = There's a little magic in everyone, and a light is the first thing anyone should learn. I've written a spell of Light into your spellbook: put it on your action bar and cast it.
 inn-quest-own-spell-offer = Now make one of your own. Use Magic to open your spellbook, design a spell, save it and cast it. Mind, in here only spells on yourself will work: I'll have no fireballs in my inn.
@@ -95,7 +95,7 @@ inn-step-picked = Pick a herb or plant on a world
 
 ## The cook.
 
-inn-cook-cooking = Garrick sent you? Here, two eggs, and a recipe for boiling them. Read the recipe first. Then face the Range and use Cook: put the eggs in the Cauldron and start it. Eat it while it's warm and you'll feel well fed for a good while.
+inn-cook-cooking = Garrick sent you? Here, four eggs, four bottles of water, and a recipe for egg drop soup. Read the recipe first. Then face the Range and use Cook: put the eggs and the water in the Cauldron and start it. Eat it while it's warm and you'll feel well fed for a good while.
 inn-cook-hello = Mind the Range, it's hot.
 
 ## The barkeep.

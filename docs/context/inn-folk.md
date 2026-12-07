@@ -26,7 +26,7 @@ Owner's request and decisions (2026-11-30). The Way Inn (`docs/context/the-way-i
 ## Left for later
 
 - A seated pose (bending the finished model by bone tags), so "sit (stand)" becomes sitting.
-- Real food and drink served once trade and cooking by NPCs exist; talking to staff or Garrick.
+- Real food and drink served to patrons once cooking by NPCs exists. (Talking to the staff and Garrick, and barkeeps selling drinks, came with the tutorial plan: `shared/tutorial.md`.)
 - Closing doors for other mobs.
 - The personal Garrick walks the instance's shared upstairs level, so the own room's door swings for others in the corridor as he comes and goes.
 - Re-reading the welcome later (The Way Inn's leftovers).
