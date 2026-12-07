@@ -22,6 +22,8 @@ pub enum Gift {
     ManaPotion,
     /// Hen's eggs, counted.
     Eggs(u32),
+    /// Bottles of plain water, counted (100 ml each).
+    Water(u32),
     /// A recipe scroll of this dish (its key).
     Recipe(String),
 }
@@ -36,6 +38,7 @@ impl Gift {
             Self::Waterskin => ItemKind::Vessel,
             Self::ManaPotion => ItemKind::Bottle,
             Self::Eggs(_) => ItemKind::Egg,
+            Self::Water(_) => ItemKind::Bottle,
             Self::Recipe(_) => ItemKind::Recipe,
         }
     }
@@ -43,7 +46,7 @@ impl Gift {
     /// How many of it: counted gifts their count, else 1.
     pub fn count(&self) -> u32 {
         match self {
-            Self::Candles(count) | Self::Eggs(count) => *count,
+            Self::Candles(count) | Self::Eggs(count) | Self::Water(count) => *count,
             _ => 1,
         }
     }

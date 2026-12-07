@@ -8,7 +8,7 @@ use shared::herb::Stat;
 use shared::item::{Item, MadeAt};
 use shared::item_form::{ItemForm, ItemOrder, make_item};
 use shared::livestock::Livestock;
-use shared::potion::{BottleForm, Contents, Dose, Liquid};
+use shared::potion::{BottleForm, Contents, Dose, Liquid, Water};
 use shared::recipe::{RecipeForm, new_item as new_scroll};
 use shared::tutorial::Gift;
 use shared::vessel::{VesselForm, VesselKind};
@@ -40,12 +40,18 @@ pub(crate) fn gift_items(gift: &Gift, creature: CreatureKind, made_at: MadeAt) -
             skin.form = Some(ItemForm::Vessel(VesselForm::new(VesselKind::Waterskin)));
             vec![skin]
         }
+        Gift::Water(count) => {
+            let mut bottle = plain(gift, creature, made_at);
+            bottle.form = Some(ItemForm::Bottle(BottleForm::new(
+                Some(Liquid::Water(Water::Plain)),
+                bottle_look(&bottle),
+            )));
+            bottle.count = *count;
+            vec![bottle]
+        }
         Gift::ManaPotion => {
             let mut bottle = plain(gift, creature, made_at);
-            let look = match &bottle.form {
-                Some(ItemForm::Bottle(form)) => form.look,
-                _ => 0,
-            };
+            let look = bottle_look(&bottle);
             let mana = Contents::new([Dose {
                 stat: Stat::Mana,
                 step: MANA_STEP,
@@ -60,6 +66,14 @@ pub(crate) fn gift_items(gift: &Gift, creature: CreatureKind, made_at: MadeAt) -
         Gift::Item(_) | Gift::Candles(_) | Gift::KitchenKnife => {
             vec![plain(gift, creature, made_at)]
         }
+    }
+}
+
+/// The look a bottle was rolled with, kept when it is filled.
+fn bottle_look(bottle: &Item) -> u64 {
+    match &bottle.form {
+        Some(ItemForm::Bottle(form)) => form.look,
+        _ => 0,
     }
 }
 

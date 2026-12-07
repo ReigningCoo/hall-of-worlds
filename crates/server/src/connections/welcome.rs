@@ -186,6 +186,10 @@ pub(super) fn send_welcome(
     options: &ServerOptions,
 ) -> bool {
     let (x, y) = client.world_position();
+    // A client forgets its tutorial on every welcome (another world through
+    // a gate too), so it is told the book and markers again next tick.
+    client.inn.tutorial.told = false;
+    client.inn.tutorial.markers.clear();
     let welcome = ServerMessage::Welcome {
         name: client.name.clone(),
         character: client.character_id,

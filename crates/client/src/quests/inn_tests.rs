@@ -38,7 +38,7 @@ fn steps_are_done_in_turn_and_the_next_is_the_objective() {
     let cooking = entry(InnQuest::Cooking, QuestState::Taken, vec![1, 1, 0, 0]);
     assert_eq!(inn_done_steps(&cooking), vec![true, true, false, false]);
     let next = inn_objective(&lang, &cooking).unwrap();
-    assert_eq!(next, "Cook Boiled Egg at the Range");
+    assert_eq!(next, "Cook Egg Drop Soup at the Range");
     let lines = inn_step_lines(&lang, &cooking);
     assert_eq!(lines.len(), 4);
     assert!(!lines.iter().any(|line| line.contains('{')), "{lines:?}");

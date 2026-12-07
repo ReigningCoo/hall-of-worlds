@@ -101,7 +101,10 @@ fn gifts_and_handouts() {
     let cooking = InnQuest::Cooking.chapter();
     let handout = cooking.handout.expect("the cook's eggs");
     assert_eq!(handout.by, Occupation::Cook);
-    assert_eq!(handout.gifts[0].count(), 2);
+    // Egg Drop Soup's recipe: 4 eggs and about 400 ml of water.
+    assert_eq!(handout.gifts[0], Gift::Eggs(4));
+    assert_eq!(handout.gifts[1], Gift::Water(4));
+    assert_eq!(handout.gifts[1].kind(), crate::item::ItemKind::Bottle);
     assert_eq!(
         InnQuest::Hall.chapter().reward,
         vec![Gift::Item(crate::item::ItemKind::HerbPouch)]

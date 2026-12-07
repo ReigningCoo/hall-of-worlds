@@ -165,12 +165,18 @@ fn dev_tools_move_a_player_to_another_world_and_back() {
     assert_eq!(home, HOME.id());
     let start = app.resource::<Connections>().clients[0].world_position();
     answers(&end);
+    app.resource_mut::<Connections>().clients[0]
+        .inn
+        .tutorial
+        .told = true;
 
     end.send(&ClientMessage::DevGoToWorld {
         seed: Some(OTHER.value()),
         gate: None,
     });
     app.run_system_once(handle_messages).unwrap();
+    // The client forgets the tutorial on a welcome: it is told it again.
+    assert!(!app.resource::<Connections>().clients[0].inn.tutorial.told);
     let told = answers(&end);
     let welcomed = told.iter().find_map(|message| match message {
         ServerMessage::Welcome { world, x, y, .. } => Some((world.id, (*x, *y))),

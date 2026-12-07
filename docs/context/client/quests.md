@@ -39,7 +39,7 @@ What the client knows of quests, all from the server (`shared::protocol::QuestNe
 
 ## Used by
 
-- `talk` (`DoorMarkers`, `QuestBook`, the words), `quest_log` (`QuestBook`, `QuestPlanets`, `MarkLook`, `done_steps`, the words), `minimap` (`QuestPois`, `MarkLook`, `TrackedDots`), `tracked_quest` (`QuestBook`, `InnBook`, `followed_quest`, `MarkLook`, `done_steps`, `or_partly`, `OpenQuestLog`, the inn words), `trade` (`giver_title`).
+- `talk` (`DoorMarkers`, `QuestBook`, `InnBook`, the words), `quest_log` (`QuestBook`, `InnBook`, `followed_quest`, `OpenQuestLog`, `QuestPlanets`, `MarkLook`, `done_steps`, the words), `minimap` (`QuestPois`, `MarkLook`, `TrackedDots`), `tracked_quest` (`QuestBook`, `InnBook`, `followed_quest`, `MarkLook`, `done_steps`, `or_partly`, `OpenQuestLog`, the inn words), `trade` (`giver_title`).
 
 ## Notes
 
