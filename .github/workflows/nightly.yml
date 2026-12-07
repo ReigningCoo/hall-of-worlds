@@ -17,6 +17,8 @@
 # same image, if there were none). The tags move only after every build has
 # worked, so a failed night is tried again the next night. `:latest` itself
 # gets no deltas: it changes too often for them to help.
+# A run whose only trouble was a job never getting a runner (macOS ones, short
+# at times) is tried again half an hour later by `nightly-retry.yml`.
 name: Nightly
 
 on:
