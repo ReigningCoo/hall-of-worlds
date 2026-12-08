@@ -47,7 +47,7 @@ pub(super) fn start_kick(
         client.sheet.vitals.in_combat(limits, tick);
         client.send_vitals(tick);
     }
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability: shared::ability::Ability::Kick,
         target: aimed,

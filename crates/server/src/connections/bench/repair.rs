@@ -101,7 +101,7 @@ pub(in crate::connections) fn start_repair(
         act: Act::Repair(plan.item),
         lands_at: tick + lands_in,
     });
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability: Ability::Repair,
         target: Some(plan.item),

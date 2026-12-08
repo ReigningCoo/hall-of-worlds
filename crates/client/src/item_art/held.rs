@@ -11,6 +11,9 @@ use super::Look;
 use super::armour::set::Coloured;
 use super::model::BodyPart;
 
+mod wields;
+pub(super) use wields::wields;
+
 /// How a held thing is held.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Hold {

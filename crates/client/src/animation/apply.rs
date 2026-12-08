@@ -2,19 +2,21 @@
 //! after `view3d` has placed and turned the tokens (`View3dSystems::Place`).
 //!
 //! Layers, in order: the base (standing, eased into walking by `Walker::moving`),
-//! idle motion on top of it, then (animation plan PR 3) an action taking the arms
-//! and trunk while the legs keep walking.
+//! idle motion on top of it, then an action (`action`, from the owner's
+//! `common::Acting`) taking the arms and trunk while the legs keep walking, and
+//! a flinch when harmed.
 
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
 
 use super::Frozen;
+use super::action::{Flinching, choose, flinch_pose, melee, moment};
 use super::gait::{Body, walk};
 use super::idle::idle;
 use super::pose::Pose;
 use super::stride::Walker;
-use crate::common::{Lying, Preferences};
+use crate::common::{Acting, Lying, Other, Preferences};
 use crate::view3d::{MODEL_SCALE, ModelAnchor, ModelJoint, TokenView};
 
 /// The models' joints, apart from the anchors and token views whose places are read.
@@ -36,6 +38,7 @@ pub(super) fn animate(
     frozen: Res<Frozen>,
     views: Query<(&TokenView, &Transform), Without<ModelAnchor>>,
     lying: Query<(), With<Lying>>,
+    owners: Query<(Option<&Acting>, Option<&Other>, Option<&Flinching>)>,
     mut anchors: Query<(
         Entity,
         &ModelAnchor,
@@ -85,6 +88,20 @@ pub(super) fn animate(
         if !still && frozen.phase.is_none() {
             let weight = 1.0 - 0.8 * walker.moving;
             pose = pose.and(&idle(&body, count, now, walker.seed, weight));
+        }
+        if let Ok((acting, other, flinching)) = owners.get(view.owner) {
+            let kind = other.map(|other| other.kind);
+            if let Some(acting) = acting
+                && let Some(at) = moment(acting, frozen.act.map_or(now, |t| acting.started + t))
+                && let Some(chosen) = choose(acting, &model.0.held, &body, kind)
+            {
+                melee(chosen, at.stroke, &body, count).over(&mut pose, rig, at.weight);
+            }
+            if let Some(&Flinching(since)) = flinching
+                && let Some((flinch, weight)) = flinch_pose(&body, count, now - since)
+            {
+                flinch.over(&mut pose, rig, weight);
+            }
         }
         for &joint in anchor.joints() {
             let Ok((ModelJoint(at), mut transform)) = joints.get_mut(joint) else {

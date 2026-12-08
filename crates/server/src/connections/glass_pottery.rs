@@ -84,7 +84,7 @@ fn begin(
         act,
         lands_at: tick + lands_in,
     });
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability,
         target: None,

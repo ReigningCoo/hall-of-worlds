@@ -85,7 +85,7 @@ pub(super) fn start_tailor(client: &mut Client, world: &mut ServerWorld) -> (boo
         act: Act::Tailor,
         lands_at: tick + lands_in,
     });
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability: Ability::Tailor,
         target: None,

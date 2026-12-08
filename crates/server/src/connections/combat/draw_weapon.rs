@@ -37,7 +37,7 @@ pub(super) fn start_draw(client: &mut Client, world: &ServerWorld) -> (bool, u32
     }
     client.update_speed(tick);
     let stayed = client.send_inventory()
-        && client.link.send(&ServerMessage::AbilityStarted {
+        && client.tell_started(&ServerMessage::AbilityStarted {
             who: None,
             ability: Ability::DrawWeapon,
             target: None,

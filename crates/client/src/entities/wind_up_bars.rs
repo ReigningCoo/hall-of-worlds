@@ -39,8 +39,11 @@ pub(super) fn take_wind_ups(
     let now = time.elapsed_secs_f64();
     for FromServer(message) in from_server.read() {
         match message {
+            // Others' aimed elsewhere are seen too (animation plan PR 3),
+            // but only those at the player get a bar.
             ServerMessage::AbilityStarted {
                 who: Some(id),
+                target: None,
                 lands_in,
                 ..
             } => {

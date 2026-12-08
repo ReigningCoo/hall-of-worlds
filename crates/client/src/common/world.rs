@@ -13,7 +13,10 @@ use shared::weather::WeatherField;
 use shared::world::{WorldId, WorldParams};
 use std::collections::BTreeMap;
 
-use super::{GameClock, KnownRoads, MOST_PLANETS_IN_AN_AREA};
+use super::{GameClock, KnownRoads};
+
+/// How many times round the planet `KnownPois::in_area` will look.
+const MOST_PLANETS_IN_AN_AREA: i64 = 8;
 
 /// The player has been moved to another world while playing (a `Welcome` for
 /// a world other than `CurrentWorld`'s): whatever was kept of the last one,

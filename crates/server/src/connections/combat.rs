@@ -3,7 +3,7 @@
 
 use bevy::prelude::*;
 use shared::ability::Ability;
-use shared::combat::{Body, CANCEL_PENALTY, Fighter, PRACTICE_PER_BLOW, Swing, Wielded, in_reach};
+use shared::combat::{Body, Fighter, PRACTICE_PER_BLOW, Swing, Wielded, in_reach};
 use shared::creature::CreatureKind;
 use shared::id::Id;
 use shared::protocol::{Landed, ServerMessage};
@@ -173,7 +173,7 @@ pub(super) fn start_ability(
     client.sheet.vitals.in_combat(limits, tick);
     // So the client knows it is fighting (no changing floors).
     client.send_vitals(tick);
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability,
         target: Some(target),
@@ -271,7 +271,7 @@ pub(super) fn cancel_ability(client: &mut Client, world: &ServerWorld) -> bool {
         return true;
     };
     super::cast::call_off(client, pending.act);
-    client.energy.cancel(tick, client.speed, CANCEL_PENALTY);
+    client.call_off(tick, pending.target);
     if let Act::Shield(_) = pending.act {
         let news = shared::protocol::ShieldNews::CalledOff;
         return client.link.send(&ServerMessage::Shield(news));

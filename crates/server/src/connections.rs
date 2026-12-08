@@ -18,6 +18,7 @@ use crate::ground::GroundTold;
 use crate::sites::Visit;
 use crate::storage::CharacterWorldSave;
 
+mod acted;
 mod action;
 mod action_bar;
 mod alchemy;
@@ -86,6 +87,7 @@ mod messages;
 mod moving;
 mod new_character;
 mod other_protocol;
+mod phase;
 mod pick_fruit;
 mod pick_fungus;
 mod pick_herb;
@@ -127,6 +129,7 @@ pub(super) use login::finish_logins;
 pub(crate) use messages::Sneak;
 pub(super) use messages::handle_messages;
 pub(crate) use moving::Arrival;
+pub(crate) use phase::Phase;
 pub use playtime::IDLE_MINUTES;
 pub(super) use roads::send_roads;
 #[cfg(feature = "debug-api")]
@@ -151,21 +154,6 @@ const SAVES_TROUBLE: &str = "the server can't reach its saves just now: try agai
 
 /// The most a client can be waiting to do (a second of the quickest steps); more are dropped.
 const MOST_WAITING: usize = 64;
-
-/// How far a client has got, from connecting to playing.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Phase {
-    /// Nothing heard yet: `Hello` comes first.
-    Greeting,
-    /// Told how to log in; `Login` comes next.
-    LoggingIn,
-    /// Logged in and told its characters; choosing or making one.
-    Choosing,
-    /// Its character is decided, and `handle_messages` will welcome it.
-    Joining,
-    /// Welcomed, with its character loaded.
-    Playing,
-}
 
 /// One connected client: its character, where it is and what it has been sent.
 pub struct Client {
@@ -294,6 +282,9 @@ pub struct Client {
     looking_up: Vec<Id>,
     /// Dev tools for other players (Give Item, Learn Skills), once messages are read.
     for_others: Vec<(Id, for_others::ForOther)>,
+    /// Abilities begun or called off this tick, for everyone who sees them
+    /// (`entities::sync`).
+    pub(crate) acted: Vec<crate::entities::Acted>,
     /// Where and in which world it was last looked at for quests.
     pub(crate) quest_seen: crate::quests::Seen,
 }

@@ -1,7 +1,11 @@
-//! Creature animation (animation plan PR 2, `docs/context/animation.md`): every
-//! model walks by how far it moved, in a gait for its body plan, and stands with
-//! idle motion. See `docs/context/client/animation.md`.
+//! Creature animation (animation plan, `docs/context/animation.md`): every model
+//! walks by how far it moved, in a gait for its body plan, and stands with idle
+//! motion; abilities begun are acted out over it (`action`). See
+//! `docs/context/client/animation.md`.
 
+#[cfg(feature = "debug-api")]
+mod act_api;
+mod action;
 mod apply;
 #[cfg(feature = "debug-api")]
 mod debug_api;
@@ -19,6 +23,12 @@ pub struct AnimationPlugin;
 impl Plugin for AnimationPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Frozen>()
+            .add_systems(
+                Update,
+                (action::take_acting, action::notice_flinches)
+                    .before(apply::animate)
+                    .after(View3dSystems::Place),
+            )
             .add_systems(Update, apply::animate.after(View3dSystems::Place));
         #[cfg(feature = "debug-api")]
         debug_api::add(app);
@@ -32,4 +42,6 @@ struct Frozen {
     phase: Option<f32>,
     pace: Option<f32>,
     off: bool,
+    /// Every action held this many seconds after it began (`client.act`).
+    act: Option<f32>,
 }

@@ -46,6 +46,10 @@ impl CreatureModels {
         let weigher = weights::Weigher::new(&rig);
         let bones = bones::Bones::of(&built.layout);
         let struck = struck::struck_areas(&built.layout);
+        let held = match look {
+            Look::Character { worn, .. } => super::held::wields(worn),
+            _ => Vec::new(),
+        };
         let bounds = mesh::bounds_of(built.pieces.iter().flat_map(|piece| &piece.triangles));
         let mut parts = Vec::new();
         let mut hull = Vec::new();
@@ -82,6 +86,7 @@ impl CreatureModels {
             height,
             reach,
             struck,
+            held,
         }));
         self.built.insert(look.clone(), model.clone());
         Some(model)
@@ -92,6 +97,12 @@ impl CreatureModels {
     pub fn len(&self) -> usize {
         self.built.len()
     }
+}
+
+/// A kind's rig at its usual size, for other modules' tests.
+#[cfg(test)]
+pub(crate) fn rig_for_tests(kind: shared::creature::CreatureKind) -> crate::common::Rig {
+    rig::rig_of(&shared::body::Layout::at_size(kind).expect("a body"))
 }
 
 #[cfg(test)]

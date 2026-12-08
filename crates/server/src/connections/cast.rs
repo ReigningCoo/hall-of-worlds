@@ -182,7 +182,7 @@ pub(super) fn start_cast(
         part: 0,
         gathered: Vec::new(),
     });
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability: Ability::Magic,
         target: target.filter(|target| *target != me),

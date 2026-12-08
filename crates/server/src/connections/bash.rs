@@ -42,7 +42,7 @@ pub(super) fn start_bash(
     let limits = client.limits(tick);
     client.sheet.vitals.in_combat(limits, tick);
     client.send_vitals(tick);
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability: shared::ability::Ability::Bash,
         target: Some(target),

@@ -50,7 +50,7 @@ pub(super) fn start_cut(
         act: Act::CutKindling(log),
         lands_at: tick + lands_in,
     });
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability: Ability::CutKindling,
         target: None,

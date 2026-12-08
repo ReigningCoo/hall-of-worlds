@@ -22,6 +22,7 @@ use crate::combat::Fight;
 use crate::storage::SiteId;
 
 // Split into files (`cargo xtask lint` keeps files small).
+mod acted;
 mod alert;
 mod archer;
 mod chill;
@@ -92,6 +93,7 @@ mod watching_tests;
 mod wild;
 mod wound;
 
+pub(crate) use acted::Acted;
 pub(crate) use alert::tell_alerts;
 pub(crate) use archer::{MobShot, take_mob_ammo};
 pub(crate) use chill::chill_mob;

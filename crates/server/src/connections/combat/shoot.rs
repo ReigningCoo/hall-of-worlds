@@ -146,7 +146,7 @@ pub(super) fn start_shot(
         client.send_vitals(tick);
     }
     let cost = timing.cost();
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability: Ability::RangedAttack,
         target,

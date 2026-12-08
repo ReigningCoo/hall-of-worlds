@@ -51,7 +51,7 @@ pub(super) fn start_press(client: &mut Client, world: &mut ServerWorld) -> (bool
         act: Act::PressOil,
         lands_at: tick + lands_in,
     });
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability: Ability::PressOil,
         target: None,

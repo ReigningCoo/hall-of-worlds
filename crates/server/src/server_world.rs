@@ -80,6 +80,9 @@ pub struct ServerWorld {
     pub(crate) died: BTreeSet<shared::id::Id>,
     /// Creatures harmed lately, told to others who see them (`entities::sync`).
     pub(crate) harmed: Vec<crate::combat::Harm>,
+    /// Abilities begun or called off lately, told to others who see who began
+    /// them (`entities::sync`).
+    pub(crate) acted: Vec<crate::entities::Acted>,
     /// Mobs killed since `entities::sync` last told who helped.
     pub(crate) kills: Vec<crate::entities::Kill>,
     /// Doors changed lately (`sites::share_doors`), and where players stood then.
@@ -105,14 +108,6 @@ pub struct ServerWorld {
 }
 
 impl ServerWorld {
-    /// When and where something made now is made.
-    pub(crate) fn made_now(&self) -> shared::item::MadeAt {
-        shared::item::MadeAt {
-            world: self.seed.id(),
-            minute: self.minutes() as u64,
-        }
-    }
-
     /// A world that is never saved, with clocks of its own (tests).
     pub fn new(seed: WorldSeed) -> Self {
         Self::open(seed, Storage::none()).expect("nothing to read")
@@ -195,6 +190,7 @@ impl ServerWorld {
             inn_restocked: default(),
             died: BTreeSet::new(),
             harmed: Vec::new(),
+            acted: Vec::new(),
             kills: Vec::new(),
             door_changes: Vec::new(),
             plant_changes: Vec::new(),
