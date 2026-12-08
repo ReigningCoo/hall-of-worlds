@@ -23,6 +23,7 @@ pub(super) struct Drawing<'w> {
     pub(super) models: ResMut<'w, CreatureModels>,
     pub(super) meshes: ResMut<'w, Assets<Mesh>>,
     pub(super) materials: ResMut<'w, Assets<crate::common::ModelMaterial>>,
+    pub(super) binds: ResMut<'w, Assets<bevy::mesh::skinning::SkinnedMeshInverseBindposes>>,
 }
 
 impl Drawing<'_> {
@@ -44,7 +45,7 @@ impl Drawing<'_> {
     /// The model of a look, built once.
     pub(super) fn model(&mut self, look: &crate::item_art::Look) -> Option<TokenModel> {
         self.models
-            .model(look, &mut self.meshes, &mut self.materials)
+            .model(look, &mut self.meshes, &mut self.materials, &mut self.binds)
     }
 }
 

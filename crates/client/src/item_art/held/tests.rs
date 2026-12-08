@@ -64,7 +64,7 @@ fn a_lone_bow_is_held_left_and_a_second_weapon_in_the_other_hand() {
             .collect();
         corners.iter().copied().sum::<Vec3>() / corners.len() as f32
     };
-    let left = hand(&layout, Side::Left).expect("a left hand");
+    let left = hand(&layout, Side::Left).expect("a left hand").0;
     let alone = middle(&[bow(1)]);
     assert_eq!(alone.x.signum(), left.x.signum());
     let both = middle(&[bow(1), bow(2)]);
@@ -78,7 +78,7 @@ fn every_blunt_weapon_held_by_a_person_is_drawn_by_their_hand() {
     use shared::item::Quality;
     use shared::item_form::Limits;
     let layout = Layout::of(CreatureKind::Human).expect("a person has a layout");
-    let right = hand(&layout, Side::Right).expect("a right hand");
+    let right = hand(&layout, Side::Right).expect("a right hand").0;
     for name in Family::ALL.into_iter().flat_map(weapon_names) {
         let mut rng = Seed::new(1).derive(name).rng();
         let limits = Limits::default();

@@ -7,7 +7,11 @@
 // it is drawn before its own model, and pulled a little towards the camera, clear of
 // the base it stands on: a faint fill, then an outline grown round it.
 
+// Skinned (`SKINNED`, view3d/token/model.rs): moved by the model's joints as its
+// pieces are, so the outline follows any pose.
+
 import bevy_pbr::render::mesh_functions;
+import bevy_pbr::render::skinning;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::mesh_view_bindings::view;
 
@@ -26,13 +30,23 @@ struct Vertex {
     @builtin(instance_index) instance_index: u32,
     @location(0) position: vec3<f32>,
     @location(1) normal: vec3<f32>,
+    @if(SKINNED)
+    @location(2) joint_indices: vec4<u32>,
+    @if(SKINNED)
+    @location(3) joint_weights: vec4<f32>,
 }
 
 @vertex
 fn vertex(in: Vertex) -> @builtin(position) vec4<f32> {
+@if(SKINNED)
+    let world_from_local = skinning::skin_model(in.joint_indices, in.joint_weights, in.instance_index);
+@else
     let world_from_local = mesh_functions::get_world_from_local(in.instance_index);
     let local = vec4<f32>(in.position, 1.0);
     var world = mesh_functions::mesh_position_local_to_world(world_from_local, local).xyz;
+@if(SKINNED)
+    let normal = skinning::skin_normals(world_from_local, in.normal);
+@else
     let normal = mesh_functions::mesh_normal_local_to_world(in.normal, in.instance_index);
     let away = normalize(world - view.world_position);
     world += normalize(normal) * hull.grow + away * hull.push;

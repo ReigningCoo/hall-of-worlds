@@ -148,10 +148,13 @@ impl Material for HullMaterial {
         layout: &MeshVertexBufferLayoutRef,
         key: MaterialPipelineKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
-        let vertex_layout = layout.0.get_layout(&[
-            Mesh::ATTRIBUTE_POSITION.at_shader_location(0),
-            Mesh::ATTRIBUTE_NORMAL.at_shader_location(1),
-        ])?;
+        let vertex_layout = super::skinned::vertex_layout(
+            layout,
+            vec![
+                Mesh::ATTRIBUTE_POSITION.at_shader_location(0),
+                Mesh::ATTRIBUTE_NORMAL.at_shader_location(1),
+            ],
+        )?;
         descriptor.vertex.buffers = vec![vertex_layout];
         let kind = key.bind_group_data.kind;
         // Black, seen from inside: only what stands out round the model shows. The

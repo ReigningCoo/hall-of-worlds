@@ -9,6 +9,7 @@ use shared::body::{Layout, Role, Side};
 
 use super::Look;
 use super::armour::set::Coloured;
+use super::model::BodyPart;
 
 /// How a held thing is held.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -66,23 +67,40 @@ fn axes(hold: Hold) -> (Vec3, Vec3) {
     }
 }
 
-/// The middle of a hand: halfway along the last bone of an arm.
-fn hand(layout: &Layout, side: Side) -> Option<Vec3> {
-    let arm = layout.limb(Role::Arm, side)?;
+/// The middle of a hand: halfway along the last bone of an arm; and that bone, as a
+/// `model::BodyPart` of this body (before a taur's upper body's is added).
+fn hand(layout: &Layout, side: Side) -> Option<(Vec3, u32)> {
+    let slot = (layout.limbs.iter())
+        .position(|limb| limb.is_some_and(|limb| limb.role == Role::Arm && limb.side == side))?;
+    let arm = layout.limbs[slot].as_ref()?;
     let joints = layout.joints(arm);
-    let [wrist, end] = [joints.len().checked_sub(2)?, joints.len() - 1].map(|at| {
+    let last = joints.len().checked_sub(2)?;
+    let [wrist, end] = [last, joints.len() - 1].map(|at| {
         let [x, y, z] = joints[at];
         Vec3::new(x as f32, y as f32, z as f32)
     });
-    Some((wrist + end) / 2.0)
+    Some(((wrist + end) / 2.0, BodyPart::limb(slot, last)))
+}
+
+/// Everything held in these looks, in the hands of this body (a taur's upper
+/// body's), in millimetres on it, all together.
+#[cfg(test)]
+pub(super) fn held_pieces(layout: &Layout, worn: &[Look]) -> Coloured {
+    (held_in_hands(layout, worn).into_iter())
+        .flat_map(|(pieces, _)| pieces)
+        .collect()
 }
 
 /// Everything held in these looks, in the hands of this body (a taur's upper
 /// body's), in millimetres on it: the first in the right hand (a lone bow in the
-/// left), the second in the other.
-pub(super) fn held_pieces(layout: &Layout, worn: &[Look]) -> Coloured {
-    let body = layout.upper_body().unwrap_or(*layout);
-    let mut pieces = Coloured::new();
+/// left), the second in the other; each with the hand's bone (`model::BodyPart`),
+/// which it moves with, whole.
+pub(super) fn held_in_hands(layout: &Layout, worn: &[Look]) -> Vec<(Coloured, u32)> {
+    let (body, first) = match layout.upper_body() {
+        Some(upper) => (upper, BodyPart::UPPER),
+        None => (*layout, 0),
+    };
+    let mut hands = Vec::new();
     let mut free = vec![Side::Right, Side::Left];
     for held in worn.iter().filter_map(held_of) {
         if free.is_empty() {
@@ -91,7 +109,7 @@ pub(super) fn held_pieces(layout: &Layout, worn: &[Look]) -> Coloured {
         let wanted = if held.left { Side::Left } else { Side::Right };
         let at = free.iter().position(|&side| side == wanted).unwrap_or(0);
         let side = free.remove(at);
-        let Some(middle) = hand(&body, side) else {
+        let Some((middle, bone)) = hand(&body, side) else {
             continue;
         };
         let (across, along) = axes(held.hold);
@@ -117,9 +135,9 @@ pub(super) fn held_pieces(layout: &Layout, worn: &[Look]) -> Coloured {
         if held.hold == Hold::Shield {
             off_the_ground(&mut moved);
         }
-        pieces.extend(moved);
+        hands.push((moved, first + bone));
     }
-    pieces
+    hands
 }
 
 /// Raises what is held clear of the ground (y = 0), as a long shield in a

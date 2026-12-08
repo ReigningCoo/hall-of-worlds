@@ -168,7 +168,7 @@ pub use step_pad::{PadButton, PadSteps};
 pub use target::Target;
 pub use token::{Attitude, Icon, Token, TokenShape, TokenSize};
 pub use token_glow::TokenGlow;
-pub use token_model::{ATTRIBUTE_BODY_PART, FlashArea, ModelMeshes, TokenModel};
+pub use token_model::{ATTRIBUTE_BODY_PART, FlashArea, ModelMeshes, Rig, TokenModel, rig};
 pub use trading::{TradeSetting, Trading, buying_box, own_side, receive_box};
 pub use view::{ViewFacing, ViewStats, ViewTurn};
 pub use vitals::{BottomHud, OwnVitals, ToldVitals, VitalsCircle};

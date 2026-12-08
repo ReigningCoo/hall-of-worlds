@@ -1,14 +1,16 @@
 //! A model's meshes: each piece flat-faced with its body parts, and the whole as one
-//! smooth surface for the outline and the x-ray.
+//! smooth surface for the outline and the x-ray; every vertex weighted to the joints
+//! it moves with (`weights.rs`).
 
 use std::collections::HashMap;
 
 use bevy::asset::RenderAssetUsages;
-use bevy::mesh::{Indices, PrimitiveTopology};
+use bevy::mesh::{Indices, PrimitiveTopology, VertexAttributeValues};
 use bevy::prelude::*;
 
 use super::super::body::{Triangle, mesh_of};
 use super::bones::Bones;
+use super::weights::{Weigher, Weights, rigid};
 use crate::common::ATTRIBUTE_BODY_PART;
 
 /// Points every mesh of a model gets a triangle of no size at, so all have the same
@@ -16,7 +18,7 @@ use crate::common::ATTRIBUTE_BODY_PART;
 /// things by the middle of each mesh's bounds: a model's meshes then sort together, and
 /// as further than anything really there, so they are drawn before every see-through
 /// wall, water and memory, which blend over them where they are in front (`view3d`'s
-/// `model`).
+/// `model`). Skinning leaves these bounds as built (no `DynamicSkinnedMeshBounds`).
 pub(super) type Bounds = [Vec3; 3];
 
 /// How far below the ground a model's bounds reach, in millimetres: well past the far
@@ -33,51 +35,102 @@ pub(super) fn bounds_of<'a>(triangles: impl Iterator<Item = &'a Triangle>) -> Bo
     [low, high, Vec3::new(middle.x, -SUNK, middle.z)]
 }
 
+/// What a piece's points move with: their places, or one joint for all of them.
+#[derive(Clone, Copy)]
+pub(super) enum Moves {
+    ByPlace,
+    With(usize),
+}
+
+impl Moves {
+    fn weights(self, weigher: &Weigher, at: Vec3) -> Weights {
+        match self {
+            Moves::ByPlace => weigher.at(at),
+            Moves::With(joint) => rigid(joint),
+        }
+    }
+}
+
 /// A piece's mesh, flat-faced as its picture's, each corner tagged with the body part
-/// it moves with.
-pub(super) fn part_mesh(triangles: &[Triangle], bones: &Bones, bounds: Bounds) -> Mesh {
+/// it is on and weighted to the joints it moves with.
+pub(super) fn part_mesh(
+    triangles: &[Triangle],
+    moves: Moves,
+    bones: &Bones,
+    weigher: &Weigher,
+    bounds: Bounds,
+) -> Mesh {
     let mut triangles = triangles.to_vec();
+    let real = triangles.len() * 3;
     triangles.extend(bounds.map(|corner| [corner; 3]));
     let triangles = &triangles;
-    // A whole triangle moves together, by its middle, so no face is torn apart.
+    // A whole triangle is tagged by its middle, so the flash colours whole faces.
     let parts: Vec<u32> = triangles
         .iter()
         .flat_map(|[a, b, c]| [bones.part_at((*a + *b + *c) / 3.0); 3])
         .collect();
-    mesh_of(triangles).with_inserted_attribute(ATTRIBUTE_BODY_PART, parts)
+    let (joints, weights): (Vec<[u16; 4]>, Vec<[f32; 4]>) = (triangles.iter().flatten())
+        .enumerate()
+        .map(|(at, corner)| match at < real {
+            true => moves.weights(weigher, *corner),
+            // The bounds' corners stay with the root.
+            false => rigid(0),
+        })
+        .unzip();
+    mesh_of(triangles)
+        .with_inserted_attribute(ATTRIBUTE_BODY_PART, parts)
+        .with_inserted_attribute(
+            Mesh::ATTRIBUTE_JOINT_INDEX,
+            VertexAttributeValues::Uint16x4(joints),
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_JOINT_WEIGHT, weights)
 }
 
 /// How finely corners are matched up, in millimetres: corners closer than this are
 /// one, so the surface is closed where pieces were built from the same points.
 const WELD: f32 = 0.5;
 
-/// Every triangle as one surface, corners that meet joined, with normals smoothed
-/// across them: grown along those, it stays whole (`view3d`'s outline).
-pub(super) fn hull_mesh(triangles: &[Triangle], bounds: Bounds) -> Mesh {
-    let mut index: HashMap<[i32; 3], u32> = HashMap::new();
+/// Every triangle of these pieces as one surface, corners that meet joined (never a
+/// rigid piece's with another's), with normals smoothed across them: grown along
+/// those, it stays whole (`view3d`'s outline).
+pub(super) fn hull_mesh(
+    pieces: &[(&[Triangle], Moves)],
+    weigher: &Weigher,
+    bounds: Bounds,
+) -> Mesh {
+    let mut index: HashMap<([i32; 3], Option<usize>), u32> = HashMap::new();
     let mut positions: Vec<[f32; 3]> = Vec::new();
     let mut normals: Vec<Vec3> = Vec::new();
-    let mut indices: Vec<u32> = Vec::with_capacity(triangles.len() * 3);
-    for triangle in triangles {
-        // Its size and way out, together: bigger faces count for more.
-        let facing = (triangle[1] - triangle[0]).cross(triangle[2] - triangle[0]);
-        if facing.length_squared() < 1e-6 {
-            continue;
-        }
-        for corner in triangle {
-            let key = (*corner / WELD).round().as_ivec3().to_array();
-            let at = *index.entry(key).or_insert_with(|| {
-                positions.push(corner.to_array());
-                normals.push(Vec3::ZERO);
-                positions.len() as u32 - 1
-            });
-            normals[at as usize] += facing;
-            indices.push(at);
+    let mut weights: Vec<Weights> = Vec::new();
+    let mut indices: Vec<u32> = Vec::new();
+    for &(triangles, moves) in pieces {
+        let with = match moves {
+            Moves::ByPlace => None,
+            Moves::With(joint) => Some(joint),
+        };
+        for triangle in triangles {
+            // Its size and way out, together: bigger faces count for more.
+            let facing = (triangle[1] - triangle[0]).cross(triangle[2] - triangle[0]);
+            if facing.length_squared() < 1e-6 {
+                continue;
+            }
+            for corner in triangle {
+                let key = ((*corner / WELD).round().as_ivec3().to_array(), with);
+                let at = *index.entry(key).or_insert_with(|| {
+                    positions.push(corner.to_array());
+                    normals.push(Vec3::ZERO);
+                    weights.push(moves.weights(weigher, *corner));
+                    positions.len() as u32 - 1
+                });
+                normals[at as usize] += facing;
+                indices.push(at);
+            }
         }
     }
     for corner in bounds {
         positions.push(corner.to_array());
         normals.push(Vec3::Y);
+        weights.push(rigid(0));
         let at = positions.len() as u32 - 1;
         indices.extend([at; 3]);
     }
@@ -85,11 +138,17 @@ pub(super) fn hull_mesh(triangles: &[Triangle], bounds: Bounds) -> Mesh {
         .into_iter()
         .map(|normal| normal.normalize_or(Vec3::Y).to_array())
         .collect();
+    let (joints, weights): (Vec<[u16; 4]>, Vec<[f32; 4]>) = weights.into_iter().unzip();
     Mesh::new(
         PrimitiveTopology::TriangleList,
         RenderAssetUsages::default(),
     )
     .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+    .with_inserted_attribute(
+        Mesh::ATTRIBUTE_JOINT_INDEX,
+        VertexAttributeValues::Uint16x4(joints),
+    )
+    .with_inserted_attribute(Mesh::ATTRIBUTE_JOINT_WEIGHT, weights)
     .with_inserted_indices(Indices::U32(indices))
 }

@@ -16,6 +16,9 @@ mod hull;
 mod model;
 mod parts;
 mod pick;
+#[cfg(feature = "debug-api")]
+mod pose_debug_api;
+mod skinned;
 mod sync;
 mod tilt;
 mod turn;
@@ -31,6 +34,8 @@ use model::ModelPart;
 pub use model::{MODEL_SCALE, ModelAnchor, sync_models};
 pub use parts::{IconAnchor, TokenBase, TokenView};
 pub use pick::{ClickedToken, HoveredToken, find_token_under_cursor};
+#[cfg(feature = "debug-api")]
+pub(super) use pose_debug_api::add as add_pose_debug_api;
 pub use sync::{resize_tokens, sync_icons, sync_tokens};
 pub use tilt::BaseTilt;
 pub use turn::turn_models;
