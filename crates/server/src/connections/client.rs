@@ -87,6 +87,7 @@ impl Client {
             shooting: Default::default(),
             for_others: Vec::new(),
             acted: Vec::new(),
+            cast_news: Vec::new(),
             learning: Default::default(),
             starting_as: None,
             difficulty: None,

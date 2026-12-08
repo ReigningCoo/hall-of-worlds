@@ -142,3 +142,33 @@ fn the_wind_up_halves_at_full_magic() {
     assert!(quick < slow, "{quick} {slow}");
     assert!(quick.abs_diff(slow / 2) <= 1, "{quick} {slow}");
 }
+
+/// (`CastNews::Over` comes with `CastEnded`, from `run_casts`, which these
+/// tests step past.)
+#[test]
+fn the_caster_hears_each_beat_as_it_resolves() {
+    use shared::protocol::CastNews;
+    let (mut test, mob) = beside(CreatureKind::Dwarf);
+    unlock_touch(&mut test);
+    let spell = Spell::new(vec![
+        Step::at(Where::Touch, 1),
+        Step::effects(&[(Effect::Fire, 1)]),
+        Step::at(Where::Touch, 1),
+        Step::effects(&[(Effect::Fire, 1)]),
+    ]);
+    let fire = Effect::Fire.skill();
+    test.client.sheet.skills.practise(fire, practice_for(100));
+    let told = cast_by_tick(&mut test, &spell, Some(mob));
+    let news = |wanted: CastNews| {
+        ticks(&told, move |message| {
+            *message == ServerMessage::Cast(None, wanted.clone())
+        })
+    };
+    let beats = shared::spell::beats(&spell);
+    assert_eq!(news(CastNews::Begun(beats)), vec![0]);
+    let drawn = ticks(&told, is_where);
+    assert_eq!(news(CastNews::Beat(0)), vec![drawn[0]]);
+    assert_eq!(news(CastNews::Beat(1)), vec![drawn[0]]);
+    assert_eq!(news(CastNews::Beat(2)), vec![drawn[1]]);
+    assert_eq!(news(CastNews::Beat(3)), vec![drawn[1]]);
+}

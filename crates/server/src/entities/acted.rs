@@ -6,7 +6,7 @@
 
 use shared::ability::Ability;
 use shared::id::Id;
-use shared::protocol::{Landed, ServerMessage};
+use shared::protocol::{CastNews, Landed, ServerMessage};
 
 use super::fight::MobBlow;
 use crate::connections::Client;
@@ -106,6 +106,18 @@ pub(super) fn tell_acted(client: &mut Client, acted: &[Acted]) {
             continue;
         }
         client.link.send(&one.told_to(me));
+    }
+}
+
+/// Tells a client of every cast's gestures by someone else it sees.
+pub(super) fn tell_casts(client: &mut Client, news: &[(Id, CastNews)]) {
+    let me = client.entity_id();
+    for (who, news) in news {
+        if *who != me && client.seen_entities.contains_key(who) {
+            client
+                .link
+                .send(&ServerMessage::Cast(Some(*who), news.clone()));
+        }
     }
 }
 

@@ -51,6 +51,8 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
     // Abilities players began this tick join the mobs' (`acted`).
     for client in clients.iter_mut() {
         world.acted.append(&mut client.acted);
+        let me = client.entity_id();
+        (world.cast_news).extend(client.cast_news.drain(..).map(|news| (me, news)));
     }
     let width = world.width;
     // Whole game minutes, for mobs' ages (`shared::livestock::stage_of`).
@@ -163,11 +165,13 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
         client.practise_seeing(newly_seen, world.action_clock.ticks());
         tell_harmed(client, &world.harmed);
         super::acted::tell_acted(client, &world.acted);
+        super::acted::tell_casts(client, &world.cast_news);
     }
     // Everyone who saw them die, was harmed or acted has been told.
     world.died.clear();
     world.harmed.clear();
     world.acted.clear();
+    world.cast_news.clear();
     super::harmed_by::credit_kills(clients, world);
 }
 

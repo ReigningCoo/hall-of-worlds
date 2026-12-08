@@ -11,13 +11,14 @@ use std::f32::consts::TAU;
 use bevy::prelude::*;
 
 use super::Frozen;
-use super::action::{Flinching, act, flinch_pose};
+use super::action::{Flinching, SpellCast, act, casting, flinch_pose};
 use super::gait::{Body, walk};
 use super::idle::idle;
 use super::pose::Pose;
 use super::stride::Walker;
 use crate::common::{Acting, Lying, Other, Preferences};
 use crate::view3d::{MODEL_SCALE, ModelAnchor, ModelJoint, TokenView};
+use shared::ability::Ability;
 
 /// The models' joints, apart from the anchors and token views whose places are read.
 type Joints<'w, 's> = Query<
@@ -25,6 +26,18 @@ type Joints<'w, 's> = Query<
     's,
     (&'static ModelJoint, &'static mut Transform),
     (Without<ModelAnchor>, Without<TokenView>),
+>;
+
+/// What each model's owner is doing: acting, casting, who they are, flinching.
+type Owners<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Option<&'static Acting>,
+        Option<&'static SpellCast>,
+        Option<&'static Other>,
+        Option<&'static Flinching>,
+    ),
 >;
 
 /// Leg lengths a second a frozen walker paces at when none is asked for.
@@ -38,7 +51,7 @@ pub(super) fn animate(
     frozen: Res<Frozen>,
     views: Query<(&TokenView, &Transform), Without<ModelAnchor>>,
     lying: Query<(), With<Lying>>,
-    owners: Query<(Option<&Acting>, Option<&Other>, Option<&Flinching>)>,
+    owners: Owners,
     mut anchors: Query<(
         Entity,
         &ModelAnchor,
@@ -89,9 +102,22 @@ pub(super) fn animate(
             let weight = 1.0 - 0.8 * walker.moving;
             pose = pose.and(&idle(&body, count, now, walker.seed, weight));
         }
-        if let Ok((acting, other, flinching)) = owners.get(view.owner) {
+        if let Ok((acting, cast, other, flinching)) = owners.get(view.owner) {
             let kind = other.map(|other| other.kind);
-            if let Some(acting) = acting
+            // A spell cast since anything else begun is acted out instead.
+            let cast = cast.filter(|cast| {
+                acting.is_none_or(|acting| {
+                    acting.ability == Ability::Magic || acting.started < cast.begun
+                })
+            });
+            if let Some(cast) = cast
+                && let at = frozen.act.map_or(now, |t| cast.begun + t)
+                && let lands = acting.filter(|acting| acting.ability == Ability::Magic)
+                && let Some((action, weight)) =
+                    casting(cast, lands.map(|acting| acting.lands), at, &body, count)
+            {
+                action.over(&mut pose, rig, weight);
+            } else if let Some(acting) = acting
                 && let at = frozen.act.map_or(now, |t| acting.started + t)
                 && let Some((action, weight)) = act(acting, at, &model.0.held, &body, kind, count)
             {

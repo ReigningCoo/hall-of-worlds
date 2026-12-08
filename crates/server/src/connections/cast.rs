@@ -22,14 +22,15 @@ mod mana;
 mod place;
 mod run;
 mod step;
+mod told;
 
 use bevy::prelude::*;
 use shared::ability::Ability;
 use shared::facing::Heading;
 use shared::id::Id;
-use shared::protocol::ServerMessage;
+use shared::protocol::{CastNews, ServerMessage};
 use shared::skill::SkillId;
-use shared::spell::{CAST_COST, Spell, SpellKey, cast_wind_up, spell_cost};
+use shared::spell::{CAST_COST, Spell, SpellKey, beats, cast_wind_up, spell_cost};
 use shared::spot::Spot;
 use shared::vitals::Vital;
 
@@ -164,6 +165,7 @@ pub(super) fn start_cast(
     }
     let wind_up = cast_wind_up(Some(&client.sheet.skills));
     let lands_in = ticks_for(wind_up, client.speed);
+    let beats = beats(&spell);
     client.fight.pending = Some(Pending {
         target: target.unwrap_or(me),
         act: Act::Cast,
@@ -189,6 +191,7 @@ pub(super) fn start_cast(
         lands_in: lands_in as u32,
         ready_in: ticks_for(CAST_COST, client.speed) as u32,
     });
+    client.tell_cast(CastNews::Begun(beats));
     (stayed, CAST_COST)
 }
 
@@ -203,7 +206,7 @@ pub(super) fn land_cast(client: &mut Client, world: &ServerWorld) -> bool {
 
 /// A wind-up called off: a spell's goes with it.
 pub(super) fn call_off(client: &mut Client, act: Act) {
-    if matches!(act, Act::Cast) {
-        client.casting.running = None;
+    if matches!(act, Act::Cast) && client.casting.running.take().is_some() {
+        client.tell_cast(CastNews::Over);
     }
 }

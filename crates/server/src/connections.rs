@@ -285,6 +285,8 @@ pub struct Client {
     /// Abilities begun or called off this tick, for everyone who sees them
     /// (`entities::sync`).
     pub(crate) acted: Vec<crate::entities::Acted>,
+    /// Casts' gestures this tick, for everyone who sees them (`entities::sync`).
+    pub(crate) cast_news: Vec<shared::protocol::CastNews>,
     /// Where and in which world it was last looked at for quests.
     pub(crate) quest_seen: crate::quests::Seen,
 }

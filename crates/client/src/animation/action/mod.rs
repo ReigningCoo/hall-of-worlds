@@ -5,6 +5,7 @@
 //! (PR 4) are drawn, loosed and reloaded by their own timing (`shot_timing`).
 
 mod act;
+mod cast;
 mod chosen;
 mod flinch;
 mod layer;
@@ -19,6 +20,7 @@ mod take;
 mod timing;
 
 pub(super) use act::act;
+pub(super) use cast::{SpellCast, casting, take_casts};
 use chosen::choose;
 pub(super) use flinch::{Flinching, flinch_pose, notice_flinches};
 use melee::melee;

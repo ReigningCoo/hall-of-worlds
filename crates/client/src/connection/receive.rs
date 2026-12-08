@@ -250,6 +250,7 @@ pub(super) fn receive(
                 | ServerMessage::AbilityStarted { .. }
                 | ServerMessage::AbilityLanded { .. }
                 | ServerMessage::CastEnded
+                | ServerMessage::Cast(..)
                 | ServerMessage::Killed { .. }
                 | ServerMessage::Harmed { .. }
                 | ServerMessage::TreeChopped { .. }

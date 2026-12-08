@@ -10,6 +10,8 @@ mod apply;
 #[cfg(feature = "debug-api")]
 mod debug_api;
 mod gait;
+#[cfg(feature = "debug-api")]
+mod gesture_api;
 mod idle;
 mod pose;
 mod stride;
@@ -25,7 +27,11 @@ impl Plugin for AnimationPlugin {
         app.init_resource::<Frozen>()
             .add_systems(
                 Update,
-                (action::take_acting, action::notice_flinches)
+                (
+                    action::take_acting,
+                    action::take_casts,
+                    action::notice_flinches,
+                )
                     .before(apply::animate)
                     .after(View3dSystems::Place),
             )
