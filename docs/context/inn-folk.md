@@ -4,7 +4,7 @@ Owner's request and decisions (2026-11-30). The Way Inn (`docs/context/the-way-i
 
 ## Owner's decisions
 
-1. Patrons "sit (stand)": they stand on a seat facing its table, no seated pose yet.
+1. Patrons "sit (stand)": they stand on a seat facing its table; the client sits them (animation plan PR 6: standing still on a chair or bench bends hips and knees).
 2. **About 7 patrons per 10 seats** (private rooms, booths, bar stools and armchairs included).
 3. Talking: every few seconds one at a table becomes the speaker and the others turn to face them; nothing drawn.
 4. 1–2 times a minute one patron (at random) moves to another free seat; every couple of minutes one leaves by the entrance door (gone), and a new one comes in that door before the next leaves.
@@ -25,7 +25,6 @@ Owner's request and decisions (2026-11-30). The Way Inn (`docs/context/the-way-i
 
 ## Left for later
 
-- A seated pose (bending the finished model by bone tags), so "sit (stand)" becomes sitting.
 - Real food and drink served to patrons once cooking by NPCs exists. (Talking to the staff and Garrick, and barkeeps selling drinks, came with the tutorial plan: `shared/tutorial.md`.)
 - Closing doors for other mobs.
 - The personal Garrick walks the instance's shared upstairs level, so the own room's door swings for others in the corridor as he comes and goes.

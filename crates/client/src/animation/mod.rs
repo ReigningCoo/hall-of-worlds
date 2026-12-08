@@ -30,6 +30,7 @@ impl Plugin for AnimationPlugin {
                 (
                     action::take_acting,
                     action::take_casts,
+                    action::take_busy,
                     action::notice_flinches,
                 )
                     .before(apply::animate)

@@ -2,21 +2,24 @@
 //! after `view3d` has placed and turned the tokens (`View3dSystems::Place`).
 //!
 //! Layers, in order: the base (standing, eased into walking by `Walker::moving`),
-//! idle motion on top of it, then an action (`action`, from the owner's
-//! `common::Acting`) taking the arms and trunk while the legs keep walking, and
-//! a flinch when harmed.
+//! idle motion on top of it, sitting when still on a seat (`Sitting`), then an
+//! action (`action`, from the owner's `common::Acting`) taking the arms and
+//! trunk while the legs keep walking, what the server says they are busy at
+//! (`Doing`), and a flinch when harmed.
 
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
 
 use super::Frozen;
-use super::action::{Flinching, SpellCast, act, casting, flinch_pose};
+use super::action::{
+    Doing, Flinching, Sitting, SpellCast, act, casting, doing, flinch_pose, on_seat, seated,
+};
 use super::gait::{Body, walk};
 use super::idle::idle;
 use super::pose::Pose;
 use super::stride::Walker;
-use crate::common::{Acting, Lying, Other, Preferences};
+use crate::common::{Acting, CurrentDungeon, GameView, Lying, MapPosition, Other, Preferences};
 use crate::view3d::{MODEL_SCALE, ModelAnchor, ModelJoint, TokenView};
 use shared::ability::Ability;
 
@@ -28,7 +31,8 @@ type Joints<'w, 's> = Query<
     (Without<ModelAnchor>, Without<TokenView>),
 >;
 
-/// What each model's owner is doing: acting, casting, who they are, flinching.
+/// What each model's owner is doing: acting, casting, who they are,
+/// flinching, busy, and where they stand.
 type Owners<'w, 's> = Query<
     'w,
     's,
@@ -37,8 +41,27 @@ type Owners<'w, 's> = Query<
         Option<&'static SpellCast>,
         Option<&'static Other>,
         Option<&'static Flinching>,
+        Option<&'static Doing>,
+        Option<&'static MapPosition>,
     ),
 >;
+
+/// Each model's anchor, with its walker and sitting once given them.
+type Anchors<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Entity,
+        &'static ModelAnchor,
+        &'static ChildOf,
+        &'static Transform,
+        Option<&'static mut Walker>,
+        Option<&'static mut Sitting>,
+    ),
+>;
+
+/// The level seats are looked for on, while inside a site.
+type Seats<'w> = (Res<'w, CurrentDungeon>, Res<'w, State<GameView>>);
 
 /// Leg lengths a second a frozen walker paces at when none is asked for.
 pub(super) const FROZEN_PACE: f32 = 1.5;
@@ -49,16 +72,11 @@ pub(super) fn animate(
     time: Res<Time>,
     preferences: Res<Preferences>,
     frozen: Res<Frozen>,
+    (dungeon, view_state): Seats,
     views: Query<(&TokenView, &Transform), Without<ModelAnchor>>,
     lying: Query<(), With<Lying>>,
     owners: Owners,
-    mut anchors: Query<(
-        Entity,
-        &ModelAnchor,
-        &ChildOf,
-        &Transform,
-        Option<&mut Walker>,
-    )>,
+    mut anchors: Anchors,
     mut joints: Joints,
 ) {
     if frozen.off {
@@ -67,7 +85,8 @@ pub(super) fn animate(
     let seconds = time.delta_secs();
     let now = time.elapsed_secs();
     let still = preferences.graphics.reduce_motion;
-    for (entity, anchor, child_of, turned, walker) in &mut anchors {
+    let inside = *view_state.get() == GameView::Dungeon;
+    for (entity, anchor, child_of, turned, walker, sitting) in &mut anchors {
         let Some(model) = anchor.model() else {
             continue;
         };
@@ -77,9 +96,11 @@ pub(super) fn animate(
         if lying.contains(view.owner) {
             continue;
         }
-        let Some(mut walker) = walker else {
+        let (Some(mut walker), Some(mut sitting)) = (walker, sitting) else {
             let seed = (entity.index_u32() as f32 * 0.618_034).fract() * TAU;
-            commands.entity(entity).insert(Walker::new(seed));
+            commands
+                .entity(entity)
+                .insert((Walker::new(seed), Sitting::default()));
             continue;
         };
         let rig = &model.0.rig;
@@ -102,8 +123,22 @@ pub(super) fn animate(
             let weight = 1.0 - 0.8 * walker.moving;
             pose = pose.and(&idle(&body, count, now, walker.seed, weight));
         }
-        if let Ok((acting, cast, other, flinching)) = owners.get(view.owner) {
+        if let Ok((acting, cast, other, flinching, busy, at)) = owners.get(view.owner) {
             let kind = other.map(|other| other.kind);
+            // Busy since anything else began: that is acted out instead.
+            let busy = busy.filter(|busy| {
+                acting.is_none_or(|acting| acting.started <= busy.started)
+                    && cast.is_none_or(|cast| cast.begun <= busy.started)
+            });
+            let acting = acting.filter(|_| busy.is_none());
+            let cast = cast.filter(|_| busy.is_none());
+            let seat = at.is_some_and(|at| inside && on_seat(&dungeon.level, (at.x, at.y)));
+            sitting.settle(seat, walker.moving, seconds);
+            if sitting.0 > 0.0
+                && let Some(sat) = seated(&body, rig, count)
+            {
+                sat.over(&mut pose, rig, sitting.weight());
+            }
             // A spell cast since anything else begun is acted out instead.
             let cast = cast.filter(|cast| {
                 acting.is_none_or(|acting| {
@@ -120,6 +155,12 @@ pub(super) fn animate(
             } else if let Some(acting) = acting
                 && let at = frozen.act.map_or(now, |t| acting.started + t)
                 && let Some((action, weight)) = act(acting, at, &model.0.held, &body, kind, count)
+            {
+                action.over(&mut pose, rig, weight);
+            }
+            if let Some(busy) = busy
+                && let at = frozen.act.map_or(now, |t| busy.started + t)
+                && let Some((action, weight)) = doing(busy, at, &body, count)
             {
                 action.over(&mut pose, rig, weight);
             }

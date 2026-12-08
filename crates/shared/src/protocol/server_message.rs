@@ -205,13 +205,8 @@ pub enum ServerMessage {
     /// Someone in sight has begun an ability (`who` `None` for the player; `target`
     /// `None` at the player, `who` at themselves): it lands in `lands_in` action
     /// ticks and they can act again in `ready_in`.
-    AbilityStarted {
-        who: Option<Id>,
-        ability: Ability,
-        target: Option<Id>,
-        lands_in: u32,
-        ready_in: u32,
-    },
+    #[rustfmt::skip]
+    AbilityStarted { who: Option<Id>, ability: Ability, target: Option<Id>, lands_in: u32, ready_in: u32 },
     /// What became of it (`who`, `target` as there; others' only if `Cancelled`).
     #[rustfmt::skip]
     AbilityLanded { who: Option<Id>, target: Option<Id>, landed: Landed },
@@ -219,6 +214,8 @@ pub enum ServerMessage {
     CastEnded,
     /// A cast's gestures: whose (`None` the player's, else anyone's in sight) and the news.
     Cast(Option<Id>, super::CastNews),
+    /// Busy at something for this many action ticks: whose (as `Cast`) and what.
+    Busy(Option<Id>, super::Busy, u32),
     /// The player was killed: on the world map at full Health now. `permanent`
     /// on Ironman: the character is deleted, `Characters` following.
     Killed { permanent: bool },

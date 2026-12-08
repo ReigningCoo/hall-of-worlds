@@ -6,8 +6,10 @@ use bevy::prelude::*;
 use serde::Deserialize;
 use server::debug_api::{BrpResult, Value, json, params};
 use shared::ability::Ability;
+use shared::protocol::Busy;
 
 use super::Frozen;
+use super::action::{Activity, Doing};
 use crate::common::{Acting, Other};
 use crate::player::Player;
 
@@ -17,6 +19,9 @@ struct Params {
     /// The ability acted out, by its saved name (`"Attack"`, `"Kick"`,
     /// `"Defend"`, `"Bash"`, `"RangedAttack"`); none to only set `hold`.
     ability: Option<Ability>,
+    /// Or something busy at outside abilities, as the server tells it
+    /// (`"Pick"`, `"Butcher"`, `"Eat"`, `"Drink"`, `"SetDown"`), until `ready`.
+    busy: Option<Busy>,
     /// Seconds until it lands, and until they can act again.
     #[serde(default = "lands")]
     lands: f32,
@@ -46,7 +51,7 @@ fn ready() -> f32 {
     1.2
 }
 
-/// `client.act {ability?, lands?, ready?, nth?, chained?, all?, hold?}`: answers how many
+/// `client.act {ability?, busy?, lands?, ready?, nth?, chained?, all?, hold?}`: answers how many
 /// models were set acting, and everyone acting already (`seen`: the player as
 /// `null`, others by id, each with the ability and blows in a row).
 pub(super) fn act(
@@ -84,6 +89,19 @@ pub(super) fn act(
                 chained: asked.chained,
             });
             count += 1;
+        }
+    }
+    if let Some(busy) = asked.busy {
+        let now = time.elapsed_secs();
+        for (owner, player) in &owners {
+            if asked.all || player {
+                commands.entity(owner).try_insert(Doing {
+                    activity: Activity::of_busy(busy),
+                    started: now,
+                    until: now + asked.ready,
+                });
+                count += 1;
+            }
         }
     }
     Ok(json!({ "acting": count, "hold": asked.hold, "seen": seen }))

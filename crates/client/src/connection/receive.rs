@@ -251,6 +251,7 @@ pub(super) fn receive(
                 | ServerMessage::AbilityLanded { .. }
                 | ServerMessage::CastEnded
                 | ServerMessage::Cast(..)
+                | ServerMessage::Busy(..)
                 | ServerMessage::Killed { .. }
                 | ServerMessage::Harmed { .. }
                 | ServerMessage::TreeChopped { .. }

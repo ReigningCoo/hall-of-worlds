@@ -14,6 +14,7 @@ use shared::energy::handling_cost;
 use shared::id::Id;
 use shared::item::Item;
 use shared::potion::POTION_GRAMS;
+use shared::protocol::Busy;
 
 use super::Client;
 use super::eat_fruit::servings_fit;
@@ -24,9 +25,27 @@ use crate::ids::new_id;
 /// Eats one of `item`, carried or on the ground. Whether the client is still
 /// there, and what it cost (handling it), nothing if it was refused.
 pub(super) fn consume(client: &mut Client, world: &mut ServerWorld, item: Id) -> (bool, u32) {
-    if let Some(drunk) = super::drink_vessel::drink_vessel(client, world, item) {
-        return drunk;
+    if let Some((told, cost)) = super::drink_vessel::drink_vessel(client, world, item) {
+        return (told && seen_at(client, Busy::Drink, cost), cost);
     }
+    let drinking = client
+        .inventory
+        .find(item)
+        .is_some_and(|found| found.top().is_potion() || found.top().is_drinkable_bottle());
+    let (told, cost) = eat(client, world, item);
+    let busy = if drinking { Busy::Drink } else { Busy::Eat };
+    (told && seen_at(client, busy, cost), cost)
+}
+
+/// Tells the player and onlookers they eat or drink, if it cost anything
+/// (it wasn't refused): whether the client is still there.
+fn seen_at(client: &mut Client, busy: Busy, cost: u32) -> bool {
+    let ticks = crate::combat::ticks_for(cost, client.speed) as u32;
+    cost == 0 || client.tell_busy(busy, ticks)
+}
+
+/// Eats (or drinks) one of `item`, carried or on the ground.
+fn eat(client: &mut Client, world: &mut ServerWorld, item: Id) -> (bool, u32) {
     let tick = world.action_clock.ticks();
     let carried = client.inventory.find(item).is_some();
     let food = match carried {

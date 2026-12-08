@@ -53,6 +53,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
         world.acted.append(&mut client.acted);
         let me = client.entity_id();
         (world.cast_news).extend(client.cast_news.drain(..).map(|news| (me, news)));
+        (world.busy).extend(client.busy.drain(..).map(|(busy, ticks)| (me, busy, ticks)));
     }
     let width = world.width;
     // Whole game minutes, for mobs' ages (`shared::livestock::stage_of`).
@@ -166,12 +167,14 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
         tell_harmed(client, &world.harmed);
         super::acted::tell_acted(client, &world.acted);
         super::acted::tell_casts(client, &world.cast_news);
+        super::acted::tell_busy(client, &world.busy);
     }
     // Everyone who saw them die, was harmed or acted has been told.
     world.died.clear();
     world.harmed.clear();
     world.acted.clear();
     world.cast_news.clear();
+    world.busy.clear();
     super::harmed_by::credit_kills(clients, world);
 }
 

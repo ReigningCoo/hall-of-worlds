@@ -21,6 +21,12 @@ fn seconds(ticks: u32) -> f32 {
     (f64::from(ticks) / ACTION_TICKS_PER_SECOND) as f32
 }
 
+/// Whether one use of it straight after another goes on without lowering:
+/// shots and activities (an axe's blows).
+fn repeats(ability: Ability) -> bool {
+    ability == Ability::RangedAttack || super::Activity::of_ability(ability).is_some()
+}
+
 pub(in crate::animation) fn take_acting(
     mut commands: Commands,
     mut from_server: MessageReader<FromServer>,
@@ -64,9 +70,7 @@ pub(in crate::animation) fn take_acting(
                     nth: was.map_or(0, |was| was.nth + 1),
                     // Shot after shot, the weapon stays up between them.
                     chained: was.is_some_and(|was| {
-                        was.ability == ability
-                            && ability == Ability::RangedAttack
-                            && now < was.ready + CHAIN
+                        was.ability == ability && repeats(ability) && now < was.ready + CHAIN
                     }),
                 };
                 commands.entity(entity).try_insert(acting);

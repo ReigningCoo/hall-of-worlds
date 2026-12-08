@@ -10,7 +10,7 @@ use shared::butchery::{BUTCHERY, Taking};
 use shared::door::door_cost;
 use shared::herb::{skill_percent, skill_value};
 use shared::id::Id;
-use shared::protocol::{ButcherAsk, ButcherNews, ServerMessage};
+use shared::protocol::{Busy, ButcherAsk, ButcherNews, ServerMessage};
 
 use super::Client;
 use super::action::Action;
@@ -100,10 +100,9 @@ fn start(client: &mut Client, world: &mut ServerWorld, corpse: Id, slot: u8) -> 
                 slot,
                 takes,
             };
-            (
-                client.link.send(&ServerMessage::Butcher(started)),
-                take_cost(),
-            )
+            let told = client.link.send(&ServerMessage::Butcher(started))
+                && client.tell_busy(Busy::Butcher, takes);
+            (told, take_cost())
         }
     }
 }

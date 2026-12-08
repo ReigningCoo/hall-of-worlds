@@ -6,7 +6,7 @@
 
 use shared::ability::Ability;
 use shared::id::Id;
-use shared::protocol::{CastNews, Landed, ServerMessage};
+use shared::protocol::{Busy, CastNews, Landed, ServerMessage};
 
 use super::fight::MobBlow;
 use crate::connections::Client;
@@ -117,6 +117,18 @@ pub(super) fn tell_casts(client: &mut Client, news: &[(Id, CastNews)]) {
             client
                 .link
                 .send(&ServerMessage::Cast(Some(*who), news.clone()));
+        }
+    }
+}
+
+/// Tells a client what everyone else it sees is busy at.
+pub(super) fn tell_busy(client: &mut Client, busy: &[(Id, Busy, u32)]) {
+    let me = client.entity_id();
+    for &(who, busy, ticks) in busy {
+        if who != me && client.seen_entities.contains_key(&who) {
+            client
+                .link
+                .send(&ServerMessage::Busy(Some(who), busy, ticks));
         }
     }
 }

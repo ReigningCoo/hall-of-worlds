@@ -6,7 +6,7 @@
 //! Anything plainly refused (nothing there, out of reach) is refused at once,
 //! costing nothing, as before.
 
-use shared::protocol::{PickNews, ServerMessage};
+use shared::protocol::{Busy, PickNews, ServerMessage};
 
 use super::super::Client;
 use super::super::action::Action;
@@ -30,7 +30,8 @@ pub(in crate::connections) fn start_pick(
     client.waiting.push_front(Action::Picking { x, y });
     let takes = ticks_for(pick_cost(), client.speed) as u32;
     let started = ServerMessage::Pick(PickNews::Started { x, y, takes });
-    (client.link.send(&started), pick_cost())
+    let told = client.link.send(&started) && client.tell_busy(Busy::Pick, takes);
+    (told, pick_cost())
 }
 
 /// The harvest, its time already spent.

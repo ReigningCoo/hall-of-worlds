@@ -17,6 +17,7 @@ mod login;
 mod lying;
 mod other_floor_looks;
 mod quest_colours;
+pub mod seat;
 pub use controls::{Action, Binding, Controls, Group, Mods};
 mod preferences;
 mod servers;
