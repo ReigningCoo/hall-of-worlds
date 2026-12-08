@@ -24,7 +24,7 @@ fn a_lone_bow_is_in_the_left_hand_and_nothing_else_is_held() {
         wields,
         vec![Wield {
             side: Side::Left,
-            held: Held::Ranged
+            held: Held::Ranged(shared::ranged::Family::Bow)
         }]
     );
     assert!(super::wields(&[]).is_empty());
