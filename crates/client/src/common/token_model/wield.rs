@@ -3,6 +3,7 @@
 
 use shared::body::Side;
 use shared::combat::WeaponType;
+use shared::ranged::Family;
 
 /// One thing held, and in which hand.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -20,6 +21,6 @@ pub enum Held {
         two_handed: bool,
     },
     Shield,
-    /// A bow, sling or anything else shot or thrown.
-    Ranged,
+    /// A bow, sling or anything else shot or thrown, by its family.
+    Ranged(Family),
 }

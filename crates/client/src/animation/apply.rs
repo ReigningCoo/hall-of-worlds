@@ -11,7 +11,7 @@ use std::f32::consts::TAU;
 use bevy::prelude::*;
 
 use super::Frozen;
-use super::action::{Flinching, choose, flinch_pose, melee, moment};
+use super::action::{Flinching, act, flinch_pose};
 use super::gait::{Body, walk};
 use super::idle::idle;
 use super::pose::Pose;
@@ -92,10 +92,10 @@ pub(super) fn animate(
         if let Ok((acting, other, flinching)) = owners.get(view.owner) {
             let kind = other.map(|other| other.kind);
             if let Some(acting) = acting
-                && let Some(at) = moment(acting, frozen.act.map_or(now, |t| acting.started + t))
-                && let Some(chosen) = choose(acting, &model.0.held, &body, kind)
+                && let at = frozen.act.map_or(now, |t| acting.started + t)
+                && let Some((action, weight)) = act(acting, at, &model.0.held, &body, kind, count)
             {
-                melee(chosen, at.stroke, &body, count).over(&mut pose, rig, at.weight);
+                action.over(&mut pose, rig, weight);
             }
             if let Some(&Flinching(since)) = flinching
                 && let Some((flinch, weight)) = flinch_pose(&body, count, now - since)

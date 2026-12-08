@@ -11,6 +11,7 @@ fn acting(ability: Ability, nth: u32) -> Acting {
         lands: 0.5,
         ready: 1.0,
         nth,
+        chained: false,
     }
 }
 

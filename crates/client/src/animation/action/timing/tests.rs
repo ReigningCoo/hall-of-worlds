@@ -9,6 +9,7 @@ fn acting(lands: f32, ready: f32) -> Acting {
         lands,
         ready,
         nth: 0,
+        chained: false,
     }
 }
 

@@ -38,7 +38,8 @@ pub(in crate::item_art) fn wields(worn: &[Look]) -> Vec<Wield> {
                 two_handed: blunt.form.two_handed(),
             },
             Look::Shield { .. } => Held::Shield,
-            _ => Held::Ranged,
+            Look::Ranged { ranged, .. } => Held::Ranged(ranged.form.family()),
+            _ => continue,
         };
         wields.push(Wield { side, held });
     }

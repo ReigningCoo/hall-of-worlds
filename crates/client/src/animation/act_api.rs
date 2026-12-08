@@ -15,7 +15,7 @@ use crate::player::Player;
 #[serde(deny_unknown_fields)]
 struct Params {
     /// The ability acted out, by its saved name (`"Attack"`, `"Kick"`,
-    /// `"Defend"`, `"Bash"`); none to only set `hold`.
+    /// `"Defend"`, `"Bash"`, `"RangedAttack"`); none to only set `hold`.
     ability: Option<Ability>,
     /// Seconds until it lands, and until they can act again.
     #[serde(default = "lands")]
@@ -25,6 +25,9 @@ struct Params {
     /// Which blow in a row it is (two weapons take turns, beasts' weapons too).
     #[serde(default)]
     nth: u32,
+    /// Following straight on from the same ability (begins already raised).
+    #[serde(default)]
+    chained: bool,
     /// Everyone seen, not only the player.
     #[serde(default)]
     all: bool,
@@ -43,7 +46,7 @@ fn ready() -> f32 {
     1.2
 }
 
-/// `client.act {ability?, lands?, ready?, nth?, all?, hold?}`: answers how many
+/// `client.act {ability?, lands?, ready?, nth?, chained?, all?, hold?}`: answers how many
 /// models were set acting, and everyone acting already (`seen`: the player as
 /// `null`, others by id, each with the ability and blows in a row).
 pub(super) fn act(
@@ -78,6 +81,7 @@ pub(super) fn act(
                 lands: now + asked.lands,
                 ready: now + asked.ready.max(asked.lands),
                 nth: asked.nth,
+                chained: asked.chained,
             });
             count += 1;
         }
