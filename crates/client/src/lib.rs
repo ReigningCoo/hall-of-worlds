@@ -10,6 +10,7 @@
 mod abilities;
 mod accounts_panel;
 mod alchemy;
+mod animation;
 mod app_icon;
 mod butcher;
 mod character;
@@ -250,6 +251,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(sneak_eye::SneakEyePlugin);
             app.add_plugins(phone::PhonePlugin);
             app.add_plugins(inn_glints::InnGlintsPlugin);
+            app.add_plugins(animation::AnimationPlugin);
         }),
         Step::new("how-app-built", |app| {
             // Native only: developer tools. (The embedded single-player server

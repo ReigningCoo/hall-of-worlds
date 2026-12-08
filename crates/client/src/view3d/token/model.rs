@@ -10,7 +10,6 @@ use crate::common::{ModelMaterial, Rig, Token, TokenGlow, TokenModel};
 
 /// One of a token's model's joints: its index in the rig (`Rig::joints`).
 #[derive(Component, Clone, Copy, Debug)]
-#[allow(dead_code, reason = "used by client.pose; animation (PR 2) next")]
 pub struct ModelJoint(pub usize);
 
 /// A token's own joints for a rig, at rest, each under its parent (the root under
@@ -57,7 +56,6 @@ impl ModelAnchor {
 
     /// The joint entities of the model shown, in its rig's order: turn one's
     /// `Transform` to pose the model (its rest place is `Rig::rest_local`).
-    #[allow(dead_code, reason = "used by client.pose; animation (PR 2) next")]
     pub fn joints(&self) -> &[Entity] {
         &self.joints
     }

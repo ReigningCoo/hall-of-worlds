@@ -31,7 +31,7 @@ pub(super) use flash::debug_api::add as add_flash_debug_api;
 pub use flash::{FlashMaterial, FlashMaterials, TokenFlash, flash_models, flash_tokens};
 pub use hull::{HullMaterial, HullMaterials, grow_hulls};
 use model::ModelPart;
-pub use model::{MODEL_SCALE, ModelAnchor, sync_models};
+pub use model::{MODEL_SCALE, ModelAnchor, ModelJoint, sync_models};
 pub use parts::{IconAnchor, TokenBase, TokenView};
 pub use pick::{ClickedToken, HoveredToken, find_token_under_cursor};
 #[cfg(feature = "debug-api")]
