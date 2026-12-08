@@ -11,6 +11,7 @@ use super::Frozen;
 pub(super) fn add(app: &mut App) {
     app.add_debug_method("client.stride", stride);
     app.add_debug_method("client.act", super::act_api::act);
+    app.add_debug_method("client.gesture", super::gesture_api::gesture);
 }
 
 #[derive(Deserialize)]

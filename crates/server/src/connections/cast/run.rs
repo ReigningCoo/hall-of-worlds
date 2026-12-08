@@ -7,9 +7,9 @@
 
 use bevy::prelude::*;
 use shared::magic::PRACTICE_PER_CAST;
-use shared::protocol::{Landed, ServerMessage, SpellNews};
+use shared::protocol::{CastNews, Landed, ServerMessage, SpellNews};
 use shared::skill::SkillId;
-use shared::spell::{Look, Step, Where, acts_on_place, spell_cost, step_millis};
+use shared::spell::{Look, Step, Where, acts_on_place, beat_of, spell_cost, step_millis};
 use shared::vitals::Vital;
 
 use super::super::Client;
@@ -29,6 +29,7 @@ pub(in crate::connections) fn run_casts(clients: &mut [Client], worlds: &mut Ser
         run_due(clients, i, world);
         if was && clients[i].casting.running.is_none() && !clients[i].gone {
             clients[i].link.send(&ServerMessage::CastEnded);
+            clients[i].tell_cast(CastNews::Over);
         }
     }
 }
@@ -92,6 +93,8 @@ fn run_step(
     let tick = world.action_clock.ticks();
     let first = cast.next == 0;
     let step = cast.spell.steps[cast.next].clone();
+    let beat = beat_of(&cast.spell, cast.next, cast.part);
+    clients[i].tell_cast(CastNews::Beat(u8::try_from(beat).unwrap_or(u8::MAX)));
     let effects = match &step {
         Step::Where(place) => {
             let Some(level) = clients[i].visit.as_ref().map(|visit| visit.cells()) else {

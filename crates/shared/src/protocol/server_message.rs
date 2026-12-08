@@ -54,8 +54,7 @@ pub enum ServerMessage {
     GroundSeen { at: crate::spot::Spot, load: Load },
     /// There is no bag here after all, as just seen.
     GroundGone { at: crate::spot::Spot },
-    /// Who keeps each shop of a town (`Buildings` comes first), by `BuildingLook::id`.
-    /// Never on the map: they stand behind the door.
+    /// Who keeps each shop of a town (after `Buildings`), by `BuildingLook::id`; behind the door.
     Keepers(Vec<Keeper>),
     /// The player is in the game: the world they are in, its time (worked out
     /// from the server's clock, which reads `server_clock` seconds now),
@@ -89,8 +88,7 @@ pub enum ServerMessage {
     Role(super::RoleAnswer),
     /// The world map is forgotten; the chunks it may know follow (`DevForgetMap`).
     ForgetWorldMap,
-    /// A new whole hour has begun on the clock (`% 24` is the time of day).
-    /// The tide, and so where can be walked on the world map, follows it.
+    /// A new whole hour has begun (`% 24` the time of day); the tide follows it.
     Hour(u32),
     /// Lightning: `flash` where the player is (`WeatherField::lightning`,
     /// checked once a second), and a bolt striking here, near enough to be
@@ -219,6 +217,8 @@ pub enum ServerMessage {
     AbilityLanded { who: Option<Id>, target: Option<Id>, landed: Landed },
     /// The player's spell is over: done, stopped or fizzled.
     CastEnded,
+    /// A cast's gestures: whose (`None` the player's, else anyone's in sight) and the news.
+    Cast(Option<Id>, super::CastNews),
     /// The player was killed: on the world map at full Health now. `permanent`
     /// on Ironman: the character is deleted, `Characters` following.
     Killed { permanent: bool },

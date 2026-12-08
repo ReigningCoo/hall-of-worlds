@@ -21,6 +21,7 @@ mod effect;
 mod ending;
 mod filters;
 mod flight;
+mod gesture;
 mod harm;
 mod hit;
 mod hits;
@@ -74,6 +75,7 @@ pub use effect::Effect;
 pub use ending::Ends;
 pub use filters::Filters;
 pub use flight::{Path, launch, launch_part};
+pub use gesture::{Beat, beat_of, beats};
 pub use harm::{
     STEAM_HARM, does_harm, effect_power, harm_before_resisting, harm_skills, resistance, resisted,
     spell_power, takes_hold, warding_skill, will,
