@@ -88,6 +88,7 @@ impl Client {
             for_others: Vec::new(),
             acted: Vec::new(),
             cast_news: Vec::new(),
+            busy: Vec::new(),
             learning: Default::default(),
             starting_as: None,
             difficulty: None,
@@ -107,8 +108,7 @@ impl Client {
         }
     }
 
-    /// Who it is, for the log: its character's id (which leads to the
-    /// account), never a name.
+    /// Who it is, for the log: its character's id (leading to the account), never a name.
     pub(crate) fn in_log(&self) -> String {
         match self.character_id {
             Some(id) => format!("Character {}", id.0),

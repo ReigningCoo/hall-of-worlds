@@ -1,0 +1,21 @@
+//! Something a player is busy at that is no ability (animation plan PR 6):
+//! picking, butchering, eating, drinking, setting something down. The server
+//! tells the player (`ServerMessage::Busy` with `None`) and everyone who sees
+//! them (with their id), so every client can act it out.
+
+use serde::{Deserialize, Serialize};
+
+/// What someone is busy at, outside abilities (those come as `AbilityStarted`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Busy {
+    /// Picking a herb, fruit, vegetable or mushroom.
+    Pick,
+    /// Taking a part from a corpse.
+    Butcher,
+    /// Eating, or rubbing on an ointment.
+    Eat,
+    /// Drinking a potion or from a vessel or bottle.
+    Drink,
+    /// Putting furniture down or taking it up, or a shield.
+    SetDown,
+}

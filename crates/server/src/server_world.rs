@@ -80,11 +80,11 @@ pub struct ServerWorld {
     pub(crate) died: BTreeSet<shared::id::Id>,
     /// Creatures harmed lately, told to others who see them (`entities::sync`).
     pub(crate) harmed: Vec<crate::combat::Harm>,
-    /// Abilities begun or called off lately, told to others who see who began
-    /// them (`entities::sync`).
+    /// Abilities begun or called off lately, told to others who see who began them.
     pub(crate) acted: Vec<crate::entities::Acted>,
-    /// Casts' gestures lately, by caster, told to others who see them.
+    /// Casts' gestures and what players were busy at lately, told to others who see them.
     pub(crate) cast_news: Vec<(shared::id::Id, shared::protocol::CastNews)>,
+    pub(crate) busy: Vec<(shared::id::Id, shared::protocol::Busy, u32)>,
     /// Mobs killed since `entities::sync` last told who helped.
     pub(crate) kills: Vec<crate::entities::Kill>,
     /// Doors changed lately (`sites::share_doors`), and where players stood then.
@@ -194,6 +194,7 @@ impl ServerWorld {
             harmed: Vec::new(),
             acted: Vec::new(),
             cast_news: Vec::new(),
+            busy: Vec::new(),
             kills: Vec::new(),
             door_changes: Vec::new(),
             plant_changes: Vec::new(),

@@ -31,6 +31,7 @@ mod bar_pour;
 mod bash;
 mod bench;
 mod bonuses;
+mod busy;
 mod butcher;
 mod campfire;
 mod cast;
@@ -287,6 +288,8 @@ pub struct Client {
     pub(crate) acted: Vec<crate::entities::Acted>,
     /// Casts' gestures this tick, for everyone who sees them (`entities::sync`).
     pub(crate) cast_news: Vec<shared::protocol::CastNews>,
+    /// What they were busy at this tick, for everyone who sees them.
+    pub(crate) busy: Vec<(shared::protocol::Busy, u32)>,
     /// Where and in which world it was last looked at for quests.
     pub(crate) quest_seen: crate::quests::Seen,
 }

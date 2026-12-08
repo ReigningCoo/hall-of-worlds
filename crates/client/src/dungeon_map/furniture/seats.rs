@@ -14,7 +14,7 @@ use super::frame::Frame;
 use super::{Grain, Part, benches, chairs};
 
 /// How high a seat's top is.
-pub(super) const SEAT_TOP: f32 = CELL_SIZE * 0.23;
+pub(super) const SEAT_TOP: f32 = CELL_SIZE * crate::common::seat::SEAT_TOP_SHARE;
 /// How far a seat facing a table reaches past its own cell, under the
 /// table's top (which stands in 0.07 of a cell), stopping short of its legs.
 pub(super) const OVERHANG: f32 = CELL_SIZE * 0.09;

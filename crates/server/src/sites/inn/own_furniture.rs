@@ -12,7 +12,7 @@ use shared::furniture::{Holder, PlacedPiece};
 use shared::id::Id;
 use shared::inn::{UPSTAIRS, may_place, own_room_at};
 use shared::item::Item;
-use shared::protocol::FurnitureAsk;
+use shared::protocol::{Busy, FurnitureAsk};
 
 use super::super::doors::changed_at;
 use super::super::{Visit, settle_held, update_sight};
@@ -38,7 +38,7 @@ pub(crate) fn own_furniture(
     }
     client.unsaved = true;
     client.update_speed(world.action_clock.ticks());
-    client.send_inventory() && update_sight(client)
+    client.tell_busy(Busy::SetDown, 0) && client.send_inventory() && update_sight(client)
 }
 
 /// The player's own rooms' copy, and the tier of the room they stand in.

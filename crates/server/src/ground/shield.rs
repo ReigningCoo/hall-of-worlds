@@ -9,7 +9,7 @@
 use bevy::prelude::*;
 use shared::id::Id;
 use shared::item::{Holder, ItemKind, Rotation};
-use shared::protocol::{ServerMessage, ShieldNews};
+use shared::protocol::{Busy, ServerMessage, ShieldNews};
 use shared::shield::{PLACING_TICKS, PlacedShield};
 use shared::spot::Spot;
 use shared::wear::WearAt;
@@ -139,7 +139,9 @@ pub(super) fn begin(
     let cost = (PLACING_TICKS * u64::from(client.speed)).min(u64::from(u32::MAX)) as u32;
     // Their inventory as it still is: the client guessed it gone.
     client.ground_told.again = true;
-    let sent = client.send_inventory() && client.link.send(&ServerMessage::Shield(news));
+    let sent = client.send_inventory()
+        && client.link.send(&ServerMessage::Shield(news))
+        && client.tell_busy(Busy::SetDown, PLACING_TICKS as u32);
     Some((sent, cost))
 }
 
