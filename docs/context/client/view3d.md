@@ -21,6 +21,7 @@ What every 3D view shares: the one camera (orbiting the player: turn, tilt, zoom
 ## Public API
 
 - `MODEL_SCALE`: world units a millimetre of a model is drawn (`ground`'s casks are drawn to it).
+- `ModelAnchor` (`model()`, `joints()`: the joint entities in the rig's order) and `ModelJoint` (a joint's index in the rig): what `animation` poses, writing the joints' `Transform`s after `View3dSystems::Place` (so `client.pose`'s bends last only with `client.stride {off: true}`).
 - `View3dPlugin`, `View3dSystems::Click` (systems handling clicks run after it) and `::Place` (views that adjust token heights run after it).
 - `ClickedToken(Option<Entity>)` (resource): the `common::Clickable` entity whose token the left button was just pressed on, this frame only. Views skip their ground click when it is set; `site` uses it.
 - `HoveredToken(Option<Entity>)` (resource): the entity the mouse is over whose token is `common::Clickable` or has a `common::HoverName`, every frame; `world_map` outlines it and `hover` names it. `ClickedToken` is only ever a clickable one, the nearest under the pointer even when a named one stands in front.
@@ -37,7 +38,7 @@ What every 3D view shares: the one camera (orbiting the player: turn, tilt, zoom
 
 ## Used by
 
-- `world_map`, `dungeon_map`, `site`, `dev_tools`, `ground` and `dungeon_map` (`XrayMaterial`), `target` (`TokenView::tilt`).
+- `world_map`, `dungeon_map`, `site`, `dev_tools`, `ground` and `dungeon_map` (`XrayMaterial`), `target` (`TokenView::tilt`), `animation` (`ModelAnchor`, `ModelJoint`, `TokenView`, `MODEL_SCALE`, `View3dSystems::Place`).
 
 ## Notes
 

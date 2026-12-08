@@ -1,0 +1,130 @@
+//! What a rig has to walk with, found from its joints' roles: its legs and arms as
+//! chains of joints, its neck, head and tail, and whether it is a bird.
+
+use bevy::prelude::*;
+use shared::body::{Role, Side};
+
+use crate::common::Rig;
+use crate::common::rig::JointRole;
+
+/// One limb's joints, from the body out.
+#[derive(Clone, Debug)]
+pub(in crate::animation) struct Chain {
+    pub joints: Vec<usize>,
+    pub role: Role,
+    pub side: Side,
+    /// Which of several limbs of this role on this side, from the front.
+    pub nth: usize,
+    /// On a taur's upper body.
+    pub upper: bool,
+    /// How far the limb reaches: a hanging leg's height from hip to foot, a
+    /// spreading leg's reach out along the ground, in millimetres.
+    pub reach: f32,
+    /// Which way it points from where it starts to its end, on the ground for
+    /// spreading legs (straight down for hanging ones).
+    pub out: Vec3,
+}
+
+impl Chain {
+    /// A leg that sprawls out to the side (a spider's or an insect's), rather than
+    /// hanging under the body.
+    pub fn spreads(&self) -> bool {
+        self.role == Role::JointedLeg
+    }
+
+    /// Left 0, right 1.
+    pub fn side_index(&self) -> usize {
+        match self.side {
+            Side::Left => 0,
+            _ => 1,
+        }
+    }
+}
+
+/// A rig sorted out for walking.
+#[derive(Clone, Debug, Default)]
+pub(in crate::animation) struct Body {
+    pub legs: Vec<Chain>,
+    pub arms: Vec<Chain>,
+    pub necks: Vec<usize>,
+    pub heads: Vec<usize>,
+    pub tail: Vec<usize>,
+    /// A taur's upper trunk.
+    pub upper_trunk: Option<usize>,
+    /// Two legs and no hands: it walks as a bird, its head bobbing.
+    pub bird: bool,
+    /// How far its walking legs reach, on average (`Chain::reach`), in millimetres.
+    pub reach: f32,
+}
+
+impl Body {
+    pub fn of(rig: &Rig) -> Body {
+        let mut body = Body::default();
+        for (at, joint) in rig.joints.iter().enumerate() {
+            match joint.role {
+                JointRole::Trunk if joint.upper => body.upper_trunk = Some(at),
+                JointRole::Trunk => {}
+                JointRole::Neck => body.necks.push(at),
+                JointRole::Head => body.heads.push(at),
+                JointRole::Tail => body.tail.push(at),
+                // Wings stay folded as they are.
+                JointRole::Limb(Role::WingArm) => {}
+                JointRole::Limb(role) => {
+                    let side = joint.side.unwrap_or(Side::Left);
+                    let list = match role {
+                        Role::Arm => &mut body.arms,
+                        _ => &mut body.legs,
+                    };
+                    let found = list.iter_mut().find(|chain| {
+                        (chain.role, chain.side, chain.nth, chain.upper)
+                            == (role, side, joint.nth, joint.upper)
+                    });
+                    match found {
+                        Some(chain) => chain.joints.push(at),
+                        None => list.push(Chain {
+                            joints: vec![at],
+                            role,
+                            side,
+                            nth: joint.nth,
+                            upper: joint.upper,
+                            reach: 0.0,
+                            out: Vec3::NEG_Y,
+                        }),
+                    }
+                }
+            }
+        }
+        for chain in body.legs.iter_mut().chain(body.arms.iter_mut()) {
+            measure(chain, rig);
+        }
+        // Two legs and no hands (a bird's wings are not limbs; a winged person's are
+        // wing-arms).
+        body.bird = body.arms.is_empty()
+            && body.legs.len() == 2
+            && body.legs.iter().all(|leg| leg.role == Role::Leg);
+        let walking: Vec<f32> = (body.legs.iter())
+            .filter(|leg| !leg.upper)
+            .map(|leg| leg.reach)
+            .collect();
+        body.reach = match walking.is_empty() {
+            true => 400.0,
+            false => walking.iter().sum::<f32>() / walking.len() as f32,
+        };
+        body
+    }
+}
+
+/// A chain's reach and the way it points, from its first joint to its last bone's end.
+fn measure(chain: &mut Chain, rig: &Rig) {
+    let first = &rig.joints[chain.joints[0]];
+    let last = &rig.joints[chain.joints[chain.joints.len() - 1]];
+    let span = last.to - first.from;
+    if chain.spreads() {
+        let flat = Vec3::new(span.x, 0.0, span.z);
+        chain.reach = flat.length().max(1.0);
+        chain.out = flat.try_normalize().unwrap_or(Vec3::X);
+    } else {
+        chain.reach = (first.from.y - last.to.y).max(1.0);
+        chain.out = Vec3::NEG_Y;
+    }
+}

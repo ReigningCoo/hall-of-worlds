@@ -27,7 +27,7 @@ use place::{ViewRoll, place_camera_and_tokens};
 use token::TokenAssets;
 pub use token::{
     ClickedToken, DIAMETER as TOKEN_DIAMETER, HALF_THICKNESS as TOKEN_HALF_THICKNESS, HoveredToken,
-    MODEL_SCALE, TokenFlash, TokenView, XRAY_WHITE, XrayMaterial,
+    MODEL_SCALE, ModelAnchor, ModelJoint, TokenFlash, TokenView, XRAY_WHITE, XrayMaterial,
 };
 
 /// Vertical field of view. Narrow (a "long lens" from far away) flattens the
