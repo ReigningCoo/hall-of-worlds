@@ -78,7 +78,7 @@ pub(super) fn start_ferment(client: &mut Client, world: &mut ServerWorld) -> (bo
         act: Act::Ferment,
         lands_at: tick + lands_in,
     });
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability: Ability::Ferment,
         target: None,

@@ -2282,3 +2282,7 @@ Creature models are skinned with Bevy's own `SkinnedMesh`: one rig per model fro
 ## 2026-12-08: Walking by distance, gaits read from the rig
 
 The `animation` client module poses every model each frame after `view3d` places the tokens, writing only joint `Transform`s (animation plan PR 2). The stride's phase moves on by how far the token went (its view's place, horizontally), never by time, and each leg's swing is worked out so a planted foot moves back exactly as fast as the body goes forwards (`gait/step.rs`, tested), so feet don't slide at any speed or frame rate. Gaits are not per kind: they are read from the rig's roles (hanging legs, spreading jointed legs, arms, wing-arms, neck, head, tail, a taur's upper body), so every generated body plan walks without a table to keep. Reduce Motion keeps walking and drops idle motion (owner, 2026-12-07).
+
+## 2026-12-08: Others are seen acting
+
+`ServerMessage::AbilityStarted` goes to every client that sees `who`, not only the actor and a player it is aimed at (owner, 2026-12-07; animation plan PR 3), with called-off ones as `AbilityLanded { Cancelled }`. The server gathers them per world each tick (`ServerWorld::acted`, from players' `Client::tell_started` and mobs' `MobBlow::Started`) and tells them in `entities::sync` beside `Harmed`. Clients keep the latest as `common::Acting` per creature and pose it; anything keyed on "aimed at the player" must match `target: None`, as the wind-up bars do.

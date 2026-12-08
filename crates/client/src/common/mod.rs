@@ -3,6 +3,7 @@
 //! Keep this small: only types that genuinely need to be shared between
 //! feature modules belong here. See `docs/context/client/common.md`.
 
+mod acting;
 mod browser;
 mod characters;
 pub mod controls;
@@ -89,6 +90,7 @@ mod wording;
 mod world;
 
 pub use account_role::{AccountRole, OpenAccounts};
+pub use acting::Acting;
 pub use action_tick::{ServerTick, take_clock};
 pub use audio::{AudioPrefs, SoundSwitches};
 pub use bench_ghost::{BenchGhost, PlacingGhost};
@@ -168,7 +170,7 @@ pub use step_pad::{PadButton, PadSteps};
 pub use target::Target;
 pub use token::{Attitude, Icon, Token, TokenShape, TokenSize};
 pub use token_glow::TokenGlow;
-pub use token_model::{ATTRIBUTE_BODY_PART, FlashArea, ModelMeshes, Rig, TokenModel, rig};
+pub use token_model::{ATTRIBUTE_BODY_PART, FlashArea, ModelMeshes, Rig, TokenModel, rig, wield};
 pub use trading::{TradeSetting, Trading, buying_box, own_side, receive_box};
 pub use view::{ViewFacing, ViewStats, ViewTurn};
 pub use vitals::{BottomHud, OwnVitals, ToldVitals, VitalsCircle};
@@ -294,9 +296,6 @@ impl Plugin for CommonPlugin {
         );
     }
 }
-
-/// How many times round the planet `KnownPois::in_area` will look.
-const MOST_PLANETS_IN_AN_AREA: i64 = 8;
 
 #[cfg(test)]
 mod tests;

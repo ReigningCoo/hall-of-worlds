@@ -61,7 +61,7 @@ fn start_juice(client: &mut Client, world: &mut ServerWorld) -> (bool, u32) {
         act: Act::PressJuice,
         lands_at: tick + lands_in,
     });
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability: Ability::PressJuice,
         target: None,

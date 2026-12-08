@@ -31,7 +31,7 @@ pub(super) fn start_defend(client: &mut Client, world: &ServerWorld) -> (bool, u
     client.refresh_attributes(tick);
     client.unsaved = true;
     let stayed = client.send_sheet(tick)
-        && client.link.send(&ServerMessage::AbilityStarted {
+        && client.tell_started(&ServerMessage::AbilityStarted {
             who: None,
             ability: Ability::Defend,
             target: None,

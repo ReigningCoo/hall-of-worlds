@@ -8,7 +8,9 @@ use shared::body::Side;
 use shared::hit_location::PartKind;
 
 pub mod rig;
+pub mod wield;
 pub use rig::Rig;
+use wield::Wield;
 
 /// On every vertex of a creature model's parts: the part of the body it is on
 /// (`item_art`'s `BodyPart` numbers, the bone nearest a triangle's middle), read by
@@ -54,6 +56,8 @@ pub struct ModelMeshes {
     /// Where each place a blow can land is on it (`shared::hit_location`), for the
     /// flash of a hit there.
     pub struck: Vec<(PartKind, Option<Side>, FlashArea)>,
+    /// What it holds in each hand, for its swings (`animation`).
+    pub held: Vec<Wield>,
 }
 
 impl ModelMeshes {

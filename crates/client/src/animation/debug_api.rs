@@ -10,6 +10,7 @@ use super::Frozen;
 
 pub(super) fn add(app: &mut App) {
     app.add_debug_method("client.stride", stride);
+    app.add_debug_method("client.act", super::act_api::act);
 }
 
 #[derive(Deserialize)]
@@ -32,6 +33,7 @@ fn stride(In(request): In<Option<Value>>, mut frozen: ResMut<Frozen>) -> BrpResu
         phase: asked.phase,
         pace: asked.pace,
         off: asked.off,
+        act: frozen.act,
     };
     Ok(json!({ "phase": asked.phase, "pace": asked.pace, "off": asked.off }))
 }

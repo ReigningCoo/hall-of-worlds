@@ -86,6 +86,7 @@ impl Client {
             casting: Default::default(),
             shooting: Default::default(),
             for_others: Vec::new(),
+            acted: Vec::new(),
             learning: Default::default(),
             starting_as: None,
             difficulty: None,

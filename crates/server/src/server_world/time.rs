@@ -7,6 +7,14 @@ use super::ServerWorld;
 use crate::storage::{SAVE_FORMAT, WorldSave};
 
 impl ServerWorld {
+    /// When and where something made now is made.
+    pub(crate) fn made_now(&self) -> shared::item::MadeAt {
+        shared::item::MadeAt {
+            world: self.seed.id(),
+            minute: self.minutes() as u64,
+        }
+    }
+
     /// Game minutes since the world began.
     pub(crate) fn minutes(&self) -> f64 {
         self.time.minutes(self.server_clock.seconds())

@@ -89,6 +89,8 @@ pub use looks::{
     TorsoLook, WaistLook,
 };
 pub use model::CreatureModels;
+#[cfg(test)]
+pub(crate) use model::rig_for_tests;
 pub use morph::{MORPH_STEPS, MorphLook, morph_look};
 pub use necklace::NecklaceLook;
 pub use part::PartLook;

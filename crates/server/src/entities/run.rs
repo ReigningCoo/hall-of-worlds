@@ -271,6 +271,9 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         }
     }
     super::desire::take_up(world, reached, &behaviours);
+    // Everyone who sees them sees mobs begin their blows (`acted`).
+    let begun = on_mobs.iter().map(|(_, blow)| blow).chain(&blows);
+    world.acted.extend(begun.filter_map(super::Acted::of_mob));
     for (place, blow) in on_mobs {
         strike_mob(world, place, blow, tick);
     }

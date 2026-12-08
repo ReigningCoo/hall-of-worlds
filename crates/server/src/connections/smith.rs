@@ -81,7 +81,7 @@ pub(super) fn start_smith(client: &mut Client, world: &mut ServerWorld) -> (bool
         act: Act::Smith,
         lands_at: tick + lands_in,
     });
-    let stayed = client.link.send(&ServerMessage::AbilityStarted {
+    let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,
         ability: Ability::Smith,
         target: None,

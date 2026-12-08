@@ -204,9 +204,9 @@ pub enum ServerMessage {
     /// The character's action bar: after `Sheet`, and answering every
     /// `ClientMessage::ActionBar`, so a refused change is put right.
     ActionBar(ActionBar),
-    /// Someone has begun an ability: `who` is `None` for the player, `target`
-    /// `None` when aimed at the player. It lands in `lands_in` action ticks and
-    /// they can act again in `ready_in`. Told of their own and those at them.
+    /// Someone in sight has begun an ability (`who` `None` for the player; `target`
+    /// `None` at the player, `who` at themselves): it lands in `lands_in` action
+    /// ticks and they can act again in `ready_in`.
     AbilityStarted {
         who: Option<Id>,
         ability: Ability,
@@ -214,7 +214,7 @@ pub enum ServerMessage {
         lands_in: u32,
         ready_in: u32,
     },
-    /// What became of it (`who` and `target` as in `AbilityStarted`).
+    /// What became of it (`who`, `target` as there; others' only if `Cancelled`).
     #[rustfmt::skip]
     AbilityLanded { who: Option<Id>, target: Option<Id>, landed: Landed },
     /// The player's spell is over: done, stopped or fizzled.
