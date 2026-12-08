@@ -14,6 +14,7 @@ use crate::common::{
 };
 use crate::connection::FromServer;
 use crate::item_art::{CreatureModels, character_look_at};
+use bevy::mesh::skinning::SkinnedMeshInverseBindposes;
 
 /// A corpse's token, by the dead animal's id.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,6 +44,7 @@ pub(super) fn read_corpses(
     mut models: ResMut<CreatureModels>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<ModelMaterial>>,
+    mut binds: ResMut<Assets<SkinnedMeshInverseBindposes>>,
     mut commands: Commands,
 ) {
     for FromServer(message) in from_server.read() {
@@ -67,8 +69,9 @@ pub(super) fn read_corpses(
                         &look.appearance,
                         &[],
                     );
-                    let model =
-                        built.and_then(|built| models.model(&built, &mut meshes, &mut materials));
+                    let model = built.and_then(|built| {
+                        models.model(&built, &mut meshes, &mut materials, &mut binds)
+                    });
                     if let Some(model) = model {
                         commands.entity(entity).insert(model);
                     }

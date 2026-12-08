@@ -2,10 +2,35 @@
 //! place of their icons, with a black outline and their x-ray.
 
 use bevy::light::NotShadowCaster;
+use bevy::mesh::skinning::SkinnedMesh;
 use bevy::prelude::*;
 
 use super::{HullMaterials, TokenView};
-use crate::common::{ModelMaterial, Token, TokenGlow, TokenModel};
+use crate::common::{ModelMaterial, Rig, Token, TokenGlow, TokenModel};
+
+/// One of a token's model's joints: its index in the rig (`Rig::joints`).
+#[derive(Component, Clone, Copy, Debug)]
+#[allow(dead_code, reason = "used by client.pose; animation (PR 2) next")]
+pub struct ModelJoint(pub usize);
+
+/// A token's own joints for a rig, at rest, each under its parent (the root under
+/// the anchor), in the rig's order.
+fn spawn_joints(commands: &mut Commands, anchor: Entity, rig: &Rig) -> Vec<Entity> {
+    let mut joints: Vec<Entity> = Vec::with_capacity(rig.joints.len());
+    for (at, joint) in rig.joints.iter().enumerate() {
+        let parent = joint.parent.map_or(anchor, |up| joints[up]);
+        let spawned = commands
+            .spawn((
+                ModelJoint(at),
+                Transform::from_translation(rig.rest_local(at)),
+                Visibility::Inherited,
+                ChildOf(parent),
+            ))
+            .id();
+        joints.push(spawned);
+    }
+    joints
+}
 
 /// World units a millimetre of a model is drawn: a person of the usual height stands
 /// about as tall as the pictures did, on a base drawn to the same scale.
@@ -19,12 +44,22 @@ pub const MODEL_SCALE: f32 = 0.0124;
 pub struct ModelAnchor {
     pub(super) shown: Option<(TokenModel, usize, Option<TokenGlow>)>,
     pub(super) angle: Option<f32>,
+    /// The model's joints on this token, by the index of its rig's (`Rig::joints`),
+    /// each a child of its parent joint, the root a child of the anchor.
+    pub(super) joints: Vec<Entity>,
 }
 
 impl ModelAnchor {
     /// The model shown, if any.
     pub fn model(&self) -> Option<&TokenModel> {
         self.shown.as_ref().map(|(model, ..)| model)
+    }
+
+    /// The joint entities of the model shown, in its rig's order: turn one's
+    /// `Transform` to pose the model (its rest place is `Rig::rest_local`).
+    #[allow(dead_code, reason = "used by client.pose; animation (PR 2) next")]
+    pub fn joints(&self) -> &[Entity] {
+        &self.joints
     }
 }
 
@@ -58,6 +93,7 @@ pub fn sync_models(
         }
         commands.entity(anchor).despawn_children();
         shown.shown = wanted.clone();
+        shown.joints.clear();
         // The model stands over its base and would count as hiding it, so the base's
         // x-ray only shows without one; the model's own shows where it is.
         let no_base = owners
@@ -77,24 +113,32 @@ pub fn sync_models(
         };
         let meshes = &model.0;
         let glow = glow.map(|TokenGlow(rgb)| hulls.glow(rgb, &mut hull_materials));
+        shown.joints = spawn_joints(&mut commands, anchor, &meshes.rig);
+        let skinned = SkinnedMesh {
+            inverse_bindposes: meshes.binds.clone(),
+            joints: shown.joints.clone(),
+        };
         commands.entity(anchor).with_children(|parent| {
             for (mesh, material) in &meshes.parts {
                 parent.spawn((
                     Mesh3d(mesh.clone()),
                     MeshMaterial3d(material.clone()),
                     ModelPart(material.clone()),
+                    skinned.clone(),
                     NotShadowCaster,
                 ));
             }
             parent.spawn((
                 Mesh3d(meshes.hull.clone()),
                 MeshMaterial3d(hulls.black.clone()),
+                skinned.clone(),
                 NotShadowCaster,
             ));
             if let Some(glow) = glow {
                 parent.spawn((
                     Mesh3d(meshes.hull.clone()),
                     MeshMaterial3d(glow),
+                    skinned.clone(),
                     NotShadowCaster,
                 ));
             }
@@ -102,11 +146,13 @@ pub fn sync_models(
             parent.spawn((
                 Mesh3d(meshes.skin.clone()),
                 MeshMaterial3d(hulls.fill[attitude].clone()),
+                skinned.clone(),
                 NotShadowCaster,
             ));
             parent.spawn((
                 Mesh3d(meshes.skin.clone()),
                 MeshMaterial3d(hulls.outline[attitude].clone()),
+                skinned,
                 NotShadowCaster,
             ));
         });

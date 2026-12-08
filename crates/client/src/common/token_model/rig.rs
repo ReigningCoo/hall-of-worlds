@@ -1,0 +1,106 @@
+//! A creature model's skeleton (`Rig`): its joints, each turning the bone that
+//! starts there and everything beyond it. Built by `item_art` from the body's layout;
+//! `view3d` gives every token its own joint entities, and animation turns them.
+
+use bevy::prelude::*;
+use shared::body::{Role, Side};
+
+/// What a joint's bone is for, so poses can find the legs, arms and the rest.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum JointRole {
+    Trunk,
+    Neck,
+    Head,
+    Tail,
+    /// A limb's bone, by the limb's role (arm, wing-arm, the kinds of leg).
+    Limb(Role),
+}
+
+/// One joint: where its bone starts (the point it turns about) and ends, in the
+/// model's millimetres in its rest pose.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RigJoint {
+    /// The body part its bone is (`item_art`'s `BodyPart` numbers; a tail's past
+    /// them), as on `ATTRIBUTE_BODY_PART`.
+    pub part: u32,
+    /// The joint it hangs from, by index; `None` for the root (the trunk).
+    pub parent: Option<usize>,
+    pub from: Vec3,
+    pub to: Vec3,
+    pub role: JointRole,
+    /// A limb's side.
+    pub side: Option<Side>,
+    /// Which bone of its limb or tail it is, from the body out.
+    pub bone: usize,
+    /// Which of several limbs of the same role on the same side (a spider's legs),
+    /// from the front.
+    pub nth: usize,
+    /// On a taur's upper body.
+    pub upper: bool,
+}
+
+impl RigJoint {
+    /// Its name for the debug API: `trunk`, `neck`, `head`, `tail.1`,
+    /// `arm.left.1` (the forearm, turning at the elbow), `jointedleg.right.0.2`
+    /// for one of several legs; `upper.` first on a taur's upper body.
+    #[allow(dead_code, reason = "used by client.pose; animation (PR 2) next")]
+    pub fn name(&self) -> String {
+        let body = match self.role {
+            JointRole::Trunk => "trunk".to_string(),
+            JointRole::Neck => "neck".to_string(),
+            JointRole::Head => "head".to_string(),
+            JointRole::Tail => format!("tail.{}", self.bone),
+            JointRole::Limb(role) => {
+                let role = format!("{role:?}").to_lowercase();
+                let side = match self.side {
+                    Some(Side::Left) => "left",
+                    _ => "right",
+                };
+                match self.nth {
+                    0 => format!("{role}.{side}.{}", self.bone),
+                    nth => format!("{role}.{side}.{nth}.{}", self.bone),
+                }
+            }
+        };
+        match self.upper {
+            true => format!("upper.{body}"),
+            false => body,
+        }
+    }
+}
+
+/// A model's joints, parents always before their children, the root first.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Rig {
+    pub joints: Vec<RigJoint>,
+}
+
+impl Rig {
+    /// The joint whose bone is this body part.
+    pub fn joint_of(&self, part: u32) -> Option<usize> {
+        self.joints.iter().position(|joint| joint.part == part)
+    }
+
+    /// The joint of this name (`RigJoint::name`).
+    #[allow(dead_code, reason = "used by client.pose; animation (PR 2) next")]
+    pub fn named(&self, name: &str) -> Option<usize> {
+        self.joints.iter().position(|joint| joint.name() == name)
+    }
+
+    /// Each joint's place in its parent's space in the rest pose: its bone's start,
+    /// less its parent's (joints turn about where their bones start, never turned
+    /// at rest).
+    pub fn rest_local(&self, at: usize) -> Vec3 {
+        let joint = &self.joints[at];
+        let parent = joint.parent.map_or(Vec3::ZERO, |up| self.joints[up].from);
+        joint.from - parent
+    }
+
+    /// What takes the model's points into each joint's own space in the rest pose,
+    /// Bevy's inverse bind poses.
+    pub fn inverse_binds(&self) -> Vec<Mat4> {
+        (self.joints.iter())
+            .map(|joint| Mat4::from_translation(-joint.from))
+            .collect()
+    }
+}

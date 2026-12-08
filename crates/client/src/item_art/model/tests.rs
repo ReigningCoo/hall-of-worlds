@@ -12,8 +12,9 @@ fn build(kind: CreatureKind) -> Option<TokenModel> {
         &Appearance::default(),
         &[],
     )?;
-    let (mut meshes, mut materials) = (Assets::default(), Assets::default());
-    CreatureModels::default().model(&look, &mut meshes, &mut materials)
+    let (mut meshes, mut materials, mut binds) =
+        (Assets::default(), Assets::default(), Assets::default());
+    CreatureModels::default().model(&look, &mut meshes, &mut materials, &mut binds)
 }
 
 #[test]
@@ -44,10 +45,11 @@ fn a_look_is_built_once() {
         &[],
     )
     .unwrap();
-    let (mut meshes, mut materials) = (Assets::default(), Assets::default());
+    let (mut meshes, mut materials, mut binds) =
+        (Assets::default(), Assets::default(), Assets::default());
     let mut models = CreatureModels::default();
-    let first = models.model(&look, &mut meshes, &mut materials).unwrap();
-    let again = models.model(&look, &mut meshes, &mut materials).unwrap();
+    let first = (models.model(&look, &mut meshes, &mut materials, &mut binds)).unwrap();
+    let again = (models.model(&look, &mut meshes, &mut materials, &mut binds)).unwrap();
     assert_eq!(first, again);
     assert_eq!(models.len(), 1);
 }
@@ -82,10 +84,11 @@ fn height_looks_scale_the_model() {
             let looks = Appearance([(Trait::Height, chosen)].into());
             let look =
                 character_look(kind, shared::gender::Gender::default(), &looks, &[]).unwrap();
-            let (mut meshes, mut materials) = (Assets::default(), Assets::default());
+            let (mut meshes, mut materials, mut binds) =
+                (Assets::default(), Assets::default(), Assets::default());
             let models = &mut CreatureModels::default();
             models
-                .model(&look, &mut meshes, &mut materials)
+                .model(&look, &mut meshes, &mut materials, &mut binds)
                 .unwrap()
                 .0
                 .height
@@ -105,7 +108,8 @@ fn height_looks_scale_the_model() {
 #[test]
 fn a_height_look_is_its_own_model() {
     use shared::sheet::Trait;
-    let (mut meshes, mut materials) = (Assets::default(), Assets::default());
+    let (mut meshes, mut materials, mut binds) =
+        (Assets::default(), Assets::default(), Assets::default());
     let mut models = CreatureModels::default();
     for chosen in [0, 4] {
         let looks = Appearance([(Trait::Height, chosen)].into());
@@ -116,7 +120,7 @@ fn a_height_look_is_its_own_model() {
             &[],
         )
         .unwrap();
-        models.model(&look, &mut meshes, &mut materials);
+        models.model(&look, &mut meshes, &mut materials, &mut binds);
     }
     assert_eq!(models.len(), 2);
 }

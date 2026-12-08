@@ -101,6 +101,8 @@ impl Plugin for View3dPlugin {
             );
         #[cfg(feature = "debug-api")]
         token::add_flash_debug_api(app);
+        #[cfg(feature = "debug-api")]
+        token::add_pose_debug_api(app);
     }
 }
 

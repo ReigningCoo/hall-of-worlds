@@ -8,10 +8,19 @@ use super::super::colours::{Colours, FLESH, material};
 use super::super::morph::blend_colours;
 use super::super::{Look, character};
 
+/// One piece of a model.
+pub(super) struct Piece {
+    /// Triangles in millimetres.
+    pub(super) triangles: Vec<Triangle>,
+    pub(super) material: StandardMaterial,
+    /// The body part (`BodyPart`) it moves with whole, if any: what is held, slung
+    /// or hung. Without, it bends with the body by place.
+    pub(super) with: Option<u32>,
+}
+
 /// What a model is made of.
 pub(super) struct Pieces {
-    /// Triangles in millimetres with what they are made of.
-    pub(super) pieces: Vec<(Vec<Triangle>, StandardMaterial)>,
+    pub(super) pieces: Vec<Piece>,
     /// The skin and any coat alone: the body's closed surface, without what is worn
     /// or sheets of hair (whose inner faces would look hidden by the body).
     pub(super) skin: Vec<Triangle>,
@@ -29,17 +38,23 @@ pub(super) fn pieces(look: &Look) -> Option<Pieces> {
             hair,
             height,
         } => {
-            let (pieces, layout) = character::dressed(*kind, worn, *colours, *hair)?;
+            let (pieces, with, layout) = character::dressed(*kind, worn, *colours, *hair)?;
             // Every frame is a person's height: shrunk or grown to the kind's own, as
             // `Layout::at_size` does, then to its own Height.
             let standing = Layout::at_size(*kind)?.scaled(*height);
             let share = standing.spine.base[1] as f32 / (layout.spine.base[1] as f32).max(1.0);
-            let mut pieces: Vec<_> = pieces
-                .into_iter()
-                .map(|(triangles, material)| (scaled(triangles, share), material))
+            let mut pieces: Vec<Piece> = (pieces.into_iter().zip(with))
+                .map(|((triangles, material), with)| Piece {
+                    triangles: scaled(triangles, share),
+                    material,
+                    with,
+                })
                 .collect();
-            let skin = pieces[..3].iter().flat_map(|(t, _)| t).copied().collect();
-            pieces.retain(|(triangles, _)| !triangles.is_empty());
+            let skin = (pieces[..3].iter())
+                .flat_map(|piece| &piece.triangles)
+                .copied()
+                .collect();
+            pieces.retain(|piece| !piece.triangles.is_empty());
             Some(Pieces {
                 pieces,
                 skin,
@@ -96,7 +111,11 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
     ]
     .into_iter()
     .filter(|(triangles, _)| !triangles.is_empty())
-    .map(|(triangles, colour)| (triangles, material(colour)))
+    .map(|(triangles, colour)| Piece {
+        triangles,
+        material: material(colour),
+        with: None,
+    })
     .collect();
     Pieces {
         pieces,

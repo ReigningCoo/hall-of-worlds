@@ -13,13 +13,15 @@ use shared::wear::WornLook;
 
 mod cover;
 mod down;
+mod dressed;
 mod portrait;
 
+pub(super) use dressed::dressed;
 pub use portrait::portrait_look;
 pub(super) use portrait::{PORTRAIT_CELLS, portrait_scale};
 
-use super::armour::{set, worn};
-use super::colours::{Colours, material};
+use super::armour::set;
+use super::colours::Colours;
 use super::{
     ArmsLook, FeetLook, FootwearLook, HandsLook, HeadLook, LegsLook, Look, NeckLook, Part, SetLook,
     ShouldersLook, TorsoLook, WaistLook, body,
@@ -232,7 +234,7 @@ pub(super) fn character_parts(
         .filter(|look| !super::held::is_held(look))
         .cloned()
         .collect();
-    let Some((pieces, layout)) = dressed(kind, &worn, colours, hair) else {
+    let Some((pieces, _, layout)) = dressed(kind, &worn, colours, hair) else {
         return Vec::new();
     };
     let cells = if standing.is_some() {
@@ -242,57 +244,6 @@ pub(super) fn character_parts(
     };
     let turned = body::turn_of(&layout);
     set::fit_standing(pieces, cells, turned, standing, meshes, materials)
-}
-
-/// A body of this kind wearing these, in millimetres on its frame (a person's height,
-/// whatever the kind), in its own colours, with what can be seen of its hair; and its
-/// layout. The skin and a taur's coat come first, either perhaps empty. `None` for a
-/// kind with no frame to wear things on.
-pub(super) fn dressed(
-    kind: CreatureKind,
-    worn: &[Look],
-    colours: Colours,
-    hair: Hair,
-) -> Option<(set::Coloured, Layout)> {
-    let layout = Layout::of(kind)?;
-    // What is worn is built on the frame and moved into place: on a taur, up onto its
-    // lower body.
-    let (frame, offset) = layout.worn_frame()?;
-    let offset = Vec3::new(offset[0] as f32, offset[1] as f32, offset[2] as f32);
-    let (skin, coat) = body::build_coated(&layout);
-    let (skin, marked) = body::split_marks(&layout, skin, colours.marks);
-    let marks = colours.marks.map_or(colours.skin, |marks| marks.colour);
-    let mut pieces: set::Coloured = vec![
-        (skin, material(colours.skin)),
-        (marked, material(marks)),
-        (coat, material(colours.coat)),
-        (body::wings(&layout), material(colours.feathers)),
-    ];
-    // The hair on the upper body's head, for a taur, under whatever covers it.
-    let head = layout.upper_body().unwrap_or(layout);
-    let cover = cover::cover_of(worn, &frame, offset.y);
-    pieces.push((body::hair(&head, hair, cover), material(colours.hair)));
-    pieces.push((body::coat_hair(&layout), material(colours.mane)));
-    pieces.push((body::flesh(&layout), material(super::colours::FLESH)));
-    // An aventail hangs from the helmet worn with it.
-    let rim = worn.iter().find_map(|look| match look {
-        Look::Head { head, .. } => Some(head.form.rim(&frame)),
-        _ => None,
-    });
-    let wearer = super::clothing::Wearer::of(&layout, worn);
-    for look in worn {
-        for (triangles, stuff) in worn::worn(look, &frame, rim.as_deref(), &wearer) {
-            let moved = triangles
-                .into_iter()
-                .map(|triangle| triangle.map(|corner| corner + offset))
-                .collect();
-            pieces.push((moved, stuff));
-        }
-    }
-    pieces.extend(super::held::held_pieces(&layout, worn));
-    pieces.extend(super::shield::slung_on(&layout, worn));
-    pieces.extend(super::sheath::hung_on(&layout, worn));
-    Some((pieces, layout))
 }
 
 #[cfg(test)]

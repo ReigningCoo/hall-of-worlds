@@ -7,8 +7,12 @@ use bevy::prelude::*;
 use shared::body::Side;
 use shared::hit_location::PartKind;
 
-/// On every vertex of a creature model's parts: the part of the body it moves with
-/// (`item_art`'s `BodyPart` numbers), read by animation later and by the hit's flash.
+pub mod rig;
+pub use rig::Rig;
+
+/// On every vertex of a creature model's parts: the part of the body it is on
+/// (`item_art`'s `BodyPart` numbers, the bone nearest a triangle's middle), read by
+/// the hit's flash. Skinning weighs vertices by Bevy's own joint attributes.
 pub const ATTRIBUTE_BODY_PART: MeshVertexAttribute =
     MeshVertexAttribute::new("Vertex_BodyPart", 0x484f_5701, VertexFormat::Uint32);
 
@@ -27,12 +31,18 @@ impl PartialEq for TokenModel {
 
 /// The meshes of a model, in millimetres, standing on the ground at the origin with
 /// its front towards +z (its left towards +x), in its rest pose. Each vertex of
-/// `parts` carries the body part it moves with (`item_art`'s `Vertex_BodyPart`),
-/// for animation later.
+/// `parts` carries the body part it is on (`item_art`'s `Vertex_BodyPart`, for the
+/// flash), and every mesh's vertices the joints of `rig` they move with (Bevy's
+/// joint indices and weights): each token showing it is skinned with joints of its
+/// own (`view3d`).
 #[derive(Debug)]
 pub struct ModelMeshes {
     /// Each piece in what it is made of.
     pub parts: Vec<(Handle<Mesh>, Handle<super::ModelMaterial>)>,
+    /// Its skeleton, and what takes its points into each joint's own space at rest
+    /// (one asset for every token showing it).
+    pub rig: Rig,
+    pub binds: Handle<bevy::mesh::skinning::SkinnedMeshInverseBindposes>,
     /// All of it as one surface with smooth normals, to grow for the outline.
     pub hull: Handle<Mesh>,
     /// The body's own skin alone, the same way, for the x-ray: its outline round the

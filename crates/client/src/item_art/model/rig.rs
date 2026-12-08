@@ -1,0 +1,133 @@
+//! A body's skeleton for skinning (`common::Rig`): the trunk, neck, head, each
+//! limb's bones and a tail, each joint hanging from the one before it, and a taur's
+//! upper body standing on its lower one.
+
+use bevy::prelude::*;
+use shared::body::{Layout, Role};
+
+use super::super::body::{HeadAxes, neck_root, tail_path};
+use super::bones::BodyPart;
+use crate::common::Rig;
+use crate::common::rig::{JointRole, RigJoint};
+
+fn point(mm: [i32; 3]) -> Vec3 {
+    Vec3::new(mm[0] as f32, mm[1] as f32, mm[2] as f32)
+}
+
+/// The rig of this body, and of a taur's upper body on its trunk.
+pub(in crate::item_art) fn rig_of(layout: &Layout) -> Rig {
+    let mut rig = Rig::default();
+    add(&mut rig, layout, None);
+    if let Some(upper) = layout.upper_body() {
+        add(&mut rig, &upper, Some(0));
+    }
+    rig
+}
+
+/// One body's joints; `on` the joint its trunk hangs from (a taur's lower trunk).
+fn add(rig: &mut Rig, layout: &Layout, on: Option<usize>) {
+    let upper = on.is_some();
+    let first = if upper { BodyPart::UPPER } else { 0 };
+    let push = |rig: &mut Rig, part, parent, from, to, role, bone| {
+        rig.joints.push(RigJoint {
+            part: first + part,
+            parent,
+            from,
+            to,
+            role,
+            side: None,
+            bone,
+            nth: 0,
+            upper,
+        });
+        rig.joints.len() - 1
+    };
+    let spine = &layout.spine;
+    let neck_base = neck_root(layout);
+    let trunk = push(
+        rig,
+        BodyPart::TRUNK,
+        on,
+        point(spine.at(0)),
+        neck_base,
+        JointRole::Trunk,
+        0,
+    );
+    if layout.head.length > 0 {
+        let chin = point(layout.chin());
+        let neck = push(
+            rig,
+            BodyPart::NECK,
+            Some(trunk),
+            neck_base,
+            chin,
+            JointRole::Neck,
+            0,
+        );
+        // Up to the crown, or along a measured head to its nose.
+        let end = match layout.head.shape {
+            Some(shape) => {
+                let nose = shape.rings[shape.rings.len() - 1];
+                HeadAxes::of(layout, &shape).at(nose.along as f32, 0.0, 0.0)
+            }
+            None => chin + Vec3::Y * layout.head.length as f32,
+        };
+        push(
+            rig,
+            BodyPart::HEAD,
+            Some(neck),
+            chin,
+            end,
+            JointRole::Head,
+            0,
+        );
+    }
+    limbs(rig, layout, first, trunk, upper);
+    if layout.parts.tail > 0 && !upper {
+        let path = tail_path(layout, layout.parts.tail as f32);
+        let mut parent = trunk;
+        for (bone, pair) in path.windows(2).enumerate() {
+            let part = BodyPart::tail(bone);
+            parent = push(
+                rig,
+                part,
+                Some(parent),
+                pair[0].0,
+                pair[1].0,
+                JointRole::Tail,
+                bone,
+            );
+        }
+    }
+}
+
+/// Each limb's bones, the first hanging from the trunk.
+fn limbs(rig: &mut Rig, layout: &Layout, first: u32, trunk: usize, upper: bool) {
+    let mut seen: Vec<(Role, shared::body::Side)> = Vec::new();
+    for (slot, limb) in layout.limbs.iter().enumerate() {
+        let Some(limb) = limb else {
+            continue;
+        };
+        let nth = seen
+            .iter()
+            .filter(|&&(role, side)| role == limb.role && side == limb.side)
+            .count();
+        seen.push((limb.role, limb.side));
+        let joints = layout.joints(limb);
+        let mut parent = trunk;
+        for (bone, pair) in joints.windows(2).enumerate() {
+            rig.joints.push(RigJoint {
+                part: first + BodyPart::limb(slot, bone),
+                parent: Some(parent),
+                from: point(pair[0]),
+                to: point(pair[1]),
+                role: JointRole::Limb(limb.role),
+                side: Some(limb.side),
+                bone,
+                nth,
+                upper,
+            });
+            parent = rig.joints.len() - 1;
+        }
+    }
+}

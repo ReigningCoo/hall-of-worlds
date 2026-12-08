@@ -79,10 +79,13 @@ impl Material for FlashMaterial {
         layout: &MeshVertexBufferLayoutRef,
         _key: MaterialPipelineKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
-        let vertex_layout = layout.0.get_layout(&[
-            Mesh::ATTRIBUTE_POSITION.at_shader_location(0),
-            ATTRIBUTE_BODY_PART.at_shader_location(1),
-        ])?;
+        let vertex_layout = super::super::skinned::vertex_layout(
+            layout,
+            vec![
+                Mesh::ATTRIBUTE_POSITION.at_shader_location(0),
+                ATTRIBUTE_BODY_PART.at_shader_location(1),
+            ],
+        )?;
         descriptor.vertex.buffers = vec![vertex_layout];
         // As `common::InFront`: whole, writing its depth, not blended.
         if let Some(depth) = descriptor.depth_stencil.as_mut() {

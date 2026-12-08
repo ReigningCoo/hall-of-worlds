@@ -3,7 +3,11 @@
 // vertices of the place struck (their body part, `Vertex_BodyPart`, among `parts`
 // and inside the box from `low` to `high`, in the model's millimetres) the bright one.
 
+// Skinned (`SKINNED`): moved by the model's joints, while the place is still found
+// by where each vertex is at rest.
+
 import bevy_pbr::render::mesh_functions;
+import bevy_pbr::render::skinning;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 
 // 80 bytes, a multiple of 16 as WebGL 2 needs.
@@ -22,6 +26,10 @@ struct Vertex {
     @builtin(instance_index) instance_index: u32,
     @location(0) position: vec3<f32>,
     @location(1) part: u32,
+    @if(SKINNED)
+    @location(2) joint_indices: vec4<u32>,
+    @if(SKINNED)
+    @location(3) joint_weights: vec4<f32>,
 }
 
 struct Out {
@@ -32,6 +40,9 @@ struct Out {
 
 @vertex
 fn vertex(in: Vertex) -> Out {
+@if(SKINNED)
+    let world_from_local = skinning::skin_model(in.joint_indices, in.joint_weights, in.instance_index);
+@else
     let world_from_local = mesh_functions::get_world_from_local(in.instance_index);
     let local = vec4<f32>(in.position, 1.0);
     let world = mesh_functions::mesh_position_local_to_world(world_from_local, local).xyz;
