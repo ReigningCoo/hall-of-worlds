@@ -21,6 +21,7 @@ What every 3D view shares: the one camera (orbiting the player: turn, tilt, zoom
 ## Public API
 
 - `MODEL_SCALE`: world units a millimetre of a model is drawn (`ground`'s casks are drawn to it).
+- `MODEL_TURN_SPEED` (`token/turn.rs`'s `TURN_SPEED`, 4π radians a second): how fast `turn_models` turns a model to its heading; `player` waits that long to turn before travelling on the world map.
 - `ModelAnchor` (`model()`, `joints()`: the joint entities in the rig's order) and `ModelJoint` (a joint's index in the rig): what `animation` poses, writing the joints' `Transform`s after `View3dSystems::Place` (so `client.pose`'s bends last only with `client.stride {off: true}`).
 - `View3dPlugin`, `View3dSystems::Click` (systems handling clicks run after it) and `::Place` (views that adjust token heights run after it).
 - `ClickedToken(Option<Entity>)` (resource): the `common::Clickable` entity whose token the left button was just pressed on, this frame only. Views skip their ground click when it is set; `site` uses it.

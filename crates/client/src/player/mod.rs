@@ -33,6 +33,7 @@ mod steps;
 mod stride;
 mod teleport;
 mod travel;
+mod travel_turn;
 mod wild_heights;
 
 pub use approach::{Approach, Approached, StopApproach};

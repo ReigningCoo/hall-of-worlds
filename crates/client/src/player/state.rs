@@ -26,6 +26,9 @@ pub(super) struct Travel {
     /// as far as the game goes, and is shown getting there: until they land
     /// they can't take another step or change direction.
     pub(super) jump: Option<MapPosition>,
+    /// On the world map: seconds still to wait, turning to face a journey's
+    /// first step before setting off (`travel_turn`).
+    pub(super) turning: f64,
     /// A closed door asked open, not yet answered: not asked again meanwhile.
     pub(super) door_asked: Option<(i64, i64)>,
     /// On a level or in the Hall: the spots a journey has still to reach, in
