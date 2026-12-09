@@ -14,8 +14,13 @@ pub struct Effects(pub Vec<Effect>);
 impl Effects {
     /// Lays one on, in place of any from the same source. Only one food counts
     /// at a time (owner, 2026-11-15): eating anything takes the place of
-    /// whatever was eaten before, of any kind. Poison and Dev stay apart.
-    pub fn add(&mut self, effect: Effect) {
+    /// whatever was eaten before, of any kind. Poison and Dev stay apart. A
+    /// spell's cast again adds its time to what was left, keeping the
+    /// stronger bonuses (`Effect::stacked_on`, owner, 2026-12-09).
+    pub fn add(&mut self, mut effect: Effect) {
+        if let Some(old) = self.0.iter().find(|old| old.source == effect.source) {
+            effect = effect.stacked_on(old);
+        }
         self.0.retain(|old| !old.source.replaced_by(effect.source));
         self.0.push(effect);
     }

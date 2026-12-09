@@ -24,7 +24,7 @@ kitchen-does-mortar = pounds what goes in into a paste, for spices and sauces.
 # A spell effect's tip: what it does, then what it does after a Void in its
 # step (the reversed part's own noun from spell.ftl).
 spell-effect-tip = { $name }: { $does }. After a Void, { $reversed }: { $reversed-does }.
-spell-effect-void = Void: reverses every effect after it in its step; a second Void puts them back.
+spell-effect-void = Void: reverses every effect after it in its step; a second Void puts them back. Alone in a step, it dispels: each Void takes one cast's time off the spell effect ending soonest.
 spell-effect-unchanged = { $name }: { $does }. Void has no effect on it.
 
 spell-does-fire = harms by fire, dries the wet, and lights a fireplace with kindling in its basket; with Water in the same step, scalding steam

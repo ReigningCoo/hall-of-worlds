@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::protocol::{ServerMessage, SpellNews};
 use shared::spell::{
-    Acts, ICE_SECONDS, LASTING_SECONDS, LIT, STEAM_SECONDS, cloud_cells, frozen_cells,
+    Acts, ICE_SECONDS, LIGHT_SECONDS, LIT, STEAM_SECONDS, cloud_cells, frozen_cells,
     utility_bonuses,
 };
 
@@ -90,7 +90,7 @@ fn tell_light(
     (cells, reach): (&[(i64, i64)], u32),
     count: u32,
 ) {
-    let millis = LASTING_SECONDS * 1000 * u64::from(count);
+    let millis = LIGHT_SECONDS * 1000 * u64::from(count);
     let news = SpellNews::Light {
         cells: cells.to_vec(),
         reach,

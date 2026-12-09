@@ -1,7 +1,9 @@
 //! Removing effects landing on creatures (magic plan PR 12): Poison reversed
 //! cures, Curse reversed lifts a Curse and the curses on what a player wears,
 //! Illusion reversed ends Illusions, Warding reversed dispels every spell's
-//! effect. Never resisted: taking a spell away needs no contest.
+//! effect. Never resisted: taking a spell away needs no contest. Void alone
+//! dispels, a cast's time off the spell effect ending soonest for each Void
+//! (`spell::dispel`).
 
 use shared::item::Favour;
 use shared::spell::Ends;
@@ -9,7 +11,7 @@ use shared::spell::Ends;
 use super::super::Client;
 use super::effects::Landing;
 use crate::ServerWorld;
-use crate::entities::end_mob_spells;
+use crate::entities::{dispel_mob_spells, end_mob_spells};
 
 /// `ends` takes its effects off each target. Whether any were.
 pub(super) fn end_on_targets(
@@ -23,7 +25,38 @@ pub(super) fn end_on_targets(
     for &index in targets {
         changed |= match at.present.players[index] {
             Some(player) => end_on_player(&mut clients[player], ends, at.tick),
-            None => end_mob_spells(world, at.place, at.present.ids[index], ends, at.tick),
+            None => (at.place).is_some_and(|place| {
+                end_mob_spells(world, place, at.present.ids[index], ends, at.tick)
+            }),
+        };
+    }
+    changed
+}
+
+/// `voids` Voids dispel each target's spells (`spell::dispel`). Whether
+/// anything was.
+pub(super) fn dispel_on_targets(
+    clients: &mut [Client],
+    world: &mut ServerWorld,
+    at: &Landing,
+    targets: &[usize],
+    voids: u32,
+) -> bool {
+    let mut changed = false;
+    for &index in targets {
+        changed |= match at.present.players[index] {
+            Some(player) => {
+                let client = &mut clients[player];
+                let (sheet, situation) = client.sheet_and_situation();
+                let done = sheet.dispel_stacks(voids, situation, at.tick);
+                if done {
+                    told(client, at.tick);
+                }
+                done
+            }
+            None => (at.place).is_some_and(|place| {
+                dispel_mob_spells(world, place, at.present.ids[index], voids, at.tick)
+            }),
         };
     }
     changed
@@ -40,12 +73,18 @@ fn end_on_player(client: &mut Client, ends: Ends, tick: u64) -> bool {
     if !changed {
         return false;
     }
+    told(client, tick);
+    true
+}
+
+/// After a player's spells changed: their attributes and speed again, kept
+/// and sent.
+fn told(client: &mut Client, tick: u64) {
     client.refresh_attributes(tick);
     client.update_speed(tick);
     client.unsaved = true;
     client.send_sheet(tick);
     client.send_vitals(tick);
-    true
 }
 
 /// Takes the curse off everything a player wears, now known not to be

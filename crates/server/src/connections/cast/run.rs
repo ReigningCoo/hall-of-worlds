@@ -148,14 +148,15 @@ fn run_step(
         .map(|&index| present.creatures[index].body.at)
         .collect();
     let look = Look::of_effects(effects);
-    tell_level(
-        clients,
-        present,
-        &ServerMessage::Spell(SpellNews::Landed { on, look }),
-    );
-    let Some(index) = clients[i].visit.as_ref().map(|visit| visit.index()) else {
-        return;
-    };
+    if cast.place.is_some() {
+        tell_level(
+            clients,
+            present,
+            &ServerMessage::Spell(SpellNews::Landed { on, look }),
+        );
+    }
+    // Off levels (a spell with no where, on the caster alone) no level's.
+    let index = clients[i].visit.as_ref().map_or(0, |visit| visit.index());
     let cost = spell_cost(&cast.spell, Some(&clients[i].sheet.skills));
     let at = Landing {
         present,

@@ -18,6 +18,7 @@ mod later;
 mod material;
 mod quality;
 mod raised;
+mod stack;
 mod stat;
 mod totals;
 mod worn;
@@ -51,5 +52,7 @@ pub const MILLI: i64 = 1000;
 mod food_tests;
 #[cfg(test)]
 mod quality_tests;
+#[cfg(test)]
+mod stack_tests;
 #[cfg(test)]
 mod tests;

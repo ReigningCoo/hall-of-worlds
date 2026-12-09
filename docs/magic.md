@@ -53,7 +53,7 @@ A spell whose first step hits nothing fizzles: you lose the moment spent casting
 
 ## Effects
 
-Each effect has its own skill, and does more the better you are at it. **Void** reverses every effect after it in its step; a second Void puts them back.
+Each effect has its own skill, and does more the better you are at it. **Void** reverses every effect after it in its step; a second Void puts them back. On its own in a step, Void **dispels**: each Void takes one cast's time off the spell effect that would end soonest, ending it once nothing is left (two Voids on a triple Light leave one Light). It only touches spells' effects, never food, drink, potions, poisons from weapons or mushrooms.
 
 | Effect | What it does | Reversed |
 | ------ | ------------ | -------- |
@@ -68,7 +68,7 @@ Each effect has its own skill, and does more the better you are at it. **Void** 
 | Heal | Restores Health | Harm |
 | Poison | Harm every second for a while | Cures poison |
 | Teleport | Your next move goes at once to a cell you click: one you can see, in a clear line and not too far | Held in place: no teleporting for a while |
-| Light | Glows, lighting the way; cast where there is nobody, the spot glows for a while | Darkness: no light of your own, a lantern's swallowed too |
+| Light | Glows, lighting the way, for two minutes; cast where there is nobody, the spot glows as long | Darkness: no light of your own, a lantern's swallowed too |
 | Haste | Faster | Slow |
 | Calm | A creature stops being unfriendly | Fear: a creature flees from you |
 | Blessing | Every attribute up | Weakness: every attribute down |
@@ -77,7 +77,7 @@ Each effect has its own skill, and does more the better you are at it. **Void** 
 
 **Fire and Water together** in one step make **steam**: it scalds (half again a fire's harm), puts fires out, and leaves a cloud for a few seconds that hides what is behind it.
 
-What an effect leaves on you for a while shows in the bar at the top of the screen, with what it does and how long it has left. Calm and Fear only work on creatures, not on other players. When a Levitate ends over water or a hole, you can still jump out.
+What an effect leaves on you for a while shows in the bar at the top of the screen, with what it does and how long it has left. Casting the same lasting effect again on someone it still lies on adds the new time to what is left, keeping whichever is stronger. A spell with no where, on yourself, can be cast anywhere, on the world map and in the Hall too; spells with wheres only inside places. Calm and Fear only work on creatures, not on other players. When a Levitate ends over water or a hole, you can still jump out.
 
 ## Resisting
 

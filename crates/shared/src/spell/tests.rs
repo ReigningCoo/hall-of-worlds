@@ -174,7 +174,8 @@ fn void_reverses_what_follows_and_a_second_puts_it_back() {
     let alone = EffectStep {
         effects: vec![(Effect::Void, 1)],
     };
-    assert!(parts(&alone).is_empty());
+    // Alone it dispels (owner, 2026-12-09).
+    assert_eq!(parts(&alone), vec![(Part::plain(Effect::Void), 1)]);
 }
 
 #[test]

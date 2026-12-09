@@ -1,7 +1,8 @@
 //! What an effect step does once Void has been read: each effect either as
 //! itself or reversed (`Part`), with how many times. Void reverses every effect
-//! after it in its step, and a second Void puts them back; Void itself does
-//! nothing, so it is never a part.
+//! after it in its step, and a second Void puts them back. A step of Void
+//! alone dispels (owner, 2026-12-09): it is then the one part, plain Void, its
+//! count every Void's (`dispel`); otherwise Void is never a part.
 
 use serde::{Deserialize, Serialize};
 
@@ -63,8 +64,20 @@ impl Part {
 
 /// A step's parts in the order first written, the same part written twice (or
 /// with a count) added up. Void is read and left out; a Void count of 2
-/// reverses twice, back to normal.
+/// reverses twice, back to normal. A step of nothing but Void is plain Void
+/// once, counted by every Void in it: a dispel.
 pub fn parts(step: &EffectStep) -> Vec<(Part, u32)> {
+    if step
+        .effects
+        .iter()
+        .all(|&(effect, _)| effect == Effect::Void)
+    {
+        let voids: u32 = step.effects.iter().map(|&(_, n)| u32::from(n)).sum();
+        return match voids {
+            0 => Vec::new(),
+            voids => vec![(Part::plain(Effect::Void), voids)],
+        };
+    }
     let mut reversed = false;
     let mut parts: Vec<(Part, u32)> = Vec::new();
     for &(effect, count) in &step.effects {

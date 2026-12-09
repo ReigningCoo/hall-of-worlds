@@ -65,7 +65,8 @@ pub(super) fn chill_targets(
             }
             None => {
                 let ticks = CHILL_SECONDS * u64::from(count) * ACTION_TICKS_PER_SECOND as u64;
-                chill_mob(world, at.place, id, at.tick + ticks, at.tick)
+                (at.place)
+                    .is_some_and(|place| chill_mob(world, place, id, at.tick + ticks, at.tick))
             }
         };
     }

@@ -121,6 +121,9 @@ pub enum Fact {
     },
     /// Ends these effects.
     Ends(Ends),
+    /// Cuts this many counts off spells' effects, the soonest to end first
+    /// (Void alone).
+    Dispels(u32),
     /// Finds out what is secret about what is worn, and secret doors.
     Identifies,
     /// Hides it again.
@@ -266,6 +269,9 @@ pub fn facts(outcome: Outcome, count: u32, cost: Points, skills: Option<&Skills>
         None => {}
     }
     facts.extend(does.ends.map(Fact::Ends));
+    if does.dispels {
+        facts.push(Fact::Dispels(count));
+    }
     if does.gives_mana {
         facts.push(Fact::GivesMana(mana_given(cost, 1, skills)));
     }

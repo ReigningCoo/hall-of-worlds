@@ -12,6 +12,7 @@ use crate::energy::ACTION_TICKS_PER_SECOND;
 use crate::skill::Skills;
 use crate::vitals::{Points, Vital};
 
+use super::condition::{CHILL_SECONDS, CHILLED, WET, WET_SECONDS};
 use super::effect::Effect;
 use super::harm::line_by;
 use super::part::Part;
@@ -50,6 +51,8 @@ pub fn seconds_of(part: Part, count: u32) -> u64 {
     let each = match part {
         PARALYSED => PARALYSIS_SECONDS,
         POISONED => POISON_SECONDS,
+        WET => WET_SECONDS,
+        CHILLED => CHILL_SECONDS,
         part if is_utility(part) => utility_seconds(part),
         _ => LASTING_SECONDS,
     };

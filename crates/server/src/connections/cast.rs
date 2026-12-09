@@ -6,7 +6,8 @@
 //! same tick, a missile's once its missiles land (`cast/flight.rs`), and a
 //! where after an effect step `spell::step_millis` later.
 //! A first step that hits nobody fizzles, costing only the time; otherwise
-//! the Mana is paid all at once as it lands.
+//! the Mana is paid all at once as it lands. Off levels (the world map, the
+//! Hall) only a spell with no where is cast, on the caster alone.
 
 mod conditions;
 mod creatures;
@@ -75,8 +76,10 @@ struct Cast {
     /// targets once its last where is done.
     gathered: Vec<Aimed>,
     due: u64,
-    /// The level it is cast on: it stops if the caster leaves.
-    place: (SiteId, u32),
+    /// The level it is cast on: it stops if the caster leaves. `None` off
+    /// levels (the world map, the Hall), where only a spell with no where
+    /// may be cast, landing on the caster alone.
+    place: Option<(SiteId, u32)>,
     /// The caster's target, for the first where only.
     toward: Option<Id>,
     /// What the last where step hit (or, within a step, the where before):
@@ -150,17 +153,18 @@ pub(super) fn start_cast(
     } else {
         None
     };
-    let Some(place) = client.visit.as_ref().map(|visit| visit.population()) else {
-        debug!("Not casting: off levels");
+    let place = client.visit.as_ref().map(|visit| visit.population());
+    if place.is_none() && spell.first_where().is_some() {
+        debug!("Not casting: a where off levels");
         return (true, 0);
-    };
+    }
     if let Some(why) = refused {
         debug!("Not casting: {why}");
         return (true, 0);
     }
     let me = client.entity_id();
     let at = client.visit.as_ref().map(|visit| visit.spot());
-    if let Some(at) = at {
+    if let (Some(place), Some(at)) = (place, at) {
         crate::entities::make_noise(world, place, shared::noise::Source::Spell, at);
     }
     let wind_up = cast_wind_up(Some(&client.sheet.skills));

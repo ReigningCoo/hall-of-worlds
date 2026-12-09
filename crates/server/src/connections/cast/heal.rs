@@ -20,7 +20,7 @@ pub(super) fn heal_targets(
     clients: &mut [Client],
     caster: usize,
     world: &mut ServerWorld,
-    (present, place): (&Present, (SiteId, u32)),
+    (present, place): (&Present, Option<(SiteId, u32)>),
     targets: &[usize],
     amount: Points,
 ) -> bool {
@@ -30,7 +30,7 @@ pub(super) fn heal_targets(
         let id = present.ids[index];
         let healed = match present.players[index] {
             Some(player) => Some(heal_player(&mut clients[player], amount, tick)),
-            None => heal_mob(world, place, id, amount, tick),
+            None => place.and_then(|place| heal_mob(world, place, id, amount, tick)),
         };
         let Some((left, gained)) = healed else {
             continue;
