@@ -43,6 +43,27 @@ impl RoadKind {
         Some(Self::of_town(a)?.min(Self::of_town(b)?))
     }
 
+    /// The road a clue poi (one of the largest, left hidden) would build, as if
+    /// it were a town, or `None` if it isn't one: pyramids a path (as a
+    /// hamlet), towers a track (as a village), castles and forts a road (as a
+    /// town; owner's choice for forts).
+    pub fn of_clue(kind: PoiKind) -> Option<Self> {
+        match kind {
+            PoiKind::StonePyramid | PoiKind::SandPyramid => Some(Self::Path),
+            PoiKind::StoneTower | PoiKind::WoodenTower => Some(Self::Track),
+            PoiKind::Castle | PoiKind::Fort => Some(Self::Road),
+            _ => None,
+        }
+    }
+
+    /// The spur between a clue poi and a town, either way round: the smaller
+    /// of the two roads they build, as `between`. `None` unless one is a
+    /// clue poi and the other a town.
+    pub fn spur(a: PoiKind, b: PoiKind) -> Option<Self> {
+        let pair = |clue, town| Some(Self::of_clue(clue)?.min(Self::of_town(town)?));
+        pair(a, b).or_else(|| pair(b, a))
+    }
+
     /// How fast walking along a road of this kind is, in percent of walking
     /// over open land: 1.25 times for a path up to twice for a highway
     /// (owner's figures).

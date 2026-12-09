@@ -1,5 +1,5 @@
 use super::*;
-use crate::poi::PoiKind;
+use crate::poi::{Poi, PoiKind};
 use crate::rng::Seed;
 use crate::surface::Surface;
 
@@ -37,7 +37,8 @@ fn an_area_has_some_roads_and_each_joins_two_towns_in_range() {
             pois.in_chunk(link.b).unwrap(),
         );
         assert!(link.a < link.b);
-        assert_eq!(RoadKind::between(a.kind, b.kind), Some(*kind));
+        let between = RoadKind::between(a.kind, b.kind).or(RoadKind::spur(a.kind, b.kind));
+        assert_eq!(between, Some(*kind));
         let east = (b.x - a.x).rem_euclid(pois.width());
         let east = east.min(pois.width() - east);
         assert!(east.pow(2) + (b.y - a.y).pow(2) <= RANGE * RANGE);
@@ -114,7 +115,7 @@ fn golden_roads() {
     assert_eq!(format!("{found:?}"), GOLDEN_ROADS);
 }
 
-const GOLDEN_ROADS: &str = "[(1, -4, 2, -10, Path, Some((376, (129, -429)))), (1, -4, 2, -4, Path, Some((44, (123, -219)))), (2, -4, 3, -4, Path, Some((70, (179, -207))))]";
+const GOLDEN_ROADS: &str = "[(1, -4, 2, -10, Path, Some((376, (129, -429)))), (1, -4, 2, -5, Path, Some((33, (130, -257)))), (1, -4, 2, -4, Path, Some((44, (123, -219))))]";
 
 #[test]
 fn a_step_counts_along_a_road_either_way_and_round_the_planet_but_not_across_it() {
@@ -151,7 +152,16 @@ fn larger_roads_are_faster_up_to_twice_open_land() {
 #[test]
 fn town_sides_face_the_towns_joined() {
     let (pois, roads) = (map(), Roads::new(&world()));
-    let links = roads.links_in_area(&pois, AREA.0, AREA.1);
+    // Spurs to clue pois never count: only links between towns.
+    let links: Vec<_> = roads
+        .links_in_area(&pois, AREA.0, AREA.1)
+        .into_iter()
+        .filter(|(link, _)| {
+            [link.a, link.b]
+                .iter()
+                .all(|&chunk| pois.in_chunk(chunk).unwrap().kind.is_town())
+        })
+        .collect();
     let towns: Vec<_> = pois
         .in_area(AREA.0, AREA.1)
         .into_iter()
@@ -190,4 +200,90 @@ fn town_sides_face_the_towns_joined() {
         .into_iter()
         .find(|p| !p.kind.is_town());
     assert_eq!(town_sides(&pois, &not_a_town.unwrap()), [false; 4]);
+}
+
+#[test]
+fn clue_pois_build_roads_as_towns_of_their_size() {
+    use PoiKind::*;
+    assert_eq!(RoadKind::of_clue(StonePyramid), Some(RoadKind::Path));
+    assert_eq!(RoadKind::of_clue(SandPyramid), Some(RoadKind::Path));
+    assert_eq!(RoadKind::of_clue(StoneTower), Some(RoadKind::Track));
+    assert_eq!(RoadKind::of_clue(WoodenTower), Some(RoadKind::Track));
+    assert_eq!(RoadKind::of_clue(Castle), Some(RoadKind::Road));
+    assert_eq!(RoadKind::of_clue(Fort), Some(RoadKind::Road));
+    assert_eq!(RoadKind::of_clue(Town), None);
+    assert_eq!(RoadKind::of_clue(Crypt), None);
+    // The smaller of the two decides, either way round.
+    assert_eq!(RoadKind::spur(Castle, City), Some(RoadKind::Road));
+    assert_eq!(RoadKind::spur(Hamlet, Fort), Some(RoadKind::Path));
+    assert_eq!(RoadKind::spur(StoneTower, Town), Some(RoadKind::Track));
+    assert_eq!(RoadKind::spur(Castle, Fort), None);
+    assert_eq!(RoadKind::spur(Town, City), None);
+}
+
+/// A larger area, for finding every kind of clue poi.
+const WIDE: ((i64, i64), (i64, i64)) = ((0, -1600), (3200, 1600));
+
+#[test]
+fn each_clue_poi_gets_one_spur_to_its_nearest_town_in_range() {
+    let (pois, roads) = (map(), Roads::new(&world()));
+    let links = roads.links_in_area(&pois, WIDE.0, WIDE.1);
+    let mut kinds = std::collections::BTreeSet::new();
+    let mut lonely = 0;
+    for clue in pois.in_area(WIDE.0, WIDE.1) {
+        let Some(own) = RoadKind::of_clue(clue.kind) else {
+            continue;
+        };
+        let spurs: Vec<_> = links
+            .iter()
+            .filter(|(link, _)| link.a == clue.chunk || link.b == clue.chunk)
+            .collect();
+        let near = |p: &Poi| (p.x - clue.x).pow(2) + (p.y - clue.y).pow(2);
+        let nearest = pois
+            .in_area(
+                (clue.x - RANGE, clue.y - RANGE),
+                (clue.x + RANGE, clue.y + RANGE),
+            )
+            .into_iter()
+            .filter(|p| p.kind.is_town() && near(p) <= RANGE * RANGE)
+            .min_by_key(|p| (near(p), p.chunk));
+        let Some(town) = nearest else {
+            assert!(spurs.is_empty(), "{clue:?} has no town in range");
+            lonely += 1;
+            continue;
+        };
+        assert_eq!(spurs.len(), 1, "{clue:?}: {spurs:?}");
+        let (link, kind) = spurs[0];
+        assert_eq!(*link, RoadLink::new(clue.chunk, town.chunk));
+        assert_eq!(*kind, own.min(RoadKind::of_town(town.kind).unwrap()));
+        kinds.insert(own);
+        // Routed like any road, ending at the clue poi.
+        if let Some(road) = roads.road(&pois, *link) {
+            let ends = [road.points[0], *road.points.last().unwrap()];
+            assert!(
+                ends.iter()
+                    .any(|&(x, y)| (x.rem_euclid(pois.width()), y) == (clue.x, clue.y)),
+                "{clue:?}"
+            );
+        }
+    }
+    // Pyramids, towers and castles or forts all seen with spurs, and some
+    // clue poi with no town in range.
+    assert_eq!(kinds.len(), 3, "{kinds:?}");
+    assert!(lonely > 0);
+}
+
+#[test]
+fn towns_own_links_are_the_network_alone() {
+    let (pois, roads) = (map(), Roads::new(&world()));
+    let towns_only: Vec<_> = roads
+        .links_in_area(&pois, AREA.0, AREA.1)
+        .into_iter()
+        .filter(|(link, _)| {
+            [link.a, link.b]
+                .iter()
+                .all(|&chunk| pois.in_chunk(chunk).unwrap().kind.is_town())
+        })
+        .collect();
+    assert_eq!(towns_only, network::links_in_area(&pois, AREA.0, AREA.1));
 }
