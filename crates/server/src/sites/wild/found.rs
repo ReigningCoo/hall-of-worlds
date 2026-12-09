@@ -1,11 +1,14 @@
 //! When a poi stops being secret in the wilderness: on its way in being seen
 //! (its entrance, or the way down into one entered from above), or the
-//! player stepping inside its cutout (owner). The client is told ("Found")
-//! for anything but a town, which everyone knows of, its border is sent now
-//! that it may be shown, and the world map sends its chunk again.
+//! player stepping inside its cutout (owner); on the world map, by walking
+//! near it (`found_on_map`). The client is told ("Found") for anything but a
+//! town, which everyone knows of, its border is sent now that it may be
+//! shown, and the world map sends its chunk again.
 
+use shared::poi::{ChunkPos, PoiKind, within};
 use shared::protocol::ServerMessage;
 
+use crate::ServerWorld;
 use crate::connections::Client;
 use crate::sites::{Place, SetIn, Visit};
 use crate::world_map::knows_of;
@@ -43,27 +46,54 @@ pub(in crate::sites) fn found_by_standing(client: &mut Client) -> bool {
     sent
 }
 
+/// The hidden pois whose middles are within `distance` world map points of
+/// the player, after a step on the world map (`poi::FIND_DISTANCE`, further
+/// while searching). Their chunks are sent again by `world_map::look_around`.
+pub(crate) fn found_on_map(client: &mut Client, world: &ServerWorld, distance: i64) -> bool {
+    let (x, y) = client.world_position();
+    let area = ((x - distance, y - distance), (x + distance, y + distance));
+    let near = world.pois.chunks_in_area(area.0, area.1).into_iter();
+    let found: Vec<_> = near
+        .filter_map(|chunk| world.pois.in_chunk(chunk))
+        .filter(|poi| within(poi, (x, y), distance, world.width))
+        .collect();
+    let mut sent = true;
+    for poi in found {
+        sent &= learn_one(client, poi.chunk, poi.kind).1;
+    }
+    sent
+}
+
 /// Marks each of `found` known, if the character didn't know of it, and
 /// tells the client.
 fn learn(client: &mut Client, cutouts: &[SetIn], found: &[&SetIn]) -> bool {
     let (mut learnt, mut sent) = (false, true);
     for set_in in found {
-        let known = client.character.pois.entry(set_in.chunk).or_default();
-        if known.known || known.visited {
-            continue;
-        }
-        known.known = true;
-        client.unsaved = true;
-        // The world map's chunk shows it from now on.
-        client.world_chunks.remove(&set_in.chunk);
-        learnt = true;
-        if !set_in.kind.is_town() {
-            sent &= client
-                .link
-                .send(&ServerMessage::PoiFound { kind: set_in.kind });
-        }
+        let (new, told) = learn_one(client, set_in.chunk, set_in.kind);
+        learnt |= new;
+        sent &= told;
     }
     sent && (!learnt || send_borders(client, cutouts))
+}
+
+/// Marks the poi of `kind` in `chunk` known, if the character didn't know of
+/// it, and tells the client: whether it was learnt now, and `false` second if
+/// the client has gone.
+fn learn_one(client: &mut Client, chunk: ChunkPos, kind: PoiKind) -> (bool, bool) {
+    let known = client.character.pois.entry(chunk).or_default();
+    if known.known || known.visited {
+        return (false, true);
+    }
+    known.known = true;
+    client.unsaved = true;
+    // Already shown where every poi is (`Client::reveal_pois`).
+    if client.reveal_pois {
+        return (true, true);
+    }
+    // The world map's chunk shows it from now on.
+    client.world_chunks.remove(&chunk);
+    let told = kind.is_town() || client.link.send(&ServerMessage::PoiFound { kind });
+    (true, told)
 }
 
 /// The cells round the pois set in that the player knows of (a ring round a

@@ -54,6 +54,9 @@
 //!   by a page opened with `?memlog`) as `memlog` lines.
 //! - `HOW_SERVER_NAME`: what the server calls itself (default `Hall of Worlds`).
 //! - `HOW_PLAYER_LIMIT`: the most players at once (default 0, no limit).
+//! - `HOW_ALL_POIS_KNOWN`: `true` lets every character know of every place on
+//!   the world map, for a more relaxed game; by default all but towns are
+//!   hidden until found.
 //! - `HOW_DIFFICULTIES`: the difficulties characters may have, as names
 //!   separated by commas (`Easy`, `Normal`, `Hard`, `Ironman`); all of them if
 //!   blank or unset. Unknown names are warned about and ignored.
@@ -112,6 +115,7 @@ fn main() {
     let guest_mode = option_on("HOW_GUEST_MODE", false);
     let dev_tools = option_on("HOW_DEBUG_TOOLS", false);
     let lockdown = option_on("HOW_LOCKDOWN", false);
+    let all_pois_known = option_on("HOW_ALL_POIS_KNOWN", false);
     let player_limit = match env::var("HOW_PLAYER_LIMIT") {
         Ok(limit) => limit.trim().parse().unwrap_or_else(|_| {
             eprintln!("HOW_PLAYER_LIMIT is a number of players, 0 for no limit, not {limit:?}");
@@ -138,6 +142,7 @@ fn main() {
             idle_minutes,
             lockable: true,
             lockdown,
+            all_pois_known,
             ..Default::default()
         },
         Some(data.clone()),

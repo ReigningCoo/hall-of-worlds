@@ -186,6 +186,10 @@ pub(super) fn send_welcome(
     options: &ServerOptions,
 ) -> bool {
     let (x, y) = client.world_position();
+    // Before any world map chunk is sent.
+    if options.all_pois_known {
+        client.reveal_pois = true;
+    }
     // A client forgets its tutorial on every welcome (another world through
     // a gate too), so it is told the book and markers again next tick.
     client.inn.tutorial.told = false;

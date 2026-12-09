@@ -16,7 +16,7 @@ mod kind;
 mod poi_map;
 
 pub use chunk::{ChunkPos, Poi};
-pub use enter::{ENTER_DISTANCE, can_enter_from};
+pub use enter::{ENTER_DISTANCE, FIND_DISTANCE, can_enter_from, within};
 pub use kind::PoiKind;
 pub use poi_map::PoiMap;
 

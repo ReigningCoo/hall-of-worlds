@@ -126,7 +126,7 @@ fn a_new_connection_is_sent_all_the_character_knows() {
 }
 
 /// The pois a client was told of in these answers.
-fn pois(answers: &[ServerMessage]) -> Vec<shared::protocol::SeenPoi> {
+pub(super) fn pois(answers: &[ServerMessage]) -> Vec<shared::protocol::SeenPoi> {
     answers
         .iter()
         .filter_map(|answer| match answer {
@@ -137,7 +137,7 @@ fn pois(answers: &[ServerMessage]) -> Vec<shared::protocol::SeenPoi> {
 }
 
 /// A chunk in reach whose poi isn't a town.
-fn hidden_chunk(test: &TestClient) -> ChunkPos {
+pub(super) fn hidden_chunk(test: &TestClient) -> ChunkPos {
     let hidden = |chunk: &&ChunkPos| {
         let poi = test.world.pois.in_chunk(**chunk);
         poi.is_some_and(|poi| !poi.kind.is_town())

@@ -100,8 +100,8 @@ pub(crate) use trees::{
     TreeChange, TreeNews, grow_trees, keep_tree, saved_tree, share_trees, tree_here, tree_stage,
 };
 pub(super) use up_down::{go_down, go_up};
-pub(crate) use wild::wild_chunk;
 pub(super) use wild::{area_level, explore, follow, leave_by_key};
+pub(crate) use wild::{found_on_map, wild_chunk};
 
 /// How far in a town others can be made out, in cells.
 const TOWN_SIGHT: u32 = 40;

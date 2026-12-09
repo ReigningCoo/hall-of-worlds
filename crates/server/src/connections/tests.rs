@@ -48,6 +48,9 @@ pub(crate) struct TestClient {
     pub pausable: bool,
     /// Whether as much time passes as what is asked takes (it does, unless set).
     pub time_passes: bool,
+    /// Whether every poi is known (`ServerOptions::all_pois_known`: it is,
+    /// unless set; tests of hidden pois set `client.reveal_pois` off).
+    pub all_pois_known: bool,
     next_step: u32,
 }
 
@@ -71,6 +74,7 @@ impl TestClient {
             dev_tools: true,
             pausable: false,
             time_passes: true,
+            all_pois_known: true,
             next_step: 0,
         };
         test.welcome = test.send(&[HELLO]);
@@ -90,6 +94,7 @@ impl TestClient {
             exit_when_alone: false,
             pausable: self.pausable,
             guests: true,
+            all_pois_known: self.all_pois_known,
             ..Default::default()
         }
     }
@@ -115,13 +120,7 @@ impl TestClient {
     /// Sends messages as they are (in one tick), and returns everything
     /// answered since last time.
     pub fn send_exact(&mut self, messages: &[ClientMessage]) -> Vec<ServerMessage> {
-        let options = ServerOptions {
-            dev_tools: self.dev_tools,
-            exit_when_alone: false,
-            pausable: self.pausable,
-            guests: true,
-            ..Default::default()
-        };
+        let options = self.options();
         for message in messages {
             answer(
                 &mut self.client,
