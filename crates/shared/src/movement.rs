@@ -38,7 +38,7 @@ pub use training::{
 };
 pub use wading::{footing_of, footing_on, is_jump, level_step_cost, wades};
 pub use wild_heights::{WildHeights, wild_step_cost};
-pub use world_step::{climbed, world_step_cost, world_step_time};
+pub use world_step::{climbed, searching_step_time, world_step_cost, world_step_time};
 
 /// One step: `dx` and `dy` each -1, 0 or 1, not both 0 (`y` south). Made
 /// only through `Step::new`, also when read from a message, so a step is

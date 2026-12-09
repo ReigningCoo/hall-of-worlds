@@ -12,6 +12,9 @@ impl Ability {
             Self::NightVision => "Sees in the dark.",
             Self::Trample => "Charges down whoever is in the way.",
             Self::Sneak => "Moves slowly and quietly while it is on.",
+            Self::Search => {
+                "Moves slowly, looking about for hidden places and secret doors, while it is on."
+            }
             Self::PressOil => "Presses vegetables, nuts or seeds into a bottle of oil.",
             Self::PressJuice => "Presses fruit into juice, in a cask or vessel you carry.",
             Self::Alchemy => "Works herbs and liquids through your apparatus, step by step.",

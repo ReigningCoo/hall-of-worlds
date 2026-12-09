@@ -14,7 +14,7 @@ use super::own_bar::OwnBar;
 use super::peace::Peace;
 use crate::character::CharacterSheet;
 use crate::common::AbilitiesPage;
-use crate::common::{BenchHere, OpenPanels, Sneaking};
+use crate::common::{BenchHere, OpenPanels};
 use crate::dom::{AbilityGridShown, AbilityThing, KnownAbilities};
 use crate::inventory::Carried;
 use crate::widgets::{AbilityLook, Shade, attribute_colour};
@@ -36,12 +36,12 @@ pub(super) struct PageAbility(pub Ability);
 #[derive(Component, Clone, PartialEq, Eq)]
 pub(super) struct DrawnFor(Vec<(Ability, bool)>, Marks);
 
-/// How abilities are being used: the bar, what was chosen by hand, Sneak and
-/// the panels open.
+/// How abilities are being used: the bar, what was chosen by hand, Sneak,
+/// Search and the panels open.
 type Using<'w> = (
     Res<'w, OwnBar>,
     Res<'w, Manual>,
-    Res<'w, Sneaking>,
+    super::marks::Toggles<'w>,
     Res<'w, OpenPanels>,
 );
 
@@ -71,7 +71,7 @@ pub(super) fn fill_pages(
         Res<BenchHere>,
         Res<Peace>,
     ),
-    (bar, manual, sneaking, panels): Using,
+    (bar, manual, toggles, panels): Using,
     assets: Res<AssetServer>,
     mut commands: Commands,
 ) {
@@ -81,7 +81,7 @@ pub(super) fn fill_pages(
             .filter(|(_, known, _)| *known)
             .map(|(ability, _, usable)| (ability, usable))
             .collect(),
-        Marks::now(&bar.0, &manual, *sneaking, &panels),
+        Marks::now(&bar.0, &manual, (*toggles.0, *toggles.1), &panels),
     );
     for (page, drawn) in &pages {
         if drawn == Some(&now) {
@@ -214,5 +214,6 @@ pub(super) fn ability_id(ability: Ability) -> &'static str {
         Ability::Bash => "bash",
         Ability::DrawWeapon => "draw_weapon",
         Ability::Repair => "repair",
+        Ability::Search => "search",
     }
 }

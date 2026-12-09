@@ -1,6 +1,7 @@
 //! How loud someone's footsteps are: walking, more in armour, less sneaking
 //! (`ability::Ability::Sneak`), and less again by the Sneaking skill
-//! (`stealth/sneaking`).
+//! (`stealth/sneaking`); more searching (`ability::Ability::Search`), which
+//! moves at a sneaking pace without its quiet.
 
 use crate::bonus::armour_grams;
 use crate::item::Item;
@@ -21,11 +22,17 @@ pub const SNEAK_WORST_PER_MILLE: u32 = 500;
 /// The same at 100% Sneaking: an eighth.
 pub const SNEAK_BEST_PER_MILLE: u32 = 125;
 
+/// What searching makes of it, per mille: a quarter louder, feeling about
+/// (owner, 2026-12-09).
+pub const SEARCH_PER_MILLE: u32 = 1250;
+
 /// What footsteps are made of.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Footsteps {
     /// Sneak is on.
     pub sneaking: bool,
+    /// Search is on (and Sneak isn't: they turn each other off).
+    pub searching: bool,
     /// The Sneaking skill's value, up to `movement::FULL`.
     pub skill: u32,
     /// The worn armour's own weight (`bonus::armour_grams`).
@@ -33,10 +40,12 @@ pub struct Footsteps {
 }
 
 impl Footsteps {
-    /// Someone's: sneaking or not, with their skills and what they wear.
-    pub fn of(sneaking: bool, skills: &Skills, worn: &[Item]) -> Self {
+    /// Someone's: sneaking, searching or neither, with their skills and what
+    /// they wear.
+    pub fn of(sneaking: bool, searching: bool, skills: &Skills, worn: &[Item]) -> Self {
         Self {
             sneaking,
+            searching,
             skill: skills.value(MOVEMENT_SKILLS.sneaking),
             armour_grams: armour_grams(worn),
         }
@@ -49,6 +58,7 @@ impl Footsteps {
         let armour = u64::from(self.armour_grams) * span / u64::from(ARMOUR_GRAMS_PER_CELL);
         let loud = walking + armour;
         let kept = match self.sneaking {
+            false if self.searching => u64::from(SEARCH_PER_MILLE),
             false => 1000,
             true => {
                 let skill = u64::from(self.skill.min(FULL));

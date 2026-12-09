@@ -6,7 +6,7 @@ Noise (mob behaviour plan PR 6): a sound at a place with a loudness, muffled by 
 
 - `crates/shared/src/noise.rs`: `Source` (Footsteps, Blow, Spell, Door, DoorKicked, Call, Shot (loosing, 4 cells), Impact (a shot striking, 6); `cells`: how far each carries for normal hearing in the open), `Noise { source, at, loudness }` (loudness in units, 240 a cell; `new`, `blow` by a weapon's `Loudness`, `footsteps`, `call` by an `behaviour::Alarm`'s cells).
 - `noise/loudness.rs`: `Loudness` (Silent, Quiet, Ordinary, Loud: how loud a weapon's blows are, blunt weapons plan PR 7; `combat::Weapon::loudness`, `blunt::Loudness` re-exports it), `blow_cells` (1, 4, 8, 16).
-- `noise/footsteps.rs`: `Footsteps { sneaking, skill, armour_grams }` (`of(sneaking, skills, worn)`, `loudness`): `WALK_CELLS` 5, +1 cell a `ARMOUR_GRAMS_PER_CELL` (5 kg), sneaking × `SNEAK_WORST_PER_MILLE` (½) at 0% Sneaking to `SNEAK_BEST_PER_MILLE` (⅛) at 100%.
+- `noise/footsteps.rs`: `Footsteps { sneaking, searching, skill, armour_grams }` (`of(sneaking, searching, skills, worn)`, `loudness`): `WALK_CELLS` 5, +1 cell a `ARMOUR_GRAMS_PER_CELL` (5 kg), sneaking × `SNEAK_WORST_PER_MILLE` (½) at 0% Sneaking to `SNEAK_BEST_PER_MILLE` (⅛) at 100%, searching (`ability::Ability::Search`) × `SEARCH_PER_MILLE` (1¼, never Sneak's quiet).
 - `noise/muffle.rs`: `muffled(level, from, to, loudness)`: each wall cell crossed leaves `WALL_PER_MILLE` (⅓), each closed door `DOOR_PER_MILLE` (½); the end cells never count.
 - `noise/hear.rs`: `hearing_per_mille` (None 0, Poor ½, Normal 1, Keen 1¾: a blow's 4, 8, 14 cells), `Hearer { at, hearing, seed }` (seed from the listener's `Id::seed`), `reach`, `chance` (per mille: certain within half the reach, down to nothing at its end), `roll` (0 to 999, a hash of the seed, tick, place and source), `heard`.
 
@@ -27,4 +27,4 @@ Noise (mob behaviour plan PR 6): a sound at a place with a loudness, muffled by 
 ## Notes
 
 - Numbers are Claude's first guesses, to check in play.
-- Footsteps are one noise a cell stepped into, so the roll comes once a step.
+- Footsteps are one noise a cell stepped into, so the roll comes once a step; someone searching standing still makes one a second (the server's `run_mobs`).

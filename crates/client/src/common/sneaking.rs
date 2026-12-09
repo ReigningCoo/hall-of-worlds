@@ -1,4 +1,5 @@
-//! Whether the player is sneaking (`shared::ability::Ability::Sneak`, a toggle).
+//! Whether the player is sneaking or searching (`shared::ability::Ability::Sneak`
+//! and `Search`, toggles that turn each other off).
 
 use bevy::prelude::*;
 
@@ -7,6 +8,12 @@ use bevy::prelude::*;
 /// it (`shared::energy::sneak_step_energy`).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Sneaking(pub bool);
+
+/// Whether the player searches, as the server last said (hidden pois plan
+/// PR 3): `abilities` keeps it, `player` paces steps by it (on levels as
+/// sneaking does, twice as long on the world map).
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Searching(pub bool);
 
 /// Whether a mob is Alert to or Aware of the player, as the server says
 /// (`ServerMessage::MobAlert`, mob behaviour plan PR 7): `sneak_eye` keeps it,

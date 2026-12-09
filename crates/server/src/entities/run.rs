@@ -21,6 +21,10 @@ use crate::storage::SiteId;
 /// How often old scent marks are thrown away, in ticks: every 10 seconds.
 const SWEEP_EVERY: u64 = 200;
 
+/// How often someone searching makes a sound standing still, in ticks: a tap
+/// a second, as loud as their steps.
+const TAP_EVERY: u64 = shared::energy::ACTION_TICKS_PER_SECOND as u64;
+
 /// Lets each level's mobs do what they are doing, as far as they have the energy.
 pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     // Developer tools' Freeze Mobs.
@@ -77,13 +81,16 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         } = population;
 
         // Players leave scent on the cells they step off, and are heard
-        // stepping into another.
+        // stepping into another; searching, standing still, a tap a second
+        // (hidden pois plan PR 3).
         let mut steps = Vec::new();
         for spot in &spots {
             if let Some((was_at, _)) = last_at.insert(spot.id, (spot.position, spot.scent)) {
                 scents.walked(spot.id, was_at, spot.position, spot.scent, tick);
-                if was_at != spot.position
-                    && let Some(someone) = here().find(|someone| someone.id == spot.id)
+                let someone = here().find(|someone| someone.id == spot.id);
+                let tapping = tick.is_multiple_of(TAP_EVERY);
+                if let Some(someone) = someone
+                    && (was_at != spot.position || (tapping && someone.footsteps.searching))
                 {
                     let feet = someone.footsteps;
                     steps.push(Made {

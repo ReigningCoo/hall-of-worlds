@@ -32,10 +32,10 @@ mod stage;
 
 pub(super) use act::changed_at;
 use act::{close_near, dev_all, dev_key, open_door};
-pub(crate) use found::find_secret_doors;
+pub(crate) use found::{find_secret_doors, learn_secret_doors, unfound_secret_doors};
 pub(crate) use kick::{door_to_kick, kick_door};
 pub(super) use locks::ensure_locks;
-pub(super) use looks::{door_looks, remember_doors, remember_doors_found};
+pub(super) use looks::{door_known, door_looks, remember_doors, remember_doors_found};
 pub(crate) use share::{DoorChange, Standing, share_doors};
 
 /// Where a door is kept: the site, level and cell it belongs to.
@@ -234,5 +234,7 @@ pub(super) fn keep_door(world: &mut ServerWorld, key: DoorKey, door: Door) {
 
 #[cfg(test)]
 mod keys_tests;
+#[cfg(test)]
+mod search_tests;
 #[cfg(test)]
 mod tests;

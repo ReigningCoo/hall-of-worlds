@@ -47,7 +47,9 @@ pub struct AbilitiesPlugin;
 
 impl Plugin for AbilitiesPlugin {
     fn build(&self, app: &mut App) {
+        // Kept here from the server (`sneak.rs`); `common` has no room left.
         app.init_resource::<own_bar::OwnBar>()
+            .init_resource::<crate::common::Searching>()
             .init_resource::<peace::Peace>()
             .init_resource::<drag::Drag>()
             .init_resource::<drag::Aim>()

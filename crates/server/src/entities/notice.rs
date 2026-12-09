@@ -44,7 +44,8 @@ pub(crate) struct Someone {
     pub(super) scent: u32,
     /// The way they face.
     pub(super) heading: shared::facing::Heading,
-    /// What their steps sound like (`noise::Footsteps`, sneaking or not).
+    /// What their steps sound like (`noise::Footsteps`, sneaking, searching or
+    /// neither).
     pub(super) footsteps: Footsteps,
     /// Winding up a blow, this loud: a noise mobs near enough hear.
     pub(super) fighting: Option<shared::noise::Loudness>,
@@ -90,6 +91,7 @@ pub(super) fn everyone_playing(clients: &mut [Client]) -> Vec<Someone> {
                 heading: client.heading,
                 footsteps: Footsteps::of(
                     client.sneaking(),
+                    client.searching(),
                     &client.sheet.skills,
                     &client.inventory.worn,
                 ),

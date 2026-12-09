@@ -104,6 +104,7 @@ pub mod river;
 pub mod rng;
 pub mod road;
 pub mod role;
+pub mod search;
 pub mod sheath;
 pub mod sheet;
 pub mod shield;

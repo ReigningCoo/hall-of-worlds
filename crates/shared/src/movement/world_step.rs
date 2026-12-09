@@ -48,6 +48,16 @@ pub fn world_step_time(
     }
 }
 
+/// How long a world map step taking `time` takes while searching
+/// (`ability::Ability::Search`): twice as long (hidden pois plan PR 3).
+pub fn searching_step_time(time: u32, searching: bool) -> u32 {
+    if searching {
+        time.saturating_mul(2)
+    } else {
+        time
+    }
+}
+
 /// How many elevations a step climbs or descends: none to or from water.
 pub fn climbed(elevations: (Option<i32>, Option<i32>)) -> u32 {
     match elevations {

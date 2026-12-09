@@ -4,8 +4,7 @@ use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use shared::protocol::{OnlineState, ServerMessage};
 use shared::spot::Spot;
-use shared::world::MINUTES_PER_HOUR;
-use shared::world::WORLD_MAP_VERSION;
+use shared::world::{MINUTES_PER_HOUR, WORLD_MAP_VERSION};
 
 use super::ping::TimedPong;
 use super::prediction::{Prediction, correction};
@@ -242,6 +241,7 @@ pub(super) fn receive(
                 | ServerMessage::VisitedGates(_)
                 | ServerMessage::ActionBar(_)
                 | ServerMessage::Sneaking(_)
+                | ServerMessage::Searching(_)
                 | ServerMessage::MobAlert(_)
                 | ServerMessage::DoorRefused { .. }
                 | ServerMessage::Pick(_)

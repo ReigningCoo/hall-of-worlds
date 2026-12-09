@@ -9,7 +9,7 @@ use shared::energy::{level_move_energy, paced_move};
 use shared::movement::{
     Gait, JUMP_PRACTICE, LevelWay, MOVEMENT_SKILLS, PIONEER_PRACTICE, RIVER_SWIM_PRACTICE,
     RUN_PRACTICE, SNEAK_PRACTICE, SWIM_PRACTICE, Terrain, WildHeights, climb_practice, climbed,
-    footing_on, weight_practice, world_step_time,
+    footing_on, searching_step_time, weight_practice, world_step_time,
 };
 use shared::spot::Spot;
 
@@ -76,7 +76,7 @@ pub(super) fn terrain_at(world: &ServerWorld, (x, y): (i64, i64)) -> Option<Terr
 
 impl Client {
     /// What a move on a level takes (`walked`, in the wilderness if `wild`): no
-    /// quicker than a sneaking pace while sneaking, and dearer while Defend
+    /// quicker than a sneaking pace while sneaking or searching, and dearer while Defend
     /// recharges with a shield held, or with one slung (`Stat::MoveCost`). Moving into another cell
     /// practises Climbing by its steepness, Swimming by wading, Jumping and,
     /// slowly in the wilderness under a wary eye, Sneaking. Whether the client
@@ -96,7 +96,8 @@ impl Client {
             return (true, cost);
         }
         let slow = self.learning.sneak.stepped(now, walked.cells);
-        let sneaked = wild && slow && self.watched(world);
+        // Searching's pace is Sneak's, never its practice (hidden pois plan PR 3).
+        let sneaked = wild && slow && !self.searching() && self.watched(world);
         let moved = Moved {
             on_world_map: false,
             elevations: walked.steepness,
@@ -126,7 +127,11 @@ impl Client {
         let river = footing.wades();
         // With someone escorted, at the slower's pace (owner).
         let gait = crate::quests::world_gait(self);
-        let cost = world_step_time(from, to, ends, footing, gait);
+        // Twice as long while searching (hidden pois plan PR 3).
+        let cost = searching_step_time(
+            world_step_time(from, to, ends, footing, gait),
+            self.searching(),
+        );
         let moved = Moved {
             on_world_map: true,
             elevations: climbed(ends),

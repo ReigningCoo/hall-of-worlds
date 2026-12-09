@@ -5,7 +5,7 @@
 //! town, which everyone knows of, its border is sent now that it may be
 //! shown, and the world map sends its chunk again.
 
-use shared::poi::{ChunkPos, PoiKind, within};
+use shared::poi::{ChunkPos, PoiKind, within_squared};
 use shared::protocol::ServerMessage;
 
 use crate::ServerWorld;
@@ -46,16 +46,17 @@ pub(in crate::sites) fn found_by_standing(client: &mut Client) -> bool {
     sent
 }
 
-/// The hidden pois whose middles are within `distance` world map points of
-/// the player, after a step on the world map (`poi::FIND_DISTANCE`, further
-/// while searching). Their chunks are sent again by `world_map::look_around`.
-pub(crate) fn found_on_map(client: &mut Client, world: &ServerWorld, distance: i64) -> bool {
+/// The hidden pois whose middles are within the distance whose square is
+/// `reach_squared` of the player on the world map (`search::find_reach_squared`:
+/// `poi::FIND_DISTANCE` walking past, further while searching).
+pub(crate) fn found_on_map(client: &mut Client, world: &ServerWorld, reach_squared: i64) -> bool {
     let (x, y) = client.world_position();
+    let distance = reach_squared.max(0).isqrt() + 1;
     let area = ((x - distance, y - distance), (x + distance, y + distance));
     let near = world.pois.chunks_in_area(area.0, area.1).into_iter();
     let found: Vec<_> = near
         .filter_map(|chunk| world.pois.in_chunk(chunk))
-        .filter(|poi| within(poi, (x, y), distance, world.width))
+        .filter(|poi| within_squared(poi, (x, y), reach_squared, world.width))
         .collect();
     let mut sent = true;
     for poi in found {

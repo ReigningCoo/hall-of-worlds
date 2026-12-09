@@ -4,7 +4,9 @@
 use bevy::math::DVec2;
 use bevy::prelude::*;
 use shared::energy::NORMAL_SPEED;
-use shared::movement::{Step, WorldGround, step_cost, step_on_world_map_by, world_step_time};
+use shared::movement::{
+    Step, WorldGround, searching_step_time, step_cost, step_on_world_map_by, world_step_time,
+};
 use shared::pathfinding::find_world_path;
 
 use super::route_help::{nearest_cell, towards};
@@ -12,12 +14,13 @@ use super::travel_turn::{first_step, step_heading, turn_wait};
 use super::{Arrived, Player, PlayerEnergy, Stepped, TRAVEL_SPEED, Travel, TravelTo, action_tick};
 use crate::common::{
     CurrentWorld, EscortGait, Facing, GameClock, GameView, MapPosition, NearRivers, PlayerGait,
-    PlayerSpeed, Preferences, SmoothPosition,
+    PlayerSpeed, Preferences, Searching, SmoothPosition,
 };
 
 /// Moves along the route found when the journey was asked for, always ending
 /// exactly on its last point, announcing each step: at constant speed, except
-/// that slopes are slower, by what they cost, and roads and Running quicker.
+/// that slopes are slower, by what they cost, and roads and Running quicker
+/// (searching, twice as slow).
 /// Any other change to `MapPosition` (a step, the server) cancels travel and
 /// jumps there. A step is taken on leaving a point. The player faces each
 /// step's way, and waits to turn to the first before setting off
@@ -32,7 +35,7 @@ pub(super) fn travel(
     mut arrived: MessageWriter<Arrived>,
     mut stepped: MessageWriter<Stepped>,
     speed_now: Res<PlayerSpeed>,
-    (gait, escort): (Res<PlayerGait>, Res<EscortGait>),
+    (gait, escort, searching): (Res<PlayerGait>, Res<EscortGait>, Res<Searching>),
     rivers: Res<NearRivers>,
     (mut energy, preferences): (ResMut<PlayerEnergy>, Res<Preferences>),
     player: Single<
@@ -136,7 +139,8 @@ pub(super) fn travel(
                 );
                 let road = roads.kind_of(at, next);
                 let on = footing(ground, conditions, road, next);
-                world_step_time(at, next, ends, on, world_gait) as f64 / step_cost(at, next) as f64
+                let time = world_step_time(at, next, ends, on, world_gait);
+                searching_step_time(time, searching.0) as f64 / step_cost(at, next) as f64
             } else {
                 1.0
             };
@@ -171,6 +175,7 @@ pub(super) fn travel(
                 );
                 let on = footing(ground, conditions, roads.kind_of(at, next), next);
                 let cost = world_step_time(at, next, ends, on, world_gait);
+                let cost = searching_step_time(cost, searching.0);
                 energy.energy.spend(tick, speed_now.0, cost);
                 stepped.write(Stepped::between(step, at, next));
                 let jumped = next != step.from(at);

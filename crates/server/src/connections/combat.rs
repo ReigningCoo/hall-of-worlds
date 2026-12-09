@@ -118,7 +118,7 @@ pub(super) fn start_ability(
     let can_use = ability.can_use(&client.inventory, &client.sheet)
         || (ability == Ability::Alchemy && super::alchemy_bench::can_use_at_bench(client, world));
     if ability.is_toggle() && can_use {
-        return (client.toggle_sneak(), 0);
+        return (client.toggle(ability), 0);
     }
     if !can_use || client.fight.pending.is_some() {
         debug!("Not starting {ability:?}: can't, or already winding up");

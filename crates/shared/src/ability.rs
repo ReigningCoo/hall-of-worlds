@@ -3,7 +3,7 @@
 //!
 //! Active ones are done when asked (and can go on the action bar), toggles
 //! turned on and off there; passive ones work by themselves. Every creature
-//! knows Attack, Defend, Magic and Sneak; others come with its kind, from a skill
+//! knows Attack, Defend, Magic, Sneak and Search; others come with its kind, from a skill
 //! (`skill.rs`) or are learned (`Learned`), and some need a tool (`tool.rs`).
 
 use serde::{Deserialize, Serialize};
@@ -119,6 +119,11 @@ pub enum Ability {
     /// (`durability::plan_repair`, durability plan PR 5): learned when
     /// something carried can first be repaired or cleaned.
     Repair,
+    /// Looking about carefully while it is on (`shared::search`, hidden pois
+    /// plan PR 3): moves at Sneak's pace without its quiet, a world map step
+    /// takes twice as long, and hidden pois further off and secret doors
+    /// within touching distance are found. Every creature knows it.
+    Search,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -134,7 +139,7 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 29] = [
+    pub const ALL: [Ability; 30] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
@@ -142,6 +147,7 @@ impl Ability {
         Self::DrawWeapon,
         Self::Magic,
         Self::Sneak,
+        Self::Search,
         Self::Flutter,
         Self::Kick,
         Self::NightVision,
@@ -198,6 +204,7 @@ impl Ability {
             Self::Glassblowing => "Glassblowing",
             Self::Pottery => "Pottery",
             Self::Repair => "Repair",
+            Self::Search => "Search",
         }
     }
 
@@ -216,7 +223,7 @@ impl Ability {
     pub const fn use_kind(self) -> Use {
         match self {
             Self::NightVision => Use::Passive,
-            Self::Sneak => Use::Toggle,
+            Self::Sneak | Self::Search => Use::Toggle,
             Self::Attack
             | Self::Flutter
             | Self::Kick
