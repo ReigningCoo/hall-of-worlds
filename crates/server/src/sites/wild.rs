@@ -44,4 +44,5 @@ pub(super) use explore::{enter_wilderness, nearest_walkable};
 pub(crate) use explore::{explore, follow};
 pub(super) use flats::send_flats;
 pub(super) use found::found_by_sight;
+pub(crate) use found::found_on_map;
 pub(crate) use window::area_level;

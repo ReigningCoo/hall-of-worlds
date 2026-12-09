@@ -11,10 +11,10 @@ use shared::wear::Remover;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use super::{Client, Phase, SAVES_TROUBLE};
+use crate::ServerWorld;
 use crate::ground::GroundTold;
 use crate::sites::{self, Visit};
 use crate::storage::{CharacterWorldSave, Everywhere};
-use crate::{ServerWorld, world_map};
 
 impl Client {
     /// The embedded server's own player: logged in to `account` without a login.
@@ -98,7 +98,7 @@ impl Client {
             visit: None,
             world_chunks: BTreeSet::new(),
             sent_roads: BTreeSet::new(),
-            reveal_pois: world_map::ALL_POIS_KNOWN,
+            reveal_pois: false,
             map: 0,
             hall_origin: 0,
             last_step: None,

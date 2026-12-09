@@ -281,11 +281,11 @@ At the wipe, `derive("features")` became `derive("pois")`, the site files `poi_<
 
 ## 2026-10-31: Pois are hidden until known, and shown as 3D models
 
-The owner's rules: nearly all pois start invisible, and only towns are seen as the player walks around. How a character learns of the others is for later (`KnownPoi::known` is ready, nothing sets it). The server decides this and never sends what isn't known, including for the map or on entering. Woods are cut back only round pois this character knows of, so they give nothing away, and this is worked out per character rather than cached for the world. `HOW_DEBUG_REVEAL_POIS` shows them all in development, on that connection only.
+The owner's rules: nearly all pois start invisible, and only towns are seen as the player walks around. A character learns of the others by finding them (`KnownPoi::known`): see "Pois hidden unless a server knows them all" (2026-12-09). The server decides this and never sends what isn't known, including for the map or on entering. Woods are cut back only round pois this character knows of, so they give nothing away, and this is worked out per character rather than cached for the world. `HOW_DEBUG_REVEAL_POIS` shows them all in development, on that connection only.
 
 Pois are small 3D models standing on the land, with no token base: placeholders built in code, since the project has no models yet, to be replaced kind by kind. They reflect the site through `shared::site::PoiLook`, which the server sends in place of anything secret: it comes from a generator's plan without generating a level, so a tower's height is its real floors and a town's size its real buildings. Claude's choice: the maps' pictures are the same triangles rasterised isometrically on the CPU when first needed, rather than baked PNGs, so there are no files to keep up to date and every look gets one. Claude's choice, not yet the owner's to judge: plain colours rather than textures from the old tiles.
 
-**For now every poi is known (owner):** `world_map::ALL_POIS_KNOWN` sends them all to every character, as nothing teaches a character of one yet. **To do when characters get means of obtaining pois:** turn it off and set `KnownPoi::known` from those means; the hiding, entry check and per-character woods are already built and tested with it off.
+Every poi was known to everyone while nothing taught a character of one (`ALL_POIS_KNOWN`, owner); since 2026-12-09 that is a server option, off by default (see "Pois hidden unless a server knows them all").
 
 ## 2026-10-31: Ruined buildings, `Cell::Hole` and cave skylights
 
@@ -2286,3 +2286,7 @@ The `animation` client module poses every model each frame after `view3d` places
 ## 2026-12-08: Others are seen acting
 
 `ServerMessage::AbilityStarted` goes to every client that sees `who`, not only the actor and a player it is aimed at (owner, 2026-12-07; animation plan PR 3), with called-off ones as `AbilityLanded { Cancelled }`. The server gathers them per world each tick (`ServerWorld::acted`, from players' `Client::tell_started` and mobs' `MobBlow::Started`) and tells them in `entities::sync` beside `Harmed`. Clients keep the latest as `common::Acting` per creature and pose it; anything keyed on "aimed at the player" must match `target: None`, as the wind-up bars do.
+
+## 2026-12-09: Pois hidden unless a server knows them all
+
+The owner's plan (hidden pois and Search, PR 1 of 3). The constant `ALL_POIS_KNOWN` became `ServerOptions::all_pois_known` (`HOW_ALL_POIS_KNOWN`, off by default; also read by the embedded single-player server), for hosts wanting a more relaxed game: on, every welcomed client gets `reveal_pois`. Off, towns are known to all and the rest are hidden until found: in the wilderness by seeing their way in or standing in them (as before), and on the world map by a step ending within `poi::FIND_DISTANCE` (8 points, half a token's width) of a poi's middle (`sites::found_on_map`, which takes the distance so searching can reach further in PR 3). Development keeps `HOW_DEBUG_REVEAL_POIS`.

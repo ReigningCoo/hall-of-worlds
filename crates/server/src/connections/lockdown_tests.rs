@@ -31,6 +31,7 @@ const fn default_options() -> ServerOptions {
         difficulties_fixed: false,
         lockable: false,
         lockdown: false,
+        all_pois_known: false,
     }
 }
 

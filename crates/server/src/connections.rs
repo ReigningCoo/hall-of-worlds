@@ -272,7 +272,8 @@ pub struct Client {
     pub(crate) world_chunks: BTreeSet<ChunkPos>,
     /// The roads it has been sent on this connection.
     pub(crate) sent_roads: BTreeSet<shared::road::RoadLink>,
-    /// Every poi shown, known or not: while `ALL_POIS_KNOWN`, or by dev tools.
+    /// Every poi shown, known or not: on a server where all are known
+    /// (`ServerOptions::all_pois_known`), or by dev tools.
     pub(crate) reveal_pois: bool,
     /// Maps the player has been put on since `Welcome` (`Step`); the last step dealt with this tick.
     map: u32,
@@ -328,6 +329,8 @@ mod look_up_tests;
 mod map_marks_tests;
 #[cfg(test)]
 mod new_character_tests;
+#[cfg(test)]
+mod pois_known_tests;
 #[cfg(test)]
 mod recipe_book_tests;
 #[cfg(test)]

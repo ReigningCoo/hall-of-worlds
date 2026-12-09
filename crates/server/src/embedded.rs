@@ -48,6 +48,7 @@ pub fn start_embedded(
                 // Server Options' tickboxes, unless `HOW_DIFFICULTIES` says.
                 difficulties: fixed.unwrap_or(difficulties),
                 difficulties_fixed: fixed.is_some(),
+                all_pois_known: crate::option_on("HOW_ALL_POIS_KNOWN", false),
                 ..Default::default()
             };
             // Made on the thread itself: a Bevy `App` can't move between

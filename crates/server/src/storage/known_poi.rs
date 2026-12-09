@@ -6,7 +6,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KnownPoi {
     /// Whether they have learned where the chunk's poi is. Towns are always
-    /// known, and nothing teaches a character the others yet.
+    /// known; the others are found (`sites/wild/found.rs`): walking near one
+    /// on the world map, or seeing its way in or standing in it in the
+    /// wilderness.
     pub known: bool,
     /// Whether they have been inside.
     pub visited: bool,

@@ -40,6 +40,7 @@ Without any of these, the server makes a self-signed certificate and keeps it in
 | `HOW_PLAYER_LIMIT` | `0` | The most players at once; anyone more is told the server is full. `0` is no limit. |
 | `HOW_DIFFICULTIES` | all | Which [difficulties](difficulty.md) characters may play on, as names separated by commas: `Easy`, `Normal`, `Hard`, `Ironman` (in any case). Blank or unset allows all of them. Unknown names are warned about in the log and ignored; if none is known, all are allowed. Characters on one that isn't allowed are moved to the nearest that is. In the native client, if set, it decides instead of Server Options' tickboxes. |
 | `HOW_LOCKDOWN` | `false` | `true` starts the server [locked down](hosting/#roles): only staff whose role may change Server Options (Owners and Admins by default) can play. With `false`, it starts as it was left: staff turn lockdown on and off in the game, and the server remembers it. |
+| `HOW_ALL_POIS_KNOWN` | `false` | `true` lets every character know of every place on the world map from the start, for a more relaxed game. With `false`, towns are known to everyone and the rest are hidden until found, by walking close to them on the world map or seeing their way in. In the native client it sets single player's too. |
 | `HOW_IDLE_MINUTES` | `15` | How many minutes a player may do nothing before being disconnected. `0` never disconnects anyone. |
 | `HOW_STACK_GRAMS_PER_CELL` | `2000` | The most a stack of identical items may weigh, in grams, for each cell it takes up in a bag. |
 | `HOW_STACK_MAX` | `99` | The most items in one stack, however light they are. |
@@ -107,7 +108,7 @@ A real server can ignore these.
 
 ## For the native client
 
-The native client reads `HOW_DATA` too, for its single-player saves, `HOW_UPNP`, for its own server when it goes online, and `HOW_DIFFICULTIES`, for its own server's difficulties, as well as these. They have no effect on a server.
+The native client reads `HOW_DATA` too, for its single-player saves, `HOW_UPNP`, for its own server when it goes online, `HOW_DIFFICULTIES`, for its own server's difficulties, and `HOW_ALL_POIS_KNOWN`, for its own server's places, as well as these. They have no effect on a server.
 
 | Variable | Default | What it does |
 | -------- | ------- | ------------ |
