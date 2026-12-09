@@ -40,6 +40,7 @@ mod oasis;
 mod other_floors;
 mod outlined;
 mod picking;
+mod puddles;
 mod rack_bottles;
 mod rack_casks;
 mod rain;
@@ -174,6 +175,7 @@ impl Plugin for DungeonMapPlugin {
             .init_resource::<spell_fx::FxKit>()
             .init_resource::<spell_fx::FxQueue>()
             .add_plugins(MaterialPlugin::<rain::RainMaterial>::default())
+            .add_plugins(puddles::PuddlesPlugin)
             .add_plugins(MaterialPlugin::<SurfaceMaterial>::default())
             .add_systems(Startup, spawn_scene)
             .add_systems(
