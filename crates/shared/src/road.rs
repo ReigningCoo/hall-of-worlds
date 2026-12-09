@@ -16,6 +16,7 @@ use crate::poi::{CHUNK_SIZE, ChunkPos, PoiMap};
 use crate::world::WorldParams;
 
 // Split into files (`cargo xtask lint` keeps files small).
+mod clue;
 mod kind;
 mod network;
 mod route;
@@ -36,10 +37,11 @@ pub const MARGIN: i64 = CHUNK_SIZE;
 
 /// Bump whenever the roads made from a world change, so saved roads from
 /// before are worked out again.
-pub const ROAD_VERSION: u32 = 4;
+pub const ROAD_VERSION: u32 = 5;
 
-/// Which two towns a road joins, by their chunks, the smaller first, so each
-/// pair has one name however it was found.
+/// Which two pois a road joins (two towns, or a clue poi and its town), by
+/// their chunks, the smaller first, so each pair has one name however it was
+/// found.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct RoadLink {
     pub a: ChunkPos,
@@ -99,22 +101,27 @@ impl Roads {
     }
 
     /// Every pair of towns joined by a road that may pass through the area
-    /// `min..=max` (world grid points, in any planet-width frame), sorted, with
-    /// what each road will be.
+    /// `min..=max` (world grid points, in any planet-width frame), and every
+    /// clue poi's spur that may, sorted, with what each road will be.
     pub fn links_in_area(
         &self,
         pois: &PoiMap,
         min: (i64, i64),
         max: (i64, i64),
     ) -> Vec<(RoadLink, RoadKind)> {
-        network::links_in_area(pois, min, max)
+        let mut links = network::links_in_area(pois, min, max);
+        links.extend(clue::spurs_in_area(pois, min, max));
+        links.sort();
+        // A clue poi seen in two copies of the planet gives its spur twice.
+        links.dedup();
+        links
     }
 
-    /// The road between a link's two towns (from `links_in_area`), if they can
+    /// The road between a link's two pois (from `links_in_area`), if they can
     /// be joined over land: `None` with water between them.
     pub fn road(&self, pois: &PoiMap, link: RoadLink) -> Option<Road> {
         let (a, b) = (pois.in_chunk(link.a)?, pois.in_chunk(link.b)?);
-        let kind = RoadKind::between(a.kind, b.kind)?;
+        let kind = RoadKind::between(a.kind, b.kind).or(RoadKind::spur(a.kind, b.kind))?;
         // Town `b` as near `a` as it can be, round the planet either way.
         let width = pois.width();
         let mut east = (b.x - a.x).rem_euclid(width);

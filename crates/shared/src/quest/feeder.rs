@@ -31,7 +31,8 @@ pub fn feeds_into(world: &QuestWorld, town: &Poi) -> Vec<Poi> {
 }
 
 /// The towns joined to `town` by road, by chunk. A link counts whether or
-/// not water cuts its road (routing them all would be slow).
+/// not water cuts its road (routing them all would be slow); spurs to clue
+/// pois (castles, towers, pyramids) don't.
 pub(super) fn linked(world: &QuestWorld, town: &Poi) -> Vec<Poi> {
     let at = (town.x, town.y);
     (world.roads.links_in_area(world.pois, at, at).into_iter())
@@ -45,5 +46,6 @@ pub(super) fn linked(world: &QuestWorld, town: &Poi) -> Vec<Poi> {
             };
             world.pois.in_chunk(other)
         })
+        .filter(|other| other.kind.is_town())
         .collect()
 }

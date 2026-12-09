@@ -56,14 +56,14 @@ pub(super) fn joined(a: &Poi, b: &Poi, towns: &[Poi]) -> Option<RoadKind> {
     RoadKind::between(a.kind, b.kind)
 }
 
-/// Whether the box round two towns, `MARGIN` wider, meets the area.
-fn crosses(a: &Poi, b: &Poi, min: (i64, i64), max: (i64, i64)) -> bool {
+/// Whether the box round two pois, `MARGIN` wider, meets the area.
+pub(super) fn crosses(a: &Poi, b: &Poi, min: (i64, i64), max: (i64, i64)) -> bool {
     a.x.min(b.x) - MARGIN <= max.0
         && a.x.max(b.x) + MARGIN >= min.0
         && a.y.min(b.y) - MARGIN <= max.1
         && a.y.max(b.y) + MARGIN >= min.1
 }
 
-fn distance_squared(a: &Poi, b: &Poi) -> i64 {
+pub(super) fn distance_squared(a: &Poi, b: &Poi) -> i64 {
     (a.x - b.x).pow(2) + (a.y - b.y).pow(2)
 }
