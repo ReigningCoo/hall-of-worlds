@@ -297,3 +297,42 @@ fn rewards_are_given_on_handing_in_and_kept_for_want_of_room() {
     assert!(book(&test).is_done(InnQuest::Wild));
     assert_eq!(carried(&test, ItemKind::MortarAndPestle), 1);
 }
+
+/// The markers told by the latest `follow_tutorial`.
+fn markers_now(test: &mut TestClient) -> Vec<(Id, Marker)> {
+    super::follow_tutorial(std::slice::from_mut(&mut test.client), &mut test.world);
+    test.send(&[]);
+    test.client.inn.tutorial.markers.clone()
+}
+
+#[test]
+fn the_cook_and_barkeeps_are_marked_while_a_step_waits_on_them() {
+    let mut test = downstairs();
+    let ready = Marker::Ready(QuestKind::Normal);
+    let (cook, _) = folk(&test, Occupation::Cook).expect("a cook about");
+    let (barkeep, _) = folk(&test, Occupation::Barkeep).expect("a barkeep about");
+    at(&mut test, InnQuest::Cooking);
+    let markers = markers_now(&mut test);
+    assert!(markers.contains(&(cook, ready)));
+    assert!(!markers.iter().any(|(id, _)| *id == barkeep));
+    // Talked to: the cook's marker goes.
+    test.client
+        .inn
+        .tutorial
+        .saved
+        .book
+        .deed(&Deed::TalkedTo(Occupation::Cook));
+    assert!(!markers_now(&mut test).iter().any(|(id, _)| *id == cook));
+    // The ale: barkeeps to talk to, then to buy from, then none.
+    at(&mut test, InnQuest::Ale);
+    assert!(markers_now(&mut test).contains(&(barkeep, ready)));
+    test.client
+        .inn
+        .tutorial
+        .saved
+        .book
+        .deed(&Deed::TalkedTo(Occupation::Barkeep));
+    assert!(markers_now(&mut test).contains(&(barkeep, ready)));
+    test.client.inn.tutorial.saved.book.deed(&Deed::Bought);
+    assert!(!markers_now(&mut test).iter().any(|(id, _)| *id == barkeep));
+}

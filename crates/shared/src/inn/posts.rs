@@ -2,11 +2,11 @@
 //! the furniture like `seats`, so they follow the layout: the cooks'
 //! stations before the kitchen's hearths and worktables, its stores, the
 //! bar staff's places behind the counter and before the racks, where
-//! waiters fetch food (just inside the kitchen door) and drink (the bar's
+//! waiters fetch food (just inside the kitchen archway) and drink (the bar's
 //! end), and the free cells at each table's corners where they take orders.
 
 use super::seats::seats_and_tables;
-use super::spots::{BAR, BAR_FLAP, BAR_GAP, BREWING_DOOR, KITCHEN_DOOR, STORAGE};
+use super::spots::{BAR, BREWING_DOOR, KITCHEN_ARCH, STORAGE};
 use super::{GROUND, RoomKind, level, rooms};
 use crate::door::Side;
 use crate::dungeon::Level;
@@ -29,14 +29,13 @@ pub struct StaffPosts {
     pub worktables: Vec<Post>,
     /// Before the kitchen's sacks and crates.
     pub stores: Vec<Post>,
-    /// Behind the counter facing it, west to east, the flap's cell left
-    /// clear: the bar staff's places.
+    /// Behind the counter facing it, west to east: the bar staff's places.
     pub bar: Vec<Post>,
     /// Before the drink racks along the back wall, west to east.
     pub racks: Vec<Post>,
-    /// Just inside the kitchen door, facing in: where waiters fetch food.
+    /// Just inside the kitchen archway, facing in: where waiters fetch food.
     pub kitchen: Vec<Post>,
-    /// Before the counter's east end, past the stools: where waiters fetch
+    /// Before the counter's ends, past the stools: where waiters fetch
     /// drink.
     pub bar_end: Vec<Post>,
     /// Just inside the brewing room's door, facing on in: where the cleaners
@@ -110,11 +109,12 @@ fn cells_along(cells: &[(i64, i64)], middle: (i64, i64)) -> impl Iterator<Item =
     std::iter::once(middle).chain(cells.iter().copied().filter(move |&c| c != middle))
 }
 
-/// Behind the counter, facing it.
+/// Behind the counter, facing it (none behind the open ends).
 fn bar(floor: &Level) -> Vec<Post> {
+    // In the gap behind it.
     let y = BAR.y - 1;
-    (BAR_GAP.x..BAR_GAP.x + BAR_GAP.width)
-        .filter(|&x| x != BAR_FLAP.0 && free(floor, (x, y)))
+    (BAR.x..BAR.x + BAR.width)
+        .filter(|&x| free(floor, (x, y)))
         .map(|x| Post {
             at: (x, y),
             faces: (x, BAR.y),
@@ -142,10 +142,10 @@ fn racks(floor: &Level) -> Vec<Post> {
         .collect()
 }
 
-/// Just inside the kitchen door, west of it, facing on in.
+/// Just inside the kitchen archway, west of it, facing on in.
 fn kitchen_inside(floor: &Level) -> Vec<Post> {
-    let (x, y) = KITCHEN_DOOR;
-    [(x - 1, y), (x - 1, y - 1), (x - 1, y + 1), (x - 2, y)]
+    let (x, y) = (KITCHEN_ARCH.x, KITCHEN_ARCH.y);
+    [(x - 1, y), (x - 1, y + 1), (x - 1, y - 1), (x - 2, y)]
         .into_iter()
         .filter(|&at| free(floor, at))
         .map(|at| Post {
@@ -168,11 +168,12 @@ fn brewing_inside(floor: &Level) -> Vec<Post> {
         .collect()
 }
 
-/// Before the counter east of its flap, and the cell west of it, facing it.
+/// Before the counter's last two cells at the east end and its first at
+/// the west, past the stools, facing it.
 fn bar_end(floor: &Level) -> Vec<Post> {
     let y = BAR.y + 1;
     let end = BAR.x + BAR.width - 1;
-    [end - 1, end, BAR_FLAP.0 - 1]
+    [end - 1, end, BAR.x]
         .into_iter()
         .filter(|&x| free(floor, (x, y)))
         .map(|x| Post {

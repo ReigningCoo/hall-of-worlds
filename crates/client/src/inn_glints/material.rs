@@ -1,5 +1,5 @@
-//! The glints' material (`assets/shaders/mica.wesl`): unlit, blended over the
-//! floor, never writing depth. Its one uniform changes only when Reduce
+//! The glints' material (`assets/shaders/mica.wesl`): unlit, a faint golden
+//! tile blended over the floor, never writing depth. Its one uniform changes only when Reduce
 //! Motion does; the shader moves the glints by Bevy's own clock.
 
 use bevy::mesh::MeshVertexBufferLayoutRef;
@@ -13,21 +13,21 @@ use bevy::shader::ShaderRef;
 use crate::common::Preferences;
 use crate::dungeon_map::CELL_SIZE;
 
-/// How much of the Hall's way-in tile a faint pane of glass covers: barely
-/// there (blended in linear colour, so over the Hall's black even 0.03 showed
-/// as a grey square, and 0.006 still as a dark one). The inn's door has none.
-const GLASS: f32 = 0.002;
+/// How much the golden tile under the flecks covers, on the Hall's way-in
+/// tiles and the inn's way out alike: slight but there (owner, 2026-12-09:
+/// more visible, a subtle golden background).
+const GOLD: f32 = 0.16;
 
 /// Order matches `struct Mica` in the shader; a whole `vec4`, as WebGL 2
 /// wants uniforms in multiples of 16 bytes.
 #[derive(ShaderType, Clone, Copy, Debug, Default, PartialEq)]
 struct MicaParams {
     /// `x`: 1 with Reduce Motion (no flashes in time, only by the view's
-    /// angle), else 0; `y`: the glass's alpha; the rest unused.
+    /// angle), else 0; `y`: the golden tile's alpha; the rest unused.
     params: Vec4,
 }
 
-/// Flecks of mica, perhaps in a faint pane of glass.
+/// Flecks of mica on a faint golden tile.
 #[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
 pub(super) struct MicaMaterial {
     #[uniform(0)]
@@ -35,10 +35,10 @@ pub(super) struct MicaMaterial {
 }
 
 impl MicaMaterial {
-    fn new(glass: f32, still: bool) -> Self {
+    fn new(still: bool) -> Self {
         let mut material = Self {
             params: MicaParams {
-                params: Vec4::new(0.0, glass, 0.0, 0.0),
+                params: Vec4::new(0.0, GOLD, 0.0, 0.0),
             },
         };
         material.set_still(still);
@@ -93,16 +93,15 @@ impl Material for MicaMaterial {
     }
 }
 
-/// The one quad every glint lies on, and the two materials: the Hall's, with
-/// its glass, and the door's. Made the first time a glint is laid.
+/// The one quad every glint lies on, and the one material they share. Made
+/// the first time a glint is laid.
 #[derive(Resource, Default)]
 pub(super) struct MicaLooks(Option<Looks>);
 
 #[derive(Clone)]
 pub(super) struct Looks {
     pub(super) mesh: Handle<Mesh>,
-    pub(super) hall: Handle<MicaMaterial>,
-    pub(super) door: Handle<MicaMaterial>,
+    pub(super) material: Handle<MicaMaterial>,
 }
 
 impl MicaLooks {
@@ -115,8 +114,7 @@ impl MicaLooks {
         self.0
             .get_or_insert_with(|| Looks {
                 mesh: meshes.add(Rectangle::new(CELL_SIZE, CELL_SIZE)),
-                hall: materials.add(MicaMaterial::new(GLASS, still)),
-                door: materials.add(MicaMaterial::new(0.0, still)),
+                material: materials.add(MicaMaterial::new(still)),
             })
             .clone()
     }
@@ -136,11 +134,10 @@ pub(super) fn follow_motion(
         return;
     };
     let still = preferences.graphics.reduce_motion;
-    for handle in [&looks.hall, &looks.door] {
-        if materials.get(handle).is_some_and(|m| m.still() != still)
-            && let Some(mut material) = materials.get_mut(handle)
-        {
-            material.set_still(still);
-        }
+    let handle = &looks.material;
+    if materials.get(handle).is_some_and(|m| m.still() != still)
+        && let Some(mut material) = materials.get_mut(handle)
+    {
+        material.set_still(still);
     }
 }

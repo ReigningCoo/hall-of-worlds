@@ -18,6 +18,9 @@ const ROOMS_WALL_X: i64 = 7;
 /// front of them that is the main room's.
 const BOOTHS_X: (i64, i64) = (34, 39);
 const BOOTHS_FRONT_X: i64 = 33;
+/// The main room's east edge (its storage row's; the bar stops short of
+/// it).
+const MAIN_EAST_X: i64 = STORAGE.x + STORAGE.width - 1;
 
 /// The ground floor.
 pub(super) fn build() -> Built {
@@ -36,14 +39,9 @@ pub(super) fn build() -> Built {
 fn main_room(built: &mut Built) {
     let (front_y, south_y) = (FOYER.y - 1, FOYER.y + FOYER.height - 1);
     let mut rects = vec![
-        span(STORAGE.x, STORAGE.y, BAR.x + BAR.width - 1, front_y - 1),
+        span(STORAGE.x, STORAGE.y, MAIN_EAST_X, front_y - 1),
         span(STORAGE.x, front_y, FOYER.x - 2, south_y),
-        span(
-            FOYER.x + FOYER.width + 1,
-            front_y,
-            BAR.x + BAR.width - 1,
-            south_y,
-        ),
+        span(FOYER.x + FOYER.width + 1, front_y, MAIN_EAST_X, south_y),
     ];
     rects.extend((0..ROW_COUNT).map(|n| {
         let y = ROW_FIRST_Y + n * ROW_PITCH;
@@ -69,18 +67,19 @@ fn rows(built: &mut Built) {
 }
 
 /// Behind the back wall: the kitchen round the treasury (and down beside
-/// the bar's back to its door), the treasury, and the ageing and brewing
-/// rooms (the brewing room also down beside the bar's back).
+/// the bar's back to its archway, carved as its floor like the foyer's),
+/// the treasury, and the ageing and brewing rooms (the brewing room also
+/// down beside the bar's back).
 fn back_rooms(built: &mut Built) {
     let back_y = STORAGE.y - 1;
     let (west, east) = (TREASURY.x - 1, TREASURY.x + TREASURY.width);
     let kitchen = vec![
-        span(1, 1, KITCHEN_DOOR.0 - 1, BAR.y - 1),
+        span(1, 1, KITCHEN_ARCH.x - 1, BAR.y - 1),
+        KITCHEN_ARCH,
         span(west, TREASURY_DOOR.1 + 1, MIDDLE_X - 1, back_y - 1),
         span(east + 1, 1, MIDDLE_X - 1, TREASURY_DOOR.1),
     ];
     built.room(RoomKind::Kitchen, kitchen);
-    built.door(KITCHEN_DOOR, None, false);
     let treasury = built.room(RoomKind::Treasury, vec![TREASURY]);
     built.door(TREASURY_DOOR, Some(treasury), true);
     for at in TREASURY_WINDOWS {
