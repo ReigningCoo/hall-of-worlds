@@ -1,6 +1,7 @@
 //! What moves on a level cost the player, as the server prices them: the
 //! smooth ground's slopes, wading, terrain, jumps and squeezes
-//! (`shared::movement::LevelWay`), a sneaking pace while sneaking, and
+//! (`shared::movement::LevelWay`), a sneaking pace while sneaking or
+//! searching, and
 //! dearer while Defend recharges with a shield held.
 
 use bevy::math::DVec2;
@@ -26,6 +27,7 @@ pub(super) struct LevelCosts<'a> {
     /// The level's ground, as drawn (`common::DrawnGround`).
     pub relief: Option<&'a Relief>,
     pub gait: Gait,
+    /// Sneaking or searching: no quicker than a sneaking pace.
     pub sneaking: bool,
     /// The player's speed, which a sneaking pace is worked out from.
     pub speed: u32,
@@ -50,7 +52,7 @@ impl LevelCosts<'_> {
     }
 
     /// The energy a move takes before squeezing: no quicker than a sneaking
-    /// pace while sneaking, dearer while Defend recharges with a shield.
+    /// pace while sneaking or searching, dearer while Defend recharges with a shield.
     fn time(&self, from: Spot, to: Spot, jumped: bool) -> u32 {
         let cost = level_move_energy(self.way(to).cost(from, to, jumped));
         let cost = if self.sneaking {

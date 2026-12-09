@@ -39,6 +39,15 @@ pub(in crate::sites) fn door_looks(
     Some(look)
 }
 
+/// Whether the player knows of the door at `(x, y)` of their visit's level:
+/// remembered, or seen through with truesight.
+pub(in crate::sites) fn door_known(client: &Client, visit: &Visit, (x, y): (i64, i64)) -> bool {
+    let kept = (visit.kept_at(x), y);
+    client.truesight
+        || remembered_doors(client, visit.id, visit.index)
+            .is_some_and(|doors| doors.contains_key(&kept))
+}
+
 /// The doors a character remembers on a level.
 fn remembered_doors(client: &Client, id: SiteId, index: u32) -> Option<&RememberedDoors> {
     client.character.doors.get(&id)?.get(&index)

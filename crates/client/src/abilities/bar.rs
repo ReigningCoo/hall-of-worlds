@@ -15,14 +15,14 @@ use shared::sheet::Sheet;
 use super::drag::Aim;
 use super::item_look::{can_drink, potion_words, thing_look};
 use super::manual::Manual;
-use super::marks::Marks;
+use super::marks::{Marks, Toggles};
 use super::own_bar::OwnBar;
 use super::page::usable;
 use super::peace::Peace;
 use super::spells::can_cast;
 use crate::character::CharacterSheet;
 use crate::common::{
-    Action, OpenPanels, OwnVitals, Preferences, ServerTick, Sneaking, VitalsCircle, interface_area,
+    Action, OpenPanels, OwnVitals, Preferences, ServerTick, VitalsCircle, interface_area,
 };
 use crate::common::{BenchHere, Wording};
 use crate::dom::{AbilityMarks, AbilitySlotShown, AbilityThing};
@@ -125,7 +125,7 @@ pub(super) fn show_bar(
         Res<Peace>,
     ),
     preferences: Res<Preferences>,
-    (aim, manual, sneaking, panels): (Res<Aim>, Res<Manual>, Res<Sneaking>, Res<OpenPanels>),
+    (aim, manual, toggles, panels): (Res<Aim>, Res<Manual>, Toggles, Res<OpenPanels>),
     (vitals, time, clock): (Res<OwnVitals>, Res<Time>, Res<ServerTick>),
     (assets, wording): (Res<AssetServer>, Res<Wording>),
     mut slots: Query<(&SlotNode, &mut AbilitySlotShown)>,
@@ -158,7 +158,7 @@ pub(super) fn show_bar(
                 )
             })
             .collect(),
-        marks: Marks::now(&bar.0, &manual, *sneaking, &panels),
+        marks: Marks::now(&bar.0, &manual, (*toggles.0, *toggles.1), &panels),
         counts: bar
             .0
             .slots

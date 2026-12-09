@@ -23,11 +23,18 @@ pub fn can_enter_from(poi: &Poi, at: (i64, i64), width: i64) -> bool {
 
 /// Whether `(x, y)` on the world map is within `distance` points of `poi`'s
 /// middle: a straight line, the near way round a planet `width` points round.
-pub fn within(poi: &Poi, (x, y): (i64, i64), distance: i64, width: i64) -> bool {
+pub fn within(poi: &Poi, at: (i64, i64), distance: i64, width: i64) -> bool {
+    within_squared(poi, at, distance * distance, width)
+}
+
+/// Whether `(x, y)` is within the distance whose square is `squared` of
+/// `poi`'s middle, as `within` (Search's reach, `search::SEARCH_REACH_SQUARED`,
+/// is no whole number of points).
+pub fn within_squared(poi: &Poi, (x, y): (i64, i64), squared: i64, width: i64) -> bool {
     let dx = (poi.x - x).rem_euclid(width);
     let dx = dx.min(width - dx);
     let dy = poi.y - y;
-    dx * dx + dy * dy <= distance * distance
+    dx * dx + dy * dy <= squared
 }
 
 #[cfg(test)]

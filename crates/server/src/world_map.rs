@@ -8,7 +8,7 @@ use std::collections::btree_map::Entry;
 
 use bevy::prelude::*;
 use shared::movement::{Step, step_on_world_map_by};
-use shared::poi::{ChunkPos, FIND_DISTANCE, Poi};
+use shared::poi::{ChunkPos, Poi};
 use shared::protocol::{ServerMessage, WORLD_MAP_PRELOAD, WORLD_MAP_SIGHT};
 
 use crate::connections::Client;
@@ -21,7 +21,8 @@ pub(crate) use place_names::{learn_place, learn_place_name, send_chunk};
 /// The player takes a step on the world map, unless it leads into water (but
 /// a good swimmer may swim the sea near the coast) (a
 /// refused step is left for `Position` to put right), finding any hidden poi
-/// near enough (`poi::FIND_DISTANCE`). `false` if the client has gone.
+/// near enough (`poi::FIND_DISTANCE`, further while searching:
+/// `search::find_reach_squared`). `false` if the client has gone.
 pub(crate) fn stepped(client: &mut Client, world: &ServerWorld, step: Step) -> bool {
     let conditions = world.conditions();
     // With someone escorted, at the slower's pace (owner).
@@ -36,7 +37,8 @@ pub(crate) fn stepped(client: &mut Client, world: &ServerWorld, step: Step) -> b
     };
     client.character.world_position = to;
     client.unsaved = true;
-    sites::found_on_map(client, world, FIND_DISTANCE) && look_around(client, world)
+    let reach = shared::search::find_reach_squared(client.searching());
+    sites::found_on_map(client, world, reach) && look_around(client, world)
 }
 
 /// Developer tools: puts the player at `(x, y)` on the world map.

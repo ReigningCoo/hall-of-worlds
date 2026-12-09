@@ -11,8 +11,11 @@ use super::ferment::Fermenting;
 use super::manual::Manual;
 use super::press_juice::JuiceChooser;
 use super::press_oil::PressChooser;
-use crate::common::{OpenPanels, Sneaking};
+use crate::common::{OpenPanels, Searching, Sneaking};
 use crate::dom::AbilityMarks;
+
+/// The toggles' states as systems ask for them: Sneak's and Search's.
+pub(super) type Toggles<'w> = (Res<'w, Sneaking>, Res<'w, Searching>);
 
 /// The abilities in each state now, compared to know when to draw again.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -23,12 +26,12 @@ pub(super) struct Marks {
 }
 
 impl Marks {
-    /// The states now, from the bar, what was chosen by hand, Sneak and the
-    /// panels open.
+    /// The states now, from the bar, what was chosen by hand, the toggles
+    /// (Sneak and Search) and the panels open.
     pub(super) fn now(
         bar: &ActionBar,
         manual: &Manual,
-        sneaking: Sneaking,
+        toggles: (Sneaking, Searching),
         panels: &OpenPanels,
     ) -> Self {
         let auto = (bar.slots.iter().flatten())
@@ -37,7 +40,7 @@ impl Marks {
             .collect();
         let on = Ability::ALL
             .into_iter()
-            .filter(|&ability| is_on(ability, sneaking, panels))
+            .filter(|&ability| is_on(ability, toggles, panels))
             .collect();
         Self {
             auto,
@@ -59,10 +62,19 @@ impl Marks {
     }
 }
 
-/// Whether an ability shows as on: a toggle that is (Sneak, the only one so
-/// far), or one whose panel is open.
-fn is_on(ability: Ability, sneaking: Sneaking, panels: &OpenPanels) -> bool {
-    (ability.is_toggle() && sneaking.0) || panels.is_open(ability)
+/// Whether an ability shows as on: a toggle that is (Sneak or Search), or one
+/// whose panel is open.
+fn is_on(
+    ability: Ability,
+    (sneaking, searching): (Sneaking, Searching),
+    panels: &OpenPanels,
+) -> bool {
+    let toggled = match ability {
+        Ability::Sneak => sneaking.0,
+        Ability::Search => searching.0,
+        _ => false,
+    };
+    toggled || panels.is_open(ability)
 }
 
 /// Says whether this module's own panels (Press Oil's, Press Juice's,

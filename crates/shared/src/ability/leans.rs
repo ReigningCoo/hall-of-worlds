@@ -40,6 +40,8 @@ impl Ability {
             // Collect Water and Ferment as their skills, Water and Fermenting.
             // Cook as its skill, Cooking.
             Self::NightVision | Self::CollectWater | Self::Ferment | Self::Cook => &[Perception],
+            // Looking about, as Observation.
+            Self::Search => &[Perception],
             // Quick hands.
             Self::Sneak | Self::DrawWeapon => &[Agility],
             // As the ranged skills.

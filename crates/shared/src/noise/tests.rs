@@ -91,6 +91,23 @@ fn sneaking_and_the_skill_quieten_footsteps_and_armour_adds() {
 }
 
 #[test]
+fn searching_footsteps_are_a_quarter_louder_never_quiet() {
+    let walking = Footsteps::default().loudness();
+    let searching = Footsteps {
+        searching: true,
+        skill: crate::movement::FULL,
+        ..Footsteps::default()
+    };
+    assert_eq!(searching.loudness(), walking * 5 / 4);
+    let plate = Footsteps {
+        searching: true,
+        armour_grams: 25_000,
+        ..Footsteps::default()
+    };
+    assert_eq!(plate.loudness(), walking * 2 * 5 / 4);
+}
+
+#[test]
 fn the_roll_is_the_same_on_both_sides_and_varies() {
     let level = room();
     let steps = Noise::footsteps(at(0), Footsteps::default());

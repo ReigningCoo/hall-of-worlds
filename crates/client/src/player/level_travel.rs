@@ -26,7 +26,7 @@ use super::{
 use crate::character::CharacterSheet;
 use crate::common::{
     CurrentDungeon, DrawnGround, GameView, GodMode, MapPosition, PlayerGait, PlayerMoveCost,
-    PlayerSize, PlayerSpeed, SmoothPosition, Sneaking, SpotPosition, WildCellHeights,
+    PlayerSize, PlayerSpeed, Searching, SmoothPosition, Sneaking, SpotPosition, WildCellHeights,
 };
 
 /// How far ahead of the energy it has the player may walk, in seconds: moves
@@ -44,12 +44,8 @@ pub(super) fn travel_on_level(
     (mut requests, mut walking): (MessageReader<TravelTo>, MessageReader<Walking>),
     mut arrived: MessageWriter<Arrived>,
     (mut moved, mut asks): (MessageWriter<Moved>, MessageWriter<AskDoor>),
-    (speed_now, gait, sneaking, move_cost): (
-        Res<PlayerSpeed>,
-        Res<PlayerGait>,
-        Res<Sneaking>,
-        Res<PlayerMoveCost>,
-    ),
+    (speed_now, gait, move_cost): (Res<PlayerSpeed>, Res<PlayerGait>, Res<PlayerMoveCost>),
+    (sneaking, searching): (Res<Sneaking>, Res<Searching>),
     (heights, drawn): (Res<WildCellHeights>, Res<DrawnGround>),
     mut energy: ResMut<PlayerEnergy>,
     (god, size): (Res<GodMode>, Res<PlayerSize>),
@@ -129,7 +125,7 @@ pub(super) fn travel_on_level(
         heights: &heights,
         relief: drawn.relief.as_ref(),
         gait: gait.0,
-        sneaking: sneaking.0,
+        sneaking: sneaking.0 || searching.0,
         speed: speed_now.0,
         move_cost: move_cost.0,
         size: size.0,

@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 use shared::energy::ACTION_TICKS_PER_SECOND;
-use shared::movement::{step_on_world_map_by, world_step_time};
+use shared::movement::{searching_step_time, step_on_world_map_by, world_step_time};
 use shared::protocol::DoorAsk;
 
 use super::doors::AskDoor;
@@ -17,7 +17,7 @@ use super::{
 use crate::common::{
     CancelledEnergy, CurrentDungeon, CurrentWorld, DrawnGround, EscortGait, GameClock, GameView,
     GodMode, MapPosition, NearRivers, PlayerGait, PlayerMoveCost, PlayerSize, PlayerSpeed,
-    Sneaking, SpentEnergy, SpotPosition, WildCellHeights,
+    Searching, Sneaking, SpentEnergy, SpotPosition, WildCellHeights,
 };
 use shared::clearance::crowd_per_mille;
 use shared::spot::Spot;
@@ -39,7 +39,12 @@ pub(super) fn take_steps(
     clock: Res<GameClock>,
     time: Res<Time>,
     (speed, move_cost): (Res<PlayerSpeed>, Res<PlayerMoveCost>),
-    (gait, escort, sneaking): (Res<PlayerGait>, Res<EscortGait>, Res<Sneaking>),
+    (gait, escort, sneaking, searching): (
+        Res<PlayerGait>,
+        Res<EscortGait>,
+        Res<Sneaking>,
+        Res<Searching>,
+    ),
     (heights, rivers, drawn): (Res<WildCellHeights>, Res<NearRivers>, Res<DrawnGround>),
     mut energy: ResMut<PlayerEnergy>,
     (mut stepped, mut moved, mut asks): (
@@ -87,7 +92,7 @@ pub(super) fn take_steps(
                 heights: &heights,
                 relief: drawn.relief.as_ref(),
                 gait: gait.0,
-                sneaking: sneaking.0,
+                sneaking: sneaking.0 || searching.0,
                 speed: speed.0,
                 move_cost: move_cost.0,
                 size: size.0,
@@ -159,7 +164,8 @@ pub(super) fn take_steps(
             let road = world.roads.steps().kind_of(from, (x, y));
             let on_river = rivers.points.contains((x, y));
             let footing = world.ground.footing((x, y), conditions, road, on_river);
-            world_step_time(from, (x, y), ends, footing, gait.on_world_map(&escort))
+            let time = world_step_time(from, (x, y), ends, footing, gait.on_world_map(&escort));
+            searching_step_time(time, searching.0)
         });
         energy.energy.spend(tick, speed.0, cost);
         *position = MapPosition { x, y };

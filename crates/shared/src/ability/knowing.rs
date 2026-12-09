@@ -6,15 +6,16 @@ use crate::item::Inventory;
 use crate::sheet::Sheet;
 
 /// What every creature knows, whatever its kind.
-const EVERYONE_KNOWS: [Ability; 4] = [
+const EVERYONE_KNOWS: [Ability; 5] = [
     Ability::Attack,
     Ability::Defend,
     Ability::Magic,
     Ability::Sneak,
+    Ability::Search,
 ];
 
 /// The abilities a creature in a body of kind `kind` knows by that body alone,
-/// in `Ability::ALL`'s order: Attack, Defend, Magic, Sneak, and its kind's own.
+/// in `Ability::ALL`'s order: Attack, Defend, Magic, Sneak, Search, and its kind's own.
 /// Shapeshifted, the form's.
 pub fn known_by_kind(kind: CreatureKind) -> Vec<Ability> {
     Ability::ALL

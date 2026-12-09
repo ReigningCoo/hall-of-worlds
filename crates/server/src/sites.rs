@@ -60,8 +60,8 @@ pub(super) use dev_area::generate_area;
 pub(crate) use dev_furniture::{FurnitureChange, place_decor, place_furniture, share_furniture};
 pub(crate) use dev_place::{dev_wilderness, land_near};
 pub(crate) use doors::{
-    DoorChange, Standing, door_act, door_to_kick, find_secret_doors, kick_door, mob_opened,
-    share_doors,
+    DoorChange, Standing, door_act, door_to_kick, find_secret_doors, kick_door, learn_secret_doors,
+    mob_opened, share_doors, unfound_secret_doors,
 };
 use doors::{DoorSite, VisitDoors, door_looks, ensure_locks, remember_doors, set_doors};
 use enter::enter_site;

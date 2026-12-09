@@ -66,7 +66,7 @@ pub(super) fn show_eye(
         }
         return;
     };
-    let steps = Footsteps::of(true, &sheet.0.skills, &carried.0.worn);
+    let steps = Footsteps::of(true, false, &sheet.0.skills, &carried.0.worn);
     let mobs = (others.iter())
         .filter(|(other, _)| !other.player)
         .map(|(other, spot)| (other.kind, spot.0));

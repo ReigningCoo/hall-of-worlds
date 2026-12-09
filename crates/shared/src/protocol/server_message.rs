@@ -294,4 +294,7 @@ pub enum ServerMessage {
     InnMess(Vec<crate::inn::MessMark>),
     /// The player's shield being set on the ground or taken up (`ShieldNews`).
     Shield(super::ShieldNews),
+    /// Whether the player is searching now (`Ability::Search`, a toggle, hidden pois plan PR 3):
+    /// after a change, `false` on joining.
+    Searching(bool),
 }

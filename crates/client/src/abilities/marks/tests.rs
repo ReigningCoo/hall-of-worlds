@@ -4,7 +4,7 @@ use shared::ability::{Ability, ActionBar, BarSlot, BarThing};
 
 use super::Marks;
 use crate::abilities::manual::Manual;
-use crate::common::{OpenPanels, Sneaking};
+use crate::common::{OpenPanels, Searching, Sneaking};
 use crate::dom::AbilityMarks;
 
 #[test]
@@ -24,7 +24,7 @@ fn the_bar_and_the_page_share_how_each_ability_is_used() {
         })
         .unwrap();
     let panels = world.resource::<OpenPanels>();
-    let marks = Marks::now(&bar, &manual, Sneaking(true), panels);
+    let marks = Marks::now(&bar, &manual, (Sneaking(true), Searching(false)), panels);
     assert_eq!(
         marks.of(Ability::Attack),
         AbilityMarks {
@@ -35,10 +35,26 @@ fn the_bar_and_the_page_share_how_each_ability_is_used() {
     assert!(marks.of(BarThing::heal()).queued);
     // A toggle that is on, and a panel open.
     assert!(marks.of(Ability::Sneak).on);
+    assert!(!marks.of(Ability::Search).on);
     assert!(marks.of(Ability::Alchemy).on);
     assert_eq!(marks.of(Ability::Cook), AbilityMarks::default());
 
-    let marks = Marks::now(&bar, &manual, Sneaking(false), &OpenPanels::default());
+    let marks = Marks::now(
+        &bar,
+        &manual,
+        (Sneaking(false), Searching(false)),
+        &OpenPanels::default(),
+    );
     assert!(!marks.of(Ability::Sneak).on);
     assert!(!marks.of(Ability::Alchemy).on);
+
+    // Search on its own.
+    let marks = Marks::now(
+        &bar,
+        &manual,
+        (Sneaking(false), Searching(true)),
+        &OpenPanels::default(),
+    );
+    assert!(marks.of(Ability::Search).on);
+    assert!(!marks.of(Ability::Sneak).on);
 }
