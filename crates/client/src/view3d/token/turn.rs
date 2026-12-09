@@ -13,8 +13,9 @@ use crate::view3d::ViewCamera;
 use crate::view3d::place::ViewRoll;
 
 /// How fast a model turns towards its heading, at most: radians a second
-/// (about two turns a second, so a quick turn still reads as a turn).
-const TURN_SPEED: f32 = 4.0 * PI;
+/// (about two turns a second, so a quick turn still reads as a turn). The
+/// player waits this long to turn before travelling on the world map.
+pub const TURN_SPEED: f32 = 4.0 * PI;
 
 /// The models' anchors' rotation about the vertical: towards their owner's
 /// heading, from where it was shown last frame.

@@ -25,8 +25,8 @@ const HELD_PER_SECOND: f32 = (TURN / 2) as f32;
 /// How often a turn in place is told at most, in seconds.
 const TELL_EVERY: f32 = 0.1;
 
-/// Moving less than this in a frame, in cells, doesn't turn them (a
-/// correction, say); more than `TOO_FAR` is a jump to somewhere else.
+/// Moving less than this in a frame on a level, in cells, doesn't turn them
+/// (a correction, say); more than `TOO_FAR` is a jump to somewhere else.
 const MOVED: f64 = 0.004;
 const TOO_FAR: f64 = 2.0;
 
@@ -132,14 +132,18 @@ pub(super) fn face_ability_targets(
     }
 }
 
-/// Moving turns them the way they go, on either map.
+/// Moving turns them the way they go, on a level or in the Hall. On the
+/// world map `travel` faces each step's way itself, as a frame there can
+/// cover several points.
 pub(super) fn face_where_moving(
+    view: Res<State<GameView>>,
     player: Single<(&mut Facing, &SmoothPosition), With<Player>>,
     mut was: Local<Option<(f64, f64)>>,
 ) {
     let (mut facing, smooth) = player.into_inner();
     let now = (smooth.x, smooth.y);
-    let Some(before) = was.replace(now) else {
+    let before = was.replace(now);
+    let Some(before) = before.filter(|_| *view.get() == GameView::Dungeon) else {
         return;
     };
     let (dx, dy) = (now.0 - before.0, now.1 - before.1);

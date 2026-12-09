@@ -8,17 +8,20 @@ use shared::movement::{Step, WorldGround, step_cost, step_on_world_map_by, world
 use shared::pathfinding::find_world_path;
 
 use super::route_help::{nearest_cell, towards};
+use super::travel_turn::{first_step, step_heading, turn_wait};
 use super::{Arrived, Player, PlayerEnergy, Stepped, TRAVEL_SPEED, Travel, TravelTo, action_tick};
 use crate::common::{
-    CurrentWorld, EscortGait, GameClock, GameView, MapPosition, NearRivers, PlayerGait,
-    PlayerSpeed, SmoothPosition,
+    CurrentWorld, EscortGait, Facing, GameClock, GameView, MapPosition, NearRivers, PlayerGait,
+    PlayerSpeed, Preferences, SmoothPosition,
 };
 
 /// Moves along the route found when the journey was asked for, always ending
 /// exactly on its last point, announcing each step: at constant speed, except
 /// that slopes are slower, by what they cost, and roads and Running quicker.
 /// Any other change to `MapPosition` (a step, the server) cancels travel and
-/// jumps there. A step is taken on leaving a point. World map only.
+/// jumps there. A step is taken on leaving a point. The player faces each
+/// step's way, and waits to turn to the first before setting off
+/// (`travel_turn`). World map only.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn travel(
     time: Res<Time>,
@@ -31,10 +34,18 @@ pub(super) fn travel(
     speed_now: Res<PlayerSpeed>,
     (gait, escort): (Res<PlayerGait>, Res<EscortGait>),
     rivers: Res<NearRivers>,
-    mut energy: ResMut<PlayerEnergy>,
-    player: Single<(&mut MapPosition, &mut SmoothPosition, &mut Travel), With<Player>>,
+    (mut energy, preferences): (ResMut<PlayerEnergy>, Res<Preferences>),
+    player: Single<
+        (
+            &mut MapPosition,
+            &mut SmoothPosition,
+            &mut Travel,
+            &mut Facing,
+        ),
+        With<Player>,
+    >,
 ) {
-    let (mut tile, mut smooth, mut travel) = player.into_inner();
+    let (mut tile, mut smooth, mut travel, mut facing) = player.into_inner();
     // With someone escorted, at the slower's pace.
     let world_gait = gait.on_world_map(&escort);
     // Levels and the Hall are `travel_on_level`'s.
@@ -51,8 +62,16 @@ pub(super) fn travel(
     let (ground, roads) = (&world.ground, world.roads.steps());
 
     if *tile != travel.last {
+        // A step by key or the server's word: a single one faces its way.
+        let (was, now) = ((travel.last.x, travel.last.y), (tile.x, tile.y));
+        if (now.0 - was.0).abs().max((now.1 - was.1).abs()) == 1
+            && let Some(heading) = step_heading(was, now)
+        {
+            facing.set_if_neq(Facing(heading));
+        }
         travel.route.clear();
         travel.jump = None;
+        travel.turning = 0.0;
         travel.last = *tile;
         *smooth = SmoothPosition {
             x: tile.x as f64,
@@ -71,14 +90,23 @@ pub(super) fn travel(
             // Nowhere to go: back to the middle of this cell.
             travel.route.push_back(from);
         }
+        // Face the first step, and set off once turned to it.
+        if let Some(heading) = first_step(&travel.route, from).and_then(|to| step_heading(from, to))
+        {
+            let reduce_motion = preferences.graphics.reduce_motion;
+            travel.turning = turn_wait(facing.0, heading, reduce_motion);
+            facing.set_if_neq(Facing(heading));
+        }
     }
 
     let from = DVec2::new(smooth.x, smooth.y);
     let speed = TRAVEL_SPEED;
     let tick = action_tick(&time);
-    let stopped = energy.stopped_for.min(time.delta_secs_f64());
+    let turning = travel.turning.min(time.delta_secs_f64());
+    travel.turning -= turning;
+    let stopped = energy.stopped_for.min(time.delta_secs_f64() - turning);
     energy.stopped_for -= stopped;
-    let moving = time.delta_secs_f64() - stopped;
+    let moving = time.delta_secs_f64() - turning - stopped;
     let distance = speed * moving * speed_now.0 as f64 / NORMAL_SPEED as f64;
 
     if let Some(landing) = travel.jump {
@@ -161,6 +189,10 @@ pub(super) fn travel(
             }
         }
         *smooth = SmoothPosition { x: now.x, y: now.y };
+        // Facing the step under way, once past the middle of the last.
+        if let Some(heading) = first_step(&travel.route, at).and_then(|to| step_heading(at, to)) {
+            facing.set_if_neq(Facing(heading));
+        }
         let reached = MapPosition { x: at.0, y: at.1 };
         tile.set_if_neq(reached);
         travel.last = reached;

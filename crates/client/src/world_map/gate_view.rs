@@ -1,18 +1,21 @@
 //! How a World Gate's token stands on the world map: turned to face the
 //! camera whichever way the view is turned, with a white light at its apex
-//! that makes it stand out at night.
+//! that makes it stand out at night, its glow as wide as a town's.
 
 use bevy::prelude::*;
 
+use shared::poi::PoiKind;
+
+use super::poi_model::BASE_RADIUS;
+use super::town_light;
 use crate::view3d::{OrbitCamera, ViewCamera};
 
-/// How far a gate's light reaches, in grid points: about a chunk
-/// (`shared::poi::CHUNK_SIZE`).
-const LIGHT_RANGE: f32 = 64.0;
-
-/// How bright a gate's light is. Tuned against the night's ambient fill, so the
-/// ground round a gate glows at night; the sun drowns it out by day.
-const LIGHT_LUMENS: f32 = 100_000_000.0;
+/// How far a gate's glow reaches on the ground: as far as a town's (owner,
+/// 2026-12-09), in grid points.
+fn light_reach() -> f32 {
+    let town = town_light::reach_by_base(PoiKind::Town).expect("towns have a light");
+    BASE_RADIUS * town
+}
 
 /// On the part of a gate's token (its base, model, outline, water and light)
 /// that turns to face the camera.
@@ -23,13 +26,14 @@ pub(super) struct GateTurn;
 /// the light `apex` above the view's centre, and returns it for the rest to
 /// be put on.
 pub(super) fn spawn_turn(commands: &mut Commands, view: Entity, apex: f32) -> Entity {
+    let (intensity, range) = town_light::glow(light_reach(), apex);
     let turn = commands
         .spawn((GateTurn, Transform::default(), Visibility::Inherited))
         .with_child((
             PointLight {
                 color: Color::WHITE,
-                intensity: LIGHT_LUMENS,
-                range: LIGHT_RANGE,
+                intensity,
+                range,
                 shadow_maps_enabled: false,
                 ..default()
             },

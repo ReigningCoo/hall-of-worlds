@@ -38,7 +38,7 @@ pub use pick::{ClickedToken, HoveredToken, find_token_under_cursor};
 pub(super) use pose_debug_api::add as add_pose_debug_api;
 pub use sync::{resize_tokens, sync_icons, sync_tokens};
 pub use tilt::BaseTilt;
-pub use turn::turn_models;
+pub use turn::{TURN_SPEED, turn_models};
 pub use xray::{XRAY_WHITE, XrayMaterial};
 
 /// Token width in grid units: the diameter of the circle every shape fits in.
