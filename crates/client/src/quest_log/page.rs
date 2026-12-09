@@ -1,6 +1,6 @@
-//! Writing out the log's list for the planet shown: each group's heading and
-//! quests (its giver's marker, then its name), then a line for each giver of
-//! dailies; The Way Inn's section first, on any planet (`inn`); and the quest
+//! Writing out the log's list for the planet shown and the tab chosen: its
+//! quests (its giver's marker, then its name), newest first, and on the
+//! Completed tab a line for each giver of dailies; The Way Inn's section first, on any planet (`inn`); and the quest
 //! chosen in full beside it (`detail`).
 
 use bevy::prelude::*;
@@ -8,7 +8,7 @@ use shared::lang::{Args, Lang};
 use shared::protocol::{AnyQuest, DailyDone, LogEntry};
 
 use super::detail::show_detail;
-use super::entries::grouped;
+use super::entries::{Group, grouped};
 use super::inn::inn_rows;
 use super::inn::show_inn_detail;
 use super::state::LogPanel;
@@ -48,31 +48,45 @@ pub(super) fn show_page(
     on_world_map: bool,
     dom: &mut Dom,
 ) {
+    dom.set(&id("tabs"), "value", &plain(lang, panel.tab.tab()));
     dom.empty(&id("list"));
     panel.rows.clear();
+    let tab = panel.tab;
     let mut headings = 0;
     let mut rows = Vec::new();
     // The Way Inn's quests are the same from every planet: first, always.
-    inn_rows(inn, panel.chosen, lang, dom, (&mut headings, &mut rows));
+    inn_rows(
+        inn,
+        (tab, panel.chosen),
+        lang,
+        dom,
+        (&mut headings, &mut rows),
+    );
     let told = shown(panel, book);
     let mut lines = 0;
     if let Some((entries, dailies)) = &told {
-        for (group, quests) in grouped(entries.iter().copied()) {
-            heading(&mut headings, plain(lang, group.heading()), dom);
-            for entry in quests {
-                let at = rows.len();
-                let look = MarkLook::of_state(entry.kind, entry.state);
-                // `mark-yellow` and so on, each its own template.
-                let template = look.class().replace("mark-", "row_");
-                dom.copy_template(&id(&template), &id("list"), at);
-                dom.set_text(&id_at("mark", at), format!(" {} ", look.glyph()));
-                dom.set_text(&id_at("quest", at), or_partly(entry.story.title(lang)));
-                let quest = AnyQuest::Town(entry.id);
-                dom.set_flag(&id_at("quest", at), "selected", panel.chosen == Some(quest));
-                rows.push(quest);
-            }
+        let quests = (grouped(entries.iter().copied()).into_iter())
+            .find(|(group, _)| *group == tab)
+            .map(|(_, quests)| quests)
+            .unwrap_or_default();
+        // Apart from The Way Inn's, if that shows.
+        if headings > 0 && !quests.is_empty() {
+            heading(&mut headings, plain(lang, "log-towns"), dom);
         }
-        if !dailies.is_empty() {
+        for entry in quests {
+            let at = rows.len();
+            let look = MarkLook::of_state(entry.kind, entry.state);
+            // `mark-yellow` and so on, each its own template.
+            let template = look.class().replace("mark-", "row_");
+            dom.copy_template(&id(&template), &id("list"), at);
+            dom.set_text(&id_at("mark", at), format!(" {} ", look.glyph()));
+            dom.set_text(&id_at("quest", at), or_partly(entry.story.title(lang)));
+            let quest = AnyQuest::Town(entry.id);
+            dom.set_flag(&id_at("quest", at), "selected", panel.chosen == Some(quest));
+            rows.push(quest);
+        }
+        // Dailies are done, so they are with the quests handed in.
+        if tab == Group::Completed && !dailies.is_empty() {
             heading(&mut headings, plain(lang, "log-dailies"), dom);
             for daily in dailies.iter() {
                 dom.copy_template(&id("line"), &id("list"), lines);
@@ -80,8 +94,8 @@ pub(super) fn show_page(
                 lines += 1;
             }
         }
-        if headings == 0 {
-            heading(&mut headings, plain(lang, "log-none"), dom);
+        if rows.is_empty() && lines == 0 {
+            heading(&mut headings, plain(lang, tab.none()), dom);
         }
     }
     let followed = followed_quest(book, inn);

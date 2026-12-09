@@ -2,6 +2,8 @@
 //! planets.
 
 use bevy::prelude::*;
+
+use super::entries::Group;
 use shared::poi::ChunkPos;
 use shared::protocol::{AnyQuest, DailyDone, LogEntry};
 use shared::world::WorldId;
@@ -13,6 +15,8 @@ pub(super) struct LogPanel {
     pub(super) document: Option<Entity>,
     /// The planet shown: `None` for the one the player is on.
     pub(super) planet: Option<WorldId>,
+    /// The tab shown: quests under way, handed in, or failed or given up.
+    pub(super) tab: Group,
     /// The quest shown in full.
     pub(super) chosen: Option<AnyQuest>,
     /// Abandon was pressed once for the quest shown: a second press gives it

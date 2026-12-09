@@ -1,10 +1,11 @@
-//! What the player does on the log: choosing a planet or a quest, Track,
+//! What the player does on the log: choosing a planet, a tab or a quest, Track,
 //! Abandon (pressed twice) and the places a quest sends them to, which open
 //! the full map there. A tap arrives as a press, so all of it works by touch.
 
 use bevy::prelude::*;
 use shared::protocol::{AnyQuest, ClientMessage, InnAsk, QuestAsk};
 
+use super::entries::Group;
 use super::state::LogPanel;
 use crate::common::CurrentWorld;
 use crate::connection::ToServer;
@@ -27,6 +28,16 @@ pub(super) fn read_events(
         let at = event.id.index();
         let ask = match (&event.value, name) {
             (UiValue::Choice { index, .. }, "planet") => choose_planet(&mut panel, *index),
+            (UiValue::Choice { index, .. }, "tabs") => {
+                let tab = Group::at(*index);
+                if panel.tab == tab {
+                    continue;
+                }
+                panel.tab = tab;
+                panel.chosen = None;
+                panel.abandoning = false;
+                None
+            }
             (UiValue::Pressed, "quest") => {
                 panel.chosen = at.and_then(|at| panel.rows.get(at).copied());
                 panel.abandoning = false;

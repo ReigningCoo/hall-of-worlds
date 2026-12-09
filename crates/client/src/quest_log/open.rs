@@ -1,18 +1,19 @@
 //! Opening and closing the Quest Log: its key (L) or its button opens it or
 //! closes it, and so does its close button; leaving the game closes it. Opening asks the
 //! server which planets the character has quest history on. Asked to open on
-//! a quest (`quests::OpenQuestLog`), it opens there.
+//! a quest (`quests::OpenQuestLog`), it opens there, on that quest's tab.
 
 use bevy::prelude::*;
-use shared::protocol::{ClientMessage, QuestAsk};
+use shared::protocol::{AnyQuest, ClientMessage, QuestAsk};
 
 use super::button::LogButton;
+use super::entries::Group;
 use super::markup::QUEST_LOG;
 use super::state::LogPanel;
 use crate::common::{Action, GameView, Preferences, Session};
 use crate::connection::ToServer;
 use crate::dom::{UiEvent, UiValue, document, top_strip};
-use crate::quests::OpenQuestLog;
+use crate::quests::{InnBook, OpenQuestLog, QuestBook};
 use crate::widgets::{ButtonPressed, UiId};
 
 #[allow(clippy::too_many_arguments)]
@@ -39,9 +40,10 @@ pub(super) fn toggle_log(
 }
 
 /// Opens the log on a quest of this planet when asked (the tracked quest
-/// under the minimap, clicked), or shows it there if open.
+/// under the minimap, clicked), or shows it there if open, on its tab.
 pub(super) fn open_on_quest(
     mut asked: MessageReader<OpenQuestLog>,
+    (book, inn): (Res<QuestBook>, Res<InnBook>),
     view: Res<State<GameView>>,
     mut panel: ResMut<LogPanel>,
     mut to_server: MessageWriter<ToServer>,
@@ -59,6 +61,13 @@ pub(super) fn open_on_quest(
     if panel.planet.take().is_some() {
         // The chooser back on "Here".
         panel.planets_dirty = true;
+    }
+    let state = match id {
+        AnyQuest::Town(quest) => book.entries.get(&quest).map(|entry| entry.state),
+        AnyQuest::Inn(quest) => inn.entries.get(&quest).map(|entry| entry.state),
+    };
+    if let Some(state) = state {
+        panel.tab = Group::of(state);
     }
     panel.chosen = Some(id);
     panel.abandoning = false;

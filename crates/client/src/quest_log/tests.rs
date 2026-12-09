@@ -54,3 +54,23 @@ fn a_planets_runes_are_drawn() {
 fn the_button_is_good_markup() {
     super::button::BUTTON.assert_good();
 }
+
+#[test]
+fn each_tab_is_a_group_in_order() {
+    let tabs: Vec<Group> = (0..3).map(Group::at).collect();
+    assert_eq!(tabs, Group::ALL);
+    assert_eq!(Group::at(9), Group::Failed, "past the end, the last");
+    assert_eq!(Group::default(), Group::Active, "the log opens on Active");
+    assert_eq!(Group::of(QuestState::Abandoned), Group::Failed);
+}
+
+#[test]
+fn every_tab_has_its_words() {
+    let lang = shared::lang::Lang::new(shared::lang::Language::English);
+    for group in Group::ALL {
+        for message in [group.tab(), group.none()] {
+            assert!(lang.has(message), "{message} missing");
+        }
+    }
+    assert!(lang.has("log-towns"));
+}

@@ -11,23 +11,25 @@ use crate::common::{
     ClickMode, DrawnGround, HallBend, HoveredBag, HoveredLoad, PlayerSize, PointerPosition,
     SpotPosition,
 };
+use crate::dom::Hit;
 use crate::dungeon_map::{CELL_SIZE, Shown};
 use crate::inventory::OpenCharacter;
 use crate::player::{Arrived, Player, TakeStep, TravelTo, Walking};
 use crate::view3d::{ClickedToken, ViewCamera};
 
 /// Which bag the pointer is on, measured on screen, nearest the camera first. Its
-/// sparkle counts while it is showing.
+/// sparkle counts while it is showing. None behind the interface (`dom::Hit`).
 pub(super) fn find_hovered(
     pointer: Res<PointerPosition>,
     camera: Single<(&Camera, &GlobalTransform), With<ViewCamera>>,
     bags: Res<Bags>,
     shown: Res<Shown>,
-    (heights, bend): (Res<DrawnGround>, Res<HallBend>),
+    (heights, bend, hit): (Res<DrawnGround>, Res<HallBend>, Res<Hit>),
     (mut hovered, mut load): (ResMut<HoveredBag>, ResMut<HoveredLoad>),
 ) {
     let (camera, transform) = *camera;
-    let found = pointer.0.and_then(|cursor| {
+    let cursor = pointer.0.filter(|_| hit.target.is_none());
+    let found = cursor.and_then(|cursor| {
         let mut best: Option<(f32, Spot)> = None;
         for (&at, bag) in &bags.0 {
             let size = size_of(bag.load);

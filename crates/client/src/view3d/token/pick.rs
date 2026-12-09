@@ -5,6 +5,7 @@ use bevy::prelude::*;
 use super::super::ViewCamera;
 use super::{ICON_ART_SIZE, IconAnchor, MODEL_SCALE, ModelAnchor, TokenView};
 use crate::common::{Clickable, HoverName, Lying, PointerPosition};
+use crate::dom::Hit;
 
 /// The `Clickable` token the left mouse button was just pressed on, if any
 /// (nearest the camera when several overlap). Set every frame in
@@ -20,7 +21,8 @@ pub struct HoveredToken(pub Option<Entity>);
 
 /// Finds the token under the cursor: within the token's circle on screen, or
 /// its icon's main picture. One with a name is hovered even if it can't be
-/// clicked; a left click is `ClickedToken` only on a clickable one.
+/// clicked, and none behind the interface (`dom::Hit`); a left click is
+/// `ClickedToken` only on a clickable one.
 #[allow(clippy::too_many_arguments)]
 pub fn find_token_under_cursor(
     mouse: Res<ButtonInput<MouseButton>>,
@@ -32,6 +34,7 @@ pub fn find_token_under_cursor(
     lying: Query<&'static Lying>,
     clickable: Query<(), With<Clickable>>,
     named: Query<(), With<HoverName>>,
+    hit: Res<Hit>,
     mut hovered: ResMut<HoveredToken>,
     mut clicked: ResMut<ClickedToken>,
 ) {
@@ -48,7 +51,9 @@ pub fn find_token_under_cursor(
         })
     };
     let found = find(&|owner| clickable.contains(owner) || named.contains(owner));
-    hovered.set_if_neq(HoveredToken(found));
+    // A panel in front hides what is behind it from the pointer.
+    let over = found.filter(|_| hit.target.is_none());
+    hovered.set_if_neq(HoveredToken(over));
     // A creature that can't be clicked may stand in front of one that can.
     let pressed = mouse.just_pressed(MouseButton::Left);
     let click = match found {

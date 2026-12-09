@@ -26,6 +26,7 @@ Bags on the ground of a site, where the server says or the character remembers: 
 
 ## Notes
 
+- `find_hovered` finds no bag while the pointer is on the interface (`dom::Hit`), so a panel hides what is behind it (owner, 2026-12-09).
 - Owner's design. The look is only what the server last said (`GroundSeen`, `GroundGone`): out of sight it says nothing, so a remembered bag keeps its look, in sepia with no sparkle, until seen again, though it may have gone. Whether a bag is in sight is `Shown::sight`, as for tokens.
 - Fuller looks are drawn bigger, from half size for the flattest to full size for the most bulging (`Size::scale`). A sparkle is half size on the biggest bag and shrinks with the bag, while its outline keeps its width as drawn. Bags are kept and drawn where they are, in units (free positions PR 6), each in sight while its cell is. Each look has `VARIETIES` shapes, and which one and how it is turned come from a hash of where it is, so bags side by side differ and a bag doesn't change as it fills unless its look does. Lit by real lights, as tokens are; grey ones are unlit.
 - Seen through whatever hides it (`view3d`'s x-ray), in white, in sight or remembered: the bag's mesh as a faint fill and its outline mesh as the outline. Clicks reach it there too. Sparkles aren't.
