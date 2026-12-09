@@ -21,6 +21,7 @@ use crate::common::{
     self, CurrentDungeon, DrawnGround, GameView, HallBend, HerbTable, HoveredOnMap,
     PointerPosition, ServerClock, Wording,
 };
+use crate::dom::Hit;
 use crate::view3d::ViewCamera;
 
 /// What the hatched border round a poi in the wilderness is called.
@@ -28,7 +29,8 @@ const BORDER_NAME: &str = "Way back to the world map";
 
 /// Names what the pointer is over on the site's map: a building's door (a
 /// shop's by what it sells), the border round a poi, a herb patch, a fruit
-/// plant, a vegetable, or stairs. Nothing elsewhere, or off the site.
+/// plant, a vegetable, or stairs. Nothing elsewhere, off the site, or behind
+/// the interface (`dom::Hit`).
 pub(super) fn name_hovered_place(
     view: Res<State<GameView>>,
     pointer: Res<PointerPosition>,
@@ -36,13 +38,13 @@ pub(super) fn name_hovered_place(
     (dungeon, shown): (Res<CurrentDungeon>, Res<Shown>),
     (heights, wording, bend): (Res<DrawnGround>, Res<Wording>, Res<HallBend>),
     (table, sheet, clock): (Res<HerbTable>, Res<CharacterSheet>, Res<ServerClock>),
-    mut hovered: ResMut<HoveredOnMap>,
+    (hit, mut hovered): (Res<Hit>, ResMut<HoveredOnMap>),
 ) {
     let (camera, camera_transform) = *camera;
     let ground = Ground(Some(&heights));
     let name = pointer
         .0
-        .filter(|_| *view.get() == GameView::Dungeon)
+        .filter(|_| *view.get() == GameView::Dungeon && hit.target.is_none())
         .and_then(|cursor| camera.viewport_to_world(camera_transform, cursor).ok())
         .map(|ray| bend.unbend_ray(ray, super::CELL_SIZE, 0.0))
         .and_then(|ray| {

@@ -1,5 +1,5 @@
-//! The Quest Log as markup: a moving panel with the planet chooser and the
-//! list on the left, a quest in full on the right. Its rows are copies of
+//! The Quest Log as markup: a moving panel with the planet chooser, the tabs
+//! (their words put in from the language files) and the list on the left, a quest in full on the right. Its rows are copies of
 //! templates, written out by `show`: a quest's row by its marker's colour, as
 //! an element's writing takes its class's colour only when it is made.
 
@@ -16,6 +16,11 @@ pub(super) static QUEST_LOG: Template = html!(
         <select id="planet" width="300">
           <option>Here</option>
         </select>
+        <tab-bar id="tabs">
+          <option>Active</option>
+          <option>Completed</option>
+          <option>Failed</option>
+        </tab-bar>
         <scroll id="list_scroll" max-height="60%">
           <div id="list" class="tight"/>
         </scroll>

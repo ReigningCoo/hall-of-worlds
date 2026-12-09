@@ -2,12 +2,13 @@
 
 use bevy::prelude::*;
 
-use super::page::show_page;
+use super::entries::Group;
+use super::page::{id, show_page};
 use super::planets::show_planets;
 use super::state::LogPanel;
 use crate::common::{CurrentWorld, GameView, Wording};
 use crate::dom::Dom;
-use crate::quests::{InnBook, QuestBook, QuestPlanets};
+use crate::quests::{InnBook, QuestBook, QuestPlanets, plain};
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn show_log(
@@ -27,6 +28,12 @@ pub(super) fn show_log(
     if panel.planets_dirty {
         panel.planets_dirty = false;
         show_planets(&mut panel, &planets.0, lang, &mut images, &mut dom);
+        // The tabs' words, from the language files (`page` says which).
+        let tab = |group: Group| plain(lang, group.tab());
+        dom.set_options(
+            &id("tabs"),
+            Group::ALL.map(|group| (tab(group), tab(group))),
+        );
     }
     // The places' buttons work only from the world map.
     if view.is_changed() {

@@ -1,11 +1,12 @@
 //! The log's list in order: quests under way, then those handed in, then
-//! those failed or given up, newest first in each.
+//! those failed or given up, newest first in each. Each group is a tab.
 
 use shared::protocol::{LogEntry, QuestState};
 
 /// The list's groups, in the order shown.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum Group {
+    #[default]
     Active,
     Completed,
     Failed,
@@ -22,12 +23,26 @@ impl Group {
         }
     }
 
-    /// Its heading's message.
-    pub(super) fn heading(self) -> &'static str {
+    /// The group of the tab at `index`, in the tabs' order.
+    pub(super) fn at(index: usize) -> Self {
+        Self::ALL[index.min(Self::ALL.len() - 1)]
+    }
+
+    /// Its tab's message.
+    pub(super) fn tab(self) -> &'static str {
         match self {
-            Self::Active => "log-active",
-            Self::Completed => "log-completed",
-            Self::Failed => "log-failed",
+            Self::Active => "log-tab-active",
+            Self::Completed => "log-tab-completed",
+            Self::Failed => "log-tab-failed",
+        }
+    }
+
+    /// The line its tab shows when it has nothing.
+    pub(super) fn none(self) -> &'static str {
+        match self {
+            Self::Active => "log-none-active",
+            Self::Completed => "log-none-completed",
+            Self::Failed => "log-none-failed",
         }
     }
 }

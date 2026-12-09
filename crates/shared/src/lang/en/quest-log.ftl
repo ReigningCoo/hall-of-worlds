@@ -6,16 +6,23 @@
 
 log-here = Here
 
-## The list's groups.
+## The tabs above the list: quests under way, handed in, failed or given up.
 
-log-active = Active
-log-completed = Completed
-log-failed = Failed or abandoned
+log-tab-active = Active
+log-tab-completed = Completed
+log-tab-failed = Failed
+
+## The list's headings: town quests (after The Way Inn's), and the dailies
+## (on the Completed tab).
+
+log-towns = Town quests
 log-dailies = Dailies
 
-## When there is nothing to show.
+## When a tab has nothing to show.
 
-log-none = No quests here yet.
+log-none-active = No quests under way.
+log-none-completed = No quests handed in yet.
+log-none-failed = No quests failed or abandoned.
 log-choose = Choose a quest to read it.
 log-asking = Asking...
 
