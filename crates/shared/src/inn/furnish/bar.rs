@@ -1,7 +1,7 @@
 //! The main room's back and front: the drink storage against the back wall
 //! either side of the back fireplace (wine racks, spirit racks on tables,
-//! small casks' racks), the bar counter across the room with its flap,
-//! stools and candles; the two fireplaces either side of the entrance with
+//! small casks' racks), the bar counter across the room, open at both
+//! ends, with stools and candles; the two fireplaces either side of the entrance with
 //! chairs facing them; and the foyer's furniture.
 
 use super::super::spots::*;
@@ -76,23 +76,21 @@ fn storage() -> Vec<Piece> {
     ]
 }
 
-/// The counter wall to wall, served across to the south, its flap
-/// (`BAR_FLAP`) the way behind; doubles at its ends, candles along it, and
-/// a stool before every cell but the flap's and the one beside it.
+/// The counter across the room, open at both ends to get behind it,
+/// served across to the south; doubles at its ends, candles along it, and
+/// a stool before every cell but the two at each end (left for waiters
+/// fetching drink and for getting round).
 fn counter() -> Vec<Piece> {
     let y = BAR.y;
-    let (flap_x, end_x) = (BAR_FLAP.0, BAR.x + BAR.width - 1);
+    let end_x = BAR.x + BAR.width - 1;
     let runs = [
         (BAR.x, BarKind::Double, 3),
-        (11, BarKind::Single, 3),
-        (14, BarKind::Single, 3),
-        (17, BarKind::Single, 3),
-        (20, BarKind::Single, 3),
-        (23, BarKind::Single, 3),
-        (26, BarKind::Double, 3),
-        (29, BarKind::Single, 1),
-        (flap_x, BarKind::Flap, 1),
-        (flap_x + 1, BarKind::Double, (end_x - flap_x) as u8),
+        (BAR.x + 3, BarKind::Single, 3),
+        (BAR.x + 6, BarKind::Single, 3),
+        (MIDDLE_X, BarKind::Single, 1),
+        (MIDDLE_X + 1, BarKind::Single, 3),
+        (MIDDLE_X + 4, BarKind::Single, 3),
+        (end_x - 2, BarKind::Double, 3),
     ];
     let mut pieces: Vec<Piece> = (runs.into_iter())
         .map(|(x, kind, length)| {
@@ -106,13 +104,12 @@ fn counter() -> Vec<Piece> {
         style: ChairStyle::BarStool,
         arms: false,
     };
-    pieces.extend(
-        (BAR.x + 1..flap_x - 1).map(|x| piece(stool, (x, y + 1), (1, 1), Side::North, OAK)),
-    );
+    pieces
+        .extend((BAR.x + 1..end_x - 1).map(|x| piece(stool, (x, y + 1), (1, 1), Side::North, OAK)));
     for (x, candles) in [
-        (12, Candles::Pair),
-        (18, Candles::Candelabrum),
-        (24, Candles::Pair),
+        (BAR.x + 4, Candles::Pair),
+        (MIDDLE_X, Candles::Candelabrum),
+        (end_x - 4, Candles::Pair),
     ] {
         let candles = Furniture::Candles { candles };
         pieces.push(piece(candles, (x, y), (1, 1), Side::South, OAK));

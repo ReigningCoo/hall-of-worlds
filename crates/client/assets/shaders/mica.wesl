@@ -1,9 +1,9 @@
 // The glints where The Way Inn is gone into and left (inn_glints): a cell's
-// quad lying on the floor, split into a fine grid; each square of it holds
-// nothing or one small sliver of mica, almost invisible, that flashes now and
-// then by Bevy's clock and whenever its tilted face turns the light towards
-// the view. Everything moving happens here, so the material never changes
-// while it plays. In the Hall a barely-there pane of glass lies under them.
+// quad lying on the floor, split into a grid; each square of it holds
+// nothing or one sliver of mica, almost invisible, that flashes now and then
+// by Bevy's clock and whenever its tilted face turns the light towards the
+// view. Everything moving happens here, so the material never changes while
+// it plays. A faint golden tile lies under them.
 
 import bevy_pbr::render::mesh_functions;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
@@ -11,16 +11,17 @@ import bevy_pbr::render::mesh_view_bindings::{globals, view};
 
 // A whole vec4, as WebGL 2 wants.
 struct Mica {
-    // x: 1 with Reduce Motion (no flashes in time); y: the glass's alpha.
+    // x: 1 with Reduce Motion (no flashes in time); y: the golden tile's alpha.
     params: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> mica: Mica;
 
-// Squares across the quad, each holding at most one fleck.
-const GRID: f32 = 12.0;
+// Squares across the quad, each holding at most one fleck (12 before the
+// flecks were made twice as large).
+const GRID: f32 = 8.0;
 // How many squares hold one.
-const FLECKS: f32 = 0.4;
+const FLECKS: f32 = 0.5;
 // How much a fleck shows when not glinting: almost nothing.
 const RESTING: f32 = 0.06;
 
@@ -82,19 +83,19 @@ fn fragment(in: Out) -> @location(0) vec4<f32> {
     let seed = mix_bits(tile ^ mix_bits(square.x * 131u + square.y));
     let inside_square = fract(grid);
 
-    // The pane of glass, fading out at the quad's edges.
+    // The golden tile, fading out at the quad's edges.
     let edge = min(min(in.uv.x, 1.0 - in.uv.x), min(in.uv.y, 1.0 - in.uv.y));
     let glass_alpha = mica.params.y * smoothstep(0.0, 0.12, edge);
-    let glass = vec4<f32>(0.78, 0.86, 0.92, glass_alpha);
+    let glass = vec4<f32>(0.85, 0.66, 0.28, glass_alpha);
 
     if chance(seed, 0u) > FLECKS {
         return glass;
     }
 
     // The fleck: a thin, turned, lopsided diamond somewhere in its square.
-    let centre = vec2<f32>(0.25 + 0.5 * chance(seed, 1u), 0.25 + 0.5 * chance(seed, 2u));
+    let centre = vec2<f32>(0.33 + 0.34 * chance(seed, 1u), 0.33 + 0.34 * chance(seed, 2u));
     let turn = chance(seed, 3u) * 3.14159;
-    let reach = 0.1 + 0.15 * chance(seed, 4u);
+    let reach = 0.13 + 0.2 * chance(seed, 4u);
     let thin = reach * (0.25 + 0.35 * chance(seed, 5u));
     let offset = inside_square - centre;
     let u = cos(turn) * offset.x + sin(turn) * offset.y;

@@ -32,7 +32,8 @@ fn the_armchairs_belong_to_their_fires_and_the_stools_to_the_bar() {
         table_of((fire.x + 2, fire.y - 2))
     );
     let bar_y = super::super::spots::BAR.y + 1;
-    // The counter's runs: 8 to 10, then 11 to 13.
-    assert_eq!(table_of((11, bar_y)), table_of((13, bar_y)));
-    assert_ne!(table_of((10, bar_y)), table_of((11, bar_y)));
+    // The counter's runs: 11 to 13 (no stool before 11), then 14 to 16.
+    assert_eq!(table_of((12, bar_y)), table_of((13, bar_y)));
+    assert_ne!(table_of((13, bar_y)), table_of((14, bar_y)));
+    assert_eq!(table_of((14, bar_y)), table_of((16, bar_y)));
 }

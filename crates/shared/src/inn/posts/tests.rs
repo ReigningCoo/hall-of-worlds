@@ -1,3 +1,4 @@
+use super::super::spots::BAR_GAP;
 use super::super::{GROUND, level, seats};
 use super::*;
 
@@ -40,7 +41,7 @@ fn there_are_enough_posts_for_the_staff() {
     assert!(posts.stations.len() >= 6, "{:?}", posts.stations);
     assert!(!posts.worktables.is_empty());
     assert!(!posts.stores.is_empty());
-    assert!(posts.bar.len() >= 20, "{:?}", posts.bar);
+    assert!(posts.bar.len() >= 15, "{:?}", posts.bar);
     assert!(posts.racks.len() >= 10, "{:?}", posts.racks);
     assert!(posts.kitchen.len() >= 2);
     assert!(posts.bar_end.len() >= 2);

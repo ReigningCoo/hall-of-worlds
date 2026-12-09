@@ -1,6 +1,6 @@
 //! Laying a quad on each cell that glints, only when the level changes, and
-//! keeping it on the bent Hall when that bends. The inn's door glints only
-//! while in sight, checked only when sight changes.
+//! keeping it on the bent Hall when that bends. The inn's way out glints
+//! only while in sight, checked only when sight changes.
 
 use std::collections::BTreeMap;
 
@@ -14,10 +14,6 @@ use crate::dungeon_map::{CELL_SIZE, Shown};
 /// How far above the floor, in cells, so it never flickers into it: over the
 /// Hall's worn patches.
 const ABOVE: f32 = 0.008;
-/// How far into the room the door's glints lie, in cells: a closed door hides
-/// most of its own cell's floor, so they straddle the threshold. The entrance
-/// is in the south wall, so in is north.
-const INSIDE_DOOR: f32 = -0.5;
 
 /// The quads lying on the level shown, by cell.
 #[derive(Resource, Default)]
@@ -58,15 +54,11 @@ pub(super) fn place_glints(
             let still = preferences.graphics.reduce_motion;
             let looks = looks.get_or_make(&mut meshes, &mut materials, still);
             for (cell, glint) in fresh {
-                let material = match glint {
-                    Glint::WayIn => looks.hall.clone(),
-                    Glint::WayOut => looks.door.clone(),
-                };
                 let quad = commands
                     .spawn((
                         Mesh3d(looks.mesh.clone()),
-                        MeshMaterial3d(material),
-                        lying_at(cell, glint, &ground, &bend),
+                        MeshMaterial3d(looks.material.clone()),
+                        lying_at(cell, &ground, &bend),
                         Visibility::Hidden,
                     ))
                     .id();
@@ -76,29 +68,25 @@ pub(super) fn place_glints(
     } else if !bend.is_changed() && !ground.is_changed() {
         return;
     }
-    for (&cell, &(quad, glint)) in &glints.lying {
+    for (&cell, &(quad, _)) in &glints.lying {
         if let Ok(mut place) = places.get_mut(quad) {
-            place.set_if_neq(lying_at(cell, glint, &ground, &bend));
+            place.set_if_neq(lying_at(cell, &ground, &bend));
         }
     }
 }
 
-/// Where a quad lies on its cell (the door's over its threshold): flat on the
-/// floor, with the Hall's bend and twist there (none elsewhere).
-fn lying_at((x, y): (i64, i64), glint: Glint, ground: &DrawnGround, bend: &HallBend) -> Transform {
+/// Where a quad lies on its cell: flat on the floor, with the Hall's bend
+/// and twist there (none elsewhere).
+fn lying_at((x, y): (i64, i64), ground: &DrawnGround, bend: &HallBend) -> Transform {
     let height = ground.drawn(x, y) + ABOVE;
-    let inside = match glint {
-        Glint::WayIn => 0.0,
-        Glint::WayOut => INSIDE_DOOR,
-    };
-    let straight = Vec3::new(x as f32, height, y as f32 + inside) * CELL_SIZE;
+    let straight = Vec3::new(x as f32, height, y as f32) * CELL_SIZE;
     let flat = Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2);
     Transform::from_translation(bend.shift(straight, CELL_SIZE))
         .with_rotation(bend.tilt(x as f32) * flat)
 }
 
-/// When sight changes or quads are laid: the Hall's always show, the door's
-/// only while it is in sight.
+/// When sight changes or quads are laid: the Hall's always show, the inn's
+/// way out only while in sight.
 pub(super) fn show_glints(
     shown: Res<Shown>,
     glints: Res<Glints>,

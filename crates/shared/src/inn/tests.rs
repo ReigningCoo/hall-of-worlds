@@ -67,7 +67,7 @@ fn golden_fingerprints() {
     let prints = [fingerprint(&floor(GROUND)), fingerprint(&floor(UPSTAIRS))];
     assert_eq!(
         prints,
-        [3017963899545757124, 5801853540422890675],
+        [3634585738582127780, 5801853540422890675],
         "{prints:?}"
     );
     assert!(level(FLOORS).is_none());
@@ -179,18 +179,27 @@ fn ground_floor_layout() {
         assert!(cells(rect).all(|(x, y)| main.contains(x, y)), "{rect:?}");
     }
     assert!(main.contains(STAIRS.0, STAIRS.1) && TABLES.contains(STAIRS.0, STAIRS.1));
-    assert!(BAR.contains(BAR_FLAP.0, BAR_FLAP.1));
+    // The bar stops 3 cells short of the room's sides, open to get behind.
+    for x in (STORAGE.x..BAR.x).chain(BAR.x + BAR.width..STORAGE.x + STORAGE.width) {
+        assert!(main.contains(x, BAR.y) && level.cell(x, BAR.y) == Cell::Floor);
+    }
+    assert_eq!(BAR.x - STORAGE.x, 3);
+    assert_eq!(STORAGE.x + STORAGE.width - (BAR.x + BAR.width), 3);
     for rect in FRONT_FIREPLACES {
         assert!(cells(rect).all(|(x, y)| main.contains(x, y)));
         assert!(cells(rect).all(|(x, y)| level.cell(x, y + 1) == Cell::Wall));
     }
     assert!(cells(STORAGE).all(|(x, y)| level.cell(x, y - 1) == Cell::Wall));
-    // Doors from behind the bar into the kitchen and the brewing room.
+    // An archway 2 high (kitchen floor, no door) and a door from behind the
+    // bar into the kitchen and the brewing room.
     let kitchen = &room_of(GROUND, RoomKind::Kitchen)[0];
     let brewing = &room_of(GROUND, RoomKind::Brewing)[0];
     let ageing = &room_of(GROUND, RoomKind::Ageing)[0];
-    let (kx, ky) = KITCHEN_DOOR;
-    assert!(kitchen.contains(kx - 1, ky) && BAR_GAP.contains(kx + 1, ky));
+    for (kx, ky) in cells(KITCHEN_ARCH) {
+        assert!(kitchen.contains(kx, ky) && level.cell(kx, ky) == Cell::Floor);
+        assert!(kitchen.contains(kx - 1, ky) && BAR_GAP.contains(kx + 1, ky));
+    }
+    assert_eq!(KITCHEN_ARCH.height, 2);
     let (bx, by) = BREWING_DOOR;
     assert!(brewing.contains(bx + 1, by) && BAR_GAP.contains(bx - 1, by));
     let (ax, ay) = AGEING_DOOR;

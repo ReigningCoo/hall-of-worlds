@@ -1,12 +1,11 @@
 //! Waiters' orders, kept per table and never as items (all food and drink
 //! virtual, owner): a waiter picks a table with patrons not served lately,
 //! takes its order at a free corner, fetches food just inside the kitchen
-//! door and drink at the bar's end (behind the bar by its flap), and goes
+//! archway and drink at the bar's end (round the bar's open ends), and goes
 //! back to that table; then another. With nothing to serve, it waits at its
 //! own place.
 
 use shared::inn::Post;
-use shared::inn::spots::{BAR_FLAP, BAR_GAP};
 use std::collections::VecDeque;
 
 use super::staff::{Stop, Then};
@@ -20,8 +19,6 @@ const ORDERING: (u64, u64) = (3, 5);
 const FETCHING: (u64, u64) = (2, 4);
 const SERVING: (u64, u64) = (2, 3);
 const WAITING: (u64, u64) = (4, 8);
-/// Passing through: no stay at all.
-const PASSING: (u64, u64) = (0, 0);
 const CHOOSE: i64 = 41;
 
 impl Folk {
@@ -43,15 +40,11 @@ impl Folk {
         let posts = &self.posts;
         let kitchen = posts.kitchen[number % posts.kitchen.len()];
         let bar_end = posts.bar_end[number % posts.bar_end.len()];
-        let (front, behind) = flap();
         let mut back = Stop::at(corner, SERVING);
         back.then = Then::Serve(table);
         VecDeque::from([
             Stop::at(corner, ORDERING),
-            Stop::at(front, PASSING),
-            Stop::at(behind, PASSING),
             Stop::at(kitchen, FETCHING),
-            Stop::at(behind, PASSING),
             Stop::at(bar_end, FETCHING),
             back,
         ])
@@ -89,18 +82,4 @@ impl Folk {
                 (since, (table as u64).wrapping_mul(roll | 1) % 97)
             })
     }
-}
-
-/// The cells either side of the bar's flap: waiters go in and out by it.
-fn flap() -> (Post, Post) {
-    let (x, y) = BAR_FLAP;
-    let front = Post {
-        at: (x, y + 1),
-        faces: (x, y),
-    };
-    let behind = Post {
-        at: (x, BAR_GAP.y + BAR_GAP.height - 1),
-        faces: (x, y),
-    };
-    (front, behind)
 }

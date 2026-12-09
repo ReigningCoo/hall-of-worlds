@@ -134,7 +134,8 @@ fn kept_places_stay_clear() {
 }
 
 /// From inside the entrance: the stairs, every door but the treasury's from
-/// both sides, behind the bar through its flap, and something beside every
+/// both sides, behind the bar round either open end, through the kitchen's
+/// archway, and something beside every
 /// piece but a table among its seats (or the treasury's) can be walked to.
 #[test]
 fn paths_to_everything_downstairs() {
@@ -143,8 +144,17 @@ fn paths_to_everything_downstairs() {
     let reached = reached(&level, ARRIVAL);
     assert!(reached.contains(&STAIRS));
     assert!(reached.contains(&START), "a new character's start");
-    assert!(reached.contains(&BAR_FLAP));
-    assert!(reached.contains(&(BAR_FLAP.0, BAR_GAP.y)), "behind the bar");
+    let (west, east) = (BAR.x - 1, BAR.x + BAR.width);
+    for x in [west, east] {
+        assert!(reached.contains(&(x, BAR.y)), "an open end of the bar");
+        assert!(reached.contains(&(x, BAR_GAP.y)), "behind the bar");
+    }
+    for at in [
+        (KITCHEN_ARCH.x, KITCHEN_ARCH.y),
+        (KITCHEN_ARCH.x, BAR.y - 1),
+    ] {
+        assert!(reached.contains(&at), "the kitchen's archway");
+    }
     for room in &rooms {
         if room.kind == RoomKind::Treasury {
             continue;
@@ -156,7 +166,7 @@ fn paths_to_everything_downstairs() {
             .any(|cell| room.contains(cell.0, cell.1));
         assert!(inside || room.door.is_none());
     }
-    for door in [KITCHEN_DOOR, BREWING_DOOR, AGEING_DOOR] {
+    for door in [BREWING_DOOR, AGEING_DOOR] {
         assert!(reached.contains(&door));
     }
     let seats = |piece: &Piece| {

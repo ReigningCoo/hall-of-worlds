@@ -104,15 +104,18 @@ fn the_stairs_go_up_and_down() {
 }
 
 #[test]
-fn the_treasury_door_is_locked_and_the_others_closed() {
+fn the_treasury_door_is_locked_the_others_closed_and_the_kitchen_open() {
     let (test, _) = into_the_inn();
     let visit = test.client.visit.as_ref().expect("in the inn");
     let level = &visit.level.level;
     let (x, y) = spots::TREASURY_DOOR;
     assert!(level.is_locked(x, y));
-    let (x, y) = spots::KITCHEN_DOOR;
+    let (x, y) = spots::BREWING_DOOR;
     assert!(!level.is_locked(x, y));
     assert_eq!(level.swing(x, y), Some(Swing::Closed));
+    let arch = spots::KITCHEN_ARCH;
+    assert_eq!(level.swing(arch.x, arch.y), None);
+    assert_eq!(level.swing(arch.x, arch.y + 1), None);
 }
 
 #[test]

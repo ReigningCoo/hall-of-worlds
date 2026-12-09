@@ -1,13 +1,14 @@
 //! Every tick, each player: their tutorial on joining, and the marker over
 //! Garrick in their inn instance when it changes (as boss signs are sent):
 //! "!" with a quest to offer, a grey "?" while one is under way, "?" when it
-//! is ready, none once the chain is done.
+//! is ready, none once the chain is done; and a "?" over the cook or the
+//! barkeeps while a step waits on them.
 
 use shared::id::Id;
 use shared::mob::Occupation;
 use shared::protocol::{InnNews, Marker};
 use shared::quest::QuestKind;
-use shared::tutorial::TutorialStage;
+use shared::tutorial::{Deed, TutorialBook, TutorialStage};
 
 use super::news::{tell, tell_book};
 use crate::ServerWorld;
@@ -30,15 +31,19 @@ pub(crate) fn follow_tutorial(clients: &mut [Client], world: &mut ServerWorld) {
     }
 }
 
-/// The marker over each Garrick the player can see on their level of the
-/// inn.
+/// The markers the player can see on their level of the inn: over each
+/// Garrick by their stage, and while a step waits on one of the staff (the
+/// cook or a barkeep to talk to, a barkeep to buy from) a "?" over each of
+/// them too.
 fn markers(client: &Client, world: &ServerWorld) -> Vec<(Id, Marker)> {
-    let marker = match client.inn.tutorial.saved.book.stage() {
+    let book = &client.inn.tutorial.saved.book;
+    let marker = match book.stage() {
         TutorialStage::Offered(_) => Marker::Available(QuestKind::Normal),
         TutorialStage::UnderWay(_) => Marker::Taken,
         TutorialStage::Ready(_) => Marker::Ready(QuestKind::Normal),
         TutorialStage::Finished => return Vec::new(),
     };
+    let staff = staff_wanted(book);
     let Some(visit) = client.visit.as_ref().filter(|visit| visit.id().is_inn()) else {
         return Vec::new();
     };
@@ -47,8 +52,26 @@ fn markers(client: &Client, world: &ServerWorld) -> Vec<(Id, Marker)> {
     };
     let me = client.entity_id();
     (population.mobs.iter())
-        .filter(|mob| (mob.title.as_ref()).is_some_and(|t| t.occupation == Occupation::Innkeeper))
         .filter(|mob| mob.seen_by.is_none_or(|who| who == me))
-        .map(|mob| (mob.id, marker))
+        .filter_map(|mob| match mob.title.as_ref()?.occupation {
+            Occupation::Innkeeper => Some((mob.id, marker)),
+            occupation if staff == Some(occupation) => {
+                Some((mob.id, Marker::Ready(QuestKind::Normal)))
+            }
+            _ => None,
+        })
         .collect()
+}
+
+/// Who of the staff the step under way waits on, if anyone.
+fn staff_wanted(book: &TutorialBook) -> Option<Occupation> {
+    let TutorialStage::UnderWay(quest) = book.stage() else {
+        return None;
+    };
+    let step = book.step_at()?;
+    match &quest.chapter().steps.get(step)?.deed {
+        Deed::TalkedTo(occupation) => Some(*occupation),
+        Deed::Bought => Some(Occupation::Barkeep),
+        _ => None,
+    }
 }
