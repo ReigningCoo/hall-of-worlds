@@ -17,6 +17,7 @@ mod combination;
 mod condition;
 mod cost;
 mod design;
+mod dispel;
 mod effect;
 mod ending;
 mod filters;
@@ -71,6 +72,7 @@ pub use cost::{
     where_part_cost, where_step_cost,
 };
 pub use design::{EffectStep, MAX_STEPS, MAX_WHERES, Spell, Step, WherePart, WhereStep};
+pub use dispel::dispel;
 pub use effect::Effect;
 pub use ending::Ends;
 pub use filters::Filters;
@@ -107,9 +109,9 @@ pub use tip_words::{TipLine, tip_lines, worded};
 pub use touch::{TOUCH_HALF_ARC, TOUCH_WIDER, touch, touch_half_arc};
 pub use toward::Toward;
 pub use utility::{
-    ANCHORED, BLESSED, CALMED, DARKENED, FRIGHTENED, HASTED, LEVITATING, LIGHT_CELLS, LIT,
-    MOST_HASTE_PERCENT, MOST_LIGHT_CELLS, SHORT_SECONDS, SLOWED, TELEPORTING, WEAKENED, is_utility,
-    utility_bonuses, utility_seconds,
+    ANCHORED, BLESSED, CALMED, DARKENED, FRIGHTENED, HASTED, LEVITATING, LIGHT_CELLS,
+    LIGHT_SECONDS, LIT, MOST_HASTE_PERCENT, MOST_LIGHT_CELLS, SHORT_SECONDS, SLOWED, TELEPORTING,
+    WEAKENED, is_utility, utility_bonuses, utility_seconds,
 };
 
 #[cfg(test)]
@@ -118,6 +120,8 @@ mod about_tests;
 mod book_tests;
 #[cfg(test)]
 mod cast_tests;
+#[cfg(test)]
+mod dispel_tests;
 #[cfg(test)]
 mod elements_tests;
 #[cfg(test)]

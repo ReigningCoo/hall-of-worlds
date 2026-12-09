@@ -30,14 +30,17 @@ impl Present {
 }
 
 /// Everyone on `place` as client `caster` sees them, if the caster is still
-/// there.
+/// there; off levels (`None`), the caster alone, while still off them.
 pub(super) fn present(
     clients: &[Client],
     caster: usize,
     world: &ServerWorld,
-    place: (SiteId, u32),
+    place: Option<(SiteId, u32)>,
 ) -> Option<Present> {
     let me = &clients[caster];
+    let Some(place) = place else {
+        return alone(me, caster);
+    };
     let here = |client: &Client| {
         !client.gone
             && client.world == me.world
@@ -86,6 +89,24 @@ pub(super) fn present(
         present.wills.push(mob.will);
     }
     Some(present)
+}
+
+/// The caster alone, off levels, if they still are.
+fn alone(me: &Client, caster: usize) -> Option<Present> {
+    if me.gone || me.visit.is_some() {
+        return None;
+    }
+    let body = shared::combat::Body::on(None, shared::spot::Spot::default(), me.size());
+    Some(Present {
+        ids: vec![me.entity_id()],
+        creatures: vec![Creature {
+            body,
+            side: Side::Caster,
+        }],
+        players: vec![Some(caster)],
+        resistances: vec![me.resistance()],
+        wills: vec![me.will()],
+    })
 }
 
 impl Client {

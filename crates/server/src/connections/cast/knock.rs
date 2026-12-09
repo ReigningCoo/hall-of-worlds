@@ -40,7 +40,9 @@ pub(super) fn knock_targets(
         let units = u64::from(units);
         changed |= match at.present.players[index] {
             Some(player) => knock_player(&mut clients[player], heading, units),
-            None => knock_mob(world, at.place, at.present.ids[index], heading, units),
+            None => (at.place).is_some_and(|place| {
+                knock_mob(world, place, at.present.ids[index], heading, units)
+            }),
         };
     }
     changed

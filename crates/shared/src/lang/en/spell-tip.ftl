@@ -93,6 +93,10 @@ spell-tip-ends = { $ends ->
     [light] ends a Light
    *[darkness] ends Darkness
 }
+spell-tip-dispels = { $voids ->
+    [one] takes one cast's time off the spell effect ending soonest
+   *[other] takes { $voids } casts' time off spell effects, the one ending soonest first
+}
 spell-tip-identifies = reveals what is secret about what is worn, and secret doors
 spell-tip-conceals = hides what is secret again
 spell-tip-gives-mana = up to { $amount } Mana, shared out

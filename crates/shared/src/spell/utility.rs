@@ -40,9 +40,11 @@ pub const TELEPORTING: Part = Part::plain(Effect::Teleport);
 pub const ANCHORED: Part = Part::reversed(Effect::Teleport);
 
 /// Seconds Calm, Fear, Levitate, a waiting Teleport and being held last,
-/// each; Haste, Slow, Blessing, Weakness, Light and Darkness last
-/// `LASTING_SECONDS`.
+/// each; a Light `LIGHT_SECONDS`; Haste, Slow, Blessing, Weakness and
+/// Darkness `LASTING_SECONDS`.
 pub const SHORT_SECONDS: u64 = 15;
+/// Seconds a Light lasts, each (owner, 2026-12-09: a couple of minutes).
+pub const LIGHT_SECONDS: u64 = 120;
 /// The most Haste adds to speed, in percent.
 pub const MOST_HASTE_PERCENT: i32 = 100;
 /// How far a Light reaches at no skill, in cells; twice as far at 100%.
@@ -72,6 +74,7 @@ pub fn is_utility(part: Part) -> bool {
 pub fn utility_seconds(part: Part) -> u64 {
     match part {
         CALMED | FRIGHTENED | LEVITATING | TELEPORTING | ANCHORED => SHORT_SECONDS,
+        LIT => LIGHT_SECONDS,
         _ => super::lasting::LASTING_SECONDS,
     }
 }

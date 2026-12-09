@@ -69,7 +69,8 @@ pub(super) fn lay_lasting(
         };
         changed |= match player {
             Some(player) => lay_on_player(&mut clients[player], effect, at.tick),
-            None => lay_on_mob(world, at.place, id, effect, (by, at.index), at.tick),
+            None => (at.place)
+                .is_some_and(|place| lay_on_mob(world, place, id, effect, (by, at.index), at.tick)),
         };
     }
     changed

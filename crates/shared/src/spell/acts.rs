@@ -9,7 +9,8 @@
 //! reversed hides it; Mana gives Mana, reversed drains it; Teleport, Light,
 //! Haste, Calm, Blessing and Levitate lie on creatures (`utility`), Light
 //! lighting the spot when it reaches nobody, and Levitate reversed brings
-//! floating things down. Numbers are first guesses.
+//! floating things down. Void alone dispels spells' effects a count at a
+//! time (`dispel`). Numbers are first guesses.
 
 use crate::dungeon::{Cell, Level};
 
@@ -67,6 +68,9 @@ pub struct Acts {
     pub drains_mana: bool,
     /// Lights the spots it lands on when it reaches nobody (Light).
     pub glows: bool,
+    /// Cuts spells' effects short, a count's time each, the soonest to end
+    /// first (Void alone, `dispel`).
+    pub dispels: bool,
 }
 
 /// Which way Air moves what it lands on.
@@ -157,6 +161,10 @@ pub fn acts(outcome: Outcome) -> Acts {
         },
         (Effect::Levitate, true) => Acts {
             ends: Some(Ends::Levitation),
+            ..none
+        },
+        (Effect::Void, _) => Acts {
+            dispels: true,
             ..none
         },
         _ => lasting_or_ending(part, harms),

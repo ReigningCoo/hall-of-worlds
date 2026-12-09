@@ -191,6 +191,15 @@ pub(crate) fn lay_on_mob(
         };
     }
     let spells = &mut one.spells;
+    // Cast again, it lasts longer (`bonus::Effect::stacked_on`).
+    let effect = match spells
+        .effects
+        .iter()
+        .find(|old| old.source == effect.source)
+    {
+        Some(old) => effect.stacked_on(old),
+        None => effect,
+    };
     spells.effects.retain(|old| old.source != effect.source);
     spells.effects.push(effect);
     one.refresh_spells(tick);
@@ -226,6 +235,25 @@ pub(crate) fn end_mob_spells(
     }
     one.refresh_spells(tick);
     ended
+}
+
+/// `voids` Voids dispel mob `mob`'s spells (`spell::dispel`; a chill is
+/// kept apart, so it stays). Whether any was.
+pub(crate) fn dispel_mob_spells(
+    world: &mut ServerWorld,
+    place: (SiteId, u32),
+    mob: Id,
+    voids: u32,
+    tick: u64,
+) -> bool {
+    let Some(one) = find(world, place, mob) else {
+        return false;
+    };
+    let changed = shared::spell::dispel(&mut one.spells.effects, voids, tick);
+    if changed {
+        one.refresh_spells(tick);
+    }
+    changed
 }
 
 /// Every tick: forgets mobs' spells that have ended, and harms those a

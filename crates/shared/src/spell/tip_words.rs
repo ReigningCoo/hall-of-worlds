@@ -171,6 +171,7 @@ fn fact_words(fact: Fact, lang: &Lang) -> String {
                 .count("range", super::teleport::TELEPORT_RANGE),
         ),
         Fact::Ends(ends) => ("ends", Args::new().text("ends", ends_key(ends))),
+        Fact::Dispels(voids) => ("dispels", Args::new().count("voids", i64::from(voids))),
         Fact::Identifies => ("identifies", Args::new()),
         Fact::Conceals => ("conceals", Args::new()),
         Fact::GivesMana(amount) => ("gives-mana", Args::new().text("amount", whole(amount))),

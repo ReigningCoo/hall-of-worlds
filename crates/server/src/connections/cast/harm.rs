@@ -54,8 +54,10 @@ pub(super) fn harm_targets(
             Some(player) => harm_player(&mut clients[player], world, (harm, side, fire), at.tick),
             None => {
                 let by = harmer(&clients[caster]);
-                let place = (at.place, at.index);
-                harm_mob(world, place, id, harm, by, at.tick).map(|hit| (hit.harm, hit.left, false))
+                let place = at.place.map(|place| (place, at.index));
+                place
+                    .and_then(|place| harm_mob(world, place, id, harm, by, at.tick))
+                    .map(|hit| (hit.harm, hit.left, false))
             }
         };
         let Some((harm, left, dried)) = done else {
