@@ -67,13 +67,7 @@ fn a_rampart_is_drawn_in_its_material() {
         (&views, &sight, &sight, &Sight::new(&level)),
         &LightGrid::new(&level),
         &[],
-        (
-            &[],
-            &BTreeSet::new(),
-            &[],
-            std::slice::from_ref(&wall),
-            false,
-        ),
+        (&[], &BTreeSet::new(), &[], std::slice::from_ref(&wall)),
         (
             Vec3::new(0.0, 600.0, 2000.0),
             Shape::Built,

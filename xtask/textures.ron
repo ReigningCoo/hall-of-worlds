@@ -61,6 +61,22 @@
     (id: "rock_face", name: "rock_face_ice", size: 512, tint: (0.86, 0.95, 1.12)),
     (id: "snow_02", size: 512),
     (id: "snow_floor", size: 512),
+    // Outdoor ground by biome (snow_02 above), and farms' fields and gardens
+    // (`dungeon_map::outdoor_ground`).
+    (id: "sparse_grass", size: 512),
+    (id: "leafy_grass", size: 512),
+    (id: "forest_floor", size: 512),
+    (id: "forest_leaves_02", size: 512),
+    (id: "forest_ground_04", size: 512),
+    (id: "withered_grass", size: 512),
+    (id: "dry_ground_01", size: 512),
+    (id: "cracked_red_ground", size: 512),
+    (id: "red_sand", size: 512),
+    (id: "coast_sand_01", size: 512),
+    (id: "rock_ground", size: 512),
+    (id: "brown_mud_02", size: 512),
+    (id: "farm_furrows", size: 512),
+    (id: "flower_scattered_dirt", size: 512),
     // The Hall of Worlds' floor, tinted by its hue in the game.
     (id: "marble_01", size: 512),
     // Door leaves, and frames, rails and ladders.

@@ -64,7 +64,6 @@ fn all_sides_of_a_building_use_its_wall_picture() {
         &buildings,
         &BTreeSet::new(),
         &[],
-        false,
         camera,
         Shape::Built,
         &Sight::new(&level),

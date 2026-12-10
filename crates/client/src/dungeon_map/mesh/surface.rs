@@ -49,6 +49,7 @@ impl Surface {
             | Cell::FieldGate
             | Cell::HerbBed
             | Cell::Grass
+            | Cell::Garden
             | Cell::Tree => Self::Ground,
             Cell::Water | Cell::Shallows => Self::Water,
             Cell::Lava => Self::Lava,

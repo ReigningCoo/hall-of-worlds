@@ -4,10 +4,7 @@ use shared::dungeon::Cell;
 use shared::site::{BuildingKind, BuildingLook, RoofKind, WallKind};
 
 use super::super::CELL_SIZE;
-use super::{
-    ATLAS_TILE_PIXELS, COLUMNS, FIRST_DOOR_TILE, FIRST_ROOF_TILE, FIRST_WALL_TILE, GARDEN_TILE,
-    ROWS,
-};
+use super::{ATLAS_TILE_PIXELS, COLUMNS, FIRST_DOOR_TILE, FIRST_ROOF_TILE, FIRST_WALL_TILE, ROWS};
 
 /// Picture coordinates in a tile of the atlas, from coordinates in that tile.
 pub(in crate::dungeon_map) fn atlas_uv(tile: usize, u: f32, v: f32) -> [f32; 2] {
@@ -31,7 +28,6 @@ pub(super) fn road_tile(cell: Cell) -> Option<usize> {
         Cell::Cobblestone => Some(3),
         Cell::Flagstones => Some(4),
         Cell::DressedStone => Some(5),
-        Cell::Garden => Some(GARDEN_TILE),
         _ => None,
     }
 }
