@@ -24,6 +24,7 @@ impl Inventory {
         uses: &mut BTreeMap<Id, u32>,
         handled: &mut Vec<String>,
     ) -> Result<Step<'a>, OrderRefused> {
+        let mut grind_dirty = false;
         let solvent = match solvent {
             Some(id) => {
                 *uses.entry(id).or_insert(0) += 1;
@@ -31,14 +32,17 @@ impl Inventory {
                     Some(Liquid::Oil(oil)) => Some(Solvent::Oil(oil)),
                     Some(Liquid::Alcohol) => Some(Solvent::Alcohol),
                     // Water grinds dyestuffs: a Grind, for Dye.
-                    Some(Liquid::Water(_)) => None,
+                    Some(Liquid::Water(water)) => {
+                        grind_dirty = water.is_dirty();
+                        None
+                    }
                     _ => return Err(OrderRefused::Solvent),
                 }
             }
             None => Some(Solvent::Dry),
         };
         let Some(solvent) = solvent else {
-            return self.grind_step(ids, uses);
+            return self.grind_step(ids, uses, grind_dirty);
         };
         let mut ground = Vec::new();
         for id in ids {
@@ -69,6 +73,7 @@ impl Inventory {
         &self,
         ids: &[Id],
         uses: &mut BTreeMap<Id, u32>,
+        dirty: bool,
     ) -> Result<Step<'a>, OrderRefused> {
         let mut dyes = Vec::new();
         for id in ids {
@@ -76,6 +81,6 @@ impl Inventory {
             dyes.push(Dyeing::of(stack.top()).ok_or(OrderRefused::Dyestuff)?);
             *uses.entry(*id).or_insert(0) += 1;
         }
-        Ok(Step::Grind { dyes })
+        Ok(Step::Grind { dyes, dirty })
     }
 }

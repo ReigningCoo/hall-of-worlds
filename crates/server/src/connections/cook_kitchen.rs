@@ -11,7 +11,7 @@ use shared::crafting_bench::{Craft, town_hearth, town_tools};
 use shared::fireplace::fireplace_faced;
 use shared::furniture::Furniture;
 use shared::item::{Item, ItemKind};
-use shared::potion::water_faced;
+use shared::potion::clean_water_faced;
 
 use super::Client;
 use crate::ServerWorld;
@@ -58,8 +58,9 @@ pub(super) fn kitchen_here(
     order: &CookOrder,
 ) -> Result<KitchenHere, ()> {
     let visit = client.visit.as_ref();
-    let water = visit
-        .is_some_and(|visit| water_faced(visit.cells(), visit.spot(), client.heading).is_some());
+    let water = visit.is_some_and(|visit| {
+        clean_water_faced(visit.cells(), visit.spot(), client.heading).is_some()
+    });
     let mut here = KitchenHere {
         heat: Heat::Cold,
         oven: false,

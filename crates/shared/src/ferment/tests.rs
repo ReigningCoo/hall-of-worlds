@@ -250,3 +250,13 @@ fn a_cask_started_on_the_ground_keeps_going_by_world_time() {
     cask.settle_lying_casks(500 + 36 * DAY);
     assert!(!form(&cask).time.is_fermenting());
 }
+
+#[test]
+fn salt_and_dirty_water_never_ferment() {
+    for water in [Water::Salt, Water::Dirty] {
+        let cask = cask_of(Liquid::Water(water), Material::Oak);
+        assert!(!fermentable_cask(&cask), "{water:?}");
+    }
+    let plain = cask_of(Liquid::Water(Water::Plain), Material::Oak);
+    assert!(fermentable_cask(&plain));
+}

@@ -23,7 +23,9 @@ impl RecipeInput {
                 (ingredients.of_liquid(&liquid))
                     .is_some_and(|def| wanted_by(foods, def.source, &def.key))
             }),
-            Self::Water { .. } => liquid().is_some_and(|l| matches!(l, Liquid::Water(_))),
+            Self::Water { .. } => {
+                liquid().is_some_and(|l| matches!(l, Liquid::Water(w) if !w.is_dirty()))
+            }
         }
     }
 

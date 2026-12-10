@@ -185,6 +185,7 @@ impl Inventory {
                 }
                 uses.entry(stack).or_default().ml += ml;
                 match &liquid {
+                    Liquid::Water(water) if water.is_dirty() => Err(OrderRefused::Liquid),
                     Liquid::Water(_) => Ok(Portion::Water { ml }),
                     _ => {
                         let def = ingredients.of_liquid(&liquid).ok_or(OrderRefused::Liquid)?;

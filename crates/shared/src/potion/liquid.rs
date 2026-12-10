@@ -21,13 +21,36 @@ pub enum Water {
     /// Caught from the rain, outside: takes away the strongest harmful dose
     /// (Alchemy plan, owner, 2026-11-19).
     Rain,
+    /// From mud or murky water (procedural liquids plan PR 3, owner,
+    /// 2026-12-09): plain water to a brew, but whatever Alchemy makes with it
+    /// is Poor at best; filtered on its own it comes out as Water.
+    Dirty,
     // New waters go at the end: messages carry one by its place in this list.
 }
 
 impl Water {
-    pub const ALL: [Water; 5] = [Self::Plain, Self::Cave, Self::Moon, Self::Salt, Self::Rain];
+    pub const ALL: [Water; 6] = [
+        Self::Plain,
+        Self::Cave,
+        Self::Moon,
+        Self::Salt,
+        Self::Rain,
+        Self::Dirty,
+    ];
 
-    /// "Water", "Cave Water", "Moon Water", "Salt Water" or "Rain Water".
+    /// Whether it is Dirty Water.
+    pub fn is_dirty(self) -> bool {
+        self == Self::Dirty
+    }
+
+    /// Whether it is fresh: neither salt nor dirty, what fermenting, feeding
+    /// yeast and cordial take.
+    pub fn is_fresh(self) -> bool {
+        !matches!(self, Self::Salt | Self::Dirty)
+    }
+
+    /// "Water", "Cave Water", "Moon Water", "Salt Water", "Rain Water" or
+    /// "Dirty Water".
     pub fn name(self) -> &'static str {
         match self {
             Self::Plain => "Water",
@@ -35,6 +58,7 @@ impl Water {
             Self::Moon => "Moon Water",
             Self::Salt => "Salt Water",
             Self::Rain => "Rain Water",
+            Self::Dirty => "Dirty Water",
         }
     }
 }

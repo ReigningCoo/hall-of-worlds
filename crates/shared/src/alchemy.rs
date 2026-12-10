@@ -64,6 +64,8 @@ mod alembic_tests;
 #[cfg(test)]
 mod cupel_tests;
 #[cfg(test)]
+mod dirty_tests;
+#[cfg(test)]
 mod dye_tests;
 #[cfg(test)]
 mod formula_tests;

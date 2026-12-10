@@ -12,7 +12,7 @@ use shared::cooking::{Heat, Kitchen, Tool};
 use shared::crafting_bench::{town_hearth, town_tools};
 use shared::fireplace::fireplace_faced;
 use shared::item::{Inventory, Item, ItemKind, Quality};
-use shared::potion::water_faced;
+use shared::potion::clean_water_faced;
 
 use crate::common::{BenchHere, Benches, CurrentDungeon, Facing, GameView, SpotPosition};
 use crate::player::Player;
@@ -119,7 +119,7 @@ impl KitchenHere<'_, '_> {
             return now;
         }
         let level = &self.dungeon.level;
-        now.water_faced = water_faced(level, at.0, facing.0).is_some();
+        now.water_faced = clean_water_faced(level, at.0, facing.0).is_some();
         let hearth = self.here.0.as_ref().and_then(|(piece, tools)| {
             let tools = tools.as_ref()?;
             tools.craft.is_hearth().then_some((piece.at, tools))

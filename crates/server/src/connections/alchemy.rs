@@ -24,7 +24,7 @@ use shared::brewing::brewed_into;
 use shared::herb::HERBALISM;
 use shared::item::{Item, ItemKind, Quality};
 use shared::item_form::ItemForm;
-use shared::potion::Liquid;
+use shared::potion::{Liquid, Water};
 use shared::protocol::{Alchemised, Landed, ServerMessage};
 use shared::rng::Seed;
 
@@ -248,6 +248,7 @@ fn give_product(
     let filled = match &product {
         Product::Potion { bottles, .. }
         | Product::Alcohol { bottles }
+        | Product::Water { bottles }
         | Product::Dye { bottles, .. } => *bottles as usize,
         _ => 0,
     };
@@ -260,6 +261,9 @@ fn give_product(
                 potion
             }
             Product::Alcohol { .. } if at < filled => filled_with(bottle, Liquid::Alcohol, None),
+            Product::Water { .. } if at < filled => {
+                filled_with(bottle, Liquid::Water(Water::Plain), None)
+            }
             Product::Dye { tint, .. } if at < filled => {
                 filled_with(bottle, Liquid::Dye(*tint), Some(quality))
             }
@@ -285,6 +289,7 @@ fn give_product(
             quality,
         },
         Product::Alcohol { .. } => Alchemised::Alcohol { count },
+        Product::Water { .. } => Alchemised::Water { count },
         Product::Nothing => Alchemised::Nothing,
     }
 }

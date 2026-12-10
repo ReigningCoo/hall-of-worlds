@@ -1,8 +1,8 @@
 //! The Retort step (Alchemy plan): each 100 ml unit of liquid, in order,
 //! applies its effect to what came before at full amount (a water as
 //! `brewing::watered` does, an oil its row's boost), and adds its volume;
-//! drinks and pure alcohol add their alcohol, Salt Water its salt. Then the
-//! solid, if any (`solid`).
+//! drinks and pure alcohol add their alcohol, Salt Water its salt, Dirty
+//! Water its dirt (`Batch::dirty`). Then the solid, if any (`solid`).
 
 use super::batch::Batch;
 use super::solid::apply_solid;
@@ -31,9 +31,10 @@ pub(super) fn retort(
     if liquids.len() > RETORT_UNITS {
         return Err(Refused::TooMuchLiquid);
     }
+    // Dirty Water leaches no Alum (Claude's choice).
     let watered = liquids
         .iter()
-        .any(|liquid| matches!(liquid, Liquid::Water(_)));
+        .any(|liquid| matches!(liquid, Liquid::Water(water) if !water.is_dirty()));
     match solid {
         Some(Solid::Alum) if batch.dye.is_none() => return Err(Refused::Solid),
         Some(Solid::AlumStone) if !watered => return Err(Refused::NoLiquid),
@@ -55,8 +56,11 @@ pub(super) fn retort(
         }
         batch.alcohol += UNIT_ML * liquid.alcohol_strength() / PURE_STRENGTH;
         batch.salt += u32::from(*liquid == Liquid::Water(Water::Salt));
+        batch.dirty_units += u32::from(*liquid == Liquid::Water(Water::Dirty));
     }
     batch.units += liquids.len() as u32;
+    batch.dirty |= batch.dirty_units > 0;
+    batch.clean = false;
     match (solid, batch.dye.as_mut()) {
         (Some(Solid::Alum), Some(dye)) => dye.alum = true,
         (Some(Solid::AlumStone), _) => batch.alum_stone += 1,
@@ -70,7 +74,8 @@ pub(super) fn retort(
 /// One unit of a water (brewing decision 2 and the Alchemy plan's Rain Water).
 fn apply_water(mix: &mut Mix, water: Water) {
     match water {
-        Water::Plain => {}
+        // Dirty Water is plain water to the doses; it lowers the quality.
+        Water::Plain | Water::Dirty => {}
         Water::Cave => mix.boost_way(false),
         Water::Moon => mix.boost_way(true),
         Water::Salt => mix.remove_strongest(true),

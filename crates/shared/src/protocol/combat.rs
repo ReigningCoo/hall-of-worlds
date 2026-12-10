@@ -114,6 +114,8 @@ pub enum Alchemised {
     },
     /// It made this many bottles of pure alcohol (which has no quality).
     Alcohol { count: u32 },
+    /// It filtered Dirty Water into this many bottles of Water.
+    Water { count: u32 },
 }
 
 /// What one run of a cooking process made (`Landed::Cooked`). The

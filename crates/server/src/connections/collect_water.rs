@@ -1,7 +1,7 @@
 //! A player collecting water (`Ability::CollectWater`, brewing plan decision
 //! 5): facing water within reach with an empty bottle, each bottle a wind-up
 //! of `potion::fill_ticks`; when one lands it is filled with the water the
-//! place gives (`potion::water_from`), or, facing none, with Rain Water if
+//! place gives (`potion::water_from`: Dirty Water from mud or murky water), or, facing none, with Rain Water if
 //! rain is caught outside (`potion::catches_rain`), Water is practised, and the next empty
 //! bottle starts, until there are none, the water is no longer faced, or the
 //! player moves or is harmed (`stop_collecting`, as eating's effects end).
@@ -12,8 +12,8 @@ use bevy::prelude::*;
 use shared::ability::Ability;
 use shared::cask::{CASK_PRACTICE, cask_fill_ticks, cask_litres, fill_cask_with};
 use shared::potion::{
-    COLLECT_PRACTICE, Liquid, Source, WATER_SKILL, Water, fill_ticks, filled, water_faced,
-    water_from,
+    COLLECT_PRACTICE, Liquid, Source, WATER_SKILL, Water, fill_ticks, filled, is_dirty,
+    water_faced, water_from,
 };
 use shared::protocol::{Landed, ServerMessage};
 use shared::skill::SkillId;
@@ -41,10 +41,12 @@ impl Client {
         };
         let sea = visit.is_wilderness() && world.wilderness.wild.is_sea(x, y);
         let moonlit = !underground && outside && world.moonlit();
+        let dirty = is_dirty(visit.cells().cell(x, y));
         Some(water_from(Source {
             underground,
             sea,
             moonlit,
+            dirty,
         }))
     }
 

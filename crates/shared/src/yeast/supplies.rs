@@ -6,7 +6,7 @@
 use crate::id::Id;
 use crate::item::{Inventory, Item, ItemKind};
 use crate::item_form::ItemForm;
-use crate::potion::{BottleForm, Liquid, Water};
+use crate::potion::{BottleForm, Liquid};
 use crate::pour::BOTTLE_ML;
 
 use super::feed_stack::Supplies;
@@ -14,9 +14,9 @@ use super::feed_stack::Supplies;
 /// Fresh water feeds and starters take, a bottle's worth.
 pub const WATER_ML: u32 = BOTTLE_ML;
 
-/// Whether this is fresh water: any water but salt.
+/// Whether this is fresh water: any water but salt or dirty.
 pub fn fresh(liquid: Option<&Liquid>) -> bool {
-    matches!(liquid, Some(Liquid::Water(water)) if *water != Water::Salt)
+    matches!(liquid, Some(Liquid::Water(water)) if water.is_fresh())
 }
 
 /// How many 100 ml portions of fresh water one container holds: a full

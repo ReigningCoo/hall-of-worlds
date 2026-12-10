@@ -29,7 +29,7 @@ fn planned(steps: Vec<Step>) -> Result<Planned, Refused> {
 }
 
 fn grind(dyes: Vec<Dyeing>) -> Step<'static> {
-    Step::Grind { dyes }
+    Step::Grind { dyes, dirty: false }
 }
 
 fn retort(waters: usize, solid: Option<Solid>) -> Step<'static> {

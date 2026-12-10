@@ -185,6 +185,8 @@ fn alchemised(made: Alchemised, salt: u32, left: u32) -> String {
         Alchemised::Made { kind, quality, .. } => format!("Made {quality:?} {}", kind.def().name),
         Alchemised::Alcohol { count: 1 } => "Made a bottle of pure alcohol".to_owned(),
         Alchemised::Alcohol { count } => format!("Made {count} bottles of pure alcohol"),
+        Alchemised::Water { count: 1 } => "Filtered a bottle of Water".to_owned(),
+        Alchemised::Water { count } => format!("Filtered {count} bottles of Water"),
     };
     let made = match salt {
         0 => made,

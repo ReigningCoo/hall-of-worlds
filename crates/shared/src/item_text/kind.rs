@@ -53,12 +53,13 @@ const TOOLS: [(Tool, &str); 7] = [
     (Tool::Mortar, "mortar"),
 ];
 
-const WATERS: [(Water, &str); 5] = [
+const WATERS: [(Water, &str); 6] = [
     (Water::Plain, "plain"),
     (Water::Cave, "cave"),
     (Water::Moon, "moon"),
     (Water::Salt, "salt"),
     (Water::Rain, "rain"),
+    (Water::Dirty, "dirty"),
 ];
 
 /// The word for `thing` in a list of pairs.

@@ -49,8 +49,11 @@ Where you fill a bottle decides which water you get:
 | Moon Water | Outside at night, with a moon in the sky | Makes helpful effects stronger |
 | Salt Water | The sea | Takes away the strongest helpful effect |
 | Rain Water | Outside in steady rain, facing no water | Takes away the strongest harmful effect |
+| Dirty Water | Mud and murky water, wherever they are | Nothing, but whatever is made with it is Poor |
 
 Water you face is always taken before the rain. Snow and sleet can't be caught.
+
+**Dirty Water** brews like plain water, but anything made with even a bottle of it is Poor, however lucky you are. Put it through a Filter on its own, in a Retort with nothing else and no Powder in the Filter, and it comes out as clean Water, a bottle for each bottle. It won't ferment, make cordial, feed yeast or go into cooking.
 
 ## Oils
 
@@ -81,7 +84,7 @@ While it runs, the panel is locked and its steps fade, then colour fills along t
 - **Retort**: up to five bottles of water, oil, [drink](drinks) or pure alcohol, each acting on what came before (see the tables above; drinks and pure alcohol do nothing to the effects), and one solid (see Solids, below), which acts after them. Each bottle is 100 ml, and the result fills one bottle per 100 ml. With something before it, a Retort may take a solid and no liquid.
 - **Alembic**: distils what came before, which must be a liquid. Feed it a bottle of a drink or pure alcohol, and the stronger that is, the more it boils away: drinks under 10% not at all, wine (10% to 19%) half, pure alcohol all but a tenth. The effects stay as strong as they were, so a potion comes out stronger in fewer bottles (never fewer than one). Salt Water leaves **Salt** behind, one for each bottle distilled.
 - **Cupel** (an alchemist's crucible): calcines whatever came before, paste, ointment or liquid, into a **Powder**, three quarters as strong. Any liquid is driven off, so a potion becomes a powder again.
-- **Filter**: put a Powder in it. An effect that both what came before and the Powder have is added together (opposite effects cancel); an effect only one of them has is taken out. Used well, it strengthens what you want and clears away the rest.
+- **Filter**: put a Powder in it. An effect that both what came before and the Powder have is added together (opposite effects cancel); an effect only one of them has is taken out. Used well, it strengthens what you want and clears away the rest. With no Powder, it filters Dirty Water clean, but only Dirty Water on its own.
 - **Pelican**: circulates whatever came before, over and over. It changes nothing in it, but makes it purer: the quality is worked out as though its purity were a fifth more. That helps most when a potion is close to the next quality. Each Pelican takes a step, and two count twice.
 
 ### Solids

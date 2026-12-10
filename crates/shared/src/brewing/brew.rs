@@ -24,7 +24,7 @@ pub fn watered(ointment: &Contents, water: Water) -> Contents {
         }))
     };
     match water {
-        Water::Plain => ointment.clone(),
+        Water::Plain | Water::Dirty => ointment.clone(),
         Water::Cave => strengthen(false),
         Water::Moon => strengthen(true),
         Water::Salt => without_strongest(ointment, true),

@@ -125,6 +125,14 @@ fn juice_and_water_pour_into_cordial_never_more_water_than_juice() {
         false,
     );
     assert_eq!(refused, Err(PourRefused::Different));
+    // Nor does Dirty Water (procedural liquids plan PR 3).
+    let dirty = Some(Liquid::Water(Water::Dirty));
+    let refused = pour(
+        &jug(7, dirty, 100),
+        &jug(8, Some(juice("apple")), 300),
+        false,
+    );
+    assert_eq!(refused, Err(PourRefused::Different));
 }
 
 #[test]
