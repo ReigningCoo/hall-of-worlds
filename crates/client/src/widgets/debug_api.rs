@@ -72,7 +72,11 @@ impl Kind {
 }
 
 /// What `client.ui.press` can press: buttons, and an accordion's summary.
-type PressableFilter = Or<(With<Pressable>, With<ButtonState>)>;
+type PressableFilter = Or<(
+    With<Pressable>,
+    With<ButtonState>,
+    With<crate::dom::SummaryOf>,
+)>;
 
 /// Everything with a `UiId`, and what tells what each is and holds.
 #[derive(SystemParam)]

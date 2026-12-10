@@ -28,9 +28,10 @@ pub(super) struct DetailsParts {
     pub chevron: Option<Entity>,
 }
 
-/// On a `summary`: the `details` it opens.
+/// On a `summary`: the `details` it opens. The debug API presses it as a
+/// button.
 #[derive(Component, Clone, Copy, Debug)]
-pub(super) struct SummaryOf(pub Entity);
+pub(crate) struct SummaryOf(pub Entity);
 
 pub(super) fn add(app: &mut App) {
     app.add_observer(press_summary).add_systems(
@@ -175,5 +176,7 @@ pub(super) fn chevron_turn(open: bool) -> Rot2 {
     }
 }
 
+#[cfg(test)]
+mod click_tests;
 #[cfg(test)]
 mod tests;

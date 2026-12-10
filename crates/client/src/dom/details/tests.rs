@@ -5,7 +5,7 @@ use super::{DetailsParts, INDENT, closed_by, inner_indent};
 use crate::dom::build::tests::{app, find};
 use crate::dom::{Dom, Element, Template, UiEvent, UiValue, document};
 use crate::html;
-use crate::widgets::ButtonPressed;
+use crate::widgets::{ButtonPressed, ButtonState};
 
 static ROWS: Template = html!(
     "rows",
@@ -109,12 +109,17 @@ fn code_opens_one_through_dom() {
 #[test]
 fn deeper_rows_go_further_in_after_the_gutter() {
     let mut app = built();
-    // In `a`: one level in. Its gutter's box comes first, then the indent.
+    // In `a`: one level in. Its gutter's column (holding its box) comes
+    // first, then the indent, then the raised box, which looks like a button.
     let summary = find(&mut app, "t/sa1");
     let children: Vec<Entity> = app.world().get::<Children>(summary).unwrap().to_vec();
-    assert_eq!(children[0], find(&mut app, "t/box"));
+    let boxed = find(&mut app, "t/box");
+    let boxed = app.world().get::<ChildOf>(boxed).unwrap();
+    assert_eq!(boxed.parent(), children[0]);
     let room = app.world().get::<Node>(children[1]).unwrap().width;
     assert_eq!(room, px(INDENT));
+    assert!(app.world().get::<ButtonState>(children[2]).is_some());
+    assert!(app.world().get::<ButtonState>(summary).is_none());
     // In `a1`, whose rows go 20 further.
     let summary = find(&mut app, "t/sa2");
     let first = app.world().get::<Children>(summary).unwrap()[0];

@@ -1,7 +1,8 @@
 //! `details` and `summary`: an accordion row. The summary is a row across the
-//! whole width, raised like a button: what in it is marked `gutter` in a
-//! column at the far left, then the indent (deeper rows further in), then the
-//! rest of it, then a chevron at the far right if there is anything to open.
+//! whole width: what in it is marked `gutter` in a column at the far left,
+//! then the indent (deeper rows further in), then a box raised like a button
+//! reaching the right edge, holding the rest of it and a chevron at its far
+//! right if there is anything to open. So each level's box starts further in.
 //! What follows the summary goes in a body under it, shown while `open`
 //! (`details::show_open`).
 
@@ -10,7 +11,7 @@ use bevy::prelude::*;
 use super::{Builder, Inside};
 use crate::dom::check::{Checked, CheckedNode};
 use crate::dom::details::{DetailsParts, Indent, SummaryOf, chevron_turn, inner_indent};
-use crate::widgets::ButtonState;
+use crate::widgets::{BUTTON_BORDER, ButtonState, RAISED_BACKGROUND};
 
 /// Between one row and the next.
 const BODY_GAP: f32 = 4.0;
@@ -18,6 +19,10 @@ const BODY_GAP: f32 = 4.0;
 const CHEVRON: f32 = 12.0;
 const STROKES: [(f32, f32, f32, f32); 2] = [(8.0, -1.0, 5.0, 45.0), (8.0, 4.0, 5.0, -45.0)];
 const STROKE: f32 = 2.0;
+/// Inside the raised box, at its ends (and half that above and below), and
+/// between what is in it.
+const BOX_PADDING: f32 = 8.0;
+const BOX_GAP: f32 = 8.0;
 
 impl Builder<'_, '_, '_> {
     /// Fills a details' element: its summary row, then the body.
@@ -66,7 +71,16 @@ impl Builder<'_, '_, '_> {
             |node: &CheckedNode| matches!(node, CheckedNode::Element(it) if it.attrs.has("gutter"));
         let (gutter, rest): (Vec<CheckedNode>, Vec<CheckedNode>) =
             summary.children.iter().cloned().partition(in_gutter);
-        self.nodes(row, &gutter, within);
+        if !gutter.is_empty() {
+            let column = Node {
+                flex_direction: FlexDirection::Column,
+                justify_content: JustifyContent::Center,
+                flex_shrink: 0.0,
+                ..default()
+            };
+            let column = self.commands.spawn((column, ChildOf(row))).id();
+            self.nodes(column, &gutter, within);
+        }
         if inside.indent > 0.0 {
             let room = Node {
                 width: px(inside.indent),
@@ -75,11 +89,18 @@ impl Builder<'_, '_, '_> {
             };
             self.commands.spawn((room, ChildOf(row)));
         }
-        self.nodes(row, &rest, within);
-        let chevron = opens.then(|| self.chevron(row, within.style.colour, open));
+        let line = within.style.size.pixels() * self.theme.line;
+        let raised = self.commands.spawn((raised_box(line), ChildOf(row))).id();
+        self.nodes(raised, &rest, within);
+        let chevron = opens.then(|| self.chevron(raised, within.style.colour, open));
         // Raised like a button, lit when pointed at, with a ripple when pressed.
-        let look = (ButtonState::Normal, BorderColor::default());
-        self.commands.entity(row).insert((SummaryOf(details), look));
+        let look = (
+            ButtonState::Normal,
+            BackgroundColor(RAISED_BACKGROUND),
+            BorderColor::default(),
+        );
+        self.commands.entity(raised).insert(look);
+        self.commands.entity(row).insert(SummaryOf(details));
         (row, chevron)
     }
 
@@ -108,5 +129,20 @@ impl Builder<'_, '_, '_> {
             self.commands.spawn((line, ChildOf(chevron)));
         }
         chevron
+    }
+}
+
+/// The summary's raised box: from the indent to the right edge, edged like a
+/// button, at least a line of writing tall.
+fn raised_box(line: f32) -> Node {
+    Node {
+        flex_grow: 1.0,
+        min_width: px(0),
+        align_items: AlignItems::Center,
+        column_gap: px(BOX_GAP),
+        border: UiRect::all(px(BUTTON_BORDER)),
+        padding: UiRect::axes(px(BOX_PADDING), px(BOX_PADDING / 2.0)),
+        min_height: px(line + BOX_PADDING),
+        ..default()
     }
 }
