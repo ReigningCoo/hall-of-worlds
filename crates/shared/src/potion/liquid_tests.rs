@@ -114,3 +114,15 @@ fn old_vegetable_oil_loads_as_neutral_oil() {
     assert_eq!(bytes, [0], "Neutral keeps Vegetable's place");
     assert_eq!(ron::to_string(&Oil::Neutral).unwrap(), "Neutral");
 }
+
+#[test]
+fn dirty_water_is_neither_fresh_nor_sold_but_worth_plain_water() {
+    assert_eq!(Water::Dirty.name(), "Dirty Water");
+    assert!(Water::ALL.contains(&Water::Dirty));
+    assert!(Water::Dirty.is_dirty() && !Water::Dirty.is_fresh());
+    assert!(!Water::Salt.is_fresh() && Water::Rain.is_fresh());
+    assert!(!crate::yeast::fresh(Some(&Liquid::Water(Water::Dirty))));
+    let worth = crate::value::per_litre;
+    let dirty = worth(&Liquid::Water(Water::Dirty));
+    assert_eq!(dirty, worth(&Liquid::Water(Water::Plain)));
+}

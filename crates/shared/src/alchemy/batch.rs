@@ -39,12 +39,31 @@ pub(super) struct Batch {
     pub alum_stone: u32,
     /// Alum the Alembic has left behind (`ALUM_A_STONE` a stone).
     pub alum_made: u32,
+    /// Whether Dirty Water went in (procedural liquids plan PR 3): whatever
+    /// is made with a quality is Poor at best.
+    pub dirty: bool,
+    /// 100 ml units of Dirty Water in it.
+    pub dirty_units: u32,
+    /// Dirty Water alone filtered clean: it comes out as Water.
+    pub clean: bool,
 }
 
 impl Batch {
     /// Whether nothing has come before: no mixture and no liquid.
     pub fn is_empty(&self) -> bool {
         self.form.is_none() && self.units == 0 && self.dye.is_none()
+    }
+
+    /// Whether it holds only Dirty Water, nothing else at all: what a Filter
+    /// with no Powder makes clean.
+    pub fn only_dirty_water(&self) -> bool {
+        self.form.is_none()
+            && self.dye.is_none()
+            && self.units > 0
+            && self.dirty_units == self.units
+            && self.mix.is_empty()
+            && self.alcohol == 0
+            && self.alum_stone == 0
     }
 
     /// The product: with liquid in it, diluted over its units into a potion
@@ -66,6 +85,11 @@ impl Batch {
             return match (self.form, contents.is_empty()) {
                 (Some(form), false) => Product::Mixture { form, contents },
                 _ => Product::Nothing,
+            };
+        }
+        if self.clean && self.mix.is_empty() && self.alcohol == 0 {
+            return Product::Water {
+                bottles: self.units,
             };
         }
         if self.mix.is_empty() {

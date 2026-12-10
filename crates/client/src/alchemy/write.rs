@@ -62,6 +62,7 @@ pub(super) fn automatic_name(planned: &Planned, known: Known) -> String {
     let what = match &planned.product {
         Product::Nothing => return "Nothing worth keeping".to_owned(),
         Product::Alcohol { .. } => return "Pure alcohol".to_owned(),
+        Product::Water { .. } => return "Water".to_owned(),
         Product::Dye { tint, .. } => return tint.name(),
         Product::Potion { .. } => "Potion",
         Product::Mixture { form, .. } => match form {

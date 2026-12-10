@@ -6,7 +6,7 @@ use crate::fermentation::Mash;
 use crate::fruit::Fruits;
 use crate::id::Id;
 use crate::item::{Inventory, Item, Quality};
-use crate::potion::{Liquid, Water};
+use crate::potion::Liquid;
 use crate::vegetable::{VegetableSet, Vegetables};
 
 use super::yeasts::usable;
@@ -38,7 +38,7 @@ pub fn fermentable_cask(item: &Item) -> bool {
         !cask.time.is_fermenting()
             && match &cask.liquid {
                 Some(Liquid::Juice(_) | Liquid::Cordial(_)) => true,
-                Some(Liquid::Water(water)) => *water != Water::Salt,
+                Some(Liquid::Water(water)) => water.is_fresh(),
                 _ => false,
             }
     })

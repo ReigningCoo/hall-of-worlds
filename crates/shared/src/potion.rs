@@ -19,7 +19,8 @@ mod roll;
 
 pub use collect::{
     COLLECT_PRACTICE, COLLECT_REACH, FACING_HALF, RAIN_AT, Source, WATER_SKILL, catches_rain,
-    fill_seconds, fill_ticks, filled, holds_water, water_faced, water_from,
+    clean_water_faced, fill_seconds, fill_ticks, filled, holds_water, is_dirty, water_faced,
+    water_from,
 };
 pub use contents::{Contents, Dose};
 pub use form::{BOTTLE_MATERIAL, BottleForm, EMPTY_GRAMS, POTION_GRAMS};

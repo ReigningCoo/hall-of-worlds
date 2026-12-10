@@ -9,7 +9,7 @@ const POTION_PER_EFFECT: u64 = 50_000;
 pub fn per_litre(liquid: &Liquid) -> u64 {
     match liquid {
         Liquid::Water(water) => match water {
-            Water::Plain | Water::Rain => 100,
+            Water::Plain | Water::Rain | Water::Dirty => 100,
             Water::Salt => 50,
             Water::Cave => 500,
             Water::Moon => 5_000,

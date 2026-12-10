@@ -10,7 +10,7 @@ use crate::fermentation::{Drink, Mash, best_tolerance, drink_quality, ferment, f
 use crate::fruit::Fruits;
 use crate::id::Id;
 use crate::item::{Item, Quality};
-use crate::potion::{Liquid, Water};
+use crate::potion::Liquid;
 use crate::vegetable::Vegetables;
 
 /// The Fermenting skill's path: Ferment comes from it.
@@ -140,7 +140,7 @@ fn mash(form: &CaskForm, add: Option<&Item>) -> Result<Mash, FermentRefused> {
         }
         (Some(Liquid::Juice(fruit)), None) => Mash::juice(fruit_def(fruit)?, form.ml),
         (Some(Liquid::Cordial(fruit)), None) => Mash::cordial(fruit_def(fruit)?, form.ml),
-        (Some(Liquid::Water(water)), _) if *water == Water::Salt => {
+        (Some(Liquid::Water(water)), _) if !water.is_fresh() => {
             return Err(FermentRefused::Nothing);
         }
         (Some(Liquid::Water(_)), None) => return Err(FermentRefused::NeedsAdding),

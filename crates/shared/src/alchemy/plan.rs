@@ -41,13 +41,18 @@ pub enum Product {
         tint: crate::dye::Tint,
         bottles: u32,
     },
+    /// Water in `bottles` bottles (procedural liquids plan PR 3): Dirty Water
+    /// alone filtered clean, a bottle per 100 ml.
+    Water { bottles: u32 },
 }
 
 impl Product {
     /// Its doses; none for nothing.
     pub fn contents(&self) -> &Contents {
         match self {
-            Self::Nothing | Self::Alcohol { .. } | Self::Dye { .. } => &NO_CONTENTS,
+            Self::Nothing | Self::Alcohol { .. } | Self::Dye { .. } | Self::Water { .. } => {
+                &NO_CONTENTS
+            }
             Self::Mixture { contents, .. } | Self::Potion { contents, .. } => contents,
         }
     }
@@ -82,6 +87,9 @@ pub struct Planned {
     /// Alum left behind in an Alembic, `ALUM_A_STONE` for each Alum Stone
     /// leached: given with the product on success.
     pub alum: u32,
+    /// Whether Dirty Water went in: the quality, after luck too, is Poor at
+    /// most (`outcome`).
+    pub dirty: bool,
 }
 
 /// Works out what `process` makes.
@@ -113,11 +121,12 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
                 (contributions, extra_kinds) = (ground.contributions, ground.extra_kinds);
                 practised.push(Apparatus::Mortar);
             }
-            Step::Grind { dyes } => {
+            Step::Grind { dyes, dirty } => {
                 if at > 0 || source.is_some() {
                     return Err(Refused::MortarNotFirst);
                 }
                 batch.dye = Some(DyeBatch::ground(dyes)?);
+                batch.dirty |= *dirty;
                 practised.push(Apparatus::Mortar);
             }
             Step::Retort { liquids, solid } => {
@@ -154,7 +163,8 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
             Product::Dye { .. } => worked_score(DYE_PURITY, batch.circulated, process.at_bench),
             _ => worked_quality(product.contents(), batch.circulated, process.at_bench),
         };
-        least_quality(purity, chance, skill_steps(steps, &used, skills), old)
+        let least = least_quality(purity, chance, skill_steps(steps, &used, skills), old);
+        dirtied(least, batch.dirty)
     });
     Ok(Planned {
         product,
@@ -164,5 +174,11 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
         contributions,
         salt: batch.salt_made,
         alum: batch.alum_made,
+        dirty: batch.dirty,
     })
+}
+
+/// A quality made with Dirty Water: Poor at most.
+pub(super) fn dirtied(quality: Quality, dirty: bool) -> Quality {
+    if dirty { Quality::Poor } else { quality }
 }

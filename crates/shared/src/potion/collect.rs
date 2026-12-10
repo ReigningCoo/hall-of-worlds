@@ -40,12 +40,16 @@ pub struct Source {
     pub sea: bool,
     /// Out in the open with no sun in the sky and at least one moon.
     pub moonlit: bool,
+    /// Mud or murky water (`is_dirty`): Dirty Water, whatever else.
+    pub dirty: bool,
 }
 
-/// The water a bottle is filled with: Cave Water underground, Salt Water from
-/// the sea, Moon Water by moonlight, otherwise Water.
+/// The water a bottle is filled with: Dirty Water from mud or murky water,
+/// else Cave Water underground, Salt Water from the sea, Moon Water by
+/// moonlight, otherwise Water.
 pub fn water_from(source: Source) -> Water {
     match source {
+        Source { dirty: true, .. } => Water::Dirty,
         Source {
             underground: true, ..
         } => Water::Cave,
@@ -69,9 +73,18 @@ pub fn catches_rain(outside: bool, rain: f64, temperature: f64) -> bool {
     outside && rain >= RAIN_AT && temperature >= crate::weather::LIGHTNING_WARMEST
 }
 
-/// Whether a cell can be filled from: water, deep or shallow.
+/// Whether a cell can be filled from: water, deep or shallow, murky water
+/// or mud.
 pub fn holds_water(cell: Cell) -> bool {
-    matches!(cell, Cell::Water | Cell::Shallows)
+    matches!(
+        cell,
+        Cell::Water | Cell::Shallows | Cell::MurkyWater | Cell::Mud
+    )
+}
+
+/// Whether a cell's water is dirty: murky water or mud give Dirty Water.
+pub fn is_dirty(cell: Cell) -> bool {
+    matches!(cell, Cell::MurkyWater | Cell::Mud)
 }
 
 /// The water cell someone at `at` facing `heading` would fill from, the
@@ -79,6 +92,16 @@ pub fn holds_water(cell: Cell) -> bool {
 /// straight ahead (or underfoot, wading in it).
 pub fn water_faced(level: &Level, at: Spot, heading: Heading) -> Option<(i64, i64)> {
     let water = |level: &Level, x, y| holds_water(level.cell(x, y));
+    faced_cell(level, at, heading, COLLECT_REACH, FACING_HALF, water)
+}
+
+/// The same, but only clean water (not murky water or mud): what Cooking
+/// takes from water faced.
+pub fn clean_water_faced(level: &Level, at: Spot, heading: Heading) -> Option<(i64, i64)> {
+    let water = |level: &Level, x, y| {
+        let cell = level.cell(x, y);
+        holds_water(cell) && !is_dirty(cell)
+    };
     faced_cell(level, at, heading, COLLECT_REACH, FACING_HALF, water)
 }
 

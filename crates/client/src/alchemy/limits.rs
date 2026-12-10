@@ -120,7 +120,9 @@ pub(super) fn tip(apparatus: Apparatus, filled: bool) -> String {
         Apparatus::Alembic => {
             "A drink or pure alcohol, reducing what is distilled: the stronger, the more"
         }
-        Apparatus::Filter => "A Powder: stats in both add together, the rest are taken out",
+        Apparatus::Filter => {
+            "A Powder: stats in both add together, the rest are taken out; with none, Dirty Water alone comes out as Water"
+        }
         Apparatus::Cupel | Apparatus::Pelican => "",
     };
     match filled {

@@ -63,6 +63,7 @@ impl Inventory {
             OrderInput::Liquid { stack, ml } => {
                 let top = self.cook_stack(stack)?.top();
                 match Held::of(top)?.liquid? {
+                    Liquid::Water(water) if water.is_dirty() => return None,
                     Liquid::Water(_) => RecipeInput::Water { ml },
                     liquid => {
                         let def = ingredients.of_liquid(&liquid)?;

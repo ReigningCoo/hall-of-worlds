@@ -37,6 +37,8 @@ fn water_colour(water: Water) -> Color {
         Water::Salt => Color::srgb(0.6, 0.82, 0.78),
         // Clear, a touch cooler than plain water.
         Water::Rain => Color::srgb(0.78, 0.88, 0.98),
+        // Murky brown-green, from mud and murky water.
+        Water::Dirty => Color::srgb(0.42, 0.40, 0.24),
     }
 }
 

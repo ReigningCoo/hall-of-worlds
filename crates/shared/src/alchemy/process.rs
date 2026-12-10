@@ -34,6 +34,8 @@ pub enum Step<'a> {
     /// Dye once a Retort's water extracts it.
     Grind {
         dyes: Vec<crate::dyestuff::Dyeing>,
+        /// Ground with Dirty Water: the Dye made is Poor at best.
+        dirty: bool,
     },
     /// Liquids, one 100 ml unit each, applied in order to what came before:
     /// waters, oils, drinks and pure alcohol (the last two adding alcohol);

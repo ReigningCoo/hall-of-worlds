@@ -29,12 +29,39 @@ fn the_place_decides_the_water() {
             underground,
             sea,
             moonlit,
+            dirty: false,
         })
     };
     assert_eq!(at(false, false, false), Water::Plain);
     assert_eq!(at(true, false, true), Water::Cave);
     assert_eq!(at(false, true, true), Water::Salt);
     assert_eq!(at(false, false, true), Water::Moon);
+}
+
+#[test]
+fn mud_and_murky_water_give_dirty_water_wherever_they_are() {
+    let everywhere = Source {
+        underground: true,
+        sea: true,
+        moonlit: true,
+        dirty: true,
+    };
+    assert_eq!(water_from(everywhere), Water::Dirty);
+    assert!(is_dirty(Cell::Mud) && is_dirty(Cell::MurkyWater));
+    assert!(!is_dirty(Cell::Water) && !is_dirty(Cell::Shallows));
+}
+
+#[test]
+fn mud_and_murky_water_are_filled_from_but_not_clean() {
+    for dirty in [Cell::Mud, Cell::MurkyWater] {
+        let mut level = shore(5);
+        level.set(5, 5, dirty);
+        let bank = Spot::middle_of((4, 5));
+        assert_eq!(water_faced(&level, bank, Heading::EAST), Some((5, 5)));
+        assert!(holds_water(dirty));
+        let clean = clean_water_faced(&level, bank, Heading::EAST);
+        assert_ne!(clean, Some((5, 5)), "Cooking passes it by");
+    }
 }
 
 #[test]

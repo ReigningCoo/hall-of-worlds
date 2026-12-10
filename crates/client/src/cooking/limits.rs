@@ -22,7 +22,8 @@ use crate::craft_panel::{Input, Refusal, swap};
 pub(super) fn kind_of(item: &Item) -> Option<Kind> {
     let ingredients = Ingredients::built_in();
     if let Some(liquid) = Held::of(item).and_then(|held| held.liquid) {
-        let ok = matches!(liquid, Liquid::Water(_)) || ingredients.of_liquid(&liquid).is_some();
+        let ok = matches!(liquid, Liquid::Water(w) if !w.is_dirty())
+            || ingredients.of_liquid(&liquid).is_some();
         return ok.then_some(Kind::Liquid);
     }
     ingredients.of_item(item).map(|_| Kind::Food)

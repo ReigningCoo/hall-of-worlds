@@ -8,7 +8,7 @@ use shared::brewing::stat_row;
 use shared::id::Id;
 use shared::item::{Item, ItemKind, Quality};
 use shared::item_form::ItemForm;
-use shared::potion::{BottleForm, Contents, Dose, Liquid};
+use shared::potion::{BottleForm, Contents, Dose, Liquid, Water};
 
 use crate::widgets::row_rgb;
 
@@ -37,6 +37,12 @@ pub(super) fn product_item(planned: &Planned) -> Option<Item> {
         Product::Alcohol { .. } => {
             let mut bottle = Item::new(Id::stand_in(0), ItemKind::Bottle);
             let liquid = Some(Liquid::Alcohol);
+            bottle.form = Some(ItemForm::Bottle(BottleForm::new(liquid, 0)));
+            Some(bottle)
+        }
+        Product::Water { .. } => {
+            let mut bottle = Item::new(Id::stand_in(0), ItemKind::Bottle);
+            let liquid = Some(Liquid::Water(Water::Plain));
             bottle.form = Some(ItemForm::Bottle(BottleForm::new(liquid, 0)));
             Some(bottle)
         }
@@ -77,6 +83,8 @@ pub(super) fn product_name(planned: &Planned) -> String {
         Product::Potion { bottles, .. } => format!("{bottles} {quality:?} potions, at least"),
         Product::Alcohol { bottles: 1 } => "A bottle of pure alcohol".to_owned(),
         Product::Alcohol { bottles } => format!("{bottles} bottles of pure alcohol"),
+        Product::Water { bottles: 1 } => "A bottle of Water".to_owned(),
+        Product::Water { bottles } => format!("{bottles} bottles of Water"),
         Product::Dye { tint, bottles: 1 } => format!("A {quality:?} {}, at least", tint.name()),
         Product::Dye { tint, bottles } => {
             format!("{bottles} {quality:?} bottles of {}, at least", tint.name())
@@ -152,7 +160,7 @@ pub(super) fn refused_words(why: OrderRefused) -> &'static str {
             Refused::NotAlcohol => "An Alembic is fed only a drink or pure alcohol.",
             Refused::NothingToCalcine => "A Cupel needs something before it to calcine.",
             Refused::NothingToFilter => "A Filter needs something before it to filter.",
-            Refused::NoPowder => "Put a Powder in the Filter.",
+            Refused::NoPowder => "Put a Powder in the Filter (only Dirty Water alone needs none).",
             Refused::NothingToCirculate => "A Pelican needs something before it to circulate.",
             Refused::Solid => "That solid changes nothing in a Retort.",
             Refused::NotBuilt(_) => "That apparatus can't be used yet.",
