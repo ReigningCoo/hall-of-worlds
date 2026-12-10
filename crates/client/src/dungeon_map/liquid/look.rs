@@ -88,7 +88,7 @@ pub const MUD: LiquidLook = LiquidLook {
     opacity: 1.0,
     flow: 1.0 / 8.0,
     scale: 1.2,
-    sheen: 0.4,
+    sheen: 0.14,
     glow: 0.0,
     detail: 0.45,
 };

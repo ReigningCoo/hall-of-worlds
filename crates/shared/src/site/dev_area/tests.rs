@@ -84,7 +84,7 @@ fn seeds_from_numbers_and_words() {
 fn layouts_are_named() {
     let all = DevLayout::all();
     // The plain ones, the Tavern, the biomes and the kinds.
-    assert_eq!(all.len(), 3 + 1 + 9 + PoiKind::ALL.len());
+    assert_eq!(all.len(), 4 + 1 + 9 + PoiKind::ALL.len());
     for layout in all {
         let name = layout.name();
         assert_eq!(
