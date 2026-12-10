@@ -60,7 +60,7 @@ impl Texture {
 
 /// Smooth, repeating, with mipmaps and some anisotropy for floors seen at a
 /// slant.
-fn repeating() -> ImageSamplerDescriptor {
+pub(super) fn repeating() -> ImageSamplerDescriptor {
     ImageSamplerDescriptor {
         address_mode_u: ImageAddressMode::Repeat,
         address_mode_v: ImageAddressMode::Repeat,

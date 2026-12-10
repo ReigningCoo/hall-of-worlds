@@ -1,39 +1,30 @@
-//! The flat ground of a field's cell, ruined fields included.
+//! What a field's cell's ground is, ruined fields included: drawn as any
+//! outside ground (`outdoor_ground`), with this kind.
 
-use bevy::prelude::*;
+use shared::site::FieldLook;
 
-use super::super::town::{self, DIRT, GRASS_TILE, PLOUGHED_TILE, Paint};
-use super::super::walls::{Layers, Scene};
-use super::{HALF_CELL, RUINED_TILES, Stage};
+use super::super::outdoor_ground::GroundKind;
+use super::{RUINED_TILES, Stage};
 
 /// What the ground of a cell of a ruined field has gone back to: mostly grass,
 /// some still ploughed, some (`None`) the land's own. All clients agree.
-pub(super) fn ruined_tile(x: i64, y: i64) -> Option<Paint> {
+pub(super) fn ruined_ground(x: i64, y: i64) -> Option<GroundKind> {
     match RUINED_TILES.at(&[x, y]) % 100 {
         0..20 => None,
-        20..40 => Some(Paint::Tile(PLOUGHED_TILE)),
-        _ => Some(Paint::Tile(GRASS_TILE)),
+        20..40 => Some(GroundKind::Furrows),
+        _ => Some(GroundKind::SparseGrass),
     }
 }
 
-/// The flat ground of a field's cell. False if it is the land's own, to be
-/// drawn as any outside ground is.
-pub fn build_field(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) -> bool {
-    let tile = if scene.ruined {
-        ruined_tile(x, y)
-    } else {
-        let field = scene.fields.iter().find(|field| field.contains(x, y));
-        Some(match field.map(Stage::of) {
-            Some(Stage::Ploughed) => Paint::Tile(PLOUGHED_TILE),
-            Some(Stage::Trodden) => DIRT,
-            _ => Paint::Tile(GRASS_TILE),
-        })
-    };
-    let Some(tile) = tile else {
-        return false;
-    };
-    let patch = Rect::from_corners(Vec2::splat(-HALF_CELL), Vec2::splat(HALF_CELL));
-    let layer = town::flat_layer(scene, x, y);
-    town::flat_patch(layers, scene, layer, town::cell_centre(x, y), patch, tile);
-    true
+/// The ground of a field's cell, or `None` for the land's own.
+pub fn field_ground(fields: &[FieldLook], ruined: bool, x: i64, y: i64) -> Option<GroundKind> {
+    if ruined {
+        return ruined_ground(x, y);
+    }
+    let field = fields.iter().find(|field| field.contains(x, y))?;
+    Some(match Stage::of(field) {
+        Stage::Ploughed => GroundKind::Furrows,
+        Stage::Trodden => GroundKind::Dirt,
+        Stage::Grass | Stage::Short => GroundKind::SparseGrass,
+    })
 }

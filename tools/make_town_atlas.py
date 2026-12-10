@@ -1,16 +1,14 @@
 """Makes crates/client/assets/town_atlas.png from the AngbandTk tiles: the
-picture a town's hedges, windows, doors, fences, gardens and fields are drawn
-from (roads, walls and roofs are Poly Haven textures). The order must match
-`dungeon_map::town` in the client. Run from the repository's root:
-python tools/make_town_atlas.py (needs Pillow)."""
-
-import random
+picture a town's hedges, windows, doors and fences are drawn from (roads,
+walls and roofs are Poly Haven textures, gardens and fields outside ground).
+The order must match `dungeon_map::town` in the client. Run from the
+repository's root: python tools/make_town_atlas.py (needs Pillow)."""
 
 from PIL import Image, ImageDraw
 
 TILES = "spare_assets/angbandtk/"
 OUT = "crates/client/assets/town_atlas.png"
-COLUMNS, ROWS, SIZE = 8, 5, 32
+COLUMNS, ROWS, SIZE = 8, 4, 32
 
 
 def tile(sheet, row, column):
@@ -98,19 +96,6 @@ def icon_sign(path, colour):
     return out
 
 
-def furrows():
-    """Bare earth in ridges, one every quarter of a cell, so they meet the next
-    cell's."""
-    shades = [(84, 60, 38), (110, 80, 50), (132, 98, 62), (110, 80, 50)]
-    rng = random.Random(1)
-    out = Image.new("RGBA", (SIZE, SIZE))
-    for y in range(SIZE):
-        for x in range(SIZE):
-            r, g, b = shades[x // 2 % len(shades)]
-            d = rng.randint(-5, 5)
-            out.putpixel((x, y), (r + d, g + d, b + d, 255))
-    return out
-
 
 atlas = [
     # Hedge.
@@ -145,12 +130,8 @@ atlas = [
     windmill_sign(),  # Miller
     icon_sign("delapouite/amphora", (200, 110, 70, 255)),  # Potter: terracotta
     icon_sign("lorc/round-bottom-flask", (150, 215, 200, 255)),  # Glassworks: glass
-    # The wood of fences, a garden, and a farm's fields: ploughed with furrows
-    # running north to south, and grass.
+    # The wood of fences.
     tile("e", 12, 3),
-    tile("g", 10, 3),
-    furrows(),
-    tinted(tile("g", 10, 3), (70, 130, 50)),
 ]
 
 sheet = Image.new("RGBA", (COLUMNS * SIZE, ROWS * SIZE))

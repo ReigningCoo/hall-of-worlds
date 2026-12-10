@@ -1,4 +1,4 @@
-//! Flat roads and gardens, and flat pieces of a paint.
+//! Flat roads, and flat pieces of a paint.
 
 use bevy::prelude::*;
 
@@ -7,7 +7,7 @@ use super::super::mesh::MEMORY_SHADE;
 use super::super::walls::{Layer, Layers, Scene};
 use super::{HALF_CELL, Paint, cell_centre, emit, road_paint};
 
-/// The flat road or garden at `(x, y)`.
+/// The flat road at `(x, y)`.
 pub fn build_flat(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
     let Some(paint) = road_paint(scene.level.cell(x, y)) else {
         return;

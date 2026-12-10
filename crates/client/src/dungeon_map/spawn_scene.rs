@@ -9,7 +9,7 @@ use bevy::render::render_resource::Face;
 use super::mesh::Surface;
 use super::sight_lines::{MaskSide, SightMask, SurfaceMaterial};
 use super::textures::MipQueue;
-use super::theme::{Picture, Theme};
+use super::theme::Theme;
 use super::{
     BLEND_DEPTH_BIAS, DungeonScene, MEMORY_ALPHA, MemoryPart, SEE_THROUGH_ALPHA, SeeThroughPart,
     SolidPart, StairsThroughPart, SurfaceMaterials,
@@ -233,15 +233,11 @@ pub(super) fn spawn_scene(
         )),
     });
     super::rain::spawn(&mut commands, scene, &mut meshes, &mut rain_materials);
-    let Picture::Tile(ground) = dressing.picture(Surface::Ground) else {
-        unreachable!("the outside ground is a tile until it has textures");
-    };
     let surfaces = SurfaceMaterials {
         solid,
         memory,
         see_through,
         stairs_through,
-        ground_picture: load_tile(&asset_server, ground),
     };
     super::dress::dress(
         &surfaces,
@@ -252,6 +248,10 @@ pub(super) fn spawn_scene(
         &mut mip_queue,
     );
     commands.insert_resource(surfaces);
+    commands.insert_resource(super::outdoor_ground::GroundLayers::load(
+        &asset_server,
+        &mut mip_queue,
+    ));
 }
 
 /// Loads a tile picture, sampled pixel by pixel to keep the pixel art crisp.

@@ -1,7 +1,7 @@
-//! Draws what only towns have: roads, gardens with hedges, and solid
+//! Draws what only towns have: roads, hedges round gardens, and solid
 //! buildings with roofs. Roads, walls and roofs are Poly Haven textures by
-//! what they are made of (`Paint::Built`, each its own surface); gardens,
-//! hedges, windows and doors are tiles of one picture
+//! what they are made of (`Paint::Built`, each its own surface); hedges,
+//! windows, doors and fences are tiles of one picture
 //! (`assets/town_atlas.png`, made by `tools/make_town_atlas.py`).
 //!
 //! A building's walls stand down the middle of its outermost cells, as in
@@ -41,7 +41,7 @@ use emit::{emit_as_given, light_at};
 use faces::{Piece, face_layer, side_shade, strip, upright, wall_face};
 pub use flat::build_flat;
 use flat::flat_uv;
-pub(super) use flat::{flat_layer, flat_patch, layer_colour};
+pub(super) use flat::{flat_layer, layer_colour};
 use hedge::Hedge;
 pub use hedges::build_hedges;
 use mill::{MILL_ROOF_RISE, build_mill};
@@ -51,7 +51,7 @@ use roof::{Roof, roof_centre};
 
 /// Tiles across and down the atlas.
 const COLUMNS: f32 = 8.0;
-const ROWS: f32 = 5.0;
+const ROWS: f32 = 4.0;
 /// Pixels across a tile of the atlas.
 const ATLAS_TILE_PIXELS: u32 = 32;
 
@@ -61,11 +61,6 @@ const WINDOW_TILE: usize = 1;
 const LIT_WINDOW_TILE: usize = 2;
 const FIRST_DOOR_TILE: usize = 3;
 pub(super) const FENCE_TILE: usize = 29;
-const GARDEN_TILE: usize = 30;
-pub(super) const PLOUGHED_TILE: usize = 31;
-pub(super) const GRASS_TILE: usize = 32;
-/// A pen's trodden earth: a dirt track's.
-pub(super) const DIRT: Paint = Paint::Built(super::mesh::Built::DirtTrack);
 
 const HALF_CELL: f32 = CELL_SIZE / 2.0;
 

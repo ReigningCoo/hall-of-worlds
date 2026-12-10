@@ -114,7 +114,7 @@ pub(super) fn build_floor(
         (&[view], now, &draw, &empty),
         &light,
         &level.stairs,
-        (&[], &BTreeSet::new(), &[], &level.walls, info.ruined),
+        (&[], &BTreeSet::new(), &[], &level.walls),
         // Never cut down near the player: other floors aren't in the way
         // (the wedge leaves out the floors above that would be).
         (local, building.shape, false, false, above),

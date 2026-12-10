@@ -5,7 +5,7 @@ use shared::dungeon::Cell;
 use shared::site::{BuildingKind, BuildingLook, RoofKind, WallKind};
 
 use super::super::mesh::Built;
-use super::{ATLAS_TILE_PIXELS, COLUMNS, FIRST_DOOR_TILE, GARDEN_TILE, Paint, ROWS};
+use super::{ATLAS_TILE_PIXELS, COLUMNS, FIRST_DOOR_TILE, Paint, ROWS};
 
 /// Picture coordinates in a tile of the atlas, from coordinates in that tile.
 pub(in crate::dungeon_map) fn atlas_uv(tile: usize, u: f32, v: f32) -> [f32; 2] {
@@ -16,12 +16,9 @@ pub(in crate::dungeon_map) fn atlas_uv(tile: usize, u: f32, v: f32) -> [f32; 2] 
     ]
 }
 
-/// A road's texture, or a garden's tile.
+/// A road's texture.
 pub(super) fn road_paint(cell: Cell) -> Option<Paint> {
-    match cell {
-        Cell::Garden => Some(Paint::Tile(GARDEN_TILE)),
-        cell => Built::of_road(cell).map(Paint::Built),
-    }
+    Built::of_road(cell).map(Paint::Built)
 }
 
 pub(super) fn wall_paint(kind: WallKind) -> Paint {
