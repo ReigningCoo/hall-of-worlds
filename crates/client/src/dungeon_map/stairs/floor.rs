@@ -23,7 +23,7 @@ pub(super) fn floor_whole(
     let half = CELL_SIZE / 2.0;
     let corners = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
         .map(|(x, z)| centre + Vec3::new(x * half, 0.0, z * half));
-    meshes[floor as usize].free(
+    meshes[floor.index()].free(
         corners,
         Vec3::Y,
         corners.map(|p| floor_uv(p, centre)),
@@ -62,7 +62,7 @@ pub(super) fn floor_with_hole(
     for (i, &a) in outline.iter().enumerate() {
         let b = outline[(i + 1) % outline.len()];
         let corners = [a, b, to_edge(b), to_edge(a)].map(|p| centre + p);
-        meshes[floor as usize].free(
+        meshes[floor.index()].free(
             corners,
             Vec3::Y,
             corners.map(|p| floor_uv(p, centre)),
@@ -83,7 +83,7 @@ pub(super) fn light_under_ladder(
         let b = outline[(i + 1) % outline.len()];
         // A triangle, as a quad with two corners the same.
         let corners = [centre, centre + a, centre + b, centre + b];
-        meshes[floor as usize].free(
+        meshes[floor.index()].free(
             corners,
             Vec3::Y,
             corners.map(|p| floor_uv(p, centre)),

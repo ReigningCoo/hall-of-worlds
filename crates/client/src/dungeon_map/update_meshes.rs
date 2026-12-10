@@ -16,7 +16,7 @@ use super::put_meshes::put_meshes;
 use super::sight_lines::SightLines;
 use super::theme::Theme;
 use super::viewers;
-use super::wild_ground::GroundTint;
+use super::wild_ground::Wild;
 use super::{MemoryPart, SeeThroughPart, Shown, SolidPart, StairsThroughPart};
 use crate::common::{
     CurrentDungeon, DrawnGround, HallBend, LightSource, Lightning, MapPosition, OtherLevels,
@@ -81,7 +81,6 @@ pub(super) fn update_meshes(
         mut window_glow,
         lines,
         mut lines_seen,
-        tint,
         lightning,
         (heights, bend),
         cone,
@@ -91,7 +90,6 @@ pub(super) fn update_meshes(
         Local<Spill>,
         Res<SightLines>,
         Local<u64>,
-        Res<GroundTint>,
         Res<Lightning>,
         (Res<DrawnGround>, Res<HallBend>),
         Res<PlayerCone>,
@@ -113,7 +111,6 @@ pub(super) fn update_meshes(
         || outside.is_changed()
         || lightning.is_changed()
         || town_lights.is_changed()
-        || tint.is_changed()
         || heights.is_changed()
         || bend.is_changed()
         || swings.is_changed()
@@ -226,18 +223,20 @@ pub(super) fn update_meshes(
         light.add_source(level, (position.x, position.y), &source);
     }
     light.raise_to(graphics.least_light());
-    let ruined = dungeon.info.as_ref().is_some_and(|info| info.ruined);
     let theme = Theme::of_level(dungeon.info.as_ref().map(|info| info.kind));
     let looks = (
         &dungeon.buildings[..],
         &town_lights.0,
         &dungeon.fields[..],
         &dungeon.walls[..],
-        ruined,
     );
     let (below, above) = own_stack(dungeon.info.as_ref(), &others);
     let seen_now = (&views[..], &drawn, &remembered, &cut);
-    let (stairs, wild) = (&dungeon.stairs, tint.wild(&heights));
+    let wild = Wild {
+        wilderness: dungeon.is_wilderness(),
+        heights: &heights,
+    };
+    let (stairs, wild) = (&dungeon.stairs, Some(wild));
     let mut built = build_posed(
         level,
         seen_now,
@@ -255,11 +254,11 @@ pub(super) fn update_meshes(
 
     let solid = solid
         .iter_mut()
-        .map(|(part, mesh, shown)| (part.0 as usize, mesh, shown));
+        .map(|(part, mesh, shown)| (part.0.index(), mesh, shown));
     put_meshes(&mut meshes, built.solid, &built.has_solid, true, solid);
     let memory = memory
         .iter_mut()
-        .map(|(part, mesh, shown)| (part.0 as usize, mesh, shown));
+        .map(|(part, mesh, shown)| (part.0.index(), mesh, shown));
     // In the Hall too, where the whole stretch is remembered (`site::hall`),
     // so the gates never hang over black outside the player's cone.
     put_meshes(
@@ -270,7 +269,7 @@ pub(super) fn update_meshes(
         memory,
     );
     let through = stairs_through.iter_mut();
-    let through = through.map(|(part, mesh, shown)| (part.0 as usize, mesh, shown));
+    let through = through.map(|(part, mesh, shown)| (part.0.index(), mesh, shown));
     put_meshes(
         &mut meshes,
         built.stairs_through,

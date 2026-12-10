@@ -1,10 +1,12 @@
 //! Which pictures a site is drawn with: walls and floors by the kind of place
 //! (stone, desert, wood, tents, the Way Inn, crypts, caves, ice, the Hall),
 //! each a few of Poly Haven's textures (`textures`) with one picked per site
-//! (`pick`); doors, timber and furniture's atlas the same everywhere; the
-//! outside ground, water, lava and the town's atlas still small pixel-art
-//! tiles.
+//! (`pick`); doors, timber and furniture's atlas the same everywhere; a
+//! town's roads, walls and roofs and walls round sites by what they are made
+//! of (`built_texture`); the outside ground by the land (`outdoor_ground`);
+//! water, lava and the town's atlas still small pixel-art tiles.
 
+mod built;
 mod lists;
 
 use shared::poi::PoiKind;
@@ -13,11 +15,12 @@ use shared::rng::Seed;
 
 use super::mesh::Surface;
 use super::textures::Texture;
+use built::built_texture;
 use lists::*;
 
-/// All of a town's roads, gardens, walls, roofs and doors.
+/// A town's hedges, windows, doors and fences (its roads, walls
+/// and roofs are textures: `built_texture`).
 pub const TOWN_ATLAS: &str = "town_atlas.png";
-const GROUND: &str = "angbandtk/dg_grounds32_01_00.png";
 const WATER: &str = "angbandtk/dg_grounds32_02_00.png";
 const LAVA: &str = "angbandtk/dg_grounds32_04_00.png";
 
@@ -48,6 +51,9 @@ pub enum Picture {
     Texture(Texture),
     /// A small picture sampled pixel by pixel, a cell a tile.
     Tile(&'static str),
+    /// The outside ground: a texture by the land under each cell
+    /// (`outdoor_ground`).
+    Ground,
 }
 
 /// One site's wall and floor, picked from its theme.
@@ -111,11 +117,12 @@ impl Dressing {
             Surface::Wall | Surface::WallBlend => Picture::Texture(self.wall),
             Surface::Door => Picture::Texture(DOOR),
             Surface::Timber => Picture::Texture(TIMBER),
-            Surface::Ground => Picture::Tile(GROUND),
+            Surface::Ground => Picture::Ground,
             Surface::Water => Picture::Tile(WATER),
             Surface::Lava => Picture::Tile(LAVA),
             Surface::Town | Surface::TownBlend => Picture::Tile(TOWN_ATLAS),
             Surface::Furniture => Picture::Texture(FURNITURE),
+            Surface::Built(built) => Picture::Texture(built_texture(built)),
         }
     }
 }

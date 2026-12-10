@@ -1,6 +1,8 @@
-//! Draws what only towns have, all from one picture (`assets/town_atlas.png`,
-//! made by `tools/make_town_atlas.py`): roads, gardens with hedges, and solid
-//! buildings with roofs.
+//! Draws what only towns have: roads, hedges round gardens, and solid
+//! buildings with roofs. Roads, walls and roofs are Poly Haven textures by
+//! what they are made of (`Paint::Built`, each its own surface); hedges,
+//! windows, doors and fences are tiles of one picture
+//! (`assets/town_atlas.png`, made by `tools/make_town_atlas.py`).
 //!
 //! A building's walls stand down the middle of its outermost cells, as in
 //! `walls`, but it is drawn as a whole: walls of different buildings don't
@@ -24,11 +26,12 @@ mod hedge;
 mod hedges;
 mod mill;
 mod opening;
+mod paint;
 mod roof;
 
 pub(super) use atlas::atlas_uv;
 pub use atlas::door_picture;
-use atlas::{flat_uv, kind_index, road_tile, roof_tile, wall_tile};
+use atlas::{kind_index, road_paint, roof_paint, wall_paint};
 use building_cell::build_cell;
 pub use buildings::build_buildings;
 use door_window::build_door_or_window;
@@ -37,32 +40,27 @@ pub(super) use emit::{cell_centre, emit};
 use emit::{emit_as_given, light_at};
 use faces::{Piece, face_layer, side_shade, strip, upright, wall_face};
 pub use flat::build_flat;
-pub(super) use flat::{flat_layer, flat_patch, layer_colour};
+use flat::flat_uv;
+pub(super) use flat::{flat_layer, layer_colour};
 use hedge::Hedge;
 pub use hedges::build_hedges;
 use mill::{MILL_ROOF_RISE, build_mill};
 use opening::Opening;
+pub(in crate::dungeon_map) use paint::{Paint, Painted};
 use roof::{Roof, roof_centre};
 
 /// Tiles across and down the atlas.
 const COLUMNS: f32 = 8.0;
-const ROWS: f32 = 7.0;
+const ROWS: f32 = 4.0;
 /// Pixels across a tile of the atlas.
 const ATLAS_TILE_PIXELS: u32 = 32;
 
 /// Where things are in the atlas: the order `make_town_atlas.py` puts them.
-const GARDEN_TILE: usize = 6;
-pub(super) const HEDGE_TILE: usize = 7;
-const FIRST_WALL_TILE: usize = 8;
-const FIRST_ROOF_TILE: usize = 13;
-const WINDOW_TILE: usize = 18;
-const LIT_WINDOW_TILE: usize = 19;
-const FIRST_DOOR_TILE: usize = 20;
-/// A dirt track's, also a pen's trodden earth.
-pub(super) const DIRT_TILE: usize = 0;
-pub(super) const PLOUGHED_TILE: usize = 46;
-pub(super) const GRASS_TILE: usize = 47;
-pub(super) const FENCE_TILE: usize = 48;
+pub(super) const HEDGE_TILE: usize = 0;
+const WINDOW_TILE: usize = 1;
+const LIT_WINDOW_TILE: usize = 2;
+const FIRST_DOOR_TILE: usize = 3;
+pub(super) const FENCE_TILE: usize = 29;
 
 const HALF_CELL: f32 = CELL_SIZE / 2.0;
 

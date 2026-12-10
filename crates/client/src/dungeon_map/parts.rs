@@ -34,8 +34,6 @@ pub(super) struct SurfaceMaterials {
     pub(super) see_through: Handle<SurfaceMaterial>,
     /// Of stairs in the way of a viewer, in `Surface::ALL` order.
     pub(super) stairs_through: Vec<Handle<SurfaceMaterial>>,
-    /// The outside ground's picture as drawn, for `colour_ground` to copy.
-    pub(super) ground_picture: Handle<Image>,
 }
 
 /// The mesh of one kind of surface (floors, solid walls...).

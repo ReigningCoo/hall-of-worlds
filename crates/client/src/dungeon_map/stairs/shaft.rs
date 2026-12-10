@@ -26,7 +26,7 @@ pub(super) fn shaft(meshes: &mut [Builder], centre: Vec3, hole: Hole, lit: Vec3)
         let v = STAIRS_DOWN_DEPTH / CELL_SIZE;
         let top = lit * RIM_SHADE;
         let bottom = lit * DEEPEST_SHADE;
-        meshes[Surface::Wall as usize].free(
+        meshes[Surface::Wall.index()].free(
             [a, b, b - depth, a - depth],
             normal,
             [[u0, 0.0], [u1, 0.0], [u1, v], [u0, v]],
@@ -36,7 +36,7 @@ pub(super) fn shaft(meshes: &mut [Builder], centre: Vec3, hole: Hole, lit: Vec3)
         // A slice of the base, from the middle.
         let base = centre - depth;
         let corners = [base, a - depth, b - depth, base];
-        meshes[Surface::Floor as usize].free(
+        meshes[Surface::Floor.index()].free(
             corners,
             Vec3::Y,
             corners.map(|p| floor_uv(p, centre)),

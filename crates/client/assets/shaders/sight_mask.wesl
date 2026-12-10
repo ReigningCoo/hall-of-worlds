@@ -34,9 +34,16 @@ struct Mask {
     // colour (those without are swapped for plain copies on the CPU).
     plain: f32,
     // 1 when `relief_map` holds the picture's normal map, shaded against
-    // `KEY_LIGHT` on top of the baked light. 64 bytes in all: WebGL 2 needs a
-    // multiple of 16.
+    // `KEY_LIGHT` on top of the baked light.
     relief: f32,
+    // The outside ground (`outdoor_ground`): the cell `ground_map`'s first
+    // texel is for, and its cells across and down (0: not the ground).
+    ground_origin: vec2<f32>,
+    ground_size: vec2<f32>,
+    // World units each layer of `ground_layers` repeats over, four to a
+    // vector (0: not loaded yet). 144 bytes in all: WebGL 2 needs a multiple
+    // of 16.
+    ground_repeat: array<vec4<f32>, 4>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> mask: Mask;
@@ -44,6 +51,9 @@ struct Mask {
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var mask_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(103) var relief_map: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(104) var relief_sampler: sampler;
+@group(constants::MATERIAL_BIND_GROUP) @binding(105) var ground_layers: texture_2d_array<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(106) var ground_sampler: sampler;
+@group(constants::MATERIAL_BIND_GROUP) @binding(107) var ground_map: texture_2d<f32>;
 
 // How far in front of an upright surface the mask is read, in world units (a
 // tenth of a cell): a wall's side stands right on the edge of what is in sight.
@@ -72,6 +82,13 @@ const KEY_LIGHT: vec3<f32> = vec3<f32>(-0.45, 0.8, -0.4);
 const RELIEF_STRENGTH: f32 = 0.9;
 const RELIEF_LEAST: f32 = 0.45;
 const RELIEF_MOST: f32 = 1.45;
+
+// The outside ground: a cell's size in world units (`CELL_SIZE`), how many
+// kinds there are (the normal maps follow the colours in `ground_layers`),
+// and how far, in cells, the borders between kinds wander.
+const CELL: f32 = 24.0;
+const GROUND_KINDS: i32 = 16;
+const GROUND_WANDER: f32 = 0.35;
 
 // Memory's sepia (`common::sepia`): how far each channel bends from grey, and
 // the palest colour it reaches, both on screen (sRGB).
@@ -111,13 +128,97 @@ fn picture_axes(normal: vec3<f32>, at: vec3<f32>, uv: vec2<f32>) -> mat2x3<f32> 
 // How much brighter or darker the normal map makes a texel than its flat
 // surface, under `KEY_LIGHT`.
 fn relief_shade(normal: vec3<f32>, at: vec3<f32>, uv: vec2<f32>) -> f32 {
-    let axes = picture_axes(normal, at, uv);
     let bump = textureSample(relief_map, relief_sampler, uv).xyz * 2.0 - 1.0;
+    return relief_of(normal, at, uv, bump);
+}
+
+// How much a normal map bends a surface's normal, for a texel `bump` of it.
+fn relief_of(normal: vec3<f32>, at: vec3<f32>, uv: vec2<f32>, bump: vec3<f32>) -> f32 {
+    let axes = picture_axes(normal, at, uv);
     // OpenGL normal maps: green points up the picture, against `v`.
     let bent = normalize(axes[0] * bump.x - axes[1] * bump.y + normal * bump.z);
     let key = normalize(KEY_LIGHT);
     let change = dot(bent, key) - dot(normal, key);
     return clamp(1.0 + change * RELIEF_STRENGTH, RELIEF_LEAST, RELIEF_MOST);
+}
+
+// A smooth bump between 0 and 1 over the world, for the ground's borders.
+fn wander(at: vec2<f32>) -> f32 {
+    let cell = floor(at);
+    let t = at - cell;
+    let s = t * t * (3.0 - 2.0 * t);
+    let a = hash(cell);
+    let b = hash(cell + vec2<f32>(1.0, 0.0));
+    let c = hash(cell + vec2<f32>(0.0, 1.0));
+    let d = hash(cell + vec2<f32>(1.0, 1.0));
+    return mix(mix(a, b, s.x), mix(c, d, s.x), s.y);
+}
+
+// A number from 0 to 1 for a whole-numbered place (Dave Hoskins' hash
+// without sine, which keeps its precision far from the origin).
+fn hash(at: vec2<f32>) -> f32 {
+    var p = fract(vec3<f32>(at.x, at.y, at.x) * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z);
+}
+
+// The ground kind (its layer) of a cell, clamped to the map.
+fn ground_kind(cell: vec2<i32>) -> i32 {
+    let size = vec2<i32>(mask.ground_size);
+    let at = clamp(cell - vec2<i32>(mask.ground_origin), vec2<i32>(0), size - vec2<i32>(1));
+    return i32(round(textureLoad(ground_map, at, 0).r * 255.0));
+}
+
+fn ground_repeat(kind: i32) -> f32 {
+    return mask.ground_repeat[kind / 4][kind % 4];
+}
+
+// The outside ground at a place: each of the four cells round it its own
+// kind's texture, blended by how near their middles are (the borders
+// wandering), with its normal map's bump. `uv` is in world units; `levels`
+// how many mip levels there are, and `plain` the last one only.
+struct Ground {
+    colour: vec3<f32>,
+    bump: vec3<f32>,
+}
+
+fn ground_at(at: vec3<f32>, uv: vec2<f32>, plain: bool) -> Ground {
+    let across = dpdx(uv);
+    let down = dpdy(uv);
+    let place = at.xz / CELL;
+    let bend = vec2<f32>(wander(place * 1.7), wander(place * 1.7 + vec2<f32>(31.0, 17.0)));
+    let moved = place + (bend - 0.5) * 2.0 * GROUND_WANDER;
+    let first = floor(moved);
+    let t = moved - first;
+    let s = t * t * (3.0 - 2.0 * t);
+    let last = f32(textureNumLevels(ground_layers) - 1u);
+    var ground = Ground(vec3<f32>(0.0), vec3<f32>(0.0));
+    for (var corner = 0; corner < 4; corner++) {
+        let offset = vec2<i32>(corner % 2, corner / 2);
+        let weight = mix(1.0 - s.x, s.x, f32(offset.x)) * mix(1.0 - s.y, s.y, f32(offset.y));
+        let kind = ground_kind(vec2<i32>(first) + offset);
+        let scale = 1.0 / max(ground_repeat(kind), 1.0);
+        let here = uv * scale;
+        var colour: vec4<f32>;
+        var relief: vec4<f32>;
+        if plain {
+            colour = textureSampleLevel(ground_layers, ground_sampler, here, kind, last);
+            relief = vec4<f32>(0.5, 0.5, 1.0, 1.0);
+        } else {
+            colour = textureSampleGrad(
+                ground_layers, ground_sampler, here, kind, across * scale, down * scale,
+            );
+            relief = textureSampleGrad(
+                ground_layers, ground_sampler, here, kind + GROUND_KINDS, across * scale,
+                down * scale,
+            );
+            // Stored as plain numbers in an sRGB array: undone.
+            relief = vec4<f32>(pow(relief.rgb, vec3<f32>(1.0 / GAMMA)), relief.a);
+        }
+        ground.colour += colour.rgb * weight;
+        ground.bump += (relief.xyz * 2.0 - 1.0) * weight;
+    }
+    return ground;
 }
 
 // A colour in linear light as memory's sepia, its lightness kept.
@@ -168,6 +269,35 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         input.uv = fract(in.uv - moved);
     }
     var pbr_input = pbr_input_from_standard_material(input, is_front);
+    if mask.ground_size.x > 0.0 && mask.ground_repeat[0].x > 0.0 {
+        let plain = mask.plain > 0.5;
+        let uv = world_uv(in.world_position.xyz, normal);
+        let ground = ground_at(in.world_position.xyz, uv, plain);
+        var texel = ground.colour;
+        if mask.sepia > 0.5 {
+            texel = sepia(texel);
+        }
+        var colour = pbr_bindings::material.base_color * vec4<f32>(texel, 1.0);
+        @if(VERTEX_COLORS) {
+            colour *= in.color;
+        }
+        if !plain {
+            var facing = normal;
+            if !is_front {
+                facing = -normal;
+            }
+            let shade = relief_of(facing, in.world_position.xyz, uv, ground.bump);
+            colour = vec4<f32>(colour.rgb * shade, colour.a);
+        }
+        pbr_input.material.base_color = alpha_discard(
+            pbr_input.material.flags,
+            pbr_input.material.alpha_cutoff,
+            colour,
+        );
+        var out: FragmentOutput;
+        out.color = main_pass_post_lighting_processing(pbr_input, pbr_input.material.base_color);
+        return out;
+    }
     // Sepia and plain colours are worked out from the picture itself, before
     // the material's and the vertices' colours (the baked light) multiply it.
     let levels = textureNumLevels(pbr_bindings::base_color_texture);

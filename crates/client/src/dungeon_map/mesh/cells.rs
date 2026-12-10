@@ -10,7 +10,6 @@ use super::super::field;
 use super::super::furniture::build_furniture;
 use super::super::holes::build_hole;
 use super::super::liquid::build_cell;
-use super::super::oasis::build_grass_or_tree;
 use super::super::rampart;
 use super::super::stairs::{build_stairs, hides_viewer};
 use super::super::town;
@@ -42,8 +41,11 @@ pub(super) fn build_cell_at(
             // Only sent to truesight: otherwise it arrives as a wall.
             build_secret_door(layers, scene, (x, y));
         }
-    } else if cell.is_road() || cell == Cell::Garden {
+    } else if cell.is_road() {
         town::build_flat(layers, scene, (x, y));
+    } else if cell == Cell::Garden {
+        // Ground of its own (`outdoor_ground`), with hedges round it.
+        build_open_cell(layers, scene, (x, y), None);
         town::build_hedges(layers, scene, (x, y));
     } else if level.is_opening(x, y) {
         build_opening(layers, scene, (x, y));
@@ -51,14 +53,15 @@ pub(super) fn build_cell_at(
         // Open space beside an upper floor: nothing of its own.
     } else if cell == Cell::Hole {
         build_hole(layers, scene, (x, y));
-    } else if cell == Cell::Field && field::build_field(layers, scene, (x, y)) {
-        // Drawn: anything else of a field is the land's own ground.
-        field::build_pen(layers, scene, (x, y));
-    } else if scene.tint.is_some() && matches!(cell, Cell::Grass | Cell::Tree | Cell::WorldGate) {
-        // The wilderness: its own ground (trees are `trees`' models).
+    } else if cell == Cell::Field {
+        // Its ground is `outdoor_ground`'s, by the field's stage.
         build_open_cell(layers, scene, (x, y), None);
-    } else if build_grass_or_tree(layers, scene, (x, y)) {
-        // An oasis's grass (its trees are `trees`' models).
+        field::build_pen(layers, scene, (x, y));
+    } else if matches!(cell, Cell::Grass | Cell::Tree)
+        || (scene.wilderness && cell == Cell::WorldGate)
+    {
+        // Ground of its own (trees are `trees`' models).
+        build_open_cell(layers, scene, (x, y), None);
     } else {
         let found = stairs.iter().find(|s| (s.x, s.y) == (x, y));
         build_open_cell(layers, scene, (x, y), found);
@@ -71,15 +74,14 @@ pub(super) fn build_cell_at(
 fn build_ground(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
     let centre = Vec3::new(x as f32 * CELL_SIZE, 0.0, y as f32 * CELL_SIZE);
     let half = CELL_SIZE / 2.0;
-    let ground = Surface::Ground as usize;
+    let ground = Surface::Ground.index();
     if !scene.sight.is_seen(x, y) {
         let shade = Vec3::splat(MEMORY_SHADE);
         layers.memory[ground].quad(centre, Vec3::Y, Vec3::NEG_Z, (half, half), |_| shade);
         return;
     }
     let Scene { level, light, .. } = *scene;
-    let tint = scene.tint.map_or(Vec3::ONE, |tints| tints.at(x, y, false));
-    let lit = |p| with_ambient(corner_light(level, light, p).unwrap_or(light.at(x, y))) * tint;
+    let lit = |p| with_ambient(corner_light(level, light, p).unwrap_or(light.at(x, y)));
     layers.solid[ground].quad(centre, Vec3::Y, Vec3::NEG_Z, (half, half), lit);
 }
 
@@ -98,7 +100,7 @@ pub(super) fn build_open_cell(
     let centre = Vec3::new(x as f32 * CELL_SIZE, 0.0, y as f32 * CELL_SIZE);
     // A World Gate's floor in the wilderness is the land's own ground.
     let surface = match level.cell(x, y) {
-        Cell::WorldGate if scene.tint.is_some() => Surface::Ground,
+        Cell::WorldGate if scene.wilderness => Surface::Ground,
         cell => Surface::of_flat(cell),
     };
     if !scene.sight.is_seen(x, y) {
@@ -115,7 +117,7 @@ pub(super) fn build_open_cell(
             ),
             None => {
                 let half = CELL_SIZE / 2.0;
-                layers.memory[surface as usize].quad(
+                layers.memory[surface.index()].quad(
                     centre,
                     Vec3::Y,
                     Vec3::NEG_Z,
@@ -146,17 +148,16 @@ pub(super) fn build_open_cell(
             );
         }
         None => {
-            let cell = level.cell(x, y);
-            let tint = scene
-                .tint
-                .filter(|_| surface == Surface::Ground)
-                .map_or(Vec3::ONE, |tints| tints.at(x, y, cell == Cell::Grass));
             // Water frozen by a spell: the floor's tile, icy blue.
-            let tint = if cell == Cell::Ice { ICE_TINT } else { tint };
+            let tint = if level.cell(x, y) == Cell::Ice {
+                ICE_TINT
+            } else {
+                Vec3::ONE
+            };
             // After the ambient light, which would wash it out at night.
             let lit = |p| with_ambient(floor_light(p)) * tint;
             let half = CELL_SIZE / 2.0;
-            layers.solid[surface as usize].quad(centre, Vec3::Y, Vec3::NEG_Z, (half, half), lit);
+            layers.solid[surface.index()].quad(centre, Vec3::Y, Vec3::NEG_Z, (half, half), lit);
         }
     }
 }

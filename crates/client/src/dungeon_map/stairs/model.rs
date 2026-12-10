@@ -69,10 +69,10 @@ impl Model<'_> {
         let colours = corners.map(|p| self.colour_at(p) * shade * tint);
         match self.through.as_deref_mut() {
             Some(through) if corners.iter().any(|p| p.y > 0.01) => {
-                through[surface as usize].free(corners, normal, uvs, colours);
+                through[surface.index()].free(corners, normal, uvs, colours);
             }
             _ => {
-                self.meshes[surface as usize].free(corners, normal, uvs, colours);
+                self.meshes[surface.index()].free(corners, normal, uvs, colours);
                 let hull = grown_face(corners, normal, OUTLINE_WIDTH);
                 add_face(&mut self.outlined.black, hull, normal);
             }

@@ -21,7 +21,9 @@ pub(super) fn block(
     let share = |length: f32| (length / CELL_SIZE).clamp(0.05, 1.0);
     let uvs = |across: f32, up: f32| {
         let (u, v) = (share(across), share(up));
-        [(0.0, v), (u, v), (u, 0.0), (0.0, 0.0)].map(|(u, v)| town::atlas_uv(build.tile, u, v))
+        build
+            .paint
+            .corners([(0.0, v), (u, v), (u, 0.0), (0.0, 0.0)])
     };
     let top = town::layer_colour(layer) * build.shade;
     let side = top * SIDE_SHADE;

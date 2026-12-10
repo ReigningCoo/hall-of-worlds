@@ -4,7 +4,10 @@ use bevy::prelude::*;
 use shared::climate::{ClimateSample, SNOW_TEMPERATURE};
 use shared::surface::SurfaceSample;
 
-use super::{BIOME_JITTER, Band, RIVER_FREEZE_INLAND, RIVER_FREEZE_TEMPERATURE, SurfaceKind};
+use super::{
+    BIOME_JITTER, Band, RIVER_FREEZE_INLAND, RIVER_FREEZE_TEMPERATURE, SurfaceKind, TUNDRA_FROM,
+    TUNDRA_FULL,
+};
 
 #[derive(Resource, Clone, Debug)]
 pub struct SurfaceStyle {
@@ -65,6 +68,14 @@ impl SurfaceStyle {
         } else {
             SurfaceKind::Water
         }
+    }
+
+    /// How far high ground has gone over to the mountains' (tundra's)
+    /// colours, whatever grows below: 0 up to `TUNDRA_FROM`, 1 from
+    /// `TUNDRA_FULL`.
+    pub fn mountain_share(&self, sample: SurfaceSample) -> f64 {
+        let climb = (sample.height + sample.jitter - TUNDRA_FROM) / (TUNDRA_FULL - TUNDRA_FROM);
+        climb.clamp(0.0, 1.0)
     }
 
     /// Whether a river is ice here. Rivers freeze before the land around them

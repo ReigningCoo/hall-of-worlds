@@ -94,7 +94,7 @@ fn a_table_is_drawn_in_its_cells() {
         (&views, &sight, &sight, &Sight::new(&level)),
         &LightGrid::new(&level),
         &[],
-        (&[], &BTreeSet::new(), &[], &[], false),
+        (&[], &BTreeSet::new(), &[], &[]),
         (
             Vec3::new(0.0, 600.0, 2000.0),
             Shape::Built,
@@ -105,9 +105,9 @@ fn a_table_is_drawn_in_its_cells() {
         None,
         &BTreeMap::new(),
     );
-    assert!(meshes.has_solid[Surface::Furniture as usize]);
+    assert!(meshes.has_solid[Surface::Furniture.index()]);
     assert!(meshes.outlined.black.is_some(), "an outline");
-    let mesh = &meshes.solid[Surface::Furniture as usize];
+    let mesh = &meshes.solid[Surface::Furniture.index()];
     let Some(VertexAttributeValues::Float32x3(positions)) =
         mesh.attribute(Mesh::ATTRIBUTE_POSITION)
     else {

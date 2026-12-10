@@ -51,7 +51,7 @@ fn walls_reach(level: &Level, above: Above) -> (f32, f32) {
         (&views, &sight, &sight, &Sight::new(level)),
         &LightGrid::new(level),
         &[],
-        (&[], &BTreeSet::new(), &[], &[], false),
+        (&[], &BTreeSet::new(), &[], &[]),
         (
             Vec3::new(0.0, 6000.0, 600.0),
             Shape::Built,
@@ -62,7 +62,7 @@ fn walls_reach(level: &Level, above: Above) -> (f32, f32) {
         None,
         &BTreeMap::new(),
     );
-    let walls = &meshes.solid[Surface::Wall as usize];
+    let walls = &meshes.solid[Surface::Wall.index()];
     let Some(VertexAttributeValues::Float32x3(positions)) =
         walls.attribute(Mesh::ATTRIBUTE_POSITION)
     else {

@@ -61,11 +61,44 @@
     (id: "rock_face", name: "rock_face_ice", size: 512, tint: (0.86, 0.95, 1.12)),
     (id: "snow_02", size: 512),
     (id: "snow_floor", size: 512),
+    // Outdoor ground by biome (snow_02 above), and farms' fields and gardens
+    // (`dungeon_map::outdoor_ground`).
+    (id: "sparse_grass", size: 512),
+    (id: "leafy_grass", size: 512),
+    (id: "forest_floor", size: 512),
+    (id: "forest_leaves_02", size: 512),
+    (id: "forest_ground_04", size: 512),
+    (id: "withered_grass", size: 512),
+    (id: "dry_ground_01", size: 512),
+    (id: "cracked_red_ground", size: 512),
+    (id: "red_sand", size: 512),
+    (id: "coast_sand_01", size: 512),
+    (id: "rock_ground", size: 512),
+    (id: "brown_mud_02", size: 512),
+    (id: "farm_furrows", size: 512),
+    (id: "flower_scattered_dirt", size: 512),
     // The Hall of Worlds' floor, tinted by its hue in the game.
     (id: "marble_01", size: 512),
     // Door leaves, and frames, rails and ladders.
     (id: "rough_pine_door", size: 512),
     (id: "weathered_planks", size: 512),
+    // Towns' roads (stone_tiles_02 is the stone theme's).
+    (id: "stony_dirt_path", size: 512),
+    (id: "gravel_floor_02", size: 512),
+    (id: "wood_floor_deck", size: 512),
+    (id: "cobblestone_floor_01", size: 512),
+    (id: "square_cobblestone", size: 512),
+    // Town buildings' walls (medieval_blocks_02 is the stone theme's).
+    (id: "patterned_clay_plaster", size: 256),
+    (id: "beam_wall_01", size: 256),
+    (id: "white_plaster_rough_01", size: 256),
+    (id: "medieval_red_brick", size: 256),
+    // Town buildings' roofs.
+    (id: "brown_mud_dry", size: 256),
+    (id: "thatch_roof_angled", size: 256),
+    (id: "roof_planks", size: 256),
+    (id: "clay_roof_tiles_02", size: 256),
+    (id: "roof_slates_02", size: 256),
     // Furniture: one atlas, grey for the client to tint by each wood and
     // stone, in `dungeon_map::furniture::atlas`'s order: grains (straight,
     // coarse, wavy, knotty), worn table tops, stones (granite, sandstone,

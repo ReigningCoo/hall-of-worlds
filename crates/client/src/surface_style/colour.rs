@@ -5,8 +5,7 @@ use shared::surface::SurfaceSample;
 
 use super::{
     BIOME_JITTER, BIOME_SLOPE_SHADE, Band, BiomeColour, PALETTE_STEPS, SHORE_HUE_TURN,
-    SHORE_LIGHTNESS, SurfaceKind, SurfaceStyle, TUNDRA_FROM, TUNDRA_FULL, biome_colour,
-    hsl_to_rgba,
+    SHORE_LIGHTNESS, SurfaceKind, SurfaceStyle, biome_colour, hsl_to_rgba,
 };
 
 impl SurfaceStyle {
@@ -82,7 +81,7 @@ impl SurfaceStyle {
     /// `jitter` roughens where they meet. The base hue rotation is applied
     /// last, as much as each biome takes.
     fn living_colour(&self, climate: ClimateSample, sample: SurfaceSample) -> BiomeColour {
-        let SurfaceSample { height, jitter } = sample;
+        let jitter = sample.jitter;
         let t = (climate.temperature + jitter * BIOME_JITTER) * PALETTE_STEPS - 0.5;
         let m = (climate.moisture + jitter * BIOME_JITTER) * PALETTE_STEPS - 0.5;
         let (t_cell, m_cell) = (t.floor(), m.floor());
@@ -97,10 +96,9 @@ impl SurfaceStyle {
         let dry = at(0.0, 0.0).mix(at(1.0, 0.0), t_mix);
         let wet = at(0.0, 1.0).mix(at(1.0, 1.0), t_mix);
         // High ground goes to tundra's colours whatever grows below it.
-        let climb = (height + jitter - TUNDRA_FROM) / (TUNDRA_FULL - TUNDRA_FROM);
         let colour = dry
             .mix(wet, m_mix)
-            .mix(biome_colour(Biome::Tundra), climb.clamp(0.0, 1.0));
+            .mix(biome_colour(Biome::Tundra), self.mountain_share(sample));
         BiomeColour {
             hue: (colour.hue + self.base_hue_rotation * colour.rotation).rem_euclid(360.0),
             ..colour

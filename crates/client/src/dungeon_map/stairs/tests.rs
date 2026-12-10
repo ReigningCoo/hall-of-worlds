@@ -59,7 +59,7 @@ fn only_ladders_going_up_have_light_under_them() {
             Vec3::ONE,
             &|_| Vec3::ONE,
         );
-        let floor = &meshes[Surface::Floor as usize];
+        let floor = &meshes[Surface::Floor.index()];
         let flat = || {
             floor
                 .positions
@@ -91,11 +91,11 @@ fn models_stay_inside_their_cell() {
     for style in StairsStyle::ALL {
         for direction in [StairsDirection::Up, StairsDirection::Down] {
             let meshes = build(direction, style);
-            for p in all_points(&meshes[Surface::Timber as usize..=Surface::Timber as usize]) {
+            for p in all_points(&meshes[Surface::Timber.index()..=Surface::Timber.index()]) {
                 assert!(p.x.abs() < CELL_SIZE / 2.0, "{style:?}: {p}");
                 assert!(p.z.abs() < CELL_SIZE / 2.0, "{style:?}: {p}");
             }
-            for p in all_points(&meshes[Surface::Wall as usize..=Surface::Wall as usize]) {
+            for p in all_points(&meshes[Surface::Wall.index()..=Surface::Wall.index()]) {
                 assert!(p.x.abs() < CELL_SIZE * 0.45, "{style:?}: {p}");
                 assert!(p.z.abs() < CELL_SIZE * 0.45, "{style:?}: {p}");
             }
@@ -115,7 +115,7 @@ fn stairs_down_go_below_the_floor_with_a_black_base() {
         let highest = all_points(&meshes).map(|p| p.y).fold(f32::MIN, f32::max);
         assert!(highest > 0.5, "{style:?} doesn't come above the floor");
 
-        let floor = &meshes[Surface::Floor as usize];
+        let floor = &meshes[Surface::Floor.index()];
         let base = floor
             .positions
             .iter()
@@ -204,7 +204,7 @@ fn stairs_up_stop_at_their_top_without_rails() {
         );
         if matches!(style, StairsStyle::Spiral | StairsStyle::Turning) {
             assert!(
-                meshes[Surface::Timber as usize].indices.is_empty(),
+                meshes[Surface::Timber.index()].indices.is_empty(),
                 "{style:?}"
             );
         }
@@ -215,7 +215,7 @@ fn stairs_up_stop_at_their_top_without_rails() {
 #[test]
 fn spiral_steps_are_closed() {
     let meshes = build(StairsDirection::Up, StairsStyle::Spiral);
-    let wall = &meshes[Surface::Wall as usize];
+    let wall = &meshes[Surface::Wall.index()];
     // Each step's edge, bottom and back; the column adds more.
     let quads = wall.indices.len() / 6;
     assert!(quads >= 6 * (2 * SPIRAL_STEP_PIECES + 1), "{quads}");

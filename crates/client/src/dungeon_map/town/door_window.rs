@@ -7,7 +7,7 @@ use shared::site::BuildingLook;
 use super::super::WALL_HEIGHT;
 use super::super::walls::{Layer, Layers, Scene};
 use super::{
-    FIRST_DOOR_TILE, LIT_WINDOW_TILE, Opening, Piece, WALL_OUT, WINDOW_SILL, WINDOW_TILE,
+    FIRST_DOOR_TILE, LIT_WINDOW_TILE, Opening, Paint, Piece, WALL_OUT, WINDOW_SILL, WINDOW_TILE,
     WINDOW_TOP, atlas_uv, cell_centre, emit, emit_as_given, face_layer, kind_index, layer_colour,
     side_shade, upright,
 };
@@ -51,7 +51,14 @@ pub(super) fn build_door_or_window(
     };
     if door {
         let tile = FIRST_DOOR_TILE + kind_index(building);
-        upright(layers, scene, layer, &piece, (0.0, WALL_HEIGHT), tile);
+        upright(
+            layers,
+            scene,
+            layer,
+            &piece,
+            (0.0, WALL_HEIGHT),
+            Paint::Tile(tile),
+        );
     } else {
         let on = layer != Layer::Memory && scene.lit_buildings.contains(&building.id);
         let (tile, colour) = if on {
@@ -60,25 +67,22 @@ pub(super) fn build_door_or_window(
         } else {
             (WINDOW_TILE, layer_colour(layer) * side_shade(normal))
         };
-        let draw = if on { emit_as_given } else { emit };
-        draw(
-            layers,
-            scene,
-            layer,
-            [
-                piece.from + Vec3::Y * WINDOW_SILL,
-                piece.to + Vec3::Y * WINDOW_SILL,
-                piece.to + Vec3::Y * WINDOW_TOP,
-                piece.from + Vec3::Y * WINDOW_TOP,
-            ],
-            normal,
-            [
-                atlas_uv(tile, 0.0, 1.0),
-                atlas_uv(tile, 1.0, 1.0),
-                atlas_uv(tile, 1.0, 0.0),
-                atlas_uv(tile, 0.0, 0.0),
-            ],
-            [colour; 4],
-        );
+        let corners = [
+            piece.from + Vec3::Y * WINDOW_SILL,
+            piece.to + Vec3::Y * WINDOW_SILL,
+            piece.to + Vec3::Y * WINDOW_TOP,
+            piece.from + Vec3::Y * WINDOW_TOP,
+        ];
+        let uvs = [
+            atlas_uv(tile, 0.0, 1.0),
+            atlas_uv(tile, 1.0, 1.0),
+            atlas_uv(tile, 1.0, 0.0),
+            atlas_uv(tile, 0.0, 0.0),
+        ];
+        if on {
+            emit_as_given(layers, scene, layer, corners, normal, uvs, [colour; 4]);
+        } else {
+            emit(layers, scene, layer, corners, normal, uvs, [colour; 4]);
+        }
     }
 }

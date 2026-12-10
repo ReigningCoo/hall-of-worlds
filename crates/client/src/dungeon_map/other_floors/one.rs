@@ -114,7 +114,7 @@ pub(super) fn build_floor(
         (&[view], now, &draw, &empty),
         &light,
         &level.stairs,
-        (&[], &BTreeSet::new(), &[], &level.walls, info.ruined),
+        (&[], &BTreeSet::new(), &[], &level.walls),
         // Never cut down near the player: other floors aren't in the way
         // (the wedge leaves out the floors above that would be).
         (local, building.shape, false, false, above),
@@ -152,7 +152,7 @@ fn add_roof(made: &mut DungeonMeshes, cells: &[(i64, i64)], at: RoofAt, light: V
     if cells.is_empty() {
         return;
     }
-    let wall = Surface::Wall as usize;
+    let wall = Surface::Wall.index();
     let roof = roof_mesh(cells, at, light);
     if made.has_solid[wall] {
         if made.solid[wall].merge(&roof).is_err() {

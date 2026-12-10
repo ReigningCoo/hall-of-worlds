@@ -5,7 +5,7 @@ use shared::site::Rect as CellRect;
 use shared::site::{BuildingKind, BuildingLook, RoofKind, WallKind};
 use std::collections::BTreeSet;
 
-use super::super::mesh::Surface;
+use super::super::mesh::{Built, Surface};
 use super::super::mesh::{LightGrid, View, build};
 use super::super::theme::Shape;
 use super::*;
@@ -42,7 +42,8 @@ fn town() -> (Level, Vec<BuildingLook>) {
     (level, vec![look])
 }
 
-/// Every wall face, on any side, shows the building's own walls.
+/// Every wall face, on any side, shows the building's own walls: their
+/// texture, with only the door from the atlas.
 #[test]
 fn all_sides_of_a_building_use_its_wall_picture() {
     let (level, buildings) = town();
@@ -64,13 +65,16 @@ fn all_sides_of_a_building_use_its_wall_picture() {
         &buildings,
         &BTreeSet::new(),
         &[],
-        false,
         camera,
         Shape::Built,
         &Sight::new(&level),
         None,
     );
-    let mesh = &meshes.solid[Surface::Town as usize];
+    for kind in WallKind::ALL {
+        let drawn = meshes.has_solid[Surface::Built(Built::of_walls(kind)).index()];
+        assert_eq!(drawn, kind == WallKind::Stone, "{kind:?}");
+    }
+    let mesh = &meshes.solid[Surface::Town.index()];
     let normals = mesh
         .attribute(Mesh::ATTRIBUTE_NORMAL)
         .and_then(|v| v.as_float3())
@@ -80,8 +84,6 @@ fn all_sides_of_a_building_use_its_wall_picture() {
     else {
         panic!("no picture coordinates");
     };
-    let tile = wall_tile(WallKind::Stone);
-    let (low, high) = (atlas_uv(tile, 0.0, 0.0), atlas_uv(tile, 1.0, 1.0));
     let door_tile = FIRST_DOOR_TILE + BuildingKind::Bank as usize;
     let (door_low, door_high) = (atlas_uv(door_tile, 0.0, 0.0), atlas_uv(door_tile, 1.0, 1.0));
     let inside = |uv: &[f32; 2], low: [f32; 2], high: [f32; 2]| {
@@ -91,10 +93,7 @@ fn all_sides_of_a_building_use_its_wall_picture() {
     for (normal, uv) in normals.iter().zip(uvs) {
         if normal[1] == 0.0 {
             sides += 1;
-            assert!(
-                inside(uv, low, high) || inside(uv, door_low, door_high),
-                "{normal:?}: {uv:?}"
-            );
+            assert!(inside(uv, door_low, door_high), "{normal:?}: {uv:?}");
         }
     }
     assert!(sides > 0);

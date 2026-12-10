@@ -1,4 +1,6 @@
 use super::*;
+use crate::dungeon_map::mesh::Built;
+use crate::dungeon_map::outdoor_ground::GroundKind;
 
 /// Every picture a theme can pick, and every tile, is in the assets folder,
 /// with a texture's normal map beside it.
@@ -27,13 +29,14 @@ fn pictures_exist() {
                     exists(texture.relief_path());
                 }
                 Picture::Tile(path) => exists(path.to_owned()),
+                Picture::Ground => {}
             }
         }
     }
 }
 
-/// Every texture the game ships is one some theme can pick (or the doors'
-/// and timber's), so none is left over.
+/// Every texture the game ships is one some theme can pick (or the doors',
+/// timber's, or a town's made surfaces'), so none is left over.
 #[test]
 fn every_texture_is_used() {
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/textures/");
@@ -49,6 +52,8 @@ fn every_texture_is_used() {
         .map(|texture| texture.name)
         .collect();
     used.extend([DOOR.name, TIMBER.name]);
+    used.extend(Built::ALL.map(|built| built_texture(built).name));
+    used.extend(GroundKind::ALL.map(|kind| kind.texture().name));
     for file in std::fs::read_dir(folder).unwrap() {
         let name = file.unwrap().file_name().to_string_lossy().into_owned();
         let Some(name) = name.strip_suffix(".jpg") else {

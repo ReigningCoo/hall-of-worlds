@@ -42,7 +42,6 @@ fn faces_seen(level: &Level, cells: &[(i64, i64)]) -> Vec<WallFace> {
         &[],
         &BTreeSet::new(),
         &[],
-        false,
         camera,
         Shape::Built,
         &Sight::new(level),
@@ -111,7 +110,6 @@ fn walls_seen_side_on_are_in_the_way() {
         &[],
         &BTreeSet::new(),
         &[],
-        false,
         camera,
         shape,
         &Sight::new(&level),
@@ -143,7 +141,7 @@ fn remembered_far_sides_are_drawn_as_memory() {
     let camera = Vec3::new(0.0, 600.0, -900.0);
     let shape = Shape::Built;
     let north_side = |meshes: &DungeonMeshes| {
-        meshes.memory[Surface::Wall as usize]
+        meshes.memory[Surface::Wall.index()]
             .attribute(Mesh::ATTRIBUTE_POSITION)
             .and_then(|values| values.as_float3())
             .unwrap()
@@ -160,7 +158,6 @@ fn remembered_far_sides_are_drawn_as_memory() {
         &[],
         &BTreeSet::new(),
         &[],
-        false,
         camera,
         shape,
         &Sight::new(&level),
@@ -182,7 +179,6 @@ fn through_a_door(views: &[View], sight: &Sight, level: &Level) -> DungeonMeshes
         &[],
         &BTreeSet::new(),
         &[],
-        false,
         Vec3::new(0.0, 600.0, 900.0),
         Shape::Built,
         &Sight::new(level),
@@ -221,8 +217,8 @@ fn floor_in_sight_beside_a_far_side_is_lit() {
     // Where the south side of the wall just east of the door meets the
     // door's cell.
     let foot = [CELL_SIZE / 2.0, 0.0, CELL_SIZE * 1.05];
-    assert!(has_point(&meshes.solid[Surface::Floor as usize], foot));
-    assert!(!has_point(&meshes.memory[Surface::Floor as usize], foot));
+    assert!(has_point(&meshes.solid[Surface::Floor.index()], foot));
+    assert!(!has_point(&meshes.memory[Surface::Floor.index()], foot));
 }
 
 /// A wall only the real lines of sight reach is in sight for that viewer:
@@ -280,13 +276,12 @@ fn memory_seen_from_the_south(level: &Level) -> Vec<[f32; 3]> {
         &[],
         &BTreeSet::new(),
         &[],
-        false,
         Vec3::new(0.0, 600.0, 900.0),
         Shape::Built,
         &Sight::new(level),
         None,
     );
-    meshes.memory[Surface::Wall as usize]
+    meshes.memory[Surface::Wall.index()]
         .attribute(Mesh::ATTRIBUTE_POSITION)
         .and_then(|values| values.as_float3())
         .unwrap()
@@ -342,13 +337,12 @@ fn floors_stop_at_the_foot_of_the_wall() {
             &[],
             &BTreeSet::new(),
             &[],
-            false,
             camera,
             shape,
             &Sight::new(&level),
             None,
         );
-        let positions = meshes.solid[Surface::Floor as usize]
+        let positions = meshes.solid[Surface::Floor.index()]
             .attribute(Mesh::ATTRIBUTE_POSITION)
             .and_then(|values| values.as_float3())
             .unwrap();
@@ -359,7 +353,7 @@ fn floors_stop_at_the_foot_of_the_wall() {
             .filter(|p| p[0].abs() < 2.0 * CELL_SIZE && p[2].abs() < CELL_SIZE / 2.0 - 0.01);
         let nearest = in_cell.map(|p| p[2].abs()).fold(f32::MAX, f32::min);
         assert!((nearest - foot).abs() < 0.01, "{shape:?}: {nearest}");
-        let blends = meshes.has_solid[Surface::WallBlend as usize];
+        let blends = meshes.has_solid[Surface::WallBlend.index()];
         assert_eq!(blends, shape == Shape::Natural);
     }
 }
@@ -384,13 +378,12 @@ fn the_ground_is_filled_only_under_solid_walls() {
             &[],
             &BTreeSet::new(),
             &[],
-            false,
             camera,
             shape,
             &Sight::new(&level),
             None,
         );
-        let solid = &meshes.solid[Surface::Wall as usize];
+        let solid = &meshes.solid[Surface::Wall.index()];
         solid
             .attribute(Mesh::ATTRIBUTE_POSITION)
             .and_then(|values| values.as_float3())
@@ -506,7 +499,6 @@ fn only_what_is_seen_is_built() {
         &[],
         &BTreeSet::new(),
         &[],
-        false,
         camera,
         shape,
         &Sight::new(&level),
@@ -538,7 +530,6 @@ fn only_what_is_seen_is_built() {
         &[],
         &BTreeSet::new(),
         &[],
-        false,
         camera,
         shape,
         &Sight::new(&room),
@@ -558,14 +549,13 @@ fn only_what_is_seen_is_built() {
         &[],
         &BTreeSet::new(),
         &[],
-        false,
         camera,
         shape,
         room_sight,
         None,
     );
-    assert!(cut.has_memory[Surface::Floor as usize]);
-    assert!(cut.has_memory[Surface::Wall as usize]);
+    assert!(cut.has_memory[Surface::Floor.index()]);
+    assert!(cut.has_memory[Surface::Wall.index()]);
 
     let nothing = Sight::new(&level);
     let meshes = build(
@@ -578,7 +568,6 @@ fn only_what_is_seen_is_built() {
         &[],
         &BTreeSet::new(),
         &[],
-        false,
         camera,
         shape,
         &Sight::new(&level),
@@ -598,13 +587,12 @@ fn only_what_is_seen_is_built() {
         &[],
         &BTreeSet::new(),
         &[],
-        false,
         camera,
         shape,
         &Sight::new(&level),
         None,
     );
     assert!(meshes.has_solid.iter().all(|&has| !has));
-    assert!(meshes.has_memory[Surface::Floor as usize]);
-    assert!(meshes.has_memory[Surface::Wall as usize]);
+    assert!(meshes.has_memory[Surface::Floor.index()]);
+    assert!(meshes.has_memory[Surface::Wall.index()]);
 }
