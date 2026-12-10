@@ -37,7 +37,7 @@ pub(super) use emit::{cell_centre, emit};
 use emit::{emit_as_given, light_at};
 use faces::{Piece, face_layer, side_shade, strip, upright, wall_face};
 pub use flat::build_flat;
-pub(super) use flat::{flat_layer, flat_patch, layer_colour};
+pub(super) use flat::{flat_layer, layer_colour};
 use hedge::Hedge;
 pub use hedges::build_hedges;
 use mill::{MILL_ROOF_RISE, build_mill};
@@ -51,17 +51,12 @@ const ROWS: f32 = 7.0;
 const ATLAS_TILE_PIXELS: u32 = 32;
 
 /// Where things are in the atlas: the order `make_town_atlas.py` puts them.
-const GARDEN_TILE: usize = 6;
 pub(super) const HEDGE_TILE: usize = 7;
 const FIRST_WALL_TILE: usize = 8;
 const FIRST_ROOF_TILE: usize = 13;
 const WINDOW_TILE: usize = 18;
 const LIT_WINDOW_TILE: usize = 19;
 const FIRST_DOOR_TILE: usize = 20;
-/// A dirt track's, also a pen's trodden earth.
-pub(super) const DIRT_TILE: usize = 0;
-pub(super) const PLOUGHED_TILE: usize = 46;
-pub(super) const GRASS_TILE: usize = 47;
 pub(super) const FENCE_TILE: usize = 48;
 
 const HALF_CELL: f32 = CELL_SIZE / 2.0;

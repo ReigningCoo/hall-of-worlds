@@ -1,8 +1,9 @@
 //! Which pictures a site is drawn with: walls and floors by the kind of place
 //! (stone, desert, wood, tents, the Way Inn, crypts, caves, ice, the Hall),
 //! each a few of Poly Haven's textures (`textures`) with one picked per site
-//! (`pick`); doors and timber the same everywhere; the outside ground, water,
-//! lava and the atlases still small pixel-art tiles.
+//! (`pick`); doors and timber the same everywhere; the outside ground by the
+//! land (`outdoor_ground`); water, lava and the atlases still small pixel-art
+//! tiles.
 
 mod lists;
 
@@ -18,7 +19,6 @@ use lists::*;
 pub const TOWN_ATLAS: &str = "town_atlas.png";
 /// Wood grain and stone for furniture (`tools/make_furniture_atlas.py`).
 const FURNITURE_ATLAS: &str = "furniture_atlas.png";
-const GROUND: &str = "angbandtk/dg_grounds32_01_00.png";
 const WATER: &str = "angbandtk/dg_grounds32_02_00.png";
 const LAVA: &str = "angbandtk/dg_grounds32_04_00.png";
 
@@ -49,6 +49,9 @@ pub enum Picture {
     Texture(Texture),
     /// A small picture sampled pixel by pixel, a cell a tile.
     Tile(&'static str),
+    /// The outside ground: a texture by the land under each cell
+    /// (`outdoor_ground`).
+    Ground,
 }
 
 /// One site's wall and floor, picked from its theme.
@@ -112,7 +115,7 @@ impl Dressing {
             Surface::Wall | Surface::WallBlend => Picture::Texture(self.wall),
             Surface::Door => Picture::Texture(DOOR),
             Surface::Timber => Picture::Texture(TIMBER),
-            Surface::Ground => Picture::Tile(GROUND),
+            Surface::Ground => Picture::Ground,
             Surface::Water => Picture::Tile(WATER),
             Surface::Lava => Picture::Tile(LAVA),
             Surface::Town | Surface::TownBlend => Picture::Tile(TOWN_ATLAS),

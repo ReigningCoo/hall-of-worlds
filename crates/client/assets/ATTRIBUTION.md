@@ -55,7 +55,7 @@ Not a file here, but figures in `crates/shared/src/body/measured.rs` and `measur
 
 ## `textures/`: Poly Haven textures
 
-- Textures from Poly Haven (<https://polyhaven.com>), CC0, made by: <!-- polyhaven-authors -->Amal Kumar, Charlotte Baglioni, Dario Barresi, Dimitrios Savva, Greg Zaal, Guillaume Monsergent, Jenelle van Heerden, Matterfield, Rico Cilliers, Rob Tuytel, Sơn Nguyễn, colormass and eye-candy.xyz<!-- /polyhaven-authors -->
+- Textures from Poly Haven (<https://polyhaven.com>), CC0, made by: <!-- polyhaven-authors -->Amal Kumar, Charlotte Baglioni, Dario Barresi, Dimitrios Savva, Greg Zaal, Guillaume Monsergent, Jenelle van Heerden, Matterfield, Rico Cilliers, Rob Tuytel, Rohit Seervi, Sơn Nguyễn, colormass and eye-candy.xyz<!-- /polyhaven-authors -->
 - Source: each texture's 1k JPEG Diffuse, normal (OpenGL) and ambient occlusion maps, listed by Poly Haven's id in `xtask/textures.ron`
 - Licence: [CC0](https://polyhaven.com/license) (no credit needed, but given)
 - Changes: `cargo xtask textures` multiplies the ambient occlusion into the colours (and tints some, given a name of their own), and shrinks both to 512 or 256 pixels, as `<name>.jpg` and its normal map `<name>_n.jpg`.

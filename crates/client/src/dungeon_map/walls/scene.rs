@@ -1,7 +1,6 @@
 //! What building a cell's meshes needs to know.
 
 use super::super::CELL_SIZE;
-use super::super::wild_ground::Tints;
 use crate::common::DrawnGround;
 use bevy::prelude::*;
 use shared::dungeon::{Cell, Level, Sight};
@@ -27,10 +26,8 @@ pub struct Scene<'a> {
     pub fields: &'a [FieldLook],
     /// Walls round the level's buildings (`rampart`).
     pub walls: &'a [WallLook],
-    /// Whether the place is a ruin.
-    pub ruined: bool,
-    /// The wilderness's ground colours, cell by cell (none anywhere else).
-    pub tint: Option<&'a Tints>,
+    /// Whether the level is the wilderness.
+    pub wilderness: bool,
     /// The ground's shape (none in tests: flat).
     pub heights: Option<&'a DrawnGround>,
     /// Door leaves part way through a swing, by cell (`door_swing`); the rest

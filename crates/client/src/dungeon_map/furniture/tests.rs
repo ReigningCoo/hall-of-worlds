@@ -94,7 +94,7 @@ fn a_table_is_drawn_in_its_cells() {
         (&views, &sight, &sight, &Sight::new(&level)),
         &LightGrid::new(&level),
         &[],
-        (&[], &BTreeSet::new(), &[], &[], false),
+        (&[], &BTreeSet::new(), &[], &[]),
         (
             Vec3::new(0.0, 600.0, 2000.0),
             Shape::Built,

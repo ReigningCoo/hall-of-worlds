@@ -37,8 +37,8 @@ mod holes;
 mod liquid;
 mod mesh;
 mod mess;
-mod oasis;
 mod other_floors;
+mod outdoor_ground;
 mod outlined;
 mod picking;
 mod puddles;
@@ -105,7 +105,7 @@ use parts::{
     DungeonScene, MemoryPart, SeeThroughPart, SolidPart, StairsThroughPart, SurfaceMaterials,
     TokenLight,
 };
-use pictures::{apply_theme, colour_ground};
+use pictures::apply_theme;
 use showing::{hide_scene, hide_unseen_tokens, show_scene};
 use spawn_scene::{load_tile, spawn_scene};
 use update_meshes::update_meshes;
@@ -156,7 +156,6 @@ impl Plugin for DungeonMapPlugin {
             .init_resource::<OutsideLight>()
             .init_resource::<TownLights>()
             .init_resource::<other_floors::Floors>()
-            .init_resource::<wild_ground::GroundTint>()
             .init_resource::<DrawnPatches>()
             .init_resource::<HerbHeading>()
             .init_resource::<fruit::DrawnFruit>()
@@ -178,6 +177,7 @@ impl Plugin for DungeonMapPlugin {
             .init_resource::<spell_fx::FxQueue>()
             .add_plugins(MaterialPlugin::<rain::RainMaterial>::default())
             .add_plugins(puddles::PuddlesPlugin)
+            .add_plugins(outdoor_ground::OutdoorGroundPlugin)
             .add_plugins(MaterialPlugin::<SurfaceMaterial>::default())
             .init_resource::<textures::MipQueue>()
             .add_systems(Startup, spawn_scene)
@@ -200,14 +200,13 @@ impl Plugin for DungeonMapPlugin {
                 Update,
                 (
                     apply_theme,
-                    colour_ground,
+                    outdoor_ground::work_out_ground,
                     daylight::update_outside,
                     daylight::update_town_lights,
                     daylight::tint_outside,
                     daylight::token_ambient,
                     sight_lines::update_outlines,
                     sight_lines::place_mask,
-                    wild_ground::work_out_tint,
                     door_swing::swing_doors,
                     (
                         fixed_lights::update_fixed_lights,

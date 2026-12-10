@@ -26,7 +26,8 @@ impl MaskSide {
 }
 
 /// Order matches `struct Mask` in the shader. WebGL 2 refuses a uniform that
-/// isn't a multiple of 16 bytes (the game quits on entering a site): it is 64.
+/// isn't a multiple of 16 bytes (the game quits on entering a site): it is
+/// 144.
 #[derive(ShaderType, Reflect, Clone, Copy, Debug, Default)]
 pub struct MaskParams {
     /// The corner of the mask with the smallest world `x` and `z`.
@@ -55,6 +56,14 @@ pub struct MaskParams {
     plain: f32,
     /// 1 when `relief` holds the picture's normal map.
     relief: f32,
+    /// The outside ground (`outdoor_ground`): the cell `ground_map`'s first
+    /// texel is for, and how many cells it has across and down (0: not the
+    /// ground, or not ready).
+    ground_origin: Vec2,
+    ground_size: Vec2,
+    /// World units one repeat of each of `ground_layers`' textures covers, by
+    /// layer, four to a vector (0: not loaded yet).
+    ground_repeat: [Vec4; 4],
 }
 
 /// A wedge, seen from above, in which nothing of a surface is drawn: what is
@@ -82,6 +91,14 @@ pub struct SightMask {
     #[texture(103)]
     #[sampler(104)]
     relief: Option<Handle<Image>>,
+    /// The outside ground's textures in one array: each kind's colours, then
+    /// each one's normal map (`outdoor_ground::layers`).
+    #[texture(105, dimension = "2d_array")]
+    #[sampler(106)]
+    ground_layers: Option<Handle<Image>>,
+    /// Each cell's ground kind, as its layer (`outdoor_ground::map`).
+    #[texture(107)]
+    ground_map: Option<Handle<Image>>,
 }
 
 impl MaterialExtension for SightMask {
@@ -157,6 +174,27 @@ impl SightMask {
         self.params.plain = if plain { 1.0 } else { 0.0 };
     }
 
+    /// Draws the surface as the outside ground from `layers`, each layer
+    /// repeating every so many world units.
+    pub fn set_ground_layers(&mut self, layers: Handle<Image>, repeats: [f32; 16]) {
+        for (vector, four) in self.params.ground_repeat.iter_mut().zip(repeats.chunks(4)) {
+            *vector = Vec4::from_slice(four);
+        }
+        self.ground_layers = Some(layers);
+    }
+
+    pub fn has_ground_layers(&self) -> bool {
+        self.ground_layers.is_some()
+    }
+
+    /// Each cell's ground, from the cell `origin`, `size` cells across and
+    /// down.
+    pub fn set_ground_map(&mut self, map: Handle<Image>, origin: IVec2, size: UVec2) {
+        self.params.ground_origin = origin.as_vec2();
+        self.params.ground_size = size.as_vec2();
+        self.ground_map = Some(map);
+    }
+
     pub fn new(mask: Handle<Image>, side: MaskSide) -> Self {
         Self {
             params: MaskParams {
@@ -166,6 +204,8 @@ impl SightMask {
             },
             mask,
             relief: None,
+            ground_layers: None,
+            ground_map: None,
         }
     }
 }

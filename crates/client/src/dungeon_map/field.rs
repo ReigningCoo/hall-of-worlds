@@ -17,9 +17,9 @@ mod stage;
 mod wood;
 
 pub use fence::build_fence;
-pub use ground::build_field;
+pub use ground::field_ground;
 #[cfg(test)]
-use ground::ruined_tile;
+use ground::ruined_ground;
 pub use pen::build_pen;
 pub use stage::{CROP_STAGES, Stage};
 use wood::{post, rails, wood};

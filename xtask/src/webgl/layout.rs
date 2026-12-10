@@ -81,6 +81,20 @@ pub(super) fn shader_types(path: &str, text: &str) -> BTreeMap<String, Found> {
 
 /// A type's size and alignment as a uniform's member, in bytes.
 fn size_of(name: &str, structs: &BTreeMap<String, Found>) -> Result<(u32, u32), String> {
+    // An array in a uniform: each element on 16 bytes, as WGSL asks.
+    if let Some((element, count)) = name
+        .strip_prefix('[')
+        .and_then(|inner| inner.strip_suffix(']'))
+        .and_then(|inner| inner.rsplit_once(';'))
+    {
+        let count: u32 = count
+            .trim()
+            .parse()
+            .map_err(|_| format!("array length of `{name}` is not a number"))?;
+        let (size, align) = size_of(element.trim(), structs)?;
+        let stride = size.next_multiple_of(align.max(16));
+        return Ok((stride * count, align.max(16)));
+    }
     let short = name.rsplit("::").next().unwrap_or(name);
     if let Some(known) = basic(short) {
         return Ok(known);

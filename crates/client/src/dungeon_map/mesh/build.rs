@@ -43,13 +43,12 @@ pub fn build(
     buildings: &[BuildingLook],
     lit_buildings: &BTreeSet<u16>,
     fields: &[FieldLook],
-    ruined: bool,
     camera: Vec3,
     shape: Shape,
     cut: &Sight,
     wild: Option<Wild>,
 ) -> DungeonMeshes {
-    let looks = (buildings, lit_buildings, fields, &[][..], ruined);
+    let looks = (buildings, lit_buildings, fields, &[][..]);
     let no_swings = BTreeMap::new();
     let seen = (views, sight, remembered, cut);
     build_posed(
@@ -72,12 +71,11 @@ pub fn build_posed(
     (views, sight, remembered, cut): (&[View], &Sight, &Sight, &Sight),
     light: &LightGrid,
     stairs: &[SeenStairs],
-    (buildings, lit_buildings, fields, walls, ruined): (
+    (buildings, lit_buildings, fields, walls): (
         &[BuildingLook],
         &BTreeSet<u16>,
         &[FieldLook],
         &[WallLook],
-        bool,
     ),
     (camera, shape, open_below, cut_near, above): (Vec3, Shape, bool, bool, Above),
     wild: Option<Wild>,
@@ -102,8 +100,7 @@ pub fn build_posed(
         lit_buildings,
         fields,
         walls,
-        ruined,
-        tint: wild.and_then(|wild| wild.tints),
+        wilderness: wild.is_some_and(|wild| wild.wilderness),
         heights: wild.map(|wild| wild.heights),
         leaves,
         open_below,

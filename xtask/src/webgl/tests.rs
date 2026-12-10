@@ -27,6 +27,18 @@ fn a_vec4_rounds_the_struct_up_to_16() {
 }
 
 #[test]
+fn arrays_take_16_bytes_an_element() {
+    let text = "#[derive(ShaderType)]\nstruct Mask {\n    side: f32,\n    repeats: [f32; 3],\n}\n";
+    let found = problems(&file(text));
+    assert!(found.is_empty(), "{found:?}");
+    // An array makes the whole struct round up to 16.
+    let text = "#[derive(ShaderType)]\nstruct Mask {\n    repeats: [Vec4; 4],\n    side: f32,\n}\n";
+    assert!(problems(&file(text)).is_empty());
+    let text = "#[derive(ShaderType)]\nstruct Mask {\n    repeats: [f32; x],\n}\n";
+    assert_eq!(problems(&file(text)).len(), 1);
+}
+
+#[test]
 fn a_lone_f32_is_too_small() {
     let text = "#[derive(\n    ShaderType,\n    Debug,\n)]\nstruct Edge {\n    radius: f32,\n}\n";
     assert_eq!(problems(&file(text)).len(), 1);
