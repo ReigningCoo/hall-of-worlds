@@ -39,7 +39,7 @@ pub(super) fn bed_at(
     quarter: (f32, f32),
     outline: Outline,
 ) -> Bed {
-    if level.cell(x, y) == shared::dungeon::Cell::Shallows {
+    if level.cell(x, y).is_wadeable() {
         return Bed::Flat(NARROW_DEPTH);
     }
     if !is_narrow(level, x, y) {

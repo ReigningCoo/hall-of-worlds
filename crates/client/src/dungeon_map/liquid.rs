@@ -41,15 +41,15 @@ pub use shade::{depth_shade, opacity};
 
 const HALF_CELL: f32 = CELL_SIZE / 2.0;
 
-/// Drawn as liquid: liquid, and shallow water (walkable, but water to look at,
-/// always half deep).
+/// Drawn as liquid: liquid, and the wades, shallow water and mud (walkable,
+/// but liquid to look at, always half deep).
 pub trait LooksLiquid {
     fn looks_liquid(self) -> bool;
 }
 
 impl LooksLiquid for shared::dungeon::Cell {
     fn looks_liquid(self) -> bool {
-        self.is_liquid() || self == Self::Shallows
+        self.is_liquid() || self.is_wadeable()
     }
 }
 

@@ -1,7 +1,7 @@
 //! A Dev Area's one level: open ground inside a ring of wall, with its layout
 //! in it and the way out on the west side (or at a building's own way in).
 
-use super::{DevArea, DevLayout, biome, building, tavern};
+use super::{DevArea, DevLayout, biome, building, layouts::LIQUIDS, tavern};
 use crate::dungeon::{Cell, Level};
 use crate::site::{Exit, SiteLevel, Stairs, StairsDirection};
 
@@ -57,12 +57,30 @@ fn plain(area: &DevArea) -> SiteLevel {
             }
         }
     }
+    if area.layout == DevLayout::Liquids {
+        pools(&mut level, size);
+    }
     if let DevLayout::Biome(kind) = area.layout {
         biome::grow(&mut level, area, kind);
     }
     let at = (STAIRS_IN, size / 2);
     clear_round(&mut level, at);
     with_stairs(level, at)
+}
+
+/// A pool of each of `LIQUIDS` side by side east of the stairs, from a
+/// quarter to three quarters of the way down, a column of ground between.
+fn pools(level: &mut Level, size: i64) {
+    let first = STAIRS_IN + 2;
+    let band = (size - first) / LIQUIDS.len() as i64;
+    for (index, &cell) in LIQUIDS.iter().enumerate() {
+        let west = first + index as i64 * band;
+        for y in size / 4..size - size / 4 {
+            for x in west..west + (band - 1).max(1) {
+                level.set(x, y, cell);
+            }
+        }
+    }
 }
 
 /// `size` × `size` outside ground with its north-west corner at `from`, in a

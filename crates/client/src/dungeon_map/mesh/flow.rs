@@ -24,7 +24,12 @@ const FASTEST_DROP: f32 = 4.0;
 const STILL_BELOW: f32 = 0.5;
 
 /// The surfaces whose vertices are given their flow.
-const FLOWING: [Surface; 2] = [Surface::Water, Surface::Lava];
+const FLOWING: [Surface; 4] = [
+    Surface::Water,
+    Surface::Lava,
+    Surface::MurkyWater,
+    Surface::Mud,
+];
 
 /// Water's speed, in cells a second, on ground dropping `drop` 16ths of an
 /// elevation a cell.

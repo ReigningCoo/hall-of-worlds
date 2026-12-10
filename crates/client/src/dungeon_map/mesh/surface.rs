@@ -16,6 +16,10 @@ pub enum Surface {
     Ground,
     Water,
     Lava,
+    /// Murky water: deep, its bed hidden.
+    MurkyWater,
+    /// Wet mud, drawn as a slow, thick liquid at shallows' depth.
+    Mud,
     /// The wall's picture fading out across the floor beside a natural wall.
     WallBlend,
     /// A town's gardens, hedges, windows, doors and fences, from one picture
@@ -31,7 +35,7 @@ pub enum Surface {
 }
 
 /// The surfaces with no texture of their own to choose.
-const PLAIN: [Surface; 11] = [
+const PLAIN: [Surface; 13] = [
     Surface::Floor,
     Surface::Wall,
     Surface::Door,
@@ -43,6 +47,8 @@ const PLAIN: [Surface; 11] = [
     Surface::Town,
     Surface::TownBlend,
     Surface::Furniture,
+    Surface::MurkyWater,
+    Surface::Mud,
 ];
 
 impl Surface {
@@ -76,6 +82,8 @@ impl Surface {
             Self::Town => 8,
             Self::TownBlend => 9,
             Self::Furniture => 10,
+            Self::MurkyWater => 11,
+            Self::Mud => 12,
             Self::Built(built) => PLAIN.len() + built as usize,
         }
     }
@@ -101,6 +109,8 @@ impl Surface {
             | Cell::Tree => Self::Ground,
             Cell::Water | Cell::Shallows => Self::Water,
             Cell::Lava => Self::Lava,
+            Cell::MurkyWater => Self::MurkyWater,
+            Cell::Mud => Self::Mud,
             _ => Self::Floor,
         }
     }

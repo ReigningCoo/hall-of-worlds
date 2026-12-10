@@ -135,6 +135,14 @@ fn ice_freezes_water_round_where_it_lands_and_is_walked_on() {
 }
 
 #[test]
+fn ice_freezes_murky_water_but_never_mud() {
+    let mut level = pond();
+    level.set(2, 0, Cell::MurkyWater);
+    level.set(4, 0, Cell::Mud);
+    assert_eq!(frozen_cells(&level, (3, 0), 1), [(2, 0), (3, 0)]);
+}
+
+#[test]
 fn a_cloud_of_steam_hides_what_is_behind_it() {
     let mut level = pond();
     assert!(line_is_clear(&level, (0, 0), (6, 0)));

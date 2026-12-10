@@ -3,10 +3,10 @@
 //! never the deep ocean. Everyone else goes by the plain rules.
 
 use super::{Gait, Step, WorldConditions, WorldGround, step_on_level, step_on_world_map};
-use crate::dungeon::{Cell, Level};
+use crate::dungeon::Level;
 
 /// `step_on_level` for someone with this `gait`: a good swimmer steps into
-/// water (`Cell::Water`, never lava) rather than jumping it.
+/// water (`Cell::is_deep_water`, never lava) rather than jumping it.
 pub fn step_on_level_by(
     level: &Level,
     from: (i64, i64),
@@ -14,7 +14,7 @@ pub fn step_on_level_by(
     gait: Gait,
 ) -> Option<(i64, i64)> {
     let to = step.from(from);
-    if gait.swims_deep() && level.cell(to.0, to.1) == Cell::Water {
+    if gait.swims_deep() && level.cell(to.0, to.1).is_deep_water() {
         return Some(to);
     }
     step_on_level(level, from, step)

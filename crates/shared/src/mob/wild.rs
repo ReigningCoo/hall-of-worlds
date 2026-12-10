@@ -204,7 +204,7 @@ pub(super) fn open(level: &Level, x: i64, y: i64) -> bool {
 
 /// Whether a cell is water (the sea, shallows, a river).
 fn wet(level: &Level, x: i64, y: i64) -> bool {
-    level.contains(x, y) && matches!(level.cell(x, y), Cell::Water | Cell::Shallows)
+    level.contains(x, y) && level.cell(x, y).is_wet()
 }
 
 /// What a block's cells have in them that some animals need.

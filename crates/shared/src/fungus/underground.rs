@@ -121,7 +121,7 @@ pub(super) fn spot_at(
     if beside_wall {
         niches.push(Niche::Rock);
     }
-    if near(WATER_REACH, &|cell| cell == Cell::Water) {
+    if near(WATER_REACH, &Cell::is_deep_water) {
         niches.push(Niche::Water);
     }
     if near(1, &|cell| cell == Cell::Lava) {

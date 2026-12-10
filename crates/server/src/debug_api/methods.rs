@@ -213,6 +213,8 @@ fn mark(cell: Cell) -> char {
         Cell::Bridge => 'B',
         Cell::Air => 'A',
         Cell::Ice => 'I',
+        Cell::MurkyWater => 'm',
+        Cell::Mud => 'M',
     }
 }
 

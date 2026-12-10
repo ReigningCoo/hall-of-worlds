@@ -1,4 +1,5 @@
 use super::*;
+use crate::dungeon::Cell;
 use crate::movement::{DEEPEST_SEA, MOVEMENT_SKILLS};
 use crate::skill::Skills;
 use crate::world::{WorldParams, WorldSeed};
@@ -69,4 +70,23 @@ fn only_the_coast_is_swum_on_the_world_map() {
     assert_eq!(into(swimmer(100)), Some((shallow.0 + 1, shallow.1)));
     let deep = deep.expect("a deep sea");
     assert!(!ground.swimmable(deep.0, deep.1, conditions, swimmer(100)));
+}
+
+#[test]
+fn good_swimmers_swim_murky_water_too() {
+    let mut level = Level::new(0, 0, 3, 1);
+    level.set(0, 0, Cell::Floor);
+    level.set(1, 0, Cell::MurkyWater);
+    level.set(2, 0, Cell::Floor);
+    let east = Step::new(1, 0).unwrap();
+    assert_eq!(
+        step_on_level_by(&level, (0, 0), east, swimmer(50)),
+        Some((1, 0))
+    );
+    assert!(crate::clearance::has_footing_by(
+        &level,
+        crate::clearance::Footing::Swims,
+        1,
+        0
+    ));
 }

@@ -10,8 +10,9 @@ pub fn takes_furniture(cell: Cell) -> bool {
     cell.is_walkable()
         && !matches!(
             cell,
-            Cell::Door | Cell::FieldGate | Cell::WorldGate | Cell::Shallows | Cell::Bridge
+            Cell::Door | Cell::FieldGate | Cell::WorldGate | Cell::Bridge
         )
+        && !cell.is_wadeable()
 }
 
 /// Whether a crafting bench made by hand may cover `(x, y)`: on the level,

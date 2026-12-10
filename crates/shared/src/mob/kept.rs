@@ -208,7 +208,7 @@ fn cells_of(level: &Level, field: &FieldLook) -> Vec<(i64, i64)> {
 /// Bare ground within `BY_WATER` of a pond's water, for ducks and geese.
 fn by_water(level: &Level) -> Vec<(i64, i64)> {
     let (min_x, min_y, width, height) = level.bounds();
-    let wet = |x: i64, y: i64| level.contains(x, y) && level.cell(x, y) == Cell::Water;
+    let wet = |x: i64, y: i64| level.contains(x, y) && level.cell(x, y).is_deep_water();
     (min_y..min_y + height)
         .flat_map(|y| (min_x..min_x + width).map(move |x| (x, y)))
         .filter(|&(x, y)| level.cell(x, y) == Cell::Ground && level.is_walkable(x, y))

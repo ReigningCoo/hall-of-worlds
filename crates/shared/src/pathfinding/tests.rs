@@ -250,6 +250,7 @@ fn assert_walkable_on_world_map(ground: &WorldGround, from: (i64, i64), path: &P
             road: None,
             wet,
             terrain,
+            mud: false,
         };
         cost += world_step_cost(at, cell, ends, footing, Gait::UNSKILLED);
         at = cell;

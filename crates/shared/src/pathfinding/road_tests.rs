@@ -73,6 +73,7 @@ fn walked(
                     road,
                     wet: false,
                     terrain,
+                    mud: false,
                 }
             },
             Gait::UNSKILLED,

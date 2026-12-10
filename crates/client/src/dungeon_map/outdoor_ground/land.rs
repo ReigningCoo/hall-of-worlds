@@ -154,7 +154,7 @@ fn cell_ground(
     let mut next = (-1..=1).flat_map(|dy| (-1..=1).map(move |dx| (x + dx, y + dy)));
     let beside = next.find_map(|(x, y)| match level.cell(x, y) {
         Cell::Shallows => Some(GroundKind::CoastSand),
-        Cell::Water => Some(GroundKind::Mud),
+        Cell::Water | Cell::MurkyWater | Cell::Mud => Some(GroundKind::Mud),
         _ => None,
     });
     beside.unwrap_or(kind)
