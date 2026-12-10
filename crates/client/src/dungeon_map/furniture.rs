@@ -1,9 +1,10 @@
 //! Furniture (`shared::furniture`) as models: each piece is a set of boards,
 //! legs and blocks (`Part`s) in its own frame, which every cell it covers
 //! draws its share of, so sight, memory and the edge of sight work cell by
-//! cell as for floors. Wood grain and stone come from one grey picture
-//! (`assets/furniture_atlas.png`, made by `tools/make_furniture_atlas.py`),
-//! tinted per vertex by the wood or stone and lit where they stand. Tops stay
+//! cell as for floors. Wood grain and stone come from one grey atlas of Poly
+//! Haven textures with its normal map (`textures/furniture_atlas.jpg`, made
+//! by `cargo xtask textures`), tinted per vertex by the wood or stone and lit
+//! where they stand; wooden tables' tops are worn. Tops stay
 //! level on sloping ground, their legs reaching down to it. Black outlines.
 //! Seats facing a table reach a little under its edge. Crafting benches are
 //! a table with a shelf over its back (`crafting_bench.rs`); hearths a stone

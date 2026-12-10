@@ -13,6 +13,9 @@ const fn t(name: &'static str, cells: f32) -> Texture {
 pub(super) const DOOR: Texture = t("rough_pine_door", 1.0);
 /// Door and window frames, stair rails, ladders and their pegs.
 pub(super) const TIMBER: Texture = t("weathered_planks", 1.1);
+/// Furniture's woods and stones, one atlas (`furniture::atlas`), drawn by
+/// the mesh's own coordinates.
+pub(super) const FURNITURE: Texture = t("furniture_atlas", 1.0);
 
 pub(super) const STONE: Theme = Theme {
     walls: &[

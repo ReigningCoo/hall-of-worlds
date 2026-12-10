@@ -63,7 +63,8 @@ impl Table {
                     Vec3::new(INSET, self.under, z),
                     Vec3::new(self.length - INSET, TABLE_TOP, z + board),
                     Grain::Along,
-                );
+                )
+                .as_top();
                 self.vary(part, i)
             })
             .collect()

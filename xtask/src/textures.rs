@@ -6,12 +6,15 @@
 //! are downloaded once from polyhaven.com into `polyhaven/` in cargo's target
 //! folder, the occlusion is multiplied into the colours, and both are shrunk to
 //! the size given, into `crates/client/assets/textures/<name>.jpg` and
-//! `<name>_n.jpg`. Pictures no longer listed are removed, and the credits
+//! `<name>_n.jpg`, or, for those listed with an `atlas`, put together in order
+//! into `<atlas>.jpg` and `<atlas>_n.jpg` (`atlas`). Pictures no longer listed are removed, and the credits
 //! (`ATTRIBUTION.md` and `docs/credits.md`) are given every author named on a
 //! listed texture. `check` (part of `lint`) fails when the list and the
 //! pictures differ.
 
+mod atlas;
 mod credits;
+mod end_grain;
 mod fetch;
 mod process;
 
@@ -37,6 +40,20 @@ struct Entry {
     /// Red, green and blue to multiply its colours by.
     #[serde(default)]
     tint: Option<(f32, f32, f32)>,
+    /// Made grey, its average lightness the same as every grey one's, for
+    /// the client to tint (furniture's woods and stones).
+    #[serde(default)]
+    grey: bool,
+    /// Turned a quarter clockwise (a wood's grain running across the picture,
+    /// furniture's runs down it).
+    #[serde(default)]
+    turn: bool,
+    /// The atlas it is a tile of, instead of pictures of its own.
+    #[serde(default)]
+    atlas: Option<String>,
+    /// Drawn here rather than downloaded: `end_grain` (`id`), wood's end.
+    #[serde(default)]
+    drawn: bool,
 }
 
 impl Entry {
@@ -65,7 +82,7 @@ pub fn make(root: &Path) -> ExitCode {
 pub fn check(root: &Path) -> ExitCode {
     println!("==> Textures");
     let result = listed(root).and_then(|entries| {
-        let wanted: BTreeSet<String> = entries.iter().flat_map(|e| file_names(e.name())).collect();
+        let wanted = wanted_files(&entries);
         let made = made(root)?;
         let missing: Vec<_> = wanted.difference(&made).collect();
         let unlisted: Vec<_> = made.difference(&wanted).collect();
@@ -95,14 +112,35 @@ fn make_all(root: &Path) -> Result<usize, String> {
     let out = root.join(OUT);
     fs::create_dir_all(&out).map_err(|e| format!("{}: {e}", out.display()))?;
     let mut authors = BTreeSet::new();
-    let mut wanted = BTreeSet::new();
+    // Each atlas's tiles, in the order listed, and the size of its first.
+    let mut atlases: Vec<(&str, u32, Vec<_>)> = Vec::new();
     for entry in &entries {
-        let maps = fetch::maps(&cache, &entry.id)?;
-        authors.extend(maps.authors.iter().cloned());
-        process::write(entry, &maps, &out)?;
-        wanted.extend(file_names(entry.name()));
+        let pictures = if entry.drawn {
+            match entry.id.as_str() {
+                "end_grain" => end_grain::draw(entry.size),
+                other => return Err(format!("nothing draws `{other}`")),
+            }
+        } else {
+            let maps = fetch::maps(&cache, &entry.id)?;
+            authors.extend(maps.authors.iter().cloned());
+            process::pictures(entry, &maps)?
+        };
+        match &entry.atlas {
+            None => process::save_pair(entry.name(), &pictures.0, &pictures.1, &out)?,
+            Some(atlas) => match atlases.iter_mut().find(|(name, ..)| name == atlas) {
+                Some((.., size, tiles)) if *size == entry.size => tiles.push(pictures),
+                Some(_) => return Err(format!("{}: not the size of {atlas}'s tiles", entry.id)),
+                None => atlases.push((atlas, entry.size, vec![pictures])),
+            },
+        }
         println!("    {}", entry.name());
     }
+    for (name, size, tiles) in &atlases {
+        let (colour, normal) = atlas::build(tiles, *size);
+        process::save_pair(name, &colour, &normal, &out)?;
+        println!("    {name}: {} tiles", tiles.len());
+    }
+    let wanted = wanted_files(&entries);
     for old in made(root)?.difference(&wanted) {
         let path = out.join(old);
         fs::remove_file(&path).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -110,6 +148,14 @@ fn make_all(root: &Path) -> Result<usize, String> {
     }
     credits::write(root, &authors)?;
     Ok(entries.len())
+}
+
+/// The files the list makes: each texture's own, and each atlas's.
+fn wanted_files(entries: &[Entry]) -> BTreeSet<String> {
+    entries
+        .iter()
+        .flat_map(|entry| file_names(entry.atlas.as_deref().unwrap_or(entry.name())))
+        .collect()
 }
 
 /// A texture's two files.

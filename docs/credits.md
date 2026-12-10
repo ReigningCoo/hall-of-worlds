@@ -16,7 +16,7 @@ Artwork, fonts and models by other people keep their own licences. The [attribut
 
 ## Art
 
-- **Monster and terrain tiles, and the AngbandTk tiles:** David E. Gervais, from the [D. Gervais tiles library](http://pousse.rapiere.free.fr/tome/) (CC BY 3.0).
+- **Monster tiles, and the AngbandTk tiles:** David E. Gervais, from the [D. Gervais tiles library](http://pousse.rapiere.free.fr/tome/) (CC BY 3.0).
 - **Textures:** from [Poly Haven](https://polyhaven.com) (CC0), made by <!-- polyhaven-authors -->Amal Kumar, Charlotte Baglioni, Dario Barresi, Dimitrios Savva, Greg Zaal, Guillaume Monsergent, Jenelle van Heerden, Matterfield, Rico Cilliers, Rob Tuytel, Rohit Seervi, Sơn Nguyễn, colormass and eye-candy.xyz<!-- /polyhaven-authors -->.
 - **Icons:** Lorc, Delapouite and the other contributors to [game-icons.net](https://game-icons.net) (CC BY 3.0); the attribution file names them all.
 

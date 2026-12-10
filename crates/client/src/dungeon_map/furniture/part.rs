@@ -31,6 +31,8 @@ pub(super) struct Part {
     /// What it is made of when not the piece's own material: a stone
     /// Forge's wooden stump and bellows (smithing plan PR 10).
     pub(super) material: Option<Material>,
+    /// A wooden table's top, drawn in its worn picture.
+    pub(super) top: bool,
 }
 
 impl Part {
@@ -44,6 +46,7 @@ impl Part {
             shade: 1.0,
             flipped: false,
             material: None,
+            top: false,
         }
     }
 
@@ -53,6 +56,11 @@ impl Part {
             material: Some(material),
             ..self
         }
+    }
+
+    /// The same, as a table's top (worn, if wooden).
+    pub(super) fn as_top(self) -> Self {
+        Self { top: true, ..self }
     }
 
     /// The same, its top moved by `lean`.
