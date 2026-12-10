@@ -36,7 +36,7 @@ pub(super) fn apply_theme(
         &asset_server,
         &mut queue,
     );
-    let floor = Surface::Floor as usize;
+    let floor = Surface::Floor.index();
     if let Some(mut material) = materials.get_mut(&surfaces.solid[floor]) {
         material.base.base_color = floor_tint(kind);
     }

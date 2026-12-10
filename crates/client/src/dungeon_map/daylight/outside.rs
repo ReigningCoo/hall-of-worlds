@@ -95,12 +95,9 @@ pub(in crate::dungeon_map) fn tint_outside(
         material.base_color = Color::linear_rgba(by.x, by.y, by.z, alpha);
     };
     for surface in Surface::ALL {
-        let outside = matches!(
-            surface,
-            Surface::Ground | Surface::Town | Surface::TownBlend
-        );
+        let outside = surface.is_town() || matches!(surface, Surface::Ground | Surface::TownBlend);
         let by = if outside { lit.max_element() } else { 1.0 };
-        if let Some(mut material) = materials.get_mut(&surfaces.memory[surface as usize]) {
+        if let Some(mut material) = materials.get_mut(&surfaces.memory[surface.index()]) {
             tint(&mut material.base, Vec3::splat(by * dim));
         }
     }

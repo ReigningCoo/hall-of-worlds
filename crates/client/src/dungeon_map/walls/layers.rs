@@ -36,8 +36,8 @@ impl Layers {
         surface: Surface,
     ) -> &mut Builder {
         match layer {
-            Layer::Solid => &mut self.solid[surface as usize],
-            Layer::Memory => &mut self.memory[surface as usize],
+            Layer::Solid => &mut self.solid[surface.index()],
+            Layer::Memory => &mut self.memory[surface.index()],
             Layer::SeeThrough => &mut self.see_through,
         }
     }

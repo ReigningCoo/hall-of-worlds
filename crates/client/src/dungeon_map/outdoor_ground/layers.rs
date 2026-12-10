@@ -115,7 +115,7 @@ fn stacked(pictures: &[&Image]) -> Option<Image> {
 impl SurfaceMaterials {
     /// The outside ground's materials.
     pub(in crate::dungeon_map) fn ground(&self) -> [&Handle<SurfaceMaterial>; 3] {
-        let ground = Surface::Ground as usize;
+        let ground = Surface::Ground.index();
         [
             &self.solid[ground],
             &self.memory[ground],

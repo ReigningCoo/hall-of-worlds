@@ -86,8 +86,12 @@ fn give(
 /// Floors and walls take their picture coordinates from where they are, so
 /// cells join without seams; door leaves swing, and timber keeps its planks
 /// running along each piece (and ropes one colour), so both keep the mesh's.
+/// A town's made surfaces join across cells and buildings like floors.
 fn world_coordinates(surface: Surface) -> bool {
-    matches!(surface, Surface::Floor | Surface::Wall | Surface::WallBlend)
+    matches!(
+        surface,
+        Surface::Floor | Surface::Wall | Surface::WallBlend | Surface::Built(_)
+    )
 }
 
 fn apply(materials: &mut Assets<SurfaceMaterial>, handle: &Handle<SurfaceMaterial>, given: &Given) {

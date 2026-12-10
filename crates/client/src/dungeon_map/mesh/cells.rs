@@ -74,7 +74,7 @@ pub(super) fn build_cell_at(
 fn build_ground(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
     let centre = Vec3::new(x as f32 * CELL_SIZE, 0.0, y as f32 * CELL_SIZE);
     let half = CELL_SIZE / 2.0;
-    let ground = Surface::Ground as usize;
+    let ground = Surface::Ground.index();
     if !scene.sight.is_seen(x, y) {
         let shade = Vec3::splat(MEMORY_SHADE);
         layers.memory[ground].quad(centre, Vec3::Y, Vec3::NEG_Z, (half, half), |_| shade);
@@ -117,7 +117,7 @@ pub(super) fn build_open_cell(
             ),
             None => {
                 let half = CELL_SIZE / 2.0;
-                layers.memory[surface as usize].quad(
+                layers.memory[surface.index()].quad(
                     centre,
                     Vec3::Y,
                     Vec3::NEG_Z,
@@ -157,7 +157,7 @@ pub(super) fn build_open_cell(
             // After the ambient light, which would wash it out at night.
             let lit = |p| with_ambient(floor_light(p)) * tint;
             let half = CELL_SIZE / 2.0;
-            layers.solid[surface as usize].quad(centre, Vec3::Y, Vec3::NEG_Z, (half, half), lit);
+            layers.solid[surface.index()].quad(centre, Vec3::Y, Vec3::NEG_Z, (half, half), lit);
         }
     }
 }

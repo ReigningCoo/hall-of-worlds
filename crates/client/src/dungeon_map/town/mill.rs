@@ -11,7 +11,7 @@ use super::super::mesh::Surface;
 use super::super::outlined::{OUTLINE_WIDTH, add_face, grown_face};
 use super::super::walls::{Layer, Layers, Scene};
 use super::super::{CELL_SIZE, WALL_HEIGHT};
-use super::{FENCE_TILE, ROOF_RISE, WALL_OUT, atlas_uv, emit, layer_colour, light_at, roof_tile};
+use super::{FENCE_TILE, ROOF_RISE, WALL_OUT, atlas_uv, emit, layer_colour, light_at, roof_paint};
 
 /// How far the roof rises above the walls, and how far its eaves reach past
 /// them.
@@ -85,7 +85,7 @@ pub(super) fn build_mill(
                 angle.sin() * out,
             )
     };
-    let tile = roof_tile(building.roof);
+    let paint = roof_paint(building.roof);
     let shade = layer_colour(layer);
     for turn in 0..AROUND {
         for up in 0..UP {
@@ -105,8 +105,7 @@ pub(super) fn build_mill(
                 normal
             };
             let lit = 0.7 + 0.3 * normal.dot(LIT_FROM.normalize()).max(0.0);
-            let uvs =
-                [(0.0, 1.0), (1.0, 1.0), (1.0, 0.0), (0.0, 0.0)].map(|(u, v)| atlas_uv(tile, u, v));
+            let uvs = paint.corners([(0.0, 1.0), (1.0, 1.0), (1.0, 0.0), (0.0, 0.0)]);
             emit(layers, scene, layer, corners, normal, uvs, [shade * lit; 4]);
             if layer != Layer::SeeThrough {
                 let hull = grown_face(corners, normal, OUTLINE_WIDTH);
@@ -209,7 +208,7 @@ fn emit_faded(
     colours: [Vec3; 4],
     opacity: [f32; 4],
 ) {
-    let index = Surface::TownBlend as usize;
+    let index = Surface::TownBlend.index();
     let builder = match layer {
         Layer::Solid => &mut layers.solid[index],
         Layer::Memory => &mut layers.memory[index],

@@ -8,7 +8,7 @@ use super::super::CELL_SIZE;
 use super::super::walls::{Layer, Layers, Scene};
 use super::{
     HALF_CELL, Opening, Piece, Roof, WALL_OUT, build_door_or_window, cell_centre, roof_centre,
-    roof_tile, strip, wall_face, wall_tile,
+    roof_paint, strip, wall_face, wall_paint,
 };
 
 /// One cell of a building, in quarters: the part of a quarter inside the wall
@@ -35,19 +35,19 @@ pub(super) fn build_cell(
     } else {
         Layer::Memory
     };
-    let tile = roof_tile(building.roof);
+    let paint = roof_paint(building.roof);
     if neighbours.iter().flatten().all(|&inside| inside) {
         roof_centre(layers, scene, roof_layer, centre);
         return;
     }
-    let wall = wall_tile(building.walls);
+    let wall = wall_paint(building.walls);
     let opening = Opening::at(scene, building, (x, y));
     let hole = opening.as_ref();
     let roof = Roof {
         centre,
         neighbours,
         layer: roof_layer,
-        tile,
+        paint,
     };
     for (sx, sz) in [(1i64, 1i64), (1, -1), (-1, 1), (-1, -1)] {
         let (fx, fz) = (sx as f32, sz as f32);
