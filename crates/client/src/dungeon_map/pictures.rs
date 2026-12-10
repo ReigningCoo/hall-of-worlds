@@ -5,11 +5,12 @@ use shared::hall;
 use shared::protocol::LevelKind;
 
 use super::dress::{dress, site_seed};
+use super::dressed::Dressed;
 use super::mesh::Surface;
 use super::other_floors::has_floors_below;
 use super::sight_lines::{MaskSide, SurfaceMaterial};
 use super::textures::MipQueue;
-use super::theme::Theme;
+use super::theme::dress_level;
 use super::{MEMORY_ALPHA, SurfaceMaterials};
 use crate::common::{CurrentDungeon, WorldReturn};
 
@@ -22,12 +23,14 @@ pub(super) fn apply_theme(
     surfaces: Res<SurfaceMaterials>,
     mut materials: ResMut<Assets<SurfaceMaterial>>,
     mut queue: ResMut<MipQueue>,
+    mut dressed: ResMut<Dressed>,
 ) {
-    if !dungeon.is_changed() {
+    if !dungeon.is_changed() && !dressed.is_changed() {
         return;
     }
     let kind = dungeon.info.as_ref().map(|info| info.kind);
-    let dressing = Theme::of_level(kind).pick(site_seed(kind, place.0));
+    let dressing = dressed.chosen(dress_level(dungeon.info.as_ref(), site_seed(kind, place.0)));
+    dressed.bypass_change_detection().now = Some(dressing);
     dress(
         &surfaces,
         &mut materials,
