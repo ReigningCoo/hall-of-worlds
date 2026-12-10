@@ -52,6 +52,7 @@ mod html_sample;
 mod kept_choices;
 mod layout;
 mod learn_skills;
+mod learn_skills_rows;
 mod learn_skills_systems;
 mod music;
 mod music_systems;

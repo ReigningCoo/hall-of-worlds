@@ -1,6 +1,6 @@
 use shared::skill::{SkillId, Skills};
 
-use super::rows;
+use super::{all_rows, known_rows as rows};
 
 fn find(path: &str) -> SkillId {
     SkillId::find(path).unwrap()
@@ -31,4 +31,19 @@ fn rows_nest_under_their_known_parents_in_order() {
 #[test]
 fn nothing_known_is_no_rows() {
     assert!(rows(&Skills::default()).is_empty());
+}
+
+#[test]
+fn every_skill_has_a_row_under_its_parent() {
+    let rows = all_rows();
+    assert_eq!(rows.len(), SkillId::all().count());
+    let row = |id| *rows.iter().find(|row| row.id == id).unwrap();
+    let combat = find("combat");
+    assert_eq!(row(combat).depth, 0);
+    assert!(row(combat).branch);
+    let melee = find("combat/melee");
+    assert_eq!(row(melee).under, Some(combat));
+    assert_eq!(row(melee).depth, 1);
+    let leaf = rows.iter().find(|row| !row.branch).unwrap();
+    assert!(leaf.id.children().is_empty());
 }

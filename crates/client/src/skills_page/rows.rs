@@ -1,31 +1,32 @@
-//! Which rows the list has: one per known skill, parents before their
-//! children, each under its nearest known skill above it.
+//! Which rows a list of skills has, parents before their children: the
+//! Skills tab's, one per known skill under its nearest known skill above it,
+//! and Learn Skills', every skill of the tree under its parent.
 
 use shared::skill::{SkillId, Skills};
 
-/// A row of the list.
+/// A row of a list of skills.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct Row {
+pub struct SkillRow {
     pub id: SkillId,
-    /// The known skill it is listed under, if any (practice flows up, so this
-    /// is its parent).
+    /// The skill it is listed under, if any.
     pub under: Option<SkillId>,
     /// How many rows it is inside.
     pub depth: usize,
-    /// Whether any known skill is listed under it, so it opens.
+    /// Whether any row is listed under it, so it opens.
     pub branch: bool,
 }
 
-/// The rows for these skills, in the tree's order.
-pub(super) fn rows(skills: &Skills) -> Vec<Row> {
+/// The rows for the skills known, in the tree's order (practice flows up, so
+/// each is under its parent once that is known).
+pub fn known_rows(skills: &Skills) -> Vec<SkillRow> {
     let known: Vec<SkillId> = skills.known().map(|(id, _)| id).collect();
-    let mut rows: Vec<Row> = Vec::with_capacity(known.len());
+    let mut rows: Vec<SkillRow> = Vec::with_capacity(known.len());
     for &id in &known {
         let under = id.upwards().skip(1).find(|up| skills.knows(*up));
         let depth = under
             .and_then(|up| rows.iter().find(|row| row.id == up))
             .map_or(0, |row| row.depth + 1);
-        rows.push(Row {
+        rows.push(SkillRow {
             id,
             under,
             depth,
@@ -37,6 +38,18 @@ pub(super) fn rows(skills: &Skills) -> Vec<Row> {
         row.branch = unders.contains(&row.id);
     }
     rows
+}
+
+/// A row for every skill of the tree, in its order.
+pub fn all_rows() -> Vec<SkillRow> {
+    SkillId::all()
+        .map(|id| SkillRow {
+            id,
+            under: id.parent(),
+            depth: usize::from(id.depth().saturating_sub(1)),
+            branch: !id.children().is_empty(),
+        })
+        .collect()
 }
 
 #[cfg(test)]

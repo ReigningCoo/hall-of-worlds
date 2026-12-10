@@ -10,7 +10,7 @@ use super::markup::FORM;
 use crate::common::{CurrentCharacter, Preferences};
 use crate::dom::{UiEvent, UiValue};
 
-/// The paths of the rows left open by the character being played.
+/// Every path kept for the character being played, whatever list's.
 pub(super) fn open_paths(preferences: &Preferences, current: &CurrentCharacter) -> Vec<String> {
     let Some(id) = current.id else {
         return Vec::new();
@@ -21,7 +21,7 @@ pub(super) fn open_paths(preferences: &Preferences, current: &CurrentCharacter) 
         .unwrap_or_default()
 }
 
-/// Notes each row opened or closed.
+/// Notes each of the tab's rows opened or closed.
 pub(super) fn remember_open(
     mut events: MessageReader<UiEvent>,
     current: Res<CurrentCharacter>,
@@ -32,14 +32,47 @@ pub(super) fn remember_open(
             continue;
         };
         let number = id.index().and_then(|at| u16::try_from(at).ok());
-        let (Some(skill), Some(character)) = (number.and_then(SkillId::from_number), current.id)
-        else {
-            continue;
-        };
-        let mut paths = open_paths(&preferences, &current);
-        if !set_open(&mut paths, skill.path(), *open) {
-            continue;
+        if let Some(skill) = number.and_then(SkillId::from_number) {
+            remember_skill_row(&mut preferences, &current, "", skill, *open);
         }
+    }
+}
+
+/// The paths of the rows a list left open for the character being played:
+/// the Skills tab's under the key `""`, another list's under its own (kept as
+/// `<key>:<path>` beside the tab's, as no skill path holds a colon).
+pub fn open_skill_rows(
+    preferences: &Preferences,
+    current: &CurrentCharacter,
+    key: &str,
+) -> Vec<String> {
+    let kept = open_paths(preferences, current).into_iter();
+    match key {
+        "" => kept.filter(|path| !path.contains(':')).collect(),
+        _ => kept
+            .filter_map(|path| Some(path.strip_prefix(key)?.strip_prefix(':')?.to_owned()))
+            .collect(),
+    }
+}
+
+/// Notes a row of the list kept under `key` opened or closed, for the
+/// character being played (nothing with none).
+pub fn remember_skill_row(
+    preferences: &mut Preferences,
+    current: &CurrentCharacter,
+    key: &str,
+    skill: SkillId,
+    open: bool,
+) {
+    let Some(character) = current.id else {
+        return;
+    };
+    let path = match key {
+        "" => skill.path().to_owned(),
+        _ => format!("{key}:{}", skill.path()),
+    };
+    let mut paths = open_paths(preferences, current);
+    if set_open(&mut paths, &path, open) {
         let characters = preferences.open_skills.entry(current.server.clone());
         characters.or_default().insert(character, paths);
     }

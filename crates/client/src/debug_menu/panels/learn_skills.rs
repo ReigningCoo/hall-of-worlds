@@ -1,21 +1,23 @@
-//! The Learn Skills panel (owner's design, 2026-11-09): every skill of the tree
-//! as a checkbox (learn or forget it) with its value in a box beside it, for
-//! the character or another player targeted, and buttons for six skills at
-//! random, forgetting them all, or setting them all to one value. It takes the
-//! place of Learn Some Skills and Forget Skills.
+//! The Learn Skills panel (owner's design, 2026-11-09, as accordions
+//! 2026-12-09): every skill of the tree as nested accordions, as the Skills
+//! tab shows them (circle, name, value; one row open at each level), with a
+//! box at the left of each for its value as a whole percentage (0 forgets
+//! it), for the character or another player targeted, and buttons for six
+//! skills at random, forgetting them all, or setting them all to one value.
 
 use bevy::prelude::*;
 use shared::id::Id;
 use shared::skill::{SkillId, Skills};
 
-use crate::dom::{Dom, Template};
+use crate::dom::Template;
 use crate::html;
+use crate::skills_page::SkillCircle;
 use crate::widgets::UiId;
 
 /// The panel's form, for the debug API.
 pub(super) const FORM: &str = "debug.learn_skills";
-/// How far each level of the tree is set in, in pixels.
-const INDENT: u32 = 16;
+/// The key its open rows are kept under, beside the Skills tab's.
+pub(super) const OPEN_KEY: &str = "learn";
 
 /// Whose skills the panel shows and changes, and what it was last told of them.
 #[derive(Resource, Default)]
@@ -38,10 +40,6 @@ pub(in crate::debug_menu) enum LearnButton {
     SetAll,
 }
 
-/// A skill's checkbox: learns or forgets it.
-#[derive(Component, Clone, Copy)]
-pub(in crate::debug_menu) struct SkillCheck(pub(super) SkillId);
-
 /// A skill's value, as a whole percentage, set when the box is left.
 #[derive(Component, Clone, Copy)]
 pub(in crate::debug_menu) struct SkillBox(pub(super) SkillId);
@@ -50,9 +48,13 @@ pub(in crate::debug_menu) struct SkillBox(pub(super) SkillId);
 #[derive(Component)]
 pub(in crate::debug_menu) struct SetAllBox;
 
-/// The panel's contents, as markup. Each skill's row (its value's box, then
-/// its checkbox) is a copy of the template, numbered by the skill's place in
-/// `SkillId::all`.
+/// The list the rows are copied into, once it is built.
+#[derive(Component)]
+pub(in crate::debug_menu) struct LearnList;
+
+/// The panel's contents, as markup. Each skill's row is a copy of `branch` or
+/// `leaf` (`skills_page::fill_skill_row`), numbered by `SkillId::number`, with
+/// its box in the summary's gutter.
 pub(super) static LEARN_SKILLS: Template = html!(
     "debug_menu.learn_skills",
     r#"
@@ -70,24 +72,38 @@ pub(super) static LEARN_SKILLS: Template = html!(
       %
       <button id="set_all">Set All</button>
     </span>
-    <scroll id="scroll" max-height="60%">
-      <div id="skills" class="tight"/>
-    </scroll>
-    <template id="skill">
-      <span id="row" nowrap valign="middle">
-        <input id="value" type="text" inputmode="numeric" width="56"/>
-        <small><input id="skill" type="checkbox" label="Skill" readonly disabled width="240"/></small>
-      </span>
+    <scroll id="scroll" width="560" max-height="60%" scrollbars="always"><div id="list"/></scroll>
+    <template id="branch">
+      <details id="row">
+        <summary id="summary">
+          <input id="box" gutter type="text" inputmode="numeric" width="56"/>
+          <canvas id="icon" width="32" height="32"/>
+          <span id="name" fills>.</span>
+          <span id="value">.</span>
+        </summary>
+        <div id="kids"/>
+      </details>
+    </template>
+    <template id="leaf">
+      <details id="row">
+        <summary id="summary">
+          <input id="box" gutter type="text" inputmode="numeric" width="56"/>
+          <canvas id="icon" width="32" height="32"/>
+          <span id="name" fills>.</span>
+          <span id="value">.</span>
+          <span width="12"/>
+        </summary>
+      </details>
     </template>
   </panel>
 </form>
 "#
 );
 
-/// What a built part of the panel is known by, from its id; the list is
-/// filled with a row for each skill, set in by its depth in the tree.
-pub(super) fn bind(bound: &mut EntityCommands, id: &UiId, dom: &mut Dom) {
-    let skill = id.index().and_then(|at| SkillId::all().nth(at));
+/// What a built part of the panel is known by, from its id.
+pub(super) fn bind(bound: &mut EntityCommands, id: &UiId) {
+    let number = id.index().and_then(|at| u16::try_from(at).ok());
+    let skill = number.and_then(SkillId::from_number);
     match (id.parts().1, skill) {
         ("you", _) => bound.insert(LearnButton::You),
         ("target", _) => bound.insert(LearnButton::Target),
@@ -95,21 +111,9 @@ pub(super) fn bind(bound: &mut EntityCommands, id: &UiId, dom: &mut Dom) {
         ("clear", _) => bound.insert(LearnButton::Clear),
         ("set_all", _) => bound.insert(LearnButton::SetAll),
         ("all", _) => bound.insert(SetAllBox),
-        ("value", Some(skill)) => bound.insert(SkillBox(skill)),
-        ("skill", Some(skill)) => bound.insert(SkillCheck(skill)),
-        ("skills", _) => {
-            for (at, skill) in SkillId::all().enumerate() {
-                dom.copy_template("debug.learn_skills/skill", "debug.learn_skills/skills", at);
-                dom.set_text(&format!("{FORM}/skill.{at}"), skill.name());
-                let indent = INDENT * u32::from(skill.depth().saturating_sub(1));
-                dom.set(
-                    &format!("{FORM}/row.{at}"),
-                    "margin-left",
-                    &indent.to_string(),
-                );
-            }
-            bound
-        }
+        ("list", _) => bound.insert(LearnList),
+        ("box", Some(skill)) => bound.insert(SkillBox(skill)),
+        ("icon", Some(skill)) => bound.insert(SkillCircle { skill, value: 0 }),
         _ => bound,
     };
 }
