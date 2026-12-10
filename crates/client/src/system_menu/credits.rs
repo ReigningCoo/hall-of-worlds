@@ -52,10 +52,7 @@ pub(super) const CREDITS: &[Group] = &[
     (
         "Art",
         &[
-            (
-                "Monster and terrain tiles, and the AngbandTk tiles",
-                "David E. Gervais",
-            ),
+            ("Monster tiles, and the AngbandTk tiles", "David E. Gervais"),
             (
                 "Textures, from Poly Haven",
                 "Rob Tuytel, Dimitrios Savva and Poly Haven's other artists",

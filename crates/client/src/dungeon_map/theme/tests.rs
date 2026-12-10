@@ -36,7 +36,7 @@ fn pictures_exist() {
 }
 
 /// Every texture the game ships is one some theme can pick (or the doors',
-/// timber's, or a town's made surfaces'), so none is left over.
+/// timber's, furniture's, or a town's made surfaces'), so none is left over.
 #[test]
 fn every_texture_is_used() {
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/textures/");
@@ -51,7 +51,7 @@ fn every_texture_is_used() {
         .flat_map(|theme| theme.walls.iter().chain(theme.floors))
         .map(|texture| texture.name)
         .collect();
-    used.extend([DOOR.name, TIMBER.name]);
+    used.extend([DOOR.name, TIMBER.name, FURNITURE.name]);
     used.extend(Built::ALL.map(|built| built_texture(built).name));
     used.extend(GroundKind::ALL.map(|kind| kind.texture().name));
     for file in std::fs::read_dir(folder).unwrap() {
