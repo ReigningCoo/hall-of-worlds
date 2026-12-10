@@ -11,7 +11,8 @@ use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use shared::difficulty::{Difficulties, Difficulty};
-use shared::protocol::OnlineSettings;
+use shared::protocol::{CharacterId, OnlineSettings};
+use std::collections::BTreeMap;
 
 use super::{AudioPrefs, Controls, GraphicsPrefs, SavedServer, WindowPrefs};
 
@@ -67,6 +68,9 @@ pub struct Preferences {
     pub played_on: std::collections::BTreeSet<String>,
     /// The colour new map marks are placed in, as last chosen in their popup.
     pub mark_colour: shared::map_mark::MarkColour,
+    /// The Skills tab's open rows, by server (as `played_on` names it) and
+    /// character, as skill paths (`SkillId::path`: numbers are never saved).
+    pub open_skills: BTreeMap<String, BTreeMap<CharacterId, Vec<String>>>,
 }
 
 /// The movement pad as last left: open unless closed with its button, and

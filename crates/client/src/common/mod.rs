@@ -100,7 +100,7 @@ pub use bonus_words::{amount_of, bonus_line, does_words, effect_lines, stat_word
 pub use browser::open_in_browser;
 #[cfg(target_os = "ios")]
 pub use browser::open_waiting_pages;
-pub use characters::{CharacterChoice, CharacterSelect, PlayFor, PlayableHere};
+pub use characters::{CharacterChoice, CharacterSelect, CurrentCharacter, PlayFor, PlayableHere};
 pub use clock::{CropGrowthShift, GameClock, HerbGrowthShift, NIGHT_LIGHT, ServerClock};
 #[cfg(test)]
 pub use coins::Metal;
