@@ -218,5 +218,7 @@ fn main() {
             "Debug tools are on for everyone (HOW_DEBUG_TOOLS): anyone connected can teleport and change the world"
         );
     }
+    // The simulation runs on this thread: ahead of others when the CPU is busy.
+    server::raise_this_thread();
     app.run();
 }

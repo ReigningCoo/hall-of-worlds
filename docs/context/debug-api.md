@@ -80,7 +80,7 @@ Fake input (`client/src/dev_tools/fake_input.rs`): Bevy's own input messages (`M
 
 Server (`server/src/debug_api/methods.rs`; `--server` for the embedded one):
 
-- `server.state`: program (`server` or `embedded server`), pid, data folder, dev tools on, `home_world`, `server_clock` (seconds), `clock_minutes` (the home world's time), paused, action ticks, `players` (character id, phase, `world`, world position, `visit`: site id, level, position).
+- `server.state`: program (`server` or `embedded server`), pid, data folder, dev tools on, `home_world`, `server_clock` (seconds), `clock_minutes` (the home world's time), paused, action ticks, `players` (character id, phase, `world`, world position, `waiting`: how many of its steps and requests are queued on the server, `visit`: site id, level, position).
 - `server.worlds`: every open world: id, whether it is the home, its time in minutes, `rate` (`[game, real]`), players in it, sites loaded and levels in use.
 - `server.mobs {world?}`: every level in use (site, level) of a world (the home unless given its id) and its mobs: id, kind, position, home, `doing`, `target` (who it has in its sights as an enemy, if anyone), `alignment` (hidden; null for animals).
 - `server.condition {player?, item?, now, ceiling?}` (`methods/condition.rs`, durability plan PR 1): sets a connected player's item's condition (`shared::durability`, hundredths of a percent; `ceiling` 10000 if not given) by id, a whole stack and what is in it, or with no `item` everything carried, worn and tied, then tells them; answers `changed`, how many items. For trying the popup's line and the grids' bar before anything wears.

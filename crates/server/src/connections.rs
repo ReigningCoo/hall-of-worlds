@@ -116,6 +116,7 @@ mod tailor;
 mod trade;
 mod visited_gates;
 mod vitals;
+mod waiting;
 mod wearing;
 mod welcome;
 mod woodwork;
