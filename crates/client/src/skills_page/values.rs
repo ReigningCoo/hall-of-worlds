@@ -1,24 +1,36 @@
-//! Keeping each skill's ring up to date as it is practised, in place, so the tree
-//! isn't drawn again for every blow.
+//! Keeping each row's value and ring up to date as skills are practised, in
+//! place, so the list isn't built again for every blow.
 
 use bevy::prelude::*;
 
-use super::build::{RingOf, ring_value};
-use super::view::SkillsView;
+use super::circle::{RingOf, ring_value, tenths};
+use super::markup::FORM;
+use super::show::SkillsTab;
 use crate::character::CharacterSheet;
+use crate::dom::Dom;
 use crate::widgets::SkillRing;
 
-/// Sets each ring from the skill's value while the page is on show, changing only
-/// those that differ (the ring widget redraws what changed).
+/// Sets each value and ring that differs from the skill's value now, while
+/// the tab is filled.
 pub(super) fn show_values(
-    view: Res<SkillsView>,
+    mut tab: ResMut<SkillsTab>,
     sheet: Res<CharacterSheet>,
+    entities: Query<()>,
     mut rings: Query<(&RingOf, &mut SkillRing)>,
+    mut dom: Dom,
 ) {
-    if !view.shown {
+    if !tab.is_filled(&entities) || !sheet.is_changed() {
         return;
     }
     let skills = &sheet.0.skills;
+    for (id, shown) in &mut tab.values {
+        let value = skills.value(*id);
+        if *shown != value {
+            *shown = value;
+            let n = id.number();
+            dom.set_text(&format!("{FORM}/value.{n}"), tenths(value));
+        }
+    }
     for (of, mut ring) in &mut rings {
         ring.set_if_neq(SkillRing::of(ring_value(skills, of.0), false));
     }

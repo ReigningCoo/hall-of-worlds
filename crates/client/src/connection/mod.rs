@@ -73,6 +73,7 @@ impl Plugin for ConnectionPlugin {
             .add_message::<FromServer>()
             .init_resource::<Prediction>()
             .init_resource::<OwnCharacter>()
+            .init_resource::<crate::common::CurrentCharacter>()
             .insert_resource(Connecting {
                 target: Target::choose(&ChosenServer::default(), true),
                 environment: true,

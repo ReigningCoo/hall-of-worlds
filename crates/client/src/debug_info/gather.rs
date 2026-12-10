@@ -12,8 +12,8 @@ use super::known::Known;
 use super::platform;
 use crate::character::CharacterSheet;
 use crate::common::{
-    CurrentDungeon, CurrentWorld, Facing, FreezeMobs, GameView, GodMode, MapPosition,
-    PlayDifficulty, ServerClock, SpotPosition, Truesight, WorldReturn,
+    CurrentCharacter, CurrentDungeon, CurrentWorld, Facing, FreezeMobs, GameView, GodMode,
+    MapPosition, PlayDifficulty, ServerClock, SpotPosition, Truesight, WorldReturn,
 };
 use crate::inventory::Carried;
 use crate::player::Player;
@@ -39,6 +39,7 @@ pub(super) struct Sources<'w, 's> {
     difficulty: Res<'w, PlayDifficulty>,
     flags: (Res<'w, GodMode>, Res<'w, Truesight>, Res<'w, FreezeMobs>),
     known: Res<'w, Known>,
+    current: Res<'w, CurrentCharacter>,
     player: Query<'w, 's, PlayerPlace, With<Player>>,
     camera: Query<'w, 's, &'static OrbitCamera, With<ViewCamera>>,
 }
@@ -83,7 +84,7 @@ impl Sources<'_, '_> {
 
     fn who(&self) -> Who {
         Who {
-            id: self.known.character,
+            id: self.current.id,
             kind: self.carried.0.creature,
             gender: self.sheet.0.gender,
             difficulty: self.difficulty.current,

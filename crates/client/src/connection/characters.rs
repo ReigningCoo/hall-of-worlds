@@ -11,7 +11,7 @@ use super::socket::Target;
 use super::{Connecting, FromServer, ServerConnection};
 use crate::common::{
     AccountEmail, CharacterChoice, CharacterRefused, CharacterSelect, ChosenServer,
-    MakingCharacter, PlayDifficulty, PlayFor, PlayableHere, Preferences, Session,
+    CurrentCharacter, MakingCharacter, PlayDifficulty, PlayFor, PlayableHere, Preferences, Session,
 };
 
 /// What `Preferences::played_on` calls a server.
@@ -52,6 +52,7 @@ pub(super) fn answer_characters(
     mut preferences: ResMut<Preferences>,
     mut making: ResMut<MakingCharacter>,
     mut refused: ResMut<CharacterRefused>,
+    mut current: ResMut<CurrentCharacter>,
 ) {
     let mut link_first = false;
     for FromServer(message) in from_server.read() {
@@ -95,7 +96,11 @@ pub(super) fn answer_characters(
                 refused.0 = Some(reason.clone());
                 making.0 = true;
             }
-            ServerMessage::Welcome { .. } => {
+            ServerMessage::Welcome { character, .. } => {
+                *current = CurrentCharacter {
+                    server: played_key(&connecting.target),
+                    id: *character,
+                };
                 if !preferences
                     .played_on
                     .contains(&played_key(&connecting.target))

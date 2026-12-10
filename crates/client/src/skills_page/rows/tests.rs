@@ -1,0 +1,34 @@
+use shared::skill::{SkillId, Skills};
+
+use super::rows;
+
+fn find(path: &str) -> SkillId {
+    SkillId::find(path).unwrap()
+}
+
+#[test]
+fn rows_nest_under_their_known_parents_in_order() {
+    let mut skills = Skills::default();
+    skills.practise(find("lore/history"), 100);
+    skills.practise(find("athletics/climbing"), 100);
+    let rows = rows(&skills);
+    let athletics = find("athletics");
+    let climbing = find("athletics/climbing");
+    let ids: Vec<SkillId> = rows.iter().map(|row| row.id).collect();
+    // Parents before children, branch by branch, as the tree is.
+    let at = |id| ids.iter().position(|it| *it == id).unwrap();
+    assert!(at(athletics) < at(climbing));
+    assert!(at(climbing) < at(find("lore")));
+    let row = |id| *rows.iter().find(|row| row.id == id).unwrap();
+    assert_eq!(row(athletics).under, None);
+    assert_eq!(row(athletics).depth, 0);
+    assert!(row(athletics).branch);
+    assert_eq!(row(climbing).under, Some(athletics));
+    assert_eq!(row(climbing).depth, 1);
+    assert!(!row(climbing).branch, "nothing known under it: a leaf");
+}
+
+#[test]
+fn nothing_known_is_no_rows() {
+    assert!(rows(&Skills::default()).is_empty());
+}

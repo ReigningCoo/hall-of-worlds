@@ -6,6 +6,16 @@
 use bevy::prelude::*;
 use shared::protocol::{CharacterId, ListedCharacter};
 
+/// The character being played and the server they are on, as its welcome said
+/// (`connection` fills it): what things kept per character are kept under
+/// (`Preferences::open_skills`, the debug report's id). `server` is the name
+/// `Preferences::played_on` uses.
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct CurrentCharacter {
+    pub server: String,
+    pub id: Option<CharacterId>,
+}
+
 /// What connecting is for: the startup menu's Play (the character played last
 /// on that server) or Characters (the screen for choosing).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]

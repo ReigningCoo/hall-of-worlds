@@ -71,6 +71,9 @@ impl Kind {
     }
 }
 
+/// What `client.ui.press` can press: buttons, and an accordion's summary.
+type PressableFilter = Or<(With<Pressable>, With<ButtonState>)>;
+
 /// Everything with a `UiId`, and what tells what each is and holds.
 #[derive(SystemParam)]
 struct Widgets<'w, 's> {
@@ -86,7 +89,8 @@ struct Widgets<'w, 's> {
         ),
     >,
     states: Query<'w, 's, &'static ButtonState>,
-    pressable: Query<'w, 's, (), With<Pressable>>,
+    /// Buttons, and what is pressed as one (an accordion's summary).
+    pressable: Query<'w, 's, (), PressableFilter>,
     text_boxes: Query<'w, 's, &'static TextBox>,
     text_cursors: Query<'w, 's, &'static super::text_box::Cursor>,
     key_boxes: Query<'w, 's, &'static KeyBox>,

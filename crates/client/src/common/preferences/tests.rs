@@ -29,6 +29,15 @@ fn preferences_read_back_as_saved() {
         },
         quiet_slow_drawing: true,
         mark_colour: shared::map_mark::MarkColour::Purple,
+        open_skills: [(
+            "built-in".to_owned(),
+            [(
+                shared::protocol::CharacterId(shared::id::Id::for_test(7)),
+                vec!["combat".to_owned(), "combat/melee".to_owned()],
+            )]
+            .into(),
+        )]
+        .into(),
         servers: vec![SavedServer {
             address: "play.example.com:9000".into(),
             key: Some("ab12".into()),
