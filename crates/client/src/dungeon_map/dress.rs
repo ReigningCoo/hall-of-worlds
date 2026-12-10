@@ -22,7 +22,7 @@ struct Given {
 
 /// Gives every material its picture from `dressing`; with `tiles` false,
 /// those drawn with a tile are left as they are (they are the same in every
-/// theme). The outside ground's are `outdoor_ground`'s.
+/// theme). The outside ground's are `outdoor_ground`'s; liquids have none.
 pub(super) fn dress(
     surfaces: &SurfaceMaterials,
     materials: &mut Assets<SurfaceMaterial>,
@@ -33,7 +33,8 @@ pub(super) fn dress(
 ) {
     for (index, &surface) in Surface::ALL.iter().enumerate() {
         let picture = dressing.picture(surface);
-        if matches!(picture, Picture::Ground) || (!tiles && matches!(picture, Picture::Tile(_))) {
+        let own = matches!(picture, Picture::Ground | Picture::Liquid);
+        if own || (!tiles && matches!(picture, Picture::Tile(_))) {
             continue;
         }
         let given = give(picture, surface, asset_server, queue);
@@ -63,6 +64,7 @@ fn give(
 ) -> Given {
     match picture {
         Picture::Ground => unreachable!("the ground is outdoor_ground's"),
+        Picture::Liquid => unreachable!("liquids have no picture"),
         Picture::Tile(path) => Given {
             colour: load_tile(asset_server, path),
             repeat: 0.0,

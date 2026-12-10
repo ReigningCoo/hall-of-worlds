@@ -4,7 +4,8 @@
 //! (`pick`); doors, timber and furniture's atlas the same everywhere; a
 //! town's roads, walls and roofs and walls round sites by what they are made
 //! of (`built_texture`); the outside ground by the land (`outdoor_ground`);
-//! water, lava and the town's atlas still small pixel-art tiles.
+//! liquids by their looks, drawn by a shader (`liquid::look_of`); the town's
+//! atlas still small pixel-art tiles.
 
 mod built;
 mod lists;
@@ -25,8 +26,6 @@ pub use rocks::{Cut, rocks};
 /// A town's hedges, windows, doors and fences (its roads, walls
 /// and roofs are textures: `built_texture`).
 pub const TOWN_ATLAS: &str = "town_atlas.png";
-const WATER: &str = "angbandtk/dg_grounds32_02_00.png";
-const LAVA: &str = "angbandtk/dg_grounds32_04_00.png";
 
 /// How a place's walls, doors and windows are made.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -58,6 +57,8 @@ pub enum Picture {
     /// The outside ground: a texture by the land under each cell
     /// (`outdoor_ground`).
     Ground,
+    /// No picture: a liquid, drawn by its look (`liquid.wesl`).
+    Liquid,
 }
 
 /// One site's wall and floor, picked from its theme.
@@ -150,8 +151,7 @@ impl Dressing {
             Surface::Door => Picture::Texture(DOOR),
             Surface::Timber => Picture::Texture(TIMBER),
             Surface::Ground => Picture::Ground,
-            Surface::Water => Picture::Tile(WATER),
-            Surface::Lava => Picture::Tile(LAVA),
+            Surface::Water | Surface::Lava => Picture::Liquid,
             Surface::Town | Surface::TownBlend => Picture::Tile(TOWN_ATLAS),
             Surface::Furniture => Picture::Texture(FURNITURE),
             Surface::Built(built) => Picture::Texture(built_texture(built)),

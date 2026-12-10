@@ -1,30 +1,34 @@
-//! Turning the lit water's flow on and off (`mesh::flow`), so the picture of
-//! water on raised wilderness ground moves downhill. The shader keeps the time
-//! itself (`sight_mask.wesl`, from Bevy's globals), so the material changes only
-//! when flowing starts or stops: changing it every frame made the web build
-//! make new buffers every frame. Still with Reduce Motion (owner) and off the
-//! wilderness.
+//! Starting and stopping the lit liquids moving (`liquid.wesl`): water's
+//! ripples and lava's crust drift where still and follow the slope where it
+//! runs (`mesh::flow`). The shader keeps the time itself (from Bevy's
+//! globals), so the material changes only when moving starts or stops:
+//! changing it every frame made the web build make new buffers every frame.
+//! Still with Reduce Motion (owner); memory is always still.
 
 use bevy::prelude::*;
 
 use super::mesh::Surface;
 use super::parts::SurfaceMaterials;
 use super::sight_lines::SurfaceMaterial;
-use crate::common::{DrawnGround, Preferences};
+use crate::common::Preferences;
 
-/// Starts or stops the lit water flowing.
+/// The surfaces that move.
+const MOVING: [Surface; 2] = [Surface::Water, Surface::Lava];
+
+/// Starts or stops the lit liquids moving.
 pub(super) fn run_flow(
     preferences: Res<Preferences>,
-    heights: Res<DrawnGround>,
     surfaces: Res<SurfaceMaterials>,
     mut materials: ResMut<Assets<SurfaceMaterial>>,
 ) {
-    let flowing = heights.slopes() && !preferences.graphics.reduce_motion;
-    let water = &surfaces.solid[Surface::Water.index()];
-    let current = materials.get(water).map(|m| m.extension.flowing());
-    if current.is_some_and(|now| now != flowing)
-        && let Some(mut material) = materials.get_mut(water)
-    {
-        material.extension.set_flowing(flowing);
+    let flowing = !preferences.graphics.reduce_motion;
+    for surface in MOVING {
+        let handle = &surfaces.solid[surface.index()];
+        let current = materials.get(handle).map(|m| m.extension.flowing());
+        if current.is_some_and(|now| now != flowing)
+            && let Some(mut material) = materials.get_mut(handle)
+        {
+            material.extension.set_flowing(flowing);
+        }
     }
 }

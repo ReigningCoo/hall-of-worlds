@@ -17,8 +17,6 @@ pub struct Builder {
     pub indices: Vec<u32>,
     /// The height of the ground each vertex stands on (sloping ground), which tops are measured from (`RAISED`).
     bases: Vec<f32>,
-    /// How water at each vertex flows (`flow::packed`; 0 still).
-    flows: Vec<f32>,
 }
 
 impl Builder {
@@ -51,7 +49,6 @@ impl Builder {
             self.uvs.push(uv);
             self.colours.push([lit.x, lit.y, lit.z, 1.0]);
             self.bases.push(0.0);
-            self.flows.push(0.0);
         }
         self.indices
             .extend([0, 1, 2, 0, 2, 3].map(|corner| first + corner));
@@ -98,7 +95,6 @@ impl Builder {
             self.uvs.push(uvs[i]);
             self.colours.push([lit.x, lit.y, lit.z, opacity[i]]);
             self.bases.push(0.0);
-            self.flows.push(0.0);
         }
         self.indices
             .extend([0, 1, 2, 0, 2, 3].map(|corner| first + corner));
@@ -116,7 +112,6 @@ impl Builder {
             into.normals.push(self.normals[i]);
             into.uvs.push(self.uvs[i]);
             into.bases.push(self.bases[i]);
-            into.flows.push(self.flows[i]);
             into.colours
                 .push([MEMORY_SHADE, MEMORY_SHADE, MEMORY_SHADE, alpha]);
         }
@@ -159,7 +154,6 @@ impl Builder {
                 into.uvs.push(self.uvs[i]);
                 into.colours.push(self.colours[i]);
                 into.bases.push(self.bases[i]);
-                into.flows.push(self.flows[i]);
             }
             let order = if away {
                 [0, 2, 1, 0, 3, 2]
@@ -173,7 +167,6 @@ impl Builder {
         self.uvs.truncate(vertices);
         self.colours.truncate(vertices);
         self.bases.truncate(vertices);
-        self.flows.truncate(vertices);
         self.indices.truncate(indices);
         quads > 0
     }
@@ -199,22 +192,19 @@ impl Builder {
         }
     }
 
-    /// Gives every vertex added since `from` how water there flows.
-    pub(in crate::dungeon_map) fn set_flow(&mut self, from: usize, flow: f32) {
-        for value in &mut self.flows[from..] {
-            *value = flow;
+    /// Gives every vertex added since `from` how the liquid there flows
+    /// (`flow_at` its position), as its picture coordinates: liquids have no
+    /// picture (`liquid.wesl`).
+    pub(in crate::dungeon_map) fn set_flow(&mut self, from: usize, flow_at: impl Fn(Vec3) -> Vec2) {
+        for (uv, position) in self.uvs[from..].iter_mut().zip(&self.positions[from..]) {
+            *uv = flow_at(Vec3::from_array(*position)).to_array();
         }
     }
 
-    /// The ground's height under each vertex and how water there flows reach
-    /// the shader as the second picture coordinates (`sight_mask.wesl`).
+    /// The ground's height under each vertex reaches the shader as the second
+    /// picture coordinates (`sight_mask.wesl`).
     pub(in crate::dungeon_map) fn into_mesh(self) -> Mesh {
-        let bases: Vec<[f32; 2]> = self
-            .bases
-            .iter()
-            .zip(&self.flows)
-            .map(|(&base, &flow)| [base, flow])
-            .collect();
+        let bases: Vec<[f32; 2]> = self.bases.iter().map(|&base| [base, 0.0]).collect();
         Mesh::new(
             PrimitiveTopology::TriangleList,
             RenderAssetUsages::default(),
