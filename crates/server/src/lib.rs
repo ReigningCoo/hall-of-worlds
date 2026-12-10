@@ -31,6 +31,7 @@ mod mods;
 #[cfg(feature = "listen")]
 mod network;
 mod oidc;
+mod priority;
 mod quests;
 mod roads;
 mod roles;
@@ -38,6 +39,7 @@ mod save_queue;
 mod saves;
 mod secret_code;
 mod sites;
+mod slow_frames;
 mod stack_limits;
 mod storage;
 mod tls;
@@ -62,6 +64,7 @@ pub use network::{
 };
 #[cfg(feature = "listen")]
 pub use oidc::Logins;
+pub use priority::raise_this_thread;
 pub use shared::protocol::CharacterId;
 pub use storage::{DATA_FOLDER_VARIABLE, default_data_folder, user_data_folder};
 pub use tls::{CertificateFacts, certificate_facts};
@@ -96,6 +99,13 @@ const SAVE_EVERY: Duration = Duration::from_secs(5);
 /// itself and keep up while moving (more covers more latency, for more
 /// sent). A candidate for a `ServerOptions` setting.
 const LEVEL_PRELOAD_STEPS: i64 = 3;
+
+/// The most of a slow frame the server's clock makes up on the next one
+/// (Bevy's own is 250 ms). Under it, a stalled frame (a busy CPU, a slow
+/// tick) costs nothing: the action clock catches up, so steps the client
+/// sent don't queue up behind it (`Client::waiting`). Only a longer stall
+/// (a sleeping laptop) is lost.
+const MOST_CATCH_UP: Duration = Duration::from_secs(5);
 
 pub struct ServerPlugin {
     pub world_seed: WorldSeed,
@@ -177,6 +187,7 @@ impl Plugin for ServerPlugin {
                     connections::sync_ground,
                     connections::tell_the_time,
                     connections::tell_of_lightning,
+                    slow_frames::warn_of_slow_frames,
                     connections::save_changes.run_if(connections::save_due),
                     exit_when_alone.run_if(|options: Res<ServerOptions>| options.exit_when_alone),
                 )
@@ -231,6 +242,15 @@ pub fn headless_app(world_seed: WorldSeed, options: ServerOptions, data: Option<
         world_seed,
         options,
         data,
+    });
+    app.world_mut()
+        .resource_mut::<Time<Virtual>>()
+        .set_max_delta(MOST_CATCH_UP);
+    // Its systems run one after another anyway (`.chain()`): run them on the
+    // server's own thread, whose priority is raised (`priority`), rather
+    // than on the task pool, which an embedded server shares with the client.
+    app.edit_schedule(Update, |schedule| {
+        schedule.set_executor(bevy::ecs::schedule::SingleThreadedExecutor::new());
     });
     app
 }

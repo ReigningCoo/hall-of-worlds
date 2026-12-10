@@ -25,6 +25,36 @@ fn it_goes_by_real_time_and_stops_when_paused() {
     assert_eq!(after_a_second(true), 0);
 }
 
+/// Ticks after one frame of this length, through `Time<Virtual>` as Bevy
+/// runs it, with this most a frame.
+fn after_a_slow_frame(frame: Duration, max_delta: Duration) -> u64 {
+    let mut app = World::new();
+    app.insert_resource(ServerWorlds::with_home(ServerWorld::new(WorldSeed::new(1))));
+    let mut real = Time::<Real>::default();
+    real.update_with_duration(Duration::ZERO);
+    real.update_with_duration(frame);
+    let mut virt = Time::<Virtual>::from_max_delta(max_delta);
+    let mut time = Time::<()>::default();
+    bevy::time::update_virtual_time(&mut time, &mut virt, &real);
+    app.insert_resource(time);
+    app.run_system_once(advance_action_clock).unwrap();
+    app.resource::<ServerWorlds>().action_clock().ticks()
+}
+
+#[test]
+fn a_slow_frame_is_made_up() {
+    let second = Duration::from_secs(1);
+    // Bevy's own most a frame (250 ms) would lose three quarters of it.
+    assert_eq!(
+        after_a_slow_frame(second, Time::<Virtual>::default().max_delta()),
+        TICKS_PER_SECOND as u64 / 4
+    );
+    assert_eq!(
+        after_a_slow_frame(second, MOST_CATCH_UP),
+        TICKS_PER_SECOND as u64
+    );
+}
+
 #[test]
 fn held_it_moves_on_only_a_tick_a_frame_as_asked() {
     let mut app = World::new();
