@@ -6,14 +6,12 @@ use super::attrs::{Align, Attrs, Length, VAlign};
 use super::parts::InTable;
 use super::tag::Tag;
 use super::theme::Look;
-use crate::widgets::{BUTTON_BORDER, BUTTON_PADDING, PANEL_EDGE, TOOLTIP_BOX_EDGE};
+use crate::widgets::{BUTTON_PADDING, PANEL_EDGE, TOOLTIP_BOX_EDGE};
 
 /// A progress bar's height, and a spinner's across, with no size given.
 const PROGRESS: f32 = 24.0;
 /// Between a fixed panel's edge and what is in it.
 const PANEL_PADDING: f32 = 8.0;
-/// Inside an accordion's row, at its ends (and half that above and below).
-const SUMMARY_PADDING: f32 = 8.0;
 /// The least a progress bar is across.
 const PROGRESS_LEAST: f32 = 120.0;
 /// How much wider than what holds it a flow may be laid out, in percent.
@@ -116,14 +114,12 @@ pub(super) fn node_for(tag: Tag, attrs: &Attrs, around: &Around) -> Node {
             node.align_items = AlignItems::Center;
             node.margin.left = Val::Auto;
         }
-        // An accordion's row: across the whole width, edged like a button.
+        // An accordion's row: across the whole width; its gutter, indent and
+        // raised box are `build/details.rs`'s.
         Tag::Summary => {
-            node.align_items = AlignItems::Center;
+            node.align_items = AlignItems::Stretch;
             node.column_gap = px(around.look.gap);
             node.flex_shrink = 0.0;
-            node.border = UiRect::all(px(BUTTON_BORDER));
-            node.padding = UiRect::axes(px(SUMMARY_PADDING), px(SUMMARY_PADDING / 2.0));
-            node.min_height = px(around.line + SUMMARY_PADDING);
         }
         _ if tag.is_inline() => flow_along(&mut node, attrs, around.look),
         _ => stack(&mut node, attrs, around.look),
