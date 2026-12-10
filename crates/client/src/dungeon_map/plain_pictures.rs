@@ -1,8 +1,9 @@
-//! Floor Textures off: sites' surfaces drawn in plain colours. Each picture is
-//! swapped for a copy in which every cell's tile (`TILE` pixels square) is its
-//! own average colour, so an atlas (towns) keeps a colour per tile. Whatever
-//! else gives a surface a picture (the theme, the ground's colour, memory's sepia
-//! copies) carries on as before: the copy follows it the next frame.
+//! Floor Textures off: sites' surfaces drawn in plain colours. Textures (with
+//! mipmaps) are drawn as their average colour by the shader (`set_plain`); a
+//! tile picture is swapped for a copy in which every cell's tile (`TILE` pixels
+//! square) is its own average colour, so an atlas (towns) keeps a colour per
+//! tile. Whatever else gives a surface a picture (the theme, the ground's
+//! colour) carries on as before: the copy follows it the next frame.
 
 use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
@@ -34,15 +35,25 @@ pub(super) fn plain_pictures(
     mut copies: Local<PlainCopies>,
 ) {
     let textured = preferences.graphics.floor_textures;
-    if textured && copies.picture.is_empty() {
-        return;
-    }
     let all = surfaces
         .solid
         .iter()
         .chain(&surfaces.memory)
         .chain(&surfaces.stairs_through)
         .chain([&surfaces.see_through]);
+    for handle in all.clone() {
+        let plain = materials
+            .get(handle)
+            .is_some_and(|material| material.extension.plain());
+        if plain == textured
+            && let Some(mut material) = materials.get_mut(handle)
+        {
+            material.extension.set_plain(!textured);
+        }
+    }
+    if textured && copies.picture.is_empty() {
+        return;
+    }
     for handle in all {
         let Some(shown) = materials
             .get(handle)
@@ -56,6 +67,12 @@ pub(super) fn plain_pictures(
             None
         } else if let Some(plain) = copies.plain.get(&shown.id()) {
             Some(plain.clone())
+        } else if images
+            .get(&shown)
+            .is_some_and(|image| image.texture_descriptor.mip_level_count > 1)
+        {
+            // A texture: the shader draws it plain.
+            None
         } else if let Some(copy) = images.get(&shown).map(plain_copy) {
             // Made first: `images` can't be added to while borrowed.
             let plain = images.add(copy);

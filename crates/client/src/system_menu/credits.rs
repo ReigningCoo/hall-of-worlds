@@ -57,6 +57,10 @@ pub(super) const CREDITS: &[Group] = &[
                 "David E. Gervais",
             ),
             (
+                "Textures, from Poly Haven",
+                "Rob Tuytel, Dimitrios Savva and Poly Haven's other artists",
+            ),
+            (
                 "Icons, from game-icons.net",
                 "Lorc, Delapouite and the site's other contributors",
             ),

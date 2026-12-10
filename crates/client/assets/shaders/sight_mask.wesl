@@ -5,6 +5,7 @@
 import bevy_pbr::render::{
     forward_io::{FragmentOutput, VertexOutput},
     mesh_view_bindings::globals,
+    pbr_bindings,
     pbr_fragment::pbr_input_from_standard_material,
     pbr_functions::{alpha_discard, main_pass_post_lighting_processing},
 };
@@ -19,16 +20,30 @@ struct Mask {
     flowing: f32,
     // The wedge hiding what is above the player towards the camera (`Wedge`):
     // the cosine of half its angle, 1 when on, its point and which way it
-    // opens. 48 bytes in all: WebGL 2 needs a multiple of 16.
+    // opens.
     wedge_cos: f32,
     wedge_on: f32,
     wedge_at: vec2<f32>,
     wedge_towards: vec2<f32>,
+    // World units one repeat of the picture covers, taken from where the
+    // surface is (`world_uv`); 0: the mesh's own picture coordinates.
+    repeat: f32,
+    // 1 for memory: the picture in sepia, each texel's lightness kept.
+    sepia: f32,
+    // 1 with Floor Textures off: a picture with mipmaps drawn as its average
+    // colour (those without are swapped for plain copies on the CPU).
+    plain: f32,
+    // 1 when `relief_map` holds the picture's normal map, shaded against
+    // `KEY_LIGHT` on top of the baked light. 64 bytes in all: WebGL 2 needs a
+    // multiple of 16.
+    relief: f32,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> mask: Mask;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var mask_picture: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var mask_sampler: sampler;
+@group(constants::MATERIAL_BIND_GROUP) @binding(103) var relief_map: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(104) var relief_sampler: sampler;
 
 // How far in front of an upright surface the mask is read, in world units (a
 // tenth of a cell): a wall's side stands right on the edge of what is in sight.
@@ -49,6 +64,69 @@ const WEDGE_NEAR: f32 = 4.8;
 // clock is wrapped at, so it never jumps.
 const SLOWEST_FLOW: f32 = 0.125;
 const PERIOD: f32 = 8.0;
+
+// The fixed light the normal maps are shaded against: from high up, towards
+// the camera's usual left (world x west, z north), and how much the relief
+// may lighten or darken the baked light.
+const KEY_LIGHT: vec3<f32> = vec3<f32>(-0.45, 0.8, -0.4);
+const RELIEF_STRENGTH: f32 = 0.9;
+const RELIEF_LEAST: f32 = 0.45;
+const RELIEF_MOST: f32 = 1.45;
+
+// Memory's sepia (`common::sepia`): how far each channel bends from grey, and
+// the palest colour it reaches, both on screen (sRGB).
+const SEPIA_CURVE: vec3<f32> = vec3<f32>(0.85, 1.0, 1.3);
+const SEPIA_PAPER: vec3<f32> = vec3<f32>(1.0, 0.95, 0.84);
+const GAMMA: f32 = 2.2;
+
+// Picture coordinates from where a surface is, so neighbouring cells join
+// without seams: floors (and anything facing up) from above, `u` east and
+// `v` south; walls and other upright faces from the side they face, `v` down.
+fn world_uv(at: vec3<f32>, normal: vec3<f32>) -> vec2<f32> {
+    let size = abs(normal);
+    if size.y >= max(size.x, size.z) {
+        return at.xz;
+    }
+    if size.x >= size.z {
+        return vec2<f32>(at.z, -at.y);
+    }
+    return vec2<f32>(at.x, -at.y);
+}
+
+// Which way the picture's right (`u`) and down (`v`) run on a surface, from
+// how its picture coordinates change across the screen.
+fn picture_axes(normal: vec3<f32>, at: vec3<f32>, uv: vec2<f32>) -> mat2x3<f32> {
+    let across = dpdx(at);
+    let down = dpdy(at);
+    let uv_across = dpdx(uv);
+    let uv_down = dpdy(uv);
+    let down_perp = cross(down, normal);
+    let across_perp = cross(normal, across);
+    let u = down_perp * uv_across.x + across_perp * uv_down.x;
+    let v = down_perp * uv_across.y + across_perp * uv_down.y;
+    let scale = inverseSqrt(max(max(dot(u, u), dot(v, v)), 1.0e-12));
+    return mat2x3<f32>(u * scale, v * scale);
+}
+
+// How much brighter or darker the normal map makes a texel than its flat
+// surface, under `KEY_LIGHT`.
+fn relief_shade(normal: vec3<f32>, at: vec3<f32>, uv: vec2<f32>) -> f32 {
+    let axes = picture_axes(normal, at, uv);
+    let bump = textureSample(relief_map, relief_sampler, uv).xyz * 2.0 - 1.0;
+    // OpenGL normal maps: green points up the picture, against `v`.
+    let bent = normalize(axes[0] * bump.x - axes[1] * bump.y + normal * bump.z);
+    let key = normalize(KEY_LIGHT);
+    let change = dot(bent, key) - dot(normal, key);
+    return clamp(1.0 + change * RELIEF_STRENGTH, RELIEF_LEAST, RELIEF_MOST);
+}
+
+// A colour in linear light as memory's sepia, its lightness kept.
+fn sepia(colour: vec3<f32>) -> vec3<f32> {
+    let on_screen = pow(max(colour, vec3<f32>(0.0)), vec3<f32>(1.0 / GAMMA));
+    let lightness = clamp(dot(on_screen, vec3<f32>(0.299, 0.587, 0.114)), 0.0, 1.0);
+    let toned = pow(vec3<f32>(lightness), SEPIA_CURVE) * SEPIA_PAPER;
+    return pow(toned, vec3<f32>(GAMMA));
+}
 
 @fragment
 fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
@@ -77,6 +155,9 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     }
 
     var input = in;
+    if mask.repeat > 0.0 {
+        input.uv = world_uv(in.world_position.xyz, normal) / mask.repeat;
+    }
     if mask.flowing > 0.5 && flow > 0.5 {
         let seconds = globals.time % PERIOD;
         let band = floor(flow / 512.0);
@@ -87,6 +168,44 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         input.uv = fract(in.uv - moved);
     }
     var pbr_input = pbr_input_from_standard_material(input, is_front);
+    // Sepia and plain colours are worked out from the picture itself, before
+    // the material's and the vertices' colours (the baked light) multiply it.
+    let levels = textureNumLevels(pbr_bindings::base_color_texture);
+    let plain = mask.plain > 0.5 && levels > 1u;
+    if mask.sepia > 0.5 || plain {
+        var texel = textureSample(
+            pbr_bindings::base_color_texture,
+            pbr_bindings::base_color_sampler,
+            input.uv,
+        );
+        if plain {
+            texel = textureSampleLevel(
+                pbr_bindings::base_color_texture,
+                pbr_bindings::base_color_sampler,
+                input.uv,
+                f32(levels - 1u),
+            );
+        }
+        if mask.sepia > 0.5 {
+            texel = vec4<f32>(sepia(texel.rgb), texel.a);
+        }
+        var colour = pbr_bindings::material.base_color * texel;
+        @if(VERTEX_COLORS) {
+            colour *= in.color;
+        }
+        pbr_input.material.base_color = colour;
+    }
+    if mask.relief > 0.5 && !plain {
+        var facing = normal;
+        if !is_front {
+            facing = -normal;
+        }
+        let shade = relief_shade(facing, in.world_position.xyz, input.uv);
+        pbr_input.material.base_color = vec4<f32>(
+            pbr_input.material.base_color.rgb * shade,
+            pbr_input.material.base_color.a,
+        );
+    }
     pbr_input.material.base_color = alpha_discard(
         pbr_input.material.flags,
         pbr_input.material.alpha_cutoff,

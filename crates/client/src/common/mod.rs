@@ -159,7 +159,7 @@ pub use quest_colours::{QUEST_BLUE, QUEST_GREY, QUEST_ORANGE, QUEST_RED, QUEST_Y
 pub use rivers::NearRivers;
 pub use roads::KnownRoads;
 pub use runes::rune_picture;
-pub use sepia::{lightness, sepia, sepia_linear};
+pub use sepia::{lightness, sepia_linear};
 pub use shots::{AimedAt, InFlight, ShotAim, Shots};
 pub use sky::SkyNow;
 use sky::update_sky;

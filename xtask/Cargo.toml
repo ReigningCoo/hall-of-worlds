@@ -24,3 +24,10 @@ serde_json.workspace = true
 # Reads the Android release keystore from its secret (`package-android`)
 # (MIT/Apache-2.0; already in the build through the server).
 base64 = "0.22"
+# Poly Haven's textures (`textures`): reads their JPEGs, shrinks them and
+# writes them again, in pure Rust (MIT OR Apache-2.0; already in the build
+# through Bevy).
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+# The texture list (`textures`).
+ron.workspace = true
+serde.workspace = true

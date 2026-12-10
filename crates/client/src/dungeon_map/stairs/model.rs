@@ -135,7 +135,7 @@ impl Model<'_> {
             // Rope is one colour; wood runs along a plank of its picture.
             let uvs = if tint == ROPE_TINT {
                 [ROPE_UV; 4]
-            } else if surface == Surface::Door {
+            } else if surface == Surface::Timber {
                 let (u0, v0, v1) = (PLANK_U.0, PLANK_V.0, PLANK_V.1);
                 let u1 = (u0 + from.distance(to) / CELL_SIZE).min(PLANK_U.1);
                 [[u0, v0], [u0, v1], [u1, v1], [u1, v0]]

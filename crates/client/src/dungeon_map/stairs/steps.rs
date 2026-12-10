@@ -42,16 +42,16 @@ impl Model<'_> {
         let middle = Vec3::Y * RAIL_HEIGHT / 2.0;
         for pair in points.windows(2) {
             let bar = (pair[0], pair[1]);
-            self.whole_bar(Surface::Door, bar, RAIL_RADIUS, 4, Vec3::ONE);
+            self.whole_bar(Surface::Timber, bar, RAIL_RADIUS, 4, Vec3::ONE);
             let bar = (pair[0] - middle, pair[1] - middle);
-            self.whole_bar(Surface::Door, bar, RAIL_RADIUS, 4, Vec3::ONE);
+            self.whole_bar(Surface::Timber, bar, RAIL_RADIUS, 4, Vec3::ONE);
         }
     }
 
     /// A post from a step up to the rail above it.
     fn post(&mut self, foot: Vec3) {
         let top = foot + Vec3::Y * RAIL_HEIGHT;
-        self.whole_bar(Surface::Door, (foot, top), POST_RADIUS, 4, Vec3::ONE);
+        self.whole_bar(Surface::Timber, (foot, top), POST_RADIUS, 4, Vec3::ONE);
     }
 
     /// Winds up round a column, from near the side `descends` points at to

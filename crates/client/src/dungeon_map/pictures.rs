@@ -1,4 +1,5 @@
-//! The wall, floor and ground pictures for the place, and sepia copies for memory.
+//! The wall and floor textures for the place, its memory's look, and the
+//! outside ground painted the land's colour.
 
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
@@ -6,38 +7,42 @@ use shared::hall;
 use shared::protocol::LevelKind;
 use shared::surface::SurfaceSample;
 
+use super::dress::{dress, site_seed};
 use super::mesh::Surface;
 use super::other_floors::has_floors_below;
 use super::sight_lines::{MaskSide, SurfaceMaterial};
+use super::textures::MipQueue;
 use super::theme::Theme;
-use super::{MEMORY_ALPHA, SurfaceMaterials, load_tile};
-use crate::common::{CurrentDungeon, CurrentWorld, GameClock, MapPosition, WorldReturn, sepia};
+use super::{MEMORY_ALPHA, SurfaceMaterials};
+use crate::common::{CurrentDungeon, CurrentWorld, GameClock, MapPosition, WorldReturn};
 use crate::surface_style::SurfaceStyle;
 
-/// The wall and floor pictures for the kind of place the player is in.
+/// The wall and floor textures for the place the player is in: its kind's,
+/// picked by where it is.
 pub(super) fn apply_theme(
     dungeon: Res<CurrentDungeon>,
+    place: Res<WorldReturn>,
     asset_server: Res<AssetServer>,
-    mut surfaces: ResMut<SurfaceMaterials>,
+    surfaces: Res<SurfaceMaterials>,
     mut materials: ResMut<Assets<SurfaceMaterial>>,
+    mut queue: ResMut<MipQueue>,
 ) {
     if !dungeon.is_changed() {
         return;
     }
     let kind = dungeon.info.as_ref().map(|info| info.kind);
-    let theme = Theme::of_level(kind);
-    for surface in [Surface::Floor, Surface::Wall, Surface::WallBlend] {
-        let picture = load_tile(&asset_server, theme.picture(surface));
-        if let Some(mut material) = materials.get_mut(&surfaces.solid[surface as usize]) {
-            material.base.base_color_texture = Some(picture.clone());
-            if surface == Surface::Floor {
-                material.base.base_color = floor_tint(kind);
-            }
-        }
-        if let Some(mut material) = materials.get_mut(&surfaces.stairs_through[surface as usize]) {
-            material.base.base_color_texture = Some(picture.clone());
-        }
-        surfaces.to_sepia.push((surface as usize, picture));
+    let dressing = Theme::of_level(kind).pick(site_seed(kind, place.0));
+    dress(
+        &surfaces,
+        &mut materials,
+        dressing,
+        false,
+        &asset_server,
+        &mut queue,
+    );
+    let floor = Surface::Floor as usize;
+    if let Some(mut material) = materials.get_mut(&surfaces.solid[floor]) {
+        material.base.base_color = floor_tint(kind);
     }
     // Nothing in the Hall of Worlds is drawn see-through (owner): memory there
     // is solid, like a town's. Nor on a floor with floors drawn below it
@@ -73,9 +78,6 @@ pub(super) fn apply_theme(
                 material.extension.set_side((!in_hall).then_some(side));
             }
         }
-    }
-    if let Some(mut material) = materials.get_mut(&surfaces.see_through) {
-        material.base.base_color_texture = Some(load_tile(&asset_server, theme.wall));
     }
 }
 
@@ -163,59 +165,4 @@ pub(super) fn recoloured(image: &Image, colour: [u8; 4]) -> Image {
         }
     }
     copy
-}
-
-/// Gives remembered surfaces sepia copies of their pictures, once the
-/// pictures have loaded (each is copied once).
-pub(super) fn sepia_pictures(
-    mut surfaces: ResMut<SurfaceMaterials>,
-    mut images: ResMut<Assets<Image>>,
-    mut materials: ResMut<Assets<SurfaceMaterial>>,
-) {
-    if surfaces.to_sepia.is_empty() {
-        return;
-    }
-    let surfaces = &mut *surfaces;
-    surfaces.to_sepia.retain(|(index, picture)| {
-        let toned = match surfaces.sepias.get(&picture.id()) {
-            Some(toned) => toned.clone(),
-            None => {
-                let Some(image) = images.get(picture) else {
-                    // Not loaded yet: try again next frame.
-                    return true;
-                };
-                // Made first: `images` can't be added to while borrowed.
-                let copy = sepia_copy(image);
-                let toned = images.add(copy);
-                surfaces.sepias.insert(picture.id(), toned.clone());
-                toned
-            }
-        };
-        if let Some(mut material) = materials.get_mut(&surfaces.memory[*index]) {
-            material.base.base_color_texture = Some(toned);
-        }
-        false
-    });
-}
-
-/// A sepia copy of an 8-bit RGBA picture, each pixel's lightness kept
-/// (`common::sepia`); anything else is copied as it is. The tint is here once:
-/// memory's vertex colours stay an even grey shade over it.
-pub(super) fn sepia_copy(image: &Image) -> Image {
-    let mut toned = image.clone();
-    let rgba = matches!(
-        image.texture_descriptor.format,
-        TextureFormat::Rgba8UnormSrgb | TextureFormat::Rgba8Unorm
-    );
-    if let (true, Some(data)) = (rgba, toned.data.as_mut()) {
-        for pixel in data.as_chunks_mut::<4>().0 {
-            // On the stored (sRGB) values: good enough for looks.
-            let stored = [pixel[0], pixel[1], pixel[2]].map(|c| f32::from(c) / 255.0);
-            let colour = sepia(crate::common::lightness(stored));
-            for (channel, value) in pixel[..3].iter_mut().zip(colour) {
-                *channel = (value * 255.0).round() as u8;
-            }
-        }
-    }
-    toned
 }

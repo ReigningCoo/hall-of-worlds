@@ -6,8 +6,8 @@
 //! floors, stairs, and thin walls with only the faces someone sees (`walls`).
 //! A seen side facing away from the camera is drawn half see-through. What
 //! was seen before but is out of sight now is drawn dim, in sepia and
-//! half see-through. Walls and floors use tile pictures chosen by the kind of place
-//! (`theme`). Light is dull everywhere, and brighter near light sources, which
+//! half see-through. Walls and floors use textures with normal maps chosen by
+//! place (`theme`, `textures`). Light is dull everywhere, and brighter near light sources, which
 //! walls block. Left-click a seen walkable cell to travel there.
 
 mod bench_ghost;
@@ -19,6 +19,7 @@ mod campfires;
 mod daylight;
 mod decor;
 mod door_swing;
+mod dress;
 mod field;
 mod fixed_lights;
 mod fruit;
@@ -49,6 +50,7 @@ mod shots;
 mod sight_lines;
 mod spell_fx;
 mod stairs;
+mod textures;
 mod theme;
 mod town;
 mod tree_picking;
@@ -103,7 +105,7 @@ use parts::{
     DungeonScene, MemoryPart, SeeThroughPart, SolidPart, StairsThroughPart, SurfaceMaterials,
     TokenLight,
 };
-use pictures::{apply_theme, colour_ground, sepia_pictures};
+use pictures::{apply_theme, colour_ground};
 use showing::{hide_scene, hide_unseen_tokens, show_scene};
 use spawn_scene::{load_tile, spawn_scene};
 use update_meshes::update_meshes;
@@ -177,6 +179,7 @@ impl Plugin for DungeonMapPlugin {
             .add_plugins(MaterialPlugin::<rain::RainMaterial>::default())
             .add_plugins(puddles::PuddlesPlugin)
             .add_plugins(MaterialPlugin::<SurfaceMaterial>::default())
+            .init_resource::<textures::MipQueue>()
             .add_systems(Startup, spawn_scene)
             .add_systems(
                 OnEnter(GameView::Dungeon),
@@ -277,7 +280,7 @@ impl Plugin for DungeonMapPlugin {
             )
             .add_systems(
                 Update,
-                (sepia_pictures, plain_pictures::plain_pictures).chain(),
+                (textures::build_mips, plain_pictures::plain_pictures),
             )
             .add_systems(
                 Update,
