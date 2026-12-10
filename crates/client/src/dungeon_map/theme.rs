@@ -1,9 +1,12 @@
 //! Which pictures a site is drawn with: walls and floors by the kind of place
 //! (stone, desert, wood, tents, the Way Inn, crypts, caves, ice, the Hall),
 //! each a few of Poly Haven's textures (`textures`) with one picked per site
-//! (`pick`); doors and timber the same everywhere; the outside ground, water,
-//! lava and the atlases still small pixel-art tiles.
+//! (`pick`); doors and timber the same everywhere; a town's roads, walls and
+//! roofs and walls round sites by what they are made of (`built_texture`);
+//! the outside ground, water, lava and the atlases still small pixel-art
+//! tiles.
 
+mod built;
 mod lists;
 
 use shared::poi::PoiKind;
@@ -12,9 +15,11 @@ use shared::rng::Seed;
 
 use super::mesh::Surface;
 use super::textures::Texture;
+use built::built_texture;
 use lists::*;
 
-/// All of a town's roads, gardens, walls, roofs and doors.
+/// A town's gardens, hedges, windows, doors and fences (its roads, walls
+/// and roofs are textures: `built_texture`).
 pub const TOWN_ATLAS: &str = "town_atlas.png";
 /// Wood grain and stone for furniture (`tools/make_furniture_atlas.py`).
 const FURNITURE_ATLAS: &str = "furniture_atlas.png";
@@ -117,6 +122,7 @@ impl Dressing {
             Surface::Lava => Picture::Tile(LAVA),
             Surface::Town | Surface::TownBlend => Picture::Tile(TOWN_ATLAS),
             Surface::Furniture => Picture::Tile(FURNITURE_ATLAS),
+            Surface::Built(built) => Picture::Texture(built_texture(built)),
         }
     }
 }

@@ -62,7 +62,7 @@ fn walls_reach(level: &Level, above: Above) -> (f32, f32) {
         None,
         &BTreeMap::new(),
     );
-    let walls = &meshes.solid[Surface::Wall as usize];
+    let walls = &meshes.solid[Surface::Wall.index()];
     let Some(VertexAttributeValues::Float32x3(positions)) =
         walls.attribute(Mesh::ATTRIBUTE_POSITION)
     else {

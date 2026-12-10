@@ -255,11 +255,11 @@ pub(super) fn update_meshes(
 
     let solid = solid
         .iter_mut()
-        .map(|(part, mesh, shown)| (part.0 as usize, mesh, shown));
+        .map(|(part, mesh, shown)| (part.0.index(), mesh, shown));
     put_meshes(&mut meshes, built.solid, &built.has_solid, true, solid);
     let memory = memory
         .iter_mut()
-        .map(|(part, mesh, shown)| (part.0 as usize, mesh, shown));
+        .map(|(part, mesh, shown)| (part.0.index(), mesh, shown));
     // In the Hall too, where the whole stretch is remembered (`site::hall`),
     // so the gates never hang over black outside the player's cone.
     put_meshes(
@@ -270,7 +270,7 @@ pub(super) fn update_meshes(
         memory,
     );
     let through = stairs_through.iter_mut();
-    let through = through.map(|(part, mesh, shown)| (part.0 as usize, mesh, shown));
+    let through = through.map(|(part, mesh, shown)| (part.0.index(), mesh, shown));
     put_meshes(
         &mut meshes,
         built.stairs_through,

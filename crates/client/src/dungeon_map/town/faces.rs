@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use super::super::mesh::{Surface, WallFace, faces_camera};
 use super::super::walls::{Layer, Layers, Scene};
 use super::super::{CELL_SIZE, WALL_HEIGHT};
-use super::{Opening, SIDEWAYS_SHADE, atlas_uv, cell_centre, emit, layer_colour, light_at};
+use super::{Opening, Paint, SIDEWAYS_SHADE, cell_centre, emit, layer_colour, light_at};
 
 /// A face of a wall (or a door or window on it), upright, running along `x` or
 /// `z`, facing `normal`, from `(a, ..)` to `(b, ..)` along it.
@@ -53,14 +53,14 @@ pub(super) fn side_shade(normal: Vec3) -> f32 {
     if normal.x != 0.0 { SIDEWAYS_SHADE } else { 1.0 }
 }
 
-/// A face from the ground up to `height`, in `tile`.
+/// A face from `low` up to `high`, in `paint`.
 pub(super) fn upright(
     layers: &mut Layers,
     scene: &Scene,
     layer: Layer,
     piece: &Piece,
     (low, high): (f32, f32),
-    tile: usize,
+    paint: Paint,
 ) {
     let colour = layer_colour(layer) * side_shade(piece.normal);
     let (v_low, v_high) = (1.0 - low / WALL_HEIGHT, 1.0 - high / WALL_HEIGHT);
@@ -75,12 +75,12 @@ pub(super) fn upright(
             piece.from + Vec3::Y * high,
         ],
         piece.normal,
-        [
-            atlas_uv(tile, piece.across.0, v_low),
-            atlas_uv(tile, piece.across.1, v_low),
-            atlas_uv(tile, piece.across.1, v_high),
-            atlas_uv(tile, piece.across.0, v_high),
-        ],
+        paint.corners([
+            (piece.across.0, v_low),
+            (piece.across.1, v_low),
+            (piece.across.1, v_high),
+            (piece.across.0, v_high),
+        ]),
         [colour; 4],
     );
 }
@@ -93,7 +93,7 @@ pub(super) fn wall_face(
     scene: &Scene,
     (own, outer): ((i64, i64), (i64, i64)),
     piece: Piece,
-    tile: usize,
+    paint: Paint,
     hides: bool,
     opening: Option<&Opening>,
 ) {
@@ -103,10 +103,10 @@ pub(super) fn wall_face(
     match opening {
         Some(opening) => {
             for (part, heights) in opening.around(&piece, own) {
-                upright(layers, scene, layer, &part, heights, tile);
+                upright(layers, scene, layer, &part, heights, paint);
             }
         }
-        None => upright(layers, scene, layer, &piece, (0.0, WALL_HEIGHT), tile),
+        None => upright(layers, scene, layer, &piece, (0.0, WALL_HEIGHT), paint),
     }
     if layer == Layer::Solid {
         let middle = (piece.from + piece.to) / 2.0;

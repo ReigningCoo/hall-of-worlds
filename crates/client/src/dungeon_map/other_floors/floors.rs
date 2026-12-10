@@ -63,11 +63,11 @@ pub(super) fn make(
         };
         let solid = Surface::ALL
             .iter()
-            .map(|&s| part(&like[s as usize]))
+            .map(|&s| part(&like[s.index()]))
             .collect();
         let memory = Surface::ALL
             .iter()
-            .map(|&s| part(&like[s as usize]))
+            .map(|&s| part(&like[s.index()]))
             .collect();
         floors.push(Floor {
             root,

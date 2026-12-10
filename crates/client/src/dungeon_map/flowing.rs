@@ -20,7 +20,7 @@ pub(super) fn run_flow(
     mut materials: ResMut<Assets<SurfaceMaterial>>,
 ) {
     let flowing = heights.slopes() && !preferences.graphics.reduce_motion;
-    let water = &surfaces.solid[Surface::Water as usize];
+    let water = &surfaces.solid[Surface::Water.index()];
     let current = materials.get(water).map(|m| m.extension.flowing());
     if current.is_some_and(|now| now != flowing)
         && let Some(mut material) = materials.get_mut(water)

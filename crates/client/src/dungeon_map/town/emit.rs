@@ -3,8 +3,9 @@
 use bevy::prelude::*;
 
 use super::super::CELL_SIZE;
-use super::super::mesh::{Surface, corner_light, faces_camera, with_ambient};
+use super::super::mesh::{corner_light, faces_camera, with_ambient};
 use super::super::walls::{Layer, Layers, Scene};
+use super::Painted;
 
 pub(in crate::dungeon_map) fn cell_centre(x: i64, y: i64) -> Vec3 {
     Vec3::new(x as f32 * CELL_SIZE, 0.0, y as f32 * CELL_SIZE)
@@ -19,15 +20,16 @@ pub(super) fn light_at(scene: &Scene, point: Vec3) -> Vec3 {
     with_ambient(here)
 }
 
-/// Adds a four-cornered surface to the town's mesh in a layer. See-through
-/// faces always turn towards the camera: the material culls back faces.
+/// Adds a four-cornered surface to the town's meshes in a layer: on its
+/// paint's surface (the atlas's, if given only coordinates). See-through faces
+/// always turn towards the camera: the material culls back faces.
 pub(in crate::dungeon_map) fn emit(
     layers: &mut Layers,
     scene: &Scene,
     layer: Layer,
     positions: [Vec3; 4],
     normal: Vec3,
-    uvs: [[f32; 2]; 4],
+    uvs: impl Into<Painted>,
     colours: [Vec3; 4],
 ) {
     // Everything of a town's or farm's in view takes the light where it stands.
@@ -47,10 +49,11 @@ pub(super) fn emit_as_given(
     layer: Layer,
     positions: [Vec3; 4],
     normal: Vec3,
-    uvs: [[f32; 2]; 4],
+    uvs: impl Into<Painted>,
     colours: [Vec3; 4],
 ) {
-    let town = Surface::Town as usize;
+    let Painted { surface, uvs } = uvs.into();
+    let town = surface.index();
     match layer {
         Layer::Solid => layers.solid[town].free(positions, normal, uvs, colours),
         Layer::Memory => layers.memory[town].free(positions, normal, uvs, colours),

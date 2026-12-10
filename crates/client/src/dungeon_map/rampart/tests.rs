@@ -9,8 +9,8 @@ use super::super::walls::Above;
 use super::gatehouse::{gatehouse_boxes, gatehouse_gate};
 use super::parapet::{CRENEL_HEIGHT, MERLON_HEIGHT, METRE, OVERHANG};
 use super::stone::stone_boxes;
-use super::{Build, LOG_TILE, without_ramparts};
-use crate::dungeon_map::town::atlas_uv;
+use super::{Build, without_ramparts};
+use crate::dungeon_map::mesh::Built;
 use crate::dungeon_map::town::cell_centre;
 use crate::dungeon_map::walls::half_thickness;
 use crate::dungeon_map::{CELL_SIZE, WALL_HEIGHT};
@@ -84,18 +84,12 @@ fn a_rampart_is_drawn_in_its_material() {
         None,
         &BTreeMap::new(),
     );
-    assert!(!meshes.has_solid[Surface::Wall as usize], "no plain walls");
-    let town = &meshes.solid[Surface::Town as usize];
-    let Some(bevy::mesh::VertexAttributeValues::Float32x2(uvs)) =
-        town.attribute(Mesh::ATTRIBUTE_UV_0)
-    else {
-        panic!("the town mesh has picture coordinates");
-    };
-    let [u0, v0] = atlas_uv(LOG_TILE, 0.0, 0.0);
-    let [u1, v1] = atlas_uv(LOG_TILE, 1.0, 1.0);
-    assert!(!uvs.is_empty());
-    for &[u, v] in uvs {
-        assert!((u0..=u1).contains(&u) && (v0..=v1).contains(&v), "{u}, {v}");
+    assert!(!meshes.has_solid[Surface::Wall.index()], "no plain walls");
+    // Logs, on the palisade's own texture, and no other wall's.
+    for material in WallMaterial::ALL {
+        let built = Built::of_rampart(material);
+        let drawn = meshes.has_solid[Surface::Built(built).index()];
+        assert_eq!(drawn, material == WallMaterial::Log, "{material:?}");
     }
 }
 

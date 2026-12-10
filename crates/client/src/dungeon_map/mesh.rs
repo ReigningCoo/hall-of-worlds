@@ -7,6 +7,7 @@
 mod bend;
 mod build;
 mod builder;
+mod built;
 mod cells;
 mod cutaway;
 mod flow;
@@ -22,6 +23,7 @@ pub use build::build;
 pub use build::build_posed;
 use build::{RAISED, RAISED_NORMAL};
 pub use builder::Builder;
+pub use built::Built;
 use cells::build_cell_at;
 pub(super) use light::corner_light;
 pub use light::{faces_camera, with_ambient};

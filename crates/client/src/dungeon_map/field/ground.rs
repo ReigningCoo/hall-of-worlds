@@ -2,17 +2,17 @@
 
 use bevy::prelude::*;
 
-use super::super::town::{self, DIRT_TILE, GRASS_TILE, PLOUGHED_TILE};
+use super::super::town::{self, DIRT, GRASS_TILE, PLOUGHED_TILE, Paint};
 use super::super::walls::{Layers, Scene};
 use super::{HALF_CELL, RUINED_TILES, Stage};
 
 /// What the ground of a cell of a ruined field has gone back to: mostly grass,
 /// some still ploughed, some (`None`) the land's own. All clients agree.
-pub(super) fn ruined_tile(x: i64, y: i64) -> Option<usize> {
+pub(super) fn ruined_tile(x: i64, y: i64) -> Option<Paint> {
     match RUINED_TILES.at(&[x, y]) % 100 {
         0..20 => None,
-        20..40 => Some(PLOUGHED_TILE),
-        _ => Some(GRASS_TILE),
+        20..40 => Some(Paint::Tile(PLOUGHED_TILE)),
+        _ => Some(Paint::Tile(GRASS_TILE)),
     }
 }
 
@@ -24,9 +24,9 @@ pub fn build_field(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) -> bo
     } else {
         let field = scene.fields.iter().find(|field| field.contains(x, y));
         Some(match field.map(Stage::of) {
-            Some(Stage::Ploughed) => PLOUGHED_TILE,
-            Some(Stage::Trodden) => DIRT_TILE,
-            _ => GRASS_TILE,
+            Some(Stage::Ploughed) => Paint::Tile(PLOUGHED_TILE),
+            Some(Stage::Trodden) => DIRT,
+            _ => Paint::Tile(GRASS_TILE),
         })
     };
     let Some(tile) = tile else {

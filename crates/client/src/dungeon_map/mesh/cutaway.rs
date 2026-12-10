@@ -47,7 +47,7 @@ pub(super) fn settle_in_the_way(
         see_through: through,
         ..
     } = layers;
-    let in_the_way = through.move_facing(see_through, &mut solid[Surface::Wall as usize], camera);
+    let in_the_way = through.move_facing(see_through, &mut solid[Surface::Wall.index()], camera);
     if let (true, Some(height)) = (in_the_way, cut) {
         marks.each(layers, |builder, from| builder.cut_down(from, height));
     }

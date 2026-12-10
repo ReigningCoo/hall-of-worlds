@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use super::super::walls::{Layer, Layers, Scene};
 use super::super::{CELL_SIZE, WALL_HEIGHT};
 use super::{
-    FIRST_ROOF_TILE, HALF_CELL, ROOF_RAMP, ROOF_RISE, WALL_OUT, atlas_uv, emit, flat_uv,
+    HALF_CELL, HEDGE_TILE, Paint, ROOF_RAMP, ROOF_RISE, WALL_OUT, atlas_uv, emit, flat_uv,
     layer_colour,
 };
 
@@ -25,7 +25,7 @@ pub(super) fn roof_centre(layers: &mut Layers, scene: &Scene, layer: Layer, cent
         corners.map(|corner| centre + corner + height),
         Vec3::Y,
         // Any part of any tile: it is black.
-        [atlas_uv(FIRST_ROOF_TILE, 0.5, 0.5); 4],
+        [atlas_uv(HEDGE_TILE, 0.5, 0.5); 4],
         [Vec3::ZERO; 4],
     );
 }
@@ -36,7 +36,7 @@ pub(super) struct Roof {
     /// Which cells round it are the same building, by row and column.
     pub(super) neighbours: [[bool; 3]; 3],
     pub(super) layer: Layer,
-    pub(super) tile: usize,
+    pub(super) paint: Paint,
 }
 
 impl Roof {
@@ -79,7 +79,8 @@ impl Roof {
             self.layer,
             positions,
             Vec3::Y,
-            corners.map(|(east, south)| flat_uv(self.tile, east, south)),
+            self.paint
+                .corners(corners.map(|(east, south)| flat_uv(east, south))),
             along.map(|up| shade * (1.0 - up)),
         );
     }

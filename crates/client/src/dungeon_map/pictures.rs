@@ -40,7 +40,7 @@ pub(super) fn apply_theme(
         &asset_server,
         &mut queue,
     );
-    let floor = Surface::Floor as usize;
+    let floor = Surface::Floor.index();
     if let Some(mut material) = materials.get_mut(&surfaces.solid[floor]) {
         material.base.base_color = floor_tint(kind);
     }
@@ -54,7 +54,7 @@ pub(super) fn apply_theme(
             let (alpha, mode) = if *surface == Surface::TownBlend {
                 // Fading by its corners' own opacity, solid or not.
                 (1.0, AlphaMode::Blend)
-            } else if solid || matches!(surface, Surface::Town | Surface::Furniture) {
+            } else if solid || surface.is_town() || *surface == Surface::Furniture {
                 (1.0, AlphaMode::Opaque)
             } else {
                 (MEMORY_ALPHA, AlphaMode::Blend)
@@ -131,7 +131,7 @@ pub(super) fn colour_ground(
     // Made first: `images` can't be added to while borrowed.
     let copy = recoloured(picture, colour);
     let copy = images.add(copy);
-    let ground = Surface::Ground as usize;
+    let ground = Surface::Ground.index();
     for handle in [&surfaces.solid[ground], &surfaces.stairs_through[ground]] {
         if let Some(mut material) = materials.get_mut(handle) {
             material.base.base_color_texture = Some(copy.clone());

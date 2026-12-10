@@ -1,7 +1,7 @@
 use shared::site::FieldLook;
 use shared::site::Rect;
 
-use super::super::town::PLOUGHED_TILE;
+use super::super::town::{PLOUGHED_TILE, Paint};
 use super::*;
 
 fn field(livestock: bool, variety: u32) -> FieldLook {
@@ -52,7 +52,7 @@ fn ruined_fields_are_a_mix() {
         for x in 0..200 {
             counts[match ruined_tile(x, y) {
                 None => 0,
-                Some(PLOUGHED_TILE) => 1,
+                Some(Paint::Tile(PLOUGHED_TILE)) => 1,
                 Some(_) => 2,
             }] += 1;
         }

@@ -85,13 +85,17 @@ pub(super) fn spawn_scene(
                 // Solid even as memory: a whole town is remembered at once,
                 // and blended meshes wouldn't sort (nor would a table's
                 // legs under its top).
-                alpha_mode: if matches!(surface, Surface::Town | Surface::Furniture) {
+                alpha_mode: if surface.is_town() || surface == Surface::Furniture {
                     AlphaMode::Opaque
                 } else {
                     AlphaMode::Blend
                 },
                 depth_bias: match surface {
-                    Surface::Wall | Surface::Town | Surface::TownBlend | Surface::Furniture => 0.0,
+                    Surface::Wall
+                    | Surface::Town
+                    | Surface::Built(_)
+                    | Surface::TownBlend
+                    | Surface::Furniture => 0.0,
                     Surface::WallBlend => BLEND_DEPTH_BIAS,
                     _ => -1.0,
                 },

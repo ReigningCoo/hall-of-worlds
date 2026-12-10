@@ -1,7 +1,8 @@
-"""Makes crates/client/assets/town_atlas.png from the AngbandTk tiles, the one
-picture a town's roads, gardens, walls, roofs and doors are drawn from. The
-order must match `dungeon_map::town` in the client. Run from the repository's
-root: python tools/make_town_atlas.py (needs Pillow)."""
+"""Makes crates/client/assets/town_atlas.png from the AngbandTk tiles: the
+picture a town's hedges, windows, doors, fences, gardens and fields are drawn
+from (roads, walls and roofs are Poly Haven textures). The order must match
+`dungeon_map::town` in the client. Run from the repository's root:
+python tools/make_town_atlas.py (needs Pillow)."""
 
 import random
 
@@ -9,7 +10,7 @@ from PIL import Image, ImageDraw
 
 TILES = "spare_assets/angbandtk/"
 OUT = "crates/client/assets/town_atlas.png"
-COLUMNS, ROWS, SIZE = 8, 7, 32
+COLUMNS, ROWS, SIZE = 8, 5, 32
 
 
 def tile(sheet, row, column):
@@ -112,28 +113,8 @@ def furrows():
 
 
 atlas = [
-    # Roads, poorest first (the order of the cells).
-    tile("g", 1, 5),
-    tile("g", 11, 3),
-    tile("e", 12, 3),
-    tile("g", 3, 3),
-    tile("e", 11, 6),
-    tile("e", 11, 0),
-    # Garden, hedge.
-    tile("g", 10, 3),
+    # Hedge.
     tinted(tile("g", 10, 3), (45, 105, 40)),
-    # Walls: wattle, timber, plaster, brick, stone.
-    tile("g", 3, 1),
-    tile("e", 6, 6),
-    tinted(tile("g", 1, 3), (215, 200, 170)),
-    tile("e", 13, 3),
-    tile("e", 11, 3),
-    # Roofs: mud and sticks, thatch, wooden shingles, clay tiles, slate tiles.
-    tinted(tile("g", 3, 2), (95, 70, 45)),
-    tile("g", 18, 0),
-    tinted(tile("e", 12, 3), (120, 85, 50)),
-    tinted(tile("e", 13, 3), (175, 75, 45)),
-    tinted(tile("e", 11, 3), (70, 75, 90)),
     # A blind window, dark and with a light on behind it.
     window(),
     window((255, 240, 190, 255)),
@@ -164,11 +145,12 @@ atlas = [
     windmill_sign(),  # Miller
     icon_sign("delapouite/amphora", (200, 110, 70, 255)),  # Potter: terracotta
     icon_sign("lorc/round-bottom-flask", (150, 215, 200, 255)),  # Glassworks: glass
-    # A farm's fields: ploughed with furrows running north to south, grass, and
-    # the wood of fences.
+    # The wood of fences, a garden, and a farm's fields: ploughed with furrows
+    # running north to south, and grass.
+    tile("e", 12, 3),
+    tile("g", 10, 3),
     furrows(),
     tinted(tile("g", 10, 3), (70, 130, 50)),
-    tile("e", 12, 3),
 ]
 
 sheet = Image.new("RGBA", (COLUMNS * SIZE, ROWS * SIZE))

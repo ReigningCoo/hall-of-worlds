@@ -1,13 +1,11 @@
-//! Where things are in the town atlas: roads, walls, roofs and door pictures.
+//! What a town's roads, walls and roofs are drawn with, and where things are
+//! in the town atlas (door pictures).
 
 use shared::dungeon::Cell;
 use shared::site::{BuildingKind, BuildingLook, RoofKind, WallKind};
 
-use super::super::CELL_SIZE;
-use super::{
-    ATLAS_TILE_PIXELS, COLUMNS, FIRST_DOOR_TILE, FIRST_ROOF_TILE, FIRST_WALL_TILE, GARDEN_TILE,
-    ROWS,
-};
+use super::super::mesh::Built;
+use super::{ATLAS_TILE_PIXELS, COLUMNS, FIRST_DOOR_TILE, GARDEN_TILE, Paint, ROWS};
 
 /// Picture coordinates in a tile of the atlas, from coordinates in that tile.
 pub(in crate::dungeon_map) fn atlas_uv(tile: usize, u: f32, v: f32) -> [f32; 2] {
@@ -18,30 +16,20 @@ pub(in crate::dungeon_map) fn atlas_uv(tile: usize, u: f32, v: f32) -> [f32; 2] 
     ]
 }
 
-/// A tile's coordinates for a point `(east, south)` from a cell's centre.
-pub(super) fn flat_uv(tile: usize, east: f32, south: f32) -> [f32; 2] {
-    atlas_uv(tile, east / CELL_SIZE + 0.5, south / CELL_SIZE + 0.5)
-}
-
-pub(super) fn road_tile(cell: Cell) -> Option<usize> {
+/// A road's texture, or a garden's tile.
+pub(super) fn road_paint(cell: Cell) -> Option<Paint> {
     match cell {
-        Cell::DirtTrack => Some(0),
-        Cell::GravelTrack => Some(1),
-        Cell::WoodenBoards | Cell::Bridge => Some(2),
-        Cell::Cobblestone => Some(3),
-        Cell::Flagstones => Some(4),
-        Cell::DressedStone => Some(5),
-        Cell::Garden => Some(GARDEN_TILE),
-        _ => None,
+        Cell::Garden => Some(Paint::Tile(GARDEN_TILE)),
+        cell => Built::of_road(cell).map(Paint::Built),
     }
 }
 
-pub(super) fn wall_tile(kind: WallKind) -> usize {
-    FIRST_WALL_TILE + WallKind::ALL.iter().position(|&k| k == kind).unwrap_or(0)
+pub(super) fn wall_paint(kind: WallKind) -> Paint {
+    Paint::Built(Built::of_walls(kind))
 }
 
-pub(super) fn roof_tile(kind: RoofKind) -> usize {
-    FIRST_ROOF_TILE + RoofKind::ALL.iter().position(|&k| k == kind).unwrap_or(0)
+pub(super) fn roof_paint(kind: RoofKind) -> Paint {
+    Paint::Built(Built::of_roof(kind))
 }
 
 /// Where a kind of building's door picture is in the atlas: left, top and
