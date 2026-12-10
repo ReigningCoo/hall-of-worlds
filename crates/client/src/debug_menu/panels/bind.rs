@@ -42,7 +42,7 @@ pub(in crate::debug_menu) fn bind_panels(
             "debug.dev_area" => dev_area::bind(&mut bound, id),
             "debug.give_item" => give::bind(&mut bound, id),
             "debug.item_pictures" => pictures_spawn::bind(&mut bound, id),
-            learn_skills::FORM => learn_skills::bind(&mut bound, id, &mut dom),
+            learn_skills::FORM => learn_skills::bind(&mut bound, id),
             herbs::FORM => herbs::bind(&mut bound, id),
             music::FORM => music::bind(&mut bound, id),
             "debug.generate_poi" => generate::bind(&mut bound, id, &mut dom),

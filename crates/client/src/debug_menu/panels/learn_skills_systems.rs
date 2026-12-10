@@ -1,17 +1,19 @@
 //! What Learn Skills does: asking the server for whose skills it shows, sending
-//! each change, and showing what it was told.
+//! each change, and showing what it was told (its rows: `learn_skills_rows`).
 
 use bevy::prelude::*;
 use shared::id::Id;
 use shared::protocol::{ClientMessage, DevSkills, ServerMessage};
 use shared::sheet::Feeling;
+use shared::skill::{SkillId, Skills};
 
 use super::super::actions::DebugAction;
 use super::OpenPanels;
-use super::learn_skills::{LearnButton, LearnSkillsForm, SetAllBox, SkillBox, SkillCheck};
+use super::learn_skills::{LearnButton, LearnSkillsForm, SetAllBox, SkillBox};
+use super::learn_skills_rows::{fill_rows, remember_open, show_values};
 use crate::common::{DebugTools, Other, Target};
 use crate::connection::{FromServer, ToServer};
-use crate::widgets::{ButtonPressed, ButtonState, Checked, TextBox, TextFocus};
+use crate::widgets::{ButtonPressed, ButtonState, TextBox, TextFocus};
 use shared::role::DebugTool;
 
 /// Adds the panel's systems to the debug menu's plugin.
@@ -23,7 +25,10 @@ pub(in crate::debug_menu) fn add_learn_skills_panel(app: &mut App) {
             take_skills,
             press_learn_buttons,
             edit_skill_boxes,
+            fill_rows,
             show_skills,
+            show_values,
+            remember_open,
         )
             .chain(),
     );
@@ -85,47 +90,37 @@ fn take_skills(mut from_server: MessageReader<FromServer>, mut form: ResMut<Lear
     }
 }
 
-/// Whose skills to show, and the changes the buttons and checkboxes make.
+/// Whose skills to show, and the changes the buttons make.
 fn press_learn_buttons(
     mut pressed: MessageReader<ButtonPressed>,
     buttons: Query<&LearnButton>,
-    checks: Query<&SkillCheck>,
     set_all: Query<&TextBox, With<SetAllBox>>,
     mut form: ResMut<LearnSkillsForm>,
     mut to_server: MessageWriter<ToServer>,
 ) {
     for press in pressed.read() {
-        let change = if let Ok(&check) = checks.get(press.0) {
-            let known = form.skills.as_ref().is_some_and(|s| s.knows(check.0));
-            if known {
-                DevSkills::Forget(check.0)
-            } else {
-                DevSkills::Learn(check.0)
+        let change = match buttons.get(press.0) {
+            Ok(LearnButton::You) => {
+                form.for_target = false;
+                continue;
             }
-        } else {
-            match buttons.get(press.0) {
-                Ok(LearnButton::You) => {
-                    form.for_target = false;
-                    continue;
-                }
-                Ok(LearnButton::Target) => {
-                    form.for_target = true;
-                    continue;
-                }
-                Ok(LearnButton::Random) => DevSkills::LearnSome,
-                Ok(LearnButton::Clear) => DevSkills::Clear,
-                Ok(LearnButton::SetAll) => {
-                    let percent = set_all
-                        .single()
-                        .ok()
-                        .and_then(|b| b.text.trim().parse().ok());
-                    let Some(percent) = percent else {
-                        continue;
-                    };
-                    DevSkills::SetAll(percent)
-                }
-                Err(_) => continue,
+            Ok(LearnButton::Target) => {
+                form.for_target = true;
+                continue;
             }
+            Ok(LearnButton::Random) => DevSkills::LearnSome,
+            Ok(LearnButton::Clear) => DevSkills::Clear,
+            Ok(LearnButton::SetAll) => {
+                let percent = set_all
+                    .single()
+                    .ok()
+                    .and_then(|b| b.text.trim().parse().ok());
+                let Some(percent) = percent else {
+                    continue;
+                };
+                DevSkills::SetAll(percent)
+            }
+            Err(_) => continue,
         };
         if let Some(who) = form.asked {
             to_server.write(ToServer(ClientMessage::DevSkills { who, change }));
@@ -133,8 +128,8 @@ fn press_learn_buttons(
     }
 }
 
-/// A skill's box, left with a number in it, sets that skill to it: only a known
-/// skill's, as the box of one not known only shows it isn't (owner).
+/// A skill's box, left with a number other than its value in it, sets that
+/// skill to it: 0 forgets it, anything else learns it at that value.
 fn edit_skill_boxes(
     focus: Res<TextFocus>,
     boxes: Query<(Entity, &TextBox, &SkillBox)>,
@@ -145,8 +140,13 @@ fn edit_skill_boxes(
     if *had_focus != focus.0
         && let Some((_, text_box, &SkillBox(skill))) =
             had_focus.and_then(|left| boxes.get(left).ok())
-        && let (Ok(percent), Some(who)) = (text_box.text.trim().parse(), form.asked)
-        && form.skills.as_ref().is_some_and(|s| s.knows(skill))
+        && let (Ok(percent), Some(who), Some(skills)) = (
+            text_box.text.trim().parse::<u32>(),
+            form.asked,
+            &form.skills,
+        )
+        && percent_shown(skills, skill) != percent.to_string()
+        && (percent > 0 || skills.knows(skill))
     {
         let change = DevSkills::Set { skill, percent };
         to_server.write(ToServer(ClientMessage::DevSkills { who, change }));
@@ -154,8 +154,16 @@ fn edit_skill_boxes(
     *had_focus = focus.0;
 }
 
-/// Ticks what is known and writes each value in its box (but the one being
-/// typed in), greying it all while there is nothing to show or change.
+/// What a skill's box shows: its whole percentage, or nothing if not known.
+pub(super) fn percent_shown(skills: &Skills, skill: SkillId) -> String {
+    match skills.knows(skill) {
+        true => skills.percent(skill).to_string(),
+        false => String::new(),
+    }
+}
+
+/// Sets the buttons' states and writes each value in its box (but the one
+/// being typed in).
 #[allow(clippy::too_many_arguments)]
 fn show_skills(
     form: Res<LearnSkillsForm>,
@@ -163,9 +171,9 @@ fn show_skills(
     focus: Res<TextFocus>,
     target: Res<Target>,
     others: Query<&Other>,
-    mut checks: Query<(&SkillCheck, &mut Checked, &mut ButtonState)>,
+    new: Query<(), Added<SkillBox>>,
     mut boxes: Query<(Entity, &SkillBox, &mut TextBox)>,
-    mut buttons: Query<(&LearnButton, &mut ButtonState), Without<SkillCheck>>,
+    mut buttons: Query<(&LearnButton, &mut ButtonState)>,
 ) {
     let can = tools.may(DebugTool::LearnSkills) && form.skills.is_some();
     for (button, mut state) in &mut buttons {
@@ -181,26 +189,17 @@ fn show_skills(
             (false, false) => ButtonState::Disabled,
         });
     }
-    if !form.is_changed() && !tools.is_changed() {
+    if !form.is_changed() && new.is_empty() {
         return;
-    }
-    let skills = form.skills.as_ref();
-    for (&SkillCheck(skill), mut checked, mut state) in &mut checks {
-        let known = skills.is_some_and(|s| s.knows(skill));
-        checked.set_if_neq(Checked(known));
-        state.set_if_neq(if can {
-            ButtonState::Normal
-        } else {
-            ButtonState::Disabled
-        });
     }
     for (entity, &SkillBox(skill), mut text_box) in &mut boxes {
         if focus.0 == Some(entity) {
             continue;
         }
-        let shown = skills
-            .filter(|s| s.knows(skill))
-            .map_or(String::new(), |s| s.percent(skill).to_string());
+        let shown = form
+            .skills
+            .as_ref()
+            .map_or(String::new(), |s| percent_shown(s, skill));
         if text_box.text != shown {
             text_box.text = shown;
         }

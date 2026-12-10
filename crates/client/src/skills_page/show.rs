@@ -6,10 +6,10 @@
 use bevy::prelude::*;
 use shared::skill::SkillId;
 
-use super::circle::tenths;
 use super::markup::{FORM, SKILLS};
-use super::remember::open_paths;
-use super::rows::rows;
+use super::remember::open_skill_rows;
+use super::row::fill_skill_row;
+use super::rows::known_rows;
 use crate::character::CharacterSheet;
 use crate::common::{CurrentCharacter, Preferences, SkillsPage};
 use crate::dom::{Dom, document_in};
@@ -62,30 +62,14 @@ pub(super) fn show_rows(
     if tab.drawn_in == Some(document) && tab.listed == known {
         return;
     }
-    let open = open_paths(&preferences, &current);
-    let list = format!("{FORM}/list");
-    dom.empty(&list);
+    let open = open_skill_rows(&preferences, &current, "");
+    dom.empty(&format!("{FORM}/list"));
     dom.set_flag(&format!("{FORM}/empty"), "hidden", !known.is_empty());
     let mut values = Vec::with_capacity(known.len());
-    for row in rows(skills) {
-        let n = usize::from(row.id.number());
-        let template = match row.branch {
-            true => "branch",
-            false => "leaf",
-        };
-        let into = match row.under {
-            Some(up) => format!("{FORM}/kids.{}", up.number()),
-            None => list.clone(),
-        };
-        dom.copy_template(&format!("{FORM}/{template}"), &into, n);
-        let id = format!("{FORM}/row.{n}");
-        dom.set(&id, "name", &format!("d{}", row.depth));
-        if row.branch && open.iter().any(|path| path == row.id.path()) {
-            dom.set_flag(&id, "open", true);
-        }
-        dom.set_text(&format!("{FORM}/name.{n}"), row.id.name());
+    for row in known_rows(skills) {
         let value = skills.value(row.id);
-        dom.set_text(&format!("{FORM}/value.{n}"), tenths(value));
+        let open = open.iter().any(|path| path == row.id.path());
+        fill_skill_row(&mut dom, FORM, &row, Some(value), open);
         values.push((row.id, value));
     }
     tab.listed = known;

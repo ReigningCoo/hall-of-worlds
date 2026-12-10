@@ -1,10 +1,11 @@
-//! Each row's circle, drawn in its `icon` canvas once the row is built: the
+//! Each row's circle, drawn in its `icon` canvas once the row is built (the
+//! Skills tab's, and Learn Skills' through `SkillCircle`): the
 //! skill's icon in white with a black outline (as abilities' are), on a round
 //! coloured by the attributes it leans on, with a ring round its edge for its
 //! own value (specialising's second ring isn't built yet).
 
 use bevy::prelude::*;
-use shared::skill::{SkillId, Skills, VALUE_SCALE};
+use shared::skill::{SkillId, VALUE_SCALE};
 
 use super::icons::icon_path;
 use super::markup::FORM;
@@ -17,19 +18,29 @@ const SIZE: f32 = 32.0;
 /// How much of the circle its icon fills, as a share of its width.
 const ICON_SHARE: f32 = 0.68;
 
-/// On a row's `icon` canvas: the skill it shows, for its popup.
+/// On a row's `icon` canvas in the Skills tab: the skill it shows, for its
+/// popup.
 #[derive(Component, Clone, Copy, Debug)]
 pub(super) struct SkillIcon(pub SkillId);
 
-/// A skill's ring, kept up to date by `values::show_values`.
-#[derive(Component, Clone, Copy, Debug)]
-pub(super) struct RingOf(pub SkillId);
+/// A skill's circle, drawn in the canvas it is put on (the Skills tab's and
+/// Learn Skills' `icon`s): its ring follows `value` (hundredths, as
+/// `Skills::value`), which whoever put it there keeps up to date.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SkillCircle {
+    pub skill: SkillId,
+    pub value: u32,
+}
 
-/// Draws the circle in each new row's canvas.
-pub(super) fn draw_circles(
+/// On a circle's ring: the canvas whose `SkillCircle` it follows.
+#[derive(Component, Clone, Copy, Debug)]
+pub(super) struct RingOf(Entity);
+
+/// Gives each new canvas of the Skills tab its circle, at the character's
+/// value.
+pub(super) fn tag_icons(
     new: Query<(Entity, &UiId), Added<UiId>>,
     sheet: Res<crate::character::CharacterSheet>,
-    assets: Res<AssetServer>,
     mut commands: Commands,
 ) {
     for (canvas, id) in &new {
@@ -40,16 +51,47 @@ pub(super) fn draw_circles(
         let Some(skill) = number.and_then(SkillId::from_number) else {
             continue;
         };
-        let icon = icon_path(skill).map(|path| assets.load(path));
-        let value = ring_value(&sheet.0.skills, skill);
-        let mut canvas = commands.entity(canvas);
-        canvas.insert(SkillIcon(skill));
-        canvas.with_children(|canvas| spawn_circle(canvas, skill, value, icon));
+        let value = sheet.0.skills.value(skill);
+        commands
+            .entity(canvas)
+            .insert((SkillIcon(skill), SkillCircle { skill, value }));
+    }
+}
+
+/// Draws the circle in each canvas given one.
+pub(super) fn draw_circles(
+    new: Query<(Entity, &SkillCircle), Added<SkillCircle>>,
+    assets: Res<AssetServer>,
+    mut commands: Commands,
+) {
+    for (canvas, circle) in &new {
+        let icon = icon_path(circle.skill).map(|path| assets.load(path));
+        let value = ring_value(circle.value);
+        commands.entity(canvas).with_children(|holder| {
+            spawn_circle(holder, canvas, circle.skill, value, icon);
+        });
+    }
+}
+
+/// Each ring as its circle's value now.
+pub(super) fn follow_circles(
+    changed: Query<(), Changed<SkillCircle>>,
+    circles: Query<&SkillCircle>,
+    mut rings: Query<(&RingOf, &mut SkillRing)>,
+) {
+    if changed.is_empty() {
+        return;
+    }
+    for (of, mut ring) in &mut rings {
+        if let Ok(circle) = circles.get(of.0) {
+            ring.set_if_neq(SkillRing::of(ring_value(circle.value), false));
+        }
     }
 }
 
 fn spawn_circle(
     canvas: &mut ChildSpawnerCommands,
+    of: Entity,
     skill: SkillId,
     value: f32,
     icon: Option<Handle<Image>>,
@@ -82,12 +124,12 @@ fn spawn_circle(
                 .with_children(|holder| spawn_outlined_icon(holder, icon, Color::WHITE));
         });
     }
-    round.with_child((skill_ring(SkillRing::of(value, false)), RingOf(skill)));
+    round.with_child((skill_ring(SkillRing::of(value, false)), RingOf(of)));
 }
 
-/// A skill's own value as its ring shows it.
-pub(super) fn ring_value(skills: &Skills, id: SkillId) -> f32 {
-    skills.value(id) as f32 / VALUE_SCALE as f32
+/// A value in hundredths as its ring shows it.
+fn ring_value(hundredths: u32) -> f32 {
+    hundredths as f32 / VALUE_SCALE as f32
 }
 
 /// A value in hundredths as words, to a tenth: 2581 is "25.8".
