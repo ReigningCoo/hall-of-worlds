@@ -97,21 +97,6 @@ pub(super) const CRYPT: Theme = Theme {
     shape: Shape::Natural,
 };
 
-pub(super) const CAVE: Theme = Theme {
-    walls: &[
-        t("rock_wall_10", 1.0),
-        t("rock_face_03", 1.4),
-        t("quarry_wall", 1.0),
-    ],
-    floors: &[
-        t("rock_ground_02", 1.6),
-        t("dry_riverbed_rock", 1.1),
-        t("brown_mud_rocks_01", 1.0),
-        t("gravel_floor", 1.2),
-    ],
-    shape: Shape::Natural,
-};
-
 /// There is no ice texture: rock tinted pale blue (`xtask/textures.ron`).
 pub(super) const ICE: Theme = Theme {
     walls: &[t("rock_face_ice", 1.3)],

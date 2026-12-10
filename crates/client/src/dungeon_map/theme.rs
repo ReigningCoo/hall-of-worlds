@@ -8,15 +8,19 @@
 
 mod built;
 mod lists;
+mod rocks;
 
 use shared::poi::PoiKind;
-use shared::protocol::LevelKind;
+use shared::protocol::{LevelInfo, LevelKind};
 use shared::rng::Seed;
 
 use super::mesh::Surface;
 use super::textures::Texture;
 use built::built_texture;
 use lists::*;
+#[cfg(test)]
+use rocks::Rock;
+pub use rocks::{Cut, rocks};
 
 /// A town's hedges, windows, doors and fences (its roads, walls
 /// and roofs are textures: `built_texture`).
@@ -91,7 +95,7 @@ impl Theme {
             Crypt | MossyCrypt | BloodyCrypt | Mausoleum | Grave | Ruins | Barrel | Barrels => {
                 CRYPT
             }
-            GrassyCave | EarthCave | RockCave | Boulders => CAVE,
+            GrassyCave | EarthCave | RockCave | Boulders => rocks::cave_theme(),
             IceCave | IceShelter => ICE,
         }
     }
@@ -106,6 +110,34 @@ impl Theme {
             wall: pick(self.walls, "theme wall"),
             floor: pick(self.floors, "theme floor"),
         }
+    }
+}
+
+/// The wall and floor a level is drawn with, the same each time: under the
+/// ground (`underground`) by rock, each level its own, else its theme's, by
+/// `seed` (the site's).
+pub fn dress_level(info: Option<&LevelInfo>, seed: Seed) -> Dressing {
+    match info.and_then(|info| underground(info).map(|cut| (info, cut))) {
+        Some((info, cut)) => {
+            let level = Seed::new(seed.derive("level").at(&[i64::from(info.index)]));
+            rocks().pick(cut, level)
+        }
+        None => Theme::of_level(info.map(|info| info.kind)).pick(seed),
+    }
+}
+
+/// Whether a level is in the rock, and how its walls were made: every level
+/// of a cave (natural), a building's basement (dressed); ice caves stay ice.
+pub fn underground(info: &LevelInfo) -> Option<Cut> {
+    let LevelKind::Poi(kind) = info.kind else {
+        return None;
+    };
+    if Theme::of(Some(kind)) == rocks::cave_theme() {
+        Some(Cut::Natural)
+    } else if info.building && info.storey(info.index) < 0 {
+        Some(Cut::Dressed)
+    } else {
+        None
     }
 }
 

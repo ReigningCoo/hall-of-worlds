@@ -1,0 +1,76 @@
+// Underground rock textures (Poly Haven textures plan PR 5; read by
+// `rocks.rs`): every one also listed in `xtask/textures.ron`. `cells`: how
+// many cells one repeat covers, its real size at about 1.9 m a cell, never
+// under one. `rock`: the kind of rock it looks like, so a level's wall and
+// floor agree and mining can choose by rock later; none for brick and for
+// loose floors, which go with any rock.
+(
+    // Rough natural rock: every level of a cave.
+    natural: [
+        (texture: "rock_wall_02", cells: 1.05, rock: Some(Limestone)),
+        (texture: "rock_face", cells: 1.25, rock: Some(Sandstone)),
+        (texture: "rock_face_03", cells: 1.4, rock: Some(Sandstone)),
+        (texture: "rock_face_04", cells: 1.05, rock: Some(Slate)),
+        (texture: "quarry_wall", cells: 1.0, rock: Some(Slate)),
+        (texture: "quarry_wall_02", cells: 1.0, rock: Some(Limestone)),
+        (texture: "dark_rock", cells: 1.25, rock: Some(Basalt)),
+        (texture: "dark_rock_02", cells: 1.05, rock: Some(Basalt)),
+        (texture: "mossy_rock", cells: 1.6, rock: Some(Granite)),
+        (texture: "lichen_rock", cells: 1.05, rock: Some(Granite)),
+        (texture: "rock_pitted_mossy", cells: 1.0, rock: Some(Sandstone)),
+        (texture: "worn_rock_natural_01", cells: 1.05, rock: Some(Sandstone)),
+        (texture: "marble_rock_01", cells: 1.05, rock: Some(Marble)),
+        (texture: "marble_rock_02", cells: 1.05, rock: Some(Marble)),
+        (texture: "marble_rock_03", cells: 1.0, rock: Some(Marble)),
+        (texture: "rock_surface", cells: 1.05, rock: Some(Limestone)),
+        (texture: "rock_boulder_cracked", cells: 1.0, rock: Some(Sandstone)),
+        (texture: "rock_boulder_dry", cells: 1.0, rock: Some(Granite)),
+        (texture: "rock_01", cells: 1.0, rock: Some(Basalt)),
+        (texture: "rock_04", cells: 1.0, rock: Some(Limestone)),
+        (texture: "rock_05", cells: 1.0, rock: Some(Limestone)),
+        (texture: "rock_06", cells: 1.0, rock: Some(Sandstone)),
+        (texture: "rock_08", cells: 1.0, rock: Some(Limestone)),
+        (texture: "rock_2", cells: 1.0, rock: Some(Sandstone)),
+        (texture: "rock_3", cells: 1.0, rock: Some(Slate)),
+        (texture: "tiger_rock", cells: 1.35, rock: Some(Granite)),
+        (texture: "seaside_rock", cells: 1.05, rock: Some(Basalt)),
+        (texture: "marble_cliff_01", cells: 2.25, rock: Some(Marble)),
+        (texture: "marble_cliff_02", cells: 3.6, rock: Some(Marble)),
+        (texture: "marble_cliff_03", cells: 3.05, rock: Some(Marble)),
+        (texture: "marble_cliff_04", cells: 6.65, rock: Some(Marble)),
+        (texture: "marble_cliff_06", cells: 4.3, rock: Some(Marble)),
+    ],
+    // Dressed stone and brick: basements (mine tunnels later).
+    dressed: [
+        (texture: "rock_wall", cells: 1.05, rock: Some(Sandstone)),
+        (texture: "rock_wall_03", cells: 1.35, rock: Some(Limestone)),
+        (texture: "rock_wall_04", cells: 1.2, rock: Some(Sandstone)),
+        (texture: "rock_wall_05", cells: 1.2, rock: Some(Slate)),
+        (texture: "rock_wall_06", cells: 1.0, rock: Some(Limestone)),
+        (texture: "rock_wall_07", cells: 1.0, rock: None),
+        (texture: "rock_wall_08", cells: 1.0, rock: Some(Slate)),
+        (texture: "rock_wall_09", cells: 1.0, rock: Some(Basalt)),
+        (texture: "rock_wall_10", cells: 1.0, rock: Some(Sandstone)),
+        (texture: "rock_wall_11", cells: 1.0, rock: Some(Limestone)),
+        (texture: "rock_wall_13", cells: 1.05, rock: Some(Basalt)),
+        (texture: "rock_wall_14", cells: 1.0, rock: Some(Granite)),
+        (texture: "rock_wall_15", cells: 1.0, rock: Some(Granite)),
+        (texture: "rock_wall_16", cells: 1.05, rock: Some(Basalt)),
+        (texture: "rock_wall_17", cells: 1.0, rock: Some(Sandstone)),
+    ],
+    // Floors of both: bedrock of a kind, or loose stones, gravel and mud.
+    floors: [
+        (texture: "dry_riverbed_rock", cells: 1.05, rock: Some(Sandstone)),
+        (texture: "rock_path", cells: 1.05, rock: Some(Limestone)),
+        (texture: "rock_ground", cells: 1.0, rock: None),
+        (texture: "rock_ground_02", cells: 1.6, rock: None),
+        (texture: "gray_rocks", cells: 1.0, rock: None),
+        (texture: "river_small_rocks", cells: 1.55, rock: None),
+        (texture: "gravel_stones", cells: 1.05, rock: None),
+        (texture: "rocky_gravel", cells: 1.0, rock: None),
+        (texture: "brown_mud_rocks_01", cells: 1.0, rock: None),
+        (texture: "dry_ground_rocks", cells: 2.1, rock: None),
+        (texture: "dry_river_pebbles", cells: 1.05, rock: None),
+        (texture: "gravel_floor", cells: 1.2, rock: None),
+    ],
+)

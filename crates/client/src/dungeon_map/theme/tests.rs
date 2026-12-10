@@ -21,6 +21,10 @@ fn pictures_exist() {
             exists(texture.colour_path());
             exists(texture.relief_path());
         }
+        for texture in rocks().textures(Cut::Dressed) {
+            exists(texture.colour_path());
+            exists(texture.relief_path());
+        }
         let dressing = theme.pick(Seed::new(1));
         for surface in Surface::ALL {
             match dressing.picture(surface) {
@@ -51,6 +55,7 @@ fn every_texture_is_used() {
         .flat_map(|theme| theme.walls.iter().chain(theme.floors))
         .map(|texture| texture.name)
         .collect();
+    used.extend(rocks().textures(Cut::Dressed).map(|texture| texture.name));
     used.extend([DOOR.name, TIMBER.name, FURNITURE.name]);
     used.extend(Built::ALL.map(|built| built_texture(built).name));
     used.extend(GroundKind::ALL.map(|kind| kind.texture().name));
@@ -87,4 +92,84 @@ fn natural_walls_match_the_shared_rule() {
         Theme::of_level(Some(LevelKind::Wilderness)).shape,
         Shape::Built
     );
+}
+
+fn info(kind: LevelKind, index: u32, levels: u32, building: bool, basement: bool) -> LevelInfo {
+    LevelInfo {
+        kind,
+        ruined: false,
+        building,
+        index,
+        levels,
+        basement,
+        bounds: (0, 0, 9, 9),
+        arrival: shared::spot::Spot::middle_of((1, 1)),
+        entering_site: false,
+        place_name: None,
+        ground: Default::default(),
+    }
+}
+
+fn level(kind: PoiKind, index: u32, levels: u32, building: bool, basement: bool) -> LevelInfo {
+    info(LevelKind::Poi(kind), index, levels, building, basement)
+}
+
+/// Every level of a cave and a building's basement are in the rock; the
+/// building's other floors, ice caves, the Hall and the inn are not.
+#[test]
+fn underground_levels() {
+    let cave = level(PoiKind::RockCave, 2, 3, false, false);
+    assert_eq!(underground(&cave), Some(Cut::Natural));
+    let basement = level(PoiKind::Castle, 3, 4, true, true);
+    assert_eq!(underground(&basement), Some(Cut::Dressed));
+    assert_eq!(underground(&level(PoiKind::Castle, 0, 4, true, true)), None);
+    assert_eq!(
+        underground(&level(PoiKind::Castle, 3, 4, true, false)),
+        None
+    );
+    assert_eq!(
+        underground(&level(PoiKind::IceCave, 1, 2, false, false)),
+        None
+    );
+    assert_eq!(underground(&info(LevelKind::Inn, 1, 2, true, false)), None);
+}
+
+/// A cave's levels differ, each keeps its pick, and its wall and floor are of
+/// the same rock (or the floor is loose).
+#[test]
+fn rock_levels_vary_and_agree() {
+    let seed = Seed::new(11);
+    let picks: std::collections::BTreeSet<&str> = (0..12)
+        .map(|index| {
+            dress_level(
+                Some(&level(PoiKind::RockCave, index, 12, false, false)),
+                seed,
+            )
+        })
+        .map(|dressing| dressing.wall.name)
+        .collect();
+    assert!(picks.len() > 4, "{picks:?}");
+    let info = level(PoiKind::EarthCave, 1, 3, false, false);
+    assert_eq!(
+        dress_level(Some(&info), seed),
+        dress_level(Some(&info), seed)
+    );
+    for cut in [Cut::Natural, Cut::Dressed] {
+        for n in 0..200 {
+            let dressing = rocks().pick(cut, Seed::new(n));
+            assert!(rocks().agree(dressing), "{dressing:?}");
+        }
+    }
+}
+
+/// Every rock some wall of each cut looks like can be asked for (mining's
+/// way in), and gives a wall of that rock.
+#[test]
+fn walls_by_rock() {
+    use Rock::*;
+    for rock in [Granite, Basalt, Limestone, Sandstone, Marble, Slate] {
+        let dressing = rocks().of_rock(rock, Cut::Natural, Seed::new(3));
+        let dressing = dressing.unwrap_or_else(|| panic!("no natural {rock:?} wall"));
+        assert_eq!(rocks().rock_of(dressing.wall), Some(rock));
+    }
 }
