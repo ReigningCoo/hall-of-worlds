@@ -5,6 +5,8 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
 
+use super::super::liquid::LiquidLook;
+
 /// A surface's material: the standard one, shown only inside or only outside
 /// what the mask says is in sight.
 pub type SurfaceMaterial = ExtendedMaterial<StandardMaterial, SightMask>;
@@ -27,7 +29,7 @@ impl MaskSide {
 
 /// Order matches `struct Mask` in the shader. WebGL 2 refuses a uniform that
 /// isn't a multiple of 16 bytes (the game quits on entering a site): it is
-/// 144.
+/// 192.
 #[derive(ShaderType, Reflect, Clone, Copy, Debug, Default)]
 pub struct MaskParams {
     /// The corner of the mask with the smallest world `x` and `z`.
@@ -35,9 +37,10 @@ pub struct MaskParams {
     /// One over the world size it covers.
     pub(super) per_unit: Vec2,
     side: f32,
-    /// 1 when water's picture flows (`mesh::flow`), by the shader's own clock
-    /// (Bevy's globals), so the material never changes each frame; 0 on every
-    /// material but the lit water's, and with Reduce Motion.
+    /// 1 when a liquid moves (along `mesh::flow` where it slopes), by the
+    /// shader's own clock (Bevy's globals), so the material never changes
+    /// each frame; 0 on every material but the lit liquids', and with Reduce
+    /// Motion.
     flowing: f32,
     /// The cosine of half the wedge's angle (see `Wedge`).
     wedge_cos: f32,
@@ -64,6 +67,9 @@ pub struct MaskParams {
     /// World units one repeat of each of `ground_layers`' textures covers, by
     /// layer, four to a vector (0: not loaded yet).
     ground_repeat: [Vec4; 4],
+    /// A liquid's look (`liquid::LiquidLook::uniforms`), drawn by
+    /// `liquid.wesl` instead of a picture; all 0 for every other surface.
+    liquid: [Vec4; 3],
 }
 
 /// A wedge, seen from above, in which nothing of a surface is drawn: what is
@@ -141,12 +147,12 @@ impl SightMask {
         params.wedge_cos = from.wedge_cos;
     }
 
-    /// How long water's picture has flowed, in seconds (0: still).
+    /// Whether the liquid moves (by the shader's own clock).
     pub fn flowing(&self) -> bool {
         self.params.flowing > 0.5
     }
 
-    /// Whether water's picture flows.
+    /// Whether the liquid moves.
     pub fn set_flowing(&mut self, flowing: bool) {
         self.params.flowing = if flowing { 1.0 } else { 0.0 };
     }
@@ -158,6 +164,11 @@ impl SightMask {
         self.params.repeat = repeat;
         self.params.relief = if relief.is_some() { 1.0 } else { 0.0 };
         self.relief = relief;
+    }
+
+    /// Draws the surface as the liquid `look`, with no picture.
+    pub fn set_liquid(&mut self, look: &LiquidLook) {
+        self.params.liquid = look.uniforms();
     }
 
     /// Whether the picture is drawn in memory's sepia.

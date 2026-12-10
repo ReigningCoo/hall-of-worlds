@@ -6,7 +6,6 @@ use shared::protocol::SeenStairs;
 use shared::site::{BuildingLook, FieldLook, WallLook};
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::super::liquid::LooksLiquid;
 use super::super::outlined::Outlined;
 use super::super::theme::Shape;
 use super::super::town;
@@ -129,9 +128,8 @@ pub fn build_posed(
                 settle_in_the_way(&mut layers, &marks, through, camera, cut);
             }
             marks.drape(&mut layers, |at| scene.surface(at));
-            if level.cell(x, y).looks_liquid() {
-                flow_liquid(&mut layers, &marks, &scene, (x, y));
-            }
+            // Walls' cells too: liquid runs on under their feet.
+            flow_liquid(&mut layers, &marks, &scene);
             if cut.is_seen(x, y) {
                 copy_as_memory(&mut layers, &before);
             }

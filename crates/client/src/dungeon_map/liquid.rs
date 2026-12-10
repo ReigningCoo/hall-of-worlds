@@ -20,6 +20,7 @@ use super::CELL_SIZE;
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod bed;
+mod look;
 mod near;
 mod outline;
 mod pieces;
@@ -29,6 +30,7 @@ mod shade;
 #[cfg(test)]
 use bed::is_narrow;
 use bed::{Bed, bed_at};
+pub use look::{LiquidLook, look_of};
 use near::{around, cell_light, wet};
 pub use near::{outline_at, surfaces_near};
 pub use outline::Outline;

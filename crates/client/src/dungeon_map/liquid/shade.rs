@@ -5,10 +5,7 @@ use super::{BED_DARKENING, FULL_DEPTH, RIM_DARKENING, SIDE_DARKENING};
 
 /// How much of what is under a liquid's surface can't be seen through it.
 pub fn opacity(surface: Surface) -> f32 {
-    match surface {
-        Surface::Water => 0.35,
-        _ => 1.0,
-    }
+    super::look_of(surface).map_or(1.0, |look| look.opacity)
 }
 
 /// How a side (of a channel, or a wall) is shaded, `depth` below the floor.

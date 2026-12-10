@@ -70,7 +70,7 @@ pub(super) fn spawn_scene(
             } else {
                 unlit()
             };
-            surface_materials.add(masked(base, MaskSide::InSight))
+            surface_materials.add(as_liquid(masked(base, MaskSide::InSight), surface))
         })
         .collect();
     // Blended meshes don't sort against each other by themselves: floors are
@@ -101,7 +101,7 @@ pub(super) fn spawn_scene(
                 },
                 ..unlit()
             };
-            let mut material = masked(base, MaskSide::OutOfSight);
+            let mut material = as_liquid(masked(base, MaskSide::OutOfSight), surface);
             // Memory is in sepia, worked out in the shader.
             material.extension.set_sepia(true);
             surface_materials.add(material)
@@ -121,14 +121,17 @@ pub(super) fn spawn_scene(
     // Back faces stay culled, so a model doesn't show its far side as well.
     let stairs_through: Vec<_> = Surface::ALL
         .iter()
-        .map(|_| {
-            surface_materials.add(masked(
-                StandardMaterial {
-                    base_color: Color::srgba(1.0, 1.0, 1.0, SEE_THROUGH_ALPHA),
-                    alpha_mode: AlphaMode::Blend,
-                    ..unlit()
-                },
-                MaskSide::InSight,
+        .map(|&surface| {
+            surface_materials.add(as_liquid(
+                masked(
+                    StandardMaterial {
+                        base_color: Color::srgba(1.0, 1.0, 1.0, SEE_THROUGH_ALPHA),
+                        alpha_mode: AlphaMode::Blend,
+                        ..unlit()
+                    },
+                    MaskSide::InSight,
+                ),
+                surface,
             ))
         })
         .collect();
@@ -272,4 +275,12 @@ fn memory_alpha(surface: Surface) -> f32 {
     } else {
         MEMORY_ALPHA
     }
+}
+
+/// A liquid's surface drawn by its look (`liquid.wesl`) rather than a picture.
+fn as_liquid(mut material: SurfaceMaterial, surface: Surface) -> SurfaceMaterial {
+    if let Some(look) = super::liquid::look_of(surface) {
+        material.extension.set_liquid(&look);
+    }
+    material
 }

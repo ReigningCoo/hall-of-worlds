@@ -33,7 +33,7 @@ fn pictures_exist() {
                     exists(texture.relief_path());
                 }
                 Picture::Tile(path) => exists(path.to_owned()),
-                Picture::Ground => {}
+                Picture::Ground | Picture::Liquid => {}
             }
         }
     }

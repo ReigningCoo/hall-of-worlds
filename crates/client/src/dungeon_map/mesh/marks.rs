@@ -41,6 +41,22 @@ impl Marks {
         }
     }
 
+    /// Does `change` to each mesh of surface `index` (in sight, remembered
+    /// and stairs in the way), with where it was before.
+    pub(in crate::dungeon_map) fn each_of(
+        &self,
+        layers: &mut Layers,
+        index: usize,
+        mut change: impl FnMut(&mut Builder, usize),
+    ) {
+        change(&mut layers.solid[index], self.solid[index]);
+        change(&mut layers.memory[index], self.memory[index]);
+        change(
+            &mut layers.stairs_through[index],
+            self.stairs_through[index],
+        );
+    }
+
     /// Does `change` to each mesh, with where it was before.
     pub(super) fn each(&self, layers: &mut Layers, mut change: impl FnMut(&mut Builder, usize)) {
         for (builder, &from) in layers.solid.iter_mut().zip(&self.solid) {

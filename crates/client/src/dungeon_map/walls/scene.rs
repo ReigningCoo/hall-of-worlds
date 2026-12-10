@@ -76,19 +76,4 @@ impl Scene<'_> {
             heights.drawn_between(at.x / CELL_SIZE, at.z / CELL_SIZE) * CELL_SIZE
         })
     }
-
-    /// A cell's corners' heights in world units: north-west, north-east,
-    /// south-west, south-east.
-    pub fn corners(&self, x: i64, y: i64) -> [f32; 4] {
-        let corner = |cx, cy| {
-            self.heights
-                .map_or(0.0, |heights| heights.corner(cx, cy) * CELL_SIZE)
-        };
-        [
-            corner(x, y),
-            corner(x + 1, y),
-            corner(x, y + 1),
-            corner(x + 1, y + 1),
-        ]
-    }
 }

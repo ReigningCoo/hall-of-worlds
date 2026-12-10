@@ -4,19 +4,20 @@
 
 import bevy_pbr::render::{
     forward_io::{FragmentOutput, VertexOutput},
-    mesh_view_bindings::globals,
+    mesh_view_bindings::{globals, view},
     pbr_bindings,
     pbr_fragment::pbr_input_from_standard_material,
     pbr_functions::{alpha_discard, main_pass_post_lighting_processing},
 };
+import super::liquid::{Look, liquid_texel};
 
 struct Mask {
     origin: vec2<f32>,
     per_unit: vec2<f32>,
     // 1 only in sight, -1 only out of sight.
     side: f32,
-    // 1 when water flows (0: still), by Bevy's clock (`globals.time`, wrapping
-    // every hour: a whole number of `PERIOD`s, so it never jumps).
+    // 1 when a liquid moves (0: still), by Bevy's clock (`globals.time`,
+    // wrapping every hour).
     flowing: f32,
     // The wedge hiding what is above the player towards the camera (`Wedge`):
     // the cosine of half its angle, 1 when on, its point and which way it
@@ -41,9 +42,12 @@ struct Mask {
     ground_origin: vec2<f32>,
     ground_size: vec2<f32>,
     // World units each layer of `ground_layers` repeats over, four to a
-    // vector (0: not loaded yet). 144 bytes in all: WebGL 2 needs a multiple
-    // of 16.
+    // vector (0: not loaded yet).
     ground_repeat: array<vec4<f32>, 4>,
+    // A liquid's look (`liquid.wesl`'s `Look`), drawn instead of a picture;
+    // all 0 for other surfaces. 192 bytes in all: WebGL 2 needs a multiple
+    // of 16.
+    liquid: array<vec4<f32>, 3>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> mask: Mask;
@@ -69,11 +73,6 @@ const RAISED_NORMAL: f32 = 0.5;
 // cell), so what stands right over the player is hidden whichever way it opens.
 const WEDGE_NEAR: f32 = 4.8;
 
-// How fast water flows in each band (`FLOW_BANDS` in mesh/flow.rs), in pictures
-// (cells) a second: each a whole number of pictures in the 8 s `PERIOD` the
-// clock is wrapped at, so it never jumps.
-const SLOWEST_FLOW: f32 = 0.125;
-const PERIOD: f32 = 8.0;
 
 // The fixed light the normal maps are shaded against: from high up, towards
 // the camera's usual left (world x west, z north), and how much the relief
@@ -82,6 +81,8 @@ const KEY_LIGHT: vec3<f32> = vec3<f32>(-0.45, 0.8, -0.4);
 const RELIEF_STRENGTH: f32 = 0.9;
 const RELIEF_LEAST: f32 = 0.45;
 const RELIEF_MOST: f32 = 1.45;
+// How tight a liquid's glints are.
+const GLINT_POWER: f32 = 48.0;
 
 // The outside ground: a cell's size in world units (`CELL_SIZE`), how many
 // kinds there are (the normal maps follow the colours in `ground_layers`),
@@ -229,6 +230,52 @@ fn sepia(colour: vec3<f32>) -> vec3<f32> {
     return pow(toned, vec3<f32>(GAMMA));
 }
 
+// A liquid's surface (`mask.liquid`), drawn from its look: lit by the baked
+// light and the key light, with its glow shining whatever the light, in
+// sepia when remembered. Its picture coordinates are how it flows there
+// (mesh/flow.rs).
+fn liquid_fragment(in: VertexOutput, is_front: bool, normal: vec3<f32>) -> FragmentOutput {
+    var seconds = 0.0;
+    if mask.flowing > 0.5 {
+        seconds = globals.time;
+    }
+    let look = Look(mask.liquid[0], mask.liquid[1], mask.liquid[2]);
+    var up = normal;
+    if !is_front {
+        up = -normal;
+    }
+    let at = in.world_position.xz / CELL;
+    let texel = liquid_texel(at, in.uv, seconds, look, up, mask.plain > 0.5);
+    var light = vec4<f32>(1.0);
+    @if(VERTEX_COLORS) {
+        light = in.color;
+    }
+    let key = normalize(KEY_LIGHT);
+    let change = dot(texel.normal, key) - dot(up, key);
+    let shade = clamp(1.0 + change * RELIEF_STRENGTH, RELIEF_LEAST, RELIEF_MOST);
+    var lit = texel.colour * light.rgb * shade;
+    if texel.glint > 0.0 {
+        let to_eye = normalize(view.world_position - in.world_position.xyz);
+        let half_way = normalize(key + to_eye);
+        let shine = pow(max(dot(texel.normal, half_way), 0.0), GLINT_POWER);
+        lit += vec3<f32>(shine * texel.glint) * light.rgb;
+    }
+    var colour = mix(lit, texel.colour, texel.glow);
+    if mask.sepia > 0.5 {
+        colour = sepia(texel.colour) * light.rgb;
+    }
+    var pbr_input = pbr_input_from_standard_material(in, is_front);
+    let base = pbr_bindings::material.base_color;
+    pbr_input.material.base_color = alpha_discard(
+        pbr_input.material.flags,
+        pbr_input.material.alpha_cutoff,
+        vec4<f32>(colour * base.rgb, base.a * light.a),
+    );
+    var out: FragmentOutput;
+    out.color = main_pass_post_lighting_processing(pbr_input, pbr_input.material.base_color);
+    return out;
+}
+
 @fragment
 fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     // Sampled before anything can return, as derivatives need every fragment.
@@ -237,11 +284,8 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let place = (at - mask.origin) * mask.per_unit;
     let in_sight = textureSample(mask_picture, mask_sampler, place).r > 0.5;
     var ground = 0.0;
-    // Water flowing down raised ground: `band × 512 + degrees` (0: still).
-    var flow = 0.0;
     @if(VERTEX_UVS_B) {
         ground = in.uv_b.x;
-        flow = in.uv_b.y;
     }
     let raised = in.world_position.y - ground > RAISED && normal.y > RAISED_NORMAL;
     if !raised && ((mask.side > 0.0 && !in_sight) || (mask.side < 0.0 && in_sight)) {
@@ -255,18 +299,13 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         }
     }
 
+    if mask.liquid[0].x > 0.5 {
+        return liquid_fragment(in, is_front, normal);
+    }
+
     var input = in;
     if mask.repeat > 0.0 {
         input.uv = world_uv(in.world_position.xyz, normal) / mask.repeat;
-    }
-    if mask.flowing > 0.5 && flow > 0.5 {
-        let seconds = globals.time % PERIOD;
-        let band = floor(flow / 512.0);
-        let angle = radians(flow - band * 512.0);
-        let speed = SLOWEST_FLOW * exp2(band - 1.0);
-        // The picture moves along the flow: east is `u`, south `v`.
-        let moved = vec2<f32>(cos(angle), sin(angle)) * speed * seconds;
-        input.uv = fract(in.uv - moved);
     }
     var pbr_input = pbr_input_from_standard_material(input, is_front);
     if mask.ground_size.x > 0.0 && mask.ground_repeat[0].x > 0.0 {
