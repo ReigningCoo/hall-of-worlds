@@ -1,14 +1,19 @@
-//! Which tile pictures a site is drawn with: walls and floors by the kind of
-//! place (stone buildings, wooden huts, crypts, caves, ice), the rest the
-//! same everywhere. All from the AngbandTk tiles (`assets/angbandtk/`).
+//! Which pictures a site is drawn with: walls and floors by the kind of place
+//! (stone, desert, wood, tents, the Way Inn, crypts, caves, ice, the Hall),
+//! each a few of Poly Haven's textures (`textures`) with one picked per site
+//! (`pick`); doors and timber the same everywhere; the outside ground, water,
+//! lava and the atlases still small pixel-art tiles.
+
+mod lists;
 
 use shared::poi::PoiKind;
 use shared::protocol::LevelKind;
+use shared::rng::Seed;
 
 use super::mesh::Surface;
+use super::textures::Texture;
+use lists::*;
 
-/// Pictures shared by every theme.
-const DOOR: &str = "angbandtk/dg_extra132_12_05.png";
 /// All of a town's roads, gardens, walls, roofs and doors.
 pub const TOWN_ATLAS: &str = "town_atlas.png";
 /// Wood grain and stone for furniture (`tools/make_furniture_atlas.py`).
@@ -27,57 +32,34 @@ pub enum Shape {
     Natural,
 }
 
-/// A site's wall and floor pictures and how its walls are made.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A kind of place's wall and floor textures to pick from, and how its walls
+/// are made.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Theme {
-    pub wall: &'static str,
-    pub floor: &'static str,
+    pub walls: &'static [Texture],
+    pub floors: &'static [Texture],
     pub shape: Shape,
 }
 
-const STONE: Theme = Theme {
-    wall: "angbandtk/dg_extra132_11_00.png",
-    floor: "angbandtk/dg_grounds32_03_03.png",
-    shape: Shape::Built,
-};
-const WOOD: Theme = Theme {
-    wall: "angbandtk/dg_extra132_12_03.png",
-    floor: "angbandtk/dg_extra132_12_04.png",
-    shape: Shape::Built,
-};
-/// The Way Inn: a castle's stone walls over plank floors.
-const INN: Theme = Theme {
-    wall: STONE.wall,
-    floor: WOOD.floor,
-    shape: Shape::Built,
-};
-const CRYPT: Theme = Theme {
-    wall: "angbandtk/dg_extra132_12_00.png",
-    floor: "angbandtk/dg_features32_10_00.png",
-    shape: Shape::Natural,
-};
-const CAVE: Theme = Theme {
-    wall: "angbandtk/dg_features32_00_06.png",
-    floor: "angbandtk/dg_grounds32_04_06.png",
-    shape: Shape::Natural,
-};
-const ICE: Theme = Theme {
-    wall: "angbandtk/dg_grounds32_11_06.png",
-    floor: "angbandtk/dg_grounds32_09_03.png",
-    shape: Shape::Natural,
-};
+/// What a surface is drawn with.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Picture {
+    /// A texture, its coordinates from where the surface is (or the mesh's
+    /// own, for door leaves, which swing).
+    Texture(Texture),
+    /// A small picture sampled pixel by pixel, a cell a tile.
+    Tile(&'static str),
+}
 
-/// The Hall of Worlds: polished marble (`tools/make_marble.py`), tinted by
-/// the Hall's hue, a building's floor at its edges.
-const HALL: Theme = Theme {
-    wall: STONE.wall,
-    floor: "hall/marble.png",
-    shape: Shape::Built,
-};
+/// One site's wall and floor, picked from its theme.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Dressing {
+    pub wall: Texture,
+    pub floor: Texture,
+}
 
 impl Theme {
-    /// The theme for a level: its poi's, the Hall's, or The Way Inn's (stone
-    /// walls, plank floors).
+    /// The theme for a level: its poi's, the Hall's, or The Way Inn's.
     pub fn of_level(kind: Option<LevelKind>) -> Self {
         match kind {
             Some(LevelKind::Hall { .. }) => HALL,
@@ -95,11 +77,12 @@ impl Theme {
             return STONE;
         };
         match kind {
-            Castle | Fort | StoneTower | StoneCottage | Warehouse | ArcheryRange | AdobeHouse
-            | AdobeStore | StonePyramid | SandPyramid | Hamlet | Village | Town | City => STONE,
-            ThatchedHut | StiltHut | GreenStiltHut | RedTent | BlueTent | GreenTent
-            | RedRoofCottage | GreyRoofCottage | SnowyCottage | WoodenTower | Farm
-            | HerbalistHut | Oasis => WOOD,
+            Castle | Fort | StoneTower | StoneCottage | Warehouse | ArcheryRange | Hamlet
+            | Village | Town | City => STONE,
+            AdobeHouse | AdobeStore | StonePyramid | SandPyramid => DESERT,
+            ThatchedHut | StiltHut | GreenStiltHut | RedRoofCottage | GreyRoofCottage
+            | SnowyCottage | WoodenTower | Farm | HerbalistHut | Oasis => WOOD,
+            RedTent | BlueTent | GreenTent => TENT,
             Crypt | MossyCrypt | BloodyCrypt | Mausoleum | Grave | Ruins | Barrel | Barrels => {
                 CRYPT
             }
@@ -108,17 +91,32 @@ impl Theme {
         }
     }
 
-    /// The picture for a surface.
-    pub fn picture(self, surface: Surface) -> &'static str {
+    /// One wall and one floor for the site `seed` stands for, the same each
+    /// time (a visual choice: client-only).
+    pub fn pick(self, seed: Seed) -> Dressing {
+        let pick = |list: &'static [Texture], purpose: &str| {
+            list[(seed.derive(purpose).at(&[]) % list.len() as u64) as usize]
+        };
+        Dressing {
+            wall: pick(self.walls, "theme wall"),
+            floor: pick(self.floors, "theme floor"),
+        }
+    }
+}
+
+impl Dressing {
+    /// What a surface is drawn with.
+    pub fn picture(self, surface: Surface) -> Picture {
         match surface {
-            Surface::Floor => self.floor,
-            Surface::Wall | Surface::WallBlend => self.wall,
-            Surface::Door => DOOR,
-            Surface::Ground => GROUND,
-            Surface::Water => WATER,
-            Surface::Lava => LAVA,
-            Surface::Town | Surface::TownBlend => TOWN_ATLAS,
-            Surface::Furniture => FURNITURE_ATLAS,
+            Surface::Floor => Picture::Texture(self.floor),
+            Surface::Wall | Surface::WallBlend => Picture::Texture(self.wall),
+            Surface::Door => Picture::Texture(DOOR),
+            Surface::Timber => Picture::Texture(TIMBER),
+            Surface::Ground => Picture::Tile(GROUND),
+            Surface::Water => Picture::Tile(WATER),
+            Surface::Lava => Picture::Tile(LAVA),
+            Surface::Town | Surface::TownBlend => Picture::Tile(TOWN_ATLAS),
+            Surface::Furniture => Picture::Tile(FURNITURE_ATLAS),
         }
     }
 }

@@ -22,7 +22,8 @@ path = "src/main.rs"
 
 [dependencies]
 shared.workspace = true
-bevy = { workspace = true, features = ["default"] }
+# `jpeg`: Poly Haven's textures (`dungeon_map::textures`), read in pure Rust.
+bevy = { workspace = true, features = ["default", "jpeg"] }
 # The graphics adapter's kind (`DeviceType`), which Bevy doesn't re-export: the
 # same version as Bevy's own, already built with it (MIT/Apache-2.0).
 wgpu-types = "30"
@@ -69,7 +70,7 @@ winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
 # Android starts the game from a GameActivity (`mobile/android/`), which Bevy
 # no longer turns on by default.
 [target.'cfg(target_os = "android")'.dependencies]
-bevy = { workspace = true, features = ["default", "android-game-activity"] }
+bevy = { workspace = true, features = ["default", "jpeg", "android-game-activity"] }
 # Android's Java side through JNI: opening the browser, the clipboard and the
 # screen's insets (MIT/Apache-2.0; the version already in the build, through
 # cpal).

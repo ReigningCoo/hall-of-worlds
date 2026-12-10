@@ -16,7 +16,7 @@ impl<'a> Tile<'a> {
     pub(super) fn opening_frame(&self, layers: &mut Layers, layer: Layer, opening: &Opening) {
         let shape = opening.shape;
         let surface = match shape {
-            Shape::Built => Surface::Door,
+            Shape::Built => Surface::Timber,
             Shape::Natural => Surface::Wall,
         };
         let centre = self.centre;

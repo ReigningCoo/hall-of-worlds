@@ -26,7 +26,7 @@ impl MaskSide {
 }
 
 /// Order matches `struct Mask` in the shader. WebGL 2 refuses a uniform that
-/// isn't a multiple of 16 bytes (the game quits on entering a site): it is 48.
+/// isn't a multiple of 16 bytes (the game quits on entering a site): it is 64.
 #[derive(ShaderType, Reflect, Clone, Copy, Debug, Default)]
 pub struct MaskParams {
     /// The corner of the mask with the smallest world `x` and `z`.
@@ -46,6 +46,15 @@ pub struct MaskParams {
     wedge_at: Vec2,
     /// Which way the wedge opens, in world `x` and `z`, of length 1.
     wedge_towards: Vec2,
+    /// World units one repeat of the picture covers, its coordinates taken
+    /// from where the surface is; 0 keeps the mesh's own.
+    repeat: f32,
+    /// 1 for memory: the picture in sepia.
+    sepia: f32,
+    /// 1 with Floor Textures off: a picture with mipmaps as its average colour.
+    plain: f32,
+    /// 1 when `relief` holds the picture's normal map.
+    relief: f32,
 }
 
 /// A wedge, seen from above, in which nothing of a surface is drawn: what is
@@ -69,6 +78,10 @@ pub struct SightMask {
     #[texture(101)]
     #[sampler(102)]
     mask: Handle<Image>,
+    /// The picture's normal map, if it has one (`params.relief`).
+    #[texture(103)]
+    #[sampler(104)]
+    relief: Option<Handle<Image>>,
 }
 
 impl MaterialExtension for SightMask {
@@ -121,6 +134,29 @@ impl SightMask {
         self.params.flowing = if flowing { 1.0 } else { 0.0 };
     }
 
+    /// Takes picture coordinates from where the surface is, a repeat every
+    /// `repeat` world units (0: the mesh's own), shaded by `relief`'s normal
+    /// map if there is one.
+    pub fn set_picture(&mut self, repeat: f32, relief: Option<Handle<Image>>) {
+        self.params.repeat = repeat;
+        self.params.relief = if relief.is_some() { 1.0 } else { 0.0 };
+        self.relief = relief;
+    }
+
+    /// Whether the picture is drawn in memory's sepia.
+    pub fn set_sepia(&mut self, sepia: bool) {
+        self.params.sepia = if sepia { 1.0 } else { 0.0 };
+    }
+
+    /// Whether the picture, if it has mipmaps, is drawn as its average colour.
+    pub fn plain(&self) -> bool {
+        self.params.plain > 0.5
+    }
+
+    pub fn set_plain(&mut self, plain: bool) {
+        self.params.plain = if plain { 1.0 } else { 0.0 };
+    }
+
     pub fn new(mask: Handle<Image>, side: MaskSide) -> Self {
         Self {
             params: MaskParams {
@@ -129,6 +165,7 @@ impl SightMask {
                 ..default()
             },
             mask,
+            relief: None,
         }
     }
 }

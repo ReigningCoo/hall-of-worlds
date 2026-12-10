@@ -1,0 +1,69 @@
+#![enable(implicit_some)]
+// Poly Haven's textures the game ships (https://polyhaven.com, CC0), made into
+// `crates/client/assets/textures/` by `cargo xtask textures`. `id` is Poly
+// Haven's; `size` the pixels across it ships at (512 for floors, walls and
+// ground, 256 for furniture, roofs and stones); `tint` multiplies its colours,
+// and then `name` gives the copy a file name of its own. Which places use
+// which is in the client: `dungeon_map::theme`.
+[
+    // Stone: castles, forts, stone buildings.
+    (id: "castle_brick_01", size: 512),
+    (id: "castle_brick_07", size: 512),
+    (id: "castle_wall_varriation", size: 512),
+    (id: "medieval_blocks_02", size: 512),
+    (id: "defense_wall", size: 512),
+    (id: "monastery_stone_floor", size: 512),
+    (id: "stone_floor", size: 512),
+    (id: "rock_tile_floor", size: 512),
+    (id: "stone_tiles_02", size: 512),
+    // Desert: adobe and pyramids.
+    (id: "clay_plaster", size: 512),
+    (id: "patterned_clay_wall", size: 512),
+    (id: "large_sandstone_blocks", size: 512),
+    (id: "sandstone_blocks_08", size: 512),
+    (id: "clay_floor_001", size: 512),
+    (id: "red_sandstone_tiles", size: 512),
+    (id: "sandstone_cracks", size: 512),
+    // Wood: huts, cottages, wooden towers, farms, herbalists.
+    (id: "medieval_wood", size: 512),
+    (id: "wood_plank_wall", size: 512),
+    (id: "raw_plank_wall", size: 512),
+    (id: "wood_trunk_wall", size: 512),
+    (id: "old_wood_floor", size: 512),
+    (id: "wooden_floor_02", size: 512),
+    (id: "raw_wooden_floor_01", size: 512),
+    (id: "plank_flooring_03", size: 512),
+    (id: "dirt_floor", size: 512),
+    // Tents.
+    (id: "hessian_380", size: 512),
+    // The Way Inn.
+    (id: "plastered_stone_wall", size: 512),
+    (id: "white_rough_plaster", size: 512),
+    (id: "old_planks_02", size: 512),
+    (id: "wood_floor_worn", size: 512),
+    // Crypts, graves, ruins.
+    (id: "old_stone_wall", size: 512),
+    (id: "mossy_stone_wall", size: 512),
+    (id: "castle_brick_broken_06", size: 512),
+    (id: "rock_tile_floor_02", size: 512),
+    (id: "slab_tiles", size: 512),
+    (id: "mossy_cobblestone", size: 512),
+    (id: "stone_tiles_03", size: 512),
+    // Caves and boulders.
+    (id: "rock_wall_10", size: 512),
+    (id: "rock_face_03", size: 512),
+    (id: "quarry_wall", size: 512),
+    (id: "rock_ground_02", size: 512),
+    (id: "dry_riverbed_rock", size: 512),
+    (id: "brown_mud_rocks_01", size: 512),
+    (id: "gravel_floor", size: 512),
+    // Ice: there is no ice texture, so rock tinted pale blue.
+    (id: "rock_face", name: "rock_face_ice", size: 512, tint: (0.86, 0.95, 1.12)),
+    (id: "snow_02", size: 512),
+    (id: "snow_floor", size: 512),
+    // The Hall of Worlds' floor, tinted by its hue in the game.
+    (id: "marble_01", size: 512),
+    // Door leaves, and frames, rails and ladders.
+    (id: "rough_pine_door", size: 512),
+    (id: "weathered_planks", size: 512),
+]

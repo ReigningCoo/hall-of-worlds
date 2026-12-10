@@ -7,7 +7,10 @@ use shared::dungeon::Cell;
 pub enum Surface {
     Floor,
     Wall,
+    /// Door leaves.
     Door,
+    /// Door and window frames, stair rails, ladders and ropes' pegs.
+    Timber,
     Ground,
     Water,
     Lava,
@@ -22,10 +25,11 @@ pub enum Surface {
 }
 
 impl Surface {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::Floor,
         Self::Wall,
         Self::Door,
+        Self::Timber,
         Self::Ground,
         Self::Water,
         Self::Lava,

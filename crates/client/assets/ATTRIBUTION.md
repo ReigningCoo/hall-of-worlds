@@ -53,6 +53,13 @@ Not a file here, but figures in `crates/shared/src/body/measured.rs` and `measur
 - Licence: [Creative Commons Attribution 3.0](http://creativecommons.org/licenses/by/3.0/) (CC BY 3.0)
 - Changes: the solid magenta (`#ff00ff`) background was made transparent, the images converted to RGBA PNG, and the file and folder names lower-cased. None are used now, so the whole set is only in `spare_assets/terrain/` (never shipped).
 
+## `textures/`: Poly Haven textures
+
+- Textures from Poly Haven (<https://polyhaven.com>), CC0, made by: <!-- polyhaven-authors -->Amal Kumar, Charlotte Baglioni, Dario Barresi, Dimitrios Savva, Greg Zaal, Guillaume Monsergent, Jenelle van Heerden, Matterfield, Rico Cilliers, Rob Tuytel, Sơn Nguyễn, colormass and eye-candy.xyz<!-- /polyhaven-authors -->
+- Source: each texture's 1k JPEG Diffuse, normal (OpenGL) and ambient occlusion maps, listed by Poly Haven's id in `xtask/textures.ron`
+- Licence: [CC0](https://polyhaven.com/license) (no credit needed, but given)
+- Changes: `cargo xtask textures` multiplies the ambient occlusion into the colours (and tints some, given a name of their own), and shrinks both to 512 or 256 pixels, as `<name>.jpg` and its normal map `<name>_n.jpg`.
+
 ## `town_atlas.png`: from the AngbandTk tiles below
 
 Made by `tools/make_town_atlas.py` from those tiles (same artist and licence): some tinted, and four shop signs (saw, scissors, hide, gem) drawn over a door by Claude.
@@ -62,7 +69,7 @@ Made by `tools/make_town_atlas.py` from those tiles (same artist and licence): s
 - Artist: **David E. Gervais**
 - Source: the D. Gervais tiles library, <http://pousse.rapiere.free.fr/tome/> ("AngbandTk" download, `tiles/AngbandTk.zip`)
 - Licence: [Creative Commons Attribution 3.0](http://creativecommons.org/licenses/by/3.0/) (CC BY 3.0)
-- Changes: the spritesheets `dg_features32.gif`, `dg_grounds32.gif` and `dg_extra132.gif` were split into one 32×32 RGBA PNG per tile, named `<sheet>_<row>_<column>.png` (from 0, top left; empty tiles skipped), with the solid magenta (`#ff00ff`) background made transparent and names lower-cased. Only the tiles the game uses are here; the whole set is in `spare_assets/angbandtk/` (never shipped), which `tools/make_town_atlas.py` reads.
+- Changes: the spritesheets `dg_features32.gif`, `dg_grounds32.gif` and `dg_extra132.gif` were split into one 32×32 RGBA PNG per tile, named `<sheet>_<row>_<column>.png` (from 0, top left; empty tiles skipped), with the solid magenta (`#ff00ff`) background made transparent and names lower-cased. Only the tiles the game still uses are here (the outside ground, water and lava; walls, floors and doors are Poly Haven's textures now); the whole set is in `spare_assets/angbandtk/` (never shipped), which `tools/make_town_atlas.py` reads.
 
 ## `music/music.sf2`: MuseScore General 0.2 and Early European Instruments, cut down
 

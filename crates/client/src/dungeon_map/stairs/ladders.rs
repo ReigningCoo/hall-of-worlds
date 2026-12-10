@@ -30,7 +30,7 @@ impl Model<'_> {
                 self.at((0.0, 0.0, side)),
                 self.at((self.lean(top), top, side)),
             );
-            self.bar(Surface::Door, pole, LADDER_POLE_RADIUS, 4, Vec3::ONE);
+            self.bar(Surface::Timber, pole, LADDER_POLE_RADIUS, 4, Vec3::ONE);
         }
         let mut up = self.spacing * RUNG_SPACING;
         while up < top - self.spacing * RUNG_SPACING / 2.0 {
@@ -39,7 +39,7 @@ impl Model<'_> {
                 self.at((along, up, -LADDER_HALF_WIDTH)),
                 self.at((along, up, LADDER_HALF_WIDTH)),
             );
-            self.bar(Surface::Door, rung, LADDER_RUNG_RADIUS, 4, Vec3::ONE);
+            self.bar(Surface::Timber, rung, LADDER_RUNG_RADIUS, 4, Vec3::ONE);
             up += self.spacing * RUNG_SPACING;
         }
     }
@@ -51,7 +51,7 @@ impl Model<'_> {
             self.at((0.0, 0.0, 0.0)),
             self.at((self.lean(top), top, 0.0)),
         );
-        self.bar(Surface::Door, pole, LOG_RADIUS, 8, Vec3::ONE);
+        self.bar(Surface::Timber, pole, LOG_RADIUS, 8, Vec3::ONE);
         let mut up = self.spacing * RUNG_SPACING / 2.0;
         let mut side = 1.0;
         while up < top - self.spacing * RUNG_SPACING / 2.0 {
@@ -60,7 +60,7 @@ impl Model<'_> {
                 self.at((along, up, 0.0)),
                 self.at((along, up, side * (LOG_RADIUS + LOG_RUNG_LENGTH))),
             );
-            self.bar(Surface::Door, rung, LADDER_RUNG_RADIUS, 4, Vec3::ONE);
+            self.bar(Surface::Timber, rung, LADDER_RUNG_RADIUS, 4, Vec3::ONE);
             up += self.spacing * RUNG_SPACING / 2.0;
             side = -side;
         }

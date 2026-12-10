@@ -91,7 +91,7 @@ fn models_stay_inside_their_cell() {
     for style in StairsStyle::ALL {
         for direction in [StairsDirection::Up, StairsDirection::Down] {
             let meshes = build(direction, style);
-            for p in all_points(&meshes[Surface::Door as usize..=Surface::Door as usize]) {
+            for p in all_points(&meshes[Surface::Timber as usize..=Surface::Timber as usize]) {
                 assert!(p.x.abs() < CELL_SIZE / 2.0, "{style:?}: {p}");
                 assert!(p.z.abs() < CELL_SIZE / 2.0, "{style:?}: {p}");
             }
@@ -204,7 +204,7 @@ fn stairs_up_stop_at_their_top_without_rails() {
         );
         if matches!(style, StairsStyle::Spiral | StairsStyle::Turning) {
             assert!(
-                meshes[Surface::Door as usize].indices.is_empty(),
+                meshes[Surface::Timber as usize].indices.is_empty(),
                 "{style:?}"
             );
         }

@@ -24,13 +24,13 @@ impl Model<'_> {
             let [.., (out, _)] = ROPE_OVER_EDGE;
             let foot = self.at((-ROUND_RADIUS - out, top, side));
             let peg = (foot, foot + Vec3::Y * PEG_HEIGHT);
-            self.bar(Surface::Door, peg, PEG_RADIUS, 6, Vec3::ONE);
+            self.bar(Surface::Timber, peg, PEG_RADIUS, 6, Vec3::ONE);
         } else {
             points.push(self.at((along, top, side)));
         }
         for pair in points.windows(2) {
             let bar = (pair[0], pair[1]);
-            self.bar(Surface::Door, bar, ROPE_RADIUS, 4, ROPE_TINT);
+            self.bar(Surface::Timber, bar, ROPE_RADIUS, 4, ROPE_TINT);
         }
     }
 
@@ -48,7 +48,7 @@ impl Model<'_> {
                     self.at((along, up, -width - 0.3)),
                     self.at((along, up, width + 0.3)),
                 );
-                self.bar(Surface::Door, slat, SLAT_RADIUS, 4, Vec3::ONE);
+                self.bar(Surface::Timber, slat, SLAT_RADIUS, 4, Vec3::ONE);
             } else {
                 let middle = self.at((along, up - ROPE_SAG, 0.0));
                 let sag = [
@@ -60,7 +60,7 @@ impl Model<'_> {
                 ];
                 for pair in sag.windows(2) {
                     let bar = (pair[0], pair[1]);
-                    self.bar(Surface::Door, bar, ROPE_RADIUS * 0.8, 4, ROPE_TINT);
+                    self.bar(Surface::Timber, bar, ROPE_RADIUS * 0.8, 4, ROPE_TINT);
                 }
             }
             up += self.spacing * RUNG_SPACING;
@@ -78,7 +78,7 @@ impl Model<'_> {
                 self.at((along, up - KNOT_HALF_HEIGHT, 0.0)),
                 self.at((along, up + KNOT_HALF_HEIGHT, 0.0)),
             );
-            self.bar(Surface::Door, knot, KNOT_RADIUS, 6, ROPE_TINT);
+            self.bar(Surface::Timber, knot, KNOT_RADIUS, 6, ROPE_TINT);
             up += self.spacing * KNOT_SPACING;
         }
         // A curl on the floor, winding in from the foot of the rope.
@@ -93,7 +93,7 @@ impl Model<'_> {
             .collect();
         for pair in curl.windows(2) {
             let bar = (pair[0], pair[1]);
-            self.bar(Surface::Door, bar, ROPE_RADIUS, 4, ROPE_TINT);
+            self.bar(Surface::Timber, bar, ROPE_RADIUS, 4, ROPE_TINT);
         }
     }
 }

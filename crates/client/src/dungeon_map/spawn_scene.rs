@@ -5,11 +5,11 @@ use bevy::image::{ImageLoaderSettings, ImageSampler};
 use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
 use bevy::render::render_resource::Face;
-use std::collections::BTreeMap;
 
 use super::mesh::Surface;
 use super::sight_lines::{MaskSide, SightMask, SurfaceMaterial};
-use super::theme::Theme;
+use super::textures::MipQueue;
+use super::theme::{Picture, Theme};
 use super::{
     BLEND_DEPTH_BIAS, DungeonScene, MEMORY_ALPHA, MemoryPart, SEE_THROUGH_ALPHA, SeeThroughPart,
     SolidPart, StairsThroughPart, SurfaceMaterials,
@@ -27,6 +27,7 @@ pub(super) fn spawn_scene(
     mut images: ResMut<Assets<Image>>,
     mut rain_materials: ResMut<Assets<super::rain::RainMaterial>>,
     mut xray: ResMut<Assets<crate::view3d::XrayMaterial>>,
+    mut mip_queue: ResMut<MipQueue>,
 ) {
     let mask =
         super::sight_lines::spawn_mask(&mut commands, &mut images, &mut meshes, &mut materials);
@@ -36,33 +37,26 @@ pub(super) fn spawn_scene(
         base,
         extension: SightMask::new(mask.clone(), side),
     };
-    let theme = Theme::of(None);
-    let pictures: Vec<Handle<Image>> = Surface::ALL
-        .iter()
-        .map(|&surface| load_tile(&asset_server, theme.picture(surface)))
-        .collect();
-    // Unlit: the light is in the vertex colours, worked out on the grid.
-    // Memory shows the coloured pictures until their sepia copies are made.
-    let unlit = |picture: &Handle<Image>| StandardMaterial {
-        base_color_texture: Some(picture.clone()),
+    let dressing = Theme::of(None).pick(shared::rng::Seed::new(0));
+    // The pictures come from `dress` below.
+    let unlit = || StandardMaterial {
         unlit: true,
         ..default()
     };
     let solid: Vec<_> = Surface::ALL
         .iter()
-        .zip(&pictures)
-        .map(|(&surface, picture)| {
+        .map(|&surface| {
             let opacity = super::liquid::opacity(surface);
             let base = if surface == Surface::WallBlend {
                 StandardMaterial {
                     alpha_mode: AlphaMode::Blend,
                     depth_bias: BLEND_DEPTH_BIAS,
-                    ..unlit(picture)
+                    ..unlit()
                 }
             } else if surface == Surface::TownBlend {
                 StandardMaterial {
                     alpha_mode: AlphaMode::Blend,
-                    ..unlit(picture)
+                    ..unlit()
                 }
             } else if opacity < 1.0 {
                 // A surface with the bed showing through it, drawn before
@@ -71,10 +65,10 @@ pub(super) fn spawn_scene(
                     base_color: Color::srgba(1.0, 1.0, 1.0, opacity),
                     alpha_mode: AlphaMode::Blend,
                     depth_bias: -1.0,
-                    ..unlit(picture)
+                    ..unlit()
                 }
             } else {
-                unlit(picture)
+                unlit()
             };
             surface_materials.add(masked(base, MaskSide::InSight))
         })
@@ -84,8 +78,7 @@ pub(super) fn spawn_scene(
     // with the wall's fade across the floor in between.
     let memory: Vec<_> = Surface::ALL
         .iter()
-        .zip(&pictures)
-        .map(|(&surface, picture)| {
+        .map(|&surface| {
             let base = StandardMaterial {
                 // A fade's opacity is its corners' own.
                 base_color: Color::srgba(1.0, 1.0, 1.0, memory_alpha(surface)),
@@ -102,15 +95,17 @@ pub(super) fn spawn_scene(
                     Surface::WallBlend => BLEND_DEPTH_BIAS,
                     _ => -1.0,
                 },
-                ..unlit(picture)
+                ..unlit()
             };
-            surface_materials.add(masked(base, MaskSide::OutOfSight))
+            let mut material = masked(base, MaskSide::OutOfSight);
+            // Memory is in sepia, worked out in the shader.
+            material.extension.set_sepia(true);
+            surface_materials.add(material)
         })
         .collect();
     let see_through = surface_materials.add(masked(
         StandardMaterial {
             base_color: Color::srgba(1.0, 1.0, 1.0, SEE_THROUGH_ALPHA),
-            base_color_texture: Some(load_tile(&asset_server, theme.wall)),
             unlit: true,
             alpha_mode: AlphaMode::Blend,
             // These sides face away from the camera, so they are back faces.
@@ -120,14 +115,14 @@ pub(super) fn spawn_scene(
         MaskSide::InSight,
     ));
     // Back faces stay culled, so a model doesn't show its far side as well.
-    let stairs_through: Vec<_> = pictures
+    let stairs_through: Vec<_> = Surface::ALL
         .iter()
-        .map(|picture| {
+        .map(|_| {
             surface_materials.add(masked(
                 StandardMaterial {
                     base_color: Color::srgba(1.0, 1.0, 1.0, SEE_THROUGH_ALPHA),
                     alpha_mode: AlphaMode::Blend,
-                    ..unlit(picture)
+                    ..unlit()
                 },
                 MaskSide::InSight,
             ))
@@ -234,15 +229,25 @@ pub(super) fn spawn_scene(
         )),
     });
     super::rain::spawn(&mut commands, scene, &mut meshes, &mut rain_materials);
-    commands.insert_resource(SurfaceMaterials {
+    let Picture::Tile(ground) = dressing.picture(Surface::Ground) else {
+        unreachable!("the outside ground is a tile until it has textures");
+    };
+    let surfaces = SurfaceMaterials {
         solid,
         memory,
         see_through,
         stairs_through,
-        ground_picture: pictures[Surface::Ground as usize].clone(),
-        to_sepia: pictures.into_iter().enumerate().collect(),
-        sepias: BTreeMap::new(),
-    });
+        ground_picture: load_tile(&asset_server, ground),
+    };
+    super::dress::dress(
+        &surfaces,
+        &mut surface_materials,
+        dressing,
+        true,
+        &asset_server,
+        &mut mip_queue,
+    );
+    commands.insert_resource(surfaces);
 }
 
 /// Loads a tile picture, sampled pixel by pixel to keep the pixel art crisp.
