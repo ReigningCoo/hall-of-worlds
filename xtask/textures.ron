@@ -66,4 +66,20 @@
     // Door leaves, and frames, rails and ladders.
     (id: "rough_pine_door", size: 512),
     (id: "weathered_planks", size: 512),
+    // Furniture: one atlas, grey for the client to tint by each wood and
+    // stone, in `dungeon_map::furniture::atlas`'s order: grains (straight,
+    // coarse, wavy, knotty), worn table tops, stones (granite, sandstone,
+    // limestone, marble, slate), wood's end. Grains run down it (`turn`ed to);
+    // stones with the fewest joints, as a piece is one block.
+    (id: "white_oak_veneer", size: 256, grey: true, atlas: "furniture_atlas"),
+    (id: "oak_veneer_01", size: 256, grey: true, atlas: "furniture_atlas"),
+    (id: "black_walnut_veneer_01", size: 256, grey: true, turn: true, atlas: "furniture_atlas"),
+    (id: "coated_pine", size: 256, grey: true, turn: true, atlas: "furniture_atlas"),
+    (id: "wood_table_worn", size: 256, grey: true, turn: true, atlas: "furniture_atlas"),
+    (id: "granite_tile_03", size: 256, grey: true, atlas: "furniture_atlas"),
+    (id: "sandstone_cracks", size: 256, grey: true, atlas: "furniture_atlas"),
+    (id: "white_rough_plaster", size: 256, grey: true, atlas: "furniture_atlas"),
+    (id: "marble_01", size: 256, grey: true, atlas: "furniture_atlas"),
+    (id: "slate_floor", size: 256, grey: true, atlas: "furniture_atlas"),
+    (id: "end_grain", size: 256, drawn: true, atlas: "furniture_atlas"),
 ]

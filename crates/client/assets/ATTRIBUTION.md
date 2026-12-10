@@ -46,13 +46,6 @@ Not a file here, but figures in `crates/shared/src/body/measured.rs` and `measur
 - Licence: [Creative Commons Attribution 3.0](http://creativecommons.org/licenses/by/3.0/) (CC BY 3.0)
 - Changes: the solid magenta (`#ff00ff`) background was made transparent, the images converted to RGBA PNG, and the file and folder names lower-cased. Only the tiles the game uses are here; the whole set is in `spare_assets/monsters/` (never shipped).
 
-## `terrain/` (none in use): Dungeon Odyssey terrain tiles by David E. Gervais
-
-- Artist: **David E. Gervais**
-- Source: the D. Gervais tiles library, <http://pousse.rapiere.free.fr/tome/> ("DO Terrain" download)
-- Licence: [Creative Commons Attribution 3.0](http://creativecommons.org/licenses/by/3.0/) (CC BY 3.0)
-- Changes: the solid magenta (`#ff00ff`) background was made transparent, the images converted to RGBA PNG, and the file and folder names lower-cased. None are used now, so the whole set is only in `spare_assets/terrain/` (never shipped).
-
 ## `textures/`: Poly Haven textures
 
 - Textures from Poly Haven (<https://polyhaven.com>), CC0, made by: <!-- polyhaven-authors -->Amal Kumar, Charlotte Baglioni, Dario Barresi, Dimitrios Savva, Greg Zaal, Guillaume Monsergent, Jenelle van Heerden, Matterfield, Rico Cilliers, Rob Tuytel, Sơn Nguyễn, colormass and eye-candy.xyz<!-- /polyhaven-authors -->

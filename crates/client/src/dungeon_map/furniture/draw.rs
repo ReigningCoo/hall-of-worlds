@@ -25,8 +25,7 @@ struct Drawing<'a> {
     cell_low: Vec3,
     layer: Layer,
     tint: Vec3,
-    tile: usize,
-    end_tile: usize,
+    material: Material,
     /// How high the piece's level stands: its highest cell's ground.
     level: f32,
 }
@@ -42,7 +41,6 @@ pub(super) fn draw_parts(
     beyond: (Vec3, Vec3),
 ) {
     let frame = Frame::of(piece);
-    let tile = atlas::tile(piece.material);
     let drawing = Drawing {
         scene,
         cell: (x, y),
@@ -57,8 +55,7 @@ pub(super) fn draw_parts(
             Layer::Memory
         },
         tint: colour::of(piece.material),
-        tile,
-        end_tile: end_tile_of(piece.material),
+        material: piece.material,
         level: piece
             .cells()
             .map(|(cx, cy)| scene.ground(cx, cy))
@@ -82,6 +79,7 @@ pub(super) fn draw_parts(
             shade: part.shade,
             flipped: part.flipped,
             material: part.material,
+            top: part.top,
         };
         if lean != Vec3::ZERO {
             // Whole, by the piece's cell nearest its middle.
@@ -116,13 +114,15 @@ struct WorldPart {
     flipped: bool,
     /// Its own material, if not the piece's.
     material: Option<Material>,
+    /// A table's top, drawn worn.
+    top: bool,
 }
 
 /// The picture a material's ends show: a wood's growth rings, a stone's own.
 fn end_tile_of(material: Material) -> usize {
     match material {
         Material::Wood(_) => atlas::END_GRAIN,
-        Material::Stone(_) => atlas::tile(material),
+        Material::Stone(_) => atlas::tile(material, false),
     }
 }
 
@@ -185,10 +185,8 @@ impl Drawing<'_> {
             normal
         };
         // Grain runs down the picture; across it, a wood's end shows.
-        let (side_tile, end_tile) = match part.material {
-            Some(material) => (atlas::tile(material), end_tile_of(material)),
-            None => (self.tile, self.end_tile),
-        };
+        let material = part.material.unwrap_or(self.material);
+        let (side_tile, end_tile) = (atlas::tile(material, part.top), end_tile_of(material));
         let (tile, u_axis, v_axis) = if part.grain == p {
             (side_tile, q, p)
         } else if part.grain == q {
