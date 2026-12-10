@@ -8,6 +8,7 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 
+use super::anchor::Anchored;
 use super::{ScrollArea, furthest};
 use crate::widgets::UiId;
 
@@ -61,22 +62,26 @@ pub(in crate::widgets) fn bring_back_places(
 }
 
 /// After layout: when an area's room to scroll changes, it goes back to its
-/// share of the new room; otherwise wherever it was moved to (by hand or by
-/// `AutoScroll`) becomes its share. Areas with keys are remembered.
+/// share of the new room; otherwise wherever it was moved to (by hand, by
+/// `AutoScroll` or to keep an anchor) becomes its share. Areas with keys are
+/// remembered.
 #[allow(clippy::type_complexity)]
 pub(in crate::widgets) fn keep_places(
+    mut commands: Commands,
     mut memory: ResMut<ScrollMemory>,
     mut areas: Query<
         (
+            Entity,
             &ComputedNode,
             &mut ScrollShare,
             &mut ScrollPosition,
             Option<&UiId>,
+            Has<Anchored>,
         ),
         With<ScrollArea>,
     >,
 ) {
-    for (node, mut share, mut position, key) in &mut areas {
+    for (area, node, mut share, mut position, key, anchored) in &mut areas {
         // Not laid out, or hidden (a Settings page under another tab): keep the
         // share, and put it back once it shows.
         if node.size == Vec2::ZERO {
@@ -87,7 +92,12 @@ pub(in crate::widgets) fn keep_places(
         }
         let most = furthest(node);
         let wanted = place_of(share.share, most);
-        if share.furthest != Some(most) {
+        if anchored {
+            // Kept where an anchor wanted it, whatever its room did.
+            commands.entity(area).remove::<Anchored>();
+            share.furthest = Some(most);
+            share.share = share_of(position.y, most, share.share);
+        } else if share.furthest != Some(most) {
             share.furthest = Some(most);
             position.y = wanted;
         } else if (position.y - wanted).abs() > SAME_PLACE {

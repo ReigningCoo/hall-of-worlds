@@ -123,6 +123,29 @@ pub(super) static HTML_SAMPLE: Template = html!(
     <p>than fits,</p>
     <p>so it scrolls.</p>
   </scroll>
+  <h2>Accordion</h2>
+  <scroll id="accordion" max-height="160">
+    <details id="weapons" name="top" open>
+      <summary><span gutter>1</span>Weapons</summary>
+      <details id="blades" name="weapons" open>
+        <summary><span gutter>2</span>Blades</summary>
+        <details name="blades"><summary><span gutter>3</span>Knives</summary></details>
+        <details name="blades"><summary><span gutter>3</span>Swords</summary></details>
+        <details name="blades"><summary><span gutter>3</span>Daggers</summary></details>
+        <details name="blades"><summary><span gutter>3</span>Axes</summary></details>
+      </details>
+      <details id="blunt" name="weapons">
+        <summary><span gutter>2</span>Blunt</summary>
+        <details><summary><span gutter>3</span>Clubs</summary></details>
+        <details><summary><span gutter>3</span>Maces</summary></details>
+      </details>
+    </details>
+    <details id="crafts" name="top">
+      <summary><span gutter>1</span>Crafts</summary>
+      <p>Only one row a level is open at once.</p>
+    </details>
+    <details><summary><span gutter>1</span>Nothing inside: no chevron</summary></details>
+  </scroll>
   <panel title="A panel">
     <p>A panel that stays where it is written.</p>
   </panel>

@@ -98,3 +98,19 @@ fn errors_keep_their_place() {
     let error = checked("<div>\n  <p margin=\"3\"/>\n</div>").unwrap_err();
     assert_eq!((error.at.line, error.at.column), (2, 6));
 }
+
+#[test]
+fn a_details_starts_with_its_one_summary() {
+    assert!(checked("<details><summary>A</summary><p>In it</p></details>").is_ok());
+    assert!(error("<details><p>In it</p></details>").contains("summary"));
+    let twice = "<details><summary>A</summary><summary>B</summary></details>";
+    assert!(error(twice).contains("summary"));
+    assert!(error("<div><summary>A</summary></div>").contains("details"));
+}
+
+#[test]
+fn only_what_is_in_a_summary_goes_in_its_gutter() {
+    let fine = "<details><summary><span gutter>1</span>A</summary></details>";
+    assert!(checked(fine).is_ok());
+    assert!(error("<div><span gutter>1</span></div>").contains("gutter"));
+}

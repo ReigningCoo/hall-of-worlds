@@ -2,6 +2,7 @@
 //! writing, colours and spacing. Markup never says how anything looks, so
 //! changing this changes every screen.
 
+mod accordion;
 mod ink;
 mod marks;
 mod over_view;
@@ -192,14 +193,11 @@ impl Theme {
         theme.set(Tag::H2, "", sized(TextSize::Large));
         theme.set(Tag::Small, "", sized(TextSize::Small));
         // Small buttons in a row, touching.
-        theme.set(
-            Tag::Small,
-            "joined",
-            Look {
-                text: Some(TextSize::Small),
-                ..default()
-            },
-        );
+        let joined = Look {
+            text: Some(TextSize::Small),
+            ..default()
+        };
+        theme.set(Tag::Small, "joined", joined);
         let rule = Look {
             background: Some(INK.with_alpha(0.5)),
             ..default()
@@ -219,6 +217,7 @@ impl Theme {
         theme.set(Tag::Footer, "", footer);
         over_view::add(&mut theme);
         marks::add(&mut theme);
+        accordion::add(&mut theme);
         ink::add(&mut theme);
         // The frame round a grid: its rows stacked, its controls close.
         theme.set(Tag::Container, "", stacked);

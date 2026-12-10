@@ -15,6 +15,7 @@ use super::theme::Theme;
 use crate::widgets::{UiId, item_text};
 
 mod container;
+mod details;
 mod progress;
 mod surfaces;
 pub(super) use surfaces::place_of;
@@ -33,6 +34,8 @@ pub(super) struct Inside {
     pub footer: bool,
     /// Which of several documents alike it is in: its ids get `#<id>`.
     pub which: Option<shared::id::Id>,
+    /// How far in a `summary` here goes: further in each `details`.
+    pub indent: f32,
 }
 
 impl Inside {
@@ -122,6 +125,7 @@ impl Builder<'_, '_, '_> {
             }
             Tag::Panel => self.fixed_panel(entity, element, within),
             Tag::Container => self.container(entity, element, within),
+            Tag::Details => self.details(entity, element, within),
             tag if tag.is_control() => self.control(entity, element, within),
             _ => self.nodes(entity, &element.children, within),
         }
@@ -237,6 +241,7 @@ pub(super) fn build_document(
         document: root,
         footer: false,
         which: which.map(|DocumentOf(which)| *which),
+        indent: 0.0,
     };
     builder.nodes(root, &nodes, inside);
 }

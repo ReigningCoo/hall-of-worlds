@@ -149,7 +149,9 @@ pub(super) fn is_global(name: &str) -> bool {
 
 /// Whether `tag` takes an attribute of this name.
 pub(super) fn is_known(tag: Tag, name: &str) -> bool {
-    is_global(name) || tag.own_attrs().contains(&name)
+    // (`gutter` goes on anything, but only straight inside a `summary`:
+    // `check` sees to that.)
+    is_global(name) || tag.own_attrs().contains(&name) || name == "gutter"
 }
 
 #[cfg(test)]

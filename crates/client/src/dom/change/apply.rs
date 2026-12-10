@@ -10,6 +10,7 @@ use super::options::{set_option_pictures, set_options, set_options_greyed};
 use super::rows::{are_rows, copy_rows};
 use super::{Change, DomChange};
 use crate::dom::build::{Builder, Inside, has_items};
+use crate::dom::details::Indent;
 use crate::dom::later::BuildLater;
 use crate::dom::parts::{
     Bar, Control, ControlOf, DocumentOf, Element, SurfaceOf, TemplateBody, TextStyle, Words,
@@ -178,6 +179,7 @@ fn copy(world: &mut World, into: Entity, template: &str, index: usize) -> Result
         document: document_of(world, into),
         footer: false,
         which: which_of(world, document_of(world, into)),
+        indent: indent_of(world, into),
     };
     if are_rows(&nodes) {
         return copy_rows(world, into, &nodes, inside);
@@ -199,6 +201,18 @@ fn document_of(world: &World, entity: Entity) -> Entity {
             None => return at,
         }
     }
+}
+
+/// How far in a summary at `entity` goes: as its nearest `details`' rows.
+fn indent_of(world: &World, entity: Entity) -> f32 {
+    let mut at = Some(entity);
+    while let Some(here) = at {
+        if let Some(Indent(indent)) = world.get::<Indent>(here) {
+            return *indent;
+        }
+        at = world.get::<ChildOf>(here).map(ChildOf::parent);
+    }
+    0.0
 }
 
 /// Which of several documents alike this root is, if it is one.

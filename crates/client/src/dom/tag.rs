@@ -62,6 +62,10 @@ pub enum Tag {
     Popup,
     /// What is in it scrolls when it is too tall.
     Scroll,
+    /// An accordion row: its `summary`, then what shows only while `open`.
+    Details,
+    /// A `details`' header row: pressed to open or close it.
+    Summary,
     /// One thing shown, by its `type` and `for`: an item (`objects`).
     Object,
     /// A grid of things, and a place holding one. Their owner draws what is
@@ -83,7 +87,7 @@ pub(super) enum Holds {
     Anything,
 }
 
-const ALL: [(&str, Tag); 37] = [
+const ALL: [(&str, Tag); 39] = [
     ("div", Tag::Div),
     ("span", Tag::Span),
     ("table", Tag::Table),
@@ -118,6 +122,8 @@ const ALL: [(&str, Tag); 37] = [
     ("header", Tag::Header),
     ("popup", Tag::Popup),
     ("scroll", Tag::Scroll),
+    ("details", Tag::Details),
+    ("summary", Tag::Summary),
     ("object", Tag::Object),
     ("object-grid", Tag::ObjectGrid),
     ("object-slot", Tag::ObjectSlot),
@@ -168,6 +174,7 @@ impl Tag {
             Self::Option => &CHOOSERS,
             Self::Footer => &[Self::Dialog, Self::Container],
             Self::Header => &[Self::Container],
+            Self::Summary => &[Self::Details],
             _ => &[],
         }
     }
@@ -246,6 +253,7 @@ impl Tag {
             Self::Dialog => &["modal", "depth", "closable"],
             Self::Popup => &["hover", "depth"],
             Self::Scroll => &["max-height", "auto", "scrollbars"],
+            Self::Details => &["open", "name", "indent"],
             Self::Object => &["type", "for"],
             Self::ObjectGrid => &[
                 "type", "for", "columns", "rows", "grows", "places", "stacks", "compact",

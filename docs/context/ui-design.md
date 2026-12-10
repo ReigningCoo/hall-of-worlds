@@ -74,7 +74,8 @@ Pick by how much it should interrupt: Snackbar least, Dialog most.
 | Full-screen layer | have | `dialog modal`: 90% of the window, 75% for one above it (`depth`). |
 | Tabs | have | `tab-bar` of `option`s. Folder-style, for switching between views of one thing (Settings, the Character panel). The line under the row runs straight under every unchosen tab, at the same height as its own bottom edge; the chosen tab is open below. |
 | Menu | later | Right-click item menu: use, split, drop. |
-| Card, Accordion, AppBar, Drawer, Breadcrumbs, Pagination, Stepper, BottomNavigation, Link, ImageList | no | |
+| Accordion | have | `details` with its `summary`, as HTML's. A row across the whole width, raised like a button, with what it holds under it while open; a chevron at the far right (none when there is nothing to open), down when open. Each level goes 16 further in from the left; a `gutter` column at the far left, before the indent, for something every row has (a value box). A press anywhere on the row opens or closes it at once; `name` lets only one of its siblings be open. In a scroll area, open rows stick at the top under their parents while what they hold scrolls, and a press keeps the row under the pointer. Show Widgets has one. |
+| Card, AppBar, Drawer, Breadcrumbs, Pagination, Stepper, BottomNavigation, Link, ImageList | no | |
 
 ## Items, slots and containers
 
