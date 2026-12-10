@@ -81,7 +81,7 @@ pub use outlined::spawn_outlined_text;
 pub use progress::{Progress, spawn_progress_bar};
 pub use queued_stripe::queued_stripe;
 pub use scale::{INTERFACE_PERCENTS, TouchOnly};
-pub use scroll::{spawn_filling_scroll_area, spawn_wide_scroll_area};
+pub use scroll::{ScrollAnchor, Sticky, spawn_filling_scroll_area, spawn_wide_scroll_area};
 pub use set_edge::set_edge;
 pub use side_below::SideBelow;
 pub use skill_ring::{SkillRing, skill_ring};
@@ -94,11 +94,11 @@ pub use tabs::{ChooseTab, TabChosen, set_tabs, spawn_tabs, spawn_toggle_row};
 pub use text_box::{
     SoftKeyPressed, TextBox, TextEdited, TextFocus, field_label, spawn_text_box, text_area_height,
 };
+use theme::SHADED_EDGE;
 pub use theme::{
-    ALLOWED, GRID_COLOUR, GRID_LINE, INK, ITEM_EDGE, PARCHMENT, REFUSED, ROW_TINT, TextSize,
-    WARNING_TEXT,
+    ALLOWED, GRID_COLOUR, GRID_LINE, INK, ITEM_EDGE, PARCHMENT, RAISED_BACKGROUND, REFUSED,
+    ROW_TINT, TextSize, WARNING_TEXT,
 };
-use theme::{RAISED_BACKGROUND, SHADED_EDGE};
 pub use tool_edge::ToolEdge;
 #[cfg(any(test, feature = "debug-api"))]
 pub use ui_id::duplicate_ids;
@@ -136,7 +136,7 @@ const TITLE_LIFT: f32 = 2.0;
 const TOOLTIP_FONT: TextSize = TextSize::Medium;
 const CLOSE_FONT: TextSize = TextSize::Large;
 const TOOLTIP_EDGE: f32 = 1.0;
-const BUTTON_BORDER: f32 = 2.0;
+pub const BUTTON_BORDER: f32 = 2.0;
 const CHECK_PIXELS: f32 = 18.0;
 const STROKE_THICKNESS: f32 = 2.0;
 const CHECK_GAP: f32 = 8.0;
@@ -251,7 +251,6 @@ impl Plugin for WidgetsPlugin {
                     feedback::show_button_tooltips,
                     progress::show_progress,
                     moveable::place_panels,
-                    scroll::show_scroll_bars,
                     auto_scroll::auto_scroll,
                     slider::hold_sliders,
                     slider::place_marks,
@@ -270,25 +269,20 @@ impl Plugin for WidgetsPlugin {
                     (colour_picker::press_swatches, colour_picker::show_swatches).chain(),
                 ),
             )
-            .init_resource::<scroll::ScrollMemory>()
             .add_systems(
                 PostUpdate,
                 (
                     feedback::show_button_looks,
                     feedback::show_edges,
                     key_box::show_key_boxes,
-                    scroll::bring_back_places,
                 )
                     .before(bevy::ui::UiSystems::Layout),
-            )
-            .add_systems(
-                PostUpdate,
-                scroll::keep_places.after(bevy::ui::UiSystems::Layout),
             )
             .add_systems(Last, ui_id::warn_of_duplicates);
         item_text::add(app);
         text_scale::add(app);
         stock::add(app);
+        scroll::add(app);
         hold_button::add(app);
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
         debug_api::add(app);

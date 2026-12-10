@@ -10,7 +10,7 @@ pub const PARCHMENT: [u8; 3] = [240, 225, 190];
 /// Writing and lines on parchment.
 pub const INK: Color = Color::srgb(0.25, 0.17, 0.1);
 
-pub(super) const RAISED_BACKGROUND: Color = Color::srgb(0.75, 0.65, 0.48);
+pub const RAISED_BACKGROUND: Color = Color::srgb(0.75, 0.65, 0.48);
 pub(super) const LIT_EDGE: Color = Color::srgb(0.95, 0.87, 0.7);
 pub(super) const SHADED_EDGE: Color = Color::srgb(0.42, 0.32, 0.2);
 pub(super) const SELECTED_TEXT: Color = LIT_EDGE;

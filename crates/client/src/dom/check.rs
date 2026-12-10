@@ -105,6 +105,14 @@ impl Checker {
         if (tag.needs_id() || moves) && own_id.is_none() {
             return Err(error(format!("`<{name}>` needs an `id`")));
         }
+        if attrs.has("gutter") && inside.parent != Some(Tag::Summary) {
+            let what = "`gutter` is for what is straight inside a `<summary>`";
+            return Err(error(what.into()));
+        }
+        if tag == Tag::Details && !summary_first(&raw.children) {
+            let what = "a `<details>` starts with its one `<summary>`";
+            return Err(error(what.into()));
+        }
         if tag == Tag::Input && !attrs.has("type") {
             return Err(error("`<input>` needs a `type`".into()));
         }
@@ -176,6 +184,14 @@ impl Checker {
             None => Ok(()),
         }
     }
+}
+
+/// Whether a `details`' first child is its `summary`, the only one.
+fn summary_first(children: &[RawNode]) -> bool {
+    let is_summary =
+        |node: &RawNode| matches!(node, RawNode::Element(raw) if raw.name == "summary");
+    children.first().is_some_and(is_summary)
+        && children.iter().filter(|n| is_summary(n)).count() == 1
 }
 
 /// An `id` or a form's name: written plainly, with nothing an id is split by.

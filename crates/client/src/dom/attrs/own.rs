@@ -20,7 +20,7 @@ pub(super) enum Kind {
     OneOf(&'static [&'static str]),
 }
 
-pub(super) const OWN: [(&str, Kind); 45] = [
+pub(super) const OWN: [(&str, Kind); 49] = [
     ("for", Kind::Text),
     ("src", Kind::Text),
     ("alt", Kind::Text),
@@ -76,6 +76,14 @@ pub(super) const OWN: [(&str, Kind); 45] = [
     // Which items and kinds written in the words in it are missing for this
     // viewer, counted from 0 in the order written: their frames are red.
     ("missing", Kind::Text),
+    // An accordion: open, which siblings close it (those of the same
+    // `name`), and how far in its rows go a level, in pixels.
+    ("open", Kind::Flag),
+    ("name", Kind::Text),
+    ("indent", Kind::Number),
+    // Anything straight inside a `summary`: kept in a column at its far
+    // left, before the indent.
+    ("gutter", Kind::Flag),
 ];
 
 /// The name as the table has it (so it can be kept without copying), and

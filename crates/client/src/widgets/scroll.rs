@@ -5,11 +5,15 @@ use bevy::input::mouse::{AccumulatedMouseScroll, MouseScrollUnit};
 use bevy::prelude::*;
 use bevy::ui::UiGlobalTransform;
 
+mod anchor;
 mod keep;
+mod sticky;
 
-pub(super) use keep::{ScrollMemory, bring_back_places, keep_places};
+pub use anchor::ScrollAnchor;
+pub use sticky::Sticky;
 
-use keep::ScrollShare;
+use keep::{ScrollMemory, ScrollShare};
+use sticky::LaidOutAt;
 
 use super::AutoScroll;
 use super::{GRID_LINE, INK};
@@ -24,7 +28,7 @@ const PIXELS_PER_NOTCH: f32 = 48.0;
 /// What scrolls: its contents go in this. It keeps its place as a share of how far
 /// it can go (`keep`).
 #[derive(Component)]
-#[require(ScrollShare, Solid)]
+#[require(ScrollShare, LaidOutAt, Solid)]
 pub(super) struct ScrollArea;
 
 /// The bar beside an area.
@@ -105,6 +109,25 @@ fn spawn_area(parent: &mut ChildSpawnerCommands, row: Node, max_height: Val, fil
     area
 }
 
+/// Keeping areas' places and bars, and what sticks in them.
+pub(super) fn add(app: &mut App) {
+    app.init_resource::<ScrollMemory>()
+        .add_systems(Update, show_scroll_bars)
+        .add_systems(
+            PostUpdate,
+            (keep::bring_back_places, sticky::stick)
+                .chain()
+                .after(crate::dom::BuildDocuments)
+                .before(bevy::ui::UiSystems::Layout),
+        )
+        .add_systems(
+            PostUpdate,
+            (anchor::keep_anchors, keep::keep_places)
+                .chain()
+                .after(bevy::ui::UiSystems::Layout),
+        );
+}
+
 /// How far an area's contents can go: their height beyond its own.
 pub(super) fn furthest(node: &ComputedNode) -> f32 {
     (node.content_size.y - node.size.y).max(0.0) * node.inverse_scale_factor
@@ -183,7 +206,7 @@ pub(super) fn scroll_areas(
 /// Bars only show when there is something to scroll. (An area with less in it than
 /// before comes back in `keep_places`.)
 #[allow(clippy::type_complexity)]
-pub(super) fn show_scroll_bars(
+fn show_scroll_bars(
     areas: Query<(&ComputedNode, &ScrollPosition), With<ScrollArea>>,
     always: Query<(), With<AlwaysBars>>,
     preferences: Option<Res<Preferences>>,

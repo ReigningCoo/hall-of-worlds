@@ -11,6 +11,7 @@ mod controls;
 mod dark;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
+mod details;
 mod error;
 mod help_mark;
 mod hold;
@@ -108,6 +109,7 @@ impl Plugin for DomPlugin {
         hold::add(app);
         popup::add(app);
         controls::add(app);
+        details::add(app);
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
         debug_api::add(app);
         app
