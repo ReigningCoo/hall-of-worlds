@@ -61,6 +61,7 @@ fn state(
                 "phase": format!("{:?}", client.phase),
                 "world": client.world.map(|id| id.0),
                 "world_position": client.character.world_position,
+                "waiting": client.waiting_len(),
                 "visit": client.visit.as_ref().map(|visit| json!({
                     "site": visit.site_id(),
                     "level": visit.index(),

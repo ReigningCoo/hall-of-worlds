@@ -60,6 +60,9 @@ sysinfo = { version = "0.39", default-features = false, features = ["system"], o
 bevy = { workspace = true, features = ["std", "bevy_log", "multi_threaded"] }
 # Only with the `debug-api` feature.
 bevy_remote = { workspace = true, optional = true }
+# The server's thread above normal priority, ahead of builds and the client
+# when the CPU is busy (MIT; its dependencies are already brought in).
+thread-priority = "3.1"
 
 [features]
 default = ["listen"]

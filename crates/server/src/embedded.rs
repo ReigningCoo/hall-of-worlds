@@ -37,6 +37,8 @@ pub fn start_embedded(
     let thread = thread::Builder::new()
         .name("server".into())
         .spawn(move || {
+            // Ahead of the client's own threads when the CPU is busy.
+            crate::priority::raise_this_thread();
             // Single player: its player is the Owner (with every tool), others
             // who join are players, and it has nothing to do once the game has
             // gone.
