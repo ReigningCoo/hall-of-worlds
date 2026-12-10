@@ -85,6 +85,8 @@ pub struct Footing {
     pub road: Option<RoadKind>,
     pub wet: bool,
     pub terrain: Option<Terrain>,
+    /// Mud (`Cell::Mud`): a wade, half again as dear.
+    pub mud: bool,
 }
 
 impl Footing {
@@ -117,7 +119,12 @@ impl WorldGround {
         let land = self.elevation(to.0, to.1, conditions).is_some();
         let wet = !land || on_river;
         let terrain = (land && !wet && road.is_none()).then(|| self.land_terrain(to.0, to.1));
-        Footing { road, wet, terrain }
+        Footing {
+            road,
+            wet,
+            terrain,
+            mud: false,
+        }
     }
 
     /// A world map point's terrain: its biome's on land, none in open water.

@@ -207,11 +207,12 @@ fn lasting_or_ending(part: Part, harms: bool) -> Acts {
     }
 }
 
-/// The cells `count` ices freeze round `(x, y)`: water and shallows within
+/// The cells `count` ices freeze round `(x, y)`: water (murky too) and
+/// shallows, never mud, within
 /// `count` cells (a square), the middle too.
 pub fn frozen_cells(level: &Level, (x, y): (i64, i64), count: u32) -> Vec<(i64, i64)> {
     round(level, (x, y), count, |cell| {
-        matches!(cell, Cell::Water | Cell::Shallows)
+        cell.is_deep_water() || cell == Cell::Shallows
     })
 }
 

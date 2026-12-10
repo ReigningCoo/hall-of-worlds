@@ -1,18 +1,20 @@
 // Liquids drawn from their looks (`dungeon_map::liquid::LiquidLook`), with no
-// picture: water as rippling noise carried along the flow, lava as plates of
-// crust over glowing seams. Everything is worked out from where the surface
+// picture: water as rippling noise carried along the flow (murky water with
+// specks floating in it), lava as plates of crust over glowing seams, mud as
+// a thick, slow ooze with wet glossy patches and the odd bubble. Everything is worked out from where the surface
 // is in the world, in cells, so neighbouring cells join without seams.
 // Imported by sight_mask.wesl, which cuts liquids by the sight mask and the
 // wedge like every other surface. See docs/context/client/dungeon_map.md.
 
 // A look's numbers, as `LiquidLook::uniforms` packs them.
 struct Look {
-    // Kind (1 water, 2 lava), flow (a share of water's speed), features a
-    // cell, glints.
+    // Kind (1 water, 2 lava, 3 mud), flow (a share of water's speed),
+    // features a cell, glints.
     shape: vec4<f32>,
     // Its own colour (linear) and how much of it shines whatever the light.
     colour: vec4<f32>,
-    // Its second colour (linear) and how much of it is crust.
+    // Its second colour (linear) and its detail: lava's crust, water's
+    // floating specks, mud's glossy patches.
     deep: vec4<f32>,
 }
 
@@ -26,6 +28,16 @@ struct LiquidTexel {
 }
 
 const WATER: f32 = 1.0;
+const LAVA: f32 = 2.0;
+
+// Specks in murky water: this many a feature each way, this big.
+const SPECK_GRID: f32 = 5.0;
+const SPECK_SIZE: f32 = 0.09;
+// Mud's bubbles: one place a cell may have one, each rising for a while
+// then gone, every `BUBBLE_PERIOD` seconds or so.
+const BUBBLE_PERIOD: f32 = 9.0;
+const BUBBLE_RISE: f32 = 0.18;
+const BUBBLE_SIZE: f32 = 0.16;
 
 // Water's ripples are carried along by two copies of the noise, each sliding
 // for `RIPPLE_PERIOD` seconds and faded out as it starts again, half a period
@@ -114,8 +126,76 @@ fn water(at: vec2<f32>, flow: vec2<f32>, seconds: f32, look: Look, up: vec3<f32>
     let tilt = surface.yz * RIPPLE_SLOPE;
     let normal = normalize(up - vec3<f32>(tilt.x, 0.0, tilt.y));
     let height = smoothstep(0.0, 1.0, clamp(surface.x * 0.7 + 0.5, 0.0, 1.0));
-    let colour = mix(look.deep.rgb, look.colour.rgb, height);
+    var colour = mix(look.deep.rgb, look.colour.rgb, height);
+    if look.deep.a > 0.0 {
+        // Specks carried with the ripples' first layer, the same two copies.
+        let a_specks = specks(place - along * phase_a, look.deep.a);
+        let b_specks = specks(place + vec2<f32>(0.37, 0.71) - along * phase_b, look.deep.a);
+        let speck = mix(b_specks, a_specks, weight);
+        colour = mix(colour, look.colour.rgb * vec3<f32>(1.5, 1.4, 1.1), speck);
+    }
     return LiquidTexel(colour, normal, look.shape.w * smoothstep(0.55, 0.95, height), 0.0);
+}
+
+// How much of a speck is at `at` (in features): one at most in each of the
+// grid's cells, `amount` of them there.
+fn specks(at: vec2<f32>, amount: f32) -> f32 {
+    let place = at * SPECK_GRID;
+    let cell = floor(place);
+    if hash(cell + vec2<f32>(7.0, 3.0)) > amount {
+        return 0.0;
+    }
+    let point = cell + 0.2 + hash2(cell) * 0.6;
+    let size = SPECK_SIZE * (0.5 + hash(cell + vec2<f32>(1.0, 9.0)));
+    return (1.0 - smoothstep(size * 0.5, size, length(place - point))) * 0.8;
+}
+
+// Mud at `at` (in cells), oozing with water's `flow` at its look's share,
+// after `seconds`: broad lumps of its two colours, glossy where wet (its
+// detail the share of it), slow bubbles swelling and gone.
+fn mud(at: vec2<f32>, flow: vec2<f32>, seconds: f32, look: Look, up: vec3<f32>) -> LiquidTexel {
+    let scale = look.shape.z;
+    let place = at * scale;
+    let ooze = flow * look.shape.y * RIPPLE_PERIOD * scale;
+    let phase_a = fract(seconds / RIPPLE_PERIOD);
+    let phase_b = fract(seconds / RIPPLE_PERIOD + 0.5);
+    let weight = 1.0 - abs(2.0 * phase_a - 1.0);
+    let a = ripple_slope(place, ooze, ooze * 0.7, phase_a);
+    let b = ripple_slope(place + vec2<f32>(0.37, 0.71), ooze, ooze * 0.7, phase_b);
+    let surface = mix(b, a, weight);
+    let lumps = clamp(surface.x * 0.6 + 0.5, 0.0, 1.0);
+    // Wet where the lumps lie low.
+    let wet = smoothstep(1.0 - look.deep.a - 0.08, 1.0 - look.deep.a + 0.08, 1.0 - lumps);
+    var colour = mix(look.colour.rgb, look.deep.rgb, lumps * 0.7 + wet * 0.3);
+    var tilt = surface.yz * RIPPLE_SLOPE * 0.35;
+    let bubble = bubbles(at, seconds);
+    tilt += bubble.yz;
+    colour = mix(colour, look.deep.rgb * 0.8, bubble.x * 0.4);
+    let normal = normalize(up - vec3<f32>(tilt.x, 0.0, tilt.y));
+    let glint = look.shape.w * max(wet, bubble.x);
+    return LiquidTexel(colour, normal, glint, 0.0);
+}
+
+// A bubble at `at` (in cells) after `seconds`: how much of one is there and
+// its dome's slope east and south. A cell's bubble swells for a while once
+// in a while, in its own time, then is gone.
+fn bubbles(at: vec2<f32>, seconds: f32) -> vec3<f32> {
+    let cell = floor(at);
+    let period = BUBBLE_PERIOD * (0.7 + 0.9 * hash(cell + vec2<f32>(5.0, 2.0)));
+    let life = fract(seconds / period + hash(cell + vec2<f32>(11.0, 4.0)));
+    if life > BUBBLE_RISE {
+        return vec3<f32>(0.0);
+    }
+    let size = BUBBLE_SIZE * sin(life / BUBBLE_RISE * 3.14159);
+    let middle = cell + 0.25 + hash2(cell + vec2<f32>(3.0, 8.0)) * 0.5;
+    let offset = at - middle;
+    let distance = length(offset);
+    if distance >= size || size <= 0.0 {
+        return vec3<f32>(0.0);
+    }
+    let rise = sqrt(1.0 - (distance / size) * (distance / size));
+    let slope = -offset / (size * max(rise, 0.2)) * 0.6;
+    return vec3<f32>(rise, slope);
 }
 
 // The nearest and second nearest of the scattered points round `at`, and the
@@ -197,10 +277,13 @@ fn liquid_texel(at: vec2<f32>, flow: vec2<f32>, seconds: f32, look: Look, up: ve
     if plain {
         let colour = mix(look.deep.rgb, look.colour.rgb, 0.5);
         var glow = 0.0;
-        if look.shape.x > WATER + 0.5 {
+        if abs(look.shape.x - LAVA) < 0.5 {
             glow = (1.0 - look.deep.a) * look.colour.a;
         }
         return LiquidTexel(colour, up, 0.0, glow);
+    }
+    if look.shape.x > LAVA + 0.5 {
+        return mud(at, flow, seconds, look, up);
     }
     if look.shape.x > WATER + 0.5 {
         return lava(at, flow, seconds, look);

@@ -13,7 +13,12 @@ use super::sight_lines::SurfaceMaterial;
 use crate::common::Preferences;
 
 /// The surfaces that move.
-const MOVING: [Surface; 2] = [Surface::Water, Surface::Lava];
+const MOVING: [Surface; 4] = [
+    Surface::Water,
+    Surface::Lava,
+    Surface::MurkyWater,
+    Surface::Mud,
+];
 
 /// Starts or stops the lit liquids moving.
 pub(super) fn run_flow(

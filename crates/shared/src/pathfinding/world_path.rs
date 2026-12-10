@@ -114,6 +114,7 @@ pub fn find_world_path(
                 road,
                 wet,
                 terrain: (road.is_none() && !wet).then(|| terrain(next)),
+                mud: false,
             };
             let next_cost = cost + world_step_cost(at, next, (here, there), footing, gait);
             if next_cost >= best[index(next)] {

@@ -17,6 +17,7 @@ fn roads_and_water_beat_terrain() {
             road,
             wet,
             terrain: Some(Terrain::Desert),
+            mud: false,
         }
         .slowed_by()
     };

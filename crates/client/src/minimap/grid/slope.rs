@@ -74,10 +74,7 @@ impl Shading<'_> {
 
 /// Grounds whose colour is never shaded: still water and what isn't ground.
 fn stays_flat(cell: Cell) -> bool {
-    matches!(
-        cell,
-        Cell::Water | Cell::Shallows | Cell::Ice | Cell::Lava | Cell::Hole
-    )
+    matches!(cell, Cell::Ice | Cell::Lava | Cell::Hole) || cell.is_wet()
 }
 
 #[cfg(test)]

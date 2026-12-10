@@ -3,7 +3,7 @@
 //! by the mover's gait. The one rule players' moves, mobs' moves and routes on
 //! levels are priced by, on both sides.
 
-use super::{Gait, SLOPE_COST, STRAIGHT_COST, Terrain, footing_on};
+use super::{Gait, SLOPE_COST, STRAIGHT_COST, Terrain, footing_on, wading::wade_cost};
 use crate::dungeon::Level;
 use crate::relief::{Relief, UNITS_PER_16TH};
 use crate::spot::{CELL_SPAN, Spot};
@@ -86,7 +86,7 @@ impl LevelWay<'_> {
         let cost = cost * self.level.move_cost_per_mille(x, y) / 1000;
         let footing = footing_on(self.level, at.cell(), self.terrain);
         match (footing.wades(), footing.slowed_by()) {
-            (true, _) => self.gait.swim(cost),
+            (true, _) => wade_cost(footing, self.gait, cost),
             (false, Some(terrain)) => self.gait.cross(terrain, cost),
             (false, None) => cost,
         }

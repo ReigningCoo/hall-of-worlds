@@ -38,7 +38,7 @@ impl Ground {
             Cell::Grass | Cell::Garden | Cell::Field | Cell::FieldGate | Cell::HerbBed => {
                 Self::Soft
             }
-            Cell::Water | Cell::Shallows => Self::Wet,
+            cell if cell.is_wet() => Self::Wet,
             _ if cell.is_road() => Self::Road,
             Cell::Floor | Cell::Door | Cell::Hole if rough => Self::Rough,
             _ => Self::Bare,

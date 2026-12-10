@@ -81,6 +81,14 @@ pub enum Cell {
     /// Water frozen by a spell (magic plan PR 11), for a while: walkable,
     /// drawn as ice. Only the server sets it, and puts back what was there.
     Ice,
+    /// Deep water too murky to see the bed of: acts as `Water` everywhere
+    /// (`is_deep_water`). For marshes and underground later; no generator
+    /// places it yet.
+    MurkyWater,
+    /// Wet mud: walkable and wet like `Shallows` (`is_wadeable`), but a step
+    /// onto it costs half again a wade (`movement::level_step_cost`). No
+    /// generator places it yet.
+    Mud,
 }
 
 impl Cell {
@@ -98,9 +106,9 @@ impl Cell {
                 | Self::CoveredGround
                 | Self::WorldGate
                 | Self::Grass
-                | Self::Shallows
                 | Self::Ice
-        ) || self.is_road()
+        ) || self.is_wadeable()
+            || self.is_road()
     }
 
     /// Whether it is a road's surface.
@@ -129,13 +137,29 @@ impl Cell {
                 | Self::HerbBed
                 | Self::Grass
                 | Self::Tree
-                | Self::Shallows
-        ) || self.is_road()
+        ) || self.is_wadeable()
+            || self.is_road()
+    }
+
+    /// Whether it is deep water: swum by good swimmers, jumped by everyone
+    /// else (`Water`, `MurkyWater`).
+    pub fn is_deep_water(self) -> bool {
+        matches!(self, Self::Water | Self::MurkyWater)
+    }
+
+    /// Whether it is walked through wet, a wade (`Shallows`, `Mud`).
+    pub fn is_wadeable(self) -> bool {
+        matches!(self, Self::Shallows | Self::Mud)
+    }
+
+    /// Whether a step onto it is waded or swum: deep water or a wade.
+    pub fn is_wet(self) -> bool {
+        self.is_deep_water() || self.is_wadeable()
     }
 
     /// Whether it is a liquid: not walkable, but one cell of it can be jumped.
     pub fn is_liquid(self) -> bool {
-        matches!(self, Self::Water | Self::Lava)
+        self.is_deep_water() || self == Self::Lava
     }
 
     /// Whether one cell of it can be jumped over: liquid, a hole or a fence.
@@ -146,15 +170,10 @@ impl Cell {
     /// Whether sight and light pass through it.
     pub fn is_open(self) -> bool {
         self.is_walkable()
+            || self.is_liquid()
             || matches!(
                 self,
-                Self::Water
-                    | Self::Lava
-                    | Self::Window
-                    | Self::Hole
-                    | Self::Fence
-                    | Self::Tree
-                    | Self::Air
+                Self::Window | Self::Hole | Self::Fence | Self::Tree | Self::Air
             )
     }
 

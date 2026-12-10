@@ -33,13 +33,11 @@ const LIFT: f32 = 0.025;
 const SQUARES: u32 = 3;
 
 /// Whether water or snow can lie on this cell: open ground, not under trees,
-/// on fences or in the shallows.
+/// on fences or in the shallows or mud.
 pub(super) fn can_lie_on(cell: Cell) -> bool {
     cell.is_outside()
-        && !matches!(
-            cell,
-            Cell::Tree | Cell::Fence | Cell::FieldGate | Cell::Shallows
-        )
+        && !matches!(cell, Cell::Tree | Cell::Fence | Cell::FieldGate)
+        && !cell.is_wadeable()
 }
 
 /// The cells of `cells` that have a patch, with its middle (in cells) and two

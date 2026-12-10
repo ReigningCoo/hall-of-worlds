@@ -31,7 +31,7 @@ pub fn has_footing_by(level: &Level, footing: Footing, x: i64, y: i64) -> bool {
     has_footing(level, x, y)
         || match footing {
             Footing::Walks => false,
-            Footing::Swims => level.cell(x, y) == Cell::Water,
-            Footing::Floats => matches!(level.cell(x, y), Cell::Water | Cell::Hole),
+            Footing::Swims => level.cell(x, y).is_deep_water(),
+            Footing::Floats => level.cell(x, y).is_deep_water() || level.cell(x, y) == Cell::Hole,
         }
 }

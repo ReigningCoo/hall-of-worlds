@@ -171,3 +171,27 @@ fn default_and_none_put_nobody_in_plain_layouts() {
         assert!(area.spawns(&level_of(area)).is_empty());
     }
 }
+
+#[test]
+fn liquids_has_a_pool_of_each_with_ground_between() {
+    for size in DEV_AREA_SIZES {
+        let level = level_of(area(size, DevLayout::Liquids, DevMobs::Default));
+        let size = i64::from(size);
+        let y = size / 2;
+        let row: Vec<Cell> = (0..size).map(|x| level.level.cell(x, y)).collect();
+        let mut seen = Vec::new();
+        for cell in row {
+            if seen.last() != Some(&cell) && cell != Cell::Ground {
+                seen.push(cell);
+            }
+        }
+        assert_eq!(seen, super::layouts::LIQUIDS.to_vec(), "size {size}");
+        // Every bit of ground can still be walked to: round the pools.
+        let from = level.arrive(Exit::WorldMap);
+        let ground = (0..size)
+            .flat_map(|y| (0..size).map(move |x| (x, y)))
+            .filter(|&(x, y)| level.level.is_walkable(x, y))
+            .count();
+        assert_eq!(reachable(&level, from).len(), ground, "size {size}");
+    }
+}

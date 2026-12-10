@@ -102,6 +102,7 @@ fn sixteen_cells_cost_what_a_world_map_step_does() {
             road: None,
             wet: false,
             terrain: None,
+            mud: false,
         },
         Gait::UNSKILLED,
     );

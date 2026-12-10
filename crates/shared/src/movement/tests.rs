@@ -185,6 +185,7 @@ fn slopes_cost_extra_either_way() {
             road: None,
             wet: false,
             terrain: None,
+            mud: false,
         },
         Gait::UNSKILLED,
     );
@@ -197,6 +198,7 @@ fn slopes_cost_extra_either_way() {
             road: None,
             wet: false,
             terrain: None,
+            mud: false,
         },
         Gait::UNSKILLED,
     );
@@ -210,7 +212,8 @@ fn slopes_cost_extra_either_way() {
             Footing {
                 road: None,
                 wet: false,
-                terrain: None
+                terrain: None,
+                mud: false,
             },
             Gait::UNSKILLED
         )
@@ -223,7 +226,8 @@ fn slopes_cost_extra_either_way() {
             Footing {
                 road: None,
                 wet: false,
-                terrain: None
+                terrain: None,
+                mud: false,
             },
             Gait::UNSKILLED
         ),
@@ -252,6 +256,7 @@ fn steps_along_roads_cost_less_by_their_speed() {
                 road,
                 wet: false,
                 terrain: None,
+                mud: false,
             },
             Gait::UNSKILLED,
         )
@@ -275,6 +280,7 @@ fn rivers_are_waded_off_roads_and_never_run() {
             road: None,
             wet: false,
             terrain: None,
+            mud: false,
         },
         runner,
     );
@@ -286,6 +292,7 @@ fn rivers_are_waded_off_roads_and_never_run() {
             road: None,
             wet: true,
             terrain: None,
+            mud: false,
         },
         runner,
     );
@@ -302,7 +309,8 @@ fn rivers_are_waded_off_roads_and_never_run() {
             Footing {
                 road,
                 wet: true,
-                terrain: None
+                terrain: None,
+                mud: false,
             },
             runner
         ),
@@ -313,7 +321,8 @@ fn rivers_are_waded_off_roads_and_never_run() {
             Footing {
                 road,
                 wet: false,
-                terrain: None
+                terrain: None,
+                mud: false,
             },
             runner
         )
@@ -403,4 +412,33 @@ fn jumps_cost_less_with_jumping() {
         ),
         70
     );
+}
+
+#[test]
+fn mud_costs_half_again_a_wade() {
+    let mut level = Level::new(0, 0, 3, 1);
+    level.set(1, 0, Cell::Mud);
+    level.set(2, 0, Cell::Shallows);
+    assert!(wades(&level, (1, 0)));
+    let gait = Gait::UNSKILLED;
+    let shallows = level_step_cost((0, 0), (1, 0), None, footing_on(&level, (2, 0), None), gait);
+    let mud = level_step_cost((0, 0), (1, 0), None, footing_on(&level, (1, 0), None), gait);
+    assert_eq!(shallows, 119);
+    assert_eq!(mud, 119 * 3 / 2);
+}
+
+#[test]
+fn murky_water_is_deep_water() {
+    let mut level = Level::new(0, 0, 3, 1);
+    level.set(0, 0, Cell::Floor);
+    level.set(1, 0, Cell::MurkyWater);
+    level.set(2, 0, Cell::Floor);
+    assert!(!level.is_walkable(1, 0));
+    assert!(level.is_open(1, 0));
+    // Jumped like water by anyone, waded for its cost.
+    let east = Step::new(1, 0).unwrap();
+    assert_eq!(step_on_level(&level, (0, 0), east), Some((2, 0)));
+    assert!(wades(&level, (1, 0)));
+    assert!(Cell::MurkyWater.is_liquid() && Cell::MurkyWater.is_jumpable());
+    assert!(!Cell::MurkyWater.is_outside() && Cell::Mud.is_outside());
 }

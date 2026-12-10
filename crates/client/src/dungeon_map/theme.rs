@@ -151,7 +151,7 @@ impl Dressing {
             Surface::Door => Picture::Texture(DOOR),
             Surface::Timber => Picture::Texture(TIMBER),
             Surface::Ground => Picture::Ground,
-            Surface::Water | Surface::Lava => Picture::Liquid,
+            Surface::Water | Surface::Lava | Surface::MurkyWater | Surface::Mud => Picture::Liquid,
             Surface::Town | Surface::TownBlend => Picture::Tile(TOWN_ATLAS),
             Surface::Furniture => Picture::Texture(FURNITURE),
             Surface::Built(built) => Picture::Texture(built_texture(built)),

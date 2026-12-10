@@ -22,6 +22,8 @@ pub(super) fn ground_colour(cell: Cell) -> [u8; 3] {
         Cell::DressedStone => [222, 226, 232],
         Cell::Water => [150, 195, 240],
         Cell::Shallows => [180, 214, 244],
+        Cell::MurkyWater => [150, 168, 120],
+        Cell::Mud => [178, 150, 116],
         Cell::Ice => [214, 236, 250],
         Cell::Bridge => [196, 160, 112],
         Cell::Lava => [240, 140, 120],

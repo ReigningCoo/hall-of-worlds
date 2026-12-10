@@ -27,10 +27,26 @@ pub enum DevLayout {
     /// The ground floor of this kind of poi's site, as its generator makes it
     /// (no stairs), in the middle; cut off where it is bigger than the area.
     Building(PoiKind),
+    /// Pools of each liquid side by side, west to east (`LIQUIDS`), with
+    /// ground between: for checking their looks and rules. Last, so older
+    /// layouts keep their numbers when sent.
+    Liquids,
 }
 
+/// The liquids a `Liquids` area has pools of, west to east.
+pub const LIQUIDS: [crate::dungeon::Cell; 5] = {
+    use crate::dungeon::Cell;
+    [
+        Cell::Water,
+        Cell::Shallows,
+        Cell::MurkyWater,
+        Cell::Mud,
+        Cell::Lava,
+    ]
+};
+
 impl DevLayout {
-    pub const PLAIN: [Self; 3] = [Self::Empty, Self::Moat, Self::Cover];
+    pub const PLAIN: [Self; 4] = [Self::Empty, Self::Moat, Self::Cover, Self::Liquids];
 
     /// Every layout, in the order lists show them: the plain ones, the
     /// Tavern, the biomes, then every kind of poi.
@@ -51,6 +67,7 @@ impl DevLayout {
             Self::Moat => "Moat".into(),
             Self::Cover => "Cover".into(),
             Self::Tavern => "Tavern".into(),
+            Self::Liquids => "Liquids".into(),
             Self::Biome(biome) => words(&format!("{biome:?}")),
             Self::Building(kind) => words(&format!("{kind:?}")),
         }
@@ -72,6 +89,7 @@ impl DevLayout {
             Self::Moat => 1,
             Self::Cover => 2,
             Self::Tavern => 3,
+            Self::Liquids => 4,
             Self::Biome(biome) => 100 + biome as i64,
             Self::Building(kind) => 1000 + kind as i64,
         }

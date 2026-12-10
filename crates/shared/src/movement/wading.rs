@@ -1,6 +1,7 @@
-//! Wading: steps into shallow water (`Cell::Shallows`), or swimming into deep
-//! water (`Cell::Water`, for a good swimmer: `step_on_level_by`), on any level
-//! take longer, less so with Swimming (`Gait::swim`); jumps take less with
+//! Wading: steps into shallow water or mud (`Cell::is_wadeable`), or swimming
+//! into deep water (`Cell::is_deep_water`, for a good swimmer:
+//! `step_on_level_by`), on any level take longer, less so with Swimming
+//! (`Gait::swim`), and mud half again (`MUD_PER_MILLE`); jumps take less with
 //! Jumping (`Gait::jump`).
 
 use super::{Footing, Gait, Terrain, step_cost, wild_step_cost};
@@ -8,8 +9,11 @@ use crate::dungeon::{Cell, Level};
 
 /// Whether a step landing on `to` wades or swims.
 pub fn wades(level: &Level, to: (i64, i64)) -> bool {
-    matches!(level.cell(to.0, to.1), Cell::Shallows | Cell::Water)
+    level.cell(to.0, to.1).is_wet()
 }
+
+/// What a step into mud costs, per mille of a wade's: half again.
+pub const MUD_PER_MILLE: u32 = 1500;
 
 /// What a step landing on `to` stands on: water if it wades, and `terrain`
 /// (the wilderness's, `WildHeights::terrain`) on open ground or grass only, not
@@ -22,8 +26,20 @@ pub fn footing_on(level: &Level, to: (i64, i64), terrain: Option<Terrain>) -> Fo
 pub fn footing_of(cell: Cell, terrain: Option<Terrain>) -> Footing {
     Footing {
         road: None,
-        wet: matches!(cell, Cell::Shallows | Cell::Water),
+        wet: cell.is_wet(),
         terrain: terrain.filter(|_| matches!(cell, Cell::Ground | Cell::Grass)),
+        mud: cell == Cell::Mud,
+    }
+}
+
+/// What wading or swimming a step costs that would cost `cost` on dry
+/// ground: less with Swimming (`Gait::swim`), half again in mud.
+pub fn wade_cost(footing: Footing, gait: Gait, cost: u32) -> u32 {
+    let waded = gait.swim(cost);
+    if footing.mud {
+        waded * MUD_PER_MILLE / 1000
+    } else {
+        waded
     }
 }
 
@@ -55,7 +71,7 @@ pub fn level_step_cost(
         cost
     };
     match (footing.wades(), footing.slowed_by()) {
-        (true, _) => gait.swim(cost),
+        (true, _) => wade_cost(footing, gait, cost),
         (false, Some(terrain)) => gait.cross(terrain, cost),
         (false, None) => cost,
     }
