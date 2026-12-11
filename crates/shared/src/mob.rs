@@ -230,6 +230,9 @@ pub struct EntityLook {
     /// A player set never to trade (`trade::TradingSetting::Never`), shown
     /// greyed out in the trade window's list; `false` for everyone else.
     pub never_trades: bool,
+    /// A player sneaking (`Ability::Sneak`), shown crouching; mobs never sneak.
+    /// A change is told by `ServerMessage::Sneaking`.
+    pub sneaking: bool,
     /// A named mob's name and occupation ("Mara Tull, cook": the inn's
     /// staff); `None` for players and every other mob.
     pub title: Option<MobTitle>,

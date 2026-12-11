@@ -4,7 +4,8 @@
 
 use bevy::prelude::*;
 
-use super::gait::step::stride_length;
+use super::gait::settle::Settle;
+use super::gait::step::{stride_length, stride_shape};
 
 /// How quickly the pace follows changes of speed, in seconds; slower when tokens
 /// jump from cell to cell (Reduce Motion), so they walk on between jumps.
@@ -14,6 +15,11 @@ const JUMPING_PACE_SECONDS: f32 = 0.6;
 const EASE_SECONDS: f32 = 0.25;
 /// Slower than this, in leg lengths a second, counts as standing.
 const STILL_PACE: f32 = 0.15;
+/// How long a token must keep still to have stopped, in seconds: a frame or two
+/// without moving doesn't stop a walk.
+const STOP_SECONDS: f32 = 0.1;
+/// How long sneaking's crouch takes to come in or go, in seconds.
+const SNEAK_SECONDS: f32 = 0.3;
 /// Leg lengths a second from which four legs trot rather than walk.
 pub(super) const TROT_PACE: f32 = 1.6;
 /// A move longer than this in one frame, in millimetres or leg lengths, whichever
@@ -38,6 +44,15 @@ pub(super) struct Walker {
     pub trot: f32,
     /// Its own offset for idle motion, so a crowd doesn't breathe together.
     pub seed: f32,
+    /// How much it crouches to sneak: 0 to 1, eased (`sneak_towards`).
+    pub sneak: f32,
+    /// Settling once it has stopped (or standing settled): its legs step back
+    /// under it rather than slide; none while walking.
+    pub settle: Option<Settle>,
+    /// Each leg's sine and lift last frame (`gait::walk`), for settling from.
+    pub legs: Vec<(f32, f32)>,
+    /// Seconds it has kept still.
+    still_for: f32,
 }
 
 impl Walker {
@@ -49,7 +64,17 @@ impl Walker {
             moving: 0.0,
             trot: 0.0,
             seed,
+            sneak: 0.0,
+            settle: Some(Settle::default()),
+            legs: Vec::new(),
+            still_for: 0.0,
         }
+    }
+
+    /// Eases the crouch towards sneaking (`on`) or standing for the frame.
+    pub fn sneak_towards(&mut self, on: bool, seconds: f32) {
+        let to = if on { 1.0 } else { 0.0 };
+        self.sneak = step_towards(self.sneak, to, seconds / SNEAK_SECONDS);
     }
 
     /// Moves the stride on for the frame: `at` is where the token stands now (world
@@ -87,13 +112,36 @@ impl Walker {
             PACE_SECONDS
         };
         let follow = 1.0 - (-seconds / easing).exp();
-        self.pace += (now - self.pace) * follow;
-        let wanted = if self.pace > STILL_PACE { 1.0 } else { 0.0 };
-        self.moving = step_towards(self.moving, wanted, seconds / EASE_SECONDS);
+        // Up at once, so the first steps are as long as the walk's (tokens
+        // jumping a cell at a time ease both ways); down eased.
+        self.pace = match now > self.pace && !jumping {
+            true => now,
+            false => self.pace + (now - self.pace) * follow,
+        };
+        self.still_for = match now < STILL_PACE {
+            true => self.still_for + seconds,
+            false => 0.0,
+        };
+        let walking = self.pace > STILL_PACE && self.still_for < STOP_SECONDS;
+        self.moving = step_towards(self.moving, f32::from(walking), seconds / EASE_SECONDS);
         let trotting = if self.pace > TROT_PACE { 1.0 } else { 0.0 };
         self.trot = step_towards(self.trot, trotting, seconds / EASE_SECONDS);
-        let stride = stride_length(reach, self.pace.max(STILL_PACE));
-        self.phase = (self.phase + travelled / stride).rem_euclid(1.0);
+        match (&mut self.settle, walking) {
+            (Some(settle), false) => settle.since += seconds,
+            (None, false) => self.settle = Some(Settle::from(&self.legs)),
+            (Some(settle), true) => {
+                // From standing: both legs upright, one planted, one in the air.
+                if settle.done() {
+                    self.phase = stride_shape(self.pace).0 / 2.0;
+                }
+                self.settle = None;
+            }
+            (None, true) => {}
+        }
+        if self.settle.is_none() {
+            let stride = stride_length(reach, self.pace.max(STILL_PACE));
+            self.phase = (self.phase + travelled / stride).rem_euclid(1.0);
+        }
     }
 
     /// Holds the stride at a phase and pace (leg lengths a second) for screenshots.
@@ -101,6 +149,7 @@ impl Walker {
         self.phase = phase.rem_euclid(1.0);
         self.pace = pace;
         self.moving = 1.0;
+        self.settle = None;
         self.trot = if pace > TROT_PACE { 1.0 } else { 0.0 };
     }
 }

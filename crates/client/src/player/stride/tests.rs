@@ -49,7 +49,13 @@ fn walking_east_sends_a_move_a_cell() {
     let start = Spot::middle_of((-3, 0));
     let mut stride = Stride::at(start);
     let mut moves = Vec::new();
-    let walked = stride.walk(&walker(&level), DVec2::X, 1200.0, None, &mut moves);
+    let walked = stride.walk(
+        &walker(&level),
+        DVec2::X,
+        (1200.0, LONGEST),
+        None,
+        &mut moves,
+    );
     assert!(!walked.stuck);
     assert_eq!(stride.at, Spot::middle_of((2, 0)));
     moves.extend(stride.finish());
@@ -65,7 +71,7 @@ fn walking_into_a_wall_at_an_angle_slides_along_it() {
     let mut stride = Stride::at(start);
     let mut moves = Vec::new();
     let way = DVec2::new(1.0, -1.0).normalize();
-    stride.walk(&walker(&level), way, 1000.0, None, &mut moves);
+    stride.walk(&walker(&level), way, (1000.0, LONGEST), None, &mut moves);
     moves.extend(stride.finish());
     check_chain(&level, start, &moves);
     // Along the north wall, eastwards, never into it.
@@ -79,7 +85,13 @@ fn walking_straight_into_a_wall_gets_stuck() {
     let start = Spot::middle_of((0, -2));
     let mut stride = Stride::at(start);
     let mut moves = Vec::new();
-    let walked = stride.walk(&walker(&level), -DVec2::Y, 300.0, None, &mut moves);
+    let walked = stride.walk(
+        &walker(&level),
+        -DVec2::Y,
+        (300.0, LONGEST),
+        None,
+        &mut moves,
+    );
     assert!(walked.stuck);
     // Its middle stops at the edge of the wall's cell, and the circle stays
     // clear of the wall where it is drawn: 12 units each side of the cells'
@@ -100,7 +112,13 @@ fn a_journey_stops_exactly_on_its_point() {
     let way = (DVec2::new(517.0, 233.0)).normalize();
     let mut stride = Stride::at(start);
     let mut moves = Vec::new();
-    stride.walk(&walker(&level), way, 5000.0, Some(goal), &mut moves);
+    stride.walk(
+        &walker(&level),
+        way,
+        (5000.0, LONGEST),
+        Some(goal),
+        &mut moves,
+    );
     assert_eq!(stride.at, goal);
     moves.extend(stride.finish());
     check_chain(&level, start, &moves);
@@ -114,7 +132,7 @@ fn a_slow_walk_still_gets_somewhere() {
     let mut moves = Vec::new();
     let way = DVec2::new(3.0, 1.0).normalize();
     for _ in 0..300 {
-        stride.walk(&walker(&level), way, 0.4, None, &mut moves);
+        stride.walk(&walker(&level), way, (0.4, LONGEST), None, &mut moves);
     }
     assert!(stride.at.x > 100);
 }
@@ -137,7 +155,7 @@ fn enemies_are_not_walked_into() {
     };
     let mut stride = Stride::at(start);
     let mut moves = Vec::new();
-    stride.walk(&walker, DVec2::X, 500.0, None, &mut moves);
+    stride.walk(&walker, DVec2::X, (500.0, LONGEST), None, &mut moves);
     assert_eq!(stride.at.cell(), (0, 0));
     // Up to touching it.
     assert!(stride.at.x >= Spot::middle_of((1, 0)).x - 160 - 40);
@@ -151,9 +169,60 @@ fn a_distance_that_is_not_finite_walks_nothing() {
     for distance in [f64::INFINITY, f64::NAN] {
         let mut stride = Stride::at(start);
         let mut moves = Vec::new();
-        let walked = stride.walk(&walker(&level), DVec2::X, distance, None, &mut moves);
+        let walked = stride.walk(
+            &walker(&level),
+            DVec2::X,
+            (distance, LONGEST),
+            None,
+            &mut moves,
+        );
         assert_eq!(walked.distance, 0.0);
         assert_eq!(stride.at, start);
         assert!(moves.is_empty());
     }
+}
+
+/// Sneaking (2 s a cell) walks on evenly, as `level_travel` paces it: no
+/// move costs more than the walk may run ahead of the energy, so it never
+/// stands still waiting for it.
+#[test]
+fn sneaking_walks_on_without_stalling() {
+    use shared::energy::{ACTION_TICKS_PER_SECOND, Energy, NORMAL_SPEED, SITE_CELLS_PER_SECOND};
+    let level = room(12);
+    let heights = crate::common::WildCellHeights::default();
+    let costs = super::super::level_costs::LevelCosts {
+        level: &level,
+        heights: &heights,
+        relief: None,
+        gait: shared::movement::Gait::default(),
+        sneaking: true,
+        speed: NORMAL_SPEED,
+        move_cost: 1000,
+        size: Size::Medium,
+        others: &[],
+    };
+    let per_second = SITE_CELLS_PER_SECOND * CELL_SPAN as f64;
+    let ahead = (AHEAD * ACTION_TICKS_PER_SECOND) as u64;
+    let start = Spot::middle_of((-10, 0));
+    let mut stride = Stride::at(start);
+    let mut energy = Energy::default();
+    let (frame, seconds) = (1.0 / 60.0, 10.0);
+    let mut stalls = 0;
+    for n in 0..(seconds / frame) as u64 {
+        let tick = (n as f64 * frame * ACTION_TICKS_PER_SECOND) as u64;
+        if energy.ready_at(tick, NORMAL_SPEED) > tick + ahead {
+            stalls += 1;
+            continue;
+        }
+        let pace = costs.pace(stride.start, stride.at, DVec2::X);
+        let walk = (per_second * frame / pace, longest_move(per_second, pace));
+        let mut moves = Vec::new();
+        stride.walk(&walker(&level), DVec2::X, walk, None, &mut moves);
+        for (from, to) in moves {
+            energy.spend(tick, NORMAL_SPEED, costs.move_time(from, to));
+        }
+    }
+    assert_eq!(stalls, 0);
+    let cells = unit_distance(start, stride.at) / CELL_SPAN as f64;
+    assert!((cells - 5.0).abs() < 0.5, "{cells} cells in {seconds} s");
 }

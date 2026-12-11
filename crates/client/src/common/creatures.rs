@@ -16,6 +16,12 @@ pub struct Other {
     pub never_trades: bool,
 }
 
+/// Another player seen sneaking (`EntityLook::sneaking`, then
+/// `ServerMessage::Sneaking`), on their `Other`: shown crouching. The player's
+/// own is `Sneaking`.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Sneaks;
+
 /// What a named mob does (`EntityLook::title`'s occupation): the inn's
 /// staff and its innkeeper. Kept beside `Other` for those who have one.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]

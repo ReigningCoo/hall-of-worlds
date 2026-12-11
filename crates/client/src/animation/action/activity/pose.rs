@@ -7,9 +7,10 @@ use shared::body::{Role, Side};
 
 use super::key::Key;
 use crate::animation::action::layer::Action;
-use crate::animation::action::limb::{aim, fold, knee, trunk};
+use crate::animation::action::limb::{aim, fold, trunk};
 use crate::animation::action::melee::{Arm, arm_on, trunk_of};
 use crate::animation::gait::Body;
+use crate::animation::gait::crouch::{crouch_drop, crouched_leg};
 
 /// `key` laid on a body whose rig has `joints` joints.
 pub(super) fn pose(key: &Key, body: &Body, joints: usize) -> Action {
@@ -54,14 +55,11 @@ fn crouch(action: &mut Action, body: &Body, angle: f32, lean: f32) {
         .filter(|leg| leg.role == Role::Leg && !leg.upper)
     {
         // The hip turns with the leaning trunk: made up so the thigh doesn't.
-        action.set(leg.joints[0], aim(leg.side, angle + lean, 0.0));
-        if let Some(&bend) = leg.joints.get(1) {
-            action.set(bend, knee(2.0 * angle));
+        let turns = crouched_leg(leg.side, angle, angle + lean);
+        for (&joint, turn) in leg.joints.iter().zip(turns) {
+            action.set(joint, turn);
         }
-        if let Some(&foot) = leg.joints.get(2) {
-            action.set(foot, Quat::from_rotation_x(-angle));
-        }
-        drop = drop.max(leg.reach * (1.0 - angle.cos()));
+        drop = drop.max(crouch_drop(leg.reach, angle));
     }
     action.lift = Vec3::NEG_Y * drop;
 }

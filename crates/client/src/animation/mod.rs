@@ -49,6 +49,8 @@ struct Frozen {
     phase: Option<f32>,
     pace: Option<f32>,
     off: bool,
+    /// Every model held crouched to sneak, or standing (`client.stride`'s `sneak`).
+    sneak: Option<bool>,
     /// Every action held this many seconds after it began (`client.act`).
     act: Option<f32>,
 }

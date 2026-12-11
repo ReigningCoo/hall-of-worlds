@@ -7,9 +7,14 @@ use bevy::prelude::*;
 use shared::body::Role;
 
 use super::body::{Body, Chain};
+use super::sneak::{LIFT as SNEAK_LIFT, crouched_reach, crouches};
 use super::step::{leg_at, stride_length, stride_shape, swing_for};
 use crate::animation::pose::Pose;
 use crate::animation::stride::Walker;
+
+/// How much quicker than `Walker::moving` a lifted foot's lift comes in: a
+/// foot lifts at once to step off, so it never drags forwards on the ground.
+const LIFT_EASE: f32 = 4.0;
 
 /// How much each bone of a hanging leg bends as its foot lifts, from the hip down,
 /// in radians at the top of the swing (positive turns the bone's end backwards).
@@ -43,19 +48,38 @@ fn lag(chain: &Chain, trot: f32) -> f32 {
 /// for the arms to swing against.
 pub(in crate::animation) type LegAngles = Vec<f32>;
 
-/// Swings every leg for the walker's stride, and lowers the body as far as its legs
-/// on the ground reach down at their angles.
-pub(in crate::animation) fn step_legs(pose: &mut Pose, body: &Body, walker: &Walker) -> LegAngles {
+/// Swings every leg for the walker's stride (or its settling, once stopped), and
+/// lowers the body as far as its legs on the ground reach down at their angles.
+/// A planted leg's angle is never eased (its foot would slide); only how far a
+/// foot lifts follows `Walker::moving`. Each leg's sine and lift go into `legs`.
+pub(in crate::animation) fn step_legs(
+    pose: &mut Pose,
+    body: &Body,
+    walker: &Walker,
+    legs: &mut Vec<(f32, f32)>,
+) -> LegAngles {
     let pace = walker.pace;
     let (duty, _) = stride_shape(pace);
     let stride = stride_length(body.reach, pace);
+    let crouching = crouches(body);
     let mut angles = Vec::with_capacity(body.legs.len());
     let (mut lowered, mut planted) = (0.0, 0.0);
-    for leg in &body.legs {
-        let swing = swing_for(stride, duty, leg.reach);
-        let at = walker.phase - lag(leg, walker.trot);
-        let (sine, lift) = leg_at(at, duty, swing);
-        let angle = sine.asin();
+    legs.clear();
+    for (nth, leg) in body.legs.iter().enumerate() {
+        let reach = match crouching && leg.role == Role::Leg {
+            true => crouched_reach(leg.reach, walker.sneak),
+            false => leg.reach,
+        };
+        let swing = swing_for(stride, duty, reach);
+        let (sine, lift) = match &walker.settle {
+            Some(settle) => settle.leg(nth),
+            None => {
+                let (sine, lift) = leg_at(walker.phase - lag(leg, walker.trot), duty, swing);
+                (sine, lift * (walker.moving * LIFT_EASE).min(1.0))
+            }
+        };
+        legs.push((sine, lift));
+        let angle = sine.clamp(-1.0, 1.0).asin();
         angles.push(angle);
         let first = leg.joints[0];
         // Forwards about the axis across its way out (across the body for a hanging
@@ -71,12 +95,12 @@ pub(in crate::animation) fn step_legs(pose: &mut Pose, body: &Body, walker: &Wal
             pose.turn_about(first, up, lift * 0.35);
             continue;
         }
-        let bend = 0.5 + swing;
+        let bend = (0.5 + swing) * (1.0 + SNEAK_LIFT * walker.sneak);
         for (&joint, &share) in leg.joints.iter().zip(bends(leg.role)) {
             pose.turn_about(joint, Vec3::X, share * bend * lift);
         }
         if lift == 0.0 && !leg.upper {
-            lowered += leg.reach * (1.0 - angle.cos());
+            lowered += reach * (1.0 - angle.cos());
             planted += 1.0;
         }
     }

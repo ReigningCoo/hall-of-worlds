@@ -7,12 +7,22 @@
 
 use std::f32::consts::PI;
 
+/// Below this pace (leg lengths a second) steps get shorter rather than quicker:
+/// the swing shrinks with the pace, so a slow walk takes small steps at a
+/// walking cadence instead of quick little shuffles.
+const SLOW_PACE: f32 = 1.0;
+/// The least share of a full swing a very slow step keeps.
+const LEAST_SWING: f32 = 0.15;
+
 /// The share of a stride a foot is on the ground (its duty) and how far a leg swings
-/// from upright, as the sine of the angle, for a pace.
+/// from upright, as the sine of the angle, for a pace. Quick paces take long
+/// strides with the feet down for less of them, so a run's cadence stays near
+/// a walk's.
 pub(in crate::animation) fn stride_shape(pace: f32) -> (f32, f32) {
-    let duty = (0.65 - 0.05 * pace).clamp(0.4, 0.65);
-    let swing = (0.25 + 0.06 * pace).clamp(0.25, 0.45);
-    (duty, swing)
+    let duty = (0.65 - 0.05 * pace).clamp(0.35, 0.65);
+    let swing = (0.25 + 0.06 * pace).clamp(0.25, 0.6);
+    let slow = (pace / SLOW_PACE).clamp(LEAST_SWING, 1.0);
+    (duty, swing * slow)
 }
 
 /// How far the body goes in one whole stride (both feet), in the units of `reach`:

@@ -51,3 +51,20 @@ fn a_shorter_leg_swings_further_for_the_same_stride() {
     assert!((swing_for(stride, duty, 1000.0) - swing).abs() < 0.001);
     assert!(swing_for(stride, duty, 600.0) > swing);
 }
+
+#[test]
+fn slow_steps_are_shorter_not_quicker() {
+    // Strides a second at a pace: the cadence holds below a slow walk.
+    let cadence = |pace: f32| pace / stride_length(1.0, pace);
+    let (_, slow) = stride_shape(0.3);
+    let (_, walk) = stride_shape(1.0);
+    assert!(slow < walk * 0.5);
+    assert!(cadence(0.3) < 1.3 * cadence(0.9));
+}
+
+#[test]
+fn a_quick_run_keeps_a_steady_cadence() {
+    // The game's usual 4 cells a second is about 8.6 leg lengths a second.
+    let steps = 2.0 * 8.6 / stride_length(1.0, 8.6);
+    assert!(steps < 5.2, "{steps} steps a second");
+}

@@ -150,6 +150,7 @@ fn a_look_reads_back_from_a_message() {
         stage: crate::livestock::Stage::Young,
         light: 0,
         never_trades: false,
+        sneaking: false,
         title: None,
     };
     let bytes = postcard::to_allocvec(&look).unwrap();

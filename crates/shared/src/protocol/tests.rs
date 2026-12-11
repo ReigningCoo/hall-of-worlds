@@ -921,6 +921,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             stage: crate::livestock::Stage::Juvenile,
             light: crate::lantern::LANTERN_LIGHT,
             never_trades: true,
+            sneaking: true,
             title: None,
         }),
         ServerMessage::Moves(vec![crate::protocol::Stretch {

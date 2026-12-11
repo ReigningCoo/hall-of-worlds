@@ -15,6 +15,9 @@ const PIECE: f64 = 40.0;
 /// The longest straight move sent, in units: a move also ends on entering
 /// another cell, so each crosses at most one cell's edge.
 const LONGEST: f64 = CELL_SPAN as f64;
+/// How far ahead of the energy it has the player may walk, in seconds: moves
+/// go no quicker than the server takes them, so its queue never fills.
+pub(super) const AHEAD: f64 = 0.25;
 /// How close two ways must be to count as the same (the cosine between them):
 /// a camera turning a hair doesn't end a move.
 const SAME_WAY: f64 = 0.9999;
@@ -78,6 +81,17 @@ pub(super) struct Walked {
     pub stuck: bool,
 }
 
+/// The longest move to send walking at `per_second` units a second on flat
+/// ground and `pace` times as slowly (`LevelCosts::pace`): no more than a
+/// cell, nor than is walked in `AHEAD`, so no move costs more energy than the
+/// walk may run ahead of it (a sneaking cell costs 2 s: walked whole, it
+/// would stop the walk for most of that).
+pub(super) fn longest_move(per_second: f64, pace: f64) -> f64 {
+    let ahead = per_second * AHEAD / pace.max(0.1);
+    // Never so short that a piece can't make headway (`PIECE`'s lower end).
+    ahead.clamp(1.0, LONGEST)
+}
+
 impl Stride {
     /// Standing at `at`.
     pub(super) fn at(at: Spot) -> Self {
@@ -110,14 +124,15 @@ impl Stride {
     }
 
     /// Walks up to `distance` units `want` (a unit vector), sliding along
-    /// whatever is in the way, adding each straight move finished to `moves`.
+    /// whatever is in the way, adding each straight move finished to `moves`,
+    /// none longer than `longest` units (`longest_move`).
     /// `exactly`: stop on this spot, and don't slide (a journey's next
     /// point).
     pub(super) fn walk(
         &mut self,
         walker: &Walker,
         want: DVec2,
-        distance: f64,
+        (distance, longest): (f64, f64),
         exactly: Option<Spot>,
         moves: &mut Vec<(Spot, Spot)>,
     ) -> Walked {
@@ -135,7 +150,7 @@ impl Stride {
             {
                 break;
             }
-            let piece = left.min(PIECE);
+            let piece = left.min(PIECE).min(longest - self.gone).max(left.min(1.0));
             // Back to the way wanted as soon as it is open again.
             if self.way.dot(want) < SAME_WAY {
                 let tried = offset(self.at, want * piece);
@@ -157,7 +172,7 @@ impl Stride {
                 left -= step;
                 self.gone = gone;
                 self.at = next;
-                if self.at.cell() != self.start.cell() || self.gone >= LONGEST {
+                if self.at.cell() != self.start.cell() || self.gone >= longest {
                     moves.extend(self.finish());
                     self.way = want;
                 }
@@ -182,7 +197,7 @@ impl Stride {
             self.gone = gone;
             self.at = slid;
             left -= gone;
-            if self.at.cell() != self.start.cell() {
+            if self.at.cell() != self.start.cell() || self.gone >= longest {
                 moves.extend(self.finish());
             }
         }

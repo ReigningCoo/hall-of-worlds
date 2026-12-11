@@ -19,8 +19,8 @@ fn search_turns_sneak_off_and_the_other_way() {
     assert_eq!(
         told,
         [
-            ServerMessage::Sneaking(true),
-            ServerMessage::Sneaking(false),
+            ServerMessage::Sneaking(None, true),
+            ServerMessage::Sneaking(None, false),
             ServerMessage::Searching(true)
         ]
     );

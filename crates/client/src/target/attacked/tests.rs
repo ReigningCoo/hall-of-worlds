@@ -26,6 +26,7 @@ fn seen(number: u128, feeling: Feeling) -> ServerMessage {
         stage: shared::livestock::Stage::Adult,
         light: 0,
         never_trades: false,
+        sneaking: false,
         title: None,
     })
 }

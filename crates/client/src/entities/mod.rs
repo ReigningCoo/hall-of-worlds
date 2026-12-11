@@ -140,6 +140,9 @@ fn read_server(
                         darkvision: 0,
                     });
                 }
+                if look.sneaking {
+                    commands.entity(spawned).insert(crate::common::Sneaks);
+                }
                 if let Some(title) = &look.title {
                     // The inn's folk: a click or tap talks to them (`talk`).
                     let occupied = crate::common::Occupied(title.occupation);
@@ -185,6 +188,14 @@ fn read_server(
                         (*position, *goal) = moving::stretch(*on_level, stretch);
                         spot.0 = shared::spot::Spot::new(stretch.to.0, stretch.to.1);
                     }
+                }
+            }
+            ServerMessage::Sneaking(Some(id), on) => {
+                if let Some(&entity) = others.0.get(id) {
+                    match on {
+                        true => commands.entity(entity).insert(crate::common::Sneaks),
+                        false => commands.entity(entity).remove::<crate::common::Sneaks>(),
+                    };
                 }
             }
             ServerMessage::EntityGone { id, .. } => {
