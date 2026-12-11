@@ -7,18 +7,19 @@
 use bevy::prelude::*;
 
 use super::icon::chat_icon;
-use crate::common::GameView;
-use crate::dom::{Pictures, Template, bottom_strip, document};
+use crate::common::{GameView, Preferences};
+use crate::dom::{Dom, Pictures, Template, bottom_strip, document, top_strip};
 use crate::html;
-use crate::widgets::{ButtonTooltip, StickToBottom, TextBox, UiId};
+use crate::widgets::{ButtonTooltip, PanelMoved, PanelResized, StickToBottom, TextBox, UiId};
 
 /// 8 from the window's left, 8 above the buttons (8 from the bottom, 34 tall):
-/// narrow enough to leave the action bar clear.
+/// narrow enough to leave the action bar clear, until moved by its grip or
+/// resized by a corner (both remembered, `ChatPrefs`).
 pub(super) static PANEL: Template = html!(
     "chat.panel",
     r#"
-<div id="panel" form="chat" class="chat" left="8" bottom="50" width="400" height="240" hidden>
-  <div margin="4" fills>
+<panel id="panel" form="chat" grip resizable class="chat" left="8" bottom="50" width="400" height="240" hidden>
+  <div fills>
     <span nowrap>
       <tab-bar id="tabs" form="chat" fills>
         <option value="0">Global</option>
@@ -30,10 +31,10 @@ pub(super) static PANEL: Template = html!(
       <canvas id="lines" form="chat"/>
     </scroll>
     <div>
-      <input id="say" form="chat" type="text" maxlength="256" placeholder="Enter to chat, / for a command"/>
+      <input id="say" form="chat" type="text" maxlength="256" accepts-items placeholder="Enter to chat, / for a command"/>
     </div>
   </div>
-</div>
+</panel>
 "#
 );
 
@@ -53,19 +54,57 @@ pub(super) struct ChatButton;
 #[derive(Component)]
 pub(super) struct SayBox;
 #[derive(Component)]
+pub(super) struct ChatPanel;
+#[derive(Component)]
 pub(super) struct LinesCanvas;
 
 pub(super) fn spawn_chat(
     mut commands: Commands,
     mut images: ResMut<Assets<Image>>,
     mut pictures: ResMut<Pictures>,
+    preferences: Res<Preferences>,
+    mut dom: Dom,
 ) {
     pictures.name("chat", images.add(chat_icon()));
     // Above the maps, as the other corner buttons are.
     let button = (document(&BUTTON), GlobalZIndex(15));
     commands.spawn(button).insert(bottom_strip());
-    let panel = (document(&PANEL), GlobalZIndex(14));
-    commands.spawn(panel).insert(bottom_strip());
+    // Only a panel that moves: it stands in the widgets' layers.
+    commands.spawn(document(&PANEL)).insert(top_strip());
+    // Where it was left and how big: its share of the window, and pixels.
+    let chat = preferences.chat;
+    if let Some((x, y)) = chat.at {
+        dom.set("chat/panel", "left", &format!("{}%", x * 100.0));
+        dom.set("chat/panel", "top", &format!("{}%", y * 100.0));
+    }
+    if let Some((width, height)) = chat.size {
+        dom.set("chat/panel", "width", &width.to_string());
+        dom.set("chat/panel", "height", &height.to_string());
+    }
+}
+
+/// Remembers where the panel was dragged to and how big it was made, once
+/// let go (so the preferences aren't saved on every frame of a drag).
+pub(super) fn remember_place(
+    mut moved: MessageReader<PanelMoved>,
+    mut resized: MessageReader<PanelResized>,
+    panel: Option<Single<Entity, With<ChatPanel>>>,
+    mut preferences: ResMut<Preferences>,
+) {
+    let Some(panel) = panel else {
+        return;
+    };
+    let ours = |of: Entity| of == *panel;
+    let at = moved.read().filter(|moved| ours(moved.panel)).last();
+    let at = at.map(|moved| (moved.share.x, moved.share.y));
+    let size = resized.read().filter(|resized| ours(resized.panel)).last();
+    let size = size.map(|resized| (resized.size.x, resized.size.y));
+    if at.is_some() && preferences.chat.at != at {
+        preferences.chat.at = at;
+    }
+    if size.is_some() && preferences.chat.size != size {
+        preferences.chat.size = size;
+    }
 }
 
 /// Marks the parts once built: the button with its tip, the box reading its
@@ -76,6 +115,9 @@ pub(super) fn bind_parts(new: Query<(Entity, &UiId), Added<UiId>>, mut commands:
         match id.parts() {
             ("hud", "chat") => {
                 bound.insert((ChatButton, ButtonTooltip("Chat".into())));
+            }
+            ("chat", "panel") => {
+                bound.insert(ChatPanel);
             }
             ("chat", "say") => {
                 let mut text_box = bound.entry::<TextBox>();

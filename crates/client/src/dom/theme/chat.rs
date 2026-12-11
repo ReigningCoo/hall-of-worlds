@@ -1,5 +1,5 @@
 //! Bold writing (`strong`), and chat's own look: a black box with white
-//! writing over the game's view (`div.chat`, `client: chat`).
+//! writing over the game's view (`panel.chat`, `div.chat`, `client: chat`).
 
 use bevy::prelude::*;
 
@@ -22,4 +22,6 @@ pub(super) fn add(theme: &mut Theme) {
         ..default()
     };
     theme.set(Tag::Div, "chat", chat);
+    // The chat panel itself, moved by its grip and resized by its corners.
+    theme.set(Tag::Panel, "chat", chat);
 }

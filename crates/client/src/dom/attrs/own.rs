@@ -20,7 +20,7 @@ pub(super) enum Kind {
     OneOf(&'static [&'static str]),
 }
 
-pub(super) const OWN: [(&str, Kind); 49] = [
+pub(super) const OWN: [(&str, Kind); 50] = [
     ("for", Kind::Text),
     ("src", Kind::Text),
     ("alt", Kind::Text),
@@ -55,6 +55,7 @@ pub(super) const OWN: [(&str, Kind); 49] = [
     ("modal", Kind::Flag),
     ("dark", Kind::Flag),
     ("rolled", Kind::Flag),
+    ("resizable", Kind::Flag),
     ("closable", Kind::Flag),
     ("hover", Kind::Flag),
     ("auto", Kind::Flag),

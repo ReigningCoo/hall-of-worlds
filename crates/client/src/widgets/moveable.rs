@@ -4,15 +4,18 @@
 // Split into files (`cargo xtask lint` keeps files small).
 mod drag;
 mod place;
+mod resize;
 mod rolled;
 mod spawn;
 
 pub(super) use drag::{Dragging, take_presses};
 pub(super) use place::place_panels;
+pub use resize::PanelResized;
+use resize::{Corner, LEAST_PANEL_SIZE};
 pub use rolled::roll_ends;
 pub(super) use spawn::PanelPart;
 pub use spawn::{MoveablePanel, PanelTitleOf};
-pub use spawn::{PanelMoved, PanelPlace, spawn_grip_panel, spawn_moveable_panel};
+pub use spawn::{PanelMoved, PanelPlace, make_resizable, spawn_grip_panel, spawn_moveable_panel};
 
 /// Above the maps, below full-screen layers; a panel clicked on goes above the
 /// others.

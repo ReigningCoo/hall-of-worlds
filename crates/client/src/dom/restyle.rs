@@ -72,7 +72,10 @@ pub(super) fn restyle(
 
         let mut entity = commands.entity(entity);
         let tinted = matches!(spot, Some(InTable::Row { tinted: true, .. }));
-        match look.background.or(tinted.then_some(theme.row_tint)) {
+        // A panel that moves has its background on its widget (`build/surfaces.rs`).
+        let moves = tag == Tag::Panel && (attrs.has("moveable") || attrs.has("grip"));
+        let background = look.background.filter(|_| !moves);
+        match background.or(tinted.then_some(theme.row_tint)) {
             Some(colour) => entity.try_insert(BackgroundColor(colour)),
             None => entity.try_remove::<BackgroundColor>(),
         };
