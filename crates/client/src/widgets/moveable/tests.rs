@@ -76,6 +76,8 @@ fn test_at(scale: f32) -> Test {
                 window: None,
                 first: None,
                 dropped: false,
+                size: None,
+                resized: false,
             },
             GlobalZIndex(FIRST_PANEL_Z),
         ))
@@ -381,4 +383,122 @@ fn a_press_on_anything_solid_goes_no_further() {
     test.click(510.0, 410.0);
     assert!(!test.still_pressed());
     assert!(test.presses().is_empty());
+}
+
+#[test]
+fn a_corner_resizes_from_the_opposite_corner_within_limits() {
+    use super::resize::resized;
+    let start = (Vec2::new(100.0, 100.0), Vec2::new(300.0, 200.0));
+    let least = Vec2::new(200.0, 120.0);
+    let window = Vec2::new(800.0, 600.0);
+    let drag = |corner, by: Vec2| resized(start, corner, by, least, window);
+    // Bigger by the bottom right: the top left stays.
+    assert_eq!(
+        drag(Corner::BottomRight, Vec2::new(50.0, 40.0)),
+        (Vec2::new(100.0, 100.0), Vec2::new(350.0, 240.0))
+    );
+    // Bigger by the top left: the bottom right stays.
+    assert_eq!(
+        drag(Corner::TopLeft, Vec2::new(-50.0, -40.0)),
+        (Vec2::new(50.0, 60.0), Vec2::new(350.0, 240.0))
+    );
+    // Never smaller than the least, whichever corner.
+    assert_eq!(
+        drag(Corner::TopRight, Vec2::new(-500.0, 500.0)),
+        (Vec2::new(100.0, 180.0), Vec2::new(200.0, 120.0))
+    );
+    assert_eq!(
+        drag(Corner::BottomLeft, Vec2::new(500.0, -500.0)),
+        (Vec2::new(200.0, 100.0), Vec2::new(200.0, 120.0))
+    );
+    // Never past the window's edges.
+    assert_eq!(
+        drag(Corner::BottomRight, Vec2::new(1000.0, 1000.0)),
+        (Vec2::new(100.0, 100.0), Vec2::new(700.0, 500.0))
+    );
+    assert_eq!(
+        drag(Corner::TopLeft, Vec2::new(-1000.0, -1000.0)),
+        (Vec2::ZERO, Vec2::new(400.0, 300.0))
+    );
+}
+
+/// The test panel made resizable at 200 × 100, with its bottom-right
+/// corner's grip (16 across) and top-left one's.
+fn resizable() -> Test {
+    let mut test = test();
+    let root = test.root;
+    let world = test.app.world_mut();
+    world.get_mut::<MoveablePanel>(root).expect("a panel").size = Some(Vec2::new(200.0, 100.0));
+    world.spawn((
+        PanelPart::Corner(root, Corner::BottomRight),
+        ChildOf(root),
+        laid_out(Vec2::new(284.0, 184.0), Vec2::new(16.0, 16.0), 3, 1.0),
+    ));
+    world.spawn((
+        PanelPart::Corner(root, Corner::TopLeft),
+        ChildOf(root),
+        laid_out(Vec2::new(100.0, 100.0), Vec2::new(16.0, 16.0), 3, 1.0),
+    ));
+    test
+}
+
+impl Test {
+    fn panel_size(&self) -> Option<Vec2> {
+        let panel = self.app.world().get::<MoveablePanel>(self.root);
+        panel.expect("a panel").size()
+    }
+
+    fn resized(&self) -> bool {
+        let panel = self.app.world().get::<MoveablePanel>(self.root);
+        panel.expect("a panel").resized
+    }
+}
+
+#[test]
+fn the_mouse_resizes_by_a_corner_until_let_go() {
+    let mut test = resizable();
+    test.click(292.0, 192.0);
+    test.app.world_mut().resource_mut::<UiPointer>().0 = Some(Vec2::new(342.0, 222.0));
+    test.step();
+    assert_eq!(test.panel_size(), Some(Vec2::new(250.0, 130.0)));
+    assert_eq!(test.panel_at(), Vec2::new(100.0, 100.0));
+    assert!(!test.resized(), "still being dragged");
+    test.app
+        .world_mut()
+        .resource_mut::<ButtonInput<MouseButton>>()
+        .release(MouseButton::Left);
+    test.step();
+    assert!(
+        test.resized() && test.dropped(),
+        "let go: its size and place said"
+    );
+
+    // By the top left, the bottom right stays put.
+    test.click(105.0, 105.0);
+    test.app.world_mut().resource_mut::<UiPointer>().0 = Some(Vec2::new(85.0, 95.0));
+    test.step();
+    assert_eq!(test.panel_at(), Vec2::new(80.0, 90.0));
+    assert_eq!(test.panel_size(), Some(Vec2::new(270.0, 140.0)));
+}
+
+#[test]
+fn a_finger_resizes_by_a_corner_and_lets_go_on_lifting() {
+    let mut test = resizable();
+    let start = Vec2::new(292.0, 192.0);
+    *test.app.world_mut().resource_mut::<TouchGesture>() = TouchGesture {
+        drag: Vec2::new(30.0, 20.0),
+        drag_start: start,
+        first_finger: Some(start),
+        ..default()
+    };
+    test.step();
+    assert_eq!(test.panel_size(), Some(Vec2::new(230.0, 120.0)));
+    assert_eq!(test.panel_at(), Vec2::new(100.0, 100.0), "not moved");
+    assert_eq!(test.app.world().resource::<TouchGesture>().drag, Vec2::ZERO);
+    test.app
+        .world_mut()
+        .resource_mut::<TouchGesture>()
+        .first_finger = None;
+    test.step();
+    assert!(test.resized());
 }

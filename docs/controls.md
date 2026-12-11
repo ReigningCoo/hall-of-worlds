@@ -100,6 +100,8 @@ A camera key moves the camera a little each time you press it, and keeps it movi
 | Type a chat command: `/tell name words` (`/t`, `/w`; a name with spaces in double quotes) opens a tab for that player, `/r words` answers whoever last told you something, `/me words` shows something you do, `/s words` says to everyone from a player's tab, `//` starts a line with `/`, `/help` lists them, and `/claim code` claims a new server | / | Type `/` in the chat box |
 | Talk to a player alone | Click their name in chat, or `/tell` them: a tab opens for them, marked with a dot when they say something while another is chosen | Tap their name |
 | Close or open the chat panel | Its x, or the speech bubble at the bottom left; Enter opens it too | Tap the x or the speech bubble |
+| Move or resize the chat panel | Drag the grip along its top to move it, or any of its corners to make it bigger or smaller; it stays where you leave it | Drag the grip or a corner with a finger |
+| Show an item in chat | Drag it from your inventory, a bag, a shop or the ground onto the chat box: it is written in where the caret is, and stays where it was. Others see it as it was when you sent the line, and can rest the pointer on it for its details. Only items you carry can be shown | Drag it onto the chat box |
 | Use an ability on the action bar (either side of the Health and Mana circle) | 1 to 0, or click it | Tap it |
 | Line up abilities while busy, or take one out of the line | Use them in turn; use one again to take it out (moving yellow and black stripes show it is waiting) | The same |
 | Put an ability on the action bar, move it, or take it off | Drag it from the Abilities tab onto a slot, from slot to slot, or from a slot back onto the Abilities tab | The same |

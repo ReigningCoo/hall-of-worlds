@@ -75,15 +75,20 @@ pub struct Preferences {
     pub chat: ChatPrefs,
 }
 
-/// Chat as last left: closed by its close button or not, and how its lines'
+/// Chat as last left: closed by its close button or not, how its lines'
 /// time is shown: "Show Time in Chat" (on unless turned off) and "24-Hour
-/// Clock" (off unless turned on).
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+/// Clock" (off unless turned on), and where it was dragged to and how big it
+/// was made, if it was.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug)]
 #[serde(default)]
 pub struct ChatPrefs {
     pub closed: bool,
     pub show_time: bool,
     pub clock_24: bool,
+    /// Its top-left corner as a share of the window across and down.
+    pub at: Option<(f32, f32)>,
+    /// Its size in the interface's pixels.
+    pub size: Option<(f32, f32)>,
 }
 
 impl Default for ChatPrefs {
@@ -92,6 +97,8 @@ impl Default for ChatPrefs {
             closed: false,
             show_time: true,
             clock_24: false,
+            at: None,
+            size: None,
         }
     }
 }

@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use super::{MoveablePanel, PanelMoved, PanelPlace};
+use super::{Dragging, MoveablePanel, PanelMoved, PanelPlace, PanelResized};
 use crate::common::interface_area;
 
 /// Where a panel of this size goes, wanted at `at`: wholly on the screen if it
@@ -24,6 +24,8 @@ pub(in crate::widgets) fn place_panels(
     window: Single<&Window, With<PrimaryWindow>>,
     scale: Res<UiScale>,
     mut moved: MessageWriter<PanelMoved>,
+    mut resized: MessageWriter<PanelResized>,
+    dragging: Option<ResMut<Dragging>>,
     mut panels: Query<(
         Entity,
         &mut MoveablePanel,
@@ -37,6 +39,11 @@ pub(in crate::widgets) fn place_panels(
     if window.min_element() < 1.0 {
         return;
     }
+    if let Some(mut dragging) = dragging
+        && dragging.window != window
+    {
+        dragging.window = window;
+    }
     for (panel, mut moveable, computed, mut node, mut visibility) in &mut panels {
         // Not laid out yet, so it can't be placed: it stays hidden until it can.
         if computed.size() == Vec2::ZERO {
@@ -46,11 +53,25 @@ pub(in crate::widgets) fn place_panels(
         if let Some(old) = moveable.window.replace(window) {
             moveable.at = in_new_window(moveable.at, old, window);
         }
-        let size = computed.size() * computed.inverse_scale_factor;
+        // A resizable one is never bigger than the window.
+        if let Some(wanted) = moveable.size {
+            let fits = wanted.min(window).max(Vec2::ZERO);
+            if fits != wanted {
+                moveable.size = Some(fits);
+            }
+            let (width, height) = (px(fits.x), px(fits.y));
+            if node.width != width || node.height != height {
+                node.width = width;
+                node.height = height;
+            }
+        }
+        let laid_out = computed.size() * computed.inverse_scale_factor;
+        let size = moveable.size.unwrap_or(laid_out);
         if let Some(first) = moveable.first.take() {
             moveable.at = match first {
                 PanelPlace::TopLeft(at) => at,
                 PanelPlace::BottomRight(gap) => window - size - gap,
+                PanelPlace::BottomLeft(gap) => Vec2::new(gap.x, window.y - size.y - gap.y),
                 PanelPlace::Share(share) => share * window,
             };
         }
@@ -62,6 +83,12 @@ pub(in crate::widgets) fn place_panels(
             moveable.dropped = false;
             let share = at / window;
             moved.write(PanelMoved { panel, share });
+        }
+        if moveable.resized
+            && let Some(size) = moveable.size
+        {
+            moveable.resized = false;
+            resized.write(PanelResized { panel, size });
         }
         let (left, top) = (px(at.x), px(at.y));
         if node.left != left || node.top != top {

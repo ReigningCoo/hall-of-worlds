@@ -74,8 +74,9 @@ pub use item::{
 };
 pub use item_text::{ItemText, Run, StyledRun, item_text, styled_text};
 pub use key_box::{KeyBox, KeyChosen, spawn_key_box};
+pub use moveable::PanelResized;
 pub use moveable::{MoveablePanel, PanelMoved, PanelPlace, PanelTitleOf};
-pub use moveable::{roll_ends, spawn_grip_panel, spawn_moveable_panel};
+pub use moveable::{make_resizable, roll_ends, spawn_grip_panel, spawn_moveable_panel};
 pub use new_seed_icon::spawn_new_seed_button;
 pub use outlined::spawn_outlined_text;
 pub use progress::{Progress, spawn_progress_bar};
@@ -155,6 +156,7 @@ impl Plugin for WidgetsPlugin {
         app.add_message::<ButtonPressed>()
             .add_message::<RaisePanel>()
             .add_message::<PanelMoved>()
+            .add_message::<PanelResized>()
             .add_message::<SliderMoved>()
             .add_message::<ColourChosen>()
             .add_message::<TextEdited>()

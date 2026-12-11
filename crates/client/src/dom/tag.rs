@@ -253,7 +253,7 @@ impl Tag {
             Self::Select => &["value", "searchable"],
             Self::Option => &["value", "selected", "label", "src"],
             Self::ToggleRow | Self::TabBar | Self::ColourPicker | Self::KeyBox => &["value"],
-            Self::Panel => &["moveable", "grip", "dark", "rolled", "depth"],
+            Self::Panel => &["moveable", "grip", "dark", "rolled", "resizable", "depth"],
             Self::Dialog => &["modal", "depth", "closable"],
             Self::Popup => &["hover", "depth"],
             Self::Scroll => &["max-height", "auto", "scrollbars"],

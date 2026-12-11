@@ -33,8 +33,9 @@ pub(super) struct Around<'a> {
 }
 
 pub(super) fn node_for(tag: Tag, attrs: &Attrs, around: &Around) -> Node {
-    // A dialog's size is its widget's.
-    let sized = tag != Tag::Dialog;
+    // A dialog's size is its widget's, and so is a resizable panel's.
+    let resizable = tag == Tag::Panel && attrs.has("resizable");
+    let sized = tag != Tag::Dialog && !resizable;
     let mut node = Node {
         width: val(attrs.width.filter(|_| sized)),
         height: val(attrs.height.filter(|_| sized)),
@@ -127,7 +128,8 @@ pub(super) fn node_for(tag: Tag, attrs: &Attrs, around: &Around) -> Node {
     // A dialog given a height has what is in it fill that height.
     // (A scroll area that fills is its widget's doing: what is in it is
     // as tall as it is.)
-    let fills = attrs.fills && tag != Tag::Scroll;
+    // A resizable panel's contents take the room it has.
+    let fills = (attrs.fills && tag != Tag::Scroll) || resizable;
     if fills || (tag == Tag::Dialog && attrs.height.is_some()) {
         node.flex_grow = 1.0;
         node.min_height = px(0);

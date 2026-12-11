@@ -49,6 +49,11 @@ pub(super) fn follow_surfaces(
                 }
                 if let Ok(mut panel) = panels.get_mut(*widget) {
                     panel.start_at(place_of(&element.attrs));
+                    if let (Some(Length::Pixels(width)), Some(Length::Pixels(height))) =
+                        (element.attrs.width, element.attrs.height)
+                    {
+                        panel.start_size(Vec2::new(width, height));
+                    }
                 }
                 follow_title(element, *widget, &mut titles);
             }

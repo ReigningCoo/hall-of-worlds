@@ -3,6 +3,7 @@
 use bevy::prelude::*;
 
 use super::super::{ButtonPressed, ButtonState, Pressable, RaisePanel};
+use super::resize::{Resizing, resize_by};
 use super::{FIRST_PANEL_Z, MoveablePanel, PanelPart};
 use crate::common::{TouchGesture, UiPointer, in_interface};
 use crate::dom::{Finder, Hit, Opaque, OwnPointer};
@@ -19,6 +20,13 @@ pub(in crate::widgets) struct Dragging {
     touch: Option<(Vec2, Option<Entity>)>,
     /// The highest panel so far.
     top_z: i32,
+    /// A corner being dragged by the mouse.
+    mouse_corner: Option<Resizing>,
+    /// A corner being dragged by a finger.
+    touch_corner: Option<Resizing>,
+    /// The window, in logical pixels, as `place_panels` last found it: how
+    /// far a corner may go (nothing known: no limit).
+    pub(super) window: Vec2,
 }
 
 /// What a press on a node does: its part of a panel, whether it is a surface
@@ -99,15 +107,32 @@ pub(in crate::widgets) fn take_presses(
                 dragging.mouse = Some(panel);
                 dragging.from = pointer.0;
             }
+            Some(PanelPart::Corner(panel, corner)) => {
+                raise(panel, &mut panels);
+                if let Ok((moveable, _)) = panels.get(panel) {
+                    dragging.mouse_corner = Resizing::start(panel, corner, moveable);
+                    dragging.from = pointer.0;
+                }
+            }
             Some(PanelPart::Body(panel)) => raise(panel, &mut panels),
             Some(PanelPart::LeftForOwner) | None => {}
         }
     }
-    if !mouse.pressed(MouseButton::Left)
-        && let Some(panel) = dragging.mouse.take()
-        && let Ok((mut moveable, _)) = panels.get_mut(panel)
+    if !mouse.pressed(MouseButton::Left) {
+        if let Some(panel) = dragging.mouse.take()
+            && let Ok((mut moveable, _)) = panels.get_mut(panel)
+        {
+            moveable.dropped = true;
+        }
+        if let Some(resizing) = dragging.mouse_corner.take() {
+            resizing.finish(&mut panels);
+        }
+    }
+    if let (Some(resizing), Some(from), Some(to)) =
+        (&mut dragging.mouse_corner, dragging.from, pointer.0)
     {
-        moveable.dropped = true;
+        dragging.from = Some(to);
+        resize_by(resizing, to - from, dragging.window, &mut panels);
     }
     if let (Some(panel), Some(from), Some(to)) = (dragging.mouse, dragging.from, pointer.0) {
         dragging.from = Some(to);
@@ -127,12 +152,23 @@ pub(in crate::widgets) fn take_presses(
                 .map(|target| finder.chain_of(target));
             let on_interface = chain.is_some();
             let part = chain.unwrap_or_default().into_iter().find_map(part_of);
+            dragging.touch_corner = match part {
+                Some(PanelPart::Corner(panel, corner)) => panels
+                    .get(panel)
+                    .ok()
+                    .and_then(|(moveable, _)| Resizing::start(panel, corner, moveable)),
+                _ => None,
+            };
             let taken = match part {
                 Some(PanelPart::TitleBar(panel)) => Some(panel),
                 Some(PanelPart::LeftForOwner) => None,
                 _ => on_interface.then_some(Entity::PLACEHOLDER),
             };
             dragging.touch = Some((start, taken));
+        }
+        if let Some(resizing) = &mut dragging.touch_corner {
+            let by = in_interface(gesture.drag, &scale);
+            resize_by(resizing, by, dragging.window, &mut panels);
         }
         if let Some((_, Some(panel))) = dragging.touch {
             if let Ok((mut moveable, _)) = panels.get_mut(panel) {
@@ -141,11 +177,15 @@ pub(in crate::widgets) fn take_presses(
             gesture.drag = Vec2::ZERO;
         }
     }
-    // The finger dragging a panel has lifted.
-    if gesture.first_finger.is_none()
-        && let Some((_, Some(panel))) = dragging.touch.take()
-        && let Ok((mut moveable, _)) = panels.get_mut(panel)
-    {
-        moveable.dropped = true;
+    // The finger dragging a panel, or a corner of one, has lifted.
+    if gesture.first_finger.is_none() {
+        if let Some((_, Some(panel))) = dragging.touch.take()
+            && let Ok((mut moveable, _)) = panels.get_mut(panel)
+        {
+            moveable.dropped = true;
+        }
+        if let Some(resizing) = dragging.touch_corner.take() {
+            resizing.finish(&mut panels);
+        }
     }
 }

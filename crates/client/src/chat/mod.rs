@@ -41,9 +41,11 @@ impl Plugin for ChatPlugin {
                 Update,
                 (
                     markup::bind_parts,
+                    markup::remember_place,
                     markup::show_button,
                     receive::read_server,
                     open::read_presses,
+                    open::focus_on_drop,
                     open::open_by_key.run_if(not(in_state(GameView::Connecting))),
                     panel::show_panel,
                     panel::show_tabs,

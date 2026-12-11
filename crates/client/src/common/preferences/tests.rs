@@ -48,6 +48,8 @@ fn preferences_read_back_as_saved() {
             closed: true,
             show_time: false,
             clock_24: true,
+            at: Some((0.25, 0.5)),
+            size: Some((320.0, 180.0)),
         },
         online: true,
         server_difficulties: shared::difficulty::Difficulties::only(

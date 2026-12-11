@@ -1,6 +1,6 @@
 # client: chat
 
-The chat panel (multiplayer chat plan PR 2 of 3; the rules and the server's side were PR 1, `shared::chat` and the server's `connections/chat`): a black box at the bottom left, above the Character, Quest Log, Trade and Chat buttons and clear of the action bar, with a Global tab and one tab per conversation told, the lines the server sends, and a box to type in. Not the rules of commands, lengths or who hears what, which are `shared::chat`'s and the server's. PR 3 adds resizing by the corner and items dropped into the box.
+The chat panel (multiplayer chat plan PRs 2 and 3 of 3; the rules and the server's side were PR 1, `shared::chat` and the server's `connections/chat`): a black panel at the bottom left, above the Character, Quest Log, Trade and Chat buttons and clear of the action bar until moved by its grip or resized by a corner (both remembered), with a Global tab and one tab per conversation told, the lines the server sends, and a box to type in that takes items dropped on it. Not the rules of commands, lengths or who hears what, which are `shared::chat`'s and the server's.
 
 ## Files
 
@@ -9,10 +9,10 @@ The chat panel (multiplayer chat plan PR 2 of 3; the rules and the server's side
 - `chat/send.rs`: `typed`: a line typed into what to ask (`ChatAsk`) by `shared::chat::parse`: plain words said, or told on a Tell tab; `/tell` opens or chooses the tab (alone, only that); `/r` the last teller or "No one has told you anything yet."; `/help`, unknown commands and lines too long answered here as system lines worded from `chat.ftl`; `/me` and `/claim` to the server. A claim code is never kept in the lines sent. `worded`, `HELP`.
 - `chat/receive.rs`: `read_server` (`Welcome`: the player's name, another character's chat starting afresh; `ServerMessage::Chat`), `take` (tells to and from into the teller's tab, setting the last teller; system lines into the tab chosen; the rest Global), `kept` (system lines worded with their args; the player's own tell shown with their name).
 - `chat/words.rs`: `runs` (a line as `widgets::Run`s: `[12:45pm] ` or `[12:45] ` grey when shown, a gold crown from the icon font for a staff mark, the bold name green on the same planet, blue in the Hall or Inn, orange elsewhere, white for the player, then `: words`; `* name words` for `/me`; a bold gold `*** SYSTEM *** ` before system lines), `name_at` (which run is the name), `time_words`, `name_colour`.
-- `chat/markup.rs`: `PANEL` (`chat/panel`, a `div class="chat"` 400 × 240 at left 8, bottom 50: the `tab-bar` `tabs`, `close_tab` (hidden on Global) and `close`, the `scroll` `log` holding the `canvas` `lines`, the text box `say`, 256 places), `BUTTON` (`hud/chat`, left 128), `spawn_chat`, `bind_parts` (the box `takes_keys = false`, the log `widgets::StickToBottom`, the canvas a column), `show_button` (hidden while connecting).
+- `chat/markup.rs`: `PANEL` (`chat/panel`, a `panel grip resizable class="chat"` 400 × 240 at left 8, bottom 50, in its own document on `top_strip`: the `tab-bar` `tabs`, `close_tab` (hidden on Global) and `close`, the `scroll` `log` holding the `canvas` `lines`, the text box `say`, 256 places, `accepts-items`), `BUTTON` (`hud/chat`, left 128), `spawn_chat` (the place and size saved, set on the panel before it is first placed), `remember_place` (`widgets::PanelMoved` and `PanelResized` into `ChatPrefs::at` and `size` once let go), `bind_parts` (the panel `ChatPanel`, the box `takes_keys = false`, the log `widgets::StickToBottom`, the canvas a column), `show_button` (hidden while connecting).
 - `chat/icon.rs`: `chat_icon`, a speech bubble drawn in code in the Character button's ink.
 - `chat/keys.rs`: `read_keys`: while the box has the keyboard, Return sends (and gives the keyboard back if Enter or `/` gave it), Esc or a press elsewhere gives it back, Up and Down step through lines sent; then every key is taken, so nothing else sees them.
-- `chat/open.rs`: `open_by_key` (`common::Action::Chat`, Enter, and `ChatCommand`, `/`, which starts the line with `/`: open the panel and give the box the keyboard), `read_presses` (tabs chosen, the close buttons, the Chat button opening or closing it).
+- `chat/open.rs`: `open_by_key` (`common::Action::Chat`, Enter, and `ChatCommand`, `/`, which starts the line with `/`: open the panel and give the box the keyboard), `focus_on_drop` (an item dropped on the box, `common::DroppedOnText`, gives it the keyboard), `read_presses` (tabs chosen, the close buttons, the Chat button opening or closing it).
 - `chat/panel.rs`: `show_panel` (hidden when closed, `common::ChatPrefs::closed`, or while connecting), `show_tabs` (`Dom::set_options`, a dot before unread ones), `tab_words`.
 - `chat/lines.rs`: `show_lines`: the chosen tab's lines as `widgets::styled_text`s in the canvas, only new ones added, all again when the tab, the time settings or the player's name change.
 - `chat/names.rs`: `LineName`, `click_name`: a click or tap on someone else's name (found from `TextLayoutInfo`'s runs and their `StyledRun`) opens their tab with the keyboard in the box.
@@ -23,10 +23,10 @@ The chat panel (multiplayer chat plan PR 2 of 3; the rules and the server's side
 
 ## Depends on
 
-- `common`: `Preferences` (`ChatPrefs`, controls), `Wording`, `GameView`, `unix_now`, `local_hour_minute`.
+- `common`: `Preferences` (`ChatPrefs`, controls), `Wording`, `GameView`, `DroppedOnText`, `unix_now`, `local_hour_minute`.
 - `connection`: `FromServer`, `ToServer`.
 - `dom`: the markup, `Dom`, `UiEvent`, `Hit`, `Click`, `Solid`, `DomInput`.
-- `widgets`: `TextBox`, `TextFocus`, `SoftKeyPressed`, `styled_text` / `Run` / `StyledRun`, `StickToBottom`, `ButtonTooltip`, `UiId`.
+- `widgets`: `TextBox`, `TextFocus`, `SoftKeyPressed`, `styled_text` / `Run` / `StyledRun`, `StickToBottom`, `ButtonTooltip`, `UiId`, `PanelMoved`, `PanelResized`.
 - `shared::chat`, `shared::name`, `shared::lang`.
 
 ## Used by
@@ -37,4 +37,5 @@ The chat panel (multiplayer chat plan PR 2 of 3; the rules and the server's side
 
 - The time is the local system time each line arrived (`ChatPrefs::show_time`, `clock_24`).
 - Lines are kept for the session only, 500 a tab.
+- Items in a line are shown by `widgets`' styled text as their pictures, with their popups; the ids in a line are the server's snapshots taken when it was sent, asked after through `item_text` (`LookUpItems`) as any item not carried. An item not carried when sent is refused by the server with a system line ("You can only show items you carry.").
 - Bold is Lexend's own bold weight: the font is variable, so no other file is needed.

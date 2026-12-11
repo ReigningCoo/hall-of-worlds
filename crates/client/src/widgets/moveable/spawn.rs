@@ -21,6 +21,12 @@ pub struct MoveablePanel {
     /// A drag has just let go of it: `place_panels` says where it ended up
     /// (`PanelMoved`).
     pub(super) dropped: bool,
+    /// A resizable panel's size, in logical pixels (`make_resizable`); a panel
+    /// without one fits its contents.
+    pub(super) size: Option<Vec2>,
+    /// A corner has just been let go of: `place_panels` says its size
+    /// (`PanelResized`).
+    pub(super) resized: bool,
 }
 
 /// Where a moveable panel first goes, in logical pixels.
@@ -30,6 +36,8 @@ pub enum PanelPlace {
     TopLeft(Vec2),
     /// Its bottom-right corner this far left of and above the window's.
     BottomRight(Vec2),
+    /// Its bottom-left corner this far right of and above the window's.
+    BottomLeft(Vec2),
     /// Its top-left corner at this share of the window across and down, as
     /// `PanelMoved` gives it: for a place saved between runs.
     Share(Vec2),
@@ -47,13 +55,23 @@ impl MoveablePanel {
     fn new(place: PanelPlace) -> Self {
         let at = match place {
             PanelPlace::TopLeft(at) => at,
-            PanelPlace::BottomRight(_) | PanelPlace::Share(_) => Vec2::ZERO,
+            _ => Vec2::ZERO,
         };
         Self {
             at,
             window: None,
             first: Some(place),
             dropped: false,
+            size: None,
+            resized: false,
+        }
+    }
+
+    /// Changes a resizable panel's size until it has been placed, as
+    /// `start_at` does its place: a size saved between runs.
+    pub fn start_size(&mut self, size: Vec2) {
+        if self.first.is_some() && self.size.is_some_and(|now| now != size) {
+            self.size = Some(size.max(super::LEAST_PANEL_SIZE));
         }
     }
 
@@ -72,6 +90,11 @@ impl MoveablePanel {
     pub fn starts_at(&self) -> Option<PanelPlace> {
         self.first
     }
+
+    /// Its size, if it is resizable.
+    pub fn size(&self) -> Option<Vec2> {
+        self.size
+    }
 }
 
 /// On a moveable panel's title: the panel it names.
@@ -86,6 +109,8 @@ pub(in crate::widgets) enum PanelPart {
     Body(Entity),
     TitleBar(Entity),
     Close(Entity),
+    /// One of a resizable panel's corners, which resizes it.
+    Corner(Entity, super::Corner),
     /// Stops it reaching widgets under it, but leaves it for its owner to read
     /// from the mouse and fingers (`dom::OwnPointer`).
     LeftForOwner,
@@ -175,6 +200,36 @@ pub fn spawn_grip_panel(commands: &mut Commands, place: PanelPlace) -> (Entity, 
     commands.entity(root).add_children(&[grip, content]);
     commands.write_message(RaisePanel(root));
     (root, content)
+}
+
+/// Makes a moving panel resizable by its corners, at this size to start
+/// with (in logical pixels, never less than `LEAST_PANEL_SIZE`): its contents
+/// then take the room it has rather than it fitting them, so put them in
+/// something that fills.
+pub fn make_resizable(commands: &mut Commands, panel: Entity, content: Entity, size: Vec2) {
+    let size = size.max(super::LEAST_PANEL_SIZE);
+    commands
+        .entity(panel)
+        .entry::<MoveablePanel>()
+        .and_modify(move |mut moveable| {
+            moveable.size = Some(size);
+        });
+    commands
+        .entity(panel)
+        .entry::<Node>()
+        .and_modify(move |mut node| {
+            node.width = px(size.x);
+            node.height = px(size.y);
+        });
+    commands
+        .entity(content)
+        .entry::<Node>()
+        .and_modify(|mut node| {
+            node.flex_grow = 1.0;
+            node.min_height = px(0.0);
+            node.min_width = px(0.0);
+        });
+    super::resize::spawn_corners(commands, panel);
 }
 
 /// A moveable panel's outside, hidden until placed, with `top` padding.

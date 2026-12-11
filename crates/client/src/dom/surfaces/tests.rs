@@ -161,3 +161,44 @@ fn a_moving_panel_takes_its_title_and_start_from_its_element() {
     let mut raised = world.resource_mut::<Messages<RaisePanel>>();
     assert!(raised.drain().any(|raise| raise.0 == panel));
 }
+
+static RESIZABLE: Template = html!(
+    "resizable",
+    r#"<form id="b">
+        <panel id="sized" grip resizable left="8" bottom="50" width="400" height="240"><p>In</p></panel>
+    </form>"#
+);
+
+#[test]
+fn a_resizable_panel_starts_at_its_size_from_the_bottom_left_and_takes_a_saved_one() {
+    let mut app = app();
+    app.world_mut().spawn(document(&RESIZABLE));
+    app.update();
+    let panel = find(&mut app, "b/sized");
+    let moveable = |app: &App| *app.world().get::<MoveablePanel>(panel).unwrap();
+    assert_eq!(moveable(&app).size(), Some(Vec2::new(400.0, 240.0)));
+    assert_eq!(
+        moveable(&app).starts_at(),
+        Some(PanelPlace::BottomLeft(Vec2::new(8.0, 50.0)))
+    );
+    let saved = |mut dom: Dom| {
+        dom.set("b/sized", "width", "300");
+        dom.set("b/sized", "height", "180");
+    };
+    app.world_mut().run_system_once(saved).unwrap();
+    app.update();
+    assert_eq!(moveable(&app).size(), Some(Vec2::new(300.0, 180.0)));
+}
+
+#[test]
+fn only_a_panel_that_moves_is_resizable() {
+    let template = Template {
+        name: "bad",
+        source: "<panel resizable/>",
+    };
+    let error = template.checked().unwrap_err();
+    assert_eq!(
+        error.what,
+        "`resizable` is for a `<panel>` that moves (`moveable` or `grip`)"
+    );
+}

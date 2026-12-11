@@ -12,7 +12,7 @@ use crate::dom::check::{Checked, CheckedNode};
 use crate::dom::parts::{AlwaysBars, Control, ControlOf, Darkened, SurfaceOf};
 use crate::dom::tag::Tag;
 use crate::widgets::{
-    AutoScroll, PanelPlace, UiId, panel, panel_title, roll_ends, spawn_dialog,
+    AutoScroll, PanelPlace, UiId, make_resizable, panel, panel_title, roll_ends, spawn_dialog,
     spawn_filling_scroll_area, spawn_fullscreen_layer, spawn_grip_panel, spawn_moveable_panel,
     spawn_sized_layer, spawn_wide_scroll_area,
 };
@@ -32,14 +32,17 @@ fn pixels(length: Option<Length>) -> Option<f32> {
     }
 }
 
-/// Where a panel that moves starts: by its `left` and `top`, or its `right`
-/// and `bottom` from the window's far corner. A `left` and `top` in `%` are
+/// Where a panel that moves starts: by its `left` and `top`, its `right`
+/// and `bottom` from the window's far corner, or its `left` and `bottom`. A `left` and `top` in `%` are
 /// shares of the window, as a place the player left it at is saved.
 pub(in crate::dom) fn place_of(attrs: &Attrs) -> PanelPlace {
     if let (Some(Length::Percent(left)), Some(Length::Percent(top))) = (attrs.left, attrs.top) {
         return PanelPlace::Share(Vec2::new(left, top) / 100.0);
     }
     match (pixels(attrs.right), pixels(attrs.bottom)) {
+        (None, Some(bottom)) if attrs.left.is_some() => {
+            PanelPlace::BottomLeft(Vec2::new(pixels(attrs.left).unwrap_or(0.0), bottom))
+        }
         (None, None) => {
             let corner = |side| pixels(side).unwrap_or(START);
             PanelPlace::TopLeft(Vec2::new(corner(attrs.left), corner(attrs.top)))
@@ -69,6 +72,7 @@ impl Builder<'_, '_, '_> {
         let (widget, content, buttons) = match element.tag {
             Tag::Panel if attrs.has("grip") => {
                 let (root, content) = spawn_grip_panel(self.commands, place_of(attrs));
+                self.resizable(element, root, content);
                 (root, content, None)
             }
             Tag::Panel => {
@@ -80,6 +84,7 @@ impl Builder<'_, '_, '_> {
                 if attrs.has("rolled") {
                     roll_ends(self.commands, root);
                 }
+                self.resizable(element, root, content);
                 (root, content, None)
             }
             Tag::Dialog if attrs.has("modal") => {
@@ -132,6 +137,27 @@ impl Builder<'_, '_, '_> {
                 }
                 _ => self.nodes(entity, std::slice::from_ref(node), within),
             }
+        }
+    }
+
+    /// A `resizable` panel that moves: its corners resize it, from its
+    /// `width` and `height` (the panel's whole size); its look's background,
+    /// if its class has one, is the panel's own in place of parchment.
+    fn resizable(&mut self, element: &Checked, root: Entity, content: Entity) {
+        let attrs = &element.attrs;
+        if let Some(colour) = self
+            .theme
+            .look(element.tag, attrs.class.as_deref())
+            .background
+        {
+            self.commands.entity(root).insert(BackgroundColor(colour));
+        }
+        if attrs.has("resizable") {
+            let size = Vec2::new(
+                pixels(attrs.width).unwrap_or(0.0),
+                pixels(attrs.height).unwrap_or(0.0),
+            );
+            make_resizable(self.commands, root, content, size);
         }
     }
 

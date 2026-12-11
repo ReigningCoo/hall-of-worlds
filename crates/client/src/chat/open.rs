@@ -1,13 +1,15 @@
 //! Opening and closing: Enter (Chat) or `/` (Chat Command, which starts the
 //! line with `/`) open the panel with the keyboard in its box; the Chat button
 //! opens or closes it, as does the panel's close button; a tab chosen is read,
-//! and the button beside the tabs closes the conversation chosen.
+//! and the button beside the tabs closes the conversation chosen. An item
+//! dropped on the box (written in at its caret by `widgets`) gives it the
+//! keyboard, so Enter sends it.
 
 use bevy::prelude::*;
 
 use super::markup::SayBox;
 use super::state::Chat;
-use crate::common::{Action, Preferences};
+use crate::common::{Action, DroppedOnText, Preferences};
 use crate::dom::{UiEvent, UiValue};
 use crate::widgets::{TextBox, TextFocus};
 
@@ -38,6 +40,16 @@ pub(super) fn open_by_key(
     chat.by_key = true;
     if command {
         text_box.text = "/".into();
+    }
+}
+
+pub(super) fn focus_on_drop(
+    mut dropped: MessageReader<DroppedOnText>,
+    mut focus: ResMut<TextFocus>,
+    boxes: Query<Entity, With<SayBox>>,
+) {
+    if let Some(drop) = dropped.read().filter(|drop| boxes.contains(drop.on)).last() {
+        focus.0 = Some(drop.on);
     }
 }
 

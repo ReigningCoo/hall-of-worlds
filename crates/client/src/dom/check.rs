@@ -105,6 +105,10 @@ impl Checker {
         if (tag.needs_id() || moves) && own_id.is_none() {
             return Err(error(format!("`<{name}>` needs an `id`")));
         }
+        if attrs.has("resizable") && !moves {
+            let what = "`resizable` is for a `<panel>` that moves (`moveable` or `grip`)";
+            return Err(error(what.into()));
+        }
         if attrs.has("gutter") && inside.parent != Some(Tag::Summary) {
             let what = "`gutter` is for what is straight inside a `<summary>`";
             return Err(error(what.into()));
