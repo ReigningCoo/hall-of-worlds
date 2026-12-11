@@ -156,7 +156,7 @@ pub(in crate::item_art) fn build_pair(form: &HandsForm, frame: &Frame, digits: u
     for side in Side::BOTH {
         model.join(build_hand(form, frame, side, digits));
     }
-    model
+    model.all_on_arm()
 }
 
 /// Both hands built on an ordinary body, laid down for their picture: fingers down,

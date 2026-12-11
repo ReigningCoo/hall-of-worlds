@@ -72,7 +72,7 @@ pub(in crate::item_art) fn build(form: &ArmsForm, frame: &Frame) -> Model {
     for &side in form.sides.sides() {
         model.join(build_arm(form, frame, side));
     }
-    model
+    model.all_on_arm()
 }
 
 /// The piece built on an ordinary body for its picture, the arms bent at the elbow,

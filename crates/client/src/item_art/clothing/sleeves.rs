@@ -64,7 +64,7 @@ impl Wear<'_> {
             };
             let rows = (((to - from) / 35.0).ceil() as usize).max(2);
             plate(
-                model.of(stuff),
+                model.arm_of(stuff),
                 &ring_grid(&surface, rows, ROUND),
                 self.thick,
                 true,
@@ -110,7 +110,7 @@ impl Wear<'_> {
                 }
             };
             plate(
-                model.of(stuff),
+                model.arm_of(stuff),
                 &ring_grid(&surface, rows, ROUND),
                 self.thick,
                 true,
@@ -153,7 +153,7 @@ impl Wear<'_> {
             for angle in [0.6, 0.0, -0.6] {
                 let (point, out) = arm.at(10.0, angle, self.sleeve_ease(ease) + 3.0);
                 blob(
-                    model.of(Stuff::Backing),
+                    model.arm_of(Stuff::Backing),
                     point,
                     Vec3::splat(4.0) + out.abs() * 2.0,
                 );
@@ -175,7 +175,12 @@ impl Wear<'_> {
                 let point = start + Vec3::new(0.0, -long * v, (u - 0.6) * wide);
                 (point, outward)
             };
-            plate(model.of(stuff), &grid(&surface, 6, 4), self.thick, false);
+            plate(
+                model.arm_of(stuff),
+                &grid(&surface, 6, 4),
+                self.thick,
+                false,
+            );
         }
     }
 }

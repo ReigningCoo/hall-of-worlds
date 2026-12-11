@@ -7,6 +7,8 @@ mod bones;
 pub(super) use bones::{BodyPart, Bones};
 mod mesh;
 mod pieces;
+
+pub(super) use pieces::Bends;
 mod rig;
 mod struck;
 mod weights;
@@ -60,10 +62,11 @@ impl CreatureModels {
                 reach = reach.max(Vec2::new(corner.x, corner.z).length());
             }
             // Held, slung and hung things move with one joint, whole.
-            let moves = piece
-                .with
-                .and_then(|part| rig.joint_of(part))
-                .map_or(Moves::ByPlace, Moves::With);
+            let moves = match piece.bends {
+                pieces::Bends::ByPlace => Moves::ByPlace,
+                pieces::Bends::Body => Moves::Body,
+                pieces::Bends::With(part) => rig.joint_of(part).map_or(Moves::ByPlace, Moves::With),
+            };
             parts.push((
                 meshes.add(mesh::part_mesh(
                     &piece.triangles,
@@ -105,6 +108,8 @@ pub(crate) fn rig_for_tests(kind: shared::creature::CreatureKind) -> crate::comm
     rig::rig_of(&shared::body::Layout::at_size(kind).expect("a body"))
 }
 
+#[cfg(test)]
+mod hem_tests;
 #[cfg(test)]
 mod skinning_tests;
 #[cfg(test)]

@@ -199,7 +199,7 @@ impl Cloth<'_> {
         };
         let rows = (((to - from) / 40.0).ceil() as usize).max(2);
         plate(
-            model.of(stuff),
+            model.arm_of(stuff),
             &ring_grid(&surface, rows, ROUND),
             CLOTH,
             true,

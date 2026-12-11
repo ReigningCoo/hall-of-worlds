@@ -38,3 +38,18 @@ fn a_beast_only_lowers_itself() {
     assert!(pose.lift.y < 0.0);
     assert_eq!(pose.turns, Pose::rest(rig.joints.len()).turns);
 }
+
+#[test]
+fn a_sneakers_elbows_stand_out_from_the_body() {
+    let (body, pose) = crouched(CreatureKind::Human, 1.0);
+    for arm in body.arms.iter().filter(|arm| arm.nth == 0) {
+        let points = pose.turns[arm.joints[0]] * Vec3::NEG_Y;
+        let outwards = match arm.side {
+            shared::body::Side::Left => points.x,
+            _ => -points.x,
+        };
+        assert!(outwards > 0.2, "{:?}: {points}", arm.side);
+        // Raised only a little: still pointing mostly down.
+        assert!(points.y < -0.7, "{:?}: {points}", arm.side);
+    }
+}

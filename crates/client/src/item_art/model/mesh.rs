@@ -35,10 +35,12 @@ pub(super) fn bounds_of<'a>(triangles: impl Iterator<Item = &'a Triangle>) -> Bo
     [low, high, Vec3::new(middle.x, -SUNK, middle.z)]
 }
 
-/// What a piece's points move with: their places, or one joint for all of them.
+/// What a piece's points move with: their places, their places but never the
+/// forearms or hands (a worn piece's body and skirt), or one joint for all of them.
 #[derive(Clone, Copy)]
 pub(super) enum Moves {
     ByPlace,
+    Body,
     With(usize),
 }
 
@@ -46,6 +48,7 @@ impl Moves {
     fn weights(self, weigher: &Weigher, at: Vec3) -> Weights {
         match self {
             Moves::ByPlace => weigher.at(at),
+            Moves::Body => weigher.body_at(at),
             Moves::With(joint) => rigid(joint),
         }
     }
@@ -104,8 +107,10 @@ pub(super) fn hull_mesh(
     let mut weights: Vec<Weights> = Vec::new();
     let mut indices: Vec<u32> = Vec::new();
     for &(triangles, moves) in pieces {
+        // Bending ones join whatever way they bend: they weigh alike where they meet,
+        // away from the forearms and hands.
         let with = match moves {
-            Moves::ByPlace => None,
+            Moves::ByPlace | Moves::Body => None,
             Moves::With(joint) => Some(joint),
         };
         for triangle in triangles {

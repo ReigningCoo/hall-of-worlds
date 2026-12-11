@@ -5,15 +5,17 @@ use bevy::prelude::*;
 use shared::body::{Hair, Layout};
 use shared::creature::CreatureKind;
 
+use super::super::armour::Cover;
 use super::super::armour::{set, worn};
 use super::super::colours::{self, Colours, material};
-use super::super::model::BodyPart;
+use super::super::model::{Bends, BodyPart};
 use super::super::{Look, body, clothing, held, sheath, shield};
 /// A body of this kind wearing these, in millimetres on its frame (a person's height,
 /// whatever the kind), in its own colours, with what can be seen of its hair; for
-/// each piece the body part it moves with whole, if any (`model::BodyPart`: what is
-/// held with its hand, a slung shield and what hangs at the hips with the trunk;
-/// everything else bends with the body by place); and its layout. The skin and a
+/// each piece how it bends (`model::Bends`: whole with its hand or the trunk for what
+/// is held, a slung shield and what hangs at the hips; what is worn on the body never
+/// with the forearms or hands; everything else with the body by place); and its
+/// layout. The skin and a
 /// taur's coat come first, either perhaps empty. `None` for a kind with no frame to
 /// wear things on.
 pub(in super::super) fn dressed(
@@ -21,21 +23,28 @@ pub(in super::super) fn dressed(
     worn: &[Look],
     colours: Colours,
     hair: Hair,
-) -> Option<(set::Coloured, Vec<Option<u32>>, Layout)> {
+) -> Option<(set::Coloured, Vec<Bends>, Layout)> {
     let layout = Layout::of(kind)?;
     // What is worn is built on the frame and moved into place: on a taur, up onto its
     // lower body.
     let (frame, offset) = layout.worn_frame()?;
     let offset = Vec3::new(offset[0] as f32, offset[1] as f32, offset[2] as f32);
-    let (skin, coat) = body::build_coated(&layout);
+    // The arms' skin apart: the rest never bends with the forearms or hands, as
+    // what is worn over it doesn't, so neither shows through the other.
+    let (skin, arms, coat) = body::build_coated_apart(&layout);
     let (skin, marked) = body::split_marks(&layout, skin, colours.marks);
+    let (arms, arms_marked) = body::split_marks(&layout, arms, colours.marks);
     let marks = colours.marks.map_or(colours.skin, |marks| marks.colour);
+    // The first five are the skin (`model`'s `SKIN_PIECES`).
     let mut pieces: set::Coloured = vec![
         (skin, material(colours.skin)),
         (marked, material(marks)),
         (coat, material(colours.coat)),
+        (arms, material(colours.skin)),
+        (arms_marked, material(marks)),
         (body::wings(&layout), material(colours.feathers)),
     ];
+    let mut bends = vec![Bends::Body; 3];
     // The hair on the upper body's head, for a taur, under whatever covers it.
     let head = layout.upper_body().unwrap_or(layout);
     let cover = super::cover::cover_of(worn, &frame, offset.y);
@@ -48,18 +57,22 @@ pub(in super::super) fn dressed(
         _ => None,
     });
     let wearer = clothing::Wearer::of(&layout, worn);
+    bends.resize(pieces.len(), Bends::ByPlace);
     for look in worn {
-        for (triangles, stuff) in worn::worn(look, &frame, rim.as_deref(), &wearer) {
+        for (triangles, stuff, cover) in worn::worn(look, &frame, rim.as_deref(), &wearer) {
             let moved = triangles
                 .into_iter()
                 .map(|triangle| triangle.map(|corner| corner + offset))
                 .collect();
             pieces.push((moved, stuff));
+            bends.push(match cover {
+                Cover::Body => Bends::Body,
+                Cover::Arm => Bends::ByPlace,
+            });
         }
     }
-    let mut with = vec![None; pieces.len()];
     for (held, hand) in held::held_in_hands(&layout, worn) {
-        with.extend(held.iter().map(|_| Some(hand)));
+        bends.extend(held.iter().map(|_| Bends::With(hand)));
         pieces.extend(held);
     }
     // A taur's upper trunk, where its hips and back are.
@@ -73,7 +86,7 @@ pub(in super::super) fn dressed(
     ];
     for piece in on_trunk.into_iter().flatten() {
         pieces.push(piece);
-        with.push(Some(trunk));
+        bends.push(Bends::With(trunk));
     }
-    Some((pieces, with, layout))
+    Some((pieces, bends, layout))
 }

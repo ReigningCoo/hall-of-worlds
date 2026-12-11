@@ -78,7 +78,7 @@ fn everything_worn_stays_outside_the_trunk_on_every_people() {
             worn_looks += 1;
             let deepest = parts
                 .iter()
-                .flat_map(|(triangles, _)| triangles.iter().flatten())
+                .flat_map(|(triangles, _, _)| triangles.iter().flatten())
                 .map(|&point| (trunk.inside(point), point))
                 .max_by(|a, b| a.0.total_cmp(&b.0))
                 .expect("a worn piece has points");

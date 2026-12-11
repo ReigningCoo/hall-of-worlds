@@ -2,12 +2,17 @@
 //! from the point's place alone: the bone nearest it, shared with any other bone
 //! nearly as near, so a limb bends smoothly at its joints. As a pure function of the
 //! place, corners of flat-faced pieces in the same place always move alike and the
-//! model never cracks however it is posed.
+//! model never cracks however it is posed. Worn pieces' bodies and skirts leave out
+//! the forearms and hands (`body_at`), and so do the dressed body's own trunk, legs
+//! and head, so a hem by the hands stays put when they move and no skin shows
+//! through it.
 
 use bevy::prelude::*;
+use shared::body::Role;
 
 use super::bones::distance_to;
 use crate::common::Rig;
+use crate::common::rig::{JointRole, RigJoint};
 
 /// The most joints a point moves with (Bevy's four).
 const MOST: usize = 4;
@@ -42,7 +47,25 @@ impl<'a> Weigher<'a> {
 
     /// The joints a point here moves with.
     pub(super) fn at(&self, at: Vec3) -> Weights {
-        let distance = |joint: &crate::common::rig::RigJoint| distance_to(at, joint.from, joint.to);
+        self.among(at, |_| true)
+    }
+
+    /// The same for a point of a dressed body's trunk, legs or head, or of what is
+    /// worn on them: never the forearms or hands (an arm's bones past the upper
+    /// arm), which hang beside the hips, so a hem there stays put when they move.
+    /// The upper arms still share the shoulders, so the seam there stays closed.
+    pub(super) fn body_at(&self, at: Vec3) -> Weights {
+        self.among(at, |joint| {
+            !(matches!(joint.role, JointRole::Limb(Role::Arm | Role::WingArm)) && joint.bone > 0)
+        })
+    }
+
+    /// The joints among those `may` allows that a point here moves with.
+    fn among(&self, at: Vec3, may: impl Fn(&RigJoint) -> bool) -> Weights {
+        let distance = |joint: &RigJoint| match may(joint) {
+            true => distance_to(at, joint.from, joint.to),
+            false => f32::MAX,
+        };
         let nearest = (self.rig.joints.iter())
             .map(distance)
             .fold(f32::MAX, f32::min);

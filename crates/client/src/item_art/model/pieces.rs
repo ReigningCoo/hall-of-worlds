@@ -8,14 +8,29 @@ use super::super::colours::{Colours, FLESH, material};
 use super::super::morph::blend_colours;
 use super::super::{Look, character};
 
+/// How a piece of a model moves.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::item_art) enum Bends {
+    /// With the body by place: the skin, hair, and what is worn on the arms.
+    ByPlace,
+    /// By place but never with the forearms or hands: what is worn on the body,
+    /// so a hem by the hands stays put when they are raised.
+    Body,
+    /// Whole with this body part (`BodyPart`): what is held, slung or hung.
+    With(u32),
+}
+
+/// How many of a dressed character's first pieces are its skin and coat
+/// (`character::dressed`): the skin, its markings, a taur's coat, then the arms'
+/// skin and markings.
+const SKIN_PIECES: usize = 5;
+
 /// One piece of a model.
 pub(super) struct Piece {
     /// Triangles in millimetres.
     pub(super) triangles: Vec<Triangle>,
     pub(super) material: StandardMaterial,
-    /// The body part (`BodyPart`) it moves with whole, if any: what is held, slung
-    /// or hung. Without, it bends with the body by place.
-    pub(super) with: Option<u32>,
+    pub(super) bends: Bends,
 }
 
 /// What a model is made of.
@@ -38,19 +53,19 @@ pub(super) fn pieces(look: &Look) -> Option<Pieces> {
             hair,
             height,
         } => {
-            let (pieces, with, layout) = character::dressed(*kind, worn, *colours, *hair)?;
+            let (pieces, bends, layout) = character::dressed(*kind, worn, *colours, *hair)?;
             // Every frame is a person's height: shrunk or grown to the kind's own, as
             // `Layout::at_size` does, then to its own Height.
             let standing = Layout::at_size(*kind)?.scaled(*height);
             let share = standing.spine.base[1] as f32 / (layout.spine.base[1] as f32).max(1.0);
-            let mut pieces: Vec<Piece> = (pieces.into_iter().zip(with))
-                .map(|((triangles, material), with)| Piece {
+            let mut pieces: Vec<Piece> = (pieces.into_iter().zip(bends))
+                .map(|((triangles, material), bends)| Piece {
                     triangles: scaled(triangles, share),
                     material,
-                    with,
+                    bends,
                 })
                 .collect();
-            let skin = (pieces[..3].iter())
+            let skin = (pieces[..SKIN_PIECES].iter())
                 .flat_map(|piece| &piece.triangles)
                 .copied()
                 .collect();
@@ -114,7 +129,7 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
     .map(|(triangles, colour)| Piece {
         triangles,
         material: material(colour),
-        with: None,
+        bends: Bends::ByPlace,
     })
     .collect();
     Pieces {
