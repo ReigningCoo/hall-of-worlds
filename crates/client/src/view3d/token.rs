@@ -18,6 +18,7 @@ mod parts;
 mod pick;
 #[cfg(feature = "debug-api")]
 mod pose_debug_api;
+mod shade;
 mod skinned;
 mod sync;
 mod tilt;

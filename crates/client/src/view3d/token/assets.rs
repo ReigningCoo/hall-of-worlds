@@ -6,6 +6,7 @@ use bevy::render::render_resource::Face;
 use std::f32::consts::{FRAC_PI_2, FRAC_PI_4, FRAC_PI_6, FRAC_PI_8, PI};
 
 use super::super::CAMERA_FOV_DEGREES;
+use super::shade::shade_sides;
 use super::{
     COMPLETED_OPACITY, COMPLETED_SHADE, DIAMETER, HALF_THICKNESS, ICON_ART_PIXELS,
     ICON_FILE_PIXELS, ICON_GAP_PIXELS, ICON_PIXEL, ICON_SHADOW_PIXELS, OUTLINE_PIXELS,
@@ -101,8 +102,9 @@ impl TokenAssets {
         Self {
             window_height,
             camera_distance,
-            bodies: Size::ALL
-                .map(|size| TokenShape::ALL.map(|shape| meshes.add(prism(shape, size, 0.0)))),
+            bodies: Size::ALL.map(|size| {
+                TokenShape::ALL.map(|shape| meshes.add(shade_sides(prism(shape, size, 0.0))))
+            }),
             outlines: Size::ALL
                 .map(|size| TokenShape::ALL.map(|shape| meshes.add(prism(shape, size, outline)))),
             xray_outlines: Size::ALL.map(|size| {
@@ -110,10 +112,11 @@ impl TokenAssets {
             }),
             colours: [false, true].map(|completed| {
                 Attitude::ALL.map(|attitude| {
-                    // Lit, so the sun shades the top and sides differently and
-                    // it reads as 3D.
+                    // Unlit, so a base is the same colour in sun, shadow and
+                    // lamplight; the mesh's vertex colours shade its sides
+                    // (`shade_sides`) so it still reads as 3D.
                     materials.add(StandardMaterial {
-                        perceptual_roughness: 0.6,
+                        unlit: true,
                         ..fade(attitude.colour(), completed)
                     })
                 })
