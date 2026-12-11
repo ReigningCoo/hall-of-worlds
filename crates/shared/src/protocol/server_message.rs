@@ -56,10 +56,9 @@ pub enum ServerMessage {
     GroundGone { at: crate::spot::Spot },
     /// Who keeps each shop of a town (after `Buildings`), by `BuildingLook::id`; behind the door.
     Keepers(Vec<Keeper>),
-    /// The player is in the game: the world they are in, its time (worked out
-    /// from the server's clock, which reads `server_clock` seconds now),
-    /// and where they are on its world map (where they left off). If they
-    /// were in a site, `EnterLevel` follows.
+    /// The player is in the game: the world they are in, its time (worked out from the server's
+    /// clock, which reads `server_clock` seconds now), and where they are on its world map (where
+    /// they left off). If they were in a site, `EnterLevel` follows.
     Welcome {
         /// The character's name, as chosen in making them, and id (for `debug_report`).
         name: String,
@@ -90,10 +89,9 @@ pub enum ServerMessage {
     ForgetWorldMap,
     /// A new whole hour has begun (`% 24` the time of day); the tide follows it.
     Hour(u32),
-    /// Lightning: `flash` where the player is (`WeatherField::lightning`,
-    /// checked once a second), and a bolt striking here, near enough to be
-    /// seen, if one does (never on a player or by a poi). One message for each
-    /// bolt in sight, the flash with the first.
+    /// Lightning: `flash` where the player is (`WeatherField::lightning`, checked once a second),
+    /// and a bolt striking here, near enough to be seen, if one does (never on a player or by a
+    /// poi). One message for each bolt in sight, the flash with the first.
     Lightning { flash: bool, strike: Option<Strike> },
     /// The world's time has been moved, or now runs at another rate.
     WorldClock(WorldTime),
@@ -294,7 +292,9 @@ pub enum ServerMessage {
     InnMess(Vec<crate::inn::MessMark>),
     /// The player's shield being set on the ground or taken up (`ShieldNews`).
     Shield(super::ShieldNews),
-    /// Whether the player is searching now (`Ability::Search`, a toggle, hidden pois plan PR 3):
-    /// after a change, `false` on joining.
+    /// Whether the player is searching now (`Ability::Search`, a toggle): after a change, `false`
+    /// on joining.
     Searching(bool),
+    /// A line of chat for the player (`crate::chat`): said, done, told, or the server's.
+    Chat(crate::chat::ChatLine),
 }

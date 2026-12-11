@@ -267,7 +267,7 @@ fn exit_when_alone(connections: Res<Connections>, mut exit: MessageWriter<AppExi
 fn announce_claim(code: Option<&str>) {
     if let Some(code) = code {
         warn!(
-            "This server has no Owner. Make a new character named {code} to become it (also in owner-claim.txt in the data folder)"
+            "This server has no Owner. Type /claim {code} in chat while playing to become it (also in owner-claim.txt in the data folder)"
         );
     }
 }

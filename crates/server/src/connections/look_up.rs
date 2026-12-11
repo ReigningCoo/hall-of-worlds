@@ -1,13 +1,15 @@
 //! Items asked after by id (`ClientMessage::LookUpItems`), for showing them
 //! where they are written into text (`shared::item_text`). Anything loaded is
-//! looked in: what players carry, and every open world's loaded sites. Each is
-//! told as the player may know it, alone, and never where it is.
+//! looked in: items shown in chat (`chat/items.rs`), what players carry, and
+//! every open world's loaded sites. Each is told as the player may know it,
+//! alone, and never where it is.
 
 use bevy::prelude::*;
 use shared::id::Id;
 use shared::item::Item;
 use shared::protocol::{MOST_LOOKED_UP, ServerMessage};
 
+use super::chat::ChatItems;
 use super::{Client, Phase};
 use crate::ServerWorlds;
 
@@ -29,7 +31,11 @@ impl Client {
 }
 
 /// Tells each client that asked what the items it asked after are.
-pub(super) fn answer_look_ups(clients: &mut [Client], worlds: &mut ServerWorlds) {
+pub(super) fn answer_look_ups(
+    clients: &mut [Client],
+    worlds: &mut ServerWorlds,
+    chat_items: &ChatItems,
+) {
     for i in 0..clients.len() {
         if clients[i].gone || clients[i].looking_up.is_empty() {
             continue;
@@ -37,7 +43,7 @@ pub(super) fn answer_look_ups(clients: &mut [Client], worlds: &mut ServerWorlds)
         let asked = std::mem::take(&mut clients[i].looking_up);
         let (mut found, mut unknown) = (Vec::new(), Vec::new());
         for id in asked {
-            match find_loaded(clients, worlds, id) {
+            match (chat_items.find(id)).or_else(|| find_loaded(clients, worlds, id)) {
                 Some(item) => found.push(item.alone()),
                 None => unknown.push(id),
             }

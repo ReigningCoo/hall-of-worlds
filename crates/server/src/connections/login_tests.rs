@@ -204,44 +204,19 @@ fn named(name: &str) -> ClientMessage {
 }
 
 #[test]
-fn the_claim_code_as_a_name_makes_the_account_the_owner() {
+fn the_claim_code_as_a_name_is_only_a_name() {
     let provider = FakeProvider::start();
     let mut server = Server::new(Some(provider.logins("secret")));
     let roles = &mut server.connections.as_mut().unwrap().accounts.roles;
     let code = roles.start_claim().unwrap().unwrap();
-
-    // Not a guest's.
-    let (guest, _) = server.connect();
-    server.send(
-        &guest,
-        ClientMessage::Login(Credentials::Guest(GuestToken([3; 32]))),
-    );
-    let told = server.send(&guest, named(&code));
-    assert!(
-        matches!(&told[..], [ServerMessage::CharacterRefused(why)] if why.contains("guest")),
-        "{told:?}"
-    );
-
     let (end, _) = server.connect();
     through_provider(&mut server, &end, "good");
     let clients = &server.connections.as_ref().unwrap().clients;
     let account = clients.last().unwrap().account.unwrap();
-    let told = server.send(&end, named(&code));
-    assert_eq!(
-        told,
-        [ServerMessage::Refused(super::new_character::CLAIMED.into())]
-    );
+    server.send(&end, named(&code));
     let connections = server.connections.as_mut().unwrap();
-    assert!(
-        connections
-            .accounts
-            .account(&account)
-            .unwrap()
-            .characters
-            .is_empty()
-    );
     let held = connections.accounts.roles.held(account, false, 0);
-    assert!(held.badge.id.is(shared::role::OWNER));
+    assert!(!held.badge.id.is(shared::role::OWNER));
 }
 
 #[test]

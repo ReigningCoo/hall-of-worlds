@@ -98,16 +98,17 @@ impl Roles {
         Ok(())
     }
 
-    /// If `name` is the claim code: the account becomes the Owner (`Ok`), or
-    /// can't, being a guest's (`Err`). `None` for any other name.
+    /// If `code` is the claim code (`/claim` in chat): the account becomes the
+    /// Owner (`Ok`), or can't, being a guest's (`Err`). `None` for any other
+    /// code, or with no claim open.
     pub(crate) fn try_claim(
         &mut self,
         account: AccountId,
         guest: bool,
-        name: &str,
+        code: &str,
         now: u64,
     ) -> Option<Result<(), String>> {
-        if self.claim.as_deref() != Some(name.trim()) {
+        if self.claim.as_deref() != Some(code.trim()) {
             return None;
         }
         if guest {

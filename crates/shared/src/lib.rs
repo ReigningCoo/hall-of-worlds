@@ -25,6 +25,7 @@ pub mod cask;
 pub mod cask_rack;
 pub mod celestial;
 pub mod cellar;
+pub mod chat;
 pub mod chest;
 pub mod clay;
 pub mod clearance;

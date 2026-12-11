@@ -37,6 +37,7 @@ mod campfire;
 mod cast;
 mod change_kind;
 mod characters;
+mod chat;
 mod client;
 mod collect_water;
 mod combat;
@@ -144,11 +145,12 @@ pub(crate) use trade::trade_opened;
 pub(super) use welcome::made_for;
 use welcome::welcome;
 
-/// The clients connected to this server, and the accounts they log in to.
+/// The clients connected to this server, the accounts they log in to, and items shown in chat.
 #[derive(Resource, Default)]
 pub struct Connections {
     clients: Vec<Client>,
     accounts: Accounts,
+    chat_items: chat::ChatItems,
 }
 
 /// What a client is told when saves can't be reached. Nothing has been lost.
@@ -273,8 +275,7 @@ pub struct Client {
     pub(crate) world_chunks: BTreeSet<ChunkPos>,
     /// The roads it has been sent on this connection.
     pub(crate) sent_roads: BTreeSet<shared::road::RoadLink>,
-    /// Every poi shown, known or not: on a server where all are known
-    /// (`ServerOptions::all_pois_known`), or by dev tools.
+    /// Every poi shown, known or not: where all are known (`ServerOptions::all_pois_known`), or by dev tools.
     pub(crate) reveal_pois: bool,
     /// Maps the player has been put on since `Welcome` (`Step`); the last step dealt with this tick.
     map: u32,
@@ -283,10 +284,11 @@ pub struct Client {
     steps_done: u32,
     /// Items it has asked after (`LookUpItems`), answered once this tick's messages are read.
     looking_up: Vec<Id>,
+    /// Its chat: how fast it talks, and its lines waiting to be delivered (`chat.rs`).
+    chat: chat::Chat,
     /// Dev tools for other players (Give Item, Learn Skills), once messages are read.
     for_others: Vec<(Id, for_others::ForOther)>,
-    /// Abilities begun or called off this tick, for everyone who sees them
-    /// (`entities::sync`).
+    /// Abilities begun or called off this tick, for everyone who sees them (`entities::sync`).
     pub(crate) acted: Vec<crate::entities::Acted>,
     /// Casts' gestures this tick, for everyone who sees them (`entities::sync`).
     pub(crate) cast_news: Vec<shared::protocol::CastNews>,

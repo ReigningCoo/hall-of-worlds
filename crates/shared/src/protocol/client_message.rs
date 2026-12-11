@@ -53,8 +53,7 @@ pub enum ClientMessage {
     Step { map: u32, number: u32, step: Step },
     /// A move on a level or in the Hall, straight to `to` (`protocol::moves`).
     Move { map: u32, number: u32, to: Spot },
-    /// Go into the poi in this world map chunk, if near enough (`poi::can_enter_from`):
-    /// into the wilderness where it is set in, at its entrance or where last walked out.
+    /// Go into the poi in this chunk if near (`poi::can_enter_from`): its wilderness, at its entrance.
     EnterSite { chunk: ChunkPos },
     /// Use what is underfoot: stairs, or outside ground at the level's edge (to the world map); in
     /// the Hall, walking off its edge in front of a way into The Way Inn (`hall::inn_way_behind`).
@@ -82,9 +81,8 @@ pub enum ClientMessage {
     },
     /// Puts as much of a carried stack's top as fits on a carried look-alike: `Inventory`, done or not.
     StackItem { item: Id, onto: Id },
-    /// Lays out a carried grid again, in one go (`Inventory::sort_grid`): what looks
-    /// the same stacked, then largest first from the top left. Answered with
-    /// `Inventory`; nothing changes if something wouldn't fit.
+    /// Lays out a carried grid again, in one go (`Inventory::sort_grid`): what looks the same
+    /// stacked, then largest first from the top left. `Inventory`; nothing changes if it won't fit.
     SortGrid { holder: Holder },
     /// Some of the items of a carried stack (a mixed one), lifted out together, keeping their
     /// order: `then` is what to do with them, by the id of the lowest. It is one of `MoveItem`,
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     Pottery(crate::pottery::PotteryOrder),
     /// Salt from a carried stack on carried meat or a raw hide (`shared::durability`): `Inventory`.
     Salt { salt: Id, target: Id },
+    /// A line of chat (`crate::chat`): checked, then said, done or told, or a claim tried.
+    Chat(crate::chat::ChatAsk),
 }

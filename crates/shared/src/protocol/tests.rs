@@ -42,6 +42,11 @@ fn pings_and_pongs_are_recognised_from_their_bytes() {
 fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
     let client = vec![
         ClientMessage::SetLockdown(true),
+        ClientMessage::Chat(crate::chat::ChatAsk::Tell {
+            to: "Brin".into(),
+            text: "hi".into(),
+        }),
+        ClientMessage::Chat(crate::chat::ChatAsk::Claim("code".into())),
         ClientMessage::Hello {
             protocol: PROTOCOL_VERSION,
             makes_characters: false,
@@ -338,6 +343,17 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
     ];
     let server = vec![
         ServerMessage::Lockdown(true),
+        ServerMessage::Chat(crate::chat::ChatLine {
+            kind: crate::chat::ChatKind::TellFrom,
+            name: "Brin".into(),
+            mark: None,
+            place: crate::chat::Where::HallOrInn,
+            text: "hi".into(),
+            args: Vec::new(),
+        }),
+        ServerMessage::Chat(crate::chat::ChatLine::system(
+            crate::chat::SystemLine::NotOnline { name: "Odo".into() },
+        )),
         ServerMessage::Herbs(crate::herb::Herbs::built_in()),
         ServerMessage::DevMobInfo {
             mob: crate::id::Id::for_test(4),
