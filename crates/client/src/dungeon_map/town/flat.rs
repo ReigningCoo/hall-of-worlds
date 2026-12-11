@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use super::super::CELL_SIZE;
 use super::super::mesh::MEMORY_SHADE;
 use super::super::walls::{Layer, Layers, Scene};
-use super::{HALF_CELL, Paint, cell_centre, emit, road_paint};
+use super::{HALF_CELL, Paint, emit, road_paint};
 
 /// The flat road at `(x, y)`.
 pub fn build_flat(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
@@ -14,7 +14,7 @@ pub fn build_flat(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
     };
     let layer = flat_layer(scene, x, y);
     let patch = Rect::from_corners(Vec2::splat(-HALF_CELL), Vec2::splat(HALF_CELL));
-    flat_patch(layers, scene, layer, cell_centre(x, y), patch, paint);
+    flat_patch(layers, scene, layer, scene.centre(x, y), patch, paint);
 }
 
 pub(in crate::dungeon_map) fn flat_layer(scene: &Scene, x: i64, y: i64) -> Layer {

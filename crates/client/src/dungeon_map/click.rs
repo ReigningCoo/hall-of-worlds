@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use shared::dungeon::Cell;
 use shared::protocol::{ClientMessage, DevMob, DevMobTool};
-use shared::spot::{CELL_SPAN, Spot};
+use shared::spot::Spot;
 
 use super::Shown;
 use super::ground_hit::Ground;
@@ -69,8 +69,7 @@ pub(super) fn pick_on_click(
     // Ranged Attack with no target: the spot to shoot at.
     if aim.0 && *mode == ClickMode::Normal {
         if let Some((_, point, _)) = ground.hit(ray) {
-            let units = |world: f32| (world / super::CELL_SIZE * CELL_SPAN as f32).round() as i64;
-            aimed.write(AimedAt(Spot::new(units(point.x), units(point.z))));
+            aimed.write(AimedAt(super::spot_of(ground.origin(), point)));
         }
         aim.0 = false;
         return;

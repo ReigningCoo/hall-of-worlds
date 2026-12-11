@@ -7,8 +7,8 @@ use shared::site::BuildingLook;
 use super::super::CELL_SIZE;
 use super::super::walls::{Layer, Layers, Scene};
 use super::{
-    HALF_CELL, Opening, Piece, Roof, WALL_OUT, build_door_or_window, cell_centre, roof_centre,
-    roof_paint, strip, wall_face, wall_paint,
+    HALF_CELL, Opening, Piece, Roof, WALL_OUT, build_door_or_window, roof_centre, roof_paint,
+    strip, wall_face, wall_paint,
 };
 
 /// One cell of a building, in quarters: the part of a quarter inside the wall
@@ -23,7 +23,7 @@ pub(super) fn build_cell(
     hides: bool,
 ) {
     let level = scene.level;
-    let centre = cell_centre(x, y);
+    let centre = scene.centre(x, y);
     let inside = |dx: i64, dy: i64| level.room(x + dx, y + dy) == Some(id);
     let neighbours: [[bool; 3]; 3] = std::array::from_fn(|row| {
         std::array::from_fn(|column| inside(column as i64 - 1, row as i64 - 1))

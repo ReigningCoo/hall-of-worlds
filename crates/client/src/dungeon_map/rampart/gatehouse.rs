@@ -3,6 +3,8 @@
 //! tower, and the wall's walk is carried over the arch, with the parapet along
 //! its outer side, up to the towers' wall tops (owner, 2026-11-16).
 
+use crate::common::DrawOrigin;
+use crate::dungeon_map::cell_centre;
 use bevy::prelude::*;
 use shared::dungeon::Level;
 use shared::site::{Gate, WallLook, WallMaterial};
@@ -46,9 +48,9 @@ pub(super) fn gatehouse_boxes(
     wall: &WallLook,
     gate: Gate,
     build: &Build,
-    (x, y): (i64, i64),
+    (origin, (x, y)): (DrawOrigin, (i64, i64)),
 ) -> Vec<(Vec3, Vec3)> {
-    let centre = town::cell_centre(x, y);
+    let centre = cell_centre(origin, x, y);
     let along = if gate.runs_east_west {
         Vec3::X
     } else {
@@ -90,7 +92,7 @@ pub(super) fn build_gatehouse(
 ) {
     let layer = town::flat_layer(scene, x, y);
     let build = Build::of(wall.material);
-    for corners in gatehouse_boxes(wall, gate, &build, (x, y)) {
+    for corners in gatehouse_boxes(wall, gate, &build, (scene.origin, (x, y))) {
         block(layers, scene, layer, &build, corners);
     }
 }

@@ -1,5 +1,6 @@
 //! Rectangles on the floor, and the floor the camera shows.
 
+use crate::common::DrawOrigin;
 use bevy::prelude::*;
 
 use super::super::CELL_SIZE;
@@ -26,7 +27,7 @@ impl Area {
 pub(super) fn view_area(
     camera: &Camera,
     transform: &Transform,
-    bounds: (i64, i64, i64, i64),
+    (bounds, origin): ((i64, i64, i64, i64), DrawOrigin),
     floor: f32,
 ) -> Option<Area> {
     let size = camera.logical_viewport_size()?;
@@ -53,8 +54,8 @@ pub(super) fn view_area(
         high = high.max(point);
     }
     let (min_x, min_y, width, height) = bounds;
-    let level_low = Vec2::new(min_x as f32 - 1.0, min_y as f32 - 1.0) * CELL_SIZE;
-    let level_high = Vec2::new((min_x + width) as f32, (min_y + height) as f32) * CELL_SIZE;
+    let level_low = (origin.cell(min_x, min_y) - Vec2::ONE) * CELL_SIZE;
+    let level_high = origin.cell(min_x + width, min_y + height) * CELL_SIZE;
     let min = low.clamp(level_low, level_high);
     let max = high.clamp(level_low, level_high).max(min + CELL_SIZE);
     Some(Area { min, max })

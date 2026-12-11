@@ -108,8 +108,7 @@ pub(super) fn faces_table(level: &Level, piece: &Piece) -> bool {
 
 /// A seat's parts, or `None` for a table. `under_table`: it faces one.
 pub(super) fn parts(piece: &Piece, under_table: bool) -> Option<Vec<Part>> {
-    let frame = Frame::of(piece);
-    let (_, length) = frame.size(piece);
+    let (_, length) = Frame::size_of(piece);
     let depth = match piece.furniture {
         Furniture::Table { .. }
         | Furniture::CraftingBench { .. }

@@ -27,7 +27,7 @@ fn kiln(facing: Side) -> Piece {
 fn a_kiln_stays_in_its_cells_with_its_fire_in_the_mouth() {
     for facing in [Side::North, Side::East, Side::South, Side::West] {
         let piece = kiln(facing);
-        let (length, width) = Frame::of(&piece).size(&piece);
+        let (length, width) = Frame::size_of(&piece);
         let inside =
             |point: Vec3| (0.0..=length).contains(&point.x) && (0.0..=width).contains(&point.z);
         let parts = parts(&piece);

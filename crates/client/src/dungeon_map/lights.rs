@@ -23,8 +23,8 @@ pub(super) fn sync_lights(
         };
         point.color = source.colour;
         point.range = (source.radius as f32 + 1.0) * CELL_SIZE;
-        let (x, y) = (position.x as f32, position.y as f32);
-        let ground = heights.drawn_between(x, y) * CELL_SIZE;
+        let Vec2 { x, y } = heights.origin.cells(position.x, position.y);
+        let ground = heights.height_at(x, y) * CELL_SIZE;
         let over = Vec3::new(x * CELL_SIZE, ground + TOKEN_LIGHT_HEIGHT, y * CELL_SIZE);
         transform.translation = bend.shift(over, CELL_SIZE);
     }

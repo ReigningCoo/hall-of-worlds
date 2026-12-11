@@ -17,6 +17,7 @@ use super::frame::Frame;
 use super::hearth::Shape;
 use super::tables::Table;
 use super::{Grain, Part};
+use crate::common::DrawOrigin;
 
 const C: f32 = CELL_SIZE;
 /// How high the side boards' tops are, where the tools lie.
@@ -125,9 +126,9 @@ pub(super) fn tool_place(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
 }
 
 /// The same in the world (on flat floor).
-pub(super) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
+pub(super) fn tool_spot(piece: &Piece, origin: DrawOrigin, kind: ItemKind) -> Option<(Vec3, f32)> {
     let (local, room) = tool_place(piece, kind)?;
-    Some((Frame::of(piece).place(local), room))
+    Some((Frame::of(piece, origin).place(local), room))
 }
 
 #[cfg(test)]

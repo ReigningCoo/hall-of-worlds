@@ -8,11 +8,11 @@ use bevy::prelude::*;
 use shared::dungeon::{Cell, Level, Sight};
 use shared::tree::TreeStage;
 
-use super::CELL_SIZE;
 use super::fruit_picking::into_cylinder;
 use super::ground_hit::Ground;
 use super::mesh::WallFace;
 use super::picking::hits_face;
+use super::{CELL_SIZE, cell_centre};
 use crate::plants::tree_size;
 
 /// The seen wild tree whose model the ray reaches first, if no solid wall
@@ -35,7 +35,7 @@ pub fn tree_clicked(
             let kind = level.tree_kind_at(x, y)?;
             let stage = level.felled_at(x, y).unwrap_or(TreeStage::Grown);
             let (high, radius) = tree_size(kind, stage)?;
-            let foot = Vec3::new(x as f32 * CELL_SIZE, ground.at(x, y), y as f32 * CELL_SIZE);
+            let foot = cell_centre(ground.origin(), x, y).with_y(ground.at(x, y));
             Some((into_cylinder(ray, foot, high, radius)?, (x, y)))
         })
         .filter(|&(distance, _)| distance <= floor + CELL_SIZE * 0.1)

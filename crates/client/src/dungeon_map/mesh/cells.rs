@@ -72,7 +72,7 @@ pub(super) fn build_cell_at(
 
 /// The land's own ground over a whole cell, as under a wall round a site.
 fn build_ground(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
-    let centre = Vec3::new(x as f32 * CELL_SIZE, 0.0, y as f32 * CELL_SIZE);
+    let centre = scene.centre(x, y);
     let half = CELL_SIZE / 2.0;
     let ground = Surface::Ground.index();
     if !scene.sight.is_seen(x, y) {
@@ -80,8 +80,8 @@ fn build_ground(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
         layers.memory[ground].quad(centre, Vec3::Y, Vec3::NEG_Z, (half, half), |_| shade);
         return;
     }
-    let Scene { level, light, .. } = *scene;
-    let lit = |p| with_ambient(corner_light(level, light, p).unwrap_or(light.at(x, y)));
+    let light = scene.light;
+    let lit = |p| with_ambient(corner_light(scene, p).unwrap_or(light.at(x, y)));
     layers.solid[ground].quad(centre, Vec3::Y, Vec3::NEG_Z, (half, half), lit);
 }
 
@@ -97,7 +97,7 @@ pub(super) fn build_open_cell(
         build_cell(layers, scene, (x, y));
         return;
     }
-    let centre = Vec3::new(x as f32 * CELL_SIZE, 0.0, y as f32 * CELL_SIZE);
+    let centre = scene.centre(x, y);
     // A World Gate's floor in the wilderness is the land's own ground.
     let surface = match level.cell(x, y) {
         Cell::WorldGate if scene.wilderness => Surface::Ground,
@@ -110,7 +110,7 @@ pub(super) fn build_open_cell(
                 &mut layers.memory,
                 None,
                 &mut layers.outlined,
-                found,
+                (found, centre),
                 surface,
                 shade,
                 &|_| shade,
@@ -128,20 +128,20 @@ pub(super) fn build_open_cell(
         }
         return;
     }
-    let floor_light = |p| corner_light(level, light, p).unwrap_or(light.at(x, y));
+    let floor_light = |p| corner_light(scene, p).unwrap_or(light.at(x, y));
     match stairs {
         Some(found) => {
             let lit = with_ambient(light.at(x, y));
             let floor_colour = |p| with_ambient(floor_light(p));
             // Measured from their ground, on raised land.
             let camera = scene.camera - Vec3::Y * scene.ground(x, y);
-            let through =
-                hides_viewer(found, scene.views, camera).then_some(&mut layers.stairs_through[..]);
+            let through = hides_viewer(found, scene.views, (camera, scene.origin))
+                .then_some(&mut layers.stairs_through[..]);
             build_stairs(
                 &mut layers.solid,
                 through,
                 &mut layers.outlined,
-                found,
+                (found, centre),
                 surface,
                 lit,
                 &floor_colour,

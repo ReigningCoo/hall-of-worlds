@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use bevy::prelude::*;
 use shared::campfire::LIGHT_CELLS;
 
-use super::town::cell_centre;
+use super::cell_centre;
 use super::{CELL_SIZE, DungeonScene};
 use crate::common::{
     CurrentDungeon, DrawnGround, LightSource, MapPosition, Preferences, SmoothPosition,
@@ -68,8 +68,8 @@ pub(super) fn update_campfires(
         .clone();
     let mut keep = HashMap::with_capacity(drawn.fires.len());
     for ((x, y), pieces) in dungeon.level.campfires() {
-        let middle = cell_centre(x, y);
-        let ground = heights.drawn_between(middle.x / CELL_SIZE, middle.z / CELL_SIZE) * CELL_SIZE;
+        let middle = cell_centre(heights.origin, x, y);
+        let ground = heights.height_of(x, y) * CELL_SIZE;
         let now = Drawn {
             pieces,
             ground: (ground * 10.0).round() as i32,

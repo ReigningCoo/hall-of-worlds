@@ -9,10 +9,10 @@ use bevy::prelude::*;
 use shared::dungeon::{Level, Sight};
 use shared::furniture::{Holder, Piece};
 
-use super::CELL_SIZE;
 use super::ground_hit::Ground;
 use super::mesh::WallFace;
 use super::picking::hits_face;
+use super::{CELL_SIZE, cell_centre};
 
 /// How high a bench's box reaches: its shelf and the tallest tool on it.
 const BENCH_HEIGHT: f32 = CELL_SIZE * 0.95;
@@ -33,7 +33,7 @@ pub(super) fn bench_clicked(
         .filter_map(|piece| {
             let foot = (piece.cells().map(|(x, y)| ground.at(x, y))).fold(f32::MIN, f32::max);
             let (x, y) = piece.at;
-            let low = Vec3::new(x as f32 - 0.5, 0.0, y as f32 - 0.5) * CELL_SIZE;
+            let low = cell_centre(ground.origin(), x, y) - Vec3::new(0.5, 0.0, 0.5) * CELL_SIZE;
             let (w, h) = (f32::from(piece.size.0), f32::from(piece.size.1));
             let high = low + Vec3::new(w * CELL_SIZE, 0.0, h * CELL_SIZE);
             let low = low.with_y(foot);

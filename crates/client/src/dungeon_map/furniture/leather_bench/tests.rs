@@ -1,3 +1,4 @@
+use crate::common::DrawOrigin;
 use bevy::prelude::*;
 use shared::crafting_bench::{Craft, LEATHER_BENCH_TOOLS};
 use shared::door::Side;
@@ -31,7 +32,7 @@ const SIDES: [Side; 4] = [Side::North, Side::East, Side::South, Side::West];
 fn a_leather_bench_stays_in_its_cells_with_its_pony_at_the_back() {
     for facing in SIDES {
         let piece = bench(facing);
-        let frame = Frame::of(&piece);
+        let frame = Frame::of(&piece, DrawOrigin::default());
         let (length, width) = frame.size(&piece);
         let parts = parts(&piece);
         for part in &parts {
@@ -56,14 +57,14 @@ fn a_leather_bench_stays_in_its_cells_with_its_pony_at_the_back() {
 fn every_tool_has_its_own_place_in_front() {
     for facing in SIDES {
         let piece = bench(facing);
-        let frame = Frame::of(&piece);
+        let frame = Frame::of(&piece, DrawOrigin::default());
         let (length, width) = frame.size(&piece);
         let middle = frame.place(Vec3::new(length, 0.0, width) / 2.0);
         let (dx, dy) = facing.beside((0, 0));
         let ahead = Vec3::new(dx as f32, 0.0, dy as f32);
         let mut places: Vec<Vec3> = Vec::new();
         for kind in LEATHER_BENCH_TOOLS {
-            let (at, room) = tool_spot(&piece, kind).expect("a place");
+            let (at, room) = tool_spot(&piece, DrawOrigin::default(), kind).expect("a place");
             assert_eq!(at.y, TABLE_TOP, "{kind:?}");
             assert!(room > CELL_SIZE * 0.3, "{kind:?}");
             assert!((at - middle).dot(ahead) > 0.0, "{facing:?} {kind:?}");

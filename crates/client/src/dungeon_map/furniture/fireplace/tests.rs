@@ -1,3 +1,4 @@
+use crate::common::DrawOrigin;
 use bevy::prelude::*;
 use shared::door::Side;
 use shared::fireplace::Fireplace;
@@ -37,7 +38,7 @@ fn a_fireplace_stays_in_its_cells() {
         for facing in SIDES {
             let piece = fireplace(length, facing);
             assert!(piece.is_well_made(), "{length} {facing:?}");
-            let (long, wide) = Frame::of(&piece).size(&piece);
+            let (long, wide) = Frame::size_of(&piece);
             let parts = parts(&piece).expect("a fireplace has parts");
             let mut highest = 0.0f32;
             for part in &parts {
@@ -64,13 +65,17 @@ fn the_fire_and_the_logs_have_their_places() {
             let Furniture::Fireplace { fireplace } = piece.furniture else {
                 unreachable!();
             };
-            let fire = fire_spot(&piece, fireplace);
+            let fire = fire_spot(&piece, DrawOrigin::default(), fireplace);
             let cell = piece.cells().nth(usize::from(fireplace.fire_cell()));
             let (x, y) = cell.expect("its fire cell");
             let middle = Vec3::new(x as f32, 0.0, y as f32) * CELL_SIZE;
             assert!(fire.with_y(0.0).distance(middle) < CELL_SIZE * 0.5);
             let spots: Vec<Vec3> = (0..fireplace.basket_places())
-                .map(|i| basket_spot(&piece, i).expect("a place").0)
+                .map(|i| {
+                    basket_spot(&piece, DrawOrigin::default(), i)
+                        .expect("a place")
+                        .0
+                })
                 .collect();
             assert!(spots.iter().all(|&spot| over(&piece, spot)));
             assert!(
@@ -78,7 +83,9 @@ fn the_fire_and_the_logs_have_their_places() {
                     .windows(2)
                     .all(|w| w[0].distance(w[1]) > CELL_SIZE * 0.1)
             );
-            assert!(basket_spot(&piece, fireplace.basket_places()).is_none());
+            assert!(
+                basket_spot(&piece, DrawOrigin::default(), fireplace.basket_places()).is_none()
+            );
         }
     }
 }

@@ -1,14 +1,12 @@
-//! The dungeon (and building) view: a grid of floor and wall cells in 3D,
-//! seen through `view3d`'s camera with the same tokens as the world map. See
-//! `docs/context/client/dungeon_map.md`.
+//! The dungeon (and building) view: a grid of floor and wall cells in 3D, seen through `view3d`'s
+//! camera with the same tokens as the world map. See `docs/context/client/dungeon_map.md`.
 //!
-//! Only what the player (or anything sharing its sight) can see is drawn:
-//! floors, stairs, and thin walls with only the faces someone sees (`walls`).
-//! A seen side facing away from the camera is drawn half see-through. What
-//! was seen before but is out of sight now is drawn dim, in sepia and
-//! half see-through. Walls and floors use textures with normal maps chosen by
-//! place (`theme`, `textures`). Light is dull everywhere, and brighter near light sources, which
-//! walls block. Left-click a seen walkable cell to travel there.
+//! Only what the player (or anything sharing its sight) can see is drawn: floors, stairs, and thin
+//! walls with only the faces someone sees (`walls`). A seen side facing away from the camera is
+//! drawn half see-through. What was seen before but is out of sight now is drawn dim, in sepia and
+//! half see-through. Walls and floors use textures with normal maps chosen by place (`theme`,
+//! `textures`). Light is dull everywhere, and brighter near light sources, which walls block.
+//! Left-click a seen walkable cell to travel there.
 
 mod bench_ghost;
 mod bench_picking;
@@ -19,8 +17,10 @@ mod campfires;
 mod daylight;
 mod decor;
 mod door_swing;
+mod drawn;
 mod dress;
 mod dressed;
+pub(crate) use drawn::{cell_centre, cell_of, drawn_cells, spot_of};
 mod field;
 mod fixed_lights;
 mod fruit;

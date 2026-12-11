@@ -17,6 +17,7 @@ fn tilted((east, south): (i64, i64)) -> DrawnGround {
         })),
         reference: 0,
         land: None,
+        origin: Default::default(),
     }
 }
 

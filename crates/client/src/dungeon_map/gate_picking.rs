@@ -5,10 +5,10 @@
 use bevy::prelude::*;
 use shared::dungeon::{Cell, Level, Sight};
 
-use super::CELL_SIZE;
 use super::ground_hit::Ground;
 use super::mesh::WallFace;
 use super::picking::hits_face;
+use super::{CELL_SIZE, cell_centre, cell_of};
 
 /// How tall a gate is taken to be for clicks, in cells: a little over the
 /// tallest design (`hall_view::GateModel::size`).
@@ -44,12 +44,10 @@ pub fn gate_clicked(
     let mut distance = start;
     while distance <= end {
         let point = ray.origin + direction * distance;
-        let cell = (
-            (point.x / CELL_SIZE).round() as i64,
-            (point.z / CELL_SIZE).round() as i64,
-        );
-        let across = (point.x - cell.0 as f32 * CELL_SIZE).abs();
-        let deep = (point.z - cell.1 as f32 * CELL_SIZE).abs();
+        let cell = cell_of(ground.origin(), point);
+        let middle = cell_centre(ground.origin(), cell.0, cell.1);
+        let across = (point.x - middle.x).abs();
+        let deep = (point.z - middle.z).abs();
         if across <= GATE_HALF_WIDE * CELL_SIZE
             && deep <= GATE_HALF_DEEP * CELL_SIZE
             && point.y - ground.at(cell.0, cell.1) <= top

@@ -9,7 +9,7 @@ use super::{
     Area, MASK_SPARE, MASK_TOO_BIG, MaskCamera, SightLines, SurfaceMaterial, Vec2d, WallMap,
     add_cells, add_fan, cross_cells, fan_mesh, touch_cells, view_area,
 };
-use crate::common::{CurrentDungeon, PlayerCone, SharesSight, SmoothPosition};
+use crate::common::{CurrentDungeon, DrawnGround, PlayerCone, SharesSight, SmoothPosition};
 use crate::player::Player;
 use crate::view3d::{OrbitCamera, ViewCamera};
 
@@ -21,7 +21,7 @@ pub struct OutlineMesh;
 /// touch, and the mesh the mask's camera draws.
 #[allow(clippy::type_complexity)]
 pub fn update_outlines(
-    dungeon: Res<CurrentDungeon>,
+    (dungeon, heights): (Res<CurrentDungeon>, Res<DrawnGround>),
     player: Single<&SmoothPosition, With<Player>>,
     sharers: Query<&SmoothPosition, (With<SharesSight>, Without<Player>)>,
     mut lines: ResMut<SightLines>,
@@ -37,7 +37,8 @@ pub fn update_outlines(
         })
         .collect();
     let facing = cone.0.map(|cone| (cone.heading, cone.field));
-    if !dungeon.is_changed() && lines.from == from && lines.facing == facing {
+    let moved = heights.is_changed();
+    if !dungeon.is_changed() && !moved && lines.from == from && lines.facing == facing {
         return;
     }
     let start = Instant::now();
@@ -57,7 +58,7 @@ pub fn update_outlines(
         touch_cells(level, viewer, &outline, &mut touched);
         touched_by.push(touched);
         cross_cells(&outline, &mut crossed);
-        add_fan(&mut triangles, viewer, &outline);
+        add_fan(&mut triangles, heights.origin, viewer, &outline);
     }
     let mut touched = Sight::new(level);
     for one in &touched_by {
@@ -94,11 +95,17 @@ pub fn place_mask(
     mask_camera: Single<(&mut Transform, &mut Projection), With<MaskCamera>>,
     mut lines: ResMut<SightLines>,
     mut materials: ResMut<Assets<SurfaceMaterial>>,
+    heights: Res<DrawnGround>,
 ) {
     let (camera, transform, orbit) = *view;
     // The ground the camera looks at (the player's, on raised land).
     let floor = transform.translation.y - orbit.shown_pitch().sin() * orbit.distance;
-    let Some(wanted) = view_area(camera, transform, dungeon.level.bounds(), floor) else {
+    let Some(wanted) = view_area(
+        camera,
+        transform,
+        (dungeon.level.bounds(), heights.origin),
+        floor,
+    ) else {
         return;
     };
     if lines.area.is_some_and(|area| {

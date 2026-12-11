@@ -14,6 +14,7 @@ use super::crafting_bench::shelf_band;
 use super::frame::Frame;
 use super::tables::Table;
 use super::{Grain, INSET, Part, TABLE_TOP, wooden_tables};
+use crate::common::DrawOrigin;
 
 const C: f32 = CELL_SIZE;
 /// How high the stitching pony's jaws stand over the top.
@@ -66,7 +67,7 @@ pub(super) fn parts(piece: &Piece) -> Vec<Part> {
 /// Where a tool of `kind` lies on the bench `piece` in the world (on the
 /// level's flat floor), and its room along the bench, or `None` for a kind
 /// it never holds: each in its own quarter along the front of the top.
-pub(super) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
+pub(super) fn tool_spot(piece: &Piece, origin: DrawOrigin, kind: ItemKind) -> Option<(Vec3, f32)> {
     let place = LEATHER_BENCH_TOOLS.iter().position(|&tool| tool == kind)?;
     let table = Table::of(piece);
     let (back, front) = shelf_band(piece, table.length);
@@ -78,7 +79,7 @@ pub(super) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
     let along = table.width * (1.0 + 2.0 * place as f32) / (2.0 * count);
     let room = table.width / count;
     let at = Vec3::new((from + to) / 2.0, TABLE_TOP, along);
-    Some((Frame::of(piece).place(at), room))
+    Some((Frame::of(piece, origin).place(at), room))
 }
 
 #[cfg(test)]

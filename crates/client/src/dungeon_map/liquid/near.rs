@@ -65,15 +65,16 @@ pub fn surfaces_near(level: &Level, (x, y): (i64, i64)) -> (Surface, Surface) {
     (liquid, floor)
 }
 
-/// The light on a liquid cell at a point: between its corners, like floors.
+/// The light on a liquid cell at a point (`local`, from the cell's middle):
+/// between its corners, like floors.
 pub(super) fn cell_light(
     level: &Level,
     light: &LightGrid,
     (x, y): (i64, i64),
-    point: Vec3,
+    local: Vec3,
 ) -> Vec3 {
-    let east = (point.x / CELL_SIZE - x as f32 + 0.5).clamp(0.0, 1.0);
-    let south = (point.z / CELL_SIZE - y as f32 + 0.5).clamp(0.0, 1.0);
+    let east = (local.x / CELL_SIZE + 0.5).clamp(0.0, 1.0);
+    let south = (local.z / CELL_SIZE + 0.5).clamp(0.0, 1.0);
     let here = light.at(x, y);
     let corner = |cx, cy| light.corner(level, cx, cy).unwrap_or(here);
     let north = corner(x, y).lerp(corner(x + 1, y), east);

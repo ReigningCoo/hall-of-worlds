@@ -75,13 +75,14 @@ pub(super) fn update_rack_casks(
             (shown.sight.as_ref()).is_some_and(|sight| cells().any(|(x, y)| sight.is_seen(x, y)));
         // Level at the highest ground under it, as the rack's top is.
         let ground = (cells())
-            .map(|(x, y)| heights.drawn_between(x as f32, y as f32) * CELL_SIZE)
+            .map(|(x, y)| heights.height_of(x, y) * CELL_SIZE)
             .fold(f32::MIN, f32::max);
         for (index, cask) in casks.places().iter().enumerate() {
             let Some(look) = cask.as_ref().and_then(|item| item.cask()).map(|c| c.look()) else {
                 continue;
             };
-            let Some((spot, turn)) = super::furniture::cask_spot(piece, index) else {
+            let Some((spot, turn)) = super::furniture::cask_spot(piece, heights.origin, index)
+            else {
                 continue;
             };
             let place = spot + Vec3::Y * ground;

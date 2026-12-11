@@ -16,8 +16,8 @@ use shared::dungeon::Level;
 use shared::fruit::{FruitStage, Fruits, PlantFamily};
 use shared::rng::Seed;
 
+use super::cell_centre;
 use super::herbs::HerbMaterials;
-use super::town::cell_centre;
 use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{CurrentDungeon, DrawnGround, FruitShowcase, MapPosition, ServerClock};
 use crate::plants::FruitModels;
@@ -80,8 +80,8 @@ pub(super) fn update_fruit(
     };
     let mut keep = HashMap::with_capacity(wanted.len());
     for ((x, y), fruit, stage) in wanted {
-        let middle = cell_centre(x, y);
-        let ground = heights.drawn_between(middle.x / CELL_SIZE, middle.z / CELL_SIZE) * CELL_SIZE;
+        let middle = cell_centre(heights.origin, x, y);
+        let ground = heights.height_of(x, y) * CELL_SIZE;
         let now_drawn = Drawn {
             fruit: fruit.to_owned(),
             stage,

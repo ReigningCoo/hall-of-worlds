@@ -51,7 +51,7 @@ fn tables_stay_inside_their_cells() {
                 Side::South
             };
             let piece = table(style, size, facing);
-            let (length, width) = Frame::of(&piece).size(&piece);
+            let (length, width) = Frame::size_of(&piece);
             let parts = tables::parts(&piece).expect("a table has parts");
             let mut highest = 0.0f32;
             for part in parts {

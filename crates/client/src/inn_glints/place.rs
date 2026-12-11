@@ -79,10 +79,11 @@ pub(super) fn place_glints(
 /// and twist there (none elsewhere).
 fn lying_at((x, y): (i64, i64), ground: &DrawnGround, bend: &HallBend) -> Transform {
     let height = ground.drawn(x, y) + ABOVE;
-    let straight = Vec3::new(x as f32, height, y as f32) * CELL_SIZE;
+    let at = ground.origin.cell(x, y);
+    let straight = Vec3::new(at.x, height, at.y) * CELL_SIZE;
     let flat = Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2);
     Transform::from_translation(bend.shift(straight, CELL_SIZE))
-        .with_rotation(bend.tilt(x as f32) * flat)
+        .with_rotation(bend.tilt(at.x) * flat)
 }
 
 /// When sight changes or quads are laid: the Hall's always show, the inn's

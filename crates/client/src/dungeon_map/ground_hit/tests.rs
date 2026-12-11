@@ -17,6 +17,7 @@ fn mountain() -> (DrawnGround, (i64, i64)) {
         relief: Some(relief),
         reference,
         land: None,
+        origin: Default::default(),
     };
     (heights, middle)
 }
@@ -63,7 +64,7 @@ fn rays_land_where_they_meet_the_slope() {
         for y in my - 6..my + 6 {
             for x in mx - 6..mx + 6 {
                 let (fx, fy) = (x as f32 + ox, y as f32 + oy);
-                let target = Vec3::new(fx, heights.drawn_between(fx, fy), fy) * CELL_SIZE;
+                let target = Vec3::new(fx, heights.height_at(fx, fy), fy) * CELL_SIZE;
                 let side = if i % 2 == 0 { 1.0 } else { -1.0 };
                 let from = target + Vec3::new(side, 3.0, 0.5).normalize() * 2000.0;
                 let ray = Ray3d::new(from, Dir3::new(target - from).unwrap());

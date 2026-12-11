@@ -155,7 +155,7 @@ pub fn build_hole(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
     } else {
         Layer::Memory
     };
-    let centre = Vec3::new(x as f32 * CELL_SIZE, 0.0, y as f32 * CELL_SIZE);
+    let centre = scene.centre(x, y);
     let depth = match scene.shape {
         Shape::Built => FLOOR_THICKNESS,
         Shape::Natural => WALL_HEIGHT,
@@ -163,7 +163,7 @@ pub fn build_hole(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
     let lit = |position: Vec3| match layer {
         Layer::Memory => Vec3::splat(MEMORY_SHADE),
         _ => {
-            let light = corner_light(scene.level, scene.light, position);
+            let light = corner_light(scene, position);
             with_ambient(light.unwrap_or(scene.light.at(x, y)))
         }
     };

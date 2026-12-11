@@ -40,15 +40,11 @@ pub(super) fn draw_parts(
     (x, y): (i64, i64),
     beyond: (Vec3, Vec3),
 ) {
-    let frame = Frame::of(piece);
+    let frame = Frame::of(piece, scene.origin);
     let drawing = Drawing {
         scene,
         cell: (x, y),
-        cell_low: Vec3::new(
-            (x as f32 - 0.5) * CELL_SIZE,
-            0.0,
-            (y as f32 - 0.5) * CELL_SIZE,
-        ),
+        cell_low: scene.centre(x, y) - Vec3::new(0.5, 0.0, 0.5) * CELL_SIZE,
         layer: if scene.sight.is_seen(x, y) {
             Layer::Solid
         } else {
@@ -228,9 +224,8 @@ impl Drawing<'_> {
         if self.layer == Layer::Memory {
             return Vec3::splat(MEMORY_SHADE * shade);
         }
-        let Scene { level, light, .. } = *self.scene;
         let (x, y) = self.cell;
-        let here = corner_light(level, light, at).unwrap_or(light.at(x, y));
+        let here = corner_light(self.scene, at).unwrap_or(self.scene.light.at(x, y));
         with_ambient(here) * tint * shade
     }
 

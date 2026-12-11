@@ -76,9 +76,14 @@ pub(super) fn place_camera_and_tokens(
     let size = grid.cell_size;
     // Reduce Motion: on the cell, without gliding between.
     let snap = preferences.graphics.reduce_motion;
-    let shown_at = |(cell, smooth): (Option<&MapPosition>, &SmoothPosition)| match cell {
-        Some(cell) if snap => (cell.x as f32, cell.y as f32),
-        _ => (smooth.x as f32, smooth.y as f32),
+    // Drawn from the level's origin (`DrawnGround::origin`), as everything is.
+    let origin = heights.origin;
+    let shown_at = |(cell, smooth): (Option<&MapPosition>, &SmoothPosition)| {
+        let drawn = match cell {
+            Some(cell) if snap => origin.cell(cell.x, cell.y),
+            _ => origin.cells(smooth.x, smooth.y),
+        };
+        (drawn.x, drawn.y)
     };
 
     let (x, y) = shown_at(*player);
@@ -88,7 +93,9 @@ pub(super) fn place_camera_and_tokens(
     // Tilted up as far as a clear line to them over that land needs.
     let wanted = match grid.raised && heights.slopes() {
         true => {
+            // `clearing_raise` counts cells as drawn, from the origin.
             let ground = |cx: i64, cy: i64| {
+                let (cx, cy) = (cx + origin.x, cy + origin.y);
                 let floor = grid.floor + heights.drawn(cx, cy) * size;
                 heights.covers(cx, cy).then_some(floor)
             };

@@ -10,8 +10,9 @@ use super::gatehouse::{gatehouse_boxes, gatehouse_gate};
 use super::parapet::{CRENEL_HEIGHT, MERLON_HEIGHT, METRE, OVERHANG};
 use super::stone::stone_boxes;
 use super::{Build, without_ramparts};
+use crate::common::DrawOrigin;
+use crate::dungeon_map::cell_centre;
 use crate::dungeon_map::mesh::Built;
-use crate::dungeon_map::town::cell_centre;
 use crate::dungeon_map::walls::half_thickness;
 use crate::dungeon_map::{CELL_SIZE, WALL_HEIGHT};
 
@@ -141,9 +142,9 @@ fn a_parapet_is_on_the_outer_edge() {
         &level,
         &build,
         half_thickness(Shape::Built, 0.0),
-        (1, 0),
+        (DrawOrigin::default(), (1, 0)),
     );
-    let centre = cell_centre(1, 0);
+    let centre = cell_centre(DrawOrigin::default(), 1, 0);
     let parapet: Vec<_> = (boxes.iter())
         .filter(|(_, high)| high.y > build.height + 0.01)
         .collect();
@@ -178,8 +179,14 @@ fn a_wall_meets_a_tower_at_its_face() {
     assert!(shape.north && shape.south, "the tower's own wall stays");
     let building_half = half_thickness(Shape::Built, 0.0);
     let build = Build::of(WallMaterial::Stone);
-    let boxes = stone_boxes(&wall, &level, &build, building_half, (2, 0));
-    let face = cell_centre(3, 0).x - building_half;
+    let boxes = stone_boxes(
+        &wall,
+        &level,
+        &build,
+        building_half,
+        (DrawOrigin::default(), (2, 0)),
+    );
+    let face = cell_centre(DrawOrigin::default(), 3, 0).x - building_half;
     let near = |a: f32, b: f32| (a - b).abs() < 0.001;
     let reaching = |above: f32| {
         (boxes.iter()).any(|(_, high)| near(high.x, face) && near(high.y, build.height + above))
@@ -251,8 +258,8 @@ fn a_gatehouse_carries_the_walk_over_its_arch() {
     let (level, wall) = gated(true);
     let gate = gatehouse_gate(&wall, &level, (3, 7)).expect("a gatehouse");
     let build = Build::of(WallMaterial::Stone);
-    let boxes = gatehouse_boxes(&wall, gate, &build, (3, 7));
-    let centre = cell_centre(3, 7);
+    let boxes = gatehouse_boxes(&wall, gate, &build, (DrawOrigin::default(), (3, 7)));
+    let centre = cell_centre(DrawOrigin::default(), 3, 7);
     let half_cell = CELL_SIZE / 2.0;
     // The wall beside the leaf, from the ground up to the walk, at the west
     // edge (towards its tower).

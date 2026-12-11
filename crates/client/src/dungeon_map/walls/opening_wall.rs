@@ -3,9 +3,9 @@
 use bevy::prelude::*;
 use shared::dungeon::Cell;
 
+use super::super::WALL_HEIGHT;
 use super::super::mesh::{Surface, View, WallFace, faces_camera};
 use super::super::theme::Shape;
-use super::super::{CELL_SIZE, WALL_HEIGHT};
 use super::{
     Layer, Layers, OPENING_HALF, Opening, SIDEWAYS_SHADE, Tile, WALL_HALF, face_uv, half_thickness,
     height_shade, heights,
@@ -30,11 +30,7 @@ impl<'a> Tile<'a> {
         };
         let side_middle = |side: f32| self.centre + out * side * WALL_HALF;
         let in_front = |view: &View, side: f32| {
-            let viewer = Vec3::new(
-                view.cell.0 as f32 * CELL_SIZE,
-                0.0,
-                view.cell.1 as f32 * CELL_SIZE,
-            );
+            let viewer = scene.centre(view.cell.0, view.cell.1);
             (viewer - side_middle(side)).dot(out * side) > 0.0
         };
         let seeing = |view: &&View| view.sight.is_seen(self.x, self.y);

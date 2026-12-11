@@ -1,3 +1,4 @@
+use crate::common::DrawOrigin;
 use bevy::prelude::*;
 use shared::crafting_bench::Craft;
 use shared::door::Side;
@@ -32,7 +33,7 @@ const SIDES: [Side; 4] = [Side::North, Side::East, Side::South, Side::West];
 fn a_bench_stays_in_its_cells_with_its_shelf_at_the_back() {
     for facing in SIDES {
         let piece = bench(facing);
-        let frame = Frame::of(&piece);
+        let frame = Frame::of(&piece, DrawOrigin::default());
         let (length, width) = frame.size(&piece);
         let parts = parts(&piece).expect("a bench has parts");
         let mut highest = 0.0f32;
@@ -64,7 +65,7 @@ fn every_tool_has_its_own_place() {
         let piece = bench(facing);
         let mut places: Vec<Vec3> = Vec::new();
         for kind in Craft::Alchemy.tools() {
-            let (at, room) = tool_spot(&piece, kind).expect("a place");
+            let (at, room) = tool_spot(&piece, DrawOrigin::default(), kind).expect("a place");
             let tall = matches!(
                 kind,
                 ItemKind::Retort | ItemKind::Alembic | ItemKind::Pelican
@@ -82,6 +83,6 @@ fn every_tool_has_its_own_place() {
             );
             places.push(at);
         }
-        assert!(tool_spot(&piece, ItemKind::Cauldron).is_none());
+        assert!(tool_spot(&piece, DrawOrigin::default(), ItemKind::Cauldron).is_none());
     }
 }

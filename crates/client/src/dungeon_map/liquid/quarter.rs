@@ -3,7 +3,6 @@
 use bevy::prelude::*;
 use shared::dungeon::Level;
 
-use super::super::CELL_SIZE;
 use super::super::mesh::{MEMORY_SHADE, Surface, with_ambient};
 use super::super::walls::{Layer, Layers, Scene, flat_uv};
 use super::{
@@ -31,9 +30,10 @@ pub fn build_cell(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
     const QUARTERS: [(f32, f32); 4] = [(1.0, -1.0), (1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0)];
     let level = scene.level;
     let in_sight = scene.sight.is_seen(x, y);
+    let centre = scene.centre(x, y);
     let colour = |point: Vec3| {
         if in_sight {
-            with_ambient(cell_light(level, scene.light, (x, y), point))
+            with_ambient(cell_light(level, scene.light, (x, y), point - centre))
         } else {
             Vec3::splat(MEMORY_SHADE)
         }
@@ -50,7 +50,7 @@ pub fn build_cell(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
             } else {
                 Layer::Memory
             },
-            centre: Vec3::new(x as f32 * CELL_SIZE, 0.0, y as f32 * CELL_SIZE),
+            centre,
             quarter,
             outline,
             liquid,

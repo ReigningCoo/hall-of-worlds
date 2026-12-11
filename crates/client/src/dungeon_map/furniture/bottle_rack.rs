@@ -16,6 +16,7 @@ use super::super::CELL_SIZE;
 use super::frame::Frame;
 use super::tables::Table;
 use super::{Grain, INSET, Part, TABLE_TOP};
+use crate::common::DrawOrigin;
 
 /// A wine rack: its plinth, where its top board sits, and how thick its
 /// boards and slats are.
@@ -71,12 +72,13 @@ pub(in crate::dungeon_map) fn bottle_rack_height(piece: &Piece) -> Option<f32> {
 /// anything else. `half` is the bottle's half height.
 pub(in crate::dungeon_map) fn bottle_spot(
     piece: &Piece,
+    origin: DrawOrigin,
     index: usize,
     half: f32,
 ) -> Option<(Vec3, Quat)> {
     let rack = rack_of(piece)?;
     let place = *rack.places().get(index)?;
-    let frame = Frame::of(piece);
+    let frame = Frame::of(piece, origin);
     let depth = Table::of(piece).length;
     let along = f32::from(place.along) * TWELFTH;
     let (middle, axis) = match rack.kind {

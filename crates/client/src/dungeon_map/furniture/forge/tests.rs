@@ -27,7 +27,7 @@ const SIDES: [Side; 4] = [Side::North, Side::East, Side::South, Side::West];
 
 /// Inside its frame's box, any way round.
 fn inside(piece: &Piece, point: Vec3) -> bool {
-    let (length, width) = Frame::of(piece).size(piece);
+    let (length, width) = Frame::size_of(piece);
     (0.0..=length).contains(&point.x) && (0.0..=width).contains(&point.z)
 }
 

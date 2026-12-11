@@ -13,6 +13,7 @@ use super::super::CELL_SIZE;
 use super::frame::Frame;
 use super::tables::Table;
 use super::{Grain, INSET, Part};
+use crate::common::DrawOrigin;
 
 /// How high a stove's and a counter's top is, and how thick.
 const STOVE_TOP: f32 = CELL_SIZE * 0.5;
@@ -162,24 +163,24 @@ pub(super) fn tool_place(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
 /// flames stand (a Forge's and a Jeweller's Bench's on their coals, a Glass
 /// Furnace's at its glory hole, a Kiln's in its mouth), or `None` for
 /// anything else.
-pub(in crate::dungeon_map) fn firebox(piece: &Piece) -> Option<Vec3> {
+pub(in crate::dungeon_map) fn firebox(piece: &Piece, origin: DrawOrigin) -> Option<Vec3> {
     if let Furniture::Fireplace { fireplace } = piece.furniture {
-        return Some(super::fireplace::fire_spot(piece, fireplace));
+        return Some(super::fireplace::fire_spot(piece, origin, fireplace));
     }
     let Furniture::CraftingBench { craft } = piece.furniture else {
         return None;
     };
     if craft == shared::crafting_bench::Craft::Forge {
-        return Some(super::forge::fire_spot(piece));
+        return Some(super::forge::fire_spot(piece, origin));
     }
     match craft {
         shared::crafting_bench::Craft::JewellersBench => {
-            return Some(super::jewellers_bench::fire_spot(piece));
+            return Some(super::jewellers_bench::fire_spot(piece, origin));
         }
         shared::crafting_bench::Craft::GlassFurnace => {
-            return Some(super::glass_furnace::fire_spot(piece));
+            return Some(super::glass_furnace::fire_spot(piece, origin));
         }
-        shared::crafting_bench::Craft::Kiln => return Some(super::kiln::fire_spot(piece)),
+        shared::crafting_bench::Craft::Kiln => return Some(super::kiln::fire_spot(piece, origin)),
         _ => {}
     }
     if !craft.is_fired() {
@@ -187,7 +188,7 @@ pub(in crate::dungeon_map) fn firebox(piece: &Piece) -> Option<Vec3> {
     }
     let shape = Shape::of(piece);
     let middle = Vec3::new(shape.depth(0.62), PLINTH, CELL_SIZE / 2.0);
-    Some(Frame::of(piece).place(middle))
+    Some(Frame::of(piece, origin).place(middle))
 }
 
 #[cfg(test)]

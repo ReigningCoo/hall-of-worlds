@@ -12,10 +12,11 @@ use shared::dungeon::{CELL_UNITS, WALL_HALF_UNITS};
 use shared::furniture::{Barrel, Bed, Candles, Material, Sacks};
 use shared::rng::Seed;
 
-use super::super::CELL_SIZE;
 use super::super::furniture::material_colour;
+use super::super::{CELL_SIZE, cell_centre};
 use super::model::Model;
 use super::{boards, candles, clutter, games, inn_room, pegs, rugs, trophies};
+use crate::common::DrawOrigin;
 
 /// How far a wall's face stands from the middle of its cell.
 const WALL_FACE: f32 = WALL_HALF_UNITS as f32 / CELL_UNITS as f32 * CELL_SIZE;
@@ -123,8 +124,8 @@ pub(super) fn turn_to(side: Side) -> Quat {
 
 /// Where a piece of decor's frame stands, over the ground at `ground` (world
 /// units), and how it is turned.
-pub(super) fn placed(decor: &Decor, ground: f32) -> Transform {
-    let middle = |(x, y): (i64, i64)| Vec3::new(x as f32, 0.0, y as f32) * CELL_SIZE;
+pub(super) fn placed(decor: &Decor, origin: DrawOrigin, ground: f32) -> Transform {
+    let middle = |(x, y): (i64, i64)| cell_centre(origin, x, y);
     match *decor {
         Decor::Wall { wall, face, .. } => {
             let (dx, dy) = face.beside((0, 0));

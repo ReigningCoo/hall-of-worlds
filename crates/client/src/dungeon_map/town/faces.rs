@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use super::super::mesh::{Surface, WallFace, faces_camera};
 use super::super::walls::{Layer, Layers, Scene};
 use super::super::{CELL_SIZE, WALL_HEIGHT};
-use super::{Opening, Paint, SIDEWAYS_SHADE, cell_centre, emit, layer_colour, light_at};
+use super::{Opening, Paint, SIDEWAYS_SHADE, emit, layer_colour, light_at};
 
 /// A face of a wall (or a door or window on it), upright, running along `x` or
 /// `z`, facing `normal`, from `(a, ..)` to `(b, ..)` along it.
@@ -31,7 +31,7 @@ pub(super) fn face_layer(
     let level = scene.level;
     let middle = (piece.from + piece.to) / 2.0;
     let in_front = scene.views.iter().any(|view| {
-        let viewer = cell_centre(view.cell.0, view.cell.1);
+        let viewer = scene.centre(view.cell.0, view.cell.1);
         piece.normal.dot(viewer - middle) >= 0.0
             && if level.is_open(outer.0, outer.1) {
                 view.sight.is_seen(outer.0, outer.1)
@@ -102,7 +102,7 @@ pub(super) fn wall_face(
     };
     match opening {
         Some(opening) => {
-            for (part, heights) in opening.around(&piece, own) {
+            for (part, heights) in opening.around(&piece, (scene.origin, own)) {
                 upright(layers, scene, layer, &part, heights, paint);
             }
         }

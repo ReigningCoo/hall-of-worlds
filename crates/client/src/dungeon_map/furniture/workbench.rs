@@ -14,6 +14,7 @@ use super::crafting_bench::shelf_band;
 use super::frame::Frame;
 use super::tables::Table;
 use super::{Grain, INSET, Part, TABLE_TOP, wooden_tables};
+use crate::common::DrawOrigin;
 
 /// How high the lathe's centres are over the top, and its stocks' tops.
 const CENTRES: f32 = TABLE_TOP + CELL_SIZE * 0.13;
@@ -111,7 +112,7 @@ pub(super) fn parts(piece: &Piece) -> Vec<Part> {
 /// Where a tool of `kind` lies on the Workbench `piece` in the world (on the
 /// level's flat floor), and its room along the bench, or `None` for a kind
 /// it never holds: each in its own sixth along the front of the top.
-pub(super) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
+pub(super) fn tool_spot(piece: &Piece, origin: DrawOrigin, kind: ItemKind) -> Option<(Vec3, f32)> {
     let place = WORKBENCH_TOOLS.iter().position(|&tool| tool == kind)?;
     let table = Table::of(piece);
     let (back, front) = shelf_band(piece, table.length);
@@ -123,7 +124,7 @@ pub(super) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
     let along = table.width * (1.0 + 2.0 * place as f32) / (2.0 * count);
     let room = table.width / count;
     let at = Vec3::new((from + to) / 2.0, TABLE_TOP, along);
-    Some((Frame::of(piece).place(at), room))
+    Some((Frame::of(piece, origin).place(at), room))
 }
 
 #[cfg(test)]

@@ -8,7 +8,7 @@ use shared::ranged::{Ammo, AmmoMake};
 use shared::spot::Spot;
 
 use super::{BagAssets, Bags, set_bag};
-use crate::common::MapPosition;
+use crate::common::{DrawnGround, MapPosition};
 use crate::player::Player;
 
 /// For looking at the bags (`dev_tools`).
@@ -28,6 +28,7 @@ pub(super) fn run_debug(
     player: Single<&MapPosition, With<Player>>,
     mut bags: ResMut<Bags>,
     mut commands: Commands,
+    heights: Res<DrawnGround>,
 ) {
     for GroundDebug::ShowLooks in asked.read() {
         let casks = CaskSize::ALL.map(|size| {
@@ -55,7 +56,13 @@ pub(super) fn run_debug(
         for (index, load) in looks.enumerate() {
             let at = Spot::middle_of((player.x + index as i64, player.y));
             super::assets::ensure_meshes(&mut assets, &mut meshes, load);
-            set_bag(&mut bags, &mut commands, &assets, at, load);
+            set_bag(
+                &mut bags,
+                &mut commands,
+                &assets,
+                (at, heights.origin),
+                load,
+            );
         }
     }
 }

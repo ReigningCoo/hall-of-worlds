@@ -3,7 +3,6 @@
 use bevy::prelude::*;
 use shared::dungeon::Sight;
 
-use super::super::CELL_SIZE;
 use super::super::mesh::{MEMORY_SHADE, Surface, with_ambient};
 use super::{HALF_CELL, Layer, Layers, Scene, Tile};
 
@@ -13,7 +12,7 @@ impl<'a> Tile<'a> {
             scene,
             x,
             y,
-            centre: Vec3::new(x as f32 * CELL_SIZE, 0.0, y as f32 * CELL_SIZE),
+            centre: scene.centre(x, y),
             joins,
         }
     }

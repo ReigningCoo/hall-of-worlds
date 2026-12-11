@@ -36,7 +36,7 @@ use building_cell::build_cell;
 pub use buildings::build_buildings;
 use door_window::build_door_or_window;
 pub(super) use door_window::window_faces;
-pub(super) use emit::{cell_centre, emit};
+pub(super) use emit::emit;
 use emit::{emit_as_given, light_at};
 use faces::{Piece, face_layer, side_shade, strip, upright, wall_face};
 pub use flat::build_flat;

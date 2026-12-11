@@ -8,8 +8,8 @@ use super::super::WALL_HEIGHT;
 use super::super::walls::{Layer, Layers, Scene};
 use super::{
     FIRST_DOOR_TILE, LIT_WINDOW_TILE, Opening, Paint, Piece, WALL_OUT, WINDOW_SILL, WINDOW_TILE,
-    WINDOW_TOP, atlas_uv, cell_centre, emit, emit_as_given, face_layer, kind_index, layer_colour,
-    side_shade, upright,
+    WINDOW_TOP, atlas_uv, emit, emit_as_given, face_layer, kind_index, layer_colour, side_shade,
+    upright,
 };
 
 /// Which way a town's window faces, as a grid step: to the first walkable cell
@@ -37,7 +37,7 @@ pub(super) fn build_door_or_window(
     let along = Vec3::new(faces.1 as f32, 0.0, -faces.0 as f32);
     // Pictures read left to right seen from the front. In the wall's own plane,
     // filling the hole left in it, so it goes in the same layer as the wall.
-    let middle = cell_centre(x, y) + normal * WALL_OUT;
+    let middle = scene.centre(x, y) + normal * WALL_OUT;
     let half = opening.half;
     let piece = Piece {
         from: middle - along * half,

@@ -27,7 +27,7 @@ fn tannery(facing: Side) -> Piece {
 fn a_tannery_stays_in_its_cells() {
     for facing in [Side::North, Side::East, Side::South, Side::West] {
         let piece = tannery(facing);
-        let (length, width) = Frame::of(&piece).size(&piece);
+        let (length, width) = Frame::size_of(&piece);
         let parts = parts(&piece);
         assert!(parts.len() > 8, "{facing:?}");
         for part in &parts {

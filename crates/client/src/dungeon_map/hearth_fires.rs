@@ -46,13 +46,13 @@ pub(super) fn update_hearth_fires(
         let Some(piece) = dungeon.level.furniture_at(at.0, at.1) else {
             continue;
         };
-        let Some(middle) = firebox(piece).filter(|_| piece.at == at) else {
+        let Some(middle) = firebox(piece, heights.origin).filter(|_| piece.at == at) else {
             continue;
         };
         if !dungeon.remembered.is_seen(at.0, at.1) {
             continue;
         }
-        let ground = heights.drawn_between(middle.x / CELL_SIZE, middle.z / CELL_SIZE) * CELL_SIZE;
+        let ground = heights.height_at(middle.x / CELL_SIZE, middle.z / CELL_SIZE) * CELL_SIZE;
         let tenths = (ground * 10.0).round() as i32;
         if let Some((entity, was)) = drawn.fires.remove(&at) {
             if was == tenths {

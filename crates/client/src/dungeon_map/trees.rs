@@ -17,9 +17,9 @@ use shared::dungeon::{Cell, Level, Sight};
 use shared::fruit::Fruits;
 use shared::tree::{TreeKind, TreeStage};
 
+use super::cell_centre;
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
-use super::town::cell_centre;
 use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{CurrentDungeon, DrawnGround};
 use crate::plants::{TreeModel, TreeModels};
@@ -83,8 +83,8 @@ pub(super) fn update_trees(
         let Some(model) = tree_model(level, (x, y)) else {
             continue;
         };
-        let middle = cell_centre(x, y);
-        let ground = heights.drawn_between(middle.x / CELL_SIZE, middle.z / CELL_SIZE) * CELL_SIZE;
+        let middle = cell_centre(heights.origin, x, y);
+        let ground = heights.height_of(x, y) * CELL_SIZE;
         let now_drawn = Drawn {
             model,
             lit: shown

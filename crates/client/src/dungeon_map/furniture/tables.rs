@@ -26,7 +26,7 @@ pub(super) struct Table {
 impl Table {
     /// The table `piece` would be, whatever it is: its size and looks.
     pub(super) fn of(piece: &Piece) -> Self {
-        let (length, width) = Frame::of(piece).size(piece);
+        let (length, width) = Frame::size_of(piece);
         Self {
             length,
             width,

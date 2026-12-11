@@ -6,10 +6,20 @@ use bevy::prelude::*;
 
 use super::super::CELL_SIZE;
 use super::Vec2d;
+use crate::common::DrawOrigin;
 
-/// Adds the triangles from a viewer to its outline, on the floor.
-pub(super) fn add_fan(triangles: &mut Vec<[f32; 3]>, from: Vec2d, outline: &[Vec2d]) {
-    let on_floor = |p: Vec2d| [p.x as f32 * CELL_SIZE, 0.0, p.y as f32 * CELL_SIZE];
+/// Adds the triangles from a viewer to its outline, on the floor, drawn from
+/// `origin` (`DrawnGround::origin`).
+pub(super) fn add_fan(
+    triangles: &mut Vec<[f32; 3]>,
+    origin: DrawOrigin,
+    from: Vec2d,
+    outline: &[Vec2d],
+) {
+    let on_floor = |p: Vec2d| {
+        let at = origin.cells(p.x, p.y) * CELL_SIZE;
+        [at.x, 0.0, at.y]
+    };
     for i in 0..outline.len() {
         triangles.push(on_floor(from));
         triangles.push(on_floor(outline[i]));

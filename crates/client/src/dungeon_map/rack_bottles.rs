@@ -16,7 +16,7 @@ use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
 use super::trees::TreeMaterials;
 use super::{CELL_SIZE, DungeonScene, Shown};
-use crate::common::{Benches, CurrentDungeon, DrawnGround};
+use crate::common::{Benches, CurrentDungeon, DrawOrigin, DrawnGround};
 
 mod models;
 
@@ -81,7 +81,7 @@ pub(super) fn update_rack_bottles(
             (shown.sight.as_ref()).is_some_and(|sight| cells().any(|(x, y)| sight.is_seen(x, y)));
         // Level at the highest ground under it, as furniture's tops are.
         let ground = (cells())
-            .map(|(x, y)| heights.drawn_between(x as f32, y as f32) * CELL_SIZE)
+            .map(|(x, y)| heights.height_of(x, y) * CELL_SIZE)
             .fold(f32::MIN, f32::max);
         // A spirit rack on a counter stands higher than on a table.
         let under = level
@@ -93,7 +93,7 @@ pub(super) fn update_rack_bottles(
                 continue;
             };
             let half = look.size().0 / 2.0;
-            let Some((spot, turn)) = spot(piece, index, half) else {
+            let Some((spot, turn)) = spot(piece, heights.origin, index, half) else {
                 continue;
             };
             let place = spot + Vec3::Y * ground;
@@ -144,9 +144,14 @@ pub(super) fn update_rack_bottles(
 /// Where thing `index` on `piece` is and how it is turned: a rack's bottle
 /// (`furniture::bottle_spot`), or a counter's vessel standing upright, its
 /// middle `half` over its foot.
-fn spot(piece: &shared::furniture::Piece, index: usize, half: f32) -> Option<(Vec3, Quat)> {
-    super::furniture::bottle_spot(piece, index, half).or_else(|| {
-        let foot = super::furniture::bar_vessel_spot(piece, index)?;
+fn spot(
+    piece: &shared::furniture::Piece,
+    origin: DrawOrigin,
+    index: usize,
+    half: f32,
+) -> Option<(Vec3, Quat)> {
+    super::furniture::bottle_spot(piece, origin, index, half).or_else(|| {
+        let foot = super::furniture::bar_vessel_spot(piece, origin, index)?;
         Some((foot + Vec3::Y * half, Quat::IDENTITY))
     })
 }

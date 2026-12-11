@@ -18,7 +18,7 @@ fn a_lapidary_wheel_stays_in_its_cell() {
                 craft: Craft::LapidaryWheel,
             },
         };
-        let (length, width) = Frame::of(&piece).size(&piece);
+        let (length, width) = Frame::size_of(&piece);
         let parts = parts(&piece);
         for part in &parts {
             for point in [part.low, part.high] {

@@ -9,8 +9,10 @@ use std::collections::BTreeMap;
 use super::GateModel;
 use super::visited::{GateWater, WaterMaterials};
 use super::water::GateWaterMaterial;
-use crate::common::{CurrentDungeon, CurrentWorld, LightSource, MapPosition, SmoothPosition};
-use crate::dungeon_map::CELL_SIZE;
+use crate::common::{
+    CurrentDungeon, CurrentWorld, DrawnGround, LightSource, MapPosition, SmoothPosition,
+};
+use crate::dungeon_map::{CELL_SIZE, cell_centre};
 use shared::wilderness::SCALE;
 
 /// How far a World Gate's light reaches in the wilderness, in cells (owner).
@@ -39,6 +41,7 @@ pub(super) fn place_gates(
     mut gates: ResMut<Gates>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    heights: Res<DrawnGround>,
     mut commands: Commands,
 ) {
     if !dungeon.is_changed() {
@@ -97,7 +100,8 @@ pub(super) fn place_gates(
                 GateWater(gate.number()),
             ))
             .id();
-        let at = Vec3::new(cell.0 as f32 * CELL_SIZE, 0.0, cell.1 as f32 * CELL_SIZE);
+        // Raised onto its ground by `raise_gates`.
+        let at = cell_centre(heights.origin, cell.0, cell.1);
         let frame = commands
             .spawn((
                 Mesh3d(meshes.add(GateModel::frame(design).mesh(CELL_SIZE))),

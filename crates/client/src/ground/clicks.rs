@@ -33,8 +33,8 @@ pub(super) fn find_hovered(
         let mut best: Option<(f32, Spot)> = None;
         for (&at, bag) in &bags.0 {
             let size = size_of(bag.load);
-            let (x, y) = in_cells(at);
-            let ground = heights.drawn_between(x, y) * CELL_SIZE;
+            let (x, y) = in_cells(at, heights.origin);
+            let ground = heights.height_at(x, y) * CELL_SIZE;
             let foot = bend.shift(Vec3::new(x * CELL_SIZE, ground, y * CELL_SIZE), CELL_SIZE);
             let cell = at.cell();
             let in_sight = shown
