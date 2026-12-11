@@ -47,6 +47,10 @@ pub enum Action {
     QuestLog,
     /// The trade window (trading plan).
     Trade,
+    /// Typing in chat: Enter (T stays Trade, owner's decision).
+    Chat,
+    /// Typing a chat command: `/`, which is typed too.
+    ChatCommand,
     /// Use the action bar's slot (0 to 9, keys 1 to 0).
     UseSlot(u8),
     FullMap,
@@ -57,7 +61,7 @@ pub enum Action {
 }
 
 impl Action {
-    pub const ALL: [Self; 37] = [
+    pub const ALL: [Self; 39] = [
         Self::StepUp,
         Self::StepDown,
         Self::StepLeft,
@@ -91,6 +95,8 @@ impl Action {
         Self::Spellbook,
         Self::QuestLog,
         Self::Trade,
+        Self::Chat,
+        Self::ChatCommand,
         Self::FullMap,
         Self::TurnItem,
         Self::DebugMenu,
@@ -123,6 +129,8 @@ impl Action {
             Self::Spellbook => "Grimoire",
             Self::QuestLog => "Quest Log",
             Self::Trade => "Trade",
+            Self::Chat => "Chat",
+            Self::ChatCommand => "Chat Command",
             Self::UseSlot(slot) => BAR_NAMES[slot as usize % BAR_NAMES.len()],
             Self::FullMap => "Full Map",
             Self::TurnItem => "Turn Held Item",
@@ -157,6 +165,8 @@ impl Action {
             Self::Spellbook => "spellbook",
             Self::QuestLog => "quest_log",
             Self::Trade => "trade",
+            Self::Chat => "chat",
+            Self::ChatCommand => "chat_command",
             Self::UseSlot(slot) => BAR_IDS[slot as usize % BAR_IDS.len()],
             Self::FullMap => "full_map",
             Self::TurnItem => "turn_item",
@@ -188,6 +198,7 @@ impl Action {
             Self::UseSlot(_) => Group::ActionBar,
             Self::Character | Self::Inventory | Self::Abilities | Self::Skills => Group::Interface,
             Self::Spellbook | Self::Trade => Group::Interface,
+            Self::Chat | Self::ChatCommand => Group::Interface,
             Self::QuestLog | Self::FullMap | Self::TurnItem | Self::DebugMenu => Group::Interface,
             Self::FullScreen => Group::Interface,
         }
@@ -224,6 +235,8 @@ impl Action {
             Self::Spellbook => [key(KeyCode::KeyP), None],
             Self::QuestLog => [key(KeyCode::KeyL), None],
             Self::Trade => [key(KeyCode::KeyT), None],
+            Self::Chat => [key(KeyCode::Enter), key(KeyCode::NumpadEnter)],
+            Self::ChatCommand => [key(KeyCode::Slash), key(KeyCode::NumpadDivide)],
             Self::UseSlot(slot) => [key(BAR_KEYS[slot as usize % BAR_KEYS.len()]), None],
             Self::FullMap => [key(KeyCode::KeyM), None],
             Self::TurnItem => [key(KeyCode::KeyR), None],

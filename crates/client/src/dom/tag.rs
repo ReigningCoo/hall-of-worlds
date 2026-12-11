@@ -21,6 +21,8 @@ pub enum Tag {
     H1,
     H2,
     Small,
+    /// Bold writing, inline.
+    Strong,
     Label,
     Img,
     /// A bar with a `value`, a spinner without.
@@ -87,7 +89,7 @@ pub(super) enum Holds {
     Anything,
 }
 
-const ALL: [(&str, Tag); 39] = [
+const ALL: [(&str, Tag); 40] = [
     ("div", Tag::Div),
     ("span", Tag::Span),
     ("table", Tag::Table),
@@ -101,6 +103,7 @@ const ALL: [(&str, Tag); 39] = [
     ("h1", Tag::H1),
     ("h2", Tag::H2),
     ("small", Tag::Small),
+    ("strong", Tag::Strong),
     ("label", Tag::Label),
     ("img", Tag::Img),
     ("progress", Tag::Progress),
@@ -156,7 +159,7 @@ impl Tag {
             | Self::Object
             | Self::ObjectGrid
             | Self::ObjectSlot => Holds::Nothing,
-            Self::Progress | Self::Option => Holds::Words,
+            Self::Progress | Self::Option | Self::Strong => Holds::Words,
             Self::Button => Holds::WordsOrPicture,
             Self::Table => Holds::Only(&[Self::Tr]),
             Self::Tr => Holds::Only(&[Self::Td, Self::Th]),
@@ -210,6 +213,7 @@ impl Tag {
                 | Self::H1
                 | Self::H2
                 | Self::Small
+                | Self::Strong
                 | Self::Label
                 | Self::Td
                 | Self::Th

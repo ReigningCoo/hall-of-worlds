@@ -8,6 +8,7 @@ mod frame;
 mod hover;
 mod inline;
 mod look;
+mod styled;
 mod tiles;
 
 use bevy::prelude::*;
@@ -15,6 +16,7 @@ use bevy::prelude::*;
 use super::TextSize;
 pub(super) use frame::spawn_inline_item;
 pub(super) use inline::InlineHeight;
+pub use styled::{Run, StyledRun, styled_text};
 
 /// Writing to show, items and all (component). Change `0` to change it.
 #[derive(Component, Clone, Debug, Default, PartialEq, Eq)]
@@ -32,6 +34,7 @@ pub(super) fn add(app: &mut App) {
         Update,
         (
             display::show_item_texts,
+            styled::show_styled_texts,
             inline::want_inline_items,
             hover::name_inline_items,
             frame::add_frames,

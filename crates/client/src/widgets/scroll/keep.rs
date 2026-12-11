@@ -23,6 +23,18 @@ pub(in crate::widgets) struct ScrollShare {
     pub(super) furthest: Option<f32>,
 }
 
+/// On a scroll area (markup's `scroll`, by its id) that keeps to its bottom
+/// as what is in it grows, unless scrolled up from there: then it stays where
+/// it was in pixels, and scrolling back down to the bottom keeps to it again
+/// (a chat's log).
+#[derive(Component, Clone, Copy, Debug, Default)]
+pub struct StickToBottom;
+
+/// Whether a share is at the bottom, near enough.
+fn at_bottom(share: f32) -> bool {
+    share >= 1.0 - 1e-3
+}
+
 /// The places of areas with keys, for the session.
 #[derive(Resource, Default)]
 pub(in crate::widgets) struct ScrollMemory(HashMap<UiId, ScrollShare>);
@@ -77,11 +89,12 @@ pub(in crate::widgets) fn keep_places(
             &mut ScrollPosition,
             Option<&UiId>,
             Has<Anchored>,
+            Has<StickToBottom>,
         ),
         With<ScrollArea>,
     >,
 ) {
-    for (area, node, mut share, mut position, key, anchored) in &mut areas {
+    for (area, node, mut share, mut position, key, anchored, sticks) in &mut areas {
         // Not laid out, or hidden (a Settings page under another tab): keep the
         // share, and put it back once it shows.
         if node.size == Vec2::ZERO {
@@ -97,6 +110,16 @@ pub(in crate::widgets) fn keep_places(
             commands.entity(area).remove::<Anchored>();
             share.furthest = Some(most);
             share.share = share_of(position.y, most, share.share);
+        } else if share.furthest != Some(most) && sticks {
+            // At the bottom (or new) it stays there; scrolled up, it stays put.
+            let bottom = share.furthest.is_none() || at_bottom(share.share);
+            share.furthest = Some(most);
+            position.y = if bottom { most } else { position.y.min(most) };
+            share.share = if bottom {
+                1.0
+            } else {
+                share_of(position.y, most, share.share)
+            };
         } else if share.furthest != Some(most) {
             share.furthest = Some(most);
             position.y = wanted;

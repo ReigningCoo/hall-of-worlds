@@ -71,6 +71,29 @@ pub struct Preferences {
     /// The Skills tab's open rows, by server (as `played_on` names it) and
     /// character, as skill paths (`SkillId::path`: numbers are never saved).
     pub open_skills: BTreeMap<String, BTreeMap<CharacterId, Vec<String>>>,
+    /// Chat's panel and its lines' time (Settings, Gameplay).
+    pub chat: ChatPrefs,
+}
+
+/// Chat as last left: closed by its close button or not, and how its lines'
+/// time is shown: "Show Time in Chat" (on unless turned off) and "24-Hour
+/// Clock" (off unless turned on).
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(default)]
+pub struct ChatPrefs {
+    pub closed: bool,
+    pub show_time: bool,
+    pub clock_24: bool,
+}
+
+impl Default for ChatPrefs {
+    fn default() -> Self {
+        Self {
+            closed: false,
+            show_time: true,
+            clock_24: false,
+        }
+    }
 }
 
 /// The movement pad as last left: open unless closed with its button, and

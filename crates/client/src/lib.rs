@@ -16,6 +16,7 @@ mod butcher;
 mod character;
 mod character_create;
 mod character_select;
+mod chat;
 mod common;
 mod connection;
 mod cooking;
@@ -240,6 +241,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(quests::QuestsPlugin);
             app.add_plugins(quest_log::QuestLogPlugin);
             app.add_plugins(trade::TradePlugin);
+            app.add_plugins(chat::ChatPlugin);
             app.add_plugins(debug_info::DebugInfoPlugin);
             app.add_plugins(tracked_quest::TrackedQuestPlugin);
             app.add_plugins(app_icon::AppIconPlugin);

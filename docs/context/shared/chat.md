@@ -1,6 +1,6 @@
 # shared: chat
 
-Chat between players, for both sides: reading a typed line, a line's limits, how fast lines may come, the messages (`ChatAsk`, `ChatLine`), where a speaker is for colouring their name, and the server's own lines. Not delivering them (the server's `connections/chat`) nor the panel (client, multiplayer chat plan PR 2).
+Chat between players, for both sides: reading a typed line, a line's limits, how fast lines may come, the messages (`ChatAsk`, `ChatLine`), where a speaker is for colouring their name, and the server's own lines. Not delivering them (the server's `connections/chat`) nor the panel (`client: chat`).
 
 ## Files
 

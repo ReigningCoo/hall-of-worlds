@@ -104,7 +104,10 @@ impl Plugin for SystemMenuPlugin {
                         .chain(),
                     settings::use_shown_role,
                     settings::use_gameplay_page,
-                    (settings::use_trading_row, settings::show_trading_row).chain(),
+                    (
+                        (settings::use_trading_row, settings::show_trading_row).chain(),
+                        (settings::use_chat_rows, settings::show_chat_rows).chain(),
+                    ),
                 ),
             )
             .init_resource::<settings::TakenKeys>()

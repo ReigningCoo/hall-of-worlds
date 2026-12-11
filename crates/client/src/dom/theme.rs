@@ -3,11 +3,15 @@
 //! changing this changes every screen.
 
 mod accordion;
+mod chat;
 mod ink;
+mod look;
 mod marks;
 mod over_view;
 
 use std::collections::HashMap;
+
+pub use look::Look;
 
 use bevy::prelude::*;
 
@@ -20,24 +24,6 @@ use crate::widgets::{
 const STACK: f32 = 8.0;
 /// Between things flowing in a row.
 const ROW: f32 = 4.0;
-
-/// How one kind of element looks. What is `None` is as its parent's.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Look {
-    pub text: Option<TextSize>,
-    pub colour: Option<Color>,
-    /// The room round it: top, right, bottom, left. Multiples of 4.
-    pub margin: [f32; 4],
-    /// Between the things flowing along inside it.
-    pub gap: f32,
-    pub background: Option<Color>,
-    /// A progress bar's colours, empty and full, if not the theme's.
-    pub bar: Option<(Color, Color)>,
-    /// A tooltip's box: its edge, the room inside it and its shadow.
-    pub tip: bool,
-    /// Its writing falls back to the icon font for symbols.
-    pub icons: bool,
-}
 
 /// Every element's look, by its `class` (`""` for none).
 #[derive(Resource, Clone, Debug)]
@@ -219,6 +205,7 @@ impl Theme {
         marks::add(&mut theme);
         accordion::add(&mut theme);
         ink::add(&mut theme);
+        chat::add(&mut theme);
         // The frame round a grid: its rows stacked, its controls close.
         theme.set(Tag::Container, "", stacked);
         theme.set(Tag::Header, "", inline);

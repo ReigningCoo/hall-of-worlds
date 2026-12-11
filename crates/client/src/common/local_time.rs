@@ -14,6 +14,26 @@ pub fn local_date_time(seconds: u64) -> String {
     format!("{day} {month} {year}, {hour:02}:{minute:02}")
 }
 
+/// The hour and minute here of a moment (seconds since 1970).
+pub fn local_hour_minute(seconds: u64) -> (u8, u8) {
+    let (.., hour, minute) = parts(seconds);
+    (hour, minute)
+}
+
+/// Seconds since 1970, by this computer's (or browser's) clock.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn unix_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_secs())
+}
+
+/// Seconds since 1970, by the browser's clock.
+#[cfg(target_arch = "wasm32")]
+pub fn unix_now() -> u64 {
+    (js_sys::Date::now() / 1000.0) as u64
+}
+
 /// Year, month from 0, day, hour and minute, here.
 #[cfg(not(target_arch = "wasm32"))]
 fn parts(seconds: u64) -> (i32, u8, u8, u8, u8) {

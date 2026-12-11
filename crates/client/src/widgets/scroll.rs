@@ -10,6 +10,7 @@ mod keep;
 mod sticky;
 
 pub use anchor::ScrollAnchor;
+pub use keep::StickToBottom;
 pub use sticky::Sticky;
 
 use keep::{ScrollMemory, ScrollShare};

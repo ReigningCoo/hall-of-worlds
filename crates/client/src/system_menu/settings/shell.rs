@@ -57,6 +57,14 @@ static SETTINGS: Template = html!(
           <label for="pause_unfocused" width="240">Pause When Not in Focus</label>
           <input id="pause_unfocused" type="checkbox" switch/>
         </span>
+        <span id="chat_time_row" class="labelled" nowrap>
+          <label for="chat_time" width="240">Show Time in Chat</label>
+          <input id="chat_time" type="checkbox" switch/>
+        </span>
+        <span id="chat_24h_row" class="labelled" nowrap>
+          <label for="chat_24h" width="240">24-Hour Clock</label>
+          <input id="chat_24h" type="checkbox" switch/>
+        </span>
       </form>
     </div>
     <div id="controls_page" fills hidden>
