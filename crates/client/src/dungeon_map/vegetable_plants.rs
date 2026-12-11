@@ -22,7 +22,8 @@ use super::field::CROP_STAGES;
 use super::herbs::HerbMaterials;
 use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{
-    CropGrowthShift, CurrentDungeon, DrawnGround, MapPosition, ServerClock, VegetableShowcase,
+    CropGrowthShift, CurrentDungeon, DrawOrigin, DrawnGround, MapPosition, ServerClock,
+    VegetableShowcase,
 };
 use crate::plants::VegetableModels;
 use crate::player::Player;
@@ -30,6 +31,8 @@ use crate::player::Player;
 /// What a drawn cell shows, to tell when it must be drawn again.
 #[derive(Clone, Debug, PartialEq)]
 struct Drawn {
+    /// The drawing origin it was placed from.
+    origin: DrawOrigin,
     vegetable: String,
     stage: u8,
     /// The ground under its middle, in tenths of a unit.
@@ -87,6 +90,7 @@ pub(super) fn update_vegetables(
         let middle = cell_centre(heights.origin, x, y);
         let ground = heights.height_of(x, y) * CELL_SIZE;
         let now_drawn = Drawn {
+            origin: heights.origin,
             vegetable: vegetable.to_owned(),
             stage,
             ground: (ground * 10.0).round() as i32,

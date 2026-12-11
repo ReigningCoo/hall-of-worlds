@@ -12,7 +12,7 @@ use bevy::render::render_resource::Face;
 use shared::furniture::Held;
 
 use super::{CELL_SIZE, DungeonScene};
-use crate::common::{Benches, CurrentDungeon, DrawnGround};
+use crate::common::{Benches, CurrentDungeon, DrawOrigin, DrawnGround};
 
 /// The most logs drawn in one place, however many pieces it holds.
 const MOST_LOGS: u32 = 3;
@@ -27,6 +27,8 @@ const PLAIN: [u8; 3] = [140, 95, 60];
 /// What one place shows, to tell when it must be drawn again.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Drawn {
+    /// The drawing origin it was placed from.
+    origin: DrawOrigin,
     logs: u32,
     colour: [u8; 3],
     /// Where it is, in tenths of a unit.
@@ -94,6 +96,7 @@ pub(super) fn update_basket_logs(
                 .map_or(PLAIN, |wood| wood.heartwood);
             let place = spot + Vec3::Y * ground;
             let now = Drawn {
+                origin: heights.origin,
                 logs: kindling.count.clamp(1, MOST_LOGS),
                 colour,
                 at: (place * 10.0).round().as_ivec3(),

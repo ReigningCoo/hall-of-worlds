@@ -30,6 +30,9 @@ pub struct SightLines {
     pub cost_ms: f32,
     pub(super) outline_mesh: Handle<Mesh>,
     pub(super) area: Option<Area>,
+    /// The drawing origin's place the materials were last given
+    /// (`MaskParams::world_shift`).
+    pub(super) shift: Vec2,
 }
 
 /// Marks the mask's camera.
@@ -103,6 +106,7 @@ pub fn spawn_mask(
         cost_ms: 0.0,
         outline_mesh,
         area: None,
+        shift: Vec2::ZERO,
     });
     mask
 }

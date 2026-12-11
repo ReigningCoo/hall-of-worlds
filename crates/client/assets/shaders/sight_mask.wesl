@@ -41,11 +41,16 @@ struct Mask {
     // texel is for, and its cells across and down (0: not the ground).
     ground_origin: vec2<f32>,
     ground_size: vec2<f32>,
+    // Where the drawing origin is, in world units on the level's own count:
+    // added back to a surface's place for pictures, the ground's borders and
+    // liquids, so they stay put when the origin moves.
+    world_shift: vec2<f32>,
+    spare: vec2<f32>,
     // World units each layer of `ground_layers` repeats over, four to a
     // vector (0: not loaded yet).
     ground_repeat: array<vec4<f32>, 4>,
     // A liquid's look (`liquid.wesl`'s `Look`), drawn instead of a picture;
-    // all 0 for other surfaces. 192 bytes in all: WebGL 2 needs a multiple
+    // all 0 for other surfaces. 208 bytes in all: WebGL 2 needs a multiple
     // of 16.
     liquid: array<vec4<f32>, 3>,
 }
@@ -244,7 +249,7 @@ fn liquid_fragment(in: VertexOutput, is_front: bool, normal: vec3<f32>) -> Fragm
     if !is_front {
         up = -normal;
     }
-    let at = in.world_position.xz / CELL;
+    let at = (in.world_position.xz + mask.world_shift) / CELL;
     let texel = liquid_texel(at, in.uv, seconds, look, up, mask.plain > 0.5);
     var light = vec4<f32>(1.0);
     @if(VERTEX_COLORS) {
@@ -303,15 +308,17 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         return liquid_fragment(in, is_front, normal);
     }
 
+    // On the level's own count, not the drawing origin's.
+    let world = in.world_position.xyz + vec3<f32>(mask.world_shift.x, 0.0, mask.world_shift.y);
     var input = in;
     if mask.repeat > 0.0 {
-        input.uv = world_uv(in.world_position.xyz, normal) / mask.repeat;
+        input.uv = world_uv(world, normal) / mask.repeat;
     }
     var pbr_input = pbr_input_from_standard_material(input, is_front);
     if mask.ground_size.x > 0.0 && mask.ground_repeat[0].x > 0.0 {
         let plain = mask.plain > 0.5;
-        let uv = world_uv(in.world_position.xyz, normal);
-        let ground = ground_at(in.world_position.xyz, uv, plain);
+        let uv = world_uv(world, normal);
+        let ground = ground_at(world, uv, plain);
         var texel = ground.colour;
         if mask.sepia > 0.5 {
             texel = sepia(texel);

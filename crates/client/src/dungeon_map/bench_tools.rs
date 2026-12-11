@@ -15,7 +15,7 @@ use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
 use super::trees::TreeMaterials;
 use super::{CELL_SIZE, DungeonScene, Shown};
-use crate::common::{Benches, CurrentDungeon, DrawnGround};
+use crate::common::{Benches, CurrentDungeon, DrawOrigin, DrawnGround};
 
 mod models;
 
@@ -24,6 +24,8 @@ pub(super) use models::ToolModels;
 /// One tool as drawn, to tell when it must be drawn again.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Drawn {
+    /// The drawing origin it was placed from.
+    origin: DrawOrigin,
     lit: bool,
     /// Where it stands, in tenths of a unit.
     at: IVec3,
@@ -83,6 +85,7 @@ pub(super) fn update_bench_tools(
             };
             let place = spot + Vec3::Y * ground;
             let now = Drawn {
+                origin: heights.origin,
                 lit: in_sight,
                 at: (place * 10.0).round().as_ivec3(),
             };

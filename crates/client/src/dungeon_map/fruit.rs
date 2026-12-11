@@ -19,13 +19,17 @@ use shared::rng::Seed;
 use super::cell_centre;
 use super::herbs::HerbMaterials;
 use super::{CELL_SIZE, DungeonScene, Shown};
-use crate::common::{CurrentDungeon, DrawnGround, FruitShowcase, MapPosition, ServerClock};
+use crate::common::{
+    CurrentDungeon, DrawOrigin, DrawnGround, FruitShowcase, MapPosition, ServerClock,
+};
 use crate::plants::FruitModels;
 use crate::player::Player;
 
 /// What a drawn plant shows, to tell when it must be drawn again.
 #[derive(Clone, Debug, PartialEq)]
 struct Drawn {
+    /// The drawing origin it was placed from.
+    origin: DrawOrigin,
     fruit: String,
     stage: FruitStage,
     /// The ground under its middle, in tenths of a unit.
@@ -83,6 +87,7 @@ pub(super) fn update_fruit(
         let middle = cell_centre(heights.origin, x, y);
         let ground = heights.height_of(x, y) * CELL_SIZE;
         let now_drawn = Drawn {
+            origin: heights.origin,
             fruit: fruit.to_owned(),
             stage,
             ground: (ground * 10.0).round() as i32,

@@ -19,7 +19,9 @@ use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
 use super::trees::TreeMaterials;
 use super::{CELL_SIZE, DungeonScene, Shown};
-use crate::common::{CurrentDungeon, DrawnGround, FungusShowcase, MapPosition, ServerClock};
+use crate::common::{
+    CurrentDungeon, DrawOrigin, DrawnGround, FungusShowcase, MapPosition, ServerClock,
+};
 use crate::plants::FungusModels;
 use crate::player::Player;
 
@@ -28,6 +30,8 @@ mod showcase;
 /// What a drawn patch shows, to tell when it must be drawn again.
 #[derive(Clone, Debug, PartialEq)]
 struct Drawn {
+    /// The drawing origin it was placed from.
+    origin: DrawOrigin,
     fungus: String,
     stage: u8,
     /// Whether its coloured copy is drawn too.
@@ -77,6 +81,7 @@ pub(super) fn update_fungi(
         let middle = cell_centre(heights.origin, x, y);
         let ground = heights.height_of(x, y) * CELL_SIZE;
         let now_drawn = Drawn {
+            origin: heights.origin,
             fungus,
             stage,
             lit: in_sight,

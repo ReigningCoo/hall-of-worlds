@@ -12,7 +12,7 @@ use super::super::cell_centre;
 use super::super::{CELL_SIZE, DungeonScene, Shown};
 use super::{HerbMaterials, shown_stage};
 use crate::common::{
-    CurrentDungeon, DrawnGround, HerbGrowthShift, HerbShowcase, HerbTable, MapPosition,
+    CurrentDungeon, DrawOrigin, DrawnGround, HerbGrowthShift, HerbShowcase, HerbTable, MapPosition,
     ServerClock, WorldReturn,
 };
 use crate::plants::{PlantModels, patch_layout};
@@ -24,6 +24,8 @@ const PATCHES: Seed = Seed::new(0x68_6572_6273);
 /// What a drawn patch shows, to tell when it must be drawn again.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Drawn {
+    /// The drawing origin it was placed from.
+    origin: DrawOrigin,
     herb: String,
     stage: u8,
     /// The ground under its middle, in tenths of a unit.
@@ -82,6 +84,7 @@ pub(in crate::dungeon_map) fn update_herbs(
         let middle = cell_centre(heights.origin, x, y);
         let ground = (ground_at(middle) * 10.0).round() as i32;
         let now_drawn = Drawn {
+            origin: heights.origin,
             herb,
             stage,
             ground,
