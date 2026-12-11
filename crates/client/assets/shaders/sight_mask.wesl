@@ -10,6 +10,7 @@ import bevy_pbr::render::{
     pbr_functions::{alpha_discard, main_pass_post_lighting_processing},
 };
 import super::liquid::{Look, liquid_texel};
+@if(VIEW_TRANSMISSION_TEXTURE) import super::haze::haze_fragment;
 
 struct Mask {
     origin: vec2<f32>,
@@ -45,7 +46,10 @@ struct Mask {
     // added back to a surface's place for pictures, the ground's borders and
     // liquids, so they stay put when the origin moves.
     world_shift: vec2<f32>,
-    spare: vec2<f32>,
+    // Heat haze (`haze.wesl`): how far, in world units, what is behind is
+    // bent at most; 0 for every other surface.
+    haze: f32,
+    spare: f32,
     // World units each layer of `ground_layers` repeats over, four to a
     // vector (0: not loaded yet).
     ground_repeat: array<vec4<f32>, 4>,
@@ -281,8 +285,26 @@ fn liquid_fragment(in: VertexOutput, is_front: bool, normal: vec3<f32>) -> Fragm
     return out;
 }
 
+// Heat haze over lava in sight: cut by the mask read just inside the lava
+// (the sheet's sides face out of it), never by the wedge (only the player's
+// floor has lava drawn under haze).
+@if(VIEW_TRANSMISSION_TEXTURE)
+fn haze_masked(in: VertexOutput, normal: vec3<f32>) -> FragmentOutput {
+    let at = in.world_position.xz - normal.xz * IN_FRONT;
+    let place = (at - mask.origin) * mask.per_unit;
+    if textureSampleLevel(mask_picture, mask_sampler, place, 0.0).r <= 0.5 {
+        discard;
+    }
+    return haze_fragment(in, mask.world_shift, mask.haze);
+}
+
 @fragment
 fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
+    @if(VIEW_TRANSMISSION_TEXTURE) {
+        if mask.haze > 0.0 {
+            return haze_masked(in, normalize(in.world_normal));
+        }
+    }
     // Sampled before anything can return, as derivatives need every fragment.
     let normal = normalize(in.world_normal);
     let at = in.world_position.xz + normal.xz * IN_FRONT;

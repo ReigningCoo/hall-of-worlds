@@ -16,6 +16,7 @@ mod render_scale;
 mod scene_shown;
 mod token;
 
+use bevy::pbr::{ScreenSpaceTransmission, ScreenSpaceTransmissionQuality};
 use bevy::prelude::*;
 use bevy::render::view::{DebandDither, Tonemapping};
 use bevy::window::PrimaryWindow;
@@ -151,6 +152,12 @@ fn spawn_camera(
         Tonemapping::None,
         // Dithering only works with tonemapping.
         DebandDither::Disabled,
+        // Heat haze over lava reads a copy of the screen (`dungeon_map`'s
+        // `liquid/haze.rs`), made only while something transmissive is drawn.
+        ScreenSpaceTransmission {
+            steps: 1,
+            quality: ScreenSpaceTransmissionQuality::Low,
+        },
         // Nothing of the scene until welcomed (`scene_shown`).
         scene_shown::layers_for(false),
     ));

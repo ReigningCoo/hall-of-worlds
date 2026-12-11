@@ -1,8 +1,13 @@
 //! Surfaces' material: the standard one, with the sight mask added.
 
-use bevy::pbr::{ExtendedMaterial, MaterialExtension};
+use bevy::mesh::MeshVertexBufferLayoutRef;
+use bevy::pbr::{
+    ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline,
+};
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
+use bevy::render::render_resource::{
+    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
+};
 use bevy::shader::ShaderRef;
 
 use super::super::liquid::LiquidLook;
@@ -69,7 +74,10 @@ pub struct MaskParams {
     /// what must stay where it is when the origin moves (pictures, the
     /// ground's borders, liquids). Whole units, exact in an `f32`.
     pub(super) world_shift: Vec2,
-    spare: Vec2,
+    /// Heat haze (`haze.wesl`): how far, in world units, what is behind it
+    /// is bent at most; 0 for every other surface.
+    haze: f32,
+    spare: f32,
     /// World units one repeat of each of `ground_layers`' textures covers, by
     /// layer, four to a vector (0: not loaded yet).
     ground_repeat: [Vec4; 4],
@@ -91,8 +99,24 @@ pub struct Wedge {
     pub degrees: f32,
 }
 
+/// What makes a surface's pipeline differ: heat haze writes no depth, so
+/// what is blended behind it still draws (unbent) rather than vanishing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct SightMaskKey {
+    haze: bool,
+}
+
+impl From<&SightMask> for SightMaskKey {
+    fn from(mask: &SightMask) -> Self {
+        Self {
+            haze: mask.params.haze > 0.0,
+        }
+    }
+}
+
 /// Adds the mask to a surface's standard material.
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
+#[bind_group_data(SightMaskKey)]
 pub struct SightMask {
     #[uniform(100)]
     pub(super) params: MaskParams,
@@ -116,6 +140,20 @@ pub struct SightMask {
 impl MaterialExtension for SightMask {
     fn fragment_shader() -> ShaderRef {
         "shaders/sight_mask.wesl".into()
+    }
+
+    fn specialize(
+        _pipeline: &MaterialExtensionPipeline,
+        descriptor: &mut RenderPipelineDescriptor,
+        _layout: &MeshVertexBufferLayoutRef,
+        key: MaterialExtensionKey<Self>,
+    ) -> Result<(), SpecializedMeshPipelineError> {
+        if key.bind_group_data.haze
+            && let Some(depth) = descriptor.depth_stencil.as_mut()
+        {
+            depth.depth_write_enabled = Some(false);
+        }
+        Ok(())
     }
 }
 
@@ -175,6 +213,12 @@ impl SightMask {
     /// Draws the surface as the liquid `look`, with no picture.
     pub fn set_liquid(&mut self, look: &LiquidLook) {
         self.params.liquid = look.uniforms();
+    }
+
+    /// Draws the surface as heat haze bending what is behind it by up to
+    /// `bend` world units (its base material must be transmissive).
+    pub fn set_haze(&mut self, bend: f32) {
+        self.params.haze = bend;
     }
 
     /// Whether the picture is drawn in memory's sepia.

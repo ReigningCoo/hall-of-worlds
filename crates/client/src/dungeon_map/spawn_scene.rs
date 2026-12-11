@@ -236,6 +236,13 @@ pub(super) fn spawn_scene(
         )),
     });
     super::rain::spawn(&mut commands, scene, &mut meshes, &mut rain_materials);
+    super::liquid::spawn_haze(
+        &mut commands,
+        scene,
+        &mut meshes,
+        &mut surface_materials,
+        mask.clone(),
+    );
     let surfaces = SurfaceMaterials {
         solid,
         memory,
