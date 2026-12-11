@@ -131,3 +131,35 @@ fn an_area_never_seen_starts_at_the_top() {
     run(&mut world);
     assert_eq!(place(&world, area), 0.0);
 }
+
+#[test]
+fn a_sticking_area_keeps_to_its_bottom_until_scrolled_up() {
+    let mut world = world();
+    let area = world
+        .spawn((
+            ScrollArea,
+            StickToBottom,
+            laid_out(100.0, 500.0),
+            ScrollPosition::default(),
+        ))
+        .id();
+    // New: at the bottom.
+    run(&mut world);
+    assert_eq!(place(&world, area), 400.0);
+    // More comes in: still at the bottom.
+    *world.get_mut::<ComputedNode>(area).unwrap() = laid_out(100.0, 700.0);
+    run(&mut world);
+    assert_eq!(place(&world, area), 600.0);
+    // Scrolled up by hand, more coming in leaves it where it is.
+    world.get_mut::<ScrollPosition>(area).unwrap().y = 200.0;
+    run(&mut world);
+    *world.get_mut::<ComputedNode>(area).unwrap() = laid_out(100.0, 900.0);
+    run(&mut world);
+    assert_eq!(place(&world, area), 200.0);
+    // Back down to the bottom by hand, it keeps to it again.
+    world.get_mut::<ScrollPosition>(area).unwrap().y = 800.0;
+    run(&mut world);
+    *world.get_mut::<ComputedNode>(area).unwrap() = laid_out(100.0, 1000.0);
+    run(&mut world);
+    assert_eq!(place(&world, area), 900.0);
+}

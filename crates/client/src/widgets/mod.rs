@@ -72,7 +72,7 @@ pub use item::{
     item_edge, item_edge_width, item_label, item_picture, logical_rect, picture_in_square,
     shown_at, spawn_item_cells, wear_in_slot,
 };
-pub use item_text::{ItemText, item_text};
+pub use item_text::{ItemText, Run, StyledRun, item_text, styled_text};
 pub use key_box::{KeyBox, KeyChosen, spawn_key_box};
 pub use moveable::{MoveablePanel, PanelMoved, PanelPlace, PanelTitleOf};
 pub use moveable::{roll_ends, spawn_grip_panel, spawn_moveable_panel};
@@ -81,7 +81,9 @@ pub use outlined::spawn_outlined_text;
 pub use progress::{Progress, spawn_progress_bar};
 pub use queued_stripe::queued_stripe;
 pub use scale::{INTERFACE_PERCENTS, TouchOnly};
-pub use scroll::{ScrollAnchor, Sticky, spawn_filling_scroll_area, spawn_wide_scroll_area};
+pub use scroll::{
+    ScrollAnchor, StickToBottom, Sticky, spawn_filling_scroll_area, spawn_wide_scroll_area,
+};
 pub use set_edge::set_edge;
 pub use side_below::SideBelow;
 pub use skill_ring::{SkillRing, skill_ring};

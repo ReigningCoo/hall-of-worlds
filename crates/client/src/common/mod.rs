@@ -27,7 +27,7 @@ pub use hosting::{CAN_HOST, Hosting, Lockdown};
 pub use other_floor_looks::OtherFloorLooks;
 #[cfg(not(target_arch = "wasm32"))]
 pub use preferences::client_file;
-pub use preferences::{CreateMobPrefs, DevAreaPrefs, InterfaceSize, Preferences};
+pub use preferences::{ChatPrefs, CreateMobPrefs, DevAreaPrefs, InterfaceSize, Preferences};
 pub use servers::{ChosenServer, HomeServer, SavedServer};
 
 use bevy::prelude::*;
@@ -136,7 +136,7 @@ pub use items::{
 };
 pub use kind_words::kinds_words;
 pub use lightning::{BoltStruck, Lightning, LightningStrike};
-pub use local_time::local_date_time;
+pub use local_time::{local_date_time, local_hour_minute, unix_now};
 pub use login::{AccountDiscord, AccountEmail, LoggingIn, LoginChoice, LoginProvider};
 pub use lying::Lying;
 #[cfg(not(target_arch = "wasm32"))]

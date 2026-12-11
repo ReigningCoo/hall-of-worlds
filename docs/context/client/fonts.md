@@ -8,7 +8,7 @@ Sets the game's default font, Lexend, used by all text with no font of its own. 
 
 ## Public API
 
-- `FontsPlugin`, nothing else: other modules use `TextFont::from_font_size(...)` as usual, and can pick a weight with `with_font_weight`.
+- `FontsPlugin`, nothing else: other modules use `TextFont::from_font_size(...)` as usual, and can pick a weight with `with_font_weight`: Lexend is a variable font, so bold (markup's `strong`, chat's names) needs no other file.
 - `with_icons()`: a `FontSource` for `TextFont::font`: Lexend, then Noto Emoji for what Lexend doesn't have, one colour like the rest of the text.
 
 ## Depends on

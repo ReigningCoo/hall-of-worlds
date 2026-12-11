@@ -44,6 +44,11 @@ fn preferences_read_back_as_saved() {
             name: Some("Play".into()),
         }],
         played_on: ["built-in".to_owned()].into(),
+        chat: super::ChatPrefs {
+            closed: true,
+            show_time: false,
+            clock_24: true,
+        },
         online: true,
         server_difficulties: shared::difficulty::Difficulties::only(
             shared::difficulty::Difficulty::Hard,

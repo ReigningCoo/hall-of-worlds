@@ -150,7 +150,7 @@ A `canvas` is a box the document places and sizes; its owner's code draws into i
 
 ### Considered and left out
 
-`section`, `article`, `nav`, `header`, `footer` (only meaning without CSS is to screen readers, not planned: use `div`); `ul`, `ol`, `li` (later, if we show lists of text); `a` (no links in game); `b`, `i`, `em`, `strong`, `font` (one font weight; colour is the theme's); `textarea` (later, for chat); `iframe`, `object`, `embed` (no); `marquee` (tempting for the credits, but `scroll auto` says it); `style`, `script` (rules 5 and 6).
+`section`, `article`, `nav`, `header`, `footer` (only meaning without CSS is to screen readers, not planned: use `div`); `ul`, `ol`, `li` (later, if we show lists of text); `a` (no links in game); `b`, `i`, `em`, `font` (colour is the theme's; `strong` is built, bold in Lexend's own bold weight, for chat's names); `textarea` (later, for chat); `iframe`, `object`, `embed` (no); `marquee` (tempting for the credits, but `scroll auto` says it); `style`, `script` (rules 5 and 6).
 
 ## Global attributes
 

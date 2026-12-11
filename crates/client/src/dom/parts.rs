@@ -113,6 +113,8 @@ pub(super) struct TextStyle {
     pub justify: Justify,
     /// Symbols the font lacks come from the icon font.
     pub icons: bool,
+    /// Bold (`strong`).
+    pub bold: bool,
 }
 
 /// On the words of an element.

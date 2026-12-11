@@ -49,7 +49,10 @@ impl Inside {
 
 /// The font writing in this style is in.
 pub(super) fn font_of(style: TextStyle) -> TextFont {
-    let font = style.size.font();
+    let mut font = style.size.font();
+    if style.bold {
+        font = font.with_font_weight(bevy::text::FontWeight::BOLD);
+    }
     match style.icons {
         true => TextFont {
             font: crate::fonts::with_icons(),
@@ -145,6 +148,7 @@ impl Builder<'_, '_, '_> {
                 None => inside.style.justify,
             },
             icons: look.icons || inside.style.icons,
+            bold: look.bold || inside.style.bold,
         };
         let part = Element {
             tag: element.tag,
@@ -227,6 +231,7 @@ pub(super) fn build_document(
         colour: with.theme.colour,
         justify: Justify::Left,
         icons: false,
+        bold: false,
     });
     with.commands.entity(root).insert(style);
     let mut builder = Builder {
