@@ -1,6 +1,6 @@
 // Liquids drawn from their looks (`dungeon_map::liquid::LiquidLook`), with no
 // picture: water as rippling noise carried along the flow (murky water with
-// specks floating in it), lava as plates of crust over glowing seams, mud as
+// specks floating in it), lava as small islands of crust on bright molten lava, mud as
 // a thick, slow ooze with wet glossy patches and the odd bubble. Everything is worked out from where the surface
 // is in the world, in cells, so neighbouring cells join without seams.
 // Imported by sight_mask.wesl, which cuts liquids by the sight mask and the
@@ -60,6 +60,13 @@ const CHURN_A: f32 = 0.040143;
 const CHURN_B: f32 = 0.050615;
 const CHURN_REACH: f32 = 0.22;
 const PULSE: f32 = 0.628319;
+// Lava's crust islands: round each plate's point, as big as a disc of the
+// look's detail (its share of the surface) times this, at least this far
+// apart (in plates), ragged by this much noise, glowing this far in.
+const CRUST_REACH: f32 = 1.06;
+const CRUST_GAP: f32 = 0.12;
+const CRUST_RAGGED: f32 = 0.06;
+const CRUST_RIM: f32 = 0.06;
 
 // A number from 0 to 1 for a whole-numbered place (Dave Hoskins' hash without
 // sine, which keeps its precision far from the origin).
@@ -226,8 +233,10 @@ fn plates(at: vec2<f32>) -> Plates {
     return found;
 }
 
-// Lava's colour and glow at `place` (in plates) after `seconds`: churned
-// slowly, a little anywhere, so it never lies quite still.
+// Lava's colour and glow at `place` (in plates) after `seconds`: islands of
+// crust, each a plate's middle, floating on bright molten lava that swirls
+// slowly darker and lighter; each island's edge glows where it is cooling.
+// Churned slowly, a little anywhere, so it never lies quite still.
 fn lava_at(at: vec2<f32>, seconds: f32, look: Look) -> vec4<f32> {
     let churn = vec2<f32>(
         sin(seconds * CHURN_A + at.y * 1.3),
@@ -235,18 +244,30 @@ fn lava_at(at: vec2<f32>, seconds: f32, look: Look) -> vec4<f32> {
     );
     let place = at + churn * CHURN_REACH;
     let found = plates(place);
+    // An island round each plate's point, its own size, kept apart from its
+    // neighbours, ragged by noise: `inside` is how far in from its edge.
+    let size = 0.75 + 0.5 * hash(found.cell + vec2<f32>(2.0, 7.0));
+    let radius = sqrt(look.deep.a / 3.14159) * size * CRUST_REACH;
+    let ragged = gradient_noise(place * 2.7 + vec2<f32>(5.0, 1.0)) * CRUST_RAGGED;
     let seam = found.second - found.nearest;
-    let width = (1.0 - look.deep.a) * 0.45;
-    let heat_noise = gradient_noise(place * 0.6 + vec2<f32>(3.0, 11.0)) * 0.5 + 0.5;
-    let hot = (1.0 - smoothstep(0.0, width, seam)) * (0.75 + 0.25 * heat_noise);
-    let pulse = 0.88 + 0.12 * sin(seconds * PULSE + hash(found.cell) * 6.2832);
-    let glow = clamp(hot * pulse, 0.0, 1.0);
-    let ember = look.colour.rgb * vec3<f32>(0.9, 0.28, 0.12);
-    let fire = mix(ember, look.colour.rgb, glow * glow);
-    // Each plate its own shade, darker towards its middle, where it has cooled.
-    let cooled = smoothstep(0.0, 0.45, found.nearest);
-    let shade = (0.55 + 0.9 * hash(found.cell) * heat_noise) * (1.25 - 0.5 * cooled);
-    return vec4<f32>(mix(look.deep.rgb * shade, fire, glow), glow);
+    let inside = min(radius + ragged - found.nearest, (seam - CRUST_GAP) * 0.5);
+    let crust = smoothstep(-0.015, 0.015, inside);
+    // Molten lava: orange to yellow, darker swirls drifting through it.
+    let drift = vec2<f32>(sin(seconds * CHURN_B), cos(seconds * CHURN_A)) * 1.5;
+    let swirl = gradient_noise(place * 0.8 + drift + churn * 0.6) * 0.5 + 0.5;
+    let fleck = gradient_noise(place * 2.1 - drift * 0.7 + vec2<f32>(9.0, 4.0)) * 0.5 + 0.5;
+    let pulse = 0.92 + 0.08 * sin(seconds * PULSE + hash(found.cell) * 6.2832);
+    let heat = smoothstep(0.2, 0.85, swirl * 0.8 + fleck * 0.3);
+    let ember = look.colour.rgb * vec3<f32>(0.85, 0.3, 0.1);
+    let molten = mix(ember, look.colour.rgb * vec3<f32>(1.0, 1.08, 1.35), heat * heat) * pulse;
+    let molten_glow = 0.75 + 0.25 * heat;
+    // Crust: each island its own shade, glowing at its cooling rim.
+    let rim = 1.0 - smoothstep(0.0, CRUST_RIM, inside);
+    let shade = 0.6 + 0.8 * hash(found.cell);
+    let crust_colour = mix(look.deep.rgb * shade, ember, rim * rim * 0.8);
+    let colour = mix(molten, crust_colour, crust);
+    let glow = mix(molten_glow, rim * rim * 0.7, crust);
+    return vec4<f32>(colour, glow);
 }
 
 // Lava at `at` (in cells), crawling with water's `flow` (east and south, in
