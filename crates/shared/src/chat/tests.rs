@@ -1,0 +1,108 @@
+use super::*;
+use crate::id::Id;
+use crate::item_text::item_token;
+use crate::lang::{Args, Lang, Language};
+
+fn tell(to: &str, text: &str) -> Command {
+    Command::Tell {
+        to: to.into(),
+        text: text.into(),
+    }
+}
+
+#[test]
+fn plain_words_are_said_and_commands_read() {
+    assert_eq!(parse("  hello there "), Command::Say("hello there".into()));
+    assert_eq!(parse("/s hi"), Command::Say("hi".into()));
+    assert_eq!(parse("//shrug"), Command::Say("/shrug".into()));
+    assert_eq!(parse("/me waves"), Command::Me("waves".into()));
+    assert_eq!(parse("/EMOTE waves"), Command::Me("waves".into()));
+    assert_eq!(parse("/r ok"), Command::Reply("ok".into()));
+    assert_eq!(parse("/help"), Command::Help);
+    assert_eq!(parse("/?"), Command::Help);
+    assert_eq!(
+        parse("/claim  ABC123 "),
+        Command::Claim {
+            code: "ABC123".into()
+        }
+    );
+    assert_eq!(parse("/dance now"), Command::Unknown("dance".into()));
+    assert_eq!(parse(""), Command::Say(String::new()));
+}
+
+#[test]
+fn tells_read_a_name_then_the_words() {
+    assert_eq!(parse("/tell Brin hello you"), tell("Brin", "hello you"));
+    assert_eq!(parse("/w Brin"), tell("Brin", ""));
+    assert_eq!(parse("/t \"Mara Tull\" hi"), tell("Mara Tull", "hi"));
+    assert_eq!(parse("/whisper \"Mara Tull"), tell("Mara Tull", ""));
+    assert_eq!(parse("/tell"), Command::Unknown("tell".into()));
+    assert_eq!(parse("/tell \"\" hi"), Command::Unknown("tell".into()));
+}
+
+#[test]
+fn the_speaker_is_coloured_by_where_they_are() {
+    assert_eq!(Where::of(1, false, 1), Where::Same);
+    assert_eq!(Where::of(1, false, 2), Where::Elsewhere);
+    assert_eq!(Where::of(1, true, 1), Where::HallOrInn);
+    assert_eq!(Where::of(1, true, 2), Where::HallOrInn);
+}
+
+#[test]
+fn items_count_as_one_character() {
+    let item = item_token(Id::for_test(7));
+    assert_eq!(length(&format!("a {item} b")), 5);
+    assert!(fits(&"x".repeat(MAX_CHAT)));
+    assert!(!fits(&"x".repeat(MAX_CHAT + 1)));
+    assert!(fits(&format!("{}{item}", "x".repeat(MAX_CHAT - 1))));
+}
+
+#[test]
+fn lines_are_cleaned_and_items_swapped() {
+    assert_eq!(clean(" a\nb\tc\u{7} "), "a b c");
+    let (old, new) = (Id::for_test(1), Id::for_test(2));
+    let text = format!("see {} and ${{kind:egg}}!", item_token(old));
+    let swapped = swap_items(&text, |id| if id == old { new } else { id });
+    assert_eq!(
+        swapped,
+        format!("see {} and ${{kind:egg}}!", item_token(new))
+    );
+}
+
+#[test]
+fn five_lines_come_at_once_then_one_a_second() {
+    let mut rate = ChatRate::default();
+    for _ in 0..RATE_LINES {
+        assert!(rate.allow(100));
+    }
+    assert!(!rate.allow(100));
+    assert!(!rate.allow(119));
+    assert!(rate.allow(120));
+    assert!(!rate.allow(120));
+    // Quiet for long enough, it is full again.
+    for _ in 0..RATE_LINES {
+        assert!(rate.allow(1_000));
+    }
+}
+
+#[test]
+fn asks_never_show_their_words() {
+    let shown = format!("{:?}", ChatAsk::Claim("SECRET".into()));
+    assert!(!shown.contains("SECRET"), "{shown}");
+    let shown = format!("{:?}", ChatAsk::Say("hello".into()));
+    assert!(!shown.contains("hello"), "{shown}");
+}
+
+#[test]
+fn every_system_line_is_worded() {
+    let lang = Lang::new(Language::English);
+    for line in SystemLine::SAMPLES {
+        let chat = ChatLine::system(line.clone());
+        let args = chat
+            .args
+            .iter()
+            .fold(Args::new(), |args, (key, value)| args.text(key, value));
+        let words = lang.render(&chat.text, &args);
+        assert!(words.is_ok(), "{line:?}: {words:?}");
+    }
+}

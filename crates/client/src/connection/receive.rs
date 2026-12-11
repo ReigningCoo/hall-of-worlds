@@ -34,8 +34,7 @@ pub(super) fn receive(
     mut hosting: ResMut<Hosting>,
     mut player: Query<(&mut MapPosition, &mut SpotPosition, &mut SmoothPosition), With<Player>>,
 ) {
-    // A world joined now: its chunks follow straight away, before the
-    // resource can be added.
+    // A world joined now: its chunks follow at once, before the resource can be added.
     let mut joined: Option<CurrentWorld> = None;
     loop {
         match connection.link.receive() {
@@ -272,6 +271,7 @@ pub(super) fn receive(
                 | ServerMessage::Spell(_)
                 | ServerMessage::InnMess(_)
                 | ServerMessage::Shield(_)
+                | ServerMessage::Chat(_)
                 | ServerMessage::EntityGone { .. }),
             )) => {
                 from_server.write(FromServer(message));

@@ -116,7 +116,9 @@ pub(crate) fn check_discord(
     let Some(logins) = logins.filter(|logins| logins.requires_member()) else {
         return;
     };
-    let Connections { clients, accounts } = &mut *connections;
+    let Connections {
+        clients, accounts, ..
+    } = &mut *connections;
     let now = now();
     for (user, found) in logins.member_answers() {
         let asked_about = clients

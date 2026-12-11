@@ -132,7 +132,9 @@ pub(crate) fn finish_logins(
     let Some(logins) = logins else {
         return;
     };
-    let Connections { clients, accounts } = &mut *connections;
+    let Connections {
+        clients, accounts, ..
+    } = &mut *connections;
     for finished in logins.finished() {
         // A link is only for the client logged in to its account.
         let waiting = clients.iter_mut().find(|client| {

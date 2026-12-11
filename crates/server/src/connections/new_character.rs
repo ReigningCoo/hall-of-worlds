@@ -7,11 +7,6 @@ use shared::protocol::{NewCharacter, ServerMessage};
 use super::{Client, Phase};
 use crate::ServerWorld;
 use crate::accounts::Accounts;
-use crate::storage::now;
-
-/// What the player who claimed the server is told, as it sends them back to
-/// the menu.
-pub(super) const CLAIMED: &str = "this account is now the server's Owner: connect again to play";
 
 /// A client whose character is decided: it joins, unless nothing is saved of
 /// them yet and the client can make a character, when it is asked to make them
@@ -42,16 +37,14 @@ pub(super) fn join_or_make(
 
 /// Why a new character wasn't made: as a turn the player can put right
 /// (`ServerMessage::CharacterRefused`, still choosing), or as one that ends the
-/// connection (`Refused`), or saves that can't be reached.
+/// connection (`Refused`).
 #[derive(Debug, PartialEq)]
 pub(super) enum NotMade {
     /// Choose again: the name taken, too many characters, what the client
     /// shouldn't have sent.
     Again(String),
-    /// Hung up: not the time for it, or the server just claimed.
+    /// Hung up: not the time for it, or not logged in.
     Gone(String),
-    /// The account's saves couldn't be reached (not told to the player).
-    Saves(String),
 }
 
 impl NotMade {
@@ -63,7 +56,6 @@ impl NotMade {
                 client.link.send(&ServerMessage::Refused(reason));
                 false
             }
-            NotMade::Saves(error) => client.refuse_for_saves(&error),
         }
     }
 }
@@ -79,16 +71,6 @@ pub(super) fn create(
 ) -> Result<(), NotMade> {
     if client.phase != Phase::Choosing {
         return Err(NotMade::Gone("not the time to make a character".into()));
-    }
-    // Whoever runs a server with no Owner claims it by naming a character
-    // with the code it made: no character is made, and they connect again.
-    if let Some(account) = client.account {
-        // Loaded here, so what follows can only fail by the rules.
-        let guest = accounts.account(&account).map_err(NotMade::Saves)?.guest;
-        if let Some(claimed) = accounts.roles.try_claim(account, guest, &asked.name, now()) {
-            claimed.map_err(NotMade::Again)?;
-            return Err(NotMade::Gone(CLAIMED.into()));
-        }
     }
     // A client can ask for anything: the server decides what may be played.
     let def = asked.kind.def();

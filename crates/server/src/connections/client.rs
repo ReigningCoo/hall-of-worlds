@@ -29,8 +29,7 @@ impl Client {
     pub(crate) fn new(link: ServerLink, character_id: Option<CharacterId>) -> Self {
         Self {
             link,
-            // Playing a character without logging in: a test's.
-            host: character_id.is_some(),
+            host: character_id.is_some(), // Playing without logging in: a test's.
             role: Default::default(),
             #[cfg(feature = "listen")]
             asked_online: None,
@@ -85,6 +84,7 @@ impl Client {
             fermenting: None,
             casting: Default::default(),
             shooting: Default::default(),
+            chat: Default::default(),
             for_others: Vec::new(),
             acted: Vec::new(),
             cast_news: Vec::new(),

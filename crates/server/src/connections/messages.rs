@@ -6,16 +6,16 @@ use shared::protocol::ServerMessage;
 use shared::role::Permission;
 use shared::world::WorldId;
 
-use super::look_up::answer_look_ups;
 use super::moving::change_world;
 use super::playtime::shows_activity;
-use super::{Action, Client, Connections, Phase, answer, welcome};
+use super::{Action, Client, Connections, Phase, answer, chat, look_up, welcome};
 use crate::accounts::Accounts;
 use crate::ground::{self};
 use crate::oidc::Logins;
 use crate::sites;
 use crate::{ServerOptions, ServerWorld, ServerWorlds, gates};
 
+mod forgotten;
 mod inn_moves;
 mod moves;
 mod searching;
@@ -23,6 +23,7 @@ mod sneaking;
 mod teleport;
 mod training;
 
+use forgotten::put_out_of_forgotten_sites;
 use inn_moves::moved_in_or_out;
 use moves::{move_taken, step_taken};
 pub(crate) use sneaking::Sneak;
@@ -35,7 +36,11 @@ pub(crate) fn handle_messages(
     options: Res<ServerOptions>,
     logins: Option<Res<Logins>>,
 ) {
-    let Connections { clients, accounts } = &mut *connections;
+    let Connections {
+        clients,
+        accounts,
+        chat_items,
+    } = &mut *connections;
     for i in 0..clients.len() {
         let client = &mut clients[i];
         if client.gone {
@@ -114,7 +119,8 @@ pub(crate) fn handle_messages(
     super::combat::fly_shots(clients, &mut worlds);
     super::for_others::do_for_others(clients, &mut worlds);
     super::trade::do_deals(clients, &mut worlds);
-    answer_look_ups(clients, &mut worlds);
+    chat::deliver_chat(clients, chat_items);
+    look_up::answer_look_ups(clients, &mut worlds, chat_items);
     crate::quests::answer_planet_logs(clients, &mut worlds);
     super::role_ask::refresh_roles(clients, accounts, &mut worlds);
     clients.retain(|client| !client.gone);
@@ -199,30 +205,6 @@ pub(super) fn act(client: &mut Client, world: &mut ServerWorld) -> bool {
     }
     // Walked or moved out of reach of a trade's shop: it closes.
     super::trade::keep_in_reach(client, world)
-}
-
-/// Puts anyone but client `i` (who did the forgetting, and has been dealt with) out of any
-/// site of its world just forgotten: what they are on is no longer that site.
-pub(super) fn put_out_of_forgotten_sites(
-    clients: &mut [Client],
-    i: usize,
-    world: &mut ServerWorld,
-) {
-    let forgotten = world.take_forgotten();
-    if forgotten.is_empty() {
-        return;
-    }
-    let clients_world = clients[i].world;
-    for (j, other) in clients.iter_mut().enumerate() {
-        let inside = other.world == clients_world
-            && other
-                .visit
-                .as_ref()
-                .is_some_and(|visit| forgotten.includes(visit.id()));
-        if j != i && !other.gone && inside && !sites::put_out(other, world) {
-            other.disconnect(world);
-        }
-    }
 }
 
 /// Welcomes client `i`, whose character is decided. Anyone else playing that

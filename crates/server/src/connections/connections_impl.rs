@@ -10,6 +10,7 @@ impl Connections {
         Self {
             clients: Vec::new(),
             accounts,
+            chat_items: Default::default(),
         }
     }
 

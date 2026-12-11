@@ -1,6 +1,6 @@
 //! Claiming a networked server that has no Owner: a code made at start,
 //! written to `owner-claim.txt` and the log, which whoever runs the server
-//! types as a new character's name.
+//! types into chat as `/claim <code>`.
 
 use std::fs;
 use std::path::Path;
@@ -13,7 +13,7 @@ pub(super) fn file(data: &Path) -> std::path::PathBuf {
 
 pub(super) fn write_file(data: &Path, code: &str) -> Result<(), String> {
     let text = format!(
-        "{code}\n\nMake a new character with this as its name to become this server's Owner.\n\
+        "{code}\n\nType `/claim {code}` in chat while playing to become this server's Owner.\n\
          It works once, and a new code is made each time the server starts until then.\n"
     );
     let path = file(data);

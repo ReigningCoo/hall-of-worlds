@@ -12,7 +12,12 @@ fn look_up(test: &mut TestClient, ids: &[Id]) -> (Vec<shared::item::Item>, Vec<I
     test.send(&[ClientMessage::LookUpItems(ids.to_vec())]);
     let world = std::mem::replace(&mut test.world, ServerWorld::new(WorldSeed::new(2)));
     let mut worlds = ServerWorlds::with_home(world);
-    answer_look_ups(std::slice::from_mut(&mut test.client), &mut worlds);
+    let chat_items = super::chat::ChatItems::default();
+    answer_look_ups(
+        std::slice::from_mut(&mut test.client),
+        &mut worlds,
+        &chat_items,
+    );
     test.world = worlds.into_home();
     let answers: Vec<_> = std::iter::from_fn(|| test.end.receive().unwrap()).collect();
     match answers.as_slice() {

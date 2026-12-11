@@ -115,26 +115,12 @@ pub(crate) fn answer(
         ClientMessage::Move { number, to, .. } => client.queue_move(Action::Move { number, to }),
         ClientMessage::Teleport { map, number, to } => client.queue_teleport(map, number, to),
         ClientMessage::Face(heading) => client.face(heading),
-        ClientMessage::EnterSite { chunk } => {
-            client.waiting.push_back(Action::EnterSite { chunk });
-            true
-        }
-        ClientMessage::EnterGate { entrance } => {
-            client.waiting.push_back(Action::EnterGate { entrance });
-            true
-        }
-        ClientMessage::UseExit => {
-            client.waiting.push_back(Action::UseExit);
-            true
-        }
-        ClientMessage::Down => {
-            client.waiting.push_back(Action::Down);
-            true
-        }
-        ClientMessage::Up => {
-            client.waiting.push_back(Action::Up);
-            true
-        }
+        ClientMessage::EnterSite { chunk } => client.queue(Action::EnterSite { chunk }),
+        ClientMessage::EnterGate { entrance } => client.queue(Action::EnterGate { entrance }),
+        ClientMessage::UseExit => client.queue(Action::UseExit),
+        ClientMessage::Down => client.queue(Action::Down),
+        ClientMessage::Up => client.queue(Action::Up),
+        ClientMessage::Chat(ask) => super::chat::ask_chat(client, ask, world, accounts),
         ClientMessage::Role(ask) => {
             let discord = logins.is_some_and(Logins::requires_member);
             super::role_ask::answer_role(client, ask, accounts, discord)
