@@ -261,7 +261,7 @@ impl Plugin for DungeonMapPlugin {
                     )
                         .chain(),
                     border::draw_borders,
-                    flowing::run_flow,
+                    (flowing::run_flow, liquid::update_haze),
                 )
                     .chain()
                     .after(PlayerSystems::Travel)
