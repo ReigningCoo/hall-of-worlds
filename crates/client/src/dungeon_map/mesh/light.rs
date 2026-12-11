@@ -1,25 +1,19 @@
 //! Vertex colours from light, corner light, and faces towards the camera.
 
+use super::super::AMBIENT_LIGHT;
+use super::super::walls::Scene;
 use bevy::prelude::*;
-use shared::dungeon::Level;
-
-use super::super::{AMBIENT_LIGHT, CELL_SIZE};
-use super::LightGrid;
 
 /// A vertex colour: `light` on top of the dull ambient light.
 pub fn with_ambient(light: Vec3) -> Vec3 {
     AMBIENT_LIGHT + (Vec3::ONE - AMBIENT_LIGHT) * light
 }
 
-/// The light at the grid corner nearest a vertex's (x, z) position.
-pub(in crate::dungeon_map) fn corner_light(
-    level: &Level,
-    light: &LightGrid,
-    position: Vec3,
-) -> Option<Vec3> {
-    let x = (position.x / CELL_SIZE + 0.5).round() as i64;
-    let y = (position.z / CELL_SIZE + 0.5).round() as i64;
-    light.corner(level, x, y)
+/// The light at the grid corner nearest a drawn vertex's (x, z) position.
+pub(in crate::dungeon_map) fn corner_light(scene: &Scene, position: Vec3) -> Option<Vec3> {
+    // Cell (x, y)'s north-west corner is half a cell up and left of its middle.
+    let (x, y) = scene.cell_of(position + Vec3::new(0.5, 0.0, 0.5) * super::super::CELL_SIZE);
+    scene.light.corner(scene.level, x, y)
 }
 
 // Whether a wall side (centred on `centre`, facing `normal`) faces the

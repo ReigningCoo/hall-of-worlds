@@ -82,8 +82,9 @@ fn stripes(cells: &[(i64, i64)], heights: &DrawnGround) -> Mesh {
     let half = WIDTH / 2.0 * std::f32::consts::FRAC_1_SQRT_2;
     for &(x, y) in cells {
         let place = |u: f32, v: f32| {
-            let (gx, gy) = (x as f32 - 0.5 + u, y as f32 - 0.5 + v);
-            let ground = heights.drawn_between(gx, gy);
+            let at = heights.origin.cell(x, y);
+            let (gx, gy) = (at.x - 0.5 + u, at.y - 0.5 + v);
+            let ground = heights.height_at(gx, gy);
             [gx * CELL_SIZE, (ground + LIFT) * CELL_SIZE, gy * CELL_SIZE]
         };
         for &k in &lines {

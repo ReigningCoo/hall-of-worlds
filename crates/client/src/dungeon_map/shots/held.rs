@@ -4,6 +4,7 @@
 //! player.
 
 use bevy::ecs::system::SystemParam;
+use bevy::math::DVec2;
 use bevy::prelude::*;
 use shared::id::Id;
 
@@ -22,24 +23,28 @@ pub(crate) struct Creatures<'w, 's> {
 }
 
 impl Creatures<'_, '_> {
-    /// Where `id` stands, in cells: another creature, or else the player.
-    pub(super) fn at(&self, id: Id) -> Option<(f32, f32)> {
+    /// Where `id` stands, in the level's cells: another creature, or else
+    /// the player.
+    pub(super) fn at(&self, id: Id) -> Option<DVec2> {
         let other = self.others.iter().find(|(other, _)| other.id == id);
         let at = match other {
             Some((_, at)) => at,
             None => self.player.single().ok()?,
         };
-        Some((at.x as f32, at.y as f32))
+        Some(DVec2::new(at.x, at.y))
     }
 }
 
-/// The world place `(x, y)` cells across, `height` cells over the ground.
-pub(super) fn over_ground(ground: &DrawnGround, (x, y): (f32, f32), height: f32) -> Vec3 {
-    Vec3::new(x, ground.drawn_between(x, y) + height, y) * CELL_SIZE
+/// The world place drawn `at` cells from the origin (`DrawnGround::origin`),
+/// `height` cells over the ground.
+pub(super) fn over_ground(ground: &DrawnGround, at: Vec2, height: f32) -> Vec3 {
+    Vec3::new(at.x, ground.height_at(at.x, at.y) + height, at.y) * CELL_SIZE
 }
 
-/// A held one's net or lasso over someone at `at` (in cells): lying flat.
-pub(super) fn placed_on(at: (f32, f32), ground: &DrawnGround) -> Transform {
-    Transform::from_translation(over_ground(ground, at, HELD_HEIGHT))
+/// A held one's net or lasso over someone at `at` (in the level's cells):
+/// lying flat.
+pub(super) fn placed_on(at: DVec2, ground: &DrawnGround) -> Transform {
+    let drawn = ground.origin.cells(at.x, at.y);
+    Transform::from_translation(over_ground(ground, drawn, HELD_HEIGHT))
         .with_rotation(Quat::from_rotation_arc(Vec3::Y, Vec3::X))
 }

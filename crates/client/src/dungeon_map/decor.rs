@@ -17,8 +17,8 @@ use super::furniture::{TABLE_TOP, lift_on};
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
 use super::trees::TreeMaterials;
-use super::{CELL_SIZE, DungeonScene, Shown};
-use crate::common::{CurrentDungeon, DrawnGround};
+use super::{CELL_SIZE, DungeonScene, Shown, cell_centre};
+use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod boards;
@@ -96,7 +96,7 @@ pub(super) fn update_decor(
     // The highest ground under some cells, in world units.
     let ground = |cells: &[(i64, i64)]| {
         (cells.iter())
-            .map(|&(x, y)| heights.drawn_between(x as f32, y as f32) * CELL_SIZE)
+            .map(|&(x, y)| heights.height_of(x, y) * CELL_SIZE)
             .fold(f32::MIN, f32::max)
     };
     let mut wanted: Vec<Wanted> = (level.decor())
@@ -110,7 +110,7 @@ pub(super) fn update_decor(
             Wanted {
                 key: Key::Decor(decor.slot()),
                 look: DecorLook::of(decor),
-                place: placed(decor, ground(under)),
+                place: placed(decor, heights.origin, ground(under)),
                 cells,
             }
         })
@@ -126,7 +126,7 @@ pub(super) fn update_decor(
             key: Key::Candles(piece.at),
             look: DecorLook::Candles(candles),
             cells: vec![piece.at],
-            place: candles_place(piece, top),
+            place: candles_place(piece, heights.origin, top),
         });
     }
     wanted.extend(level.furniture().filter_map(|piece| {
@@ -135,7 +135,7 @@ pub(super) fn update_decor(
         Some(Wanted {
             key: Key::Furniture(piece.at),
             look,
-            place: furniture_place(piece, ground(&cells) + lift),
+            place: furniture_place(piece, heights.origin, ground(&cells) + lift),
             cells,
         })
     }));
@@ -220,21 +220,18 @@ fn furniture_look(piece: &Piece) -> Option<(DecorLook, f32)> {
 
 /// Where a piece of furniture drawn with decor stands, `up` over the middle
 /// of its cells, turned the way it faces.
-fn furniture_place(piece: &Piece, up: f32) -> Transform {
+fn furniture_place(piece: &Piece, origin: DrawOrigin, up: f32) -> Transform {
     let (x, y) = piece.at;
     let (width, height) = (f32::from(piece.size.0), f32::from(piece.size.1));
-    let middle = Vec2::new(
-        x as f32 + (width - 1.0) / 2.0,
-        y as f32 + (height - 1.0) / 2.0,
-    );
+    let middle = origin.cell(x, y) + Vec2::new(width - 1.0, height - 1.0) / 2.0;
     let at = Vec3::new(middle.x * CELL_SIZE, up, middle.y * CELL_SIZE);
     Transform::from_translation(at).with_rotation(turn_to(piece.facing))
 }
 
 /// Where candles stand on their table's top at `top`: a pair side by side
 /// across the way they face.
-fn candles_place(piece: &Piece, top: f32) -> Transform {
+fn candles_place(piece: &Piece, origin: DrawOrigin, top: f32) -> Transform {
     let (x, y) = piece.at;
-    let at = Vec3::new(x as f32 * CELL_SIZE, top, y as f32 * CELL_SIZE);
+    let at = cell_centre(origin, x, y).with_y(top);
     Transform::from_translation(at).with_rotation(turn_to(piece.facing))
 }

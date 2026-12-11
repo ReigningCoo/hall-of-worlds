@@ -12,6 +12,7 @@ use super::super::outlined::{OUTLINE_WIDTH, add_face, grown_face};
 use super::super::walls::{Layer, Layers, Scene};
 use super::super::{CELL_SIZE, WALL_HEIGHT};
 use super::{FENCE_TILE, ROOF_RISE, WALL_OUT, atlas_uv, emit, layer_colour, light_at, roof_paint};
+use crate::common::DrawOrigin;
 
 /// How far the roof rises above the walls, and how far its eaves reach past
 /// them.
@@ -39,7 +40,7 @@ const LIT_FROM: Vec3 = Vec3::new(0.3, 1.0, 0.5);
 
 /// The middle of a mill at the foot of its walls, and its walls' reach from
 /// it.
-fn middle_and_reach(building: &BuildingLook) -> (Vec3, f32) {
+fn middle_and_reach(building: &BuildingLook, origin: DrawOrigin) -> (Vec3, f32) {
     let x0 = building.rects.iter().map(|r| r.x).min().unwrap_or(0);
     let y0 = building.rects.iter().map(|r| r.y).min().unwrap_or(0);
     let x1 = building
@@ -54,11 +55,9 @@ fn middle_and_reach(building: &BuildingLook) -> (Vec3, f32) {
         .map(|r| r.y + r.height)
         .max()
         .unwrap_or(1);
-    let middle = Vec3::new(
-        (x0 + x1 - 1) as f32 / 2.0 * CELL_SIZE,
-        0.0,
-        (y0 + y1 - 1) as f32 / 2.0 * CELL_SIZE,
-    );
+    let corner = origin.cell(x0, y0);
+    let across = Vec2::new((x1 - x0 - 1) as f32, (y1 - y0 - 1) as f32) / 2.0;
+    let middle = Vec3::new(corner.x + across.x, 0.0, corner.y + across.y) * CELL_SIZE;
     let half_cells = ((x1 - x0).min(y1 - y0) - 1) as f32 / 2.0;
     (middle, half_cells * CELL_SIZE + WALL_OUT)
 }
@@ -70,7 +69,7 @@ pub(super) fn build_mill(
     building: &BuildingLook,
     layer: Layer,
 ) {
-    let (middle, reach) = middle_and_reach(building);
+    let (middle, reach) = middle_and_reach(building, scene.origin);
     let radius = reach + EAVES;
     // Its foot a little below the plain roof's top, which it hides.
     let foot = WALL_HEIGHT + ROOF_RISE * 0.25;

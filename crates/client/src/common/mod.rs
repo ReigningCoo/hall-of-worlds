@@ -118,7 +118,7 @@ pub use difficulty::{IRONMAN_QUESTION, PlayDifficulty, difficulty_words};
 pub use display::{
     DisplayChoice, DisplayInUse, DisplayMode, RememberWindow, Resolution, WindowPrefs, resolutions,
 };
-pub use drawn_ground::DrawnGround;
+pub use drawn_ground::{DrawOrigin, DrawnGround};
 pub use dungeon::CurrentDungeon;
 pub use facing::{FaceTowards, Facing, PlayerCone, PlayerField, PointedAtMap};
 pub use fungus_name::{fungus_key_name, fungus_name, item_name};

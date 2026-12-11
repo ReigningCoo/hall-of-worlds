@@ -1,3 +1,4 @@
+use crate::common::DrawOrigin;
 use bevy::prelude::*;
 use shared::crafting_bench::{Craft, JEWELLERS_BENCH_TOOLS};
 use shared::door::Side;
@@ -43,7 +44,7 @@ fn ahead(facing: Side) -> Vec3 {
 fn a_jewellers_bench_stays_in_its_cells_with_its_furnace_at_the_back() {
     for facing in SIDES {
         let piece = bench(facing);
-        let frame = Frame::of(&piece);
+        let frame = Frame::of(&piece, DrawOrigin::default());
         let (length, width) = frame.size(&piece);
         for part in parts(&piece) {
             for point in [part.low, part.high] {
@@ -53,7 +54,7 @@ fn a_jewellers_bench_stays_in_its_cells_with_its_furnace_at_the_back() {
                 );
             }
         }
-        let fire = fire_spot(&piece);
+        let fire = fire_spot(&piece, DrawOrigin::default());
         assert_eq!(fire.y, COALS_TOP, "{facing:?}");
         assert!(covers(&piece, fire), "{facing:?} fire at {fire}");
         let middle = frame.place(Vec3::new(length, 0.0, width) / 2.0);
@@ -67,13 +68,13 @@ fn a_jewellers_bench_stays_in_its_cells_with_its_furnace_at_the_back() {
 fn every_tool_has_its_own_place() {
     for facing in SIDES {
         let piece = bench(facing);
-        let frame = Frame::of(&piece);
+        let frame = Frame::of(&piece, DrawOrigin::default());
         let (length, width) = frame.size(&piece);
         let middle = frame.place(Vec3::new(length, 0.0, width) / 2.0);
-        let fire = fire_spot(&piece);
+        let fire = fire_spot(&piece, DrawOrigin::default());
         let mut places: Vec<Vec3> = Vec::new();
         for kind in JEWELLERS_BENCH_TOOLS {
-            let (at, room) = tool_spot(&piece, kind).expect("a place");
+            let (at, room) = tool_spot(&piece, DrawOrigin::default(), kind).expect("a place");
             assert!(covers(&piece, at), "{facing:?} {kind:?} at {at}");
             assert!(room > CELL_SIZE * 0.2, "{kind:?}");
             let front = (at - middle).dot(ahead(facing)) > 0.0;

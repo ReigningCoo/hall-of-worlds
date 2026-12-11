@@ -3,13 +3,15 @@
 //! and on the web (WebGL keeps less depth precision) it flickers and shows in
 //! part as the camera moves.
 
+use crate::common::DrawOrigin;
+use crate::dungeon_map::cell_centre;
 use bevy::prelude::*;
 use shared::dungeon::Cell;
 use shared::site::BuildingLook;
 
 use super::super::WALL_HEIGHT;
 use super::super::walls::Scene;
-use super::{HALF_CELL, Piece, WINDOW_HALF, WINDOW_SILL, WINDOW_TOP, cell_centre, window_faces};
+use super::{HALF_CELL, Piece, WINDOW_HALF, WINDOW_SILL, WINDOW_TOP, window_faces};
 
 /// Where a door or window is on its cell's wall: the side it faces (a grid
 /// step), its half width either side of the cell's middle, and its bottom and
@@ -51,14 +53,18 @@ impl Opening {
 
     /// The parts of `piece`, a wall face on cell `(x, y)`, left round this
     /// hole, each with its bottom and top: all of it if it is on another side.
-    pub(super) fn around(&self, piece: &Piece, (x, y): (i64, i64)) -> Vec<(Piece, (f32, f32))> {
+    pub(super) fn around(
+        &self,
+        piece: &Piece,
+        (origin, (x, y)): (DrawOrigin, (i64, i64)),
+    ) -> Vec<(Piece, (f32, f32))> {
         let whole = (piece.clone(), (0.0, WALL_HEIGHT));
         if piece.normal != self.normal() {
             return vec![whole];
         }
         // Along the wall, from the cell's middle.
         let along = Vec3::new(self.faces.1 as f32, 0.0, -self.faces.0 as f32);
-        let middle = cell_centre(x, y);
+        let middle = cell_centre(origin, x, y);
         let (a, b) = (along.dot(piece.from - middle), along.dot(piece.to - middle));
         if (a - b).abs() < f32::EPSILON {
             return vec![whole];

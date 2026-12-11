@@ -18,7 +18,7 @@ pub fn build_fence(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
         return;
     }
     let layer = town::flat_layer(scene, x, y);
-    let centre = town::cell_centre(x, y);
+    let centre = scene.centre(x, y);
     let way = |(dx, dy): (i64, i64)| Vec3::new(dx as f32, 0.0, dy as f32);
     let sides = [(0, -1), (1, 0), (0, 1), (-1, 0)];
     if cell == Cell::Fence {

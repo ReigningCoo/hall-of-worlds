@@ -4,6 +4,7 @@ use shared::door::Side;
 use shared::furniture::{Furniture, Material, Piece, Wood};
 
 use super::*;
+use crate::common::DrawOrigin;
 
 fn piece(rack: CaskRack, facing: Side) -> Piece {
     let size = shared::furniture::footprint(Furniture::CaskRack { rack }, (rack.length, 1), facing);
@@ -24,7 +25,7 @@ fn every_cask_lies_over_its_piece_without_overlapping_another() {
             assert!(piece.is_well_made(), "{rack:?}");
             let radius = cask_radius(rack.size);
             let spots: Vec<Vec3> = (0..rack.capacity())
-                .map(|index| cask_spot(&piece, index).unwrap().0)
+                .map(|index| cask_spot(&piece, DrawOrigin::default(), index).unwrap().0)
                 .collect();
             for (i, a) in spots.iter().enumerate() {
                 let cell = (

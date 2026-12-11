@@ -15,6 +15,7 @@ use super::crafting_bench::shelf_band;
 use super::frame::Frame;
 use super::tables::Table;
 use super::{Grain, Part};
+use crate::common::DrawOrigin;
 
 const C: f32 = CELL_SIZE;
 /// How high the stock's top is, and how thick it is.
@@ -175,7 +176,7 @@ fn wheel(x: f32) -> Vec<Part> {
 /// Where a tool of `kind` lies on the Spinning Wheel `piece` in the world
 /// (on the level's flat floor), and its room, or `None` for a kind it never
 /// holds: on the front of the stock, between the wheel and the flyer.
-pub(super) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
+pub(super) fn tool_spot(piece: &Piece, origin: DrawOrigin, kind: ItemKind) -> Option<(Vec3, f32)> {
     let place = SPINNING_WHEEL_TOOLS.iter().position(|&tool| tool == kind)?;
     let table = Table::of(piece);
     let (back, _) = shelf_band(piece, table.length);
@@ -185,7 +186,7 @@ pub(super) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
     };
     let along = [C * 0.3, C * 0.58][place];
     let at = Vec3::new(front, STOCK_TOP, along);
-    Some((Frame::of(piece).place(at), C * 0.22))
+    Some((Frame::of(piece, origin).place(at), C * 0.22))
 }
 
 #[cfg(test)]

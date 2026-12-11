@@ -1,3 +1,4 @@
+use crate::common::DrawOrigin;
 use bevy::prelude::*;
 use shared::crafting_bench::Craft;
 use shared::door::Side;
@@ -26,7 +27,7 @@ const SIDES: [Side; 4] = [Side::North, Side::East, Side::South, Side::West];
 
 /// Where a part's middle lies from the bench's middle towards its front.
 fn ahead(piece: &Piece, at: Vec3) -> f32 {
-    let frame = Frame::of(piece);
+    let frame = Frame::of(piece, DrawOrigin::default());
     let (length, width) = frame.size(piece);
     let middle = frame.place(Vec3::new(length, 0.0, width) / 2.0);
     let (dx, dy) = piece.facing.beside((0, 0));
@@ -35,7 +36,7 @@ fn ahead(piece: &Piece, at: Vec3) -> f32 {
 
 /// Every way round it stays in its cells, tops of leaning parts too.
 fn stays_in_its_cells(piece: &Piece, parts: &[super::Part]) {
-    let frame = Frame::of(piece);
+    let frame = Frame::of(piece, DrawOrigin::default());
     let (length, width) = frame.size(piece);
     for part in parts {
         let lean = Vec3::new(part.lean.x, 0.0, part.lean.y);
@@ -58,7 +59,7 @@ fn a_loom_stays_in_its_cells_its_warp_running_to_the_front() {
         let piece = bench(facing);
         let parts = parts(&piece);
         stays_in_its_cells(&piece, &parts);
-        let frame = Frame::of(&piece);
+        let frame = Frame::of(&piece, DrawOrigin::default());
         let top = parts.iter().map(|p| p.high.y).fold(0.0, f32::max);
         assert_eq!(top, FRAME_TOP);
         let beam = parts

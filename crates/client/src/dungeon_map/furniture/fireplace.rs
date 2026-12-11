@@ -17,6 +17,7 @@ use super::frame::Frame;
 use super::hearth::Shape;
 use super::tables::Table;
 use super::{INSET, Part};
+use crate::common::DrawOrigin;
 
 const C: f32 = CELL_SIZE;
 /// The hearthstone everything stands on.
@@ -193,16 +194,20 @@ fn basket(shape: &Shape, basket: &Basket, parts: &mut Vec<Part>) {
 
 /// Where the fire burns, in the world (on flat floor): its cell's middle
 /// along the wall, inside the opening.
-pub(super) fn fire_spot(piece: &Piece, fireplace: Fireplace) -> Vec3 {
+pub(super) fn fire_spot(piece: &Piece, origin: DrawOrigin, fireplace: Fireplace) -> Vec3 {
     let shape = Shape::of(piece);
     let along = (f32::from(fireplace.fire_cell()) + 0.5) * C;
-    Frame::of(piece).place(Vec3::new(shape.depth(0.55), HEARTHSTONE, along))
+    Frame::of(piece, origin).place(Vec3::new(shape.depth(0.55), HEARTHSTONE, along))
 }
 
 /// Where the kindling in basket place `index` of `piece` lies, in the world
 /// (on flat floor), and the way its logs run (front to back, level); `None`
 /// for anything else or past its places.
-pub(in crate::dungeon_map) fn basket_spot(piece: &Piece, index: usize) -> Option<(Vec3, Vec3)> {
+pub(in crate::dungeon_map) fn basket_spot(
+    piece: &Piece,
+    origin: DrawOrigin,
+    index: usize,
+) -> Option<(Vec3, Vec3)> {
     let Furniture::Fireplace { fireplace } = piece.furniture else {
         return None;
     };
@@ -215,7 +220,7 @@ pub(in crate::dungeon_map) fn basket_spot(piece: &Piece, index: usize) -> Option
     let (z0, z1) = basket.z;
     let along = z0 + (z1 - z0) * (index as f32 + 0.5) / places as f32;
     let middle = (basket.t.0 + basket.t.1) / 2.0;
-    let frame = Frame::of(piece);
+    let frame = Frame::of(piece, origin);
     let lie = HEARTHSTONE + C * 0.07;
     let at = frame.place(Vec3::new(shape.depth(middle), lie, along));
     let front = frame.place(Vec3::new(shape.depth(1.0), lie, along));

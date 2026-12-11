@@ -133,11 +133,12 @@ fn drops_mesh(cells: &[(i64, i64)], heights: &DrawnGround) -> Mesh {
     for &(x, y) in cells {
         let mut rng = Seed::new(seed.at(&[x, y])).rng();
         let ground = (heights.drawn(x, y) * CELL_SIZE).round();
+        let middle = heights.origin.cell(x, y);
         for _ in 0..DROPS_PER_CELL {
             let place = [
-                (x as f32 + rng.range_f64(-0.5, 0.5) as f32) * CELL_SIZE,
+                (middle.x + rng.range_f64(-0.5, 0.5) as f32) * CELL_SIZE,
                 ground + rng.range_f64(0.0, 0.999) as f32,
-                (y as f32 + rng.range_f64(-0.5, 0.5) as f32) * CELL_SIZE,
+                (middle.y + rng.range_f64(-0.5, 0.5) as f32) * CELL_SIZE,
             ];
             let first = positions.len() as u32;
             for corner in [[-0.5f32, 0.5], [-0.5, -0.5], [0.5, -0.5], [0.5, 0.5]] {

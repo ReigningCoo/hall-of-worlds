@@ -18,6 +18,7 @@ use super::bottle_rack::from_back;
 use super::frame::Frame;
 use super::tables::Table;
 use super::{Grain, INSET, Part, TABLE_TOP};
+use crate::common::DrawOrigin;
 
 /// How high a counter's top is (a little over a metre, where a table's is
 /// 0.39 of a cell), and how thick.
@@ -66,7 +67,11 @@ pub(in crate::dungeon_map) fn bar_height(piece: &Piece) -> Option<f32> {
 /// Where vessel `index` of `piece`'s places stands in the world, its foot's
 /// middle (on the level's flat floor: the caller raises it with the
 /// ground); `None` for anything else.
-pub(in crate::dungeon_map) fn bar_vessel_spot(piece: &Piece, index: usize) -> Option<Vec3> {
+pub(in crate::dungeon_map) fn bar_vessel_spot(
+    piece: &Piece,
+    origin: DrawOrigin,
+    index: usize,
+) -> Option<Vec3> {
     let counter = counter_of(piece)?;
     let place = *counter.places().get(index)?;
     let depth = Table::of(piece).length;
@@ -77,7 +82,7 @@ pub(in crate::dungeon_map) fn bar_vessel_spot(piece: &Piece, index: usize) -> Op
         BarKind::Flap => return None,
     };
     let local = Vec3::new(from_back(piece, depth, t), y, along);
-    Some(Frame::of(piece).place(local))
+    Some(Frame::of(piece, origin).place(local))
 }
 
 /// Whether the cell `ahead` of `piece`'s run (before its start, or after

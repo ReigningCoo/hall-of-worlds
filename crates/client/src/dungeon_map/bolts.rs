@@ -4,8 +4,8 @@
 
 use bevy::prelude::*;
 
-use super::CELL_SIZE;
 use super::parts::{DungeonScene, Shown};
+use super::{CELL_SIZE, cell_centre};
 use crate::common::{BoltStruck, CurrentDungeon, DrawnGround};
 use crate::lightning::spawn_bolt;
 
@@ -33,7 +33,7 @@ pub(super) fn strike(
             continue;
         }
         let ground = heights.drawn(x, y) * CELL_SIZE;
-        let at = Vec3::new(x as f32 * CELL_SIZE, ground, y as f32 * CELL_SIZE);
+        let at = cell_centre(heights.origin, x, y).with_y(ground);
         let bolt = spawn_bolt(
             &mut commands,
             &mut meshes,

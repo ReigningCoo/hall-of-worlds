@@ -6,7 +6,7 @@ use shared::dungeon::Cell;
 use super::super::walls::{Layers, Scene};
 use super::{
     ARCH_HALF, ARCH_PERCENT, ARCH_RUN, HALF_CELL, HEDGE_HEIGHT, HEDGE_INSET, HEDGE_THICK, Hedge,
-    cell_centre, flat_layer,
+    flat_layer,
 };
 
 /// The hedges of a garden's cell, along each side with no garden beyond it.
@@ -37,7 +37,7 @@ pub fn build_hedges(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
             }
         };
         let hedge = Hedge {
-            centre: cell_centre(x, y),
+            centre: scene.centre(x, y),
             out: Vec3::new(side.0 as f32, 0.0, side.1 as f32),
             along: Vec3::new(tangent.0 as f32, 0.0, tangent.1 as f32),
             layer,

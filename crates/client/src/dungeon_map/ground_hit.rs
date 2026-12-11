@@ -4,8 +4,8 @@
 
 use bevy::prelude::*;
 
-use super::CELL_SIZE;
-use crate::common::DrawnGround;
+use super::{CELL_SIZE, cell_of, drawn_cells};
+use crate::common::{DrawOrigin, DrawnGround};
 
 /// How far apart, across the ground, the ray is tried, in cells: under a
 /// quarter of a cell, no slope the ground has can hide between two tries.
@@ -39,11 +39,17 @@ impl Ground<'_> {
         let Some(ground) = self.0 else {
             return Some(0.0);
         };
-        let (x, y) = (point.x / CELL_SIZE, point.z / CELL_SIZE);
-        let cell = (x.round() as i64, y.round() as i64);
+        let drawn = drawn_cells(point);
+        let cell = ground.origin.cell_of(drawn);
         ground
             .covers(cell.0, cell.1)
-            .then(|| ground.drawn_between(x, y) * CELL_SIZE)
+            .then(|| ground.height_at(drawn.x, drawn.y) * CELL_SIZE)
+    }
+
+    /// The cell drawn ground starts from (`DrawnGround::origin`).
+    pub fn origin(&self) -> DrawOrigin {
+        self.0
+            .map_or_else(DrawOrigin::default, |ground| ground.origin)
     }
 
     /// How far along the ray it reaches the ground, where, and in which cell.
@@ -52,12 +58,7 @@ impl Ground<'_> {
         if direction.y >= 0.0 {
             return None;
         }
-        let cell_of = |point: Vec3| {
-            (
-                (point.x / CELL_SIZE).round() as i64,
-                (point.z / CELL_SIZE).round() as i64,
-            )
-        };
+        let cell_of = |point: Vec3| cell_of(self.origin(), point);
         if self.0.is_none_or(|ground| !ground.slopes()) {
             let distance = -origin.y / direction.y;
             let point = origin + direction * distance;

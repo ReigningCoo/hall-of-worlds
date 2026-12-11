@@ -38,8 +38,8 @@ pub(crate) fn draw_mess(
         if shell.is_empty() {
             continue;
         }
-        let (x, y) = (mark.at.0 as f32, mark.at.1 as f32);
-        let height = ground.drawn_between(x, y) + LIFT;
+        let Vec2 { x, y } = ground.origin.cell(mark.at.0, mark.at.1);
+        let height = ground.height_at(x, y) + LIFT;
         let entity = commands
             .spawn((
                 MessDecal,

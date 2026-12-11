@@ -20,9 +20,8 @@ pub(super) fn units_drawn(units: u64) -> f32 {
 
 /// `spot` on the drawn ground, raised `above` cells.
 pub(super) fn spot_drawn(ground: &DrawnGround, spot: Spot, above: f32) -> Vec3 {
-    let span = CELL_SPAN as f32;
-    let (x, y) = (spot.x as f32 / span, spot.y as f32 / span);
-    Vec3::new(x, ground.drawn_between(x, y) + above, y) * CELL_SIZE
+    let at = ground.origin.units((spot.x, spot.y));
+    Vec3::new(at.x, ground.height_at(at.x, at.y) + above, at.y) * CELL_SIZE
 }
 
 /// A heading's angle in radians, from east towards south as on screen.

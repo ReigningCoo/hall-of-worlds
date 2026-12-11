@@ -8,10 +8,10 @@ use bevy::prelude::*;
 use shared::dungeon::{Level, Sight};
 use shared::fruit::Fruits;
 
-use super::CELL_SIZE;
 use super::ground_hit::Ground;
 use super::mesh::WallFace;
 use super::picking::hits_face;
+use super::{CELL_SIZE, cell_centre};
 use crate::plants::fruit_plant_size;
 
 /// The seen fruit plant whose model the ray reaches first, if no solid wall
@@ -31,7 +31,7 @@ pub fn fruit_clicked(
         .filter(|&((x, y), _)| sight.is_seen(x, y))
         .filter_map(|((x, y), plant)| {
             let (height, radius) = fruit_plant_size(fruits.get(&plant.fruit)?);
-            let foot = Vec3::new(x as f32 * CELL_SIZE, ground.at(x, y), y as f32 * CELL_SIZE);
+            let foot = cell_centre(ground.origin(), x, y).with_y(ground.at(x, y));
             let distance = into_cylinder(ray, foot, height, radius)?;
             Some((distance, (x, y)))
         })

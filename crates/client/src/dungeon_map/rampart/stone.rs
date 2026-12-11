@@ -2,6 +2,8 @@
 //! (and on into a building's cell it meets, up to its wall's face), and the
 //! parapet along its outer side or sides, away from the place's middle.
 
+use crate::common::DrawOrigin;
+use crate::dungeon_map::cell_centre;
 use bevy::prelude::*;
 use shared::dungeon::Level;
 use shared::site::WallLook;
@@ -47,9 +49,9 @@ pub(super) fn stone_boxes(
     level: &Level,
     build: &Build,
     building_half: f32,
-    (x, y): (i64, i64),
+    (origin, (x, y)): (DrawOrigin, (i64, i64)),
 ) -> Vec<(Vec3, Vec3)> {
-    let centre = town::cell_centre(x, y);
+    let centre = cell_centre(origin, x, y);
     let (half, height) = (build.half, build.height);
     let reach: [Option<f32>; 4] = std::array::from_fn(|side| {
         let (dx, dy) = SIDES[side];
@@ -106,7 +108,13 @@ pub(super) fn build_stone_run(
 ) {
     let layer = town::flat_layer(scene, x, y);
     let building_half = half_thickness(scene.shape, 0.0);
-    for corners in stone_boxes(wall, scene.level, build, building_half, (x, y)) {
+    for corners in stone_boxes(
+        wall,
+        scene.level,
+        build,
+        building_half,
+        (scene.origin, (x, y)),
+    ) {
         block(layers, scene, layer, build, corners);
     }
 }

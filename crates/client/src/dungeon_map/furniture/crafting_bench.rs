@@ -20,6 +20,7 @@ use super::super::CELL_SIZE;
 use super::frame::Frame;
 use super::tables::Table;
 use super::{Grain, INSET, Part, TABLE_TOP, wooden_tables};
+use crate::common::DrawOrigin;
 
 /// How high the shelf's top is, and how thick.
 const SHELF_TOP: f32 = TABLE_TOP + CELL_SIZE * 0.24;
@@ -91,8 +92,8 @@ pub(super) fn parts(piece: &Piece) -> Option<Vec<Part>> {
 /// Its parts as plain boxes in the world (on flat ground: the caller raises
 /// them with the ground), lowest corner first, for Create Crafting Bench's
 /// ghost; nothing for anything else.
-pub(in crate::dungeon_map) fn ghost_boxes(piece: &Piece) -> Vec<(Vec3, Vec3)> {
-    let frame = Frame::of(piece);
+pub(in crate::dungeon_map) fn ghost_boxes(piece: &Piece, origin: DrawOrigin) -> Vec<(Vec3, Vec3)> {
+    let frame = Frame::of(piece, origin);
     let boxes = parts(piece).unwrap_or_default().into_iter().map(|part| {
         let (a, b) = (frame.place(part.low), frame.place(part.high));
         (a.min(b), a.max(b))
@@ -114,9 +115,13 @@ pub(super) fn shelf_band(piece: &Piece, depth: f32) -> (f32, f32) {
 /// Where a tool of `kind` stands on the bench `piece` in the world (on the
 /// level's flat floor: the caller raises it with the ground), and how much
 /// room it has across the ground, or `None` for a kind it never shows.
-pub(in crate::dungeon_map) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
+pub(in crate::dungeon_map) fn tool_spot(
+    piece: &Piece,
+    origin: DrawOrigin,
+    kind: ItemKind,
+) -> Option<(Vec3, f32)> {
     if let Some((local, room)) = super::hearth::tool_place(piece, kind) {
-        return Some((Frame::of(piece).place(local), room));
+        return Some((Frame::of(piece, origin).place(local), room));
     }
     if matches!(
         piece.furniture,
@@ -125,7 +130,7 @@ pub(in crate::dungeon_map) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option
         }
     ) {
         let (local, room) = super::forge::tool_place(piece, kind)?;
-        return Some((Frame::of(piece).place(local), room));
+        return Some((Frame::of(piece, origin).place(local), room));
     }
     if matches!(
         piece.furniture,
@@ -133,7 +138,7 @@ pub(in crate::dungeon_map) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option
             craft: Craft::Workbench
         }
     ) {
-        return super::workbench::tool_spot(piece, kind);
+        return super::workbench::tool_spot(piece, origin, kind);
     }
     if matches!(
         piece.furniture,
@@ -141,27 +146,27 @@ pub(in crate::dungeon_map) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option
             craft: Craft::LeatherBench
         }
     ) {
-        return super::leather_bench::tool_spot(piece, kind);
+        return super::leather_bench::tool_spot(piece, origin, kind);
     }
     match piece.furniture {
         Furniture::CraftingBench {
             craft: Craft::SpinningWheel,
-        } => return super::spinning_wheel::tool_spot(piece, kind),
+        } => return super::spinning_wheel::tool_spot(piece, origin, kind),
         Furniture::CraftingBench {
             craft: Craft::TailorTable,
-        } => return super::tailor_table::tool_spot(piece, kind),
+        } => return super::tailor_table::tool_spot(piece, origin, kind),
         Furniture::CraftingBench {
             craft: Craft::JewellersBench,
-        } => return super::jewellers_bench::tool_spot(piece, kind),
+        } => return super::jewellers_bench::tool_spot(piece, origin, kind),
         Furniture::CraftingBench {
             craft: Craft::GlassFurnace,
         } => {
             let (local, room) = super::glass_furnace::tool_place(piece, kind)?;
-            return Some((Frame::of(piece).place(local), room));
+            return Some((Frame::of(piece, origin).place(local), room));
         }
         Furniture::CraftingBench {
             craft: Craft::PottersWheel,
-        } => return super::potters_wheel::tool_spot(piece, kind),
+        } => return super::potters_wheel::tool_spot(piece, origin, kind),
         Furniture::CraftingBench {
             craft: Craft::Loom | Craft::Kiln,
         } => return None,
@@ -183,7 +188,7 @@ pub(in crate::dungeon_map) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option
     };
     let along = table.width * (1.0 + 2.0 * place as f32) / 6.0;
     let room = (table.width / 3.0).min(front - back + CELL_SIZE * 0.08);
-    let frame = Frame::of(piece);
+    let frame = Frame::of(piece, origin);
     Some((frame.place(Vec3::new(depth, height, along)), room))
 }
 

@@ -10,7 +10,7 @@ use bevy::prelude::*;
 use super::super::CELL_SIZE;
 use super::super::sight_lines::{SurfaceMaterial, Wedge};
 use super::floors::Floors;
-use crate::common::{OtherFloorLooks, SmoothPosition};
+use crate::common::{DrawnGround, OtherFloorLooks, SmoothPosition};
 use crate::player::Player;
 use crate::view3d::ViewCamera;
 
@@ -19,13 +19,14 @@ use crate::view3d::ViewCamera;
 pub(in crate::dungeon_map) fn aim_wedge(
     floors: Res<Floors>,
     player: Single<&SmoothPosition, With<Player>>,
+    heights: Res<DrawnGround>,
     camera: Single<&Transform, With<ViewCamera>>,
     looks: Res<OtherFloorLooks>,
     mut materials: ResMut<Assets<SurfaceMaterial>>,
     mut last: Local<Option<Wedge>>,
 ) {
     let wedge = Wedge {
-        at: Vec2::new(player.x as f32, player.y as f32) * CELL_SIZE,
+        at: heights.origin.cells(player.x, player.y) * CELL_SIZE,
         towards: towards_camera(*camera),
         degrees: looks.wedge,
     };

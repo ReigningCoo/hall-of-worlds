@@ -1,5 +1,7 @@
 //! Whether stairs stand between the camera and a viewer.
 
+use crate::common::DrawOrigin;
+use crate::dungeon_map::cell_centre;
 use bevy::prelude::*;
 use shared::protocol::SeenStairs;
 use shared::site::{StairsDirection, StairsStyle};
@@ -10,18 +12,22 @@ use super::{LADDER_ABOVE_FLOOR, RAIL_HEIGHT, STAIRS_UP_TOP, VIEWER_HEIGHT};
 
 /// Whether stairs stand between the camera and any viewer's token (or on the
 /// same cell), so they are drawn see-through, like a wall in the way.
-pub fn hides_viewer(stairs: &SeenStairs, views: &[View], camera: Vec3) -> bool {
+pub fn hides_viewer(
+    stairs: &SeenStairs,
+    views: &[View],
+    (camera, origin): (Vec3, DrawOrigin),
+) -> bool {
     let top = match (stairs.direction, stairs.style) {
         (StairsDirection::Up, _) => STAIRS_UP_TOP,
         (_, StairsStyle::Spiral | StairsStyle::Turning) => RAIL_HEIGHT,
         _ => LADDER_ABOVE_FLOOR,
     };
     let half = CELL_SIZE / 2.0;
-    let centre = Vec3::new(stairs.x as f32, 0.0, stairs.y as f32) * CELL_SIZE;
+    let centre = cell_centre(origin, stairs.x, stairs.y);
     let low = centre - Vec3::new(half, 0.0, half);
     let high = centre + Vec3::new(half, top, half);
     views.iter().any(|view| {
-        let foot = Vec3::new(view.cell.0 as f32, 0.0, view.cell.1 as f32) * CELL_SIZE;
+        let foot = cell_centre(origin, view.cell.0, view.cell.1);
         let head = foot + Vec3::Y * VIEWER_HEIGHT;
         segment_hits_box(camera, foot, low, high) || segment_hits_box(camera, head, low, high)
     })

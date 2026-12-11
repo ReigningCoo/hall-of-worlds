@@ -51,7 +51,7 @@ fn seats_stay_inside_their_cells() {
         for facing in SIDES {
             for under_table in [false, true] {
                 let piece = seat(furniture, long, facing);
-                let (depth, length) = Frame::of(&piece).size(&piece);
+                let (depth, length) = Frame::size_of(&piece);
                 let forwards = matches!(facing, Side::East | Side::South);
                 let (low, high) = match (under_table, forwards) {
                     (false, _) => (0.0, depth),

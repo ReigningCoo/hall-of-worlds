@@ -50,7 +50,7 @@ fn along(
 pub(super) fn build_run(layers: &mut Layers, scene: &Scene, wall: &WallLook, (x, y): (i64, i64)) {
     let layer = layer_of(scene, (x, y));
     let build = Build::of(wall.material);
-    let centre = town::cell_centre(x, y);
+    let centre = scene.centre(x, y);
     let joined: Vec<Vec3> = (SIDES.iter())
         .filter(|(dx, dy)| wall.has(x + dx, y + dy))
         .map(|&(dx, dy)| Vec3::new(dx as f32, 0.0, dy as f32))
@@ -124,7 +124,7 @@ pub(super) fn build_gate_post(
     } else {
         Vec3::Z
     };
-    let centre = town::cell_centre(x, y);
+    let centre = scene.centre(x, y);
     let from = centre + way * outward * GATE_POST_FROM;
     let to = centre + way * outward * HALF_CELL;
     let half = build.half.max(PLANK_POST);

@@ -5,6 +5,7 @@ use shared::protocol::ServerMessage;
 
 use super::assets::ensure_meshes;
 use super::{BagAssets, Bags, set_bag};
+use crate::common::DrawnGround;
 use crate::connection::FromServer;
 
 /// What the server says of bags. Anything out of sight isn't mentioned, so it stays as
@@ -15,12 +16,14 @@ pub(super) fn read_server(
     mut meshes: ResMut<Assets<Mesh>>,
     mut bags: ResMut<Bags>,
     mut commands: Commands,
+    heights: Res<DrawnGround>,
 ) {
     for FromServer(message) in from_server.read() {
         match message {
             ServerMessage::GroundSeen { at, load } => {
                 ensure_meshes(&mut assets, &mut meshes, *load);
-                set_bag(&mut bags, &mut commands, &assets, *at, *load);
+                let place = (*at, heights.origin);
+                set_bag(&mut bags, &mut commands, &assets, place, *load);
             }
             ServerMessage::GroundGone { at } => {
                 if let Some(old) = bags.0.remove(at) {

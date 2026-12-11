@@ -4,7 +4,6 @@ use bevy::prelude::*;
 use shared::protocol::SeenStairs;
 use shared::site::{StairsDirection, StairsStyle};
 
-use super::super::CELL_SIZE;
 use super::super::mesh::{Builder, Surface};
 use super::super::outlined::{OUTLINE_WIDTH, Outlined, Prism, add_face, grow_convex};
 use super::{
@@ -64,22 +63,18 @@ pub(super) enum Hole {
 /// stairs' cell and `floor_colour` the colour at a point on the floor (light
 /// with the ambient, or memory's shade). If `through` is given, what stands
 /// above the floor goes there instead of `meshes`, to be drawn see-through.
-/// `floor` is the surface of the cell they stand on.
+/// `floor` is the surface of the cell they stand on; `centre` its middle as
+/// drawn.
 #[allow(clippy::too_many_arguments)]
 pub fn build_stairs(
     meshes: &mut [Builder],
     through: Option<&mut [Builder]>,
     outlined: &mut Outlined,
-    stairs: &SeenStairs,
+    (stairs, centre): (&SeenStairs, Vec3),
     floor: Surface,
     lit: Vec3,
     floor_colour: &impl Fn(Vec3) -> Vec3,
 ) {
-    let centre = Vec3::new(
-        stairs.x as f32 * CELL_SIZE,
-        0.0,
-        stairs.y as f32 * CELL_SIZE,
-    );
     let (dx, dy) = stairs.descends;
     let descends = Vec3::new(dx as f32, 0.0, dy as f32);
     let down = stairs.direction == StairsDirection::Down;

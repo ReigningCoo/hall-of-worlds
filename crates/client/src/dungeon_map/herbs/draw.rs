@@ -8,7 +8,7 @@ use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
 use shared::rng::Seed;
 
-use super::super::town::cell_centre;
+use super::super::cell_centre;
 use super::super::{CELL_SIZE, DungeonScene, Shown};
 use super::{HerbMaterials, shown_stage};
 use crate::common::{
@@ -61,8 +61,7 @@ pub(in crate::dungeon_map) fn update_herbs(
         return;
     }
     drawn.built = Some(key);
-    let ground_at =
-        |at: Vec3| heights.drawn_between(at.x / CELL_SIZE, at.z / CELL_SIZE) * CELL_SIZE;
+    let ground_at = |at: Vec3| heights.height_at(at.x / CELL_SIZE, at.z / CELL_SIZE) * CELL_SIZE;
     let wanted: Vec<((i64, i64), String, u8)> = match showcase.0 {
         Some(stage) => super::showcase::cells(&table, (player.x, player.y), stage),
         None => shown.sight.as_ref().map_or_else(Vec::new, |sight| {
@@ -80,7 +79,7 @@ pub(in crate::dungeon_map) fn update_herbs(
     };
     let mut keep = HashMap::with_capacity(wanted.len());
     for ((x, y), herb, stage) in wanted {
-        let middle = cell_centre(x, y);
+        let middle = cell_centre(heights.origin, x, y);
         let ground = (ground_at(middle) * 10.0).round() as i32;
         let now_drawn = Drawn {
             herb,

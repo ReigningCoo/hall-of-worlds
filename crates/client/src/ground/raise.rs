@@ -19,8 +19,8 @@ pub(super) fn raise_bags(
     }
     for (&at, bag) in &bags.0 {
         if let Ok(mut place) = places.get_mut(bag.root) {
-            let (x, y) = in_cells(at);
-            let ground = heights.drawn_between(x, y) * CELL_SIZE;
+            let (x, y) = in_cells(at, heights.origin);
+            let ground = heights.height_at(x, y) * CELL_SIZE;
             let drawn = bend.shift(Vec3::new(x * CELL_SIZE, ground, y * CELL_SIZE), CELL_SIZE);
             if place.translation != drawn {
                 place.translation = drawn;

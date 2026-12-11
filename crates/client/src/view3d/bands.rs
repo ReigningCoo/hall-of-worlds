@@ -2,6 +2,7 @@
 //! zooming the camera, and walking. They follow the way it changes, not how far, at
 //! a speed that eases and is capped, as fast changes would make them flash.
 
+use bevy::math::DVec2;
 use bevy::prelude::*;
 
 use super::{OrbitCamera, ViewCamera};
@@ -23,7 +24,8 @@ const STOPPED: f32 = 0.5;
 /// The view as last seen, and how fast the bands are going.
 #[derive(Default)]
 pub(super) struct Seen {
-    view: Option<(f32, f32, f32, Vec2)>,
+    // Its place in `f64`: the wilderness counts cells across the planet.
+    view: Option<(f32, f32, f32, DVec2)>,
     speed: f32,
 }
 
@@ -47,7 +49,7 @@ pub(super) fn drift_bands(
     mut seen: Local<Seen>,
 ) {
     let seconds = time.delta_secs();
-    let at = Vec2::new(player.x as f32, player.y as f32);
+    let at = DVec2::new(player.x, player.y);
     let now = (camera.yaw, camera.shown_pitch(), camera.distance, at);
     let Some((yaw, pitch, distance, from)) = seen.view.replace(now) else {
         return;
@@ -57,7 +59,7 @@ pub(super) fn drift_bands(
     }
     // Along the bands' own diagonal on the screen: right and down.
     let (right, towards) = camera.ground_axes();
-    let walked = (at - from).dot(right + towards);
+    let walked = (at - from).as_vec2().dot(right + towards);
     let zoomed = (camera.distance / distance.max(1.0)).ln();
     let change = (camera.yaw - yaw + camera.pitch - pitch) * PIXELS_PER_RADIAN
         + zoomed * PIXELS_PER_ZOOM

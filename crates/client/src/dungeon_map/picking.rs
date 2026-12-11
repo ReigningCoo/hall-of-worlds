@@ -9,7 +9,7 @@ use shared::site::BuildingLook;
 
 use super::ground_hit::Ground;
 use super::mesh::WallFace;
-use super::{CELL_SIZE, WALL_HEIGHT};
+use super::{CELL_SIZE, WALL_HEIGHT, cell_centre};
 
 /// The building whose door the ray hits before any other solid wall piece.
 pub fn door_clicked(
@@ -23,11 +23,9 @@ pub fn door_clicked(
     for building in buildings {
         let (dx, dy) = building.faces;
         let normal = Vec3::new(dx as f32, 0.0, dy as f32);
-        let centre = Vec3::new(
-            building.door.0 as f32 * CELL_SIZE,
-            ground.at(building.door.0, building.door.1) + WALL_HEIGHT / 2.0,
-            building.door.1 as f32 * CELL_SIZE,
-        ) + normal * CELL_SIZE * 0.05;
+        let (x, y) = building.door;
+        let centre = cell_centre(ground.origin(), x, y).with_y(ground.at(x, y) + WALL_HEIGHT / 2.0)
+            + normal * CELL_SIZE * 0.05;
         let face = WallFace {
             centre,
             normal,
@@ -77,10 +75,8 @@ pub fn pick(
     }
     // A wall takes up only the middle of its cell, so the rest looks like the
     // floor beside it: a click there means the cell on that side.
-    let (ox, oz) = (
-        point.x - x as f32 * CELL_SIZE,
-        point.z - y as f32 * CELL_SIZE,
-    );
+    let middle = cell_centre(ground.origin(), x, y);
+    let (ox, oz) = (point.x - middle.x, point.z - middle.z);
     let beyond = |offset: f32| {
         if offset.abs() <= CELL_SIZE * 0.05 {
             0

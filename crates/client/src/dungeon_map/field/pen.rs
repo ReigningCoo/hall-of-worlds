@@ -37,7 +37,7 @@ pub fn build_pen(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
         shelter(layers, scene, layer, &pen);
     }
     if Some((x, y)) == pen.dovecote {
-        dovecote(layers, scene, layer, town::cell_centre(x, y));
+        dovecote(layers, scene, layer, scene.centre(x, y));
     }
 }
 
@@ -45,8 +45,8 @@ pub fn build_pen(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
 /// (closed, on legs), under a roof stepping down to the front.
 fn shelter(layers: &mut Layers, scene: &Scene, layer: Layer, pen: &PenLook) {
     let r = pen.shelter;
-    let low = town::cell_centre(r.x, r.y) - Vec3::new(HALF_CELL - INSET, 0.0, HALF_CELL - INSET);
-    let far = town::cell_centre(r.x + r.width - 1, r.y + r.height - 1);
+    let low = scene.centre(r.x, r.y) - Vec3::new(HALF_CELL - INSET, 0.0, HALF_CELL - INSET);
+    let far = scene.centre(r.x + r.width - 1, r.y + r.height - 1);
     let high = far + Vec3::new(HALF_CELL - INSET, 0.0, HALF_CELL - INSET);
     let coop = pen.kind == PenKind::Yard;
     let (bottom, height) = if coop {

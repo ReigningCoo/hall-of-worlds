@@ -5,7 +5,7 @@
 mod bag;
 
 use bevy::prelude::*;
-use shared::spot::{CELL_SPAN, Spot};
+use shared::spot::Spot;
 
 use crate::common::{HoveredBag, HoveredLoad};
 use crate::player::PlayerSystems;
@@ -65,11 +65,12 @@ const STAR_EDGE: Color = Color::BLACK;
 /// How many pixels a side the weave's picture has.
 const WEAVE_PIXELS: usize = 16;
 
-/// Where a bag is, in cells (cell `(x, y)`'s middle at `(x, y)`), as the maps
-/// are drawn.
-fn in_cells(at: Spot) -> (f32, f32) {
-    let span = CELL_SPAN as f32;
-    (at.x as f32 / span, at.y as f32 / span)
+/// Where a bag is, in cells from the level's drawing origin
+/// (`DrawnGround::origin`; cell `(x, y)`'s middle at whole numbers), as the
+/// maps are drawn.
+fn in_cells(at: Spot, origin: crate::common::DrawOrigin) -> (f32, f32) {
+    let drawn = origin.units((at.x, at.y));
+    (drawn.x, drawn.y)
 }
 
 pub struct GroundPlugin;

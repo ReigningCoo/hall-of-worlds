@@ -4,7 +4,8 @@ use bevy::prelude::*;
 use shared::door::Side;
 use shared::furniture::Piece;
 
-use super::super::CELL_SIZE;
+use super::super::{CELL_SIZE, cell_centre};
+use crate::common::DrawOrigin;
 
 /// Where a piece's frame is in the world: `x` along its length (east or
 /// south, as it faces), `z` across it, from its north-west corner.
@@ -16,16 +17,18 @@ pub(super) struct Frame {
 }
 
 impl Frame {
-    pub(super) fn of(piece: &Piece) -> Self {
+    /// A piece's frame, drawn from `origin` (`DrawOrigin`).
+    pub(super) fn of(piece: &Piece, origin: DrawOrigin) -> Self {
         let (x, y) = piece.at;
         Self {
-            corner: Vec3::new(
-                (x as f32 - 0.5) * CELL_SIZE,
-                0.0,
-                (y as f32 - 0.5) * CELL_SIZE,
-            ),
+            corner: cell_centre(origin, x, y) - Vec3::new(0.5, 0.0, 0.5) * CELL_SIZE,
             east_west: matches!(piece.facing, Side::East | Side::West),
         }
+    }
+
+    /// How long and wide a piece is, in world units, wherever it is drawn.
+    pub(super) fn size_of(piece: &Piece) -> (f32, f32) {
+        Self::of(piece, DrawOrigin::default()).size(piece)
     }
 
     /// How long and wide the piece is, in world units.

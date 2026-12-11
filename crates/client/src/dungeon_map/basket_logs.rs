@@ -79,13 +79,14 @@ pub(super) fn update_basket_logs(
         }
         // Level at the highest ground under it, as furniture's tops are.
         let ground = (piece.cells())
-            .map(|(x, y)| heights.drawn_between(x as f32, y as f32) * CELL_SIZE)
+            .map(|(x, y)| heights.height_of(x, y) * CELL_SIZE)
             .fold(f32::MIN, f32::max);
         for (index, kindling) in fireside.places().iter().enumerate() {
             let Some(kindling) = kindling else {
                 continue;
             };
-            let Some((spot, way)) = super::furniture::basket_spot(piece, index) else {
+            let Some((spot, way)) = super::furniture::basket_spot(piece, heights.origin, index)
+            else {
                 continue;
             };
             let colour = (kindling.kindling())

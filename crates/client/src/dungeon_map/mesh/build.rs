@@ -101,6 +101,7 @@ pub fn build_posed(
         walls,
         wilderness: wild.is_some_and(|wild| wild.wilderness),
         heights: wild.map(|wild| wild.heights),
+        origin: wild.map_or_else(Default::default, |wild| wild.heights.origin),
         leaves,
         open_below,
         above,

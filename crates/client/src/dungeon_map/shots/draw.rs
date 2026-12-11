@@ -12,7 +12,7 @@ use bevy::prelude::*;
 use shared::facing::TURN;
 use shared::protocol::ShotId;
 use shared::ranged::Ending;
-use shared::spot::{CELL_SPAN, Spot};
+use shared::spot::Spot;
 
 use super::super::herbs::HerbMaterials;
 use super::super::{CELL_SIZE, DungeonScene};
@@ -34,9 +34,8 @@ pub(crate) struct DrawnShots(HashMap<ShotId, Entity>);
 
 /// `spot`'s place on the drawn ground, in world units.
 pub(super) fn ground_at(ground: &DrawnGround, spot: Spot) -> Vec3 {
-    let span = CELL_SPAN as f32;
-    let (x, y) = (spot.x as f32 / span, spot.y as f32 / span);
-    Vec3::new(x, ground.drawn_between(x, y), y) * CELL_SIZE
+    let at = ground.origin.units((spot.x, spot.y));
+    Vec3::new(at.x, ground.height_at(at.x, at.y), at.y) * CELL_SIZE
 }
 
 /// Where a shot is drawn `now`, and how it is turned.

@@ -1,8 +1,10 @@
 use bevy::prelude::*;
 
 use super::super::super::WALL_HEIGHT;
-use super::super::{HALF_CELL, WALL_OUT, WINDOW_HALF, WINDOW_SILL, WINDOW_TOP, cell_centre};
+use super::super::{HALF_CELL, WALL_OUT, WINDOW_HALF, WINDOW_SILL, WINDOW_TOP};
 use super::{Opening, Piece};
+use crate::common::DrawOrigin;
+use crate::dungeon_map::cell_centre;
 
 /// Facing south, `(0, 1)`.
 fn opening(door: bool) -> Opening {
@@ -22,7 +24,7 @@ fn opening(door: bool) -> Opening {
 
 /// The south face of cell (2, 3) from `a` to `b` east of its middle.
 fn south_face(a: f32, b: f32) -> Piece {
-    let middle = cell_centre(2, 3) + Vec3::Z * WALL_OUT;
+    let middle = cell_centre(DrawOrigin::default(), 2, 3) + Vec3::Z * WALL_OUT;
     Piece {
         from: middle + Vec3::X * a,
         to: middle + Vec3::X * b,
@@ -34,10 +36,19 @@ fn south_face(a: f32, b: f32) -> Piece {
 #[test]
 fn a_door_leaves_nothing_of_the_wall_on_its_side() {
     let door = opening(true);
-    assert!(door.around(&south_face(-HALF_CELL, 0.0), (2, 3)).is_empty());
     assert!(
-        door.around(&south_face(WALL_OUT, HALF_CELL), (2, 3))
-            .is_empty()
+        door.around(
+            &south_face(-HALF_CELL, 0.0),
+            (DrawOrigin::default(), (2, 3))
+        )
+        .is_empty()
+    );
+    assert!(
+        door.around(
+            &south_face(WALL_OUT, HALF_CELL),
+            (DrawOrigin::default(), (2, 3))
+        )
+        .is_empty()
     );
 }
 
@@ -46,7 +57,7 @@ fn other_sides_are_left_whole() {
     let door = opening(true);
     let mut east = south_face(0.0, HALF_CELL);
     east.normal = Vec3::X;
-    let parts = door.around(&east, (2, 3));
+    let parts = door.around(&east, (DrawOrigin::default(), (2, 3)));
     assert_eq!(parts.len(), 1);
     assert_eq!(parts[0].1, (0.0, WALL_HEIGHT));
 }
@@ -56,8 +67,8 @@ fn other_sides_are_left_whole() {
 fn a_window_is_left_a_hole_and_the_wall_goes_round_it() {
     let window = opening(false);
     for (a, b) in [(-HALF_CELL, 0.0), (0.0, HALF_CELL), (HALF_CELL, -HALF_CELL)] {
-        let parts = window.around(&south_face(a, b), (2, 3));
-        let middle = cell_centre(2, 3).x;
+        let parts = window.around(&south_face(a, b), (DrawOrigin::default(), (2, 3)));
+        let middle = cell_centre(DrawOrigin::default(), 2, 3).x;
         let mut area = 0.0;
         for (part, (low, high)) in &parts {
             let (x0, x1) = (part.from.x - middle, part.to.x - middle);
@@ -85,7 +96,10 @@ fn a_window_is_left_a_hole_and_the_wall_goes_round_it() {
 #[test]
 fn parts_keep_the_picture_lined_up() {
     let window = opening(false);
-    let parts = window.around(&south_face(-HALF_CELL, 0.0), (2, 3));
+    let parts = window.around(
+        &south_face(-HALF_CELL, 0.0),
+        (DrawOrigin::default(), (2, 3)),
+    );
     let left = parts
         .iter()
         .find(|(_, heights)| *heights == (WINDOW_SILL, WINDOW_TOP))

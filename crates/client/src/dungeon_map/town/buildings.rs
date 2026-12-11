@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use super::super::mesh::Marks;
 use super::super::walls::{Layer, Layers, Scene};
 use super::super::{CELL_SIZE, WALL_HEIGHT};
-use super::{MILL_ROOF_RISE, ROOF_RISE, build_cell, build_mill, cell_centre};
+use super::{MILL_ROOF_RISE, ROOF_RISE, build_cell, build_mill};
 
 /// Every building of the town.
 pub fn build_buildings(layers: &mut Layers, scene: &Scene) {
@@ -55,7 +55,7 @@ pub fn build_buildings(layers: &mut Layers, scene: &Scene) {
 pub(super) fn in_the_way(scene: &Scene, top: f32) -> BTreeSet<u16> {
     let mut found = BTreeSet::new();
     for view in scene.views {
-        let target = cell_centre(view.cell.0, view.cell.1);
+        let target = scene.centre(view.cell.0, view.cell.1);
         // Measured from the viewer's ground, on raised land.
         let camera = scene.camera - Vec3::Y * scene.ground(view.cell.0, view.cell.1);
         if camera.y <= top {
@@ -68,10 +68,7 @@ pub(super) fn in_the_way(scene: &Scene, top: f32) -> BTreeSet<u16> {
             .max(1.0) as i32;
         for step in 0..=steps {
             let at = target.lerp(from, step as f32 / steps as f32);
-            let cell = (
-                (at.x / CELL_SIZE).round() as i64,
-                (at.z / CELL_SIZE).round() as i64,
-            );
+            let cell = scene.cell_of(at);
             if let Some(room) = scene.level.room(cell.0, cell.1) {
                 found.insert(room.0);
             }

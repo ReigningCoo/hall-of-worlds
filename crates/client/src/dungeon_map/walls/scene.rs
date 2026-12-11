@@ -1,7 +1,7 @@
 //! What building a cell's meshes needs to know.
 
-use super::super::CELL_SIZE;
-use crate::common::DrawnGround;
+use super::super::{CELL_SIZE, cell_centre, cell_of, drawn_cells};
+use crate::common::{DrawOrigin, DrawnGround};
 use bevy::prelude::*;
 use shared::dungeon::{Cell, Level, Sight};
 use shared::site::{BuildingLook, FieldLook, WallLook};
@@ -30,6 +30,9 @@ pub struct Scene<'a> {
     pub wilderness: bool,
     /// The ground's shape (none in tests: flat).
     pub heights: Option<&'a DrawnGround>,
+    /// The cell drawn at the origin (`DrawnGround::origin`): every place is
+    /// drawn from it.
+    pub origin: DrawOrigin,
     /// Door leaves part way through a swing, by cell (`door_swing`); the rest
     /// are drawn as they hang.
     pub leaves: &'a BTreeMap<(i64, i64), super::LeafPose>,
@@ -70,10 +73,21 @@ impl Scene<'_> {
             .map_or(0.0, |heights| heights.drawn(x, y) * CELL_SIZE)
     }
 
-    /// How high the ground is under a place, in world units.
+    /// How high the ground is under a drawn place, in world units.
     pub fn surface(&self, at: Vec3) -> f32 {
         self.heights.map_or(0.0, |heights| {
-            heights.drawn_between(at.x / CELL_SIZE, at.z / CELL_SIZE) * CELL_SIZE
+            let drawn = drawn_cells(at);
+            heights.height_at(drawn.x, drawn.y) * CELL_SIZE
         })
+    }
+
+    /// A cell's middle as drawn at height 0, in world units.
+    pub fn centre(&self, x: i64, y: i64) -> Vec3 {
+        cell_centre(self.origin, x, y)
+    }
+
+    /// The cell a drawn place is in.
+    pub fn cell_of(&self, at: Vec3) -> (i64, i64) {
+        cell_of(self.origin, at)
     }
 }

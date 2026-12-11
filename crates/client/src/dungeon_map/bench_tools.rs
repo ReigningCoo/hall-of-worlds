@@ -74,10 +74,11 @@ pub(super) fn update_bench_tools(
             (shown.sight.as_ref()).is_some_and(|sight| cells().any(|(x, y)| sight.is_seen(x, y)));
         // Level at the highest ground under it, as the bench's top is.
         let ground = (cells())
-            .map(|(x, y)| heights.drawn_between(x as f32, y as f32) * CELL_SIZE)
+            .map(|(x, y)| heights.height_of(x, y) * CELL_SIZE)
             .fold(f32::MIN, f32::max);
         for tool in tools.tools() {
-            let Some((spot, _)) = super::furniture::tool_spot(piece, tool.kind) else {
+            let Some((spot, _)) = super::furniture::tool_spot(piece, heights.origin, tool.kind)
+            else {
                 continue;
             };
             let place = spot + Vec3::Y * ground;

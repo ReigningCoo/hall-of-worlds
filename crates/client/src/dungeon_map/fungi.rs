@@ -14,9 +14,9 @@ use bevy::prelude::*;
 use shared::fungus::Fungi;
 use shared::herb::STAGES;
 
+use super::cell_centre;
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
-use super::town::cell_centre;
 use super::trees::TreeMaterials;
 use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{CurrentDungeon, DrawnGround, FungusShowcase, MapPosition, ServerClock};
@@ -74,8 +74,8 @@ pub(super) fn update_fungi(
     let fungi = Fungi::built_in();
     for ((x, y), fungus, stage, in_sight) in wanted {
         let glows = stage == STAGES && fungi.get(&fungus).is_some_and(|def| def.glow.is_some());
-        let middle = cell_centre(x, y);
-        let ground = heights.drawn_between(middle.x / CELL_SIZE, middle.z / CELL_SIZE) * CELL_SIZE;
+        let middle = cell_centre(heights.origin, x, y);
+        let ground = heights.height_of(x, y) * CELL_SIZE;
         let now_drawn = Drawn {
             fungus,
             stage,

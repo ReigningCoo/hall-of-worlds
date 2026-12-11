@@ -20,6 +20,7 @@ use super::frame::Frame;
 use super::hearth::Shape;
 use super::tables::Table;
 use super::{Grain, INSET, Part};
+use crate::common::DrawOrigin;
 
 const C: f32 = CELL_SIZE;
 /// The plinth all three cells stand on.
@@ -161,8 +162,8 @@ pub(super) fn fire_place(piece: &Piece) -> Vec3 {
 }
 
 /// The same in the world (on flat floor).
-pub(super) fn fire_spot(piece: &Piece) -> Vec3 {
-    Frame::of(piece).place(fire_place(piece))
+pub(super) fn fire_spot(piece: &Piece, origin: DrawOrigin) -> Vec3 {
+    Frame::of(piece, origin).place(fire_place(piece))
 }
 
 #[cfg(test)]

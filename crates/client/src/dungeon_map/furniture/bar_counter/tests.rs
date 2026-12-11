@@ -4,6 +4,7 @@ use shared::dungeon::{Cell, Level};
 use shared::furniture::{Furniture, Material, Piece, Wood};
 
 use super::*;
+use crate::common::DrawOrigin;
 
 fn piece(at: (i64, i64), counter: BarCounter, facing: Side) -> Piece {
     let furniture = Furniture::BarCounter { counter };
@@ -34,7 +35,7 @@ fn every_vessel_stands_on_its_counter_apart_from_the_others() {
             let piece = piece((4, 6), counter, facing);
             assert!(piece.is_well_made(), "{counter:?}");
             let spots: Vec<Vec3> = (0..counter.capacity())
-                .map(|index| bar_vessel_spot(&piece, index).unwrap())
+                .map(|index| bar_vessel_spot(&piece, DrawOrigin::default(), index).unwrap())
                 .collect();
             let top = bar_height(&piece).unwrap();
             let (x0, z0) = ((3.5) * CELL_SIZE, 5.5 * CELL_SIZE);
@@ -91,7 +92,7 @@ fn a_double_counters_vessels_stand_towards_its_drinkers() {
         length: 1,
     };
     let south = piece((4, 6), double, Side::South);
-    let spot = bar_vessel_spot(&south, 0).unwrap();
+    let spot = bar_vessel_spot(&south, DrawOrigin::default(), 0).unwrap();
     // Cell (4, 6)'s middle is at z = 6 cells; the drinkers are south (+z).
     assert!(spot.z > 6.0 * CELL_SIZE, "{spot:?}");
 }

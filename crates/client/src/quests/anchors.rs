@@ -60,10 +60,11 @@ pub(super) type Tokens<'w, 's> = Query<
 /// One marker to show: what it is over, where in the view, and how it looks.
 pub(super) type Anchor = (MarkOver, Vec3, MarkLook);
 
-/// A place on the level in the view (cells, a cell's middle on its whole
-/// numbers), at `up` cells over its drawn ground.
+/// A place on the level in the view (cells drawn from the origin,
+/// `DrawnGround::origin`; a cell's middle on its whole numbers), at `up` cells
+/// over its drawn ground.
 fn over_ground(ground: &DrawnGround, (x, y): (f32, f32), up: f32) -> Vec3 {
-    let height = ground.drawn_between(x, y) + up;
+    let height = ground.height_at(x, y) + up;
     Vec3::new(x, height, y) * CELL_SIZE
 }
 
@@ -80,8 +81,9 @@ pub(super) fn door_anchors(
         .filter_map(|building| {
             let marker = doors.markers.get(&building.id)?;
             // Over the middle of the door, on its wall's outside face.
-            let x = building.door.0 as f32 + building.faces.0 as f32 * DOOR_OUT;
-            let y = building.door.1 as f32 + building.faces.1 as f32 * DOOR_OUT;
+            let door = ground.origin.cell(building.door.0, building.door.1);
+            let x = door.x + building.faces.0 as f32 * DOOR_OUT;
+            let y = door.y + building.faces.1 as f32 * DOOR_OUT;
             let at = over_ground(ground, (x, y), OVER_DOOR);
             Some((MarkOver::Door(building.id), at, MarkLook::of(*marker)))
         })
@@ -182,10 +184,10 @@ pub(super) fn inn_anchors(
 
 /// The player's own quest item lying in sight, over where it lies.
 pub(super) fn find_anchors(finds: &FindMarks, ground: &DrawnGround) -> Vec<Anchor> {
-    let span = shared::spot::CELL_SPAN as f32;
     (finds.0.iter())
         .map(|find| {
-            let cells = (find.at.x as f32 / span, find.at.y as f32 / span);
+            let drawn = ground.origin.units((find.at.x, find.at.y));
+            let cells = (drawn.x, drawn.y);
             let at = over_ground(ground, cells, OVER_FIND);
             (MarkOver::Find(find.at), at, MarkLook::of_boss(find.sign))
         })

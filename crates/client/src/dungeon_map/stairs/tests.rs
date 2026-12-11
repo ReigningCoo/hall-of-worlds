@@ -5,6 +5,8 @@ use super::super::CELL_SIZE;
 use super::super::mesh::{Builder, Surface, View};
 use super::super::outlined::Outlined;
 use super::*;
+use crate::common::DrawOrigin;
+use crate::dungeon_map::cell_centre;
 
 fn build(direction: StairsDirection, style: StairsStyle) -> Vec<Builder> {
     let mut meshes: Vec<Builder> = Surface::ALL.iter().map(|_| Builder::default()).collect();
@@ -20,7 +22,10 @@ fn build(direction: StairsDirection, style: StairsStyle) -> Vec<Builder> {
         &mut meshes,
         None,
         &mut Outlined::default(),
-        &stairs,
+        (
+            &stairs,
+            cell_centre(DrawOrigin::default(), stairs.x, stairs.y),
+        ),
         Surface::Floor,
         Vec3::ONE,
         &|_| Vec3::ONE,
@@ -54,7 +59,10 @@ fn only_ladders_going_up_have_light_under_them() {
             &mut meshes,
             None,
             &mut Outlined::default(),
-            &stairs,
+            (
+                &stairs,
+                cell_centre(DrawOrigin::default(), stairs.x, stairs.y),
+            ),
             Surface::Floor,
             Vec3::ONE,
             &|_| Vec3::ONE,
@@ -155,7 +163,7 @@ fn stairs_hide_viewers_on_them_or_behind_them() {
                 cell: (x, y),
                 sight: Sight::new(&level),
             }],
-            camera,
+            (camera, DrawOrigin::default()),
         )
     };
     assert!(at(0, 0));
@@ -182,7 +190,10 @@ fn only_what_stands_above_the_floor_goes_see_through() {
         &mut meshes,
         Some(&mut through),
         &mut Outlined::default(),
-        &stairs,
+        (
+            &stairs,
+            cell_centre(DrawOrigin::default(), stairs.x, stairs.y),
+        ),
         Surface::Floor,
         Vec3::ONE,
         &colour,

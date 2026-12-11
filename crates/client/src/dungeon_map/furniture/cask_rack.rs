@@ -16,6 +16,7 @@ use super::super::CELL_SIZE;
 use super::frame::Frame;
 use super::tables::Table;
 use super::{Grain, INSET, Part};
+use crate::common::DrawOrigin;
 use crate::item_art::{cask_height, cask_radius_share};
 
 /// How high a rack's rails are, how thick, and its posts.
@@ -78,12 +79,16 @@ pub(in crate::dungeon_map) fn rack_height(piece: &Piece) -> Option<f32> {
 /// flat floor: the caller raises it with the ground), and the turn that lays
 /// an upright cask (its middle at the origin) down there; `None` for anything
 /// else.
-pub(in crate::dungeon_map) fn cask_spot(piece: &Piece, index: usize) -> Option<(Vec3, Quat)> {
+pub(in crate::dungeon_map) fn cask_spot(
+    piece: &Piece,
+    origin: DrawOrigin,
+    index: usize,
+) -> Option<(Vec3, Quat)> {
     let Furniture::CaskRack { rack } = piece.furniture else {
         return None;
     };
     let place = *rack.places().get(index)?;
-    let frame = Frame::of(piece);
+    let frame = Frame::of(piece, origin);
     let depth = Table::of(piece).length;
     let along = f32::from(place.along) / 4.0 * CELL_SIZE;
     let middle = Vec3::new(depth / 2.0, cask_middle(rack, place.layer), along);

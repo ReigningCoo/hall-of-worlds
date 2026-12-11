@@ -17,6 +17,7 @@ use super::crafting_bench::shelf_band;
 use super::frame::Frame;
 use super::tables::Table;
 use super::{Grain, INSET, Part, TABLE_TOP, wooden_tables};
+use crate::common::DrawOrigin;
 
 const C: f32 = CELL_SIZE;
 /// How high the furnace's coals are over the top.
@@ -102,7 +103,7 @@ pub(super) fn parts(piece: &Piece) -> Vec<Part> {
 /// floor), and its room along the bench, or `None` for a kind it never
 /// holds: the Crucible beside the furnace and the Draw Plate behind the
 /// second cell, at the back; the rest along the front up to the bench pin.
-pub(super) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
+pub(super) fn tool_spot(piece: &Piece, origin: DrawOrigin, kind: ItemKind) -> Option<(Vec3, f32)> {
     if !JEWELLERS_BENCH_TOOLS.contains(&kind) {
         return None;
     }
@@ -122,7 +123,7 @@ pub(super) fn tool_spot(piece: &Piece, kind: ItemKind) -> Option<(Vec3, f32)> {
             (Vec3::new((near + far) / 2.0, TABLE_TOP, along), room)
         }
     };
-    Some((Frame::of(piece).place(at), room))
+    Some((Frame::of(piece, origin).place(at), room))
 }
 
 /// Where a lit bench's flames stand in its frame: on the furnace's coals.
@@ -137,8 +138,8 @@ pub(super) fn fire_place(piece: &Piece) -> Vec3 {
 }
 
 /// The same in the world (on flat floor).
-pub(super) fn fire_spot(piece: &Piece) -> Vec3 {
-    Frame::of(piece).place(fire_place(piece))
+pub(super) fn fire_spot(piece: &Piece, origin: DrawOrigin) -> Vec3 {
+    Frame::of(piece, origin).place(fire_place(piece))
 }
 
 #[cfg(test)]

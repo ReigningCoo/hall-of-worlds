@@ -1,5 +1,6 @@
 //! Making a bag's parts, and keeping the list up to date.
 
+use crate::common::DrawOrigin;
 use bevy::prelude::*;
 use shared::ground::Load;
 use shared::spot::Spot;
@@ -22,7 +23,7 @@ pub(super) fn spot_hash(at: Spot) -> u32 {
 pub(super) fn spawn_bag(
     commands: &mut Commands,
     assets: &BagAssets,
-    at: Spot,
+    (at, origin): (Spot, DrawOrigin),
     load: Load,
 ) -> Entity {
     let hash = spot_hash(at);
@@ -46,7 +47,7 @@ pub(super) fn spawn_bag(
         Quat::from_rotation_y((hash >> 8) as f32 % 8.0 * std::f32::consts::FRAC_PI_4)
     });
     let of_bag = OfBag(at);
-    let (x, y) = in_cells(at);
+    let (x, y) = in_cells(at, origin);
     let place = Transform::from_xyz(x * CELL_SIZE, 0.0, y * CELL_SIZE);
     let body = Transform::from_rotation(turned);
     let phase = (hash >> 16) as f32 % 100.0;
@@ -167,7 +168,7 @@ pub(super) fn set_bag(
     bags: &mut Bags,
     commands: &mut Commands,
     assets: &BagAssets,
-    at: Spot,
+    (at, origin): (Spot, DrawOrigin),
     load: Load,
 ) {
     if let Some(old) = bags.0.get(&at) {
@@ -176,6 +177,6 @@ pub(super) fn set_bag(
         }
         commands.entity(old.root).despawn();
     }
-    let root = spawn_bag(commands, assets, at, load);
+    let root = spawn_bag(commands, assets, (at, origin), load);
     bags.0.insert(at, Bag { load, root });
 }

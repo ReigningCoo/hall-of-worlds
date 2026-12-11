@@ -2,21 +2,17 @@
 
 use bevy::prelude::*;
 
-use super::super::CELL_SIZE;
 use super::super::mesh::{corner_light, faces_camera, with_ambient};
 use super::super::walls::{Layer, Layers, Scene};
 use super::Painted;
 
-pub(in crate::dungeon_map) fn cell_centre(x: i64, y: i64) -> Vec3 {
-    Vec3::new(x as f32 * CELL_SIZE, 0.0, y as f32 * CELL_SIZE)
-}
-
 /// The colour for the light at a point, on top of the ambient: from the open
 /// cells round its grid corner, or inside a building, its own cell.
 pub(super) fn light_at(scene: &Scene, point: Vec3) -> Vec3 {
-    let cell = |at: f32| (at / CELL_SIZE).round() as i64;
-    let here = corner_light(scene.level, scene.light, point)
-        .unwrap_or_else(|| scene.light.at(cell(point.x), cell(point.z)));
+    let here = corner_light(scene, point).unwrap_or_else(|| {
+        let (x, y) = scene.cell_of(point);
+        scene.light.at(x, y)
+    });
     with_ambient(here)
 }
 

@@ -92,14 +92,14 @@ pub(super) fn draw_ghost(
     let piece = &order.piece;
     // Level at the highest ground under it, as a bench's top is.
     let ground = (piece.cells())
-        .map(|(x, y)| heights.drawn_between(x as f32, y as f32) * CELL_SIZE)
+        .map(|(x, y)| heights.height_of(x, y) * CELL_SIZE)
         .fold(f32::MIN, f32::max);
     let mut root = commands.spawn((
         Transform::from_translation(Vec3::Y * ground),
         Visibility::default(),
     ));
     root.with_children(|parent| {
-        for (low, high) in super::furniture::ghost_boxes(piece) {
+        for (low, high) in super::furniture::ghost_boxes(piece, heights.origin) {
             parent.spawn((
                 Mesh3d(meshes.add(Cuboid::from_corners(low, high))),
                 MeshMaterial3d(look.clone()),
@@ -110,7 +110,7 @@ pub(super) fn draw_ghost(
         let facing = piece.facing.beside((0, 0));
         let turn = Quat::from_rotation_y((facing.0 as f32).atan2(facing.1 as f32));
         for &(kind, _) in &order.tools {
-            let spot = super::furniture::tool_spot(piece, kind);
+            let spot = super::furniture::tool_spot(piece, heights.origin, kind);
             let model = models.get(kind, &mut meshes, &mut materials);
             if let (Some((spot, _)), Some(model)) = (spot, model) {
                 parent.spawn((

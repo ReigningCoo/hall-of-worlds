@@ -11,7 +11,7 @@ use shared::furniture::Piece;
 use super::furniture::TABLE_TOP;
 use super::ground_hit::Ground;
 use super::{CELL_SIZE, DungeonScene};
-use crate::common::{ClickMode, DrawnGround, PlacingGhost, PointerPosition};
+use crate::common::{ClickMode, DrawOrigin, DrawnGround, PlacingGhost, PointerPosition};
 use crate::dom::Hit;
 use crate::view3d::ViewCamera;
 
@@ -50,9 +50,10 @@ pub(super) struct Drawn {
 
 /// Its box (lowest corner, highest) in the world on flat ground, and the
 /// strip along its front.
-fn boxes(piece: &Piece) -> [(Vec3, Vec3); 2] {
+fn boxes(piece: &Piece, origin: DrawOrigin) -> [(Vec3, Vec3); 2] {
     let (width, height) = (f32::from(piece.size.0), f32::from(piece.size.1));
-    let (x, z) = (piece.at.0 as f32 - 0.5, piece.at.1 as f32 - 0.5);
+    let corner = origin.cell(piece.at.0, piece.at.1) - Vec2::splat(0.5);
+    let (x, z) = (corner.x, corner.y);
     let (low_y, high_y) = match piece.furniture.stands_on_furniture() {
         true => (TABLE_TOP, TABLE_TOP + ON_TOP),
         false => (0.0, HEIGHT),
@@ -113,14 +114,14 @@ pub(super) fn draw_ghost(
         .clone();
     let look = if fits.is_ok() { wood } else { refused };
     let ground = (piece.cells())
-        .map(|(x, y)| heights.drawn_between(x as f32, y as f32) * CELL_SIZE)
+        .map(|(x, y)| heights.height_of(x, y) * CELL_SIZE)
         .fold(f32::MIN, f32::max);
     let mut root = commands.spawn((
         Transform::from_translation(Vec3::Y * ground),
         Visibility::default(),
     ));
     root.with_children(|parent| {
-        for ((low, high), look) in boxes(piece).into_iter().zip([look, front]) {
+        for ((low, high), look) in boxes(piece, heights.origin).into_iter().zip([look, front]) {
             parent.spawn((
                 Mesh3d(meshes.add(Cuboid::from_corners(low, high))),
                 MeshMaterial3d(look),

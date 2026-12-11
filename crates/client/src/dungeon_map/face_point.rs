@@ -3,7 +3,6 @@
 //! the ground there (`common::FaceTowards`).
 
 use bevy::prelude::*;
-use shared::spot::{CELL_SPAN, Spot};
 
 use super::CELL_SIZE;
 use super::ground_hit::Ground;
@@ -26,9 +25,9 @@ pub(super) fn face_pointed_at(
             continue;
         };
         let ray = bend.unbend_ray(ray, CELL_SIZE, 0.0);
-        if let Some((_, point, _)) = Ground(Some(&heights)).hit(ray) {
-            let units = |world: f32| (world / CELL_SIZE * CELL_SPAN as f32).round() as i64;
-            face.write(FaceTowards(Spot::new(units(point.x), units(point.z))));
+        let ground = Ground(Some(&heights));
+        if let Some((_, point, _)) = ground.hit(ray) {
+            face.write(FaceTowards(super::spot_of(ground.origin(), point)));
         }
     }
 }

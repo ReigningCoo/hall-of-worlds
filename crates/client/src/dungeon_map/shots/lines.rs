@@ -69,11 +69,8 @@ pub(crate) fn draw_lines(
             (mesh, material)
         })
         .clone();
-    let shoulder = |at: (f32, f32)| over_ground(&ground, at, SHOULDER);
-    let cells = |spot: shared::spot::Spot| {
-        let span = shared::spot::CELL_SPAN as f32;
-        (spot.x as f32 / span, spot.y as f32 / span)
-    };
+    let shoulder = |at: Vec2| over_ground(&ground, at, SHOULDER);
+    let cells = |spot: shared::spot::Spot| ground.origin.units((spot.x, spot.y));
     let flying = (shots.iter())
         .filter(|(_, shot)| line_units(&shot.item).is_some())
         .map(|(id, shot)| {
@@ -89,7 +86,8 @@ pub(crate) fn draw_lines(
     let held = (shots.held())
         .filter(|(_, held)| line_units(&held.item).is_some())
         .filter_map(|(id, held)| {
-            let thrower = shoulder(creatures.at(id.shooter)?);
+            let thrower = creatures.at(id.shooter)?;
+            let thrower = shoulder(ground.origin.cells(thrower.x, thrower.y));
             let end = placed_on(creatures.at(held.on)?, &ground).translation;
             Some((id, thrower, end))
         });
