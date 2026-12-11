@@ -12,17 +12,18 @@ use super::campfires::{FIRE_LIGHT, FireParts, spawn_fire};
 use super::furniture::firebox;
 use super::{CELL_SIZE, DungeonScene};
 use crate::common::{
-    Benches, CurrentDungeon, DrawnGround, LightSource, MapPosition, SmoothPosition,
+    Benches, CurrentDungeon, DrawOrigin, DrawnGround, LightSource, MapPosition, SmoothPosition,
 };
 
 /// Pieces a hearth's fire is drawn with: the server tells only lit or not.
 const PIECES: u8 = 3;
 
 /// The hearth fires drawn now, by the hearth's cell, with the ground under
-/// each (in tenths of a unit), and the parts they share.
+/// each (in tenths of a unit) and the drawing origin, and the parts they
+/// share.
 #[derive(Resource, Default)]
 pub(super) struct DrawnHearthFires {
-    fires: HashMap<(i64, i64), (Entity, i32)>,
+    fires: HashMap<(i64, i64), (Entity, (i32, DrawOrigin))>,
     parts: Option<FireParts>,
 }
 
@@ -53,7 +54,7 @@ pub(super) fn update_hearth_fires(
             continue;
         }
         let ground = heights.height_at(middle.x / CELL_SIZE, middle.z / CELL_SIZE) * CELL_SIZE;
-        let tenths = (ground * 10.0).round() as i32;
+        let tenths = ((ground * 10.0).round() as i32, heights.origin);
         if let Some((entity, was)) = drawn.fires.remove(&at) {
             if was == tenths {
                 keep.insert(at, (entity, was));

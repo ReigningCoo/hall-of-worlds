@@ -21,7 +21,7 @@ use super::cell_centre;
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
 use super::{CELL_SIZE, DungeonScene, Shown};
-use crate::common::{CurrentDungeon, DrawnGround};
+use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround};
 use crate::plants::{TreeModel, TreeModels};
 
 /// Trees' sepia copies' materials, for where they are remembered, and the red
@@ -40,6 +40,8 @@ pub(super) struct TreeFill;
 /// What a drawn tree shows, to tell when it must be drawn again.
 #[derive(Clone, Debug, PartialEq)]
 struct Drawn {
+    /// The drawing origin it was placed from.
+    origin: DrawOrigin,
     model: TreeModel,
     /// Whether its coloured copy is drawn too.
     lit: bool,
@@ -86,6 +88,7 @@ pub(super) fn update_trees(
         let middle = cell_centre(heights.origin, x, y);
         let ground = heights.height_of(x, y) * CELL_SIZE;
         let now_drawn = Drawn {
+            origin: heights.origin,
             model,
             lit: shown
                 .sight

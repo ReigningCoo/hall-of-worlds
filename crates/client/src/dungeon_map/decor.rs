@@ -44,6 +44,8 @@ pub(super) struct DecorModels(HashMap<DecorLook, DecorMeshes>);
 /// One piece as drawn, to tell when it must be drawn again.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Drawn {
+    /// The drawing origin it was placed from.
+    origin: DrawOrigin,
     lit: bool,
     look: DecorLook,
     /// Where it is, in tenths of a unit.
@@ -151,6 +153,7 @@ pub(super) fn update_decor(
         let in_sight = (shown.sight.as_ref())
             .is_some_and(|sight| want.cells.iter().any(|&(x, y)| sight.is_seen(x, y)));
         let now = Drawn {
+            origin: heights.origin,
             lit: in_sight,
             look: want.look,
             at: (want.place.translation * 10.0).round().as_ivec3(),

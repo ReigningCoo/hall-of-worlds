@@ -1,10 +1,12 @@
 //! Working out the outlines again when viewers move, and keeping the mask over the view.
 
 use bevy::camera::ScalingMode;
+use bevy::math::DVec2;
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use shared::dungeon::Sight;
 
+use super::super::CELL_SIZE;
 use super::{
     Area, MASK_SPARE, MASK_TOO_BIG, MaskCamera, SightLines, SurfaceMaterial, Vec2d, WallMap,
     add_cells, add_fan, cross_cells, fan_mesh, touch_cells, view_area,
@@ -100,6 +102,9 @@ pub fn place_mask(
     let (camera, transform, orbit) = *view;
     // The ground the camera looks at (the player's, on raised land).
     let floor = transform.translation.y - orbit.shown_pitch().sin() * orbit.distance;
+    let shift = (DVec2::new(heights.origin.x as f64, heights.origin.y as f64)
+        * f64::from(CELL_SIZE))
+    .as_vec2();
     let Some(wanted) = view_area(
         camera,
         transform,
@@ -108,10 +113,12 @@ pub fn place_mask(
     ) else {
         return;
     };
-    if lines.area.is_some_and(|area| {
-        let share = wanted.size().element_product() / area.size().element_product();
-        area.contains(wanted) && share > MASK_TOO_BIG
-    }) {
+    if lines.shift == shift
+        && lines.area.is_some_and(|area| {
+            let share = wanted.size().element_product() / area.size().element_product();
+            area.contains(wanted) && share > MASK_TOO_BIG
+        })
+    {
         return;
     }
     let spare = wanted.size() * MASK_SPARE;
@@ -120,6 +127,7 @@ pub fn place_mask(
         max: wanted.max + spare,
     };
     lines.area = Some(area);
+    lines.shift = shift;
     let (mut mask_transform, mut projection) = mask_camera.into_inner();
     let centre = (area.min + area.max) / 2.0;
     mask_transform.translation = Vec3::new(centre.x, 1.0, centre.y);
@@ -134,6 +142,7 @@ pub fn place_mask(
         if let Some(mut material) = materials.get_mut(id) {
             material.extension.params.origin = area.min;
             material.extension.params.per_unit = area.size().recip();
+            material.extension.params.world_shift = shift;
         }
     }
 }

@@ -29,7 +29,7 @@ impl MaskSide {
 
 /// Order matches `struct Mask` in the shader. WebGL 2 refuses a uniform that
 /// isn't a multiple of 16 bytes (the game quits on entering a site): it is
-/// 192.
+/// 208.
 #[derive(ShaderType, Reflect, Clone, Copy, Debug, Default)]
 pub struct MaskParams {
     /// The corner of the mask with the smallest world `x` and `z`.
@@ -64,6 +64,12 @@ pub struct MaskParams {
     /// ground, or not ready).
     ground_origin: Vec2,
     ground_size: Vec2,
+    /// Where the level's drawing origin (`common::DrawOrigin`) is, in world
+    /// units on the level's own count: added back to a surface's place for
+    /// what must stay where it is when the origin moves (pictures, the
+    /// ground's borders, liquids). Whole units, exact in an `f32`.
+    pub(super) world_shift: Vec2,
+    spare: Vec2,
     /// World units one repeat of each of `ground_layers`' textures covers, by
     /// layer, four to a vector (0: not loaded yet).
     ground_repeat: [Vec4; 4],

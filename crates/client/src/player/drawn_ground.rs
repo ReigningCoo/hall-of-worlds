@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use shared::movement::WildHeights;
 use shared::relief::{LevelGround, Relief, UNITS_PER_16TH};
 
-use crate::common::{CurrentDungeon, CurrentWorld, DrawnGround, WildCellHeights};
+use crate::common::{CurrentDungeon, CurrentWorld, DrawOrigin, DrawnGround, WildCellHeights};
 
 /// A wilderness window's bounds and its stairs' cells.
 type WildKey = ((i64, i64, i64, i64), Vec<(i64, i64)>);
@@ -30,6 +30,7 @@ pub(super) fn keep_drawn_ground(
     let stairs: Vec<_> = dungeon.stairs.iter().map(|s| (s.x, s.y)).collect();
     let ground = dungeon.info.as_ref().map(|info| &info.ground);
     let bounds = dungeon.level.bounds();
+    let mut origin = DrawOrigin::default();
     let (relief, reference) = match (ground, &world, &wild.heights) {
         (Some(LevelGround::Wilderness), _, Some(heights)) => {
             // The window's corners only change with its heights or stairs:
@@ -39,6 +40,12 @@ pub(super) fn keep_drawn_ground(
                 return;
             }
             *wild_for = Some(key);
+            // Drawn from the window's middle, not millions of units out.
+            let (min_x, min_y, width, height) = bounds;
+            origin = DrawOrigin {
+                x: min_x + width / 2,
+                y: min_y + height / 2,
+            };
             (
                 Some(Relief::of_land(heights, bounds, (0, 0), &stairs)),
                 wild.reference * UNITS_PER_16TH,
@@ -68,8 +75,9 @@ pub(super) fn keep_drawn_ground(
     if !matches!(ground, Some(LevelGround::Land { .. })) && drawn.land.is_some() {
         drawn.bypass_change_detection().land = None;
     }
-    if drawn.relief != relief || drawn.reference != reference {
+    if drawn.relief != relief || drawn.reference != reference || drawn.origin != origin {
         drawn.relief = relief;
         drawn.reference = reference;
+        drawn.origin = origin;
     }
 }

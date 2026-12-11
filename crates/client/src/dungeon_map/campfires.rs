@@ -14,7 +14,7 @@ use shared::campfire::LIGHT_CELLS;
 use super::cell_centre;
 use super::{CELL_SIZE, DungeonScene};
 use crate::common::{
-    CurrentDungeon, DrawnGround, LightSource, MapPosition, Preferences, SmoothPosition,
+    CurrentDungeon, DrawOrigin, DrawnGround, LightSource, MapPosition, Preferences, SmoothPosition,
 };
 
 mod model;
@@ -30,6 +30,8 @@ const EMBER_CELLS: u32 = 1;
 /// What a drawn fire shows, to tell when it must be drawn again.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Drawn {
+    /// The drawing origin it was placed from.
+    origin: DrawOrigin,
     pieces: u8,
     /// The ground under its middle, in tenths of a unit.
     ground: i32,
@@ -71,6 +73,7 @@ pub(super) fn update_campfires(
         let middle = cell_centre(heights.origin, x, y);
         let ground = heights.height_of(x, y) * CELL_SIZE;
         let now = Drawn {
+            origin: heights.origin,
             pieces,
             ground: (ground * 10.0).round() as i32,
         };

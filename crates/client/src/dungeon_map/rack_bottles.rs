@@ -26,6 +26,8 @@ use models::RackBottleLook;
 /// One bottle as drawn, to tell when it must be drawn again.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Drawn {
+    /// The drawing origin it was placed from.
+    origin: DrawOrigin,
     lit: bool,
     look: RackBottleLook,
     /// Where it is, in tenths of a unit.
@@ -98,6 +100,7 @@ pub(super) fn update_rack_bottles(
             };
             let place = spot + Vec3::Y * ground;
             let now = Drawn {
+                origin: heights.origin,
                 lit: in_sight,
                 look,
                 at: (place * 10.0).round().as_ivec3(),
