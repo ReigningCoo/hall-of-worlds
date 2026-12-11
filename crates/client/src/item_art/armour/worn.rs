@@ -3,23 +3,25 @@
 
 use shared::body::Frame;
 
-use super::set::Coloured;
-use super::{Model, Stuff, arms, feet, hands, head, legs, neck, set, shoulders, torso, waist};
+use super::set::Covered;
+use super::{
+    Cover, Model, Stuff, arms, feet, hands, head, legs, neck, set, shoulders, torso, waist,
+};
 use crate::item_art::{Look, clothing, footwear, necklace, under};
 
 /// A worn thing's parts on this frame, for the looks that are worn on a body; none
 /// for others. An aventail hangs from `rim`, the helmet worn with it, if any; clothes
-/// are cut for `wearer`.
+/// are cut for `wearer`. Each part says what it covers (`Cover`), for how it bends.
 pub(in crate::item_art) fn worn(
     look: &Look,
     frame: &Frame,
     rim: Option<&[[i32; 3]]>,
     wearer: &clothing::Wearer,
-) -> Coloured {
-    let mut all = Coloured::new();
+) -> Covered {
+    let mut all = Covered::new();
     let mut add = |model: Model, colour: &dyn Fn(Stuff) -> bevy::prelude::StandardMaterial| {
-        for (stuff, triangles) in model.parts {
-            all.push((triangles, colour(stuff)));
+        for (stuff, triangles, cover) in model.covered() {
+            all.push((triangles, colour(stuff), cover));
         }
     };
     match look {
@@ -80,7 +82,11 @@ pub(in crate::item_art) fn worn(
         Look::Necklace {
             necklace: l,
             quality,
-        } => return necklace::worn(l, frame, *quality),
+        } => {
+            return (necklace::worn(l, frame, *quality).into_iter())
+                .map(|(triangles, material)| (triangles, material, Cover::Body))
+                .collect();
+        }
         Look::Set { set: l, quality } => return set::build(&l.form, frame, l.digits, *quality),
         _ => {}
     }

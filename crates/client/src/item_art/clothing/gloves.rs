@@ -21,9 +21,12 @@ const ROUND: usize = 24;
 impl Wear<'_> {
     /// Both gloves.
     pub(super) fn gloves(&self, model: &mut Model, gloves: &Gloves, digits: u8) {
-        for side in Side::BOTH {
-            self.glove(model, gloves, side, digits);
-        }
+        // On the arms, so they move with the hands.
+        model.on_arm(|model| {
+            for side in Side::BOTH {
+                self.glove(model, gloves, side, digits);
+            }
+        });
     }
 
     /// One glove, in place on its hand.

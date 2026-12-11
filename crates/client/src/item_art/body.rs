@@ -91,6 +91,23 @@ pub(super) fn build(layout: &Layout) -> Vec<Triangle> {
     triangles
 }
 
+/// The same with the arms' skin apart, as a dressed body bends them apart (the
+/// rest never with the forearms or hands, as what is worn over it): the rest, then
+/// the arms.
+fn build_apart(layout: &Layout) -> (Vec<Triangle>, Vec<Triangle>) {
+    let (mut rest, mut arms) = (Vec::new(), Vec::new());
+    trunk_and_coat(&mut rest, layout);
+    neck_and_head(&mut rest, layout);
+    limbs_of(&mut rest, layout, |role| !is_arm(role));
+    features::rear(&mut rest, layout);
+    limbs_of(&mut arms, layout, is_arm);
+    (rest, arms)
+}
+
+fn is_arm(role: Role) -> bool {
+    matches!(role, Role::Arm | Role::WingArm)
+}
+
 /// The trunk, with any fleece round it and humps on its back.
 fn trunk_and_coat(triangles: &mut Vec<Triangle>, layout: &Layout) {
     trunk::build(triangles, layout);
@@ -100,7 +117,12 @@ fn trunk_and_coat(triangles: &mut Vec<Triangle>, layout: &Layout) {
 
 /// Each limb, by its role.
 fn limbs(triangles: &mut Vec<Triangle>, layout: &Layout) {
-    for limb in layout.limbs() {
+    limbs_of(triangles, layout, |_| true);
+}
+
+/// The limbs of the roles `which` takes.
+fn limbs_of(triangles: &mut Vec<Triangle>, layout: &Layout, which: impl Fn(Role) -> bool) {
+    for limb in layout.limbs().filter(|limb| which(limb.role)) {
         match limb.role {
             Role::Arm | Role::WingArm => arms::build(triangles, layout, limb),
             Role::Leg | Role::Foreleg | Role::Hindleg | Role::JointedLeg => {
@@ -161,8 +183,24 @@ pub(super) fn build_coated(layout: &Layout) -> (Vec<Triangle>, Vec<Triangle>) {
     let Some(upper) = layout.upper_body() else {
         return (build(layout), Vec::new());
     };
-    // The lower body: trunk, legs and tail, its neck and head left to the upper body,
-    // unless it still has one of its own, as when shapeshifting into or out of a taur.
+    (build(&upper), lower_coat(layout))
+}
+
+/// As `build_coated`, the arms' skin apart (`build_apart`): the rest, the arms
+/// and the coat.
+pub(super) fn build_coated_apart(layout: &Layout) -> (Vec<Triangle>, Vec<Triangle>, Vec<Triangle>) {
+    let Some(upper) = layout.upper_body() else {
+        let (rest, arms) = build_apart(layout);
+        return (rest, arms, Vec::new());
+    };
+    let (rest, arms) = build_apart(&upper);
+    (rest, arms, lower_coat(layout))
+}
+
+/// A taur's lower body: trunk, legs and tail, its neck and head left to the upper
+/// body, unless it still has one of its own, as when shapeshifting into or out of a
+/// taur.
+fn lower_coat(layout: &Layout) -> Vec<Triangle> {
     let mut coat = Vec::new();
     trunk_and_coat(&mut coat, layout);
     if layout.head.length > 0 {
@@ -170,7 +208,7 @@ pub(super) fn build_coated(layout: &Layout) -> (Vec<Triangle>, Vec<Triangle>) {
     }
     limbs(&mut coat, layout);
     features::rear(&mut coat, layout);
-    (build(&upper), coat)
+    coat
 }
 
 /// A flat-faced mesh of these triangles, as weapons' are.

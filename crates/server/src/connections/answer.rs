@@ -1,5 +1,7 @@
 //! Answering a client's message: greeting, logging in, characters and moving about; items and dev tools go to `answer_items` and `answer_dev`.
 
+mod use_ability;
+
 use bevy::prelude::*;
 use shared::protocol::{BenchAsk, ClientMessage, LoginMethod, PROTOCOL_VERSION, ServerMessage};
 use shared::role::Permission;
@@ -179,17 +181,7 @@ pub(crate) fn answer(
         }
         ClientMessage::ActionBar(change) => client.change_bar(change),
         ClientMessage::UseAbility { ability, target } => {
-            // One at a time: an automatic one asks again once it can.
-            if !client
-                .waiting
-                .iter()
-                .any(|a| matches!(a, Action::UseAbility { .. }))
-            {
-                client
-                    .waiting
-                    .push_back(Action::UseAbility { ability, target });
-            }
-            true
+            use_ability::use_ability(client, ability, target)
         }
         ClientMessage::Alchemy(order) => super::alchemy::ask_alchemy(client, order),
         ClientMessage::Cook(order) => super::cook::ask_cook(client, order),

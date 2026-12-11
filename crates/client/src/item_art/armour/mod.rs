@@ -7,6 +7,7 @@ pub(super) mod feet;
 pub(super) mod hands;
 pub(super) mod head;
 pub(super) mod legs;
+mod model;
 pub(super) mod neck;
 pub(super) mod set;
 pub(super) mod shoulders;
@@ -20,6 +21,8 @@ use shared::material::Material;
 
 use crate::item_art::body::Triangle;
 use crate::item_art::{Look, Part};
+
+pub(in crate::item_art) use model::{Cover, Model};
 
 /// An armour piece's parts, for the looks that are armour; none for others.
 pub(in crate::item_art) fn armour_parts(
@@ -65,47 +68,6 @@ pub(in crate::item_art) enum Stuff {
     Charge,
     /// Skulls and horns.
     Bone,
-}
-
-/// Parts by what they are made of.
-#[derive(Default)]
-pub(in crate::item_art) struct Model {
-    pub parts: Vec<(Stuff, Vec<Triangle>)>,
-}
-
-impl Model {
-    pub(in crate::item_art) fn of(&mut self, stuff: Stuff) -> &mut Vec<Triangle> {
-        let at = match self.parts.iter().position(|(have, _)| *have == stuff) {
-            Some(at) => at,
-            None => {
-                self.parts.push((stuff, Vec::new()));
-                self.parts.len() - 1
-            }
-        };
-        &mut self.parts[at].1
-    }
-
-    pub(in crate::item_art) fn join(&mut self, other: Model) {
-        for (stuff, triangles) in other.parts {
-            self.of(stuff).extend(triangles);
-        }
-    }
-
-    pub(in crate::item_art) fn map(&mut self, change: impl Fn(Vec3) -> Vec3) {
-        for (_, triangles) in &mut self.parts {
-            for triangle in triangles.iter_mut() {
-                *triangle = triangle.map(&change);
-            }
-        }
-    }
-
-    pub(in crate::item_art) fn bounds(&self) -> (Vec3, Vec3) {
-        let corners = self.parts.iter().flat_map(|(_, t)| t.iter().flatten());
-        corners.fold(
-            (Vec3::splat(f32::MAX), Vec3::splat(f32::MIN)),
-            |(low, high), &corner| (low.min(corner), high.max(corner)),
-        )
-    }
 }
 
 /// Turns a triangle to face `out`.
