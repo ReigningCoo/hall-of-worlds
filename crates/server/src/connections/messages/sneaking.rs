@@ -80,7 +80,7 @@ impl Client {
         sneak.on = sneaking;
         sneak.searching = searching;
         bevy::log::debug!("Sneaking {sneaking}, searching {searching}");
-        (was_sneaking == sneaking || self.link.send(&ServerMessage::Sneaking(sneaking)))
+        (was_sneaking == sneaking || self.link.send(&ServerMessage::Sneaking(None, sneaking)))
             && (was_searching == searching || self.link.send(&ServerMessage::Searching(searching)))
     }
 

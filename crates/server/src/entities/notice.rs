@@ -54,6 +54,8 @@ pub(crate) struct Someone {
     pub(super) light: u32,
     /// Set never to trade, which everyone who sees them is told.
     pub(super) never_trades: bool,
+    /// Sneaking, which everyone who sees them is told (shown crouching).
+    pub(super) sneaking: bool,
 }
 
 pub(super) fn everyone_playing(clients: &mut [Client]) -> Vec<Someone> {
@@ -98,6 +100,7 @@ pub(super) fn everyone_playing(clients: &mut [Client]) -> Vec<Someone> {
                 fighting: client.winding_up(),
                 light: client.sheet.light_reach(&client.inventory),
                 never_trades: client.never_trades(),
+                sneaking: client.sneaking(),
             }
         })
         .collect()

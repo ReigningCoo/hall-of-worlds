@@ -4,20 +4,33 @@
 
 mod arms;
 pub(super) mod body;
+pub(super) mod crouch;
 mod head;
 mod legs;
+pub(super) mod settle;
+mod sneak;
 pub(super) mod step;
 
 use super::pose::Pose;
 use super::stride::Walker;
 pub(super) use body::Body;
+pub(super) use sneak::sneak;
 
-/// The walking pose for a body at its walker's place in its stride, at full stride;
-/// `Pose::mixed` from rest by `Walker::moving` eases it in and out.
-pub(super) fn walk(body: &Body, joints: usize, walker: &Walker) -> Pose {
+/// The walking pose for a body at its walker's place in its stride (or settling).
+/// The legs are never eased (a planted foot would slide); the arms, head and tail
+/// come in and go by `Walker::moving`. Each leg's sine and lift go into `legs`,
+/// for settling when it stops (`Walker::legs`).
+pub(super) fn walk(
+    body: &Body,
+    joints: usize,
+    walker: &Walker,
+    legs: &mut Vec<(f32, f32)>,
+) -> Pose {
     let mut pose = Pose::rest(joints);
-    let angles = legs::step_legs(&mut pose, body, walker);
-    arms::swing_arms(&mut pose, body, &angles);
-    head::head_and_tail(&mut pose, body, walker);
-    pose
+    let angles = legs::step_legs(&mut pose, body, walker, legs);
+    let swing = walker.moving * (1.0 - (1.0 - sneak::ARM_SWING) * walker.sneak);
+    arms::swing_arms(&mut pose, body, &angles, swing);
+    let mut upper = Pose::rest(joints);
+    head::head_and_tail(&mut upper, body, walker);
+    pose.and(&Pose::rest(joints).mixed(&upper, walker.moving))
 }

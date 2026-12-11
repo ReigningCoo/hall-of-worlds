@@ -25,16 +25,20 @@ struct Params {
     /// Animation leaves the joints alone (for `client.pose`).
     #[serde(default)]
     off: bool,
+    /// Every model crouched to sneak (`true`) or not (`false`); none as it is.
+    sneak: Option<bool>,
 }
 
-/// `client.stride {phase?, pace?, off?}`: answers what is now set.
+/// `client.stride {phase?, pace?, off?, sneak?}`: answers what is now set.
 fn stride(In(request): In<Option<Value>>, mut frozen: ResMut<Frozen>) -> BrpResult {
     let asked: Params = params(request)?;
     *frozen = Frozen {
         phase: asked.phase,
         pace: asked.pace,
         off: asked.off,
+        sneak: asked.sneak,
         act: frozen.act,
     };
-    Ok(json!({ "phase": asked.phase, "pace": asked.pace, "off": asked.off }))
+    let (phase, pace, off, sneak) = (asked.phase, asked.pace, asked.off, asked.sneak);
+    Ok(json!({ "phase": phase, "pace": pace, "off": off, "sneak": sneak }))
 }

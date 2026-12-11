@@ -27,15 +27,22 @@ fn partner(arm: &Chain, body: &Body) -> Option<usize> {
         })
 }
 
-pub(in crate::animation) fn swing_arms(pose: &mut Pose, body: &Body, legs: &LegAngles) {
+/// Swings the arms against `legs`, by `weight` (0 hanging still, 1 a full swing).
+pub(in crate::animation) fn swing_arms(
+    pose: &mut Pose,
+    body: &Body,
+    legs: &LegAngles,
+    weight: f32,
+) {
     for arm in &body.arms {
         let Some(leg) = partner(arm, body) else {
             continue;
         };
-        let angle = legs[leg] * SWING;
+        let angle = legs[leg] * SWING * weight;
         pose.turn_about(arm.joints[0], Vec3::X, -angle);
         if let Some(&elbow) = arm.joints.get(1) {
-            pose.turn_about(elbow, Vec3::X, -(ELBOW + ELBOW_FORWARD * angle.max(0.0)));
+            let bent = ELBOW * weight + ELBOW_FORWARD * angle.max(0.0);
+            pose.turn_about(elbow, Vec3::X, -bent);
         }
     }
 }

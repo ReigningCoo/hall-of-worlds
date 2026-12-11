@@ -23,7 +23,7 @@ fn toggling_tells_the_client() {
     assert!(test.client.learning.sneak.on);
     assert!(matches!(
         test.end.receive().unwrap(),
-        Some(ServerMessage::Sneaking(true))
+        Some(ServerMessage::Sneaking(None, true))
     ));
     assert_eq!(test.client.sneak_cost(70, 240), test.client.speed * 40);
     assert!(test.client.toggle_sneak());

@@ -17,7 +17,7 @@ use super::level_route::level_route;
 use super::route_edge::stop_at_edge;
 use super::route_help::{Others, crowd, enemy_cells, people};
 use super::step_out::step_out;
-use super::stride::{Stride, Walker};
+use super::stride::{AHEAD, Stride, Walker, longest_move};
 use super::teleport::teleport_goal;
 use super::{
     Arrived, DUNGEON_TRAVEL_SPEED, Moved, Player, PlayerEnergy, Teleported, Travel, TravelTo,
@@ -28,10 +28,6 @@ use crate::common::{
     CurrentDungeon, DrawnGround, GameView, GodMode, MapPosition, PlayerGait, PlayerMoveCost,
     PlayerSize, PlayerSpeed, Searching, SmoothPosition, Sneaking, SpotPosition, WildCellHeights,
 };
-
-/// How far ahead of the energy it has the player may walk, in seconds: moves
-/// go no quicker than the server takes them, so its queue never fills.
-const AHEAD: f64 = 0.25;
 
 /// Moves the player on a level or in the Hall. Any other change to
 /// `SpotPosition` (the server, arriving) ends what was under way and puts
@@ -82,7 +78,8 @@ pub(super) fn travel_on_level(
     energy.stopped_for -= stopped;
     let seconds = time.delta_secs_f64() - stopped;
     let units_a_second = DUNGEON_TRAVEL_SPEED * CELL_SPAN as f64;
-    let mut distance = units_a_second * seconds * f64::from(speed_now.0) / NORMAL_SPEED as f64;
+    let per_second = units_a_second * f64::from(speed_now.0) / NORMAL_SPEED as f64;
+    let mut distance = per_second * seconds;
     let walk = walking.read().last().copied();
     if let Some(request) = requests.read().last() {
         travel.goal = (request.x, request.y);
@@ -143,10 +140,11 @@ pub(super) fn travel_on_level(
         travel.spots.clear();
         travel.asked = false;
         let want = DVec2::new(x, y);
-        let distance = distance / costs.pace(travel.stride.start, at, want);
+        let pace = costs.pace(travel.stride.start, at, want);
+        let (distance, longest) = (distance / pace, longest_move(per_second, pace));
         let walked = travel
             .stride
-            .walk(&walker, want, distance, None, &mut moves);
+            .walk(&walker, want, (distance, longest), None, &mut moves);
         if walked.stuck && walked.distance < 1.0 {
             if let Some(door) = door_ahead(level, at, want) {
                 super::doors::wait_at_door(&mut travel, door, &mut asks);
@@ -209,7 +207,8 @@ pub(super) fn travel_on_level(
     }
     if walk.is_none() && !travel.spots.is_empty() {
         let pace = |start, at, way| costs.pace(start, at, way);
-        let ended = follow_route(&mut travel, &walker, distance, pace, &mut moves, &mut asks);
+        let walk = (distance, per_second);
+        let ended = follow_route(&mut travel, &walker, walk, pace, &mut moves, &mut asks);
         if ended && travel.approach.is_none() {
             arrived.write(Arrived {
                 x: travel.goal.0,

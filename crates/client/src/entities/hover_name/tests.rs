@@ -23,6 +23,7 @@ fn look(title: Option<MobTitle>) -> EntityLook {
         stage: shared::livestock::Stage::Adult,
         light: 0,
         never_trades: false,
+        sneaking: false,
         title,
     }
 }

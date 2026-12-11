@@ -4,6 +4,9 @@ use shared::dungeon::Cell;
 
 use super::*;
 
+/// Units a second walked on flat ground at the normal speed.
+const FLAT: f64 = shared::energy::SITE_CELLS_PER_SECOND * shared::spot::CELL_SPAN as f64;
+
 /// A floor room from `(-r, -r)` to `(r, r)`, walled round.
 fn room(r: i64) -> Level {
     let mut level = Level::new(-r - 1, -r - 1, 2 * r + 3, 2 * r + 3);
@@ -39,7 +42,14 @@ fn follow(distance: f64, slowness: f64) -> (bool, Spot) {
         travel.spots.push_back(Spot::middle_of((1, 0)));
         let mut moves = Vec::new();
         let slow = |_, _, _| slowness;
-        let arrived = follow_route(&mut travel, &walker, distance, slow, &mut moves, &mut asks);
+        let arrived = follow_route(
+            &mut travel,
+            &walker,
+            (distance, FLAT),
+            slow,
+            &mut moves,
+            &mut asks,
+        );
         (arrived, travel.stride.at)
     };
     world.run_system_once(system).unwrap()
@@ -122,7 +132,14 @@ fn journey_past_the_tree(from: Spot, goal: (i64, i64)) -> bool {
             }
             let mut moves = Vec::new();
             let slow = |_, _, _| 1.0;
-            if follow_route(&mut travel, &walker, 30.0, slow, &mut moves, &mut asks) {
+            if follow_route(
+                &mut travel,
+                &walker,
+                (30.0, FLAT),
+                slow,
+                &mut moves,
+                &mut asks,
+            ) {
                 return true;
             }
             for (a, b) in moves {

@@ -66,3 +66,54 @@ fn quick_four_legs_trot() {
     walk(&mut walker, 0.0, 900.0 * 3.0 / 60.0, 60, 1.0 / 60.0);
     assert!(walker.trot > 0.99);
 }
+
+#[test]
+fn walking_starts_with_both_legs_upright() {
+    let mut walker = Walker::new(0.0);
+    walker.advance(Vec3::ZERO, 0.0, SCALE, 900.0, 1.0 / 60.0, false);
+    assert!(walker.settle.as_ref().is_some_and(Settle::done));
+    // The pace is the walk's at once, and the stride starts half a duty in.
+    walker.advance(
+        Vec3::new(0.2, 0.0, 0.0),
+        0.0,
+        SCALE,
+        900.0,
+        1.0 / 60.0,
+        false,
+    );
+    assert!(walker.settle.is_none());
+    let pace = 20.0 / 900.0 * 60.0;
+    assert!((walker.pace - pace).abs() < 1e-3);
+    let start = stride_shape(pace).0 / 2.0;
+    let gone = 20.0 / stride_length(900.0, pace);
+    assert!((walker.phase - start - gone).abs() < 1e-3);
+}
+
+#[test]
+fn stopping_settles_the_legs_without_moving_the_stride() {
+    let mut walker = Walker::new(0.0);
+    let x = walk(&mut walker, 0.0, 20.0, 60, 1.0 / 60.0);
+    walker.legs = vec![(-0.3, 0.0), (0.2, 0.5)];
+    let phase = walker.phase;
+    walk(&mut walker, x, 0.0, 4, 1.0 / 60.0);
+    assert!(
+        walker.settle.is_none(),
+        "a frame or two still doesn't stop it"
+    );
+    walk(&mut walker, x, 0.0, 60, 1.0 / 60.0);
+    assert_eq!(walker.phase, phase);
+    let settle = walker.settle.as_ref().expect("settling");
+    assert!(settle.done());
+    assert!(settle.leg(0).0.abs() < 0.01 && settle.leg(1).0.abs() < 0.01);
+}
+
+#[test]
+fn the_crouch_eases_in_and_out() {
+    let mut walker = Walker::new(0.0);
+    walker.sneak_towards(true, 0.15);
+    assert!((walker.sneak - 0.5).abs() < 1e-3);
+    walker.sneak_towards(true, 1.0);
+    assert_eq!(walker.sneak, 1.0);
+    walker.sneak_towards(false, 1.0);
+    assert_eq!(walker.sneak, 0.0);
+}

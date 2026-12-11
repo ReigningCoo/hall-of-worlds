@@ -9,7 +9,7 @@ use shared::spot::Spot;
 
 use super::Travel;
 use super::doors::{AskDoor, wait_at_door};
-use super::stride::{Stride, Walker, to_vector, unit_distance};
+use super::stride::{Stride, Walker, longest_move, to_vector, unit_distance};
 
 /// How far jumps are tried, in units, nearest the usual two cells first.
 const JUMP_LENGTHS: [f64; 5] = [480.0, 400.0, 560.0, 320.0, 640.0];
@@ -40,7 +40,8 @@ pub(super) fn jump_ahead(walker: &Walker, at: Spot, way: DVec2) -> Option<Spot> 
         .find(|&to| (walker.passage(at, to)).is_some_and(|passage| passage.jumped.is_some()))
 }
 
-/// Goes `distance` units (on flat ground; `pace` says how much longer walking
+/// Goes `distance` units (on flat ground, walked at `per_second` units a
+/// second there; `pace` says how much longer walking
 /// on takes, from the stretch's start, where the player is and the way it
 /// goes: `LevelCosts::pace`) along a journey's route, adding
 /// each straight move to `moves`. Waits at a closed door in the way (asked
@@ -51,7 +52,7 @@ pub(super) fn jump_ahead(walker: &Walker, at: Spot, way: DVec2) -> Option<Spot> 
 pub(super) fn follow_route(
     travel: &mut Travel,
     walker: &Walker,
-    mut distance: f64,
+    (mut distance, per_second): (f64, f64),
     pace: impl Fn(Spot, Spot, DVec2) -> f64,
     moves: &mut Vec<(Spot, Spot)>,
     asks: &mut MessageWriter<AskDoor>,
@@ -81,9 +82,10 @@ pub(super) fn follow_route(
         }
         let way = to_vector(at, next) / unit_distance(at, next);
         let slow = pace(travel.stride.start, at, way).max(0.1);
+        let longest = longest_move(per_second, slow);
         let walked = travel
             .stride
-            .walk(walker, way, distance / slow, Some(next), moves);
+            .walk(walker, way, (distance / slow, longest), Some(next), moves);
         distance -= walked.distance * slow;
         if walked.distance >= 1.0 {
             travel.rerouted = false;

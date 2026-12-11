@@ -16,7 +16,7 @@ pub(super) fn take_sneaking(
 ) {
     for FromServer(message) in from_server.read() {
         match message {
-            ServerMessage::Sneaking(on) => sneaking.set_if_neq(Sneaking(*on)),
+            ServerMessage::Sneaking(None, on) => sneaking.set_if_neq(Sneaking(*on)),
             ServerMessage::Searching(on) => searching.set_if_neq(Searching(*on)),
             ServerMessage::Welcome { .. } => {
                 searching.set_if_neq(Searching(false));

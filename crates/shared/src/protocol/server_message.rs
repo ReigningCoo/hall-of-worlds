@@ -254,8 +254,8 @@ pub enum ServerMessage {
     LoginFailed(String),
     /// Whether the account logged in to has Discord linked, or can link it (`ClientMessage::LinkDiscord`).
     DiscordLink(super::DiscordLink),
-    /// Whether the player is sneaking now (`Ability::Sneak`, a toggle): after a change, `false` on joining.
-    Sneaking(bool),
+    /// Whether someone is sneaking now (`Ability::Sneak`, a toggle): the player (`None`; `false` on joining) or another player seen (`EntityLook::sneaking`), after a change.
+    Sneaking(Option<Id>, bool),
     /// Whether a mob on the level is Alert to or Aware of the player (`shared::alertness`), on a change.
     MobAlert(bool),
     /// A door asked to open (`DoorAsk::Open`) stays shut, `locked` if locked without its key.

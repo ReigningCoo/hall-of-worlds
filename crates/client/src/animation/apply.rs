@@ -1,8 +1,9 @@
 //! Every model's pose each frame, written into its joints (`view3d::ModelJoint`)
 //! after `view3d` has placed and turned the tokens (`View3dSystems::Place`).
 //!
-//! Layers, in order: the base (standing, eased into walking by `Walker::moving`),
-//! idle motion on top of it, sitting when still on a seat (`Sitting`), then an
+//! Layers, in order: the base (walking, its legs never eased so planted feet keep
+//! to the ground, settling when stopped), sneaking's crouch (the player's
+//! `common::Sneaking`, others' `common::Sneaks`), idle motion on top of it, sitting when still on a seat (`Sitting`), then an
 //! action (`action`, from the owner's `common::Acting`) taking the arms and
 //! trunk while the legs keep walking, what the server says they are busy at
 //! (`Doing`), and a flinch when harmed.
@@ -15,11 +16,13 @@ use super::Frozen;
 use super::action::{
     Doing, Flinching, Sitting, SpellCast, act, casting, doing, flinch_pose, on_seat, seated,
 };
-use super::gait::{Body, walk};
+use super::gait::{Body, sneak, walk};
 use super::idle::idle;
-use super::pose::Pose;
 use super::stride::Walker;
-use crate::common::{Acting, CurrentDungeon, GameView, Lying, MapPosition, Other, Preferences};
+use crate::common::{
+    Acting, CurrentDungeon, GameView, Lying, MapPosition, Other, Preferences, Sneaking, Sneaks,
+};
+use crate::player::Player;
 use crate::view3d::{MODEL_SCALE, ModelAnchor, ModelJoint, TokenView};
 use shared::ability::Ability;
 
@@ -63,6 +66,13 @@ type Anchors<'w, 's> = Query<
 /// The level seats are looked for on, while inside a site.
 type Seats<'w> = (Res<'w, CurrentDungeon>, Res<'w, State<GameView>>);
 
+/// Who sneaks: the player while `Sneaking`, others with `Sneaks`.
+type Sneakers<'w, 's> = (
+    Res<'w, Sneaking>,
+    Query<'w, 's, (), With<Player>>,
+    Query<'w, 's, (), With<Sneaks>>,
+);
+
 /// Leg lengths a second a frozen walker paces at when none is asked for.
 pub(super) const FROZEN_PACE: f32 = 1.5;
 
@@ -73,6 +83,7 @@ pub(super) fn animate(
     preferences: Res<Preferences>,
     frozen: Res<Frozen>,
     (dungeon, view_state): Seats,
+    (sneaking, players, sneakers): Sneakers,
     views: Query<(&TokenView, &Transform), Without<ModelAnchor>>,
     lying: Query<(), With<Lying>>,
     owners: Owners,
@@ -118,7 +129,18 @@ pub(super) fn animate(
                 still,
             ),
         }
-        let mut pose = Pose::rest(count).mixed(&walk(&body, count, &walker), walker.moving);
+        let sneaks = match players.contains(view.owner) {
+            true => sneaking.0,
+            false => sneakers.contains(view.owner),
+        };
+        match frozen.sneak {
+            Some(held) => walker.sneak = f32::from(u8::from(held)),
+            None => walker.sneak_towards(sneaks, seconds),
+        }
+        let mut legs = std::mem::take(&mut walker.legs);
+        let mut pose = walk(&body, count, &walker, &mut legs);
+        walker.legs = legs;
+        sneak(&mut pose, &body, rig, walker.sneak);
         if !still && frozen.phase.is_none() {
             let weight = 1.0 - 0.8 * walker.moving;
             pose = pose.and(&idle(&body, count, now, walker.seed, weight));
