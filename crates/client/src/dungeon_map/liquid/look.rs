@@ -12,7 +12,7 @@ use super::super::mesh::Surface;
 pub enum LiquidKind {
     /// Rippling noise moving with the flow, lit by the key light, with glints.
     Water,
-    /// Plates of crust with glowing seams, crawling with the flow.
+    /// Islands of crust on molten lava, crawling with the flow.
     Lava,
     /// Thick and dull, with wet glossy patches and the odd slow bubble.
     Mud,
@@ -47,7 +47,7 @@ pub struct LiquidLook {
     pub sheen: f32,
     /// How much of its colour shines whatever the light (0: lit as all else).
     pub glow: f32,
-    /// Its own detail, how much of it: lava's crust, the specks floating in
+    /// Its own detail, how much of it: lava's share of crust, the specks floating in
     /// water (none in clear water), mud's wet glossy patches.
     pub detail: f32,
 }
@@ -93,18 +93,19 @@ pub const MUD: LiquidLook = LiquidLook {
     detail: 0.45,
 };
 
-/// Lava: dark crust over glowing yellow-orange seams, crawling at a
-/// thirty-second of water's speed (owner, 2026-12-09).
+/// Lava: small islands of dark crust, about 40% of it, on bright molten
+/// orange to yellow, crawling at a thirty-second of water's speed (owner,
+/// 2026-12-09; islands rather than seams, 2026-12-11).
 pub const LAVA: LiquidLook = LiquidLook {
     kind: LiquidKind::Lava,
     colour: [1.0, 0.62, 0.12],
     deep: [0.16, 0.07, 0.05],
     opacity: 1.0,
     flow: 1.0 / 32.0,
-    scale: 1.7,
+    scale: 2.6,
     sheen: 0.0,
     glow: 1.0,
-    detail: 0.78,
+    detail: 0.4,
 };
 
 /// The look a surface is drawn with, if it is a liquid's.
