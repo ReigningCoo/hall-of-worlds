@@ -215,6 +215,16 @@ impl SightMask {
         self.params.liquid = look.uniforms();
     }
 
+    /// A liquid's detail (`LiquidLook::detail`): lava's crust share.
+    pub fn detail(&self) -> f32 {
+        self.params.liquid[2].w
+    }
+
+    /// Changes a liquid's detail alone: lava's crust by the weather.
+    pub fn set_detail(&mut self, detail: f32) {
+        self.params.liquid[2].w = detail;
+    }
+
     /// Draws the surface as heat haze bending what is behind it by up to
     /// `bend` world units (its base material must be transmissive).
     pub fn set_haze(&mut self, bend: f32) {

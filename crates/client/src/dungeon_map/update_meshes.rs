@@ -4,7 +4,6 @@ use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use shared::dungeon::Sight;
 use shared::facing::{Field, Heading};
-use shared::poi::PoiKind;
 use shared::protocol::LevelKind;
 
 use super::daylight::{OutsideLight, Spill, TownLights};
@@ -192,15 +191,7 @@ pub(super) fn update_meshes(
     }
     // The light from outside, with what spills in kept unless it has changed.
     let is_town = dungeon.is_town();
-    // All in the open apart from their buildings, so their water is too.
-    let open_air = dungeon.info.as_ref().is_some_and(|i| {
-        matches!(
-            i.kind.poi(),
-            Some(
-                PoiKind::Farm | PoiKind::HerbalistHut | PoiKind::StiltHut | PoiKind::GreenStiltHut
-            )
-        )
-    });
+    let open_air = super::daylight::open_air(&dungeon);
     if !is_town && (dungeon.is_changed() || outside.is_changed()) {
         *spill = Spill::work_out(level, &dungeon.stairs, outside.travel, open_air);
     }

@@ -1,8 +1,10 @@
 //! How much outside light spills to each cell, and the light from outside on every cell.
 
+use crate::common::CurrentDungeon;
 use crate::dungeon_map::liquid::LooksLiquid;
 use bevy::prelude::*;
 use shared::dungeon::{Cell, Level, line_is_clear};
+use shared::poi::PoiKind;
 use shared::protocol::SeenStairs;
 use shared::site::BuildingLook;
 use std::collections::BTreeSet;
@@ -23,6 +25,19 @@ pub(in crate::dungeon_map) struct Spill {
     width: i64,
     height: i64,
     amount: Vec<f32>,
+}
+
+/// Whether the level is all in the open apart from its buildings (farms,
+/// herbalists' and stilt huts), so its water and lava are too.
+pub(in crate::dungeon_map) fn open_air(dungeon: &CurrentDungeon) -> bool {
+    dungeon.info.as_ref().is_some_and(|info| {
+        matches!(
+            info.kind.poi(),
+            Some(
+                PoiKind::Farm | PoiKind::HerbalistHut | PoiKind::StiltHut | PoiKind::GreenStiltHut
+            )
+        )
+    })
 }
 
 /// Whether a cell has the sky over it. `open_air` says water and lava do too,

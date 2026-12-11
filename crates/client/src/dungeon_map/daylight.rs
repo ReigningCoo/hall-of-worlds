@@ -10,7 +10,7 @@ mod spill;
 mod town_lights;
 
 pub(super) use outside::{OutsideLight, tint_outside, token_ambient, update_outside};
-pub(super) use spill::{Spill, light_from_outside};
+pub(super) use spill::{Spill, light_from_outside, open_air};
 #[cfg(test)]
 use town_lights::lights_delay;
 pub(super) use town_lights::{TownLights, update_town_lights};
