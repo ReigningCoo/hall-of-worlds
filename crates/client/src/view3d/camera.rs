@@ -23,8 +23,9 @@ const MIN_PITCH_DEGREES: f32 = 10.0;
 pub(super) const MAX_PITCH_DEGREES: f32 = 85.0;
 
 /// Closest zoom, as a fraction of the starting distance (owner's choice). The
-/// starting view is also the furthest out.
-const MIN_ZOOM: f32 = 0.6;
+/// starting view is also the furthest out. 0.3 gives twice the range 0.6 did
+/// (owner, 2026-12-11).
+const MIN_ZOOM: f32 = 0.3;
 
 /// Distance multiplier per wheel notch (scrolling towards the screen zooms
 /// in).
