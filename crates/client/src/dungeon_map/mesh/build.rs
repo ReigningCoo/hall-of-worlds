@@ -109,6 +109,12 @@ pub fn build_posed(
     let (min_x, min_y, width, height) = level.bounds();
     // The first viewer is the player.
     let player = views.first().map(|view| view.cell).filter(|_| cut_near);
+    // The way from the player to the camera along the ground (x, z run east
+    // and south, as cells do), which walls must be near to be cut down.
+    let toward_camera = player.map_or(Vec2::ZERO, |(x, y)| {
+        let from = scene.centre(x, y);
+        Vec2::new(camera.x - from.x, camera.z - from.z)
+    });
 
     for y in min_y..min_y + height {
         for x in min_x..min_x + width {
@@ -125,7 +131,7 @@ pub fn build_posed(
             if level.is_wall(x, y) || level.is_opening(x, y) {
                 // Measured from its ground, on sloping land.
                 let camera = scene.camera - Vec3::Y * scene.ground(x, y);
-                let cut = player.and_then(|player| cut_height(player, (x, y)));
+                let cut = player.and_then(|player| cut_height(player, (x, y), toward_camera));
                 settle_in_the_way(&mut layers, &marks, through, camera, cut);
             }
             marks.drape(&mut layers, |at| scene.surface(at));

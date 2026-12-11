@@ -42,7 +42,7 @@
 //! - `HOW_DEBUG_VIEW=yaw[,pitch[,zoom]]`: start with the map view turned by `yaw`
 //!   degrees (positive moves the camera towards the east; 90 looks west, 180
 //!   looks south), tilted to `pitch` degrees above the horizon and zoomed in
-//!   (the camera distance is divided by `zoom`; 1.6667 is the wheel's
+//!   (the camera distance is divided by `zoom`; 3.3333 is the wheel's
 //!   closest).
 //! - `HOW_DEBUG_MAP=dx,dy`: two seconds after starting, open the full map, moved
 //!   this many grid points from the player (`0,0` to centre it on them).
