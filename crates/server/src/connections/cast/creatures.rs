@@ -1,6 +1,7 @@
 //! Everyone a spell's step might hit, on the caster's level: the caster,
-//! other players there (friends, until parties exist), and the mobs (enemies
-//! when unfriendly to the caster, otherwise neutral).
+//! other players there (friends when in the caster's group, otherwise
+//! neutral), and the mobs (enemies when unfriendly to the caster, otherwise
+//! neutral).
 
 use shared::id::Id;
 use shared::spell::{Creature, Side, resistance, will};
@@ -63,11 +64,13 @@ pub(super) fn present(
         let Some(body) = other.body(world).filter(|_| index != caster && here(other)) else {
             continue;
         };
+        let side = if me.in_group_with(other.entity_id()) {
+            Side::Friend
+        } else {
+            Side::Neutral
+        };
         present.ids.push(other.entity_id());
-        present.creatures.push(Creature {
-            body,
-            side: Side::Friend,
-        });
+        present.creatures.push(Creature { body, side });
         present.players.push(Some(index));
         present.resistances.push(other.resistance());
         present.wills.push(other.will());
@@ -131,3 +134,6 @@ impl Client {
         self.resistance()
     }
 }
+
+#[cfg(test)]
+mod tests;

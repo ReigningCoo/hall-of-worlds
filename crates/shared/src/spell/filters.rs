@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 pub struct Filters {
     /// Self: the caster.
     pub caster: bool,
-    /// Friends: other players until parties exist.
+    /// Friends: other players in the caster's group.
     pub friend: bool,
     /// Anything hostile to the caster.
     pub enemy: bool,

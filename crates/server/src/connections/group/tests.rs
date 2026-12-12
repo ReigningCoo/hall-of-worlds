@@ -298,3 +298,17 @@ fn group_lines_reach_only_the_group() {
     assert_eq!(mara.len(), 1);
     assert!(odo.is_empty());
 }
+
+#[test]
+fn members_are_noted_as_each_others_mates() {
+    let mut room = Room::new(6);
+    room.join(0, 1);
+    let (a, b, c) = (room.id(0), room.id(1), room.id(2));
+    assert!(room.clients[0].in_group_with(b));
+    assert!(room.clients[1].in_group_with(a));
+    assert!(!room.clients[0].in_group_with(c));
+    assert!(!room.clients[2].in_group_with(a));
+    room.ask(1, GroupAsk::Leave);
+    assert!(!room.clients[0].in_group_with(b));
+    assert!(!room.clients[1].in_group_with(a));
+}
