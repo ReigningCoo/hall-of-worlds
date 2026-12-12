@@ -53,7 +53,7 @@ Each unlocks in this order (see Unlocks). Its tier is also its cost (see Mana co
 - **Friend + Surround → Heal:** heals only the friends round you.
 - **A missile or beam with a filter** passes through what doesn't match: Enemy + Missile flies past a friend in the way.
 - **A spell whose first step has no valid hit fizzles:** nothing happens, no Mana is paid, only the wind-up's time is lost. Enemy + Point ×2 with no enemy in sight fizzles.
-- **Friends** are to be party members, hirelings and pets. Until parties exist, a friend is another player. **Enemies** are anything hostile to the caster. Neutral creatures (timid animals) are neither, so only unfiltered spells reach them.
+- **Friends** are to be group members (built: groups plan PR 4), hirelings and pets; other players outside the caster's group are neutral. **Enemies** are anything hostile to the caster. Neutral creatures (timid animals, players outside the group) are neither, so only unfiltered spells reach them.
 - Filters never add the +1 for an extra part (Mana cost).
 
 ## Effects

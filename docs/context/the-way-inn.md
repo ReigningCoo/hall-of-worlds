@@ -23,7 +23,7 @@ Owner's request and decisions (2026-11-22). The Way Inn is the starting place fo
 14. Upstairs: corridors 2 wide in an H, the stairs arriving in the middle of the crossbar, rooms on every side; small near the stairs, larger further out, the corners largest: tiers bought later (with more chests and perks).
 
 ### Instances and rules
-15. Instances of at most 30 players: the fullest with room, else a new one; you see only your own. Friends and parties joining one later.
+15. Instances of at most 30 players: a group mate's with room (built: groups plan PR 4), else the fullest with room, else a new one; you see only your own.
 16. No fighting anywhere in the inn (attacks, kicks, harmful abilities refused both ways; Heal allowed).
 17. Private rooms: one door per tier; every player going through it gets their own copy at the same time (looking out shows the shared instance; looking in from the corridor, your own room). Other tiers' doors locked. A room's storage (chest, wardrobe) is saved with the character, the same on every world.
 18. The kitchen, brewery and bar can be used by players (drinks free until there is trade). Its folk (patrons, staff, cleaners, the innkeeper): the inn folk plan, `docs/context/inn-folk.md`.
@@ -61,7 +61,7 @@ All built.
 ## Settled in PR 3 (Claude's choices)
 
 - One inn for every world: its instances (`SiteId::InnInstance`) are kept by the server's home world, and while someone is in one the server counts them as in the home world, keeping the world they came from (`InnState::from`) for saving them, sending them back and its clock. So everyone in an instance shares its doors and floor whatever world they came from, with the code every site uses. Going in and out waits until the player's messages for the tick are read, as it needs every world and everyone else in the inn.
-- An instance takes the fullest with room (30), else a new one numbered the lowest free; instances are never saved and close once empty, taking what was left in them. Coming back to a save in the inn (or PR 2's per-world one) goes into an instance as it is then, on the same floor and spot.
+- An instance takes one a group mate is in with room (the fullest of those; groups plan PR 4), else the fullest with room (30), else a new one numbered the lowest free; instances are never saved and close once empty, taking what was left in them. Coming back to a save in the inn (or PR 2's per-world one) goes into an instance as it is then, on the same floor and spot.
 - What a player remembers of the layout goes with them from instance to instance; its doors and bags don't.
 - No fighting: Attack, Kick and Trample (`Ability::harms`) are refused by the server and greyed on the client in the inn; kicking doors is Kick, so the treasury's is safe too. Heal and everything else work.
 - Things lying in a public room (all but private rooms and bedrooms) are destroyed 120 real seconds after the server first sees them there, each on its own clock; a bag left empty goes. Private rooms keep theirs until PR 4 makes them each player's own.

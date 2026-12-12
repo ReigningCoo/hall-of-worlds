@@ -49,21 +49,34 @@ pub(super) fn instance_of(client: &Client) -> Option<u32> {
 }
 
 /// The instance client `i` goes into: the one they are in already, else
-/// `choose`'s from how many everyone else's has; and whether it is new.
+/// one a group mate is in with room (the fullest of those), else `choose`'s
+/// from how many everyone else's has; and whether it is new.
 fn instance_for(clients: &[Client], i: usize) -> (u32, bool) {
     if let Some(number) = instance_of(&clients[i]) {
         return (number, false);
     }
     let mut counts: BTreeMap<u32, usize> = BTreeMap::new();
+    let mut with_mates: BTreeSet<u32> = BTreeSet::new();
     for (j, other) in clients.iter().enumerate() {
         if j != i
             && !other.is_gone()
             && let Some(number) = instance_of(other)
         {
             *counts.entry(number).or_default() += 1;
+            if clients[i].in_group_with(other.entity_id()) {
+                with_mates.insert(number);
+            }
         }
     }
-    let number = choose(&counts);
+    let mates: BTreeMap<u32, usize> = (counts.iter())
+        .filter(|&(number, &count)| with_mates.contains(number) && count < MOST_IN_ONE)
+        .map(|(&number, &count)| (number, count))
+        .collect();
+    let number = if mates.is_empty() {
+        choose(&counts)
+    } else {
+        choose(&mates)
+    };
     (number, !counts.contains_key(&number))
 }
 
