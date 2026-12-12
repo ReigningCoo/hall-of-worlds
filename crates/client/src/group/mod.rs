@@ -1,15 +1,19 @@
 //! Groups (the owner's name for parties; groups plan PR 2 of 6): the player's
 //! group as the server tells it (`common::OwnGroup`), the invite requester,
-//! and the Group panel (G, the Group button, or chat's `/group`). The rules
+//! the Group panel (G, the Group button, or chat's `/group`), and the other
+//! members down the left (PR 3: picture, bars, effects). The rules
 //! are `shared::group`'s; the `/group` commands are chat's. See
 //! `docs/context/client/group.md`.
 
 use bevy::prelude::*;
 
 mod asked;
+mod bars;
 mod button;
+mod entries;
 mod input;
 mod markup;
+mod members;
 mod open;
 mod read;
 mod show;
@@ -28,8 +32,26 @@ impl Plugin for GroupPlugin {
             .init_resource::<state::GroupPanel>()
             .init_resource::<state::Asked>()
             .add_message::<OpenGroupPanel>()
-            .add_systems(Startup, (button::spawn_button, asked::spawn_asked))
+            .add_systems(
+                Startup,
+                (
+                    button::spawn_button,
+                    asked::spawn_asked,
+                    members::spawn_members,
+                ),
+            )
             .add_systems(Update, (button::bind_button, button::show_button))
+            .add_systems(
+                Update,
+                (
+                    members::bind_members,
+                    entries::draw_entries,
+                    bars::fill_bars,
+                    bars::target_member,
+                )
+                    .chain()
+                    .after(read::read_server),
+            )
             .add_systems(
                 Update,
                 (

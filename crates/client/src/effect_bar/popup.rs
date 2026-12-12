@@ -1,13 +1,13 @@
 //! An effect's popup: resting the pointer (or a finger) on its icon opens a
 //! `hover` popup (`dom`), as items' do, with its name, a line per bonus, what
 //! ends it early and how long it has left, counting down. It goes with the
-//! effect, or as hover popups do.
+//! effect's icon (drawn again, or its effect over), or as hover popups do.
+//! Any effect icon opens one, wherever it is drawn (`icon.rs`).
 
 use bevy::prelude::*;
-use shared::bonus::{Effect, Source};
+use shared::bonus::Effect;
 
-use super::bar::EffectIcon;
-use super::looks::listed;
+use super::icon::EffectIcon;
 use super::words::{bonus_lines, ends_early, ends_in, name};
 use crate::character::CharacterSheet;
 use crate::common::ServerTick;
@@ -39,12 +39,12 @@ pub(super) static EFFECT_POPUP: Template = html!(
 "#
 );
 
-/// The popup open (about which effect, its document, what it says of the
+/// The popup open (about which icon, its document, what it says of the
 /// time left), and the icon the pointer is resting on and since when.
 #[derive(Resource, Default)]
 pub(super) struct EffectPopup {
-    open: Option<(Source, Entity, String)>,
-    resting: Option<(Source, f32)>,
+    open: Option<(Entity, Entity, String)>,
+    resting: Option<(Entity, f32)>,
 }
 
 impl EffectPopup {
@@ -74,38 +74,30 @@ pub(super) fn forget_closed(
 pub(super) fn follow_pointer(
     hit: Res<Hit>,
     icons: Query<&EffectIcon>,
+    sheet: Res<CharacterSheet>,
     held: Res<HeldObject>,
     real: Res<Time<Real>>,
     locks: Query<(&Popup, &UiId)>,
     (mut popup, mut kept): (ResMut<EffectPopup>, ResMut<KeptOpen>),
-    (sheet, clock, time, wording): (
-        Res<CharacterSheet>,
-        Res<ServerTick>,
-        Res<Time>,
-        Res<Wording>,
-    ),
+    (clock, time, wording): (Res<ServerTick>, Res<Time>, Res<Wording>),
     mut dom: Dom,
     mut commands: Commands,
 ) {
-    let pointed = hit.first(|entity| icons.get(entity).ok().map(|icon| icon.0));
-    let Some(source) = pointed.filter(|_| held.thing().is_none()) else {
+    let pointed = hit.first(|entity| icons.contains(entity).then_some(entity));
+    let Some(icon) = pointed.filter(|_| held.thing().is_none()) else {
         popup.resting = None;
         return;
     };
-    if popup
-        .open
-        .as_ref()
-        .is_some_and(|(open, ..)| *open == source)
-    {
+    if popup.open.as_ref().is_some_and(|(open, ..)| *open == icon) {
         kept.0.push(BOX);
         popup.resting = None;
         return;
     }
     let now = real.elapsed_secs();
     let since = match popup.resting {
-        Some((was, since)) if was == source => since,
+        Some((was, since)) if was == icon => since,
         _ => {
-            popup.resting = Some((source, now));
+            popup.resting = Some((icon, now));
             now
         }
     };
@@ -118,10 +110,10 @@ pub(super) fn follow_pointer(
         return;
     }
     popup.close(&mut commands);
-    let effects = listed(&sheet.0);
-    let Some(effect) = effects.iter().find(|e| e.source == source) else {
+    let Ok(EffectIcon(effect)) = icons.get(icon) else {
         return;
     };
+    let source = effect.source;
     let document = commands.spawn(document(&EFFECT_POPUP)).id();
     let at = (hit.at.unwrap_or_default() + OFFSET).round();
     dom.set("effect_popup/box", "left", &at.x.to_string());
@@ -137,7 +129,7 @@ pub(super) fn follow_pointer(
     let left = left_words(effect, &clock, &time, &wording);
     dom.set_text("effect_popup/left", left.clone());
     kept.0.push(BOX);
-    popup.open = Some((source, document, left));
+    popup.open = Some((icon, document, left));
 }
 
 /// "Ends in N s" ("Starts in N s" before it starts) now, or nothing before the server has said the tick.
@@ -148,24 +140,19 @@ fn left_words(effect: &Effect, clock: &ServerTick, time: &Time, wording: &Wordin
 }
 
 /// Counts the time left down while it is open, and closes it once its effect
-/// has gone (ended, or ended by the server).
+/// has gone (ended, or its icon drawn again or taken away).
 pub(super) fn count_down(
     mut popup: ResMut<EffectPopup>,
-    (sheet, clock, time, wording): (
-        Res<CharacterSheet>,
-        Res<ServerTick>,
-        Res<Time>,
-        Res<Wording>,
-    ),
+    icons: Query<&EffectIcon>,
+    (clock, time, wording): (Res<ServerTick>, Res<Time>, Res<Wording>),
     mut dom: Dom,
     mut commands: Commands,
 ) {
-    let Some((source, _, said)) = &popup.open else {
+    let Some((icon, _, said)) = &popup.open else {
         return;
     };
     let now = clock.now(time.elapsed_secs_f64());
-    let effects = listed(&sheet.0);
-    let effect = effects.iter().find(|e| e.source == *source);
+    let effect = icons.get(*icon).ok().map(|icon| &icon.0);
     let lasting =
         effect.filter(|e| now.is_some_and(|now| e.end.is_some_and(|end| now < end as f64)));
     let Some(effect) = lasting else {

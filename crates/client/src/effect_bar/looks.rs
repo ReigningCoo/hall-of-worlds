@@ -35,7 +35,7 @@ pub(super) fn listed(sheet: &Sheet) -> Vec<Effect> {
 
 /// The effects that show, in the order they are kept: those with an end not
 /// yet reached at tick `now`.
-pub(super) fn timed(effects: &[Effect], now: f64) -> impl Iterator<Item = &Effect> {
+pub fn timed(effects: &[Effect], now: f64) -> impl Iterator<Item = &Effect> {
     effects
         .iter()
         .filter(move |effect| effect.end.is_some_and(|end| now < end as f64))

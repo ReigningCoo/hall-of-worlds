@@ -2,14 +2,19 @@
 //! effect on the character that has an end (eating, poison, the debug menu's
 //! bonus), shaded more and more from the top as it runs out, with a `hover`
 //! popup saying what it does and when it ends. Effects for good (none yet)
-//! never show. See `docs/context/client/effect_bar.md`.
+//! never show. Its icons, shades and popups serve any list of effects
+//! (`spawn_effect_icon`: `group`'s members down the left). See `docs/context/client/effect_bar.md`.
 
 mod bar;
+mod icon;
 mod looks;
 mod popup;
 mod words;
 
 use bevy::prelude::*;
+
+pub use icon::spawn_effect_icon;
+pub use looks::timed;
 
 use crate::common::{ServerTick, take_clock};
 use crate::dom::{BuildDocuments, ClosePopups};
@@ -27,7 +32,7 @@ impl Plugin for EffectBarPlugin {
                     take_clock,
                     bar::bind_canvas,
                     bar::draw_icons,
-                    bar::show_shades,
+                    icon::show_shades,
                 )
                     .chain(),
             )

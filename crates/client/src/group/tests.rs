@@ -1,8 +1,11 @@
 use shared::group::{GroupAsk, GroupNews};
 use shared::id::Id;
 
+use super::bars::share;
+use super::entries::shown;
 use super::input::ask_of;
 use super::markup::{ASKED, BUTTON, PANEL};
+use super::members::MEMBERS;
 use super::read::apply;
 use super::show::invitable;
 use super::state::{Asked, GroupPanel, Row};
@@ -14,6 +17,7 @@ fn the_markup_is_good() {
     PANEL.assert_good();
     ASKED.assert_good();
     BUTTON.assert_good();
+    MEMBERS.assert_good();
 }
 
 #[test]
@@ -96,4 +100,32 @@ fn the_panels_controls_ask_by_the_row_pressed() {
     assert_eq!(ask_of(&mut panel, "remove", Some(1), &pressed), None);
     let leave = ask_of(&mut panel, "leave", None, &pressed);
     assert_eq!(leave, Some(GroupAsk::Leave));
+}
+
+#[test]
+fn entries_show_the_others_with_their_effects_still_lasting() {
+    let mut group = led_group();
+    let bob = Id::for_test(2);
+    let effects = vec![
+        shared::bonus::Effect::dev_bonus(5, 0, 100),
+        shared::bonus::Effect::dev_bonus(5, 0, 10),
+    ];
+    group.effects.insert(bob, effects);
+    let entries = shown(&group, Some(50.0));
+    assert_eq!(entries.len(), 1, "never the player themself");
+    assert_eq!(entries[0].0.id, bob);
+    assert_eq!(entries[0].1.len(), 1, "an effect over is not shown");
+    assert!(
+        shown(&group, None)[0].1.is_empty(),
+        "nothing before the tick is known"
+    );
+    group.members[1].online = false;
+    assert!(shown(&group, Some(50.0))[0].1.is_empty(), "none offline");
+}
+
+#[test]
+fn bars_fill_by_their_share_of_the_most() {
+    assert_eq!(share(5.0, 10), 0.5);
+    assert_eq!(share(12.0, 10), 1.0);
+    assert_eq!(share(3.0, 0), 0.0, "no Mana at all is an empty bar");
 }

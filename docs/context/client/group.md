@@ -1,6 +1,6 @@
 # client: group
 
-Groups (the owner's name for parties; groups plan PR 2 of 6, `docs/context/groups.md`): the player's group as the server tells it, kept in `common::OwnGroup`; the invite requester (Allow / Deny); the Group panel (G, the Group button, or chat's `/group`). Not the rules (`shared::group`, the server's `connections/group`), nor the `/group` commands and the Group chat tab (`client: chat`), nor members shown down the left (PR 3).
+Groups (the owner's name for parties; groups plan PRs 2 and 3 of 6, `docs/context/groups.md`): the player's group as the server tells it, kept in `common::OwnGroup`; the invite requester (Allow / Deny); the Group panel (G, the Group button, or chat's `/group`); the other members down the left (picture, Health and Mana bars, effects). Not the rules (`shared::group`, the server's `connections/group`), nor the `/group` commands and the Group chat tab (`client: chat`).
 
 ## Files
 
@@ -12,6 +12,9 @@ Groups (the owner's name for parties; groups plan PR 2 of 6, `docs/context/group
 - `group/show.rs`: `invitable` (other players in sight, `Other::player` with their `HoverName`, not in the group nor invited, alphabetical), `list_invitable` (while open), `show_panel` (the dropdown, Invite greyed when full, with nobody, or for a member not leading; "You are not in a group."; a row per member: crown for the leader, faint offline, Promote (greyed offline) and Remove for the leader on others; a row per invite with Cancel for the leader; "n / size"; Leave while in a group), `NOBODY`.
 - `group/input.rs`: `ask_of` (the dropdown's choice, Invite by the chosen name, Promote, Remove, Cancel by the row, Leave), `read_events`.
 - `group/button.rs`: the Group button (`hud/group`, left 168, after Chat; `delapouite/meeple-group`, tip "Group"), hidden while connecting.
+- `group/members.rs` (PR 3): `MEMBERS` (`group_members/list`, 64 down (under the status lines) and 8 in from the top left of `dom::top_strip()`, by margins in the form's flow so the pointer finds it, inside the safe area as every document placed by its edges (`phone`), holding the `entries` canvas), `spawn_members`, `bind_members` (`MembersCanvas`).
+- `group/entries.rs`: `shown` (the other members in the server's order, each with their effects showing by `effect_bar::timed`; none before the tick is known or while offline), `draw_entries` (drawn again whenever that changes: an entry per member on a dark box, `Pressable` with `MemberEntry(id)`: their picture (`ItemPicture` of `item_art::character_look_at` from their `EntityLook`, the square `Look::Character` tokens show, `PORTRAIT` 48 px, cached by look), their name, a Health bar over a Mana bar (`widgets::spawn_progress_bar` in the vitals circle's red and blue, `MemberBar`), and their effects as 18 px icons (`effect_bar::spawn_effect_icon`, shaded and with the effect bar's popup); offline: picture and name faint, no bars).
+- `group/bars.rs`: `share`, `fill_bars` (each bar from `OwnGroup::vitals` by `ToldVitals::now`, refilled locally, empty until told), `target_member` (a click or tap on an entry sets `common::Target` to them, seen or not).
 - `group/markup.rs`: `PANEL` (`group/panel`, a `panel moveable`: `who`, `invite`, `alone`, the `members` table from the `member` and `invited` templates, `count`, `leave`), `ASKED` (`group_asked/dialog`), `BUTTON`.
 
 ## Public API
@@ -20,9 +23,10 @@ Groups (the owner's name for parties; groups plan PR 2 of 6, `docs/context/group
 
 ## Depends on
 
-- `common`: `OwnGroup`, `OpenGroupPanel`, `ToldVitals`, `Action`, `Preferences`, `GameView`, `Session`, `Other`, `HoverName`.
+- `common`: `OwnGroup`, `OpenGroupPanel`, `ToldVitals`, `Action`, `Preferences`, `GameView`, `Session`, `Other`, `HoverName`, `ServerTick`, `Target`.
+- `effect_bar`: `spawn_effect_icon`, `timed`; `item_art`: `ItemPicture`, `character_look_at`.
 - `connection`: `FromServer`, `ToServer`.
-- `dom`: the markup, `Dom`, `UiEvent`, `UiValue`; `widgets`: `ButtonPressed`, `ButtonTooltip`, `UiId`.
+- `dom`: the markup, `Dom`, `UiEvent`, `UiValue`, `top_strip`; `widgets`: `ButtonPressed`, `ButtonTooltip`, `UiId`, `Pressable`, `Progress`, `spawn_progress_bar`.
 - `shared::group`, `shared::protocol`.
 
 ## Used by
