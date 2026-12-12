@@ -11,6 +11,7 @@ mod damage;
 mod defend;
 mod fighter;
 mod guard;
+mod harm_kind;
 mod held_shield;
 mod hidden;
 mod ideal;
@@ -53,6 +54,7 @@ pub use defend::{
 };
 pub use fighter::{FLAIL_RECOVERY, Fighter, PRACTICE_PER_BLOW, Swing};
 pub use guard::Guard;
+pub use harm_kind::HarmKind;
 pub use held_shield::HeldShield;
 pub use hidden::{HIDDEN_LEAST_PERCENT, REVEALED_KEPT, Revealed, hidden_strike};
 pub use ideal::{DamageRange, ideal_damage};

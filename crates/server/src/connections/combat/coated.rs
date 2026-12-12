@@ -34,6 +34,8 @@ pub(super) fn after_blow(
             kind: client.inventory.creature,
             member: None,
             struck: hit.struck,
+            critical: false,
+            how: shared::combat::HarmKind::Poison,
         };
         wound_mob(world, place, target, &coating, by, tick);
     }

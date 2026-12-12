@@ -272,7 +272,7 @@ pub(crate) fn poison_mobs(world: &mut ServerWorld, tick: u64) {
         }
     }
     for (place, index, mob, harm, by) in due {
-        harm_mob(world, (place, index), mob, harm, by, tick);
+        harm_mob(world, (place, index), mob, harm, by.poisoning(), tick);
     }
 }
 

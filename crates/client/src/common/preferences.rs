@@ -14,6 +14,9 @@ use shared::difficulty::{Difficulties, Difficulty};
 use shared::protocol::{CharacterId, OnlineSettings};
 use std::collections::BTreeMap;
 
+mod combat;
+pub use combat::CombatPrefs;
+
 use super::{AudioPrefs, Controls, GraphicsPrefs, SavedServer, WindowPrefs};
 
 /// The player's choices, loaded at start and saved whenever they change.
@@ -73,6 +76,8 @@ pub struct Preferences {
     pub open_skills: BTreeMap<String, BTreeMap<CharacterId, Vec<String>>>,
     /// Chat's panel and its lines' time (Settings, Gameplay).
     pub chat: ChatPrefs,
+    /// Fights' settings (Settings, Gameplay).
+    pub combat: CombatPrefs,
 }
 
 /// Chat as last left: closed by its close button or not, how its lines'

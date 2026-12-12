@@ -108,11 +108,7 @@ pub(super) fn land_kick(
         && client.link.send(&ServerMessage::AbilityLanded {
             who: None,
             target: Some(target),
-            landed: Landed::Hit {
-                harm: hit.harm,
-                left: hit.left,
-                struck: hit.struck,
-            },
+            landed: hit.landed(),
         })
 }
 

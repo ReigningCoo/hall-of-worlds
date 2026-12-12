@@ -5,6 +5,7 @@
 //! band who hear come over (`curious`).
 
 use shared::behaviour::Member;
+use shared::combat::HarmKind;
 use shared::creature::CreatureKind;
 use shared::id::Id;
 use shared::protocol::CharacterId;
@@ -34,6 +35,22 @@ pub(crate) struct MobHit {
     /// What the blow met, for wearing the striker's things (durability plan
     /// PR 3): set by `hit_mob`, flesh for anything else.
     pub met: shared::combat::Met,
+    /// Whether it was a critical, and what kind of harm (as `Harmer` said).
+    pub critical: bool,
+    pub how: HarmKind,
+}
+
+impl MobHit {
+    /// What the harmer is told of it (`AbilityLanded`).
+    pub(crate) fn landed(&self) -> shared::protocol::Landed {
+        shared::protocol::Landed::Hit {
+            harm: self.harm,
+            left: self.left,
+            struck: self.struck,
+            critical: self.critical,
+            kind: self.how,
+        }
+    }
 }
 
 /// Who harmed a mob, a player or another mob: who, where they stand, and what
@@ -47,6 +64,22 @@ pub(crate) struct Harmer {
     pub member: Option<Member>,
     /// Where its blow struck (`None` for spells), for those who see it.
     pub struck: Option<shared::combat::Struck>,
+    /// Whether the harm was a critical, and what kind it was, for those told.
+    pub critical: bool,
+    pub how: HarmKind,
+}
+
+impl Harmer {
+    /// The same harmer, for a poison of theirs working on its own: no blow,
+    /// no critical, and told to everyone who sees it, the harmer too.
+    pub(crate) fn poisoning(self) -> Self {
+        Self {
+            struck: None,
+            critical: false,
+            how: HarmKind::Poison,
+            ..self
+        }
+    }
 }
 
 /// A mob on `place` (whose own level is `here_index`) takes `harm` from a
@@ -76,11 +109,16 @@ pub(crate) fn harm_mob(
     if harm != Points::ZERO {
         // Hurt, a social one calls out: its band who hear come (`curious`).
         call_out(&mut population.noises, one, &behaviours);
+        // A harmer is told by `AbilityLanded`, unless a poison worked alone.
+        let told = matches!(by.how, HarmKind::Blow | HarmKind::Magic).then_some(by.id);
         world.harmed.push(Harm {
             id: mob,
+            harm,
             left,
-            told: by.id,
+            told: [told, None],
             struck: by.struck,
+            critical: by.critical,
+            how: by.how,
         });
     }
     // A player's entity id is their character's; a mob is remembered by its
@@ -128,5 +166,7 @@ pub(crate) fn harm_mob(
         struck: by.struck,
         natural: true,
         met: shared::combat::Met::FLESH,
+        critical: by.critical,
+        how: by.how,
     })
 }

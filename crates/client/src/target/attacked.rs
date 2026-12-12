@@ -50,10 +50,11 @@ pub(super) fn hostile(message: &ServerMessage, feelings: &mut HashMap<Id, Feelin
         ServerMessage::AbilityLanded {
             who,
             target,
-            landed: Landed::Hit { .. } | Landed::Blocked,
+            landed: landed @ (Landed::Hit { .. } | Landed::Blocked),
         } => match (who, target) {
-            // A blow on the player.
-            (Some(_), None) => true,
+            // A blow on the player; a spell only from an enemy (a friend's
+            // spell may catch them too).
+            (Some(id), None) => !is_spell(landed) || unfriendly(id, feelings),
             // The player's blow on an enemy.
             (None, Some(id)) => unfriendly(id, feelings),
             _ => false,
@@ -65,6 +66,17 @@ pub(super) fn hostile(message: &ServerMessage, feelings: &mut HashMap<Id, Feelin
         } => unfriendly(id, feelings),
         _ => false,
     }
+}
+
+/// Whether what landed was a spell's harm.
+fn is_spell(landed: &Landed) -> bool {
+    matches!(
+        landed,
+        Landed::Hit {
+            kind: shared::combat::HarmKind::Magic,
+            ..
+        }
+    )
 }
 
 #[cfg(test)]

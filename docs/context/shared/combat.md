@@ -28,6 +28,7 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 - `combat/shot.rs`: `Shot`, `ShotHit`, `Fighter::shot_harm` (ranged weapons plan PR 4).
 - `combat/placed_block.rs`: `placed_block_chance`, `placed_block` (shields plan PR 8): shields standing on the ground (`shield::PlacedShield`, with where each stands) stopping a shot at someone crouched behind one, by the best cover among those sheltering them, rolled once; `ShotHit::stopped(family)` (`shot.rs`) is what the server answers with. Blows aren't stopped. Tests in `placed_block_tests.rs`.
 - `combat/shot_block.rs`: `block_chance`, `Fighter::shot_block_chance`, `Fighter::blocks_shot`, `SEEN_PER_MILLE`, `SKILL_LEAST` (shields plan PR 4). Tests in `shot_block_tests.rs`; slung shields' (PR 6) in `slung_tests.rs`.
+- `combat/harm_kind.rs`: `HarmKind` (Blow, Magic, Poison, Bleed): what harmed a creature, told with `Landed::Hit` and `ServerMessage::Harmed` (combat feedback plan PR 1).
 - `combat/critical.rs`: `Critical` (`Unaware`, `Hidden`), `of_blow`, `of_hidden`, `harm`, `critical_harm`, `CRITICAL_TIMES` (mob behaviour plan PR 7).
 - `combat/hidden.rs`: `hidden_strike`, `HIDDEN_LEAST_PERCENT`, `Revealed`, `REVEALED_KEPT` (blunt weapons plan PR 9). Tests in `hidden_tests.rs`.
 - `combat/natural.rs`: `Natural` (fist, foot, claws, bite, horns, antlers, butt, tusks, hooves, beak, spurs, sting: `split`, `harm`), `Weapon::natural` (weapon damage and armour plan PR 6). Tests in `natural_tests.rs`.

@@ -123,6 +123,8 @@ fn a_pack_defends_its_own_against_another_mob() {
             band: Band(12345),
         }),
         struck: None,
+        critical: false,
+        how: shared::combat::HarmKind::Blow,
     };
     let tick = test.world.action_clock.ticks();
     harm_mob(

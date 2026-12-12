@@ -185,11 +185,14 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
 fn tell_harmed(client: &mut Client, harmed: &[Harm]) {
     let me = client.entity_id();
     for harm in harmed {
-        if harm.told != me && client.seen_entities.contains_key(&harm.id) {
+        if !harm.told.contains(&Some(me)) && client.seen_entities.contains_key(&harm.id) {
             client.link.send(&ServerMessage::Harmed {
                 id: harm.id,
+                harm: harm.harm,
                 left: harm.left,
                 struck: harm.struck,
+                critical: harm.critical,
+                kind: harm.how,
             });
         }
     }

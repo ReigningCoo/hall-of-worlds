@@ -27,7 +27,9 @@ pub use hosting::{CAN_HOST, Hosting, Lockdown};
 pub use other_floor_looks::OtherFloorLooks;
 #[cfg(not(target_arch = "wasm32"))]
 pub use preferences::client_file;
-pub use preferences::{ChatPrefs, CreateMobPrefs, DevAreaPrefs, InterfaceSize, Preferences};
+pub use preferences::{
+    ChatPrefs, CombatPrefs, CreateMobPrefs, DevAreaPrefs, InterfaceSize, Preferences,
+};
 pub use servers::{ChosenServer, HomeServer, SavedServer};
 
 use bevy::prelude::*;

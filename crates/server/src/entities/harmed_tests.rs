@@ -43,22 +43,31 @@ fn onlookers_are_told_who_was_harmed_unless_they_struck_or_took_the_blow() {
         Harm {
             id: mob,
             left: 700,
-            told: someone_else,
+            told: [Some(someone_else), None],
             struck: None,
+            harm: shared::vitals::Points::whole(1),
+            critical: false,
+            how: shared::combat::HarmKind::Blow,
         },
         // Struck by this player, who knows from `AbilityLanded`.
         Harm {
             id: mob,
             left: 600,
-            told: me,
+            told: [Some(me), None],
             struck: None,
+            harm: shared::vitals::Points::whole(1),
+            critical: false,
+            how: shared::combat::HarmKind::Blow,
         },
         // Out of sight.
         Harm {
             id: Id::for_test(2),
             left: 500,
-            told: someone_else,
+            told: [Some(someone_else), None],
             struck: None,
+            harm: shared::vitals::Points::whole(1),
+            critical: false,
+            how: shared::combat::HarmKind::Blow,
         },
     ];
     let answers = test.send(&[]);
@@ -66,4 +75,47 @@ fn onlookers_are_told_who_was_harmed_unless_they_struck_or_took_the_blow() {
     // Told once only.
     assert!(test.world.harmed.is_empty());
     assert!(harmed(&test.send(&[])).is_empty());
+}
+
+#[test]
+fn a_poison_working_is_told_to_its_poisoner_too_with_how_much() {
+    use shared::combat::HarmKind;
+    use shared::creature::CreatureKind;
+    use shared::vitals::Points;
+    let mut test = TestClient::new();
+    let mob = a_mob_in_sight(&mut test);
+    let place = *test.world.populations.0.keys().next().unwrap();
+    let by = super::Harmer {
+        id: test.client.entity_id(),
+        position: (0, 0),
+        kind: CreatureKind::Human,
+        member: None,
+        struck: None,
+        critical: true,
+        how: HarmKind::Magic,
+    };
+    let tick = test.world.action_clock.ticks();
+    let harm = Points::whole(1);
+    super::harm_mob(
+        &mut test.world,
+        (place, place.1),
+        mob,
+        harm,
+        by.poisoning(),
+        tick,
+    );
+    let told: Vec<_> = (test.send(&[]).iter())
+        .filter_map(|answer| match answer {
+            ServerMessage::Harmed {
+                id,
+                harm,
+                critical,
+                kind,
+                struck,
+                ..
+            } => Some((*id, *harm, *critical, *kind, *struck)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(told, vec![(mob, harm, false, HarmKind::Poison, None)]);
 }

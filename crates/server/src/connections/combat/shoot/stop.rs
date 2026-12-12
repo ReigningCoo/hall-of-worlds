@@ -91,11 +91,7 @@ pub(super) fn on_creature(
     shooter.send_sheet(tick);
     let landed = match blocked {
         true => Landed::Blocked,
-        false => Landed::Hit {
-            harm: hit.harm,
-            left: hit.left,
-            struck: hit.struck,
-        },
+        false => hit.landed(),
     };
     shooter.link.send(&ServerMessage::AbilityLanded {
         who: None,
@@ -147,6 +143,8 @@ fn poison(
         kind: shooter.inventory.creature,
         member: None,
         struck: hit.struck,
+        critical: false,
+        how: shared::combat::HarmKind::Poison,
     };
     wound_mob(world, (shot.place, shot.here), id, &coating, by, tick);
 }

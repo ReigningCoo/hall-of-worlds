@@ -118,6 +118,8 @@ fn a_kill_is_eaten_leaving_nothing_then_the_wolf_goes_home() {
         kind: CreatureKind::Wolf,
         member: Some(wolf.member()),
         struck: None,
+        critical: false,
+        how: shared::combat::HarmKind::Blow,
     };
     let tick = test.world.action_clock.ticks();
     let kills = test.world.kills.len();

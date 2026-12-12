@@ -65,6 +65,10 @@ static SETTINGS: Template = html!(
           <label for="chat_24h" width="240">24-Hour Clock</label>
           <input id="chat_24h" type="checkbox" switch/>
         </span>
+        <span id="damage_numbers_row" class="labelled" nowrap>
+          <label for="damage_numbers" width="240">Show Damage Numbers</label>
+          <input id="damage_numbers" type="checkbox" switch/>
+        </span>
       </form>
     </div>
     <div id="controls_page" fills hidden>

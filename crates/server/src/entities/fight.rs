@@ -265,6 +265,8 @@ pub(crate) fn hit_mob(
         kind: by.fighter.kind,
         member: None,
         struck: hit.struck,
+        critical: critical.is_some(),
+        how: shared::combat::HarmKind::Blow,
     };
     let mob_hit = harm_mob(world, (place, here_index), mob, harm, harmer, tick)?;
     Some(MobHit {
