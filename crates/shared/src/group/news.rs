@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use super::{GroupRefusal, Member};
 use crate::bonus::Effect;
 use crate::id::Id;
+use crate::spot::Spot;
 
 /// News of the player's group, or of an invite to one. Members' Health and
 /// Mana come as `ServerMessage::Vitals` with `who` set.
@@ -28,6 +29,12 @@ pub enum GroupNews {
     /// A member's lasting effects, as their own sheet has them (never what
     /// they haven't recognised yet), whenever they change and on joining.
     Effects { who: Id, effects: Vec<Effect> },
+    /// Where member `who` is, on the player's own level or world map, in
+    /// the map's measure (`protocol::moves`: world map points on the world
+    /// map, units on a level); `None` once they are no longer there (gone
+    /// elsewhere, offline, or out of the group). Sent as they move, a few
+    /// times a second at most; never in the Hall.
+    Where { who: Id, spot: Option<Spot> },
     /// The player is in no group now: they left, were removed or it ended.
     Ended,
     /// An ask was refused, or an invite the player sent was answered no or

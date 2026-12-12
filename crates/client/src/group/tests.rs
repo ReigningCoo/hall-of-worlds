@@ -41,6 +41,40 @@ fn members_news_replaces_the_group_and_ended_forgets_it() {
 }
 
 #[test]
+fn members_places_come_and_go_and_leave_with_them() {
+    let (mut group, mut asked) = (led_group(), Asked::default());
+    let mate = group.members[1].id;
+    let spot = shared::spot::Spot::new(480, 720);
+    apply(
+        &mut group,
+        &mut asked,
+        &GroupNews::Where {
+            who: mate,
+            spot: Some(spot),
+        },
+    );
+    assert_eq!(group.places.get(&mate), Some(&spot));
+    apply(
+        &mut group,
+        &mut asked,
+        &GroupNews::Where {
+            who: mate,
+            spot: None,
+        },
+    );
+    assert!(group.places.is_empty());
+    group.places.insert(Id::for_test(9), spot);
+    let news = GroupNews::Members {
+        leader: group.leader.unwrap(),
+        members: group.members.clone(),
+        invited: Vec::new(),
+        size: 6,
+    };
+    apply(&mut group, &mut asked, &news);
+    assert!(group.places.is_empty(), "someone not a member has no dot");
+}
+
+#[test]
 fn an_invite_waits_until_answered_or_taken_back() {
     let (mut group, mut asked) = (OwnGroup::default(), Asked::default());
     let by = Id::for_test(5);

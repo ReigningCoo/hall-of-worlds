@@ -1,7 +1,7 @@
 //! What the server tells of the player's group into `common::OwnGroup`: its
-//! members and invites, members' Health and Mana (`Vitals` with a `who`) and
-//! effects, an invite for the player (the requester) and its going, the group
-//! ending. Forgotten on logging out, losing the connection (the server tells
+//! members and invites, members' Health and Mana (`Vitals` with a `who`),
+//! effects and places on the map, an invite for the player (the requester)
+//! and its going, the group ending. Forgotten on logging out, losing the connection (the server tells
 //! it again on logging in) or playing another character.
 
 use bevy::prelude::*;
@@ -28,6 +28,7 @@ pub(super) fn apply(group: &mut OwnGroup, asked: &mut Asked, news: &GroupNews) {
             let ids: Vec<_> = members.iter().map(|member| member.id).collect();
             group.vitals.retain(|id, _| ids.contains(id));
             group.effects.retain(|id, _| ids.contains(id));
+            group.places.retain(|id, _| ids.contains(id));
         }
         GroupNews::Invited { by, name } => asked.0 = Some((*by, name.clone())),
         GroupNews::Uninvited { by } => {
@@ -37,6 +38,15 @@ pub(super) fn apply(group: &mut OwnGroup, asked: &mut Asked, news: &GroupNews) {
         }
         GroupNews::Effects { who, effects } => {
             group.effects.insert(*who, effects.clone());
+        }
+        GroupNews::Where {
+            who,
+            spot: Some(spot),
+        } => {
+            group.places.insert(*who, *spot);
+        }
+        GroupNews::Where { who, spot: None } => {
+            group.places.remove(who);
         }
         GroupNews::Ended => group.end(),
         // Said in chat (`chat`).

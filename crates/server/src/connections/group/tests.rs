@@ -11,6 +11,8 @@ use crate::connections::chat::{ChatItems, deliver_chat};
 use crate::connections::tests::answers;
 use crate::connections::{Client, Phase};
 
+mod whereabouts;
+
 const NAMES: [&str; 4] = ["Brin", "Mara Tull", "Odo", "Pell"];
 
 /// Four players, playing, and their ends; groups of at most `size`.

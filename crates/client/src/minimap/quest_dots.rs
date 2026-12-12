@@ -3,6 +3,7 @@
 //! player's with the same black edge, in the quest's colour; and where one is
 //! off the map, an arrowhead of that colour at its edge pointing to it (round
 //! the minimap's border, or the full map's box). Only on the player's floor.
+//! Group mates' dots are drawn the same way (`group_dots`).
 
 use super::canvas::{Canvas, polygon_distance};
 use super::frame::arrow_corners;
