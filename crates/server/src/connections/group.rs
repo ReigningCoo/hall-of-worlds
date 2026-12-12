@@ -4,11 +4,14 @@
 //! tells do); every group kept honest each tick (`keep.rs`: members logging in
 //! and out, the leader handed on, invites lapsing, the group ending); members
 //! told of each other (`tell.rs`) and each other's Health, Mana and effects
-//! (`share.rs`). Groups live in memory only (`Groups`), never saved.
+//! (`share.rs`); each client's group mates noted on it (`mates.rs`) for
+//! spells' Friend and The Way Inn. Groups live in memory only (`Groups`),
+//! never saved.
 
 mod ask;
 mod groups;
 mod keep;
+mod mates;
 mod share;
 mod tell;
 
@@ -19,13 +22,15 @@ pub(crate) use groups::Groups;
 /// The most asks a client may have waiting in a tick; more are dropped.
 const MOST_ASKED: usize = 16;
 
-/// A client's part in groups this tick: what it asked, and whether its
-/// Health and Mana were sent to it (`Client::send_vitals`), so its group
-/// is told too.
+/// A client's part in groups this tick: what it asked, whether its Health
+/// and Mana were sent to it (`Client::send_vitals`), so its group is told
+/// too, and who its group mates are.
 #[derive(Default)]
 pub(crate) struct GroupState {
     asked: Vec<GroupAsk>,
     vitals_sent: bool,
+    /// The other members of its group, online or not (`mates.rs`).
+    mates: Vec<shared::id::Id>,
 }
 
 impl super::Client {
@@ -67,6 +72,7 @@ fn run(
     }
     keep::keep_groups(clients, groups, size, now);
     share::share(clients, groups, tick);
+    mates::note_mates(clients, groups);
 }
 
 /// Whether a client is playing and staying.

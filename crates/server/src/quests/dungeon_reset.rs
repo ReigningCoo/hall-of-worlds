@@ -1,5 +1,6 @@
 //! Quests' own dungeons made afresh about an hour after the character came
-//! out (owner), the progress made inside them lost, and copies forgotten.
+//! out (owner), the progress made inside them lost, and copies forgotten;
+//! never while a group mate is still inside (`dungeon_share`).
 
 use bevy::prelude::*;
 use shared::quest::{QuestId, Target};
@@ -16,6 +17,7 @@ pub(crate) fn reset_due(client: &mut Client, world: &mut ServerWorld, now: i64) 
     let due: Vec<QuestId> = (client.character.quests.dungeons.iter())
         .filter(|(_, stay)| stay.left.is_some_and(|left| now - left >= RESET_AFTER))
         .map(|(&id, _)| id)
+        .filter(|&id| !copy_in_use(client, world, id))
         .collect();
     let mut sent = true;
     for id in due {
@@ -37,9 +39,16 @@ pub(super) fn reset_if_due(client: &mut Client, world: &mut ServerWorld, id: Que
     if stay
         .and_then(|stay| stay.left)
         .is_some_and(|left| now - left >= RESET_AFTER)
+        && !copy_in_use(client, world, id)
     {
         reset(client, world, id);
     }
+}
+
+/// Whether a group mate is inside the character's own copy of quest `id`'s
+/// dungeon: it waits for them to leave.
+fn copy_in_use(client: &Client, world: &ServerWorld, id: QuestId) -> bool {
+    site_of(client, id).is_some_and(|site| super::dungeon_share::in_use(world, site))
 }
 
 /// Quest `id`'s dungeon made afresh for this character; whether its progress
@@ -76,7 +85,7 @@ fn reset(client: &mut Client, world: &mut ServerWorld, id: QuestId) -> bool {
 pub(super) fn forget_copy(client: &mut Client, world: &mut ServerWorld, id: QuestId) {
     client.unsaved = true;
     if let Some(site) = site_of(client, id) {
-        world.forget_site(site);
+        super::dungeon_share::forget(world, site);
         client.character.forget_site(&site);
     }
 }

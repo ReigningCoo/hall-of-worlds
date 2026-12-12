@@ -81,6 +81,7 @@ pub(super) fn credit_kills(clients: &mut [Client], world: &mut ServerWorld) {
         if let Some(escort) = kill.escort {
             crate::quests::escortee_killed(clients, world, escort);
         }
+        let mut credited = Vec::new();
         for who in kill.by.credited(now) {
             let Some(client) = clients.iter_mut().find(|c| c.entity_id() == who) else {
                 continue;
@@ -88,6 +89,7 @@ pub(super) fn credit_kills(clients: &mut [Client], world: &mut ServerWorld) {
             let here = client.visit.as_ref().map(|visit| visit.population());
             if here == Some(kill.place) {
                 client.sheet.foes.defeated(kill.kind);
+                credited.push(who);
                 // Killing someone escorted counts for no quest.
                 if kill.escort.is_none() {
                     crate::quests::killed(client, world, kill.kind, kill.place.0, kill.boss);
@@ -99,6 +101,10 @@ pub(super) fn credit_kills(clients: &mut [Client], world: &mut ServerWorld) {
                 }
                 client.unsaved = true;
             }
+        }
+        // In a quest's dungeon it counts for their group mates there too.
+        if kill.escort.is_none() {
+            crate::quests::credit_mates(clients, world, kill.place, kill.kind, &credited);
         }
     }
 }
