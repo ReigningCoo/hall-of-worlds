@@ -146,13 +146,19 @@ pub(crate) struct Learning {
 pub(crate) struct Harm {
     /// Who was harmed.
     pub id: Id,
+    /// How much harm it took.
+    pub harm: shared::vitals::Points,
     /// Health left, per mille.
     pub left: u16,
-    /// The player told already, by `AbilityLanded`: the one who struck, or
-    /// the one struck.
-    pub told: Id,
-    /// Where a blow struck (`None` for spells).
+    /// The players told already, by `AbilityLanded`: the one who struck,
+    /// the one struck, or both; none when no one was (a poison working).
+    pub told: [Option<Id>; 2],
+    /// Where a blow struck (`None` for spells and poison).
     pub struck: Option<shared::combat::Struck>,
+    /// Whether it was a critical.
+    pub critical: bool,
+    /// What kind of harm it was.
+    pub how: shared::combat::HarmKind,
 }
 
 /// How many action ticks this much energy takes to come back, at this speed.

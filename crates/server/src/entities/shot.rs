@@ -76,6 +76,8 @@ pub(crate) fn shoot_mob(
         kind: by.fighter.kind,
         member: by.member,
         struck: hit.struck,
+        critical: critical.is_some(),
+        how: shared::combat::HarmKind::Blow,
     };
     let hit = harm_mob(world, (place, here_index), mob, harm, harmer, tick)?;
     Some(ShotOnMob {

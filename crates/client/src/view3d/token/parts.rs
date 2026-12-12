@@ -26,6 +26,12 @@ pub struct TokenView {
 }
 
 impl TokenView {
+    /// The entity its 3D model stands on (`ModelAnchor`), for placing things
+    /// by the model's height.
+    pub fn model_anchor(&self) -> Entity {
+        self.model
+    }
+
     /// How the base is turned to lie on the ground under it (none on flat
     /// ground): for things laid on its top, such as the target's reticule.
     pub fn tilt(&self) -> Quat {

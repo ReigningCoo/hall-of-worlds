@@ -194,6 +194,8 @@ fn a_hurt_mob_of_a_social_race_calls_out() {
         kind: CreatureKind::Human,
         member: None,
         struck: None,
+        critical: false,
+        how: shared::combat::HarmKind::Blow,
     };
     let tick = test.world.action_clock.ticks();
     harm_mob(

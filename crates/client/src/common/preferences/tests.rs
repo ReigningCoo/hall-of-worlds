@@ -51,6 +51,9 @@ fn preferences_read_back_as_saved() {
             at: Some((0.25, 0.5)),
             size: Some((320.0, 180.0)),
         },
+        combat: super::CombatPrefs {
+            damage_numbers: false,
+        },
         online: true,
         server_difficulties: shared::difficulty::Difficulties::only(
             shared::difficulty::Difficulty::Hard,

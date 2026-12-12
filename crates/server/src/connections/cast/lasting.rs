@@ -42,6 +42,8 @@ pub(super) fn lay_lasting(
         kind: me.inventory.creature,
         member: None,
         struck: None,
+        critical: false,
+        how: shared::combat::HarmKind::Magic,
     };
     let mut changed = false;
     for &index in targets {

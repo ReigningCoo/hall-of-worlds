@@ -22,6 +22,7 @@ mod connection;
 mod cooking;
 mod craft_panel;
 mod crafting_bench;
+mod damage_numbers;
 mod debug_info;
 mod debug_menu;
 #[cfg(not(target_arch = "wasm32"))]
@@ -256,6 +257,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(phone::PhonePlugin);
             app.add_plugins(inn_glints::InnGlintsPlugin);
             app.add_plugins(animation::AnimationPlugin);
+            app.add_plugins(damage_numbers::DamageNumbersPlugin);
         }),
         Step::new("how-app-built", |app| {
             // Native only: developer tools. (The embedded single-player server

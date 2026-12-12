@@ -215,10 +215,10 @@ pub enum ServerMessage {
     /// The player was killed: on the world map at full Health now. `permanent`
     /// on Ironman: the character is deleted, `Characters` following.
     Killed { permanent: bool },
-    /// Someone in sight harmed by a blow the player neither struck nor took
-    /// (`AbilityLanded` tells those): `left` per mille, `struck` where (spells `None`).
+    /// Someone in sight harmed by what the player neither did nor took (`AbilityLanded` tells those): how
+    /// much, `left` per mille, `struck` where (spells, poison `None`), a critical, what kind of harm.
     #[rustfmt::skip]
-    Harmed { id: Id, left: u16, struck: Option<crate::combat::Struck> },
+    Harmed { id: Id, harm: crate::vitals::Points, left: u16, struck: Option<crate::combat::Struck>, critical: bool, kind: crate::combat::HarmKind },
     /// A tree in sight at `(x, y)` was chopped at: `done` per mille felled.
     TreeChopped { x: i64, y: i64, done: u16 },
     /// Developer tools: what the server knows of a mob, as lines (`DevMobTool::Inspect`).

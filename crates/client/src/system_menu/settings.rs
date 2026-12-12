@@ -5,6 +5,7 @@
 
 mod audio;
 mod chat_rows;
+mod combat_rows;
 mod controls;
 mod difficulty;
 mod gameplay;
@@ -17,6 +18,7 @@ mod trading;
 
 pub(super) use audio::{show_audio_page, use_audio_page};
 pub(super) use chat_rows::{show_chat_rows, use_chat_rows};
+pub(super) use combat_rows::{show_combat_rows, use_combat_rows};
 pub(super) use controls::{TakenKeys, forget_taken, show_controls_page, use_controls_page};
 pub(super) use difficulty::use_difficulty;
 pub(super) use gameplay::{show_gameplay_page, use_gameplay_page};

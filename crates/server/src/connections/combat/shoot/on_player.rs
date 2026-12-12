@@ -66,7 +66,13 @@ pub(super) fn shot_player(
     let harm = Points(hit.harm.milli().saturating_add(fire.milli()));
     // Less on Easy, more on Hard and Ironman.
     let harm = client.playing_on().harm_taken(harm);
-    let left = struck(client, world, (harm, hit.struck, hit.shield), kind, tick);
+    let left = struck(
+        client,
+        world,
+        (harm, hit.struck, hit.shield),
+        (kind, false),
+        tick,
+    );
     client.link.send(&ServerMessage::AbilityLanded {
         who: Some(mob),
         target: None,
@@ -74,6 +80,8 @@ pub(super) fn shot_player(
             harm,
             left,
             struck: hit.struck,
+            critical: false,
+            kind: shared::combat::HarmKind::Blow,
         },
     });
     if armour { Stop::Armour } else { Stop::Flesh }
@@ -95,7 +103,13 @@ fn blocked_by_shield(
         client.refresh_attributes(tick);
         client.unsaved = true;
     }
-    struck(client, world, (Points::ZERO, None, shield), kind, tick);
+    struck(
+        client,
+        world,
+        (Points::ZERO, None, shield),
+        (kind, false),
+        tick,
+    );
     client.link.send(&ServerMessage::AbilityLanded {
         who: Some(mob),
         target: None,

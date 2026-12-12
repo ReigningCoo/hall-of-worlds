@@ -19,6 +19,8 @@ fn hit_on(target: Option<Id>, harm: Points, struck: Option<Struck>) -> ServerMes
             harm,
             left: 500,
             struck,
+            critical: false,
+            kind: shared::combat::HarmKind::Blow,
         },
     }
 }
@@ -34,8 +36,11 @@ fn blows_that_harm_flash_whoever_took_them() {
     assert_eq!(harmed(&hit(None, harm)), Some((Harmed::Player, None)));
     let seen = ServerMessage::Harmed {
         id: mob,
+        harm: Points::whole(1),
         left: 10,
         struck: None,
+        critical: false,
+        kind: shared::combat::HarmKind::Blow,
     };
     assert_eq!(harmed(&seen), Some((Harmed::Other(mob), None)));
 }
@@ -52,8 +57,11 @@ fn a_blow_flashes_the_place_it_struck() {
     assert_eq!(harmed(&blow), Some((Harmed::Other(mob), struck)));
     let seen = ServerMessage::Harmed {
         id: mob,
+        harm: Points::whole(1),
         left: 10,
         struck,
+        critical: false,
+        kind: shared::combat::HarmKind::Blow,
     };
     assert_eq!(harmed(&seen), Some((Harmed::Other(mob), struck)));
 }

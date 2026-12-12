@@ -44,12 +44,14 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
     };
     let mut rng = luck(tick, mob, target);
     let hit = fighter.harm(&swing, &defender.defender(tick), Some(&placed), &mut rng);
-    let by = Harmer {
+    let mut by = Harmer {
         id: mob,
         position: attacker.position,
         kind,
         member: Some(attacker.member()),
         struck: hit.struck,
+        critical: false,
+        how: shared::combat::HarmKind::Blow,
     };
     // A blow on one caught off guard is a critical, as is a hidden part met
     // for the first time this fight.
@@ -61,6 +63,7 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
     };
     let critical = (defender.fight).critical(mob, (off_guard, hit.hidden), tick);
     let harm = critical_harm(hit.harm, critical);
+    by.critical = critical.is_some();
     mob_out_of_position(world, place, mob, hit.natural, tick);
     // The wilderness's live areas are all on its one level.
     let here_index = match place.0 {

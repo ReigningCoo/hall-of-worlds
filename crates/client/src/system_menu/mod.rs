@@ -107,6 +107,7 @@ impl Plugin for SystemMenuPlugin {
                     (
                         (settings::use_trading_row, settings::show_trading_row).chain(),
                         (settings::use_chat_rows, settings::show_chat_rows).chain(),
+                        (settings::use_combat_rows, settings::show_combat_rows).chain(),
                     ),
                 ),
             )

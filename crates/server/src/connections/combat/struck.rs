@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 use shared::bonus::{Cancel, Source};
-use shared::combat::Struck;
+use shared::combat::{HarmKind, Struck};
 use shared::creature::CreatureKind;
 use shared::protocol::ServerMessage;
 use shared::shield::Family;
@@ -12,14 +12,15 @@ use super::super::Client;
 use crate::ServerWorld;
 use crate::combat::{Harm, health_left};
 
-/// The player takes this much harm from a creature of this kind, practising
+/// The player takes this much harm from a creature of this kind (a critical
+/// or not), practising
 /// Defence (its shield's leaf when the shield blocked it), and is killed if it was the last of their Health. How much is left,
 /// per mille.
 pub(super) fn struck(
     client: &mut Client,
     world: &mut ServerWorld,
     (harm, at, shield): (Points, Option<Struck>, Option<Family>),
-    foe: CreatureKind,
+    (foe, critical): (CreatureKind, bool),
     tick: u64,
 ) -> u16 {
     if harm != Points::ZERO {
@@ -35,9 +36,12 @@ pub(super) fn struck(
         let me = client.entity_id();
         world.harmed.push(Harm {
             id: me,
+            harm,
             left,
-            told: me,
+            told: [Some(me), None],
             struck: at,
+            critical,
+            how: HarmKind::Blow,
         });
     }
     if client.sheet.vitals.at(Vital::Health, limits, tick) == Points::ZERO {

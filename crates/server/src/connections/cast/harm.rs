@@ -4,9 +4,11 @@
 //! and dries them. Spells never take a player below 1 Health, whether the
 //! caster, a group mate or not (`spell::spared_harm` as a friend: there is no
 //! PvP), so players are never killed by them; mobs die as
-//! by a blow. The caster hears of each.
+//! by a blow. The caster hears of each, and a player harmed by another's
+//! spell hears of it too.
 
 use shared::bonus::Cancel;
+use shared::combat::HarmKind;
 use shared::id::Id;
 use shared::protocol::{Landed, ServerMessage};
 use shared::spell::{
@@ -45,13 +47,20 @@ pub(super) fn harm_targets(
         kind: client.inventory.creature,
         member: None,
         struck: None,
+        critical: false,
+        how: HarmKind::Magic,
     };
+    let caster_id = me.entity_id();
     let mut changed = false;
     for &index in targets {
         let id = at.present.ids[index];
         let harm = resisted(before, power, at.present.resistances[index]);
-        let done = match at.present.players[index] {
-            Some(player) => harm_player(&mut clients[player], world, (harm, fire), at.tick),
+        let victim = at.present.players[index];
+        let done = match victim {
+            Some(player) => {
+                let by = (harm, fire, caster_id);
+                harm_player(&mut clients[player], world, by, at.tick)
+            }
             None => {
                 let by = harmer(&clients[caster]);
                 let place = at.place.map(|place| (place, at.index));
@@ -65,7 +74,11 @@ pub(super) fn harm_targets(
         };
         changed |= harm != Points::ZERO || dried;
         let target = (index != 0).then_some(id);
-        tell_harmed(&mut clients[caster], target, harm, left);
+        tell_harmed(&mut clients[caster], (None, target), harm, left);
+        // Another player harmed hears it as a blow on them.
+        if let Some(player) = victim.filter(|&player| player != caster) {
+            tell_harmed(&mut clients[player], (Some(caster_id), None), harm, left);
+        }
     }
     changed
 }
@@ -76,7 +89,7 @@ pub(super) fn harm_targets(
 fn harm_player(
     client: &mut Client,
     world: &mut ServerWorld,
-    (harm, fire): (Points, bool),
+    (harm, fire, caster): (Points, bool, Id),
     tick: u64,
 ) -> Option<(Points, u16, bool)> {
     let wet = fire && client.sheet.under_spell(WET, tick);
@@ -100,9 +113,12 @@ fn harm_player(
         let me = client.entity_id();
         world.harmed.push(Harm {
             id: me,
+            harm,
             left,
-            told: me,
+            told: [Some(me), Some(caster)],
             struck: None,
+            critical: false,
+            how: HarmKind::Magic,
         });
     }
     client.unsaved = true;
@@ -111,15 +127,23 @@ fn harm_player(
     Some((harm, left, dried))
 }
 
-/// Tells the caster their spell harmed `target` (`None`: themselves).
-fn tell_harmed(caster: &mut Client, target: Option<Id>, harm: Points, left: u16) {
-    caster.link.send(&ServerMessage::AbilityLanded {
-        who: None,
+/// Tells a player of a spell's harm: the caster that it harmed `target`
+/// (`None`: themselves), or one harmed that `who` harmed them.
+fn tell_harmed(
+    client: &mut Client,
+    (who, target): (Option<Id>, Option<Id>),
+    harm: Points,
+    left: u16,
+) {
+    client.link.send(&ServerMessage::AbilityLanded {
+        who,
         target,
         landed: Landed::Hit {
             harm,
             left,
             struck: None,
+            critical: false,
+            kind: HarmKind::Magic,
         },
     });
 }

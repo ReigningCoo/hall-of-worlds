@@ -251,11 +251,7 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         "A player's blow did {:?} to {target:?}, {} per mille left",
         hit.harm, hit.left
     );
-    let landed = Landed::Hit {
-        harm: hit.harm,
-        left: hit.left,
-        struck: hit.struck,
-    };
+    let landed = hit.landed();
     client.send_sheet(tick)
         && client.link.send(&ServerMessage::AbilityLanded {
             who: None,

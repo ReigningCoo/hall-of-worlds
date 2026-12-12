@@ -39,6 +39,8 @@ fn hit(who: Option<u128>, target: Option<u128>) -> ServerMessage {
             harm: Points(1_000),
             left: 500,
             struck: None,
+            critical: false,
+            kind: shared::combat::HarmKind::Blow,
         },
     }
 }

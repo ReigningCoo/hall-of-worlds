@@ -10,11 +10,14 @@ use crate::vitals::Points;
 pub enum Landed {
     /// It did this much harm, and the one hit has this much of their Health
     /// left, per mille (for health bars over tokens); a blow says where it
-    /// landed and how it harmed (`None` for spells, which hit the whole body).
+    /// landed and how it harmed (`None` for spells, which hit the whole body),
+    /// whether it was a critical, and what kind of harm it was.
     Hit {
         harm: Points,
         left: u16,
         struck: Option<crate::combat::Struck>,
+        critical: bool,
+        kind: crate::combat::HarmKind,
     },
     /// A shot or throw left (Ranged Attack): what became of it follows as
     /// `ShotNews`, and a `Hit` on whoever it harmed.
