@@ -16,6 +16,10 @@ pub enum Command {
     Me(String),
     /// `/claim <code>`: claiming a server with no Owner.
     Claim { code: String },
+    /// `/trade <name>`: the client opens its trade window on whoever near
+    /// enough is called that (double quotes round the name may be left off;
+    /// empty when none was given). Never sent to the server.
+    Trade { with: String },
     /// `/help` or `/?`: the commands, listed by the client.
     Help,
     /// Any other command (or a tell with no name): the word typed after `/`.
@@ -41,6 +45,9 @@ pub fn parse(line: &str) -> Command {
         "r" | "reply" => Command::Reply(rest.into()),
         "claim" => Command::Claim { code: rest.into() },
         "help" | "?" => Command::Help,
+        "trade" => Command::Trade {
+            with: unquoted(rest).into(),
+        },
         "tell" | "t" | "w" | "whisper" => match name_then_text(rest) {
             Some((to, text)) => Command::Tell { to, text },
             None => Command::Unknown(word.into()),
@@ -57,4 +64,10 @@ fn name_then_text(rest: &str) -> Option<(String, String)> {
     };
     let name = name.trim();
     (!name.is_empty()).then(|| (name.into(), text.trim().into()))
+}
+
+/// The whole rest as a name: surrounding double quotes taken off.
+fn unquoted(rest: &str) -> &str {
+    let rest = rest.strip_prefix('"').unwrap_or(rest);
+    rest.strip_suffix('"').unwrap_or(rest).trim()
 }

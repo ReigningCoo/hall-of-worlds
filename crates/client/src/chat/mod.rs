@@ -3,6 +3,8 @@
 //! box reading its own keys; Enter and `/` open it, the Chat button opens or
 //! closes it. The rules (commands, lengths, lines) are `shared::chat`.
 
+mod candidates;
+mod complete;
 mod icon;
 mod keys;
 mod lines;
@@ -13,6 +15,8 @@ mod panel;
 mod receive;
 mod send;
 mod state;
+mod suggest;
+mod trade;
 mod words;
 
 #[cfg(test)]

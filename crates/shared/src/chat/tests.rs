@@ -106,3 +106,32 @@ fn every_system_line_is_worded() {
         assert!(words.is_ok(), "{line:?}: {words:?}");
     }
 }
+
+#[test]
+fn trade_reads_the_whole_rest_as_a_name() {
+    let trade = |with: &str| Command::Trade { with: with.into() };
+    assert_eq!(parse("/trade Mara"), trade("Mara"));
+    assert_eq!(
+        parse("/TRADE  Mara Tull, baker "),
+        trade("Mara Tull, baker")
+    );
+    assert_eq!(
+        parse("/trade \"Mara Tull, baker\""),
+        trade("Mara Tull, baker")
+    );
+    assert_eq!(parse("/trade \"Mara"), trade("Mara"));
+    assert_eq!(parse("/trade"), trade(""));
+}
+
+#[test]
+fn commands_are_named_for_completing() {
+    for word in COMMANDS {
+        assert_ne!(parse(&format!("/{word} x")), Command::Unknown(word.into()));
+    }
+    assert!(COMMANDS.is_sorted());
+    assert_eq!(target_of("Whisper"), Some(Target::Player));
+    assert_eq!(target_of("trade"), Some(Target::TradePartner));
+    assert_eq!(target_of("me"), None);
+    assert!(complete_alone("help"));
+    assert!(!complete_alone("trade"));
+}

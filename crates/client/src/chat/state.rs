@@ -8,6 +8,8 @@ use std::collections::VecDeque;
 use bevy::prelude::*;
 use shared::chat::Where;
 
+use super::complete::Completion;
+
 /// How many lines a tab keeps.
 pub(super) const LINES_KEPT: usize = 500;
 /// How many lines sent are kept to step back through.
@@ -99,6 +101,8 @@ pub(super) struct Chat {
     pub by_key: bool,
     /// The tabs' names or marks changed.
     pub tabs_changed: bool,
+    /// Tab's suggestion, while it shows in the box.
+    pub completion: Option<Completion>,
 }
 
 impl Default for Chat {
@@ -112,6 +116,7 @@ impl Default for Chat {
             stepping: None,
             by_key: false,
             tabs_changed: true,
+            completion: None,
         }
     }
 }

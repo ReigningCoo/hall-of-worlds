@@ -11,18 +11,9 @@ use shared::trade::BUYING_ROWS;
 use std::collections::BTreeMap;
 
 use super::markup::{OWN_COLUMNS, STOCK_COLUMNS};
+pub(super) use crate::common::TradePartner as Partner;
 use crate::common::{buying_box, own_side, receive_box};
 use crate::widgets::StockGrid;
-
-/// Someone near enough to trade with, as the dropdown lists them: a shop's
-/// keeper, a player or an NPC.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct Partner {
-    pub(super) with: Id,
-    pub(super) name: String,
-    /// A player set never to trade: greyed out, not to be chosen.
-    pub(super) never: bool,
-}
 
 /// The window.
 #[derive(Resource)]
