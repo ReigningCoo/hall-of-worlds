@@ -27,4 +27,4 @@ The player's Health and Mana, shown as a circle at the bottom middle of the wind
 - Hidden until told, and while `GameView::Connecting`. Presses on it go no further (it is an element), so nothing under it is walked to; a finger held on it shows the tip, as for any `title`.
 - The canvas has no `form` element round it, only its own `form="vitals"`: a form in a strip has no height, and the pointer is never on what lies outside its form.
 - The action bar (`abilities`) stands five slots either side of it, by `common::VitalsCircle`.
-- Party members' vitals come as `Vitals` with `who` set, which this ignores for now.
+- Group members' vitals come as `Vitals` with `who` set, which this ignores: `group` keeps them for its members down the left.

@@ -11,13 +11,15 @@ The bar of timed effects at the top middle of the window: an icon for each effec
 - A pilum stuck in the shield (shields plan PR 4, `Source::ShieldPierced`): `lorc/broken-shield`, named by `effect-shield-pierced` ("Shield pierced"), harmful.
 - Entangling (ranged weapons plan PR 7, `Source::Entangled(tangle)`): tripped `lorc/bolas`, slowed `delapouite/hunting-bolas`, netted `lorc/fishing-net`, lassoed `delapouite/lasso`, all harmful; named by `effect-tangle`, and the holds' popups say what they do (`effect-tangle-does`).
 - Spells' lasting effects of magic plan PR 13 (Haste, Slow, Blessing, Weakness, Light, Darkness, Calm, Fear, Levitate, a Teleport ready, held in place) have their own icons (`looks.rs`) and words (`effect.ftl`'s `effect-spell`, `effect-spell-does`).
-- `effect_bar/bar.rs`: `EFFECT_BAR` (markup: a row as wide as its icons, 12 down in the middle of `dom::top_strip()`, holding a `canvas`), `spawn_bar`, `bind_canvas`, `draw_icons` (draws them again whenever which effects show changes: `EffectIcon(source)` on each `Solid` frame, an action bar slot's size), `show_shades` (each `EffectShade` over its frame, `gone` of its height, from the top).
+- `effect_bar/bar.rs`: `EFFECT_BAR` (markup: a row as wide as its icons, 12 down in the middle of `dom::top_strip()`, holding a `canvas`), `spawn_bar`, `bind_canvas`, `draw_icons` (draws them again whenever the effects showing change, at an action bar slot's size, by `spawn_effect_icon`).
+- `effect_bar/icon.rs` (groups plan PR 3): `spawn_effect_icon` (one effect's icon of any size, wherever a list of effects is drawn: its frame in the effect's colour, edge and inset by size, `EffectIcon(effect)` on the `Solid` frame, an `EffectShade` keeping the effect and size), `show_shades` (every shade, `gone` of its height from the top, by the effect it keeps: no list needed), `EffectIcon`.
 - `effect_bar/words.rs`: `name` ("Eating: Bread", "Eating: Apple" for a fruit and the fruit's name for its effects, by `fruit::Fruits::by_tag`, the same for a vegetable by `vegetable::Vegetables::by_tag` and a fungus by `fungus::Fungi::by_tag` named as the character knows it (`common::fungus_name`: "Unknown mushroom", "Looks like X"), "Poisoned", "Poisoned: Death cap" (or "Poisoned: Unknown mushroom") for a fungus's poison, "Common ink cap: alcohol makes you ill", "Dev Bonus", "Drink", drinking's stage: "Tipsy", "Drunk", "Very drunk", "Collapsed", "Alcohol poisoning", "Hangover"), `bonus_lines`, `ends_early` ("Ends if you move or are hurt"), `ends_in` ("Ends in 12 s", "Ends in 4 min 30 s", rounded up; "Starts in 40 s" before one coming later starts), through `effect.ftl`.
-- `effect_bar/popup.rs`: `EFFECT_POPUP` (`popup hover`: `name`, `bonuses`, `ends`, `left`), `EffectPopup` (the one open and the icon rested on), `forget_closed`, `follow_pointer` (opens after `REST`, 0.15 s, on an icon found by `dom::Hit`, in place of one not locked; keeps it open through `dom::KeptOpen`), `count_down` (the time left, once a second; closes it when its effect goes).
+- `effect_bar/popup.rs`: `EFFECT_POPUP` (`popup hover`: `name`, `bonuses`, `ends`, `left`), `EffectPopup` (the icon entity it is open on and the one rested on), `forget_closed`, `follow_pointer` (opens after `REST`, 0.15 s, on any `EffectIcon` found by `dom::Hit`, the bar's or a group member's, from the effect the icon keeps, in place of one not locked; keeps it open through `dom::KeptOpen`; fungi named as the player knows them), `count_down` (the time left, once a second; closes it when its effect ends or its icon goes, as when drawn again).
 
 ## Public API
 
 - `EffectBarPlugin`.
+- `spawn_effect_icon(row, effect, size, assets)`: an effect's icon with its shade and popup, for any list of effects (`group`'s members down the left). `timed(effects, now)`: those with an end not yet reached, as the bar shows.
 
 ## Depends on
 
@@ -25,7 +27,7 @@ The bar of timed effects at the top middle of the window: an icon for each effec
 
 ## Used by
 
-- Nothing. `progress`'s bars stack below it (72 down), and `notices` below them.
+- `group` (members' effects down the left: `spawn_effect_icon`, `timed`). `progress`'s bars stack below it (72 down), and `notices` below them.
 
 ## Notes
 
