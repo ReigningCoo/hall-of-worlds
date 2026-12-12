@@ -1,6 +1,7 @@
 //! Telling members where their mates are on the same level or world map, for
 //! the minimap's dots (`GroupNews::Where`): a mate's move a few times a second
-//! at most, coming onto or leaving the player's map at once.
+//! at most (`MOVE_TICKS` since moves were last told), coming onto or leaving
+//! the player's map at once.
 
 use shared::group::GroupNews;
 use shared::id::Id;
@@ -24,12 +25,16 @@ pub(super) enum Place {
     Level(WorldId, SiteId, u32),
 }
 
-/// Where each mate was last told to be, by their id (with the map then).
-pub(super) type Told = BTreeMap<Id, (Place, Spot)>;
+/// What a client was told: where each mate was last told to be, by their id
+/// (with the map then), and the tick moves were last told on.
+#[derive(Default)]
+pub(super) struct Told {
+    at: BTreeMap<Id, (Place, Spot)>,
+    moves_at: Option<u64>,
+}
 
 /// Tells every member online where their mates are, as above.
 pub(super) fn tell_whereabouts(clients: &mut [Client], groups: &Groups, tick: u64) {
-    let moves_due = tick.is_multiple_of(MOVE_TICKS);
     for group in groups.all.values() {
         let online: Vec<(usize, Id)> = (group.seats.iter())
             .filter_map(|seat| find(clients, seat.id).map(|j| (j, seat.id)))
@@ -37,7 +42,11 @@ pub(super) fn tell_whereabouts(clients: &mut [Client], groups: &Groups, tick: u6
         for &(a, _) in &online {
             let mine = place_of(&clients[a]);
             let mut news = Vec::new();
-            let mut told = std::mem::take(&mut clients[a].group.told_where);
+            let Told {
+                at: mut told,
+                moves_at,
+            } = std::mem::take(&mut clients[a].group.told_where);
+            let moves_due = moves_at.is_none_or(|at| tick >= at + MOVE_TICKS);
             for &(b, id) in online.iter().filter(|(b, _)| *b != a) {
                 let theirs = whereabouts(&clients[b]).filter(|(place, _)| Some(*place) == mine);
                 match (theirs, told.get(&id)) {
@@ -66,7 +75,10 @@ pub(super) fn tell_whereabouts(clients: &mut [Client], groups: &Groups, tick: u6
                 told.remove(&id);
                 news.push((id, None));
             }
-            clients[a].group.told_where = told;
+            clients[a].group.told_where = Told {
+                at: told,
+                moves_at: if moves_due { Some(tick) } else { moves_at },
+            };
             for (who, spot) in news {
                 let news = GroupNews::Where { who, spot };
                 clients[a].link.send(&ServerMessage::Group(news));
@@ -78,8 +90,8 @@ pub(super) fn tell_whereabouts(clients: &mut [Client], groups: &Groups, tick: u6
 /// Forgets what a client out of any group was told (it forgets them too).
 pub(super) fn forget_outside(clients: &mut [Client], groups: &Groups) {
     for client in clients.iter_mut() {
-        if !client.group.told_where.is_empty() && groups.of(client.entity_id()).is_none() {
-            client.group.told_where.clear();
+        if !client.group.told_where.at.is_empty() && groups.of(client.entity_id()).is_none() {
+            client.group.told_where = Told::default();
         }
     }
 }

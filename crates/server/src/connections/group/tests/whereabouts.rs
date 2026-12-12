@@ -19,7 +19,7 @@ fn wheres(room: &Room, n: usize) -> Vec<(Id, Option<Spot>)> {
     .collect()
 }
 
-/// A tick at this number (moves are told every `MOVE_TICKS`).
+/// A tick at this number (moves are told `MOVE_TICKS` apart).
 fn tick_at(room: &mut Room, tick: u64) {
     let (clients, groups) = (&mut room.clients, &mut room.groups);
     run(clients, groups, tick, room.size, room.now);
