@@ -135,3 +135,29 @@ fn commands_are_named_for_completing() {
     assert!(complete_alone("help"));
     assert!(!complete_alone("trade"));
 }
+
+#[test]
+fn group_reads_its_subcommands() {
+    use GroupCommand as G;
+    let group = |line: &str| match parse(line) {
+        Command::Group(group) => Some(group),
+        _ => None,
+    };
+    assert_eq!(group("/group"), Some(G::Panel));
+    assert_eq!(group("/GROUP invite Ana"), Some(G::Invite("Ana".into())));
+    assert_eq!(
+        group("/group invite \"Old Tom\""),
+        Some(G::Invite("Old Tom".into()))
+    );
+    assert_eq!(group("/group cancel Ana"), Some(G::Cancel("Ana".into())));
+    assert_eq!(group("/group remove Ana"), Some(G::Remove("Ana".into())));
+    assert_eq!(group("/group promote Ana"), Some(G::Promote("Ana".into())));
+    assert_eq!(group("/group leave"), Some(G::Leave));
+    assert_eq!(group("/group chat"), Some(G::Chat(String::new())));
+    assert_eq!(group("/group chat hi all"), Some(G::Chat("hi all".into())));
+    assert_eq!(group("/g hi all"), Some(G::Chat("hi all".into())));
+    assert_eq!(
+        parse("/group dance"),
+        Command::Unknown("group dance".into())
+    );
+}

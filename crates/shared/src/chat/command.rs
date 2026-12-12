@@ -1,5 +1,7 @@
 //! Reading a typed line: plain words are said, `/` begins a command.
 
+use super::group_command::{GroupCommand, parse_group};
+
 /// What a typed line asks for. Text is trimmed, and may be empty (nothing
 /// to send).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -20,6 +22,8 @@ pub enum Command {
     /// enough is called that (double quotes round the name may be left off;
     /// empty when none was given). Never sent to the server.
     Trade { with: String },
+    /// `/group` and its subcommands, or `/g` for its chat.
+    Group(GroupCommand),
     /// `/help` or `/?`: the commands, listed by the client.
     Help,
     /// Any other command (or a tell with no name): the word typed after `/`.
@@ -45,6 +49,11 @@ pub fn parse(line: &str) -> Command {
         "r" | "reply" => Command::Reply(rest.into()),
         "claim" => Command::Claim { code: rest.into() },
         "help" | "?" => Command::Help,
+        "group" => match parse_group(rest) {
+            Ok(group) => Command::Group(group),
+            Err(sub) => Command::Unknown(format!("{word} {sub}")),
+        },
+        "g" => Command::Group(GroupCommand::Chat(rest.into())),
         "trade" => Command::Trade {
             with: unquoted(rest).into(),
         },
@@ -67,7 +76,7 @@ fn name_then_text(rest: &str) -> Option<(String, String)> {
 }
 
 /// The whole rest as a name: surrounding double quotes taken off.
-fn unquoted(rest: &str) -> &str {
+pub(super) fn unquoted(rest: &str) -> &str {
     let rest = rest.strip_prefix('"').unwrap_or(rest);
     rest.strip_suffix('"').unwrap_or(rest).trim()
 }

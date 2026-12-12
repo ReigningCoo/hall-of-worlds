@@ -139,8 +139,7 @@ pub(super) fn receive(
             }
             // On purpose: not worth trying again.
             Ok(Some(ServerMessage::GoingOffline(name))) => {
-                let reason =
-                    format!("{name} has gone offline: its host closed it to other players.");
+                let reason = format!("{name} has gone offline: its host closed it to others.");
                 give_up(&mut commands, &mut status, reason);
                 break;
             }
@@ -272,6 +271,7 @@ pub(super) fn receive(
                 | ServerMessage::InnMess(_)
                 | ServerMessage::Shield(_)
                 | ServerMessage::Chat(_)
+                | ServerMessage::Group(_)
                 | ServerMessage::EntityGone { .. }),
             )) => {
                 from_server.write(FromServer(message));

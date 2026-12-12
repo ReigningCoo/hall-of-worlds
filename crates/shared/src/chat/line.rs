@@ -18,6 +18,8 @@ pub enum ChatAsk {
     Tell { to: String, text: String },
     /// Claiming the server with this code: a wrong one is an unknown command.
     Claim(String),
+    /// Said to the speaker's group (`shared::group`).
+    Group(String),
 }
 
 impl std::fmt::Debug for ChatAsk {
@@ -27,6 +29,7 @@ impl std::fmt::Debug for ChatAsk {
             Self::Me(_) => "Me",
             Self::Tell { .. } => "Tell",
             Self::Claim(_) => "Claim",
+            Self::Group(_) => "Group",
         };
         write!(f, "ChatAsk::{what}(..)")
     }
@@ -43,6 +46,8 @@ pub enum ChatKind {
     TellTo,
     /// The server's own (`SystemLine`): `text` is its message in `chat.ftl`.
     System,
+    /// Said to the hearer's group, by `name` (the hearer too).
+    Group,
 }
 
 /// Where the speaker is, from the hearer's side, for colouring their name.

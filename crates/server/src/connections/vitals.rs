@@ -4,7 +4,7 @@
 use shared::bonus::{Cancel, Effect};
 use shared::protocol::{DEV_BONUS, DEV_BONUS_TICKS, DevVitals, ServerMessage};
 use shared::sheet::Situation;
-use shared::vitals::{Limits, Points, Vital};
+use shared::vitals::{Limits, Points, Vital, VitalNow};
 
 use super::Client;
 
@@ -27,16 +27,25 @@ impl Client {
 
     /// Tells the client its Health and Mana as they are now, never when a
     /// poison it hasn't recognised starts. `false` if it has gone.
+    /// Its group is told them too (`group.rs`).
     pub(super) fn send_vitals(&mut self, now: u64) -> bool {
         self.vitals_told = Some(self.limits(now));
-        // Hidden poisons' starts left out (`Sheet::told_limits`).
-        let limits = self.sheet.told_limits(self.situation(), now);
-        let vitals = &self.sheet.vitals;
+        self.vitals_changed();
+        let (health, mana) = self.told_vitals(now);
         self.link.send(&ServerMessage::Vitals {
             who: None,
-            health: vitals.told(Vital::Health, limits, now),
-            mana: vitals.told(Vital::Mana, limits, now),
+            health,
+            mana,
         })
+    }
+
+    /// Its Health and Mana as told, to its player or its group: hidden
+    /// poisons' starts left out (`Sheet::told_limits`).
+    pub(super) fn told_vitals(&self, now: u64) -> (VitalNow, VitalNow) {
+        let limits = self.sheet.told_limits(self.situation(), now);
+        let vitals = &self.sheet.vitals;
+        let told = |vital| vitals.told(vital, limits, now);
+        (told(Vital::Health), told(Vital::Mana))
     }
 
     /// Every tick: takes in a change to what it wears, forgets effects that

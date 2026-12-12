@@ -7,6 +7,7 @@
 //! server checks everything it is sent again.
 
 mod command;
+mod group_command;
 mod line;
 mod names;
 mod rate;
@@ -14,6 +15,7 @@ mod system;
 mod text;
 
 pub use command::{Command, parse};
+pub use group_command::GroupCommand;
 pub use line::{ChatAsk, ChatKind, ChatLine, Where};
 pub use names::{COMMANDS, Target, complete_alone, target_of};
 pub use rate::{ChatRate, RATE_LINES, RATE_SECONDS};

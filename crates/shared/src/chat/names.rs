@@ -3,7 +3,9 @@
 
 /// The commands' main names, alphabetical (not their short forms, such as
 /// `/t` or `/whisper`, so cycling through them stays short).
-pub const COMMANDS: [&str; 7] = ["claim", "help", "me", "reply", "say", "tell", "trade"];
+pub const COMMANDS: [&str; 8] = [
+    "claim", "group", "help", "me", "reply", "say", "tell", "trade",
+];
 
 /// What a command's first word after its name is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -25,7 +27,7 @@ pub fn target_of(word: &str) -> Option<Target> {
 }
 
 /// Whether a command word (without its `/`) needs nothing after it: sent as
-/// it is when completed by Enter.
+/// it is when completed by Enter (`/group` alone opens the Group panel).
 pub fn complete_alone(word: &str) -> bool {
-    matches!(word.to_lowercase().as_str(), "help" | "?")
+    matches!(word.to_lowercase().as_str(), "help" | "?" | "group")
 }

@@ -2,15 +2,11 @@
 
 use bevy::prelude::*;
 use shared::creature::CreatureKind;
-use shared::energy::Energy;
-use shared::gender::Gender;
-use shared::id::Id;
-use shared::item::Inventory;
-use shared::poi::ChunkPos;
 use shared::protocol::{CharacterId, ServerLink};
 use shared::sheet::{Appearance, Build, Feeling, Sheet};
 use shared::wear::WornLook;
 use shared::world::WorldId;
+use shared::{energy::Energy, gender::Gender, id::Id, item::Inventory, poi::ChunkPos};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use crate::accounts::{AccountId, Accounts};
@@ -72,6 +68,7 @@ mod give;
 mod give_items;
 mod glass_pottery;
 mod go_to_place;
+mod group;
 #[cfg(feature = "listen")]
 mod hosting;
 mod jewellery;
@@ -145,12 +142,13 @@ pub(crate) use trade::trade_opened;
 pub(super) use welcome::made_for;
 use welcome::welcome;
 
-/// The clients connected to this server, the accounts they log in to, and items shown in chat.
+/// The clients connected to this server, the accounts they log in to, items shown in chat, groups.
 #[derive(Resource, Default)]
 pub struct Connections {
     clients: Vec<Client>,
     accounts: Accounts,
     chat_items: chat::ChatItems,
+    groups: group::Groups,
 }
 
 /// What a client is told when saves can't be reached. Nothing has been lost.
@@ -286,6 +284,8 @@ pub struct Client {
     looking_up: Vec<Id>,
     /// Its chat: how fast it talks, and its lines waiting to be delivered (`chat.rs`).
     chat: chat::Chat,
+    /// Its group asks waiting, and whether its Health and Mana were sent this tick (`group.rs`).
+    group: group::GroupState,
     /// Dev tools for other players (Give Item, Learn Skills), once messages are read.
     for_others: Vec<(Id, for_others::ForOther)>,
     /// Abilities begun or called off this tick, for everyone who sees them (`entities::sync`).

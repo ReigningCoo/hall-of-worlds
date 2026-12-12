@@ -54,6 +54,8 @@
 //!   by a page opened with `?memlog`) as `memlog` lines.
 //! - `HOW_SERVER_NAME`: what the server calls itself (default `Hall of Worlds`).
 //! - `HOW_PLAYER_LIMIT`: the most players at once (default 0, no limit).
+//! - `HOW_GROUP_SIZE`: the most players in a group, pending invites counted
+//!   (default 6, at least 2).
 //! - `HOW_ALL_POIS_KNOWN`: `true` lets every character know of every place on
 //!   the world map, for a more relaxed game; by default all but towns are
 //!   hidden until found.
@@ -80,6 +82,7 @@ use server::{
     StatsKey, UpnpChoice, UpnpPlugin, WebClient, check_health, debug_api::DebugApiPlugin,
     default_data_folder, headless_app, log_plugin, option_on,
 };
+use shared::group::{DEFAULT_GROUP_SIZE, LEAST_GROUP_SIZE};
 use shared::world::WorldSeed;
 
 const DEFAULT_ADDRESS: &str = "0.0.0.0:24690";
@@ -123,6 +126,16 @@ fn main() {
         }),
         Err(_) => 0,
     };
+    let group_size = match env::var("HOW_GROUP_SIZE") {
+        Ok(size) => match size.trim().parse::<u8>() {
+            Ok(size) if size >= LEAST_GROUP_SIZE => size,
+            _ => {
+                eprintln!("HOW_GROUP_SIZE is a number of players, at least 2, not {size:?}");
+                process::exit(1);
+            }
+        },
+        Err(_) => DEFAULT_GROUP_SIZE,
+    };
     let idle_minutes = match env::var("HOW_IDLE_MINUTES") {
         Ok(minutes) => minutes.trim().parse().unwrap_or_else(|_| {
             eprintln!("HOW_IDLE_MINUTES is a number of minutes, 0 for never, not {minutes:?}");
@@ -143,6 +156,7 @@ fn main() {
             lockable: true,
             lockdown,
             all_pois_known,
+            group_size,
             ..Default::default()
         },
         Some(data.clone()),

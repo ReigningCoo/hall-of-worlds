@@ -64,6 +64,7 @@ pub mod gender;
 pub mod glass;
 pub mod glassblowing;
 pub mod ground;
+pub mod group;
 pub mod hall;
 pub mod herb;
 pub mod hit_location;

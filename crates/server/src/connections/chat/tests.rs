@@ -53,7 +53,8 @@ impl Room {
     fn ask(&mut self, n: usize, ask: ChatAsk) {
         let client = &mut self.clients[n];
         assert!(ask_chat(client, ask, &self.world, &mut self.accounts));
-        deliver_chat(&mut self.clients, &mut self.items);
+        let groups = crate::connections::group::Groups::default();
+        deliver_chat(&mut self.clients, &mut self.items, &groups);
     }
 
     /// The chat lines client `n` has been told since last asked.

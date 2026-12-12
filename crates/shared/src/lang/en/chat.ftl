@@ -9,6 +9,7 @@ chat-not-allowed = You may not chat here.
 chat-not-carried = You can only show items you carry.
 chat-claimed = You claimed this server: you are its Owner now.
 chat-claim-guest = A guest can't claim this server: log in with an account.
+chat-no-group = You are not in a group.
 
 # The client's own lines: answering `/r` with nobody to answer, `/trade`, and `/help`.
 chat-no-reply = Nobody has told you anything yet.

@@ -16,7 +16,7 @@ use crate::connection::FromServer;
 /// A line from the server as kept, worded if it is a system line.
 pub(super) fn kept(line: &ChatLine, own: Option<&str>, lang: &Lang, now: u64) -> Line {
     let kind = match line.kind {
-        ChatKind::Say | ChatKind::TellFrom | ChatKind::TellTo => Kind::Said,
+        ChatKind::Say | ChatKind::TellFrom | ChatKind::TellTo | ChatKind::Group => Kind::Said,
         ChatKind::Me => Kind::Me,
         ChatKind::System => Kind::System,
     };
@@ -53,7 +53,8 @@ pub(super) fn take(chat: &mut Chat, line: &ChatLine, lang: &Lang, now: u64) {
         }
         ChatKind::TellTo => chat.tell_tab(&line.name),
         ChatKind::System => chat.chosen,
-        ChatKind::Say | ChatKind::Me => 0,
+        // Group lines join Global until the Group tab (groups plan PR 2).
+        ChatKind::Say | ChatKind::Me | ChatKind::Group => 0,
     };
     chat.add(tab, kept);
 }

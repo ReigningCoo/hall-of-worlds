@@ -39,6 +39,8 @@ enum Kind {
     Me,
     /// The player named so (as typed).
     Tell(String),
+    /// The speaker's group (`super::group`).
+    Group,
 }
 
 #[cfg(test)]

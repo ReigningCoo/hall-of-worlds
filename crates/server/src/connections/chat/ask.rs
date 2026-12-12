@@ -22,6 +22,7 @@ pub(in crate::connections) fn ask_chat(
         ChatAsk::Say(text) => (Kind::Say, text),
         ChatAsk::Me(text) => (Kind::Me, text),
         ChatAsk::Tell { to, text } => (Kind::Tell(to), text),
+        ChatAsk::Group(text) => (Kind::Group, text),
         // Slowed as any line is, so codes can't be tried quickly.
         ChatAsk::Claim(code) => {
             return match client.chat.rate.allow(world.action_clock.ticks()) {

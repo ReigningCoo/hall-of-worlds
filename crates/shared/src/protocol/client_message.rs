@@ -15,9 +15,7 @@ use crate::id::Id;
 use crate::item::{Holder, Rotation};
 use crate::movement::Step;
 use crate::poi::{ChunkPos, PoiKind};
-use crate::site::DevArea;
-use crate::spot::Spot;
-use crate::world::ClockRate;
+use crate::{site::DevArea, spot::Spot, world::ClockRate};
 
 /// From a client to the server.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     Salt { salt: Id, target: Id },
     /// A line of chat (`crate::chat`): checked, then said, done or told, or a claim tried.
     Chat(crate::chat::ChatAsk),
+    /// An ask about the player's group (`crate::group`), answered once every message is read.
+    Group(crate::group::GroupAsk),
 }
