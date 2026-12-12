@@ -1,6 +1,7 @@
 //! Delivering the lines checked this tick: said and done ones to everyone
 //! playing, tells to the player named (or the speaker is told they aren't
-//! online). Each hearer is told where the speaker is from their side.
+//! online), group lines to the speaker's group online. Each hearer is told
+//! where the speaker is from their side.
 
 use shared::chat::{ChatKind, ChatLine, SystemLine, Where};
 use shared::name;
@@ -9,10 +10,15 @@ use shared::world::WorldId;
 
 use super::{ChatItems, Kind, Queued, ask::tell};
 use crate::connections::for_others::pair;
+use crate::connections::group::Groups;
 use crate::connections::{Client, Phase};
 
 /// Delivers every client's queued lines, keeping their items' snapshots.
-pub(in crate::connections) fn deliver_chat(clients: &mut [Client], items: &mut ChatItems) {
+pub(in crate::connections) fn deliver_chat(
+    clients: &mut [Client],
+    items: &mut ChatItems,
+    groups: &Groups,
+) {
     for i in 0..clients.len() {
         let queued = std::mem::take(&mut clients[i].chat.queued);
         for line in queued {
@@ -29,6 +35,7 @@ pub(in crate::connections) fn deliver_chat(clients: &mut [Client], items: &mut C
                 Kind::Say => to_everyone(clients, i, ChatKind::Say, &text),
                 Kind::Me => to_everyone(clients, i, ChatKind::Me, &text),
                 Kind::Tell(to) => tell_one(clients, i, &to, text),
+                Kind::Group => to_group(clients, i, groups, &text),
             }
         }
     }
@@ -93,4 +100,18 @@ fn tell_one(clients: &mut [Client], i: usize, to: &str, text: String) {
     hearer.link.send(&ServerMessage::Chat(heard));
     let echo = line(hearer, speaker, ChatKind::TellTo, text);
     speaker.link.send(&ServerMessage::Chat(echo));
+}
+
+/// A line to the speaker's group: every member playing, the speaker too.
+fn to_group(clients: &[Client], i: usize, groups: &Groups, text: &str) {
+    let speaker = &clients[i];
+    let Some(members) = groups.members_of(speaker.entity_id()) else {
+        tell(speaker, SystemLine::NoGroup);
+        return;
+    };
+    let hears = |hearer: &&Client| playing(hearer) && members.contains(&hearer.entity_id());
+    for hearer in clients.iter().filter(hears) {
+        let told = line(speaker, hearer, ChatKind::Group, text.into());
+        hearer.link.send(&ServerMessage::Chat(told));
+    }
 }

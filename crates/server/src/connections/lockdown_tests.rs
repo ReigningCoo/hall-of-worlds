@@ -32,6 +32,7 @@ const fn default_options() -> ServerOptions {
         lockable: false,
         lockdown: false,
         all_pois_known: false,
+        group_size: 0,
     }
 }
 

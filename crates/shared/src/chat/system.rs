@@ -19,11 +19,13 @@ pub enum SystemLine {
     Claimed,
     /// A guest can't claim the server.
     ClaimGuest,
+    /// A line for the speaker's group, who is in none.
+    NoGroup,
 }
 
 impl SystemLine {
     /// Every kind, with sample values (tests).
-    pub const SAMPLES: [Self; 8] = [
+    pub const SAMPLES: [Self; 9] = [
         Self::UnknownCommand,
         Self::NotOnline {
             name: String::new(),
@@ -34,6 +36,7 @@ impl SystemLine {
         Self::NotCarried,
         Self::Claimed,
         Self::ClaimGuest,
+        Self::NoGroup,
     ];
 
     /// Its message in `chat.ftl`.
@@ -47,6 +50,7 @@ impl SystemLine {
             Self::NotCarried => "chat-not-carried",
             Self::Claimed => "chat-claimed",
             Self::ClaimGuest => "chat-claim-guest",
+            Self::NoGroup => "chat-no-group",
         }
     }
 

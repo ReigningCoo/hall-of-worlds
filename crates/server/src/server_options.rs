@@ -45,4 +45,14 @@ pub struct ServerOptions {
     /// Whether every character knows of every poi, for a more relaxed game
     /// (`HOW_ALL_POIS_KNOWN`); otherwise all but towns are hidden until found.
     pub all_pois_known: bool,
+    /// The most players in a group, pending invites counted, as set
+    /// (`HOW_GROUP_SIZE`): 0 for `shared::group::DEFAULT_GROUP_SIZE`.
+    pub group_size: u8,
+}
+
+impl ServerOptions {
+    /// The most players in a group, pending invites counted: at least 2.
+    pub fn group_size(&self) -> u8 {
+        shared::group::group_size(self.group_size)
+    }
 }

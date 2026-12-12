@@ -1,0 +1,85 @@
+//! Groups (`shared::group`): asks queued on each `Client` as they arrive,
+//! then done once every client's messages this tick have been read, when
+//! everyone can be reached (`ask.rs`, finding an invitee by name as chat's
+//! tells do); every group kept honest each tick (`keep.rs`: members logging in
+//! and out, the leader handed on, invites lapsing, the group ending); members
+//! told of each other (`tell.rs`) and each other's Health, Mana and effects
+//! (`share.rs`). Groups live in memory only (`Groups`), never saved.
+
+mod ask;
+mod groups;
+mod keep;
+mod share;
+mod tell;
+
+use shared::group::GroupAsk;
+
+pub(crate) use groups::Groups;
+
+/// The most asks a client may have waiting in a tick; more are dropped.
+const MOST_ASKED: usize = 16;
+
+/// A client's part in groups this tick: what it asked, and whether its
+/// Health and Mana were sent to it (`Client::send_vitals`), so its group
+/// is told too.
+#[derive(Default)]
+pub(crate) struct GroupState {
+    asked: Vec<GroupAsk>,
+    vitals_sent: bool,
+}
+
+impl super::Client {
+    /// Queues a group ask for once every message is read. Always `true`.
+    pub(super) fn ask_group(&mut self, ask: GroupAsk) -> bool {
+        if self.group.asked.len() < MOST_ASKED {
+            self.group.asked.push(ask);
+        }
+        true
+    }
+
+    /// Its Health and Mana were sent to it: its group is told too.
+    pub(super) fn vitals_changed(&mut self) {
+        self.group.vitals_sent = true;
+    }
+}
+
+/// Does what each client asked of groups, then keeps every group honest and
+/// tells members of each other's changes.
+pub(super) fn do_groups(clients: &mut [super::Client], groups: &mut Groups, tick: u64, size: u8) {
+    run(clients, groups, tick, size, std::time::Instant::now());
+}
+
+/// `do_groups` at `now` (tests choose it).
+fn run(
+    clients: &mut [super::Client],
+    groups: &mut Groups,
+    tick: u64,
+    size: u8,
+    now: std::time::Instant,
+) {
+    for i in 0..clients.len() {
+        for ask in std::mem::take(&mut clients[i].group.asked) {
+            if !playing(&clients[i]) {
+                break;
+            }
+            ask::answer(clients, groups, i, ask, size, now);
+        }
+    }
+    keep::keep_groups(clients, groups, size, now);
+    share::share(clients, groups, tick);
+}
+
+/// Whether a client is playing and staying.
+fn playing(client: &super::Client) -> bool {
+    !client.is_gone() && client.phase == super::Phase::Playing
+}
+
+/// The client playing the character of this id.
+fn find(clients: &[super::Client], id: shared::id::Id) -> Option<usize> {
+    clients
+        .iter()
+        .position(|c| playing(c) && c.entity_id() == id)
+}
+
+#[cfg(test)]
+mod tests;

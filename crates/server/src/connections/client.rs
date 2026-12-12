@@ -85,6 +85,7 @@ impl Client {
             casting: Default::default(),
             shooting: Default::default(),
             chat: Default::default(),
+            group: Default::default(),
             for_others: Vec::new(),
             acted: Vec::new(),
             cast_news: Vec::new(),
@@ -116,7 +117,6 @@ impl Client {
         }
     }
 
-    /// Whether it is being disconnected.
     /// What the character knows of worlds other than this one, by world.
     pub(crate) fn other_worlds(&self) -> &BTreeMap<shared::world::WorldId, CharacterWorldSave> {
         &self.other_worlds

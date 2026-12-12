@@ -40,6 +40,7 @@ pub(crate) fn handle_messages(
         clients,
         accounts,
         chat_items,
+        groups,
     } = &mut *connections;
     for i in 0..clients.len() {
         let client = &mut clients[i];
@@ -119,7 +120,9 @@ pub(crate) fn handle_messages(
     super::combat::fly_shots(clients, &mut worlds);
     super::for_others::do_for_others(clients, &mut worlds);
     super::trade::do_deals(clients, &mut worlds);
-    chat::deliver_chat(clients, chat_items);
+    chat::deliver_chat(clients, chat_items, groups);
+    let tick = worlds.action_clock().ticks();
+    super::group::do_groups(clients, groups, tick, options.group_size());
     look_up::answer_look_ups(clients, &mut worlds, chat_items);
     crate::quests::answer_planet_logs(clients, &mut worlds);
     super::role_ask::refresh_roles(clients, accounts, &mut worlds);

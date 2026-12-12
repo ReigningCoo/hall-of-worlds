@@ -11,6 +11,7 @@ impl Connections {
             clients: Vec::new(),
             accounts,
             chat_items: Default::default(),
+            groups: Default::default(),
         }
     }
 

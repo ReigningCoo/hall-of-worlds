@@ -4,7 +4,7 @@
 //! the commands; `/me` and `/claim` go to the server; `/trade` opens the trade
 //! window (`trade`); anything else is "Command not known", here.
 
-use shared::chat::{ChatAsk, Command, MAX_CHAT, SystemLine, fits, parse};
+use shared::chat::{ChatAsk, Command, GroupCommand, MAX_CHAT, SystemLine, fits, parse};
 use shared::id::Id;
 use shared::lang::{Args, Lang};
 
@@ -114,14 +114,16 @@ pub(super) fn typed(
             }
             return Typed::Nothing;
         }
-        Command::Unknown(_) => {
+        Command::Group(GroupCommand::Chat(words)) => ChatAsk::Group(words),
+        // The rest come with the Group panel (groups plan PR 2).
+        Command::Group(_) | Command::Unknown(_) => {
             let id = SystemLine::UnknownCommand.key();
             say_here(chat, worded(lang, id, &Args::new()), now);
             return Typed::Nothing;
         }
     };
     let words = match &ask {
-        ChatAsk::Say(words) | ChatAsk::Me(words) => words,
+        ChatAsk::Say(words) | ChatAsk::Me(words) | ChatAsk::Group(words) => words,
         ChatAsk::Tell { text, .. } => text,
         ChatAsk::Claim(_) => return Typed::Ask(ask),
     };

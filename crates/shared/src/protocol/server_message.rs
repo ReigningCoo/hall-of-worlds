@@ -6,13 +6,11 @@ use super::login::{EmailAddress, LoginMethod, SessionToken};
 use super::{Keeper, Landed, OnlineState, Strike, TradeNews, WorldChunk, WorldInfo};
 use crate::ability::{Ability, ActionBar};
 use crate::difficulty::{Difficulties, Difficulty};
-use crate::ground::Load;
-use crate::id::Id;
 use crate::item::{Inventory, Item, StackLimits};
 use crate::mob::EntityLook;
 use crate::role::{DebugTool, Powers, RoleBadge, ShownRole};
-use crate::vitals::VitalNow;
-use crate::world::WorldTime;
+use crate::{ground::Load, id::Id};
+use crate::{vitals::VitalNow, world::WorldTime};
 use serde::{Deserialize, Serialize};
 
 /// From the server to a client.
@@ -178,8 +176,8 @@ pub enum ServerMessage {
     /// rules go by: after `Sheet` on joining, and whenever they change.
     Attributes(crate::sheet::Attributes),
     /// Someone's Health and Mana now: `who` is `None` for the player's own (after
-    /// `Sheet`, and whenever they change other than by refilling), and later a
-    /// party member's id. The client refills them itself (`VitalNow::after`).
+    /// `Sheet`, and whenever they change other than by refilling), or a group
+    /// member's id. The client refills them itself (`VitalNow::after`).
     Vitals {
         who: Option<Id>,
         health: VitalNow,
@@ -297,4 +295,6 @@ pub enum ServerMessage {
     Searching(bool),
     /// A line of chat for the player (`crate::chat`): said, done, told, or the server's.
     Chat(crate::chat::ChatLine),
+    /// News of the player's group or an invite to one (`crate::group`).
+    Group(crate::group::GroupNews),
 }
