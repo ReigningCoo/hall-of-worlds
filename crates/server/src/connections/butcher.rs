@@ -57,7 +57,8 @@ fn in_reach<'a>(
     let found = level.corpses.get_mut(&corpse)?;
     let now = crate::quests::unix_now().max(0) as u64;
     let near = shared::ground::in_reach(client.size(), visit.spot(), found.look.at);
-    (near && !found.gone(now)).then_some(found)
+    let loot = found.holds(&level.ground);
+    (near && !found.gone(now, loot)).then_some(found)
 }
 
 /// Refuses, saying why in the log. Whether the client is still there.

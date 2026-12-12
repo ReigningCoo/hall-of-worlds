@@ -26,6 +26,8 @@ fn by_a_cow(died: u64) -> (TestClient, Id) {
         stage: Stage::Adult,
         heading: Default::default(),
         at,
+        loot: false,
+        parts: false,
     };
     let level = test.world.site_mut(site).levels.entry(index).or_default();
     level.corpses.insert(id, CorpseSave { corpse, look, died });
@@ -130,4 +132,72 @@ fn told_ground_has_meat(test: &TestClient) -> bool {
     level.is_some_and(|level| {
         (level.ground.values().flatten()).any(|item| item.kind == ItemKind::Meat)
     })
+}
+
+#[test]
+fn bodies_go_by_what_is_left_in_them() {
+    let id = Id::for_test(5);
+    let look = CorpseLook {
+        id,
+        kind: CreatureKind::Goblin,
+        gender: Gender::Male,
+        appearance: Default::default(),
+        stage: Stage::Adult,
+        heading: Default::default(),
+        at: shared::spot::Spot::new(0, 0),
+        loot: false,
+        parts: false,
+    };
+    let died = 1_000;
+    let body = CorpseSave {
+        corpse: Corpse::bare(id),
+        look,
+        died,
+    };
+    let lasts = shared::butchery::BODY_LASTS_SECONDS;
+    // Nothing to butcher: gone once emptied, or a bag after a minute.
+    assert!(body.gone(died, false));
+    assert!(!body.gone(died + lasts - 1, true));
+    assert!(body.gone(died + lasts, true));
+    // Parts left: its hour, whatever it holds.
+    let animal = Carcass::of_kind(CreatureKind::Cattle).expect("cattle");
+    let cow = CorpseSave {
+        corpse: Corpse::new(&animal, id, 500_000, Condition::default()),
+        ..body
+    };
+    assert!(!cow.gone(died + lasts, false));
+    assert!(!cow.gone(died + lasts, true));
+    assert!(cow.gone(died + shared::butchery::CORPSE_LASTS_SECONDS, true));
+}
+
+#[test]
+fn a_body_holds_its_loot_hidden_until_it_goes() {
+    let (mut test, cow) = by_a_cow(now());
+    let visit = test.client.visit.as_ref().unwrap();
+    let (site, index, at) = (visit.id(), visit.index(), visit.spot());
+    let level = test.world.site_mut(site).levels.get_mut(&index).unwrap();
+    let knife = shared::item::Item::new(Id::for_test(9), shared::item::ItemKind::Dagger);
+    crate::ground::lay_at(&mut level.ground, at, [knife]);
+    sync(std::slice::from_mut(&mut test.client), &mut test.world);
+    let told = test.send(&[]);
+    let looks = told.iter().find_map(|message| match message {
+        ServerMessage::Butcher(ButcherNews::Corpses(looks)) => Some(looks.clone()),
+        _ => None,
+    });
+    let looks = looks.expect("told of the body");
+    assert_eq!(looks.len(), 1);
+    assert!(looks[0].loot && looks[0].parts && looks[0].id == cow);
+    // Its things are reached as a bag's, but not shown as one.
+    crate::ground::sync(std::slice::from_mut(&mut test.client), &mut test.world);
+    let mut told = told;
+    told.extend(test.send(&[]));
+    assert!(
+        told.iter()
+            .any(|m| matches!(m, ServerMessage::GroundItems { items, .. } if !items.is_empty()))
+    );
+    assert!(
+        !told
+            .iter()
+            .any(|m| matches!(m, ServerMessage::GroundSeen { at: seen, .. } if *seen == at))
+    );
 }

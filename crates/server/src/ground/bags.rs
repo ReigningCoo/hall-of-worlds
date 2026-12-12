@@ -52,6 +52,13 @@ pub(crate) fn drop_at(
     let nearest = (bags_in_reach(bags, size, at).into_iter())
         .find(|bag| !bags[bag].iter().any(|item| item.placed_heading().is_some()));
     let into = nearest.unwrap_or(at);
+    lay_at(bags, into, items);
+    nearest.is_none().then_some(into)
+}
+
+/// Puts these on the ground exactly at `at`, in the bag there or a new one:
+/// a body's things lie under it (`corpses::leave`).
+pub(crate) fn lay_at(bags: &mut Bags, at: Spot, items: impl IntoIterator<Item = Item>) {
     // Yeast, casks, resting food and decay on the ground go by real time
     // (`shared::yeast`, `shared::ferment`, `shared::food`, `shared::durability`).
     let now = crate::quests::unix_now().max(0) as u64;
@@ -62,8 +69,7 @@ pub(crate) fn drop_at(
         item.lay_casks_down(now);
         item
     });
-    bags.entry(into).or_default().extend(items);
-    nearest.is_none().then_some(into)
+    bags.entry(at).or_default().extend(items);
 }
 
 /// Puts this on the ground by the player, as the newest in its bag. A new pile

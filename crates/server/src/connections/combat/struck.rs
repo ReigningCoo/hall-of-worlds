@@ -71,8 +71,8 @@ pub(crate) fn die_of_poison(client: &mut Client, world: &mut ServerWorld, tick: 
     true
 }
 
-/// Killed: their skills take their difficulty's rust, what it drops falls
-/// where they died (Hard and Ironman), then they are put out of the site onto the world map, whole
+/// Killed: their skills take their difficulty's rust, what it drops lies
+/// under their body where they died (Hard and Ironman), then they are put out of the site onto the world map, whole
 /// again, and told (owner, 2026-11-07, for now). On Ironman they are deleted
 /// after this tick's blows (`died_for_good`).
 pub(super) fn killed(client: &mut Client, world: &mut ServerWorld, tick: u64) {
@@ -102,9 +102,8 @@ pub(super) fn killed(client: &mut Client, world: &mut ServerWorld, tick: u64) {
             client.in_log(),
             dropped.len()
         );
-        for item in dropped {
-            crate::ground::put_down(client, world, item);
-        }
+        // Under their body where they fell (combat feedback plan PR 6).
+        crate::corpses::leave_player(client, world, dropped);
         client.speed = client.sheet.speed(&client.inventory);
         client.send_inventory();
     }

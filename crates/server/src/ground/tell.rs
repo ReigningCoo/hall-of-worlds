@@ -120,6 +120,12 @@ fn tell_bags(client: &mut Client, world: &mut ServerWorld) {
         let level = world.site(site).levels.get(&index);
         let ground = level.map(|level| &level.ground);
         let lying = ground.into_iter().flat_map(|ground| ground.iter());
+        // What a body holds lies under it, unseen as a bag until it goes
+        // (combat feedback plan PR 6).
+        let under_body = |at: &Spot| {
+            level.is_some_and(|level| level.corpses.values().any(|body| body.look.at == *at))
+        };
+        let lying = lying.filter(|(at, _)| !under_body(at));
         piles.extend(lying.map(|(&at, items)| (at, Load::of(items))));
     }
     if let Some(find) = crate::quests::find_here(client, world) {

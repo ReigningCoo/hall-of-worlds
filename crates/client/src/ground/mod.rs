@@ -26,6 +26,7 @@ mod server;
 mod shield;
 mod show;
 mod spawn;
+mod vanish;
 
 use assets::{make_assets, sparkle_scale, sparkle_up};
 use clicks::{change_of_mind, find_hovered, follow_click, open_on_arrival};
@@ -39,6 +40,7 @@ use raise::raise_bags;
 use server::read_server;
 use show::show_bags;
 use spawn::set_bag;
+use vanish::vanish_bags;
 
 /// A sparkle's main star: how long its points are, and how thin.
 const STAR_LONG: f32 = 7.0;
@@ -90,6 +92,7 @@ impl Plugin for GroundPlugin {
                     read_server,
                     show_placing.after(PlayerSystems::Travel),
                     raise_bags.after(read_server),
+                    vanish_bags.after(read_server),
                     find_hovered.in_set(View3dSystems::Click),
                     (change_of_mind, follow_click)
                         .chain()

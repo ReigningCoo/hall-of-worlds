@@ -1,8 +1,17 @@
-//! A killed animal leaving its corpse.
+//! The dead leaving their bodies (combat feedback plan PR 6): an animal's
+//! with its parts to butcher, anyone's holding what they had, which lies on
+//! the ground under it as a bag (`ground::lay_at`).
 
 use shared::butchery::{Condition, Corpse};
-use shared::livestock::{Carcass, stage_of};
+use shared::creature::CreatureKind;
+use shared::facing::Heading;
+use shared::gender::Gender;
+use shared::id::Id;
+use shared::item::Item;
+use shared::livestock::{Carcass, Stage, stage_of};
 use shared::protocol::CorpseLook;
+use shared::sheet::Appearance;
+use shared::spot::Spot;
 
 use super::CorpseSave;
 use crate::ServerWorld;
@@ -10,27 +19,73 @@ use crate::entities::Mob;
 use crate::storage::SiteId;
 
 /// A mob that has died on this level (`place`'s site, its own level
-/// `here_index`, where its things fall too) leaves its corpse where it lay,
-/// if it is an animal (`Carcass::of_kind`); people leave none.
-pub(crate) fn leave(world: &mut ServerWorld, (site, here_index): (SiteId, u32), dead: &Mob) {
-    let Some(animal) = Carcass::of_kind(dead.kind) else {
-        return;
-    };
+/// `here_index`) leaves its body where it lay, holding `loot`: an animal
+/// in the livestock or hunted table (`Carcass::of_kind`) with its parts, any
+/// other only if it had something.
+pub(crate) fn leave(
+    world: &mut ServerWorld,
+    (site, here_index): (SiteId, u32),
+    dead: &Mob,
+    loot: Vec<Item>,
+) {
     let minutes = world.minutes().max(0.0) as u64;
-    let condition = Condition::of(&animal, dead.id, dead.gender, minutes);
-    let corpse = Corpse::new(&animal, dead.id, dead.kind.def().weight, condition);
-    let look = CorpseLook {
-        id: dead.id,
+    let corpse = Carcass::of_kind(dead.kind).map(|animal| {
+        let condition = Condition::of(&animal, dead.id, dead.gender, minutes);
+        Corpse::new(&animal, dead.id, dead.kind.def().weight, condition)
+    });
+    let shown = Shown {
         kind: dead.kind,
         gender: dead.gender,
         appearance: dead.appearance.clone(),
         stage: stage_of(dead.kind, dead.id, minutes),
         heading: dead.heading,
-        at: dead.spot,
+    };
+    lie(
+        (world, site, here_index),
+        (dead.id, dead.spot),
+        shown,
+        corpse,
+        loot,
+    );
+}
+
+/// How a body looks, as it lies.
+pub(crate) struct Shown {
+    pub kind: CreatureKind,
+    pub gender: Gender,
+    pub appearance: Appearance,
+    pub stage: Stage,
+    pub heading: Heading,
+}
+
+/// A body (`id`) lying at `at` on a level, with its parts (if an animal's)
+/// and holding `loot` at its place. Nothing at all leaves nothing.
+pub(crate) fn lie(
+    (world, site, here_index): (&mut ServerWorld, SiteId, u32),
+    (id, at): (Id, Spot),
+    shown: Shown,
+    corpse: Option<Corpse>,
+    loot: Vec<Item>,
+) {
+    if corpse.is_none() && loot.is_empty() {
+        return;
+    }
+    let look = CorpseLook {
+        id,
+        kind: shown.kind,
+        gender: shown.gender,
+        appearance: shown.appearance,
+        stage: shown.stage,
+        heading: shown.heading,
+        at,
+        loot: false,
+        parts: false,
     };
     let died = crate::quests::unix_now().max(0) as u64;
+    let corpse = corpse.unwrap_or_else(|| Corpse::bare(id));
     let level = world.site_mut(site).levels.entry(here_index).or_default();
-    level
-        .corpses
-        .insert(dead.id, CorpseSave { corpse, look, died });
+    if !loot.is_empty() {
+        crate::ground::lay_at(&mut level.ground, at, loot);
+    }
+    level.corpses.insert(id, CorpseSave { corpse, look, died });
 }

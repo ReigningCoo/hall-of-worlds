@@ -137,4 +137,15 @@ impl Corpse {
     pub fn is_empty(&self) -> bool {
         self.parts.is_empty()
     }
+
+    /// A body with nothing to butcher (a person's, or a creature with no
+    /// carcass), kept only for what it holds: no animal, no parts.
+    pub fn bare(id: Id) -> Self {
+        Corpse {
+            id,
+            animal: String::new(),
+            young: false,
+            parts: Vec::new(),
+        }
+    }
 }

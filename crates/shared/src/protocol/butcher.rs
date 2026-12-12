@@ -13,8 +13,9 @@ use crate::livestock::Stage;
 use crate::sheet::Appearance;
 use crate::spot::Spot;
 
-/// A corpse as the player sees it: the animal lying on its side where it
-/// fell, never a target.
+/// A body as the player sees it: the creature lying on its side where it
+/// fell, never a target. An animal's may be butchered (`parts`), and any
+/// may hold what the dead had (`loot`), taken as from a bag.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CorpseLook {
     /// The dead animal's id, which the corpse keeps.
@@ -25,6 +26,12 @@ pub struct CorpseLook {
     pub stage: Stage,
     pub heading: Heading,
     pub at: Spot,
+    /// It holds things, lying in reach as a bag's (combat feedback plan PR 6).
+    #[serde(default)]
+    pub loot: bool,
+    /// It has parts left to butcher.
+    #[serde(default)]
+    pub parts: bool,
 }
 
 /// About corpses (`ClientMessage::Butcher`).

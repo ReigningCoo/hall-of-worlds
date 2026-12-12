@@ -6,7 +6,7 @@ use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
 
 use super::corpses::Corpse;
-use crate::common::{Lying, TokenModel};
+use crate::common::{Fallen, Lying, TokenModel};
 use crate::view3d::{MODEL_SCALE, TOKEN_HALF_THICKNESS};
 
 /// How a model standing with these points (millimetres, up +y, left +x)
@@ -25,18 +25,25 @@ pub(super) fn lying_of(points: impl Iterator<Item = [f32; 3]>, sink: f32) -> Opt
         lift: -low - sink,
         shift: tall / 2.0,
         thick: high - low,
+        sink,
+        fell: None,
     })
 }
 
-/// Corpses whose models are built but not yet laid down.
-type Standing<'w, 's> =
-    Query<'w, 's, (Entity, &'static TokenModel), (With<Corpse>, Without<Lying>)>;
+/// Bodies whose models are built but not yet laid down: those told of, and
+/// those just fallen (collapsing from when they died).
+type Standing<'w, 's> = Query<
+    'w,
+    's,
+    (Entity, &'static TokenModel, Option<&'static Fallen>),
+    (Or<(With<Corpse>, With<Fallen>)>, Without<Lying>),
+>;
 
-/// Lays every corpse's model down once it is built.
+/// Lays every body's model down once it is built.
 pub(super) fn lay_down(corpses: Standing, meshes: Res<Assets<Mesh>>, mut commands: Commands) {
     // With no base, a model would stand on where the base's top would be.
     let sink = 2.0 * TOKEN_HALF_THICKNESS / MODEL_SCALE;
-    for (entity, model) in &corpses {
+    for (entity, model, fallen) in &corpses {
         let Some(skin) = meshes.get(&model.0.skin) else {
             continue;
         };
@@ -46,7 +53,8 @@ pub(super) fn lay_down(corpses: Standing, meshes: Res<Assets<Mesh>>, mut command
             continue;
         };
         if let Some(lying) = lying_of(points.iter().copied(), sink) {
-            commands.entity(entity).insert(lying);
+            let fell = fallen.map(|fallen| fallen.since);
+            commands.entity(entity).insert(Lying { fell, ..lying });
         }
     }
 }
