@@ -94,6 +94,8 @@ fn marks_app() -> (App, MapPictures, Entity) {
         .init_resource::<CurrentDungeon>()
         .init_resource::<OtherLevels>()
         .init_resource::<crate::quests::TrackedDots>()
+        .init_resource::<crate::common::OwnGroup>()
+        .insert_resource(State::new(crate::common::GameView::Dungeon))
         .insert_resource(MarksLayer(Some(under(Some(((50.0, 50.0), 50.0))))))
         .add_systems(Update, draw_marks);
     let mut images = app.world_mut().resource_mut::<Assets<Image>>();

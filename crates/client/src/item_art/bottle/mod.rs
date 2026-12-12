@@ -9,17 +9,16 @@ use std::f32::consts::FRAC_PI_2;
 use super::{CAMERA_AT, CAMERA_UP, Part};
 
 // Split into files (`cargo xtask lint` keeps files small).
-mod front;
 mod glass;
 mod heart;
 mod liquid;
 mod liquid_body;
 mod liquid_colour;
-mod liquid_features;
 mod liquid_parts;
 mod look;
+mod mask;
+mod motion;
 mod profiles;
-mod spheres;
 mod stopper;
 mod surface;
 
@@ -27,6 +26,7 @@ pub use liquid::LiquidLook;
 // The ointment's salve takes a potion's colours (`ointment.rs`).
 pub(super) use liquid_colour::{main_colour, second_colour};
 pub use look::{BottleLook, Glass, Shape, Stopper};
+pub use motion::{LiquidMotion, MASK_PIXELS, liquid_motion};
 use profiles::profile;
 use surface::Surface;
 
@@ -46,24 +46,14 @@ pub(super) fn bottle_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
-    let turn = Quat::from_rotation_x(-FRAC_PI_2 + TILT);
-    let view = turn.inverse() * CAMERA_AT.normalize();
     let outline = profile(look.shape);
-    let mut surfaces = vec![(Surface::lathe(&outline), outline.shoulder)];
-    if look.shape == Shape::Heart {
-        surfaces.push((heart::heart_body(), f32::INFINITY));
-    }
     let (stopper, reach) =
         stopper::stopper_parts(look.stopper, look.glass, &outline, meshes, materials);
-    let mut points: Vec<Vec3> = surfaces
-        .iter()
-        .flat_map(|(surface, _)| surface.rows.iter().flatten().copied())
-        .collect();
-    points.extend((0..8).map(|i| {
-        let angle = i as f32 * FRAC_PI_2 / 2.0;
-        Vec3::new(angle.sin(), 0.0, angle.cos()) * reach.radius + Vec3::Y * reach.top
-    }));
-    let fitted = fit(&points, turn);
+    let Frame {
+        surfaces,
+        view,
+        fitted,
+    } = frame(look, &outline, &reach);
     let (far, near) = glass::materials(look.glass, liquid.is_some(), materials);
     let top = liquid.map(|_| liquid_body::levels(look.shape).1);
     let mut solid = Vec::new();
@@ -93,6 +83,37 @@ pub(super) fn bottle_parts(
     }
     solid.extend(clear);
     solid
+}
+
+/// A bottle's glass surfaces (each with the height its neck starts at), the way
+/// to the camera in the bottle's space, and where it goes in the picture.
+struct Frame {
+    surfaces: Vec<(Surface, f32)>,
+    view: Vec3,
+    fitted: Transform,
+}
+
+/// The bottle's frame, with its stopper reaching this far.
+fn frame(look: &BottleLook, outline: &profiles::Profile, reach: &stopper::Reach) -> Frame {
+    let turn = Quat::from_rotation_x(-FRAC_PI_2 + TILT);
+    let view = turn.inverse() * CAMERA_AT.normalize();
+    let mut surfaces = vec![(Surface::lathe(outline), outline.shoulder)];
+    if look.shape == Shape::Heart {
+        surfaces.push((heart::heart_body(), f32::INFINITY));
+    }
+    let mut points: Vec<Vec3> = surfaces
+        .iter()
+        .flat_map(|(surface, _)| surface.rows.iter().flatten().copied())
+        .collect();
+    points.extend((0..8).map(|i| {
+        let angle = i as f32 * FRAC_PI_2 / 2.0;
+        Vec3::new(angle.sin(), 0.0, angle.cos()) * reach.radius + Vec3::Y * reach.top
+    }));
+    Frame {
+        surfaces,
+        view,
+        fitted: fit(&points, turn),
+    }
 }
 
 /// Turned to face the camera, scaled to `FIT` in the picture and centred.
