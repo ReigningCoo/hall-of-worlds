@@ -19,6 +19,8 @@ fn complete_in(text: &str) -> Option<Completion> {
     let names = Names {
         players: &players,
         partners: &partners,
+        members: &[],
+        invited: &[],
     };
     complete(text, names)
 }

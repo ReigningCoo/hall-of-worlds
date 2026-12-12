@@ -1,0 +1,92 @@
+//! What the server tells of the player's group into `common::OwnGroup`: its
+//! members and invites, members' Health and Mana (`Vitals` with a `who`) and
+//! effects, an invite for the player (the requester) and its going, the group
+//! ending. Forgotten on logging out, losing the connection (the server tells
+//! it again on logging in) or playing another character.
+
+use bevy::prelude::*;
+use shared::group::GroupNews;
+use shared::protocol::ServerMessage;
+
+use super::state::Asked;
+use crate::common::{GameView, OwnGroup, Session, ToldVitals};
+use crate::connection::FromServer;
+
+/// Puts one piece of news into the group and the invite waiting.
+pub(super) fn apply(group: &mut OwnGroup, asked: &mut Asked, news: &GroupNews) {
+    match news {
+        GroupNews::Members {
+            leader,
+            members,
+            invited,
+            size,
+        } => {
+            group.leader = Some(*leader);
+            group.members = members.clone();
+            group.invited = invited.clone();
+            group.size = *size;
+            let ids: Vec<_> = members.iter().map(|member| member.id).collect();
+            group.vitals.retain(|id, _| ids.contains(id));
+            group.effects.retain(|id, _| ids.contains(id));
+        }
+        GroupNews::Invited { by, name } => asked.0 = Some((*by, name.clone())),
+        GroupNews::Uninvited { by } => {
+            if asked.0.as_ref().is_some_and(|(asker, _)| asker == by) {
+                asked.0 = None;
+            }
+        }
+        GroupNews::Effects { who, effects } => {
+            group.effects.insert(*who, effects.clone());
+        }
+        GroupNews::Ended => group.end(),
+        // Said in chat (`chat`).
+        GroupNews::Refused(_) => {}
+    }
+}
+
+pub(super) fn read_server(
+    mut from_server: MessageReader<FromServer>,
+    time: Res<Time>,
+    mut group: ResMut<OwnGroup>,
+    mut asked: ResMut<Asked>,
+) {
+    for FromServer(message) in from_server.read() {
+        match message {
+            ServerMessage::Welcome { character, .. } => {
+                let me = character.map(|character| character.0);
+                if group.me != me {
+                    *group = OwnGroup { me, ..default() };
+                    asked.0 = None;
+                }
+            }
+            ServerMessage::Group(news) => apply(&mut group, &mut asked, news),
+            ServerMessage::Vitals {
+                who: Some(who),
+                health,
+                mana,
+            } => {
+                let told = ToldVitals {
+                    health: *health,
+                    mana: *mana,
+                    at: time.elapsed_secs_f64(),
+                };
+                group.vitals.insert(*who, told);
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Forgets the group on logging out or losing the connection.
+pub(super) fn forget_when_gone(
+    session: Res<Session>,
+    view: Res<State<GameView>>,
+    mut group: ResMut<OwnGroup>,
+    mut asked: ResMut<Asked>,
+) {
+    let gone = !session.is_playing() || *view.get() == GameView::Connecting;
+    if gone && (group.in_group() || asked.0.is_some()) {
+        group.end();
+        asked.0 = None;
+    }
+}

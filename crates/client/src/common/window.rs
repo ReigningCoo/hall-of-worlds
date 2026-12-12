@@ -32,6 +32,21 @@ pub fn frame_settings(keep_drawing: bool, graphics: &GraphicsPrefs) -> WinitSett
     }
 }
 
+/// The window kept as left (native): placed on its monitor, following the
+/// display, remembered, and VSync as chosen.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn register(app: &mut App) {
+    app.add_systems(
+        Update,
+        (
+            super::window_open::place_on_monitor,
+            super::window_follow::follow_display,
+            super::window_save::remember_window,
+            apply_vsync,
+        ),
+    );
+}
+
 /// VSync as chosen (native: a browser shows frames when it likes).
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn apply_vsync(

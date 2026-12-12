@@ -1,6 +1,6 @@
 # shared: group
 
-Groups (the owner's name for parties), for both sides: what a client asks (`GroupAsk`) and is told (`GroupNews`), members as told (`Member`), why an ask came to nothing (`GroupRefusal`, worded in `group.ftl`), and the limits. Not keeping groups (the server's `connections/group`) nor showing them (the client, groups plan PRs 2 and 3). The `/group` and `/g` commands are parsed by `shared::chat` (`GroupCommand`).
+Groups (the owner's name for parties), for both sides: what a client asks (`GroupAsk`) and is told (`GroupNews`), members as told (`Member`), why an ask came to nothing (`GroupRefusal`, worded in `group.ftl`), and the limits. Not keeping groups (the server's `connections/group`) nor showing them (`client: group`). The `/group` and `/g` commands are parsed by `shared::chat` (`GroupCommand`).
 
 ## Files
 
@@ -9,7 +9,7 @@ Groups (the owner's name for parties), for both sides: what a client asks (`Grou
 - `group/member.rs`: `Member { id, name, look: EntityLook, online }` (the look for a picture: position 0, `Feeling::None`).
 - `group/news.rs`: `GroupNews` (`Members { leader, members, invited: Vec<(Id, String)>, size }`, `Invited { by, name }`, `Uninvited { by }` (the requester goes), `Effects { who, effects }`, `Ended`, `Refused(GroupRefusal)`).
 - `group/refusal.rs`: `GroupRefusal` (`NotOnline`, `NotLeader`, `Full { size }`, `InGroup`, `Invited`, `Yourself`, `NoGroup`, `NotMember`, `NoInvite`, `Denied`, `Lapsed`; `key()` in `group.ftl`, `args()`, `SAMPLES`).
-- `crates/shared/src/lang/en/group.ftl`: the refusals' words.
+- `crates/shared/src/lang/en/group.ftl`: the refusals' words, and `group-ended` (said by the client's chat).
 
 ## Public API
 
@@ -21,7 +21,7 @@ Everything above. Messages: `ClientMessage::Group(GroupAsk)`, `ServerMessage::Gr
 
 ## Used by
 
-- The server's `connections/group` and `connections/chat`; the client's `chat` (group lines, `/g`), and later its `group` module.
+- The server's `connections/group` and `connections/chat`; the client's `chat` (group lines, `/group`, `/g`, refusals said) and `group` (`common::OwnGroup`, the requester, the Group panel).
 
 ## Notes
 

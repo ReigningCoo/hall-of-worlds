@@ -1,9 +1,12 @@
 //! Tab completion in the chat box, as pure rules: what the end of the line
-//! can complete to (a command word, the name a command takes first, or a
-//! player after `@`), the grey rest shown after the text, cycling through the
+//! can complete to (a command word, the name a command takes first, a
+//! `/group` subcommand and its name, or a player after `@`), the grey rest shown after the text, cycling through the
 //! matches, typing through them and taking one. `suggest` runs it on the box.
 
-use shared::chat::{COMMANDS, Target, complete_alone, target_of};
+use shared::chat::{COMMANDS, Target, complete_alone, group_alone, target_of};
+
+mod group;
+use group::group_part;
 
 /// What is being completed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14,6 +17,10 @@ pub(super) enum Kind {
     Target(Target),
     /// A player's name after `@`.
     At,
+    /// A `/group` subcommand.
+    GroupSub,
+    /// The name a `/group` subcommand takes.
+    GroupName(Target),
 }
 
 /// A suggestion showing: what it completes and the matches to cycle through.
@@ -39,6 +46,10 @@ pub(super) struct Names<'a> {
     pub players: &'a [String],
     /// Who can be traded with, in the dropdown's order, none greyed.
     pub partners: &'a [String],
+    /// The group's other members (`/group remove`, `promote`).
+    pub members: &'a [String],
+    /// Who the group has invited (`/group cancel`).
+    pub invited: &'a [String],
 }
 
 /// Whether `name` begins with `stem`, case ignored.
@@ -49,7 +60,9 @@ fn starts(name: &str, stem: &str) -> bool {
 /// What the end of `text` can complete to, if anything (`None` with no
 /// match that adds anything).
 pub(super) fn complete(text: &str, names: Names) -> Option<Completion> {
-    let found = command_or_target(text, names).or_else(|| at_name(text, names))?;
+    let found = group_part(text, names)
+        .or_else(|| command_or_target(text, names))
+        .or_else(|| at_name(text, names))?;
     let mut found = found;
     found.matches.retain(|name| starts(name, &found.stem));
     let adds = (0..found.matches.len()).any(|at| {
@@ -105,6 +118,8 @@ fn command_or_target(text: &str, names: Names) -> Option<Completion> {
     let matches = match target {
         Target::Player => names.players,
         Target::TradePartner => names.partners,
+        Target::Member => names.members,
+        Target::Invited => names.invited,
     };
     let kind = Kind::Target(target);
     Some(Completion::new(
@@ -152,7 +167,8 @@ impl Completion {
     /// The match shown goes in double quotes: a name with spaces after a
     /// command.
     fn quoted(&self) -> bool {
-        matches!(self.kind, Kind::Target(_)) && self.name().contains(char::is_whitespace)
+        matches!(self.kind, Kind::Target(_) | Kind::GroupName(_))
+            && self.name().contains(char::is_whitespace)
     }
 
     /// The line as the box holds it while the suggestion shows.
@@ -227,6 +243,8 @@ impl Completion {
             Kind::Command => complete_alone(self.name()),
             Kind::Target(target) => target == Target::TradePartner,
             Kind::At => false,
+            Kind::GroupSub => group_alone(self.name()),
+            Kind::GroupName(_) => true,
         }
     }
 }

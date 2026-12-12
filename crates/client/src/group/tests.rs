@@ -1,0 +1,99 @@
+use shared::group::{GroupAsk, GroupNews};
+use shared::id::Id;
+
+use super::input::ask_of;
+use super::markup::{ASKED, BUTTON, PANEL};
+use super::read::apply;
+use super::show::invitable;
+use super::state::{Asked, GroupPanel, Row};
+use crate::common::{OwnGroup, led_group};
+use crate::dom::UiValue;
+
+#[test]
+fn the_markup_is_good() {
+    PANEL.assert_good();
+    ASKED.assert_good();
+    BUTTON.assert_good();
+}
+
+#[test]
+fn members_news_replaces_the_group_and_ended_forgets_it() {
+    let (mut group, mut asked) = (OwnGroup::default(), Asked::default());
+    let told = led_group();
+    group.me = told.me;
+    group.effects.insert(Id::for_test(9), Vec::new());
+    let news = GroupNews::Members {
+        leader: Id::for_test(1),
+        members: told.members.clone(),
+        invited: told.invited.clone(),
+        size: 3,
+    };
+    apply(&mut group, &mut asked, &news);
+    assert!(group.in_group() && group.leads() && group.full());
+    assert!(group.effects.is_empty(), "a member gone is forgotten");
+    apply(&mut group, &mut asked, &GroupNews::Ended);
+    assert!(!group.in_group());
+    assert_eq!(group.me, told.me);
+}
+
+#[test]
+fn an_invite_waits_until_answered_or_taken_back() {
+    let (mut group, mut asked) = (OwnGroup::default(), Asked::default());
+    let by = Id::for_test(5);
+    let invited = GroupNews::Invited {
+        by,
+        name: "Eve".into(),
+    };
+    apply(&mut group, &mut asked, &invited);
+    assert_eq!(asked.0, Some((by, "Eve".into())));
+    let other = GroupNews::Uninvited {
+        by: Id::for_test(6),
+    };
+    apply(&mut group, &mut asked, &other);
+    assert!(asked.0.is_some(), "only its own asker takes it back");
+    apply(&mut group, &mut asked, &GroupNews::Uninvited { by });
+    assert!(asked.0.is_none());
+}
+
+#[test]
+fn only_players_outside_the_group_can_be_invited() {
+    let group = led_group();
+    let seen = [
+        (Id::for_test(4), "zed"),
+        (Id::for_test(2), "Bob"),
+        (Id::for_test(3), "Cid"),
+        (Id::for_test(5), "Amy"),
+        (Id::for_test(1), "Ann"),
+    ];
+    let found = invitable(seen.into_iter(), &group);
+    let names: Vec<_> = found.iter().map(|(_, name)| name.as_str()).collect();
+    assert_eq!(names, ["Amy", "zed"]);
+}
+
+#[test]
+fn the_panels_controls_ask_by_the_row_pressed() {
+    let mut panel = GroupPanel {
+        rows: vec![Row::Member(Id::for_test(2)), Row::Invited(Id::for_test(3))],
+        invitable: vec![
+            (Id::for_test(4), "Dee".into()),
+            (Id::for_test(5), "Eve".into()),
+        ],
+        chosen: Some(Id::for_test(4)),
+        ..Default::default()
+    };
+    let choice = UiValue::Choice {
+        value: "1".into(),
+        index: 1,
+    };
+    assert_eq!(ask_of(&mut panel, "who", None, &choice), None);
+    let pressed = UiValue::Pressed;
+    let invite = ask_of(&mut panel, "invite", None, &pressed);
+    assert_eq!(invite, Some(GroupAsk::Invite("Eve".into())));
+    let remove = ask_of(&mut panel, "remove", Some(0), &pressed);
+    assert_eq!(remove, Some(GroupAsk::Remove(Id::for_test(2))));
+    let cancel = ask_of(&mut panel, "cancel", Some(1), &pressed);
+    assert_eq!(cancel, Some(GroupAsk::Cancel(Id::for_test(3))));
+    assert_eq!(ask_of(&mut panel, "remove", Some(1), &pressed), None);
+    let leave = ask_of(&mut panel, "leave", None, &pressed);
+    assert_eq!(leave, Some(GroupAsk::Leave));
+}

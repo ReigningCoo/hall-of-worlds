@@ -12,6 +12,7 @@ use crate::dom::Dom;
 pub(super) fn tab_words(key: &TabKey, unread: bool) -> String {
     let name = match key {
         TabKey::Global => "Global",
+        TabKey::Group => "Group",
         TabKey::Tell(name) => name,
     };
     if unread {
