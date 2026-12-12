@@ -13,11 +13,12 @@ use super::filters::Filters;
 pub enum Side {
     /// The caster themself.
     Caster,
-    /// A friend: another player until parties exist.
+    /// A friend: another player in the caster's group.
     Friend,
     /// Anything hostile to the caster.
     Enemy,
-    /// Neither (timid animals): only unfiltered steps reach them.
+    /// Neither (timid animals, players outside the caster's group): only
+    /// unfiltered steps reach them.
     Neutral,
 }
 

@@ -29,7 +29,7 @@ Every way in leads to the same inn, whichever world you came from. Leaving throu
 - **The kitchen, brewing and ageing rooms**: through the doors at either end of the back wall, with hearths, an alchemy bench and casks to cook, brew and ferment with.
 - **Your own room**: upstairs, a bedroom that is yours alone, with a chest and a wardrobe. What you leave in it is kept, and it is the same room whichever world you came from. Nobody else sees you in it. You can furnish it with furniture you make ([woodwork](woodwork#furniture-in-your-room)).
 
-The inn is shared with up to 30 other travellers at a time; when it is full, a new copy of it opens. Anything left lying in its public rooms is cleared away after a couple of minutes, so don't leave things on the floor.
+The inn is shared with up to 30 other travellers at a time; when it is full, a new copy of it opens. Going in, you join the copy someone in your group is in, if it has room. Anything left lying in its public rooms is cleared away after a couple of minutes, so don't leave things on the floor.
 
 ## The folk
 

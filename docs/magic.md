@@ -47,7 +47,7 @@ Nothing reaches through walls.
 
 - **Self** aims the first where at you, whoever you have targeted: Self and Surround is a ring round you.
 - **Friend** and **Enemy** aim it at your target if it is one, else at the nearest one in reach; with nobody of that side about, the spell fizzles. They also limit what the first step can hit: an Enemy missile flies past a friend in the way.
-- For now, a friend is another player, and an enemy anything hostile to you. Timid animals are neither.
+- A friend is another player in your group, and an enemy anything hostile to you. Timid animals and players outside your group are neither.
 
 A spell whose first step hits nothing fizzles: you lose the moment spent casting it, but not the Mana.
 
@@ -83,7 +83,7 @@ What an effect leaves on you for a while shows in the bar at the top of the scre
 
 Harmful magic is resisted, so some of it always gets through and some is lost. Harm, cold, poison and drained Mana are resisted by Aura, with the Warding skill. Being held still, calmed and frightened are resisted by Will, with Warding; curses, slowing and weakening by Aura, with Warding. A Warding spell makes you better at both. Taking an effect away is never resisted.
 
-Spells never kill you or your friends: harm from your own spells stops at 1 Health.
+Spells never kill you or any other player: harm from your own spells stops at 1 Health.
 
 ## Mana
 

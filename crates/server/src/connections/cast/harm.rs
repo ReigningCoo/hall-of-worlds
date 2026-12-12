@@ -1,8 +1,9 @@
 //! Harmful outcomes landing as Health lost (magic plan PR 11): fire, cold,
 //! steam and harm (Heal reversed), by the caster's skill against each
 //! target's Aura and Warding (`spell::resisted`). Fire does half to the wet
-//! and dries them. Spells never take the caster or a friend below 1 Health
-//! (`spell::spared_harm`), so players are never killed by them; mobs die as
+//! and dries them. Spells never take a player below 1 Health, whether the
+//! caster, a group mate or not (`spell::spared_harm` as a friend: there is no
+//! PvP), so players are never killed by them; mobs die as
 //! by a blow. The caster hears of each.
 
 use shared::bonus::Cancel;
@@ -49,9 +50,8 @@ pub(super) fn harm_targets(
     for &index in targets {
         let id = at.present.ids[index];
         let harm = resisted(before, power, at.present.resistances[index]);
-        let side = at.present.creatures[index].side;
         let done = match at.present.players[index] {
-            Some(player) => harm_player(&mut clients[player], world, (harm, side, fire), at.tick),
+            Some(player) => harm_player(&mut clients[player], world, (harm, fire), at.tick),
             None => {
                 let by = harmer(&clients[caster]);
                 let place = at.place.map(|place| (place, at.index));
@@ -71,12 +71,12 @@ pub(super) fn harm_targets(
 }
 
 /// A player takes `harm` from a spell (never below 1 Health, as the caster
-/// or a friend), half from fire while wet, which dries them: the harm done,
+/// or a friend, whatever side they are on), half from fire while wet, which dries them: the harm done,
 /// Health left per mille, and whether they were dried.
 fn harm_player(
     client: &mut Client,
     world: &mut ServerWorld,
-    (harm, side, fire): (Points, Side, bool),
+    (harm, fire): (Points, bool),
     tick: u64,
 ) -> Option<(Points, u16, bool)> {
     let wet = fire && client.sheet.under_spell(WET, tick);
@@ -88,7 +88,7 @@ fn harm_player(
     let dried = wet && client.sheet.end_spell(WET);
     let limits = client.limits(tick);
     let health = client.sheet.vitals.at(Vital::Health, limits, tick);
-    let harm = spared_harm(harm, health, side);
+    let harm = spared_harm(harm, health, Side::Friend);
     if harm != Points::ZERO {
         // Being hurt ends what it ends, as a blow does.
         client.cancel_effects(Cancel::Hurt, tick);
