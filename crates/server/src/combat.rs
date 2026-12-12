@@ -118,16 +118,19 @@ pub(crate) struct Fight {
 
 impl Fight {
     /// A blow by `attacker` landing on this creature at `tick`: its critical,
-    /// if it is one (caught `off_guard`, or a hidden part met for the first
-    /// time this fight: blunt weapons plan PR 9).
+    /// if it is one (caught `off_guard`, a hidden part met for the first time
+    /// this fight: blunt weapons plan PR 9, or a critical by skill the blow
+    /// rolled, `skilled`: combat feedback plan PR 2).
     pub(crate) fn critical(
         &mut self,
         attacker: Id,
-        (off_guard, hidden): (bool, bool),
+        (off_guard, hidden, skilled): (bool, bool, bool),
         tick: u64,
     ) -> Option<Critical> {
         let first = self.revealed.struck(attacker, hidden, tick);
-        Critical::of_blow(off_guard).or(Critical::of_hidden(first))
+        (Critical::of_blow(off_guard))
+            .or(Critical::of_hidden(first))
+            .or(Critical::of_skill(skilled))
     }
 }
 

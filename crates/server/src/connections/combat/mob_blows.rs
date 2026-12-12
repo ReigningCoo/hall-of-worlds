@@ -81,8 +81,11 @@ pub(crate) fn take_mob_blows(
                 if client.inventory.wear_struck(&hit.met, by, parried) {
                     client.send_inventory();
                 }
-                // A hidden part met for the first time this fight.
-                let critical = client.fight.critical(mob, (false, hit.hidden), tick);
+                // A hidden part met for the first time this fight, or a critical
+                // by skill.
+                let critical = client
+                    .fight
+                    .critical(mob, (false, hit.hidden, hit.skilled), tick);
                 let harm = shared::combat::critical_harm(hit.harm, critical);
                 // Less on Easy, more on Hard and Ironman.
                 let harm = client.playing_on().harm_taken(harm);

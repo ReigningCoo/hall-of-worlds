@@ -252,12 +252,12 @@ pub(crate) fn hit_mob(
         StrikeWith::Bash => (by.fighter).bash_harm(&defender, placed.as_ref(), &mut rng),
         StrikeWith::Swing => (by.fighter).harm(&by.swing, &defender, placed.as_ref(), &mut rng),
     };
-    // A sneak attack (a blow on one caught off guard), or a hidden part met
-    // for the first time this fight.
+    // A sneak attack (a blow on one caught off guard), a hidden part met
+    // for the first time this fight, or a critical by skill.
     let off_guard = one.off_guard();
     let population = world.populations.0.get_mut(&place)?;
     let one = population.mobs.iter_mut().find(|one| one.id == mob)?;
-    let critical = (one.fight).critical(by.id, (off_guard, hit.hidden), tick);
+    let critical = (one.fight).critical(by.id, (off_guard, hit.hidden, hit.skilled), tick);
     let harm = shared::combat::critical_harm(hit.harm, critical);
     let harmer = Harmer {
         id: by.id,

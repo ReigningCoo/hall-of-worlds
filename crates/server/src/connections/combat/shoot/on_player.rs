@@ -6,7 +6,7 @@
 //! shooter in their field of view): no harm, the shield's leaf practised,
 //! and a pilum or angon so stopped lowers their Defence a while.
 
-use shared::combat::{Fighter, Guard, ShotHit, Wielded, placed_block};
+use shared::combat::{Critical, Fighter, Guard, ShotHit, Wielded, critical_harm, placed_block};
 use shared::creature::CreatureKind;
 use shared::durability::Striking;
 use shared::id::Id;
@@ -63,14 +63,18 @@ pub(super) fn shot_player(
     if blocked {
         return blocked_by_shield(client, world, (shot, mob, kind, hit.shield), (false, tick));
     }
-    let harm = Points(hit.harm.milli().saturating_add(fire.milli()));
+    // A critical by skill doubles the shot's own harm, not its fire.
+    let critical = Critical::of_skill(hit.skilled);
+    let harm = critical_harm(hit.harm, critical);
+    let critical = critical.is_some();
+    let harm = Points(harm.milli().saturating_add(fire.milli()));
     // Less on Easy, more on Hard and Ironman.
     let harm = client.playing_on().harm_taken(harm);
     let left = struck(
         client,
         world,
         (harm, hit.struck, hit.shield),
-        (kind, false),
+        (kind, critical),
         tick,
     );
     client.link.send(&ServerMessage::AbilityLanded {
@@ -80,7 +84,7 @@ pub(super) fn shot_player(
             harm,
             left,
             struck: hit.struck,
-            critical: false,
+            critical,
             kind: shared::combat::HarmKind::Blow,
         },
     });

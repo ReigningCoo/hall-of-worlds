@@ -14,7 +14,8 @@ use bevy::prelude::*;
 
 use super::Frozen;
 use super::action::{
-    Doing, Flinching, Sitting, SpellCast, act, casting, doing, flinch_pose, on_seat, seated,
+    Doing, Flinching, Shaking, Sitting, SpellCast, act, casting, doing, flinch_pose, on_seat,
+    seated, shake_pose,
 };
 use super::gait::{Body, sneak, walk};
 use super::idle::idle;
@@ -35,7 +36,7 @@ type Joints<'w, 's> = Query<
 >;
 
 /// What each model's owner is doing: acting, casting, who they are,
-/// flinching, busy, and where they stand.
+/// flinching or shaking, busy, and where they stand.
 type Owners<'w, 's> = Query<
     'w,
     's,
@@ -43,7 +44,7 @@ type Owners<'w, 's> = Query<
         Option<&'static Acting>,
         Option<&'static SpellCast>,
         Option<&'static Other>,
-        Option<&'static Flinching>,
+        (Option<&'static Flinching>, Option<&'static Shaking>),
         Option<&'static Doing>,
         Option<&'static MapPosition>,
     ),
@@ -145,7 +146,7 @@ pub(super) fn animate(
             let weight = 1.0 - 0.8 * walker.moving;
             pose = pose.and(&idle(&body, count, now, walker.seed, weight));
         }
-        if let Ok((acting, cast, other, flinching, busy, at)) = owners.get(view.owner) {
+        if let Ok((acting, cast, other, (flinching, shaking), busy, at)) = owners.get(view.owner) {
             let kind = other.map(|other| other.kind);
             // Busy since anything else began: that is acted out instead.
             let busy = busy.filter(|busy| {
@@ -190,6 +191,13 @@ pub(super) fn animate(
                 && let Some((flinch, weight)) = flinch_pose(&body, count, now - since)
             {
                 flinch.over(&mut pose, rig, weight);
+            }
+            // A critical hit's shake, on top; none under Reduce Motion.
+            if !still
+                && let Some(&Shaking(since)) = shaking
+                && let Some((shake, weight)) = shake_pose(&body, count, now - since)
+            {
+                shake.over(&mut pose, rig, weight);
             }
         }
         for &joint in anchor.joints() {

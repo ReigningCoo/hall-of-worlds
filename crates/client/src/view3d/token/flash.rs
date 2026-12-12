@@ -26,11 +26,13 @@ pub(super) const FLASH_RED: Color = Color::srgb(0.9, 0.05, 0.05);
 /// On a token's owner: its token is drawn red until the time is up, and then
 /// this is taken off. Adding it again starts the flash again. With the place a
 /// blow struck, a model flashes dull red with that place bright; without one
-/// (a spell, a picture with no model) all of it is bright.
+/// (a spell, a picture with no model) all of it is bright. A critical hit's
+/// flash is marked so the model can shake (`animation`'s `shake.rs`).
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub struct TokenFlash {
     left: f32,
     struck: Option<Struck>,
+    critical: bool,
 }
 
 impl Default for TokenFlash {
@@ -45,7 +47,18 @@ impl TokenFlash {
         Self {
             left: FLASH_SECONDS,
             struck,
+            critical: false,
         }
+    }
+
+    /// The same flash, for a critical hit or not.
+    pub fn critical(self, critical: bool) -> Self {
+        Self { critical, ..self }
+    }
+
+    /// Whether it is for a critical hit.
+    pub fn is_critical(&self) -> bool {
+        self.critical
     }
 
     /// Whether it is still red this frame, before `tick` counts the frame off.

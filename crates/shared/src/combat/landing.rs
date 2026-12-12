@@ -5,6 +5,7 @@
 //! `natural_guard`).
 
 use super::aim::{aim, best_type, choose_place, choose_type};
+use super::critical::rolls_skill_critical;
 use super::hidden::hidden_strike;
 use super::{Fighter, Met, Placed, Struck, Weapon, skill_percent};
 use crate::hit_location::{Approach, Reached, Striker, hit_parts, reachable, size_shares};
@@ -19,6 +20,8 @@ pub(super) struct Landing {
     pub natural: bool,
     /// By the weapon's hidden part.
     pub hidden: bool,
+    /// A critical by skill (`critical::rolls_skill_critical`).
+    pub skilled: bool,
     /// The armour it met there (durability plan PR 3).
     pub met: Met,
 }
@@ -36,6 +39,9 @@ impl Fighter<'_> {
         placed: Option<&Placed>,
         rng: &mut Rng,
     ) -> Landing {
+        let defence = skill_percent(defender.value(defender.wielded.main.defence_skill()));
+        let skill = skill_percent(self.value(skill));
+        let skilled = rolls_skill_critical(skill, defence, rng);
         let parts = hit_parts(defender.kind);
         let mut reached = match (placed, striker) {
             (Some(placed), Some(striker)) => {
@@ -66,6 +72,7 @@ impl Fighter<'_> {
                 struck: None,
                 natural: true,
                 hidden: false,
+                skilled,
                 met: Met::FLESH,
             };
         }
@@ -83,9 +90,7 @@ impl Fighter<'_> {
             .zip(&best)
             .map(|(r, (_, through))| u64::from(r.part.damage()) * through / 1000)
             .collect();
-        let defence = defender.value(defender.wielded.main.defence_skill());
-        let skill = skill_percent(self.value(skill));
-        let aim = aim(skill, skill_percent(defence));
+        let aim = aim(skill, defence);
         let shares = size_shares(&reached);
         let at = choose_place(&shares, &vulnerable, aim, rng);
         let weakest = (0..reached.len()).max_by_key(|&i| (vulnerable[i], shares[i])) == Some(at);
@@ -106,6 +111,7 @@ impl Fighter<'_> {
             }),
             natural: reached[at].natural,
             hidden: hidden.is_some(),
+            skilled,
             met,
         }
     }

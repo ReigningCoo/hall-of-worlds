@@ -54,14 +54,14 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
         how: shared::combat::HarmKind::Blow,
     };
     // A blow on one caught off guard is a critical, as is a hidden part met
-    // for the first time this fight.
+    // for the first time this fight, or one rolled by skill.
     let off_guard = defender.off_guard();
     let Some(defender) = (world.populations.0.get_mut(&place))
         .and_then(|population| population.mobs.iter_mut().find(|one| one.id == target))
     else {
         return;
     };
-    let critical = (defender.fight).critical(mob, (off_guard, hit.hidden), tick);
+    let critical = (defender.fight).critical(mob, (off_guard, hit.hidden, hit.skilled), tick);
     let harm = critical_harm(hit.harm, critical);
     by.critical = critical.is_some();
     mob_out_of_position(world, place, mob, hit.natural, tick);

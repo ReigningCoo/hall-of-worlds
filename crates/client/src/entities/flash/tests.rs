@@ -5,7 +5,7 @@ use shared::id::Id;
 use shared::protocol::{Landed, ServerMessage};
 use shared::vitals::Points;
 
-use super::{Harmed, harmed};
+use super::{Harmed, harmed, was_critical};
 
 fn hit(target: Option<Id>, harm: Points) -> ServerMessage {
     hit_on(target, harm, None)
@@ -76,4 +76,28 @@ fn blows_that_do_no_harm_and_other_messages_flash_nobody() {
         landed: Landed::Fizzled,
     };
     assert_eq!(harmed(&fizzled), None);
+}
+
+#[test]
+fn critical_hits_are_marked() {
+    let mob = Id::for_test(1);
+    let mut blow = hit(Some(mob), Points::whole(2));
+    assert!(!was_critical(&blow));
+    if let ServerMessage::AbilityLanded {
+        landed: Landed::Hit { critical, .. },
+        ..
+    } = &mut blow
+    {
+        *critical = true;
+    }
+    assert!(was_critical(&blow));
+    let seen = ServerMessage::Harmed {
+        id: mob,
+        harm: Points::whole(1),
+        left: 10,
+        struck: None,
+        critical: true,
+        kind: shared::combat::HarmKind::Blow,
+    };
+    assert!(was_critical(&seen));
 }

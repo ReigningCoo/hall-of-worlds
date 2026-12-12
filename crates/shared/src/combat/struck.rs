@@ -39,6 +39,9 @@ pub struct Hit {
     pub natural: bool,
     /// It struck by the weapon's hidden part (`hidden.rs`).
     pub hidden: bool,
+    /// It rolled a critical by skill (`critical::rolls_skill_critical`):
+    /// the server doubles its harm (`Critical::Skill`).
+    pub skilled: bool,
     /// The family of the defender's shield, held or slung, when it was what
     /// defended against it (`Fighter::block`): its Defence leaf practises.
     pub shield: Option<crate::shield::Family>,
@@ -54,6 +57,7 @@ impl Hit {
         struck: None,
         natural: true,
         hidden: false,
+        skilled: false,
         shield: None,
         met: super::Met::FLESH,
     };
