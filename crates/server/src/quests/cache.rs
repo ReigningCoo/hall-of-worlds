@@ -26,6 +26,8 @@ pub(crate) struct TownQuests {
     dailies: HashMap<(ChunkPos, u16, i64), Option<Arc<Quest>>>,
     /// Each poi's boss quest, once looked for (`bosses::boss_quest`).
     pub(super) bosses: super::bosses::Bosses,
+    /// Who is inside each quest dungeon copy (`dungeon_share`).
+    pub(super) copies: super::Copies,
 }
 
 /// A town's givers' buildings and its normal quests.
@@ -43,6 +45,7 @@ impl TownQuests {
             towns: HashMap::new(),
             dailies: HashMap::new(),
             bosses: HashMap::new(),
+            copies: super::Copies::default(),
         }
     }
 

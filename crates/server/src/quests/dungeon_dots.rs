@@ -17,7 +17,7 @@ pub(super) fn dungeon_cells(
     quest: &Quest,
     hook: Hook,
 ) -> Vec<(i64, i64)> {
-    let inside = super::dungeon::site_of(client, quest.id) == Some(visit.id());
+    let inside = super::dungeon::in_copy_of(client, quest.id);
     match quest.dungeon {
         _ if inside => {}
         // A hidden entrance: where it is, when the wilderness about it is in view.

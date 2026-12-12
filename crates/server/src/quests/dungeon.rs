@@ -3,7 +3,8 @@
 //! door ("Enter Cellar", or straight in on taking the quest), left by its way
 //! up to where they went in, and made afresh about an hour after they came
 //! out, the progress made inside it lost. Logging out inside keeps it, with
-//! no time running (`DungeonStay::left` is `None` while inside).
+//! no time running (`DungeonStay::left` is `None` while inside). A group
+//! mate going in joins a copy another is inside (`dungeon_share`).
 
 use bevy::prelude::*;
 use shared::poi::Poi;
@@ -42,6 +43,13 @@ pub(crate) fn site_of(client: &Client, id: QuestId) -> Option<SiteId> {
     })
 }
 
+/// Whether the client is inside a copy of quest `id`'s dungeon, theirs or a
+/// group mate's.
+pub(crate) fn in_copy_of(client: &Client, id: QuestId) -> bool {
+    let site = client.visit.as_ref().map(crate::sites::Visit::id);
+    matches!(site, Some(SiteId::Quest { quest, .. }) if quest == id)
+}
+
 /// Goes into quest `id`'s dungeon, from beside its giver's door or, for a
 /// hidden one, near its entrance on the world map (`reach`; the debug API
 /// leaves that out), if the quest is taken and has one. Where they
@@ -55,7 +63,8 @@ pub(crate) fn enter(
     let Some(quest) = cache::quest(world, id) else {
         return true;
     };
-    let (Some(dungeon), Some(site)) = (quest.dungeon, site_of(client, id)) else {
+    let site = super::dungeon_share::mates_copy(client, world, id).or(site_of(client, id));
+    let (Some(dungeon), Some(site)) = (quest.dungeon, site) else {
         warn!("{} asked to enter a dungeon {id:?} hasn't", client.in_log());
         return true;
     };
@@ -89,7 +98,8 @@ pub(crate) fn enter(
     stay.back = back;
     stay.left = None;
     client.unsaved = true;
-    info!("{} went into {id:?}'s dungeon", client.in_log());
+    info!("{} went into {site:?}", client.in_log());
+    super::dungeon_share::went_in(world, site, client.entity_id());
     crate::sites::enter_dungeon(client, world, dungeon.poi, site)
 }
 
@@ -97,12 +107,14 @@ pub(crate) fn enter(
 /// its hour starts. Where to put them back, if anywhere.
 pub(crate) fn came_out(
     client: &mut Client,
+    world: &mut ServerWorld,
     site: SiteId,
     now: i64,
 ) -> Option<crate::storage::VisitSave> {
     let SiteId::Quest { quest, .. } = site else {
         return None;
     };
+    super::dungeon_share::went_out(world, site, client.entity_id());
     let stay = client.character.quests.dungeons.entry(quest).or_default();
     stay.left = Some(now);
     client.unsaved = true;
@@ -113,9 +125,7 @@ pub(crate) fn came_out(
 /// (back where they went in), their copy of it gone, and a hidden entrance
 /// off their map. `false` if the client has gone.
 pub(crate) fn quest_ended(client: &mut Client, world: &mut ServerWorld, id: QuestId) -> bool {
-    let site = site_of(client, id);
-    let inside = site.is_some() && client.visit.as_ref().map(crate::sites::Visit::id) == site;
-    let out = !inside || crate::sites::leave_dungeon(client, world);
+    let out = !in_copy_of(client, id) || crate::sites::leave_dungeon(client, world);
     super::dungeon_reset::forget_copy(client, world, id);
     let stay = client.character.quests.dungeons.remove(&id);
     client.unsaved = true;

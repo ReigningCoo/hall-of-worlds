@@ -22,6 +22,7 @@ mod dungeon;
 mod dungeon_dots;
 mod dungeon_entrance;
 mod dungeon_reset;
+mod dungeon_share;
 mod escort;
 mod escort_dots;
 mod escort_look;
@@ -50,6 +51,7 @@ pub(crate) use cache::TownQuests;
 pub(crate) use clock::unix_now;
 pub(crate) use dungeon::{came_out, dungeon_of, dungeon_poi, enter as enter_dungeon};
 pub(crate) use dungeon_entrance::{entrance_in, entrance_near};
+pub(crate) use dungeon_share::{Copies, credit_mates, note_copies};
 pub(crate) use escort::{escortee_killed, world_gait};
 pub(crate) use escort_look::world_look as escort_on_world_map;
 pub(crate) use finds::{Find, find_here, picked_up};
@@ -106,6 +108,8 @@ mod chain_tests;
 mod dots_tests;
 #[cfg(test)]
 mod drops_tests;
+#[cfg(test)]
+mod dungeon_share_tests;
 #[cfg(test)]
 mod dungeon_tests;
 #[cfg(test)]

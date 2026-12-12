@@ -198,7 +198,7 @@ pub(crate) fn leave_dungeon(client: &mut Client, world: &mut ServerWorld) -> boo
     let Some(visit) = client.visit.take() else {
         return true;
     };
-    let back = crate::quests::came_out(client, visit.id, crate::quests::unix_now());
+    let back = crate::quests::came_out(client, world, visit.id, crate::quests::unix_now());
     match (back, visit.poi()) {
         (Some(back), _) => super::resume(client, world, back),
         (None, Some(&poi)) => {
@@ -240,7 +240,7 @@ pub(crate) fn killed(client: &mut Client, world: &mut ServerWorld) -> bool {
         return true;
     };
     // Out of a quest's dungeon: its hour starts.
-    crate::quests::came_out(client, visit.id, crate::quests::unix_now());
+    crate::quests::came_out(client, world, visit.id, crate::quests::unix_now());
     let (x, y) = visit.poi().map_or(here, |poi| (poi.x, poi.y));
     client.character.world_position = (x, y);
     client.unsaved = true;
