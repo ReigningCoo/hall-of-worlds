@@ -66,8 +66,8 @@ pub(crate) fn shoot_mob(
         Some(family) => ShotHit::stopped(family),
         None => (by.fighter).shot_harm(&by.shot, &one.defender(tick), where_it_is, &mut rng),
     };
-    // A sneak attack: a shot at one caught off guard.
-    let critical = Critical::of_blow(one.off_guard());
+    // A sneak attack: a shot at one caught off guard; or a critical by skill.
+    let critical = Critical::of_blow(one.off_guard()).or(Critical::of_skill(hit.skilled));
     let harm = critical_harm(hit.harm, critical);
     let harm = shared::vitals::Points(harm.milli().saturating_add(fire.milli()));
     let harmer = Harmer {

@@ -110,6 +110,7 @@ impl Fighter<'_> {
             struck: landing.struck,
             natural: landing.natural,
             hidden: landing.hidden,
+            skilled: landing.skilled,
             shield: block.shield,
             met: block.met(landing.met, blow.kept_off() * per_mille / 1000),
         }

@@ -32,6 +32,7 @@ impl Plugin for AnimationPlugin {
                     action::take_casts,
                     action::take_busy,
                     action::notice_flinches,
+                    action::notice_shakes,
                 )
                     .before(apply::animate)
                     .after(View3dSystems::Place),

@@ -8,6 +8,7 @@
 //! it (shields plan PR 4, `shot_block.rs`): then it does no harm at all.
 
 use super::aim::{aim, best_type, choose_place, choose_type};
+use super::critical::rolls_skill_critical;
 use super::{Fighter, Hit, Met, Split, Struck, roll_blow, skill_percent};
 use crate::facing::Heading;
 use crate::hit_location::{Reached, Sector, hit_parts, size_shares};
@@ -97,6 +98,8 @@ impl Fighter<'_> {
                 })
                 .collect();
         }
+        // Shots aren't parried: their aim and luck are against no Defence.
+        let skilled = rolls_skill_critical(skill_percent(self.value(shot.skill)), 0, rng);
         let (harm, struck, (armour, met)) = if reached.is_empty() {
             (harm, None, (false, Met::FLESH))
         } else {
@@ -109,6 +112,7 @@ impl Fighter<'_> {
                 struck,
                 natural: true,
                 hidden: false,
+                skilled,
                 shield: None,
                 met,
             },

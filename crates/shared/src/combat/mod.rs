@@ -43,7 +43,10 @@ pub use cost::{
     ATTACK_WIND_UP, CANCEL_PENALTY, COST_PER_GRAM_MILLI, DUAL_SAVING, MEDIAN, SKILL_SAVING,
     UNARMED_COST, agility_quickens, attack_cost, skill_percent, weapon_cost, wind_up,
 };
-pub use critical::{CRITICAL_TIMES, Critical, critical_harm};
+pub use critical::{
+    CRITICAL_TIMES, Critical, SKILL_CRITICAL_FROM, SKILL_CRITICAL_MOST, critical_harm,
+    rolls_skill_critical, skill_chance,
+};
 pub use damage::{
     Blow, EDGE, UNARMED_DAMAGE, blow, metal_factor, off_hand_share, past_defence, quality_factor,
     roll_blow, strength_hits, weapon_base,

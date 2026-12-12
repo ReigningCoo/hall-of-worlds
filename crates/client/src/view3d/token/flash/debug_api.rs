@@ -23,9 +23,11 @@ struct Params {
     side: Option<Side>,
     /// How long it lasts (the flash's own 0.1 s if not given).
     seconds: Option<f32>,
+    /// A critical hit's flash, which shakes models (`animation`'s shake).
+    critical: Option<bool>,
 }
 
-/// `client.flash {part?, side?, seconds?}`: puts a flash on every token's owner,
+/// `client.flash {part?, side?, seconds?, critical?}`: puts a flash on every token's owner,
 /// on that place; answers how many.
 fn flash(
     In(request): In<Option<Value>>,
@@ -38,7 +40,7 @@ fn flash(
         side: asked.side,
         damage: DamageType::Cut,
     });
-    let mut flash = TokenFlash::at(struck);
+    let mut flash = TokenFlash::at(struck).critical(asked.critical.unwrap_or(false));
     if let Some(seconds) = asked.seconds {
         flash.left = seconds;
     }

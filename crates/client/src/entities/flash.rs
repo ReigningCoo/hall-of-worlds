@@ -1,5 +1,6 @@
 //! Tokens flash red when what they stand for is harmed: the player's own,
-//! their target struck by them, or anyone else in sight (`ServerMessage::Harmed`).
+//! their target struck by them, or anyone else in sight (`ServerMessage::Harmed`),
+//! marked when the hit was a critical.
 
 use bevy::prelude::*;
 use shared::combat::Struck;
@@ -42,6 +43,17 @@ pub(super) fn harmed(message: &ServerMessage) -> Option<(Harmed, Option<Struck>)
     }
 }
 
+/// Whether a message tells of a critical hit.
+pub(super) fn was_critical(message: &ServerMessage) -> bool {
+    matches!(
+        message,
+        ServerMessage::AbilityLanded {
+            landed: Landed::Hit { critical: true, .. },
+            ..
+        } | ServerMessage::Harmed { critical: true, .. }
+    )
+}
+
 /// Starts a flash on the token of anyone harmed, on the place struck.
 pub(super) fn flash_harmed(
     mut from_server: MessageReader<FromServer>,
@@ -60,7 +72,7 @@ pub(super) fn flash_harmed(
         if let Some(owner) = owner
             && let Ok(mut owner) = commands.get_entity(owner)
         {
-            owner.try_insert(TokenFlash::at(struck));
+            owner.try_insert(TokenFlash::at(struck).critical(was_critical(message)));
         }
     }
 }
