@@ -79,7 +79,12 @@ pub(crate) fn shoot_mob(
         critical: critical.is_some(),
         how: shared::combat::HarmKind::Blow,
     };
+    // A critical cut or stab may leave it bleeding (combat feedback plan PR 5),
+    // by the shot's own harm.
+    let shot = critical_harm(hit.harm, critical);
+    let bleed = shared::combat::Bleed::of(harmer.critical, hit.struck, shot, hit.skill, tick);
     let hit = harm_mob(world, (place, here_index), mob, harm, harmer, tick)?;
+    super::bleed_mob(world, (place, here_index), mob, bleed, harmer);
     Some(ShotOnMob {
         hit,
         armour: armour || blocked,

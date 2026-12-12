@@ -67,6 +67,9 @@ pub(super) fn shot_player(
     let critical = Critical::of_skill(hit.skilled);
     let harm = critical_harm(hit.harm, critical);
     let critical = critical.is_some();
+    // A critical cut or stab may leave them bleeding (combat feedback plan
+    // PR 5), by the shot's own harm.
+    let bleed = shared::combat::Bleed::of(critical, hit.struck, harm, hit.skill, tick);
     let harm = Points(harm.milli().saturating_add(fire.milli()));
     // Less on Easy, more on Hard and Ironman.
     let harm = client.playing_on().harm_taken(harm);
@@ -77,6 +80,9 @@ pub(super) fn shot_player(
         (kind, critical),
         tick,
     );
+    if left > 0 {
+        super::super::bleed::lay_bleeding(client, bleed, mob, tick);
+    }
     client.link.send(&ServerMessage::AbilityLanded {
         who: Some(mob),
         target: None,

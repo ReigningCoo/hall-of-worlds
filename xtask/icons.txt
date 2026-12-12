@@ -167,6 +167,7 @@ lorc/poison-bottle
 lorc/shiny-apple
 lorc/dripping-blade
 lorc/dripping-knife
+lorc/bleeding-wound
 # An empty bag slot on the belt (inventory/bag_slots.rs)
 lorc/swap-bag
 # An empty place on the belt for a sheath (inventory/bag_slots.rs)

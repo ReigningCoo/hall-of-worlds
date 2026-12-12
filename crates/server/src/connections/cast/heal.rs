@@ -53,6 +53,10 @@ fn heal_player(client: &mut Client, amount: Points, tick: u64) -> (u16, bool) {
         .restore(Vital::Health, amount, limits, tick);
     client.unsaved = true;
     let gained = client.sheet.vitals.at(Vital::Health, limits, tick) > before;
+    // Healing stanches a bleeding wound (combat feedback plan PR 5).
+    if super::super::combat::stanch(client) {
+        client.send_sheet(tick);
+    }
     client.send_vitals(tick);
     (health_left(&client.sheet.vitals, limits, tick), gained)
 }

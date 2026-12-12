@@ -22,6 +22,8 @@ pub(super) struct Landing {
     pub hidden: bool,
     /// A critical by skill (`critical::rolls_skill_critical`).
     pub skilled: bool,
+    /// The weapon skill it was struck with, as a percentage.
+    pub skill: u64,
     /// The armour it met there (durability plan PR 3).
     pub met: Met,
 }
@@ -73,6 +75,7 @@ impl Fighter<'_> {
                 natural: true,
                 hidden: false,
                 skilled,
+                skill,
                 met: Met::FLESH,
             };
         }
@@ -112,6 +115,7 @@ impl Fighter<'_> {
             natural: reached[at].natural,
             hidden: hidden.is_some(),
             skilled,
+            skill,
             met,
         }
     }

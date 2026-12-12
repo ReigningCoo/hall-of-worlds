@@ -81,6 +81,7 @@ pub(crate) fn handle_messages(
                                 && client.keep_search(world, now)
                                 && {
                                     super::combat::die_of_poison(client, world, now);
+                                    super::combat::bleed(client, world, now);
                                     true
                                 }
                                 && super::strength_room::fit_to_strength(client, world)

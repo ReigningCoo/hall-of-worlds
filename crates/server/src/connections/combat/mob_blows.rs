@@ -4,7 +4,7 @@
 //! of position after a blow off its natural zone.
 
 use bevy::prelude::*;
-use shared::combat::{Fighter, HarmKind, Placed, Wielded};
+use shared::combat::{Bleed, Fighter, HarmKind, Placed, Wielded};
 use shared::durability::Striking;
 use shared::protocol::{Landed, ServerMessage};
 
@@ -87,11 +87,17 @@ pub(crate) fn take_mob_blows(
                     .fight
                     .critical(mob, (false, hit.hidden, hit.skilled), tick);
                 let harm = shared::combat::critical_harm(hit.harm, critical);
+                // A critical cut or stab may leave them bleeding (combat
+                // feedback plan PR 5).
+                let bleed = Bleed::of(critical.is_some(), hit.struck, harm, hit.skill, tick);
                 // Less on Easy, more on Hard and Ironman.
                 let harm = client.playing_on().harm_taken(harm);
                 let critical = critical.is_some();
                 let at = (harm, hit.struck, hit.shield);
                 let left = struck::struck(client, world, at, (kind, critical), tick);
+                if left > 0 {
+                    super::bleed::lay_bleeding(client, bleed, mob, tick);
+                }
                 debug!("{mob:?} did {harm:?} to a player, {left} per mille left");
                 ServerMessage::AbilityLanded {
                     who: Some(mob),

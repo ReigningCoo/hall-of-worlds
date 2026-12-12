@@ -80,6 +80,15 @@ impl Harmer {
             ..self
         }
     }
+
+    /// The same harmer, for a wound of theirs bleeding (`bleed.rs`): told as
+    /// a poison is, as bleeding.
+    pub(crate) fn bleeding(self) -> Self {
+        Self {
+            how: HarmKind::Bleed,
+            ..self.poisoning()
+        }
+    }
 }
 
 /// A mob on `place` (whose own level is `here_index`) takes `harm` from a
@@ -120,9 +129,13 @@ pub(crate) fn harm_mob(
             critical: by.critical,
             how: by.how,
         });
-        // A cut or stab leaves blood under it (combat feedback plan PR 4).
+        // A cut or stab leaves blood under it (combat feedback plan PR 4), and
+        // so does every beat of a bleeding wound (PR 5).
         let level = (place.0, here_index);
-        (world.blood).spill_struck(level, one.spot, (harm, by.struck), tick);
+        match by.how {
+            HarmKind::Bleed => world.blood.spill(level, one.spot, harm, tick),
+            _ => (world.blood).spill_struck(level, one.spot, (harm, by.struck), tick),
+        }
     }
     // A player's entity id is their character's; a mob is remembered by its
     // own id the same way (`foes.rs`).

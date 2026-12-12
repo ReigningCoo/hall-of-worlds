@@ -95,6 +95,7 @@ pub(super) fn name(source: Source, known: &FungusKnowledge, lang: &Lang) -> Stri
         Source::ShieldPierced => lang.render("effect-shield-pierced", &Args::new()),
         Source::Defending => lang.render("effect-defending", &Args::new()),
         Source::DefendRecharge => lang.render("effect-defend-recharge", &Args::new()),
+        Source::Bleeding => lang.render("effect-bleeding", &Args::new()),
     };
     written(words)
 }
@@ -152,6 +153,10 @@ pub(super) fn bonus_lines(effect: &Effect, lang: &Lang) -> Vec<String> {
     {
         let args = Args::new().text("tangle", tangle.key());
         lines.push(written(lang.render("effect-tangle-does", &args)));
+    }
+    // Bleeding harms by the server's beat, with no bonus to show.
+    if effect.source == Source::Bleeding {
+        lines.push(written(lang.render("effect-bleeding-does", &Args::new())));
     }
     lines
 }

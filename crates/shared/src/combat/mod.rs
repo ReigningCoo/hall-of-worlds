@@ -4,6 +4,7 @@
 
 mod aim;
 mod bash;
+mod bleed;
 mod block;
 mod cost;
 mod critical;
@@ -38,6 +39,7 @@ pub use bash::{
     BASH_CLUB_HARM, BASH_COST_PER_MILLE, BASH_HEAVY_COST, BASH_HEAVY_GRAMS, BASH_STAGGER,
     bash_harm_per_mille,
 };
+pub use bleed::{BLEED_LEAST_PERCENT, Bleed, LEAST_RATE, MOST_RATE, SECONDS_PER_POINT, bleed_rate};
 pub use block::{Block, ROUNDED_SHARE, SHIELD_SIDE, WEAPON_SIDE_SHARE, sector_of, shield_share};
 pub use cost::{
     ATTACK_WIND_UP, CANCEL_PENALTY, COST_PER_GRAM_MILLI, DUAL_SAVING, MEDIAN, SKILL_SAVING,
@@ -84,6 +86,8 @@ pub use wielded::Wielded;
 mod aim_tests;
 #[cfg(test)]
 mod bash_tests;
+#[cfg(test)]
+mod bleed_tests;
 #[cfg(test)]
 mod block_tests;
 #[cfg(test)]

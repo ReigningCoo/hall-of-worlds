@@ -279,6 +279,7 @@ pub(super) fn cancel_ability(client: &mut Client, world: &ServerWorld) -> bool {
     })
 }
 
+mod bleed;
 mod coat;
 mod coated;
 mod crafts;
@@ -288,6 +289,7 @@ mod mob_blows;
 mod shoot;
 mod struck;
 mod weapon_worn;
+pub(crate) use bleed::{bleed, stanch};
 pub(super) use coat::coat;
 pub(crate) use mob_blows::take_mob_blows;
 pub(crate) use shoot::{MobShots, fly_mob_shots, loose_mob_shots};
@@ -304,6 +306,8 @@ mod alignment_tests;
 mod bash_tests;
 #[cfg(test)]
 mod bench_alchemy_tests;
+#[cfg(test)]
+mod bleed_tests;
 #[cfg(test)]
 mod campfire_tests;
 #[cfg(test)]

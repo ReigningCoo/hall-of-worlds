@@ -44,6 +44,9 @@ pub(crate) struct MobSpells {
     pace: u64,
     /// Its attributes with a Blessing's or Weakness's, if one lies on it.
     attributes: Option<Attributes>,
+    /// A bleeding wound, who gave it and on which of their levels
+    /// (`bleed.rs`, combat feedback plan PR 5).
+    pub(super) bleed: Option<(shared::combat::Bleed, Harmer, u32)>,
 }
 
 impl Default for MobSpells {
@@ -56,6 +59,7 @@ impl Default for MobSpells {
             next_poison: 0,
             pace: 1000,
             attributes: None,
+            bleed: None,
         }
     }
 }

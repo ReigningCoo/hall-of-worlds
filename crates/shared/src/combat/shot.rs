@@ -99,7 +99,8 @@ impl Fighter<'_> {
                 .collect();
         }
         // Shots aren't parried: their aim and luck are against no Defence.
-        let skilled = rolls_skill_critical(skill_percent(self.value(shot.skill)), 0, rng);
+        let skill = skill_percent(self.value(shot.skill));
+        let skilled = rolls_skill_critical(skill, 0, rng);
         let (harm, struck, (armour, met)) = if reached.is_empty() {
             (harm, None, (false, Met::FLESH))
         } else {
@@ -113,6 +114,7 @@ impl Fighter<'_> {
                 natural: true,
                 hidden: false,
                 skilled,
+                skill,
                 shield: None,
                 met,
             },

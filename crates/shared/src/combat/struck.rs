@@ -42,6 +42,9 @@ pub struct Hit {
     /// It rolled a critical by skill (`critical::rolls_skill_critical`):
     /// the server doubles its harm (`Critical::Skill`).
     pub skilled: bool,
+    /// The weapon skill it was struck with, as a percentage: whether a
+    /// critical bleeds, and how much (`bleed.rs`).
+    pub skill: u64,
     /// The family of the defender's shield, held or slung, when it was what
     /// defended against it (`Fighter::block`): its Defence leaf practises.
     pub shield: Option<crate::shield::Family>,
@@ -58,6 +61,7 @@ impl Hit {
         natural: true,
         hidden: false,
         skilled: false,
+        skill: 0,
         shield: None,
         met: super::Met::FLESH,
     };

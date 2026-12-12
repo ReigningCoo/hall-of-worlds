@@ -71,6 +71,9 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
         _ => place.1,
     };
     harm_mob(world, (place, here_index), target, harm, by, tick);
+    // A critical cut or stab may leave it bleeding (combat feedback plan PR 5).
+    let bleed = shared::combat::Bleed::of(by.critical, hit.struck, harm, hit.skill, tick);
+    super::bleed_mob(world, (place, here_index), target, bleed, by);
 }
 
 /// Moves the blows struck on `place` this tick (`blows` from `first`) at
