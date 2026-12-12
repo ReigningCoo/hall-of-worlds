@@ -92,6 +92,8 @@ effect-tangle = { $tangle ->
 effect-shield-pierced = Shield pierced
 effect-defending = Guard raised
 effect-defend-recharge = Defend recharging
+effect-bleeding = Bleeding
+effect-bleeding-does = Loses Health every second
 effect-coated = { $wound ->
     [draining] Poisoned wound
    *[weakening] Weakened by poison

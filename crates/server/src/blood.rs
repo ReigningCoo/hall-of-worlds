@@ -33,7 +33,7 @@ pub(crate) struct BloodPools {
 impl BloodPools {
     /// Blood from this much harm at `at` on `level` (site and level index),
     /// `now` (action ticks): the one call for anything that spills blood
-    /// (blows here, bleeding's ticks later).
+    /// (blows here, `spill_struck`; every beat of a bleeding wound).
     pub(crate) fn spill(&mut self, level: (SiteId, u32), at: Spot, harm: Points, now: u64) {
         if harm == Points::ZERO {
             return;
@@ -65,7 +65,7 @@ impl BloodPools {
     }
 
     /// A level's spots (the debug API's `server.blood`).
-    #[cfg(feature = "debug-api")]
+    #[cfg(any(test, feature = "debug-api"))]
     pub(crate) fn spots_on(&self, level: (SiteId, u32)) -> &[shared::blood::BloodSpot] {
         self.on(level).0
     }

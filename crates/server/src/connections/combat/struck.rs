@@ -75,8 +75,10 @@ pub(crate) fn die_of_poison(client: &mut Client, world: &mut ServerWorld, tick: 
 /// where they died (Hard and Ironman), then they are put out of the site onto the world map, whole
 /// again, and told (owner, 2026-11-07, for now). On Ironman they are deleted
 /// after this tick's blows (`died_for_good`).
-fn killed(client: &mut Client, world: &mut ServerWorld, tick: u64) {
+pub(super) fn killed(client: &mut Client, world: &mut ServerWorld, tick: u64) {
     client.fight.pending = None;
+    // Dying stanches a bleeding wound.
+    super::bleed::stanch(client);
     client.waiting.clear();
     // Dying cures poisons, those still to start too, so one can't kill again.
     let poison = |source| matches!(source, Source::Poison | Source::FungusPoison(_));

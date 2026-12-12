@@ -25,6 +25,7 @@ use crate::storage::SiteId;
 mod acted;
 mod alert;
 mod archer;
+mod bleed;
 mod chill;
 mod choice;
 mod close_in;
@@ -96,6 +97,9 @@ mod wound;
 pub(crate) use acted::Acted;
 pub(crate) use alert::tell_alerts;
 pub(crate) use archer::{MobShot, take_mob_ammo};
+#[cfg(test)]
+pub(crate) use bleed::is_bleeding;
+pub(crate) use bleed::{bleed_mob, bleed_mobs};
 pub(crate) use chill::chill_mob;
 use choice::{Scores, Ways};
 use crossing::cross;

@@ -1,7 +1,7 @@
 //! Mobs fighting: attacking an enemy in reach, and being hit by a player.
 
 use shared::ability::Ability;
-use shared::combat::{Body, Fighter, Guard, Placed, Swing, Wielded, in_reach};
+use shared::combat::{Bleed, Body, Fighter, Guard, Placed, Swing, Wielded, in_reach};
 use shared::creature::CreatureKind;
 use shared::dungeon::Level;
 use shared::id::Id;
@@ -269,6 +269,9 @@ pub(crate) fn hit_mob(
         how: shared::combat::HarmKind::Blow,
     };
     let mob_hit = harm_mob(world, (place, here_index), mob, harm, harmer, tick)?;
+    // A critical cut or stab may leave it bleeding (combat feedback plan PR 5).
+    let bleed = Bleed::of(harmer.critical, hit.struck, harm, hit.skill, tick);
+    super::bleed_mob(world, (place, here_index), mob, bleed, harmer);
     Some(MobHit {
         natural: hit.natural,
         met: hit.met,

@@ -107,13 +107,15 @@ pub(crate) struct Pending {
 /// One creature's part in fighting: what it is winding up, how many attacks
 /// it has made (so hands take turns), until when its last blow off its
 /// natural zone leaves its Defence lowered, and whose hidden parts it has met
-/// in the fights it is in.
+/// in the fights it is in; and, for a player, a bleeding wound and who gave
+/// it (`connections/combat/bleed.rs`; a mob keeps its own with its spells).
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Fight {
     pub pending: Option<Pending>,
     pub attacks: u64,
     pub out_of_position: shared::combat::OutOfPosition,
     pub revealed: shared::combat::Revealed,
+    pub bleed: Option<(shared::combat::Bleed, Id)>,
 }
 
 impl Fight {

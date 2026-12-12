@@ -90,6 +90,10 @@ pub enum Source {
     /// slower, and moves cost more by the shield held; Defend can't be used
     /// again until it ends.
     DefendRecharge,
+    /// A bleeding wound from a critical cut or stab (`combat::Bleed`, combat
+    /// feedback plan PR 5): no bonuses, shown while the server harms once a
+    /// second; a new wound joins it.
+    Bleeding,
     // New sources go at the end: messages carry one by its place in this list.
 }
 

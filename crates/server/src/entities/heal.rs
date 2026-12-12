@@ -65,6 +65,8 @@ pub(crate) fn heal_mob(
     let limits = one.limits();
     let before = one.vitals.at(Vital::Health, limits, tick);
     one.vitals.restore(Vital::Health, amount, limits, tick);
+    // Healing stanches a bleeding wound (combat feedback plan PR 5).
+    one.spells.bleed = None;
     let gained = one.vitals.at(Vital::Health, limits, tick) > before;
     Some((health_left(&one.vitals, limits, tick), gained))
 }

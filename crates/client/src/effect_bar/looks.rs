@@ -47,7 +47,7 @@ pub(super) fn is_harmful(effect: &Effect) -> bool {
     if let Source::Spell(part) = effect.source {
         return Outcome::Part(part).aim() == Aim::Harmful;
     }
-    if let Source::Entangled(_) = effect.source {
+    if let Source::Entangled(_) | Source::Bleeding = effect.source {
         return true;
     }
     effect.bonuses.iter().any(|bonus| {
@@ -103,6 +103,7 @@ pub(super) fn icon_path(source: Source) -> &'static str {
         Source::ShieldPierced => "icons/lorc/broken-shield.png",
         Source::Defending => "icons/lorc/shield-reflect.png",
         Source::DefendRecharge => "icons/delapouite/temporary-shield.png",
+        Source::Bleeding => "icons/lorc/bleeding-wound.png",
     }
 }
 
