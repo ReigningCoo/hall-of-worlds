@@ -1,8 +1,9 @@
 //! A potion's liquid as parts of its bottle's model: each band of the body (two
 //! when still and layered) drawn twice, its far inside solid and its near side
-//! see-through, then its features in front. The see-through parts come after
-//! the glass's far side and before its near side, kept in that order by their
-//! depth bias (the near glass has none).
+//! see-through. What moves in it (fizz, bubbles, sparkles, the swirl and
+//! blobs) is not drawn here but over the picture (`motion.rs`). The see-through
+//! parts come after the glass's far side and before its near side, kept in that
+//! order by their depth bias (the near glass has none).
 
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{Indices, PrimitiveTopology};
@@ -10,19 +11,15 @@ use bevy::prelude::*;
 use bevy::render::render_resource::Face;
 
 use super::super::Part;
-use super::front::Front;
 use super::liquid::LiquidLook;
-use super::liquid_body::{band, levels};
-use super::liquid_colour::{alpha, blob_colour, main_colour, second_colour};
-use super::liquid_features::{Feature, features};
+use super::liquid_body::band;
+use super::liquid_colour::{alpha, main_colour, second_colour};
 use super::look::Shape;
-use super::spheres::balls_mesh;
 use super::surface::Surface;
 
-/// Depth biases: the lower layer first, then the body, then the features.
+/// Depth biases: the lower layer first, then the body.
 const LOWER_BIAS: f32 = -30.0;
 const BODY_BIAS: f32 = -20.0;
-const FEATURE_BIAS: f32 = -10.0;
 /// Where a layered liquid's layers meet, of the way up.
 const LAYER: f32 = 0.45;
 /// How far towards white the far inside of a see-through liquid goes: its
@@ -64,29 +61,6 @@ pub(super) fn liquid_parts(
         parts.push(part(mesh.clone(), body_material(inside, None)));
         parts.push(part(mesh, body_material(*colour, Some((alpha, *bias)))));
     }
-    let body: Vec<Surface> = bands.into_iter().map(|(surface, ..)| surface).collect();
-    let (bottom, top) = levels(shape);
-    let Some(front) = Front::of(&body, view, bottom, top) else {
-        return parts;
-    };
-    let main = main_colour(look);
-    for (feature, balls) in features(look, &front) {
-        if balls.is_empty() {
-            continue;
-        }
-        let (colour, glow) = match feature {
-            Feature::Fizz => (main.mix(&Color::WHITE, 0.9), false),
-            Feature::Bubbles => (main.mix(&Color::WHITE, 0.8), false),
-            Feature::Sparkles => (Color::srgb(1.0, 0.97, 0.8), true),
-            Feature::Swirl => (second_colour(look), false),
-            // Only potions have blobs, so `blobs` is set.
-            Feature::Blobs => match look.blobs {
-                Some(stat) => (blob_colour(look, stat), false),
-                None => continue,
-            },
-        };
-        parts.push(part(balls_mesh(&balls), feature_material(colour, glow)));
-    }
     parts
 }
 
@@ -105,24 +79,6 @@ fn body_material(colour: Color, see_through: Option<(f32, f32)>) -> StandardMate
         alpha_mode,
         cull_mode: Some(cull),
         depth_bias: bias,
-        ..default()
-    }
-}
-
-/// Bubbles, fizz, swirls and blobs, lit and nearly solid; `glow` for sparkles,
-/// which light themselves.
-fn feature_material(colour: Color, glow: bool) -> StandardMaterial {
-    StandardMaterial {
-        base_color: colour.with_alpha(if glow { 1.0 } else { 0.85 }),
-        emissive: if glow {
-            LinearRgba::rgb(2.0, 1.9, 1.4)
-        } else {
-            LinearRgba::BLACK
-        },
-        perceptual_roughness: 0.25,
-        reflectance: 0.5,
-        alpha_mode: AlphaMode::Blend,
-        depth_bias: FEATURE_BIAS,
         ..default()
     }
 }

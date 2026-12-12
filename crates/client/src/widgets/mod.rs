@@ -20,6 +20,7 @@ mod hover_tip;
 mod item;
 mod item_text;
 mod key_box;
+mod liquid_motion;
 mod moveable;
 mod new_seed_icon;
 mod outlined;
@@ -291,5 +292,6 @@ impl Plugin for WidgetsPlugin {
         hold_button::add(app);
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
         debug_api::add(app);
+        liquid_motion::add(app);
     }
 }

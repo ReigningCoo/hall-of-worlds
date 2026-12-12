@@ -66,7 +66,8 @@ use bevy::render::{ExtractSchedule, Render, RenderApp, RenderSystems};
 pub use blank::BlankLook;
 pub use blunt::BluntLook;
 pub use bottle::{
-    BottleLook, Glass as BottleGlass, LiquidLook, Shape as BottleShape, Stopper as BottleStopper,
+    BottleLook, Glass as BottleGlass, LiquidLook, LiquidMotion, MASK_PIXELS as LIQUID_MASK_PIXELS,
+    Shape as BottleShape, Stopper as BottleStopper, liquid_motion,
 };
 pub use cask::{CaskMesh, cask_mesh, cask_radius_share, height_of as cask_height};
 pub use character::{character_look, character_look_at, portrait_look};
