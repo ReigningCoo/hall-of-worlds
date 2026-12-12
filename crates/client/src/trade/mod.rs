@@ -9,7 +9,7 @@
 
 use bevy::prelude::*;
 
-use crate::common::{TradeSetting, Trading};
+use crate::common::{OpenTradeWith, TradePartners, TradeSetting, Trading};
 use crate::player::PlayerSystems;
 
 // Split into files (`cargo xtask lint` keeps files small).
@@ -23,6 +23,7 @@ mod grids;
 mod icon;
 mod markup;
 mod open;
+mod partners;
 mod people;
 mod server;
 mod shops;
@@ -30,6 +31,7 @@ mod show;
 mod sides;
 mod state;
 mod truesight;
+mod with;
 mod words;
 
 pub struct TradePlugin;
@@ -39,6 +41,8 @@ impl Plugin for TradePlugin {
         app.init_resource::<state::TradeWindow>()
             .init_resource::<Trading>()
             .init_resource::<TradeSetting>()
+            .init_resource::<TradePartners>()
+            .add_message::<OpenTradeWith>()
             .add_systems(Startup, (button::spawn_button, asked::spawn_asked))
             .add_systems(Update, (button::bind_button, button::show_button))
             .add_systems(
@@ -49,8 +53,13 @@ impl Plugin for TradePlugin {
                     server::read_server,
                     server::follow_carried,
                     truesight::ask_again_with_truesight,
-                    shops::show_shops,
-                    shops::choose_shop,
+                    (
+                        partners::list_partners,
+                        with::open_with,
+                        shops::show_shops,
+                        shops::choose_shop,
+                    )
+                        .chain(),
                     grids::note_gifts,
                     grids::bind_grids,
                     grids::draw_grids,

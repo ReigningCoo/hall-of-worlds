@@ -5,7 +5,8 @@ Chat between players, for both sides: reading a typed line, a line's limits, how
 ## Files
 
 - `crates/shared/src/chat.rs`: the module's `mod` lines and re-exports.
-- `chat/command.rs`: `Command` (`Say`, `Tell { to, text }`, `Reply`, `Me`, `Claim { code }`, `Help`, `Unknown(word)`), `parse(line)`: plain words or `/say` `/s` said, `//` a line beginning with `/`, `/tell` `/t` `/w` `/whisper` a name (double quotes round one with spaces) then words, `/r` `/reply`, `/me` `/emote`, `/claim`, `/help` `/?`; commands in any case.
+- `chat/command.rs`: `Command` (`Say`, `Tell { to, text }`, `Reply`, `Me`, `Claim { code }`, `Trade { with }`, `Help`, `Unknown(word)`), `parse(line)`: plain words or `/say` `/s` said, `//` a line beginning with `/`, `/tell` `/t` `/w` `/whisper` a name (double quotes round one with spaces) then words, `/r` `/reply`, `/me` `/emote`, `/claim`, `/trade` (the whole rest a name, surrounding quotes off; the client's own, never sent), `/help` `/?`; commands in any case.
+- `chat/names.rs`: for completing what is typed (the client's Tab): `COMMANDS` (main names, alphabetical), `Target` (`Player`, `TradePartner`) and `target_of(word)` (what a command's first word is), `complete_alone(word)` (needs nothing after it: `/help`).
 - `chat/line.rs`: `ChatAsk` (`Say`, `Me`, `Tell { to, text }`, `Claim(code)`; its `Debug` hides the words and code), `ChatKind` (`Say`, `Me`, `TellFrom`, `TellTo`, `System`), `Where` (`Same`, `HallOrInn`, `Elsewhere`; `Where::of(planet, hall_or_inn, hearer's planet)`), `ChatLine { kind, name, mark, place, text, args }` (`ChatLine::system`).
 - `chat/rate.rs`: `RATE_LINES` (5) in `RATE_SECONDS` (5), `ChatRate` (a token bucket in action ticks: `allow(now)`).
 - `chat/system.rs`: `SystemLine` (`UnknownCommand`, `NotOnline { name }`, `TooLong`, `TooFast`, `NotAllowed`, `NotCarried`, `Claimed`, `ClaimGuest`; `key()` in `chat.ftl`, `args()`, `SAMPLES`).
@@ -22,7 +23,7 @@ All of the above. `protocol::ClientMessage::Chat(ChatAsk)` and `ServerMessage::C
 
 ## Used by
 
-- `protocol`, the server's `connections/chat`.
+- `protocol`, the server's `connections/chat`, `client: chat`.
 
 ## Notes
 

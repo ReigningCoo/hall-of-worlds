@@ -13,12 +13,11 @@ use shared::spot::Spot;
 use shared::trade::shop_in_reach;
 use std::collections::BTreeMap;
 
-use super::people::{Seen, numbered, people_near};
+use super::people::numbered;
 use super::state::{Partner, TradeWindow};
-use crate::common::{CurrentDungeon, HoverName, Other, SpotPosition, Trading, Wording};
+use crate::common::{CurrentDungeon, TradePartners, Trading};
 use crate::connection::ToServer;
 use crate::dom::{Dom, UiEvent, UiValue};
-use crate::player::Player;
 use crate::quests::giver_title;
 use crate::widgets::UiId;
 
@@ -58,13 +57,10 @@ pub(super) fn shops_near(
     shops
 }
 
-/// Keeps the dropdown's list, choice and whether it can be used up to date,
-/// and on opening chooses the nearest shop.
-#[allow(clippy::too_many_arguments)]
+/// Keeps the dropdown's list (`common::TradePartners`), choice and whether
+/// it can be used up to date, and on opening chooses the nearest shop.
 pub(super) fn show_shops(
-    player: Single<&SpotPosition, With<Player>>,
-    others: Query<(&Other, &SpotPosition, &HoverName)>,
-    (dungeon, wording): (Res<CurrentDungeon>, Res<Wording>),
+    partners: Res<TradePartners>,
     trading: Res<Trading>,
     mut window: ResMut<TradeWindow>,
     mut to_server: MessageWriter<ToServer>,
@@ -75,28 +71,16 @@ pub(super) fn show_shops(
         *shown = None;
         return;
     }
-    let seen: Vec<Seen> = (others.iter())
-        .map(|(other, at, name)| Seen {
-            id: other.id,
-            kind: other.kind,
-            feeling: other.feeling,
-            player: other.player,
-            never_trades: other.never_trades,
-            name: name.0.clone(),
-            at: at.0,
-        })
-        .collect();
-    let (players, npcs) = people_near(player.0, &seen);
-    let shops = shops_near(player.0, &dungeon, &window.keepers, &wording.0);
     if window.just_opened {
         window.just_opened = false;
         let free = trading.with.is_none() && !window.receiving();
-        if let Some(nearest) = shops.first().filter(|_| free) {
+        let shop = |one: &&Partner| window.keepers.values().any(|keeper| keeper.id == one.with);
+        if let Some(nearest) = partners.list.iter().find(shop).filter(|_| free) {
             let with = nearest.with;
             to_server.write(ToServer(ClientMessage::OpenTrade { with }));
         }
     }
-    let listed: Vec<Partner> = [players, shops, npcs].concat();
+    let listed: Vec<Partner> = partners.list.clone();
     let chosen = (listed.iter()).position(|one| Some(one.with) == trading.with);
     let usable = !listed.is_empty() && !trading.is_busy() && !window.receiving();
     let now = (listed.clone(), chosen, usable);

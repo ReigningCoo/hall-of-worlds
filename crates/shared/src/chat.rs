@@ -8,12 +8,14 @@
 
 mod command;
 mod line;
+mod names;
 mod rate;
 mod system;
 mod text;
 
 pub use command::{Command, parse};
 pub use line::{ChatAsk, ChatKind, ChatLine, Where};
+pub use names::{COMMANDS, Target, complete_alone, target_of};
 pub use rate::{ChatRate, RATE_LINES, RATE_SECONDS};
 pub use system::SystemLine;
 pub use text::{MAX_CHAT, clean, fits, length, swap_items};

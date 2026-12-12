@@ -12,6 +12,9 @@ use shared::site::BuildingKind;
 use shared::trade::{Between, Offer, Rates, Totals, TradingSetting, due, shop_asks};
 use shared::value::total;
 
+mod partners;
+pub use partners::{OpenTradeWith, TradePartner, TradePartners};
+
 /// Stands for the trade window's own side, as somewhere to let go of what is
 /// carried (`TakesGifts`): a stand-in, never a real id, numbered far past
 /// any the inventory makes.

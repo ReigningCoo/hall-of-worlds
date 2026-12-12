@@ -74,23 +74,33 @@ pub struct TextBox {
 }
 
 /// Where a box's caret is and what is selected, kept apart from `TextBox` so
-/// that its owners can still make one by its fields.
+/// that its owners can still make one by its fields. Its owners may only ask
+/// it (`at_end`; `widgets::TextCursor`).
 #[derive(Component, Clone, Debug, Default)]
-pub(super) struct Cursor {
-    pub caret: usize,
-    pub anchor: usize,
+pub struct Cursor {
+    pub(in crate::widgets) caret: usize,
+    pub(in crate::widgets) anchor: usize,
     /// What the box said when this was last set: if its owner changes the
     /// text, the caret goes to the end.
-    pub text: String,
+    pub(in crate::widgets) text: String,
     /// How far the writing is slid left, in interface pixels, to keep the
     /// caret in sight.
-    pub scroll: f32,
+    pub(in crate::widgets) scroll: f32,
     /// When the caret last moved or the writing changed, by the real clock: it
     /// stays solid a while after.
-    pub moved_at: f32,
+    pub(in crate::widgets) moved_at: f32,
     /// How far across Up and Down keep the caret, in a box of several lines,
     /// while they are pressed one after another.
-    pub goal: Option<f32>,
+    pub(in crate::widgets) goal: Option<f32>,
+}
+
+impl Cursor {
+    /// Whether the caret is at the end of the box's writing with nothing
+    /// selected (as it is after its owner changes the writing).
+    pub fn at_end(&self, text_box: &TextBox) -> bool {
+        let end = edit::Edited::at_end(&text_box.text, text_box.accepts_items).caret;
+        self.text != text_box.text || (self.caret == end && self.anchor == end)
+    }
 }
 
 /// The writing of a `TextBox`, whose entity it holds. Its own text is the
