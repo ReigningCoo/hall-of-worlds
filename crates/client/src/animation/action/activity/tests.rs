@@ -4,7 +4,7 @@ use shared::protocol::Busy;
 use super::Activity;
 use super::table::row;
 
-const ALL: [Activity; 15] = [
+const ALL: [Activity; 16] = [
     Activity::Chop,
     Activity::Split,
     Activity::Hammer,
@@ -20,6 +20,7 @@ const ALL: [Activity; 15] = [
     Activity::Eat,
     Activity::Drink,
     Activity::SetDown,
+    Activity::PickUp,
 ];
 
 #[test]
@@ -81,4 +82,20 @@ fn crafts_and_gathering_are_activities_and_blows_are_not() {
     }
     assert_eq!(Activity::of_busy(Busy::Pick), Activity::Pick);
     assert_eq!(Activity::of_busy(Busy::Drink), Activity::Drink);
+    assert_eq!(Activity::of_busy(Busy::PickUp), Activity::PickUp);
+}
+
+#[test]
+fn the_servers_word_on_a_pick_up_already_shown_is_only_an_echo() {
+    use super::Doing;
+    use super::pick_up::echoed;
+    let crouching = Doing {
+        activity: Activity::PickUp,
+        started: 10.0,
+        until: 11.0,
+    };
+    assert!(echoed(Some(&crouching), Activity::PickUp, 10.2));
+    assert!(!echoed(Some(&crouching), Activity::PickUp, 11.5));
+    assert!(!echoed(Some(&crouching), Activity::Eat, 10.2));
+    assert!(!echoed(None, Activity::PickUp, 10.2));
 }

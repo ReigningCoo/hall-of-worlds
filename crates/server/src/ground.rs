@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use shared::energy::handling_cost;
 use shared::id::Id;
 use shared::item::{Holder, Item, Rotation};
+use shared::protocol::Busy;
 use shared::wear::WearAt;
 
 use crate::ServerWorld;
@@ -216,6 +217,11 @@ fn act_now(
             client.unsaved = true;
             if let Some(find) = find {
                 crate::quests::picked_up(client, world, find.quest);
+            }
+            // Taken off the ground: a crouch for everyone to see, the taking
+            // already done.
+            if taking.is_some() {
+                client.tell_busy(Busy::PickUp, Busy::PICK_UP_TICKS);
             }
             Some(cost)
         }

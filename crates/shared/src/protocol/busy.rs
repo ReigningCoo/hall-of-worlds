@@ -1,5 +1,6 @@
 //! Something a player is busy at that is no ability (animation plan PR 6):
-//! picking, butchering, eating, drinking, setting something down. The server
+//! picking, butchering, eating, drinking, setting something down, picking
+//! something up off the ground. The server
 //! tells the player (`ServerMessage::Busy` with `None`) and everyone who sees
 //! them (with their id), so every client can act it out.
 
@@ -18,4 +19,12 @@ pub enum Busy {
     Drink,
     /// Putting furniture down or taking it up, or a shield.
     SetDown,
+    /// Taking something off the ground: a quick crouch, the taking itself
+    /// done at once.
+    PickUp,
+}
+
+impl Busy {
+    /// Action ticks a pick-up's crouch is told as (a second).
+    pub const PICK_UP_TICKS: u32 = 20;
 }

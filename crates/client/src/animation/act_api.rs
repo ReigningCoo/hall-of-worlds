@@ -20,7 +20,8 @@ struct Params {
     /// `"Defend"`, `"Bash"`, `"RangedAttack"`); none to only set `hold`.
     ability: Option<Ability>,
     /// Or something busy at outside abilities, as the server tells it
-    /// (`"Pick"`, `"Butcher"`, `"Eat"`, `"Drink"`, `"SetDown"`), until `ready`.
+    /// (`"Pick"`, `"Butcher"`, `"Eat"`, `"Drink"`, `"SetDown"`, `"PickUp"`), until
+    /// `ready`.
     busy: Option<Busy>,
     /// Seconds until it lands, and until they can act again.
     #[serde(default = "lands")]

@@ -10,6 +10,7 @@ mod activity;
 mod cast;
 mod chosen;
 mod flinch;
+mod kick;
 pub(super) mod layer;
 pub(super) mod limb;
 mod melee;
@@ -23,7 +24,9 @@ mod take;
 mod timing;
 
 pub(super) use act::act;
-pub(super) use activity::{Activity, Doing, Sitting, doing, on_seat, seated, take_busy};
+pub(super) use activity::{
+    Activity, Doing, Sitting, doing, on_seat, pick_up_at_once, seated, take_busy,
+};
 pub(super) use cast::{SpellCast, casting, take_casts};
 use chosen::choose;
 pub(super) use flinch::{Flinching, flinch_pose, notice_flinches};

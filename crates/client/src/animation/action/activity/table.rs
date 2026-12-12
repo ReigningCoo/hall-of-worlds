@@ -5,14 +5,15 @@
 
 use super::Activity;
 use super::key::{Key, Row};
+use super::low::{BUTCHER, KINDLE, PICK, PICK_UP, SCOOP, SET_DOWN};
 use crate::animation::action::melee::Arm;
 
-const fn arm(pitch: f32, out: f32, elbow: f32) -> Arm {
+pub(super) const fn arm(pitch: f32, out: f32, elbow: f32) -> Arm {
     Arm { pitch, out, elbow }
 }
 
 /// A key: its place in the loop, both arms, and `(lean, twist, crouch, head)`.
-const fn key(
+pub(super) const fn key(
     at: f32,
     right: Arm,
     left: Arm,
@@ -161,74 +162,6 @@ const BLOW: [Key; 2] = [
         (0.05, 0.1, 0.0, 0.05),
     ),
 ];
-const SCOOP: [Key; 3] = [
-    key(
-        0.0,
-        arm(0.8, 0.0, 0.3),
-        arm(0.8, 0.0, 0.3),
-        (0.55, 0.0, 1.0, 0.4),
-    ),
-    key(
-        0.45,
-        arm(0.6, -0.1, 0.5),
-        arm(0.6, -0.1, 0.5),
-        (0.65, 0.0, 1.05, 0.5),
-    ),
-    key(
-        0.75,
-        arm(1.2, -0.1, 1.6),
-        arm(1.2, -0.1, 1.6),
-        (0.45, 0.0, 0.95, 0.3),
-    ),
-];
-const KINDLE: [Key; 2] = [
-    key(
-        0.0,
-        arm(0.75, 0.1, 0.4),
-        arm(0.85, -0.2, 0.7),
-        (0.6, -0.1, 1.1, 0.5),
-    ),
-    key(
-        0.5,
-        arm(0.9, -0.15, 0.7),
-        arm(0.7, 0.15, 0.4),
-        (0.6, 0.1, 1.1, 0.5),
-    ),
-];
-const PICK: [Key; 3] = [
-    key(
-        0.0,
-        arm(0.65, -0.1, 0.2),
-        arm(0.4, 0.1, 0.8),
-        (0.5, 0.1, 0.85, 0.45),
-    ),
-    key(
-        0.5,
-        arm(0.55, 0.05, 0.3),
-        arm(0.4, 0.1, 0.8),
-        (0.55, 0.15, 0.9, 0.5),
-    ),
-    key(
-        0.75,
-        arm(0.95, -0.1, 1.3),
-        arm(0.4, 0.1, 0.8),
-        (0.45, 0.05, 0.85, 0.4),
-    ),
-];
-const BUTCHER: [Key; 2] = [
-    key(
-        0.0,
-        arm(0.8, 0.0, 0.7),
-        arm(0.7, -0.25, 0.5),
-        (0.6, 0.1, 1.15, 0.55),
-    ),
-    key(
-        0.5,
-        arm(0.55, 0.3, 0.9),
-        arm(0.7, -0.25, 0.5),
-        (0.65, -0.05, 1.15, 0.6),
-    ),
-];
 const EAT: [Key; 3] = [
     key(0.0, arm(0.7, -0.15, 1.2), HANG, (0.05, 0.0, 0.0, 0.1)),
     key(0.35, arm(0.95, -0.45, 2.45), HANG, (0.05, 0.1, 0.0, 0.0)),
@@ -238,20 +171,6 @@ const DRINK: [Key; 3] = [
     key(0.0, arm(0.8, -0.2, 1.4), HANG, (0.0, 0.0, 0.0, 0.0)),
     key(0.35, arm(1.25, -0.4, 2.3), HANG, (-0.1, 0.1, 0.0, -0.35)),
     key(0.75, arm(1.3, -0.4, 2.25), HANG, (-0.12, 0.1, 0.0, -0.4)),
-];
-const SET_DOWN: [Key; 2] = [
-    key(
-        0.0,
-        arm(0.6, 0.05, 0.6),
-        arm(0.6, 0.05, 0.6),
-        (0.4, 0.0, 0.5, 0.3),
-    ),
-    key(
-        0.5,
-        arm(0.75, 0.1, 0.2),
-        arm(0.75, 0.1, 0.2),
-        (0.6, 0.0, 0.9, 0.4),
-    ),
 ];
 
 /// Each activity's loop.
@@ -284,5 +203,6 @@ pub(super) fn row(activity: Activity) -> Row {
         Activity::Eat => row(&EAT, 1.2, 2.4),
         Activity::Drink => row(&DRINK, 2.0, 2.0),
         Activity::SetDown => row(&SET_DOWN, 1.4, 1.4),
+        Activity::PickUp => row(&PICK_UP, 0.9, 0.9),
     }
 }
