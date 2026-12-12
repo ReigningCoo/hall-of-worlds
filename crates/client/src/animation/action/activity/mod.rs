@@ -8,12 +8,15 @@
 
 mod doing;
 mod key;
+mod low;
+mod pick_up;
 mod pose;
 mod sit;
 mod table;
 mod timing;
 
 pub(in crate::animation) use doing::{Doing, take_busy};
+pub(in crate::animation) use pick_up::pick_up_at_once;
 pub(in crate::animation) use sit::{Sitting, on_seat, seated};
 pub(in crate::animation) use timing::{acted, doing};
 
@@ -53,6 +56,8 @@ pub(in crate::animation) enum Activity {
     Drink,
     /// Putting something down or taking it up.
     SetDown,
+    /// Taking something off the ground: a quick crouch, one hand down.
+    PickUp,
 }
 
 impl Activity {
@@ -82,6 +87,7 @@ impl Activity {
             Busy::Eat => Self::Eat,
             Busy::Drink => Self::Drink,
             Busy::SetDown => Self::SetDown,
+            Busy::PickUp => Self::PickUp,
         }
     }
 }

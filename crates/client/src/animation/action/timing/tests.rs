@@ -43,3 +43,11 @@ fn one_called_off_eases_out_without_striking() {
     assert_eq!(after.stroke, 0.0);
     assert_eq!(moment(&called_off, 1.6), None);
 }
+
+#[test]
+fn it_is_drawn_back_after_striking() {
+    let swing = acting(1.5, 2.5);
+    assert_eq!(moment(&swing, 1.5 + STRIKE).unwrap().back, 0.0);
+    let drawn = moment(&swing, 1.5 + STRIKE + PULL).unwrap();
+    assert!((drawn.back - 1.0).abs() < 1e-4, "{drawn:?}");
+}

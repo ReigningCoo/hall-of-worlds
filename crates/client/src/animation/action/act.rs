@@ -34,5 +34,5 @@ pub(in crate::animation) fn act(
     }
     let at = moment(acting, now)?;
     let chosen = choose(acting, held, body, kind)?;
-    Some((melee(chosen, at.stroke, body, joints), at.weight))
+    Some((melee(chosen, at.stroke + at.back, body, joints), at.weight))
 }

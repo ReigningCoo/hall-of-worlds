@@ -88,3 +88,20 @@ fn a_raised_shield_faces_forwards() {
     let forearm = upper * fore * Vec3::NEG_Y;
     assert!(forearm.x < -0.9, "across, to the right: {forearm}");
 }
+
+#[test]
+fn a_punch_is_drawn_back_after_striking() {
+    let (rig, body) = person();
+    let count = rig.joints.len();
+    let punch = chosen(Move::Punch, Side::Right, false);
+    let elbow = arm_on(&body, Side::Right).expect("an arm").joints[1];
+    let bend = |stroke| melee(punch, stroke, &body, count).turns[elbow].unwrap();
+    assert!(bend(1.0).to_axis_angle().1 < 0.1, "straight as it lands");
+    assert!(bend(2.0).to_axis_angle().1 > 1.5, "bent again after");
+    // A slash stays struck through.
+    let slash = chosen(Move::Slash, Side::Right, false);
+    assert_eq!(
+        melee(slash, 2.0, &body, count),
+        melee(slash, 1.0, &body, count)
+    );
+}

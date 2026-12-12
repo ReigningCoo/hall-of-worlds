@@ -6,6 +6,7 @@ use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::protocol::ServerMessage;
 
 use super::Activity;
+use super::pick_up::echoed;
 use crate::common::Other;
 use crate::connection::FromServer;
 use crate::player::Player;
@@ -23,7 +24,7 @@ pub(in crate::animation) fn take_busy(
     mut commands: Commands,
     mut from_server: MessageReader<FromServer>,
     time: Res<Time>,
-    player: Query<Entity, With<Player>>,
+    player: Query<(Entity, Option<&Doing>), With<Player>>,
     others: Query<(Entity, &Other)>,
 ) {
     let now = time.elapsed_secs();
@@ -31,8 +32,12 @@ pub(in crate::animation) fn take_busy(
         let ServerMessage::Busy(who, busy, ticks) = *message else {
             continue;
         };
+        let activity = Activity::of_busy(busy);
         let found = match who {
-            None => player.single().ok(),
+            // The player's own crouch is already shown (`pick_up.rs`).
+            None => (player.single().ok())
+                .filter(|(_, doing)| !echoed(*doing, activity, now))
+                .map(|(entity, _)| entity),
             Some(id) => (others.iter())
                 .find(|(_, other)| other.id == id)
                 .map(|(entity, _)| entity),
@@ -42,7 +47,7 @@ pub(in crate::animation) fn take_busy(
         };
         let seconds = (f64::from(ticks) / ACTION_TICKS_PER_SECOND) as f32;
         commands.entity(entity).try_insert(Doing {
-            activity: Activity::of_busy(busy),
+            activity,
             started: now,
             until: now + seconds,
         });

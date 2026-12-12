@@ -31,6 +31,7 @@ impl Plugin for AnimationPlugin {
                     action::take_acting,
                     action::take_casts,
                     action::take_busy,
+                    action::pick_up_at_once,
                     action::notice_flinches,
                     action::notice_shakes,
                 )

@@ -75,6 +75,10 @@ fn ends(moves: Move) -> Option<(End, End)> {
     })
 }
 
+/// Where a punch is drawn back to after striking: the fist back up before
+/// the face, ready again.
+const PULLED: End = end(1.15, -0.1, 1.9, (0.05, 0.03, 0.02));
+
 /// Between two numbers.
 fn between(from: f32, to: f32, share: f32) -> f32 {
     from + (to - from) * share
@@ -110,8 +114,9 @@ pub(super) fn trunk_of(body: &Body) -> usize {
     body.upper_trunk.unwrap_or(0)
 }
 
-/// The pose of `chosen` at `stroke` (0 wound back, 1 struck through), for a
-/// body whose rig has `joints` joints.
+/// The pose of `chosen` at `stroke` (0 wound back, 1 struck through, 2 drawn
+/// back after: only punches and kicks are), for a body whose rig has `joints`
+/// joints.
 pub(in crate::animation) fn melee(
     chosen: Chosen,
     stroke: f32,
@@ -121,6 +126,11 @@ pub(in crate::animation) fn melee(
     let mut action = Action::new(joints, trunk_of(body));
     let Some((wound, struck)) = ends(chosen.moves) else {
         return natural::natural(chosen, stroke, body, joints);
+    };
+    // Past struck through, a punch is drawn back; other moves stay struck.
+    let (wound, struck, stroke) = match (stroke > 1.0, chosen.moves) {
+        (true, Move::Punch) => (struck, PULLED, (stroke - 1.0).min(1.0)),
+        _ => (wound, struck, stroke.min(1.0)),
     };
     let arm = Arm {
         pitch: between(wound.arm.pitch, struck.arm.pitch, stroke),
