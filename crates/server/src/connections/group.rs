@@ -4,8 +4,9 @@
 //! tells do); every group kept honest each tick (`keep.rs`: members logging in
 //! and out, the leader handed on, invites lapsing, the group ending); members
 //! told of each other (`tell.rs`) and each other's Health, Mana and effects
-//! (`share.rs`); each client's group mates noted on it (`mates.rs`) for
-//! spells' Friend and The Way Inn. Groups live in memory only (`Groups`),
+//! (`share.rs`) and where they are on the same map (`whereabouts.rs`); each
+//! client's group mates noted on it (`mates.rs`) for spells' Friend and The
+//! Way Inn. Groups live in memory only (`Groups`),
 //! never saved.
 
 mod ask;
@@ -14,6 +15,7 @@ mod keep;
 mod mates;
 mod share;
 mod tell;
+mod whereabouts;
 
 use shared::group::GroupAsk;
 
@@ -31,6 +33,8 @@ pub(crate) struct GroupState {
     vitals_sent: bool,
     /// The other members of its group, online or not (`mates.rs`).
     mates: Vec<shared::id::Id>,
+    /// Where each mate was last told to be (`whereabouts.rs`).
+    told_where: whereabouts::Told,
 }
 
 impl super::Client {
@@ -73,6 +77,8 @@ fn run(
     keep::keep_groups(clients, groups, size, now);
     share::share(clients, groups, tick);
     mates::note_mates(clients, groups);
+    whereabouts::tell_whereabouts(clients, groups, tick);
+    whereabouts::forget_outside(clients, groups);
 }
 
 /// Whether a client is playing and staying.

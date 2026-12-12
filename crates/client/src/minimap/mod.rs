@@ -31,6 +31,7 @@ mod draw;
 mod forget;
 mod full_map;
 mod gate_runes;
+mod group_dots;
 mod hold;
 mod hover;
 mod input;

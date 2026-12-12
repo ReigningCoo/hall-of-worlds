@@ -1,6 +1,6 @@
 //! The player's group as the server last told it (`ServerMessage::Group`):
 //! `group` keeps it, chat finds members by name in it, and the members shown
-//! down the left (groups plan PR 3) draw from it. Called `OwnGroup` as
+//! down the left (groups plan PR 3) and the minimap's dots draw from it. Called `OwnGroup` as
 //! `Group` here is Settings' groups of keys.
 
 use std::collections::HashMap;
@@ -9,6 +9,7 @@ use bevy::prelude::*;
 use shared::bonus::Effect;
 use shared::group::Member;
 use shared::id::Id;
+use shared::spot::Spot;
 
 use super::ToldVitals;
 
@@ -28,6 +29,9 @@ pub struct OwnGroup {
     pub vitals: HashMap<Id, ToldVitals>,
     /// Other members' effects, as last told.
     pub effects: HashMap<Id, Vec<Effect>>,
+    /// Where other members are on the player's own level or world map, in
+    /// the map's measure (`GroupNews::Where`): the minimap's dots.
+    pub places: HashMap<Id, Spot>,
 }
 
 impl OwnGroup {

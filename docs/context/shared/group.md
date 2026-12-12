@@ -7,7 +7,7 @@ Groups (the owner's name for parties), for both sides: what a client asks (`Grou
 - `crates/shared/src/group.rs`: the `mod` lines and re-exports; `DEFAULT_GROUP_SIZE` (6), `LEAST_GROUP_SIZE` (2), `INVITE_SECONDS` (60), `GroupId(u64)` (numbered by the server while it runs), `group_size(set)` (a server's limit as set: 0 the default, never under 2).
 - `group/ask.rs`: `GroupAsk` (`Invite(name)` as typed, `Cancel(id)`, `Answer { by, allow }`, `Remove(id)`, `Promote(id)`, `Leave`); players named by their character's id (`EntityLook::id`).
 - `group/member.rs`: `Member { id, name, look: EntityLook, online }` (the look for a picture: position 0, `Feeling::None`).
-- `group/news.rs`: `GroupNews` (`Members { leader, members, invited: Vec<(Id, String)>, size }`, `Invited { by, name }`, `Uninvited { by }` (the requester goes), `Effects { who, effects }`, `Ended`, `Refused(GroupRefusal)`).
+- `group/news.rs`: `GroupNews` (`Members { leader, members, invited: Vec<(Id, String)>, size }`, `Invited { by, name }`, `Uninvited { by }` (the requester goes), `Effects { who, effects }`, `Where { who, spot }` (a mate on the player's own level or world map in the map's measure, `None` once not; groups plan PR 6), `Ended`, `Refused(GroupRefusal)`).
 - `group/refusal.rs`: `GroupRefusal` (`NotOnline`, `NotLeader`, `Full { size }`, `InGroup`, `Invited`, `Yourself`, `NoGroup`, `NotMember`, `NoInvite`, `Denied`, `Lapsed`; `key()` in `group.ftl`, `args()`, `SAMPLES`).
 - `crates/shared/src/lang/en/group.ftl`: the refusals' words, and `group-ended` (said by the client's chat).
 
@@ -17,7 +17,7 @@ Everything above. Messages: `ClientMessage::Group(GroupAsk)`, `ServerMessage::Gr
 
 ## Depends on
 
-- `mob::EntityLook`, `bonus::Effect`, `id::Id`; `lang` in tests.
+- `mob::EntityLook`, `bonus::Effect`, `id::Id`, `spot::Spot`; `lang` in tests.
 
 ## Used by
 

@@ -1,6 +1,6 @@
 //! The marks layer: a see-through picture over each map holding only what
-//! moves (the player's mark, dots for mobs and other players, and the
-//! followed quest's dots), so that
+//! moves (the player's mark, dots for mobs and other players, the followed
+//! quest's dots and the player's group mates), so that
 //! someone stepping redraws this layer and not the map under it.
 
 use bevy::prelude::*;
@@ -8,11 +8,14 @@ use bevy::render::render_resource::Extent3d;
 
 use super::MapPictures;
 use super::canvas::Canvas;
+use super::group_dots::group_marks;
 use super::marks::player_mark;
 use super::others::{Seen, draw_others, seen};
 use super::projection::Projection;
 use super::quest_dots::{QuestMarks, draw_quest_dots};
-use crate::common::{CurrentDungeon, MapPosition, Other, OtherLevels, SmoothPosition, Token};
+use crate::common::{
+    CurrentDungeon, GameView, MapPosition, Other, OtherLevels, OwnGroup, SmoothPosition, Token,
+};
 use crate::player::Player;
 use crate::quests::TrackedDots;
 
@@ -45,6 +48,7 @@ pub(super) struct MarksFrom {
     player: (f64, f64),
     others: Vec<Seen>,
     quest: QuestMarks,
+    group: QuestMarks,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -57,6 +61,8 @@ pub(super) fn draw_marks(
     levels: Res<OtherLevels>,
     others: Query<(&MapPosition, &Token), With<Other>>,
     dots: Res<TrackedDots>,
+    group: Res<OwnGroup>,
+    view: Res<State<GameView>>,
     mut last: Local<Option<MarksFrom>>,
 ) {
     let Some(under) = layer.0 else {
@@ -72,6 +78,7 @@ pub(super) fn draw_marks(
             None => seen(&others, spot, under.wrap),
         },
         quest: QuestMarks::of(&dots, spot, &under),
+        group: group_marks(&group, spot, &under, *view.get() == GameView::WorldMap),
     };
     if last.as_ref() == Some(&now) {
         return;
@@ -105,12 +112,14 @@ pub(super) fn draw_marks(
 }
 
 /// Paints the marks on a cleared layer: the followed quest's dots, then
-/// others, so the player is on top.
+/// others, then group mates (over their own dot when also seen), so the
+/// player is on top.
 pub(super) fn paint(canvas: &mut Canvas, from: &MarksFrom) {
     canvas.fill([0, 0, 0, 0]);
     let under = &from.under;
     draw_quest_dots(canvas, under, &from.quest);
     draw_others(canvas, under, &from.others);
+    draw_quest_dots(canvas, under, &from.group);
     let player_at = under.projection.to_picture(from.player.0, from.player.1);
     player_mark(
         canvas,
@@ -129,6 +138,7 @@ pub(super) fn marks_from(under: Under, player: (f64, f64), others: Vec<Seen>) ->
         player,
         others,
         quest: QuestMarks::default(),
+        group: QuestMarks::default(),
     }
 }
 
