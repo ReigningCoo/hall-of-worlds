@@ -1,5 +1,5 @@
-//! What chat holds for the session: its tabs (Global, then one per
-//! conversation told), each with its last lines, who last told the player
+//! What chat holds for the session: its tabs (Global, the group's once
+//! opened, then one per conversation told), each with its last lines, who last told the player
 //! something, the lines the player sent, and whether the box was given the
 //! keyboard by a key.
 
@@ -24,6 +24,8 @@ pub(super) enum Kind {
     Me,
     /// The server's or this client's own: after a gold `*** SYSTEM ***`.
     System,
+    /// "name: words" to the player's group, in the group's colour.
+    Group,
 }
 
 /// One line as it is kept: its words already worded for a system line.
@@ -55,10 +57,12 @@ impl Line {
     }
 }
 
-/// A tab: Global, or a conversation with one player, by their name.
+/// A tab: Global, the player's group, or a conversation with one player,
+/// by their name.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum TabKey {
     Global,
+    Group,
     Tell(String),
 }
 
@@ -127,13 +131,31 @@ impl Chat {
         let key = shared::name::key(name);
         let found = self.tabs.iter().position(|tab| match &tab.key {
             TabKey::Tell(other) => shared::name::key(other) == key,
-            TabKey::Global => false,
+            TabKey::Global | TabKey::Group => false,
         });
         found.unwrap_or_else(|| {
             self.tabs.push(Tab::new(TabKey::Tell(name.to_owned())));
             self.tabs_changed = true;
             self.tabs.len() - 1
         })
+    }
+
+    /// The Group tab, made if there is none yet (after Global).
+    pub fn group_tab(&mut self) -> usize {
+        let found = self.tabs.iter().position(|tab| tab.key == TabKey::Group);
+        found.unwrap_or_else(|| {
+            self.tabs.insert(1, Tab::new(TabKey::Group));
+            if self.chosen >= 1 {
+                self.chosen += 1;
+            }
+            self.tabs_changed = true;
+            1
+        })
+    }
+
+    /// Whether the chosen tab is the group's.
+    pub fn on_group(&self) -> bool {
+        self.tabs[self.chosen].key == TabKey::Group
     }
 
     /// Chooses a tab, which is read now.
@@ -176,7 +198,7 @@ impl Chat {
     pub fn told(&self) -> Option<&str> {
         match &self.tabs[self.chosen].key {
             TabKey::Tell(name) => Some(name),
-            TabKey::Global => None,
+            TabKey::Global | TabKey::Group => None,
         }
     }
 

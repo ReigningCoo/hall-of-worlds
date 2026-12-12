@@ -257,3 +257,5 @@ lorc/cauldron
 delapouite/shears
 # The Glassblowing panel's Lehr, the Glass Furnace's own (glassblowing/tools.rs); the Pottery panel's kiln step too (pottery/tools.rs)
 delapouite/furnace
+# The Group button at the bottom left (group/markup.rs)
+delapouite/meeple-group

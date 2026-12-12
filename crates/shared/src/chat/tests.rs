@@ -134,6 +134,16 @@ fn commands_are_named_for_completing() {
     assert_eq!(target_of("me"), None);
     assert!(complete_alone("help"));
     assert!(!complete_alone("trade"));
+    assert!(GROUP_SUBCOMMANDS.is_sorted());
+    for sub in GROUP_SUBCOMMANDS {
+        assert!(super::group_command::parse_group(sub).is_ok(), "{sub}");
+    }
+    assert_eq!(group_target("Invite"), Some(Target::Player));
+    assert_eq!(group_target("kick"), Some(Target::Member));
+    assert_eq!(group_target("cancel"), Some(Target::Invited));
+    assert_eq!(group_target("leave"), None);
+    assert!(group_alone("leave"));
+    assert!(!group_alone("invite"));
 }
 
 #[test]

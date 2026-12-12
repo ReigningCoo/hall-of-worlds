@@ -14,6 +14,31 @@ pub enum Target {
     Player,
     /// Someone near enough to trade with: `/trade`.
     TradePartner,
+    /// A member of the player's group: `/group remove` and `/group promote`.
+    Member,
+    /// Someone the player's group has invited: `/group cancel`.
+    Invited,
+}
+
+/// `/group`'s subcommands, alphabetical (not `kick`, the same as `remove`).
+pub const GROUP_SUBCOMMANDS: [&str; 6] = ["cancel", "chat", "invite", "leave", "promote", "remove"];
+
+/// What a `/group` subcommand (any case) takes, if it takes a name:
+/// `invite` a player, `remove` (or `kick`) and `promote` a member, `cancel`
+/// someone invited.
+pub fn group_target(sub: &str) -> Option<Target> {
+    match sub.to_lowercase().as_str() {
+        "invite" => Some(Target::Player),
+        "remove" | "kick" | "promote" => Some(Target::Member),
+        "cancel" => Some(Target::Invited),
+        _ => None,
+    }
+}
+
+/// Whether a `/group` subcommand needs nothing after it: sent as it is when
+/// completed by Enter.
+pub fn group_alone(sub: &str) -> bool {
+    matches!(sub.to_lowercase().as_str(), "leave" | "chat")
 }
 
 /// What a command word (without its `/`, any case) takes first, if it takes

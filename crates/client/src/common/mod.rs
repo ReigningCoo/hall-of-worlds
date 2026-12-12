@@ -50,6 +50,7 @@ mod dungeon;
 mod facing;
 mod fungus_name;
 mod graphics;
+mod group;
 mod hall_bend;
 mod item_text;
 mod items;
@@ -126,6 +127,9 @@ pub use graphics::{
     AntiAliasing, BRIGHTNESS_MOST, Background, FrameRate, GraphicsPrefs, IN_BROWSER, MaxResolution,
     Precipitation, Preset, RENDER_SCALES, Remembered, Shadows, ViewDistance,
 };
+#[cfg(test)]
+pub(crate) use group::tests::led_group;
+pub use group::{OpenGroupPanel, OwnGroup};
 pub use hall_bend::HallBend;
 pub use hover::{HoverName, HoveredInSky, HoveredOnMap, StaffMark, poi_name, words};
 pub use item_text::{DroppedOnText, HeldOverText, KnownItem, KnownItems, TakesItemText};
@@ -286,15 +290,7 @@ impl Plugin for CommonPlugin {
         debug::register(app);
         shots::register(app);
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            (
-                window_open::place_on_monitor,
-                window_follow::follow_display,
-                window_save::remember_window,
-                window::apply_vsync,
-            ),
-        );
+        window::register(app);
     }
 }
 

@@ -12,3 +12,6 @@ group-not-member = They are not in your group.
 group-no-invite = That invite is no longer open.
 group-denied = { $name } said no to joining your group.
 group-lapsed = { $name } didn't answer your invite in time.
+
+# The player's group ended, or they left it or were removed.
+group-ended = You are no longer in a group.

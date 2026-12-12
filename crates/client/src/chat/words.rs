@@ -1,6 +1,7 @@
 //! A line as it is written: `[12:45pm] ` when the time is shown, a staff
 //! mark, the name in bold coloured by where the speaker is, then the words;
-//! `/me` lines as `* name words`, system lines after a gold `*** SYSTEM ***`.
+//! `/me` lines as `* name words`, system lines after a gold `*** SYSTEM ***`,
+//! group lines' words in the group's colour.
 
 use bevy::prelude::*;
 use shared::chat::Where;
@@ -21,6 +22,8 @@ pub(super) const GOLD: Color = Color::srgb(1.0, 0.82, 0.3);
 const TIME: Color = Color::srgb(0.65, 0.65, 0.65);
 /// What is said, and the player's own name.
 const WORDS: Color = Color::WHITE;
+/// What is said to the group.
+pub(super) const GROUP_WORDS: Color = Color::srgb(0.67, 0.67, 1.0);
 
 /// The mark before a system line.
 pub(super) const SYSTEM_MARK: &str = "*** SYSTEM *** ";
@@ -89,7 +92,11 @@ pub(super) fn runs(line: &Line, own: Option<&str>, prefs: ChatPrefs) -> Vec<Run>
         Kind::Me => format!(" {}", line.text),
         _ => format!(": {}", line.text),
     };
-    runs.push(Run::plain(words, WORDS));
+    let colour = match line.kind {
+        Kind::Group => GROUP_WORDS,
+        _ => WORDS,
+    };
+    runs.push(Run::plain(words, colour));
     runs
 }
 
@@ -99,6 +106,6 @@ pub(super) fn name_at(line: &Line, prefs: ChatPrefs) -> Option<usize> {
         Kind::System => None,
         // `* ` comes first.
         Kind::Me => Some(name_run(prefs.show_time, line.mark.is_some()) + 1),
-        Kind::Said => Some(name_run(prefs.show_time, line.mark.is_some())),
+        Kind::Said | Kind::Group => Some(name_run(prefs.show_time, line.mark.is_some())),
     }
 }

@@ -5,6 +5,7 @@
 
 mod candidates;
 mod complete;
+mod group;
 mod icon;
 mod keys;
 mod lines;
@@ -19,6 +20,8 @@ mod suggest;
 mod trade;
 mod words;
 
+#[cfg(test)]
+mod group_tests;
 #[cfg(test)]
 mod tests;
 

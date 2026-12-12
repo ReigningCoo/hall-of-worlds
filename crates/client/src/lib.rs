@@ -33,6 +33,7 @@ mod entities;
 mod fonts;
 mod glassblowing;
 mod ground;
+mod group;
 mod hall_view;
 mod hover;
 mod inn_glints;
@@ -242,6 +243,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(quest_log::QuestLogPlugin);
             app.add_plugins(trade::TradePlugin);
             app.add_plugins(chat::ChatPlugin);
+            app.add_plugins(group::GroupPlugin);
             app.add_plugins(debug_info::DebugInfoPlugin);
             app.add_plugins(tracked_quest::TrackedQuestPlugin);
             app.add_plugins(app_icon::AppIconPlugin);

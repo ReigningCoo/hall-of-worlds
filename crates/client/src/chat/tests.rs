@@ -7,7 +7,7 @@ use super::receive::take;
 use super::send::typed;
 use super::state::{Chat, Kind, LINES_KEPT, Line, TabKey};
 use super::words::{SYSTEM_MARK, name_at, runs, time_words};
-use crate::common::{ChatPrefs, TradePartners};
+use crate::common::{ChatPrefs, OwnGroup, TradePartners};
 
 fn lang() -> Lang {
     Lang::new(Language::English)
@@ -74,7 +74,14 @@ fn a_line_is_its_time_name_and_words() {
 fn plain_words_are_said_or_told_on_a_tell_tab() {
     let (mut chat, lang) = (Chat::default(), lang());
     assert_eq!(
-        typed("  hi  ", &mut chat, &lang, 0, &TradePartners::default()).ask(),
+        typed(
+            "  hi  ",
+            &mut chat,
+            &lang,
+            0,
+            (&TradePartners::default(), &OwnGroup::default())
+        )
+        .ask(),
         Some(ChatAsk::Say("hi".into()))
     );
     // `/tell` alone opens the tab, then words go to them.
@@ -84,21 +91,35 @@ fn plain_words_are_said_or_told_on_a_tell_tab() {
             &mut chat,
             &lang,
             0,
-            &TradePartners::default()
+            (&TradePartners::default(), &OwnGroup::default())
         )
         .ask(),
         None
     );
     assert_eq!(chat.tabs[chat.chosen].key, TabKey::Tell("Mara Tull".into()));
     assert_eq!(
-        typed("there?", &mut chat, &lang, 0, &TradePartners::default()).ask(),
+        typed(
+            "there?",
+            &mut chat,
+            &lang,
+            0,
+            (&TradePartners::default(), &OwnGroup::default())
+        )
+        .ask(),
         Some(ChatAsk::Tell {
             to: "Mara Tull".into(),
             text: "there?".into()
         })
     );
     assert_eq!(
-        typed("/s all", &mut chat, &lang, 0, &TradePartners::default()).ask(),
+        typed(
+            "/s all",
+            &mut chat,
+            &lang,
+            0,
+            (&TradePartners::default(), &OwnGroup::default())
+        )
+        .ask(),
         Some(ChatAsk::Say("all".into()))
     );
 }
@@ -107,15 +128,36 @@ fn plain_words_are_said_or_told_on_a_tell_tab() {
 fn local_commands_answer_here() {
     let (mut chat, lang) = (Chat::default(), lang());
     assert_eq!(
-        typed("/r hi", &mut chat, &lang, 0, &TradePartners::default()).ask(),
+        typed(
+            "/r hi",
+            &mut chat,
+            &lang,
+            0,
+            (&TradePartners::default(), &OwnGroup::default())
+        )
+        .ask(),
         None
     );
     assert_eq!(
-        typed("/nonsense", &mut chat, &lang, 0, &TradePartners::default()).ask(),
+        typed(
+            "/nonsense",
+            &mut chat,
+            &lang,
+            0,
+            (&TradePartners::default(), &OwnGroup::default())
+        )
+        .ask(),
         None
     );
     assert_eq!(
-        typed("/help", &mut chat, &lang, 0, &TradePartners::default()).ask(),
+        typed(
+            "/help",
+            &mut chat,
+            &lang,
+            0,
+            (&TradePartners::default(), &OwnGroup::default())
+        )
+        .ask(),
         None
     );
     let lines = &chat.tabs[0].lines;
@@ -133,7 +175,7 @@ fn a_claim_code_is_sent_but_never_kept() {
             &mut chat,
             &lang,
             0,
-            &TradePartners::default()
+            (&TradePartners::default(), &OwnGroup::default())
         )
         .ask(),
         Some(ChatAsk::Claim("secret".into()))
@@ -144,8 +186,22 @@ fn a_claim_code_is_sent_but_never_kept() {
 #[test]
 fn up_and_down_step_through_lines_sent() {
     let (mut chat, lang) = (Chat::default(), lang());
-    typed("one", &mut chat, &lang, 0, &TradePartners::default()).ask();
-    typed("two", &mut chat, &lang, 0, &TradePartners::default()).ask();
+    typed(
+        "one",
+        &mut chat,
+        &lang,
+        0,
+        (&TradePartners::default(), &OwnGroup::default()),
+    )
+    .ask();
+    typed(
+        "two",
+        &mut chat,
+        &lang,
+        0,
+        (&TradePartners::default(), &OwnGroup::default()),
+    )
+    .ask();
     assert_eq!(chat.step(true).as_deref(), Some("two"));
     assert_eq!(chat.step(true).as_deref(), Some("one"));
     assert_eq!(chat.step(true).as_deref(), Some("one"));
@@ -211,8 +267,9 @@ fn trade_opens_on_someone_listed_or_says_why_not() {
         busy: false,
     };
     let (mut chat, lang) = (Chat::default(), lang());
-    let mut trade =
-        |line: &str, partners: &TradePartners| typed(line, &mut chat, &lang, 0, partners);
+    let mut trade = |line: &str, partners: &TradePartners| {
+        typed(line, &mut chat, &lang, 0, (partners, &OwnGroup::default()))
+    };
     let with = |n| super::send::Typed::Trade(Id::for_test(n));
     // An exact name wins over others beginning with it; quotes optional.
     assert_eq!(trade("/trade mara tull, baker", &partners), with(1));
