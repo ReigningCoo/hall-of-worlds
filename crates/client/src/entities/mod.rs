@@ -4,6 +4,7 @@
 mod boss_look;
 mod dressed;
 mod facing;
+mod fall;
 mod flash;
 mod health_bars;
 mod hover_name;
@@ -196,6 +197,12 @@ fn read_server(
                         true => commands.entity(entity).insert(crate::common::Sneaks),
                         false => commands.entity(entity).remove::<crate::common::Sneaks>(),
                     };
+                }
+            }
+            // Dying: it falls, for `butcher` to keep as a body.
+            ServerMessage::EntityGone { id, died: true } => {
+                if let Some(entity) = others.0.remove(id) {
+                    fall::let_fall(&mut commands, entity, *id, time.elapsed_secs());
                 }
             }
             ServerMessage::EntityGone { id, .. } => {

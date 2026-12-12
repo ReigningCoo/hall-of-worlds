@@ -198,7 +198,6 @@ pub(super) fn bury(
         return;
     };
     let dead = population.mobs.remove(index);
-    let (at, size) = (dead.spot, dead.size());
     world.died.insert(mob);
     if leaves {
         let provoked = dead.harmed_by.credited(world.action_clock.ticks());
@@ -239,7 +238,6 @@ pub(super) fn bury(
     if !leaves {
         return;
     }
-    crate::corpses::leave(world, (place.0, here_index), &dead);
     let mut left = record.gear.map_or_else(Vec::new, Inventory::spilled);
     // Its own gear falls a little worn (owner: 90 to 100%), not what it was
     // given (durability plan PR 3).
@@ -248,13 +246,7 @@ pub(super) fn bury(
         item.as_loot(&mut rng);
     }
     left.extend(record.carried);
-    if !left.is_empty() {
-        let here = world
-            .site_mut(place.0)
-            .levels
-            .entry(here_index)
-            .or_default();
-        // Where it fell, in a bag already within its reach or a new one.
-        crate::ground::drop_at(&mut here.ground, size, at, left);
-    }
+    // Its body lies where it fell, holding what it had (combat feedback
+    // plan PR 6).
+    crate::corpses::leave(world, (place.0, here_index), &dead, left);
 }

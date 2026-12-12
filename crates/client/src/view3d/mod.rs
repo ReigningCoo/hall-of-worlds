@@ -89,6 +89,7 @@ impl Plugin for View3dPlugin {
                     token::resize_tokens,
                     token::grow_hulls,
                     token::sync_tokens,
+                    token::show_bases,
                     token::sync_icons,
                     token::sync_models,
                     token::flash_models,

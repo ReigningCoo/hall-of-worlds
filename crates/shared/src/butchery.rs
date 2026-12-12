@@ -29,6 +29,10 @@ pub const BUTCHERY: &str = "survival/hunting/butchery";
 /// How long a corpse lies, in real seconds, unless emptied first.
 pub const CORPSE_LASTS_SECONDS: u64 = 60 * 60;
 
+/// How long a body with nothing left to butcher lies holding what the dead
+/// had, in real seconds, before it is only a bag (combat feedback plan PR 6).
+pub const BODY_LASTS_SECONDS: u64 = 60;
+
 /// Butchery practice for one part taken (as picking's Foraging).
 pub const TAKE_PRACTICE: u32 = 8;
 

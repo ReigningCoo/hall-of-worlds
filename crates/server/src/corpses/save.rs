@@ -1,10 +1,13 @@
-//! `CorpseSave`: one corpse as a level's save keeps it.
+//! `CorpseSave`: one body as a level's save keeps it.
 
 use serde::{Deserialize, Serialize};
-use shared::butchery::{CORPSE_LASTS_SECONDS, Corpse};
+use shared::butchery::{BODY_LASTS_SECONDS, CORPSE_LASTS_SECONDS, Corpse};
 use shared::protocol::CorpseLook;
 
-/// A corpse: what is left in it, how it looks lying there, and when it died.
+/// A body: what is left to butcher in it (nothing in a person's, `Corpse::bare`),
+/// how it looks lying there, and when it died. What it holds lies on the
+/// level's ground at its place (`look.at`), as a bag hidden while it lies
+/// there (combat feedback plan PR 6).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub(crate) struct CorpseSave {
     pub corpse: Corpse,
@@ -14,9 +17,22 @@ pub(crate) struct CorpseSave {
 }
 
 impl CorpseSave {
-    /// Whether it has gone by `now` (seconds since 1970): emptied, or lain
-    /// its time.
-    pub(crate) fn gone(&self, now: u64) -> bool {
-        self.corpse.is_empty() || now >= self.died.saturating_add(CORPSE_LASTS_SECONDS)
+    /// Whether it has gone by `now` (seconds since 1970), `loot` saying
+    /// whether anything still lies at its place: emptied of both parts and
+    /// loot; with nothing to butcher, once it has lain `BODY_LASTS_SECONDS`
+    /// (what it held then shows as a bag); else once it has lain its hour.
+    pub(crate) fn gone(&self, now: u64, loot: bool) -> bool {
+        let lain = now.saturating_sub(self.died);
+        match self.corpse.is_empty() {
+            true => !loot || lain >= BODY_LASTS_SECONDS,
+            false => lain >= CORPSE_LASTS_SECONDS,
+        }
+    }
+
+    /// Whether anything lies at its place on this ground.
+    pub(crate) fn holds(&self, ground: &crate::storage::SpotMap<Vec<shared::item::Item>>) -> bool {
+        ground
+            .get(&self.look.at)
+            .is_some_and(|items| !items.is_empty())
     }
 }

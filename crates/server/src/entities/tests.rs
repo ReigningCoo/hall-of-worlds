@@ -812,7 +812,7 @@ fn a_killed_mob_leaves_all_it_had_and_goes_for_good() {
     let mut test = TestClient::new();
     let (mob, at) = next_to_a_laden_mob(&mut test);
     let at = shared::spot::Spot::middle_of(at);
-    let answers = test.send(&[ClientMessage::DevKillMob { mob }]);
+    let mut answers = test.send(&[ClientMessage::DevKillMob { mob }]);
     assert!(
         answers.contains(&ServerMessage::EntityGone {
             id: mob,
@@ -820,7 +820,16 @@ fn a_killed_mob_leaves_all_it_had_and_goes_for_good() {
         }),
         "{answers:?}"
     );
+    crate::corpses::sync(std::slice::from_mut(&mut test.client), &mut test.world);
+    crate::ground::sync(std::slice::from_mut(&mut test.client), &mut test.world);
+    answers.extend(test.send(&[]));
+    // It lies there as a body holding it, not as a bag.
     assert!(answers.iter().any(|answer| matches!(
+        answer,
+        ServerMessage::Butcher(shared::protocol::ButcherNews::Corpses(looks))
+            if looks.iter().any(|look| look.id == mob && look.loot)
+    )));
+    assert!(!answers.iter().any(|answer| matches!(
         answer,
         ServerMessage::GroundSeen { at: seen, .. } if *seen == at
     )));

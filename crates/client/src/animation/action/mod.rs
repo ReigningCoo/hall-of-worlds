@@ -1,14 +1,15 @@
 //! The action layer (animation plan PR 3): what a creature does with an ability
 //! (`common::Acting`, from the server's `AbilityStarted`) laid over walking on
 //! the arms and trunk, eased in through the wind-up, struck as it lands and
-//! eased out by the time they can act again; a flinch when harmed, and a
-//! shake when a critical hit lands. Shots
+//! eased out by the time they can act again; a flinch when harmed, a
+//! shake when a critical hit lands, and a collapse on dying. Shots
 //! (PR 4) are drawn, loosed and reloaded by their own timing (`shot_timing`).
 
 mod act;
 mod activity;
 mod cast;
 mod chosen;
+mod collapse;
 mod flinch;
 mod kick;
 pub(super) mod layer;
@@ -29,6 +30,7 @@ pub(super) use activity::{
 };
 pub(super) use cast::{SpellCast, casting, take_casts};
 use chosen::choose;
+pub(super) use collapse::collapse_pose;
 pub(super) use flinch::{Flinching, flinch_pose, notice_flinches};
 use melee::melee;
 pub(super) use shake::{Shaking, notice_shakes, shake_pose};

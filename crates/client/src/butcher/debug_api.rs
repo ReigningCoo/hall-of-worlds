@@ -61,6 +61,9 @@ fn corpses(
                 "at": [look.at.x, look.at.y],
                 "cell": look.at.cell(),
                 "lying": lying.is_some(),
+                "fell": lying.and_then(|lying| lying.fell).is_some(),
+                "loot": look.loot,
+                "parts": look.parts,
             })
         })
         .collect();

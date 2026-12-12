@@ -1,7 +1,9 @@
-//! The corpses on the player's level, as the server tells them
-//! (`ButcherNews::Corpses`: the whole list each time, those missing gone):
-//! each a token with no base, clickable, named "Dead wolf", showing the
-//! animal's model facing the way it fell (laid down by `lying.rs`).
+//! The bodies on the player's level, as the server tells them
+//! (`ButcherNews::Corpses`: the whole list each time, those missing gone,
+//! vanishing): each a token with no base, clickable, named "Dead wolf",
+//! showing the creature's model facing the way it fell (laid down by
+//! `lying.rs`); one whose token was seen to fall is that token
+//! (`fallen.rs`), dressed as it was.
 
 use std::collections::HashMap;
 
@@ -10,7 +12,8 @@ use shared::id::Id;
 use shared::protocol::{ButcherNews, CorpseLook, ServerMessage};
 
 use crate::common::{
-    Clickable, Facing, HoverName, MapPosition, ModelMaterial, SmoothPosition, Token,
+    Clickable, Facing, Fallen, HoverName, MapPosition, ModelMaterial, SmoothPosition, Token,
+    Vanishing,
 };
 use crate::connection::FromServer;
 use crate::item_art::{CreatureModels, character_look_at};
@@ -31,10 +34,30 @@ impl Corpses {
     }
 }
 
-/// What a corpse is called when pointed at: "Dead wolf".
+/// What a body is called when pointed at: "Dead wolf", "Dead goblin".
 pub(super) fn dead_name(look: &CorpseLook) -> String {
     format!("Dead {}", look.kind.def().name.to_lowercase())
 }
+
+/// Whether two looks are the same body drawn the same, whatever it holds.
+fn same_body(was: &CorpseLook, now: &CorpseLook) -> bool {
+    let bare = |look: &CorpseLook| CorpseLook {
+        loot: false,
+        parts: false,
+        ..look.clone()
+    };
+    bare(was) == bare(now)
+}
+
+/// What a model is built into.
+type Assets3d<'w> = (
+    ResMut<'w, Assets<Mesh>>,
+    ResMut<'w, Assets<ModelMaterial>>,
+    ResMut<'w, Assets<SkinnedMeshInverseBindposes>>,
+);
+
+/// Fallen tokens not yet bodies.
+type Unclaimed<'w, 's> = Query<'w, 's, (Entity, &'static Fallen), Without<Corpse>>;
 
 /// Keeps the corpses as told: new ones drawn, gone ones taken away, and
 /// every one forgotten on another map (the server tells them again).
@@ -42,23 +65,37 @@ pub(super) fn read_corpses(
     mut from_server: MessageReader<FromServer>,
     mut corpses: ResMut<Corpses>,
     mut models: ResMut<CreatureModels>,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<ModelMaterial>>,
-    mut binds: ResMut<Assets<SkinnedMeshInverseBindposes>>,
+    (mut meshes, mut materials, mut binds): Assets3d,
+    (time, fallen): (Res<Time>, Unclaimed),
     mut commands: Commands,
 ) {
+    let now = time.elapsed_secs();
     for FromServer(message) in from_server.read() {
         match message {
             ServerMessage::Butcher(ButcherNews::Corpses(told)) => {
+                // Those gone vanish (`fallen::vanish` despawns them).
                 corpses.0.retain(|id, (entity, _)| {
                     let kept = told.iter().any(|look| look.id == *id);
                     if !kept {
-                        commands.entity(*entity).despawn();
+                        commands.entity(*entity).try_insert(Vanishing(now));
                     }
                     kept
                 });
                 for look in told {
-                    if corpses.0.get(&look.id).is_some_and(|(_, was)| was == look) {
+                    // Only what it holds changed: the same body.
+                    if let Some((_, was)) = corpses.0.get_mut(&look.id)
+                        && same_body(was, look)
+                    {
+                        *was = look.clone();
+                        continue;
+                    }
+                    // Its token has just fallen: that is the body.
+                    if let Some((entity, _)) = fallen.iter().find(|(_, fell)| fell.id == look.id) {
+                        super::fallen::keep_as_body(&mut commands, entity, look);
+                        let old = corpses.0.insert(look.id, (entity, look.clone()));
+                        if let Some((old, _)) = old.filter(|(old, _)| *old != entity) {
+                            commands.entity(old).despawn();
+                        }
                         continue;
                     }
                     let entity = spawn(look, &mut commands);

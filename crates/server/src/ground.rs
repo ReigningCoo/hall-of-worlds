@@ -21,7 +21,7 @@ mod shield;
 mod take;
 mod tell;
 
-pub(crate) use bags::{drop_at, put_down};
+pub(crate) use bags::{drop_at, lay_at, put_down};
 use bags::{leave_on_ground, lying, standing_at, take_up};
 pub(crate) use eat::{food_lying, take_food, take_one_lying};
 pub(crate) use pour::{lying_stack, replace_lying, take_top_lying};
@@ -78,8 +78,8 @@ pub(crate) struct GroundTold {
     pub(crate) again: bool,
     /// It has been told the bags its character remembers on this map.
     bags_told: bool,
-    /// The level and corpses it was last told of (`corpses::sync`).
-    pub(crate) corpses: Option<((crate::storage::SiteId, u32), Vec<Id>)>,
+    /// The level and bodies it was last told of (`corpses::sync`).
+    pub(crate) corpses: Option<((crate::storage::SiteId, u32), Vec<crate::corpses::ToldBody>)>,
     /// The blood it was last told of (`blood::sync`).
     pub(crate) blood: crate::blood::BloodTold,
 }

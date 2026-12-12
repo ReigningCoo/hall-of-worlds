@@ -29,7 +29,7 @@ On Normal and Easy you keep everything when you die. You wake on the world map w
 
 On Normal, every skill you know slips back a little, as much as eight hours without using it would take; on Hard, as much as a day would. It is a setback rather than a disaster: a skill never slips below half the most it has been, and you relearn the lost part twice as fast. See [Fighting](fighting#getting-better).
 
-On Hard, everything you carry and wear falls in a bag where you died, except clothes worn against the skin alone, such as a T-shirt or socks. Rings, necklaces, weapons and anything worn over other things drop. Go back for the bag before someone else finds it.
+On Hard, everything you carry and wear stays with your body where you died, except clothes worn against the skin alone, such as a T-shirt or socks. Rings, necklaces, weapons and anything worn over other things drop. Your body holds it for a minute, then it lies there in a bag. Go back for it before someone else finds it.
 
 On Ironman, everything you carry and wear falls where you died, and the character is deleted. You are taken back to making a new character.
 

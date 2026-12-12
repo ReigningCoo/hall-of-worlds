@@ -9,6 +9,7 @@ mod action;
 mod apply;
 #[cfg(feature = "debug-api")]
 mod debug_api;
+mod fall;
 mod gait;
 #[cfg(feature = "debug-api")]
 mod gesture_api;
@@ -38,7 +39,10 @@ impl Plugin for AnimationPlugin {
                     .before(apply::animate)
                     .after(View3dSystems::Place),
             )
-            .add_systems(Update, apply::animate.after(View3dSystems::Place));
+            .add_systems(
+                Update,
+                (apply::animate, fall::collapse).after(View3dSystems::Place),
+            );
         #[cfg(feature = "debug-api")]
         debug_api::add(app);
     }
