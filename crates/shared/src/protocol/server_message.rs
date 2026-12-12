@@ -225,8 +225,7 @@ pub enum ServerMessage {
     DevMobInfo { mob: Id, lines: Vec<String> },
     /// Developer tools: the hidden alignment, after `ClientMessage::DevAlignment` alone.
     DevAlignment(crate::alignment::Alignment),
-    /// Developer tools: the skills of the character (`who` none) or of another
-    /// player, after `ClientMessage::DevSkills` asked or changed them.
+    /// Developer tools: the skills of the character (`who` none) or another, after `DevSkills`.
     DevSkillsOf {
         who: Option<Id>,
         skills: crate::skill::Skills,
@@ -290,11 +289,12 @@ pub enum ServerMessage {
     InnMess(Vec<crate::inn::MessMark>),
     /// The player's shield being set on the ground or taken up (`ShieldNews`).
     Shield(super::ShieldNews),
-    /// Whether the player is searching now (`Ability::Search`, a toggle): after a change, `false`
-    /// on joining.
+    /// Whether the player is searching now (`Ability::Search`): after a change, `false` on joining.
     Searching(bool),
     /// A line of chat for the player (`crate::chat`): said, done, told, or the server's.
     Chat(crate::chat::ChatLine),
     /// News of the player's group or an invite to one (`crate::group`).
     Group(crate::group::GroupNews),
+    /// The blood spots near the player on their level (`crate::blood`), when they change.
+    Blood(Vec<crate::blood::BloodSpot>),
 }

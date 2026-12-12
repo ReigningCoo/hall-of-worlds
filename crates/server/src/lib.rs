@@ -10,6 +10,7 @@
 
 mod accounts;
 mod behaviours;
+mod blood;
 mod clock;
 mod combat;
 mod connections;

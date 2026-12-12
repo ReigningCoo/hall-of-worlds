@@ -1,6 +1,5 @@
 //! Handling every message that has arrived from the server.
 
-use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use shared::protocol::{OnlineState, ServerMessage};
 use shared::spot::Spot;
@@ -61,7 +60,7 @@ pub(super) fn receive(
                 connection.pongs.set(TimedPong {
                     round_trip: time.elapsed_secs_f64() - sent,
                     clock,
-                    received: Instant::now(),
+                    received: bevy::platform::time::Instant::now(),
                 });
             }
             Ok(Some(ServerMessage::Welcome {
@@ -269,6 +268,7 @@ pub(super) fn receive(
                 | ServerMessage::Shot(_)
                 | ServerMessage::Spell(_)
                 | ServerMessage::InnMess(_)
+                | ServerMessage::Blood(_)
                 | ServerMessage::Shield(_)
                 | ServerMessage::Chat(_)
                 | ServerMessage::Group(_)
