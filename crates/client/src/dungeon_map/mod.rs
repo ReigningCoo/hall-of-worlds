@@ -11,6 +11,7 @@
 mod bench_ghost;
 mod bench_picking;
 mod bench_tools;
+mod blood;
 mod bolts;
 mod border;
 mod campfires;
@@ -30,8 +31,7 @@ mod fungi;
 mod furniture;
 mod herbs;
 mod own_ghost;
-pub use field::CROP_STAGES;
-pub use herbs::HERB_STAGES;
+pub use {field::CROP_STAGES, herbs::HERB_STAGES};
 mod gate_picking;
 mod ground_hit;
 mod holes;
@@ -74,7 +74,6 @@ use crate::common::GameView;
 use crate::player::PlayerSystems;
 use crate::view3d::{TOKEN_DIAMETER, View3dSystems};
 
-// Split into files (`cargo xtask lint` keeps files small).
 mod basket_logs;
 mod click;
 mod face_point;
@@ -179,6 +178,7 @@ impl Plugin for DungeonMapPlugin {
             .add_plugins(MaterialPlugin::<rain::RainMaterial>::default())
             .add_plugins((puddles::PuddlesPlugin, outdoor_ground::OutdoorGroundPlugin))
             .add_plugins((dressed::DressedPlugin, liquid::CrustPlugin))
+            .add_plugins(blood::BloodPlugin)
             .add_plugins(MaterialPlugin::<SurfaceMaterial>::default())
             .init_resource::<textures::MipQueue>()
             .add_systems(Startup, spawn_scene)

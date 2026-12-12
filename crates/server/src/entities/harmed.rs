@@ -120,6 +120,9 @@ pub(crate) fn harm_mob(
             critical: by.critical,
             how: by.how,
         });
+        // A cut or stab leaves blood under it (combat feedback plan PR 4).
+        let level = (place.0, here_index);
+        (world.blood).spill_struck(level, one.spot, (harm, by.struck), tick);
     }
     // A player's entity id is their character's; a mob is remembered by its
     // own id the same way (`foes.rs`).

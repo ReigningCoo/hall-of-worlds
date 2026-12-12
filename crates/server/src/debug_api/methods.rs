@@ -12,6 +12,7 @@ use crate::connections::{Client, save_all};
 use crate::{Connections, ServerOptions, ServerWorlds};
 
 mod alignment;
+mod blood;
 mod condition;
 mod inn_exit;
 mod tick;
@@ -32,6 +33,7 @@ pub(crate) fn add_server_methods(app: &mut App, data: Option<PathBuf>) {
     .add_debug_method("server.mobs", mobs)
     .add_debug_method("server.alignment", alignment::alignment)
     .add_debug_method("server.condition", condition::condition)
+    .add_debug_method("server.blood", blood::blood)
     .add_debug_method("server.inn_exit", inn_exit::inn_exit)
     .add_debug_method("server.cells", cells)
     .add_debug_method("server.sites", sites)

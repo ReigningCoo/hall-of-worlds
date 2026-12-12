@@ -80,6 +80,8 @@ pub(crate) struct GroundTold {
     bags_told: bool,
     /// The level and corpses it was last told of (`corpses::sync`).
     pub(crate) corpses: Option<((crate::storage::SiteId, u32), Vec<Id>)>,
+    /// The blood it was last told of (`blood::sync`).
+    pub(crate) blood: crate::blood::BloodTold,
 }
 
 /// Moves something carried to the ground by the player: what it cost.

@@ -43,6 +43,11 @@ pub(super) fn struck(
             critical,
             how: HarmKind::Blow,
         });
+        // A cut or stab leaves blood under them (combat feedback plan PR 4).
+        if let Some(visit) = &client.visit {
+            let level = (visit.id(), visit.index());
+            (world.blood).spill_struck(level, visit.spot(), (harm, at), tick);
+        }
     }
     if client.sheet.vitals.at(Vital::Health, limits, tick) == Points::ZERO {
         killed(client, world, tick);

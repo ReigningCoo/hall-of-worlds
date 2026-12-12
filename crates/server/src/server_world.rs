@@ -76,8 +76,7 @@ pub struct ServerWorld {
     /// What has been left lying in the inn's instances, and since when.
     pub(crate) litter: crate::sites::Litter,
     pub(crate) inn_restocked: crate::sites::Restocked, // racks last refilled
-    /// Mobs died since players were last told who they see (`entities::sync`).
-    pub(crate) died: BTreeSet<shared::id::Id>,
+    pub(crate) died: BTreeSet<shared::id::Id>,         // since entities::sync told who's seen
     /// Creatures harmed lately, told to others who see them (`entities::sync`).
     pub(crate) harmed: Vec<crate::combat::Harm>,
     /// Abilities begun or called off lately, told to others who see who began them.
@@ -85,8 +84,7 @@ pub struct ServerWorld {
     /// Casts' gestures and what players were busy at lately, told to others who see them.
     pub(crate) cast_news: Vec<(shared::id::Id, shared::protocol::CastNews)>,
     pub(crate) busy: Vec<(shared::id::Id, shared::protocol::Busy, u32)>,
-    /// Mobs killed since `entities::sync` last told who helped.
-    pub(crate) kills: Vec<crate::entities::Kill>,
+    pub(crate) kills: Vec<crate::entities::Kill>, // since entities::sync told who helped
     /// Doors changed lately (`sites::share_doors`), and where players stood then.
     pub(crate) door_changes: Vec<crate::sites::DoorChange>,
     /// Herb patches harvested lately, for `sites::share_plants`.
@@ -101,6 +99,7 @@ pub struct ServerWorld {
     pub(crate) mobs_frozen: bool,
     pub(crate) stacks: StackLimits, // how big stacks of items may get here
     pub(crate) spell_marks: crate::sites::SpellMarks, // ice and steam from spells
+    pub(crate) blood: crate::blood::BloodPools, // blood on levels, never saved
     /// Sites forgotten since `connections::handle_messages` looked, to put others out of.
     forgotten: Forgotten,
     /// The wilderness's generator and what was made of it lately.
@@ -205,6 +204,7 @@ impl ServerWorld {
             mobs_frozen: false,
             stacks: crate::stack_limits::from_environment(),
             spell_marks: default(),
+            blood: default(),
             forgotten: Forgotten::default(),
             wilderness: crate::wilderness::WildernessMaps::new(&params),
             quests: crate::quests::TownQuests::new(&params),
