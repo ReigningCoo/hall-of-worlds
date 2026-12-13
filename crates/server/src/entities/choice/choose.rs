@@ -8,6 +8,7 @@ use shared::sheet::Feeling;
 
 use super::super::alert::in_view;
 use super::super::brain::Judged;
+use super::super::colony::{expendable, flees_harm};
 use super::super::desire::{Lying, take_option, urgent_option};
 use super::super::harmed::Harmer;
 use super::super::timid::is_timid;
@@ -113,6 +114,17 @@ fn grab(mob: &Mob, urgent: super::Scored, tick: u64) -> (Option<Doing>, Scores) 
 }
 
 fn mind(mob: &Mob, def: &BehaviourDef, friends: i32, tick: u64) -> Mind {
+    // A hive's expendable members know no fear (`colony::expendable`).
+    if expendable(mob) {
+        let mut drives = def.drives;
+        drives.courage = 100;
+        return Mind {
+            drives,
+            hurt: 0,
+            friends: friends.max(FEARLESS),
+            fears_fire: def.fears_fire,
+        };
+    }
     Mind {
         drives: def.drives,
         hurt: hurt(mob, tick),
@@ -120,6 +132,9 @@ fn mind(mob: &Mob, def: &BehaviourDef, friends: i32, tick: u64) -> Mind {
         fears_fire: def.fears_fire,
     }
 }
+
+/// So many friends no number of enemies outnumbers an expendable member.
+const FEARLESS: i32 = 100;
 
 /// What a mob does once harmed by `by`, by how it now stands with them
 /// (`feeling`), and its scores: a timid one keeps away; an unfriendly one goes
@@ -134,7 +149,7 @@ pub(in super::super) fn after_harm(
     tick: u64,
 ) -> (Option<Doing>, Scores) {
     let current = Choice::of(&mob.doing);
-    if is_timid(mob) {
+    if is_timid(mob) || flees_harm(mob) {
         let flee = Choice::Flee(by.id);
         let scores = Scores {
             chosen: Some(flee),

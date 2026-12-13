@@ -2392,3 +2392,7 @@ Mob combat abilities plan PR 11. A category's net goes into `entities/brain/data
 ## 2026-12-13: Hive breeds are data on one kind; castes ride on the look
 
 Mob combat abilities plan PR 12. Giant ants are one `CreatureKind`, and their breeds (black, red) are `Breed` entries on its behaviour entry, so a mod can add a breed without a new kind; a breed names one of the kind's coat colours. A member's caste is shown to clients as an appearance trait (`Trait::Caste`) only for its model and name; what a caste does (size, attributes, a sting) is the server's, from `mob::InHive` on the spawn, so a client never decides a rule from a look. Why: kinds are fixed in code and every table matches on them, while breeds are the kind of variety mods should own.
+
+## 2026-12-13: A colony decides once a tick and hands each member its orders
+
+Mob combat abilities plan PR 13. A hive's colony picks one goal a tick for all its members (`entities/colony/`, called from `think_hives`), and each member gets a copy of it as `Orders` on its `Think`, never saved. A member's own choice then reads its orders through the usual `choice` scorer (`colony_wants` ahead of territory's rules), so castes reuse the other brains' ways (keeping away, guarding, attacking) rather than having their own. How the breeds differ comes from their data alone: the defence trigger decides whom the colony turns on, and protecting 60 or more (`FIGHTING`) makes workers and scouts fight and a broken colony fight on. No new breed fields were added.

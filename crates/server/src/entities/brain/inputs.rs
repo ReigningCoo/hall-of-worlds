@@ -6,6 +6,7 @@ use shared::sheet::Attribute;
 use shared::vitals::Vital;
 
 use super::super::Mob;
+use super::super::colony::Goal;
 use super::Facts;
 use super::hive::HiveRecord;
 use super::personality::{FULL, Personality, cunning};
@@ -13,7 +14,7 @@ use crate::combat::health_left;
 use shared::behaviour::Caste;
 
 /// How many inputs a brain takes.
-pub(crate) const INPUTS: usize = 46;
+pub(crate) const INPUTS: usize = 49;
 
 /// Every input's name, in order: the debug view shows them, and a weights
 /// file is refused unless it was trained for this many.
@@ -65,6 +66,9 @@ pub(crate) const NAMES: [&str; INPUTS] = [
     "worker",
     "soldier",
     "scout",
+    "goal defend",
+    "goal forage",
+    "goal expand",
 ];
 
 /// A brain's inputs for one think.
@@ -109,6 +113,7 @@ impl Inputs {
             .sum::<u32>();
         let me = Personality::of(mob.id);
         let caste = mob.hive.map(|member| member.caste);
+        let goal = mob.think.orders.map(|orders| orders.goal);
         let near = hive.map_or(0, |record| record.near(mob.position) as i32);
         let d = def.drives;
         let values: [i32; INPUTS] = [
@@ -160,6 +165,12 @@ impl Inputs {
             flag(caste == Some(Caste::Worker)),
             flag(caste == Some(Caste::Soldier)),
             flag(caste == Some(Caste::Scout)),
+            flag(matches!(
+                goal,
+                Some(Goal::Defend { .. } | Goal::Alarm { .. })
+            )),
+            flag(matches!(goal, Some(Goal::Forage { .. }))),
+            flag(matches!(goal, Some(Goal::Expand { .. }))),
         ];
         Self(values.map(|value| value.clamp(0, i32::from(FULL)) as i16))
     }

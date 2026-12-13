@@ -38,6 +38,7 @@ pub(super) fn describe(
         format!("Attributes: {:?}", mob.attributes),
         format!("Feels: {:?} towards you", mob.feeling(kind, character)),
     ];
+    lines.extend(super::colony::describe(mob));
     if let Some(character) = character {
         let opinion = mob.memory.opinion(character) as f64 / 1000.0;
         lines.push(format!("Opinion of you: {opinion:.1} Health"));

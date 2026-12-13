@@ -7,6 +7,7 @@ use shared::dungeon::{Level, line_is_clear};
 use shared::id::Id;
 use shared::sheet::{Feeling, Reaction};
 
+use super::super::colony::colony_wants;
 use super::super::hunt::HUNT_LEASH;
 use super::super::territory::{LEASH, is_territorial};
 use super::super::timid::{ENEMY_APART, too_near};
@@ -72,6 +73,10 @@ pub(in super::super) fn wants(mob: &Mob, spot: &Spot, feeling: Feeling) -> Wants
             true => Wants::KeepAway,
             false => Wants::Nothing,
         };
+    }
+    // A hive's members follow their colony's orders by caste (`colony`).
+    if let Some(wants) = colony_wants(mob, spot, feeling) {
+        return wants;
     }
     if is_territorial(mob) && feeling != Feeling::Friendly {
         return match feeling {
