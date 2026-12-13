@@ -16,7 +16,7 @@ mod seen;
 mod ways;
 mod zigzag;
 
-pub(super) use choose::{after_harm, choose};
+pub(super) use choose::{after_harm, choose, hurt};
 pub(super) use fire::{fires_by_place, near_fire, with_fire};
 pub(super) use guard_up::defend_turn;
 pub(crate) use option::{Choice, Scored, Scores};

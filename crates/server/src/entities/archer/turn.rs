@@ -1,6 +1,7 @@
-//! An archer's turn against an enemy: stepping back from one too near,
-//! beginning a shot at one in range with nothing in the way, or leaving it
-//! to walk nearer. Out of ammunition or cornered it draws its sidearm, and
+//! An archer's turn against an enemy: stepping back from one too near, and
+//! between shots from one inside the range it keeps (`keep_range`, mob
+//! combat abilities plan PR 2), beginning a shot at one in range with
+//! nothing in the way, or leaving it to walk nearer. Out of ammunition or cornered it draws its sidearm, and
 //! with that in hand swaps back once it has room and ammunition (`swap`);
 //! with neither it fights hand to hand with what it holds.
 
@@ -14,6 +15,7 @@ use shared::spot::CELL_SPAN;
 
 use super::super::fight::MobBlow;
 use super::super::{Mob, Spot, Taken, cells_apart};
+use super::Archery;
 use super::step_back::step_back;
 use super::swap::{draw_turn, swap_back_turn};
 use crate::combat::{Act, Pending, ticks_for};
@@ -22,6 +24,26 @@ use crate::combat::{Act, Pending, ticks_for};
 pub(in super::super) const TOO_NEAR: i64 = 2;
 /// It shoots at nobody further than this many cells, however far it could.
 pub(in super::super) const FURTHEST: i64 = 16;
+/// It keeps at least this many cells from an enemy, if it can.
+const KEEP_AT_LEAST: i64 = 4;
+/// And at most this many, however far it shoots.
+const KEEP_AT_MOST: i64 = FURTHEST / 2;
+
+/// How far `archery` shoots in units, by `strength`, no further than
+/// `FURTHEST`: `None` with nothing to shoot.
+fn shot_range(archery: &Archery, strength: u16) -> Option<u64> {
+    let held = archery.held()?;
+    let quiver = archery.quiver.as_ref()?;
+    let loosed = loose(&held, quiver.ammo.ammo(), strength)?;
+    let range = loosed.launch.range().min(loosed.cap.unwrap_or(u64::MAX));
+    Some(range.min((FURTHEST * CELL_SPAN) as u64))
+}
+
+/// How many cells an archer shooting `range` units keeps from an enemy: a
+/// third of it, between `KEEP_AT_LEAST` and `KEEP_AT_MOST`.
+pub(in super::super) fn keep_range(range: u64) -> i64 {
+    (range as i64 / CELL_SPAN / 3).clamp(KEEP_AT_LEAST, KEEP_AT_MOST)
+}
 
 /// What `mob`, going after `after`, does with what it shoots: what it cost,
 /// or `None` to walk nearer or fight as any mob (out of range or sight, or
@@ -44,18 +66,25 @@ pub(in super::super) fn archer_turn(
     if !archery.ready() {
         return draw_turn(mob, true);
     }
-    if apart <= TOO_NEAR {
-        return step_back(mob, level, spot.position, taken).or_else(|| draw_turn(mob, false));
-    }
-    let archery = mob.archery.as_ref()?;
     let me = Body::on(relief, mob.spot, mob.size());
     let them = Body::on(relief, spot.at, spot.kind.def().size);
     let strength = mob.spells.attributes().unwrap_or(&mob.attributes).strength;
+    if apart <= TOO_NEAR {
+        return step_back(mob, level, spot.position, taken).or_else(|| draw_turn(mob, false));
+    }
+    let range = shot_range(archery, strength)?;
+    // Inside its range, it backs off between shots, never twice running.
+    let stepped = std::mem::take(&mut mob.archery.as_mut()?.stepped);
+    if apart < keep_range(range)
+        && !stepped
+        && let Some(cost) = step_back(mob, level, spot.position, taken)
+    {
+        mob.archery.as_mut()?.stepped = true;
+        return Some(cost);
+    }
+    let archery = mob.archery.as_ref()?;
     let held = archery.held()?;
     let quiver = archery.quiver.as_ref()?;
-    let loosed = loose(&held, quiver.ammo.ammo(), strength)?;
-    let range = loosed.launch.range().min(loosed.cap.unwrap_or(u64::MAX));
-    let range = range.min((FURTHEST * CELL_SPAN) as u64);
     if me.at.distance(them.at) > range || !clear_shot(level, me.at, them.at) {
         return None;
     }

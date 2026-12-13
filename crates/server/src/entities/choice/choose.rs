@@ -17,7 +17,7 @@ use super::{Choice, Scores};
 use crate::combat::health_left;
 
 /// The share of its Health a mob has lost, 0 to 100.
-fn hurt(mob: &Mob, tick: u64) -> i32 {
+pub(in super::super) fn hurt(mob: &Mob, tick: u64) -> i32 {
     let left = i32::from(health_left(&mob.vitals, mob.limits(), tick));
     (1000 - left).clamp(0, 1000) / 10
 }
@@ -60,7 +60,10 @@ pub(in super::super) fn choose(
     };
     let busy = matches!(
         mob.doing,
-        Doing::Going { .. } | Doing::Following { .. } | Doing::Fleeing { .. }
+        Doing::Going { .. }
+            | Doing::Following { .. }
+            | Doing::Fleeing { .. }
+            | Doing::Breakout { .. }
     );
     let doing = chosen.and_then(|choice| {
         if busy && !(matches!(choice, Choice::Flee(_)) && current != Some(choice)) {
@@ -104,7 +107,8 @@ pub(in super::super) fn after_harm(
             chosen: Some(flee),
             ..Scores::default()
         };
-        let fleeing = matches!(mob.doing, Doing::Fleeing { from, .. } if from == by.id);
+        let fleeing = matches!(mob.doing,
+            Doing::Fleeing { from, .. } | Doing::Breakout { from, .. } if from == by.id);
         return ((!fleeing).then(|| flee.doing(by.position, tick)), scores);
     }
     let enemy = feeling == Feeling::Unfriendly;

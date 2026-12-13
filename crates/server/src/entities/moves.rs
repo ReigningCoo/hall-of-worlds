@@ -32,13 +32,7 @@ pub(super) fn take_step(
     taken: &Taken,
 ) -> Option<u32> {
     let size = mob.size();
-    let (to, squeeze) = mob_step_sized(level, size, mob.position, step?)?;
-    // Kept animals, and races fences stop (wolves, unless running for their lives).
-    let fleeing = matches!(mob.doing, Doing::Fleeing { .. });
-    let fenced = mob.penned || mob.ways.stopped_by_fences(fleeing);
-    if taken.contains(&to) || (fenced && leaves_pen(level, mob.position, to)) {
-        return None;
-    }
+    let (to, squeeze) = step_allowed(mob, level, step?, taken)?;
     let here = Units::middle_of(mob.position);
     if mob.spot == here {
         let cost = u64::from(site_step_cost(mob.position, to)) * u64::from(squeeze) / 1000;
@@ -52,6 +46,25 @@ pub(super) fn take_step(
     let cost = u64::from(site_move_cost(mob.spot, target)) * u64::from(squeeze) / 1000;
     mob.place(target);
     Some(cost as u32)
+}
+
+/// Where `step` would take `mob`, and how much slower for squeezing, if it
+/// may take it: its size gets there, nobody stands there, and no fence it
+/// keeps to is in the way. Nothing is moved (`cornered` asks too).
+pub(super) fn step_allowed(
+    mob: &Mob,
+    level: &Level,
+    step: Step,
+    taken: &Taken,
+) -> Option<((i64, i64), u32)> {
+    let (to, squeeze) = mob_step_sized(level, mob.size(), mob.position, step)?;
+    // Kept animals, and races fences stop (wolves, unless running for their lives).
+    let fleeing = matches!(mob.doing, Doing::Fleeing { .. } | Doing::Breakout { .. });
+    let fenced = mob.penned || mob.ways.stopped_by_fences(fleeing);
+    if taken.contains(&to) || (fenced && leaves_pen(level, mob.position, to)) {
+        return None;
+    }
+    Some((to, squeeze))
 }
 
 /// Whether a step would take a kept animal out of its pen, or anything fenced
@@ -179,6 +192,10 @@ pub(super) fn act(
                 mob.doing = settle;
                 return THINKING_COST;
             };
+            // Cornered next to an enemy, it may turn on them (`breakout`).
+            if super::breakout::try_breakout(mob, level, threat, (taken, tick)) {
+                return THINKING_COST;
+            }
             // Cornered or not, it may strike again after this.
             mob.doing = Doing::Fleeing {
                 from,
@@ -191,6 +208,7 @@ pub(super) fn act(
                 .or_else(|| take_step(mob, level, away, taken))
                 .unwrap_or(THINKING_COST)
         }
+        Doing::Breakout { .. } => super::breakout::break_out(mob, level, spots, maps, taken),
         Doing::Guarding { against, .. } => {
             let sees_within = mob.kind.senses().sight_range();
             let target = spots.iter().find(|spot| {
