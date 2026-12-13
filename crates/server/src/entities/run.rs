@@ -3,6 +3,7 @@
 use shared::dungeon::line_is_clear;
 
 use super::archer::MobShot;
+use super::brain::{Brains, wellbeing_of};
 use super::choice::{CastTurn, kept_of, others_of, start_casts, with_fire};
 use super::doors::{Opened, close_behind, open_doors, way_level};
 use super::fight::{MobBlow, mob_turn};
@@ -73,6 +74,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             scents,
             last_at,
             noises: kept,
+            hives,
             ..
         } = population;
 
@@ -92,6 +94,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         let others = others_of(mobs);
         // Mobs see, and may fight, other mobs too (mob behaviour plan PR 4).
         let mut creatures = with_mobs(&spots, mobs);
+        let wellbeing = wellbeing_of(mobs, tick);
         let around = Around {
             level,
             made: &made,
@@ -103,9 +106,11 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             lying: lying_here,
             behaviours: &behaviours,
             grimoire: &grimoire,
+            wellbeing: &wellbeing,
+            brains: Brains::built_in(),
         };
         // Every mob senses; those due think (`think`).
-        mind_mobs(mobs, due, &around, &mut overheard, tick);
+        mind_mobs(mobs, due, (&around, hives), &mut overheard, tick);
         unheard.extend(overheard.unheard(&made));
         // Hunters join their band's hunts or pick one up by scent.
         super::hunt::hunt(mobs, level, (scents, &behaviours), tick, due);

@@ -5,6 +5,7 @@ use shared::dungeon::Level;
 use shared::grimoire::Grimoire;
 
 use super::super::Spot;
+use super::super::brain::{Brains, Wellbeing};
 use super::super::choice::Other;
 use super::super::desire::Lying;
 use super::super::noise::Made;
@@ -28,4 +29,8 @@ pub(in crate::entities) struct Around<'a> {
     pub lying: &'a [Lying],
     pub behaviours: &'a Behaviours,
     pub grimoire: &'a Grimoire,
+    /// How every mob there is (`brain::wellbeing_of`).
+    pub wellbeing: &'a [Wellbeing],
+    /// The brains its mobs think with.
+    pub brains: &'a Brains,
 }

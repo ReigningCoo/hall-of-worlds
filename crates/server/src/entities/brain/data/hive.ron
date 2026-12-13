@@ -1,0 +1,4 @@
+// The hive brain's weights (mob combat abilities plan): untrained until a hive
+// creature exists to train it with (ants later). With no net, the hand-written
+// scores choose.
+(net: None)

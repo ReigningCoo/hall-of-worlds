@@ -2376,3 +2376,7 @@ Mob combat abilities plan PR 4. A spell is cast by a `Caster` (the server's `con
 ## 2026-12-13: Mobs think on a timer, not every tick
 
 Mob combat abilities plan PR 8, for hundreds of players and thousands of mobs. Senses stay every tick and acting every turn, but a mob scores its choices only when its timer (by category and what it is about) is up or an event wakes it, within a budget per level per tick, slower far from players (the server's `entities/think/`). `Intention` is the vocabulary the trained brains (PR 9 on) will choose from; the hand-written scores stay as the baseline and fallback.
+
+## 2026-12-13: Mobs' brains are tiny whole-number networks on the server
+
+Mob combat abilities plan PR 9 (owner, 2026-12-12: no LLM in the game). Each category (prey, predator, warband, caster, hive) has one network, 46 inputs → 32 → 13 intentions, in whole numbers (weights in thousandths, inputs 0 to 1000), on the server only, its weights in a RON file per category (`entities/brain/data/`), refused when made for other inputs; inputs come from the race's traits, the mob's state, those about it, a personality and hidden cunning rolled from its id (nothing saved). A category with no trained weights keeps the hand-written scores, so behaviour doesn't change until the arena trains them (PRs 10 and 11). A hive (a `behaviour::Family` with castes) shares one record thought once a tick for all its members, kept per level and never saved; built and tested with stand-ins, untrained until a hive creature exists.

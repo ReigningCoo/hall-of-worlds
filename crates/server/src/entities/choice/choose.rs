@@ -7,12 +7,13 @@ use shared::grimoire::Grimoire;
 use shared::sheet::Feeling;
 
 use super::super::alert::in_view;
+use super::super::brain::Judged;
 use super::super::desire::{Lying, take_option, urgent_option};
 use super::super::harmed::Harmer;
 use super::super::timid::is_timid;
 use super::super::{Doing, FRIENDLY_GAP, Mob, SETTLING_STEPS, Spot};
 use super::fire::near_fire;
-use super::score::{Mind, pick, score};
+use super::score::{Mind, flights, pick, score};
 use super::seen::{Other, Seen, Wants, friends_seen};
 use super::{Choice, Scores};
 use crate::combat::health_left;
@@ -28,13 +29,14 @@ pub(in super::super) fn hurt(mob: &Mob, tick: u64) -> i32 {
 /// what it is doing, and its scores. One going after someone, following them
 /// or keeping away only changes its mind to flee, or to go for a potion it
 /// needs at once (`urgent_option`). `others` are its level's mobs as they
-/// stood at the start of the tick, `fires` the open fires there.
+/// stood at the start of the tick, `fires` the open fires there; `brain` its
+/// trained brain's scores, used in place of the hand-written ones.
 pub(in super::super) fn choose(
     mob: &Mob,
     level: &Level,
     spots: &[Spot],
     (others, fires, lying): (&[Other], &[(i64, i64)], &[Lying]),
-    (behaviours, grimoire): (&Behaviours, &Grimoire),
+    (behaviours, grimoire, brain): (&Behaviours, &Grimoire, Option<&Judged>),
     tick: u64,
 ) -> (Option<Doing>, Scores) {
     // Only what is in its cone: sneaking up behind works.
@@ -59,6 +61,12 @@ pub(in super::super) fn choose(
     };
     let (mut options, fear) = score(&mind(mob, def, friends, tick), &seen);
     options.extend(take);
+    // A trained brain scores in place of the hand-written scores, and may
+    // weigh getting away from any enemy.
+    if let Some(brain) = brain {
+        flights(&seen, &mut options);
+        brain.rescore(&mut options);
+    }
     let current = Choice::of(&mob.doing);
     let chosen = pick(&options, current);
     let scores = Scores {

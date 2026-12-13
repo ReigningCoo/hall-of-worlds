@@ -26,7 +26,7 @@ pub(super) use drink::{drink_turn, enemy_of, heals_now, make_drinks, needs_potio
 pub(super) use fire::{fires_by_place, near_fire, with_fire};
 pub(super) use guard_up::defend_turn;
 pub(crate) use option::{Choice, Scored, Scores};
-pub(super) use seen::{Other, friends_seen, others_of};
+pub(super) use seen::{Other, Seen, friends_seen, others_of};
 #[cfg(test)]
 pub(super) use seen::{Wants, wants};
 pub(crate) use ways::Ways;

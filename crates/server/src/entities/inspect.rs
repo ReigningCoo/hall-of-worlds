@@ -25,6 +25,7 @@ pub(super) fn describe(
         format!("Doing: {:?}", mob.doing),
         format!("Alertness: {:?}", mob.wariness.stage()),
         mob.think.describe(tick),
+        super::brain::describe(mob),
         format!(
             "Last turn: {}",
             mob.think.acted.map_or("nothing".into(), Intention::name)

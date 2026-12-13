@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use shared::id::Id;
 
+use super::super::brain::{Hives, judge, think_hives};
 use super::super::choice::choose;
 use super::super::escortee::mind_escort;
 use super::super::noise::Overheard;
@@ -20,7 +21,7 @@ use super::{Around, Category, Wake};
 pub(in crate::entities) fn mind_mobs(
     mobs: &mut [Mob],
     due: &mut BTreeSet<(u64, Id)>,
-    around: &Around,
+    (around, hives): (&Around, &mut Hives),
     overheard: &mut Overheard,
     tick: u64,
 ) {
@@ -36,11 +37,13 @@ pub(in crate::entities) fn mind_mobs(
         }
         sense(mob, due, around, overheard, tick);
     }
+    // Each hive thinks once for all its members (`brain::think_hives`).
+    think_hives(mobs, hives, tick);
     let thinking = (mobs.iter().enumerate())
         .filter(|(_, mob)| !mob.still && !mob.peaceful())
         .map(|(index, mob)| (index, &mob.think));
     for index in pick(thinking, tick, BUDGET) {
-        think(&mut mobs[index], due, around, tick);
+        think(&mut mobs[index], due, (around, hives), tick);
     }
 }
 
@@ -79,9 +82,20 @@ fn sense(
     mob.think.missing = gone;
 }
 
-/// A mob thinks: its choices scored by the hand-written scores, the best
-/// started, and its next thought set by its category and what it is about.
-fn think(mob: &mut Mob, due: &mut BTreeSet<(u64, Id)>, around: &Around, tick: u64) {
+/// A mob thinks: its choices scored by its brain (`brain::judge`), or the
+/// hand-written scores where its category has none, the best started, and its
+/// next thought set by its category and what it is about.
+fn think(
+    mob: &mut Mob,
+    due: &mut BTreeSet<(u64, Id)>,
+    (around, hives): (&Around, &Hives),
+    tick: u64,
+) {
+    let def = around.behaviours.of(mob.kind);
+    let category = (mob.think.category).unwrap_or_else(|| Category::of(mob, def, around.grimoire));
+    mob.think.category = Some(category);
+    let (thought, judged) = judge(mob, (around, hives), (around.brains, category), tick);
+    mob.think.thought = Some(thought);
     let (level, creatures) = (around.level, around.creatures);
     let world = (around.others, around.fires, around.lying);
     let (chosen, scores) = choose(
@@ -89,7 +103,7 @@ fn think(mob: &mut Mob, due: &mut BTreeSet<(u64, Id)>, around: &Around, tick: u6
         level,
         creatures,
         world,
-        (around.behaviours, around.grimoire),
+        (around.behaviours, around.grimoire, judged.as_ref()),
         tick,
     );
     if !scores.options.is_empty() {
@@ -104,9 +118,6 @@ fn think(mob: &mut Mob, due: &mut BTreeSet<(u64, Id)>, around: &Around, tick: u6
             due.insert((mob.energy.ready_at(tick, mob.speed), mob.id));
         }
     }
-    let def = around.behaviours.of(mob.kind);
-    let category = (mob.think.category).unwrap_or_else(|| Category::of(mob, def, around.grimoire));
-    mob.think.category = Some(category);
     let tier = Tier::of(&mob.doing, mob.think.glance);
     let far = (around.standing.iter()).all(|&at| cells_apart(at, mob.position) > FAR);
     let roll = mob.id.seed().at(&[i64::from(mob.think.thoughts)]);

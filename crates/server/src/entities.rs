@@ -26,6 +26,7 @@ mod acted;
 mod alert;
 mod archer;
 mod bleed;
+mod brain;
 mod breakout;
 mod chill;
 mod choice;
@@ -106,6 +107,8 @@ pub(crate) use archer::{MobShot, take_mob_ammo};
 #[cfg(test)]
 pub(crate) use bleed::is_bleeding;
 pub(crate) use bleed::{bleed_mob, bleed_mobs};
+#[cfg(feature = "debug-api")]
+pub(crate) use brain::brain_report;
 pub(crate) use chill::chill_mob;
 pub(crate) use choice::{CastMemory, DrinkMemory, Scores, Ways};
 use crossing::{Crossing, cross};
@@ -256,6 +259,9 @@ pub(crate) struct Mob {
     archery: Option<archer::Archery>,
     /// When it thinks next, and what woke it (`think`). Not saved.
     think: think::Think,
+    /// The hive it belongs to and its caste (`brain`): none yet, as no hive
+    /// creature exists. Not saved.
+    hive: Option<brain::HiveMember>,
 }
 
 /// Stairs a mob has come by: where they are here, and where they lead back to.
@@ -303,6 +309,8 @@ pub(crate) struct Population {
     /// Noises made since its mobs last ran (doors, spells: `noise::make_noise`;
     /// alarm calls, by whom: `curious::call_out`).
     noises: Vec<noise::Made>,
+    /// Its hives' shared records (`brain`). Never saved.
+    hives: brain::Hives,
 }
 
 #[cfg(test)]

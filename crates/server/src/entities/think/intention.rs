@@ -1,6 +1,6 @@
 //! `Intention`: the brains' words for what a mob means to do, mid-sized so
 //! tactics can come of putting them together. Today's choices and turns are
-//! named in them; the brains (PR 9) will choose among them.
+//! named in them; the brains (`brain`) score them.
 
 use shared::grimoire::Role;
 
@@ -12,11 +12,8 @@ use super::super::{ATTACK_GAP, Doing};
 pub(crate) enum Intention {
     /// Come up to someone, friendly.
     Approach,
-    /// Go round an enemy, keeping its distance, looking for an opening.
-    #[expect(
-        dead_code,
-        reason = "for the brains (PR 9): nothing hand-written does it"
-    )]
+    /// Go round an enemy, keeping its distance, looking for an opening: only
+    /// the brains score it, and nothing does it yet.
     Circle,
     /// Keep an enemy at a distance to shoot or cast from.
     KeepRange,
