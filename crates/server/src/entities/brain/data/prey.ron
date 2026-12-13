@@ -1,3 +1,6 @@
-// The prey brain's weights (mob combat abilities plan): untrained until the
-// arena trains it (PRs 10 and 11). With no net, the hand-written scores choose.
+// The prey brain's weights (mob combat abilities plan): trained in PR 11 but
+// not used: no net found beat the hand-written scores (best 747 against 767 on
+// the training seeds; training stopped at generation 11 of 30), moving them by
+// at most 50. Prey choose by the hand-written scores until a better net is
+// found (`cargo xtask arena train prey`).
 (net: None)

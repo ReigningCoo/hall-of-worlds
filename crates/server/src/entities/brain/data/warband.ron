@@ -1,3 +1,6 @@
-// The warband brain's weights (mob combat abilities plan): untrained until the
-// arena trains it (PRs 10 and 11). With no net, the hand-written scores choose.
+// The warband brain's weights (mob combat abilities plan): trained in PR 11 but
+// not used: the best net (30 generations of 24, moving the hand-written scores
+// by at most 50) was within the noise of them on fresh seeds (662 to 579, 595 to
+// 606, 680 to 664, 626 to 629). Warbands choose by the hand-written scores until
+// a better net is found (`cargo xtask arena train warband`).
 (net: None)

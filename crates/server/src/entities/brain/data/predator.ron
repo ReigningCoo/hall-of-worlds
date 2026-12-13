@@ -1,3 +1,6 @@
-// The predator brain's weights (mob combat abilities plan): untrained until the
-// arena trains it (PRs 10 and 11). With no net, the hand-written scores choose.
+// The predator brain's weights (mob combat abilities plan): trained in PR 11 but
+// not used: training stopped at generation 11 of 30 with its nets mostly below
+// the hand-written scores (787 on the training seeds, one generation's best 810),
+// moving them by at most 50. Predators choose by the hand-written scores until a
+// better net is found (`cargo xtask arena train predator`).
 (net: None)

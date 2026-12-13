@@ -30,15 +30,32 @@ pub(super) fn keeps_apart(feeling: Feeling) -> i64 {
     }
 }
 
-/// Whether someone is nearer than this mob, timid or not, wants them: as far
-/// as from an enemy while Fear lies on it.
-pub(super) fn too_near(mob: &Mob, spot: &Spot) -> bool {
-    let feeling = mob.feeling_towards(spot);
-    let apart = match mob.frightened() {
+/// A mob fleeing an enemy keeps going until this many cells further than it
+/// wants them (mob combat abilities plan PR 11), so it doesn't stop at the
+/// edge and turn to flee again the next moment. Friends and strangers are
+/// kept only as far as wanted (owner, 2026-11-07).
+pub(super) const FLEE_MARGIN: i64 = 3;
+
+/// How many cells apart this mob, timid or not, wants someone: as far as from
+/// an enemy while Fear lies on it.
+fn wants_apart(mob: &Mob, spot: &Spot) -> i64 {
+    match mob.frightened() {
         true => ENEMY_APART,
-        false => keeps_apart(feeling),
-    };
-    cells_apart(mob.position, spot.position) < apart
+        false => keeps_apart(mob.feeling_towards(spot)),
+    }
+}
+
+/// Whether someone is nearer than this mob wants them.
+pub(super) fn too_near(mob: &Mob, spot: &Spot) -> bool {
+    cells_apart(mob.position, spot.position) < wants_apart(mob, spot)
+}
+
+/// Whether one fleeing from someone may stop: once they aren't too near, or
+/// from an enemy `FLEE_MARGIN` further.
+pub(super) fn far_enough(mob: &Mob, spot: &Spot) -> bool {
+    let apart = wants_apart(mob, spot);
+    let margin = if apart == ENEMY_APART { FLEE_MARGIN } else { 0 };
+    cells_apart(mob.position, spot.position) >= apart + margin
 }
 
 /// Who a mob that is keeping away would strike at now, if anyone: the one

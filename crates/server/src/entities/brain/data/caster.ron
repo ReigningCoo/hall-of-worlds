@@ -1,3 +1,6 @@
-// The caster brain's weights (mob combat abilities plan): untrained until the
-// arena trains it (PRs 10 and 11). With no net, the hand-written scores choose.
+// The caster brain's weights (mob combat abilities plan): trained in PR 11 but
+// not used: the best net (30 generations of 24, moving the hand-written scores
+// by at most 50) came out even with them on fresh seeds (569 to 552, 665 to 574,
+// 545 to 607, 615 to 659). Casters choose by the hand-written scores until a
+// better net is found (`cargo xtask arena train caster`).
 (net: None)

@@ -11,7 +11,7 @@ use std::collections::BTreeSet;
 use super::choice::zigzag;
 use super::doubling_back::walk_towards;
 use super::territory::{LEASH, guard_cell, is_territorial};
-use super::timid::too_near;
+use super::timid::far_enough;
 use super::tracking::start_tracking;
 use super::{
     Crossing, Doing, HOME_WITHIN, Maps, Mob, SETTLING_STEPS, Spot, THINKING_COST, cells_apart,
@@ -155,7 +155,8 @@ pub(super) fn act(
                 return THINKING_COST;
             }
             walk_towards(mob, level, maps, goal, taken).unwrap_or_else(|| {
-                // No way there.
+                // No way there: left be a while, not chosen again at once.
+                mob.think.no_way_to(after, tick);
                 mob.doing = settle;
                 THINKING_COST
             })
@@ -187,8 +188,8 @@ pub(super) fn act(
             let threat = spots
                 .iter()
                 .find(|spot| spot.id == from && line_is_clear(level, mob.position, spot.position));
-            // Out of sight, or far enough: no further.
-            let Some(threat) = threat.filter(|threat| too_near(mob, threat)) else {
+            // Out of sight, or far enough (a little past too near): no further.
+            let Some(threat) = threat.filter(|threat| !far_enough(mob, threat)) else {
                 mob.doing = settle;
                 return THINKING_COST;
             };

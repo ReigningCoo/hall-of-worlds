@@ -24,6 +24,9 @@ pub(crate) struct Think {
     pub(super) thoughts: u32,
     /// The target it last found gone, so that wakes it once.
     pub(super) missing: Option<Id>,
+    /// Someone it found no way to, and the tick it leaves them be until
+    /// (`out_of_reach.rs`).
+    pub(super) out_of_reach: Option<(Id, u64)>,
     /// What it did in its last turn (`Before::after`), for Inspect.
     pub(crate) acted: Option<Intention>,
     /// What its brain was told and said at its last think (`brain`).

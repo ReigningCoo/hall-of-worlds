@@ -199,3 +199,36 @@ fn bolder_prey_keeps_away_from_hunters_too() {
         sheep.doing
     );
 }
+
+#[test]
+fn the_pack_never_joins_a_hunt_already_past_its_leash() {
+    let mut test = wolf_and_rabbit(true);
+    run(&mut test, 1);
+    let population = test.world.populations.0.values().next().unwrap();
+    let rabbit = population.mobs[1].id;
+    let (mut chaser, mut second) = (population.mobs[0].clone(), population.mobs[2].clone());
+    assert!(
+        after(&second, rabbit),
+        "joins while it is near: {:?}",
+        second.doing
+    );
+    second.doing = Doing::Idle;
+    let join = |chaser: &Mob, second: &Mob| {
+        let mut pack = vec![chaser.clone(), second.clone()];
+        let level = &population.level;
+        let rules = shared::behaviour::Behaviours::built_in_ref();
+        let scents = super::super::scent::Scents::default();
+        let mut due = std::collections::BTreeSet::new();
+        super::hunt(&mut pack, level, (&scents, rules), 0, &mut due);
+        after(&pack[1], rabbit)
+    };
+    assert!(join(&chaser, &second));
+    // Still chasing it, but last seen past the second's leash.
+    let far = (second.home.0 + HUNT_LEASH + 1, second.home.1);
+    chaser.doing = Doing::Going {
+        after: rabbit,
+        last_seen: far,
+        gap: ATTACK_GAP,
+    };
+    assert!(!join(&chaser, &second));
+}
