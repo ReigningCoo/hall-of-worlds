@@ -15,6 +15,7 @@ use shared::spell::{
 };
 
 use super::super::Client;
+use super::caster::Caster;
 use super::effects::Landing;
 use super::flight::tell_level;
 use crate::ServerWorld;
@@ -24,15 +25,18 @@ use crate::sites::{douse, find_secret_doors, light_by_spell};
 /// anything there.
 pub(super) fn act_on_cells(
     clients: &mut [Client],
-    caster: usize,
+    caster: &Caster,
     world: &mut ServerWorld,
     at: &Landing,
     cells: &[(i64, i64)],
     (acts, count): (Acts, u32),
 ) -> bool {
-    let found = acts.identifies && find_secret_doors(&mut clients[caster], cells, count);
-    let Some(visit) = clients[caster].visit.as_ref() else {
-        return false;
+    let found = (caster.player())
+        .is_some_and(|i| acts.identifies && find_secret_doors(&mut clients[i], cells, count));
+    // A mob's spell acts on the place as a player there sees it.
+    let seer = (caster.player()).or_else(|| at.present.players.iter().flatten().next().copied());
+    let Some(visit) = seer.and_then(|seer| clients[seer].visit.as_ref()) else {
+        return found;
     };
     let ticks = |seconds: u64| seconds * u64::from(count) * ACTION_TICKS_PER_SECOND as u64;
     let mut changed = found;
@@ -61,8 +65,7 @@ pub(super) fn act_on_cells(
         }
     }
     if acts.glows && !cells.is_empty() {
-        let skills = Some(&clients[caster].sheet.skills);
-        tell_light(clients, at, (cells, skills_light(skills)), count);
+        tell_light(clients, at, (cells, skills_light(caster.skills())), count);
         changed = true;
     }
     if !clouds.is_empty() {

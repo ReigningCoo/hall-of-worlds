@@ -10,6 +10,7 @@ use shared::spell::{Knock, effect_power, knock_units, knocked_to};
 use shared::vitals::Points;
 
 use super::super::Client;
+use super::caster::Caster;
 use super::effects::Landing;
 use crate::ServerWorld;
 use crate::entities::knock_mob;
@@ -18,16 +19,15 @@ use crate::sites::moved;
 /// `count` Airs move each target, the way `knock` says. Whether any moved.
 pub(super) fn knock_targets(
     clients: &mut [Client],
-    caster: usize,
+    caster: &Caster,
     world: &mut ServerWorld,
     at: &Landing,
     targets: &[usize],
     (knock, count): (Knock, u32),
 ) -> bool {
-    let me = &clients[caster];
-    let skills = Some(&me.sheet.skills);
+    let skills = caster.skills();
     let units = knock_units(count, skills);
-    let power = effect_power(shared::spell::Effect::Air, &me.bonused.attributes, skills);
+    let power = effect_power(shared::spell::Effect::Air, &caster.attributes, skills);
     let mut changed = false;
     for (n, &index) in targets.iter().enumerate() {
         let resistance = at.present.resistances[index];

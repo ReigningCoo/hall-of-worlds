@@ -193,6 +193,6 @@ Wild's practice moves when saves load: Beasts to Social's Animals, Plants to Ear
 - Curse and Identify on items chosen from the inventory; traps for Identify to find; Darkness on spots.
 - Calm and Fear on players; Light and Darkness kept on levels for later comers.
 - Parties, hirelings and pets as friends.
-- Mobs designing and casting spells.
+- Mobs designing spells (they cast the grimoire's: mob combat abilities plan, `docs/context/shared/grimoire.md`).
 - Learning rare effects (Teleport, say) from books or trainers, if not every effect should be open from the start.
 - The rest of the combination table.

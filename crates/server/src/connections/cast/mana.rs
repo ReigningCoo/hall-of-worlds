@@ -9,14 +9,17 @@ use shared::spell::{Effect, effect_power, mana_drained, mana_given, resisted};
 use shared::vitals::{Points, Vital};
 
 use super::super::Client;
+use super::caster::{Caster, Who};
 use super::effects::Landing;
+use crate::ServerWorld;
+use crate::entities::restore_mob_mana;
 
 /// Mana given to (`gives`) or drained from each player among `targets`, by
 /// `count`. Whether anyone's Mana changed.
 pub(super) fn mana_targets(
     clients: &mut [Client],
-    caster: usize,
-    at: &Landing,
+    caster: &Caster,
+    (world, at): (&mut ServerWorld, &Landing),
     targets: &[usize],
     (gives, count): (bool, u32),
 ) -> bool {
@@ -26,8 +29,7 @@ pub(super) fn mana_targets(
     if players.is_empty() {
         return false;
     }
-    let me = &clients[caster];
-    let skills = Some(&me.sheet.skills);
+    let skills = caster.skills();
     if gives {
         let each = mana_given(at.cost, players.len(), skills);
         let mut changed = false;
@@ -36,7 +38,7 @@ pub(super) fn mana_targets(
         }
         return changed;
     }
-    let power = effect_power(Effect::Mana, &me.bonused.attributes, skills);
+    let power = effect_power(Effect::Mana, &caster.attributes, skills);
     let each = mana_drained(count, skills);
     let mut drained = 0u32;
     for &index in targets {
@@ -53,7 +55,12 @@ pub(super) fn mana_targets(
     }
     let back = Points(drained.min(at.cost.milli()));
     if back != Points::ZERO {
-        change_mana(&mut clients[caster], back, at.tick);
+        match caster.who {
+            Who::Player(i) => {
+                change_mana(&mut clients[i], back, at.tick);
+            }
+            Who::Mob(place) => restore_mob_mana(world, place, caster.id, back),
+        }
     }
     drained > 0
 }

@@ -2368,3 +2368,7 @@ Owner's plan, 2026-12-11 (groups plan, `docs/context/groups.md`, PR 1 of 6: shar
 ## 2026-12-12: Item pictures move by overlays, never re-drawn
 
 Item pictures stay still images drawn once in 3D. What moves on one (potions' fizz, bubbles, sparkles, swirl and blobs so far) is left out of the picture and drawn over it by a UI material on a child node, its shader keeping time by Bevy's `globals.time` (bound at group 0 for UI materials), so materials never change per frame (per-frame changes made the web build make new buffers); one material and mask per look, cached; Reduce Motion changes them once to hold still. Why: moving pictures cost one small quad each, not a 3D re-draw (owner: low overhead).
+
+## 2026-12-13: One casting pipeline for players and mobs
+
+Mob combat abilities plan PR 4. A spell is cast by a `Caster` (the server's `connections/cast/caster.rs`: a player or a mob, with what a spell reads of them), and starting, resolving, paying for and landing a spell all take it, so mobs cast the grimoire's spells by exactly the players' rules and steps, and onlookers see them the same way (`CastNews`, `Acted`). Sides come from the caster's view: for a mob from `shared::behaviour::relation` and whom it fights. Mobs' casts live in `Populations` (`MobCasts`, as `MobShots` do), not on `Mob`, since `Cast` belongs to `connections`. A mob's spell reads the level's cells through a present player's `Visit`, so with no player there it stops: nobody would see it. The server's grimoire, with its mods, is kept beside the behaviours in `Shared`.

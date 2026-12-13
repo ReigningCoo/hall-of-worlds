@@ -30,7 +30,7 @@ mod bonuses;
 mod busy;
 mod butcher;
 mod campfire;
-mod cast;
+pub(crate) mod cast;
 mod change_kind;
 mod characters;
 mod chat;

@@ -14,6 +14,7 @@ use shared::skill::SkillId;
 use shared::spell::{Acts, Effect, EffectStep, Mixture, Outcome, Part, acts, outcomes};
 
 use super::super::Client;
+use super::caster::Caster;
 use super::conditions::{chill_targets, wet_targets};
 use super::creatures::Present;
 use super::ending::{dispel_on_targets, end_on_targets};
@@ -46,7 +47,7 @@ pub(super) struct Landing<'a> {
 /// something (Void's too, for a reversed one).
 pub(super) fn land(
     clients: &mut [Client],
-    caster: usize,
+    caster: &Caster,
     world: &mut ServerWorld,
     at: &Landing,
     step: &EffectStep,
@@ -57,7 +58,7 @@ pub(super) fn land(
         let does = acts(outcome);
         let mut did = false;
         if outcome == Outcome::Part(Part::plain(Effect::Heal)) {
-            let amount = heal_amount(&clients[caster], count);
+            let amount = heal_amount(caster, count);
             let place = (at.present, at.place);
             did |= heal_targets(clients, caster, world, place, targets, amount);
         }
@@ -86,7 +87,8 @@ pub(super) fn land(
             did |= identify_targets(clients, at, targets, does.identifies);
         }
         if does.gives_mana || does.drains_mana {
-            did |= mana_targets(clients, caster, at, targets, (does.gives_mana, count));
+            let on = (&mut *world, at);
+            did |= mana_targets(clients, caster, on, targets, (does.gives_mana, count));
         }
         // Light lights the spots it lands on only when it reached nobody.
         let does = Acts {

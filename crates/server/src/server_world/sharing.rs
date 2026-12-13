@@ -1,5 +1,5 @@
-//! What every world on a server shares: the clocks, the road thread, the herbs
-//! and the behaviours.
+//! What every world on a server shares: the clocks, the road thread, the
+//! herbs, the behaviours and the grimoire.
 
 use std::sync::Arc;
 
@@ -8,9 +8,9 @@ use crate::clock::{ActionClock, ServerClock};
 use crate::roads::RoadWorker;
 
 /// What every world on a server shares: the clocks they go by, the road
-/// thread, the herbs (`crate::herbs`) and how each race behaves
-/// (`crate::behaviours`). A world opened on its own (tests) has its own, with
-/// the game's herbs and behaviours.
+/// thread, the herbs (`crate::herbs`), how each race behaves
+/// (`crate::behaviours`) and the spells mobs may know (`crate::grimoire`). A
+/// world opened on its own (tests) has its own, with the game's.
 #[derive(Clone)]
 pub(crate) struct Shared {
     pub clock: ServerClock,
@@ -18,6 +18,7 @@ pub(crate) struct Shared {
     pub roads: Arc<RoadWorker>,
     pub herbs: Arc<shared::herb::Herbs>,
     pub behaviours: Arc<shared::behaviour::Behaviours>,
+    pub grimoire: Arc<shared::grimoire::Grimoire>,
 }
 
 impl Shared {
@@ -29,6 +30,7 @@ impl Shared {
             roads: Arc::new(RoadWorker::start()),
             herbs: Arc::new(shared::herb::Herbs::built_in()),
             behaviours: Default::default(),
+            grimoire: Arc::new(shared::grimoire::Grimoire::built_in()),
         }
     }
 }
@@ -42,6 +44,7 @@ impl ServerWorld {
             roads: self.roads.clone(),
             herbs: self.herbs.clone(),
             behaviours: self.populations.1.clone(),
+            grimoire: self.populations.5.clone(),
         }
     }
 

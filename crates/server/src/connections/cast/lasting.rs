@@ -17,34 +17,26 @@ use shared::spell::{
 };
 
 use super::super::Client;
+use super::caster::Caster;
 use super::effects::Landing;
 use crate::ServerWorld;
 use crate::combat::luck;
-use crate::entities::{Harmer, lay_on_mob};
+use crate::entities::lay_on_mob;
 
 /// `count` of `part` lie on each target they take hold on. Whether any did.
 pub(super) fn lay_lasting(
     clients: &mut [Client],
-    caster: usize,
+    caster: &Caster,
     world: &mut ServerWorld,
     at: &Landing,
     targets: &[usize],
     (part, count): (Part, u32),
 ) -> bool {
-    let me = &clients[caster];
-    let skills = Some(&me.sheet.skills);
-    let power = effect_power(part.effect, &me.bonused.attributes, skills);
+    let skills = caster.skills();
+    let power = effect_power(part.effect, &caster.attributes, skills);
     let per_second = poison_per_second(skills);
     let made = lasting(part, count, skills, at.tick);
-    let by = Harmer {
-        id: me.entity_id(),
-        position: me.visit.as_ref().map_or((0, 0), |visit| visit.position()),
-        kind: me.inventory.creature,
-        member: None,
-        struck: None,
-        critical: false,
-        how: shared::combat::HarmKind::Magic,
-    };
+    let by = caster.harmer();
     let mut changed = false;
     for &index in targets {
         let id = at.present.ids[index];

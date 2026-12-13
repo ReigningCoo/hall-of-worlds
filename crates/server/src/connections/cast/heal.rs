@@ -8,17 +8,18 @@ use shared::spell::heal_restores;
 use shared::vitals::{Points, Vital};
 
 use super::super::Client;
+use super::caster::Caster;
 use super::creatures::Present;
 use crate::ServerWorld;
 use crate::combat::health_left;
 use crate::entities::heal_mob;
 use crate::storage::SiteId;
 
-/// Heals each target by `amount`, telling them and the caster (client
-/// `caster`). Whether anyone gained Health.
+/// Heals each target by `amount`, telling them and a player caster.
+/// Whether anyone gained Health.
 pub(super) fn heal_targets(
     clients: &mut [Client],
-    caster: usize,
+    caster: &Caster,
     world: &mut ServerWorld,
     (present, place): (&Present, Option<(SiteId, u32)>),
     targets: &[usize],
@@ -37,7 +38,7 @@ pub(super) fn heal_targets(
         };
         changed |= gained;
         let target = (index != 0).then_some(id);
-        tell_healed(&mut clients[caster], target, amount, left);
+        tell_healed(clients, caster, target, amount, left);
     }
     changed
 }
@@ -61,16 +62,23 @@ fn heal_player(client: &mut Client, amount: Points, tick: u64) -> (u16, bool) {
     (health_left(&client.sheet.vitals, limits, tick), gained)
 }
 
-/// Tells the caster their spell healed `target` (`None`: themselves).
-fn tell_healed(caster: &mut Client, target: Option<Id>, amount: Points, left: u16) {
-    caster.link.send(&ServerMessage::AbilityLanded {
+/// Tells a player caster their spell healed `target` (`None`: themselves).
+fn tell_healed(
+    clients: &mut [Client],
+    caster: &Caster,
+    target: Option<Id>,
+    amount: Points,
+    left: u16,
+) {
+    let message = ServerMessage::AbilityLanded {
         who: None,
         target,
         landed: Landed::Healed { amount, left },
-    });
+    };
+    caster.tell(clients, &message);
 }
 
 /// How much `count` Heals from this caster restore.
-pub(super) fn heal_amount(caster: &Client, count: u32) -> Points {
-    heal_restores(count, Some(&caster.sheet.skills))
+pub(super) fn heal_amount(caster: &Caster, count: u32) -> Points {
+    heal_restores(count, caster.skills())
 }

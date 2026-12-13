@@ -295,6 +295,7 @@ pub(crate) use mob_blows::take_mob_blows;
 pub(crate) use shoot::{MobShots, fly_mob_shots, loose_mob_shots};
 pub(super) use shoot::{Shooting, fly_shots};
 pub(crate) use struck::die_of_poison;
+pub(super) use struck::killed;
 
 #[cfg(test)]
 mod alchemy_tests;
@@ -354,6 +355,8 @@ mod leatherwork_tests;
 mod merged_where_tests;
 #[cfg(test)]
 mod missile_tests;
+#[cfg(test)]
+mod mob_cast_tests;
 #[cfg(test)]
 mod place_shield_tests;
 #[cfg(test)]

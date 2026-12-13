@@ -154,6 +154,15 @@ impl ServerWorlds {
         self.shared.behaviours = behaviours;
     }
 
+    /// Every world's mobs, and those of worlds opened later, cast from
+    /// `grimoire` (the server's, with its mods).
+    pub(crate) fn use_grimoire(&mut self, grimoire: Arc<shared::grimoire::Grimoire>) {
+        for world in self.open.values_mut() {
+            world.populations.5 = grimoire.clone();
+        }
+        self.shared.grimoire = grimoire;
+    }
+
     pub(crate) fn iter_mut(&mut self) -> impl Iterator<Item = (WorldId, &mut ServerWorld)> {
         self.open.iter_mut().map(|(id, world)| (*id, world))
     }

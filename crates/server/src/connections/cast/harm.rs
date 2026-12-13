@@ -1,11 +1,12 @@
 //! Harmful outcomes landing as Health lost (magic plan PR 11): fire, cold,
 //! steam and harm (Heal reversed), by the caster's skill against each
 //! target's Aura and Warding (`spell::resisted`). Fire does half to the wet
-//! and dries them. Spells never take a player below 1 Health, whether the
-//! caster, a group mate or not (`spell::spared_harm` as a friend: there is no
-//! PvP), so players are never killed by them; mobs die as
-//! by a blow. The caster hears of each, and a player harmed by another's
-//! spell hears of it too.
+//! and dries them. A player's spells never take a player below 1 Health,
+//! whether the caster, a group mate or not (`spell::spared_harm` as a
+//! friend: there is no PvP); a mob's (mob combat abilities plan PR 4) harm
+//! them as its blows do, by their difficulty, sparing only its friends, and
+//! may kill them. Mobs die as by a blow. A player caster hears of each, and
+//! a player harmed by someone else's spell hears of it too.
 
 use shared::bonus::Cancel;
 use shared::combat::HarmKind;
@@ -18,39 +19,27 @@ use shared::spell::{
 use shared::vitals::{Points, Vital};
 
 use super::super::Client;
+use super::caster::Caster;
 use super::effects::Landing;
 use crate::ServerWorld;
 use crate::combat::{Harm, health_left};
-use crate::entities::{Harmer, harm_mob};
+use crate::entities::harm_mob;
 
 /// `count` of `outcome` harm each target. Whether any lost Health or was
 /// dried.
 pub(super) fn harm_targets(
     clients: &mut [Client],
-    caster: usize,
+    caster: &Caster,
     world: &mut ServerWorld,
     at: &Landing,
     targets: &[usize],
     (outcome, count): (Outcome, u32),
 ) -> bool {
-    let me = &clients[caster];
-    let skills = Some(&me.sheet.skills);
+    let skills = caster.skills();
     let before = harm_before_resisting(outcome, count, skills);
-    let power = spell_power(outcome, &me.bonused.attributes, skills);
+    let power = spell_power(outcome, &caster.attributes, skills);
     let fire = outcome == Outcome::Part(Part::plain(Effect::Fire));
-    let harmer = |client: &Client| Harmer {
-        id: client.entity_id(),
-        position: client
-            .visit
-            .as_ref()
-            .map_or((0, 0), |visit| visit.position()),
-        kind: client.inventory.creature,
-        member: None,
-        struck: None,
-        critical: false,
-        how: HarmKind::Magic,
-    };
-    let caster_id = me.entity_id();
+    let caster_id = caster.id;
     let mut changed = false;
     for &index in targets {
         let id = at.present.ids[index];
@@ -58,11 +47,16 @@ pub(super) fn harm_targets(
         let victim = at.present.players[index];
         let done = match victim {
             Some(player) => {
-                let by = (harm, fire, caster_id);
+                // There is no PvP: a player's spell spares every player.
+                let side = match caster.player() {
+                    Some(_) => Side::Friend,
+                    None => at.present.creatures[index].side,
+                };
+                let by = (harm, fire, caster_id, side);
                 harm_player(&mut clients[player], world, by, at.tick)
             }
             None => {
-                let by = harmer(&clients[caster]);
+                let by = caster.harmer();
                 let place = at.place.map(|place| (place, at.index));
                 place
                     .and_then(|place| harm_mob(world, place, id, harm, by, at.tick))
@@ -74,22 +68,26 @@ pub(super) fn harm_targets(
         };
         changed |= harm != Points::ZERO || dried;
         let target = (index != 0).then_some(id);
-        tell_harmed(&mut clients[caster], (None, target), harm, left);
+        if let Some(me) = caster.player() {
+            tell_harmed(&mut clients[me], (None, target), harm, left);
+        }
         // Another player harmed hears it as a blow on them.
-        if let Some(player) = victim.filter(|&player| player != caster) {
+        if let Some(player) = victim.filter(|&player| caster.player() != Some(player)) {
             tell_harmed(&mut clients[player], (Some(caster_id), None), harm, left);
         }
     }
     changed
 }
 
-/// A player takes `harm` from a spell (never below 1 Health, as the caster
-/// or a friend, whatever side they are on), half from fire while wet, which dries them: the harm done,
-/// Health left per mille, and whether they were dried.
+/// A player takes `harm` from a spell, half from fire while wet, which dries
+/// them: never below 1 Health on `side` Caster or Friend (every player, for
+/// a player's spell); otherwise (a mob's spell on its enemy, or one caught
+/// in it) as much as their difficulty takes, and killed by the last of it.
+/// The harm done, Health left per mille, and whether they were dried.
 fn harm_player(
     client: &mut Client,
     world: &mut ServerWorld,
-    (harm, fire, caster): (Points, bool, Id),
+    (harm, fire, caster, side): (Points, bool, Id, Side),
     tick: u64,
 ) -> Option<(Points, u16, bool)> {
     let wet = fire && client.sheet.under_spell(WET, tick);
@@ -101,7 +99,12 @@ fn harm_player(
     let dried = wet && client.sheet.end_spell(WET);
     let limits = client.limits(tick);
     let health = client.sheet.vitals.at(Vital::Health, limits, tick);
-    let harm = spared_harm(harm, health, Side::Friend);
+    let harm = match side {
+        Side::Caster | Side::Friend => harm,
+        // Less on Easy, more on Hard and Ironman, as a blow.
+        Side::Enemy | Side::Neutral => client.playing_on().harm_taken(harm),
+    };
+    let harm = spared_harm(harm, health, side);
     if harm != Points::ZERO {
         // Being hurt ends what it ends, as a blow does.
         client.cancel_effects(Cancel::Hurt, tick);
@@ -122,6 +125,10 @@ fn harm_player(
         });
     }
     client.unsaved = true;
+    if harm != Points::ZERO && client.sheet.vitals.at(Vital::Health, limits, tick) == Points::ZERO {
+        super::super::combat::killed(client, world, tick);
+        return Some((harm, 0, dried));
+    }
     client.send_sheet(tick);
     client.send_vitals(tick);
     Some((harm, left, dried))
