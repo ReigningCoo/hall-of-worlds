@@ -36,6 +36,9 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     let mut reached = Vec::new();
     let behaviours = world.populations.1.clone();
     let (grimoire, casting) = (world.populations.5.clone(), world.populations.4.casters());
+    // The arena's brains, when it is trying some out (`crate::arena`).
+    let trying = world.populations.6.clone();
+    let brains = trying.as_deref().unwrap_or(Brains::built_in());
     let mut casts = Vec::new();
     let mut crossings = Vec::new();
     let mut blows: Vec<MobBlow> = Vec::new();
@@ -107,7 +110,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             behaviours: &behaviours,
             grimoire: &grimoire,
             wellbeing: &wellbeing,
-            brains: Brains::built_in(),
+            brains,
         };
         // Every mob senses; those due think (`think`).
         mind_mobs(mobs, due, (&around, hives), &mut overheard, tick);

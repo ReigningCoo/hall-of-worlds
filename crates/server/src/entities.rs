@@ -139,7 +139,7 @@ pub(crate) use mob_caster::{
 use moves::{Taken, act, nearest_free, take_step};
 pub(crate) use noise::make_noise;
 use notice::{Maps, Someone, Spot, cells_apart, everyone_playing};
-pub(crate) use populations::Populations;
+pub(crate) use populations::{Populations, arena_view};
 pub(super) use run::run_mobs;
 pub(crate) use scent::Scents;
 pub(crate) use shot::{Shooter, ShotOnMob, lodge, pierce_mob, shoot_mob};

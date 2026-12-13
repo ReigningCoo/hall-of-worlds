@@ -6,6 +6,7 @@
 mod android_lint;
 mod api;
 mod app_icon;
+mod arena;
 mod compress_web;
 mod dockerfiles;
 mod fight;
@@ -137,6 +138,7 @@ fn main() -> ExitCode {
         Some("scenario") => {
             scenario::run(&workspace_root(), &env::args().skip(2).collect::<Vec<_>>())
         }
+        Some("arena") => arena::run(&workspace_root(), &env::args().skip(2).collect::<Vec<_>>()),
         Some("fight") => fight::run(&env::args().skip(2).collect::<Vec<_>>()),
         Some("wiki") => wiki::run(&workspace_root(), &env::args().skip(2).collect::<Vec<_>>()),
         Some("shapes") => shapes::run(&workspace_root(), &env::args().skip(2).collect::<Vec<_>>()),
