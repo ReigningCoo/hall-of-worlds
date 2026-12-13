@@ -1,12 +1,12 @@
 ---
 title: Giant ants
-nav_order: 19
+nav_order: 20
 parent: Gameplay
 ---
 
 # Giant ants
 
-Giant ants are about the size of a big dog. They live in hives dug into the deepest level of natural caves (earth, grassy and rock caves, and caves under boulders) with two levels or more. Not every such cave has a hive, and a cave with a hive has nothing else on that level. Back to [Gameplay](gameplay).
+Giant ants are about the size of a big dog. They live in hives dug into the deepest level of natural caves (earth, grassy and rock caves, and caves under boulders) with two levels or more. Not every such cave has a hive, and a cave with a hive has nothing else on that level. How other creatures fight is on [Creatures](creatures). Back to [Gameplay](gameplay).
 
 ## Hives
 
@@ -32,7 +32,7 @@ Black and red colonies differ in when they turn on someone:
 | Giant Ant (black) | Only near the queen. Walking past a worker is safe, as long as you don't attack it. | Get out of the way |
 | Giant Red Ant | Near any of its ants, however far from home | Join the swarm with the soldiers |
 
-Attacking any ant still lays the alarm, and every ant close enough answers it.
+Attacking any ant still lays the alarm, and every ant close enough answers it. Once a black colony's soldiers are dead, its workers keep out of an archer's range rather than close in.
 
 ### Killing the queen
 

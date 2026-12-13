@@ -82,4 +82,4 @@ Handheld weapons shot or thrown by muscle alone, their ammunition, holders and s
 ## Later
 
 - Siege engines (`todo-siege-engines`), stringing and damp, recasting bullets, archers' gear (bracers, thumb rings, tabs).
-- Left by PR 9 (`todo-ranged-leftovers`): mobs throwing javelins, bolas, nets and lassos (needing an `entangle_player`, and players caught held as a spell's paralysis holds them), mobs cutting themselves out of nets, mobs' ammunition coated with poison and poison reaching players, mobs' skills for aim and reloading, belt holders on mobs, real bandits, hunters and guards.
+- Left by PR 9 (`todo-ranged-leftovers`): mobs throwing javelins, bolas, nets and lassos (needing an `entangle_player`, and players caught held as a spell's paralysis holds them), mobs cutting themselves out of nets, mobs' ammunition coated with poison and poison reaching players, mobs' skills for aim and reloading, belt holders on mobs, real bandits, hunters and guards. Left by the mob combat abilities plan (`todo-mob-combat-leftovers`): archers holding a launcher never judge better launchers or sidearms, and a launcher too long for the pack is dropped rather than slung.
