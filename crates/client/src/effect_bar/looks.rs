@@ -97,6 +97,8 @@ pub(super) fn icon_path(source: Source) -> &'static str {
             Tangle::Slowed => "icons/delapouite/hunting-bolas.png",
             Tangle::Netted => "icons/lorc/fishing-net.png",
             Tangle::Lassoed => "icons/delapouite/lasso.png",
+            Tangle::Snared => "icons/lorc/wolf-trap.png",
+            Tangle::InPit => "icons/lorc/mantrap.png",
         },
         Source::Coated(Wound::Draining) => "icons/lorc/dripping-blade.png",
         Source::Coated(Wound::Weakening) => "icons/lorc/dripping-knife.png",

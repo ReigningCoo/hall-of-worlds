@@ -24,7 +24,7 @@ Poison coatings (ranged weapons plan PR 8, `docs/context/ranged-weapons.md`): a 
 
 ## Used by
 
-- `item` (`Item::coating`), `bonus` (`Source::Coated`), `combat` (`Wielded::item_of`, for the coated hand), server `connections/combat/coat.rs` (`ClientMessage::Coat`), `connections/combat/coated.rs` (a blow), `connections/combat/shoot/stop.rs` (a shot), `entities/wound.rs` and `entities/spells.rs` (on mobs); client `inventory` (`hold/coat.rs`, `hold_items/coat.rs`), `item_popup` (`coating.rs`), `effect_bar` (`Wound`'s icons and names).
+- `trap` (`SetTrap::poison`: a coated trap's wound), `item` (`Item::coating`), `bonus` (`Source::Coated`), `combat` (`Wielded::item_of`, for the coated hand), server `connections/combat/coat.rs` (`ClientMessage::Coat`), `connections/combat/coated.rs` (a blow), `connections/combat/shoot/stop.rs` (a shot), `entities/wound.rs` and `entities/spells.rs` (on mobs); client `inventory` (`hold/coat.rs`, `hold_items/coat.rs`), `item_popup` (`coating.rs`), `effect_bar` (`Wound`'s icons and names).
 
 ## Notes
 

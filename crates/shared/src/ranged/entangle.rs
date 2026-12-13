@@ -29,6 +29,11 @@ pub enum Tangle {
     Netted,
     /// Caught by a lasso: held still while pulled.
     Lassoed,
+    /// Caught in a snare or jaw trap: held still until struggled free
+    /// (traps plan PR 2).
+    Snared,
+    /// Fallen into a pit: kept in until climbed out (traps plan PR 2).
+    InPit,
 }
 
 impl Tangle {
@@ -44,6 +49,8 @@ impl Tangle {
             Self::Slowed => "slowed",
             Self::Netted => "netted",
             Self::Lassoed => "lassoed",
+            Self::Snared => "snared",
+            Self::InPit => "in-pit",
         }
     }
 }
