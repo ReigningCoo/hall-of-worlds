@@ -3,6 +3,7 @@
 
 use shared::id::Id;
 
+use super::super::brain::Thought;
 use super::glance::Glance;
 use super::{Category, Intention, Wake};
 
@@ -25,12 +26,36 @@ pub(crate) struct Think {
     pub(super) missing: Option<Id>,
     /// What it did in its last turn (`Before::after`), for Inspect.
     pub(crate) acted: Option<Intention>,
+    /// What its brain was told and said at its last think (`brain`).
+    pub(crate) thought: Option<Thought>,
 }
 
 impl Think {
     /// Something to think about now (the first reason is kept).
     pub(crate) fn wake(&mut self, why: Wake) {
         self.woken.get_or_insert(why);
+    }
+
+    /// What has woken it since it last thought, if anything.
+    pub(crate) fn woken(&self) -> Option<Wake> {
+        self.woken
+    }
+
+    /// How many times it has thought.
+    pub(crate) fn thoughts(&self) -> u32 {
+        self.thoughts
+    }
+
+    /// What it thinks as, once it has thought.
+    #[cfg(feature = "debug-api")]
+    pub(crate) fn category(&self) -> Option<Category> {
+        self.category
+    }
+
+    /// What woke it last time it thought (`None`: its timer).
+    #[cfg(feature = "debug-api")]
+    pub(crate) fn why(&self) -> Option<Wake> {
+        self.why
     }
 
     /// Whether it should think at `tick`.

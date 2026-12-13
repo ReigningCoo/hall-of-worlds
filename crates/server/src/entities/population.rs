@@ -121,6 +121,7 @@ impl ServerWorld {
             scents,
             last_at: BTreeMap::new(),
             noises: Vec::new(),
+            hives: Default::default(),
         };
         self.populations.0.insert((id, index), population);
         crate::sites::inn::populate_folk(self, (id, index));

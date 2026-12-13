@@ -1,0 +1,3 @@
+// The warband brain's weights (mob combat abilities plan): untrained until the
+// arena trains it (PRs 10 and 11). With no net, the hand-written scores choose.
+(net: None)

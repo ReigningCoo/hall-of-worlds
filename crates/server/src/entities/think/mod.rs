@@ -4,8 +4,8 @@
 //! is about (`cadence`), sooner when something wakes it (`Wake`), slower far
 //! from every player, and no more mobs a tick on a level than the budget
 //! allows (`pick`). What it does is named in the brains' words, intentions
-//! (`Intention`), which the brains to come (PR 9) will choose from; until
-//! then the hand-written scores choose.
+//! (`Intention`), which the brains (`brain`) score; where a category has no
+//! trained brain, the hand-written scores choose.
 
 mod around;
 mod cadence;

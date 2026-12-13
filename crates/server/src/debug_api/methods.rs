@@ -14,6 +14,7 @@ use crate::{Connections, ServerOptions, ServerWorlds};
 mod alignment;
 mod bleed;
 mod blood;
+mod brain;
 mod condition;
 mod inn_exit;
 mod tick;
@@ -32,6 +33,7 @@ pub(crate) fn add_server_methods(app: &mut App, data: Option<PathBuf>) {
               -> BrpResult { Ok(state(&data, &worlds, &connections, &options)) },
     )
     .add_debug_method("server.mobs", mobs)
+    .add_debug_method("server.brain", brain::brain)
     .add_debug_method("server.alignment", alignment::alignment)
     .add_debug_method("server.condition", condition::condition)
     .add_debug_method("server.blood", blood::blood)

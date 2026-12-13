@@ -84,6 +84,7 @@ impl Mob {
             foes: Default::default(),
             passed_over: None,
             archery: geared.archery,
+            hive: None,
         }
     }
 

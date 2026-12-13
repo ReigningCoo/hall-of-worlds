@@ -5,7 +5,7 @@ use shared::grimoire::{Grimoire, MobMagic};
 
 use super::super::Mob;
 
-/// A kind of thinker: one brain each from PR 9, the race's traits its inputs.
+/// A kind of thinker: one brain each (`brain`), the race's traits its inputs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Category {
     /// Grazers and anything that keeps away: thinks least at rest.
@@ -16,11 +16,16 @@ pub(crate) enum Category {
     Warband,
     /// One that knows spells (`MobMagic`): thinks every `IN_FIGHT` in a fight.
     Caster,
+    /// A member of a hive (`brain::HiveMember`): none yet.
+    Hive,
 }
 
 impl Category {
     /// What `mob` is, by its race's behaviour `def` and its magic.
     pub(in crate::entities) fn of(mob: &Mob, def: &BehaviourDef, grimoire: &Grimoire) -> Self {
+        if mob.hive.is_some() {
+            return Self::Hive;
+        }
         if MobMagic::of(mob.kind, mob.id, grimoire).is_some() {
             return Self::Caster;
         }
@@ -41,6 +46,7 @@ impl Category {
             Self::Predator => "predator",
             Self::Warband => "warband",
             Self::Caster => "caster",
+            Self::Hive => "hive",
         }
     }
 }

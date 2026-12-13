@@ -77,6 +77,18 @@ pub(in super::super) fn score(mind: &Mind, seen: &[Seen]) -> (Vec<Scored>, i32) 
     (options, fear)
 }
 
+/// For a trained brain to weigh: fleeing from every enemy among the nearest
+/// `CANDIDATES` `seen` that `options` has no flight from yet, scored 0 until
+/// the brain scores it.
+pub(in super::super) fn flights(seen: &[Seen], options: &mut Vec<Scored>) {
+    for one in nearest(seen, CANDIDATES).filter(|one| one.enemy) {
+        let choice = Choice::Flee(one.id);
+        if !options.iter().any(|option| option.choice == choice) {
+            options.push(Scored { choice, score: 0 });
+        }
+    }
+}
+
 /// The best option (the first of equals), unless what it is doing now
 /// (`current`) is among them and scores within `MARGIN` of it: then that.
 /// `None` when there are no options.
