@@ -87,13 +87,19 @@ pub(super) fn hunt(
         }
         let me = mob.member();
         let sees_within = mob.kind.senses().sight_range();
-        let joined = hunting.iter().find(|&&(id, member, at, (prey, _))| {
-            id != mob.id
-                && mob.foes.is_prey(prey)
-                && behaviours.relation(me, member) == Relation::Kin
-                && cells_apart(at, mob.position) <= sees_within
-                && line_is_clear(level, mob.position, at)
-        });
+        // Never prey already past its leash, which it would give up on at
+        // once and join again the next tick (mob combat abilities plan PR 11).
+        let joined = hunting
+            .iter()
+            .find(|&&(id, member, at, (prey, last_seen))| {
+                id != mob.id
+                    && mob.foes.is_prey(prey)
+                    && !mob.think.out_of_reach(prey, tick)
+                    && cells_apart(mob.home, last_seen) <= HUNT_LEASH
+                    && behaviours.relation(me, member) == Relation::Kin
+                    && cells_apart(at, mob.position) <= sees_within
+                    && line_is_clear(level, mob.position, at)
+            });
         let doing = match joined {
             Some(&(_, _, _, (after, last_seen))) => Some(Doing::Going {
                 after,

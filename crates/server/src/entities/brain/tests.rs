@@ -90,22 +90,22 @@ fn weights_files_are_read_only_when_they_fit() {
 }
 
 #[test]
-fn a_brain_scores_options_with_a_little_noise_less_for_the_cunning() {
+fn a_brain_moves_hand_written_scores_with_a_little_noise_less_for_the_cunning() {
     let mut scores = [0; OUTPUTS];
-    scores[slot(Intention::Charge)] = 100;
-    scores[slot(Intention::Retreat)] = 30;
+    scores[slot(Intention::Charge)] = 1000;
+    scores[slot(Intention::Retreat)] = -400;
     let cast = Choice::Cast {
         spell: 0,
         at: Id::for_test(2),
     };
-    let mut options = [
+    let options = vec![
         Scored {
             choice: Choice::Attack(Id::for_test(2)),
-            score: 0,
+            score: 60,
         },
         Scored {
             choice: Choice::Flee(Id::for_test(2)),
-            score: 0,
+            score: 30,
         },
         Scored {
             choice: cast,
@@ -118,23 +118,25 @@ fn a_brain_scores_options_with_a_little_noise_less_for_the_cunning() {
             roll: (Id::for_test(1), thoughts),
             cunning: 0,
         };
-        let mut rescored = options;
-        dull.rescore(&mut rescored);
-        assert!((100 - NOISE..=100 + NOISE).contains(&rescored[0].score));
-        assert!((30 - NOISE..=30 + NOISE).contains(&rescored[1].score));
+        let mut moved = options.clone();
+        dull.adjust(&mut moved);
+        // At most `ADJUST_MOST` either way.
+        assert!((110 - NOISE..=110 + NOISE).contains(&moved[0].score));
+        assert!((10 - NOISE..=10 + NOISE).contains(&moved[1].score));
         // Casts are chosen in their turns, by the hand-written scores still.
-        assert_eq!(rescored[2].score, 77);
-        let mut again = options;
-        dull.rescore(&mut again);
-        assert_eq!(again, rescored);
+        assert_eq!(moved[2].score, 77);
+        let mut again = options.clone();
+        dull.adjust(&mut again);
+        assert_eq!(again, moved);
     }
     let sharp = Judged {
         scores,
         roll: (Id::for_test(1), 3),
         cunning: FULL,
     };
-    sharp.rescore(&mut options);
-    assert_eq!((options[0].score, options[1].score), (100, 30));
+    let mut moved = options;
+    sharp.adjust(&mut moved);
+    assert_eq!((moved[0].score, moved[1].score), (110, 10));
 }
 
 #[test]
@@ -241,7 +243,7 @@ fn a_hive_thinks_once_for_all_and_its_alarm_recruits_those_near() {
 }
 
 #[test]
-fn a_trained_brain_chooses_in_place_of_the_hand_written_scores() {
+fn a_trained_brain_tips_the_hand_written_scores() {
     let test = beside_a_mob(CreatureKind::Goblin, 4);
     let mut mob = the_mob(&test);
     mob.put((0, 0));
@@ -267,8 +269,8 @@ fn a_trained_brain_chooses_in_place_of_the_hand_written_scores() {
             .chosen
     };
     let leaning = |intention: Intention| {
-        let mut scores = [0; OUTPUTS];
-        scores[slot(intention)] = 500;
+        let mut scores = [-1000; OUTPUTS];
+        scores[slot(intention)] = 1000;
         Judged {
             scores,
             roll: (mob.id, 0),
@@ -284,4 +286,59 @@ fn a_trained_brain_chooses_in_place_of_the_hand_written_scores() {
         chosen(Some(&leaning(Intention::Retreat))),
         Some(Choice::Flee(id))
     );
+    // However it leans, an angry goblin still fights: the rules stay the base.
+    let against = Judged {
+        scores: [-1000; OUTPUTS],
+        roll: (mob.id, 0),
+        cunning: FULL,
+    };
+    assert_eq!(chosen(Some(&against)), Some(Choice::Attack(id)));
+}
+
+#[test]
+fn a_brain_rules_out_what_it_moves_below_nothing() {
+    let mut scores = [0; OUTPUTS];
+    scores[slot(Intention::Retreat)] = -1000;
+    let cast = Choice::Cast {
+        spell: 0,
+        at: Id::for_test(2),
+    };
+    let mut options = vec![
+        Scored {
+            choice: Choice::Attack(Id::for_test(2)),
+            score: 0,
+        },
+        Scored {
+            choice: Choice::Flee(Id::for_test(2)),
+            score: 40,
+        },
+        Scored {
+            choice: cast,
+            score: 77,
+        },
+    ];
+    let judged = Judged {
+        scores,
+        roll: (Id::for_test(1), 0),
+        cunning: FULL,
+    };
+    judged.adjust(&mut options);
+    let left: Vec<Choice> = options.iter().map(|option| option.choice).collect();
+    assert_eq!(left, [Choice::Attack(Id::for_test(2)), cast]);
+}
+
+#[test]
+fn no_net_beat_the_hand_written_scores_yet() {
+    // PR 11's nets came out even with the hand-written scores on fresh seeds,
+    // so every category keeps them; the hive has no creature to train with.
+    let brains = Brains::built_in();
+    for net in [
+        &brains.prey,
+        &brains.predator,
+        &brains.warband,
+        &brains.caster,
+        &brains.hive,
+    ] {
+        assert!(net.is_none());
+    }
 }

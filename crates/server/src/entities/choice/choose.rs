@@ -60,12 +60,17 @@ pub(in super::super) fn choose(
         false => 0,
     };
     let (mut options, fear) = score(&mind(mob, def, friends, tick), &seen);
+    // Not someone it just found no way to (`think::out_of_reach`).
+    options.retain(|option| {
+        let after = matches!(option.choice, Choice::Attack(_) | Choice::Approach(_));
+        !(after && (option.choice.who()).is_some_and(|who| mob.think.out_of_reach(who, tick)))
+    });
     options.extend(take);
-    // A trained brain scores in place of the hand-written scores, and may
-    // weigh getting away from any enemy.
+    // A trained brain moves the hand-written scores, may weigh getting away
+    // from any enemy, and rules out what it moves below 0.
     if let Some(brain) = brain {
         flights(&seen, &mut options);
-        brain.rescore(&mut options);
+        brain.adjust(&mut options);
     }
     let current = Choice::of(&mob.doing);
     let chosen = pick(&options, current);

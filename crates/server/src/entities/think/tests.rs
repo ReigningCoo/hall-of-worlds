@@ -107,3 +107,14 @@ fn what_it_does_is_named_as_an_intention() {
     assert_eq!(Intention::of_doing(&Doing::Idle), None);
     assert_eq!(Intention::KeepRange.name(), "Keep range");
 }
+
+#[test]
+fn someone_out_of_reach_is_left_be_a_while() {
+    let mut think = Think::default();
+    let (deer, other) = (Id::for_test(5), Id::for_test(6));
+    think.no_way_to(deer, 100);
+    assert!(think.out_of_reach(deer, 100));
+    assert!(think.out_of_reach(deer, 100 + super::out_of_reach::LEFT_FOR - 1));
+    assert!(!think.out_of_reach(deer, 100 + super::out_of_reach::LEFT_FOR));
+    assert!(!think.out_of_reach(other, 100));
+}

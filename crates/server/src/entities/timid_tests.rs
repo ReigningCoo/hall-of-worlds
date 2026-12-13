@@ -6,7 +6,7 @@ use shared::sheet::Feeling;
 use shared::vitals::Points;
 
 use super::tests::{beside_a_mob, player, run, the_mob};
-use super::timid::{keeps_apart, too_near};
+use super::timid::{FLEE_MARGIN, keeps_apart, too_near};
 use super::{Doing, Spot, cells_apart};
 
 #[test]
@@ -74,8 +74,10 @@ fn a_timid_mob_caught_by_an_enemy_strikes_once_then_runs() {
         }
     }
     assert_eq!(blows, 1);
+    // From an enemy it runs a little past where it wants them, not to the edge.
     assert!(
-        cells_apart(the_mob(&test).position, player(&test)) >= keeps_apart(Feeling::Unfriendly)
+        cells_apart(the_mob(&test).position, player(&test))
+            >= keeps_apart(Feeling::Unfriendly) + FLEE_MARGIN
     );
 }
 
