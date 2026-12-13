@@ -25,6 +25,10 @@ fn colony(breed: u8) -> Colony {
         family: Family(5),
         queen_at: Some((0, 0)),
         weights: weights(breed),
+        defence: shared::behaviour::Behaviours::built_in_ref()
+            .of(CreatureKind::GiantAnt)
+            .breeds[usize::from(breed)]
+        .defence,
         alarm: None,
         trail: None,
         intruder: None,
@@ -148,6 +152,7 @@ fn told_among(mobs: &mut [Mob], hives: &mut Hives, creatures: &[Spot], tick: u64
         &level,
         creatures,
         shared::behaviour::Behaviours::built_in_ref(),
+        &super::super::brain::Brains::default(),
     );
     super::super::brain::think_hives(mobs, hives, &mut due, sensed, tick);
 }

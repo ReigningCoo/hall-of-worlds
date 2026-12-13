@@ -36,7 +36,8 @@ impl Ended {
 }
 
 /// Whether the bout is over at `frame`, and how. A scene with no fighting
-/// bot (only a watcher) ends when the tested mobs are gone or away.
+/// bot (only a watcher) ends when the tested mobs are gone or away; a hive's
+/// when its queen is killed.
 pub(super) fn ended(
     scenario: &Scenario,
     tested: &[Id],
@@ -53,6 +54,13 @@ pub(super) fn ended(
     let all_away = alive.iter().all(|mob| away(mob.position));
     if fighters && cells.is_empty() {
         return Some(Ended::MobsWon);
+    }
+    // A hive whose queen is dead is beaten: its members are told so.
+    let broken = alive
+        .iter()
+        .any(|mob| mob.hive.is_some_and(|(_, goal)| goal == Some("broken")));
+    if fighters && broken {
+        return Some(Ended::BotsWon);
     }
     if alive.is_empty() {
         return Some(match fighters {

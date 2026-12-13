@@ -5,8 +5,8 @@
 use super::bout::{Bout, run_bout};
 use super::brain::Brain;
 use super::fitness::{Score, score};
+use super::genome::Genome;
 use super::scenario::Scenario;
-use crate::entities::arena_view::Net;
 
 /// Doing exactly the same in every bout of a scene costs this much.
 const SAME_EVERY_TIME: u32 = 200;
@@ -18,12 +18,12 @@ pub(super) struct Trial {
     pub bouts: Vec<(Score, Bout)>,
 }
 
-/// Runs every scene in `scenes` from each of `seeds` with `net` thinking
+/// Runs every scene in `scenes` from each of `seeds` with `genome` thinking
 /// for `brain` (none: the hand-written scores), keeping the bouts' frames
 /// for replays if `keep`.
 pub(super) fn try_brain(
     brain: Brain,
-    net: Option<&Net>,
+    genome: Option<&Genome>,
     scenes: &[Scenario],
     seeds: &[u64],
     keep: bool,
@@ -34,7 +34,7 @@ pub(super) fn try_brain(
         let mut doing = Vec::new();
         let mut scene_sum = 0;
         for &seed in seeds {
-            let mut bout = run_bout(scene, seed, brain.with(net.cloned()))?;
+            let mut bout = run_bout(scene, seed, brain.with(genome))?;
             let (score, tally) = score(&bout);
             if !keep {
                 bout.frames = Vec::new();

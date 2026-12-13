@@ -8,6 +8,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use super::brain::Brain;
+use super::genome::Genome;
 use super::replay::replay;
 use super::trial::Trial;
 use crate::entities::arena_view::{BrainFile, Net};
@@ -31,17 +32,25 @@ impl Log {
     }
 }
 
-/// Writes `net` as `<out>/<brain>/<brain>.ron`, ready to copy over the
-/// server's built-in file.
-pub(super) fn write_brain(out: &Path, brain: Brain, net: &Net) -> Result<PathBuf, String> {
+/// Writes `genome` as `<out>/<brain>/<brain>.ron` (and a hive's colony net
+/// as `colony.ron` beside it), ready to copy over the server's built-in files.
+pub(super) fn write_brain(out: &Path, brain: Brain, genome: &Genome) -> Result<PathBuf, String> {
+    let folder = out.join(brain.name());
+    if let Some(colony) = &genome.colony {
+        write_net(&folder.join("colony.ron"), colony)?;
+    }
+    write_net(&folder.join(format!("{}.ron", brain.name())), &genome.net)
+}
+
+/// Writes `net` as a weights file at `path`.
+fn write_net(path: &Path, net: &Net) -> Result<PathBuf, String> {
     let file = BrainFile {
         net: Some(net.clone()),
     };
     let text = ron::to_string(&file).map_err(|error| error.to_string())?;
-    let path = out.join(brain.name()).join(format!("{}.ron", brain.name()));
-    fs::write(&path, text + "\n").map_err(|error| format!("{}: {error}", path.display()))?;
+    fs::write(path, text + "\n").map_err(|error| format!("{}: {error}", path.display()))?;
     println!("wrote {}", path.display());
-    Ok(path)
+    Ok(path.to_path_buf())
 }
 
 /// Writes each bout of `trial` as `<folder>/<scene>-<seed>.txt` and their

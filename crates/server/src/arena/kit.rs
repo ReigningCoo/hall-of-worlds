@@ -19,7 +19,7 @@ const SKILL: u32 = 40;
 /// With Defence and the like.
 const DEFENCE: u32 = 30;
 /// A sheaf and a half of arrows.
-const ARROWS: u32 = 36;
+pub(super) const ARROWS: u32 = 36;
 
 /// A bot's kit: the items, which of them to hold, its skills, and a
 /// caster's spell.
@@ -47,7 +47,7 @@ pub(super) fn kit(style: Style, seed: Seed) -> Kit {
             sword(&mut kit, id());
             magic(&mut kit);
         }
-        Style::Watcher => {}
+        Style::Watcher | Style::Walker => {}
     }
     kit
 }

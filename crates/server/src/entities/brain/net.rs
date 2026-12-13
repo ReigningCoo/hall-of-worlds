@@ -24,8 +24,8 @@ pub(crate) struct Net {
 }
 
 impl Net {
-    /// Every weight 0: every output scores its bias alone.
-    #[cfg(test)]
+    /// Every weight 0: every output scores its bias alone (the arena's
+    /// stand-in for a category's hand-written scores beside a colony net).
     pub(crate) fn zero() -> Self {
         Self {
             hidden: vec![0; HIDDEN * INPUTS],

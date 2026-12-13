@@ -8,11 +8,10 @@ use std::path::Path;
 use shared::rng::{Rng, Seed};
 
 use super::brain::Brain;
-use super::genome::{cross, mutate, random_net};
+use super::genome::Genome;
 use super::outputs::{Log, write_brain, write_replays};
 use super::scenario;
 use super::trial::{Trial, try_brain};
-use crate::entities::arena_view::Net;
 
 /// How training goes.
 #[derive(Clone, Copy, Debug)]
@@ -47,12 +46,14 @@ pub(super) fn train(how: Training, out: &Path) -> Result<(), String> {
         "hand-written scores: fitness {}",
         baseline.fitness
     ))?;
-    let mut nets: Vec<Net> = (0..how.population).map(|_| random_net(&mut rng)).collect();
-    let mut best: Option<(u32, Net)> = None;
+    let mut nets: Vec<Genome> = (0..how.population)
+        .map(|_| Genome::random(how.brain, &mut rng))
+        .collect();
+    let mut best: Option<(u32, Genome)> = None;
     for generation in 0..how.generations {
         let round = seeds(generation);
         let fits = try_all(how, &nets, &scenes, &round)?;
-        let mut ranked: Vec<(u32, Net)> = fits.into_iter().zip(nets).collect();
+        let mut ranked: Vec<(u32, Genome)> = fits.into_iter().zip(nets).collect();
         ranked.sort_by_key(|(fit, _)| std::cmp::Reverse(*fit));
         let mean = ranked.iter().map(|(fit, _)| fit).sum::<u32>() / ranked.len().max(1) as u32;
         log.line(&format!(
@@ -85,7 +86,7 @@ pub(super) fn train(how: Training, out: &Path) -> Result<(), String> {
 /// Every net's fitness, tried on `threads` threads at once.
 fn try_all(
     how: Training,
-    nets: &[Net],
+    nets: &[Genome],
     scenes: &[scenario::Scenario],
     seeds: &[u64],
 ) -> Result<Vec<u32>, String> {
@@ -110,21 +111,21 @@ fn try_all(
 }
 
 /// The next generation from `ranked` (best first).
-fn next_generation(ranked: &[(u32, Net)], size: usize, rng: &mut Rng) -> Vec<Net> {
-    let pick = |rng: &mut Rng| -> &Net {
+fn next_generation(ranked: &[(u32, Genome)], size: usize, rng: &mut Rng) -> Vec<Genome> {
+    let pick = |rng: &mut Rng| -> &Genome {
         let n = (0..TOURNAMENT)
             .map(|_| (rng.next_u64() % ranked.len() as u64) as usize)
             .min();
         &ranked[n.unwrap_or(0)].1
     };
-    let mut next: Vec<Net> = ranked
+    let mut next: Vec<Genome> = ranked
         .iter()
         .take(ELITE)
         .map(|(_, net)| net.clone())
         .collect();
     while next.len() < size {
         let (one, other) = (pick(rng).clone(), pick(rng).clone());
-        next.push(mutate(&cross(&one, &other, rng), rng));
+        next.push(one.crossed(&other, rng).mutated(rng));
     }
     next
 }

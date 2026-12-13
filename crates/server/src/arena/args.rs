@@ -1,8 +1,9 @@
 //! The arena's command line (`cargo xtask arena ...`):
 //!
 //! - `list`: the scenes.
-//! - `play <scene or category> [seed=1] [bouts=1] [net=<weights file>] [out=]`:
-//!   runs scenes with the hand-written scores (or a net), writing replays.
+//! - `play <scene or category> [seed=1] [bouts=1] [net=<weights file>]
+//!   [colony=<weights file>] [out=]`: runs scenes with the hand-written
+//!   scores (or a net, and for hives a colony net), writing replays.
 //! - `train <category> [generations=20] [population=16] [bouts=1] [seed=1]
 //!   [threads=] [out=]`: trains a brain, writing it, a log and replays.
 //!
@@ -11,11 +12,12 @@
 use std::path::{Path, PathBuf};
 
 use super::brain::Brain;
+use super::genome::Genome;
 use super::outputs::write_replays;
 use super::scenario::{self, Scenario};
 use super::train::{Training, train};
 use super::trial::try_brain;
-use crate::entities::arena_view::{BrainFile, Net};
+use crate::entities::arena_view::{BrainFile, Net, colony_net_fits};
 
 /// Runs the arena with the command line's words after the program's name.
 pub fn run(args: &[String]) -> Result<(), String> {
@@ -31,10 +33,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             let seed = number(&options, "seed", 1)?;
             let bouts = number(&options, "bouts", 1)?;
             let seeds: Vec<u64> = (0..bouts).map(|n| seed + n).collect();
-            let net = option(&options, "net")
-                .map(|path| read_net(Path::new(path)))
-                .transpose()?;
-            let trial = try_brain(brain, net.as_ref(), &scenes, &seeds, true)?;
+            let genome = genome_of(&options)?;
+            let trial = try_brain(brain, genome.as_ref(), &scenes, &seeds, true)?;
             write_replays(&out.join("play").join(what), &trial)
         }
         ["train", what] => {
@@ -91,13 +91,29 @@ fn scenes_of(what: &str) -> Result<(Brain, Vec<Scenario>), String> {
     Ok((scene.brain, vec![scene]))
 }
 
-fn read_net(path: &Path) -> Result<Net, String> {
+/// The nets `net=` and `colony=` name, as a genome: none given, none (a
+/// colony net alone keeps the members' hand-written scores, a zero net).
+fn genome_of(options: &[(&str, &str)]) -> Result<Option<Genome>, String> {
+    let read = |key: &str, fits: fn(&Net) -> bool| {
+        option(options, key)
+            .map(|path| read_net(Path::new(path), fits))
+            .transpose()
+    };
+    let (net, colony) = (read("net", Net::fits)?, read("colony", colony_net_fits)?);
+    if net.is_none() && colony.is_none() {
+        return Ok(None);
+    }
+    let net = net.unwrap_or_else(Net::zero);
+    Ok(Some(Genome { net, colony }))
+}
+
+fn read_net(path: &Path, fits: fn(&Net) -> bool) -> Result<Net, String> {
     let text =
         std::fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let file: BrainFile =
         ron::from_str(&text).map_err(|error| format!("{}: {error}", path.display()))?;
     file.net
-        .filter(Net::fits)
+        .filter(fits)
         .ok_or(format!("{} holds no net that fits", path.display()))
 }
 
