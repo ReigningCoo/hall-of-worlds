@@ -2,7 +2,10 @@
 //! crossbow or blowgun in hand and ammunition for it (`with_ammo`) keeps it
 //! (`Archery`), and when it goes after an enemy keeps its distance and shoots
 //! (`archer_turn`) by the same Ranged Attack rules as players (timing,
-//! launch, spread, flight), stepping back when one comes close. What leaves
+//! launch, spread, flight), stepping back when one comes close. It keeps a
+//! range by its weapon (a third of how far it shoots, 4 to 8 cells: mob
+//! combat abilities plan PR 2), backing off between shots, and is cornered
+//! when no step takes it further (`cornered`). What leaves
 //! is told to the server's flights as a `MobShot`, which takes the arrow out
 //! of what the mob carries (`take_mob_ammo`), so what is left is found on its
 //! body.
@@ -52,6 +55,9 @@ pub(super) struct Archery {
     back: Option<u32>,
     /// A swap chosen, waiting to be made (`make_swaps`).
     swap: Option<swap::Swap>,
+    /// Whether its last turn was a step back to keep its range, so this one
+    /// shoots if it can.
+    stepped: bool,
 }
 
 /// What an archer shoots, where it comes from.
@@ -93,6 +99,7 @@ impl Archery {
             sidearm,
             back,
             swap: None,
+            stepped: false,
         })
     }
 

@@ -153,7 +153,8 @@ pub(super) fn mob_turn(
         });
         return Some(0);
     }
-    // One after an enemy, closing in to attack, or a timid one caught near one.
+    // One after an enemy, closing in to attack, a timid one caught near one, or
+    // one breaking out of a corner.
     let timid = strikes_at(mob, spots).map(|spot| spot.id);
     let after = match (timid, mob.doing) {
         (Some(from), _) => from,
@@ -182,15 +183,22 @@ pub(super) fn mob_turn(
         act: Act::Strike(swing),
         lands_at: tick + lands_in,
     });
-    if timid.is_some() {
+    let player = spots.iter().find(|spot| spot.id == after);
+    match (timid, mob.doing, player) {
+        // Breaking out: a blow fewer, then the dash past them.
+        (Some(_), Doing::Breakout { .. }, Some(foe)) => {
+            super::breakout::struck(mob, level, foe.position, taken)
+        }
         // Once: it steps away before it may strike again.
-        mob.doing = Doing::Fleeing {
-            from: after,
-            struck: true,
-        };
+        (Some(_), _, _) => {
+            mob.doing = Doing::Fleeing {
+                from: after,
+                struck: true,
+            }
+        }
+        _ => {}
     }
     // Whatever a player does to it now is self-defence.
-    let player = spots.iter().find(|spot| spot.id == after);
     if let Some(character) = player.and_then(|spot| spot.character) {
         mob.memory.remember_attacking(character);
     }

@@ -30,6 +30,15 @@ pub enum Doing {
         #[serde(default)]
         struck: bool,
     },
+    /// Breaking out of a corner it was driven into while fleeing (mob combat
+    /// abilities plan PR 2, `breakout`): `blows` more blows at `from`, then a
+    /// dash to `past`, a free cell beyond them, then fleeing again.
+    Breakout {
+        from: Id,
+        blows: u8,
+        #[serde(default)]
+        past: Option<(i64, i64)>,
+    },
     /// Wandering from where it lost someone, so as not to wait there.
     Settling {
         steps_left: u8,

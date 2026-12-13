@@ -247,3 +247,10 @@ impl ServerWorld {
         }
     }
 }
+
+impl Population {
+    /// Whether every mob is at rest, so nothing is going on here.
+    pub(super) fn is_settled(&self) -> bool {
+        self.away == 0 && self.mobs.iter().all(|mob| mob.doing == Doing::Idle)
+    }
+}

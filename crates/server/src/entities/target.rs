@@ -17,6 +17,7 @@ impl Doing {
             {
                 Some(after)
             }
+            Self::Breakout { from, blows, .. } if blows > 0 => Some(from),
             _ => None,
         }
     }

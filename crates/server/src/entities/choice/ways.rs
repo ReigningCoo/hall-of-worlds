@@ -10,6 +10,8 @@ pub(crate) struct Ways {
     pub(crate) fences: Fences,
     pub(crate) flee: Flee,
     pub(crate) fears_fire: bool,
+    /// Its race's courage, for breaking out of a corner (`breakout`).
+    pub(crate) courage: u8,
     /// Which side a zigzag goes next.
     pub(crate) zig: bool,
 }
@@ -20,6 +22,7 @@ impl Ways {
             fences: def.fences,
             flee: def.flee,
             fears_fire: def.fears_fire,
+            courage: def.drives.courage,
             zig: false,
         }
     }

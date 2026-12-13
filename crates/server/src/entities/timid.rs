@@ -1,7 +1,8 @@
 //! Timid mobs (owner, 2026-11-07): they keep a distance from everyone, more
 //! the less they like them, and only step away while someone is nearer than
 //! that. Caught next to someone they are unfriendly to, they strike once and
-//! then step away, so one backed into a corner fights.
+//! then step away, so one backed into a corner fights; cornered, any fleeing
+//! mob may break out instead (`breakout`).
 
 use shared::creature::Temper;
 use shared::sheet::Feeling;
@@ -40,16 +41,22 @@ pub(super) fn too_near(mob: &Mob, spot: &Spot) -> bool {
     cells_apart(mob.position, spot.position) < apart
 }
 
-/// Who a timid mob that is keeping away would strike at now, if anyone: the one
-/// it is keeping away from, if it is unfriendly to them and hasn't just struck.
+/// Who a mob that is keeping away would strike at now, if anyone: the one
+/// it is keeping away from, if it is unfriendly to them and hasn't just struck;
+/// or the one it is breaking out past, while it has blows left (`breakout`).
 /// Whether they are in reach is for the caller.
 pub(super) fn strikes_at<'a>(mob: &Mob, spots: &'a [Spot]) -> Option<&'a Spot> {
-    let Doing::Fleeing {
-        from,
-        struck: false,
-    } = mob.doing
-    else {
-        return None;
+    let from = match mob.doing {
+        Doing::Fleeing {
+            from,
+            struck: false,
+        } => from,
+        Doing::Breakout {
+            from,
+            blows,
+            past: None,
+        } if blows > 0 => return spots.iter().find(|spot| spot.id == from),
+        _ => return None,
     };
     let spot = spots.iter().find(|spot| spot.id == from)?;
     let feeling = mob.feeling_towards(spot);

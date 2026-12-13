@@ -33,7 +33,7 @@ impl Choice {
                 Some(Self::Attack(after))
             }
             Doing::Guarding { against, .. } => Some(Self::Guard(against)),
-            Doing::Fleeing { from, .. } => Some(Self::Flee(from)),
+            Doing::Fleeing { from, .. } | Doing::Breakout { from, .. } => Some(Self::Flee(from)),
             Doing::Taking { at, .. } => Some(Self::Take(at)),
             _ => None,
         }

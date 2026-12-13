@@ -125,7 +125,7 @@ fn a_mob_made_with_a_bow_carries_arrows_for_it() {
 
 #[test]
 fn an_archer_keeps_its_distance_and_shoots() {
-    let mut test = goblin_archer(6, 12);
+    let mut test = goblin_archer(9, 12);
     let start = the_mob(&test).position;
     let said = told(&mut test, 400);
     let loosed = said.iter().any(|message| {
@@ -159,6 +159,29 @@ fn an_archer_harms_a_player_it_hits() {
         )
     });
     assert!(hit, "never hit");
+}
+
+/// Whether an archer loosed a shot, by what the player was told.
+fn loosed(said: &[ServerMessage]) -> bool {
+    said.iter().any(|message| {
+        matches!(
+            message,
+            ServerMessage::AbilityLanded {
+                who: Some(_),
+                landed: Landed::Loosed,
+                ..
+            }
+        )
+    })
+}
+
+#[test]
+fn an_archer_backs_off_to_its_range_between_shots() {
+    let mut test = goblin_archer(3, 12);
+    let said = told(&mut test, 400);
+    assert!(loosed(&said), "no shot loosed");
+    let apart = cells_apart(the_mob(&test).position, player(&test));
+    assert!(apart > 3, "still {apart} apart");
 }
 
 #[test]
@@ -199,4 +222,13 @@ fn what_an_archer_has_left_is_found_on_its_body() {
         .sum();
     // Those it shot lie about too, unless they broke.
     assert!(found >= left, "{found} found, {left} left");
+}
+
+#[test]
+fn the_range_kept_is_a_third_of_the_shot_from_four_to_eight_cells() {
+    use super::turn::keep_range;
+    use shared::spot::CELL_SPAN;
+    assert_eq!(keep_range(0), 4);
+    assert_eq!(keep_range((18 * CELL_SPAN) as u64), 6);
+    assert_eq!(keep_range(u64::from(u32::MAX)), 8);
 }

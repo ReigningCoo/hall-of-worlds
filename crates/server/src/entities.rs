@@ -26,9 +26,11 @@ mod acted;
 mod alert;
 mod archer;
 mod bleed;
+mod breakout;
 mod chill;
 mod choice;
 mod close_in;
+mod cornered;
 mod crossing;
 mod curious;
 #[cfg(test)]
@@ -305,13 +307,6 @@ pub(crate) struct Population {
     /// Noises made since its mobs last ran (doors, spells: `noise::make_noise`;
     /// alarm calls, by whom: `curious::call_out`).
     noises: Vec<noise::Made>,
-}
-
-impl Population {
-    /// Whether every mob is at rest, so nothing is going on here.
-    fn is_settled(&self) -> bool {
-        self.away == 0 && self.mobs.iter().all(|mob| mob.doing == Doing::Idle)
-    }
 }
 
 #[cfg(test)]
