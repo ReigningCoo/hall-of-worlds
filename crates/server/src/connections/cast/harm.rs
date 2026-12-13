@@ -5,7 +5,8 @@
 //! whether the caster, a group mate or not (`spell::spared_harm` as a
 //! friend: there is no PvP); a mob's (mob combat abilities plan PR 4) harm
 //! them as its blows do, by their difficulty, sparing only its friends, and
-//! may kill them. Mobs die as by a blow. A player caster hears of each, and
+//! may kill them, at `MOB_HARM_PERCENT` of the harm (mob combat abilities
+//! plan PR 5). Mobs die as by a blow. A player caster hears of each, and
 //! a player harmed by someone else's spell hears of it too.
 
 use shared::bonus::Cancel;
@@ -25,6 +26,11 @@ use crate::ServerWorld;
 use crate::combat::{Harm, health_left};
 use crate::entities::harm_mob;
 
+/// The share of its spells' harm a mob caster does, as a percentage: mobs
+/// cast often, and at full harm one could kill a new character in a cast or
+/// two (first guess, for the owner to try in play).
+pub(crate) const MOB_HARM_PERCENT: u32 = 25;
+
 /// `count` of `outcome` harm each target. Whether any lost Health or was
 /// dried.
 pub(super) fn harm_targets(
@@ -37,6 +43,10 @@ pub(super) fn harm_targets(
 ) -> bool {
     let skills = caster.skills();
     let before = harm_before_resisting(outcome, count, skills);
+    let before = match caster.player() {
+        Some(_) => before,
+        None => Points(before.milli() * MOB_HARM_PERCENT / 100),
+    };
     let power = spell_power(outcome, &caster.attributes, skills);
     let fire = outcome == Outcome::Part(Part::plain(Effect::Fire));
     let caster_id = caster.id;

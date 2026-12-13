@@ -3,13 +3,13 @@
 use shared::dungeon::line_is_clear;
 
 use super::archer::MobShot;
-use super::choice::{choose, others_of, with_fire};
+use super::choice::{CastTurn, choose, kept_of, others_of, start_casts, with_fire};
 use super::doors::{Opened, close_behind, open_doors, way_level};
 use super::escortee::mind_escort;
 use super::fight::{MobBlow, mob_turn};
 use super::foes::with_mobs;
 use super::mob_blows::{sort_blows, strike_mob};
-use super::noise::{Made, Overheard, made_here};
+use super::noise::{Overheard, made_here};
 use super::on_ground::on_ground;
 use super::territory::mind_territory;
 use super::tracking::track;
@@ -17,13 +17,6 @@ use super::{Doing, Maps, Population, Spot, Taken, act, cross, everyone_playing};
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::storage::SiteId;
-
-/// How often old scent marks are thrown away, in ticks: every 10 seconds.
-const SWEEP_EVERY: u64 = 200;
-
-/// How often someone searching makes a sound standing still, in ticks: a tap
-/// a second, as loud as their steps.
-const TAP_EVERY: u64 = shared::energy::ACTION_TICKS_PER_SECOND as u64;
 
 /// Lets each level's mobs do what they are doing, as far as they have the energy.
 pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
@@ -42,6 +35,8 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     let lying = super::desire::lying_by_place(world);
     let mut reached = Vec::new();
     let behaviours = world.populations.1.clone();
+    let (grimoire, casting) = (world.populations.5.clone(), world.populations.4.casters());
+    let mut casts = Vec::new();
     let mut crossings = Vec::new();
     let mut blows: Vec<MobBlow> = Vec::new();
     let mut shots: Vec<((SiteId, u32), MobShot)> = Vec::new();
@@ -82,31 +77,9 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             ..
         } = population;
 
-        // Players leave scent on the cells they step off, and are heard
-        // stepping into another; searching, standing still, a tap a second
-        // (hidden pois plan PR 3).
-        let mut steps = Vec::new();
-        for spot in &spots {
-            if let Some((was_at, _)) = last_at.insert(spot.id, (spot.position, spot.scent)) {
-                scents.walked(spot.id, was_at, spot.position, spot.scent, tick);
-                let someone = here().find(|someone| someone.id == spot.id);
-                let tapping = tick.is_multiple_of(TAP_EVERY);
-                if let Some(someone) = someone
-                    && (was_at != spot.position || (tapping && someone.footsteps.searching))
-                {
-                    let feet = someone.footsteps;
-                    steps.push(Made {
-                        noise: shared::noise::Noise::footsteps(spot.at, feet),
-                        by: Some(spot.id),
-                        sneaker: feet.sneaking.then_some(spot.id),
-                    });
-                }
-            }
-        }
-        last_at.retain(|id, _| spots.iter().any(|spot| spot.id == *id));
-        if tick.is_multiple_of(SWEEP_EVERY) {
-            scents.sweep(tick);
-        }
+        // Players leave scent and are heard stepping (`steps.rs`).
+        let here_now: Vec<_> = here().collect();
+        let steps = super::steps::players_steps((&spots, &here_now), last_at, scents, tick);
 
         // Those at rest turn to noises they hear.
         let fighting: Vec<_> = here()
@@ -148,7 +121,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
                 tick,
             );
             if !scores.options.is_empty() {
-                mob.scores = scores;
+                mob.scores.replace(scores);
             }
             if let Some(doing) = chosen {
                 let at_rest = mob.doing == Doing::Idle;
@@ -169,6 +142,8 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         let mut maps = Maps::default();
         let first_blow = blows.len();
         let mut shot_here = Vec::new();
+        let (kept, mut asks) = (kept_of(mobs, tick), Vec::new());
+        let mut cast = CastTurn::new((&grimoire, &behaviours), (&casting, &kept), &mut asks);
         while let Some(&(when, id)) = due.first() {
             if when > tick {
                 break;
@@ -205,7 +180,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
                     ground,
                     &creatures,
                     (tick, taken_now),
-                    (&mut blows, &mut shot_here),
+                    (&mut blows, &mut shot_here, &mut cast),
                 ),
             };
             let cost = if let Some(cost) = fighting {
@@ -265,6 +240,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             }
         }
         shots.extend(shot_here.into_iter().map(|shot| (place, shot)));
+        casts.extend(asks.into_iter().map(|ask| (place, ask)));
         // Blows on other mobs land once every level has had its turn.
         sort_blows(place, &creatures, (&mut blows, first_blow), &mut on_mobs);
     }
@@ -295,6 +271,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         crate::sites::mob_opened(world, door);
     }
     crate::connections::loose_mob_shots(world, shots);
+    start_casts(world, casts);
     crate::connections::take_mob_blows(clients, world, blows, tick);
     super::tell_alerts(clients, world);
 }

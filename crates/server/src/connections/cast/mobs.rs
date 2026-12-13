@@ -4,9 +4,8 @@
 //! same steps (`run.rs`'s pass) once every client has had its turn
 //! (`run_mob_casts`). Everyone who sees the mob sees it cast
 //! (`ServerWorld::acted`, `cast_news`). It stops when the mob leaves its
-//! level, dies, or nobody is there to see it. Nothing begins one yet:
-//! choosing to cast is PR 5's.
-#![cfg_attr(not(test), allow(dead_code, reason = "begun by PR 5's choosing"))]
+//! level, dies, or nobody is there to see it. Mobs choose to cast in their
+//! turns (`entities::choice`'s cast, PR 5).
 
 use std::collections::BTreeMap;
 
@@ -46,6 +45,11 @@ impl MobCasts {
     /// Whether the mob `id` has a spell under way.
     pub(crate) fn casting(&self, id: Id) -> bool {
         self.0.contains_key(&id)
+    }
+
+    /// Every mob with a spell under way.
+    pub(crate) fn casters(&self) -> std::collections::BTreeSet<Id> {
+        self.0.keys().copied().collect()
     }
 }
 

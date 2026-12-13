@@ -9,7 +9,7 @@ use super::super::{Mob, Taken};
 
 /// Steps `mob` away from someone at `from`: what it cost, or `None` if no
 /// step takes it further (cornered).
-pub(super) fn step_back(
+pub(in super::super) fn step_back(
     mob: &mut Mob,
     level: &Level,
     from: (i64, i64),

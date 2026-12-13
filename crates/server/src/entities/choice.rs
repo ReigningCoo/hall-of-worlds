@@ -6,6 +6,7 @@
 //! worked out from where everyone stood at the start of the tick, before any
 //! of them moves.
 
+mod cast;
 mod choose;
 mod fire;
 mod guard_up;
@@ -16,6 +17,8 @@ mod seen;
 mod ways;
 mod zigzag;
 
+pub(crate) use cast::CastMemory;
+pub(super) use cast::{CastTurn, cast_turn, kept_of, start_casts};
 pub(super) use choose::{after_harm, choose, hurt};
 pub(super) use fire::{fires_by_place, near_fire, with_fire};
 pub(super) use guard_up::defend_turn;

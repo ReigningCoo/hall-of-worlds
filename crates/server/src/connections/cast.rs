@@ -47,8 +47,9 @@ use crate::combat::{Act, Pending, ticks_for};
 use crate::storage::SiteId;
 
 pub(crate) use mobs::MobCasts;
+pub(crate) use mobs::start_mob_cast;
 #[cfg(test)]
-pub(super) use mobs::{NotCast, run_world_mob_casts, start_mob_cast};
+pub(super) use mobs::{NotCast, run_world_mob_casts};
 pub(super) use run::run_casts;
 #[cfg(test)]
 pub(super) use run::run_due;

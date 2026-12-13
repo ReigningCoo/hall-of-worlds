@@ -1,6 +1,6 @@
 # shared: grimoire
 
-Mobs' magic as data and rolls (mob combat abilities plan PR 3 of 12, owner's decisions 2026-12-12): the grimoire of named spells mobs may know, magic styles, and one mob's magic rolled from its id. Not casting itself (the server's, from the plan's PR 4) nor choosing when to cast (PR 5).
+Mobs' magic as data and rolls (mob combat abilities plan PR 3 of 12, owner's decisions 2026-12-12): the grimoire of named spells mobs may know, magic styles, and one mob's magic rolled from its id. Not casting itself (the server's, PR 4) nor choosing when to cast (the server's `entities/choice/cast/`, PR 5).
 
 ## Files
 
@@ -23,7 +23,7 @@ Mobs' magic as data and rolls (mob combat abilities plan PR 3 of 12, owner's dec
 
 ## Used by
 
-- The server: `grimoire.rs` loads the game's grimoire with its mods (`Populations::5`), and `connections/cast/mobs.rs`'s `start_mob_cast` casts a spell by its steps (PR 4); choosing when is PR 5.
+- The server: `grimoire.rs` loads the game's grimoire with its mods (`Populations::5`), and `connections/cast/mobs.rs`'s `start_mob_cast` casts a spell by its steps (PR 4); `entities/choice/cast/` chooses when, scoring each spell's roles by `MagicStyle::weight` (PR 5).
 
 ## Notes
 

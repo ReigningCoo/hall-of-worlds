@@ -10,6 +10,7 @@ use shared::sheet::Attributes;
 use shared::vitals::{Points, Vital};
 
 use super::archer::{MobShot, archer_turn, loose_shot};
+use super::choice::{CastTurn, cast_turn};
 use super::close_in::close_in;
 use super::harmed::{Harmer, MobHit, harm_mob};
 use super::timid::strikes_at;
@@ -103,13 +104,14 @@ impl Mob {
 /// begun at an enemy in reach. What it cost; `None` to go about its business.
 /// One not yet in reach of an enemy in the next cell closes in on them
 /// (`close_in`). An archer keeps its distance and shoots (`archer`), its
-/// shots leaving into `shots`. `taken` is where everyone stands, by cell.
+/// shots leaving into `shots`; a caster may cast instead (`cast_turn`).
+/// `taken` is where everyone stands, by cell.
 pub(super) fn mob_turn(
     mob: &mut Mob,
     (level, relief): (&Level, Option<&Relief>),
     spots: &[Spot],
     (tick, taken): (u64, &Taken),
-    (blows, shots): (&mut Vec<MobBlow>, &mut Vec<MobShot>),
+    (blows, shots, cast): (&mut Vec<MobBlow>, &mut Vec<MobShot>, &mut CastTurn),
 ) -> Option<u32> {
     let bodies = |mob: &Mob, target: Id| {
         let spot = spots.iter().find(|spot| spot.id == target)?;
@@ -152,6 +154,9 @@ pub(super) fn mob_turn(
             }
         });
         return Some(0);
+    }
+    if let Some(cost) = cast_turn(mob, (level, relief), spots, (tick, taken), cast) {
+        return Some(cost);
     }
     // One after an enemy, closing in to attack, a timid one caught near one, or
     // one breaking out of a corner.

@@ -17,6 +17,9 @@ pub(crate) enum Choice {
     Flee(Id),
     /// Go for the bag on the ground here, to take what it wants (`desire.rs`).
     Take(shared::spot::Spot),
+    /// Cast a spell it knows (its place among them, `MobMagic::spells`) at
+    /// someone, itself too: chosen in its turn (`cast`), never as what it does.
+    Cast { spell: u8, at: Id },
 }
 
 impl Choice {
@@ -43,6 +46,7 @@ impl Choice {
     pub(crate) fn who(self) -> Option<Id> {
         match self {
             Self::Attack(id) | Self::Approach(id) | Self::Guard(id) | Self::Flee(id) => Some(id),
+            Self::Cast { at, .. } => Some(at),
             Self::Take(_) => None,
         }
     }
@@ -55,12 +59,20 @@ impl Choice {
             Self::Guard(_) => "Guard",
             Self::Flee(_) => "Flee",
             Self::Take(_) => "Take",
+            Self::Cast { .. } => "Cast",
         }
     }
 
-    /// What a mob does for it from `tick`, someone last seen at `at`.
+    /// What a mob does for it from `tick`, someone last seen at `at`. A cast
+    /// is begun in its turn and changes nothing it does: it goes on as it was
+    /// told, its target last seen at `at`.
     pub(crate) fn doing(self, at: (i64, i64), tick: u64) -> Doing {
         match self {
+            Self::Cast { at: after, .. } => Doing::Going {
+                after,
+                last_seen: at,
+                gap: ATTACK_GAP,
+            },
             Self::Attack(after) => Doing::Going {
                 after,
                 last_seen: at,
@@ -98,4 +110,24 @@ pub(crate) struct Scores {
     pub options: Vec<Scored>,
     pub fear: i32,
     pub chosen: Option<Choice>,
+}
+
+impl Scores {
+    /// Takes `new`'s, keeping the casts last scored in its turns (`cast`).
+    pub(crate) fn replace(&mut self, new: Self) {
+        let casts = self.casts().copied().collect::<Vec<_>>();
+        *self = new;
+        self.options.extend(casts);
+    }
+
+    /// Takes `casts` in place of the casts scored before.
+    pub(crate) fn set_casts(&mut self, casts: impl IntoIterator<Item = Scored>) {
+        self.options
+            .retain(|option| !matches!(option.choice, Choice::Cast { .. }));
+        self.options.extend(casts);
+    }
+
+    fn casts(&self) -> impl Iterator<Item = &Scored> {
+        (self.options.iter()).filter(|option| matches!(option.choice, Choice::Cast { .. }))
+    }
 }

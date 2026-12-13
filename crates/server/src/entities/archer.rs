@@ -30,8 +30,9 @@ pub(super) use ammo::with_ammo;
 pub(super) use loose::loose_shot;
 pub(crate) use loose::{MobShot, take_mob_ammo};
 pub(super) use sidearm::with_sidearm;
+pub(super) use step_back::step_back;
 pub(super) use swap::make_swaps;
-pub(super) use turn::archer_turn;
+pub(super) use turn::{TOO_NEAR, archer_turn, keep_range};
 
 use shared::id::Id;
 use shared::item::{Inventory, Item};
