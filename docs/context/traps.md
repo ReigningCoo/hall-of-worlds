@@ -1,6 +1,6 @@
 # Traps plan
 
-The owner's decisions and the PR list (approved 2026-12-13). Built so far: PR 1, the data (`shared: trap`).
+The owner's decisions and the PR list (approved 2026-12-13). Built so far: PR 1, the data, and PR 2, the rules (`shared: trap`).
 
 ## Context
 
@@ -91,7 +91,7 @@ Puzzles come later. Denizens use the safeties to pass their own traps. Detect Tr
 ## PR split (11)
 
 1. **`shared::trap` data (built):** traps (each with its built-in trigger) and the separate triggers as items (`ItemKind::Trap`, `ItemKind::TrapTrigger`), links into sequences, safeties, a set trap's state, Give Item, context file.
-2. **Rules:** setting off (weight, Levitate, known and careful), sequences step by step, safeties (timed or for good, the sky's own), each trap's effects (held, breaking free and climbing out, spikes' harm with bleeding and slowing, poison, alarm noise, catching fire, falls), and the sums for setting, detecting and disarming.
+2. **Rules (built):** setting off (weight, Levitate, known and careful), sequences step by step, safeties (timed or for good, the sky's own), each trap's effects (held, breaking free and climbing out, spikes' harm with bleeding and slowing, poison, alarm noise, catching fire, falls), and the sums for setting, detecting and disarming.
 3. **Generators:** traps by kind of poi and its denizens (kobolds most), on doors and chests, sequences, safeties placed in reach (levers on walls, holes, keys going to mobs as `place_locks` does), from the seed. Kept by the server and never sent until known.
 4. **Server, traps in play:** traps on levels set off by moves, doors and chests; sequences firing in turn; safeties worked (lever, key, heat from Fire, something pushed in, the sky by itself); effects; resetting.
 5. **Server, knowledge:** per character, shared with the group (secret doors too), checked again within 2 cells; Search's "trap here".

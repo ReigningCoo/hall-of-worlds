@@ -19,6 +19,7 @@ Searching (`ability::Ability::Search`, a toggle every creature knows; hidden poi
 
 ## Used by
 
+- `trap` (`find_per_mille`, `finds_trap`: traps found by the same chances and roll).
 - server: `connections/messages/searching.rs` (`Client::keep_search`, once a second: doors through `sites::unfound_secret_doors` and `learn_secret_doors`, the world map through `sites::found_on_map`), `world_map::stepped` (the reach after a step).
 
 ## Notes

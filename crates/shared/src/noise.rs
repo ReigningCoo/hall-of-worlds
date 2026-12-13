@@ -38,6 +38,8 @@ pub enum Source {
     Shot,
     /// A shot or throw striking something: a wall, armour, flesh, the floor.
     Impact,
+    /// An alarm trap's bell (traps plan PR 2).
+    Trap,
 }
 
 impl Source {
@@ -53,6 +55,7 @@ impl Source {
             Self::Call => 12,
             Self::Shot => 4,
             Self::Impact => 6,
+            Self::Trap => 16,
         }
     }
 }

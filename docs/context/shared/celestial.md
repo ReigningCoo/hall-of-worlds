@@ -23,7 +23,7 @@ A world's suns and moons, and where they are at any time, from the public terrai
 
 ## Used by
 
-- `shared::world` (the tide); `server` (`ServerWorld`, for the water level); client `common` (`CurrentWorld::celestial`, `SkyNow`), `world_map` (`lights`, baked slope shading, water level), `planet_view` (the globe's sky).
+- `shared::world` (the tide); `shared::trap` (sky safeties, `Sky::holds`); `server` (`ServerWorld`, for the water level); client `common` (`CurrentWorld::celestial`, `SkyNow`), `world_map` (`lights`, baked slope shading, water level), `planet_view` (the globe's sky).
 
 ## Notes
 
