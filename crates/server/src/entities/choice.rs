@@ -22,7 +22,7 @@ pub(crate) use cast::CastMemory;
 pub(super) use cast::{CastTurn, cast_turn, heal_reserve, kept_of, start_casts};
 pub(super) use choose::{after_harm, choose, hurt};
 pub(crate) use drink::DrinkMemory;
-pub(super) use drink::{drink_turn, make_drinks, potions_of};
+pub(super) use drink::{drink_turn, enemy_of, heals_now, make_drinks, needs_potion, potions_of};
 pub(super) use fire::{fires_by_place, near_fire, with_fire};
 pub(super) use guard_up::defend_turn;
 pub(crate) use option::{Choice, Scored, Scores};

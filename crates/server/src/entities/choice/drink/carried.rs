@@ -7,11 +7,12 @@ use shared::id::Id;
 use shared::item::{Inventory, Quality};
 use shared::potion::Contents;
 
-/// One stack of potions carried: its id, what each bottle holds, its
-/// quality and condition.
+/// One stack of potions carried: its id, how many bottles, what each holds,
+/// its quality and condition.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct MobPotion {
     pub stack: Id,
+    pub count: u32,
     pub contents: Contents,
     pub quality: Quality,
     pub condition: Condition,
@@ -37,6 +38,7 @@ pub(crate) fn potions_of(carrying: &Inventory) -> Vec<MobPotion> {
             let top = stack.top();
             Some(MobPotion {
                 stack: stack.id,
+                count: stack.count(),
                 contents: top.bottle()?.contents().clone(),
                 quality: top.quality.unwrap_or(Quality::Common),
                 condition: top.condition,

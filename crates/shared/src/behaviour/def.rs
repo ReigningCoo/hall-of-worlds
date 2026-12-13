@@ -82,12 +82,18 @@ pub enum Fences {
     Never,
 }
 
-/// Things on the ground it goes for.
+/// Things on the ground it goes for. Food and coins by their kind; the rest
+/// only when worth it to it (mob combat abilities plan PR 7): a better
+/// weapon, shield or piece of armour than its own, a potion to keep, more
+/// ammunition for what it shoots.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Desire {
     Food,
     Coins,
     Weapons,
+    Armour,
+    Potions,
+    Ammo,
 }
 
 /// How one race behaves. Every field but `kind`, `temper` and `drives` may be

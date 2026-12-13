@@ -117,7 +117,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
                 level,
                 &creatures,
                 (&others, fires_here, lying_here),
-                &behaviours,
+                (&behaviours, &grimoire),
                 tick,
             );
             if !scores.options.is_empty() {
@@ -255,7 +255,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             client.practise_unheard(tick);
         }
     }
-    super::desire::take_up(world, reached, &behaviours);
+    super::desire::take_up(world, reached, (&behaviours, &grimoire), tick);
     // Archers' swaps between what they shoot with and their sidearm.
     super::archer::make_swaps(world, tick);
     // Mobs' empty bottles back in their gear.

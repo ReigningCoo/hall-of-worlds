@@ -49,7 +49,7 @@ pub(in crate::entities) fn drink_turn(
 }
 
 /// Whom it fights or flees, if it is in a fight.
-fn enemy_of(doing: &Doing) -> Option<Id> {
+pub(in crate::entities) fn enemy_of(doing: &Doing) -> Option<Id> {
     match *doing {
         Doing::Going { after, gap, .. } | Doing::Following { after, gap, .. }
             if gap == ATTACK_GAP =>
@@ -88,7 +88,7 @@ fn wants(mob: &Mob, cast: &CastTurn, pressed: bool, tick: u64) -> Vec<(usize, Sc
 }
 
 /// Which potion it drinks for `stat`: the strongest whose cooldown is over.
-fn pick(mob: &Mob, stat: Stat, tick: u64) -> Option<usize> {
+pub(super) fn pick(mob: &Mob, stat: Stat, tick: u64) -> Option<usize> {
     let memory = &mob.fight.drink;
     (memory.potions.iter().enumerate())
         .filter(|(_, potion)| (memory.cooldowns).ready(Combination::of(&potion.contents), tick))

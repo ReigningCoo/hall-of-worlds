@@ -97,8 +97,8 @@ fn a_mob_goes_for_what_it_wants_takes_it_and_goes_home() {
 
 #[test]
 fn a_bag_left_empty_goes() {
-    let dagger = Item::new(Id::for_test(9), ItemKind::Dagger);
-    let (mut test, at) = kobold_and_bag(vec![dagger]);
+    let coins = Item::new(Id::for_test(9), ItemKind::SilverCoin);
+    let (mut test, at) = kobold_and_bag(vec![coins]);
     run(&mut test, 200);
     let (site, index) = place(&test);
     let level = &test.world.site(site).levels[&index];

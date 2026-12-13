@@ -1,16 +1,34 @@
-//! Basic desire (mob behaviour plan PR 9): a mob goes for things it wants
-//! lying on the ground (`BehaviourDef::desires`: food, coins, weapons) and
-//! takes them into what it carries, one thing a time. Going for a bag is one
-//! more choice for its scorer (`choice::Choice::Take`), scored by its desire
-//! drive less the cells to walk, so seeing an enemy or a friend usually wins.
+//! Desire (mob behaviour plan PR 9) and looting (mob combat abilities plan
+//! PR 7): a mob goes for things it wants lying on the ground, a body's
+//! things among them (`corpses`: they lie as a bag at its place), one thing
+//! a time (`take_up`). Food and coins by their kind (`BehaviourDef::desires`),
+//! carried; weapons, armour, potions and ammunition only when worth it to
+//! it against what it has (`worth`, `Have`), taken into its gear to use
+//! (`into_gear`). Going for a bag is one more choice for its scorer
+//! (`choice::Choice::Take`), scored by its desire drive less the cells to
+//! walk, so seeing an enemy or a friend usually wins; in a fight only a
+//! potion to drink now (`urgent`).
+
+mod armour;
+mod have;
+mod into_gear;
+mod take_up;
+mod urgent;
+mod weapon;
+mod worth;
 
 use std::collections::BTreeMap;
 
-use shared::behaviour::{BehaviourDef, Behaviours, Desire};
+use shared::behaviour::{BehaviourDef, Desire};
 use shared::dungeon::Level;
+use shared::grimoire::Grimoire;
 use shared::ground::in_reach;
 use shared::item::Item;
 use shared::spot::Spot;
+
+pub(in crate::entities) use have::Have;
+pub(in crate::entities) use take_up::take_up;
+pub(in crate::entities) use urgent::urgent_option;
 
 use super::choice::{Choice, Scored};
 use super::curious::{FURTHEST_FROM_HOME, WALK_WITHIN, sees_cell};
@@ -24,12 +42,14 @@ pub(super) const PASS_OVER: u64 = 1200;
 /// How far from any mob of its level a bag is worth telling them of, in cells.
 const NOTICED_WITHIN: i64 = 48;
 
-/// A bag on the ground and which desires it holds something for (bits by
-/// `Desire::ALL`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A bag on the ground, which desires it holds something of a kind for
+/// (bits by `Desire::ALL`), and what in it might go into a mob's gear, to be
+/// judged by each mob (`worth`).
+#[derive(Clone, Debug, PartialEq)]
 pub(super) struct Lying {
     pub at: Spot,
     pub holds: u8,
+    pub items: Vec<Item>,
 }
 
 /// The bags near mobs on each level in use.
@@ -51,6 +71,14 @@ pub(super) fn holds(items: &[Item]) -> u8 {
         }
     }
     found
+}
+
+/// What among `items` is of a kind that could go into a mob's gear.
+fn for_gear(items: &[Item]) -> Vec<Item> {
+    let gear = |item: &&Item| {
+        (Desire::ALL.iter()).any(|desire| desire.for_gear() && desire.wants(item.kind))
+    };
+    items.iter().filter(gear).cloned().collect()
 }
 
 /// The ground level a place's mobs stand on: the wilderness's areas all share
@@ -80,6 +108,7 @@ pub(super) fn lying_by_place(world: &mut ServerWorld) -> LyingBy {
             .map(|(&at, items)| Lying {
                 at,
                 holds: holds(items),
+                items: for_gear(items),
             })
             .filter(|bag| bag.holds != 0);
         let near: Vec<Lying> = near.collect();
@@ -111,14 +140,15 @@ fn free_to_take(mob: &Mob) -> bool {
         )
 }
 
-/// Going for the nearest bag it can see holding something it wants, not too
-/// far from home, nor by an open fire if it fears fire, nor one it lately
-/// couldn't get to; `None` if there is none or it isn't free to.
+/// Going for the nearest bag it can see holding something it wants (food
+/// or coins, or gear worth it to it), not too far from home, nor by an open
+/// fire if it fears fire, nor one it lately couldn't get to or found
+/// nothing in; `None` if there is none or it isn't free to.
 pub(super) fn take_option(
     mob: &Mob,
     level: &Level,
     (lying, fires): (&[Lying], &[(i64, i64)]),
-    def: &BehaviourDef,
+    (def, grimoire): (&BehaviourDef, &Grimoire),
     tick: u64,
 ) -> Option<Scored> {
     let wants = bits(&def.desires);
@@ -128,12 +158,25 @@ pub(super) fn take_option(
     let passed =
         |at: Spot| matches!(mob.passed_over, Some((bag, until)) if bag == at && tick < until);
     let fire = |at: Spot| def.fears_fire && super::choice::near_fire(fires, at.cell());
-    let bag = (lying.iter())
+    let mut near: Vec<&Lying> = (lying.iter())
         .filter(|bag| bag.holds & wants != 0)
         .filter(|bag| cells_apart(mob.home, bag.at.cell()) <= FURTHEST_FROM_HOME)
         .filter(|bag| !passed(bag.at) && !fire(bag.at))
         .filter(|bag| sees_cell(mob, level, bag.at.cell()))
-        .min_by_key(|bag| (mob.spot.distance_squared(bag.at), bag.at))?;
+        .collect();
+    near.sort_by_key(|bag| (mob.spot.distance_squared(bag.at), bag.at));
+    let plain: Vec<Desire> = (def.desires.iter().copied())
+        .filter(|desire| !desire.for_gear())
+        .collect();
+    let gear: Vec<Desire> = (def.desires.iter().copied())
+        .filter(|desire| desire.for_gear())
+        .collect();
+    let have = Have::of(mob, grimoire);
+    let worth = |bag: &&&Lying| {
+        bag.holds & bits(&plain) != 0
+            || (bag.items.iter()).any(|item| worth::wanted_for(&have, &gear, item).is_some())
+    };
+    let bag = near.iter().find(worth)?;
     let score = take_score(def.drives.desire, cells_apart(mob.position, bag.at.cell()));
     (score > 0).then_some(Scored {
         choice: Choice::Take(bag.at),
@@ -196,43 +239,7 @@ pub(super) fn reached(mob: &mut Mob, place: (SiteId, u32), tick: u64, all: &mut 
     }
 }
 
-/// Each mob that `reached` its bag takes the first thing in it it wants,
-/// whole (a stack too), into what it carries: kept with it, and dropped
-/// where it dies. A bag left empty goes.
-pub(super) fn take_up(world: &mut ServerWorld, reached: Vec<Reached>, behaviours: &Behaviours) {
-    for Reached { place, mob, at } in reached {
-        let Some(found) = (world.populations.0.get(&place))
-            .and_then(|population| population.mobs.iter().find(|one| one.id == mob))
-        else {
-            continue;
-        };
-        let desires = behaviours.of(found.kind).desires.clone();
-        let keep = (found.kept_with(place.0), found.home_level, found.home);
-        let memory = found.memory.clone();
-        let level = world
-            .site_mut(place.0)
-            .levels
-            .entry(ground_index(place))
-            .or_default();
-        let Some(pile) = level.ground.get_mut(&at) else {
-            continue;
-        };
-        let Some(index) = pile
-            .iter()
-            .position(|item| Desire::any_wants(&desires, item.kind))
-        else {
-            continue;
-        };
-        let item = pile.remove(index);
-        if pile.is_empty() {
-            level.ground.remove(&at);
-        }
-        let (site, home_level, home) = keep;
-        let record = super::gear::record_of(world, site, (mob, home_level, home));
-        record.memory = memory;
-        record.carried.push(item);
-    }
-}
-
+#[cfg(test)]
+mod loot_tests;
 #[cfg(test)]
 mod tests;
