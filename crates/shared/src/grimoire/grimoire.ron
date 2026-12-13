@@ -1,0 +1,208 @@
+// The grimoire: spells mobs may know (mob combat abilities plan PR 3), each
+// a player's design (`shared::spell`'s `Spell`) with what it is for. First
+// guesses, for the owner to change. A server's mods (a list like this) replace
+// a spell of the same key or add new ones.
+//
+// Roles: HealSelf, HealFriend, Harm, Ward, Bless, Dispel, Weaken, Escape.
+// A step of Effects with no Where before it acts on the caster. Void reverses
+// the effects after it in its step (Fire reversed is cold, Heal reversed harm,
+// Earth reversed Stoneskin, Haste reversed Slow, Blessing reversed Weakness,
+// Calm reversed Fear); Void alone takes spells off (a dispel).
+[
+    // Healing.
+    (
+        key: "mend",
+        roles: [HealSelf],
+        spell: (steps: [Effects((effects: [(Heal, 1)]))]),
+    ),
+    (
+        key: "greater_mend",
+        roles: [HealSelf],
+        spell: (steps: [Effects((effects: [(Heal, 2)]))]),
+    ),
+    (
+        key: "healing_missile",
+        roles: [HealFriend],
+        spell: (steps: [
+            Where((place: Missile, count: 1, filters: (caster: false, friend: true, enemy: false))),
+            Effects((effects: [(Heal, 1)])),
+        ]),
+    ),
+    (
+        key: "healing_point",
+        roles: [HealFriend],
+        spell: (steps: [
+            Where((place: Point, count: 1, filters: (caster: false, friend: true, enemy: false))),
+            Effects((effects: [(Heal, 2)])),
+        ]),
+    ),
+    (
+        key: "mend_band",
+        roles: [HealSelf, HealFriend],
+        spell: (steps: [
+            Where((place: Point, count: 2, filters: (caster: true, friend: false, enemy: false))),
+            Effects((effects: [(Heal, 1)])),
+        ]),
+    ),
+    // Harm.
+    (
+        key: "fire_bolt",
+        roles: [Harm],
+        spell: (steps: [
+            Where((place: Missile, count: 1, filters: (caster: false, friend: false, enemy: true))),
+            Effects((effects: [(Fire, 1)])),
+        ]),
+    ),
+    (
+        key: "frost_bolt",
+        roles: [Harm],
+        spell: (steps: [
+            Where((place: Missile, count: 1, filters: (caster: false, friend: false, enemy: true))),
+            Effects((effects: [(Void, 1), (Fire, 1)])),
+        ]),
+    ),
+    (
+        key: "chilling_touch",
+        roles: [Harm, Weaken],
+        spell: (steps: [
+            Where((place: Touch, count: 1, filters: (caster: false, friend: false, enemy: true))),
+            Effects((effects: [(Void, 1), (Water, 1)])),
+        ]),
+    ),
+    (
+        key: "harming_touch",
+        roles: [Harm],
+        spell: (steps: [
+            Where((place: Touch, count: 1, filters: (caster: false, friend: false, enemy: true))),
+            Effects((effects: [(Void, 1), (Heal, 2)])),
+        ]),
+    ),
+    (
+        key: "poison_dart",
+        roles: [Harm],
+        spell: (steps: [
+            Where((place: Missile, count: 1, filters: (caster: false, friend: false, enemy: true))),
+            Effects((effects: [(Poison, 1)])),
+        ]),
+    ),
+    (
+        key: "ring_of_fire",
+        roles: [Harm, Escape],
+        spell: (steps: [
+            Where((place: Surround, count: 1, filters: (caster: false, friend: false, enemy: true))),
+            Effects((effects: [(Fire, 1)])),
+        ]),
+    ),
+    (
+        key: "scalding_beam",
+        roles: [Harm],
+        spell: (steps: [
+            Where((place: Beam, count: 1, filters: (caster: false, friend: false, enemy: true))),
+            Effects((effects: [(Fire, 1), (Water, 1)])),
+        ]),
+    ),
+    // Warding.
+    (
+        key: "stoneskin",
+        roles: [Ward],
+        spell: (steps: [Effects((effects: [(Void, 1), (Earth, 1)]))]),
+    ),
+    (
+        key: "ward",
+        roles: [Ward],
+        spell: (steps: [Effects((effects: [(Warding, 1)]))]),
+    ),
+    (
+        key: "veil",
+        roles: [Ward, Escape],
+        spell: (steps: [Effects((effects: [(Illusion, 1)]))]),
+    ),
+    (
+        key: "ward_friend",
+        roles: [Ward],
+        spell: (steps: [
+            Where((place: Point, count: 1, filters: (caster: false, friend: true, enemy: false))),
+            Effects((effects: [(Warding, 1)])),
+        ]),
+    ),
+    // Blessing.
+    (
+        key: "bless",
+        roles: [Bless],
+        spell: (steps: [Effects((effects: [(Blessing, 1)]))]),
+    ),
+    (
+        key: "bless_band",
+        roles: [Bless],
+        spell: (steps: [
+            Where((place: Point, count: 2, filters: (caster: true, friend: false, enemy: false))),
+            Effects((effects: [(Blessing, 1)])),
+        ]),
+    ),
+    (
+        key: "haste",
+        roles: [Bless, Escape],
+        spell: (steps: [Effects((effects: [(Haste, 1)]))]),
+    ),
+    // Dispelling.
+    (
+        key: "dispel",
+        roles: [Dispel],
+        spell: (steps: [Effects((effects: [(Void, 1)]))]),
+    ),
+    (
+        key: "dispel_friend",
+        roles: [Dispel],
+        spell: (steps: [
+            Where((place: Point, count: 1, filters: (caster: false, friend: true, enemy: false))),
+            Effects((effects: [(Void, 2)])),
+        ]),
+    ),
+    // Weakening.
+    (
+        key: "curse",
+        roles: [Weaken],
+        spell: (steps: [
+            Where((place: Point, count: 1, filters: (caster: false, friend: false, enemy: true))),
+            Effects((effects: [(Curse, 1)])),
+        ]),
+    ),
+    (
+        key: "slowing_missile",
+        roles: [Weaken],
+        spell: (steps: [
+            Where((place: Missile, count: 1, filters: (caster: false, friend: false, enemy: true))),
+            Effects((effects: [(Void, 1), (Haste, 1)])),
+        ]),
+    ),
+    (
+        key: "weakness",
+        roles: [Weaken],
+        spell: (steps: [
+            Where((place: Point, count: 1, filters: (caster: false, friend: false, enemy: true))),
+            Effects((effects: [(Void, 1), (Blessing, 1)])),
+        ]),
+    ),
+    (
+        key: "binding_missile",
+        roles: [Weaken, Escape],
+        spell: (steps: [
+            Where((place: Missile, count: 1, filters: (caster: false, friend: false, enemy: true))),
+            Effects((effects: [(Earth, 1)])),
+        ]),
+    ),
+    // Escaping.
+    (
+        key: "frightening_ring",
+        roles: [Escape, Weaken],
+        spell: (steps: [
+            Where((place: Surround, count: 1, filters: (caster: false, friend: false, enemy: true))),
+            Effects((effects: [(Void, 1), (Calm, 1)])),
+        ]),
+    ),
+    (
+        key: "blink",
+        roles: [Escape],
+        spell: (steps: [Effects((effects: [(Teleport, 1)]))]),
+    ),
+]

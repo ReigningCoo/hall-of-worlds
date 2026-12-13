@@ -1,0 +1,33 @@
+# shared: grimoire
+
+Mobs' magic as data and rolls (mob combat abilities plan PR 3 of 12, owner's decisions 2026-12-12): the grimoire of named spells mobs may know, magic styles, and one mob's magic rolled from its id. Not casting itself (the server's, from the plan's PR 4) nor choosing when to cast (PR 5).
+
+## Files
+
+- `crates/shared/src/grimoire.rs`: module list and re-exports. Tests in `grimoire/tests.rs`.
+- `grimoire/grimoire.ron`: the built-in spells (27, first guesses), each a player's `spell::Spell` with a key and roles; read by `include_str!`.
+- `grimoire/role.rs`: `Role` (HealSelf, HealFriend, Harm, Ward, Bless, Dispel, Weaken, Escape; `ALL`).
+- `grimoire/def.rs`: `GrimoireSpell { key, roles, spell }`, `check` (key lower case, digits and `_`; roles, none repeated; `spell::check` with every skill at 100%), `has`, `skills_used` (every effect's and where's skill node).
+- `grimoire/table.rs`: `Grimoire`: `built_in`, `built_in_ref`, `read(ron_text)` (each checked, a key twice refused), `merge` (replacing by key, adding new keys), `get`, `iter`, `with_role`, `len`.
+- `grimoire/style.rs`: `MagicStyle` (Generalist, Healer, Striker, Warder, Hexer), `ROLLED` weights, `weight(role)` 0 to 10, `likes(roles)` (the best of a spell's roles).
+- `grimoire/chance.rs`: `CASTER_KINDS` (kobold, goblin, orc, giant, lizardfolk; owner, 2026-12-12), `caster_permille(kind)`: 5‰ a point the Mind row (median plus kind bonus) averages over 70, at most 400‰; 0 for other kinds.
+- `grimoire/mob_magic.rs`: `MobMagic { style, magic_percent, spells, skills }`, `MobMagic::of(kind, id, grimoire)`, `spell(key)`; `LEAST_MAGIC_PERCENT` 5, `MOST_MAGIC_PERCENT` 30.
+
+## Public API
+
+- Everything above. `MobMagic::of` rolls from `Id::seed()` derived "mob magic", in order: casts or not (`caster_permille`), style (`ROLLED`), Magic % (5 to 30, so every where can unlock: Point from about 21%), then the `magic` node at that %, its four branches at half; up to 2 spells plus one a 10%, at most 5, picked without repeats by `likes` among the spells `spell::check` allows for those skills; then every skill a known spell uses at half its Magic % to 10 over. `None` when it doesn't cast or could cast nothing liked.
+
+## Depends on
+
+- `spell` (`Spell`, `Step`, `check`), `skill` (`Skills`, `SkillId`, `set_percent`), `creature` (`CreatureKind::def`), `sheet` (`Row`), `id` (`Id::seed`), `rng`, `ron`, `serde`.
+
+## Used by
+
+- Nothing yet: the server's mob casting (plan PR 4) and choosing (PR 5).
+
+## Notes
+
+- Nothing is saved and nothing is sent to clients: a mob's magic is worked out again from its id, so changing the grimoire, a style's weights or the rolls changes existing mobs' magic.
+- A server's mods by key (as `behaviour`'s by race) need its loader, added with the server's side (PR 4); `read` and `merge` are ready for it.
+- `Point` with Self ×2 reads "you and two friends" (`spell`'s rule), so `mend_band` and `bless_band` heal or bless the caster and up to two friends.
+- Spells, roles, weights and chances are first guesses for the owner to tune; a test checks every role has at least 2 spells, every style can cast at least 2 at the least Magic %, every spell is known by some mob, and every known spell passes `spell::check` for its mob's skills.
