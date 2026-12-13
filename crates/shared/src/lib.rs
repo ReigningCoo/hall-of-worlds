@@ -64,6 +64,7 @@ pub mod furniture;
 pub mod gender;
 pub mod glass;
 pub mod glassblowing;
+pub mod grimoire;
 pub mod ground;
 pub mod group;
 pub mod hall;
