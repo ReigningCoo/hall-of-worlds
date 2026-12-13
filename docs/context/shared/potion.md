@@ -6,7 +6,7 @@ Bottles (owner, 2026-11-17): one item kind, `ItemKind::Bottle`, empty or holding
 
 - `crates/shared/src/potion.rs`: the module list and re-exports. Tests in `potion/tests.rs`, `potion/liquid_tests.rs` and `potion/key_tests.rs`.
 - `potion/key.rs`: `PotionKey`.
-- `potion/carried.rs`: `Item::is_potion`, `Item::potion_key`, `Inventory::count_of_potion`, `Inventory::potion_to_use`.
+- `potion/carried.rs`: `Item::is_potion`, `Item::potion_key`, `Inventory::count_of_potion`, `Inventory::potion_to_use`, `Inventory::potion_stacks` (every potion stack carried, for mobs drinking).
 - `potion/contents.rs`: `Contents`, `Dose`.
 - `potion/liquid.rs`: `Liquid`, `LiquidKind`, `Water`, `Oil`.
 - `potion/form.rs`: `BottleForm` (and how it is read from saves and messages), `EMPTY_GRAMS`, `POTION_GRAMS`, `Item::bottle`.

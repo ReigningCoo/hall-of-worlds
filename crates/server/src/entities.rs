@@ -106,7 +106,7 @@ pub(crate) use archer::{MobShot, take_mob_ammo};
 pub(crate) use bleed::is_bleeding;
 pub(crate) use bleed::{bleed_mob, bleed_mobs};
 pub(crate) use chill::chill_mob;
-pub(crate) use choice::{CastMemory, Scores, Ways};
+pub(crate) use choice::{CastMemory, DrinkMemory, Scores, Ways};
 use crossing::cross;
 pub(crate) use dev_gift::{give_to_mob, mob_in_sight};
 pub(crate) use dev_mob::dev_mobs;

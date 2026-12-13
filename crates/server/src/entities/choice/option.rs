@@ -20,6 +20,9 @@ pub(crate) enum Choice {
     /// Cast a spell it knows (its place among them, `MobMagic::spells`) at
     /// someone, itself too: chosen in its turn (`cast`), never as what it does.
     Cast { spell: u8, at: Id },
+    /// Drink a potion from a stack it carries (`drink`): chosen in its turn,
+    /// never as what it does.
+    Drink(Id),
 }
 
 impl Choice {
@@ -47,7 +50,7 @@ impl Choice {
         match self {
             Self::Attack(id) | Self::Approach(id) | Self::Guard(id) | Self::Flee(id) => Some(id),
             Self::Cast { at, .. } => Some(at),
-            Self::Take(_) => None,
+            Self::Take(_) | Self::Drink(_) => None,
         }
     }
 
@@ -60,14 +63,16 @@ impl Choice {
             Self::Flee(_) => "Flee",
             Self::Take(_) => "Take",
             Self::Cast { .. } => "Cast",
+            Self::Drink(_) => "Drink",
         }
     }
 
     /// What a mob does for it from `tick`, someone last seen at `at`. A cast
     /// is begun in its turn and changes nothing it does: it goes on as it was
-    /// told, its target last seen at `at`.
+    /// told, its target last seen at `at`. A drink is never chosen this way.
     pub(crate) fn doing(self, at: (i64, i64), tick: u64) -> Doing {
         match self {
+            Self::Drink(_) => Doing::Idle,
             Self::Cast { at: after, .. } => Doing::Going {
                 after,
                 last_seen: at,
@@ -113,11 +118,12 @@ pub(crate) struct Scores {
 }
 
 impl Scores {
-    /// Takes `new`'s, keeping the casts last scored in its turns (`cast`).
+    /// Takes `new`'s, keeping the casts and drinks last scored in its turns
+    /// (`cast`, `drink`).
     pub(crate) fn replace(&mut self, new: Self) {
-        let casts = self.casts().copied().collect::<Vec<_>>();
+        let in_turn = self.in_turn().copied().collect::<Vec<_>>();
         *self = new;
-        self.options.extend(casts);
+        self.options.extend(in_turn);
     }
 
     /// Takes `casts` in place of the casts scored before.
@@ -127,7 +133,14 @@ impl Scores {
         self.options.extend(casts);
     }
 
-    fn casts(&self) -> impl Iterator<Item = &Scored> {
-        (self.options.iter()).filter(|option| matches!(option.choice, Choice::Cast { .. }))
+    /// Takes `drinks` in place of the drinks scored before.
+    pub(crate) fn set_drinks(&mut self, drinks: impl IntoIterator<Item = Scored>) {
+        (self.options).retain(|option| !matches!(option.choice, Choice::Drink(_)));
+        self.options.extend(drinks);
+    }
+
+    fn in_turn(&self) -> impl Iterator<Item = &Scored> {
+        (self.options.iter())
+            .filter(|option| matches!(option.choice, Choice::Cast { .. } | Choice::Drink(_)))
     }
 }

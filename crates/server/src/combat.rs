@@ -109,7 +109,7 @@ pub(crate) struct Pending {
 /// natural zone leaves its Defence lowered, and whose hidden parts it has met
 /// in the fights it is in; and, for a player, a bleeding wound and who gave
 /// it (`connections/combat/bleed.rs`; a mob keeps its own with its spells).
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct Fight {
     pub pending: Option<Pending>,
     pub attacks: u64,
@@ -118,6 +118,8 @@ pub(crate) struct Fight {
     pub bleed: Option<(shared::combat::Bleed, Id)>,
     /// A caster mob's own casting lately (`entities::choice`'s cast).
     pub cast: crate::entities::CastMemory,
+    /// A mob's potions and its drinking lately (`entities::choice`'s drink).
+    pub drink: crate::entities::DrinkMemory,
 }
 
 impl Fight {

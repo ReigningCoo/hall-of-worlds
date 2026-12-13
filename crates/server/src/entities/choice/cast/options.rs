@@ -50,19 +50,33 @@ pub(in crate::entities) struct CastOption {
     pub at: Id,
 }
 
+/// What each spell `magic` knows costs, in its order.
+fn costs_of(magic: &MobMagic) -> Vec<Points> {
+    (magic.spells.iter())
+        .map(|known| spell_cost(&known.spell, Some(&magic.skills)))
+        .collect()
+}
+
+fn spells_with<'a>(
+    magic: &'a MobMagic,
+    costs: &'a [Points],
+) -> impl Iterator<Item = (&'a [Role], Points)> {
+    (magic.spells.iter().zip(costs)).map(|(known, &cost)| (&known.roles[..], cost))
+}
+
+/// The Mana `magic`'s caster keeps back for an emergency heal (`reserve`),
+/// and whether it has a spell healing itself at all.
+pub(in crate::entities) fn heal_reserve(magic: &MobMagic) -> (Points, bool) {
+    let costs = costs_of(magic);
+    let heals = spells_with(magic, &costs).any(|(roles, _)| roles.contains(&Role::HealSelf));
+    (reserve(spells_with(magic, &costs)), heals)
+}
+
 /// Every cast `magic` allows in `view`, scoring at least `CAST_AT_LEAST`
 /// and affordable, the best first.
 pub(in crate::entities) fn cast_options(magic: &MobMagic, view: &View) -> Vec<CastOption> {
-    let costs: Vec<Points> = (magic.spells.iter())
-        .map(|known| spell_cost(&known.spell, Some(&magic.skills)))
-        .collect();
-    let kept = reserve(
-        magic
-            .spells
-            .iter()
-            .zip(&costs)
-            .map(|(k, &c)| (&k.roles[..], c)),
-    );
+    let costs = costs_of(magic);
+    let kept = reserve(spells_with(magic, &costs));
     let mut options = Vec::new();
     for (index, (known, &cost)) in magic.spells.iter().zip(&costs).enumerate() {
         for &role in &known.roles {

@@ -62,7 +62,10 @@ impl Mob {
             bonuses: geared.bonuses,
             vitals: Default::default(),
             wielded: geared.wielded,
-            fight: Default::default(),
+            fight: crate::combat::Fight {
+                drink: super::DrinkMemory::carrying(carrying),
+                ..Default::default()
+            },
             harmed_by: Default::default(),
             pacing: Default::default(),
             still: false,

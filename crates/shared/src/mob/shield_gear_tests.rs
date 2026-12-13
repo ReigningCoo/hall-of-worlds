@@ -27,14 +27,16 @@ fn goblins_and_orcs_sometimes_carry_a_shield_and_others_none() {
 }
 
 #[test]
-fn a_shield_comes_last_in_a_mobs_gear() {
+fn a_shield_comes_last_in_a_mobs_gear_but_its_potions() {
     for seed in 0..100 {
         let roll = |what: i64| Seed::new(seed).at(&[PURPOSE, what]);
         let gear = super::super::gear::roll_gear(&roll, CreatureKind::Orc);
         let shields = gear.iter().filter(|(kind, _)| *kind == ItemKind::Shield);
         assert!(shields.count() <= 1);
+        let potions = gear.iter().filter(|(kind, _)| *kind == ItemKind::Bottle);
+        let last = gear.len() - 1 - potions.count();
         if let Some(at) = gear.iter().position(|(kind, _)| *kind == ItemKind::Shield) {
-            assert_eq!(at, gear.len() - 1);
+            assert_eq!(at, last);
         }
     }
 }

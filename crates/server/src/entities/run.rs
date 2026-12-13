@@ -258,6 +258,8 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     super::desire::take_up(world, reached, &behaviours);
     // Archers' swaps between what they shoot with and their sidearm.
     super::archer::make_swaps(world, tick);
+    // Mobs' empty bottles back in their gear.
+    super::choice::make_drinks(world, tick);
     // Everyone who sees them sees mobs begin their blows (`acted`).
     let begun = on_mobs.iter().map(|(_, blow)| blow).chain(&blows);
     world.acted.extend(begun.filter_map(super::Acted::of_mob));

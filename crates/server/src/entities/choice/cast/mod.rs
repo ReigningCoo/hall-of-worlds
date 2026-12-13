@@ -20,6 +20,7 @@ mod turn;
 pub(in crate::entities) use ask::start_casts;
 pub(in crate::entities) use kept::kept_of;
 pub(crate) use memory::CastMemory;
+pub(in crate::entities) use options::heal_reserve;
 pub(in crate::entities) use turn::{CastTurn, cast_turn};
 
 #[cfg(test)]

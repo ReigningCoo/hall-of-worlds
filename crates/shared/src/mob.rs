@@ -22,6 +22,7 @@ mod herd;
 mod kept;
 mod looks;
 mod memory;
+mod potion_gear;
 mod purse;
 mod ranged_gear;
 mod scent;
@@ -41,6 +42,7 @@ use looks::looks;
 pub use memory::{
     Event, FIRST_HARM_OPINION, GIFT_OPINION, Memory, Regard, TRESPASS_FORGOTTEN_AFTER,
 };
+pub use potion_gear::give_mob_potion;
 use purse::roll_coins;
 pub use ranged_gear::mob_ammo;
 pub use scent::{BASE_SCENT, MOST_SCENT, SCENT_KEPT_FOR, can_smell, scent_strength, smells_for};

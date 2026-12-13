@@ -87,6 +87,7 @@ fn scores(mob: &Mob, character: Option<&CharacterId>) -> Vec<String> {
             let about = match option.choice {
                 Choice::Take(at) => format!("bag at {:?}", at.cell()),
                 Choice::Cast { spell, at } => format!("spell {spell} at {}", who(at)),
+                Choice::Drink(stack) => format!("potion {stack:?}"),
                 _ => option.choice.who().map(who).unwrap_or_default(),
             };
             format!("{} {about} {}{chosen}", option.choice.name(), option.score)
