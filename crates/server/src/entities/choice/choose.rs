@@ -3,10 +3,11 @@
 
 use shared::behaviour::{BehaviourDef, Behaviours};
 use shared::dungeon::Level;
+use shared::grimoire::Grimoire;
 use shared::sheet::Feeling;
 
 use super::super::alert::in_view;
-use super::super::desire::{Lying, take_option};
+use super::super::desire::{Lying, take_option, urgent_option};
 use super::super::harmed::Harmer;
 use super::super::timid::is_timid;
 use super::super::{Doing, FRIENDLY_GAP, Mob, SETTLING_STEPS, Spot};
@@ -25,14 +26,15 @@ pub(in super::super) fn hurt(mob: &Mob, tick: u64) -> i32 {
 /// What `mob` does now about the players and other mobs it sees (`spots`) and
 /// the bags it wants that it sees (`lying`, `desire.rs`), if it should stop
 /// what it is doing, and its scores. One going after someone, following them
-/// or keeping away only changes its mind to flee. `others` are its level's mobs
-/// as they stood at the start of the tick, `fires` the open fires there.
+/// or keeping away only changes its mind to flee, or to go for a potion it
+/// needs at once (`urgent_option`). `others` are its level's mobs as they
+/// stood at the start of the tick, `fires` the open fires there.
 pub(in super::super) fn choose(
     mob: &Mob,
     level: &Level,
     spots: &[Spot],
     (others, fires, lying): (&[Other], &[(i64, i64)], &[Lying]),
-    behaviours: &Behaviours,
+    (behaviours, grimoire): (&Behaviours, &Grimoire),
     tick: u64,
 ) -> (Option<Doing>, Scores) {
     // Only what is in its cone: sneaking up behind works.
@@ -41,7 +43,13 @@ pub(in super::super) fn choose(
         .map(|spot| Seen::of(mob, spot, near_fire(fires, spot.position)))
         .collect();
     let def = behaviours.of(mob.kind);
-    let take = take_option(mob, level, (lying, fires), def, tick);
+    let enemy = seen.iter().any(|one| one.enemy);
+    let pressed = seen.iter().any(|one| one.enemy && one.apart <= 1);
+    let fight = (enemy, pressed);
+    if let Some(urgent) = urgent_option(mob, level, lying, (def, grimoire), fight, tick) {
+        return grab(mob, urgent, tick);
+    }
+    let take = take_option(mob, level, (lying, fires), (def, grimoire), tick);
     if seen.is_empty() && take.is_none() {
         return (None, Scores::default());
     }
@@ -76,6 +84,18 @@ pub(in super::super) fn choose(
         let at = seen.iter().find(|one| one.id == who)?.position;
         Some(choice.doing(at, tick))
     });
+    (doing, scores)
+}
+
+/// Going for a potion to drink now (`urgent`), whatever else it was doing.
+fn grab(mob: &Mob, urgent: super::Scored, tick: u64) -> (Option<Doing>, Scores) {
+    let current = Choice::of(&mob.doing);
+    let doing = (current != Some(urgent.choice)).then(|| urgent.choice.doing(mob.position, tick));
+    let scores = Scores {
+        options: vec![urgent],
+        fear: 0,
+        chosen: Some(urgent.choice),
+    };
     (doing, scores)
 }
 

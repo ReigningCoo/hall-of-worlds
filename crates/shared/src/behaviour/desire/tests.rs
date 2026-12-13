@@ -12,6 +12,26 @@ fn each_desire_wants_its_own_things() {
     assert!(!Desire::Coins.wants(ItemKind::Gem));
     assert!(Desire::Weapons.wants(ItemKind::Dagger));
     assert!(!Desire::Weapons.wants(ItemKind::Stone));
+    assert!(Desire::Armour.wants(ItemKind::Shield));
+    assert!(!Desire::Armour.wants(ItemKind::Dagger));
+    assert!(Desire::Potions.wants(ItemKind::Bottle));
+    assert!(!Desire::Potions.wants(ItemKind::Fruit));
+    assert!(Desire::Ammo.wants(ItemKind::Arrow));
+    assert!(!Desire::Ammo.wants(ItemKind::Dagger));
+}
+
+#[test]
+fn only_food_and_coins_are_not_for_gear() {
+    let gear: Vec<Desire> = (Desire::ALL.into_iter())
+        .filter(|desire| desire.for_gear())
+        .collect();
+    let wanted = [
+        Desire::Weapons,
+        Desire::Armour,
+        Desire::Potions,
+        Desire::Ammo,
+    ];
+    assert_eq!(gear, wanted);
 }
 
 #[test]

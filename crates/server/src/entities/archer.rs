@@ -110,6 +110,16 @@ impl Archery {
         self.in_hand && self.left > 0 && self.quiver.is_some()
     }
 
+    /// Whether it holds what it shoots with, rather than its sidearm.
+    pub(super) fn in_hand(&self) -> bool {
+        self.in_hand
+    }
+
+    /// What it shoots with and how many it has left (for looting, `desire`).
+    pub(super) fn shoots(&self) -> Option<(&shared::ranged::RangedForm, u32)> {
+        Some((HeldLauncher::of(&self.weapon)?.ranged()?, self.left))
+    }
+
     fn held(&self) -> Option<HeldLauncher<'_>> {
         HeldLauncher::of(&self.weapon)
     }
