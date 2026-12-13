@@ -60,6 +60,9 @@ pub struct RollRequest {
     /// A smith's part's design (`shared::part`): one of its kind's.
     #[serde(default)]
     pub part: Option<crate::part::PartDesign>,
+    /// A trap item's device or trigger (`shared::trap`): one of its kind's.
+    #[serde(default)]
+    pub trap: Option<crate::trap::TrapPiece>,
     /// Torso mail's links, weave and rings (smithing plan PR 9: the mail
     /// pliers').
     #[serde(default)]
@@ -142,6 +145,7 @@ pub enum Field {
     Furniture,
     FurnitureSize,
     Part,
+    Trap,
     Links,
     Weave,
     Rings,
@@ -191,6 +195,7 @@ impl RollRequest {
         furniture: None,
         furniture_size: None,
         part: None,
+        trap: None,
         links: None,
         weave: None,
         rings: None,

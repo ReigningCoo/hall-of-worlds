@@ -66,6 +66,7 @@ fn material_of(form: &ItemForm) -> Option<Material> {
         ItemForm::Lace(lace) => lace.leather,
         ItemForm::Ware(ware) => ware.material,
         ItemForm::Key(_)
+        | ItemForm::Trap(_)
         | ItemForm::Herb(_)
         | ItemForm::Bottle(_)
         | ItemForm::Fruit(_)

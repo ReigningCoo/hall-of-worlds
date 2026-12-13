@@ -124,6 +124,7 @@ pub mod surface;
 pub mod tailoring;
 pub mod tanning;
 pub mod trade;
+pub mod trap;
 pub mod tree;
 pub mod tutorial;
 pub mod underclothes;

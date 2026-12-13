@@ -80,6 +80,7 @@ impl ItemKind {
                 // Ammunition, its holders and spanning tools: in `ammo_def.rs`.
                 _ if self.is_ammo_gear() => self.ammo_def(),
                 _ if self.is_hanger() => self.sheath_def(), // `sheath_def.rs`
+                Self::Trap | Self::TrapTrigger => self.trap_def(), // `trap_def.rs`
                 // Cloth over barding, to below the knees, which doesn't count as the legs.
                 Self::Caparison => plain("Caparison", 4000, Shape::rectangle(3, 3)).worn(wear(
                     Over,

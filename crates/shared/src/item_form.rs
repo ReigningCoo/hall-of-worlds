@@ -168,6 +168,8 @@ pub enum ItemForm {
     Furniture(crate::furniture::FurnitureForm),
     /// A smith's part (`shared::part`): what it is and its metal.
     Part(crate::part::PartForm),
+    /// A trap's device or trigger (`shared::trap`).
+    Trap(crate::trap::TrapForm),
     /// A sheath, scabbard or frog (`shared::sheath`): its length and make.
     Sheath(crate::sheath::SheathForm),
     /// A strap or leather cord (`shared::leatherwork`): which and of what
@@ -236,6 +238,7 @@ impl ItemForm {
             Self::Work(work) => work.name(),
             Self::Furniture(furniture) => furniture.name(),
             Self::Part(part) => part.name(),
+            Self::Trap(trap) => trap.name(),
             Self::Sheath(sheath) => sheath.name(),
             Self::Lace(lace) => lace.name(),
             Self::Dyestuff(dyestuff) => dyestuff.name(),

@@ -241,8 +241,7 @@ pub enum ItemKind {
     StandingBarrel,
     Crates,
     Candles,
-    /// Smithing's part items (`shared::part`, smithing plan PR 5): their form says the rest.
-    Buckle,
+    Buckle, // Smithing's part items (`shared::part`, smithing plan PR 5): their form says the rest.
     Rivets,
     WeaponHead,
     Arrowheads,
@@ -250,8 +249,7 @@ pub enum ItemKind {
     CaskHoops,
     CrossbowProd,
     Fittings,
-    /// Weapons' holders hung from the belt (`shared::sheath`): length and make in the form.
-    Sheath,
+    Sheath, // Weapons' holders hung from the belt (`shared::sheath`): length and make in the form.
     Scabbard,
     Frog,
     // Counted raw goods: tanning's (`shared::tanning`) and dyeing's (`shared::dyestuff`).
@@ -296,5 +294,7 @@ pub enum ItemKind {
     WedgingWire,
     TurningTool,
     GlazeMop,
-    Whetstone, // A carried sharpening stone (durability plan PR 5): edges are honed on it.
+    Trap,        // A trap's device (`shared::trap`): which one is in its form.
+    TrapTrigger, // A tripwire or pressure plate (`shared::trap`), in its form.
+    Whetstone,   // A carried sharpening stone (durability plan PR 5): edges are honed on it.
 }

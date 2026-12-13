@@ -40,6 +40,7 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
         ItemKind::CaskHoops => &[CaskSize, Material],
         ItemKind::WeaponHead => &[Part, Material, Limits],
         _ if kind.is_part() => &[Part, Material],
+        ItemKind::Trap | ItemKind::TrapTrigger => &[Trap],
         ItemKind::Gem => &[GemMaterial, GemCut],
         ItemKind::Bottle => &[Liquid, Effects, Material],
         // Wares' material (`shared::ware`).

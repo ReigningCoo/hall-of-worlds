@@ -4,7 +4,7 @@ use super::ItemKind;
 
 impl ItemKind {
     /// Every kind, alphabetically by name.
-    pub const ALL: [Self; 253] = [
+    pub const ALL: [Self; 255] = [
         Self::Abrasive,
         Self::AlchemyBench,
         Self::Alembic,
@@ -239,6 +239,8 @@ impl ItemKind {
         Self::ThrowingClub,
         Self::Tongs,
         Self::TorsoArmour,
+        Self::Trap,
+        Self::TrapTrigger,
         Self::Trousers,
         Self::Tunic,
         Self::TurningTool,

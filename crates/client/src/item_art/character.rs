@@ -195,6 +195,7 @@ fn piece_look(worn: &WornLook) -> Option<Look> {
         | ItemForm::Work(_)
         | ItemForm::Furniture(_)
         | ItemForm::Part(_)
+        | ItemForm::Trap(_)
         | ItemForm::Lace(_)
         | ItemForm::Dyestuff(_)
         | ItemForm::Colourant(_)
