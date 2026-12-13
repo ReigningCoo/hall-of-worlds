@@ -3,15 +3,14 @@
 use shared::dungeon::line_is_clear;
 
 use super::archer::MobShot;
-use super::choice::{CastTurn, choose, kept_of, others_of, start_casts, with_fire};
+use super::choice::{CastTurn, kept_of, others_of, start_casts, with_fire};
 use super::doors::{Opened, close_behind, open_doors, way_level};
-use super::escortee::mind_escort;
 use super::fight::{MobBlow, mob_turn};
 use super::foes::with_mobs;
 use super::mob_blows::{sort_blows, strike_mob};
 use super::noise::{Overheard, made_here};
 use super::on_ground::on_ground;
-use super::territory::mind_territory;
+use super::think::{Around, Before, mind_mobs};
 use super::tracking::track;
 use super::{Doing, Maps, Population, Spot, Taken, act, cross, everyone_playing};
 use crate::ServerWorld;
@@ -93,46 +92,20 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         let others = others_of(mobs);
         // Mobs see, and may fight, other mobs too (mob behaviour plan PR 4).
         let mut creatures = with_mobs(&spots, mobs);
-        for mob in mobs.iter_mut().filter(|mob| !mob.still) {
-            mob.thaw(tick);
-            // One escorted only keeps near its quester (`escortee`); the
-            // inn's folk are minded by the inn (`mind_inn_folk`).
-            if mob.peaceful() {
-                if mind_escort(mob, &spots) {
-                    due.insert((mob.energy.ready_at(tick, mob.speed), mob.id));
-                }
-                continue;
-            }
-            let at_rest = mob.doing == Doing::Idle;
-            let woke = mob.listen(level, &made, (&others, &*behaviours), tick, &mut overheard);
-            if woke && at_rest {
-                due.insert((mob.energy.ready_at(tick, mob.speed), mob.id));
-            }
-            mind_territory(mob, level, &spots, tick);
-            mob.ways.set(behaviours.of(mob.kind));
-            mob.find_foes(&others, &behaviours);
-            mob.look_round(level, &creatures, tick);
-            let (chosen, scores) = choose(
-                mob,
-                level,
-                &creatures,
-                (&others, fires_here, lying_here),
-                (&behaviours, &grimoire),
-                tick,
-            );
-            if !scores.options.is_empty() {
-                mob.scores.replace(scores);
-            }
-            if let Some(doing) = chosen {
-                let at_rest = mob.doing == Doing::Idle;
-                // Seeing someone ends looking into a noise: its choices take over.
-                mob.doing = doing;
-                mob.target = doing.target();
-                if at_rest {
-                    due.insert((mob.energy.ready_at(tick, mob.speed), mob.id));
-                }
-            }
-        }
+        let around = Around {
+            level,
+            made: &made,
+            others: &others,
+            spots: &spots,
+            creatures: &creatures,
+            standing: &standing,
+            fires: fires_here,
+            lying: lying_here,
+            behaviours: &behaviours,
+            grimoire: &grimoire,
+        };
+        // Every mob senses; those due think (`think`).
+        mind_mobs(mobs, due, &around, &mut overheard, tick);
         unheard.extend(overheard.unheard(&made));
         // Hunters join their band's hunts or pick one up by scent.
         super::hunt::hunt(mobs, level, (scents, &behaviours), tick, due);
@@ -166,6 +139,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             };
             let was_at = mob.position;
             let was_spot = mob.spot;
+            let before = Before::of(mob);
             // One that fears fire steps no nearer one.
             let feared = match mob.ways.fears_fire {
                 true => with_fire(&taken, mob.position, fires_here),
@@ -229,6 +203,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             close_behind(mob, level, doors.as_ref(), (was_at, place), through);
             mob.energy.spend(tick, mob.speed, cost);
             mob.target = mob.doing.target();
+            before.after(mob);
             if mob.doing.gave_up() {
                 mob.harmed_by.clear();
             }

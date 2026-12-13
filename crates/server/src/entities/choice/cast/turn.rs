@@ -15,6 +15,7 @@ use shared::spell::{CAST_COST, Spell, Where};
 use shared::vitals::Vital;
 
 use super::super::super::archer::{TOO_NEAR, keep_range, step_back};
+use super::super::super::think::{IN_FIGHT, Intention};
 use super::super::super::{ATTACK_GAP, Doing, Mob, Spot, Taken, cells_apart};
 use super::super::hurt;
 use super::ask::CastAsk;
@@ -22,7 +23,7 @@ use super::kept::{Kept, cursed};
 use super::options::{CastOption, View, cast_options};
 
 /// How often a caster mob thinks of casting, in ticks: twice a second.
-const THINK_EVERY: u64 = 10;
+const THINK_EVERY: u64 = IN_FIGHT;
 /// It heals and wards friends no further than this many cells.
 const FRIENDS_WITHIN: i64 = 8;
 
@@ -86,8 +87,10 @@ pub(in crate::entities) fn cast_turn(
     let best = options.first()?.clone();
     let known = magic.spells.get(usize::from(best.spell))?;
     if let Some(cost) = keep_away(mob, level, (&known.spell, best.role), &view, taken) {
+        mob.acts(Intention::KeepRange);
         return Some(cost);
     }
+    mob.acts(Intention::Cast(best.role));
     remember(mob, &best, tick, spots);
     cast.asks.push(CastAsk {
         mob: mob.id,

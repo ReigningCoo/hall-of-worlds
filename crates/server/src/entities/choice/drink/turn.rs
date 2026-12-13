@@ -17,12 +17,13 @@ use shared::id::Id;
 use shared::potion::POTION_GRAMS;
 use shared::vitals::{Points, Vital};
 
+use super::super::super::think::{IN_FIGHT, Intention};
 use super::super::super::{ATTACK_GAP, Doing, Mob, Spot, cells_apart};
 use super::super::{CastTurn, Choice, Scored, heal_reserve, hurt};
 use super::need::{DRINK_AT_LEAST, for_health, for_mana};
 
 /// How often a mob thinks of drinking, in ticks: twice a second.
-const THINK_EVERY: u64 = 10;
+const THINK_EVERY: u64 = IN_FIGHT;
 
 /// `mob`'s turn to drink among `spots`: what it cost, or `None` to fight on.
 pub(in crate::entities) fn drink_turn(
@@ -100,6 +101,7 @@ pub(super) fn pick(mob: &Mob, stat: Stat, tick: u64) -> Option<usize> {
 /// Drinks a bottle of the potion at `index` among those it carries at
 /// `tick`: what handling it cost.
 fn drink(mob: &mut Mob, index: usize, tick: u64) -> u32 {
+    mob.acts(Intention::Drink);
     let potion = mob.fight.drink.potions.remove(index);
     let done = drunk(&potion.contents, potion.quality, tick);
     for effect in freshened(done.effects, potion.condition) {

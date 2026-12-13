@@ -80,6 +80,7 @@ impl Mob {
             ways: super::Ways::of(shared::behaviour::Behaviours::built_in_ref().of(spawn.kind)),
             scores: Default::default(),
             wariness: Default::default(),
+            think: Default::default(),
             foes: Default::default(),
             passed_over: None,
             archery: geared.archery,

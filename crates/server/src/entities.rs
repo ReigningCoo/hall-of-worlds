@@ -91,6 +91,7 @@ mod sync;
 mod target;
 mod tell;
 mod territory;
+mod think;
 mod timid;
 mod tracking;
 mod watching;
@@ -107,7 +108,7 @@ pub(crate) use bleed::is_bleeding;
 pub(crate) use bleed::{bleed_mob, bleed_mobs};
 pub(crate) use chill::chill_mob;
 pub(crate) use choice::{CastMemory, DrinkMemory, Scores, Ways};
-use crossing::cross;
+use crossing::{Crossing, cross};
 pub(crate) use dev_gift::{give_to_mob, mob_in_sight};
 pub(crate) use dev_mob::dev_mobs;
 pub use doing::Doing;
@@ -253,6 +254,8 @@ pub(crate) struct Mob {
     passed_over: Option<(shared::spot::Spot, u64)>,
     /// What it shoots with, if anything (`archer`).
     archery: Option<archer::Archery>,
+    /// When it thinks next, and what woke it (`think`). Not saved.
+    think: think::Think,
 }
 
 /// Stairs a mob has come by: where they are here, and where they lead back to.
@@ -271,18 +274,6 @@ pub(crate) struct StairsTaken {
     pub stairs: (i64, i64),
     pub to_level: u32,
     pub arrives: (i64, i64),
-}
-
-/// A mob going to another level.
-struct Crossing {
-    mob: Id,
-    site: SiteId,
-    from_level: u32,
-    to_level: u32,
-    from_stairs: (i64, i64),
-    arrives: (i64, i64),
-    /// It is on its way home, not after someone.
-    going_back: bool,
 }
 
 /// The mobs of one level, and how long nobody has been there.

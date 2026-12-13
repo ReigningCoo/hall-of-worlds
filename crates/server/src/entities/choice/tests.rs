@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use super::super::tests::{beside_a_mob, player, run, the_mob};
 use super::super::{ATTACK_GAP, Doing, FRIENDLY_GAP};
 use super::morale::fear;
-use super::score::{MARGIN, Mind, attack_score, pick, score};
+use super::score::{CANDIDATES, MARGIN, Mind, attack_score, pick, score};
 use super::seen::{Seen, Wants};
 use super::zigzag::turn;
 use super::{Choice, Scored, Ways, with_fire};
@@ -240,4 +240,27 @@ fn an_unhurt_goblin_still_attacks() {
     run(&mut test, 3);
     let me = test.client.entity_id();
     assert_eq!(the_mob(&test).scores.chosen, Some(Choice::Attack(me)));
+}
+
+#[test]
+fn only_the_nearest_few_are_scored_in_the_order_seen() {
+    // Eight enemies, the furthest first: only the six nearest give options.
+    let crowd: Vec<Seen> = (0..8)
+        .map(|n| seen(n, Wants::Attack, 20 - n as i64))
+        .collect();
+    let (options, _) = score(&mind(0, 0), &crowd);
+    let ids: Vec<Choice> = options.iter().map(|option| option.choice).collect();
+    let nearest: Vec<Choice> = (2..8).map(|n| Choice::Attack(Id::for_test(n))).collect();
+    assert_eq!(ids, nearest);
+    assert_eq!(options.len(), CANDIDATES);
+    // Ties at the edge keep the first seen.
+    // (Eight enemies this near also make it afraid: fleeing is scored too.)
+    let tied: Vec<Seen> = (0..8).map(|n| seen(n, Wants::Attack, 3)).collect();
+    let (options, _) = score(&mind(0, 0), &tied);
+    let attacks: Vec<Choice> = (options.iter())
+        .map(|option| option.choice)
+        .filter(|choice| matches!(choice, Choice::Attack(_)))
+        .collect();
+    let first: Vec<Choice> = (0..6).map(|n| Choice::Attack(Id::for_test(n))).collect();
+    assert_eq!(attacks, first);
 }

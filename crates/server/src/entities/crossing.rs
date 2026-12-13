@@ -1,6 +1,21 @@
 //! Mobs following players up and down stairs.
 
-use super::{Crossing, Doing, Hop, Populations, SETTLING_STEPS, Someone, nearest_free};
+use shared::id::Id;
+
+use super::{Doing, Hop, Populations, SETTLING_STEPS, Someone, nearest_free};
+use crate::storage::SiteId;
+
+/// A mob going to another level.
+pub(super) struct Crossing {
+    pub(super) mob: Id,
+    pub(super) site: SiteId,
+    pub(super) from_level: u32,
+    pub(super) to_level: u32,
+    pub(super) from_stairs: (i64, i64),
+    pub(super) arrives: (i64, i64),
+    /// It is on its way home, not after someone.
+    pub(super) going_back: bool,
+}
 
 /// Takes a mob from one level to another. It stays where it is if there is
 /// nowhere to go: it can only be somewhere nobody has been since, going forward,

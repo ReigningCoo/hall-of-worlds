@@ -2372,3 +2372,7 @@ Item pictures stay still images drawn once in 3D. What moves on one (potions' fi
 ## 2026-12-13: One casting pipeline for players and mobs
 
 Mob combat abilities plan PR 4. A spell is cast by a `Caster` (the server's `connections/cast/caster.rs`: a player or a mob, with what a spell reads of them), and starting, resolving, paying for and landing a spell all take it, so mobs cast the grimoire's spells by exactly the players' rules and steps, and onlookers see them the same way (`CastNews`, `Acted`). Sides come from the caster's view: for a mob from `shared::behaviour::relation` and whom it fights. Mobs' casts live in `Populations` (`MobCasts`, as `MobShots` do), not on `Mob`, since `Cast` belongs to `connections`. A mob's spell reads the level's cells through a present player's `Visit`, so with no player there it stops: nobody would see it. The server's grimoire, with its mods, is kept beside the behaviours in `Shared`.
+
+## 2026-12-13: Mobs think on a timer, not every tick
+
+Mob combat abilities plan PR 8, for hundreds of players and thousands of mobs. Senses stay every tick and acting every turn, but a mob scores its choices only when its timer (by category and what it is about) is up or an event wakes it, within a budget per level per tick, slower far from players (the server's `entities/think/`). `Intention` is the vocabulary the trained brains (PR 9 on) will choose from; the hand-written scores stay as the baseline and fallback.

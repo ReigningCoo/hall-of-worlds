@@ -5,6 +5,7 @@ use shared::protocol::CharacterId;
 
 use super::Mob;
 use super::choice::Choice;
+use super::think::Intention;
 
 /// What the server knows of `mob`, as seen by a player of `kind` playing
 /// `character`, at action tick `tick`.
@@ -23,6 +24,11 @@ pub(super) fn describe(
         ),
         format!("Doing: {:?}", mob.doing),
         format!("Alertness: {:?}", mob.wariness.stage()),
+        mob.think.describe(tick),
+        format!(
+            "Last turn: {}",
+            mob.think.acted.map_or("nothing".into(), Intention::name)
+        ),
         format!(
             "Target: {}",
             mob.target.map_or("none".into(), |id| format!("{id:?}"))
@@ -90,7 +96,11 @@ fn scores(mob: &Mob, character: Option<&CharacterId>) -> Vec<String> {
                 Choice::Drink(stack) => format!("potion {stack:?}"),
                 _ => option.choice.who().map(who).unwrap_or_default(),
             };
-            format!("{} {about} {}{chosen}", option.choice.name(), option.score)
+            let means = Intention::of_choice(option.choice).map_or(String::new(), |intention| {
+                format!(" ({})", intention.name())
+            });
+            let name = option.choice.name();
+            format!("{name}{means} {about} {}{chosen}", option.score)
         })
         .collect();
     lines.push(format!("Choices: {}", options.join(", ")));
