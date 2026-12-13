@@ -37,29 +37,13 @@ pub(super) fn dressed(
         size: kind.def().inventory,
         ..Inventory::default()
     };
-    // Past half of what it can carry it is burdened: see `Sheet::load`. Its
-    // kind's plain sheet is near enough for choosing what it carries.
-    let lifting = Sheet::new(kind).capacity(kind.def().size) / 2;
     for &(item, quality) in gear {
         let quality = quality.unwrap_or_default();
         let mut new = super::suited::suited(attributes, || {
             crate::connections::made_for(&carrying, item, None, false, quality, made_at)
         });
-        let (blade, blunt) = (item.blade_family().is_some(), item.blunt_family().is_some());
-        if blade || blunt {
-            // A weapon it can lift and that suits its size, or none at all.
-            let spare = lifting.saturating_sub(carrying.total_weight());
-            let mut limits = limits_for_wielder(kind.def().size, spare);
-            let (width, height) = kind.def().inventory;
-            let longest = limits.fits.map_or(u8::MAX, |(_, longest)| longest);
-            limits.fits = Some((width.min(height), width.max(height).min(longest)));
-            let made = match blade {
-                true => give_blade_within(&mut new, &limits),
-                false => give_blunt_within(&mut new, &limits),
-            };
-            if !made {
-                continue;
-            }
+        if !fit_weapon(&mut new, &carrying) {
+            continue;
         }
         // Its kind's shield (`shared::mob`'s `shield_gear`), not any.
         if item == ItemKind::Shield && !give_mob_shield(&mut new, kind) {
@@ -75,14 +59,42 @@ pub(super) fn dressed(
             let _ = carrying.give(new, StackLimits::NONE, &mut crate::ids::new_id);
         }
     }
-    // Something to shoot with what it holds.
+    // Something to shoot with what it holds, and a weapon for hand to hand.
     super::archer::with_ammo(&mut carrying, made_at);
+    super::archer::with_sidearm(&mut carrying, made_at);
     // Whole stacks, each put where it fits.
     let most = StackLimits::default().most;
     for coins in coin_items(coins, most, Some(made_at), &mut new_id) {
         let _ = carrying.give(coins, StackLimits::NONE, &mut crate::ids::new_id);
     }
     carrying
+}
+
+/// Makes `new`, if it is a weapon (a blade or a blunt one), one that
+/// `carrying`'s creature can lift without being burdened and that suits its
+/// size and fits its inventory: whether it could be (anything else always
+/// can).
+pub(super) fn fit_weapon(new: &mut shared::item::Item, carrying: &Inventory) -> bool {
+    let kind = carrying.creature;
+    let (blade, blunt) = (
+        new.kind.blade_family().is_some(),
+        new.kind.blunt_family().is_some(),
+    );
+    if !blade && !blunt {
+        return true;
+    }
+    // Past half of what it can carry it is burdened: see `Sheet::load`. Its
+    // kind's plain sheet is near enough for choosing what it carries.
+    let lifting = Sheet::new(kind).capacity(kind.def().size) / 2;
+    let spare = lifting.saturating_sub(carrying.total_weight());
+    let mut limits = limits_for_wielder(kind.def().size, spare);
+    let (width, height) = kind.def().inventory;
+    let longest = limits.fits.map_or(u8::MAX, |(_, longest)| longest);
+    limits.fits = Some((width.min(height), width.max(height).min(longest)));
+    match blade {
+        true => give_blade_within(new, &limits),
+        false => give_blunt_within(new, &limits),
+    }
 }
 
 /// A player gives a carried item to a mob near enough and in sight. It remembers,

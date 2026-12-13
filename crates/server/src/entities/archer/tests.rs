@@ -21,7 +21,12 @@ use crate::ids::new_id;
 /// A goblin with a longbow and `arrows` arrows, `apart` cells east of the
 /// player along a clear row, facing them, going after them; the level's
 /// other mobs gone.
-fn goblin_archer(apart: i64, arrows: u32) -> TestClient {
+pub(super) fn goblin_archer(apart: i64, arrows: u32) -> TestClient {
+    goblin_carrying(apart, bow_and_arrows(arrows))
+}
+
+/// As `goblin_archer`, carrying `carrying`.
+pub(super) fn goblin_carrying(apart: i64, carrying: Inventory) -> TestClient {
     let mut test = TestClient::new();
     test.send(&[CASTLE]);
     let (x, y) = test
@@ -33,11 +38,10 @@ fn goblin_archer(apart: i64, arrows: u32) -> TestClient {
     test.send(&[ClientMessage::DevTeleport { x, y }]);
     test.client.heading = Heading::EAST;
     let me = test.client.entity_id();
-    let carrying = bow_and_arrows(arrows);
     let population = test.world.populations.0.values_mut().next().unwrap();
     let mob = population.remake_for_test(0, CreatureKind::Goblin, (x + apart, y));
     mob.heading = Heading::WEST;
-    mob.archery = Archery::of(&carrying);
+    mob.regear(&carrying, 0);
     mob.doing = Doing::Going {
         after: me,
         last_seen: (x, y),
@@ -55,7 +59,7 @@ fn goblin_archer(apart: i64, arrows: u32) -> TestClient {
 }
 
 /// A goblin's longbow held, and `count` bodkin arrows.
-fn bow_and_arrows(count: u32) -> Inventory {
+pub(in super::super) fn bow_and_arrows(count: u32) -> Inventory {
     let mut rng = Seed::new(3).rng();
     let form = roll_design(&mut rng, Design::Longbow, Size::Small, None).expect("made");
     let mut bow = Item::new(new_id(), ItemKind::Bow);
@@ -83,7 +87,7 @@ fn bow_and_arrows(count: u32) -> Inventory {
     carrying
 }
 
-fn the_mob(test: &TestClient) -> Mob {
+pub(super) fn the_mob(test: &TestClient) -> Mob {
     test.world.populations.0.values().next().unwrap().mobs[0].clone()
 }
 
@@ -99,7 +103,7 @@ fn arrows_left(test: &mut TestClient) -> u32 {
 }
 
 /// What the player was told over `ticks` ticks of mobs acting.
-fn told(test: &mut TestClient, ticks: u64) -> Vec<ServerMessage> {
+pub(super) fn told(test: &mut TestClient, ticks: u64) -> Vec<ServerMessage> {
     let mut said = Vec::new();
     for _ in 0..ticks {
         run(test, 1);
@@ -168,7 +172,11 @@ fn an_archer_steps_back_from_someone_too_near() {
 #[test]
 fn an_archer_with_nothing_left_fights_hand_to_hand() {
     let mut test = goblin_archer(4, 0);
-    assert!(the_mob(&test).archery.is_none());
+    assert!(
+        the_mob(&test)
+            .archery
+            .is_some_and(|archery| !archery.ready())
+    );
     told(&mut test, 200);
     assert!(cells_apart(the_mob(&test).position, player(&test)) <= ATTACK_GAP);
 }

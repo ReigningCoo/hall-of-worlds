@@ -77,7 +77,8 @@ fn shot_at(
     let (id, kind, member) = (mob.id, mob.kind, mob.member());
     let archery = mob.archery.as_mut().filter(|archery| archery.ready())?;
     let held = archery.held()?;
-    let ammo = archery.ammo.ammo();
+    let quiver = archery.quiver.as_ref()?;
+    let ammo = quiver.ammo.ammo();
     let loosed = loose(&held, ammo, attributes.strength)?;
     let accuracy = ammo.map_or(100, |ammo| ammo.accuracy_percent());
     let spread = spread(&held, 0, attributes.perception, accuracy);
@@ -92,15 +93,15 @@ fn shot_at(
         &loosed.launch,
         loosed.cap,
     );
+    let (stack, mut item) = (quiver.stack, quiver.ammo.clone());
     archery.left -= 1;
-    let mut item = archery.ammo.clone();
     item.count = 1;
     Some(MobShot {
         mob: id,
         kind,
         attributes,
         member,
-        stack: archery.stack,
+        stack,
         item,
         flight,
         shot: loosed.shot,
