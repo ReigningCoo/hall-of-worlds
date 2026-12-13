@@ -8,7 +8,9 @@
 //! A first step that hits nobody fizzles, costing only the time; otherwise
 //! the Mana is paid all at once as it lands. Off levels (the world map, the
 //! Hall) only a spell with no where is cast, on the caster alone.
+//! Mobs cast by the same steps (`caster.rs`, `mobs.rs`).
 
+mod caster;
 mod conditions;
 mod creatures;
 mod effects;
@@ -20,7 +22,10 @@ mod identify;
 mod knock;
 mod lasting;
 mod mana;
+mod mobs;
+mod pay;
 mod place;
+mod resolve;
 mod run;
 mod step;
 mod told;
@@ -41,6 +46,9 @@ use crate::ServerWorld;
 use crate::combat::{Act, Pending, ticks_for};
 use crate::storage::SiteId;
 
+pub(crate) use mobs::MobCasts;
+#[cfg(test)]
+pub(super) use mobs::{NotCast, run_world_mob_casts, start_mob_cast};
 pub(super) use run::run_casts;
 #[cfg(test)]
 pub(super) use run::run_due;

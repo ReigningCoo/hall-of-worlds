@@ -9,6 +9,7 @@ use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::spell::{CHILL_SECONDS, Effect, chill, takes_hold, wet};
 
 use super::super::Client;
+use super::caster::Caster;
 use super::effects::Landing;
 use crate::ServerWorld;
 use crate::combat::luck;
@@ -38,15 +39,14 @@ pub(super) fn wet_targets(
 /// `count` ices chill each target they take hold on. Whether any was.
 pub(super) fn chill_targets(
     clients: &mut [Client],
-    caster: usize,
+    caster: &Caster,
     world: &mut ServerWorld,
     at: &Landing,
     targets: &[usize],
     count: u32,
 ) -> bool {
-    let me = &clients[caster];
-    let power = water_power(me);
-    let caster_id = me.entity_id();
+    let power = water_power(caster);
+    let caster_id = caster.id;
     let mut changed = false;
     for &index in targets {
         let id = at.present.ids[index];
@@ -74,8 +74,8 @@ pub(super) fn chill_targets(
 }
 
 /// The caster's power with the Water skill, whose reversal ice is.
-fn water_power(caster: &Client) -> u64 {
+fn water_power(caster: &Caster) -> u64 {
     let skill = Effect::Water.skill();
-    let total = caster.sheet.skills.total(skill);
-    shared::combat::power(&caster.bonused.attributes, skill.leans(), total)
+    let total = caster.skills.total(skill);
+    shared::combat::power(&caster.attributes, skill.leans(), total)
 }

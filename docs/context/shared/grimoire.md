@@ -23,11 +23,11 @@ Mobs' magic as data and rolls (mob combat abilities plan PR 3 of 12, owner's dec
 
 ## Used by
 
-- Nothing yet: the server's mob casting (plan PR 4) and choosing (PR 5).
+- The server: `grimoire.rs` loads the game's grimoire with its mods (`Populations::5`), and `connections/cast/mobs.rs`'s `start_mob_cast` casts a spell by its steps (PR 4); choosing when is PR 5.
 
 ## Notes
 
 - Nothing is saved and nothing is sent to clients: a mob's magic is worked out again from its id, so changing the grimoire, a style's weights or the rolls changes existing mobs' magic.
-- A server's mods by key (as `behaviour`'s by race) need its loader, added with the server's side (PR 4); `read` and `merge` are ready for it.
+- A server's mods by key (as `behaviour`'s by race): `grimoire/*.ron` in its mods folder, read by the server's `grimoire.rs` with `read` and `merge`.
 - `Point` with Self ×2 reads "you and two friends" (`spell`'s rule), so `mend_band` and `bless_band` heal or bless the caster and up to two friends.
 - Spells, roles, weights and chances are first guesses for the owner to tune; a test checks every role has at least 2 spells, every style can cast at least 2 at the least Magic %, every spell is known by some mob, and every known spell passes `spell::check` for its mob's skills.

@@ -51,23 +51,22 @@ pub(super) fn missile_paths(
         .collect()
 }
 
-/// Launches these missiles for client `i`'s spell, telling everyone on the
-/// level.
+/// Launches these missiles for the spell of `caster` (whose next missile is
+/// numbered `missiles`), telling everyone on the level.
 pub(super) fn launch_missiles(
     clients: &mut [Client],
-    i: usize,
+    (caster, missiles): (Id, &mut u32),
     cast: &mut Cast,
     (paths, present): (Vec<(Path, Option<Id>)>, &Present),
     tick: u64,
 ) {
-    let caster = clients[i].entity_id();
     let look = Look::from_step(&cast.spell, cast.next);
     for (path, from) in paths {
         let id = MissileId {
             caster,
-            number: clients[i].casting.missiles,
+            number: *missiles,
         };
-        clients[i].casting.missiles = clients[i].casting.missiles.wrapping_add(1);
+        *missiles = missiles.wrapping_add(1);
         tell(clients, present, MissileNews::Flying { id, path, look });
         cast.flying.push(Flying {
             id,

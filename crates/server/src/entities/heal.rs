@@ -1,22 +1,23 @@
-//! Mobs being healed by a player's spell.
+//! Mobs as a spell's caster sees them, and healed by one.
 
 use shared::combat::Body;
 use shared::creature::CreatureKind;
 use shared::id::Id;
 use shared::protocol::CharacterId;
 use shared::sheet::Feeling;
+use shared::spell::Side;
 use shared::vitals::{Points, Vital};
 
 use crate::ServerWorld;
 use crate::combat::health_left;
 use crate::storage::SiteId;
 
-/// A mob a spell might hit: where its body is, and whether it is the
-/// caster's enemy (unfriendly as they see it, `Mob::feeling_shown`).
+/// A mob a spell might hit: where its body is, and which side it is on as
+/// the caster sees it (`Viewer`).
 pub(crate) struct SpellMob {
     pub id: Id,
     pub body: Body,
-    pub enemy: bool,
+    pub side: Side,
     /// What it resists harmful magic with (`spell::resistance`): its Aura,
     /// with no skills, more under a Warding spell.
     pub resistance: u64,
@@ -24,24 +25,45 @@ pub(crate) struct SpellMob {
     pub will: u64,
 }
 
-/// Every mob on this site level (`Visit::population`) as a player of `kind`
-/// with entity id `caster` casting a spell sees them.
+/// Who casts, for which side each mob is on.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Viewer {
+    /// A player of this kind with this entity id: a mob unfriendly to them
+    /// (`Mob::feeling_shown`) is an enemy, any other neutral.
+    Player(CreatureKind, Id),
+    /// A mob, itself the caster (`mob_caster::side_to`).
+    Mob(Id),
+}
+
+/// Every mob on this site level (`Visit::population`) as `viewer` casting a
+/// spell sees them.
 pub(crate) fn mobs_for_spell(
     world: &ServerWorld,
     place: (SiteId, u32),
-    kind: CreatureKind,
-    caster: Id,
+    viewer: Viewer,
 ) -> Vec<SpellMob> {
     let Some(population) = world.populations.0.get(&place) else {
         return Vec::new();
     };
-    let character = CharacterId(caster);
+    let caster = match viewer {
+        Viewer::Mob(id) => population.mobs.iter().find(|one| one.id == id),
+        Viewer::Player(..) => None,
+    };
     let relief = population.relief();
     (population.mobs.iter())
         .map(|one| SpellMob {
             id: one.id,
             body: Body::on(relief, one.spot, one.size()),
-            enemy: one.feeling_shown(kind, Some(&character)) == Feeling::Unfriendly,
+            side: match (viewer, caster) {
+                (Viewer::Player(kind, id), _) => {
+                    match one.feeling_shown(kind, Some(&CharacterId(id))) {
+                        Feeling::Unfriendly => Side::Enemy,
+                        _ => Side::Neutral,
+                    }
+                }
+                (Viewer::Mob(_), Some(caster)) => super::mob_caster::side_to(world, caster, one),
+                (Viewer::Mob(_), None) => Side::Neutral,
+            },
             resistance: shared::spell::resistance(&one.attributes, None) * one.spells.resisting()
                 / 1000,
             will: shared::spell::will(&one.attributes, None) * one.spells.resisting() / 1000,

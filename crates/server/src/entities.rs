@@ -64,6 +64,7 @@ mod inspect;
 mod light_tests;
 mod made;
 mod mob_blows;
+mod mob_caster;
 mod moves;
 mod noise;
 #[cfg(test)]
@@ -121,12 +122,15 @@ pub(super) use gear::{give, give_within, kill};
 pub(crate) use harmed::{Harmer, MobHit, harm_mob};
 use harmed_by::HarmedBy;
 pub(crate) use harmed_by::Kill;
-pub(crate) use heal::{heal_mob, mobs_for_spell};
+pub(crate) use heal::{SpellMob, Viewer, heal_mob, mobs_for_spell};
 pub(crate) use inn_folk::{inn_mob, inn_mob_wearing};
 #[cfg(test)]
 pub(crate) use made::BOSS_NUMBER;
 pub(crate) use made::INN_NUMBERS;
 pub(crate) use mob_blows::mob_out_of_position;
+pub(crate) use mob_caster::{
+    mob_caster, mob_unfriendly_to, restore_mob_mana, spend_mob_mana, turn_mob_to,
+};
 use moves::{Taken, act, nearest_free, take_step};
 pub(crate) use noise::make_noise;
 use notice::{Maps, Someone, Spot, cells_apart, everyone_playing};

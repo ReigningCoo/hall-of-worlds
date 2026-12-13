@@ -20,6 +20,7 @@ mod embedded;
 mod entities;
 mod environment;
 mod gates;
+mod grimoire;
 mod ground;
 mod hall;
 mod herbs;
@@ -143,6 +144,7 @@ impl Plugin for ServerPlugin {
         let mut worlds = ServerWorlds::start(self.world_seed, storage, herbs)
             .unwrap_or_else(|error| panic!("The server can't open its home world: {error}"));
         worlds.use_behaviours(behaviours.0.clone());
+        worlds.use_grimoire(grimoire::load(self.data.as_deref()));
         let mut roles = match &self.data {
             Some(data) => roles::Roles::open(data, storage::now())
                 .unwrap_or_else(|error| panic!("The server can't read its roles: {error}")),
