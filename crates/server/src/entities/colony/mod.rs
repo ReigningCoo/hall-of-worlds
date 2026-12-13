@@ -1,0 +1,23 @@
+//! Colonies (mob combat abilities plan PR 13, the hand-written baseline the
+//! trained hive brain has to beat): a hive decides for itself almost as one
+//! individual, picking a goal once a tick (`Goal`: guard, forage, expand
+//! towards somewhere, defend against someone, answer an alarm, or broken once
+//! its queen is dead) by its breed's weights and defence
+//! (`shared::behaviour::Breed`). Each member is told its colony's `Orders`
+//! and follows them by its caste in the other brains' ways: workers forage
+//! and keep away like prey, scouts range out and lay the trail, soldiers
+//! guard and answer alarms like predators, the queen stays in her chamber.
+
+mod decide;
+mod errand;
+mod goal;
+mod intruder;
+mod pick;
+mod wants;
+
+pub(in crate::entities) use decide::{decide, describe};
+pub(crate) use goal::{Goal, Orders};
+pub(in crate::entities) use wants::{colony_wants, expendable, flees_harm};
+
+#[cfg(test)]
+mod tests;

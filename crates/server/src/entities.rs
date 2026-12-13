@@ -5,6 +5,8 @@
 //! reconnecting finds the same mobs, and while any mob on it isn't settled, so that
 //! nobody can leave a chasing mob frozen at the stairs for when they come back.
 
+use crate::combat::Fight;
+use crate::storage::SiteId;
 use shared::combat::Wielded;
 use shared::creature::CreatureKind;
 use shared::dungeon::Level;
@@ -18,9 +20,6 @@ use shared::wear::WornLook;
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 
-use crate::combat::Fight;
-use crate::storage::SiteId;
-
 // Split into files (`cargo xtask lint` keeps files small).
 mod acted;
 mod alert;
@@ -31,6 +30,7 @@ mod breakout;
 mod chill;
 mod choice;
 mod close_in;
+mod colony;
 mod cornered;
 mod crossing;
 mod curious;

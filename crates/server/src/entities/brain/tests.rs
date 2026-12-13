@@ -197,9 +197,22 @@ fn a_mob_is_told_its_traits_health_personality_and_hive() {
     assert_eq!(told.0[at("queen lives")], 0);
 }
 
+/// The hive think on an open floor, with nobody else about.
+fn hive_think(mobs: &mut [super::super::Mob], hives: &mut Hives, tick: u64) {
+    let level = open_floor();
+    let mut due = std::collections::BTreeSet::new();
+    think_hives(
+        mobs,
+        hives,
+        &mut due,
+        (&level, &[], Behaviours::built_in_ref()),
+        tick,
+    );
+}
+
 fn hive_of(mobs: &[super::super::Mob]) -> super::hive::HiveRecord {
     let mut hives = Hives::default();
-    think_hives(&mut mobs.to_vec(), &mut hives, 0);
+    hive_think(&mut mobs.to_vec(), &mut hives, 0);
     hives.0.into_values().next().unwrap()
 }
 
@@ -226,7 +239,7 @@ fn a_hive_thinks_once_for_all_and_its_alarm_recruits_those_near() {
         one.clone(),
     ];
     let mut hives = Hives::default();
-    think_hives(&mut mobs, &mut hives, 10);
+    hive_think(&mut mobs, &mut hives, 10);
     let record = &hives.0[&Family(1)];
     assert_eq!(record.members.len(), 3);
     assert!(record.queen && record.alarm.is_none());
@@ -234,7 +247,7 @@ fn a_hive_thinks_once_for_all_and_its_alarm_recruits_those_near() {
     // The worker is harmed: an alarm is laid, the queen near is woken, the
     // scout far off is not.
     mobs[1].think.wake(Wake::Harmed);
-    think_hives(&mut mobs, &mut hives, 11);
+    hive_think(&mut mobs, &mut hives, 11);
     assert_eq!(hives.0[&Family(1)].alarm, Some(((3, 0), 11)));
     assert_eq!(mobs[0].think.woken(), Some(Wake::Alarm));
     assert_eq!(mobs[2].think.woken(), None);
@@ -242,7 +255,7 @@ fn a_hive_thinks_once_for_all_and_its_alarm_recruits_those_near() {
     // The scent fades once nobody lays it again.
     mobs[0] = member(1, (0, 0), Caste::Queen);
     mobs[1] = member(2, (3, 0), Caste::Worker);
-    think_hives(&mut mobs, &mut hives, 11 + super::hive::ALARM_TICKS);
+    hive_think(&mut mobs, &mut hives, 11 + super::hive::ALARM_TICKS);
     assert_eq!(hives.0[&Family(1)].alarm, None);
 }
 

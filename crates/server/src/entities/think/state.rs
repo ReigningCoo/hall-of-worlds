@@ -4,6 +4,7 @@
 use shared::id::Id;
 
 use super::super::brain::Thought;
+use super::super::colony::Orders;
 use super::glance::Glance;
 use super::{Category, Intention, Wake};
 
@@ -31,6 +32,8 @@ pub(crate) struct Think {
     pub(crate) acted: Option<Intention>,
     /// What its brain was told and said at its last think (`brain`).
     pub(crate) thought: Option<Thought>,
+    /// Its colony's orders this tick, for a member of a hive (`colony`).
+    pub(crate) orders: Option<Orders>,
 }
 
 impl Think {
