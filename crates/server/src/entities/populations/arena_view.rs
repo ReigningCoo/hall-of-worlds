@@ -4,14 +4,15 @@
 
 use std::sync::Arc;
 
-use shared::behaviour::Band;
+use shared::behaviour::{Band, Behaviours, Caste};
 use shared::creature::CreatureKind;
 use shared::dungeon::{Cell, Level};
+use shared::gender::Gender;
 use shared::id::Id;
-use shared::mob::chosen_spawns;
+use shared::mob::{InHive, Spawn, chosen_spawns};
 use shared::protocol::CharacterId;
 use shared::rng::Seed;
-use shared::sheet::Feeling;
+use shared::sheet::{Feeling, Trait};
 
 use super::super::brain::wellbeing_of;
 use super::super::{Doing, Mob, dressed};
@@ -20,6 +21,9 @@ use crate::storage::SiteId;
 
 // What else the arena needs of mobs' brains, from here.
 pub(crate) use super::super::brain::{BrainFile, Brains, HIDDEN, INPUTS, Net, OUTPUTS};
+pub(crate) use super::super::colony::{
+    COLONY_HIDDEN, COLONY_INPUTS, COLONY_OUTPUTS, colony_net_fits,
+};
 pub(crate) use super::super::think::Intention;
 
 /// One mob as the arena sees it at a tick.
@@ -39,6 +43,8 @@ pub(crate) struct MobView {
     pub target: Option<Id>,
     /// Which brain it thinks with, once it has thought.
     pub category: Option<&'static str>,
+    /// Its caste and its colony's goal (`colony::Goal::name`), in a hive.
+    pub hive: Option<(Caste, Option<&'static str>)>,
 }
 
 /// Every mob on `place` at `tick`, in the level's order.
@@ -58,6 +64,10 @@ pub(crate) fn mob_views(world: &ServerWorld, place: (SiteId, u32), tick: u64) ->
             acted: mob.think.acted,
             target: mob.target,
             category: mob.think.category().map(|category| category.name()),
+            hive: (mob.hive).map(|member| {
+                let goal = mob.think.orders.map(|orders| orders.goal.name());
+                (member.caste, goal)
+            }),
         })
         .collect()
 }
@@ -84,12 +94,16 @@ pub(crate) struct ArenaMob {
     pub band: Band,
     /// Players it starts unfriendly to (the arena's bots).
     pub against: Vec<CharacterId>,
+    /// Its hive, caste and breed, for a hive's member (`sting` is taken
+    /// from the breed).
+    pub hive: Option<InHive>,
 }
 
 /// Puts `new` on `place` with the gear its kind rolls from its id, at rest:
 /// `false` if nothing could stand there or be rolled.
 pub(crate) fn add_arena_mob(world: &mut ServerWorld, place: (SiteId, u32), new: ArenaMob) -> bool {
     let made_at = world.made_now();
+    let behaviours = world.populations.1.clone();
     let land = world.habitat_at((0, 0));
     let tick = world.action_clock.ticks();
     let Some(population) = world.populations.0.get_mut(&place) else {
@@ -108,6 +122,9 @@ pub(crate) fn add_arena_mob(world: &mut ServerWorld, place: (SiteId, u32), new: 
         return false;
     };
     spawn.band = new.band;
+    if let Some(hive) = new.hive {
+        into_hive(&mut spawn, hive, &behaviours);
+    }
     let carrying = dressed(
         spawn.kind,
         &spawn.attributes,
@@ -123,4 +140,21 @@ pub(crate) fn add_arena_mob(world: &mut ServerWorld, place: (SiteId, u32), new: 
     mob.doing = Doing::Idle;
     population.add_mob(mob, tick);
     true
+}
+
+/// `spawn` made a member of `hive` as a hive's own are (`mob::hive_spawns`):
+/// female, its caste's attributes and look, its breed's colour and sting.
+fn into_hive(spawn: &mut Spawn, mut hive: InHive, behaviours: &Behaviours) {
+    let def = behaviours.of(spawn.kind);
+    let breed = def.breeds.get(usize::from(hive.breed));
+    hive.sting = breed.is_some_and(|breed| breed.sting);
+    spawn.gender = Gender::Female;
+    spawn.attributes = hive.caste.attributes(&spawn.attributes);
+    hive.caste.show_on(&mut spawn.appearance);
+    let colours = Trait::CoatColour.choices_for(spawn.kind);
+    let colour = breed.and_then(|breed| colours.iter().position(|c| c.name == breed.colour));
+    if let Some(colour) = colour {
+        spawn.appearance.0.insert(Trait::CoatColour, colour as u8);
+    }
+    spawn.hive = Some(hive);
 }

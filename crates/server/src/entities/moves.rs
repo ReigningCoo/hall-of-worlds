@@ -137,7 +137,11 @@ pub(super) fn act(
                 mob.doing = Doing::GoingHome { since: tick };
                 return THINKING_COST;
             }
-            if !prey && is_territorial(mob) && cells_apart(mob.home, goal) > LEASH {
+            // A hive's members chase as far as their colony's orders say
+            // (`colony_wants`), not their territory's leash, else they flip
+            // between charging and guarding many times a second.
+            let leashed = mob.hive.is_none() && is_territorial(mob);
+            if !prey && leashed && cells_apart(mob.home, goal) > LEASH {
                 // Too far to bother chasing: back to keeping them out.
                 mob.doing = match target {
                     Some(_) => Doing::Guarding {

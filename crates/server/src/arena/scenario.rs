@@ -2,6 +2,7 @@
 //! whether it is a fair fight (one an ordinary mob should mostly lose, but
 //! not at once).
 
+use shared::behaviour::Caste;
 use shared::creature::CreatureKind::{self, Goblin, Kobold, Orc, Reindeer, Wolf};
 
 use super::bot::Style::{self, Archer, Caster, Rusher, Watcher};
@@ -16,6 +17,31 @@ pub(super) struct Group {
     pub casts: Option<bool>,
     /// Whether the brain being tested is theirs: only these are scored.
     pub tested: bool,
+    /// Members of one hive, of this caste and breed, if they are.
+    pub hive: Option<HiveGroup>,
+}
+
+/// Some members of the scene's one hive.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct HiveGroup {
+    /// Its breed, by its place among its race's breeds (0 black, 1 red).
+    pub breed: u8,
+    pub caste: Caste,
+    /// Stood out on the field away from the nest (`Layout::Passing`).
+    pub out: bool,
+}
+
+/// How a scene's mobs are set out.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum Layout {
+    /// In a band down the east edge, facing the bots on the west.
+    #[default]
+    Lines,
+    /// A hive: its queen on the east edge, her members round her.
+    Nest,
+    /// A hive as `Nest`, a group of it `out` on the field's middle, and the
+    /// bots walking past them from the north edge to the south.
+    Passing,
 }
 
 /// One scene.
@@ -30,6 +56,7 @@ pub(super) struct Scenario {
     pub fair: bool,
     /// The longest it may last, in seconds.
     pub seconds: u64,
+    pub layout: Layout,
 }
 
 fn group(kind: CreatureKind, count: usize, casts: Option<bool>, tested: bool) -> Group {
@@ -38,6 +65,7 @@ fn group(kind: CreatureKind, count: usize, casts: Option<bool>, tested: bool) ->
         count,
         casts,
         tested,
+        hive: None,
     }
 }
 
@@ -55,6 +83,7 @@ fn scene(
         bots,
         fair,
         seconds: 90,
+        layout: Layout::Lines,
     }
 }
 
@@ -63,7 +92,7 @@ fn scene(
 pub(super) fn all() -> Vec<Scenario> {
     use Brain::{Caster as Casters, Predator, Prey, Warband};
     let no = Some(false);
-    vec![
+    let mut scenes = vec![
         scene(
             "herd-and-wolves",
             Prey,
@@ -147,7 +176,9 @@ pub(super) fn all() -> Vec<Scenario> {
             vec![Rusher, Archer, Caster],
             true,
         ),
-    ]
+    ];
+    scenes.extend(hives::scenes());
+    scenes
 }
 
 /// The scenes testing `brain`.
@@ -162,6 +193,8 @@ pub(super) fn of(brain: Brain) -> Vec<Scenario> {
 pub(super) fn named(name: &str) -> Option<Scenario> {
     all().into_iter().find(|scene| scene.name == name)
 }
+
+pub(super) mod hives;
 
 #[cfg(test)]
 mod tests;

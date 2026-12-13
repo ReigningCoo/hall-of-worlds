@@ -2,8 +2,8 @@
 //! with a caste) share one record, thought once a tick for the whole hive
 //! (`think_hives`), where the colony decides its goal (`colony`); each member
 //! then makes its own cheap choice by its orders, with the record among its
-//! inputs. Giant ants live in hives (`shared::mob::hive_spawns`); the brain is
-//! built and left untrained (mob combat abilities plan PR 14).
+//! inputs. Giant ants live in hives (`shared::mob::hive_spawns`); both brains
+//! (the colony's and its members') were trained in plan PR 14.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -14,6 +14,7 @@ use shared::id::Id;
 use super::super::colony::{Orders, decide};
 use super::super::think::Wake;
 use super::super::{Mob, Spot, cells_apart};
+use super::Brains;
 
 /// An alarm scent lasts this many ticks.
 pub(crate) const ALARM_TICKS: u64 = 100;
@@ -71,7 +72,7 @@ pub(crate) fn think_hives(
     mobs: &mut [Mob],
     hives: &mut Hives,
     due: &mut BTreeSet<(u64, Id)>,
-    (level, creatures, behaviours): (&Level, &[Spot], &Behaviours),
+    (level, creatures, behaviours, brains): (&Level, &[Spot], &Behaviours, &Brains),
     tick: u64,
 ) {
     if hives.0.is_empty() && mobs.iter().all(|mob| mob.hive.is_none()) {
@@ -103,5 +104,12 @@ pub(crate) fn think_hives(
         }
     }
     hives.0.retain(|_, record| !record.members.is_empty());
-    decide(mobs, hives, (level, creatures), (&mut fresh, due), tick);
+    let net = brains.colony.as_ref();
+    decide(
+        mobs,
+        hives,
+        (level, creatures, net),
+        (&mut fresh, due),
+        tick,
+    );
 }

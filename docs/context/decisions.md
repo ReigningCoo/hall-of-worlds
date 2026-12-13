@@ -2396,3 +2396,7 @@ Mob combat abilities plan PR 12. Giant ants are one `CreatureKind`, and their br
 ## 2026-12-13: A colony decides once a tick and hands each member its orders
 
 Mob combat abilities plan PR 13. A hive's colony picks one goal a tick for all its members (`entities/colony/`, called from `think_hives`), and each member gets a copy of it as `Orders` on its `Think`, never saved. A member's own choice then reads its orders through the usual `choice` scorer (`colony_wants` ahead of territory's rules), so castes reuse the other brains' ways (keeping away, guarding, attacking) rather than having their own. How the breeds differ comes from their data alone: the defence trigger decides whom the colony turns on, and protecting 60 or more (`FIGHTING`) makes workers and scouts fight and a broken colony fight on. No new breed fields were added.
+
+## 2026-12-13: A colony's brain only nudges its goal
+
+Mob combat abilities plan PR 14. A hive's trained brain is a second, smaller net at the colony (17 inputs → 8 → 5, `entities/colony/net.rs`) beside its members' Hive net. It moves the hand-written goals' scores by at most 150 (a goal's own score 100 to 410, so it can swap neighbours but not overturn the rules), and the gates stay hand-written: it never Defends without an intruder, Alarms without a scent, or acts for a broken colony. Like PR 11's nets, it is switched on only if it beats the hand-written colony on fresh seeds.

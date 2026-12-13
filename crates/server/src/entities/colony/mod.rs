@@ -7,17 +7,26 @@
 //! and follows them by its caste in the other brains' ways: workers forage
 //! and keep away like prey, scouts range out and lay the trail, soldiers
 //! guard and answer alarms like predators, the queen stays in her chamber.
+//! A trained colony net (`net`, plan PR 14) may weigh its goal instead
+//! (`judge`), never widening whom its breed turns on.
 
+mod count;
 mod decide;
 mod errand;
 mod goal;
+mod inputs;
 mod intruder;
+mod judge;
+mod net;
 mod pick;
 mod wants;
 
 pub(in crate::entities) use decide::{decide, describe};
 pub(crate) use goal::{Goal, Orders};
+pub(crate) use net::{COLONY_HIDDEN, COLONY_INPUTS, COLONY_OUTPUTS, fits as colony_net_fits};
 pub(in crate::entities) use wants::{colony_wants, expendable, flees_harm};
 
+#[cfg(test)]
+mod judge_tests;
 #[cfg(test)]
 mod tests;

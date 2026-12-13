@@ -3,7 +3,7 @@
 //! brings it; otherwise its expansion drive, split by its breed's weights into
 //! scouting, foraging and protecting, picks a new errand every `PLAN_TICKS`.
 
-use shared::behaviour::{Family, HiveWeights};
+use shared::behaviour::{Defence, Family, HiveWeights};
 use shared::id::Id;
 use shared::rng::Seed;
 
@@ -23,6 +23,8 @@ pub(crate) struct Colony {
     /// Where its queen lives; `None` once she is dead.
     pub queen_at: Option<(i64, i64)>,
     pub weights: HiveWeights,
+    /// When its breed turns on intruders.
+    pub defence: Defence,
     /// Where a fresh alarm scent lies.
     pub alarm: Option<(i64, i64)>,
     /// Where its scouts last ranged to.
@@ -48,6 +50,13 @@ pub(crate) fn pick_goal(colony: &Colony, tick: u64) -> Goal {
 /// Scouting, foraging or protecting, rolled by their weights for this
 /// stretch of `PLAN_TICKS`, the same for every tick of it.
 fn expansion(colony: &Colony, queen: (i64, i64), tick: u64) -> Goal {
+    let (goals, rolled) = expansions(colony, queen, tick);
+    goals[rolled]
+}
+
+/// The three expansion goals for this stretch of `PLAN_TICKS` (guard,
+/// forage, expand), and which of them its breed's weights rolled.
+pub(crate) fn expansions(colony: &Colony, queen: (i64, i64), tick: u64) -> ([Goal; 3], usize) {
     let HiveWeights {
         scouting,
         foraging,
@@ -56,23 +65,28 @@ fn expansion(colony: &Colony, queen: (i64, i64), tick: u64) -> Goal {
     } = colony.weights;
     let (scouting, foraging) = (u64::from(scouting), u64::from(foraging));
     let total = scouting + foraging + u64::from(protecting);
-    if total == 0 {
-        return Goal::Guard;
-    }
     let plan = (tick / PLAN_TICKS) as i64;
     let seed = Seed::new(colony.family.0).derive("colony");
-    let roll = seed.at(&[plan]) % total;
     let way = seed.at(&[plan, 1]);
-    if roll < scouting {
-        return Goal::Expand {
+    let goals = [
+        Goal::Guard,
+        Goal::Forage {
+            at: (colony.trail).unwrap_or_else(|| out_from(queen, way, FORAGE_RANGE)),
+        },
+        Goal::Expand {
             toward: out_from(queen, way, SCOUT_RANGE),
-        };
+        },
+    ];
+    if total == 0 {
+        return (goals, 0);
     }
-    if roll < scouting + foraging {
-        let at = (colony.trail).unwrap_or_else(|| out_from(queen, way, FORAGE_RANGE));
-        return Goal::Forage { at };
-    }
-    Goal::Guard
+    let roll = seed.at(&[plan]) % total;
+    let rolled = match roll {
+        roll if roll < scouting => 2,
+        roll if roll < scouting + foraging => 1,
+        _ => 0,
+    };
+    (goals, rolled)
 }
 
 /// A cell `range` out from `from` in one of the eight ways, by `roll`.

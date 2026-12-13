@@ -38,7 +38,12 @@ pub(in crate::entities) fn mind_mobs(
         sense(mob, due, around, overheard, tick);
     }
     // Each hive thinks once for all its members (`brain::think_hives`).
-    let sensed = (around.level, around.creatures, around.behaviours);
+    let sensed = (
+        around.level,
+        around.creatures,
+        around.behaviours,
+        around.brains,
+    );
     think_hives(mobs, hives, due, sensed, tick);
     let thinking = (mobs.iter().enumerate())
         .filter(|(_, mob)| !mob.still && !mob.peaceful())

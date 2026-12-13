@@ -12,6 +12,7 @@ use shared::spell::Spell;
 use shared::spot::Spot;
 
 use super::BotView;
+use super::kit::ARROWS;
 use crate::entities::arena_view::MobView;
 
 /// How a bot plays.
@@ -26,6 +27,9 @@ pub(super) enum Style {
     /// Stands at the edge unseen (god mode), so a scene of mobs alone is
     /// still a level in use.
     Watcher,
+    /// Walks across the field to the far side, unarmed, never stopping or
+    /// fighting (passing a hive's worker, `scenario::Layout::Passing`).
+    Walker,
 }
 
 impl Style {
@@ -36,6 +40,7 @@ impl Style {
             Self::Archer => "archer",
             Self::Caster => "caster",
             Self::Watcher => "watcher",
+            Self::Walker => "walker",
         }
     }
 }
@@ -52,7 +57,11 @@ pub(super) struct Bot {
     pub style: Style,
     /// A caster's spell.
     pub spell: Option<Spell>,
+    /// Where a walker walks to.
+    pub walk_to: Option<(i64, i64)>,
     steps: u32,
+    /// Shots an archer has loosed: once its arrows are spent it closes in.
+    shots: u32,
 }
 
 impl Bot {
@@ -60,7 +69,9 @@ impl Bot {
         Self {
             style,
             spell,
+            walk_to: None,
             steps: 0,
+            shots: 0,
         }
     }
 
@@ -79,13 +90,21 @@ impl Bot {
         if me.busy || self.style == Style::Watcher {
             return Vec::new();
         }
+        if self.style == Style::Walker {
+            let Some(goal) = self.walk_to.filter(|&goal| goal != at) else {
+                return Vec::new();
+            };
+            return (self.step(me, at, goal, true, (level, taken)))
+                .into_iter()
+                .collect();
+        }
         let Some(mob) = (mobs.iter()).min_by_key(|mob| apart(at, mob.position)) else {
             return Vec::new();
         };
         let near = apart(at, mob.position);
         let target = Some(mob.id);
         let ranged = match self.style {
-            Style::Archer => Some(ClientMessage::UseAbility {
+            Style::Archer if self.shots < ARROWS => Some(ClientMessage::UseAbility {
                 ability: Ability::RangedAttack,
                 target,
             }),
@@ -105,6 +124,7 @@ impl Bot {
                 }
             }
             Some(shot) if near <= RANGE => {
+                self.shots += u32::from(self.style == Style::Archer);
                 let mut said: Vec<_> = face().map(ClientMessage::Face).into_iter().collect();
                 said.push(shot);
                 said

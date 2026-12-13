@@ -205,7 +205,7 @@ fn hive_think(mobs: &mut [super::super::Mob], hives: &mut Hives, tick: u64) {
         mobs,
         hives,
         &mut due,
-        (&level, &[], Behaviours::built_in_ref()),
+        (&level, &[], Behaviours::built_in_ref(), &Brains::default()),
         tick,
     );
 }
@@ -345,17 +345,18 @@ fn a_brain_rules_out_what_it_moves_below_nothing() {
 }
 
 #[test]
-fn no_net_beat_the_hand_written_scores_yet() {
+fn only_the_hive_and_colony_nets_beat_the_hand_written_scores() {
     // PR 11's nets came out even with the hand-written scores on fresh seeds,
-    // so every category keeps them; the hive has no creature to train with.
+    // so those categories keep them; PR 14's hive and colony nets beat theirs.
     let brains = Brains::built_in();
     for net in [
         &brains.prey,
         &brains.predator,
         &brains.warband,
         &brains.caster,
-        &brains.hive,
     ] {
         assert!(net.is_none());
     }
+    assert!(brains.hive.is_some());
+    assert!(brains.colony.is_some());
 }

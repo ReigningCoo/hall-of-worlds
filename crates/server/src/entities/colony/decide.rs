@@ -9,12 +9,14 @@ use shared::behaviour::{Caste, Defence, Family, HiveWeights};
 use shared::dungeon::Level;
 use shared::id::Id;
 
-use super::super::brain::Hives;
+use super::super::brain::{Hives, Net};
 use super::super::{Doing, Mob, Spot};
 use super::Orders;
+use super::count::count;
 use super::errand::{errand, recruited};
 use super::intruder::intruder;
-use super::pick::{Colony, pick_goal};
+use super::judge::choose_goal;
+use super::pick::Colony;
 
 /// Where alarms were laid this tick, by family.
 pub(in crate::entities) type Fresh = BTreeMap<Family, (i64, i64)>;
@@ -33,11 +35,12 @@ const UNKNOWN_BREED: (HiveWeights, Defence) = (
 
 /// Each hive's goal and its members' orders; `fresh` holds where alarms were
 /// laid this tick, by family, and gets any the colony lays itself. Members
-/// set going are put in `due` to act.
+/// set going are put in `due` to act. With a colony `net`, the goal is
+/// weighed by it (`judge`).
 pub(in crate::entities) fn decide(
     mobs: &mut [Mob],
     hives: &mut Hives,
-    (level, creatures): (&Level, &[Spot]),
+    (level, creatures, net): (&Level, &[Spot], Option<&Net>),
     (fresh, due): (&mut Fresh, &mut BTreeSet<(u64, Id)>),
     tick: u64,
 ) {
@@ -69,12 +72,18 @@ pub(in crate::entities) fn decide(
             family,
             queen_at: record.queen_at,
             weights,
+            defence,
             alarm: record.alarm.map(|(at, _)| at),
             trail: record.trail,
             intruder: seen,
         };
+        let counted = match net {
+            Some(_) => count(&members, creatures, level, record.queen_at),
+            None => Default::default(),
+        };
+        let last = record.orders.map(|orders| orders.goal);
         record.orders = Some(Orders {
-            goal: pick_goal(&colony, tick),
+            goal: choose_goal(&colony, &counted, (net, last), tick),
             weights,
             defence,
             queen_at: record.queen_at,

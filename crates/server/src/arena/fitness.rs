@@ -6,6 +6,7 @@
 
 use super::bout::Bout;
 use super::brain::Brain;
+use super::breed::{breed_truth, passed};
 use super::measure::measure;
 use super::nature::nature;
 use super::outcome::Ended;
@@ -26,10 +27,17 @@ pub(super) struct Score {
 pub(super) fn score(bout: &Bout) -> (Score, Tally) {
     let tally = measure(bout);
     let kind = (bout.scenario.mobs.iter().find(|group| group.tested)).map(|group| group.kind);
-    let nature = kind.map_or(500, |kind| nature(kind, &tally));
-    let challenge = match bout.scenario.fair {
-        true => challenge(bout.ended, &tally),
-        false => hunt_or_hide(bout.scenario.brain, &tally),
+    // Hives are true to their breed and caste rather than their race's drives.
+    let hive = bout.scenario.brain == Brain::Hive;
+    let nature = match (hive, kind) {
+        (true, _) => breed_truth(bout),
+        (false, Some(kind)) => nature(kind, &tally),
+        (false, None) => 500,
+    };
+    let challenge = match (bout.scenario.fair, hive) {
+        (true, _) => challenge(bout.ended, &tally),
+        (false, true) => passed(bout),
+        (false, false) => hunt_or_hide(bout.scenario.brain, &tally),
     };
     let readable = readable(&tally);
     let penalty = penalty(bout.scenario.brain, &tally);
@@ -81,11 +89,12 @@ fn readable(tally: &Tally) -> u32 {
     (1000.0 - lost).max(0.0) as u32
 }
 
-/// Holding off unhurt (not for prey), standing stuck and doing one thing
+/// Holding off unhurt (not for prey, nor hives, whose workers keep away by
+/// breed: `breed_truth` judges them), standing stuck and doing one thing
 /// nearly all the time.
 fn penalty(brain: Brain, tally: &Tally) -> u32 {
     let kiting = match (brain, tally.near) {
-        (Brain::Prey, _) | (_, 0) => 0,
+        (Brain::Prey | Brain::Hive, _) | (_, 0) => 0,
         (_, near) => (tally.held_off * 1000 / near / 2).min(300),
     };
     let stuck = (tally.stuck * 40 / tally.tested.max(1)).min(300);

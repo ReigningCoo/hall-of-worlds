@@ -1,9 +1,10 @@
 //! Setting a bout out: a new server, its bots joined and kitted on a farm's
 //! open field, the level cleared and the scene's mobs put on it in bands.
 
-use shared::behaviour::Band;
+use shared::behaviour::{Band, Family};
 use shared::grimoire::{Grimoire, MobMagic};
 use shared::id::Id;
+use shared::mob::InHive;
 use shared::poi::PoiKind;
 use shared::protocol::{CharacterId, ClientMessage};
 use shared::rng::Seed;
@@ -12,6 +13,7 @@ use shared::spot::Spot;
 use super::bot::{Bot, Style};
 use super::field::{ENOUGH, Field};
 use super::kit::kit;
+use super::nest::{bot_cells, mob_cells};
 use super::scenario::Scenario;
 use super::server::Server;
 use crate::entities::arena_view::{ArenaMob, Brains, add_arena_mob, clear_mobs, use_brains};
@@ -45,14 +47,16 @@ pub(super) fn set_out(scenario: &Scenario, seed: Seed, brains: Brains) -> Result
     let (place, field) = find_field(&mut server)?;
     let mut bots = Vec::new();
     for (n, &style) in scenario.bots.iter().enumerate() {
-        let cell = field.place(false, n, scenario.bots.len());
+        let (cell, walk_to) = bot_cells(scenario, field, n, scenario.bots.len());
         let Spot { x, y } = Spot::middle_of(cell);
         server.say(n, &ClientMessage::DevTeleport { x, y });
         let kit = kit(style, seed.derive("kit").derive(&n.to_string()));
         let client = &mut server.clients_mut()[n];
         client.arm(kit.items, &kit.held, &kit.skills);
         client.god_mode = style == Style::Watcher;
-        bots.push(Bot::new(style, kit.spell));
+        let mut bot = Bot::new(style, kit.spell);
+        bot.walk_to = walk_to;
+        bots.push(bot);
     }
     server.tick();
     let world = server.world_mut();
@@ -60,7 +64,8 @@ pub(super) fn set_out(scenario: &Scenario, seed: Seed, brains: Brains) -> Result
     use_brains(world, Some(brains));
     let grimoire = world.populations.5.clone();
     let against: Vec<CharacterId> = ids.iter().copied().map(CharacterId).collect();
-    let all: usize = scenario.mobs.iter().map(|group| group.count).sum();
+    let cells = mob_cells(scenario, field);
+    let family = Family(seed.derive("hive").value());
     let (mut n, mut tested) = (0, Vec::new());
     for (g, group) in scenario.mobs.iter().enumerate() {
         let band = Band(
@@ -72,10 +77,16 @@ pub(super) fn set_out(scenario: &Scenario, seed: Seed, brains: Brains) -> Result
             let id = mob_id(seed.derive(&format!("mob {g} {k}")), group, &grimoire)?;
             let new = ArenaMob {
                 kind: group.kind,
-                cell: field.place(true, n, all),
+                cell: cells[n],
                 id,
                 band,
                 against: against.clone(),
+                hive: group.hive.map(|hive| InHive {
+                    family,
+                    caste: hive.caste,
+                    breed: hive.breed,
+                    sting: false,
+                }),
             };
             if !add_arena_mob(world, place, new) {
                 return Err(format!(
