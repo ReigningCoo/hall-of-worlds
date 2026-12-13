@@ -201,6 +201,14 @@ fn frozen_mobs_stay_put_until_let_go() {
     run(&mut test, 60);
     assert_eq!(mobs(&test)[0].position, (5, 16));
     test.send(&[ClientMessage::DevMobs(DevMobTool::Freeze(false))]);
-    run(&mut test, 60);
-    assert_ne!(mobs(&test)[0].position, (5, 16));
+    // Let go, it steps or acts: a caster (its id is new each run) may cast
+    // from where it stands.
+    let id = mobs(&test)[0].id;
+    let mut woke = false;
+    for _ in 0..60 {
+        run(&mut test, 1);
+        woke |=
+            mobs(&test)[0].position != (5, 16) || test.world.acted.iter().any(|one| one.who == id);
+    }
+    assert!(woke, "it moved or acted once let go");
 }

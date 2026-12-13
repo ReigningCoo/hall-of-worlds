@@ -3,10 +3,12 @@
 //! freezing them all.
 
 use shared::dungeon::{Cell, Level};
+use shared::grimoire::MobMagic;
 use shared::id::Id;
 use shared::mob::chosen_spawns;
 use shared::protocol::{DevMob, DevMobTool, ServerMessage};
 use shared::rng::Seed;
+use shared::vitals::Vital;
 
 use super::made::DEV_MOB_NUMBERS;
 use super::{Mob, dressed};
@@ -68,8 +70,28 @@ fn inspect(client: &mut Client, world: &mut ServerWorld, mob: Id) -> bool {
     else {
         return true;
     };
-    let lines = super::inspect::describe(one, kind, character.as_ref(), tick, world.mobs_frozen);
+    let mut lines =
+        super::inspect::describe(one, kind, character.as_ref(), tick, world.mobs_frozen);
+    lines.push(magic_line(one, world));
     client.link.send(&ServerMessage::DevMobInfo { mob, lines })
+}
+
+/// The mob's magic as `MobMagic::of` rolls it: style, Magic % and spells.
+fn magic_line(mob: &Mob, world: &ServerWorld) -> String {
+    match MobMagic::of(mob.kind, mob.id, &world.populations.5) {
+        None => "Magic: none".into(),
+        Some(magic) => {
+            let keys: Vec<&str> = magic.spells.iter().map(|one| one.key.as_str()).collect();
+            let tick = world.action_clock.ticks();
+            let mana = mob.vitals.at(Vital::Mana, mob.limits(), tick).as_f32();
+            format!(
+                "Magic: {:?} {}%, Mana {mana:.1}; {}",
+                magic.style,
+                magic.magic_percent,
+                keys.join(", ")
+            )
+        }
+    }
 }
 
 /// Puts the mob on its cell of the player's site level, if it can stand there

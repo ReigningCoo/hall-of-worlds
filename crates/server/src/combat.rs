@@ -116,6 +116,8 @@ pub(crate) struct Fight {
     pub out_of_position: shared::combat::OutOfPosition,
     pub revealed: shared::combat::Revealed,
     pub bleed: Option<(shared::combat::Bleed, Id)>,
+    /// A caster mob's own casting lately (`entities::choice`'s cast).
+    pub cast: crate::entities::CastMemory,
 }
 
 impl Fight {
