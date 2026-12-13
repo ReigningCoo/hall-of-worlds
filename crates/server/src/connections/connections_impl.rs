@@ -2,6 +2,8 @@
 
 use shared::protocol::{CharacterId, ServerLink};
 
+mod arena_view;
+
 use super::{Client, Connections};
 use crate::accounts::Accounts;
 

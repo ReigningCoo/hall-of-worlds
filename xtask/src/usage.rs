@@ -57,4 +57,10 @@ Tasks:
   fight [fights=2000] [armour=none|padded|leather|mail|plate] [skill=0]
           Fights between equal median creatures by the combat rules, with
           each kind of weapon: how many seconds they last.
+  arena list | play <scene or category> | train <category> [key=value...]
+          The headless arena: mobs' brains in scenes against player bots,
+          by the server's own rules. play writes replays of the
+          hand-written scores (or net=<file>); train evolves a brain
+          (generations=20 population=16 bouts=1 seed=1 threads=), writing
+          it, a log and the best's replays to arena/ in the target folder.
 ";

@@ -59,7 +59,7 @@ pub(crate) struct Facts {
 
 impl Facts {
     /// What `mob` makes of those `around` it.
-    pub(crate) fn of(mob: &Mob, around: &Around) -> Self {
+    pub(in crate::entities) fn of(mob: &Mob, around: &Around) -> Self {
         let mut facts = Self::default();
         let mut nearest: Option<(i64, (i64, i64))> = None;
         let in_sight = (around.creatures.iter())

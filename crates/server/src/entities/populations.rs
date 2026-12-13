@@ -2,13 +2,16 @@
 
 use std::collections::BTreeMap;
 
+pub(crate) mod arena_view;
+
 use super::Population;
 use crate::storage::SiteId;
 
 /// The mobs on the levels in use.
 /// The second is how each race behaves on this server (`BehaviourTable`, its
 /// mods'), which mobs' choices go by; the last the spells mobs may know
-/// (`GrimoireTable`, its mods').
+/// (`GrimoireTable`, its mods'). The seventh, when set, are the brains mobs
+/// think with in place of the built-in ones: the arena's (`crate::arena`).
 #[derive(Debug, Default)]
 pub(crate) struct Populations(
     pub(crate) BTreeMap<(SiteId, u32), Population>,
@@ -17,6 +20,7 @@ pub(crate) struct Populations(
     pub(crate) crate::sites::inn::InnFolks,  // the inn's folk, minded by it
     pub(crate) crate::connections::cast::MobCasts, // their spells under way
     pub(crate) std::sync::Arc<shared::grimoire::Grimoire>,
+    pub(crate) Option<std::sync::Arc<super::brain::Brains>>, // the arena's brains
 );
 
 impl Populations {
@@ -29,6 +33,7 @@ impl Populations {
             Default::default(),
             Default::default(),
             shared.grimoire.clone(),
+            None,
         )
     }
 

@@ -21,6 +21,12 @@ path = "src/main.rs"
 # A networked server only: without `listen` there is nothing to listen with.
 required-features = ["listen"]
 
+# The headless arena and trainer for mobs' brains (`cargo xtask arena`): the
+# server's own rules, no window, no saves.
+[[bin]]
+name = "hall-of-worlds-arena"
+path = "src/bin/arena.rs"
+
 [dependencies]
 shared.workspace = true
 serde.workspace = true

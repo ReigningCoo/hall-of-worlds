@@ -9,6 +9,7 @@
 //! characters (`storage`) and accounts (`accounts`) in its own data folder.
 
 mod accounts;
+pub mod arena;
 mod behaviours;
 mod blood;
 mod clock;

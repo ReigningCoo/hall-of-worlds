@@ -18,15 +18,17 @@ mod personality;
 #[cfg(feature = "debug-api")]
 mod report;
 
-pub(crate) use brains::Brains;
+pub(crate) use brains::{BrainFile, Brains};
 pub(super) use facts::{Facts, Wellbeing, wellbeing_of};
 #[cfg(test)]
 pub(super) use hive::Caste;
 pub(super) use hive::{HiveMember, Hives, think_hives};
+pub(crate) use inputs::INPUTS;
 #[cfg(any(test, feature = "debug-api"))]
 pub(super) use inputs::NAMES;
 pub(super) use judge::{Thought, describe, judge};
-pub(super) use net::Net;
+pub(crate) use net::{HIDDEN, Net};
+pub(crate) use outputs::OUTPUTS;
 pub(super) use outputs::{Judged, SLOTS};
 #[cfg(any(test, feature = "debug-api"))]
 pub(super) use personality::{Personality, cunning};

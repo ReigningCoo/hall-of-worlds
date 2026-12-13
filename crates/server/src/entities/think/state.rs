@@ -47,7 +47,6 @@ impl Think {
     }
 
     /// What it thinks as, once it has thought.
-    #[cfg(feature = "debug-api")]
     pub(crate) fn category(&self) -> Option<Category> {
         self.category
     }
