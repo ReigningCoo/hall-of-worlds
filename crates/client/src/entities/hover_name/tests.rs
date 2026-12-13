@@ -43,3 +43,24 @@ fn a_named_mob_goes_by_its_name_and_occupation_others_by_their_kind() {
     assert_eq!(hover_name(&look(Some(title)), &lang).0, "Mara Tull, waiter");
     assert_eq!(hover_name(&look(None), &lang).0, "Human");
 }
+
+#[test]
+fn a_hive_member_goes_by_its_colour_and_caste() {
+    use shared::behaviour::Caste;
+    use shared::sheet::Trait;
+    let lang = Lang::new(Language::English);
+    let ant = |colour: u8, caste: Caste| {
+        let mut appearance = shared::sheet::Appearance::default();
+        appearance.0.insert(Trait::CoatColour, colour);
+        caste.show_on(&mut appearance);
+        let look = EntityLook {
+            kind: CreatureKind::GiantAnt,
+            appearance,
+            ..look(None)
+        };
+        hover_name(&look, &lang).0
+    };
+    assert_eq!(ant(0, Caste::Worker), "Giant Ant Worker");
+    assert_eq!(ant(1, Caste::Soldier), "Giant Red Ant Soldier");
+    assert_eq!(ant(1, Caste::Queen), "Giant Red Ant Queen");
+}

@@ -64,6 +64,9 @@ pub(super) fn step_allowed(
     if taken.contains(&to) || (fenced && leaves_pen(level, mob.position, to)) {
         return None;
     }
+    if super::queen::leaves_chamber(mob, to) {
+        return None;
+    }
     Some((to, squeeze))
 }
 

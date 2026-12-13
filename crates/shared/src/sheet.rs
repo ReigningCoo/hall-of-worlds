@@ -57,6 +57,8 @@ pub enum Trait {
     HairStyle,
     Beard,
     Markings,
+    /// A hive member's caste (`behaviour::Caste`), for its body's shape.
+    Caste,
 }
 
 impl Trait {
@@ -70,6 +72,7 @@ impl Trait {
             Self::HairStyle => "Hair style",
             Self::Beard => "Beard",
             Self::Markings => "Markings",
+            Self::Caste => "Caste",
         }
     }
 }

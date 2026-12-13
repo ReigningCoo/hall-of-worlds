@@ -36,6 +36,8 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::Pigeon
         | CreatureKind::Quail => "monsters/chicken1.png",
         CreatureKind::Drider => "monsters/spiderblack.png",
+        // (No ant among the pictures yet; its model stands on the token anyway.)
+        CreatureKind::GiantAnt => "monsters/spiderblack.png",
         CreatureKind::Giant => "monsters/gianthill.png",
         // (No donkey, mule, camel, llama, alpaca or reindeer among the pictures
         // yet.)

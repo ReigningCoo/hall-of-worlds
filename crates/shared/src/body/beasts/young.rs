@@ -62,6 +62,8 @@ impl Young {
         let base = match beast.plan {
             Plan::Fourfoot(_) => FOURFOOT,
             Plan::Bird(_) => BIRD,
+            // Never young: hives are never told their larvae (a grown body).
+            Plan::Arthropod(_) => FOURFOOT,
         };
         match kind {
             // Leggy calf, big ears, horn buds.

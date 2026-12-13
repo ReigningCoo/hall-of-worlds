@@ -227,7 +227,7 @@ fn each_race_on_a_site_is_one_band_on_every_level() {
     let mut mobs = spawns(seed, 0, PoiKind::Crypt, &level, &[]);
     mobs.extend(spawns(seed, 1, PoiKind::Crypt, &level, &[]));
     for one in &mobs {
-        assert_eq!(one.family, None);
+        assert_eq!(one.hive, None);
         for other in &mobs {
             assert_eq!(one.band == other.band, one.kind == other.kind);
         }

@@ -20,8 +20,6 @@ mod report;
 
 pub(crate) use brains::{BrainFile, Brains};
 pub(super) use facts::{Facts, Wellbeing, wellbeing_of};
-#[cfg(test)]
-pub(super) use hive::Caste;
 pub(super) use hive::{HiveMember, Hives, think_hives};
 pub(crate) use inputs::INPUTS;
 #[cfg(any(test, feature = "debug-api"))]

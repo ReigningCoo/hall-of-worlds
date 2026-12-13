@@ -48,6 +48,8 @@ pub(super) fn blend(a: &Parts, b: &Parts, t: i32) -> Parts {
         spurs: mix(a.spurs, b.spurs, t),
         coat_shape,
         coat_length,
+        mandibles: mix(a.mandibles, b.mandibles, t),
+        antennae: mix(a.antennae, b.antennae, t),
     }
 }
 
@@ -90,6 +92,8 @@ pub(in crate::body) fn scaled(parts: &Parts, share: i32) -> Parts {
         knob: size(parts.knob),
         spurs: size(parts.spurs),
         coat_length: size(parts.coat_length),
+        mandibles: size(parts.mandibles),
+        antennae: size(parts.antennae),
         ..*parts
     }
 }

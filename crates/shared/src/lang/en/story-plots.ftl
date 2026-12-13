@@ -262,6 +262,10 @@ creature-giant = { $count ->
     [one] giant
    *[other] giants
 }
+creature-giant-ant = { $count ->
+    [one] giant ant
+   *[other] giant ants
+}
 creature-goat = { $count ->
     [one] goat
    *[other] goats

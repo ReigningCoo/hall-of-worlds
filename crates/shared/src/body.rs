@@ -12,6 +12,7 @@ mod beasts;
 mod biped_view;
 mod bipeds;
 mod blend;
+mod castes;
 mod growth;
 mod hair;
 mod head_on_frame;
@@ -46,7 +47,7 @@ pub use measured_person::{MeasuredUpright, PERSON_TRUNK};
 pub use parts::{Coat, Ears, Feet, Horns, NONE, Parts, Snout, Tail, Wings};
 pub use proportions::{PERSON, Proportions};
 pub use rings::{HEAD_RINGS, RINGS, Ring};
-pub use taurs::{TAURS, Taur};
+pub use taurs::{Arthropod, TAURS, Taur};
 
 /// Which side of the body, as its owner sees it: left is towards the picture's right.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]

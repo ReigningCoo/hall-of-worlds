@@ -28,6 +28,8 @@ pub enum CreatureKind {
     Dwarf,
     Elf,
     Giant,
+    /// A giant ant, living in hives underground by breed and caste.
+    GiantAnt,
     Goat,
     Goblin,
     Goose,

@@ -24,6 +24,7 @@ mod hair;
 mod head;
 mod horns;
 mod humps;
+mod insect;
 mod legs;
 mod marks;
 mod morph;
@@ -159,6 +160,7 @@ fn neck_and_head(triangles: &mut Vec<Triangle>, layout: &Layout) {
         ),
     );
     features::head(triangles, layout, &layout.parts);
+    insect::feelers(triangles, layout);
 }
 
 /// A person's neck: round, from a little into the trunk to a little into the head.

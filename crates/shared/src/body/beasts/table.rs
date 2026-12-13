@@ -3,6 +3,7 @@
 use super::super::measured::{COW, DOG, HORSE};
 use super::super::measured_heads::{COW_HEAD, HORSE_HEAD, WOLF_HEAD};
 use super::super::parts::{Ears, Feet, Horns, NONE, Parts, Snout, Tail, Wings};
+use super::insects::GIANT_ANT;
 use super::livestock::{GOAT, PIG, SHEEP, WATER_BUFFALO, YAK};
 use super::livestock_birds::{DUCK, GOOSE, GUINEAFOWL, MUSCOVY_DUCK, PIGEON, QUAIL, TURKEY};
 use super::livestock_more::{
@@ -13,7 +14,7 @@ use super::{Beast, Bird, CHICKEN_HEAD, Fourfoot, Plan, bird_sexes, livestock_sex
 /// The animals drawn, measured from the research's heights and lengths (the
 /// middle of each range); the kept animals after the first five are in
 /// `livestock.rs`, `livestock_more.rs` and `livestock_birds.rs`.
-pub const BEASTS: [Beast; 25] = [
+pub const BEASTS: [Beast; 26] = [
     Beast {
         name: "Horse",
         plan: Plan::Fourfoot(Fourfoot {
@@ -175,4 +176,5 @@ pub const BEASTS: [Beast; 25] = [
     GUINEAFOWL,
     PIGEON,
     QUAIL,
+    GIANT_ANT,
 ];

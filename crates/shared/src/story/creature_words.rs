@@ -27,6 +27,7 @@ impl Selector for CreatureKind {
             Dwarf => "dwarf",
             Elf => "elf",
             Giant => "giant",
+            GiantAnt => "giant-ant",
             Goat => "goat",
             Goblin => "goblin",
             Goose => "goose",

@@ -148,6 +148,23 @@ const SPIDER_CHITIN: &[Choice] = &[
     colour("Purple", [72, 44, 88]),
 ];
 
+/// A giant ant's chitin: a breed's colour (`behaviour::Breed::colour`).
+const ANT_CHITIN: &[Choice] = &[
+    colour("Black", [26, 24, 26]),
+    colour("Red", [150, 46, 26]),
+    colour("Brown", [92, 58, 34]),
+    colour("Yellow", [180, 138, 52]),
+];
+
+/// A hive member's castes, in `behaviour::Caste::ALL`'s order: the colour is
+/// unused (the shape is the caste's).
+const CASTES: &[Choice] = &[
+    colour("Worker", [0, 0, 0]),
+    colour("Scout", [0, 0, 0]),
+    colour("Soldier", [0, 0, 0]),
+    colour("Queen", [0, 0, 0]),
+];
+
 const SCORPION_CHITIN: &[Choice] = &[
     colour("Black", [34, 30, 30]),
     colour("Red-brown", [112, 52, 34]),
@@ -237,8 +254,8 @@ impl Trait {
     /// perhaps only for one gender: `Choice::gender`).
     pub fn choices_for(self, kind: CreatureKind) -> &'static [Choice] {
         use CreatureKind::{
-            Birdfolk, Drider, Dwarf, Elf, Goblin, Kobold, Lizardfolk, Minotaur, Orc, ScorpionMan,
-            Wolf,
+            Birdfolk, Drider, Dwarf, Elf, GiantAnt, Goblin, Kobold, Lizardfolk, Minotaur, Orc,
+            ScorpionMan, Wolf,
         };
         match self {
             Self::Height => HEIGHT,
@@ -258,6 +275,7 @@ impl Trait {
             },
             Self::CoatColour => livestock_coat(kind).unwrap_or(match kind {
                 Drider => SPIDER_CHITIN,
+                GiantAnt => ANT_CHITIN,
                 ScorpionMan => SCORPION_CHITIN,
                 Wolf => WOLF_COAT,
                 Minotaur => BULL_COAT,
@@ -268,6 +286,10 @@ impl Trait {
                 _ => super::bird_looks::bird_feathers(kind).unwrap_or(HEN_FEATHERS),
             },
             Self::Markings => markings_choices(kind),
+            Self::Caste => match kind {
+                GiantAnt => CASTES,
+                _ => &[],
+            },
         }
     }
 }

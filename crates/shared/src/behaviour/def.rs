@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{BandVariant, Relation, Temper};
+use super::{BandVariant, Breed, Relation, Temper};
 use crate::creature::CreatureKind;
 
 /// How strongly a race is driven to each thing, 0 to 100: what its choices
@@ -126,6 +126,9 @@ pub struct BehaviourDef {
     /// The kinds of band it has, rolled per band by weight.
     #[serde(default = "common")]
     pub bands: Vec<BandVariant>,
+    /// Its breeds, for a race that lives in hives (`Breed`); none for the rest.
+    #[serde(default)]
+    pub breeds: Vec<Breed>,
 }
 
 fn neutral() -> Relation {
@@ -137,7 +140,7 @@ fn common() -> Vec<BandVariant> {
 }
 
 /// Whether a key is lower case letters, digits and `_`, and not empty.
-fn is_key(key: &str) -> bool {
+pub(super) fn is_key(key: &str) -> bool {
     !key.is_empty()
         && key
             .chars()
@@ -186,6 +189,15 @@ impl BehaviourDef {
                     }
                 }
             }
+        }
+        for (at, breed) in self.breeds.iter().enumerate() {
+            if self.breeds[..at]
+                .iter()
+                .any(|before| before.key == breed.key)
+            {
+                return Err(format!("{race:?}: two breeds are {:?}", breed.key));
+            }
+            breed.check(race)?;
         }
         Ok(())
     }

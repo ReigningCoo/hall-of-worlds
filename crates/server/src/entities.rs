@@ -74,6 +74,7 @@ mod notice;
 mod on_ground;
 mod population;
 mod populations;
+mod queen;
 mod quest_mobs;
 mod regear;
 #[cfg(test)]

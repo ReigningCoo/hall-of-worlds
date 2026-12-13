@@ -12,14 +12,18 @@ How each race of creature behaves, as data (mob behaviour plan PR 1; the plan: `
 - `behaviour/band.rs`: `Band` (`of_site`), `Family`, `Member`, `BandVariant` (`common`, `rolled`).
 - `behaviour/relation.rs`: `Relation`, `Behaviours::relation`.
 - `behaviour/table.rs`: `Behaviours`.
+- `behaviour/breed.rs`: `Breed` (a hive race's breeds, mob combat plan PR 12), `Castes`, `HiveWeights`, `Defence`; `Breed::rolled`, `check`. Tests in `behaviour/hive_tests.rs`.
+- `behaviour/caste.rs`: `Caste` (Worker, Scout, Soldier, Queen): size, attribute shares, shown on and read from a look's `Trait::Caste`.
 
 ## Public API
 
-- `BehaviourDef { kind, temper, drives, defends, alarm, hunts, flee, fences, fears_fire, desires, other_bands, bands }`: `kind` is the race and its key (a mod's entry replaces the game's); everything after `drives` may be left out (`Defends::Band`, no alarm, no prey, `Straight`, `Through`, no fear of fire, no desires, `Relation::Neutral`, one "common" band). `check()` an error for a mod's author (a drive over 100, a call or variant key not lower case, digits and `_`, hunting its own race, no or weightless or repeated variants, a race in two of a variant's lists).
+- `BehaviourDef { kind, temper, drives, defends, alarm, hunts, flee, fences, fears_fire, desires, other_bands, bands, breeds }`: `kind` is the race and its key (a mod's entry replaces the game's); everything after `drives` may be left out (`Defends::Band`, no alarm, no prey, `Straight`, `Through`, no fear of fire, no desires, `Relation::Neutral`, one "common" band). `check()` an error for a mod's author (a drive over 100, a call or variant key not lower case, digits and `_`, hunting its own race, no or weightless or repeated variants, a race in two of a variant's lists).
 - `Drives { aggression, courage, curiosity, wander, cohesion, guarding, desire }`, 0 to 100 each (`named()`).
 - `Defends::{Nobody, Band, Allies}`, `Alarm { call, loudness (cells for normal hearing in the open) }`, `Flee::{Straight, Zigzag}`, `Fences::{Through, Seldom, Never}`, `Desire::{Food, Coins, Weapons, Armour, Potions, Ammo}` (`ALL`; `wants(kind)`: Food the Food category, Coins any coin, Weapons the Weapons category, Armour the Armour category or a shield, Potions a bottle, Ammo any ammunition; `any_wants(desires, kind)`; `for_gear()`: all but Food and Coins, which the server takes only when worth it to the mob, mob combat abilities plan PR 7); `hunts` races taken as prey (wild only).
 - `Temper::{Friendly, Neutral, Timid, Territorial, Hostile}`; `CreatureKind::temper()` reads the built-in table, so client and server agree whatever a server's mods say (re-exported as `creature::Temper`).
-- `Band(u64)`: a band's number, shared by its members (`mob::Spawn::band`); `Band::of_site(seed, kind)`. `Family(u64)`: reserved, unused. `Member { kind, band }`.
+- `Band(u64)`: a band's number, shared by its members (`mob::Spawn::band`); `Band::of_site(seed, kind)`. `Family(u64)`: a hive (`mob::InHive::family`), rolled with its hive. `Member { kind, band }`.
+- `Breed { key, weight, colour, sting, members, castes, weights, defence }` (mob combat plan PR 12): a hive race's breeds (only giant ants have any; a mod may add more): its weight, a `Trait::CoatColour` choice by name, whether it stings, how many beside the queen, `Castes { workers, scouts, soldiers }` shares, `HiveWeights { scouting, foraging, protecting, recruitment }` (0 to 100; data only, used from PR 13) and `Defence::{Queen, Nest, Member}` (what turns the colony). `Breed::rolled(breeds, family)` picks by weight from the hive's number. Checked: a race with breeds must have `Trait::Caste` in its looks, the colour its own.
+- `Caste::{Worker, Scout, Soldier, Queen}`: `size(race)` (a queen a size bigger), `attributes(race's)` (each a share of the race's), `of_look(look, kind)`, `show_on(look)`.
 - `BandVariant { key, weight, allies, rivals, enemies }`: a kind of band a race has; `BandVariant::rolled(variants, band)` picks by weight from the band's number, so nothing is saved.
 - `Relation::{Kin, Ally, Neutral, Rival, Enemy}`; `Behaviours::relation(one, other)`: the same band `Kin`; then what `one`'s rolled variant lists the other's race as (enemies, rivals, allies); then another band of its own race its `other_bands`; else `Neutral`. From `one`'s side only.
 - `Behaviours`: `built_in()`, `built_in_ref()`, `read(ron_text)` (each checked, a race twice refused), `merge(defs)` (replacing by race; how many replaced), `of(kind)` (falls back to the game's own), `iter`, `len`, `is_empty`.
@@ -30,7 +34,7 @@ How each race of creature behaves, as data (mob behaviour plan PR 1; the plan: `
 
 ## Used by
 
-- `creature` (`Temper`, `temper()`: `feeling_about`, `reaction`), `mob` (`Spawn::band`, `family`), server `behaviours.rs` (loading mods, `BehaviourTable`), server `entities/choice` (`Behaviours::of`, `relation` for friends in sight, `Ways`), server `entities/curious.rs` (`alarm`, `curiosity`, band calls by `relation`), server `entities/desire.rs` (`desires`, `Desire::wants`, the desire drive), and through `temper()` the server's `entities` (territory, timid, watching) and `quests/standing.rs`.
+- `creature` (`Temper`, `temper()`: `feeling_about`, `reaction`), `mob` (`Spawn::band`, `hive_spawns` with `Breed` and `Caste`), server `behaviours.rs` (loading mods, `BehaviourTable`), server `entities/choice` (`Behaviours::of`, `relation` for friends in sight, `Ways`), server `entities/curious.rs` (`alarm`, `curiosity`, band calls by `relation`), server `entities/desire.rs` (`desires`, `Desire::wants`, the desire drive), and through `temper()` the server's `entities` (territory, timid, watching) and `quests/standing.rs`.
 
 ## Notes
 

@@ -62,6 +62,8 @@ impl CreatureKind {
             Chicken | Guineafowl | Turkey => 300,
             Minotaur => 240,
             Wolf => 240,
+            // Compound eyes round the head.
+            GiantAnt => 270,
             Birdfolk | Drider | Lizardfolk => 180,
             Beggar | Centaur | Dwarf | Elf | Giant | Goblin | Halfling | Human | Kobold | Orc
             | ScorpionMan => 120,
@@ -106,6 +108,8 @@ impl CreatureKind {
             Kobold | Orc => senses(Normal, DarkSight::Dark, Normal, Keen),
             Minotaur => senses(Normal, DarkSight::Low, Normal, Keen),
             Wolf => senses(Keen, DarkSight::Dark, Keen, Keen),
+            // Weak eyes, a keen nose (its antennae) and feeling the ground shake.
+            GiantAnt => senses(Poor, DarkSight::Dark, Normal, Keen),
         }
     }
 }

@@ -270,3 +270,31 @@ fn every_blade_finds_a_skill_to_practise() {
         assert!(Weapon::UNARMED.attack_skill(kind).is_some(), "{kind:?}");
     }
 }
+
+#[test]
+fn an_extra_natural_weapon_takes_its_turn_after_the_kinds_own() {
+    use crate::creature::CreatureKind::GiantAnt;
+    let attributes = Attributes::all(100);
+    let bare = Wielded {
+        main: Weapon::UNARMED,
+        off: None,
+        shield: None,
+        slung: None,
+    };
+    let fighter = Fighter::mob(GiantAnt, &attributes, bare, &[], Guard::NONE);
+    let natural = |n, extra| fighter.swing_with(n, extra).weapon;
+    assert_eq!(natural(0, None), Weapon::natural(Natural::Bite));
+    assert_eq!(natural(1, None), Weapon::natural(Natural::Bite));
+    assert_eq!(
+        natural(0, Some(Natural::Sting)),
+        Weapon::natural(Natural::Bite)
+    );
+    assert_eq!(
+        natural(1, Some(Natural::Sting)),
+        Weapon::natural(Natural::Sting)
+    );
+    assert_eq!(
+        natural(2, Some(Natural::Sting)),
+        Weapon::natural(Natural::Bite)
+    );
+}
