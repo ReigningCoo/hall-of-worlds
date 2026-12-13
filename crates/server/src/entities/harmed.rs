@@ -148,6 +148,7 @@ pub(crate) fn harm_mob(
     let def = behaviours.of(kind);
     let (doing, scores) = after_harm(one, &by, feeling, (def, friends), tick);
     one.scores = scores;
+    one.wake(super::think::Wake::Harmed);
     if let Some(doing) = doing {
         one.doing = doing;
         one.target = doing.target();

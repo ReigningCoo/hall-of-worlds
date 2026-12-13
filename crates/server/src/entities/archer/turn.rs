@@ -14,6 +14,7 @@ use shared::relief::Relief;
 use shared::spot::CELL_SPAN;
 
 use super::super::fight::MobBlow;
+use super::super::think::Intention;
 use super::super::{Mob, Spot, Taken, cells_apart};
 use super::Archery;
 use super::step_back::step_back;
@@ -61,16 +62,23 @@ pub(in super::super) fn archer_turn(
     let apart = cells_apart(mob.position, spot.position);
     let archery = mob.archery.as_ref()?;
     if !archery.in_hand {
-        return swap_back_turn(mob, apart);
+        let cost = swap_back_turn(mob, apart);
+        return swapping(mob, cost);
     }
     if !archery.ready() {
-        return draw_turn(mob, true);
+        let cost = draw_turn(mob, true);
+        return swapping(mob, cost);
     }
     let me = Body::on(relief, mob.spot, mob.size());
     let them = Body::on(relief, spot.at, spot.kind.def().size);
     let strength = mob.spells.attributes().unwrap_or(&mob.attributes).strength;
     if apart <= TOO_NEAR {
-        return step_back(mob, level, spot.position, taken).or_else(|| draw_turn(mob, false));
+        if let Some(cost) = step_back(mob, level, spot.position, taken) {
+            mob.acts(Intention::BackOff);
+            return Some(cost);
+        }
+        let cost = draw_turn(mob, false);
+        return swapping(mob, cost);
     }
     let range = shot_range(archery, strength)?;
     // Inside its range, it backs off between shots, never twice running.
@@ -80,6 +88,7 @@ pub(in super::super) fn archer_turn(
         && let Some(cost) = step_back(mob, level, spot.position, taken)
     {
         mob.archery.as_mut()?.stepped = true;
+        mob.acts(Intention::KeepRange);
         return Some(cost);
     }
     let archery = mob.archery.as_ref()?;
@@ -91,6 +100,7 @@ pub(in super::super) fn archer_turn(
     // Mobs have no skills yet: aimed and reloaded as by someone unskilled.
     let timing = shot_timing(&held, strength, 0, Some(quiver.from), &[]);
     let lands_in = ticks_for(timing.wind_up(), mob.speed);
+    mob.acts(Intention::KeepRange);
     mob.fight.pending = Some(Pending {
         target: after,
         act: Act::Shoot,
@@ -108,4 +118,12 @@ pub(in super::super) fn archer_turn(
         ready_in: ticks_for(timing.cost(), mob.speed) as u32,
     });
     Some(timing.cost())
+}
+
+/// A swap between what it shoots with and its sidearm, if `cost` is one.
+fn swapping(mob: &mut Mob, cost: Option<u32>) -> Option<u32> {
+    if cost.is_some() {
+        mob.acts(Intention::SwapWeapon);
+    }
+    cost
 }

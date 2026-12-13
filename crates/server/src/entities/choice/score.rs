@@ -14,6 +14,9 @@ pub(in super::super) const MARGIN: i32 = 10;
 /// Keeping away from someone too near (timid mobs, or one under Fear).
 const KEEP_AWAY: i32 = 60;
 const APPROACH: i32 = 40;
+/// Choices about someone are scored only for the nearest this many it sees
+/// (all count towards its fear).
+pub(in super::super) const CANDIDATES: usize = 6;
 
 /// What scoring needs to know of the mob itself.
 #[derive(Clone, Copy, Debug)]
@@ -41,7 +44,7 @@ fn guard_score(drives: Drives) -> i32 {
 /// to go up to for one that fears fire.
 pub(in super::super) fn score(mind: &Mind, seen: &[Seen]) -> (Vec<Scored>, i32) {
     let mut options = Vec::new();
-    for one in seen {
+    for one in nearest(seen, CANDIDATES) {
         let by_fire = mind.fears_fire && one.near_fire;
         let option = match one.wants {
             Wants::Nothing => None,
@@ -89,4 +92,30 @@ pub(in super::super) fn pick(options: &[Scored], current: Option<Choice>) -> Opt
         Some(now) if best.score <= now.score + MARGIN => Some(now.choice),
         _ => Some(best.choice),
     }
+}
+
+/// The nearest `most` of `seen`, in the order they were seen.
+fn nearest(seen: &[Seen], most: usize) -> impl Iterator<Item = &Seen> {
+    let mut aparts: Vec<i64> = seen.iter().map(|one| one.apart).collect();
+    aparts.sort_unstable();
+    // Those at the furthest distance kept are kept only as far as `most` allows.
+    let furthest = aparts
+        .get(most.wrapping_sub(1))
+        .copied()
+        .unwrap_or(i64::MAX);
+    let mut room = most
+        - aparts
+            .iter()
+            .filter(|&&apart| apart < furthest)
+            .count()
+            .min(most);
+    seen.iter()
+        .filter(move |one| match one.apart.cmp(&furthest) {
+            std::cmp::Ordering::Less => true,
+            std::cmp::Ordering::Equal if room > 0 => {
+                room -= 1;
+                true
+            }
+            _ => false,
+        })
 }

@@ -90,6 +90,7 @@ pub(super) fn rally(
         let def = behaviours.of(one.kind);
         let (doing, scores) = after_harm(one, by, feeling, (def, friends), tick);
         one.scores = scores;
+        one.wake(super::think::Wake::Alarm);
         if let Some(doing) = doing {
             let at_rest = one.doing == Doing::Idle;
             one.doing = doing;
