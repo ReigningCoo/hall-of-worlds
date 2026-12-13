@@ -83,7 +83,7 @@ What an effect leaves on you for a while shows in the bar at the top of the scre
 
 Harmful magic is resisted, so some of it always gets through and some is lost. Harm, cold, poison and drained Mana are resisted by Aura, with the Warding skill. Being held still, calmed and frightened are resisted by Will, with Warding; curses, slowing and weakening by Aura, with Warding. A Warding spell makes you better at both. Taking an effect away is never resisted.
 
-Spells never kill you or any other player: harm from your own spells stops at 1 Health.
+Players' spells never kill you or any other player: harm from your own spells stops at 1 Health. Creatures' spells can kill you (see [Creatures](creatures)).
 
 ## Mana
 

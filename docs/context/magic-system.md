@@ -2,7 +2,7 @@
 
 All built (PR 13 the last). Owner's decisions (2026-11-23), worked out in conversation. Spells stop being abilities. One **Magic** ability, known by everyone from the start, opens a spell design panel. In it, a spell is built from **steps** the way an Alchemy process or a Cooking grid is: where it happens, and what it does there. Designed spells are kept in each character's **spellbook**, named, favourited, and dragged onto the action bar to be cast by hand or automatically.
 
-Every rule is a whole-number formula in `shared` (a new `shared::spell`, beside `shared::magic`), so the panel's cost and preview always match what the server does. The client sends a spell's design; the server checks it against the caster's skills and does everything else. Mobs can cast designed spells by the same rules later.
+Every rule is a whole-number formula in `shared` (a new `shared::spell`, beside `shared::magic`), so the panel's cost and preview always match what the server does. The client sends a spell's design; the server checks it against the caster's skills and does everything else. Mobs cast designed spells by the same rules (the grimoire's: mob combat abilities plan, `docs/context/shared/grimoire.md`).
 
 Today's Heal becomes two spells: **Heal** (a Heal step alone, on yourself) and **Healing Missile** (Missile → Heal).
 
@@ -193,6 +193,6 @@ Wild's practice moves when saves load: Beasts to Social's Animals, Plants to Ear
 - Curse and Identify on items chosen from the inventory; traps for Identify to find; Darkness on spots.
 - Calm and Fear on players; Light and Darkness kept on levels for later comers.
 - Parties, hirelings and pets as friends.
-- Mobs designing spells. Mobs casting is built (mob combat abilities plan PRs 3 to 5: they cast the grimoire's spells, `docs/context/shared/grimoire.md`, choosing when by a style of their own, `docs/context/mob-behaviour.md`), at a quarter of the harm; learned choosing comes with that plan's brains.
+- Mobs designing spells. Mobs casting is built (mob combat abilities plan PRs 3 to 5: they cast the grimoire's spells, `docs/context/shared/grimoire.md`, choosing when by a style of their own, `docs/context/mob-behaviour.md`), at a quarter of the harm, by hand-written scores (the casters' brain was trained but not switched on); Escape spells are never chosen yet (`todo-mob-combat-leftovers`).
 - Learning rare effects (Teleport, say) from books or trainers, if not every effect should be open from the start.
 - The rest of the combination table.

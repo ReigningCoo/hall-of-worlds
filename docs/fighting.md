@@ -6,7 +6,7 @@ parent: Gameplay
 
 # Fighting
 
-Every creature can fight, with weapons or with its bare hands. You fight with **Attack**, an ability every creature knows, and can mend wounds with **Heal**, the first spell. New characters start with Heal in the first slot of the action bar and Attack in the second.
+Every creature can fight, with weapons or with its bare hands. You fight with **Attack**, an ability every creature knows, and can mend wounds with **Heal**, the first spell. New characters start with Heal in the first slot of the action bar and Attack in the second. How creatures fight back is on [Creatures](creatures).
 
 ## Attacking
 
