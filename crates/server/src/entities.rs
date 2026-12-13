@@ -71,6 +71,7 @@ mod on_ground;
 mod population;
 mod populations;
 mod quest_mobs;
+mod regear;
 #[cfg(test)]
 mod remake_for_tests;
 mod run;
@@ -188,27 +189,27 @@ pub(crate) struct Mob {
     way_back: Vec<Hop>,
     energy: Energy,
     speed: u32,
-    /// Its speed without spells (`chill.rs`: `speed` is this, chilled and
-    /// paced).
+    /// Its speed without spells (`chill.rs`: `speed` is this chilled, paced).
     own_speed: u32,
     /// Chilled by a spell: until when (`chill.rs`).
     chilled: Option<u64>,
     /// Spells' effects lying on it (`spells.rs`). Not saved.
     spells: MobSpells,
-    /// What can be seen of what it wears, from when it was made: mobs don't change
-    /// clothes.
+    /// What can be seen of what it wears (`regear`).
     shown: Vec<WornLook>,
     /// What it wears, for its armour where blows land (`combat::Fighter::worn`).
     worn: Vec<shared::item::Item>,
     /// How strong a trail it leaves, as a percentage.
     scent: u32,
-    /// What it is like, for fighting (`Spawn::attributes`), with what it wears'.
+    /// What it is like as rolled (`Spawn::attributes`), before what it wears.
+    rolled: Attributes,
+    /// What it is like, for fighting: `rolled` with what it wears'.
     attributes: Attributes,
     /// Every bonus from what it wears, for its most Health and Mana.
     bonuses: shared::bonus::Totals,
     /// Its Health: not saved, so a mob unloaded is whole again.
     vitals: Vitals,
-    /// What it holds to fight with, from what it was made with.
+    /// What it holds to fight with (`regear`).
     wielded: Wielded,
     fight: Fight,
     /// Who has harmed it lately, to share in killing it. Not saved.

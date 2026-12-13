@@ -4,10 +4,10 @@
 use shared::creature::Size;
 use shared::id::Id;
 use shared::item::Inventory;
-use shared::mob::{Memory, Spawn, scent_strength};
-use shared::sheet::Sheet;
+use shared::mob::{Memory, Spawn};
 use shared::spot::Spot;
 
+use super::regear::Geared;
 use super::{Doing, Mob};
 use crate::storage::SiteId;
 
@@ -29,13 +29,9 @@ impl Mob {
     /// A mob as rolled (`spawn`), carrying `carrying`, belonging on level
     /// `home_level`: at rest at home, remembering nothing.
     pub(super) fn new(id: Id, spawn: &Spawn, carrying: &Inventory, home_level: u32) -> Self {
-        let sheet = Sheet {
-            attributes: spawn.attributes,
-            gender: spawn.gender,
-            ..Sheet::new(spawn.kind)
-        };
-        // Dressed, as players are: mobs don't change clothes, so once.
-        let bonuses = sheet.totals(&carrying.worn, 0);
+        // Dressed, as players are; worked out again when its gear changes
+        // (`Mob::regear`).
+        let geared = Geared::of(spawn.kind, spawn.gender, &spawn.attributes, carrying);
         Mob {
             id,
             kind: spawn.kind,
@@ -54,17 +50,18 @@ impl Mob {
             home_level,
             way_back: Vec::new(),
             energy: Default::default(),
-            speed: sheet.speed(carrying),
-            own_speed: sheet.speed(carrying),
+            speed: geared.own_speed,
+            own_speed: geared.own_speed,
             chilled: None,
             spells: Default::default(),
-            shown: carrying.shown(),
-            worn: carrying.worn.clone(),
-            scent: scent_strength(carrying),
-            attributes: bonuses.attributes(&spawn.attributes),
-            bonuses,
+            shown: geared.shown,
+            worn: geared.worn,
+            scent: geared.scent,
+            rolled: spawn.attributes,
+            attributes: geared.attributes,
+            bonuses: geared.bonuses,
             vitals: Default::default(),
-            wielded: shared::combat::Wielded::of(carrying),
+            wielded: geared.wielded,
             fight: Default::default(),
             harmed_by: Default::default(),
             pacing: Default::default(),
@@ -82,7 +79,7 @@ impl Mob {
             wariness: Default::default(),
             foes: Default::default(),
             passed_over: None,
-            archery: super::archer::Archery::of(carrying),
+            archery: geared.archery,
         }
     }
 
