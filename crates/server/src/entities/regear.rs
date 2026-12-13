@@ -71,6 +71,7 @@ impl Mob {
         self.attributes = geared.attributes;
         self.own_speed = geared.own_speed;
         self.archery = geared.archery;
+        self.fight.drink.potions = super::choice::potions_of(carrying);
         self.repace(tick);
         let after = self.limits();
         self.vitals.rebase(before, after, tick);

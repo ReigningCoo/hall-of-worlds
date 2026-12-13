@@ -79,7 +79,8 @@ pub(super) fn gear_of(kind: CreatureKind) -> &'static [(u64, &'static [(ItemKind
 
 /// Rolls a mob's gear, each place on its own so changing one moves no others.
 /// A ranged weapon (`ranged_gear`) comes first, so it is held, and a shield
-/// (`shield_gear`) last, so it goes in the other hand.
+/// (`shield_gear`) after the rest, so it goes in the other hand; potions
+/// (`potion_gear`) last.
 pub(super) fn roll_gear(
     roll: &impl Fn(i64) -> u64,
     kind: CreatureKind,
@@ -104,5 +105,6 @@ pub(super) fn roll_gear(
         roll_drop(&mut rng, &table)
     });
     let shield = super::shield_gear::roll_shield_gear(roll, kind);
-    ranged.into_iter().chain(rest).chain(shield).collect()
+    let potions = super::potion_gear::roll_potion_gear(roll, kind);
+    (ranged.into_iter().chain(rest).chain(shield).chain(potions)).collect()
 }

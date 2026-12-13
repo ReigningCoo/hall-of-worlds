@@ -6,7 +6,7 @@ use shared::dungeon::line_is_clear;
 use shared::id::Id;
 use shared::item::{Inventory, ItemKind, MadeAt, Quality, StackLimits, coin_items};
 use shared::item_form::{give_blade_within, give_blunt_within};
-use shared::mob::{GIVE_REACH, Habitat, give_mob_shield};
+use shared::mob::{GIVE_REACH, Habitat, give_mob_potion, give_mob_shield};
 use shared::produce::{Source, suit_to_place};
 use shared::protocol::CharacterId;
 use shared::sheet::{Attributes, Sheet};
@@ -20,7 +20,7 @@ use crate::storage::{MobRecord, SiteId};
 /// A new mob's belongings: it wears what it can, and keeps the rest in its
 /// inventory while there is room, its money last as the fewest coins. Only what is
 /// worn or a weapon (a blade or a blunt one) is made to its size; a shield is
-/// its kind's. Armour is made to suit its `attributes`
+/// its kind's, a bottle holds its potion. Armour is made to suit its `attributes`
 /// where it can be (`suited`). Its fruit and vegetables are what it foraged on
 /// `land`.
 pub(super) fn dressed(
@@ -47,6 +47,10 @@ pub(super) fn dressed(
         }
         // Its kind's shield (`shared::mob`'s `shield_gear`), not any.
         if item == ItemKind::Shield && !give_mob_shield(&mut new, kind) {
+            continue;
+        }
+        // Its potion (`shared::mob`'s `potion_gear`), not an empty bottle.
+        if item == ItemKind::Bottle && !give_mob_potion(&mut new) {
             continue;
         }
         suit_to_place(&mut new, land, Source::Foraged);

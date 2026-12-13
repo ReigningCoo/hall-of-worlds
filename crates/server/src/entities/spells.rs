@@ -8,7 +8,9 @@
 //! its attributes in a fight, a Calm keeps it from being unfriendly to anyone
 //! (`feeling.rs`), and Fear sends it fleeing whoever cast it. A coated
 //! weapon's poison (ranged weapons plan PR 8, `coating::wound`) drains and
-//! weakens it the same way, as from whoever struck it.
+//! weakens it the same way, as from whoever struck it. A potion it drank
+//! (mob combat abilities plan PR 6) lies on it the same way, its attributes
+//! counting in fights.
 
 use shared::bonus::{Effect, Source, Stat, Totals};
 use shared::coating::Wound;
@@ -120,8 +122,10 @@ impl MobSpells {
         self.guard = Guard::of(&totals);
         self.resisting = totals.per_mille(Stat::Resistance);
         self.pace = totals.per_mille(Stat::Speed);
+        // Attributes moved by a Blessing, a Weakness, a wound or a potion.
         let weakened = self.is_under(Source::Coated(Wound::Weakening));
-        let blessed = self.has(BLESSED) || self.has(WEAKENED) || weakened;
+        let drunk = (self.effects.iter()).any(|e| matches!(e.source, Source::Potion(_)));
+        let blessed = self.has(BLESSED) || self.has(WEAKENED) || weakened || drunk;
         self.attributes = blessed.then(|| totals.attributes(base));
         if !self.effects.iter().any(|e| drains(e.source)) {
             self.poisoner = None;

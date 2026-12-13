@@ -41,4 +41,11 @@ impl Inventory {
         };
         smallest(true).or_else(|| smallest(false))
     }
+
+    /// Every stack of potions carried, bags too, never a quest item: what a
+    /// mob may drink (`entities/drink` on the server).
+    pub fn potion_stacks(&self) -> Vec<&Item> {
+        let stacks = self.stacks_where(Item::is_potion);
+        stacks.map(|(stack, _)| stack).collect()
+    }
 }
