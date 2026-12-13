@@ -60,6 +60,7 @@ mod stock_def;
 mod tailor_def;
 mod tanning_def;
 mod tool_def;
+mod trap_def;
 mod under_def;
 mod wood_def;
 mod woodwork_def;

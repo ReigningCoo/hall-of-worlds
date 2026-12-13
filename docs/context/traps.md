@@ -1,0 +1,109 @@
+# Traps plan
+
+The owner's decisions and the PR list (approved 2026-12-13). Built so far: PR 1, the data (`shared: trap`).
+
+## Context
+
+The game has no traps yet. Some things are waiting for them: the skill tree's `stealth/traps/{setting,disarming}` and `survival/hunting/trapping` leaves, the Dodge rule in `abilities-skills.md` (athletics/dodging with survival/observation against a trap), Identify cast at the ground (magic leftovers), and `search.md`'s note that floor traps can use the same once-a-second look. The owner wants traps players can make, link and set, traps the generators place, Detect Traps and Disarm Trap abilities, and knowledge of traps shared within a group. Magical traps come later (the owner has ideas and a different form of magic for them).
+
+## Owner's decisions (2026-12-13)
+
+**Every trap has its own trigger.** A trap is one item and is set off its own way. A couple of triggers also exist as items of their own (tripwire, pressure plate). These set off traps elsewhere, for example a tripwire opening a pit behind the player.
+
+**Traps link to traps.** When a trap goes off, it can set off the next one, so a sequence fires in order, like a spell's steps. A trap or a trigger can begin a sequence.
+
+**Safeties.** A more complicated trap can have a safety that makes it safe for a time or for good, so it can't go off; an arrow trap that doesn't shoot, for example:
+- **Lever:** pulled by hand.
+- **Lock:** needs its key (`door::Lock`'s keys).
+- **Heat catch** (a working name; not "bimetallic"): heated with fire, such as a Fire spell.
+- **Hole:** something pushed into it (a stick, a dagger, an arrow).
+- **Sky:** the time of day, a sun or a moon (`shared::celestial`), working by itself.
+
+Puzzles come later. Denizens use the safeties to pass their own traps. Detect Traps can find a safety, and the player knows what it is once they find it.
+
+**Devices:**
+- **Snare:** a cord that holds the creature until it breaks free. The most common kind, an animal trap. Those who know it's there can walk over it safely.
+- **Jaw trap:** steel, made by Smithing. Holds like a snare and also cuts (bleeding).
+- **Pit:** optional spikes. The creature stays in it until it climbs out, with random harm from the fall. Generators place pits now; players can make them only once digging exists.
+- **Spikes:** harm on stepping, then slowed for a short time.
+- **Caltrops:** spikes scattered by hand, visible, slowing.
+- **Arrow trap:** in buildings. Fires several arrows from a point on a wall at the creature that set it off, hitting anything in the way. Good in narrow corridors.
+- **Flaming:** oil or pitch on the ground. Fire (an arrow, a spell) makes it explode for heavy harm and leaves it burning for a while.
+- **Net:** falls from above and tangles everyone in an area.
+- **Deadfall:** falling rocks or a log: one blunt hit and a knockdown (out of position).
+- **Trapdoor:** drops the creature to the level below, with harm from the fall.
+- **Gas:** a spore cloud using the mushroom breathing harm; a covered mouth keeps it off.
+- **Alarm:** bell and string. A loud noise and nothing else. A ground overlay for players with sound off, once sound effects exist. Those who know it's there can walk over it safely.
+
+**Built-in triggers, by kind:**
+- stepping in: snare, jaw trap, spikes, caltrops, pit, trapdoor;
+- crossing a line: tripwire, the alarm's string;
+- opening or unlocking: doors and chests;
+- fire: flaming traps.
+
+**Separate trigger items:** tripwire, pressure plate.
+
+**Doors and chests** can be trapped (needle, gas, alarm, arrow), set off on opening or unlocking. A known door or chest trap shows a red overlay on it.
+
+**Poison:** spikes, caltrops, jaw traps and needles can be coated (`shared::coating`) before setting. Generated poisoned ones count as harder and more dangerous.
+
+**Bleeding:** spikes cause bleeding at a base 50%. The chance falls with the existing dodge check (athletics/dodging with survival/observation, Agility) and with Toughness to resist. No new skill.
+
+**Setting off:** a ground trap goes off when a creature's centre enters its cell, if the creature is heavy enough (a rat doesn't set off a pit). Levitate passes over pressure traps.
+
+**Player traps catch only mobs and animals,** never other players. This matches the rule that other players are neutral and never killed.
+
+**Hunting with snares** is part of this plan: a snare or jaw trap left in the wilderness catches small game on world time, by Survival › Hunting › Trapping.
+
+**Denizens** know their own traps and avoid them, or pass them by kind; at least snares and alarms can be walked over by those who know. Kobolds are the trap-makers.
+
+**What players see:**
+- A known hidden trap is a flat red overlay on its cell, one look per kind; an unidentified one has a plain red look.
+- Only a set-off trap that can be seen (an open pit, sprung spikes) is drawn as itself.
+
+**Knowledge:**
+- Shared with the group: traps and secret doors any member finds, and traps any member sets.
+- A known trap may have gone (set off, disarmed). What the player knows is checked again whenever they pass within 2 cells.
+
+**Abilities:**
+- **Detect Traps:** passive, it finds traps without saying their kind; active, it works like Search but finds only traps (not other hidden things), twice as well. Search says "trap here"; Detect Traps says which kind.
+- **Disarm Trap:** makes a trap safe. By kind, it gives back the device, the trigger, spikes or arrows, left lying on the ground. Failing badly sets the trap off.
+- **Set Trap:** puts a device or trigger from the inventory into the world, with a progress bar; its quality comes from Traps › Setting. Never in The Way Inn or towns. Each character can have only so many set, and they expire.
+
+**Identify** cast at the ground finds traps and their kinds.
+
+## Claude's first guesses (for the owner to check in play)
+
+- Links reach up to 5 cells. A trap or trigger sets off up to 4 next ones, each after a step of about half a second, and a sequence holds at most 8 traps. A link is hidden like a trap. Disarming a trap or trigger stops the sequence there.
+- A lever or hole makes a trap safe for 30 s, unless it is set to stay safe until undone. A heat catch keeps the trap safe for 60 s after heating. A sky safety works by a band of time from `celestial`.
+- Snares and jaw traps are spent until reset; spike plates reset themselves; an arrow trap holds 6 to 12 arrows. Traps wear down (`shared::durability`).
+- Player traps: 10 set per character, expiring after 2 real days.
+- Breaking free and climbing out are Strength and Agility checks against the trap's quality, once a second.
+
+## Reuse
+
+- Finding: `shared::search` (`finds_door`, `door_chance_per_mille`), the server's `connections/messages/searching.rs`, `sites/doors/found.rs` (`learn_secret_doors`, extended to group sharing through `connections/group/mates.rs` / `whereabouts.rs`).
+- Placing from seeds: `door::place_locks`'s pattern (a hash of the poi's seed; the server keeps the state from first use). Chests: `shared::chest`, `shared::furnishings`.
+- Effects: `coating`, `blood` and bleeding, `ranged`'s `entangle.rs` (`Tangle`: held, breaking free), shots in flight (`combat::Shot`, the server's `connections/combat/shoot`), `noise` (a new `Source::Trap`), `alertness` (caught Unaware), `spell`'s Fire, `fungus::handling` (gas), `combat`'s `out_of_position.rs` (trips, deadfalls), site levels' stairs and holes (trapdoors).
+- Hunting: `livestock`'s `Hunted` and `Carcass`, `butchery`.
+- Skills: `stealth/traps/*`, `survival/observation`, `survival/hunting/trapping`, `athletics/dodging`.
+
+## PR split (11)
+
+1. **`shared::trap` data (built):** traps (each with its built-in trigger) and the separate triggers as items (`ItemKind::Trap`, `ItemKind::TrapTrigger`), links into sequences, safeties, a set trap's state, Give Item, context file.
+2. **Rules:** setting off (weight, Levitate, known and careful), sequences step by step, safeties (timed or for good, the sky's own), each trap's effects (held, breaking free and climbing out, spikes' harm with bleeding and slowing, poison, alarm noise, catching fire, falls), and the sums for setting, detecting and disarming.
+3. **Generators:** traps by kind of poi and its denizens (kobolds most), on doors and chests, sequences, safeties placed in reach (levers on walls, holes, keys going to mobs as `place_locks` does), from the seed. Kept by the server and never sent until known.
+4. **Server, traps in play:** traps on levels set off by moves, doors and chests; sequences firing in turn; safeties worked (lever, key, heat from Fire, something pushed in, the sky by itself); effects; resetting.
+5. **Server, knowledge:** per character, shared with the group (secret doors too), checked again within 2 cells; Search's "trap here".
+6. **Server, abilities:** Detect Traps (passive and active), Disarm Trap (items back on the ground), Set Trap with linking, limits and expiry; player traps catching only mobs and animals.
+7. **Client:** red overlays by kind on cells, doors and chests; models of set-off traps and of safeties (levers, holes, heat catches); the abilities on the bar; progress bars; hover names; linking into sequences while setting; working a safety by a click or tap.
+8. **Shots, fire and falls:** arrow traps, flaming traps (exploding, burning, spreading to oil beside), nets, deadfalls, pits, trapdoors, gas.
+9. **Mobs:** denizens avoiding their traps and passing them by kind, answering alarms (needs Mob combat abilities finished, so the brain training isn't undone).
+10. **Making traps and hunting:** Smithing (jaw trap, spikes, caltrops, arrow mechanism), Woodwork (deadfall, plates), cord snares; snares catching small game on world time; Identify finding traps.
+11. **Wiki and leftovers:** `docs/traps.md`, debug menu entries (Show All Traps, Set Trap Here, in `docs/debug-menu.md`), debug API methods, the todo list.
+
+Needs: Mob combat abilities (queue row 1) finished before PR 9. Player-made pits wait for digging (a todo). PRs 7 and 8 need 4 to 6; 10 needs 6.
+
+## Verification
+
+`cargo xtask test` for each PR. Shared rules tested in `trap/tests.rs`; server tests for setting off, linking, sharing, disarming and hunting. A dev copy with `HOW_DEBUG_TITLE=Dev:` and a scratch `HOW_DATA`, a debug API method that places a trap, and screenshots of the overlays. `cargo xtask latest` after each PR.

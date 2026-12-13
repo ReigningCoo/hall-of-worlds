@@ -248,6 +248,8 @@ impl ItemKind {
             | Self::Candles
             | Self::Cask
             | Self::Tap
+            | Self::Trap
+            | Self::TrapTrigger
             | Self::Vessel
             | Self::Bottle
             | Self::Ointment

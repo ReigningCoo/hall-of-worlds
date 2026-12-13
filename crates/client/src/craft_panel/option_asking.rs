@@ -67,6 +67,10 @@ pub fn asking(request: RollRequest, value: OptionValue) -> RollRequest {
             part: Some(design),
             ..request
         },
+        OptionValue::Trap(piece) => RollRequest {
+            trap: Some(piece),
+            ..request
+        },
         OptionValue::FurnitureSize(size) => RollRequest {
             furniture_size: Some(size),
             ..request

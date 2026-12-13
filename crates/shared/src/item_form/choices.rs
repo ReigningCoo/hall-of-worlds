@@ -44,6 +44,8 @@ pub struct Choices {
     pub furniture_sizes: Vec<(u8, u8)>,
     /// A smith's part's designs (`shared::part`), its kind's.
     pub parts: Vec<crate::part::PartDesign>,
+    /// A trap item's devices or triggers (`shared::trap`), its kind's.
+    pub traps: Vec<crate::trap::TrapPiece>,
     /// A torso piece's own parts (smithing plan PR 9): mail's links, weave
     /// and rings, sleeves or none, scales' shape, scales' or lamellae's size.
     pub links: Vec<crate::armour::torso::Links>,
@@ -170,6 +172,7 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
         // Its kind's designs, the sizes they come in, any tree's wood.
         kind if kind.is_furniture() => furniture_choices(kind, request),
         kind if kind.is_part() => crate::part::part_choices(kind, quality, request),
+        ItemKind::Trap | ItemKind::TrapTrigger => crate::trap::trap_choices(kind),
         kind if let Some(hanger) = crate::sheath::Hanger::of(kind) => sheath_choices(hanger),
         ItemKind::Shield => Choices {
             materials: crate::shield::main_materials(),

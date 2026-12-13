@@ -52,6 +52,7 @@ impl ItemForm {
             | Self::Work(_)
             | Self::Furniture(_)
             | Self::Part(_)
+            | Self::Trap(_)
             | Self::Sheath(_)
             | Self::Lace(_)
             | Self::Dyestuff(_)

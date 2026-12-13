@@ -44,9 +44,8 @@ pub fn give_form_to(
             };
             (form, size.unwrap_or(Size::Medium))
         }
-        // An apple: shops and mobs' gear are then suited to their place
-        // (`shared::produce`); Give Item's fruit is chosen as herbs are
-        // (`fruit::dev_fruit`).
+        // An apple: shops and mobs' gear are suited to their place later
+        // (`shared::produce`); Give Item's is chosen as herbs' (`fruit::dev_fruit`).
         ItemKind::Fruit => {
             let def = crate::fruit::Fruits::built_in().get(crate::fruit::APPLE);
             let def = def.expect("the built-in fruits have the apple");
@@ -173,6 +172,10 @@ pub fn give_form_to(
             let made = (size, quality, seed);
             let part = crate::part::part_to(&mut rng, kind, made, request, new_id)?;
             (ItemForm::Part(part), Size::Medium)
+        }
+        ItemKind::Trap | ItemKind::TrapTrigger => {
+            let trap = crate::trap::trap_to(&mut rng, item.kind, request)?;
+            (ItemForm::Trap(trap), Size::Medium)
         }
         // A sheath, scabbard or frog (`shared::sheath`) of a length it is made
         // in, of the leather, core wood or fittings' metal asked for.

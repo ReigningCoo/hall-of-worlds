@@ -13,13 +13,15 @@ use shared::material::Material;
 use shared::part::PartDesign;
 use shared::potion::LiquidKind;
 use shared::ranged::AmmoMake;
+use shared::trap::TrapPiece;
 use shared::vessel::VesselKind;
 
 use super::footwear_value::{self, FootwearValue};
 use super::jewel_value::{self, JewelValue};
 
 /// Every option, in the order the panel shows them.
-pub const FIELDS: [Field; 38] = [
+pub const FIELDS: [Field; 39] = [
+    Field::Trap,
     Field::Part,
     Field::Furniture,
     Field::FurnitureSize,
@@ -80,9 +82,7 @@ pub enum OptionValue {
     Liquid(LiquidKind),
     /// How many effects a bottle holds, 0 for an empty one.
     Effects(u8),
-    /// How big a cask is.
     CaskSize(CaskSize),
-    /// Which vessel.
     Vessel(VesselKind),
     /// Ammunition's make.
     Ammo(AmmoMake),
@@ -92,6 +92,7 @@ pub enum OptionValue {
     FurnitureSize((u8, u8)),
     /// A smith's part's design.
     Part(PartDesign),
+    Trap(TrapPiece),
     /// Torso mail's links, weave and rings (smithing plan PR 9).
     Links(Links),
     Weave(Weave),
@@ -127,6 +128,7 @@ pub fn ui_name(field: Field) -> &'static str {
         Field::Furniture => "furniture",
         Field::FurnitureSize => "furniture_size",
         Field::Part => "part",
+        Field::Trap => "trap",
         Field::Links => "links",
         Field::Weave => "weave",
         Field::Rings => "rings",
@@ -157,6 +159,7 @@ pub fn any(field: Field) -> &'static str {
         Field::Furniture => "Any design",
         Field::FurnitureSize => "Any size",
         Field::Part => "Any design",
+        Field::Trap => "Any trap",
         Field::Links => "Any links",
         Field::Weave => "Any weave",
         Field::Rings => "Any rings",
@@ -198,6 +201,7 @@ pub fn values(field: Field, choices: &Choices) -> Vec<OptionValue> {
             .map(|&v| V::FurnitureSize(v))
             .collect(),
         Field::Part => choices.parts.iter().map(|&v| V::Part(v)).collect(),
+        Field::Trap => choices.traps.iter().map(|&v| V::Trap(v)).collect(),
         Field::Links => choices.links.iter().map(|&v| V::Links(v)).collect(),
         Field::Weave => choices.weaves.iter().map(|&v| V::Weave(v)).collect(),
         Field::Rings => choices.rings.iter().map(|&v| V::Rings(v)).collect(),
@@ -240,6 +244,7 @@ pub fn words(value: OptionValue) -> String {
         OptionValue::Furniture(furniture) => design_name(furniture),
         OptionValue::FurnitureSize((long, short)) => format!("{long} × {short}"),
         OptionValue::Part(design) => design.name().to_string(),
+        OptionValue::Trap(piece) => piece.name().to_string(),
         OptionValue::Links(Links::Butted) => "Butted links".to_owned(),
         OptionValue::Links(Links::Riveted) => "Riveted links".to_owned(),
         OptionValue::Links(Links::RivetedSolid) => "Riveted and solid links".to_owned(),
@@ -280,6 +285,7 @@ pub fn asked(request: &RollRequest, field: Field) -> Option<OptionValue> {
         Field::Furniture => request.furniture.map(V::Furniture),
         Field::FurnitureSize => request.furniture_size.map(V::FurnitureSize),
         Field::Part => request.part.map(V::Part),
+        Field::Trap => request.trap.map(V::Trap),
         Field::Links => request.links.map(V::Links),
         Field::Weave => request.weave.map(V::Weave),
         Field::Rings => request.rings.map(V::Rings),
