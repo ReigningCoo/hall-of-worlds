@@ -7,9 +7,10 @@ use shared::vitals::Vital;
 
 use super::super::Mob;
 use super::Facts;
-use super::hive::{Caste, HiveRecord};
+use super::hive::HiveRecord;
 use super::personality::{FULL, Personality, cunning};
 use crate::combat::health_left;
+use shared::behaviour::Caste;
 
 /// How many inputs a brain takes.
 pub(crate) const INPUTS: usize = 46;

@@ -1,7 +1,7 @@
 //! Mobs fighting: attacking an enemy in reach, and being hit by a player.
 
 use shared::ability::Ability;
-use shared::combat::{Bleed, Body, Fighter, Guard, Placed, Swing, Wielded, in_reach};
+use shared::combat::{Bleed, Body, Fighter, Guard, Natural, Placed, Swing, Wielded, in_reach};
 use shared::creature::CreatureKind;
 use shared::dungeon::Level;
 use shared::id::Id;
@@ -175,7 +175,9 @@ pub(super) fn mob_turn(
     {
         return Some(cost);
     }
-    let swing = mob.fighter().swing(mob.fight.attacks);
+    // A breed's sting takes its turn after its bite (`InHive::sting`).
+    let sting = (mob.hive.is_some_and(|member| member.sting)).then_some(Natural::Sting);
+    let swing = mob.fighter().swing_with(mob.fight.attacks, sting);
     if !reaches(mob, after, &swing) {
         let (me, them) = bodies(mob, after)?;
         return close_in(mob, level, (&me, &them), swing.weapon.reach(), taken);

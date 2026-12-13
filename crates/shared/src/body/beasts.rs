@@ -19,6 +19,7 @@ mod castrates;
 mod chicken_head;
 mod drawn_heads;
 mod drawn_trunks;
+mod insects;
 mod livestock;
 mod livestock_birds;
 mod livestock_more;
@@ -76,6 +77,8 @@ pub struct Bird {
 pub enum Plan {
     Fourfoot(Fourfoot),
     Bird(Bird),
+    /// Many jointed legs along a level body, as an ant's (`taurs::Arthropod`).
+    Arthropod(super::taurs::Arthropod),
 }
 
 /// An animal, by name, with its body's measurements and what it has beyond a plain
@@ -102,6 +105,7 @@ impl Beast {
         match self.plan {
             Plan::Fourfoot(four) => build::fourfoot(&four, self.parts),
             Plan::Bird(bird) => build::bird(&bird, self.parts),
+            Plan::Arthropod(arthropod) => arthropod.layout(self.parts),
         }
     }
 }

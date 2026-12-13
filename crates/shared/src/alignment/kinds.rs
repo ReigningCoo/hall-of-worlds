@@ -16,7 +16,7 @@ impl CreatureKind {
         match self {
             Alpaca | BactrianCamel | Cattle | Chicken | Coo | Donkey | Dromedary | Duck | Goat
             | Goose | Guineafowl | Horse | Llama | Mule | MuscovyDuck | Pig | Pigeon | Quail
-            | Rabbit | Reindeer | Sheep | Turkey | WaterBuffalo | Wolf | Yak => None,
+            | Rabbit | Reindeer | Sheep | Turkey | WaterBuffalo | Wolf | Yak | GiantAnt => None,
             Drider | Goblin | Kobold | Minotaur | Orc => Some(-400),
             Beggar | Halfling => Some(150),
             Birdfolk | Centaur | Dwarf | Elf | Giant | Human | Lizardfolk | ScorpionMan => Some(0),

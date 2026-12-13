@@ -1,12 +1,12 @@
 //! Hive minds: a hive's worth is the hive's. Its members (a `Family`, each
 //! with a caste) share one record, thought once a tick for the whole hive
 //! (`think_hives`); each member then makes its own cheap choice with the
-//! record among its inputs. No hive creature exists yet (ants later): the
-//! brain is built and left untrained.
+//! record among its inputs. Giant ants live in hives (`shared::mob::hive_spawns`);
+//! the brain is built and left untrained (mob combat abilities plan PR 14).
 
 use std::collections::BTreeMap;
 
-use shared::behaviour::Family;
+use shared::behaviour::{Caste, Family};
 
 use super::super::think::Wake;
 use super::super::{Mob, cells_apart};
@@ -18,21 +18,8 @@ pub(crate) const RECRUIT: i64 = 12;
 /// Members within this many cells count as nearby.
 pub(crate) const NEAR: i64 = 10;
 
-/// What a member does for its hive.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Caste {
-    Worker,
-    Soldier,
-    Scout,
-    Queen,
-}
-
-/// A mob that belongs to a hive: none yet.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct HiveMember {
-    pub family: Family,
-    pub caste: Caste,
-}
+/// A mob that belongs to a hive: its family, caste and breed, as spawned.
+pub(crate) type HiveMember = shared::mob::InHive;
 
 /// What a hive knows of itself, shared by every member on the level.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

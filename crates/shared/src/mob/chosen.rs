@@ -75,6 +75,6 @@ pub fn spawn_at(seed: Seed, kind: CreatureKind, number: u32, position: (i64, i64
         coins: roll_coins(&roll, kind),
         penned: false,
         band: Band::of_site(seed, kind),
-        family: None,
+        hive: None,
     }
 }

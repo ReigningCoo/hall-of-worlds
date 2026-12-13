@@ -1,6 +1,7 @@
-//! An eight-legged lower body, as a spider's or a scorpion's: a level front body with
-//! four pairs of legs spread along it, each rising out to its knee and falling to the
-//! ground well out to the side. Its abdomen and any tail are `Parts`.
+//! A many-legged body, as a spider's or a scorpion's below a taur, or an ant's (six
+//! legs and a head of its own): a level front body with its pairs of legs spread
+//! along it, each rising out to its knee and falling to the ground well out to the
+//! side. Its abdomen and any tail, mandibles or antennae are `Parts`.
 
 use super::super::layout::{
     Bone, Girdle, Head, Layout, Limb, MAX_BONES, MAX_LIMBS, Neck, Role, Spine, Station,
@@ -8,7 +9,7 @@ use super::super::layout::{
 use super::super::rings::{RINGS, Ring, from_stations};
 use super::super::{Parts, Side};
 
-/// The measurements of an eight-legged lower body, in millimetres.
+/// The measurements of a many-legged body, in millimetres.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Arthropod {
     /// How high the middle of its front body is.
@@ -21,6 +22,10 @@ pub struct Arthropod {
     pub reach: i32,
     /// The legs' thickness at the body, as a radius.
     pub leg: i32,
+    /// How many pairs of legs: four (a spider, a scorpion) or three (an insect).
+    pub pairs: u8,
+    /// Its own head's length and half width (0 for none: a taur's is the person's).
+    pub head: (i32, i32),
 }
 
 fn share(value: i32, hundredths: i32) -> i32 {
@@ -57,14 +62,17 @@ fn leg(arthropod: &Arthropod, side: Side, along: i32, forward: i32) -> Limb {
 }
 
 impl Arthropod {
-    /// Its layout: a level front body over eight legs, the front pair reaching forwards
-    /// and the back pair back. It has no neck or head of its own to speak of.
+    /// Its layout: a level front body over its legs, the front pair reaching forwards
+    /// and the back pair back. A taur's has no neck or head of its own to speak of.
     pub fn layout(&self, parts: Parts) -> Layout {
         let (across, deep) = self.barrel;
         let mut limbs = [None; MAX_LIMBS];
-        let pairs = [(15, -600), (35, -200), (55, 200), (75, 600)];
+        let pairs: &[(i32, i32)] = match self.pairs {
+            3 => &[(20, -500), (50, 0), (80, 500)],
+            _ => &[(15, -600), (35, -200), (55, 200), (75, 600)],
+        };
         let mut slot = 0;
-        for (hundredths, forward) in pairs {
+        for &(hundredths, forward) in pairs {
             for side in Side::BOTH {
                 limbs[slot] = Some(leg(self, side, share(self.front, hundredths), forward));
                 slot += 1;
@@ -91,8 +99,8 @@ impl Arthropod {
                 pitch: 0,
             },
             head: Head {
-                length: 0,
-                half: (0, 0),
+                length: self.head.0,
+                half: (self.head.1, self.head.1),
                 shape: None,
             },
             limbs,

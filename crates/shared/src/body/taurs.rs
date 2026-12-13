@@ -55,6 +55,8 @@ pub const TAURS: [Taur; 3] = [
             barrel: (320, 260),
             reach: 1300,
             leg: 55,
+            pairs: 4,
+            head: (0, 0),
         }),
         upper: SLENDER,
         parts: Parts {
@@ -71,6 +73,8 @@ pub const TAURS: [Taur; 3] = [
             barrel: (300, 220),
             reach: 1100,
             leg: 50,
+            pairs: 4,
+            head: (0, 0),
         }),
         upper: PERSON,
         parts: Parts {

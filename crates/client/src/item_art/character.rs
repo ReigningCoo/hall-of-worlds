@@ -3,6 +3,7 @@
 
 use bevy::prelude::*;
 use shared::armour::hands::Hand;
+use shared::behaviour::Caste;
 use shared::body::{Hair, Layout};
 use shared::creature::{CreatureKind, Size};
 use shared::gender::Gender;
@@ -56,7 +57,11 @@ pub fn character_look_at(
     appearance: &Appearance,
     worn: &[WornLook],
 ) -> Option<Look> {
-    let layout = Layout::of_stage(kind, gender, stage)?;
+    // A hive member's body is its caste's (`Layout::of_caste`).
+    let layout = match Caste::of_look(appearance, kind) {
+        Some(caste) => Layout::of_caste(kind, caste)?,
+        None => Layout::of_stage(kind, gender, stage)?,
+    };
     let hair = appearance.hair(kind);
     let height = appearance.height_share(kind);
     if layout.worn_frame().is_none() {

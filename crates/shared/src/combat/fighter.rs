@@ -12,8 +12,8 @@ use crate::skill::{SkillId, Skills};
 use crate::vitals::Points;
 
 use super::{
-    Blow, Guard, Hit, Placed, Weapon, Wielded, attack_cost, off_hand_share, power, roll_blow,
-    sector_of, skill_percent, wind_up,
+    Blow, Guard, Hit, Natural, Placed, Weapon, Wielded, attack_cost, off_hand_share, power,
+    roll_blow, sector_of, skill_percent, wind_up,
 };
 
 /// How much practice each blow gives its skill: halved at each level up the
@@ -60,6 +60,17 @@ fn recovered(weapon: &Weapon, cost: u32) -> u32 {
     }
     let wind_up = wind_up(cost);
     wind_up + (cost - wind_up) * FLAIL_RECOVERY / 1000
+}
+
+/// The `n`th natural blow of a kind with `extra` after its own.
+fn natural_turn(kind: CreatureKind, extra: Option<Natural>, n: u64) -> Natural {
+    let own = kind.natural_weapons();
+    let turns = own.len() as u64 + u64::from(extra.is_some());
+    let at = (n % turns) as usize;
+    match own.get(at) {
+        Some(&natural) => natural,
+        None => extra.unwrap_or(own[0]),
+    }
 }
 
 fn dual_skill() -> Option<SkillId> {
@@ -118,9 +129,15 @@ impl Fighter<'_> {
     /// (`CreatureKind::natural_weapons`: a fist, a wolf's bite, horns). A
     /// knuckleduster held is a punch with it, never swapped for those.
     pub fn swing(&self, n: u64) -> Swing {
+        self.swing_with(n, None)
+    }
+
+    /// `swing`, with a natural weapon of its own besides its kind's taking its
+    /// turn after them (a giant red ant's sting, `behaviour::Breed::sting`).
+    pub fn swing_with(&self, n: u64, extra: Option<Natural>) -> Swing {
         let (mut weapon, off_hand) = self.wielded.for_attack(n);
         if weapon.is_bare() {
-            weapon = Weapon::natural(self.kind.natural_attack(n));
+            weapon = Weapon::natural(natural_turn(self.kind, extra, n));
         }
         let skill = skill_percent(self.value(weapon.attack_skill(self.kind)));
         let agility = self.attributes.agility;

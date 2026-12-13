@@ -84,7 +84,7 @@ impl Mob {
             foes: Default::default(),
             passed_over: None,
             archery: geared.archery,
-            hive: None,
+            hive: spawn.hive,
         }
     }
 
@@ -110,9 +110,11 @@ impl Mob {
         self.place(Spot::middle_of(cell));
     }
 
-    /// How big it is, by its kind: its circle on levels.
+    /// How big it is, by its kind (and a hive member's caste: a queen is
+    /// bigger, `Caste::size`): its circle on levels.
     pub(crate) fn size(&self) -> Size {
-        self.kind.def().size
+        let race = self.kind.def().size;
+        self.hive.map_or(race, |member| member.caste.size(race))
     }
 
     /// Whether developer tools made it: it is never kept.

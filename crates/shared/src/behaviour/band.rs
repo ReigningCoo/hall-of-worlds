@@ -1,7 +1,7 @@
 //! Bands: the groups mobs belong to. A wild pack or herd is one band; on a
 //! site, each race is one band (on every level). A band rolls one of its race's
 //! variants (`BandVariant`), each with its own allies, rivals and enemies, from
-//! its number, so nothing about it is saved. Families within bands are reserved.
+//! its number, so nothing about it is saved. A family within a band is a hive.
 
 use serde::{Deserialize, Serialize};
 
@@ -21,8 +21,8 @@ impl Band {
     }
 }
 
-/// A family within a band: reserved for the more intelligent races (never
-/// animals), and not used yet.
+/// A family within a band: a hive (a queen and her castes, `Caste`); later
+/// perhaps the more intelligent races' households.
 #[derive(
     Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
 )]

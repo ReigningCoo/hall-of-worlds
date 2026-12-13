@@ -190,7 +190,7 @@ impl Block<'_> {
                 coins: roll_coins(&own, kind),
                 penned: false,
                 band,
-                family: None,
+                hive: None,
             });
         }
         mobs

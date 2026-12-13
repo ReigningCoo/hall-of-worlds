@@ -3,7 +3,8 @@
 // them to use. A server's mods replace a race's entry by `kind`
 // (`HOW_MODS/behaviours/*.ron`). Drives are 0 to 100. Left out: `defends:
 // Band`, no alarm, hunting nothing, `flee: Straight`, `fences: Through`, not
-// fearing fire, desiring nothing, `other_bands: Neutral`, one "common" band.
+// fearing fire, desiring nothing, `other_bands: Neutral`, one "common" band,
+// no breeds (living in no hives).
 [
     // People.
     (
@@ -158,6 +159,42 @@
         desires: [Food],
         other_bands: Rival,
         bands: [(key: "pack", weight: 1)],
+    ),
+    // Hive creatures (mob combat abilities plan PR 12): a hive is a family of
+    // castes round a queen, rolling one of its race's breeds. A breed's
+    // `weights` and `defence` shape its colony's behaviour (plan PR 13); hives
+    // never grow. `castes` are each caste's share in 100 of the members besides
+    // the queen; `colour` one of the race's Coat choices.
+    (
+        kind: GiantAnt,
+        temper: Territorial,
+        drives: (aggression: 50, courage: 80, curiosity: 40, wander: 40, cohesion: 90, guarding: 80, desire: 50),
+        alarm: Some((call: "alarm_scent", loudness: 12)),
+        desires: [Food],
+        bands: [(key: "colony", weight: 1)],
+        breeds: [
+            // Busy foragers that let passers-by be, unless they come near the queen.
+            (
+                key: "black",
+                weight: 3,
+                colour: "Black",
+                members: (8, 14),
+                castes: (workers: 70, scouts: 15, soldiers: 15),
+                weights: (scouting: 40, foraging: 70, protecting: 30, recruitment: 50),
+                defence: Queen,
+            ),
+            // Fierce and stinging: the whole colony turns on anything near any of them.
+            (
+                key: "red",
+                weight: 2,
+                colour: "Red",
+                sting: true,
+                members: (8, 14),
+                castes: (workers: 45, scouts: 15, soldiers: 40),
+                weights: (scouting: 40, foraging: 40, protecting: 90, recruitment: 90),
+                defence: Member,
+            ),
+        ],
     ),
     // Grazers and kept animals.
     (

@@ -93,10 +93,17 @@ fn every_beast_stands_on_the_ground_without_a_frame() {
             );
             legs += 1;
         }
-        let four = matches!(beast.plan, super::super::Plan::Fourfoot(_));
-        assert_eq!(legs, if four { 4 } else { 2 }, "{}", beast.name);
-        // The head is above the back.
-        assert!(layout.chin()[1] > layout.spine.at(layout.spine.neck_base)[1]);
+        use super::super::Plan;
+        let wanted = match beast.plan {
+            Plan::Fourfoot(_) => 4,
+            Plan::Bird(_) => 2,
+            Plan::Arthropod(body) => i32::from(body.pairs) * 2,
+        };
+        assert_eq!(legs, wanted, "{}", beast.name);
+        // The head is above the back (an insect's in front of its body).
+        if !matches!(beast.plan, Plan::Arthropod(_)) {
+            assert!(layout.chin()[1] > layout.spine.at(layout.spine.neck_base)[1]);
+        }
     }
 }
 

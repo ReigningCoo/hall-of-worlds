@@ -32,8 +32,12 @@ fn abdomen(triangles: &mut Vec<Triangle>, layout: &Layout) {
     );
 }
 
-/// The middle of the head, on top of the neck.
+/// The middle of the head, on top of the neck (an insect's in front of its
+/// body, `insect::skull`).
 pub(super) fn skull(layout: &Layout) -> Vec3 {
+    if super::insect::is_insect(layout) {
+        return super::insect::skull(layout);
+    }
     point(layout.chin()) + Vec3::Y * (layout.head.length / 2) as f32
 }
 

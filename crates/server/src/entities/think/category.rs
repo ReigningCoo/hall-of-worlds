@@ -16,7 +16,7 @@ pub(crate) enum Category {
     Warband,
     /// One that knows spells (`MobMagic`): thinks every `IN_FIGHT` in a fight.
     Caster,
-    /// A member of a hive (`brain::HiveMember`): none yet.
+    /// A member of a hive (`brain::HiveMember`): giant ants.
     Hive,
 }
 

@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::alignment::Alignment;
-use crate::behaviour::{Band, Family};
+use crate::behaviour::Band;
 use crate::creature::CreatureKind;
 use crate::dungeon::{Cell, Level};
 use crate::gender::Gender;
@@ -19,6 +19,7 @@ use crate::wear::WornLook;
 mod chosen;
 mod gear;
 mod herd;
+mod hive;
 mod kept;
 mod looks;
 mod memory;
@@ -37,6 +38,7 @@ pub use chosen::{chosen_spawns, spawn_at};
 #[cfg(test)]
 use gear::gear_of;
 use gear::roll_gear;
+pub use hive::{HIVE_NUMBERS, InHive, hive_spawns};
 pub use kept::site_spawns;
 use looks::looks;
 pub use memory::{
@@ -93,8 +95,9 @@ pub struct Spawn {
     /// The band it belongs to (`shared::behaviour`): its wild pack or herd, or
     /// on a site every one of its race there.
     pub band: Band,
-    /// Its family within the band: reserved, always `None` for now.
-    pub family: Option<Family>,
+    /// The hive it belongs to, with its caste and breed (`hive_spawns`);
+    /// `None` for anything not living in a hive.
+    pub hive: Option<InHive>,
 }
 
 /// How near someone must be to give something, in cells.
@@ -191,7 +194,7 @@ pub fn spawns(
             coins: roll_coins(&roll, kind),
             penned: false,
             band: Band::of_site(seed, kind),
-            family: None,
+            hive: None,
         });
     }
     mobs

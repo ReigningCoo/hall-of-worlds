@@ -3,7 +3,7 @@
 use shared::clearance::{Crowding, Other};
 use shared::creature::CreatureKind;
 use shared::dungeon::line_is_clear;
-use shared::mob::{Memory, site_spawns};
+use shared::mob::{Memory, hive_spawns, site_spawns};
 use shared::poi::Poi;
 use shared::protocol::CharacterId;
 use shared::relief::LevelGround;
@@ -50,7 +50,20 @@ impl ServerWorld {
                 Some(dungeon) => dungeon.spawns(index, &level.level, &stairs),
                 None => Vec::new(),
             },
-            _ => site_spawns(poi.seed, index, poi.kind, level, &stairs, land),
+            // A natural cave's deepest level may be a hive's, and then only its.
+            _ => match hive_spawns(
+                poi.seed,
+                (index, levels),
+                poi.kind,
+                &level.level,
+                &stairs,
+                &self.populations.1,
+            ) {
+                hive if hive.is_empty() => {
+                    site_spawns(poi.seed, index, poi.kind, level, &stairs, land)
+                }
+                hive => hive,
+            },
         };
         if let SiteId::Poi(_) = id {
             let boss =

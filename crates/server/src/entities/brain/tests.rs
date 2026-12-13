@@ -1,4 +1,4 @@
-use shared::behaviour::{Behaviours, Family};
+use shared::behaviour::{Behaviours, Caste, Family};
 use shared::creature::CreatureKind;
 use shared::grimoire::Grimoire;
 use shared::id::Id;
@@ -182,6 +182,8 @@ fn a_mob_is_told_its_traits_health_personality_and_hive() {
     mob.hive = Some(HiveMember {
         family: Family(7),
         caste: Caste::Soldier,
+        breed: 0,
+        sting: false,
     });
     let record = hive_of(&[mob.clone()]);
     let reading = Reading {
@@ -212,6 +214,8 @@ fn a_hive_thinks_once_for_all_and_its_alarm_recruits_those_near() {
         mob.hive = Some(HiveMember {
             family: Family(1),
             caste,
+            breed: 0,
+            sting: false,
         });
         mob
     };

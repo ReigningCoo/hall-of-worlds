@@ -1,6 +1,7 @@
 //! The body parts of each kind of creature.
 
 use super::animals::{CATTLE, COO, WOLF};
+use super::ants::GIANT_ANT;
 use super::guesses::{PERSON, medians};
 use super::livestock::{GOAT, PIG, SHEEP, WATER_BUFFALO, YAK};
 use super::livestock_birds::{DUCK, GOOSE, GUINEAFOWL, MUSCOVY_DUCK, PIGEON, QUAIL, TURKEY};
@@ -140,6 +141,7 @@ impl CreatureKind {
             Self::Drider => DRIDER,
             Self::ScorpionMan => SCORPION_MAN,
             Self::Wolf => WOLF,
+            Self::GiantAnt => GIANT_ANT,
             Self::Dwarf => DWARF,
             Self::Elf => ELF,
             Self::Goblin => GOBLIN,

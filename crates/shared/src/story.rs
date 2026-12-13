@@ -60,7 +60,7 @@ fn is_people(kind: CreatureKind) -> bool {
     match kind {
         Alpaca | BactrianCamel | Cattle | Chicken | Coo | Donkey | Dromedary | Duck | Goat
         | Goose | Guineafowl | Horse | Llama | Mule | MuscovyDuck | Pig | Pigeon | Quail
-        | Rabbit | Reindeer | Sheep | Turkey | WaterBuffalo | Wolf | Yak => false,
+        | Rabbit | Reindeer | Sheep | Turkey | WaterBuffalo | Wolf | Yak | GiantAnt => false,
         Beggar | Birdfolk | Centaur | Drider | Dwarf | Elf | Giant | Goblin | Halfling | Human
         | Kobold | Lizardfolk | Minotaur | Orc | ScorpionMan => true,
     }

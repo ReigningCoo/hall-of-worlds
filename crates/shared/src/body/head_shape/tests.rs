@@ -30,7 +30,10 @@ fn a_snout_reaches_past_the_oval() {
 
 #[test]
 fn every_beast_on_four_legs_has_a_measured_head() {
-    for beast in BEASTS {
+    // An insect's head is a plain oval (`Plan::Arthropod`).
+    let insect =
+        |beast: &super::super::Beast| matches!(beast.plan, super::super::Plan::Arthropod(_));
+    for beast in BEASTS.into_iter().filter(|beast| !insect(beast)) {
         let layout = beast.layout();
         let shape = layout.head.shape.expect(beast.name);
         let rings = shape.rings;

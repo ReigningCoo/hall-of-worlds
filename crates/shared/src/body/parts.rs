@@ -173,6 +173,10 @@ pub struct Parts {
     /// The coat's shape, and how thick a fleece is or how far a skirt hangs.
     pub coat_shape: Coat,
     pub coat_length: i32,
+    /// Mandibles this long, out in front of the head, as an ant's.
+    pub mandibles: i32,
+    /// Antennae this long, up and forwards from the head, as an ant's.
+    pub antennae: i32,
 }
 
 /// A person: nothing more.
@@ -209,4 +213,6 @@ pub const NONE: Parts = Parts {
     spurs: 0,
     coat_shape: Coat::Smooth,
     coat_length: 0,
+    mandibles: 0,
+    antennae: 0,
 };

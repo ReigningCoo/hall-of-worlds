@@ -88,6 +88,8 @@ impl CreatureKind {
             Drider => &[N::Fist, N::Bite],
             ScorpionMan => &[N::Fist, N::Sting],
             Wolf => &[N::Bite],
+            // Mandibles; a breed's sting is the server's (`behaviour::Breed::sting`).
+            GiantAnt => &[N::Bite],
             Cattle | Coo | WaterBuffalo | Yak => &[N::Horns],
             Goat | Sheep => &[N::Butt],
             Reindeer => &[N::Antlers],
@@ -145,6 +147,7 @@ impl CreatureKind {
                 cover: 1000,
                 over: Over::Only(SPIDER),
             }),
+            GiantAnt => NaturalArmour::all(Chitin),
             ScorpionMan => Some(NaturalArmour {
                 coat: Chitin,
                 cover: 1000,
