@@ -6,7 +6,7 @@ use shared::dungeon::line_is_clear;
 use shared::id::Id;
 use shared::item::{Inventory, ItemKind, MadeAt, Quality, StackLimits, coin_items};
 use shared::item_form::{give_blade_within, give_blunt_within};
-use shared::mob::{GIVE_REACH, Habitat, give_mob_potion, give_mob_shield};
+use shared::mob::{GIVE_REACH, Habitat, give_mob_potion, give_mob_shield, suits_hands};
 use shared::produce::{Source, suit_to_place};
 use shared::protocol::CharacterId;
 use shared::sheet::{Attributes, Sheet};
@@ -17,12 +17,16 @@ use crate::connections::Client;
 use crate::ids::new_id;
 use crate::storage::{MobRecord, SiteId};
 
+/// How many times a weapon is made again for a kind whose hands want one
+/// held another way (minotaurs, birdfolk) before it goes without.
+const HAND_TRIES: usize = 12;
+
 /// A new mob's belongings: it wears what it can, and keeps the rest in its
 /// inventory while there is room, its money last as the fewest coins. Only what is
 /// worn or a weapon (a blade or a blunt one) is made to its size; a shield is
 /// its kind's, a bottle holds its potion. Armour is made to suit its `attributes`
-/// where it can be (`suited`). Its fruit and vegetables are what it foraged on
-/// `land`.
+/// where it can be (`suited`), and weapons as its hands take them. Its fruit
+/// and vegetables are what it foraged on `land`.
 pub(super) fn dressed(
     kind: CreatureKind,
     attributes: &Attributes,
@@ -39,12 +43,15 @@ pub(super) fn dressed(
     };
     for &(item, quality) in gear {
         let quality = quality.unwrap_or_default();
-        let mut new = super::suited::suited(attributes, || {
-            crate::connections::made_for(&carrying, item, None, false, quality, made_at)
-        });
-        if !fit_weapon(&mut new, &carrying) {
+        let Some(mut new) = (0..HAND_TRIES).find_map(|_| {
+            let mut new = super::suited::suited(attributes, || {
+                crate::connections::made_for(&carrying, item, None, false, quality, made_at)
+            });
+            // A weapon its kind's hands take (`shared::mob`'s `hands`).
+            (fit_weapon(&mut new, &carrying) && suits_hands(kind, &new)).then_some(new)
+        }) else {
             continue;
-        }
+        };
         // Its kind's shield (`shared::mob`'s `shield_gear`), not any.
         if item == ItemKind::Shield && !give_mob_shield(&mut new, kind) {
             continue;

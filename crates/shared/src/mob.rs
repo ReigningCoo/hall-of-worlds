@@ -18,6 +18,7 @@ use crate::wear::WornLook;
 mod caught;
 mod chosen;
 mod gear;
+mod hands;
 mod herd;
 mod hive;
 mod kept;
@@ -42,6 +43,7 @@ pub use chosen::{chosen_spawns, spawn_at};
 #[cfg(test)]
 use gear::gear_of;
 use gear::roll_gear;
+pub use hands::{GearHands, gear_hands, suits_hands};
 pub use hive::{HIVE_NUMBERS, InHive, hive_spawns};
 pub use kept::site_spawns;
 pub use lairs::{Floor, Lair, who_lives_in};

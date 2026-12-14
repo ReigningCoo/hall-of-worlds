@@ -9,13 +9,13 @@ Mobs' magic as data and rolls (mob combat abilities plan PR 3 of 12, owner's dec
 - `grimoire/role.rs`: `Role` (HealSelf, HealFriend, Harm, Ward, Bless, Dispel, Weaken, Escape; `ALL`).
 - `grimoire/def.rs`: `GrimoireSpell { key, roles, spell }`, `check` (key lower case, digits and `_`; roles, none repeated; `spell::check` with every skill at 100%), `has`, `skills_used` (every effect's and where's skill node).
 - `grimoire/table.rs`: `Grimoire`: `built_in`, `built_in_ref`, `read(ron_text)` (each checked, a key twice refused), `merge` (replacing by key, adding new keys), `get`, `iter`, `with_role`, `len`.
-- `grimoire/style.rs`: `MagicStyle` (Generalist, Healer, Striker, Warder, Hexer), `ROLLED` weights, `weight(role)` 0 to 10, `likes(roles)` (the best of a spell's roles).
-- `grimoire/chance.rs`: `CASTER_KINDS` (kobold, goblin, orc, giant, lizardfolk; owner, 2026-12-12), `caster_permille(kind)`: 5‰ a point the Mind row (median plus kind bonus) averages over 70, at most 400‰; 0 for other kinds.
+- `grimoire/style.rs`: `MagicStyle` (Generalist, Healer, Striker, Warder, Hexer), `ROLLED` weights, `weight(role)` 0 to 10, `likes(roles)` (the best of a spell's roles), `of_kind(kind)` (bestiary plan PR 2: every drider caster a Hexer, every centaur one a Warder; other kinds roll theirs).
+- `grimoire/chance.rs`: `CASTER_KINDS` (kobold, goblin, orc, giant, lizardfolk; owner, 2026-12-12; drider and centaur, bestiary plan PR 2), `caster_permille(kind)`: 5‰ a point the Mind row (median plus kind bonus) averages over 70, at most 400‰; 0 for other kinds.
 - `grimoire/mob_magic.rs`: `MobMagic { style, magic_percent, spells, skills }`, `MobMagic::of(kind, id, grimoire)`, `spell(key)`; `LEAST_MAGIC_PERCENT` 5, `MOST_MAGIC_PERCENT` 30.
 
 ## Public API
 
-- Everything above. `MobMagic::of` rolls from `Id::seed()` derived "mob magic", in order: casts or not (`caster_permille`), style (`ROLLED`), Magic % (5 to 30, so every where can unlock: Point from about 21%), then the `magic` node at that %, its four branches at half; up to 2 spells plus one a 10%, at most 5, picked without repeats by `likes` among the spells `spell::check` allows for those skills; then every skill a known spell uses at half its Magic % to 10 over. `None` when it doesn't cast or could cast nothing liked.
+- Everything above. `MobMagic::of` rolls from `Id::seed()` derived "mob magic", in order: casts or not (`caster_permille`), style (`of_kind`, else `ROLLED`: a kind's own style rolls nothing), Magic % (5 to 30, so every where can unlock: Point from about 21%), then the `magic` node at that %, its four branches at half; up to 2 spells plus one a 10%, at most 5, picked without repeats by `likes` among the spells `spell::check` allows for those skills; then every skill a known spell uses at half its Magic % to 10 over. `None` when it doesn't cast or could cast nothing liked.
 
 ## Depends on
 

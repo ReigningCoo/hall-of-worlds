@@ -16,9 +16,13 @@ A creature that runs from you keeps going until it is a few cells past where it 
 
 ## Shooting
 
-About a third of goblins, kobolds and orcs carry a bow, crossbow or sling. They keep their distance, by their weapon from about 4 to 8 cells, stepping back between shots, and always step back when you come within 2 cells.
+About a third of goblins, kobolds and orcs carry a bow, crossbow or sling, more than half of centaurs a bow, and most birdfolk a sling or throwing darts. They keep their distance, by their weapon from about 4 to 8 cells, stepping back between shots, and always step back when you come within 2 cells.
 
 They count their ammunition. An archer that runs out, or is cornered with nowhere to step back to, draws a sidearm: a goblin's knife, a kobold's dagger or an orc's axe, hung at its belt or carried in its pack (slower to draw). Once it is well away again and has ammunition, it goes back to shooting. A launcher too long for its pack is dropped once its ammunition has run out.
+
+## What they fight with
+
+Besides their bows and slings, centaurs and driders carry spears, scorpion men a spear and often a round shield, and minotaurs a great axe or hammer swung in both hands. Birdfolk's hands are at the ends of their wings, so they hold only one-handed things. All of these peoples may carry some money.
 
 ## Cornered
 
@@ -26,7 +30,7 @@ Any creature running from you that has nowhere further to run may turn on you: i
 
 ## Casting
 
-Some kobolds, goblins, orcs, giants and lizardfolk cast spells, the cleverer kinds more often. They cast spells made of the same steps as yours (see [Magic](magic)), each from a handful it knows, and each caster leans to a way of its own:
+Some kobolds, goblins, orcs, giants, lizardfolk, driders and centaurs cast spells, the cleverer kinds more often. They cast spells made of the same steps as yours (see [Magic](magic)), each from a handful it knows, and each caster leans to a way of its own:
 
 | Way | What it does most |
 | --- | ----------------- |
@@ -35,6 +39,8 @@ Some kobolds, goblins, orcs, giants and lizardfolk cast spells, the cleverer kin
 | Striker | Harms you from a distance |
 | Warder | Wards and blesses its friends as a fight begins |
 | Hexer | Weakens and curses you |
+
+Drider casters are always Hexers, and centaur casters always Warders, looking after their herd.
 
 A caster heals itself once it has lost half its Health, and heals hurt friends it can see. It harms or weakens you from a distance, keeping back as archers do. It wards and blesses its friends when it first sees you, and takes your spells off them. It always keeps enough Mana back to heal itself once. Its friends are its own kind and their allies.
 

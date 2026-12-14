@@ -317,6 +317,8 @@ pub(crate) struct Population {
 #[cfg(test)]
 mod alert_tests;
 #[cfg(test)]
+mod bestiary_gear_tests;
+#[cfg(test)]
 mod blunt_gear_tests;
 #[cfg(test)]
 mod dev_mob_tests;

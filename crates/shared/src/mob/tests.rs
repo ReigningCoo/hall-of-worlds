@@ -311,6 +311,20 @@ fn goblins_carry_clubs_orcs_maces_and_flails_and_beggars_staves() {
         (CreatureKind::Orc, vec![ItemKind::Mace, ItemKind::Flail]),
         (CreatureKind::Giant, vec![ItemKind::Club, ItemKind::Hammer]),
         (CreatureKind::Beggar, vec![ItemKind::Staff]),
+        (CreatureKind::Centaur, vec![ItemKind::Spear, ItemKind::Bow]),
+        (CreatureKind::Drider, vec![ItemKind::Spear]),
+        (
+            CreatureKind::ScorpionMan,
+            vec![ItemKind::Spear, ItemKind::Shield],
+        ),
+        (
+            CreatureKind::Minotaur,
+            vec![ItemKind::Axe, ItemKind::Hammer],
+        ),
+        (
+            CreatureKind::Birdfolk,
+            vec![ItemKind::Sling, ItemKind::ThrowingDart],
+        ),
     ];
     for (creature, kinds) in wanted {
         for kind in kinds {
@@ -324,5 +338,24 @@ fn goblins_carry_clubs_orcs_maces_and_flails_and_beggars_staves() {
                 .count();
             assert!(carried > 5, "{creature:?} {kind:?}: {carried}");
         }
+    }
+}
+
+#[test]
+fn the_bestiarys_peoples_sometimes_carry_money() {
+    for kind in [
+        CreatureKind::Centaur,
+        CreatureKind::Drider,
+        CreatureKind::ScorpionMan,
+        CreatureKind::Minotaur,
+        CreatureKind::Birdfolk,
+    ] {
+        let paid = (0..300)
+            .filter(|&seed| {
+                let roll = |what: i64| Seed::new(seed).at(&[PURPOSE, what]);
+                roll_coins(&roll, kind) > 0
+            })
+            .count();
+        assert!((30..150).contains(&paid), "{kind:?}: {paid}");
     }
 }

@@ -120,3 +120,18 @@ fn a_mod_replaces_a_spell_by_key_and_bad_ones_are_refused() {
         assert!(Grimoire::read(text).is_err(), "{text}");
     }
 }
+
+#[test]
+fn drider_casters_hex_and_centaur_casters_ward() {
+    for (kind, style) in [
+        (CreatureKind::Drider, MagicStyle::Hexer),
+        (CreatureKind::Centaur, MagicStyle::Warder),
+    ] {
+        let casters: Vec<MobMagic> = rolled(kind, 2000)
+            .into_iter()
+            .filter_map(|(_, magic)| magic)
+            .collect();
+        assert!(!casters.is_empty(), "{kind:?}");
+        assert!(casters.iter().all(|magic| magic.style == style), "{kind:?}");
+    }
+}

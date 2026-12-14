@@ -47,6 +47,7 @@ fn goblins_shields_are_hide_and_orcs_wooden_round_ones() {
         for (kind, material) in [
             (CreatureKind::Goblin, Material::Rawhide),
             (CreatureKind::Orc, Material::Linden),
+            (CreatureKind::ScorpionMan, Material::Bronze),
         ] {
             let mut item = Item::new(Id::stand_in(n), ItemKind::Shield);
             assert!(give_mob_shield(&mut item, kind));
