@@ -7,7 +7,7 @@
 //! `SetTrap::sets_off`), sequences firing (`firing`), safeties worked
 //! (`Work`) and the sky's (`Sky::holds`), each device's effects (`Sprung`,
 //! `harm`, `hold`), and the sums for setting, detecting and disarming
-//! (`sums`). Where traps are placed is the generators' (PR 3).
+//! (`sums`). Where the generators place traps (PR 3): `place_traps`.
 
 mod device;
 mod device_traits;
@@ -20,6 +20,7 @@ mod hold;
 mod link;
 mod mount;
 mod piece;
+mod placing;
 mod safety;
 mod set;
 mod setting_off;
@@ -45,6 +46,10 @@ pub use hold::{
 pub use link::{LINK_CELLS, LinkRefused, Links, MOST_IN_SEQUENCE, MOST_NEXT, STEP_MS, sequence};
 pub use mount::Mount;
 pub use piece::TrapPiece;
+pub use placing::{
+    CELLS_PER_TRAP, Denizen, MOST_TRAPS, Placed, TrapGround, TrapSite, base_traps, place_traps,
+    trap_count,
+};
 pub use safety::{HEAT_SECONDS, HOLD_SECONDS, Safe, SafeFor, Safety, SafetyKind, Sky};
 pub use set::{SetTrap, Setter, TrapAt};
 pub use setting_off::{Cause, Passer};
