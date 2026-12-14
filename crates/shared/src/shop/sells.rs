@@ -9,22 +9,19 @@ use crate::site::BuildingKind;
 /// (`shared::produce`, by the server).
 pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
     use ItemKind::{
-        Alembic, Alum, AlumStone, Anvil, ArmingCap, ArmingVest, Arrow, Arrowheads, Awl, Backpack,
-        Bag, BandLoom, Belt, BeltHook, Blowgun, BlowgunDart, Bolas, BoltCase, Boomerang, Boots,
-        Bottle, Bow, Bowl, Braies, BreastBand, Buckle, Cap, Cards, Cask, CaskHoops, Cauldron,
-        ChainWeapon, Chisel, ClayPellet, Cloak, Clogs, Cloth, Club, Cranequin, Crossbow,
-        CrossbowBolt, Cupel, DrawPlate, Drawknife, Dyestuff, Egg, Fibre, FightingStick, Files,
-        Filter, Fittings, Flail, Flour, Froe, Frog, Fruit, Gauntlets, Gloves, GoatsFoot,
-        Grindstone, Hammer, Hat, Headcloth, Headdress, HerbPouch, Hood, Hose, Ingot, Keyring,
-        Knuckles, Lantern, Lasso, Last, Leather, LeatherCord, LinenCoif, Loincloth, Mace,
-        MailPliers, Mercury, MortarAndPestle, Moulds, Necklace, Neckwear, Needle, OilPress,
-        PaddedChausses, PaddedGloves, Pan, Pelican, Petticoat, Plank, Pouch, Quiver, Recipe,
-        Retort, Ring, Rivets, RoundKnife, Sandals, Saw, Scabbard, Shawl, Shears, Sheath, Shirt,
-        Shoes, ShotPouch, Sieve, SlackTub, Sling, SlingShot, Slippers, SmallAnvil, SmallBox,
-        SmithsCrucible, Socks, SpearThrower, SpearThrowerDart, Spindle, Staff, Stakes, Stamps,
-        Strap, Sulphur, Surcoat, SwageBlock, Sword, Tabard, Tanbark, Tap, Thread, ThrowingClub,
-        ThrowingDart, ThrowingNet, Tongs, Trousers, Vat, Vegetable, Vessel, Vise, Whetstone, Whip,
-        Wimple, Windlass, Yeast,
+        Alembic, AlumStone, Anvil, ArmingCap, ArmingVest, Arrow, Arrowheads, Bag, BandLoom,
+        BeltHook, Blowgun, BlowgunDart, BoltCase, Boomerang, Bottle, Bow, Bowl, Braies, BreastBand,
+        Buckle, Cap, Cards, Cask, CaskHoops, Cauldron, ChainWeapon, Chisel, ClayPellet, Cloak,
+        Clogs, Cloth, Club, Cranequin, Crossbow, CrossbowBolt, Cupel, DrawPlate, Drawknife,
+        Dyestuff, Egg, Fibre, FightingStick, Files, Filter, Fittings, Flail, Flour, Froe, Fruit,
+        Gauntlets, Gloves, GoatsFoot, Grindstone, Hammer, Hat, Headcloth, Headdress, HerbPouch,
+        Hood, Hose, Ingot, Keyring, Knuckles, Lantern, LinenCoif, Loincloth, Mace, MailPliers,
+        Mercury, MortarAndPestle, Moulds, Necklace, Neckwear, Needle, OilPress, PaddedChausses,
+        PaddedGloves, Pan, Pelican, Petticoat, Plank, Pouch, Quiver, Recipe, Retort, Ring, Rivets,
+        Saw, Scabbard, Shawl, Shears, Sheath, Shirt, Sieve, SlackTub, Slippers, SmallAnvil,
+        SmallBox, SmithsCrucible, Socks, SpearThrower, SpearThrowerDart, Spindle, Staff, Stakes,
+        Sulphur, Surcoat, SwageBlock, Sword, Tabard, Tap, Thread, ThrowingClub, ThrowingDart,
+        Tongs, Trap, Trousers, Vat, Vegetable, Vessel, Vise, Whetstone, Wimple, Windlass, Yeast,
     };
     match kind {
         // Its blunt weapons are work tools (`give_stock_form`): hammers,
@@ -63,6 +60,8 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (Arrowheads, 1),
             (CaskHoops, 1),
             (Fittings, 1),
+            // Smithing's traps (traps plan PR 10, `traps.rs`).
+            (Trap, 1),
         ],
         // Their bottles hold waters and oils (`bottled`); fruit and
         // vegetables are what is grown near the town (`shared::produce`).
@@ -163,40 +162,7 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (Shears, 1),
             (Needle, 1),
         ],
-        BuildingKind::Leatherworker => &[
-            (Belt, 2),
-            (Boots, 2),
-            (Shoes, 2),
-            (Sandals, 1),
-            (Pouch, 2),
-            (Backpack, 1),
-            (Gloves, 1),
-            (Vessel, 1),
-            (Whip, 1),
-            (Sling, 1),
-            (SlingShot, 1),
-            (ShotPouch, 1),
-            (Quiver, 1),
-            // Weapons' holders hung from the belt (`shared::sheath`).
-            (Sheath, 2),
-            (Scabbard, 1),
-            (Frog, 1),
-            (Bolas, 1),
-            (Lasso, 1),
-            (ThrowingNet, 1),
-            (Leather, 2),
-            // What goes into a Tannery's Vat with a hide (`shared::tanning`).
-            (Tanbark, 2),
-            (Alum, 1),
-            // Leatherwork's tools and parts (leatherwork plan PR 4): cords
-            // and thongs for necklaces (owner), straps.
-            (RoundKnife, 1),
-            (Awl, 1),
-            (Last, 1),
-            (Stamps, 1),
-            (LeatherCord, 2),
-            (Strap, 1),
-        ],
+        BuildingKind::Leatherworker => super::leatherworker::LEATHERWORKER,
         // Bows and what is shot or thrown (ranged weapons plan PR 1), arrows
         // and bolts in sheaves with their holders (PR 2; `ranged::Ammo::bundle`).
         BuildingKind::Fletcher => &[

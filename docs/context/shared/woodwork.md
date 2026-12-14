@@ -10,7 +10,7 @@ Woodwork (woodwork plan, owner 2026-12-01; its 11 PRs and the owner's decisions 
 - `woodwork/seasoning.rs`: `DAY_MINUTES`, `MM_A_DAY`, `LOG_MM`, `game_day`, `made_day`, `season_days`, `is_green`, `WoodCut::is_green`, `Item::is_green_wood`, `Item::wood_cut`.
 - `woodwork/wood_piece.rs`: `new_wood_piece`, `piece_grams`, `LEAST_PIECE_GRAMS`, `kindling_pieces`, `offcuts`, `wood_of`.
 - `woodwork/processing.rs`: `Processing`, `ProcessRefused`, `processing`, `process`, `Processed`, `GREEN_PERCENT`.
-- `woodwork/product.rs`: `Product`, `PRODUCTS`.
+- `woodwork/product.rs`: `Product`, `PRODUCTS` (traps plan PR 10: a deadfall from a billet and shaft, a pressure plate from a board; the trap piece kept by `options.rs`' `request_for`, another craft's refused as `NotMade` by `making.rs`).
 - `woodwork/fitted.rs`: `Fit`, `part_form`, `FITTED`, `HAFTED`, `Product::for_making`, `from_fitted`, `uses_of`.
 - `woodwork/metal.rs`: `check_metal`, `fitted_draft`, `material_for`, `metal_grams`, `fit_metal`, `is_hafted`.
 - `woodwork/blunt.rs`: `BLUNT_ROLL_WOOD`, `blunt_in_wood`.

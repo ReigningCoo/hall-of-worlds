@@ -3,6 +3,7 @@
 //! to be, so the server weighs it again for the real one), and a blank
 //! finished into its item with any quench.
 
+use super::trap::{check_trap_finishing, smith_draft};
 use super::{
     Blank, Hardware, Hilt, OrderRefused, SmithChecked, SmithInputs, SmithRefused, SmithStep,
     Smithy, Work, blank_grams, check_finishing, check_metal, check_shaping, check_work, ingot_of,
@@ -26,6 +27,7 @@ impl Inventory {
         if !draft.fits() {
             return Err(SmithRefused::DraftUnfit.into());
         }
+        let draft = &smith_draft(draft)?;
         let blank = Blank::for_draft(draft).ok_or(SmithRefused::NotMade)?;
         let item = self.smith_piece(ingot)?;
         let (metal, have) = ingot_of(item).ok_or(SmithRefused::NotIngot)?;
@@ -81,6 +83,7 @@ impl Inventory {
         if !draft.fits() {
             return Err(SmithRefused::DraftUnfit.into());
         }
+        let draft = &smith_draft(draft)?;
         let item = self.smith_piece(piece)?;
         let work_form = item.work().ok_or(SmithRefused::WrongPiece)?;
         let blank = Blank::of_piece(work_form).ok_or(SmithRefused::WrongPiece)?;
@@ -103,6 +106,7 @@ impl Inventory {
         if let Some(hardware) = Hardware::of(draft.kind) {
             hardware.check_finishing(&kinds)?;
         }
+        check_trap_finishing(draft, &kinds)?;
         let lock = self.key_to_copy(draft.kind, piece, copy)?;
         let hilt = self.check_hilt(hilt, item, draft, &kinds)?;
         check_work(&steps, metal, work_form.grams, smithy.heat)?;

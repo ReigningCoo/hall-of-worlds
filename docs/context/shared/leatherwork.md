@@ -7,7 +7,7 @@ Leatherwork's goods (leatherwork plan PR 4, owner 2026-12-01; plan `C:/Users/ryc
 - `crates/shared/src/leatherwork.rs`: the module list and re-exports. Tests in `leatherwork/tests.rs` (tools, bench, laces, products, options, footwear's options) and `making_tests.rs` (making).
 - `leatherwork/tool.rs`: `Tool`, the paths.
 - `leatherwork/lace.rs`: `Lace`, `LaceForm`, `LACE_LEATHERS`, `STRAP_GRAMS`, `CORD_GRAMS`, `roll_lace`.
-- `leatherwork/product.rs`: `Product`, `PRODUCTS`, `CORDS`.
+- `leatherwork/product.rs`: `Product`, `PRODUCTS` (traps plan PR 10: snares and tripwires cut from leather; `options.rs` keeps the piece, `draft_allowed` refusing another craft's), `CORDS`.
 - `leatherwork/options.rs`: `OPTIONS`, `tool_kind`, `LEATHER_VESSEL`, `request_for`, `draft_allowed`.
 - `leatherwork/making.rs`: `LeatherStep`, `Making`, `MakeRefused`, `SINEW`, `leather_of`, `thread_grams`.
 - `leatherwork/plan.rs`: `chance_steps`, `plan_making`, `rolled`.

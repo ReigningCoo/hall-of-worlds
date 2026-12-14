@@ -49,6 +49,7 @@ mod skills;
 mod smithy;
 mod step;
 mod strap;
+mod trap;
 
 pub use alloy::{
     ALLOY_STEPS, AlloyRefused, BRASS_ZINC, BRONZE_TIN, STEEL_KINDLING_PER_KG, alloy, alloyed_grams,
@@ -98,6 +99,7 @@ pub use step::Step;
 pub use strap::{
     GRAMS_A_RIVET, GRAMS_A_STRAP, LEAST_RIVETS, LEAST_STRAPS, StrapUse, strap_use, strapped,
 };
+pub use trap::trap_finish;
 
 /// The most metal the carried Small Anvil works, in grams (owner's "about
 /// 500 g"): knives, arrowheads, rivets, buckles, nails, keys, repairs. Larger

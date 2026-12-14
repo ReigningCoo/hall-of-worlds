@@ -73,7 +73,7 @@ use ItemKind as K;
 use Tool::{Axe, Chisel, Drawknife, Lathe, Mallet, Saw};
 
 /// Every product, in the order the panel lists them.
-pub const PRODUCTS: [Product; 38] = [
+pub const PRODUCTS: [Product; 40] = [
     // Self bows; horn-and-sinew ones are wood at the core.
     seasoned(product(K::Bow, &[Stave], &[Axe, Drawknife])),
     // A wooden prod joined to a wooden stock.
@@ -177,6 +177,11 @@ pub const PRODUCTS: [Product; 38] = [
     // by Joinery, or carved from one piece, and the grip shaped; made wholly
     // of wood (`shield_in_wood`).
     seasoned(product(K::Shield, &[Board, Board], &[Saw, Chisel, Mallet])),
+    // Traps (traps plan PR 10): a deadfall's log hewn and its prop and
+    // trigger stick carved and joined; a pressure plate's board sawn and its
+    // catch carved (`trap::TrapPiece::made_by`).
+    product(K::Trap, &[Billet, Shaft], &[Axe, Chisel, Mallet]),
+    product(K::TrapTrigger, &[Board], &[Saw, Chisel]),
 ];
 
 impl Product {

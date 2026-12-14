@@ -36,7 +36,7 @@ pub(super) struct TemplatesPage;
 /// The Templates tab: which tab is shown, the template being written, the
 /// templates listed (a row's index is its place here), and the one whose
 /// removal is being asked about.
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub(super) struct Templates {
     /// The panel's document these were shown on: a new one starts on the
     /// Work tab.
@@ -50,6 +50,23 @@ pub(super) struct Templates {
     /// percent and whether a run was under way.
     pub(super) drawn_for: Option<(Entity, u32, bool)>,
     pub(super) asking: Option<Entry>,
+}
+
+impl Default for Templates {
+    /// The writer keeps trap kinds to Leatherwork's own pieces.
+    fn default() -> Self {
+        let mut writer = DraftWriter::default();
+        writer.only = crate::craft_panel::trap_only(shared::trap::TrapCraft::Leatherwork);
+        Self {
+            document: None,
+            book: None,
+            tab: 0,
+            writer,
+            listed: Vec::new(),
+            drawn_for: None,
+            asking: None,
+        }
+    }
 }
 
 /// Every kind Leatherwork makes, in `ItemKind::ALL`'s order.

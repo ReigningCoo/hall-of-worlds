@@ -117,7 +117,12 @@ fn every_piece_of_hardware_is_a_plain_item_from_a_bar() {
         assert!(!Blank::Head.takes(kind), "{kind:?}");
         // Wares keep another metal than their usual one (`shared::ware`).
         let ware = kind.usual_material().is_some();
-        assert!(fields(kind).is_empty() || ware, "{kind:?} has a form");
+        // A trap is its piece (traps plan PR 10, `trap.rs`).
+        let trap = fields(kind) == [Field::Trap];
+        assert!(
+            fields(kind).is_empty() || ware || trap,
+            "{kind:?} has a form"
+        );
         assert!(!hardware.metals.is_empty(), "{kind:?}");
         assert!(hardware.metals.iter().all(|&m| metal_needs(m).is_some()));
         let steps = hardware.finish.iter().chain(hardware.one_of);
@@ -274,4 +279,86 @@ fn files_and_draw_plates_are_hardened_steel() {
         Err(SmithRefused::WrongMetal)
     );
     assert_eq!(check_metal(ItemKind::Longsword, Material::Iron), Ok(()));
+}
+
+/// A trap draft asking `device` (traps plan PR 10).
+fn trap_draft(device: crate::trap::Device) -> Draft {
+    let request = RollRequest {
+        trap: Some(crate::trap::TrapPiece::Device(device)),
+        ..RollRequest::NONE
+    };
+    Draft::new(ItemKind::Trap, None, request)
+}
+
+#[test]
+fn smiths_make_steel_traps_by_their_own_steps() {
+    use crate::trap::{Device, TrapPiece};
+    let shape = |device| SmithWork::Shape {
+        ingot: Id::for_test(1),
+        draft: trap_draft(device),
+    };
+    let carried = carrying(vec![ingot(Material::Iron, 5000, 1)]);
+    let checked = carried.check_smithing(
+        &order(&[Step::Forge], shape(Device::Caltrops)),
+        &town(),
+        &skills(),
+    );
+    assert!(checked.is_ok(), "{checked:?}");
+    // A snare is Leatherwork's.
+    assert_eq!(
+        (carried.check_smithing(
+            &order(&[Step::Forge], shape(Device::Snare)),
+            &town(),
+            &skills()
+        ))
+        .unwrap_err(),
+        OrderRefused::Smith(SmithRefused::NotMade)
+    );
+    // A jaw trap's jaws are swaged, its spring hardened and fitted.
+    let draft = trap_draft(Device::JawTrap);
+    let piece = shaped(
+        &draft,
+        Material::Steel,
+        1000,
+        (Default::default(), Quality::Common, Quality::Common),
+        Id::for_test(7),
+        None,
+    );
+    let carried = carrying(vec![piece]);
+    let finish = SmithWork::Finish {
+        piece: Id::for_test(7),
+        draft,
+        quench: None,
+        copy: None,
+        hilt: Hilt::default(),
+    };
+    assert_eq!(
+        (carried.check_smithing(&order(&[Step::Fit], finish), &town(), &skills())).unwrap_err(),
+        OrderRefused::Smith(SmithRefused::MissingStep(Step::Swage))
+    );
+    // Caltrops are only pointed.
+    let caltrops = trap_draft(Device::Caltrops);
+    let blank = shaped(
+        &caltrops,
+        Material::Iron,
+        1000,
+        (Default::default(), Quality::Common, Quality::Common),
+        Id::for_test(7),
+        None,
+    );
+    let made = completed(
+        &blank,
+        &caltrops,
+        &[Step::Sharpen],
+        None,
+        Quality::Common,
+        CreatureKind::Human,
+        (Id::for_test(50), None),
+        &mut stand_ins(),
+    )
+    .unwrap();
+    let Some(ItemForm::Trap(trap)) = &made.form else {
+        panic!("a trap");
+    };
+    assert_eq!(trap.piece, TrapPiece::Device(Device::Caltrops));
 }

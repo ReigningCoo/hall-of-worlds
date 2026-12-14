@@ -11,11 +11,13 @@ use std::collections::BTreeMap;
 
 use shared::id::Id;
 
+mod caught;
 mod leave;
 mod player;
 mod save;
 mod tell;
 
+pub(crate) use caught::leave_caught;
 pub(crate) use leave::leave;
 use leave::{Shown, lie};
 pub(crate) use player::leave_player;

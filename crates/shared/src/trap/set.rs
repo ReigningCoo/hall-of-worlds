@@ -72,6 +72,10 @@ pub struct SetTrap {
     /// saves.
     #[serde(default)]
     pub expires: Option<u64>,
+    /// The setter's Survival › Hunting › Trapping when they set it, in
+    /// percent (snare hunting, PR 10); 0 for a site's and in older saves.
+    #[serde(default)]
+    pub trapping: u8,
 }
 
 impl SetTrap {
@@ -96,6 +100,7 @@ impl SetTrap {
             safety: None,
             safe: Safe::Armed,
             expires: None,
+            trapping: 0,
         }
     }
 

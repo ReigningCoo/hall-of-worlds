@@ -12,10 +12,12 @@ mod bottled;
 mod catch_up;
 mod herb_stock;
 mod jewellers;
+mod leatherworker;
 mod sells;
 #[allow(clippy::module_inception)]
 mod shop;
 mod stock_form;
+mod traps;
 mod workshops;
 
 pub use bottled::{bottled, stock_request};

@@ -1,6 +1,6 @@
 # shared: trap
 
-Traps' data (traps plan PR 1, `docs/context/traps.md`): every device with its built-in trigger, the separate trigger items, both as items, links making traps into sequences, safeties, and a set trap's state. Its rules (PR 2): setting off, sequences firing, safeties worked, each device's effects, and the sums for setting, detecting and disarming. Where the generators place them (PR 3): by poi and denizens, on the ground, walls, doors and chests, sequences and safeties, from the seed. What going off leaves of a trap and what a player asks of a safety (PR 4). What a player knows of one, as told (PR 5). How denizens meet their own traps (PR 9). Players' own traps: limits, expiry, links and what setting refuses (PR 6). Not the server's keeping of them (its `sites/traps/` stores and plays them).
+Traps' data (traps plan PR 1, `docs/context/traps.md`): every device with its built-in trigger, the separate trigger items, both as items, links making traps into sequences, safeties, and a set trap's state. Its rules (PR 2): setting off, sequences firing, safeties worked, each device's effects, and the sums for setting, detecting and disarming. Where the generators place them (PR 3): by poi and denizens, on the ground, walls, doors and chests, sequences and safeties, from the seed. What going off leaves of a trap and what a player asks of a safety (PR 4). What a player knows of one, as told (PR 5). How denizens meet their own traps (PR 9). Players' own traps: limits, expiry, links and what setting refuses (PR 6). Which craft makes each piece and snare hunting's chances (PR 10). Not the server's keeping of them (its `sites/traps/` stores and plays them).
 
 ## Files
 
@@ -37,7 +37,8 @@ Traps' data (traps plan PR 1, `docs/context/traps.md`): every device with its bu
 - Knowledge (PR 5): `trap/known.rs` (`KnownTrap { id, at, piece, seen, safety, own }`, `own` (PR 7) when the player set it, so it can be linked after: found (`piece` `None`) or identified, at the player's level's cell, `seen` when not hidden; `is_identified`; PR 6: `KnownSafety { kind, at }` once Detect Traps found it, or one's own), in `ServerMessage::Traps`; kept per character by the server (`sites/traps/known.rs`).
 - Carried (PR 7): `trap/carried.rs` (`CarriedTrap { item, piece, quality }` and `of(&Item)`: a trap or trigger item that can be set; `TrapPiece::mounts` (a device's, a trigger the ground only); `Inventory::carried_traps`, for Set Trap's panel and the server). Tests.
 - Own traps (PR 6): `trap/own.rs` (`MOST_OWN_TRAPS` 10, `OWN_TRAP_SECONDS` 2 real days, `SET_PRACTICE` and `DISARM_PRACTICE` 48, `SetRefused` (NotCarried, WrongPlace, TooFar, Taken, NotHere, TooMany, NotYours, Link) as `Landed::TrapSet`'s, `SetTrap::own` (a character's, expiring), `is_expired`, `link_after` (a new trap after one, by `Links::may_add`)); `SetTrap::expires` (real seconds, site traps `None`); `Disarmed` is also `Landed::Disarmed`'s.
-- `trap/set.rs`: `SetTrap` (id, piece, `TrapAt`, quality, poison `coating::Coating`, hidden, spent, arrows, `Setter`, links, safety, safe) with `new`, `catches_players` (only the site's), `is_ready`; `TrapAt` (a cell, a wall trap's cell and wall, a door or chest) with `cell`, `mount`; `Setter` (Site, Character).
+- Making and hunting (PR 10): `trap/making.rs` (`TrapCraft` Smithing, Woodwork, Leatherwork; `TrapPiece::made_by` (jaw trap, spikes, caltrops, arrow trap, needle Smithing's; deadfall and pressure plate Woodwork's; snare and tripwire Leatherwork's; net, gas, alarm none), `is_trap_kind`, `pieces_made_by`, `craft_piece` (the asked piece if the craft's, else its first of the kind), `craft_makes`), `trap/hunting.rs` (`hunts` (snare, jaw trap), `game_grams` (`SNARE_GAME_GRAMS` 12 kg, `JAW_GAME_GRAMS` 30 kg), `CATCH_MINUTES` 60, `CATCH_BASE_PER_MILLE` 15, `CATCH_PER_PERCENT` 1, `CATCH_MOST_PER_MILLE` 250, `MOST_HOURS_AT_ONCE` 24, `SetTrap::catch_per_mille` (a character's ready hunting trap, by `trapping` and quality), `caught(trap, hour, per_mille, game)` hashed). Tests in `making_tests.rs`.
+- `trap/set.rs`: `SetTrap` (id, piece, `TrapAt`, quality, poison `coating::Coating`, hidden, spent, arrows, `Setter`, links, safety, safe, expires, `trapping`: the setter's Trapping % (PR 10)) with `new`, `catches_players` (only the site's), `is_ready`; `TrapAt` (a cell, a wall trap's cell and wall, a door or chest) with `cell`, `mount`; `Setter` (Site, Character).
 
 ## Public API
 
@@ -50,6 +51,7 @@ Everything re-exported from `trap.rs` above. Through `item_form`: `ItemForm::Tra
 
 ## Used by
 
+- Crafts (PR 10): `smithing` (`trap.rs`, hardware), `woodwork` and `leatherwork` (products, options), `shop` (`traps.rs`), the client's `craft_panel` (`trap_only.rs`); `mob::small_game` feeds `caught`.
 - The server's `sites/traps.rs` (`place_traps`) and `sites/traps/` (the rules in play, knowledge and Search's look), `connections` (`ClientMessage::Trap`, `ServerMessage::Traps`); `protocol` (`ServerMessage::Traps`).
 - `item` and `item_form` (the table of kinds, forms, Give Item); the client's `craft_panel` (`option_value.rs`: Give Item's Trap dropdown).
 
