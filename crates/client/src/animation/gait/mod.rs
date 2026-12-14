@@ -1,6 +1,7 @@
 //! Walking, for any body plan, read from the rig's roles (`Body`): legs by their
 //! kind (`legs`), arms against them (`arms`), and the head and tail (`head`). A
-//! taur walks on four and swings its arms as a person; wings stay folded.
+//! taur walks on four and swings its arms as a person; wings stay folded. A
+//! snake slithers (`slither`).
 
 mod arms;
 pub(super) mod body;
@@ -8,6 +9,7 @@ pub(super) mod crouch;
 mod head;
 mod legs;
 pub(super) mod settle;
+mod slither;
 mod sneak;
 pub(super) mod step;
 
@@ -27,6 +29,10 @@ pub(super) fn walk(
     legs: &mut Vec<(f32, f32)>,
 ) -> Pose {
     let mut pose = Pose::rest(joints);
+    if body.slither {
+        slither::slither(&mut pose, body, walker);
+        return pose;
+    }
     let angles = legs::step_legs(&mut pose, body, walker, legs);
     let swing = walker.moving * (1.0 - (1.0 - sneak::ARM_SWING) * walker.sneak);
     arms::swing_arms(&mut pose, body, &angles, swing);

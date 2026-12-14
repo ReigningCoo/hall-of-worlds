@@ -10,6 +10,7 @@ mod animals;
 mod ants;
 mod arachnids;
 mod bodies;
+mod constrict;
 mod def;
 mod guesses;
 mod kind;
@@ -24,6 +25,7 @@ mod plains;
 mod predators;
 mod reptiles;
 mod senses;
+mod serpents;
 mod size;
 mod taurs;
 mod venom;
@@ -31,6 +33,7 @@ mod vermin;
 mod woodland;
 
 pub use crate::behaviour::Temper;
+pub use constrict::{COILS_MS, coiled, coils_ms};
 pub use def::{BodyPart, CreatureDef};
 pub use kind::CreatureKind;
 pub use layer::{Layer, Location};
@@ -41,7 +44,7 @@ pub use size::Size;
 
 impl CreatureKind {
     /// Every kind, alphabetically.
-    pub const ALL: [Self; 63] = [
+    pub const ALL: [Self; 65] = [
         Self::Alpaca,
         Self::Antelope,
         Self::BactrianCamel,
@@ -93,6 +96,7 @@ impl CreatureKind {
         Self::Orc,
         Self::Pig,
         Self::Pigeon,
+        Self::Python,
         Self::Quail,
         Self::Rabbit,
         Self::Reindeer,
@@ -101,6 +105,7 @@ impl CreatureKind {
         Self::Tiger,
         Self::Tortoise,
         Self::Turkey,
+        Self::Viper,
         Self::WaterBuffalo,
         Self::WildDog,
         Self::Wolf,

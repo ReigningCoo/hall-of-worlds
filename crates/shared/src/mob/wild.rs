@@ -28,6 +28,9 @@ mod arachnid_tests;
 #[path = "wild_plains_tests.rs"]
 mod plains_tests;
 #[cfg(test)]
+#[path = "wild_serpent_tests.rs"]
+mod serpent_tests;
+#[cfg(test)]
 #[path = "wild_tests.rs"]
 mod tests;
 #[cfg(test)]
@@ -155,7 +158,10 @@ impl Block<'_> {
     ) -> Vec<Spawn> {
         let (seed, block, level) = (self.seed, self.block, self.level);
         let kind = resident.kind;
-        let stages = Carcass::of_kind(kind).and_then(|animal| animal.stages);
+        // Some leave their young as they hatch (snakes).
+        let stages = Carcass::of_kind(kind)
+            .and_then(|animal| animal.stages)
+            .filter(|_| !kind.leaves_young());
         let (fewest, most) = resident.pack;
         let grown = fewest + roll(100 + first) % (most - fewest + 1);
         let young = if stages.is_some() && roll(101 + first) % 100 < YOUNG_PERCENT {

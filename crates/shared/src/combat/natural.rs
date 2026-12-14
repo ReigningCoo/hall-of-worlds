@@ -32,13 +32,18 @@ pub enum Natural {
     Spurs,
     /// A scorpion's sting.
     Sting,
+    /// A constrictor's coils thrown round its prey and squeezing: blunt, and
+    /// holding it (`CreatureKind::constricts`, Bestiary plan PR 13).
+    Coils,
 }
 
 impl Natural {
     /// How its blows cut, stab or strike blunt.
     pub const fn split(self) -> Split {
         match self {
-            Natural::Fist | Natural::Foot | Natural::Butt | Natural::Hooves => Split::BLUNT,
+            Natural::Fist | Natural::Foot | Natural::Butt | Natural::Hooves | Natural::Coils => {
+                Split::BLUNT
+            }
             Natural::Claws => Split::new(800, 150, 50),
             Natural::Bite => Split::new(300, 600, 100),
             Natural::Horns => Split::new(0, 700, 300),
@@ -55,7 +60,9 @@ impl Natural {
     /// beaks horn; teeth a little harder.
     pub const fn hardness(self) -> u16 {
         match self {
-            Natural::Fist | Natural::Foot | Natural::Butt => crate::durability::SOFT,
+            Natural::Fist | Natural::Foot | Natural::Butt | Natural::Coils => {
+                crate::durability::SOFT
+            }
             Natural::Bite | Natural::Tusks => 40,
             _ => 35,
         }
@@ -66,7 +73,7 @@ impl Natural {
     pub const fn harm(self) -> u64 {
         match self {
             Natural::Fist | Natural::Foot => 1000,
-            Natural::Butt => 1100,
+            Natural::Butt | Natural::Coils => 1100,
             Natural::Claws | Natural::Antlers | Natural::Sting => 1200,
             Natural::Bite | Natural::Horns | Natural::Tusks | Natural::Hooves => 1300,
             Natural::Spurs => 900,

@@ -2,7 +2,7 @@
 //! the player where they land (`Fighter::harm` with where both stand), with
 //! the player's Defence lowered while out of position, and leaving the mob out
 //! of position after a blow off its natural zone; a venomous bite or sting
-//! poisons them (`venom`).
+//! poisons them (`venom`), a constrictor's coils hold them (`coils`).
 
 use bevy::prelude::*;
 use shared::combat::{Bleed, Fighter, HarmKind, Placed, Wielded};
@@ -14,6 +14,9 @@ use super::struck;
 use crate::ServerWorld;
 use crate::combat::luck;
 use crate::entities::{MobBlow, mob_out_of_position};
+
+#[path = "coils.rs"]
+mod coils;
 
 /// Tells players what mobs did to them this tick, harming them, and putting
 /// out anyone killed.
@@ -102,6 +105,9 @@ pub(crate) fn take_mob_blows(
                 // A venomous bite or sting (Bestiary plan PR 10).
                 let damage = hit.struck.map(|struck| struck.damage);
                 super::venom::venom_in(client, (kind, &swing), (damage, harm, left), tick);
+                // A constrictor's coils (PR 13).
+                let snake = (kind, attributes.strength, &swing);
+                coils::coils_in(client, snake, (hit.struck.is_some(), left), tick);
                 debug!("{mob:?} did {harm:?} to a player, {left} per mille left");
                 ServerMessage::AbilityLanded {
                     who: Some(mob),

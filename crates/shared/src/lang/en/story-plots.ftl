@@ -289,6 +289,14 @@ creature-tortoise = { $count ->
     [one] tortoise
    *[other] tortoises
 }
+creature-python = { $count ->
+    [one] python
+   *[other] pythons
+}
+creature-viper = { $count ->
+    [one] viper
+   *[other] vipers
+}
 creature-giant-ant = { $count ->
     [one] giant ant
    *[other] giant ants

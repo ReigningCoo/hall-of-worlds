@@ -13,6 +13,7 @@ use super::peoples::{BIRDFOLK, DWARF, ELF, GOBLIN, HALFLING, LIZARDFOLK, MINOTAU
 use super::plains::{ANTELOPE, BISON, ELK, HYENA, JACKAL, WILD_DOG};
 use super::predators::{BEAR, LEOPARD, LION, LYNX, TIGER};
 use super::reptiles::{CROCODILE, GIANT_LIZARD, TORTOISE};
+use super::serpents::{PYTHON, VIPER};
 use super::taurs::{DRIDER, SCORPION_MAN};
 use super::vermin::{GIANT_BEETLE, GIANT_CENTIPEDE};
 use super::woodland::{BOAR, DEER, FOX, HARE};
@@ -159,6 +160,8 @@ impl CreatureKind {
             Self::Crocodile => CROCODILE,
             Self::GiantLizard => GIANT_LIZARD,
             Self::Tortoise => TORTOISE,
+            Self::Python => PYTHON,
+            Self::Viper => VIPER,
             Self::Antelope => ANTELOPE,
             Self::Bison => BISON,
             Self::Elk => ELK,

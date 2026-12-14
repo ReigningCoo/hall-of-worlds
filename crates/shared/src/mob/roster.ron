@@ -58,6 +58,10 @@
     (kind: Crocodile, bits: [15, 31]),
     (kind: GiantLizard, bits: [5, 16]),
     (kind: Tortoise, bits: [4, 21]),
+    // Snakes: vipers with the scorpions of the desert (4) and the
+    // lizardfolk (16); pythons with the crocodiles (15, 31).
+    (kind: Viper, bits: [4, 16]),
+    (kind: Python, bits: [15, 31]),
     // Cliffs and high ground.
     (kind: Birdfolk, bits: [22, 23]),
     // Labyrinths under castles and ruins.

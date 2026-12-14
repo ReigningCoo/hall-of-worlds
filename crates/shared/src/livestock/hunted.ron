@@ -576,4 +576,65 @@
             ),
         ),
     ),
+    // Snakes (Bestiary plan PR 13): little meat on a viper, much on a
+    // python; both skins make a fine, patterned leather.
+    (
+        key: "viper",
+        name: "Viper",
+        class: Reptile,
+        kind: Viper,
+        stages: Some((
+            young: "hatchling",
+            juvenile: (female: "young viper", male: "young viper"),
+            adult: (female: "female viper", male: "male viper"),
+            young_until: 168,
+            juvenile_until: 720,
+        )),
+        meat: (
+            name: "snake",
+            young: "young snake",
+            cuts: (
+                poor: ["viper ribs"],
+                common: ["viper fillet"],
+            ),
+        ),
+        hide: Some((
+            name: "viper skin",
+            cure: Leather,
+            cured: "snakeskin",
+            lowest: Poor,
+            highest: Rare,
+            note: "thin and patterned: purses, sheaths and trims",
+        )),
+    ),
+    (
+        key: "python",
+        name: "Python",
+        class: Reptile,
+        kind: Python,
+        stages: Some((
+            young: "hatchling",
+            juvenile: (female: "young python", male: "young python"),
+            adult: (female: "female python", male: "male python"),
+            young_until: 240,
+            juvenile_until: 1200,
+        )),
+        meat: (
+            name: "python",
+            young: "young python",
+            cuts: (
+                poor: ["python ribs"],
+                common: ["python steak"],
+                uncommon: ["python tail"],
+            ),
+        ),
+        hide: Some((
+            name: "python skin",
+            cure: Leather,
+            cured: "python leather",
+            lowest: Common,
+            highest: Epic,
+            note: "long and blotched: boots, belts and bags",
+        )),
+    ),
 ]

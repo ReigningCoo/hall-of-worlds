@@ -39,6 +39,8 @@
             // Giant beetles and centipedes there too (PR 12).
             (kind: GiantBeetle, weight: 8, from_level: 1),
             (kind: GiantCentipede, weight: 6, from_level: 1),
+            // Vipers in the cool dark below the first level (PR 13).
+            (kind: Viper, weight: 5, from_level: 1),
         ],
     ),
     (
@@ -78,6 +80,10 @@
             (kind: GiantSpider, weight: 6, from_level: 1),
             // Centipedes in crypts' damp below the first level (PR 12).
             (kind: GiantCentipede, weight: 5, from_level: 1),
+            // Snakes in the rubble and tombs below the first level (PR 13):
+            // vipers, and pythons in larger ones.
+            (kind: Viper, weight: 6, from_level: 1),
+            (kind: Python, weight: 3, from_level: 1, min_levels: 3),
             // Bandits hole up in ruins, with a hedge mage or two and elven
             // outlaws (Bestiary plan PR 3), each its own band, as well as in
             // their camps (PR 4).

@@ -3,6 +3,7 @@
 //! every vertex weighted to the joints of the model's rig, so it can be posed.
 
 mod bones;
+mod coils;
 
 pub(super) use bones::{BodyPart, Bones};
 mod mesh;

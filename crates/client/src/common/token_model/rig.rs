@@ -40,12 +40,14 @@ pub struct RigJoint {
 }
 
 impl RigJoint {
-    /// Its name for the debug API: `trunk`, `neck`, `head`, `tail.1`,
+    /// Its name for the debug API: `trunk` (`trunk.1` on, a snake's), `neck`,
+    /// `head`, `tail.1`,
     /// `arm.left.1` (the forearm, turning at the elbow), `jointedleg.right.0.2`
     /// for one of several legs; `upper.` first on a taur's upper body.
     #[allow(dead_code, reason = "used by client.pose; animation (PR 2) next")]
     pub fn name(&self) -> String {
         let body = match self.role {
+            JointRole::Trunk if self.bone > 0 => format!("trunk.{}", self.bone),
             JointRole::Trunk => "trunk".to_string(),
             JointRole::Neck => "neck".to_string(),
             JointRole::Head => "head".to_string(),
@@ -79,6 +81,9 @@ pub struct Rig {
     /// Legs sprawling out to the sides (a crocodile's or a tortoise's): it walks low,
     /// in diagonal pairs, swinging from side to side.
     pub sprawl: bool,
+    /// No legs, its trunk a chain of bones lying along the ground (a snake's):
+    /// it slithers, a wave running back along it.
+    pub slither: bool,
 }
 
 impl Rig {

@@ -89,6 +89,7 @@ effect-tangle = { $tangle ->
     [netted] Netted
     [snared] Snared
     [in-pit] In a pit
+    [constricted] Constricted
    *[lassoed] Lassoed
 }
 effect-shield-pierced = Shield pierced
@@ -106,5 +107,6 @@ effect-tangle-does = { $tangle ->
     [netted] Held still, struggling free
     [snared] Held still, struggling free
     [in-pit] Kept in, climbing out
+    [constricted] Held still in the coils, struggling free
    *[lassoed] Held still while the lasso is pulled
 }

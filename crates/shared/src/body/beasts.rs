@@ -9,6 +9,7 @@ use super::measured_heads::MeasuredHead;
 use super::parts::Parts;
 use crate::creature::CreatureKind;
 use chicken_head::CHICKEN_HEAD;
+pub use serpent::Serpent;
 pub use sexes::{Sex, Sexes};
 pub use stage::JUVENILE_GROWN;
 pub use table::BEASTS;
@@ -32,6 +33,8 @@ mod predators;
 mod predators_sexes;
 mod reptiles;
 mod reptiles_sexes;
+mod serpent;
+mod serpents;
 mod sexes;
 mod sprawl;
 mod stage;
@@ -89,6 +92,9 @@ pub enum Plan {
     Bird(Bird),
     /// Many jointed legs along a level body, as an ant's (`taurs::Arthropod`).
     Arthropod(super::taurs::Arthropod),
+    /// A long trunk lying along the ground with no limbs, as a snake's
+    /// (`serpent.rs`, Bestiary plan PR 13).
+    Serpent(Serpent),
 }
 
 /// An animal, by name, with its body's measurements and what it has beyond a plain
@@ -117,6 +123,7 @@ impl Beast {
             Plan::Fourfoot(four) => build::fourfoot(&four, self.parts),
             Plan::Bird(bird) => build::bird(&bird, self.parts),
             Plan::Arthropod(arthropod) => arthropod.layout(self.parts),
+            Plan::Serpent(serpent) => serpent.layout(self.parts),
         }
     }
 }

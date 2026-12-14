@@ -159,3 +159,15 @@ fn giant_beetles_and_centipedes_keep_below_the_first_level_of_caves() {
     }
     assert!(on(PoiKind::Crypt, floor(1, 3, false)).contains(&CreatureKind::GiantCentipede));
 }
+
+#[test]
+fn snakes_keep_below_the_first_level_and_pythons_to_large_ruins() {
+    let viper = CreatureKind::Viper;
+    let python = CreatureKind::Python;
+    assert!(!on(PoiKind::EarthCave, floor(0, 4, false)).contains(&viper));
+    assert!(on(PoiKind::EarthCave, floor(1, 4, false)).contains(&viper));
+    assert!(on(PoiKind::Crypt, floor(1, 3, false)).contains(&viper));
+    assert!(on(PoiKind::Crypt, floor(1, 3, false)).contains(&python));
+    assert!(!on(PoiKind::Crypt, floor(1, 2, false)).contains(&python));
+    assert!(!on(PoiKind::Crypt, floor(0, 3, false)).contains(&python));
+}

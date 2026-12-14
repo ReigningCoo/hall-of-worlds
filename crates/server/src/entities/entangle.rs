@@ -72,12 +72,12 @@ pub(crate) fn held_mob(
 }
 
 /// Whether anything entangling lies on mob `mob` on `place` (tripped,
-/// slowed, netted, lassoed, snared or in a pit), so a blow doesn't ensnare
-/// it again.
+/// slowed, netted, lassoed, snared, in a pit or constricted), so a blow
+/// doesn't ensnare it again.
 pub(crate) fn entangled_mob(world: &mut ServerWorld, place: (SiteId, u32), mob: Id) -> bool {
     use Tangle::*;
     find(world, place, mob).is_some_and(|one| {
-        [Tripped, Slowed, Netted, Lassoed, Snared, InPit]
+        [Tripped, Slowed, Netted, Lassoed, Snared, InPit, Constricted]
             .into_iter()
             .any(|tangle| one.spells.is_under(Source::Entangled(tangle)))
     })
