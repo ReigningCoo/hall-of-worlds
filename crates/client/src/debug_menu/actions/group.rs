@@ -69,7 +69,9 @@ impl DebugAction {
             | Self::CreateCraftingBench
             | Self::OpenAllDoors
             | Self::CloseAllDoors
-            | Self::KeyForThisDoor => Group::Level,
+            | Self::KeyForThisDoor
+            | Self::ShowAllTraps
+            | Self::SetTrapHere => Group::Level,
             Self::WorldTime
             | Self::LightningStrikeHere
             | Self::GeneratePoi

@@ -58,8 +58,8 @@ pub(super) fn level_of(
         .iter()
         .map(|&stairs| seen_stairs(site, index, &level.level, stairs))
         .collect();
-    ensure_locks(world, (new.id, &new.poi), index, &level);
-    super::traps::ensure_traps(world, (new.id, &new.poi), index, &level);
+    ensure_locks(world, (new.id, &new.poi), (index, site.levels()), &level);
+    super::traps::ensure_traps(world, (new.id, &new.poi), (index, site.levels()), &level);
     let door_site = DoorSite {
         id: new.id,
         index,

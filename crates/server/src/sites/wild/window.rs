@@ -169,9 +169,9 @@ fn add_doors(world: &mut ServerWorld, window: &mut Window) {
         if !placed.is_some_and(|level| level.locks_placed && level.traps.is_some())
             && let Some(site) = crate::sites::enter::make_site(world, &poi, mirror.id)
         {
-            let first = site.level(mirror.index);
-            crate::sites::ensure_locks(world, (mirror.id, &poi), mirror.index, &first);
-            crate::sites::traps::ensure_traps(world, (mirror.id, &poi), mirror.index, &first);
+            let (first, at) = (site.level(mirror.index), (mirror.index, site.levels()));
+            crate::sites::ensure_locks(world, (mirror.id, &poi), at, &first);
+            crate::sites::traps::ensure_traps(world, (mirror.id, &poi), at, &first);
         }
         let site = DoorSite {
             id: mirror.id,

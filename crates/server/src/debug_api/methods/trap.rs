@@ -1,17 +1,15 @@
 //! `server.trap`: a trap put beside a player as the generators would (traps
 //! plan PR 7), known to them, with a safety if asked, for checking how
-//! traps, safeties and the abilities look and work without finding one.
+//! traps, safeties and the abilities look and work without finding one; and
+//! `server.traps` (PR 11): every trap on their level, known or not.
 
 use bevy::prelude::*;
 use serde::Deserialize;
-use shared::dungeon::Cell;
-use shared::furniture::Furniture;
-use shared::item::Quality;
-use shared::trap::{Device, Safety, SafetyKind, SetTrap, Setter, TrapAt, TrapPiece, TriggerItem};
+use shared::protocol::DevSafety;
+use shared::trap::{Device, TrapPiece, TriggerItem};
 
 use super::super::{BrpResult, Value, json, params, refused};
-use crate::ids::new_id;
-use crate::sites::traps::TrapPlace;
+use crate::sites::traps::{DevTrap, put_dev_trap, traps_on};
 use crate::{Connections, ServerWorlds};
 
 #[derive(Deserialize)]
@@ -50,56 +48,70 @@ pub(super) fn trap(
 ) -> BrpResult {
     let p: TrapParams = params(request)?;
     let piece = piece_named(&p.piece).ok_or_else(|| refused(format!("no piece {}", p.piece)))?;
+    let safety = match p.safety.as_deref() {
+        None => None,
+        Some("lever") => Some(DevSafety::Lever),
+        Some("hole") => Some(DevSafety::Hole),
+        Some("heat") => Some(DevSafety::HeatCatch),
+        Some("lock") => Some(DevSafety::Lock),
+        Some(kind) => return Err(refused(format!("no safety {kind}"))),
+    };
     let client = (connections.clients_mut().get_mut(p.player))
         .ok_or_else(|| refused(format!("no player {}", p.player)))?;
     let visit = (client.visit.as_ref()).ok_or_else(|| refused("not on a level".to_owned()))?;
     let (px, py) = visit.position();
     let (x, y) = (px + p.dx, py + p.dy);
-    let (place, (cx, cy)) =
-        (visit.trap_cell((x, y))).ok_or_else(|| refused("no traps kept there".to_owned()))?;
-    let level = visit.cells();
-    let chest = (level.furniture())
-        .find(|f| matches!(f.furniture, Furniture::Chest { .. }) && f.cells().any(|c| c == (x, y)));
-    let at = match (level.cell(x, y), chest) {
-        (Cell::Door, _) => TrapAt::Door { x: cx, y: cy },
-        (_, Some(_)) => TrapAt::Chest { x: cx, y: cy },
-        _ => TrapAt::Cell { x: cx, y: cy },
-    };
-    let wall = (-2..=2_i64)
-        .flat_map(|dy| (-2..=2_i64).map(move |dx| (dx, dy)))
-        .map(|(dx, dy)| (x + dx, y + dy))
-        .find(|&(wx, wy)| level.cell(wx, wy).is_wall());
-    let wall = wall.map(|(wx, wy)| (cx + (wx - x) as i32, cy + (wy - y) as i32));
-    let mut trap = SetTrap::new(new_id(), piece, at, Quality::Common, Setter::Site);
-    trap.hidden = !p.seen;
-    trap.safety = match p.safety.as_deref() {
-        None => None,
-        Some("lock") => Some(Safety::new(SafetyKind::Lock(new_id()), (cx, cy))),
-        Some(kind) => {
-            let kind = match kind {
-                "lever" => SafetyKind::Lever,
-                "hole" => SafetyKind::Hole,
-                "heat" => SafetyKind::HeatCatch,
-                _ => return Err(refused(format!("no safety {kind}"))),
-            };
-            let wall = wall.ok_or_else(|| refused("no wall within 2 cells".to_owned()))?;
-            Some(Safety::new(kind, wall))
-        }
+    let order = DevTrap {
+        piece,
+        at: (x, y),
+        identified: p.identified,
+        seen: p.seen,
+        safety,
     };
     let world = worlds.of(client.world);
-    put(world, place, trap.clone());
-    match (p.identified, trap.safety.is_some()) {
-        (true, true) => client.detect_trap(place, &trap),
-        (identified, _) => client.learn_trap(place, &trap, identified),
-    };
+    let (trap, _) = put_dev_trap(client, world, order).map_err(refused)?;
+    let at = trap.at;
     Ok(json!({ "id": trap.id.to_string(), "x": x, "y": y, "at": format!("{at:?}") }))
 }
 
-/// Puts `trap` on `place`.
-fn put(world: &mut crate::ServerWorld, place: TrapPlace, trap: SetTrap) {
-    let levels = &mut world.site_mut(place.site).levels;
-    let level = levels.entry(place.index).or_default();
-    level.traps.get_or_insert_default().push(trap);
+#[derive(Deserialize)]
+pub(super) struct TrapsParams {
+    #[serde(default)]
+    player: usize,
+}
+
+/// `server.traps`: every trap on the player's level (and its cutouts'
+/// sites' in the wilderness), known to them or not: kind, cell on their
+/// level, setter, whether hidden, spent, safe and known.
+pub(super) fn traps(
+    In(request): In<Option<Value>>,
+    mut connections: ResMut<Connections>,
+    mut worlds: ResMut<ServerWorlds>,
+) -> BrpResult {
+    let p: TrapsParams = params(request)?;
+    let client = (connections.clients_mut().get_mut(p.player))
+        .ok_or_else(|| refused(format!("no player {}", p.player)))?;
+    let visit = (client.visit.as_ref()).ok_or_else(|| refused("not on a level".to_owned()))?;
+    let world = worlds.of(client.world);
+    let mut found = Vec::new();
+    for place in visit.trap_places() {
+        for trap in traps_on(world, place) {
+            found.push(json!({
+                "id": trap.id.to_string(),
+                "piece": trap.piece.name(),
+                "cell": visit.visit_cell(place, trap.at.cell()),
+                "at": format!("{:?}", trap.at),
+                "setter": format!("{:?}", trap.setter),
+                "hidden": trap.hidden,
+                "spent": trap.spent,
+                "safety": trap.safety.map(|s| format!("{:?}", s.kind)),
+                "safe": format!("{:?}", trap.safe),
+                "next": trap.links.next.len(),
+                "known": client.knows_trap(place, trap),
+            }));
+        }
+    }
+    Ok(json!({ "traps": found }))
 }
 
 /// A piece by its name, any case; "Spiked Pit" for a pit with spikes.

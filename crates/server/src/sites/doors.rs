@@ -24,6 +24,7 @@ use crate::storage::SiteId;
 mod act;
 mod found;
 mod gate;
+mod key_holders;
 mod kick;
 mod locks;
 mod looks;
@@ -35,6 +36,7 @@ use act::{close_near, dev_all, dev_key, open_door};
 pub(crate) use found::{
     find_secret_doors, learn_mates_door, learn_secret_doors, unfound_secret_doors,
 };
+pub(super) use key_holders::key_holders;
 pub(crate) use kick::{door_to_kick, kick_door};
 pub(super) use locks::ensure_locks;
 pub(super) use looks::{door_known, door_looks, door_places, remember_doors, remember_doors_found};

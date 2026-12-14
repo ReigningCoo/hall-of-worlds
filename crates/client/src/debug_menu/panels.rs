@@ -63,6 +63,7 @@ mod pictures_spawn;
 mod pictures_systems;
 mod place_furniture;
 mod place_furniture_systems;
+mod set_trap;
 mod steps;
 mod teleport_to_world;
 mod teleport_to_world_systems;
@@ -124,6 +125,7 @@ use pictures_spawn::{
 pub(super) use pictures_systems::{choose_pictures, fill_pictures, show_pictures};
 pub(super) use place_furniture::{FurnitureChoice, FurnitureClickToPlace, FurniturePlace};
 pub(super) use place_furniture_systems::add_place_furniture_panel;
+pub(super) use set_trap::add_set_trap_panel;
 pub(super) use steps::{press_panel_buttons, update_panel_buttons};
 pub(super) use teleport_to_world::TeleportForm;
 pub(super) use teleport_to_world_systems::{

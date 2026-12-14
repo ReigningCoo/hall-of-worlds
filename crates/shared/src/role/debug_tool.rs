@@ -47,6 +47,9 @@ pub enum DebugTool {
     OpenAllDoors,
     CloseAllDoors,
     KeyForThisDoor,
+    ShowAllTraps,
+    /// Set Trap Here: a trap of any kind under the player, kept as a site's.
+    SetTrapHere,
     // World.
     WorldTime,
     LightningStrikeHere,
@@ -63,7 +66,7 @@ pub enum DebugTool {
 }
 
 impl DebugTool {
-    pub const ALL: [Self; 37] = [
+    pub const ALL: [Self; 39] = [
         Self::ShowDebugInfo,
         Self::LightningNow,
         Self::SunsAndMoons,
@@ -95,6 +98,8 @@ impl DebugTool {
         Self::OpenAllDoors,
         Self::CloseAllDoors,
         Self::KeyForThisDoor,
+        Self::ShowAllTraps,
+        Self::SetTrapHere,
         Self::WorldTime,
         Self::LightningStrikeHere,
         Self::GeneratePoi,

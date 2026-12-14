@@ -7,8 +7,8 @@ use super::super::bodies::BodiesToShow;
 use super::html_sample::HTML_SAMPLE;
 use super::{
     alignment, change_creature, create_bench, create_mob, dev_area, examine_mob, generate, give,
-    herbs, learn_skills, music, pictures_spawn, place_furniture, steps, teleport_to_world, vitals,
-    world_time,
+    herbs, learn_skills, music, pictures_spawn, place_furniture, set_trap, steps,
+    teleport_to_world, vitals, world_time,
 };
 use crate::dom::{Dom, document};
 use crate::widgets::UiId;
@@ -48,6 +48,7 @@ pub(in crate::debug_menu) fn bind_panels(
             "debug.generate_poi" => generate::bind(&mut bound, id, &mut dom),
             place_furniture::FORM => place_furniture::bind(&mut bound, id),
             create_bench::FORM => create_bench::bind(&mut bound, id),
+            set_trap::FORM => set_trap::bind(&mut bound, id),
             teleport_to_world::FORM => teleport_to_world::bind(&mut bound, id, &mut dom),
             _ => {}
         }

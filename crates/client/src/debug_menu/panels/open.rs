@@ -7,7 +7,7 @@ use super::super::actions::DebugAction;
 use super::{
     FIRST_AT, NEXT_AT, alignment, change_creature, create_bench, create_mob, dev_area, examine_mob,
     generate, give, herbs, learn_skills, music, other_floors, pictures_spawn, place_furniture,
-    steps, teleport_to_world, vitals, world_time,
+    set_trap, steps, teleport_to_world, vitals, world_time,
 };
 use crate::dom::{Dom, Template, UiEvent, UiValue, document, top_strip};
 use crate::html;
@@ -121,6 +121,7 @@ fn template_of(action: DebugAction) -> Option<&'static Template> {
         DebugAction::ItemPictures => Some(&pictures_spawn::ITEM_PICTURES),
         DebugAction::TeleportToWorld => Some(&teleport_to_world::TELEPORT_TO_WORLD),
         DebugAction::PlayTune => Some(&music::MUSIC),
+        DebugAction::SetTrapHere => Some(&set_trap::SET_TRAP_HERE),
         _ => None,
     }
 }
@@ -148,6 +149,7 @@ pub(in crate::debug_menu) fn form_of(action: DebugAction) -> &'static str {
         DebugAction::OtherFloors => other_floors::FORM,
         DebugAction::GeneratePoi => "debug.generate_poi",
         DebugAction::PlayTune => music::FORM,
+        DebugAction::SetTrapHere => set_trap::FORM,
         _ => "debug.panel",
     }
 }
