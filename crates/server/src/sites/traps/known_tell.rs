@@ -2,13 +2,15 @@
 //! traps, kept up and told. A known trap within `RECHECK_CELLS` of them is
 //! checked again, as it may have gone (forgotten if so); a trap not hidden
 //! that they can see is known from then on; and their client is told every
-//! trap they know on the level whenever that changes (`ServerMessage::Traps`).
+//! trap they know on the level whenever that changes (`ServerMessage::Traps`),
+//! with the safeties they have found. Characters' traps gone past their
+//! time are taken off the levels players are on (`own.rs`).
 
 use std::collections::BTreeMap;
 
 use shared::id::Id;
 use shared::protocol::ServerMessage;
-use shared::trap::{KnownTrap, SetTrap, TrapAt};
+use shared::trap::{KnownSafety, KnownTrap, SetTrap, Setter, TrapAt};
 
 use super::{TrapPlace, traps_on};
 use crate::ServerWorld;
@@ -39,7 +41,9 @@ fn keep(client: &mut Client, world: &mut ServerWorld) {
     };
     let level = (visit.id(), visit.index());
     let mut known = BTreeMap::new();
+    let now = crate::quests::unix_now().max(0) as u64;
     for place in visit.trap_places() {
+        super::expire_traps(world, place, now);
         let traps = traps_on(world, place).to_vec();
         recheck(client, &visit, place, &traps);
         see(client, &mut visit, place, &traps);
@@ -99,6 +103,9 @@ fn known_on(
         if let Some(at) = at_in_visit(visit, place, trap.at) {
             let seen = live.is_some_and(|live| !live.hidden);
             let piece = trap.piece.or(live.filter(|_| seen).map(|live| live.piece));
+            let safety = live
+                .filter(|_| trap.safety)
+                .and_then(|l| safety_in(visit, place, l));
             known.insert(
                 id,
                 KnownTrap {
@@ -106,6 +113,7 @@ fn known_on(
                     at,
                     piece,
                     seen,
+                    safety,
                 },
             );
         }
@@ -116,6 +124,8 @@ fn known_on(
         }
         if let Some(at) = at_in_visit(visit, place, trap.at) {
             let (id, piece, seen) = (trap.id, Some(trap.piece), !trap.hidden);
+            let own = trap.setter == Setter::Character(client.entity_id());
+            let safety = own.then(|| safety_in(visit, place, trap)).flatten();
             known.insert(
                 id,
                 KnownTrap {
@@ -123,11 +133,23 @@ fn known_on(
                     at,
                     piece,
                     seen,
+                    safety,
                 },
             );
         }
     }
     known
+}
+
+/// `trap`'s safety as known, its cell on the visit's level.
+fn safety_in(visit: &Visit, place: TrapPlace, trap: &SetTrap) -> Option<KnownSafety> {
+    let safety = trap.safety?;
+    let (x, y) = visit.visit_cell(place, safety.at)?;
+    let at = (i32::try_from(x).ok()?, i32::try_from(y).ok()?);
+    Some(KnownSafety {
+        kind: safety.kind,
+        at,
+    })
 }
 
 /// Where a trap kept at `at` on `place` is on the visit's level.

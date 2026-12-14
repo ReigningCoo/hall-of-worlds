@@ -129,6 +129,12 @@ fn saves_are_read_back() {
             BTreeMap::from([(1, BTreeMap::from([((4, 5), Swing::Open(Side::West))]))]),
         )]),
         traps: BTreeMap::from([(site, BTreeMap::from([(1, known_snare())]))]),
+        own_traps: vec![crate::storage::OwnTrap {
+            site,
+            index: 1,
+            id: shared::id::Id(uuid::Uuid::from_u128(7)),
+            expires: 1_700_000_000,
+        }],
         site_versions: BTreeMap::from([(site, 3)]),
         left_at: BTreeMap::from([(site, (1, (5, -6)))]),
         world_position: (-40, 7),
@@ -441,6 +447,7 @@ fn known_snare() -> BTreeMap<shared::id::Id, crate::storage::RememberedTrap> {
     let known = crate::storage::RememberedTrap {
         at: TrapAt::Cell { x: 4, y: 5 },
         piece: Some(TrapPiece::Device(Device::Snare)),
+        safety: true,
     };
     BTreeMap::from([(shared::id::Id(uuid::Uuid::from_u128(7)), known)])
 }

@@ -25,8 +25,9 @@ use super::{
 };
 use crate::character::CharacterSheet;
 use crate::common::{
-    CurrentDungeon, DrawnGround, GameView, GodMode, MapPosition, PlayerGait, PlayerMoveCost,
-    PlayerSize, PlayerSpeed, Searching, SmoothPosition, Sneaking, SpotPosition, WildCellHeights,
+    CurrentDungeon, DetectingTraps, DrawnGround, GameView, GodMode, MapPosition, PlayerGait,
+    PlayerMoveCost, PlayerSize, PlayerSpeed, Searching, SmoothPosition, Sneaking, SpotPosition,
+    WildCellHeights,
 };
 
 /// Moves the player on a level or in the Hall. Any other change to
@@ -41,7 +42,7 @@ pub(super) fn travel_on_level(
     mut arrived: MessageWriter<Arrived>,
     (mut moved, mut asks): (MessageWriter<Moved>, MessageWriter<AskDoor>),
     (speed_now, gait, move_cost): (Res<PlayerSpeed>, Res<PlayerGait>, Res<PlayerMoveCost>),
-    (sneaking, searching): (Res<Sneaking>, Res<Searching>),
+    (sneaking, searching, detecting): (Res<Sneaking>, Res<Searching>, Res<DetectingTraps>),
     (heights, drawn): (Res<WildCellHeights>, Res<DrawnGround>),
     mut energy: ResMut<PlayerEnergy>,
     (god, size): (Res<GodMode>, Res<PlayerSize>),
@@ -122,7 +123,7 @@ pub(super) fn travel_on_level(
         heights: &heights,
         relief: drawn.relief.as_ref(),
         gait: gait.0,
-        sneaking: sneaking.0 || searching.0,
+        sneaking: sneaking.0 || searching.0 || detecting.0,
         speed: speed_now.0,
         move_cost: move_cost.0,
         size: size.0,

@@ -9,7 +9,8 @@
 //! `harm`, `hold`), and the sums for setting, detecting and disarming
 //! (`sums`). Where the generators place traps (PR 3): `place_traps`. In play
 //! (PR 4): what going off leaves (`SetTrap::went_off`), asks (`TrapAsk`). What
-//! a player knows of one (PR 5): `KnownTrap`.
+//! a player knows of one (PR 5): `KnownTrap`. Characters' own traps (PR 6):
+//! where one may be set, how many and for how long (`own.rs`).
 
 mod ask;
 mod device;
@@ -23,6 +24,7 @@ mod hold;
 mod known;
 mod link;
 mod mount;
+mod own;
 mod piece;
 mod placing;
 mod safety;
@@ -49,9 +51,12 @@ pub use harm::{
 pub use hold::{
     FREE_BOUNDS, FREE_PER_MILLE, HOLD_STEP_MS, JAWS_PER_MILLE, free_per_mille, gets_free,
 };
-pub use known::KnownTrap;
+pub use known::{KnownSafety, KnownTrap};
 pub use link::{LINK_CELLS, LinkRefused, Links, MOST_IN_SEQUENCE, MOST_NEXT, STEP_MS, sequence};
 pub use mount::Mount;
+pub use own::{
+    DISARM_PRACTICE, MOST_OWN_TRAPS, OWN_TRAP_SECONDS, SET_PRACTICE, SetRefused, link_after,
+};
 pub use piece::TrapPiece;
 pub use placing::{
     CELLS_PER_TRAP, Denizen, MOST_TRAPS, Placed, TrapGround, TrapSite, base_traps, place_traps,

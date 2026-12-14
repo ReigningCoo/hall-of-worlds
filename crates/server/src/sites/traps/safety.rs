@@ -3,7 +3,8 @@
 //! in turn with their steps), a heat catch warmed by Fire landing on it
 //! (`connections::cast`). A sky safety works by itself (`now.rs`). The
 //! server answers nothing: what a player is told of traps comes with the
-//! traps plan's PR 5 and their panel with PR 7.
+//! traps plan's PR 5 and their panel with PR 7. Disarming and setting are
+//! asked for the same way (PR 6: `disarm.rs`, `set.rs`).
 
 use shared::combat::Wielded;
 use shared::door::{carries_key, door_cost};
@@ -65,7 +66,14 @@ pub(crate) fn answer_trap(
     world: &mut ServerWorld,
     ask: TrapAsk,
 ) -> (bool, u32) {
-    let TrapAsk::Work { at, by } = ask;
+    let (at, by) = match ask {
+        TrapAsk::Work { at, by } => (at, by),
+        _ if client.is_winding_up() => return (true, 0),
+        TrapAsk::Disarm { trap } => return super::disarm::start_disarm(client, world, trap),
+        TrapAsk::Set { item, at, after } => {
+            return super::set::start_set(client, world, (item, at, after));
+        }
+    };
     let Some(visit) = &client.visit else {
         return (true, 0);
     };

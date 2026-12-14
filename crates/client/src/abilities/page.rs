@@ -81,7 +81,12 @@ pub(super) fn fill_pages(
             .filter(|(_, known, _)| *known)
             .map(|(ability, _, usable)| (ability, usable))
             .collect(),
-        Marks::now(&bar.0, &manual, (*toggles.0, *toggles.1), &panels),
+        Marks::now(
+            &bar.0,
+            &manual,
+            (*toggles.0, *toggles.1, *toggles.2),
+            &panels,
+        ),
     );
     for (page, drawn) in &pages {
         if drawn == Some(&now) {
@@ -215,5 +220,8 @@ pub(super) fn ability_id(ability: Ability) -> &'static str {
         Ability::DrawWeapon => "draw_weapon",
         Ability::Repair => "repair",
         Ability::Search => "search",
+        Ability::DetectTraps => "detect_traps",
+        Ability::DisarmTrap => "disarm_trap",
+        Ability::SetTrap => "set_trap",
     }
 }

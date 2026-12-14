@@ -2,7 +2,9 @@
 //! PR 5, `connections/messages/searching.rs`): each hidden trap in a cell
 //! within touching distance that the player doesn't know of may be found,
 //! likelier while searching (`trap::find_per_mille`, Search's roll). Search
-//! only says "trap here": it is found, its kind not known.
+//! only says "trap here": it is found, its kind not known. Detect Traps (PR 6)
+//! looks at twice searching's chance, at traps found but not yet named too,
+//! and names each with its safety.
 
 use shared::search::DOOR_REACH;
 use shared::trap::{Look, find_per_mille, finds_trap};
@@ -28,10 +30,17 @@ impl Client {
         let (px, py) = visit.position();
         let mut in_reach = Vec::new();
         for place in visit.trap_places() {
-            for trap in traps_on(world, place).iter().filter(|trap| trap.hidden) {
+            for trap in traps_on(world, place)
+                .iter()
+                .filter(|t| t.hidden || look == Look::Detecting)
+            {
                 let near = (visit.visit_cell(place, trap.at.cell()))
                     .is_some_and(|(x, y)| (x - px).abs().max((y - py).abs()) <= DOOR_REACH);
-                if near && !self.knows_trap(place, trap) {
+                let unknown = match look {
+                    Look::Detecting => !self.knows_all_of(place, trap),
+                    _ => !self.knows_trap(place, trap),
+                };
+                if near && unknown {
                     in_reach.push((place, trap.clone()));
                 }
             }
@@ -41,7 +50,10 @@ impl Client {
         for (place, trap) in in_reach {
             let chance = find_per_mille(look, perception, observation, trap.difficulty());
             if finds_trap(me, map, trap.at.cell(), second, chance) {
-                found |= self.learn_trap(place, &trap, false);
+                found |= match look {
+                    Look::Detecting => self.detect_trap(place, &trap),
+                    _ => self.learn_trap(place, &trap, false),
+                };
             }
         }
         found

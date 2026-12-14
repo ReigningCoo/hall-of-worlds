@@ -101,7 +101,7 @@ fn searching_finds_a_hidden_trap_in_reach_without_its_kind() {
     let map = cave.test.client_map();
     let found = (0..2000).any(|second| {
         let (client, world) = (&mut cave.test.client, &mut cave.test.world);
-        client.look_for_traps(world, (second, map), Look::Detecting, (100, 0))
+        client.look_for_traps(world, (second, map), Look::Searching, (100, 0))
     });
     assert!(found);
     assert_eq!(known(&cave.test, place, id), Some(None));

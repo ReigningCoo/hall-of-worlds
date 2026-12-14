@@ -91,7 +91,7 @@ pub fn finds_trap(character: Id, map: u32, cell: (i32, i32), second: u64, per_mi
 }
 
 /// What disarming did.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Disarmed {
     /// Safe, its parts left on the ground (`SetTrap::given_back`).
     Done,

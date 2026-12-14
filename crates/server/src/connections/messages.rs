@@ -22,6 +22,7 @@ mod searching;
 mod sneaking;
 mod teleport;
 mod training;
+mod trap_work;
 
 use forgotten::put_out_of_forgotten_sites;
 use inn_moves::moved_in_or_out;

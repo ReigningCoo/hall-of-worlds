@@ -15,9 +15,9 @@ use super::{
     enemy_cells,
 };
 use crate::common::{
-    CancelledEnergy, CurrentDungeon, CurrentWorld, DrawnGround, EscortGait, GameClock, GameView,
-    GodMode, MapPosition, NearRivers, PlayerGait, PlayerMoveCost, PlayerSize, PlayerSpeed,
-    Searching, Sneaking, SpentEnergy, SpotPosition, WildCellHeights,
+    CancelledEnergy, CurrentDungeon, CurrentWorld, DetectingTraps, DrawnGround, EscortGait,
+    GameClock, GameView, GodMode, MapPosition, NearRivers, PlayerGait, PlayerMoveCost, PlayerSize,
+    PlayerSpeed, Searching, Sneaking, SpentEnergy, SpotPosition, WildCellHeights,
 };
 use shared::clearance::crowd_per_mille;
 use shared::spot::Spot;
@@ -38,13 +38,13 @@ pub(super) fn take_steps(
     world: Option<Res<CurrentWorld>>,
     clock: Res<GameClock>,
     time: Res<Time>,
-    (speed, move_cost): (Res<PlayerSpeed>, Res<PlayerMoveCost>),
-    (gait, escort, sneaking, searching): (
+    (speed, move_cost, gait, escort): (
+        Res<PlayerSpeed>,
+        Res<PlayerMoveCost>,
         Res<PlayerGait>,
         Res<EscortGait>,
-        Res<Sneaking>,
-        Res<Searching>,
     ),
+    (sneaking, searching, detecting): (Res<Sneaking>, Res<Searching>, Res<DetectingTraps>),
     (heights, rivers, drawn): (Res<WildCellHeights>, Res<NearRivers>, Res<DrawnGround>),
     mut energy: ResMut<PlayerEnergy>,
     (mut stepped, mut moved, mut asks): (
@@ -92,7 +92,7 @@ pub(super) fn take_steps(
                 heights: &heights,
                 relief: drawn.relief.as_ref(),
                 gait: gait.0,
-                sneaking: sneaking.0 || searching.0,
+                sneaking: sneaking.0 || searching.0 || detecting.0,
                 speed: speed.0,
                 move_cost: move_cost.0,
                 size: size.0,

@@ -37,9 +37,7 @@ pub(super) fn receive(
     let mut joined: Option<CurrentWorld> = None;
     loop {
         match connection.link.receive() {
-            Ok(Some(ServerMessage::Hour(hour))) => {
-                clock.set_if_neq(GameClock { hour });
-            }
+            Ok(Some(ServerMessage::Hour(hour))) => _ = clock.set_if_neq(GameClock { hour }),
             Ok(Some(ServerMessage::WorldClock(world_time))) => {
                 let seconds = server_clock.seconds;
                 server_clock.set(seconds, world_time);
@@ -238,6 +236,7 @@ pub(super) fn receive(
                 | ServerMessage::ActionBar(_)
                 | ServerMessage::Sneaking(..)
                 | ServerMessage::Searching(_)
+                | ServerMessage::DetectingTraps(_)
                 | ServerMessage::MobAlert(_)
                 | ServerMessage::DoorRefused { .. }
                 | ServerMessage::Pick(_)

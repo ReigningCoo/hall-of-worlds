@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{TrapAt, TrapPiece};
+use super::{SafetyKind, TrapAt, TrapPiece};
 use crate::id::Id;
 
 /// A trap the player knows: found (`piece` `None`, a trap of unknown kind:
@@ -16,6 +16,16 @@ pub struct KnownTrap {
     /// Not hidden: seen by all in sight (caltrops, a sprung pit), drawn as
     /// itself rather than as an overlay.
     pub seen: bool,
+    /// Its safety, once found (Detect Traps, traps plan PR 6): what it is
+    /// and its cell on the player's level.
+    pub safety: Option<KnownSafety>,
+}
+
+/// A trap's safety as a player knows it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct KnownSafety {
+    pub kind: SafetyKind,
+    pub at: (i32, i32),
 }
 
 impl KnownTrap {

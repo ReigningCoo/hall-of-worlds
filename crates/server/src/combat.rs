@@ -81,6 +81,12 @@ pub(crate) enum Act {
     /// A shield being set on the ground or taken up (players only,
     /// `ground/shield.rs`): no shield guards them meanwhile.
     Shield(crate::ground::ShieldMove),
+    /// A known trap beside the player being disarmed (players only,
+    /// `sites/traps/disarm.rs`): where it is kept, and its id.
+    DisarmTrap(crate::sites::traps::TrapPlace, shared::id::Id),
+    /// A trap or trigger carried being set (players only,
+    /// `sites/traps/set.rs`).
+    SetTrap(crate::sites::traps::SetOrder),
 }
 
 impl Act {

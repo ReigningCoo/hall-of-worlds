@@ -67,6 +67,11 @@ pub struct SetTrap {
     pub links: Links,
     pub safety: Option<Safety>,
     pub safe: Safe,
+    /// When a character's trap goes, in real seconds since 1970
+    /// (`OWN_TRAP_SECONDS` after setting); a site's never do. None in older
+    /// saves.
+    #[serde(default)]
+    pub expires: Option<u64>,
 }
 
 impl SetTrap {
@@ -90,6 +95,7 @@ impl SetTrap {
             links: Links::default(),
             safety: None,
             safe: Safe::Armed,
+            expires: None,
         }
     }
 
