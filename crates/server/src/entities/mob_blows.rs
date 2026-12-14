@@ -3,8 +3,10 @@
 //! (`harm_mob`): it remembers the attacker by its id, turns on it or flees,
 //! its band and allies who see it join in, and it may die. A blow off the
 //! attacker's natural zone leaves it out of position (`OutOfPosition`). A
-//! critical by `Fight::critical`.
+//! critical by `Fight::critical`. A venomous bite or sting poisons it
+//! (`wound_mob`).
 
+use shared::coating::enters;
 use shared::combat::{Body, Fighter, Placed, critical_harm};
 
 use super::fight::MobBlow;
@@ -70,7 +72,20 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
         SiteId::Wilderness => 0,
         _ => place.1,
     };
-    harm_mob(world, (place, here_index), target, harm, by, tick);
+    let landed = harm_mob(world, (place, here_index), target, harm, by, tick);
+    // A venomous bite or sting gets in as a coating's poison does (Bestiary
+    // plan PR 10).
+    let venom = swing.weapon.natural.and_then(|natural| natural.venom(kind));
+    if let (Some(venom), Some(landed)) = (venom, landed)
+        && landed.left > 0
+        && enters(hit.struck.map(|struck| struck.damage), landed.harm)
+    {
+        let poisoned = Harmer {
+            how: shared::combat::HarmKind::Poison,
+            ..by
+        };
+        super::wound_mob(world, (place, here_index), target, &venom, poisoned, tick);
+    }
     // A critical cut or stab may leave it bleeding (combat feedback plan PR 5).
     let bleed = shared::combat::Bleed::of(by.critical, hit.struck, harm, hit.skill, tick);
     super::bleed_mob(world, (place, here_index), target, bleed, by);

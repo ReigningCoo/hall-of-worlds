@@ -25,6 +25,7 @@ mod reptiles;
 mod senses;
 mod size;
 mod taurs;
+mod venom;
 mod woodland;
 
 pub use crate::behaviour::Temper;
