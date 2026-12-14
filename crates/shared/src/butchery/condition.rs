@@ -17,7 +17,7 @@ pub struct Condition {
 
 impl Condition {
     /// An animal's, from its id, gender and the world's clock (game minutes).
-    /// A hunted animal, having no stages, is always grown and never old.
+    /// An animal with no stages (a wolf) is always grown and never old.
     pub fn of(animal: &Carcass, id: Id, gender: Gender, world_minutes: u64) -> Self {
         let intact_male = gender == Gender::Male;
         let Some(stages) = animal.stages else {

@@ -1,5 +1,6 @@
 // Animals hunted but never kept (`shared::livestock::Hunted`): what their
-// carcasses give, in the livestock table's style (`livestock.ron`). Organs,
+// carcasses give, and their life stages where they have young (wolves have
+// none yet: always grown), in the livestock table's style (`livestock.ron`). Organs,
 // fats and other parts come from `parts.ron` by class, as for kept animals.
 [
     (
@@ -24,6 +25,131 @@
             lowest: Poor,
             highest: Epic,
             note: "cloaks, hoods and trims; a winter coat's best",
+        )),
+    ),
+    (
+        key: "deer",
+        name: "Deer",
+        class: Mammal,
+        kind: Deer,
+        stages: Some((
+            young: "fawn",
+            juvenile: (female: "yearling hind", male: "knobber"),
+            adult: (female: "hind", male: "stag"),
+            young_until: 144,
+            juvenile_until: 576,
+        )),
+        meat: (
+            name: "venison",
+            young: "fawn",
+            cuts: (
+                poor: ["venison shank", "venison trimmings"],
+                common: ["venison shoulder", "venison neck"],
+                uncommon: ["haunch of venison", "venison rump"],
+                rare: ["saddle of venison", "venison loin"],
+                epic: ["venison backstrap", "venison tenderloin"],
+            ),
+        ),
+        hide: Some((
+            name: "deerskin",
+            cure: Leather,
+            cured: "buckskin",
+            lowest: Common,
+            highest: Epic,
+            note: "soft and supple: gloves, jerkins, breeches",
+        )),
+    ),
+    (
+        key: "boar",
+        name: "Boar",
+        class: Mammal,
+        kind: Boar,
+        stages: Some((
+            young: "humbug",
+            juvenile: (female: "young sow", male: "young boar"),
+            adult: (female: "sow", male: "boar"),
+            young_until: 96,
+            juvenile_until: 432,
+        )),
+        meat: (
+            name: "wild boar",
+            young: "wild piglet",
+            cuts: (
+                poor: ["boar trotters", "boar belly"],
+                common: ["boar shoulder", "boar neck"],
+                uncommon: ["boar haunch", "boar ribs"],
+                rare: ["boar loin", "boar chops"],
+                epic: ["boar tenderloin"],
+            ),
+        ),
+        hide: Some((
+            name: "boar hide",
+            cure: Leather,
+            cured: "boar leather",
+            lowest: Poor,
+            highest: Rare,
+            note: "thick and tough: shields' facings, soles, saddlery",
+        )),
+    ),
+    (
+        key: "fox",
+        name: "Fox",
+        class: Mammal,
+        kind: Fox,
+        stages: Some((
+            young: "cub",
+            juvenile: (female: "young vixen", male: "young dog fox"),
+            adult: (female: "vixen", male: "dog fox"),
+            young_until: 72,
+            juvenile_until: 240,
+        )),
+        meat: (
+            name: "fox",
+            young: "fox cub",
+            cuts: (
+                poor: ["fox neck", "fox ribs"],
+                common: ["fox shoulder"],
+                uncommon: ["fox haunch"],
+            ),
+        ),
+        hide: Some((
+            name: "fox skin",
+            cure: Pelt,
+            cured: "fox fur",
+            lowest: Common,
+            highest: Legendary,
+            note: "collars, hats and trims; a silver fox's the finest",
+        )),
+    ),
+    (
+        key: "hare",
+        name: "Hare",
+        class: Mammal,
+        kind: Hare,
+        stages: Some((
+            young: "leveret",
+            juvenile: (female: "young doe", male: "young jack"),
+            adult: (female: "doe", male: "jack"),
+            young_until: 24,
+            juvenile_until: 192,
+        )),
+        meat: (
+            name: "hare",
+            young: "leveret",
+            cuts: (
+                poor: ["hare belly", "hare ribs"],
+                common: ["hare foreleg", "hare shoulder"],
+                uncommon: ["hare hind leg"],
+                rare: ["saddle of hare"],
+            ),
+        ),
+        hide: Some((
+            name: "hare skin",
+            cure: Pelt,
+            cured: "hare fur",
+            lowest: Poor,
+            highest: Uncommon,
+            note: "linings, mittens and felt",
         )),
     ),
 ]

@@ -95,15 +95,16 @@ fn blocks_have_one_kind_each_besides_prey_and_the_same_every_time() {
 }
 
 #[test]
-fn wolves_still_rule_the_forests_and_deserts_are_sparse() {
+fn wolves_are_common_in_the_forests_and_deserts_are_sparse() {
     let level = open_block();
     let forest = herds(5, &level, Habitat::typical(Biome::BorealForest), 300);
     let wolves = forest
         .iter()
         .filter(|herd| herd[0].kind == CreatureKind::Wolf)
         .count();
+    // (A share with the woodland game: deer, boar and foxes.)
     assert!(
-        wolves * 100 / forest.len() >= 30,
+        wolves * 100 / forest.len() >= 15,
         "{wolves} of {}",
         forest.len()
     );
@@ -130,7 +131,7 @@ fn water_birds_only_by_water() {
     assert!(dry.iter().flatten().all(|mob| !water_bird(mob.kind)));
     let wet = herds(9, &pond_block(), grass, 300);
     let birds = wet.iter().filter(|herd| water_bird(herd[0].kind)).count();
-    assert!(birds > 10, "{birds} of {}", wet.len());
+    assert!(birds > 5, "{birds} of {}", wet.len());
 }
 
 #[test]
@@ -228,7 +229,7 @@ fn wolves_often_have_prey_living_near_their_den() {
     let level = open_block();
     let woodland = Habitat::typical(Biome::Woodland);
     let (mut packs, mut with_prey) = (0, 0);
-    for n in 0..400 {
+    for n in 0..600 {
         let mobs = wild_spawns(
             seed,
             BlockPos { x: n, y: 9 },

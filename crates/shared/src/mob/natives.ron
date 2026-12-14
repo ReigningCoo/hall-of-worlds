@@ -17,6 +17,36 @@
     ),
     (kind: Wolf, biomes: [Woodland], rarity: Common, percent: 150, pack: (1, 3)),
     (kind: Wolf, biomes: [Grassland, Savanna], rarity: Rare, percent: 133, pack: (1, 3)),
+    // Woodland game (Bestiary plan PR 6): deer herds and boar sounders in the
+    // woods, foxes nearly anywhere but the hottest lands, hares alone in the
+    // open.
+    (
+        kind: Deer,
+        biomes: [BorealForest, Woodland, SeasonalForest, TemperateRainforest],
+        rarity: Common,
+        pack: (2, 3),
+    ),
+    (kind: Deer, biomes: [Grassland, Tundra], rarity: Uncommon, pack: (1, 3)),
+    (
+        kind: Boar,
+        biomes: [Woodland, SeasonalForest, TemperateRainforest],
+        rarity: Common,
+        pack: (1, 3),
+    ),
+    (kind: Boar, biomes: [BorealForest, TropicalRainforest], rarity: Uncommon, pack: (1, 3)),
+    (
+        kind: Fox,
+        biomes: [Tundra, BorealForest, Woodland, Grassland, SeasonalForest, TemperateRainforest],
+        rarity: Common,
+        pack: (1, 2),
+    ),
+    (kind: Fox, biomes: [Desert, Savanna], rarity: Uncommon, pack: (1, 1)),
+    (
+        kind: Hare,
+        biomes: [Tundra, Grassland, Woodland, BorealForest, Savanna, Desert],
+        rarity: Common,
+        pack: (1, 2),
+    ),
     // Centaur herds on the open plains.
     (kind: Centaur, biomes: [Grassland, Savanna], rarity: Uncommon, pack: (3, 5)),
     // Scorpion men in hot desert.

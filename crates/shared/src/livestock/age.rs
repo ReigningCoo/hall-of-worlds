@@ -5,7 +5,7 @@
 //! world's time passes. Nothing dies of old age (owner): at the cycle's end a
 //! creature's age starts again, as if another took its place.
 
-use super::{Livestock, Stage, Stages};
+use super::{Carcass, Stage, Stages};
 use crate::creature::CreatureKind;
 use crate::id::Id;
 
@@ -28,13 +28,13 @@ pub fn age_hours(id: Id, world_minutes: u64, stages: &Stages) -> u32 {
 }
 
 /// The stage of life of a creature of this kind with this id, at this many
-/// game minutes into the world's life: `Adult` for kinds not in the livestock
-/// table (people, wolves).
+/// game minutes into the world's life: `Adult` for kinds with no stages in the
+/// livestock or hunted tables (people, wolves).
 pub fn stage_of(kind: CreatureKind, id: Id, world_minutes: u64) -> Stage {
-    Livestock::built_in()
-        .by_kind(kind)
-        .map_or(Stage::Adult, |def| {
-            def.stages.at(age_hours(id, world_minutes, &def.stages))
+    Carcass::of_kind(kind)
+        .and_then(|animal| animal.stages)
+        .map_or(Stage::Adult, |stages| {
+            stages.at(age_hours(id, world_minutes, stages))
         })
 }
 

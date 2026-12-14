@@ -5,7 +5,8 @@
 //! a brindle's wavy stripes across the trunk, neck and legs; a drake's hood (the head
 //! and the neck's top half), a cock's hackles (the neck but its underside) and an
 //! aurochs bull's eel stripe (the top of the back), crossed over the withers for a
-//! donkey's cross.
+//! donkey's cross; a fawn's spots over the back and upper flanks, and a wild
+//! piglet's pale lines along the trunk.
 //! Triangles are halved along each side first, so the edges are less jagged.
 
 use bevy::prelude::*;
@@ -61,6 +62,14 @@ const STRIPE_WIDTH: f32 = 0.4;
 /// the hips to the shoulders, and half its width.
 const CROSS_AT: f32 = 0.8;
 const CROSS_WIDTH: f32 = 0.035;
+/// A fawn's spots: their size as a share of a patch, and how much of the back
+/// they cover, from 0 (all) to 1 (none).
+const SPOT_SHARE: f32 = 0.14;
+const SPOT_LEVEL: f32 = 0.74;
+/// A piglet's lines: how many from the back to the belly, and how much of each
+/// band is the line.
+const LINES: f32 = 3.5;
+const LINE_WIDTH: f32 = 0.32;
 
 impl<'a> Body<'a> {
     fn of(layout: &'a Layout) -> Self {
@@ -113,7 +122,23 @@ impl<'a> Body<'a> {
         let hackles = marks.hackles && part == BodyPart::NECK && !self.under_neck(at);
         let eel = marks.eel && part == BodyPart::TRUNK && trunk::underside(self.layout, at) < -0.9;
         let cross = marks.cross && part == BodyPart::TRUNK && self.over_shoulders(at);
-        belly || face || patched || striped || hood || hackles || eel || cross
+        let spots = marks.spots && part == BodyPart::TRUNK && self.spotted(at);
+        let lines = marks.lines && part == BodyPart::TRUNK && self.lined(at);
+        belly || face || patched || striped || hood || hackles || eel || cross || spots || lines
+    }
+
+    /// Whether a point is in a fawn's spots: small and round, over the back
+    /// and the upper flanks.
+    fn spotted(&self, at: Vec3) -> bool {
+        trunk::underside(self.layout, at) < 0.1
+            && noise(at / (self.patch * SPOT_SHARE), 23) > SPOT_LEVEL
+    }
+
+    /// Whether a point is in a piglet's lines: bands along the trunk from the
+    /// hips to the shoulders, from the back down the flanks.
+    fn lined(&self, at: Vec3) -> bool {
+        let down = trunk::underside(self.layout, at);
+        (-0.95..0.5).contains(&down) && ((down + 1.0) * LINES).rem_euclid(1.0) < LINE_WIDTH
     }
 
     /// Whether a point is in a donkey's shoulder stripe: a narrow band down

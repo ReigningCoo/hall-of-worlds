@@ -9,6 +9,7 @@ use crate::gender::Gender;
 use super::Trait;
 use super::livestock_coats::livestock_coat;
 use super::markings::{Marks, markings_choices};
+use super::wild_coats::wild_coat;
 
 /// One choice for a trait: what it is called and, for a colour, its colour and
 /// any pattern over it.
@@ -273,14 +274,16 @@ impl Trait {
                 Lizardfolk => LIZARD_SKIN,
                 _ => SKIN,
             },
-            Self::CoatColour => livestock_coat(kind).unwrap_or(match kind {
-                Drider => SPIDER_CHITIN,
-                GiantAnt => ANT_CHITIN,
-                ScorpionMan => SCORPION_CHITIN,
-                Wolf => WOLF_COAT,
-                Minotaur => BULL_COAT,
-                _ => HORSE_COAT,
-            }),
+            Self::CoatColour => {
+                (livestock_coat(kind).or_else(|| wild_coat(kind))).unwrap_or(match kind {
+                    Drider => SPIDER_CHITIN,
+                    GiantAnt => ANT_CHITIN,
+                    ScorpionMan => SCORPION_CHITIN,
+                    Wolf => WOLF_COAT,
+                    Minotaur => BULL_COAT,
+                    _ => HORSE_COAT,
+                })
+            }
             Self::FeatherColour => match kind {
                 Birdfolk => BIRD_FEATHERS,
                 _ => super::bird_looks::bird_feathers(kind).unwrap_or(HEN_FEATHERS),

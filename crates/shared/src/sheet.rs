@@ -31,6 +31,7 @@ mod load;
 mod looks;
 mod markings;
 mod shapeshift;
+mod wild_coats;
 
 pub use crate::ability::Ability;
 pub use attributes::{Attribute, Attributes, Row};
@@ -44,6 +45,7 @@ pub use load::Load;
 pub use looks::{Choice, Pattern};
 pub use markings::{Face, Marks};
 pub use shapeshift::TrueForm;
+pub use wild_coats::young_coat;
 
 /// Something that differs between creatures of a kind, only to look at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]

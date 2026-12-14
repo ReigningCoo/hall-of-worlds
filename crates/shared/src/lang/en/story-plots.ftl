@@ -218,6 +218,10 @@ creature-beggar = { $count ->
    *[other] beggars
 }
 creature-birdfolk = birdfolk
+creature-boar = { $count ->
+    [one] boar
+   *[other] boar
+}
 creature-cattle = { $count ->
     [one] cow
    *[other] cattle
@@ -234,6 +238,7 @@ creature-coo = { $count ->
     [one] highland cow
    *[other] highland cattle
 }
+creature-deer = deer
 creature-donkey = { $count ->
     [one] donkey
    *[other] donkeys
@@ -257,6 +262,10 @@ creature-dwarf = { $count ->
 creature-elf = { $count ->
     [one] elf
    *[other] elves
+}
+creature-fox = { $count ->
+    [one] fox
+   *[other] foxes
 }
 creature-giant = { $count ->
     [one] giant
@@ -282,6 +291,10 @@ creature-guineafowl = guineafowl
 creature-halfling = { $count ->
     [one] halfling
    *[other] halflings
+}
+creature-hare = { $count ->
+    [one] hare
+   *[other] hares
 }
 creature-horse = { $count ->
     [one] horse

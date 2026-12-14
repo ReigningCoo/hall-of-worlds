@@ -1,12 +1,12 @@
-//! `Hunted`: animals hunted but never kept (wolves), with only what their
-//! carcasses give: meat and hide in the livestock table's style. Built in
-//! from `hunted.ron`.
+//! `Hunted`: animals hunted but never kept (wolves, woodland game), with only
+//! what their carcasses give, meat and hide in the livestock table's style,
+//! and their life stages if their young are met. Built in from `hunted.ron`.
 
 use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
 
-use super::{Class, Hide, Livestock, Meat};
+use super::{Class, Hide, Livestock, Meat, Stages};
 use crate::creature::CreatureKind;
 
 /// The hunted animals built into the game, as written.
@@ -25,6 +25,10 @@ pub struct Hunted {
     pub name: String,
     pub class: Class,
     pub kind: CreatureKind,
+    /// Its life stages, if its young are ever met (Bestiary plan PR 6: deer,
+    /// boar, foxes, hares); `None` for one always grown (wolves).
+    #[serde(default)]
+    pub stages: Option<Stages>,
     pub meat: Meat,
     #[serde(default)]
     pub hide: Option<Hide>,
@@ -61,6 +65,9 @@ impl Hunted {
                 return Err(format!("{key}: no name, or an insect"));
             }
             one.meat.check().map_err(|e| format!("{key}: meat: {e}"))?;
+            if let Some(stages) = &one.stages {
+                stages.check().map_err(|e| format!("{key}: stages: {e}"))?;
+            }
             if let Some(hide) = &one.hide {
                 hide.check().map_err(|e| format!("{key}: hide: {e}"))?;
             }
