@@ -19,6 +19,9 @@ pub struct KnownTrap {
     /// Its safety, once found (Detect Traps, traps plan PR 6): what it is
     /// and its cell on the player's level.
     pub safety: Option<KnownSafety>,
+    /// Set by this player (traps plan PR 7): one a new trap may be linked
+    /// after (`TrapAsk::Set`'s `after`).
+    pub own: bool,
 }
 
 /// A trap's safety as a player knows it.

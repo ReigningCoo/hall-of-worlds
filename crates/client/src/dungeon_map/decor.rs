@@ -34,8 +34,9 @@ mod rugs;
 mod trophies;
 
 pub(super) use inn_room::{CHEST_HEIGHT, WARDROBE_HEIGHT};
-use look::{DecorLook, placed, turn_to};
-pub(super) use model::DecorMeshes;
+use look::{DecorLook, placed};
+pub(super) use look::{WALL_FACE, turn_to};
+pub(super) use model::{DecorMeshes, Model, srgb};
 
 /// Decor's models built so far, by look.
 #[derive(Resource, Default)]

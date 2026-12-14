@@ -20,7 +20,7 @@ use shared::item_form::ItemForm;
 use shared::protocol::{Landed, ServerMessage};
 use shared::skill::SkillId;
 use shared::trap::{
-    MOST_OWN_TRAPS, Mount, SET_PRACTICE, SETTING, SetRefused, SetTrap, Setter, TrapAt, TrapPiece,
+    MOST_OWN_TRAPS, SET_PRACTICE, SETTING, SetRefused, SetTrap, Setter, TrapAt, TrapPiece,
     link_after, set_quality, work_ms,
 };
 
@@ -140,7 +140,7 @@ fn check(
     if (x - px).abs().max((y - py).abs()) > 1 {
         return Err(SetRefused::TooFar);
     }
-    if !mounts(piece).contains(&at.mount()) || !fits(visit, at) {
+    if !piece.mounts().contains(&at.mount()) || !fits(visit, at) {
         return Err(SetRefused::WrongPlace);
     }
     let (place, cell) = visit.trap_cell((x, y)).ok_or(SetRefused::NotHere)?;
@@ -189,13 +189,6 @@ fn quality_of(client: &Client, item: Id) -> Quality {
 }
 
 /// Where a piece may be set: a device by its mounts, a trigger on the ground.
-fn mounts(piece: TrapPiece) -> &'static [Mount] {
-    match piece {
-        TrapPiece::Device(device) => device.mounts(),
-        TrapPiece::Trigger(_) => &[Mount::Ground],
-    }
-}
-
 fn coatable(piece: TrapPiece) -> bool {
     matches!(piece, TrapPiece::Device(device) if device.coatable())
 }

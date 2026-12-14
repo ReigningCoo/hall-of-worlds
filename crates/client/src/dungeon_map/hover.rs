@@ -1,5 +1,6 @@
 //! Naming the door, stairs, herb, fungus, fruit plant, tree, vegetable,
-//! crafting bench or border the pointer is over, for the hover box.
+//! crafting bench, border, known trap or safety the pointer is over, for
+//! the hover box.
 
 use bevy::prelude::*;
 use shared::door::Swing;
@@ -22,6 +23,7 @@ use crate::common::{
     PointerPosition, ServerClock, Wording,
 };
 use crate::dom::Hit;
+use crate::traps::KnownTraps;
 use crate::view3d::ViewCamera;
 
 /// What the hatched border round a poi in the wilderness is called.
@@ -38,7 +40,7 @@ pub(super) fn name_hovered_place(
     (dungeon, shown): (Res<CurrentDungeon>, Res<Shown>),
     (heights, wording, bend): (Res<DrawnGround>, Res<Wording>, Res<HallBend>),
     (table, sheet, clock): (Res<HerbTable>, Res<CharacterSheet>, Res<ServerClock>),
-    (hit, mut hovered): (Res<Hit>, ResMut<HoveredOnMap>),
+    (hit, mut hovered, known): (Res<Hit>, ResMut<HoveredOnMap>, Res<KnownTraps>),
 ) {
     let (camera, camera_transform) = *camera;
     let ground = Ground(Some(&heights));
@@ -48,6 +50,11 @@ pub(super) fn name_hovered_place(
         .and_then(|cursor| camera.viewport_to_world(camera_transform, cursor).ok())
         .map(|ray| bend.unbend_ray(ray, super::CELL_SIZE, 0.0))
         .and_then(|ray| {
+            let traps = (&*known, &dungeon.level, &dungeon.remembered);
+            let trap = super::traps::names::hovered_trap(ray, traps, &shown.solid_faces, ground);
+            if trap.is_some() {
+                return trap;
+            }
             let door = door_clicked(ray, &dungeon.buildings, &shown.solid_faces, ground);
             if let Some(id) = door {
                 let building = dungeon.buildings.iter().find(|b| b.id == id)?;

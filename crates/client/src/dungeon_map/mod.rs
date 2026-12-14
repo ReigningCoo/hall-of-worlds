@@ -6,7 +6,6 @@
 //! drawn half see-through. What was seen before but is out of sight now is drawn dim, in sepia and
 //! half see-through. Walls and floors use textures with normal maps chosen by place (`theme`,
 //! `textures`). Light is dull everywhere, and brighter near light sources, which walls block.
-//! Left-click a seen walkable cell to travel there.
 
 mod bench_ghost;
 mod bench_picking;
@@ -54,6 +53,7 @@ mod stairs;
 mod textures;
 mod theme;
 mod town;
+mod traps;
 mod tree_picking;
 mod trees;
 mod vegetable_plants;
@@ -178,7 +178,7 @@ impl Plugin for DungeonMapPlugin {
             .add_plugins(MaterialPlugin::<rain::RainMaterial>::default())
             .add_plugins((puddles::PuddlesPlugin, outdoor_ground::OutdoorGroundPlugin))
             .add_plugins((dressed::DressedPlugin, liquid::CrustPlugin))
-            .add_plugins(blood::BloodPlugin)
+            .add_plugins((blood::BloodPlugin, traps::TrapMapPlugin))
             .add_plugins(MaterialPlugin::<SurfaceMaterial>::default())
             .init_resource::<textures::MipQueue>()
             .add_systems(Startup, spawn_scene)

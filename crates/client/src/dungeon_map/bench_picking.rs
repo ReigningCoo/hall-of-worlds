@@ -70,7 +70,7 @@ fn storage_height(piece: &Piece) -> Option<f32> {
 }
 
 /// How far along the ray it first goes into the box from `low` to `high`.
-fn into_box(ray: Ray3d, low: Vec3, high: Vec3) -> Option<f32> {
+pub(super) fn into_box(ray: Ray3d, low: Vec3, high: Vec3) -> Option<f32> {
     let direction = *ray.direction;
     let (mut near, mut far) = (0.0f32, f32::INFINITY);
     for axis in 0..3 {

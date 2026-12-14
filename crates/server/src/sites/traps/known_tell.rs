@@ -106,6 +106,7 @@ fn known_on(
             let safety = live
                 .filter(|_| trap.safety)
                 .and_then(|l| safety_in(visit, place, l));
+            let own = live.is_some_and(|l| l.setter == Setter::Character(client.entity_id()));
             known.insert(
                 id,
                 KnownTrap {
@@ -114,6 +115,7 @@ fn known_on(
                     piece,
                     seen,
                     safety,
+                    own,
                 },
             );
         }
@@ -134,6 +136,7 @@ fn known_on(
                     piece,
                     seen,
                     safety,
+                    own,
                 },
             );
         }

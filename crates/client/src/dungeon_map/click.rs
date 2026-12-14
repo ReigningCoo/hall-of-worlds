@@ -14,6 +14,7 @@ use crate::common::{
 };
 use crate::connection::ToServer;
 use crate::player::{Player, TravelTo};
+use crate::traps::{KnownTraps, SafetyClicked, TrapAim, TrapPicked};
 use crate::view3d::{ClickedToken, ViewCamera};
 
 /// A left click on a seen (or remembered) walkable cell sends the player
@@ -28,7 +29,9 @@ use crate::view3d::{ClickedToken, ViewCamera};
 /// Create Crafting Bench's panel. A click on
 /// a crafting bench is `BenchClicked`. In the Hall, a click on a hidden way
 /// into the inn goes there and through (`InnWayClicked`). While choosing where
-/// to shoot (`ShotAim`), the ground clicked is the spot (`AimedAt`) instead.
+/// to shoot (`ShotAim`), the ground clicked is the spot (`AimedAt`) instead;
+/// while choosing for Disarm Trap or Set Trap (`traps::TrapAim`), the cell
+/// is `TrapPicked`. A known safety clicked is `SafetyClicked`.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn pick_on_click(
     mouse: Res<ButtonInput<MouseButton>>,
@@ -52,6 +55,7 @@ pub(super) fn pick_on_click(
         MessageWriter<FurnitureClicked>,
         MessageWriter<InnWayClicked>,
     ),
+    (known, mut trap_aim, mut picked, mut safety): Traps,
 ) {
     if !mouse.just_pressed(MouseButton::Left) || clicked.0.is_some() {
         return;
@@ -72,6 +76,14 @@ pub(super) fn pick_on_click(
             aimed.write(AimedAt(super::spot_of(ground.origin(), point)));
         }
         aim.0 = false;
+        return;
+    }
+    // Disarm Trap or Set Trap choosing: the cell clicked (`traps`).
+    if trap_aim.0 && *mode == ClickMode::Normal {
+        if let Some((x, y)) = super::picking::floor_cell(ray, ground) {
+            picked.write(TrapPicked { x, y });
+        }
+        trap_aim.0 = false;
         return;
     }
     // Left to `ground`.
@@ -105,6 +117,15 @@ pub(super) fn pick_on_click(
             };
             to_server.write(ToServer(ClientMessage::DevSetCell { x, y, cell }));
         }
+        return;
+    }
+    // A known safety: worked by `traps`, walking up to it first.
+    let traps = (&known.0[..], &dungeon.level, &dungeon.remembered);
+    if *mode == ClickMode::Normal
+        && let Some((x, y)) =
+            super::traps::picking::safety_clicked(ray, traps, &shown.solid_faces, ground)
+    {
+        safety.write(SafetyClicked { x, y });
         return;
     }
     let door = super::picking::door_clicked(ray, &dungeon.buildings, &shown.solid_faces, ground);
@@ -158,6 +179,15 @@ pub(super) fn pick_on_click(
         }
     }
 }
+
+/// The known traps, and choosing for them: `TrapAim` on makes the next
+/// click `TrapPicked`; a safety clicked is `SafetyClicked`.
+type Traps<'w> = (
+    Res<'w, KnownTraps>,
+    ResMut<'w, TrapAim>,
+    MessageWriter<'w, TrapPicked>,
+    MessageWriter<'w, SafetyClicked>,
+);
 
 /// A crafting bench (or a tool on it) was clicked or tapped: for
 /// `crafting_bench`, which walks up to it and opens its panel.
