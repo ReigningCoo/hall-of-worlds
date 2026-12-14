@@ -44,6 +44,7 @@ mod dev_herbs;
 mod dev_mob;
 mod dev_skills;
 mod dev_tool;
+mod dev_traps;
 mod dev_vitals;
 mod door_ask;
 mod inn_quest;
@@ -85,6 +86,7 @@ pub use dev_go_to_place::{DevGoToPlace, PlaceAnswer, PlaceRefusal};
 pub use dev_herbs::DevHerbs;
 pub use dev_mob::{DevMob, DevMobTool};
 pub use dev_skills::{DEV_SKILLS_LEARNT, DevSkills};
+pub use dev_traps::{DevSafety, DevTraps};
 pub use dev_vitals::{DEV_BONUS, DEV_BONUS_TICKS, DevVitals};
 pub use door_ask::DoorAsk;
 pub use inn_quest::{AnyQuest, InnAsk, InnEntry, InnNews, InnOffer, InnOfferState};
@@ -113,7 +115,7 @@ pub use yeast_ask::YeastAsk;
 
 /// Bump whenever a message changes, so mismatched clients and servers refuse
 /// each other instead of misreading messages.
-pub const PROTOCOL_VERSION: u32 = 247;
+pub const PROTOCOL_VERSION: u32 = 248;
 
 /// The most items one `ClientMessage::LookUpItems` is answered for.
 pub const MOST_LOOKED_UP: usize = 64;

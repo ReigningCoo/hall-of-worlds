@@ -8,13 +8,11 @@ use super::{
     OnlineSettings, TradeAsk,
 };
 use crate::ability::{Ability, BarChange};
-use crate::creature::CreatureKind;
 use crate::difficulty::{Difficulties, Difficulty};
-use crate::dungeon::Cell;
-use crate::id::Id;
 use crate::item::{Holder, Rotation};
 use crate::movement::Step;
 use crate::poi::{ChunkPos, PoiKind};
+use crate::{creature::CreatureKind, dungeon::Cell, id::Id};
 use crate::{site::DevArea, spot::Spot, world::ClockRate};
 
 /// From a client to the server.
@@ -228,6 +226,8 @@ pub enum ClientMessage {
     DevSkills { who: Option<Id>, change: DevSkills },
     /// Developer tools: furniture on the player's level for everyone there; not kept.
     DevFurniture(DevFurniture),
+    /// Developer tools: traps on the player's level (`DevTraps`).
+    DevTraps(super::DevTraps),
     /// Developer tools: go to a debug report's place (Load in Debug Info).
     DevGoToPlace(super::DevGoToPlace),
     /// Change the action bar (`ability::BarChange`): answered with `ActionBar`, made or refused.

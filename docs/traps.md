@@ -1,0 +1,113 @@
+---
+title: Traps
+nav_order: 21
+parent: Gameplay
+---
+
+# Traps
+
+Traps wait in caves, ruins, castles, towers and other dangerous places, laid by those who live there. Kobolds are the great trap-makers: where they live, expect more traps, better made, and more often poisoned. Towns, farms, herbalists' huts, oases and The Way Inn have none. You can find traps, disarm them, and make and set your own, to catch creatures and to hunt.
+
+## Kinds
+
+Each trap has its own way of going off, built in. Most go off when something heavy enough steps into their cell; a few hang a cord across the way, and some are set on a door or chest and go off when it is opened or unlocked.
+
+| Trap | Goes off | What it does |
+| ---- | -------- | ------------ |
+| Snare | Stepped in | A cord loop that holds you until you break free. The commonest trap, an animal trap. |
+| Jaw Trap | Stepped in | Steel jaws that hold you like a snare and cut, so you may bleed. |
+| Pit | Stepped in | You fall in and take harm from the fall, and stay in it until you climb out. |
+| Spiked Pit | Stepped in | A pit with spikes at the bottom, which stab you as well. |
+| Spike Trap | Stepped in | Spikes that pierce your feet, may make you bleed, and slow you for a while. It sets itself again. |
+| Caltrops | Stepped in | Spikes scattered on the ground, in plain sight, that harm and slow whoever walks over them. |
+| Arrow Trap | Stepped in front of it | Shoots three arrows at a time from a wall at whoever set it off, hitting anything in the way, until its 6 to 12 arrows run out. |
+| Oil Trap, Pitch Trap | Fire | Oil or pitch on the ground. Fire (a burning arrow, a Fire spell, a burning trap beside it) makes it burst into flame, harming everyone near, and it burns on for a while, setting alight more oil beside it. |
+| Net Trap | A cord crossed | A net falls from above and tangles everyone in the area. |
+| Deadfall | A cord crossed | A log or rocks fall on your head and knock you down. |
+| Trapdoor | Stepped in | Drops you to the level below, with harm from the fall. It closes again by itself. |
+| Gas Trap | Stepped in, or opened | A puff of spores: you breathe them in, with what that mushroom's spores do, unless your mouth is covered. |
+| Alarm | A cord crossed, or opened | A string and bells. It does nothing but make a loud noise, which those who live there come to. |
+| Needle Trap | Opened | A needle in a door or chest, usually poisoned, that pricks the hand that opens it. |
+
+A light creature doesn't set off a heavy trap: a rat runs over a pit. Levitating carries you over anything you would step in, though not under a cord.
+
+Spike traps, caltrops, jaw traps and needles can be poisoned. Their bleeding is less likely the better you dodge (Athletics › Dodging, Survival › Observation and Agility), and the tougher you are.
+
+### Triggers
+
+Two triggers are things of their own, which set off traps elsewhere:
+
+- **Tripwire:** a cord across the way.
+- **Pressure Plate:** a board under the floor, which only something heavy enough sets off.
+
+### Sequences
+
+Traps can be linked, so one going off sets off the next, a moment later, and so on in order. A tripwire may open a pit behind you, or a snare may bring a net down on whoever is caught. Disarming a trap in a sequence stops it there.
+
+### Safeties
+
+A more complicated trap may have a safety, which makes it safe for a time so it can't go off:
+
+- **Lever:** on a wall nearby, pulled by hand.
+- **Lock:** turned with its key. Someone living there usually carries it.
+- **Heat Catch:** works when heated, with a Fire spell or the like.
+- **Hole:** in a wall nearby, made safe by pushing something into it.
+- **The sky:** some traps are safe only at certain hours, or while a sun or moon is up or down.
+
+A lever or hole keeps the trap safe for half a minute or so, a heat catch for about a minute. Those who live there use the safeties to pass their own traps, and leave them safe for a moment behind them.
+
+## Finding traps
+
+A trap you know of shows as a flat red square on its cell, with a sign for its kind; one you have found but not identified is plain red. A trapped door or chest you know of has a red frame round it. Point at one to see its name. Only a trap that can be seen once it has gone off, such as an open pit, is drawn as itself.
+
+- **As you pass,** you sometimes notice a trap near you, more easily the better your Perception and Survival › Observation.
+- **Search** finds traps as well as hidden doors, but only that a trap is there, not its kind.
+- **Detect Traps:** while it is on, you look carefully for traps only, twice as well as Search, and learn each one's kind and its safety. Like Sneak and Search, it slows your steps, and turning one of the three on turns the others off.
+- **Identify,** cast on the ground, finds the traps where it lands and their kinds.
+- **Setting one off** tells you what it was.
+
+What you find is shared with your group: any member who finds a trap or a hidden door, or sets a trap, lets the others on the same world know. A trap you know of may have gone since (set off, disarmed); whenever you pass close by, you see whether it is still there.
+
+Those who live in a place know their own traps. They walk over snares and alarms, work a lever, hole or lock as they come to it, and keep away from the rest.
+
+## Disarm Trap
+
+Disarm Trap makes a trap beside you safe for good. It takes a few seconds, longer for heavy traps. It leaves its parts lying on the ground: the trap or trigger itself if it can be carried, or an arrow trap's arrows. How likely you are to manage it comes from Stealth › Traps › Disarming, your Agility and Intellect, against how well the trap is made; poisoned traps are harder. A bad failure sets it off.
+
+To work a safety you have found, click or tap it while standing beside it.
+
+## Set Trap
+
+Set Trap sets a trap or trigger you carry. A panel asks what to set and, if you like, which of your own traps it should follow in a sequence; then click or tap where it should go, beside you. An arrow trap goes on a wall, needles on a door or chest, most others on the ground. Setting takes a few seconds, and how well it is set comes from Stealth › Traps › Setting, never better than the trap itself.
+
+- Your traps catch only creatures, never other players.
+- You can't set traps in The Way Inn or in towns. In the wilderness you can set only snares and jaw traps, to hunt with.
+- You can have up to 10 traps set on each world, and each goes after two days.
+- An arrow trap you set has no arrows to start with.
+
+### Hunting
+
+A snare or jaw trap set in the wilderness catches small game by itself as time passes: a snare animals of up to about 12 kg, a jaw trap up to about 30 kg, among the wild animals that live on that land. The better your Survival › Hunting › Trapping when you set it, and the better the trap, the sooner it catches something. A catch spends the trap, and the animal lies dead in it, ready to [butcher](butchery).
+
+## Getting traps
+
+Blacksmiths sell the traps Smithing makes, and leatherworkers snares and tripwires. Weights are typical figures; how well a trap is made doesn't change them.
+
+| Trap | Made by | Weight | Takes up |
+| ---- | ------- | ------ | -------- |
+| Snare | Leatherwork | 100 g | 1 × 1 |
+| Tripwire | Leatherwork | 100 g | 1 × 1 |
+| Jaw Trap | [Smithing](smithing) | 3 kg | 2 × 2 |
+| Spike Trap | Smithing | 4 kg | 2 × 2 |
+| Caltrops | Smithing | 500 g | 1 × 1 |
+| Arrow Trap | Smithing | 6 kg | 2 × 2 |
+| Needle Trap | Smithing | 50 g | 1 × 1 |
+| Deadfall | [Woodwork](woodwork) | 8 kg | 2 × 3 |
+| Pressure Plate | Woodwork | 2.5 kg | 2 × 2 |
+| Net Trap | Found only | 2 kg | 2 × 2 |
+| Gas Trap | Found only | 1.5 kg | 1 × 1 |
+| Alarm | Found only | 400 g | 1 × 1 |
+
+Pits, trapdoors and oil and pitch traps can't be carried: you meet them only where they were laid. Disarming a trap that can be carried gives it to you to set again.
+
+Magical traps are planned.

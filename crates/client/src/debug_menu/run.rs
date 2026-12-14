@@ -112,6 +112,10 @@ pub(super) fn run_actions(
                 let ask = shared::protocol::DoorAsk::DevAll { open };
                 to_server.write(ToServer(ClientMessage::Door(ask)));
             }
+            DebugAction::ShowAllTraps => {
+                let ask = shared::protocol::DevTraps::ShowAll;
+                to_server.write(ToServer(ClientMessage::DevTraps(ask)));
+            }
             DebugAction::RevealMap => {
                 to_server.write(ToServer(ClientMessage::DevRevealMap));
             }
@@ -153,6 +157,7 @@ pub(super) fn run_actions(
             | DebugAction::ItemPictures
             | DebugAction::ShowWidgets
             | DebugAction::TeleportToWorld
+            | DebugAction::SetTrapHere
             | DebugAction::Vitals => open.open(action, &mut commands, &mut dom, &nodes),
         }
     }

@@ -71,6 +71,7 @@ pub(super) fn answer_dev(
         ClientMessage::DevFurniture(DevFurniture::Decor(decor)) => {
             sites::place_decor(client, world, decor)
         }
+        ClientMessage::DevTraps(ask) => sites::traps::dev_traps(client, world, ask),
         ClientMessage::DevRevealPois => world_map::reveal_pois(client, world),
         ClientMessage::DevRevealMap => sites::reveal_level(client, world),
         ClientMessage::DevForgetMap => match client.visit {

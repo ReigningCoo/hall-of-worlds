@@ -44,6 +44,7 @@ impl Plugin for DebugMenuPlugin {
                 panels::add_create_bench_panel,
                 panels::add_examine_mob_panel,
                 panels::add_alignment_panel,
+                panels::add_set_trap_panel,
                 panels::add_herbs_panel,
                 panels::add_other_floors_panel,
                 panels::add_learn_skills_panel,

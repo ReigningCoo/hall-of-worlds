@@ -257,6 +257,7 @@ pub(crate) fn answer(
         | ClientMessage::DevMobs(_)
         | ClientMessage::DevSetCell { .. }
         | ClientMessage::DevFurniture(_)
+        | ClientMessage::DevTraps(_)
         | ClientMessage::DevRevealPois
         | ClientMessage::DevRevealMap
         | ClientMessage::DevForgetMap
