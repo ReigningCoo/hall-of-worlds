@@ -10,7 +10,7 @@ use shared::pathfinding::DistanceMap;
 use shared::protocol::CharacterId;
 use shared::sheet::Appearance;
 use shared::wear::WornLook;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::connections::{Client, Phase};
 use crate::storage::SiteId;
@@ -111,16 +111,29 @@ pub(super) fn cells_apart(a: (i64, i64), b: (i64, i64)) -> i64 {
     (a.0 - b.0).abs().max((a.1 - b.1).abs())
 }
 
+/// A distance map's goal, size and cells kept off.
+type MapKey = ((i64, i64), Size, BTreeSet<(i64, i64)>);
+
 /// The distance maps worked out this tick on one level: mobs after the same place
-/// share one, one for each size after it.
+/// share one, one for each size after it, and for each set of cells kept off
+/// (a denizen's own traps: `keep_off`, set before each mob's turn).
 #[derive(Default)]
-pub(super) struct Maps(BTreeMap<((i64, i64), Size), DistanceMap>);
+pub(super) struct Maps {
+    maps: BTreeMap<MapKey, DistanceMap>,
+    avoid: BTreeSet<(i64, i64)>,
+}
 
 impl Maps {
     pub(super) fn to(&mut self, level: &Level, size: Size, goal: (i64, i64)) -> &DistanceMap {
-        self.0
-            .entry((goal, size))
-            .or_insert_with(|| DistanceMap::sized(level, size, goal))
+        let avoid = &self.avoid;
+        self.maps
+            .entry((goal, size, avoid.clone()))
+            .or_insert_with(|| DistanceMap::sized_avoiding(level, size, goal, avoid))
+    }
+
+    /// The cells the mob about to act keeps off: its maps go round them.
+    pub(super) fn keep_off(&mut self, cells: BTreeSet<(i64, i64)>) {
+        self.avoid = cells;
     }
 }
 

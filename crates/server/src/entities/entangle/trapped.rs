@@ -24,7 +24,7 @@ pub(crate) struct TrapMob {
     pub(crate) grams: u32,
     pub(crate) levitating: bool,
     /// One of the level's own (not an escort or The Way Inn's folk), which
-    /// knows its traps (until the traps plan's PR 9 says otherwise).
+    /// knows its traps (`sites::traps`' `denizens.rs`).
     pub(crate) denizen: bool,
 }
 
@@ -39,10 +39,8 @@ pub(crate) fn mobs_for_traps(world: &ServerWorld, place: (SiteId, u32)) -> Vec<T
             kind: one.kind,
             cell: one.position,
             grams: one.kind.def().weight,
-            levitating: one
-                .spells
-                .is_under(Source::Spell(shared::spell::LEVITATING)),
-            denizen: one.escort.is_none() && one.inn.is_none(),
+            levitating: one.levitating(),
+            denizen: one.is_denizen(),
         })
         .collect()
 }

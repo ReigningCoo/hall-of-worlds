@@ -1,7 +1,7 @@
 //! How many steps every cell is from a start, up to a limit.
 
 use std::cmp::Reverse;
-use std::collections::BinaryHeap;
+use std::collections::{BTreeSet, BinaryHeap};
 
 use super::DIRECTIONS;
 use crate::creature::Size;
@@ -29,6 +29,17 @@ impl DistanceMap {
 
     /// Flooded out from `goal` over legal steps for a mob of `size`.
     pub fn sized(level: &Level, size: Size, goal: (i64, i64)) -> Self {
+        Self::sized_avoiding(level, size, goal, &BTreeSet::new())
+    }
+
+    /// The same, never through a cell of `avoid` (a denizen's own traps:
+    /// jumped over, never stood on), though the goal may be one.
+    pub fn sized_avoiding(
+        level: &Level,
+        size: Size,
+        goal: (i64, i64),
+        avoid: &BTreeSet<(i64, i64)>,
+    ) -> Self {
         let (min_x, min_y, width, height) = level.bounds();
         let mut map = Self {
             size,
@@ -51,7 +62,7 @@ impl DistanceMap {
                 for reach in [1, 2] {
                     let from = (cell.0 - dx * reach, cell.1 - dy * reach);
                     let step = Step::new(dx, dy).expect("a direction is a step");
-                    if !mob_can_stand(level, from.0, from.1) {
+                    if !mob_can_stand(level, from.0, from.1) || avoid.contains(&from) {
                         continue;
                     }
                     let Some((to, squeeze)) = mob_step_sized(level, size, from, step) else {

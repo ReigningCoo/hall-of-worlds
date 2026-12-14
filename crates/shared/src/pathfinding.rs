@@ -39,6 +39,8 @@ const DIRECTIONS: [(i64, i64); 8] = [
 ];
 
 #[cfg(test)]
+mod avoid_tests;
+#[cfg(test)]
 mod crowd_tests;
 #[cfg(test)]
 mod furniture_tests;

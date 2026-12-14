@@ -28,6 +28,9 @@ pub(crate) struct Opened {
     pub(crate) poi: Poi,
     pub(crate) at: (i64, i64),
     pub(crate) swing: Swing,
+    /// The mob that opened it, if it knows nothing of the level's traps (not
+    /// one of its denizens): its door traps catch it (traps plan PR 9).
+    pub(crate) stranger: Option<shared::id::Id>,
 }
 
 impl Population {
@@ -132,6 +135,7 @@ pub(super) fn open_doors(
             poi,
             at,
             swing,
+            stranger: (!mob.is_denizen()).then_some(mob.id),
         });
     }
     doors.open = level.with_doors_open();
@@ -162,5 +166,6 @@ pub(super) fn close_behind(
         poi: doors.poi,
         at: was_at,
         swing: Swing::Closed,
+        stranger: None,
     });
 }

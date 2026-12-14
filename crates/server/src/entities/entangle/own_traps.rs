@@ -1,0 +1,48 @@
+//! Denizens keeping off their own traps (traps plan PR 9): before each mob's
+//! turn, the cells of its level's traps it would set off and can't make safe
+//! (`sites::traps::DenizenTraps`) are as good as taken for it, and its
+//! distance maps go round them. Escorts and The Way Inn's folk know none.
+
+use shared::bonus::Source;
+
+use super::super::{Maps, Mob, Taken};
+use crate::sites::traps::DenizenTraps;
+
+impl Mob {
+    /// One of its level's own, knowing the level's traps: not an escort or
+    /// one of The Way Inn's folk.
+    pub(crate) fn is_denizen(&self) -> bool {
+        self.escort.is_none() && self.inn.is_none()
+    }
+
+    /// Under the Levitate spell, floating over what is stepped on.
+    pub(crate) fn levitating(&self) -> bool {
+        self.spells
+            .is_under(Source::Spell(shared::spell::LEVITATING))
+    }
+}
+
+/// What `mob` may step onto this turn: `taken` (or `feared`, if it keeps
+/// further from a fire), and its own traps' cells if it is a denizen, which
+/// its `maps` are told to go round too.
+pub(in crate::entities) fn keeping_off(
+    mob: &Mob,
+    traps: Option<&DenizenTraps>,
+    (taken, feared): (&Taken, Option<Taken>),
+    maps: &mut Maps,
+) -> Option<Taken> {
+    let avoided = match traps {
+        Some(traps) if mob.is_denizen() => {
+            traps.avoided(mob.id, mob.kind.def().weight, mob.levitating())
+        }
+        _ => Default::default(),
+    };
+    if avoided.is_empty() {
+        maps.keep_off(avoided);
+        return feared;
+    }
+    let mut now = feared.unwrap_or_else(|| taken.clone());
+    now.extend(avoided.iter().copied());
+    maps.keep_off(avoided);
+    Some(now)
+}
