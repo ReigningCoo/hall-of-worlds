@@ -1,5 +1,6 @@
 //! The trunk's parts: a person's waist, belly, chest and back up its upright
-//! spine; a beast's breast, flanks, back, belly and rump along its level one.
+//! spine; a beast's breast, flanks, back, belly and rump along its level one;
+//! a snake's along its coils (`coils.rs`).
 
 use super::part::{Facing, HitPart, PartKind};
 use crate::body::{Girdle, Layout, Side, Wings};
@@ -9,7 +10,9 @@ use crate::body::{Girdle, Layout, Side, Wings};
 const UPRIGHT_UNDER: i32 = 45;
 
 pub(super) fn trunk(layout: &Layout, parts: &mut Vec<HitPart>) {
-    if layout.spine.pitch < UPRIGHT_UNDER {
+    if layout.parts.slither {
+        super::coils::coils(layout, parts);
+    } else if layout.spine.pitch < UPRIGHT_UNDER {
         upright(layout, parts);
     } else {
         level(layout, parts);

@@ -92,6 +92,9 @@ pub enum CreatureKind {
     Orc,
     Pig,
     Pigeon,
+    /// A python: a great constrictor, gripping with its teeth and squeezing in
+    /// its coils.
+    Python,
     Quail,
     Rabbit,
     Reindeer,
@@ -102,6 +105,8 @@ pub enum CreatureKind {
     /// A giant tortoise: slow, long-lived and shut in its shell.
     Tortoise,
     Turkey,
+    /// A viper: a thick, venomous snake lying in wait.
+    Viper,
     WaterBuffalo,
     /// A wild dog: running in packs across the plains.
     WildDog,

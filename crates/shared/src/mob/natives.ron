@@ -101,6 +101,13 @@
     (kind: GiantBeetle, biomes: [SeasonalForest, TemperateRainforest, TropicalRainforest], rarity: Uncommon, pack: (1, 3)),
     (kind: GiantCentipede, biomes: [TropicalRainforest], rarity: Uncommon, pack: (1, 1)),
     (kind: GiantCentipede, biomes: [SeasonalForest, TemperateRainforest], rarity: Rare, pack: (1, 1)),
+    // Snakes (Bestiary plan PR 13): vipers alone in warm, dry scrub, desert
+    // and woods, fewer in the cooler lands; pythons alone in the hot forests
+    // and by water on the savanna.
+    (kind: Viper, biomes: [Desert, Savanna], warmth: Hot, rarity: Uncommon, pack: (1, 1)),
+    (kind: Viper, biomes: [Grassland, Woodland, SeasonalForest], rarity: Rare, pack: (1, 1)),
+    (kind: Python, biomes: [TropicalRainforest], rarity: Uncommon, pack: (1, 1)),
+    (kind: Python, biomes: [Savanna, Grassland], warmth: Hot, place: ByWater, rarity: Rare, pack: (1, 1)),
     // Centaur herds on the open plains.
     (kind: Centaur, biomes: [Grassland, Savanna], rarity: Uncommon, pack: (3, 5)),
     // Scorpion men in hot desert.

@@ -260,3 +260,4 @@ delapouite/shears
 delapouite/furnace
 # The Group button at the bottom left (group/markup.rs)
 delapouite/meeple-group
+delapouite/snake-spiral

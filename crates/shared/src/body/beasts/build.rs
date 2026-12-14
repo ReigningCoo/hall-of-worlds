@@ -200,7 +200,7 @@ pub(super) fn bird(bird: &Bird, parts: Parts) -> Layout {
     layout
 }
 
-fn neck((length, pitch, radius): (i32, i32, i32)) -> Neck {
+pub(super) fn neck((length, pitch, radius): (i32, i32, i32)) -> Neck {
     Neck {
         length,
         radius,
@@ -210,7 +210,7 @@ fn neck((length, pitch, radius): (i32, i32, i32)) -> Neck {
 
 /// A head of this outline, as long as it says and leaning nose down, its sizes from
 /// its outline.
-fn head((length, pitch, measured): (i32, i32, &'static MeasuredHead)) -> Head {
+pub(super) fn head((length, pitch, measured): (i32, i32, &'static MeasuredHead)) -> Head {
     let shape = measured.shape(length, pitch);
     let (length, half) = shape.bounds();
     Head {

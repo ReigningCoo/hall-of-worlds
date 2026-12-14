@@ -1,6 +1,6 @@
 //! A body's skeleton for skinning (`common::Rig`): the trunk, neck, head, each
 //! limb's bones and a tail, each joint hanging from the one before it, and a taur's
-//! upper body standing on its lower one.
+//! upper body standing on its lower one; a snake's trunk a chain (`coils`).
 
 use bevy::prelude::*;
 use shared::body::{Feet, Layout, Role};
@@ -22,6 +22,7 @@ pub(in crate::item_art) fn rig_of(layout: &Layout) -> Rig {
         add(&mut rig, &upper, Some(0));
     }
     rig.sprawl = layout.parts.sprawl;
+    rig.slither = layout.parts.slither;
     rig.amble = !rig.sprawl
         && layout.parts.feet == Feet::Plantigrade
         && layout.limbs().any(|limb| limb.role == Role::Foreleg);
@@ -48,15 +49,22 @@ fn add(rig: &mut Rig, layout: &Layout, on: Option<usize>) {
     };
     let spine = &layout.spine;
     let neck_base = neck_root(layout);
-    let trunk = push(
-        rig,
-        BodyPart::TRUNK,
-        on,
-        point(spine.at(0)),
-        neck_base,
-        JointRole::Trunk,
-        0,
-    );
+    let (trunk, rear) = match layout.parts.slither && !upper {
+        true => super::coils::coils(rig, layout, neck_base, on),
+        false => {
+            let from = point(spine.at(0));
+            let trunk = push(
+                rig,
+                BodyPart::TRUNK,
+                on,
+                from,
+                neck_base,
+                JointRole::Trunk,
+                0,
+            );
+            (trunk, trunk)
+        }
+    };
     if layout.head.length > 0 {
         let chin = point(layout.chin());
         let neck = push(
@@ -89,7 +97,7 @@ fn add(rig: &mut Rig, layout: &Layout, on: Option<usize>) {
     limbs(rig, layout, first, trunk, upper);
     if layout.parts.tail > 0 && !upper {
         let path = tail_path(layout, layout.parts.tail as f32);
-        let mut parent = trunk;
+        let mut parent = rear;
         for (bone, pair) in path.windows(2).enumerate() {
             let part = BodyPart::tail(bone);
             parent = push(

@@ -252,3 +252,25 @@ fn at_the_edge_of_reach_only_what_sticks_out() {
     let near = at_edge(EDGE_UNITS);
     assert!(find(&near, PartKind::Chest).is_some_and(|r| !r.lunge && r.natural));
 }
+
+#[test]
+fn snakes_are_struck_along_their_coils_never_underneath() {
+    for kind in [CreatureKind::Viper, CreatureKind::Python] {
+        let parts = hit_parts(kind);
+        let kinds: Vec<_> = parts.iter().map(|part| part.kind).collect();
+        for wanted in [
+            PartKind::Chest,
+            PartKind::Flank,
+            PartKind::Back,
+            PartKind::Head,
+            PartKind::Tail,
+        ] {
+            assert!(kinds.contains(&wanted), "{kind:?} {wanted:?}");
+        }
+        for never in [PartKind::Belly, PartKind::Rump, PartKind::Leg] {
+            assert!(!kinds.contains(&never), "{kind:?} {never:?}");
+        }
+        // Everything is low, near the ground.
+        assert!(parts.iter().all(|part| part.high < 400), "{kind:?}");
+    }
+}

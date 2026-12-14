@@ -1,5 +1,5 @@
 //! Reptiles' colours and markings (Bestiary plan PR 9): crocodiles, giant
-//! lizards and giant tortoises. A reptile's coat is its skin's colour, its
+//! lizards and giant tortoises; snakes (PR 13), vipers and pythons. A reptile's coat is its skin's colour, its
 //! scales' or its shell's. Saved by place, so new ones go at the end.
 
 use super::looks::{Choice, colour, word};
@@ -13,6 +13,8 @@ pub(super) fn reptile_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
         Crocodile => CROCODILE_COAT,
         GiantLizard => LIZARD_COAT,
         Tortoise => TORTOISE_COAT,
+        Viper => VIPER_COAT,
+        Python => PYTHON_COAT,
         _ => return None,
     })
 }
@@ -24,6 +26,8 @@ pub(super) fn reptile_markings(kind: CreatureKind) -> &'static [Choice] {
         Crocodile => CROCODILE_MARKS,
         GiantLizard => LIZARD_MARKS,
         Tortoise => TORTOISE_MARKS,
+        Viper => VIPER_MARKS,
+        Python => PYTHON_MARKS,
         _ => &[],
     }
 }
@@ -47,6 +51,20 @@ const TORTOISE_COAT: &[Choice] = &[
     colour("Brown", [104, 86, 60]),
     colour("Grey", [118, 114, 104]),
     colour("Dark", [60, 56, 48]),
+];
+
+/// Sandy to grey-brown, for lying unseen.
+const VIPER_COAT: &[Choice] = &[
+    colour("Sandy", [168, 146, 104]),
+    colour("Grey-brown", [112, 100, 82]),
+    colour("Rust", [140, 92, 60]),
+];
+
+/// Tan to olive, under its blotches.
+const PYTHON_COAT: &[Choice] = &[
+    colour("Tan", [150, 124, 80]),
+    colour("Olive", [104, 100, 64]),
+    colour("Dark brown", [76, 58, 40]),
 ];
 
 /// A pale, yellowish belly.
@@ -92,6 +110,36 @@ const TORTOISE_MARKS: &[Choice] = &[
             ..marks([190, 170, 110], false, Face::Bare)
         },
     ),
+];
+
+/// Vipers: a dark chain of blotches along the back, or dark bands.
+const VIPER_MARKS: &[Choice] = &[
+    marked(
+        "Dark blotches",
+        Marks {
+            spots: true,
+            ..marks(DARK, true, Face::Bare)
+        },
+    ),
+    marked(
+        "Dark bands",
+        Marks {
+            stripes: true,
+            ..marks(DARK, false, Face::Bare)
+        },
+    ),
+];
+
+/// Pythons: dark-edged blotches all over, or a pale belly only.
+const PYTHON_MARKS: &[Choice] = &[
+    marked(
+        "Blotched",
+        Marks {
+            rosettes: true,
+            ..marks(DARK, true, Face::Bare)
+        },
+    ),
+    marked("Pale belly", marks(BELLY, true, Face::Bare)),
 ];
 
 #[cfg(test)]

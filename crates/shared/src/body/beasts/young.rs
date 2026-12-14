@@ -64,6 +64,8 @@ impl Young {
             Plan::Bird(_) => BIRD,
             // Never young: hives are never told their larvae (a grown body).
             Plan::Arthropod(_) => FOURFOOT,
+            // Snakes hatch as small copies (the kinds' own row below).
+            Plan::Serpent(_) => FOURFOOT,
         };
         match kind {
             // Leggy calf, big ears, horn buds.
@@ -181,8 +183,8 @@ impl Young {
                 ..base
             },
             // Hatchlings: small copies of the grown, big-headed and short in
-            // the back; a tortoise's shell already whole.
-            Crocodile | GiantLizard | Tortoise => Young {
+            // the back; a tortoise's shell already whole; snakes long already.
+            Crocodile | GiantLizard | Tortoise | Python | Viper => Young {
                 size: 250,
                 legs: 1000,
                 girth: 900,

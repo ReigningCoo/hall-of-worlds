@@ -149,6 +149,9 @@ pub struct Parts {
     /// planted wide, the belly low: a crocodile's, a lizard's or a
     /// tortoise's (`beasts/build.rs`'s sprawled legs).
     pub sprawl: bool,
+    /// A long limbless trunk lying along the ground, moving in waves along
+    /// it: a snake's (`beasts/serpent.rs`, Bestiary plan PR 13).
+    pub slither: bool,
     pub wings: Wings,
     /// A mane along the top of the neck, hanging this far down its sides, as a
     /// horse's.
@@ -221,6 +224,7 @@ pub const NONE: Parts = Parts {
     abdomen: 0,
     feet: Feet::Plantigrade,
     sprawl: false,
+    slither: false,
     wings: Wings::None,
     mane: 0,
     tail_hair: 0,

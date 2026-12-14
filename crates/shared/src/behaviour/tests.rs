@@ -20,9 +20,9 @@ fn tempers_are_as_they_were_before_they_became_data() {
             Temper::Timid
         }
         Bear | Boar | Crocodile | GiantAnt | GiantBeetle | GiantLizard | GiantScorpion | Goose
-        | Lizardfolk | ScorpionMan | Wolf => Temper::Territorial,
+        | Lizardfolk | ScorpionMan | Viper | Wolf => Temper::Territorial,
         Drider | GiantCentipede | GiantSpider | Goblin | Hyena | Kobold | Leopard | Lion
-        | Minotaur | Orc | Tiger => Temper::Hostile,
+        | Minotaur | Orc | Python | Tiger => Temper::Hostile,
         _ => Temper::Neutral,
     };
     for kind in CreatureKind::ALL {

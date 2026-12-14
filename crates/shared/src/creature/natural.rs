@@ -96,6 +96,9 @@ impl CreatureKind {
             Crocodile => &[N::Bite],
             GiantLizard => &[N::Bite, N::Claws],
             Tortoise => &[N::Beak],
+            // A viper's fangs; a python grips with its teeth, then squeezes.
+            Viper => &[N::Bite],
+            Python => &[N::Bite, N::Coils],
             // The plains' dogs bite; a hyena's jaws crack bone.
             Hyena | Jackal | WildDog => &[N::Bite],
             // A bear swipes before it bites; the cats rake and bite.
@@ -173,7 +176,7 @@ impl CreatureKind {
             GiantAnt | GiantBeetle | GiantCentipede | GiantScorpion | GiantSpider => {
                 NaturalArmour::all(Chitin)
             }
-            Crocodile | GiantLizard => NaturalArmour::all(Scales),
+            Crocodile | GiantLizard | Python | Viper => NaturalArmour::all(Scales),
             Tortoise => NaturalArmour::all(Shell),
             ScorpionMan => Some(NaturalArmour {
                 coat: Chitin,

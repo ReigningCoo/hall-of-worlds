@@ -27,6 +27,9 @@ pub enum Venom {
     /// A giant centipede's venom claws: a hot, swelling pain, draining Health
     /// and lowering Agility and Toughness.
     Centipede,
+    /// A viper's bite (Bestiary plan PR 13): swelling and bleeding inside,
+    /// draining Health hard and weakening.
+    Viper,
 }
 
 impl Venom {
@@ -54,6 +57,11 @@ impl Venom {
                 dose(Stat::Agility, -1),
                 dose(Stat::Toughness, -1),
             ],
+            Venom::Viper => vec![
+                dose(Stat::Health, -3),
+                dose(Stat::Strength, -1),
+                dose(Stat::Toughness, -1),
+            ],
         }
     }
 
@@ -64,6 +72,7 @@ impl Venom {
             Venom::Formic => Quality::Common,
             Venom::Spider | Venom::Scorpion => Quality::Uncommon,
             Venom::Centipede => Quality::Common,
+            Venom::Viper => Quality::Uncommon,
         }
     }
 

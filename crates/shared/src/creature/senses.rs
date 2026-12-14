@@ -80,6 +80,8 @@ impl CreatureKind {
             // Eyes on the sides of the head; a crocodile's set high and forwards.
             Crocodile => 260,
             GiantLizard | Tortoise => 300,
+            // A snake's eyes on the sides of its head.
+            Python | Viper => 280,
             Birdfolk | Drider | Lizardfolk => 180,
             Beggar | Centaur | Dwarf | Elf | Giant | Goblin | Halfling | Human | Kobold | Orc
             | ScorpionMan => 120,
@@ -130,6 +132,9 @@ impl CreatureKind {
             Crocodile => senses(Normal, DarkSight::Dark, Keen, Normal),
             GiantLizard => senses(Normal, DarkSight::None, Normal, Keen),
             Tortoise => senses(Normal, DarkSight::None, Poor, Normal),
+            // Snakes barely hear, taste the air with their tongues, and find
+            // warm bodies in the dark by their heat pits.
+            Python | Viper => senses(Poor, DarkSight::Dark, Poor, Keen),
             // Grazers of the open: antelope see far; a bison barely sees but
             // smells and hears well.
             Antelope => senses(Keen, DarkSight::Low, Keen, Keen),

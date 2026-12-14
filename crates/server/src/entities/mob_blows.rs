@@ -4,10 +4,12 @@
 //! its band and allies who see it join in, and it may die. A blow off the
 //! attacker's natural zone leaves it out of position (`OutOfPosition`). A
 //! critical by `Fight::critical`. A venomous bite or sting poisons it
-//! (`wound_mob`).
+//! (`wound_mob`); a constrictor's coils hold it (`coil_mob`).
 
 use shared::coating::enters;
-use shared::combat::{Body, Fighter, Placed, critical_harm};
+use shared::combat::{Body, Fighter, Natural, Placed, critical_harm};
+use shared::creature::{CreatureKind, coiled};
+use shared::id::Id;
 
 use super::fight::MobBlow;
 use super::harmed::{Harmer, harm_mob};
@@ -73,6 +75,21 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
         _ => place.1,
     };
     let landed = harm_mob(world, (place, here_index), target, harm, by, tick);
+    // A constrictor's coils hold one left alive (Bestiary plan PR 13).
+    let alive = landed.as_ref().is_some_and(|landed| landed.left > 0);
+    if let Some(natural) = swing
+        .weapon
+        .natural
+        .filter(|_| alive && hit.struck.is_some())
+    {
+        coil_mob(
+            world,
+            place,
+            target,
+            (kind, attributes.strength, natural),
+            tick,
+        );
+    }
     // A venomous bite or sting gets in as a coating's poison does (Bestiary
     // plan PR 10).
     let venom = swing.weapon.natural.and_then(|natural| natural.venom(kind));
@@ -89,6 +106,28 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
     // A critical cut or stab may leave it bleeding (combat feedback plan PR 5).
     let bleed = shared::combat::Bleed::of(by.critical, hit.struck, harm, hit.skill, tick);
     super::bleed_mob(world, (place, here_index), target, bleed, by);
+}
+
+/// Wraps mob `target` on `place` in the coils of a mob of `kind` and
+/// `strength` that struck it with `natural`, unless it is entangled already.
+fn coil_mob(
+    world: &mut ServerWorld,
+    place: (SiteId, u32),
+    target: Id,
+    (kind, strength, natural): (CreatureKind, u16, Natural),
+    tick: u64,
+) -> bool {
+    if !kind.constricts(natural) || super::entangled_mob(world, place, target) {
+        return false;
+    }
+    let Some((_, held, size)) = super::held_mob(world, place, target) else {
+        return false;
+    };
+    let snake = kind.def().size;
+    match coiled(kind, natural, snake, strength, size, held, tick) {
+        Some(effect) => super::entangle_mob(world, place, target, vec![effect], tick),
+        None => false,
+    }
 }
 
 /// Moves the blows struck on `place` this tick (`blows` from `first`) at

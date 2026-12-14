@@ -34,6 +34,9 @@ pub enum Tangle {
     Snared,
     /// Fallen into a pit: kept in until climbed out (traps plan PR 2).
     InPit,
+    /// Wrapped in a constrictor's coils: held still until squeezed free
+    /// (Bestiary plan PR 13, `CreatureKind::constricts`).
+    Constricted,
 }
 
 impl Tangle {
@@ -51,6 +54,7 @@ impl Tangle {
             Self::Lassoed => "lassoed",
             Self::Snared => "snared",
             Self::InPit => "in-pit",
+            Self::Constricted => "constricted",
         }
     }
 }

@@ -55,6 +55,8 @@ pub(in crate::animation) fn collapse_pose(body: &Body, joints: usize, fallen: f3
         action.set(at, Quat::from_rotation_x(0.35 * b));
     }
     // Dropping as the knees go: a good part of the legs' height.
-    action.lift = Vec3::new(0.0, -0.4 * body.reach * b, 0.0);
+    // (A snake lies on the ground already.)
+    let drop = if body.slither { 0.0 } else { 0.4 * body.reach };
+    action.lift = Vec3::new(0.0, -drop * b, 0.0);
     action
 }

@@ -457,6 +457,32 @@
         desires: [Food],
         bands: [(key: "lone", weight: 1)],
     ),
+    // Snakes (Bestiary plan PR 13): a viper lies still and strikes only at
+    // what comes too near (venom, PR 10), hissing first; a python waits in
+    // ambush for prey it can wrap in its coils (`CreatureKind::constricts`).
+    // Both keep away from fire, and lizardfolk count them as kin.
+    (
+        kind: Viper,
+        temper: Territorial,
+        drives: (aggression: 40, courage: 50, curiosity: 10, wander: 10, cohesion: 0, guarding: 80, desire: 40),
+        defends: Nobody,
+        alarm: Some((call: "hiss", loudness: 6)),
+        hunts: [Rabbit, Hare, Quail, Pigeon, Chicken],
+        fears_fire: true,
+        desires: [Food],
+        bands: [(key: "lone", weight: 1, allies: [Lizardfolk])],
+    ),
+    (
+        kind: Python,
+        temper: Hostile,
+        drives: (aggression: 60, courage: 60, curiosity: 20, wander: 10, cohesion: 0, guarding: 70, desire: 60),
+        defends: Nobody,
+        alarm: Some((call: "hiss", loudness: 8)),
+        hunts: [Rabbit, Hare, Chicken, Duck, Goat, Sheep, Pig, Antelope, Deer, Jackal],
+        fears_fire: true,
+        desires: [Food],
+        bands: [(key: "lone", weight: 1, allies: [Lizardfolk])],
+    ),
     // Hive creatures (mob combat abilities plan PR 12): a hive is a family of
     // castes round a queen, rolling one of its race's breeds. A breed's
     // `weights` and `defence` shape its colony's behaviour (plan PR 13); hives

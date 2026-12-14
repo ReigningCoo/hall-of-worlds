@@ -323,6 +323,8 @@ mod bestiary_gear_tests;
 #[cfg(test)]
 mod blunt_gear_tests;
 #[cfg(test)]
+mod coils_tests;
+#[cfg(test)]
 mod dev_mob_tests;
 #[cfg(test)]
 mod doors_tests;

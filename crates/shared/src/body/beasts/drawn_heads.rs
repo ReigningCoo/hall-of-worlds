@@ -155,3 +155,10 @@ pub const LIZARD_HEAD: MeasuredHead = stretched(REPTILE_HEAD, 680, 560);
 
 /// A tortoise's: the reptile's a little drawn out, blunt and rounded.
 pub const TORTOISE_HEAD: MeasuredHead = stretched(REPTILE_HEAD, 850, 760);
+
+/// A viper's (Bestiary plan PR 13): the reptile's broad and flat, the jaws
+/// wide behind the eyes.
+pub const VIPER_HEAD: MeasuredHead = stretched(REPTILE_HEAD, 900, 420);
+
+/// A python's: the reptile's narrower and flat.
+pub const PYTHON_HEAD: MeasuredHead = stretched(REPTILE_HEAD, 620, 460);

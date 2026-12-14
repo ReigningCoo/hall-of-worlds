@@ -1,5 +1,6 @@
 //! What a rig has to walk with, found from its joints' roles: its legs and arms as
-//! chains of joints, its neck, head and tail, and whether it is a bird.
+//! chains of joints, its neck, head and tail, and whether it is a bird or a
+//! snake (its trunk's chain).
 
 use bevy::prelude::*;
 use shared::body::{Role, Side};
@@ -61,6 +62,10 @@ pub(in crate::animation) struct Body {
     pub amble: bool,
     /// Legs out to the sides: diagonal pairs, swinging from side to side (`Rig::sprawl`).
     pub sprawl: bool,
+    /// No legs: it slithers (`Rig::slither`), bending at `coils`.
+    pub slither: bool,
+    /// A snake's trunk bones behind the root, front to back.
+    pub coils: Vec<usize>,
 }
 
 impl Body {
@@ -68,11 +73,13 @@ impl Body {
         let mut body = Body {
             amble: rig.amble,
             sprawl: rig.sprawl,
+            slither: rig.slither,
             ..Body::default()
         };
         for (at, joint) in rig.joints.iter().enumerate() {
             match joint.role {
                 JointRole::Trunk if joint.upper => body.upper_trunk = Some(at),
+                JointRole::Trunk if joint.bone > 0 => body.coils.push(at),
                 JointRole::Trunk => {}
                 JointRole::Neck => body.necks.push(at),
                 JointRole::Head => body.heads.push(at),
@@ -118,11 +125,22 @@ impl Body {
             .map(|leg| leg.reach)
             .collect();
         body.reach = match walking.is_empty() {
+            // A snake's wave is a third of its trunk long.
+            true if body.slither => trunk_length(rig) / 6.0,
             true => 400.0,
             false => walking.iter().sum::<f32>() / walking.len() as f32,
         };
         body
     }
+}
+
+/// How long the trunk's bones are together, in millimetres.
+fn trunk_length(rig: &Rig) -> f32 {
+    (rig.joints.iter())
+        .filter(|joint| joint.role == JointRole::Trunk && !joint.upper)
+        .map(|joint| joint.from.distance(joint.to))
+        .sum::<f32>()
+        .max(1.0)
 }
 
 /// A chain's reach and the way it points, from its first joint to its last bone's end.
