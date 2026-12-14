@@ -36,7 +36,7 @@ impl DevArea {
                 let land = Habitat::typical(biome);
                 for block in 0..side * side {
                     let block = BlockPos { x: block, y: 0 };
-                    for spawn in wild_spawns(seed, block, &level.level, land, Roster::EVERY) {
+                    for spawn in wild_spawns(seed, block, &level.level, land, Roster::EVERY, None) {
                         let (x, y) = spawn.position;
                         let away = clear_of
                             .iter()

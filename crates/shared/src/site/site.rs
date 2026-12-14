@@ -2,9 +2,9 @@
 
 use super::building::BuildingOptions;
 use super::{
-    BOXED_CAVE_VERSION, BUILDING_VERSION, CAVE_VERSION, DEV_AREA_VERSION, Exit, FARM_VERSION,
-    Generator, HERBALIST_VERSION, INN_VERSION, OASIS_VERSION, SiteLevel, Stairs, StairsStyle,
-    TOWN_VERSION, UNMILLED_TOWN_VERSION, UNWORKSHOPPED_TOWN_VERSION,
+    BANDIT_CAMP_VERSION, BOXED_CAVE_VERSION, BUILDING_VERSION, CAVE_VERSION, DEV_AREA_VERSION,
+    Exit, FARM_VERSION, Generator, HERBALIST_VERSION, INN_VERSION, OASIS_VERSION, SiteLevel,
+    Stairs, StairsStyle, TOWN_VERSION, UNMILLED_TOWN_VERSION, UNWORKSHOPPED_TOWN_VERSION,
 };
 use crate::poi::PoiKind;
 use crate::rng::Seed;
@@ -28,6 +28,7 @@ pub(super) enum Plan {
     Farm(super::farm::Plan),
     Herbalist(super::herbalist::Plan),
     Oasis(super::oasis::Plan),
+    BanditCamp(super::bandit_camp::Plan),
     DevArea(super::dev_area::Plan),
     /// The Way Inn (`shared::inn`), fixed: nothing to plan.
     Inn,
@@ -95,6 +96,9 @@ impl Site {
             Generator::Oasis(options) if version == OASIS_VERSION => {
                 Plan::Oasis(super::oasis::Plan::new(&options, seed))
             }
+            Generator::BanditCamp(options) if version == BANDIT_CAMP_VERSION => {
+                Plan::BanditCamp(super::bandit_camp::Plan::new(&options, seed))
+            }
             Generator::DevArea(area) if version == DEV_AREA_VERSION => {
                 Plan::DevArea(super::dev_area::Plan::new(&area))
             }
@@ -139,6 +143,15 @@ impl Site {
         matches!(self.plan, Plan::Cave(_))
     }
 
+    /// A bandit camp's campfire cell, which its bandits keep burning; `None`
+    /// for any other site.
+    pub fn camp_fire(&self) -> Option<(i64, i64)> {
+        match &self.plan {
+            Plan::BanditCamp(plan) => Some(plan.fire()),
+            _ => None,
+        }
+    }
+
     /// Whether its last level is a basement: below the ground floor, whatever
     /// its index says.
     pub fn has_basement(&self) -> bool {
@@ -161,7 +174,7 @@ impl Site {
         match &self.plan {
             Plan::Building(plan) => plan.floors(),
             Plan::Cave(plan) => plan.levels(),
-            Plan::Town(_) | Plan::Oasis(_) | Plan::DevArea(_) => 1,
+            Plan::Town(_) | Plan::Oasis(_) | Plan::BanditCamp(_) | Plan::DevArea(_) => 1,
             Plan::Farm(plan) => plan.levels(),
             Plan::Herbalist(plan) => plan.house().floors(),
             Plan::Inn => crate::inn::FLOORS,
@@ -181,6 +194,7 @@ impl Site {
             Plan::Farm(plan) => plan.level(index),
             Plan::Herbalist(plan) => plan.level(index),
             Plan::Oasis(plan) => plan.level(),
+            Plan::BanditCamp(plan) => plan.level(),
             Plan::DevArea(plan) => plan.level(),
             Plan::Inn => crate::inn::level(index).expect("checked above"),
         };

@@ -41,7 +41,8 @@ const CRYPT: Setting = Setting {
 
 impl Setting {
     /// How a kind of site is furnished: `None` for natural caves, tents, ice
-    /// shelters, towns, oases, dug ruins and barrels.
+    /// shelters, towns, oases, bandit camps (their generator
+    /// lays its own crates and sacks), dug ruins and barrels.
     pub fn for_kind(kind: PoiKind) -> Option<Self> {
         use PoiKind::*;
         match kind {
@@ -53,7 +54,7 @@ impl Setting {
             Crypt | MossyCrypt | BloodyCrypt | Mausoleum | Grave => Some(CRYPT),
             Boulders | Ruins | GrassyCave | EarthCave | RockCave | IceCave | RedTent | BlueTent
             | GreenTent | IceShelter | Barrel | Barrels | Hamlet | Village | Town | City
-            | Oasis => None,
+            | Oasis | BanditCamp => None,
         }
     }
 }

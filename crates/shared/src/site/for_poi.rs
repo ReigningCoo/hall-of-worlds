@@ -1,6 +1,7 @@
 //! The generator each kind of poi uses.
 
 use super::Generator;
+use super::bandit_camp::CampOptions;
 use super::building::{BuildingOptions, CastleOptions, Outline};
 use super::cave::{CaveEntrance, CaveOptions};
 use super::farm::FarmOptions;
@@ -159,6 +160,14 @@ impl Generator {
                 radius: (5, 9),
                 grass: (2, 4),
                 trees_percent: 30,
+            }),
+            // Owner, 2026-12-13: tents round a campfire, crates and sacks
+            // (sizes Claude's first guesses).
+            BanditCamp => Self::BanditCamp(CampOptions {
+                size: (30, 40),
+                tents: (3, 6),
+                radius: (2, 3),
+                clutter: (5, 10),
             }),
             // Natural caves: walk in from the side.
             GrassyCave | EarthCave => cave((40, 70), (1, 3), CaveEntrance::Opening, false, 30, 0),

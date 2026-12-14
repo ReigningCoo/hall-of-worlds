@@ -48,6 +48,9 @@ pub enum PoiLook {
     Oasis {
         pools: u8,
     },
+    BanditCamp {
+        tents: u8,
+    },
 }
 
 impl PoiLook {
@@ -110,6 +113,9 @@ impl PoiLook {
             }
             Generator::Oasis(options) => Self::Oasis {
                 pools: super::oasis::Plan::pools(&options, seed),
+            },
+            Generator::BanditCamp(options) => Self::BanditCamp {
+                tents: super::bandit_camp::Plan::new(&options, seed).tents(),
             },
             Generator::DevArea(_) => unreachable!("no poi is a Dev Area"),
             Generator::Inn => unreachable!("no poi is The Way Inn"),

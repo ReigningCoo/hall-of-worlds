@@ -12,6 +12,7 @@
 //! was first made with, so every version still in use must stay runnable
 //! (`Site::with_version`).
 
+mod bandit_camp;
 mod building;
 mod cave;
 mod dev_area;
@@ -26,6 +27,7 @@ pub use ruin::MAX_RUIN;
 mod town;
 mod wall;
 
+pub use bandit_camp::CampOptions;
 pub use building::{
     BuildingOptions, CastleOptions, GATE_TOWER_SIZE, Outline, PoiCastle, TOWER_SIZE, TowerSpot,
     tower_spots,
@@ -56,9 +58,9 @@ pub use poi_look::PoiLook;
 pub use site::Site;
 pub use stairs::{Stairs, StairsDirection, StairsStyle};
 pub use versions::{
-    BOXED_CAVE_VERSION, BUILDING_VERSION, CAVE_VERSION, DEV_AREA_VERSION, FARM_VERSION,
-    FORGET_BEFORE, HERBALIST_VERSION, INN_VERSION, OASIS_VERSION, STILTS_VERSION, TOWN_VERSION,
-    UNMILLED_TOWN_VERSION, UNWORKSHOPPED_TOWN_VERSION,
+    BANDIT_CAMP_VERSION, BOXED_CAVE_VERSION, BUILDING_VERSION, CAVE_VERSION, DEV_AREA_VERSION,
+    FARM_VERSION, FORGET_BEFORE, HERBALIST_VERSION, INN_VERSION, OASIS_VERSION, STILTS_VERSION,
+    TOWN_VERSION, UNMILLED_TOWN_VERSION, UNWORKSHOPPED_TOWN_VERSION,
 };
 
 #[cfg(test)]

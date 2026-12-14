@@ -4,6 +4,7 @@
 //! block let go and made again has them back as they were.
 
 use super::herd::{Age, Herd};
+use super::raid::{AMBUSH_MEMBERS, AMBUSH_ROLL, Raid, ambush_den};
 use super::roster::Roster;
 use super::wild_looks::wild_looks;
 use super::wild_prey::{PREY_MEMBERS, prey_near};
@@ -78,7 +79,9 @@ impl Habitat {
 }
 
 /// A block's creatures (`level`: its cells; `land`: what it is like at its
-/// middle; `roster`: its planet's, for which natives live there): none, or a pack or herd of one kind round a den on open ground,
+/// middle; `roster`: its planet's, for which natives live there; `raid`: the
+/// bandit camp raiding round it, if any, whose ambush may lie in wait there
+/// instead: `raid.rs`): none, or a pack or herd of one kind round a den on open ground,
 /// chosen by `wild_shares::shares`. A herd of a kept animal's kind sometimes
 /// has young (`YOUNG_PERCENT`), born in one season, their mother first.
 /// Each one's number is its own across the wilderness (from a hash), and its
@@ -89,9 +92,19 @@ pub fn wild_spawns(
     level: &Level,
     land: Habitat,
     roster: Roster,
+    raid: Option<Raid>,
 ) -> Vec<Spawn> {
     let roll = |what: i64| seed.at(&[PURPOSE, block.x, block.y, what]);
-    let lives_here = shares(land, around(level), roster);
+    let here = Block { seed, block, level };
+    let around = around(level);
+    if let Some(raid) = raid
+        && roll(AMBUSH_ROLL) % 100 < Raid::percent(around.people)
+        && let Some(den) = ambush_den(level, &roll)
+    {
+        let ambush = Raid::resident();
+        return here.group(ambush, Some(raid.band()), den, AMBUSH_MEMBERS, &roll);
+    }
+    let lives_here = shares(land, around, roster);
     let empty = if land.biome == Biome::Desert {
         DESERT_EMPTY_PERCENT
     } else {
@@ -104,11 +117,10 @@ pub fn wild_spawns(
     let Some(den) = den(level, resident.place, &roll) else {
         return Vec::new();
     };
-    let here = Block { seed, block, level };
-    let mut mobs = here.group(resident, den, 0, &roll);
+    let mut mobs = here.group(resident, None, den, 0, &roll);
     // A pack's prey may live not far off, to be hunted (`wild_prey`).
     if let Some((prey, at)) = prey_near(resident.kind, den, &lives_here, level, &roll) {
-        mobs.extend(here.group(prey, at, PREY_MEMBERS, &roll));
+        mobs.extend(here.group(prey, None, at, PREY_MEMBERS, &roll));
     }
     mobs
 }
@@ -121,12 +133,13 @@ struct Block<'a> {
 }
 
 impl Block<'_> {
-    /// A pack or herd of `resident` round `den`, one band, its members
-    /// numbered from `first` among the block's (0 for the block's own, so its
-    /// rolls are as they always were).
+    /// A pack or herd of `resident` round `den`, one band (`band`, else its
+    /// own), its members numbered from `first` among the block's (0 for the
+    /// block's own, so its rolls are as they always were).
     fn group(
         &self,
         resident: Resident,
+        band: Option<Band>,
         den: (i64, i64),
         first: i64,
         roll: &impl Fn(i64) -> u64,
@@ -144,10 +157,10 @@ impl Block<'_> {
         let herd = Herd { seed, block };
         // The whole pack or herd is one band; a placed one's (bandits) made
         // for its variant.
-        let band = match resident.band {
+        let band = band.unwrap_or_else(|| match resident.band {
             Some(key) => Band::placed(Seed::new(roll(BAND_ROLL + first)), key),
             None => Band(roll(BAND_ROLL + first)),
-        };
+        });
         let banded = Member { kind, band };
         let mut mobs: Vec<Spawn> = Vec::new();
         for index in 0..(grown + young) as i64 {

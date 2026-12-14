@@ -49,7 +49,8 @@ const BY_WATER: i64 = 2;
 
 /// Who is on level `index` of a site to begin with: `spawns`, with kept
 /// animals on a farm's ground floor (instead of its old free-roaming ones,
-/// which a ruined farm, with no pens, keeps) and in a town's yards.
+/// which a ruined farm, with no pens, keeps) and in a town's yards; a bandit
+/// camp's own band and hedge mages instead (`camp_spawns`).
 pub fn site_spawns(
     seed: Seed,
     lair: Lair,
@@ -65,6 +66,9 @@ pub fn site_spawns(
     if site == PoiKind::Farm {
         let kept = kept_spawns(seed, level, land, 0, true);
         return if kept.is_empty() { free() } else { kept };
+    }
+    if site == PoiKind::BanditCamp {
+        return super::camp::camp_spawns(seed, &level.level, level.entrance);
     }
     if site.is_town() {
         let mut mobs = free();

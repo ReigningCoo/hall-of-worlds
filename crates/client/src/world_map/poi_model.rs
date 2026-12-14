@@ -11,6 +11,7 @@
 mod base;
 mod build;
 mod building;
+mod camp;
 mod castle;
 mod mill;
 mod model;
@@ -23,6 +24,7 @@ mod wall;
 pub use base::base_mesh;
 pub use build::build;
 use building::{building, ruined};
+use camp::camp;
 use mill::mill;
 pub use model::PoiModel;
 use oasis::oasis;

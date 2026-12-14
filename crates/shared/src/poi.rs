@@ -9,12 +9,14 @@
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod area;
+mod camp;
 mod chunk;
 mod enter;
 mod in_chunk;
 mod kind;
 mod poi_map;
 
+pub use camp::{CAMP_TOWN_DISTANCE, CAMPS_PER_THOUSAND};
 pub use chunk::{ChunkPos, Poi};
 pub use enter::{ENTER_DISTANCE, FIND_DISTANCE, can_enter_from, within, within_squared};
 pub use kind::PoiKind;

@@ -79,7 +79,7 @@ impl PlaceKind {
             ThatchedHut | AdobeHouse | StiltHut | GreenStiltHut | RedRoofCottage
             | GreyRoofCottage | StoneCottage | SnowyCottage | IceShelter => Self::Dwelling,
             AdobeStore | Warehouse | Barrel | Barrels => Self::Store,
-            RedTent | BlueTent | GreenTent => Self::Camp,
+            RedTent | BlueTent | GreenTent | BanditCamp => Self::Camp,
             StonePyramid | SandPyramid => Self::Pyramid,
             Hamlet | Village | Town | City => Self::Settlement,
             Farm => Self::Farm,

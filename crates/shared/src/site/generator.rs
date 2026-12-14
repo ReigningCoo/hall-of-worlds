@@ -1,5 +1,6 @@
 //! Which generator a site uses, at which version and how ruined.
 
+use super::bandit_camp::CampOptions;
 use super::building::BuildingOptions;
 use super::cave::CaveOptions;
 use super::farm::FarmOptions;
@@ -7,8 +8,8 @@ use super::herbalist::HerbalistOptions;
 use super::oasis::OasisOptions;
 use super::town::TownOptions;
 use super::{
-    BUILDING_VERSION, CAVE_VERSION, DEV_AREA_VERSION, FARM_VERSION, HERBALIST_VERSION, INN_VERSION,
-    OASIS_VERSION, STILTS_VERSION, TOWN_VERSION,
+    BANDIT_CAMP_VERSION, BUILDING_VERSION, CAVE_VERSION, DEV_AREA_VERSION, FARM_VERSION,
+    HERBALIST_VERSION, INN_VERSION, OASIS_VERSION, STILTS_VERSION, TOWN_VERSION,
 };
 use crate::poi::PoiKind;
 use crate::rng::Seed;
@@ -37,6 +38,8 @@ pub enum Generator {
     Herbalist(HerbalistOptions),
     /// Open ground with pools ringed by grass and trees.
     Oasis(OasisOptions),
+    /// Tents round a campfire in a clearing: a bandit camp.
+    BanditCamp(CampOptions),
     /// Developer tools: a walled area made to order (`DevArea`).
     DevArea(super::DevArea),
     /// The Way Inn's fixed floors (`shared::inn`): no generator at all.
@@ -54,6 +57,7 @@ impl Generator {
             Self::Farm(_) => FARM_VERSION,
             Self::Herbalist(_) => HERBALIST_VERSION,
             Self::Oasis(_) => OASIS_VERSION,
+            Self::BanditCamp(_) => BANDIT_CAMP_VERSION,
             Self::DevArea(_) => DEV_AREA_VERSION,
             Self::Inn => INN_VERSION,
         }

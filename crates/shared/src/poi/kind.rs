@@ -48,10 +48,13 @@ pub enum PoiKind {
     HerbalistHut,
     /// Pools ringed by grass and trees, only in desert.
     Oasis,
+    /// Bandits' tents round a campfire, near roads but away from towns
+    /// (Bestiary plan PR 4): rare, and raiding the roads round it.
+    BanditCamp,
 }
 
 impl PoiKind {
-    pub const ALL: [Self; 41] = [
+    pub const ALL: [Self; 42] = [
         Self::Boulders,
         Self::Ruins,
         Self::GrassyCave,
@@ -93,6 +96,7 @@ impl PoiKind {
         Self::Farm,
         Self::HerbalistHut,
         Self::Oasis,
+        Self::BanditCamp,
     ];
 
     /// How many of `ALL` come from the chunk's plain roll: the rest have their

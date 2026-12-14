@@ -41,7 +41,7 @@ fn wild(road: bool) -> Vec<Spawn> {
     (0..400)
         .flat_map(|n| {
             let at = BlockPos { x: n, y: 9 };
-            wild_spawns(Seed::new(3), at, &level, land, Roster::EVERY)
+            wild_spawns(Seed::new(3), at, &level, land, Roster::EVERY, None)
         })
         .collect()
 }

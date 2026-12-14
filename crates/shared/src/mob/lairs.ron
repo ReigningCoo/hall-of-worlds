@@ -64,11 +64,22 @@
             // Only in large ones.
             (kind: Minotaur, weight: 12, min_levels: 3),
             // Bandits hole up in ruins, with a hedge mage or two and elven
-            // outlaws (Bestiary plan PR 3), each its own band, until their
-            // camps (PR 4).
+            // outlaws (Bestiary plan PR 3), each its own band, as well as in
+            // their camps (PR 4).
             (kind: Human, weight: 12, band: Some("bandits")),
             (kind: Human, weight: 4, band: Some("hedge_mages")),
             (kind: Elf, weight: 3, band: Some("outlaws")),
+        ],
+    ),
+    (
+        // Bandit camps (Bestiary plan PR 4): their own bandits and a hedge
+        // mage or two, placed by `mob/camp.rs` (how many of each), not by
+        // these weights, which say who lives there.
+        name: "bandit camps",
+        sites: [BanditCamp],
+        kinds: [
+            (kind: Human, weight: 85, band: Some("bandits")),
+            (kind: Human, weight: 15, band: Some("hedge_mages")),
         ],
     ),
     (

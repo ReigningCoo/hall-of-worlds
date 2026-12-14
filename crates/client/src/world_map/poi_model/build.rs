@@ -6,8 +6,8 @@ use shared::site::{Outline, PoiLook, PoiWall};
 
 use super::{
     ADOBE, DARK_STONE, EARTH, FARMHOUSE_SHARE, GRASS, GREY_ROOF, MOSS, PLASTER, PoiModel, REACH,
-    RED_ROOF, STONE, THATCH, WOOD, building, half_size, hashed, mill, oasis, rectangle, ruined,
-    underground,
+    RED_ROOF, STONE, THATCH, WOOD, building, camp, half_size, hashed, mill, oasis, rectangle,
+    ruined, underground,
 };
 
 /// How far a town's wall stands outside its ring of houses, and the grid
@@ -57,6 +57,7 @@ pub fn build(kind: PoiKind, look: PoiLook, variety: u64) -> PoiModel {
         }
         PoiLook::Cave { entrance } => underground(&mut model, kind, entrance),
         PoiLook::Oasis { pools } => oasis(&mut model, pools, variety),
+        PoiLook::BanditCamp { tents } => camp(&mut model, tents, variety),
         PoiLook::Farm {
             width,
             height,

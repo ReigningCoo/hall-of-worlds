@@ -15,6 +15,7 @@ use crate::rng::Seed;
 use crate::sheet::{Appearance, Attributes, Build, Feeling};
 use crate::wear::WornLook;
 
+mod camp;
 mod caught;
 mod chosen;
 mod gear;
@@ -29,6 +30,7 @@ mod natives;
 mod outlaw_gear;
 mod potion_gear;
 mod purse;
+mod raid;
 mod ranged_gear;
 mod roster;
 mod scent;
@@ -39,6 +41,7 @@ mod wild;
 mod wild_looks;
 mod wild_prey;
 mod wild_shares;
+pub use camp::{CAMP_BANDITS, CAMP_MAGES, camp_band};
 pub use caught::{small_game, wild_body};
 pub use chosen::{chosen_spawns, spawn_at, spawn_in_band};
 #[cfg(test)]
@@ -58,6 +61,7 @@ pub use potion_gear::give_mob_potion;
 #[cfg(test)]
 use purse::roll_coins;
 use purse::roll_member_coins;
+pub use raid::{AMBUSH_BY_ROAD_PERCENT, AMBUSH_OFF_ROAD_PERCENT, RAID_REACH, Raid, raid_near};
 pub use ranged_gear::mob_ammo;
 pub use roster::{ROSTER_MIN, Roster};
 pub use scent::{BASE_SCENT, MOST_SCENT, SCENT_KEPT_FOR, can_smell, scent_strength, smells_for};
