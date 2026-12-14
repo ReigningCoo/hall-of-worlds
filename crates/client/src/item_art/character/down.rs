@@ -7,7 +7,7 @@
 use shared::creature::CreatureKind;
 use shared::sheet::young_coat;
 
-use super::super::colours::Colours;
+use super::super::colours::{Colours, darker};
 
 /// Its down's colour, for a young bird that has its own.
 fn down(kind: CreatureKind) -> Option<[u8; 3]> {
@@ -29,8 +29,11 @@ fn down(kind: CreatureKind) -> Option<[u8; 3]> {
 /// own colours if not.
 pub(super) fn in_down(kind: CreatureKind, colours: Colours) -> Colours {
     if let Some((coat, marks)) = young_coat(kind) {
+        // The body is drawn in its skin's colour, long hair in its coat's.
         return Colours {
+            skin: coat,
             coat,
+            mane: darker(coat),
             marks: Some(marks),
             ..colours
         };

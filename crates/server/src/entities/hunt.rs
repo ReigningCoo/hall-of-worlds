@@ -149,6 +149,8 @@ fn smelt(mob: &Mob, scents: &Scents, now: u64) -> Option<Id> {
 }
 
 #[cfg(test)]
+mod plains_tests;
+#[cfg(test)]
 mod predator_tests;
 #[cfg(test)]
 mod tests;

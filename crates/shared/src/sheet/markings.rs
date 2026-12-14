@@ -286,6 +286,12 @@ pub(super) fn markings_choices(kind: CreatureKind) -> &'static [Choice] {
         | CreatureKind::Lion
         | CreatureKind::Lynx
         | CreatureKind::Tiger => super::predator_coats::predator_markings(kind),
+        CreatureKind::Antelope
+        | CreatureKind::Bison
+        | CreatureKind::Elk
+        | CreatureKind::Hyena
+        | CreatureKind::Jackal
+        | CreatureKind::WildDog => super::plains_coats::plains_markings(kind),
         _ => super::bird_looks::bird_markings(kind),
     }
 }

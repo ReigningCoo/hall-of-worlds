@@ -15,10 +15,12 @@ fn every_race_has_its_own_behaviour() {
 fn tempers_are_as_they_were_before_they_became_data() {
     let was = |kind| match kind {
         Halfling => Temper::Friendly,
-        Chicken | Deer | Duck | Fox | Guineafowl | Hare | Horse | Lynx | MuscovyDuck | Pigeon
-        | Quail | Rabbit | Reindeer | Sheep => Temper::Timid,
+        Antelope | Chicken | Deer | Duck | Elk | Fox | Guineafowl | Hare | Horse | Jackal
+        | Lynx | MuscovyDuck | Pigeon | Quail | Rabbit | Reindeer | Sheep => Temper::Timid,
         Bear | Boar | GiantAnt | Goose | Lizardfolk | ScorpionMan | Wolf => Temper::Territorial,
-        Drider | Goblin | Kobold | Leopard | Lion | Minotaur | Orc | Tiger => Temper::Hostile,
+        Drider | Goblin | Hyena | Kobold | Leopard | Lion | Minotaur | Orc | Tiger => {
+            Temper::Hostile
+        }
         _ => Temper::Neutral,
     };
     for kind in CreatureKind::ALL {

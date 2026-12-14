@@ -3,8 +3,9 @@
 //! coins into what it carries (`MobRecord::carried`); gear into its
 //! `MobRecord::gear` (`into_gear`), what it let go of falling at its feet,
 //! and the mob worked out again (`Mob::regear`). Everyone who sees it sees
-//! it stoop (`Busy::PickUp`). With nothing there worth it, or no gear kept
-//! (developer tools' mobs), it passes the bag over a while.
+//! it stoop (`Busy::PickUp`). A scavenger with nothing there worth it eats
+//! off a body at the place instead (`scavenge`). With nothing there worth it,
+//! or no gear kept (developer tools' mobs), it passes the bag over a while.
 
 use shared::behaviour::Behaviours;
 use shared::grimoire::Grimoire;
@@ -14,6 +15,7 @@ use super::super::Mob;
 use super::super::gear::record_of;
 use super::have::Have;
 use super::into_gear::into_gear;
+use super::scavenge::{EATING, eat, take_cut};
 use super::worth::wanted_for;
 use super::{PASS_OVER, Reached, ground_index};
 use crate::ServerWorld;
@@ -28,6 +30,7 @@ pub(in crate::entities) fn take_up(
 ) {
     for one in reached {
         if !take_one(world, &one, (behaviours, grimoire), tick)
+            && !scavenge_one(world, &one, behaviours, tick)
             && let Some(mob) = mob_mut(world, one.place, one.mob)
         {
             mob.passed_over = Some((one.at, tick + PASS_OVER));
@@ -94,6 +97,32 @@ fn take_one(
     world
         .busy
         .push((found.id, Busy::PickUp, Busy::PICK_UP_TICKS));
+    true
+}
+
+/// `one`'s mob, if its race scavenges, eats a cut off a body at its place
+/// (`scavenge`): whether it did.
+fn scavenge_one(
+    world: &mut ServerWorld,
+    &Reached { place, mob, at }: &Reached,
+    behaviours: &Behaviours,
+    tick: u64,
+) -> bool {
+    let Some(kind) = mob_mut(world, place, mob).map(|found| found.kind) else {
+        return false;
+    };
+    if !behaviours.of(kind).scavenges {
+        return false;
+    }
+    let level = world.site_mut(place.0).levels.entry(ground_index(place));
+    if !take_cut(level.or_default(), at) {
+        return false;
+    }
+    if let Some(found) = mob_mut(world, place, mob) {
+        eat(found, tick);
+    }
+    let (busy, ticks) = EATING;
+    world.busy.push((mob, busy, ticks));
     true
 }
 

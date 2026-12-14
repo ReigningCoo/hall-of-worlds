@@ -120,6 +120,11 @@ pub struct BehaviourDef {
     pub fears_fire: bool,
     #[serde(default)]
     pub desires: Vec<Desire>,
+    /// Whether it scavenges (Bestiary plan PR 8): with `Food` among its
+    /// desires, an animal's body with meat left on it is food it goes for, as
+    /// a bag is, and eats from there a while.
+    #[serde(default)]
+    pub scavenges: bool,
     /// How it takes to other bands of its own race.
     #[serde(default = "neutral")]
     pub other_bands: Relation,
@@ -163,6 +168,9 @@ impl BehaviourDef {
                 "{race:?}: the alarm call {:?} isn't a key",
                 alarm.call
             ));
+        }
+        if self.scavenges && !self.desires.contains(&Desire::Food) {
+            return Err(format!("{race:?} scavenges without wanting food"));
         }
         if self.hunts.contains(&race) {
             return Err(format!("{race:?} hunts its own race"));

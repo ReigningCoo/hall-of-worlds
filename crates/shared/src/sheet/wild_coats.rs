@@ -15,7 +15,10 @@ pub(super) fn wild_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
         Boar => BOAR_COAT,
         Fox => FOX_COAT,
         Hare => HARE_COAT,
-        _ => return super::predator_coats::predator_coat(kind),
+        _ => {
+            return super::predator_coats::predator_coat(kind)
+                .or_else(|| super::plains_coats::plains_coat(kind));
+        }
     })
 }
 
@@ -86,7 +89,7 @@ const HARE_MARKS: &[Choice] = &[
 
 /// The coat a young one of this kind has instead of its own, with its
 /// markings: a fawn red-brown with white spots, a wild piglet brown with pale
-/// lines. `None` for any other kind (its young look as its grown ones do).
+/// lines (others: `predator_coats`, `plains_coats`). `None` for any other kind (its young look as its grown ones do).
 pub fn young_coat(kind: CreatureKind) -> Option<([u8; 3], Marks)> {
     match kind {
         CreatureKind::Deer => Some((
@@ -103,7 +106,8 @@ pub fn young_coat(kind: CreatureKind) -> Option<([u8; 3], Marks)> {
                 ..marks([210, 186, 140], false, Face::Bare)
             },
         )),
-        _ => super::predator_coats::predator_young_coat(kind),
+        _ => super::predator_coats::predator_young_coat(kind)
+            .or_else(|| super::plains_coats::plains_young_coat(kind)),
     }
 }
 

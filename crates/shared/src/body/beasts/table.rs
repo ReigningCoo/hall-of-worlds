@@ -9,6 +9,7 @@ use super::livestock_birds::{DUCK, GOOSE, GUINEAFOWL, MUSCOVY_DUCK, PIGEON, QUAI
 use super::livestock_more::{
     ALPACA, BACTRIAN_CAMEL, DONKEY, DROMEDARY, LLAMA, MULE, RABBIT, REINDEER,
 };
+use super::plains::{ANTELOPE, BISON, ELK, HYENA, JACKAL, WILD_DOG};
 use super::predators::{BEAR, LEOPARD, LION, LYNX, TIGER};
 use super::woodland::{BOAR, DEER, FOX, HARE};
 use super::{Beast, Bird, CHICKEN_HEAD, Fourfoot, Plan, bird_sexes, livestock_sexes, sexes};
@@ -16,7 +17,7 @@ use super::{Beast, Bird, CHICKEN_HEAD, Fourfoot, Plan, bird_sexes, livestock_sex
 /// The animals drawn, measured from the research's heights and lengths (the
 /// middle of each range); the kept animals after the first five are in
 /// `livestock.rs`, `livestock_more.rs` and `livestock_birds.rs`.
-pub const BEASTS: [Beast; 35] = [
+pub const BEASTS: [Beast; 41] = [
     Beast {
         name: "Horse",
         plan: Plan::Fourfoot(Fourfoot {
@@ -188,4 +189,10 @@ pub const BEASTS: [Beast; 35] = [
     LION,
     TIGER,
     LEOPARD,
+    ANTELOPE,
+    BISON,
+    ELK,
+    WILD_DOG,
+    JACKAL,
+    HYENA,
 ];

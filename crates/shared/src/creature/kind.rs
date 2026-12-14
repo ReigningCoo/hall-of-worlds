@@ -13,11 +13,15 @@ use crate::sheet::{Feeling, Reaction};
 pub enum CreatureKind {
     Beggar,
     Alpaca,
+    /// An antelope: a swift, horned grazer of the open plains.
+    Antelope,
     /// The two-humped camel of cold deserts.
     BactrianCamel,
     /// A brown bear: huge, shaggy and walking flat-footed.
     Bear,
     Birdfolk,
+    /// A bison: the massive, humped wild ox of the plains.
+    Bison,
     /// A wild boar: tusked and bristly, its young striped.
     Boar,
     Cattle,
@@ -34,6 +38,8 @@ pub enum CreatureKind {
     Duck,
     Dwarf,
     Elf,
+    /// An elk: the great antlered deer of northern woods and meadows.
+    Elk,
     /// A red fox, small with a bushy tail.
     Fox,
     Giant,
@@ -50,6 +56,11 @@ pub enum CreatureKind {
     Horse,
     #[default]
     Human,
+    /// A spotted hyena: strong-jawed, sloping-backed, hunting and
+    /// scavenging in clans.
+    Hyena,
+    /// A jackal: a small wild dog of dry lands that scavenges.
+    Jackal,
     Kobold,
     /// A leopard: a spotted climbing cat; black ones are panthers.
     Leopard,
@@ -76,6 +87,8 @@ pub enum CreatureKind {
     Tiger,
     Turkey,
     WaterBuffalo,
+    /// A wild dog: running in packs across the plains.
+    WildDog,
     Wolf,
     Yak,
 }
