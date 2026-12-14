@@ -4,6 +4,7 @@
 //! (`wild_body`).
 
 use super::looks;
+use super::roster::Roster;
 use super::wild::Habitat;
 use super::wild_looks::wild_looks;
 use super::wild_shares::{Around, Form, shares};
@@ -20,7 +21,8 @@ use crate::sheet::Appearance;
 /// set on open ground away from both.
 pub fn small_game(land: Habitat, grams: u32) -> Vec<(CreatureKind, u64)> {
     let mut game: Vec<(CreatureKind, u64)> = Vec::new();
-    for (resident, weight) in shares(land, Around::default()) {
+    // Natives are left out below, so the planet's roster changes nothing.
+    for (resident, weight) in shares(land, Around::default(), Roster::EVERY) {
         let heavy = resident.kind.def().weight > grams;
         if resident.form == Form::Native || heavy || Carcass::of_kind(resident.kind).is_none() {
             continue;

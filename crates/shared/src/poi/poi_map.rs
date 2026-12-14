@@ -2,6 +2,7 @@
 
 use super::{CHUNK_SIZE, ChunkPos};
 use crate::climate::Climate;
+use crate::mob::Roster;
 use crate::movement::WorldGround;
 use crate::rng::Seed;
 use crate::surface::Surface;
@@ -23,6 +24,8 @@ pub struct PoiMap {
     gates: WorldGates,
     /// For where the ice can't be crossed, which has no pois.
     pub(super) ground: WorldGround,
+    /// Which wild and monster kinds live on the planet, for every poi.
+    pub(super) roster: Roster,
 }
 
 impl PoiMap {
@@ -44,7 +47,13 @@ impl PoiMap {
             climate: Climate::new(world),
             land_above,
             ground: WorldGround::new(world),
+            roster: Roster::of_planet(seed),
         }
+    }
+
+    /// Which wild and monster kinds live on the planet (`mob::Roster`).
+    pub fn roster(&self) -> Roster {
+        self.roster
     }
 
     /// The world's World Gates.

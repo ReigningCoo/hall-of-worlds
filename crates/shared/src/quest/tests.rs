@@ -205,6 +205,7 @@ fn larger_is_by_size_then_chunk() {
         y: 0,
         seed: crate::rng::Seed::new(1),
         desert: false,
+        roster: crate::mob::Roster::EVERY,
     };
     assert!(is_larger(&town(City, 0), &town(Hamlet, 5)));
     assert!(is_larger(&town(Village, 5), &town(Village, 4)));

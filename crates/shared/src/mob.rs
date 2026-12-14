@@ -11,7 +11,6 @@ use crate::dungeon::{Cell, Level};
 use crate::gender::Gender;
 use crate::id::Id;
 use crate::item::{ItemKind, Quality};
-use crate::poi::PoiKind;
 use crate::rng::Seed;
 use crate::sheet::{Appearance, Attributes, Build, Feeling};
 use crate::wear::WornLook;
@@ -22,11 +21,14 @@ mod gear;
 mod herd;
 mod hive;
 mod kept;
+mod lairs;
 mod looks;
 mod memory;
+mod natives;
 mod potion_gear;
 mod purse;
 mod ranged_gear;
+mod roster;
 mod scent;
 mod shield_gear;
 mod title;
@@ -42,6 +44,7 @@ use gear::gear_of;
 use gear::roll_gear;
 pub use hive::{HIVE_NUMBERS, InHive, hive_spawns};
 pub use kept::site_spawns;
+pub use lairs::{Floor, Lair, who_lives_in};
 use looks::looks;
 pub use memory::{
     Event, FIRST_HARM_OPINION, GIFT_OPINION, Memory, Regard, TRESPASS_FORGOTTEN_AFTER,
@@ -49,6 +52,7 @@ pub use memory::{
 pub use potion_gear::give_mob_potion;
 use purse::roll_coins;
 pub use ranged_gear::mob_ammo;
+pub use roster::{ROSTER_MIN, Roster};
 pub use scent::{BASE_SCENT, MOST_SCENT, SCENT_KEPT_FOR, can_smell, scent_strength, smells_for};
 pub use shield_gear::give_mob_shield;
 pub use title::{MobTitle, Occupation};
@@ -105,36 +109,11 @@ pub struct Spawn {
 /// How near someone must be to give something, in cells.
 pub const GIVE_REACH: i64 = 2;
 
-/// What can be found in a kind of place, with how many of each in 100.
-pub fn who_lives_in(site: PoiKind) -> &'static [(CreatureKind, u64)] {
-    match site {
-        _ if site.is_town() => &[(CreatureKind::Beggar, 100)],
-        PoiKind::Farm => &[
-            (CreatureKind::Chicken, 70),
-            (CreatureKind::Horse, 15),
-            (CreatureKind::Cattle, 15),
-        ],
-        _ => &[
-            (CreatureKind::Kobold, 40),
-            (CreatureKind::Goblin, 20),
-            (CreatureKind::Orc, 10),
-            (CreatureKind::Chicken, 10),
-            (CreatureKind::Wolf, 6),
-            (CreatureKind::Giant, 8),
-            (CreatureKind::Lizardfolk, 6),
-        ],
-    }
-}
-
-/// The mobs of level `index` of a site. The same every time for the same seed.
-/// A town has a few beggars for now. Never on furniture.
-pub fn spawns(
-    seed: Seed,
-    index: u32,
-    site: PoiKind,
-    level: &Level,
-    stairs: &[(i64, i64)],
-) -> Vec<Spawn> {
+/// The mobs of a site's level (`lair`: the kind of site, which level and its
+/// planet's roster: `lairs`). The same every time for the same seed. A town
+/// has a few beggars for now. Never on furniture.
+pub fn spawns(seed: Seed, lair: Lair, level: &Level, stairs: &[(i64, i64)]) -> Vec<Spawn> {
+    let (index, site) = (lair.floor.index, lair.site);
     let (min_x, min_y, width, height) = level.bounds();
     let is_home = |x: i64, y: i64| {
         let far_from_stairs = stairs
@@ -156,7 +135,8 @@ pub fn spawns(
         MOST_MOBS
     };
     let wanted = (cells / CELLS_PER_MOB).min(most);
-    let lives_here = who_lives_in(site);
+    let lives_here = lair.kinds();
+    let total: u64 = lives_here.iter().map(|&(_, share)| share).sum();
     let mut mobs: Vec<Spawn> = Vec::new();
     for number in 0..wanted as u32 {
         let roll = |what: i64| seed.at(&[PURPOSE, index as i64, number as i64, what]);
@@ -170,7 +150,7 @@ pub fn spawns(
         let Some(position) = spot else {
             continue;
         };
-        let mut left = roll(TRIES * 2) % 100;
+        let mut left = roll(TRIES * 2) % total.max(1);
         let kind = lives_here
             .iter()
             .find(|&&(_, share)| {

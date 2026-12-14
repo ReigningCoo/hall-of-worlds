@@ -2,7 +2,7 @@
 //! mobs, so nothing about them needs saving.
 
 use super::{DevArea, DevLayout, DevMobs};
-use crate::mob::{Habitat, Spawn, chosen_spawns, spawns, wild_spawns};
+use crate::mob::{Habitat, Lair, Roster, Spawn, chosen_spawns, spawns, wild_spawns};
 use crate::rng::Seed;
 use crate::site::SiteLevel;
 use crate::wilderness::{BLOCK_SIZE, BlockPos};
@@ -24,16 +24,19 @@ impl DevArea {
                 chosen_spawns(seed, kind, count, &level.level, &clear_of)
             }
             (DevMobs::None, _) => Vec::new(),
-            (DevMobs::Default, DevLayout::Building(kind)) => {
-                spawns(Seed::new(area.seed), 0, kind, &level.level, &clear_of)
-            }
+            (DevMobs::Default, DevLayout::Building(kind)) => spawns(
+                Seed::new(area.seed),
+                Lair::plain(kind, 0),
+                &level.level,
+                &clear_of,
+            ),
             (DevMobs::Default, DevLayout::Biome(biome)) => {
                 let side = (i64::from(area.size) / BLOCK_SIZE).max(1);
                 let mut mobs: Vec<Spawn> = Vec::new();
                 let land = Habitat::typical(biome);
                 for block in 0..side * side {
                     let block = BlockPos { x: block, y: 0 };
-                    for spawn in wild_spawns(seed, block, &level.level, land) {
+                    for spawn in wild_spawns(seed, block, &level.level, land, Roster::EVERY) {
                         let (x, y) = spawn.position;
                         let away = clear_of
                             .iter()

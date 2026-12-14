@@ -1,4 +1,5 @@
 use super::*;
+use crate::mob::natives::natives;
 
 fn land(biome: Biome, metres: i32, celsius: i32) -> Habitat {
     Habitat {
@@ -41,12 +42,12 @@ fn coos_are_more_on_cold_high_ground_and_none_where_hot() {
     assert!((20..35).contains(&middling), "{middling}");
     for hot in [Biome::Savanna, Biome::Desert, Biome::TropicalRainforest] {
         assert_eq!(coo_percent(land(hot, 1500, -10)), 0);
-        let shares = shares(land(hot, 0, 25), EVERYWHERE);
+        let shares = shares(land(hot, 0, 25), EVERYWHERE, Roster::EVERY);
         assert!(shares.iter().all(|(r, _)| r.kind != CreatureKind::Coo));
     }
     // Others shrink to make room: the coos' share of the whole is theirs.
     let here = land(Biome::Grassland, 800, 4);
-    let shares = shares(here, Around::default());
+    let shares = shares(here, Around::default(), Roster::EVERY);
     let total: u64 = shares.iter().map(|&(_, weight)| weight).sum();
     assert_eq!(shares[0].0.kind, CreatureKind::Coo);
     assert_eq!(shares[0].1 * 100 / total, coo_percent(here));
@@ -58,10 +59,16 @@ fn everyone_fits_their_biome_by_the_table() {
     for biome in ALL_BIOMES {
         for metres in [0, 2000] {
             for celsius in [-10, 10, 30] {
-                for (resident, _) in shares(land(biome, metres, celsius), EVERYWHERE) {
+                for (resident, _) in shares(land(biome, metres, celsius), EVERYWHERE, Roster::EVERY)
+                {
                     let kind = resident.kind;
                     let fits = match resident.form {
-                        Form::Native => kind == CreatureKind::Wolf || kind == CreatureKind::Coo,
+                        Form::Native => {
+                            kind == CreatureKind::Coo
+                                || natives().iter().any(|native| {
+                                    native.kind == kind && native.biomes.contains(&biome)
+                                })
+                        }
                         Form::Wild => {
                             let def = table.by_kind(kind).unwrap();
                             def.wild.as_ref().unwrap().biomes.contains(&biome)
@@ -77,7 +84,7 @@ fn everyone_fits_their_biome_by_the_table() {
 
 #[test]
 fn rarer_wild_forms_weigh_less() {
-    let shares = shares(land(Biome::Grassland, 0, 10), EVERYWHERE);
+    let shares = shares(land(Biome::Grassland, 0, 10), EVERYWHERE, Roster::EVERY);
     let aurochs = weight_of(&shares, CreatureKind::Cattle, Form::Wild);
     let wild_horse = weight_of(&shares, CreatureKind::Horse, Form::Wild);
     let rabbit = weight_of(&shares, CreatureKind::Rabbit, Form::Wild);
@@ -99,7 +106,7 @@ fn rarer_wild_forms_weigh_less() {
 #[test]
 fn places_and_warmth_decide_who_is_there() {
     let dry = Around::default();
-    let grass = shares(land(Biome::Grassland, 0, 10), dry);
+    let grass = shares(land(Biome::Grassland, 0, 10), dry, Roster::EVERY);
     for kind in [
         CreatureKind::Duck,
         CreatureKind::Goose,
@@ -109,15 +116,15 @@ fn places_and_warmth_decide_who_is_there() {
     }
     assert_eq!(weight_of(&grass, CreatureKind::Chicken, Form::Feral), 0);
     assert_eq!(weight_of(&grass, CreatureKind::Alpaca, Form::Wild), 0);
-    let wet = shares(land(Biome::Grassland, 0, 10), EVERYWHERE);
+    let wet = shares(land(Biome::Grassland, 0, 10), EVERYWHERE, Roster::EVERY);
     assert!(weight_of(&wet, CreatureKind::Duck, Form::Wild) > 0);
-    let high = shares(land(Biome::Grassland, 2000, 10), dry);
+    let high = shares(land(Biome::Grassland, 2000, 10), dry, Roster::EVERY);
     assert!(weight_of(&high, CreatureKind::Alpaca, Form::Wild) > 0);
     let low_goats = weight_of(&grass, CreatureKind::Goat, Form::Wild);
     assert!(weight_of(&high, CreatureKind::Goat, Form::Wild) > low_goats);
     // Dromedaries in hot desert, Bactrian camels in cold.
-    let hot = shares(land(Biome::Desert, 0, 30), dry);
-    let cold = shares(land(Biome::Desert, 0, 5), dry);
+    let hot = shares(land(Biome::Desert, 0, 30), dry, Roster::EVERY);
+    let cold = shares(land(Biome::Desert, 0, 5), dry, Roster::EVERY);
     assert!(weight_of(&hot, CreatureKind::Dromedary, Form::Wild) > 0);
     assert_eq!(weight_of(&cold, CreatureKind::Dromedary, Form::Wild), 0);
     assert!(weight_of(&cold, CreatureKind::BactrianCamel, Form::Wild) > 0);
@@ -125,4 +132,49 @@ fn places_and_warmth_decide_who_is_there() {
     // No wolves in desert, and desert isn't empty any more.
     assert_eq!(weight_of(&hot, CreatureKind::Wolf, Form::Native), 0);
     assert!(!hot.is_empty());
+}
+
+#[test]
+fn the_new_natives_live_where_they_should() {
+    let dry = Around::default();
+    let plains = shares(land(Biome::Grassland, 0, 10), dry, Roster::EVERY);
+    assert!(weight_of(&plains, CreatureKind::Centaur, Form::Native) > 0);
+    let savanna = shares(land(Biome::Savanna, 0, 25), dry, Roster::EVERY);
+    assert!(weight_of(&savanna, CreatureKind::Centaur, Form::Native) > 0);
+    let forest = shares(land(Biome::BorealForest, 0, 3), dry, Roster::EVERY);
+    assert_eq!(weight_of(&forest, CreatureKind::Centaur, Form::Native), 0);
+    // Scorpion men in hot desert only.
+    let hot = shares(land(Biome::Desert, 0, 30), dry, Roster::EVERY);
+    let cold = shares(land(Biome::Desert, 0, 5), dry, Roster::EVERY);
+    assert!(weight_of(&hot, CreatureKind::ScorpionMan, Form::Native) > 0);
+    assert_eq!(weight_of(&cold, CreatureKind::ScorpionMan, Form::Native), 0);
+    assert_eq!(
+        weight_of(&plains, CreatureKind::ScorpionMan, Form::Native),
+        0
+    );
+    // Birdfolk only on cliffs or high ground.
+    assert_eq!(weight_of(&plains, CreatureKind::Birdfolk, Form::Native), 0);
+    let high = shares(land(Biome::Grassland, 2000, 5), dry, Roster::EVERY);
+    assert!(weight_of(&high, CreatureKind::Birdfolk, Form::Native) > 0);
+    let coast = shares(land(Biome::Woodland, 0, 10), EVERYWHERE, Roster::EVERY);
+    assert!(weight_of(&coast, CreatureKind::Birdfolk, Form::Native) > 0);
+    // Herds of centaurs are bigger than a wolf pack.
+    let centaurs = plains.iter().find(|(r, _)| r.kind == CreatureKind::Centaur);
+    assert!(centaurs.unwrap().0.pack.0 >= 3);
+}
+
+#[test]
+fn natives_missing_from_the_planet_are_left_out() {
+    let forest = land(Biome::BorealForest, 0, 3);
+    let none = shares(forest, Around::default(), Roster(0));
+    assert_eq!(weight_of(&none, CreatureKind::Wolf, Form::Native), 0);
+    // Kept animals' wild forms are never left out.
+    let every = shares(forest, Around::default(), Roster::EVERY);
+    assert!(weight_of(&every, CreatureKind::Wolf, Form::Native) > 0);
+    let wild_forms = |shares: &[(Resident, u64)]| {
+        (shares.iter())
+            .filter(|(resident, _)| resident.form != Form::Native)
+            .count()
+    };
+    assert_eq!(wild_forms(&none), wild_forms(&every));
 }

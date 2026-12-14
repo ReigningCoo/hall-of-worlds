@@ -3,7 +3,7 @@
 use shared::clearance::{Crowding, Other};
 use shared::creature::CreatureKind;
 use shared::dungeon::line_is_clear;
-use shared::mob::{Memory, hive_spawns, site_spawns};
+use shared::mob::{Floor, Lair, Memory, hive_spawns, site_spawns};
 use shared::poi::Poi;
 use shared::protocol::CharacterId;
 use shared::relief::LevelGround;
@@ -22,14 +22,16 @@ impl ServerWorld {
     /// Makes sure a level about to be used has its mobs. Each keeps the id it was
     /// first given, saved with the site.
     /// `ground` is the kind it has, for its shape (`Population::relief`);
-    /// `levels` how many the site has, as its quest boss is on the deepest.
+    /// `floor` which of the site's levels, as its quest boss is on the deepest
+    /// and some kinds live only deep down or in basements.
     pub(crate) fn populate(
         &mut self,
         (id, poi): (SiteId, Poi),
-        (index, levels): (u32, u32),
+        floor: Floor,
         level: &SiteLevel,
         ground: &LevelGround,
     ) {
+        let (index, levels) = (floor.index, floor.levels);
         if self.populations.0.contains_key(&(id, index)) {
             return;
         }
@@ -60,7 +62,7 @@ impl ServerWorld {
                 &self.populations.1,
             ) {
                 hive if hive.is_empty() => {
-                    site_spawns(poi.seed, index, poi.kind, level, &stairs, land)
+                    site_spawns(poi.seed, Lair::of(&poi, floor), level, &stairs, land)
                 }
                 hive => hive,
             },

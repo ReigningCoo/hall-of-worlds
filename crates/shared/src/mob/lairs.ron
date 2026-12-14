@@ -1,0 +1,134 @@
+// Who lives in each kind of site (`shared::mob::lairs`, Bestiary plan PR 1):
+// a row by site group, each kind with its weight (how many in the row's sum).
+// `from_level` keeps a kind to that level and deeper (0 the first);
+// `min_levels` to sites with at least that many levels; `basement` to a
+// building's basement. A planet's roster (`roster.ron`) takes out the kinds
+// that don't live on it, unless none would be left. The row with no `sites`
+// is everywhere else. Kept animals and townsfolk live everywhere.
+[
+    (
+        name: "towns",
+        sites: [Hamlet, Village, Town, City],
+        kinds: [(kind: Beggar, weight: 100)],
+    ),
+    (
+        name: "farms",
+        sites: [Farm],
+        kinds: [
+            (kind: Chicken, weight: 70),
+            (kind: Horse, weight: 15),
+            (kind: Cattle, weight: 15),
+        ],
+    ),
+    (
+        name: "natural caves",
+        sites: [GrassyCave, EarthCave, IceCave, Boulders],
+        kinds: [
+            (kind: Kobold, weight: 40),
+            (kind: Goblin, weight: 20),
+            (kind: Orc, weight: 10),
+            (kind: Chicken, weight: 10),
+            (kind: Wolf, weight: 6),
+            (kind: Giant, weight: 8),
+            (kind: Lizardfolk, weight: 6),
+        ],
+    ),
+    (
+        name: "rock caves",
+        sites: [RockCave],
+        kinds: [
+            (kind: Kobold, weight: 40),
+            (kind: Goblin, weight: 20),
+            (kind: Orc, weight: 10),
+            (kind: Chicken, weight: 10),
+            (kind: Wolf, weight: 6),
+            (kind: Giant, weight: 8),
+            (kind: Lizardfolk, weight: 6),
+            // Deep down only.
+            (kind: Drider, weight: 30, from_level: 2),
+        ],
+    ),
+    (
+        name: "ruins and crypts",
+        sites: [Ruins, Crypt, MossyCrypt, BloodyCrypt, Grave, Mausoleum, Barrel, Barrels],
+        kinds: [
+            (kind: Kobold, weight: 40),
+            (kind: Goblin, weight: 20),
+            (kind: Orc, weight: 10),
+            (kind: Chicken, weight: 10),
+            (kind: Wolf, weight: 6),
+            (kind: Giant, weight: 8),
+            (kind: Lizardfolk, weight: 6),
+            // Only in large ones.
+            (kind: Minotaur, weight: 12, min_levels: 3),
+        ],
+    ),
+    (
+        name: "castles and forts",
+        sites: [Castle, Fort],
+        kinds: [
+            (kind: Kobold, weight: 40),
+            (kind: Goblin, weight: 20),
+            (kind: Orc, weight: 10),
+            (kind: Chicken, weight: 10),
+            (kind: Wolf, weight: 6),
+            (kind: Giant, weight: 8),
+            (kind: Lizardfolk, weight: 6),
+            // In the basement.
+            (kind: Minotaur, weight: 40, basement: true),
+        ],
+    ),
+    (
+        name: "towers",
+        sites: [StoneTower, WoodenTower],
+        kinds: [
+            (kind: Kobold, weight: 40),
+            (kind: Goblin, weight: 20),
+            (kind: Orc, weight: 10),
+            (kind: Chicken, weight: 10),
+            (kind: Wolf, weight: 6),
+            (kind: Giant, weight: 8),
+            (kind: Lizardfolk, weight: 6),
+        ],
+    ),
+    (
+        name: "stone pyramids",
+        sites: [StonePyramid],
+        kinds: [
+            (kind: Kobold, weight: 40),
+            (kind: Goblin, weight: 20),
+            (kind: Orc, weight: 10),
+            (kind: Chicken, weight: 10),
+            (kind: Wolf, weight: 6),
+            (kind: Giant, weight: 8),
+            (kind: Lizardfolk, weight: 6),
+        ],
+    ),
+    (
+        name: "sand pyramids",
+        sites: [SandPyramid],
+        kinds: [
+            (kind: Kobold, weight: 40),
+            (kind: Goblin, weight: 20),
+            (kind: Orc, weight: 10),
+            (kind: Chicken, weight: 10),
+            (kind: Wolf, weight: 6),
+            (kind: Giant, weight: 8),
+            (kind: Lizardfolk, weight: 6),
+            (kind: ScorpionMan, weight: 40),
+        ],
+    ),
+    (
+        name: "elsewhere",
+        sites: [],
+        kinds: [
+            (kind: Kobold, weight: 40),
+            (kind: Goblin, weight: 20),
+            (kind: Orc, weight: 10),
+            (kind: Chicken, weight: 10),
+            (kind: Wolf, weight: 6),
+            (kind: Giant, weight: 8),
+            (kind: Lizardfolk, weight: 6),
+        ],
+    ),
+]

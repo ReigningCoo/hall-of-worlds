@@ -1,5 +1,6 @@
 use super::*;
 use crate::item::{Inventory, Item, Made};
+use crate::poi::PoiKind;
 
 /// A room big enough for some mobs.
 fn room() -> Level {
@@ -15,18 +16,27 @@ fn room() -> Level {
 #[test]
 fn the_same_seed_gives_the_same_mobs() {
     let level = room();
-    let first = spawns(Seed::new(5), 0, PoiKind::Castle, &level, &[]);
+    let first = spawns(Seed::new(5), Lair::plain(PoiKind::Castle, 0), &level, &[]);
     assert!(!first.is_empty());
-    assert_eq!(first, spawns(Seed::new(5), 0, PoiKind::Castle, &level, &[]));
-    assert_ne!(first, spawns(Seed::new(6), 0, PoiKind::Castle, &level, &[]));
-    assert_ne!(first, spawns(Seed::new(5), 1, PoiKind::Castle, &level, &[]));
+    assert_eq!(
+        first,
+        spawns(Seed::new(5), Lair::plain(PoiKind::Castle, 0), &level, &[])
+    );
+    assert_ne!(
+        first,
+        spawns(Seed::new(6), Lair::plain(PoiKind::Castle, 0), &level, &[])
+    );
+    assert_ne!(
+        first,
+        spawns(Seed::new(5), Lair::plain(PoiKind::Castle, 1), &level, &[])
+    );
 }
 
 #[test]
 fn mobs_stand_apart_on_walkable_cells_with_looks_that_suit_them() {
     let level = room();
     for seed in 0..20 {
-        let mobs = spawns(Seed::new(seed), 0, PoiKind::Crypt, &level, &[]);
+        let mobs = spawns(Seed::new(seed), Lair::plain(PoiKind::Crypt, 0), &level, &[]);
         for (index, mob) in mobs.iter().enumerate() {
             assert!(level.is_walkable(mob.position.0, mob.position.1));
             assert!(mob.appearance.suits(mob.kind, mob.gender));
@@ -40,7 +50,12 @@ fn nobody_starts_beside_the_stairs() {
     let level = room();
     let stairs = [(10, 10), (30, 12)];
     for seed in 0..20 {
-        for mob in spawns(Seed::new(seed), 0, PoiKind::Crypt, &level, &stairs) {
+        for mob in spawns(
+            Seed::new(seed),
+            Lair::plain(PoiKind::Crypt, 0),
+            &level,
+            &stairs,
+        ) {
             for s in stairs {
                 let gap = (s.0 - mob.position.0)
                     .abs()
@@ -111,10 +126,10 @@ fn mobs_can_wear_or_carry_all_they_can_start_with() {
 #[test]
 fn towns_have_beggars_and_farms_have_animals() {
     let level = room();
-    let town = spawns(Seed::new(1), 0, PoiKind::Town, &level, &[]);
+    let town = spawns(Seed::new(1), Lair::plain(PoiKind::Town, 0), &level, &[]);
     assert!(!town.is_empty() && town.len() <= MOST_BEGGARS);
     assert!(town.iter().all(|mob| mob.kind == CreatureKind::Beggar));
-    let farm = spawns(Seed::new(1), 0, PoiKind::Farm, &level, &[]);
+    let farm = spawns(Seed::new(1), Lair::plain(PoiKind::Farm, 0), &level, &[]);
     assert!(!farm.is_empty());
     assert!(farm.iter().all(|mob| !mob.kind.def().playable));
 }
@@ -158,14 +173,6 @@ fn a_look_reads_back_from_a_message() {
 }
 
 #[test]
-fn every_place_shares_out_exactly_100() {
-    for site in PoiKind::ALL {
-        let total: u64 = who_lives_in(site).iter().map(|&(_, share)| share).sum();
-        assert_eq!(total, 100, "{site:?}");
-    }
-}
-
-#[test]
 fn keener_noses_and_stronger_trails_last_longer() {
     use crate::creature::Acuity;
     // A poor nose: 30 seconds on the weakest trail, a minute on the strongest.
@@ -190,7 +197,7 @@ fn mobs_genders_spread_roughly_45_45_10() {
     let level = room();
     let mut counts = [0usize; 3];
     for seed in 0..200 {
-        for mob in spawns(Seed::new(seed), 0, PoiKind::Crypt, &level, &[]) {
+        for mob in spawns(Seed::new(seed), Lair::plain(PoiKind::Crypt, 0), &level, &[]) {
             counts[mob.gender as usize] += 1;
         }
     }
@@ -207,7 +214,7 @@ fn peoples_have_an_alignment_and_animals_none() {
     let level = room();
     let (mut people, mut animals) = (0, 0);
     for seed in 0..100 {
-        for mob in spawns(Seed::new(seed), 0, PoiKind::Crypt, &level, &[]) {
+        for mob in spawns(Seed::new(seed), Lair::plain(PoiKind::Crypt, 0), &level, &[]) {
             let leans = mob.kind.alignment_leaning();
             assert_eq!(mob.alignment.is_some(), leans.is_some(), "{:?}", mob.kind);
             if leans.is_some() {
@@ -224,8 +231,8 @@ fn peoples_have_an_alignment_and_animals_none() {
 fn each_race_on_a_site_is_one_band_on_every_level() {
     let level = room();
     let seed = Seed::new(3);
-    let mut mobs = spawns(seed, 0, PoiKind::Crypt, &level, &[]);
-    mobs.extend(spawns(seed, 1, PoiKind::Crypt, &level, &[]));
+    let mut mobs = spawns(seed, Lair::plain(PoiKind::Crypt, 0), &level, &[]);
+    mobs.extend(spawns(seed, Lair::plain(PoiKind::Crypt, 1), &level, &[]));
     for one in &mobs {
         assert_eq!(one.hive, None);
         for other in &mobs {

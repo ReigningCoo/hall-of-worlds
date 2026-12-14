@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::creature::CreatureKind;
-use crate::mob::who_lives_in;
+use crate::mob::{Roster, who_lives_in};
 use crate::poi::{Poi, PoiKind};
 use crate::story::PlaceKind;
 
@@ -93,13 +93,13 @@ fn has_boss(place: PlaceKind) -> bool {
 /// The kind a poi's counted kills are of: one of who lives there (less the
 /// harmless), by the poi's own seed, likelier the more of them there are.
 pub(super) fn slain_kind(poi: &Poi) -> Option<CreatureKind> {
-    let kinds = slain_with_weights(poi.kind);
+    let kinds = slain_with_weights(poi.kind, poi.roster);
     (!kinds.is_empty()).then(|| poi.seed.derive("quest kills").rng().pick_weighted(&kinds))
 }
 
 /// As `slain_kinds`, with how many of each live there in 100.
-pub(super) fn slain_with_weights(kind: PoiKind) -> Vec<(CreatureKind, u64)> {
-    (who_lives_in(kind).iter())
+pub(super) fn slain_with_weights(kind: PoiKind, roster: Roster) -> Vec<(CreatureKind, u64)> {
+    (who_lives_in(kind, roster).iter())
         .filter(|(creature, _)| is_slain(*creature))
         .copied()
         .collect()

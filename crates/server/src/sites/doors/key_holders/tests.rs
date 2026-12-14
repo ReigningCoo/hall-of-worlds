@@ -25,14 +25,16 @@ fn a_hive_levels_keys_go_only_to_its_members_and_other_levels_to_their_mobs() {
             y: 0,
             seed,
             desert: false,
+            roster: shared::mob::Roster::EVERY,
         };
         for index in 0..levels {
             let level = site.level(index);
             let stairs: Vec<_> = level.stairs.iter().map(|s| (s.x, s.y)).collect();
             let behaviours = &world.populations.1;
             let at = (index, levels);
+            let floor = shared::mob::Floor::of(&site, index);
             let hive = hive_spawns(seed, at, poi.kind, &level.level, &stairs, behaviours);
-            let holders = key_holders(&world, &poi, at, &level.level, &stairs);
+            let holders = key_holders(&world, &poi, floor, &level.level, &stairs);
             if hive.is_empty() {
                 assert!(holders.iter().all(|mob| mob.number < HIVE_NUMBERS));
             } else {

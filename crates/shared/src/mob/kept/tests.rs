@@ -13,7 +13,13 @@ fn kept_animals_start_in_their_pens() {
     let mut seen = 0;
     for seed in 0..30 {
         let level = farm(seed);
-        let mobs = site_spawns(Seed::new(seed), 0, PoiKind::Farm, &level, &[], land);
+        let mobs = site_spawns(
+            Seed::new(seed),
+            Lair::plain(PoiKind::Farm, 0),
+            &level,
+            &[],
+            land,
+        );
         let pens = level.fields.iter().any(|f| f.livestock);
         if !pens {
             continue;
@@ -43,7 +49,13 @@ fn kept_animals_start_in_their_pens() {
 fn towns_keep_their_beggars() {
     let land = Habitat::typical(Biome::Woodland);
     let level = Site::new(PoiKind::Village, Seed::new(3)).level(0);
-    let mobs = site_spawns(Seed::new(3), 0, PoiKind::Village, &level, &[], land);
+    let mobs = site_spawns(
+        Seed::new(3),
+        Lair::plain(PoiKind::Village, 0),
+        &level,
+        &[],
+        land,
+    );
     assert!(mobs.iter().any(|mob| mob.kind == CreatureKind::Beggar));
     for mob in mobs.iter().filter(|mob| mob.penned) {
         assert!(mob.number >= TOWN_NUMBERS);

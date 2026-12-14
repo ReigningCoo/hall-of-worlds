@@ -3,6 +3,7 @@
 use bevy::prelude::*;
 use shared::dungeon::Level;
 use shared::dungeon::Sight;
+use shared::mob::Floor;
 use shared::poi::Poi;
 use shared::protocol::{LevelInfo, RememberedLevel, SeenStairs, ServerMessage, level_chunk};
 use shared::relief::LevelGround;
@@ -58,8 +59,9 @@ pub(super) fn level_of(
         .iter()
         .map(|&stairs| seen_stairs(site, index, &level.level, stairs))
         .collect();
-    ensure_locks(world, (new.id, &new.poi), (index, site.levels()), &level);
-    super::traps::ensure_traps(world, (new.id, &new.poi), (index, site.levels()), &level);
+    let floor = Floor::of(site, index);
+    ensure_locks(world, (new.id, &new.poi), floor, &level);
+    super::traps::ensure_traps(world, (new.id, &new.poi), floor, &level);
     let door_site = DoorSite {
         id: new.id,
         index,
@@ -199,7 +201,7 @@ pub(super) fn enter_level(
         ground: ground.clone(),
     };
     let view = Sight::new(&level.level);
-    world.populate((new.id, new.poi), (index, site.levels()), &level, &ground);
+    world.populate((new.id, new.poi), Floor::of(site, index), &level, &ground);
     let looked_from = Sight::new(&level.level);
     let loaded = Sight::new(&level.level);
     client.changed_map();

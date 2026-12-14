@@ -83,6 +83,7 @@ impl PoiMap {
                         y,
                         seed,
                         desert,
+                        roster: self.roster,
                     }
                 })
             })

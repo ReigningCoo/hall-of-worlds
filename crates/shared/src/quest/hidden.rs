@@ -40,7 +40,7 @@ pub(super) fn plan_hidden(
         true => (56 + 4 * bigger as i64, 68 + 6 * bigger as i64),
         false => (40 + 4 * bigger as i64, 52 + 6 * bigger as i64),
     };
-    let creatures = rng.pick_weighted(&slain_with_weights(PoiKind::Ruins));
+    let creatures = rng.pick_weighted(&slain_with_weights(PoiKind::Ruins, pois.roster()));
     let count = match large {
         true => rng.range_u64(12 + 3 * bigger, 18 + 4 * bigger),
         false => rng.range_u64(5 + 2 * bigger, 9 + 3 * bigger),
@@ -53,6 +53,7 @@ pub(super) fn plan_hidden(
         y,
         seed: Seed::new(rng.next_u64()),
         desert: false,
+        roster: pois.roster(),
     };
     let dungeon = QuestDungeon {
         way: DungeonWay::Hidden,
