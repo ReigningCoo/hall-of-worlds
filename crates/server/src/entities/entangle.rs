@@ -12,6 +12,7 @@ use shared::spot::Spot;
 
 use super::spells::find;
 
+pub(super) mod own_traps;
 pub(crate) mod trapped;
 use crate::ServerWorld;
 use crate::storage::SiteId;

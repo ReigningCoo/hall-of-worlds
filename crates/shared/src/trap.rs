@@ -18,6 +18,7 @@ mod arrows;
 mod ask;
 mod burst;
 mod carried;
+mod denizen;
 mod device;
 mod device_traits;
 mod firing;
@@ -47,6 +48,7 @@ pub use arrows::{ARROW_SPREAD, ARROW_TRAP_MJ, ARROW_VOLLEY, arrow_from, arrow_sh
 pub use ask::{ByHand, TrapAsk};
 pub use burst::{Burst, CLOUD_SECONDS, DUST_SECONDS, SPREAD_MS, TrapBurst, area_cells, in_area};
 pub use carried::CarriedTrap;
+pub use denizen::DenizenWay;
 pub use device::{Device, Fuel, Reset};
 pub use firing::{Firing, firing};
 pub use form::TrapForm;
@@ -85,6 +87,8 @@ pub use trigger::{Trigger, TriggerItem};
 pub use went_off::REARM_MS;
 pub use work::{Work, WorkRefused};
 
+#[cfg(test)]
+mod denizen_tests;
 #[cfg(test)]
 mod effects_tests;
 #[cfg(test)]

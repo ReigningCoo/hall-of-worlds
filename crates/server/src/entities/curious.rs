@@ -4,7 +4,8 @@
 //! while, then goes home. A timid one steps away from it instead (`Shying`).
 //! A hurt mob of a race with an alarm call gives it (`call_out`); its band
 //! who hear it come over, timid ones keeping away, whatever they were doing
-//! unless they are busy fighting, following or fleeing.
+//! unless they are busy fighting, following or fleeing. A trap's alarm is
+//! answered the same way by its level's denizens (traps plan PR 9).
 
 use shared::behaviour::{Behaviours, Relation};
 use shared::dungeon::{Level, line_is_clear};
@@ -35,7 +36,7 @@ pub(super) fn sees_cell(mob: &Mob, level: &Level, at: (i64, i64)) -> bool {
 }
 
 /// The nearest call heard among `made` (by index, as `heard` says) from one
-/// of `mob`'s own band, if any.
+/// of `mob`'s own band, or alarm if it is a denizen, if any.
 pub(super) fn kin_call<'a>(
     mob: &Mob,
     made: &'a [Made],
@@ -44,10 +45,13 @@ pub(super) fn kin_call<'a>(
 ) -> Option<&'a Made> {
     let me = mob.member();
     (heard.iter().map(|&index| &made[index]))
-        .filter(|made| made.noise.source == Source::Call)
-        .filter(|made| {
-            let caller = others.iter().find(|other| Some(other.id) == made.by);
-            caller.is_some_and(|other| behaviours.relation(me, other.member) == Relation::Kin)
+        .filter(|made| match made.noise.source {
+            Source::Call => {
+                let caller = others.iter().find(|other| Some(other.id) == made.by);
+                caller.is_some_and(|other| behaviours.relation(me, other.member) == Relation::Kin)
+            }
+            Source::Trap => mob.is_denizen(),
+            _ => false,
         })
         .min_by_key(|made| mob.spot.distance_squared(made.noise.at))
 }

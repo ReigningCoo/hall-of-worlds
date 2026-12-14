@@ -1,5 +1,6 @@
 //! Curiosity and alarm calls (`curious`): going to look at a noise it can't
-//! see, timid ones shying away, calls given when hurt and answered by the band.
+//! see, timid ones shying away, calls given when hurt and answered by the band,
+//! traps' alarms answered by denizens.
 
 use shared::behaviour::{Band, Behaviours};
 use shared::creature::CreatureKind;
@@ -213,4 +214,30 @@ fn a_hurt_mob_of_a_social_race_calls_out() {
         (population.noises.iter()).any(|made| made.noise == call && made.by == Some(kobold.id))
     );
     assert_eq!(call.source, Source::Call);
+}
+
+#[test]
+fn denizens_answer_a_traps_alarm_by_coming_over() {
+    let mut test = beside_a_mob(CreatureKind::Kobold, 3);
+    let (x, y) = player(&test);
+    let population = test.world.populations.0.values_mut().next().unwrap();
+    let alarm = vec![Made {
+        noise: shared::trap::alarm_noise(Spot::middle_of((x + 1, y))),
+        by: None,
+        sneaker: None,
+    }];
+    let others = others_of(&population.mobs);
+    let level = population.level.clone();
+    let mob = &mut population.mobs[0];
+    mob.doing = Doing::GoingHome { since: 0 };
+    let mut overheard = Overheard::of(&alarm);
+    let behaviours = Behaviours::built_in_ref();
+    mob.listen(&level, &alarm, (&others, behaviours), 1, &mut overheard);
+    let at = (x + 1, y);
+    let looking = Doing::Investigating {
+        at,
+        since: 1,
+        looking: None,
+    };
+    assert_eq!(mob.doing, looking);
 }

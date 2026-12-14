@@ -6,6 +6,7 @@ use super::archer::MobShot;
 use super::brain::{Brains, wellbeing_of};
 use super::choice::{CastTurn, kept_of, others_of, start_casts, with_fire};
 use super::doors::{Opened, close_behind, open_doors, way_level};
+use super::entangle::own_traps::keeping_off;
 use super::fight::{MobBlow, mob_turn};
 use super::foes::with_mobs;
 use super::mob_blows::{sort_blows, strike_mob};
@@ -48,6 +49,8 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     let mut on_mobs = Vec::new();
     let mut opened: Vec<Opened> = Vec::new();
     let mut unheard = Vec::new();
+    // What each site level's denizens know of its traps (traps plan PR 9).
+    let own_traps = crate::sites::traps::denizen_traps(world);
     for (&place, population) in &mut world.populations.0 {
         let here = || {
             everyone
@@ -153,6 +156,9 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
                 true => with_fire(&taken, mob.position, fires_here),
                 false => None,
             };
+            // Denizens keep off their own traps.
+            let traps = own_traps.get(&place);
+            let feared = keeping_off(mob, traps, (&taken, feared), &mut maps);
             let taken_now = feared.as_ref().unwrap_or(&taken);
             let ground = (&*level, relief.as_ref());
             let fighting = match mob.peaceful() {
@@ -253,7 +259,12 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         cross(&mut world.populations, crossing, tick, &everyone);
     }
     for door in opened {
+        // A stranger opening a trapped door sets it off (traps plan PR 9).
+        let stranger = door.stranger.map(|mob| (door.place, door.at, mob));
         crate::sites::mob_opened(world, door);
+        if let Some(opened) = stranger {
+            crate::sites::traps::opened_by_mob(world, clients, opened);
+        }
     }
     crate::connections::loose_mob_shots(world, shots);
     start_casts(world, casts);

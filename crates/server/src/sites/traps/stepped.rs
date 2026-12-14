@@ -1,11 +1,13 @@
 //! Traps set off by stepping (traps plan PR 4): a player's move into a
 //! trap's cell, as soon as it is taken, and mobs' moves seen each tick
 //! (`run.rs`). Those who know a snare or alarm is there pass it (a player's
-//! knowledge: `known.rs`); until the traps plan's PR 9 a level's own
-//! creatures pass all of its own traps.
+//! knowledge: `known.rs`); a level's own creatures pass its snares and
+//! alarms, work the safeties they can (`denizens.rs`), and keep off the rest,
+//! set off only if driven in.
 
 use shared::trap::{Cause, Mount, Passer, Setter};
 
+use super::denizens::work_as_denizen;
 use super::{TrapNow, TrapPlace, Victim, is_ready, set_off, traps_on};
 use crate::ServerWorld;
 use crate::connections::Client;
@@ -53,13 +55,14 @@ pub(super) fn mob_stepped(
     };
     let cell = (x, y);
     for trap in stepped_on(world, place, cell) {
-        if mob.denizen && trap.setter == Setter::Site {
+        let own = mob.denizen && trap.setter == Setter::Site;
+        if own && work_as_denizen(world, (place, mob.id), &trap, now) {
             continue;
         }
         let passer = Passer {
             grams: mob.grams,
             levitating: mob.levitating,
-            knows: false,
+            knows: own,
             player: false,
         };
         if trap.sets_off(Cause::Enters(passer), is_ready(world, &trap, now)) {

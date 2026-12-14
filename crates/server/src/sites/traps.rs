@@ -24,6 +24,7 @@ use crate::storage::SiteId;
 
 mod burst;
 mod catches;
+mod denizens;
 mod disarm;
 mod fire;
 mod go_off;
@@ -43,6 +44,7 @@ mod set;
 mod shots;
 mod stepped;
 
+pub(crate) use denizens::{DenizenTraps, denizen_traps};
 pub(crate) use disarm::land_disarm;
 pub(crate) use fire::kindle;
 pub(crate) use go_off::{set_off, spring};
@@ -52,7 +54,7 @@ pub(crate) use in_play::{Burning, Due, Hold, Kindled, TrapsInPlay, Victim};
 pub(crate) use kept::{TrapPlace, trap_mut, traps_on};
 pub(crate) use known_tell::{TrapsTold, keep_known_traps};
 pub(crate) use now::{TrapNow, is_ready};
-pub(crate) use opened::opened;
+pub(crate) use opened::{opened, opened_by_mob};
 pub(crate) use own::{expire_traps, remove_trap};
 pub(crate) use run::run_traps;
 pub(crate) use safety::{answer_trap, heat};
@@ -120,6 +122,8 @@ pub(in crate::sites) fn ensure_traps(
     saved.traps = Some(placed.traps);
 }
 
+#[cfg(test)]
+mod denizen_tests;
 #[cfg(test)]
 mod effects_tests;
 #[cfg(test)]

@@ -105,6 +105,7 @@ impl Population {
             poi,
             at,
             swing,
+            stranger: None,
         })
     }
 }
