@@ -1,6 +1,6 @@
 # shared: trap
 
-Traps' data (traps plan PR 1, `docs/context/traps.md`): every device with its built-in trigger, the separate trigger items, both as items, links making traps into sequences, safeties, and a set trap's state. Its rules (PR 2): setting off, sequences firing, safeties worked, each device's effects, and the sums for setting, detecting and disarming. Not where traps are placed (generators, PR 3) nor the server's keeping of them (PRs 4 to 6).
+Traps' data (traps plan PR 1, `docs/context/traps.md`): every device with its built-in trigger, the separate trigger items, both as items, links making traps into sequences, safeties, and a set trap's state. Its rules (PR 2): setting off, sequences firing, safeties worked, each device's effects, and the sums for setting, detecting and disarming. Where the generators place them (PR 3): by poi and denizens, on the ground, walls, doors and chests, sequences and safeties, from the seed. Not the server's keeping of them (its `sites/traps.rs` stores what is placed; PRs 4 to 6 play them).
 
 ## Files
 
@@ -24,6 +24,13 @@ Traps' data (traps plan PR 1, `docs/context/traps.md`): every device with its bu
   - `trap/hold.rs`: `HOLD_STEP_MS` (a hold laid on a second at a time), `free_per_mille(device, quality, strength, agility, climbing)` (`FREE_PER_MILLE` 150 by Strength + Agility, jaws `JAWS_PER_MILLE` half, a pit up to twice by Climbing, ÷ quality, within `FREE_BOUNDS` 20 to 800), `gets_free`.
   - `trap/sums.rs`: skill paths (`SETTING`, `DISARMING`, `DODGING`, `OBSERVATION`, `TRAPPING`), `skill_quality`, `set_quality` (the lesser of the item's and Setting's), `SetTrap::difficulty` (quality factor, + `POISONED_HARDER` 250 poisoned), `Look` (Passing, Searching, Detecting), `find_per_mille` (Search's door chances, Detect Traps twice searching's, ÷ difficulty, capped), `finds_trap` (Search's `finds_door` roll), `Disarmed` (Done, Failed, SetOff), `disarm_per_mille` (`DISARM_BASE` 300 + `DISARM_PER_PERCENT` 6 a percent, by Agility and Intellect, ÷ difficulty, within `DISARM_BOUNDS`), `disarm(per_mille, roll)` (the worse half of failures sets it off), `work_ms` (3 s + ½ ms a gram, at most 15 s).
   - `trap/given_back.rs`: `Back` (Piece, Arrows), `SetTrap::given_back` (the piece if an item, arrows left).
+- Placing (PR 3), in `trap/placing.rs` and `trap/placing/`: `place_traps(seed, (TrapSite, index), &TrapGround, &[Denizen], new_id) -> Placed { traps, keys }` (the same for the same seed but for ids; triggers just before the trap they begin; `keys` each a lock safety's id and the mob number to carry its key), `TrapGround { level, starts, reach, has_below }`, `Denizen { number, kind, at }`.
+  - `placing/budget.rs`: `TrapSite` (`Poi(kind)`, `QuestDungeon`), `base_traps` (`None` for towns, farms, herbalists' huts and oases; 2 for caves, ruins, castles, forts, towers, crypts, pyramids and quest dungeons; 1 elsewhere), `trap_count` (base + a kobold each + a third of goblins, orcs and lizardfolk, at most one a `CELLS_PER_TRAP` 30 walkable cells and `MOST_TRAPS` 10), kobolds present (`makers_present`).
+  - `placing/spots.rs`: ground cells (walkable, reachable, not a doorway, water, furniture or a mob's place, `FROM_STARTS` 3 from stairs and the way in), corridors three times as likely, two cells apart; `wall_beside` (an arrow trap's wall), `wall_near` (a safety's wall within `SAFETY_REACH` 3, stood beside off the trap's cell; never a secret door).
+  - `placing/devices.rs`: the ground device by natural or built floors (arrow traps by a wall, trapdoors only with a level below, pits only in natural ground or with none below), quality (kobolds' better), poison on coatable devices (`POISON_PERCENT` 10, `KOBOLD_POISON_PERCENT` 35: Health drained, sometimes Strength or Agility; counted harder by `difficulty`), arrows 6 to 12.
+  - `placing/openings.rs`: shut doors (not gates, not secret, `DOOR_PERCENT` 6, kobolds 15) and chests (not wardrobes, `CHEST_PERCENT` 15, kobolds 35) trapped with a needle, alarm, gas or arrow trap.
+  - `placing/sequences.rs`: a quarter of ground and wall traps linked to one or two near ones nothing links to yet (`Links::may_add`), and `TRIGGER_PERCENT` 15 of ground traps begun by a tripwire or pressure plate within 3 cells.
+  - `placing/safeties.rs`: `SAFETY_PERCENT` 35 of the complicated devices (not snares, caltrops, spikes, alarms) get a lever, hole or heat catch on a wall near, a lock whose key a reachable mob carries, or the sky (a band of 4 to 8 hours); the sky where no wall is near.
 - `trap/set.rs`: `SetTrap` (id, piece, `TrapAt`, quality, poison `coating::Coating`, hidden, spent, arrows, `Setter`, links, safety, safe) with `new`, `catches_players` (only the site's), `is_ready`; `TrapAt` (a cell, a wall trap's cell and wall, a door or chest) with `cell`, `mount`; `Setter` (Site, Character).
 
 ## Public API
@@ -32,14 +39,17 @@ Everything re-exported from `trap.rs` above. Through `item_form`: `ItemForm::Tra
 
 ## Depends on
 
+- Placing: `poi` (`PoiKind`), `creature` (`CreatureKind`), `dungeon` (`Level`), `door` (`gate_partner`), `furniture` (chests), `potion` and `herb` (generated poison doses).
 - `item` (kinds, `Quality`, `Shape`), `item_form` (requests, choices, refusals), `id`, `rng`, `coating` (`Coating`, `wound`), `celestial` (sky safeties), `combat` (`DamageType`, `Bleed`, `quality_factor`), `ranged` (`Tangle`, `ms_ticks`), `bonus` (effects), `noise` (`Source::Trap`), `search` (chances and roll), `spot`, `vitals`.
 
 ## Used by
 
+- The server's `sites/traps.rs` (`place_traps`).
 - `item` and `item_form` (the table of kinds, forms, Give Item); the client's `craft_panel` (`option_value.rs`: Give Item's Trap dropdown).
 
 ## Notes
 
+- Every share and count in the placing is Claude's first guess, for the owner to check in play.
 - Weights, cells, least weights, link limits and safeties' times are Claude's first guesses (plan), for the owner to check in play; so are every number in the rules but the owner's base 50% bleeding.
 - Effects take `now` in action ticks (as every effect); safeties and sequences go by the server's clock in milliseconds.
 - Spikes' and caltrops' slowing shows as an entangling's Slowed (`Source::Entangled(Tangle::Slowed)`), a deadfall's knockdown as Tripped.

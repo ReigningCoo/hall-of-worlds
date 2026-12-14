@@ -4,7 +4,8 @@ use shared::protocol::{LEVEL_CHUNK_SIZE, level_chunk};
 use shared::site::SiteLevel;
 use shared::wilderness::Cutout;
 
-use super::{Mirror, NewVisit, Visit, add_masks, all_cells, beside, memory, send_cells};
+use super::sight::memory;
+use super::{Mirror, NewVisit, Visit, add_masks, all_cells, beside, send_cells};
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::storage::{CellMasks, SiteId};

@@ -112,6 +112,9 @@ pub struct LevelSave {
     /// which happens once (`sites/doors/locks.rs`).
     #[serde(default)]
     pub locks_placed: bool,
+    /// Its traps, placed once after its locks (`sites/traps.rs`); `None` until then.
+    #[serde(default)]
+    pub traps: Option<Vec<shared::trap::SetTrap>>,
     /// Whether its cellar casks have been put on the ground, which happens
     /// once, on the wilderness's ground for a first level (`sites/cellar.rs`).
     #[serde(default)]

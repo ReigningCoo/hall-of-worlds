@@ -44,6 +44,7 @@ mod sight;
 mod spell_fires;
 mod spell_marks;
 mod trade;
+mod traps;
 mod trees;
 mod up_down;
 mod wild;
@@ -90,7 +91,6 @@ pub(crate) use plants::{
     site_plants,
 };
 pub(crate) use quest_place::{QuestPlace, beside_giver, town_buildings};
-use sight::memory;
 pub(crate) use sight::update_sight;
 pub(super) use sight::{forget_level, reveal_level, truesight_changed};
 pub(crate) use spell_fires::{douse, light_by_spell};

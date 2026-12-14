@@ -212,6 +212,13 @@ fn saves_are_read_back() {
                 .collect(),
                 changes: BTreeMap::from([((1, 2), Cell::Floor)]),
                 locks_placed: true,
+                traps: Some(vec![shared::trap::SetTrap::new(
+                    Id::for_test(41),
+                    shared::trap::TrapPiece::Device(shared::trap::Device::Snare),
+                    shared::trap::TrapAt::Cell { x: 1, y: 2 },
+                    shared::item::Quality::Common,
+                    shared::trap::Setter::Site,
+                )]),
                 cellar_stocked: true,
                 furnishings_stocked: true,
                 benches: BTreeMap::from([((3, 4), {
