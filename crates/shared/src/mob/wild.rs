@@ -30,6 +30,9 @@ mod plains_tests;
 #[cfg(test)]
 #[path = "wild_tests.rs"]
 mod tests;
+#[cfg(test)]
+#[path = "wild_vermin_tests.rs"]
+mod vermin_tests;
 
 /// Marks these hashes as being for wild mobs.
 pub(super) const PURPOSE: i64 = 0x0077_696c;

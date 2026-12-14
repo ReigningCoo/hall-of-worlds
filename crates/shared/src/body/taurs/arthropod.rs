@@ -22,7 +22,9 @@ pub struct Arthropod {
     pub reach: i32,
     /// The legs' thickness at the body, as a radius.
     pub leg: i32,
-    /// How many pairs of legs: four (a spider, a scorpion) or three (an insect).
+    /// How many pairs of legs: four (a spider, a scorpion), three (an insect), or
+    /// more spread evenly along a long body (a centipede's seven), at most half
+    /// of `MAX_LIMBS`.
     pub pairs: u8,
     /// Its own head's length and half width (0 for none: a taur's is the person's).
     pub head: (i32, i32),
@@ -62,17 +64,31 @@ fn leg(arthropod: &Arthropod, side: Side, along: i32, forward: i32) -> Limb {
 }
 
 impl Arthropod {
+    /// Where each pair of legs joins (hundredths of the front body from where the
+    /// abdomen joins) and how far it reaches forwards (back if negative).
+    fn spread(&self) -> Vec<(i32, i32)> {
+        match self.pairs {
+            3 => vec![(20, -500), (50, 0), (80, 500)],
+            4 => vec![(15, -600), (35, -200), (55, 200), (75, 600)],
+            _ => {
+                // Evenly from the tail to the head, each a little more forwards:
+                // a centipede's, never more than fit.
+                let pairs = i32::from(self.pairs).clamp(1, (MAX_LIMBS / 2) as i32);
+                let last = (pairs - 1).max(1);
+                (0..pairs)
+                    .map(|n| (6 + n * 88 / last, -300 + n * 600 / last))
+                    .collect()
+            }
+        }
+    }
+
     /// Its layout: a level front body over its legs, the front pair reaching forwards
     /// and the back pair back. A taur's has no neck or head of its own to speak of.
     pub fn layout(&self, parts: Parts) -> Layout {
         let (across, deep) = self.barrel;
         let mut limbs = [None; MAX_LIMBS];
-        let pairs: &[(i32, i32)] = match self.pairs {
-            3 => &[(20, -500), (50, 0), (80, 500)],
-            _ => &[(15, -600), (35, -200), (55, 200), (75, 600)],
-        };
         let mut slot = 0;
-        for &(hundredths, forward) in pairs {
+        for (hundredths, forward) in self.spread() {
             for side in Side::BOTH {
                 limbs[slot] = Some(leg(self, side, share(self.front, hundredths), forward));
                 slot += 1;

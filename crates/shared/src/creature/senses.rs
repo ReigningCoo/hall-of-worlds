@@ -74,6 +74,9 @@ impl CreatureKind {
             // on its head.
             GiantSpider => 300,
             GiantScorpion => 240,
+            // A beetle's eyes either side of its head; a centipede's few, weak.
+            GiantBeetle => 260,
+            GiantCentipede => 200,
             // Eyes on the sides of the head; a crocodile's set high and forwards.
             Crocodile => 260,
             GiantLizard | Tortoise => 300,
@@ -143,6 +146,9 @@ impl CreatureKind {
             // better than they see.
             GiantSpider => senses(Normal, DarkSight::Dark, Keen, Normal),
             GiantScorpion => senses(Poor, DarkSight::Dark, Keen, Normal),
+            // Both feel their way by antennae and legs; a centipede barely sees.
+            GiantBeetle => senses(Poor, DarkSight::Dark, Normal, Keen),
+            GiantCentipede => senses(Poor, DarkSight::Dark, Keen, Keen),
         }
     }
 }

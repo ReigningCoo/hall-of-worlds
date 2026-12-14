@@ -1,7 +1,8 @@
 //! Natural venom (Bestiary plan PR 10): a red giant ant's sting poisons a
 //! player or a mob it harms, as a coating's wound would; its bite never does.
 //! A giant spider's bite and a giant scorpion's sting do too, the scorpion's
-//! pincers never (PR 11).
+//! pincers never (PR 11); a giant centipede's bite too, a beetle's never
+//! (PR 12).
 
 use shared::bonus::Source;
 use shared::coating::Wound;
@@ -124,4 +125,10 @@ fn a_giant_spiders_bite_poisons_a_player() {
 fn a_giant_scorpions_sting_poisons_but_its_pincers_never_do() {
     assert!(struck_by(CreatureKind::GiantScorpion, Natural::Sting));
     assert!(!struck_by(CreatureKind::GiantScorpion, Natural::Claws));
+}
+
+#[test]
+fn a_giant_centipedes_bite_poisons_but_a_beetles_jaws_never_do() {
+    assert!(struck_by(CreatureKind::GiantCentipede, Natural::Bite));
+    assert!(!struck_by(CreatureKind::GiantBeetle, Natural::Bite));
 }

@@ -3,7 +3,7 @@
 //! weighs points by `weights.rs`).
 
 use bevy::prelude::*;
-use shared::body::{Layout, MAX_BONES};
+use shared::body::{Layout, MAX_BONES, MAX_LIMBS};
 
 use super::rig::rig_of;
 use crate::common::rig::JointRole;
@@ -13,14 +13,19 @@ use crate::common::rig::JointRole;
 /// body. A tail's bones (`tail`) are only the rig's: points are never tagged with them.
 pub struct BodyPart;
 
+// The tail's bones fit below a taur's upper body.
+const _: () = assert!(BodyPart::TAIL + 4 <= BodyPart::UPPER);
+
 impl BodyPart {
     pub const TRUNK: u32 = 0;
     pub const NECK: u32 = 1;
     pub const HEAD: u32 = 2;
     /// A tail's first bone, after every limb's.
-    pub const TAIL: u32 = 60;
-    /// Added for a taur's upper body.
-    pub const UPPER: u32 = 64;
+    pub const TAIL: u32 = (3 + MAX_LIMBS * MAX_BONES) as u32;
+    /// Added for a taur's upper body: past the lower body's tail, and low
+    /// enough that a person's parts above it stay within the 128 a hit's flash
+    /// marks (`common::FlashArea`).
+    pub const UPPER: u32 = 96;
 
     /// Bone `bone` (from where it hangs) of the limb in slot `slot` of its layout.
     pub fn limb(slot: usize, bone: usize) -> u32 {

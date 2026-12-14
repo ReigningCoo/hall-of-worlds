@@ -30,6 +30,7 @@ mod plains_coats;
 mod predator_coats;
 mod reptile_coats;
 mod shapeshift;
+mod vermin_coats;
 mod wild_coats;
 
 pub use crate::ability::Ability;

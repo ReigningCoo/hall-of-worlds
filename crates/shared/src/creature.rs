@@ -27,6 +27,7 @@ mod senses;
 mod size;
 mod taurs;
 mod venom;
+mod vermin;
 mod woodland;
 
 pub use crate::behaviour::Temper;
@@ -40,7 +41,7 @@ pub use size::Size;
 
 impl CreatureKind {
     /// Every kind, alphabetically.
-    pub const ALL: [Self; 61] = [
+    pub const ALL: [Self; 63] = [
         Self::Alpaca,
         Self::Antelope,
         Self::BactrianCamel,
@@ -65,6 +66,8 @@ impl CreatureKind {
         Self::Fox,
         Self::Giant,
         Self::GiantAnt,
+        Self::GiantBeetle,
+        Self::GiantCentipede,
         Self::GiantLizard,
         Self::GiantScorpion,
         Self::GiantSpider,

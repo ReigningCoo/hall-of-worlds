@@ -36,6 +36,9 @@ pub enum Horns {
     /// Long, out to the sides and sweeping back in a crescent, the tips rising a
     /// little: a water buffalo's.
     Sweep,
+    /// One horn, from the front of the head curving up and forwards: a
+    /// rhinoceros beetle's.
+    Beetle,
 }
 
 /// The shape of the ears, however long they are (`Parts::ears`).
@@ -116,6 +119,9 @@ pub enum Coat {
     /// A domed shell over the trunk, flat underneath, rising this far over the
     /// back: a tortoise's.
     Shell,
+    /// Two hard wing cases over the abdomen, meeting down the middle of the
+    /// back, rising this far over it: a beetle's.
+    WingCases,
 }
 
 /// Everything a body has beyond a person's. Lengths are how far each reaches out from

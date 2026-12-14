@@ -106,6 +106,9 @@ impl CreatureKind {
             // A spider's fangs; a scorpion grips with its pincers, then stings.
             GiantSpider => &[N::Bite],
             GiantScorpion => &[N::Claws, N::Sting],
+            // A beetle's jaws and its head shoving; a centipede's venom claws.
+            GiantBeetle => &[N::Bite, N::Butt],
+            GiantCentipede => &[N::Bite],
             Cattle | Coo | WaterBuffalo | Yak => &[N::Horns],
             Bison => &[N::Horns, N::Hooves],
             Antelope => &[N::Horns, N::Hooves],
@@ -167,7 +170,9 @@ impl CreatureKind {
                 cover: 1000,
                 over: Over::Only(SPIDER),
             }),
-            GiantAnt | GiantScorpion | GiantSpider => NaturalArmour::all(Chitin),
+            GiantAnt | GiantBeetle | GiantCentipede | GiantScorpion | GiantSpider => {
+                NaturalArmour::all(Chitin)
+            }
             Crocodile | GiantLizard => NaturalArmour::all(Scales),
             Tortoise => NaturalArmour::all(Shell),
             ScorpionMan => Some(NaturalArmour {

@@ -14,6 +14,7 @@ use super::plains::{ANTELOPE, BISON, ELK, HYENA, JACKAL, WILD_DOG};
 use super::predators::{BEAR, LEOPARD, LION, LYNX, TIGER};
 use super::reptiles::{CROCODILE, GIANT_LIZARD, TORTOISE};
 use super::taurs::{DRIDER, SCORPION_MAN};
+use super::vermin::{GIANT_BEETLE, GIANT_CENTIPEDE};
 use super::woodland::{BOAR, DEER, FOX, HARE};
 use super::{BodyPart, CreatureDef, CreatureKind, Layer, Location, Size};
 use crate::sheet::{Ability, Trait};
@@ -167,6 +168,8 @@ impl CreatureKind {
             Self::GiantAnt => GIANT_ANT,
             Self::GiantSpider => GIANT_SPIDER,
             Self::GiantScorpion => GIANT_SCORPION,
+            Self::GiantBeetle => GIANT_BEETLE,
+            Self::GiantCentipede => GIANT_CENTIPEDE,
             Self::Dwarf => DWARF,
             Self::Elf => ELF,
             Self::Goblin => GOBLIN,
