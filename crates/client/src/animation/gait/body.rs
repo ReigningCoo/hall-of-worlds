@@ -17,6 +17,8 @@ pub(in crate::animation) struct Chain {
     pub nth: usize,
     /// On a taur's upper body.
     pub upper: bool,
+    /// A beast's leg sprawling out to the side (`Rig::sprawl`).
+    pub sprawl: bool,
     /// How far the limb reaches: a hanging leg's height from hip to foot, a
     /// spreading leg's reach out along the ground, in millimetres.
     pub reach: f32,
@@ -26,10 +28,10 @@ pub(in crate::animation) struct Chain {
 }
 
 impl Chain {
-    /// A leg that sprawls out to the side (a spider's or an insect's), rather than
-    /// hanging under the body.
+    /// A leg that sprawls out to the side (a spider's or an insect's, a reptile's),
+    /// rather than hanging under the body.
     pub fn spreads(&self) -> bool {
-        self.role == Role::JointedLeg
+        self.role == Role::JointedLeg || self.sprawl
     }
 
     /// Left 0, right 1.
@@ -57,12 +59,15 @@ pub(in crate::animation) struct Body {
     pub reach: f32,
     /// Four legs on flat soles: an amble (`Rig::amble`).
     pub amble: bool,
+    /// Legs out to the sides: diagonal pairs, swinging from side to side (`Rig::sprawl`).
+    pub sprawl: bool,
 }
 
 impl Body {
     pub fn of(rig: &Rig) -> Body {
         let mut body = Body {
             amble: rig.amble,
+            sprawl: rig.sprawl,
             ..Body::default()
         };
         for (at, joint) in rig.joints.iter().enumerate() {
@@ -92,6 +97,7 @@ impl Body {
                             side,
                             nth: joint.nth,
                             upper: joint.upper,
+                            sprawl: rig.sprawl && matches!(role, Role::Foreleg | Role::Hindleg),
                             reach: 0.0,
                             out: Vec3::NEG_Y,
                         }),

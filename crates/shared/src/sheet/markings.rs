@@ -292,6 +292,9 @@ pub(super) fn markings_choices(kind: CreatureKind) -> &'static [Choice] {
         | CreatureKind::Hyena
         | CreatureKind::Jackal
         | CreatureKind::WildDog => super::plains_coats::plains_markings(kind),
+        CreatureKind::Crocodile | CreatureKind::GiantLizard | CreatureKind::Tortoise => {
+            super::reptile_coats::reptile_markings(kind)
+        }
         _ => super::bird_looks::bird_markings(kind),
     }
 }

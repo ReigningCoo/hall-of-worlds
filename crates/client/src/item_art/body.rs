@@ -30,11 +30,13 @@ mod marks;
 mod morph;
 mod mouth;
 mod shapes;
+mod shell;
 mod sickle;
+mod tail;
 mod trunk;
 
 pub(super) use coat_hair::coat_hair;
-pub(super) use features::{tail_path, wings};
+pub(super) use features::wings;
 use fit::fitted;
 pub(super) use fit::turn_of;
 pub(super) use flesh::flesh;
@@ -46,6 +48,7 @@ pub(super) use marks::split as split_marks;
 pub(super) use morph::placed as morph_placed;
 pub(super) use morph::{morph_parts, pieces as bare_pieces};
 pub(super) use shapes::{blob, limb, loft};
+pub(super) use tail::tail_path;
 #[cfg(test)]
 pub(super) use trunk::Girth;
 pub(super) use trunk::{neck_root, trunk_depth, trunk_half};
@@ -109,10 +112,11 @@ fn is_arm(role: Role) -> bool {
     matches!(role, Role::Arm | Role::WingArm)
 }
 
-/// The trunk, with any fleece round it and humps on its back.
+/// The trunk, with any fleece or shell round it and humps on its back.
 fn trunk_and_coat(triangles: &mut Vec<Triangle>, layout: &Layout) {
     trunk::build(triangles, layout);
     coat_shape::fleece(triangles, layout);
+    shell::shell(triangles, layout);
     humps::build(triangles, layout);
 }
 

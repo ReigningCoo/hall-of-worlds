@@ -28,6 +28,7 @@ mod looks;
 mod markings;
 mod plains_coats;
 mod predator_coats;
+mod reptile_coats;
 mod shapeshift;
 mod wild_coats;
 

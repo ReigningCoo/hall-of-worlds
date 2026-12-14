@@ -19,7 +19,8 @@ impl CreatureKind {
             | Duck | Fox | Goat | Goose | Guineafowl | Hare | Horse | Llama | Mule
             | MuscovyDuck | Pig | Pigeon | Quail | Rabbit | Reindeer | Sheep | Turkey
             | WaterBuffalo | Wolf | Yak | GiantAnt | Bear | Leopard | Lion | Lynx | Tiger
-            | Antelope | Bison | Elk | Hyena | Jackal | WildDog => None,
+            | Antelope | Bison | Elk | Hyena | Jackal | WildDog | Crocodile | GiantLizard
+            | Tortoise => None,
             Drider | Goblin | Kobold | Minotaur | Orc => Some(-400),
             Beggar | Halfling => Some(150),
             Birdfolk | Centaur | Dwarf | Elf | Giant | Human | Lizardfolk | ScorpionMan => Some(0),

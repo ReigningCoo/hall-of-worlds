@@ -8,7 +8,7 @@ use bevy::prelude::*;
 use shared::body::{Layout, Wings};
 
 use super::trunk;
-use super::{HeadAxes, Triangle, crown, features, limb, point};
+use super::{HeadAxes, Triangle, crown, limb, point};
 
 /// Steps along the neck for the mane.
 const STEPS: usize = 8;
@@ -116,7 +116,7 @@ fn mane(triangles: &mut Vec<Triangle>, layout: &Layout, hang: f32) {
 /// Long hair over the tail and hanging from it, nearly to the ground for a horse; a
 /// shorter tuft at the end of a cow's.
 fn tail_hair(triangles: &mut Vec<Triangle>, layout: &Layout, hair: f32) {
-    let path = features::tail_path(layout, layout.parts.tail as f32);
+    let path = super::tail::tail_path(layout, layout.parts.tail as f32);
     // Hair as long as half the tail or more covers it from near the root.
     let from = if hair * 2.0 >= layout.parts.tail as f32 {
         1

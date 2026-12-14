@@ -6,7 +6,7 @@ parent: Gameplay
 
 # Wild animals
 
-The wilderness between places has its own animals: wolves, deer, wild boar, foxes and hares, the bears and big cats that hunt them, the plains' antelope, bison and elk with the wild dogs, jackals and hyenas that follow them, as well as the wild and runaway forms of farm animals. Each lives in the lands that suit it, and herds and packs keep together. How creatures fight is on [Creatures](creatures), and what a killed animal gives is on [Butchery](butchery). Back to [Gameplay](gameplay).
+The wilderness between places has its own animals: wolves, deer, wild boar, foxes and hares, the bears and big cats that hunt them, the plains' antelope, bison and elk with the wild dogs, jackals and hyenas that follow them, crocodiles by hot rivers, giant lizards and tortoises, as well as the wild and runaway forms of farm animals. Each lives in the lands that suit it, and herds and packs keep together. How creatures fight is on [Creatures](creatures), and what a killed animal gives is on [Butchery](butchery). Back to [Gameplay](gameplay).
 
 ## Kinds
 
@@ -28,6 +28,9 @@ The wilderness between places has its own animals: wolves, deer, wild boar, foxe
 | Wild dog | Savanna; rarely grassland and woods | Packs of 3 to 5 | Hunts in packs, eats what others leave |
 | Jackal | Desert and savanna; hot grassland and woods | 1 or 2 | Shy; takes small animals and scraps |
 | Hyena | Savanna; rarely hot desert and grassland | Clans of 2 to 4 | Attacks on sight; eats what others leave |
+| Crocodile | By rivers and shallows in hot lands | 1 or 2 | Lies still in wait and seizes what comes near |
+| Giant lizard | Jungles, savanna and hot deserts; rarely hot woods and grassland | Alone | Guards its ground; bites and claws |
+| Tortoise | Hot savanna, deserts and grassland | 1 to 3 | Slow and harmless, in a heavy shell |
 
 Not every planet has every animal: each world has its own mix of creatures.
 
@@ -50,8 +53,11 @@ Not every planet has every animal: each world has its own mix of creatures.
 - **Wild dogs** are ginger, tan or black and tan, blotched or with white points.
 - **Jackals** are golden, with a pale belly or a dark saddle.
 - **Hyenas** are sandy with dark spots and a dark face, their backs sloping down from high shoulders to low hips. Cubs are dark all over.
+- **Crocodiles** are olive, dark olive or grey-brown, with a pale belly or dark bands, a long flat snout and a heavy tail. They walk low, their legs out to the sides, swinging from side to side.
+- **Giant lizards** are grey, dark grey or brown, with pale spots or dark bands, walking low and sprawling as crocodiles do.
+- **Tortoises** are brown, grey or dark, carrying a domed shell, some with pale plates on it.
 
-Males and females differ a little in size: stags and boars are bigger than hinds and sows, while doe hares are bigger than jacks. Among the predators every male is bigger, a bear boar most of all, except the hyena: females lead the clan and are the bigger. Bison bulls are much bigger than cows.
+Males and females differ a little in size: stags and boars are bigger than hinds and sows, while doe hares are bigger than jacks. Among the predators every male is bigger, a bear boar most of all, except the hyena: females lead the clan and are the bigger. Bison bulls are much bigger than cows. Bull crocodiles are much bigger than females; male lizards and tortoises a little.
 
 ## Young
 
@@ -74,18 +80,23 @@ Herds and families have young with them, and each animal grows through stages wi
 | Wild dog | Pup | Young bitch, young dog | Bitch, dog |
 | Jackal | Pup | Young jackal | Female, male |
 | Hyena | Cub (dark) | Young hyena | Female, male |
+| Crocodile | Hatchling | Young crocodile | Female, bull |
+| Giant lizard | Hatchling | Young lizard | Female, male |
+| Tortoise | Hatchling | Young tortoise | Female, male |
 
 ## Hunting
 
-Animals hunt one another. Wolves hunt rabbits, deer, elk, bison and wild boar; foxes hunt rabbits, hares and small birds such as quail, chickens and ducks. Lions hunt deer, antelope, bison, boar, wild horses, buffalo and camels; tigers hunt boar, deer and buffalo; leopards hunt deer, antelope, jackals, boar, goats, sheep, hares and foxes; lynx hunt hares, rabbits, foxes, deer and fowl; bears take deer, elk, reindeer, sheep and goats. Wild dogs and hyenas hunt antelope, deer, hares, goats and sheep in packs, hyenas boar too; jackals take hares, rabbits and fowl. A hunter that sees or smells its prey goes after it, and the hunted animal runs. Hares, foxes, antelope and jackals run in zigzags. A kill is eaten where it falls and leaves nothing behind.
+Animals hunt one another. Wolves hunt rabbits, deer, elk, bison and wild boar; foxes hunt rabbits, hares and small birds such as quail, chickens and ducks. Lions hunt deer, antelope, bison, boar, wild horses, buffalo and camels; tigers hunt boar, deer and buffalo; leopards hunt deer, antelope, jackals, boar, goats, sheep, hares and foxes; lynx hunt hares, rabbits, foxes, deer and fowl; bears take deer, elk, reindeer, sheep and goats. Wild dogs and hyenas hunt antelope, deer, hares, goats and sheep in packs, hyenas boar too; jackals take hares, rabbits and fowl. Crocodiles take whatever comes down to the water: antelope, deer, boar, buffalo, horses, goats, sheep, hares and fowl; giant lizards take rabbits, hares, fowl, goats, deer and boar. A hunter that sees or smells its prey goes after it, and the hunted animal runs. Hares, foxes, antelope and jackals run in zigzags. A kill is eaten where it falls and leaves nothing behind.
 
-Wild dogs, jackals and hyenas are scavengers too: a body with meat on it, left where it fell, draws them in, and they eat a cut off it at a time until the meat is gone. Other animals leave bodies alone.
+Wild dogs, jackals, hyenas, crocodiles and giant lizards are scavengers too: a body with meat on it, left where it fell, draws them in, and they eat a cut off it at a time until the meat is gone. Other animals leave bodies alone.
 
 Deer, foxes and hares run from you. Wild boar leave you alone unless you come too close to their sounder, when they charge. Boar have tusks and thick bristly hide; deer kick, and stags fight with their antlers.
 
 Lynx keep away from you too. A bear leaves you be until you come too close, then charges and mauls with its claws and teeth. Lions, tigers and leopards attack on sight: they are strong, quick and see well in the dark, and a lion pride fights together. All of them fear fire.
 
 Antelope and elk run from you, and bison leave you be unless you come too close to the herd. Jackals keep away, and wild dogs leave you alone unless you trouble them, though a pack fights together. Hyenas attack on sight and see well in the dark.
+
+A crocodile lies still by the water and hardly moves until something comes near, then seizes it; its scales turn most blows, and it sees in the dark. A giant lizard guards its ground too, with teeth and claws. Tortoises are slow and do no harm, and their shells are very hard to get through.
 
 ## What they give
 
@@ -108,3 +119,6 @@ A killed animal can be butchered like a farm animal:
 | Wild dog | Dog | Wild dog skin, a coarse pelt |
 | Jackal | Jackal | Jackal skin, a light golden pelt |
 | Hyena | Hyena | Hyena skin, a spotted coarse pelt |
+| Crocodile | Crocodile | Crocodile skin, tanned into a prized leather |
+| Giant lizard | Lizard | Lizard skin, tanned into leather |
+| Tortoise | Tortoise | None: its shell is no hide |

@@ -16,8 +16,11 @@ fn tempers_are_as_they_were_before_they_became_data() {
     let was = |kind| match kind {
         Halfling => Temper::Friendly,
         Antelope | Chicken | Deer | Duck | Elk | Fox | Guineafowl | Hare | Horse | Jackal
-        | Lynx | MuscovyDuck | Pigeon | Quail | Rabbit | Reindeer | Sheep => Temper::Timid,
-        Bear | Boar | GiantAnt | Goose | Lizardfolk | ScorpionMan | Wolf => Temper::Territorial,
+        | Lynx | MuscovyDuck | Pigeon | Quail | Rabbit | Reindeer | Sheep | Tortoise => {
+            Temper::Timid
+        }
+        Bear | Boar | Crocodile | GiantAnt | GiantLizard | Goose | Lizardfolk | ScorpionMan
+        | Wolf => Temper::Territorial,
         Drider | Goblin | Hyena | Kobold | Leopard | Lion | Minotaur | Orc | Tiger => {
             Temper::Hostile
         }

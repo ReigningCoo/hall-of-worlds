@@ -17,7 +17,8 @@ pub(super) fn wild_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
         Hare => HARE_COAT,
         _ => {
             return super::predator_coats::predator_coat(kind)
-                .or_else(|| super::plains_coats::plains_coat(kind));
+                .or_else(|| super::plains_coats::plains_coat(kind))
+                .or_else(|| super::reptile_coats::reptile_coat(kind));
         }
     })
 }

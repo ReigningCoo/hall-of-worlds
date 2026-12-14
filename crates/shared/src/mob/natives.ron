@@ -83,6 +83,13 @@
     (kind: Jackal, biomes: [Grassland, Woodland], warmth: Hot, rarity: Uncommon, pack: (1, 2)),
     (kind: Hyena, biomes: [Savanna], rarity: Uncommon, pack: (2, 4)),
     (kind: Hyena, biomes: [Desert, Grassland], warmth: Hot, rarity: Rare, pack: (2, 3)),
+    // Reptiles (Bestiary plan PR 9): crocodiles only by water in hot lands,
+    // lying in wait in the shallows; monitors in hot forests, scrub and
+    // desert; giant tortoises few and slow in dry, warm lands.
+    (kind: Crocodile, biomes: [TropicalRainforest, Savanna, Desert, Grassland], warmth: Hot, place: ByWater, rarity: Uncommon, pack: (1, 2)),
+    (kind: GiantLizard, biomes: [TropicalRainforest, Savanna, Desert], rarity: Uncommon, pack: (1, 1)),
+    (kind: GiantLizard, biomes: [Woodland, Grassland], warmth: Hot, rarity: Rare, pack: (1, 1)),
+    (kind: Tortoise, biomes: [Savanna, Desert, Grassland], warmth: Hot, rarity: Uncommon, pack: (1, 3)),
     // Centaur herds on the open plains.
     (kind: Centaur, biomes: [Grassland, Savanna], rarity: Uncommon, pack: (3, 5)),
     // Scorpion men in hot desert.

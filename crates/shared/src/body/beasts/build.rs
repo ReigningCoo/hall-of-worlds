@@ -1,5 +1,6 @@
 //! A beast's layout worked out from its measurements: a level back over four legs, or
-//! a bird's leaning back over two. Legs are bones hanging down to the ground, each a
+//! a bird's leaning back over two; a reptile's legs sprawling out at its sides
+//! (`sprawl.rs`). Legs are bones hanging down to the ground, each a
 //! share of the height they hang from, bent back and forth as the animal's are.
 
 use super::super::layout::{
@@ -8,6 +9,7 @@ use super::super::layout::{
 use super::super::measured_heads::MeasuredHead;
 use super::super::rings::{RINGS, Ring, from_stations};
 use super::super::{Feet, Parts, Side};
+use super::sprawl::sprawled;
 use super::{Bird, Fourfoot};
 
 /// `value` in hundredths.
@@ -92,7 +94,16 @@ pub(super) fn fourfoot(four: &Fourfoot, parts: Parts) -> Layout {
     };
     let foot = four.foot;
     let mut limbs = Vec::new();
-    for side in Side::BOTH {
+    for side in Side::BOTH.into_iter().filter(|_| parts.sprawl) {
+        // Out from the trunk's sides, the forelegs reaching a little forwards
+        // and the hind legs back.
+        let hind = (Role::Hindleg, Girdle::Hips, side);
+        let fore = (Role::Foreleg, Girdle::Shoulders, side);
+        let apart = share(across, 85);
+        limbs.push(sprawled(hind, apart, height, four.hind, -250, foot));
+        limbs.push(sprawled(fore, apart, height, four.fore, 250, foot));
+    }
+    for side in Side::BOTH.into_iter().filter(|_| !parts.sprawl) {
         let hind_bones = bones(hind, four.hind);
         let fore_bones = bones(fore, four.fore);
         limbs.push(leg(

@@ -54,3 +54,23 @@ pub const HYENA: Measured = Measured {
         ring(1079, 110, 820, 1270),
     ],
 };
+
+/// A reptile's (Bestiary plan PR 9): low, wide and flat, the belly close to the
+/// ground on sprawled legs, the rump staying thick into the tail.
+pub const REPTILE: Measured = Measured {
+    source: "drawn by hand",
+    hips: 700,
+    shoulders: 991,
+    rings: [
+        ring(-93, 300, 380, 800),
+        ring(37, 560, 220, 940),
+        ring(167, 640, 180, 990),
+        ring(298, 680, 160, 1010),
+        ring(428, 700, 150, 1020),
+        ring(558, 700, 150, 1020),
+        ring(688, 680, 160, 1010),
+        ring(818, 620, 190, 1000),
+        ring(949, 520, 260, 980),
+        ring(1079, 330, 420, 900),
+    ],
+};

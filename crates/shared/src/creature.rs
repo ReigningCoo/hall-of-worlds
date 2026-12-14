@@ -21,6 +21,7 @@ mod natural;
 mod peoples;
 mod plains;
 mod predators;
+mod reptiles;
 mod senses;
 mod size;
 mod taurs;
@@ -37,7 +38,7 @@ pub use size::Size;
 
 impl CreatureKind {
     /// Every kind, alphabetically.
-    pub const ALL: [Self; 56] = [
+    pub const ALL: [Self; 59] = [
         Self::Alpaca,
         Self::Antelope,
         Self::BactrianCamel,
@@ -50,6 +51,7 @@ impl CreatureKind {
         Self::Centaur,
         Self::Chicken,
         Self::Coo,
+        Self::Crocodile,
         Self::Deer,
         Self::Donkey,
         Self::Drider,
@@ -61,6 +63,7 @@ impl CreatureKind {
         Self::Fox,
         Self::Giant,
         Self::GiantAnt,
+        Self::GiantLizard,
         Self::Goat,
         Self::Goblin,
         Self::Goose,
@@ -89,6 +92,7 @@ impl CreatureKind {
         Self::ScorpionMan,
         Self::Sheep,
         Self::Tiger,
+        Self::Tortoise,
         Self::Turkey,
         Self::WaterBuffalo,
         Self::WildDog,

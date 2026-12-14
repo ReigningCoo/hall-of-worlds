@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 pub enum Class {
     Mammal,
     Bird,
+    /// Crocodiles, lizards, tortoises: hunted only.
+    Reptile,
     /// Bees and silkworms: kept as objects (a hive, a rearing tray), never seen
     /// one by one (owner, decision 14). Only their brood or pupae are meat.
     Insect,
