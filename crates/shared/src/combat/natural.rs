@@ -8,6 +8,8 @@
 use serde::{Deserialize, Serialize};
 
 use super::{Split, Weapon};
+use crate::coating::Coating;
+use crate::creature::CreatureKind;
 
 /// One way of striking with the body.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -70,6 +72,13 @@ impl Natural {
             Natural::Spurs => 900,
             Natural::Beak => 700,
         }
+    }
+
+    /// The venom it carries when `kind` strikes with it (Bestiary plan PR
+    /// 10, `CreatureKind::venom`), as the poison a wound takes
+    /// (`coating::wound`), getting in as a coating does (`coating::enters`).
+    pub fn venom(self, kind: CreatureKind) -> Option<Coating> {
+        kind.venom(self).map(|venom| venom.coating())
     }
 }
 

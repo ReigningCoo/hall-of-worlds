@@ -288,6 +288,7 @@ mod ensnare;
 mod mob_blows;
 mod shoot;
 mod struck;
+mod venom;
 mod weapon_worn;
 pub(crate) use bleed::{bleed, stanch};
 pub(super) use coat::coat;

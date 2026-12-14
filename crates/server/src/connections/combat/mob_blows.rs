@@ -1,7 +1,8 @@
 //! Mobs' blows on players: told as they begin, fizzle or land, and harming
 //! the player where they land (`Fighter::harm` with where both stand), with
 //! the player's Defence lowered while out of position, and leaving the mob out
-//! of position after a blow off its natural zone.
+//! of position after a blow off its natural zone; a venomous bite or sting
+//! poisons them (`venom`).
 
 use bevy::prelude::*;
 use shared::combat::{Bleed, Fighter, HarmKind, Placed, Wielded};
@@ -98,6 +99,9 @@ pub(crate) fn take_mob_blows(
                 if left > 0 {
                     super::bleed::lay_bleeding(client, bleed, mob, tick);
                 }
+                // A venomous bite or sting (Bestiary plan PR 10).
+                let damage = hit.struck.map(|struck| struck.damage);
+                super::venom::venom_in(client, (kind, &swing), (damage, harm, left), tick);
                 debug!("{mob:?} did {harm:?} to a player, {left} per mille left");
                 ServerMessage::AbilityLanded {
                     who: Some(mob),

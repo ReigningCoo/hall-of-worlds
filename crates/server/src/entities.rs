@@ -340,3 +340,5 @@ mod shield_gear_tests;
 mod tests;
 #[cfg(test)]
 mod timid_tests;
+#[cfg(test)]
+mod venom_tests;

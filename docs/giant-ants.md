@@ -56,8 +56,10 @@ Every ant in a hive belongs to a caste, which shows in its body and its name ("G
 | Giant Ant | Black | Mostly workers |
 | Giant Red Ant | Red | Many soldiers |
 
-Giant red ants also sting as well as bite.
+Giant red ants also sting as well as bite. Their sting is venomous (see Fighting them).
 
 ## Fighting them
 
-Ants bite with their mandibles. Their chitin protects them all over, like a scorpion man's lower half. They see poorly, but smell keenly and see in the dark.
+Ants bite with their mandibles. Their chitin protects them all over, like a scorpion man's lower half.
+
+A giant red ant's sting carries venom. When the sting hurts you, the venom gets in, just as a poisoned weapon's does: it drains a little Health over 10 seconds, though never your last point, and lowers your Strength and Agility by a point each for a while. Another sting starts it again. A sting your armour stops does nothing. Their bite carries no venom, and black ants don't sting at all. Ants sting other creatures they fight in the same way. They see poorly, but smell keenly and see in the dark.
