@@ -124,6 +124,31 @@ impl Young {
                 fluff: 15,
                 ..base
             },
+            // Fawns: long-legged and big-eared; striped piglets as a pig's.
+            Deer => Young {
+                legs: 1350,
+                ears: 1400,
+                ..base
+            },
+            Boar => Young {
+                legs: 1050,
+                head: 1200,
+                fluff: 10,
+                ..base
+            },
+            // Round, fluffy cubs; leverets born furred, already leggy.
+            Fox => Young {
+                legs: 1000,
+                head: 1450,
+                fluff: 15,
+                ..base
+            },
+            Hare => Young {
+                legs: 1100,
+                head: 1400,
+                fluff: 10,
+                ..base
+            },
             _ => base,
         }
     }

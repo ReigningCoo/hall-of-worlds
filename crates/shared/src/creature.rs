@@ -22,6 +22,7 @@ mod peoples;
 mod senses;
 mod size;
 mod taurs;
+mod woodland;
 
 pub use crate::behaviour::Temper;
 pub use def::{BodyPart, CreatureDef};
@@ -34,21 +35,24 @@ pub use size::Size;
 
 impl CreatureKind {
     /// Every kind, alphabetically.
-    pub const ALL: [Self; 41] = [
+    pub const ALL: [Self; 45] = [
         Self::Alpaca,
         Self::BactrianCamel,
         Self::Beggar,
         Self::Birdfolk,
+        Self::Boar,
         Self::Cattle,
         Self::Centaur,
         Self::Chicken,
         Self::Coo,
+        Self::Deer,
         Self::Donkey,
         Self::Drider,
         Self::Dromedary,
         Self::Duck,
         Self::Dwarf,
         Self::Elf,
+        Self::Fox,
         Self::Giant,
         Self::GiantAnt,
         Self::Goat,
@@ -56,6 +60,7 @@ impl CreatureKind {
         Self::Goose,
         Self::Guineafowl,
         Self::Halfling,
+        Self::Hare,
         Self::Horse,
         Self::Human,
         Self::Kobold,

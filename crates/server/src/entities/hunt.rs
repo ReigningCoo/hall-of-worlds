@@ -1,6 +1,6 @@
-//! Hunting (mob behaviour plan PR 5): a hunter always goes after the wild
-//! prey of its race's `hunts` it sees (`choice`) or smells, and its band in
-//! sight joins the chase. Prey keeps away from those hunting it, zigzagging if
+//! Hunting (mob behaviour plan PR 5; the woodland game, Bestiary plan PR 6):
+//! a hunter always goes after the wild prey of its race's `hunts` it sees
+//! (`choice`) or smells, and its band in sight joins the chase. Prey keeps away from those hunting it, zigzagging if
 //! its race does. A kill is eaten: it leaves nothing, and the hunters near it
 //! stand and eat a while before going home. Prey that gets further than
 //! `HUNT_LEASH` from a hunter's home (its den) makes it give up and go home.
@@ -150,3 +150,5 @@ fn smelt(mob: &Mob, scents: &Scents, now: u64) -> Option<Id> {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod woodland_tests;

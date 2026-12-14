@@ -16,7 +16,7 @@ use crate::climate::Biome;
 use crate::dungeon::{Cell, Level};
 use crate::gender::Gender;
 use crate::id::Id;
-use crate::livestock::{Livestock, Place};
+use crate::livestock::{Carcass, Place};
 use crate::rng::Seed;
 use crate::sheet::{Attributes, Build};
 use crate::wilderness::BlockPos;
@@ -146,7 +146,7 @@ impl Block<'_> {
     ) -> Vec<Spawn> {
         let (seed, block, level) = (self.seed, self.block, self.level);
         let kind = resident.kind;
-        let stages = Livestock::built_in().by_kind(kind).map(|def| &def.stages);
+        let stages = Carcass::of_kind(kind).and_then(|animal| animal.stages);
         let (fewest, most) = resident.pack;
         let grown = fewest + roll(100 + first) % (most - fewest + 1);
         let young = if stages.is_some() && roll(101 + first) % 100 < YOUNG_PERCENT {

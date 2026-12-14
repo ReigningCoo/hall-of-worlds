@@ -51,7 +51,11 @@ fn scorpion_men_hold_a_shield_beside_a_spear() {
         (ItemKind::Shield, Some(Quality::Common)),
     ];
     let attributes = &Sheet::new(kind).attributes;
-    let carrying = dressed(kind, attributes, &gear, 0, made_at(), &land);
-    let wielded = Wielded::of(&carrying);
-    assert!(wielded.shield.is_some());
+    // Every time: a spear beside a shield is always a one-handed one (it was
+    // two-handed about one time in three, leaving the shield in the pack).
+    for n in 0..50 {
+        let carrying = dressed(kind, attributes, &gear, 0, made_at(), &land);
+        let wielded = Wielded::of(&carrying);
+        assert!(wielded.shield.is_some(), "dressing {n}");
+    }
 }

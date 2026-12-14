@@ -10,6 +10,7 @@ use super::livestock_more::{
 };
 use super::peoples::{BIRDFOLK, DWARF, ELF, GOBLIN, HALFLING, LIZARDFOLK, MINOTAUR, ON_TOES, ORC};
 use super::taurs::{DRIDER, SCORPION_MAN};
+use super::woodland::{BOAR, DEER, FOX, HARE};
 use super::{BodyPart, CreatureDef, CreatureKind, Layer, Location, Size};
 use crate::sheet::{Ability, Trait};
 
@@ -141,6 +142,10 @@ impl CreatureKind {
             Self::Drider => DRIDER,
             Self::ScorpionMan => SCORPION_MAN,
             Self::Wolf => WOLF,
+            Self::Deer => DEER,
+            Self::Boar => BOAR,
+            Self::Fox => FOX,
+            Self::Hare => HARE,
             Self::GiantAnt => GIANT_ANT,
             Self::Dwarf => DWARF,
             Self::Elf => ELF,

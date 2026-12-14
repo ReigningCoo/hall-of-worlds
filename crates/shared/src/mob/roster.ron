@@ -17,6 +17,12 @@
     (kind: Giant, bits: [13, 14]),
     (kind: Lizardfolk, bits: [15, 16]),
     (kind: Wolf, bits: [17, 18, 19]),
+    // Woodland game: deer and boar with the wolves that hunt them, foxes with
+    // hares (and each other).
+    (kind: Deer, bits: [17, 26]),
+    (kind: Boar, bits: [18, 27]),
+    (kind: Fox, bits: [28, 29]),
+    (kind: Hare, bits: [26, 28]),
     // The open plains.
     (kind: Centaur, bits: [20, 21]),
     // Cliffs and high ground.

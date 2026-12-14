@@ -16,11 +16,15 @@ pub enum CreatureKind {
     /// The two-humped camel of cold deserts.
     BactrianCamel,
     Birdfolk,
+    /// A wild boar: tusked and bristly, its young striped.
+    Boar,
     Cattle,
     Centaur,
     Chicken,
     /// A highland cow ("coo" in Scots): shaggy, long-horned, at home in the cold.
     Coo,
+    /// A red deer: the stags antlered, the fawns spotted.
+    Deer,
     Donkey,
     Drider,
     /// The one-humped camel.
@@ -28,6 +32,8 @@ pub enum CreatureKind {
     Duck,
     Dwarf,
     Elf,
+    /// A red fox, small with a bushy tail.
+    Fox,
     Giant,
     /// A giant ant, living in hives underground by breed and caste.
     GiantAnt,
@@ -37,6 +43,8 @@ pub enum CreatureKind {
     /// The helmeted guineafowl, kept for eggs and as a noisy watch.
     Guineafowl,
     Halfling,
+    /// A hare: a rabbit's kin, bigger and leggier.
+    Hare,
     Horse,
     #[default]
     Human,

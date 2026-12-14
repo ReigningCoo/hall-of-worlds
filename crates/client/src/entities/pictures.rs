@@ -22,12 +22,14 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::Coo
         | CreatureKind::Goat
         | CreatureKind::Pig
+        | CreatureKind::Boar
         | CreatureKind::Sheep
         | CreatureKind::WaterBuffalo
         | CreatureKind::Yak => "monsters/cowright.png",
-        // (No rabbit or other kept bird among the pictures yet.)
+        // (No rabbit, hare or other kept bird among the pictures yet.)
         CreatureKind::Chicken
         | CreatureKind::Rabbit
+        | CreatureKind::Hare
         | CreatureKind::Duck
         | CreatureKind::MuscovyDuck
         | CreatureKind::Goose
@@ -39,8 +41,8 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         // (No ant among the pictures yet; its model stands on the token anyway.)
         CreatureKind::GiantAnt => "monsters/spiderblack.png",
         CreatureKind::Giant => "monsters/gianthill.png",
-        // (No donkey, mule, camel, llama, alpaca or reindeer among the pictures
-        // yet.)
+        // (No donkey, mule, camel, llama, alpaca, reindeer or deer among the
+        // pictures yet.)
         CreatureKind::Horse
         | CreatureKind::Donkey
         | CreatureKind::Mule
@@ -48,13 +50,15 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::BactrianCamel
         | CreatureKind::Llama
         | CreatureKind::Alpaca
-        | CreatureKind::Reindeer => "monsters/horse01.png",
+        | CreatureKind::Reindeer
+        | CreatureKind::Deer => "monsters/horse01.png",
         CreatureKind::Kobold => "monsters/koboldfighter.png",
         CreatureKind::Halfling => "monsters/halflingfighter.png",
         CreatureKind::Lizardfolk => "monsters/lizardgreen.png",
         CreatureKind::Orc => "monsters/orcfighter.png",
         CreatureKind::ScorpionMan => "monsters/scorpionbrown.png",
-        CreatureKind::Wolf => "monsters/doggrey.png",
+        // (No fox among the pictures yet.)
+        CreatureKind::Wolf | CreatureKind::Fox => "monsters/doggrey.png",
     }
 }
 
@@ -71,7 +75,9 @@ pub(super) fn picture_size(kind: CreatureKind) -> TokenSize {
         | CreatureKind::Quail
         | CreatureKind::Goat
         | CreatureKind::Pig
-        | CreatureKind::Sheep => TokenSize::Small,
+        | CreatureKind::Sheep
+        | CreatureKind::Fox
+        | CreatureKind::Hare => TokenSize::Small,
         CreatureKind::Giant | CreatureKind::Minotaur => TokenSize::Large,
         _ => TokenSize::Default,
     }

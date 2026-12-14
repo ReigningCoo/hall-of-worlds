@@ -14,7 +14,7 @@ pub struct Carcass<'a> {
     pub ruminant: bool,
     pub meat: &'a Meat,
     pub hide: Option<&'a Hide>,
-    /// Its life stages; none for a hunted animal, always grown.
+    /// Its life stages; none for a hunted animal always grown (a wolf).
     pub stages: Option<&'a Stages>,
 }
 
@@ -41,7 +41,7 @@ impl<'a> Carcass<'a> {
             ruminant: false,
             meat: &hunted.meat,
             hide: hunted.hide.as_ref(),
-            stages: None,
+            stages: hunted.stages.as_ref(),
         }
     }
 }

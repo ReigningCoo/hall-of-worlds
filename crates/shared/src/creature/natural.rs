@@ -87,16 +87,17 @@ impl CreatureKind {
             Birdfolk => &[N::Beak, N::Spurs],
             Drider => &[N::Fist, N::Bite],
             ScorpionMan => &[N::Fist, N::Sting],
-            Wolf => &[N::Bite],
+            Wolf | Fox => &[N::Bite],
             // Mandibles; a breed's sting is the server's (`behaviour::Breed::sting`).
             GiantAnt => &[N::Bite],
             Cattle | Coo | WaterBuffalo | Yak => &[N::Horns],
             Goat | Sheep => &[N::Butt],
             Reindeer => &[N::Antlers],
+            Deer => &[N::Antlers, N::Hooves],
             Horse | Donkey | Mule => &[N::Bite, N::Hooves],
             Alpaca | BactrianCamel | Dromedary | Llama => &[N::Bite],
-            Pig => &[N::Tusks, N::Bite],
-            Rabbit => &[N::Bite, N::Claws],
+            Pig | Boar => &[N::Tusks, N::Bite],
+            Rabbit | Hare => &[N::Bite, N::Claws],
             Chicken | Guineafowl | Turkey => &[N::Beak, N::Spurs],
             Duck | Goose | MuscovyDuck | Pigeon | Quail => &[N::Beak],
         }
@@ -114,9 +115,8 @@ impl CreatureKind {
         use CreatureKind::*;
         match self {
             Alpaca | BactrianCamel | Cattle | Centaur | Coo | Donkey | Dromedary | Goat | Horse
-            | Llama | Minotaur | Mule | Pig | Reindeer | Sheep | WaterBuffalo | Yak => {
-                Natural::Hooves
-            }
+            | Llama | Minotaur | Mule | Pig | Reindeer | Sheep | WaterBuffalo | Yak | Deer
+            | Boar => Natural::Hooves,
             Chicken | Guineafowl | Turkey => Natural::Spurs,
             _ => Natural::Foot,
         }
@@ -138,8 +138,8 @@ impl CreatureKind {
                 cover: 800,
                 over: Over::All,
             }),
-            Goat | Rabbit | Reindeer | Wolf => NaturalArmour::all(Fur),
-            Coo | Yak => NaturalArmour::all(Shaggy),
+            Deer | Fox | Goat | Hare | Rabbit | Reindeer | Wolf => NaturalArmour::all(Fur),
+            Boar | Coo | Yak => NaturalArmour::all(Shaggy),
             Alpaca | Llama | Sheep => NaturalArmour::all(Fleece),
             BactrianCamel | Cattle | Dromedary | Pig | WaterBuffalo => NaturalArmour::all(Hide),
             Drider => Some(NaturalArmour {

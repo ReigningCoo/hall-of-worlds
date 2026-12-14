@@ -52,16 +52,16 @@ impl CreatureKind {
     pub const fn field_of_view(self) -> u16 {
         use CreatureKind::*;
         match self {
-            Horse | Rabbit => 350,
-            Donkey | Mule | Reindeer => 340,
+            Hare | Horse | Rabbit => 350,
+            Deer | Donkey | Mule | Reindeer => 340,
             Cattle | Coo | Sheep | WaterBuffalo | Yak => 330,
             Alpaca | BactrianCamel | Dromedary | Goat | Llama => 320,
-            Pig => 310,
+            Boar | Pig => 310,
             Pigeon | Quail => 340,
             Duck | MuscovyDuck | Goose => 320,
             Chicken | Guineafowl | Turkey => 300,
             Minotaur => 240,
-            Wolf => 240,
+            Fox | Wolf => 240,
             // Compound eyes round the head.
             GiantAnt => 270,
             Birdfolk | Drider | Lizardfolk => 180,
@@ -85,12 +85,13 @@ impl CreatureKind {
         match self {
             Beggar | Human => senses(Normal, DarkSight::None, Normal, Poor),
             Birdfolk => senses(Keen, DarkSight::None, Normal, Poor),
-            Cattle | Coo | Donkey | Goat | Mule | Rabbit => {
+            Cattle | Coo | Donkey | Goat | Hare | Mule | Rabbit => {
                 senses(Normal, DarkSight::Low, Keen, Keen)
             }
             BactrianCamel | Dromedary => senses(Normal, DarkSight::Low, Normal, Keen),
             Alpaca | Llama => senses(Normal, DarkSight::Low, Keen, Normal),
-            Reindeer => senses(Normal, DarkSight::Dark, Keen, Keen),
+            Deer | Reindeer => senses(Normal, DarkSight::Dark, Keen, Keen),
+            Boar => senses(Poor, DarkSight::Dark, Keen, Keen),
             Pig => senses(Poor, DarkSight::Low, Keen, Keen),
             Sheep => senses(Normal, DarkSight::Low, Keen, Normal),
             WaterBuffalo | Yak => senses(Normal, DarkSight::Low, Normal, Keen),
@@ -107,7 +108,7 @@ impl CreatureKind {
             Horse => senses(Normal, DarkSight::Low, Keen, Keen),
             Kobold | Orc => senses(Normal, DarkSight::Dark, Normal, Keen),
             Minotaur => senses(Normal, DarkSight::Low, Normal, Keen),
-            Wolf => senses(Keen, DarkSight::Dark, Keen, Keen),
+            Fox | Wolf => senses(Keen, DarkSight::Dark, Keen, Keen),
             // Weak eyes, a keen nose (its antennae) and feeling the ground shake.
             GiantAnt => senses(Poor, DarkSight::Dark, Normal, Keen),
         }

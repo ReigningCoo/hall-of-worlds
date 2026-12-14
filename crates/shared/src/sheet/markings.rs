@@ -36,6 +36,10 @@ pub struct Marks {
     /// A stripe down over each shoulder, which with an eel stripe makes a
     /// donkey's cross.
     pub cross: bool,
+    /// Small round spots along the back and upper flanks, as a fawn's.
+    pub spots: bool,
+    /// Pale lines along the trunk from front to back, as a wild piglet's.
+    pub lines: bool,
 }
 
 impl Marks {
@@ -51,6 +55,8 @@ impl Marks {
             hackles: false,
             eel: false,
             cross: false,
+            spots: false,
+            lines: false,
         }
     }
 }
@@ -92,6 +98,8 @@ pub(super) const fn marks(colour: [u8; 3], belly: bool, face: Face) -> Marks {
         hackles: false,
         eel: false,
         cross: false,
+        spots: false,
+        lines: false,
     }
 }
 
@@ -108,6 +116,8 @@ pub(super) const fn patched(name: &'static str, colour: [u8; 3], layout: u8) -> 
             hackles: false,
             eel: false,
             cross: false,
+            spots: false,
+            lines: false,
         },
     )
 }
@@ -262,6 +272,9 @@ pub(super) fn markings_choices(kind: CreatureKind) -> &'static [Choice] {
         CreatureKind::Llama | CreatureKind::Alpaca => LLAMA,
         CreatureKind::Reindeer => REINDEER,
         CreatureKind::Rabbit => RABBIT,
+        CreatureKind::Boar | CreatureKind::Deer | CreatureKind::Fox | CreatureKind::Hare => {
+            super::wild_coats::wild_markings(kind)
+        }
         _ => super::bird_looks::bird_markings(kind),
     }
 }

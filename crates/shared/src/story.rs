@@ -58,9 +58,10 @@ use crate::creature::CreatureKind;
 fn is_people(kind: CreatureKind) -> bool {
     use CreatureKind::*;
     match kind {
-        Alpaca | BactrianCamel | Cattle | Chicken | Coo | Donkey | Dromedary | Duck | Goat
-        | Goose | Guineafowl | Horse | Llama | Mule | MuscovyDuck | Pig | Pigeon | Quail
-        | Rabbit | Reindeer | Sheep | Turkey | WaterBuffalo | Wolf | Yak | GiantAnt => false,
+        Alpaca | BactrianCamel | Boar | Cattle | Chicken | Coo | Deer | Donkey | Dromedary
+        | Duck | Fox | Goat | Goose | Guineafowl | Hare | Horse | Llama | Mule | MuscovyDuck
+        | Pig | Pigeon | Quail | Rabbit | Reindeer | Sheep | Turkey | WaterBuffalo | Wolf | Yak
+        | GiantAnt => false,
         Beggar | Birdfolk | Centaur | Drider | Dwarf | Elf | Giant | Goblin | Halfling | Human
         | Kobold | Lizardfolk | Minotaur | Orc | ScorpionMan => true,
     }

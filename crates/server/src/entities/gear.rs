@@ -41,6 +41,8 @@ pub(super) fn dressed(
         size: kind.def().inventory,
         ..Inventory::default()
     };
+    // A weapon beside a shield is one-handed (`suits_hands`).
+    let shield = gear.iter().any(|&(item, _)| item == ItemKind::Shield);
     for &(item, quality) in gear {
         let quality = quality.unwrap_or_default();
         let Some(mut new) = (0..HAND_TRIES).find_map(|_| {
@@ -48,7 +50,7 @@ pub(super) fn dressed(
                 crate::connections::made_for(&carrying, item, None, false, quality, made_at)
             });
             // A weapon its kind's hands take (`shared::mob`'s `hands`).
-            (fit_weapon(&mut new, &carrying) && suits_hands(kind, &new)).then_some(new)
+            (fit_weapon(&mut new, &carrying) && suits_hands(kind, &new, shield)).then_some(new)
         }) else {
             continue;
         };
