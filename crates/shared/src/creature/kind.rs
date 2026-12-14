@@ -47,6 +47,11 @@ pub enum CreatureKind {
     Giant,
     /// A giant ant, living in hives underground by breed and caste.
     GiantAnt,
+    /// A giant beetle of caves and forest floors, armoured in its wing cases,
+    /// the males horned.
+    GiantBeetle,
+    /// A giant centipede of caves and damp forests, its venom claws biting.
+    GiantCentipede,
     /// A giant lizard: a monitor as long as a man is tall, hunting by its
     /// tongue's taste of the air.
     GiantLizard,

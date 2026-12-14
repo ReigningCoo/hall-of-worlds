@@ -198,3 +198,48 @@ fn a_giant_scorpion_has_pincers_and_a_tail_to_a_sting() {
     let spider = Layout::of(CreatureKind::GiantSpider).expect("a body").parts;
     assert!(spider.fangs > 0 && spider.tail == 0, "{spider:?}");
 }
+
+#[test]
+fn a_giant_centipede_walks_on_seven_pairs_along_its_body() {
+    let layout = Layout::of(CreatureKind::GiantCentipede).expect("a body");
+    let legs: Vec<_> = layout
+        .limbs()
+        .filter(|limb| limb.role == Role::JointedLeg)
+        .collect();
+    assert_eq!(legs.len(), 14);
+    for side in Side::BOTH {
+        // Spread along the body, each pair further forwards than the last.
+        let along: Vec<i32> = (legs.iter())
+            .filter(|limb| limb.side == side)
+            .map(|limb| match limb.girdle {
+                Girdle::Along(along) => along,
+                other => panic!("{other:?}"),
+            })
+            .collect();
+        assert_eq!(along.len(), 7);
+        assert!(along.windows(2).all(|pair| pair[0] < pair[1]), "{along:?}");
+        assert!(
+            along[6] - along[0] > layout.spine.neck_base / 2,
+            "{along:?}"
+        );
+    }
+    assert!(layout.parts.fangs > 0 && layout.parts.antennae > 0);
+}
+
+#[test]
+fn a_giant_beetle_has_wing_cases_and_only_males_a_horn() {
+    use super::super::{Coat, Horns};
+    use crate::gender::Gender;
+    let beetle = CreatureKind::GiantBeetle;
+    let neutral = Layout::of(beetle).expect("a body").parts;
+    assert_eq!(neutral.coat_shape, Coat::WingCases);
+    assert!(neutral.coat_length > 0 && neutral.abdomen > 0);
+    let male = Layout::of_gender(beetle, Gender::Male)
+        .expect("a body")
+        .parts;
+    let female = Layout::of_gender(beetle, Gender::Female)
+        .expect("a body")
+        .parts;
+    assert_eq!((male.horns, female.horns), (Horns::Beetle, Horns::None));
+    assert!(male.horn_length > 0);
+}

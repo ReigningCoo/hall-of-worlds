@@ -146,3 +146,16 @@ fn a_site_whose_kinds_all_are_missing_keeps_its_whole_row() {
     let kinds: Vec<_> = lair.kinds().into_iter().map(|(kind, _)| kind).collect();
     assert_eq!(kinds, [CreatureKind::Chicken]);
 }
+
+#[test]
+fn giant_beetles_and_centipedes_keep_below_the_first_level_of_caves() {
+    for kind in [CreatureKind::GiantBeetle, CreatureKind::GiantCentipede] {
+        for site in [PoiKind::RockCave, PoiKind::EarthCave] {
+            assert!(!on(site, floor(0, 4, false)).contains(&kind), "{site:?}");
+            assert!(on(site, floor(1, 4, false)).contains(&kind), "{site:?}");
+        }
+        assert!(!on(PoiKind::Castle, floor(1, 3, false)).contains(&kind));
+        assert!(!on(PoiKind::SandPyramid, floor(1, 3, false)).contains(&kind));
+    }
+    assert!(on(PoiKind::Crypt, floor(1, 3, false)).contains(&CreatureKind::GiantCentipede));
+}

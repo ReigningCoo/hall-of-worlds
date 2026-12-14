@@ -1,9 +1,10 @@
 //! An insect's head (mob combat abilities plan PR 12): a giant ant's head sits in
 //! front of its body rather than on a neck, with mandibles closing in front of it
-//! and elbowed antennae up and forwards from its brow.
+//! and elbowed antennae up and forwards from its brow. A beetle's horn
+//! (`Horns::Beetle`) rises from the front of its head, curving up and forwards.
 
 use bevy::prelude::*;
-use shared::body::{Layout, Role, Side};
+use shared::body::{Horns, Layout, Role, Side};
 
 use super::trunk::Axes;
 use super::{Triangle, limb, point};
@@ -74,4 +75,25 @@ pub(super) fn feelers(triangles: &mut Vec<Triangle>, layout: &Layout) {
             );
         }
     }
+}
+
+/// A rhinoceros beetle's horn, if it has one: from low on the front of its
+/// head, forwards and sweeping up to a point.
+pub(super) fn horn(triangles: &mut Vec<Triangle>, layout: &Layout) {
+    let parts = layout.parts;
+    if parts.horns != Horns::Beetle || parts.horn_length <= 0 {
+        return;
+    }
+    let horn = parts.horn_length as f32;
+    let (up, deep) = (layout.head.length as f32 / 2.0, layout.head.half.1 as f32);
+    let base = skull(layout) + Vec3::new(0.0, up * 0.1, deep * 0.8);
+    let thick = (horn * 0.13).max(8.0);
+    limb(
+        triangles,
+        &[
+            (base, thick),
+            (base + Vec3::new(0.0, horn * 0.2, horn * 0.5), thick * 0.7),
+            (base + Vec3::new(0.0, horn * 0.75, horn * 0.7), 2.0),
+        ],
+    );
 }

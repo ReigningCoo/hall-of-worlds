@@ -66,3 +66,13 @@ fn venom_drains_and_weakens_as_a_coatings_wound() {
     assert!(lowered.contains(&BonusStat::Attribute(Attribute::Agility)));
     assert!(weak.end > drain.end);
 }
+
+#[test]
+fn a_giant_centipedes_bite_carries_venom_and_a_beetles_nothing() {
+    use CreatureKind::{GiantBeetle, GiantCentipede};
+    assert_eq!(GiantCentipede.venom(Natural::Bite), Some(Venom::Centipede));
+    for natural in GiantBeetle.natural_weapons() {
+        assert_eq!(GiantBeetle.venom(*natural), None, "{natural:?}");
+    }
+    assert!(!Venom::Centipede.doses().is_empty());
+}

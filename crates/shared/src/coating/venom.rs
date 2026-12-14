@@ -24,6 +24,9 @@ pub enum Venom {
     /// A giant scorpion's sting (a scorpion man's too): sharp pain draining
     /// Health quickly, weakening a little.
     Scorpion,
+    /// A giant centipede's venom claws: a hot, swelling pain, draining Health
+    /// and lowering Agility and Toughness.
+    Centipede,
 }
 
 impl Venom {
@@ -46,6 +49,11 @@ impl Venom {
                 dose(Stat::Strength, -1),
                 dose(Stat::Toughness, -1),
             ],
+            Venom::Centipede => vec![
+                dose(Stat::Health, -2),
+                dose(Stat::Agility, -1),
+                dose(Stat::Toughness, -1),
+            ],
         }
     }
 
@@ -55,6 +63,7 @@ impl Venom {
         match self {
             Venom::Formic => Quality::Common,
             Venom::Spider | Venom::Scorpion => Quality::Uncommon,
+            Venom::Centipede => Quality::Common,
         }
     }
 

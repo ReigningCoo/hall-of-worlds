@@ -9,14 +9,17 @@ use crate::combat::Natural;
 impl CreatureKind {
     /// The venom its `natural` weapon carries, if any: giant ants' stings (the
     /// red breed, `behaviour::Breed::sting`), spiders' bites (a drider's too,
-    /// on its spider's body) and scorpions' stings (a scorpion man's too);
-    /// snakes come later.
+    /// on its spider's body), scorpions' stings (a scorpion man's too) and
+    /// giant centipedes' bites; snakes come later.
     pub const fn venom(self, natural: Natural) -> Option<Venom> {
-        use CreatureKind::{Drider, GiantAnt, GiantScorpion, GiantSpider, ScorpionMan};
+        use CreatureKind::{
+            Drider, GiantAnt, GiantCentipede, GiantScorpion, GiantSpider, ScorpionMan,
+        };
         match (self, natural) {
             (GiantAnt, Natural::Sting) => Some(Venom::Formic),
             (GiantSpider | Drider, Natural::Bite) => Some(Venom::Spider),
             (GiantScorpion | ScorpionMan, Natural::Sting) => Some(Venom::Scorpion),
+            (GiantCentipede, Natural::Bite) => Some(Venom::Centipede),
             _ => None,
         }
     }

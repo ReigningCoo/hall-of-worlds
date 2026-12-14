@@ -19,10 +19,10 @@ fn tempers_are_as_they_were_before_they_became_data() {
         | Lynx | MuscovyDuck | Pigeon | Quail | Rabbit | Reindeer | Sheep | Tortoise => {
             Temper::Timid
         }
-        Bear | Boar | Crocodile | GiantAnt | GiantLizard | GiantScorpion | Goose | Lizardfolk
-        | ScorpionMan | Wolf => Temper::Territorial,
-        Drider | GiantSpider | Goblin | Hyena | Kobold | Leopard | Lion | Minotaur | Orc
-        | Tiger => Temper::Hostile,
+        Bear | Boar | Crocodile | GiantAnt | GiantBeetle | GiantLizard | GiantScorpion | Goose
+        | Lizardfolk | ScorpionMan | Wolf => Temper::Territorial,
+        Drider | GiantCentipede | GiantSpider | Goblin | Hyena | Kobold | Leopard | Lion
+        | Minotaur | Orc | Tiger => Temper::Hostile,
         _ => Temper::Neutral,
     };
     for kind in CreatureKind::ALL {

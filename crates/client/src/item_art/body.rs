@@ -35,6 +35,7 @@ mod shell;
 mod sickle;
 mod tail;
 mod trunk;
+mod wing_cases;
 
 pub(super) use coat_hair::coat_hair;
 pub(super) use features::wings;
@@ -166,6 +167,7 @@ fn neck_and_head(triangles: &mut Vec<Triangle>, layout: &Layout) {
     );
     features::head(triangles, layout, &layout.parts);
     insect::feelers(triangles, layout);
+    insect::horn(triangles, layout);
     arachnid::jaws(triangles, layout);
 }
 

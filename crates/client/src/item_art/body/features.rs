@@ -11,6 +11,7 @@ use super::{Triangle, blob, limb, point};
 pub(super) fn rear(triangles: &mut Vec<Triangle>, layout: &Layout) {
     if layout.parts.abdomen > 0 {
         abdomen(triangles, layout);
+        super::wing_cases::cases(triangles, layout);
     }
     // A fan of feathers or sickles is drawn with the wings (`wings`).
     if layout.parts.tail > 0 && !matches!(layout.parts.tail_shape, Tail::Fan | Tail::Sickle) {
@@ -130,7 +131,8 @@ pub(super) fn head(triangles: &mut Vec<Triangle>, layout: &Layout, parts: &Parts
         let horn = f(parts.horn_length);
         let thick = (horn * 0.12).max(8.0);
         match parts.horns {
-            Horns::None => {}
+            // A beetle's single horn is drawn on its insect's head (`insect.rs`).
+            Horns::None | Horns::Beetle => {}
             Horns::Back | Horns::Spiral => {
                 let base = at(out * across * 0.5, up * 0.75, deep * 0.1);
                 limb(

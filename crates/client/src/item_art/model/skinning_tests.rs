@@ -156,3 +156,42 @@ fn what_is_held_moves_with_the_hand_alone() {
         }
     }
 }
+
+/// Every vertex's body part (`common::ATTRIBUTE_BODY_PART`) of every kind's
+/// model is within the 128 a hit's flash marks, a centipede's many legs too.
+#[test]
+fn every_body_part_fits_a_flash() {
+    use crate::common::ATTRIBUTE_BODY_PART;
+    for kind in CreatureKind::ALL {
+        let look = character_look(kind, Default::default(), &Appearance::default(), &[]);
+        let Some((model, meshes, _)) = look.as_ref().and_then(built) else {
+            continue;
+        };
+        for mesh in every_mesh(&model, &meshes) {
+            let Some(VertexAttributeValues::Uint32(parts)) = mesh.attribute(ATTRIBUTE_BODY_PART)
+            else {
+                continue;
+            };
+            assert!(parts.iter().all(|&part| part < 128), "{kind:?}");
+        }
+    }
+}
+
+#[test]
+fn a_giant_centipedes_rig_has_fourteen_legs() {
+    let look = character_look(
+        CreatureKind::GiantCentipede,
+        Default::default(),
+        &Appearance::default(),
+        &[],
+    )
+    .expect("a body");
+    let (model, _, _) = built(&look).expect("built");
+    let legs = (model.0.rig.joints.iter())
+        .filter(|joint| {
+            joint.role == crate::common::rig::JointRole::Limb(shared::body::Role::JointedLeg)
+        })
+        .filter(|joint| joint.bone == 0)
+        .count();
+    assert_eq!(legs, 14);
+}

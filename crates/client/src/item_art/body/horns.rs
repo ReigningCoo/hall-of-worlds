@@ -35,7 +35,7 @@ fn thickness(horns: Horns, horn: f32) -> f32 {
         Horns::Forward => 0.17,
         Horns::Spiral => 0.11,
         Horns::Sweep => 0.1,
-        Horns::None | Horns::Back | Horns::Bull => 0.12,
+        Horns::None | Horns::Back | Horns::Bull | Horns::Beetle => 0.12,
     };
     (horn * share).max(8.0)
 }
@@ -45,7 +45,8 @@ fn thickness(horns: Horns, horn: f32) -> f32 {
 /// its root's; `None` for no horns.
 fn bends(horns: Horns) -> Option<[(Vec3, f32); 2]> {
     Some(match horns {
-        Horns::None | Horns::Spiral => return None,
+        // A beetle's single horn is drawn on its insect's head (`insect.rs`).
+        Horns::None | Horns::Spiral | Horns::Beetle => return None,
         Horns::Bull => [
             (Vec3::new(0.55, 0.05, 0.05), 0.7),
             (Vec3::new(0.75, 0.45, 0.1), 0.0),

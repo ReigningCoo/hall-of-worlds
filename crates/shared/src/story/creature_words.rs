@@ -33,6 +33,8 @@ impl Selector for CreatureKind {
             GiantAnt => "giant-ant",
             GiantScorpion => "giant-scorpion",
             GiantSpider => "giant-spider",
+            GiantBeetle => "giant-beetle",
+            GiantCentipede => "giant-centipede",
             Antelope => "antelope",
             Bear => "bear",
             Bison => "bison",

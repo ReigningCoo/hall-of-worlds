@@ -17,6 +17,8 @@ use crate::animation::stride::Walker;
 const LIFT_EASE: f32 = 4.0;
 /// How far through a stride an ambler's foreleg follows the hind leg on its side.
 const AMBLE_LAG: f32 = 0.12;
+/// More pairs of jointed legs than this walk in one travelling wave.
+const WAVE_FROM: usize = 4;
 
 /// How much each bone of a hanging leg bends as its foot lifts, from the hip down,
 /// in radians at the top of the swing (positive turns the bone's end backwards).
@@ -35,13 +37,16 @@ fn bends(role: Role) -> &'static [f32] {
 /// How far through its own stride a leg is behind the body's: two legs take
 /// turns; four walk one after another (hind, fore, hind, fore) or trot in diagonal
 /// pairs, or amble on flat soles, each foreleg just after the hind leg on its
-/// side, or sprawl in diagonal pairs always; many legs alternate along each side and across, in a slight wave.
-fn lag(chain: &Chain, trot: f32, amble: bool) -> f32 {
+/// side, or sprawl in diagonal pairs always; up to four pairs of legs alternate
+/// along each side and across, in a slight wave; more (a centipede's) ripple in
+/// one wave along each side, the two sides half a stride apart.
+fn lag(chain: &Chain, trot: f32, amble: bool, pairs: usize) -> f32 {
     let side = chain.side_index() as f32 * 0.5;
     match chain.role {
         Role::Foreleg if chain.sprawl => side + 0.5,
         Role::Foreleg if amble => side + AMBLE_LAG,
         Role::Foreleg => side + 0.25 + 0.25 * trot,
+        Role::JointedLeg if pairs > WAVE_FROM => side + chain.nth as f32 / pairs as f32,
         Role::JointedLeg => {
             ((chain.nth + chain.side_index()) % 2) as f32 * 0.5 + chain.nth as f32 * 0.06
         }
@@ -68,6 +73,9 @@ pub(in crate::animation) fn step_legs(
     let stride = stride_length(body.reach, pace);
     let crouching = crouches(body);
     let mut angles = Vec::with_capacity(body.legs.len());
+    let pairs = (body.legs.iter())
+        .filter(|leg| leg.role == Role::JointedLeg && leg.side_index() == 0 && !leg.upper)
+        .count();
     let (mut lowered, mut planted) = (0.0, 0.0);
     legs.clear();
     for (nth, leg) in body.legs.iter().enumerate() {
@@ -80,7 +88,7 @@ pub(in crate::animation) fn step_legs(
             Some(settle) => settle.leg(nth),
             None => {
                 let (sine, lift) = leg_at(
-                    walker.phase - lag(leg, walker.trot, body.amble),
+                    walker.phase - lag(leg, walker.trot, body.amble, pairs),
                     duty,
                     swing,
                 );
@@ -120,3 +128,6 @@ pub(in crate::animation) fn step_legs(
     }
     angles
 }
+
+#[cfg(test)]
+mod tests;

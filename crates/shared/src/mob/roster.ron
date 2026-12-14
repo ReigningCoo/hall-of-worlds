@@ -13,6 +13,11 @@
     // The desert: scorpion men with the giant scorpions and jackals (4, 5).
     (kind: ScorpionMan, bits: [4, 5, 6]),
     (kind: GiantScorpion, bits: [4, 5]),
+    // Giant vermin: beetles with the ants underground (0) and the forests'
+    // deer and boar (26, 27); centipedes with the ants (1) and the spiders
+    // of the deep caves (2).
+    (kind: GiantBeetle, bits: [0, 26, 27]),
+    (kind: GiantCentipede, bits: [1, 2]),
     // Goblinoids: goblins and orcs raid together; kobolds keep to themselves.
     (kind: Goblin, bits: [7, 8]),
     (kind: Orc, bits: [8, 9]),

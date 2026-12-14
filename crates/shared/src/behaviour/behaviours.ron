@@ -435,6 +435,28 @@
         desires: [Food],
         bands: [(key: "lone", weight: 1, allies: [ScorpionMan])],
     ),
+    // Giant vermin (Bestiary plan PR 12): a beetle grazes the dark on rot and
+    // fungus and only shoves away what crowds it; a centipede hunts whatever
+    // moves near it in the dark, quick to bite and quick to flee fire.
+    (
+        kind: GiantBeetle,
+        temper: Territorial,
+        drives: (aggression: 30, courage: 70, curiosity: 10, wander: 30, cohesion: 30, guarding: 60, desire: 40),
+        defends: Band,
+        alarm: Some((call: "click", loudness: 5)),
+        fears_fire: true,
+        desires: [Food],
+    ),
+    (
+        kind: GiantCentipede,
+        temper: Hostile,
+        drives: (aggression: 75, courage: 50, curiosity: 30, wander: 40, cohesion: 0, guarding: 50, desire: 60),
+        defends: Nobody,
+        hunts: [Rabbit, Hare, Chicken, Duck, Quail, Pigeon, GiantBeetle],
+        fears_fire: true,
+        desires: [Food],
+        bands: [(key: "lone", weight: 1)],
+    ),
     // Hive creatures (mob combat abilities plan PR 12): a hive is a family of
     // castes round a queen, rolling one of its race's breeds. A breed's
     // `weights` and `defence` shape its colony's behaviour (plan PR 13); hives

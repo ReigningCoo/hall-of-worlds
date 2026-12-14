@@ -36,6 +36,9 @@
             // Giant spiders in the dark below the first level (Bestiary plan
             // PR 11; never on the first, so towns' quests stay as they were).
             (kind: GiantSpider, weight: 8, from_level: 1),
+            // Giant beetles and centipedes there too (PR 12).
+            (kind: GiantBeetle, weight: 8, from_level: 1),
+            (kind: GiantCentipede, weight: 6, from_level: 1),
         ],
     ),
     (
@@ -53,6 +56,9 @@
             (kind: Drider, weight: 30, from_level: 2),
             // Giant spiders below the first level, the driders' brood.
             (kind: GiantSpider, weight: 20, from_level: 1),
+            // Centipedes hunting the same dark, beetles grazing it.
+            (kind: GiantCentipede, weight: 10, from_level: 1),
+            (kind: GiantBeetle, weight: 6, from_level: 1),
         ],
     ),
     (
@@ -70,6 +76,8 @@
             (kind: Minotaur, weight: 12, min_levels: 3),
             // Spiders in the dark below the first level.
             (kind: GiantSpider, weight: 6, from_level: 1),
+            // Centipedes in crypts' damp below the first level (PR 12).
+            (kind: GiantCentipede, weight: 5, from_level: 1),
             // Bandits hole up in ruins, with a hedge mage or two and elven
             // outlaws (Bestiary plan PR 3), each its own band, as well as in
             // their camps (PR 4).

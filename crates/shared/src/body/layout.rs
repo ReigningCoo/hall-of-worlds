@@ -11,8 +11,8 @@ use super::trig::{ONE, cos, sin};
 use super::{Beast, Biped, Frame, GIANT, PERSON, Parts, Side, Taur};
 use crate::creature::CreatureKind;
 
-/// The most limbs a body has: a spider's eight legs.
-pub const MAX_LIMBS: usize = 8;
+/// The most limbs a body has: a centipede's fourteen legs, with room to spare.
+pub const MAX_LIMBS: usize = 16;
 /// The most bones in a limb, shoulder or hip down to the ground or the fingertips.
 pub const MAX_BONES: usize = 4;
 
