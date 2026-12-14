@@ -70,6 +70,7 @@ pub(crate) fn open_door(
     set_with_gate(visit, world, (x, y), door);
     let (place, at) = (visit.population(), shared::spot::Spot::middle_of((x, y)));
     crate::entities::make_noise(world, place, shared::noise::Source::Door, at);
+    super::super::traps::opened(client, world, (x, y), shared::trap::Mount::Door);
     if turned {
         client.unsaved = true;
         if !client.send_inventory() {

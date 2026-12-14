@@ -12,6 +12,8 @@ use super::super::Client;
 use crate::ServerWorld;
 use crate::combat::{Harm, health_left};
 
+pub(crate) mod trapped;
+
 /// The player takes this much harm from a creature of this kind (a critical
 /// or not), practising
 /// Defence (its shield's leaf when the shield blocked it), and is killed if it was the last of their Health. How much is left,

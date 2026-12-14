@@ -101,5 +101,9 @@ pub(super) fn move_taken(client: &mut Client, world: &mut ServerWorld, to: Spot)
         return (stayed, 0);
     }
     let (moved, cost) = client.level_move(world, walked, wild);
+    // Into a trap's cell: it may go off (traps plan PR 4).
+    if now.cell() != from.cell() {
+        sites::traps::stepped(client, world);
+    }
     (stayed && moved, slower(cost.into()) as u32)
 }

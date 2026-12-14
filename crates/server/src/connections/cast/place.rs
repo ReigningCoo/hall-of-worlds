@@ -44,6 +44,7 @@ pub(super) fn act_on_cells(
     for &cell in cells {
         if acts.lights {
             changed |= light_by_spell(world, visit, cell);
+            changed |= crate::sites::traps::heat(world, visit, cell);
         }
         if acts.douses {
             changed |= douse(world, visit, cell);

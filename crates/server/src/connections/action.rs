@@ -46,6 +46,8 @@ pub(super) enum Action {
         target: Option<Id>,
     },
     Door(shared::protocol::DoorAsk),
+    /// Working a trap's safety (`sites::traps::answer_trap`).
+    Trap(shared::trap::TrapAsk),
     /// Eating one of this (`consume.rs`).
     Consume {
         item: Id,

@@ -182,6 +182,7 @@ pub(super) fn act(client: &mut Client, world: &mut ServerWorld) -> bool {
             Action::Quest(ask) => (crate::quests::answer_quest(client, world, ask), 0),
             Action::Ground(action) => ground::act(client, world, action),
             Action::Door(ask) => sites::door_act(client, world, ask),
+            Action::Trap(ask) => sites::traps::answer_trap(client, world, ask),
             Action::Consume { item } => super::consume::consume(client, world, item),
             Action::Pour { from, into } => super::pour::pour(client, world, from, into),
             Action::FillLantern { lantern, bottle } => {

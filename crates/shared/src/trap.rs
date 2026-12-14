@@ -7,8 +7,10 @@
 //! `SetTrap::sets_off`), sequences firing (`firing`), safeties worked
 //! (`Work`) and the sky's (`Sky::holds`), each device's effects (`Sprung`,
 //! `harm`, `hold`), and the sums for setting, detecting and disarming
-//! (`sums`). Where the generators place traps (PR 3): `place_traps`.
+//! (`sums`). Where the generators place traps (PR 3): `place_traps`. In play
+//! (PR 4): what going off leaves (`SetTrap::went_off`), asks (`TrapAsk`).
 
+mod ask;
 mod device;
 mod device_traits;
 mod firing;
@@ -28,8 +30,10 @@ mod sky_now;
 mod sprung;
 mod sums;
 mod trigger;
+mod went_off;
 mod work;
 
+pub use ask::{ByHand, TrapAsk};
 pub use device::{Device, Fuel, Reset};
 pub use firing::{Firing, firing};
 pub use form::TrapForm;
@@ -60,6 +64,7 @@ pub use sums::{
     finds_trap, set_quality, skill_quality, work_ms,
 };
 pub use trigger::{Trigger, TriggerItem};
+pub use went_off::REARM_MS;
 pub use work::{Work, WorkRefused};
 
 #[cfg(test)]

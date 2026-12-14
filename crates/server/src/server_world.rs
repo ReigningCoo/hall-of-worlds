@@ -87,16 +87,14 @@ pub struct ServerWorld {
     pub(crate) kills: Vec<crate::entities::Kill>, // since entities::sync told who helped
     /// Doors changed lately (`sites::share_doors`), and where players stood then.
     pub(crate) door_changes: Vec<crate::sites::DoorChange>,
-    /// Herb patches harvested lately, for `sites::share_plants`.
-    pub(crate) plant_changes: Vec<crate::sites::PlantChange>,
+    pub(crate) plant_changes: Vec<crate::sites::PlantChange>, // herbs picked, for share_plants
     pub(crate) bench_changes: Vec<crate::sites::BenchKey>,
     /// Trees chopped at, felled or grown lately, for `sites::share_trees`.
     pub(crate) tree_changes: Vec<crate::sites::TreeChange>,
     /// Furniture put down by hand (dev tools), for `sites::share_furniture`.
     pub(crate) furniture_changes: Vec<crate::sites::FurnitureChange>,
     pub(crate) standing: crate::sites::Standing,
-    /// Developer tools' Freeze Mobs: no mob in this world thinks or moves.
-    pub(crate) mobs_frozen: bool,
+    pub(crate) mobs_frozen: bool, // Freeze Mobs: no mob here thinks or moves
     pub(crate) stacks: StackLimits, // how big stacks of items may get here
     pub(crate) spell_marks: crate::sites::SpellMarks, // ice and steam from spells
     pub(crate) blood: crate::blood::BloodPools, // blood on levels, never saved
@@ -106,6 +104,7 @@ pub struct ServerWorld {
     pub(crate) wilderness: crate::wilderness::WildernessMaps,
     /// Each town's quests, as worked out so far.
     pub(crate) quests: crate::quests::TownQuests,
+    pub(crate) traps: crate::sites::traps::TrapsInPlay, // traps at work, never saved
 }
 
 impl ServerWorld {
@@ -208,6 +207,7 @@ impl ServerWorld {
             forgotten: Forgotten::default(),
             wilderness: crate::wilderness::WildernessMaps::new(&params),
             quests: crate::quests::TownQuests::new(&params),
+            traps: default(),
             params,
         };
         // Only new worlds, and those saved before going by the server's clock:

@@ -19,6 +19,30 @@ use crate::ServerWorld;
 use crate::ids::new_id;
 use crate::storage::SiteId;
 
+mod catches;
+mod go_off;
+mod hit;
+mod holds;
+mod in_play;
+mod kept;
+mod now;
+mod opened;
+mod run;
+mod safety;
+mod stepped;
+
+pub(crate) use go_off::{set_off, spring};
+pub(crate) use hit::{TrapBody, TrapHit, hit_of};
+pub(crate) use holds::struggle;
+pub(crate) use in_play::{Due, Hold, TrapsInPlay, Victim};
+pub(crate) use kept::{TrapPlace, trap_mut, traps_on};
+pub(crate) use now::{TrapNow, is_ready};
+pub(crate) use opened::opened;
+pub(crate) use run::run_traps;
+pub(crate) use safety::{answer_trap, heat};
+use stepped::mob_stepped;
+pub(crate) use stepped::stepped;
+
 /// Places level `index`'s traps, if that hasn't been done for it yet: after
 /// its locks (`ensure_locks`), so a safety's key is never behind a locked
 /// door.
@@ -79,5 +103,7 @@ pub(in crate::sites) fn ensure_traps(
     saved.traps = Some(placed.traps);
 }
 
+#[cfg(test)]
+mod play_tests;
 #[cfg(test)]
 mod tests;

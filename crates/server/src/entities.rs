@@ -120,7 +120,7 @@ pub(crate) use doors::{MobDoors, Opened};
 use doubling_back::Pacing;
 #[cfg(test)]
 pub(crate) use entangle::is_tangled;
-pub(crate) use entangle::{entangle_mob, entangled_mob, free_mob, held_mob};
+pub(crate) use entangle::{entangle_mob, entangled_mob, free_mob, held_mob, trapped};
 pub(crate) use escortee::{Escortee, escortee_mob, escortee_worn};
 pub(crate) use fight::{MobBlow, StrikeWith, Striker, hit_mob};
 use gear::dressed;
