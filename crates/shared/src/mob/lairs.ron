@@ -33,6 +33,9 @@
             (kind: Wolf, weight: 6),
             (kind: Giant, weight: 8),
             (kind: Lizardfolk, weight: 6),
+            // Giant spiders in the dark below the first level (Bestiary plan
+            // PR 11; never on the first, so towns' quests stay as they were).
+            (kind: GiantSpider, weight: 8, from_level: 1),
         ],
     ),
     (
@@ -48,6 +51,8 @@
             (kind: Lizardfolk, weight: 6),
             // Deep down only.
             (kind: Drider, weight: 30, from_level: 2),
+            // Giant spiders below the first level, the driders' brood.
+            (kind: GiantSpider, weight: 20, from_level: 1),
         ],
     ),
     (
@@ -63,6 +68,8 @@
             (kind: Lizardfolk, weight: 6),
             // Only in large ones.
             (kind: Minotaur, weight: 12, min_levels: 3),
+            // Spiders in the dark below the first level.
+            (kind: GiantSpider, weight: 6, from_level: 1),
             // Bandits hole up in ruins, with a hedge mage or two and elven
             // outlaws (Bestiary plan PR 3), each its own band, as well as in
             // their camps (PR 4).
@@ -135,6 +142,9 @@
             (kind: Giant, weight: 8),
             (kind: Lizardfolk, weight: 6),
             (kind: ScorpionMan, weight: 40),
+            // The scorpion men's beasts, below the first level (Bestiary plan
+            // PR 11).
+            (kind: GiantScorpion, weight: 25, from_level: 1),
         ],
     ),
     (

@@ -82,6 +82,23 @@ fn scorpion_men_live_in_sand_pyramids() {
 }
 
 #[test]
+fn giant_spiders_lurk_in_caves_and_ruins_and_scorpions_in_sand_pyramids() {
+    let spider = CreatureKind::GiantSpider;
+    // Below the first level of caves and ruins (rock caves with the driders),
+    // never on it, so quests never ask for them.
+    for site in [PoiKind::RockCave, PoiKind::EarthCave, PoiKind::Crypt] {
+        assert!(!on(site, floor(0, 4, false)).contains(&spider), "{site:?}");
+        assert!(on(site, floor(1, 4, false)).contains(&spider), "{site:?}");
+    }
+    assert!(!on(PoiKind::SandPyramid, floor(1, 3, false)).contains(&spider));
+    let scorpion = CreatureKind::GiantScorpion;
+    assert!(!on(PoiKind::SandPyramid, floor(0, 3, false)).contains(&scorpion));
+    assert!(on(PoiKind::SandPyramid, floor(1, 3, false)).contains(&scorpion));
+    assert!(!on(PoiKind::RockCave, floor(2, 4, false)).contains(&scorpion));
+    assert!(!on(PoiKind::Castle, floor(0, 3, false)).contains(&scorpion));
+}
+
+#[test]
 fn quests_ask_only_for_those_on_every_level() {
     for site in PoiKind::ALL {
         let asked = who_lives_in(site, Roster::EVERY);

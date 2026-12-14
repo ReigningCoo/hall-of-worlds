@@ -90,6 +90,12 @@
     (kind: GiantLizard, biomes: [TropicalRainforest, Savanna, Desert], rarity: Uncommon, pack: (1, 1)),
     (kind: GiantLizard, biomes: [Woodland, Grassland], warmth: Hot, rarity: Rare, pack: (1, 1)),
     (kind: Tortoise, biomes: [Savanna, Desert, Grassland], warmth: Hot, rarity: Uncommon, pack: (1, 3)),
+    // Giant arachnids (Bestiary plan PR 11): spiders alone in the dark,
+    // damp forests, scorpions alone or in pairs in hot desert and scrub.
+    (kind: GiantSpider, biomes: [TropicalRainforest, TemperateRainforest], rarity: Uncommon, pack: (1, 2)),
+    (kind: GiantSpider, biomes: [SeasonalForest, BorealForest], rarity: Rare, pack: (1, 1)),
+    (kind: GiantScorpion, biomes: [Desert], warmth: Hot, rarity: Common, pack: (1, 2)),
+    (kind: GiantScorpion, biomes: [Savanna, Grassland], warmth: Hot, rarity: Rare, pack: (1, 1)),
     // Centaur herds on the open plains.
     (kind: Centaur, biomes: [Grassland, Savanna], rarity: Uncommon, pack: (3, 5)),
     // Scorpion men in hot desert.

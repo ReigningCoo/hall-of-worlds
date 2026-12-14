@@ -51,6 +51,8 @@ pub(super) fn blend(a: &Parts, b: &Parts, t: i32) -> Parts {
         coat_length,
         mandibles: mix(a.mandibles, b.mandibles, t),
         antennae: mix(a.antennae, b.antennae, t),
+        fangs: mix(a.fangs, b.fangs, t),
+        pincers: mix(a.pincers, b.pincers, t),
     }
 }
 
@@ -95,6 +97,8 @@ pub(in crate::body) fn scaled(parts: &Parts, share: i32) -> Parts {
         coat_length: size(parts.coat_length),
         mandibles: size(parts.mandibles),
         antennae: size(parts.antennae),
+        fangs: size(parts.fangs),
+        pincers: size(parts.pincers),
         ..*parts
     }
 }

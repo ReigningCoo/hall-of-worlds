@@ -18,6 +18,12 @@ pub enum Venom {
     /// A red giant ant's sting: a burning ache, draining Health a little and
     /// lowering Strength and Agility for a while.
     Formic,
+    /// A giant spider's bite (a drider's too): numbing, lowering Agility and
+    /// Perception more than it drains.
+    Spider,
+    /// A giant scorpion's sting (a scorpion man's too): sharp pain draining
+    /// Health quickly, weakening a little.
+    Scorpion,
 }
 
 impl Venom {
@@ -30,6 +36,16 @@ impl Venom {
                 dose(Stat::Strength, -1),
                 dose(Stat::Agility, -1),
             ],
+            Venom::Spider => vec![
+                dose(Stat::Health, -2),
+                dose(Stat::Agility, -2),
+                dose(Stat::Perception, -1),
+            ],
+            Venom::Scorpion => vec![
+                dose(Stat::Health, -3),
+                dose(Stat::Strength, -1),
+                dose(Stat::Toughness, -1),
+            ],
         }
     }
 
@@ -38,6 +54,7 @@ impl Venom {
     pub const fn quality(self) -> Quality {
         match self {
             Venom::Formic => Quality::Common,
+            Venom::Spider | Venom::Scorpion => Quality::Uncommon,
         }
     }
 

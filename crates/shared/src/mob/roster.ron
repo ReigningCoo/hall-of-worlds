@@ -6,10 +6,13 @@
 [
     // Hives underground.
     (kind: GiantAnt, bits: [0, 1]),
-    // Deep rock caves (giant spiders will share 2 and 3).
+    // Deep rock caves: driders with the giant spiders of their brood, which
+    // also haunt the dark forests (26, with the deer they take).
     (kind: Drider, bits: [2, 3]),
-    // The desert (giant scorpions and jackals will share 4 and 5).
+    (kind: GiantSpider, bits: [2, 3, 26]),
+    // The desert: scorpion men with the giant scorpions and jackals (4, 5).
     (kind: ScorpionMan, bits: [4, 5, 6]),
+    (kind: GiantScorpion, bits: [4, 5]),
     // Goblinoids: goblins and orcs raid together; kobolds keep to themselves.
     (kind: Goblin, bits: [7, 8]),
     (kind: Orc, bits: [8, 9]),

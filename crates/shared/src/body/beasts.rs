@@ -13,6 +13,7 @@ pub use sexes::{Sex, Sexes};
 pub use stage::JUVENILE_GROWN;
 pub use table::BEASTS;
 
+mod arachnids;
 mod bird_sexes;
 mod build;
 mod castrates;

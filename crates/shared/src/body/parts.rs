@@ -192,6 +192,12 @@ pub struct Parts {
     pub mandibles: i32,
     /// Antennae this long, up and forwards from the head, as an ant's.
     pub antennae: i32,
+    /// Fangs this long, hanging down and curving in under the front of the head,
+    /// as a spider's.
+    pub fangs: i32,
+    /// Pincers this long, reaching forwards from beside the head on jointed arms,
+    /// as a scorpion's.
+    pub pincers: i32,
 }
 
 /// A person: nothing more.
@@ -231,4 +237,6 @@ pub const NONE: Parts = Parts {
     coat_length: 0,
     mandibles: 0,
     antennae: 0,
+    fangs: 0,
+    pincers: 0,
 };

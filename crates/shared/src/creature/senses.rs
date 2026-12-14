@@ -70,6 +70,10 @@ impl CreatureKind {
             Leopard | Lion | Lynx | Tiger => 200,
             // Compound eyes round the head.
             GiantAnt => 270,
+            // A spider's eight eyes look every way; a scorpion's few, up
+            // on its head.
+            GiantSpider => 300,
+            GiantScorpion => 240,
             // Eyes on the sides of the head; a crocodile's set high and forwards.
             Crocodile => 260,
             GiantLizard | Tortoise => 300,
@@ -135,6 +139,10 @@ impl CreatureKind {
             Leopard | Lion | Lynx | Tiger => senses(Keen, DarkSight::Dark, Keen, Normal),
             // Weak eyes, a keen nose (its antennae) and feeling the ground shake.
             GiantAnt => senses(Poor, DarkSight::Dark, Normal, Keen),
+            // Both feel the ground and air shake through their legs and hairs
+            // better than they see.
+            GiantSpider => senses(Normal, DarkSight::Dark, Keen, Normal),
+            GiantScorpion => senses(Poor, DarkSight::Dark, Keen, Normal),
         }
     }
 }

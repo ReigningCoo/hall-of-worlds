@@ -22,6 +22,9 @@ use crate::sheet::{Attributes, Build};
 use crate::wilderness::BlockPos;
 
 #[cfg(test)]
+#[path = "wild_arachnid_tests.rs"]
+mod arachnid_tests;
+#[cfg(test)]
 #[path = "wild_plains_tests.rs"]
 mod plains_tests;
 #[cfg(test)]

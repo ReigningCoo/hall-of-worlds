@@ -255,8 +255,8 @@ impl Trait {
     /// perhaps only for one gender: `Choice::gender`).
     pub fn choices_for(self, kind: CreatureKind) -> &'static [Choice] {
         use CreatureKind::{
-            Birdfolk, Drider, Dwarf, Elf, GiantAnt, Goblin, Kobold, Lizardfolk, Minotaur, Orc,
-            ScorpionMan, Wolf,
+            Birdfolk, Drider, Dwarf, Elf, GiantAnt, GiantScorpion, GiantSpider, Goblin, Kobold,
+            Lizardfolk, Minotaur, Orc, ScorpionMan, Wolf,
         };
         match self {
             Self::Height => HEIGHT,
@@ -276,9 +276,9 @@ impl Trait {
             },
             Self::CoatColour => {
                 (livestock_coat(kind).or_else(|| wild_coat(kind))).unwrap_or(match kind {
-                    Drider => SPIDER_CHITIN,
+                    Drider | GiantSpider => SPIDER_CHITIN,
                     GiantAnt => ANT_CHITIN,
-                    ScorpionMan => SCORPION_CHITIN,
+                    ScorpionMan | GiantScorpion => SCORPION_CHITIN,
                     Wolf => WOLF_COAT,
                     Minotaur => BULL_COAT,
                     _ => HORSE_COAT,

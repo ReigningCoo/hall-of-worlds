@@ -11,6 +11,7 @@ use super::colours::{Colours, FLESH, material};
 use super::{CAMERA_AT, CAMERA_UP, OUTLINE_PIXELS, Part, VIEW_WIDTH};
 
 mod antlers;
+mod arachnid;
 mod arms;
 mod coat_hair;
 mod coat_shape;
@@ -165,6 +166,7 @@ fn neck_and_head(triangles: &mut Vec<Triangle>, layout: &Layout) {
     );
     features::head(triangles, layout, &layout.parts);
     insect::feelers(triangles, layout);
+    arachnid::jaws(triangles, layout);
 }
 
 /// A person's neck: round, from a little into the trunk to a little into the head.

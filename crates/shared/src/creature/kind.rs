@@ -50,6 +50,10 @@ pub enum CreatureKind {
     /// A giant lizard: a monitor as long as a man is tall, hunting by its
     /// tongue's taste of the air.
     GiantLizard,
+    /// A giant scorpion of the hot deserts: pincers and a venomous sting.
+    GiantScorpion,
+    /// A giant spider of caves and dark forests, its bite venomous.
+    GiantSpider,
     Goat,
     Goblin,
     Goose,

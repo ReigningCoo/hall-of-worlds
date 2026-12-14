@@ -15,6 +15,18 @@ pub(super) fn tail(triangles: &mut Vec<Triangle>, layout: &Layout, length: f32) 
         let (end, _) = path[3];
         blob(triangles, end, Vec3::new(1.0, 2.2, 1.0) * length * 0.06);
     }
+    if layout.parts.sting {
+        sting(triangles, &path);
+    }
+}
+
+/// A scorpion's sting at the tip of its tail: a bulb, and a barb curving on from it.
+fn sting(triangles: &mut Vec<Triangle>, path: &[(Vec3, f32); 4]) {
+    let (end, radius) = path[3];
+    let on = (end - path[2].0).normalize_or(Vec3::Z);
+    blob(triangles, end, Vec3::splat(radius * 1.4));
+    let barb = end + on * radius * 2.6 - Vec3::Y * radius * 1.2;
+    limb(triangles, &[(end, radius * 0.6), (barb, 2.0)]);
 }
 
 /// Where a tail this long runs, from its root to its tip, and how thick it is there.
@@ -68,6 +80,11 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
     };
     // Its thickness at the root and down it, by its shape.
     let [root, first, second, tip] = match tail_shape {
+        // A scorpion's tail, segments as wide as a third of its body, a bulb at the tip.
+        _ if layout.parts.sting => {
+            let wide = f(layout.spine.chest.half.0) * 0.4;
+            [wide, wide * 0.85, wide * 0.75, wide * 0.7]
+        }
         Tail::Plain => [thick, thick * 0.7, thick * 0.4, 8.0],
         Tail::Bushy => [thick * 0.9, thick * 1.35, thick * 1.2, thick * 0.45],
         Tail::Cat => [thick * 0.55, thick * 0.5, thick * 0.45, thick * 0.35],

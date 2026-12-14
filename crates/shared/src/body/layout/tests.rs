@@ -185,3 +185,16 @@ fn an_upper_body_has_nothing_of_the_lower_ones_behind() {
         );
     }
 }
+
+#[test]
+fn a_giant_scorpion_has_pincers_and_a_tail_to_a_sting() {
+    let parts = Layout::of(CreatureKind::GiantScorpion)
+        .expect("a body")
+        .parts;
+    assert!(
+        parts.sting && parts.tail > 0 && parts.pincers > 0,
+        "{parts:?}"
+    );
+    let spider = Layout::of(CreatureKind::GiantSpider).expect("a body").parts;
+    assert!(spider.fangs > 0 && spider.tail == 0, "{spider:?}");
+}

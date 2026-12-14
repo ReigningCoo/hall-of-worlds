@@ -409,6 +409,32 @@
         desires: [Food],
         bands: [(key: "group", weight: 1)],
     ),
+    // Giant arachnids (Bestiary plan PR 11): a spider waits in its lair for
+    // whatever comes near (wander 0, guarding high), then strikes; a scorpion
+    // keeps its own patch of desert and stings what won't leave it. Both fear
+    // fire, and the spider is kin to the drider's brood.
+    (
+        kind: GiantSpider,
+        temper: Hostile,
+        drives: (aggression: 70, courage: 60, curiosity: 30, wander: 0, cohesion: 20, guarding: 90, desire: 60),
+        defends: Nobody,
+        alarm: Some((call: "hiss", loudness: 6)),
+        hunts: [Rabbit, Hare, Chicken, Duck, Goat, Sheep, Deer, Fox, Pigeon, Quail],
+        fears_fire: true,
+        desires: [Food],
+        bands: [(key: "lone", weight: 1, allies: [Drider])],
+    ),
+    (
+        kind: GiantScorpion,
+        temper: Territorial,
+        drives: (aggression: 60, courage: 70, curiosity: 20, wander: 20, cohesion: 0, guarding: 80, desire: 50),
+        defends: Nobody,
+        alarm: Some((call: "rattle", loudness: 8)),
+        hunts: [Rabbit, Hare, Jackal, Chicken, Quail, GiantLizard],
+        fears_fire: true,
+        desires: [Food],
+        bands: [(key: "lone", weight: 1, allies: [ScorpionMan])],
+    ),
     // Hive creatures (mob combat abilities plan PR 12): a hive is a family of
     // castes round a queen, rolling one of its race's breeds. A breed's
     // `weights` and `defence` shape its colony's behaviour (plan PR 13); hives

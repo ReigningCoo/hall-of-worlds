@@ -16,8 +16,27 @@ fn only_a_giant_ants_sting_carries_venom() {
     assert!(Natural::Sting.venom(CreatureKind::GiantAnt).is_some());
     assert_eq!(CreatureKind::GiantAnt.venom(Natural::Bite), None);
     assert_eq!(CreatureKind::Wolf.venom(Natural::Bite), None);
-    // Scorpion men's stings wait for the scorpions (PR 11).
-    assert!(Natural::Sting.venom(CreatureKind::ScorpionMan).is_none());
+}
+
+#[test]
+fn spiders_bite_and_scorpions_sting_with_venom() {
+    use CreatureKind::{Drider, GiantScorpion, GiantSpider, ScorpionMan};
+    assert_eq!(GiantSpider.venom(Natural::Bite), Some(Venom::Spider));
+    assert_eq!(Drider.venom(Natural::Bite), Some(Venom::Spider));
+    assert_eq!(GiantScorpion.venom(Natural::Sting), Some(Venom::Scorpion));
+    assert_eq!(ScorpionMan.venom(Natural::Sting), Some(Venom::Scorpion));
+    // The scorpion's pincers only grip; a drider's fists are a person's.
+    assert_eq!(GiantScorpion.venom(Natural::Claws), None);
+    assert_eq!(Drider.venom(Natural::Fist), None);
+    // Every kind that strikes with a venomous weapon can reach it.
+    for kind in [GiantSpider, GiantScorpion, Drider, ScorpionMan] {
+        assert!(
+            kind.natural_weapons()
+                .iter()
+                .any(|natural| kind.venom(*natural).is_some()),
+            "{kind:?}"
+        );
+    }
 }
 
 #[test]
