@@ -62,3 +62,30 @@ fn ambushes_near_a_camp_are_much_more_common_than_away() {
     assert!(ambushers.len() >= 300, "{} ambushers", ambushers.len());
     assert!(ambushers.iter().all(|mob| (mob.position.1 - 32).abs() <= 3));
 }
+
+/// A camp found in the test world's chunks, as the world map has it.
+fn a_camp() -> (crate::poi::PoiMap, crate::poi::Poi) {
+    let params = crate::world::WorldParams::from_seed(Seed::new(12345));
+    let pois = crate::poi::PoiMap::new(&params, params.seed.derive("pois"));
+    let camp = (0..128)
+        .flat_map(|y| (0..128).map(move |x| ChunkPos { x, y }))
+        .filter_map(|chunk| pois.in_chunk(chunk))
+        .find(|poi| poi.kind == PoiKind::BanditCamp)
+        .expect("a bandit camp");
+    (pois, camp)
+}
+
+#[test]
+fn a_cleared_camp_raids_no_more() {
+    let (pois, camp) = a_camp();
+    let beside = ChunkPos {
+        x: camp.chunk.x + 1,
+        y: camp.chunk.y,
+    };
+    let raid = raid_near(&pois, beside, |_| false).expect("raided beside its camp");
+    assert_eq!(raid.camp, camp.seed);
+    let cleared = |chunk: ChunkPos| chunk == camp.chunk;
+    // Only another camp still standing could raid there now.
+    let after = raid_near(&pois, beside, cleared);
+    assert!(after.is_none_or(|raid| raid.camp != camp.seed));
+}

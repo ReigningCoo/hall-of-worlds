@@ -123,6 +123,7 @@ fn arrive(client: &mut Client, world: &mut ServerWorld, place: Option<QuestPlace
     if let Some(place) = place {
         advance(client, world, Event::Arrived(place), now);
     }
+    super::camps::fail_cleared(client, world, now);
     super::arrivals::quest_mobs(client, world);
     if let Some(town) = client.quest_seen.town {
         send_markers(client, world, town, now);
@@ -162,4 +163,5 @@ pub(crate) fn killed(client: &mut Client, world: &mut ServerWorld, kill: &crate:
         },
         now,
     );
+    super::camps::band_killed(client, world, kill, now);
 }

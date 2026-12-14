@@ -29,6 +29,9 @@ pub enum Hook {
     /// Bringing back a part of the site's creatures of this kind, dropped only
     /// for the quester (owner).
     Collect(CreatureKind),
+    /// Every one of the site's own band slain: a bandit camp's, for its
+    /// bounty (`bounty`), the ambushers on the roads round it not counted.
+    Band,
     // New hooks go at the end: messages carry one by its place.
 }
 
@@ -48,7 +51,7 @@ impl Hook {
         let place = PlaceKind::of_poi(kind);
         let mut hooks = Vec::new();
         // A bandit camp's people are its band, never "slay a human": no boss
-        // there until its bounty (Bestiary plan PR 5).
+        // there, only its bounty (`Hook::Band`, Bestiary plan PR 5).
         if has_boss(place) && !slain_with_weights(kind, poi.roster).is_empty() {
             hooks.push(Self::Boss);
         }

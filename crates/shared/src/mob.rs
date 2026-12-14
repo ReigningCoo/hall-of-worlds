@@ -41,7 +41,7 @@ mod wild;
 mod wild_looks;
 mod wild_prey;
 mod wild_shares;
-pub use camp::{CAMP_BANDITS, CAMP_MAGES, camp_band};
+pub use camp::{CAMP_BANDITS, CAMP_MAGES, camp_band, camp_bandits};
 pub use caught::{small_game, wild_body};
 pub use chosen::{chosen_spawns, spawn_at, spawn_in_band};
 #[cfg(test)]

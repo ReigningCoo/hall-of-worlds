@@ -13,6 +13,7 @@ mod boss_kill;
 mod boss_signs;
 mod bosses;
 mod cache;
+mod camps;
 mod clock;
 #[cfg(feature = "debug-api")]
 pub(crate) mod debug_api;
@@ -48,6 +49,7 @@ pub(crate) use alms::copper_in;
 pub(crate) use ask::answer_quest;
 pub(crate) use bosses::boss_quest;
 pub(crate) use cache::TownQuests;
+pub(crate) use camps::is_cleared as camp_cleared;
 pub(crate) use clock::unix_now;
 pub(crate) use dungeon::{came_out, dungeon_of, dungeon_poi, enter as enter_dungeon};
 pub(crate) use dungeon_entrance::{entrance_in, entrance_near};
@@ -102,6 +104,8 @@ fn send_markers(client: &mut Client, world: &mut ServerWorld, town: ChunkPos, no
 
 #[cfg(test)]
 mod boss_tests;
+#[cfg(test)]
+mod camps_tests;
 #[cfg(test)]
 mod chain_tests;
 #[cfg(test)]

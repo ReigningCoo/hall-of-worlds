@@ -154,9 +154,12 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
     let land = world.wilderness.wild.habitat_of(block);
     let width = world.wilderness.wild.width();
     let roster = world.pois.roster();
-    // A bandit camp near by raids the roads (Bestiary plan PR 4).
+    // A bandit camp near by raids the roads (Bestiary plan PR 4), until its
+    // bounty clears it (PR 5).
     let (x, y, _, _) = world.wilderness.wild.block_bounds(block);
-    let raid = raid_near(&world.pois, world.wilderness.wild.chunk_of(x, y));
+    let cleared = &world.quests.cleared_camps;
+    let chunk = world.wilderness.wild.chunk_of(x, y);
+    let raid = raid_near(&world.pois, chunk, |camp| cleared.contains(&camp));
     let plan = wild_spawns(
         seed,
         block,

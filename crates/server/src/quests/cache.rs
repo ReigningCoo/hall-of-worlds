@@ -2,7 +2,7 @@
 //! milliseconds a town): its normal quests, and its dailies by day. Not
 //! saved: the same seed always makes the same quests.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
 use shared::poi::{ChunkPos, Poi};
@@ -28,6 +28,8 @@ pub(crate) struct TownQuests {
     pub(super) bosses: super::bosses::Bosses,
     /// Who is inside each quest dungeon copy (`dungeon_share`).
     pub(super) copies: super::Copies,
+    /// Bandit camps cleared by their bounty (`camps`), saved with the world.
+    pub(crate) cleared_camps: BTreeSet<ChunkPos>,
 }
 
 /// A town's givers' buildings and its normal quests.
@@ -39,13 +41,14 @@ pub(crate) struct Town {
 }
 
 impl TownQuests {
-    pub(crate) fn new(params: &WorldParams) -> Self {
+    pub(crate) fn new(params: &WorldParams, cleared_camps: BTreeSet<ChunkPos>) -> Self {
         Self {
             roads: Roads::new(params),
             towns: HashMap::new(),
             dailies: HashMap::new(),
             bosses: HashMap::new(),
             copies: super::Copies::default(),
+            cleared_camps,
         }
     }
 

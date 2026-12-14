@@ -62,6 +62,11 @@ pub(crate) struct Kill {
     pub hostile: bool,
     /// Someone escorted: their quester and quest, which fails.
     pub escort: Option<(Id, shared::quest::QuestId)>,
+    /// The site whose save keeps it (its own site's for a site's mob about in
+    /// the wilderness, as a bandit camp's are), and its band: a camp's
+    /// bounty counts its own band's dead (`quests/camps.rs`).
+    pub home: SiteId,
+    pub band: shared::behaviour::Band,
 }
 
 impl Kill {

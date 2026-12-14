@@ -30,6 +30,9 @@ pub enum Slot {
     /// A city's artifact line: its giver's `step`th quest (0 first), each
     /// needing the one before.
     Artifact { step: u8 },
+    /// The town's share of the bounty on the bandit camp in chunk `camp`
+    /// (`bounty`): every town in reach offers one, the camp cleared once.
+    Bounty { camp: ChunkPos },
     // New slots go at the end: messages carry one by its place.
 }
 

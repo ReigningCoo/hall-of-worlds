@@ -44,7 +44,9 @@ fn quests_keep_to_the_rules() {
                 assert!(step.after.iter().all(|&a| usize::from(a) < i), "{quest:?}");
                 if let Target::Poi { chunk, hook } = step.target {
                     let poi = world.pois.in_chunk(chunk).unwrap();
-                    assert!(Hook::of_poi(&poi).contains(&hook));
+                    // A camp's bounty is its own hook (`bounty_tests`).
+                    let bounty = matches!(quest.id.slot, Slot::Bounty { .. });
+                    assert!(Hook::of_poi(&poi).contains(&hook) || bounty);
                     let reach = radius(town.kind, quest.kind == QuestKind::Daily);
                     assert!(super::world::within(&world.pois, town, &poi, reach));
                     if hook.is_exclusive() {

@@ -26,6 +26,9 @@ pub struct WorldSave {
     /// (`ServerSave::action_ticks`): only read if that isn't saved yet.
     #[serde(default)]
     pub action_ticks: u64,
+    /// Bandit camps cleared by their bounty, by chunk (Bestiary plan PR 5).
+    #[serde(default)]
+    pub cleared_camps: std::collections::BTreeSet<shared::poi::ChunkPos>,
 }
 
 /// `server.ron`: the server's own clocks, which every world goes by, and

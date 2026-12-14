@@ -10,6 +10,7 @@
 
 mod area;
 mod artifact_line;
+mod bounty;
 mod daily;
 mod dungeon;
 mod feeder;
@@ -39,6 +40,7 @@ mod template;
 mod town;
 mod world;
 
+pub use bounty::{BOUNTY_A_BANDIT, bounty_pay, bounty_towns};
 pub use daily::{SECONDS_PER_DAY, daily_givers, daily_quest, utc_day};
 pub use dungeon::{DUNGEON_KIND, DungeonWay, HIDDEN_KIND, QuestDungeon};
 pub use feeder::{feeder_destination, feeds_into};

@@ -145,6 +145,8 @@ fn a_giver_offers_one_quest_at_a_time() {
         let offers = offers::giver_offers(&test.client, &mut test.world, town, building, NOW);
         (offers.into_iter())
             .filter(|offer| offer.quest.kind != shared::quest::QuestKind::Daily)
+            // Camps' bounties are offered alongside, as dailies are.
+            .filter(|offer| !matches!(offer.quest.id.slot, shared::quest::Slot::Bounty { .. }))
             .count()
     };
     assert_eq!(normal(&mut test), 1);

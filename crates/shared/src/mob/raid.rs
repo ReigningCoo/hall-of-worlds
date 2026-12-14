@@ -68,9 +68,13 @@ impl Raid {
 }
 
 /// The nearest bandit camp within `RAID_REACH` chunks of `chunk` (ties by
-/// the smaller chunk), raiding round it: `None` if there is none. The server
-/// leaves out cleared camps (Bestiary plan PR 5).
-pub fn raid_near(pois: &PoiMap, chunk: ChunkPos) -> Option<Raid> {
+/// the smaller chunk), raiding round it: `None` if there is none. Camps
+/// `cleared` (their bounty's band slain, Bestiary plan PR 5) raid no more.
+pub fn raid_near(
+    pois: &PoiMap,
+    chunk: ChunkPos,
+    cleared: impl Fn(ChunkPos) -> bool,
+) -> Option<Raid> {
     let mut camps: Vec<(i64, ChunkPos, Seed)> = Vec::new();
     for dy in -RAID_REACH..=RAID_REACH {
         for dx in -RAID_REACH..=RAID_REACH {
@@ -81,7 +85,7 @@ pub fn raid_near(pois: &PoiMap, chunk: ChunkPos) -> Option<Raid> {
             let Some(poi) = pois.in_chunk(at) else {
                 continue;
             };
-            if poi.kind == PoiKind::BanditCamp {
+            if poi.kind == PoiKind::BanditCamp && !cleared(poi.chunk) {
                 camps.push((dx.abs().max(dy.abs()), poi.chunk, poi.seed));
             }
         }
