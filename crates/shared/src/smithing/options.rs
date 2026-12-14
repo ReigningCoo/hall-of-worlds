@@ -110,5 +110,7 @@ pub fn request_for(draft: &Draft, used: &[ItemKind]) -> RollRequest {
     }
     let mut request = OPTIONS.kept(draft.kind, draft.request, &used);
     request.construction = draft.request.construction;
+    // A trap's piece is what it is, decided by no tool (traps plan PR 10).
+    request.trap = draft.request.trap;
     request
 }

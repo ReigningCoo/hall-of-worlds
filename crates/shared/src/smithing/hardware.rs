@@ -55,7 +55,7 @@ const IRON_OR_STEEL: &[Material] = &[Iron, Steel];
 
 /// Everything Smithing makes from a Bar besides parts, in the order the
 /// Patterns tab lists them.
-pub const HARDWARE: [Hardware; 19] = [
+pub const HARDWARE: [Hardware; 20] = [
     // Kitchen tools.
     raised_or_cast(K::Pan, &[Iron, Steel, Copper, Brass]),
     raised_or_cast(K::Cauldron, &[Iron, Bronze, Copper, Brass]),
@@ -86,6 +86,8 @@ pub const HARDWARE: [Hardware; 19] = [
     hardware(K::Chisel, IRON_OR_STEEL, &[Sharpen]),
     // Alchemy's iron or bronze mortar and its pestle.
     hardware(K::MortarAndPestle, &[Iron, Bronze, Brass], &[Finish]),
+    // Traps (traps plan PR 10): each piece's own steps (`trap_finish`).
+    hardware(K::Trap, IRON_OR_STEEL, &[]),
 ];
 
 impl Hardware {

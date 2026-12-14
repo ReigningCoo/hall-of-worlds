@@ -12,6 +12,7 @@ use super::{Product, Tool};
 use crate::craft::{Decides, Draft, OptionTable};
 use crate::item::ItemKind;
 use crate::item_form::{Field, RollRequest, fields};
+use crate::trap::{TrapCraft, craft_makes, craft_piece};
 use crate::vessel::VesselKind;
 
 /// Every row: the first covering a kind and an option counts.
@@ -94,14 +95,14 @@ pub fn request_for(draft: &Draft, product: &Product, used: &[Tool]) -> RollReque
     if takes.contains(&Field::Vessel) {
         request.vessel = Some(LEATHER_VESSEL);
     }
+    // A trap's piece is what it is, decided by no tool (traps plan PR 10).
+    request.trap = craft_piece(draft.kind, draft.request.trap, TrapCraft::Leatherwork);
     request
 }
 
 /// Whether a draft asks for what Leatherwork can't make of its kind: a
-/// vessel other than a waterskin.
+/// vessel other than a waterskin, a trap another craft makes.
 pub fn draft_allowed(draft: &Draft) -> bool {
-    draft
-        .request
-        .vessel
-        .is_none_or(|vessel| vessel == LEATHER_VESSEL)
+    let vessel = (draft.request.vessel).is_none_or(|vessel| vessel == LEATHER_VESSEL);
+    vessel && craft_makes(draft.kind, draft.request.trap, TrapCraft::Leatherwork)
 }

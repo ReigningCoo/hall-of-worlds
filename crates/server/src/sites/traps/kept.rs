@@ -1,7 +1,9 @@
 //! Where traps are kept (traps plan PR 4): in their site level's save
 //! (`LevelSave::traps`), by the site's own cells. A cutout's in the
 //! wilderness is its site's first level's (`Mirror`), so a player there meets
-//! the same traps as one in the site.
+//! the same traps as one in the site. The wilderness's own cells keep theirs
+//! (snares and jaw traps set to hunt, PR 10) on its one level, by the
+//! visit's cells as its bodies are.
 
 use shared::id::Id;
 use shared::trap::SetTrap;
@@ -19,12 +21,14 @@ pub(crate) struct TrapPlace {
 
 impl Visit {
     /// The level and its own cell where cell `(x, y)` of this visit's level
-    /// keeps its traps: a cutout's site in the wilderness (none elsewhere
-    /// there), else the visit's own level.
+    /// keeps its traps: a cutout's site in the wilderness (none in a cutout
+    /// with no site), else the visit's own level.
     pub(crate) fn trap_cell(&self, (x, y): (i64, i64)) -> Option<(TrapPlace, (i32, i32))> {
-        let (site, index, (x, y)) = match self.is_wilderness() {
-            true => (self.mirrors.iter()).find_map(|m| m.of(x, y).map(|at| (m.id, m.index, at)))?,
-            false => (self.id, self.index, (x, y)),
+        let mirrored = (self.mirrors.iter()).find_map(|m| m.of(x, y).map(|at| (m.id, m.index, at)));
+        let (site, index, (x, y)) = match mirrored {
+            Some(mirrored) if self.is_wilderness() => mirrored,
+            _ if self.is_wilderness() && self.shares(x, y) => return None,
+            _ => (self.id, self.index, (x, y)),
         };
         let cell = (i32::try_from(x).ok()?, i32::try_from(y).ok()?);
         Some((TrapPlace { site, index }, cell))
@@ -35,20 +39,20 @@ impl Visit {
         self.trap_cell(self.position())
     }
 
-    /// The levels whose traps can be met on this visit: its own, or in the
+    /// The levels whose traps can be met on this visit: its own, and in the
     /// wilderness its cutouts' sites'.
     pub(crate) fn trap_places(&self) -> Vec<TrapPlace> {
+        let own = TrapPlace {
+            site: self.id,
+            index: self.index,
+        };
+        let mirrored = (self.mirrors.iter()).map(|m| TrapPlace {
+            site: m.id,
+            index: m.index,
+        });
         match self.is_wilderness() {
-            true => (self.mirrors.iter())
-                .map(|m| TrapPlace {
-                    site: m.id,
-                    index: m.index,
-                })
-                .collect(),
-            false => vec![TrapPlace {
-                site: self.id,
-                index: self.index,
-            }],
+            true => mirrored.chain([own]).collect(),
+            false => vec![own],
         }
     }
 
@@ -56,9 +60,10 @@ impl Visit {
     /// `trap_cell` the other way.
     pub(crate) fn visit_cell(&self, place: TrapPlace, (x, y): (i32, i32)) -> Option<(i64, i64)> {
         let (x, y) = (i64::from(x), i64::from(y));
-        if !self.is_wilderness() {
-            let own = place.site == self.id && place.index == self.index;
-            return own.then_some((x, y));
+        let own = place.site == self.id && place.index == self.index;
+        if !self.is_wilderness() || own {
+            let kept = self.trap_cell((x, y)).is_some_and(|(p, _)| p == place);
+            return (own && kept).then_some((x, y));
         }
         (self.mirrors.iter())
             .filter(|m| m.id == place.site && m.index == place.index)

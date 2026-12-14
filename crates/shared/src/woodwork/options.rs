@@ -9,6 +9,7 @@ use crate::craft::{Decides, Draft, OptionTable};
 use crate::item::ItemKind;
 use crate::item_form::{Field, RollRequest};
 use crate::ranged::{Ammo, AmmoMake, Head};
+use crate::trap::{TrapCraft, craft_piece};
 
 /// The Chisel shapes an arrow's or bolt's head; the Mallet sets a cask's
 /// size as it is raised; furniture's design is carved or joined and its
@@ -74,6 +75,8 @@ pub fn head_allowed(draft: &Draft) -> bool {
 pub fn request_for(draft: &Draft, product: &Product, used: &[Tool]) -> RollRequest {
     let used: Vec<ItemKind> = used.iter().filter_map(|&tool| tool_kind(tool)).collect();
     let mut request = OPTIONS.kept(draft.kind, draft.request, &used);
+    // A trap's piece is what it is, decided by no tool (traps plan PR 10).
+    request.trap = craft_piece(draft.kind, draft.request.trap, TrapCraft::Woodwork);
     if request.ammo.is_none()
         && let Some(&(ammo, _)) = Ammo::of_kind(product.kind).first()
     {

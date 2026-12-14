@@ -30,6 +30,7 @@ mod fire;
 mod go_off;
 mod hit;
 mod holds;
+mod hunt;
 mod in_play;
 mod kept;
 mod known;
@@ -126,6 +127,8 @@ pub(in crate::sites) fn ensure_traps(
 mod denizen_tests;
 #[cfg(test)]
 mod effects_tests;
+#[cfg(test)]
+mod hunt_tests;
 #[cfg(test)]
 mod known_tests;
 #[cfg(test)]

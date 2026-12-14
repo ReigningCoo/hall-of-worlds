@@ -20,7 +20,7 @@ use super::creatures::Present;
 use super::ending::{dispel_on_targets, end_on_targets};
 use super::harm::harm_targets;
 use super::heal::{heal_amount, heal_targets};
-use super::identify::identify_targets;
+use super::identify::{identify_cells, identify_targets};
 use super::knock::knock_targets;
 use super::lasting::lay_lasting;
 use super::mana::mana_targets;
@@ -85,6 +85,9 @@ pub(super) fn land(
         }
         if does.identifies || does.conceals {
             did |= identify_targets(clients, at, targets, does.identifies);
+        }
+        if does.identifies {
+            did |= identify_cells(clients, caster, world, cells);
         }
         if does.gives_mana || does.drains_mana {
             let on = (&mut *world, at);

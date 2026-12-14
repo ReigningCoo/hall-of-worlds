@@ -73,7 +73,7 @@ use ItemKind as K;
 use Tool::{Awl, Last, RoundKnife};
 
 /// Every product, in the order the panel lists them.
-pub const PRODUCTS: [Product; 35] = [
+pub const PRODUCTS: [Product; 37] = [
     // Footwear of the leather builds, shaped on the Last.
     product(K::Shoes, &[RoundKnife, Awl, Last]),
     product(K::Boots, &[RoundKnife, Awl, Last]),
@@ -126,6 +126,10 @@ pub const PRODUCTS: [Product; 35] = [
     buckled(product(K::Frog, &[RoundKnife, Awl]), 1),
     // Parts: straps for Smithing's plate, cords and thongs for necklaces.
     cut(K::Strap, 4),
+    // Traps (traps plan PR 10): a snare's noose and a tripwire cut from a
+    // cord (`trap::TrapPiece::made_by`).
+    cut(K::Trap, 1),
+    cut(K::TrapTrigger, 1),
 ];
 
 /// Leather cords and thongs, cut by the dozen (owner: for Jewellery's

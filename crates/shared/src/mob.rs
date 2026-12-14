@@ -16,6 +16,7 @@ use crate::rng::Seed;
 use crate::sheet::{Appearance, Attributes, Build, Feeling};
 use crate::wear::WornLook;
 
+mod caught;
 mod chosen;
 mod gear;
 mod herd;
@@ -34,6 +35,7 @@ mod wild;
 mod wild_looks;
 mod wild_prey;
 mod wild_shares;
+pub use caught::{small_game, wild_body};
 pub use chosen::{chosen_spawns, spawn_at};
 #[cfg(test)]
 use gear::gear_of;

@@ -31,6 +31,7 @@ mod run;
 mod side;
 mod tabs;
 mod tool;
+mod trap_only;
 mod work_space;
 
 use bevy::prelude::*;
@@ -53,6 +54,7 @@ pub use tabs::{BOOK, DESIGN, chosen_tab, show_tab};
 pub use tool::{
     DRAG_PIXELS, TOOL, ToolLook, ToolShape, WRONG, spawn_insert_mark, spawn_step, spawn_tool,
 };
+pub use trap_only::trap_only;
 // A work piece's box: for the crafts that keep work pieces between runs
 // (Smithing's blanks); Woodwork's parts are wood stock.
 #[allow(unused_imports)]

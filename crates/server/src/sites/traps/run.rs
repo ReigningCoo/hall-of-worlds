@@ -2,7 +2,8 @@
 //! (each checked again: one gone, spent or made safe since does nothing),
 //! the held struggling (`holds.rs`), and each site level's mobs' moves into
 //! a trap's cell (`stepped.rs`), fire reaching flaming traps and burning
-//! (`fire.rs`). The wilderness's mobs set off nothing yet.
+//! (`fire.rs`), snares in the wilderness hunting (`hunt.rs`). The
+//! wilderness's mobs set off nothing yet.
 
 use std::collections::BTreeMap;
 
@@ -19,6 +20,7 @@ pub(crate) fn run_traps(clients: &mut [Client], world: &mut ServerWorld) {
     super::fire::run_fire(world, clients, now);
     struggle(world, clients, now);
     watch_mobs(world, clients, now);
+    super::hunt::hunt(world, now);
 }
 
 /// Sequences' traps due by `now` go off.

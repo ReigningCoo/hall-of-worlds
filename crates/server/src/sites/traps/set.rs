@@ -4,8 +4,9 @@
 //! a cell, a door, a chest) and no trap is yet, worked at for
 //! `trap::work_ms`. Its quality is the lesser of the item's and Traps ›
 //! Setting's (`set_quality`), a coatable device keeps its poison, and it
-//! catches only mobs and animals. Never in The Way Inn or a town, nor yet in
-//! the wilderness (snares there come with hunting, PR 10); at most
+//! catches only mobs and animals. Never in The Way Inn or a town; in the
+//! wilderness only a snare or jaw trap on its own cells, to hunt small game
+//! (`trap::hunts`, `hunting.rs`), keeping Survival › Hunting › Trapping; at most
 //! `MOST_OWN_TRAPS` a character, each gone after `OWN_TRAP_SECONDS`
 //! (`own.rs`). Linked after one of theirs (`link_after`), it goes off in its
 //! sequence. Checked when asked and again when the work is done.
@@ -20,8 +21,8 @@ use shared::item_form::ItemForm;
 use shared::protocol::{Landed, ServerMessage};
 use shared::skill::SkillId;
 use shared::trap::{
-    MOST_OWN_TRAPS, SET_PRACTICE, SETTING, SetRefused, SetTrap, Setter, TrapAt, TrapPiece,
-    link_after, set_quality, work_ms,
+    MOST_OWN_TRAPS, SET_PRACTICE, SETTING, SetRefused, SetTrap, Setter, TRAPPING, TrapAt,
+    TrapPiece, hunts, link_after, set_quality, work_ms,
 };
 
 use super::disarm::{landed, work_ticks};
@@ -103,6 +104,8 @@ pub(crate) fn land_set(client: &mut Client, world: &mut ServerWorld, order: SetO
     let now = crate::quests::unix_now().max(0) as u64;
     let mut trap = SetTrap::own(new_id(), piece, order.at, quality, client.entity_id(), now);
     trap.coating = item.coating.filter(|_| coatable(piece));
+    let trapping = SkillId::find(TRAPPING).map_or(0, |s| client.sheet.skills.percent(s));
+    trap.trapping = trapping.min(100) as u8;
     let levels = &mut world.site_mut(order.place.site).levels;
     let traps = levels
         .entry(order.place.index)
@@ -132,7 +135,7 @@ fn check(
 ) -> Result<(SetOrder, TrapPiece), SetRefused> {
     let (_, piece) = carried_piece(client, item).ok_or(SetRefused::NotCarried)?;
     let visit = client.visit.as_ref().ok_or(SetRefused::NotHere)?;
-    if !may_set_on(visit) {
+    if !may_set_on(visit, piece) {
         return Err(SetRefused::NotHere);
     }
     let (px, py) = visit.position();
@@ -193,15 +196,15 @@ fn coatable(piece: TrapPiece) -> bool {
     matches!(piece, TrapPiece::Device(device) if device.coatable())
 }
 
-/// Whether traps may be set on this visit: a site's level, never The Way
-/// Inn's, a town's or (until hunting) the wilderness.
-fn may_set_on(visit: &Visit) -> bool {
+/// Whether `piece` may be set on this visit: on a site's level, never The
+/// Way Inn's or a town's; in the wilderness only a hunting trap.
+fn may_set_on(visit: &Visit, piece: TrapPiece) -> bool {
     let inn = matches!(
         visit.id(),
         SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnRoom(_)
     );
     let town = visit.poi().is_some_and(|poi| poi.kind.is_town());
-    !inn && !town && !visit.is_wilderness()
+    !inn && !town && (!visit.is_wilderness() || hunts(piece))
 }
 
 /// Whether there is something at `at` (the visit's cells) to set a trap on:

@@ -271,3 +271,45 @@ fn the_lathe_counts_as_the_workbenchs_and_a_finish_is_a_step() {
         "a potion finish lasts"
     );
 }
+
+/// A trap draft asking `piece` (traps plan PR 10).
+fn trap_draft(kind: ItemKind, piece: Option<crate::trap::TrapPiece>) -> Draft {
+    let request = RollRequest {
+        trap: piece,
+        ..RollRequest::NONE
+    };
+    Draft::new(kind, None, request)
+}
+
+fn trap_of(item: &Item) -> Option<crate::trap::TrapPiece> {
+    match &item.form {
+        Some(ItemForm::Trap(trap)) => Some(trap.piece),
+        _ => None,
+    }
+}
+
+#[test]
+fn deadfalls_and_pressure_plates_are_woodworks_traps() {
+    use crate::trap::{Device, TrapPiece, TriggerItem};
+    let (_, deadfall) = make_in_any_wood(ItemKind::Trap);
+    assert_eq!(
+        trap_of(&deadfall.item),
+        Some(TrapPiece::Device(Device::Deadfall))
+    );
+    let (_, plate) = make_in_any_wood(ItemKind::TrapTrigger);
+    let plate_piece = TrapPiece::Trigger(TriggerItem::PressurePlate);
+    assert_eq!(trap_of(&plate.item), Some(plate_piece));
+    // A snare is Leatherwork's.
+    let product = Product::of(ItemKind::Trap).unwrap();
+    let snare = trap_draft(ItemKind::Trap, Some(TrapPiece::Device(Device::Snare)));
+    let row = steps(product.tools);
+    let wood = Material::Oak;
+    let parts: Vec<Item> = (product.parts.iter())
+        .map(|&b| piece(wood, b, None))
+        .collect();
+    let parts: Vec<&Item> = parts.iter().collect();
+    assert_eq!(
+        making(&snare, &row, &parts).check(),
+        Err(MakeRefused::NotMade)
+    );
+}

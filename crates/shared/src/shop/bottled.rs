@@ -53,6 +53,10 @@ pub fn stock_request(shop: BuildingKind, item: ItemKind, seed: Seed) -> RollRequ
     if let Some(request) = super::jewellers::jewellery_request(shop, item, seed) {
         return request;
     }
+    // A blacksmith's and a leatherworker's traps (`traps.rs`).
+    if let Some(request) = super::traps::trap_request(shop, item, seed) {
+        return request;
+    }
     // A potter's and a glassworks' wares and vessels (`workshops.rs`).
     if let Some(request) = super::workshops::workshop_request(shop, item, seed) {
         return request;

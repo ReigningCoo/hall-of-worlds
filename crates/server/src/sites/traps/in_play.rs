@@ -1,7 +1,7 @@
 //! What traps are doing, in memory only (traps plan PR 4): sequences' traps
 //! still to go off, creatures held, and where each site's mobs last stood so
 //! their moves into a trap's cell are seen; fire reaching cells and oil
-//! burning (PR 8). Never saved: a sequence, hold or fire is over by the time
+//! burning (PR 8), the game hour snares last hunted in (PR 10). Never saved: a sequence, hold or fire is over by the time
 //! anyone comes back.
 
 use std::collections::BTreeMap;
@@ -63,6 +63,9 @@ pub(crate) struct TrapsInPlay {
     pub(crate) kindled: Vec<Kindled>,
     /// Oil and pitch burning (`fire.rs`).
     pub(crate) burning: Vec<Burning>,
+    /// The game hour snares last hunted in (`hunt.rs`); none until the
+    /// first tick.
+    pub(crate) hunted_hour: Option<u64>,
 }
 
 /// Fire reaching `cell` on `place` once the server's clock reaches `due_ms`:

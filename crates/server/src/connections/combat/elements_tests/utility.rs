@@ -75,3 +75,36 @@ fn a_teleport_goes_straight_to_a_cell_in_sight_once() {
     run(&mut test, 10, false);
     assert_eq!(test.client.visit.as_ref().unwrap().spot(), to);
 }
+
+#[test]
+fn identify_on_the_ground_finds_a_trap_there_with_its_kind() {
+    use shared::trap::{Device, SetTrap, Setter, TrapAt, TrapPiece};
+    let mut test = magician();
+    let visit = test.client.visit.as_ref().unwrap();
+    let (x, y) = visit.position();
+    let place = crate::sites::traps::TrapPlace {
+        site: visit.id(),
+        index: visit.index(),
+    };
+    let at = TrapAt::Cell {
+        x: x as i32,
+        y: y as i32,
+    };
+    let piece = TrapPiece::Device(Device::JawTrap);
+    let trap = SetTrap::new(
+        crate::ids::new_id(),
+        piece,
+        at,
+        Default::default(),
+        Setter::Site,
+    );
+    let id = trap.id;
+    let level = (test.world.site_mut(place.site).levels)
+        .entry(place.index)
+        .or_default();
+    level.traps.get_or_insert_default().push(trap);
+    assert_eq!(test.client.remembered_trap(place, id), None);
+    let _ = cast(&mut test, &on_self(&[(Effect::Identify, 1)]), None);
+    let known = test.client.remembered_trap(place, id).expect("found");
+    assert_eq!(known.piece, Some(piece));
+}

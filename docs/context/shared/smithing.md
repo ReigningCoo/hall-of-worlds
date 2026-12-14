@@ -9,7 +9,8 @@ Smithing (smithing plan, owner 2026-12-01; plan in `docs/context/smithing.md`, r
 - `smithing/skills.rs`: the sub-skills' paths, `GENERAL`, `PRODUCTS`.
 - `smithing/metal.rs`: `MetalNeeds`, `metal_needs`.
 - `smithing/hammer.rs`: `SMITHS_HAMMERS`, `is_smiths_hammer`.
-- `smithing/hardware.rs` (PR 6): `Hardware`, `HARDWARE`, `check_metal`, `key_lock`, `filed_to`. Tests in `hardware_tests.rs`.
+- `smithing/hardware.rs` (PR 6): `Hardware`, `HARDWARE` (trap items too, traps plan PR 10), `check_metal`, `key_lock`, `filed_to`. Tests in `hardware_tests.rs`.
+- `smithing/trap.rs` (traps plan PR 10): `trap_finish` (each device's finishing steps: a jaw trap Swage, Harden, Fit; spikes Sharpen, Fit; caltrops Sharpen; an arrow trap Harden, Fit; a needle Sharpen, Harden), a trap draft's piece filled or refused (`NotMade` for another craft's) and its finishing checked, used by `order_make.rs`.
 - `smithing/hilt.rs` (PR 7): `Hilt`, `HiltOf`, `HiltUse`, `HiltRefused`, `HiltTaken`, `hilted`, `hilt_use`, `WRAP_MM_PER_GRAM`, `LEAST_WRAP`; `order_hilt.rs` (`Inventory::check_hilt`, plate's straps too). Tests in `weapons_tests.rs`.
 - `smithing/strap.rs` (PR 8): `StrapUse`, `strap_use`, `strapped`, `GRAMS_A_RIVET`, `LEAST_RIVETS`, `GRAMS_A_STRAP`, `LEAST_STRAPS` (Strap parts counted: one a 2.5 kg of plate, at least 2; `StrapUse::straps`). Tests in `plate_tests.rs`.
 - `smithing/fitting.rs` (PR 9): `Fitting`, `fitting_use`, `backed`. Tests in `mail_tests.rs`.

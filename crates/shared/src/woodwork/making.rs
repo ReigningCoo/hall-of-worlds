@@ -7,6 +7,7 @@ use super::{Blank, Product, Tool, check_metal, head_allowed};
 use crate::cask::Toast;
 use crate::craft::{Draft, Quench};
 use crate::item::{Item, ItemKind, Quality};
+use crate::trap::{TrapCraft, craft_makes};
 
 /// Where the work is done.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -113,6 +114,13 @@ impl Making<'_> {
             .position(|(part, &wanted)| blank(part) != Some(wanted))
         {
             return Err(MakeRefused::WrongPart(wrong));
+        }
+        if !craft_makes(
+            self.draft.kind,
+            self.draft.request.trap,
+            TrapCraft::Woodwork,
+        ) {
+            return Err(MakeRefused::NotMade);
         }
         if self.metal.is_empty() && !head_allowed(self.draft) {
             return Err(MakeRefused::Head);

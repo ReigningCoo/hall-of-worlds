@@ -37,7 +37,7 @@ pub(super) struct PlansPage;
 /// The Plans tab: which tab is shown, the plan being written, the plans
 /// listed (a row's index is its place here), and the one whose removal is
 /// being asked about.
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub(super) struct Plans {
     /// The panel's document these were shown on: a new one starts on the
     /// Woodwork tab.
@@ -51,6 +51,23 @@ pub(super) struct Plans {
     /// skill and whether a run was under way.
     pub(super) drawn_for: Option<(Entity, u32, bool)>,
     pub(super) asking: Option<Entry>,
+}
+
+impl Default for Plans {
+    /// The writer keeps trap kinds to Woodwork's own pieces.
+    fn default() -> Self {
+        let mut writer = DraftWriter::default();
+        writer.only = crate::craft_panel::trap_only(shared::trap::TrapCraft::Woodwork);
+        Self {
+            document: None,
+            book: None,
+            tab: 0,
+            writer,
+            listed: Vec::new(),
+            drawn_for: None,
+            asking: None,
+        }
+    }
 }
 
 /// Every kind Woodwork makes, in the order the writer lists them.

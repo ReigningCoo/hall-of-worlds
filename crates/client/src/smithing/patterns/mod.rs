@@ -36,7 +36,7 @@ pub(super) struct PatternsPage;
 /// The Patterns tab: which tab is shown, the pattern being written, the
 /// patterns listed (a row's index is its place here), and the one whose
 /// removal is being asked about.
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub(super) struct Patterns {
     /// The panel's document these were shown on: a new one starts on the
     /// Smithing tab.
@@ -50,6 +50,23 @@ pub(super) struct Patterns {
     /// sub-skills' percents and whether a run was under way.
     pub(super) drawn_for: Option<(Entity, [u32; 3], bool)>,
     pub(super) asking: Option<Entry>,
+}
+
+impl Default for Patterns {
+    /// The writer keeps trap kinds to Smithing's own pieces.
+    fn default() -> Self {
+        let mut writer = DraftWriter::default();
+        writer.only = crate::craft_panel::trap_only(shared::trap::TrapCraft::Smithing);
+        Self {
+            document: None,
+            book: None,
+            tab: 0,
+            writer,
+            listed: Vec::new(),
+            drawn_for: None,
+            asking: None,
+        }
+    }
 }
 
 /// Every kind Smithing makes from a blank (blades, blunt weapons' heads,

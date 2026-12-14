@@ -338,3 +338,30 @@ fn only_waterskins_are_leather_vessels() {
     let refused = making(&cup, &row, &pieces15, Some(&thread)).check();
     assert_eq!(refused, Err(MakeRefused::DraftUnfit));
 }
+
+#[test]
+fn snares_and_tripwires_are_cut_from_leather() {
+    use crate::trap::{Device, TrapPiece, TriggerItem};
+    let row = steps(&[Tool::RoundKnife]);
+    let hide = leather(Material::Leather, 3_000);
+    let pieces = [&hide];
+    let piece_of = |item: &Item| match &item.form {
+        Some(ItemForm::Trap(trap)) => Some(trap.piece),
+        _ => None,
+    };
+    let snare = Draft::new(ItemKind::Trap, None, RollRequest::NONE);
+    let item = made(&making(&snare, &row, &pieces, None));
+    assert_eq!(piece_of(&item), Some(TrapPiece::Device(Device::Snare)));
+    let wire = Draft::new(ItemKind::TrapTrigger, None, RollRequest::NONE);
+    let item = made(&making(&wire, &row, &pieces, None));
+    let tripwire = TrapPiece::Trigger(TriggerItem::Tripwire);
+    assert_eq!(piece_of(&item), Some(tripwire));
+    // A jaw trap is a smith's.
+    let jaws = RollRequest {
+        trap: Some(TrapPiece::Device(Device::JawTrap)),
+        ..RollRequest::NONE
+    };
+    let jaws = Draft::new(ItemKind::Trap, None, jaws);
+    let refused = making(&jaws, &row, &pieces, None).check();
+    assert_eq!(refused, Err(MakeRefused::DraftUnfit));
+}
