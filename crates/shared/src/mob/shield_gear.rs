@@ -1,5 +1,6 @@
 //! What mobs carry to block with (shields plan PR 9, owner 2026-12-01):
-//! goblins hide shields, orcs wooden round ones. Rolled apart from the rest
+//! goblins hide shields, orcs wooden round ones, scorpion men bronze-faced
+//! round ones (bestiary plan PR 2). Rolled apart from the rest
 //! of their gear, as their ranged weapons are (`ranged_gear`), so nothing else
 //! they start with changes. Town guards are to carry heaters once towns have
 //! guards.
@@ -22,6 +23,8 @@ pub(super) fn shield_gear_of(kind: CreatureKind) -> Option<(u64, Family, Materia
     match kind {
         CreatureKind::Goblin => Some((40, Family::Round, Material::Rawhide)),
         CreatureKind::Orc => Some((45, Family::Round, Material::Linden)),
+        // Bestiary plan PR 2: round shields beside their spears.
+        CreatureKind::ScorpionMan => Some((55, Family::Round, Material::Bronze)),
         _ => None,
     }
 }

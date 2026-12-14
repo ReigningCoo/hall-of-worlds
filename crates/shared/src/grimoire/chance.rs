@@ -1,16 +1,19 @@
 //! Which mobs may cast, and how likely: only the peoples below (owner,
-//! 2026-12-12; human and elf mobs later), by their kind's Mind row.
+//! 2026-12-12; driders and centaurs from the bestiary plan, 2026-12-13;
+//! human and elf mobs later), by their kind's Mind row.
 
 use crate::creature::CreatureKind;
 use crate::sheet::Row;
 
 /// The kinds that may have casters among them.
-pub const CASTER_KINDS: [CreatureKind; 5] = [
+pub const CASTER_KINDS: [CreatureKind; 7] = [
     CreatureKind::Kobold,
     CreatureKind::Goblin,
     CreatureKind::Orc,
     CreatureKind::Giant,
     CreatureKind::Lizardfolk,
+    CreatureKind::Drider,
+    CreatureKind::Centaur,
 ];
 
 /// The most a kind's chance can be, in thousandths.

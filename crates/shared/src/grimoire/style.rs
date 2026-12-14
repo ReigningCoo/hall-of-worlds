@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::Role;
+use crate::creature::CreatureKind;
 
 /// A caster's style.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -29,6 +30,17 @@ impl MagicStyle {
         (Self::Warder, 2),
         (Self::Hexer, 2),
     ];
+
+    /// The style every caster of a kind has, if its kind has one (bestiary
+    /// plan PR 2: driders hex, centaurs ward their herd); other kinds' casters
+    /// roll theirs from `ROLLED`.
+    pub const fn of_kind(kind: CreatureKind) -> Option<Self> {
+        match kind {
+            CreatureKind::Drider => Some(Self::Hexer),
+            CreatureKind::Centaur => Some(Self::Warder),
+            _ => None,
+        }
+    }
 
     /// How much it likes spells of this role, 0 (never) to 10 (first guesses).
     pub const fn weight(self, role: Role) -> u32 {

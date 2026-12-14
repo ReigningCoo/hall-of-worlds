@@ -16,6 +16,12 @@ fn purse_of(kind: CreatureKind) -> Option<(u64, u64, u64)> {
         CreatureKind::Goblin => Some((30, 5, 200)),
         CreatureKind::Orc => Some((30, 20, 800)),
         CreatureKind::Giant => Some((30, 100, 5000)),
+        // Bestiary plan PR 2.
+        CreatureKind::Birdfolk => Some((30, 5, 200)),
+        CreatureKind::Centaur => Some((30, 10, 400)),
+        CreatureKind::ScorpionMan => Some((30, 10, 500)),
+        CreatureKind::Drider => Some((25, 20, 600)),
+        CreatureKind::Minotaur => Some((20, 50, 1500)),
         _ => None,
     }
 }

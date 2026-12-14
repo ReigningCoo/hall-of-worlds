@@ -45,7 +45,11 @@ impl MobMagic {
         if rng.range_u64(0, 1000) >= u64::from(caster_permille(kind)) {
             return None;
         }
-        let style = rng.pick_weighted(&MagicStyle::ROLLED);
+        // A kind's own style rolls nothing, so other kinds' rolls don't move.
+        let style = match MagicStyle::of_kind(kind) {
+            Some(style) => style,
+            None => rng.pick_weighted(&MagicStyle::ROLLED),
+        };
         let magic_percent = rng.range_u64(
             u64::from(LEAST_MAGIC_PERCENT),
             u64::from(MOST_MAGIC_PERCENT) + 1,

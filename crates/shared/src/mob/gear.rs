@@ -14,7 +14,7 @@ pub(super) fn gear_of(kind: CreatureKind) -> &'static [(u64, &'static [(ItemKind
     use ItemKind::{
         Axe, Belt, Boomerang, Boots, Cloak, Club, Dagger, Flail, Fruit, FullArmour, Gloves, Hammer,
         Hat, Knife, Longsword, Mace, Pouch, Sandals, Shirt, Shoes, ShortSword, Socks, Spear, Staff,
-        Stone, Sword, Trousers, Vegetable,
+        Stone, Sword, ThrowingDart, Trousers, Vegetable,
     };
     match kind {
         CreatureKind::Beggar => &[
@@ -72,6 +72,25 @@ pub(super) fn gear_of(kind: CreatureKind) -> &'static [(u64, &'static [(ItemKind
                 &[(Axe, 2), (Sword, 2), (Spear, 1), (Mace, 2), (Flail, 1)],
             ),
             (30, &[(Stone, 1), (Pouch, 1)]),
+        ],
+        // Bestiary plan PR 2 (owner, 2026-12-13): a bow (`ranged_gear`) and a
+        // spear for the herd's riders-without-horses.
+        CreatureKind::Centaur => &[
+            (60, &[(Spear, 1)]),
+            (30, &[(Fruit, 1), (Vegetable, 1), (Pouch, 1)]),
+        ],
+        // Webs are later; a spear to keep prey off meanwhile.
+        CreatureKind::Drider => &[(70, &[(Spear, 3), (Dagger, 1)])],
+        // A spear and a round shield (`shield_gear`).
+        CreatureKind::ScorpionMan => &[(80, &[(Spear, 1)]), (30, &[(Stone, 1), (Pouch, 1)])],
+        // Made two-handed by the server (`hands`).
+        CreatureKind::Minotaur => &[(90, &[(Axe, 3), (Hammer, 2)])],
+        // A sling or darts (`ranged_gear`) and a few darts more; wing-hands
+        // hold only one-handed things (`hands`).
+        CreatureKind::Birdfolk => &[
+            (50, &[(ThrowingDart, 1)]),
+            (50, &[(ThrowingDart, 1)]),
+            (40, &[(Stone, 2), (Fruit, 1), (Pouch, 1)]),
         ],
         _ => &[],
     }

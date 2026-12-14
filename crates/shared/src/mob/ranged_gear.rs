@@ -15,11 +15,13 @@ const RANGED_ROLLS: i64 = 1500;
 /// The ranged weapons a kind may start with: its chance, in 100, and the
 /// kinds it could be with how much each weighs. First guesses.
 pub(super) fn ranged_gear_of(kind: CreatureKind) -> Option<(u64, &'static [(ItemKind, u64)])> {
-    use ItemKind::{Blowgun, Bow, Crossbow, Sling};
+    use ItemKind::{Blowgun, Bow, Crossbow, Sling, ThrowingDart};
     match kind {
         CreatureKind::Goblin => Some((35, &[(Sling, 3), (Bow, 2)])),
         CreatureKind::Kobold => Some((35, &[(Sling, 3), (Blowgun, 2)])),
         CreatureKind::Orc => Some((30, &[(Bow, 3), (Crossbow, 1)])),
+        CreatureKind::Centaur => Some((60, &[(Bow, 1)])),
+        CreatureKind::Birdfolk => Some((70, &[(Sling, 3), (ThrowingDart, 2)])),
         _ => None,
     }
 }
