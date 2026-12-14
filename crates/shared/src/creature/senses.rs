@@ -54,6 +54,8 @@ impl CreatureKind {
         match self {
             Hare | Horse | Rabbit => 350,
             Deer | Donkey | Mule | Reindeer => 340,
+            Antelope | Elk => 340,
+            Bison => 330,
             Cattle | Coo | Sheep | WaterBuffalo | Yak => 330,
             Alpaca | BactrianCamel | Dromedary | Goat | Llama => 320,
             Boar | Pig => 310,
@@ -62,6 +64,7 @@ impl CreatureKind {
             Chicken | Guineafowl | Turkey => 300,
             Minotaur => 240,
             Fox | Wolf => 240,
+            Hyena | Jackal | WildDog => 240,
             // Eyes to the front, for judging a spring.
             Bear => 220,
             Leopard | Lion | Lynx | Tiger => 200,
@@ -112,6 +115,13 @@ impl CreatureKind {
             Kobold | Orc => senses(Normal, DarkSight::Dark, Normal, Keen),
             Minotaur => senses(Normal, DarkSight::Low, Normal, Keen),
             Fox | Wolf => senses(Keen, DarkSight::Dark, Keen, Keen),
+            // Grazers of the open: antelope see far; a bison barely sees but
+            // smells and hears well.
+            Antelope => senses(Keen, DarkSight::Low, Keen, Keen),
+            Bison => senses(Poor, DarkSight::Low, Keen, Keen),
+            Elk => senses(Normal, DarkSight::Low, Keen, Keen),
+            Hyena | Jackal => senses(Normal, DarkSight::Dark, Keen, Keen),
+            WildDog => senses(Normal, DarkSight::Low, Keen, Keen),
             // Poor eyes and a nose that carries for miles.
             Bear => senses(Normal, DarkSight::Low, Keen, Keen),
             Leopard | Lion | Lynx | Tiger => senses(Keen, DarkSight::Dark, Keen, Normal),

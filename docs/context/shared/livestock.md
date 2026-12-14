@@ -7,7 +7,7 @@ The animals people keep (owner's research, 2026-11-19): a table of data with loo
 - `crates/shared/src/livestock.rs`: the module list and re-exports. Tests in `livestock/tests.rs`.
 - `livestock/livestock.ron`: the 26 animals, written once from the research's `design.py`; edit by hand. Read by `include_str!`.
 - `livestock/parts.ron`: the organs (26), fats (9) and other parts (11, a wolf's fangs too), each naming the animals it comes from (kept or hunted).
-- `livestock/hunted.ron`, `hunted.rs`: `Hunted`, animals hunted but never kept (the wolf; deer, wild boar, foxes and hares, Bestiary plan PR 6; bears, lynx, lions, tigers and leopards, PR 7, with pelts): key, name, class, kind, meat and hide, and life `stages` as a kept animal's (the woodland game's; none for the wolf) in the table's style (butchery, action feedback plan PR 4).
+- `livestock/hunted.ron`, `hunted.rs`: `Hunted`, animals hunted but never kept (the wolf; deer, wild boar, foxes and hares, Bestiary plan PR 6; bears, lynx, lions, tigers and leopards, PR 7, with pelts; antelope, bison, elk, wild dogs, jackals and hyenas, PR 8): key, name, class, kind, meat and hide, and life `stages` as a kept animal's (the woodland game's; none for the wolf) in the table's style (butchery, action feedback plan PR 4).
 - `livestock/carcass.rs`: `Carcass`, a kept or hunted animal as butchering sees it.
 - `livestock/def.rs`: `LivestockDef`, `Wild`, `Pet`, `check`.
 - `livestock/traits.rs`: `Class`, `Rarity`, `Diet`, `Water`, `Often`.

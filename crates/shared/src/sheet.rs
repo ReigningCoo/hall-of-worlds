@@ -26,6 +26,7 @@ mod livestock_coats;
 mod load;
 mod looks;
 mod markings;
+mod plains_coats;
 mod predator_coats;
 mod shapeshift;
 mod wild_coats;

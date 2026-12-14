@@ -25,6 +25,7 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::Boar
         | CreatureKind::Sheep
         | CreatureKind::WaterBuffalo
+        | CreatureKind::Bison
         | CreatureKind::Yak => "monsters/cowright.png",
         // (No rabbit, hare or other kept bird among the pictures yet.)
         CreatureKind::Chicken
@@ -41,8 +42,8 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         // (No ant among the pictures yet; its model stands on the token anyway.)
         CreatureKind::GiantAnt => "monsters/spiderblack.png",
         CreatureKind::Giant => "monsters/gianthill.png",
-        // (No donkey, mule, camel, llama, alpaca, reindeer or deer among the
-        // pictures yet.)
+        // (No donkey, mule, camel, llama, alpaca, reindeer, deer, antelope or
+        // elk among the pictures yet.)
         CreatureKind::Horse
         | CreatureKind::Donkey
         | CreatureKind::Mule
@@ -51,20 +52,25 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::Llama
         | CreatureKind::Alpaca
         | CreatureKind::Reindeer
-        | CreatureKind::Deer => "monsters/horse01.png",
+        | CreatureKind::Deer
+        | CreatureKind::Antelope
+        | CreatureKind::Elk => "monsters/horse01.png",
         CreatureKind::Kobold => "monsters/koboldfighter.png",
         CreatureKind::Halfling => "monsters/halflingfighter.png",
         CreatureKind::Lizardfolk => "monsters/lizardgreen.png",
         CreatureKind::Orc => "monsters/orcfighter.png",
         CreatureKind::ScorpionMan => "monsters/scorpionbrown.png",
-        // (No fox, bear or cat among the pictures yet.)
+        // (No fox, bear, cat, jackal or hyena among the pictures yet.)
         CreatureKind::Wolf
         | CreatureKind::Fox
         | CreatureKind::Bear
         | CreatureKind::Lynx
         | CreatureKind::Lion
         | CreatureKind::Tiger
-        | CreatureKind::Leopard => "monsters/doggrey.png",
+        | CreatureKind::Leopard
+        | CreatureKind::WildDog
+        | CreatureKind::Jackal
+        | CreatureKind::Hyena => "monsters/doggrey.png",
     }
 }
 
@@ -84,12 +90,16 @@ pub(super) fn picture_size(kind: CreatureKind) -> TokenSize {
         | CreatureKind::Sheep
         | CreatureKind::Fox
         | CreatureKind::Hare
-        | CreatureKind::Lynx => TokenSize::Small,
+        | CreatureKind::Lynx
+        | CreatureKind::WildDog
+        | CreatureKind::Jackal => TokenSize::Small,
         CreatureKind::Giant
         | CreatureKind::Minotaur
         | CreatureKind::Bear
         | CreatureKind::Lion
-        | CreatureKind::Tiger => TokenSize::Large,
+        | CreatureKind::Tiger
+        | CreatureKind::Bison
+        | CreatureKind::Elk => TokenSize::Large,
         _ => TokenSize::Default,
     }
 }

@@ -88,12 +88,17 @@ impl CreatureKind {
             Drider => &[N::Fist, N::Bite],
             ScorpionMan => &[N::Fist, N::Sting],
             Wolf | Fox => &[N::Bite],
+            // The plains' dogs bite; a hyena's jaws crack bone.
+            Hyena | Jackal | WildDog => &[N::Bite],
             // A bear swipes before it bites; the cats rake and bite.
             Bear => &[N::Claws, N::Bite],
             Leopard | Lion | Lynx | Tiger => &[N::Claws, N::Bite],
             // Mandibles; a breed's sting is the server's (`behaviour::Breed::sting`).
             GiantAnt => &[N::Bite],
             Cattle | Coo | WaterBuffalo | Yak => &[N::Horns],
+            Bison => &[N::Horns, N::Hooves],
+            Antelope => &[N::Horns, N::Hooves],
+            Elk => &[N::Antlers, N::Hooves],
             Goat | Sheep => &[N::Butt],
             Reindeer => &[N::Antlers],
             Deer => &[N::Antlers, N::Hooves],
@@ -141,10 +146,9 @@ impl CreatureKind {
                 cover: 800,
                 over: Over::All,
             }),
-            Deer | Fox | Goat | Hare | Leopard | Lion | Lynx | Rabbit | Reindeer | Tiger | Wolf => {
-                NaturalArmour::all(Fur)
-            }
-            Bear | Boar | Coo | Yak => NaturalArmour::all(Shaggy),
+            Antelope | Deer | Elk | Fox | Goat | Hare | Hyena | Jackal | Leopard | Lion | Lynx
+            | Rabbit | Reindeer | Tiger | WildDog | Wolf => NaturalArmour::all(Fur),
+            Bear | Bison | Boar | Coo | Yak => NaturalArmour::all(Shaggy),
             Alpaca | Llama | Sheep => NaturalArmour::all(Fleece),
             BactrianCamel | Cattle | Dromedary | Pig | WaterBuffalo => NaturalArmour::all(Hide),
             Drider => Some(NaturalArmour {

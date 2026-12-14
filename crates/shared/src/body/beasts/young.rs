@@ -158,6 +158,28 @@ impl Young {
                 fluff: 10,
                 ..base
             },
+            // Calves of the plains: up and running within the hour, long in the
+            // leg; bison calves a plain red-brown (`sheet::young_coat`).
+            Antelope | Elk => Young {
+                legs: 1350,
+                ears: 1350,
+                ..base
+            },
+            Bison => Young {
+                legs: 1150,
+                head: 1250,
+                hump: 200,
+                fluff: 10,
+                ..base
+            },
+            // Pups: round and fluffy, big-headed; hyena cubs born dark.
+            Jackal | WildDog | Hyena => Young {
+                size: 450,
+                legs: 1000,
+                head: 1450,
+                fluff: 12,
+                ..base
+            },
             Hare => Young {
                 legs: 1100,
                 head: 1400,

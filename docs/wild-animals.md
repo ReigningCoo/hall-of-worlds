@@ -6,7 +6,7 @@ parent: Gameplay
 
 # Wild animals
 
-The wilderness between places has its own animals: wolves, deer, wild boar, foxes and hares, the bears and big cats that hunt them, as well as the wild and runaway forms of farm animals. Each lives in the lands that suit it, and herds and packs keep together. How creatures fight is on [Creatures](creatures), and what a killed animal gives is on [Butchery](butchery). Back to [Gameplay](gameplay).
+The wilderness between places has its own animals: wolves, deer, wild boar, foxes and hares, the bears and big cats that hunt them, the plains' antelope, bison and elk with the wild dogs, jackals and hyenas that follow them, as well as the wild and runaway forms of farm animals. Each lives in the lands that suit it, and herds and packs keep together. How creatures fight is on [Creatures](creatures), and what a killed animal gives is on [Butchery](butchery). Back to [Gameplay](gameplay).
 
 ## Kinds
 
@@ -22,6 +22,12 @@ The wilderness between places has its own animals: wolves, deer, wild boar, foxe
 | Lion | Savanna; rarely hot grassland and desert | Prides of 2 to 4 | Attacks on sight |
 | Tiger | Jungles; rarely other forests | Alone | Attacks on sight |
 | Leopard | Jungles and savanna; rarely hot woods and desert | Alone | Attacks on sight |
+| Antelope | Savanna; fewer on hot grassland and desert | Herds of 2 to 4 | Very shy and very quick |
+| Bison | Grassland; rarely woods and tundra | Herds of 2 to 4 | Leaves you be; huge and shaggy |
+| Elk | Northern and temperate forests; cold grassland and tundra | Herds of a few | Shy; bulls carry great antlers |
+| Wild dog | Savanna; rarely grassland and woods | Packs of 3 to 5 | Hunts in packs, eats what others leave |
+| Jackal | Desert and savanna; hot grassland and woods | 1 or 2 | Shy; takes small animals and scraps |
+| Hyena | Savanna; rarely hot desert and grassland | Clans of 2 to 4 | Attacks on sight; eats what others leave |
 
 Not every planet has every animal: each world has its own mix of creatures.
 
@@ -38,7 +44,14 @@ Not every planet has every animal: each world has its own mix of creatures.
 - **Tigers** are orange or deep orange with black stripes; a rare few are white.
 - **Leopards** are gold or pale gold with black rosettes; a black one is a panther.
 
-Males and females differ a little in size: stags and boars are bigger than hinds and sows, while doe hares are bigger than jacks. Among the predators every male is bigger, a bear boar most of all.
+- **Antelope** are tawny, red-brown or sandy with a white belly, some with a pale blaze. Bucks carry long horns sweeping back; does have short ones.
+- **Bison** are dark brown, with a great hump over the shoulders, a shaggy mane, a beard and short curved horns. Calves are a lighter red-brown.
+- **Elk** are light brown, many with a darker neck and a shaggy throat. Bulls carry wide branching antlers; cows have none.
+- **Wild dogs** are ginger, tan or black and tan, blotched or with white points.
+- **Jackals** are golden, with a pale belly or a dark saddle.
+- **Hyenas** are sandy with dark spots and a dark face, their backs sloping down from high shoulders to low hips. Cubs are dark all over.
+
+Males and females differ a little in size: stags and boars are bigger than hinds and sows, while doe hares are bigger than jacks. Among the predators every male is bigger, a bear boar most of all, except the hyena: females lead the clan and are the bigger. Bison bulls are much bigger than cows.
 
 ## Young
 
@@ -55,14 +68,24 @@ Herds and families have young with them, and each animal grows through stages wi
 | Lion | Cub (spotted) | Young lioness, young lion | Lioness, lion |
 | Tiger | Cub | Young tigress, young tiger | Tigress, tiger |
 | Leopard | Cub | Young leopard | Female, male |
+| Antelope | Calf | Young doe, young buck | Doe, buck |
+| Bison | Calf | Yearling cow, yearling bull | Cow, bull |
+| Elk | Calf | Yearling cow, spike bull | Cow, bull |
+| Wild dog | Pup | Young bitch, young dog | Bitch, dog |
+| Jackal | Pup | Young jackal | Female, male |
+| Hyena | Cub (dark) | Young hyena | Female, male |
 
 ## Hunting
 
-Animals hunt one another. Wolves hunt rabbits, deer and wild boar; foxes hunt rabbits, hares and small birds such as quail, chickens and ducks. Lions hunt deer, boar, wild horses, buffalo and camels; tigers hunt boar, deer and buffalo; leopards hunt deer, boar, goats, sheep, hares and foxes; lynx hunt hares, rabbits, foxes, deer and fowl; bears take deer, reindeer, sheep and goats. A hunter that sees or smells its prey goes after it, and the hunted animal runs. Hares and foxes run in zigzags. A kill is eaten where it falls and leaves nothing behind.
+Animals hunt one another. Wolves hunt rabbits, deer, elk, bison and wild boar; foxes hunt rabbits, hares and small birds such as quail, chickens and ducks. Lions hunt deer, antelope, bison, boar, wild horses, buffalo and camels; tigers hunt boar, deer and buffalo; leopards hunt deer, antelope, jackals, boar, goats, sheep, hares and foxes; lynx hunt hares, rabbits, foxes, deer and fowl; bears take deer, elk, reindeer, sheep and goats. Wild dogs and hyenas hunt antelope, deer, hares, goats and sheep in packs, hyenas boar too; jackals take hares, rabbits and fowl. A hunter that sees or smells its prey goes after it, and the hunted animal runs. Hares, foxes, antelope and jackals run in zigzags. A kill is eaten where it falls and leaves nothing behind.
+
+Wild dogs, jackals and hyenas are scavengers too: a body with meat on it, left where it fell, draws them in, and they eat a cut off it at a time until the meat is gone. Other animals leave bodies alone.
 
 Deer, foxes and hares run from you. Wild boar leave you alone unless you come too close to their sounder, when they charge. Boar have tusks and thick bristly hide; deer kick, and stags fight with their antlers.
 
 Lynx keep away from you too. A bear leaves you be until you come too close, then charges and mauls with its claws and teeth. Lions, tigers and leopards attack on sight: they are strong, quick and see well in the dark, and a lion pride fights together. All of them fear fire.
+
+Antelope and elk run from you, and bison leave you be unless you come too close to the herd. Jackals keep away, and wild dogs leave you alone unless you trouble them, though a pack fights together. Hyenas attack on sight and see well in the dark.
 
 ## What they give
 
@@ -79,3 +102,9 @@ A killed animal can be butchered like a farm animal:
 | Lion | Lion | Lion skin, a pelt |
 | Tiger | Tiger | Tiger skin, a striped pelt |
 | Leopard | Leopard | Leopard skin, a rosetted pelt |
+| Antelope | Antelope | Antelope hide, tanned into a thin, fine leather |
+| Bison | Bison | Bison hide, a thick woolly robe |
+| Elk | Elk | Elk hide, tanned into a thick, soft leather |
+| Wild dog | Dog | Wild dog skin, a coarse pelt |
+| Jackal | Jackal | Jackal skin, a light golden pelt |
+| Hyena | Hyena | Hyena skin, a spotted coarse pelt |

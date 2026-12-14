@@ -12,6 +12,7 @@
 mod armour;
 mod have;
 mod into_gear;
+mod scavenge;
 mod take_up;
 mod urgent;
 mod weapon;
@@ -42,7 +43,7 @@ pub(super) const PASS_OVER: u64 = 1200;
 /// How far from any mob of its level a bag is worth telling them of, in cells.
 const NOTICED_WITHIN: i64 = 48;
 
-/// A bag on the ground, which desires it holds something of a kind for
+/// A bag on the ground (or a body, to scavengers), which desires it holds something of a kind for
 /// (bits by `Desire::ALL`), and what in it might go into a mob's gear, to be
 /// judged by each mob (`worth`).
 #[derive(Clone, Debug, PartialEq)]
@@ -50,6 +51,9 @@ pub(super) struct Lying {
     pub at: Spot,
     pub holds: u8,
     pub items: Vec<Item>,
+    /// An animal's body with meat on it rather than a bag: food only for
+    /// races that scavenge (`scavenge`).
+    pub body: bool,
 }
 
 /// The bags near mobs on each level in use.
@@ -109,9 +113,13 @@ pub(super) fn lying_by_place(world: &mut ServerWorld) -> LyingBy {
                 at,
                 holds: holds(items),
                 items: for_gear(items),
+                body: false,
             })
             .filter(|bag| bag.holds != 0);
-        let near: Vec<Lying> = near.collect();
+        let mut near: Vec<Lying> = near.collect();
+        let noticed =
+            |at: Spot| (mobs.iter()).any(|&mob| cells_apart(mob, at.cell()) <= NOTICED_WITHIN);
+        near.extend(scavenge::bodies(&level.corpses, noticed));
         if !near.is_empty() {
             lying.insert(place, near);
         }
@@ -160,6 +168,7 @@ pub(super) fn take_option(
     let fire = |at: Spot| def.fears_fire && super::choice::near_fire(fires, at.cell());
     let mut near: Vec<&Lying> = (lying.iter())
         .filter(|bag| bag.holds & wants != 0)
+        .filter(|bag| scavenge::may_go_for(bag, def.scavenges))
         .filter(|bag| cells_apart(mob.home, bag.at.cell()) <= FURTHEST_FROM_HOME)
         .filter(|bag| !passed(bag.at) && !fire(bag.at))
         .filter(|bag| sees_cell(mob, level, bag.at.cell()))
@@ -241,5 +250,7 @@ pub(super) fn reached(mob: &mut Mob, place: (SiteId, u32), tick: u64, all: &mut 
 
 #[cfg(test)]
 mod loot_tests;
+#[cfg(test)]
+mod scavenge_tests;
 #[cfg(test)]
 mod tests;
