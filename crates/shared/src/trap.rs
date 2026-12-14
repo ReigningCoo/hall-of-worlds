@@ -13,6 +13,7 @@
 //! where one may be set, how many and for how long (`own.rs`).
 
 mod ask;
+mod carried;
 mod device;
 mod device_traits;
 mod firing;
@@ -38,6 +39,7 @@ mod went_off;
 mod work;
 
 pub use ask::{ByHand, TrapAsk};
+pub use carried::CarriedTrap;
 pub use device::{Device, Fuel, Reset};
 pub use firing::{Firing, firing};
 pub use form::TrapForm;

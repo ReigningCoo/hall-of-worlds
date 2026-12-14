@@ -1,0 +1,30 @@
+//! Set Trap's panel: a requester choosing a carried trap or trigger item
+//! and, optionally, one of the player's own traps on this level it is set
+//! off after (linking it into a sequence); Choose Place then has the player
+//! click or tap where to set it (`choosing.rs`).
+
+use bevy::prelude::*;
+use shared::id::Id;
+use shared::trap::CarriedTrap;
+
+mod answer;
+mod markup;
+mod show;
+
+pub(super) use answer::answer_panel;
+pub(super) use show::show_panel;
+
+/// Whether the panel is up, and what its dropdowns offer, in their order.
+#[derive(Resource, Default)]
+pub(super) struct SetPanel {
+    pub(super) open: bool,
+    choices: Vec<CarriedTrap>,
+    chosen: usize,
+    /// Own traps it could follow, after "Nothing" at 0.
+    afters: Vec<Id>,
+    after: usize,
+}
+
+pub(super) fn spawn_panel(mut commands: Commands) {
+    commands.spawn(crate::dom::document(&markup::SET_TRAP));
+}

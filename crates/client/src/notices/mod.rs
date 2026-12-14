@@ -14,6 +14,10 @@ use crate::connection::FromServer;
 use crate::dom::{Dom, Template, document, top_strip};
 use crate::html;
 
+mod traps;
+
+pub use traps::Notify;
+
 /// How long a notice shows, in seconds.
 const SHOWN_FOR: f32 = 4.0;
 
@@ -23,6 +27,7 @@ pub struct NoticesPlugin;
 impl Plugin for NoticesPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Shown>()
+            .add_message::<Notify>()
             .add_systems(Startup, spawn_notice)
             .add_systems(Update, (show_notices, below_bars));
     }
@@ -92,7 +97,7 @@ const LOCKED: &str = "Locked";
 /// Shows a notice when the server says something worth one, the newest in
 /// place of any showing, and hides it after `SHOWN_FOR`.
 fn show_notices(
-    mut from_server: MessageReader<FromServer>,
+    (mut from_server, mut notify): (MessageReader<FromServer>, MessageReader<Notify>),
     time: Res<Time>,
     mut shown: ResMut<Shown>,
     mut dom: Dom,
@@ -100,8 +105,9 @@ fn show_notices(
     table: Res<HerbTable>,
     (sheet, wording): (Res<CharacterSheet>, Res<Wording>),
 ) {
-    for FromServer(message) in from_server.read() {
-        let words = match message {
+    let asked = notify.read().map(|Notify(words)| words.clone());
+    for words in asked.chain(from_server.read().filter_map(|FromServer(message)| {
+        Some(match message {
             &ServerMessage::PoiFound { kind } => found(kind),
             ServerMessage::DoorRefused { locked: true, .. } => LOCKED.to_owned(),
             ServerMessage::Pick(PickNews::Picked { herb, count, .. }) => {
@@ -152,8 +158,12 @@ fn show_notices(
                 landed: Landed::Blocked,
                 ..
             } => "Stopped by a shield".to_owned(),
-            _ => continue,
-        };
+            ServerMessage::AbilityLanded {
+                who: None, landed, ..
+            } => traps::trap_words(landed)?,
+            _ => return None,
+        })
+    })) {
         dom.set_text("notices/words", words);
         shown.0 = SHOWN_FOR;
     }

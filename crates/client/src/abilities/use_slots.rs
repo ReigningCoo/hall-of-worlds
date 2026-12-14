@@ -30,6 +30,7 @@ use crate::repair::OpenRepair;
 use crate::smithing::OpenSmithing;
 use crate::spell_design::OpenSpellDesign;
 use crate::tailoring::OpenTailoring;
+use crate::traps::UseTrapAbility;
 use crate::woodwork::OpenWoodwork;
 
 /// A slot used, or an ability on the Abilities page clicked: its ability
@@ -44,7 +45,8 @@ use crate::woodwork::OpenWoodwork;
 /// `repair::OpenRepair`,
 /// `spell_design::OpenSpellDesign`), which can be closed
 /// so even when the ability can't be used now. Ranged Attack with no target
-/// starts or stops choosing where to shoot (`common::ShotAim`, `shoot.rs`).
+/// starts or stops choosing where to shoot (`common::ShotAim`, `shoot.rs`);
+/// Disarm Trap and Set Trap go to `traps` (`UseTrapAbility`).
 #[allow(clippy::too_many_arguments)]
 pub(super) fn use_slots(
     (mut used, mut listed): (MessageReader<UseSlot>, MessageReader<UseListed>),
@@ -58,7 +60,7 @@ pub(super) fn use_slots(
     (mut smithing, mut leatherwork): (MessageWriter<OpenSmithing>, MessageWriter<OpenLeatherwork>),
     (mut tailoring, mut jewellery, mut glassblowing, mut pottery, mut repair): Crafts,
     open: Res<OpenPanels>,
-    (target, mut aim): (Res<Target>, ResMut<ShotAim>),
+    (target, mut aim, mut traps): (Res<Target>, ResMut<ShotAim>, MessageWriter<UseTrapAbility>),
 ) {
     let slots = used.read().filter_map(|&UseSlot(slot)| {
         let held = bar.0.slots.get(usize::from(slot)).copied().flatten()?;
@@ -144,6 +146,9 @@ pub(super) fn use_slots(
         } else if ability == Ability::Ferment {
             // And Ferment's in its own (`ferment/`).
             fermenting.open = !fermenting.open;
+        } else if matches!(ability, Ability::DisarmTrap | Ability::SetTrap) {
+            // Which trap, or where and what to set, is chosen first (`traps`).
+            traps.write(UseTrapAbility(ability));
         } else if ability == Ability::RangedAttack && target.0.is_none() {
             // Where to shoot is chosen first, on the map.
             aim.0 = !aim.0;

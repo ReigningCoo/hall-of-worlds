@@ -19,7 +19,8 @@ use super::{boards, candles, clutter, games, inn_room, pegs, rugs, trophies};
 use crate::common::DrawOrigin;
 
 /// How far a wall's face stands from the middle of its cell.
-const WALL_FACE: f32 = WALL_HALF_UNITS as f32 / CELL_UNITS as f32 * CELL_SIZE;
+pub(in crate::dungeon_map) const WALL_FACE: f32 =
+    WALL_HALF_UNITS as f32 / CELL_UNITS as f32 * CELL_SIZE;
 
 /// How many variations a hanging has (colours, sizes), from where it hangs.
 const VARIANTS: u64 = 10;
@@ -113,7 +114,7 @@ impl DecorLook {
 }
 
 /// The turn taking a model facing south (`+z`) to face `side`.
-pub(super) fn turn_to(side: Side) -> Quat {
+pub(in crate::dungeon_map) fn turn_to(side: Side) -> Quat {
     Quat::from_rotation_y(match side {
         Side::South => 0.0,
         Side::East => FRAC_PI_2,

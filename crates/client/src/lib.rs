@@ -78,6 +78,7 @@ mod target;
 mod touch;
 mod tracked_quest;
 mod trade;
+mod traps;
 mod tutorial;
 mod ui;
 mod view3d;
@@ -254,6 +255,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(sound::SoundPlugin);
             app.add_plugins(music::MusicPlugin);
             app.add_plugins(sneak_eye::SneakEyePlugin);
+            app.add_plugins(traps::TrapsPlugin);
             app.add_plugins(phone::PhonePlugin);
             app.add_plugins(inn_glints::InnGlintsPlugin);
             app.add_plugins(animation::AnimationPlugin);
