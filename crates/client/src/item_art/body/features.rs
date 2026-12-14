@@ -1,10 +1,10 @@
 //! What a body has beyond a person's, drawn on its layout: snouts and beaks, pointed ears,
-//! horns, tusks, a tail, and feathers along arms that are wings.
+//! horns, tusks, a tail (`tail.rs`), and feathers along arms that are wings.
 
 use bevy::prelude::*;
 use shared::body::{Horns, Layout, Parts, Role, Side, Snout, Tail, Wings};
 
-use super::trunk::{self, Axes};
+use super::trunk::Axes;
 use super::{Triangle, blob, limb, point};
 
 /// An abdomen and a tail, if it has them.
@@ -14,7 +14,7 @@ pub(super) fn rear(triangles: &mut Vec<Triangle>, layout: &Layout) {
     }
     // A fan of feathers or sickles is drawn with the wings (`wings`).
     if layout.parts.tail > 0 && !matches!(layout.parts.tail_shape, Tail::Fan | Tail::Sickle) {
-        tail(triangles, layout, layout.parts.tail as f32);
+        super::tail::tail(triangles, layout, layout.parts.tail as f32);
     }
 }
 
@@ -178,79 +178,6 @@ pub(super) fn head(triangles: &mut Vec<Triangle>, layout: &Layout, parts: &Parts
             );
         }
     }
-}
-
-/// A tail from the base of the back, out behind and curving down, kept off the ground.
-fn tail(triangles: &mut Vec<Triangle>, layout: &Layout, length: f32) {
-    let path = tail_path(layout, length);
-    limb(triangles, &path);
-    if layout.parts.tail_shape == Tail::Tufted {
-        let (end, _) = path[3];
-        blob(triangles, end, Vec3::new(1.0, 2.2, 1.0) * length * 0.06);
-    }
-}
-
-/// Where a tail this long runs, from its root to its tip, and how thick it is there.
-pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f32); 4] {
-    let f = |value: i32| value as f32;
-    // Behind the hips, whichever way the back leans; high on the rump of a level back,
-    // where it hangs nearly straight down.
-    let deep = f(layout.spine.hips.half.1);
-    let level = layout.spine.pitch >= 45;
-    // From the end of an abdomen, if it has one.
-    let behind = f(layout.parts.abdomen) * 0.95;
-    let axes = Axes::of(layout);
-    let base = if level && layout.parts.abdomen == 0 {
-        // At the rump's tip, where the trunk's outline begins.
-        trunk::middle_of(&axes, &layout.spine.rings[0])
-    } else {
-        axes.at(-behind) - Vec3::Z * deep * 0.8
-            + if level {
-                Vec3::Y * deep * 0.5
-            } else {
-                Vec3::ZERO
-            }
-    };
-    // Down is negative for a sting curling up over the back, ending forwards.
-    let tail_shape = layout.parts.tail_shape;
-    let shape = if layout.parts.sting {
-        [(-0.3, 0.25), (-0.7, 0.2), (-0.8, -0.1)]
-    } else if level && tail_shape == Tail::Cat {
-        // Hanging low in a curve, its tip turning up and back.
-        [(0.3, 0.2), (0.62, 0.38), (0.62, 0.68)]
-    } else if level && tail_shape == Tail::Bushy {
-        // Hanging, a little out from the hocks.
-        [(0.25, 0.2), (0.6, 0.28), (0.92, 0.32)]
-    } else if level {
-        [(0.15, 0.25), (0.55, 0.35), (0.95, 0.4)]
-    } else {
-        [(0.25, 0.35), (0.45, 0.75), (0.5, 1.0)]
-    };
-    let thigh = layout
-        .limbs()
-        .find(|limb| matches!(limb.role, Role::Leg | Role::Hindleg))
-        .and_then(|limb| limb.bones[0])
-        .map_or(f(layout.spine.hips.half.0) * 0.5, |bone| f(bone.radius));
-    let thick = thigh * 0.55;
-    let along = |down: f32, back: f32| {
-        let p = base + Vec3::new(0.0, -length * down, -length * back);
-        Vec3::new(p.x, p.y.max(30.0), p.z)
-    };
-    // Its thickness at the root and down it, by its shape.
-    let [root, first, second, tip] = match tail_shape {
-        Tail::Plain => [thick, thick * 0.7, thick * 0.4, 8.0],
-        Tail::Bushy => [thick * 0.9, thick * 1.35, thick * 1.2, thick * 0.45],
-        Tail::Cat => [thick * 0.55, thick * 0.5, thick * 0.45, thick * 0.35],
-        Tail::Thin | Tail::Tufted | Tail::Fan | Tail::Sickle => {
-            [thick * 0.5, thick * 0.35, thick * 0.28, 6.0]
-        }
-    };
-    [
-        (base, root),
-        (along(shape[0].0, shape[0].1), first),
-        (along(shape[1].0, shape[1].1), second),
-        (along(shape[2].0, shape[2].1), tip),
-    ]
 }
 
 /// Feathers along an arm that is a wing, spread out to the side and back from it, a

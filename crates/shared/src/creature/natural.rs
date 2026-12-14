@@ -27,6 +27,10 @@ pub enum Coat {
     Hide,
     /// A spider's or a scorpion's shell.
     Chitin,
+    /// Heavy scales over plates of bone: crocodiles, giant lizards.
+    Scales,
+    /// A tortoise's shell, and thick scales on its head and legs.
+    Shell,
 }
 
 /// Where on the body a coat lies.
@@ -88,6 +92,10 @@ impl CreatureKind {
             Drider => &[N::Fist, N::Bite],
             ScorpionMan => &[N::Fist, N::Sting],
             Wolf | Fox => &[N::Bite],
+            // A crocodile's jaws; a monitor bites and rakes; a tortoise's beak.
+            Crocodile => &[N::Bite],
+            GiantLizard => &[N::Bite, N::Claws],
+            Tortoise => &[N::Beak],
             // The plains' dogs bite; a hyena's jaws crack bone.
             Hyena | Jackal | WildDog => &[N::Bite],
             // A bear swipes before it bites; the cats rake and bite.
@@ -157,6 +165,8 @@ impl CreatureKind {
                 over: Over::Only(SPIDER),
             }),
             GiantAnt => NaturalArmour::all(Chitin),
+            Crocodile | GiantLizard => NaturalArmour::all(Scales),
+            Tortoise => NaturalArmour::all(Shell),
             ScorpionMan => Some(NaturalArmour {
                 coat: Chitin,
                 cover: 1000,

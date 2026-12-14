@@ -29,7 +29,10 @@ mod plains;
 mod plains_sexes;
 mod predators;
 mod predators_sexes;
+mod reptiles;
+mod reptiles_sexes;
 mod sexes;
+mod sprawl;
 mod stage;
 mod table;
 mod woodland;
@@ -102,8 +105,9 @@ impl Beast {
     /// The animal of this kind, by its name.
     pub fn of(kind: CreatureKind) -> Option<Beast> {
         BEASTS
-            .into_iter()
+            .iter()
             .find(|beast| beast.name == kind.def().name)
+            .copied()
     }
 
     /// Its body's layout, at its own usual size.

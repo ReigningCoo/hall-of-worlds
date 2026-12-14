@@ -25,8 +25,9 @@ fn tigers_are_striped_and_leopards_rosetted() {
     };
     assert!(marks(CreatureKind::Tiger).iter().all(|m| m.stripes));
     assert!(marks(CreatureKind::Leopard).iter().all(|m| m.rosettes));
+    // A tortoise's pale plates are drawn as rosettes too.
     for kind in CreatureKind::ALL {
-        if kind != CreatureKind::Leopard {
+        if !matches!(kind, CreatureKind::Leopard | CreatureKind::Tortoise) {
             assert!(marks(kind).iter().all(|m| !m.rosettes), "{kind:?}");
         }
     }

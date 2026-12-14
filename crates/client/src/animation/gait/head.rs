@@ -1,6 +1,6 @@
 //! The head and tail as a body walks: a bird's head held still and then thrust
-//! forwards each step, a beast's nodding with its stride (an ambler's swinging
-//! too), a tail trailing and swaying.
+//! forwards each step, a beast's nodding with its stride (an ambler's and a
+//! sprawler's swinging too), a tail trailing and swaying.
 
 use std::f32::consts::TAU;
 
@@ -18,6 +18,10 @@ const HOLD: f32 = 0.75;
 const NOD: f32 = 0.05;
 /// An ambler's head swinging from side to side once a stride (radians).
 const AMBLE_SWING: f32 = 0.08;
+/// A sprawler's neck swinging from side to side once a stride, its body bending
+/// with its legs (radians), and how much more its tail sways.
+const SPRAWL_SWING: f32 = 0.15;
+const SPRAWL_TAIL: f32 = 2.5;
 /// A tail's sway with the stride, and how far it is lifted to trail (radians).
 const TAIL_SWAY: f32 = 0.08;
 const TAIL_LIFT: f32 = 0.1;
@@ -43,6 +47,10 @@ pub(in crate::animation) fn head_and_tail(pose: &mut Pose, body: &Body, walker: 
         let nod = NOD * (2.0 * TAU * phase).sin();
         for &neck in &body.necks {
             pose.turn_about(neck, Vec3::X, nod);
+            if body.sprawl {
+                let swing = SPRAWL_SWING * (TAU * phase).sin() * walker.moving;
+                pose.turn_about(neck, Vec3::Y, swing);
+            }
             if body.amble {
                 // Rolling with the side whose legs are on the ground.
                 let swing = AMBLE_SWING * (TAU * phase).sin() * walker.moving;
@@ -52,6 +60,7 @@ pub(in crate::animation) fn head_and_tail(pose: &mut Pose, body: &Body, walker: 
     }
     for (bone, &tail) in body.tail.iter().enumerate() {
         let sway = (TAU * phase - 0.7 * bone as f32).sin() * TAIL_SWAY;
+        let sway = sway * if body.sprawl { SPRAWL_TAIL } else { 1.0 };
         pose.turn_about(tail, Vec3::Y, sway);
         if bone == 0 {
             pose.turn_about(tail, Vec3::X, TAIL_LIFT * walker.pace.min(3.0) / 3.0);

@@ -69,6 +69,9 @@ pub enum Tail {
     /// Long and furred evenly, hanging low and curling up at the tip, as a
     /// leopard's or a tiger's.
     Cat,
+    /// Thick at the root as the hips and trailing straight back along the
+    /// ground, tapering, as a crocodile's or a monitor's.
+    Reptile,
     /// A bird's tail feathers spread upright in a fan, as a displaying turkey's.
     Fan,
     /// A bird's long tail feathers arching up and back and falling, as a cock's
@@ -110,6 +113,9 @@ pub enum Coat {
     /// Long hair hanging from the flanks and belly nearly to the ground, as a
     /// yak's skirt.
     Skirt,
+    /// A domed shell over the trunk, flat underneath, rising this far over the
+    /// back: a tortoise's.
+    Shell,
 }
 
 /// Everything a body has beyond a person's. Lengths are how far each reaches out from
@@ -133,6 +139,10 @@ pub struct Parts {
     /// A separate rear body this long behind the hips, as a spider's or a scorpion's.
     pub abdomen: i32,
     pub feet: Feet,
+    /// Legs sprawling out at the sides, elbows and knees out and the feet
+    /// planted wide, the belly low: a crocodile's, a lizard's or a
+    /// tortoise's (`beasts/build.rs`'s sprawled legs).
+    pub sprawl: bool,
     pub wings: Wings,
     /// A mane along the top of the neck, hanging this far down its sides, as a
     /// horse's.
@@ -198,6 +208,7 @@ pub const NONE: Parts = Parts {
     sting: false,
     abdomen: 0,
     feet: Feet::Plantigrade,
+    sprawl: false,
     wings: Wings::None,
     mane: 0,
     tail_hair: 0,

@@ -493,4 +493,87 @@
             note: "spotted and coarse: rugs and cloaks",
         )),
     ),
+    // Reptiles (Bestiary plan PR 9): crocodile hides are prized leather; a
+    // tortoise's shell isn't a hide, so it gives none.
+    (
+        key: "crocodile",
+        name: "Crocodile",
+        class: Reptile,
+        kind: Crocodile,
+        stages: Some((
+            young: "hatchling",
+            juvenile: (female: "young crocodile", male: "young crocodile"),
+            adult: (female: "female crocodile", male: "bull crocodile"),
+            young_until: 240,
+            juvenile_until: 960,
+        )),
+        meat: (
+            name: "crocodile",
+            young: "young crocodile",
+            cuts: (
+                poor: ["crocodile ribs"],
+                common: ["crocodile leg"],
+                uncommon: ["crocodile tail"],
+            ),
+        ),
+        hide: Some((
+            name: "crocodile skin",
+            cure: Leather,
+            cured: "crocodile leather",
+            lowest: Common,
+            highest: Epic,
+            note: "scaled and tough: belts, boots and armour",
+        )),
+    ),
+    (
+        key: "giant_lizard",
+        name: "Giant Lizard",
+        class: Reptile,
+        kind: GiantLizard,
+        stages: Some((
+            young: "hatchling",
+            juvenile: (female: "young lizard", male: "young lizard"),
+            adult: (female: "female lizard", male: "male lizard"),
+            young_until: 168,
+            juvenile_until: 576,
+        )),
+        meat: (
+            name: "lizard",
+            young: "young lizard",
+            cuts: (
+                poor: ["lizard ribs"],
+                common: ["lizard leg"],
+                uncommon: ["lizard tail"],
+            ),
+        ),
+        hide: Some((
+            name: "lizard skin",
+            cure: Leather,
+            cured: "lizard leather",
+            lowest: Poor,
+            highest: Rare,
+            note: "finely scaled: purses, gloves and trims",
+        )),
+    ),
+    (
+        key: "tortoise",
+        name: "Tortoise",
+        class: Reptile,
+        kind: Tortoise,
+        stages: Some((
+            young: "hatchling",
+            juvenile: (female: "young tortoise", male: "young tortoise"),
+            adult: (female: "female tortoise", male: "male tortoise"),
+            young_until: 336,
+            juvenile_until: 1440,
+        )),
+        meat: (
+            name: "tortoise",
+            young: "young tortoise",
+            cuts: (
+                poor: ["tortoise neck"],
+                common: ["tortoise leg"],
+            ),
+        ),
+    ),
 ]

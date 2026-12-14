@@ -35,10 +35,11 @@ fn bends(role: Role) -> &'static [f32] {
 /// How far through its own stride a leg is behind the body's: two legs take
 /// turns; four walk one after another (hind, fore, hind, fore) or trot in diagonal
 /// pairs, or amble on flat soles, each foreleg just after the hind leg on its
-/// side; many legs alternate along each side and across, in a slight wave.
+/// side, or sprawl in diagonal pairs always; many legs alternate along each side and across, in a slight wave.
 fn lag(chain: &Chain, trot: f32, amble: bool) -> f32 {
     let side = chain.side_index() as f32 * 0.5;
     match chain.role {
+        Role::Foreleg if chain.sprawl => side + 0.5,
         Role::Foreleg if amble => side + AMBLE_LAG,
         Role::Foreleg => side + 0.25 + 0.25 * trot,
         Role::JointedLeg => {

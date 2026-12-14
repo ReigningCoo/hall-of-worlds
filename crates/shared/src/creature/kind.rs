@@ -29,6 +29,8 @@ pub enum CreatureKind {
     Chicken,
     /// A highland cow ("coo" in Scots): shaggy, long-horned, at home in the cold.
     Coo,
+    /// A crocodile: a long, armoured ambusher lying in wait at the water's edge.
+    Crocodile,
     /// A red deer: the stags antlered, the fawns spotted.
     Deer,
     Donkey,
@@ -45,6 +47,9 @@ pub enum CreatureKind {
     Giant,
     /// A giant ant, living in hives underground by breed and caste.
     GiantAnt,
+    /// A giant lizard: a monitor as long as a man is tall, hunting by its
+    /// tongue's taste of the air.
+    GiantLizard,
     Goat,
     Goblin,
     Goose,
@@ -85,6 +90,8 @@ pub enum CreatureKind {
     Sheep,
     /// A tiger: the great striped cat of jungles and forests.
     Tiger,
+    /// A giant tortoise: slow, long-lived and shut in its shell.
+    Tortoise,
     Turkey,
     WaterBuffalo,
     /// A wild dog: running in packs across the plains.

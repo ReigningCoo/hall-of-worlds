@@ -11,6 +11,7 @@ use super::livestock_more::{
 use super::peoples::{BIRDFOLK, DWARF, ELF, GOBLIN, HALFLING, LIZARDFOLK, MINOTAUR, ON_TOES, ORC};
 use super::plains::{ANTELOPE, BISON, ELK, HYENA, JACKAL, WILD_DOG};
 use super::predators::{BEAR, LEOPARD, LION, LYNX, TIGER};
+use super::reptiles::{CROCODILE, GIANT_LIZARD, TORTOISE};
 use super::taurs::{DRIDER, SCORPION_MAN};
 use super::woodland::{BOAR, DEER, FOX, HARE};
 use super::{BodyPart, CreatureDef, CreatureKind, Layer, Location, Size};
@@ -153,6 +154,9 @@ impl CreatureKind {
             Self::Lion => LION,
             Self::Tiger => TIGER,
             Self::Leopard => LEOPARD,
+            Self::Crocodile => CROCODILE,
+            Self::GiantLizard => GIANT_LIZARD,
+            Self::Tortoise => TORTOISE,
             Self::Antelope => ANTELOPE,
             Self::Bison => BISON,
             Self::Elk => ELK,

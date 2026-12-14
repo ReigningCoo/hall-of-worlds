@@ -76,6 +76,9 @@ pub struct Rig {
     /// Four legs on flat soles (a bear's): it ambles, each side's legs nearly
     /// together, its head swinging.
     pub amble: bool,
+    /// Legs sprawling out to the sides (a crocodile's or a tortoise's): it walks low,
+    /// in diagonal pairs, swinging from side to side.
+    pub sprawl: bool,
 }
 
 impl Rig {

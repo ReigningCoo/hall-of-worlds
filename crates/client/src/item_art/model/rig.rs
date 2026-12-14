@@ -21,7 +21,9 @@ pub(in crate::item_art) fn rig_of(layout: &Layout) -> Rig {
     if let Some(upper) = layout.upper_body() {
         add(&mut rig, &upper, Some(0));
     }
-    rig.amble = layout.parts.feet == Feet::Plantigrade
+    rig.sprawl = layout.parts.sprawl;
+    rig.amble = !rig.sprawl
+        && layout.parts.feet == Feet::Plantigrade
         && layout.limbs().any(|limb| limb.role == Role::Foreleg);
     rig
 }

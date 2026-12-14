@@ -180,6 +180,16 @@ impl Young {
                 fluff: 12,
                 ..base
             },
+            // Hatchlings: small copies of the grown, big-headed and short in
+            // the back; a tortoise's shell already whole.
+            Crocodile | GiantLizard | Tortoise => Young {
+                size: 250,
+                legs: 1000,
+                girth: 900,
+                back: 900,
+                head: 1300,
+                ..base
+            },
             Hare => Young {
                 legs: 1100,
                 head: 1400,

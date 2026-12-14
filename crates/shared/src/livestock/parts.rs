@@ -9,7 +9,7 @@ use crate::herb;
 /// Animals a part comes from.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Animals {
-    /// Every mammal and bird (never an insect).
+    /// Every mammal, bird and reptile (never an insect).
     All,
     Mammals,
     Birds,

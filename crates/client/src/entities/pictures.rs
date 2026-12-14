@@ -57,7 +57,11 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::Elk => "monsters/horse01.png",
         CreatureKind::Kobold => "monsters/koboldfighter.png",
         CreatureKind::Halfling => "monsters/halflingfighter.png",
-        CreatureKind::Lizardfolk => "monsters/lizardgreen.png",
+        // (No crocodile, monitor or tortoise among the pictures yet.)
+        CreatureKind::Lizardfolk
+        | CreatureKind::Crocodile
+        | CreatureKind::GiantLizard
+        | CreatureKind::Tortoise => "monsters/lizardgreen.png",
         CreatureKind::Orc => "monsters/orcfighter.png",
         CreatureKind::ScorpionMan => "monsters/scorpionbrown.png",
         // (No fox, bear, cat, jackal or hyena among the pictures yet.)
@@ -99,7 +103,8 @@ pub(super) fn picture_size(kind: CreatureKind) -> TokenSize {
         | CreatureKind::Lion
         | CreatureKind::Tiger
         | CreatureKind::Bison
-        | CreatureKind::Elk => TokenSize::Large,
+        | CreatureKind::Elk
+        | CreatureKind::Crocodile => TokenSize::Large,
         _ => TokenSize::Default,
     }
 }

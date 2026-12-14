@@ -21,6 +21,8 @@ pub const fn coat_reduction(coat: Coat) -> Reduction {
         Coat::Fleece => Reduction::new(120, 50, 180),
         Coat::Hide => Reduction::new(120, 80, 60),
         Coat::Chitin => Reduction::new(200, 150, 80),
+        Coat::Scales => Reduction::new(180, 120, 60),
+        Coat::Shell => Reduction::new(300, 250, 150),
     }
 }
 

@@ -70,6 +70,9 @@ impl CreatureKind {
             Leopard | Lion | Lynx | Tiger => 200,
             // Compound eyes round the head.
             GiantAnt => 270,
+            // Eyes on the sides of the head; a crocodile's set high and forwards.
+            Crocodile => 260,
+            GiantLizard | Tortoise => 300,
             Birdfolk | Drider | Lizardfolk => 180,
             Beggar | Centaur | Dwarf | Elf | Giant | Goblin | Halfling | Human | Kobold | Orc
             | ScorpionMan => 120,
@@ -115,6 +118,11 @@ impl CreatureKind {
             Kobold | Orc => senses(Normal, DarkSight::Dark, Normal, Keen),
             Minotaur => senses(Normal, DarkSight::Low, Normal, Keen),
             Fox | Wolf => senses(Keen, DarkSight::Dark, Keen, Keen),
+            // A crocodile sees well by night and feels the water move; a
+            // monitor tastes the air with its tongue; a tortoise barely hears.
+            Crocodile => senses(Normal, DarkSight::Dark, Keen, Normal),
+            GiantLizard => senses(Normal, DarkSight::None, Normal, Keen),
+            Tortoise => senses(Normal, DarkSight::None, Poor, Normal),
             // Grazers of the open: antelope see far; a bison barely sees but
             // smells and hears well.
             Antelope => senses(Keen, DarkSight::Low, Keen, Keen),

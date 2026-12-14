@@ -43,6 +43,13 @@
     (kind: WildDog, bits: [21, 31]),
     (kind: Jackal, bits: [4, 5]),
     (kind: Hyena, bits: [6, 20]),
+    // Reptiles: crocodiles with the lizardfolk of the marshes (15, 16) and
+    // the water buffalo and antelope that come to drink (21, 31); monitors
+    // with the lizardfolk and the desert's jackals (5); tortoises in the
+    // desert and on the plains (4, 21).
+    (kind: Crocodile, bits: [15, 31]),
+    (kind: GiantLizard, bits: [5, 16]),
+    (kind: Tortoise, bits: [4, 21]),
     // Cliffs and high ground.
     (kind: Birdfolk, bits: [22, 23]),
     // Labyrinths under castles and ruins.

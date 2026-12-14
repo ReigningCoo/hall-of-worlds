@@ -4,7 +4,8 @@
 //! are (an underside below the line is negative).
 
 use super::super::measured::MeasuredRing;
-use super::super::measured_heads::MeasuredHead;
+use super::super::measured_heads::{MeasuredHead, REPTILE_HEAD};
+use super::super::rings::HEAD_RINGS;
 
 const fn ring(along: i32, half: i32, belly: i32, back: i32) -> MeasuredRing {
     MeasuredRing {
@@ -123,3 +124,34 @@ pub const CAT_HEAD: MeasuredHead = MeasuredHead {
         ring(880, 130, -180, 100),
     ],
 };
+
+/// A head of another's outline drawn out: each ring this many thousandths as
+/// wide and as deep against its length, so it is longer for its size.
+const fn stretched(head: MeasuredHead, wide: i32, deep: i32) -> MeasuredHead {
+    let mut rings = head.rings;
+    let mut at = 0;
+    while at < HEAD_RINGS {
+        let was = rings[at];
+        rings[at] = ring(
+            was.along,
+            was.half * wide / 1000,
+            was.belly * deep / 1000,
+            was.back * deep / 1000,
+        );
+        at += 1;
+    }
+    MeasuredHead {
+        source: "drawn by hand from the reptile's",
+        rings,
+        ..head
+    }
+}
+
+/// A crocodile's: the reptile's muzzle drawn out long, narrow and flat.
+pub const CROCODILE_HEAD: MeasuredHead = stretched(REPTILE_HEAD, 520, 380);
+
+/// A monitor's: the reptile's, longer and slimmer.
+pub const LIZARD_HEAD: MeasuredHead = stretched(REPTILE_HEAD, 680, 560);
+
+/// A tortoise's: the reptile's a little drawn out, blunt and rounded.
+pub const TORTOISE_HEAD: MeasuredHead = stretched(REPTILE_HEAD, 850, 760);
