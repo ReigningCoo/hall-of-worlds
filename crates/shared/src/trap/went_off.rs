@@ -1,8 +1,9 @@
 //! What going off leaves a trap like (traps plan PR 4): spent until set again
-//! by hand, resetting itself a moment later, an arrow fewer, or as it was;
+//! by hand, resetting itself a moment later, a volley of arrows fewer
+//! (`ARROW_VOLLEY`), or as it was;
 //! seen by all once its springing shows (an open pit, sprung spikes).
 
-use super::{Reset, Safe, SetTrap, TrapPiece};
+use super::{ARROW_VOLLEY, Reset, Safe, SetTrap, TrapPiece};
 
 /// How long a trap that resets itself (spike plates, trapdoors, alarms)
 /// takes to be ready again, in milliseconds on the server's clock (Claude's
@@ -21,7 +22,7 @@ impl SetTrap {
             Reset::Spent => self.spent = true,
             Reset::Itself => self.safe = Safe::Until(now_ms + REARM_MS),
             Reset::Ammo => {
-                self.arrows = self.arrows.saturating_sub(1);
+                self.arrows = self.arrows.saturating_sub(ARROW_VOLLEY);
                 self.spent = self.arrows == 0;
             }
             Reset::Stays => {}

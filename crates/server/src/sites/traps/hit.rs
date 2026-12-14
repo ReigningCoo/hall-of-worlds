@@ -2,20 +2,25 @@
 //! shared rules (`Device::sprung`, `shared::trap`'s harm, bleeding, slowing,
 //! holds and poison): worked out here, laid on by `connections` for a player
 //! and `entities` for a mob. Its harm meets the armour where it lands: the
-//! feet for what is stepped in, the hands for a door's or chest's needle.
+//! feet for what is stepped in, the hands for a door's or chest's needle, the
+//! head for a deadfall. A spiked pit's spikes harm again after the fall; a
+//! deadfall knocks down for `KNOCKDOWN_MS`; a gas trap's spores are breathed
+//! (`shared::trap::breathe`) unless the mouth is covered (PR 8).
 
 use shared::bonus::Effect;
 use shared::combat::{Bleed, DamageType, Struck};
 use shared::creature::Location;
+use shared::fungus::{Eater, FungusDef, Guarded};
 use shared::hit_location::PartKind;
 use shared::id::Id;
 use shared::item::Item;
 use shared::protection::{guards_at, through};
+use shared::ranged::Tangle;
 use shared::rng::Seed;
 use shared::sheet::Attributes;
 use shared::trap::{
-    Dodge, HOLD_STEP_MS, Mount, SetTrap, TrapHarm, TrapPiece, bleed_per_mille, harm_of, held, roll,
-    slowed, trap_bleed,
+    Device, Dodge, HOLD_STEP_MS, KNOCKDOWN_MS, Mount, SetTrap, TrapHarm, TrapPiece,
+    bleed_per_mille, breathe, harm_of, held, roll, slowed, trap_bleed,
 };
 use shared::vitals::Points;
 
@@ -31,6 +36,12 @@ pub(crate) struct TrapBody {
     pub(crate) observation: u32,
     /// What it wears, for its armour.
     pub(crate) worn: Vec<Item>,
+    /// Athletics › Climbing, as a percentage, for climbing out of a pit.
+    pub(crate) climbing: u32,
+    /// Whether its hands and mouth are covered, against spores.
+    pub(crate) guarded: Guarded,
+    /// Its most Health, for a deadly poison's drain.
+    pub(crate) eater: Eater,
 }
 
 /// What a trap does to one creature.
@@ -45,8 +56,11 @@ pub(crate) struct TrapHit {
     /// Lasting effects: slowing, and the poison of a coating (`poisoned`).
     pub(crate) effects: Vec<Effect>,
     pub(crate) poisoned: bool,
-    /// The first second of being held (`HOLD_STEP_MS`).
+    /// The first second of being held (`HOLD_STEP_MS`), or a deadfall's
+    /// knockdown.
     pub(crate) hold: Option<Effect>,
+    /// The spores breathed in, and what they bring on (a gas trap's).
+    pub(crate) spores: Option<(&'static FungusDef, Vec<Effect>)>,
 }
 
 impl TrapHit {
@@ -78,6 +92,17 @@ pub(crate) fn hit_of(trap: &SetTrap, body: &TrapBody, now: TrapNow) -> TrapHit {
             TrapHarm::Fire => (rolled, None),
         };
     }
+    if let Some(spikes) = sprung.spikes {
+        let rolled = harm_of(spikes, quality, roll(trap.id, body.id, now.ms, "spikes"));
+        if let TrapHarm::Damage(damage) = spikes.kind {
+            hit.harm = Points(hit.harm.milli() + armoured(trap, body, damage, rolled, now).milli());
+            hit.struck = Some(Struck {
+                part: part_of(trap),
+                side: None,
+                damage,
+            });
+        }
+    }
     let dodge = Dodge {
         dodging: body.dodging,
         observation: body.observation,
@@ -94,9 +119,13 @@ pub(crate) fn hit_of(trap: &SetTrap, body: &TrapBody, now: TrapNow) -> TrapHit {
     let poison = trap.poison(hit.harm, now.tick);
     hit.poisoned = !poison.is_empty();
     hit.effects.extend(poison);
-    hit.hold = sprung
-        .holds
-        .map(|tangle| held(tangle, HOLD_STEP_MS, now.tick));
+    hit.hold = sprung.holds.map(|tangle| match tangle {
+        Tangle::Tripped => held(tangle, KNOCKDOWN_MS, now.tick),
+        _ => held(tangle, HOLD_STEP_MS, now.tick),
+    });
+    if sprung.cloud {
+        hit.spores = breathe(trap, body.guarded, now.tick, body.eater);
+    }
     hit
 }
 
@@ -111,6 +140,7 @@ fn armoured(
 ) -> Points {
     let location = match part_of(trap) {
         PartKind::Hand => Location::Hands,
+        PartKind::Head => Location::Head,
         _ => Location::Feet,
     };
     let guards = guards_at(&body.worn, location, &body.attributes);
@@ -120,9 +150,12 @@ fn armoured(
     Points(u32::try_from(left).unwrap_or(u32::MAX))
 }
 
-/// Where a trap catches someone: the foot for what is stepped in or a line,
-/// the hand for a door's or chest's.
+/// Where a trap catches someone: the head for a deadfall, the foot for what
+/// is stepped in or a line, the hand for a door's or chest's.
 fn part_of(trap: &SetTrap) -> PartKind {
+    if trap.piece == TrapPiece::Device(Device::Deadfall) {
+        return PartKind::Head;
+    }
     match trap.at.mount() {
         Mount::Ground | Mount::Wall => PartKind::Foot,
         Mount::Door | Mount::Chest => PartKind::Hand,

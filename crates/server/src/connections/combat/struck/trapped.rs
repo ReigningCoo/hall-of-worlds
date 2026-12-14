@@ -2,16 +2,22 @@
 //! (`sites::TrapBody`), and its hit laid on them: harm as a blow's (less on
 //! Easy, more on Hard and Ironman), bleeding, slowing and a coating's poison
 //! as lasting effects, and a hold spending the energy it lasts, as a
-//! paralysis does, so they can't move until it is over.
+//! paralysis does, so they can't move until it is over. A gas trap's spores
+//! are laid on as a fungus handled is (`fungus_harm`, traps plan PR 8).
 
 use shared::bonus::{Cancel, Effect, Source};
 use shared::combat::HarmKind;
+use shared::fungus::Guarded;
 use shared::id::Id;
 use shared::skill::SkillId;
 use shared::trap::{DODGING, OBSERVATION};
+
+use super::super::super::fungus_harm::{eater, recognises};
 use shared::vitals::{Points, Vital};
 
 use super::super::super::Client;
+/// Traps' arrows fly as mobs' shots (traps plan PR 8).
+pub(crate) use super::super::shoot::{TrapShot, loose_trap_shot};
 use crate::ServerWorld;
 use crate::combat::{Harm, health_left};
 use crate::sites::traps::{TrapBody, TrapHit};
@@ -25,8 +31,14 @@ pub(crate) fn trap_body(client: &Client, tick: u64) -> TrapBody {
         dodging: percent(DODGING),
         observation: percent(OBSERVATION),
         worn: client.inventory.worn.clone(),
+        climbing: percent(CLIMBING),
+        guarded: Guarded::of(&client.inventory),
+        eater: eater(client, tick),
     }
 }
+
+/// Athletics › Climbing, for getting out of a pit.
+const CLIMBING: &str = "athletics/climbing";
 
 /// `hit` from trap `by` lies on `client` at `tick`: whether they live.
 pub(crate) fn trap_player(
@@ -37,6 +49,13 @@ pub(crate) fn trap_player(
 ) -> bool {
     for effect in hit.effects.iter().chain(&hit.hold) {
         lay_trap_effect(client, effect.clone(), tick);
+    }
+    if let Some((def, effects)) = &hit.spores {
+        let known = recognises(client, def);
+        let (sheet, situation) = client.sheet_and_situation();
+        sheet.lay_on(effects.clone(), known, situation, tick);
+        client.unsaved = true;
+        client.refresh_attributes(tick);
     }
     let harm = client.playing_on().harm_taken(hit.harm);
     if harm == Points::ZERO {

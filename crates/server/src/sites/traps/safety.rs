@@ -45,12 +45,14 @@ fn safeties_at(
 }
 
 /// Fire has landed on the visit's cell `at`: every heat catch there is
-/// warmed. Whether one was.
+/// warmed, and a flaming trap there catches fire on the next tick
+/// (`fire.rs`). Whether a catch was warmed.
 pub(crate) fn heat(world: &mut ServerWorld, visit: &Visit, at: (i64, i64)) -> bool {
     let Some((place, cell)) = visit.trap_cell(at) else {
         return false;
     };
     let now = TrapNow::of(world);
+    super::kindle(world, place, cell, now.ms);
     let mut warmed = false;
     for (id, _) in safeties_at(world, place, cell) {
         warmed |= work_safety(world, (place, id), Work::Heat, now).is_ok();

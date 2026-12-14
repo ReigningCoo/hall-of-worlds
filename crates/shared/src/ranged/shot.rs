@@ -71,3 +71,21 @@ pub fn loose(held: &HeldLauncher, ammo: Option<&AmmoForm>, strength: u16) -> Opt
         cap: None,
     })
 }
+
+/// `ammo` shot by a spring of `energy` millijoules on a device of
+/// `quality` (an arrow trap, traps plan PR 8): no one's skill aims it.
+pub fn sprung_shot(ammo: &AmmoForm, quality: crate::item::Quality, energy: u64) -> Loosed {
+    let launch = Launch::of_energy(ammo.grams(), energy);
+    let harm = launch.harm() * quality_factor(quality) / 1000 * ammo.harm_per_mille() / 1000;
+    Loosed {
+        launch,
+        shot: Shot {
+            harm,
+            split: ammo.split(),
+            skill: None,
+            fire: if ammo.burns() { FIRE_HARM } else { 0 },
+            hardness: head_hardness(ammo),
+        },
+        cap: ammo.range_cap(),
+    }
+}

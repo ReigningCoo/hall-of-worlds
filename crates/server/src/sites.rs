@@ -81,7 +81,7 @@ pub(crate) use keepers::{ShopTerms, keeper_building, near_shop, shop_terms, trad
 pub(crate) use key_place::key_place;
 use leave::leave_for_poi;
 pub(super) use leave::{forget_site, killed, leave, leave_dungeon, put_out, use_exit};
-use levels::{NewVisit, arrive_again, enter_level};
+use levels::{NewVisit, arrive_again, enter_level, fall_through};
 pub(super) use moves::{moved, refused, set_cell, teleport};
 use other_floors::{OtherFloor, floors_of, see_other_floors};
 use place::{Arrival, Mirror, Place, SetIn};

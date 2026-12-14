@@ -62,7 +62,7 @@ pub use power::{Launch, MAX_FLIGHT_UNITS, launch};
 pub use range::{clear_shot, shot_range};
 pub use reload::{PACK_TIMES, SPANNING_TOOLS, fetch_ms, reload_ms, span_ms, tied_tools};
 pub use roll::{roll_design, roll_ranged};
-pub use shot::{Loosed, loose};
+pub use shot::{Loosed, loose, sprung_shot};
 pub use skill::{thrown_blade, thrown_blunt};
 pub use split::FIRE_HARM;
 pub use strength::STRENGTH_METAL_PERCENT;

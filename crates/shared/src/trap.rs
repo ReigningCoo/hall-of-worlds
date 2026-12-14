@@ -10,9 +10,13 @@
 //! (`sums`). Where the generators place traps (PR 3): `place_traps`. In play
 //! (PR 4): what going off leaves (`SetTrap::went_off`), asks (`TrapAsk`). What
 //! a player knows of one (PR 5): `KnownTrap`. Characters' own traps (PR 6):
-//! where one may be set, how many and for how long (`own.rs`).
+//! where one may be set, how many and for how long (`own.rs`). Shots, fire
+//! and falls (PR 8): an arrow trap's volleys (`arrows.rs`), what going off
+//! shows round a trap (`Burst`), a gas trap's spores (`spores.rs`).
 
+mod arrows;
 mod ask;
+mod burst;
 mod carried;
 mod device;
 mod device_traits;
@@ -32,13 +36,16 @@ mod safety;
 mod set;
 mod setting_off;
 mod sky_now;
+mod spores;
 mod sprung;
 mod sums;
 mod trigger;
 mod went_off;
 mod work;
 
+pub use arrows::{ARROW_SPREAD, ARROW_TRAP_MJ, ARROW_VOLLEY, arrow_from, arrow_shot, volley};
 pub use ask::{ByHand, TrapAsk};
+pub use burst::{Burst, CLOUD_SECONDS, DUST_SECONDS, SPREAD_MS, TrapBurst, area_cells, in_area};
 pub use carried::CarriedTrap;
 pub use device::{Device, Fuel, Reset};
 pub use firing::{Firing, firing};
@@ -67,6 +74,7 @@ pub use placing::{
 pub use safety::{HEAT_SECONDS, HOLD_SECONDS, Safe, SafeFor, Safety, SafetyKind, Sky};
 pub use set::{SetTrap, Setter, TrapAt};
 pub use setting_off::{Cause, Passer};
+pub use spores::{breathe, spores_of};
 pub use sprung::{Harm, Sprung, TrapHarm};
 pub use sums::{
     DISARM_BASE, DISARM_BOUNDS, DISARM_PER_PERCENT, DISARMING, DODGING, Disarmed, Look,
@@ -77,5 +85,7 @@ pub use trigger::{Trigger, TriggerItem};
 pub use went_off::REARM_MS;
 pub use work::{Work, WorkRefused};
 
+#[cfg(test)]
+mod effects_tests;
 #[cfg(test)]
 mod tests;

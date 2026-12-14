@@ -1,7 +1,8 @@
 //! What traps are doing, in memory only (traps plan PR 4): sequences' traps
 //! still to go off, creatures held, and where each site's mobs last stood so
-//! their moves into a trap's cell are seen. Never saved: a sequence or hold
-//! is over by the time anyone comes back.
+//! their moves into a trap's cell are seen; fire reaching cells and oil
+//! burning (PR 8). Never saved: a sequence, hold or fire is over by the time
+//! anyone comes back.
 
 use std::collections::BTreeMap;
 
@@ -20,6 +21,8 @@ pub(crate) enum Victim {
     Player(Id),
     /// A mob of the population on `place`.
     Mob { place: (SiteId, u32), id: Id },
+    /// No one: fire set it off (a flaming trap, PR 8).
+    Nobody,
 }
 
 /// A trap of a sequence to go off once the server's clock reaches `due_ms`.
@@ -37,7 +40,8 @@ pub(crate) struct Due {
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Hold {
     pub(crate) victim: Victim,
-    /// Where the trap is: one who leaves its cell is out of it.
+    /// Where the trap is, and the cell the creature was caught in (a net's
+    /// reaches round its own): one who leaves it is out of it.
     pub(crate) place: TrapPlace,
     pub(crate) cell: (i32, i32),
     pub(crate) trap: Id,
@@ -55,4 +59,28 @@ pub(crate) struct TrapsInPlay {
     pub(crate) holds: Vec<Hold>,
     /// Each site population's mobs' cells as last seen.
     pub(crate) mob_cells: BTreeMap<(SiteId, u32), BTreeMap<Id, (i64, i64)>>,
+    /// Fire to reach these cells (`fire.rs`).
+    pub(crate) kindled: Vec<Kindled>,
+    /// Oil and pitch burning (`fire.rs`).
+    pub(crate) burning: Vec<Burning>,
+}
+
+/// Fire reaching `cell` on `place` once the server's clock reaches `due_ms`:
+/// a flaming trap there goes off.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Kindled {
+    pub(crate) place: TrapPlace,
+    pub(crate) cell: (i32, i32),
+    pub(crate) due_ms: u64,
+}
+
+/// A flaming trap's oil or pitch burning over `cells` on `place` until
+/// `until_ms`, harming whoever is there each second (`next_ms`).
+#[derive(Clone, Debug)]
+pub(crate) struct Burning {
+    pub(crate) place: TrapPlace,
+    pub(crate) trap: shared::trap::SetTrap,
+    pub(crate) cells: Vec<(i32, i32)>,
+    pub(crate) until_ms: u64,
+    pub(crate) next_ms: u64,
 }

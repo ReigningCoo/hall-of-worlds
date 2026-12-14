@@ -5,8 +5,10 @@
 //! Springing it uses it up, arms it again or leaves it (`SetTrap::went_off`),
 //! an alarm is heard, and whoever it catches is hit (`catches.rs`). A player
 //! who sets a trap off knows it from then on, kind and all (`known.rs`).
+//! What it shows round it is told (`burst.rs`), and a flaming trap burns on
+//! (`fire.rs`, traps plan PR 8).
 
-use shared::trap::{TrapPiece, alarm_noise, firing};
+use shared::trap::{TrapPiece, alarm_noise, area_cells, firing};
 
 use super::{Due, TrapNow, TrapPlace, Victim, catches, is_ready, trap_mut, traps_on};
 use crate::ServerWorld;
@@ -64,7 +66,15 @@ pub(crate) fn spring(
     let TrapPiece::Device(device) = before.piece else {
         return;
     };
-    if device.sprung().noise {
+    let sprung = device.sprung();
+    if let Some(burst) = device.burst() {
+        let cells = area_cells(before.at.cell(), sprung.area);
+        super::burst::tell_burst(clients, place, &cells, burst);
+    }
+    if sprung.burns {
+        super::fire::burn(world, (place, &before), sprung.area, now);
+    }
+    if sprung.noise {
         let (x, y) = before.at.cell();
         let noise = alarm_noise(Spot::middle_of((i64::from(x), i64::from(y))));
         make_noise(world, (place.site, place.index), noise.source, noise.at);

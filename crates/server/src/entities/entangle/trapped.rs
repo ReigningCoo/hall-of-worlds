@@ -1,8 +1,9 @@
 //! Mobs and traps (traps plan PR 4): where each of a site level's mobs
 //! stands and what it weighs, for setting traps off (`sites::traps`), and a
 //! trap's hit laid on one: its harm as from the trap (or whoever set it),
-//! bleeding, slowing and holds as entangling, a coating's poison as a
-//! spell's lasting poison.
+//! bleeding, slowing and holds as entangling, a coating's poison and a gas
+//! trap's spores as a spell's lasting poison. Mobs' mouths are never
+//! covered against spores yet.
 
 use shared::bonus::Source;
 use shared::id::Id;
@@ -60,6 +61,15 @@ pub(crate) fn trap_mob_body(
         dodging: 0,
         observation: 0,
         worn: one.worn.clone(),
+        climbing: 0,
+        guarded: shared::fungus::Guarded {
+            hands: false,
+            mouth: false,
+        },
+        eater: shared::fungus::Eater {
+            most_health: one.limits().health,
+            easy: false,
+        },
     })
 }
 
@@ -79,7 +89,11 @@ pub(crate) fn trap_mob(
     if !tangles.is_empty() && !entangle_mob(world, place, mob, tangles, tick) {
         return false;
     }
-    for effect in others {
+    let spores = hit
+        .spores
+        .iter()
+        .flat_map(|(_, effects)| effects.iter().cloned());
+    for effect in others.into_iter().chain(spores) {
         lay_on_mob(world, place, mob, effect, (by.poisoning(), index), tick);
     }
     bleed_mob(world, (place, index), mob, hit.bleed, by);

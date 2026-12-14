@@ -11,10 +11,9 @@ use bevy::prelude::*;
 use shared::ability::Ability;
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::id::Id;
-use shared::item::{Item, ItemKind};
+use shared::item::Item;
 use shared::item_form::ItemForm;
 use shared::protocol::{Landed, ServerMessage};
-use shared::ranged::roll_ammo;
 use shared::skill::SkillId;
 use shared::trap::{
     Back, DISARM_PRACTICE, DISARMING, Disarmed, SetTrap, TrapForm, disarm, disarm_per_mille, roll,
@@ -135,16 +134,7 @@ pub(super) fn back_items(trap: &SetTrap) -> Vec<Item> {
                 item.coating = trap.coating.clone();
                 items.push(item);
             }
-            Back::Arrows(count) => {
-                let mut rng = trap.id.seed().derive("disarmed arrows").rng();
-                let Some(ammo) = roll_ammo(&mut rng, ItemKind::Arrow, None, None) else {
-                    continue;
-                };
-                let mut item = Item::new(new_id(), ItemKind::Arrow);
-                item.form = Some(ItemForm::Ammo(ammo));
-                item.count = u32::from(count);
-                items.push(item);
-            }
+            Back::Arrows(count) => items.extend(super::shots::trap_arrows(trap, count)),
         }
     }
     items

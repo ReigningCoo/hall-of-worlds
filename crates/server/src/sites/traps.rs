@@ -4,7 +4,9 @@
 //! mobs as door keys are (`doors/locks.rs`). Kept in its save from then on,
 //! whoever comes first and from wherever, and never sent to a client until
 //! known (PR 5: `known.rs`, `known_tell.rs`, `looked.rs`). Players disarm
-//! and set their own (PR 6: `disarm.rs`, `set.rs`, `own.rs`). None at The Way Inn, in towns or in a Dev Area.
+//! and set their own (PR 6: `disarm.rs`, `set.rs`, `own.rs`). Arrows, fire,
+//! nets, falls and gas (PR 8: `shots.rs`, `fire.rs`, `burst.rs`). None at The
+//! Way Inn, in towns or in a Dev Area.
 
 use std::collections::BTreeSet;
 
@@ -20,8 +22,10 @@ use crate::ServerWorld;
 use crate::ids::new_id;
 use crate::storage::SiteId;
 
+mod burst;
 mod catches;
 mod disarm;
+mod fire;
 mod go_off;
 mod hit;
 mod holds;
@@ -36,13 +40,15 @@ mod own;
 mod run;
 mod safety;
 mod set;
+mod shots;
 mod stepped;
 
 pub(crate) use disarm::land_disarm;
+pub(crate) use fire::kindle;
 pub(crate) use go_off::{set_off, spring};
 pub(crate) use hit::{TrapBody, TrapHit, hit_of};
 pub(crate) use holds::struggle;
-pub(crate) use in_play::{Due, Hold, TrapsInPlay, Victim};
+pub(crate) use in_play::{Burning, Due, Hold, Kindled, TrapsInPlay, Victim};
 pub(crate) use kept::{TrapPlace, trap_mut, traps_on};
 pub(crate) use known_tell::{TrapsTold, keep_known_traps};
 pub(crate) use now::{TrapNow, is_ready};
@@ -114,6 +120,8 @@ pub(in crate::sites) fn ensure_traps(
     saved.traps = Some(placed.traps);
 }
 
+#[cfg(test)]
+mod effects_tests;
 #[cfg(test)]
 mod known_tests;
 #[cfg(test)]

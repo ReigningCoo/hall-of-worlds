@@ -1,7 +1,8 @@
 //! Traps every tick (traps plan PR 4): sequences' traps going off when due
 //! (each checked again: one gone, spent or made safe since does nothing),
 //! the held struggling (`holds.rs`), and each site level's mobs' moves into
-//! a trap's cell (`stepped.rs`). The wilderness's mobs set off nothing yet.
+//! a trap's cell (`stepped.rs`), fire reaching flaming traps and burning
+//! (`fire.rs`). The wilderness's mobs set off nothing yet.
 
 use std::collections::BTreeMap;
 
@@ -15,6 +16,7 @@ use crate::storage::SiteId;
 pub(crate) fn run_traps(clients: &mut [Client], world: &mut ServerWorld) {
     let now = TrapNow::of(world);
     go_on(world, clients, now);
+    super::fire::run_fire(world, clients, now);
     struggle(world, clients, now);
     watch_mobs(world, clients, now);
 }
