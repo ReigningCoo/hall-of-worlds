@@ -3,7 +3,7 @@
 //! the kind of poi and who lives there, each safety's key given to one of its
 //! mobs as door keys are (`doors/locks.rs`). Kept in its save from then on,
 //! whoever comes first and from wherever, and never sent to a client until
-//! known (PR 5). None at The Way Inn, in towns or in a Dev Area.
+//! known (PR 5: `known.rs`, `known_tell.rs`, `looked.rs`). None at The Way Inn, in towns or in a Dev Area.
 
 use std::collections::BTreeSet;
 
@@ -25,6 +25,9 @@ mod hit;
 mod holds;
 mod in_play;
 mod kept;
+mod known;
+mod known_tell;
+mod looked;
 mod now;
 mod opened;
 mod run;
@@ -36,6 +39,7 @@ pub(crate) use hit::{TrapBody, TrapHit, hit_of};
 pub(crate) use holds::struggle;
 pub(crate) use in_play::{Due, Hold, TrapsInPlay, Victim};
 pub(crate) use kept::{TrapPlace, trap_mut, traps_on};
+pub(crate) use known_tell::{TrapsTold, keep_known_traps};
 pub(crate) use now::{TrapNow, is_ready};
 pub(crate) use opened::opened;
 pub(crate) use run::run_traps;
@@ -103,6 +107,8 @@ pub(in crate::sites) fn ensure_traps(
     saved.traps = Some(placed.traps);
 }
 
+#[cfg(test)]
+mod known_tests;
 #[cfg(test)]
 mod play_tests;
 #[cfg(test)]

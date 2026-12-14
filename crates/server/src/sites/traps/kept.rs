@@ -34,6 +34,37 @@ impl Visit {
     pub(crate) fn trap_here(&self) -> Option<(TrapPlace, (i32, i32))> {
         self.trap_cell(self.position())
     }
+
+    /// The levels whose traps can be met on this visit: its own, or in the
+    /// wilderness its cutouts' sites'.
+    pub(crate) fn trap_places(&self) -> Vec<TrapPlace> {
+        match self.is_wilderness() {
+            true => (self.mirrors.iter())
+                .map(|m| TrapPlace {
+                    site: m.id,
+                    index: m.index,
+                })
+                .collect(),
+            false => vec![TrapPlace {
+                site: self.id,
+                index: self.index,
+            }],
+        }
+    }
+
+    /// This visit's cell for a trap's cell `(x, y)` on `place`, if it is on it:
+    /// `trap_cell` the other way.
+    pub(crate) fn visit_cell(&self, place: TrapPlace, (x, y): (i32, i32)) -> Option<(i64, i64)> {
+        let (x, y) = (i64::from(x), i64::from(y));
+        if !self.is_wilderness() {
+            let own = place.site == self.id && place.index == self.index;
+            return own.then_some((x, y));
+        }
+        (self.mirrors.iter())
+            .filter(|m| m.id == place.site && m.index == place.index)
+            .map(|m| (x - m.offset.0, y - m.offset.1))
+            .find(|&(vx, vy)| self.trap_cell((vx, vy)).is_some_and(|(p, _)| p == place))
+    }
 }
 
 /// The traps kept on `place` (none placed yet reads as none).

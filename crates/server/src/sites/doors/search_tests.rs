@@ -47,7 +47,7 @@ fn beside_a_secret_door(test: &mut TestClient) -> ((i64, i64), Side) {
 fn look_about(test: &mut TestClient, seconds: u64) -> Option<u64> {
     let before = test.client.character.doors.clone();
     (1..=seconds).find(|&second| {
-        assert!(test.client.keep_search(&test.world, second * SECOND));
+        assert!(test.client.keep_search(&mut test.world, second * SECOND));
         test.client.character.doors != before
     })
 }

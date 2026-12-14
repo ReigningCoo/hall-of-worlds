@@ -3,7 +3,8 @@
 //! the rest kept to go off a step apart (`run.rs`), each checked again
 //! then, so one disarmed or made safe meanwhile stops the sequence.
 //! Springing it uses it up, arms it again or leaves it (`SetTrap::went_off`),
-//! an alarm is heard, and whoever it catches is hit (`catches.rs`).
+//! an alarm is heard, and whoever it catches is hit (`catches.rs`). A player
+//! who sets a trap off knows it from then on, kind and all (`known.rs`).
 
 use shared::trap::{TrapPiece, alarm_noise, firing};
 
@@ -25,6 +26,11 @@ pub(crate) fn set_off(
 ) {
     let traps = traps_on(world, place).to_vec();
     let find = |id: Id| traps.iter().find(|trap| trap.id == id);
+    if let (Victim::Player(who), Some(trap)) = (victim, find(id))
+        && let Some(client) = clients.iter_mut().find(|c| c.entity_id() == who)
+    {
+        client.learn_trap(place, trap, true);
+    }
     let ready = |id: Id| find(id).is_some_and(|trap| is_ready(world, trap, now));
     let fired = firing(id, |id| find(id).map(|trap| &trap.links), ready);
     for step in fired {

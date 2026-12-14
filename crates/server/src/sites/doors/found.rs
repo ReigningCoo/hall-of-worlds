@@ -2,14 +2,18 @@
 //! `count` cells of where it lands; looking about (`Ability::Search`, hidden
 //! pois plan PR 3) one at a time within touching distance. A door found is
 //! known from then on, as one seen open is (`remember_doors`), and its cells
-//! are sent again.
+//! are sent again; the finder's group mates learn it too (traps plan PR 5,
+//! `connections::group::Found`).
 
+use shared::door::Swing;
 use shared::dungeon::Cell;
 use shared::search::DOOR_REACH;
 
 use super::super::update_sight;
-use super::{changed_at, door_known, remember_doors_found};
+use super::{changed_at, door_known, door_places, remember_doors_found};
 use crate::connections::Client;
+use crate::connections::group::Found;
+use crate::storage::SiteId;
 
 /// The caster finds the secret doors within `count` cells (at most 5) of
 /// `cells` on their level. Whether they found any they didn't know.
@@ -64,6 +68,10 @@ pub(crate) fn learn_secret_doors(client: &mut Client, found: &[(i64, i64)]) -> b
         if remember_doors_found(client, &visit, (x, y)) {
             changed_at(&mut visit, x, y);
             learnt = true;
+            if let Some(door) = visit.doors.get(&(x, y)) {
+                let (places, swing) = (door_places(&visit, (x, y)), door.door.swing);
+                client.found(Found::Door { places, swing });
+            }
         }
     }
     client.visit = Some(visit);
@@ -72,4 +80,41 @@ pub(crate) fn learn_secret_doors(client: &mut Client, found: &[(i64, i64)]) -> b
         let _ = update_sight(client);
     }
     learnt
+}
+
+/// A group mate found the secret door kept at `places`: the player remembers
+/// it there too, and its cells are sent again if it is on their level.
+pub(crate) fn learn_mates_door(
+    client: &mut Client,
+    places: &[(SiteId, u32, (i64, i64))],
+    swing: Swing,
+) {
+    let mut changed = false;
+    for &(id, index, at) in places {
+        let doors = client.character.doors.entry(id).or_default();
+        changed |= doors.entry(index).or_default().insert(at, swing) != Some(swing);
+    }
+    if !changed {
+        return;
+    }
+    client.unsaved = true;
+    let Some(mut visit) = client.visit.take() else {
+        return;
+    };
+    let here: Vec<(i64, i64)> = (visit.doors.keys())
+        .filter(|&&at| {
+            door_places(&visit, at)
+                .iter()
+                .any(|place| places.contains(place))
+        })
+        .copied()
+        .collect();
+    for &(x, y) in &here {
+        changed_at(&mut visit, x, y);
+    }
+    client.visit = Some(visit);
+    if !here.is_empty() {
+        // Gone: noticed when its messages are next read.
+        let _ = update_sight(client);
+    }
 }

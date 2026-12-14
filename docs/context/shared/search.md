@@ -20,9 +20,9 @@ Searching (`ability::Ability::Search`, a toggle every creature knows; hidden poi
 ## Used by
 
 - `trap` (`find_per_mille`, `finds_trap`: traps found by the same chances and roll).
-- server: `connections/messages/searching.rs` (`Client::keep_search`, once a second: doors through `sites::unfound_secret_doors` and `learn_secret_doors`, the world map through `sites::found_on_map`), `world_map::stepped` (the reach after a step).
+- server: `connections/messages/searching.rs` (`Client::keep_search`, once a second: doors through `sites::unfound_secret_doors` and `learn_secret_doors` (group mates told), traps through `sites::traps`' `Client::look_for_traps` (traps plan PR 5: "trap here", found without their kind), the world map through `sites::found_on_map`), `world_map::stepped` (the reach after a step).
 
 ## Notes
 
 - Owner's numbers (2026-12-09): 5% a second searching, 0.5% not, at Perception 100; the Observation and Perception scaling and the cap are Claude's.
-- Floor traps (later) can use the same once-a-second look.
+- Traps use the same once-a-second look (traps plan PR 5), through `trap::find_per_mille` and `finds_trap`.

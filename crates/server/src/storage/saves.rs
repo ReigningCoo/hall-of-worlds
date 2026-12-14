@@ -4,7 +4,6 @@ use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 use shared::ability::ActionBar;
 use shared::dungeon::Cell;
-use shared::ground::Load;
 use shared::id::Id;
 use shared::item::{Inventory, Item};
 use shared::poi::{ChunkPos, PoiKind};
@@ -267,6 +266,9 @@ pub struct CharacterWorldSave {
     /// a secret door is here once found.
     #[serde(default)]
     pub doors: BTreeMap<SiteId, BTreeMap<u32, RememberedDoors>>,
+    /// The traps they know on each site level, found or identified (traps).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub traps: BTreeMap<SiteId, BTreeMap<u32, KnownTraps>>,
     /// The generator version of each site as they last knew it: when a site's
     /// has changed, so has its map, and what they remember of it means nothing.
     pub site_versions: BTreeMap<SiteId, u32>,
@@ -285,15 +287,10 @@ pub struct CharacterWorldSave {
     pub marks: Vec<shared::map_mark::MapMark>,
 }
 
-/// The bags a character remembers on a level, by where each is in units.
-pub type RememberedBags = SpotMap<Load>;
-
-/// The doors a character remembers on a level, by cell, as they last saw them.
-pub type RememberedDoors = BTreeMap<(i64, i64), shared::door::Swing>;
-
 pub use super::building_save::BuildingSave;
 pub use super::dev_return::DevReturn;
 pub use super::known_poi::KnownPoi;
+pub use super::remembered::{KnownTraps, RememberedBags, RememberedDoors, RememberedTrap};
 pub use super::trade_save::TradeSave;
 pub use super::visit_save::VisitSave;
 pub use super::world_save::{ServerSave, WorldSave};

@@ -1,0 +1,49 @@
+//! Looking about for traps, once a second with secret doors (traps plan
+//! PR 5, `connections/messages/searching.rs`): each hidden trap in a cell
+//! within touching distance that the player doesn't know of may be found,
+//! likelier while searching (`trap::find_per_mille`, Search's roll). Search
+//! only says "trap here": it is found, its kind not known.
+
+use shared::search::DOOR_REACH;
+use shared::trap::{Look, find_per_mille, finds_trap};
+
+use super::traps_on;
+use crate::ServerWorld;
+use crate::connections::Client;
+
+impl Client {
+    /// Rolls for each unknown trap in reach in `second` on map `map`, by
+    /// `look` and their Perception and Observation, learning those found.
+    /// Whether any was found.
+    pub(crate) fn look_for_traps(
+        &mut self,
+        world: &mut ServerWorld,
+        (second, map): (u64, u32),
+        look: Look,
+        (perception, observation): (u16, u32),
+    ) -> bool {
+        let Some(visit) = &self.visit else {
+            return false;
+        };
+        let (px, py) = visit.position();
+        let mut in_reach = Vec::new();
+        for place in visit.trap_places() {
+            for trap in traps_on(world, place).iter().filter(|trap| trap.hidden) {
+                let near = (visit.visit_cell(place, trap.at.cell()))
+                    .is_some_and(|(x, y)| (x - px).abs().max((y - py).abs()) <= DOOR_REACH);
+                if near && !self.knows_trap(place, trap) {
+                    in_reach.push((place, trap.clone()));
+                }
+            }
+        }
+        let me = self.entity_id();
+        let mut found = false;
+        for (place, trap) in in_reach {
+            let chance = find_per_mille(look, perception, observation, trap.difficulty());
+            if finds_trap(me, map, trap.at.cell(), second, chance) {
+                found |= self.learn_trap(place, &trap, false);
+            }
+        }
+        found
+    }
+}

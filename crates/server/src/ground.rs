@@ -82,6 +82,8 @@ pub(crate) struct GroundTold {
     pub(crate) corpses: Option<((crate::storage::SiteId, u32), Vec<crate::corpses::ToldBody>)>,
     /// The blood it was last told of (`blood::sync`).
     pub(crate) blood: crate::blood::BloodTold,
+    /// The traps it was last told it knows (`sites::traps::keep_known_traps`).
+    pub(crate) traps: crate::sites::traps::TrapsTold,
 }
 
 /// Moves something carried to the ground by the player: what it cost.

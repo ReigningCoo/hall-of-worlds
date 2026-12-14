@@ -1,6 +1,6 @@
 # Traps plan
 
-The owner's decisions and the PR list (approved 2026-12-13). Built so far: PR 1, the data, and PR 2, the rules (`shared: trap`).
+The owner's decisions and the PR list (approved 2026-12-13). Built so far: PRs 1 to 5 (the data, the rules, the generators, traps in play, knowledge).
 
 ## Context
 
@@ -94,7 +94,7 @@ Puzzles come later. Denizens use the safeties to pass their own traps. Detect Tr
 2. **Rules (built):** setting off (weight, Levitate, known and careful), sequences step by step, safeties (timed or for good, the sky's own), each trap's effects (held, breaking free and climbing out, spikes' harm with bleeding and slowing, poison, alarm noise, catching fire, falls), and the sums for setting, detecting and disarming.
 3. **Generators (built: `shared: trap`'s `placing/`, the server's `sites/traps.rs`):** traps by kind of poi and its denizens (kobolds most), on doors and chests, sequences, safeties placed in reach (levers on walls, holes, keys going to mobs as `place_locks` does), from the seed. Kept by the server and never sent until known.
 4. **Server, traps in play (built: the server's `sites/traps/`, `shared: trap`'s `went_off`, `TrapAsk`):** traps on levels set off by moves, doors and chests; sequences firing in turn; safeties worked (lever, key, heat from Fire, something pushed in, the sky by itself); effects; resetting.
-5. **Server, knowledge:** per character, shared with the group (secret doors too), checked again within 2 cells; Search's "trap here".
+5. **Server, knowledge (built: the server's `sites/traps/known.rs`, `known_tell.rs`, `looked.rs`, `connections/group/found.rs`, `shared: trap`'s `KnownTrap`, `ServerMessage::Traps`):** per character, shared with the group (secret doors too), checked again within 2 cells; Search's "trap here"; a player who sets a trap off knows it, kind and all; traps not hidden in sight known.
 6. **Server, abilities:** Detect Traps (passive and active), Disarm Trap (items back on the ground), Set Trap with linking, limits and expiry; player traps catching only mobs and animals.
 7. **Client:** red overlays by kind on cells, doors and chests; models of set-off traps and of safeties (levers, holes, heat catches); the abilities on the bar; progress bars; hover names; linking into sequences while setting; working a safety by a click or tap.
 8. **Shots, fire and falls:** arrow traps, flaming traps (exploding, burning, spreading to oil beside), nets, deadfalls, pits, trapdoors, gas.

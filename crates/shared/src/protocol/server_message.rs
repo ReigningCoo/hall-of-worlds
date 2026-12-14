@@ -7,10 +7,8 @@ use super::{Keeper, Landed, OnlineState, Strike, TradeNews, WorldChunk, WorldInf
 use crate::ability::{Ability, ActionBar};
 use crate::difficulty::{Difficulties, Difficulty};
 use crate::item::{Inventory, Item, StackLimits};
-use crate::mob::EntityLook;
 use crate::role::{DebugTool, Powers, RoleBadge, ShownRole};
-use crate::{ground::Load, id::Id};
-use crate::{vitals::VitalNow, world::WorldTime};
+use crate::{ground::Load, id::Id, mob::EntityLook, vitals::VitalNow, world::WorldTime};
 use serde::{Deserialize, Serialize};
 
 /// From the server to a client.
@@ -297,4 +295,6 @@ pub enum ServerMessage {
     Group(crate::group::GroupNews),
     /// The blood spots near the player on their level (`crate::blood`), when they change.
     Blood(Vec<crate::blood::BloodSpot>),
+    /// Every trap the player knows on their level (`crate::trap::KnownTrap`), when that changes.
+    Traps(Vec<crate::trap::KnownTrap>),
 }

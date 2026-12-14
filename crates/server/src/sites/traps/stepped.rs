@@ -1,8 +1,8 @@
 //! Traps set off by stepping (traps plan PR 4): a player's move into a
 //! trap's cell, as soon as it is taken, and mobs' moves seen each tick
-//! (`run.rs`). Those who know a snare or alarm is there pass it; until the
-//! traps plan's PR 5 a player knows one once it is no longer hidden, and
-//! until PR 9 a level's own creatures pass all of its own traps.
+//! (`run.rs`). Those who know a snare or alarm is there pass it (a player's
+//! knowledge: `known.rs`); until the traps plan's PR 9 a level's own
+//! creatures pass all of its own traps.
 
 use shared::trap::{Cause, Mount, Passer, Setter};
 
@@ -24,7 +24,7 @@ pub(crate) fn stepped(client: &mut Client, world: &mut ServerWorld) {
         let passer = Passer {
             grams,
             levitating,
-            knows: !trap.hidden,
+            knows: client.knows_trap(place, &trap),
             player: true,
         };
         if trap.sets_off(Cause::Enters(passer), is_ready(world, &trap, now)) {

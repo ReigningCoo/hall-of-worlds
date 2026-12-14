@@ -31,6 +31,7 @@ mod forget_sites;
 mod known_poi;
 mod mob_record;
 mod quest_book;
+mod remembered;
 mod roads;
 mod saves;
 mod sites;
@@ -52,7 +53,7 @@ pub use quest_book::{Alms, Ended, EscortAt, Progress, QuestBook};
 pub use roads::RoadSave;
 pub use saves::{
     CellMasks, CharacterSave, CharacterWorldSave, DevReturn, KnownPoi, LevelSave, RememberedDoors,
-    ServerSave, SiteId, SiteSave, VisitSave, WorldSave,
+    RememberedTrap, ServerSave, SiteId, SiteSave, VisitSave, WorldSave,
 };
 pub use spot_map::SpotMap;
 pub use trade_save::TradeSave;
