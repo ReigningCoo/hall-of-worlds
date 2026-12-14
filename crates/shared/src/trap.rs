@@ -14,7 +14,8 @@
 //! and falls (PR 8): an arrow trap's volleys (`arrows.rs`), what going off
 //! shows round a trap (`Burst`), a gas trap's spores (`spores.rs`). Making
 //! traps and hunting with them (PR 10): which craft makes each piece
-//! (`making.rs`), snares catching small game (`hunting.rs`).
+//! (`making.rs`), snares catching small game (`hunting.rs`). Puzzle safeties
+//! of 2 or 3 parts (trap puzzles plan PR 1): `puzzle.rs`.
 
 mod arrows;
 mod ask;
@@ -37,6 +38,7 @@ mod mount;
 mod own;
 mod piece;
 mod placing;
+mod puzzle;
 mod safety;
 mod set;
 mod setting_off;
@@ -70,7 +72,7 @@ pub use hunting::{
     CATCH_BASE_PER_MILLE, CATCH_MINUTES, CATCH_MOST_PER_MILLE, CATCH_PER_PERCENT, JAW_GAME_GRAMS,
     MOST_HOURS_AT_ONCE, SNARE_GAME_GRAMS, caught, game_grams, hunts,
 };
-pub use known::{KnownSafety, KnownTrap};
+pub use known::{KnownPart, KnownSafety, KnownTrap};
 pub use link::{LINK_CELLS, LinkRefused, Links, MOST_IN_SEQUENCE, MOST_NEXT, STEP_MS, sequence};
 pub use making::{TrapCraft, craft_makes, craft_piece, is_trap_kind, pieces_made_by};
 pub use mount::Mount;
@@ -82,6 +84,7 @@ pub use placing::{
     CELLS_PER_TRAP, Denizen, MOST_TRAPS, Placed, TrapGround, TrapSite, base_traps, place_traps,
     trap_count,
 };
+pub use puzzle::{Flip, LEAST_PARTS, MOST_PARTS, PartAt, PartKind, PartState, Puzzle, PuzzlePart};
 pub use safety::{HEAT_SECONDS, HOLD_SECONDS, Safe, SafeFor, Safety, SafetyKind, Sky};
 pub use set::{SetTrap, Setter, TrapAt};
 pub use setting_off::{Cause, Passer};
@@ -89,8 +92,8 @@ pub use spores::{breathe, spores_of};
 pub use sprung::{Harm, Sprung, TrapHarm};
 pub use sums::{
     DISARM_BASE, DISARM_BOUNDS, DISARM_PER_PERCENT, DISARMING, DODGING, Disarmed, Look,
-    OBSERVATION, POISONED_HARDER, SETTING, TRAPPING, disarm, disarm_per_mille, find_per_mille,
-    finds_trap, set_quality, skill_quality, work_ms,
+    OBSERVATION, POISONED_HARDER, PUZZLE_DISARM_DIVISOR, SETTING, TRAPPING, disarm,
+    disarm_per_mille, find_per_mille, finds_trap, set_quality, skill_quality, work_ms,
 };
 pub use trigger::{Trigger, TriggerItem};
 pub use went_off::REARM_MS;
@@ -102,5 +105,7 @@ mod denizen_tests;
 mod effects_tests;
 #[cfg(test)]
 mod making_tests;
+#[cfg(test)]
+mod puzzle_tests;
 #[cfg(test)]
 mod tests;

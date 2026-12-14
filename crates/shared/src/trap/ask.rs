@@ -35,4 +35,7 @@ pub enum ByHand {
     Turn,
     /// Push something held (a stick, a dagger, an arrow) into a hole.
     Push,
+    /// Flip a puzzle's part (a lever, a wheel, a floor stone) at `at`
+    /// (trap puzzles plan; the server's PR 3).
+    Flip,
 }

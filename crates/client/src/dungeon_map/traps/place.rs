@@ -106,7 +106,7 @@ pub(super) fn safety_place(
                 Transform::from_translation(at),
             ));
         }
-        SafetyKind::Sky(_) => return None,
+        SafetyKind::Sky(_) | SafetyKind::Puzzle => return None,
     };
     let side = [Side::North, Side::East, Side::South, Side::West]
         .into_iter()

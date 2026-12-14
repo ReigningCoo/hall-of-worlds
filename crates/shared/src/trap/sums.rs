@@ -90,6 +90,19 @@ pub fn finds_trap(character: Id, map: u32, cell: (i32, i32), second: u64, per_mi
     finds_door(character, map, cell, second, per_mille)
 }
 
+/// What each part of a puzzle safety divides disarming's chance by.
+pub const PUZZLE_DISARM_DIVISOR: u32 = 2;
+
+impl SetTrap {
+    /// Disarming it: `disarm_per_mille` against its `difficulty`, divided by
+    /// `PUZZLE_DISARM_DIVISOR` for each part of a puzzle safety.
+    pub fn disarm_chance(&self, percent: u32, agility: u16, intellect: u16) -> u32 {
+        let chance = disarm_per_mille(percent, agility, intellect, self.difficulty());
+        let divisor = PUZZLE_DISARM_DIVISOR.pow(self.part_count() as u32);
+        chance / divisor
+    }
+}
+
 /// What disarming did.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Disarmed {

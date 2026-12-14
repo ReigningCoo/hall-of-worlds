@@ -2,7 +2,8 @@
 //! heating a heat catch, pushing something into a hole. Each makes its trap
 //! safe for a time (`SafeFor::Seconds`) or until worked again
 //! (`SafeFor::UntilUndone`, which working again undoes). A sky safety works
-//! by itself (`Sky::holds`).
+//! by itself (`Sky::holds`). A puzzle's parts are flipped on its trap
+//! (`SetTrap::flip`, `puzzle.rs`).
 
 use serde::{Deserialize, Serialize};
 
@@ -20,6 +21,8 @@ pub enum Work {
     Heat,
     /// Pushes something into it: a stick, a dagger, an arrow.
     Push,
+    /// Flips a puzzle's part, by its number (`SetTrap::flip`).
+    Flip(u8),
 }
 
 /// Why working a safety did nothing.
@@ -31,6 +34,10 @@ pub enum WorkRefused {
     WrongKey,
     /// A sky safety: it works by itself.
     BySky,
+    /// A puzzle's parts are flipped one at a time (`SetTrap::flip`).
+    ByParts,
+    /// A puzzle has no part of that number.
+    NoSuchPart,
 }
 
 impl Work {
@@ -40,7 +47,8 @@ impl Work {
             (_, SafetyKind::Sky(_)) => Err(WorkRefused::BySky),
             (Self::Pull, SafetyKind::Lever)
             | (Self::Heat, SafetyKind::HeatCatch)
-            | (Self::Push, SafetyKind::Hole) => Ok(()),
+            | (Self::Push, SafetyKind::Hole)
+            | (Self::Flip(_), SafetyKind::Puzzle) => Ok(()),
             (Self::Turn(key), SafetyKind::Lock(lock)) if key == lock => Ok(()),
             (Self::Turn(_), SafetyKind::Lock(_)) => Err(WorkRefused::WrongKey),
             _ => Err(WorkRefused::NotThatWay),
@@ -54,6 +62,9 @@ impl Safety {
     /// a catch safe longer), or held until worked again, and armed by that.
     pub fn work(self, work: Work, safe: Safe, now_ms: u64) -> Result<Safe, WorkRefused> {
         work.works(self.kind)?;
+        if matches!(work, Work::Flip(_)) {
+            return Err(WorkRefused::ByParts);
+        }
         Ok(match self.safe_for {
             SafeFor::Seconds(seconds) => Safe::Until(now_ms + u64::from(seconds) * 1000),
             SafeFor::UntilUndone => match safe {
