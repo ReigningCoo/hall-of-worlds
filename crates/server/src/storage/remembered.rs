@@ -1,0 +1,26 @@
+//! What a character remembers of a level's bags, doors and traps.
+
+use serde::{Deserialize, Serialize};
+use shared::ground::Load;
+use shared::id::Id;
+use shared::trap::{TrapAt, TrapPiece};
+use std::collections::BTreeMap;
+
+use super::spot_map::SpotMap;
+
+/// The bags a character remembers on a level, by where each is in units.
+pub type RememberedBags = SpotMap<Load>;
+
+/// The doors a character remembers on a level, by cell, as they last saw them.
+pub type RememberedDoors = BTreeMap<(i64, i64), shared::door::Swing>;
+
+/// The traps a character knows on a level (traps plan PR 5), by id.
+pub type KnownTraps = BTreeMap<Id, RememberedTrap>;
+
+/// A trap a character knows: where it is on its level (the site's own cells),
+/// and its kind once identified (`None` while only found).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RememberedTrap {
+    pub at: TrapAt,
+    pub piece: Option<TrapPiece>,
+}

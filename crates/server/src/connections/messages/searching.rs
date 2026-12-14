@@ -1,12 +1,14 @@
 //! Looking about, once a second (hidden pois plan PR 3): on a level, each
-//! secret door within touching distance not yet known may be found, likelier
-//! while searching (`Ability::Search`); on the world map, searching finds
-//! hidden pois further off, standing still too. A second spent searching
+//! secret door and hidden trap (traps plan PR 5, `sites::traps`'s
+//! `looked.rs`: "trap here") within touching distance not yet known may be
+//! found, likelier while searching (`Ability::Search`); on the world map,
+//! searching finds hidden pois further off, standing still too. A second spent searching
 //! practises Observation a little.
 
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::facing::observation_skill;
 use shared::search::{SEARCH_PRACTICE, SEARCH_REACH_SQUARED, door_chance_per_mille, finds_door};
+use shared::trap::Look;
 
 use crate::connections::Client;
 use crate::{ServerWorld, sites};
@@ -14,7 +16,7 @@ use crate::{ServerWorld, sites};
 impl Client {
     /// Looks about in each new whole second of action ticks to `now` (only
     /// the latest, after a pause). `false` if the client has gone.
-    pub(crate) fn keep_search(&mut self, world: &ServerWorld, now: u64) -> bool {
+    pub(crate) fn keep_search(&mut self, world: &mut ServerWorld, now: u64) -> bool {
         let second = now / ACTION_TICKS_PER_SECOND as u64;
         if second <= self.learning.sneak.searched_to {
             return true;
@@ -27,6 +29,13 @@ impl Client {
         match (&self.visit, self.character.hall) {
             (Some(_), _) => {
                 self.look_for_doors(second, searching);
+                let look = if searching {
+                    Look::Searching
+                } else {
+                    Look::Passing
+                };
+                let senses = (self.bonused.attributes.perception, self.observation());
+                self.look_for_traps(world, (second, self.map), look, senses);
                 true
             }
             (None, None) if searching => sites::found_on_map(self, world, SEARCH_REACH_SQUARED),
@@ -45,7 +54,7 @@ impl Client {
             return;
         }
         let perception = self.bonused.attributes.perception;
-        let observation = self.sheet.skills.value(observation_skill());
+        let observation = self.observation();
         let chance = door_chance_per_mille(searching, perception, observation);
         let found: Vec<_> = (unfound.into_iter())
             .filter(|&door| finds_door(character.0, self.map, door, second, chance))
@@ -53,6 +62,11 @@ impl Client {
         if !found.is_empty() {
             sites::learn_secret_doors(self, &found);
         }
+    }
+
+    /// Their Observation now.
+    fn observation(&self) -> u32 {
+        self.sheet.skills.value(observation_skill())
     }
 
     /// A second spent searching practises Observation (at most a lot every

@@ -68,7 +68,7 @@ mod give;
 mod give_items;
 mod glass_pottery;
 mod go_to_place;
-mod group;
+pub(crate) mod group;
 #[cfg(feature = "listen")]
 mod hosting;
 mod jewellery;

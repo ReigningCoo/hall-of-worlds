@@ -51,8 +51,7 @@ pub(super) fn receive(
                 server_clock.paused = paused;
                 let world_time = server_clock.time;
                 server_clock.set(seconds, world_time);
-                // An answer from before this could wrongly count the pause as
-                // time passed.
+                // An answer from before this could wrongly count the pause as time passed.
                 connection.pongs.take();
             }
             // Only from an embedded server: a socket takes them first.
@@ -269,6 +268,7 @@ pub(super) fn receive(
                 | ServerMessage::Spell(_)
                 | ServerMessage::InnMess(_)
                 | ServerMessage::Blood(_)
+                | ServerMessage::Traps(_)
                 | ServerMessage::Shield(_)
                 | ServerMessage::Chat(_)
                 | ServerMessage::Group(_)

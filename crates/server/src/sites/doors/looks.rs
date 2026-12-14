@@ -74,18 +74,28 @@ pub(in crate::sites) fn remember_doors_found(
     remember(client, visit, (x, y), true)
 }
 
-fn remember(client: &mut Client, visit: &Visit, (x, y): (i64, i64), found: bool) -> bool {
-    let Some(door) = visit.doors.get(&(x, y)) else {
-        return false;
-    };
-    let swing = door.door.swing;
-    let secret = visit.level.level.cell(x, y) == Cell::SecretDoor;
+/// Each site level and cell the door at `(x, y)` of the visit's level is
+/// kept at: the visit's own first, then any other map's it shares.
+pub(in crate::sites) fn door_places(
+    visit: &Visit,
+    (x, y): (i64, i64),
+) -> Vec<(SiteId, u32, (i64, i64))> {
     let mut places = vec![(visit.id, visit.index, (visit.kept_at(x), y))];
     for mirror in &visit.mirrors {
         if let Some(at) = mirror.of(x, y) {
             places.push((mirror.id, mirror.index, at));
         }
     }
+    places
+}
+
+fn remember(client: &mut Client, visit: &Visit, (x, y): (i64, i64), found: bool) -> bool {
+    let Some(door) = visit.doors.get(&(x, y)) else {
+        return false;
+    };
+    let swing = door.door.swing;
+    let secret = visit.level.level.cell(x, y) == Cell::SecretDoor;
+    let places = door_places(visit, (x, y));
     let (id, index, kept) = places[0];
     let known = remembered_doors(client, id, index).is_some_and(|doors| doors.contains_key(&kept));
     if secret && swing.is_shut() && !known && !client.truesight && !found {

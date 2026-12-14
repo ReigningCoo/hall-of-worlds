@@ -11,6 +11,7 @@ use crate::connections::chat::{ChatItems, deliver_chat};
 use crate::connections::tests::answers;
 use crate::connections::{Client, Phase};
 
+mod found;
 mod whereabouts;
 
 const NAMES: [&str; 4] = ["Brin", "Mara Tull", "Odo", "Pell"];

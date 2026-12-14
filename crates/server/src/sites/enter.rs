@@ -218,6 +218,7 @@ pub(super) fn enter_site(
         client.character.memory.remove(&id);
         client.character.bags.remove(&id);
         client.character.doors.remove(&id);
+        client.character.traps.remove(&id);
         client.character.left_at.remove(&id);
     }
     client.unsaved = true;

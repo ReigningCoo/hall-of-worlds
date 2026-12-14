@@ -6,10 +6,12 @@
 //! told of each other (`tell.rs`) and each other's Health, Mana and effects
 //! (`share.rs`) and where they are on the same map (`whereabouts.rs`); each
 //! client's group mates noted on it (`mates.rs`) for spells' Friend and The
-//! Way Inn. Groups live in memory only (`Groups`),
+//! Way Inn; traps and secret doors a member learns, learnt by the others
+//! (`found.rs`). Groups live in memory only (`Groups`),
 //! never saved.
 
 mod ask;
+mod found;
 mod groups;
 mod keep;
 mod mates;
@@ -19,6 +21,7 @@ mod whereabouts;
 
 use shared::group::GroupAsk;
 
+pub(crate) use found::{Found, share_found};
 pub(crate) use groups::Groups;
 
 /// The most asks a client may have waiting in a tick; more are dropped.
@@ -35,6 +38,8 @@ pub(crate) struct GroupState {
     mates: Vec<shared::id::Id>,
     /// Where each mate was last told to be (`whereabouts.rs`).
     told_where: whereabouts::Told,
+    /// What it learnt this tick, for its mates (`found.rs`).
+    found: Vec<Found>,
 }
 
 impl super::Client {

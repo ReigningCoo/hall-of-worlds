@@ -8,7 +8,8 @@
 //! (`Work`) and the sky's (`Sky::holds`), each device's effects (`Sprung`,
 //! `harm`, `hold`), and the sums for setting, detecting and disarming
 //! (`sums`). Where the generators place traps (PR 3): `place_traps`. In play
-//! (PR 4): what going off leaves (`SetTrap::went_off`), asks (`TrapAsk`).
+//! (PR 4): what going off leaves (`SetTrap::went_off`), asks (`TrapAsk`). What
+//! a player knows of one (PR 5): `KnownTrap`.
 
 mod ask;
 mod device;
@@ -19,6 +20,7 @@ mod give;
 mod given_back;
 mod harm;
 mod hold;
+mod known;
 mod link;
 mod mount;
 mod piece;
@@ -47,6 +49,7 @@ pub use harm::{
 pub use hold::{
     FREE_BOUNDS, FREE_PER_MILLE, HOLD_STEP_MS, JAWS_PER_MILLE, free_per_mille, gets_free,
 };
+pub use known::KnownTrap;
 pub use link::{LINK_CELLS, LinkRefused, Links, MOST_IN_SEQUENCE, MOST_NEXT, STEP_MS, sequence};
 pub use mount::Mount;
 pub use piece::TrapPiece;

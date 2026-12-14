@@ -17,14 +17,14 @@ use crate::ids::new_id;
 
 /// A cave's first level with its mobs frozen and no traps, the player in
 /// cell `from` with a cell `to` a step `step` away they can walk into.
-struct Cave {
-    test: TestClient,
-    from: (i64, i64),
-    to: (i64, i64),
-    step: (i64, i64),
+pub(super) struct Cave {
+    pub(super) test: TestClient,
+    pub(super) from: (i64, i64),
+    pub(super) to: (i64, i64),
+    pub(super) step: (i64, i64),
 }
 
-fn cave() -> Cave {
+pub(super) fn cave() -> Cave {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevEnterSite {
         kind: PoiKind::RockCave,
@@ -67,7 +67,7 @@ fn cave() -> Cave {
     panic!("nowhere to step");
 }
 
-fn place(test: &TestClient) -> TrapPlace {
+pub(super) fn place(test: &TestClient) -> TrapPlace {
     let visit = test.client.visit.as_ref().unwrap();
     TrapPlace {
         site: visit.id,
@@ -75,19 +75,19 @@ fn place(test: &TestClient) -> TrapPlace {
     }
 }
 
-fn cell((x, y): (i64, i64)) -> TrapAt {
+pub(super) fn cell((x, y): (i64, i64)) -> TrapAt {
     TrapAt::Cell {
         x: x as i32,
         y: y as i32,
     }
 }
 
-fn snare(at: (i64, i64), setter: Setter) -> SetTrap {
+pub(super) fn snare(at: (i64, i64), setter: Setter) -> SetTrap {
     let piece = TrapPiece::Device(Device::Snare);
     SetTrap::new(new_id(), piece, cell(at), Quality::Common, setter)
 }
 
-fn set(test: &mut TestClient, trap: SetTrap) {
+pub(super) fn set(test: &mut TestClient, trap: SetTrap) {
     let place = place(test);
     let level = test
         .world
@@ -98,13 +98,13 @@ fn set(test: &mut TestClient, trap: SetTrap) {
     level.traps.get_or_insert_default().push(trap);
 }
 
-fn trap(test: &mut TestClient, id: Id) -> SetTrap {
+pub(super) fn trap(test: &mut TestClient, id: Id) -> SetTrap {
     let place = place(test);
     let traps = traps_on(&mut test.world, place);
     traps.iter().find(|trap| trap.id == id).unwrap().clone()
 }
 
-fn snared(test: &TestClient) -> bool {
+pub(super) fn snared(test: &TestClient) -> bool {
     let effects = &test.client.sheet.effects.0;
     effects
         .iter()
@@ -150,6 +150,9 @@ fn the_held_break_free_or_are_held_again_each_second() {
             return;
         };
         hold.next = 0;
+        // A second on, so each try rolls afresh (the roll goes by the clock).
+        let later = cave.test.world.server_clock.seconds() + 1.0;
+        cave.test.world.server_clock = crate::clock::ServerClock::new(later);
         tick(&mut cave.test);
     }
     panic!("never broke free");

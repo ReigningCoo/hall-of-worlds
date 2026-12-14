@@ -128,6 +128,7 @@ fn saves_are_read_back() {
             site,
             BTreeMap::from([(1, BTreeMap::from([((4, 5), Swing::Open(Side::West))]))]),
         )]),
+        traps: BTreeMap::from([(site, BTreeMap::from([(1, known_snare())]))]),
         site_versions: BTreeMap::from([(site, 3)]),
         left_at: BTreeMap::from([(site, (1, (5, -6)))]),
         world_position: (-40, 7),
@@ -432,4 +433,14 @@ fn bags_saved_by_cell_load_at_their_middles() {
     assert_ne!(old, text);
     let read = ron::from_str::<LevelSave>(&old).unwrap();
     assert!(read.ground.contains_key(&Spot::new(480, -720)));
+}
+
+/// A level's known traps: a snare, identified.
+fn known_snare() -> BTreeMap<shared::id::Id, crate::storage::RememberedTrap> {
+    use shared::trap::{Device, TrapAt, TrapPiece};
+    let known = crate::storage::RememberedTrap {
+        at: TrapAt::Cell { x: 4, y: 5 },
+        piece: Some(TrapPiece::Device(Device::Snare)),
+    };
+    BTreeMap::from([(shared::id::Id(uuid::Uuid::from_u128(7)), known)])
 }
