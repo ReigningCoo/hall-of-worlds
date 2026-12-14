@@ -78,7 +78,7 @@ fn inspect(client: &mut Client, world: &mut ServerWorld, mob: Id) -> bool {
 
 /// The mob's magic as `MobMagic::of` rolls it: style, Magic % and spells.
 fn magic_line(mob: &Mob, world: &ServerWorld) -> String {
-    match MobMagic::of(mob.kind, mob.id, &world.populations.5) {
+    match MobMagic::of_member(mob.member(), mob.id, &world.populations.5) {
         None => "Magic: none".into(),
         Some(magic) => {
             let keys: Vec<&str> = magic.spells.iter().map(|one| one.key.as_str()).collect();

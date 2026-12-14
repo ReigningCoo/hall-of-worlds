@@ -80,7 +80,7 @@ pub(in crate::entities) fn cast_turn(
         Doing::Fleeing { from, .. } | Doing::Breakout { from, .. } => (Some(from), true),
         _ => return None,
     };
-    let magic = MobMagic::of(mob.kind, mob.id, cast.grimoire)?;
+    let magic = MobMagic::of_member(mob.member(), mob.id, cast.grimoire)?;
     let view = view(mob, (level, relief), spots, enemy, fleeing, cast, tick);
     let options = cast_options(&magic, &view);
     (mob.scores).set_casts(options.iter().map(|option| option.scored));

@@ -57,6 +57,9 @@ pub(crate) struct Kill {
     pub provoked: Vec<Id>,
     /// It was its site's quest boss.
     pub boss: bool,
+    /// Hostile to strangers by its temper, its band's where that sets one
+    /// (bandits): towns think better of its killers.
+    pub hostile: bool,
     /// Someone escorted: their quester and quest, which fails.
     pub escort: Option<(Id, shared::quest::QuestId)>,
 }
@@ -92,7 +95,7 @@ pub(super) fn credit_kills(clients: &mut [Client], world: &mut ServerWorld) {
                 credited.push(who);
                 // Killing someone escorted counts for no quest.
                 if kill.escort.is_none() {
-                    crate::quests::killed(client, world, kill.kind, kill.place.0, kill.boss);
+                    crate::quests::killed(client, world, &kill);
                 }
                 if let (Some(deed), Some(alignment)) =
                     (kill.deed_for(who), client.sheet.alignment.as_mut())

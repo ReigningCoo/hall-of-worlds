@@ -45,7 +45,7 @@ impl<'a> Have<'a> {
             potions: (mob.fight.drink.potions.iter())
                 .map(|potion| potion.count)
                 .sum(),
-            caster: MobMagic::of(mob.kind, mob.id, grimoire).is_some(),
+            caster: MobMagic::of_member(mob.member(), mob.id, grimoire).is_some(),
         }
     }
 

@@ -79,9 +79,18 @@ impl Lair {
     /// Who may be found on this level, with weights: its row's kinds that
     /// may be on it and live on the planet (all that may be on it if none do).
     pub fn kinds(self) -> Vec<(CreatureKind, u64)> {
+        (self.dwellers().into_iter())
+            .map(|(kind, (_, weight))| (kind, weight))
+            .collect()
+    }
+
+    /// As `kinds`, with the placed band each dweller is of, if any
+    /// (`"bandits"`: `behaviour::Band::placed`). A kind may be in a row
+    /// more than once, by band.
+    pub fn dwellers(self) -> Vec<(CreatureKind, (Option<&'static str>, u64))> {
         let here: Vec<_> = (row(self.site).kinds.iter())
             .filter(|dweller| dweller.on(self.floor))
-            .map(|dweller| (dweller.kind, dweller.weight))
+            .map(|dweller| (dweller.kind, (dweller.band.as_deref(), dweller.weight)))
             .collect();
         self.roster.filter(&here)
     }
@@ -101,6 +110,10 @@ struct Dweller {
     /// Only in a basement.
     #[serde(default)]
     basement: bool,
+    /// A placed band variant of its race (`"bandits"`), its own band on the
+    /// site; none for the race's band of the site.
+    #[serde(default)]
+    band: Option<String>,
 }
 
 impl Dweller {
@@ -150,10 +163,11 @@ fn row(site: PoiKind) -> &'static Row {
 /// What can be found in any site of a kind on a planet, with weights (what
 /// quests ask to be slain): only kinds kept to no depth, size or basement,
 /// as quests don't know a site's levels, so they never ask for one that
-/// isn't there.
+/// isn't there. Placed bands (bandits) are left out: a slay quest goes by
+/// kind, and would count peaceful humans (the bandits' bounty is PR 5's).
 pub fn who_lives_in(site: PoiKind, roster: Roster) -> Vec<(CreatureKind, u64)> {
     let all: Vec<_> = (row(site).kinds.iter())
-        .filter(|dweller| dweller.on(Floor::plain(0)))
+        .filter(|dweller| dweller.on(Floor::plain(0)) && dweller.band.is_none())
         .map(|dweller| (dweller.kind, dweller.weight))
         .collect();
     roster.filter(&all)

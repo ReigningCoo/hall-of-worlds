@@ -6,7 +6,7 @@ parent: Gameplay
 
 # Creatures
 
-The creatures you meet each go about things in their own way: animals graze, hunt or keep to their pack, and the peoples (goblins, kobolds, orcs, giants, lizardfolk and the rest) fight with what they carry. This page is about how they fight you. See [Fighting](fighting) for your own side of it, and [Giant ants](giant-ants) for the colonies in caves. Back to [Gameplay](gameplay).
+The creatures you meet each go about things in their own way: animals graze, hunt or keep to their pack, and the peoples (goblins, kobolds, orcs, giants, lizardfolk and the rest) fight with what they carry. This page is about how they fight you. See [Fighting](fighting) for your own side of it, [Giant ants](giant-ants) for the colonies in caves, and [Bandits](bandits) for the people who attack travellers. Back to [Gameplay](gameplay).
 
 ## How they decide
 

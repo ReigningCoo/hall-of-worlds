@@ -23,7 +23,7 @@ pub(in crate::entities) fn needs_potion(
     tick: u64,
 ) -> Option<i32> {
     let mana = mob.vitals.at(Vital::Mana, mob.limits(), tick);
-    let (reserve, heals) = MobMagic::of(mob.kind, mob.id, grimoire)
+    let (reserve, heals) = MobMagic::of_member(mob.member(), mob.id, grimoire)
         .map_or((Points::ZERO, false), |magic| heal_reserve(&magic));
     if heals && mana >= reserve || pick(mob, Stat::Health, tick).is_some() {
         return None;

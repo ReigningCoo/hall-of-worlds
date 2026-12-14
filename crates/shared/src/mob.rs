@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::alignment::Alignment;
-use crate::behaviour::Band;
+use crate::behaviour::{Band, Member};
 use crate::creature::CreatureKind;
 use crate::dungeon::{Cell, Level};
 use crate::gender::Gender;
@@ -26,6 +26,7 @@ mod lairs;
 mod looks;
 mod memory;
 mod natives;
+mod outlaw_gear;
 mod potion_gear;
 mod purse;
 mod ranged_gear;
@@ -39,10 +40,12 @@ mod wild_looks;
 mod wild_prey;
 mod wild_shares;
 pub use caught::{small_game, wild_body};
-pub use chosen::{chosen_spawns, spawn_at};
+pub use chosen::{chosen_spawns, spawn_at, spawn_in_band};
 #[cfg(test)]
 use gear::gear_of;
+#[cfg(test)]
 use gear::roll_gear;
+use gear::roll_member_gear;
 pub use hands::{GearHands, gear_hands, suits_hands};
 pub use hive::{HIVE_NUMBERS, InHive, hive_spawns};
 pub use kept::site_spawns;
@@ -52,7 +55,9 @@ pub use memory::{
     Event, FIRST_HARM_OPINION, GIFT_OPINION, Memory, Regard, TRESPASS_FORGOTTEN_AFTER,
 };
 pub use potion_gear::give_mob_potion;
+#[cfg(test)]
 use purse::roll_coins;
+use purse::roll_member_coins;
 pub use ranged_gear::mob_ammo;
 pub use roster::{ROSTER_MIN, Roster};
 pub use scent::{BASE_SCENT, MOST_SCENT, SCENT_KEPT_FOR, can_smell, scent_strength, smells_for};
@@ -137,8 +142,8 @@ pub fn spawns(seed: Seed, lair: Lair, level: &Level, stairs: &[(i64, i64)]) -> V
         MOST_MOBS
     };
     let wanted = (cells / CELLS_PER_MOB).min(most);
-    let lives_here = lair.kinds();
-    let total: u64 = lives_here.iter().map(|&(_, share)| share).sum();
+    let lives_here = lair.dwellers();
+    let total: u64 = lives_here.iter().map(|&(_, (_, share))| share).sum();
     let mut mobs: Vec<Spawn> = Vec::new();
     for number in 0..wanted as u32 {
         let roll = |what: i64| seed.at(&[PURPOSE, index as i64, number as i64, what]);
@@ -153,14 +158,23 @@ pub fn spawns(seed: Seed, lair: Lair, level: &Level, stairs: &[(i64, i64)]) -> V
             continue;
         };
         let mut left = roll(TRIES * 2) % total.max(1);
-        let kind = lives_here
+        let (kind, placed) = lives_here
             .iter()
-            .find(|&&(_, share)| {
+            .find(|&&(_, (_, share))| {
                 let here = left < share;
                 left = left.saturating_sub(share);
                 here
             })
-            .map_or(lives_here[0].0, |&(kind, _)| kind);
+            .map_or(
+                (lives_here[0].0, lives_here[0].1.0),
+                |&(kind, (placed, _))| (kind, placed),
+            );
+        // A placed band (bandits) is its own band on the site.
+        let band = match placed {
+            Some(key) => Band::placed(seed, key),
+            None => Band::of_site(seed, kind),
+        };
+        let member = Member { kind, band };
         let gender = Gender::rolled(roll(GENDER_ROLL));
         mobs.push(Spawn {
             number,
@@ -168,16 +182,16 @@ pub fn spawns(seed: Seed, lair: Lair, level: &Level, stairs: &[(i64, i64)]) -> V
             position,
             appearance: looks(&roll, kind, gender).fitted(kind, gender),
             gender,
-            alignment: Alignment::rolled(kind, roll(ALIGNMENT_ROLL)),
+            alignment: Alignment::rolled_for(member, roll(ALIGNMENT_ROLL)),
             attributes: Attributes::for_kind(
                 kind,
                 gender,
                 &Build::rolled(&mut Seed::new(roll(ATTRIBUTE_ROLL)).rng()),
             ),
-            gear: roll_gear(&roll, kind),
-            coins: roll_coins(&roll, kind),
+            gear: roll_member_gear(&roll, member),
+            coins: roll_member_coins(&roll, member),
             penned: false,
-            band: Band::of_site(seed, kind),
+            band,
             hive: None,
         });
     }
@@ -234,5 +248,7 @@ pub struct BossLook {
     pub tier: crate::item::Quality,
 }
 
+#[cfg(test)]
+mod bandit_tests;
 #[cfg(test)]
 mod tests;

@@ -39,6 +39,8 @@ pub(super) struct Resident {
     pub place: Place,
     /// How many grown ones go together, fewest and most.
     pub pack: (u64, u64),
+    /// The placed band variant each pack is of (bandits), if any.
+    pub band: Option<&'static str>,
 }
 
 /// How many grown ones of a wild form, feral herd or highland cattle go
@@ -122,13 +124,14 @@ fn weight(wild: &Wild, biomes: &[Biome], land: Habitat, around: Around) -> u64 {
 /// matter.
 pub(super) fn shares(land: Habitat, around: Around, roster: Roster) -> Vec<(Resident, u64)> {
     let mut others: Vec<(Resident, u64)> = Vec::new();
-    let mut add = |kind, form, place, pack, weight: u64| {
+    let mut add = |kind, form, place, pack, band, weight: u64| {
         if weight > 0 {
             let resident = Resident {
                 kind,
                 form,
                 place,
                 pack,
+                band,
             };
             others.push((resident, weight));
         }
@@ -148,7 +151,15 @@ pub(super) fn shares(land: Habitat, around: Around, roster: Roster) -> Vec<(Resi
             place: native.place,
         };
         let here = habit.weight(land, around) * native.percent / 100 * WILD_TIMES_FERAL;
-        add(native.kind, Form::Native, native.place, native.pack, here);
+        let band = native.band.as_deref();
+        add(
+            native.kind,
+            Form::Native,
+            native.place,
+            native.pack,
+            band,
+            here,
+        );
     }
     for def in Livestock::built_in().iter() {
         let Some(kind) = def.kind.filter(|&kind| kind != CreatureKind::Coo) else {
@@ -156,10 +167,10 @@ pub(super) fn shares(land: Habitat, around: Around, roster: Roster) -> Vec<(Resi
         };
         if let Some(wild) = &def.wild {
             let here = weight(wild, &[], land, around) * WILD_TIMES_FERAL;
-            add(kind, Form::Wild, wild.place, HERD, here);
+            add(kind, Form::Wild, wild.place, HERD, None, here);
         }
         let feral = weight(&def.feral, &def.kept, land, around);
-        add(kind, Form::Feral, def.feral.place, HERD, feral);
+        add(kind, Form::Feral, def.feral.place, HERD, None, feral);
     }
     // Nobody left without the planet's missing natives: all of them, then.
     if others.is_empty() && roster != Roster::EVERY {
@@ -175,6 +186,7 @@ pub(super) fn shares(land: Habitat, around: Around, roster: Roster) -> Vec<(Resi
         form: Form::Native,
         place: Place::Anywhere,
         pack: HERD,
+        band: None,
     };
     let rest = others
         .into_iter()

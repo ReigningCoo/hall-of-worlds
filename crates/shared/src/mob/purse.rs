@@ -1,6 +1,7 @@
 //! How much money a mob starts with: one amount in copper, rolled on its own, which
 //! the server turns into the fewest coins (`item::coin_items`).
 
+use crate::behaviour::Member;
 use crate::creature::CreatureKind;
 use crate::rng::Seed;
 
@@ -27,8 +28,22 @@ fn purse_of(kind: CreatureKind) -> Option<(u64, u64, u64)> {
 }
 
 /// How much money, in copper, a mob of this kind starts with, by its rolls.
+#[cfg(test)]
 pub(super) fn roll_coins(roll: &impl Fn(i64) -> u64, kind: CreatureKind) -> u64 {
-    let Some((chance, least, most)) = purse_of(kind) else {
+    coins_from(roll, purse_of(kind))
+}
+
+/// How much money a band member starts with: its placed band's purse
+/// (`outlaw_gear`) where it has one, else its kind's.
+pub(super) fn roll_member_coins(roll: &impl Fn(i64) -> u64, member: Member) -> u64 {
+    let own = member
+        .placed_key()
+        .and_then(super::outlaw_gear::band_purse_of);
+    coins_from(roll, own.or_else(|| purse_of(member.kind)))
+}
+
+fn coins_from(roll: &impl Fn(i64) -> u64, purse: Option<(u64, u64, u64)>) -> u64 {
+    let Some((chance, least, most)) = purse else {
         return 0;
     };
     let mut rng = Seed::new(roll(COIN_ROLL)).rng();

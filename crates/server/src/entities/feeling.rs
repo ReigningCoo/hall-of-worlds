@@ -13,9 +13,16 @@ impl Mob {
     }
 
     /// How it feels about a creature of this kind, played by this character, with
-    /// what it remembers of them.
+    /// what it remembers of them: its standing starts from how its kind, or
+    /// its band where that sets a temper (bandits), feels about the kind.
     pub(super) fn feeling(&self, kind: CreatureKind, character: Option<&CharacterId>) -> Feeling {
-        self.feeling_from(character, self.kind.feeling_about(kind))
+        self.feeling_from(character, self.kind.band_feeling_about(self.band, kind))
+    }
+
+    /// How it takes to strangers: its band's own temper (bandits: Hostile),
+    /// else its kind's.
+    pub(crate) fn temper(&self) -> shared::creature::Temper {
+        self.member().temper()
     }
 
     /// How it feels about someone it starts out feeling `start` about, with

@@ -3,7 +3,7 @@
 //! not at once).
 
 use shared::behaviour::Caste;
-use shared::creature::CreatureKind::{self, Goblin, Kobold, Orc, Reindeer, Wolf};
+use shared::creature::CreatureKind::{self, Goblin, Human, Kobold, Orc, Reindeer, Wolf};
 
 use super::bot::Style::{self, Archer, Caster, Rusher, Watcher};
 use super::brain::Brain;
@@ -19,6 +19,8 @@ pub(super) struct Group {
     pub tested: bool,
     /// Members of one hive, of this caste and breed, if they are.
     pub hive: Option<HiveGroup>,
+    /// A placed band variant of its race (`"bandits"`), if they are one.
+    pub band: Option<&'static str>,
 }
 
 /// Some members of the scene's one hive.
@@ -66,6 +68,15 @@ fn group(kind: CreatureKind, count: usize, casts: Option<bool>, tested: bool) ->
         casts,
         tested,
         hive: None,
+        band: None,
+    }
+}
+
+/// Some mobs of a placed band (`"bandits"`), none told whether to cast.
+fn banded(kind: CreatureKind, key: &'static str, count: usize, tested: bool) -> Group {
+    Group {
+        band: Some(key),
+        ..group(kind, count, None, tested)
     }
 }
 
@@ -153,6 +164,28 @@ pub(super) fn all() -> Vec<Scenario> {
             "orcs-and-group",
             Warband,
             vec![group(Orc, 5, no, true)],
+            vec![Rusher, Archer, Caster],
+            true,
+        ),
+        // Bandits with a hedge mage (Bestiary plan PR 3), against a lone
+        // player and a small group.
+        scene(
+            "bandits-and-rusher",
+            Warband,
+            vec![
+                banded(Human, "bandits", 3, true),
+                banded(Human, "hedge_mages", 1, false),
+            ],
+            vec![Rusher],
+            true,
+        ),
+        scene(
+            "bandits-and-group",
+            Warband,
+            vec![
+                banded(Human, "bandits", 4, true),
+                banded(Human, "hedge_mages", 1, false),
+            ],
             vec![Rusher, Archer, Caster],
             true,
         ),

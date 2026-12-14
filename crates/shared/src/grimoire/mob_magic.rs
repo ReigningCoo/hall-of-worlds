@@ -4,6 +4,7 @@
 //! cast) and the skills that cast them.
 
 use super::{Grimoire, GrimoireSpell, MagicStyle, caster_permille};
+use crate::behaviour::Member;
 use crate::creature::CreatureKind;
 use crate::id::Id;
 use crate::rng::Rng;
@@ -41,12 +42,29 @@ impl MobMagic {
     /// The magic of the mob with this id and kind, from this grimoire; `None`
     /// for a mob that doesn't cast (or knows no spell it could cast).
     pub fn of(kind: CreatureKind, id: Id, grimoire: &Grimoire) -> Option<Self> {
+        Self::rolled(kind, None, id, grimoire)
+    }
+
+    /// The magic of a band member: as `of`, but every member of a band that
+    /// casts (hedge mages, `Member::magic`) does, in its band's style.
+    pub fn of_member(member: Member, id: Id, grimoire: &Grimoire) -> Option<Self> {
+        Self::rolled(member.kind, member.magic(), id, grimoire)
+    }
+
+    fn rolled(
+        kind: CreatureKind,
+        band_style: Option<MagicStyle>,
+        id: Id,
+        grimoire: &Grimoire,
+    ) -> Option<Self> {
         let mut rng = id.seed().derive("mob magic").rng();
-        if rng.range_u64(0, 1000) >= u64::from(caster_permille(kind)) {
+        let chance = rng.range_u64(0, 1000);
+        if band_style.is_none() && chance >= u64::from(caster_permille(kind)) {
             return None;
         }
-        // A kind's own style rolls nothing, so other kinds' rolls don't move.
-        let style = match MagicStyle::of_kind(kind) {
+        // A band's or kind's own style rolls nothing, so other kinds' rolls
+        // don't move.
+        let style = match band_style.or(MagicStyle::of_kind(kind)) {
             Some(style) => style,
             None => rng.pick_weighted(&MagicStyle::ROLLED),
         };

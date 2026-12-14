@@ -2,6 +2,7 @@
 //! from its own hash about its kind's leaning. Numbers are *to balance*.
 
 use super::Alignment;
+use crate::behaviour::Member;
 use crate::creature::CreatureKind;
 
 /// How far either side of its kind's leaning a mob's alignment may be rolled.
@@ -28,7 +29,17 @@ impl Alignment {
     /// A mob's, rolled from a hash of its own within `ROLLED_SPREAD` of its
     /// kind's leaning; `None` for an animal.
     pub fn rolled(kind: CreatureKind, hash: u64) -> Option<Self> {
-        let leaning = i32::from(kind.alignment_leaning()?);
+        Self::about(kind.alignment_leaning()?, hash)
+    }
+
+    /// A band member's, about its band's leaning where its variant has one
+    /// (bandits lean evil), else its kind's.
+    pub fn rolled_for(member: Member, hash: u64) -> Option<Self> {
+        Self::about(member.alignment_leaning()?, hash)
+    }
+
+    fn about(leaning: i16, hash: u64) -> Option<Self> {
+        let leaning = i32::from(leaning);
         let span = (2 * ROLLED_SPREAD + 1) as u64;
         let nudge = (hash % span) as i32 - ROLLED_SPREAD;
         Some(Self::new(leaning + nudge))

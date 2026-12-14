@@ -49,7 +49,8 @@ fn kept_animals_and_people_live_everywhere() {
 
 #[test]
 fn every_monster_and_native_has_bits() {
-    for native in natives() {
+    // Natives in a placed band are people (bandits), who live everywhere.
+    for native in natives().iter().filter(|native| native.band.is_none()) {
         assert!(Roster::bits_of(native.kind).is_some(), "{:?}", native.kind);
     }
     for kind in [

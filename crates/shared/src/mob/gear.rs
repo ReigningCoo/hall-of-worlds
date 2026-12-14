@@ -1,6 +1,8 @@
 //! What a mob starts with: its kind's chances and its own rolls.
 
 use super::Seed;
+use super::outlaw_gear::band_gear_of;
+use crate::behaviour::Member;
 use crate::creature::CreatureKind;
 use crate::item::{Drop, ItemKind, Quality, roll_drop};
 
@@ -99,13 +101,32 @@ pub(super) fn gear_of(kind: CreatureKind) -> &'static [(u64, &'static [(ItemKind
 /// Rolls a mob's gear, each place on its own so changing one moves no others.
 /// A ranged weapon (`ranged_gear`) comes first, so it is held, and a shield
 /// (`shield_gear`) after the rest, so it goes in the other hand; potions
-/// (`potion_gear`) last.
+/// (`potion_gear`) last. By kind alone (tests).
+#[cfg(test)]
 pub(super) fn roll_gear(
     roll: &impl Fn(i64) -> u64,
     kind: CreatureKind,
 ) -> Vec<(ItemKind, Option<Quality>)> {
-    let ranged = super::ranged_gear::roll_ranged_gear(roll, kind);
-    let places = gear_of(kind).iter().zip(GEAR_ROLLS..);
+    roll_gear_by(roll, kind, None)
+}
+
+/// A band member's gear: its placed band's own (`outlaw_gear`) where it has
+/// any, else its kind's.
+pub(super) fn roll_member_gear(
+    roll: &impl Fn(i64) -> u64,
+    member: Member,
+) -> Vec<(ItemKind, Option<Quality>)> {
+    roll_gear_by(roll, member.kind, member.placed_key())
+}
+
+fn roll_gear_by(
+    roll: &impl Fn(i64) -> u64,
+    kind: CreatureKind,
+    band: Option<&str>,
+) -> Vec<(ItemKind, Option<Quality>)> {
+    let ranged = super::ranged_gear::roll_ranged_gear(roll, kind, band);
+    let table = band.and_then(band_gear_of).unwrap_or_else(|| gear_of(kind));
+    let places = table.iter().zip(GEAR_ROLLS..);
     let rest = places.filter_map(|(&(chance, kinds), place)| {
         let mut rng = Seed::new(roll(place)).rng();
         if rng.range_u64(0, 100) >= chance {

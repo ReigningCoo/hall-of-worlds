@@ -32,7 +32,7 @@ pub(crate) fn judge(
         def: around.behaviours.of(mob.kind),
         facts: Facts::of(mob, around),
         hive: hives.of(mob),
-        caster: MobMagic::of(mob.kind, mob.id, around.grimoire).is_some(),
+        caster: MobMagic::of_member(mob.member(), mob.id, around.grimoire).is_some(),
         tick,
     };
     let inputs = Inputs::of(mob, &reading);

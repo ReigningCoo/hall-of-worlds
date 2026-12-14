@@ -167,8 +167,8 @@ impl BehaviourDef {
         if self.hunts.contains(&race) {
             return Err(format!("{race:?} hunts its own race"));
         }
-        if self.bands.is_empty() {
-            return Err(format!("{race:?} has no band variants"));
+        if self.bands.iter().all(|variant| variant.placed) {
+            return Err(format!("{race:?} has no band variants chance can roll"));
         }
         for (at, variant) in self.bands.iter().enumerate() {
             let key = &variant.key;
@@ -178,8 +178,19 @@ impl BehaviourDef {
             if self.bands[..at].iter().any(|before| before.key == *key) {
                 return Err(format!("{race:?}: two band variants are {key:?}"));
             }
-            if variant.weight == 0 {
+            if variant.weight == 0 && !variant.placed {
                 return Err(format!("{race:?}: the band variant {key:?} has no weight"));
+            }
+            let tag = super::placed::tag(key);
+            let placed_before = self.bands[..at].iter().filter(|before| before.placed);
+            if variant.placed
+                && placed_before
+                    .into_iter()
+                    .any(|b| super::placed::tag(&b.key) == tag)
+            {
+                return Err(format!(
+                    "{race:?}: {key:?}'s tag is another placed variant's"
+                ));
             }
             let lists = [&variant.allies, &variant.rivals, &variant.enemies];
             for (one, list) in lists.iter().enumerate() {

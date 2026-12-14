@@ -26,13 +26,13 @@ impl Category {
         if mob.hive.is_some() {
             return Self::Hive;
         }
-        if MobMagic::of(mob.kind, mob.id, grimoire).is_some() {
+        if MobMagic::of_member(mob.member(), mob.id, grimoire).is_some() {
             return Self::Caster;
         }
         if mob.alignment.is_some() {
             return Self::Warband;
         }
-        let stands = matches!(mob.kind.temper(), Temper::Hostile | Temper::Territorial);
+        let stands = matches!(mob.temper(), Temper::Hostile | Temper::Territorial);
         match stands || !def.hunts.is_empty() {
             true => Self::Predator,
             false => Self::Prey,
