@@ -5,13 +5,14 @@
 //! `connections/make_campfire.rs`). Every tick each player's level is given
 //! the fires on it as they are now (`sync.rs`), its cells sent again where
 //! they changed; a fire found burnt out is forgotten and its Ash left on the
-//! ground where it burnt.
+//! ground where it burnt. A bandit camp's fire is kept lit (`camp.rs`).
 
 use shared::campfire::Campfire;
 
 use super::plants::PlantKey;
 use crate::ServerWorld;
 
+mod camp;
 mod light;
 mod sync;
 

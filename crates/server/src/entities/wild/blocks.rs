@@ -1,7 +1,7 @@
 //! An area taking blocks in and letting them go: their mobs made, kept and
 //! brought back.
 
-use shared::mob::{Memory, wild_mob_id, wild_spawns};
+use shared::mob::{Memory, raid_near, wild_mob_id, wild_spawns};
 use shared::rng::Seed;
 use shared::wilderness::BlockPos;
 use std::collections::{BTreeMap, BTreeSet};
@@ -154,12 +154,16 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
     let land = world.wilderness.wild.habitat_of(block);
     let width = world.wilderness.wild.width();
     let roster = world.pois.roster();
+    // A bandit camp near by raids the roads (Bestiary plan PR 4).
+    let (x, y, _, _) = world.wilderness.wild.block_bounds(block);
+    let raid = raid_near(&world.pois, world.wilderness.wild.chunk_of(x, y));
     let plan = wild_spawns(
         seed,
         block,
         world.wilderness.block(block, &world.herbs),
         land,
         roster,
+        raid,
     );
     resets::reset_if_due(world, seed, block, &plan);
     let made_at = world.made_now();

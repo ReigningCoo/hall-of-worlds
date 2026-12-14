@@ -441,7 +441,7 @@ fn pyramids_never_have_windows() {
 /// Caves: no room is a plain rectangle.
 #[test]
 fn cave_rooms_are_not_rectangles() {
-    for site in every_site(4).filter(|site| !site.is_building() && !site.kind().is_town()) {
+    for site in every_site(4).filter(Site::is_cave) {
         for index in 0..site.levels() {
             let level = site.level(index).level;
             let (min_x, min_y, width, height) = level.bounds();

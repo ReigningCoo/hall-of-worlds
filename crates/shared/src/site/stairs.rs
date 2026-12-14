@@ -66,8 +66,8 @@ impl StairsStyle {
                 &[Ladder, LogLadder, RopeLadder, SlatLadder, KnottedRope]
             }
             Farm | HerbalistHut => &[Turning, Ladder],
-            // Towns and oases have no stairs yet.
-            Hamlet | Village | Town | City | Oasis => &[Turning],
+            // Towns, oases and camps have no stairs yet.
+            Hamlet | Village | Town | City | Oasis | BanditCamp => &[Turning],
         }
     }
 }

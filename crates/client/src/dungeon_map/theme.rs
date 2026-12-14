@@ -92,7 +92,7 @@ impl Theme {
             AdobeHouse | AdobeStore | StonePyramid | SandPyramid => DESERT,
             ThatchedHut | StiltHut | GreenStiltHut | RedRoofCottage | GreyRoofCottage
             | SnowyCottage | WoodenTower | Farm | HerbalistHut | Oasis => WOOD,
-            RedTent | BlueTent | GreenTent => TENT,
+            RedTent | BlueTent | GreenTent | BanditCamp => TENT,
             Crypt | MossyCrypt | BloodyCrypt | Mausoleum | Grave | Ruins | Barrel | Barrels => {
                 CRYPT
             }

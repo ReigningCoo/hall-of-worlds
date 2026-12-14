@@ -34,6 +34,12 @@ impl PoiMap {
     /// The poi in a chunk, if it has one. Its `x` is within the first
     /// planet width (`0..width`).
     pub fn in_chunk(&self, chunk: ChunkPos) -> Option<Poi> {
+        self.placed(chunk).map(|poi| self.camped(poi))
+    }
+
+    /// The poi in a chunk as everything but bandit camps places it (a camp
+    /// goes by the towns round it: `camp.rs`).
+    pub(super) fn placed(&self, chunk: ChunkPos) -> Option<Poi> {
         let chunk = ChunkPos {
             x: chunk.x.rem_euclid(self.columns()),
             y: chunk.y,
@@ -100,7 +106,7 @@ impl PoiMap {
     }
 
     /// A chunk's roll out of 1000 for something of its own (`name`).
-    fn roll(&self, name: &str, chunk: ChunkPos) -> u64 {
+    pub(super) fn roll(&self, name: &str, chunk: ChunkPos) -> u64 {
         self.seed.derive(name).at(&[chunk.x, chunk.y]) % 1000
     }
 

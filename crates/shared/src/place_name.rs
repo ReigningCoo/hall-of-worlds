@@ -2,13 +2,15 @@
 //! stands, sometimes with one extra word before or after suiting its size
 //! ("Little", "Village of"; "Hamlet", "Cross"). Castles and forts: always
 //! their kind in front and nothing after ("Castle Ravenhold"), from a wider
-//! set of beginnings and endings. The same seed and height always give the
+//! set of beginnings and endings. Bandit camps: their band's name ("Red Hand
+//! Camp", `camp.rs`). The same seed and height always give the
 //! same name, ruined or not.
 //!
 //! The name has its own seed, derived from the poi's map seed, so it draws
 //! nothing from the site generator's sequence and no site changes. Only the
 //! server works names out (the map seed is secret) and sends the name itself.
 
+mod camp;
 mod parts;
 mod strongholds;
 
@@ -50,10 +52,13 @@ const OWN_BAND_WEIGHT: u64 = 6;
 const AFFIX_PERCENT: u64 = 50;
 
 /// What a place is called, or `None` if a `kind` of poi has no name of its
-/// own (only towns, castles and forts do). `seed` is the poi's map seed;
+/// own (only towns, castles, forts and bandit camps do). `seed` is the poi's map seed;
 /// `metres` how high it stands above the sea.
 pub fn place_name(kind: PoiKind, seed: Seed, metres: i32) -> Option<String> {
     let altitude = Altitude::of_metres(metres);
+    if kind == PoiKind::BanditCamp {
+        return Some(camp::camp_name(&mut seed.derive("camp name").rng()));
+    }
     if let Some(word) = strongholds::kind_word(kind) {
         let mut rng = seed.derive("stronghold name").rng();
         let (starts, endings) = strongholds::words();

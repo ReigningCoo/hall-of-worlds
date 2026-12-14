@@ -9,6 +9,7 @@ use shared::creature::Size;
 use shared::item::{Item, ItemKind};
 use shared::spot::Spot;
 
+use super::camp::tend_camp_fire;
 use super::{fire_now, keep_campfire};
 use crate::ServerWorld;
 use crate::connections::Client;
@@ -49,6 +50,7 @@ fn fires_here(world: &mut ServerWorld, visit: &Visit, now: u64) -> BTreeMap<(i64
         .collect();
     let mut here = BTreeMap::new();
     for (site, index) in places {
+        tend_camp_fire(world, site, index, now);
         let kept: Vec<((i64, i64), Campfire)> = (world.site(site).levels.get(&index))
             .map(|level| level.campfires.clone().into_iter().collect())
             .unwrap_or_default();

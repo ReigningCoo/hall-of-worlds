@@ -12,6 +12,8 @@ Not every person you meet out in the world is friendly. Bandits, hedge mages and
 
 - **By the roads:** small groups wait in the wilderness near roads and towns.
 - **In ruins:** bandits hole up in ruins and crypts, often with a hedge mage or an outlaw or two.
+- **In their camps:** a little way out from a town, near the roads leaving it, a band may have made camp: a clearing of tents round a fire that never goes out, with crates and sacks of plunder. A camp has a name, such as "Red Hand Camp", and holds 5 to 9 of the band and a hedge mage or two.
+- **Ambushes:** near a camp, the band waits by the roads much more often than bandits elsewhere, 3 to 5 at a time. Meeting ambushers again and again is a sign that their camp is close by.
 
 ## Who they are
 

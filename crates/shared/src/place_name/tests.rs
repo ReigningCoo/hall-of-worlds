@@ -16,9 +16,10 @@ fn names(kind: PoiKind, metres: i32) -> Vec<String> {
 }
 
 #[test]
-fn only_towns_castles_and_forts_have_names() {
+fn only_towns_castles_forts_and_camps_have_names() {
     for kind in PoiKind::ALL {
-        let named = kind.is_town() || matches!(kind, PoiKind::Castle | PoiKind::Fort);
+        let named =
+            kind.is_town() || matches!(kind, PoiKind::Castle | PoiKind::Fort | PoiKind::BanditCamp);
         assert_eq!(
             place_name(kind, Seed::new(1), 0).is_some(),
             named,

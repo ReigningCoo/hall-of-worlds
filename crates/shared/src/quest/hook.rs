@@ -47,7 +47,9 @@ impl Hook {
         }
         let place = PlaceKind::of_poi(kind);
         let mut hooks = Vec::new();
-        if has_boss(place) {
+        // A bandit camp's people are its band, never "slay a human": no boss
+        // there until its bounty (Bestiary plan PR 5).
+        if has_boss(place) && !slain_with_weights(kind, poi.roster).is_empty() {
             hooks.push(Self::Boss);
         }
         hooks.push(Self::Item);

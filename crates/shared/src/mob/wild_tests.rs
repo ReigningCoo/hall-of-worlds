@@ -54,6 +54,7 @@ fn herds(seed: u64, level: &Level, land: Habitat, count: i64) -> Vec<Vec<Spawn>>
                 level,
                 land,
                 Roster::EVERY,
+                None,
             ))
         })
         .filter(|herd| !herd.is_empty())
@@ -68,10 +69,10 @@ fn blocks_have_one_kind_each_besides_prey_and_the_same_every_time() {
     let mut lived = 0;
     for n in 0..60 {
         let block = BlockPos { x: n, y: 3 };
-        let herd = wild_spawns(seed, block, &level, boreal, Roster::EVERY);
+        let herd = wild_spawns(seed, block, &level, boreal, Roster::EVERY, None);
         assert_eq!(
             herd,
-            wild_spawns(seed, block, &level, boreal, Roster::EVERY)
+            wild_spawns(seed, block, &level, boreal, Roster::EVERY, None)
         );
         let pack = own(herd.clone());
         assert!(pack.len() <= (HERD.1 + MOST_YOUNG) as usize);
@@ -234,6 +235,7 @@ fn wolves_often_have_prey_living_near_their_den() {
             &level,
             woodland,
             Roster::EVERY,
+            None,
         );
         let Some(first) = mobs.first().filter(|mob| mob.kind == CreatureKind::Wolf) else {
             continue;
