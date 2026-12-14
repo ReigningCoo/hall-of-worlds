@@ -8,12 +8,8 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::alignment::Alignment;
-use crate::bonus::Effects;
-use crate::creature::CreatureKind;
-use crate::gender::Gender;
-use crate::skill::Skills;
-use crate::vitals::Vitals;
+use crate::{alignment::Alignment, bonus::Effects, creature::CreatureKind};
+use crate::{gender::Gender, skill::Skills, vitals::Vitals};
 
 mod attributes;
 mod bird_looks;
@@ -30,6 +26,7 @@ mod livestock_coats;
 mod load;
 mod looks;
 mod markings;
+mod predator_coats;
 mod shapeshift;
 mod wild_coats;
 

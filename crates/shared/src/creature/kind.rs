@@ -15,6 +15,8 @@ pub enum CreatureKind {
     Alpaca,
     /// The two-humped camel of cold deserts.
     BactrianCamel,
+    /// A brown bear: huge, shaggy and walking flat-footed.
+    Bear,
     Birdfolk,
     /// A wild boar: tusked and bristly, its young striped.
     Boar,
@@ -49,8 +51,14 @@ pub enum CreatureKind {
     #[default]
     Human,
     Kobold,
+    /// A leopard: a spotted climbing cat; black ones are panthers.
+    Leopard,
+    /// A lion: the great maned cat of the plains.
+    Lion,
     Lizardfolk,
     Llama,
+    /// A lynx: a tufted-eared wildcat of northern forests.
+    Lynx,
     Minotaur,
     /// A donkey sire's and a horse mare's sterile young.
     Mule,
@@ -64,6 +72,8 @@ pub enum CreatureKind {
     Reindeer,
     ScorpionMan,
     Sheep,
+    /// A tiger: the great striped cat of jungles and forests.
+    Tiger,
     Turkey,
     WaterBuffalo,
     Wolf,

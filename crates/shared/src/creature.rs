@@ -19,6 +19,7 @@ mod livestock_more;
 mod names;
 mod natural;
 mod peoples;
+mod predators;
 mod senses;
 mod size;
 mod taurs;
@@ -35,9 +36,10 @@ pub use size::Size;
 
 impl CreatureKind {
     /// Every kind, alphabetically.
-    pub const ALL: [Self; 45] = [
+    pub const ALL: [Self; 50] = [
         Self::Alpaca,
         Self::BactrianCamel,
+        Self::Bear,
         Self::Beggar,
         Self::Birdfolk,
         Self::Boar,
@@ -64,8 +66,11 @@ impl CreatureKind {
         Self::Horse,
         Self::Human,
         Self::Kobold,
+        Self::Leopard,
+        Self::Lion,
         Self::Lizardfolk,
         Self::Llama,
+        Self::Lynx,
         Self::Minotaur,
         Self::Mule,
         Self::MuscovyDuck,
@@ -77,6 +82,7 @@ impl CreatureKind {
         Self::Reindeer,
         Self::ScorpionMan,
         Self::Sheep,
+        Self::Tiger,
         Self::Turkey,
         Self::WaterBuffalo,
         Self::Wolf,

@@ -47,6 +47,25 @@
         rarity: Common,
         pack: (1, 2),
     ),
+    // Predators (Bestiary plan PR 7): bears in the northern and temperate
+    // woods, lynx in the northern forests, lion prides on the savanna, tigers
+    // in the jungles and forests, leopards in warm forest and savanna. Rarer
+    // than their prey.
+    (
+        kind: Bear,
+        biomes: [BorealForest, SeasonalForest, TemperateRainforest],
+        rarity: Uncommon,
+        pack: (1, 1),
+    ),
+    (kind: Bear, biomes: [Tundra, Woodland], rarity: Rare, pack: (1, 1)),
+    (kind: Lynx, biomes: [BorealForest, Tundra], rarity: Uncommon, pack: (1, 1)),
+    (kind: Lynx, biomes: [SeasonalForest, Woodland], rarity: Rare, pack: (1, 1)),
+    (kind: Lion, biomes: [Savanna], rarity: Uncommon, pack: (2, 4)),
+    (kind: Lion, biomes: [Grassland, Desert], warmth: Hot, rarity: Rare, pack: (2, 3)),
+    (kind: Tiger, biomes: [TropicalRainforest], rarity: Uncommon, pack: (1, 1)),
+    (kind: Tiger, biomes: [SeasonalForest, BorealForest, TemperateRainforest], rarity: Rare, pack: (1, 1)),
+    (kind: Leopard, biomes: [TropicalRainforest, Savanna], rarity: Uncommon, pack: (1, 1)),
+    (kind: Leopard, biomes: [Woodland, SeasonalForest, Desert], warmth: Hot, rarity: Rare, pack: (1, 1)),
     // Centaur herds on the open plains.
     (kind: Centaur, biomes: [Grassland, Savanna], rarity: Uncommon, pack: (3, 5)),
     // Scorpion men in hot desert.

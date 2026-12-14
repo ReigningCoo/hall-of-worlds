@@ -10,16 +10,20 @@ fn woodland_game_have_coats_and_markings_of_their_own() {
         assert!(!Trait::Markings.choices_for(kind).is_empty(), "{kind:?}");
     }
     assert!(wild_coat(CreatureKind::Wolf).is_none());
+    assert!(wild_coat(CreatureKind::Lion).is_some());
 }
 
 #[test]
-fn only_fawns_and_piglets_have_young_coats_spotted_or_lined() {
+fn only_fawns_piglets_and_lion_cubs_have_young_coats() {
     let (_, fawn) = young_coat(CreatureKind::Deer).unwrap();
     let (_, piglet) = young_coat(CreatureKind::Boar).unwrap();
     assert!(fawn.spots && !fawn.lines);
     assert!(piglet.lines && !piglet.spots);
     for kind in CreatureKind::ALL {
-        if !matches!(kind, CreatureKind::Deer | CreatureKind::Boar) {
+        if !matches!(
+            kind,
+            CreatureKind::Deer | CreatureKind::Boar | CreatureKind::Lion
+        ) {
             assert!(young_coat(kind).is_none(), "{kind:?}");
         }
     }

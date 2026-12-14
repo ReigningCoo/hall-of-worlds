@@ -217,6 +217,10 @@ creature-beggar = { $count ->
     [one] beggar
    *[other] beggars
 }
+creature-bear = { $count ->
+    [one] bear
+   *[other] bears
+}
 creature-birdfolk = birdfolk
 creature-boar = { $count ->
     [one] boar
@@ -296,6 +300,18 @@ creature-hare = { $count ->
     [one] hare
    *[other] hares
 }
+creature-leopard = { $count ->
+    [one] leopard
+   *[other] leopards
+}
+creature-lion = { $count ->
+    [one] lion
+   *[other] lions
+}
+creature-lynx = { $count ->
+    [one] lynx
+   *[other] lynxes
+}
 creature-horse = { $count ->
     [one] horse
    *[other] horses
@@ -348,6 +364,10 @@ creature-scorpion-man = { $count ->
    *[other] scorpion men
 }
 creature-sheep = sheep
+creature-tiger = { $count ->
+    [one] tiger
+   *[other] tigers
+}
 creature-turkey = { $count ->
     [one] turkey
    *[other] turkeys

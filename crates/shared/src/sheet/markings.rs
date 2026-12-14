@@ -40,6 +40,9 @@ pub struct Marks {
     pub spots: bool,
     /// Pale lines along the trunk from front to back, as a wild piglet's.
     pub lines: bool,
+    /// Rings of dark spots round a paler middle over the trunk, neck and the
+    /// tops of the legs, as a leopard's rosettes.
+    pub rosettes: bool,
 }
 
 impl Marks {
@@ -57,6 +60,7 @@ impl Marks {
             cross: false,
             spots: false,
             lines: false,
+            rosettes: false,
         }
     }
 }
@@ -76,7 +80,7 @@ pub enum Face {
 /// Off-white, as a wolf's or a horse's markings.
 pub(super) const CREAM: [u8; 3] = [226, 218, 200];
 pub(super) const WHITE: [u8; 3] = [236, 234, 228];
-const DARK: [u8; 3] = [40, 34, 32];
+pub(super) const DARK: [u8; 3] = [40, 34, 32];
 
 pub(super) const fn marked(name: &'static str, marks: Marks) -> Choice {
     Choice {
@@ -100,6 +104,7 @@ pub(super) const fn marks(colour: [u8; 3], belly: bool, face: Face) -> Marks {
         cross: false,
         spots: false,
         lines: false,
+        rosettes: false,
     }
 }
 
@@ -118,6 +123,7 @@ pub(super) const fn patched(name: &'static str, colour: [u8; 3], layout: u8) -> 
             cross: false,
             spots: false,
             lines: false,
+            rosettes: false,
         },
     )
 }
@@ -275,6 +281,11 @@ pub(super) fn markings_choices(kind: CreatureKind) -> &'static [Choice] {
         CreatureKind::Boar | CreatureKind::Deer | CreatureKind::Fox | CreatureKind::Hare => {
             super::wild_coats::wild_markings(kind)
         }
+        CreatureKind::Bear
+        | CreatureKind::Leopard
+        | CreatureKind::Lion
+        | CreatureKind::Lynx
+        | CreatureKind::Tiger => super::predator_coats::predator_markings(kind),
         _ => super::bird_looks::bird_markings(kind),
     }
 }

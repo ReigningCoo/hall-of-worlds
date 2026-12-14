@@ -18,7 +18,7 @@ impl CreatureKind {
             Alpaca | BactrianCamel | Boar | Cattle | Chicken | Coo | Deer | Donkey | Dromedary
             | Duck | Fox | Goat | Goose | Guineafowl | Hare | Horse | Llama | Mule
             | MuscovyDuck | Pig | Pigeon | Quail | Rabbit | Reindeer | Sheep | Turkey
-            | WaterBuffalo | Wolf | Yak | GiantAnt => None,
+            | WaterBuffalo | Wolf | Yak | GiantAnt | Bear | Leopard | Lion | Lynx | Tiger => None,
             Drider | Goblin | Kobold | Minotaur | Orc => Some(-400),
             Beggar | Halfling => Some(150),
             Birdfolk | Centaur | Dwarf | Elf | Giant | Human | Lizardfolk | ScorpionMan => Some(0),

@@ -23,6 +23,15 @@
     (kind: Boar, bits: [18, 27]),
     (kind: Fox, bits: [28, 29]),
     (kind: Hare, bits: [26, 28]),
+    // Predators: bears with the wolves of the northern woods, lynx with the
+    // hares and foxes they hunt, lions with the plains folk, tigers with the
+    // boar, leopards with the deer; tigers and bears share 30, lions and
+    // leopards 31.
+    (kind: Bear, bits: [19, 30]),
+    (kind: Lynx, bits: [28, 29]),
+    (kind: Lion, bits: [20, 31]),
+    (kind: Tiger, bits: [27, 30]),
+    (kind: Leopard, bits: [26, 31]),
     // The open plains.
     (kind: Centaur, bits: [20, 21]),
     // Cliffs and high ground.

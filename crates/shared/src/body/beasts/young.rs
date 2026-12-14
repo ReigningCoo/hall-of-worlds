@@ -143,6 +143,21 @@ impl Young {
                 fluff: 15,
                 ..base
             },
+            // Round, fluffy cubs, big-pawed and big-headed.
+            Bear => Young {
+                size: 400,
+                legs: 1000,
+                head: 1400,
+                fluff: 20,
+                ..base
+            },
+            Lynx | Lion | Tiger | Leopard => Young {
+                size: 450,
+                legs: 1050,
+                head: 1450,
+                fluff: 10,
+                ..base
+            },
             Hare => Young {
                 legs: 1100,
                 head: 1400,

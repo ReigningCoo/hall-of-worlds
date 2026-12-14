@@ -73,6 +73,9 @@ impl RigJoint {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Rig {
     pub joints: Vec<RigJoint>,
+    /// Four legs on flat soles (a bear's): it ambles, each side's legs nearly
+    /// together, its head swinging.
+    pub amble: bool,
 }
 
 impl Rig {

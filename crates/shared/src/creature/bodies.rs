@@ -9,6 +9,7 @@ use super::livestock_more::{
     ALPACA, BACTRIAN_CAMEL, DONKEY, DROMEDARY, LLAMA, MULE, RABBIT, REINDEER,
 };
 use super::peoples::{BIRDFOLK, DWARF, ELF, GOBLIN, HALFLING, LIZARDFOLK, MINOTAUR, ON_TOES, ORC};
+use super::predators::{BEAR, LEOPARD, LION, LYNX, TIGER};
 use super::taurs::{DRIDER, SCORPION_MAN};
 use super::woodland::{BOAR, DEER, FOX, HARE};
 use super::{BodyPart, CreatureDef, CreatureKind, Layer, Location, Size};
@@ -146,6 +147,11 @@ impl CreatureKind {
             Self::Boar => BOAR,
             Self::Fox => FOX,
             Self::Hare => HARE,
+            Self::Bear => BEAR,
+            Self::Lynx => LYNX,
+            Self::Lion => LION,
+            Self::Tiger => TIGER,
+            Self::Leopard => LEOPARD,
             Self::GiantAnt => GIANT_ANT,
             Self::Dwarf => DWARF,
             Self::Elf => ELF,
