@@ -45,5 +45,6 @@ fn safety_name(kind: SafetyKind) -> &'static str {
         SafetyKind::HeatCatch => "Heat Catch",
         SafetyKind::Hole => "Hole",
         SafetyKind::Sky(_) => "Trap",
+        SafetyKind::Puzzle => "Puzzle",
     }
 }

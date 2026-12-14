@@ -40,6 +40,9 @@ pub enum SafetyKind {
     Hole,
     /// The time of day, a sun or a moon.
     Sky(Sky),
+    /// 2 or 3 parts, each On or Off, all in their wanted states
+    /// (`SetTrap::puzzle`, trap puzzles plan).
+    Puzzle,
 }
 
 /// How long working a safety keeps its trap safe.
@@ -67,7 +70,7 @@ impl Safety {
         let safe_for = match kind {
             SafetyKind::Lever | SafetyKind::Hole => SafeFor::Seconds(HOLD_SECONDS),
             SafetyKind::HeatCatch => SafeFor::Seconds(HEAT_SECONDS),
-            SafetyKind::Lock(_) | SafetyKind::Sky(_) => SafeFor::UntilUndone,
+            SafetyKind::Lock(_) | SafetyKind::Sky(_) | SafetyKind::Puzzle => SafeFor::UntilUndone,
         };
         Self { kind, at, safe_for }
     }

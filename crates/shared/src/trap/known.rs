@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{SafetyKind, TrapAt, TrapPiece};
+use super::{PartKind, PartState, SafetyKind, TrapAt, TrapPiece};
 use crate::id::Id;
 
 /// A trap the player knows: found (`piece` `None`, a trap of unknown kind:
@@ -29,6 +29,22 @@ pub struct KnownTrap {
 pub struct KnownSafety {
     pub kind: SafetyKind,
     pub at: (i32, i32),
+    /// A puzzle's parts, how many (Detect Traps or identified; trap puzzles
+    /// plan); 0 for other safeties and in older saves.
+    #[serde(default)]
+    pub parts: u8,
+}
+
+/// A puzzle's part as a player knows it, seen on their level: a lever or
+/// wheel in `wall` stood at from `cell`, or a floor stone at `cell`; its
+/// state; and the trap it works once Detect Traps near it has told.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct KnownPart {
+    pub kind: PartKind,
+    pub cell: (i32, i32),
+    pub wall: Option<(i32, i32)>,
+    pub now: PartState,
+    pub trap: Option<Id>,
 }
 
 impl KnownTrap {

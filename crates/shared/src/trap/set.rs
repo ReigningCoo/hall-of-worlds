@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Links, Mount, Safe, Safety, TrapPiece};
+use super::{Links, Mount, Puzzle, Safe, Safety, TrapPiece};
 use crate::coating::Coating;
 use crate::id::Id;
 use crate::item::Quality;
@@ -76,6 +76,9 @@ pub struct SetTrap {
     /// percent (snare hunting, PR 10); 0 for a site's and in older saves.
     #[serde(default)]
     pub trapping: u8,
+    /// A puzzle safety's parts (`SafetyKind::Puzzle`); none in older saves.
+    #[serde(default)]
+    pub puzzle: Option<Puzzle>,
 }
 
 impl SetTrap {
@@ -101,6 +104,7 @@ impl SetTrap {
             safe: Safe::Armed,
             expires: None,
             trapping: 0,
+            puzzle: None,
         }
     }
 

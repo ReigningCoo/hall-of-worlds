@@ -152,6 +152,7 @@ fn safety_in(visit: &Visit, place: TrapPlace, trap: &SetTrap) -> Option<KnownSaf
     Some(KnownSafety {
         kind: safety.kind,
         at,
+        parts: u8::try_from(trap.part_count()).unwrap_or(u8::MAX),
     })
 }
 

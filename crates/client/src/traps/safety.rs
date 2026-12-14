@@ -21,6 +21,7 @@ pub(super) fn by_hand(kind: SafetyKind) -> Result<ByHand, &'static str> {
         SafetyKind::Hole => Ok(ByHand::Push),
         SafetyKind::HeatCatch => Err("A heat catch: warm it with fire, such as a Fire spell"),
         SafetyKind::Sky(_) => Err("It keeps its trap safe by itself, at its time"),
+        SafetyKind::Puzzle => Err("Its parts are worked one at a time"),
     }
 }
 
