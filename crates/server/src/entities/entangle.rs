@@ -11,6 +11,8 @@ use shared::ranged::Tangle;
 use shared::spot::Spot;
 
 use super::spells::find;
+
+pub(crate) mod trapped;
 use crate::ServerWorld;
 use crate::storage::SiteId;
 

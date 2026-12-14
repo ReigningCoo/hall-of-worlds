@@ -11,6 +11,7 @@
 use bevy::prelude::*;
 use shared::furniture::Furniture;
 use shared::protocol::{BenchAsk, BenchNews, ServerMessage};
+use shared::trap::Mount;
 use shared::tutorial::Deed;
 
 use super::Client;
@@ -62,6 +63,14 @@ pub(super) fn bench_act(
         debug!("The furniture with places at {bench:?} is out of reach");
         return (client.send_inventory(), 0);
     }
+    // Opening a chest sets off its traps (traps plan PR 4).
+    let own = visit.own_room_at(bench.0, bench.1).is_some();
+    let chest = matches!(here.piece.furniture, Furniture::Chest { .. });
+    let (x, y) = here.piece.at;
+    let pour = matches!(ask, BenchAsk::Pour { .. });
+    if chest && !pour && !crate::sites::traps::opened(client, world, (x, y), Mount::Chest) {
+        return (true, 0);
+    }
     let refused = match ask {
         BenchAsk::Pour { from, into, .. } => {
             let cost = super::bar_pour::pour_at_bar(client, world, here, (from, into));
@@ -71,8 +80,6 @@ pub(super) fn bench_act(
         BenchAsk::Dev(_) | BenchAsk::Own(_) | BenchAsk::Vat(_) => false,
         BenchAsk::Take { item, .. } => {
             // From the chest in their own room at the inn: Garrick's Room quest.
-            let own = visit.own_room_at(bench.0, bench.1).is_some();
-            let chest = matches!(here.piece.furniture, Furniture::Chest { .. });
             if take(client, world, here, item) && own && chest {
                 crate::quests::tutorial::deed(client, Deed::TookFromChest);
             }

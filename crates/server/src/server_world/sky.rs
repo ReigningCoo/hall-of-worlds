@@ -8,6 +8,12 @@ use super::ServerWorld;
 use shared::world::MINUTES_PER_HOUR;
 
 impl ServerWorld {
+    /// The sky and the hour of world time now, for sky safeties
+    /// (`shared::trap::Sky::holds`).
+    pub(crate) fn sky_now(&self) -> (&shared::celestial::Celestial, f64) {
+        (&self.celestial, self.minutes() / MINUTES_PER_HOUR)
+    }
+
     /// How many moons the world has.
     pub(crate) fn moon_count(&self) -> u8 {
         self.celestial.moon_count().min(usize::from(u8::MAX)) as u8

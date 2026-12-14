@@ -82,6 +82,7 @@ pub(crate) fn run_mobs(
     for_each_world(&mut connections.clients, &mut worlds, |clients, world| {
         crate::entities::keep_wild_areas(clients, world);
         crate::entities::run_mobs(clients, world);
+        crate::sites::traps::run_traps(clients, world);
     });
     // Killed on Ironman: deleted, and asked for a new character.
     let Connections {

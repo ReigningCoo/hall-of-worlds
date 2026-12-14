@@ -123,10 +123,9 @@ pub enum ClientMessage {
     /// which goes in the own grid, empty (`Inventory::tie_bag`). Answered with
     /// `Inventory`, whether or not it could be done. Untying one is `MoveItem`.
     TieBag { item: Id, slot: u8 },
-    /// Puts something carried or worn on the ground, in the nearest bag in the
-    /// player's reach or a new one at their feet (`ground::nearest_in_reach`), in
-    /// a site, after any moves to get there. Answered with `Inventory` and
-    /// `GroundItems`, whether or not it could be done, as are the three below.
+    /// Puts something carried or worn on the ground, in the nearest bag in the player's reach or a
+    /// new one at their feet (`ground::nearest_in_reach`), in a site, after any moves to get there.
+    /// Answered with `Inventory` and `GroundItems`, whether or not it could be done, as below.
     DropItem { item: Id },
     /// Puts as much of something in a bag in the player's reach as fits on a
     /// carried stack that looks the same, the rest staying on the ground.
@@ -206,9 +205,8 @@ pub enum ClientMessage {
     /// Developer tools: the character knows the whole of the level they are on,
     /// answered as if arriving there again. Not in towns, known already.
     DevRevealMap,
-    /// Developer tools: the character forgets the level they are on, answered
-    /// as if arriving there for the first time; or on the world map, all of it,
-    /// answered with `ForgetWorldMap` and what is in sight. Not in towns.
+    /// Developer tools: the character forgets the level they are on (not in towns), answered as if
+    /// arriving there anew; or on the world map, all of it (`ForgetWorldMap`, what is in sight).
     DevForgetMap,
     /// Developer tools: as `DevForgetMap`, and the server forgets it too: the site's save, or on
     /// the world map every site's, so they are made anew with their generators' current versions.
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     Chat(crate::chat::ChatAsk),
     /// An ask about the player's group (`crate::group`), answered once every message is read.
     Group(crate::group::GroupAsk),
+    /// About traps (`crate::trap::TrapAsk`): a safety worked, in turn with the player's steps.
+    Trap(crate::trap::TrapAsk),
 }

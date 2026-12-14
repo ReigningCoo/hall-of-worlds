@@ -229,6 +229,7 @@ pub(crate) fn answer(
             true
         }
         ClientMessage::Consume { item } => client.queue(Action::Consume { item }),
+        ClientMessage::Trap(ask) => client.queue(Action::Trap(ask)),
         ClientMessage::Pour { from, into } => client.queue(Action::Pour { from, into }),
         ClientMessage::Coat { paste, target } => super::combat::coat(client, paste, target),
         ClientMessage::Salt { salt, target } => {

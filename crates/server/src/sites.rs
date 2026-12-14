@@ -44,7 +44,7 @@ mod sight;
 mod spell_fires;
 mod spell_marks;
 mod trade;
-mod traps;
+pub(crate) mod traps;
 mod trees;
 mod up_down;
 mod wild;
