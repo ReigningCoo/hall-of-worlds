@@ -153,11 +153,13 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
     }
     let land = world.wilderness.wild.habitat_of(block);
     let width = world.wilderness.wild.width();
+    let roster = world.pois.roster();
     let plan = wild_spawns(
         seed,
         block,
         world.wilderness.block(block, &world.herbs),
         land,
+        roster,
     );
     resets::reset_if_due(world, seed, block, &plan);
     let made_at = world.made_now();

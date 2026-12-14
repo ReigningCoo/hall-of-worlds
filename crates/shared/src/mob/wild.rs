@@ -1,9 +1,10 @@
 //! Who lives in the wilderness: a few creatures to each block, by its land
-//! (the livestock table's wild forms and feral herds, wolves, highland cattle:
+//! (the livestock table's wild forms and feral herds, natives, highland cattle:
 //! `wild_shares`), from the secret seed and the block's position alone, so a
 //! block let go and made again has them back as they were.
 
 use super::herd::{Age, Herd};
+use super::roster::Roster;
 use super::wild_looks::wild_looks;
 use super::wild_prey::{PREY_MEMBERS, prey_near};
 use super::wild_shares::{Around, Form, Resident, shares};
@@ -31,9 +32,6 @@ const EMPTY_PERCENT: u64 = 45;
 
 /// In desert blocks, this many out of 100 are empty: little lives there.
 const DESERT_EMPTY_PERCENT: u64 = 75;
-
-/// The most grown ones of a pack or herd in one block.
-const MOST_TOGETHER: u64 = 3;
 
 /// How many herds of kept animals' kinds out of 100 have young with them.
 const YOUNG_PERCENT: u64 = 40;
@@ -80,14 +78,20 @@ impl Habitat {
 }
 
 /// A block's creatures (`level`: its cells; `land`: what it is like at its
-/// middle): none, or a pack or herd of one kind round a den on open ground,
+/// middle; `roster`: its planet's, for which natives live there): none, or a pack or herd of one kind round a den on open ground,
 /// chosen by `wild_shares::shares`. A herd of a kept animal's kind sometimes
 /// has young (`YOUNG_PERCENT`), born in one season, their mother first.
 /// Each one's number is its own across the wilderness (from a hash), and its
 /// id `wild_mob_id`.
-pub fn wild_spawns(seed: Seed, block: BlockPos, level: &Level, land: Habitat) -> Vec<Spawn> {
+pub fn wild_spawns(
+    seed: Seed,
+    block: BlockPos,
+    level: &Level,
+    land: Habitat,
+    roster: Roster,
+) -> Vec<Spawn> {
     let roll = |what: i64| seed.at(&[PURPOSE, block.x, block.y, what]);
-    let lives_here = shares(land, around(level));
+    let lives_here = shares(land, around(level), roster);
     let empty = if land.biome == Biome::Desert {
         DESERT_EMPTY_PERCENT
     } else {
@@ -130,7 +134,8 @@ impl Block<'_> {
         let (seed, block, level) = (self.seed, self.block, self.level);
         let kind = resident.kind;
         let stages = Livestock::built_in().by_kind(kind).map(|def| &def.stages);
-        let grown = 1 + roll(100 + first) % MOST_TOGETHER;
+        let (fewest, most) = resident.pack;
+        let grown = fewest + roll(100 + first) % (most - fewest + 1);
         let young = if stages.is_some() && roll(101 + first) % 100 < YOUNG_PERCENT {
             1 + roll(102 + first) % MOST_YOUNG
         } else {

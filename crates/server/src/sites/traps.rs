@@ -13,6 +13,7 @@ use std::collections::BTreeSet;
 use shared::door::reach_without;
 use shared::item::{Item, ItemKind};
 use shared::item_form::ItemForm;
+use shared::mob::Floor;
 use shared::poi::Poi;
 use shared::site::{Exit, SiteLevel, StairsDirection};
 use shared::trap::{Denizen, TrapGround, TrapSite, place_traps};
@@ -73,9 +74,10 @@ pub(crate) use stepped::stepped;
 pub(in crate::sites) fn ensure_traps(
     world: &mut ServerWorld,
     (id, poi): (SiteId, &Poi),
-    (index, levels): (u32, u32),
+    floor: Floor,
     site_level: &SiteLevel,
 ) {
+    let index = floor.index;
     let placed = world.site(id).levels.get(&index);
     if placed.is_some_and(|level| level.traps.is_some()) {
         return;
@@ -97,7 +99,7 @@ pub(in crate::sites) fn ensure_traps(
     // A quest's own dungeon's creatures are its own; its traps have no keys.
     let holders = match site {
         TrapSite::QuestDungeon => Vec::new(),
-        TrapSite::Poi(_) => key_holders(world, poi, (index, levels), level, &stairs),
+        TrapSite::Poi(_) => key_holders(world, poi, floor, level, &stairs),
     };
     let saved = world.site_mut(id).levels.entry(index).or_default();
     saved.traps = Some(Vec::new());

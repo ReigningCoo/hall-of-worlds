@@ -42,4 +42,8 @@ pub struct Poi {
     /// stands is ruined (`Generator::for_site`).
     #[serde(default)]
     pub desert: bool,
+    /// Its planet's roster (`mob::Roster`): which wild and monster kinds live
+    /// there, stamped by the `PoiMap`. Every kind for older saves.
+    #[serde(default)]
+    pub roster: crate::mob::Roster,
 }

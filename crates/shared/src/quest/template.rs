@@ -173,7 +173,7 @@ fn alternative(way: Way, skill: &str) -> Vec<Alternative> {
 /// A poi's quest boss: the same whoever asks, from the poi's own seed.
 pub fn boss_of(poi: &Poi) -> Boss {
     let seed = poi.seed.derive("quest boss");
-    let kinds = slain_with_weights(poi.kind);
+    let kinds = slain_with_weights(poi.kind, poi.roster);
     let kind = seed.rng().pick_weighted(&kinds);
     Boss::new(kind, seed.derive("boss"))
 }

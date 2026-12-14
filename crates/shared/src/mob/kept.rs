@@ -5,7 +5,7 @@
 //! (`livestock::stage_of`), so they are mixed; genders are rolled as any
 //! mob's, Neutral ones looking castrated (oxen, wethers, geldings, capons).
 
-use super::{Habitat, Spawn, spawn_at, spawns};
+use super::{Habitat, Lair, Spawn, spawn_at, spawns};
 use crate::behaviour::Band;
 use crate::climate::Biome;
 use crate::creature::CreatureKind::{self, *};
@@ -52,13 +52,13 @@ const BY_WATER: i64 = 2;
 /// which a ruined farm, with no pens, keeps) and in a town's yards.
 pub fn site_spawns(
     seed: Seed,
-    index: u32,
-    site: PoiKind,
+    lair: Lair,
     level: &SiteLevel,
     stairs: &[(i64, i64)],
     land: Habitat,
 ) -> Vec<Spawn> {
-    let free = || spawns(seed, index, site, &level.level, stairs);
+    let (index, site) = (lair.floor.index, lair.site);
+    let free = || spawns(seed, lair, &level.level, stairs);
     if index != 0 {
         return free();
     }

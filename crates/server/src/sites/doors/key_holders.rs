@@ -4,30 +4,30 @@
 //! deepest level may be a hive's, and then only its members live there.
 
 use shared::dungeon::Level;
-use shared::mob::{Spawn, hive_spawns, spawns};
+use shared::mob::{Floor, Lair, Spawn, hive_spawns, spawns};
 use shared::poi::Poi;
 
 use crate::ServerWorld;
 
-/// The mobs of level `index` (of `levels`) of `poi`'s site, for keys.
+/// The mobs of level `floor` of `poi`'s site, for keys.
 pub(in crate::sites) fn key_holders(
     world: &ServerWorld,
     poi: &Poi,
-    (index, levels): (u32, u32),
+    floor: Floor,
     level: &Level,
     stairs: &[(i64, i64)],
 ) -> Vec<Spawn> {
     let behaviours = &world.populations.1;
     let hive = hive_spawns(
         poi.seed,
-        (index, levels),
+        (floor.index, floor.levels),
         poi.kind,
         level,
         stairs,
         behaviours,
     );
     match hive.is_empty() {
-        true => spawns(poi.seed, index, poi.kind, level, stairs),
+        true => spawns(poi.seed, Lair::of(poi, floor), level, stairs),
         false => hive,
     }
 }

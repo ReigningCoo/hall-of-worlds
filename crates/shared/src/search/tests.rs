@@ -10,6 +10,7 @@ fn poi_at(x: i64, y: i64) -> Poi {
         y,
         seed: Seed::new(1),
         desert: false,
+        roster: crate::mob::Roster::EVERY,
     }
 }
 

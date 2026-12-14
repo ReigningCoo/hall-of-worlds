@@ -1,0 +1,39 @@
+// The wilderness's natives (`shared::mob::natives`, Bestiary plan PR 1): wild
+// and monster kinds that aren't the livestock table's wild forms or feral
+// herds. A kind may have several rows (by biome). `rarity` weighs it as a wild
+// form's (`wild_shares`), `place` and `warmth` as theirs; `pack` is how many
+// grown ones go together, fewest and most; `percent` its weight as a share of
+// its rarity's (100 unless given: wolves keep their old weights). A planet's
+// roster takes out the kinds that don't live on it.
+[
+    // Wolves: very common in forests and tundra, fewer in woodland, a few on
+    // grassland and savanna, none in desert.
+    (
+        kind: Wolf,
+        biomes: [Tundra, BorealForest, SeasonalForest, TemperateRainforest, TropicalRainforest],
+        rarity: VeryCommon,
+        percent: 150,
+        pack: (1, 3),
+    ),
+    (kind: Wolf, biomes: [Woodland], rarity: Common, percent: 150, pack: (1, 3)),
+    (kind: Wolf, biomes: [Grassland, Savanna], rarity: Rare, percent: 133, pack: (1, 3)),
+    // Centaur herds on the open plains.
+    (kind: Centaur, biomes: [Grassland, Savanna], rarity: Uncommon, pack: (3, 5)),
+    // Scorpion men in hot desert.
+    (kind: ScorpionMan, biomes: [Desert], warmth: Hot, rarity: Common, pack: (2, 4)),
+    // Birdfolk on cliffs and high ground.
+    (
+        kind: Birdfolk,
+        biomes: [Tundra, BorealForest, Woodland, Grassland, SeasonalForest, TemperateRainforest, Savanna, TropicalRainforest, Desert],
+        place: Cliffs,
+        rarity: Uncommon,
+        pack: (2, 4),
+    ),
+    (
+        kind: Birdfolk,
+        biomes: [Tundra, BorealForest, Woodland, Grassland, SeasonalForest, TemperateRainforest, Savanna, TropicalRainforest, Desert],
+        place: High,
+        rarity: Uncommon,
+        pack: (2, 4),
+    ),
+]

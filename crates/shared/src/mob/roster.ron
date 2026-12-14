@@ -1,0 +1,26 @@
+// Each planet's roster (`shared::mob::Roster`, Bestiary plan PR 1): the bits
+// of the planet's mask (0 to 31) each wild or monster kind lives by. A kind
+// lives on a planet when any of its bits is set. Kinds that belong together
+// share a bit, so they tend to turn up together. Kinds not listed (kept
+// animals, people, townsfolk) live on every planet.
+[
+    // Hives underground.
+    (kind: GiantAnt, bits: [0, 1]),
+    // Deep rock caves (giant spiders will share 2 and 3).
+    (kind: Drider, bits: [2, 3]),
+    // The desert (giant scorpions and jackals will share 4 and 5).
+    (kind: ScorpionMan, bits: [4, 5, 6]),
+    // Goblinoids: goblins and orcs raid together; kobolds keep to themselves.
+    (kind: Goblin, bits: [7, 8]),
+    (kind: Orc, bits: [8, 9]),
+    (kind: Kobold, bits: [10, 11, 12]),
+    (kind: Giant, bits: [13, 14]),
+    (kind: Lizardfolk, bits: [15, 16]),
+    (kind: Wolf, bits: [17, 18, 19]),
+    // The open plains.
+    (kind: Centaur, bits: [20, 21]),
+    // Cliffs and high ground.
+    (kind: Birdfolk, bits: [22, 23]),
+    // Labyrinths under castles and ruins.
+    (kind: Minotaur, bits: [24, 25]),
+]

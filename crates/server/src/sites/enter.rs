@@ -1,6 +1,7 @@
 //! Entering a site: from a poi, by a dev tool, or again after loading a save.
 
 use bevy::prelude::*;
+use shared::mob::Roster;
 use shared::poi::{ChunkPos, Poi, PoiKind, can_enter_from};
 use shared::rng::Seed;
 use shared::site::{Exit, Generator, MAX_RUIN, Site};
@@ -115,6 +116,7 @@ pub(super) fn dev_poi(client: &Client, kind: PoiKind, seed: u64) -> Poi {
         y,
         seed: Seed::new(seed),
         desert: false,
+        roster: Roster::EVERY,
     }
 }
 

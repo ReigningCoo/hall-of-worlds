@@ -1,7 +1,8 @@
+use super::super::wild_shares::HERD;
 use super::*;
 use crate::creature::CreatureKind;
 use crate::dungeon::Level;
-use crate::livestock::{Stage, stage_of};
+use crate::livestock::{Livestock, Stage, stage_of};
 use crate::sheet::Trait;
 
 /// A block of open ground.
@@ -52,6 +53,7 @@ fn herds(seed: u64, level: &Level, land: Habitat, count: i64) -> Vec<Vec<Spawn>>
                 BlockPos { x: n, y: 3 },
                 level,
                 land,
+                Roster::EVERY,
             ))
         })
         .filter(|herd| !herd.is_empty())
@@ -66,10 +68,13 @@ fn blocks_have_one_kind_each_besides_prey_and_the_same_every_time() {
     let mut lived = 0;
     for n in 0..60 {
         let block = BlockPos { x: n, y: 3 };
-        let herd = wild_spawns(seed, block, &level, boreal);
-        assert_eq!(herd, wild_spawns(seed, block, &level, boreal));
+        let herd = wild_spawns(seed, block, &level, boreal, Roster::EVERY);
+        assert_eq!(
+            herd,
+            wild_spawns(seed, block, &level, boreal, Roster::EVERY)
+        );
         let pack = own(herd.clone());
-        assert!(pack.len() <= (MOST_TOGETHER + MOST_YOUNG) as usize);
+        assert!(pack.len() <= (HERD.1 + MOST_YOUNG) as usize);
         let kind = pack.first().map(|mob| mob.kind);
         assert!(pack.iter().all(|mob| Some(mob.kind) == kind));
         // Any others are one herd of its prey.
@@ -132,7 +137,8 @@ fn herds_with_young_have_a_grown_mother_while_they_are_small() {
     let level = open_block();
     let big: Vec<Vec<Spawn>> = herds(13, &level, land(Biome::Grassland, 0, 10), 600)
         .into_iter()
-        .filter(|herd| herd.len() > MOST_TOGETHER as usize)
+        .filter(|herd| herd.len() > HERD.1 as usize)
+        .filter(|herd| Livestock::built_in().by_kind(herd[0].kind).is_some())
         .collect();
     assert!(big.len() > 5, "{} herds with young", big.len());
     let seed = Seed::new(13);
@@ -222,7 +228,13 @@ fn wolves_often_have_prey_living_near_their_den() {
     let woodland = Habitat::typical(Biome::Woodland);
     let (mut packs, mut with_prey) = (0, 0);
     for n in 0..400 {
-        let mobs = wild_spawns(seed, BlockPos { x: n, y: 9 }, &level, woodland);
+        let mobs = wild_spawns(
+            seed,
+            BlockPos { x: n, y: 9 },
+            &level,
+            woodland,
+            Roster::EVERY,
+        );
         let Some(first) = mobs.first().filter(|mob| mob.kind == CreatureKind::Wolf) else {
             continue;
         };

@@ -1,11 +1,15 @@
 //! Who may live in a wilderness block, and how likely each is: the livestock
 //! table's wild forms and feral herds by biome, rarity, place and warmth;
-//! wolves by biome; highland cattle's own share by cold and height.
+//! the natives table's kinds (wolves, centaurs, scorpion men, birdfolk) the
+//! same way, if they live on the planet (`Roster`); highland cattle's own
+//! share by cold and height.
 
+use super::natives::natives;
+use super::roster::Roster;
 use super::wild::Habitat;
 use crate::climate::Biome;
 use crate::creature::CreatureKind;
-use crate::livestock::{Livestock, Place, Rarity, Wild};
+use crate::livestock::{Livestock, Place, Rarity, Warmth, Wild};
 
 /// What a block has round it, beyond its biome: what some animals need.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -23,7 +27,7 @@ pub(super) enum Form {
     Wild,
     /// A kept animal gone feral.
     Feral,
-    /// Wolves and highland cattle, as before the table.
+    /// The natives table's kinds, and highland cattle.
     Native,
 }
 
@@ -33,7 +37,13 @@ pub(super) struct Resident {
     pub kind: CreatureKind,
     pub form: Form,
     pub place: Place,
+    /// How many grown ones go together, fewest and most.
+    pub pack: (u64, u64),
 }
+
+/// How many grown ones of a wild form, feral herd or highland cattle go
+/// together, fewest and most.
+pub(super) const HERD: (u64, u64) = (1, 3);
 
 /// A wild form's weight by its rarity: each step about twice the last.
 fn rarity_weight(rarity: Rarity) -> u64 {
@@ -50,18 +60,6 @@ fn rarity_weight(rarity: Rarity) -> u64 {
 /// How many times a wild form's weight is a feral herd's of the same rarity:
 /// feral herds are fewer than wild ones away from people.
 const WILD_TIMES_FERAL: u64 = 4;
-
-/// Wolves' weight by biome, as a wild form's (very common in forests and
-/// tundra, as before the table, fewer in woodland, a few on grassland and
-/// savanna, none in desert).
-fn wolf_weight(biome: Biome) -> u64 {
-    match biome {
-        Biome::Desert => 0,
-        Biome::Grassland | Biome::Savanna => 4,
-        Biome::Woodland => 24,
-        _ => 48,
-    }
-}
 
 /// How well a place in a block suits, in thousandths: by height for
 /// mountain animals, none without water for water birds, and so on.
@@ -81,6 +79,25 @@ fn place_fit(place: Place, land: Habitat, around: Around) -> u64 {
     }
 }
 
+/// Where and how often one kind lives: a wild form's, feral herd's or
+/// native's.
+struct Habit<'a> {
+    rarity: Rarity,
+    biomes: &'a [Biome],
+    warmth: Warmth,
+    place: Place,
+}
+
+impl Habit<'_> {
+    /// Its weight on this land.
+    fn weight(&self, land: Habitat, around: Around) -> u64 {
+        if !self.biomes.contains(&land.biome) || !self.warmth.suits(land.celsius) {
+            return 0;
+        }
+        rarity_weight(self.rarity) * place_fit(self.place, land, around)
+    }
+}
+
 /// A wild form's or feral herd's weight here (`biomes` empty for feral herds:
 /// they live where the animal is kept).
 fn weight(wild: &Wild, biomes: &[Biome], land: Habitat, around: Around) -> u64 {
@@ -89,38 +106,64 @@ fn weight(wild: &Wild, biomes: &[Biome], land: Habitat, around: Around) -> u64 {
     } else {
         &wild.biomes
     };
-    if !biomes.contains(&land.biome) || !wild.warmth.suits(land.celsius) {
-        return 0;
-    }
-    rarity_weight(wild.rarity) * place_fit(wild.place, land, around)
+    let habit = Habit {
+        rarity: wild.rarity,
+        biomes,
+        warmth: wild.warmth,
+        place: wild.place,
+    };
+    habit.weight(land, around)
 }
 
 /// Who may live on this land with what weight, highland cattle's share
 /// (`coo_percent`) of the whole first and the others shrunk to make room.
-/// The weights are relative: only their shares of the sum matter.
-pub(super) fn shares(land: Habitat, around: Around) -> Vec<(Resident, u64)> {
+/// Natives only if they live on the planet (`roster`), unless that would
+/// leave nobody. The weights are relative: only their shares of the sum
+/// matter.
+pub(super) fn shares(land: Habitat, around: Around, roster: Roster) -> Vec<(Resident, u64)> {
     let mut others: Vec<(Resident, u64)> = Vec::new();
-    let mut add = |kind, form, place, weight: u64| {
+    let mut add = |kind, form, place, pack, weight: u64| {
         if weight > 0 {
-            others.push((Resident { kind, form, place }, weight));
+            let resident = Resident {
+                kind,
+                form,
+                place,
+                pack,
+            };
+            others.push((resident, weight));
         }
     };
-    add(
-        CreatureKind::Wolf,
-        Form::Native,
-        Place::Anywhere,
-        wolf_weight(land.biome) * WILD_TIMES_FERAL * 1000,
-    );
+    let native_rows: Vec<(CreatureKind, usize)> = (natives().iter().enumerate())
+        .map(|(at, native)| (native.kind, at))
+        .collect();
+    let living: Vec<_> = (native_rows.iter().copied())
+        .filter(|&(kind, _)| roster.has(kind))
+        .collect();
+    for (_, at) in living {
+        let native = &natives()[at];
+        let habit = Habit {
+            rarity: native.rarity,
+            biomes: &native.biomes,
+            warmth: native.warmth,
+            place: native.place,
+        };
+        let here = habit.weight(land, around) * native.percent / 100 * WILD_TIMES_FERAL;
+        add(native.kind, Form::Native, native.place, native.pack, here);
+    }
     for def in Livestock::built_in().iter() {
         let Some(kind) = def.kind.filter(|&kind| kind != CreatureKind::Coo) else {
             continue;
         };
         if let Some(wild) = &def.wild {
             let here = weight(wild, &[], land, around) * WILD_TIMES_FERAL;
-            add(kind, Form::Wild, wild.place, here);
+            add(kind, Form::Wild, wild.place, HERD, here);
         }
         let feral = weight(&def.feral, &def.kept, land, around);
-        add(kind, Form::Feral, def.feral.place, feral);
+        add(kind, Form::Feral, def.feral.place, HERD, feral);
+    }
+    // Nobody left without the planet's missing natives: all of them, then.
+    if others.is_empty() && roster != Roster::EVERY {
+        return shares(land, around, Roster::EVERY);
     }
     let coo = coo_percent(land);
     let total: u64 = others.iter().map(|&(_, weight)| weight).sum();
@@ -131,6 +174,7 @@ pub(super) fn shares(land: Habitat, around: Around) -> Vec<(Resident, u64)> {
         kind: CreatureKind::Coo,
         form: Form::Native,
         place: Place::Anywhere,
+        pack: HERD,
     };
     let rest = others
         .into_iter()

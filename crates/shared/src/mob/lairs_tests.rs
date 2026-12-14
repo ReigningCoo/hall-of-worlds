@@ -1,0 +1,131 @@
+use super::*;
+
+/// Every kind that may be on this level of a kind of site, every kind living.
+fn on(site: PoiKind, floor: Floor) -> Vec<CreatureKind> {
+    let lair = Lair {
+        site,
+        floor,
+        roster: Roster::EVERY,
+    };
+    lair.kinds().into_iter().map(|(kind, _)| kind).collect()
+}
+
+fn floor(index: u32, levels: u32, basement: bool) -> Floor {
+    Floor {
+        index,
+        levels,
+        basement,
+    }
+}
+
+#[test]
+fn every_site_has_someone_on_every_level() {
+    for site in PoiKind::ALL {
+        for levels in 1..6 {
+            for index in 0..levels {
+                for basement in [false, true] {
+                    let here = on(site, floor(index, levels, basement));
+                    assert!(!here.is_empty(), "{site:?} {index} of {levels}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn towns_and_farms_keep_their_own() {
+    assert_eq!(
+        who_lives_in(PoiKind::City, Roster(0)),
+        vec![(CreatureKind::Beggar, 100)]
+    );
+    let farm: Vec<_> = (who_lives_in(PoiKind::Farm, Roster(0)).into_iter())
+        .map(|(kind, _)| kind)
+        .collect();
+    assert_eq!(
+        farm,
+        [
+            CreatureKind::Chicken,
+            CreatureKind::Horse,
+            CreatureKind::Cattle
+        ]
+    );
+}
+
+#[test]
+fn driders_live_only_deep_in_rock_caves() {
+    let drider = CreatureKind::Drider;
+    assert!(!on(PoiKind::RockCave, floor(0, 4, false)).contains(&drider));
+    assert!(!on(PoiKind::RockCave, floor(1, 4, false)).contains(&drider));
+    assert!(on(PoiKind::RockCave, floor(2, 4, false)).contains(&drider));
+    assert!(on(PoiKind::RockCave, floor(3, 4, false)).contains(&drider));
+    assert!(!on(PoiKind::EarthCave, floor(2, 3, false)).contains(&drider));
+}
+
+#[test]
+fn minotaurs_live_in_castle_basements_and_large_ruins() {
+    let minotaur = CreatureKind::Minotaur;
+    for castle in [PoiKind::Castle, PoiKind::Fort] {
+        assert!(!on(castle, floor(0, 4, false)).contains(&minotaur));
+        assert!(on(castle, floor(3, 4, true)).contains(&minotaur));
+    }
+    assert!(!on(PoiKind::Ruins, floor(0, 2, false)).contains(&minotaur));
+    assert!(on(PoiKind::Ruins, floor(0, 3, false)).contains(&minotaur));
+    assert!(!on(PoiKind::StoneTower, floor(3, 4, true)).contains(&minotaur));
+}
+
+#[test]
+fn scorpion_men_live_in_sand_pyramids() {
+    let scorpion = CreatureKind::ScorpionMan;
+    assert!(on(PoiKind::SandPyramid, floor(0, 3, false)).contains(&scorpion));
+    assert!(!on(PoiKind::StonePyramid, floor(0, 3, false)).contains(&scorpion));
+    assert!(!on(PoiKind::Crypt, floor(0, 3, false)).contains(&scorpion));
+}
+
+#[test]
+fn quests_ask_only_for_those_on_every_level() {
+    for site in PoiKind::ALL {
+        let asked = who_lives_in(site, Roster::EVERY);
+        let first = on(site, Floor::plain(0));
+        assert!(
+            asked.iter().all(|(kind, _)| first.contains(kind)),
+            "{site:?}"
+        );
+    }
+    let castle = who_lives_in(PoiKind::Castle, Roster::EVERY);
+    assert!(
+        castle
+            .iter()
+            .all(|&(kind, _)| kind != CreatureKind::Minotaur)
+    );
+}
+
+#[test]
+fn a_planet_without_a_kind_has_none_in_its_lairs() {
+    let no_minotaurs = (Roster::bits_of(CreatureKind::Minotaur).unwrap().iter())
+        .fold(Roster::EVERY.0, |mask, &bit| mask & !(1 << bit));
+    let lair = Lair {
+        site: PoiKind::Castle,
+        floor: floor(3, 4, true),
+        roster: Roster(no_minotaurs),
+    };
+    let kinds = lair.kinds();
+    assert!(!kinds.is_empty());
+    assert!(
+        kinds
+            .iter()
+            .all(|&(kind, _)| kind != CreatureKind::Minotaur)
+    );
+}
+
+#[test]
+fn a_site_whose_kinds_all_are_missing_keeps_its_whole_row() {
+    // Kept chickens live everywhere, so a lair is never left empty; with
+    // nothing at all on the planet, the row is still there.
+    let lair = Lair {
+        site: PoiKind::SandPyramid,
+        floor: Floor::plain(0),
+        roster: Roster(0),
+    };
+    let kinds: Vec<_> = lair.kinds().into_iter().map(|(kind, _)| kind).collect();
+    assert_eq!(kinds, [CreatureKind::Chicken]);
+}

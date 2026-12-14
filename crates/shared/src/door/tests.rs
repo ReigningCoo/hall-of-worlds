@@ -24,6 +24,7 @@ fn poi(kind: PoiKind, seed: u64) -> Poi {
         y: 0,
         seed: Seed::new(seed),
         desert: false,
+        roster: crate::mob::Roster::EVERY,
     }
 }
 

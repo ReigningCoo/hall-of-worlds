@@ -2,6 +2,7 @@
 //! and those round it, with players' changes and the pois' cutouts in them.
 
 use shared::dungeon::Level;
+use shared::mob::Floor;
 use shared::movement::{FlatGround, WildHeights};
 use shared::poi::ChunkPos;
 use shared::protocol::SeenStairs;
@@ -169,7 +170,7 @@ fn add_doors(world: &mut ServerWorld, window: &mut Window) {
         if !placed.is_some_and(|level| level.locks_placed && level.traps.is_some())
             && let Some(site) = crate::sites::enter::make_site(world, &poi, mirror.id)
         {
-            let (first, at) = (site.level(mirror.index), (mirror.index, site.levels()));
+            let (first, at) = (site.level(mirror.index), Floor::of(&site, mirror.index));
             crate::sites::ensure_locks(world, (mirror.id, &poi), at, &first);
             crate::sites::traps::ensure_traps(world, (mirror.id, &poi), at, &first);
         }

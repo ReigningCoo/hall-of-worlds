@@ -6,6 +6,7 @@
 use shared::door::{Lock, Swing, place_locks};
 use shared::item::{Item, ItemKind, Quality};
 use shared::item_form::ItemForm;
+use shared::mob::Floor;
 use shared::poi::Poi;
 use shared::site::{Exit, SiteLevel};
 
@@ -19,9 +20,10 @@ use crate::storage::SiteId;
 pub(in crate::sites) fn ensure_locks(
     world: &mut ServerWorld,
     (id, poi): (SiteId, &Poi),
-    (index, levels): (u32, u32),
+    floor: Floor,
     site_level: &SiteLevel,
 ) {
+    let index = floor.index;
     let saved = world.site(id).levels.get(&index);
     if saved.is_some_and(|level| level.locks_placed) {
         return;
@@ -51,7 +53,7 @@ pub(in crate::sites) fn ensure_locks(
     }
     let plan = match id {
         SiteId::DevArea(area) => area.spawns(site_level),
-        _ => super::key_holders(world, poi, (index, levels), &level, &stairs),
+        _ => super::key_holders(world, poi, floor, &level, &stairs),
     };
     let saved = world.site_mut(id).levels.entry(index).or_default();
     let holders: Vec<(u32, (i64, i64))> = (plan.iter())
