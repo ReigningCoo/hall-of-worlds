@@ -62,7 +62,20 @@
         drives: (aggression: 20, courage: 50, curiosity: 50, wander: 50, cohesion: 60, guarding: 50, desire: 20),
         defends: Allies,
         alarm: Some((call: "call", loudness: 14)),
-        bands: [(key: "kindred", weight: 1, enemies: [Orc, Drider])],
+        bands: [
+            (key: "kindred", weight: 1, enemies: [Orc, Drider]),
+            // Outlaws (Bestiary plan PR 3): archers in the wild, placed by
+            // the natives' and lairs' rows, never rolled; hostile to anyone
+            // who comes by, at one with bandits.
+            (
+                key: "outlaws",
+                placed: true,
+                temper: Some(Hostile),
+                leaning: Some(-300),
+                allies: [Human, Elf],
+                enemies: [Orc, Drider],
+            ),
+        ],
     ),
     (
         kind: Giant,
@@ -99,6 +112,27 @@
         defends: Allies,
         alarm: Some((call: "shout", loudness: 14)),
         desires: [Coins, Weapons, Armour, Potions, Ammo],
+        bands: [
+            (key: "folk", weight: 1),
+            // Bestiary plan PR 3: bandits and the hedge mages who throw in
+            // with them, placed by the natives' and lairs' rows, never
+            // rolled; hostile to anyone who comes by and leaning evil.
+            (
+                key: "bandits",
+                placed: true,
+                temper: Some(Hostile),
+                leaning: Some(-300),
+                allies: [Human, Elf],
+            ),
+            (
+                key: "hedge_mages",
+                placed: true,
+                temper: Some(Hostile),
+                magic: Some(Generalist),
+                leaning: Some(-250),
+                allies: [Human, Elf],
+            ),
+        ],
     ),
     (
         kind: Kobold,

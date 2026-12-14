@@ -3,7 +3,7 @@
 //! trading at its shops, giving to its beggars (coins by `alms`, past Known). Acts alone make a character
 //! no more than Known. The figures are Claude's, to balance.
 
-use shared::creature::{CreatureKind, Temper};
+use shared::creature::CreatureKind;
 use shared::poi::{CHUNK_SIZE, ChunkPos, Poi};
 use shared::quest::{Standing, radius, utc_day};
 
@@ -52,16 +52,16 @@ pub(crate) fn add(book: &mut QuestBook, town: ChunkPos, points: u32) {
     *had = had.saturating_add(points);
 }
 
-/// A creature of `kind` was killed at world grid point `at`: if hostile, each
-/// town whose quests reach there thinks a little better of the killer.
-/// Whether anything changed.
+/// A creature was killed at world grid point `at`: if it was hostile (by
+/// its temper, its band's where that sets one), each town whose quests reach
+/// there thinks a little better of the killer. Whether anything changed.
 pub(crate) fn killed_near(
     book: &mut QuestBook,
     world: &ServerWorld,
-    kind: CreatureKind,
+    hostile: bool,
     at: (i64, i64),
 ) -> bool {
-    if kind.temper() != Temper::Hostile {
+    if !hostile {
         return false;
     }
     let mut changed = false;

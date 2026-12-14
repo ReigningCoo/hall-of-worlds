@@ -2,10 +2,10 @@
 
 use super::{
     ALIGNMENT_ROLL, ATTRIBUTE_ROLL, FROM_STAIRS, GENDER_ROLL, PURPOSE, Spawn, TRIES, looks,
-    roll_coins, roll_gear,
+    roll_member_coins, roll_member_gear,
 };
 use crate::alignment::Alignment;
-use crate::behaviour::Band;
+use crate::behaviour::{Band, Member};
 use crate::creature::CreatureKind;
 use crate::dungeon::Level;
 use crate::gender::Gender;
@@ -57,6 +57,21 @@ pub fn chosen_spawns(
 /// Mob `number` of `kind` at `position`, rolled from `seed` as `chosen_spawns`
 /// rolls each (looks, build and gear), for callers choosing places of their own.
 pub fn spawn_at(seed: Seed, kind: CreatureKind, number: u32, position: (i64, i64)) -> Spawn {
+    spawn_in_band(
+        seed,
+        Member {
+            kind,
+            band: Band::of_site(seed, kind),
+        },
+        number,
+        position,
+    )
+}
+
+/// As `spawn_at`, of `member`'s band: a placed band's (bandits) own gear,
+/// purse and leaning (the arena's scenes).
+pub fn spawn_in_band(seed: Seed, member: Member, number: u32, position: (i64, i64)) -> Spawn {
+    let Member { kind, band } = member;
     let roll = |what: i64| seed.at(&[PURPOSE, CHOSEN, number as i64, what]);
     let gender = Gender::rolled(roll(GENDER_ROLL));
     Spawn {
@@ -65,16 +80,16 @@ pub fn spawn_at(seed: Seed, kind: CreatureKind, number: u32, position: (i64, i64
         position,
         appearance: looks(&roll, kind, gender).fitted(kind, gender),
         gender,
-        alignment: Alignment::rolled(kind, roll(ALIGNMENT_ROLL)),
+        alignment: Alignment::rolled_for(member, roll(ALIGNMENT_ROLL)),
         attributes: Attributes::for_kind(
             kind,
             gender,
             &Build::rolled(&mut Seed::new(roll(ATTRIBUTE_ROLL)).rng()),
         ),
-        gear: roll_gear(&roll, kind),
-        coins: roll_coins(&roll, kind),
+        gear: roll_member_gear(&roll, member),
+        coins: roll_member_coins(&roll, member),
         penned: false,
-        band: Band::of_site(seed, kind),
+        band,
         hive: None,
     }
 }

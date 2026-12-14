@@ -4,12 +4,11 @@
 
 use std::sync::Arc;
 
-use shared::behaviour::{Band, Behaviours, Caste};
+use shared::behaviour::{Band, Behaviours, Caste, Member};
 use shared::creature::CreatureKind;
-use shared::dungeon::{Cell, Level};
 use shared::gender::Gender;
 use shared::id::Id;
-use shared::mob::{InHive, Spawn, chosen_spawns};
+use shared::mob::{InHive, Spawn, spawn_in_band};
 use shared::protocol::CharacterId;
 use shared::rng::Seed;
 use shared::sheet::{Feeling, Trait};
@@ -114,14 +113,13 @@ pub(crate) fn add_arena_mob(world: &mut ServerWorld, place: (SiteId, u32), new: 
     {
         return false;
     }
-    // Rolled as a level's own, on a level of just that cell.
-    let mut here = Level::new(x, y, 1, 1);
-    here.set(x, y, Cell::Floor);
     let seed: Seed = new.id.seed().derive("arena mob");
-    let Some(mut spawn) = chosen_spawns(seed, new.kind, 1, &here, &[]).pop() else {
-        return false;
+    let member = Member {
+        kind: new.kind,
+        band: new.band,
     };
-    spawn.band = new.band;
+    // Rolled in its band, for a placed band's own gear (bandits).
+    let mut spawn = spawn_in_band(seed, member, 0, (x, y));
     if let Some(hive) = new.hive {
         into_hive(&mut spawn, hive, &behaviours);
     }

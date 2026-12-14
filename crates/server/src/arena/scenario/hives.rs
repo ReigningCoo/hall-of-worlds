@@ -21,6 +21,7 @@ fn ants(breed: u8, caste: Caste, count: usize, out: bool) -> Group {
         casts: None,
         tested: true,
         hive: Some(HiveGroup { breed, caste, out }),
+        band: None,
     }
 }
 

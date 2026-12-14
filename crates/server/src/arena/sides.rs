@@ -1,7 +1,7 @@
 //! Setting a bout out: a new server, its bots joined and kitted on a farm's
 //! open field, the level cleared and the scene's mobs put on it in bands.
 
-use shared::behaviour::{Band, Family};
+use shared::behaviour::{Band, Family, Member};
 use shared::grimoire::{Grimoire, MobMagic};
 use shared::id::Id;
 use shared::mob::InHive;
@@ -68,13 +68,18 @@ pub(super) fn set_out(scenario: &Scenario, seed: Seed, brains: Brains) -> Result
     let family = Family(seed.derive("hive").value());
     let (mut n, mut tested) = (0, Vec::new());
     for (g, group) in scenario.mobs.iter().enumerate() {
-        let band = Band(
-            seed.derive("band")
-                .derive(&format!("{:?}", group.kind))
-                .value(),
-        );
+        let band_seed = seed.derive("band").derive(&format!("{:?}", group.kind));
+        let band = match group.band {
+            Some(key) => Band::placed(band_seed, key),
+            None => Band(band_seed.value()),
+        };
+        let member = Member {
+            kind: group.kind,
+            band,
+        };
         for k in 0..group.count {
-            let id = mob_id(seed.derive(&format!("mob {g} {k}")), group, &grimoire)?;
+            let seed = seed.derive(&format!("mob {g} {k}"));
+            let id = mob_id(seed, group, member, &grimoire)?;
             let new = ArenaMob {
                 kind: group.kind,
                 cell: cells[n],
@@ -135,11 +140,16 @@ fn find_field(server: &mut Server) -> Result<((SiteId, u32), Field), String> {
 
 /// An id for one of `group`, rolled from `seed`: one that knows spells or
 /// doesn't, if the scene asks.
-fn mob_id(seed: Seed, group: &super::scenario::Group, grimoire: &Grimoire) -> Result<Id, String> {
+fn mob_id(
+    seed: Seed,
+    group: &super::scenario::Group,
+    member: Member,
+    grimoire: &Grimoire,
+) -> Result<Id, String> {
     (0..ID_TRIES)
         .map(|n| Id::for_test(u128::from(seed.derive(&n.to_string()).value()) << 32 | 1))
         .find(|&id| {
-            let casts = MobMagic::of(group.kind, id, grimoire).is_some();
+            let casts = MobMagic::of_member(member, id, grimoire).is_some();
             group.casts.is_none_or(|want| want == casts)
         })
         .ok_or_else(|| format!("no {:?} id that casts: {:?}", group.kind, group.casts))

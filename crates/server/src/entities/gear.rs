@@ -232,6 +232,7 @@ pub(super) fn bury(
             alignment: dead.alignment,
             provoked: provoked.collect(),
             boss: dead.is_boss(),
+            hostile: dead.temper() == shared::creature::Temper::Hostile,
             escort: (dead.escort.as_ref()).map(|escort| (escort.quester, escort.quest)),
         });
     }

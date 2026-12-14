@@ -2,8 +2,10 @@
 // a row by site group, each kind with its weight (how many in the row's sum).
 // `from_level` keeps a kind to that level and deeper (0 the first);
 // `min_levels` to sites with at least that many levels; `basement` to a
-// building's basement. A planet's roster (`roster.ron`) takes out the kinds
-// that don't live on it, unless none would be left. The row with no `sites`
+// building's basement; `band` makes it a placed band of its race
+// (bandits: `shared::behaviour::Band::placed`). A planet's roster
+// (`roster.ron`) takes out the kinds that don't live on it, unless none
+// would be left. The row with no `sites`
 // is everywhere else. Kept animals and townsfolk live everywhere.
 [
     (
@@ -61,6 +63,12 @@
             (kind: Lizardfolk, weight: 6),
             // Only in large ones.
             (kind: Minotaur, weight: 12, min_levels: 3),
+            // Bandits hole up in ruins, with a hedge mage or two and elven
+            // outlaws (Bestiary plan PR 3), each its own band, until their
+            // camps (PR 4).
+            (kind: Human, weight: 12, band: Some("bandits")),
+            (kind: Human, weight: 4, band: Some("hedge_mages")),
+            (kind: Elf, weight: 3, band: Some("outlaws")),
         ],
     ),
     (

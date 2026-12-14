@@ -36,4 +36,31 @@
         rarity: Uncommon,
         pack: (2, 4),
     ),
+    // Bandits, hedge mages and elven outlaws (Bestiary plan PR 3): small
+    // groups near roads and towns (`band` names a placed band variant, each
+    // pack its own band) until bandit camps (PR 4).
+    (
+        kind: Human,
+        biomes: [Tundra, BorealForest, Woodland, Grassland, SeasonalForest, TemperateRainforest, Savanna, TropicalRainforest, Desert],
+        place: NearPeople,
+        rarity: Uncommon,
+        pack: (2, 4),
+        band: Some("bandits"),
+    ),
+    (
+        kind: Human,
+        biomes: [Tundra, BorealForest, Woodland, Grassland, SeasonalForest, TemperateRainforest, Savanna, TropicalRainforest, Desert],
+        place: NearPeople,
+        rarity: Rare,
+        pack: (1, 2),
+        band: Some("hedge_mages"),
+    ),
+    (
+        kind: Elf,
+        biomes: [BorealForest, Woodland, SeasonalForest, TemperateRainforest, TropicalRainforest],
+        place: NearPeople,
+        rarity: Rare,
+        pack: (2, 3),
+        band: Some("outlaws"),
+    ),
 ]

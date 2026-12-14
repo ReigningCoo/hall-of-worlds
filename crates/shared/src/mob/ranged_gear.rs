@@ -26,13 +26,18 @@ pub(super) fn ranged_gear_of(kind: CreatureKind) -> Option<(u64, &'static [(Item
     }
 }
 
-/// A mob's ranged weapon, if it rolls one: put before the rest of its gear,
+/// A mob's ranged weapon, if it rolls one (`band`: its placed band's key,
+/// whose own weapons come first): put before the rest of its gear,
 /// so it is held before any blade.
 pub(super) fn roll_ranged_gear(
     roll: &impl Fn(i64) -> u64,
     kind: CreatureKind,
+    band: Option<&str>,
 ) -> Option<(ItemKind, Option<Quality>)> {
-    let (chance, kinds) = ranged_gear_of(kind)?;
+    let (chance, kinds) = match band.and_then(super::outlaw_gear::band_ranged_of) {
+        Some(own) => own,
+        None => ranged_gear_of(kind)?,
+    };
     let mut rng = Seed::new(roll(RANGED_ROLLS)).rng();
     if rng.range_u64(0, 100) >= chance {
         return None;

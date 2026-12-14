@@ -13,6 +13,8 @@ mod breed;
 mod caste;
 mod def;
 mod desire;
+mod member;
+mod placed;
 mod relation;
 mod table;
 mod temper;
@@ -27,5 +29,7 @@ pub use temper::Temper;
 
 #[cfg(test)]
 mod hive_tests;
+#[cfg(test)]
+mod placed_tests;
 #[cfg(test)]
 mod tests;

@@ -2,7 +2,6 @@
 //! steps moving on as they arrive at places and kill, and the markers of the
 //! town they are in.
 
-use shared::creature::CreatureKind;
 use shared::hall::GateCode;
 use shared::poi::ChunkPos;
 use shared::quest::QuestId;
@@ -130,16 +129,10 @@ fn arrive(client: &mut Client, world: &mut ServerWorld, place: Option<QuestPlace
     }
 }
 
-/// The player shared in killing a creature of `kind` on a level of `site`:
-/// steps counting it move on, and towns round about think better of them if
-/// it was hostile.
-pub(crate) fn killed(
-    client: &mut Client,
-    world: &mut ServerWorld,
-    kind: CreatureKind,
-    site: SiteId,
-    boss: bool,
-) {
+/// The player shared in `kill`: steps counting its kind on its level's site
+/// move on, and towns round about think better of them if it was hostile.
+pub(crate) fn killed(client: &mut Client, world: &mut ServerWorld, kill: &crate::entities::Kill) {
+    let (kind, site, boss) = (kill.kind, kill.place.0, kill.boss);
     let dungeon = match site {
         SiteId::Quest { quest, .. } => Some(quest),
         _ => None,
@@ -149,7 +142,7 @@ pub(crate) fn killed(
         _ => None,
     };
     let at = client.world_position();
-    if standing::killed_near(&mut client.character.quests, world, kind, at) {
+    if standing::killed_near(&mut client.character.quests, world, kill.hostile, at) {
         client.unsaved = true;
     }
     let now = unix_now();

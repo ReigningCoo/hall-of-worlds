@@ -229,6 +229,14 @@ fn peoples_have_an_alignment_and_animals_none() {
 
 #[test]
 fn each_race_on_a_site_is_one_band_on_every_level() {
+    // A placed band (bandits, hedge mages) is a band of its own beside its race's.
+    let key = |mob: &Spawn| {
+        crate::behaviour::Member {
+            kind: mob.kind,
+            band: mob.band,
+        }
+        .placed_key()
+    };
     let level = room();
     let seed = Seed::new(3);
     let mut mobs = spawns(seed, Lair::plain(PoiKind::Crypt, 0), &level, &[]);
@@ -236,7 +244,8 @@ fn each_race_on_a_site_is_one_band_on_every_level() {
     for one in &mobs {
         assert_eq!(one.hive, None);
         for other in &mobs {
-            assert_eq!(one.band == other.band, one.kind == other.kind);
+            let alike = one.kind == other.kind && key(one) == key(other);
+            assert_eq!(one.band == other.band, alike);
         }
     }
 }

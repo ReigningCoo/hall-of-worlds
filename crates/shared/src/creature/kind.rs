@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::Temper;
+use crate::behaviour::{Band, Member};
 use crate::sheet::{Feeling, Reaction};
 
 /// A kind of creature. Saved by name, so new ones can go anywhere in the list.
@@ -76,12 +77,33 @@ impl CreatureKind {
         }
     }
 
-    /// What this kind does about something it feels this way about, by its temper:
-    /// a timid kind keeps away from everyone, friends least (how far is the
-    /// server's); a friendly
-    /// one comes over to anyone it doesn't dislike.
+    /// How a member of `band` of this kind feels about another kind, to begin
+    /// with (Bestiary plan PR 3): as `feeling_about`, but by its band's own
+    /// temper where its variant sets one. A band hostile by its own temper
+    /// (bandits) dislikes even its own race outside the band.
+    pub fn band_feeling_about(self, band: Band, other: Self) -> Feeling {
+        let own = Member { kind: self, band }.variant().and_then(|v| v.temper);
+        match own {
+            None => self.feeling_about(other),
+            Some(Temper::Hostile) => Feeling::Unfriendly,
+            Some(_) if self == other => Feeling::Friendly,
+            Some(_) => Feeling::Neutral,
+        }
+    }
+
+    /// What this kind does about something it feels this way about, by its
+    /// temper (`Temper::reaction`).
     pub fn reaction(self, feeling: Feeling) -> Reaction {
-        match (self.temper(), feeling) {
+        self.temper().reaction(feeling)
+    }
+}
+
+impl Temper {
+    /// What a creature of this temper does about something it feels this way
+    /// about: a timid one keeps away from everyone, friends least (how far is
+    /// the server's); a friendly one comes over to anyone it doesn't dislike.
+    pub fn reaction(self, feeling: Feeling) -> Reaction {
+        match (self, feeling) {
             (_, Feeling::None) => Reaction::Ignore,
             // Even friends are kept a little way off (`server::entities::timid`).
             (Temper::Timid, _) => Reaction::Flee,

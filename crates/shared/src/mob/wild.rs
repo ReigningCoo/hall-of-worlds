@@ -8,9 +8,9 @@ use super::roster::Roster;
 use super::wild_looks::wild_looks;
 use super::wild_prey::{PREY_MEMBERS, prey_near};
 use super::wild_shares::{Around, Form, Resident, shares};
-use super::{Spawn, looks, roll_coins, roll_gear};
+use super::{Spawn, looks, roll_member_coins, roll_member_gear};
 use crate::alignment::Alignment;
-use crate::behaviour::Band;
+use crate::behaviour::{Band, Member};
 use crate::climate::Biome;
 use crate::dungeon::{Cell, Level};
 use crate::gender::Gender;
@@ -142,8 +142,13 @@ impl Block<'_> {
             0
         };
         let herd = Herd { seed, block };
-        // The whole pack or herd is one band.
-        let band = Band(roll(BAND_ROLL + first));
+        // The whole pack or herd is one band; a placed one's (bandits) made
+        // for its variant.
+        let band = match resident.band {
+            Some(key) => Band::placed(Seed::new(roll(BAND_ROLL + first)), key),
+            None => Band(roll(BAND_ROLL + first)),
+        };
+        let banded = Member { kind, band };
         let mut mobs: Vec<Spawn> = Vec::new();
         for index in 0..(grown + young) as i64 {
             let member = first + index;
@@ -185,14 +190,14 @@ impl Block<'_> {
                 position,
                 appearance,
                 gender,
-                alignment: Alignment::rolled(kind, own(62)),
+                alignment: Alignment::rolled_for(banded, own(62)),
                 attributes: Attributes::for_kind(
                     kind,
                     gender,
                     &Build::rolled(&mut Seed::new(own(60)).rng()),
                 ),
-                gear: roll_gear(&own, kind),
-                coins: roll_coins(&own, kind),
+                gear: roll_member_gear(&own, banded),
+                coins: roll_member_coins(&own, banded),
                 penned: false,
                 band,
                 hive: None,

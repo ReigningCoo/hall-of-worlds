@@ -86,7 +86,7 @@ pub(in super::super) fn wants(mob: &Mob, spot: &Spot, feeling: Feeling) -> Wants
             Feeling::Unfriendly => Wants::Attack,
         };
     }
-    match mob.kind.reaction(feeling) {
+    match mob.temper().reaction(feeling) {
         Reaction::Ignore => Wants::Nothing,
         Reaction::Flee if too_near(mob, spot) => Wants::KeepAway,
         Reaction::Flee => Wants::Nothing,

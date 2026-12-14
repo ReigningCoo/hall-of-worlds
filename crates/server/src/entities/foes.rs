@@ -99,7 +99,7 @@ impl Mob {
     /// How it started out feeling about whoever harmed it, before that.
     pub(super) fn start_towards(&self, by: &Harmer, behaviours: &Behaviours) -> Feeling {
         match by.member {
-            None => self.kind.feeling_about(by.kind),
+            None => self.kind.band_feeling_about(self.band, by.kind),
             Some(them) => start_feeling(behaviours.relation(self.member(), them)),
         }
     }

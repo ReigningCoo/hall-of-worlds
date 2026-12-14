@@ -67,7 +67,7 @@ pub(in crate::entities) fn enemy_of(doing: &Doing) -> Option<Id> {
 /// and scored: the best for Health, and for Mana.
 fn wants(mob: &Mob, cast: &CastTurn, pressed: bool, tick: u64) -> Vec<(usize, Scored)> {
     let mana = mob.vitals.at(Vital::Mana, mob.limits(), tick);
-    let (reserve, heals) = MobMagic::of(mob.kind, mob.id, cast.grimoire)
+    let (reserve, heals) = MobMagic::of_member(mob.member(), mob.id, cast.grimoire)
         .map_or((Points::ZERO, false), |magic| heal_reserve(&magic));
     let by_spell = heals && mana >= reserve;
     let health = (!by_spell).then(|| (Stat::Health, for_health(hurt(mob, tick), pressed)));

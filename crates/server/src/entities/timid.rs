@@ -17,7 +17,7 @@ const STRANGER_APART: i64 = 5;
 pub(super) const ENEMY_APART: i64 = 10;
 
 pub(super) fn is_timid(mob: &Mob) -> bool {
-    mob.kind.temper() == Temper::Timid
+    mob.temper() == Temper::Timid
 }
 
 /// How many cells apart a timid mob keeps from someone it feels this way about.

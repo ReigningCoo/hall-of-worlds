@@ -11,7 +11,7 @@ Mobs' magic as data and rolls (mob combat abilities plan PR 3 of 12, owner's dec
 - `grimoire/table.rs`: `Grimoire`: `built_in`, `built_in_ref`, `read(ron_text)` (each checked, a key twice refused), `merge` (replacing by key, adding new keys), `get`, `iter`, `with_role`, `len`.
 - `grimoire/style.rs`: `MagicStyle` (Generalist, Healer, Striker, Warder, Hexer), `ROLLED` weights, `weight(role)` 0 to 10, `likes(roles)` (the best of a spell's roles), `of_kind(kind)` (bestiary plan PR 2: every drider caster a Hexer, every centaur one a Warder; other kinds roll theirs).
 - `grimoire/chance.rs`: `CASTER_KINDS` (kobold, goblin, orc, giant, lizardfolk; owner, 2026-12-12; drider and centaur, bestiary plan PR 2), `caster_permille(kind)`: 5‰ a point the Mind row (median plus kind bonus) averages over 70, at most 400‰; 0 for other kinds.
-- `grimoire/mob_magic.rs`: `MobMagic { style, magic_percent, spells, skills }`, `MobMagic::of(kind, id, grimoire)`, `spell(key)`; `LEAST_MAGIC_PERCENT` 5, `MOST_MAGIC_PERCENT` 30.
+- `grimoire/mob_magic.rs`: `MobMagic { style, magic_percent, spells, skills }`, `MobMagic::of(kind, id, grimoire)`, `MobMagic::of_member(member, id, grimoire)` (Bestiary plan PR 3: every member of a band whose variant has `magic` casts, in that style: hedge mages Generalist; else as `of`; the server always asks this way), `spell(key)`; `LEAST_MAGIC_PERCENT` 5, `MOST_MAGIC_PERCENT` 30.
 
 ## Public API
 

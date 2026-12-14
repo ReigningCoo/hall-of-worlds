@@ -29,6 +29,9 @@ pub(super) struct Native {
     pub percent: u64,
     /// How many grown ones go together, fewest and most.
     pub pack: (u64, u64),
+    /// A placed band variant of its race (`"bandits"`), each pack its own band.
+    #[serde(default)]
+    pub band: Option<String>,
 }
 
 fn whole() -> u64 {
