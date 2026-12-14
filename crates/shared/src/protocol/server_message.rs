@@ -148,12 +148,11 @@ pub enum ServerMessage {
     Fields(Vec<crate::site::FieldLook>),
     /// A walled fort's walls, after `Fields` (always in the wilderness).
     Walls(Vec<crate::site::WallLook>),
-    /// The player is now in the Hall of Worlds (`shared::hall`), at `at`. The
-    /// client works out its cells itself. Positions in the Hall (this, and
-    /// `Position`, `Teleported`, entities, `DevTeleport`) are counted from
-    /// cell `origin`, where the Hall's `x` is billions, more than drawing can
-    /// place: the Hall's own cell `x` is `at`'s cell's `x + origin`. `origin`
-    /// is a multiple of `GATE_SPACING`, so the cells are the same either way.
+    /// The player is now in the Hall of Worlds (`shared::hall`), at `at`. The client works out its
+    /// cells itself. Positions in the Hall (this, and `Position`, `Teleported`, entities,
+    /// `DevTeleport`) are counted from cell `origin`, where the Hall's `x` is billions, more than
+    /// drawing can place: the Hall's own cell `x` is `at`'s cell's `x + origin`. `origin` is a
+    /// multiple of `GATE_SPACING`, so the cells are the same either way.
     EnterHall { at: crate::spot::Spot, origin: i64 },
     /// The player is on the world map, here: back out of a site, or sent
     /// back to the start by dev tools.
@@ -161,10 +160,9 @@ pub enum ServerMessage {
     /// Developer tools: the player has jumped to here, on the map they are
     /// on, in its measure (`protocol::moves`).
     Teleported { x: i64, y: i64 },
-    /// Where the server has the player on map `map` (see
-    /// `ClientMessage::Step`), in its measure, once it has dealt with step or
-    /// move `step`: the client adds what it did since, and moves the player
-    /// there if it shows them elsewhere. Sent once a tick, when any arrived.
+    /// Where the server has the player on map `map` (see `ClientMessage::Step`), in its measure,
+    /// once it has dealt with step or move `step`: the client adds what it did since, and moves the
+    /// player there if it shows them elsewhere. Sent once a tick, when any arrived.
     Position { map: u32, step: u32, x: i64, y: i64 },
     /// All it carries, as the server has it: after Welcome and any ask to change it.
     Inventory(Inventory),
@@ -297,4 +295,6 @@ pub enum ServerMessage {
     Blood(Vec<crate::blood::BloodSpot>),
     /// Every trap the player knows on their level (`crate::trap::KnownTrap`), when that changes.
     Traps(Vec<crate::trap::KnownTrap>),
+    /// Whether Detect Traps is on now (`Ability::DetectTraps`): as `Searching`.
+    DetectingTraps(bool),
 }

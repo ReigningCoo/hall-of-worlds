@@ -158,7 +158,12 @@ pub(super) fn show_bar(
                 )
             })
             .collect(),
-        marks: Marks::now(&bar.0, &manual, (*toggles.0, *toggles.1), &panels),
+        marks: Marks::now(
+            &bar.0,
+            &manual,
+            (*toggles.0, *toggles.1, *toggles.2),
+            &panels,
+        ),
         counts: bar
             .0
             .slots

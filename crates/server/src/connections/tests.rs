@@ -169,6 +169,16 @@ impl TestClient {
         self.world = worlds.into_home();
     }
 
+    /// Lets `ticks` action ticks go by with their ability landing and what
+    /// they asked for done.
+    pub fn land_for(&mut self, ticks: u64) {
+        for _ in 0..ticks {
+            self.world.action_clock.advance(1);
+            super::combat::land_ability(&mut self.client, &mut self.world);
+            act(&mut self.client, &mut self.world);
+        }
+    }
+
     fn let_time_pass(&mut self) {
         act(&mut self.client, &mut self.world);
         while self.time_passes && !self.client.waiting.is_empty() {

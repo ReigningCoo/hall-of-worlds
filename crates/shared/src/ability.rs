@@ -21,7 +21,7 @@ pub use bar::{ActionBar, BAR_SLOTS, BarChange, BarRefusal};
 pub use bar_slot::{BarSlot, BarThing, usable_from_bar};
 pub use knowing::{known, known_by_kind};
 pub use learned::Learned;
-pub use skill::ALCHEMY;
+pub use skill::{ALCHEMY, TRAPS};
 
 /// Something a creature can do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -124,6 +124,15 @@ pub enum Ability {
     /// takes twice as long, and hidden pois further off and secret doors
     /// within touching distance are found. Every creature knows it.
     Search,
+    /// Looking for traps alone while on (`trap`'s `Look`, traps plan PR 6): twice Search's
+    /// chance, naming the kind and finding the safety; at Search's pace. From Traps.
+    DetectTraps,
+    /// A known trap beside the player made safe (`trap::disarm`), its parts left on the ground;
+    /// failing badly sets it off. From Traps.
+    DisarmTrap,
+    /// A trap or trigger carried set beside the player, perhaps after one of theirs (`trap`'s
+    /// `own.rs`): catching only mobs and animals, at most 10, gone after 2 real days. From Traps.
+    SetTrap,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -139,7 +148,7 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 30] = [
+    pub const ALL: [Ability; 33] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
@@ -148,6 +157,9 @@ impl Ability {
         Self::Magic,
         Self::Sneak,
         Self::Search,
+        Self::DetectTraps,
+        Self::DisarmTrap,
+        Self::SetTrap,
         Self::Flutter,
         Self::Kick,
         Self::NightVision,
@@ -205,6 +217,9 @@ impl Ability {
             Self::Pottery => "Pottery",
             Self::Repair => "Repair",
             Self::Search => "Search",
+            Self::DetectTraps => "Detect Traps",
+            Self::DisarmTrap => "Disarm Trap",
+            Self::SetTrap => "Set Trap",
         }
     }
 
@@ -223,7 +238,7 @@ impl Ability {
     pub const fn use_kind(self) -> Use {
         match self {
             Self::NightVision => Use::Passive,
-            Self::Sneak | Self::Search => Use::Toggle,
+            Self::Sneak | Self::Search | Self::DetectTraps => Use::Toggle,
             Self::Attack
             | Self::Flutter
             | Self::Kick
@@ -250,7 +265,9 @@ impl Ability {
             | Self::RangedAttack
             | Self::Defend
             | Self::Bash
-            | Self::DrawWeapon => Use::Active,
+            | Self::DrawWeapon
+            | Self::DisarmTrap
+            | Self::SetTrap => Use::Active,
         }
     }
 

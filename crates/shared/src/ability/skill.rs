@@ -7,11 +7,17 @@ use crate::skill::{SkillId, Skills};
 /// from it.
 pub const ALCHEMY: &str = "crafting/alchemy";
 
-/// Skills whose abilities everyone knows for now, skill or not: Alchemy, until
+/// Traps' branch in the skill tree: Detect Traps, Disarm Trap and Set Trap
+/// come from it.
+pub const TRAPS: &str = "stealth/traps";
+
+/// Skills whose abilities everyone knows for now, skill or not: Traps (traps
+/// plan PR 6, until something teaches it), Alchemy, until
 /// it can be learned (TODO `todo-learn-alchemy`), and Fermenting and Cooking,
 /// until something teaches them, and Woodwork, Smithing, Leatherwork, Tailoring, Jewellery,
 /// Glassblowing and Pottery likewise.
 const GIVEN_FOR_NOW: &[&str] = &[
+    TRAPS,
     ALCHEMY,
     crate::ferment::FERMENTING,
     crate::cooking::COOKING,
@@ -38,6 +44,7 @@ impl Ability {
             Self::Jewellery => Some(crate::jewellery::JEWELLERY),
             Self::Glassblowing => Some(crate::glassblowing::GLASSBLOWING),
             Self::Pottery => Some(crate::pottery::POTTERY),
+            Self::DetectTraps | Self::DisarmTrap | Self::SetTrap => Some(TRAPS),
             _ => None,
         }
     }

@@ -4,7 +4,7 @@ use shared::ability::{Ability, ActionBar, BarSlot, BarThing};
 
 use super::Marks;
 use crate::abilities::manual::Manual;
-use crate::common::{OpenPanels, Searching, Sneaking};
+use crate::common::{DetectingTraps, OpenPanels, Searching, Sneaking};
 use crate::dom::AbilityMarks;
 
 #[test]
@@ -24,7 +24,12 @@ fn the_bar_and_the_page_share_how_each_ability_is_used() {
         })
         .unwrap();
     let panels = world.resource::<OpenPanels>();
-    let marks = Marks::now(&bar, &manual, (Sneaking(true), Searching(false)), panels);
+    let marks = Marks::now(
+        &bar,
+        &manual,
+        (Sneaking(true), Searching(false), DetectingTraps(false)),
+        panels,
+    );
     assert_eq!(
         marks.of(Ability::Attack),
         AbilityMarks {
@@ -42,7 +47,7 @@ fn the_bar_and_the_page_share_how_each_ability_is_used() {
     let marks = Marks::now(
         &bar,
         &manual,
-        (Sneaking(false), Searching(false)),
+        (Sneaking(false), Searching(false), DetectingTraps(false)),
         &OpenPanels::default(),
     );
     assert!(!marks.of(Ability::Sneak).on);
@@ -52,7 +57,7 @@ fn the_bar_and_the_page_share_how_each_ability_is_used() {
     let marks = Marks::now(
         &bar,
         &manual,
-        (Sneaking(false), Searching(true)),
+        (Sneaking(false), Searching(true), DetectingTraps(false)),
         &OpenPanels::default(),
     );
     assert!(marks.of(Ability::Search).on);

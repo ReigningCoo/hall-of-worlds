@@ -1,7 +1,9 @@
 //! The crafts' abilities started and landed (`start_ability`,
 //! `land_ability`): Alchemy, Cook, Woodwork, Smith, Leatherwork, Tailor
 //! Jewellery, Glassblowing and Pottery, each run from the order its client
-//! kept; and Repair (`bench/repair.rs`), aimed at the item to mend.
+//! kept; and Repair (`bench/repair.rs`), aimed at the item to mend. Also
+//! Disarm Trap's and Set Trap's landing (`sites::traps`, asked for as
+//! `TrapAsk`s).
 
 use shared::ability::Ability;
 
@@ -48,6 +50,8 @@ pub(super) fn land_craft(act: &Act, client: &mut Client, world: &mut ServerWorld
         Act::Glassblow => glass_pottery::land_glass(client, world),
         Act::Pottery => glass_pottery::land_pottery(client, world),
         Act::Repair(item) => bench::land_repair(client, world, *item),
+        Act::DisarmTrap(place, id) => crate::sites::traps::land_disarm(client, world, *place, *id),
+        Act::SetTrap(order) => crate::sites::traps::land_set(client, world, *order),
         _ => return None,
     })
 }

@@ -269,6 +269,9 @@ pub struct CharacterWorldSave {
     /// The traps they know on each site level, found or identified (traps).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub traps: BTreeMap<SiteId, BTreeMap<u32, KnownTraps>>,
+    /// The traps they have set on this planet (traps plan PR 6).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub own_traps: Vec<super::OwnTrap>,
     /// The generator version of each site as they last knew it: when a site's
     /// has changed, so has its map, and what they remember of it means nothing.
     pub site_versions: BTreeMap<SiteId, u32>,

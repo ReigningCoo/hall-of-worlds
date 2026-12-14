@@ -1,9 +1,11 @@
 //! Looking about, once a second (hidden pois plan PR 3): on a level, each
 //! secret door and hidden trap (traps plan PR 5, `sites::traps`'s
 //! `looked.rs`: "trap here") within touching distance not yet known may be
-//! found, likelier while searching (`Ability::Search`); on the world map,
-//! searching finds hidden pois further off, standing still too. A second spent searching
-//! practises Observation a little.
+//! found, likelier while searching (`Ability::Search`); with Detect Traps on
+//! (traps plan PR 6), traps alone at twice searching's chance, named with
+//! their safeties; on the world map, searching finds hidden pois further
+//! off, standing still too. A second spent searching or detecting practises
+//! Observation a little.
 
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::facing::observation_skill;
@@ -23,16 +25,17 @@ impl Client {
         }
         self.learning.sneak.searched_to = second;
         let searching = self.searching();
-        if searching {
+        let detecting = self.detecting_traps();
+        if searching || detecting {
             self.practise_searching(now);
         }
         match (&self.visit, self.character.hall) {
             (Some(_), _) => {
                 self.look_for_doors(second, searching);
-                let look = if searching {
-                    Look::Searching
-                } else {
-                    Look::Passing
+                let look = match (detecting, searching) {
+                    (true, _) => Look::Detecting,
+                    (false, true) => Look::Searching,
+                    (false, false) => Look::Passing,
                 };
                 let senses = (self.bonused.attributes.perception, self.observation());
                 self.look_for_traps(world, (second, self.map), look, senses);

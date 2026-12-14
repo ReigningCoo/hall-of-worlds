@@ -98,6 +98,12 @@ pub enum Landed {
     /// A repair or cleaning landed (Repair, durability plan PR 5: `target`
     /// is the item): its condition now, in hundredths of a percent.
     Repaired { now: u16 },
+    /// Disarming a trap ended (Disarm Trap, traps plan PR 6: `target` is
+    /// `None`): disarmed, nothing, or set off.
+    Disarmed(crate::trap::Disarmed),
+    /// Setting a trap ended (Set Trap, traps plan PR 6: `target` is
+    /// `None`): set at this quality, or why not.
+    TrapSet(Result<Quality, crate::trap::SetRefused>),
 }
 
 /// What one run of an Alchemy process made (`Landed::Alchemy`). The

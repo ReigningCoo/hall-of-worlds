@@ -1,5 +1,5 @@
 //! Whether the player is sneaking or searching (`shared::ability::Ability::Sneak`
-//! and `Search`, toggles that turn each other off).
+//! and `Search`, and Detect Traps: toggles that turn each other off).
 
 use bevy::prelude::*;
 
@@ -14,6 +14,12 @@ pub struct Sneaking(pub bool);
 /// sneaking does, twice as long on the world map).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Searching(pub bool);
+
+/// Whether the player looks for traps with Detect Traps turned on, as the
+/// server last said (traps plan PR 6): `abilities` keeps it, `player` paces
+/// steps on levels by it as sneaking does.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct DetectingTraps(pub bool);
 
 /// Whether a mob is Alert to or Aware of the player, as the server says
 /// (`ServerMessage::MobAlert`, mob behaviour plan PR 7): `sneak_eye` keeps it,

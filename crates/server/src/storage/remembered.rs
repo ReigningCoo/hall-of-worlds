@@ -23,4 +23,18 @@ pub type KnownTraps = BTreeMap<Id, RememberedTrap>;
 pub struct RememberedTrap {
     pub at: TrapAt,
     pub piece: Option<TrapPiece>,
+    /// Whether its safety has been found (Detect Traps, traps plan PR 6).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub safety: bool,
+}
+
+/// A trap a character has set (traps plan PR 6): the site level it is kept
+/// on, its id and when it goes (real seconds), counted against
+/// `shared::trap::MOST_OWN_TRAPS`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OwnTrap {
+    pub site: super::SiteId,
+    pub index: u32,
+    pub id: Id,
+    pub expires: u64,
 }

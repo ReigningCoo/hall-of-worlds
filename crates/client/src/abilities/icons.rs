@@ -45,5 +45,9 @@ pub(super) fn icon_path(ability: Ability) -> &'static str {
         // As crafting's, a hammer and nails.
         Ability::Repair => "icons/lorc/hammer-nails.png",
         Ability::Search => "icons/lorc/magnifying-glass.png",
+        // A mask of a sprung trap, a wolf trap set, a mantrap.
+        Ability::DetectTraps => "icons/lorc/trap-mask.png",
+        Ability::DisarmTrap => "icons/lorc/mantrap.png",
+        Ability::SetTrap => "icons/lorc/wolf-trap.png",
     }
 }

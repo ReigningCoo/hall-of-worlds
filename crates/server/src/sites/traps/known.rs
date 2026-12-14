@@ -2,7 +2,8 @@
 //! per site level by trap id (`CharacterWorldSave::traps`), found (of
 //! unknown kind) or identified. A trap not hidden (caltrops, a sprung pit)
 //! and a trap of their own are known to them anyway. Whatever they learn is
-//! also given to their group mates (`connections::group::Found`).
+//! also given to their group mates (`connections::group::Found`). Detect
+//! Traps (PR 6) also finds a trap's safety.
 
 use shared::id::Id;
 use shared::trap::{SetTrap, Setter};
@@ -27,6 +28,15 @@ impl Client {
             || self.remembered_trap(place, trap.id).is_some()
     }
 
+    /// Whether they know all Detect Traps would find of `trap` on `place`:
+    /// its kind and its safety, if it has one (their own, all of it).
+    pub(crate) fn knows_all_of(&self, place: TrapPlace, trap: &SetTrap) -> bool {
+        trap.setter == Setter::Character(self.entity_id())
+            || self.remembered_trap(place, trap.id).is_some_and(|known| {
+                known.piece.is_some() && (known.safety || trap.safety.is_none())
+            })
+    }
+
     /// They learn of `trap` on `place`, identified (its kind known) or only
     /// found; their group mates learn it too. Whether it was news to them.
     pub(crate) fn learn_trap(
@@ -35,9 +45,20 @@ impl Client {
         trap: &SetTrap,
         identified: bool,
     ) -> bool {
+        self.learn_of(place, trap, (identified, false))
+    }
+
+    /// They learn all of `trap` on `place` (Detect Traps): its kind, and its
+    /// safety if it has one. Whether it was news to them.
+    pub(crate) fn detect_trap(&mut self, place: TrapPlace, trap: &SetTrap) -> bool {
+        self.learn_of(place, trap, (true, trap.safety.is_some()))
+    }
+
+    fn learn_of(&mut self, place: TrapPlace, trap: &SetTrap, (kind, safety): (bool, bool)) -> bool {
         let known = RememberedTrap {
             at: trap.at,
-            piece: identified.then_some(trap.piece),
+            piece: kind.then_some(trap.piece),
+            safety,
         };
         let news = self.remember_trap(place, trap.id, known);
         if news {
@@ -62,7 +83,12 @@ impl Client {
         let level = site.entry(place.index).or_default();
         let before = level.get(&id).copied();
         let piece = before.and_then(|before| before.piece).or(known.piece);
-        let after = RememberedTrap { piece, ..known };
+        let safety = before.is_some_and(|before| before.safety) || known.safety;
+        let after = RememberedTrap {
+            piece,
+            safety,
+            ..known
+        };
         if before == Some(after) {
             return false;
         }

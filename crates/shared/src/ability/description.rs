@@ -62,6 +62,13 @@ impl Ability {
             Self::Ferment => {
                 "Sets a cask of juice, or of water with fruit or grain, fermenting with yeast."
             }
+            Self::DetectTraps => {
+                "Looks carefully for traps while on, telling what each is and finding its safety."
+            }
+            Self::DisarmTrap => {
+                "Makes a trap beside you safe, leaving its parts; failing badly sets it off."
+            }
+            Self::SetTrap => "Sets a trap or trigger you carry beside you, to catch creatures.",
         }
     }
 }

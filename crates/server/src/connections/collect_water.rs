@@ -77,6 +77,8 @@ impl Client {
                 | Act::CutKindling(_)
                 | Act::MakeCampfire(_)
                 | Act::Repair(_)
+                | Act::DisarmTrap(..)
+                | Act::SetTrap(_)
         ) || pending.lands_at <= now
         {
             return true;

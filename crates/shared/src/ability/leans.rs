@@ -41,7 +41,9 @@ impl Ability {
             // Cook as its skill, Cooking.
             Self::NightVision | Self::CollectWater | Self::Ferment | Self::Cook => &[Perception],
             // Looking about, as Observation.
-            Self::Search => &[Perception],
+            Self::Search | Self::DetectTraps => &[Perception],
+            // As their branch, Traps.
+            Self::DisarmTrap | Self::SetTrap => &[Agility, Intellect],
             // Quick hands.
             Self::Sneak | Self::DrawWeapon => &[Agility],
             // As the ranged skills.

@@ -1,6 +1,6 @@
 # shared: trap
 
-Traps' data (traps plan PR 1, `docs/context/traps.md`): every device with its built-in trigger, the separate trigger items, both as items, links making traps into sequences, safeties, and a set trap's state. Its rules (PR 2): setting off, sequences firing, safeties worked, each device's effects, and the sums for setting, detecting and disarming. Where the generators place them (PR 3): by poi and denizens, on the ground, walls, doors and chests, sequences and safeties, from the seed. What going off leaves of a trap and what a player asks of a safety (PR 4). What a player knows of one, as told (PR 5). Not the server's keeping of them (its `sites/traps/` stores and plays them).
+Traps' data (traps plan PR 1, `docs/context/traps.md`): every device with its built-in trigger, the separate trigger items, both as items, links making traps into sequences, safeties, and a set trap's state. Its rules (PR 2): setting off, sequences firing, safeties worked, each device's effects, and the sums for setting, detecting and disarming. Where the generators place them (PR 3): by poi and denizens, on the ground, walls, doors and chests, sequences and safeties, from the seed. What going off leaves of a trap and what a player asks of a safety (PR 4). What a player knows of one, as told (PR 5). Players' own traps: limits, expiry, links and what setting refuses (PR 6). Not the server's keeping of them (its `sites/traps/` stores and plays them).
 
 ## Files
 
@@ -31,8 +31,9 @@ Traps' data (traps plan PR 1, `docs/context/traps.md`): every device with its bu
   - `placing/openings.rs`: shut doors (not gates, not secret, `DOOR_PERCENT` 6, kobolds 15) and chests (not wardrobes, `CHEST_PERCENT` 15, kobolds 35) trapped with a needle, alarm, gas or arrow trap.
   - `placing/sequences.rs`: a quarter of ground and wall traps linked to one or two near ones nothing links to yet (`Links::may_add`), and `TRIGGER_PERCENT` 15 of ground traps begun by a tripwire or pressure plate within 3 cells.
   - `placing/safeties.rs`: `SAFETY_PERCENT` 35 of the complicated devices (not snares, caltrops, spikes, alarms) get a lever, hole or heat catch on a wall near, a lock whose key a reachable mob carries, or the sky (a band of 4 to 8 hours); the sky where no wall is near.
-- In play (PR 4): `trap/went_off.rs` (`SetTrap::went_off(now_ms)`: spent, armed again after `REARM_MS` 3 s, or an arrow used; seen if `seen_once_sprung`; a trigger left as it was), `trap/ask.rs` (`TrapAsk::Work { at, by }`, `ByHand` (Pull, Turn, Push): `ClientMessage::Trap`, a safety worked by a player beside it).
-- Knowledge (PR 5): `trap/known.rs` (`KnownTrap { id, at, piece, seen }`: found (`piece` `None`) or identified, at the player's level's cell, `seen` when not hidden; `is_identified`), in `ServerMessage::Traps`; kept per character by the server (`sites/traps/known.rs`).
+- In play (PR 4): `trap/went_off.rs` (`SetTrap::went_off(now_ms)`: spent, armed again after `REARM_MS` 3 s, or an arrow used; seen if `seen_once_sprung`; a trigger left as it was), `trap/ask.rs` (`TrapAsk::Work { at, by }`, `ByHand` (Pull, Turn, Push): `ClientMessage::Trap`, a safety worked by a player beside it; PR 6: `Disarm { trap }`, `Set { item, at, after }` in the player's level's cells).
+- Knowledge (PR 5): `trap/known.rs` (`KnownTrap { id, at, piece, seen, safety }`: found (`piece` `None`) or identified, at the player's level's cell, `seen` when not hidden; `is_identified`; PR 6: `KnownSafety { kind, at }` once Detect Traps found it, or one's own), in `ServerMessage::Traps`; kept per character by the server (`sites/traps/known.rs`).
+- Own traps (PR 6): `trap/own.rs` (`MOST_OWN_TRAPS` 10, `OWN_TRAP_SECONDS` 2 real days, `SET_PRACTICE` and `DISARM_PRACTICE` 48, `SetRefused` (NotCarried, WrongPlace, TooFar, Taken, NotHere, TooMany, NotYours, Link) as `Landed::TrapSet`'s, `SetTrap::own` (a character's, expiring), `is_expired`, `link_after` (a new trap after one, by `Links::may_add`)); `SetTrap::expires` (real seconds, site traps `None`); `Disarmed` is also `Landed::Disarmed`'s.
 - `trap/set.rs`: `SetTrap` (id, piece, `TrapAt`, quality, poison `coating::Coating`, hidden, spent, arrows, `Setter`, links, safety, safe) with `new`, `catches_players` (only the site's), `is_ready`; `TrapAt` (a cell, a wall trap's cell and wall, a door or chest) with `cell`, `mount`; `Setter` (Site, Character).
 
 ## Public API
@@ -58,3 +59,4 @@ Everything re-exported from `trap.rs` above. Through `item_form`: `ItemForm::Tra
 - A sky safety is never kept as `Safe`: `Sky::holds` works it out from `celestial`.
 - Trap items don't wear yet (`durability::Wears`): planned with the rules.
 - Trap items have no picture of their own yet (the client's PR 7).
+- Own traps' limits, times and practice are Claude's first guesses (`traps.md` PR 6).

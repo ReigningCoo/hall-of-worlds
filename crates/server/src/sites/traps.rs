@@ -3,7 +3,8 @@
 //! the kind of poi and who lives there, each safety's key given to one of its
 //! mobs as door keys are (`doors/locks.rs`). Kept in its save from then on,
 //! whoever comes first and from wherever, and never sent to a client until
-//! known (PR 5: `known.rs`, `known_tell.rs`, `looked.rs`). None at The Way Inn, in towns or in a Dev Area.
+//! known (PR 5: `known.rs`, `known_tell.rs`, `looked.rs`). Players disarm
+//! and set their own (PR 6: `disarm.rs`, `set.rs`, `own.rs`). None at The Way Inn, in towns or in a Dev Area.
 
 use std::collections::BTreeSet;
 
@@ -20,6 +21,7 @@ use crate::ids::new_id;
 use crate::storage::SiteId;
 
 mod catches;
+mod disarm;
 mod go_off;
 mod hit;
 mod holds;
@@ -30,10 +32,13 @@ mod known_tell;
 mod looked;
 mod now;
 mod opened;
+mod own;
 mod run;
 mod safety;
+mod set;
 mod stepped;
 
+pub(crate) use disarm::land_disarm;
 pub(crate) use go_off::{set_off, spring};
 pub(crate) use hit::{TrapBody, TrapHit, hit_of};
 pub(crate) use holds::struggle;
@@ -42,8 +47,10 @@ pub(crate) use kept::{TrapPlace, trap_mut, traps_on};
 pub(crate) use known_tell::{TrapsTold, keep_known_traps};
 pub(crate) use now::{TrapNow, is_ready};
 pub(crate) use opened::opened;
+pub(crate) use own::{expire_traps, remove_trap};
 pub(crate) use run::run_traps;
 pub(crate) use safety::{answer_trap, heat};
+pub(crate) use set::{SetOrder, land_set};
 use stepped::mob_stepped;
 pub(crate) use stepped::stepped;
 
@@ -109,6 +116,8 @@ pub(in crate::sites) fn ensure_traps(
 
 #[cfg(test)]
 mod known_tests;
+#[cfg(test)]
+mod own_tests;
 #[cfg(test)]
 mod play_tests;
 #[cfg(test)]

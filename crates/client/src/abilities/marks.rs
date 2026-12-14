@@ -11,11 +11,16 @@ use super::ferment::Fermenting;
 use super::manual::Manual;
 use super::press_juice::JuiceChooser;
 use super::press_oil::PressChooser;
-use crate::common::{OpenPanels, Searching, Sneaking};
+use crate::common::{DetectingTraps, OpenPanels, Searching, Sneaking};
 use crate::dom::AbilityMarks;
 
-/// The toggles' states as systems ask for them: Sneak's and Search's.
-pub(super) type Toggles<'w> = (Res<'w, Sneaking>, Res<'w, Searching>);
+/// The toggles' states as systems ask for them: Sneak's, Search's and
+/// Detect Traps'.
+pub(super) type Toggles<'w> = (
+    Res<'w, Sneaking>,
+    Res<'w, Searching>,
+    Res<'w, DetectingTraps>,
+);
 
 /// The abilities in each state now, compared to know when to draw again.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -31,7 +36,7 @@ impl Marks {
     pub(super) fn now(
         bar: &ActionBar,
         manual: &Manual,
-        toggles: (Sneaking, Searching),
+        toggles: (Sneaking, Searching, DetectingTraps),
         panels: &OpenPanels,
     ) -> Self {
         let auto = (bar.slots.iter().flatten())
@@ -66,12 +71,13 @@ impl Marks {
 /// whose panel is open.
 fn is_on(
     ability: Ability,
-    (sneaking, searching): (Sneaking, Searching),
+    (sneaking, searching, detecting): (Sneaking, Searching, DetectingTraps),
     panels: &OpenPanels,
 ) -> bool {
     let toggled = match ability {
         Ability::Sneak => sneaking.0,
         Ability::Search => searching.0,
+        Ability::DetectTraps => detecting.0,
         _ => false,
     };
     toggled || panels.is_open(ability)
