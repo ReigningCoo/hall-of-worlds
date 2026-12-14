@@ -55,11 +55,16 @@ pub(in crate::animation) struct Body {
     pub bird: bool,
     /// How far its walking legs reach, on average (`Chain::reach`), in millimetres.
     pub reach: f32,
+    /// Four legs on flat soles: an amble (`Rig::amble`).
+    pub amble: bool,
 }
 
 impl Body {
     pub fn of(rig: &Rig) -> Body {
-        let mut body = Body::default();
+        let mut body = Body {
+            amble: rig.amble,
+            ..Body::default()
+        };
         for (at, joint) in rig.joints.iter().enumerate() {
             match joint.role {
                 JointRole::Trunk if joint.upper => body.upper_trunk = Some(at),

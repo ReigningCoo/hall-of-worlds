@@ -15,7 +15,7 @@ pub(super) fn wild_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
         Boar => BOAR_COAT,
         Fox => FOX_COAT,
         Hare => HARE_COAT,
-        _ => return None,
+        _ => return super::predator_coats::predator_coat(kind),
     })
 }
 
@@ -103,7 +103,7 @@ pub fn young_coat(kind: CreatureKind) -> Option<([u8; 3], Marks)> {
                 ..marks([210, 186, 140], false, Face::Bare)
             },
         )),
-        _ => None,
+        _ => super::predator_coats::predator_young_coat(kind),
     }
 }
 

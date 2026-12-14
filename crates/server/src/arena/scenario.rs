@@ -211,6 +211,7 @@ pub(super) fn all() -> Vec<Scenario> {
         ),
     ];
     scenes.extend(hives::scenes());
+    scenes.extend(predators::scenes());
     scenes
 }
 
@@ -228,6 +229,7 @@ pub(super) fn named(name: &str) -> Option<Scenario> {
 }
 
 pub(super) mod hives;
+mod predators;
 
 #[cfg(test)]
 mod tests;

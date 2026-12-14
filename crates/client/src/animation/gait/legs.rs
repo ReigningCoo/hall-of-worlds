@@ -15,6 +15,8 @@ use crate::animation::stride::Walker;
 /// How much quicker than `Walker::moving` a lifted foot's lift comes in: a
 /// foot lifts at once to step off, so it never drags forwards on the ground.
 const LIFT_EASE: f32 = 4.0;
+/// How far through a stride an ambler's foreleg follows the hind leg on its side.
+const AMBLE_LAG: f32 = 0.12;
 
 /// How much each bone of a hanging leg bends as its foot lifts, from the hip down,
 /// in radians at the top of the swing (positive turns the bone's end backwards).
@@ -32,10 +34,12 @@ fn bends(role: Role) -> &'static [f32] {
 
 /// How far through its own stride a leg is behind the body's: two legs take
 /// turns; four walk one after another (hind, fore, hind, fore) or trot in diagonal
-/// pairs; many legs alternate along each side and across, in a slight wave.
-fn lag(chain: &Chain, trot: f32) -> f32 {
+/// pairs, or amble on flat soles, each foreleg just after the hind leg on its
+/// side; many legs alternate along each side and across, in a slight wave.
+fn lag(chain: &Chain, trot: f32, amble: bool) -> f32 {
     let side = chain.side_index() as f32 * 0.5;
     match chain.role {
+        Role::Foreleg if amble => side + AMBLE_LAG,
         Role::Foreleg => side + 0.25 + 0.25 * trot,
         Role::JointedLeg => {
             ((chain.nth + chain.side_index()) % 2) as f32 * 0.5 + chain.nth as f32 * 0.06
@@ -74,7 +78,11 @@ pub(in crate::animation) fn step_legs(
         let (sine, lift) = match &walker.settle {
             Some(settle) => settle.leg(nth),
             None => {
-                let (sine, lift) = leg_at(walker.phase - lag(leg, walker.trot), duty, swing);
+                let (sine, lift) = leg_at(
+                    walker.phase - lag(leg, walker.trot, body.amble),
+                    duty,
+                    swing,
+                );
                 (sine, lift * (walker.moving * LIFT_EASE).min(1.0))
             }
         };

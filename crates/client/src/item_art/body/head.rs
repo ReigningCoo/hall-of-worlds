@@ -197,6 +197,21 @@ fn ears(triangles: &mut Vec<Triangle>, layout: &Layout, shape: &HeadShape, axes:
                     ),
                 ]
             }
+            Ears::Round => {
+                // Short and rounded, set wide on top of the skull.
+                let base = axes.at(along, top * 0.75, out * half * 0.7);
+                vec![
+                    (base, reach * 0.45),
+                    (
+                        base + Vec3::new(out * reach * 0.2, reach * 0.55, -reach * 0.1),
+                        reach * 0.5,
+                    ),
+                    (
+                        base + Vec3::new(out * reach * 0.3, reach, -reach * 0.15),
+                        reach * 0.2,
+                    ),
+                ]
+            }
             Ears::Swept => {
                 let base = axes.at(along, top * 0.5, out * half * 0.9);
                 vec![

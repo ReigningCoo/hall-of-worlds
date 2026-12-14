@@ -215,6 +215,9 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
     let tail_shape = layout.parts.tail_shape;
     let shape = if layout.parts.sting {
         [(-0.3, 0.25), (-0.7, 0.2), (-0.8, -0.1)]
+    } else if level && tail_shape == Tail::Cat {
+        // Hanging low in a curve, its tip turning up and back.
+        [(0.3, 0.2), (0.62, 0.38), (0.62, 0.68)]
     } else if level && tail_shape == Tail::Bushy {
         // Hanging, a little out from the hocks.
         [(0.25, 0.2), (0.6, 0.28), (0.92, 0.32)]
@@ -237,6 +240,7 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
     let [root, first, second, tip] = match tail_shape {
         Tail::Plain => [thick, thick * 0.7, thick * 0.4, 8.0],
         Tail::Bushy => [thick * 0.9, thick * 1.35, thick * 1.2, thick * 0.45],
+        Tail::Cat => [thick * 0.55, thick * 0.5, thick * 0.45, thick * 0.35],
         Tail::Thin | Tail::Tufted | Tail::Fan | Tail::Sickle => {
             [thick * 0.5, thick * 0.35, thick * 0.28, 6.0]
         }

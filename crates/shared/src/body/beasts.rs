@@ -25,6 +25,8 @@ mod livestock_birds;
 mod livestock_more;
 mod livestock_sexes;
 mod more_sexes;
+mod predators;
+mod predators_sexes;
 mod sexes;
 mod stage;
 mod table;

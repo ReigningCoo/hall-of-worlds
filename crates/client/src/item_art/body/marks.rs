@@ -5,8 +5,8 @@
 //! a brindle's wavy stripes across the trunk, neck and legs; a drake's hood (the head
 //! and the neck's top half), a cock's hackles (the neck but its underside) and an
 //! aurochs bull's eel stripe (the top of the back), crossed over the withers for a
-//! donkey's cross; a fawn's spots over the back and upper flanks, and a wild
-//! piglet's pale lines along the trunk.
+//! donkey's cross; a fawn's spots over the back and upper flanks, a wild
+//! piglet's pale lines along the trunk, and a leopard's rosettes.
 //! Triangles are halved along each side first, so the edges are less jagged.
 
 use bevy::prelude::*;
@@ -70,6 +70,10 @@ const SPOT_LEVEL: f32 = 0.74;
 /// band is the line.
 const LINES: f32 = 3.5;
 const LINE_WIDTH: f32 = 0.32;
+/// A leopard's rosettes: their size as a share of a patch, and the band of the
+/// noise that is their ring (the middle, above it, stays the coat's).
+const ROSETTE_SHARE: f32 = 0.2;
+const ROSETTE_BAND: std::ops::Range<f32> = 0.6..0.7;
 
 impl<'a> Body<'a> {
     fn of(layout: &'a Layout) -> Self {
@@ -124,7 +128,20 @@ impl<'a> Body<'a> {
         let cross = marks.cross && part == BodyPart::TRUNK && self.over_shoulders(at);
         let spots = marks.spots && part == BodyPart::TRUNK && self.spotted(at);
         let lines = marks.lines && part == BodyPart::TRUNK && self.lined(at);
-        belly || face || patched || striped || hood || hackles || eel || cross || spots || lines
+        let rosettes = marks.rosettes && part != BodyPart::HEAD && self.patched(part) && {
+            ROSETTE_BAND.contains(&noise(at / (self.patch * ROSETTE_SHARE), 31))
+        };
+        belly
+            || face
+            || patched
+            || striped
+            || hood
+            || hackles
+            || eel
+            || cross
+            || spots
+            || lines
+            || rosettes
     }
 
     /// Whether a point is in a fawn's spots: small and round, over the back

@@ -105,3 +105,21 @@ pub const DUCK_HEAD: MeasuredHead = MeasuredHead {
         ring(720, 140, 30, 300),
     ],
 };
+
+/// A big cat's or a lynx's: a round skull broad at the cheekbones, big eyes
+/// under a high brow, and a short, square muzzle.
+pub const CAT_HEAD: MeasuredHead = MeasuredHead {
+    source: "drawn by hand",
+    length: 0,
+    pitch: 0,
+    rings: [
+        ring(-100, 20, -40, 40),
+        ring(40, 330, -250, 330),
+        ring(200, 390, -300, 370),
+        ring(360, 370, -310, 340),
+        ring(520, 290, -280, 260),
+        ring(660, 210, -250, 170),
+        ring(790, 175, -230, 130),
+        ring(880, 130, -180, 100),
+    ],
+};

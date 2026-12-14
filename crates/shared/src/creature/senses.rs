@@ -62,6 +62,9 @@ impl CreatureKind {
             Chicken | Guineafowl | Turkey => 300,
             Minotaur => 240,
             Fox | Wolf => 240,
+            // Eyes to the front, for judging a spring.
+            Bear => 220,
+            Leopard | Lion | Lynx | Tiger => 200,
             // Compound eyes round the head.
             GiantAnt => 270,
             Birdfolk | Drider | Lizardfolk => 180,
@@ -109,6 +112,9 @@ impl CreatureKind {
             Kobold | Orc => senses(Normal, DarkSight::Dark, Normal, Keen),
             Minotaur => senses(Normal, DarkSight::Low, Normal, Keen),
             Fox | Wolf => senses(Keen, DarkSight::Dark, Keen, Keen),
+            // Poor eyes and a nose that carries for miles.
+            Bear => senses(Normal, DarkSight::Low, Keen, Keen),
+            Leopard | Lion | Lynx | Tiger => senses(Keen, DarkSight::Dark, Keen, Normal),
             // Weak eyes, a keen nose (its antennae) and feeling the ground shake.
             GiantAnt => senses(Poor, DarkSight::Dark, Normal, Keen),
         }

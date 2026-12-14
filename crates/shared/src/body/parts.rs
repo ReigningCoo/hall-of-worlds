@@ -51,6 +51,8 @@ pub enum Ears {
     Dropped,
     /// Long, narrow and upright, a little apart: a donkey's or a rabbit's.
     Long,
+    /// Short and rounded, set wide on the skull: a bear's or a big cat's.
+    Round,
 }
 
 /// The shape of a tail, however long it is (`Parts::tail`).
@@ -64,6 +66,9 @@ pub enum Tail {
     Thin,
     /// Thin, with a tuft at its end, as a lion's.
     Tufted,
+    /// Long and furred evenly, hanging low and curling up at the tip, as a
+    /// leopard's or a tiger's.
+    Cat,
     /// A bird's tail feathers spread upright in a fan, as a displaying turkey's.
     Fan,
     /// A bird's long tail feathers arching up and back and falling, as a cock's
