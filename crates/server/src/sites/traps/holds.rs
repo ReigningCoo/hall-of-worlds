@@ -1,7 +1,8 @@
 //! The held struggling (traps plan PR 4): once a second each creature a
-//! snare or jaw trap holds tries to break free (`shared::trap::gets_free`,
-//! by Strength and Agility against the trap's quality); held another second
-//! if not. One who has left its cell (moved, killed, gone) is out of it.
+//! snare, jaw trap or net holds tries to break free, and one in a pit to
+//! climb out (`shared::trap::gets_free`, by Strength and Agility against the
+//! trap's quality, a pit's by Climbing too); held another second if not. One
+//! who has left its cell (moved, killed, gone) is out of it.
 
 use shared::trap::{HOLD_STEP_MS, gets_free, held, roll};
 
@@ -60,6 +61,7 @@ fn still_held(world: &mut ServerWorld, clients: &mut [Client], hold: Hold, now: 
             };
             !breaks_free(hold, &body, now) && entangle_mob(world, place, id, vec![effect], now.tick)
         }
+        Victim::Nobody => false,
     }
 }
 
@@ -67,5 +69,12 @@ fn still_held(world: &mut ServerWorld, clients: &mut [Client], hold: Hold, now: 
 fn breaks_free(hold: Hold, body: &super::TrapBody, now: TrapNow) -> bool {
     let a = &body.attributes;
     let roll = roll(hold.trap, body.id, now.ms, "free");
-    gets_free(hold.device, hold.quality, (a.strength, a.agility), 0, roll)
+    let climbing = body.climbing;
+    gets_free(
+        hold.device,
+        hold.quality,
+        (a.strength, a.agility),
+        climbing,
+        roll,
+    )
 }

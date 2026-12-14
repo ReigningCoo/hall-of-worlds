@@ -11,8 +11,10 @@ use shared::site::{Exit, Site, SiteLevel, Stairs, StairsDirection};
 use shared::spot::Spot;
 
 mod arrive;
+mod fall;
 
 pub(super) use arrive::arrive_again;
+pub(super) use fall::fall_through;
 
 use super::remembered::{mirror_of_first, send_remembered};
 use super::{

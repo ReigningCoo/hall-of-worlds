@@ -5,7 +5,7 @@
 //! shooter never). A player it meets is harmed through their armour
 //! (`on_player.rs`), a mob as by a player's shot; what is left of it stays
 //! in a mob or falls, as `stop.rs` says. No coming back, lines or catching:
-//! mobs only shoot.
+//! mobs only shoot. Arrow traps' shots fly with them (`trap.rs`).
 
 use shared::behaviour::Member;
 use shared::creature::CreatureKind;
@@ -29,18 +29,19 @@ use crate::{ServerWorld, TICKS_PER_SECOND};
 /// A world's mobs' shots in flight.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct MobShots {
-    flying: Vec<MobFlight>,
+    pub(super) flying: Vec<MobFlight>,
     /// Shots loosed so far, numbering the next (`ShotId`).
-    shots: u32,
+    pub(super) shots: u32,
 }
 
-/// One mob's shot flying, with what the shooter was like as it left.
+/// One mob's shot flying, with what the shooter was like as it left (a
+/// trap's: a median person, no race or band).
 #[derive(Clone, Debug)]
-struct MobFlight {
-    flight: InFlight,
-    kind: CreatureKind,
-    attributes: Attributes,
-    member: Member,
+pub(super) struct MobFlight {
+    pub(super) flight: InFlight,
+    pub(super) kind: CreatureKind,
+    pub(super) attributes: Attributes,
+    pub(super) member: Option<Member>,
 }
 
 /// Mobs' shots loosed this tick (`entities::run_mobs`), each on its
@@ -83,7 +84,7 @@ pub(crate) fn loose_mob_shots(world: &mut ServerWorld, shots: Vec<((SiteId, u32)
             },
             kind: shot.kind,
             attributes: shot.attributes,
-            member: shot.member,
+            member: Some(shot.member),
         });
     }
 }
@@ -167,7 +168,7 @@ fn meet(
         fighter,
         shot: flight.shot,
         from: flight.flight.from,
-        member: Some(shot.member),
+        member: shot.member,
     };
     let landed = shoot_mob(world, (flight.place, flight.here), id, by, tick);
     let (on, stop, into) = match landed {

@@ -11,7 +11,8 @@
 //! lassos and harpoons are pulled back on their lines (`shoot/back.rs`);
 //! bolas trip or slow a mob, and nets and lassos hold it (`shoot/hold.rs`).
 //! PR 9: mobs' shots fly the same way, kept with their world, harming
-//! players they meet (`shoot/mob.rs`, `shoot/on_player.rs`).
+//! players they meet (`shoot/mob.rs`, `shoot/on_player.rs`). Traps plan PR 8:
+//! arrow traps' shots fly with them (`shoot/trap.rs`).
 
 mod back;
 mod fly;
@@ -20,6 +21,7 @@ mod loose;
 mod mob;
 mod on_player;
 mod stop;
+mod trap;
 
 use bevy::prelude::*;
 use shared::ability::Ability;
@@ -41,6 +43,7 @@ pub(in crate::connections) use fly::fly_due;
 pub(in crate::connections) use fly::fly_shots;
 pub(super) use loose::land_shot;
 pub(crate) use mob::{MobShots, fly_mob_shots, loose_mob_shots};
+pub(crate) use trap::{TrapShot, loose_trap_shot};
 
 /// A player's shots and throws still in flight, and nets and lassos holding
 /// someone.

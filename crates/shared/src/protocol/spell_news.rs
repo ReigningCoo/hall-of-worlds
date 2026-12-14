@@ -1,6 +1,8 @@
 //! Spells happening on a level (magic plan PR 7): for `ServerMessage::Spell`,
 //! told to every player on the level so each client can draw them. Missiles
-//! in flight have their own news (`MissileNews`).
+//! in flight have their own news (`MissileNews`). A trap's burst of fire,
+//! spores or dust (traps plan PR 8) comes the same way, drawn as a spell's
+//! clouds are.
 
 use serde::{Deserialize, Serialize};
 
@@ -24,4 +26,7 @@ pub enum SpellNews {
         reach: u32,
         millis: u32,
     },
+    /// Not a spell: a trap going off showed this over cells of the level
+    /// (traps plan PR 8), drawn only.
+    TrapBurst(crate::trap::TrapBurst),
 }

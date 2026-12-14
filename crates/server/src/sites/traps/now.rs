@@ -2,7 +2,7 @@
 //! clock in milliseconds, effects by action ticks, sky safeties by world
 //! time. Pausing stops all three.
 
-use shared::trap::{Device, SetTrap, TrapPiece};
+use shared::trap::SetTrap;
 
 use crate::ServerWorld;
 
@@ -24,26 +24,9 @@ impl TrapNow {
     }
 }
 
-/// Whether `trap` can go off now: in play yet, not spent, not made safe by a
-/// worked safety or its sky.
+/// Whether `trap` can go off now: not spent, not made safe by a worked
+/// safety or its sky.
 pub(crate) fn is_ready(world: &ServerWorld, trap: &SetTrap, now: TrapNow) -> bool {
     let (sky, hours) = world.sky_now();
-    plays_yet(trap.piece) && trap.is_ready_now(now.ms, sky, hours)
-}
-
-/// Whether a piece goes off yet: arrows, fire, nets, falls and gas come with
-/// the traps plan's PR 8, and until then never go off nor carry a sequence on.
-pub(crate) fn plays_yet(piece: TrapPiece) -> bool {
-    !matches!(
-        piece,
-        TrapPiece::Device(
-            Device::ArrowTrap
-                | Device::Flaming(_)
-                | Device::Net
-                | Device::Deadfall
-                | Device::Pit { .. }
-                | Device::Trapdoor
-                | Device::Gas
-        )
-    )
+    trap.is_ready_now(now.ms, sky, hours)
 }

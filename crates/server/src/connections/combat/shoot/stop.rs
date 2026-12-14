@@ -33,6 +33,7 @@ use crate::connections::Client;
 use crate::entities::{
     Harmer, MobHit, Shooter, ShotOnMob, lodge, make_noise, pierce_mob, shoot_mob, wound_mob,
 };
+use crate::storage::SiteId;
 
 /// `shot` met `present`'s creature `index` `along` units into its flight:
 /// whether it flies on (pulled back on its line).
@@ -220,6 +221,7 @@ pub(super) fn land(
     if stop != Stop::Floor {
         make_noise(world, shot.place, Source::Impact, at);
     }
+    kindle_where(world, shot, at);
     let news = ShotNews::Landed {
         id: shot.id,
         at,
@@ -227,6 +229,25 @@ pub(super) fn land(
         left: kept,
     };
     tell(clients, present, &ServerMessage::Shot(news));
+}
+
+/// A burning shot stopping at `at` sets alight a flaming trap there (traps
+/// plan PR 8), on a site's level (a cutout's in the wilderness not yet).
+fn kindle_where(world: &mut ServerWorld, shot: &InFlight, at: Spot) {
+    let (x, y) = at.cell();
+    let cell = (i32::try_from(x), i32::try_from(y));
+    if shot.shot.fire == 0 || shot.ground == SiteId::Wilderness {
+        return;
+    }
+    let (Ok(x), Ok(y)) = cell else {
+        return;
+    };
+    let place = crate::sites::traps::TrapPlace {
+        site: shot.ground,
+        index: shot.here,
+    };
+    let now = crate::sites::traps::TrapNow::of(world);
+    crate::sites::traps::kindle(world, place, (x, y), now.ms);
 }
 
 /// `item` left on the ground at `at` on `shot`'s level.
