@@ -1,12 +1,13 @@
 //! A town's quests: every giver's slots, each a chain of one to three quests
 //! on hooks near the town; then needs on smaller towns' feeders, on other
-//! givers' first quests and on standing, the town's own feeder, and in a city its
-//! artifact line.
+//! givers' first quests and on standing, the town's own feeder, in a city its
+//! artifact line, and the bounties on bandit camps within its reach.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::area::{Candidate, candidates};
 use super::artifact_line::artifact_line;
+use super::bounty::camp_bounties;
 use super::feeder_quest::{add_feeder_needs, feeder_quest};
 use super::neighbour::add_neighbour_needs;
 use super::opening::add_standing_needs;
@@ -17,7 +18,7 @@ use crate::poi::Poi;
 use crate::site::{BuildingKind, BuildingLook};
 
 /// Every normal quest `town` offers, givers in the buildings' order, each
-/// slot's chain in order, then its feeder. `buildings` are its site's
+/// slot's chain in order, then its feeder, artifact line and bounties. `buildings` are its site's
 /// (`SiteLevel::buildings`' looks). Empty for anything but a town.
 pub fn town_quests(world: &QuestWorld, town: &Poi, buildings: &[BuildingLook]) -> Vec<Quest> {
     if !town.kind.is_town() {
@@ -48,6 +49,7 @@ pub fn town_quests(world: &QuestWorld, town: &Poi, buildings: &[BuildingLook]) -
     add_standing_needs(town, &mut quests);
     quests.extend(feeder_quest(world, town, buildings));
     quests.extend(artifact_line(world, town, buildings));
+    quests.extend(camp_bounties(world, town, buildings));
     quests
 }
 

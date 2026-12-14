@@ -7,7 +7,9 @@ use super::{Spawn, spawn_in_band};
 use crate::behaviour::{Band, Member};
 use crate::creature::CreatureKind;
 use crate::dungeon::{Cell, Level};
+use crate::poi::PoiKind;
 use crate::rng::Seed;
+use crate::site::Site;
 
 /// How many bandits a camp has, inclusive (Claude's first guess).
 pub const CAMP_BANDITS: (u64, u64) = (5, 9);
@@ -25,6 +27,18 @@ const TRIES: i64 = 32;
 /// too, so they are one group.
 pub fn camp_band(seed: Seed) -> Band {
     Band::placed(seed, "bandits")
+}
+
+/// The numbers of a camp's own bandits among its level's spawns (its hedge
+/// mages left out), from its poi's map seed: its bounty is done when all are
+/// dead (Bestiary plan PR 5), and asks this many slain.
+pub fn camp_bandits(seed: Seed) -> Vec<u32> {
+    let first = Site::new(PoiKind::BanditCamp, seed).level(0);
+    let band = camp_band(seed);
+    (camp_spawns(seed, &first.level, first.entrance).into_iter())
+        .filter(|spawn| spawn.band == band)
+        .map(|spawn| spawn.number)
+        .collect()
 }
 
 /// A camp's people on its level (`seed`: the poi's map seed).

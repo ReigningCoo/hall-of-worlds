@@ -1,7 +1,7 @@
 //! What a giver has for a character: one quest at a time (owner) from their
 //! chains (the one under way, else the first they may take, else the first
-//! they may not yet), and their daily; and the marker over each giver's door
-//! that follows from it.
+//! they may not yet), their daily, and bounties on bandit camps near by
+//! (until cleared); and the marker over each giver's door that follows.
 
 use std::collections::BTreeSet;
 
@@ -45,11 +45,19 @@ pub(crate) fn giver_offers(
     // Each chain (the feeder and the artifact line too) has its first quest
     // not handed in; the giver offers one of them.
     let mut chains_seen = BTreeSet::new();
+    // Bounties on bandit camps stand apart, as dailies do.
+    let mut bounties = Vec::new();
     for quest in found
         .quests
         .iter()
         .filter(|quest| quest.building == building)
     {
+        if matches!(quest.id.slot, Slot::Bounty { .. }) {
+            if !book.done.contains_key(&quest.id) {
+                bounties.extend(offered(client, world, quest, now));
+            }
+            continue;
+        }
         let chain = match quest.id.slot {
             Slot::Giver { slot, .. } => Chain::Slot(slot),
             Slot::Artifact { .. } => Chain::Artifact,
@@ -62,6 +70,7 @@ pub(crate) fn giver_offers(
         chained.extend(offered(client, world, quest, now));
     }
     let mut offers = one_at_a_time(chained);
+    offers.extend(bounties);
     if daily_givers(&found.poi, &found.buildings).contains(&building) {
         offers.extend(daily_offer(client, world, town, building, now));
     }
@@ -125,6 +134,12 @@ fn offered(client: &Client, world: &ServerWorld, quest: &Quest, now: i64) -> Opt
         }
     } else {
         if !book.may_retake(&quest.id, now) {
+            return None;
+        }
+        // A camp cleared is offered no more: only one clearing counts.
+        if let Slot::Bounty { camp } = quest.id.slot
+            && super::camps::is_cleared(world, camp)
+        {
             return None;
         }
         let ahead = super::ahead::ahead_of(book, quest.id);

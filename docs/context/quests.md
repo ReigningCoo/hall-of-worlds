@@ -108,6 +108,10 @@ Quests from talking to the people of a town, sending a character to nearby place
 
 Built (PR 0, see `shared/item.md` and decisions.md): Copper Coin 1 g, Silver Coin 3 g, Gold Coin 5 g, 100 to one of the next, turning into the next kind past 99; mobs carry one amount in copper as the fewest coins. Quest rewards pay the same way: `shared::item::coin_stacks` and `coin_items`, then give each stack. Not in this plan: the coin pouch (the owner's: an item for more coin stacks), shop prices, moneylenders, changing coins.
 
+## Bandit camps' bounties (Bestiary plan PR 5, owner)
+
+Every town within reach of a bandit camp (`radius`, as its own quests reach) offers a bounty on it: slay the camp's own band (`Hook::Band`, `Slot::Bounty { camp }`; its bandits, not its hedge mages or the ambushers on the roads round it), counted as "Slay men n/m" at the camp. The townsfolk pool the reward: `BOUNTY_A_BANDIT` (250 copper, Claude's first guess) for each bandit from every town offering it, the same in each, so a camp of 7 near two towns pays 3,500 where an ordinary slay quest pays about 300. A bounty needs nothing, and is offered alongside the giver's chain as a daily is. Only one clearing counts: when the last of the band dies (by the camp's save), the camp is cleared for good, saved in `world.ron`; whoever shared in that last kill has the step done, everyone else's bounty on it fails when they next move, and no town offers it again. A cleared camp raids no more and its fire is never lit again.
+
 ## Abilities to plan for
 
 Future skill-tree nodes quests will use through alternatives and skill requirements (hidden ones as hints): animal handling and taming (lost pets, livestock), tracking (scent trails exist), persuading and intimidating, lockpicking and disarming traps, herbalism (cures with Heal), deciphering (runes), climbing and swimming. Checks stay ratio contests (`abilities-skills.md`).

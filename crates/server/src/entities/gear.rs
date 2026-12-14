@@ -234,6 +234,8 @@ pub(super) fn bury(
             boss: dead.is_boss(),
             hostile: dead.temper() == shared::creature::Temper::Hostile,
             escort: (dead.escort.as_ref()).map(|escort| (escort.quester, escort.quest)),
+            home: dead.kept_with(place.0),
+            band: dead.band,
         });
     }
     population.due.retain(|&(_, id)| id != mob);

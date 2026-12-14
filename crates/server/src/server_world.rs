@@ -127,6 +127,7 @@ impl ServerWorld {
         shared: &Shared,
     ) -> Result<Self, String> {
         let saved = storage.load_world()?;
+        let cleared = (saved.as_ref()).map_or_else(Default::default, |s| s.cleared_camps.clone());
         let now = shared.clock.seconds();
         let mut changed = saved.is_none();
         let time = match saved {
@@ -150,9 +151,8 @@ impl ServerWorld {
                         save.world_map_version
                     ));
                 }
-                // Its time has run on from when it was saved, as the server's clock
-                // has; from now if saved before that clock was (or on another
-                // server, whose clock may be ahead).
+                // Its time has run on since saved, as the server's clock has; from
+                // now if saved before that clock was (or another server's, ahead).
                 changed = save.server_clock.is_none();
                 let then = save.server_clock.unwrap_or(now).min(now);
                 WorldTime::at(save.clock, then, save.rate)
@@ -206,7 +206,7 @@ impl ServerWorld {
             blood: default(),
             forgotten: Forgotten::default(),
             wilderness: crate::wilderness::WildernessMaps::new(&params),
-            quests: crate::quests::TownQuests::new(&params),
+            quests: crate::quests::TownQuests::new(&params, cleared),
             traps: default(),
             params,
         };

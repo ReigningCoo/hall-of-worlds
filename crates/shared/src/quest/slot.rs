@@ -103,6 +103,7 @@ pub(super) fn slot_quests(
             continues: usize::from(chain) + 1 < plans.len(),
             text_seed: Seed::new(seed.derive("text").at(&[i64::from(chain)])),
             prize: None,
+            pay: None,
         };
         let quest = make(world, town, plan, making, &mut rng);
         quests.push(quest);

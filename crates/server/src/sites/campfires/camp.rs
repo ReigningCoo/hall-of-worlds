@@ -2,7 +2,8 @@
 //! burning, so whenever a player is on the camp's level (inside it, or the
 //! wilderness round it) and no fire is kept there, one is lit at the camp's
 //! fire with its kindling full. A fire burnt out leaves its Ash as any does,
-//! and is lit again. A cleared camp's goes out (PR 5).
+//! and is lit again. A cleared camp's (`quests::camp_cleared`) is never lit
+//! again, so it burns out (PR 5).
 
 use shared::campfire::{Campfire, MAX_KINDLING};
 use shared::material::Material;
@@ -27,6 +28,7 @@ pub(super) fn tend_camp_fire(world: &mut ServerWorld, site: SiteId, index: u32, 
         return;
     }
     let camp = match site {
+        SiteId::Poi(chunk) if crate::quests::camp_cleared(world, chunk) => None,
         SiteId::Poi(chunk) => world.pois.in_chunk(chunk).map(|poi| (poi.kind, poi.seed)),
         SiteId::Dev { kind, seed, .. } => Some((kind, shared::rng::Seed::new(seed))),
         _ => None,

@@ -74,5 +74,7 @@ fn hook_weight(hook: Hook) -> u64 {
         Hook::Boss | Hook::Item | Hook::Kills(_) => 3,
         Hook::Escortee | Hook::Explore | Hook::Gather | Hook::Collect(_) => 2,
         Hook::Visit => 1,
+        // Never a candidate: only a camp's bounty asks it (`bounty`).
+        Hook::Band => 0,
     }
 }

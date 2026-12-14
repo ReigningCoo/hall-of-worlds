@@ -31,6 +31,7 @@ pub(super) fn site_file_name(site: SiteId) -> String {
                 Slot::Feeder => "f".into(),
                 Slot::Daily { building, day } => format!("d{building}_{day}"),
                 Slot::Artifact { step } => format!("a{step}"),
+                Slot::Bounty { camp } => format!("b{}_{}", camp.x, camp.y),
             };
             let town = quest.town;
             format!("quest_{}_{}_{}_{slot}.ron", character.0, town.x, town.y)

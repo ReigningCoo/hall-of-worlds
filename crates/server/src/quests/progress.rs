@@ -26,6 +26,9 @@ pub(crate) enum Event {
     },
     /// The character has come to a level of a poi.
     Arrived(QuestPlace),
+    /// The character shared in killing one of the band of the bandit camp in
+    /// `camp`; `last` if none of it is left (`camps`).
+    BandSlain { camp: ChunkPos, last: bool },
 }
 
 impl Event {
@@ -53,6 +56,9 @@ impl Event {
                     && (hook == Hook::Visit || (hook == Hook::Explore && place.deepest))
             }
             (Self::Arrived(place), Target::Town { chunk }) => place.poi.chunk == chunk,
+            (Self::BandSlain { camp, .. }, Target::Poi { chunk, hook }) => {
+                hook == Hook::Band && chunk == camp
+            }
             _ => false,
         }
     }
@@ -106,6 +112,10 @@ pub(crate) fn moved_on(
             delivered |= matches!(step.target, Target::Town { .. });
             let most = step.count.unwrap_or(1);
             progress.counts[i] = (progress.counts[i] + 1).min(most);
+            // The camp's last: the band is gone, whoever slew the rest.
+            if matches!(event, Event::BandSlain { last: true, .. }) {
+                progress.counts[i] = most;
+            }
             moved = true;
         }
     }

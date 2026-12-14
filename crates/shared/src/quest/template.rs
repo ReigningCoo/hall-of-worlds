@@ -135,7 +135,9 @@ fn add(
             step.count = Some(count);
             plan.creatures = Some((kind, count));
         }
+        // Only a camp's bounty asks it (`bounty`), never a candidate.
         Hook::Explore => step.goal = Goal::Explore,
+        Hook::Band => step.goal = Goal::Slay,
         Hook::Visit => step.goal = Goal::Visit,
         Hook::Collect(kind) => {
             step.goal = Goal::Gather;

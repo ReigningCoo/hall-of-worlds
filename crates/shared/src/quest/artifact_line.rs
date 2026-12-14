@@ -97,6 +97,7 @@ pub(super) fn artifact_line(
             continues: !last,
             text_seed: Seed::new(seed.derive("text").at(&[i64::from(step)])),
             prize: last.then_some(prize),
+            pay: None,
         };
         quests.push(make(world, city, plan, making, &mut rng));
     }
@@ -105,7 +106,7 @@ pub(super) fn artifact_line(
 
 /// The line's giver: one of the city's givers that isn't a house, else any
 /// giver, else any building.
-fn giver(city: &Poi, buildings: &[BuildingLook], rng: &mut Rng) -> Option<u16> {
+pub(super) fn giver(city: &Poi, buildings: &[BuildingLook], rng: &mut Rng) -> Option<u16> {
     let all = givers(city, buildings);
     let mut choices: Vec<u16> = (all.iter())
         .filter(|g| g.slots > 0 && g.kind != BuildingKind::House)

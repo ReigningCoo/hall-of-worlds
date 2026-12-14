@@ -72,6 +72,7 @@ pub(super) fn feeder_quest(
         continues: false,
         text_seed: seed.derive("text"),
         prize: None,
+        pay: None,
     };
     Some(make(world, town, &plan, making, &mut rng))
 }

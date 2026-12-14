@@ -29,6 +29,9 @@ pub(super) struct Making<'a> {
     /// Paid on top of its coins, which the story then names (the artifact
     /// line's end).
     pub prize: Option<RewardPart>,
+    /// Its coins, in copper, in place of the usual reckoning (a camp's
+    /// bounty, pooled by the towns offering it).
+    pub pay: Option<u64>,
 }
 
 pub(super) fn make(
@@ -40,6 +43,9 @@ pub(super) fn make(
 ) -> Quest {
     let daily = making.kind == QuestKind::Daily;
     let (mut reward, mut higher) = reward(world.pois, town, plan, making.chain, daily, rng);
+    if let Some(pay) = making.pay {
+        (reward, higher) = (vec![RewardPart::Coins(pay)], false);
+    }
     if let Some(prize) = making.prize {
         reward.push(prize);
         higher = true;
