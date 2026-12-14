@@ -38,7 +38,7 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::Guineafowl
         | CreatureKind::Pigeon
         | CreatureKind::Quail => "monsters/chicken1.png",
-        CreatureKind::Drider => "monsters/spiderblack.png",
+        CreatureKind::Drider | CreatureKind::GiantSpider => "monsters/spiderblack.png",
         // (No ant among the pictures yet; its model stands on the token anyway.)
         CreatureKind::GiantAnt => "monsters/spiderblack.png",
         CreatureKind::Giant => "monsters/gianthill.png",
@@ -63,7 +63,7 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::GiantLizard
         | CreatureKind::Tortoise => "monsters/lizardgreen.png",
         CreatureKind::Orc => "monsters/orcfighter.png",
-        CreatureKind::ScorpionMan => "monsters/scorpionbrown.png",
+        CreatureKind::ScorpionMan | CreatureKind::GiantScorpion => "monsters/scorpionbrown.png",
         // (No fox, bear, cat, jackal or hyena among the pictures yet.)
         CreatureKind::Wolf
         | CreatureKind::Fox

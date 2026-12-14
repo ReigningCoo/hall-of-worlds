@@ -2,6 +2,7 @@
 
 use super::animals::{CATTLE, COO, WOLF};
 use super::ants::GIANT_ANT;
+use super::arachnids::{GIANT_SCORPION, GIANT_SPIDER};
 use super::guesses::{PERSON, medians};
 use super::livestock::{GOAT, PIG, SHEEP, WATER_BUFFALO, YAK};
 use super::livestock_birds::{DUCK, GOOSE, GUINEAFOWL, MUSCOVY_DUCK, PIGEON, QUAIL, TURKEY};
@@ -164,6 +165,8 @@ impl CreatureKind {
             Self::Jackal => JACKAL,
             Self::Hyena => HYENA,
             Self::GiantAnt => GIANT_ANT,
+            Self::GiantSpider => GIANT_SPIDER,
+            Self::GiantScorpion => GIANT_SCORPION,
             Self::Dwarf => DWARF,
             Self::Elf => ELF,
             Self::Goblin => GOBLIN,

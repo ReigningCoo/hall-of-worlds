@@ -103,6 +103,9 @@ impl CreatureKind {
             Leopard | Lion | Lynx | Tiger => &[N::Claws, N::Bite],
             // Mandibles; a breed's sting is the server's (`behaviour::Breed::sting`).
             GiantAnt => &[N::Bite],
+            // A spider's fangs; a scorpion grips with its pincers, then stings.
+            GiantSpider => &[N::Bite],
+            GiantScorpion => &[N::Claws, N::Sting],
             Cattle | Coo | WaterBuffalo | Yak => &[N::Horns],
             Bison => &[N::Horns, N::Hooves],
             Antelope => &[N::Horns, N::Hooves],
@@ -164,7 +167,7 @@ impl CreatureKind {
                 cover: 1000,
                 over: Over::Only(SPIDER),
             }),
-            GiantAnt => NaturalArmour::all(Chitin),
+            GiantAnt | GiantScorpion | GiantSpider => NaturalArmour::all(Chitin),
             Crocodile | GiantLizard => NaturalArmour::all(Scales),
             Tortoise => NaturalArmour::all(Shell),
             ScorpionMan => Some(NaturalArmour {

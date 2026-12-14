@@ -8,6 +8,7 @@
 // Split into files (`cargo xtask lint` keeps files small).
 mod animals;
 mod ants;
+mod arachnids;
 mod bodies;
 mod def;
 mod guesses;
@@ -39,7 +40,7 @@ pub use size::Size;
 
 impl CreatureKind {
     /// Every kind, alphabetically.
-    pub const ALL: [Self; 59] = [
+    pub const ALL: [Self; 61] = [
         Self::Alpaca,
         Self::Antelope,
         Self::BactrianCamel,
@@ -65,6 +66,8 @@ impl CreatureKind {
         Self::Giant,
         Self::GiantAnt,
         Self::GiantLizard,
+        Self::GiantScorpion,
+        Self::GiantSpider,
         Self::Goat,
         Self::Goblin,
         Self::Goose,

@@ -1,5 +1,7 @@
 //! Natural venom (Bestiary plan PR 10): a red giant ant's sting poisons a
 //! player or a mob it harms, as a coating's wound would; its bite never does.
+//! A giant spider's bite and a giant scorpion's sting do too, the scorpion's
+//! pincers never (PR 11).
 
 use shared::bonus::Source;
 use shared::coating::Wound;
@@ -15,7 +17,12 @@ use crate::connections::tests::TestClient;
 
 /// A giant ant beside the player (mob 0), and a wolf (mob 1) beside it.
 fn an_ant() -> TestClient {
-    let mut test = beside_a_mob(CreatureKind::GiantAnt, 1);
+    beside(CreatureKind::GiantAnt)
+}
+
+/// A `kind` beside the player (mob 0), and a wolf (mob 1) beside it.
+fn beside(kind: CreatureKind) -> TestClient {
+    let mut test = beside_a_mob(kind, 1);
     let (x, y) = player(&test);
     let population = test.world.populations.0.values_mut().next().unwrap();
     assert!(population.mobs.len() >= 2, "a second mob to remake");
@@ -23,14 +30,16 @@ fn an_ant() -> TestClient {
     test
 }
 
-/// The ant's blow with `natural` at `target`, as landed.
+/// The first mob's blow with `natural` at `target`, as landed (a giant ant
+/// as of a stinging breed).
 fn ant_blow(test: &TestClient, target: shared::id::Id, natural: Natural) -> MobBlow {
     let ant = test.world.populations.0.values().next().unwrap().mobs[0].clone();
     let fighter = ant.fighter();
+    let extra = (ant.kind == CreatureKind::GiantAnt).then_some(Natural::Sting);
     let swing: Swing = (0..4)
-        .map(|n| fighter.swing_with(n, Some(Natural::Sting)))
+        .map(|n| fighter.swing_with(n, extra))
         .find(|swing| swing.weapon.natural == Some(natural))
-        .expect("the ant strikes with it");
+        .expect("it strikes with it");
     MobBlow::Landed {
         mob: ant.id,
         target,
@@ -53,7 +62,12 @@ fn player_poisoned(test: &TestClient) -> bool {
 /// Lands the ant's `natural` blows on the player, tick after tick, until it
 /// harms them (any blow may miss or be stopped): whether they were poisoned.
 fn struck_player(natural: Natural) -> bool {
-    let mut test = an_ant();
+    struck_by(CreatureKind::GiantAnt, natural)
+}
+
+/// As `struck_player`, by a `kind`.
+fn struck_by(kind: CreatureKind, natural: Natural) -> bool {
+    let mut test = beside(kind);
     let me = test.client.entity_id();
     for _ in 0..60 {
         test.world.action_clock.advance(1);
@@ -99,4 +113,15 @@ fn a_red_ants_sting_poisons_another_mob() {
         }
     }
     assert!(poisoned, "the wolf was never poisoned");
+}
+
+#[test]
+fn a_giant_spiders_bite_poisons_a_player() {
+    assert!(struck_by(CreatureKind::GiantSpider, Natural::Bite));
+}
+
+#[test]
+fn a_giant_scorpions_sting_poisons_but_its_pincers_never_do() {
+    assert!(struck_by(CreatureKind::GiantScorpion, Natural::Sting));
+    assert!(!struck_by(CreatureKind::GiantScorpion, Natural::Claws));
 }
