@@ -172,7 +172,7 @@ fn add_doors(world: &mut ServerWorld, window: &mut Window) {
         {
             let (first, at) = (site.level(mirror.index), Floor::of(&site, mirror.index));
             crate::sites::ensure_locks(world, (mirror.id, &poi), at, &first);
-            crate::sites::traps::ensure_traps(world, (mirror.id, &poi), at, &first);
+            crate::sites::traps::ensure_traps(world, (mirror.id, &poi, &site), at, &first);
         }
         let site = DoorSite {
             id: mirror.id,

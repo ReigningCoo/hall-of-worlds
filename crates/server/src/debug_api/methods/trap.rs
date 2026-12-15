@@ -1,7 +1,8 @@
 //! `server.trap`: a trap put beside a player as the generators would (traps
 //! plan PR 7), known to them, with a safety if asked, for checking how
 //! traps, safeties and the abilities look and work without finding one; and
-//! `server.traps` (PR 11): every trap on their level, known or not.
+//! `server.traps` (PR 11): every trap on their level, known or not, with a
+//! puzzle trap's parts (trap puzzles plan PR 3).
 
 use bevy::prelude::*;
 use serde::Deserialize;
@@ -108,6 +109,7 @@ pub(super) fn traps(
                 "safe": format!("{:?}", trap.safe),
                 "next": trap.links.next.len(),
                 "known": client.knows_trap(place, trap),
+                "parts": trap.puzzle.as_ref().map(super::puzzle::parts_json),
             }));
         }
     }
@@ -115,7 +117,7 @@ pub(super) fn traps(
 }
 
 /// A piece by its name, any case; "Spiked Pit" for a pit with spikes.
-fn piece_named(name: &str) -> Option<TrapPiece> {
+pub(super) fn piece_named(name: &str) -> Option<TrapPiece> {
     if name.eq_ignore_ascii_case("spiked pit") {
         return Some(TrapPiece::Device(Device::Pit { spikes: true }));
     }

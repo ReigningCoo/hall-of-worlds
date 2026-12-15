@@ -267,7 +267,7 @@ pub(super) fn receive(
                 | ServerMessage::Spell(_)
                 | ServerMessage::InnMess(_)
                 | ServerMessage::Blood(_)
-                | ServerMessage::Traps(_)
+                | ServerMessage::Traps(..)
                 | ServerMessage::Shield(_)
                 | ServerMessage::Chat(_)
                 | ServerMessage::Group(_)

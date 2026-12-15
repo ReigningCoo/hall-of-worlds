@@ -4,7 +4,8 @@
 //! (`connections::cast`). A sky safety works by itself (`now.rs`). The
 //! server answers nothing: what a player is told of traps comes with the
 //! traps plan's PR 5 and their panel with PR 7. Disarming and setting are
-//! asked for the same way (PR 6: `disarm.rs`, `set.rs`).
+//! asked for the same way (PR 6: `disarm.rs`, `set.rs`). A puzzle's part is
+//! flipped the same way (trap puzzles plan PR 3: `parts.rs`).
 
 use shared::combat::Wielded;
 use shared::door::{carries_key, door_cost};
@@ -89,6 +90,11 @@ pub(crate) fn answer_trap(
         .into_iter()
         .any(|off_hand| Wielded::item_of(&client.inventory, off_hand).is_some());
     let now = TrapNow::of(world);
+    if by == ByHand::Flip {
+        let clients = std::slice::from_mut(client);
+        let flipped = super::parts::flip_at(world, clients, (place, cell), now);
+        return (true, if flipped { door_cost() } else { 0 });
+    }
     let mut worked = false;
     for (id, kind) in safeties_at(world, place, cell) {
         let work = match (by, kind) {

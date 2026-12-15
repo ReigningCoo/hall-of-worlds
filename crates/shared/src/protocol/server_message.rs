@@ -293,8 +293,8 @@ pub enum ServerMessage {
     Group(crate::group::GroupNews),
     /// The blood spots near the player on their level (`crate::blood`), when they change.
     Blood(Vec<crate::blood::BloodSpot>),
-    /// Every trap the player knows on their level (`crate::trap::KnownTrap`), when that changes.
-    Traps(Vec<crate::trap::KnownTrap>),
+    /// Every trap and puzzle part the player knows on their level (`crate::trap::known`), when either changes.
+    Traps(Vec<crate::trap::KnownTrap>, Vec<crate::trap::KnownPart>),
     /// Whether Detect Traps is on now (`Ability::DetectTraps`): as `Searching`.
     DetectingTraps(bool),
 }

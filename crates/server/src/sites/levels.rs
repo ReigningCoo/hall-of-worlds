@@ -61,7 +61,7 @@ pub(super) fn level_of(
         .collect();
     let floor = Floor::of(site, index);
     ensure_locks(world, (new.id, &new.poi), floor, &level);
-    super::traps::ensure_traps(world, (new.id, &new.poi), floor, &level);
+    super::traps::ensure_traps(world, (new.id, &new.poi, site), floor, &level);
     let door_site = DoorSite {
         id: new.id,
         index,

@@ -15,18 +15,20 @@ use shared::item::{Item, ItemKind};
 use shared::item_form::ItemForm;
 use shared::mob::Floor;
 use shared::poi::Poi;
-use shared::site::{Exit, SiteLevel, StairsDirection};
+use shared::site::{Exit, Site, SiteLevel, StairsDirection};
 use shared::trap::{Denizen, TrapGround, TrapSite, place_traps};
 
 use super::doors::key_holders;
 use crate::ServerWorld;
 use crate::ids::new_id;
-use crate::storage::SiteId;
+use crate::storage::{LevelSave, SiteId};
 
 mod burst;
 mod catches;
 mod denizens;
 mod dev;
+#[cfg(any(test, feature = "debug-api"))]
+mod dev_puzzle;
 mod disarm;
 mod fire;
 mod go_off;
@@ -36,11 +38,14 @@ mod hunt;
 mod in_play;
 mod kept;
 mod known;
+mod known_parts;
 mod known_tell;
 mod looked;
 mod now;
 mod opened;
 mod own;
+mod parts;
+mod puzzles;
 mod run;
 mod safety;
 mod set;
@@ -51,6 +56,8 @@ pub(crate) use denizens::{DenizenTraps, denizen_traps};
 pub(crate) use dev::dev_traps;
 #[cfg(feature = "debug-api")]
 pub(crate) use dev::{DevTrap, put_dev_trap};
+#[cfg(feature = "debug-api")]
+pub(crate) use dev_puzzle::put_dev_puzzle;
 pub(crate) use disarm::land_disarm;
 pub(crate) use fire::kindle;
 pub(crate) use go_off::{set_off, spring};
@@ -62,6 +69,8 @@ pub(crate) use known_tell::{TrapsTold, keep_known_traps};
 pub(crate) use now::{TrapNow, is_ready};
 pub(crate) use opened::{opened, opened_by_mob};
 pub(crate) use own::{expire_traps, remove_trap};
+#[cfg(feature = "debug-api")]
+pub(crate) use parts::parts_on;
 pub(crate) use run::run_traps;
 pub(crate) use safety::{answer_trap, heat};
 pub(crate) use set::{SetOrder, land_set};
@@ -70,10 +79,11 @@ pub(crate) use stepped::stepped;
 
 /// Places level `index`'s traps, if that hasn't been done for it yet: after
 /// its locks (`ensure_locks`), so a safety's key is never behind a locked
-/// door.
+/// door. A site that can have puzzles (trap puzzles plan PR 3) has every
+/// floor's placed at once the first time, then its puzzles across them.
 pub(in crate::sites) fn ensure_traps(
     world: &mut ServerWorld,
-    (id, poi): (SiteId, &Poi),
+    (id, poi, site): (SiteId, &Poi, &Site),
     floor: Floor,
     site_level: &SiteLevel,
 ) {
@@ -82,7 +92,7 @@ pub(in crate::sites) fn ensure_traps(
     if placed.is_some_and(|level| level.traps.is_some()) {
         return;
     }
-    let site = match id {
+    let trap_site = match id {
         SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnRoom(_) | SiteId::DevArea(_) => {
             world.site_mut(id).levels.entry(index).or_default().traps = Some(Vec::new());
             return;
@@ -90,6 +100,21 @@ pub(in crate::sites) fn ensure_traps(
         SiteId::Quest { .. } => TrapSite::QuestDungeon,
         _ => TrapSite::Poi(poi.kind),
     };
+    if puzzles::whole_site(world, (id, trap_site), site) {
+        return puzzles::place_site(world, (id, poi, site), (trap_site, index), site_level);
+    }
+    place_level(world, (id, poi, trap_site), floor, site_level);
+}
+
+/// Places level `floor`'s traps as `trap_site`'s, its keys given to its
+/// mobs. Whether kobolds live there.
+fn place_level(
+    world: &mut ServerWorld,
+    (id, poi, site): (SiteId, &Poi, TrapSite),
+    floor: Floor,
+    site_level: &SiteLevel,
+) -> bool {
+    let index = floor.index;
     let level = &site_level.level;
     let stairs: Vec<(i64, i64)> = site_level.stairs.iter().map(|s| (s.x, s.y)).collect();
     let mut starts = stairs.clone();
@@ -111,10 +136,8 @@ pub(in crate::sites) fn ensure_traps(
             at: spawn.position,
         })
         .collect();
-    let locked: BTreeSet<(i64, i64)> = (saved.doors.iter())
-        .filter(|(_, door)| door.is_locked())
-        .map(|(&at, _)| at)
-        .collect();
+    let makers = (denizens.iter()).any(|d| d.kind == shared::creature::CreatureKind::Kobold);
+    let locked = locked_doors(saved);
     let reach = reach_without(level, &starts, &locked);
     let has_below = (site_level.stairs.iter())
         .any(|s| s.direction == StairsDirection::Down && matches!(s.to, Exit::Level(_)));
@@ -132,6 +155,15 @@ pub(in crate::sites) fn ensure_traps(
         saved.records.entry(mob).or_default().carried.push(key);
     }
     saved.traps = Some(placed.traps);
+    makers
+}
+
+/// A level's locked doors.
+fn locked_doors(saved: &LevelSave) -> BTreeSet<(i64, i64)> {
+    (saved.doors.iter())
+        .filter(|(_, door)| door.is_locked())
+        .map(|(&at, _)| at)
+        .collect()
 }
 
 #[cfg(test)]
@@ -148,5 +180,7 @@ mod known_tests;
 mod own_tests;
 #[cfg(test)]
 mod play_tests;
+#[cfg(test)]
+mod puzzle_tests;
 #[cfg(test)]
 mod tests;

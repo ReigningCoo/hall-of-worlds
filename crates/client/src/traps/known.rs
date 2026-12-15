@@ -35,7 +35,7 @@ pub(super) fn take_traps(
 ) {
     for FromServer(message) in from_server.read() {
         match message {
-            ServerMessage::Traps(traps) => known.set_if_neq(KnownTraps(traps.clone())),
+            ServerMessage::Traps(traps, _) => known.set_if_neq(KnownTraps(traps.clone())),
             ServerMessage::Welcome { .. }
             | ServerMessage::EnterLevel { .. }
             | ServerMessage::EnterHall { .. }
