@@ -1,0 +1,124 @@
+//! Doing what each client has queued, as far as its energy goes, each action
+//! at the tick it was ready: a slow frame then takes every move its time
+//! allowed, not one (the energy saved up is capped at a tick's worth, so
+//! counting from the frame's own tick would lose the rest).
+
+use bevy::prelude::*;
+use shared::energy::CHANGE_MAP_COST;
+
+use super::moves::{move_taken, step_taken};
+use super::teleport;
+use crate::connections::{self, Action, Client};
+use crate::{ServerWorld, gates, ground, sites};
+
+/// Does what a client has asked, as far as it has the energy, in order: each
+/// action at the tick its energy was ready, from where the queue was left
+/// waiting last frame (never before this frame if it was empty then, so
+/// standing about saves nothing up). `false` if gone.
+pub(in crate::connections) fn act(client: &mut Client, world: &mut ServerWorld) -> bool {
+    let now = world.action_clock.ticks();
+    let mut tick = client
+        .served_at
+        .unwrap_or(now)
+        .max(client.energy.since())
+        .min(now);
+    // Nothing more once going into or out of the inn (`sites::move_inn`).
+    while client.inn.moving.is_none() {
+        let ready = client.energy.ready_at(tick, client.speed);
+        if ready > now {
+            break;
+        }
+        let Some(action) = client.waiting.pop_front() else {
+            break;
+        };
+        tick = ready;
+        let map = client.map;
+        let (stayed, cost) = do_action(client, world, action, tick);
+        if !stayed {
+            return false;
+        }
+        let cost = if client.map == map {
+            cost
+        } else {
+            CHANGE_MAP_COST
+        };
+        client.energy.spend(tick, client.speed, cost);
+    }
+    client.served_at = (!client.waiting.is_empty()).then_some(tick);
+    // Walked or moved out of reach of a trade's shop: it closes.
+    connections::trade::keep_in_reach(client, world)
+}
+
+/// Does one action at `tick`: whether the client is still there, and what it
+/// cost.
+fn do_action(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    action: Action,
+    tick: u64,
+) -> (bool, u32) {
+    let map = client.map;
+    let from = client.standing();
+    match action {
+        Action::Step { number, step } => {
+            client.last_step = Some(number);
+            client.steps_done = number;
+            let step = client.stumbled_step(number, step);
+            let taken = step_taken(client, world, step);
+            client.moved_from(from, map);
+            client.walked_on(from, map, tick, taken)
+        }
+        Action::Move { number, to } => {
+            client.last_step = Some(number);
+            client.steps_done = number;
+            let taken = match client.stumbled_move(number, to) {
+                Some(to) => move_taken(client, world, to),
+                // Stumbled on the spot.
+                None => (true, 0),
+            };
+            client.moved_from(from, map);
+            client.walked_on(from, map, tick, taken)
+        }
+        Action::Teleport { number, to } => {
+            client.last_step = Some(number);
+            client.steps_done = number;
+            let taken = teleport::teleport_taken(client, world, to);
+            client.moved_from(from, map);
+            taken
+        }
+        Action::EnterSite { chunk } => (sites::enter_poi(client, world, chunk), 0),
+        Action::EnterGate { entrance } => (gates::enter_gate(client, world, entrance), 0),
+        Action::UseExit | Action::Down | Action::Up if client.sheet.vitals.fighting(tick) => {
+            info!("Refused changing floors while fighting");
+            (true, 0)
+        }
+        Action::UseExit => (sites::use_exit(client, world), 0),
+        Action::Down => (sites::go_down(client, world), 0),
+        Action::Up => (sites::go_up(client, world), 0),
+        Action::OpenTrade { with } => (connections::trade::open(client, world, with), 0),
+        Action::Trade(ask) => (connections::trade::answer(client, world, ask), 0),
+        Action::Quest(ask) => (crate::quests::answer_quest(client, world, ask), 0),
+        Action::Ground(action) => ground::act(client, world, action),
+        Action::Door(ask) => sites::door_act(client, world, ask),
+        Action::Trap(ask) => sites::traps::answer_trap(client, world, ask),
+        Action::Consume { item } => connections::consume::consume(client, world, item),
+        Action::Pour { from, into } => connections::pour::pour(client, world, from, into),
+        Action::FillLantern { lantern, bottle } => {
+            connections::lantern::fill_lantern(client, world, lantern, bottle)
+        }
+        Action::Pick { x, y } => connections::pick_herb::start_pick(client, world, x, y),
+        Action::Picking { x, y } => connections::pick_herb::pick_now(client, world, x, y),
+        Action::Bench(ask) => connections::bench::bench_act(client, world, ask),
+        Action::Recipe(ask) => connections::recipe_book::answer(client, world, ask),
+        Action::Butcher { ask, now } => connections::butcher::act(client, world, ask, now),
+        Action::Extinguish => connections::campfire::extinguish::start_out(client, world),
+        // Nothing may harm anyone in The Way Inn.
+        Action::UseAbility { ability, .. } if sites::refuses_harm(client, ability) => (true, 0),
+        Action::UseAbility { ability, target } => {
+            connections::combat::start_ability(client, world, ability, target)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

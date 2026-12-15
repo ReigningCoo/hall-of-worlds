@@ -168,6 +168,13 @@ impl Energy {
         self.at = tick;
     }
 
+    /// The tick it was last worked out at (spent or settled): asking about an
+    /// earlier one counts nothing gained since, so a queue served at past
+    /// ticks starts here at the earliest.
+    pub fn since(&self) -> u64 {
+        self.at
+    }
+
     /// The first tick at or after `tick` when it can act, at this speed.
     pub fn ready_at(&self, tick: u64, speed: u32) -> u64 {
         let now = self.at(tick, speed);

@@ -3,6 +3,9 @@
 
 use super::{Client, Connections};
 
+/// The most a client can be waiting to do (a second of the quickest steps); more are dropped.
+pub(super) const MOST_WAITING: usize = 64;
+
 impl Client {
     /// How many things it asked to do are waiting their turn.
     pub(crate) fn waiting_len(&self) -> usize {
