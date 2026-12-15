@@ -10,11 +10,14 @@ use shared::sheet::Sheet;
 use shared::wear::Remover;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use super::{Client, Phase, SAVES_TROUBLE};
+use super::{Client, Phase};
 use crate::ServerWorld;
 use crate::ground::GroundTold;
 use crate::sites::{self, Visit};
 use crate::storage::{CharacterWorldSave, Everywhere};
+
+/// What a client is told when saves can't be reached. Nothing has been lost.
+const SAVES_TROUBLE: &str = "the server can't reach its saves just now: try again soon";
 
 impl Client {
     /// The embedded server's own player: logged in to `account` without a login.
@@ -71,6 +74,7 @@ impl Client {
             energy: Energy::default(),
             speed: NORMAL_SPEED,
             waiting: VecDeque::new(),
+            served_at: None,
             fight: Default::default(),
             pressing: None,
             alchemy: None,
@@ -138,6 +142,7 @@ impl Client {
         self.last_step = None;
         self.steps_done = 0;
         self.waiting.clear();
+        self.served_at = None;
         // The client forgets them too.
         self.seen_entities.clear();
         self.seen_headings.clear();
@@ -193,25 +198,6 @@ impl Client {
         self.inventory.favour_found_out(item);
         self.unsaved = true;
         false
-    }
-
-    /// If steps arrived this tick, tells the client where the player is
-    /// after the last of them. `false` if the client has gone.
-    pub(super) fn send_position(&mut self) -> bool {
-        let Some(step) = self.last_step.take() else {
-            return true;
-        };
-        // In the map's measure: units on levels and in the Hall.
-        let (x, y) = match (&self.visit, self.character.hall) {
-            (Some(visit), _) => (visit.spot().x, visit.spot().y),
-            (None, Some(at)) => {
-                let at = crate::hall::as_sent(self, at);
-                (at.x, at.y)
-            }
-            (None, None) => self.world_position(),
-        };
-        let map = self.map;
-        self.link.send(&ServerMessage::Position { map, step, x, y })
     }
 
     /// Saves the character if anything changed (only once welcomed: before

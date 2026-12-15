@@ -900,7 +900,7 @@ fn steps_wait_for_energy_in_order_and_time_brings_them() {
 }
 
 /// Into a made-up site's wide room, away from walls.
-fn enter_a_room(test: &mut TestClient) {
+pub(crate) fn enter_a_room(test: &mut TestClient) {
     test.send(&[ClientMessage::DevEnterSite {
         kind: shared::poi::PoiKind::Castle,
         seed: 1,

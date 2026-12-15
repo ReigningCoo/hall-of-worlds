@@ -82,6 +82,7 @@ pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorl
     // Dying stanches a bleeding wound.
     super::bleed::stanch(client);
     client.waiting.clear();
+    client.served_at = None;
     // Dying cures poisons, those still to start too, so one can't kill again.
     let poison = |source| matches!(source, Source::Poison | Source::FungusPoison(_));
     client

@@ -1,20 +1,19 @@
 //! Reading each client's messages, acting on queued steps, and joining a world.
 
 use bevy::prelude::*;
-use shared::energy::CHANGE_MAP_COST;
 use shared::protocol::ServerMessage;
 use shared::role::Permission;
 use shared::world::WorldId;
 
 use super::moving::change_world;
 use super::playtime::shows_activity;
-use super::{Action, Client, Connections, Phase, answer, chat, look_up, welcome};
+use super::{Client, Connections, Phase, answer, chat, look_up, welcome};
 use crate::accounts::Accounts;
-use crate::ground::{self};
 use crate::oidc::Logins;
 use crate::sites;
-use crate::{ServerOptions, ServerWorld, ServerWorlds, gates};
+use crate::{ServerOptions, ServerWorlds};
 
+mod act;
 mod forgotten;
 mod inn_moves;
 mod moves;
@@ -24,9 +23,9 @@ mod teleport;
 mod training;
 mod trap_work;
 
+pub(super) use act::act;
 use forgotten::put_out_of_forgotten_sites;
 use inn_moves::moved_in_or_out;
-use moves::{move_taken, step_taken};
 pub(crate) use sneaking::Sneak;
 
 /// Answers every message that has arrived, and forgets clients that have
@@ -130,89 +129,6 @@ pub(crate) fn handle_messages(
     crate::quests::answer_planet_logs(clients, &mut worlds);
     super::role_ask::refresh_roles(clients, accounts, &mut worlds);
     clients.retain(|client| !client.gone);
-}
-
-/// Does what a client has asked, as far as it has the energy, in order. `false` if gone.
-pub(super) fn act(client: &mut Client, world: &mut ServerWorld) -> bool {
-    let tick = world.action_clock.ticks();
-    // Nothing more once going into or out of the inn (`sites::move_inn`).
-    while client.energy.ready(tick, client.speed) && client.inn.moving.is_none() {
-        let Some(action) = client.waiting.pop_front() else {
-            break;
-        };
-        let map = client.map;
-        let from = client.standing();
-        let (stayed, cost) = match action {
-            Action::Step { number, step } => {
-                client.last_step = Some(number);
-                client.steps_done = number;
-                let step = client.stumbled_step(number, step);
-                let taken = step_taken(client, world, step);
-                client.moved_from(from, map);
-                client.walked_on(from, map, tick, taken)
-            }
-            Action::Move { number, to } => {
-                client.last_step = Some(number);
-                client.steps_done = number;
-                let taken = match client.stumbled_move(number, to) {
-                    Some(to) => move_taken(client, world, to),
-                    // Stumbled on the spot.
-                    None => (true, 0),
-                };
-                client.moved_from(from, map);
-                client.walked_on(from, map, tick, taken)
-            }
-            Action::Teleport { number, to } => {
-                client.last_step = Some(number);
-                client.steps_done = number;
-                let taken = teleport::teleport_taken(client, world, to);
-                client.moved_from(from, map);
-                taken
-            }
-            Action::EnterSite { chunk } => (sites::enter_poi(client, world, chunk), 0),
-            Action::EnterGate { entrance } => (gates::enter_gate(client, world, entrance), 0),
-            Action::UseExit | Action::Down | Action::Up if client.sheet.vitals.fighting(tick) => {
-                info!("Refused changing floors while fighting");
-                (true, 0)
-            }
-            Action::UseExit => (sites::use_exit(client, world), 0),
-            Action::Down => (sites::go_down(client, world), 0),
-            Action::Up => (sites::go_up(client, world), 0),
-            Action::OpenTrade { with } => (super::trade::open(client, world, with), 0),
-            Action::Trade(ask) => (super::trade::answer(client, world, ask), 0),
-            Action::Quest(ask) => (crate::quests::answer_quest(client, world, ask), 0),
-            Action::Ground(action) => ground::act(client, world, action),
-            Action::Door(ask) => sites::door_act(client, world, ask),
-            Action::Trap(ask) => sites::traps::answer_trap(client, world, ask),
-            Action::Consume { item } => super::consume::consume(client, world, item),
-            Action::Pour { from, into } => super::pour::pour(client, world, from, into),
-            Action::FillLantern { lantern, bottle } => {
-                super::lantern::fill_lantern(client, world, lantern, bottle)
-            }
-            Action::Pick { x, y } => super::pick_herb::start_pick(client, world, x, y),
-            Action::Picking { x, y } => super::pick_herb::pick_now(client, world, x, y),
-            Action::Bench(ask) => super::bench::bench_act(client, world, ask),
-            Action::Recipe(ask) => super::recipe_book::answer(client, world, ask),
-            Action::Butcher { ask, now } => super::butcher::act(client, world, ask, now),
-            Action::Extinguish => super::campfire::extinguish::start_out(client, world),
-            // Nothing may harm anyone in The Way Inn.
-            Action::UseAbility { ability, .. } if sites::refuses_harm(client, ability) => (true, 0),
-            Action::UseAbility { ability, target } => {
-                super::combat::start_ability(client, world, ability, target)
-            }
-        };
-        if !stayed {
-            return false;
-        }
-        let cost = if client.map == map {
-            cost
-        } else {
-            CHANGE_MAP_COST
-        };
-        client.energy.spend(tick, client.speed, cost);
-    }
-    // Walked or moved out of reach of a trade's shop: it closes.
-    super::trade::keep_in_reach(client, world)
 }
 
 /// Welcomes client `i`, whose character is decided. Anyone else playing that

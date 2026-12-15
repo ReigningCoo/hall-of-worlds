@@ -102,6 +102,7 @@ mod roads;
 mod role;
 mod role_ask;
 mod rub_ointment;
+mod send_position;
 mod send_sheet;
 mod set_online;
 mod smith;
@@ -116,6 +117,7 @@ mod trade;
 mod visited_gates;
 mod vitals;
 mod waiting;
+use waiting::MOST_WAITING;
 mod wearing;
 mod welcome;
 mod woodwork;
@@ -150,12 +152,6 @@ pub struct Connections {
     chat_items: chat::ChatItems,
     groups: group::Groups,
 }
-
-/// What a client is told when saves can't be reached. Nothing has been lost.
-const SAVES_TROUBLE: &str = "the server can't reach its saves just now: try again soon";
-
-/// The most a client can be waiting to do (a second of the quickest steps); more are dropped.
-const MOST_WAITING: usize = 64;
 
 /// One connected client: its character, where it is and what it has been sent.
 pub struct Client {
@@ -237,6 +233,8 @@ pub struct Client {
     pub(crate) speed: u32,
     /// What it asked to do and hasn't the energy for yet, in order; the ability winding up and attacks.
     waiting: VecDeque<Action>,
+    /// The tick its queue was served up to while actions waited; `None` once empty (`messages/act.rs`).
+    served_at: Option<u64>,
     fight: crate::combat::Fight,
     /// What Press Oil or Press Juice (a fruit) presses while it goes on.
     pressing: Option<shared::potion::Pressing>,
