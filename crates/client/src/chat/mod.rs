@@ -5,6 +5,7 @@
 
 mod candidates;
 mod complete;
+mod fab;
 mod group;
 mod icon;
 mod keys;
@@ -53,12 +54,17 @@ impl Plugin for ChatPlugin {
                     receive::read_server,
                     open::read_presses,
                     open::focus_on_drop,
+                    fab::take_chosen,
                     open::open_by_key.run_if(not(in_state(GameView::Connecting))),
                     panel::show_panel,
                     panel::show_tabs,
                     lines::show_lines,
                 )
                     .chain(),
+            )
+            .add_systems(
+                Update,
+                fab::offer_tell.in_set(crate::common::FabSystems::Answer),
             );
     }
 }

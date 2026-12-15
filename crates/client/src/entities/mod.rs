@@ -3,6 +3,7 @@
 
 mod boss_look;
 mod dressed;
+mod fab;
 mod facing;
 mod fall;
 mod flash;
@@ -65,6 +66,7 @@ impl Plugin for EntitiesPlugin {
                     flash::flash_harmed.after(read_server),
                     facing::read_turns.after(read_server),
                     boss_look::show_bosses.after(read_server),
+                    fab::find_creatures.in_set(crate::common::FabSystems::Find),
                 ),
             );
     }

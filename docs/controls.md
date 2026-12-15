@@ -55,7 +55,7 @@ Holding a ranged weapon (a bow, a crossbow, a sling, something to throw) gives y
 
 ## The menu of choices
 
-Right-click anything in the play area, or hold a finger still on it, and a ring of round buttons opens round that point, one for each thing you can do there: on the ground Walk here and Mark (only in the wilderness), and Examine on anything with a name. More choices come with later updates.
+Right-click anything in the play area, or hold a finger still on it, and a ring of round buttons opens round that point, one for each thing you can do there: on the ground Walk here and Mark (only in the wilderness); on a creature Attack, Ranged Attack and Cast (the spells on your action bar that can go at them); on another player Trade, Tell and Group (Invite, Promote, Remove); Talk to The Way Inn's folk, Trade with those who trade; on a body Butcher and Open; and Examine on anything with a name. More choices come with later updates.
 
 | Action | Keyboard and mouse | Touch |
 | ------ | ------------------ | ----- |
@@ -65,7 +65,7 @@ Right-click anything in the play area, or hold a finger still on it, and a ring 
 | Open a group (a choice with more round it, such as Mark) | Rest the pointer on it, or click it | Tap it |
 | Close it | Esc, right-click, or click anywhere else | Tap anywhere else |
 
-Each choice takes in its whole slice of the ring, so a quick flick towards it is enough. The middle names what the menu is about, then the choice you point at; resting on a choice also shows its name beside it. A grey choice can't be done now, and says why. When several things are at the point, the others are under Also here. Opening the menu on a creature makes it your target at once. Dragging with the right button still turns the camera.
+Each choice takes in its whole slice of the ring, so a quick flick towards it is enough. The middle names what the menu is about, then the choice you point at; resting on a choice also shows its name beside it. A grey choice can't be done now, and says why; one that is only too far away can still be picked, and you walk there first and then do it. When several things are at the point, the others are under Also here. Opening the menu on a creature makes it your target at once. Dragging with the right button still turns the camera.
 
 ## Targeting
 

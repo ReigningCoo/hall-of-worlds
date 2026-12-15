@@ -22,8 +22,23 @@ pub enum FabCategory {
     Named,
     /// Ground that can be walked to: Walk here, Mark ▸ and later more.
     Walkable,
-    /// A creature (later: spells by friend or enemy).
+    /// A creature seen: Cast ▸ with the bar's spells for a friend or an enemy
+    /// (`abilities`).
     Creature,
+    /// A creature that can be fought (every mob; no fighting players yet):
+    /// Attack, Ranged Attack (`abilities`). Set by `entities`.
+    Hostile,
+    /// Another player's character: Tell (`chat`), Group ▸ (`group`). Set by
+    /// `entities`.
+    Player,
+    /// Someone to talk to (The Way Inn's folk): Talk (`talk`). Set by
+    /// `entities`.
+    Talks,
+    /// Someone who trades (players, NPCs the server would trade with): Trade
+    /// (`trade`, which sets it by its own rule).
+    Trades,
+    /// A body: Butcher, Open (`butcher`, which sets it).
+    Corpse,
 }
 
 impl FabCategory {

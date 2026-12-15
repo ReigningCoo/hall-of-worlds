@@ -11,6 +11,7 @@ mod asked;
 mod bars;
 mod button;
 mod entries;
+mod fab;
 mod input;
 mod markup;
 mod members;
@@ -41,6 +42,13 @@ impl Plugin for GroupPlugin {
                 ),
             )
             .add_systems(Update, (button::bind_button, button::show_button))
+            .add_systems(
+                Update,
+                (
+                    fab::offer_group.in_set(crate::common::FabSystems::Answer),
+                    fab::take_chosen,
+                ),
+            )
             .add_systems(
                 Update,
                 (

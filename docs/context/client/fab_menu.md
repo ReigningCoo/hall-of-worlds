@@ -1,6 +1,6 @@
 # client: fab_menu
 
-The menu of choices (a radial "FAB" menu, FAB menu plan PR 1 of 5): a right click, a right press held still, or a finger held still on the play area opens a ring of round buttons round the point, each an action for what is there, grouped ones in a submenu ring, ones that can't be done now greyed with the reason. It opens the menu, lets the player point and pick, and draws it; it doesn't know any action but its own (Examine, "Also here"): feature modules offer theirs for the target's categories and act on what is picked (`common::fab`). Plan and owner's choices: `~/.claude/plans/i-want-to-create-stateless-seal-of-95898d8f-…md`, `decisions.md` (2026-12-15).
+The menu of choices (a radial "FAB" menu, FAB menu plan PRs 1 and 2 of 5): a right click, a right press held still, or a finger held still on the play area opens a ring of round buttons round the point, each an action for what is there, grouped ones in a submenu ring, ones that can't be done now greyed with the reason. It opens the menu, lets the player point and pick, and draws it; it doesn't know any action but its own (Examine, "Also here"): feature modules offer theirs for the target's categories and act on what is picked (`common::fab`). Plan and owner's choices: `~/.claude/plans/i-want-to-create-stateless-seal-of-95898d8f-…md`, `decisions.md` (2026-12-15).
 
 ## Files
 
@@ -19,7 +19,7 @@ The menu of choices (a radial "FAB" menu, FAB menu plan PR 1 of 5): a right clic
 
 ## Public API
 
-- `FabMenuPlugin`. What other modules use is in `common` (`fab.rs`, `fab/`): `FabMenu` (resource: `open`, `items`; `target()`, `offer()`, `fresh_mut()`), `FabOpen` (`things`, `chosen`, `fresh`), `FabTarget` (`thing`, `name`, `categories`, `at`, `cell`), `FabThing`, `FabCategory` (`Named`, `Walkable`, `Creature`), `FabCategories`, `FabItem` (`key`, `icon`, `label`, `slot`, `group`, `state`), `FabIcon` (`Icon` by asset name, `Picture` by `dom::Pictures` name), `FabState` (`Ready`, `OutOfReach` (picking walks first), `Unable`), `fab_slot`, `FabSystems`, `FabChosen { key, target, walk }`, `FabOpened(Vec2)`.
+- `FabMenuPlugin`. What other modules use is in `common` (`fab.rs`, `fab/`): `FabMenu` (resource: `open`, `items`; `target()`, `offer()`, `fresh_mut()`), `FabOpen` (`things`, `chosen`, `fresh`), `FabTarget` (`thing`, `name`, `categories`, `at`, `cell`), `FabThing`, `FabCategory` (`Named`, `Walkable`, `Creature`, `Hostile`, `Player`, `Talks`, `Trades`, `Corpse`), `FabCategories`, `FabItem` (`key`, `icon`, `label`, `slot`, `group`, `state`), `FabIcon` (`Icon` by asset name, `Picture` by `dom::Pictures` name), `FabState` (`Ready`, `OutOfReach` (picking walks first), `Unable`), `fab_slot`, `FabSystems`, `FabChosen { key, target, walk }`, `FabOpened(Vec2)`.
 
 ## Depends on
 
@@ -28,6 +28,7 @@ The menu of choices (a radial "FAB" menu, FAB menu plan PR 1 of 5): a right clic
 ## Used by
 
 - Through `common`: `target` (`FabOpened`: targets a creature at once, or clears the target), `dungeon_map` (`face_point/fab.rs`: finds the cell, names and makes the ground `Walkable`, offers and does Walk here), `map_marks` (`fab.rs`: Mark ▸ with the ten icons, wilderness only), `view3d` (no camera turning while open).
+- Creatures (PR 2): `entities` (`fab.rs`: `Player`, `Hostile`, `Talks`), `abilities` (`fab/`: Attack, Ranged Attack on `Hostile`; Cast ▸ with the bar's spells on `Creature`), `trade` (`fab.rs`: finds `Trades`, offers Trade), `talk` (`inn/fab.rs`: Talk on `Talks`), `chat` (`fab.rs`: Tell on `Player`), `group` (`fab.rs`: Group ▸ Invite, Promote, Remove on `Player`), `butcher` (`fab.rs`: finds `Corpse`, offers Butcher and Open).
 
 ## Notes
 
@@ -36,4 +37,5 @@ The menu of choices (a radial "FAB" menu, FAB menu plan PR 1 of 5): a right clic
 - Several things at one point: the topmost is the target, the rest (the ground too, when it can be walked to) are "Also here".
 - The menu stays where it opened while the game goes on (movement keys still work); a right drag doesn't turn the camera while it is open. Nothing behind it is pointed at or named while open (its layer is the `dom::Hit` target).
 - Its pieces are UI nodes made in code, not markup: a ring at angles, round, needs placing markup doesn't do. Sizes are in interface pixels, so `UiScale` scales it.
+- What each kind shows, by slot (`fab_slot`): a mob Attack, Ranged Attack, Cast ▸, Talk (inn folk), Trade (those who trade), Examine; a player Cast ▸, Trade, Tell, Group ▸, Examine; a body Butcher, Open, Examine. Out of reach is walked to by each owner's usual way: `abilities`' queue and `player::Approach` (Ranged Attack into its range), `talk`'s `ask_folk`, `trade`'s approach then `OpenTradeWith`, `butcher`'s walk to the body's cell.
 - Not built yet: highlighting doors, benches and plants a menu is about (PR 3; a creature gets the target's reticule, and a menu pushed from an edge draws a line and ring back to the point), keys' numbers shown on the buttons, gamepad.

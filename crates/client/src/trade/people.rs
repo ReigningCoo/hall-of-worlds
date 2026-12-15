@@ -27,7 +27,13 @@ pub(super) struct Seen {
 
 /// Whether the server would trade with this NPC (besides its being in sight).
 fn trades(seen: &Seen) -> bool {
-    seen.kind.alignment_leaning().is_some() && seen.feeling != Feeling::Unfriendly
+    npc_trades(seen.kind, seen.feeling)
+}
+
+/// Whether the server would trade with an NPC of this kind feeling this way:
+/// a people kind (one with an alignment) not unfriendly.
+pub(super) fn npc_trades(kind: CreatureKind, feeling: Feeling) -> bool {
+    kind.alignment_leaning().is_some() && feeling != Feeling::Unfriendly
 }
 
 /// The players and the NPCs within reach of `at`, each nearest first (beggars

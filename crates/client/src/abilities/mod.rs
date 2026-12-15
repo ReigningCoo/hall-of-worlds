@@ -17,6 +17,7 @@ mod cast_bar;
 mod cast_design;
 mod defend;
 mod drag;
+mod fab;
 mod ferment;
 mod held;
 mod icons;
@@ -85,6 +86,10 @@ impl Plugin for AbilitiesPlugin {
                     drag::drop_abilities.after(HoldObjects),
                 ),
             )
+            .add_systems(
+                Update,
+                (fab::offer_fighting, fab::offer_cast).in_set(crate::common::FabSystems::Answer),
+            )
             // Once the page and the slots have drawn themselves.
             .add_systems(PostUpdate, mark::mark_abilities.after(DrawObjects))
             .add_systems(
@@ -102,7 +107,7 @@ impl Plugin for AbilitiesPlugin {
                     // automatic abilities if nothing else is waiting.
                     cancel::cancel_by_moving,
                     approach::take_approached,
-                    use_slots::use_slots,
+                    (use_slots::use_slots, fab::take_chosen).chain(),
                     (cast_design::take_cast_designs, shoot::take_aimed),
                     manual::ask_wanted,
                     use_ability::use_automatic,
