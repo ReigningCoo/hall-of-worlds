@@ -9,7 +9,7 @@ use shared::protocol::ServerMessage;
 
 use crate::common::{OwnVitals, ToldVitals};
 use crate::connection::FromServer;
-use crate::dom::{Template, bottom_strip, document};
+use crate::dom::{DomInput, Template, bottom_strip, document};
 use crate::html;
 use crate::widgets::UiId;
 
@@ -41,7 +41,9 @@ pub struct VitalsPlugin;
 
 impl Plugin for VitalsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, (spawn_circle, killed::spawn_killed))
+        app.init_resource::<killed::Killed>()
+            .add_systems(Startup, (spawn_circle, killed::spawn_killed))
+            .add_systems(PreUpdate, killed::take_input.in_set(DomInput::Modal))
             .add_systems(
                 Update,
                 (bind_circle, take_vitals, show::show_circle).chain(),
