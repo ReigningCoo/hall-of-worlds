@@ -15,7 +15,8 @@
 //! unless it is penned (a dovecote's pigeons stay in their pen, walking: the
 //! server's mover). Chickens, ducks, geese and the other kept birds walk (a
 //! short flutter isn't worth a flight), and so do birdfolk, as players of
-//! their kind do. Wild birds and bats come with PR 18. A floating eye floats
+//! their kind do. The wild birds (crow, raven, hawk, eagle, owl, vulture) and
+//! the bat (PR 18) always fly. A floating eye floats
 //! over water, holes and fences as a flyer does (`mob::kind_footing`) but
 //! keeps to its one height: always within reach, never landing.
 
@@ -40,7 +41,11 @@ pub const LAND_AFTER_TICKS: u64 = 60;
 
 /// Whether this kind flies (and so has a `Flight`): see the module's notes.
 pub fn flies(kind: CreatureKind) -> bool {
-    matches!(kind, CreatureKind::Pigeon)
+    use CreatureKind as K;
+    matches!(
+        kind,
+        K::Pigeon | K::Crow | K::Raven | K::Hawk | K::Eagle | K::Owl | K::Vulture | K::Bat
+    )
 }
 
 /// Whether others' blows reach someone at this height (`None`: not a flyer,

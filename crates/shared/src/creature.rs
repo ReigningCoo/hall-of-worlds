@@ -32,6 +32,7 @@ mod size;
 mod taurs;
 mod venom;
 mod vermin;
+mod wild_birds;
 mod woodland;
 
 pub use crate::behaviour::Temper;
@@ -46,10 +47,11 @@ pub use size::Size;
 
 impl CreatureKind {
     /// Every kind, alphabetically.
-    pub const ALL: [Self; 68] = [
+    pub const ALL: [Self; 75] = [
         Self::Alpaca,
         Self::Antelope,
         Self::BactrianCamel,
+        Self::Bat,
         Self::Bear,
         Self::Beggar,
         Self::Birdfolk,
@@ -60,12 +62,14 @@ impl CreatureKind {
         Self::Chicken,
         Self::Coo,
         Self::Crocodile,
+        Self::Crow,
         Self::Deer,
         Self::Donkey,
         Self::Drider,
         Self::Dromedary,
         Self::Duck,
         Self::Dwarf,
+        Self::Eagle,
         Self::Elf,
         Self::Elk,
         Self::FloatingEye,
@@ -83,6 +87,7 @@ impl CreatureKind {
         Self::Guineafowl,
         Self::Halfling,
         Self::Hare,
+        Self::Hawk,
         Self::Horse,
         Self::Human,
         Self::Hyena,
@@ -98,11 +103,13 @@ impl CreatureKind {
         Self::MuscovyDuck,
         Self::Ooze,
         Self::Orc,
+        Self::Owl,
         Self::Pig,
         Self::Pigeon,
         Self::Python,
         Self::Quail,
         Self::Rabbit,
+        Self::Raven,
         Self::Reindeer,
         Self::ScorpionMan,
         Self::Sheep,
@@ -111,6 +118,7 @@ impl CreatureKind {
         Self::Tortoise,
         Self::Turkey,
         Self::Viper,
+        Self::Vulture,
         Self::WaterBuffalo,
         Self::WildDog,
         Self::Wolf,

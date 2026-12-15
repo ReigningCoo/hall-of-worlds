@@ -1,7 +1,7 @@
 //! A mob's choice, in place of the separate rules it had: about those it sees
 //! each tick (`choose`), and about whoever has just harmed it (`after_harm`).
 
-use shared::behaviour::{BehaviourDef, Behaviours};
+use shared::behaviour::{BehaviourDef, Behaviours, ROUSED_WITHIN};
 use shared::dungeon::Level;
 use shared::grimoire::Grimoire;
 use shared::sheet::Feeling;
@@ -40,10 +40,13 @@ pub(in super::super) fn choose(
     (behaviours, grimoire, brain): (&Behaviours, &Grimoire, Option<&Judged>),
     tick: u64,
 ) -> (Option<Doing>, Scores) {
-    // Only what is in its cone: sneaking up behind works.
+    // Only what is in its cone: sneaking up behind works. Roosting, only
+    // someone close rouses it (`roost.rs`).
+    let roosting = mob.roosting();
     let seen: Vec<Seen> = (spots.iter())
         .filter(|spot| in_view(mob, level, spot))
         .map(|spot| Seen::of(mob, spot, near_fire(fires, spot.position)))
+        .filter(|one| !roosting || one.apart <= ROUSED_WITHIN)
         .collect();
     let def = behaviours.of(mob.kind);
     let enemy = seen.iter().any(|one| one.enemy);
@@ -52,7 +55,9 @@ pub(in super::super) fn choose(
     if let Some(urgent) = urgent_option(mob, level, lying, (def, grimoire), fight, tick) {
         return grab(mob, urgent, tick);
     }
-    let take = take_option(mob, level, (lying, fires), (def, grimoire), tick);
+    let take = (!roosting)
+        .then(|| take_option(mob, level, (lying, fires), (def, grimoire), tick))
+        .flatten();
     if seen.is_empty() && take.is_none() {
         return (None, Scores::default());
     }

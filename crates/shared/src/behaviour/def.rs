@@ -125,6 +125,10 @@ pub struct BehaviourDef {
     /// a bag is, and eats from there a while.
     #[serde(default)]
     pub scavenges: bool,
+    /// When it is out and about (Bestiary plan PR 18): out of its hours it
+    /// roosts.
+    #[serde(default)]
+    pub active: super::Active,
     /// How it takes to other bands of its own race.
     #[serde(default = "neutral")]
     pub other_bands: Relation,

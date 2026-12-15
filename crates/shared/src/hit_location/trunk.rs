@@ -4,7 +4,7 @@
 //! a floating eye's ball and eye (`orb.rs`).
 
 use super::part::{Facing, HitPart, PartKind};
-use crate::body::{Girdle, Jelly, Layout, Side, Wings};
+use crate::body::{Girdle, Jelly, Layout, Side};
 
 /// A spine leaning less than this (degrees) is upright, as a person's; more,
 /// level, as a beast's.
@@ -115,7 +115,7 @@ fn level(layout: &Layout, parts: &mut Vec<HitPart>) {
         high,
         area(deep, 2 * half),
     ));
-    let side_kind = if layout.parts.wings == Wings::Folded {
+    let side_kind = if layout.parts.wings.folding() {
         PartKind::Wing
     } else {
         PartKind::Flank

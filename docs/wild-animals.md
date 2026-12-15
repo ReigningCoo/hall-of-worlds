@@ -6,7 +6,7 @@ parent: Gameplay
 
 # Wild animals
 
-The wilderness between places has its own animals: wolves, deer, wild boar, foxes and hares, the bears and big cats that hunt them, the plains' antelope, bison and elk with the wild dogs, jackals and hyenas that follow them, crocodiles by hot rivers, giant lizards and tortoises, as well as the wild and runaway forms of farm animals. Each lives in the lands that suit it, and herds and packs keep together. How creatures fight is on [Creatures](creatures), and what a killed animal gives is on [Butchery](butchery). Back to [Gameplay](gameplay).
+The wilderness between places has its own animals: wolves, deer, wild boar, foxes and hares, the bears and big cats that hunt them, the plains' antelope, bison and elk with the wild dogs, jackals and hyenas that follow them, crocodiles by hot rivers, giant lizards and tortoises, the birds overhead (crows, ravens, hawks, eagles, owls and vultures) and bats, as well as the wild and runaway forms of farm animals. Each lives in the lands that suit it, and herds and packs keep together. How creatures fight is on [Creatures](creatures), and what a killed animal gives is on [Butchery](butchery). Back to [Gameplay](gameplay).
 
 ## Kinds
 
@@ -31,8 +31,17 @@ The wilderness between places has its own animals: wolves, deer, wild boar, foxe
 | Crocodile | By rivers and shallows in hot lands | 1 or 2 | Lies still in wait and seizes what comes near |
 | Giant lizard | Jungles, savanna and hot deserts; rarely hot woods and grassland | Alone | Guards its ground; bites and claws |
 | Tortoise | Hot savanna, deserts and grassland | 1 to 3 | Slow and harmless, in a heavy shell |
+| Crow | Fields and woods, often near farms and towns | Flocks of 2 to 6 | Shy; eats what others leave and picks up coins |
+| Raven | Northern forests, tundra, deserts and cliffs | 1 or 2 | Clever; takes small animals and scraps |
+| Hawk | Woods, grassland and savanna | Alone | Hunts small animals and birds |
+| Eagle | High ground in the north and in deserts; rarely open woods | 1 or 2 | Guards its ground; hunts hares, foxes and birds |
+| Owl | Forests, ruins and towers | Alone | Hunts small animals by night, roosts by day |
+| Vulture | Hot savanna and deserts | 2 to 4 | Shy; gathers to eat the dead |
+| Bat | Caves and crypts; rarely jungles | Colonies of 3 to 6 | Out by night, roosting by day; guards its roost |
 
 Not every planet has every animal: each world has its own mix of creatures.
+
+Birds and bats fly: high and out of reach while travelling, coming low to fight and landing to rest. Blows only reach one that is low or landed; arrows, thrown weapons and spells reach it at any height. Owls and bats sleep through the day, and one roosting only wakes when someone comes close.
 
 ## Looks
 
@@ -57,7 +66,14 @@ Not every planet has every animal: each world has its own mix of creatures.
 - **Giant lizards** are grey, dark grey or brown, with pale spots or dark bands, walking low and sprawling as crocodiles do.
 - **Tortoises** are brown, grey or dark, carrying a domed shell, some with pale plates on it.
 
-Males and females differ a little in size: stags and boars are bigger than hinds and sows, while doe hares are bigger than jacks. Among the predators every male is bigger, a bear boar most of all, except the hyena: females lead the clan and are the bigger. Bison bulls are much bigger than cows. Bull crocodiles are much bigger than females; male lizards and tortoises a little.
+- **Crows** are black or grey, some with a black hood; **ravens** are bigger and black, with a shaggy throat.
+- **Hawks** are brown, slate or rufous, some with a pale belly, with a short hooked beak.
+- **Eagles** are dark brown or brown, some with a golden nape or a white head, with a big hooked beak.
+- **Owls** are tawny, grey, pale gold or snowy, many with a pale face, a big round head and ear tufts.
+- **Vultures** are tawny or black, with a long bare neck and a bare pink or grey head.
+- **Bats** are brown, dark brown, golden or black, with long ears and thin leather wings in a darker shade.
+
+Among hawks, eagles and owls the females are bigger. Males and females otherwise differ a little in size: stags and boars are bigger than hinds and sows, while doe hares are bigger than jacks. Among the predators every male is bigger, a bear boar most of all, except the hyena: females lead the clan and are the bigger. Bison bulls are much bigger than cows. Bull crocodiles are much bigger than females; male lizards and tortoises a little.
 
 ## Young
 
@@ -98,6 +114,8 @@ Antelope and elk run from you, and bison leave you be unless you come too close 
 
 A crocodile lies still by the water and hardly moves until something comes near, then seizes it; its scales turn most blows, and it sees in the dark. A giant lizard guards its ground too, with teeth and claws. Tortoises are slow and do no harm, and their shells are very hard to get through.
 
+Hawks, eagles and owls hunt rabbits, quail and pigeons, eagles hares and foxes too, and ravens take rabbits and quail. Crows, ravens, eagles and vultures are scavengers: vultures gather at any body left lying, and crows pick up coins they find as well. Crows and vultures keep away from you; hawks, ravens and owls leave you be. An eagle guards its ground with its talons and beak, and a colony of bats swarms at whoever troubles its roost, biting. Owls and bats see in the dark, and bats fear fire.
+
 ## What they give
 
 A killed animal can be butchered like a farm animal:
@@ -122,3 +140,5 @@ A killed animal can be butchered like a farm animal:
 | Crocodile | Crocodile | Crocodile skin, tanned into a prized leather |
 | Giant lizard | Lizard | Lizard skin, tanned into leather |
 | Tortoise | Tortoise | None: its shell is no hide |
+
+Birds and bats give nothing to butcher yet.

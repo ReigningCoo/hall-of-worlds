@@ -271,6 +271,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     start_casts(world, casts);
     crate::connections::take_mob_blows(clients, world, blows, tick);
     // Flyers rise, swoop and land (Bestiary plan PR 17).
+    super::flight::roost_all(world);
     super::flight::fly_all(world, tick);
     // Floating eyes' gazes hold whoever they look at (Bestiary plan PR 16).
     super::gaze::gaze_all(clients, world, tick);

@@ -10,13 +10,16 @@ use super::livestock_birds::{DUCK, GOOSE, GUINEAFOWL, MUSCOVY_DUCK, PIGEON, QUAI
 use super::livestock_more::{
     ALPACA, BACTRIAN_CAMEL, DONKEY, DROMEDARY, LLAMA, MULE, RABBIT, REINDEER,
 };
-use super::peoples::{BIRDFOLK, DWARF, ELF, GOBLIN, HALFLING, LIZARDFOLK, MINOTAUR, ON_TOES, ORC};
+use super::peoples::{
+    BEGGAR, BIRDFOLK, DWARF, ELF, GOBLIN, HALFLING, LIZARDFOLK, MINOTAUR, ON_TOES, ORC,
+};
 use super::plains::{ANTELOPE, BISON, ELK, HYENA, JACKAL, WILD_DOG};
 use super::predators::{BEAR, LEOPARD, LION, LYNX, TIGER};
 use super::reptiles::{CROCODILE, GIANT_LIZARD, TORTOISE};
 use super::serpents::{PYTHON, VIPER};
 use super::taurs::{DRIDER, SCORPION_MAN};
 use super::vermin::{GIANT_BEETLE, GIANT_CENTIPEDE};
+use super::wild_birds::{BAT, CROW, EAGLE, HAWK, OWL, RAVEN, VULTURE};
 use super::woodland::{BOAR, DEER, FOX, HARE};
 use super::{BodyPart, CreatureDef, CreatureKind, Layer, Location, Size};
 use crate::sheet::{Ability, Trait};
@@ -184,21 +187,14 @@ impl CreatureKind {
             Self::Lizardfolk => LIZARDFOLK,
             Self::Minotaur => MINOTAUR,
             Self::Orc => ORC,
-            Self::Beggar => CreatureDef {
-                name: "Beggar",
-                weight: 55_000,
-                size: Size::Medium,
-                inventory: (2, 2),
-                body: &TEN_FINGERS,
-                speed: 80,
-                uses_stairs: true,
-                playable: false,
-                attributes: medians(60, 70, 60, 90),
-                bonus_set: &[],
-                skills: &[("gathering/foraging", 1_000)],
-                abilities: &[],
-                looks: &[HairColour, HairStyle, Beard, SkinShade, Height],
-            },
+            Self::Beggar => BEGGAR,
+            Self::Bat => BAT,
+            Self::Crow => CROW,
+            Self::Eagle => EAGLE,
+            Self::Hawk => HAWK,
+            Self::Owl => OWL,
+            Self::Raven => RAVEN,
+            Self::Vulture => VULTURE,
             Self::Centaur => CreatureDef {
                 name: "Centaur",
                 weight: 500_000,

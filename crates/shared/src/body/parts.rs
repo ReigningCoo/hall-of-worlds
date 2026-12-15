@@ -16,6 +16,9 @@ pub enum Snout {
     Beak,
     /// A duck's or a goose's: broad, flat and rounded at the tip.
     Bill,
+    /// A bird of prey's or a crow's: deep at the base and hooked down at the
+    /// tip (Bestiary plan PR 18).
+    Hooked,
 }
 
 /// Horns on the head.
@@ -114,6 +117,17 @@ pub enum Wings {
     Arms,
     /// A bird's wings, folded along its sides.
     Folded,
+    /// A bat's wings: bare leather stretched over long fingers, folded along
+    /// its sides at rest (Bestiary plan PR 18).
+    Leather,
+}
+
+impl Wings {
+    /// Wings of its own folded along its sides, beating as it flies: a bird's
+    /// or a bat's (not arms that are wings).
+    pub fn folding(self) -> bool {
+        matches!(self, Wings::Folded | Wings::Leather)
+    }
 }
 
 /// What covers a trunk beyond its plain coat (`Parts::coat_length`).

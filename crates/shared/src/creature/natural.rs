@@ -130,6 +130,11 @@ impl CreatureKind {
             Rabbit | Hare => &[N::Bite, N::Claws],
             Chicken | Guineafowl | Turkey => &[N::Beak, N::Spurs],
             Duck | Goose | MuscovyDuck | Pigeon | Quail => &[N::Beak],
+            // Hunters strike with their talons, then tear with their hooked
+            // beaks; crows, ravens and vultures peck; a bat bites.
+            Eagle | Hawk | Owl => &[N::Spurs, N::Beak],
+            Crow | Raven | Vulture => &[N::Beak],
+            Bat => &[N::Bite],
         }
     }
 
@@ -166,14 +171,14 @@ impl CreatureKind {
                 NaturalArmour::all(ToughSkin)
             }
             Kobold | Lizardfolk => NaturalArmour::all(FineScales),
-            Birdfolk | Chicken | Duck | Goose | Guineafowl | MuscovyDuck | Pigeon | Quail
-            | Turkey => Some(NaturalArmour {
+            Birdfolk | Chicken | Crow | Duck | Eagle | Goose | Guineafowl | Hawk | MuscovyDuck
+            | Owl | Pigeon | Quail | Raven | Turkey | Vulture => Some(NaturalArmour {
                 coat: Feathers,
                 cover: 800,
                 over: Over::All,
             }),
             Antelope | Deer | Elk | Fox | Goat | Hare | Hyena | Jackal | Leopard | Lion | Lynx
-            | Rabbit | Reindeer | Tiger | WildDog | Wolf => NaturalArmour::all(Fur),
+            | Rabbit | Reindeer | Tiger | WildDog | Wolf | Bat => NaturalArmour::all(Fur),
             Bear | Bison | Boar | Coo | Yak => NaturalArmour::all(Shaggy),
             Alpaca | Llama | Sheep => NaturalArmour::all(Fleece),
             BactrianCamel | Cattle | Dromedary | Pig | WaterBuffalo => NaturalArmour::all(Hide),

@@ -31,7 +31,8 @@ impl Colours {
     };
 
     /// A creature of this kind looking like this: plain where it has no choice. A body
-    /// covered in feathers alone (a bird's) is drawn in its feathers' colour.
+    /// covered in feathers alone (a bird's) is drawn in its feathers' colour; wings
+    /// with no feathers (a bat's) in its coat's, darker.
     pub fn of(kind: CreatureKind, appearance: &Appearance) -> Self {
         let skin = appearance
             .skin(kind)
@@ -42,7 +43,10 @@ impl Colours {
             skin,
             coat,
             mane: darker(coat),
-            feathers: appearance.feathers(kind).unwrap_or(Self::PLAIN.feathers),
+            // A bat's leather wings: its coat, darker.
+            feathers: (appearance.feathers(kind))
+                .or_else(|| appearance.coat(kind).map(darker))
+                .unwrap_or(Self::PLAIN.feathers),
             hair: appearance.hair_colour(kind).unwrap_or(Self::PLAIN.hair),
             marks: appearance.marks(kind),
         }

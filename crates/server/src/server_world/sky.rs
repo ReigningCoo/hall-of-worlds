@@ -1,5 +1,5 @@
 //! The world's moons as quests see them: how many, and whether one is in the
-//! sky now (`shared::quest::Need::Moon`); whether it is moonlit; and whether
+//! sky now (`shared::quest::Need::Moon`); whether it is day or moonlit; and whether
 //! rain can be caught at a place (Rain Water).
 
 use shared::celestial::ColourName;
@@ -24,6 +24,14 @@ impl ServerWorld {
         let hours = self.minutes() / MINUTES_PER_HOUR;
         let index = self.celestial.sun_count() + usize::from(moon);
         (self.celestial.at(hours).get(index)).is_some_and(|now| now.is_up())
+    }
+
+    /// Whether any sun is in the sky now: day, for creatures out by day or by
+    /// night (`shared::behaviour::Active`, the mobs' `roost.rs`).
+    pub(crate) fn daytime(&self) -> bool {
+        let hours = self.minutes() / MINUTES_PER_HOUR;
+        let now = self.celestial.at(hours);
+        (now.iter().take(self.celestial.sun_count())).any(|sun| sun.is_up())
     }
 
     /// Whether no sun is in the sky now and at least one moon is: Moon Water

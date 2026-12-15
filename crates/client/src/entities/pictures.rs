@@ -27,7 +27,8 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::WaterBuffalo
         | CreatureKind::Bison
         | CreatureKind::Yak => "monsters/cowright.png",
-        // (No rabbit, hare or other kept bird among the pictures yet.)
+        // (No rabbit, hare, other kept bird, wild bird or bat among the pictures
+        // yet.)
         CreatureKind::Chicken
         | CreatureKind::Rabbit
         | CreatureKind::Hare
@@ -37,7 +38,14 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::Turkey
         | CreatureKind::Guineafowl
         | CreatureKind::Pigeon
-        | CreatureKind::Quail => "monsters/chicken1.png",
+        | CreatureKind::Quail
+        | CreatureKind::Crow
+        | CreatureKind::Raven
+        | CreatureKind::Hawk
+        | CreatureKind::Eagle
+        | CreatureKind::Owl
+        | CreatureKind::Vulture
+        | CreatureKind::Bat => "monsters/chicken1.png",
         CreatureKind::Drider | CreatureKind::GiantSpider => "monsters/spiderblack.png",
         // (No ant among the pictures yet; its model stands on the token anyway.)
         CreatureKind::GiantAnt | CreatureKind::GiantBeetle | CreatureKind::GiantCentipede => {
@@ -98,6 +106,13 @@ pub(super) fn picture_size(kind: CreatureKind) -> TokenSize {
         | CreatureKind::Guineafowl
         | CreatureKind::Pigeon
         | CreatureKind::Quail
+        | CreatureKind::Crow
+        | CreatureKind::Raven
+        | CreatureKind::Hawk
+        | CreatureKind::Eagle
+        | CreatureKind::Owl
+        | CreatureKind::Vulture
+        | CreatureKind::Bat
         | CreatureKind::Goat
         | CreatureKind::Pig
         | CreatureKind::Sheep
