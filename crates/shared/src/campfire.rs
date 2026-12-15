@@ -2,16 +2,19 @@
 //! Make Campfire, learned on first carrying kindling (no tinderbox). Each
 //! piece of kindling burns 5 to 10 real minutes by its wood, it holds at most
 //! `MAX_KINDLING` unburnt and is fed while it burns; it gives light while lit
-//! and leaves Ash when it burns out. A `cooking::Heat::Fire` source later.
-//! The server keeps fires and decides; the client draws them. See
+//! and leaves Ash when it burns out, or is put out by hand (`extinguish`),
+//! leaving its unburnt kindling. A `cooking::Heat::Fire` source later. The
+//! server keeps fires and decides; the client draws them. See
 //! `docs/context/shared/campfire.md`.
 
 mod fire;
 mod kindling;
+mod out;
 mod place;
 
 pub use fire::{Campfire, FeedRefused};
 pub use kindling::kindling_to_burn;
+pub use out::PutOut;
 pub use place::{campfire_faced, can_hold_fire, can_make_fire, place_faced};
 
 use crate::energy::ACTION_TICKS_PER_SECOND;
@@ -30,6 +33,9 @@ pub const LIGHT_SECONDS: u64 = 5;
 /// Feeding a fire a piece of kindling: seconds (Claude's choice).
 pub const FEED_SECONDS: u64 = 1;
 
+/// Putting a fire out: seconds of smothering it (Claude's choice).
+pub const EXTINGUISH_SECONDS: u64 = 2;
+
 /// How far a lit fire's light reaches, in cells (as an unlit carrier's used to).
 pub const LIGHT_CELLS: u32 = 6;
 
@@ -41,6 +47,11 @@ pub const fn light_ticks() -> u64 {
 /// `FEED_SECONDS` in action ticks.
 pub const fn feed_ticks() -> u64 {
     FEED_SECONDS * ACTION_TICKS_PER_SECOND as u64
+}
+
+/// `EXTINGUISH_SECONDS` in action ticks.
+pub const fn extinguish_ticks() -> u64 {
+    EXTINGUISH_SECONDS * ACTION_TICKS_PER_SECOND as u64
 }
 
 /// How many real seconds one piece of `wood`'s kindling burns: 5 minutes for

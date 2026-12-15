@@ -7,6 +7,8 @@
 //! is sent it (`sites::sync_campfires`). Moving, being harmed or Esc stop it
 //! (`stop_collecting`).
 
+pub(super) mod extinguish;
+
 use bevy::prelude::*;
 use shared::ability::Ability;
 use shared::campfire::{feed_ticks, kindling_to_burn, light_ticks};

@@ -17,7 +17,7 @@ use crate::material::Material;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Fireside {
     pub fireplace: Fireplace,
-    basket: Vec<Option<Item>>,
+    pub(super) basket: Vec<Option<Item>>,
     /// Lit by a household for good, needing no kindling (for sites' own
     /// fireplaces later, as `crafting_bench::always_lit`).
     #[serde(default)]

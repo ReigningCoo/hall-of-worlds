@@ -136,3 +136,28 @@ fn a_fireplace_faced_can_be_lit() {
     let storage = room_storage(&level, &bar);
     assert!(storage.iter().all(|piece| piece.at != (2, 1)));
 }
+
+#[test]
+fn putting_a_fireplace_out_puts_its_kindling_back_in_the_basket() {
+    let mut side = Fireside::new(Fireplace { length: 1 });
+    side.put(kindling(1, KINDLING_PER_PLACE - 1)).unwrap();
+    side.burn(0, oak()).unwrap();
+    for _ in 1..MAX_KINDLING {
+        side.burn(0, oak()).unwrap();
+    }
+    let mut n = 100;
+    let mut new_id = || {
+        n += 1;
+        Id::for_test(n)
+    };
+    let left = side.extinguish(1, &mut new_id).unwrap();
+    assert!(left.is_empty());
+    assert!(!side.is_lit(1));
+    // One onto the stack with room, the other three in the next place.
+    let counts: Vec<u32> = side.items().map(|item| item.count).collect();
+    assert_eq!(counts, vec![KINDLING_PER_PLACE, 3]);
+    // Out already: nothing to put out.
+    assert_eq!(side.extinguish(2, &mut new_id), None);
+    side.always_lit = true;
+    assert_eq!(side.extinguish(2, &mut new_id), None);
+}

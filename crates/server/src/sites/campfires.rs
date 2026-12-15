@@ -2,10 +2,11 @@
 //! in the save of the level they burn on, by cell where its plants are
 //! (`PlantKey`: the wilderness's by cell round the planet, a cutout's by its
 //! site's; `LevelSave::campfires`), lit and fed by players (`light.rs`,
-//! `connections/make_campfire.rs`). Every tick each player's level is given
-//! the fires on it as they are now (`sync.rs`), its cells sent again where
-//! they changed; a fire found burnt out is forgotten and its Ash left on the
-//! ground where it burnt. A bandit camp's fire is kept lit (`camp.rs`).
+//! `connections/make_campfire.rs`) and put out by them (`out.rs`). Every tick
+//! each player's level is given the fires on it as they are now (`sync.rs`),
+//! its cells sent again where they changed; a fire found burnt out is
+//! forgotten and its Ash left on the ground where it burnt. A bandit camp's
+//! fire is kept lit (`camp.rs`).
 
 use shared::campfire::Campfire;
 
@@ -14,9 +15,11 @@ use crate::ServerWorld;
 
 mod camp;
 mod light;
+mod out;
 mod sync;
 
 pub(crate) use light::{FireTarget, fire_target, light_or_feed};
+pub(crate) use out::{out_target, put_out_fire};
 pub(crate) use sync::sync_campfires;
 
 /// The server's clock now, in whole seconds: what fires burn by (real time,

@@ -7,7 +7,8 @@
 //! tools (poker, tongs, shovel, bellows) are part of its model. It cooks as a
 //! worse hearth (owner's): a lit one counts as a hearth for heat
 //! (`cooking::Heat::Hearth`, as a town's), but has no Oven and no tools of its
-//! own, and no bench's `crafting_bench::BENCH_PERCENT` (Alchemy's only). Kept
+//! own, and no bench's `crafting_bench::BENCH_PERCENT` (Alchemy's only). Put
+//! out by hand, its unburnt kindling goes back into the basket. Kept
 //! by the server as other furniture with places (`furniture::Held`). See
 //! `docs/context/shared/fireplace.md`.
 
@@ -15,6 +16,7 @@
 mod faced;
 mod fireside;
 mod kind;
+mod out;
 
 pub use faced::fireplace_faced;
 pub use fireside::Fireside;

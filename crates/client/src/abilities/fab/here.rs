@@ -142,7 +142,12 @@ pub(in crate::abilities) fn here_chosen(
         };
         // Spells go ahead, at no one.
         doing.1.0 = None;
-        let job = Job { cell, thing, aimed };
+        let job = Job {
+            cell,
+            thing,
+            aimed,
+            extinguish: false,
+        };
         match chosen.walk {
             false => act(job, (player.x, player.y), &mut doing),
             true => start(

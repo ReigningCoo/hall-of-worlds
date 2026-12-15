@@ -8,12 +8,13 @@ Fireplaces (tavern furniture plan PR 4, owner's design, 2026-11-22): stone furni
 - `fireplace/kind.rs`: `Fireplace`, `KINDLING_PER_PLACE`.
 - `fireplace/fireside.rs`: `Fireside`.
 - `fireplace/faced.rs`: `fireplace_faced`.
+- `fireplace/out.rs`: `Fireside::extinguish`.
 
 ## Public API
 
 - `Fireplace { length }` (serde, `Copy`, `Hash`: in `furniture::Furniture::Fireplace { fireplace }`): `LENGTHS` (1 to 3), `all()`, `is_well_made()`, `name()` ("Fireplace", "Wide Fireplace", "Inglenook"), `is_inglenook()` (3 long), `fire_cell()` (the fire's cell along the wall: the first, an inglenook's middle), `basket_places()` (2, 3, 4).
 - `KINDLING_PER_PLACE` (10): the most pieces of kindling one basket place holds, as one stack (`furniture::Holder::per_place`: the server puts up to that many of a carried stack at once).
-- `Fireside { fireplace, always_lit, fire, .. }` (serde, new fields defaulted): what lies at a fireplace: `new`, `places()` (each place empty or a stack of kindling), `items()`, `put(item)` (kindling, at most `KINDLING_PER_PLACE`, into the first free place; anything else the one `crafting_bench::NotTaken`), `take(id)`, `is_lit(now)` (always lit, or its fire burning), `burn(now, wood)` (Make Campfire: lights its fire with a piece, or feeds it; `None` if always lit or full). The fire is a `campfire::Campfire`, burning by the server's clock; it leaves no Ash by burning.
+- `Fireside { fireplace, always_lit, fire, .. }` (serde, new fields defaulted): what lies at a fireplace: `new`, `places()` (each place empty or a stack of kindling), `items()`, `put(item)` (kindling, at most `KINDLING_PER_PLACE`, into the first free place; anything else the one `crafting_bench::NotTaken`), `take(id)`, `is_lit(now)` (always lit, or its fire burning), `burn(now, wood)` (Make Campfire: lights its fire with a piece, or feeds it; `None` if always lit or full). The fire is a `campfire::Campfire`, burning by the server's clock; it leaves no Ash by burning. `extinguish(now, new_id)` (FAB menu plan PR 4): puts its fire out (`Campfire::extinguish`), its unburnt kindling back into the basket (onto a stack of the same wood with room, else a free place), returning what didn't fit; `None` unlit or always lit, and no Ash.
 - `fireplace_faced(level, at, heading)`: the fireplace someone is at, as `crafting_bench::bench_faced` (any of its cells within `potion::COLLECT_REACH` and `FACING_HALF`): for Make Campfire (`campfire::can_make_fire`), cooking at it and its basket.
 
 ## Depends on

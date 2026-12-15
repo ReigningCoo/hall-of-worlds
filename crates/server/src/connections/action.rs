@@ -84,6 +84,8 @@ pub(super) enum Action {
         ask: shared::protocol::ButcherAsk,
         now: bool,
     },
+    /// Putting out the fire faced (`campfire/extinguish.rs`).
+    Extinguish,
 }
 
 impl super::Client {

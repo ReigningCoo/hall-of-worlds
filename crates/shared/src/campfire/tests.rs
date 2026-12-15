@@ -80,3 +80,33 @@ fn the_cell_faced_is_lit_and_its_fire_fed() {
     );
     assert_eq!(campfire_faced(&level, at, Heading::WEST, fire_at), None);
 }
+
+#[test]
+fn putting_a_fire_out_leaves_its_unburnt_kindling_and_ash() {
+    let pine = u64::from(burn_seconds(Material::Pine));
+    let mut fire = Campfire::lit(0, Material::Pine);
+    fire.feed(10, Material::Pine).unwrap();
+    fire.feed(10, Material::Oak).unwrap();
+    fire.feed(10, Material::Pine).unwrap();
+    // The first piece burnt, the second burning: Ash for both, the rest left.
+    let out = fire.extinguish(pine + 1).unwrap();
+    assert_eq!(out.ash, 2);
+    assert_eq!(out.kindling, vec![(Material::Oak, 1), (Material::Pine, 1)]);
+    // Just lit: only the piece burning is lost.
+    let out = Campfire::lit(0, Material::Oak).extinguish(0).unwrap();
+    assert_eq!((out.ash, out.kindling), (1, vec![]));
+    // Burnt out: nothing to put out.
+    assert_eq!(fire.extinguish(fire.ends()), None);
+}
+
+#[test]
+fn a_fire_saved_before_woods_were_kept_leaves_kindling_by_its_burning_time() {
+    let mut fire = Campfire::lit(0, Material::Baobab);
+    fire.feed(0, Material::Mopane).unwrap();
+    fire.woods.clear();
+    let out = fire.extinguish(1).unwrap();
+    assert_eq!(out.kindling.len(), 1);
+    let (wood, count) = out.kindling[0];
+    assert_eq!(count, 1);
+    assert_eq!(burn_seconds(wood), burn_seconds(Material::Mopane));
+}
