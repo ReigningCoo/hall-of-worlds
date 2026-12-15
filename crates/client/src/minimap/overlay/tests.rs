@@ -124,6 +124,7 @@ fn marks_app() -> (App, MapPictures, Entity) {
                 feeling: shared::sheet::Feeling::Unfriendly,
                 player: false,
                 never_trades: false,
+                size: shared::creature::Size::Medium,
             },
             MapPosition { x: 52, y: 50 },
             Token {

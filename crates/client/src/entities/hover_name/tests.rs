@@ -25,6 +25,7 @@ fn look(title: Option<MobTitle>) -> EntityLook {
         never_trades: false,
         sneaking: false,
         title,
+        size: None,
     }
 }
 

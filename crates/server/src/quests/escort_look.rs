@@ -72,6 +72,7 @@ pub(crate) fn world_look(
         never_trades: false,
         sneaking: false,
         title: None,
+        size: None,
     };
     Some((look, client.speed))
 }

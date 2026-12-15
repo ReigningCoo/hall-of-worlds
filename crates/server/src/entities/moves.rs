@@ -1,9 +1,9 @@
 //! A mob's steps: taking them, wandering, acting, and finding a free cell.
 
-use shared::clearance::check_segment;
+use shared::clearance::check_segment_by;
 use shared::dungeon::{Level, line_is_clear};
 use shared::energy::{site_move_cost, site_step_cost};
-use shared::movement::{Step, mob_can_stand, mob_step_sized};
+use shared::movement::{Step, mob_can_stand, mob_step_sized_by};
 use shared::rng::Seed;
 use shared::spot::Spot as Units;
 use std::collections::BTreeSet;
@@ -22,7 +22,8 @@ use crate::storage::SiteId;
 pub(super) type Taken = BTreeSet<(i64, i64)>;
 
 /// Moves a mob by a step, if it can go: its body to the next cell's middle,
-/// if its size gets there (`movement::mob_step_sized`). What it cost, slower
+/// if its size gets there (`movement::mob_step_sized_by`: a slime under
+/// closed doors too). What it cost, slower
 /// for squeezing. One shoved off its cell's middle goes back there first if
 /// it can't go straight on.
 pub(super) fn take_step(
@@ -31,7 +32,7 @@ pub(super) fn take_step(
     step: Option<Step>,
     taken: &Taken,
 ) -> Option<u32> {
-    let size = mob.size();
+    let (size, footing) = mob.mover();
     let (to, squeeze) = step_allowed(mob, level, step?, taken)?;
     let here = Units::middle_of(mob.position);
     if mob.spot == here {
@@ -39,7 +40,7 @@ pub(super) fn take_step(
         mob.put(to);
         return Some(cost as u32);
     }
-    let target = match check_segment(level, size, mob.spot, Units::middle_of(to)) {
+    let target = match check_segment_by(level, size, footing, mob.spot, Units::middle_of(to)) {
         Some(_) => Units::middle_of(to),
         None => here,
     };
@@ -57,7 +58,8 @@ pub(super) fn step_allowed(
     step: Step,
     taken: &Taken,
 ) -> Option<((i64, i64), u32)> {
-    let (to, squeeze) = mob_step_sized(level, mob.size(), mob.position, step)?;
+    let (size, footing) = mob.mover();
+    let (to, squeeze) = mob_step_sized_by(level, size, footing, mob.position, step)?;
     // Kept animals, and races fences stop (wolves, unless running for their lives).
     let fleeing = matches!(mob.doing, Doing::Fleeing { .. } | Doing::Breakout { .. });
     let fenced = mob.penned || mob.ways.stopped_by_fences(fleeing);
@@ -209,7 +211,7 @@ pub(super) fn act(
                 from,
                 struck: false,
             };
-            let map = maps.to(level, mob.size(), threat.position);
+            let map = maps.to(level, mob.mover(), threat.position);
             let away = map.away(level, mob.position, free);
             let step = zigzag(mob, level, map, (away, threat.position), free);
             (take_step(mob, level, step, taken))

@@ -32,7 +32,8 @@ pub fn check_segment(level: &Level, size: Size, from: Spot, to: Spot) -> Option<
 
 /// `check_segment` for someone who may swim deep water or float: for a
 /// swimmer, water is footing (`has_footing_by`), swum rather than jumped; for
-/// someone floating, holes and water.
+/// someone floating, holes and water; for someone seeping (a slime), closed
+/// doors, passed under.
 pub fn check_segment_by(
     level: &Level,
     size: Size,
@@ -40,6 +41,7 @@ pub fn check_segment_by(
     from: Spot,
     to: Spot,
 ) -> Option<Passage> {
+    let seeps = footing == Footing::Seeps;
     let footing = |x, y| has_footing_by(level, footing, x, y);
     let (tx, ty) = to.cell();
     // Only the end needs footing: someone left over water or a hole when a
@@ -67,6 +69,10 @@ pub fn check_segment_by(
     }
     for blocker in &blockers {
         if blocker.fence.is_some() && blocker.fence == jumped {
+            continue;
+        }
+        // Under a closed door.
+        if blocker.door && seeps {
             continue;
         }
         clearance = clearance.min(blocker.shape.clearance(from, to));

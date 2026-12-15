@@ -167,6 +167,7 @@ fn a_look_reads_back_from_a_message() {
         never_trades: false,
         sneaking: false,
         title: None,
+        size: None,
     };
     let bytes = postcard::to_allocvec(&look).unwrap();
     assert_eq!(postcard::from_bytes::<EntityLook>(&bytes).unwrap(), look);

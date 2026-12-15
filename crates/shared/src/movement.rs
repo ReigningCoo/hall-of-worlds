@@ -28,7 +28,7 @@ pub use gait::{
 };
 pub use level_move::{LevelMove, move_on_level};
 pub use level_way::{LevelWay, PIECE};
-pub use sized_step::mob_step_sized;
+pub use sized_step::{mob_can_stand_by, mob_step_by, mob_step_sized, mob_step_sized_by};
 pub use swimming::{step_on_level_by, step_on_world_map_by};
 pub use terrain::{Footing, PIONEER_SAVING_PER_MILLE, TERRAIN_STEP, Terrain};
 pub use training::{

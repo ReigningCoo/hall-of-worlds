@@ -44,7 +44,7 @@ pub(super) fn crowd(others: &Others, god: GodMode) -> Vec<Crowded> {
         .filter(|(other, ..)| other.feeling != Feeling::None)
         .map(|(other, _, spot)| Crowded {
             at: spot.0,
-            size: other.kind.def().size,
+            size: other.size,
             crowding: match other.feeling {
                 Feeling::Unfriendly => Crowding::Block,
                 _ => Crowding::Squeeze,
@@ -67,7 +67,7 @@ pub(super) fn people(others: &Others) -> Vec<Crowded> {
         })
         .map(|(other, _, spot)| Crowded {
             at: spot.0,
-            size: other.kind.def().size,
+            size: other.size,
             crowding: Crowding::Squeeze,
         })
         .collect()

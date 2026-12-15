@@ -14,6 +14,9 @@ pub struct Other {
     pub player: bool,
     /// A player set never to trade (`EntityLook::never_trades`).
     pub never_trades: bool,
+    /// How big it is: its kind's, or a size of its own (`EntityLook::size`:
+    /// a split ooze's or slime's half), for its circle and reach.
+    pub size: shared::creature::Size,
 }
 
 /// Another player seen sneaking (`EntityLook::sneaking`, then

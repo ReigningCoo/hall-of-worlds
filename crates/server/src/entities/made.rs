@@ -24,6 +24,9 @@ pub(super) const EXTRA_NUMBERS: u32 = 1 << 30;
 /// Numbers from here up to the extras' are The Way Inn's folk
 /// (`sites::inn::folk`): never kept.
 pub(crate) const INN_NUMBERS: u32 = 1 << 29;
+/// Numbers from here up to the inn's folk are halves split off oozes and
+/// slimes (`split.rs`): never kept.
+pub(super) const SPLIT_NUMBERS: u32 = 1 << 28;
 
 impl Mob {
     /// A mob as rolled (`spawn`), carrying `carrying`, belonging on level
@@ -85,6 +88,7 @@ impl Mob {
             passed_over: None,
             archery: geared.archery,
             hive: spawn.hive,
+            own_size: spawn.size,
         }
     }
 
@@ -111,10 +115,24 @@ impl Mob {
     }
 
     /// How big it is, by its kind (and a hive member's caste: a queen is
-    /// bigger, `Caste::size`): its circle on levels.
+    /// bigger, `Caste::size`), or its own (a split half): its circle on
+    /// levels, its reach and what it carries.
     pub(crate) fn size(&self) -> Size {
         let race = self.kind.def().size;
-        self.hive.map_or(race, |member| member.caste.size(race))
+        let kind = self.hive.map_or(race, |member| member.caste.size(race));
+        self.own_size.unwrap_or(kind)
+    }
+
+    /// How it gets about on a level: its size, and what it stands on (a
+    /// slime under closed doors too: `mob::kind_footing`).
+    pub(crate) fn mover(&self) -> (Size, shared::clearance::Footing) {
+        (self.size(), shared::mob::kind_footing(self.kind))
+    }
+
+    /// A size of its own, if it has one (a split half), for others to be
+    /// told (`EntityLook::size`).
+    pub(crate) fn own_size(&self) -> Option<Size> {
+        self.own_size
     }
 
     /// Whether developer tools made it: it is never kept.
@@ -128,8 +146,9 @@ impl Mob {
     }
 
     /// Whether its site's save keeps it: a level's own or the boss, not one
-    /// developer tools made, a quest's extra or the inn's folk.
+    /// developer tools made, a quest's extra, a split-off half or the inn's
+    /// folk.
     pub(crate) fn is_kept(&self) -> bool {
-        self.number < INN_NUMBERS || self.is_boss()
+        self.number < SPLIT_NUMBERS || self.is_boss()
     }
 }

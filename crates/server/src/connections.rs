@@ -1,12 +1,12 @@
 //! Connected clients: reading their messages, answering them, saving their characters.
 
 use bevy::prelude::*;
-use shared::creature::CreatureKind;
+use shared::creature::{CreatureKind, Size};
 use shared::protocol::{CharacterId, ServerLink};
 use shared::sheet::{Appearance, Build, Feeling, Sheet};
 use shared::wear::WornLook;
-use shared::world::WorldId;
 use shared::{energy::Energy, gender::Gender, id::Id, item::Inventory, poi::ChunkPos};
+use shared::{livestock::Stage, world::WorldId};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use crate::accounts::{AccountId, Accounts};
@@ -216,8 +216,8 @@ pub struct Client {
     pub(crate) seen_worn: BTreeMap<Id, Vec<WornLook>>,
     /// The marks each was told with, to tell again on a change.
     pub(crate) seen_marks: BTreeMap<Id, Option<shared::role::RoleBadge>>,
-    /// The stage of life each was told at, to tell again as it grows.
-    pub(crate) seen_stages: BTreeMap<Id, shared::livestock::Stage>,
+    /// The stage of life and own size each was told at, to tell on a change.
+    pub(crate) seen_stages: BTreeMap<Id, (Stage, Option<Size>)>,
     /// Each one's light, never trading and sneaking when told (`EntityLook::light`, `never_trades`, `sneaking`).
     pub(crate) seen_lights: BTreeMap<Id, (u32, bool, bool)>,
     /// What the character is like.

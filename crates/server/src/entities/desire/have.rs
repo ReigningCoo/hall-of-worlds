@@ -18,6 +18,8 @@ const ROOMY: (u8, u8) = (32, 32);
 /// What a mob has, as far as looting goes.
 pub(in crate::entities) struct Have<'a> {
     pub kind: CreatureKind,
+    /// How big it is (`Mob::size`: a split half its own), for what it lifts.
+    pub size: shared::creature::Size,
     /// Its attributes with what it wears', for what items ask of it.
     pub attributes: &'a Attributes,
     pub worn: &'a [Item],
@@ -37,6 +39,7 @@ impl<'a> Have<'a> {
         let archery = mob.archery.as_ref();
         Self {
             kind: mob.kind,
+            size: mob.size(),
             attributes: &mob.attributes,
             worn: &mob.worn,
             wielded: mob.wielded,

@@ -134,7 +134,7 @@ pub(super) fn use_automatic(
         others
             .iter()
             .find(|(other, _)| other.id == id && other.feeling == Feeling::Unfriendly)
-            .map(|(other, at)| (other.id, Body::on(relief, at.0, other.kind.def().size)))
+            .map(|(other, at)| (other.id, Body::on(relief, at.0, other.size)))
     });
     let standing = Standing {
         level: &dungeon.level,

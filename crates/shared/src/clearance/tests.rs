@@ -300,6 +300,7 @@ fn blockers_of_cells() {
             high: middle.offset(hx, hy),
         },
         fence: None,
+        door: false,
     };
     let middle = m(0, 3);
     assert_eq!(
@@ -313,7 +314,11 @@ fn blockers_of_cells() {
     out.clear();
     let closed = doorway(Swing::Closed);
     cell_blockers(&closed, 0, 0, &mut out);
-    assert_eq!(out, [bar(m(0, 0), (-12, -120), (12, 120))]);
+    let leaf = Blocker {
+        door: true,
+        ..bar(m(0, 0), (-12, -120), (12, 120))
+    };
+    assert_eq!(out, [leaf], "a slime seeps under the leaf");
     // A wall joined on one side only goes 0.6 of the way across its cell.
     let mut stub = room(2);
     stub.set(0, -3, Cell::Wall);

@@ -4,17 +4,20 @@ use std::cmp::Reverse;
 use std::collections::{BTreeSet, BinaryHeap};
 
 use super::DIRECTIONS;
+use crate::clearance::Footing;
 use crate::creature::Size;
 use crate::dungeon::Level;
-use crate::movement::{Step, mob_can_stand, mob_step_sized, step_cost};
+use crate::movement::{Step, mob_can_stand_by, mob_step_sized_by, step_cost};
 
 /// How long it takes to reach one goal from everywhere on a level, in
 /// `movement::step_cost` units: for many mobs after one target, sharing the work.
 /// By the mobs' rules for one size (`movement::mob_step_sized`): never over a
-/// World Gate, and through only what that size fits, slower where it squeezes.
+/// World Gate, and through only what that size fits, slower where it squeezes;
+/// under closed doors for a slime (`Footing::Seeps`, `sized_avoiding_by`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DistanceMap {
     size: Size,
+    footing: Footing,
     min: (i64, i64),
     width: i64,
     height: i64,
@@ -40,9 +43,20 @@ impl DistanceMap {
         goal: (i64, i64),
         avoid: &BTreeSet<(i64, i64)>,
     ) -> Self {
+        Self::sized_avoiding_by(level, (size, Footing::Walks), goal, avoid)
+    }
+
+    /// The same for a mob standing on `footing` (`mob::kind_footing`).
+    pub fn sized_avoiding_by(
+        level: &Level,
+        (size, footing): (Size, Footing),
+        goal: (i64, i64),
+        avoid: &BTreeSet<(i64, i64)>,
+    ) -> Self {
         let (min_x, min_y, width, height) = level.bounds();
         let mut map = Self {
             size,
+            footing,
             min: (min_x, min_y),
             width,
             height,
@@ -62,10 +76,11 @@ impl DistanceMap {
                 for reach in [1, 2] {
                     let from = (cell.0 - dx * reach, cell.1 - dy * reach);
                     let step = Step::new(dx, dy).expect("a direction is a step");
-                    if !mob_can_stand(level, from.0, from.1) || avoid.contains(&from) {
+                    if !mob_can_stand_by(level, footing, from.0, from.1) || avoid.contains(&from) {
                         continue;
                     }
-                    let Some((to, squeeze)) = mob_step_sized(level, size, from, step) else {
+                    let Some((to, squeeze)) = mob_step_sized_by(level, size, footing, from, step)
+                    else {
                         continue;
                     };
                     if to != cell {
@@ -139,7 +154,7 @@ impl DistanceMap {
             .iter()
             .filter_map(|&(dx, dy)| {
                 let step = Step::new(dx, dy)?;
-                let (to, _) = mob_step_sized(level, self.size, from, step)?;
+                let (to, _) = mob_step_sized_by(level, self.size, self.footing, from, step)?;
                 if !free(to) {
                     return None;
                 }

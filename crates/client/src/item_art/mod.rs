@@ -70,7 +70,7 @@ pub use bottle::{
     Shape as BottleShape, Stopper as BottleStopper, liquid_motion,
 };
 pub use cask::{CaskMesh, cask_mesh, cask_radius_share, height_of as cask_height};
-pub use character::{character_look, character_look_at, portrait_look};
+pub use character::{at_own_size, character_look, character_look_at, portrait_look};
 pub use clothing::ClothingLook;
 pub use colours::Colours;
 pub use dish::DishLook;

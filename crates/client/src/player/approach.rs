@@ -141,7 +141,7 @@ pub(super) fn approach(
     let me = Body::on(relief, spot.0, size.0);
     let them = (others.iter())
         .find(|(other, _)| other.id == going.target)
-        .map(|(other, at)| Body::on(relief, at.0, other.kind.def().size));
+        .map(|(other, at)| Body::on(relief, at.0, other.size));
     let route_left = travel.asked || !travel.spots.is_empty() || travel.landing.is_some();
     match next(&dungeon.level, &going, &me, them.as_ref(), route_left) {
         Next::Reached => {

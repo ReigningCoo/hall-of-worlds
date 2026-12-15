@@ -229,6 +229,7 @@ impl Block<'_> {
                 penned: false,
                 band,
                 hive: None,
+                size: None,
             });
         }
         mobs

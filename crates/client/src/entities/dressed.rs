@@ -12,7 +12,7 @@ use shared::wear::WornLook;
 use crate::character::CharacterSheet;
 use crate::common::TokenModel;
 use crate::inventory::Carried;
-use crate::item_art::{CreatureModels, character_look_at};
+use crate::item_art::{CreatureModels, at_own_size, character_look_at};
 use crate::player::Player;
 
 use super::morph::Morphing;
@@ -38,7 +38,23 @@ impl Drawing<'_> {
         appearance: &Appearance,
         worn: &[WornLook],
     ) -> Option<TokenModel> {
+        self.dressed_at(kind, (gender, stage, None), appearance, worn)
+    }
+
+    /// `dressed`, at a size of its own if it has one (a split ooze's or
+    /// slime's half: `EntityLook::size`).
+    pub(super) fn dressed_at(
+        &mut self,
+        kind: CreatureKind,
+        (gender, stage, size): (Gender, Stage, Option<shared::creature::Size>),
+        appearance: &Appearance,
+        worn: &[WornLook],
+    ) -> Option<TokenModel> {
         let look = character_look_at(kind, gender, stage, appearance, worn)?;
+        let look = match size {
+            Some(size) => at_own_size(look, kind, size),
+            None => look,
+        };
         self.model(&look)
     }
 

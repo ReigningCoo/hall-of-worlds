@@ -28,6 +28,16 @@ Their acid wears down what it touches:
 
 An ooze's acid is stronger than a slime's. Worn things can be mended: see [Durability](durability).
 
+### Cutting them in two
+
+A cut that hurts an ooze or a slime splits it in two. Each half is a size smaller and has a little more than half the Health the whole one had left, so cutting one makes more of it to fight. Stabbing and blunt blows never split one, and nor do spells or poison.
+
+An ooze splits into two smaller oozes, and those into Tiny ones; a slime splits straight into Tiny ones. A Tiny one never splits again. The halves are the same as the one they came from: they keep fighting whoever cut it.
+
+## Doors
+
+A slime is flat enough to slide under a closed door, even a locked one, so shutting a door doesn't stop one. It never gets through a wall. An ooze stands too tall for that: a closed door stops it, as it stops most creatures.
+
 ## What they give
 
 Nothing to cut up yet.
