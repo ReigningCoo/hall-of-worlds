@@ -13,7 +13,7 @@ pub(super) const SAFETY_PERCENT: u64 = 35;
 
 /// Whether a device is complicated enough to have a safety: not snares,
 /// caltrops, spikes or alarms (simple things, walked round by those who know).
-fn takes_safety(device: Device) -> bool {
+pub(super) fn takes_safety(device: Device) -> bool {
     !matches!(
         device,
         Device::Snare | Device::Caltrops | Device::Spikes | Device::Alarm

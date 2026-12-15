@@ -15,7 +15,8 @@
 //! shows round a trap (`Burst`), a gas trap's spores (`spores.rs`). Making
 //! traps and hunting with them (PR 10): which craft makes each piece
 //! (`making.rs`), snares catching small game (`hunting.rs`). Puzzle safeties
-//! of 2 or 3 parts (trap puzzles plan PR 1): `puzzle.rs`.
+//! of 2 or 3 parts (trap puzzles plan PR 1): `puzzle.rs`; placed across a
+//! site's floors (PR 2): `place_puzzles`.
 
 mod arrows;
 mod ask;
@@ -81,7 +82,10 @@ pub use own::{
 };
 pub use piece::TrapPiece;
 pub use placing::{
-    CELLS_PER_TRAP, Denizen, MOST_TRAPS, Placed, TrapGround, TrapSite, base_traps, place_traps,
+    CELLS_PER_TRAP, Denizen, KOBOLD_PUZZLE_PERCENT, LEVITATE_PART_PERCENT, MOST_TRAPS,
+    ONE_RIGHT_PERCENT, PUZZLE_FROM_DEPTH, PUZZLE_MOST_PERCENT, PUZZLE_PERCENT,
+    PUZZLE_PERCENT_PER_FLOOR, Placed, PuzzleFloor, THREE_PARTS_PERCENT, TRAPPED_PERCENT,
+    TrapGround, TrapSite, base_traps, has_puzzles, place_puzzles, place_traps, puzzle_percent,
     trap_count,
 };
 pub use puzzle::{Flip, LEAST_PARTS, MOST_PARTS, PartAt, PartKind, PartState, Puzzle, PuzzlePart};

@@ -8,6 +8,7 @@
 mod budget;
 mod devices;
 mod openings;
+mod puzzles;
 mod safeties;
 mod sequences;
 mod spots;
@@ -15,6 +16,11 @@ mod spots;
 use std::collections::BTreeSet;
 
 pub use budget::{CELLS_PER_TRAP, MOST_TRAPS, TrapSite, base_traps, trap_count};
+pub use puzzles::{
+    KOBOLD_PUZZLE_PERCENT, LEVITATE_PART_PERCENT, ONE_RIGHT_PERCENT, PUZZLE_FROM_DEPTH,
+    PUZZLE_MOST_PERCENT, PUZZLE_PERCENT, PUZZLE_PERCENT_PER_FLOOR, PuzzleFloor,
+    THREE_PARTS_PERCENT, TRAPPED_PERCENT, has_puzzles, place_puzzles, puzzle_percent,
+};
 
 use super::{SetTrap, Setter, TrapAt, TrapPiece};
 use crate::creature::CreatureKind;
