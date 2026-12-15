@@ -155,6 +155,7 @@ fn a_flight_stops_at_a_wall_or_falls_where_its_momentum_ends() {
         at: Spot::middle_of((x, 0)),
         height: 0,
         size: Size::Medium,
+        high: false,
     };
     let bodies = [body(0), body(5), body(3)];
     let met = way.first_met(&bodies, Some(0));

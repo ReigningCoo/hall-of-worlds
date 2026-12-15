@@ -155,4 +155,6 @@ pub(super) struct Spot {
     /// Another mob's race and band (mob behaviour plan PR 4); `None` for a
     /// player.
     pub(super) member: Option<shared::behaviour::Member>,
+    /// How high it flies, if it does (`flight.rs`): blows reach it only low.
+    pub(super) flight: Option<shared::flight::Flight>,
 }

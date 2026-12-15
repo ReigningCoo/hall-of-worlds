@@ -25,6 +25,12 @@ pub struct Other {
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sneaks;
 
+/// How high a mob seen flies (`EntityLook::flight`, then `ServerMessage::Flight`),
+/// on its `Other`: drawn up off the ground and flapping (`animation`), out of reach
+/// of blows while high (`shared::flight`). None for anyone who doesn't fly.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Flies(pub shared::flight::Flight);
+
 /// What a named mob does (`EntityLook::title`'s occupation): the inn's
 /// staff and its innkeeper. Kept beside `Other` for those who have one.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]

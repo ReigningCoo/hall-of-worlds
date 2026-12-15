@@ -15,7 +15,7 @@ use super::own_bar::OwnBar;
 use super::spells::{Standing, ask_cast, auto_aim, can_cast, spell_of};
 use crate::character::{CharacterSheet, WithBonuses};
 use crate::common::{
-    CurrentDungeon, DrawnGround, Facing, GameView, Other, OwnAbility, OwnVitals, PlayerSize,
+    CurrentDungeon, DrawnGround, Facing, Flies, GameView, Other, OwnAbility, OwnVitals, PlayerSize,
     PlayerSpeed, ServerTick, SpentEnergy, SpotPosition, Target,
 };
 use crate::connection::{FromServer, ToServer};
@@ -114,7 +114,7 @@ pub(super) fn use_automatic(
     (dungeon, ground): (Res<CurrentDungeon>, Res<DrawnGround>),
     (time, vitals, clock): (Res<Time>, Res<OwnVitals>, Res<ServerTick>),
     (player, size): (PlayerAt, Res<PlayerSize>),
-    others: Query<(&Other, &SpotPosition)>,
+    others: Query<(&Other, &SpotPosition, Option<&Flies>)>,
     (moving, manual, peace): (Res<PlayerMoving>, Res<Manual>, Res<super::peace::Peace>),
     mut own: ResMut<OwnAbility>,
     mut to_server: MessageWriter<ToServer>,
@@ -133,8 +133,11 @@ pub(super) fn use_automatic(
     let enemy = target.0.and_then(|id| {
         others
             .iter()
-            .find(|(other, _)| other.id == id && other.feeling == Feeling::Unfriendly)
-            .map(|(other, at)| (other.id, Body::on(relief, at.0, other.size)))
+            .find(|(other, ..)| other.id == id && other.feeling == Feeling::Unfriendly)
+            .map(|(other, at, flies)| {
+                let flight = flies.map(|flies| flies.0);
+                (other.id, Body::on(relief, at.0, other.size).flying(flight))
+            })
     });
     let standing = Standing {
         level: &dungeon.level,

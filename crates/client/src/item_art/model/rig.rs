@@ -1,5 +1,5 @@
 //! A body's skeleton for skinning (`common::Rig`): the trunk, neck, head, each
-//! limb's bones and a tail, each joint hanging from the one before it, and a taur's
+//! limb's bones, folded wings and a tail, each joint hanging from the one before it, and a taur's
 //! upper body standing on its lower one; a snake's trunk a chain (`coils`).
 
 use bevy::prelude::*;
@@ -97,6 +97,20 @@ fn add(rig: &mut Rig, layout: &Layout, on: Option<usize>) {
         );
     }
     limbs(rig, layout, first, trunk, upper);
+    // Folded wings, hanging from the trunk; their part the trunk's, so a hit
+    // there flashes it.
+    for (side, from, to) in super::super::body::wing_bones(layout) {
+        let wing = push(
+            rig,
+            BodyPart::TRUNK,
+            Some(trunk),
+            from,
+            to,
+            JointRole::Wing,
+            0,
+        );
+        rig.joints[wing].side = Some(side);
+    }
     if layout.parts.tail > 0 && !upper {
         let path = tail_path(layout, layout.parts.tail as f32);
         let mut parent = rear;

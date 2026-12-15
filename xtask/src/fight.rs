@@ -65,6 +65,7 @@ fn placed() -> Placed {
         at: Spot::middle_of((x, 0)),
         height: 0,
         size: Size::Medium,
+        high: false,
     };
     Placed {
         attacker: body(0),

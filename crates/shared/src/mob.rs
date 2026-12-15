@@ -252,6 +252,9 @@ pub struct EntityLook {
     /// A size of its own, drawn and standing at it, instead of its kind's: a
     /// half of a split ooze or slime (`split_size`). `None` for everyone else.
     pub size: Option<crate::creature::Size>,
+    /// How high it flies (`flight`); `None` for anyone who doesn't. A change
+    /// is told by `ServerMessage::Flight`.
+    pub flight: Option<crate::flight::Flight>,
 }
 
 /// What everyone sees of a quest boss (`quest::boss_of`, `quest::boss_tier`).

@@ -45,8 +45,13 @@ impl<'a> Weigher<'a> {
         }
     }
 
-    /// The joints a point here moves with.
+    /// The joints a point here moves with, never a folded wing's.
     pub(super) fn at(&self, at: Vec3) -> Weights {
+        self.among(at, |joint| joint.role != JointRole::Wing)
+    }
+
+    /// The same for feathers, which folded wings move too.
+    pub(super) fn feathers_at(&self, at: Vec3) -> Weights {
         self.among(at, |_| true)
     }
 
@@ -56,7 +61,9 @@ impl<'a> Weigher<'a> {
     /// The upper arms still share the shoulders, so the seam there stays closed.
     pub(super) fn body_at(&self, at: Vec3) -> Weights {
         self.among(at, |joint| {
-            !(matches!(joint.role, JointRole::Limb(Role::Arm | Role::WingArm)) && joint.bone > 0)
+            joint.role != JointRole::Wing
+                && !(matches!(joint.role, JointRole::Limb(Role::Arm | Role::WingArm))
+                    && joint.bone > 0)
         })
     }
 

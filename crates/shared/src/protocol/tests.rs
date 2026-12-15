@@ -924,6 +924,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             sneaking: true,
             title: None,
             size: Some(crate::creature::Size::Small),
+            flight: None,
         }),
         ServerMessage::Moves(vec![crate::protocol::Stretch {
             id: Id(uuid::Uuid::from_u128(4)),

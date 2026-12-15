@@ -235,6 +235,7 @@ pub(super) fn receive(
                 | ServerMessage::VisitedGates(_)
                 | ServerMessage::ActionBar(_)
                 | ServerMessage::Sneaking(..)
+                | ServerMessage::Flight(..)
                 | ServerMessage::Searching(_)
                 | ServerMessage::DetectingTraps(_)
                 | ServerMessage::MobAlert(_)

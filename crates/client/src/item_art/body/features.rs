@@ -207,10 +207,8 @@ fn feathers(triangles: &mut Vec<Triangle>, path: &[Vec3], reach: f32, side: Side
 
 /// A bird's wings folded along its sides, from the shoulders back past the hips.
 fn folded(triangles: &mut Vec<Triangle>, layout: &Layout) {
+    let (across, deep, length) = folded_size(layout);
     let axes = Axes::of(layout);
-    let s = &layout.spine;
-    let (across, deep) = (s.chest.half.0 as f32, s.chest.half.1 as f32);
-    let length = s.shoulders as f32;
     for side in Side::BOTH {
         let out = Vec3::X * side.sign() as f32 * across * 0.75;
         blob(
@@ -219,4 +217,32 @@ fn folded(triangles: &mut Vec<Triangle>, layout: &Layout) {
             Vec3::new(across * 0.25, deep * 0.6, length * 0.55),
         );
     }
+}
+
+/// Folded wings' sizes: the chest's half width and depth, the length to the shoulders.
+fn folded_size(layout: &Layout) -> (f32, f32, f32) {
+    let s = &layout.spine;
+    (
+        s.chest.half.0 as f32,
+        s.chest.half.1 as f32,
+        s.shoulders as f32,
+    )
+}
+
+/// Folded wings' bones for flapping (`model::rig`), by side: from a pivot by the
+/// shoulder on the wing's inner edge back to its tip, so a turn about the spine
+/// lifts the wing away from the body. None without folded wings.
+pub(in crate::item_art) fn wing_bones(layout: &Layout) -> Vec<(Side, Vec3, Vec3)> {
+    if layout.parts.wings != Wings::Folded {
+        return Vec::new();
+    }
+    let (across, _, length) = folded_size(layout);
+    let axes = Axes::of(layout);
+    (Side::BOTH.into_iter())
+        .map(|side| {
+            let out = Vec3::X * side.sign() as f32 * across;
+            let from = axes.at(length * 0.9) + out * 0.35;
+            (side, from, axes.at(-length * 0.1) + out * 0.75)
+        })
+        .collect()
 }

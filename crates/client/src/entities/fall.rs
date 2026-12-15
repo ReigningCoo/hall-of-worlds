@@ -10,7 +10,8 @@ use shared::id::Id;
 use super::boss_look::SeenBoss;
 use super::moving::Goal;
 use crate::common::{
-    Clickable, Fallen, HoverName, LightSource, Occupied, Other, Sneaks, StaffMark, Token, TokenGlow,
+    Clickable, Fallen, Flies, HoverName, LightSource, Occupied, Other, Sneaks, StaffMark, Token,
+    TokenGlow,
 };
 
 /// Lets this token fall: everything it was as someone taken off, its base
@@ -26,6 +27,7 @@ pub(super) fn let_fall(commands: &mut Commands, entity: Entity, id: Id, now: f32
             HoverName,
             LightSource,
             Sneaks,
+            Flies,
         )>()
         .remove::<(StaffMark, SeenBoss, TokenGlow)>()
         .insert(Fallen { id, since: now })

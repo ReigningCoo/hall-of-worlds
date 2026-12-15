@@ -14,6 +14,8 @@ pub enum JointRole {
     Tail,
     /// A limb's bone, by the limb's role (arm, wing-arm, the kinds of leg).
     Limb(Role),
+    /// A folded wing (a bird's), lifted to flap: only its feathers move with it.
+    Wing,
 }
 
 /// One joint: where its bone starts (the point it turns about) and ends, in the
@@ -41,7 +43,7 @@ pub struct RigJoint {
 
 impl RigJoint {
     /// Its name for the debug API: `trunk` (`trunk.1` on, a snake's), `neck`,
-    /// `head`, `tail.1`,
+    /// `head`, `tail.1`, `wing.left`,
     /// `arm.left.1` (the forearm, turning at the elbow), `jointedleg.right.0.2`
     /// for one of several legs; `upper.` first on a taur's upper body.
     #[allow(dead_code, reason = "used by client.pose; animation (PR 2) next")]
@@ -52,6 +54,10 @@ impl RigJoint {
             JointRole::Neck => "neck".to_string(),
             JointRole::Head => "head".to_string(),
             JointRole::Tail => format!("tail.{}", self.bone),
+            JointRole::Wing => match self.side {
+                Some(Side::Left) => "wing.left".to_string(),
+                _ => "wing.right".to_string(),
+            },
             JointRole::Limb(role) => {
                 let role = format!("{role:?}").to_lowercase();
                 let side = match self.side {

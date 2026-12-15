@@ -53,6 +53,8 @@ pub(super) struct Walker {
     pub legs: Vec<(f32, f32)>,
     /// Seconds it has kept still.
     still_for: f32,
+    /// How high it flies now, eased, in the model's millimetres (`flight`).
+    pub aloft: f32,
 }
 
 impl Walker {
@@ -68,6 +70,7 @@ impl Walker {
             settle: Some(Settle::default()),
             legs: Vec::new(),
             still_for: 0.0,
+            aloft: 0.0,
         }
     }
 

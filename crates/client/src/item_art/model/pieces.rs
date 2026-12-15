@@ -16,6 +16,8 @@ pub(in crate::item_art) enum Bends {
     /// By place but never with the forearms or hands: what is worn on the body,
     /// so a hem by the hands stays put when they are raised.
     Body,
+    /// By place, folded wings too: feathers.
+    Feathers,
     /// Whole with this body part (`BodyPart`): what is held, slung or hung.
     With(u32),
 }
@@ -117,27 +119,30 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
         bare_pieces(layout, hair, colours.marks);
     let surface = skin.iter().chain(&marked).chain(&coat).copied().collect();
     let pieces = [
-        (skin, colours.skin),
+        (skin, colours.skin, Bends::ByPlace),
         (
             marked,
             colours.marks.map_or(colours.skin, |marks| marks.colour),
+            Bends::ByPlace,
         ),
-        (coat, colours.coat),
-        (feathers, colours.feathers),
-        (hair, colours.hair),
-        (mane, colours.mane),
-        (flesh, FLESH),
+        (coat, colours.coat, Bends::ByPlace),
+        (feathers, colours.feathers, Bends::Feathers),
+        (hair, colours.hair, Bends::ByPlace),
+        (mane, colours.mane, Bends::ByPlace),
+        (flesh, FLESH, Bends::ByPlace),
     ]
     .into_iter()
-    .chain(great_eye(layout).into_iter().zip(EYE))
-    .filter(|(triangles, _)| !triangles.is_empty())
-    .map(|(triangles, colour)| Piece {
+    .chain(
+        (great_eye(layout).into_iter().zip(EYE)).map(|(eye, colour)| (eye, colour, Bends::ByPlace)),
+    )
+    .filter(|(triangles, ..)| !triangles.is_empty())
+    .map(|(triangles, colour, bends)| Piece {
         triangles,
         material: match see_through {
             true => jelly(colour),
             false => material(colour),
         },
-        bends: Bends::ByPlace,
+        bends,
     })
     .collect();
     Pieces {

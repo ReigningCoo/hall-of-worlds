@@ -47,14 +47,19 @@ pub(super) fn tell(
         })
         .map(|(look, _)| look.id)
         .collect();
-    // Only sneaking changed: told on its own, so the token isn't drawn afresh.
+    // Only sneaking or flight changed: told on its own, so the token isn't
+    // drawn afresh.
     for (look, _) in &seen {
         let known = client.seen_lights.get(&look.id);
-        if known.is_some_and(|known| known.2 != look.sneaking)
-            && !feelings_changed.contains(&look.id)
-        {
+        let fresh = feelings_changed.contains(&look.id);
+        if known.is_some_and(|known| known.2 != look.sneaking) && !fresh {
             let told = ServerMessage::Sneaking(Some(look.id), look.sneaking);
             client.link.send(&told);
+        }
+        if known.is_some_and(|known| known.3 != look.flight) && !fresh {
+            client
+                .link
+                .send(&ServerMessage::Flight(look.id, look.flight));
         }
     }
     client.seen_feelings = seen.iter().map(|(l, _)| (l.id, l.feeling)).collect();
@@ -65,7 +70,7 @@ pub(super) fn tell(
         .map(|(l, _)| (l.id, (l.stage, l.size)))
         .collect();
     client.seen_lights = (seen.iter())
-        .map(|(l, _)| (l.id, (l.light, l.never_trades, l.sneaking)))
+        .map(|(l, _)| (l.id, (l.light, l.never_trades, l.sneaking, l.flight)))
         .collect();
     client.seen_entities.retain(|id, _| {
         let stays = now_seen.contains(id);

@@ -46,10 +46,14 @@ pub fn half_health(left: Points) -> Points {
 }
 
 /// What a creature of this kind stands on as it moves: a slime also under
-/// closed doors (`Footing::Seeps`), anyone else walkable ground.
+/// closed doors (`Footing::Seeps`), a flyer (`flight::flies`) and a floating
+/// eye over water, holes and fences (`Footing::Flies`, Bestiary plan PR 17),
+/// anyone else walkable ground.
 pub fn kind_footing(kind: CreatureKind) -> Footing {
     match kind {
         CreatureKind::Slime => Footing::Seeps,
+        CreatureKind::FloatingEye => Footing::Flies,
+        kind if crate::flight::flies(kind) => Footing::Flies,
         _ => Footing::Walks,
     }
 }

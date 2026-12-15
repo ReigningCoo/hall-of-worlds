@@ -41,6 +41,8 @@ pub(super) fn bounds_of<'a>(triangles: impl Iterator<Item = &'a Triangle>) -> Bo
 pub(super) enum Moves {
     ByPlace,
     Body,
+    /// By place, folded wings too.
+    Feathers,
     With(usize),
 }
 
@@ -49,6 +51,7 @@ impl Moves {
         match self {
             Moves::ByPlace => weigher.at(at),
             Moves::Body => weigher.body_at(at),
+            Moves::Feathers => weigher.feathers_at(at),
             Moves::With(joint) => rigid(joint),
         }
     }
@@ -110,7 +113,7 @@ pub(super) fn hull_mesh(
         // Bending ones join whatever way they bend: they weigh alike where they meet,
         // away from the forearms and hands.
         let with = match moves {
-            Moves::ByPlace | Moves::Body => None,
+            Moves::ByPlace | Moves::Body | Moves::Feathers => None,
             Moves::With(joint) => Some(joint),
         };
         for triangle in triangles {

@@ -145,6 +145,11 @@ fn read_server(
                 if look.sneaking {
                     commands.entity(spawned).insert(crate::common::Sneaks);
                 }
+                if let Some(flight) = look.flight {
+                    commands
+                        .entity(spawned)
+                        .insert(crate::common::Flies(flight));
+                }
                 if let Some(title) = &look.title {
                     // The inn's folk: a click or tap talks to them (`talk`).
                     let occupied = crate::common::Occupied(title.occupation);
@@ -196,6 +201,16 @@ fn read_server(
                     match on {
                         true => commands.entity(entity).insert(crate::common::Sneaks),
                         false => commands.entity(entity).remove::<crate::common::Sneaks>(),
+                    };
+                }
+            }
+            ServerMessage::Flight(id, flight) => {
+                if let Some(&entity) = others.0.get(id) {
+                    match flight {
+                        Some(flight) => commands
+                            .entity(entity)
+                            .insert(crate::common::Flies(*flight)),
+                        None => commands.entity(entity).remove::<crate::common::Flies>(),
                     };
                 }
             }

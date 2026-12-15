@@ -23,6 +23,7 @@ fn at(x: i64, y: i64, side: Side) -> Creature {
             at: Spot::new(x, y),
             height: 0,
             size: Size::Medium,
+            high: false,
         },
         side,
     }
