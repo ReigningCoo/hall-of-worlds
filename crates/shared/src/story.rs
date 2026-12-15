@@ -63,7 +63,7 @@ fn is_people(kind: CreatureKind) -> bool {
         | Pig | Pigeon | Quail | Rabbit | Reindeer | Sheep | Turkey | WaterBuffalo | Wolf | Yak
         | GiantAnt | Bear | Leopard | Lion | Lynx | Tiger | Antelope | Bison | Elk | Hyena
         | Jackal | WildDog | Crocodile | GiantLizard | Tortoise | GiantScorpion | GiantSpider
-        | GiantBeetle | GiantCentipede | Python | Viper | Ooze | Slime => false,
+        | GiantBeetle | GiantCentipede | Python | Viper | Ooze | Slime | FloatingEye => false,
         Beggar | Birdfolk | Centaur | Drider | Dwarf | Elf | Giant | Goblin | Halfling | Human
         | Kobold | Lizardfolk | Minotaur | Orc | ScorpionMan => true,
     }

@@ -46,8 +46,11 @@ pub enum PartKind {
     /// A bird's folded wing, at its side.
     Wing,
     /// The whole of a body of jelly, an ooze's or a slime's: its one place
-    /// (Bestiary plan PR 14).
+    /// (Bestiary plan PR 14); a floating eye's ball (PR 16).
     Mass,
+    /// A floating eye's one great eye, on the front of its ball (Bestiary
+    /// plan PR 16).
+    Eye,
 }
 
 /// Which way a part looks out: one seen only from the front (a face, a chest),
@@ -65,7 +68,7 @@ impl PartKind {
     pub fn damage(self) -> u32 {
         use PartKind as P;
         match self {
-            P::Head | P::Neck => 1500,
+            P::Head | P::Neck | P::Eye => 1500,
             P::Face => 1400,
             P::Chest | P::Belly | P::Flank => 1100,
             P::Back | P::Mass => 1000,
@@ -88,7 +91,9 @@ impl PartKind {
             P::Shoulder => Location::Shoulders,
             P::UpperArm | P::Forearm => Location::Arms,
             P::Hand => Location::Hands,
-            P::Chest | P::Belly | P::Back | P::Flank | P::Rump | P::Mass => Location::Torso,
+            P::Chest | P::Belly | P::Back | P::Flank | P::Rump | P::Mass | P::Eye => {
+                Location::Torso
+            }
             P::Waist => Location::Waist,
             P::Thigh | P::Knee | P::Shin | P::Leg => Location::Legs,
             P::Foot => Location::Feet,

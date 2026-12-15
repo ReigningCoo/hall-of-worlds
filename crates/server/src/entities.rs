@@ -51,6 +51,7 @@ mod feeling;
 mod feeling_shown;
 mod fight;
 mod foes;
+mod gaze;
 mod gear;
 mod harmed;
 mod harmed_by;

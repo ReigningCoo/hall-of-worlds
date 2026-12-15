@@ -508,6 +508,20 @@
         desires: [Food],
         bands: [(key: "lone", weight: 1)],
     ),
+    // Floating eyes (Bestiary plan PR 16): watchers that drift towards
+    // whatever comes near, holding it still with their gaze and biting it;
+    // they keep their distance from fire, and never call for help.
+    (
+        kind: FloatingEye,
+        temper: Territorial,
+        drives: (aggression: 60, courage: 70, curiosity: 60, wander: 30, cohesion: 0, guarding: 70, desire: 0),
+        defends: Nobody,
+        alarm: None,
+        hunts: [],
+        fears_fire: true,
+        desires: [],
+        bands: [(key: "lone", weight: 1)],
+    ),
     // Hive creatures (mob combat abilities plan PR 12): a hive is a family of
     // castes round a queen, rolling one of its race's breeds. A breed's
     // `weights` and `defence` shape its colony's behaviour (plan PR 13); hives

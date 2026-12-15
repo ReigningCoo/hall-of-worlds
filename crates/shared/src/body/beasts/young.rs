@@ -68,6 +68,8 @@ impl Young {
             Plan::Serpent(_) => FOURFOOT,
             // Never young: oozes and slimes come apart, never hatch (PR 15).
             Plan::Ooze(_) | Plan::Puddle(_) => FOURFOOT,
+            // Never young either: no one has seen a floating eye small.
+            Plan::Floating(_) => FOURFOOT,
         };
         match kind {
             // Leggy calf, big ears, horn buds.

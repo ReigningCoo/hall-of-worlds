@@ -97,6 +97,8 @@ effect-defending = Guard raised
 effect-defend-recharge = Defend recharging
 effect-bleeding = Bleeding
 effect-bleeding-does = Loses Health every second
+effect-gazed = Held by a gaze
+effect-gazed-does = Held still
 effect-coated = { $wound ->
     [draining] Poisoned wound
    *[weakening] Weakened by poison

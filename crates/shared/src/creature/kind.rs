@@ -42,6 +42,9 @@ pub enum CreatureKind {
     Elf,
     /// An elk: the great antlered deer of northern woods and meadows.
     Elk,
+    /// A floating eye: a ball hovering round one great eye whose gaze holds
+    /// whoever it looks at still (Bestiary plan PR 16).
+    FloatingEye,
     /// A red fox, small with a bushy tail.
     Fox,
     Giant,

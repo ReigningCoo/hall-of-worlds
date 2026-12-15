@@ -32,8 +32,8 @@ fn a_snout_reaches_past_the_oval() {
 fn every_beast_on_four_legs_has_a_measured_head() {
     // An insect's head is a plain oval (`Plan::Arthropod`); an ooze or a slime has none.
     let insect = |beast: &super::super::Beast| {
-        use super::super::Plan::{Arthropod, Ooze, Puddle};
-        matches!(beast.plan, Arthropod(_) | Ooze(_) | Puddle(_))
+        use super::super::Plan::{Arthropod, Floating, Ooze, Puddle};
+        matches!(beast.plan, Arthropod(_) | Ooze(_) | Puddle(_) | Floating(_))
     };
     for beast in BEASTS.into_iter().filter(|beast| !insect(beast)) {
         let layout = beast.layout();

@@ -100,6 +100,9 @@ impl CreatureKind {
             Viper => &[N::Bite],
             // An ooze's or a slime's acid touch (`durability::acid`).
             Ooze | Slime => &[N::Acid],
+            // A floating eye's small toothed mouth under its eye; its gaze is
+            // not a blow (`spell::gaze`).
+            FloatingEye => &[N::Bite],
             Python => &[N::Bite, N::Coils],
             // The plains' dogs bite; a hyena's jaws crack bone.
             Hyena | Jackal | WildDog => &[N::Bite],
@@ -157,6 +160,8 @@ impl CreatureKind {
             Beggar | Dwarf | Elf | Goblin | Halfling | Human => None,
             // Jelly: nothing on it, its Toughness all it has.
             Ooze | Slime => None,
+            // A tough, leathery hide over the ball.
+            FloatingEye => NaturalArmour::all(ToughSkin),
             Centaur | Giant | Horse | Donkey | Minotaur | Mule | Orc => {
                 NaturalArmour::all(ToughSkin)
             }

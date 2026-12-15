@@ -305,6 +305,10 @@ creature-slime = { $count ->
     [one] slime
    *[other] slimes
 }
+creature-floating-eye = { $count ->
+    [one] floating eye
+   *[other] floating eyes
+}
 creature-giant-ant = { $count ->
     [one] giant ant
    *[other] giant ants

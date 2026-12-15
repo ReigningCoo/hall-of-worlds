@@ -1,5 +1,6 @@
 //! Standing still without being frozen: breathing (the shoulders and neck rising and
-//! falling), a slow sway, a glance about and a tail's swish. Each model keeps its own
+//! falling), a slow sway, a glance about, a tail's swish and a floating eye's bob
+//! (as much moving as not). Each model keeps its own
 //! time (`Walker::seed`). Reduce Motion turns all of it off (owner, 2026-12-07); it
 //! fades as a model walks, but for the tail.
 
@@ -15,6 +16,9 @@ const BREATH: f32 = 3.5;
 const SWAY: f32 = 7.0;
 const GLANCE: f32 = 11.0;
 const SWISH: f32 = 3.0;
+/// Seconds a floating eye's bob takes, and how far it rises and sinks (model mm).
+const BOB: f32 = 2.8;
+const BOB_MM: f32 = 45.0;
 
 /// The idle pose at `seconds` (real time), `weight` of it (0 none, 1 standing).
 pub(super) fn idle(body: &Body, joints: usize, seconds: f32, seed: f32, weight: f32) -> Pose {
@@ -45,6 +49,9 @@ pub(super) fn idle(body: &Body, joints: usize, seconds: f32, seed: f32, weight: 
     for (bone, &tail) in body.tail.iter().enumerate() {
         let swish = wave(SWISH, -0.7 * bone as f32);
         pose.turn_about(tail, Vec3::Y, 0.15 * swish);
+    }
+    if body.floating {
+        pose.lift.y += BOB_MM * wave(BOB, 3.0);
     }
     pose
 }

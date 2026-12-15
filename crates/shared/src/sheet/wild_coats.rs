@@ -8,6 +8,7 @@ use super::markings::{CREAM, Face, Marks, WHITE, marked, marks};
 use crate::creature::CreatureKind;
 
 mod jelly_coats;
+mod orb_coats;
 
 /// A wild kind's coats, or `None` for a kind that isn't one of these.
 pub(super) fn wild_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
@@ -22,7 +23,8 @@ pub(super) fn wild_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
                 .or_else(|| super::plains_coats::plains_coat(kind))
                 .or_else(|| super::reptile_coats::reptile_coat(kind))
                 .or_else(|| super::vermin_coats::vermin_coat(kind))
-                .or_else(|| jelly_coats::jelly_coat(kind));
+                .or_else(|| jelly_coats::jelly_coat(kind))
+                .or_else(|| orb_coats::orb_coat(kind));
         }
     })
 }

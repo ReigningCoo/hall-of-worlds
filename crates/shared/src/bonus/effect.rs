@@ -94,6 +94,9 @@ pub enum Source {
     /// feedback plan PR 5): no bonuses, shown while the server harms once a
     /// second; a new wound joins it.
     Bleeding,
+    /// Held still by a floating eye's gaze (`spell::gazed`, Bestiary plan PR
+    /// 16): no bonuses, the energy it lasts spent; another gaze starts it again.
+    Gazed,
     // New sources go at the end: messages carry one by its place in this list.
 }
 

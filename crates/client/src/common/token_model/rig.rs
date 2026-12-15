@@ -86,6 +86,8 @@ pub struct Rig {
     pub slither: bool,
     /// No limbs or head, all one jelly (an ooze's or a slime's): it wobbles.
     pub jelly: bool,
+    /// Hovering above the ground (a floating eye's): it bobs.
+    pub floating: bool,
 }
 
 impl Rig {

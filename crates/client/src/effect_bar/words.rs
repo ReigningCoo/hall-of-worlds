@@ -96,6 +96,7 @@ pub(super) fn name(source: Source, known: &FungusKnowledge, lang: &Lang) -> Stri
         Source::Defending => lang.render("effect-defending", &Args::new()),
         Source::DefendRecharge => lang.render("effect-defend-recharge", &Args::new()),
         Source::Bleeding => lang.render("effect-bleeding", &Args::new()),
+        Source::Gazed => lang.render("effect-gazed", &Args::new()),
     };
     written(words)
 }
@@ -157,6 +158,10 @@ pub(super) fn bonus_lines(effect: &Effect, lang: &Lang) -> Vec<String> {
     // Bleeding harms by the server's beat, with no bonus to show.
     if effect.source == Source::Bleeding {
         lines.push(written(lang.render("effect-bleeding-does", &Args::new())));
+    }
+    // A gaze holds still by the server's word, with no bonus to show.
+    if effect.source == Source::Gazed {
+        lines.push(written(lang.render("effect-gazed-does", &Args::new())));
     }
     lines
 }

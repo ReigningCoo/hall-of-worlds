@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use shared::body::{Hair, Layout};
 
-use super::super::body::{Triangle, bare_pieces};
+use super::super::body::{Triangle, bare_pieces, great_eye};
 use super::super::colours::{Colours, FLESH, jelly, material};
 use super::super::morph::blend_colours;
 use super::super::{Look, character};
@@ -106,8 +106,11 @@ pub(super) fn pieces(look: &Look) -> Option<Pieces> {
 /// Thousandths, as `Layout::scaled` takes.
 const WHOLE: i32 = 1000;
 
+/// The great eye's white, gold iris and black pupil (a floating eye's).
+const EYE: [[u8; 3]; 3] = [[240, 236, 222], [212, 160, 40], [16, 12, 10]];
+
 /// A bare body: skin, its markings, a taur's coat, feathers, hair, an animal's long hair
-/// and bare red skin; a body of jelly see-through.
+/// and bare red skin, and a floating eye's great eye; a body of jelly see-through.
 fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
     let see_through = layout.parts.jelly != shared::body::Jelly::None;
     let [skin, marked, coat, feathers, hair, mane, flesh] =
@@ -126,6 +129,7 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
         (flesh, FLESH),
     ]
     .into_iter()
+    .chain(great_eye(layout).into_iter().zip(EYE))
     .filter(|(triangles, _)| !triangles.is_empty())
     .map(|(triangles, colour)| Piece {
         triangles,
