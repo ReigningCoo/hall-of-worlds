@@ -56,8 +56,12 @@ fn every_kind_has_sensible_places() {
                 "{kind:?} {part:?}"
             );
         }
-        // An ooze or a slime is one mass, and nothing else.
-        let headless = matches!(kind, CreatureKind::Ooze | CreatureKind::Slime);
+        // An ooze or a slime is one mass, and nothing else; a floating eye a
+        // ball round its eye.
+        let headless = matches!(
+            kind,
+            CreatureKind::Ooze | CreatureKind::Slime | CreatureKind::FloatingEye
+        );
         assert_eq!(
             parts.iter().any(|p| p.kind == PartKind::Head),
             !headless,
@@ -292,4 +296,22 @@ fn oozes_and_slimes_have_one_place_and_any_blow_reaches_it() {
     // An ooze stands tall, a slime lies low.
     assert!(hit_parts(CreatureKind::Ooze)[0].high > 1000);
     assert!(hit_parts(CreatureKind::Slime)[0].high < 250);
+}
+
+#[test]
+fn a_floating_eye_is_a_ball_hovering_round_its_eye() {
+    let parts = hit_parts(CreatureKind::FloatingEye);
+    assert_eq!(parts.len(), 2);
+    let ball = one(&parts, PartKind::Mass, None);
+    let eye = one(&parts, PartKind::Eye, None);
+    // Both well off the ground, the eye in the ball's middle, from in front.
+    assert!(ball.low >= 900 && ball.facing == Facing::All, "{ball:?}");
+    assert!(eye.low > ball.low && eye.high < ball.high, "{eye:?}");
+    assert_eq!(eye.facing, Facing::Front);
+    assert!(PartKind::Eye.damage() > PartKind::Mass.damage());
+    // A person reaches it, with a sword and with fists.
+    let (reached, _) = approach(CreatureKind::Human, 800, CreatureKind::FloatingEye, 400, 0);
+    assert!(find(&reached, PartKind::Mass).is_some());
+    let (reached, _) = approach(CreatureKind::Human, 0, CreatureKind::FloatingEye, 300, 0);
+    assert!(find(&reached, PartKind::Mass).is_some());
 }

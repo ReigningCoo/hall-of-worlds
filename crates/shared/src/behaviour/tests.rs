@@ -20,7 +20,7 @@ fn tempers_are_as_they_were_before_they_became_data() {
             Temper::Timid
         }
         Bear | Boar | Crocodile | GiantAnt | GiantBeetle | GiantLizard | GiantScorpion | Goose
-        | Lizardfolk | ScorpionMan | Slime | Viper | Wolf => Temper::Territorial,
+        | Lizardfolk | ScorpionMan | Slime | Viper | Wolf | FloatingEye => Temper::Territorial,
         Drider | GiantCentipede | GiantSpider | Goblin | Hyena | Kobold | Leopard | Lion
         | Minotaur | Ooze | Orc | Python | Tiger => Temper::Hostile,
         _ => Temper::Neutral,

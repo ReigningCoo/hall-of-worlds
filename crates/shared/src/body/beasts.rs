@@ -10,6 +10,7 @@ use super::parts::Parts;
 use crate::creature::CreatureKind;
 use chicken_head::CHICKEN_HEAD;
 pub use mass::Mass;
+pub use orb::Orb;
 pub use serpent::Serpent;
 pub use sexes::{Sex, Sexes};
 pub use stage::JUVENILE_GROWN;
@@ -30,6 +31,7 @@ mod livestock_sexes;
 mod mass;
 mod masses;
 mod more_sexes;
+mod orb;
 mod plains;
 mod plains_sexes;
 mod predators;
@@ -103,6 +105,9 @@ pub enum Plan {
     Ooze(Mass),
     /// A low, wide puddle of jelly barely off the ground, as a slime's.
     Puddle(Mass),
+    /// A ball hovering clear of the ground round one great eye, with no
+    /// limbs, as a floating eye's (`orb.rs`, Bestiary plan PR 16).
+    Floating(Orb),
 }
 
 /// An animal, by name, with its body's measurements and what it has beyond a plain
@@ -134,6 +139,7 @@ impl Beast {
             Plan::Serpent(serpent) => serpent.layout(self.parts),
             Plan::Ooze(mass) => mass.layout(&mass::COLUMN, self.parts),
             Plan::Puddle(mass) => mass.layout(&mass::PUDDLE, self.parts),
+            Plan::Floating(orb) => orb.layout(self.parts),
         }
     }
 }

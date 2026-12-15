@@ -66,6 +66,8 @@ pub(in crate::animation) struct Body {
     pub slither: bool,
     /// An ooze or a slime: no bones to bend, it wobbles (`Rig::jelly`).
     pub jelly: bool,
+    /// Hovering (a floating eye): it bobs (`Rig::floating`).
+    pub floating: bool,
     /// A snake's trunk bones behind the root, front to back.
     pub coils: Vec<usize>,
 }
@@ -77,6 +79,7 @@ impl Body {
             sprawl: rig.sprawl,
             slither: rig.slither,
             jelly: rig.jelly,
+            floating: rig.floating,
             ..Body::default()
         };
         for (at, joint) in rig.joints.iter().enumerate() {

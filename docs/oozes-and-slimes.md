@@ -1,12 +1,12 @@
 ---
 title: Oozes and slimes
-nav_order: 23
+nav_order: 24
 parent: Gameplay
 ---
 
 # Oozes and slimes
 
-Oozes and slimes are living jelly: no head, no legs, nothing inside to hit harder than the rest. You can see through them. Their touch is acid, and it eats into whatever it meets. Snakes are on [Snakes](snakes), and how creatures fight is on [Creatures](creatures). Back to [Gameplay](gameplay).
+Oozes and slimes are living jelly: no head, no legs, nothing inside to hit harder than the rest. You can see through them. Their touch is acid, and it eats into whatever it meets. Snakes are on [Snakes](snakes), floating eyes on [Floating eyes](floating-eyes), and how creatures fight is on [Creatures](creatures). Back to [Gameplay](gameplay).
 
 ## Kinds
 

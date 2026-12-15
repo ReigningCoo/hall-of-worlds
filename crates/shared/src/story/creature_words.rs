@@ -25,6 +25,7 @@ impl Selector for CreatureKind {
             Viper => "viper",
             Ooze => "ooze",
             Slime => "slime",
+            FloatingEye => "floating-eye",
             Chicken => "chicken",
             Coo => "coo",
             Donkey => "donkey",

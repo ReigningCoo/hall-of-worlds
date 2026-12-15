@@ -67,6 +67,9 @@
     // tombs' snakes (24).
     (kind: Ooze, bits: [12, 3]),
     (kind: Slime, bits: [12, 24]),
+    // Floating eyes, watchers in the dark: with the driders' deep caves (2)
+    // and the oozes' quieter dark (12).
+    (kind: FloatingEye, bits: [2, 12]),
     // Cliffs and high ground.
     (kind: Birdfolk, bits: [22, 23]),
     // Labyrinths under castles and ruins.

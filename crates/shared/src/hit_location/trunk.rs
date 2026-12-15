@@ -1,6 +1,7 @@
 //! The trunk's parts: a person's waist, belly, chest and back up its upright
 //! spine; a beast's breast, flanks, back, belly and rump along its level one;
-//! a snake's along its coils (`coils.rs`); a body of jelly's all one (`mass.rs`).
+//! a snake's along its coils (`coils.rs`); a body of jelly's all one (`mass.rs`);
+//! a floating eye's ball and eye (`orb.rs`).
 
 use super::part::{Facing, HitPart, PartKind};
 use crate::body::{Girdle, Jelly, Layout, Side, Wings};
@@ -10,7 +11,9 @@ use crate::body::{Girdle, Jelly, Layout, Side, Wings};
 const UPRIGHT_UNDER: i32 = 45;
 
 pub(super) fn trunk(layout: &Layout, parts: &mut Vec<HitPart>) {
-    if layout.parts.jelly != Jelly::None {
+    if layout.parts.floating {
+        super::orb::orb(layout, parts);
+    } else if layout.parts.jelly != Jelly::None {
         super::mass::mass(layout, parts);
     } else if layout.parts.slither {
         super::coils::coils(layout, parts);

@@ -163,6 +163,7 @@ impl CreatureKind {
             Self::Tortoise => TORTOISE,
             Self::Ooze => OOZE,
             Self::Slime => SLIME,
+            Self::FloatingEye => super::floaters::FLOATING_EYE,
             Self::Python => PYTHON,
             Self::Viper => VIPER,
             Self::Antelope => ANTELOPE,

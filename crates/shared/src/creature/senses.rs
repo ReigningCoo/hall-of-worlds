@@ -84,6 +84,8 @@ impl CreatureKind {
             Python | Viper => 280,
             // No eyes, no front: an ooze or a slime feels all round it.
             Ooze | Slime => 350,
+            // One great eye looking ahead: its gaze holds only what is in front.
+            FloatingEye => 140,
             Birdfolk | Drider | Lizardfolk => 180,
             Beggar | Centaur | Dwarf | Elf | Giant | Goblin | Halfling | Human | Kobold | Orc
             | ScorpionMan => 120,
@@ -140,6 +142,8 @@ impl CreatureKind {
             // No eyes: oozes and slimes feel light and warmth on their skin,
             // the same in the dark, and the floor shake as anyone comes.
             Ooze | Slime => senses(Poor, DarkSight::Dark, Normal, Normal),
+            // All eye: keen in the dark, with barely any ears or nose.
+            FloatingEye => senses(Keen, DarkSight::Dark, Poor, Poor),
             // Grazers of the open: antelope see far; a bison barely sees but
             // smells and hears well.
             Antelope => senses(Keen, DarkSight::Low, Keen, Keen),

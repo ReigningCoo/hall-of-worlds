@@ -24,6 +24,7 @@ pub(in crate::item_art) fn rig_of(layout: &Layout) -> Rig {
     rig.sprawl = layout.parts.sprawl;
     rig.slither = layout.parts.slither;
     rig.jelly = layout.parts.jelly != shared::body::Jelly::None;
+    rig.floating = layout.parts.floating;
     rig.amble = !rig.sprawl
         && layout.parts.feet == Feet::Plantigrade
         && layout.limbs().any(|limb| limb.role == Role::Foreleg);

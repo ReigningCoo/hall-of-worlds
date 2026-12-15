@@ -16,6 +16,7 @@ mod arms;
 mod coat_hair;
 mod coat_shape;
 mod extras;
+mod eye;
 mod fan;
 mod features;
 mod fit;
@@ -38,6 +39,7 @@ mod trunk;
 mod wing_cases;
 
 pub(super) use coat_hair::coat_hair;
+pub(super) use eye::great_eye;
 pub(super) use features::wings;
 use fit::fitted;
 pub(super) use fit::turn_of;

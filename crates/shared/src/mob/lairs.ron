@@ -67,6 +67,9 @@
             // Oozes and slimes seeping through the deep rock (PR 14).
             (kind: Ooze, weight: 6, from_level: 1),
             (kind: Slime, weight: 6, from_level: 1),
+            // Floating eyes drifting through the dark below the first level
+            // (PR 16).
+            (kind: FloatingEye, weight: 4, from_level: 1),
         ],
     ),
     (
@@ -139,6 +142,9 @@
             (kind: Wolf, weight: 6),
             (kind: Giant, weight: 8),
             (kind: Lizardfolk, weight: 6),
+            // Floating eyes keeping watch on towers' upper floors, left by
+            // whoever built them (PR 16).
+            (kind: FloatingEye, weight: 6, from_level: 1),
         ],
     ),
     (
@@ -155,6 +161,8 @@
             // Oozes and slimes in the sealed chambers below (PR 14).
             (kind: Ooze, weight: 6, from_level: 1),
             (kind: Slime, weight: 6, from_level: 1),
+            // Floating eyes watching over the sealed chambers (PR 16).
+            (kind: FloatingEye, weight: 4, from_level: 1),
         ],
     ),
     (

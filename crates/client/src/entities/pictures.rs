@@ -67,9 +67,11 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::Python
         | CreatureKind::Viper => "monsters/lizardgreen.png",
         CreatureKind::Orc => "monsters/orcfighter.png",
-        // (No ooze or slime among the pictures yet; its model stands on the
-        // token anyway.)
-        CreatureKind::Ooze | CreatureKind::Slime => "monsters/spiderblack.png",
+        // (No ooze, slime or floating eye among the pictures yet; its model
+        // stands on the token anyway.)
+        CreatureKind::Ooze | CreatureKind::Slime | CreatureKind::FloatingEye => {
+            "monsters/spiderblack.png"
+        }
         CreatureKind::ScorpionMan | CreatureKind::GiantScorpion => "monsters/scorpionbrown.png",
         // (No fox, bear, cat, jackal or hyena among the pictures yet.)
         CreatureKind::Wolf

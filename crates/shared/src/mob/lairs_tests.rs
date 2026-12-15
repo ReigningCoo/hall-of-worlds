@@ -187,3 +187,18 @@ fn oozes_and_slimes_keep_below_the_first_level_and_oozes_to_large_crypts() {
     assert!(on(PoiKind::Crypt, floor(1, 3, false)).contains(&ooze));
     assert!(!on(PoiKind::Castle, floor(1, 3, false)).contains(&ooze));
 }
+
+#[test]
+fn floating_eyes_keep_below_the_first_level_and_up_towers() {
+    let eye = CreatureKind::FloatingEye;
+    for site in [
+        PoiKind::RockCave,
+        PoiKind::StoneTower,
+        PoiKind::StonePyramid,
+    ] {
+        assert!(!on(site, floor(0, 4, false)).contains(&eye), "{site:?}");
+        assert!(on(site, floor(1, 4, false)).contains(&eye), "{site:?}");
+    }
+    assert!(!on(PoiKind::Crypt, floor(1, 3, false)).contains(&eye));
+    assert!(!on(PoiKind::Castle, floor(1, 3, false)).contains(&eye));
+}
