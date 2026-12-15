@@ -211,7 +211,7 @@ pub(super) fn act(
                 from,
                 struck: false,
             };
-            let map = maps.to(level, mob.mover(), threat.position);
+            let map = maps.around(level, mob.mover(), threat.position, mob.position);
             let away = map.away(level, mob.position, free);
             let step = zigzag(mob, level, map, (away, threat.position), free);
             (take_step(mob, level, step, taken))

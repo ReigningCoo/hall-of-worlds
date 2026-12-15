@@ -6,7 +6,7 @@ use shared::dungeon::Level;
 use shared::id::Id;
 use shared::mob::scent_strength;
 use shared::noise::Footsteps;
-use shared::pathfinding::DistanceMap;
+use shared::pathfinding::{DistanceMap, Flood};
 use shared::protocol::CharacterId;
 use shared::sheet::Appearance;
 use shared::wear::WornLook;
@@ -122,19 +122,46 @@ type Mover = (Size, shared::clearance::Footing);
 /// The distance maps worked out this tick on one level: mobs after the same place
 /// share one, one for each size (and footing: slimes go under doors) after it,
 /// and for each set of cells kept off
-/// (a denizen's own traps: `keep_off`, set before each mob's turn).
+/// (a denizen's own traps: `keep_off`, set before each mob's turn). Each is
+/// flooded only as far as it has been asked for (`Flood`): a whole
+/// wilderness window took about 30 ms a map.
 #[derive(Default)]
 pub(super) struct Maps {
-    maps: BTreeMap<MapKey, DistanceMap>,
+    maps: BTreeMap<MapKey, Flood>,
     avoid: BTreeSet<(i64, i64)>,
 }
 
 impl Maps {
-    pub(super) fn to(&mut self, level: &Level, mover: Mover, goal: (i64, i64)) -> &DistanceMap {
+    /// The map to `goal` flooded as far as round `from`: right for `away`
+    /// from there and for the costs of the cells next to it, as the whole
+    /// map's.
+    pub(super) fn around(
+        &mut self,
+        level: &Level,
+        mover: Mover,
+        goal: (i64, i64),
+        from: (i64, i64),
+    ) -> &DistanceMap {
+        self.flood(level, mover, goal).reach_around(level, from)
+    }
+
+    /// The map to `goal` flooded as far as `from`: right for `towards` from
+    /// there, the same step as the whole map's.
+    pub(super) fn reaching(
+        &mut self,
+        level: &Level,
+        mover: Mover,
+        goal: (i64, i64),
+        from: (i64, i64),
+    ) -> &DistanceMap {
+        self.flood(level, mover, goal).reach(level, from)
+    }
+
+    fn flood(&mut self, level: &Level, mover: Mover, goal: (i64, i64)) -> &mut Flood {
         let avoid = &self.avoid;
         self.maps
             .entry((goal, mover, avoid.clone()))
-            .or_insert_with(|| DistanceMap::sized_avoiding_by(level, mover, goal, avoid))
+            .or_insert_with(|| Flood::new(level, mover, goal, avoid))
     }
 
     /// The cells the mob about to act keeps off: its maps go round them.

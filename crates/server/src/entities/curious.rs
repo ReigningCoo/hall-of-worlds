@@ -160,9 +160,9 @@ pub(super) fn look_into(
                 None => home,
             };
             let free = |cell: (i64, i64)| !taken.contains(&cell);
-            let away = maps
-                .to(level, mob.mover(), from)
-                .away(level, mob.position, free);
+            let away =
+                maps.around(level, mob.mover(), from, mob.position)
+                    .away(level, mob.position, free);
             take_step(mob, level, away, taken).unwrap_or(THINKING_COST)
         }
         _ => THINKING_COST,

@@ -70,6 +70,11 @@ bevy_remote = { workspace = true, optional = true }
 # when the CPU is busy (MIT; its dependencies are already brought in).
 thread-priority = "3.1"
 
+# Windows only: the server's thread kept from power throttling (EcoQoS), as
+# `priority.rs` does (MIT/Apache-2.0, already brought in by Bevy and others).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Threading"] }
+
 [features]
 default = ["listen"]
 # The networked side: the WebSocket and HTTP port (axum, TLS, certificates,
