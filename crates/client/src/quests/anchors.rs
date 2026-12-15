@@ -153,7 +153,7 @@ pub(super) fn boss_anchors(
         .filter_map(|(view, token, _)| {
             let other = others.get(view.owner).ok()?;
             let sign = *bosses.0.get(&other.id)?;
-            let tall = other.kind.def().size.quarters() as f32 / 4.0;
+            let tall = other.size.quarters() as f32 / 4.0;
             let at = token.translation() + Vec3::Y * CELL_SIZE * OVER_CREATURE * tall;
             Some((MarkOver::Creature(other.id), at, MarkLook::of_boss(sign)))
         })
@@ -175,7 +175,7 @@ pub(super) fn inn_anchors(
         .filter_map(|(view, token, _)| {
             let other = others.get(view.owner).ok()?;
             let marker = *marks.0.get(&other.id)?;
-            let tall = other.kind.def().size.quarters() as f32 / 4.0;
+            let tall = other.size.quarters() as f32 / 4.0;
             let at = token.translation() + Vec3::Y * CELL_SIZE * OVER_CREATURE * tall;
             Some((MarkOver::Creature(other.id), at, MarkLook::of(marker)))
         })

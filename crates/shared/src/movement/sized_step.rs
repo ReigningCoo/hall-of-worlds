@@ -1,8 +1,9 @@
 //! A mob's step from one cell to the next for its size: mobs think in cells,
-//! but their bodies are circles (free positions, PR 5).
+//! but their bodies are circles (free positions, PR 5). A slime also seeps
+//! under closed doors (`clearance::Footing::Seeps`, Bestiary plan PR 15).
 
-use super::{Step, mob_step_on_level};
-use crate::clearance::check_segment;
+use super::{Step, mob_can_stand};
+use crate::clearance::{Footing, check_segment_by, under_door};
 use crate::creature::Size;
 use crate::dungeon::Level;
 use crate::spot::Spot;
@@ -19,10 +20,52 @@ pub fn mob_step_sized(
     from: (i64, i64),
     step: Step,
 ) -> Option<((i64, i64), u32)> {
-    let to = mob_step_on_level(level, from, step)?;
+    mob_step_sized_by(level, size, Footing::Walks, from, step)
+}
+
+/// `mob_step_sized` for a mob standing on `footing` (`mob::kind_footing`): a
+/// slime's steps go under closed doors too.
+pub fn mob_step_sized_by(
+    level: &Level,
+    size: Size,
+    footing: Footing,
+    from: (i64, i64),
+    step: Step,
+) -> Option<((i64, i64), u32)> {
+    let to = mob_step_by(level, footing, from, step)?;
     if size <= Size::Medium {
         return Some((to, 1000));
     }
-    let passage = check_segment(level, size, Spot::middle_of(from), Spot::middle_of(to))?;
+    let passage = check_segment_by(
+        level,
+        size,
+        footing,
+        Spot::middle_of(from),
+        Spot::middle_of(to),
+    )?;
     Some((to, passage.squeeze_per_mille))
+}
+
+/// `mob_can_stand` for a mob standing on `footing`: one seeping may stand
+/// under a closed door too (`clearance::under_door`). Swimming and floating
+/// mobs keep to the plain rule for now.
+pub fn mob_can_stand_by(level: &Level, footing: Footing, x: i64, y: i64) -> bool {
+    mob_can_stand(level, x, y) || (footing == Footing::Seeps && under_door(level, x, y))
+}
+
+/// `mob_step_on_level` for a mob standing on `footing`: onto a cell it can
+/// stand on, or over one jumpable cell onto one beyond it.
+pub fn mob_step_by(
+    level: &Level,
+    footing: Footing,
+    from: (i64, i64),
+    step: Step,
+) -> Option<(i64, i64)> {
+    let (x, y) = step.from(from);
+    if mob_can_stand_by(level, footing, x, y) {
+        return Some((x, y));
+    }
+    let (far_x, far_y) = step.from((x, y));
+    let jumps = level.cell(x, y).is_jumpable() && !level.is_walkable(x, y);
+    (jumps && mob_can_stand_by(level, footing, far_x, far_y)).then_some((far_x, far_y))
 }

@@ -1,5 +1,6 @@
 //! Mobs and doors: a mob with hands finds its way through closed doors and
-//! opens them as it comes to them; one without hands is stopped by them. The
+//! opens them as it comes to them; one without hands is stopped by them, but
+//! a slime passes under them (`mob::kind_footing`), leaving them shut. The
 //! inn's folk close them behind them (`close_behind`). Only
 //! on site levels for now: in the wilderness, a cutout's closed door is a wall
 //! to every mob.
@@ -119,7 +120,8 @@ pub(super) fn open_doors(
     (was, place): (Spot, (crate::storage::SiteId, u32)),
     opened: &mut Vec<Opened>,
 ) {
-    let Some(doors) = doors else {
+    // A slime under a closed door leaves it as it is (`mob::kind_footing`).
+    let Some(doors) = doors.as_mut().filter(|_| has_hands(mob.kind)) else {
         return;
     };
     let Some((at, swing)) = open_on_the_way(mob, level, was) else {

@@ -161,7 +161,7 @@ pub(super) fn look_into(
             };
             let free = |cell: (i64, i64)| !taken.contains(&cell);
             let away = maps
-                .to(level, mob.size(), from)
+                .to(level, mob.mover(), from)
                 .away(level, mob.position, free);
             take_step(mob, level, away, taken).unwrap_or(THINKING_COST)
         }

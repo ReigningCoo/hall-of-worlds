@@ -21,6 +21,7 @@ fn in_the_way(feeling: Feeling) -> (Crowding, bool) {
             feeling,
             player: false,
             never_trades: false,
+            size: shared::creature::Size::Medium,
         },
         MapPosition { x: 3, y: 4 },
         SpotPosition(shared::spot::Spot::middle_of((3, 4))),

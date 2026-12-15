@@ -117,6 +117,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                     never_trades: someone.never_trades,
                     sneaking: someone.sneaking,
                     title: None,
+                    size: None,
                 };
                 seen.push((look, someone.speed));
             }
@@ -158,6 +159,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                         never_trades: false,
                         sneaking: false,
                         title: mob.title.clone(),
+                        size: mob.own_size(),
                     };
                     seen.push((look, mob.speed()));
                 }

@@ -81,7 +81,7 @@ impl Reaching<'_, '_> {
         let relief = self.ground.relief.as_ref();
         let me = Body::on(relief, self.player.single().ok()?.0, self.size.0);
         let (other, at) = (self.others.iter()).find(|(other, _)| other.id == target)?;
-        let them = Body::on(relief, at.0, other.kind.def().size);
+        let them = Body::on(relief, at.0, other.size);
         let wielded = Wielded::of(carried);
         let reach = match spell {
             Some(spell) => spell_reach(spell, &me, &them),

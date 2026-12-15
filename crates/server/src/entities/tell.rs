@@ -42,7 +42,7 @@ pub(super) fn tell(
             feeling.is_some_and(|known| *known != look.feeling)
                 || worn.is_some_and(|known| *known != look.worn)
                 || mark.is_some_and(|known| *known != look.mark)
-                || stage.is_some_and(|known| *known != look.stage)
+                || stage.is_some_and(|known| *known != (look.stage, look.size))
                 || light.is_some_and(|known| (known.0, known.1) != (look.light, look.never_trades))
         })
         .map(|(look, _)| look.id)
@@ -60,7 +60,10 @@ pub(super) fn tell(
     client.seen_feelings = seen.iter().map(|(l, _)| (l.id, l.feeling)).collect();
     client.seen_worn = seen.iter().map(|(l, _)| (l.id, l.worn.clone())).collect();
     client.seen_marks = seen.iter().map(|(l, _)| (l.id, l.mark.clone())).collect();
-    client.seen_stages = seen.iter().map(|(l, _)| (l.id, l.stage)).collect();
+    client.seen_stages = seen
+        .iter()
+        .map(|(l, _)| (l.id, (l.stage, l.size)))
+        .collect();
     client.seen_lights = (seen.iter())
         .map(|(l, _)| (l.id, (l.light, l.never_trades, l.sneaking)))
         .collect();

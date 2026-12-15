@@ -182,6 +182,7 @@ pub fn hive_spawns(
                 breed: breed_at as u8,
                 sting: breed.sting,
             }),
+            size: None,
         });
     }
     mobs

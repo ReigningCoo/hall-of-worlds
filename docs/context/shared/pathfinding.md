@@ -8,6 +8,7 @@ Finding a way across one level of a site or the world map: the quickest route of
 
 ## Public API
 
+- `DistanceMap::sized_avoiding_by(level, (size, footing), goal, avoid)` (bestiary PR 15): as `sized_avoiding` for a mover's footing (a slime under closed doors); the map keeps it for `best_step`.
 - `DistanceMap::to(level, goal)` (Medium; each step dearer over furniture, half its cost by each cell's `Level::move_cost_per_mille`, so mobs go round tables and felled trees growing back) and `DistanceMap::sized(level, size, goal)`, and `sized_avoiding(level, size, goal, avoid)` never through a cell of `avoid` (jumped over, never stood on: a denizen's own traps, traps plan PR 9; tested in `avoid_tests.rs`): how long it takes to reach a goal from everywhere, for mobs of one size sharing the work, by the mobs' rule for that size (`movement::mob_step_sized`: never through a World Gate; bigger than Medium only where its circle fits between cells' middles, slower by the squeeze, so a Giant never gets through a doorway); `cost`, `towards`, `away` (steps by the same rule).
 
 - `Path { steps, cells, cost, reached }`: the `Step`s to take, where each lands (not including the start), the time it takes in `movement::step_cost` units, and whether it ends on the goal.

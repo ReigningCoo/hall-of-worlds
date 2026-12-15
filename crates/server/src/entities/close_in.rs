@@ -4,11 +4,11 @@
 //! enemy; this is the last part of the way, which a small mob's short reach or
 //! an enemy standing off their cell's middle may need.
 
-use shared::clearance::check_segment;
+use shared::clearance::check_segment_by;
 use shared::combat::{Body, reach_between};
 use shared::dungeon::Level;
 use shared::energy::site_move_cost;
-use shared::movement::mob_can_stand;
+use shared::movement::mob_can_stand_by;
 use shared::spot::HALF_SPAN;
 
 use super::{Mob, Taken, cells_apart};
@@ -44,10 +44,11 @@ pub(super) fn close_in(
     let to = me.at.offset(dx * by / apart as i64, dy * by / apart as i64);
     let cell = to.cell();
     let others_there = cell != mob.position && cell != target.at.cell() && taken.contains(&cell);
-    if others_there || !mob_can_stand(level, cell.0, cell.1) {
+    let footing = mob.mover().1;
+    if others_there || !mob_can_stand_by(level, footing, cell.0, cell.1) {
         return None;
     }
-    let passage = check_segment(level, me.size, me.at, to)?;
+    let passage = check_segment_by(level, me.size, footing, me.at, to)?;
     mob.place(to);
     let cost = u64::from(site_move_cost(me.at, to)) * u64::from(passage.squeeze_per_mille) / 1000;
     Some(cost.max(1) as u32)

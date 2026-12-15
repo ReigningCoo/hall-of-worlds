@@ -26,6 +26,7 @@ pub(crate) fn member(n: u128, name: &str) -> Member {
         never_trades: false,
         sneaking: false,
         title: None,
+        size: None,
     };
     Member {
         id: Id::for_test(n),

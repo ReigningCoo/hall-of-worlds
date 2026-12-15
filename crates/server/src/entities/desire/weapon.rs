@@ -48,7 +48,7 @@ pub(super) fn is_hand_weapon(item: &Item) -> bool {
 /// plain sheet being near enough, as when it was given its gear.
 fn liftable(have: &Have, item: &Item) -> bool {
     let kind = have.kind;
-    let lifting = Sheet::new(kind).capacity(kind.def().size) / 2;
+    let lifting = Sheet::new(kind).capacity(have.size) / 2;
     let worn: u32 = have.worn.iter().map(Item::total_weight).sum();
     worn + item.total_weight() <= lifting
 }

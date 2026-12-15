@@ -28,6 +28,7 @@ fn seen(number: u128, feeling: Feeling) -> ServerMessage {
         never_trades: false,
         sneaking: false,
         title: None,
+        size: None,
     })
 }
 

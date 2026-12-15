@@ -15,6 +15,7 @@ use crate::rng::Seed;
 use crate::sheet::{Appearance, Attributes, Build, Feeling};
 use crate::wear::WornLook;
 
+mod blobs;
 mod camp;
 mod caught;
 mod chosen;
@@ -41,6 +42,7 @@ mod wild;
 mod wild_looks;
 mod wild_prey;
 mod wild_shares;
+pub use blobs::{HALF_HEALTH_PERCENT, half_health, kind_footing, split_size, splits_when_cut};
 pub use camp::{CAMP_BANDITS, CAMP_MAGES, camp_band, camp_bandits};
 pub use caught::{small_game, wild_body};
 pub use chosen::{chosen_spawns, spawn_at, spawn_in_band};
@@ -115,6 +117,9 @@ pub struct Spawn {
     /// The hive it belongs to, with its caste and breed (`hive_spawns`);
     /// `None` for anything not living in a hive.
     pub hive: Option<InHive>,
+    /// A size of its own instead of its kind's (`creature::Size`): a half of
+    /// a split ooze or slime (`split_size`). `None` for everyone else.
+    pub size: Option<crate::creature::Size>,
 }
 
 /// How near someone must be to give something, in cells.
@@ -197,6 +202,7 @@ pub fn spawns(seed: Seed, lair: Lair, level: &Level, stairs: &[(i64, i64)]) -> V
             penned: false,
             band,
             hive: None,
+            size: None,
         });
     }
     mobs
@@ -243,6 +249,9 @@ pub struct EntityLook {
     /// A named mob's name and occupation ("Mara Tull, cook": the inn's
     /// staff); `None` for players and every other mob.
     pub title: Option<MobTitle>,
+    /// A size of its own, drawn and standing at it, instead of its kind's: a
+    /// half of a split ooze or slime (`split_size`). `None` for everyone else.
+    pub size: Option<crate::creature::Size>,
 }
 
 /// What everyone sees of a quest boss (`quest::boss_of`, `quest::boss_tier`).
@@ -254,5 +263,7 @@ pub struct BossLook {
 
 #[cfg(test)]
 mod bandit_tests;
+#[cfg(test)]
+mod blobs_tests;
 #[cfg(test)]
 mod tests;

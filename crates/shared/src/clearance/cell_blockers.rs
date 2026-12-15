@@ -45,7 +45,11 @@ const REACH_SCALE: i64 = CELL_SPAN / CELL_UNITS;
 /// Adds what cell `(x, y)` puts in the way to `out`.
 pub fn cell_blockers(level: &Level, x: i64, y: i64, out: &mut Vec<Blocker>) {
     let middle = Spot::middle_of((x, y));
-    let solid = |shape| Blocker { shape, fence: None };
+    let solid = |shape| Blocker {
+        shape,
+        fence: None,
+        door: false,
+    };
     let cell = level.cell(x, y);
     let half = if level.natural_walls() {
         NATURAL_WALL_FOOT
@@ -71,7 +75,10 @@ pub fn cell_blockers(level: &Level, x: i64, y: i64, out: &mut Vec<Blocker>) {
         } else {
             ((-t, -h), (t, h))
         };
-        out.push(solid(boxed(middle, low, high)));
+        out.push(Blocker {
+            door: super::footing::under_door(level, x, y),
+            ..solid(boxed(middle, low, high))
+        });
     } else if level.is_opening(x, y) {
         // A doorway: its frame's posts, along its wall.
         let (h, g) = (HALF_SPAN, DOOR_HALF_GAP);
@@ -93,6 +100,7 @@ pub fn cell_blockers(level: &Level, x: i64, y: i64, out: &mut Vec<Blocker>) {
         out.extend(bars(middle, reach, FENCE_HALF).map(|shape| Blocker {
             shape,
             fence: Some((x, y)),
+            door: false,
         }));
     } else if level.stands_tree(x, y) {
         out.push(solid(Shape::Post {

@@ -109,8 +109,8 @@ pub(crate) fn harm_mob(
     let one = population.mobs.iter_mut().find(|one| one.id == mob)?;
     let limits = one.limits();
     one.vitals.hurt(harm, limits, tick, 0);
-    let left = health_left(&one.vitals, limits, tick);
-    let kind = one.kind;
+    let mut left = health_left(&one.vitals, limits, tick);
+    let (kind, size) = (one.kind, one.size());
     one.harmed_by.harmed(by.id, tick);
     // It turns to whoever harmed it, and knows they are there.
     one.face(shared::spot::Spot::middle_of(by.position));
@@ -175,6 +175,8 @@ pub(crate) fn harm_mob(
     }
     if dead {
         bury(world, place, here_index, mob, !eaten);
+    } else if let Some(half) = shared::mob::split_size(kind, size, by.struck, harm) {
+        left = split_in_two(world, place, mob, half, (limits, tick)).unwrap_or(left);
     }
     Some(MobHit {
         harm,
@@ -186,4 +188,23 @@ pub(crate) fn harm_mob(
         critical: by.critical,
         how: by.how,
     })
+}
+
+/// An ooze or slime cut: split in two (`split.rs`), what it was told it has
+/// left made the first half's (55% of it). Its Health left, per mille.
+fn split_in_two(
+    world: &mut ServerWorld,
+    place: (SiteId, u32),
+    mob: Id,
+    half: shared::creature::Size,
+    (limits, tick): (shared::vitals::Limits, u64),
+) -> Option<u16> {
+    let population = world.populations.0.get_mut(&place)?;
+    super::split::split(population, mob, half, tick);
+    let one = population.mobs.iter().find(|one| one.id == mob)?;
+    let left = health_left(&one.vitals, limits, tick);
+    if let Some(told) = (world.harmed.iter_mut()).rfind(|harm| harm.id == mob) {
+        told.left = left;
+    }
+    Some(left)
 }

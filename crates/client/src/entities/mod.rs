@@ -110,6 +110,7 @@ fn read_server(
                             feeling: look.feeling,
                             player: look.name.is_some(),
                             never_trades: look.never_trades,
+                            size: look.size.unwrap_or(look.kind.def().size),
                         },
                         at,
                         // Where the server has it (units on a level).
@@ -119,7 +120,7 @@ fn read_server(
                         Goal::still(smooth),
                         Token {
                             size: picture_size(look.kind),
-                            base: look.kind.def().size,
+                            base: look.size.unwrap_or(look.kind.def().size),
                             attitude: attitude(look.feeling),
                             ..default()
                         },
@@ -154,10 +155,9 @@ fn read_server(
                         .entity(spawned)
                         .insert(boss_look::SeenBoss(boss.clone()));
                 }
-                let picture = drawing.dressed(
+                let picture = drawing.dressed_at(
                     look.kind,
-                    look.gender,
-                    look.stage,
+                    (look.gender, look.stage, look.size),
                     &look.appearance,
                     &look.worn,
                 );

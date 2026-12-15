@@ -12,11 +12,8 @@ use shared::creature::CreatureKind;
 use shared::dungeon::Level;
 use shared::energy::{Energy, SITE_SCALE};
 use shared::id::Id;
-use shared::mob::Memory;
-use shared::movement::STRAIGHT_COST;
 use shared::sheet::{Appearance, Attributes};
-use shared::vitals::Vitals;
-use shared::wear::WornLook;
+use shared::{mob::Memory, movement::STRAIGHT_COST, vitals::Vitals, wear::WornLook};
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 
@@ -84,6 +81,7 @@ mod scent;
 mod shot;
 mod shove;
 mod spells;
+mod split;
 mod stagger;
 #[cfg(test)]
 mod stagger_tests;
@@ -260,9 +258,10 @@ pub(crate) struct Mob {
     archery: Option<archer::Archery>,
     /// When it thinks next, and what woke it (`think`). Not saved.
     think: think::Think,
-    /// The hive it belongs to and its caste (`brain`): none yet, as no hive
-    /// creature exists. Not saved.
+    /// Its hive and caste (`brain`): none yet, no hive creature exists. Not saved.
     hive: Option<brain::HiveMember>,
+    /// Its own size, a split ooze's or slime's half (`split.rs`). Not saved.
+    own_size: Option<shared::creature::Size>,
 }
 
 /// Stairs a mob has come by: where they are here, and where they lead back to.

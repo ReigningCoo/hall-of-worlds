@@ -19,6 +19,9 @@ pub struct Blocker {
     /// The cell whose fence this is: a move crossing it is a jump over that
     /// cell. `None` for what can't be jumped.
     pub fence: Option<(i64, i64)>,
+    /// A closed door's leaf: someone seeping passes under it
+    /// (`Footing::Seeps`).
+    pub door: bool,
 }
 
 impl Shape {

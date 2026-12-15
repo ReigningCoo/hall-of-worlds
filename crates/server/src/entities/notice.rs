@@ -111,11 +111,15 @@ pub(super) fn cells_apart(a: (i64, i64), b: (i64, i64)) -> i64 {
     (a.0 - b.0).abs().max((a.1 - b.1).abs())
 }
 
-/// A distance map's goal, size and cells kept off.
-type MapKey = ((i64, i64), Size, BTreeSet<(i64, i64)>);
+/// A distance map's goal, size and footing, and cells kept off.
+type MapKey = ((i64, i64), Mover, BTreeSet<(i64, i64)>);
+
+/// A mob's size and what it stands on (`Mob::mover`).
+type Mover = (Size, shared::clearance::Footing);
 
 /// The distance maps worked out this tick on one level: mobs after the same place
-/// share one, one for each size after it, and for each set of cells kept off
+/// share one, one for each size (and footing: slimes go under doors) after it,
+/// and for each set of cells kept off
 /// (a denizen's own traps: `keep_off`, set before each mob's turn).
 #[derive(Default)]
 pub(super) struct Maps {
@@ -124,11 +128,11 @@ pub(super) struct Maps {
 }
 
 impl Maps {
-    pub(super) fn to(&mut self, level: &Level, size: Size, goal: (i64, i64)) -> &DistanceMap {
+    pub(super) fn to(&mut self, level: &Level, mover: Mover, goal: (i64, i64)) -> &DistanceMap {
         let avoid = &self.avoid;
         self.maps
-            .entry((goal, size, avoid.clone()))
-            .or_insert_with(|| DistanceMap::sized_avoiding(level, size, goal, avoid))
+            .entry((goal, mover, avoid.clone()))
+            .or_insert_with(|| DistanceMap::sized_avoiding_by(level, mover, goal, avoid))
     }
 
     /// The cells the mob about to act keeps off: its maps go round them.

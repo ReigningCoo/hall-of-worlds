@@ -55,6 +55,7 @@ pub(super) fn look_of(client: &Client) -> EntityLook {
         never_trades: false,
         sneaking: false,
         title: None,
+        size: None,
     }
 }
 

@@ -91,5 +91,6 @@ pub fn spawn_in_band(seed: Seed, member: Member, number: u32, position: (i64, i6
         penned: false,
         band,
         hive: None,
+        size: None,
     }
 }

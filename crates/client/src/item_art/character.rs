@@ -15,9 +15,11 @@ use shared::wear::WornLook;
 mod cover;
 mod down;
 mod dressed;
+mod own_size;
 mod portrait;
 
 pub(super) use dressed::dressed;
+pub use own_size::at_own_size;
 pub use portrait::portrait_look;
 pub(super) use portrait::{PORTRAIT_CELLS, portrait_scale};
 
