@@ -1,19 +1,26 @@
 //! Keeping the current level's drawn ground (`common::DrawnGround`) up to
 //! date: the wilderness's from its window's heights, a site's from the kind of
-//! ground the server said it has (`shared::relief::LevelGround`).
+//! ground the server said it has (`shared::relief::LevelGround`). Only in the
+//! dungeon view: elsewhere (the world map) there is none, drawn from `(0, 0)`.
 
 use bevy::prelude::*;
 use shared::movement::WildHeights;
 use shared::relief::{LevelGround, Relief, UNITS_PER_16TH};
 
-use crate::common::{CurrentDungeon, CurrentWorld, DrawOrigin, DrawnGround, WildCellHeights};
+use crate::common::{
+    CurrentDungeon, CurrentWorld, DrawOrigin, DrawnGround, GameView, WildCellHeights,
+};
 
 /// A wilderness window's bounds and its stairs' cells.
 type WildKey = ((i64, i64, i64, i64), Vec<(i64, i64)>);
 
 /// Works the ground out again when the level, its stairs or (in the
-/// wilderness) its heights change, marking it changed only when it did.
+/// wilderness) its heights or the view change, marking it changed only when it
+/// did. The last level stays in `CurrentDungeon` on the world map, so the view
+/// decides: a wilderness's origin left there would draw the world map from far
+/// out, its ground off screen.
 pub(super) fn keep_drawn_ground(
+    view: Res<State<GameView>>,
     dungeon: Res<CurrentDungeon>,
     world: Option<Res<CurrentWorld>>,
     wild: Res<WildCellHeights>,
@@ -23,12 +30,22 @@ pub(super) fn keep_drawn_ground(
     // The window and stairs the wilderness's corners were worked out for.
     mut wild_for: Local<Option<WildKey>>,
 ) {
-    if !dungeon.is_changed() && !wild.is_changed() && world.as_ref().is_none_or(|w| !w.is_changed())
+    if !view.is_changed()
+        && !dungeon.is_changed()
+        && !wild.is_changed()
+        && world.as_ref().is_none_or(|w| !w.is_changed())
     {
         return;
     }
+    let in_dungeon = *view.get() == GameView::Dungeon;
+    if !in_dungeon {
+        // Worked out afresh on coming back, even to the same window.
+        *wild_for = None;
+    }
     let stairs: Vec<_> = dungeon.stairs.iter().map(|s| (s.x, s.y)).collect();
-    let ground = dungeon.info.as_ref().map(|info| &info.ground);
+    let ground = in_dungeon
+        .then(|| dungeon.info.as_ref().map(|info| &info.ground))
+        .flatten();
     let bounds = dungeon.level.bounds();
     let mut origin = DrawOrigin::default();
     let (relief, reference) = match (ground, &world, &wild.heights) {

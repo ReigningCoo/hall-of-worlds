@@ -12,7 +12,8 @@ use crate::player::Player;
 
 /// In the wilderness, the place on the world map is the point the player is
 /// in: the weather and the land's colours outside go by it, and leaving starts
-/// from it.
+/// from it. Not once the player is out of its window: on the world map the
+/// last level is still the wilderness, but the position is a world map point.
 pub(super) fn follow_point(
     dungeon: Res<CurrentDungeon>,
     world: Option<Res<CurrentWorld>>,
@@ -22,7 +23,10 @@ pub(super) fn follow_point(
     let Some(world) = world else {
         return;
     };
-    if !dungeon.is_wilderness() {
+    let (min_x, min_y, width, height) = dungeon.level.bounds();
+    let inside =
+        (min_x..min_x + width).contains(&player.x) && (min_y..min_y + height).contains(&player.y);
+    if !dungeon.is_wilderness() || !inside {
         return;
     }
     let width = world.surface.width() * SCALE;
