@@ -68,10 +68,19 @@ pub enum FabCategory {
     /// A known trap's safety, or one of the player's own traps: Work, Link
     /// (`traps`, which sets it).
     Safety,
+    /// The world map's land: Travel here (`world_map`), Mark ▸ (`map_marks`).
+    /// Set by `world_map`.
+    Land,
+    /// A world map poi or World Gate: Travel (`world_map`), Enter (`site`),
+    /// Mark ▸ (`map_marks`). Set by `world_map`.
+    Portal,
+    /// One of the player's own map marks on the world map: Remove Mark
+    /// (`map_marks`), Travel here (`world_map`). Set by `world_map`.
+    OwnMark,
 }
 
 /// Every category, in order.
-const ALL: [FabCategory; 18] = [
+const ALL: [FabCategory; 21] = [
     FabCategory::Named,
     FabCategory::Walkable,
     FabCategory::Creature,
@@ -90,6 +99,9 @@ const ALL: [FabCategory; 18] = [
     FabCategory::Fire,
     FabCategory::Water,
     FabCategory::Safety,
+    FabCategory::Land,
+    FabCategory::Portal,
+    FabCategory::OwnMark,
 ];
 
 impl FabCategory {
@@ -148,7 +160,9 @@ pub struct FabTarget {
     /// Where the menu opened, in window logical pixels.
     pub at: Vec2,
     /// The cell on the level there, if any (`dungeon_map` finds it): for a
-    /// place, the cell of the thing itself (a door's, a plant's).
+    /// place, the cell of the thing itself (a door's, a plant's). On the world
+    /// map, the point there (`world_map` finds it): the land's, a poi's or a
+    /// mark's own.
     pub cell: Option<(i64, i64)>,
     /// What a place on the level is, for its owners (`dungeon_map` finds it).
     pub part: FabPart,

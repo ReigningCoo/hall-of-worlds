@@ -1,6 +1,6 @@
 # client: map_marks
 
-Personal map marks (`shared::map_mark`): keeps `common::MapMarks` to what the server says, the full map's popups for placing a mark and for one of the player's own, and the menu of choices' Mark ▸ on wilderness ground. Drawing the marks on the maps is `minimap`'s, and in the 3D world map `world_map`'s.
+Personal map marks (`shared::map_mark`): keeps `common::MapMarks` to what the server says, the full map's popups for placing a mark and for one of the player's own, and the menu of choices' Mark ▸ on wilderness ground and the world map, and Remove Mark. Drawing the marks on the maps is `minimap`'s, and in the 3D world map `world_map`'s.
 
 ## Files
 
@@ -10,7 +10,7 @@ Personal map marks (`shared::map_mark`): keeps `common::MapMarks` to what the se
 - `popup.rs`: the markup (`place_mark`: a row of 10 icon buttons `icon.<key>`, `full`, a row of 8 colour buttons `colour.<key>`; `mark`: `name`, `travel`, `remove`), both `popup depth="0"` so they stand over the full map's layer; `MarkPopup` (`Closed`, `Place { cell, at }`, `Mark { id, at }`); `show_popup` spawns and despawns the documents, places them, names the mark, marks the colour chosen `selected`, and swaps the icons for `full`'s words at `MOST_HAND_MARKS`.
 - `press.rs`: `open_on_click` (from `minimap::FullMapClick`: a mark within its reach opens `Mark`; known land with no poi opens `Place` at the middle of the point, or in the wilderness (`FullMapClick::wild`) at the cell clicked; anything else closes), `JustClosed` (a press elsewhere that closed a popup opens no other), `press_popup` (a colour is remembered in `Preferences`, an icon sends `MarkAsk::Add`, Remove `MarkAsk::Remove`, Travel Here `player::TravelTo` the mark's point, or in the wilderness its cell the near way round from the player (`travel_target`); a mark gone or the full map closed closes its popup).
 - `words.rs`: `too_many` through `map-mark.ftl`.
-- `fab.rs`: Mark ▸ in the menu of choices (`common::FabMenu`): `offer_mark` (on `Walkable` ground, a group of the ten icons (`mark.icon.<key>`, their `dom::Pictures`); grey outside the wilderness, or at `MOST_HAND_MARKS` with `too_many`'s words), `place_mark` (`MarkAsk::Add` on the target's cell in `Preferences::mark_colour`).
+- `fab.rs`: Mark ▸ in the menu of choices (`common::FabMenu`): `offer_mark` (on `Walkable` ground, and on the world map's `Land` and `Portal`s, a group of the ten icons (`mark.icon.<key>`, their `dom::Pictures`); grey on a level outside the wilderness, or at `MOST_HAND_MARKS` with `too_many`'s words), `place_mark` (`MarkAsk::Add` on the target's cell, on the world map `middle_of_point` of its point, in `Preferences::mark_colour`); `offer_remove`, `remove_mark` (Remove Mark on `OwnMark`, a mark's token on the world map: `MarkAsk::Remove` of `FabPart::Mark`'s id).
 - `debug_api.rs` (feature only): `client.marks`, `client.marks.add {x, y, icon?, colour?}` (a world map point), `client.marks.remove {id}`.
 
 ## Public API
@@ -23,5 +23,6 @@ Personal map marks (`shared::map_mark`): keeps `common::MapMarks` to what the se
 
 ## Notes
 
+- The full map keeps its popups (Travel Here and Remove on a mark, icons and colours on open land) rather than the menu of choices: they already offer what the menu would there (FAB menu plan PR 5, Claude's choice).
 - Nothing is predicted: a mark shows once the server says `Added`, and goes on `Removed`. The server refuses quietly (over the limit, past the ice).
 - Button labels and tooltips are in the markup, as elsewhere; the mark's name and the limit's words go through `map-mark.ftl`.

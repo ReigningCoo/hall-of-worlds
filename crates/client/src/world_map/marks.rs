@@ -25,6 +25,7 @@ use crate::view3d::ClickedToken;
 /// On a mark's token: what its disc shows.
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 pub(super) struct MarkToken {
+    pub(super) id: Id,
     pub(super) look: (MarkIcon, MarkColour),
 }
 
@@ -96,6 +97,7 @@ pub(super) fn sync_marks(
         let entity = commands
             .spawn((
                 MarkToken {
+                    id,
                     look: (mark.icon, mark.colour),
                 },
                 Clickable,

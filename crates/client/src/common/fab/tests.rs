@@ -51,5 +51,5 @@ fn categories_are_listed_in_order() {
         listed,
         vec![FabCategory::Named, FabCategory::Way, FabCategory::Safety]
     );
-    assert_eq!(ALL.len(), FabCategory::Safety as usize + 1);
+    assert_eq!(ALL.len(), FabCategory::OwnMark as usize + 1);
 }
