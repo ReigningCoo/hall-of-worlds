@@ -5,7 +5,7 @@
 //! research, to try the rules out.
 
 use super::bodies::{SKIN, TEN_FINGERS, biped};
-use super::guesses::PERSON;
+use super::guesses::{PERSON, medians};
 use super::{BodyPart, CreatureDef, Layer, Location, Size};
 use crate::sheet::{Ability, Attribute, Trait};
 use crate::skill::level_practice;
@@ -163,4 +163,22 @@ pub(super) const BIRDFOLK: CreatureDef = CreatureDef {
     abilities: &[Flutter],
     looks: &[FeatherColour, Height],
     ..people("Birdfolk", 35_000, Size::Medium, (5, 3), &[(Agility, 20)])
+};
+
+/// A beggar (townsfolk only, never played): a person with nothing, sitting
+/// at the roadside.
+pub(super) const BEGGAR: CreatureDef = CreatureDef {
+    name: "Beggar",
+    weight: 55_000,
+    size: Size::Medium,
+    inventory: (2, 2),
+    body: &TEN_FINGERS,
+    speed: 80,
+    uses_stairs: true,
+    playable: false,
+    attributes: medians(60, 70, 60, 90),
+    bonus_set: &[],
+    skills: &[("gathering/foraging", 1_000)],
+    abilities: &[],
+    looks: &[HairColour, HairStyle, Beard, SkinShade, Height],
 };

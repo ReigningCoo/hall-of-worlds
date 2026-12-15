@@ -8,6 +8,7 @@
 //! Only the server uses the data beyond `Temper`, and it is never sent to
 //! clients. See `docs/context/shared/behaviour.md` and `docs/context/mob-behaviour.md`.
 
+mod active;
 mod band;
 mod breed;
 mod caste;
@@ -19,6 +20,7 @@ mod relation;
 mod table;
 mod temper;
 
+pub use active::{Active, ROUSED_WITHIN};
 pub use band::{Band, BandVariant, Family, Member};
 pub use breed::{Breed, Castes, Defence, HiveWeights};
 pub use caste::Caste;

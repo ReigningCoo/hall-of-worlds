@@ -8,6 +8,9 @@ use shared::flight::{Aloft, Flight, flies};
 use shared::movement::mob_can_stand;
 use shared::spot::Spot;
 
+mod roost;
+pub(super) use roost::roost_all;
+
 use super::Mob;
 use crate::ServerWorld;
 
@@ -20,6 +23,8 @@ pub(crate) struct Wings {
     last: Spot,
     /// The tick it last moved.
     still_since: u64,
+    /// Roosting (`roost.rs`): it lands as soon as it is still.
+    roosting: bool,
 }
 
 impl Wings {
@@ -30,6 +35,7 @@ impl Wings {
             now: Flight::Landed,
             last: at,
             still_since: 0,
+            roosting: false,
         })
     }
 }
@@ -57,7 +63,10 @@ pub(super) fn fly_all(world: &mut ServerWorld, tick: u64) {
             wings.now = wings.now.next(Aloft {
                 moved,
                 fighting,
-                still_for: tick.saturating_sub(wings.still_since),
+                still_for: match wings.roosting {
+                    true => u64::MAX,
+                    false => tick.saturating_sub(wings.still_since),
+                },
                 can_land: mob_can_stand(level, position.0, position.1),
             });
         }

@@ -1,5 +1,6 @@
 //! What a body has beyond a person's, drawn on its layout: snouts and beaks, pointed ears,
-//! horns, tusks, a tail (`tail.rs`), and feathers along arms that are wings.
+//! horns, tusks, a tail (`tail.rs`), feathers along arms that are wings, folded
+//! wings and a bat's thin leather ones.
 
 use bevy::prelude::*;
 use shared::body::{Horns, Layout, Parts, Role, Side, Snout, Tail, Wings};
@@ -52,7 +53,7 @@ pub(in crate::item_art) fn wings(layout: &Layout) -> Vec<Triangle> {
     if layout.parts.tail > 0 && layout.parts.tail_shape == Tail::Sickle {
         super::sickle::build(&mut triangles, layout, layout.parts.tail as f32);
     }
-    if layout.parts.wings == Wings::Folded {
+    if layout.parts.wings.folding() {
         folded(&mut triangles, layout);
     }
     if layout.parts.wings == Wings::Arms {
@@ -105,6 +106,10 @@ pub(super) fn head(triangles: &mut Vec<Triangle>, layout: &Layout, parts: &Parts
             across * 0.35,
             2.0,
         )),
+        Snout::Hooked => {
+            hooked(triangles, at(0.0, 0.0, deep * 0.7), length, across);
+            None
+        }
     };
     if let Some((from, drop, wide, tip)) = snout.filter(|_| length > 0.0) {
         limb(
@@ -205,16 +210,42 @@ fn feathers(triangles: &mut Vec<Triangle>, path: &[Vec3], reach: f32, side: Side
     }
 }
 
-/// A bird's wings folded along its sides, from the shoulders back past the hips.
+/// A hawk's, eagle's, owl's or crow's beak: deep at the face, out level, then
+/// hooked down at its tip.
+fn hooked(triangles: &mut Vec<Triangle>, from: Vec3, length: f32, across: f32) {
+    if length <= 0.0 {
+        return;
+    }
+    limb(
+        triangles,
+        &[
+            (from, across * 0.4),
+            (
+                from + Vec3::new(0.0, -length * 0.1, length * 0.7),
+                across * 0.22,
+            ),
+            (from + Vec3::new(0.0, -length * 0.45, length), 2.0),
+        ],
+    );
+}
+
+/// A bird's wings folded along its sides, from the shoulders back past the
+/// hips; a bat's thin leather ones flatter and longer, a membrane flapped as
+/// a bird's are.
 fn folded(triangles: &mut Vec<Triangle>, layout: &Layout) {
     let (across, deep, length) = folded_size(layout);
+    let leather = layout.parts.wings == Wings::Leather;
+    let (thick, tall, long) = match leather {
+        true => (0.08, 0.9, 0.7),
+        false => (0.25, 0.6, 0.55),
+    };
     let axes = Axes::of(layout);
     for side in Side::BOTH {
         let out = Vec3::X * side.sign() as f32 * across * 0.75;
         blob(
             triangles,
             axes.at(length * 0.4) + out,
-            Vec3::new(across * 0.25, deep * 0.6, length * 0.55),
+            Vec3::new(across * thick, deep * tall, length * long),
         );
     }
 }
@@ -231,9 +262,9 @@ fn folded_size(layout: &Layout) -> (f32, f32, f32) {
 
 /// Folded wings' bones for flapping (`model::rig`), by side: from a pivot by the
 /// shoulder on the wing's inner edge back to its tip, so a turn about the spine
-/// lifts the wing away from the body. None without folded wings.
+/// lifts the wing away from the body. None without folded (or leather) wings.
 pub(in crate::item_art) fn wing_bones(layout: &Layout) -> Vec<(Side, Vec3, Vec3)> {
-    if layout.parts.wings != Wings::Folded {
+    if !layout.parts.wings.folding() {
         return Vec::new();
     }
     let (across, _, length) = folded_size(layout);

@@ -15,18 +15,35 @@ fn every_race_has_its_own_behaviour() {
 fn tempers_are_as_they_were_before_they_became_data() {
     let was = |kind| match kind {
         Halfling => Temper::Friendly,
-        Antelope | Chicken | Deer | Duck | Elk | Fox | Guineafowl | Hare | Horse | Jackal
-        | Lynx | MuscovyDuck | Pigeon | Quail | Rabbit | Reindeer | Sheep | Tortoise => {
-            Temper::Timid
+        Antelope | Chicken | Crow | Deer | Duck | Elk | Fox | Guineafowl | Hare | Horse
+        | Jackal | Lynx | MuscovyDuck | Pigeon | Quail | Rabbit | Reindeer | Sheep | Tortoise
+        | Vulture => Temper::Timid,
+        Bat | Bear | Boar | Crocodile | Eagle | GiantAnt | GiantBeetle | GiantLizard
+        | GiantScorpion | Goose | Lizardfolk | ScorpionMan | Slime | Viper | Wolf | FloatingEye => {
+            Temper::Territorial
         }
-        Bear | Boar | Crocodile | GiantAnt | GiantBeetle | GiantLizard | GiantScorpion | Goose
-        | Lizardfolk | ScorpionMan | Slime | Viper | Wolf | FloatingEye => Temper::Territorial,
         Drider | GiantCentipede | GiantSpider | Goblin | Hyena | Kobold | Leopard | Lion
         | Minotaur | Ooze | Orc | Python | Tiger => Temper::Hostile,
         _ => Temper::Neutral,
     };
     for kind in CreatureKind::ALL {
         assert_eq!(kind.temper(), was(kind), "{kind:?}");
+    }
+}
+
+#[test]
+fn bats_and_owls_are_out_by_night_and_roost_by_day() {
+    let table = Behaviours::built_in_ref();
+    for kind in [Bat, Owl] {
+        assert_eq!(table.of(kind).active, Active::Night, "{kind:?}");
+        assert!(table.of(kind).active.asleep(true));
+        assert!(!table.of(kind).active.asleep(false));
+    }
+    assert!(!table.of(Wolf).active.asleep(true));
+    assert!(!table.of(Wolf).active.asleep(false));
+    assert!(Active::Day.asleep(false));
+    for kind in [Crow, Raven, Vulture] {
+        assert!(table.of(kind).scavenges, "{kind:?}");
     }
 }
 

@@ -44,6 +44,9 @@
             // Slimes and oozes in the wet dark below the first level (PR 14).
             (kind: Slime, weight: 6, from_level: 1),
             (kind: Ooze, weight: 4, from_level: 1),
+            // Bats roosting in the dark below the first level, out by night
+            // (PR 18).
+            (kind: Bat, weight: 10, from_level: 1),
         ],
     ),
     (
@@ -70,6 +73,8 @@
             // Floating eyes drifting through the dark below the first level
             // (PR 16).
             (kind: FloatingEye, weight: 4, from_level: 1),
+            // Bats roosting below the first level (PR 18).
+            (kind: Bat, weight: 8, from_level: 1),
         ],
     ),
     (
@@ -97,6 +102,10 @@
             // larger ones (PR 14).
             (kind: Slime, weight: 6, from_level: 1),
             (kind: Ooze, weight: 4, from_level: 1, min_levels: 3),
+            // Bats in crypts' dark and owls nesting in the ruins below the
+            // first level (PR 18).
+            (kind: Bat, weight: 5, from_level: 1),
+            (kind: Owl, weight: 3, from_level: 1),
             // Bandits hole up in ruins, with a hedge mage or two and elven
             // outlaws (Bestiary plan PR 3), each its own band, as well as in
             // their camps (PR 4).
@@ -145,6 +154,8 @@
             // Floating eyes keeping watch on towers' upper floors, left by
             // whoever built them (PR 16).
             (kind: FloatingEye, weight: 6, from_level: 1),
+            // Owls nesting in towers' upper floors (PR 18).
+            (kind: Owl, weight: 4, from_level: 1),
         ],
     ),
     (

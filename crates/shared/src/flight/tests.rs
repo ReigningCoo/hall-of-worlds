@@ -84,12 +84,25 @@ fn walls_and_closed_doors_still_stop_flyers() {
 }
 
 #[test]
-fn only_pigeons_fly_among_kinds_today() {
+fn pigeons_wild_birds_and_bats_fly_among_kinds() {
+    use CreatureKind as K;
     let flying: Vec<CreatureKind> = CreatureKind::ALL
         .into_iter()
         .filter(|k| flies(*k))
         .collect();
-    assert_eq!(flying, [CreatureKind::Pigeon]);
+    assert_eq!(
+        flying,
+        [
+            K::Bat,
+            K::Crow,
+            K::Eagle,
+            K::Hawk,
+            K::Owl,
+            K::Pigeon,
+            K::Raven,
+            K::Vulture
+        ]
+    );
     assert_eq!(
         crate::mob::kind_footing(CreatureKind::Pigeon),
         Footing::Flies

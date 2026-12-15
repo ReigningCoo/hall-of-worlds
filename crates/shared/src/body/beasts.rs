@@ -44,6 +44,7 @@ mod sexes;
 mod sprawl;
 mod stage;
 mod table;
+mod wild_birds;
 mod woodland;
 mod woodland_sexes;
 mod young;

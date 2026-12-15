@@ -9,6 +9,9 @@ use crate::creature::CreatureKind;
 
 mod jelly_coats;
 mod orb_coats;
+mod wild_bird_looks;
+
+pub(super) use wild_bird_looks::{wild_bird_markings, wild_feathers};
 
 /// A wild kind's coats, or `None` for a kind that isn't one of these.
 pub(super) fn wild_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
@@ -24,7 +27,8 @@ pub(super) fn wild_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
                 .or_else(|| super::reptile_coats::reptile_coat(kind))
                 .or_else(|| super::vermin_coats::vermin_coat(kind))
                 .or_else(|| jelly_coats::jelly_coat(kind))
-                .or_else(|| orb_coats::orb_coat(kind));
+                .or_else(|| orb_coats::orb_coat(kind))
+                .or_else(|| wild_bird_looks::bat_coat(kind));
         }
     })
 }

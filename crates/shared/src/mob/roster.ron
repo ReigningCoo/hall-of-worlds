@@ -70,6 +70,19 @@
     // Floating eyes, watchers in the dark: with the driders' deep caves (2)
     // and the oozes' quieter dark (12).
     (kind: FloatingEye, bits: [2, 12]),
+    // Wild birds and bats (Bestiary plan PR 18): crows with the wolves and
+    // foxes of the farmland woods (17, 28); ravens with the birdfolk's cliffs
+    // and the giants (22, 13); hawks and owls with the small game they take
+    // (26, 28, 29); eagles on the high ground (22) and with the northern
+    // bears (30); vultures with the hyenas they share the dead with (6, 20);
+    // bats with the deep caves and the dark's quieter kin (3, 12).
+    (kind: Crow, bits: [17, 28]),
+    (kind: Raven, bits: [13, 22]),
+    (kind: Hawk, bits: [26, 28]),
+    (kind: Eagle, bits: [22, 30]),
+    (kind: Owl, bits: [28, 29]),
+    (kind: Vulture, bits: [6, 20]),
+    (kind: Bat, bits: [3, 12]),
     // Cliffs and high ground.
     (kind: Birdfolk, bits: [22, 23]),
     // Labyrinths under castles and ruins.

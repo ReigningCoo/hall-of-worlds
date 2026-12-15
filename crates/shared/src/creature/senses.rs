@@ -62,6 +62,12 @@ impl CreatureKind {
             Pigeon | Quail => 340,
             Duck | MuscovyDuck | Goose => 320,
             Chicken | Guineafowl | Turkey => 300,
+            // Crows and ravens see widely; hunters' eyes face forwards, an
+            // owl's most of all; a bat's small eyes see little either way.
+            Crow | Raven | Vulture => 300,
+            Eagle | Hawk => 220,
+            Owl => 140,
+            Bat => 280,
             Minotaur => 240,
             Fox | Wolf => 240,
             Hyena | Jackal | WildDog => 240,
@@ -131,6 +137,13 @@ impl CreatureKind {
             Kobold | Orc => senses(Normal, DarkSight::Dark, Normal, Keen),
             Minotaur => senses(Normal, DarkSight::Low, Normal, Keen),
             Fox | Wolf => senses(Keen, DarkSight::Dark, Keen, Keen),
+            // Hunters' eyes see farthest; an owl sees and hears in the dark;
+            // a vulture also smells the dead; a bat finds its way by ear.
+            Crow | Raven => senses(Keen, DarkSight::None, Keen, Poor),
+            Eagle | Hawk => senses(Keen, DarkSight::None, Normal, Poor),
+            Owl => senses(Keen, DarkSight::Dark, Keen, Poor),
+            Vulture => senses(Keen, DarkSight::None, Normal, Normal),
+            Bat => senses(Poor, DarkSight::Dark, Keen, Normal),
             // A crocodile sees well by night and feels the water move; a
             // monitor tastes the air with its tongue; a tortoise barely hears.
             Crocodile => senses(Normal, DarkSight::Dark, Keen, Normal),

@@ -17,6 +17,9 @@ pub enum CreatureKind {
     Antelope,
     /// The two-humped camel of cold deserts.
     BactrianCamel,
+    /// A bat: a small furred flyer on leather wings, roosting in caves by
+    /// day and hunting by night (Bestiary plan PR 18).
+    Bat,
     /// A brown bear: huge, shaggy and walking flat-footed.
     Bear,
     Birdfolk,
@@ -31,6 +34,8 @@ pub enum CreatureKind {
     Coo,
     /// A crocodile: a long, armoured ambusher lying in wait at the water's edge.
     Crocodile,
+    /// A crow: a black, clever bird of fields and woods.
+    Crow,
     /// A red deer: the stags antlered, the fawns spotted.
     Deer,
     Donkey,
@@ -40,6 +45,8 @@ pub enum CreatureKind {
     Duck,
     Dwarf,
     Elf,
+    /// An eagle: the great hook-beaked hunter of mountains and open land.
+    Eagle,
     /// An elk: the great antlered deer of northern woods and meadows.
     Elk,
     /// A floating eye: a ball hovering round one great eye whose gaze holds
@@ -70,6 +77,8 @@ pub enum CreatureKind {
     Halfling,
     /// A hare: a rabbit's kin, bigger and leggier.
     Hare,
+    /// A hawk: a quick, hook-beaked hunter of woods and fields.
+    Hawk,
     Horse,
     #[default]
     Human,
@@ -95,6 +104,8 @@ pub enum CreatureKind {
     /// An ooze: a tall, slumping column of acid jelly, keeping a rough shape.
     Ooze,
     Orc,
+    /// An owl: a soft-feathered hunter of the night.
+    Owl,
     Pig,
     Pigeon,
     /// A python: a great constrictor, gripping with its teeth and squeezing in
@@ -102,6 +113,8 @@ pub enum CreatureKind {
     Python,
     Quail,
     Rabbit,
+    /// A raven: the crow's bigger kin, of cliffs and wild places.
+    Raven,
     Reindeer,
     ScorpionMan,
     Sheep,
@@ -114,6 +127,8 @@ pub enum CreatureKind {
     Turkey,
     /// A viper: a thick, venomous snake lying in wait.
     Viper,
+    /// A vulture: a bald-headed scavenger, circling high over the dead.
+    Vulture,
     WaterBuffalo,
     /// A wild dog: running in packs across the plains.
     WildDog,

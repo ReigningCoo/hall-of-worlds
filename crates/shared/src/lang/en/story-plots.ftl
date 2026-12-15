@@ -309,6 +309,34 @@ creature-floating-eye = { $count ->
     [one] floating eye
    *[other] floating eyes
 }
+creature-bat = { $count ->
+    [one] bat
+   *[other] bats
+}
+creature-crow = { $count ->
+    [one] crow
+   *[other] crows
+}
+creature-eagle = { $count ->
+    [one] eagle
+   *[other] eagles
+}
+creature-hawk = { $count ->
+    [one] hawk
+   *[other] hawks
+}
+creature-owl = { $count ->
+    [one] owl
+   *[other] owls
+}
+creature-raven = { $count ->
+    [one] raven
+   *[other] ravens
+}
+creature-vulture = { $count ->
+    [one] vulture
+   *[other] vultures
+}
 creature-giant-ant = { $count ->
     [one] giant ant
    *[other] giant ants

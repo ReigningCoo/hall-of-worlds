@@ -19,7 +19,7 @@ pub(super) fn natural_parts(kind: CreatureKind) -> Vec<(BodyPart, u64)> {
             found.push((part, weight));
         }
     };
-    let beaked = matches!(parts.snout, Snout::Beak | Snout::Bill);
+    let beaked = matches!(parts.snout, Snout::Beak | Snout::Bill | Snout::Hooked);
     has(BodyPart::Tooth, 2, !muzzle && !beaked);
     has(BodyPart::Fang, 3, muzzle);
     has(
@@ -37,7 +37,11 @@ pub(super) fn natural_parts(kind: CreatureKind) -> Vec<(BodyPart, u64)> {
     has(BodyPart::Horn, 3, parts.horns != Horns::None);
     has(BodyPart::Tusk, 3, parts.tusks > 0);
     has(BodyPart::Ear, 2, parts.ears > 0);
-    has(BodyPart::Feather, 3, parts.wings != Wings::None);
+    has(
+        BodyPart::Feather,
+        3,
+        matches!(parts.wings, Wings::Folded | Wings::Arms),
+    );
     has(BodyPart::Hoof, 3, parts.feet == Feet::Hooves);
     has(
         BodyPart::Scale,

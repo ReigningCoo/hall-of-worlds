@@ -24,7 +24,7 @@ impl Layout {
         let from_hip = |height: i32| height - f.hip;
         let arm_role = match parts.wings {
             super::Wings::Arms => Role::WingArm,
-            super::Wings::None | super::Wings::Folded => Role::Arm,
+            super::Wings::None | super::Wings::Folded | super::Wings::Leather => Role::Arm,
         };
         // The forearm and hand fall nearer straight down and a little forwards.
         let forearm_way = [f.forearm_spread, -1000, f.forearm_forward];

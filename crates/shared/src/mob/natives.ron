@@ -108,6 +108,22 @@
     (kind: Viper, biomes: [Grassland, Woodland, SeasonalForest], rarity: Rare, pack: (1, 1)),
     (kind: Python, biomes: [TropicalRainforest], rarity: Uncommon, pack: (1, 1)),
     (kind: Python, biomes: [Savanna, Grassland], warmth: Hot, place: ByWater, rarity: Rare, pack: (1, 1)),
+    // Wild birds and bats (Bestiary plan PR 18), all flying: crows in flocks
+    // over the fields and woods, often near people; ravens in pairs in the
+    // wild north and the desert; hawks over woods and fields; eagles on high
+    // ground; owls in the woods; vultures gathering over the hot plains; bats
+    // mostly in caves (`lairs.ron`), a few colonies in the rainforest.
+    (kind: Crow, biomes: [Grassland, Woodland, SeasonalForest], rarity: Common, pack: (2, 5)),
+    (kind: Crow, biomes: [Woodland, SeasonalForest, BorealForest], place: NearPeople, rarity: Common, pack: (3, 6)),
+    (kind: Raven, biomes: [Tundra, BorealForest, Desert], rarity: Uncommon, pack: (1, 2)),
+    (kind: Raven, biomes: [Grassland, Woodland], place: Cliffs, rarity: Uncommon, pack: (1, 2)),
+    (kind: Hawk, biomes: [Woodland, Grassland, SeasonalForest, Savanna], rarity: Uncommon, pack: (1, 1)),
+    (kind: Eagle, biomes: [Tundra, BorealForest, Grassland, Desert], place: High, rarity: Uncommon, pack: (1, 2)),
+    (kind: Eagle, biomes: [Woodland, Savanna], rarity: Rare, pack: (1, 1)),
+    (kind: Owl, biomes: [BorealForest, SeasonalForest, TemperateRainforest, Woodland], rarity: Uncommon, pack: (1, 1)),
+    (kind: Owl, biomes: [Tundra, TropicalRainforest], rarity: Rare, pack: (1, 1)),
+    (kind: Vulture, biomes: [Savanna, Desert], warmth: Hot, rarity: Uncommon, pack: (2, 4)),
+    (kind: Bat, biomes: [TropicalRainforest], rarity: Uncommon, pack: (3, 6)),
     // Centaur herds on the open plains.
     (kind: Centaur, biomes: [Grassland, Savanna], rarity: Uncommon, pack: (3, 5)),
     // Scorpion men in hot desert.

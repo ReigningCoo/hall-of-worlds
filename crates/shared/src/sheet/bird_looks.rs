@@ -22,7 +22,7 @@ pub(super) fn bird_feathers(kind: CreatureKind) -> Option<&'static [Choice]> {
         Guineafowl => GUINEAFOWL,
         Pigeon => PIGEON,
         Quail => QUAIL,
-        _ => return None,
+        _ => return super::wild_coats::wild_feathers(kind),
     })
 }
 
@@ -38,7 +38,7 @@ pub(super) fn bird_markings(kind: CreatureKind) -> &'static [Choice] {
         Guineafowl => GUINEAFOWL_MARKS,
         Pigeon => PIGEON_MARKS,
         Quail => QUAIL_MARKS,
-        _ => &[],
+        _ => super::wild_coats::wild_bird_markings(kind),
     }
 }
 
