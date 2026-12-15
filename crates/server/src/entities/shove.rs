@@ -1,9 +1,9 @@
 //! Shoving a mob half a cell (a kick, `connections::kick`), and knocking one
 //! back or pulling it in (a spell's Air, `spell::knocked_to`).
 
-use shared::clearance::{Crowding, Other, check_segment, crowded_at};
+use shared::clearance::{Crowding, Other, check_segment_by, crowded_at};
 use shared::id::Id;
-use shared::movement::mob_can_stand;
+use shared::movement::mob_can_stand_by;
 use shared::spot::{HALF_SPAN, Spot};
 
 use shared::facing::Heading;
@@ -14,7 +14,7 @@ use crate::ServerWorld;
 use crate::storage::SiteId;
 
 /// Where mob `target` on `place` would be shoved by someone at `from`: half a
-/// cell straight away from them, if its circle can go there (`check_segment`)
+/// cell straight away from them, if its circle can go there (`check_segment_by`)
 /// without landing on another mob or on a World Gate (players are the
 /// caller's to check).
 pub(crate) fn shoved_to(
@@ -34,15 +34,16 @@ pub(crate) fn shoved_to(
         .spot
         .offset(dx * HALF_SPAN / apart, dy * HALF_SPAN / apart);
     let level = population.level();
-    check_segment(level, mob.size(), mob.spot, to)?;
+    let (size, footing) = mob.mover();
+    check_segment_by(level, size, footing, mob.spot, to)?;
     fits(population, mob, to)
 }
 
-/// Whether mob `mob` can stand at `to` on `population`'s level: footing,
-/// and not on another mob.
+/// Whether mob `mob` can stand at `to` on `population`'s level: footing by
+/// its mover (a fish only in water), and not on another mob.
 fn fits(population: &Population, mob: &Mob, to: Spot) -> Option<Spot> {
     let (x, y) = to.cell();
-    if !mob_can_stand(population.level(), x, y) {
+    if !mob_can_stand_by(population.level(), mob.mover().1, x, y) {
         return None;
     }
     let target = mob.id;

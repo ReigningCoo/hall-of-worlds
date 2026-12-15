@@ -66,6 +66,7 @@ fn placed() -> Placed {
         height: 0,
         size: Size::Medium,
         high: false,
+        swims: false,
     };
     Placed {
         attacker: body(0),

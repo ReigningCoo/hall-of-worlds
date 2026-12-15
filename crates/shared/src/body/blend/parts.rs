@@ -32,6 +32,7 @@ pub(super) fn blend(a: &Parts, b: &Parts, t: i32) -> Parts {
         slither: either(late, a.slither, b.slither),
         jelly: either(late, a.jelly, b.jelly),
         floating: either(late, a.floating, b.floating),
+        fins: either(late, a.fins, b.fins),
         wings: either(late, a.wings, b.wings),
         mane: mix(a.mane, b.mane, t),
         tail_hair: mix(a.tail_hair, b.tail_hair, t),

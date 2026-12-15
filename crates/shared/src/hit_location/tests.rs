@@ -31,12 +31,14 @@ fn approach(
         height: 0,
         size: size(attacker),
         high: false,
+        swims: false,
     };
     let to = Body {
         at: Spot { x: 0, y: 0 },
         height: rise,
         size: size(target),
         high: false,
+        swims: false,
     };
     let striker = Striker::of_kind(attacker).expect("laid out");
     let approach = Approach::new(striker, &from, &weapon, &to, Heading::EAST);

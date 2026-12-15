@@ -15,6 +15,7 @@ fn at(x: i64, y: i64, side: Side) -> Creature {
             height: 0,
             size: Size::Medium,
             high: false,
+            swims: false,
         },
         side,
     }

@@ -93,6 +93,7 @@ impl Origin {
                 height: self.height,
                 size: crate::creature::Size::Tiny,
                 high: false,
+                swims: false,
             },
         }
     }

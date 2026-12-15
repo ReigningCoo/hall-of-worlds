@@ -110,6 +110,12 @@ pub(crate) fn rig_for_tests(kind: shared::creature::CreatureKind) -> crate::comm
     rig::rig_of(&shared::body::Layout::at_size(kind).expect("a body"))
 }
 
+/// The rig of any layout, for tests (a body no kind has yet).
+#[cfg(test)]
+pub(crate) fn rig_of_layout_for_tests(layout: &shared::body::Layout) -> crate::common::Rig {
+    rig::rig_of(layout)
+}
+
 #[cfg(test)]
 mod hem_tests;
 #[cfg(test)]

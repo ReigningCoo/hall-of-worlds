@@ -19,6 +19,7 @@ mod extras;
 mod eye;
 mod fan;
 mod features;
+mod fins;
 mod fit;
 mod flesh;
 mod fringe;

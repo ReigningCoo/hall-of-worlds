@@ -136,6 +136,7 @@ fn body(x: i64, y: i64, size: Size) -> Body {
         height: 0,
         size,
         high: false,
+        swims: false,
     }
 }
 

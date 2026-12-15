@@ -1,10 +1,11 @@
 //! A mob's step from one cell to the next for its size: mobs think in cells,
 //! but their bodies are circles (free positions, PR 5). A slime also seeps
 //! under closed doors (`clearance::Footing::Seeps`, Bestiary plan PR 15); a
-//! flyer goes over water, holes and fences (`Footing::Flies`, PR 17).
+//! flyer goes over water, holes and fences (`Footing::Flies`, PR 17); a fish
+//! keeps to water (`Footing::Aquatic`, PR 19).
 
 use super::{Step, mob_can_stand};
-use crate::clearance::{Footing, check_segment_by, under_door};
+use crate::clearance::{Footing, check_segment_by, swims_in, under_door};
 use crate::creature::Size;
 use crate::dungeon::Level;
 use crate::spot::Spot;
@@ -50,18 +51,23 @@ pub fn mob_step_sized_by(
 /// `mob_can_stand` for a mob standing on `footing`: one seeping may stand
 /// under a closed door too (`clearance::under_door`); one flying over water,
 /// lava, holes and fences (`Cell::is_jumpable`; never a World Gate, a wall or
-/// a closed door). Swimming and floating mobs keep to the plain rule for now.
+/// a closed door); a fish only in water (`clearance::swims_in`), never on
+/// land. Good swimmers and floating mobs keep to the plain rule for now.
 pub fn mob_can_stand_by(level: &Level, footing: Footing, x: i64, y: i64) -> bool {
+    if footing == Footing::Aquatic {
+        return swims_in(level, x, y);
+    }
     mob_can_stand(level, x, y)
         || match footing {
             Footing::Seeps => under_door(level, x, y),
             Footing::Flies => level.cell(x, y).is_jumpable(),
-            Footing::Walks | Footing::Swims | Footing::Floats => false,
+            Footing::Walks | Footing::Swims | Footing::Floats | Footing::Aquatic => false,
         }
 }
 
 /// `mob_step_on_level` for a mob standing on `footing`: onto a cell it can
-/// stand on, or over one jumpable cell onto one beyond it.
+/// stand on, or over one jumpable cell onto one beyond it (never for a fish,
+/// which only swims).
 pub fn mob_step_by(
     level: &Level,
     footing: Footing,
@@ -73,6 +79,7 @@ pub fn mob_step_by(
         return Some((x, y));
     }
     let (far_x, far_y) = step.from((x, y));
-    let jumps = level.cell(x, y).is_jumpable() && !level.is_walkable(x, y);
+    let jumps =
+        footing != Footing::Aquatic && level.cell(x, y).is_jumpable() && !level.is_walkable(x, y);
     (jumps && mob_can_stand_by(level, footing, far_x, far_y)).then_some((far_x, far_y))
 }

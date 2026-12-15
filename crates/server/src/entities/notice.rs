@@ -12,6 +12,8 @@ use shared::sheet::Appearance;
 use shared::wear::WornLook;
 use std::collections::{BTreeMap, BTreeSet};
 
+mod swim;
+
 use crate::connections::{Client, Phase};
 use crate::storage::SiteId;
 

@@ -182,6 +182,9 @@ pub struct Parts {
     /// Hovering clear of the ground with nothing under it, its body a ball
     /// round one great eye: a floating eye's (`beasts/orb.rs`, Bestiary plan PR 16).
     pub floating: bool,
+    /// A fish's fins: one along the back, a pair behind the head and an
+    /// upright tail fin (`beasts/fish.rs`, Bestiary plan PR 19).
+    pub fins: bool,
     pub wings: Wings,
     /// A mane along the top of the neck, hanging this far down its sides, as a
     /// horse's.
@@ -257,6 +260,7 @@ pub const NONE: Parts = Parts {
     slither: false,
     jelly: Jelly::None,
     floating: false,
+    fins: false,
     wings: Wings::None,
     mane: 0,
     tail_hair: 0,

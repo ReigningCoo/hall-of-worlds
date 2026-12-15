@@ -23,6 +23,7 @@ fn body(x: i64, y: i64) -> Body {
         height: 0,
         size: Size::Medium,
         high: false,
+        swims: false,
     }
 }
 

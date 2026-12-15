@@ -3,7 +3,7 @@
 //! from the threat; else straight away.
 use shared::behaviour::Flee;
 use shared::dungeon::Level;
-use shared::movement::{Step, mob_can_stand};
+use shared::movement::{Step, mob_can_stand_by};
 use shared::pathfinding::DistanceMap;
 
 use super::super::{Mob, cells_apart};
@@ -29,7 +29,8 @@ pub(in super::super) fn zigzag(
     let there = map.cost(to).unwrap_or(u32::MAX);
     // As many cells off as going straight, not only a longer way round.
     let as_far = cells_apart(to, threat) >= cells_apart(away.from(mob.position), threat);
-    let fine = free(to) && mob_can_stand(level, to.0, to.1) && there > here && as_far;
+    let stands = mob_can_stand_by(level, mob.mover().1, to.0, to.1);
+    let fine = free(to) && stands && there > here && as_far;
     Some(if fine { turned } else { away })
 }
 

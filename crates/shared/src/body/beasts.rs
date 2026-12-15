@@ -9,6 +9,7 @@ use super::measured_heads::MeasuredHead;
 use super::parts::Parts;
 use crate::creature::CreatureKind;
 use chicken_head::CHICKEN_HEAD;
+pub use fish::{FISH_HEAD, Fish};
 pub use mass::Mass;
 pub use orb::Orb;
 pub use serpent::Serpent;
@@ -23,6 +24,7 @@ mod castrates;
 mod chicken_head;
 mod drawn_heads;
 mod drawn_trunks;
+mod fish;
 mod insects;
 mod livestock;
 mod livestock_birds;
@@ -109,6 +111,9 @@ pub enum Plan {
     /// A ball hovering clear of the ground round one great eye, with no
     /// limbs, as a floating eye's (`orb.rs`, Bestiary plan PR 16).
     Floating(Orb),
+    /// A fish's trunk held level in the water with fins and no limbs
+    /// (`fish.rs`, Bestiary plan PR 19): it lives only in the water (`swim`).
+    Fish(Fish),
 }
 
 /// An animal, by name, with its body's measurements and what it has beyond a plain
@@ -141,6 +146,7 @@ impl Beast {
             Plan::Ooze(mass) => mass.layout(&mass::COLUMN, self.parts),
             Plan::Puddle(mass) => mass.layout(&mass::PUDDLE, self.parts),
             Plan::Floating(orb) => orb.layout(self.parts),
+            Plan::Fish(fish) => fish.layout(self.parts),
         }
     }
 }

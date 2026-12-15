@@ -14,6 +14,7 @@ fn caster() -> Vec<Creature> {
             height: 0,
             size: Size::Medium,
             high: false,
+            swims: false,
         },
         side: Side::Caster,
     }]
