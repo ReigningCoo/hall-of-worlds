@@ -4,7 +4,9 @@
 //! likelier while searching (`trap::find_per_mille`, Search's roll). Search
 //! only says "trap here": it is found, its kind not known. Detect Traps (PR 6)
 //! looks at twice searching's chance, at traps found but not yet named too,
-//! and names each with its safety.
+//! and names each with its safety. Detect Traps near a puzzle's part (trap
+//! puzzles plan PR 3) finds the trap it works the same way, wherever that
+//! is, rolled at the part's cell.
 
 use shared::search::DOOR_REACH;
 use shared::trap::{Look, find_per_mille, finds_trap};
@@ -41,15 +43,24 @@ impl Client {
                     _ => !self.knows_trap(place, trap),
                 };
                 if near && unknown {
-                    in_reach.push((place, trap.clone()));
+                    in_reach.push((place, trap.clone(), trap.at.cell()));
+                }
+            }
+            if look == Look::Detecting {
+                for here in super::parts::parts_on(world, place) {
+                    let near = (visit.visit_cell(place, here.part.at.cell))
+                        .is_some_and(|(x, y)| (x - px).abs().max((y - py).abs()) <= DOOR_REACH);
+                    if near && !self.knows_all_of(here.place, &here.trap) {
+                        in_reach.push((here.place, here.trap, here.part.at.cell));
+                    }
                 }
             }
         }
         let me = self.entity_id();
         let mut found = false;
-        for (place, trap) in in_reach {
+        for (place, trap, cell) in in_reach {
             let chance = find_per_mille(look, perception, observation, trap.difficulty());
-            if finds_trap(me, map, trap.at.cell(), second, chance) {
+            if finds_trap(me, map, cell, second, chance) {
                 found |= match look {
                     Look::Detecting => self.detect_trap(place, &trap),
                     _ => self.learn_trap(place, &trap, false),

@@ -16,8 +16,7 @@ use shared::item_form::ItemForm;
 use shared::protocol::{Landed, ServerMessage};
 use shared::skill::SkillId;
 use shared::trap::{
-    Back, DISARM_PRACTICE, DISARMING, Disarmed, SetTrap, TrapForm, disarm, disarm_per_mille, roll,
-    work_ms,
+    Back, DISARM_PRACTICE, DISARMING, Disarmed, SetTrap, TrapForm, disarm, roll, work_ms,
 };
 
 use super::{TrapNow, TrapPlace, Victim, remove_trap, set_off, traps_on};
@@ -95,12 +94,8 @@ pub(crate) fn land_disarm(
     let skill = SkillId::find(DISARMING);
     let percent = skill.map_or(0, |skill| client.sheet.skills.percent(skill));
     let attributes = client.attributes_now();
-    let chance = disarm_per_mille(
-        percent,
-        attributes.agility,
-        attributes.intellect,
-        trap.difficulty(),
-    );
+    // A puzzle safety's parts make it harder (trap puzzles plan PR 3).
+    let chance = trap.disarm_chance(percent, attributes.agility, attributes.intellect);
     let outcome = disarm(chance, roll(id, me, now.ms, "disarm"));
     debug!("Disarming {id:?} at {chance} per mille: {outcome:?}");
     practise(client, world, outcome);

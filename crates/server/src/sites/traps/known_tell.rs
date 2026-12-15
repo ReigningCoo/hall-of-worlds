@@ -3,14 +3,15 @@
 //! checked again, as it may have gone (forgotten if so); a trap not hidden
 //! that they can see is known from then on; and their client is told every
 //! trap they know on the level whenever that changes (`ServerMessage::Traps`),
-//! with the safeties they have found. Characters' traps gone past their
+//! with the safeties they have found, and the puzzle parts they know
+//! (trap puzzles plan PR 3, `known_parts.rs`). Characters' traps gone past their
 //! time are taken off the levels players are on (`own.rs`).
 
 use std::collections::BTreeMap;
 
 use shared::id::Id;
 use shared::protocol::ServerMessage;
-use shared::trap::{KnownSafety, KnownTrap, SetTrap, Setter, TrapAt};
+use shared::trap::{KnownPart, KnownSafety, KnownTrap, SetTrap, Setter, TrapAt};
 
 use super::{TrapPlace, traps_on};
 use crate::ServerWorld;
@@ -21,8 +22,9 @@ use crate::storage::SiteId;
 /// How near (cells, either way) a player checks again a trap they know.
 pub(crate) const RECHECK_CELLS: i64 = 2;
 
-/// The level and the traps a client was last told of. `None` off levels.
-pub(crate) type TrapsTold = Option<((SiteId, u32), Vec<KnownTrap>)>;
+/// The level, and the traps and puzzle parts a client was last told of.
+/// `None` off levels.
+pub(crate) type TrapsTold = Option<((SiteId, u32), Vec<KnownTrap>, Vec<KnownPart>)>;
 
 /// Keeps every playing client's knowledge of its level's traps, telling it
 /// what changed.
@@ -49,10 +51,13 @@ fn keep(client: &mut Client, world: &mut ServerWorld) {
         see(client, &mut visit, place, &traps);
         known.extend(known_on(client, &visit, place, &traps));
     }
+    let parts = super::known_parts::known_parts(client, &mut visit, world);
     client.visit = Some(visit);
-    let told = (level, known.into_values().collect());
+    let told = (level, known.into_values().collect(), parts);
     if client.ground_told.traps.as_ref() != Some(&told) {
-        client.link.send(&ServerMessage::Traps(told.1.clone()));
+        client
+            .link
+            .send(&ServerMessage::Traps(told.1.clone(), told.2.clone()));
         client.ground_told.traps = Some(told);
     }
 }

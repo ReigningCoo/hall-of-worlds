@@ -5,7 +5,7 @@ Traps on the client (traps plan PR 7): the traps the player knows on their level
 ## Files
 
 - `crates/client/src/traps/mod.rs`: `TrapsPlugin`; resources and messages; PreUpdate `stop_choosing` before `dom::DomInput::Front` (Esc before the system menu); the Update systems chained.
-- `known.rs`: `KnownTraps` (`at`, `safety_at`), `take_traps` (set from `ServerMessage::Traps`, forgotten on `Welcome`, `EnterLevel`, `EnterHall`, `OnWorldMap`).
+- `known.rs`: `KnownTraps` (`at`, `safety_at`), `take_traps` (set from `ServerMessage::Traps`, its puzzle parts not kept until trap puzzles plan PR 4, forgotten on `Welcome`, `EnterLevel`, `EnterHall`, `OnWorldMap`).
 - `asks.rs`: the public messages and `TrapAim`.
 - `choosing.rs`: `Choosing` (Off, Disarm, Set with the item and the trap it follows); `show_choosing` (the ability's green edge through `common::OpenPanels`, Set Trap's while its panel is up too; `TrapAim` in step; a bar "Click or tap ..." through `common::ProgressAsk`), `follow_aim` (off once `dungeon_map` took the click), `stop_choosing` (Esc, a step or a journey).
 - `use_ability.rs`: `use_trap_abilities`: Disarm Trap asks at once for a known trap within a cell, else starts choosing; Set Trap opens or closes its panel; used again while choosing, either stops.
