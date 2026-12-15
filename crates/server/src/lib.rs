@@ -81,6 +81,7 @@ use storage::Storage;
 mod server_options;
 mod server_world;
 mod server_worlds;
+mod single_threaded;
 
 pub use server_options::ServerOptions;
 pub use server_world::ServerWorld;
@@ -176,27 +177,47 @@ impl Plugin for ServerPlugin {
             .add_systems(
                 Update,
                 (
-                    advance_action_clock,
-                    connections::finish_logins,
-                    connections::check_discord,
+                    slow_frames::open_update,
+                    (
+                        advance_action_clock,
+                        connections::finish_logins,
+                        connections::check_discord,
+                    )
+                        .chain(),
+                    slow_frames::close_group("logins"),
                     connections::handle_messages,
-                    connections::lockdown::apply_lockdown,
-                    connections::difficulty::apply_difficulties,
-                    connections::send_roads,
+                    slow_frames::close_group("messages"),
+                    (
+                        connections::lockdown::apply_lockdown,
+                        connections::difficulty::apply_difficulties,
+                        connections::send_roads,
+                    )
+                        .chain(),
+                    slow_frames::close_group("settings and roads"),
                     connections::run_mobs,
-                    connections::share_doors,
-                    connections::sync_entities,
-                    connections::follow_quests,
-                    connections::note_found_keys,
-                    connections::sync_ground,
-                    connections::tell_the_time,
-                    connections::tell_of_lightning,
-                    slow_frames::warn_of_slow_frames,
-                    connections::save_changes.run_if(connections::save_due),
-                    exit_when_alone.run_if(|options: Res<ServerOptions>| options.exit_when_alone),
+                    slow_frames::close_group("mobs"),
+                    (
+                        connections::share_doors,
+                        connections::sync_entities,
+                        connections::follow_quests,
+                        connections::note_found_keys,
+                        connections::sync_ground,
+                        connections::tell_the_time,
+                        connections::tell_of_lightning,
+                    )
+                        .chain(),
+                    slow_frames::close_group("telling clients"),
+                    (
+                        connections::save_changes.run_if(connections::save_due),
+                        exit_when_alone
+                            .run_if(|options: Res<ServerOptions>| options.exit_when_alone),
+                    )
+                        .chain(),
+                    slow_frames::close_group("saves"),
                 )
                     .chain(),
-            );
+            )
+            .add_plugins(slow_frames::SlowFramesPlugin);
         #[cfg(feature = "debug-api")]
         debug_api::add_server_methods(app, self.data.clone());
     }
@@ -250,12 +271,8 @@ pub fn headless_app(world_seed: WorldSeed, options: ServerOptions, data: Option<
     app.world_mut()
         .resource_mut::<Time<Virtual>>()
         .set_max_delta(MOST_CATCH_UP);
-    // Its systems run one after another anyway (`.chain()`): run them on the
-    // server's own thread, whose priority is raised (`priority`), rather
-    // than on the task pool, which an embedded server shares with the client.
-    app.edit_schedule(Update, |schedule| {
-        schedule.set_executor(bevy::ecs::schedule::SingleThreadedExecutor::new());
-    });
+    // Every schedule on the server's own thread, not the shared task pool.
+    app.add_plugins(single_threaded::SingleThreadedPlugin);
     app
 }
 

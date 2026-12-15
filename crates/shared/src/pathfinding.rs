@@ -9,6 +9,7 @@
 // Split into files (`cargo xtask lint` keeps files small).
 mod distance_map;
 mod find_path;
+mod flood;
 mod measure;
 mod path;
 mod sized_path;
@@ -18,6 +19,7 @@ mod world_path;
 
 pub use distance_map::DistanceMap;
 pub use find_path::{find_path, find_path_by};
+pub use flood::Flood;
 use measure::{distance_squared, estimate};
 pub use path::Path;
 pub use sized_path::{PAST_SOMEONE, SizedPath, find_sized_path, find_sized_path_among};

@@ -1,5 +1,6 @@
-//! Every frame: the camera on the player and the tokens on their owners. In
-//! the Hall of Worlds the view rolls by the twist at the player's column
+//! Every frame: the camera on the player and the tokens on their owners,
+//! gliding between cells even under Reduce Motion (walking isn't decoration).
+//! In the Hall of Worlds the view rolls by the twist at the player's column
 //! (`common::HallBend::tilt`), so the floor under them is level on screen
 //! and they stand upright, while the Hall rolls away ahead and behind.
 
@@ -7,9 +8,7 @@ use bevy::prelude::*;
 
 use super::token::{self, BaseTilt, IconAnchor, ModelAnchor, TokenAssets, TokenBase, TokenView};
 use super::{OrbitCamera, ViewCamera, ViewGrid, clearance};
-use crate::common::{
-    DrawnGround, HallBend, MapPosition, Preferences, SmoothPosition, ViewFacing, ViewTurn,
-};
+use crate::common::{DrawnGround, HallBend, Preferences, SmoothPosition, ViewFacing, ViewTurn};
 use crate::player::Player;
 
 /// How the whole view is rolled about the walkway's length: the Hall's twist
@@ -24,11 +23,11 @@ pub(super) struct ViewRoll(pub(super) Quat);
 /// view is turned (`ViewFacing`).
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(super) fn place_camera_and_tokens(
-    player: Single<(Option<&MapPosition>, &SmoothPosition), With<Player>>,
+    player: Single<&SmoothPosition, With<Player>>,
     preferences: Res<Preferences>,
     grid: Res<ViewGrid>,
     (heights, bend): (Res<DrawnGround>, Res<HallBend>),
-    positions: Query<(Option<&MapPosition>, &SmoothPosition)>,
+    positions: Query<&SmoothPosition>,
     (mut facing, mut turn, mut roll): (ResMut<ViewFacing>, ResMut<ViewTurn>, ResMut<ViewRoll>),
     time: Res<Time>,
     camera: Single<
@@ -74,19 +73,17 @@ pub(super) fn place_camera_and_tokens(
 ) {
     let (mut orbit, mut camera) = camera.into_inner();
     let size = grid.cell_size;
-    // Reduce Motion: on the cell, without gliding between.
+    // Reduce Motion eases the camera's tilt at once; walking always glides,
+    // which play needs (owner, 2026-12-15).
     let snap = preferences.graphics.reduce_motion;
     // Drawn from the level's origin (`DrawnGround::origin`), as everything is.
     let origin = heights.origin;
-    let shown_at = |(cell, smooth): (Option<&MapPosition>, &SmoothPosition)| {
-        let drawn = match cell {
-            Some(cell) if snap => origin.cell(cell.x, cell.y),
-            _ => origin.cells(smooth.x, smooth.y),
-        };
+    let shown_at = |smooth: &SmoothPosition| {
+        let drawn = origin.cells(smooth.x, smooth.y);
         (drawn.x, drawn.y)
     };
 
-    let (x, y) = shown_at(*player);
+    let (x, y) = shown_at(&player);
     // On raised ground the camera keeps the player's cell where it is on
     // screen, and the land moves under them.
     let target = grid.at(&heights, &bend, x, y);

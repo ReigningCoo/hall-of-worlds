@@ -4,6 +4,7 @@ use std::cmp::Reverse;
 use std::collections::{BTreeSet, BinaryHeap};
 
 use super::DIRECTIONS;
+use super::flood::Flood;
 use crate::clearance::Footing;
 use crate::creature::Size;
 use crate::dungeon::Level;
@@ -15,7 +16,7 @@ use crate::movement::{Step, mob_can_stand_by, mob_step_sized_by, step_cost};
 /// World Gate, and through only what that size fits, slower where it squeezes;
 /// under closed doors for a slime (`Footing::Seeps`, `sized_avoiding_by`).
 /// The cells still to flood out from, cheapest first.
-type Queue = BinaryHeap<Reverse<(u32, (i64, i64))>>;
+pub(super) type Queue = BinaryHeap<Reverse<(u32, (i64, i64))>>;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DistanceMap {
@@ -52,66 +53,82 @@ impl DistanceMap {
     /// The same for a mob standing on `footing` (`mob::kind_footing`).
     pub fn sized_avoiding_by(
         level: &Level,
-        (size, footing): (Size, Footing),
+        mover: (Size, Footing),
         goal: (i64, i64),
         avoid: &BTreeSet<(i64, i64)>,
     ) -> Self {
+        let mut flood = Flood::new(level, mover, goal, avoid);
+        flood.finish(level);
+        flood.into_map()
+    }
+
+    /// Nothing reached yet: every cell `u32::MAX`.
+    pub(super) fn empty(level: &Level, (size, footing): (Size, Footing)) -> Self {
         let (min_x, min_y, width, height) = level.bounds();
-        let mut map = Self {
+        Self {
             size,
             footing,
             min: (min_x, min_y),
             width,
             height,
             costs: vec![u32::MAX; (width * height) as usize],
-        };
-        let Some(start) = map.index(goal) else {
-            return map;
-        };
-        map.costs[start] = 0;
-        let mut queue = BinaryHeap::from([Reverse((0, goal))]);
-        map.shore(level, goal, &mut queue);
-        while let Some(Reverse((cost, cell))) = queue.pop() {
-            if map.cost(cell).is_some_and(|known| known < cost) {
-                continue;
-            }
-            // Whoever can step here, from one cell off or a jump away.
-            for (dx, dy) in DIRECTIONS {
-                for reach in [1, 2] {
-                    let from = (cell.0 - dx * reach, cell.1 - dy * reach);
-                    let step = Step::new(dx, dy).expect("a direction is a step");
-                    if !mob_can_stand_by(level, footing, from.0, from.1) || avoid.contains(&from) {
-                        continue;
-                    }
-                    let Some((to, squeeze)) = mob_step_sized_by(level, size, footing, from, step)
-                    else {
-                        continue;
-                    };
-                    if to != cell {
-                        continue;
-                    }
-                    // Half the step over each cell, dearer over furniture
-                    // and felled trees growing back.
-                    let furniture = level.move_cost_per_mille(from.0, from.1)
-                        + level.move_cost_per_mille(cell.0, cell.1);
-                    let price = step_cost(from, cell) * squeeze / 1000 * furniture / 2000;
-                    let total = cost + price;
-                    if let Some(index) = map.index(from)
-                        && total < map.costs[index]
-                    {
-                        map.costs[index] = total;
-                        queue.push(Reverse((total, from)));
-                    }
+        }
+    }
+
+    /// Floods one cell further out from `cell`, reached at `cost`: every
+    /// cell a legal step onto it comes from gets its cost, if cheaper.
+    pub(super) fn spread(
+        &mut self,
+        level: &Level,
+        avoid: &BTreeSet<(i64, i64)>,
+        (cost, cell): (u32, (i64, i64)),
+        queue: &mut Queue,
+    ) {
+        // Whoever can step here, from one cell off or a jump away.
+        for (dx, dy) in DIRECTIONS {
+            for reach in [1, 2] {
+                let from = (cell.0 - dx * reach, cell.1 - dy * reach);
+                let step = Step::new(dx, dy).expect("a direction is a step");
+                if !mob_can_stand_by(level, self.footing, from.0, from.1) || avoid.contains(&from) {
+                    continue;
+                }
+                let Some((to, squeeze)) =
+                    mob_step_sized_by(level, self.size, self.footing, from, step)
+                else {
+                    continue;
+                };
+                if to != cell {
+                    continue;
+                }
+                // Half the step over each cell, dearer over furniture
+                // and felled trees growing back.
+                let furniture = level.move_cost_per_mille(from.0, from.1)
+                    + level.move_cost_per_mille(cell.0, cell.1);
+                let price = step_cost(from, cell) * squeeze / 1000 * furniture / 2000;
+                let total = cost + price;
+                if let Some(index) = self.index(from)
+                    && total < self.costs[index]
+                {
+                    self.costs[index] = total;
+                    queue.push(Reverse((total, from)));
                 }
             }
         }
-        map
+    }
+
+    /// Sets a cell's cost, if it is on the level.
+    pub(super) fn set(&mut self, cell: (i64, i64), cost: u32) -> bool {
+        let Some(index) = self.index(cell) else {
+            return false;
+        };
+        self.costs[index] = cost;
+        true
     }
 
     /// For a fish (`Footing::Aquatic`) after someone on land, whom no swim
     /// reaches: the water beside them, as far as a step to them, so a fish
     /// can still come up to the bank or swim off from it.
-    fn shore(&mut self, level: &Level, goal: (i64, i64), queue: &mut Queue) {
+    pub(super) fn shore(&mut self, level: &Level, goal: (i64, i64), queue: &mut Queue) {
         if self.footing != Footing::Aquatic || mob_can_stand_by(level, self.footing, goal.0, goal.1)
         {
             return;
@@ -129,7 +146,17 @@ impl DistanceMap {
         }
     }
 
-    fn index(&self, (x, y): (i64, i64)) -> Option<usize> {
+    /// The size and footing it was flooded for.
+    pub(super) fn mover(&self) -> (Size, Footing) {
+        (self.size, self.footing)
+    }
+
+    /// How many cells it covers.
+    pub(super) fn len(&self) -> usize {
+        self.costs.len()
+    }
+
+    pub(super) fn index(&self, (x, y): (i64, i64)) -> Option<usize> {
         let (col, row) = (x - self.min.0, y - self.min.1);
         ((0..self.width).contains(&col) && (0..self.height).contains(&row))
             .then(|| (row * self.width + col) as usize)
