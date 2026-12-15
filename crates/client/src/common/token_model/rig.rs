@@ -90,6 +90,9 @@ pub struct Rig {
     /// No legs, its trunk a chain of bones lying along the ground (a snake's):
     /// it slithers, a wave running back along it.
     pub slither: bool,
+    /// A fish's (`Parts::fins`), its trunk a chain of bones as a snake's: it
+    /// swims, a wave growing towards its tail.
+    pub swims: bool,
     /// No limbs or head, all one jelly (an ooze's or a slime's): it wobbles.
     pub jelly: bool,
     /// Hovering above the ground (a floating eye's): it bobs.

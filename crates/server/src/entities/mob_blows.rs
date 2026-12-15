@@ -7,7 +7,7 @@
 //! (`wound_mob`); a constrictor's coils hold it (`coil_mob`).
 
 use shared::coating::enters;
-use shared::combat::{Body, Fighter, Natural, Placed, critical_harm};
+use shared::combat::{Fighter, Natural, Placed, critical_harm};
 use shared::creature::{CreatureKind, coiled};
 use shared::id::Id;
 
@@ -43,8 +43,7 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
     let fighter = Fighter::mob(kind, &attributes, *wielded, &[], guard);
     let placed = Placed {
         attacker: body,
-        target: Body::on(population.relief(), defender.spot, defender.size())
-            .flying(defender.flight()),
+        target: defender.body(population.relief()),
         heading: defender.heading,
     };
     let mut rng = luck(tick, mob, target);

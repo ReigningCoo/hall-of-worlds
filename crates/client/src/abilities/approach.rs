@@ -90,8 +90,11 @@ impl Reaching<'_, '_> {
         let relief = self.ground.relief.as_ref();
         let me = Body::on(relief, self.player.single().ok()?.0, self.size.0);
         let (other, at, flies) = (self.others.iter()).find(|(other, ..)| other.id == target)?;
-        // A flyer high up is out of reach of blows (`shared::flight`).
-        let them = Body::on(relief, at.0, other.size).flying(flies.map(|flies| flies.0));
+        // A flyer high up is out of reach of blows (`shared::flight`); a
+        // swimmer of all but those in the water (`shared::swim`).
+        let them = Body::on(relief, at.0, other.size)
+            .flying(flies.map(|flies| flies.0))
+            .swimming(shared::swim::swims(other.kind));
         let wielded = Wielded::of(carried);
         let reach = match spell {
             Some(spell) => spell_reach(spell, &me, &them),

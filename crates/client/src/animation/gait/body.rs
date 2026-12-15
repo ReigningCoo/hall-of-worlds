@@ -1,6 +1,6 @@
 //! What a rig has to walk with, found from its joints' roles: its legs and arms as
-//! chains of joints, its neck, head and tail, and whether it is a bird or a
-//! snake (its trunk's chain).
+//! chains of joints, its neck, head and tail, and whether it is a bird, a
+//! snake or a fish (its trunk's chain).
 
 use bevy::prelude::*;
 use shared::body::{Role, Side};
@@ -64,6 +64,8 @@ pub(in crate::animation) struct Body {
     pub sprawl: bool,
     /// No legs: it slithers (`Rig::slither`), bending at `coils`.
     pub slither: bool,
+    /// A fish: it swims (`Rig::swims`), bending at `coils` most near its tail.
+    pub swims: bool,
     /// An ooze or a slime: no bones to bend, it wobbles (`Rig::jelly`).
     pub jelly: bool,
     /// Hovering (a floating eye): it bobs (`Rig::floating`).
@@ -78,6 +80,7 @@ impl Body {
             amble: rig.amble,
             sprawl: rig.sprawl,
             slither: rig.slither,
+            swims: rig.swims,
             jelly: rig.jelly,
             floating: rig.floating,
             ..Body::default()
@@ -131,7 +134,8 @@ impl Body {
             .map(|leg| leg.reach)
             .collect();
         body.reach = match walking.is_empty() {
-            // A snake's wave is a third of its trunk long.
+            // A fish's stroke is a half of its trunk; a snake's wave a third.
+            true if body.swims => trunk_length(rig) / 4.0,
             true if body.slither => trunk_length(rig) / 6.0,
             true => 400.0,
             false => walking.iter().sum::<f32>() / walking.len() as f32,

@@ -70,6 +70,9 @@ impl Young {
             Plan::Ooze(_) | Plan::Puddle(_) => FOURFOOT,
             // Never young either: no one has seen a floating eye small.
             Plan::Floating(_) => FOURFOOT,
+            // Fry are small copies, as hatched snakes (the kinds' own rows,
+            // PR 20).
+            Plan::Fish(_) => FOURFOOT,
         };
         match kind {
             // Leggy calf, big ears, horn buds.

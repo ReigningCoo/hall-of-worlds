@@ -34,7 +34,8 @@ pub fn check_segment(level: &Level, size: Size, from: Spot, to: Spot) -> Option<
 /// swimmer, water is footing (`has_footing_by`), swum rather than jumped; for
 /// someone floating, holes and water; for someone seeping (a slime), closed
 /// doors, passed under; for someone flying, liquid, holes and fences, flown
-/// over (never jumped: a fence's bar doesn't stop them).
+/// over (never jumped: a fence's bar doesn't stop them); for a fish
+/// (`Footing::Aquatic`), water only, never jumped out of or over anything.
 pub fn check_segment_by(
     level: &Level,
     size: Size,
@@ -44,6 +45,7 @@ pub fn check_segment_by(
 ) -> Option<Passage> {
     let seeps = footing == Footing::Seeps;
     let flies = footing == Footing::Flies;
+    let aquatic = footing == Footing::Aquatic;
     let footing = |x, y| has_footing_by(level, footing, x, y);
     let (tx, ty) = to.cell();
     // Only the end needs footing: someone left over water or a hole when a
@@ -80,7 +82,7 @@ pub fn check_segment_by(
         }
         clearance = clearance.min(blocker.shape.clearance(from, to));
     }
-    if jumped.is_some() && from.distance(to) > JUMP_REACH {
+    if jumped.is_some() && (aquatic || from.distance(to) > JUMP_REACH) {
         return None;
     }
     Some(Passage {

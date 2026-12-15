@@ -1,6 +1,6 @@
 //! What a body has beyond a person's, drawn on its layout: snouts and beaks, pointed ears,
 //! horns, tusks, a tail (`tail.rs`), feathers along arms that are wings, folded
-//! wings and a bat's thin leather ones.
+//! wings and a bat's thin leather ones, and a fish's fins (`fins.rs`).
 
 use bevy::prelude::*;
 use shared::body::{Horns, Layout, Parts, Role, Side, Snout, Tail, Wings};
@@ -55,6 +55,9 @@ pub(in crate::item_art) fn wings(layout: &Layout) -> Vec<Triangle> {
     }
     if layout.parts.wings.folding() {
         folded(&mut triangles, layout);
+    }
+    if layout.parts.fins {
+        super::fins::build(&mut triangles, layout);
     }
     if layout.parts.wings == Wings::Arms {
         for side in Side::BOTH {

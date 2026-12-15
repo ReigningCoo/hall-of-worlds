@@ -31,6 +31,9 @@ pub struct Body {
     /// Flying high, out of reach of blows (`flight::melee_reaches`): never
     /// struck in melee nor striking. Shots and spells reach it as anyone.
     pub high: bool,
+    /// A swimmer (`swim::swims`): its blows reach only those standing in
+    /// water, and only they reach it (`in_reach`).
+    pub swims: bool,
 }
 
 impl Body {
@@ -43,7 +46,13 @@ impl Body {
             height,
             size,
             high: false,
+            swims: false,
         }
+    }
+
+    /// The same swimming, if `swims` (`swim::swims`).
+    pub fn swimming(self, swims: bool) -> Self {
+        Self { swims, ..self }
     }
 
     /// The same flying at this height (`None`: not a flyer).
@@ -82,10 +91,15 @@ pub fn within(level: &Level, from: &Body, to: &Body, range: u64) -> bool {
 }
 
 /// Whether `attacker`, with a weapon reaching `weapon` units (`Weapon::reach`),
-/// can strike `target`: never while either flies high (`Body::high`).
+/// can strike `target`: never while either flies high (`Body::high`), and
+/// between a swimmer and anyone else only while the other is in the water
+/// too (`Body::swims`, `swim::in_water`).
 pub fn in_reach(level: &Level, attacker: &Body, weapon: u64, target: &Body) -> bool {
+    let dry = |body: &Body| !crate::swim::in_water(level, body.at);
     !attacker.high
         && !target.high
+        && !(attacker.swims && dry(target))
+        && !(target.swims && dry(attacker))
         && within(
             level,
             attacker,

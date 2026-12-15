@@ -136,7 +136,9 @@ pub(super) fn use_automatic(
             .find(|(other, ..)| other.id == id && other.feeling == Feeling::Unfriendly)
             .map(|(other, at, flies)| {
                 let flight = flies.map(|flies| flies.0);
-                (other.id, Body::on(relief, at.0, other.size).flying(flight))
+                let swims = shared::swim::swims(other.kind);
+                let body = Body::on(relief, at.0, other.size).flying(flight);
+                (other.id, body.swimming(swims))
             })
     });
     let standing = Standing {
