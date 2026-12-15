@@ -6,17 +6,18 @@
 use super::herd::{Age, Herd};
 use super::raid::{AMBUSH_MEMBERS, AMBUSH_ROLL, Raid, ambush_den};
 use super::roster::Roster;
+use super::wild_den::{SPREAD, around, den, starts_on};
 use super::wild_looks::wild_looks;
 use super::wild_prey::{PREY_MEMBERS, prey_near};
-use super::wild_shares::{Around, Form, Resident, shares};
+use super::wild_shares::{Form, Resident, shares};
 use super::{Spawn, looks, roll_member_coins, roll_member_gear};
 use crate::alignment::Alignment;
 use crate::behaviour::{Band, Member};
 use crate::climate::Biome;
-use crate::dungeon::{Cell, Level};
+use crate::dungeon::Level;
 use crate::gender::Gender;
 use crate::id::Id;
-use crate::livestock::{Carcass, Place};
+use crate::livestock::Carcass;
 use crate::rng::Seed;
 use crate::sheet::{Attributes, Build};
 use crate::wilderness::BlockPos;
@@ -36,6 +37,9 @@ mod tests;
 #[cfg(test)]
 #[path = "wild_vermin_tests.rs"]
 mod vermin_tests;
+#[cfg(test)]
+#[path = "wild_water_tests.rs"]
+mod water_tests;
 
 /// Marks these hashes as being for wild mobs.
 pub(super) const PURPOSE: i64 = 0x0077_696c;
@@ -54,9 +58,6 @@ const MOST_YOUNG: u64 = 2;
 
 /// Which of a block's rolls is its band's number.
 const BAND_ROLL: i64 = 90;
-
-/// How far a pack's members start from its den, in cells each way.
-const SPREAD: i64 = 3;
 
 /// How many places are tried for each.
 pub(super) const TRIES: i64 = 16;
@@ -126,7 +127,7 @@ pub fn wild_spawns(
         return Vec::new();
     }
     let resident = pick(roll(1), &lives_here);
-    let Some(den) = den(level, resident.place, &roll) else {
+    let Some(den) = den(level, resident.kind, resident.place, &roll) else {
         return Vec::new();
     };
     let mut mobs = here.group(resident, None, den, 0, &roll);
@@ -194,7 +195,7 @@ impl Block<'_> {
                 let x = den.0 + (own(attempt * 2) % span) as i64 - SPREAD;
                 let y = den.1 + (own(attempt * 2 + 1) % span) as i64 - SPREAD;
                 let free = mobs.iter().all(|mob| mob.position != (x, y));
-                (level.contains(x, y) && open(level, x, y) && free).then_some((x, y))
+                (starts_on(level, kind, x, y) && free).then_some((x, y))
             });
             let Some(position) = spot else {
                 continue;
@@ -236,29 +237,6 @@ impl Block<'_> {
     }
 }
 
-/// Whether a cell is open ground a creature may start on.
-pub(super) fn open(level: &Level, x: i64, y: i64) -> bool {
-    level.is_walkable(x, y) && matches!(level.cell(x, y), Cell::Ground | Cell::Grass)
-}
-
-/// Whether a cell is water (the sea, shallows, a river).
-fn wet(level: &Level, x: i64, y: i64) -> bool {
-    level.contains(x, y) && level.cell(x, y).is_wet()
-}
-
-/// What a block's cells have in them that some animals need.
-fn around(level: &Level) -> Around {
-    let (min_x, min_y, width, height) = level.bounds();
-    let mut around = Around::default();
-    for y in min_y..min_y + height {
-        for x in min_x..min_x + width {
-            around.water |= wet(level, x, y);
-            around.people |= level.cell(x, y).is_road();
-        }
-    }
-    around
-}
-
 /// The resident a roll lands on among the weights.
 pub(super) fn pick(rolled: u64, lives_here: &[(Resident, u64)]) -> Resident {
     let total: u64 = lives_here.iter().map(|&(_, share)| share).sum();
@@ -271,20 +249,6 @@ pub(super) fn pick(rolled: u64, lives_here: &[(Resident, u64)]) -> Resident {
             here
         })
         .map_or(lives_here[0].0, |&(resident, _)| resident)
-}
-
-/// Where a herd gathers: open ground, beside water for water birds.
-fn den(level: &Level, place: Place, roll: &impl Fn(i64) -> u64) -> Option<(i64, i64)> {
-    let (min_x, min_y, width, height) = level.bounds();
-    let by_water = |x: i64, y: i64| {
-        (-SPREAD..=SPREAD).any(|dy| (-SPREAD..=SPREAD).any(|dx| wet(level, x + dx, y + dy)))
-    };
-    (0..TRIES).find_map(|attempt| {
-        let x = min_x + (roll(2 + attempt * 2) % width as u64) as i64;
-        let y = min_y + (roll(3 + attempt * 2) % height as u64) as i64;
-        let suits = place != Place::ByWater || by_water(x, y);
-        (open(level, x, y) && suits).then_some((x, y))
-    })
 }
 
 /// The id of the wild mob with this number: always the same, so nothing needs

@@ -13,8 +13,8 @@
 //!   (`combat::Body::swimming`, `in_reach`). Shots and spells reach it as anyone.
 //! - Players don't swim this way: good swimmers keep `Footing::Swims`.
 //!
-//! Which kinds swim (`swims`): every beast on `Plan::Fish`. None yet: the
-//! fish, eels and sharks come in PR 20, swimming as soon as they are on it.
+//! Which kinds swim (`swims`): every beast on `Plan::Fish`: the fish, eels
+//! and sharks (PR 20).
 
 use crate::body::{Beast, Plan};
 use crate::creature::CreatureKind;

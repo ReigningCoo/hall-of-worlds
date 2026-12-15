@@ -47,8 +47,13 @@ pub enum CreatureKind {
     Elf,
     /// An eagle: the great hook-beaked hunter of mountains and open land.
     Eagle,
+    /// An eel: long and snake-like, biting from its hole whoever wades near
+    /// (Bestiary plan PR 20).
+    Eel,
     /// An elk: the great antlered deer of northern woods and meadows.
     Elk,
+    /// A fish of a shoal, darting away from anything bigger.
+    Fish,
     /// A floating eye: a ball hovering round one great eye whose gaze holds
     /// whoever it looks at still (Bestiary plan PR 16).
     FloatingEye,
@@ -117,6 +122,8 @@ pub enum CreatureKind {
     Raven,
     Reindeer,
     ScorpionMan,
+    /// A shark: a hunter of the open sea.
+    Shark,
     Sheep,
     /// A slime: a low, spreading puddle of acid jelly, barely off the ground.
     Slime,

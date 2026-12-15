@@ -92,6 +92,9 @@ impl CreatureKind {
             Ooze | Slime => 350,
             // One great eye looking ahead: its gaze holds only what is in front.
             FloatingEye => 140,
+            // Eyes on the sides of the head; a shark's a little forwards.
+            Fish | Eel => 300,
+            Shark => 260,
             Birdfolk | Drider | Lizardfolk => 180,
             Beggar | Centaur | Dwarf | Elf | Giant | Goblin | Halfling | Human | Kobold | Orc
             | ScorpionMan => 120,
@@ -176,6 +179,11 @@ impl CreatureKind {
             // Both feel their way by antennae and legs; a centipede barely sees.
             GiantBeetle => senses(Poor, DarkSight::Dark, Normal, Keen),
             GiantCentipede => senses(Poor, DarkSight::Dark, Keen, Keen),
+            // Fish feel the water move along their sides; an eel hunts by
+            // night and by smell; a shark smells blood from far off.
+            Fish => senses(Normal, DarkSight::Low, Keen, Normal),
+            Eel => senses(Poor, DarkSight::Dark, Keen, Keen),
+            Shark => senses(Normal, DarkSight::Low, Keen, Keen),
         }
     }
 }

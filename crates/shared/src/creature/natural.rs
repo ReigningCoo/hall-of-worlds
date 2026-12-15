@@ -135,6 +135,8 @@ impl CreatureKind {
             Eagle | Hawk | Owl => &[N::Spurs, N::Beak],
             Crow | Raven | Vulture => &[N::Beak],
             Bat => &[N::Bite],
+            // A fish nips; an eel and a shark bite (`swim`: only waders).
+            Fish | Eel | Shark => &[N::Bite],
         }
     }
 
@@ -192,6 +194,10 @@ impl CreatureKind {
             }
             Crocodile | GiantLizard | Python | Viper => NaturalArmour::all(Scales),
             Tortoise => NaturalArmour::all(Shell),
+            // A fish's scales; an eel's slimy skin; a shark's rough hide.
+            Fish => NaturalArmour::all(FineScales),
+            Eel => None,
+            Shark => NaturalArmour::all(ToughSkin),
             ScorpionMan => Some(NaturalArmour {
                 coat: Chitin,
                 cover: 1000,

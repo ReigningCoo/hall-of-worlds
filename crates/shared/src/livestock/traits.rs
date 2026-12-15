@@ -13,6 +13,9 @@ pub enum Class {
     /// Bees and silkworms: kept as objects (a hive, a rearing tray), never seen
     /// one by one (owner, decision 14). Only their brood or pupae are meat.
     Insect,
+    /// Fish, eels and sharks (Bestiary plan PR 20): hunted only, living only
+    /// in the water.
+    Fish,
 }
 
 /// How often one is met: a wild form, feral herds.

@@ -7,7 +7,7 @@ use shared::movement::mob_can_stand_by;
 use shared::spot::{HALF_SPAN, Spot};
 
 use shared::facing::Heading;
-use shared::spell::knocked_to;
+use shared::spell::knocked_to_by;
 
 use super::{Mob, Population};
 use crate::ServerWorld;
@@ -68,8 +68,8 @@ pub(crate) fn shove(world: &mut ServerWorld, place: (SiteId, u32), target: Id, t
 }
 
 /// Knocks mob `target` on `place` `units` going `heading`, as far as walls
-/// let it (`spell::knocked_to`), unless that is on another mob. Whether it
-/// moved.
+/// and its mover let it (`spell::knocked_to_by`: a fish only along the
+/// water), unless that is on another mob. Whether it moved.
 pub(crate) fn knock_mob(
     world: &mut ServerWorld,
     place: (SiteId, u32),
@@ -83,7 +83,8 @@ pub(crate) fn knock_mob(
     let Some(mob) = population.mobs.iter().find(|mob| mob.id == target) else {
         return false;
     };
-    let to = knocked_to(population.level(), mob.size(), mob.spot, heading, units);
+    let (size, footing) = mob.mover();
+    let to = knocked_to_by(population.level(), size, footing, mob.spot, heading, units);
     if to == mob.spot || fits(population, mob, to).is_none() {
         return false;
     }

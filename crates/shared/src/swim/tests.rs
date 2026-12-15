@@ -177,15 +177,17 @@ fn swimmers_bite_only_those_in_the_water() {
 }
 
 #[test]
-fn no_kind_swims_until_the_fish_come() {
-    // Fish, eels and sharks are PR 20's: until then nobody keeps to the water.
+fn only_fish_eels_and_sharks_swim() {
+    use CreatureKind::{Eel, Fish as AFish, Shark};
     for kind in CreatureKind::ALL {
-        assert!(!swims(kind), "{kind:?}");
-        assert_ne!(crate::mob::kind_footing(kind), Footing::Aquatic, "{kind:?}");
+        let fish = matches!(kind, AFish | Eel | Shark);
+        assert_eq!(swims(kind), fish, "{kind:?}");
+        let aquatic = crate::mob::kind_footing(kind) == Footing::Aquatic;
+        assert_eq!(aquatic, fish, "{kind:?}");
     }
 }
 
-/// A plain fish half a metre long, until the kinds come (PR 20).
+/// A plain fish half a metre long, as the shoals' (`body::beasts::fishes`).
 const SAMPLE: Fish = Fish {
     body: 380,
     girth: (40, 85),

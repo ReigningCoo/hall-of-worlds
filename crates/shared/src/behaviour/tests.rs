@@ -17,13 +17,12 @@ fn tempers_are_as_they_were_before_they_became_data() {
         Halfling => Temper::Friendly,
         Antelope | Chicken | Crow | Deer | Duck | Elk | Fox | Guineafowl | Hare | Horse
         | Jackal | Lynx | MuscovyDuck | Pigeon | Quail | Rabbit | Reindeer | Sheep | Tortoise
-        | Vulture => Temper::Timid,
+        | Vulture | Fish => Temper::Timid,
         Bat | Bear | Boar | Crocodile | Eagle | GiantAnt | GiantBeetle | GiantLizard
-        | GiantScorpion | Goose | Lizardfolk | ScorpionMan | Slime | Viper | Wolf | FloatingEye => {
-            Temper::Territorial
-        }
+        | GiantScorpion | Goose | Lizardfolk | ScorpionMan | Slime | Viper | Wolf | FloatingEye
+        | Eel => Temper::Territorial,
         Drider | GiantCentipede | GiantSpider | Goblin | Hyena | Kobold | Leopard | Lion
-        | Minotaur | Ooze | Orc | Python | Tiger => Temper::Hostile,
+        | Minotaur | Ooze | Orc | Python | Tiger | Shark => Temper::Hostile,
         _ => Temper::Neutral,
     };
     for kind in CreatureKind::ALL {

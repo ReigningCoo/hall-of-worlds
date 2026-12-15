@@ -4,11 +4,11 @@ Swimming mobs (bestiary PR 19): which kinds live only in the water and what that
 
 ## Files
 
-- `crates/shared/src/swim.rs`: `swims`, `in_water`. Tests in `swim/tests.rs` (swimmers standing only in water, staying in it, never jumping out or over land, walkers never entering deep water, routes and room maps keeping to the water, bites only on those in the water, no kind swimming yet, the fish layout and its hit places).
+- `crates/shared/src/swim.rs`: `swims`, `in_water`. Tests in `swim/tests.rs` (swimmers standing only in water, staying in it, never jumping out or over land, walkers never entering deep water, routes and room maps keeping to the water, bites only on those in the water, only fish, eels and sharks swimming, the fish layout and its hit places).
 
 ## Public API
 
-- `swims(kind)`: a beast on `body::Plan::Fish`; `mob::kind_footing` gives it `clearance::Footing::Aquatic`. None yet: PR 20's fish, eels and sharks swim as soon as they are on the plan.
+- `swims(kind)`: a beast on `body::Plan::Fish`; `mob::kind_footing` gives it `clearance::Footing::Aquatic`. The fish, eel and shark (PR 20).
 - `in_water(level, at)`: someone standing in a wet cell (`Cell::is_wet`: deep water, shallows, mud), wading or swimming. `combat::in_reach` lets blows pass between a swimmer (`Body::swimming`) and someone else only while the other is in the water.
 
 ## Depends on
@@ -21,4 +21,4 @@ Swimming mobs (bestiary PR 19): which kinds live only in the water and what that
 
 ## Notes
 
-Decisions (bestiary PR 19): a fish may be in deep water and the shallows (`clearance::swims_in`: the sea, lakes, rivers, the wilderness's sea and rivers alike), never mud, ice, lava or holes. A wading player beside one can be bitten and strike back; one on the bank can neither. Shots and spells reach it as anyone. Players never swim this way (good swimmers keep `Footing::Swims`). Placing swimmers (spawns in water) is PR 20's.
+Decisions (bestiary PR 19): a fish may be in deep water and the shallows (`clearance::swims_in`: the sea, lakes, rivers, the wilderness's sea and rivers alike), never mud, ice, lava or holes. A wading player beside one can be bitten and strike back; one on the bank can neither. Shots and spells reach it as anyone. Players never swim this way (good swimmers keep `Footing::Swims`). Placing them (bestiary PR 20) is `mob`'s: natives in the wilderness's water (`wild_den.rs`), fish and eels in sites' (`swimmers.rs`). A fleeing or hunting fish after someone on land goes by the water beside them (`pathfinding::DistanceMap`), and knockbacks keep it in the water (`spell::knocked_to_by`).

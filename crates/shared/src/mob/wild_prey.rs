@@ -4,7 +4,8 @@
 //! the hunters' sight, if any of its prey may live there. Otherwise one kind to
 //! a block, and blocks' dens anywhere, hunters would seldom meet their prey.
 
-use super::wild::{TRIES, open, pick};
+use super::wild::{TRIES, pick};
+use super::wild_den::starts_on;
 use super::wild_shares::Resident;
 use crate::behaviour::Behaviours;
 use crate::creature::CreatureKind;
@@ -48,7 +49,7 @@ pub(super) fn prey_near(
         let dy = (roll(PREY_ROLL + 3 + attempt * 2) % span) as i64 - FURTHEST;
         let (x, y) = (den.0 + dx, den.1 + dy);
         let far_enough = dx.abs().max(dy.abs()) >= NEAREST;
-        (far_enough && level.contains(x, y) && open(level, x, y)).then_some((x, y))
+        (far_enough && starts_on(level, resident.kind, x, y)).then_some((x, y))
     })?;
     Some((resident, at))
 }

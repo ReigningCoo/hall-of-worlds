@@ -7,10 +7,10 @@ The animals people keep (owner's research, 2026-11-19): a table of data with loo
 - `crates/shared/src/livestock.rs`: the module list and re-exports. Tests in `livestock/tests.rs`.
 - `livestock/livestock.ron`: the 26 animals, written once from the research's `design.py`; edit by hand. Read by `include_str!`.
 - `livestock/parts.ron`: the organs (26), fats (9) and other parts (11, a wolf's fangs too), each naming the animals it comes from (kept or hunted).
-- `livestock/hunted.ron`, `hunted.rs`: `Hunted`, animals hunted but never kept (the wolf; deer, wild boar, foxes and hares, Bestiary plan PR 6; bears, lynx, lions, tigers and leopards, PR 7, with pelts; antelope, bison, elk, wild dogs, jackals and hyenas, PR 8; crocodiles, giant lizards and tortoises, PR 9, `Class::Reptile`, the tortoise with no hide; vipers and pythons, PR 13, with snakeskin and python leather): key, name, class, kind, meat and hide, and life `stages` as a kept animal's (the woodland game's; none for the wolf) in the table's style (butchery, action feedback plan PR 4).
+- `livestock/hunted.ron`, `hunted.rs`: `Hunted`, animals hunted but never kept (the wolf; deer, wild boar, foxes and hares, Bestiary plan PR 6; bears, lynx, lions, tigers and leopards, PR 7, with pelts; antelope, bison, elk, wild dogs, jackals and hyenas, PR 8; crocodiles, giant lizards and tortoises, PR 9, `Class::Reptile`, the tortoise with no hide; vipers and pythons, PR 13, with snakeskin and python leather; fish, eels and sharks, PR 20, `Class::Fish`, the shark's skin cured into shagreen): key, name, class, kind, meat and hide, and life `stages` as a kept animal's (the woodland game's; none for the wolf) in the table's style (butchery, action feedback plan PR 4).
 - `livestock/carcass.rs`: `Carcass`, a kept or hunted animal as butchering sees it.
 - `livestock/def.rs`: `LivestockDef`, `Wild`, `Pet`, `check`.
-- `livestock/traits.rs`: `Class`, `Rarity`, `Diet`, `Water`, `Often`.
+- `livestock/traits.rs`: `Class` (`Fish`: hunted only, from the water, bestiary PR 20), `Rarity`, `Diet`, `Water`, `Often`.
 - `livestock/wild_place.rs`: `Place`, `Warmth`, `COLD_UP_TO`, `HOT_FROM` (PR 7).
 - `livestock/stages.rs`: `Stages`, `Stage`, `Sexed`, `Adult`, `GAME_HOURS_A_MONTH`.
 - `livestock/age.rs`: `age_hours`, `stage_of`, `LIFE_CYCLES` (PR 6).

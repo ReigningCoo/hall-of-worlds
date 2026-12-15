@@ -14,6 +14,9 @@ use crate::movement::{Step, mob_can_stand_by, mob_step_sized_by, step_cost};
 /// By the mobs' rules for one size (`movement::mob_step_sized`): never over a
 /// World Gate, and through only what that size fits, slower where it squeezes;
 /// under closed doors for a slime (`Footing::Seeps`, `sized_avoiding_by`).
+/// The cells still to flood out from, cheapest first.
+type Queue = BinaryHeap<Reverse<(u32, (i64, i64))>>;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DistanceMap {
     size: Size,
@@ -67,6 +70,7 @@ impl DistanceMap {
         };
         map.costs[start] = 0;
         let mut queue = BinaryHeap::from([Reverse((0, goal))]);
+        map.shore(level, goal, &mut queue);
         while let Some(Reverse((cost, cell))) = queue.pop() {
             if map.cost(cell).is_some_and(|known| known < cost) {
                 continue;
@@ -102,6 +106,27 @@ impl DistanceMap {
             }
         }
         map
+    }
+
+    /// For a fish (`Footing::Aquatic`) after someone on land, whom no swim
+    /// reaches: the water beside them, as far as a step to them, so a fish
+    /// can still come up to the bank or swim off from it.
+    fn shore(&mut self, level: &Level, goal: (i64, i64), queue: &mut Queue) {
+        if self.footing != Footing::Aquatic || mob_can_stand_by(level, self.footing, goal.0, goal.1)
+        {
+            return;
+        }
+        for (dx, dy) in DIRECTIONS {
+            let water = (goal.0 + dx, goal.1 + dy);
+            if !mob_can_stand_by(level, self.footing, water.0, water.1) {
+                continue;
+            }
+            let cost = step_cost(water, goal);
+            if let Some(index) = self.index(water) {
+                self.costs[index] = cost;
+                queue.push(Reverse((cost, water)));
+            }
+        }
     }
 
     fn index(&self, (x, y): (i64, i64)) -> Option<usize> {

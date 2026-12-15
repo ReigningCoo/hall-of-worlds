@@ -199,6 +199,13 @@ impl Young {
                 head: 1300,
                 ..base
             },
+            // Fry: small copies of the grown, big-headed.
+            Fish | Eel | Shark => Young {
+                size: 250,
+                girth: 900,
+                head: 1300,
+                ..base
+            },
             Hare => Young {
                 legs: 1100,
                 head: 1400,

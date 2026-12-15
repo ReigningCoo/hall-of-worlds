@@ -19,6 +19,11 @@ pub enum Place {
     NearPeople,
     /// On cliffs and by people: by the sea, high up or by roads (rock doves).
     Cliffs,
+    /// In the water itself, anywhere with room to swim (rivers, lakes, the
+    /// sea): fish and eels (Bestiary plan PR 20, `shared::swim`).
+    Water,
+    /// In the open sea, out in deep water: sharks.
+    Sea,
 }
 
 /// How warm it must be where it lives.

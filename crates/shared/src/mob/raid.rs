@@ -5,7 +5,8 @@
 //! danger is felt before the camp is found.
 
 use super::camp::camp_band;
-use super::wild::{TRIES, open};
+use super::wild::TRIES;
+use super::wild_den::open;
 use super::wild_shares::{Form, Resident};
 use crate::behaviour::Band;
 use crate::creature::CreatureKind;
