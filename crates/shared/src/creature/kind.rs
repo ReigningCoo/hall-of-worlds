@@ -89,6 +89,8 @@ pub enum CreatureKind {
     Mule,
     /// A Muscovy duck: its own kind, sharing the duck's livestock row.
     MuscovyDuck,
+    /// An ooze: a tall, slumping column of acid jelly, keeping a rough shape.
+    Ooze,
     Orc,
     Pig,
     Pigeon,
@@ -100,6 +102,8 @@ pub enum CreatureKind {
     Reindeer,
     ScorpionMan,
     Sheep,
+    /// A slime: a low, spreading puddle of acid jelly, barely off the ground.
+    Slime,
     /// A tiger: the great striped cat of jungles and forests.
     Tiger,
     /// A giant tortoise: slow, long-lived and shut in its shell.

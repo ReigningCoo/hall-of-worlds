@@ -35,15 +35,21 @@ pub enum Natural {
     /// A constrictor's coils thrown round its prey and squeezing: blunt, and
     /// holding it (`CreatureKind::constricts`, Bestiary plan PR 13).
     Coils,
+    /// An ooze's or a slime's touch: blunt, its acid wearing whatever it
+    /// meets by the kind's own table (`durability::acid`, Bestiary plan PR 14).
+    Acid,
 }
 
 impl Natural {
     /// How its blows cut, stab or strike blunt.
     pub const fn split(self) -> Split {
         match self {
-            Natural::Fist | Natural::Foot | Natural::Butt | Natural::Hooves | Natural::Coils => {
-                Split::BLUNT
-            }
+            Natural::Fist
+            | Natural::Foot
+            | Natural::Butt
+            | Natural::Hooves
+            | Natural::Coils
+            | Natural::Acid => Split::BLUNT,
             Natural::Claws => Split::new(800, 150, 50),
             Natural::Bite => Split::new(300, 600, 100),
             Natural::Horns => Split::new(0, 700, 300),
@@ -60,7 +66,7 @@ impl Natural {
     /// beaks horn; teeth a little harder.
     pub const fn hardness(self) -> u16 {
         match self {
-            Natural::Fist | Natural::Foot | Natural::Butt | Natural::Coils => {
+            Natural::Fist | Natural::Foot | Natural::Butt | Natural::Coils | Natural::Acid => {
                 crate::durability::SOFT
             }
             Natural::Bite | Natural::Tusks => 40,
@@ -72,7 +78,7 @@ impl Natural {
     /// horns and hooves are what such creatures are known for, a beak is small.
     pub const fn harm(self) -> u64 {
         match self {
-            Natural::Fist | Natural::Foot => 1000,
+            Natural::Fist | Natural::Foot | Natural::Acid => 1000,
             Natural::Butt | Natural::Coils => 1100,
             Natural::Claws | Natural::Antlers | Natural::Sting => 1200,
             Natural::Bite | Natural::Horns | Natural::Tusks | Natural::Hooves => 1300,

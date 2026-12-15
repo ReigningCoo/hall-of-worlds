@@ -171,3 +171,19 @@ fn snakes_keep_below_the_first_level_and_pythons_to_large_ruins() {
     assert!(!on(PoiKind::Crypt, floor(1, 2, false)).contains(&python));
     assert!(!on(PoiKind::Crypt, floor(0, 3, false)).contains(&python));
 }
+
+#[test]
+fn oozes_and_slimes_keep_below_the_first_level_and_oozes_to_large_crypts() {
+    let ooze = CreatureKind::Ooze;
+    let slime = CreatureKind::Slime;
+    for site in [PoiKind::EarthCave, PoiKind::RockCave, PoiKind::StonePyramid] {
+        for kind in [ooze, slime] {
+            assert!(!on(site, floor(0, 4, false)).contains(&kind), "{site:?}");
+            assert!(on(site, floor(1, 4, false)).contains(&kind), "{site:?}");
+        }
+    }
+    assert!(on(PoiKind::Crypt, floor(1, 2, false)).contains(&slime));
+    assert!(!on(PoiKind::Crypt, floor(1, 2, false)).contains(&ooze));
+    assert!(on(PoiKind::Crypt, floor(1, 3, false)).contains(&ooze));
+    assert!(!on(PoiKind::Castle, floor(1, 3, false)).contains(&ooze));
+}

@@ -4,7 +4,7 @@ use bevy::prelude::*;
 use shared::body::{Hair, Layout};
 
 use super::super::body::{Triangle, bare_pieces};
-use super::super::colours::{Colours, FLESH, material};
+use super::super::colours::{Colours, FLESH, jelly, material};
 use super::super::morph::blend_colours;
 use super::super::{Look, character};
 
@@ -107,8 +107,9 @@ pub(super) fn pieces(look: &Look) -> Option<Pieces> {
 const WHOLE: i32 = 1000;
 
 /// A bare body: skin, its markings, a taur's coat, feathers, hair, an animal's long hair
-/// and bare red skin.
+/// and bare red skin; a body of jelly see-through.
 fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
+    let see_through = layout.parts.jelly != shared::body::Jelly::None;
     let [skin, marked, coat, feathers, hair, mane, flesh] =
         bare_pieces(layout, hair, colours.marks);
     let surface = skin.iter().chain(&marked).chain(&coat).copied().collect();
@@ -128,7 +129,10 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
     .filter(|(triangles, _)| !triangles.is_empty())
     .map(|(triangles, colour)| Piece {
         triangles,
-        material: material(colour),
+        material: match see_through {
+            true => jelly(colour),
+            false => material(colour),
+        },
         bends: Bends::ByPlace,
     })
     .collect();

@@ -66,6 +66,8 @@ impl Young {
             Plan::Arthropod(_) => FOURFOOT,
             // Snakes hatch as small copies (the kinds' own row below).
             Plan::Serpent(_) => FOURFOOT,
+            // Never young: oozes and slimes come apart, never hatch (PR 15).
+            Plan::Ooze(_) | Plan::Puddle(_) => FOURFOOT,
         };
         match kind {
             // Leggy calf, big ears, horn buds.

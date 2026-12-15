@@ -3,7 +3,7 @@
 //!
 //! Layers, in order: the base (walking, its legs never eased so planted feet keep
 //! to the ground, settling when stopped), sneaking's crouch (the player's
-//! `common::Sneaking`, others' `common::Sneaks`), idle motion on top of it, sitting when still on a seat (`Sitting`), then an
+//! `common::Sneaking`, others' `common::Sneaks`), idle motion on top of it (an ooze's or a slime's wobble, `wobble`), sitting when still on a seat (`Sitting`), then an
 //! action (`action`, from the owner's `common::Acting`) taking the arms and
 //! trunk while the legs keep walking, what the server says they are busy at
 //! (`Doing`), and a flinch when harmed.
@@ -20,6 +20,7 @@ use super::action::{
 use super::gait::{Body, sneak, walk};
 use super::idle::idle;
 use super::stride::Walker;
+use super::wobble::wobble;
 use crate::common::{
     Acting, CurrentDungeon, GameView, Lying, MapPosition, Other, Preferences, Sneaking, Sneaks,
 };
@@ -146,6 +147,11 @@ pub(super) fn animate(
             let weight = 1.0 - 0.8 * walker.moving;
             pose = pose.and(&idle(&body, count, now, walker.seed, weight));
         }
+        // An ooze's or a slime's wobble, on its root joint's scale.
+        let squash = match body.jelly && !still {
+            true => wobble(&walker, now, frozen.phase.is_none()),
+            false => Vec3::ONE,
+        };
         if let Ok((acting, cast, other, (flinching, shaking), busy, at)) = owners.get(view.owner) {
             let kind = other.map(|other| other.kind);
             // Busy since anything else began: that is acted out instead.
@@ -208,9 +214,11 @@ pub(super) fn animate(
                 continue;
             };
             let mut place = rig.rest_local(*at);
-            if rig.joints[*at].parent.is_none() {
+            let root = rig.joints[*at].parent.is_none();
+            if root {
                 place += pose.lift;
             }
+            transform.scale = if root { squash } else { Vec3::ONE };
             transform.translation = place;
             transform.rotation = turn;
         }

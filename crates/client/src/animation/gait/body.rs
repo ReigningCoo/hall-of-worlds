@@ -64,6 +64,8 @@ pub(in crate::animation) struct Body {
     pub sprawl: bool,
     /// No legs: it slithers (`Rig::slither`), bending at `coils`.
     pub slither: bool,
+    /// An ooze or a slime: no bones to bend, it wobbles (`Rig::jelly`).
+    pub jelly: bool,
     /// A snake's trunk bones behind the root, front to back.
     pub coils: Vec<usize>,
 }
@@ -74,6 +76,7 @@ impl Body {
             amble: rig.amble,
             sprawl: rig.sprawl,
             slither: rig.slither,
+            jelly: rig.jelly,
             ..Body::default()
         };
         for (at, joint) in rig.joints.iter().enumerate() {

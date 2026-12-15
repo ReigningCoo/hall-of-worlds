@@ -45,6 +45,9 @@ pub enum PartKind {
     Tail,
     /// A bird's folded wing, at its side.
     Wing,
+    /// The whole of a body of jelly, an ooze's or a slime's: its one place
+    /// (Bestiary plan PR 14).
+    Mass,
 }
 
 /// Which way a part looks out: one seen only from the front (a face, a chest),
@@ -65,7 +68,7 @@ impl PartKind {
             P::Head | P::Neck => 1500,
             P::Face => 1400,
             P::Chest | P::Belly | P::Flank => 1100,
-            P::Back => 1000,
+            P::Back | P::Mass => 1000,
             P::Waist | P::Rump => 900,
             P::Shoulder | P::Thigh => 800,
             P::UpperArm | P::Knee | P::ForeUpper | P::HindUpper => 700,
@@ -85,7 +88,7 @@ impl PartKind {
             P::Shoulder => Location::Shoulders,
             P::UpperArm | P::Forearm => Location::Arms,
             P::Hand => Location::Hands,
-            P::Chest | P::Belly | P::Back | P::Flank | P::Rump => Location::Torso,
+            P::Chest | P::Belly | P::Back | P::Flank | P::Rump | P::Mass => Location::Torso,
             P::Waist => Location::Waist,
             P::Thigh | P::Knee | P::Shin | P::Leg => Location::Legs,
             P::Foot => Location::Feet,

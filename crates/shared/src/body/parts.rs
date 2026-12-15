@@ -96,6 +96,16 @@ pub enum Feet {
     Webbed,
 }
 
+/// A body of jelly, if it is one (Bestiary plan PR 14).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Jelly {
+    None,
+    /// Standing in a tall column, slumping and rising as it moves: an ooze's.
+    Column,
+    /// Spread in a low puddle, rippling as it moves: a slime's.
+    Puddle,
+}
+
 /// Wings, if any.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Wings {
@@ -152,6 +162,9 @@ pub struct Parts {
     /// A long limbless trunk lying along the ground, moving in waves along
     /// it: a snake's (`beasts/serpent.rs`, Bestiary plan PR 13).
     pub slither: bool,
+    /// A body of jelly with no head or limbs, wobbling as it moves: an
+    /// ooze's column or a slime's puddle (`beasts/mass.rs`, Bestiary plan PR 14).
+    pub jelly: Jelly,
     pub wings: Wings,
     /// A mane along the top of the neck, hanging this far down its sides, as a
     /// horse's.
@@ -225,6 +238,7 @@ pub const NONE: Parts = Parts {
     feet: Feet::Plantigrade,
     sprawl: false,
     slither: false,
+    jelly: Jelly::None,
     wings: Wings::None,
     mane: 0,
     tail_hair: 0,

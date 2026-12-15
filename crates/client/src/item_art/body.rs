@@ -142,6 +142,10 @@ fn limbs_of(triangles: &mut Vec<Triangle>, layout: &Layout, which: impl Fn(Role)
 /// The neck from the top of the spine, and the head on it with its snout, ears, horns
 /// and tusks.
 fn neck_and_head(triangles: &mut Vec<Triangle>, layout: &Layout) {
+    // None at all: a body of jelly (an ooze's, a slime's).
+    if layout.head.length <= 0 {
+        return;
+    }
     // A measured head: an animal's on a neck carrying on from its trunk, a beast
     // people's on a person's neck, which neck armour is made to fit.
     if let Some(shape) = layout.head.shape {

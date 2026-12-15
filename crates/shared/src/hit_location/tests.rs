@@ -56,8 +56,11 @@ fn every_kind_has_sensible_places() {
                 "{kind:?} {part:?}"
             );
         }
-        assert!(
+        // An ooze or a slime is one mass, and nothing else.
+        let headless = matches!(kind, CreatureKind::Ooze | CreatureKind::Slime);
+        assert_eq!(
             parts.iter().any(|p| p.kind == PartKind::Head),
+            !headless,
             "{kind:?} has a head"
         );
     }
@@ -273,4 +276,20 @@ fn snakes_are_struck_along_their_coils_never_underneath() {
         // Everything is low, near the ground.
         assert!(parts.iter().all(|part| part.high < 400), "{kind:?}");
     }
+}
+
+#[test]
+fn oozes_and_slimes_have_one_place_and_any_blow_reaches_it() {
+    for kind in [CreatureKind::Ooze, CreatureKind::Slime] {
+        let parts = hit_parts(kind);
+        assert_eq!(parts.len(), 1, "{kind:?}");
+        let mass = parts[0];
+        assert_eq!(mass.kind, PartKind::Mass);
+        assert_eq!((mass.low, mass.facing), (0, Facing::All));
+        let (reached, _) = approach(CreatureKind::Human, 800, kind, 300, 0);
+        assert!(find(&reached, PartKind::Mass).is_some(), "{kind:?}");
+    }
+    // An ooze stands tall, a slime lies low.
+    assert!(hit_parts(CreatureKind::Ooze)[0].high > 1000);
+    assert!(hit_parts(CreatureKind::Slime)[0].high < 250);
 }

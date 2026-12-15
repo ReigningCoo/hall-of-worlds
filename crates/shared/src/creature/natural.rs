@@ -98,6 +98,8 @@ impl CreatureKind {
             Tortoise => &[N::Beak],
             // A viper's fangs; a python grips with its teeth, then squeezes.
             Viper => &[N::Bite],
+            // An ooze's or a slime's acid touch (`durability::acid`).
+            Ooze | Slime => &[N::Acid],
             Python => &[N::Bite, N::Coils],
             // The plains' dogs bite; a hyena's jaws crack bone.
             Hyena | Jackal | WildDog => &[N::Bite],
@@ -153,6 +155,8 @@ impl CreatureKind {
         use CreatureKind::*;
         match self {
             Beggar | Dwarf | Elf | Goblin | Halfling | Human => None,
+            // Jelly: nothing on it, its Toughness all it has.
+            Ooze | Slime => None,
             Centaur | Giant | Horse | Donkey | Minotaur | Mule | Orc => {
                 NaturalArmour::all(ToughSkin)
             }

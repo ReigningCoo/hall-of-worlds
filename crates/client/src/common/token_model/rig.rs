@@ -84,6 +84,8 @@ pub struct Rig {
     /// No legs, its trunk a chain of bones lying along the ground (a snake's):
     /// it slithers, a wave running back along it.
     pub slither: bool,
+    /// No limbs or head, all one jelly (an ooze's or a slime's): it wobbles.
+    pub jelly: bool,
 }
 
 impl Rig {

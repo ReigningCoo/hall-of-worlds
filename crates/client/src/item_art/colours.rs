@@ -60,6 +60,21 @@ pub(super) const fn darker(rgb: [u8; 3]) -> [u8; 3] {
     [shade(rgb[0]), shade(rgb[1]), shade(rgb[2])]
 }
 
+/// How much of what is behind a body of jelly (an ooze's, a slime's) shows
+/// through it: its colour's share, of 1.
+const JELLY_ALPHA: f32 = 0.7;
+
+/// A body of jelly's material (Bestiary plan PR 14): see-through, glossy.
+pub(super) fn jelly(rgb: [u8; 3]) -> StandardMaterial {
+    StandardMaterial {
+        base_color: Color::srgba_u8(rgb[0], rgb[1], rgb[2], (JELLY_ALPHA * 255.0) as u8),
+        perceptual_roughness: 0.25,
+        reflectance: 0.6,
+        alpha_mode: AlphaMode::Blend,
+        ..default()
+    }
+}
+
 /// A material in one of these colours, as bodies are drawn.
 pub(super) fn material(rgb: [u8; 3]) -> StandardMaterial {
     StandardMaterial {
