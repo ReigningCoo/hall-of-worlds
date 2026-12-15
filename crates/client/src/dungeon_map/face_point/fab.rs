@@ -1,6 +1,8 @@
-//! The ground in the menu of choices (`common::FabMenu`): the cell a menu
-//! opened on the level is about (the one a left click would walk to), named
-//! by its kind, and Walk here, which travels there.
+//! The level in the menu of choices (`common::FabMenu`): the cell a menu
+//! opened on the level is about (the one a left click would walk to), the
+//! ground named by its kind and what it is for, and Walk here, which travels
+//! there; what else is at the point (`place.rs`), Go and Pick (`way.rs`), and
+//! the outline round what the menu is about (`outline.rs`).
 
 use bevy::prelude::*;
 use shared::dungeon::Cell;
@@ -8,11 +10,13 @@ use shared::dungeon::Cell;
 use super::super::Shown;
 use super::super::ground_hit::Ground;
 use super::super::picking::pick;
+use super::place::{Found, ground_categories, place_at};
 use crate::common::{
-    CurrentDungeon, DrawnGround, FabCategory, FabChosen, FabIcon, FabItem, FabMenu, FabSystems,
-    FabThing, GameView, HallBend, fab_slot, words,
+    CurrentDungeon, DrawnGround, FabCategory, FabChosen, FabIcon, FabItem, FabMenu, FabOpen,
+    FabPart, FabSystems, FabTarget, FabThing, GameView, HallBend, fab_slot, words,
 };
 use crate::player::TravelTo;
+use crate::traps::KnownTraps;
 use crate::view3d::ViewCamera;
 
 const WALK: &str = "ground.walk";
@@ -26,8 +30,12 @@ impl Plugin for FabGroundPlugin {
             Update,
             (
                 find_ground.in_set(FabSystems::Find),
-                offer_walk.in_set(FabSystems::Answer),
-                walk_there,
+                (offer_walk, super::way::offer_go, super::way::offer_pick)
+                    .in_set(FabSystems::Answer),
+                (walk_there, super::way::go_there),
+                super::outline::outline_fab_target
+                    .after(FabSystems::Show)
+                    .run_if(in_state(GameView::Dungeon)),
             ),
         );
     }
@@ -39,12 +47,13 @@ fn cell_name(cell: Cell) -> String {
 }
 
 /// A menu just opened on the level: the cell there for every thing at the
-/// point, and the ground walkable and named if it can be walked to.
+/// point, the ground named with what it is for (walking, water, a fire),
+/// and what else is there (`place.rs`) on the place the hover box named.
 fn find_ground(
     view: Res<State<GameView>>,
     mut menu: ResMut<FabMenu>,
     camera: Single<(&Camera, &GlobalTransform), With<ViewCamera>>,
-    (dungeon, shown): (Res<CurrentDungeon>, Res<Shown>),
+    (dungeon, shown, known): (Res<CurrentDungeon>, Res<Shown>, Res<KnownTraps>),
     (heights, bend): (Res<DrawnGround>, Res<HallBend>),
 ) {
     if *view.get() != GameView::Dungeon {
@@ -65,13 +74,57 @@ fn find_ground(
     let Some((x, y)) = pick(ray, level, seen, &shown.solid_faces, Ground(Some(&heights))) else {
         return;
     };
+    let found = place_at(
+        ray,
+        (&dungeon, &shown, &known),
+        Ground(Some(&heights)),
+        (x, y),
+    );
     for thing in &mut open.things {
         thing.cell = Some((x, y));
         if thing.thing == FabThing::Ground {
-            thing.name = cell_name(level.cell(x, y));
-            thing.categories.add(FabCategory::Walkable);
+            let categories = ground_categories(level, (x, y));
+            thing.name = match categories.has(FabCategory::Fire) {
+                true => "Campfire".to_owned(),
+                false => cell_name(level.cell(x, y)),
+            };
+            thing.categories = categories;
             thing.categories.add(FabCategory::Named);
         }
+    }
+    add_place(open, found);
+}
+
+/// What was found goes on the place the hover box named (or a token, for a
+/// Hall gate drawn as one), or on a place of its own before the ground.
+fn add_place(open: &mut FabOpen, found: Found) {
+    if found.categories.is_empty() {
+        return;
+    }
+    let gate = found.part == FabPart::Gate;
+    let on = |t: &FabTarget| match t.thing {
+        FabThing::Place => true,
+        FabThing::Token(_) => gate,
+        _ => false,
+    };
+    let index = match open.things.iter().position(on) {
+        Some(index) => index,
+        None => {
+            let at = open.things.first().map_or(Vec2::ZERO, |t| t.at);
+            let name = found.name.unwrap_or("Here");
+            let mut place = FabTarget::new(FabThing::Place, name, at);
+            place.categories.add(FabCategory::Named);
+            let ground = (open.things.iter()).position(|t| t.thing == FabThing::Ground);
+            let index = ground.unwrap_or(open.things.len());
+            open.things.insert(index, place);
+            index
+        }
+    };
+    let place = &mut open.things[index];
+    place.cell = found.cell.or(place.cell);
+    place.part = found.part;
+    for category in found.categories.iter() {
+        place.categories.add(category);
     }
 }
 

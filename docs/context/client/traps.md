@@ -15,6 +15,7 @@ Traps on the client (traps plan PR 7): the traps the player knows on their level
 - `disarm.rs`: `REACH` (1 cell), `in_reach`, `nearest`.
 - `pending.rs`: `Pending`, `Asking`: an ask sent at once within reach, else after walking beside the cell (never onto a known trap; `player::TravelTo`), forgotten if the player stops elsewhere.
 - `safety.rs`: `by_hand` (lever pulled, lock turned, hole pushed; a heat catch, sky or puzzle safety only a notice), `take_safety_clicks` (`TrapAsk::Work` through `pending.rs`; a puzzle part's `SafetyClicked` with `part` asks `ByHand::Flip` at its wall or cell).
+- `crates/client/src/traps/fab/` (FAB menu plan PR 3): `find_traps` (a known trap at the cell makes it `Trappable`; an own trap, safety or puzzle part `Safety`), `disarm.rs` (Disarm Trap, greyed with no known trap there, asked as from the bar), `safety.rs` (Work, as a click on the safety, `SafetyClicked`, greyed with `by_hand`'s reason), `set.rs` (Set Trap here and Link: Set Trap's panel opened with `SetPanel::here` placing at that cell, or `link` choosing the own trap to follow).
 
 ## Public API
 

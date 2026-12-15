@@ -1,16 +1,19 @@
-//! The answer: Choose Place starts choosing where on the map, Cancel or a
-//! press outside closes it.
+//! The answer: Choose Place starts choosing where on the map (or sets it
+//! where the menu of choices chose, `here`), Cancel or a press outside
+//! closes it.
 
 use bevy::prelude::*;
 
 use super::SetPanel;
 use crate::dom::{UiEvent, UiValue};
+use crate::traps::asks::TrapPicked;
 use crate::traps::choosing::Choosing;
 
 pub(in crate::traps) fn answer_panel(
     mut events: MessageReader<UiEvent>,
     mut panel: ResMut<SetPanel>,
     mut choosing: ResMut<Choosing>,
+    mut picked: MessageWriter<TrapPicked>,
 ) {
     for event in events.read() {
         let ("set_trap", name) = event.id.parts() else {
@@ -26,11 +29,21 @@ pub(in crate::traps) fn answer_panel(
                         item: choice.item,
                         after: after.copied(),
                     };
+                    if let Some((x, y)) = panel.here {
+                        picked.write(TrapPicked { x, y });
+                    }
                 }
-                panel.open = false;
+                close(&mut panel);
             }
-            (UiValue::Pressed, "cancel") | (UiValue::Dismissed, _) => panel.open = false,
+            (UiValue::Pressed, "cancel") | (UiValue::Dismissed, _) => close(&mut panel),
             _ => {}
         }
     }
+}
+
+/// Closes it, forgetting what the menu of choices chose.
+fn close(panel: &mut SetPanel) {
+    panel.open = false;
+    panel.here = None;
+    panel.link = None;
 }

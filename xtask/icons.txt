@@ -265,3 +265,13 @@ delapouite/snake-spiral
 delapouite/stack
 # The menu of choices: Remove from a group (group/fab.rs)
 delapouite/exit-door
+# The menu of choices: things on the level (dungeon_map, player, crafting_bench, traps, place_furniture)
+delapouite/stairs
+delapouite/open-gate
+delapouite/door-handle
+skoll/open-chest
+lorc/grab
+lorc/tinker
+lorc/lever
+lorc/linked-rings
+lorc/return-arrow

@@ -8,7 +8,7 @@
 
 use bevy::prelude::*;
 
-use crate::common::PointerSystems;
+use crate::common::{FabSystems, PointerSystems};
 use crate::dom::DomInput;
 use crate::player::PlayerSystems;
 
@@ -16,6 +16,7 @@ use crate::player::PlayerSystems;
 mod close;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
+mod fab;
 mod grid;
 mod here;
 mod markup;
@@ -50,9 +51,14 @@ impl Plugin for CraftingBenchPlugin {
             .add_systems(
                 Update,
                 (
-                    (open::change_of_mind, open::follow_clicked_bench)
+                    (
+                        fab::take_chosen,
+                        open::change_of_mind,
+                        open::follow_clicked_bench,
+                    )
                         .chain()
                         .in_set(PlayerSystems::Input),
+                    fab::offer_bench.in_set(FabSystems::Answer),
                     here::keep_bench_here.after(PlayerSystems::Travel),
                     (
                         close::close_when_left,

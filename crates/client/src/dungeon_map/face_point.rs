@@ -3,6 +3,9 @@
 //! (`common::FaceTowards`); the ground's own part in that menu is `fab`.
 
 mod fab;
+mod outline;
+mod place;
+mod way;
 
 use bevy::prelude::*;
 

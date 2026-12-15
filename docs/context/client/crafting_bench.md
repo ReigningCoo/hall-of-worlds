@@ -14,6 +14,7 @@ Crafting benches and all furniture with places on the client (crafting benches p
 - `close.rs`: `close_on_escape` (`PreUpdate`, before `dom`), `close_when_left` (close button, out of reach, off the map), `close_panel`.
 - `pour.rs` (tavern furniture plan PR 3): `BarList`, `show_drinks` (a bar counter's panel: shows `bench/bar`, the carried vessels to fill in `bench/into` (`shared::bar::vessels_to_fill`, the first with room chosen until the player chooses), and a row a drink (`bench/drink` template: `name.N`, `pour.N`) for each drink stored in its room as told (`shared::bar::room_storage`, `drinks_in` on `common::Benches`), again whenever they change), `answer_drinks` (the choice; Pour sends `BenchAsk::Pour`).
 - `debug_api.rs` (debug API only): `client.benches` (the level's pieces with places with the kinds on each, the bench here, the panel's; `click: [x, y]` clicks the piece on that cell).
+- `crates/client/src/crafting_bench/fab.rs` (FAB menu plan PR 3): Use on a bench and Open on a chest or wardrobe (`Bench`, `Container` with a `FabPart::Piece`), greyed on look-only pieces (`inn::look_only`); chosen as a click on it (`BenchClicked`), so walking up first is the click's.
 
 ## Public API
 

@@ -6,11 +6,13 @@
 
 use bevy::prelude::*;
 
+use crate::common::FabSystems;
 use crate::dom::DomInput;
 
 mod asks;
 mod choosing;
 mod disarm;
+mod fab;
 mod known;
 mod pending;
 mod picked;
@@ -50,6 +52,17 @@ impl Plugin for TrapsPlugin {
                     set_panel::show_panel,
                 )
                     .chain(),
+            )
+            .add_systems(
+                Update,
+                (
+                    fab::find_traps.in_set(FabSystems::Find),
+                    (fab::offer_disarm, fab::offer_safety, fab::offer_set)
+                        .in_set(FabSystems::Answer),
+                    (fab::disarm_chosen, fab::safety_chosen, fab::set_chosen)
+                        .before(safety::take_safety_clicks)
+                        .before(set_panel::show_panel),
+                ),
             );
     }
 }

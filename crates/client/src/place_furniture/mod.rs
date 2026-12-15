@@ -12,13 +12,14 @@ use bevy::prelude::*;
 use shared::door::Side;
 use shared::id::Id;
 
-use crate::common::{GameView, PointerSystems};
+use crate::common::{FabSystems, GameView, PointerSystems};
 use crate::dom::DomInput;
 
 mod choose;
 mod clicks;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
+mod fab;
 mod ghost;
 mod markup;
 mod panel;
@@ -74,7 +75,14 @@ impl Plugin for PlaceFurniturePlugin {
                     .chain()
                     .run_if(in_state(GameView::Dungeon)),
             )
-            .add_systems(Update, panel::stop_off_map);
+            .add_systems(Update, panel::stop_off_map)
+            .add_systems(
+                Update,
+                (
+                    fab::offer_take_back.in_set(FabSystems::Answer),
+                    fab::take_chosen,
+                ),
+            );
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
         debug_api::add(app);
     }

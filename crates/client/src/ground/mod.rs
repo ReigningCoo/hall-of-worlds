@@ -7,7 +7,7 @@ mod bag;
 use bevy::prelude::*;
 use shared::spot::Spot;
 
-use crate::common::{HoveredBag, HoveredLoad};
+use crate::common::{FabSystems, HoveredBag, HoveredLoad};
 use crate::player::PlayerSystems;
 use crate::view3d::View3dSystems;
 
@@ -18,6 +18,7 @@ mod cask;
 mod clicks;
 #[cfg(not(target_arch = "wasm32"))]
 mod debug;
+mod fab;
 mod logs;
 mod parts;
 mod placing;
@@ -94,7 +95,9 @@ impl Plugin for GroundPlugin {
                     raise_bags.after(read_server),
                     vanish_bags.after(read_server),
                     find_hovered.in_set(View3dSystems::Click),
-                    (change_of_mind, follow_click)
+                    fab::find_bags.in_set(FabSystems::Find),
+                    fab::offer_open.in_set(FabSystems::Answer),
+                    (change_of_mind, follow_click, fab::take_chosen)
                         .chain()
                         .in_set(PlayerSystems::Input)
                         .after(View3dSystems::Click),

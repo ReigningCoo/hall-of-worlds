@@ -55,11 +55,16 @@ pub(in crate::traps) fn show_panel(
                     .map(|(i, t)| ((i + 1).to_string(), named(t, at))),
             );
             dom.set_options("set_trap/after", options);
-            dom.set("set_trap/after", "value", "0");
+            // The own trap the menu of choices' Link chose, else nothing.
+            let linked = panel
+                .link
+                .and_then(|id| afters.iter().position(|&a| a == id));
+            let after = linked.map_or(0, |at| at + 1);
+            dom.set("set_trap/after", "value", &after.to_string());
             let none = afters.is_empty();
             dom.set_flag("set_trap/after", "hidden", none);
             dom.set_flag("set_trap/after_words", "hidden", none);
-            panel.after = 0;
+            panel.after = after;
             panel.afters = afters;
         }
     }

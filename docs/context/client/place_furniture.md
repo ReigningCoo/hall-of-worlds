@@ -11,6 +11,7 @@ Place (woodwork plan PR 6, owner 2026-12-01): putting furniture carried as items
 - `panel.rs`: `open_panel`, `stop` (back to `ClickMode::Normal`, panel closed), `clockwise`, `close_on_escape`, `answer_panel` (Turn a quarter clockwise, Next piece, Done or close), `show_panel` (the piece's name, or "No furniture"; why it can't go there (`PlaceRefused::words`) or how to place and take back), `stop_off_map` (leaving the map, or another click mode, stops it).
 - `debug_api.rs` (debug API only): `client.place`.
 - `markup.rs`: `PLACE` (form `place`: `panel`, `item`, `words`, `turn`, `next`, `done`).
+- `crates/client/src/place_furniture/fab.rs` (FAB menu plan PR 3): Take back on furniture in the player's own Way Inn room while they are in it (`own_room_at`), sending `FurnitureAsk::Lift`; the server checks it. Turning a piece once down is not built (no ask for it).
 
 ## Public API
 

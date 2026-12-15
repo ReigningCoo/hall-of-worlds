@@ -16,6 +16,7 @@ mod boxes;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
 mod drag;
+mod fab;
 mod fit;
 mod ghost_space;
 mod ghosts;
@@ -35,7 +36,7 @@ mod words;
 
 use bevy::prelude::*;
 
-use crate::common::PointerSystems;
+use crate::common::{FabSystems, PointerSystems};
 use crate::dom::{DomInput, HoldObjects};
 
 /// Opens the Cooking panel, or closes it if it is open (the Cook ability
@@ -59,6 +60,7 @@ impl Plugin for CookingPlugin {
             .init_resource::<kitchen::Kitchens>()
             .init_resource::<spaces::SpaceIcons>()
             .init_resource::<recipes::Recipes>()
+            .init_resource::<fab::CookAt>()
             .add_message::<OpenCooking>()
             .add_message::<ReadRecipe>()
             .add_systems(
@@ -92,6 +94,15 @@ impl Plugin for CookingPlugin {
                 )
                     .chain(),
             );
+        app.add_systems(
+            Update,
+            (
+                fab::offer_cook.in_set(FabSystems::Answer),
+                (fab::change_of_mind, fab::take_chosen, fab::cook_on_arrival)
+                    .chain()
+                    .before(open::open_panel),
+            ),
+        );
         reading::add(app);
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
         debug_api::add(app);

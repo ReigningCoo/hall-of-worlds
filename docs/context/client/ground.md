@@ -11,6 +11,7 @@ Bags on the ground of a site, where the server says or the character remembers: 
 - `crates/client/src/ground/shield.rs`: a shield standing (`Load::Shield`, shields plan PR 8): `shield_models` (`item_art::placed_shield_pieces` at casks' scale × its size, outline normals out from its middle flattened to its own depth), `shield_units`, `mesh_key` (every heading shares the meshes made the first time one is seen, `assets::ensure_meshes`), `turn_of` (faced its way, +z to the heading; `spawn.rs`). Drawn with `cask_lit`.
 - `crates/client/src/ground/placing.rs`: `show_placing`: setting a shield down or taking one up (`ServerMessage::Shield`, `ShieldNews`) on `progress`'s bar under key `"shield"`, timed from `Started`, finished on `Done`, called off on `CalledOff`; a step, walk or journey while it runs sends `ClientMessage::CancelAbility` and calls the bar off.
 - `crates/client/src/ground/bag.rs`: without Bevy: `Model`, `bag`, `outline`, `star`, `size_of`, the shapes. Tests. In `bag/`: `model.rs`, `size.rs`, `shape.rs`, `outlines.rs`.
+- `crates/client/src/ground/fab.rs` (FAB menu plan PR 3): `find_bags` (a bag is a `Container`), `offer_open` (Open, in reach by `shared::ground::in_reach`), `take_chosen` (opens the Character panel, or walks there first as a click does, `Heading`).
 
 ## Public API
 
