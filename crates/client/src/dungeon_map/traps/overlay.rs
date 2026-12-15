@@ -1,7 +1,8 @@
 //! A known hidden trap's flat red overlay on its cell: a red square, and on
 //! it a darker sign by kind once identified (rings for a snare, teeth for
-//! jaws, a grid for a net...). Flat boxes with no outline, just over the
-//! ground.
+//! jaws, a grid for a net...), and a brass pip along its near edge for each
+//! part of a puzzle safety known (trap puzzles plan PR 4). Flat boxes with
+//! no outline, just over the ground.
 
 use bevy::prelude::*;
 use shared::trap::{Device, TrapPiece, TriggerItem};
@@ -18,12 +19,13 @@ const SIGN: f32 = C * 0.006;
 /// Half the square's width.
 const HALF: f32 = C * 0.42;
 
-pub(super) fn build(model: &mut Model, piece: Option<TrapPiece>) {
+pub(super) fn build(model: &mut Model, piece: Option<TrapPiece>, parts: u8) {
     model.inlay(
         Vec3::new(-HALF, LIFT - C * 0.01, -HALF),
         Vec3::new(HALF, LIFT, HALF),
         red(),
     );
+    pips(model, parts);
     let Some(piece) = piece else {
         return;
     };
@@ -35,6 +37,17 @@ pub(super) fn build(model: &mut Model, piece: Option<TrapPiece>) {
             sign.bar((-HALF, -0.01 * C), (HALF, 0.01 * C));
         }
         TrapPiece::Trigger(TriggerItem::PressurePlate) => sign.frame(0.26 * C, 0.05 * C),
+    }
+}
+
+/// A brass pip for each part, in a row along the square's south edge.
+fn pips(model: &mut Model, parts: u8) {
+    let mut sign = Sign(model, srgb(0.85, 0.66, 0.24));
+    let gap = 0.12 * C;
+    let first = -(f32::from(parts.saturating_sub(1))) * gap / 2.0;
+    for i in 0..parts {
+        let x = first + f32::from(i) * gap;
+        sign.dot((x, HALF - 0.07 * C), 0.035 * C);
     }
 }
 

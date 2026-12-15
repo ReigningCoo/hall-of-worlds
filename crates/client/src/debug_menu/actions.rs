@@ -43,6 +43,7 @@ pub enum DebugAction {
     SetTrapHere,
     ShowAllTraps,
     ShowDebugInfo,
+    ShowPuzzleParts,
     ShowWidgets,
     SunsAndMoons,
     TeleportMode,
@@ -79,7 +80,7 @@ pub(super) struct Facts {
 impl DebugAction {
     /// Every action, in the order the menu lists them: by group (`Group`),
     /// then as the owner ordered each group.
-    pub(super) const ALL: [Self; 43] = [
+    pub(super) const ALL: [Self; 44] = [
         // Display
         Self::ShowDebugInfo,
         Self::LightningNow,
@@ -122,6 +123,7 @@ impl DebugAction {
         Self::CloseAllDoors,
         Self::KeyForThisDoor,
         Self::ShowAllTraps,
+        Self::ShowPuzzleParts,
         Self::SetTrapHere,
         // World
         Self::WorldTime,
@@ -206,6 +208,7 @@ impl DebugAction {
             | Self::CloseAllDoors
             | Self::KeyForThisDoor
             | Self::ShowAllTraps
+            | Self::ShowPuzzleParts
             | Self::SetTrapHere => facts.view == GameView::Dungeon,
             // A town is known from the start, and would only come straight back.
             Self::ForgetMap => !facts.in_town,

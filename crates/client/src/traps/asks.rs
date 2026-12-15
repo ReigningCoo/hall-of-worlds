@@ -24,9 +24,11 @@ pub struct TrapPicked {
 }
 
 /// A known safety (a lever, hole or lock) clicked or tapped on the map, by
-/// its cell.
+/// its cell; or with `part`, a puzzle's part (a lever's or wheel's wall
+/// cell, a floor stone's own), to flip.
 #[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SafetyClicked {
     pub x: i64,
     pub y: i64,
+    pub part: bool,
 }

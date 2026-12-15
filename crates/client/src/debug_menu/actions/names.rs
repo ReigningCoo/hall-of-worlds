@@ -41,6 +41,7 @@ impl DebugAction {
             Self::SetTrapHere => "Set Trap Here",
             Self::ShowAllTraps => "Show All Traps",
             Self::ShowDebugInfo => "Show Debug Info",
+            Self::ShowPuzzleParts => "Show Puzzle Parts",
             Self::ShowWidgets => "Show Widgets",
             Self::SunsAndMoons => "Suns and Moons",
             Self::TeleportMode => "Teleport Mode",

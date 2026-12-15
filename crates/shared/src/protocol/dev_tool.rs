@@ -39,7 +39,8 @@ impl ClientMessage {
             Self::Door(DoorAsk::DevAll { open: true }) => DebugTool::OpenAllDoors,
             Self::Door(DoorAsk::DevAll { open: false }) => DebugTool::CloseAllDoors,
             Self::Door(DoorAsk::DevKey) => DebugTool::KeyForThisDoor,
-            Self::DevTraps(DevTraps::ShowAll) => DebugTool::ShowAllTraps,
+            // Show Puzzle Parts goes with Show All Traps.
+            Self::DevTraps(DevTraps::ShowAll | DevTraps::ShowParts) => DebugTool::ShowAllTraps,
             Self::DevTraps(DevTraps::SetHere { .. }) => DebugTool::SetTrapHere,
             Self::DevBackToStart
             | Self::DevEnterSite { .. }

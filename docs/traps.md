@@ -56,6 +56,20 @@ A more complicated trap may have a safety, which makes it safe for a time so it 
 
 A lever or hole keeps the trap safe for half a minute or so, a heat catch for about a minute. Those who live there use the safeties to pass their own traps, and leave them safe for a moment behind them.
 
+### Puzzles
+
+Deeper in built places (crypts, dug dungeons, pyramids, castles, forts and towers, never natural caves), some traps have a puzzle for a safety: two or three parts, each one way or the other. The trap is safe only while every part is the right way, and stays safe until a part is moved again.
+
+- **Lever:** on a wall, up or down.
+- **Wheel:** on a wall, its red handle at the top or turned to the right.
+- **Floor stone:** set in the floor, raised or sunk. Walking over it does nothing.
+
+Click or tap a part to walk up to it and flip it. Point at one to see which way it is. A part stays as it was left, for everyone, as doors do.
+
+The parts may be anywhere in the place: in another room, on another floor, or reached only by going back and taking other stairs. You can always reach every part from the way in without passing the trap it works. On some puzzles, flipping a part the wrong way sets the trap off, so guessing is risky. A few start with one part already right, so flipping that one makes things worse.
+
+Detect Traps shows how many parts a trap's safety has: a brass dot on its red square for each, and its name says "safety of 3 parts". Used near a part, it tells you which trap the part works, and pointing at the part then says so. Those who live there never touch the parts, and keep away from the trap. Clues to the right ways are planned.
+
 ## Finding traps
 
 A trap you know of shows as a flat red square on its cell, with a sign for its kind; one you have found but not identified is plain red. A trapped door or chest you know of has a red frame round it. Point at one to see its name. Only a trap that can be seen once it has gone off, such as an open pit, is drawn as itself.
@@ -72,7 +86,7 @@ Those who live in a place know their own traps. They walk over snares and alarms
 
 ## Disarm Trap
 
-Disarm Trap makes a trap beside you safe for good. It takes a few seconds, longer for heavy traps. It leaves its parts lying on the ground: the trap or trigger itself if it can be carried, or an arrow trap's arrows. How likely you are to manage it comes from Stealth › Traps › Disarming, your Agility and Intellect, against how well the trap is made; poisoned traps are harder. A bad failure sets it off.
+Disarm Trap makes a trap beside you safe for good. It takes a few seconds, longer for heavy traps. It leaves its parts lying on the ground: the trap or trigger itself if it can be carried, or an arrow trap's arrows. How likely you are to manage it comes from Stealth › Traps › Disarming, your Agility and Intellect, against how well the trap is made; poisoned traps are harder, and a puzzle trap much harder for each of its parts. A bad failure sets it off.
 
 To work a safety you have found, click or tap it while standing beside it.
 

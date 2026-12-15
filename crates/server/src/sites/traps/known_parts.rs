@@ -3,6 +3,7 @@
 //! they see now or have seen (its cell remembered), as it is now, being
 //! visible things like doors; and the trap it works once they know all of
 //! that trap (Detect Traps near the part, or near the trap, `looked.rs`).
+//! Dev tools' Show Puzzle Parts tells every part on the level, seen or not.
 
 use shared::protocol::level_chunk;
 use shared::trap::KnownPart;
@@ -32,7 +33,8 @@ pub(super) fn known_parts(
                     let (chunk, bit) = level_chunk(i64::from(at.cell.0), i64::from(at.cell.1));
                     masks.get(&chunk).is_some_and(|mask| mask & (1 << bit) != 0)
                 });
-            if !remembered && !visit.can_see(x, y) {
+            let shown = client.ground_told.show_parts;
+            if !remembered && !shown && !visit.can_see(x, y) {
                 continue;
             }
             let moved = |(cx, cy): (i32, i32)| -> Option<(i32, i32)> {

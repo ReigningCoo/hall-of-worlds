@@ -71,6 +71,7 @@ impl DebugAction {
             | Self::CloseAllDoors
             | Self::KeyForThisDoor
             | Self::ShowAllTraps
+            | Self::ShowPuzzleParts
             | Self::SetTrapHere => Group::Level,
             Self::WorldTime
             | Self::LightningStrikeHere

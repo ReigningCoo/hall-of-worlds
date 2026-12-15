@@ -1,13 +1,15 @@
 //! Where each known trap's mark and its safety go: the overlay or seen
 //! model on the trap's cell, a frame round its door or chest, a safety on
 //! its wall's face towards the open cell nearest the trap (a lock on the
-//! trap's own cell). `picking.rs` finds safeties by the same places.
+//! trap's own cell), a puzzle's part on its wall's face towards the cell
+//! it is worked from, or on its cell (a floor stone). `picking.rs` finds
+//! safeties and parts by the same places.
 
 use bevy::prelude::*;
 use shared::door::Side;
 use shared::dungeon::Level;
 use shared::id::Id;
-use shared::trap::{KnownSafety, KnownTrap, SafetyKind, TrapAt};
+use shared::trap::{KnownPart, KnownSafety, KnownTrap, PartKind, SafetyKind, TrapAt};
 
 use super::super::cell_centre;
 use super::super::decor::{WALL_FACE, turn_to};
@@ -19,6 +21,8 @@ use super::look::{SafetyLook, TrapLook};
 pub(super) enum Key {
     Mark(Id),
     Safety(Id),
+    /// A puzzle's part, by its wall (or floor stone's) cell.
+    Part((i32, i32)),
 }
 
 /// One model to draw: its key, look, the cells it shows on and its place.
@@ -29,9 +33,24 @@ pub(super) struct Wanted {
     pub(super) place: Transform,
 }
 
-/// Everything to draw for the traps known on `level`.
-pub(super) fn wanted(known: &[KnownTrap], level: &Level, ground: Ground) -> Vec<Wanted> {
-    let mut all = Vec::new();
+/// Everything to draw for the traps and puzzle parts known on `level`.
+pub(super) fn wanted(
+    (known, parts): (&[KnownTrap], &[KnownPart]),
+    level: &Level,
+    ground: Ground,
+) -> Vec<Wanted> {
+    let mut all: Vec<Wanted> = (parts.iter())
+        .filter_map(|part| {
+            let (look, cells, place) = part_place(part, level, ground)?;
+            let key = Key::Part(part.wall.unwrap_or(part.cell));
+            Some(Wanted {
+                key,
+                look,
+                cells,
+                place,
+            })
+        })
+        .collect();
     for trap in known {
         let (x, y) = trap.at.cell();
         let (x, y) = (i64::from(x), i64::from(y));
@@ -54,9 +73,10 @@ pub(super) fn wanted(known: &[KnownTrap], level: &Level, ground: Ground) -> Vec<
                 (TrapLook::Chest(size), cells, place)
             }
             TrapAt::Cell { .. } | TrapAt::Wall { .. } => {
+                let parts = trap.safety.map_or(0, |safety| safety.parts);
                 let look = match (trap.seen, trap.piece) {
                     (true, Some(piece)) => TrapLook::Seen(piece),
-                    (_, piece) => TrapLook::Overlay(piece),
+                    (_, piece) => TrapLook::Overlay(piece, parts),
                 };
                 (look, vec![(x, y)], on_ground(x, y))
             }
@@ -124,4 +144,35 @@ pub(super) fn safety_place(
     let at = at.with_y(ground.at(front.0, front.1));
     let place = Transform::from_translation(at).with_rotation(turn_to(side));
     Some((look, vec![(sx, sy), front], place))
+}
+
+/// A part's look, the cells it shows on and its place.
+pub(super) type PartPlaced = (TrapLook, Vec<(i64, i64)>, Transform);
+
+/// A puzzle part's look, the cells it shows on and its place: a floor
+/// stone on its cell, a lever or wheel on its wall's face towards the cell
+/// it is worked from.
+pub(super) fn part_place(part: &KnownPart, level: &Level, ground: Ground) -> Option<PartPlaced> {
+    let look = TrapLook::Part(part.kind, part.now);
+    let (cx, cy) = (i64::from(part.cell.0), i64::from(part.cell.1));
+    let wall = match (part.kind, part.wall) {
+        (PartKind::FloorStone, _) | (_, None) => {
+            let at = cell_centre(ground.origin(), cx, cy).with_y(ground.at(cx, cy));
+            return Some((look, vec![(cx, cy)], Transform::from_translation(at)));
+        }
+        (_, Some((wx, wy))) => (i64::from(wx), i64::from(wy)),
+    };
+    let side = [Side::North, Side::East, Side::South, Side::West]
+        .into_iter()
+        .min_by_key(|side| {
+            let (fx, fy) = side.beside(wall);
+            let open = i64::from(!level.is_walkable(fx, fy));
+            ((fx - cx).pow(2) + (fy - cy).pow(2), open)
+        })?;
+    let front = side.beside(wall);
+    let out = Vec3::new((front.0 - wall.0) as f32, 0.0, (front.1 - wall.1) as f32);
+    let at = cell_centre(ground.origin(), wall.0, wall.1) + out * WALL_FACE;
+    let at = at.with_y(ground.at(front.0, front.1));
+    let place = Transform::from_translation(at).with_rotation(turn_to(side));
+    Some((look, vec![wall, front], place))
 }

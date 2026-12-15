@@ -225,3 +225,26 @@ fn built_sites_get_every_floors_traps_at_once_and_some_puzzles() {
     assert!(checked > 0, "no site had more than one floor");
     assert!(puzzles > 0, "no puzzle in {checked} sites");
 }
+
+#[test]
+fn show_puzzle_parts_tells_parts_unseen_and_their_trap() {
+    let mut cave = cave();
+    let place = place(&cave.test);
+    let (on, off) = (PartState::On, PartState::Off);
+    let far = (cave.from.0 + 40, cave.from.1 + 40);
+    let parts = vec![
+        stone(place.index, far, on, off),
+        stone(place.index, (far.0 + 1, far.1), on, off),
+    ];
+    let snare = puzzled(snare(cave.to, Setter::Site), parts, false);
+    set(&mut cave.test, snare.clone());
+    let (_, parts) = tell(&mut cave.test);
+    assert!(parts.is_empty(), "parts out of sight and unremembered");
+    let ask = shared::protocol::DevTraps::ShowParts;
+    cave.test.send(&[ClientMessage::DevTraps(ask)]);
+    let (traps, parts) = tell(&mut cave.test);
+    assert_eq!(parts.len(), 2);
+    assert!(parts.iter().all(|p| p.trap == Some(snare.id)));
+    let known = traps.iter().find(|t| t.id == snare.id).unwrap();
+    assert_eq!(known.safety.unwrap().parts, 2);
+}
