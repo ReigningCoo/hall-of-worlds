@@ -49,6 +49,7 @@ mod difficulty;
 mod display;
 mod drawn_ground;
 mod dungeon;
+mod fab;
 mod facing;
 mod fungus_name;
 mod graphics;
@@ -123,6 +124,7 @@ pub use display::{
 };
 pub use drawn_ground::{DrawOrigin, DrawnGround};
 pub use dungeon::CurrentDungeon;
+pub use fab::*;
 pub use facing::{FaceTowards, Facing, PlayerCone, PlayerField, PointedAtMap};
 pub use fungus_name::{fungus_key_name, fungus_name, item_name};
 pub use graphics::{
@@ -213,11 +215,7 @@ impl Plugin for CommonPlugin {
             .init_resource::<AccountRole>()
             .add_message::<OpenAccounts>()
             .init_resource::<PadSteps>()
-            .init_resource::<PlayerField>()
-            .init_resource::<PlayerCone>()
-            .add_message::<FaceTowards>()
             .add_message::<Attacked>()
-            .add_message::<PointedAtMap>()
             .init_resource::<OwnAbility>()
             .init_resource::<LoadingStep>()
             .init_resource::<CurrentDungeon>()
@@ -280,9 +278,6 @@ impl Plugin for CommonPlugin {
             .init_resource::<AccountDiscord>()
             .add_message::<LoginChoice>()
             .init_resource::<MakesCharacters>()
-            .init_resource::<PointerPosition>()
-            .init_resource::<UiPointer>()
-            .init_resource::<TouchGesture>()
             .add_systems(Last, preferences::save_preferences)
             .add_systems(Startup, window_open::maximise_as_saved)
             .add_systems(
@@ -290,6 +285,9 @@ impl Plugin for CommonPlugin {
                 update_sky.run_if(resource_exists::<CurrentWorld>),
             );
         debug::register(app);
+        facing::register(app);
+        fab::register(app);
+        pointer::register(app);
         shots::register(app);
         #[cfg(not(target_arch = "wasm32"))]
         window::register(app);

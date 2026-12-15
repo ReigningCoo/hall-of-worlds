@@ -1,12 +1,14 @@
 //! Personal map marks (owner's design, `shared::map_mark`): keeps
 //! `common::MapMarks` to what the server says, and opens the full map's popups
 //! for placing a mark (icons and colours) and for one of the player's marks
-//! (Travel Here, Remove) from `minimap::FullMapClick`. `minimap` draws them.
+//! (Travel Here, Remove) from `minimap::FullMapClick`, and the menu of
+//! choices' Mark ▸ on wilderness ground. `minimap` draws them.
 
 use bevy::prelude::*;
 
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
+mod fab;
 mod pictures;
 mod popup;
 mod press;
@@ -15,7 +17,7 @@ mod words;
 
 pub use popup::MarkPopup;
 
-use crate::common::MapMarks;
+use crate::common::{FabSystems, MapMarks};
 
 pub struct MapMarksPlugin;
 
@@ -36,6 +38,10 @@ impl Plugin for MapMarksPlugin {
                     popup::show_popup,
                 )
                     .chain(),
+            )
+            .add_systems(
+                Update,
+                (fab::offer_mark.in_set(FabSystems::Answer), fab::place_mark),
             );
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
         debug_api::add(app);

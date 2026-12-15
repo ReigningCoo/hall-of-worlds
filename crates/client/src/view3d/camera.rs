@@ -11,7 +11,7 @@ use std::f32::consts::{FRAC_PI_2, TAU};
 use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll, MouseScrollUnit};
 use bevy::prelude::*;
 
-use crate::common::{Action, Preferences, TouchGesture};
+use crate::common::{Action, FabMenu, Preferences, TouchGesture};
 use crate::dom::Hit;
 
 /// Turn or tilt per pixel of mouse movement while right-dragging.
@@ -190,18 +190,20 @@ impl OrbitCamera {
     }
 }
 
-/// Right-drag turns (sideways) and tilts (up and down) every `OrbitCamera`,
-/// the wheel zooms, and Reset View (Home) returns to the starting view.
+/// Right-drag turns (sideways) and tilts (up and down) every `OrbitCamera`
+/// (not while the menu of choices is open: a held press slides over it), the
+/// wheel zooms, and Reset View (Home) returns to the starting view.
 pub fn control_with_mouse(
     buttons: Res<ButtonInput<MouseButton>>,
     keys: Res<ButtonInput<KeyCode>>,
     preferences: Res<Preferences>,
     motion: Res<AccumulatedMouseMotion>,
     scroll: Res<AccumulatedMouseScroll>,
-    hit: Res<Hit>,
+    (hit, menu): (Res<Hit>, Res<FabMenu>),
     mut cameras: Query<&mut OrbitCamera>,
 ) {
-    let dragging = buttons.pressed(MouseButton::Right) && motion.delta != Vec2::ZERO;
+    let dragging =
+        buttons.pressed(MouseButton::Right) && motion.delta != Vec2::ZERO && !menu.is_open();
     // The wheel is the view's only while the pointer is on it: over a panel
     // or anything else of the interface, it never zooms.
     let notches = match scroll.unit {

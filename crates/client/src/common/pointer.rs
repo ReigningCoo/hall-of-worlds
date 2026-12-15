@@ -79,3 +79,10 @@ impl Default for TouchGesture {
         }
     }
 }
+
+/// The pointer's resources.
+pub(super) fn register(app: &mut App) {
+    app.init_resource::<PointerPosition>()
+        .init_resource::<UiPointer>()
+        .init_resource::<TouchGesture>();
+}

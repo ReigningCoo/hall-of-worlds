@@ -35,7 +35,8 @@ Status: **have**, **later** (build when a screen needs it), **no** (no use in th
 | Dropdown | have | `select` of `option`s. One widget for Select and Autocomplete, with search as an option, and an arrow. As tall as a button. Clear button and multiple choice later. |
 | Key box | have | `key-box`. A text box's look, showing a key binding ("Shift + G") or nothing, centred. A click or tap makes it wait ("Press key", or the modifiers held so far, "Shift + …") for the next key, with any modifiers held, or a modifier pressed and let go alone; Esc or a click elsewhere cancels, Backspace empties it. Disabled grey; an error edge when its binding was taken by another. Settings, Controls. A gamepad's box would wait for a button ("Press button"). |
 | Switch | have | `input type="checkbox" switch`. A pill about a phone's size (52 × 32), with a tick in the left half of its track and a cross in the right; the round thumb covers one, so off shows the cross. Green track when on, grey when off. Disabled, it is plainly so: a flat grey track whichever way it is set, a dim thumb with no shadow, faint tick and cross, a faint label, and no change on hovering. A press anywhere flips it and the thumb slides across (jumps with Reduce Motion). For settings that apply at once: every on/off setting in Settings. |
-| Fab, ButtonGroup, Rating, SpeedDial | no | |
+| Fab (menu of choices) | have | `fab_menu`, drawn in code: a right click, a right press held still (slide and let go) or a finger held still on the play area opens a ring of round 48 px icon buttons 30° apart from 12 o'clock round the point, each with its whole wedge as its hit area and a hover edge; the centre names the target, then the item pointed at; a tooltip after a short rest outside the ring, taking no pointer; a group opens a ring outside at the same spacing, clockwise from its angle, the first ring faded; greyed items say why; pushed in from the window's edges with a line back to the point; Esc, 1–0; grows in, not with Reduce Motion. |
+| ButtonGroup, Rating, SpeedDial | no | |
 
 ## Showing things
 
@@ -90,7 +91,7 @@ Rules:
 
 - A drop succeeds only if the whole footprint lands on empty cells inside the grid. The preview shows green or red. Anything refused snaps back.
 - Items turn in 90-degree steps while held; they never flip.
-- Right-click turns only while holding, so a right-click menu can use it otherwise.
+- Right-click turns only while holding, so the menu of choices uses it otherwise (on the play area).
 
 | Action | Mouse | Touch | Gamepad (later) |
 | --- | --- | --- | --- |

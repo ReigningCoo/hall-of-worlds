@@ -22,7 +22,7 @@ The keys below are the ones the game starts with. To change them, open Settings,
 | Open or close doors: closes the open doors beside you, or if none are open, opens the closed door you face (or else one beside you) | O | Not yet |
 | Talk to someone in a town: their quests, and for a shop a Trade button that opens the trade window (a "!" over a door has a quest for you, a "?" one to hand in, a grey "?" one of theirs you are still doing, a grey "!" one for later) | Click their door, and walk there | Tap the door |
 | Talk to someone at [The Way Inn](the-way-inn): Garrick Tailor's quests, the cook's and barkeep's words, and a barkeep's Trade button | Click them, and walk up to them | Tap them |
-| Turn to face a place | Right-click it | Hold a finger on it |
+| Turn to face a place | Right-click it (the menu of choices opens there) | Hold a finger on it |
 | Turn left or right (a tap turns an eighth, holding keeps turning) | Choose keys for Turn Left and Turn Right in Settings, Controls (none to begin with), or the movement pad's curved arrows | The movement pad's curved arrows |
 
 The movement pad is the small panel at the bottom right, open when the game starts; the d-pad button in the corner opens and closes it, and its top edge drags it somewhere else. The game remembers whether it is open and where you left it. Its arrows sit round the middle like a d-pad, with Turn Left and Turn Right (curved arrows) either side of the up arrow, and Down (a ladder narrowing towards the bottom) and Up (a ladder narrowing towards the top) either side of the down arrow. The curved arrows turn you, never the camera, and are greyed out on the world map. The arrows go the way the keys do, by the screen, however the camera is turned, and keep walking as long as they are held, stopping when you let go or slide off them. The ladders are greyed out when they would do nothing; hold the pointer or a finger on one to see what it does here.
@@ -53,11 +53,25 @@ Using Attack, Kick or a spell aimed at your target by hand (its key, a click or 
 
 Holding a ranged weapon (a bow, a crossbow, a sling, something to throw) gives you Ranged Attack. Used with a target, you shoot at it from where you stand; with no target, click or tap the ground where you want to shoot, and you turn and shoot that way (Esc, moving or using it again stops choosing). Bars at the top show the draw or aim, then the reload. Made automatic, it shoots your enemy whenever it is in range with no wall in the way. What you shoot flies on until it hits someone, a wall or the ground, and lies there to be picked up like a bag.
 
+## The menu of choices
+
+Right-click anything in the play area, or hold a finger still on it, and a ring of round buttons opens round that point, one for each thing you can do there: on the ground Walk here and Mark (only in the wilderness), and Examine on anything with a name. More choices come with later updates.
+
+| Action | Keyboard and mouse | Touch |
+| ------ | ------------------ | ----- |
+| Open the menu and leave it open | Right-click | Hold a finger still, then lift it without moving |
+| Open it and pick at once | Hold the right button still a moment, slide to a choice and let go | Hold a finger still, slide to a choice and lift |
+| Pick a choice | Click it, or press 1 to 0 for the choices in order | Tap it |
+| Open a group (a choice with more round it, such as Mark) | Rest the pointer on it, or click it | Tap it |
+| Close it | Esc, right-click, or click anywhere else | Tap anywhere else |
+
+Each choice takes in its whole slice of the ring, so a quick flick towards it is enough. The middle names what the menu is about, then the choice you point at; resting on a choice also shows its name beside it. A grey choice can't be done now, and says why. When several things are at the point, the others are under Also here. Opening the menu on a creature makes it your target at once. Dragging with the right button still turns the camera.
+
 ## Targeting
 
 | Action | Keyboard and mouse | Touch |
 | ------ | ------------------ | ----- |
-| Target a creature | Right-click it | Hold a finger on it |
+| Target a creature | Right-click it (its menu of choices opens) | Hold a finger on it |
 | Clear your target | Right-click empty ground | Hold a finger on empty ground |
 | Target the next enemy further out, or the nearest | Tab | |
 | Target the next enemy further in | Shift + Tab | |

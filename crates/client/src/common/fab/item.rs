@@ -1,0 +1,96 @@
+//! An item in the menu of choices, as the module owning it offers it.
+
+/// What an item shows.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FabIcon {
+    /// An icon from `assets/icons` by its name (`lorc/magnifying-glass`),
+    /// drawn in the colour of writing.
+    Icon(&'static str),
+    /// A picture made in code, by its `dom::Pictures` name, as it is.
+    Picture(String),
+}
+
+/// Whether an item can be picked now.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FabState {
+    Ready,
+    /// Grey with the reason, but picking it walks into reach and then does it.
+    /// (Nothing offered so far can be out of reach: creatures and things on
+    /// the level are next.)
+    #[allow(dead_code)]
+    OutOfReach(String),
+    /// Grey with the reason, and not to be picked.
+    Unable(String),
+}
+
+impl FabState {
+    /// Whether it is shown grey.
+    pub fn is_grey(&self) -> bool {
+        !matches!(self, Self::Ready)
+    }
+
+    /// Whether picking it does anything.
+    pub fn can_pick(&self) -> bool {
+        !matches!(self, Self::Unable(_))
+    }
+
+    /// Why it is grey, if it is.
+    pub fn reason(&self) -> Option<&str> {
+        match self {
+            Self::Ready => None,
+            Self::OutOfReach(why) | Self::Unable(why) => Some(why),
+        }
+    }
+}
+
+/// One item of the menu.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FabItem {
+    /// What the owner knows it by, coming back in `FabChosen` ("ground.walk").
+    pub key: String,
+    pub icon: FabIcon,
+    /// Its name, in the centre while pointed at, and its tooltip.
+    pub label: String,
+    /// Its place among the others (`fab_slot`): lower first, clockwise from
+    /// the top, so each action keeps its place whatever else is there.
+    pub slot: u16,
+    /// The group item it is in (its `key`), or none for the first ring. A
+    /// group item is one that others name here; picking it opens them.
+    pub group: Option<String>,
+    pub state: FabState,
+}
+
+impl FabItem {
+    /// A ready item in the first ring.
+    pub fn new(key: impl Into<String>, icon: FabIcon, label: impl Into<String>, slot: u16) -> Self {
+        Self {
+            key: key.into(),
+            icon,
+            label: label.into(),
+            slot,
+            group: None,
+            state: FabState::Ready,
+        }
+    }
+
+    /// The same, inside the group item `group`.
+    pub fn in_group(mut self, group: &str) -> Self {
+        self.group = Some(group.to_owned());
+        self
+    }
+
+    pub fn with_state(mut self, state: FabState) -> Self {
+        self.state = state;
+        self
+    }
+}
+
+/// Every item's place in the first ring, lowest at the top: most used first,
+/// as a hand on a phone covers the bottom. Gaps leave room for later ones.
+pub mod fab_slot {
+    pub const WALK: u16 = 100;
+    pub const MARK: u16 = 500;
+    pub const EXAMINE: u16 = 900;
+    /// The other things at the point.
+    pub const ALSO_HERE: u16 = 1000;
+}
