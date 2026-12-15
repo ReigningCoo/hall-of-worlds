@@ -637,4 +637,79 @@
             note: "long and blotched: boots, belts and bags",
         )),
     ),
+    // Fish, eels and sharks (Bestiary plan PR 20): hunted only, from the water.
+    (
+        key: "fish",
+        name: "Fish",
+        class: Fish,
+        kind: Fish,
+        stages: Some((
+            young: "fry",
+            juvenile: (female: "young fish", male: "young fish"),
+            adult: (female: "fish", male: "fish"),
+            young_until: 96,
+            juvenile_until: 480,
+        )),
+        meat: (
+            name: "fish",
+            young: "small fish",
+            cuts: (
+                poor: ["fish tail"],
+                common: ["fish fillet"],
+                uncommon: ["fish belly"],
+            ),
+        ),
+    ),
+    (
+        key: "eel",
+        name: "Eel",
+        class: Fish,
+        kind: Eel,
+        stages: Some((
+            young: "elver",
+            juvenile: (female: "young eel", male: "young eel"),
+            adult: (female: "female eel", male: "male eel"),
+            young_until: 240,
+            juvenile_until: 1200,
+        )),
+        meat: (
+            name: "eel",
+            young: "elver",
+            cuts: (
+                poor: ["eel tail"],
+                common: ["eel steak"],
+                uncommon: ["eel fillet"],
+            ),
+        ),
+    ),
+    (
+        key: "shark",
+        name: "Shark",
+        class: Fish,
+        kind: Shark,
+        stages: Some((
+            young: "pup",
+            juvenile: (female: "young shark", male: "young shark"),
+            adult: (female: "female shark", male: "male shark"),
+            young_until: 480,
+            juvenile_until: 2400,
+        )),
+        meat: (
+            name: "shark",
+            young: "young shark",
+            cuts: (
+                poor: ["shark belly flap"],
+                common: ["shark steak"],
+                uncommon: ["shark loin"],
+            ),
+        ),
+        hide: Some((
+            name: "shark skin",
+            cure: Leather,
+            cured: "shagreen",
+            lowest: Common,
+            highest: Epic,
+            note: "rough as a file: sword grips, scabbards and polishing",
+        )),
+    ),
 ]

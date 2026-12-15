@@ -4,7 +4,7 @@
 //! server shares the distance out by the target's resistance, as harm.
 //! Numbers are first guesses.
 
-use crate::clearance::check_segment;
+use crate::clearance::{Footing, check_segment_by};
 use crate::combat::skill_percent;
 use crate::creature::Size;
 use crate::dungeon::Level;
@@ -30,10 +30,23 @@ pub fn knock_units(count: u32, skills: Option<&Skills>) -> u64 {
 /// `heading`: as far along that way as its circle can go (halving the way
 /// until a move there is allowed), or where it is.
 pub fn knocked_to(level: &Level, size: Size, at: Spot, heading: Heading, units: u64) -> Spot {
+    knocked_to_by(level, size, Footing::Walks, at, heading, units)
+}
+
+/// `knocked_to` for a creature going by `footing` (a mob's mover): a fish
+/// (`Footing::Aquatic`) is knocked along the water and never out of it.
+pub fn knocked_to_by(
+    level: &Level,
+    size: Size,
+    footing: Footing,
+    at: Spot,
+    heading: Heading,
+    units: u64,
+) -> Spot {
     let mut units = units;
     while units >= 8 {
         let to = ahead(at, heading, units);
-        if check_segment(level, size, at, to).is_some() {
+        if check_segment_by(level, size, footing, at, to).is_some() {
             return to;
         }
         units /= 2;

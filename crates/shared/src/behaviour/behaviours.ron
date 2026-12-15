@@ -882,4 +882,37 @@
         active: Night,
         bands: [(key: "colony", weight: 1)],
     ),
+    // Fish, eels and sharks (Bestiary plan PR 20): they live only in the
+    // water. A shoal darts away from anyone and keeps together; an eel lies in
+    // its hole and bites whoever comes near; a shark hunts the open sea,
+    // taking fish and anyone wading.
+    (
+        kind: Fish,
+        temper: Timid,
+        drives: (aggression: 0, courage: 0, curiosity: 20, wander: 60, cohesion: 90, guarding: 0, desire: 0),
+        defends: Nobody,
+        alarm: None,
+        flee: Zigzag,
+        bands: [(key: "shoal", weight: 1)],
+    ),
+    (
+        kind: Eel,
+        temper: Territorial,
+        drives: (aggression: 60, courage: 50, curiosity: 10, wander: 10, cohesion: 0, guarding: 90, desire: 40),
+        defends: Nobody,
+        alarm: None,
+        hunts: [Fish],
+        desires: [Food],
+        bands: [(key: "lone", weight: 1)],
+    ),
+    (
+        kind: Shark,
+        temper: Hostile,
+        drives: (aggression: 80, courage: 80, curiosity: 40, wander: 60, cohesion: 0, guarding: 20, desire: 70),
+        defends: Nobody,
+        alarm: None,
+        hunts: [Fish, Eel],
+        desires: [Food],
+        bands: [(key: "lone", weight: 1)],
+    ),
 ]

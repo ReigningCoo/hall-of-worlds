@@ -25,6 +25,7 @@ mod chicken_head;
 mod drawn_heads;
 mod drawn_trunks;
 mod fish;
+mod fishes;
 mod insects;
 mod livestock;
 mod livestock_birds;

@@ -90,7 +90,7 @@ pub use harm::{
 pub use hit::{Creature, Hit, Origin, Side, hit_anyone};
 pub use hits::{part_hits, step_hits, where_hits};
 pub use key::SpellKey;
-pub use knock::{KNOCK_UNITS, MOST_KNOCK, knock_units, knocked_to};
+pub use knock::{KNOCK_UNITS, MOST_KNOCK, knock_units, knocked_to, knocked_to_by};
 pub use lasting::{
     CURSED, ILLUSION, LASTING_SECONDS, LESS_PERCENT, MORE_PERCENT, MOST_LESS_PERCENT, PARALYSED,
     PARALYSIS_SECONDS, POISON_SECONDS, POISONED, STONESKIN, WARDED, lasting, poison,

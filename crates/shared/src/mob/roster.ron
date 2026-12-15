@@ -83,6 +83,13 @@
     (kind: Owl, bits: [28, 29]),
     (kind: Vulture, bits: [6, 20]),
     (kind: Bat, bits: [3, 12]),
+    // Fish, eels and sharks (Bestiary plan PR 20): fish on three of the
+    // quietest bits, so most planets have them (7, 11, 23); eels with the
+    // fish and the crocodiles of the rivers (7, 15); sharks with the fish and
+    // the warm waters' crocodiles and pythons (11, 31).
+    (kind: Fish, bits: [7, 11, 23]),
+    (kind: Eel, bits: [7, 15]),
+    (kind: Shark, bits: [11, 31]),
     // Cliffs and high ground.
     (kind: Birdfolk, bits: [22, 23]),
     // Labyrinths under castles and ruins.

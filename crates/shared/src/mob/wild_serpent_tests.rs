@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::creature::CreatureKind::{self, *};
-use crate::dungeon::Level;
+use crate::dungeon::{Cell, Level};
 
 fn open_block() -> Level {
     let mut level = Level::new(0, 0, 64, 64);

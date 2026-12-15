@@ -115,7 +115,9 @@ fn create_mob(
         .0
         .get_mut(&place)
         .ok_or("this level isn't in use")?;
-    if !population.level.is_walkable(cell.0, cell.1) {
+    // By its footing: a fish only in water (`mob::kind_footing`).
+    let footing = shared::mob::kind_footing(order.kind);
+    if !shared::movement::mob_can_stand_by(&population.level, footing, cell.0, cell.1) {
         return Err("nothing can stand there");
     }
     if cell == player || population.mobs.iter().any(|mob| mob.position == cell) {

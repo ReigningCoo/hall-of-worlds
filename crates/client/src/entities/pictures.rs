@@ -74,6 +74,9 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::Tortoise
         | CreatureKind::Python
         | CreatureKind::Viper => "monsters/lizardgreen.png",
+        // (No fish, eel or shark among the pictures yet; its model swims on
+        // the token anyway.)
+        CreatureKind::Fish | CreatureKind::Eel | CreatureKind::Shark => "monsters/lizardgreen.png",
         CreatureKind::Orc => "monsters/orcfighter.png",
         // (No ooze, slime or floating eye among the pictures yet; its model
         // stands on the token anyway.)
@@ -120,7 +123,9 @@ pub(super) fn picture_size(kind: CreatureKind) -> TokenSize {
         | CreatureKind::Hare
         | CreatureKind::Lynx
         | CreatureKind::WildDog
-        | CreatureKind::Jackal => TokenSize::Small,
+        | CreatureKind::Jackal
+        | CreatureKind::Fish
+        | CreatureKind::Eel => TokenSize::Small,
         CreatureKind::Giant
         | CreatureKind::Minotaur
         | CreatureKind::Bear
@@ -128,7 +133,8 @@ pub(super) fn picture_size(kind: CreatureKind) -> TokenSize {
         | CreatureKind::Tiger
         | CreatureKind::Bison
         | CreatureKind::Elk
-        | CreatureKind::Crocodile => TokenSize::Large,
+        | CreatureKind::Crocodile
+        | CreatureKind::Shark => TokenSize::Large,
         _ => TokenSize::Default,
     }
 }

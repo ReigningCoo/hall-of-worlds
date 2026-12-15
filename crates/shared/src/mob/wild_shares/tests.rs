@@ -24,6 +24,9 @@ const ALL_BIOMES: [Biome; 9] = [
 const EVERYWHERE: Around = Around {
     water: true,
     people: true,
+    swim: true,
+    sea: true,
+    all_water: false,
 };
 
 /// The weight of one kind in one form here, 0 if it isn't there.

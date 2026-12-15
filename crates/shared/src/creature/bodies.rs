@@ -4,6 +4,7 @@ use super::animals::{CATTLE, COO, WOLF};
 use super::ants::GIANT_ANT;
 use super::arachnids::{GIANT_SCORPION, GIANT_SPIDER};
 use super::blobs::{OOZE, SLIME};
+use super::fishes::{EEL, FISH, SHARK};
 use super::guesses::{PERSON, medians};
 use super::livestock::{GOAT, PIG, SHEEP, WATER_BUFFALO, YAK};
 use super::livestock_birds::{DUCK, GOOSE, GUINEAFOWL, MUSCOVY_DUCK, PIGEON, QUAIL, TURKEY};
@@ -195,6 +196,9 @@ impl CreatureKind {
             Self::Owl => OWL,
             Self::Raven => RAVEN,
             Self::Vulture => VULTURE,
+            Self::Fish => FISH,
+            Self::Eel => EEL,
+            Self::Shark => SHARK,
             Self::Centaur => CreatureDef {
                 name: "Centaur",
                 weight: 500_000,

@@ -7,6 +7,7 @@ use super::looks::{Choice, colour, word};
 use super::markings::{CREAM, Face, Marks, WHITE, marked, marks};
 use crate::creature::CreatureKind;
 
+mod fish_coats;
 mod jelly_coats;
 mod orb_coats;
 mod wild_bird_looks;
@@ -28,9 +29,23 @@ pub(super) fn wild_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
                 .or_else(|| super::vermin_coats::vermin_coat(kind))
                 .or_else(|| jelly_coats::jelly_coat(kind))
                 .or_else(|| orb_coats::orb_coat(kind))
-                .or_else(|| wild_bird_looks::bat_coat(kind));
+                .or_else(|| wild_bird_looks::bat_coat(kind))
+                .or_else(|| fish_coats::fish_coat(kind));
         }
     })
+}
+
+/// Whether this kind's coat is its scales' or skin's: a reptile's, a fish's.
+pub(super) fn scaled_coat(kind: CreatureKind) -> bool {
+    super::reptile_coats::reptile_coat(kind).is_some() || fish_coats::fish_coat(kind).is_some()
+}
+
+/// A reptile's or a fish's markings (`markings_choices`).
+pub(super) fn scaled_markings(kind: CreatureKind) -> &'static [Choice] {
+    match fish_coats::fish_coat(kind) {
+        Some(_) => fish_coats::fish_markings(kind),
+        None => super::reptile_coats::reptile_markings(kind),
+    }
 }
 
 /// Its markings, for one of these kinds (`markings_choices`).

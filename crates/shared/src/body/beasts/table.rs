@@ -4,6 +4,7 @@ use super::super::measured::{COW, DOG, HORSE};
 use super::super::measured_heads::{COW_HEAD, HORSE_HEAD, WOLF_HEAD};
 use super::super::parts::{Ears, Feet, Horns, NONE, Parts, Snout, Tail, Wings};
 use super::arachnids::{GIANT_SCORPION, GIANT_SPIDER};
+use super::fishes::{EEL, FISH, SHARK};
 use super::insects::{GIANT_ANT, GIANT_BEETLE, GIANT_CENTIPEDE};
 use super::livestock::{GOAT, PIG, SHEEP, WATER_BUFFALO, YAK};
 use super::livestock_birds::{DUCK, GOOSE, GUINEAFOWL, MUSCOVY_DUCK, PIGEON, QUAIL, TURKEY};
@@ -23,7 +24,7 @@ use super::{Beast, Bird, CHICKEN_HEAD, Fourfoot, Plan, bird_sexes, livestock_sex
 /// The animals drawn, measured from the research's heights and lengths (the
 /// middle of each range); the kept animals after the first five are in
 /// `livestock.rs`, `livestock_more.rs` and `livestock_birds.rs`.
-pub static BEASTS: [Beast; 60] = [
+pub static BEASTS: [Beast; 63] = [
     Beast {
         name: "Horse",
         plan: Plan::Fourfoot(Fourfoot {
@@ -220,4 +221,7 @@ pub static BEASTS: [Beast; 60] = [
     OWL,
     VULTURE,
     BAT,
+    FISH,
+    EEL,
+    SHARK,
 ];

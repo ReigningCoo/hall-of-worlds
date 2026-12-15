@@ -170,4 +170,36 @@
         pack: (2, 3),
         band: Some("outlaws"),
     ),
+    // Fish, eels and sharks (Bestiary plan PR 20): only in the water. Shoals
+    // in any water with room to swim, eels alone in rivers and the sea's
+    // edge (not the frozen north or the desert's few channels), sharks out in
+    // the open sea, more in warm water.
+    (
+        kind: Fish,
+        biomes: [Tundra, BorealForest, Woodland, Grassland, SeasonalForest, TemperateRainforest, Savanna, TropicalRainforest, Desert],
+        place: Water,
+        rarity: Common,
+        pack: (3, 6),
+    ),
+    (
+        kind: Eel,
+        biomes: [BorealForest, Woodland, Grassland, SeasonalForest, TemperateRainforest, Savanna, TropicalRainforest],
+        place: Water,
+        rarity: Uncommon,
+        pack: (1, 1),
+    ),
+    (
+        kind: Shark,
+        biomes: [Tundra, BorealForest, Woodland, Grassland, SeasonalForest, TemperateRainforest],
+        place: Sea,
+        rarity: Uncommon,
+        pack: (1, 1),
+    ),
+    (
+        kind: Shark,
+        biomes: [Savanna, TropicalRainforest, Desert],
+        place: Sea,
+        rarity: Common,
+        pack: (1, 2),
+    ),
 ]

@@ -50,8 +50,27 @@ const BY_WATER: i64 = 2;
 /// Who is on level `index` of a site to begin with: `spawns`, with kept
 /// animals on a farm's ground floor (instead of its old free-roaming ones,
 /// which a ruined farm, with no pens, keeps) and in a town's yards; a bandit
-/// camp's own band and hedge mages instead (`camp_spawns`).
+/// camp's own band and hedge mages instead (`camp_spawns`). Fish and eels in
+/// its water as well, if it has enough (`swimmers`, Bestiary plan PR 20).
 pub fn site_spawns(
+    seed: Seed,
+    lair: Lair,
+    level: &SiteLevel,
+    stairs: &[(i64, i64)],
+    land: Habitat,
+) -> Vec<Spawn> {
+    let mut mobs = land_spawns(seed, lair, level, stairs, land);
+    mobs.extend(super::swimmers::water_spawns(
+        seed,
+        lair,
+        &level.level,
+        stairs,
+    ));
+    mobs
+}
+
+/// `site_spawns` but for those in the water.
+fn land_spawns(
     seed: Seed,
     lair: Lair,
     level: &SiteLevel,

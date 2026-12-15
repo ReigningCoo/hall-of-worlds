@@ -18,6 +18,12 @@ pub(super) struct Around {
     pub water: bool,
     /// A road in it, or a place's cutout: people about.
     pub people: bool,
+    /// Water enough for a shoal to swim in (`Place::Water`).
+    pub swim: bool,
+    /// The open sea: much of it deep water (`Place::Sea`).
+    pub sea: bool,
+    /// Nothing in it but water to start on: only swimmers live there.
+    pub all_water: bool,
 }
 
 /// What sort of animal one is, out there.
@@ -78,6 +84,8 @@ fn place_fit(place: Place, land: Habitat, around: Around) -> u64 {
             let cliffs = around.water || around.people || land.metres >= 1000;
             u64::from(cliffs) * 500
         }
+        Place::Water => u64::from(around.swim) * 500,
+        Place::Sea => u64::from(around.sea) * 500,
     }
 }
 
@@ -94,6 +102,11 @@ impl Habit<'_> {
     /// Its weight on this land.
     fn weight(&self, land: Habitat, around: Around) -> u64 {
         if !self.biomes.contains(&land.biome) || !self.warmth.suits(land.celsius) {
+            return 0;
+        }
+        // Out on the water, only what swims (`wild_den::starts_on`).
+        let swimmer = matches!(self.place, Place::Water | Place::Sea);
+        if around.all_water && !swimmer {
             return 0;
         }
         rarity_weight(self.rarity) * place_fit(self.place, land, around)

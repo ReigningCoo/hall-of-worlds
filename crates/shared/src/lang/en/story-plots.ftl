@@ -337,6 +337,18 @@ creature-vulture = { $count ->
     [one] vulture
    *[other] vultures
 }
+creature-fish = { $count ->
+    [one] fish
+   *[other] fish
+}
+creature-eel = { $count ->
+    [one] eel
+   *[other] eels
+}
+creature-shark = { $count ->
+    [one] shark
+   *[other] sharks
+}
 creature-giant-ant = { $count ->
     [one] giant ant
    *[other] giant ants

@@ -1,7 +1,7 @@
 use super::super::wild_shares::HERD;
 use super::*;
 use crate::creature::CreatureKind;
-use crate::dungeon::Level;
+use crate::dungeon::{Cell, Level};
 use crate::livestock::{Livestock, Stage, stage_of};
 use crate::sheet::Trait;
 
