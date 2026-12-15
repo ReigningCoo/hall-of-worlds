@@ -21,9 +21,24 @@ use crate::view3d::ClickedToken;
 #[derive(Message, Clone, Copy, Debug)]
 pub(super) struct CorpseClicked(pub(super) Id);
 
-/// The corpse walked to, and its cell.
+/// What to open on a body: the Character panel on what it holds, the
+/// Butcher panel on its parts (a click opens both; the menu of choices one).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Opens {
+    pub(super) loot: bool,
+    pub(super) parts: bool,
+}
+
+impl Opens {
+    pub(super) const BOTH: Self = Self {
+        loot: true,
+        parts: true,
+    };
+}
+
+/// The corpse walked to, its cell and what to open there.
 #[derive(Resource, Default)]
-pub(super) struct Heading(pub(super) Option<(Id, (i64, i64))>);
+pub(super) struct Heading(pub(super) Option<(Id, (i64, i64), Opens)>);
 
 /// Walking anywhere else, or a step of their own: they aren't going to it.
 pub(super) fn change_of_mind(
@@ -32,7 +47,7 @@ pub(super) fn change_of_mind(
     mut heading: ResMut<Heading>,
 ) {
     let stepped = steps.read().count() + walking.read().count() > 0;
-    let cell = heading.0.map(|(_, cell)| cell);
+    let cell = heading.0.map(|(_, cell, _)| cell);
     let elsewhere = (journeys.read()).any(|journey| Some((journey.x, journey.y)) != cell);
     if stepped || elsewhere {
         heading.0 = None;
@@ -40,7 +55,7 @@ pub(super) fn change_of_mind(
 }
 
 /// What opening the panels needs.
-type Opening<'w, 's> = (
+pub(super) type Opening<'w, 's> = (
     ResMut<'w, ButcherPanel>,
     MessageWriter<'w, ToServer>,
     MessageWriter<'w, FaceTowards>,
@@ -50,16 +65,17 @@ type Opening<'w, 's> = (
 );
 
 /// Opens a body in reach: the Character panel on what it holds, the Butcher
-/// panel on its parts; turning to it either way.
-fn open_body(
+/// panel on its parts, as far as `opens` asks; turning to it either way.
+pub(super) fn open_body(
     (id, look): (Id, &shared::protocol::CorpseLook),
+    opens: Opens,
     (panel, to_server, face, dom, commands, character): &mut Opening,
 ) {
     face.write(FaceTowards(look.at));
-    if look.loot {
+    if look.loot && opens.loot {
         character.write(OpenCharacter);
     }
-    if look.parts {
+    if look.parts && opens.parts {
         let name = super::corpses::dead_name(look);
         open_panel(panel, (id, name), to_server, dom, commands);
     }
@@ -83,12 +99,29 @@ pub(super) fn follow_click(
     let Some(look) = corpses.get(id).filter(|_| *mode == ClickMode::Normal) else {
         return;
     };
-    if in_reach(size.0, player.0, look.at) {
+    let ways = (&mut *heading, &mut travel, &mut opening);
+    open_or_walk(
+        (id, look),
+        Opens::BOTH,
+        in_reach(size.0, player.0, look.at),
+        ways,
+    );
+}
+
+/// Opens a body at once when in reach, else walks to its cell to open it
+/// there.
+pub(super) fn open_or_walk(
+    (id, look): (Id, &shared::protocol::CorpseLook),
+    opens: Opens,
+    reached: bool,
+    (heading, travel, opening): (&mut Heading, &mut MessageWriter<TravelTo>, &mut Opening),
+) {
+    if reached {
         heading.0 = None;
-        open_body((id, look), &mut opening);
+        open_body((id, look), opens, opening);
     } else {
         let (x, y) = look.at.cell();
-        heading.0 = Some((id, (x, y)));
+        heading.0 = Some((id, (x, y), opens));
         travel.write(TravelTo { x, y });
     }
 }
@@ -104,10 +137,10 @@ pub(super) fn open_on_arrival(
     let Some(&Arrived { x, y }) = arrivals.read().last() else {
         return;
     };
-    let Some((id, cell)) = heading.0.take() else {
+    let Some((id, cell, opens)) = heading.0.take() else {
         return;
     };
     if let Some(look) = corpses.get(id).filter(|_| cell == (x, y)) {
-        open_body((id, look), &mut opening);
+        open_body((id, look), opens, &mut opening);
     }
 }

@@ -15,6 +15,7 @@ use crate::view3d::View3dSystems;
 mod close;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
+mod fab;
 mod input;
 mod news;
 mod open;
@@ -35,11 +36,12 @@ pub(super) fn add(app: &mut App) {
         .add_systems(
             Update,
             (
-                (open::ask_when_near, open::follow_click)
+                (open::ask_when_near, open::follow_click, fab::take_chosen)
                     .chain()
                     .in_set(PlayerSystems::Input)
                     .after(View3dSystems::Click),
                 open::on_approached.after(PlayerSystems::Travel),
+                fab::offer_talk.in_set(crate::common::FabSystems::Answer),
                 (
                     news::read_inn_news,
                     input::read_inn_events,

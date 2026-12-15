@@ -9,7 +9,7 @@
 
 use bevy::prelude::*;
 
-use crate::common::{OpenTradeWith, TradePartners, TradeSetting, Trading};
+use crate::common::{FabSystems, OpenTradeWith, TradePartners, TradeSetting, Trading};
 use crate::player::PlayerSystems;
 
 // Split into files (`cargo xtask lint` keeps files small).
@@ -19,6 +19,7 @@ mod button;
 mod cancel;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
+mod fab;
 mod grids;
 mod icon;
 mod markup;
@@ -44,7 +45,16 @@ impl Plugin for TradePlugin {
             .init_resource::<TradePartners>()
             .add_message::<OpenTradeWith>()
             .add_systems(Startup, (button::spawn_button, asked::spawn_asked))
+            .init_resource::<fab::WalkingToTrade>()
             .add_systems(Update, (button::bind_button, button::show_button))
+            .add_systems(
+                Update,
+                (
+                    fab::find_traders.in_set(FabSystems::Find),
+                    fab::offer_trade.in_set(FabSystems::Answer),
+                    (fab::take_chosen, fab::trade_when_near).after(PlayerSystems::Travel),
+                ),
+            )
             .add_systems(
                 Update,
                 (

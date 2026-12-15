@@ -15,9 +15,6 @@ pub enum FabIcon {
 pub enum FabState {
     Ready,
     /// Grey with the reason, but picking it walks into reach and then does it.
-    /// (Nothing offered so far can be out of reach: creatures and things on
-    /// the level are next.)
-    #[allow(dead_code)]
     OutOfReach(String),
     /// Grey with the reason, and not to be picked.
     Unable(String),
@@ -89,6 +86,17 @@ impl FabItem {
 /// as a hand on a phone covers the bottom. Gaps leave room for later ones.
 pub mod fab_slot {
     pub const WALK: u16 = 100;
+    /// Creatures: fighting first, then talking and trading.
+    pub const ATTACK: u16 = 200;
+    pub const RANGED: u16 = 210;
+    /// Corpses (and later anything opened).
+    pub const BUTCHER: u16 = 220;
+    pub const OPEN: u16 = 230;
+    pub const CAST: u16 = 300;
+    pub const TALK: u16 = 400;
+    pub const TRADE: u16 = 410;
+    pub const TELL: u16 = 420;
+    pub const GROUP: u16 = 430;
     pub const MARK: u16 = 500;
     pub const EXAMINE: u16 = 900;
     /// The other things at the point.

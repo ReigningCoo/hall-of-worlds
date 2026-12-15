@@ -20,6 +20,7 @@ The chat panel (multiplayer chat plan PRs 2 and 3 of 3; the rules and the server
 - `chat/open.rs`: `open_by_key` (`common::Action::Chat`, Enter, and `ChatCommand`, `/`, which starts the line with `/`: open the panel and give the box the keyboard), `focus_on_drop` (an item dropped on the box, `common::DroppedOnText`, gives it the keyboard), `read_presses` (tabs chosen, the close buttons, the Chat button opening or closing it).
 - `chat/panel.rs`: `show_panel` (hidden when closed, `common::ChatPrefs::closed`, or while connecting), `show_tabs` (`Dom::set_options`, a dot before unread ones), `tab_words`.
 - `chat/lines.rs`: `show_lines`: the chosen tab's lines as `widgets::styled_text`s in the canvas, only new ones added, all again when the tab, the time settings or the player's name change.
+- `chat/fab.rs` (FAB menu plan PR 2): `offer_tell` (Tell on `FabCategory::Player`), `take_chosen` (their tab opened and chosen, the panel opened, the keyboard in the box).
 - `chat/names.rs`: `LineName`, `click_name`: a click or tap on someone else's name (found from `TextLayoutInfo`'s runs and their `StyledRun`) opens their tab with the keyboard in the box.
 
 ## Public API

@@ -77,6 +77,24 @@ pub(super) struct Reaching<'w, 's> {
 }
 
 impl Reaching<'_, '_> {
+    /// The player's body and `target`'s, if seen.
+    pub(super) fn bodies(&self, target: Id) -> Option<(Body, Body)> {
+        let relief = self.ground.relief.as_ref();
+        let me = Body::on(relief, self.player.single().ok()?.0, self.size.0);
+        let (other, at, flies) = (self.others.iter()).find(|(other, ..)| other.id == target)?;
+        // A flyer high up is out of reach of blows (`shared::flight`); a
+        // swimmer of all but those in the water (`shared::swim`).
+        let them = Body::on(relief, at.0, other.size)
+            .flying(flies.map(|flies| flies.0))
+            .swimming(shared::swim::swims(other.kind));
+        Some((me, them))
+    }
+
+    /// The level the player is on.
+    pub(super) fn level(&self) -> &shared::dungeon::Level {
+        &self.dungeon.level
+    }
+
     /// The approach `thing` needs first: `target` is seen out of its reach.
     /// `spell`: the spell a `BarThing::Spell` casts (one in the book, or the
     /// design panel's), else `None`.
@@ -87,14 +105,7 @@ impl Reaching<'_, '_> {
         (sheet, carried): (&Sheet, &Inventory),
     ) -> Option<Approach> {
         let target = target?;
-        let relief = self.ground.relief.as_ref();
-        let me = Body::on(relief, self.player.single().ok()?.0, self.size.0);
-        let (other, at, flies) = (self.others.iter()).find(|(other, ..)| other.id == target)?;
-        // A flyer high up is out of reach of blows (`shared::flight`); a
-        // swimmer of all but those in the water (`shared::swim`).
-        let them = Body::on(relief, at.0, other.size)
-            .flying(flies.map(|flies| flies.0))
-            .swimming(shared::swim::swims(other.kind));
+        let (me, them) = self.bodies(target)?;
         let wielded = Wielded::of(carried);
         let reach = match spell {
             Some(spell) => spell_reach(spell, &me, &them),

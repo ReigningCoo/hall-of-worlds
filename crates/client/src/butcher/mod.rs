@@ -22,6 +22,7 @@ mod colours;
 mod corpses;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
+mod fab;
 mod fallen;
 mod lying;
 mod markup;
@@ -50,6 +51,13 @@ impl Plugin for ButcherPlugin {
                     .after(PointerSystems)
                     .before(DomInput::Front),
             )
+            .add_systems(
+                Update,
+                (
+                    fab::find_corpses.in_set(crate::common::FabSystems::Find),
+                    fab::offer_corpse.in_set(crate::common::FabSystems::Answer),
+                ),
+            )
             // After the steps there have gone, so the server has the player there.
             .add_systems(PostUpdate, open::open_on_arrival)
             .add_systems(
@@ -59,7 +67,7 @@ impl Plugin for ButcherPlugin {
             .add_systems(
                 Update,
                 (
-                    (open::change_of_mind, open::follow_click)
+                    (open::change_of_mind, open::follow_click, fab::take_chosen)
                         .chain()
                         .in_set(PlayerSystems::Input)
                         .after(View3dSystems::Click),

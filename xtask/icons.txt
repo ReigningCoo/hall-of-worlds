@@ -263,3 +263,5 @@ delapouite/meeple-group
 delapouite/snake-spiral
 # The menu of choices' Also here (fab_menu/also_here.rs)
 delapouite/stack
+# The menu of choices: Remove from a group (group/fab.rs)
+delapouite/exit-door
