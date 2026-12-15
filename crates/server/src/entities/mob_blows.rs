@@ -43,7 +43,8 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
     let fighter = Fighter::mob(kind, &attributes, *wielded, &[], guard);
     let placed = Placed {
         attacker: body,
-        target: Body::on(population.relief(), defender.spot, defender.size()),
+        target: Body::on(population.relief(), defender.spot, defender.size())
+            .flying(defender.flight()),
         heading: defender.heading,
     };
     let mut rng = luck(tick, mob, target);

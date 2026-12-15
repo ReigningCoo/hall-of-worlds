@@ -1,6 +1,7 @@
 //! A mob's step from one cell to the next for its size: mobs think in cells,
 //! but their bodies are circles (free positions, PR 5). A slime also seeps
-//! under closed doors (`clearance::Footing::Seeps`, Bestiary plan PR 15).
+//! under closed doors (`clearance::Footing::Seeps`, Bestiary plan PR 15); a
+//! flyer goes over water, holes and fences (`Footing::Flies`, PR 17).
 
 use super::{Step, mob_can_stand};
 use crate::clearance::{Footing, check_segment_by, under_door};
@@ -47,10 +48,16 @@ pub fn mob_step_sized_by(
 }
 
 /// `mob_can_stand` for a mob standing on `footing`: one seeping may stand
-/// under a closed door too (`clearance::under_door`). Swimming and floating
-/// mobs keep to the plain rule for now.
+/// under a closed door too (`clearance::under_door`); one flying over water,
+/// lava, holes and fences (`Cell::is_jumpable`; never a World Gate, a wall or
+/// a closed door). Swimming and floating mobs keep to the plain rule for now.
 pub fn mob_can_stand_by(level: &Level, footing: Footing, x: i64, y: i64) -> bool {
-    mob_can_stand(level, x, y) || (footing == Footing::Seeps && under_door(level, x, y))
+    mob_can_stand(level, x, y)
+        || match footing {
+            Footing::Seeps => under_door(level, x, y),
+            Footing::Flies => level.cell(x, y).is_jumpable(),
+            Footing::Walks | Footing::Swims | Footing::Floats => false,
+        }
 }
 
 /// `mob_step_on_level` for a mob standing on `footing`: onto a cell it can

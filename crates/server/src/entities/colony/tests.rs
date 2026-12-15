@@ -127,6 +127,7 @@ fn walker(at: (i64, i64)) -> Spot {
         at: shared::spot::Spot::middle_of(at),
         scent: 100,
         member: None,
+        flight: None,
     }
 }
 

@@ -218,8 +218,8 @@ pub struct Client {
     pub(crate) seen_marks: BTreeMap<Id, Option<shared::role::RoleBadge>>,
     /// The stage of life and own size each was told at, to tell on a change.
     pub(crate) seen_stages: BTreeMap<Id, (Stage, Option<Size>)>,
-    /// Each one's light, never trading and sneaking when told (`EntityLook::light`, `never_trades`, `sneaking`).
-    pub(crate) seen_lights: BTreeMap<Id, (u32, bool, bool)>,
+    /// Each one's light, never trading, sneaking and flight when told (`EntityLook::light`, `never_trades`, `sneaking`, `flight`).
+    pub(crate) seen_lights: BTreeMap<Id, (u32, bool, bool, Option<shared::flight::Flight>)>,
     /// What the character is like.
     pub(crate) sheet: Sheet,
     /// Its action bar and the World Gates it has gone through (`CharacterSave::action_bar`, `gates`).

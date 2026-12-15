@@ -53,6 +53,7 @@ pub mod ferment;
 pub mod fermentation;
 pub mod fibre;
 pub mod fireplace;
+pub mod flight;
 pub mod floor_sight;
 pub mod flour;
 pub mod food;

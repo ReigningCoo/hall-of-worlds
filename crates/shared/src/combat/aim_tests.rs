@@ -124,11 +124,13 @@ fn blows_land_on_places_and_armour_takes_its_share() {
             at: Spot::middle_of((0, 0)),
             height: 0,
             size: crate::creature::Size::Medium,
+            high: false,
         },
         target: Body {
             at: Spot::middle_of((1, 0)),
             height: 0,
             size: crate::creature::Size::Medium,
+            high: false,
         },
         heading: Heading::WEST,
     };

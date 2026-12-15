@@ -10,6 +10,7 @@ mod apply;
 #[cfg(feature = "debug-api")]
 mod debug_api;
 mod fall;
+mod flight;
 mod gait;
 #[cfg(feature = "debug-api")]
 mod gesture_api;

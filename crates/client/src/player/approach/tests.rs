@@ -22,6 +22,7 @@ fn body(x: i64, y: i64) -> Body {
         at: Spot::new(x, y),
         height: 0,
         size: Size::Medium,
+        high: false,
     }
 }
 

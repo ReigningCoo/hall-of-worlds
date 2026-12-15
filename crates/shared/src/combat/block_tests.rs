@@ -176,6 +176,7 @@ fn a_blow_from_behind_meets_no_shield() {
         at: crate::spot::Spot::new(x, 0),
         height: 0,
         size: Size::Medium,
+        high: false,
     };
     // The defender faces east (heading 0); the attacker stands east, then west.
     let placed = |x| Placed {

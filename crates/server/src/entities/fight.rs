@@ -116,8 +116,9 @@ pub(super) fn mob_turn(
 ) -> Option<u32> {
     let bodies = |mob: &Mob, target: Id| {
         let spot = spots.iter().find(|spot| spot.id == target)?;
-        let them = Body::on(relief, spot.at, spot.kind.def().size);
-        Some((Body::on(relief, mob.spot, mob.size()), them))
+        let them = Body::on(relief, spot.at, spot.kind.def().size).flying(spot.flight);
+        let me = Body::on(relief, mob.spot, mob.size()).flying(mob.flight());
+        Some((me, them))
     };
     let reaches = |mob: &Mob, target: Id, swing: &Swing| {
         bodies(mob, target)
@@ -259,7 +260,7 @@ pub(crate) fn hit_mob(
     let one = population.mobs.iter().find(|one| one.id == mob)?;
     let placed = by.body.map(|attacker| Placed {
         attacker,
-        target: Body::on(population.relief(), one.spot, one.size()),
+        target: Body::on(population.relief(), one.spot, one.size()).flying(one.flight()),
         heading: one.heading,
     });
     let mut rng = luck(tick, by.id, mob);

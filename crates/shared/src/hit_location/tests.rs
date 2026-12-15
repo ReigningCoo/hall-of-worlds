@@ -30,11 +30,13 @@ fn approach(
         at: Spot { x: apart, y: 0 },
         height: 0,
         size: size(attacker),
+        high: false,
     };
     let to = Body {
         at: Spot { x: 0, y: 0 },
         height: rise,
         size: size(target),
+        high: false,
     };
     let striker = Striker::of_kind(attacker).expect("laid out");
     let approach = Approach::new(striker, &from, &weapon, &to, Heading::EAST);

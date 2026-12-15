@@ -64,9 +64,8 @@ pub enum ServerMessage {
         server_clock: f64,
         x: i64,
         y: i64,
-        /// The debug tools this client may use: by its role, everything but the
-        /// Admin-only ones on a server with `HOW_DEBUG_TOOLS`, or all of them for
-        /// a single player's own.
+        /// The debug tools this client may use: by its role, everything but the Admin-only
+        /// ones on a server with `HOW_DEBUG_TOOLS`, or all of them for a single player's own.
         debug_tools: std::collections::BTreeSet<DebugTool>,
         /// Whether this server pauses when asked: only single player's.
         can_pause: bool,
@@ -110,9 +109,8 @@ pub enum ServerMessage {
     /// The server is closing to other players on purpose (its host turned Online
     /// off), so this connection is ending and isn't worth trying again: the server's name.
     GoingOffline(String),
-    /// Whether this networked server is locked down: told to accounts with
-    /// Server Options after `Welcome` and whenever it changes, so their
-    /// Online shows it (open while not). Never sent by an embedded server.
+    /// Whether this networked server is locked down: told to accounts with Server Options after
+    /// `Welcome` and whenever it changes, so their Online shows it (open while not). Never sent by an embedded server.
     Lockdown(bool),
     /// Every herb here, mods' too (`shared::herb`): straight after `Welcome`.
     Herbs(crate::herb::Herbs),
@@ -249,6 +247,8 @@ pub enum ServerMessage {
     DiscordLink(super::DiscordLink),
     /// Whether someone is sneaking now (`Ability::Sneak`, a toggle): the player (`None`; `false` on joining) or another player seen (`EntityLook::sneaking`), after a change.
     Sneaking(Option<Id>, bool),
+    /// How high a mob seen flies now (`crate::flight`, `EntityLook::flight`), after a change.
+    Flight(Id, Option<crate::flight::Flight>),
     /// Whether a mob on the level is Alert to or Aware of the player (`shared::alertness`), on a change.
     MobAlert(bool),
     /// A door asked to open (`DoorAsk::Open`) stays shut, `locked` if locked without its key.

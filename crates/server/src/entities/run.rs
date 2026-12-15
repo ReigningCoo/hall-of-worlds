@@ -69,6 +69,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
                 at: someone.spot,
                 scent: someone.scent,
                 member: None,
+                flight: None,
             })
             .collect();
         let Population {
@@ -269,6 +270,8 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     crate::connections::loose_mob_shots(world, shots);
     start_casts(world, casts);
     crate::connections::take_mob_blows(clients, world, blows, tick);
+    // Flyers rise, swoop and land (Bestiary plan PR 17).
+    super::flight::fly_all(world, tick);
     // Floating eyes' gazes hold whoever they look at (Bestiary plan PR 16).
     super::gaze::gaze_all(clients, world, tick);
     super::tell_alerts(clients, world);

@@ -1,0 +1,68 @@
+//! Flyers' heights (Bestiary plan PR 17, `shared::flight`): each flying mob,
+//! every tick, goes high while it travels, low while it has someone in its
+//! sights, and lands to rest once still a while where a walker could stand.
+//! Players see the change (`EntityLook::flight`, `ServerMessage::Flight`);
+//! blows reach it only while low or landed (`combat::Body::flying`).
+
+use shared::flight::{Aloft, Flight, flies};
+use shared::movement::mob_can_stand;
+use shared::spot::Spot;
+
+use super::Mob;
+use crate::ServerWorld;
+
+/// A flyer's height and how long it has been still. Not saved: a flyer
+/// loaded again starts landed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Wings {
+    pub(crate) now: Flight,
+    /// Where it was last tick.
+    last: Spot,
+    /// The tick it last moved.
+    still_since: u64,
+}
+
+impl Wings {
+    /// A new mob's wings, if it flies: a flying kind not kept in a pen (a
+    /// dovecote's pigeons stay in, walking). Landed to begin with.
+    pub(super) fn of(kind: shared::creature::CreatureKind, penned: bool, at: Spot) -> Option<Self> {
+        (flies(kind) && !penned).then_some(Self {
+            now: Flight::Landed,
+            last: at,
+            still_since: 0,
+        })
+    }
+}
+
+impl Mob {
+    /// How high it flies, if it does.
+    pub(crate) fn flight(&self) -> Option<Flight> {
+        self.wings.map(|wings| wings.now)
+    }
+}
+
+/// Every flyer's height this tick.
+pub(super) fn fly_all(world: &mut ServerWorld, tick: u64) {
+    for population in world.populations.0.values_mut() {
+        let level = &population.level;
+        for mob in &mut population.mobs {
+            let (spot, position, fighting) = (mob.spot, mob.position, mob.target.is_some());
+            let Some(wings) = mob.wings.as_mut() else {
+                continue;
+            };
+            let moved = spot != wings.last;
+            if moved {
+                (wings.last, wings.still_since) = (spot, tick);
+            }
+            wings.now = wings.now.next(Aloft {
+                moved,
+                fighting,
+                still_for: tick.saturating_sub(wings.still_since),
+                can_land: mob_can_stand(level, position.0, position.1),
+            });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

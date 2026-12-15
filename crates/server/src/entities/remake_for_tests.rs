@@ -41,6 +41,7 @@ impl Population {
         mob.wielded = shared::combat::Wielded::of(&empty);
         mob.archery = None;
         mob.speed = Sheet::new(kind).speed(&empty);
+        mob.wings = super::flight::Wings::of(kind, mob.penned, mob.spot);
         &mut self.mobs[index]
     }
 }

@@ -29,6 +29,7 @@ fn seen(number: u128, feeling: Feeling) -> ServerMessage {
         sneaking: false,
         title: None,
         size: None,
+        flight: None,
     })
 }
 

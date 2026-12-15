@@ -4,6 +4,7 @@
 
 use crate::creature::Size;
 use crate::dungeon::{Level, spots_are_clear};
+use crate::flight::{Flight, melee_reaches};
 use crate::relief::Relief;
 use crate::spot::{Spot, root};
 
@@ -27,6 +28,9 @@ pub struct Body {
     /// flat ground.
     pub height: i32,
     pub size: Size,
+    /// Flying high, out of reach of blows (`flight::melee_reaches`): never
+    /// struck in melee nor striking. Shots and spells reach it as anyone.
+    pub high: bool,
 }
 
 impl Body {
@@ -34,7 +38,20 @@ impl Body {
     /// where it is flat).
     pub fn on(relief: Option<&Relief>, at: Spot, size: Size) -> Self {
         let height = relief.map_or(0, |relief| relief.at(at.x, at.y));
-        Self { at, height, size }
+        Self {
+            at,
+            height,
+            size,
+            high: false,
+        }
+    }
+
+    /// The same flying at this height (`None`: not a flyer).
+    pub fn flying(self, flight: Option<Flight>) -> Self {
+        Self {
+            high: !melee_reaches(flight),
+            ..self
+        }
     }
 }
 
@@ -65,12 +82,14 @@ pub fn within(level: &Level, from: &Body, to: &Body, range: u64) -> bool {
 }
 
 /// Whether `attacker`, with a weapon reaching `weapon` units (`Weapon::reach`),
-/// can strike `target`.
+/// can strike `target`: never while either flies high (`Body::high`).
 pub fn in_reach(level: &Level, attacker: &Body, weapon: u64, target: &Body) -> bool {
-    within(
-        level,
-        attacker,
-        target,
-        reach_between(attacker.size, weapon, target.size),
-    )
+    !attacker.high
+        && !target.high
+        && within(
+            level,
+            attacker,
+            target,
+            reach_between(attacker.size, weapon, target.size),
+        )
 }

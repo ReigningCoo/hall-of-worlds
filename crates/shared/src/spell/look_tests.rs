@@ -13,6 +13,7 @@ fn caster() -> Vec<Creature> {
             at: Spot::new(0, 0),
             height: 0,
             size: Size::Medium,
+            high: false,
         },
         side: Side::Caster,
     }]

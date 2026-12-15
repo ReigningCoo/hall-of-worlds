@@ -14,7 +14,7 @@ use shared::spell::{Spell, where_reach};
 
 use super::manual::Manual;
 use super::spells::spell_of;
-use crate::common::{CurrentDungeon, DrawnGround, Other, PlayerSize, SpotPosition};
+use crate::common::{CurrentDungeon, DrawnGround, Flies, Other, PlayerSize, SpotPosition};
 use crate::player::{Approach, Approached, Player};
 
 /// How much nearer than the reach the player walks, in units: the server
@@ -64,7 +64,16 @@ pub(super) struct Reaching<'w, 's> {
     ground: Res<'w, DrawnGround>,
     size: Res<'w, PlayerSize>,
     player: Query<'w, 's, &'static SpotPosition, With<Player>>,
-    others: Query<'w, 's, (&'static Other, &'static SpotPosition), Without<Player>>,
+    others: Query<
+        'w,
+        's,
+        (
+            &'static Other,
+            &'static SpotPosition,
+            Option<&'static Flies>,
+        ),
+        Without<Player>,
+    >,
 }
 
 impl Reaching<'_, '_> {
@@ -80,8 +89,9 @@ impl Reaching<'_, '_> {
         let target = target?;
         let relief = self.ground.relief.as_ref();
         let me = Body::on(relief, self.player.single().ok()?.0, self.size.0);
-        let (other, at) = (self.others.iter()).find(|(other, _)| other.id == target)?;
-        let them = Body::on(relief, at.0, other.size);
+        let (other, at, flies) = (self.others.iter()).find(|(other, ..)| other.id == target)?;
+        // A flyer high up is out of reach of blows (`shared::flight`).
+        let them = Body::on(relief, at.0, other.size).flying(flies.map(|flies| flies.0));
         let wielded = Wielded::of(carried);
         let reach = match spell {
             Some(spell) => spell_reach(spell, &me, &them),

@@ -1,9 +1,7 @@
-//! Who else is on a map: the mobs on site levels in use, shared by everyone on
-//! them, what those mobs are doing, and telling each player who they can see.
-//!
-//! A level is kept while someone is there, for a while after, so that someone
-//! reconnecting finds the same mobs, and while any mob on it isn't settled, so that
-//! nobody can leave a chasing mob frozen at the stairs for when they come back.
+//! Who else is on a map: the mobs on site levels in use, shared by everyone on them,
+//! what they do, and telling each player who they see. A level is kept while someone
+//! is there, a while after (someone reconnecting finds the same mobs), and while any
+//! mob on it isn't settled (a chasing mob is never left frozen at the stairs).
 
 use crate::combat::Fight;
 use crate::storage::SiteId;
@@ -17,7 +15,6 @@ use shared::{mob::Memory, movement::STRAIGHT_COST, vitals::Vitals, wear::WornLoo
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 
-// Split into files (`cargo xtask lint` keeps files small).
 mod acted;
 mod alert;
 mod archer;
@@ -50,6 +47,7 @@ mod facing_tests;
 mod feeling;
 mod feeling_shown;
 mod fight;
+mod flight;
 mod foes;
 mod gaze;
 mod gear;
@@ -263,6 +261,8 @@ pub(crate) struct Mob {
     hive: Option<brain::HiveMember>,
     /// Its own size, a split ooze's or slime's half (`split.rs`). Not saved.
     own_size: Option<shared::creature::Size>,
+    /// A flyer's height (`flight.rs`). Not saved.
+    wings: Option<flight::Wings>,
 }
 
 /// Stairs a mob has come by: where they are here, and where they lead back to.

@@ -275,6 +275,7 @@ fn a_trained_brain_tips_the_hand_written_scores() {
         at: shared::spot::Spot::middle_of((-3, 0)),
         scent: 100,
         member: None,
+        flight: None,
     };
     let level = open_floor();
     let rules = (Behaviours::built_in_ref(), Grimoire::built_in_ref());

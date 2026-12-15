@@ -60,7 +60,7 @@ impl Client {
         let population = world.populations.0.get(&visit.population())?;
         let one = population.mobs.iter().find(|one| one.id == mob)?;
         let (x, y) = one.position;
-        let body = Body::on(population.relief(), one.spot, one.size());
+        let body = Body::on(population.relief(), one.spot, one.size()).flying(one.flight());
         visit.can_see(x, y).then_some(body)
     }
 

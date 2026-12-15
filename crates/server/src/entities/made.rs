@@ -89,6 +89,11 @@ impl Mob {
             archery: geared.archery,
             hive: spawn.hive,
             own_size: spawn.size,
+            wings: super::flight::Wings::of(
+                spawn.kind,
+                spawn.penned,
+                Spot::middle_of(spawn.position),
+            ),
         }
     }
 
@@ -124,9 +129,15 @@ impl Mob {
     }
 
     /// How it gets about on a level: its size, and what it stands on (a
-    /// slime under closed doors too: `mob::kind_footing`).
+    /// slime under closed doors too, a flyer over water and fences:
+    /// `mob::kind_footing`; a penned flyer walks, kept in its pen).
     pub(crate) fn mover(&self) -> (Size, shared::clearance::Footing) {
-        (self.size(), shared::mob::kind_footing(self.kind))
+        use shared::clearance::Footing;
+        let footing = match shared::mob::kind_footing(self.kind) {
+            Footing::Flies if self.penned => Footing::Walks,
+            footing => footing,
+        };
+        (self.size(), footing)
     }
 
     /// A size of its own, if it has one (a split half), for others to be

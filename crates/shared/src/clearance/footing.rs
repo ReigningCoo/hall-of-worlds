@@ -25,12 +25,17 @@ pub enum Footing {
     /// Closed doors too, locked ones included, passed under (a slime:
     /// `mob::kind_footing`). Never walls, secret doors or windows.
     Seeps,
+    /// Over water, lava, holes and fences too, flown (`shared::flight`: a
+    /// bird's or a floating eye's). Never through walls, windows or closed
+    /// doors.
+    Flies,
 }
 
 /// `has_footing` for someone who may swim deep water (`Gait::swims_deep`):
 /// water too for them (never lava), as `movement::step_on_level_by` allows;
 /// someone floating (Levitate), holes and water; someone seeping, closed
-/// doors (`under_door`).
+/// doors (`under_door`); someone flying, anything jumpable (liquid, holes,
+/// fences).
 pub fn has_footing_by(level: &Level, footing: Footing, x: i64, y: i64) -> bool {
     has_footing(level, x, y)
         || match footing {
@@ -38,6 +43,7 @@ pub fn has_footing_by(level: &Level, footing: Footing, x: i64, y: i64) -> bool {
             Footing::Seeps => under_door(level, x, y),
             Footing::Swims => level.cell(x, y).is_deep_water(),
             Footing::Floats => level.cell(x, y).is_deep_water() || level.cell(x, y) == Cell::Hole,
+            Footing::Flies => level.cell(x, y).is_jumpable(),
         }
 }
 

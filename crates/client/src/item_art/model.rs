@@ -66,6 +66,7 @@ impl CreatureModels {
             let moves = match piece.bends {
                 pieces::Bends::ByPlace => Moves::ByPlace,
                 pieces::Bends::Body => Moves::Body,
+                pieces::Bends::Feathers => Moves::Feathers,
                 pieces::Bends::With(part) => rig.joint_of(part).map_or(Moves::ByPlace, Moves::With),
             };
             parts.push((
