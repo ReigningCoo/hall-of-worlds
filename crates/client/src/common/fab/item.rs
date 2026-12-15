@@ -86,18 +86,39 @@ impl FabItem {
 /// as a hand on a phone covers the bottom. Gaps leave room for later ones.
 pub mod fab_slot {
     pub const WALK: u16 = 100;
+    /// Things on the level: what each is mainly for.
+    pub const GO: u16 = 110;
+    pub const PICK: u16 = 120;
+    pub const USE: u16 = 130;
+    pub const FELL: u16 = 140;
+    pub const FEED: u16 = 150;
+    pub const COOK: u16 = 160;
+    pub const COLLECT_WATER: u16 = 180;
+    pub const WORK: u16 = 190;
     /// Creatures: fighting first, then talking and trading.
     pub const ATTACK: u16 = 200;
     pub const RANGED: u16 = 210;
-    /// Corpses (and later anything opened).
+    /// Corpses, bags and chests.
     pub const BUTCHER: u16 = 220;
     pub const OPEN: u16 = 230;
+    /// Doors: Open or Close.
+    pub const DOOR: u16 = 240;
+    /// Traps: looking for them and taking them apart.
+    pub const SEARCH: u16 = 245;
+    pub const DISARM: u16 = 247;
+    pub const LINK: u16 = 248;
+    /// Ground: at a spot.
+    pub const SHOOT_HERE: u16 = 250;
     pub const CAST: u16 = 300;
     pub const TALK: u16 = 400;
     pub const TRADE: u16 = 410;
     pub const TELL: u16 = 420;
     pub const GROUP: u16 = 430;
     pub const MARK: u16 = 500;
+    pub const SET_TRAP: u16 = 510;
+    pub const CAMPFIRE: u16 = 520;
+    /// One's own furniture in one's own Way Inn room.
+    pub const TAKE_BACK: u16 = 530;
     pub const EXAMINE: u16 = 900;
     /// The other things at the point.
     pub const ALSO_HERE: u16 = 1000;

@@ -6,6 +6,9 @@
 
 mod item;
 mod menu;
+mod part;
+
+pub use part::FabPart;
 
 use bevy::prelude::*;
 use shared::id::Id;
@@ -39,7 +42,55 @@ pub enum FabCategory {
     Trades,
     /// A body: Butcher, Open (`butcher`, which sets it).
     Corpse,
+    /// Anything a trap can be on (walkable ground, doors, chests): Search
+    /// (`abilities`), Disarm Trap on a known trap (`traps`). Set by
+    /// `dungeon_map`, and by `traps` where a trap is known.
+    Trappable,
+    /// A door in a wall: Open or Close (`player`). Set by `dungeon_map`.
+    Openable,
+    /// Something holding things (bags, chests): Open (`ground`,
+    /// `crafting_bench`). Set by `dungeon_map` and `ground`.
+    Container,
+    /// A way elsewhere (stairs, the Hall's gates, a way into the inn): Go
+    /// up, down or through (`dungeon_map`).
+    Way,
+    /// A plant, patch or fruit tree to pick from: Pick (`dungeon_map`).
+    Pickable,
+    /// A tree that can be felled: Fell Tree (`abilities`).
+    Tree,
+    /// A bench or rack with places: Use (`crafting_bench`), Take back in the
+    /// player's own Way Inn room (`place_furniture`).
+    Bench,
+    /// A campfire or fireplace: Feed (`abilities`), Cook (`cooking`).
+    Fire,
+    /// Water that can be collected: Collect Water (`abilities`).
+    Water,
+    /// A known trap's safety, or one of the player's own traps: Work, Link
+    /// (`traps`, which sets it).
+    Safety,
 }
+
+/// Every category, in order.
+const ALL: [FabCategory; 18] = [
+    FabCategory::Named,
+    FabCategory::Walkable,
+    FabCategory::Creature,
+    FabCategory::Hostile,
+    FabCategory::Player,
+    FabCategory::Talks,
+    FabCategory::Trades,
+    FabCategory::Corpse,
+    FabCategory::Trappable,
+    FabCategory::Openable,
+    FabCategory::Container,
+    FabCategory::Way,
+    FabCategory::Pickable,
+    FabCategory::Tree,
+    FabCategory::Bench,
+    FabCategory::Fire,
+    FabCategory::Water,
+    FabCategory::Safety,
+];
 
 impl FabCategory {
     const fn bit(self) -> u32 {
@@ -62,6 +113,11 @@ impl FabCategories {
 
     pub fn is_empty(self) -> bool {
         self.0 == 0
+    }
+
+    /// Every category in the set.
+    pub fn iter(self) -> impl Iterator<Item = FabCategory> {
+        ALL.into_iter().filter(move |&category| self.has(category))
     }
 }
 
@@ -91,8 +147,11 @@ pub struct FabTarget {
     pub categories: FabCategories,
     /// Where the menu opened, in window logical pixels.
     pub at: Vec2,
-    /// The cell on the level there, if any (`dungeon_map` finds it).
+    /// The cell on the level there, if any (`dungeon_map` finds it): for a
+    /// place, the cell of the thing itself (a door's, a plant's).
     pub cell: Option<(i64, i64)>,
+    /// What a place on the level is, for its owners (`dungeon_map` finds it).
+    pub part: FabPart,
 }
 
 impl FabTarget {
@@ -103,6 +162,7 @@ impl FabTarget {
             categories: FabCategories::default(),
             at,
             cell: None,
+            part: FabPart::None,
         }
     }
 

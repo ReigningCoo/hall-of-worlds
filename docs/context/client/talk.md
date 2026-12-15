@@ -25,6 +25,7 @@ Talking at town doors (owner: no one is inside yet, so the door is the person). 
 - `talk/inn/input.rs`: `read_inn_events`: Accept and Complete (each with `Talk` again, through `ask_folk`, so walking back up to Garrick if he has wandered off), Back, Decline (closes it), Trade (closes it, `OpenTrade` with the mob; selling is tutorial PR 4).
 - `talk/inn/close.rs`: `close_inn_on_escape` (before the doors'), `close_inn_when_left` (the close button, the player walking `STAYS_CELLS` (4) from where it opened unless walking back up to them, the mob gone from sight, off the map).
 - `talk/inn/debug_api.rs`: `client.inn_folk` (`debug-api.md`).
+- `crates/client/src/talk/door_fab.rs` (FAB menu plan PR 3): a building's door (`FabPart::Building`) marked `Trades` when its keeper sells (`Keepers`); Talk (as a click on the door, `DoorClicked`) and Trade (`ClientMessage::OpenTrade` beside the door, else walking to its front first, `TradeHeading`, sent on `Arrived`).
 
 ## Public API
 

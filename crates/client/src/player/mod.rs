@@ -15,6 +15,7 @@ mod darkvision;
 mod door_key;
 mod doors;
 mod drawn_ground;
+mod fab;
 mod facing;
 mod keys;
 mod level_costs;
@@ -90,6 +91,7 @@ impl Plugin for PlayerPlugin {
                 Update,
                 (PlayerSystems::Input, PlayerSystems::Travel).chain(),
             )
+            .add_plugins(fab::FabDoorPlugin)
             .add_systems(Startup, spawn_player)
             .add_systems(Update, (size_token, darkvision::follow_darkvision))
             // Turning: after moving, which turns them too.

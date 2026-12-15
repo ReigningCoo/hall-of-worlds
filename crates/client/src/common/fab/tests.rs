@@ -39,3 +39,17 @@ fn the_target_is_the_chosen_thing() {
     menu.open.as_mut().unwrap().fresh = false;
     assert!(menu.fresh_mut().is_none());
 }
+
+#[test]
+fn categories_are_listed_in_order() {
+    let mut set = FabCategories::default();
+    set.add(FabCategory::Safety);
+    set.add(FabCategory::Named);
+    set.add(FabCategory::Way);
+    let listed: Vec<_> = set.iter().collect();
+    assert_eq!(
+        listed,
+        vec![FabCategory::Named, FabCategory::Way, FabCategory::Safety]
+    );
+    assert_eq!(ALL.len(), FabCategory::Safety as usize + 1);
+}

@@ -23,6 +23,11 @@ pub(super) struct SetPanel {
     /// Own traps it could follow, after "Nothing" at 0.
     afters: Vec<Id>,
     after: usize,
+    /// Where to set it, chosen already (the menu of choices' Set Trap here):
+    /// Choose Place sets it there.
+    pub(super) here: Option<(i64, i64)>,
+    /// The own trap to follow, chosen already (the menu of choices' Link).
+    pub(super) link: Option<Id>,
 }
 
 pub(super) fn spawn_panel(mut commands: Commands) {

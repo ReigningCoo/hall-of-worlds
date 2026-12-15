@@ -3,15 +3,24 @@
 //! spells for a creature (`Creature`), friend or enemy. Picked, the creature
 //! is the target and the ability is queued as if pressed (`Manual`), so
 //! Attack and spells walk into reach first as they always do; Ranged Attack
-//! out of range walks into range here (`chosen.rs`).
+//! out of range walks into range here (`chosen.rs`). On the level (PR 3):
+//! Search, Fell Tree, Collect Water, Feed and Make Campfire (`level.rs`),
+//! Shoot here and Cast ▸ with Point spells on the ground (`here.rs`), each
+//! done beside its cell facing it (`at_cell.rs`).
 
+mod at_cell;
 mod cast;
 mod chosen;
 mod fight;
+mod here;
+mod level;
 
+pub(super) use at_cell::{GoingTo, act_on_arrival, change_of_mind};
 pub(super) use cast::offer_cast;
 pub(super) use chosen::take_chosen;
 pub(super) use fight::offer_fighting;
+pub(super) use here::{here_chosen, offer_here};
+pub(super) use level::{level_chosen, offer_level};
 
 use shared::id::Id;
 

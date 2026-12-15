@@ -50,6 +50,7 @@ impl Plugin for AbilitiesPlugin {
     fn build(&self, app: &mut App) {
         // Kept here from the server (`sneak.rs`); `common` has no room left.
         app.init_resource::<own_bar::OwnBar>()
+            .init_resource::<fab::GoingTo>()
             .init_resource::<crate::common::Searching>()
             .init_resource::<crate::common::DetectingTraps>()
             .init_resource::<peace::Peace>()
@@ -88,7 +89,13 @@ impl Plugin for AbilitiesPlugin {
             )
             .add_systems(
                 Update,
-                (fab::offer_fighting, fab::offer_cast).in_set(crate::common::FabSystems::Answer),
+                (
+                    fab::offer_fighting,
+                    fab::offer_cast,
+                    fab::offer_level,
+                    fab::offer_here,
+                )
+                    .in_set(crate::common::FabSystems::Answer),
             )
             // Once the page and the slots have drawn themselves.
             .add_systems(PostUpdate, mark::mark_abilities.after(DrawObjects))
@@ -107,7 +114,15 @@ impl Plugin for AbilitiesPlugin {
                     // automatic abilities if nothing else is waiting.
                     cancel::cancel_by_moving,
                     approach::take_approached,
-                    (use_slots::use_slots, fab::take_chosen).chain(),
+                    (
+                        use_slots::use_slots,
+                        fab::take_chosen,
+                        fab::change_of_mind,
+                        fab::level_chosen,
+                        fab::here_chosen,
+                        fab::act_on_arrival,
+                    )
+                        .chain(),
                     (cast_design::take_cast_designs, shoot::take_aimed),
                     manual::ask_wanted,
                     use_ability::use_automatic,
