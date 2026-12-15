@@ -1,6 +1,6 @@
 //! Abilities used at a cell from the menu of choices (FAB menu plan PR 3):
-//! Search, Fell Tree, Collect Water, Feed, Make Campfire, Shoot here and a
-//! spell cast at a spot. Each is done facing the cell from beside it, as by
+//! Search, Fell Tree, Collect Water, Feed, Make Campfire, Shoot here, a
+//! spell cast at a spot and Extinguish (PR 4, sent as itself). Each is done facing the cell from beside it, as by
 //! hand: within a cell of it now, else walking to the seen cell beside it
 //! nearest the player first; then the player turns to it and the ability is
 //! queued as if pressed (`Manual`), a frame later, once the turn is in.
@@ -23,6 +23,9 @@ pub(in crate::abilities) struct Job {
     pub(in crate::abilities) thing: BarThing,
     /// The spot to shoot at, for Ranged Attack.
     pub(in crate::abilities) aimed: Option<Spot>,
+    /// Put out the fire there (`ClientMessage::Extinguish`) instead of
+    /// using `thing`.
+    pub(in crate::abilities) extinguish: bool,
 }
 
 /// The job walked to, and the cell beside it walked to.
@@ -61,6 +64,11 @@ pub(in crate::abilities) fn act(
     if let Some(heading) = Heading::towards(from, to) {
         to_server.write(ToServer(ClientMessage::Face(heading)));
         face.write(FaceTowards(to));
+    }
+    if job.extinguish {
+        // After the turn, so the server finds the fire faced.
+        to_server.write(ToServer(ClientMessage::Extinguish));
+        return;
     }
     if job.aimed.is_some() {
         target.0 = None;

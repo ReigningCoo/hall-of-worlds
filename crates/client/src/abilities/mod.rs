@@ -94,6 +94,7 @@ impl Plugin for AbilitiesPlugin {
                     fab::offer_cast,
                     fab::offer_level,
                     fab::offer_here,
+                    fab::offer_extinguish,
                 )
                     .in_set(crate::common::FabSystems::Answer),
             )
@@ -119,6 +120,7 @@ impl Plugin for AbilitiesPlugin {
                         fab::take_chosen,
                         fab::change_of_mind,
                         fab::level_chosen,
+                        fab::extinguish_chosen,
                         fab::here_chosen,
                         fab::act_on_arrival,
                     )

@@ -93,6 +93,7 @@ pub mod fab_slot {
     pub const FELL: u16 = 140;
     pub const FEED: u16 = 150;
     pub const COOK: u16 = 160;
+    pub const EXTINGUISH: u16 = 170;
     pub const COLLECT_WATER: u16 = 180;
     pub const WORK: u16 = 190;
     /// Creatures: fighting first, then talking and trading.

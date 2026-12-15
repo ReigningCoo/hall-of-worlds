@@ -19,6 +19,10 @@ pub struct Campfire {
     /// Pieces burnt away before `burns[0]`.
     #[serde(default)]
     pub burnt: u32,
+    /// Each piece's wood, in `burns`' order, for what is left when it is put
+    /// out (`extinguish`); empty in fires saved before (`wood_of`).
+    #[serde(default)]
+    pub woods: Vec<Material>,
 }
 
 /// Why a piece of kindling wasn't put on a fire.
@@ -37,6 +41,7 @@ impl Campfire {
             since: now,
             burns: vec![burn_seconds(wood)],
             burnt: 0,
+            woods: vec![wood],
         }
     }
 
@@ -74,6 +79,9 @@ impl Campfire {
         }
         self.settle(now);
         self.burns.push(burn_seconds(wood));
+        if self.woods.len() + 1 == self.burns.len() {
+            self.woods.push(wood);
+        }
         Ok(())
     }
 
@@ -87,6 +95,9 @@ impl Campfire {
             }
             self.since += first;
             self.burns.remove(0);
+            if !self.woods.is_empty() {
+                self.woods.remove(0);
+            }
             self.burnt += 1;
         }
     }

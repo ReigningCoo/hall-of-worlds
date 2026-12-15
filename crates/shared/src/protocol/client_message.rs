@@ -39,8 +39,7 @@ pub enum ClientMessage {
     CreateCharacter(NewCharacter),
     /// Changes the difficulty (`Difficulty` either way): refused unless allowed, never Ironman's.
     SetDifficulty(Difficulty),
-    /// The difficulties the server allows (none counts as all): only the embedded server's own
-    /// player, not while `HOW_DIFFICULTIES` sets them; anyone on one no longer allowed moves.
+    /// The difficulties allowed (none: all), by the own player unless `HOW_DIFFICULTIES`; others move.
     SetDifficulties(Difficulties),
     /// Asks the server's clock now and then; `sent` (the client's time) comes back in `Pong`.
     Ping { sent: f64 },
@@ -61,8 +60,7 @@ pub enum ClientMessage {
     Up,
     /// Stop or restart the world's clock (`Paused`); only with just this player on (`can_pause`).
     SetPaused(bool),
-    /// Opens the server to other players with these settings (or closes it, with `None`), answered
-    /// with `Online`. Only the embedded server's own player may; others are ignored.
+    /// Opens the server to others with these settings (`None` closes it): `Online`; own player only.
     SetOnline(Option<OnlineSettings>),
     /// Locks a networked server down (only accounts with Server Options may play; the others are sent
     /// away) or opens it again, answered with `Lockdown` to everyone who may change it, if they may.
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     Group(crate::group::GroupAsk),
     /// About traps (`crate::trap::TrapAsk`): a safety worked, in turn with the player's steps.
     Trap(crate::trap::TrapAsk),
+    /// Put out the fire faced (a campfire or fireplace): as an ability, `Landed::Extinguished`.
+    Extinguish,
 }

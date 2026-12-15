@@ -64,6 +64,9 @@ pub enum Landed {
     /// A campfire was lit or fed (Make Campfire: `target` is `None`): it has
     /// this many pieces of kindling left.
     Campfire { pieces: u8 },
+    /// A fire was put out (`ClientMessage::Extinguish`: `target` is `None`),
+    /// this many pieces of kindling left unburnt.
+    Extinguished { kindling: u8 },
     /// One run of a cooking process ended (Cook: `target` is `None`): what
     /// came of it, the Ash a hearth left, and how many runs are left.
     Cooked { made: Cooked, ash: u32, left: u32 },

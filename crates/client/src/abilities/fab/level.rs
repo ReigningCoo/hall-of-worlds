@@ -60,7 +60,7 @@ fn label(key: &str, ability: Ability, searching: bool) -> &'static str {
 }
 
 /// The cell to do it at: a fireplace's cell nearest the player.
-fn cell_of(target: &FabTarget, player: (i64, i64)) -> Option<(i64, i64)> {
+pub(super) fn cell_of(target: &FabTarget, player: (i64, i64)) -> Option<(i64, i64)> {
     match target.part {
         FabPart::Piece(piece) if target.has(FabCategory::Fire) => {
             (piece.cells()).min_by_key(|&(x, y)| (x - player.0).pow(2) + (y - player.1).pow(2))
@@ -130,6 +130,7 @@ pub(in crate::abilities) fn level_chosen(
             cell,
             thing: ability.into(),
             aimed: None,
+            extinguish: false,
         };
         let place = (&*dungeon, &**player);
         start(job, place, &mut going, &mut travel, &mut doing);

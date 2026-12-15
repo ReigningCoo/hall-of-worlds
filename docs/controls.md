@@ -55,7 +55,7 @@ Holding a ranged weapon (a bow, a crossbow, a sling, something to throw) gives y
 
 ## The menu of choices
 
-Right-click anything in the play area, or hold a finger still on it, and a ring of round buttons opens round that point, one for each thing you can do there: on the ground Walk here and Mark (only in the wilderness); on a creature Attack, Ranged Attack and Cast (the spells on your action bar that can go at them); on another player Trade, Tell and Group (Invite, Promote, Remove); Talk to The Way Inn's folk, Trade with those who trade; on a body Butcher and Open; and Examine on anything with a name. More choices come with later updates.
+Right-click anything in the play area, or hold a finger still on it, and a ring of round buttons opens round that point, one for each thing you can do there: on the ground Walk here and Mark (only in the wilderness); on a creature Attack, Ranged Attack and Cast (the spells on your action bar that can go at them); on another player Trade, Tell and Group (Invite, Promote, Remove); Talk to The Way Inn's folk, Trade with those who trade; on a body Butcher and Open; on a fire Feed, Cook and Extinguish (which puts it out, leaving its unburnt kindling); and Examine on anything with a name. More choices come with later updates.
 
 | Action | Keyboard and mouse | Touch |
 | ------ | ------------------ | ----- |

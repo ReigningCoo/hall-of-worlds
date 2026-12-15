@@ -208,9 +208,9 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         Act::FellTree { at, ticks } => return fell_tree::land_fell(client, world, at, ticks),
         Act::CutKindling(log) => return super::cut_kindling::land_cut(client, world, log),
         Act::MakeCampfire(at) => return super::campfire::land_fire(client, world, at),
+        Act::Extinguish(at) => return super::campfire::extinguish::land_out(client, world, at),
         Act::Shield(shield) => return crate::ground::land_shield(client, world, shield),
-        // Landed by `crafts.rs` above.
-        _ => return true,
+        _ => return true, // Landed by `crafts.rs` above.
     };
     client.fight.attacks += 1;
     let target = pending.target;
@@ -332,6 +332,8 @@ mod drink_tests;
 mod elements_tests;
 #[cfg(test)]
 mod ensnare_tests;
+#[cfg(test)]
+mod extinguish_tests;
 #[cfg(test)]
 mod feed_yeast_tests;
 #[cfg(test)]
