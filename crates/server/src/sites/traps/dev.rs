@@ -1,5 +1,6 @@
 //! Dev tools for traps (traps plan PR 11): Show All Traps (every trap on the
-//! player's level known to them, kinds and safeties) and Set Trap Here (a
+//! player's level known to them, kinds and safeties), Show Puzzle Parts
+//! (trap puzzles plan PR 4: every part on it told, seen or not) and Set Trap Here (a
 //! trap put on a cell by them as the generators would, theirs to meet, kept
 //! with the site's own), also the debug API's `server.trap`.
 
@@ -30,6 +31,7 @@ pub(crate) struct DevTrap {
 pub(crate) fn dev_traps(client: &mut Client, world: &mut ServerWorld, ask: DevTraps) -> bool {
     match ask {
         DevTraps::ShowAll => show_all_traps(client, world),
+        DevTraps::ShowParts => show_puzzle_parts(client, world),
         DevTraps::SetHere { piece, safety } => {
             let Some(at) = client.visit.as_ref().map(|visit| visit.position()) else {
                 return true;
@@ -57,6 +59,26 @@ fn show_all_traps(client: &mut Client, world: &mut ServerWorld) {
     for place in places {
         for trap in traps_on(world, place).to_vec() {
             client.detect_trap(place, &trap);
+        }
+    }
+}
+
+/// Show Puzzle Parts: they are told every part on the levels their visit
+/// meets, seen or not, until they leave (`GroundTold::show_parts`), and
+/// learn all of each part's trap, wherever it is.
+fn show_puzzle_parts(client: &mut Client, world: &mut ServerWorld) {
+    let Some(places) = client.visit.as_ref().map(|visit| visit.trap_places()) else {
+        return;
+    };
+    client.ground_told.show_parts = true;
+    for place in places {
+        for part in super::parts::parts_on(world, place) {
+            client.detect_trap(part.place, &part.trap);
+        }
+        for trap in traps_on(world, place).to_vec() {
+            if trap.puzzle.is_some() {
+                client.detect_trap(place, &trap);
+            }
         }
     }
 }

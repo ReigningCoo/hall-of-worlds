@@ -1,8 +1,9 @@
 //! Known traps on the map (traps plan PR 7, `traps::KnownTraps`): a hidden
 //! one as a flat red overlay on its cell (a sign by kind once identified),
 //! a door's or chest's as a red frame round it, one that can be seen
-//! (caltrops, an open pit) as itself, and found safeties (levers, holes,
-//! heat catches, locks) as models. Remembered like decor: in sepia once
+//! (caltrops, an open pit) as itself, found safeties (levers, holes,
+//! heat catches, locks) and puzzle parts (levers, wheels, floor stones, On
+//! or Off) as models. Remembered like decor: in sepia once
 //! seen, in colour too while in sight; models with black outlines.
 
 use std::collections::HashMap;
@@ -22,6 +23,7 @@ use crate::traps::KnownTraps;
 mod look;
 pub(super) mod names;
 mod overlay;
+mod part_model;
 pub(super) mod picking;
 mod place;
 mod safety_model;
@@ -88,7 +90,7 @@ fn update_traps(
     }
     drawn.looks = Some(shown.looks);
     let mut keep = HashMap::new();
-    for want in place::wanted(&known.0, &dungeon.level, Ground(Some(&heights))) {
+    for want in place::wanted((&known.0, &known.1), &dungeon.level, Ground(Some(&heights))) {
         if !want
             .cells
             .iter()

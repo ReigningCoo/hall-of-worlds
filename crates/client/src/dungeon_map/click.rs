@@ -119,13 +119,13 @@ pub(super) fn pick_on_click(
         }
         return;
     }
-    // A known safety: worked by `traps`, walking up to it first.
-    let traps = (&known.0[..], &dungeon.level, &dungeon.remembered);
+    // A known safety or puzzle part: worked by `traps`, walking up first.
+    let traps = (&*known, &dungeon.level, &dungeon.remembered);
     if *mode == ClickMode::Normal
-        && let Some((x, y)) =
+        && let Some(((x, y), part)) =
             super::traps::picking::safety_clicked(ray, traps, &shown.solid_faces, ground)
     {
-        safety.write(SafetyClicked { x, y });
+        safety.write(SafetyClicked { x, y, part });
         return;
     }
     let door = super::picking::door_clicked(ray, &dungeon.buildings, &shown.solid_faces, ground);

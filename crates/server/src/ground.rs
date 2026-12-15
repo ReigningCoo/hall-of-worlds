@@ -84,6 +84,9 @@ pub(crate) struct GroundTold {
     pub(crate) blood: crate::blood::BloodTold,
     /// The traps it was last told it knows (`sites::traps::keep_known_traps`).
     pub(crate) traps: crate::sites::traps::TrapsTold,
+    /// Dev tools' Show Puzzle Parts: told every puzzle part on this map,
+    /// seen or not (`sites::traps::known_parts`).
+    pub(crate) show_parts: bool,
 }
 
 /// Moves something carried to the ground by the player: what it cost.

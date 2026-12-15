@@ -83,6 +83,7 @@ The level or map you are on.
 | Close All Doors | Yes | Closes every open door on the level you are on. Broken doors stay open, and so does any door with someone or something in its doorway. |
 | Key for This Door | Yes | Gives you the key to the lock of every door beside you, or if there is none, to the nearest lock on the level you are on. |
 | Show All Traps | Yes | You learn every trap on the level you are on: where it is, what kind it is and its safety, as if Detect Traps had found it, so each shows its red overlay. Traps you learn this way are shared with your group, as any find is. |
+| Show Puzzle Parts | Yes | Shows every puzzle part (lever, wheel or floor stone) on the level you are on, seen or not, until you leave it, and you learn all of each part's trap as if Detect Traps had found it, so its name says which trap a part works. Allowed to whoever may use Show All Traps. |
 | Set Trap Here | Yes | Opens a panel for a trap or trigger of any kind (Snare to Needle Trap, then the Tripwire and Pressure Plate) and a safety (None, Lever, Hole, Heat Catch, or a Lock whose key nobody has; a lever, hole or heat catch goes on a wall within 2 cells, and none is set without one). Set puts it under you as the level's own traps are, so it catches you as it would anyone; you know it, kind and safety. Step off and back on to set it off. On a door, it traps the door. Kept with the level, as its other traps are. |
 
 ## World

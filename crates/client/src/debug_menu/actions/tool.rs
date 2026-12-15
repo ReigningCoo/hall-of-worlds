@@ -45,7 +45,8 @@ impl DebugAction {
             Self::OpenAllDoors => DebugTool::OpenAllDoors,
             Self::CloseAllDoors => DebugTool::CloseAllDoors,
             Self::KeyForThisDoor => DebugTool::KeyForThisDoor,
-            Self::ShowAllTraps => DebugTool::ShowAllTraps,
+            // Under Show All Traps' permission.
+            Self::ShowAllTraps | Self::ShowPuzzleParts => DebugTool::ShowAllTraps,
             Self::SetTrapHere => DebugTool::SetTrapHere,
             Self::WorldTime => DebugTool::WorldTime,
             Self::LightningStrikeHere => DebugTool::LightningStrikeHere,

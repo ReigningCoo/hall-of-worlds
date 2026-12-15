@@ -116,6 +116,10 @@ pub(super) fn run_actions(
                 let ask = shared::protocol::DevTraps::ShowAll;
                 to_server.write(ToServer(ClientMessage::DevTraps(ask)));
             }
+            DebugAction::ShowPuzzleParts => {
+                let ask = shared::protocol::DevTraps::ShowParts;
+                to_server.write(ToServer(ClientMessage::DevTraps(ask)));
+            }
             DebugAction::RevealMap => {
                 to_server.write(ToServer(ClientMessage::DevRevealMap));
             }

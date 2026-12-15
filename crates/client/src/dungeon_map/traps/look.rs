@@ -1,12 +1,12 @@
 //! What a known trap or its safety is drawn as: one model is built per look.
 
 use bevy::prelude::*;
-use shared::trap::TrapPiece;
+use shared::trap::{PartKind, PartState, TrapPiece};
 
 use super::super::CELL_SIZE;
 use super::super::decor::{CHEST_HEIGHT, Model, srgb};
 use super::super::walls::DOOR_TOP;
-use super::{overlay, safety_model, sprung};
+use super::{overlay, part_model, safety_model, sprung};
 
 const C: f32 = CELL_SIZE;
 
@@ -14,8 +14,9 @@ const C: f32 = CELL_SIZE;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) enum TrapLook {
     /// A known hidden trap's flat red overlay on its cell, by kind (`None`:
-    /// found but not identified, plain red).
-    Overlay(Option<TrapPiece>),
+    /// found but not identified, plain red), with a brass pip for each part
+    /// of a puzzle safety known (0 for none).
+    Overlay(Option<TrapPiece>, u8),
     /// A red frame round a trapped door, in a wall running east-west or not.
     Door { east_west: bool },
     /// A red frame round a trapped chest of these cells.
@@ -25,6 +26,8 @@ pub(super) enum TrapLook {
     Seen(TrapPiece),
     /// A safety.
     Safety(SafetyLook),
+    /// A puzzle's part (trap puzzles plan PR 4), On or Off.
+    Part(PartKind, PartState),
 }
 
 /// The safeties with models: a sky safety has none.
@@ -47,7 +50,7 @@ impl TrapLook {
     pub(super) fn build(self) -> Model {
         let mut model = Model::default();
         match self {
-            Self::Overlay(piece) => overlay::build(&mut model, piece),
+            Self::Overlay(piece, parts) => overlay::build(&mut model, piece, parts),
             Self::Door { east_west } => {
                 let (across, deep) = (C * 0.52, C * 0.16);
                 let (x, z) = if east_west {
@@ -69,6 +72,7 @@ impl TrapLook {
             }
             Self::Seen(piece) => sprung::build(&mut model, piece),
             Self::Safety(safety) => safety_model::build(&mut model, safety),
+            Self::Part(kind, now) => part_model::build(&mut model, kind, now),
         }
         model
     }
@@ -76,7 +80,7 @@ impl TrapLook {
     /// Its outline's width: overlays and frames have none of their own.
     pub(super) fn thin(self) -> f32 {
         match self {
-            Self::Seen(_) | Self::Safety(_) => 0.6,
+            Self::Seen(_) | Self::Safety(_) | Self::Part(..) => 0.6,
             _ => 0.0,
         }
     }
