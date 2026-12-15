@@ -1,6 +1,8 @@
-//! A place pointed at on the map (`common::PointedAtMap`: a right click or a
-//! long press, where a menu of choices will open) turns the player towards
-//! the ground there (`common::FaceTowards`).
+//! A place pointed at on the map (`common::PointedAtMap`: where the menu of
+//! choices opened) turns the player towards the ground there
+//! (`common::FaceTowards`); the ground's own part in that menu is `fab`.
+
+mod fab;
 
 use bevy::prelude::*;
 
@@ -8,6 +10,8 @@ use super::CELL_SIZE;
 use super::ground_hit::Ground;
 use crate::common::{DrawnGround, FaceTowards, GameView, HallBend, PointedAtMap};
 use crate::view3d::ViewCamera;
+
+pub(super) use fab::FabGroundPlugin as Fab;
 
 pub(super) fn face_pointed_at(
     view: Res<State<GameView>>,

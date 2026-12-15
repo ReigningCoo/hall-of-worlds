@@ -20,6 +20,12 @@ impl Pictures {
     pub fn has(&self, name: &str) -> bool {
         self.0.contains_key(name)
     }
+
+    /// The picture given this name, for code drawing it itself (the menu of
+    /// choices' map marks).
+    pub fn get(&self, name: &str) -> Option<Handle<Image>> {
+        self.0.get(name).cloned()
+    }
 }
 
 /// The picture `src` asks for, and whether it takes the colour of writing.

@@ -38,3 +38,11 @@ impl Default for PlayerField {
 /// `None` on the world map, which is seen all round. `player` keeps it.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct PlayerCone(pub Option<Cone>);
+
+/// The facing types' resources and messages.
+pub(super) fn register(app: &mut App) {
+    app.init_resource::<PlayerField>()
+        .init_resource::<PlayerCone>()
+        .add_message::<FaceTowards>()
+        .add_message::<PointedAtMap>();
+}

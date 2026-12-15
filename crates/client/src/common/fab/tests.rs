@@ -1,0 +1,41 @@
+use super::*;
+
+#[test]
+fn categories_are_a_set() {
+    let mut set = FabCategories::default();
+    assert!(set.is_empty());
+    set.add(FabCategory::Walkable);
+    set.add(FabCategory::Named);
+    set.add(FabCategory::Named);
+    assert!(set.has(FabCategory::Walkable) && set.has(FabCategory::Named));
+    assert!(!set.has(FabCategory::Creature));
+}
+
+#[test]
+fn states_grey_and_pick() {
+    assert!(!FabState::Ready.is_grey());
+    let far = FabState::OutOfReach("Too far".into());
+    assert!(far.is_grey() && far.can_pick());
+    assert_eq!(far.reason(), Some("Too far"));
+    let unable = FabState::Unable("Only in the wilderness".into());
+    assert!(unable.is_grey() && !unable.can_pick());
+}
+
+#[test]
+fn the_target_is_the_chosen_thing() {
+    let at = Vec2::new(10.0, 20.0);
+    let mut menu = FabMenu::default();
+    assert!(menu.target().is_none());
+    menu.open = Some(FabOpen {
+        things: vec![
+            FabTarget::new(FabThing::Place, "Oak door", at),
+            FabTarget::new(FabThing::Ground, "Floor", at),
+        ],
+        chosen: 1,
+        fresh: true,
+    });
+    assert_eq!(menu.target().map(|t| t.thing), Some(FabThing::Ground));
+    assert!(menu.fresh_mut().is_some());
+    menu.open.as_mut().unwrap().fresh = false;
+    assert!(menu.fresh_mut().is_none());
+}

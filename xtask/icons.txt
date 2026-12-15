@@ -261,3 +261,5 @@ delapouite/furnace
 # The Group button at the bottom left (group/markup.rs)
 delapouite/meeple-group
 delapouite/snake-spiral
+# The menu of choices' Also here (fab_menu/also_here.rs)
+delapouite/stack

@@ -31,6 +31,7 @@ mod dom;
 mod dungeon_map;
 mod effect_bar;
 mod entities;
+mod fab_menu;
 mod fonts;
 mod glassblowing;
 mod ground;
@@ -239,6 +240,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(place_furniture::PlaceFurniturePlugin);
             app.add_plugins(tutorial::TutorialPlugin);
             app.add_plugins(effect_bar::EffectBarPlugin);
+            app.add_plugins(fab_menu::FabMenuPlugin);
             app.add_plugins(progress::ProgressPlugin);
             app.add_plugins(accounts_panel::AccountsPanelPlugin);
             app.add_plugins(quests::QuestsPlugin);
