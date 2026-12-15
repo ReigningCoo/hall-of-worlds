@@ -21,7 +21,7 @@ impl CreatureKind {
             | WaterBuffalo | Wolf | Yak | GiantAnt | Bear | Leopard | Lion | Lynx | Tiger
             | Antelope | Bison | Elk | Hyena | Jackal | WildDog | Crocodile | GiantLizard
             | Tortoise | GiantScorpion | GiantSpider | GiantBeetle | GiantCentipede | Python
-            | Viper => None,
+            | Viper | Ooze | Slime => None,
             Drider | Goblin | Kobold | Minotaur | Orc => Some(-400),
             Beggar | Halfling => Some(150),
             Birdfolk | Centaur | Dwarf | Elf | Giant | Human | Lizardfolk | ScorpionMan => Some(0),

@@ -293,7 +293,7 @@ pub(crate) fn hit_mob(
     super::bleed_mob(world, (place, here_index), mob, bleed, harmer);
     Some(MobHit {
         natural: hit.natural,
-        met: hit.met,
+        met: shared::durability::touching(mob_hit.kind, hit.met),
         ..mob_hit
     })
 }

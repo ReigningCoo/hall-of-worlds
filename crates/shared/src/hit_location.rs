@@ -12,6 +12,7 @@ mod body_parts;
 mod coils;
 mod head;
 mod limbs;
+mod mass;
 mod part;
 mod reach;
 mod sector;

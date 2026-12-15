@@ -16,6 +16,7 @@ mod gesture_api;
 mod idle;
 mod pose;
 mod stride;
+mod wobble;
 
 use bevy::prelude::*;
 

@@ -3,6 +3,7 @@
 use super::animals::{CATTLE, COO, WOLF};
 use super::ants::GIANT_ANT;
 use super::arachnids::{GIANT_SCORPION, GIANT_SPIDER};
+use super::blobs::{OOZE, SLIME};
 use super::guesses::{PERSON, medians};
 use super::livestock::{GOAT, PIG, SHEEP, WATER_BUFFALO, YAK};
 use super::livestock_birds::{DUCK, GOOSE, GUINEAFOWL, MUSCOVY_DUCK, PIGEON, QUAIL, TURKEY};
@@ -160,6 +161,8 @@ impl CreatureKind {
             Self::Crocodile => CROCODILE,
             Self::GiantLizard => GIANT_LIZARD,
             Self::Tortoise => TORTOISE,
+            Self::Ooze => OOZE,
+            Self::Slime => SLIME,
             Self::Python => PYTHON,
             Self::Viper => VIPER,
             Self::Antelope => ANTELOPE,

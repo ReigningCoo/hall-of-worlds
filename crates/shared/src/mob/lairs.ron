@@ -41,6 +41,9 @@
             (kind: GiantCentipede, weight: 6, from_level: 1),
             // Vipers in the cool dark below the first level (PR 13).
             (kind: Viper, weight: 5, from_level: 1),
+            // Slimes and oozes in the wet dark below the first level (PR 14).
+            (kind: Slime, weight: 6, from_level: 1),
+            (kind: Ooze, weight: 4, from_level: 1),
         ],
     ),
     (
@@ -61,6 +64,9 @@
             // Centipedes hunting the same dark, beetles grazing it.
             (kind: GiantCentipede, weight: 10, from_level: 1),
             (kind: GiantBeetle, weight: 6, from_level: 1),
+            // Oozes and slimes seeping through the deep rock (PR 14).
+            (kind: Ooze, weight: 6, from_level: 1),
+            (kind: Slime, weight: 6, from_level: 1),
         ],
     ),
     (
@@ -84,6 +90,10 @@
             // vipers, and pythons in larger ones.
             (kind: Viper, weight: 6, from_level: 1),
             (kind: Python, weight: 3, from_level: 1, min_levels: 3),
+            // Slimes in crypts' damp below the first level, and oozes in
+            // larger ones (PR 14).
+            (kind: Slime, weight: 6, from_level: 1),
+            (kind: Ooze, weight: 4, from_level: 1, min_levels: 3),
             // Bandits hole up in ruins, with a hedge mage or two and elven
             // outlaws (Bestiary plan PR 3), each its own band, as well as in
             // their camps (PR 4).
@@ -142,6 +152,9 @@
             (kind: Wolf, weight: 6),
             (kind: Giant, weight: 8),
             (kind: Lizardfolk, weight: 6),
+            // Oozes and slimes in the sealed chambers below (PR 14).
+            (kind: Ooze, weight: 6, from_level: 1),
+            (kind: Slime, weight: 6, from_level: 1),
         ],
     ),
     (

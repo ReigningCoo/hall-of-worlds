@@ -483,6 +483,31 @@
         desires: [Food],
         bands: [(key: "lone", weight: 1, allies: [Lizardfolk])],
     ),
+    // Oozes and slimes (Bestiary plan PR 14): mindless jelly that flows
+    // towards anything living and dissolves it, never fleeing; a slime lies
+    // in wait for what comes near, an ooze goes after it. Fire dries them.
+    (
+        kind: Ooze,
+        temper: Hostile,
+        drives: (aggression: 70, courage: 100, curiosity: 0, wander: 20, cohesion: 0, guarding: 40, desire: 60),
+        defends: Nobody,
+        alarm: None,
+        hunts: [Rabbit, Hare, Chicken, Duck, Goose, Quail, Pigeon],
+        fears_fire: true,
+        desires: [Food],
+        bands: [(key: "lone", weight: 1)],
+    ),
+    (
+        kind: Slime,
+        temper: Territorial,
+        drives: (aggression: 50, courage: 100, curiosity: 0, wander: 10, cohesion: 0, guarding: 80, desire: 50),
+        defends: Nobody,
+        alarm: None,
+        hunts: [Rabbit, Chicken, Quail, Pigeon],
+        fears_fire: true,
+        desires: [Food],
+        bands: [(key: "lone", weight: 1)],
+    ),
     // Hive creatures (mob combat abilities plan PR 12): a hive is a family of
     // castes round a queen, rolling one of its race's breeds. A breed's
     // `weights` and `defence` shape its colony's behaviour (plan PR 13); hives

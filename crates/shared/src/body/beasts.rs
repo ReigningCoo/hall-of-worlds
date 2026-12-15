@@ -9,6 +9,7 @@ use super::measured_heads::MeasuredHead;
 use super::parts::Parts;
 use crate::creature::CreatureKind;
 use chicken_head::CHICKEN_HEAD;
+pub use mass::Mass;
 pub use serpent::Serpent;
 pub use sexes::{Sex, Sexes};
 pub use stage::JUVENILE_GROWN;
@@ -26,6 +27,8 @@ mod livestock;
 mod livestock_birds;
 mod livestock_more;
 mod livestock_sexes;
+mod mass;
+mod masses;
 mod more_sexes;
 mod plains;
 mod plains_sexes;
@@ -95,6 +98,11 @@ pub enum Plan {
     /// A long trunk lying along the ground with no limbs, as a snake's
     /// (`serpent.rs`, Bestiary plan PR 13).
     Serpent(Serpent),
+    /// A tall column of jelly with no head or limbs, thickest at its foot, as
+    /// an ooze's (`mass.rs`, Bestiary plan PR 14).
+    Ooze(Mass),
+    /// A low, wide puddle of jelly barely off the ground, as a slime's.
+    Puddle(Mass),
 }
 
 /// An animal, by name, with its body's measurements and what it has beyond a plain
@@ -124,6 +132,8 @@ impl Beast {
             Plan::Bird(bird) => build::bird(&bird, self.parts),
             Plan::Arthropod(arthropod) => arthropod.layout(self.parts),
             Plan::Serpent(serpent) => serpent.layout(self.parts),
+            Plan::Ooze(mass) => mass.layout(&mass::COLUMN, self.parts),
+            Plan::Puddle(mass) => mass.layout(&mass::PUDDLE, self.parts),
         }
     }
 }

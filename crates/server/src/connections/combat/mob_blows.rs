@@ -79,8 +79,8 @@ pub(crate) fn take_mob_blows(
                     mob_out_of_position(world, visit.population(), mob, hit.natural, tick);
                 }
                 // Their armour, shield or parrying weapon wears by it
-                // (durability plan PR 3).
-                let by = Striking::blow(&swing.weapon, hit.struck);
+                // (durability plan PR 3), by an ooze's acid more (Bestiary PR 14).
+                let by = Striking::blow(&swing.weapon, hit.struck).of_kind(kind);
                 let parried = Wielded::item_of(&client.inventory, false);
                 if client.inventory.wear_struck(&hit.met, by, parried) {
                     client.send_inventory();

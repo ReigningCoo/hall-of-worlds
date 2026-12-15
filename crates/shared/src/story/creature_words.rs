@@ -23,6 +23,8 @@ impl Selector for CreatureKind {
             Tortoise => "tortoise",
             Python => "python",
             Viper => "viper",
+            Ooze => "ooze",
+            Slime => "slime",
             Chicken => "chicken",
             Coo => "coo",
             Donkey => "donkey",

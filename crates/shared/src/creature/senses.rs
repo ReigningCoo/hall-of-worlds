@@ -82,6 +82,8 @@ impl CreatureKind {
             GiantLizard | Tortoise => 300,
             // A snake's eyes on the sides of its head.
             Python | Viper => 280,
+            // No eyes, no front: an ooze or a slime feels all round it.
+            Ooze | Slime => 350,
             Birdfolk | Drider | Lizardfolk => 180,
             Beggar | Centaur | Dwarf | Elf | Giant | Goblin | Halfling | Human | Kobold | Orc
             | ScorpionMan => 120,
@@ -135,6 +137,9 @@ impl CreatureKind {
             // Snakes barely hear, taste the air with their tongues, and find
             // warm bodies in the dark by their heat pits.
             Python | Viper => senses(Poor, DarkSight::Dark, Poor, Keen),
+            // No eyes: oozes and slimes feel light and warmth on their skin,
+            // the same in the dark, and the floor shake as anyone comes.
+            Ooze | Slime => senses(Poor, DarkSight::Dark, Normal, Normal),
             // Grazers of the open: antelope see far; a bison barely sees but
             // smells and hears well.
             Antelope => senses(Keen, DarkSight::Low, Keen, Keen),

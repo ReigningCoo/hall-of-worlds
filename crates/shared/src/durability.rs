@@ -15,6 +15,7 @@
 //! moves (`bag_wear.rs`). PR 5 is repair (`repair.rs`): tools by what an item
 //! is made of, how much comes back by sub-skill, crafting tools cleaned.
 
+mod acid;
 mod bag_wear;
 mod clock;
 mod combat_wear;
@@ -37,6 +38,7 @@ mod wear;
 mod wears;
 mod worn_down;
 
+pub use acid::{Acid, OOZE_ACID, SLIME_ACID, touching};
 pub use bag_wear::{MOST_SLOWED, slowed_percent};
 pub use clock::{Decay, Decayed};
 pub use combat_wear::Striking;

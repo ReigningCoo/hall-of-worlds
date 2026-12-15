@@ -62,7 +62,7 @@ fn area(body: &Layout, first: u32, part: &HitPart) -> FlashArea {
             }
         }
         P::Neck => set(&mut area, first + BodyPart::NECK),
-        P::Chest | P::Belly | P::Back | P::Waist | P::Flank | P::Rump | P::Wing => {
+        P::Chest | P::Belly | P::Back | P::Waist | P::Flank | P::Rump | P::Wing | P::Mass => {
             set(&mut area, first + BodyPart::TRUNK);
             let middle = spine.at(spine.neck_base / 2)[2];
             match (upright, part.kind, part.facing) {

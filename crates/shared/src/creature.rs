@@ -9,6 +9,7 @@
 mod animals;
 mod ants;
 mod arachnids;
+mod blobs;
 mod bodies;
 mod constrict;
 mod def;
@@ -44,7 +45,7 @@ pub use size::Size;
 
 impl CreatureKind {
     /// Every kind, alphabetically.
-    pub const ALL: [Self; 65] = [
+    pub const ALL: [Self; 67] = [
         Self::Alpaca,
         Self::Antelope,
         Self::BactrianCamel,
@@ -93,6 +94,7 @@ impl CreatureKind {
         Self::Minotaur,
         Self::Mule,
         Self::MuscovyDuck,
+        Self::Ooze,
         Self::Orc,
         Self::Pig,
         Self::Pigeon,
@@ -102,6 +104,7 @@ impl CreatureKind {
         Self::Reindeer,
         Self::ScorpionMan,
         Self::Sheep,
+        Self::Slime,
         Self::Tiger,
         Self::Tortoise,
         Self::Turkey,
