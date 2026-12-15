@@ -13,7 +13,8 @@ use crate::common::{FabMenu, FabThing, GameView, Other};
 pub fn close_when_gone(
     view: Res<State<GameView>>,
     others: Query<&Other>,
-    tokens: Query<(), With<Transform>>,
+    // Any entity: world map tokens have no `Transform` of their own.
+    tokens: Query<()>,
     under: Under,
     (mut menu, mut using): (ResMut<FabMenu>, ResMut<Using>),
 ) {

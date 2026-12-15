@@ -276,3 +276,5 @@ lorc/lever
 lorc/linked-rings
 lorc/return-arrow
 delapouite/empty-wood-bucket-handle
+# The menu of choices: Remove Mark on the world map (map_marks/fab.rs)
+delapouite/trash-can

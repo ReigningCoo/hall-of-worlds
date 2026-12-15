@@ -2,6 +2,7 @@
 //! building whose door it is, the piece of furniture, the way it leads.
 
 use shared::furniture::Piece;
+use shared::id::Id;
 
 /// What `dungeon_map` found at the point, for the modules acting on it.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -19,4 +20,6 @@ pub enum FabPart {
     Gate,
     /// A hidden way into The Way Inn, by the tile in front of it.
     InnWay((i64, i64)),
+    /// One of the player's own map marks on the world map, by its id.
+    Mark(Id),
 }

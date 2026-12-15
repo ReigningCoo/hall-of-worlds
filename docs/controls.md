@@ -55,7 +55,7 @@ Holding a ranged weapon (a bow, a crossbow, a sling, something to throw) gives y
 
 ## The menu of choices
 
-Right-click anything in the play area, or hold a finger still on it, and a ring of round buttons opens round that point, one for each thing you can do there: on the ground Walk here and Mark (only in the wilderness); on a creature Attack, Ranged Attack and Cast (the spells on your action bar that can go at them); on another player Trade, Tell and Group (Invite, Promote, Remove); Talk to The Way Inn's folk, Trade with those who trade; on a body Butcher and Open; on a fire Feed, Cook and Extinguish (which puts it out, leaving its unburnt kindling); and Examine on anything with a name. More choices come with later updates.
+Right-click anything in the play area, or hold a finger still on it, and a ring of round buttons opens round that point, one for each thing you can do there: on the ground Walk here and Mark (only in the wilderness and on the world map); on a creature Attack, Ranged Attack and Cast (the spells on your action bar that can go at them); on another player Trade, Tell and Group (Invite, Promote, Remove); Talk to The Way Inn's folk, Trade with those who trade; on a body Butcher and Open; on a fire Feed, Cook and Extinguish (which puts it out, leaving its unburnt kindling); and Examine on anything with a name. On the world map: on a place or World Gate Travel, Enter (walking there first) and Mark; on the land Travel here and Mark; on one of your marks Travel here and Remove Mark. More choices come with later updates.
 
 | Action | Keyboard and mouse | Touch |
 | ------ | ------------------ | ----- |
@@ -96,7 +96,7 @@ A camera key moves the camera a little each time you press it, and keeps it movi
 | Open or close the full map | M, or click the minimap | Tap the minimap |
 | Move and zoom the full map | Drag, mouse wheel | Drag, pinch |
 | Place a mark of your own on the full map of the world map or the wilderness: choose a colour, then an icon; up to 100 a planet. A pile you start in the wilderness gets a white mark of its own, gone once the pile is emptied | Click open land on the full map | Tap open land on the full map |
-| Travel to one of your marks, or remove it | Click the mark on the full map (or, to travel, the mark itself on the world map) | Tap the mark on the full map (or on the world map) |
+| Travel to one of your marks, or remove it | Click the mark on the full map (or, to travel, the mark itself on the world map; right-click it there for Remove Mark) | Tap the mark on the full map (or on the world map; hold a finger on it there for Remove Mark) |
 | See what something is | Point at it: a creature, a door, stairs, a bag, a place on the world map, a sun or moon | Hold a finger on it |
 | Open the system menu | Esc, or click the gear in the top-right corner | Tap the gear |
 | Windowed or full screen (native only) | Alt+Enter, or Settings, Graphics | Settings, Graphics |

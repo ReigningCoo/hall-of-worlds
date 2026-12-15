@@ -86,6 +86,10 @@ impl FabItem {
 /// as a hand on a phone covers the bottom. Gaps leave room for later ones.
 pub mod fab_slot {
     pub const WALK: u16 = 100;
+    /// The world map: Travel or Travel here (never with Walk here), and
+    /// Enter a poi or World Gate.
+    pub const TRAVEL: u16 = 100;
+    pub const ENTER: u16 = 110;
     /// Things on the level: what each is mainly for.
     pub const GO: u16 = 110;
     pub const PICK: u16 = 120;
@@ -116,6 +120,7 @@ pub mod fab_slot {
     pub const TELL: u16 = 420;
     pub const GROUP: u16 = 430;
     pub const MARK: u16 = 500;
+    pub const REMOVE_MARK: u16 = 505;
     pub const SET_TRAP: u16 = 510;
     pub const CAMPFIRE: u16 = 520;
     /// One's own furniture in one's own Way Inn room.

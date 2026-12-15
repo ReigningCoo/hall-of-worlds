@@ -12,6 +12,7 @@
 //! the level.
 
 mod buttons;
+mod fab;
 mod hall;
 mod inn_way;
 mod wilderness;
@@ -22,8 +23,8 @@ use shared::site::leads_out;
 use shared::spot::Spot;
 
 use crate::common::{
-    ClickMode, CurrentDungeon, CurrentWorld, GameView, MapPosition, OtherLevels, OwnVitals, Portal,
-    SmoothPosition, SpotPosition, WorldReturn,
+    ClickMode, CurrentDungeon, CurrentWorld, FabSystems, GameView, MapPosition, OtherLevels,
+    OwnVitals, Portal, SmoothPosition, SpotPosition, WorldReturn,
 };
 use crate::connection::{FromServer, ToServer};
 use crate::player::{Arrived, Player, PlayerSystems, TravelTo};
@@ -42,6 +43,8 @@ impl Plugin for SitePlugin {
                         .after(View3dSystems::Click),
                     buttons::down_or_up.in_set(PlayerSystems::Input),
                     inn_way::walk_into_inn.after(PlayerSystems::Input),
+                    fab::offer_enter.in_set(FabSystems::Answer),
+                    fab::enter,
                 ),
             )
             // After everything else this frame, so the view being left

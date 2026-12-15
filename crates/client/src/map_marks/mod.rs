@@ -2,7 +2,7 @@
 //! `common::MapMarks` to what the server says, and opens the full map's popups
 //! for placing a mark (icons and colours) and for one of the player's marks
 //! (Travel Here, Remove) from `minimap::FullMapClick`, and the menu of
-//! choices' Mark ▸ on wilderness ground. `minimap` draws them.
+//! choices' Mark ▸ on wilderness ground and the world map, and Remove Mark. `minimap` draws them.
 
 use bevy::prelude::*;
 
@@ -41,7 +41,11 @@ impl Plugin for MapMarksPlugin {
             )
             .add_systems(
                 Update,
-                (fab::offer_mark.in_set(FabSystems::Answer), fab::place_mark),
+                (
+                    (fab::offer_mark, fab::offer_remove).in_set(FabSystems::Answer),
+                    fab::place_mark,
+                    fab::remove_mark,
+                ),
             );
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
         debug_api::add(app);

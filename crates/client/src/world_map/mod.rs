@@ -34,12 +34,14 @@ use crate::view3d::View3dSystems;
 mod bolts;
 mod chunks;
 mod click;
+mod fab;
 mod forget;
 mod gate_view;
 mod gates;
 mod mark_disc;
 mod marks;
 mod parts;
+mod point_under;
 mod showing;
 mod spawn;
 mod tokens;
@@ -95,6 +97,7 @@ impl Plugin for WorldMapPlugin {
                 MaterialPlugin::<sky::PrecipitationMaterial>::default(),
             ))
             .add_systems(Startup, spawn_view)
+            .add_plugins(fab::add)
             // Before anything draws the new world with the last one's caches.
             .add_systems(
                 Update,
