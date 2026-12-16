@@ -202,78 +202,8 @@ pub(super) fn receive(
                     }
                 }
             }
-            Ok(Some(
-                message @ (ServerMessage::EnterLevel(_)
-                | ServerMessage::Difficulty { .. }
-                | ServerMessage::WildernessWindow { .. }
-                | ServerMessage::InPoi { .. }
-                | ServerMessage::EnterHall { .. }
-                | ServerMessage::Buildings(_)
-                | ServerMessage::Fields(_)
-                | ServerMessage::Walls(_)
-                | ServerMessage::Borders(_)
-                | ServerMessage::FlatGround(_)
-                | ServerMessage::PoiFound { .. }
-                | ServerMessage::LevelCells(_)
-                | ServerMessage::RememberedLevel(_)
-                | ServerMessage::OnWorldMap { .. }
-                | ServerMessage::Teleported { .. }
-                | ServerMessage::Inventory(_)
-                | ServerMessage::NotWorn { .. }
-                | ServerMessage::TradeStock { .. }
-                | ServerMessage::Trade(_)
-                | ServerMessage::ItemsLookedUp { .. }
-                | ServerMessage::GroundItems { .. }
-                | ServerMessage::GroundSeen { .. }
-                | ServerMessage::GroundGone { .. }
-                | ServerMessage::Keepers(_)
-                | ServerMessage::Sheet(_)
-                | ServerMessage::Clock { .. }
-                | ServerMessage::DevPlace(_)
-                | ServerMessage::Attributes(_)
-                | ServerMessage::Vitals { .. }
-                | ServerMessage::VisitedGates(_)
-                | ServerMessage::ActionBar(_)
-                | ServerMessage::Sneaking(..)
-                | ServerMessage::Flight(..)
-                | ServerMessage::Searching(_)
-                | ServerMessage::DetectingTraps(_)
-                | ServerMessage::MobAlert(_)
-                | ServerMessage::DoorRefused { .. }
-                | ServerMessage::Pick(_)
-                | ServerMessage::Butcher(_)
-                | ServerMessage::VinegarSoon(_)
-                | ServerMessage::AbilityStarted { .. }
-                | ServerMessage::AbilityLanded { .. }
-                | ServerMessage::CastEnded
-                | ServerMessage::Cast(..)
-                | ServerMessage::Busy(..)
-                | ServerMessage::Killed { .. }
-                | ServerMessage::Harmed { .. }
-                | ServerMessage::TreeChopped { .. }
-                | ServerMessage::Lightning { .. }
-                | ServerMessage::DevMobInfo { .. }
-                | ServerMessage::DevAlignment(_)
-                | ServerMessage::DevSkillsOf { .. }
-                | ServerMessage::EntitySeen(_)
-                | ServerMessage::Moves(_)
-                | ServerMessage::Turned(_)
-                | ServerMessage::Quest(_)
-                | ServerMessage::Marks(_)
-                | ServerMessage::Bench(_)
-                | ServerMessage::RecipeInserted(_)
-                | ServerMessage::Tutorial(_)
-                | ServerMessage::Missile(_)
-                | ServerMessage::Shot(_)
-                | ServerMessage::Spell(_)
-                | ServerMessage::InnMess(_)
-                | ServerMessage::Blood(_)
-                | ServerMessage::Traps(..)
-                | ServerMessage::Shield(_)
-                | ServerMessage::Chat(_)
-                | ServerMessage::Group(_)
-                | ServerMessage::EntityGone { .. }),
-            )) => {
+            // Everything else is for the feature modules.
+            Ok(Some(message)) => {
                 from_server.write(FromServer(message));
             }
             Ok(None) => break,

@@ -10,9 +10,8 @@ use super::{
 use crate::ability::{Ability, BarChange};
 use crate::difficulty::{Difficulties, Difficulty};
 use crate::item::{Holder, Rotation};
-use crate::movement::Step;
-use crate::poi::{ChunkPos, PoiKind};
 use crate::{creature::CreatureKind, dungeon::Cell, id::Id};
+use crate::{movement::Step, poi::ChunkPos, poi::PoiKind};
 use crate::{site::DevArea, spot::Spot, world::ClockRate};
 
 /// From a client to the server.
@@ -114,10 +113,9 @@ pub enum ClientMessage {
     /// Puts on something carried (a shield in a hand or slung, `at`), answered
     /// with `Inventory`, whether or not it went on. Taking it off is `MoveItem`.
     WearItem { item: Id, at: crate::wear::WearAt },
-    /// Ties a carried, empty bag that can go on a belt to this bag slot (from 0):
-    /// after the last bag if that slot is empty, or in place of the bag there,
-    /// which goes in the own grid, empty (`Inventory::tie_bag`). Answered with
-    /// `Inventory`, whether or not it could be done. Untying one is `MoveItem`.
+    /// Ties a carried, empty bag that can go on a belt to this bag slot (from 0): after the last bag if that
+    /// slot is empty, or in place of the bag there, which goes in the own grid, empty (`Inventory::tie_bag`).
+    /// Answered with `Inventory`, whether or not it could be done. Untying one is `MoveItem`.
     TieBag { item: Id, slot: u8 },
     /// Puts something carried or worn on the ground, in the nearest bag in the player's reach or a
     /// new one at their feet (`ground::nearest_in_reach`), in a site, after any moves to get there.
@@ -293,6 +291,8 @@ pub enum ClientMessage {
     Chat(crate::chat::ChatAsk),
     /// An ask about the player's group (`crate::group`), answered once every message is read.
     Group(crate::group::GroupAsk),
+    /// An order to one of the player's companions (`crate::companion`), answered from its PR 2.
+    Companion(crate::companion::CompanionAsk),
     /// About traps (`crate::trap::TrapAsk`): a safety worked, in turn with the player's steps.
     Trap(crate::trap::TrapAsk),
     /// Put out the fire faced (a campfire or fireplace): as an ability, `Landed::Extinguished`.

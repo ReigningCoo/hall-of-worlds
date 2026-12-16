@@ -124,6 +124,8 @@ pub(crate) fn answer(
         ClientMessage::Up => client.queue(Action::Up),
         ClientMessage::Chat(ask) => super::chat::ask_chat(client, ask, world, accounts),
         ClientMessage::Group(ask) => client.ask_group(ask),
+        // Companions are answered from companions plan PR 2.
+        ClientMessage::Companion(_) => true,
         ClientMessage::Role(ask) => {
             let discord = logins.is_some_and(Logins::requires_member);
             super::role_ask::answer_role(client, ask, accounts, discord)

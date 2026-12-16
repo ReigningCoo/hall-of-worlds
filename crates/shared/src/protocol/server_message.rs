@@ -116,20 +116,18 @@ pub enum ServerMessage {
     Herbs(crate::herb::Herbs),
     /// A world map chunk, as this player knows it.
     WorldChunk(WorldChunk),
-    /// A road between two towns, sent once it is worked out to anyone near
-    /// enough to see any of it (towns are seen by all, so it gives nothing
-    /// away). Sent once per connection; the client keeps it.
+    /// A road between two towns, sent once it is worked out to anyone near enough to see any of it (towns are
+    /// seen by all, so it gives nothing away). Sent once per connection; the client keeps it.
     Road(crate::road::Road),
     /// The player is now on this site level (or the wilderness); its cells follow.
     EnterLevel(LevelInfo),
     /// The wilderness's level is now this rectangle round the player: what
     /// the client has of it stays, and cells come as usual. Not a new map.
     WildernessWindow { bounds: (i64, i64, i64, i64) },
-    /// In the wilderness, the kind of poi whose cutout the player now stands
-    /// in (its site's first level set in, a cave mouth's hill, or the clearing
-    /// round a way down), or none: sent after `EnterLevel` into the wilderness
-    /// and whenever it changes. `name`: what it is called, if it has a name
-    /// of its own (a town's, castle's or fort's).
+    /// In the wilderness, the kind of poi whose cutout the player now stands in (its site's first
+    /// level set in, a cave mouth's hill, or the clearing round a way down), or none: sent after
+    /// `EnterLevel` into the wilderness and whenever it changes. `name`: what it is called, if it
+    /// has a name of its own (a town's, castle's or fort's).
     InPoi {
         kind: Option<crate::poi::PoiKind>,
         name: Option<String>,
@@ -291,6 +289,8 @@ pub enum ServerMessage {
     Chat(crate::chat::ChatLine),
     /// News of the player's group or an invite to one (`crate::group`).
     Group(crate::group::GroupNews),
+    /// News of the player's own companions (`crate::companion`).
+    Companion(crate::companion::CompanionNews),
     /// The blood spots near the player on their level (`crate::blood`), when they change.
     Blood(Vec<crate::blood::BloodSpot>),
     /// Every trap and puzzle part the player knows on their level (`crate::trap::known`), when either changes.
