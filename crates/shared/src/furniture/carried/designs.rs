@@ -149,7 +149,7 @@ fn one_size(furniture: Furniture) -> (u8, u8) {
         Furniture::BottleRack { rack } => (rack.length, 1),
         Furniture::BarCounter { counter } => (counter.length, 1),
         Furniture::Fireplace { fireplace } => (fireplace.length, 1),
-        Furniture::Bed { bed } => (Bed::LENGTH, bed.width()),
+        Furniture::Bed { bed } => (bed.length(), bed.width()),
         Furniture::Chest { chest } => (chest.length(), 1),
         Furniture::Wardrobe { wardrobe } => (wardrobe.length(), 1),
         _ => (1, 1),

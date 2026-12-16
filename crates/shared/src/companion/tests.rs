@@ -205,3 +205,60 @@ fn stances_and_kinds() {
         assert!(SkillId::find(kind.skill_path()).is_some());
     }
 }
+
+mod keeping {
+    use crate::companion::{CompanionKind, CompanionRefusal, Keeping, WithYou, may_own};
+
+    const ROOM: Keeping = Keeping {
+        beds: 1,
+        pet_beds: 1,
+    };
+    const FULL: Result<(), CompanionRefusal> = Err(CompanionRefusal::TooManyPets { most: 1 });
+
+    #[test]
+    fn a_bed_a_hireling_and_a_basket_a_pet() {
+        let none = WithYou::default();
+        assert_eq!(ROOM.may_keep(CompanionKind::Hireling, none), Ok(()));
+        assert_eq!(ROOM.may_keep(CompanionKind::Pet, none), Ok(()));
+        let one_each = WithYou {
+            pets: 1,
+            hirelings: 1,
+        };
+        assert_eq!(
+            ROOM.may_keep(CompanionKind::Hireling, one_each),
+            Err(CompanionRefusal::NoBed)
+        );
+        assert_eq!(
+            ROOM.may_keep(CompanionKind::Pet, one_each),
+            Err(CompanionRefusal::NoPetBed)
+        );
+        assert_eq!(
+            ROOM.may_keep(CompanionKind::Escort, none),
+            Err(CompanionRefusal::NotKept)
+        );
+    }
+
+    #[test]
+    fn owning_one_more_goes_with_you_else_to_a_bed_else_is_refused() {
+        let none = WithYou::default();
+        assert_eq!(may_own(CompanionKind::Pet, Ok(()), none, ROOM), Ok(true));
+        assert_eq!(may_own(CompanionKind::Pet, FULL, none, ROOM), Ok(false));
+        let kept = WithYou {
+            pets: 1,
+            hirelings: 0,
+        };
+        assert_eq!(
+            may_own(CompanionKind::Pet, FULL, kept, ROOM),
+            Err(CompanionRefusal::NoRoomForPet)
+        );
+        assert_eq!(
+            may_own(CompanionKind::Hireling, FULL, none, Keeping::default()),
+            Err(CompanionRefusal::NoRoomForHireling)
+        );
+        // An escortee is never kept: only why it can't come.
+        assert_eq!(
+            may_own(CompanionKind::Escort, FULL, none, ROOM),
+            Err(FULL.unwrap_err())
+        );
+    }
+}

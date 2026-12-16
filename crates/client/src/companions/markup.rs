@@ -1,6 +1,7 @@
 //! The Companions panel as markup: a row per companion owned (name, what it
-//! is and where, its stance as a dropdown), with room on the right for a
-//! hireling's script and toggles (companions plan PR 12).
+//! is and where, its stance as a dropdown, room for a hireling's script and
+//! toggles (companions plan PR 12), Leave here or Call at The Way Inn, and
+//! Dismiss), and the question Dismiss asks first.
 
 use crate::dom::Template;
 use crate::html;
@@ -19,8 +20,20 @@ pub(super) static PANEL: Template = html!(
       <td><p id="what" class="faint" width="130"/></td>
       <td><select id="stance" width="140"><option>Follow</option></select></td>
       <td><p id="script" class="faint" width="140"/></td>
+      <td>
+        <button id="leave" disabled>Leave here</button>
+        <button id="call" disabled hidden>Call</button>
+      </td>
+      <td><button id="dismiss">Dismiss</button></td>
     </tr>
   </template>
+  <dialog id="asking" title="Dismiss" depth="1" hidden>
+    <p id="question" class="medium" width="360"/>
+    <footer>
+      <button id="really_dismiss" class="danger">Dismiss</button>
+      <button id="keep">Cancel</button>
+    </footer>
+  </dialog>
 </form>
 "#
 );

@@ -45,7 +45,7 @@ pub(super) enum Kind {
     Barrel,
     /// Crates, then sacks (`furniture::Crates`, `Sacks`).
     Clutter,
-    /// A single or double bed (`furniture::Bed`), of wood.
+    /// A single or double bed, or a pet's basket (`furniture::Bed`), of wood.
     Bed,
     /// A chest (`shared::chest::Chest`), of wood.
     Chest,
@@ -120,7 +120,7 @@ impl Kind {
             | Self::WallDecoration
             | Self::Chandelier => &[(1, 1)],
             Self::Rug => &[(1, 1), (2, 1), (3, 2), (4, 3), (4, 4)],
-            Self::Bed => &[(2, 1), (2, 2)],
+            Self::Bed => &[(2, 1), (2, 2), (1, 1)],
             Self::Chest | Self::Wardrobe => &[(1, 1), (2, 1)],
             Self::Bench
             | Self::CaskRack

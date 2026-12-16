@@ -8,13 +8,12 @@ use crate::ServerWorld;
 use crate::connections::Client;
 use crate::storage::CompanionSave;
 
-/// One companion as told. Every one is with its owner until they can be
-/// kept at The Way Inn (PR 7).
+/// One companion as told: with its owner, or kept at The Way Inn.
 fn owned(world: &ServerWorld, save: &CompanionSave) -> Owned {
     Owned {
         companion: save.companion.clone(),
         look: look_of(world, save),
-        with_you: true,
+        with_you: !save.at_inn,
     }
 }
 

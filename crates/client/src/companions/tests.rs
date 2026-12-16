@@ -5,10 +5,10 @@ use shared::id::Id;
 use shared::protocol::CharacterId;
 
 use super::fab::{stance_items, stance_key, stance_of_key};
-use super::input::ask_of;
+use super::input::{ask_of, dismiss_question};
 use super::markup::PANEL;
 use super::read::take;
-use super::show::{script_words, what};
+use super::show::{may_place, script_words, what};
 use crate::common::FabState;
 use crate::common::companions::{OwnCompanions, stance_value};
 use crate::dom::UiValue;
@@ -117,4 +117,30 @@ fn rows_say_what_each_is_and_a_hirelings_script() {
     assert_eq!(script_words(&hireling), "Script: its own");
     hireling.companion.script = Some(Script::Archer);
     assert_eq!(script_words(&hireling), "Script: Archer");
+}
+
+#[test]
+fn leave_here_and_call_ask_only_at_the_inn_and_never_to_leave_an_escort() {
+    let kept = OwnCompanions {
+        owned: vec![owned(5, true)],
+    };
+    let rows = [Id::for_test(5)];
+    let who = Id::for_test(5);
+    let leave = ask_of(&rows, &kept, "leave", Some(0), &UiValue::Pressed);
+    assert_eq!(leave, Some(CompanionAsk::Leave(who)));
+    let call = ask_of(&rows, &kept, "call", Some(0), &UiValue::Pressed);
+    assert_eq!(call, Some(CompanionAsk::Call(who)));
+    let mut one = owned(5, true);
+    assert!(may_place(&one, true));
+    assert!(!may_place(&one, false));
+    one.companion.kind = shared::companion::CompanionKind::Escort;
+    assert!(!may_place(&one, true));
+    one.with_you = false;
+    assert!(may_place(&one, true));
+}
+
+#[test]
+fn dismiss_asks_in_words_for_a_hireling_or_a_pet() {
+    assert!(dismiss_question(&owned(5, true)).starts_with("Dismiss Tom?"));
+    assert!(dismiss_question(&owned(6, false)).starts_with("Let Rex go?"));
 }

@@ -36,6 +36,7 @@ fn build(form: &FurnitureForm) -> Model {
         Furniture::BarCounter { counter } => tables::bar_counter(&mut model, counter, length),
         Furniture::Chair { style, arms } => seats::chair(&mut model, style, arms),
         Furniture::Bench { style } => seats::bench(&mut model, style, length),
+        Furniture::Bed { bed } if bed.is_for_pets() => storage::basket(&mut model),
         Furniture::Bed { .. } => storage::bed(&mut model, length, depth),
         Furniture::Chest { .. } => storage::chest(&mut model, length),
         Furniture::Wardrobe { .. } => storage::wardrobe(&mut model, length),

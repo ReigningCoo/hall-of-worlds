@@ -108,11 +108,11 @@ fn beds_are_two_long_and_hold_nothing() {
             crate::furniture::TABLE_COST_PER_MILLE
         );
         for facing in [Side::North, Side::East, Side::South, Side::West] {
-            let made = piece(furniture, Bed::LENGTH, bed.width(), facing);
+            let made = piece(furniture, bed.length(), bed.width(), facing);
             assert!(made.is_well_made(), "{bed:?} {facing:?}");
             let (width, height) = made.size;
             let along_x = matches!(facing, Side::East | Side::West);
-            assert_eq!(if along_x { width } else { height }, Bed::LENGTH);
+            assert_eq!(if along_x { width } else { height }, bed.length());
         }
     }
     let squashed = piece(Furniture::Bed { bed: Bed::Single }, 1, 1, Side::North);

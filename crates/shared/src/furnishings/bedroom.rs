@@ -58,7 +58,7 @@ fn furnish_bedroom(furnisher: &mut Furnisher, room: i64, cells: &[(i64, i64)]) -
     };
     let wood = furnisher.wood(&[room]);
     let free = |cell| furnisher.is_free(cell);
-    let spots = furnisher.spots(cells, (bed.width(), Bed::LENGTH), free, BED + room * 8);
+    let spots = furnisher.spots(cells, (bed.width(), bed.length()), free, BED + room * 8);
     if furnisher
         .place_first(spots, Furniture::Bed { bed }, wood)
         .is_none()

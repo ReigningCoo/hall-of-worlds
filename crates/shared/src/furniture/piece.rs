@@ -85,7 +85,7 @@ pub enum Furniture {
     Sacks {
         sacks: Sacks,
     },
-    /// A wooden bed (tavern furniture plan PR 7), `Bed::LENGTH` long and its
+    /// A wooden bed (tavern furniture plan PR 7), `Bed::length` long and its
     /// width across, facing from its head (against a wall) to its foot; its
     /// model smaller than its cells.
     Bed {

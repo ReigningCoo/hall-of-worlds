@@ -22,6 +22,9 @@ pub(crate) struct Orders<'a> {
     pub(crate) stance: Stance,
     /// Its side: the owner, their group mates and all their companions.
     pub(crate) side: &'a [Id],
+    /// Kept at The Way Inn, staying on this cell by its bed or basket and
+    /// seen by its owner alone (PR 5), whatever its stance.
+    pub(crate) kept: Option<(i64, i64)>,
 }
 
 impl ServerWorld {
@@ -48,20 +51,32 @@ impl ServerWorld {
             .min_by_key(|mob| cells_apart(mob.position, at))
             .map(|mob| mob.id);
         let mob = &mut population.mobs[index];
+        mob.seen_by = orders.kept.map(|_| owner);
         let position = mob.position;
         let tie = mob.companion.as_mut()?;
+        if tie.kept != orders.kept.is_some() {
+            // Called back, it takes up its own stance afresh.
+            tie.kept = orders.kept.is_some();
+            tie.stay = None;
+        }
+        let stance = match orders.kept {
+            Some(_) => Stance::Stay,
+            None => orders.stance,
+        };
         if tie.name != orders.name {
             tie.name = orders.name.to_owned();
         }
         if tie.owner_name != orders.owner_name {
             tie.owner_name = orders.owner_name.to_owned();
         }
-        if tie.stance != orders.stance {
-            tie.stance = orders.stance;
+        if tie.stance != stance {
+            tie.stance = stance;
             tie.stay = None;
         }
-        // Told to stay, it keeps to the cell it was on.
-        if tie.stance == Stance::Stay && tie.stay.is_none() {
+        // Told to stay, it keeps to the cell it was on; kept, to its bed.
+        if let Some(cell) = orders.kept {
+            tie.stay = Some(cell);
+        } else if tie.stance == Stance::Stay && tie.stay.is_none() {
             tie.stay = Some(position);
         }
         tie.side = orders.side.to_vec();

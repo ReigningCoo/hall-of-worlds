@@ -30,6 +30,7 @@ pub(super) fn bed(model: &mut Model, bed: Bed, wood: Vec3, variant: u8) {
     let half_width = match bed {
         Bed::Single => C * 0.36,
         Bed::Double => C * 0.8,
+        Bed::Basket => return basket(model, wood, variant),
     };
     let head = -C + OFF_WALL;
     let foot = C * 0.8;
@@ -70,8 +71,8 @@ pub(super) fn bed(model: &mut Model, bed: Bed, wood: Vec3, variant: u8) {
         linen(),
     );
     let pillows = match bed {
-        Bed::Single => vec![0.0],
         Bed::Double => vec![-half_width / 2.0, half_width / 2.0],
+        _ => vec![0.0],
     };
     for x in pillows {
         let at = Vec3::new(x, mattress_high + C * 0.04, head + board + C * 0.14);
@@ -92,6 +93,24 @@ pub(super) fn bed(model: &mut Model, bed: Bed, wood: Vec3, variant: u8) {
             cover + C * 0.1,
         ),
         edge,
+    );
+}
+
+/// A pet's basket (companions plan PR 5): a low oval of wicker the colour of
+/// `wood`, lightened, round a cushion coloured by `variant`.
+fn basket(model: &mut Model, wood: Vec3, variant: u8) {
+    let wicker = (wood * 1.25).min(Vec3::ONE);
+    let (wide, deep, high) = (C * 0.7, C * 0.55, C * 0.16);
+    model.oval(
+        Vec3::new(0.0, high / 2.0, 0.0),
+        Vec3::new(wide, high, deep),
+        wicker,
+    );
+    let (cushion, _) = painted(variant);
+    model.oval(
+        Vec3::new(0.0, high + C * 0.01, 0.0),
+        Vec3::new(wide * 0.82, C * 0.04, deep * 0.78),
+        cushion,
     );
 }
 

@@ -10,6 +10,8 @@ pub(super) struct CompanionsPanel {
     pub(super) rows: Vec<Id>,
     /// Just opened: draw it.
     pub(super) dirty: bool,
+    /// The companion Dismiss is asking about.
+    pub(super) dismissing: Option<Id>,
 }
 
 impl CompanionsPanel {

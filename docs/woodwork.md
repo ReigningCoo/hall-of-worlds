@@ -128,7 +128,7 @@ The last space of the row takes a bottle of **oil** to finish the wood, or a **p
 | Oil presses | A plank and a billet, seasoned | Saw, Lathe, Mallet |
 | Small boxes | A plank, seasoned | Saw, Chisel, Mallet |
 | Clogs | A billet | Axe, Chisel |
-| Tables, benches and settles, beds, games tables, Alchemy Benches | A plank and a billet, seasoned | Saw, Chisel, Mallet |
+| Tables, benches and settles, beds and pet baskets, games tables, Alchemy Benches | A plank and a billet, seasoned | Saw, Chisel, Mallet |
 | Chairs | A plank and a shaft, seasoned | Saw, Drawknife, Chisel, Mallet |
 | Chests, bar counters | Two planks, seasoned | Saw, Chisel, Mallet |
 | Wardrobes | Two planks and a billet, seasoned | Saw, Chisel, Mallet |

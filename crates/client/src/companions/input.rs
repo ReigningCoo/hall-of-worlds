@@ -1,5 +1,5 @@
-//! What the Companions panel's dropdowns ask: a row's stance chosen goes to
-//! the server for that companion.
+//! What the Companions panel asks: a row's stance chosen, Leave here or
+//! Call go to the server for that companion; Dismiss asks first.
 
 use bevy::prelude::*;
 use shared::companion::CompanionAsk;
@@ -8,10 +8,10 @@ use shared::protocol::ClientMessage;
 use super::state::CompanionsPanel;
 use crate::common::companions::{OwnCompanions, stance_of};
 use crate::connection::ToServer;
-use crate::dom::{UiEvent, UiValue};
+use crate::dom::{Dom, UiEvent, UiValue};
 
-/// What a choice in a row asks of the server, if anything: nothing when it
-/// already holds that stance.
+/// What a choice or press in a row asks of the server, if anything: nothing
+/// when it already holds that stance.
 pub(super) fn ask_of(
     rows: &[shared::id::Id],
     owned: &OwnCompanions,
@@ -20,27 +20,75 @@ pub(super) fn ask_of(
     value: &UiValue,
 ) -> Option<CompanionAsk> {
     let who = *rows.get(index?)?;
-    let ("stance", UiValue::Choice { value, .. }) = (name, value) else {
-        return None;
-    };
-    let stance = stance_of(value)?;
-    let now = owned.get(who).map(|one| one.companion.stance);
-    (now != Some(stance)).then_some(CompanionAsk::Stance { who, stance })
+    match (name, value) {
+        ("stance", UiValue::Choice { value, .. }) => {
+            let stance = stance_of(value)?;
+            let now = owned.get(who).map(|one| one.companion.stance);
+            (now != Some(stance)).then_some(CompanionAsk::Stance { who, stance })
+        }
+        ("leave", UiValue::Pressed) => Some(CompanionAsk::Leave(who)),
+        ("call", UiValue::Pressed) => Some(CompanionAsk::Call(who)),
+        _ => None,
+    }
 }
 
 pub(super) fn read_events(
     mut events: MessageReader<UiEvent>,
-    panel: Res<CompanionsPanel>,
+    mut panel: ResMut<CompanionsPanel>,
     owned: Res<OwnCompanions>,
     mut to_server: MessageWriter<ToServer>,
+    mut dom: Dom,
 ) {
     for event in events.read() {
         let ("companions", name) = event.id.parts() else {
             continue;
         };
-        let ask = ask_of(&panel.rows, &owned, name, event.id.index(), &event.value);
+        let ask = match (name, &event.value) {
+            ("dismiss", UiValue::Pressed) => {
+                ask_dismiss(&mut panel, &owned, event.id.index(), &mut dom);
+                None
+            }
+            ("really_dismiss", UiValue::Pressed) => {
+                dom.set_flag("companions/asking", "hidden", true);
+                panel.dismissing.take().map(CompanionAsk::Dismiss)
+            }
+            ("keep", UiValue::Pressed) => {
+                dom.set_flag("companions/asking", "hidden", true);
+                panel.dismissing = None;
+                None
+            }
+            _ => ask_of(&panel.rows, &owned, name, event.id.index(), &event.value),
+        };
         if let Some(ask) = ask {
             to_server.write(ToServer(ClientMessage::Companion(ask)));
         }
+    }
+}
+
+/// Dismiss pressed on row `index`: asks first whether to let it go.
+fn ask_dismiss(
+    panel: &mut CompanionsPanel,
+    owned: &OwnCompanions,
+    index: Option<usize>,
+    dom: &mut Dom,
+) {
+    let Some(who) = index.and_then(|index| panel.rows.get(index).copied()) else {
+        return;
+    };
+    let Some(one) = owned.get(who) else {
+        return;
+    };
+    panel.dismissing = Some(who);
+    dom.set_text("companions/question", dismiss_question(one));
+    dom.set_flag("companions/asking", "hidden", false);
+}
+
+/// What Dismiss asks: a hireling leaves with what it was given, a pet goes
+/// free.
+pub(super) fn dismiss_question(one: &shared::companion::Owned) -> String {
+    let name = &one.companion.name;
+    match one.companion.kind.is_hireling() {
+        true => format!("Dismiss {name}? They leave you, keeping what you gave them."),
+        false => format!("Let {name} go? They go free and won't come back."),
     }
 }

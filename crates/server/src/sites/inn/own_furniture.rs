@@ -96,6 +96,9 @@ fn lift(client: &mut Client, world: &mut ServerWorld, at: (i64, i64)) -> Result<
     let index = (saved.map(|saved| &saved.placed).into_iter().flatten())
         .position(mine)
         .ok_or("not put there by this character")?;
+    if crate::companions::keeps_someone(client, world, &piece) {
+        return Err("a companion is kept in it");
+    }
     let on_it = !piece.furniture.stands_on_furniture()
         && piece
             .cells()

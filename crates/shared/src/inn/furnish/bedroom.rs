@@ -58,7 +58,7 @@ pub(in crate::inn) fn bedroom(tier: u8, rect: Rect, door: (i64, i64)) -> Vec<Pie
     } else {
         Side::North
     };
-    let length = i64::from(Bed::LENGTH);
+    let length = i64::from(bed.length());
     // The north cell of something `deep` cells north to south against the
     // head wall, and of the wardrobe `long` cells past the bed's foot.
     let against_head = |deep: i64| match head {
@@ -75,7 +75,7 @@ pub(in crate::inn) fn bedroom(tier: u8, rect: Rect, door: (i64, i64)) -> Vec<Pie
     let width = i64::from(bed.width());
     let mut pieces = Vec::new();
     let bed_at = (west_of(corner, width), against_head(length));
-    let bed_size = (Bed::LENGTH, bed.width());
+    let bed_size = (bed.length(), bed.width());
     pieces.push(against_wall(
         Furniture::Bed { bed },
         bed_at,

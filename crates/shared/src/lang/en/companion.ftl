@@ -7,6 +7,12 @@ companion-group-full = The group is full: { $size } at most, hirelings counted.
 companion-not-yours = That companion isn't yours.
 companion-not-hireling = Only hirelings can be told that.
 companion-bad-name = That name can't be used.
+companion-no-bed = No bed is free for another hireling in your room at The Way Inn.
+companion-no-pet-bed = No pet basket is free in your room at The Way Inn.
+companion-not-kept = Whoever you are escorting won't stay at The Way Inn.
+companion-not-at-inn = Companions can be called or left only at The Way Inn.
+companion-no-room-hireling = No more hirelings can be with you, and no bed is free for one in your room at The Way Inn.
+companion-no-room-pet = No more pets can be with you, and no pet basket is free in your room at The Way Inn.
 
 # What the pointer names a companion (`shared::companion::CompanionLook::hover`).
 

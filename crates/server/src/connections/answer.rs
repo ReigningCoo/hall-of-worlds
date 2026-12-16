@@ -124,7 +124,9 @@ pub(crate) fn answer(
         ClientMessage::Up => client.queue(Action::Up),
         ClientMessage::Chat(ask) => super::chat::ask_chat(client, ask, world, accounts),
         ClientMessage::Group(ask) => client.ask_group(ask),
-        ClientMessage::Companion(ask) => crate::companions::ask(client, world, ask),
+        ClientMessage::Companion(ask) => {
+            crate::companions::ask(client, world, ask, options.group_size())
+        }
         ClientMessage::Role(ask) => {
             let discord = logins.is_some_and(Logins::requires_member);
             super::role_ask::answer_role(client, ask, accounts, discord)

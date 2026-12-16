@@ -2,7 +2,7 @@
 //! face, and stone styles of stone. The furnishing step only makes such
 //! pieces; the server checks Place Furniture's (dev tools) by the same rules.
 
-use super::{Bed, BenchStyle, ChairStyle, Furniture, Piece, TableStyle};
+use super::{BenchStyle, ChairStyle, Furniture, Piece, TableStyle};
 use crate::door::Side;
 
 impl Furniture {
@@ -106,7 +106,7 @@ impl Piece {
             | Furniture::Barrel { .. }
             | Furniture::Crates { .. }
             | Furniture::Sacks { .. } => long == 1,
-            Furniture::Bed { bed } => long == Bed::LENGTH && short == bed.width(),
+            Furniture::Bed { bed } => long == bed.length() && short == bed.width(),
             Furniture::Chest { chest } => long == chest.length() && short == 1,
             Furniture::Wardrobe { wardrobe } => long == wardrobe.length() && short == 1,
         };
