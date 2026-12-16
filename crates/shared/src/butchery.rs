@@ -38,3 +38,6 @@ pub const TAKE_PRACTICE: u32 = 8;
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod stack_tests;

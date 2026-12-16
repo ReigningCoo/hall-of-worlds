@@ -26,6 +26,7 @@ mod hardness;
 mod owed;
 mod preserve;
 mod repair;
+mod rot_off;
 mod rules;
 mod salt;
 mod shield_wear;
@@ -54,6 +55,7 @@ pub use repair::{
     apply_repair, can_repair_carried, choose_repair, find_repairable, material_grams, method,
     needs_repair, plan_repair, repair_seconds, repair_words, repairable, repaired_to,
 };
+pub use rot_off::Rotted;
 pub use rules::{Rules, WearRule, rules};
 pub use salt::{SaltRefused, salt_needed};
 pub use shield_wear::{construction_wear, rim_wear, shield_wear};

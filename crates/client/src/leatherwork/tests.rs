@@ -36,6 +36,7 @@ fn hide(id: u128) -> Item {
         piece: Piece::Hide,
         name: "hide".to_owned(),
         grams: 1000,
+        coat: None,
     }));
     item
 }

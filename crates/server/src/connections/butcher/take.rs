@@ -32,11 +32,17 @@ pub(super) fn take_now(
     let Some((name, quality)) = offer.and_then(|o| o.taking.quality().map(|q| (o.name, q))) else {
         return (refuse(client, corpse, Some(slot), "gone or beyond them"), 0);
     };
-    let animal = found.corpse.animal.clone();
+    let (animal, coat) = (found.corpse.animal.clone(), found.corpse.coat);
     let Some(part) = found.corpse.take(slot) else {
         return (refuse(client, corpse, Some(slot), "gone"), 0);
     };
-    let item = new_part_item(&animal, &part, (name.clone(), quality), new_id(), made_at);
+    let item = new_part_item(
+        (&animal, coat),
+        &part,
+        (name.clone(), quality),
+        new_id(),
+        made_at,
+    );
     if let Err(item) = client.inventory.give(item, world.stacks, &mut new_id) {
         crate::ground::put_down(client, world, item);
         client.ground_told.again = true;

@@ -12,6 +12,7 @@ mod bag_def;
 mod category;
 mod clothing_def;
 mod coin;
+mod compared;
 mod def;
 mod drop;
 mod dye_def;

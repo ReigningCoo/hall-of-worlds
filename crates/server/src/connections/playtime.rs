@@ -6,6 +6,7 @@ use shared::protocol::{ClientMessage, ServerMessage};
 use shared::role::Permission;
 
 use super::Client;
+use crate::ServerWorld;
 
 // Footwear wearing as its wearer walks (durability plan PR 4).
 mod walk_wear;
@@ -92,8 +93,9 @@ pub(super) fn shows_activity(message: &ClientMessage) -> bool {
 impl Client {
     /// Carried yeast and casks let the whole seconds of playtime from
     /// `before` to `played` pass; the player is told of casks soon to be
-    /// vinegar. `false` if the client is to be disconnected.
-    fn age_yeast(&mut self, before: u64, played: u64) -> bool {
+    /// vinegar; what rots off a stack with no room beside it is dropped at
+    /// their feet. `false` if the client is to be disconnected.
+    fn age_yeast(&mut self, world: &mut ServerWorld, before: u64, played: u64) -> bool {
         let second = TICKS_PER_MINUTE / 60;
         let secs = (played / second - before / second) as u32;
         let now = crate::quests::unix_now().max(0) as u64;
@@ -104,7 +106,12 @@ impl Client {
         // Intermediates rest too (`shared::food`), at a body's warmth.
         let yeast = self.inventory.rest_food(secs, now).seen() || yeast;
         // Everything that decays does (`shared::durability`), spoiling at 0%.
-        let yeast = self.inventory.decay(secs, now).seen() || yeast;
+        let decayed = self.inventory.decay(secs, now);
+        let yeast = decayed.seen() || yeast;
+        for item in decayed.rotted_items() {
+            crate::ground::put_down(self, world, item);
+            self.ground_told.again = true;
+        }
         // Lanterns held or tied burn their oil (`lantern.rs`).
         let yeast = self.burn_lanterns(secs) || yeast;
         // Clothes worn and bags worn or carried wear slowly (`durability`).
@@ -124,14 +131,15 @@ impl Client {
     /// away if it has done nothing
     /// for `idle_minutes` (0: never). The host, whose server it is, is never
     /// sent away. `false` if the client is to be disconnected.
-    pub(super) fn keep_time(&mut self, now: u64, idle_minutes: u16) -> bool {
+    pub(super) fn keep_time(&mut self, world: &mut ServerWorld, idle_minutes: u16) -> bool {
+        let now = world.action_clock.ticks();
         let before = self.activity.played;
         if self.activity.count(now) {
             self.unsaved = true;
             // Carried yeast and casks go by playtime (`shared::yeast`,
             // `shared::ferment`): their player hears of them each hour.
             let played = self.activity.played;
-            if !self.age_yeast(before, played) {
+            if !self.age_yeast(world, before, played) {
                 return false;
             }
             // Skills rust from disuse, looked at once a minute of playtime.

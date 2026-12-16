@@ -75,7 +75,7 @@ pub(crate) fn handle_messages(
                         && client.send_position()
                         && (client.phase != Phase::Playing || {
                             let now = world.action_clock.ticks();
-                            client.keep_time(now, options.idle_minutes)
+                            client.keep_time(world, options.idle_minutes)
                                 && client.keep_alcohol(now)
                                 && client.keep_vitals(now)
                                 && client.keep_search(world, now)

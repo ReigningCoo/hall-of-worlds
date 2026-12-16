@@ -78,19 +78,26 @@ fn settle_yeast(clients: &mut [Client], world: &mut ServerWorld) {
         };
         for bag in bags_in_reach(&level.ground, client.size(), at) {
             // Every item settles: no stopping at the first that changed.
-            let items = level.ground.get_mut(&bag).into_iter().flatten();
+            let Some(items) = level.ground.get_mut(&bag) else {
+                continue;
+            };
             let mut changed = false;
-            for item in items {
+            let mut rotted = Vec::new();
+            for item in items.iter_mut() {
                 changed |= item.settle_lying_yeast(now).seen();
                 changed |= item.settle_lying_food(now, celsius).seen();
-                // Decay (`shared::durability`), rotting at the land's warmth.
-                changed |= item.settle_lying_decay(now, celsius).seen();
+                // Decay (`shared::durability`), rotting at the land's warmth;
+                // a rotten one off a stack joins the same pile.
+                let decayed = item.settle_lying_decay(now, celsius);
+                changed |= decayed.seen();
+                rotted.extend(decayed.rotted_items());
                 let casks = item.settle_lying_casks(now);
                 changed |= casks.seen;
                 for name in casks.warned {
                     client.link.send(&ServerMessage::VinegarSoon(name));
                 }
             }
+            items.extend(rotted);
             if changed {
                 seen.push((id, index));
             }

@@ -18,8 +18,10 @@ pub struct TanHide {
 }
 
 impl TanHide {
-    /// The hide this item is, if it is one from an animal with a hide.
+    /// The hide this item is, if it is one from an animal with a hide: a
+    /// stack's top, the one that goes in.
     pub fn of(item: &Item) -> Option<Self> {
+        let item = item.top();
         let form = item.butchered()?;
         if form.piece != Piece::Hide {
             return None;
@@ -39,7 +41,7 @@ impl TanHide {
 /// durability`, `livestock::HIDE_ROTS_AFTER_SECONDS` of playtime carried or
 /// real time on the ground, salting stopping it) has run out. The server
 /// turns one at 0% into Waste as it keeps the clock; this catches one not
-/// yet settled.
+/// yet settled. A stack's top, the one that goes in.
 pub fn rotten(item: &Item) -> bool {
-    item.condition.is_broken()
+    item.top().condition.is_broken()
 }

@@ -68,7 +68,7 @@ fn variants_have_their_own_rows() {
 #[test]
 fn the_parts_name_animals_in_the_table() {
     let parts = Parts::built_in();
-    assert_eq!(parts.organs.len(), 26);
+    assert_eq!(parts.organs.len(), 25);
     assert_eq!(parts.fats.len(), 9);
     assert_eq!(parts.others.len(), 11);
     let organs = |key| {

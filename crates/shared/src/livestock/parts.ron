@@ -42,8 +42,6 @@
             from: [Animal("goat"), Animal("dromedary"), Animal("bactrian_camel"), Animal("llama"), Animal("alpaca")],
             other: "cures poison (decision 10: perhaps Cure Poison with Toughness); set in rings; wild goats' best",
             base: 1, stone: true, quest: "a prime target"),
-        (key: "testicles", name: "testicles", from: [All], only: Some(IntactMale), food: "lamb fries, criadillas",
-            effects: [(stat: Strength, change: 2)], base: 95),
         (key: "marrow", name: "marrow", from: [Mammals], food: "roasted bones, ossobuco",
             effects: [(stat: Toughness, change: 1)], base: 90),
         (key: "os_cordis", name: "os cordis", from: [Animal("cattle"), Animal("highland_cattle")], only: Some(Old),

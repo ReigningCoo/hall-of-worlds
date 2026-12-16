@@ -26,7 +26,8 @@ pub(crate) fn leave_caught(
     let (gender, appearance) = wild_body(id.seed(), kind);
     let corpse = Carcass::of_kind(kind).map(|animal| {
         let condition = Condition::of(&animal, id, gender, minutes);
-        Corpse::new(&animal, id, kind.def().weight, condition)
+        let coat = appearance.coat(kind).or_else(|| appearance.skin(kind));
+        Corpse::new(&animal, id, kind.def().weight, condition).with_coat(coat)
     });
     let shown = Shown {
         kind,

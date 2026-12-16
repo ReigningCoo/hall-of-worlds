@@ -22,8 +22,7 @@ fn joined() -> TestClient {
 
 fn waits(test: &mut TestClient, ticks: u64) -> bool {
     test.world.action_clock.advance(ticks);
-    test.client
-        .keep_time(test.world.action_clock.ticks(), IDLE_MINUTES)
+    test.client.keep_time(&mut test.world, IDLE_MINUTES)
 }
 
 #[test]
@@ -56,7 +55,7 @@ fn the_host_and_servers_without_a_limit_keep_everyone() {
     assert!(waits(&mut host, IDLE_TICKS * 4));
     let mut test = joined();
     test.world.action_clock.advance(IDLE_TICKS * 4);
-    assert!(test.client.keep_time(test.world.action_clock.ticks(), 0));
+    assert!(test.client.keep_time(&mut test.world, 0));
 }
 
 #[test]

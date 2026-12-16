@@ -31,6 +31,10 @@ pub struct Corpse {
     pub animal: String,
     pub young: bool,
     pub parts: Vec<CorpsePart>,
+    /// The colour of the animal's coat (or skin), which its hide and the
+    /// like keep (`with_coat`); none in older saves.
+    #[serde(default)]
+    pub coat: Option<[u8; 3]>,
 }
 
 /// One part as one taker sees it.
@@ -97,7 +101,13 @@ impl Corpse {
                     grams,
                 })
                 .collect(),
+            coat: None,
         }
+    }
+
+    /// The same with the animal's coat (or skin) colour, for its parts.
+    pub fn with_coat(self, coat: Option<[u8; 3]>) -> Self {
+        Self { coat, ..self }
     }
 
     /// Each part left as someone with this Butchery percent would take it.
@@ -146,6 +156,7 @@ impl Corpse {
             animal: String::new(),
             young: false,
             parts: Vec::new(),
+            coat: None,
         }
     }
 }

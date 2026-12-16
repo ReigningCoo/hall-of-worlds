@@ -31,13 +31,27 @@ fn a_cow_holds_meat_hide_and_organs_but_no_blood() {
     assert!(has(Piece::Fat("suet".into())) && !has(Piece::Fat("tallow".into())));
     assert!(!has(Piece::Organ("blood".into())), "blood wants a bottle");
     assert!(!has(Piece::Organ("sweetbreads".into())), "only the young's");
-    assert!(!has(Piece::Organ("testicles".into())), "not an intact male");
-    let bull = Condition {
+    assert!(
+        !has(Piece::Organ("testicles".into())),
+        "never a part (owner)"
+    );
+    let glands = Piece::Organ("scent_glands".into());
+    let goat = corpse(CreatureKind::Goat, Condition::default());
+    assert!(
+        !goat.parts.iter().any(|part| part.piece == glands),
+        "not an intact male"
+    );
+    let billy = Condition {
         intact_male: true,
         ..Condition::default()
     };
-    let bull = corpse(CreatureKind::Cattle, bull);
-    assert!((bull.parts.iter()).any(|part| part.piece == Piece::Organ("testicles".into())));
+    let billy = corpse(CreatureKind::Goat, billy);
+    assert!((billy.parts.iter()).any(|part| part.piece == glands));
+    let testicles = Piece::Organ("testicles".into());
+    assert!(
+        !billy.parts.iter().any(|part| part.piece == testicles),
+        "kept, not taken"
+    );
 }
 
 #[test]
@@ -131,7 +145,7 @@ fn parts_become_items_cooking_and_values_know() {
         let offer = cow.offer(part.slot, 50).unwrap();
         let quality = offer.taking.quality().unwrap();
         new_part_item(
-            &cow.animal,
+            (&cow.animal, None),
             part,
             (offer.name, quality),
             Id::for_test(1),

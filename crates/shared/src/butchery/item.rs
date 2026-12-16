@@ -19,6 +19,10 @@ pub struct ButcheredForm {
     /// Its name as taken ("Wolf Haunch", "Cattle Liver").
     pub name: String,
     pub grams: u32,
+    /// The animal's coat (or skin) colour, as its corpse kept it (`Corpse::coat`):
+    /// a hide, hair or fleece is drawn in it. None in older saves.
+    #[serde(default)]
+    pub coat: Option<[u8; 3]>,
 }
 
 impl ButcheredForm {
@@ -36,10 +40,11 @@ impl ButcheredForm {
     }
 }
 
-/// A part taken from an animal with key `animal`, named `name`, at
-/// `quality`, as one new item with id `id`: never magical, blessed or cursed.
+/// A part taken from an animal with key `animal` and coat colour `coat`,
+/// named `name`, at `quality`, as one new item with id `id`: never magical,
+/// blessed or cursed.
 pub fn new_part_item(
-    animal: &str,
+    (animal, coat): (&str, Option<[u8; 3]>),
     part: &CorpsePart,
     (name, quality): (String, Quality),
     id: Id,
@@ -58,6 +63,7 @@ pub fn new_part_item(
         piece: part.piece.clone(),
         name,
         grams: part.grams,
+        coat,
     }));
     item
 }

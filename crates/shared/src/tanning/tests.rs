@@ -22,6 +22,7 @@ fn part(animal: &str, piece: Piece, grams: u32, quality: Quality) -> Item {
         piece,
         name: "hide".to_owned(),
         grams,
+        coat: None,
     }));
     item
 }

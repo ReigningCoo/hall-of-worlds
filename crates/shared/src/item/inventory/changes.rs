@@ -107,7 +107,7 @@ impl Inventory {
         })
     }
 
-    pub(super) fn grid_mut(&mut self, holder: Holder) -> Option<&mut Vec<Placed>> {
+    pub(crate) fn grid_mut(&mut self, holder: Holder) -> Option<&mut Vec<Placed>> {
         fn search(placed: &mut [Placed], id: Id) -> Option<&mut Vec<Placed>> {
             placed.iter_mut().find_map(|placed| {
                 if placed.item.id == id {
