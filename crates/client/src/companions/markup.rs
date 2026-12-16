@@ -1,7 +1,8 @@
 //! The Companions panel as markup: a row per companion owned (name, what it
 //! is and where, its stance as a dropdown, room for a hireling's script and
 //! toggles (companions plan PR 12), Leave here or Call at The Way Inn, and
-//! Dismiss), and the question Dismiss asks first.
+//! Rename and Dismiss), and the question Dismiss asks first; the naming
+//! requester (`naming.rs`).
 
 use crate::dom::Template;
 use crate::html;
@@ -24,6 +25,7 @@ pub(super) static PANEL: Template = html!(
         <button id="leave" disabled>Leave here</button>
         <button id="call" disabled hidden>Call</button>
       </td>
+      <td><button id="rename">Rename</button></td>
       <td><button id="dismiss">Dismiss</button></td>
     </tr>
   </template>
@@ -32,6 +34,23 @@ pub(super) static PANEL: Template = html!(
     <footer>
       <button id="really_dismiss" class="danger">Dismiss</button>
       <button id="keep">Cancel</button>
+    </footer>
+  </dialog>
+</form>
+"#
+);
+
+/// What to call a pet newly owned, or any companion renamed.
+pub(super) static NAMING: Template = html!(
+    "naming",
+    r#"
+<form id="naming">
+  <dialog id="dialog" title="Name" depth="1" hidden>
+    <p id="question" class="medium" width="360">.</p>
+    <input id="name" type="text" width="240"/>
+    <footer>
+      <button id="cancel">Cancel</button>
+      <button id="ok" class="main">OK</button>
     </footer>
   </dialog>
 </form>

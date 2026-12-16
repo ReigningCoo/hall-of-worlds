@@ -175,15 +175,15 @@ impl TestClient {
         for _ in 0..ticks {
             self.world.action_clock.advance(1);
             super::combat::land_ability(&mut self.client, &mut self.world);
-            act(&mut self.client, &mut self.world);
+            act(&mut self.client, &mut self.world, 6);
         }
     }
 
     fn let_time_pass(&mut self) {
-        act(&mut self.client, &mut self.world);
+        act(&mut self.client, &mut self.world, 6);
         while self.time_passes && !self.client.waiting.is_empty() {
             self.world.action_clock.advance(1);
-            act(&mut self.client, &mut self.world);
+            act(&mut self.client, &mut self.world, 6);
         }
     }
 

@@ -42,6 +42,7 @@ mod ointment;
 mod parcel;
 mod part;
 mod paste;
+mod pet;
 mod pouch;
 mod powder;
 mod ring;

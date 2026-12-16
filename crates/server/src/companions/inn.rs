@@ -47,6 +47,17 @@ pub(super) fn may_come(
     size: u8,
 ) -> Result<(), CompanionRefusal> {
     let (with_you, _) = counted(client);
+    may_come_with(client, kind, with_you, size)
+}
+
+/// As `may_come`, with these already with the client (counting ones about
+/// to be).
+pub(super) fn may_come_with(
+    client: &Client,
+    kind: CompanionKind,
+    with_you: WithYou,
+    size: u8,
+) -> Result<(), CompanionRefusal> {
     let slots = GroupSlots {
         players: 1 + client.mates().len() as u8,
         invites: 0,

@@ -113,6 +113,8 @@ pub fn look_of(item: &Item) -> Option<Look> {
             return Some(look.map_or(Look::Food(ItemKind::RawMeat), Look::Butchered));
         }
         ItemKind::Spoiled => return item.spoiled().map(|form| Look::Spoiled(form.spoils)),
+        // A pet for sale: the animal (companions plan PR 7).
+        ItemKind::Pet => return item.pet().and_then(super::pet::pet_look),
         _ => {}
     }
     // Blanks before stock, which draws any other work piece.

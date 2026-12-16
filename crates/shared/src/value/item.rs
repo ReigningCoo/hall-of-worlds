@@ -23,6 +23,10 @@ pub fn each(item: &Item) -> u64 {
     if let Some(copper) = item.kind.coin_value() {
         return copper * FINE_PER_COPPER;
     }
+    // A pet for sale, by its animal (companions plan PR 7).
+    if let Some(pet) = item.pet() {
+        return crate::pet::fine(&pet.animal);
+    }
     let times = quality_times(item.quality.unwrap_or_default());
     let own = raw::of(item).unwrap_or_else(|| made(item));
     // A broken arrow or deformed bullet: still shot, worth a quarter.

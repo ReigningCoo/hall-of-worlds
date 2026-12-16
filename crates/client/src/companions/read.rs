@@ -1,12 +1,14 @@
 //! The server's news of the player's own companions: every one owned
 //! (`CompanionNews::All`), one changed (`Changed`), into `OwnCompanions`; an
-//! ask refused (`Refused`) said as a notice in `companion.ftl`'s words.
+//! ask refused (`Refused`) said as a notice in `companion.ftl`'s words; a
+//! pet newly owned waits to be named (`naming.rs`).
 
 use bevy::prelude::*;
 use shared::companion::CompanionNews;
 use shared::lang::{Args, Lang};
 use shared::protocol::ServerMessage;
 
+use super::naming::Naming;
 use crate::common::companions::OwnCompanions;
 use crate::common::{GameView, Session, Wording};
 use crate::connection::FromServer;
@@ -33,6 +35,7 @@ pub(super) fn take(owned: &mut OwnCompanions, news: &CompanionNews, lang: &Lang)
 pub(super) fn read_server(
     mut from_server: MessageReader<FromServer>,
     mut owned: ResMut<OwnCompanions>,
+    mut naming: ResMut<Naming>,
     wording: Res<Wording>,
     mut notify: MessageWriter<Notify>,
 ) {
@@ -40,6 +43,7 @@ pub(super) fn read_server(
         let ServerMessage::Companion(news) = message else {
             continue;
         };
+        naming.hear(&owned, news);
         if let Some(words) = take(&mut owned, news, &wording.0) {
             notify.write(Notify(words));
         }
@@ -52,9 +56,13 @@ pub(super) fn forget_when_gone(
     session: Res<Session>,
     view: Res<State<GameView>>,
     mut owned: ResMut<OwnCompanions>,
+    mut naming: ResMut<Naming>,
 ) {
     let gone = !session.is_playing() || *view.get() == GameView::Connecting;
     if gone && !owned.owned.is_empty() {
         owned.owned.clear();
+    }
+    if gone && naming.heard {
+        naming.forget();
     }
 }

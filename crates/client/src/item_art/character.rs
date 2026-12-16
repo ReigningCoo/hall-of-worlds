@@ -206,6 +206,7 @@ fn piece_look(worn: &WornLook) -> Option<Look> {
         | ItemForm::Egg(_)
         | ItemForm::Butchered(_)
         | ItemForm::Spoiled(_)
+        | ItemForm::Pet(_)
         | ItemForm::Food(_)
         | ItemForm::Yeast(_)
         | ItemForm::Log(_)

@@ -11,7 +11,8 @@ The player's orders to their own companions (companions plan PR 4, `docs/context
 - `companions/open.rs`: `open_panel` (`OpenCompanionsPanel` opens it, or raises it if open), `notice_closed` (its close button, leaving the game).
 - `companions/show.rs`: `show_panel` (a row per companion: name, `what` (Pet, Hireling or Escorted, ", at the inn" when not with them), its stance in a dropdown, a hireling's `script_words`, Leave here when with them or Call when kept, greyed outside The Way Inn and for an escortee (`may_place`), Dismiss; "You have no companions."), drawn again when `OwnCompanions` changes or the player goes into or out of the inn.
 - `companions/input.rs`: `ask_of` (a row's stance chosen, unless it already holds it; Leave here, Call), `read_events`, Dismiss asking first (`dismiss_question`, the `asking` dialog).
-- `companions/markup.rs`: `PANEL` (`companions/panel`, a `panel moveable`: `none`, the `list` table from the `row` template: `name`, `what`, `stance`, `script`, `leave`, `call`, `dismiss`; the `asking` dialog with `question`, `really_dismiss`, `keep`).
+- `companions/naming.rs` (PR 7): `Naming` (pets newly owned after the first `All` since joining, and Rename's asks, waiting in turn), `spawn_naming`, `show_naming` ("What will you call your new rabbit?" with the name it came with), `answer_naming` (OK sends `CompanionAsk::Rename` with what is typed; Cancel or Esc keeps the name).
+- `companions/markup.rs`: `PANEL` (`companions/panel`, a `panel moveable`: `none`, the `list` table from the `row` template: `name`, `what`, `stance`, `script`, `leave`, `call`, `rename`, `dismiss`; the `asking` dialog with `question`, `really_dismiss`, `keep`); `NAMING` (its own `naming` document: the `dialog` with `question`, the `name` box, `cancel` and `ok`).
 
 ## Public API
 
@@ -30,4 +31,4 @@ The player's orders to their own companions (companions plan PR 4, `docs/context
 ## Notes
 
 - No key of its own: the panel opens from the Group panel (G) and the menu of choices on a companion.
-- The right-hand column is kept for a hireling's script dropdown and toggles (PR 12); it says the script only for now. Dismiss, calling and leaving at the inn come with later PRs (the server already takes `Dismiss` and `Rename`).
+- The right-hand column is kept for a hireling's script dropdown and toggles (PR 12); it says the script only for now. Rename (PR 7) asks for the name in the naming requester; the server checks it (`BadName`).

@@ -83,6 +83,11 @@ impl Pet {
     }
 }
 
+/// A name for an animal from `seed` (pets for sale, `shared::pet`).
+pub fn animal_name(seed: Seed) -> String {
+    pet_name(&mut seed.rng())
+}
+
 /// A name for an animal: a short, homely sound.
 pub(super) fn pet_name(rng: &mut Rng) -> String {
     let mut name = String::new();

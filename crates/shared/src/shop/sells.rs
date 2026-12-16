@@ -212,7 +212,9 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
         // Recipe scrolls of any real dish (`shared::recipe`), rolled from the
         // item's seed; inns and taverns keep a few from their kitchens.
         BuildingKind::ScrollShop => &[(Recipe, 3), (Lantern, 1), (SmallBox, 1)],
-        BuildingKind::Inn | BuildingKind::Tavern => &[(Recipe, 1)],
+        // An inn's stable sells tame animals as pets (companions plan PR 7).
+        BuildingKind::Inn => &[(Recipe, 1), (ItemKind::Pet, 1)],
+        BuildingKind::Tavern => &[(Recipe, 1)],
         // Jewellery's tools, ingots, gems and abrasives (`jewellers.rs`).
         BuildingKind::Jeweller => super::jewellers::JEWELLER,
         BuildingKind::GemCutter => super::jewellers::GEM_CUTTER,

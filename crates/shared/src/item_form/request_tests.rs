@@ -89,6 +89,7 @@ fn material_of(form: &ItemForm) -> Option<Material> {
         | ItemForm::Lantern(_)
         | ItemForm::Butchered(_)
         | ItemForm::Spoiled(_)
+        | ItemForm::Pet(_)
         | ItemForm::Sheath(_) => {
             return None;
         }

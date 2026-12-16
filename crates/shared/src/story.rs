@@ -44,7 +44,7 @@ pub use facts::{
     RewardPart, Season, Stake, State, TimeAgo, Trait, Weather,
 };
 pub use household::{Household, Person};
-pub use pet::{Pet, PetKind};
+pub use pet::{Pet, PetKind, animal_name};
 pub use place::{Condition, PlaceDescription, PlaceKind};
 pub use plot::{choose_reason, tell};
 pub use render::reward_text;

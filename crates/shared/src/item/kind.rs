@@ -30,8 +30,8 @@ pub enum ItemKind {
     RawMeat,
     /// A cut of meat from a corpse (`shared::butchery`), with quality: animal, name, grams in form.
     Meat,
-    /// A hide, organ, fat or other part of a corpse (`shared::butchery`), with quality: see form.
-    AnimalPart,
+    AnimalPart, // A corpse's hide, organ, fat or other part (`shared::butchery`), with quality.
+    Pet,        // A tame animal for sale (`shared::pet`), becoming a companion when bought.
     Spoiled, // Gone off (`shared::durability`): Rotten Food, Waste or a Spoiled Potion by its form.
     ArmArmour,
     ArmingCap,
