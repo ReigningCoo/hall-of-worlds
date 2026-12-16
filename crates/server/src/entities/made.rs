@@ -16,7 +16,8 @@ use crate::storage::SiteId;
 pub(super) const DEV_MOB_NUMBERS: u32 = 1 << 31;
 /// A site's quest boss: kept like a level's own (`dead` while it is down).
 pub(crate) const BOSS_NUMBER: u32 = DEV_MOB_NUMBERS - 1;
-/// Someone a quester escorts (`escortee`): never kept.
+/// Someone a quester escorts (`escortee`), or a character's companion
+/// (`companion`): never kept.
 pub(super) const ESCORT_NUMBER: u32 = BOSS_NUMBER - 1;
 /// Numbers from here up to the escortee's are extras a quest's "Slay" brings
 /// (`quest_mobs`): never kept.
@@ -74,6 +75,7 @@ impl Mob {
             still: false,
             kept_in: None,
             escort: None,
+            companion: None,
             inn: None,
             title: None,
             seen_by: None,

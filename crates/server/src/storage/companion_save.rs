@@ -1,0 +1,25 @@
+//! What is saved of a character's companion (companions plan PR 2): its
+//! record (`shared::companion::Companion`), how its body is rolled, and
+//! whether it lies knocked out. The same on every world: it goes wherever
+//! its owner goes.
+
+use serde::{Deserialize, Serialize};
+use shared::companion::Companion;
+use shared::creature::CreatureKind;
+use shared::gender::Gender;
+use shared::rng::Seed;
+
+/// A companion as saved with its owner's character.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CompanionSave {
+    pub companion: Companion,
+    /// Its kind of creature.
+    pub creature: CreatureKind,
+    pub gender: Gender,
+    /// What its body is rolled from (`entities::spawn_as`): the same body
+    /// each time it is made.
+    pub seed: Seed,
+    /// Knocked out: it is made again lying down, with no Health.
+    #[serde(default)]
+    pub out: bool,
+}

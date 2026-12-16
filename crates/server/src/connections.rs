@@ -294,6 +294,8 @@ pub struct Client {
     pub(crate) busy: Vec<(shared::protocol::Busy, u32)>,
     /// Where and in which world it was last looked at for quests.
     pub(crate) quest_seen: crate::quests::Seen,
+    /// Its character's companions (`crate::companions`).
+    pub(crate) companions: crate::companions::Companions,
 }
 
 #[cfg(test)]

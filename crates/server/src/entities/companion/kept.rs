@@ -1,0 +1,85 @@
+//! A companion kept up each tick by `crate::companions`: told its name,
+//! stance and side, and who its owner last went for; and companions whose
+//! owner has gone from the world taken away.
+
+use std::collections::BTreeSet;
+
+use shared::companion::Stance;
+use shared::id::Id;
+
+use super::super::{Mob, cells_apart};
+use crate::ServerWorld;
+use crate::storage::SiteId;
+
+/// How long after its owner last harmed someone a companion counts them as
+/// who its owner goes for, in action ticks (10 s, Claude).
+const ASSIST_TICKS: u64 = 200;
+
+/// What a companion is told of its owner each tick.
+pub(crate) struct Orders<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) stance: Stance,
+    /// Its side: the owner, their group mates and all their companions.
+    pub(crate) side: &'a [Id],
+}
+
+impl ServerWorld {
+    /// Gives companion `id`, on level `place`, its `orders`, and whom its
+    /// owner went for last (the nearest). Whether it lies knocked out; `None`
+    /// if it isn't there.
+    pub(crate) fn order_companion(
+        &mut self,
+        place: (SiteId, u32),
+        id: Id,
+        orders: &Orders,
+        tick: u64,
+    ) -> Option<bool> {
+        let population = self.populations.0.get_mut(&place)?;
+        let index = population.mobs.iter().position(|mob| mob.id == id)?;
+        let (owner, at) = {
+            let mob = &population.mobs[index];
+            (mob.companion()?.owner, mob.position)
+        };
+        let since = tick.saturating_sub(ASSIST_TICKS);
+        let went_for =
+            |mob: &&Mob| !orders.side.contains(&mob.id) && mob.harmed_by.harmed_since(owner, since);
+        let assist = (population.mobs.iter().filter(went_for))
+            .min_by_key(|mob| cells_apart(mob.position, at))
+            .map(|mob| mob.id);
+        let mob = &mut population.mobs[index];
+        let position = mob.position;
+        let tie = mob.companion.as_mut()?;
+        if tie.name != orders.name {
+            tie.name = orders.name.to_owned();
+        }
+        if tie.stance != orders.stance {
+            tie.stance = orders.stance;
+            tie.stay = None;
+        }
+        // Told to stay, it keeps to the cell it was on.
+        if tie.stance == Stance::Stay && tie.stay.is_none() {
+            tie.stay = Some(position);
+        }
+        tie.side = orders.side.to_vec();
+        tie.assist = assist;
+        Some(tie.out)
+    }
+
+    /// Takes away every companion not in `wanted`: its owner has gone from
+    /// this world (logged out, or gone to another). It is made again from
+    /// their save wherever they turn up.
+    pub(crate) fn sweep_companions(&mut self, wanted: &BTreeSet<Id>) {
+        for population in self.populations.0.values_mut() {
+            let stray = |mob: &Mob| mob.companion.is_some() && !wanted.contains(&mob.id);
+            let gone: Vec<Id> = (population.mobs.iter())
+                .filter(|mob| stray(mob))
+                .map(|mob| mob.id)
+                .collect();
+            if gone.is_empty() {
+                continue;
+            }
+            population.mobs.retain(|mob| !gone.contains(&mob.id));
+            population.due.retain(|(_, id)| !gone.contains(id));
+        }
+    }
+}

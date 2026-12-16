@@ -7,6 +7,7 @@ use shared::id::Id;
 
 use super::super::brain::{Hives, judge, think_hives};
 use super::super::choice::choose;
+use super::super::companion::mind_follow;
 use super::super::escortee::mind_escort;
 use super::super::noise::Overheard;
 use super::super::territory::mind_territory;
@@ -35,7 +36,14 @@ pub(in crate::entities) fn mind_mobs(
             }
             continue;
         }
-        sense(mob, due, around, overheard, tick);
+        // A companion knocked out senses nothing; one up keeps near its
+        // owner when it has nothing else to do (`companion`).
+        if !mob.knocked_out() {
+            sense(mob, due, around, overheard, tick);
+        }
+        if mind_follow(mob, around.spots, tick) {
+            due.insert((mob.energy.ready_at(tick, mob.speed), mob.id));
+        }
     }
     // Each hive thinks once for all its members (`brain::think_hives`).
     let sensed = (
@@ -46,7 +54,7 @@ pub(in crate::entities) fn mind_mobs(
     );
     think_hives(mobs, hives, due, sensed, tick);
     let thinking = (mobs.iter().enumerate())
-        .filter(|(_, mob)| !mob.still && !mob.peaceful())
+        .filter(|(_, mob)| !mob.still && !mob.peaceful() && !mob.knocked_out())
         .map(|(index, mob)| (index, &mob.think));
     for index in pick(thinking, tick, BUDGET) {
         think(&mut mobs[index], due, (around, hives), tick);

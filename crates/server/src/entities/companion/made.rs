@@ -1,0 +1,81 @@
+//! Making a companion's mob from how it was rolled: its kind, gender and
+//! seed, the same body each time it is made.
+
+use shared::behaviour::Band;
+use shared::creature::CreatureKind;
+use shared::gender::Gender;
+use shared::id::Id;
+use shared::mob::{Memory, Spawn, spawn_at};
+use shared::rng::Seed;
+
+use super::super::made::ESCORT_NUMBER;
+use super::super::{Mob, dressed};
+use super::Tie;
+use crate::ServerWorld;
+
+/// How a companion's body is rolled: its kind, gender and seed. Saved with
+/// its owner (`companions::CompanionSave`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct CompanionBody {
+    pub(crate) kind: CreatureKind,
+    pub(crate) gender: Gender,
+    pub(crate) seed: Seed,
+}
+
+/// A creature of `kind` rolled from `seed`, standing at `cell`, of `gender`
+/// (its attributes' gender bonus and its looks fitted to it), carrying no
+/// money.
+pub(crate) fn spawn_as(seed: Seed, kind: CreatureKind, gender: Gender, cell: (i64, i64)) -> Spawn {
+    let mut spawn = spawn_at(seed, kind, 0, cell);
+    if spawn.gender != gender {
+        let (rolled, own) = (spawn.gender.bonus(), gender.bonus());
+        for which in shared::sheet::Attribute::ALL {
+            let now = spawn
+                .attributes
+                .get(which)
+                .saturating_sub(rolled.get(which));
+            spawn.attributes.set(which, now + own.get(which));
+        }
+        spawn.gender = gender;
+        spawn.appearance = spawn.appearance.fitted(spawn.kind, gender);
+    }
+    spawn.coins = 0;
+    spawn
+}
+
+/// The band every companion of `owner` is in (owner: "a mob whose band is
+/// its owner's"): two of one kind with one owner are kin.
+pub(super) fn owners_band(owner: Id) -> Band {
+    Band(owner.seed().derive("companions").value())
+}
+
+/// A companion as a mob, standing at `cell`, dressed in what it was rolled
+/// with, its food foraged near world map point `at`.
+pub(crate) fn companion_mob(
+    world: &ServerWorld,
+    (id, at): (Id, (i64, i64)),
+    body: CompanionBody,
+    tie: Tie,
+    cell: (i64, i64),
+) -> Mob {
+    let spawn = Spawn {
+        number: ESCORT_NUMBER,
+        band: owners_band(tie.owner),
+        penned: false,
+        ..spawn_as(body.seed, body.kind, body.gender, cell)
+    };
+    let carrying = dressed(
+        spawn.kind,
+        &spawn.attributes,
+        &spawn.gear,
+        0,
+        world.made_now(),
+        &world.habitat_at(at),
+    );
+    let fearless = world.populations.1.of(body.kind).drives.courage >= 100;
+    Mob {
+        memory: Memory::default(),
+        companion: Some(Tie { fearless, ..tie }),
+        ..Mob::new(id, &spawn, &carrying, 0)
+    }
+}

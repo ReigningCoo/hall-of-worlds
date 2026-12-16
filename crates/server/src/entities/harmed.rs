@@ -107,6 +107,11 @@ pub(crate) fn harm_mob(
     let population = world.populations.0.get_mut(&place)?;
     let others = others_of(&population.mobs);
     let one = population.mobs.iter_mut().find(|one| one.id == mob)?;
+    // A companion is never harmed by its own side, nor once knocked out.
+    if one.knocked_out() || one.sides_with(by.id) {
+        return None;
+    }
+    let companion = one.companion().is_some();
     let limits = one.limits();
     one.vitals.hurt(harm, limits, tick, 0);
     let mut left = health_left(&one.vitals, limits, tick);
@@ -160,8 +165,12 @@ pub(crate) fn harm_mob(
     let keep = (one.id, one.home_level, one.home);
     let (memory, kept_with) = (one.memory.clone(), one.kept_with(place.0));
     let dead = one.health(tick) == Points::ZERO;
+    if dead && companion {
+        // Knocked out where it falls, never killed (`companion`).
+        one.knock_out();
+    }
     // Killed by a hunter, it is eaten: nothing is left of it (`hunt`).
-    let eaten = dead && super::hunt::eaten(&behaviours, &by, kind);
+    let eaten = dead && !companion && super::hunt::eaten(&behaviours, &by, kind);
     let lay = one.position;
     // Its band and allies who see it come to its help.
     let rallied = rally(population, mob, &by, (&others, &behaviours), place.0, tick);
@@ -169,11 +178,14 @@ pub(crate) fn harm_mob(
         let due = &mut population.due;
         super::hunt::feast(&mut population.mobs, (mob, lay), by.id, tick, due);
     }
-    record_of(world, kept_with, keep).memory = memory;
+    // A companion is kept with its owner's character, not the site.
+    if !companion {
+        record_of(world, kept_with, keep).memory = memory;
+    }
     for one in rallied {
         record_of(world, one.kept_with, one.keep).memory = one.memory;
     }
-    if dead {
+    if dead && !companion {
         bury(world, place, here_index, mob, !eaten);
     } else if let Some(half) = shared::mob::split_size(kind, size, by.struck, harm) {
         left = split_in_two(world, place, mob, half, (limits, tick)).unwrap_or(left);

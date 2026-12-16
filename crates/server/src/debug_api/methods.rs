@@ -52,7 +52,8 @@ pub(crate) fn add_server_methods(app: &mut App, data: Option<PathBuf>) {
     .add_debug_method("server.traps", trap::traps)
     .add_debug_method("server.puzzle", puzzle::puzzle)
     .add_debug_method("server.quests", crate::quests::debug_api::quests)
-    .add_debug_method("server.quest", crate::quests::debug_api::quest);
+    .add_debug_method("server.quest", crate::quests::debug_api::quest)
+    .add_debug_method("server.companion", crate::companions::debug_api::companion);
     app.init_resource::<crate::clock::TickHold>();
 }
 

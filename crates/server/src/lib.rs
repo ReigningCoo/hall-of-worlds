@@ -1,12 +1,11 @@
 //! The Hall of Worlds game server: the authoritative simulation. See
 //! `docs/context/server/server.md`.
 //!
-//! Native only. It runs either as the standalone `hall-of-worlds-server`
-//! binary (dedicated / Docker) or embedded in a native client for single
-//! player, on its own thread with its own Bevy world. The web client never
-//! includes it. Clients talk to it only through messages
-//! (`shared::protocol`), even when embedded. It saves its worlds, sites,
-//! characters (`storage`) and accounts (`accounts`) in its own data folder.
+//! Native only. It runs either as the standalone `hall-of-worlds-server` binary (dedicated /
+//! Docker) or embedded in a native client for single player, on its own thread with its own
+//! Bevy world. The web client never includes it. Clients talk to it only through messages
+//! (`shared::protocol`), even when embedded. It saves its worlds, sites, characters
+//! (`storage`) and accounts (`accounts`) in its own data folder.
 
 mod accounts;
 pub mod arena;
@@ -14,6 +13,7 @@ mod behaviours;
 mod blood;
 mod clock;
 mod combat;
+mod companions;
 mod connections;
 mod corpses;
 pub mod debug_api;

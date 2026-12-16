@@ -18,8 +18,8 @@ pub(super) const LEASH: i64 = 8;
 
 pub(super) fn is_territorial(mob: &Mob) -> bool {
     // Someone escorted keeps no territory: it follows its quester; nor do
-    // the inn's folk.
-    mob.temper() == Temper::Territorial && !mob.peaceful()
+    // the inn's folk, nor a companion.
+    mob.temper() == Temper::Territorial && !mob.peaceful() && mob.companion.is_none()
 }
 
 /// Remembers anyone it can see inside its territory, unless it likes them, and

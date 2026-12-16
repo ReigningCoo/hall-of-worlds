@@ -106,6 +106,7 @@ pub(super) fn welcome(
                 world.storage.load_inn_room(id)?,
                 world.storage.load_trading(id)?,
                 world.storage.load_tutorial(id)?,
+                world.storage.load_companions(id)?,
             );
             Ok((
                 character,
@@ -122,6 +123,7 @@ pub(super) fn welcome(
             client.action_bar = bar;
             (client.inn.room, client.trade) = (room.0, super::trade::Trading::loaded(room.1));
             client.inn.tutorial = crate::quests::TutorialState::loaded(room.2);
+            client.companions = crate::companions::Companions::loaded(room.3);
             client.show_saved(shown);
             client.decide_difficulty(difficulty, options.difficulties);
             (client.character, client.other_worlds) = character;

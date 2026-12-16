@@ -5,7 +5,7 @@
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
 use shared::id::Id;
-use shared::mob::{Spawn, spawn_at};
+use shared::mob::Spawn;
 use shared::quest::{Hook, Quest, QuestId, Target};
 use shared::rng::Seed;
 use shared::story::Role;
@@ -75,21 +75,7 @@ pub(super) fn escortee_id(client: &Client, quest: QuestId) -> Id {
 /// How the escortee is rolled, standing at `cell`: its look from its own
 /// seed, its gender the story's, carrying no money.
 pub(super) fn spawn(who: &Who, cell: (i64, i64)) -> Spawn {
-    let mut spawn = spawn_at(who.seed, who.kind, 0, cell);
-    if spawn.gender != who.gender {
-        let (rolled, own) = (spawn.gender.bonus(), who.gender.bonus());
-        for which in shared::sheet::Attribute::ALL {
-            let now = spawn
-                .attributes
-                .get(which)
-                .saturating_sub(rolled.get(which));
-            spawn.attributes.set(which, now + own.get(which));
-        }
-        spawn.gender = who.gender;
-        spawn.appearance = spawn.appearance.fitted(spawn.kind, who.gender);
-    }
-    spawn.coins = 0;
-    spawn
+    crate::entities::companion::spawn_as(who.seed, who.kind, who.gender, cell)
 }
 
 /// The escortee as a mob at `cell`, following its quester or not.

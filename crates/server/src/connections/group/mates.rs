@@ -29,6 +29,11 @@ impl Client {
         self.group.mates.contains(&id)
     }
 
+    /// The other members of this client's group (none outside one).
+    pub(crate) fn mates(&self) -> &[Id] {
+        &self.group.mates
+    }
+
     /// Notes `mates` as this client's group mates, for tests elsewhere.
     #[cfg(test)]
     pub(crate) fn set_mates_for_test(&mut self, mates: Vec<Id>) {

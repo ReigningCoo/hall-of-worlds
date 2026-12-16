@@ -200,6 +200,12 @@ pub(crate) fn kill(
     if !visit.can_see(at.0, at.1) {
         return Err("out of sight");
     }
+    // A companion is knocked out, never killed (`companion`).
+    if population.mobs[index].companion().is_some() {
+        let tick = world.action_clock.ticks();
+        world.knock_out_companion(mob, tick);
+        return Ok(());
+    }
     bury(world, place, here_index, mob, true);
     Ok(())
 }

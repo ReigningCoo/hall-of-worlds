@@ -137,8 +137,9 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             let Some(mob) = mobs.iter_mut().find(|mob| mob.id == id) else {
                 continue;
             };
-            // Developer tools' Still: whatever happened, it does nothing.
-            if mob.still {
+            // Developer tools' Still, or a companion knocked out: whatever
+            // happened, it does nothing.
+            if mob.still || mob.knocked_out() {
                 mob.doing = Doing::Idle;
                 mob.target = None;
                 continue;
@@ -196,6 +197,11 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
                     place,
                 )
             };
+            // A companion never takes stairs itself: it is brought along
+            // with its owner (`crate::companions`).
+            if mob.companion().is_some() {
+                crossing = None;
+            }
             // Slower up and down hills and through shallows.
             let cost = match crossing {
                 None => on_ground(level, relief.as_ref(), (was_spot, mob.spot), cost),

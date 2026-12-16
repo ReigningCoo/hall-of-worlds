@@ -85,13 +85,14 @@ pub(in super::super) fn choose(
         fear,
         chosen,
     };
+    // A companion only keeping near its owner is free to fight.
     let busy = matches!(
         mob.doing,
         Doing::Going { .. }
             | Doing::Following { .. }
             | Doing::Fleeing { .. }
             | Doing::Breakout { .. }
-    );
+    ) && !mob.following_owner();
     let doing = chosen.and_then(|choice| {
         if busy && !(matches!(choice, Choice::Flee(_)) && current != Some(choice)) {
             return None;
@@ -132,7 +133,8 @@ fn mind(mob: &Mob, def: &BehaviourDef, friends: i32, tick: u64) -> Mind {
     }
     Mind {
         drives: def.drives,
-        hurt: hurt(mob, tick),
+        // Shaken from being knocked out, it fears being hurt twice as much.
+        hurt: mob.shaken_hurt(hurt(mob, tick)),
         friends,
         fears_fire: def.fears_fire,
     }
