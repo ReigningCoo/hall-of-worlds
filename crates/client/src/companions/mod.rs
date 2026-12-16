@@ -1,0 +1,50 @@
+//! The player's orders to their own companions (companions plan PR 4): the
+//! news of them kept in `common::companions::OwnCompanions`, Stance ▸ and
+//! Companions in the menu of choices on one, and the Companions panel (a
+//! moving panel listing every companion owned with its stance; the Group
+//! panel shows the same as a section). Orders go to the server as
+//! `CompanionAsk`, which it checks. See `docs/context/client/companions.md`.
+
+use bevy::prelude::*;
+
+mod fab;
+mod input;
+mod markup;
+mod open;
+mod read;
+mod show;
+mod state;
+
+#[cfg(test)]
+mod tests;
+
+use crate::common::companions::{OpenCompanionsPanel, OwnCompanions};
+
+pub struct CompanionsPlugin;
+
+impl Plugin for CompanionsPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<OwnCompanions>()
+            .init_resource::<state::CompanionsPanel>()
+            .add_message::<OpenCompanionsPanel>()
+            .add_systems(
+                Update,
+                (
+                    fab::offer_orders.in_set(crate::common::FabSystems::Answer),
+                    fab::take_chosen,
+                ),
+            )
+            .add_systems(
+                Update,
+                (
+                    read::read_server,
+                    read::forget_when_gone,
+                    open::notice_closed,
+                    open::open_panel,
+                    input::read_events,
+                    show::show_panel,
+                )
+                    .chain(),
+            );
+    }
+}

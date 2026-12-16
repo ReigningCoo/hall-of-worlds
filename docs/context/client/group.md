@@ -17,7 +17,8 @@ Groups (the owner's name for parties; groups plan PRs 2 and 3 of 6, `docs/contex
 - `group/entry.rs`: `spawn_entry` (an entry on a dark box, `Pressable` with `MemberEntry(id)`: the picture (`ItemPicture` of `item_art::character_look_at` from the `EntityLook`, the square `Look::Character` tokens show, `PORTRAIT` 48 px or 32 for a companion, cached by look), the name, a Health bar over a Mana bar (`widgets::spawn_progress_bar` in the vitals circle's red and blue, `MemberBar`), and effects as 18 px icons (14 a companion's; `effect_bar::spawn_effect_icon`, shaded and with the effect bar's popup); offline or knocked out: picture and name faint), `MemberEntry`, `MemberBar`.
 - `group/bars.rs`: `share`, `fill_bars` (each bar from `OwnGroup::vitals` by `ToldVitals::now`, refilled locally, empty until told), `target_member` (a click or tap on an entry sets `common::Target` to them, member or companion, seen or not).
 - `group/fab.rs` (FAB menu plan PR 2): `offer_group` (Group ▸ on `FabCategory::Player`: Invite, Promote, Remove always in place, greyed by `invite_refused` and `member_refused`), `take_chosen` (`GroupAsk::Invite` by name, `Promote`, `Remove`).
-- `group/markup.rs`: `PANEL` (`group/panel`, a `panel moveable`: `who`, `invite`, `alone`, the `members` table from the `member` and `invited` templates, `count`, `leave`), `ASKED` (`group_asked/dialog`), `BUTTON`.
+- `group/companions.rs` (companions plan PR 4): the panel's section of the player's own companions from `common::companions::OwnCompanions`: `show_companions` (a row each, name and stance dropdown, drawn again when they change or the panel opens; "You have no companions."), `ask_of` (a row's new stance as `CompanionAsk::Stance`, the Companions button as `OpenCompanionsPanel`).
+- `group/markup.rs`: `PANEL` (`group/panel`, a `panel moveable`: `who`, `invite`, `alone`, the `members` table from the `member` and `invited` templates, `count`, `leave`; then `companions` (the button), `no_companions`, the `companion_list` table from the `companion` template), `ASKED` (`group_asked/dialog`), `BUTTON`.
 
 ## Public API
 
@@ -25,7 +26,7 @@ Groups (the owner's name for parties; groups plan PRs 2 and 3 of 6, `docs/contex
 
 ## Depends on
 
-- `common`: `OwnGroup`, `OpenGroupPanel`, `ToldVitals`, `Action`, `Preferences`, `GameView`, `Session`, `Other`, `HoverName`, `ServerTick`, `Target`.
+- `common`: `OwnGroup`, `OpenGroupPanel`, `companions` (`OwnCompanions`, `OpenCompanionsPanel`, the stances' dropdown lines), `ToldVitals`, `Action`, `Preferences`, `GameView`, `Session`, `Other`, `HoverName`, `ServerTick`, `Target`.
 - `effect_bar`: `spawn_effect_icon`, `timed`; `item_art`: `ItemPicture`, `character_look_at`.
 - `connection`: `FromServer`, `ToServer`.
 - `dom`: the markup, `Dom`, `UiEvent`, `UiValue`, `top_strip`; `widgets`: `ButtonPressed`, `ButtonTooltip`, `UiId`, `Pressable`, `Progress`, `spawn_progress_bar`.

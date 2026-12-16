@@ -18,6 +18,7 @@ mod character_create;
 mod character_select;
 mod chat;
 mod common;
+mod companions;
 mod connection;
 mod cooking;
 mod craft_panel;
@@ -248,6 +249,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(trade::TradePlugin);
             app.add_plugins(chat::ChatPlugin);
             app.add_plugins(group::GroupPlugin);
+            app.add_plugins(companions::CompanionsPlugin);
             app.add_plugins(debug_info::DebugInfoPlugin);
             app.add_plugins(tracked_quest::TrackedQuestPlugin);
             app.add_plugins(app_icon::AppIconPlugin);

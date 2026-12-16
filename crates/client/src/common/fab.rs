@@ -77,10 +77,14 @@ pub enum FabCategory {
     /// One of the player's own map marks on the world map: Remove Mark
     /// (`map_marks`), Travel here (`world_map`). Set by `world_map`.
     OwnMark,
+    /// One of the player's own companions (companions plan PR 4): Stance ▸,
+    /// Companions (`companions`). Set by `entities`, which leaves it and any
+    /// group mate's companion out of `Hostile`.
+    OwnCompanion,
 }
 
 /// Every category, in order.
-const ALL: [FabCategory; 21] = [
+const ALL: [FabCategory; 22] = [
     FabCategory::Named,
     FabCategory::Walkable,
     FabCategory::Creature,
@@ -102,6 +106,7 @@ const ALL: [FabCategory; 21] = [
     FabCategory::Land,
     FabCategory::Portal,
     FabCategory::OwnMark,
+    FabCategory::OwnCompanion,
 ];
 
 impl FabCategory {

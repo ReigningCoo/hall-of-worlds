@@ -1,7 +1,8 @@
 //! Groups (the owner's name for parties; groups plan PR 2 of 6): the player's
 //! group as the server tells it (`common::OwnGroup`), the invite requester,
 //! the Group panel (G, the Group button, or chat's `/group`), and the other
-//! members down the left (PR 3: picture, bars, effects). The rules
+//! members down the left (PR 3: picture, bars, effects), with a section of the
+//! player's own companions and their stances (companions plan PR 4). The rules
 //! are `shared::group`'s; the `/group` commands are chat's. See
 //! `docs/context/client/group.md`.
 
@@ -10,6 +11,7 @@ use bevy::prelude::*;
 mod asked;
 mod bars;
 mod button;
+mod companions;
 mod entries;
 mod entry;
 mod fab;
@@ -73,6 +75,7 @@ impl Plugin for GroupPlugin {
                     input::read_events,
                     show::list_invitable,
                     show::show_panel,
+                    companions::show_companions,
                 )
                     .chain(),
             );

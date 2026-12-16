@@ -201,3 +201,31 @@ fn companions_come_under_their_owner_small_in_a_group_and_full_size_alone() {
     assert_eq!(alone.len(), 1, "their own kept after the group ends");
     assert!(!alone[0].small, "full size alone");
 }
+
+#[test]
+fn the_companions_section_asks_for_a_new_stance_or_the_panel() {
+    use crate::common::companions::{OwnCompanions, stance_value};
+    use shared::companion::{Companion, CompanionAsk, Owned, Stance};
+    let who = Id::for_test(5);
+    let owner = shared::protocol::CharacterId(Id::for_test(1));
+    let owned = OwnCompanions {
+        owned: vec![Owned {
+            companion: Companion::pet(who, owner, "Rex".into()),
+            look: crate::common::member(5, "Rex").look,
+            with_you: true,
+        }],
+    };
+    let rows = [who];
+    let ask = |stance| {
+        let value = UiValue::Choice {
+            index: 0,
+            value: stance_value(stance),
+        };
+        super::companions::ask_of(&rows, &owned, "companion_stance", Some(0), &value)
+    };
+    assert_eq!(ask(Stance::Follow), None, "already following");
+    let stance = Stance::GuardMe;
+    assert_eq!(ask(stance), Some(Ok(CompanionAsk::Stance { who, stance })));
+    let pressed = super::companions::ask_of(&rows, &owned, "companions", None, &UiValue::Pressed);
+    assert_eq!(pressed, Some(Err(())));
+}

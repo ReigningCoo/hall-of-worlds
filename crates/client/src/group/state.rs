@@ -21,6 +21,8 @@ pub(super) struct GroupPanel {
     pub(super) invitable: Vec<(Id, String)>,
     /// The one chosen in the dropdown.
     pub(super) chosen: Option<Id>,
+    /// The player's own companions as the panel's section draws them, by row.
+    pub(super) companion_rows: Vec<Id>,
     /// The group or who can be invited changed: draw it again.
     pub(super) dirty: bool,
 }
