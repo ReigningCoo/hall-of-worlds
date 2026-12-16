@@ -29,6 +29,22 @@ pub(super) fn bed(model: &mut Model, length: f32, width: f32) {
     model.block(Stuff::Main, Vec3::new(-head, 250.0, 0.0), board(500.0));
 }
 
+/// A pet's basket (companions plan PR 5): a low wicker tub round a cushion.
+pub(super) fn basket(model: &mut Model) {
+    let (half, high) = (380.0, 90.0);
+    model.block(
+        Stuff::Main,
+        Vec3::new(0.0, high, 0.0),
+        Vec3::new(half, high, half * 0.8),
+    );
+    let cushion = Vec3::new(half - 60.0, 30.0, half * 0.8 - 60.0);
+    model.block(
+        Stuff::String,
+        Vec3::new(0.0, high * 2.0 + 10.0, 0.0),
+        cushion,
+    );
+}
+
 /// A chest with its lid shut, iron straps and a lock.
 pub(super) fn chest(model: &mut Model, length: f32) {
     let (high, deep) = (420.0, 520.0);

@@ -1,7 +1,7 @@
 //! What a wooden piece of furniture weighs: grams for its design in oak
 //! (Claude's first guesses), scaled by its wood's density.
 
-use super::super::{Barrel, BenchStyle, ChairStyle, Furniture};
+use super::super::{Barrel, Bed, BenchStyle, ChairStyle, Furniture};
 use super::FurnitureForm;
 use crate::bar::BarKind;
 use crate::bottle_rack::BottleRackKind;
@@ -63,6 +63,7 @@ fn in_oak(furniture: Furniture, cells: u32) -> u32 {
             Barrel::Topped => 28_000,
         },
         Furniture::Crates { crates } => 6_000 * crates.count() as u32,
+        Furniture::Bed { bed: Bed::Basket } => 2_000,
         Furniture::Bed { .. } => 18_000 * cells,
         Furniture::Chest { .. } => 12_000 * cells,
         Furniture::Wardrobe { .. } => 40_000 * cells,

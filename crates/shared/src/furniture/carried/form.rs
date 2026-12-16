@@ -5,8 +5,8 @@
 use serde::{Deserialize, Serialize};
 
 use super::super::{
-    BenchStyle, ChairStyle, Furniture, Holder, Material as PieceMaterial, Piece, TableStyle, Wood,
-    footprint,
+    Bed, BenchStyle, ChairStyle, Furniture, Holder, Material as PieceMaterial, Piece, TableStyle,
+    Wood, footprint,
 };
 use crate::door::Side;
 use crate::item::Shape;
@@ -131,6 +131,7 @@ pub fn design_name(furniture: Furniture) -> String {
             1 => "Crate".to_owned(),
             count => format!("Stack of {count} Crates"),
         },
+        Furniture::Bed { bed: Bed::Basket } => "Pet Basket".to_owned(),
         Furniture::Bed { bed } => format!("{bed:?} Bed"),
         other => Holder::of(other).map_or_else(|| "Furniture".to_owned(), Holder::name),
     }

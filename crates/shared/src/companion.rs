@@ -7,11 +7,14 @@
 //! What a companion is (`Companion`), its stance, tricks, script, toggles,
 //! pay and morale; how many may be with you (`Limits` from Social › Animals
 //! and Social › Leading, never more than the group's size, hirelings taking
-//! group slots: `may_bring`); what a client asks (`CompanionAsk`) and is told
+//! group slots: `may_bring`); how many are kept at The Way Inn (`Keeping`:
+//! beds and pets' baskets) and whether one more may be owned (`may_own`);
+//! what a client asks (`CompanionAsk`) and is told
 //! (`CompanionNews`), and why an ask was refused (`CompanionRefusal`, worded
-//! in `companion.ftl`). The server's and client's sides come in later PRs.
+//! in `companion.ftl`).
 
 mod ask;
+mod keeping;
 mod kind;
 mod limits;
 mod look;
@@ -25,6 +28,7 @@ mod stance;
 mod trick;
 
 pub use ask::CompanionAsk;
+pub use keeping::{Keeping, may_own};
 pub use kind::CompanionKind;
 pub use limits::{GroupSlots, Limits, WithYou, limit, may_bring};
 pub use look::CompanionLook;

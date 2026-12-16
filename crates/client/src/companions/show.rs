@@ -1,11 +1,14 @@
 //! The open Companions panel drawn from `OwnCompanions`: a row per
 //! companion (its name, what it is and whether it is with the player or kept
-//! at The Way Inn, its stance chosen in a dropdown, a hireling's script).
+//! at The Way Inn, its stance chosen in a dropdown, a hireling's script,
+//! Leave here or Call, only at the inn, and Dismiss).
 
 use bevy::prelude::*;
 use shared::companion::{CompanionKind, Owned};
+use shared::protocol::LevelKind;
 
 use super::state::CompanionsPanel;
+use crate::common::CurrentDungeon;
 use crate::common::companions::{OwnCompanions, stance_options, stance_value};
 use crate::dom::Dom;
 
@@ -34,13 +37,24 @@ pub(super) fn script_words(one: &Owned) -> String {
     }
 }
 
-/// Draws the panel again when the companions change.
+/// Whether a row's Leave here or Call may be pressed: only at The Way Inn,
+/// and never to leave an escortee there.
+pub(super) fn may_place(one: &Owned, at_inn: bool) -> bool {
+    at_inn && !(one.with_you && one.companion.kind == CompanionKind::Escort)
+}
+
+/// Draws the panel again when the companions change, or the player goes
+/// into or out of the inn.
 pub(super) fn show_panel(
     owned: Res<OwnCompanions>,
+    dungeon: Res<CurrentDungeon>,
     mut panel: ResMut<CompanionsPanel>,
+    mut was_at_inn: Local<bool>,
     mut dom: Dom,
 ) {
-    if !panel.is_open() || !(panel.dirty || owned.is_changed()) {
+    let at_inn = (dungeon.info.as_ref()).is_some_and(|info| info.kind == LevelKind::Inn);
+    let moved = std::mem::replace(&mut *was_at_inn, at_inn) != at_inn;
+    if !panel.is_open() || !(panel.dirty || owned.is_changed() || moved) {
         return;
     }
     panel.dirty = false;
@@ -55,6 +69,12 @@ pub(super) fn show_panel(
         dom.set_options(&stance, stance_options());
         dom.set(&stance, "value", &stance_value(one.companion.stance));
         dom.set_text(&format!("companions/script.{at}"), script_words(one));
+        let allowed = may_place(one, at_inn);
+        for (button, shown) in [("leave", one.with_you), ("call", !one.with_you)] {
+            let id = format!("companions/{button}.{at}");
+            dom.set_flag(&id, "hidden", !shown);
+            dom.set_flag(&id, "disabled", !allowed);
+        }
         panel.rows.push(one.companion.id);
     }
 }

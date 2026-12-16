@@ -42,7 +42,7 @@ pub(super) fn show_inn(
     for (row, bed) in Bed::ALL.into_iter().enumerate() {
         for (i, facing) in facings.into_iter().enumerate() {
             let at = (x + 3 * i as i64, y - 6 + 3 * row as i64);
-            let size = (Bed::LENGTH, bed.width());
+            let size = (bed.length(), bed.width());
             pieces.push(piece(at, size, facing, Furniture::Bed { bed }, Wood::Oak));
         }
     }

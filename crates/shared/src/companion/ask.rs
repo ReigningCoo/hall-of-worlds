@@ -19,4 +19,22 @@ pub enum CompanionAsk {
     Rename { who: Id, name: String },
     /// Lets it go: a hireling leaves with what it was given, a pet goes free.
     Dismiss(Id),
+    /// At The Way Inn: one kept there comes with them again (PR 5).
+    Call(Id),
+    /// At The Way Inn: one with them stays in their room, in a free bed or
+    /// basket (PR 5).
+    Leave(Id),
+}
+
+impl CompanionAsk {
+    /// The companion it is about.
+    pub fn who(&self) -> Id {
+        match self {
+            Self::Stance { who, .. }
+            | Self::Script { who, .. }
+            | Self::Toggles { who, .. }
+            | Self::Rename { who, .. } => *who,
+            Self::Dismiss(who) | Self::Call(who) | Self::Leave(who) => *who,
+        }
+    }
 }

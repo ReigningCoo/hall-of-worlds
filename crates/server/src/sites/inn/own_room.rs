@@ -34,6 +34,13 @@ impl Visit {
     pub(crate) fn own_rooms(&self) -> Option<SiteId> {
         self.own_room
     }
+
+    /// Upstairs in the inn as the player sees it (their own pieces on it),
+    /// while they are there: where their kept companions are seen.
+    pub(crate) fn inn_upstairs(&self) -> Option<&shared::dungeon::Level> {
+        let upstairs = self.id.is_inn() && self.index == inn::UPSTAIRS;
+        upstairs.then_some(&self.level.level)
+    }
 }
 
 /// Whether someone on `level`, in cell `at`, is in an own room of the inn,

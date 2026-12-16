@@ -34,7 +34,7 @@ pub(super) fn kept(test: &mut TestClient) {
     keep(std::slice::from_mut(&mut test.client), &mut test.world);
 }
 
-fn mob(test: &TestClient, id: Id) -> Option<Mob> {
+pub(super) fn mob(test: &TestClient, id: Id) -> Option<Mob> {
     let mut mobs = test.world.populations.0.values().flat_map(|p| &p.mobs);
     mobs.find(|mob| mob.id == id).cloned()
 }
@@ -140,22 +140,22 @@ fn asks_change_only_the_players_own_companions() {
         who: id,
         stance: Stance::Stay,
     };
-    assert!(ask(&mut test.client, world, stance));
+    assert!(ask(&mut test.client, world, stance, 6));
     let bad = CompanionAsk::Rename {
         who: id,
         name: "  ".into(),
     };
-    assert!(ask(&mut test.client, world, bad));
+    assert!(ask(&mut test.client, world, bad, 6));
     let script = CompanionAsk::Script {
         who: id,
         script: None,
     };
-    assert!(ask(&mut test.client, world, script));
+    assert!(ask(&mut test.client, world, script, 6));
     let other = CompanionAsk::Stance {
         who: Id::for_test(5),
         stance: Stance::Free,
     };
-    assert!(ask(&mut test.client, world, other));
+    assert!(ask(&mut test.client, world, other, 6));
     let news = told(&test.send(&[]));
     assert!(
         matches!(&news[0], CompanionNews::Changed(one) if one.companion.stance == Stance::Stay)
@@ -174,7 +174,8 @@ fn asks_change_only_the_players_own_companions() {
     assert!(ask(
         &mut test.client,
         &mut test.world,
-        CompanionAsk::Dismiss(id)
+        CompanionAsk::Dismiss(id),
+        6
     ));
     assert!(test.client.companions.kept.is_empty());
     assert!(test.world.escortee_at(id).is_none());

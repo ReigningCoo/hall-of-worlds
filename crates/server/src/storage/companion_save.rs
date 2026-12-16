@@ -1,7 +1,7 @@
 //! What is saved of a character's companion (companions plan PR 2): its
 //! record (`shared::companion::Companion`), how its body is rolled, and
-//! whether it lies knocked out. The same on every world: it goes wherever
-//! its owner goes.
+//! whether it lies knocked out or is kept at The Way Inn. The same on every
+//! world: it goes wherever its owner goes.
 
 use serde::{Deserialize, Serialize};
 use shared::companion::Companion;
@@ -22,4 +22,8 @@ pub struct CompanionSave {
     /// Knocked out: it is made again lying down, with no Health.
     #[serde(default)]
     pub out: bool,
+    /// Kept at The Way Inn, in a bed or basket of their own rooms, rather
+    /// than with them (companions plan PR 5).
+    #[serde(default)]
+    pub at_inn: bool,
 }

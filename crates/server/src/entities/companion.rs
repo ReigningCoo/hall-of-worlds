@@ -51,6 +51,9 @@ pub(crate) struct Tie {
     pub(crate) shaken: Option<u64>,
     /// Never afraid (a fearless race's pet): getting up doesn't shake it.
     pub(crate) fearless: bool,
+    /// Kept at The Way Inn (PR 5): staying by its bed or basket, seen only
+    /// by its owner.
+    pub(crate) kept: bool,
 }
 
 impl Tie {
@@ -69,6 +72,7 @@ impl Tie {
             out: false,
             shaken: None,
             fearless: false,
+            kept: false,
         }
     }
 

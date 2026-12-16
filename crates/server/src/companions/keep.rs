@@ -1,6 +1,8 @@
 //! Every tick, in each world: companions brought to their owner's level,
 //! held off it while they are on the world map or in the Hall, told their
-//! owner's side and stance, and taken away once their owner has left.
+//! owner's side and stance, and taken away once their owner has left; those
+//! kept at The Way Inn seen in their room while their owner is upstairs
+//! there (`room.rs`).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -8,6 +10,7 @@ use shared::id::Id;
 use shared::spot::Spot;
 
 use super::Kept;
+use super::room::{keep_in_room, room_cells};
 use super::shown::note;
 use super::tell::tell_all_once;
 use crate::ServerWorld;
@@ -52,11 +55,25 @@ fn keep_theirs(
         .as_ref()
         .map(|visit| (visit.population(), visit.spot()));
     let at = client.world_position();
+    let room = room_cells(client, world);
     let mut changed = false;
     for kept in &mut client.companions.kept {
         let id = kept.save.companion.id;
-        bring(world, kept, here, at);
-        let Some((place, _)) = here else {
+        let in_room = match kept.save.at_inn {
+            true => match keep_in_room(world, kept, room.as_ref(), at) {
+                Some(cell) => Some(cell),
+                None => continue,
+            },
+            false => {
+                bring(world, kept, here, at);
+                None
+            }
+        };
+        let place = match in_room {
+            Some(_) => room.as_ref().map(|(place, _)| *place),
+            None => here.map(|(place, _)| place),
+        };
+        let Some(place) = place else {
             note(kept, world, tick);
             continue;
         };
@@ -65,6 +82,7 @@ fn keep_theirs(
             name: &kept.save.companion.name,
             stance: kept.save.companion.stance,
             side: &side,
+            kept: in_room,
         };
         if let Some(out) = world.order_companion(place, id, &orders, tick)
             && out != kept.save.out

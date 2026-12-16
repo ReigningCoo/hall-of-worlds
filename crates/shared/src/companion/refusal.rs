@@ -20,11 +20,24 @@ pub enum CompanionRefusal {
     NotHireling,
     /// That name can't be used.
     BadName,
+    /// No bed is free for another hireling in their rooms at The Way Inn.
+    NoBed,
+    /// No basket is free for another pet in their rooms at The Way Inn.
+    NoPetBed,
+    /// Escortees are never kept at The Way Inn.
+    NotKept,
+    /// Calling and leaving companions is only done at The Way Inn.
+    NotAtInn,
+    /// Neither with them nor in a bed at the inn is there room for another
+    /// hireling.
+    NoRoomForHireling,
+    /// Nor for another pet.
+    NoRoomForPet,
 }
 
 impl CompanionRefusal {
     /// Every kind, with sample values (tests).
-    pub const SAMPLES: [Self; 7] = [
+    pub const SAMPLES: [Self; 13] = [
         Self::TooManyPets { most: 1 },
         Self::TooManyHirelings { most: 2 },
         Self::TooManyWithYou { most: 6 },
@@ -32,6 +45,12 @@ impl CompanionRefusal {
         Self::NotYours,
         Self::NotHireling,
         Self::BadName,
+        Self::NoBed,
+        Self::NoPetBed,
+        Self::NotKept,
+        Self::NotAtInn,
+        Self::NoRoomForHireling,
+        Self::NoRoomForPet,
     ];
 
     /// Its message in `companion.ftl`.
@@ -44,6 +63,12 @@ impl CompanionRefusal {
             Self::NotYours => "companion-not-yours",
             Self::NotHireling => "companion-not-hireling",
             Self::BadName => "companion-bad-name",
+            Self::NoBed => "companion-no-bed",
+            Self::NoPetBed => "companion-no-pet-bed",
+            Self::NotKept => "companion-not-kept",
+            Self::NotAtInn => "companion-not-at-inn",
+            Self::NoRoomForHireling => "companion-no-room-hireling",
+            Self::NoRoomForPet => "companion-no-room-pet",
         }
     }
 

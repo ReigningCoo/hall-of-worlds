@@ -66,7 +66,7 @@ impl Kind {
                 .chain(Sacks::ALL.map(|sacks| Furniture::Sacks { sacks }))
                 .collect(),
             Self::Bed => (Bed::ALL.into_iter())
-                .filter(|bed| bed.width() == size.1)
+                .filter(|bed| (bed.length(), bed.width()) == size)
                 .map(|bed| Furniture::Bed { bed })
                 .collect(),
             Self::Chest => (Chest::ALL.into_iter())

@@ -6,13 +6,17 @@
 //! world map or in the Hall (not seen there yet), told their owner's side and
 //! stance, and taken away once their owner has left the world. The client's
 //! asks (`ask`) change their stance, name, script and toggles or let them go;
-//! it is told of them all on joining and when one changes (`tell`).
+//! it is told of them all on joining and when one changes (`tell`). Those
+//! not with their owner are kept at The Way Inn, a bed or basket each
+//! (`inn`), seen in their room while their owner is upstairs there (`room`).
 
 mod ask;
 #[cfg(any(test, feature = "debug-api"))]
 mod give;
+mod inn;
 mod keep;
 mod look;
+mod room;
 mod shown;
 mod tell;
 
@@ -31,6 +35,7 @@ use crate::storage::CompanionSave;
 pub(crate) use ask::ask;
 #[cfg(any(test, feature = "debug-api"))]
 pub(crate) use give::{Rolled, give};
+pub(crate) use inn::keeps_someone;
 pub(crate) use keep::keep;
 pub(crate) use shown::tell_shown;
 
@@ -97,6 +102,8 @@ impl Kept {
     }
 }
 
+#[cfg(test)]
+mod inn_tests;
 #[cfg(test)]
 mod shown_tests;
 #[cfg(test)]

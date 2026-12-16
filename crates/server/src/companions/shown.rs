@@ -115,8 +115,12 @@ fn shown_to(clients: &[Client], i: usize) -> Vec<Row> {
     rows
 }
 
-/// A companion's row, once its look is known.
+/// A companion's row, once its look is known; none for one kept at The Way
+/// Inn.
 fn row(owner: &Client, kept: &Kept) -> Option<Row> {
+    if kept.save.at_inn {
+        return None;
+    }
     let mut look = kept.look.clone()?;
     look.companion = Some(CompanionLook {
         owner: owner.entity_id(),

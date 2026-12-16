@@ -9,9 +9,9 @@ The player's orders to their own companions (companions plan PR 4, `docs/context
 - `companions/fab.rs`: `offer_orders` (on `FabCategory::OwnCompanion`: Stance ▸ with every stance in `Stance::ALL`'s order, keys `companion.stance.<n>`, the one held greyed with what it does; Companions, `companion.panel`, opening the panel), `stance_items`, `stance_key`, `stance_of_key`, `take_chosen` (`CompanionAsk::Stance`, or `OpenCompanionsPanel`).
 - `companions/state.rs`: `CompanionsPanel` (the open document, its rows' companion ids, `dirty`).
 - `companions/open.rs`: `open_panel` (`OpenCompanionsPanel` opens it, or raises it if open), `notice_closed` (its close button, leaving the game).
-- `companions/show.rs`: `show_panel` (a row per companion: name, `what` (Pet, Hireling or Escorted, ", at the inn" when not with them), its stance in a dropdown, a hireling's `script_words`; "You have no companions."), drawn again when `OwnCompanions` changes.
-- `companions/input.rs`: `ask_of` (a row's stance chosen, unless it already holds it), `read_events`.
-- `companions/markup.rs`: `PANEL` (`companions/panel`, a `panel moveable`: `none`, the `list` table from the `row` template: `name`, `what`, `stance`, `script`).
+- `companions/show.rs`: `show_panel` (a row per companion: name, `what` (Pet, Hireling or Escorted, ", at the inn" when not with them), its stance in a dropdown, a hireling's `script_words`, Leave here when with them or Call when kept, greyed outside The Way Inn and for an escortee (`may_place`), Dismiss; "You have no companions."), drawn again when `OwnCompanions` changes or the player goes into or out of the inn.
+- `companions/input.rs`: `ask_of` (a row's stance chosen, unless it already holds it; Leave here, Call), `read_events`, Dismiss asking first (`dismiss_question`, the `asking` dialog).
+- `companions/markup.rs`: `PANEL` (`companions/panel`, a `panel moveable`: `none`, the `list` table from the `row` template: `name`, `what`, `stance`, `script`, `leave`, `call`, `dismiss`; the `asking` dialog with `question`, `really_dismiss`, `keep`).
 
 ## Public API
 

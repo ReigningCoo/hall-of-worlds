@@ -20,6 +20,7 @@
 mod builder;
 mod furnish;
 mod ground;
+mod keeping;
 mod mess;
 mod own_room;
 mod placing;
@@ -31,6 +32,7 @@ pub mod spots;
 mod upstairs;
 mod welcome;
 
+pub use keeping::{KeptSpots, own_furniture};
 pub use mess::{MessKind, MessMark};
 pub use own_room::{OwnRoom, own_room_at, own_rooms};
 pub use placing::{PlaceRefused, may_place};
