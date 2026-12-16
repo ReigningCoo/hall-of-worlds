@@ -83,16 +83,36 @@ pub(crate) fn settle_storage(
     }
     let now = crate::quests::unix_now().max(0) as u64;
     let mut changed = false;
+    let mut rotted = Vec::new();
     for item in tools.storage_mut() {
         changed |= item.settle_lying_food(now, celsius).seen();
-        changed |= item.settle_lying_decay(now, celsius).seen();
+        let decayed = item.settle_lying_decay(now, celsius);
+        changed |= decayed.seen();
+        rotted.extend(decayed.rotted_items());
     }
+    // A rotten one off a stack stays in the storage if it takes it, else
+    // falls by the bench.
+    let fallen: Vec<_> = (rotted.into_iter())
+        .filter_map(|item| tools.put(item.clone()).err().map(|_| item))
+        .collect();
+    rotted_by(world, key, fallen);
     if changed {
         let (id, index, at) = key;
         let saved = world.site_mut(id).levels.entry(index).or_default();
         saved.benches.insert(at, tools.clone());
     }
     tools
+}
+
+/// Lays what rotted off a stack kept on the furniture at `key` on the
+/// ground in its cell (`shared::durability`'s `rot_off.rs`).
+pub(crate) fn rotted_by(world: &mut ServerWorld, key: BenchKey, items: Vec<shared::item::Item>) {
+    if items.is_empty() {
+        return;
+    }
+    let (id, index, at) = key;
+    let level = world.site_mut(id).levels.entry(index).or_default();
+    crate::ground::lay_at(&mut level.ground, shared::spot::Spot::middle_of(at), items);
 }
 
 /// Keeps the tools on the bench at `key` and has them sent to everyone who

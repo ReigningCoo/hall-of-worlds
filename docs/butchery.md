@@ -14,7 +14,7 @@ Every part its kind can give is there, from the first:
 
 - **Meat**, in cuts. A big animal gives up to eight, a small one one. A young animal gives much less.
 - **Its hide or pelt**, from animals with fur or skin (not birds). A young animal's is a finer skin, such as calfskin.
-- **Organs**: liver, heart, kidneys, tongue and the rest, by the kind of animal. Some come only from some animals: sweetbreads from the young, testicles from males that haven't been gelded.
+- **Organs**: liver, heart, kidneys, tongue and the rest, by the kind of animal. Some come only from some animals: sweetbreads from the young, a cock's comb and a billy goat's scent glands only from males that haven't been gelded.
 - **Fats**, such as lard, suet and goose fat.
 - **Other parts**: bones, horn, hooves, sinew, feathers, down, hair, fleece, a wolf's fangs.
 

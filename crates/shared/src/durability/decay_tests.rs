@@ -24,6 +24,7 @@ fn part(piece: Piece, grams: u32) -> Item {
         piece,
         name: "Cattle Haunch".to_owned(),
         grams,
+        coat: None,
     }));
     item
 }

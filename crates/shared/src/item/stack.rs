@@ -7,8 +7,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::id::Id;
-use crate::item::{Item, Known};
-use crate::item_form::ItemForm;
+use crate::item::Item;
 
 /// How big a stack may get. The server's to set (`HOW_STACK_GRAMS_PER_CELL`,
 /// `HOW_STACK_MAX`), and it tells clients in `Welcome`.
@@ -129,7 +128,9 @@ impl Item {
     /// ids, when they were made and what is stacked on them. Going by what is
     /// known, the server's answer gives nothing away.
     pub fn looks_like(&self, other: &Item) -> bool {
-        self.container().is_none() && self.as_compared() == other.as_compared()
+        self.container().is_none()
+            && self.shape() == other.shape()
+            && self.as_compared() == other.as_compared()
     }
 
     /// Takes the top off a stack. `None` if it is alone. One off a counted stack is
@@ -182,88 +183,37 @@ impl Item {
         let above = std::mem::take(&mut part.above);
         self.above.push(part);
         self.above.extend(above);
+        self.oldest_on_top();
+    }
+
+    /// A stack of separate items that decay, each with its own condition
+    /// (butchered parts), is kept with the lowest condition on top, the
+    /// first to come off: the oldest is used first (owner, 2026-12-15).
+    /// Items stacked together decay at the same pace, so sorting on joining
+    /// keeps it. The stack keeps its id: whichever comes to the bottom takes
+    /// it, swapping with the one that had it (a part joining may have none).
+    fn oldest_on_top(&mut self) {
+        let differ = self.above.iter().any(|one| one.condition != self.condition);
+        if !differ || crate::durability::decay_rule(self).is_none() {
+            return;
+        }
+        let stack_id = self.id;
+        let above = std::mem::take(&mut self.above);
+        let mut all = vec![std::mem::replace(self, Item::new(Id::NOBODY, self.kind))];
+        all.extend(above);
+        // Stable: alike ones keep their order. Highest condition at the bottom.
+        all.sort_by_key(|one| std::cmp::Reverse(one.condition.now));
+        if let Some(had) = all.iter().position(|one| one.id == stack_id) {
+            all[had].id = all[0].id;
+            all[0].id = stack_id;
+        }
+        let mut all = all.into_iter();
+        *self = all.next().expect("the stack had a bottom");
+        self.above = all.collect();
     }
 
     /// Whether `id` is one of the items stacked on this one.
     pub(super) fn has_above(&self, id: Id) -> bool {
         self.above.iter().any(|one| one.id == id)
-    }
-
-    /// What is compared to decide whether two look the same: as a client would see
-    /// it, without what differs between any two items.
-    fn as_compared(&self) -> Item {
-        let mut copy = self.clone();
-        copy.hide_secrets();
-        // What is known shows already, and knowing there is nothing shows nothing.
-        copy.known = Known::default();
-        copy.id = Id::NOBODY;
-        copy.made_at = None;
-        copy.above.clear();
-        copy.count = 1;
-        if copy.is_counted() {
-            // A counted stack joins at the average (durability plan).
-            copy.condition = Default::default();
-        }
-        // Clocks run on whatever they are stacked with; salted stays apart.
-        copy.decay = crate::durability::Decay {
-            salted: copy.decay.salted,
-            ..Default::default()
-        };
-        if let Some(ItemForm::Herb(herb)) = &mut copy.form {
-            // Each one looks a little different: a stack keys on herb and quality.
-            herb.look = 0;
-        }
-        if let Some(ItemForm::Fruit(fruit)) = &mut copy.form {
-            // Each one looks a little different: a stack keys on fruit and serving.
-            fruit.look = 0;
-        }
-        if let Some(ItemForm::Fungus(fungus)) = &mut copy.form {
-            // As fruit: a stack keys on fungus and serving.
-            fungus.look = 0;
-        }
-        if let Some(ItemForm::Vegetable(vegetable)) = &mut copy.form {
-            // As fruit: a stack keys on vegetable and serving.
-            vegetable.look = 0;
-        }
-        if let Some(ItemForm::Bottle(bottle)) = &mut copy.form {
-            // Shapes differ in a stack: it keys on the liquid, and a potion's
-            // on quality too (owner, 2026-11-17).
-            bottle.look = 0;
-            // Time in the glass isn't shown (its quality is): a counted stack
-            // keeps its bottom's.
-            bottle.glass = Default::default();
-            if !bottle.is_potion() {
-                copy.quality = None;
-            }
-        }
-        if let Some(ItemForm::Stock(stock)) = &mut copy.form {
-            // Pieces keep their own grams: they join, keyed on the rest,
-            // at the average condition by grams.
-            stock.grams = 0;
-            copy.condition = Default::default();
-        }
-        if let Some(ItemForm::Vessel(vessel)) = &mut copy.form {
-            vessel.glass = Default::default();
-        }
-        if let Some(ItemForm::Yeast(yeast)) = &mut copy.form {
-            // Each keeps its own clock and progress (owner, 2026-11-18): a
-            // stack keys on quality, and whether it is a starter still
-            // developing, and its strain.
-            *yeast = crate::yeast::YeastForm {
-                developing: u32::from(yeast.developing > 0),
-                strain: yeast.strain,
-                ..Default::default()
-            };
-        }
-        if let Some(ItemForm::Ring(ring)) = &mut copy.form {
-            for gem in ring
-                .settings
-                .iter_mut()
-                .filter_map(|setting| setting.gem.as_mut())
-            {
-                *gem = gem.as_compared();
-            }
-        }
-        copy
     }
 }

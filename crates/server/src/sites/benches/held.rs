@@ -155,10 +155,19 @@ fn settle_stored(world: &mut ServerWorld, key: BenchKey, storage: Storage, celsi
     };
     let now = unix_now();
     let mut changed = false;
+    let mut rotted = Vec::new();
     for item in stored.items_mut() {
         changed |= item.settle_lying_food(now, celsius).seen();
-        changed |= item.settle_lying_decay(now, celsius).seen();
+        let decayed = item.settle_lying_decay(now, celsius);
+        changed |= decayed.seen();
+        rotted.extend(decayed.rotted_items());
     }
+    // A rotten one off a stack stays in the chest if there is room, else
+    // falls by it.
+    let fallen: Vec<_> = (rotted.into_iter())
+        .filter_map(|item| stored.put(item.clone()).err().map(|_| item))
+        .collect();
+    super::rotted_by(world, key, fallen);
     if changed {
         let saved = world.site_mut(id).levels.entry(index).or_default();
         saved.stores.insert(at, stored.clone());

@@ -185,8 +185,9 @@ pub fn leather_of(item: &Item) -> Option<Material> {
 }
 
 /// The grams of thread a piece of thread stock or a sinew holds, if it is
-/// one.
+/// one: a stack of sinews' top, the one used.
 pub fn thread_grams(item: &Item) -> Option<u32> {
+    let item = item.top();
     if let Some(stock) = item.stock() {
         return (stock.stock == Stock::Thread).then_some(stock.grams);
     }

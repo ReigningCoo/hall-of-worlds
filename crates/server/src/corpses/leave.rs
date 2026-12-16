@@ -31,7 +31,9 @@ pub(crate) fn leave(
     let minutes = world.minutes().max(0.0) as u64;
     let corpse = Carcass::of_kind(dead.kind).map(|animal| {
         let condition = Condition::of(&animal, dead.id, dead.gender, minutes);
-        Corpse::new(&animal, dead.id, dead.kind.def().weight, condition)
+        let coat = dead.appearance.coat(dead.kind);
+        let coat = coat.or_else(|| dead.appearance.skin(dead.kind));
+        Corpse::new(&animal, dead.id, dead.kind.def().weight, condition).with_coat(coat)
     });
     let shown = Shown {
         kind: dead.kind,

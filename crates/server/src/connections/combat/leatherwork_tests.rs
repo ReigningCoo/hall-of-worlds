@@ -105,6 +105,7 @@ fn cow_hide(grams: u32) -> Item {
         piece: Cut::Hide,
         name: "hide".to_owned(),
         grams,
+        coat: None,
     }));
     item
 }
