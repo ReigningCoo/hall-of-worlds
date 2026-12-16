@@ -4,6 +4,7 @@
 //! from an edge, a line back to the point. Grows in quickly from its centre,
 //! or not at all with Reduce Motion.
 
+mod opens;
 mod parts;
 
 use bevy::prelude::*;
