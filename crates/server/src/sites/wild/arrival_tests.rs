@@ -1,12 +1,14 @@
 //! Exploring from a poi arrives outside it, and the client is told which
 //! poi's cutout the player stands in as it changes.
 
+use shared::id::Id;
+use shared::map_mark::{MapMark, MarkColour, MarkIcon};
 use shared::poi::PoiKind;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::site::{Exit, Generator, Site};
 use shared::wilderness::{ChunkPlan, Cutout};
 
-use super::arrival::FROM_STAIRS;
+use super::arrival::{FROM_STAIRS, arrival};
 use crate::connections::tests::TestClient;
 
 /// The first chunk near the start whose cutout `wanted` picks.
@@ -144,4 +146,79 @@ fn going_into_a_castle_or_fort_teaches_its_name_too() {
         "{name}"
     );
     assert!(test.client.character.pois[&poi.chunk].named);
+}
+
+/// A land point a long way from the cutout's poi but still near enough to go
+/// into it, outside its cutout: where the player stands for the marks' tests.
+fn beside_poi(test: &TestClient, cutout: &Cutout) -> (i64, i64) {
+    let world = &test.world;
+    let poi = cutout.poi();
+    let offsets = (-10..=10).flat_map(|dy| (-10..=10).map(move |dx| (dx, dy)));
+    offsets
+        .filter(|&(dx, dy)| (64..=100).contains(&(dx * dx + dy * dy)))
+        .map(|(dx, dy)| (poi.x + dx, poi.y + dy))
+        .find(|&(x, y)| {
+            let (cx, cy) = world.wilderness.wild.centre_of(x, y);
+            world.ground.elevation(x, y, world.conditions()).is_some() && !cutout.contains(cx, cy)
+        })
+        .expect("land beside the poi")
+}
+
+fn mark_at(at: (i64, i64)) -> MapMark {
+    MapMark {
+        id: Id::for_test(1),
+        at,
+        icon: MarkIcon::Bag,
+        colour: MarkColour::White,
+        auto: true,
+        pile: None,
+    }
+}
+
+/// Where Down from `point` would arrive with `marks`.
+fn arrival_with(test: &mut TestClient, point: (i64, i64), marks: Vec<MapMark>) -> (i64, i64) {
+    test.client.character.world_position = point;
+    test.client.character.marks = marks;
+    arrival(&test.client, &mut test.world)
+}
+
+#[test]
+fn exploring_near_a_poi_arrives_at_a_nearer_mark() {
+    let mut test = TestClient::new();
+    let cutout = cutout_near_start(&test, |cutout| cutout.offset().is_some());
+    let point = beside_poi(&test, &cutout);
+    let mark = test.world.wilderness.wild.centre_of(point.0, point.1);
+    assert_eq!(arrival_with(&mut test, point, vec![mark_at(mark)]), mark);
+    let answers = test.send(&[ClientMessage::Down]);
+    let told = answers.iter().find_map(|answer| match answer {
+        ServerMessage::InPoi { kind, .. } => Some(*kind),
+        _ => None,
+    });
+    assert_eq!(told, Some(None));
+    let at = test.client.visit.as_ref().expect("exploring").position();
+    assert!(!cutout.contains(at.0, at.1), "{at:?} is in the poi");
+}
+
+#[test]
+fn a_mark_further_than_the_poi_is_passed_by() {
+    let mut test = TestClient::new();
+    let cutout = cutout_near_start(&test, |cutout| cutout.offset().is_some());
+    let point = beside_poi(&test, &cutout);
+    let poi = *cutout.poi();
+    let without = arrival_with(&mut test, point, vec![]);
+    // As far again on the other side of the player.
+    let far = (2 * point.0 - poi.x, 2 * point.1 - poi.y);
+    let mark = test.world.wilderness.wild.centre_of(far.0, far.1);
+    assert_eq!(arrival_with(&mut test, point, vec![mark_at(mark)]), without);
+}
+
+#[test]
+fn a_mark_as_near_as_the_poi_is_passed_by() {
+    let mut test = TestClient::new();
+    let cutout = cutout_near_start(&test, |cutout| cutout.offset().is_some());
+    let point = beside_poi(&test, &cutout);
+    let poi = *cutout.poi();
+    let without = arrival_with(&mut test, point, vec![]);
+    let mark = test.world.wilderness.wild.centre_of(poi.x, poi.y);
+    assert_eq!(arrival_with(&mut test, point, vec![mark_at(mark)]), without);
 }
