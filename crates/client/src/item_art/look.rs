@@ -188,6 +188,9 @@ pub enum Look {
     /// A vessel, by which it is (`vessel.rs`), and its material and finish
     /// when not its kind's usual look (`skin.rs`).
     Vessel(shared::vessel::VesselKind, Option<super::Skin>),
+    /// A part taken from a corpse: a cut by its shape and meat, a hide in its
+    /// coat (`butchered/`).
+    Butchered(super::ButcheredLook),
     /// Bread, Dwarven Bread or Raw Meat: placeholders (`food.rs`).
     Food(shared::item::ItemKind),
     /// A fruit or nuts, or a big fruit's slice, by fruit and variant (`fruit.rs`).

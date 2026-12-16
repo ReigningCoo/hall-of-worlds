@@ -29,6 +29,7 @@ impl Look {
             Self::Pouch => (2, 2),
             Self::Keyring | Self::HerbPouch => (2, 1),
             Self::Food(_) => (2, 1),
+            Self::Butchered(part) => part.cells,
             Self::Dish(dish) => dish.cells,
             Self::Stock(stock) => stock.cells,
             Self::Tool(kind) | Self::Ware(kind, _) => super::super::tool::cells(*kind),
