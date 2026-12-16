@@ -15,7 +15,8 @@ use crate::{ServerWorld, gates, ground, sites};
 /// action at the tick its energy was ready, from where the queue was left
 /// waiting last frame (never before this frame if it was empty then, so
 /// standing about saves nothing up). `false` if gone.
-pub(in crate::connections) fn act(client: &mut Client, world: &mut ServerWorld) -> bool {
+/// `size` is the most in a group (pets bought need room among them).
+pub(in crate::connections) fn act(client: &mut Client, world: &mut ServerWorld, size: u8) -> bool {
     let now = world.action_clock.ticks();
     let mut tick = client
         .served_at
@@ -33,7 +34,7 @@ pub(in crate::connections) fn act(client: &mut Client, world: &mut ServerWorld) 
         };
         tick = ready;
         let map = client.map;
-        let (stayed, cost) = do_action(client, world, action, tick);
+        let (stayed, cost) = do_action(client, world, (action, size), tick);
         if !stayed {
             return false;
         }
@@ -54,7 +55,7 @@ pub(in crate::connections) fn act(client: &mut Client, world: &mut ServerWorld) 
 fn do_action(
     client: &mut Client,
     world: &mut ServerWorld,
-    action: Action,
+    (action, size): (Action, u8),
     tick: u64,
 ) -> (bool, u32) {
     let map = client.map;
@@ -96,7 +97,7 @@ fn do_action(
         Action::Down => (sites::go_down(client, world), 0),
         Action::Up => (sites::go_up(client, world), 0),
         Action::OpenTrade { with } => (connections::trade::open(client, world, with), 0),
-        Action::Trade(ask) => (connections::trade::answer(client, world, ask), 0),
+        Action::Trade(ask) => (connections::trade::answer(client, world, (ask, size)), 0),
         Action::Quest(ask) => (crate::quests::answer_quest(client, world, ask), 0),
         Action::Ground(action) => ground::act(client, world, action),
         Action::Door(ask) => sites::door_act(client, world, ask),

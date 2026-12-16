@@ -93,6 +93,7 @@ pub mod name;
 pub mod noise;
 pub mod part;
 pub mod pathfinding;
+pub mod pet;
 pub mod place_name;
 pub mod poi;
 pub mod potion;

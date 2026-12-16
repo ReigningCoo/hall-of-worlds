@@ -259,7 +259,8 @@ impl ItemKind {
             | Self::Recipe
             | Self::Keepsake
             | Self::Parcel
-            | Self::Remains => Other,
+            | Self::Remains
+            | Self::Pet => Other,
         }
     }
 }

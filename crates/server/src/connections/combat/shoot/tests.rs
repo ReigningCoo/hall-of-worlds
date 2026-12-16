@@ -101,7 +101,7 @@ pub(in crate::connections::combat) fn run(test: &mut TestClient, ticks: u64) -> 
     for _ in 0..ticks {
         test.world.action_clock.advance(1);
         land_ability(&mut test.client, &mut test.world);
-        act(&mut test.client, &mut test.world);
+        act(&mut test.client, &mut test.world, 6);
         let alone = std::slice::from_mut(&mut test.client);
         let world = alone[0].world;
         super::fly_due(alone, 0, &mut test.world, world);

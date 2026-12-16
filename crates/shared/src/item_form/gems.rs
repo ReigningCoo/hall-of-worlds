@@ -59,7 +59,8 @@ impl ItemForm {
             | Self::Colourant(_)
             | Self::Glaze(_)
             | Self::Ware(_)
-            | Self::Spoiled(_) => &[],
+            | Self::Spoiled(_)
+            | Self::Pet(_) => &[],
         };
         settings.iter().filter_map(|setting| setting.gem.as_ref())
     }

@@ -6,7 +6,8 @@ use shared::protocol::CharacterId;
 
 use super::fab::{stance_items, stance_key, stance_of_key};
 use super::input::{ask_of, dismiss_question};
-use super::markup::PANEL;
+use super::markup::{NAMING, PANEL};
+use super::naming::Naming;
 use super::read::take;
 use super::show::{may_place, script_words, what};
 use crate::common::FabState;
@@ -33,6 +34,32 @@ fn lang() -> shared::lang::Lang {
 #[test]
 fn the_markup_is_good() {
     PANEL.assert_good();
+    NAMING.assert_good();
+}
+
+#[test]
+fn only_pets_newly_owned_after_joining_wait_to_be_named() {
+    let (mut naming, mut kept) = (Naming::default(), OwnCompanions::default());
+    let hear = |naming: &mut Naming, kept: &mut OwnCompanions, news: CompanionNews| {
+        naming.hear(kept, &news);
+        take(kept, &news, &lang());
+    };
+    // Told them all on joining: none is new.
+    hear(
+        &mut naming,
+        &mut kept,
+        CompanionNews::All(vec![owned(2, false)]),
+    );
+    assert!(naming.waiting.is_empty());
+    // A pet bought, then a hireling hired: only the pet is asked about.
+    let more = vec![owned(2, false), owned(3, false), owned(4, true)];
+    hear(&mut naming, &mut kept, CompanionNews::All(more));
+    assert_eq!(naming.waiting, vec![(Id::for_test(3), true)]);
+    // Rename puts one first, not new.
+    naming.rename(Id::for_test(2));
+    assert_eq!(naming.waiting[0], (Id::for_test(2), false));
+    naming.forget();
+    assert!(!naming.heard && naming.waiting.is_empty());
 }
 
 #[test]

@@ -24,6 +24,21 @@ impl Visit {
         (saved.keeper.expect("a keeper"), front)
     }
 
+    /// Adds `item` to what shop keeper `keeper` has on this level, for tests.
+    pub(crate) fn stock_for_test(
+        &self,
+        world: &mut crate::ServerWorld,
+        keeper: shared::id::Id,
+        item: shared::item::Item,
+    ) {
+        let level = world
+            .site_mut(self.id)
+            .levels
+            .entry(self.index)
+            .or_default();
+        level.records.entry(keeper).or_default().carried.push(item);
+    }
+
     /// Changes a cell of the level, for tests.
     pub(crate) fn set_cell_for_test(&mut self, (x, y): (i64, i64), cell: shared::dungeon::Cell) {
         self.level.level.set(x, y, cell);

@@ -22,6 +22,9 @@ pub(super) fn refusal_words(why: Refusal) -> &'static str {
         Refusal::Busy => "They are busy.",
         Refusal::Unclaimed => "Take what you received first.",
         Refusal::Denied => "They said no.",
+        Refusal::NoRoomForPet => {
+            "You have no room for another pet: bring fewer, or keep one in a Pet Basket at The Way Inn."
+        }
     }
 }
 

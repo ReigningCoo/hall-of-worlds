@@ -6,12 +6,13 @@
 //! world map or in the Hall (not seen there yet), told their owner's side and
 //! stance, and taken away once their owner has left the world. The client's
 //! asks (`ask`) change their stance, name, script and toggles or let them go;
+//! pets bought in towns become theirs (`bought`);
 //! it is told of them all on joining and when one changes (`tell`). Those
 //! not with their owner are kept at The Way Inn, a bed or basket each
 //! (`inn`), seen in their room while their owner is upstairs there (`room`).
 
 mod ask;
-#[cfg(any(test, feature = "debug-api"))]
+mod bought;
 mod give;
 mod inn;
 mod keep;
@@ -33,6 +34,7 @@ use crate::entities::companion::CompanionState;
 use crate::storage::CompanionSave;
 
 pub(crate) use ask::ask;
+pub(crate) use bought::{pets_fit, take_pets};
 #[cfg(any(test, feature = "debug-api"))]
 pub(crate) use give::{Rolled, give};
 pub(crate) use inn::keeps_someone;

@@ -96,7 +96,11 @@ pub(crate) fn trade_opened(
 /// Answers a change to the open trade, completing or closing it; taking from
 /// the receive box needs none open. A trade with a character is answered
 /// once messages are read (`deals.rs`). `false` if the client has gone.
-pub(super) fn answer(client: &mut Client, world: &mut ServerWorld, ask: TradeAsk) -> bool {
+pub(super) fn answer(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    (ask, size): (TradeAsk, u8),
+) -> bool {
     match ask {
         TradeAsk::Take(to) => return received::take(client, world, Some(to)),
         TradeAsk::TakeAll => return received::take(client, world, None),
@@ -120,7 +124,7 @@ pub(super) fn answer(client: &mut Client, world: &mut ServerWorld, ask: TradeAsk
     };
     match ask {
         TradeAsk::Close => end(client, trade.with, TradeEnd::Closed),
-        TradeAsk::Complete => settle::complete(client, world, trade, &terms),
+        TradeAsk::Complete => settle::complete(client, world, trade, (&terms, size)),
         ask => match change::changed(client, &trade, &terms, ask) {
             Ok(trade) => {
                 client.trade.shop = Some(trade.clone());
@@ -210,5 +214,7 @@ fn tell(client: &mut Client, news: TradeNews) -> bool {
 mod bar_tests;
 #[cfg(test)]
 mod deal_tests;
+#[cfg(test)]
+mod pet_tests;
 #[cfg(test)]
 mod tests;

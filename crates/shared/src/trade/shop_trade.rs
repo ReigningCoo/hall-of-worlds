@@ -57,6 +57,9 @@ pub enum Refusal {
     Unclaimed,
     /// They said no to trading.
     Denied,
+    /// No room for another pet bought: neither with them nor in a basket at
+    /// The Way Inn (companions plan PR 7).
+    NoRoomForPet,
 }
 
 /// A trade's sums: what the shop asks and pays in fine units, and what the

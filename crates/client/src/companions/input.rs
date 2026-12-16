@@ -1,5 +1,6 @@
 //! What the Companions panel asks: a row's stance chosen, Leave here or
-//! Call go to the server for that companion; Dismiss asks first.
+//! Call go to the server for that companion; Dismiss asks first; Rename asks
+//! for the name (`naming.rs`).
 
 use bevy::prelude::*;
 use shared::companion::CompanionAsk;
@@ -34,6 +35,7 @@ pub(super) fn ask_of(
 
 pub(super) fn read_events(
     mut events: MessageReader<UiEvent>,
+    mut naming: ResMut<super::naming::Naming>,
     mut panel: ResMut<CompanionsPanel>,
     owned: Res<OwnCompanions>,
     mut to_server: MessageWriter<ToServer>,
@@ -46,6 +48,13 @@ pub(super) fn read_events(
         let ask = match (name, &event.value) {
             ("dismiss", UiValue::Pressed) => {
                 ask_dismiss(&mut panel, &owned, event.id.index(), &mut dom);
+                None
+            }
+            ("rename", UiValue::Pressed) => {
+                let index = event.id.index();
+                if let Some(&who) = index.and_then(|index| panel.rows.get(index)) {
+                    naming.rename(who);
+                }
                 None
             }
             ("really_dismiss", UiValue::Pressed) => {

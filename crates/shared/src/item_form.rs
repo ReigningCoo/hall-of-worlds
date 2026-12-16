@@ -185,6 +185,8 @@ pub enum ItemForm {
     Ware(crate::ware::WareForm),
     /// Gone off (`shared::durability`): which, its weight and cells.
     Spoiled(crate::durability::SpoiledForm),
+    /// A tame animal for sale (`shared::pet`): which, and its body's seed.
+    Pet(crate::pet::PetForm),
 }
 
 impl ItemForm {
@@ -247,6 +249,7 @@ impl ItemForm {
             // Its material: `Item::name` puts it before the kind's name.
             Self::Ware(ware) => ware.material.name().to_owned(),
             Self::Spoiled(spoiled) => spoiled.name().to_owned(),
+            Self::Pet(pet) => pet.name(),
         }
     }
 

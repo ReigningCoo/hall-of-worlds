@@ -1,12 +1,13 @@
 //! Completing a trade: all of it at once (`shared::trade::complete`), then
 //! what follows from it: what was bought but didn't fit into the receive box,
+//! pets bought made companions,
 //! the shop's new stock, standing in its town, and
 //! Trading practice for a tip or a haggle (negative for a tip too big).
 
 use bevy::prelude::*;
 use shared::protocol::{ServerMessage, TradeEnd, TradeNews};
 use shared::skill::SkillId;
-use shared::trade::{Payment, ShopTrade, TRADE_PRACTICE, complete as complete_trade};
+use shared::trade::{Payment, Refusal, ShopTrade, TRADE_PRACTICE, complete as complete_trade};
 
 use super::{TRADING, end, tell, terms_rates, trading};
 use crate::ServerWorld;
@@ -14,13 +15,14 @@ use crate::connections::Client;
 use crate::ids::new_id;
 use crate::sites::{ShopTerms, traded_with};
 
-/// Completes the open trade, or tells why not, leaving it open. `false` if
-/// the client has gone.
+/// Completes the open trade, or tells why not, leaving it open; pets bought
+/// become the client's companions, in a group of `size` at most (refused
+/// with no room for them all). `false` if the client has gone.
 pub(super) fn complete(
     client: &mut Client,
     world: &mut ServerWorld,
     trade: ShopTrade,
-    terms: &ShopTerms,
+    (terms, size): (&ShopTerms, u8),
 ) -> bool {
     let made = world.made_now();
     let done = complete_trade(
@@ -34,6 +36,12 @@ pub(super) fn complete(
         &mut new_id,
     );
     let done = match done {
+        Ok(done) if !crate::companions::pets_fit(client, world, done.pets.len(), size) => {
+            Err(Refusal::NoRoomForPet)
+        }
+        done => done,
+    };
+    let done = match done {
         Ok(done) => done,
         Err(why) => {
             debug!("Refused completing a trade: {why:?}");
@@ -41,6 +49,7 @@ pub(super) fn complete(
         }
     };
     client.inventory = done.inventory;
+    crate::companions::take_pets(client, world, done.pets, size);
     let overflowed = !done.received.is_empty();
     (client.trade.saved.received.items).extend(done.received);
     client.unsaved = true;

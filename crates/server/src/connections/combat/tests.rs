@@ -31,7 +31,7 @@ pub(super) fn run(test: &mut TestClient, ticks: u64, mobs: bool) {
     for _ in 0..ticks {
         test.world.action_clock.advance(1);
         land_ability(&mut test.client, &mut test.world);
-        act(&mut test.client, &mut test.world);
+        act(&mut test.client, &mut test.world, 6);
         let alone = std::slice::from_mut(&mut test.client);
         crate::connections::cast::run_due(alone, 0, &mut test.world);
         let world = alone[0].world;

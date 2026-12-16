@@ -3,13 +3,16 @@
 //! Companions in the menu of choices on one, and the Companions panel (a
 //! moving panel listing every companion owned with its stance; the Group
 //! panel shows the same as a section). Orders go to the server as
-//! `CompanionAsk`, which it checks. See `docs/context/client/companions.md`.
+//! `CompanionAsk`, which it checks; a pet newly owned is asked a name, and
+//! any can be renamed from the panel (`naming.rs`). See
+//! `docs/context/client/companions.md`.
 
 use bevy::prelude::*;
 
 mod fab;
 mod input;
 mod markup;
+mod naming;
 mod open;
 mod read;
 mod show;
@@ -26,6 +29,8 @@ impl Plugin for CompanionsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<OwnCompanions>()
             .init_resource::<state::CompanionsPanel>()
+            .init_resource::<naming::Naming>()
+            .add_systems(Startup, naming::spawn_naming)
             .add_message::<OpenCompanionsPanel>()
             .add_systems(
                 Update,
@@ -43,6 +48,8 @@ impl Plugin for CompanionsPlugin {
                     open::open_panel,
                     input::read_events,
                     show::show_panel,
+                    naming::show_naming,
+                    naming::answer_naming,
                 )
                     .chain(),
             );

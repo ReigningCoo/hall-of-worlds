@@ -71,7 +71,7 @@ pub(crate) fn handle_messages(
                 }
                 Ok(None) => {
                     break super::combat::land_ability(client, world)
-                        && act(client, world)
+                        && act(client, world, options.group_size())
                         && client.send_position()
                         && (client.phase != Phase::Playing || {
                             let now = world.action_clock.ticks();

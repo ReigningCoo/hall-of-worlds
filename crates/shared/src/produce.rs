@@ -118,6 +118,9 @@ pub fn suit_to_place(item: &mut Item, habitat: &Habitat, source: Source) {
         ItemKind::Egg => farmyard::animal_for(Product::Egg, habitat.biome, seed)
             .and_then(EggForm::of)
             .map(ItemForm::Egg),
+        ItemKind::Pet => crate::pet::animal_for(habitat.biome, seed)
+            .and_then(|def| crate::pet::PetForm::of(def, seed))
+            .map(ItemForm::Pet),
         _ => None,
     };
     if form.is_some() {
