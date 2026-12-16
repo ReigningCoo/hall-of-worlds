@@ -1,10 +1,13 @@
 //! Where going into the wilderness from the world map arrives: at a poi the
 //! player is at (by Down, or a click on it), where its own visit would start
-//! or where they last walked out of it, else the middle of their point.
+//! or where they last walked out of it, else the middle of their point. By
+//! Down, one of the player's own map marks nearer their point than the poi
+//! wins over it.
 
 use shared::poi::{ENTER_DISTANCE, Poi, can_enter_from};
 
 use super::ensure_chunk;
+use super::nearer_mark::nearer_mark;
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::storage::SiteId;
@@ -16,12 +19,20 @@ pub(super) const FROM_STAIRS: i64 = 2;
 
 /// Where in the wilderness exploring from the player's place on the world
 /// map arrives: at the nearest poi they know of near enough to go into
-/// (`poi_arrival`), else the middle of their point.
+/// (`poi_arrival`), unless one of their own map marks is strictly nearer the
+/// middle of their point than the poi's middle (then at the mark), else the
+/// middle of their point.
 pub(super) fn arrival(client: &Client, world: &mut ServerWorld) -> (i64, i64) {
     let (px, py) = client.world_position();
-    match poi_at(client, world, (px, py)) {
-        Some(poi) => poi_arrival(client, world, &poi),
-        None => world.wilderness.wild.centre_of(px, py),
+    let wild = &world.wilderness.wild;
+    let centre = wild.centre_of(px, py);
+    let Some(poi) = poi_at(client, world, (px, py)) else {
+        return centre;
+    };
+    let poi_centre = wild.centre_of(poi.x, poi.y);
+    match nearer_mark(&client.character.marks, wild, centre, poi_centre) {
+        Some(mark) => mark,
+        None => poi_arrival(client, world, &poi),
     }
 }
 

@@ -15,6 +15,7 @@ mod flats;
 mod found;
 mod frame;
 mod in_poi;
+mod nearer_mark;
 mod town;
 mod window;
 mod window_looks;
