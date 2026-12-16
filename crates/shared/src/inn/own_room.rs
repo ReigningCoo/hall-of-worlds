@@ -35,5 +35,16 @@ pub fn own_room_at(index: u32, (x, y): (i64, i64)) -> Option<u8> {
         .map(|room| room.tier)
 }
 
+/// The tier of the own room whose door is at `(x, y)` on floor `index`, if
+/// one is there: a door that opens only for those who have that tier.
+pub fn own_room_door(index: u32, at: (i64, i64)) -> Option<u8> {
+    if index != UPSTAIRS {
+        return None;
+    }
+    (own_rooms().into_iter())
+        .find(|room| room.door == at)
+        .map(|room| room.tier)
+}
+
 #[cfg(test)]
 mod tests;

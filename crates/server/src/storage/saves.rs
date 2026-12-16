@@ -228,6 +228,10 @@ pub struct CharacterSave {
     /// their floors, the same on every world. Missing from older saves.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub inn_room: Option<LevelSave>,
+    /// The own rooms they have bought at The Way Inn (companions plan PR
+    /// 6), the same on every world. Missing from older saves.
+    #[serde(default, skip_serializing_if = "shared::inn::RoomTiers::is_default")]
+    pub inn_tiers: shared::inn::RoomTiers,
     /// How far they are through Garrick's quests at The Way Inn
     /// (`quests::tutorial`), the same on every world. Missing from older
     /// saves.

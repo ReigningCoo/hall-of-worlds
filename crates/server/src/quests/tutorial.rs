@@ -12,6 +12,7 @@ mod deed;
 mod follow;
 mod gifts;
 mod news;
+mod rooms;
 mod state;
 mod talk;
 mod turn_in;

@@ -1,8 +1,9 @@
 //! What the player does on an inn panel: Accept and Complete (each followed
 //! by talking to Garrick again, so the panel shows what he has now; walking
 //! back up to him first if he has wandered out of reach), Decline
-//! (closing the panel), Back (after a quest handed in) and the barkeep's
-//! Trade (closing the panel and opening the trade window on them). A tap
+//! (closing the panel), Back (after a quest handed in), the barkeep's
+//! Trade (closing the panel and opening the trade window on them) and a
+//! room's button on Garrick's or a barkeep's (buying it). A tap
 //! arrives as a press, so all of it works by touch.
 
 use bevy::prelude::*;
@@ -52,6 +53,11 @@ pub(in crate::talk) fn read_inn_events(
                 talk.ended = None;
                 Vec::new()
             }
+            // A room's button is numbered by its tier.
+            ("room", _) => (event.id.index())
+                .and_then(|tier| u8::try_from(tier).ok())
+                .map(|tier| vec![InnAsk::BuyRoom(tier)])
+                .unwrap_or_default(),
             ("decline", _) | ("trade", _) => {
                 let talk = open.0.remove(at);
                 commands.entity(talk.panel).try_despawn();

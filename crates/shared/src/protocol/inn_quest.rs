@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use super::quest::{Marker, QuestRefusal, QuestState};
 use crate::id::Id;
+use crate::inn::{RoomRefusal, RoomTiers};
 use crate::mob::Occupation;
 use crate::quest::QuestId;
 use crate::tutorial::InnQuest;
@@ -41,6 +42,10 @@ pub enum InnAsk {
     /// Follow the quest under way under the minimap (in place of a town
     /// quest), or not. Answered with `InnNews::Book`.
     Track(bool),
+    /// Buy the own room of this tier (companions plan PR 6) from Garrick or
+    /// a barkeep within reach: answered with `InnNews::Rooms`, or
+    /// `InnNews::RoomRefused`.
+    BuyRoom(u8),
 }
 
 /// What the server tells a client of the tutorial.
@@ -69,6 +74,11 @@ pub enum InnNews {
     /// The marker over each of the inn's folk in the player's instance who
     /// has one (Garrick, by mob id): sent whenever it changes.
     Markers(Vec<(Id, Marker)>),
+    /// The own rooms the character has: sent on joining and when one is
+    /// bought.
+    Rooms(RoomTiers),
+    /// Buying a room couldn't be done, and why.
+    RoomRefused { tier: u8, why: RoomRefusal },
 }
 
 /// A quest Garrick talks about.

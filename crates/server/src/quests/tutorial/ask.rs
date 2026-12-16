@@ -24,6 +24,7 @@ pub(crate) fn answer_inn(client: &mut Client, world: &mut ServerWorld, ask: InnA
         }
         InnAsk::Book => tell_book(client),
         InnAsk::Track(on) => track(client, on),
+        InnAsk::BuyRoom(tier) => super::rooms::buy_room(client, world, tier),
     }
 }
 

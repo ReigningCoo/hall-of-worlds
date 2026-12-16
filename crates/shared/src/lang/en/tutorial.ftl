@@ -106,3 +106,15 @@ inn-barkeep-hello = What'll it be?
 ## Anyone else on the staff.
 
 inn-staff-hello = Can't stop, I'm working.
+
+## Rooms for sale (companions plan PR 6): Garrick and the barkeeps.
+
+inn-rooms-head = Larger rooms upstairs, yours on every world:
+# $tier: the room's tier, 2 to 4. $price: what it costs, in coins ("2 gold").
+inn-room-buy = Room { $tier }: { $price }
+inn-room-bought = It's yours. The door will open for you and nobody else.
+inn-room-had = That room's already yours.
+inn-room-not-for-sale = I've no room like that.
+inn-room-nobody = Ask Garrick or someone at the bar.
+inn-room-too-dear = You haven't the coin for that one.
+inn-room-no-change = You've nowhere to put the change.

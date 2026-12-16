@@ -5,7 +5,7 @@
 //! its basket, a hireling on the floor beside its bed.
 
 use super::own_room::{OwnRoom, own_room_at, own_rooms};
-use super::{OPEN_TIER, UPSTAIRS};
+use super::{RoomTiers, UPSTAIRS};
 use crate::dungeon::Level;
 use crate::furniture::{Furniture, Piece, PlacedPiece, free_for_bench};
 
@@ -18,12 +18,10 @@ impl OwnRoom {
 }
 
 /// Every piece in the own rooms a character has: what those rooms start
-/// with (tiers up to `OPEN_TIER`, until more can be bought) and what they
-/// put down there (`placed`).
-pub fn own_furniture(placed: &[PlacedPiece]) -> Vec<Piece> {
-    let rooms = own_rooms()
-        .into_iter()
-        .filter(|room| room.tier <= OPEN_TIER);
+/// with (the tiers they have, `RoomTiers`) and what they put down there
+/// (`placed`).
+pub fn own_furniture(tiers: RoomTiers, placed: &[PlacedPiece]) -> Vec<Piece> {
+    let rooms = own_rooms().into_iter().filter(|room| tiers.has(room.tier));
     let mut pieces: Vec<Piece> = rooms.flat_map(|room| room.furniture()).collect();
     pieces.extend(placed.iter().map(|placed| placed.piece));
     pieces

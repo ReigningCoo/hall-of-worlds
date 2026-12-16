@@ -85,7 +85,7 @@ fn a_hireling_is_left_in_a_bed_at_the_inn_and_called_back() {
     let there = mob(&test, id).expect("in the room");
     assert_eq!(there.seen_by, Some(me));
     let level = inn::level(inn::UPSTAIRS).unwrap().level;
-    let spots = KeptSpots::of(&level, &inn::own_furniture(&[]));
+    let spots = KeptSpots::of(&level, &inn::own_furniture(Default::default(), &[]));
     assert_eq!(there.position, spots.beds[0]);
     // Called, it comes along and is seen by all.
     let news = asked(&mut test, CompanionAsk::Call(id));

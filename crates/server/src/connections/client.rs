@@ -228,6 +228,7 @@ impl Client {
                 difficulty: self.difficulty,
                 shown_as: self.shown_to_save(),
                 inn_room: self.inn.room.clone(),
+                inn_tiers: self.inn.tiers,
                 trading: self.trade.to_save(),
                 tutorial: self.inn.tutorial.saved.clone(),
                 companions: self.companions.to_save(),

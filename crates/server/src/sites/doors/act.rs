@@ -50,17 +50,22 @@ pub(crate) fn open_door(
     // Locked: unlocked first, with its key, or it stays shut.
     let mut cost = door_cost();
     let mut turned = false;
+    // An own room of the inn they have bought opens as if they had its key.
+    let owned = crate::sites::inn::owns_door(client, (x, y));
     if let Some(lock) = door.door.lock.as_mut().filter(|lock| lock.locked) {
-        if !carries_key(&client.inventory, lock.id) {
+        if owned {
+            lock.locked = false;
+        } else if !carries_key(&client.inventory, lock.id) {
             info!("A locked door at ({x}, {y}) stays shut");
             let refused = ServerMessage::DoorRefused { x, y, locked: true };
             return (client.link.send(&refused), door_cost());
+        } else {
+            lock.locked = false;
+            let place = crate::sites::key_place(client, world);
+            let lock = lock.id;
+            turned = note_key_turned(&mut client.inventory, lock, &place, Turned::Unlocked);
         }
-        lock.locked = false;
         cost += door_cost();
-        let place = crate::sites::key_place(client, world);
-        let lock = lock.id;
-        turned = note_key_turned(&mut client.inventory, lock, &place, Turned::Unlocked);
     }
     let runs = visit.level.level.opening_runs_east_west(x, y);
     let from = Side::of(runs, (x, y), (px, py));
@@ -90,12 +95,13 @@ pub(crate) fn close_near(client: &mut Client, world: &mut ServerWorld) -> (bool,
     let (px, py) = visit.position();
     let near: Vec<((i64, i64), VisitDoor)> = (visit.doors.iter())
         .filter(|((x, y), _)| (x - px).abs().max((y - py).abs()) == 1)
-        .filter(|(_, door)| match door.door.swing {
+        .filter(|(at, door)| match door.door.swing {
             Swing::Open(_) => true,
-            Swing::Closed => door
-                .door
-                .lock
-                .is_some_and(|lock| !lock.locked && carries_key(&client.inventory, lock.id)),
+            Swing::Closed => door.door.lock.is_some_and(|lock| {
+                !lock.locked
+                    && (carries_key(&client.inventory, lock.id)
+                        || crate::sites::inn::owns_door(client, **at))
+            }),
             Swing::Broken(_) => false,
         })
         .map(|(&at, &door)| (at, door))
@@ -103,17 +109,25 @@ pub(crate) fn close_near(client: &mut Client, world: &mut ServerWorld) -> (bool,
     let mut closed = false;
     let mut turned = false;
     for (at, mut door) in near {
+        // A bought own room's door locks itself again, whoever shuts it.
+        let own = crate::sites::inn::own_door(client, at).is_some();
         if door.door.swing.is_shut() {
             if let Some(lock) = &mut door.door.lock {
                 lock.locked = true;
-                let place = crate::sites::key_place(client, world);
-                turned |= note_key_turned(&mut client.inventory, lock.id, &place, Turned::Locked);
+                if !own {
+                    let place = crate::sites::key_place(client, world);
+                    turned |=
+                        note_key_turned(&mut client.inventory, lock.id, &place, Turned::Locked);
+                }
             }
         } else if world.someone_in_doorway(client, at, door.key) || gate_blocked(client, world, at)
         {
             continue;
         }
         door.door.swing = Swing::Closed;
+        if let Some(lock) = door.door.lock.as_mut().filter(|_| own) {
+            lock.locked = true;
+        }
         let visit = client.visit.as_mut().expect("checked above");
         set_with_gate(visit, world, at, door);
         closed = true;

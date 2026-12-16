@@ -2,6 +2,7 @@
 
 use bevy::prelude::*;
 use shared::id::Id;
+use shared::inn::RoomTiers;
 use shared::mob::Occupation;
 use shared::protocol::{InnAsk, InnOffer};
 use shared::spot::Spot;
@@ -23,9 +24,16 @@ pub(in crate::talk) struct InnTalk {
     pub(in crate::talk) ended: Option<InnQuest>,
     /// What he says to something that couldn't be done.
     pub(in crate::talk) refused: Option<String>,
+    /// A room has just been bought from them: they say so.
+    pub(in crate::talk) sold: bool,
     /// The panel wants writing out again.
     pub(in crate::talk) dirty: bool,
 }
+
+/// The own rooms the character has at The Way Inn, as last told
+/// (`InnNews::Rooms`, companions plan PR 6): `None` until then.
+#[derive(Resource, Default)]
+pub(in crate::talk) struct RoomsHad(pub(in crate::talk) Option<RoomTiers>);
 
 /// The inn's folk's panels open, in the order they were opened.
 #[derive(Resource, Default)]

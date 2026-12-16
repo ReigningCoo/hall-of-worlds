@@ -3,16 +3,19 @@
 //! gone, Complete once ready), just handed in (his words on it, Back), or
 //! his greeting once every quest is done. The cook and the barkeep: what
 //! they say for the quest under way, or a greeting; the barkeep with a
-//! Trade button. Anyone else on the staff: a greeting.
+//! Trade button. Anyone else on the staff: a greeting. Garrick and the
+//! barkeeps also list the larger rooms the player hasn't yet, each a button
+//! with its price, and say so when one is bought.
 
 use bevy::prelude::*;
-use shared::lang::Lang;
+use shared::inn::{RoomTiers, room_price, sells_rooms, tiers_for_sale};
+use shared::lang::{Args, Lang};
 use shared::mob::Occupation;
 use shared::protocol::{InnOfferState, QuestState};
 use shared::tutorial::InnQuest;
 
-use super::state::{InnTalk, InnTalks};
-use crate::common::Wording;
+use super::state::{InnTalk, InnTalks, RoomsHad};
+use crate::common::{Wording, coins_words};
 use crate::dom::Dom;
 use crate::quests::{
     InnBook, inn_reward_line, inn_said, inn_step_lines, inn_step_text, inn_title, plain,
@@ -30,21 +33,30 @@ struct Page {
     turn_in: bool,
     back: bool,
     trade: bool,
+    /// Rooms for sale: each tier and its button's words.
+    rooms: Vec<(u8, String)>,
 }
 
 pub(in crate::talk) fn show_inn_pages(
     mut open: ResMut<InnTalks>,
-    book: Res<InnBook>,
+    (book, rooms): (Res<InnBook>, Res<RoomsHad>),
     wording: Res<Wording>,
     mut dom: Dom,
 ) {
-    let changed = book.is_changed() || wording.is_changed();
+    let changed = book.is_changed() || wording.is_changed() || rooms.is_changed();
     for talk in open.0.iter_mut().filter(|talk| talk.dirty || changed) {
         talk.dirty = false;
-        let page = page_of(talk, &book, &wording.0);
+        let mut page = page_of(talk, &book, &wording.0);
+        if sells_rooms(talk.occupation) {
+            page.rooms = for_sale(rooms.0.unwrap_or_default(), &wording.0);
+            if talk.sold {
+                page.paragraphs.push(plain(&wording.0, "inn-room-bought"));
+            }
+        }
         let ids = Ids(format!("talk#{}", talk.mob));
         write(&ids, &page, talk.refused.as_deref(), &mut dom);
         dom.set_text(&ids.of("steps_head"), plain(&wording.0, "talk-steps"));
+        dom.set_text(&ids.of("rooms_head"), plain(&wording.0, "inn-rooms-head"));
     }
 }
 
@@ -113,6 +125,20 @@ fn garrick(talk: &InnTalk, book: &InnBook, lang: &Lang) -> Page {
     page
 }
 
+/// The rooms not had yet, smallest first: "Room 2: 50 silver".
+fn for_sale(had: RoomTiers, lang: &Lang) -> Vec<(u8, String)> {
+    (tiers_for_sale().filter(|&tier| !had.has(tier)))
+        .filter_map(|tier| Some((tier, room_price(tier)?)))
+        .map(|(tier, price)| {
+            let args = (Args::new())
+                .count("tier", i64::from(tier))
+                .text("price", coins_words(price));
+            let words = lang.render("inn-room-buy", &args);
+            (tier, crate::quests::or_partly(words))
+        })
+        .collect()
+}
+
 /// Writes a page into the panel's detail (the list is never shown).
 fn write(ids: &Ids, page: &Page, refused: Option<&str>, dom: &mut Dom) {
     dom.set_flag(&ids.of("list"), "hidden", true);
@@ -142,7 +168,18 @@ fn write(ids: &Ids, page: &Page, refused: Option<&str>, dom: &mut Dom) {
         dom.set_flag(&ids.of(name), "hidden", !shown);
     }
     dom.set_flag(&ids.of("trade_row"), "hidden", !page.trade);
+    // Each room's copy numbered by its tier: a press on `room.<tier>` buys it.
+    dom.set_flag(&ids.of("rooms_head"), "hidden", page.rooms.is_empty());
+    dom.empty(&ids.of("rooms"));
+    for (tier, words) in &page.rooms {
+        let at = usize::from(*tier);
+        dom.copy_template(&ids.of("room"), &ids.of("rooms"), at);
+        dom.set_text(&ids.at("room", at), words.clone());
+    }
     let refused = refused.unwrap_or_default();
     dom.set_flag(&ids.of("refused"), "hidden", refused.is_empty());
     dom.set_text(&ids.of("refused"), refused.to_owned());
 }
+
+#[cfg(test)]
+mod tests;

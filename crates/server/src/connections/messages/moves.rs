@@ -65,6 +65,10 @@ pub(super) fn move_taken(client: &mut Client, world: &mut ServerWorld, to: Spot)
     // Floating over holes and water under a Levitate.
     let gait = Gait::of_sheet(&client.sheet);
     let size = client.size();
+    // Into an own room of the inn not bought: never (companions plan PR 6).
+    if sites::inn::barred(client, to_cell) {
+        return (sites::refused(client, to), 0);
+    }
     let Some(landing) = visit.landing(to, gait, size) else {
         return (sites::refused(client, to), 0);
     };
