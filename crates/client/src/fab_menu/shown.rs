@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 
 use super::geometry::{BUTTON, OUTER_RING, RING, place};
+use super::layout::is_group;
 use super::state::Using;
 use crate::common::{FabIcon, FabItem};
 
@@ -20,6 +21,9 @@ pub struct Button {
     pub hovered: bool,
     /// The first ring behind an open submenu.
     pub faded: bool,
+    /// It opens a submenu: its angle from the centre (radians clockwise from
+    /// 12), which way the mark outside it faces.
+    pub opens: Option<f32>,
 }
 
 /// The tooltip beside an item, outside the ring along its direction.
@@ -65,6 +69,7 @@ pub fn shown(using: &Using, items: &[FabItem], name: &str) -> Shown {
                 grey: item.state.is_grey(),
                 hovered: lit || open,
                 faded: radius == RING && outer.is_some() && !open,
+                opens: is_group(items, &item.key).then_some(angle),
             });
             if !lit {
                 continue;

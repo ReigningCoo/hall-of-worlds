@@ -119,6 +119,12 @@ fn spawn_button(
         FabIcon::Icon(name) => (Some(assets.load(format!("icons/{name}.png"))), tint),
         FabIcon::Picture(name) => (pictures.get(name), Color::WHITE),
     };
+    if let Some(angle) = button.opens {
+        // In the button's own fill, which stands out on dark ground better
+        // than its edge; orange like the edge while pointed at.
+        let colour = if button.hovered { HOVER_EDGE } else { fill };
+        super::opens::spawn_opens(hub, offset, angle, colour.with_alpha(alpha));
+    }
     hub.spawn((node, colours)).with_children(|inside| {
         if let Some(picture) = picture {
             let size = Node {

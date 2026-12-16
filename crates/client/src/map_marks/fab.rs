@@ -1,16 +1,16 @@
-//! Mark ▸ in the menu of choices: on walkable ground, a submenu of the ten
-//! mark icons placing one on that cell in the colour last chosen. Marks are
-//! only in the wilderness (owner), so elsewhere on a level it is grey; on the
-//! world map's land, pois and World Gates it places one in the middle of the
-//! point. Remove Mark on one of the player's own marks there.
+//! Mark ▸ in the menu of choices: on the world map's land, pois and World
+//! Gates, a submenu of the ten mark icons placing one in the middle of the
+//! point in the colour last chosen. Only on the map (owner, 2026-12-15): on a
+//! level marks are placed from the full map. Remove Mark on one of the
+//! player's own marks there.
 
 use bevy::prelude::*;
 use shared::map_mark::{MarkIcon, may_add_by_hand, middle_of_point};
 use shared::protocol::{ClientMessage, MarkAsk};
 
 use crate::common::{
-    CurrentDungeon, FabCategory, FabChosen, FabIcon, FabItem, FabMenu, FabPart, FabState,
-    FabTarget, MapMarks, Preferences, Wording, fab_slot,
+    FabCategory, FabChosen, FabIcon, FabItem, FabMenu, FabPart, FabState, FabTarget, MapMarks,
+    Preferences, Wording, fab_slot,
 };
 use crate::connection::ToServer;
 
@@ -32,24 +32,12 @@ fn label(icon: MarkIcon) -> String {
     })
 }
 
-/// Offers Mark ▸ on walkable ground and on the world map: grey on a level
-/// outside the wilderness, or at the most marks by hand.
-pub(super) fn offer_mark(
-    mut menu: ResMut<FabMenu>,
-    dungeon: Res<CurrentDungeon>,
-    marks: Res<MapMarks>,
-    wording: Res<Wording>,
-) {
-    let Some(target) = menu.target() else {
-        return;
-    };
-    let world_map = on_world_map(target);
-    if !world_map && !target.has(FabCategory::Walkable) {
+/// Offers Mark ▸ on the world map: grey at the most marks by hand.
+pub(super) fn offer_mark(mut menu: ResMut<FabMenu>, marks: Res<MapMarks>, wording: Res<Wording>) {
+    if !menu.target().is_some_and(on_world_map) {
         return;
     }
-    let state = if !world_map && !dungeon.is_wilderness() {
-        FabState::Unable("Only in the wilderness".to_owned())
-    } else if !may_add_by_hand(&marks.0) {
+    let state = if !may_add_by_hand(&marks.0) {
         FabState::Unable(super::words::too_many(&wording))
     } else {
         FabState::Ready
@@ -94,8 +82,8 @@ pub(super) fn remove_mark(
     }
 }
 
-/// A mark icon picked: placed on that cell (on the world map, in the middle
-/// of that point) in the colour last chosen.
+/// A mark icon picked: placed in the middle of that world map point in the
+/// colour last chosen.
 pub(super) fn place_mark(
     mut chosen: MessageReader<FabChosen>,
     preferences: Res<Preferences>,
@@ -108,10 +96,10 @@ pub(super) fn place_mark(
         let (Some(icon), Some(at)) = (MarkIcon::from_key(key), chosen.target.cell) else {
             continue;
         };
-        let at = match on_world_map(&chosen.target) {
-            true => middle_of_point(at),
-            false => at,
-        };
+        if !on_world_map(&chosen.target) {
+            continue;
+        }
+        let at = middle_of_point(at);
         let colour = preferences.mark_colour;
         let ask = MarkAsk::Add { at, icon, colour };
         to_server.write(ToServer(ClientMessage::Mark(ask)));
