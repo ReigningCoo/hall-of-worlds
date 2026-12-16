@@ -1,0 +1,60 @@
+//! The open Companions panel drawn from `OwnCompanions`: a row per
+//! companion (its name, what it is and whether it is with the player or kept
+//! at The Way Inn, its stance chosen in a dropdown, a hireling's script).
+
+use bevy::prelude::*;
+use shared::companion::{CompanionKind, Owned};
+
+use super::state::CompanionsPanel;
+use crate::common::companions::{OwnCompanions, stance_options, stance_value};
+use crate::dom::Dom;
+
+/// What a row says it is: "Pet", "Hireling" or "Escorted", and where if not
+/// with the player.
+pub(super) fn what(one: &Owned) -> String {
+    let kind = match one.companion.kind {
+        CompanionKind::Pet => "Pet",
+        CompanionKind::Hireling => "Hireling",
+        CompanionKind::Escort => "Escorted",
+    };
+    match one.with_you {
+        true => kind.to_owned(),
+        false => format!("{kind}, at the inn"),
+    }
+}
+
+/// A hireling's script as the row shows it (pets none).
+pub(super) fn script_words(one: &Owned) -> String {
+    if !one.companion.kind.is_hireling() {
+        return String::new();
+    }
+    match one.companion.script {
+        Some(script) => format!("Script: {script:?}"),
+        None => "Script: its own".to_owned(),
+    }
+}
+
+/// Draws the panel again when the companions change.
+pub(super) fn show_panel(
+    owned: Res<OwnCompanions>,
+    mut panel: ResMut<CompanionsPanel>,
+    mut dom: Dom,
+) {
+    if !panel.is_open() || !(panel.dirty || owned.is_changed()) {
+        return;
+    }
+    panel.dirty = false;
+    dom.set_flag("companions/none", "hidden", !owned.owned.is_empty());
+    dom.empty("companions/list");
+    panel.rows.clear();
+    for (at, one) in owned.owned.iter().enumerate() {
+        dom.copy_template("companions/row", "companions/list", at);
+        dom.set_text(&format!("companions/name.{at}"), &one.companion.name);
+        dom.set_text(&format!("companions/what.{at}"), what(one));
+        let stance = format!("companions/stance.{at}");
+        dom.set_options(&stance, stance_options());
+        dom.set(&stance, "value", &stance_value(one.companion.stance));
+        dom.set_text(&format!("companions/script.{at}"), script_words(one));
+        panel.rows.push(one.companion.id);
+    }
+}

@@ -2,7 +2,9 @@
 //! The panel: an Invite row (players seen, as the trade window's top), then
 //! the members (the leader's crown, offline ones faint) with Promote and
 //! Remove for the leader, then invites waiting with Cancel, then the count
-//! against the server's limit and Leave.
+//! against the server's limit and Leave; then the player's own companions
+//! with their stances (companions plan PR 4) and Companions, opening that
+//! panel.
 
 use crate::dom::Template;
 use crate::html;
@@ -24,6 +26,12 @@ pub(super) static PANEL: Template = html!(
       <p id="count" fills>.</p>
       <button id="leave" hidden>Leave</button>
     </span>
+    <span nowrap valign="middle">
+      <p class="medium" fills>Your companions</p>
+      <button id="companions">Companions</button>
+    </span>
+    <p id="no_companions" class="faint" width="380">You have no companions.</p>
+    <table id="companion_list" class="striped" cellpadding="4"/>
   </panel>
   <template id="member">
     <tr>
@@ -31,6 +39,12 @@ pub(super) static PANEL: Template = html!(
       <td fills><p id="name" width="170"/></td>
       <td><button id="promote">Promote</button></td>
       <td><button id="remove">Remove</button></td>
+    </tr>
+  </template>
+  <template id="companion">
+    <tr>
+      <td fills><p id="companion_name" width="200"/></td>
+      <td><select id="companion_stance" width="140"><option>Follow</option></select></td>
     </tr>
   </template>
   <template id="invited">

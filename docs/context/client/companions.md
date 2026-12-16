@@ -1,0 +1,33 @@
+# client: companions
+
+The player's orders to their own companions (companions plan PR 4, `docs/context/companions.md`): the news of every companion they own kept in `common::companions::OwnCompanions`, Stance ▸ and Companions in the menu of choices on one, and the Companions panel listing them with their stances. Orders go to the server as `CompanionAsk`, which it checks. Not showing companions down the left or on the maps (`group`, `entities`, `minimap`), nor the Group panel's own section of them (`group`'s `companions.rs`, reading the same resource).
+
+## Files
+
+- `crates/client/src/companions/mod.rs`: `CompanionsPlugin`: `OwnCompanions`, `CompanionsPanel`, the `OpenCompanionsPanel` message; the rest chained in `Update`, the menu's offer in `FabSystems::Answer`.
+- `companions/read.rs`: `take` (`CompanionNews::All` replaces, `Changed` replaces or adds one, `Refused` worded from `companion.ftl` by `refused_words`), `read_server` (refusals said as a `notices::Notify`), `forget_when_gone` (logging out or losing the connection: told again on logging in).
+- `companions/fab.rs`: `offer_orders` (on `FabCategory::OwnCompanion`: Stance ▸ with every stance in `Stance::ALL`'s order, keys `companion.stance.<n>`, the one held greyed with what it does; Companions, `companion.panel`, opening the panel), `stance_items`, `stance_key`, `stance_of_key`, `take_chosen` (`CompanionAsk::Stance`, or `OpenCompanionsPanel`).
+- `companions/state.rs`: `CompanionsPanel` (the open document, its rows' companion ids, `dirty`).
+- `companions/open.rs`: `open_panel` (`OpenCompanionsPanel` opens it, or raises it if open), `notice_closed` (its close button, leaving the game).
+- `companions/show.rs`: `show_panel` (a row per companion: name, `what` (Pet, Hireling or Escorted, ", at the inn" when not with them), its stance in a dropdown, a hireling's `script_words`; "You have no companions."), drawn again when `OwnCompanions` changes.
+- `companions/input.rs`: `ask_of` (a row's stance chosen, unless it already holds it), `read_events`.
+- `companions/markup.rs`: `PANEL` (`companions/panel`, a `panel moveable`: `none`, the `list` table from the `row` template: `name`, `what`, `stance`, `script`).
+
+## Public API
+
+- `CompanionsPlugin`. What it keeps is `common::companions::OwnCompanions` (with `OpenCompanionsPanel` to open the panel, and the stances' words, icons and dropdown lines: `stance_name`, `stance_tip`, `stance_icon`, `stance_options`, `stance_value`, `stance_of`).
+
+## Depends on
+
+- `common`: `companions` (above), `FabMenu`, `FabCategory::OwnCompanion` (set by `entities`), `FabChosen`, `FabItem`, `FabState`, `fab_slot::STANCE` and `COMPANIONS`, `GameView`, `Session`, `Wording`.
+- `connection`: `FromServer`, `ToServer`; `notices`: `Notify`; `dom`: the markup, `Dom`, `UiEvent`, `UiValue`, `top_strip`; `widgets`: `UiId`.
+- `shared::companion`, `shared::protocol`, `shared::lang`.
+
+## Used by
+
+- `group` reads `OwnCompanions` for its panel's section and writes `OpenCompanionsPanel` from its Companions button.
+
+## Notes
+
+- No key of its own: the panel opens from the Group panel (G) and the menu of choices on a companion.
+- The right-hand column is kept for a hireling's script dropdown and toggles (PR 12); it says the script only for now. Dismiss, calling and leaving at the inn come with later PRs (the server already takes `Dismiss` and `Rename`).

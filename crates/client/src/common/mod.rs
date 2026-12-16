@@ -43,6 +43,7 @@ mod benches;
 mod bonus_words;
 mod clock;
 mod coins;
+pub mod companions;
 mod creatures;
 mod debug;
 mod difficulty;
