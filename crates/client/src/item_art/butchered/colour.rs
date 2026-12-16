@@ -62,3 +62,15 @@ pub fn mix(Rgb(r, g, b): Rgb, Rgb(r2, g2, b2): Rgb, share: f32) -> Rgb {
         |a: u8, b: u8| (f32::from(a) + (f32::from(b) - f32::from(a)) * share).round() as u8;
     Rgb(towards(r, r2), towards(g, g2), towards(b, b2))
 }
+
+/// A coat's second shade for its texture: lighter if it is dark, else darker.
+pub fn shade_of(coat: Rgb) -> Rgb {
+    let Rgb(r, g, b) = coat;
+    let light = u16::from(r) + u16::from(g) + u16::from(b) > 300;
+    let towards = if light {
+        Rgb(0, 0, 0)
+    } else {
+        Rgb(255, 255, 255)
+    };
+    mix(coat, towards, 0.3)
+}
