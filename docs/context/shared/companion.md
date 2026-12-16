@@ -1,0 +1,36 @@
+# shared: companion
+
+Companions (companions plan, `docs/context/companions.md`), for both sides: the record of a pet, hireling or escortee a character owns (`Companion`), its stance, tricks, script, toggles, pay and morale, how many may be with you, what a client asks (`CompanionAsk`) and is told (`CompanionNews`), and why an ask came to nothing (`CompanionRefusal`, worded in `companion.ftl`). Not keeping companions in the world (the server, PR 2) nor showing them (the client, PR 3).
+
+## Files
+
+- `crates/shared/src/companion.rs`: the `mod` lines and re-exports.
+- `companion/kind.rs`: `CompanionKind` (`Pet`, `Hireling`, `Escort`; `ALL`, `skill_path` (Social › Animals for pets, Social › Leading for the rest), `is_hireling` (escortees count as hirelings)).
+- `companion/stance.rs`: `Stance` (`Follow` the default, `Stay`, `GuardMe`, `Assist`, `Free`, `Passive`; `ALL`, `follows`).
+- `companion/trick.rs`: `Trick` (`FetchCoins`, `Scout`, `Search`, `GuardSpot`; Carry and Ride later).
+- `companion/script.rs`: `Script` (`Archer`, `Healer`, `Guardian`, `Berserker`, `Caster`, `Skirmisher`), `Toggles` (potions, spells, coins on; hold off).
+- `companion/pay.rs`: `Pay { wage, share }` (copper a world day, percent of coins picked up, at most `MOST_SHARE` 50), `retainer` (half, rounded up, at the inn), `share_of`.
+- `companion/morale.rs`: `Morale` (0 to `MORALE_MOST` 100, new hirelings `HIRED_MORALE` 60): `fall`, `fall_keeping_one` (taking gear back), `gift` (up to `GIFT_CAP` 75), `deed` (to the top), `is_gone`.
+- `companion/record.rs`: `Companion { id, owner: CharacterId, kind, name, stance, tricks, script: Option<Script> (None: the one its skills and gear suit), toggles, pay, morale }`; `pet`, `hireling`, `escort`, `knows`, `learn` (pets only, each once, in order).
+- `companion/limits.rs`: `limit(percent)` (`max(1, ⌊∛percent⌋)`), `Limits::of(skills)` (pets and hirelings), `WithYou` (counts with you, `total`), `GroupSlots` (players, invites, hirelings; `used`, `has_room(size)`), `may_bring(kind, with_you, limits, slots, size)`.
+- `companion/refusal.rs`: `CompanionRefusal` (`TooManyPets`, `TooManyHirelings`, `TooManyWithYou`, `GroupFull`, `NotYours`, `NotHireling`, `BadName`; `key()`, `args()`, `SAMPLES`).
+- `companion/ask.rs`: `CompanionAsk` (`Stance`, `Script`, `Toggles`, `Rename`, `Dismiss`), naming a companion by its id.
+- `companion/news.rs`: `Owned { companion, look: EntityLook, with_you }`, `CompanionNews` (`All`, `Changed`, `Refused`).
+- `crates/shared/src/lang/en/companion.ftl`: the refusals' words.
+
+## Public API
+
+Everything above. Messages: `ClientMessage::Companion(CompanionAsk)` (ignored by the server until PR 2), `ServerMessage::Companion(CompanionNews)`.
+
+## Depends on
+
+- `id::Id`, `protocol::CharacterId`, `mob::EntityLook`, `herb::cube_root`, `skill` (`SkillId`, `Skills::percent`); `lang` in tests.
+
+## Used by
+
+- Nothing yet (the server from PR 2, the client from PR 3).
+
+## Notes
+
+- Limits (owner, 2026-12-16): with you at once, pets and hirelings together, never more than the group size; hirelings (escortees too) take group slots, players + invites + every member's hirelings ≤ the size, a solo player a group of one; pets take none.
+- Pets keep morale at 100 and no pay; scripts and toggles are hirelings' only.

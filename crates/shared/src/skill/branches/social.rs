@@ -12,7 +12,15 @@ pub(in super::super) const SOCIAL: Draft = branch(
         leaf("persuading", "Persuading", &[Presence, Empathy]),
         leaf("intimidating", "Intimidating", &[Presence]),
         leaf("trading", "Trading", &[]),
-        leaf("animals", "Animals", &[Empathy]),
+        branch(
+            "animals",
+            "Animals",
+            &[Empathy],
+            &[
+                leaf("taming", "Taming", &[]),
+                leaf("training", "Training", &[]),
+            ],
+        ),
         leaf("leading", "Leading", &[Presence]),
     ],
 );

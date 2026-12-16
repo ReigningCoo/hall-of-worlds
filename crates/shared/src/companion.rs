@@ -1,0 +1,39 @@
+//! Companions (companions plan, `docs/context/companions.md`): pets and
+//! hirelings a character owns, following them everywhere and saved with
+//! them, plus escort quests' escortees as hirelings for the quest. A pet
+//! fights by instinct, takes stances and learns tricks; a hireling is paid a
+//! wage and a share, has morale, and fights by a script with toggles.
+//!
+//! What a companion is (`Companion`), its stance, tricks, script, toggles,
+//! pay and morale; how many may be with you (`Limits` from Social › Animals
+//! and Social › Leading, never more than the group's size, hirelings taking
+//! group slots: `may_bring`); what a client asks (`CompanionAsk`) and is told
+//! (`CompanionNews`), and why an ask was refused (`CompanionRefusal`, worded
+//! in `companion.ftl`). The server's and client's sides come in later PRs.
+
+mod ask;
+mod kind;
+mod limits;
+mod morale;
+mod news;
+mod pay;
+mod record;
+mod refusal;
+mod script;
+mod stance;
+mod trick;
+
+pub use ask::CompanionAsk;
+pub use kind::CompanionKind;
+pub use limits::{GroupSlots, Limits, WithYou, limit, may_bring};
+pub use morale::{GIFT_CAP, HIRED_MORALE, MORALE_MOST, Morale};
+pub use news::{CompanionNews, Owned};
+pub use pay::{MOST_SHARE, Pay};
+pub use record::Companion;
+pub use refusal::CompanionRefusal;
+pub use script::{Script, Toggles};
+pub use stance::Stance;
+pub use trick::Trick;
+
+#[cfg(test)]
+mod tests;

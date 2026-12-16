@@ -1,0 +1,115 @@
+# Companions plan
+
+Creatures that follow a player: **hirelings** (people of the playable races, hired at town Inn and Tavern doors, paid, told how to behave within their skills) and **pets** (animals with instinct only, protecting their owner, with a little training). Both follow their owner everywhere, are shown under them down the left of the screen, are knocked out rather than killed, and are kept at The Way Inn by beds and pet beds. Escort quests' escortees become quest hirelings. It leaves room for later companions (mounts, beasts of burden, legendary followers). 15 PRs.
+
+What it builds on:
+
+- **Escorts** (`quests.md`, PR 9): a mob following one character inside sites and onto the world map at the slower's pace, with a "lost" dot: the core of a companion's following.
+- **Groups** (`groups.md`): members down the left (`client: group`'s `entries.rs`, `bars.rs`), minimap dots (`group_dots.rs`), spells' Friend (`connections/group/mates.rs`), shared inn instances.
+- **Mob behaviour** (`mob-behaviour.md`): the scorer (`entities/choice`), bands and `relation`, archers keeping range, casters choosing spells by role, drinking, desire and looting, `Intention`s. A companion is a mob whose band is its owner's.
+- **The skill tree:** `social` has **Animals** (Empathy) and **Leading** (Presence), the homes of taming, training and the limits.
+- **The FAB menu** (talk, trade, group ▸ on creatures) for orders; **The Way Inn** and town doors for where hirelings are found and kept; **trade** for paying and equipping.
+
+## Owner's decisions (2026-12-16)
+
+### One core: the companion
+
+Pets and hirelings share one layer (`shared::companion`): an owned mob (owner's character id, kind Pet or Hireling, name, stance, learned tricks or orders, wage), **saved with the owner's character** (not with a site), leaving and arriving with them (logging out takes it from the world, logging in brings it back beside them), following across levels, stairs, the world map, the Hall and the Inn (the escort code). It is Kin to its owner and Ally to the owner's group: never harmed by their spells' Friend filter, fighting the owner's enemies, never attacking them.
+
+### Stances (both) and orders (hirelings)
+
+- Stances for every companion: **Follow**, **Stay here**, **Guard me** (defend only), **Assist** (attack my target), **Free** (fight what it would), **Passive** (flee, never fight).
+- Pets get only stances and their trained tricks; they choose *how* to fight by instinct (the race's behaviour).
+- Hirelings get a **behaviour script**, in the manner of Baldur's Gate 1 and 2's AI scripts: each starts on a **default that fits its skills and equipment** (its rolled sheet, gear and spells decide: a bow and Ranged → Archer; healing spells → Healer; a shield and Defence → Guardian; a heavy weapon and little fear → Berserker; offensive spells → Caster; a light blade and Sneak → Skirmisher), and the owner can **override** it from a dropdown in the Companions panel. Scripts are built on the mob brains there are (the `entities/choice` scorer, archers' `keep_range`, casters' roles by `MagicStyle`, drinking, `Intention`s, brain nets per category): a script is mostly a set of weights and switches over those (which roles to cast, range to keep, when to drink, courage, whom to protect), so more specialised ones can be added later as data. A script needing what the hireling lacks (Healer with no healing spell) is greyed with a reason.
+- Per-hireling toggles in the panel (as Baldur's Gate's): use potions, cast spells, pick up coins, hold position.
+- Given from the FAB menu on the companion (stances) and from the Companions panel (stances, script, toggles; also a section of the Group panel). Sent as intents; the server checks them.
+
+### Finding hirelings: town inns and taverns
+
+A **hireling board** in towns' **Inn** and **Tavern** buildings (`site/town/kind.rs`), reached by clicking the door as shops and quest givers are (`client: talk`): the door's panel gains a Hirelings tab. Refreshed each world-time day, rolled by the server from the town's seed, the building and the day (deterministic, like dailies). A handful of candidates (more in larger towns), each with race, default script, a rolled sheet, skills and gear, a quality, wage and a line of flavour (`shared::story` names). Not in The Way Inn (it only keeps them). Talking to any NPC (a TODO) can later add one-off hirelings met in the world.
+
+### Paying hirelings
+
+A **daily wage** (per world-time day, paid up front from carried coins when hired and each day after) **plus an optional coin share** of coins picked up while they are with you (agreed when hiring; a higher share, a lower wage). Items stay the player's. **Morale** (0–100) feeds their courage in the scorer; at zero they leave.
+
+- Falls: a missed wage, being left at low Health, being knocked out.
+- **Gifts** raise it, up to a cap (Claude's guess: 75): a coin **bonus** given through the trade window, or equipment (below), by its value against their wage.
+- **Deeds** raise it to the top (100): battles won with them, bosses killed, puzzle safeties solved, quests handed in while they are with you.
+
+### Equipping hirelings through trade
+
+The trade window (T, `client: trade`, NPC trades already built) works with your hirelings: offer gear and they show interest only in what is **better for them** (the mob looting rules: `combat::ideal_damage` 10% more for weapons, 5% more cover or protection for shields and armour, potions they would drink); **significantly worse** items are refused in the window. On completing, they change into what they took (`Mob::regear`, with the changing-clothes time) and hand back what it replaced into the receive box. Given gear is theirs; when they leave or are dismissed they keep it.
+
+### Taking gear back: only while they are knocked out
+
+A knocked-out hireling can be looted like a body (the Character panel opening on what it holds and wears, as `client: butcher`'s corpses do); this is the only way to take back what was given. The owner can't attack their own hirelings to bring this about (the server refuses it), though they may hold back in a fight.
+
+- **Morale on being knocked out** falls more when the owner wasn't fighting at the time (no blow or cast by the owner in the last few seconds), in proportion to the harm the hireling took in that fight.
+- **Morale on losing items** falls by the gift value in reverse (what the item would have raised it by, without the gift cap), so taking gear hurts as much as giving it helped. It never falls below 1 from this, so they don't walk out at once, but they will leave soon unless made up to quickly (the wage missed or a knock-out next takes it to 0).
+
+### Escorts become hirelings
+
+An escort quest's escortee joins as a **hireling for the quest's duration** (no wage: the quest pays), shown, ordered and knocked out like any hireling.
+
+- **Needs a free hireling slot:** accepting an escort quest (or meeting the escortee) is refused with a reason if your hireling limit or the group's slots are full.
+- **Won't leave its planet:** it refuses the Hall's gates (and The Way Inn's way in); trying says so and it stays behind, waiting.
+- **Grows angry when it takes too long:** morale falls with time since it joined (Claude's guess: past twice the walking time home, a step every few minutes), and when knocked out; gifts raise it as usual. At 0 it sets off home alone and the quest fails (Claude's choice).
+- Never kept at The Way Inn, never looted, gone when the quest ends.
+
+### Pets: bought or tamed
+
+- **Bought** from towns (a kennel or stable seller, or farms first as eggs and livestock are), already tame: dogs, cats, birds; limited by what `livestock` keeps.
+- **Tamed** with a Tame ability: a wild animal that is Unaware or calm, food it eats (its diet from `livestock` and `behaviour`), a check of Animals against its Will and temper; young animals easier, predators harder, never hostile monsters or peoples.
+- **Training:** tricks learned per pet over repeated sessions (practice on the pet, like a skill), capped by the kind's Intellect: **Fetch coins** (picks up coins in sight and brings them), **Scout** (ranges ahead, comes back, marks found things), **Search / Track** (finds hidden things and trails by its nose), **Guard spot**, later **Carry** for beasts of burden and **Ride** with riding.
+- Pets have no magic: only a Health bar.
+
+### Limits
+
+- **Skill limits** (how many of each you can have with you): pets `max(1, ⌊∛(Animals %)⌋)` → 1 at first, 2 at 8%, 3 at 27%, 4 at 64% (5 at a specialised 125%); hirelings the same from **Leading**, practised once every 2 minutes while a hireling is with you (a longer window than `skill::Windows`' 5 s). Taming and Training are leaves under Animals.
+- **With you at once:** pets and hirelings together at most the group size (`HOW_GROUP_SIZE`, 6).
+- **Hirelings take group slots:** players + pending invites + every member's hirelings ≤ the group size. A solo player is a group of one for this. Pets take no slot.
+- **Left at The Way Inn:** companions you own but don't bring stay in your own room, one hireling a **bed**, one pet a **pet bed** (basket). Room tiers give more beds and floor; beds and pet beds are furniture (Woodwork makes them, Place puts them down), so a bigger room means more companions kept. This makes **buying room tiers** (a Way Inn leftover) part of this plan. Left companions are seen in your room (sitting, sleeping, as inn folk) and are called to you or left there from the Companions panel while you are at the inn.
+- Owning: you may own as many as you can keep (with you + beds); hiring or taming one with no room is refused with a reason.
+
+### Knocked out, not dead
+
+At 0 Health a companion is **knocked out where it falls** and stays with you (lying, as `common::Lying`; enemies leave it be; following you if you leave the level, carried along as an escortee is). It gets up once healed (a Heal spell, a potion given) or by natural recovery (Health refilling as out of combat; Claude's guess: stands at 25%). If it stands while a fight is still going on, its **flee threshold is much higher** for the rest of that fight (fear from being hurt counts double, Claude's guess), unless its script ignores fear (Berserker, and pets of fearless races). Being knocked out lowers a hireling's morale; no trip to the inn.
+
+### On screen
+
+- Down the left: each companion under its owner, smaller (about 32 px picture), indented so it sits right-aligned; hirelings with Health and Mana (Mana only if they have any), pets with Health only; effects as members'.
+- Not in a group: the player's own companions show at member size, as if they were members.
+- Minimap dots in a companion colour; name over the token; hover says whose it is ("Brindle, Ana's dog").
+
+## Claude's choices (owner may change)
+
+- **Wages while kept:** a hireling left at the inn takes half wage (a retainer, `Pay::retainer`, rounded up); missed, morale falls as with you.
+- The gift cap 75, a new hireling's morale 60 (`HIRED_MORALE`), the largest coin share 50% (`MOST_SHARE`).
+- Pets keep morale at 100 and no pay; scripts and toggles are hirelings' only (`Companion::script` `None` means the default its skills and gear suit).
+- Escortees count as hirelings for Leading's limit and group slots (`CompanionKind::is_hireling`).
+- Taming and Training lean on Animals' Empathy.
+- `CompanionAsk::Rename` and `Dismiss` (a hireling leaves with what it was given, a pet goes free) from the start; calling and leaving at the inn come with PR 5.
+
+## PRs
+
+Each needs the one before unless said.
+
+1. **The plan and the shared rules** (built): this file and its row in CLAUDE.md's table; `shared::companion` (`docs/context/shared/companion.md`): the record, stances, tricks, scripts and toggles, pay and morale, limits from skills and the group size, hirelings in group slots (`may_bring`), `CompanionAsk` / `CompanionNews` (`ClientMessage::Companion` ignored by the server until PR 2), refusals in `companion.ftl`; Taming and Training leaves under Social › Animals.
+2. **Server:** companions as owned mobs, following everywhere (from escorts), saved with the character, relations to owner and group, stances in the scorer, knocked out where they fall and getting up.
+3. **Client:** companions down the left (under their owner, or full size solo), minimap dots, hover names.
+4. **Orders:** FAB menu entries and a Companions panel (also a section of the Group panel).
+5. **Way Inn keeping:** beds and pet beds as furniture, companions kept in your room, called or left there.
+6. **Buying room tiers** (unlocking tiers 2–4 per character for coins).
+7. **Pets bought from towns** (sellers, naming).
+8. **Tame ability.**
+9. **Training and tricks** (fetch coins, scout, search and track, guard).
+10. **Hireling board** at town Inn and Tavern doors (generation, daily refresh, the door panel's Hirelings tab, hiring).
+11. **Wages, coin share, retainer, morale** (falls, gifts to the cap, deeds to the top), leaving.
+12. **Behaviour scripts:** defaults from skills and gear, override and toggles, built on the mob brains; Leading practice.
+13. **Trading with hirelings:** interest only in better gear, changing into it, extras back; looting a knocked-out hireling and its morale cost.
+14. **Escorts as hirelings:** the escortee joins as a quest hireling, needing a free slot, refusing to leave its planet, morale falling with time, the quest failing at 0.
+15. **The players' wiki page** `docs/companions.md`, the quests page's escorts, context files, decisions.
+
+## Verification (when built)
+
+`cargo xtask test`; server tests for following across levels and the world map, saving and loading companions, limits, wages; in-game checks through the debug API (spawn a hireling, set stances, screenshot the left strip solo and in a group).

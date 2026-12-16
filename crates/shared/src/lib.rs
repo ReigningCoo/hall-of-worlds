@@ -34,6 +34,7 @@ pub mod climate;
 pub mod clothing;
 pub mod coating;
 pub mod combat;
+pub mod companion;
 pub mod cooking;
 pub mod craft;
 pub mod crafting_bench;
