@@ -1,7 +1,9 @@
 use bevy::mesh::VertexAttributeValues;
 use shared::herb::Rgb;
-use shared::livestock::{Carcass, Class, Hunted, Livestock};
+use shared::livestock::{Carcass, Class, Hunted, Livestock, Parts};
 
+use super::fats::Fat;
+use super::others::Other;
 use super::*;
 use crate::item_art::{CAMERA_AT, CAMERA_UP};
 
@@ -27,6 +29,27 @@ const CUTS: [Cut; 17] = [
 
 const COATS: [Coat; 4] = [Coat::Hair, Coat::Fur, Coat::Fleece, Coat::Scales];
 
+/// Every key in `parts.ron`, organs, fats and others, with its drawing (an
+/// unknown key the plain organ).
+fn part_drawings() -> Vec<(String, Drawing)> {
+    let parts = Parts::built_in();
+    let organs = (parts.organs.iter()).map(|organ| {
+        let drawing = Organ::of_key(&organ.key).map(Drawing::Organ);
+        (organ.key.clone(), drawing)
+    });
+    let fats =
+        (parts.fats.iter()).map(|fat| (fat.key.clone(), Fat::of_key(&fat.key).map(Drawing::Fat)));
+    let others = (parts.others.iter()).map(|other| {
+        let drawing = Other::of_key(&other.key).map(Drawing::Other);
+        (other.key.clone(), drawing)
+    });
+    organs
+        .chain(fats)
+        .chain(others)
+        .map(|(key, drawing)| (key, drawing.unwrap_or(Drawing::Organ(Organ::Plain))))
+        .collect()
+}
+
 /// Every look to check, in every size its item can be.
 fn looks() -> Vec<ButcheredLook> {
     let look = |drawing, cells| ButcheredLook {
@@ -41,7 +64,12 @@ fn looks() -> Vec<ButcheredLook> {
     let hides = COATS
         .into_iter()
         .flat_map(|coat| [(2, 2), (3, 3)].map(|cells| look(Drawing::Hide(coat), cells)));
-    cuts.chain(hides).collect()
+    let mut parts: Vec<Drawing> = part_drawings().into_iter().map(|(_, d)| d).collect();
+    parts.push(Drawing::Organ(Organ::Plain));
+    let parts = parts
+        .into_iter()
+        .flat_map(|drawing| [(1, 1), (2, 1), (2, 2), (3, 2)].map(|cells| look(drawing, cells)));
+    cuts.chain(hides).chain(parts).collect()
 }
 
 /// How far past its picture a look's model reaches, across and down, leaving
@@ -149,4 +177,33 @@ fn cut_names_pick_their_shapes() {
     for (name, class, cut) in cases {
         assert_eq!(Cut::of_name(name, class), cut, "{name}");
     }
+}
+
+#[test]
+fn every_part_key_has_its_own_shape() {
+    // Blood is bottled, never a butchered part, so it has no drawing.
+    let plain: Vec<String> = part_drawings()
+        .into_iter()
+        .filter(|(key, drawing)| key != "blood" && *drawing == Drawing::Organ(Organ::Plain))
+        .map(|(key, _)| key)
+        .collect();
+    assert!(plain.is_empty(), "drawn as the plain organ: {plain:?}");
+}
+
+#[test]
+fn an_unknown_part_is_a_plain_organ() {
+    use shared::butchery::{ButcheredForm, Piece};
+    use shared::id::Id;
+    use shared::item::{Item, ItemKind};
+    use shared::item_form::ItemForm;
+    let mut item = Item::new(Id::for_test(1), ItemKind::AnimalPart);
+    item.form = Some(ItemForm::Butchered(ButcheredForm {
+        animal: "cattle".into(),
+        piece: Piece::Organ("testicles".into()),
+        name: "Cattle Testicles".into(),
+        grams: 400,
+        coat: None,
+    }));
+    let look = ButcheredLook::of(&item).expect("a butchered look");
+    assert_eq!(look.drawing, Drawing::Organ(Organ::Plain));
 }

@@ -1,6 +1,7 @@
 //! `ButcheredLook`: what can be seen of a part taken from a corpse (butchered
 //! parts plan PR 2): a cut of meat by its shape, tinted by the kind of meat,
-//! or a hide in that very animal's coat, and the cells it fills.
+//! a hide in that very animal's coat, or an organ, fat or other part by its
+//! key (PR 3), and the cells it fills.
 
 use shared::butchery::Piece;
 use shared::herb::Rgb;
@@ -9,6 +10,9 @@ use shared::livestock::{Carcass, Class, Cure};
 
 use super::colour::{meat_tint, usual_coat};
 use super::cut::Cut;
+use super::fats::Fat;
+use super::organs::Organ;
+use super::others::Other;
 
 /// How a hide's outer side looks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -28,6 +32,9 @@ pub enum Coat {
 pub enum Drawing {
     Cut(Cut),
     Hide(Coat),
+    Organ(Organ),
+    Fat(Fat),
+    Other(Other),
 }
 
 /// How a butchered part looks.
@@ -44,16 +51,18 @@ pub struct ButcheredLook {
 
 impl ButcheredLook {
     /// A butchered item's look (a stack's by its top item), or `None` for
-    /// anything else. Organs, fats and other parts are drawn as a plain slab
-    /// for now.
+    /// anything else. A part whose key is unknown (an old item's testicles)
+    /// is drawn as a plain organ.
     pub fn of(item: &Item) -> Option<Self> {
         let form = item.top().butchered()?;
         let carcass = Carcass::of_key(&form.animal);
         let class = carcass.map_or(Class::Mammal, |carcass| carcass.class);
-        let drawing = match form.piece {
+        let drawing = match &form.piece {
             Piece::Hide => Drawing::Hide(coat_of(&form.animal, class, carcass)),
             Piece::Meat => Drawing::Cut(Cut::of_name(&form.name, class)),
-            _ => Drawing::Cut(Cut::Slab),
+            Piece::Organ(key) => part(Organ::of_key(key).map(Drawing::Organ)),
+            Piece::Fat(key) => part(Fat::of_key(key).map(Drawing::Fat)),
+            Piece::Other(key) => part(Other::of_key(key).map(Drawing::Other)),
         };
         let shape = form.shape();
         Some(Self {
@@ -65,6 +74,11 @@ impl ButcheredLook {
             cells: (shape.width, shape.height),
         })
     }
+}
+
+/// A part's drawing, or the plain organ for a key not drawn on its own.
+fn part(drawing: Option<Drawing>) -> Drawing {
+    drawing.unwrap_or(Drawing::Organ(Organ::Plain))
 }
 
 /// How this animal's hide looks on its outer side.
