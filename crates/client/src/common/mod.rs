@@ -109,7 +109,7 @@ pub use characters::{CharacterChoice, CharacterSelect, CurrentCharacter, PlayFor
 pub use clock::{CropGrowthShift, GameClock, HerbGrowthShift, NIGHT_LIGHT, ServerClock};
 #[cfg(test)]
 pub use coins::Metal;
-pub use coins::{CoinPiece, coin_pieces, show_coins};
+pub use coins::{CoinPiece, coin_pieces, coins_words, show_coins};
 pub use creatures::{
     AbilitiesPage, Attacked, CancelledEnergy, CarryLimit, CharacterRefused, Companioned, Dressing,
     EscortGait, Flies, MakesCharacters, MakingCharacter, Occupied, Other, PlayerGait,

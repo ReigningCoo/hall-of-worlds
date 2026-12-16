@@ -92,3 +92,15 @@ fn each_has_a_bed_chests_and_a_wardrobe_to_be_used() {
         assert!(up.furniture_at(inside.0, inside.1).is_none());
     }
 }
+
+#[test]
+fn every_own_rooms_door_is_known_by_its_tier() {
+    for room in own_rooms() {
+        assert_eq!(super::own_room_door(UPSTAIRS, room.door), Some(room.tier));
+        assert_eq!(super::own_room_door(GROUND, room.door), None);
+    }
+    assert_eq!(
+        super::own_room_door(UPSTAIRS, crate::inn::spots::STAIRS),
+        None
+    );
+}

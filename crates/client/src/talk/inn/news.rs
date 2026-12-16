@@ -4,14 +4,16 @@
 
 use bevy::prelude::*;
 use shared::id::Id;
+use shared::inn::sells_rooms;
 use shared::mob::Occupation;
 use shared::protocol::{InnNews, QuestNews, ServerMessage};
 
-use super::state::{InnTalk, InnTalks};
+use super::state::{InnTalk, InnTalks, RoomsHad};
 use crate::common::{HoverName, Other, SpotPosition, Wording};
 use crate::connection::FromServer;
 use crate::dom::{DocumentOf, Dom, document, top_strip};
 use crate::player::Player;
+use crate::quests::plain;
 use crate::talk::markup::TALK;
 use crate::talk::words::refusal;
 use crate::talk::{AT, NEXT_AT};
@@ -22,7 +24,7 @@ pub(in crate::talk) fn read_inn_news(
     wording: Res<Wording>,
     names: Query<(&Other, &HoverName)>,
     player: Single<&SpotPosition, With<Player>>,
-    mut open: ResMut<InnTalks>,
+    (mut open, mut rooms): (ResMut<InnTalks>, ResMut<RoomsHad>),
     mut dom: Dom,
     mut commands: Commands,
 ) {
@@ -69,6 +71,22 @@ pub(in crate::talk) fn read_inn_news(
                 }
             }
             InnNews::Markers(_) => {}
+            InnNews::Rooms(tiers) => {
+                // One more than before: whoever sold it says so.
+                let bought = rooms.0.is_some_and(|had| had != *tiers);
+                rooms.0 = Some(*tiers);
+                for talk in open.0.iter_mut().filter(|t| sells_rooms(t.occupation)) {
+                    talk.sold = bought;
+                    talk.refused = None;
+                    talk.dirty = true;
+                }
+            }
+            InnNews::RoomRefused { why, .. } => {
+                for talk in open.0.iter_mut().filter(|t| sells_rooms(t.occupation)) {
+                    talk.refused = Some(plain(&wording.0, why.message()));
+                    talk.dirty = true;
+                }
+            }
         }
     }
 }
@@ -99,6 +117,7 @@ fn open_panel<'a>(
             offer: None,
             ended: None,
             refused: None,
+            sold: false,
             dirty: true,
         });
     }

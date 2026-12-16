@@ -72,3 +72,22 @@ pub fn show_coins(dom: &mut Dom, form: &str, into: &str, first: usize, pieces: V
         }
     }
 }
+
+/// Copper as coins in words, none of a coin left out: "1 gold, 5 copper";
+/// "nothing" for none.
+pub fn coins_words(copper: u64) -> String {
+    let coins = Coins::from_copper(copper);
+    let parts: Vec<String> = [
+        (coins.gold, "gold"),
+        (coins.silver, "silver"),
+        (coins.copper, "copper"),
+    ]
+    .into_iter()
+    .filter(|&(count, _)| count > 0)
+    .map(|(count, metal)| format!("{count} {metal}"))
+    .collect();
+    match parts.is_empty() {
+        true => "nothing".to_owned(),
+        false => parts.join(", "),
+    }
+}

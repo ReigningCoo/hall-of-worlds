@@ -33,6 +33,8 @@ pub struct Everywhere {
     pub shown_as: Option<RoleId>,
     /// `CharacterSave::inn_room`.
     pub inn_room: LevelSave,
+    /// `CharacterSave::inn_tiers`.
+    pub inn_tiers: shared::inn::RoomTiers,
     /// `CharacterSave::trading`.
     pub trading: TradeSave,
     /// `CharacterSave::tutorial`.
@@ -156,6 +158,14 @@ impl Storage {
         Ok(save.and_then(|save| save.inn_room).unwrap_or_default())
     }
 
+    /// The own rooms a character has bought at The Way Inn (none if new).
+    pub fn load_inn_tiers(&self, id: &CharacterId) -> Result<shared::inn::RoomTiers, String> {
+        Ok(self
+            .character(id)?
+            .map(|save| save.inn_tiers)
+            .unwrap_or_default())
+    }
+
     /// How far a character is through Garrick's quests (a new one's if none).
     pub fn load_tutorial(&self, id: &CharacterId) -> Result<TutorialSave, String> {
         Ok(self
@@ -215,6 +225,7 @@ impl Storage {
                     companions: everywhere.companions,
                     inn_room: Some(everywhere.inn_room)
                         .filter(|room| *room != LevelSave::default()),
+                    inn_tiers: everywhere.inn_tiers,
                 }),
             );
         }

@@ -6,8 +6,8 @@ use crate::site::Rect;
 /// The tier of the largest bedrooms, at the corners furthest from the
 /// stairs. Tiers count up from 1 beside the stairs.
 pub const CORNER_TIER: u8 = 4;
-/// The tier of own room every character has: the smallest. Buying larger
-/// ones comes later, so their doors are locked for now.
+/// The tier of own room every character has: the smallest. Larger ones are
+/// bought (`RoomTiers`); their doors stay locked to everyone else.
 pub const OPEN_TIER: u8 = 1;
 
 /// What a room of the inn is for.
@@ -38,8 +38,8 @@ pub enum RoomKind {
     },
     /// A player's own room upstairs: one door a tier, and everyone who goes
     /// through it has their own copy of the room at the same time, with
-    /// their own chest and wardrobe (The Way Inn plan, PR 4). Only
-    /// `OPEN_TIER`'s is unlocked for now.
+    /// their own chest and wardrobe (The Way Inn plan, PR 4). `OPEN_TIER`'s
+    /// is everyone's; the larger are bought (`RoomTiers`).
     OwnRoom {
         tier: u8,
     },

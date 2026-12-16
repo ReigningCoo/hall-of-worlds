@@ -36,6 +36,7 @@ mod own_furniture;
 mod own_room;
 mod peace;
 mod stock;
+mod tiers;
 
 pub(crate) use folk::{
     InnFolks, InnRole, Player, Standing, populate_folk, run_folk, run_welcomes, share_inn_mess,
@@ -49,6 +50,7 @@ pub(crate) use own_room::{close_own_room, hidden_in_own_room, keep_own_room};
 pub(crate) use peace::refuses_harm;
 pub(in crate::sites) use stock::stock_inn;
 pub(crate) use stock::{Restocked, restock_inns};
+pub(crate) use tiers::{barred, own_door, owns_door};
 
 /// Where a client is with the inn.
 #[derive(Debug, Default)]
@@ -65,6 +67,10 @@ pub(crate) struct InnState {
     /// What is in their own rooms upstairs (`own_room.rs`), as saved with
     /// the character: kept by the home world while they are in the inn.
     pub(crate) room: crate::storage::LevelSave,
+    /// The own rooms they have (`shared::inn::RoomTiers`), as saved with the
+    /// character: bought from Garrick or the bar
+    /// (`quests::tutorial`'s `rooms.rs`).
+    pub(crate) tiers: shared::inn::RoomTiers,
     /// A new character on their way in for the first time: welcomed in
     /// their room by Garrick, who tells them about the inn
     /// (`Tutorial::WayInn`).

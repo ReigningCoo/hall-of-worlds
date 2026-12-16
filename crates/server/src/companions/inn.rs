@@ -21,7 +21,7 @@ use crate::storage::SiteId;
 pub(super) fn own_pieces(client: &Client, world: &ServerWorld) -> Vec<Piece> {
     let kept = (client.character_id).and_then(|id| world.own_room(SiteId::InnRoom(id)));
     let room = kept.unwrap_or(&client.inn.room);
-    shared::inn::own_furniture(&room.placed)
+    shared::inn::own_furniture(client.inn.tiers, &room.placed)
 }
 
 /// How many the client's own rooms keep.

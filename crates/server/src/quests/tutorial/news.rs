@@ -53,7 +53,8 @@ pub(super) fn tell_book(client: &mut Client) -> bool {
         entries: entries(&saved.book),
         tracked: saved.tracked,
     };
-    tell(client, news)
+    // The rooms they have go with it (companions plan PR 6).
+    tell(client, news) && tell(client, InnNews::Rooms(client.inn.tiers))
 }
 
 /// Tells the client how `quest` stands now.

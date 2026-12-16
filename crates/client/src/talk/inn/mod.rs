@@ -24,6 +24,7 @@ mod state;
 
 pub(super) fn add(app: &mut App) {
     app.init_resource::<state::InnTalks>()
+        .init_resource::<state::RoomsHad>()
         .init_resource::<state::Asking>()
         .add_message::<open::FolkClicked>()
         .add_systems(

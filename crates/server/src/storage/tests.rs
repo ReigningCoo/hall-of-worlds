@@ -380,6 +380,7 @@ fn a_save_from_before_gates_playtime_and_the_action_bar_still_loads() {
         shown_as: None,
         trading: Default::default(),
         inn_room: None,
+        inn_tiers: Default::default(),
         tutorial: Default::default(),
         companions: Vec::new(),
     };

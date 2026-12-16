@@ -29,17 +29,19 @@ mod room;
 mod seats;
 mod site;
 pub mod spots;
+mod tiers;
 mod upstairs;
 mod welcome;
 
 pub use keeping::{KeptSpots, own_furniture};
 pub use mess::{MessKind, MessMark};
-pub use own_room::{OwnRoom, own_room_at, own_rooms};
+pub use own_room::{OwnRoom, own_room_at, own_room_door, own_rooms};
 pub use placing::{PlaceRefused, may_place};
 pub use posts::{Post, StaffPosts, staff_posts};
 pub use room::{CORNER_TIER, InnRoom, OPEN_TIER, RoomKind};
 pub use seats::{Seat, seats};
 pub use site::{KIND, is_way_out, look_only, site};
+pub use tiers::{RoomRefusal, RoomTiers, room_price, sells_rooms, tiers_for_sale};
 pub use welcome::{Welcome, welcome};
 
 use crate::site::{Exit, SiteLevel, Stairs, StairsDirection};

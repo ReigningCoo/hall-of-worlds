@@ -3,26 +3,8 @@
 
 use shared::protocol::TradeEnd;
 use shared::trade::{Payment, Refusal};
-use shared::value::Coins;
 
-/// Copper as coins in words, for how a trade ended, none of a coin left out:
-/// "1 gold, 5 copper"; "nothing" for none.
-pub(super) fn coins_words(copper: u64) -> String {
-    let coins = Coins::from_copper(copper);
-    let parts: Vec<String> = [
-        (coins.gold, "gold"),
-        (coins.silver, "silver"),
-        (coins.copper, "copper"),
-    ]
-    .into_iter()
-    .filter(|&(count, _)| count > 0)
-    .map(|(count, metal)| format!("{count} {metal}"))
-    .collect();
-    match parts.is_empty() {
-        true => "nothing".to_owned(),
-        false => parts.join(", "),
-    }
-}
+pub(super) use crate::common::coins_words;
 
 /// Why a change, or completing, was refused.
 pub(super) fn refusal_words(why: Refusal) -> &'static str {
