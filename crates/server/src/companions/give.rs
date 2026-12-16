@@ -61,7 +61,7 @@ pub(crate) fn give(
         seed: rolled.seed,
         out: false,
     };
-    client.companions.kept.push(Kept { save, held: None });
+    client.companions.kept.push(Kept::new(save));
     client.unsaved = true;
     bevy::log::info!("{} gained companion {id:?}", client.in_log());
     tell_all(client, world);

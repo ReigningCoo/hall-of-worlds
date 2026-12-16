@@ -13,20 +13,26 @@ mod ask;
 mod give;
 mod keep;
 mod look;
+mod shown;
 mod tell;
 
 #[cfg(feature = "debug-api")]
 pub(crate) mod debug_api;
 
+use shared::companion::ShownCompanion;
 use shared::id::Id;
+use shared::mob::EntityLook;
+use shared::vitals::VitalNow;
 
 use crate::entities::Mob;
+use crate::entities::companion::CompanionState;
 use crate::storage::CompanionSave;
 
 pub(crate) use ask::ask;
 #[cfg(any(test, feature = "debug-api"))]
 pub(crate) use give::{Rolled, give};
 pub(crate) use keep::keep;
+pub(crate) use shown::tell_shown;
 
 /// A client's companions: each as saved, and the mob itself while its
 /// owner is off any level (`Kept::held`).
@@ -35,6 +41,9 @@ pub(crate) struct Companions {
     pub(crate) kept: Vec<Kept>,
     /// Whether the client has been told of them all since joining.
     told: bool,
+    /// The companions down the left as the client was last told them
+    /// (`shown`).
+    shown: Vec<ShownCompanion>,
 }
 
 /// One companion of a client's.
@@ -43,16 +52,23 @@ pub(crate) struct Kept {
     /// The mob while its owner is on the world map or in the Hall: put on
     /// the next level they go to as it was (its Health too).
     held: Option<Mob>,
+    /// Its look down the left, made once (`shown`).
+    look: Option<EntityLook>,
+    /// Its Health, Mana and effects this tick, while it is anywhere.
+    state: Option<CompanionState>,
+    /// Its Health and Mana as last told, and the tick then.
+    told: Option<(VitalNow, VitalNow, u64)>,
+    /// They are to be told again this tick.
+    fresh: bool,
 }
 
 impl Companions {
     /// A character's companions as saved.
     pub(crate) fn loaded(saved: Vec<CompanionSave>) -> Self {
         Self {
-            kept: (saved.into_iter())
-                .map(|save| Kept { save, held: None })
-                .collect(),
+            kept: (saved.into_iter()).map(Kept::new).collect(),
             told: false,
+            shown: Vec::new(),
         }
     }
 
@@ -67,5 +83,21 @@ impl Companions {
     }
 }
 
+impl Kept {
+    /// A companion as saved, not yet anywhere.
+    pub(crate) fn new(save: CompanionSave) -> Self {
+        Self {
+            save,
+            held: None,
+            look: None,
+            state: None,
+            told: None,
+            fresh: false,
+        }
+    }
+}
+
+#[cfg(test)]
+mod shown_tests;
 #[cfg(test)]
 mod tests;

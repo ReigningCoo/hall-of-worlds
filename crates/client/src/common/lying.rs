@@ -46,6 +46,15 @@ pub struct Fallen {
     pub since: f32,
 }
 
+/// On the token of a companion knocked out (`EntityLook::companion`'s `out`):
+/// laid down by `butcher` as a body is, collapsing from `fell` (the app's
+/// time) when it was seen standing first. Seen up again, its token is told
+/// afresh, standing.
+#[derive(Component, Clone, Copy, Debug, PartialEq)]
+pub struct KnockedOut {
+    pub fell: Option<f32>,
+}
+
 /// Going away: shrinking into the ground over `VANISH_SECONDS` from the
 /// app's time `0`, then despawned by whoever added it (a body, a bag).
 #[derive(Component, Clone, Copy, Debug, PartialEq)]

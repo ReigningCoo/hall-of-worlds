@@ -8,6 +8,7 @@ use shared::id::Id;
 use shared::spot::Spot;
 
 use super::Kept;
+use super::shown::note;
 use super::tell::tell_all_once;
 use crate::ServerWorld;
 use crate::connections::{Client, Phase};
@@ -56,9 +57,11 @@ fn keep_theirs(
         let id = kept.save.companion.id;
         bring(world, kept, here, at);
         let Some((place, _)) = here else {
+            note(kept, world, tick);
             continue;
         };
         let orders = Orders {
+            owner_name: &client.name,
             name: &kept.save.companion.name,
             stance: kept.save.companion.stance,
             side: &side,
@@ -69,6 +72,7 @@ fn keep_theirs(
             kept.save.out = out;
             changed = true;
         }
+        note(kept, world, tick);
     }
     client.unsaved |= changed;
 }
@@ -122,7 +126,8 @@ pub(super) fn made(world: &ServerWorld, kept: &Kept, at: (i64, i64), cell: (i64,
         seed: save.seed,
     };
     let owner = save.companion.owner.0;
-    let tie = Tie::new(owner, save.companion.name.clone(), save.companion.stance);
+    let (kind, name) = (save.companion.kind, save.companion.name.clone());
+    let tie = Tie::new(owner, kind, name, save.companion.stance);
     let mut mob = companion_mob(world, (save.companion.id, at), body, tie, cell);
     if save.out {
         mob.lay_out(world.action_clock.ticks());

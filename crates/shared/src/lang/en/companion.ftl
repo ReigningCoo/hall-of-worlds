@@ -7,3 +7,9 @@ companion-group-full = The group is full: { $size } at most, hirelings counted.
 companion-not-yours = That companion isn't yours.
 companion-not-hireling = Only hirelings can be told that.
 companion-bad-name = That name can't be used.
+
+# What the pointer names a companion (`shared::companion::CompanionLook::hover`).
+
+companion-hover-pet = { $name }, { POSSESSIVE($owner) } { $creature }
+companion-hover-hireling = { $name }, { POSSESSIVE($owner) } hireling
+companion-hover-escort = { $name }, escorted by { $owner }

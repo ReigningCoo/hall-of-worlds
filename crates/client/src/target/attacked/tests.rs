@@ -30,6 +30,7 @@ fn seen(number: u128, feeling: Feeling) -> ServerMessage {
         title: None,
         size: None,
         flight: None,
+        companion: None,
     })
 }
 

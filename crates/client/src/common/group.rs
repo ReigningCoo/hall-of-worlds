@@ -32,6 +32,10 @@ pub struct OwnGroup {
     /// Where other members are on the player's own level or world map, in
     /// the map's measure (`GroupNews::Where`): the minimap's dots.
     pub places: HashMap<Id, Spot>,
+    /// The companions shown down the left (`CompanionNews::Shown`): the
+    /// player's own and their group mates', in owner order; kept when the
+    /// group ends (their Health and Mana in `vitals` too).
+    pub companions: Vec<shared::companion::ShownCompanion>,
 }
 
 impl OwnGroup {
@@ -77,8 +81,13 @@ impl OwnGroup {
 
     /// Not in a group any more: all but who the player is forgotten.
     pub fn end(&mut self) {
+        let companions = std::mem::take(&mut self.companions);
+        let mut vitals = std::mem::take(&mut self.vitals);
+        vitals.retain(|id, _| companions.iter().any(|shown| shown.look.id == *id));
         *self = Self {
             me: self.me,
+            vitals,
+            companions,
             ..default()
         };
     }

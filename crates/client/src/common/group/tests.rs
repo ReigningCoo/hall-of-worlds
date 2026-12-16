@@ -28,6 +28,7 @@ pub(crate) fn member(n: u128, name: &str) -> Member {
         title: None,
         size: None,
         flight: None,
+        companion: None,
     };
     Member {
         id: Id::for_test(n),

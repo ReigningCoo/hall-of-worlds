@@ -16,7 +16,7 @@ use crate::entities::{Harmer, Mob, harm_mob};
 
 /// A player in a castle with a wolf of theirs, given and brought beside
 /// them.
-fn with_wolf() -> (TestClient, Id) {
+pub(super) fn with_wolf() -> (TestClient, Id) {
     let mut test = TestClient::new();
     test.enter_a_castle();
     let rolled = Rolled {
@@ -30,7 +30,7 @@ fn with_wolf() -> (TestClient, Id) {
 }
 
 /// A tick of keeping companions.
-fn kept(test: &mut TestClient) {
+pub(super) fn kept(test: &mut TestClient) {
     keep(std::slice::from_mut(&mut test.client), &mut test.world);
 }
 
@@ -39,7 +39,7 @@ fn mob(test: &TestClient, id: Id) -> Option<Mob> {
     mobs.find(|mob| mob.id == id).cloned()
 }
 
-fn told(answers: &[ServerMessage]) -> Vec<CompanionNews> {
+pub(super) fn told(answers: &[ServerMessage]) -> Vec<CompanionNews> {
     (answers.iter())
         .filter_map(|answer| match answer {
             ServerMessage::Companion(news) => Some(news.clone()),

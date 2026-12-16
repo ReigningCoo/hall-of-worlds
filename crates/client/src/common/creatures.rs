@@ -31,6 +31,16 @@ pub struct Sneaks;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Flies(pub shared::flight::Flight);
 
+/// Someone's companion seen (`EntityLook::companion`), on its `Other`: whose,
+/// what kind, and whether knocked out. Named over its token, a dot of its own
+/// colour on the maps.
+#[derive(Component, Clone, Debug, PartialEq, Eq)]
+pub struct Companioned {
+    /// Its own name ("Brindle").
+    pub name: String,
+    pub companion: shared::companion::CompanionLook,
+}
+
 /// What a named mob does (`EntityLook::title`'s occupation): the inn's
 /// staff and its innkeeper. Kept beside `Other` for those who have one.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]

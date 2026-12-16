@@ -1,10 +1,11 @@
 //! What the server tells of the player's group into `common::OwnGroup`: its
 //! members and invites, members' Health and Mana (`Vitals` with a `who`),
 //! effects and places on the map, an invite for the player (the requester)
-//! and its going, the group ending. Forgotten on logging out, losing the connection (the server tells
+//! and its going, the group ending, the companions shown down the left. Forgotten on logging out, losing the connection (the server tells
 //! it again on logging in) or playing another character.
 
 use bevy::prelude::*;
+use shared::companion::CompanionNews;
 use shared::group::GroupNews;
 use shared::protocol::ServerMessage;
 
@@ -26,7 +27,8 @@ pub(super) fn apply(group: &mut OwnGroup, asked: &mut Asked, news: &GroupNews) {
             group.invited = invited.clone();
             group.size = *size;
             let ids: Vec<_> = members.iter().map(|member| member.id).collect();
-            group.vitals.retain(|id, _| ids.contains(id));
+            let companions: Vec<_> = group.companions.iter().map(|c| c.look.id).collect();
+            (group.vitals).retain(|id, _| ids.contains(id) || companions.contains(id));
             group.effects.retain(|id, _| ids.contains(id));
             group.places.retain(|id, _| ids.contains(id));
         }
@@ -70,6 +72,9 @@ pub(super) fn read_server(
                 }
             }
             ServerMessage::Group(news) => apply(&mut group, &mut asked, news),
+            ServerMessage::Companion(CompanionNews::Shown(shown)) => {
+                group.companions = shown.clone();
+            }
             ServerMessage::Vitals {
                 who: Some(who),
                 health,
@@ -95,8 +100,11 @@ pub(super) fn forget_when_gone(
     mut asked: ResMut<Asked>,
 ) {
     let gone = !session.is_playing() || *view.get() == GameView::Connecting;
-    if gone && (group.in_group() || asked.0.is_some()) {
+    if gone && (group.in_group() || asked.0.is_some() || !group.companions.is_empty()) {
         group.end();
+        // Told again on logging in, with the group.
+        group.companions.clear();
+        group.vitals.clear();
         asked.0 = None;
     }
 }

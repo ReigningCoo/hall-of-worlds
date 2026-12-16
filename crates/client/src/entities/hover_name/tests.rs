@@ -27,6 +27,7 @@ fn look(title: Option<MobTitle>) -> EntityLook {
         title,
         size: None,
         flight: None,
+        companion: None,
     }
 }
 
@@ -65,4 +66,24 @@ fn a_hive_member_goes_by_its_colour_and_caste() {
     assert_eq!(ant(0, Caste::Worker), "Giant Ant Worker");
     assert_eq!(ant(1, Caste::Soldier), "Giant Red Ant Soldier");
     assert_eq!(ant(1, Caste::Queen), "Giant Red Ant Queen");
+}
+
+#[test]
+fn a_companion_goes_by_its_name_and_whose_it_is() {
+    use shared::companion::{CompanionKind, CompanionLook};
+    let lang = Lang::new(Language::English);
+    let mut dog = look(None);
+    dog.kind = CreatureKind::Wolf;
+    dog.name = Some("Brindle".into());
+    let mut owned = CompanionLook {
+        owner: shared::id::Id::for_test(1),
+        owner_name: "Ana".into(),
+        kind: CompanionKind::Pet,
+        out: false,
+    };
+    dog.companion = Some(owned.clone());
+    assert_eq!(hover_name(&dog, &lang).0, "Brindle, Ana's wolf");
+    owned.kind = CompanionKind::Hireling;
+    dog.companion = Some(owned);
+    assert_eq!(hover_name(&dog, &lang).0, "Brindle, Ana's hireling");
 }

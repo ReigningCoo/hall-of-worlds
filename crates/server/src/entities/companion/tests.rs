@@ -2,7 +2,7 @@
 //! following them, standing by them against whoever goes for them by its
 //! stance, and knocked out at no Health until it has a quarter back.
 
-use shared::companion::Stance;
+use shared::companion::{CompanionKind, Stance};
 use shared::creature::CreatureKind;
 use shared::id::Id;
 use shared::protocol::CharacterId;
@@ -26,7 +26,7 @@ fn with_wolf(apart: i64, stance: Stance) -> TestClient {
     let owner = test.client.entity_id();
     let population = test.world.populations.0.values_mut().next().unwrap();
     let wolf = &mut population.mobs[0];
-    wolf.companion = Some(Tie::new(owner, "Rex".into(), stance));
+    wolf.companion = Some(Tie::new(owner, CompanionKind::Pet, "Rex".into(), stance));
     wolf.band = super::made::owners_band(owner);
     test
 }

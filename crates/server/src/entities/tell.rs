@@ -42,7 +42,7 @@ pub(super) fn tell(
             feeling.is_some_and(|known| *known != look.feeling)
                 || worn.is_some_and(|known| *known != look.worn)
                 || mark.is_some_and(|known| *known != look.mark)
-                || stage.is_some_and(|known| *known != (look.stage, look.size))
+                || stage.is_some_and(|known| *known != stage_of(look))
                 || light.is_some_and(|known| (known.0, known.1) != (look.light, look.never_trades))
         })
         .map(|(look, _)| look.id)
@@ -65,10 +65,7 @@ pub(super) fn tell(
     client.seen_feelings = seen.iter().map(|(l, _)| (l.id, l.feeling)).collect();
     client.seen_worn = seen.iter().map(|(l, _)| (l.id, l.worn.clone())).collect();
     client.seen_marks = seen.iter().map(|(l, _)| (l.id, l.mark.clone())).collect();
-    client.seen_stages = seen
-        .iter()
-        .map(|(l, _)| (l.id, (l.stage, l.size)))
-        .collect();
+    client.seen_stages = seen.iter().map(|(l, _)| (l.id, stage_of(l))).collect();
     client.seen_lights = (seen.iter())
         .map(|(l, _)| (l.id, (l.light, l.never_trades, l.sneaking, l.flight)))
         .collect();
@@ -136,4 +133,20 @@ fn ticks_for(from: (i64, i64), to: (i64, i64), speed: u32, on_level: bool) -> u3
         step_cost(from, to)
     };
     cost.div_ceil(speed.max(1)).min(MOST_TICKS)
+}
+
+/// What of a look is sent again when it changes: its stage of life, own size
+/// and, for a companion, whether it is knocked out (drawn lying).
+fn stage_of(
+    look: &EntityLook,
+) -> (
+    shared::livestock::Stage,
+    Option<shared::creature::Size>,
+    bool,
+) {
+    let out = look
+        .companion
+        .as_ref()
+        .is_some_and(|companion| companion.out);
+    (look.stage, look.size, out)
 }

@@ -150,6 +150,8 @@ pub(crate) fn follow_quests(
         &mut worlds,
         crate::companions::keep,
     );
+    // Then everyone is shown theirs and their group's (`companions`).
+    crate::companions::tell_shown(&mut connections.clients);
 }
 
 /// Every tick: tells everyone what has come to be on the ground under them,

@@ -119,6 +119,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                     title: None,
                     size: None,
                     flight: None,
+                    companion: None,
                 };
                 seen.push((look, someone.speed));
             }
@@ -163,6 +164,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                         title: mob.title.clone(),
                         size: mob.own_size(),
                         flight: mob.flight(),
+                        companion: mob.companion().map(super::companion::Tie::look),
                     };
                     seen.push((look, mob.speed()));
                 }

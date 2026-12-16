@@ -1,6 +1,6 @@
 //! The marks layer: a see-through picture over each map holding only what
 //! moves (the player's mark, dots for mobs and other players, the followed
-//! quest's dots and the player's group mates), so that
+//! quest's dots, the player's group mates and companions), so that
 //! someone stepping redraws this layer and not the map under it.
 
 use bevy::prelude::*;
@@ -8,13 +8,14 @@ use bevy::render::render_resource::Extent3d;
 
 use super::MapPictures;
 use super::canvas::Canvas;
-use super::group_dots::group_marks;
+use super::group_dots::{companion_marks, group_marks};
 use super::marks::player_mark;
 use super::others::{Seen, draw_others, seen};
 use super::projection::Projection;
 use super::quest_dots::{QuestMarks, draw_quest_dots};
 use crate::common::{
-    CurrentDungeon, GameView, MapPosition, Other, OtherLevels, OwnGroup, SmoothPosition, Token,
+    Companioned, CurrentDungeon, GameView, MapPosition, Other, OtherLevels, OwnGroup,
+    SmoothPosition,
 };
 use crate::player::Player;
 use crate::quests::TrackedDots;
@@ -49,6 +50,7 @@ pub(super) struct MarksFrom {
     others: Vec<Seen>,
     quest: QuestMarks,
     group: QuestMarks,
+    companions: QuestMarks,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -59,7 +61,8 @@ pub(super) fn draw_marks(
     player: Single<&SmoothPosition, With<Player>>,
     dungeon: Res<CurrentDungeon>,
     levels: Res<OtherLevels>,
-    others: Query<(&MapPosition, &Token), With<Other>>,
+    others: super::others::Others,
+    companions: Query<&MapPosition, (With<Other>, With<Companioned>)>,
     dots: Res<TrackedDots>,
     group: Res<OwnGroup>,
     view: Res<State<GameView>>,
@@ -79,6 +82,7 @@ pub(super) fn draw_marks(
         },
         quest: QuestMarks::of(&dots, spot, &under),
         group: group_marks(&group, spot, &under, *view.get() == GameView::WorldMap),
+        companions: companion_marks(&companions, spot, &under),
     };
     if last.as_ref() == Some(&now) {
         return;
@@ -119,6 +123,7 @@ pub(super) fn paint(canvas: &mut Canvas, from: &MarksFrom) {
     let under = &from.under;
     draw_quest_dots(canvas, under, &from.quest);
     draw_others(canvas, under, &from.others);
+    draw_quest_dots(canvas, under, &from.companions);
     draw_quest_dots(canvas, under, &from.group);
     let player_at = under.projection.to_picture(from.player.0, from.player.1);
     player_mark(
@@ -139,6 +144,7 @@ pub(super) fn marks_from(under: Under, player: (f64, f64), others: Vec<Seen>) ->
         others,
         quest: QuestMarks::default(),
         group: QuestMarks::default(),
+        companions: QuestMarks::default(),
     }
 }
 

@@ -17,6 +17,7 @@ const ASSIST_TICKS: u64 = 200;
 
 /// What a companion is told of its owner each tick.
 pub(crate) struct Orders<'a> {
+    pub(crate) owner_name: &'a str,
     pub(crate) name: &'a str,
     pub(crate) stance: Stance,
     /// Its side: the owner, their group mates and all their companions.
@@ -51,6 +52,9 @@ impl ServerWorld {
         let tie = mob.companion.as_mut()?;
         if tie.name != orders.name {
             tie.name = orders.name.to_owned();
+        }
+        if tie.owner_name != orders.owner_name {
+            tie.owner_name = orders.owner_name.to_owned();
         }
         if tie.stance != orders.stance {
             tie.stance = orders.stance;
