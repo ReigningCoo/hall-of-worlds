@@ -50,10 +50,10 @@ pub(super) fn start_feeling(relation: Relation) -> Feeling {
 }
 
 /// Whether a mob fights other mobs and may be fought by them: never a kept
-/// animal in its pen, someone escorted, the inn's folk, or one developer
-/// tools hold still.
+/// animal in its pen, someone escorted, the inn's folk, one developer
+/// tools hold still, or a companion knocked out (left alone by everyone).
 pub(super) fn in_mob_fights(mob: &Mob) -> bool {
-    !mob.penned && !mob.peaceful() && !mob.still
+    !mob.penned && !mob.peaceful() && !mob.still && !mob.knocked_out()
 }
 
 impl Mob {
@@ -78,6 +78,8 @@ impl Mob {
                 self.foes.fights.push(other.id);
             }
         }
+        // A companion's by its stance instead (`companion`).
+        self.companion_foes(others);
     }
 
     /// How it feels about someone it sees: a player by its kind and what it
@@ -87,9 +89,11 @@ impl Mob {
         match spot.member {
             None => self.feeling(spot.kind, spot.character.as_ref()),
             Some(_) => {
-                let start = match self.foes.contains(&spot.id) {
-                    true => Feeling::Unfriendly,
-                    false => Feeling::None,
+                // A companion is taken as its owner would be (`with_mobs`).
+                let start = match (self.foes.contains(&spot.id), spot.character) {
+                    (true, _) => Feeling::Unfriendly,
+                    (false, Some(owner)) => self.feeling(spot.kind, Some(&owner)),
+                    (false, None) => Feeling::None,
                 };
                 self.feeling_from(Some(&CharacterId(spot.id)), start)
             }
@@ -112,14 +116,15 @@ impl Mob {
 }
 
 /// Everyone a level's mobs may see this tick: its players (`players`), then
-/// every mob that may fight or be fought (`in_mob_fights`), where it stands.
+/// every mob that may fight or be fought (`in_mob_fights`), where it stands;
+/// a companion with its owner's character, whom it stands for.
 pub(super) fn with_mobs(players: &[Spot], mobs: &[Mob]) -> Vec<Spot> {
     let mobs = mobs
         .iter()
         .filter(|mob| in_mob_fights(mob))
         .map(|mob| Spot {
             id: mob.id,
-            character: None,
+            character: mob.companion().map(|tie| CharacterId(tie.owner)),
             kind: mob.kind,
             position: mob.position,
             at: mob.spot,

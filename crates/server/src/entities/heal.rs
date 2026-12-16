@@ -55,6 +55,8 @@ pub(crate) fn mobs_for_spell(
             id: one.id,
             body: Body::on(relief, one.spot, one.size()),
             side: match (viewer, caster) {
+                // A companion is a friend to its owner and their group.
+                (Viewer::Player(_, id), _) if one.sides_with(id) => Side::Friend,
                 (Viewer::Player(kind, id), _) => {
                     match one.feeling_shown(kind, Some(&CharacterId(id))) {
                         Feeling::Unfriendly => Side::Enemy,

@@ -10,7 +10,9 @@ use shared::sheet::Sheet;
 use shared::world::WorldId;
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::{CharacterSave, CharacterWorldSave, LevelSave, Storage, TradeSave, TutorialSave};
+use super::{
+    CharacterSave, CharacterWorldSave, CompanionSave, LevelSave, Storage, TradeSave, TutorialSave,
+};
 use crate::saves::{Save, SaveKey};
 
 /// What goes with a character from world to world, saved with what they know
@@ -35,6 +37,8 @@ pub struct Everywhere {
     pub trading: TradeSave,
     /// `CharacterSave::tutorial`.
     pub tutorial: TutorialSave,
+    /// `CharacterSave::companions`.
+    pub companions: Vec<CompanionSave>,
 }
 
 impl Storage {
@@ -160,6 +164,14 @@ impl Storage {
             .unwrap_or_default())
     }
 
+    /// A character's companions (none if they are new).
+    pub fn load_companions(&self, id: &CharacterId) -> Result<Vec<CompanionSave>, String> {
+        Ok(self
+            .character(id)?
+            .map(|save| save.companions)
+            .unwrap_or_default())
+    }
+
     /// Deletes a character's save (dev tools), if they have one.
     pub fn remove_character(&self, id: &CharacterId) {
         if let Some(queue) = &self.queue {
@@ -200,6 +212,7 @@ impl Storage {
                     shown_as: everywhere.shown_as,
                     trading: everywhere.trading,
                     tutorial: everywhere.tutorial,
+                    companions: everywhere.companions,
                     inn_room: Some(everywhere.inn_room)
                         .filter(|room| *room != LevelSave::default()),
                 }),

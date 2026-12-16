@@ -1,0 +1,131 @@
+//! Every tick, in each world: companions brought to their owner's level,
+//! held off it while they are on the world map or in the Hall, told their
+//! owner's side and stance, and taken away once their owner has left.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use shared::id::Id;
+use shared::spot::Spot;
+
+use super::Kept;
+use super::tell::tell_all_once;
+use crate::ServerWorld;
+use crate::connections::{Client, Phase};
+use crate::entities::Mob;
+use crate::entities::companion::{CompanionBody, Orders, Tie, companion_mob};
+use crate::storage::SiteId;
+
+/// Keeps the companions of every client in `world` (`clients`), and gets up
+/// those knocked out with enough Health back.
+pub(crate) fn keep(clients: &mut [Client], world: &mut ServerWorld) {
+    let tick = world.action_clock.ticks();
+    world.get_companions_up(tick);
+    let playing = |client: &&Client| client.phase == Phase::Playing;
+    let owned: BTreeMap<Id, Vec<Id>> = (clients.iter().filter(playing))
+        .map(|client| (client.entity_id(), client.companions.ids().collect()))
+        .collect();
+    for client in clients
+        .iter_mut()
+        .filter(|client| client.phase == Phase::Playing)
+    {
+        keep_theirs(client, world, &owned, tick);
+    }
+    let wanted: BTreeSet<Id> = owned.into_values().flatten().collect();
+    world.sweep_companions(&wanted);
+}
+
+/// One client's companions kept: on their level beside them, or held.
+fn keep_theirs(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    owned: &BTreeMap<Id, Vec<Id>>,
+    tick: u64,
+) {
+    tell_all_once(client, world);
+    if client.companions.kept.is_empty() {
+        return;
+    }
+    let side = side_of(client, owned);
+    let here = client
+        .visit
+        .as_ref()
+        .map(|visit| (visit.population(), visit.spot()));
+    let at = client.world_position();
+    let mut changed = false;
+    for kept in &mut client.companions.kept {
+        let id = kept.save.companion.id;
+        bring(world, kept, here, at);
+        let Some((place, _)) = here else {
+            continue;
+        };
+        let orders = Orders {
+            name: &kept.save.companion.name,
+            stance: kept.save.companion.stance,
+            side: &side,
+        };
+        if let Some(out) = world.order_companion(place, id, &orders, tick)
+            && out != kept.save.out
+        {
+            kept.save.out = out;
+            changed = true;
+        }
+    }
+    client.unsaved |= changed;
+}
+
+/// Everyone on a client's companions' side: them, their group mates, and
+/// every companion of theirs in this world.
+fn side_of(client: &Client, owned: &BTreeMap<Id, Vec<Id>>) -> Vec<Id> {
+    let people = std::iter::once(client.entity_id()).chain(client.mates().iter().copied());
+    let mut side = Vec::new();
+    for person in people {
+        side.push(person);
+        side.extend(owned.get(&person).into_iter().flatten().copied());
+    }
+    side
+}
+
+/// Puts a companion where its owner is: held while they are on no level
+/// (`here`), else on their level beside them (`Spot`), taken from wherever
+/// it was, from being held, or made again from its save.
+fn bring(
+    world: &mut ServerWorld,
+    kept: &mut Kept,
+    here: Option<((SiteId, u32), Spot)>,
+    at: (i64, i64),
+) {
+    let id = kept.save.companion.id;
+    let found = world.escortee_at(id).map(|(place, _)| place);
+    match (found, here) {
+        (Some(_), None) => kept.held = world.take_escortee(id),
+        (None, None) => {}
+        (Some(place), Some((mine, _))) if place == mine => {}
+        (_, Some((mine, spot))) => {
+            let mob = match found {
+                Some(_) => world.take_escortee(id),
+                None => kept.held.take(),
+            };
+            let mob = mob.unwrap_or_else(|| made(world, kept, at, spot.cell()));
+            // No room beside them (rare): made again next tick.
+            world.put_escortee(mine, mob, spot);
+        }
+    }
+}
+
+/// A companion made again from its save, standing at `cell`, its food
+/// foraged near world map point `at`; knocked out if it was.
+pub(super) fn made(world: &ServerWorld, kept: &Kept, at: (i64, i64), cell: (i64, i64)) -> Mob {
+    let save = &kept.save;
+    let body = CompanionBody {
+        kind: save.creature,
+        gender: save.gender,
+        seed: save.seed,
+    };
+    let owner = save.companion.owner.0;
+    let tie = Tie::new(owner, save.companion.name.clone(), save.companion.stance);
+    let mut mob = companion_mob(world, (save.companion.id, at), body, tie, cell);
+    if save.out {
+        mob.lay_out(world.action_clock.ticks());
+    }
+    mob
+}

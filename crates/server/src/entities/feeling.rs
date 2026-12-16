@@ -15,8 +15,11 @@ impl Mob {
     /// How it feels about a creature of this kind, played by this character, with
     /// what it remembers of them: its standing starts from how its kind, or
     /// its band where that sets a temper (bandits), feels about the kind.
+    /// A companion starts out feeling nothing about players (`companion`).
     pub(super) fn feeling(&self, kind: CreatureKind, character: Option<&CharacterId>) -> Feeling {
-        self.feeling_from(character, self.kind.band_feeling_about(self.band, kind))
+        let start = (self.companion_start())
+            .unwrap_or_else(|| self.kind.band_feeling_about(self.band, kind));
+        self.feeling_from(character, start)
     }
 
     /// How it takes to strangers: its band's own temper (bandits: Hostile),
@@ -38,6 +41,10 @@ impl Mob {
             } else {
                 Feeling::Friendly
             };
+        }
+        // Its side is a companion's friends, whatever happened (`companion`).
+        if let Some(friend) = self.companion_friend(who) {
+            return friend;
         }
         let feeling = who.map_or(start, |who| self.memory.standing(who, start));
         // A Calm leaves it unfriendly to nobody (magic plan PR 13).

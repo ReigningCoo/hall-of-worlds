@@ -69,6 +69,11 @@ pub(super) fn side_to(world: &ServerWorld, caster: &Mob, other: &Mob) -> Side {
         return Side::Caster;
     }
     let fighting = caster.target == Some(other.id) || other.target == Some(caster.id);
+    // Companions of one group are friends (`companion`).
+    let owner = other.companion().map(|tie| tie.owner);
+    if !fighting && owner.is_some_and(|owner| caster.sides_with(owner)) {
+        return Side::Friend;
+    }
     match world
         .populations
         .1

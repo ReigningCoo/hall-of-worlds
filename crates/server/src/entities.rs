@@ -1,17 +1,13 @@
-//! Who else is on a map: the mobs on site levels in use, shared by everyone on them,
-//! what they do, and telling each player who they see. A level is kept while someone
-//! is there, a while after (someone reconnecting finds the same mobs), and while any
-//! mob on it isn't settled (a chasing mob is never left frozen at the stairs).
+//! Who else is on a map: the mobs on site levels in use, shared by everyone on them, what they
+//! do, and telling each player who they see. A level is kept while someone is there, a while
+//! after, and while any mob on it isn't settled (a chasing mob is never left at the stairs).
 
 use crate::combat::Fight;
 use crate::storage::SiteId;
-use shared::combat::Wielded;
-use shared::creature::CreatureKind;
-use shared::dungeon::Level;
 use shared::energy::{Energy, SITE_SCALE};
-use shared::id::Id;
 use shared::sheet::{Appearance, Attributes};
-use shared::{mob::Memory, movement::STRAIGHT_COST, vitals::Vitals, wear::WornLook};
+use shared::{combat::Wielded, creature::CreatureKind, dungeon::Level, id::Id, mob::Memory};
+use shared::{movement::STRAIGHT_COST, vitals::Vitals, wear::WornLook};
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 
@@ -25,6 +21,7 @@ mod chill;
 mod choice;
 mod close_in;
 mod colony;
+pub(crate) mod companion;
 mod cornered;
 mod crossing;
 mod curious;
@@ -232,6 +229,8 @@ pub(crate) struct Mob {
     kept_in: Option<SiteId>,
     /// Someone a quester escorts (`escortee`): never kept, friendly to all.
     escort: Option<Escortee>,
+    /// A character's companion (`companion`): never kept, on its owner's side.
+    companion: Option<companion::Tie>,
     /// One of The Way Inn's folk and what they are about (`sites::inn::folk`):
     /// never kept, friendly to all, minded by the inn.
     pub(crate) inn: Option<crate::sites::inn::InnRole>,

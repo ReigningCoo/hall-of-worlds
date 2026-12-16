@@ -145,7 +145,8 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                         id: mob.id,
                         kind: mob.kind,
                         gender: mob.gender,
-                        name: mob.escort.as_ref().map(|escort| escort.name.clone()),
+                        name: (mob.escort.as_ref().map(|escort| escort.name.clone()))
+                            .or_else(|| mob.companion().map(|tie| tie.name.clone())),
                         appearance: mob.appearance.clone(),
                         feeling: mob.feeling_shown(my_kind, client.character_id.as_ref()),
                         x,

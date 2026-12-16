@@ -144,6 +144,12 @@ pub(crate) fn follow_quests(
     for_each_world(&mut connections.clients, &mut worlds, crate::quests::follow);
     let tutorial = crate::quests::tutorial::follow_tutorial;
     for_each_world(&mut connections.clients, &mut worlds, tutorial);
+    // Companions follow everyone too (`companions`).
+    for_each_world(
+        &mut connections.clients,
+        &mut worlds,
+        crate::companions::keep,
+    );
 }
 
 /// Every tick: tells everyone what has come to be on the ground under them,

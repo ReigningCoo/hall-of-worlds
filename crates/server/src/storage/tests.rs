@@ -381,6 +381,7 @@ fn a_save_from_before_gates_playtime_and_the_action_bar_still_loads() {
         trading: Default::default(),
         inn_room: None,
         tutorial: Default::default(),
+        companions: Vec::new(),
     };
     let text = ron::to_string(&save).unwrap();
     // Gates, playtime, the action bar and difficulty are the last fields: a
@@ -421,7 +422,8 @@ fn cells_saved_before_units_load_as_their_middles() {
 fn bags_saved_by_cell_load_at_their_middles() {
     let site = SiteId::Wilderness;
     let mut world = CharacterWorldSave::default();
-    let bags: saves::RememberedBags = [(Spot::new(500, -730), Load::Half)].into_iter().collect();
+    let bags: super::remembered::RememberedBags =
+        [(Spot::new(500, -730), Load::Half)].into_iter().collect();
     world.bags.insert(site, BTreeMap::from([(0, bags)]));
     let text = ron::to_string(&world).unwrap();
     assert_eq!(ron::from_str::<CharacterWorldSave>(&text).unwrap(), world);

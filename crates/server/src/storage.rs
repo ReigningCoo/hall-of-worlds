@@ -24,7 +24,9 @@ pub use user_data::user_data_folder;
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod building_save;
+mod character_world_save;
 mod characters;
+mod companion_save;
 mod dev_return;
 mod dungeon_stay;
 mod forget_sites;
@@ -45,6 +47,7 @@ mod visit_save;
 mod world_save;
 
 pub use characters::Everywhere;
+pub use companion_save::CompanionSave;
 pub use dungeon_stay::DungeonStay;
 pub use mob_record::{MobRecord, SavedMob};
 #[cfg(test)]

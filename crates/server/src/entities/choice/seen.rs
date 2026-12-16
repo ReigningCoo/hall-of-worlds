@@ -8,6 +8,7 @@ use shared::id::Id;
 use shared::sheet::{Feeling, Reaction};
 
 use super::super::colony::colony_wants;
+use super::super::companion::companion_wants;
 use super::super::hunt::HUNT_LEASH;
 use super::super::territory::{LEASH, is_territorial};
 use super::super::timid::{ENEMY_APART, too_near};
@@ -61,6 +62,10 @@ impl Seen {
 /// goes for those it is angry with only near its home; any other goes by its
 /// kind's reaction, a timid one keeping away only from those too near.
 pub(in super::super) fn wants(mob: &Mob, spot: &Spot, feeling: Feeling) -> Wants {
+    // A companion by its stance (`companion`).
+    if let Some(wants) = companion_wants(mob, spot, feeling) {
+        return wants;
+    }
     if mob.foes.is_prey(spot.id) {
         return match cells_apart(spot.position, mob.home) <= HUNT_LEASH {
             true => Wants::Attack,
@@ -103,6 +108,9 @@ pub(in super::super) struct Other {
     pub position: (i64, i64),
     /// It may fight other mobs and be fought by them (`foes::in_mob_fights`).
     pub fights: bool,
+    /// Who it has in its sights (`Mob::target`): companions stand by
+    /// whoever it is after.
+    pub target: Option<Id>,
 }
 
 /// Every mob on a level as it stands now.
@@ -113,6 +121,7 @@ pub(in super::super) fn others_of(mobs: &[Mob]) -> Vec<Other> {
             member: mob.member(),
             position: mob.position,
             fights: super::super::foes::in_mob_fights(mob),
+            target: mob.target,
         })
         .collect()
 }
