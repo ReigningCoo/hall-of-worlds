@@ -7,6 +7,7 @@ mod blade;
 mod blank;
 mod body;
 mod bottle;
+mod butchered;
 mod cask;
 mod character;
 mod clothing;
@@ -69,6 +70,7 @@ pub use bottle::{
     BottleLook, Glass as BottleGlass, LiquidLook, LiquidMotion, MASK_PIXELS as LIQUID_MASK_PIXELS,
     Shape as BottleShape, Stopper as BottleStopper, liquid_motion,
 };
+pub use butchered::ButcheredLook;
 pub use cask::{CaskMesh, cask_mesh, cask_radius_share, height_of as cask_height};
 pub use character::{at_own_size, character_look, character_look_at, portrait_look};
 pub use clothing::ClothingLook;
