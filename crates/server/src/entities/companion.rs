@@ -12,8 +12,9 @@ mod follow;
 mod kept;
 mod knocked;
 mod made;
+mod state;
 
-use shared::companion::Stance;
+use shared::companion::{CompanionKind, CompanionLook, Stance};
 use shared::id::Id;
 
 use super::Mob;
@@ -22,12 +23,16 @@ pub(in crate::entities) use feeling::companion_wants;
 pub(in crate::entities) use follow::mind_follow;
 pub(crate) use kept::Orders;
 pub(crate) use made::{CompanionBody, companion_mob, spawn_as};
+pub(crate) use state::CompanionState;
 
 /// What ties a mob to its owner (`Mob::companion`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Tie {
     /// The owner's entity id (their character's).
     pub(crate) owner: Id,
+    /// Its owner's name, as everyone is told it ("Brindle, Ana's dog").
+    pub(crate) owner_name: String,
+    pub(crate) kind: CompanionKind,
     /// Its name, as everyone is told it.
     pub(crate) name: String,
     pub(crate) stance: Stance,
@@ -49,10 +54,13 @@ pub(crate) struct Tie {
 }
 
 impl Tie {
-    /// A companion of `owner` called `name`, standing with them.
-    pub(crate) fn new(owner: Id, name: String, stance: Stance) -> Self {
+    /// A companion (`kind`) of `owner` called `name`, standing with them.
+    /// Its owner's name comes with its orders.
+    pub(crate) fn new(owner: Id, kind: CompanionKind, name: String, stance: Stance) -> Self {
         Self {
             owner,
+            owner_name: String::new(),
+            kind,
             name,
             stance,
             side: vec![owner],
@@ -67,6 +75,16 @@ impl Tie {
     /// Whether `id` is on its side.
     pub(crate) fn sides_with(&self, id: Id) -> bool {
         self.owner == id || self.side.contains(&id)
+    }
+
+    /// What everyone who sees it is told of it.
+    pub(crate) fn look(&self) -> CompanionLook {
+        CompanionLook {
+            owner: self.owner,
+            owner_name: self.owner_name.clone(),
+            kind: self.kind,
+            out: self.out,
+        }
     }
 }
 

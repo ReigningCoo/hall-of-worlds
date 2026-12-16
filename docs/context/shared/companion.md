@@ -1,6 +1,6 @@
 # shared: companion
 
-Companions (companions plan, `docs/context/companions.md`), for both sides: the record of a pet, hireling or escortee a character owns (`Companion`), its stance, tricks, script, toggles, pay and morale, how many may be with you, what a client asks (`CompanionAsk`) and is told (`CompanionNews`), and why an ask came to nothing (`CompanionRefusal`, worded in `companion.ftl`). Not keeping companions in the world (the server, PR 2) nor showing them (the client, PR 3).
+Companions (companions plan, `docs/context/companions.md`), for both sides: the record of a pet, hireling or escortee a character owns (`Companion`), its stance, tricks, script, toggles, pay and morale, how many may be with you, what a client asks (`CompanionAsk`) and is told (`CompanionNews`), and why an ask came to nothing (`CompanionRefusal`, worded in `companion.ftl`). Not keeping companions in the world (the server's `entities/companion` and `companions`) nor showing them (the client's `group`, `entities`, `minimap`).
 
 ## Files
 
@@ -15,8 +15,9 @@ Companions (companions plan, `docs/context/companions.md`), for both sides: the 
 - `companion/limits.rs`: `limit(percent)` (`max(1, ⌊∛percent⌋)`), `Limits::of(skills)` (pets and hirelings), `WithYou` (counts with you, `total`), `GroupSlots` (players, invites, hirelings; `used`, `has_room(size)`), `may_bring(kind, with_you, limits, slots, size)`.
 - `companion/refusal.rs`: `CompanionRefusal` (`TooManyPets`, `TooManyHirelings`, `TooManyWithYou`, `GroupFull`, `NotYours`, `NotHireling`, `BadName`; `key()`, `args()`, `SAMPLES`).
 - `companion/ask.rs`: `CompanionAsk` (`Stance`, `Script`, `Toggles`, `Rename`, `Dismiss`), naming a companion by its id.
-- `companion/news.rs`: `Owned { companion, look: EntityLook, with_you }`, `CompanionNews` (`All`, `Changed`, `Refused`).
-- `crates/shared/src/lang/en/companion.ftl`: the refusals' words.
+- `companion/look.rs` (PR 3): `CompanionLook { owner, owner_name, kind, out }` (`mob::EntityLook::companion`, told to everyone who sees it), `hover` ("Brindle, Ana's wolf", "Tom, Ana's hireling", "Tom, escorted by Ana", through `companion.ftl`).
+- `companion/news.rs`: `Owned { companion, look: EntityLook, with_you }`, `ShownCompanion { look, effects }` (PR 3: one down the left), `CompanionNews` (`All`, `Changed`, `Refused`, `Shown`: the player's own companions with them and their group mates', in owner order, whenever that changes; Health and Mana as `ServerMessage::Vitals` with `who`).
+- `crates/shared/src/lang/en/companion.ftl`: the refusals' words, and what the pointer names a companion.
 
 ## Public API
 
@@ -28,7 +29,7 @@ Everything above. Messages: `ClientMessage::Companion(CompanionAsk)` (ignored by
 
 ## Used by
 
-- Nothing yet (the server from PR 2, the client from PR 3).
+- The server's `entities/companion` and `companions`; the client's `group` (entries down the left), `entities` (hover names, names over tokens, lying), `minimap` (dots); `mob::EntityLook::companion`.
 
 ## Notes
 

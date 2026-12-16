@@ -30,5 +30,6 @@ pub(super) fn look_of(world: &ServerWorld, save: &CompanionSave) -> EntityLook {
         title: None,
         size: None,
         flight: None,
+        companion: None,
     }
 }

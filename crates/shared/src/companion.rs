@@ -14,6 +14,7 @@
 mod ask;
 mod kind;
 mod limits;
+mod look;
 mod morale;
 mod news;
 mod pay;
@@ -26,8 +27,9 @@ mod trick;
 pub use ask::CompanionAsk;
 pub use kind::CompanionKind;
 pub use limits::{GroupSlots, Limits, WithYou, limit, may_bring};
+pub use look::CompanionLook;
 pub use morale::{GIFT_CAP, HIRED_MORALE, MORALE_MOST, Morale};
-pub use news::{CompanionNews, Owned};
+pub use news::{CompanionNews, Owned, ShownCompanion};
 pub use pay::{MOST_SHARE, Pay};
 pub use record::Companion;
 pub use refusal::CompanionRefusal;

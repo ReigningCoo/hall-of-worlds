@@ -257,6 +257,10 @@ pub struct EntityLook {
     /// How high it flies (`flight`); `None` for anyone who doesn't. A change
     /// is told by `ServerMessage::Flight`.
     pub flight: Option<crate::flight::Flight>,
+    /// A companion (`shared::companion`): whose, what kind, and whether it is
+    /// knocked out. A change is told by sending the look again. `None` for
+    /// everyone else.
+    pub companion: Option<crate::companion::CompanionLook>,
 }
 
 /// What everyone sees of a quest boss (`quest::boss_of`, `quest::boss_tier`).

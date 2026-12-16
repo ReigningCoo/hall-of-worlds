@@ -110,9 +110,10 @@ pub use clock::{CropGrowthShift, GameClock, HerbGrowthShift, NIGHT_LIGHT, Server
 pub use coins::Metal;
 pub use coins::{CoinPiece, coin_pieces, show_coins};
 pub use creatures::{
-    AbilitiesPage, Attacked, CancelledEnergy, CarryLimit, CharacterRefused, Dressing, EscortGait,
-    Flies, MakesCharacters, MakingCharacter, Occupied, Other, PlayerGait, PlayerMoveCost,
-    PlayerSize, PlayerSpeed, Rummaging, SkillsPage, Sneaks, SpellsPage, SpentEnergy,
+    AbilitiesPage, Attacked, CancelledEnergy, CarryLimit, CharacterRefused, Companioned, Dressing,
+    EscortGait, Flies, MakesCharacters, MakingCharacter, Occupied, Other, PlayerGait,
+    PlayerMoveCost, PlayerSize, PlayerSpeed, Rummaging, SkillsPage, Sneaks, SpellsPage,
+    SpentEnergy,
 };
 pub use debug::{
     CreateMobOrder, DebugInfo, DebugTools, DetectMonsters, FreezeMobs, FurnitureClicked, GodMode,
@@ -132,7 +133,7 @@ pub use graphics::{
     Precipitation, Preset, RENDER_SCALES, Remembered, Shadows, ViewDistance,
 };
 #[cfg(test)]
-pub(crate) use group::tests::led_group;
+pub(crate) use group::tests::{led_group, member};
 pub use group::{OpenGroupPanel, OwnGroup};
 pub use hall_bend::HallBend;
 pub use hover::{HoverName, HoveredInSky, HoveredOnMap, StaffMark, poi_name, words};
@@ -146,7 +147,7 @@ pub use kind_words::kinds_words;
 pub use lightning::{BoltStruck, Lightning, LightningStrike};
 pub use local_time::{local_date_time, local_hour_minute, unix_now};
 pub use login::{AccountDiscord, AccountEmail, LoggingIn, LoginChoice, LoginProvider};
-pub use lying::{Fallen, Lying, Vanishing};
+pub use lying::{Fallen, KnockedOut, Lying, Vanishing};
 #[cfg(not(target_arch = "wasm32"))]
 pub use map::in_map_measure;
 pub use map::{

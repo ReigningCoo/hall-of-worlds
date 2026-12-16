@@ -3,7 +3,7 @@
 
 use bevy::prelude::*;
 
-use super::entries::{MemberBar, MemberEntry};
+use super::entry::{MemberBar, MemberEntry};
 use crate::common::{OwnGroup, Target};
 use crate::widgets::{ButtonPressed, Progress};
 

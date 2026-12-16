@@ -7,15 +7,21 @@ use shared::sheet::Trait;
 
 use crate::common::HoverName;
 
-/// What the pointer names another as: a player by their character's name, a
+/// What the pointer names another as: a companion by its name and whose it
+/// is ("Brindle, Ana's dog", in `lang`), a player by their character's name, a
 /// named mob by its name and occupation ("Mara Tull, cook", in `lang`), any
 /// other mob by its kind (a hive member's with its breed's colour and caste,
 /// `hive_name`).
 pub(super) fn hover_name(look: &EntityLook, lang: &Lang) -> HoverName {
     let titled = (look.title.as_ref()).and_then(|title| title.text(lang).ok());
+    let creature = look.kind.def().name;
+    let owned = (look.companion.as_ref()).and_then(|companion| {
+        let name = look.name.as_deref().unwrap_or(creature);
+        companion.hover(name, creature, lang).ok()
+    });
     HoverName(
-        look.name
-            .clone()
+        owned
+            .or_else(|| look.name.clone())
             .or(titled)
             .or_else(|| hive_name(look))
             .unwrap_or_else(|| look.kind.def().name.to_owned()),

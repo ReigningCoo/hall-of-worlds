@@ -1,71 +1,97 @@
-//! One entry per other member down the left: their picture, their name, a
-//! Health bar over a Mana bar (the vitals circle's red and blue), and a row of
-//! small effect icons under them (the effect bar's, shaded as they run out,
-//! with its popup). Greyed with no bars while they are offline. Drawn again
+//! The entries down the left: one per other member (their picture, name, a
+//! Health bar over a Mana bar in the vitals circle's red and blue, and a row
+//! of small effect icons, the effect bar's, shaded as they run out, with its
+//! popup), greyed with no bars while they are offline; and under each owner
+//! their companions (companions plan PR 3), smaller and right-aligned, a pet
+//! with Health only, a hireling with Mana too if it has any. The player's own
+//! companions come first; not in a group, at a member's size. Drawn again
 //! whenever who is shown, how they look or which effects show changes; the
-//! bars are kept full by `bars.rs`.
+//! bars are kept full by `bars.rs`, each entry built by `entry.rs`.
 
 use bevy::prelude::*;
 use shared::bonus::Effect;
-use shared::group::Member;
+use shared::companion::{CompanionKind, ShownCompanion};
 use shared::id::Id;
+use shared::mob::EntityLook;
 
+use super::entry::spawn_entry;
 use super::members::MembersCanvas;
 use crate::common::{OwnGroup, ServerTick};
-use crate::effect_bar::{spawn_effect_icon, timed};
-use crate::item_art::{ItemPicture, character_look_at};
-use crate::widgets::{ITEM_EDGE, Pressable, TextSize, spawn_progress_bar};
+use crate::effect_bar::timed;
 
-/// The picture's size, square (`Look::Character`, as tokens show).
-pub(super) const PORTRAIT: f32 = 48.0;
-/// The bars' length and height.
-const BAR_WIDTH: f32 = 110.0;
-const BAR_HEIGHT: f32 = 8.0;
-/// An effect icon's size under the bars.
-const ICON: f32 = 18.0;
-/// Between entries, and inside one.
+/// Between entries.
 const GAP: f32 = 6.0;
-const PADDING: f32 = 4.0;
-/// Behind an entry: dark, as the map's hover box.
-const BEHIND: Color = Color::srgba(0.0, 0.0, 0.0, 0.55);
-/// The vitals circle's colours (`vitals/paint.rs`), over black.
-pub(super) const HEALTH: Color = Color::srgb_u8(200, 30, 35);
-pub(super) const MANA: Color = Color::srgb_u8(40, 85, 225);
-const TRACK: Color = Color::BLACK;
-/// A member offline: their picture and name faint.
-const OFFLINE: Color = Color::srgba(0.6, 0.6, 0.6, 0.5);
-const NAME: Color = Color::srgb(0.95, 0.92, 0.85);
 
-/// On an entry: the member it stands for (a click or tap targets them).
-#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct MemberEntry(pub Id);
-
-/// On a bar: whose, and whether it is Mana (else Health).
-#[derive(Component, Clone, Copy, Debug)]
-pub(super) struct MemberBar {
-    pub who: Id,
-    pub mana: bool,
+/// One entry as drawn.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct Entry {
+    pub id: Id,
+    pub name: String,
+    pub look: EntityLook,
+    /// Offline, or knocked out: picture and name faint.
+    pub faint: bool,
+    /// Its Health bar, and its Mana bar.
+    pub bars: (bool, bool),
+    /// Effects showing now.
+    pub effects: Vec<Effect>,
+    /// A companion under its owner's entry: smaller and right-aligned.
+    pub small: bool,
 }
 
-/// What the entries show: each member and their effects showing.
-type Shown = Vec<(Member, Vec<Effect>)>;
+/// What the entries show at tick `now` (`None` before it is known): the
+/// player's own companions, then each other member followed by theirs.
+pub(super) fn shown(group: &OwnGroup, now: Option<f64>) -> Vec<Entry> {
+    let showing = |effects: Option<&Vec<Effect>>, live: bool| match (now, effects) {
+        (Some(now), Some(effects)) if live => timed(effects, now).cloned().collect(),
+        _ => Vec::new(),
+    };
+    let small = group.in_group();
+    let companions_of = |owner: Option<Id>| {
+        let theirs = group
+            .companions
+            .iter()
+            .filter(move |shown| shown.look.companion.as_ref().map(|c| c.owner) == owner);
+        theirs.map(move |shown| companion_entry(group, shown, small, &showing))
+    };
+    let mut entries: Vec<Entry> = companions_of(group.me).collect();
+    for member in group.members.iter().filter(|m| Some(m.id) != group.me) {
+        entries.push(Entry {
+            id: member.id,
+            name: member.name.clone(),
+            look: member.look.clone(),
+            faint: !member.online,
+            bars: (member.online, member.online),
+            effects: showing(group.effects.get(&member.id), member.online),
+            small: false,
+        });
+        entries.extend(companions_of(Some(member.id)));
+    }
+    entries
+}
 
-/// The other members, in the server's order, with their effects showing at
-/// tick `now` (none before it is known, or while they are offline).
-pub(super) fn shown(group: &OwnGroup, now: Option<f64>) -> Shown {
-    let others = group.members.iter().filter(|m| Some(m.id) != group.me);
-    others
-        .map(|member| {
-            let effects = group.effects.get(&member.id).map(Vec::as_slice);
-            let showing = match (now, effects) {
-                (Some(now), Some(effects)) if member.online => {
-                    timed(effects, now).cloned().collect()
-                }
-                _ => Vec::new(),
-            };
-            (member.clone(), showing)
-        })
-        .collect()
+/// A companion's entry: faint while knocked out; a pet's Health only, a
+/// hireling's Mana too once it is told it has some.
+fn companion_entry(
+    group: &OwnGroup,
+    shown: &ShownCompanion,
+    small: bool,
+    showing: &impl Fn(Option<&Vec<Effect>>, bool) -> Vec<Effect>,
+) -> Entry {
+    let look = &shown.look;
+    let pet = (look.companion.as_ref()).is_some_and(|c| c.kind == CompanionKind::Pet);
+    let mana = group
+        .vitals
+        .get(&look.id)
+        .is_some_and(|told| told.mana.most > 0);
+    Entry {
+        id: look.id,
+        name: look.name.clone().unwrap_or_default(),
+        look: look.clone(),
+        faint: look.companion.as_ref().is_some_and(|c| c.out),
+        bars: (true, mana && !pet),
+        effects: showing(Some(&shown.effects), true),
+        small,
+    }
 }
 
 pub(super) fn draw_entries(
@@ -73,7 +99,7 @@ pub(super) fn draw_entries(
     canvas: Option<Single<Entity, With<MembersCanvas>>>,
     added: Query<(), Added<MembersCanvas>>,
     assets: Res<AssetServer>,
-    mut drawn: Local<Shown>,
+    mut drawn: Local<Vec<Entry>>,
     mut commands: Commands,
 ) {
     let Some(canvas) = canvas else {
@@ -85,6 +111,8 @@ pub(super) fn draw_entries(
     }
     let column = Node {
         flex_direction: FlexDirection::Column,
+        // Companions sit at the right edge, under their owner.
+        align_items: AlignItems::FlexEnd,
         row_gap: px(GAP),
         ..default()
     };
@@ -92,103 +120,10 @@ pub(super) fn draw_entries(
     canvas.despawn_related::<Children>();
     canvas.with_children(|inside| {
         inside.spawn(column).with_children(|column| {
-            for (member, effects) in &now {
-                spawn_entry(column, member, effects, &assets);
+            for entry in &now {
+                spawn_entry(column, entry, &assets);
             }
         });
     });
     *drawn = now;
-}
-
-/// One member's entry: picture on the left, name, bars and effects beside it.
-fn spawn_entry(
-    column: &mut ChildSpawnerCommands,
-    member: &Member,
-    effects: &[Effect],
-    assets: &AssetServer,
-) {
-    let node = Node {
-        column_gap: px(GAP),
-        padding: UiRect::all(px(PADDING)),
-        border_radius: BorderRadius::all(px(4.0)),
-        align_items: AlignItems::FlexStart,
-        ..default()
-    };
-    let entry = (
-        node,
-        BackgroundColor(BEHIND),
-        Pressable,
-        MemberEntry(member.id),
-    );
-    column.spawn(entry).with_children(|entry| {
-        spawn_portrait(entry, member);
-        let side = Node {
-            flex_direction: FlexDirection::Column,
-            row_gap: px(3),
-            ..default()
-        };
-        entry.spawn(side).with_children(|side| {
-            let colour = if member.online { NAME } else { OFFLINE };
-            let name = (Text::new(member.name.clone()), TextColor(colour));
-            side.spawn((name, TextSize::Small.font()));
-            if member.online {
-                spawn_bar(side, member.id, false);
-                spawn_bar(side, member.id, true);
-            }
-            let row = Node {
-                column_gap: px(2),
-                flex_wrap: FlexWrap::Wrap,
-                max_width: px(BAR_WIDTH),
-                ..default()
-            };
-            side.spawn(row).with_children(|row| {
-                for effect in effects {
-                    spawn_effect_icon(row, effect, ICON, assets);
-                }
-            });
-        });
-    });
-}
-
-/// Their picture as their token shows them, faint while they are offline.
-fn spawn_portrait(entry: &mut ChildSpawnerCommands, member: &Member) {
-    let look = &member.look;
-    let node = Node {
-        width: px(PORTRAIT),
-        height: px(PORTRAIT),
-        border: UiRect::all(px(1)),
-        ..default()
-    };
-    let tint = if member.online { Color::WHITE } else { OFFLINE };
-    let image = ImageNode::default().with_color(tint);
-    let edge = BorderColor::from(ITEM_EDGE);
-    let picture = character_look_at(
-        look.kind,
-        look.gender,
-        look.stage,
-        &look.appearance,
-        &look.worn,
-    );
-    match picture {
-        Some(look) => {
-            let pixels = PORTRAIT as u32;
-            entry.spawn((node, edge, image, ItemPicture { look, pixels }));
-        }
-        None => {
-            entry.spawn((node, edge));
-        }
-    }
-}
-
-/// A Health or Mana bar, empty until `bars.rs` fills it.
-fn spawn_bar(side: &mut ChildSpawnerCommands, who: Id, mana: bool) {
-    let node = Node {
-        width: px(BAR_WIDTH),
-        height: px(BAR_HEIGHT),
-        border_radius: BorderRadius::all(px(2.0)),
-        overflow: Overflow::clip(),
-        ..default()
-    };
-    let fill = if mana { MANA } else { HEALTH };
-    spawn_progress_bar(side, 0.0, (TRACK, fill), node, ()).insert(MemberBar { who, mana });
 }

@@ -11,14 +11,18 @@ use crate::common::{Attitude, MapPosition, Other, Token};
 /// Where someone is, the near way round the world, and their colour.
 pub(super) type Seen = ((i64, i64), Attitude);
 
+/// Everyone seen who isn't a companion (those have their own dots).
+pub(super) type Others<'w, 's> = Query<
+    'w,
+    's,
+    (&'static MapPosition, &'static Token),
+    (With<Other>, Without<crate::common::Companioned>),
+>;
+
 /// Everyone the player is told of, in a set order so a list can be compared
 /// with the last. On the world map each is placed the near way round from
 /// `player` (`wrap` is the world's width).
-pub(super) fn seen(
-    others: &Query<(&MapPosition, &Token), With<Other>>,
-    player: (f64, f64),
-    wrap: Option<i64>,
-) -> Vec<Seen> {
+pub(super) fn seen(others: &Others, player: (f64, f64), wrap: Option<i64>) -> Vec<Seen> {
     let mut seen: Vec<Seen> = others
         .iter()
         .map(|(at, token)| ((near_way_round(at.x, player.0, wrap), at.y), token.attitude))

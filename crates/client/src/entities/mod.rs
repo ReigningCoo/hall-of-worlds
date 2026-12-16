@@ -2,6 +2,8 @@
 //! says they can be seen. See `docs/context/client/entities.md`.
 
 mod boss_look;
+mod companion;
+mod companion_names;
 mod dressed;
 mod fab;
 mod facing;
@@ -45,6 +47,7 @@ impl Plugin for EntitiesPlugin {
                     health_bars::show_health_bars,
                     wind_up_bars::take_wind_ups,
                     wind_up_bars::show_wind_up_bars,
+                    companion_names::show_names,
                 )
                     .chain()
                     // Placed before the interface's layout, or they show a frame late.
@@ -92,7 +95,11 @@ fn read_server(
     mut others: ResMut<Others>,
     mut positions: Query<(&mut MapPosition, &mut SpotPosition, &mut Goal), With<Other>>,
     mut on_level: Local<bool>,
-    seen: Query<(&Other, &morph::SeenLooks)>,
+    seen: Query<(
+        &Other,
+        &morph::SeenLooks,
+        Option<&crate::common::Companioned>,
+    )>,
     time: Res<Time>,
     detect: Res<DetectMonsters>,
     mut to_server: MessageWriter<ToServer>,
@@ -110,7 +117,7 @@ fn read_server(
                             id: look.id,
                             kind: look.kind,
                             feeling: look.feeling,
-                            player: look.name.is_some(),
+                            player: look.name.is_some() && look.companion.is_none(),
                             never_trades: look.never_trades,
                             size: look.size.unwrap_or(look.kind.def().size),
                         },
@@ -171,8 +178,11 @@ fn read_server(
                 // Seen again as another kind: it changes into it.
                 let old = others.0.insert(look.id, spawned);
                 let was = old.and_then(|old| seen.get(old).ok());
-                let morph = was.filter(|(other, _)| other.kind != look.kind).and_then(
-                    |(other, morph::SeenLooks(appearance))| {
+                let was_out = was.map(|(.., c)| c.is_some_and(|c| c.companion.out));
+                let now = time.elapsed_secs();
+                companion::mark(&mut commands, spawned, look, was_out, now);
+                let morph = was.filter(|(other, ..)| other.kind != look.kind).and_then(
+                    |(other, morph::SeenLooks(appearance), _)| {
                         let from = (other.kind, appearance);
                         let to = (look.kind, &look.appearance);
                         drawing.morph(from, to, picture.clone(), time.elapsed_secs_f64())

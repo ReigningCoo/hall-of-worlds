@@ -1,6 +1,8 @@
 use shared::group::{GroupAsk, GroupNews};
 use shared::id::Id;
 
+use shared::companion::ShownCompanion;
+
 use super::bars::share;
 use super::entries::shown;
 use super::input::ask_of;
@@ -147,14 +149,17 @@ fn entries_show_the_others_with_their_effects_still_lasting() {
     group.effects.insert(bob, effects);
     let entries = shown(&group, Some(50.0));
     assert_eq!(entries.len(), 1, "never the player themself");
-    assert_eq!(entries[0].0.id, bob);
-    assert_eq!(entries[0].1.len(), 1, "an effect over is not shown");
+    assert_eq!(entries[0].id, bob);
+    assert_eq!(entries[0].effects.len(), 1, "an effect over is not shown");
     assert!(
-        shown(&group, None)[0].1.is_empty(),
+        shown(&group, None)[0].effects.is_empty(),
         "nothing before the tick is known"
     );
     group.members[1].online = false;
-    assert!(shown(&group, Some(50.0))[0].1.is_empty(), "none offline");
+    assert!(
+        shown(&group, Some(50.0))[0].effects.is_empty(),
+        "none offline"
+    );
 }
 
 #[test]
@@ -162,4 +167,37 @@ fn bars_fill_by_their_share_of_the_most() {
     assert_eq!(share(5.0, 10), 0.5);
     assert_eq!(share(12.0, 10), 1.0);
     assert_eq!(share(3.0, 0), 0.0, "no Mana at all is an empty bar");
+}
+
+/// A companion of `owner`'s, shown down the left.
+fn companion(n: u128, owner: u128, kind: shared::companion::CompanionKind) -> ShownCompanion {
+    let mut look = crate::common::member(n, "Rex").look;
+    look.companion = Some(shared::companion::CompanionLook {
+        owner: Id::for_test(owner),
+        owner_name: "Owner".into(),
+        kind,
+        out: false,
+    });
+    ShownCompanion {
+        look,
+        effects: Vec::new(),
+    }
+}
+
+#[test]
+fn companions_come_under_their_owner_small_in_a_group_and_full_size_alone() {
+    use shared::companion::CompanionKind::{Hireling, Pet};
+    let mut group = led_group();
+    group.companions = vec![companion(10, 1, Pet), companion(11, 2, Hireling)];
+    let entries = shown(&group, Some(0.0));
+    let ids: Vec<_> = entries.iter().map(|entry| entry.id).collect();
+    let id = Id::for_test;
+    assert_eq!(ids, [id(10), id(2), id(11)], "the player's own first");
+    assert!(entries[0].small && !entries[1].small && entries[2].small);
+    assert_eq!(entries[0].bars, (true, false), "a pet: Health only");
+    assert_eq!(entries[2].bars, (true, false), "no Mana told");
+    group.end();
+    let alone = shown(&group, Some(0.0));
+    assert_eq!(alone.len(), 1, "their own kept after the group ends");
+    assert!(!alone[0].small, "full size alone");
 }

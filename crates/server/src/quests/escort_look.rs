@@ -74,6 +74,7 @@ pub(crate) fn world_look(
         title: None,
         size: None,
         flight: None,
+        companion: None,
     };
     Some((look, client.speed))
 }

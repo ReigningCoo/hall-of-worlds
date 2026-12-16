@@ -11,6 +11,7 @@ mod asked;
 mod bars;
 mod button;
 mod entries;
+mod entry;
 mod fab;
 mod input;
 mod markup;

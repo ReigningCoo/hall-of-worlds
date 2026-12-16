@@ -89,6 +89,7 @@ At 0 Health a companion is **knocked out where it falls** and stays with you (ly
 - Escortees count as hirelings for Leading's limit and group slots (`CompanionKind::is_hireling`).
 - Taming and Training lean on Animals' Empathy.
 - PR 2: a companion follows beyond 3 cells (`FOLLOW_GAP`); Stay keeps to the cell it was on when told, but still comes along when its owner changes level; it is never harmed by its side (owner, group mates, their companions) and Heal's spells see it as Friend; Assist goes for whoever its owner harmed in the last 10 s; shaken on getting up always (unless fearless: a race with full courage), until 20 s with no enemy seen; brought along as it is (Health too) across levels, the world map and the Hall, but made again from its save at full Health (or knocked out) after its owner changes planet or logs in; not shown on the world map or in the Hall yet.
+- PR 3: in a group the player's own companions come first, small (the player isn't in the list); their colour on the maps is teal (`COMPANION_RGB`), drawn only for companions seen (one kept out of sight on Stay has no dot); every companion seen is named over its token, anyone's; seen companions are told whose they are to everyone (`EntityLook::companion`), so strangers also see one lying when knocked out and hover "Brindle, Ana's wolf"; a hireling's hover is "Tom, Ana's hireling", an escortee's "Tom, escorted by Ana"; companions are not players to the client (no Trade, Tell or Group on them).
 - `CompanionAsk::Rename` and `Dismiss` (a hireling leaves with what it was given, a pet goes free) from the start; calling and leaving at the inn come with PR 5.
 
 ## PRs
@@ -97,7 +98,7 @@ Each needs the one before unless said.
 
 1. **The plan and the shared rules** (built): this file and its row in CLAUDE.md's table; `shared::companion` (`docs/context/shared/companion.md`): the record, stances, tricks, scripts and toggles, pay and morale, limits from skills and the group size, hirelings in group slots (`may_bring`), `CompanionAsk` / `CompanionNews` (`ClientMessage::Companion` ignored by the server until PR 2), refusals in `companion.ftl`; Taming and Training leaves under Social › Animals.
 2. **Server** (built): companions as owned mobs (the server's `entities/companion`, `companions`, `storage::CompanionSave`; `server/server.md`), following everywhere (from escorts), saved with the character, relations to owner and group, stances in the scorer, knocked out where they fall and getting up; the debug API's `server.companion` gives one.
-3. **Client:** companions down the left (under their owner, or full size solo), minimap dots, hover names.
+3. **Client** (built): companions down the left (under their owner, or full size solo; `client: group`'s `entries.rs`, `entry.rs`, told by the server's `companions/shown.rs` as `CompanionNews::Shown`), minimap dots (`client: minimap`'s `group_dots.rs`), names over tokens and hover names (`client: entities`, `shared::companion::CompanionLook` in `EntityLook`), knocked out lying (`common::KnockedOut`, `client: butcher`'s `lay_down`).
 4. **Orders:** FAB menu entries and a Companions panel (also a section of the Group panel).
 5. **Way Inn keeping:** beds and pet beds as furniture, companions kept in your room, called or left there.
 6. **Buying room tiers** (unlocking tiers 2–4 per character for coins).

@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::{Companion, CompanionRefusal};
+use crate::bonus::Effect;
 use crate::mob::EntityLook;
 
 /// One of the player's companions as told: its record, its look for a
@@ -12,6 +13,15 @@ pub struct Owned {
     pub companion: Companion,
     pub look: EntityLook,
     pub with_you: bool,
+}
+
+/// A companion down the left of the screen: its look (with
+/// `EntityLook::companion` saying whose it is and whether it is knocked out)
+/// and the effects lying on it, as members' are shown.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ShownCompanion {
+    pub look: EntityLook,
+    pub effects: Vec<Effect>,
 }
 
 /// News of the player's own companions. Their Health and Mana come as
@@ -26,4 +36,9 @@ pub enum CompanionNews {
     Changed(Box<Owned>),
     /// An ask was refused.
     Refused(CompanionRefusal),
+    /// The companions shown down the left: the player's own with them and
+    /// their group mates', in owner order (the player's first, then the
+    /// group's). Whenever who, their names, effects or knocking out change;
+    /// their Health and Mana come as `ServerMessage::Vitals` with `who`.
+    Shown(Vec<ShownCompanion>),
 }
