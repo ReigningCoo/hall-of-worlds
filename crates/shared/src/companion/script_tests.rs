@@ -75,3 +75,11 @@ fn every_script_has_its_row() {
     assert_eq!(Script::Guardian.def().leash, Some(3));
     assert_eq!(Script::Skirmisher.def().flank, 30);
 }
+
+#[test]
+fn a_kit_follows_new_gear_keeping_its_spells() {
+    let archer = kit(&[ItemKind::Bow], &[Role::HealFriend]);
+    let now = archer.with_gear([ItemKind::Shield, ItemKind::Mace]);
+    assert!(!now.ranged && now.shield && now.heavy && now.heals);
+    assert!(!archer.with_gear([]).ranged);
+}

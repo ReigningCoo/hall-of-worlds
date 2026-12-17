@@ -87,6 +87,7 @@ pub(crate) fn give(
         at_inn: !with_you,
         looks,
         quality: rolled.quality,
+        gear: None,
     };
     client.companions.kept.push(Kept::new(save));
     client.unsaved = true;

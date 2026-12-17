@@ -7,14 +7,16 @@
 //! any can be renamed from the panel (`naming.rs`). A pet's tricks are
 //! chosen and trained in its row and under Tricks ▸ (`tricks.rs`,
 //! `fab_tricks.rs`; companions plan PR 9). A hireling's script and toggles
-//! are chosen in its row (`script.rs`; PR 12). See
-//! `docs/context/client/companions.md`.
+//! are chosen in its row (`script.rs`; PR 12).
+//! A hireling knocked out is opened like a body to take back what it was
+//! given (`loot.rs`; PR 13). See `docs/context/client/companions.md`.
 
 use bevy::prelude::*;
 
 mod fab;
 mod fab_tricks;
 mod input;
+mod loot;
 mod markup;
 mod naming;
 mod open;
@@ -38,6 +40,7 @@ impl Plugin for CompanionsPlugin {
         app.init_resource::<OwnCompanions>()
             .init_resource::<state::CompanionsPanel>()
             .init_resource::<naming::Naming>()
+            .init_resource::<loot::Heading>()
             .add_systems(Startup, naming::spawn_naming)
             .add_message::<OpenCompanionsPanel>()
             .add_systems(
@@ -47,6 +50,9 @@ impl Plugin for CompanionsPlugin {
                     fab::take_chosen,
                     fab_tricks::offer_tricks.in_set(crate::common::FabSystems::Answer),
                     fab_tricks::take_trick,
+                    loot::offer_open.in_set(crate::common::FabSystems::Answer),
+                    loot::take_open,
+                    (loot::change_of_mind, loot::open_on_arrival).chain(),
                 ),
             )
             .add_systems(

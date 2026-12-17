@@ -1,6 +1,6 @@
 //! What is saved of a character's companion (companions plan PR 2): its
 //! record (`shared::companion::Companion`), how its body is rolled, and
-//! whether it lies knocked out or is kept at The Way Inn. The same on every
+//! whether it lies knocked out or is kept at The Way Inn, and its gear. The same on every
 //! world: it goes wherever its owner goes.
 
 use serde::{Deserialize, Serialize};
@@ -36,4 +36,9 @@ pub struct CompanionSave {
     /// rest and older saves.
     #[serde(default)]
     pub quality: shared::item::Quality,
+    /// What it wears and carries, once made (companions plan PR 13): its own
+    /// from then on, with what it was given and less what was taken back;
+    /// `None` until first made, then rolled from its seed.
+    #[serde(default)]
+    pub gear: Option<shared::item::Inventory>,
 }

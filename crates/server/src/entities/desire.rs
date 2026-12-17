@@ -30,8 +30,10 @@ use shared::item::Item;
 use shared::spot::Spot;
 
 pub(in crate::entities) use have::Have;
+pub(in crate::entities) use into_gear::into_gear;
 pub(in crate::entities) use take_up::take_up;
 pub(in crate::entities) use urgent::urgent_option;
+pub(in crate::entities) use worth::worth_to_companion;
 
 use super::choice::{Choice, Scored};
 use super::curious::{FURTHEST_FROM_HOME, WALK_WITHIN, sees_cell};

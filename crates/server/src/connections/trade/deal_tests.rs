@@ -296,3 +296,54 @@ fn an_npc_takes_what_is_offered() {
         "nothing comes back"
     );
 }
+
+#[test]
+fn ones_own_hireling_takes_only_gear_better_for_it() {
+    use crate::companions::{Rolled, give};
+    use shared::companion::CompanionKind;
+    use shared::item::Quality;
+    use shared::item_form::{ItemOrder, make_item};
+    use shared::rng::Seed;
+    let mut two = Two::new();
+    let rolled = Rolled::new(CreatureKind::Human, shared::rng::Seed::new(11));
+    let given = (rolled, CompanionKind::Hireling, "Tom".to_owned());
+    let client = &mut two.connections.clients[0];
+    let hireling = give(client, &two.world, given, None).expect("given");
+    crate::companions::keep(&mut two.connections.clients, &mut two.world);
+    // It owns nothing, so a dagger is better than what it has.
+    let (place, _) = two.world.escortee_at(hireling).expect("beside them");
+    let mobs = &two.world.populations.0[&place].mobs;
+    let mob = mobs.iter().find(|mob| mob.id == hireling).unwrap();
+    let gear = mob.companion().unwrap().gear.clone().unwrap().spilled();
+    for item in gear {
+        two.world.take_from_companion(place, hireling, item.id);
+    }
+    // The test's bare dagger (11) is no weapon worth having; a made sword is.
+    let order = ItemOrder::plain(ItemKind::Sword, Quality::Common);
+    let new_id = &mut crate::ids::new_id;
+    let sword = make_item(
+        &order,
+        CreatureKind::Human,
+        Id::for_test(14),
+        Seed::new(5),
+        None,
+        new_id,
+    );
+    let client = &mut two.connections.clients[0];
+    (client.inventory.give(sword, StackLimits::NONE, new_id)).unwrap();
+    two.ends[0].send(&ClientMessage::OpenTrade { with: hireling });
+    two.tick();
+    two.send(0, offer(11));
+    let [first, _] = two.tick();
+    assert_eq!(refused(&first), Some(Refusal::NotBetter));
+    two.send(0, offer(14));
+    two.send(0, TradeAsk::Lock(true));
+    let [first, _] = two.tick();
+    assert_eq!(ended(&first), Some(TradeEnd::Exchanged));
+    assert!(two.client(0).inventory.find(Id::for_test(14)).is_none());
+    assert!(two.client(0).trade.received().is_empty());
+    let mobs = &two.world.populations.0[&place].mobs;
+    let mob = mobs.iter().find(|mob| mob.id == hireling).unwrap();
+    let gear = mob.companion().unwrap().gear.clone().unwrap();
+    assert!(gear.find(Id::for_test(14)).is_some(), "it changed into it");
+}

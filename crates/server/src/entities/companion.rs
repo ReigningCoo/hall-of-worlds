@@ -8,11 +8,14 @@
 //! where it stands (`tamed.rs`). A pet does the trick it was told
 //! (`tricks.rs`, `sniff.rs`). A hireling's fights move its morale, which
 //! feeds its courage (`morale.rs`). A hireling fights by its script and
-//! toggles (`script.rs`).
+//! toggles (`script.rs`). It keeps its own gear, which its owner gives to
+//! a hireling through trade and takes back while it is knocked out
+//! (`gear.rs`).
 
 mod feeling;
 mod foes;
 mod follow;
+mod gear;
 mod kept;
 mod knocked;
 mod made;
@@ -30,6 +33,7 @@ use super::Mob;
 
 pub(in crate::entities) use feeling::companion_wants;
 pub(in crate::entities) use follow::mind_follow;
+pub(crate) use gear::gear_kinds;
 pub(crate) use kept::Orders;
 pub(crate) use made::{CompanionBody, companion_mob, spawn_as};
 pub(crate) use morale::{FightNote, MoraleEvent};
@@ -87,6 +91,11 @@ pub(crate) struct Tie {
     /// the one that suits it) and its toggles, from its orders.
     pub(crate) script: Script,
     pub(crate) toggles: Toggles,
+    /// What it wears and carries (PR 13), kept with it rather than with a
+    /// site, and whether it changed since its owner's save last took it
+    /// (`gear.rs`).
+    pub(crate) gear: Option<shared::item::Inventory>,
+    pub(crate) gear_changed: bool,
 }
 
 impl Tie {
@@ -115,6 +124,8 @@ impl Tie {
             kit: Kit::default(),
             script: Script::Guardian,
             toggles: Toggles::default(),
+            gear: None,
+            gear_changed: false,
         }
     }
 

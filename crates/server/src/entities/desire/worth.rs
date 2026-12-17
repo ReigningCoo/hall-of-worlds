@@ -32,6 +32,20 @@ pub(super) fn worth_it(have: &Have, desire: Desire, item: &Item) -> bool {
     }
 }
 
+/// What `item` would be worth taking for to a hireling having `have`,
+/// whatever its race desires (companions plan PR 13: offered by its owner
+/// in a trade): a better weapon, armour or shield, a potion it would drink,
+/// ammunition for what it shoots.
+pub(in crate::entities) fn worth_to_companion(have: &Have, item: &Item) -> Option<Desire> {
+    const GEAR: [Desire; 4] = [
+        Desire::Weapons,
+        Desire::Armour,
+        Desire::Potions,
+        Desire::Ammo,
+    ];
+    wanted_for(have, &GEAR, item)
+}
+
 /// The first of `desires` that `item` is worth taking for, if any.
 pub(super) fn wanted_for(have: &Have, desires: &[Desire], item: &Item) -> Option<Desire> {
     (desires.iter().copied()).find(|&desire| worth_it(have, desire, item))

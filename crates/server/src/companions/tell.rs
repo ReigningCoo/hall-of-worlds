@@ -30,11 +30,12 @@ fn kit_of(world: &ServerWorld, save: &CompanionSave) -> Option<shared::companion
         quality: save.quality,
     };
     let who = (save.companion.id, save.companion.owner.0);
-    Some(crate::entities::companion::companion_kit(
-        &world.populations.5,
-        who,
-        body,
-    ))
+    let kit = crate::entities::companion::companion_kit(&world.populations.5, who, body);
+    // Its own gear once made (PR 13), with what it was given.
+    Some(match &save.gear {
+        Some(gear) => kit.with_gear(crate::entities::companion::gear_kinds(gear)),
+        None => kit,
+    })
 }
 
 /// Tells the client of all its companions, if it hasn't been told since
