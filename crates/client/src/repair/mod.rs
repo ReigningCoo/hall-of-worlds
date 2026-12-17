@@ -14,6 +14,7 @@ mod colours;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
 mod details;
+mod fab;
 mod here;
 mod markup;
 mod open;
@@ -24,9 +25,13 @@ mod show;
 use bevy::prelude::*;
 
 /// Opens the Repair panel, or closes it if it is open (the Repair ability
-/// used, by `abilities`).
+/// used, by `abilities`). With an item (Repair in the menu of choices on
+/// it), opens it on Everything with that item chosen, or chooses it in the
+/// panel open.
 #[derive(Message, Clone, Copy, Debug, Default)]
-pub struct OpenRepair;
+pub struct OpenRepair {
+    pub item: Option<shared::id::Id>,
+}
 
 pub struct RepairPlugin;
 
@@ -48,6 +53,13 @@ impl Plugin for RepairPlugin {
                     show::show_details,
                 )
                     .chain(),
+            )
+            .add_systems(
+                Update,
+                (
+                    fab::offer_repair.in_set(crate::common::FabSystems::Answer),
+                    fab::repair_chosen,
+                ),
             )
             .add_systems(
                 PostUpdate,

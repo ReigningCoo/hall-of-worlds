@@ -5,7 +5,7 @@ An item's popup, wherever items are drawn (grids, clothes, bin, ground, shops, `
 ## Files
 
 - `crates/client/src/item_popup/mod.rs`: `ItemPopupPlugin`, the module list. Tests (the markup is good).
-- `item_popup/open.rs`: `ItemPopups` (open ones, the item rested on), `REST` (0.15 s), `OFFSET`, `FORM` (`item_popup#<item id>/…`), `forget_closed` (despawns on `Closed`), `follow_pointed` (keeps the one about the pointed item open through `dom::KeptOpen`, or opens one after `REST` in place of any not locked; none while something is held).
+- `item_popup/open.rs`: `ItemPopups` (open ones, the item rested on, items examined), `REST` (0.15 s), `OFFSET`, `FORM` (`item_popup#<item id>/…`), `forget_closed` (despawns on `Closed`), `follow_pointed` (keeps the one about the pointed item open through `dom::KeptOpen`, or opens one after `REST` in place of any not locked; none while something is held).
 - `item_popup/herb.rs`: `HerbWords`, `herb_words` (a herb's name, or "Unknown herb" until the character knows it (`Sheet::herbs`); its part ("Root") in place of a description; its four effects worded ("Slightly raises Toughness", `item.ftl`'s `herb-effect`) where known, else "?", in place of bonuses), `effect_words`. Tests.
 - `item_popup/mixture.rs` (crafting panels plan PR 5): `mixture_words` (a made thing as `HerbWords`, its effects in place of bonuses: each dose shown only when `alchemy::seen_on_item` says the character knows that effect on some herb or fungus, else "?"; a potion's as drinking one does (`brewing::drunk`: attributes with how long by its quality, Health or Mana "at once"), an ointment's or tincture's as rubbing one on does (a share of each dose, `brewing::applied` on `on_skin`), a known dose doing nothing that way "Darkvision −6: does nothing", a paste's or powder's doses ("Toughness +4", `craft.ftl`'s `item-dose`)). `open.rs` asks it after `fungus_words`. Tests.
 - `item_popup/fungus.rs`: `fungus_words` (a fungus as `HerbWords`, fungi plan PR 7, never wrong information: named by `common::item_name` as `Sheet::fungi` knows it; unknown, only a piece's servings; known, its raw healing and food effects (`fungus::eating`) or "Heals nothing raw", its servings, its poison once known (`knows_poison`: "Poisonous: about 10 minutes after eating", "Poison: ..." lines, "Deadly unless healed", a false recovery; the ink cap's window and what alcohol brings in it; one harming by touch or breath: how ("Harms bare hands that touch it", "Its spores harm when breathed", with its onset), its "Poison: ..." lines and what protects ("Gloves protect", "Cover the mouth"); old and repeated poisons say nothing yet), and a herb-like one's four effects, "?" until known). `open.rs` asks it after `herb_words`. Tests.
@@ -26,6 +26,7 @@ An item's popup, wherever items are drawn (grids, clothes, bin, ground, shops, `
 - `item_popup/size.rs`: `size_line` ("Size: Large (you: Medium)", `item.ftl`'s `item-size` and `item-size-name`): kinds that come in sizes and are worn (clothes, armour, footwear, rings; not loose blades or gems), against `common::PlayerSize`; nothing when it is theirs. Tests.
 - `item_popup/knowledge.rs`: `Teaches` (what an item teaches: `Recipe` for a recipe scroll; `of`, `known` against the sheet, how to learn it), `knowledge_lines`: `item.ftl`'s `knowledge-known` ("Known") or `knowledge-not-known` ("Not known") and, for a scroll, `recipe-drop-on-self` ("Drop on yourself to add it to your recipe book"), first in the key lines; a later kind of knowledge (Alchemy formulas, `recipe::Craft`) is a new `Teaches` variant. `about-recipe` describes the kind. Tests.
 - `item_popup/value.rs`: `value_pieces` (trading plan PR 1: a stack's whole value as coins, gold to copper, any of none left out, rounded up only here (`value::copper_shown`); for more than one, `item-value-each-start`, what one is worth, `item-value-each-end`: "3 (1 each)"; nothing for what is worth nothing), `show_value` (through `common::show_coins`, which `trade` shares; a coin a copy of its template: `icon:delapouite/token` in `img.gold`, `img.silver` or `img.copper` touching its count; the brackets `value_words`). Tests.
+- `item_popup/examine.rs` (FAB menu on items PR 1): `examine_items` (`common::ExamineItem` taken as the item pointed at, opening without `REST`), `lock_examined` (its popup's `dom::Popup::locked` set once built; `dom` shows the padlock by it).
 - `item_popup/copy.rs`: `CopyId`, `bind_copy` (a `widgets::spawn_copy_button` into `copy_holder`, id `item_popup#<id>/copy`, `Pressable`), `copy_pressed` (`widgets::copy_to_clipboard`, as `debug_info` copies).
 - `item_popup/place.rs`: `keep_on_screen` (moves one past the window's right or bottom edge back in, once laid out).
 
@@ -39,7 +40,7 @@ An item's popup, wherever items are drawn (grids, clothes, bin, ground, shops, `
 
 ## Used by
 
-- Nothing: it reads `widgets::PointedItem`, which `widgets` (`ItemName`, items in writing) and `inventory` (its cells) fill.
+- `fab_menu`'s Examine through `common::ExamineItem`. Otherwise it reads `widgets::PointedItem`, which `widgets` (`ItemName`, items in writing) and `inventory` (its cells) fill.
 
 ## Notes
 

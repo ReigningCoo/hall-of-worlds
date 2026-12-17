@@ -98,18 +98,30 @@ pub(super) fn spawn_popup(
 /// A press on a padlock locks its popup open, or lets it close again.
 pub(super) fn press_locks(
     mut pressed: MessageReader<ButtonPressed>,
-    mut locks: Query<(&PopupLock, &mut ImageNode, &mut HoverTip)>,
+    locks: Query<&PopupLock>,
     mut popups: Query<&mut Popup>,
-    assets: Res<AssetServer>,
 ) {
     for press in pressed.read() {
-        let Ok((PopupLock(popup), mut image, mut tip)) = locks.get_mut(press.0) else {
+        let Ok(PopupLock(popup)) = locks.get(press.0) else {
             continue;
         };
-        let Ok(mut popup) = popups.get_mut(*popup) else {
+        if let Ok(mut popup) = popups.get_mut(*popup) {
+            popup.locked = !popup.locked;
+        }
+    }
+}
+
+/// Each padlock shows whether its popup is locked, however it came to be
+/// (its press, or an owner locking it: `item_popup`'s Examine).
+pub(super) fn show_locks(
+    mut locks: Query<(&PopupLock, &mut ImageNode, &mut HoverTip)>,
+    popups: Query<&Popup, Changed<Popup>>,
+    assets: Res<AssetServer>,
+) {
+    for (PopupLock(popup), mut image, mut tip) in &mut locks {
+        let Ok(popup) = popups.get(*popup) else {
             continue;
         };
-        popup.locked = !popup.locked;
         let (icon, words) = match popup.locked {
             true => (LOCKED_ICON, "Let this close"),
             false => (OPEN_ICON, "Keep this open"),
@@ -164,7 +176,7 @@ pub(super) fn add(app: &mut App) {
             .in_set(ClosePopups),
     )
     .init_resource::<KeptOpen>()
-    .add_systems(Update, press_locks);
+    .add_systems(Update, (press_locks, show_locks).chain());
 }
 
 #[cfg(test)]

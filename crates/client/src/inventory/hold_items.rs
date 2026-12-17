@@ -1,7 +1,9 @@
 //! Holding things, as far as it is the inventory's: what a press picks up
 //! (`press`), what letting go where it is would do (`aim`) and doing that
-//! (`let_go`), and quick moves by right-click (`quick`; in a trade, `trade`'s). Following the pointer, turning and when it is let go are `dom`'s
-//! (`HeldObject`), which runs between `hold_items` and `aim_items`.
+//! (`let_go`), and quick moves (`quick`; in a trade, `trade`'s), asked for by
+//! the menu of choices' Quick move (`fab.rs`) or two taps. Following the
+//! pointer, turning and when it is let go are `dom`'s (`HeldObject`), which
+//! runs between `hold_items` and `aim_items`.
 
 mod aim;
 mod coat;
@@ -37,7 +39,7 @@ use crate::common::{
 };
 use crate::connection::ToServer;
 use crate::dom::Dom;
-use crate::dom::{Dropped, HeldObject, Hit};
+use crate::dom::{Dropped, HeldObject};
 use crate::widgets::ButtonPressed;
 
 /// Whether it is worth asking to wear something: the server may know of magic this
@@ -129,19 +131,12 @@ pub(super) fn hold_items(
     mut dom: Dom,
     keys: Res<ButtonInput<KeyCode>>,
     mut split: ResMut<Split>,
-    (time, hit, mut lanterns): (Res<Time<Real>>, Res<Hit>, MessageWriter<OpenLantern>),
+    (time, mut lanterns): (Res<Time<Real>>, MessageWriter<OpenLantern>),
     (mut last_press, mut was_down): (Local<Option<(shared::id::Id, f64)>>, Local<bool>),
 ) {
     let now = time.elapsed_secs_f64();
-    // A right-click on an item not held: to the other side (`quick`). While
-    // holding, it turns what is held (`dom`).
-    if mouse.just_pressed(MouseButton::Right)
-        && object.thing().is_none()
-        && let Some(from) = hit.first(|entity| quick::quick_from(entity, &cells.0, &cells.1))
-    {
-        mouse.clear_just_pressed(MouseButton::Right);
-        holding.quick = Some(from);
-    }
+    // (A right-click on an item opens the menu of choices, `fab_menu`, whose
+    // Quick move sets `Holding::quick`; while holding, it turns what is held.)
     // Part of a stack lifted out (see `split`) goes back once nothing holds it.
     if HeldBy::of(&object).is_none() {
         holding.group = None;

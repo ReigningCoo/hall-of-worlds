@@ -4,7 +4,8 @@ The Repair panel (durability plan PR 6, `shared::durability`'s `repair/`; the se
 
 ## Files
 
-- `crates/client/src/repair/mod.rs`: `RepairPlugin`, `OpenRepair`.
+- `crates/client/src/repair/mod.rs`: `RepairPlugin`, `OpenRepair { item }`.
+- `fab.rs` (FAB menu on items PR 1): `offer_repair` (Repair, or Clean for `Method::Clean`, on an item `OwnItem` or `GroundItem` when `Ability::Repair` is known and the item has a `durability::method`; greyed "Out of reach" or "Nothing to repair" by `needs_repair`), `repair_chosen` (`OpenRepair` with the item's top).
 - `markup.rs`: `REPAIR` (`repair/panel` moveable; `tabs`; `empty`; `scroll` holding the `items` table; `pick`; `details` with `chosen`, `tools_row` (`needs_words`, the `tools` canvas), `uses`, `time`, `back`, `refused`, `go`; the `row` template: `row.N` (the strip), `picture.N` (an `object-slot`: the item shrunk to one place), `choose.N` (a quiet button with its name), `condition.N`), `NOTHING_NEAR`.
 - `panel.rs`: `Tab` (Everything, Wearing, Carrying, Nearby), `RepairPanel` (document, tab, chosen, rows and details as shown, the choice marked, a repair asked for (`asked_until`, `ASK_WAIT` 2 s) or winding up (`busy`)).
 - `here.rs`: `NearNow` (the bench faced's tools, a town's Forge, what lies in reach (`inventory::GroundInReach`); `place()` as `durability::RepairPlace`), `Near` (system parameter: found as the server finds it).
@@ -12,21 +13,21 @@ The Repair panel (durability plan PR 6, `shared::durability`'s `repair/`; the se
 - `colours.rs`: `fill_slots` (each row's `SlotShown`), `row_colour` (`common::condition_colour` of effectiveness, washed to 45%), `colour_rows` (`PostUpdate` after `dom::BuildDocuments`: each row's strip's background, only changes written).
 - `details.rs`: `Details`, `details_of` (`find_repairable`, `Method::needs` with each found tool's quality (a town's at Common), `repaired_to`, `material_grams`, `repair_seconds`, `plan_repair`'s refusal).
 - `show.rs`: `ToolsCanvas`, `HammerIcon` (a smith's hammer has no picture without its form), `show_details` (drawn again when the details change: words, the tools' octagons, Repair or Clean greyed while refused or waiting).
-- `open.rs`: `TAB_NAMES`, `open_panel` (opens on the tab last chosen, or closes), `bind_panel`, `notice_closed`, `tell_open` (`common::OpenPanels`).
+- `open.rs`: `TAB_NAMES`, `open_panel` (opens on the tab last chosen, or closes; with an item, opens or stays open on Everything with it chosen), `bind_panel`, `notice_closed`, `tell_open` (`common::OpenPanels`).
 - `answer.rs`: `answer_panel` (tabs, choosing, Repair sending `UseAbility`), `follow_repair` (Repair begun holds the button until it lands).
 - `debug_api.rs` (debug API only): `client.repair {open?}`.
 
 ## Public API
 
-- `RepairPlugin`, `OpenRepair` (message: `abilities` sends it when Repair is used from the bar or the Abilities page).
+- `RepairPlugin`, `OpenRepair` (message: `abilities` sends it, `item: None`, when Repair is used from the bar or the Abilities page; `fab.rs` with the item).
 
 ## Depends on
 
-- `common` (`BenchHere`, `CurrentDungeon`, `GameView`, `OpenPanels`, `Session`, `condition_colour`), `inventory` (`Carried`, `GroundInReach`), `character` (`CharacterSheet`), `connection` (`FromServer`, `ToServer`), `craft_panel` (`ToolLook`, `spawn_tool`), `dom`, `widgets` (`UiId`, `ToolEdge`, `GRID_COLOUR`), `shared::durability`, `shared::crafting_bench::town_forge`, `shared::protocol`.
+- `common` (the `fab` types, `BenchHere`, `CurrentDungeon`, `GameView`, `OpenPanels`, `Session`, `condition_colour`), `inventory` (`Carried`, `GroundInReach`), `character` (`CharacterSheet`), `connection` (`FromServer`, `ToServer`), `craft_panel` (`ToolLook`, `spawn_tool`), `dom`, `widgets` (`UiId`, `ToolEdge`, `GRID_COLOUR`), `shared::durability`, `shared::crafting_bench::town_forge`, `shared::protocol`.
 
 ## Used by
 
-- `abilities` (`use_slots.rs` opens it).
+- `abilities` (`use_slots.rs` opens it); the menu of choices on an item (`fab.rs`).
 
 ## Notes
 

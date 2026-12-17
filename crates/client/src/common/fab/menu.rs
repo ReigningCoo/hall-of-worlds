@@ -53,9 +53,21 @@ impl FabMenu {
         self.items.push(item);
     }
 
-    /// A menu just opened, for finders to fill in (`FabSystems::Find`).
+    /// A menu just opened, for finders to fill in (`FabSystems::Find`). Not
+    /// one about an item, which is about nothing on the map
+    /// (`fresh_item_mut`).
     pub fn fresh_mut(&mut self) -> Option<&mut FabOpen> {
-        self.open.as_mut().filter(|open| open.fresh)
+        let about_item = |open: &FabOpen| open.things.iter().any(|t| t.item.is_some());
+        self.open
+            .as_mut()
+            .filter(|open| open.fresh && !about_item(open))
+    }
+
+    /// A menu just opened on an item, for its copy to be filled in
+    /// (`FabSystems::Find`).
+    pub fn fresh_item_mut(&mut self) -> Option<&mut FabTarget> {
+        let open = self.open.as_mut().filter(|open| open.fresh)?;
+        open.things.iter_mut().find(|t| t.item.is_some())
     }
 }
 

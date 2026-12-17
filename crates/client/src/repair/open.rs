@@ -1,6 +1,7 @@
 //! Opening and closing the panel: the Repair ability opens it (on the tab
-//! last chosen) or closes it; so does its close button; leaving the game
-//! closes it.
+//! last chosen) or closes it; Repair in the menu of choices on an item opens
+//! it on Everything with that item chosen; its close button and leaving the
+//! game close it.
 
 use bevy::prelude::*;
 use shared::ability::Ability;
@@ -22,17 +23,28 @@ pub(super) fn open_panel(
     mut dom: Dom,
     mut commands: Commands,
 ) {
-    if asked.read().count() == 0 {
+    let Some(&OpenRepair { item }) = asked.read().last() else {
         return;
+    };
+    if let Some(item) = item {
+        // On the item: Everything, with it chosen.
+        panel.tab = Tab::Everything;
+        panel.chosen = Some(item);
+        panel.redraw = true;
     }
-    if let Some(document) = panel.document {
-        commands.entity(document).despawn();
-        panel.closed();
-        return;
+    match panel.document {
+        Some(_) if item.is_some() => {}
+        Some(document) => {
+            commands.entity(document).despawn();
+            panel.closed();
+            return;
+        }
+        None => {
+            let document = commands.spawn(document(&REPAIR)).insert(top_strip()).id();
+            panel.document = Some(document);
+            panel.redraw = true;
+        }
     }
-    let document = commands.spawn(document(&REPAIR)).insert(top_strip()).id();
-    panel.document = Some(document);
-    panel.redraw = true;
     let at = Tab::ALL
         .iter()
         .position(|&tab| tab == panel.tab)

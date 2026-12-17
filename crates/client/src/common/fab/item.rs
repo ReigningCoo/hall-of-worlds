@@ -132,6 +132,9 @@ pub mod fab_slot {
     pub const CAMPFIRE: u16 = 520;
     /// One's own furniture in one's own Way Inn room.
     pub const TAKE_BACK: u16 = 530;
+    /// Items (FAB menu on items): moving, then mending.
+    pub const QUICK_MOVE: u16 = 100;
+    pub const REPAIR: u16 = 310;
     pub const EXAMINE: u16 = 900;
     /// The other things at the point.
     pub const ALSO_HERE: u16 = 1000;

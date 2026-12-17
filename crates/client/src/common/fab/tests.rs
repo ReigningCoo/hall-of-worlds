@@ -51,5 +51,37 @@ fn categories_are_listed_in_order() {
         listed,
         vec![FabCategory::Named, FabCategory::Way, FabCategory::Safety]
     );
-    assert_eq!(ALL.len(), FabCategory::OwnCompanion as usize + 1);
+    assert_eq!(ALL.len(), FabCategory::GroundItem as usize + 1);
+}
+
+#[test]
+fn every_category_is_in_the_list_once() {
+    let mut all = FabCategories::default();
+    for category in ALL {
+        assert!(!all.has(category), "{category:?} twice");
+        all.add(category);
+    }
+    assert!(all.has(FabCategory::Item) && all.has(FabCategory::GroundItem));
+}
+
+#[test]
+fn finders_leave_an_item_menu_alone() {
+    let at = Vec2::new(4.0, 4.0);
+    let mut target = FabTarget::new(FabThing::Item(Id::NOBODY), "Item", at);
+    target.item = Some((FabItemPlace::Carried, None));
+    let mut menu = FabMenu {
+        open: Some(FabOpen {
+            things: vec![target],
+            chosen: 0,
+            fresh: true,
+        }),
+        items: Vec::new(),
+    };
+    assert!(menu.fresh_mut().is_none());
+    assert!(menu.fresh_item_mut().is_some());
+    assert_eq!(
+        menu.target().and_then(|t| t.item_place()),
+        Some(FabItemPlace::Carried)
+    );
+    assert!(FabItemPlace::Worn.is_own() && !FabItemPlace::Ground.is_own());
 }
