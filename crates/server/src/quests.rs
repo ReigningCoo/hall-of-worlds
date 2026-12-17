@@ -52,7 +52,7 @@ pub(crate) use accept::accept_quest;
 pub(crate) use alms::copper_in;
 pub(crate) use ask::answer_quest;
 pub(crate) use bosses::boss_quest;
-pub(crate) use cache::TownQuests;
+pub(crate) use cache::{Remembered, TownQuests};
 pub(crate) use camps::is_cleared as camp_cleared;
 pub(crate) use clock::unix_now;
 pub(crate) use dungeon::{came_out, dungeon_of, dungeon_poi, enter as enter_dungeon};
@@ -133,6 +133,8 @@ mod finds_tests;
 mod herb_tests;
 #[cfg(test)]
 mod hidden_tests;
+#[cfg(test)]
+mod hired_tests;
 #[cfg(test)]
 mod log_tests;
 #[cfg(test)]

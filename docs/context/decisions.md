@@ -2468,3 +2468,7 @@ Owner, 2026-12-16 (endgame plan, PR 3). The south side's gates stand `GATE_SPACI
 ## 2026-12-17: Hireling jobs give the job's weapon; one way to roll a mob's magic
 
 Owner, 2026-12-17 (companions follow-up, PR 1). A board's hireling has a job decided before anything else is rolled. Fighting jobs are given their weapon on top of the rolled body (`companion::Job::with_gear`), not found by re-rolling bodies: playable peoples roll no weapons, so no re-roll could suit. Spell jobs force their magic's style through `MobMagic::of_job`, worked out from the saved job each time the hireling is made, never saved as spells. The server rolls every mob's magic through `Mob::magic`, so a hireling's job reaches every brain that asks.
+
+## 2026-12-17: Hireling boards' hirings saved with the world, the board day their expiry
+
+Owner, 2026-12-17 (companions follow-up, PR 2): a board's memory of who was hired lasts until the board is rolled again, across restarts, "so put an expiry date on it for the next time the town is loaded". It is saved in `world.ron` beside the cleared bandit camps (`WorldSave::hired`, a serde default so older saves load with none), each entry keyed by town, building, board day and slot; the board day is its expiry, so entries before today's world day are dropped on loading and on each hire, and the world is saved whenever someone is hired. This replaces the first build's in-memory set, where a restart put hired candidates back on the board.

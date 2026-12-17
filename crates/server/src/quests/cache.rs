@@ -1,10 +1,12 @@
 //! Each town's quests, worked out once and kept (`shared::quest` takes
 //! milliseconds a town): its normal quests, and its dailies by day. Not
-//! saved: the same seed always makes the same quests.
+//! saved: the same seed always makes the same quests. Only what happened to
+//! them is (`Remembered`: camps cleared, hirelings hired).
 
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
+use shared::companion::board::world_day;
 use shared::poi::{ChunkPos, Poi};
 use shared::quest::{Quest, QuestId, QuestWorld, Slot, daily_quest, town_quests};
 use shared::road::Roads;
@@ -13,6 +15,7 @@ use shared::world::WorldParams;
 
 use crate::ServerWorld;
 use crate::sites::town_buildings;
+use crate::storage::WorldSave;
 
 /// Towns kept before all are let go.
 pub(super) const MOST_TOWNS: usize = 256;
@@ -31,9 +34,26 @@ pub(crate) struct TownQuests {
     /// Bandit camps cleared by their bounty (`camps`), saved with the world.
     pub(crate) cleared_camps: BTreeSet<ChunkPos>,
     /// Hirelings hired from boards (`hirelings`): town, building, world day
-    /// and slot, gone from that board for everyone. Kept in memory only
-    /// (Claude's choice), days gone by forgotten.
-    pub(super) hired: BTreeSet<(ChunkPos, u16, u64, u8)>,
+    /// and slot, gone from that board for everyone. Saved with the world, the
+    /// day as its expiry: days gone by are forgotten.
+    pub(crate) hired: BTreeSet<(ChunkPos, u16, u64, u8)>,
+}
+
+/// What the world's saves remember of its towns' quests (`world.ron`).
+#[derive(Default)]
+pub(crate) struct Remembered {
+    pub(crate) cleared_camps: BTreeSet<ChunkPos>,
+    pub(crate) hired: BTreeSet<(ChunkPos, u16, u64, u8)>,
+}
+
+impl Remembered {
+    /// What `saved` remembers; nothing for a new world.
+    pub(crate) fn from_save(saved: Option<&WorldSave>) -> Self {
+        saved.map_or_else(Self::default, |save| Self {
+            cleared_camps: save.cleared_camps.clone(),
+            hired: save.hired.clone(),
+        })
+    }
 }
 
 /// A town's givers' buildings and its normal quests.
@@ -45,15 +65,20 @@ pub(crate) struct Town {
 }
 
 impl TownQuests {
-    pub(crate) fn new(params: &WorldParams, cleared_camps: BTreeSet<ChunkPos>) -> Self {
+    /// Towns' quests with what was `kept`; hirings from boards before the
+    /// world's day at `minutes` are dropped, as those boards are gone.
+    pub(crate) fn new(params: &WorldParams, kept: Remembered, minutes: f64) -> Self {
+        let today = world_day(minutes.max(0.0) as u64);
+        let mut hired = kept.hired;
+        hired.retain(|&(_, _, day, _)| day >= today);
         Self {
             roads: Roads::new(params),
             towns: HashMap::new(),
             dailies: HashMap::new(),
             bosses: HashMap::new(),
             copies: super::Copies::default(),
-            cleared_camps,
-            hired: BTreeSet::new(),
+            cleared_camps: kept.cleared_camps,
+            hired,
         }
     }
 

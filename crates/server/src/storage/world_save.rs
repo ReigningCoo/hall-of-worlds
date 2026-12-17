@@ -29,6 +29,11 @@ pub struct WorldSave {
     /// Bandit camps cleared by their bounty, by chunk (Bestiary plan PR 5).
     #[serde(default)]
     pub cleared_camps: std::collections::BTreeSet<shared::poi::ChunkPos>,
+    /// Hirelings hired from town boards: town, building, board day and slot
+    /// (companions follow-up PR 2). The day is its expiry: past days are
+    /// dropped on loading, as that board is gone.
+    #[serde(default)]
+    pub hired: std::collections::BTreeSet<(shared::poi::ChunkPos, u16, u64, u8)>,
 }
 
 /// `server.ron`: the server's own clocks, which every world goes by, and

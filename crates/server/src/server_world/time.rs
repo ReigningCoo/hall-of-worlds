@@ -39,8 +39,8 @@ impl ServerWorld {
         self.save_world();
     }
 
-    /// Saves `world.ron`: its time, by the server's clock now, and the bandit
-    /// camps cleared.
+    /// Saves `world.ron`: its time, by the server's clock now, the bandit
+    /// camps cleared and who was hired from today's boards.
     pub(crate) fn save_world(&self) {
         self.storage.save_world(&WorldSave {
             format: SAVE_FORMAT,
@@ -51,6 +51,7 @@ impl ServerWorld {
             rate: self.time.rate,
             action_ticks: self.action_clock.ticks(),
             cleared_camps: self.quests.cleared_camps.clone(),
+            hired: self.quests.hired.clone(),
         });
     }
 }
