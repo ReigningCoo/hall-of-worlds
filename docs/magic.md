@@ -70,7 +70,7 @@ Each effect has its own skill, and does more the better you are at it. **Void** 
 | Teleport | Your next move goes at once to a cell you click: one you can see, in a clear line and not too far | Held in place: no teleporting for a while |
 | Light | Glows, lighting the way, for two minutes; cast where there is nobody, the spot glows as long | Darkness: no light of your own, a lantern's swallowed too |
 | Haste | Faster | Slow |
-| Calm | A creature stops being unfriendly | Fear: a creature flees from you |
+| Calm | A creature stops being unfriendly, stops fleeing and lets you come close, until anything harms it (poison and bleeding too) | Fear: a creature flees from you |
 | Blessing | Every attribute up | Weakness: every attribute down |
 | Levitate | Float over holes and water | Brings floating things down |
 | Mana | Gives Mana, never more than the spell cost | Drains Mana, giving you back what it took, up to what the spell cost |

@@ -6,7 +6,7 @@
 //! Paralysis is the energy it would have gained meanwhile, spent at once.
 //! PR 13: Haste and Slow change its pace (`chill.rs`), Blessing and Weakness
 //! its attributes in a fight, a Calm keeps it from being unfriendly to anyone
-//! (`feeling.rs`), and Fear sends it fleeing whoever cast it. A coated
+//! (`feeling.rs`) or keeping anyone apart (`timid.rs`) until harmed, and Fear sends it fleeing whoever cast it. A coated
 //! weapon's poison (ranged weapons plan PR 8, `coating::wound`) drains and
 //! weakens it the same way, as from whoever struck it. A potion it drank
 //! (mob combat abilities plan PR 6) lies on it the same way, its attributes
@@ -161,7 +161,7 @@ const PLAYERS_ONLY: [shared::spell::Part; 5] = [LIT, DARKENED, LEVITATING, TELEP
 /// A spell's `effect`, cast by `by` on their level `index`, lies on mob `mob`
 /// on `place` from `tick`, in place of one from the same source; a poison
 /// counts as theirs, harming from a second on. Paralysis spends the energy it
-/// lasts; a Calm stops it fighting, Fear sends it fleeing them. Whether it
+/// lasts; a Calm stops it fighting and fleeing, Fear sends it fleeing them. Whether it
 /// took (there, and something that changes a mob).
 pub(crate) fn lay_on_mob(
     world: &mut ServerWorld,
@@ -189,7 +189,9 @@ pub(crate) fn lay_on_mob(
         one.spells.poisoner = Some((by, index));
         one.spells.next_poison = tick + SECOND;
     }
-    if effect.source == Source::Spell(CALMED) && one.doing.target().is_some() {
+    // A Calm stops it fighting and fleeing at once.
+    let busy = matches!(one.doing, Doing::Fleeing { .. } | Doing::Breakout { .. });
+    if effect.source == Source::Spell(CALMED) && (busy || one.doing.target().is_some()) {
         one.doing = Doing::Idle;
     }
     if effect.source == Source::Spell(FRIGHTENED) {

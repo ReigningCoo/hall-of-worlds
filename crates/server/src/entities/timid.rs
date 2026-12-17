@@ -37,11 +37,12 @@ pub(super) fn keeps_apart(feeling: Feeling) -> i64 {
 pub(super) const FLEE_MARGIN: i64 = 3;
 
 /// How many cells apart this mob, timid or not, wants someone: as far as from
-/// an enemy while Fear lies on it.
+/// an enemy while Fear lies on it, nobody at all while only a Calm does.
 fn wants_apart(mob: &Mob, spot: &Spot) -> i64 {
-    match mob.frightened() {
-        true => ENEMY_APART,
-        false => keeps_apart(mob.feeling_towards(spot)),
+    match (mob.frightened(), mob.calmed()) {
+        (true, _) => ENEMY_APART,
+        (false, true) => 0,
+        (false, false) => keeps_apart(mob.feeling_towards(spot)),
     }
 }
 

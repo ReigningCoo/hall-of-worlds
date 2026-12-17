@@ -58,4 +58,20 @@ impl Mob {
     pub(super) fn frightened(&self) -> bool {
         self.spells.has(shared::spell::FRIGHTENED)
     }
+
+    /// Whether a Calm lies on it: it stops fleeing and lets anyone come
+    /// close (`timid.rs`), until harmed (`uncalm`).
+    pub(super) fn calmed(&self) -> bool {
+        self.spells.has(shared::spell::CALMED)
+    }
+
+    /// Any harm, poison and bleeding too, takes a Calm off it (owner,
+    /// 2026-12-17), so a creature is healed or cured before it is calmed
+    /// and tamed.
+    pub(super) fn uncalm(&mut self, tick: u64) {
+        let calm = shared::bonus::Source::Spell(shared::spell::CALMED);
+        if self.spells.take_off(calm) {
+            self.refresh_spells(tick);
+        }
+    }
 }
