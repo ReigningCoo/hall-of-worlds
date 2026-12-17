@@ -1,9 +1,9 @@
 //! A planet's World Gates on the world map, as the server tells them
 //! (`CurrentWorld::gates`): tokens with the Hall's gate models (`hall_view`):
-//! the frame, the runes of the Hall gate each leads to and the water in its
-//! opening, just as that Hall gate looks, on a town's octagonal base, standing
-//! well above a tall tower, facing the camera and lit at its apex
-//! (`gate_view`). Clicking one travels there and goes through it (`site`).
+//! the frame (marble veined with mithril), the runes of the Hall gate each
+//! leads to and the water in its opening, just as that Hall gate looks, on a
+//! town's octagonal base, standing well above a tall tower, facing the camera
+//! and lit at its apex (`gate_view`). Clicking one travels there and goes through it (`site`).
 
 use std::collections::HashMap;
 
@@ -16,7 +16,7 @@ use super::gate_view::spawn_turn;
 use super::poi_model::PoiModel;
 use super::pois::{MODEL_LIFT, PoiMeshes};
 use crate::common::{Clickable, CurrentWorld, MapPosition, Portal, SmoothPosition, Token};
-use crate::hall_view::{GateModel, GateWater};
+use crate::hall_view::{GateModel, GateStone, GateWater, stone_coords};
 use crate::view3d::{TOKEN_HALF_THICKNESS, TokenView};
 
 /// How tall a gate stands on the world map, in grid points: well above a
@@ -138,7 +138,7 @@ pub(super) fn add_gate_models(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     views: Query<(Entity, &TokenView), Added<TokenView>>,
-    shapes: Query<&GateShape>,
+    (shapes, stone): (Query<&GateShape>, Res<GateStone>),
 ) {
     for (view, token_view) in &views {
         let Ok(&GateShape(place)) = shapes.get(token_view.owner) else {
@@ -151,7 +151,7 @@ pub(super) fn add_gate_models(
                 let model = gate_model(place);
                 let water = GateModel::water(place.design(), scale_of(place));
                 (
-                    meshes.add(model.mesh()),
+                    meshes.add(stone_coords(model.mesh(), scale_of(place))),
                     meshes.add(model.outline_mesh()),
                     meshes.add(water),
                 )
@@ -161,7 +161,7 @@ pub(super) fn add_gate_models(
         let apex = MODEL_LIFT - TOKEN_HALF_THICKNESS + GATE_HEIGHT;
         let turn = spawn_turn(&mut commands, view, apex);
         let pair = (&mut *meshes, &mut *materials);
-        store.attach(
+        let model = store.attach(
             &mut commands,
             pair,
             turn,
@@ -169,6 +169,11 @@ pub(super) fn add_gate_models(
             (mesh, outline),
             true,
         );
+        // In marble veined with mithril (`hall_view`), not pois' plain one.
+        commands
+            .entity(model)
+            .remove::<MeshMaterial3d<StandardMaterial>>()
+            .insert(MeshMaterial3d(stone.lit()));
         let sheet = commands
             .spawn((
                 Mesh3d(water),

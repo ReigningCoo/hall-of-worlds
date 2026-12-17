@@ -7,6 +7,7 @@ use shared::protocol::LevelKind;
 use std::collections::BTreeMap;
 
 use super::GateModel;
+use super::stone::{GateStone, stone_coords};
 use super::visited::{GateWater, WaterMaterials};
 use super::water::GateWaterMaterial;
 use crate::common::{
@@ -19,7 +20,8 @@ use shared::wilderness::SCALE;
 const GATE_LIGHT_RADIUS: u32 = 8;
 
 /// The gates standing (each frame, with its runes and water as children), by
-/// their cell as the client counts it, and the stone they share.
+/// their cell as the client counts it, and the plain stone their runes share
+/// (the frames' is `GateStone`).
 #[derive(Resource, Default)]
 pub(super) struct Gates {
     standing: BTreeMap<(i64, i64), Entity>,
@@ -41,7 +43,7 @@ pub(super) fn place_gates(
     mut gates: ResMut<Gates>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
-    heights: Res<DrawnGround>,
+    (heights, stone_veined): (Res<DrawnGround>, Res<GateStone>),
     mut commands: Commands,
 ) {
     if !dungeon.is_changed() {
@@ -104,8 +106,11 @@ pub(super) fn place_gates(
         let at = cell_centre(heights.origin, cell.0, cell.1);
         let frame = commands
             .spawn((
-                Mesh3d(meshes.add(GateModel::frame(design).mesh(CELL_SIZE))),
-                MeshMaterial3d(stone.clone()),
+                Mesh3d(meshes.add(stone_coords(
+                    GateModel::frame(design).mesh(CELL_SIZE),
+                    CELL_SIZE,
+                ))),
+                MeshMaterial3d(stone_veined.unlit()),
                 Transform::from_translation(at),
                 Visibility::Visible,
             ))
