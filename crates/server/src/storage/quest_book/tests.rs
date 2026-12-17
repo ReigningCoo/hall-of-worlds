@@ -24,6 +24,7 @@ fn a_book_comes_back_from_ron_as_it_was() {
             counts: vec![2, 0],
             ready: true,
             escort: None,
+            ..Default::default()
         },
     );
     book.done.insert(

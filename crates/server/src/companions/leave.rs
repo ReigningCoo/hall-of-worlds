@@ -26,7 +26,10 @@ pub(super) fn settle_changes(
             continue;
         };
         let save = kept.save.clone();
-        if save.companion.morale.is_gone() {
+        // Someone escorted at 0 sets off home, its quest failing: that is
+        // `quests::escort`'s to see to (PR 14).
+        let escorted = save.companion.kind == shared::companion::CompanionKind::Escort;
+        if save.companion.morale.is_gone() && !escorted {
             gone.push(i);
         } else if !tell_changed(client, world, &save) {
             return false;

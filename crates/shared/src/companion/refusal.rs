@@ -53,11 +53,13 @@ pub enum CompanionRefusal {
     TooDear { wage: u32 },
     /// No room in the pack for the change.
     NoRoomForChange,
+    /// Someone escorted can't be let go: giving up the quest does that.
+    EscortStays,
 }
 
 impl CompanionRefusal {
     /// Every kind, with sample values (tests).
-    pub const SAMPLES: [Self; 23] = [
+    pub const SAMPLES: [Self; 24] = [
         Self::TooManyPets { most: 1 },
         Self::TooManyHirelings { most: 2 },
         Self::TooManyWithYou { most: 6 },
@@ -81,6 +83,7 @@ impl CompanionRefusal {
         Self::HirelingGone,
         Self::TooDear { wage: 20 },
         Self::NoRoomForChange,
+        Self::EscortStays,
     ];
 
     /// Its message in `companion.ftl`.
@@ -109,6 +112,7 @@ impl CompanionRefusal {
             Self::HirelingGone => "companion-hireling-gone",
             Self::TooDear { .. } => "companion-too-dear",
             Self::NoRoomForChange => "companion-no-room-change",
+            Self::EscortStays => "companion-escort-stays",
         }
     }
 

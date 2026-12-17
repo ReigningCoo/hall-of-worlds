@@ -38,6 +38,8 @@ pub(crate) struct Seen {
     pub(super) finds: Vec<shared::protocol::FindMark>,
     /// The gait of someone escorted with them, as last sent (`None`: not yet).
     pub(super) escort_gait: Option<Option<shared::movement::Gait>>,
+    /// Their escorts' clock and refusals told (`escort`).
+    pub(super) escort: super::escort::EscortSeen,
     /// Where they were on the world map, for someone escorted a step behind.
     pub(super) trail: super::escort_look::Trail,
     /// Their inventory has changed since gathering steps were last counted
@@ -65,8 +67,9 @@ impl Seen {
 }
 
 /// Every tick, each player in `world`: their log on coming into the world,
-/// and steps and markers on coming to another place.
-pub(crate) fn follow(clients: &mut [Client], world: &mut ServerWorld) {
+/// and steps and markers on coming to another place; escorts in groups of
+/// `size` at most.
+pub(crate) fn follow(clients: &mut [Client], world: &mut ServerWorld, size: u8) {
     let now = unix_now();
     for client in clients.iter_mut() {
         // In the inn they are kept by the home world, whose quests aren't theirs.
@@ -74,11 +77,11 @@ pub(crate) fn follow(clients: &mut [Client], world: &mut ServerWorld) {
         if client.phase != crate::connections::Phase::Playing || client.is_gone() || in_inn {
             continue;
         }
-        follow_one(client, world, now);
+        follow_one(client, world, now, size);
     }
 }
 
-fn follow_one(client: &mut Client, world: &mut ServerWorld, now: i64) {
+fn follow_one(client: &mut Client, world: &mut ServerWorld, now: i64, size: u8) {
     if client.quest_seen.world != client.world {
         client.quest_seen = Seen {
             world: client.world,
@@ -107,7 +110,7 @@ fn follow_one(client: &mut Client, world: &mut ServerWorld, now: i64) {
     if arrived {
         arrive(client, world, place, now);
     }
-    super::escort::keep_escorts(client, world, arrived);
+    super::escort::keep_escorts(client, world, arrived, size);
     tell_dots(client, world);
     super::boss_signs::tell_bosses(client, world);
     super::finds::tell_finds(client, world);

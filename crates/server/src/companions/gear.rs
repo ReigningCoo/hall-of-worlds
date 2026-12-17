@@ -23,7 +23,8 @@ pub(crate) fn copper_worth(item: &Item) -> u64 {
 /// Whether `item`, carried by the client, may go into a trade with `who`:
 /// anything to anyone else; coins to their own hireling, or what it wants.
 pub(crate) fn hireling_takes(client: &Client, world: &ServerWorld, who: Id, item: Id) -> bool {
-    if !own_hireling(client, who) {
+    let hireling = own_hireling(client, who);
+    if !hireling && !super::morale::own_follower(client, who) {
         return true;
     }
     let Some(item) = client.inventory.find(item) else {
@@ -31,6 +32,10 @@ pub(crate) fn hireling_takes(client: &Client, world: &ServerWorld, who: Id, item
     };
     if item.kind.coin_value().is_some() {
         return true;
+    }
+    // Someone escorted takes only coins (PR 14).
+    if !hireling {
+        return false;
     }
     let Some(visit) = client.visit.as_ref() else {
         return false;

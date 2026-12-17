@@ -93,6 +93,11 @@ fn dismiss(client: &mut Client, world: &mut ServerWorld, id: Id) -> bool {
     else {
         return tell_refused(client, CompanionRefusal::NotYours);
     };
+    // Someone escorted goes only with its quest (PR 14).
+    if client.companions.kept[index].save.companion.kind == shared::companion::CompanionKind::Escort
+    {
+        return tell_refused(client, CompanionRefusal::EscortStays);
+    }
     client.companions.kept.remove(index);
     world.take_escortee(id);
     client.unsaved = true;

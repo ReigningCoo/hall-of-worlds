@@ -41,6 +41,7 @@ companion-not-at-board = Hirelings are hired at a town inn's or tavern's door.
 companion-hireling-gone = They have found other work today.
 companion-too-dear = You need { $wage } copper for the first day's wage.
 companion-no-room-change = There is no room in your pack for the change.
+companion-escort-stays = You promised to see them home: give up the quest to let them go.
 
 # Training a pet (`shared::companion::Trained`).
 
@@ -89,3 +90,5 @@ hireling-line-11 = "Ask anyone here: { $name } finishes what { $name } starts."
 companion-wage-paid = You paid { $name } { $copper } copper for the day.
 companion-wage-missed = You couldn't pay { $name } for the day ({ $copper } copper): their morale falls.
 companion-left = { $name } has had enough and leaves your service.
+companion-stays-behind = { $name } won't leave this world, and waits for you by the gate.
+companion-went-home = { $name } has had enough of waiting and sets off home alone.

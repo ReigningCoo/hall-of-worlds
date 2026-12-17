@@ -101,6 +101,9 @@ fn do_action(
         Action::Quest(shared::protocol::QuestAsk::Hire(hire)) => {
             (crate::companions::hire(client, world, hire, size), 0)
         }
+        Action::Quest(shared::protocol::QuestAsk::Accept(id)) => {
+            (crate::quests::accept_quest(client, world, id, size), 0)
+        }
         Action::Quest(ask) => (crate::quests::answer_quest(client, world, ask), 0),
         Action::Ground(action) => ground::act(client, world, action),
         Action::Door(ask) => sites::door_act(client, world, ask),

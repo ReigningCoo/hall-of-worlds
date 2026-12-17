@@ -16,10 +16,12 @@
 //! and their morale moves with fights, gifts and deeds (`morale`); at 0 they
 //! leave (`leave`). Having a hireling along practises Leading (`leading`).
 //! Gear given through the trade window is changed into (`gear`), and taken
-//! back only from a hireling knocked out (`loot`).
+//! back only from a hireling knocked out (`loot`). Someone escorted joins
+//! as a quest hireling while its quest says so (`escort`), never saved.
 
 mod ask;
 mod bought;
+mod escort;
 mod gear;
 mod give;
 mod hire;
@@ -40,7 +42,7 @@ mod wages;
 #[cfg(feature = "debug-api")]
 pub(crate) mod debug_api;
 
-use shared::companion::ShownCompanion;
+use shared::companion::{CompanionKind, ShownCompanion};
 use shared::id::Id;
 use shared::mob::EntityLook;
 use shared::vitals::VitalNow;
@@ -51,13 +53,17 @@ use crate::storage::CompanionSave;
 
 pub(crate) use ask::ask;
 pub(crate) use bought::{pets_fit, take_pets};
+pub(crate) use escort::{
+    Joining, escort_morale, escort_morale_fall, escort_room, has_escort, join_escort, part_escort,
+    went_home,
+};
 pub(crate) use gear::{copper_worth, give_gear, hireling_takes};
 pub(crate) use give::{Rolled, give};
 pub(crate) use hire::hire;
 pub(crate) use inn::keeps_someone;
 pub(crate) use keep::keep;
 pub(crate) use loot::{at_own, gear_taken, loot_here};
-pub(crate) use morale::{deed, gift, own_hireling, picked_up};
+pub(crate) use morale::{deed, gift, own_follower, picked_up};
 pub(crate) use shown::tell_shown;
 
 /// A client's companions: each as saved, and the mob itself while its
@@ -113,9 +119,13 @@ impl Companions {
         }
     }
 
-    /// What is saved of them.
+    /// What is saved of them: not those escorted, made again from their
+    /// quests (PR 14).
     pub(crate) fn to_save(&self) -> Vec<CompanionSave> {
-        self.kept.iter().map(|kept| kept.save.clone()).collect()
+        (self.kept.iter())
+            .filter(|kept| kept.save.companion.kind != CompanionKind::Escort)
+            .map(|kept| kept.save.clone())
+            .collect()
     }
 
     /// Their ids.

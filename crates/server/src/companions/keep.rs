@@ -6,7 +6,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use shared::companion::CompanionKind;
 use shared::id::Id;
 use shared::spot::Spot;
 
@@ -89,7 +88,7 @@ fn keep_theirs(
             trick: kept.save.companion.trick,
             owner_at: here.map(|(_, spot)| spot.cell()),
             facing: client.heading,
-            morale: (kept.save.companion.kind == CompanionKind::Hireling)
+            morale: (kept.save.companion.kind.is_hireling())
                 .then_some(kept.save.companion.morale.value()),
             script: kept.save.companion.script,
             toggles: kept.save.companion.toggles,

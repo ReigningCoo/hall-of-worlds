@@ -15,10 +15,11 @@
 //! a pet in tricks (`training`) and what it tells of them (`TrickReport`);
 //! the hirelings on a town Inn's or Tavern's board each day (`board`);
 //! hirelings' wages and coin shares (`wages`) and how their morale moves
-//! (`morale_rules`).
+//! (`morale_rules`); escortees' patience on the way home (`escort`).
 
 mod ask;
 pub mod board;
+pub mod escort;
 mod keeping;
 mod kind;
 mod limits;
@@ -55,6 +56,8 @@ pub use training::{Trained, tricks_most};
 pub use trick::Trick;
 pub use wages::shares_of;
 
+#[cfg(test)]
+mod escort_tests;
 #[cfg(test)]
 mod script_tests;
 #[cfg(test)]

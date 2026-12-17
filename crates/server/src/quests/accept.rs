@@ -14,12 +14,26 @@ use crate::storage::Progress;
 use crate::world_map::learn_place;
 
 /// Takes `id`, if the player may (`reach`: they must stand at the giver's
-/// door; the debug API leaves that out). `false` if the client has gone.
+/// door; the debug API leaves that out), in a group of the default size at
+/// most. `false` if the client has gone.
 pub(crate) fn accept(
     client: &mut Client,
     world: &mut ServerWorld,
     id: QuestId,
     now: i64,
+    reach: bool,
+) -> bool {
+    let size = shared::group::DEFAULT_GROUP_SIZE;
+    accept_in(client, world, id, (now, size), reach)
+}
+
+/// As `accept`, in a group of `size` at most (an escort needs a free
+/// hireling slot).
+fn accept_in(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    id: QuestId,
+    (now, size): (i64, u8),
     reach: bool,
 ) -> bool {
     let Some(building) = giver_of(world, id) else {
@@ -39,6 +53,12 @@ pub(crate) fn accept(
     if client.character.quests.taken.len() >= MOST_TAKEN {
         return refuse(client, id, QuestRefusal::TooMany);
     }
+    // Someone to escort joins as a quest hireling (companions plan PR 14).
+    if super::escortee::escort_step(&quest).is_some()
+        && crate::companions::escort_room(client, size).is_err()
+    {
+        return refuse(client, id, QuestRefusal::NoEscortRoom);
+    }
     // A delivery's parcels, all or none (owner).
     let mut inventory = client.inventory.clone();
     let parcels = super::parcels::parcels_for(world, &quest);
@@ -57,6 +77,7 @@ pub(crate) fn accept(
             counts,
             ready: false,
             escort: None,
+            ..Default::default()
         },
     );
     client.unsaved = true;
@@ -77,6 +98,17 @@ pub(crate) fn accept(
         // A cellar of the giver's own: straight down into it (owner).
         && (quest.dungeon.is_none_or(|d| d.way != DungeonWay::Cellar)
             || super::dungeon::enter(client, world, id, reach))
+}
+
+/// Takes `id` from beside its giver's door, in a group of `size` at most.
+/// `false` if the client has gone.
+pub(crate) fn accept_quest(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    id: QuestId,
+    size: u8,
+) -> bool {
+    accept_in(client, world, id, (super::unix_now(), size), true)
 }
 
 /// The building of a quest's giver.

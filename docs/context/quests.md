@@ -86,6 +86,7 @@ Quests from talking to the people of a town, sending a character to nearby place
 - It follows you onto the world map, where nobody else sees it (drawn for you only, as a small token behind yours: Claude).
 - World map speed is the slower of the two: your skill bonuses don't count unless it has them too. Roads speed both.
 - Built in PR 9 (Claude's figures and rules): it waits on its poi's deepest level until met (within 2 cells), then follows (friendly, never fighting) and comes along to any other level, site or the world map while near; on the world map it is an entity a point behind, sent to the quester alone (drawn like any other token, at its kind's size); left more than 12 cells behind on a site's level it waits there until met again (never lost in the wilderness); brought into the giver's town, the step is done and it goes home. Its death fails the quest. Left for later: mobs attacking it (mobs only go after players), a smaller token on the world map.
+- Since the companions plan's PR 14 (`companions.md`), once met it joins as a quest hireling (a free hireling slot needed to accept the quest and to meet it), follows and is knocked out as any companion (no longer lost when left behind), won't go through a World Gate (it waits by it), grows impatient past twice the way home, and at 0 morale goes home alone, failing the quest.
 
 ## Quest dungeons (owner)
 

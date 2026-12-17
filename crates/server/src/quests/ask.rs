@@ -48,6 +48,8 @@ pub(crate) fn answer_quest(client: &mut Client, world: &mut ServerWorld, ask: Qu
             }
             send_markers(client, world, town, now)
         }
+        // Answered with the group's size by `connections`' `act`
+        // (`accept_quest`); this is for tests.
         QuestAsk::Accept(id) => accept::accept(client, world, id, now, true),
         QuestAsk::Abandon(id) => give_up::end(client, world, id, false, now),
         QuestAsk::TurnIn(id) => turn_in::turn_in(client, world, id, now, true),

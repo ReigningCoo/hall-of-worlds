@@ -1,8 +1,9 @@
 //! The server's news of the player's own companions: every one owned
 //! (`CompanionNews::All`), one changed (`Changed`), into `OwnCompanions`; an
 //! ask refused (`Refused`), a training session's end (`Trained`, ending the
-//! bar), a pet's report (`Report`), a hireling's day's pay (`Wage`) and its
-//! leaving (`Left`) said as notices in `companion.ftl`'s
+//! bar), a pet's report (`Report`), a hireling's day's pay (`Wage`), its
+//! leaving (`Left`) and an escortee staying behind or going home
+//! (`StaysBehind`, `WentHome`) said as notices in `companion.ftl`'s
 //! words; a
 //! pet newly owned waits to be named (`naming.rs`).
 
@@ -50,6 +51,14 @@ pub(super) fn take(owned: &mut OwnCompanions, news: &CompanionNews, lang: &Lang)
         CompanionNews::Left { name, .. } => {
             let args = Args::new().text("name", name);
             return lang.render("companion-left", &args).ok();
+        }
+        CompanionNews::StaysBehind { name, .. } => {
+            let args = Args::new().text("name", name);
+            return lang.render("companion-stays-behind", &args).ok();
+        }
+        CompanionNews::WentHome { name, .. } => {
+            let args = Args::new().text("name", name);
+            return lang.render("companion-went-home", &args).ok();
         }
     }
     None

@@ -102,7 +102,7 @@ fn to_npc(client: &mut Client, world: &mut ServerWorld) -> Result<(), Refusal> {
     {
         return Err(Refusal::NotCarried);
     }
-    if crate::companions::own_hireling(client, dealing.with) {
+    if crate::companions::own_follower(client, dealing.with) {
         return to_own_hireling(client, world, &dealing);
     }
     for offer in &side.offers {

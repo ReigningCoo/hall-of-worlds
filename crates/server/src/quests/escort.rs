@@ -1,12 +1,15 @@
 //! Escorts (owner): someone to see home, found on the deepest level of their
-//! step's poi, seen there by everyone. Come near, they follow their quester
-//! from level to level and site to site, and onto the world map, where only
-//! the quester sees them (`world_look`) and the two go at the slower's pace
-//! (`world_gait`). Left too far behind on a site's level, they wait there
-//! (lost: a dot, or an arrow at the minimap's edge, points to them) until
-//! the quester comes back for them. Brought into the giver's town, they are
-//! home: the step is done and they go. Killed, the quest fails
-//! (`escortee_killed`).
+//! step's poi, seen there by everyone. Come near, they join their quester as
+//! a quest hireling (companions plan PR 14: `escort_with.rs`), if a hireling
+//! slot is free, following from level to level and site to site and onto
+//! the world map, where the two go at the slower's pace (`world_gait`). They
+//! won't leave their planet: through a World Gate they stay behind, waiting
+//! by it (`EscortAt::AtGate`). Brought into the giver's town, they are home:
+//! the step is done and they go. Killed while waiting, the quest fails
+//! (`escortee_killed`); grown too impatient (`escort_mood.rs`), they set off
+//! home alone and it fails too.
+
+use std::collections::BTreeSet;
 
 use shared::protocol::{QuestNews, ServerMessage};
 use shared::quest::{Quest, QuestId};
@@ -16,23 +19,31 @@ use super::escortee::{escort_step, escortee_id, made, who};
 use super::{cache, done_flags};
 use crate::ServerWorld;
 use crate::connections::Client;
-use crate::storage::{EscortAt, SiteId};
+use crate::storage::EscortAt;
 
-/// How near a quester must come to someone waiting, in cells, for them to
-/// follow (Claude).
+/// How near a quester must come to someone waiting, in cells (or world map
+/// points by a gate), for them to join (Claude).
 pub(super) const MEET_GAP: i64 = 2;
-/// How far behind on a site's level someone escorted may fall, in cells,
-/// before they are lost and wait there (Claude). In the wilderness they are
-/// never lost: like the world map, it is open land.
-const LOST_GAP: i64 = 12;
 
-/// A level in use and a spot on it.
-type Where = ((SiteId, u32), Spot);
+/// What `keep_escorts` remembers for a client between ticks.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct EscortSeen {
+    /// The tick their escorts' time was last counted to (`escort_mood.rs`).
+    pub(super) clock: Option<u64>,
+    /// Escorts met with no room to join, already told so while near.
+    pub(super) refused: BTreeSet<QuestId>,
+}
 
-/// Every tick, for one player: their escorts met (looked for only when they
-/// have `arrived` on another level), following, lost, brought along and
-/// seen home. `false` if the client has gone.
-pub(super) fn keep_escorts(client: &mut Client, world: &mut ServerWorld, arrived: bool) -> bool {
+/// Every tick, for one player in a group of `size` at most: their escorts
+/// met (looked for only when they have `arrived` on another level), joining,
+/// following, staying behind and seen home, their time and morale. `false`
+/// if the client has gone.
+pub(super) fn keep_escorts(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    arrived: bool,
+    size: u8,
+) -> bool {
     let mut sent = true;
     let ids: Vec<QuestId> = client.character.quests.taken.keys().copied().collect();
     for id in ids {
@@ -50,9 +61,9 @@ pub(super) fn keep_escorts(client: &mut Client, world: &mut ServerWorld, arrived
         let Some(quest) = cache::quest(world, id) else {
             continue;
         };
-        sent &= keep_one(client, world, &quest, state);
+        sent &= keep_one(client, world, &quest, (state, size));
     }
-    sent && tell_gait(client)
+    sent && super::escort_mood::count_time(client, world) && tell_gait(client)
 }
 
 /// Whether the player is on the deepest level of a site (not a quest's own
@@ -66,7 +77,7 @@ fn keep_one(
     client: &mut Client,
     world: &mut ServerWorld,
     quest: &Quest,
-    state: Option<EscortAt>,
+    (state, size): (Option<EscortAt>, u8),
 ) -> bool {
     let id = quest.id;
     let mob = escortee_id(client, id);
@@ -78,6 +89,7 @@ fn keep_one(
         if state.is_some() {
             world.take_escortee(mob);
             set_state(client, id, None);
+            return crate::companions::part_escort(client, world, mob, false);
         }
         return true;
     };
@@ -104,22 +116,16 @@ fn keep_one(
         }
         Some(EscortAt::Waiting { site, level, spot }) => {
             match (found, here) {
-                (Some((at, them)), Some((place, me)))
-                    if at == place && near(them, me, MEET_GAP) =>
-                {
-                    world.set_following(mob, true);
-                    set_state(client, id, Some(EscortAt::With));
-                }
-                (Some((_, them)), _) if them != spot => {
-                    set_state(
-                        client,
-                        id,
-                        Some(EscortAt::Waiting {
-                            site,
-                            level,
-                            spot: them,
-                        }),
-                    );
+                (Some((at, them)), Some((place, me))) if at == place => {
+                    if near(them, me, MEET_GAP) {
+                        return super::escort_with::meet(client, world, quest, size);
+                    }
+                    client.quest_seen.escort.refused.remove(&id);
+                    if them != spot {
+                        let (site, level) = place;
+                        let spot = them;
+                        set_state(client, id, Some(EscortAt::Waiting { site, level, spot }));
+                    }
                 }
                 (None, Some((place, _))) if place == (site, level) => {
                     let escortee = made(world, client, id, &who, (spot.cell(), false));
@@ -129,59 +135,11 @@ fn keep_one(
             }
             true
         }
-        Some(EscortAt::With) => with(client, world, (quest, step), (found, here)),
-    }
-}
-
-/// Someone following: brought along wherever the player has gone, lost if
-/// left far behind on a site's level, home once in the giver's town.
-fn with(
-    client: &mut Client,
-    world: &mut ServerWorld,
-    (quest, step): (&Quest, usize),
-    (found, here): (Option<Where>, Option<Where>),
-) -> bool {
-    let id = quest.id;
-    let mob = escortee_id(client, id);
-    let wild = client.visit.as_ref().is_some_and(|v| v.is_wilderness());
-    match (found, here) {
-        // On the world map or in the Hall: with them, unseen by others.
-        (_, None) => {
-            world.take_escortee(mob);
-        }
-        (Some((at, them)), Some((place, me))) if at == place => {
-            if !wild && !near(them, me, LOST_GAP) {
-                world.set_following(mob, false);
-                let (site, level) = place;
-                set_state(
-                    client,
-                    id,
-                    Some(EscortAt::Waiting {
-                        site,
-                        level,
-                        spot: them,
-                    }),
-                );
-                return true;
-            }
-        }
-        // They have gone to another level, or come off the world map: it
-        // was with them, so it comes too, beside them.
-        (_, Some((place, me))) => {
-            world.take_escortee(mob);
-            if let Some(who) = who(quest) {
-                let escortee = made(world, client, id, &who, (me.cell(), true));
-                world.put_escortee(place, escortee, me);
-            }
+        Some(EscortAt::With) => super::escort_with::with(client, world, (quest, step)),
+        Some(EscortAt::AtGate { x, y }) => {
+            super::escort_with::at_gate(client, world, quest, ((x, y), size))
         }
     }
-    let home = client.visit.as_ref().and_then(|v| v.quest_place());
-    if home.is_some_and(|p| p.poi.chunk == id.town && p.dungeon.is_none()) {
-        world.take_escortee(mob);
-        set_state(client, id, None);
-        return super::progress::escorted_home(client, world, id, step);
-    }
-    true
 }
 
 /// Where someone waits to be met on the level the player is on: a cell from
@@ -204,7 +162,7 @@ fn near(a: Spot, b: Spot, cells: i64) -> bool {
     (a.0 - b.0).abs().max((a.1 - b.1).abs()) <= cells
 }
 
-fn set_state(client: &mut Client, id: QuestId, state: Option<EscortAt>) {
+pub(super) fn set_state(client: &mut Client, id: QuestId, state: Option<EscortAt>) {
     if let Some(progress) = client.character.quests.taken.get_mut(&id)
         && progress.escort != state
     {
@@ -240,7 +198,8 @@ fn tell_gait(client: &mut Client) -> bool {
         .send(&ServerMessage::Quest(QuestNews::Escort(gait)))
 }
 
-/// Someone escorted was killed (owner): their quester's quest fails.
+/// Someone escorted was killed while waiting (owner): their quester's quest
+/// fails. Once with them, they are knocked out instead, as any hireling.
 pub(crate) fn escortee_killed(
     clients: &mut [Client],
     world: &mut ServerWorld,
@@ -257,6 +216,8 @@ pub(crate) fn escortee_killed(
 }
 
 /// A quest ended (failed, given up, handed in): whoever was escorted goes.
-pub(super) fn dismiss(client: &Client, world: &mut ServerWorld, id: QuestId) {
-    world.take_escortee(escortee_id(client, id));
+pub(super) fn dismiss(client: &mut Client, world: &mut ServerWorld, id: QuestId) {
+    let mob = escortee_id(client, id);
+    world.take_escortee(mob);
+    let _ = crate::companions::part_escort(client, world, mob, false);
 }

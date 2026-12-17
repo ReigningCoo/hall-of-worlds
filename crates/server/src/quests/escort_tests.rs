@@ -1,6 +1,7 @@
 //! Escorts: met on their poi's deepest level, following onto the world map
 //! (seen there by the quester alone, at the slower's pace), seen home in the
-//! giver's town, and failing the quest if killed.
+//! giver's town, and failing the quest if killed while waiting. As quest
+//! hirelings: `escort_hireling_tests.rs`.
 
 use shared::movement::Gait;
 use shared::poi::{CHUNK_SIZE, ChunkPos, Poi};
@@ -15,7 +16,7 @@ use crate::storage::{EscortAt, Progress};
 
 /// Quests near the start whose first step is an escort, each with the step
 /// and the poi the escortee waits at.
-fn escort_quests(test: &mut TestClient) -> Vec<(Quest, usize, Poi)> {
+pub(super) fn escort_quests(test: &mut TestClient) -> Vec<(Quest, usize, Poi)> {
     let mut all = Vec::new();
     let (x, y) = test.client.world_position();
     let reach = 16 * CHUNK_SIZE;
@@ -50,7 +51,7 @@ fn escort_quests(test: &mut TestClient) -> Vec<(Quest, usize, Poi)> {
 }
 
 /// Takes the first such quest and goes down to its escortee's level.
-fn taken_and_there(test: &mut TestClient) -> (Quest, usize, Poi) {
+pub(super) fn taken_and_there(test: &mut TestClient) -> (Quest, usize, Poi) {
     let first = escort_quests(test).remove(0);
     take_and_go(test, first)
 }
@@ -64,6 +65,7 @@ fn take_and_go(
         counts: vec![0; quest.steps.len()],
         ready: false,
         escort: None,
+        ..Default::default()
     };
     test.client
         .character
@@ -84,11 +86,13 @@ fn take_and_go(
     (quest, step, poi)
 }
 
-fn tick(test: &mut TestClient) {
-    follow(std::slice::from_mut(&mut test.client), &mut test.world);
+/// A tick of following for quests, then of keeping companions.
+pub(super) fn tick(test: &mut TestClient) {
+    follow(std::slice::from_mut(&mut test.client), &mut test.world, 6);
+    crate::companions::keep(std::slice::from_mut(&mut test.client), &mut test.world);
 }
 
-fn state(test: &TestClient, quest: &Quest) -> Option<EscortAt> {
+pub(super) fn state(test: &TestClient, quest: &Quest) -> Option<EscortAt> {
     test.client
         .character
         .quests
@@ -98,7 +102,7 @@ fn state(test: &TestClient, quest: &Quest) -> Option<EscortAt> {
 }
 
 /// Meets them where they wait: they follow from now on.
-fn meet(test: &mut TestClient, quest: &Quest) {
+pub(super) fn meet(test: &mut TestClient, quest: &Quest) {
     let mob = escortee_id(&test.client, quest.id);
     let (_, spot) = test.world.escortee_at(mob).expect("they wait here");
     let visit = test.client.visit.as_mut().unwrap();
@@ -161,10 +165,9 @@ fn brought_into_the_givers_town_they_are_home() {
 }
 
 #[test]
-fn killed_the_quest_fails() {
+fn killed_while_waiting_the_quest_fails() {
     let mut test = TestClient::new();
     let (quest, _, _) = taken_and_there(&mut test);
-    meet(&mut test, &quest);
     let quester = test.client.entity_id();
     let clients = std::slice::from_mut(&mut test.client);
     escort::escortee_killed(clients, &mut test.world, (quester, quest.id));
@@ -173,47 +176,31 @@ fn killed_the_quest_fails() {
     assert!(book.ended[&quest.id].failed);
 }
 
+/// One waiting on a level wide enough to walk about on.
+fn wide(test: &mut TestClient) -> (Quest, usize, Poi) {
+    (escort_quests(test).into_iter())
+        .find(|(_, _, poi)| {
+            let mut test = TestClient::new();
+            assert!(test_enter_poi(&mut test.client, &mut test.world, *poi, 0));
+            let site = test.client.visit.as_ref().unwrap().site().unwrap().levels();
+            assert!(test_enter_poi(
+                &mut test.client,
+                &mut test.world,
+                *poi,
+                site - 1
+            ));
+            let (_, _, width, height) = test.client.visit.as_ref().unwrap().cells().bounds();
+            width.min(height) > 30
+        })
+        .expect("a wide level near the start")
+}
+
 #[test]
-fn left_far_behind_they_wait_and_near_they_come_along() {
+fn met_they_come_along_to_other_levels() {
     let mut test = TestClient::new();
-    // One waiting on a level wide enough to be left behind on.
-    let wide = (escort_quests(&mut test).into_iter()).find(|(_, _, poi)| {
-        let mut test = TestClient::new();
-        assert!(test_enter_poi(&mut test.client, &mut test.world, *poi, 0));
-        let site = test.client.visit.as_ref().unwrap().site().unwrap().levels();
-        assert!(test_enter_poi(
-            &mut test.client,
-            &mut test.world,
-            *poi,
-            site - 1
-        ));
-        let (_, _, width, height) = test.client.visit.as_ref().unwrap().cells().bounds();
-        width.min(height) > 30
-    });
-    let (quest, _, poi) = take_and_go(&mut test, wide.expect("a wide level near the start"));
+    let (quest, _, poi) = taken_and_there(&mut test);
     meet(&mut test, &quest);
     let mob = escortee_id(&test.client, quest.id);
-    let (place, spot) = test.world.escortee_at(mob).unwrap();
-    let visit = test.client.visit.as_mut().unwrap();
-    let (min_x, min_y, width, height) = visit.cells().bounds();
-    let far = (min_y..min_y + height)
-        .flat_map(|y| (min_x..min_x + width).map(move |x| (x, y)))
-        .find(|&(x, y)| {
-            let (cx, cy) = spot.cell();
-            visit.walkable_for_test((x, y)) && (x - cx).abs().max((y - cy).abs()) > 12
-        });
-    visit.move_for_test(far.expect("a level wide enough"));
-    tick(&mut test);
-    assert_eq!(
-        state(&test, &quest),
-        Some(EscortAt::Waiting {
-            site: place.0,
-            level: place.1,
-            spot
-        })
-    );
-    meet(&mut test, &quest);
-    // Following, they come to another level with the player.
     assert!(test_enter_poi(&mut test.client, &mut test.world, poi, 0));
     tick(&mut test);
     let here = test.client.visit.as_ref().map(|v| v.population());
@@ -224,20 +211,8 @@ fn left_far_behind_they_wait_and_near_they_come_along() {
 #[test]
 fn following_they_walk_after_the_quester() {
     let mut test = TestClient::new();
-    let wide = (escort_quests(&mut test).into_iter()).find(|(_, _, poi)| {
-        let mut test = TestClient::new();
-        assert!(test_enter_poi(&mut test.client, &mut test.world, *poi, 0));
-        let site = test.client.visit.as_ref().unwrap().site().unwrap().levels();
-        assert!(test_enter_poi(
-            &mut test.client,
-            &mut test.world,
-            *poi,
-            site - 1
-        ));
-        let (_, _, width, height) = test.client.visit.as_ref().unwrap().cells().bounds();
-        width.min(height) > 30
-    });
-    let (quest, _, _) = take_and_go(&mut test, wide.expect("a wide level near the start"));
+    let found = wide(&mut test);
+    let (quest, _, _) = take_and_go(&mut test, found);
     meet(&mut test, &quest);
     let mob = escortee_id(&test.client, quest.id);
     let (_, spot) = test.world.escortee_at(mob).unwrap();
@@ -250,6 +225,10 @@ fn following_they_walk_after_the_quester() {
         .find(|&cell| visit.walkable_for_test(cell))
         .expect("somewhere a few cells off");
     visit.move_for_test(off);
+    // Nobody else about to shy away from: as a hireling, they might.
+    for population in test.world.populations.0.values_mut() {
+        population.mobs.retain(|m| m.id == mob);
+    }
     for _ in 0..400 {
         test.world.action_clock.advance(1);
         crate::entities::run_mobs(std::slice::from_mut(&mut test.client), &mut test.world);

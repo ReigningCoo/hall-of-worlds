@@ -31,6 +31,8 @@ pub(super) fn escort_cells(
     };
     Some(match state {
         EscortAt::With if visit.is_wilderness() => in_poi(world, quest.id.town),
+        // By a World Gate on the world map: no dot on any level (yet).
+        EscortAt::AtGate { .. } => Vec::new(),
         EscortAt::With => match world.escortee_at(mob) {
             Some((place, spot)) if place == visit.population() => vec![spot.cell()],
             _ => Vec::new(),

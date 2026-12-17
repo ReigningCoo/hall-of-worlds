@@ -37,7 +37,7 @@ fn herbs(test: &TestClient, ask: &HerbAsk, quality: Quality, count: u32, n: u128
 /// The client's inventory changed: told, and the tick's quest work done.
 fn changed(test: &mut TestClient) {
     assert!(test.client.send_inventory());
-    follow(std::slice::from_mut(&mut test.client), &mut test.world);
+    follow(std::slice::from_mut(&mut test.client), &mut test.world, 6);
 }
 
 fn counted(test: &TestClient, quest: &Quest) -> u32 {
@@ -69,6 +69,7 @@ fn herbs_carried_anywhere_count_and_the_poorest_are_handed_in() {
         counts: vec![0; quest.steps.len()],
         ready: false,
         escort: None,
+        ..Default::default()
     };
     test.client
         .character
