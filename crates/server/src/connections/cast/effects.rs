@@ -14,6 +14,7 @@ use shared::skill::SkillId;
 use shared::spell::{Acts, Effect, EffectStep, Mixture, Outcome, Part, acts, outcomes};
 
 use super::super::Client;
+use super::at_item::identify_item;
 use super::caster::Caster;
 use super::conditions::{chill_targets, wet_targets};
 use super::creatures::Present;
@@ -40,6 +41,9 @@ pub(super) struct Landing<'a> {
     /// What the spell cost (Mana drained gives back no more).
     pub cost: shared::vitals::Points,
     pub away: Vec<Heading>,
+    /// The item it was cast at (`at_item.rs`): Identify and Conceal land on
+    /// it alone.
+    pub item: Option<shared::id::Id>,
 }
 
 /// Lands `step` on `targets` (by their place in `present`) and on `cells`.
@@ -83,10 +87,14 @@ pub(super) fn land(
         if does.dispels {
             did |= dispel_on_targets(clients, world, at, targets, count);
         }
-        if does.identifies || does.conceals {
+        if (does.identifies || does.conceals)
+            && let Some(item) = at.item
+        {
+            did |= identify_item(clients, caster, world, item, does.identifies);
+        } else if does.identifies || does.conceals {
             did |= identify_targets(clients, at, targets, does.identifies);
         }
-        if does.identifies {
+        if does.identifies && at.item.is_none() {
             did |= identify_cells(clients, caster, world, cells);
         }
         if does.gives_mana || does.drains_mana {
@@ -94,8 +102,10 @@ pub(super) fn land(
             did |= mana_targets(clients, caster, on, targets, (does.gives_mana, count));
         }
         // Light lights the spots it lands on only when it reached nobody.
+        // Cast at an item, Identify finds nothing round the caster.
         let does = Acts {
             glows: does.glows && targets.is_empty(),
+            identifies: does.identifies && at.item.is_none(),
             ..does
         };
         if does.on_place() {

@@ -35,6 +35,14 @@ pub(super) fn run_step(
     let news = CastNews::Beat(u8::try_from(beat).unwrap_or(u8::MAX));
     caster.tell_cast(clients, world, news);
     let effects = match &step {
+        // Cast at an item, its wheres are passed over: all lands on the caster.
+        Step::Where(_) if cast.item.is_some() => {
+            if first && !pay(clients, world, caster, &cast, tick) {
+                fizzle(clients, caster, cast.toward);
+                return None;
+            }
+            return next_step(cast, tick);
+        }
         Step::Where(place) => {
             return where_part(clients, world, caster, (cast, missiles), (place, present));
         }
@@ -63,6 +71,7 @@ pub(super) fn run_step(
         tick,
         cost: spell_cost(&cast.spell, caster.skills()),
         away: away_headings(&cast, present, &targets, caster.heading),
+        item: cast.item,
     };
     let cells = landing_cells(&cast, present);
     let skills = land(clients, caster, world, &at, effects, (&targets, &cells));

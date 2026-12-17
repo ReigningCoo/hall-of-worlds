@@ -78,7 +78,7 @@ Each effect has its own skill (Skill tree) and does more the better that skill. 
 | Water | Gets things wet; puts out fires | Ice (freezes water to walk on, slows) |
 | Air | Knocks back from the centre | A vacuum, pulling towards the centre |
 | Earth | Paralysis for a time | Stoneskin: less harm from blows for a time |
-| Identify | Learns about the target; cast on yourself, reveals what is secret about what you wear (magical, blessed, cursed); cast at the ground, finds secret doors and traps | Conceal: hides those secrets again |
+| Identify | Learns about the target; cast on yourself, reveals what is secret about what you wear (magical, blessed, cursed); cast at an item (Identify ▸ on it), that item's alone; cast at the ground, finds secret doors and traps | Conceal: hides those secrets again |
 | Curse | On a creature, less harm done by its blows for a time; on an item, it can't be taken off | Lifts curses |
 | Illusion | Harder to hit: more Defence for a time | Removes illusions |
 | Warding | Protection against magical effects, stronger the more stacked | Removes every effect, good and bad |
@@ -190,7 +190,7 @@ Wild's practice moves when saves load: Beasts to Social's Animals, Plants to Ear
 
 ## Left for later
 
-- Curse and Identify on items chosen from the inventory; traps for Identify to find; Darkness on spots.
+- Curse on items chosen from the inventory; Darkness on spots. (Identify on items is built: FAB menu on items PR 2, Identify ▸ on an item, `SpellbookAsk::CastAtItem`; traps for Identify to find: traps plan PR 10.)
 - Calm and Fear on players; Light and Darkness kept on levels for later comers.
 - Parties, hirelings and pets as friends.
 - Mobs designing spells. Mobs casting is built (mob combat abilities plan PRs 3 to 5: they cast the grimoire's spells, `docs/context/shared/grimoire.md`, choosing when by a style of their own, `docs/context/mob-behaviour.md`), at a quarter of the harm, by hand-written scores (the casters' brain was trained but not switched on); Escape spells are never chosen yet (`todo-mob-combat-leftovers`).

@@ -83,6 +83,19 @@ pub(super) fn ask_cast(
     to_server.write(ToServer(ClientMessage::Spellbook(ask)));
 }
 
+/// Asks the server to cast a spell in the book at an item (Identify ▸).
+pub(super) fn ask_cast_at_item(
+    key: SpellKey,
+    item: Id,
+    now: f64,
+    own: &mut OwnAbility,
+    to_server: &mut MessageWriter<ToServer>,
+) {
+    let ask = SpellbookAsk::CastAtItem { spell: key, item };
+    own.asked_until = now + ASK_WAIT;
+    to_server.write(ToServer(ClientMessage::Spellbook(ask)));
+}
+
 /// Asks the server to cast a design not in the book, as it is (the spell
 /// design panel's Cast).
 pub(super) fn ask_cast_design(

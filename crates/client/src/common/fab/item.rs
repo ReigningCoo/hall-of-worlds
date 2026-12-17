@@ -135,6 +135,8 @@ pub mod fab_slot {
     /// Items (FAB menu on items): moving, then mending.
     pub const QUICK_MOVE: u16 = 100;
     pub const REPAIR: u16 = 310;
+    /// Identify ▸ (FAB menu on items PR 2).
+    pub const IDENTIFY: u16 = 320;
     pub const EXAMINE: u16 = 900;
     /// The other things at the point.
     pub const ALSO_HERE: u16 = 1000;

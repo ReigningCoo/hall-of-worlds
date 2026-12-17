@@ -8,7 +8,8 @@
 //! Search, Fell Tree, Collect Water, Feed and Make Campfire (`level.rs`),
 //! Shoot here and Cast ▸ with Point spells on the ground (`here.rs`), and
 //! Extinguish on a fire (PR 4, `extinguish.rs`), each done beside its cell
-//! facing it (`at_cell.rs`).
+//! facing it (`at_cell.rs`). On an item: Identify ▸ with the spellbook's
+//! Identify spells, cast at it (FAB menu on items PR 2, `item.rs`).
 
 mod at_cell;
 mod cast;
@@ -16,6 +17,7 @@ mod chosen;
 mod extinguish;
 mod fight;
 mod here;
+mod item;
 mod level;
 mod tame;
 
@@ -25,6 +27,7 @@ pub(super) use chosen::take_chosen;
 pub(super) use extinguish::{extinguish_chosen, offer_extinguish};
 pub(super) use fight::offer_fighting;
 pub(super) use here::{here_chosen, offer_here};
+pub(super) use item::{identify_chosen, offer_identify};
 pub(super) use level::{level_chosen, offer_level};
 pub(super) use tame::offer_tame;
 

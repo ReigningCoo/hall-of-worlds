@@ -41,4 +41,12 @@ pub enum SpellbookAsk {
         spell: Spell,
         target: Option<crate::id::Id>,
     },
+    /// Cast a spell in the book that has an Identify step (`spell::has_identify`)
+    /// at an item carried, worn or lying in reach (FAB menu on items PR 2):
+    /// checked and queued as `Cast` is; its Identify (or Conceal) lands on
+    /// that item alone, the rest of the spell on the caster.
+    CastAtItem {
+        spell: crate::spell::SpellKey,
+        item: crate::id::Id,
+    },
 }

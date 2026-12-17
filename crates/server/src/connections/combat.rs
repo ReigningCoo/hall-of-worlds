@@ -313,6 +313,8 @@ mod bleed_tests;
 #[cfg(test)]
 mod campfire_tests;
 #[cfg(test)]
+mod cast_at_item_tests;
+#[cfg(test)]
 mod cast_design_tests;
 #[cfg(test)]
 mod cast_timing_tests;

@@ -60,7 +60,9 @@ fn casting(asked: &Asked, sheet: &CharacterSheet, wording: &Wording) -> Option<(
 pub(super) fn note_cast_asked(mut to_server: MessageReader<ToServer>, mut bar: ResMut<CastBar>) {
     for ToServer(message) in to_server.read() {
         bar.asked = match message {
-            ClientMessage::Spellbook(SpellbookAsk::Cast { spell, .. }) => Some(Asked::Book(*spell)),
+            ClientMessage::Spellbook(
+                SpellbookAsk::Cast { spell, .. } | SpellbookAsk::CastAtItem { spell, .. },
+            ) => Some(Asked::Book(*spell)),
             ClientMessage::Spellbook(SpellbookAsk::CastDesign { spell, .. }) => {
                 Some(Asked::Design(spell.clone()))
             }

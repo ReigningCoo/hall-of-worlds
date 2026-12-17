@@ -27,6 +27,7 @@ mod gesture;
 mod harm;
 mod hit;
 mod hits;
+mod identify;
 mod key;
 mod knock;
 mod lasting;
@@ -89,6 +90,7 @@ pub use harm::{
 };
 pub use hit::{Creature, Hit, Origin, Side, hit_anyone};
 pub use hits::{part_hits, step_hits, where_hits};
+pub use identify::has_identify;
 pub use key::SpellKey;
 pub use knock::{KNOCK_UNITS, MOST_KNOCK, knock_units, knocked_to, knocked_to_by};
 pub use lasting::{
