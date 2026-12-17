@@ -141,10 +141,9 @@ impl ServerWorld {
                 if save.seed != seed {
                     return Err("its saved seed isn't the one asked for".into());
                 }
-                // Every world made before the generators were rolled per world
-                // (version 5) was wiped with the saves (`OLDEST_SAVE_FORMAT`).
-                // Version 6 only added oases: a world from 5 carries on, with
-                // some of its desert pois turned into them.
+                // Worlds before 5 (generators rolled per world) were wiped with
+                // the saves (`OLDEST_SAVE_FORMAT`). 6 only added oases, 7 only
+                // moved the World Gates (8): older worlds carry on.
                 if !(5..=WORLD_MAP_VERSION).contains(&save.world_map_version) {
                     return Err(format!(
                         "it was made with world map version {}; this server has {WORLD_MAP_VERSION}",

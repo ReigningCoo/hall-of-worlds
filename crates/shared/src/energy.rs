@@ -18,7 +18,7 @@ use crate::movement::step_cost;
 pub const ACTION_TICKS_PER_SECOND: f64 = 20.0;
 
 /// What an ordinary creature gains per tick. With these costs, it walks 4 cells a
-/// second in a site and 60 points a second on the world map.
+/// second in a site and 15 points a second on the world map.
 pub const NORMAL_SPEED: u32 = 210;
 
 /// Other actions in a site (stairs, dressing, moving things between containers) cost
@@ -29,6 +29,17 @@ pub const SITE_SCALE: u32 = 5;
 /// `NORMAL_SPEED`, slow enough that something coming round a corner can be seen
 /// before it is beside you. Tweak to change the pace inside sites.
 pub const SITE_STEP_SCALE: u32 = 15;
+
+/// A step on the world map takes this many times its cost
+/// (`movement::world_step_time`): 15 points a second at `NORMAL_SPEED`, so
+/// spread World Gates are minutes apart (owner, 2026-12-17). Routes go by the
+/// cost alone. Tweak to change the pace on the world map.
+pub const WORLD_STEP_SCALE: u32 = 4;
+
+/// World map points a second walked on flat ground at `NORMAL_SPEED` (what the
+/// client paces click travel by).
+pub const WORLD_POINTS_PER_SECOND: f64 = NORMAL_SPEED as f64 * ACTION_TICKS_PER_SECOND
+    / (crate::movement::STRAIGHT_COST * WORLD_STEP_SCALE) as f64;
 
 /// Cells a second walked in a site at `NORMAL_SPEED` (what the client paces click
 /// travel by).

@@ -36,7 +36,7 @@ Our own lore throughout: nothing taken from other people's books, films or games
     - smeared and distorted as the planet turns when the chosen gate is broken. Seeing this adds the same "ask Garrick about the broken gates" quest as seeing a dark gate in the Hall.
 16. **Its panel** (a click or tap) has the same look:
     - the window: a click or tap changes to another planet you know;
-    - the left and right hands: cycle through that planet's 16 gates, including ones never visited;
+    - the left and right hands: cycle through that planet's 8 gates, including ones never visited;
     - each known rune glows and can be clicked or tapped to change it, which shows the other known runes underneath and turns the address rune's glow red. Changing a rune needs both the old rune and the new one known, so any change takes two runes.
 17. **It sets where you step out of the inn:** onto the Hall, directly opposite the chosen gate.
 18. An address that isn't a real gate means you can't leave the inn. Leaving the Astrolabe with an invalid address resets it to the most recent valid one.

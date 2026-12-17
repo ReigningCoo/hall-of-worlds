@@ -106,7 +106,7 @@ fn world_map_rivers_are_waded() {
     assert!(stayed);
     if test.world.road_steps.kind_of(from, to).is_none() {
         // Waded, and not run.
-        assert_eq!(cost, gait.swim(70));
+        assert_eq!(cost, gait.swim(70 * shared::energy::WORLD_STEP_SCALE));
         assert!(test.client.sheet.skills.practice(swimming) > before);
     }
 }
@@ -130,7 +130,11 @@ fn the_sea_is_swum() {
     let ends = (ground.elevation(from.0, from.1, conditions), None);
     let (stayed, cost) = test.client.world_step(&mut test.world, (from, to), ends);
     assert!(stayed);
-    assert_eq!(cost, gait.swim(70), "swum, and not run");
+    assert_eq!(
+        cost,
+        gait.swim(70 * shared::energy::WORLD_STEP_SCALE),
+        "swum, and not run"
+    );
 }
 
 /// A row of four `cell`s.

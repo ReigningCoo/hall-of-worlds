@@ -6,7 +6,7 @@ use crate::world::WorldSeed;
 use crate::world_gate::WORLD_GATES;
 
 /// A gate's address: the planet's seed (below `PLANETS`) and its entrance,
-/// one of the planet's `WORLD_GATES`. As bits, `entrance << 28 | seed`.
+/// one of the planet's `WORLD_GATES`. As bits, `entrance << 29 | seed`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct GateAddress {
     seed: u32,
@@ -14,7 +14,7 @@ pub struct GateAddress {
 }
 
 impl GateAddress {
-    /// `None` unless the seed is a Hall planet's and the entrance one of 16.
+    /// `None` unless the seed is a Hall planet's and the entrance one of 8.
     pub fn new(seed: u32, entrance: u8) -> Option<Self> {
         (seed < PLANETS && usize::from(entrance) < WORLD_GATES).then_some(Self { seed, entrance })
     }

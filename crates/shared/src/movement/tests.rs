@@ -296,9 +296,10 @@ fn rivers_are_waded_off_roads_and_never_run() {
         },
         runner,
     );
-    // Running is 4.1 times as quick; wading an untrained 1.7 times as slow.
-    assert_eq!(dry, 17);
-    assert_eq!(wet, 119);
+    // Running is 4.1 times as quick; wading an untrained 1.7 times as slow;
+    // both times `WORLD_STEP_SCALE`.
+    assert_eq!(dry, 68);
+    assert_eq!(wet, 476);
     // A road crosses a river by a bridge: no wading.
     let road = Some(crate::road::RoadKind::Path);
     assert_eq!(

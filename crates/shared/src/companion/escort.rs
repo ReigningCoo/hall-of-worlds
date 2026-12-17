@@ -18,7 +18,7 @@ pub const LEAVING_THE_SITE: u64 = 5 * 60;
 
 /// World map points walked a second at an ordinary pace
 /// (`energy::NORMAL_SPEED`).
-const POINTS_A_SECOND: u64 = 60;
+const POINTS_A_SECOND: u64 = crate::energy::WORLD_POINTS_PER_SECOND as u64;
 
 /// Seconds of play between each fall in an escortee's morale once its
 /// patience is past (Claude's guess: 3 minutes).

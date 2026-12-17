@@ -76,20 +76,69 @@ fn exploring_starts_where_the_player_stands_and_remembers_what_is_seen() {
     assert!(!memory.is_empty());
 }
 
+/// A world map point near the start with dry land well to the east, no
+/// river and no poi near, so walking east from it is never blocked for long.
+fn inland(test: &mut TestClient) -> (i64, i64) {
+    let (x, y) = test.client.world_position();
+    let world = &mut test.world;
+    let conditions = world.conditions();
+    let area = |(px, py): (i64, i64)| {
+        (-2..=12).flat_map(move |dx| (-3..=3).map(move |dy| (px + dx, py + dy)))
+    };
+    let mut near: Vec<(i64, i64)> = (-30..=30)
+        .flat_map(|dy| (-30..=30).map(move |dx| (dx, dy)))
+        .collect();
+    near.sort_by_key(|&(dx, dy)| dx * dx + dy * dy);
+    for (dx, dy) in near {
+        let at = (x + dx * 16, y + dy * 16);
+        let no_poi = (world.pois)
+            .in_area((at.0 - 8, at.1 - 8), (at.0 + 20, at.1 + 8))
+            .is_empty();
+        if !no_poi || !area(at).all(|p| world.ground.elevation(p.0, p.1, conditions).is_some()) {
+            continue;
+        }
+        world.river_points.cover(&world.rivers, at);
+        if area(at).all(|p| !world.river_points.contains(p)) {
+            return at;
+        }
+    }
+    panic!("no dry land near the start")
+}
+
 #[test]
 fn walking_moves_the_window_and_leaving_comes_out_where_the_player_is() {
-    let (mut test, _) = explored();
+    let mut test = TestClient::new();
+    test.client.character.world_position = inland(&mut test);
+    test.send(&[ClientMessage::Down]);
     let start = position(&test);
     let mut windows = 0;
-    // East, or the way round anything in the way.
-    for _ in 0..150 {
+    let mut been = std::collections::BTreeSet::from([start]);
+    // East, or the way round anything in the way (through the trees), not
+    // back where it has been unless there is no other way.
+    for _ in 0..200 {
         let visit = test.client.visit.as_ref().unwrap();
         let level = &visit.level.level;
-        let step = [(1, 0), (1, -1), (1, 1), (0, -1), (0, 1)]
-            .into_iter()
-            .map(|(dx, dy)| Step::new(dx, dy).unwrap())
-            .find(|&step| step_on_level(level, visit.position(), step).is_some())
+        let at = visit.position();
+        let legal: Vec<Step> = [
+            (1, 0),
+            (1, -1),
+            (1, 1),
+            (0, -1),
+            (0, 1),
+            (-1, -1),
+            (-1, 1),
+            (-1, 0),
+        ]
+        .into_iter()
+        .map(|(dx, dy)| Step::new(dx, dy).unwrap())
+        .filter(|&step| step_on_level(level, at, step).is_some())
+        .collect();
+        let new = |step: &Step| !been.contains(&(at.0 + step.dx(), at.1 + step.dy()));
+        let step = (legal.iter().find(|step| new(step)))
+            .or(legal.first())
+            .copied()
             .expect("somewhere to go");
+        been.insert((at.0 + step.dx(), at.1 + step.dy()));
         let answers = test.steps(&[(step.dx(), step.dy())]);
         windows += answers
             .iter()
@@ -199,15 +248,15 @@ fn exploring_from_water_or_a_site_is_refused() {
     assert!(!test.client.visit.as_ref().unwrap().is_wilderness());
     let mut test = TestClient::new();
     let (x, y) = test.client.world_position();
-    let water = (0..2000)
-        .map(|d| (x + d, y))
+    let water = (0..4000)
+        .flat_map(|d| [(x + d, y), (x - d, y), (x, y + d), (x, y - d)])
         .find(|&(wx, wy)| {
             test.world
                 .ground
                 .elevation(wx, wy, test.world.conditions())
                 .is_none()
         })
-        .expect("sea somewhere east");
+        .expect("sea somewhere near");
     test.client.character.world_position = water;
     test.send(&[ClientMessage::Down]);
     assert!(test.client.visit.is_none());

@@ -30,8 +30,8 @@ pub fn world_step_cost(
     }
 }
 
-/// How long a step on the world map takes: `world_step_cost`, quicker with
-/// `gait`'s Running unless wading. Running is left out of routes, as it speeds
+/// How long a step on the world map takes: `world_step_cost` times
+/// `energy::WORLD_STEP_SCALE`, quicker with `gait`'s Running unless wading. Running is left out of routes, as it speeds
 /// every step alike and would make the search's estimate too high.
 pub fn world_step_time(
     from: (i64, i64),
@@ -40,7 +40,8 @@ pub fn world_step_time(
     footing: Footing,
     gait: Gait,
 ) -> u32 {
-    let cost = world_step_cost(from, to, elevations, footing, gait);
+    let cost =
+        world_step_cost(from, to, elevations, footing, gait) * crate::energy::WORLD_STEP_SCALE;
     if footing.wades() {
         cost
     } else {

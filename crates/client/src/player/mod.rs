@@ -61,7 +61,7 @@ const LIGHT_RADIUS: u32 = shared::dungeon::CARRIED_LIGHT;
 /// Travel speed at `NORMAL_SPEED`, in grid units per second: world map points
 /// (towards a clicked point), or cells on levels (walking or travelling).
 /// What `shared::energy`'s costs come to, so the server has time for every step.
-const TRAVEL_SPEED: f64 = 60.0;
+const TRAVEL_SPEED: f64 = shared::energy::WORLD_POINTS_PER_SECOND;
 const DUNGEON_TRAVEL_SPEED: f64 = shared::energy::SITE_CELLS_PER_SECOND;
 
 /// How many asked-for steps can wait for energy here.
