@@ -9,7 +9,8 @@
 //! for staff with debug tools. It stays while
 //! the pointer is on the item or on it, and goes when the pointer leaves both;
 //! its padlock keeps it open. Whoever draws items says which one the pointer
-//! is on through `widgets::PointedItem`.
+//! is on through `widgets::PointedItem`. Examine in the menu of choices opens
+//! one at once, locked (`common::ExamineItem`).
 
 mod about;
 mod armour;
@@ -17,6 +18,7 @@ mod cask;
 mod coating;
 mod condition;
 mod copy;
+mod examine;
 mod food;
 mod fungus;
 mod herb;
@@ -45,12 +47,23 @@ pub struct ItemPopupPlugin;
 impl Plugin for ItemPopupPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<open::ItemPopups>()
-            .add_systems(Update, (place::keep_on_screen, copy::copy_pressed))
+            .add_systems(
+                Update,
+                (
+                    place::keep_on_screen,
+                    copy::copy_pressed,
+                    examine::lock_examined,
+                ),
+            )
             // Once everything has said what the pointer is on, in time for a
             // new popup to be built this frame.
             .add_systems(
                 PostUpdate,
-                (open::forget_closed, open::follow_pointed)
+                (
+                    open::forget_closed,
+                    examine::examine_items,
+                    open::follow_pointed,
+                )
                     .chain()
                     .after(ItemsPointed)
                     .before(BuildDocuments),

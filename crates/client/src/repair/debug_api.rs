@@ -30,7 +30,7 @@ fn repair(
 ) -> BrpResult {
     let asked: RepairParams = params(request)?;
     if asked.open && panel.document.is_none() {
-        open.write(OpenRepair);
+        open.write(OpenRepair::default());
     }
     let rows: Vec<Value> = (panel.rows.iter())
         .map(|row| {

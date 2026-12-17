@@ -36,6 +36,9 @@ pub(super) const FORM: &str = "item_popup";
 pub(super) struct ItemPopups {
     pub(super) open: Vec<OpenPopup>,
     resting: Option<(Id, f32)>,
+    /// Items examined from the menu of choices: their popups open without
+    /// waiting and are locked once built (`examine.rs`).
+    pub(super) examined: Vec<Id>,
 }
 
 pub(super) struct OpenPopup {
@@ -114,7 +117,7 @@ pub(super) fn follow_pointed(
             now
         }
     };
-    if now - since < REST {
+    if now - since < REST && !popups.examined.contains(&of) {
         return;
     }
     popups.resting = None;

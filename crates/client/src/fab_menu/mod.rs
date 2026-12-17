@@ -10,6 +10,7 @@ mod close;
 mod draw;
 mod examine;
 mod geometry;
+mod item;
 mod layout;
 mod open;
 mod pick;

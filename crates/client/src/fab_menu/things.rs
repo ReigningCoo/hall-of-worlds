@@ -74,14 +74,22 @@ pub fn things_here(at: Vec2, under: &Under) -> Vec<FabTarget> {
     things
 }
 
-/// Things nothing was found for go, once the finders have had their frame;
-/// with nothing left, the menu closes.
-pub fn settle(mut menu: ResMut<crate::common::FabMenu>) {
-    let Some(open) = menu.fresh_mut() else {
+/// Things nothing was found for go, once the finders have had their frame,
+/// and an item is named by its copy (gone with none); with nothing left, the
+/// menu closes.
+pub fn settle(
+    mut menu: ResMut<crate::common::FabMenu>,
+    sheet: Res<crate::character::CharacterSheet>,
+    wording: Res<crate::common::Wording>,
+) {
+    let Some(open) = menu.open.as_mut().filter(|open| open.fresh) else {
         return;
     };
     open.fresh = false;
-    open.things.retain(|thing| !thing.categories.is_empty());
+    open.things.retain_mut(|thing| match thing.item.is_some() {
+        true => super::item::name_item(thing, &sheet, &wording),
+        false => !thing.categories.is_empty(),
+    });
     if open.things.is_empty() {
         menu.open = None;
     }

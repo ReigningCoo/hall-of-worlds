@@ -136,7 +136,7 @@ pub(super) fn use_slots(
             pottery.write(OpenPottery);
         } else if ability == Ability::Repair {
             // And Repair by the Repair panel (`repair`).
-            repair.write(OpenRepair);
+            repair.write(OpenRepair::default());
         } else if ability == Ability::Place {
             // And Place turns placing on or off (`place_furniture`).
             place.write(TogglePlacing);

@@ -24,6 +24,7 @@ use crate::dom::DomInput;
 mod debug;
 mod dressing_bar;
 mod early_pictures;
+mod fab;
 mod filter;
 mod finger;
 mod hold_items;
@@ -151,6 +152,15 @@ impl Plugin for InventoryPlugin {
             panels::mark_grids.after(crate::dom::DrawObjects),
         );
         app.add_systems(Update, early_pictures::ask_early);
+        // Items in the menu of choices.
+        app.add_systems(
+            Update,
+            (
+                fab::find_item.in_set(crate::common::FabSystems::Find),
+                fab::offer_quick.in_set(crate::common::FabSystems::Answer),
+                fab::quick_chosen,
+            ),
+        );
         app.add_systems(PostUpdate, dressing_bar::take_dressing);
         app.add_systems(PostUpdate, rummage_bar::take_rummaging);
         app.add_systems(Update, (eat_kind, drink_potion).before(panels::show_grids));

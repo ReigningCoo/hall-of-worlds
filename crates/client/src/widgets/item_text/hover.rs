@@ -6,7 +6,7 @@ use bevy::text::TextLayoutInfo;
 use bevy::ui::UiGlobalTransform;
 
 use super::inline::{Inline, InlineItem};
-use crate::common::{KnownItem, KnownItems};
+use crate::common::{KnownItem, KnownItems, WritingItemPointed};
 use crate::dom::Hit;
 use crate::widgets::item::TOOLTIP_OFFSET;
 use crate::widgets::{ItemTip, ItemTooltip, Pointed, PointedItem};
@@ -31,8 +31,9 @@ fn named(words: String, at: Vec2) -> ItemTip {
 }
 
 /// Points at the item under the pointer in the writing in front there
-/// (`dom::Hit`'s target), if any, for its popup; one not known yet is named
-/// by a tooltip saying so.
+/// (`dom::Hit`'s target), if any, for its popup and the menu of choices
+/// (`common::WritingItemPointed`); one not known yet is named by a tooltip
+/// saying so.
 pub(in crate::widgets) fn name_inline_items(
     hit: Res<Hit>,
     layouts: Query<(&TextLayoutInfo, &ComputedNode, &UiGlobalTransform)>,
@@ -40,7 +41,11 @@ pub(in crate::widgets) fn name_inline_items(
     known: Res<KnownItems>,
     mut tooltip: ResMut<ItemTooltip>,
     mut pointed: ResMut<PointedItem>,
+    mut for_menu: ResMut<WritingItemPointed>,
 ) {
+    if for_menu.0.is_some() {
+        for_menu.0 = None;
+    }
     let free = tooltip.0.is_none() && pointed.0.is_none();
     let Some(at) = hit.at.filter(|_| free) else {
         return;
@@ -69,6 +74,7 @@ pub(in crate::widgets) fn name_inline_items(
     };
     match known.get(id) {
         Some(KnownItem::Found(item, _)) => {
+            for_menu.0 = Some((**item).clone());
             let (item, notes) = ((**item).clone(), String::new());
             pointed.0 = Some(Pointed { item, notes, at });
         }

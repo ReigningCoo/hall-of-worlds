@@ -5,6 +5,7 @@
 //! its usual path. See `docs/context/client/fab_menu.md`.
 
 mod item;
+mod item_spot;
 mod menu;
 mod part;
 
@@ -15,6 +16,7 @@ use shared::id::Id;
 use shared::spot::Spot;
 
 pub use item::{FabIcon, FabItem, FabState, fab_slot};
+pub use item_spot::{ExamineItem, FabItemPlace, FabItemSpot, WritingItemPointed};
 pub use menu::{FabChosen, FabMenu, FabOpen, FabOpened, FabSystems};
 
 /// What a target is, by what it offers. A target has a set of them, and its
@@ -81,10 +83,17 @@ pub enum FabCategory {
     /// Companions (`companions`). Set by `entities`, which leaves it and any
     /// group mate's companion out of `Hostile`.
     OwnCompanion,
+    /// An item wherever it is drawn (FAB menu on items PR 1): Examine
+    /// (`fab_menu`). Set by `fab_menu`, with nothing else at the point.
+    Item,
+    /// An item carried or worn: Quick move (`inventory`), Repair (`repair`).
+    OwnItem,
+    /// An item lying in reach (the ground section): Quick move, Repair.
+    GroundItem,
 }
 
 /// Every category, in order.
-const ALL: [FabCategory; 22] = [
+const ALL: [FabCategory; 25] = [
     FabCategory::Named,
     FabCategory::Walkable,
     FabCategory::Creature,
@@ -107,6 +116,9 @@ const ALL: [FabCategory; 22] = [
     FabCategory::Portal,
     FabCategory::OwnMark,
     FabCategory::OwnCompanion,
+    FabCategory::Item,
+    FabCategory::OwnItem,
+    FabCategory::GroundItem,
 ];
 
 impl FabCategory {
@@ -153,6 +165,8 @@ pub enum FabThing {
     Place,
     /// A sun or moon by the minimap.
     Sky,
+    /// An item drawn in the interface, by its id (`FabTarget::item`).
+    Item(Id),
 }
 
 /// One thing at the point the menu opened at.
@@ -171,6 +185,9 @@ pub struct FabTarget {
     pub cell: Option<(i64, i64)>,
     /// What a place on the level is, for its owners (`dungeon_map` finds it).
     pub part: FabPart,
+    /// An item's place and the client's copy of it (`FabThing::Item`): the
+    /// copy is `inventory`'s to fill in for what is carried (`FabSystems::Find`).
+    pub item: Option<(FabItemPlace, Option<Box<shared::item::Item>>)>,
 }
 
 impl FabTarget {
@@ -182,7 +199,18 @@ impl FabTarget {
             at,
             cell: None,
             part: FabPart::None,
+            item: None,
         }
+    }
+
+    /// The item it is about, if it is one and its copy is known.
+    pub fn item(&self) -> Option<&shared::item::Item> {
+        self.item.as_ref()?.1.as_deref()
+    }
+
+    /// Where the item it is about is drawn, if it is one.
+    pub fn item_place(&self) -> Option<FabItemPlace> {
+        self.item.as_ref().map(|(place, _)| *place)
     }
 
     pub fn has(&self, category: FabCategory) -> bool {
@@ -194,7 +222,9 @@ impl FabTarget {
 pub(super) fn register(app: &mut App) {
     app.init_resource::<FabMenu>()
         .add_message::<FabChosen>()
-        .add_message::<FabOpened>();
+        .add_message::<FabOpened>()
+        .add_message::<ExamineItem>()
+        .init_resource::<WritingItemPointed>();
 }
 
 #[cfg(test)]

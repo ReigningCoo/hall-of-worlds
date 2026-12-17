@@ -14,7 +14,7 @@ fn icon(thing: FabThing) -> &'static str {
     match thing {
         FabThing::Ground => "skoll/footsteps",
         FabThing::Creature(_) | FabThing::Token(_) => "delapouite/eye-target",
-        FabThing::Bag(_) => "delapouite/basket",
+        FabThing::Bag(_) | FabThing::Item(_) => "delapouite/basket",
         FabThing::Place => "delapouite/flag-objective",
         FabThing::Sky => "lorc/third-eye",
     }
