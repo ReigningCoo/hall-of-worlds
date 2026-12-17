@@ -10,7 +10,7 @@ use crate::ids::new_id;
 
 /// A village, a shop in it with the cell before its door, and a player
 /// standing there with 100 gold and room.
-fn at_a_shop() -> (TestClient, Id, (i64, i64)) {
+pub(super) fn at_a_shop() -> (TestClient, Id, (i64, i64)) {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevEnterSite {
         kind: PoiKind::Village,
@@ -29,7 +29,7 @@ fn at_a_shop() -> (TestClient, Id, (i64, i64)) {
     (test, keeper, front)
 }
 
-fn stock_in(answers: &[ServerMessage]) -> Option<Vec<Item>> {
+pub(super) fn stock_in(answers: &[ServerMessage]) -> Option<Vec<Item>> {
     answers.iter().find_map(|answer| match answer {
         ServerMessage::TradeStock { items, .. } => Some(items.clone()),
         _ => None,
@@ -128,7 +128,10 @@ fn what_is_sold_stays_carried_until_completed_then_joins_the_stock_for_a_while()
     }]);
     assert!(test.client.inventory.find(stone.id).is_some());
     test.send(&[ClientMessage::OpenTrade { with }]);
-    test.send(&[trade(TradeAsk::Sell { item: stone.id })]);
+    test.send(&[trade(TradeAsk::Sell {
+        item: stone.id,
+        count: 1,
+    })]);
     assert!(
         test.client.inventory.find(stone.id).is_some(),
         "still theirs"
@@ -154,7 +157,10 @@ fn coins_and_haggles_past_the_skill_are_refused() {
     let (mut test, with, _) = at_a_shop();
     let stock = stock_in(&test.send(&[ClientMessage::OpenTrade { with }])).unwrap();
     let coin = test.client.inventory.items[0].item.id;
-    let answers = test.send(&[trade(TradeAsk::Sell { item: coin })]);
+    let answers = test.send(&[trade(TradeAsk::Sell {
+        item: coin,
+        count: 1,
+    })]);
     assert_eq!(refused(&answers), Some(Refusal::NotForSale));
     test.send(&[buy(stock[0].id), trade(TradeAsk::Pay(Some(0)))]);
     let answers = test.send(&[trade(TradeAsk::Complete)]);

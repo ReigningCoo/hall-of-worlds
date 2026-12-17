@@ -33,6 +33,7 @@ fn seen(n: u128, kind: CreatureKind, cells: i64, player: bool) -> Seen {
 fn offer(item: &Item, x: u8) -> Offer {
     Offer {
         item: item.id,
+        count: 1,
         x,
         y: 0,
         rotation: Rotation::None,
@@ -126,7 +127,7 @@ fn asking_then_opening_and_the_box_and_setting_are_heard() {
     assert_eq!(trading.with, Some(with));
     assert_eq!(
         trading.selling,
-        [sword.id],
+        [shared::trade::Share::one(sword.id)],
         "marked with a bag in the inventory"
     );
     assert!(trading.is_busy());

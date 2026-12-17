@@ -6,7 +6,7 @@
 
 use shared::item::Placed;
 use shared::protocol::TradeNews;
-use shared::trade::{Between, Side};
+use shared::trade::{Between, Offer, Side};
 
 use super::state::TradeWindow;
 use crate::common::{TradeSetting, Trading};
@@ -35,7 +35,7 @@ pub(super) fn hear_between(
                 window.said = None;
             }
             trading.asking = false;
-            trading.selling = between.mine.offers.iter().map(|offer| offer.item).collect();
+            trading.selling = between.mine.offers.iter().map(Offer::share).collect();
             trading.between = Some(between.clone());
         }
         TradeNews::Asking { with } => {
@@ -80,7 +80,7 @@ pub(super) fn placed(side: &Side, items: &[shared::item::Item]) -> Vec<Placed> {
 pub(super) fn follow_between(window: &mut TradeWindow, between: &Between, carried: &Carried) {
     window.theirs = None;
     let carried: Vec<_> = (between.mine.offers.iter())
-        .filter_map(|offer| carried.0.find(offer.item).cloned())
+        .filter_map(|offer| carried.0.share_of(offer.share()))
         .collect();
     window.own.placed(placed(&between.mine, &carried));
     if window.own.locked != between.mine.locked {

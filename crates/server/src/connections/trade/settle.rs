@@ -60,7 +60,7 @@ pub(super) fn complete(
     if let Some(town) = terms.town {
         crate::quests::traded_in(client, town, things);
     }
-    let sold = (trade.selling.as_slice(), made.minute);
+    let sold = (done.sold.as_slice(), made.minute);
     traded_with(world, terms, trade.with, done.stock.clone(), sold);
     let tick = world.action_clock.ticks();
     practise(client, done.payment, tick);

@@ -42,9 +42,10 @@ pub(in crate::inventory) fn show_grids(
             .grid(holder)
             .into_iter()
             .flat_map(|grid| grid.iter());
-        let mark = |placed: &Placed| match trading.is_selling(placed.item.id) {
-            true => ItemMark::Selling,
-            false => ItemMark::None,
+        // Anything of a stack in the trade marks it.
+        let mark = |placed: &Placed| match trading.sold_of(&placed.item).is_empty() {
+            false => ItemMark::Selling,
+            true => ItemMark::None,
         };
         let things = placed
             .filter(|placed| Some(placed.item.id) != held)

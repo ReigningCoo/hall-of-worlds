@@ -50,6 +50,12 @@ pub(super) fn change_deal(
                 Err(Refusal::NotForSale)
             }
         }
+        // Cancel: one's own side emptied and unlocked, never refused.
+        TradeAsk::Clear => {
+            let dealing = clients[i].trade.dealing.as_mut().expect("checked above");
+            dealing.side = shared::trade::Side::default();
+            Ok(())
+        }
         TradeAsk::Unsell { item } if open => {
             let dealing = clients[i].trade.dealing.as_mut().expect("checked above");
             dealing.side.take_back(item);

@@ -128,7 +128,7 @@ fn a_trade_is_all_at_once() {
     let carried = carrying(vec![coins(ItemKind::GoldCoin, 1, 1), stone.clone()]);
     let stock = vec![sword.clone()];
     let mut trade = ShopTrade::new(Id::for_test(99));
-    trade.selling.push(stone.id);
+    trade.selling.push(Share::one(stone.id));
     trade.buy(sword.id, None, &stock).unwrap();
     let terms = (Rates::default(), BuildingKind::Blacksmith);
     let totals = trade.totals(&stock, &carried, terms.0, terms.1).unwrap();
@@ -204,7 +204,7 @@ fn an_empty_trade_is_nothing_but_a_gift_is_a_tip() {
 fn coins_and_quest_items_are_not_for_sale() {
     let carried = carrying(vec![coins(ItemKind::CopperCoin, 5, 1)]);
     let mut trade = ShopTrade::new(Id::for_test(99));
-    trade.selling.push(Id::for_test(1));
+    trade.selling.push(Share::one(Id::for_test(1)));
     let refused = trade.totals(&[], &carried, Rates::default(), BuildingKind::Blacksmith);
     assert_eq!(refused, Err(Refusal::NotForSale));
 }

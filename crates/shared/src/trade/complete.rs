@@ -16,6 +16,9 @@ pub struct Completed {
     pub received: Vec<Item>,
     pub pets: Vec<Item>,
     pub stock: Vec<Item>,
+    /// The ids in `stock` of what was sold (a part of a stack sold has a new
+    /// one).
+    pub sold: Vec<Id>,
     pub totals: Totals,
     pub paid: i64,
     pub payment: Payment,
@@ -45,8 +48,13 @@ pub fn complete(
     }
     let mut inventory = carried.clone();
     let mut stock = stock.to_vec();
-    for &id in &trade.selling {
-        stock.push(inventory.hand_over(id).ok_or(Refusal::NotCarried)?);
+    let mut sold = Vec::new();
+    for &share in &trade.selling {
+        let item = inventory
+            .take_share(share, new_id)
+            .ok_or(Refusal::NotCarried)?;
+        sold.push(item.id);
+        stock.push(item);
     }
     if paid > 0 {
         let paying = inventory.pay_coins(paid.unsigned_abs(), limits, made_at, new_id);
@@ -74,6 +82,7 @@ pub fn complete(
         received,
         pets,
         stock,
+        sold,
         totals,
         paid,
         payment,

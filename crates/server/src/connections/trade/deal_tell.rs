@@ -47,11 +47,9 @@ pub(super) fn npc_side() -> Side {
     }
 }
 
-/// The things offered on a side, as carried (with all in them).
+/// The things offered on a side, as they would be handed over (with all in
+/// them; one of a stack alone, part of a counted one by its count).
 fn offered(client: &Client, side: &Side) -> Vec<Item> {
-    let found = side
-        .offers
-        .iter()
-        .map(|offer| client.inventory.find(offer.item));
-    found.flatten().cloned().collect()
+    let found = (side.offers.iter()).map(|offer| client.inventory.share_of(offer.share()));
+    found.flatten().collect()
 }

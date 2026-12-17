@@ -56,6 +56,8 @@ pub(super) enum DealAsk {
     Open(Id),
     /// A change to it, answering it, locking in or closing it.
     Change(TradeAsk),
+    /// Its side followed what is carried (`follow.rs`): both sides told.
+    Followed,
 }
 
 impl Trading {

@@ -72,7 +72,9 @@ fn trade(
             .collect::<Vec<_>>(),
         "setting": format!("{:?}", setting.0),
         "with": trading.with.map(|id| id.to_string()),
-        "selling": trading.selling.iter().map(|id| id.to_string()).collect::<Vec<_>>(),
+        "selling": (trading.selling.iter())
+            .map(|share| json!({"item": share.item.to_string(), "count": share.count}))
+            .collect::<Vec<_>>(),
         "buying": buying,
         "stock": window.stock.len(),
         "shown_stock": window.theirs.as_ref().map(|grid| grid.items().count()),

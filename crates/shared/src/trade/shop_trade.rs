@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Offer, Rates, due, normally_sold, shop_asks, shop_pays};
+use super::{Offer, Rates, Share, due, normally_sold, shop_asks, shop_pays};
 use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::site::BuildingKind;
@@ -18,8 +18,10 @@ pub struct ShopTrade {
     /// What is being bought from its stock, in the order asked, and where it
     /// lies in the Buying box.
     pub buying: Vec<Offer>,
-    /// What is being sold, still carried, in the order asked.
-    pub selling: Vec<Id>,
+    /// What is being sold, still carried, in the order asked: shares of
+    /// what is carried (an item even from inside a stack, or part of a
+    /// counted one).
+    pub selling: Vec<Share>,
     /// What the player offers to pay in copper (negative: to be paid), if
     /// not what is due: a tip or a haggle.
     pub paying: Option<i64>,
@@ -96,7 +98,8 @@ impl ShopTrade {
 
     /// Whether `item` is in it, either side.
     pub fn has(&self, item: Id) -> bool {
-        self.selling.contains(&item) || self.buying.iter().any(|buy| buy.item == item)
+        self.selling.iter().any(|share| share.item == item)
+            || self.buying.iter().any(|buy| buy.item == item)
     }
 
     /// Its sums, with the shop's `stock` and what the player carries: refused
@@ -116,14 +119,15 @@ impl ShopTrade {
         }
         let mut trial = carried.clone();
         let mut pays = 0;
-        for &id in &self.selling {
-            let item = trial.find(id).ok_or(Refusal::NotCarried)?;
-            if !for_sale(item) {
+        for &share in &self.selling {
+            let item = trial.share_of(share).ok_or(Refusal::NotCarried)?;
+            if !for_sale(&item) {
                 return Err(Refusal::NotForSale);
             }
             let sold = normally_sold(shop, item.kind);
-            pays += shop_pays(total(item), rates, sold);
-            trial.hand_over(id).ok_or(Refusal::NotForSale)?;
+            pays += shop_pays(total(&item), rates, sold);
+            let taken = trial.take_share(share, &mut || Id::NOBODY);
+            taken.ok_or(Refusal::NotForSale)?;
         }
         Ok(Totals {
             asks,

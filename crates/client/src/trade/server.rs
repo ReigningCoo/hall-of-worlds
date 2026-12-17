@@ -188,7 +188,7 @@ pub(super) fn follow(window: &mut TradeWindow, trading: &mut Trading, carried: &
         window.buying.set_rows(trade.buying_rows(&window.stock));
     }
     let selling: Vec<_> = (trading.selling.iter())
-        .filter_map(|&id| carried.0.find(id).cloned())
+        .filter_map(|&share| carried.0.share_of(share))
         .collect();
     window.own.heard(&selling);
     window.dirty = true;

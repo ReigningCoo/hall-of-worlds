@@ -206,11 +206,17 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
         ClientMessage::Trade(super::TradeAsk::Complete),
         ClientMessage::Trade(super::TradeAsk::Offer(crate::trade::Offer {
             item: Id::for_test(4),
+            count: 3,
             x: 7,
             y: 0,
             rotation: Rotation::None,
         })),
         ClientMessage::Trade(super::TradeAsk::Lock(true)),
+        ClientMessage::Trade(super::TradeAsk::Sell {
+            item: Id::for_test(5),
+            count: 2,
+        }),
+        ClientMessage::Trade(super::TradeAsk::Clear),
         ClientMessage::Trade(super::TradeAsk::Answer {
             by: Id::for_test(8),
             allow: false,

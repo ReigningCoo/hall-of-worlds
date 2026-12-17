@@ -29,11 +29,13 @@ mod deal_open;
 mod deal_settle;
 mod deal_tell;
 mod deals;
+mod follow;
 mod received;
 mod settle;
 mod trading;
 
 pub(super) use deals::do_deals;
+pub(super) use follow::{follow_carried, trading as trade_open};
 pub(super) use received::{set_setting, told_on_joining};
 pub(crate) use trading::Trading;
 use trading::{DealAsk, DealState, Dealing};
@@ -124,6 +126,12 @@ pub(super) fn answer(
     };
     match ask {
         TradeAsk::Close => end(client, trade.with, TradeEnd::Closed),
+        // Cancel: never refused.
+        TradeAsk::Clear => {
+            let cleared = ShopTrade::new(trade.with);
+            client.trade.shop = Some(cleared.clone());
+            tell(client, TradeNews::State(cleared))
+        }
         TradeAsk::Complete => settle::complete(client, world, trade, (&terms, size)),
         ask => match change::changed(client, &trade, &terms, ask) {
             Ok(trade) => {
@@ -145,9 +153,14 @@ pub(super) fn keep_in_reach(client: &mut Client, world: &mut ServerWorld) -> boo
     let Some(with) = client.trade.shop.as_ref().map(|trade| trade.with) else {
         return true;
     };
-    crate::sites::near_shop(client, world, with)
-        || bar::barkeep_in_reach(client, world, with)
-        || end(client, with, TradeEnd::OutOfReach)
+    let near =
+        crate::sites::near_shop(client, world, with) || bar::barkeep_in_reach(client, world, with);
+    if !near {
+        return end(client, with, TradeEnd::OutOfReach);
+    }
+    // Anything sold that has gone (eaten, used up) drops out.
+    let carried = client.inventory.clone();
+    follow_carried(client, &carried)
 }
 
 /// The side of the shop or bar `with` keeps, if any.
@@ -216,5 +229,7 @@ mod bar_tests;
 mod deal_tests;
 #[cfg(test)]
 mod pet_tests;
+#[cfg(test)]
+mod stack_tests;
 #[cfg(test)]
 mod tests;
