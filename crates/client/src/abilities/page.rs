@@ -223,5 +223,6 @@ pub(super) fn ability_id(ability: Ability) -> &'static str {
         Ability::DetectTraps => "detect_traps",
         Ability::DisarmTrap => "disarm_trap",
         Ability::SetTrap => "set_trap",
+        Ability::Tame => "tame",
     }
 }

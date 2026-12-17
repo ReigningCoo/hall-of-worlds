@@ -1,0 +1,100 @@
+//! Tame through a connected client (companions plan PR 8): food offered to
+//! an animal beside the player making it their pet where it stands, and
+//! refused without food or for a people.
+
+use shared::ability::Ability;
+use shared::companion::tame::{TAMING, Taming, Untameable};
+use shared::creature::CreatureKind;
+use shared::id::Id;
+use shared::item::{ItemKind, Quality};
+use shared::protocol::{ClientMessage, Landed, ServerMessage};
+use shared::skill::{SkillId, practice_for};
+
+use super::tests::beside;
+use crate::connections::tests::TestClient;
+
+fn tame(target: Id) -> ClientMessage {
+    ClientMessage::UseAbility {
+        ability: Ability::Tame,
+        target: Some(target),
+    }
+}
+
+/// Gives the player `count` of this kind of item.
+fn give(test: &mut TestClient, kind: ItemKind, count: u32) {
+    test.send(&[ClientMessage::DevGiveItem(shared::protocol::DevGive {
+        kind,
+        size: None,
+        magical: false,
+        quality: Quality::Common,
+        set: false,
+        favour: None,
+        seed: Some(1),
+        count,
+        identical: true,
+        request: shared::item_form::RollRequest::NONE,
+        herb: None,
+        to: None,
+    })]);
+}
+
+/// What came of each taming told since last asked.
+fn tamings(messages: &[ServerMessage]) -> Vec<Taming> {
+    let landed = messages.iter().filter_map(|message| match message {
+        ServerMessage::AbilityLanded {
+            landed: Landed::Tamed(taming),
+            ..
+        } => Some(*taming),
+        _ => None,
+    });
+    landed.collect()
+}
+
+fn owns(test: &TestClient, id: Id) -> bool {
+    test.client.companions.ids().any(|one| one == id)
+}
+
+#[test]
+fn a_deer_offered_fruit_becomes_a_pet_where_it_stands() {
+    let (mut test, id) = beside(CreatureKind::Deer);
+    give(&mut test, ItemKind::Fruit, 20);
+    let taming = SkillId::find(TAMING).unwrap();
+    test.client.sheet.skills.practise(taming, practice_for(100));
+    let mut outcomes = Vec::new();
+    for _ in 0..8 {
+        test.send(&[tame(id)]);
+        assert!(test.client.fight.pending.is_some(), "food offered");
+        test.land_for(80);
+        outcomes.extend(tamings(&test.send(&[])));
+        if owns(&test, id) {
+            break;
+        }
+    }
+    assert!(outcomes.contains(&Taming::Tamed), "{outcomes:?}");
+    assert!(owns(&test, id), "the same creature is their pet");
+    let population = test.world.populations.0.values().next().unwrap();
+    let mob = population.mobs.iter().find(|mob| mob.id == id).unwrap();
+    assert!(
+        mob.companion().is_some(),
+        "still on the level, now a companion"
+    );
+    assert!(test.client.sheet.skills.practice(taming) > practice_for(100));
+}
+
+#[test]
+fn nothing_is_offered_without_food_it_eats() {
+    let (mut test, id) = beside(CreatureKind::Deer);
+    let told = test.send(&[tame(id)]);
+    assert!(test.client.fight.pending.is_none());
+    assert_eq!(tamings(&told), [Taming::NoFood]);
+}
+
+#[test]
+fn peoples_are_never_tamed() {
+    let (mut test, id) = beside(CreatureKind::Kobold);
+    give(&mut test, ItemKind::Fruit, 1);
+    let told = test.send(&[tame(id)]);
+    assert!(test.client.fight.pending.is_none());
+    let never = Taming::Untameable(Untameable::NotAnAnimal);
+    assert_eq!(tamings(&told), [never]);
+}

@@ -247,28 +247,7 @@ pub(super) fn bury(
         });
     }
     population.due.retain(|&(_, id)| id != mob);
-    // Its home level was waiting for it to come back.
-    if !dead.way_back.is_empty()
-        && let Some(home) = world.populations.0.get_mut(&(place.0, dead.home_level))
-    {
-        home.away = home.away.saturating_sub(1);
-    }
-    // A site's mob about in the wilderness is kept with its site.
-    let kept_with = dead.kept_with(place.0);
-    if kept_with == SiteId::Wilderness {
-        super::wild::touched(world, dead.home);
-    }
-    // What it had is saved with the level it belongs on, wherever it has got to.
-    // One not kept (developer tools', a quest's extras) is never marked dead.
-    let kept = dead.is_kept();
-    let site = world.site_mut(kept_with);
-    let saved = site.levels.entry(dead.home_level).or_default();
-    if kept {
-        saved.dead.insert(dead.number);
-    }
-    saved.mobs.remove(&dead.number);
-    saved.unsettled.remove(&dead.number);
-    let record = saved.records.remove(&mob).unwrap_or_default();
+    let record = forget_spawn(world, place, &dead);
     if !leaves {
         return;
     }
@@ -283,4 +262,36 @@ pub(super) fn bury(
     // Its body lies where it fell, holding what it had (combat feedback
     // plan PR 6).
     crate::corpses::leave(world, (place.0, here_index), &dead, left);
+}
+
+/// A mob taken off level `place` for good (died, or tamed: `companion`): its
+/// spawn is never made again, and what its site kept of it is let go of and
+/// given back (what it carried and wore).
+pub(super) fn forget_spawn(
+    world: &mut ServerWorld,
+    place: (SiteId, u32),
+    gone: &super::Mob,
+) -> MobRecord {
+    // Its home level was waiting for it to come back.
+    if !gone.way_back.is_empty()
+        && let Some(home) = world.populations.0.get_mut(&(place.0, gone.home_level))
+    {
+        home.away = home.away.saturating_sub(1);
+    }
+    // A site's mob about in the wilderness is kept with its site.
+    let kept_with = gone.kept_with(place.0);
+    if kept_with == SiteId::Wilderness {
+        super::wild::touched(world, gone.home);
+    }
+    // What it had is saved with the level it belongs on, wherever it has got to.
+    // One not kept (developer tools', a quest's extras) is never marked dead.
+    let kept = gone.is_kept();
+    let site = world.site_mut(kept_with);
+    let saved = site.levels.entry(gone.home_level).or_default();
+    if kept {
+        saved.dead.insert(gone.number);
+    }
+    saved.mobs.remove(&gone.number);
+    saved.unsettled.remove(&gone.number);
+    saved.records.remove(&gone.id).unwrap_or_default()
 }

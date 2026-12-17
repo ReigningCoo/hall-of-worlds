@@ -107,6 +107,9 @@ pub enum Landed {
     /// Setting a trap ended (Set Trap, traps plan PR 6: `target` is
     /// `None`): set at this quality, or why not.
     TrapSet(Result<Quality, crate::trap::SetRefused>),
+    /// Offering food to tame an animal ended (Tame, companions plan PR 8:
+    /// `target` the animal): what came of it.
+    Tamed(crate::companion::tame::Taming),
 }
 
 /// What one run of an Alchemy process made (`Landed::Alchemy`). The

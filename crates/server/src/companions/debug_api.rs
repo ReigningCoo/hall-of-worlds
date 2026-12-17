@@ -57,7 +57,7 @@ pub(crate) fn companion(
         let name = (asked.name.clone()).unwrap_or_else(|| format!("{creature:?}"));
         let kind = asked.kind.unwrap_or(CompanionKind::Pet);
         let size = asked.check.then(|| options.group_size());
-        let rolled = Rolled { creature, seed };
+        let rolled = Rolled::new(creature, seed);
         let id = give(client, world, (rolled, kind, name), size)
             .map_err(|why| refused(format!("refused: {why:?}")))?;
         given = Some(id);

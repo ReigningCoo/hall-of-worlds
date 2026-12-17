@@ -19,10 +19,7 @@ use crate::entities::{Harmer, Mob, harm_mob};
 pub(super) fn with_wolf() -> (TestClient, Id) {
     let mut test = TestClient::new();
     test.enter_a_castle();
-    let rolled = Rolled {
-        creature: CreatureKind::Wolf,
-        seed: Seed::new(7),
-    };
+    let rolled = Rolled::new(CreatureKind::Wolf, Seed::new(7));
     let given = (rolled, CompanionKind::Pet, "Rex".to_owned());
     let id = give(&mut test.client, &test.world, given, None).expect("given");
     kept(&mut test);

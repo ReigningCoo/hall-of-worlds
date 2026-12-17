@@ -90,6 +90,9 @@ pub(crate) enum Act {
     /// A trap or trigger carried being set (players only,
     /// `sites/traps/set.rs`).
     SetTrap(crate::sites::traps::SetOrder),
+    /// Food being offered to a wild animal to tame it (players only,
+    /// `connections/tame.rs`): the most in a group, for the room it needs.
+    Tame(u8),
 }
 
 impl Act {

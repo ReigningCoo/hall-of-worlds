@@ -115,6 +115,10 @@ fn do_action(
         Action::Extinguish => connections::campfire::extinguish::start_out(client, world),
         // Nothing may harm anyone in The Way Inn.
         Action::UseAbility { ability, .. } if sites::refuses_harm(client, ability) => (true, 0),
+        Action::UseAbility {
+            ability: shared::ability::Ability::Tame,
+            target,
+        } => connections::tame::start_tame(client, world, target, size),
         Action::UseAbility { ability, target } => {
             connections::combat::start_ability(client, world, ability, target)
         }

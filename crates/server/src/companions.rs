@@ -35,7 +35,6 @@ use crate::storage::CompanionSave;
 
 pub(crate) use ask::ask;
 pub(crate) use bought::{pets_fit, take_pets};
-#[cfg(any(test, feature = "debug-api"))]
 pub(crate) use give::{Rolled, give};
 pub(crate) use inn::keeps_someone;
 pub(crate) use keep::keep;

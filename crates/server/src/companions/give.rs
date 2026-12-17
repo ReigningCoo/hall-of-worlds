@@ -1,13 +1,15 @@
 //! A character gains a companion: so far only by developer tools
-//! (`server.companion`), later by buying, taming and hiring (PRs 7, 8, 10).
+//! (`server.companion`), buying and taming (PRs 7, 8), later hiring (PR 10).
 //! It comes with them if `shared::companion::may_bring` lets it, else is
 //! kept at The Way Inn if a bed or basket is free there (`may_own`), else
 //! is refused.
 
 use shared::companion::{Companion, CompanionKind, CompanionRefusal, may_own};
 use shared::creature::CreatureKind;
+use shared::gender::Gender;
 use shared::id::Id;
 use shared::rng::Seed;
+use shared::sheet::Appearance;
 
 use super::Kept;
 use super::tell::tell_all;
@@ -16,12 +18,26 @@ use crate::connections::Client;
 use crate::storage::CompanionSave;
 
 /// A companion to give: its kind of creature and what its body is rolled
-/// from (its gender as rolled).
-#[derive(Clone, Copy, Debug)]
+/// from (its gender as rolled), unless it is a creature already (tamed:
+/// its id, gender and looks kept).
+#[derive(Clone, Debug)]
 pub(crate) struct Rolled {
     /// Its kind of creature.
     pub(crate) creature: CreatureKind,
     pub(crate) seed: Seed,
+    /// The creature it already is: its id, gender and looks.
+    pub(crate) already: Option<(Id, Gender, Appearance)>,
+}
+
+impl Rolled {
+    /// A new creature of `creature`, rolled from `seed`.
+    pub(crate) fn new(creature: CreatureKind, seed: Seed) -> Self {
+        Self {
+            creature,
+            seed,
+            already: None,
+        }
+    }
 }
 
 /// Gives the client a companion of `kind` called `name`: its id, or why
@@ -44,7 +60,13 @@ pub(crate) fn give(
         None => true,
     };
     let name = shared::name::checked(&name).map_err(|_| CompanionRefusal::BadName)?;
-    let id = crate::ids::new_id();
+    let (id, gender, looks) = match rolled.already {
+        Some((id, gender, looks)) => (id, gender, Some(looks)),
+        None => {
+            let rolled_as = shared::mob::spawn_at(rolled.seed, rolled.creature, 0, (0, 0));
+            (crate::ids::new_id(), rolled_as.gender, None)
+        }
+    };
     let owner = client
         .character_id
         .unwrap_or(shared::protocol::CharacterId(client.entity_id()));
@@ -53,7 +75,6 @@ pub(crate) fn give(
         CompanionKind::Hireling => Companion::hireling(id, owner, name, Default::default()),
         CompanionKind::Escort => Companion::escort(id, owner, name),
     };
-    let gender = shared::mob::spawn_at(rolled.seed, rolled.creature, 0, (0, 0)).gender;
     let save = CompanionSave {
         companion,
         creature: rolled.creature,
@@ -61,6 +82,7 @@ pub(crate) fn give(
         seed: rolled.seed,
         out: false,
         at_inn: !with_you,
+        looks,
     };
     client.companions.kept.push(Kept::new(save));
     client.unsaved = true;

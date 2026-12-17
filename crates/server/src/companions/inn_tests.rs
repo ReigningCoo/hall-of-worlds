@@ -20,10 +20,7 @@ fn given(test: &mut TestClient, kind: CompanionKind, check: bool) -> Result<Id, 
         CompanionKind::Pet => CreatureKind::Wolf,
         _ => CreatureKind::Human,
     };
-    let rolled = Rolled {
-        creature,
-        seed: Seed::new(7),
-    };
+    let rolled = Rolled::new(creature, Seed::new(7));
     let size = check.then_some(6);
     give(
         &mut test.client,

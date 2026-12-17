@@ -91,6 +91,7 @@ impl Plugin for AbilitiesPlugin {
                 Update,
                 (
                     fab::offer_fighting,
+                    fab::offer_tame,
                     fab::offer_cast,
                     fab::offer_level,
                     fab::offer_here,

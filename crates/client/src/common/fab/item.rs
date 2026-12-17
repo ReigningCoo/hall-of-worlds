@@ -103,6 +103,8 @@ pub mod fab_slot {
     /// Creatures: fighting first, then talking and trading.
     pub const ATTACK: u16 = 200;
     pub const RANGED: u16 = 210;
+    /// Taming a wild animal (companions plan PR 8).
+    pub const TAME: u16 = 215;
     /// Corpses, bags and chests.
     pub const BUTCHER: u16 = 220;
     pub const OPEN: u16 = 230;

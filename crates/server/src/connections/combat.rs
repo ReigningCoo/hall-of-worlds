@@ -191,7 +191,7 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         return true;
     };
     client.fight.pending = None;
-    if let Some(stayed) = crafts::land_craft(&pending.act, client, world) {
+    if let Some(stayed) = crafts::land_craft((&pending.act, pending.target), client, world) {
         return stayed;
     }
     let swing = match pending.act {
@@ -376,6 +376,8 @@ mod repair_tests;
 mod smith_tests;
 #[cfg(test)]
 mod tailor_tests;
+#[cfg(test)]
+mod tame_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

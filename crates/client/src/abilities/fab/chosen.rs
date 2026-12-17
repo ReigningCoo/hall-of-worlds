@@ -1,4 +1,4 @@
-//! Attack, Ranged Attack or a spell picked in the menu of choices: the
+//! Attack, Ranged Attack, Tame or a spell picked in the menu of choices: the
 //! creature becomes the target and the ability is queued as if pressed
 //! (`Manual`), walking into reach first as by hand. Ranged Attack, which never
 //! walks by hand, walks into range here when out of it.
@@ -10,7 +10,7 @@ use shared::ranged::shot_range;
 use super::super::approach::MARGIN;
 use super::super::manual::Manual;
 use super::super::own_bar::OwnBar;
-use super::{ATTACK, CAST_SLOT, RANGED};
+use super::{ATTACK, CAST_SLOT, RANGED, TAME};
 use crate::character::{CharacterSheet, WithBonuses};
 use crate::common::{FabChosen, FabThing, Target};
 use crate::inventory::Carried;
@@ -21,6 +21,7 @@ fn thing_of(key: &str, bar: &OwnBar) -> Option<BarThing> {
     match key {
         ATTACK => Some(Ability::Attack.into()),
         RANGED => Some(Ability::RangedAttack.into()),
+        TAME => Some(Ability::Tame.into()),
         _ => {
             let index: usize = key.strip_prefix(CAST_SLOT)?.parse().ok()?;
             let slot = bar.0.slots[..BAR_SLOTS].get(index)?.as_ref()?;

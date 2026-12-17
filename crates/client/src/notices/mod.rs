@@ -158,6 +158,13 @@ fn show_notices(
                 landed: Landed::Blocked,
                 ..
             } => "Stopped by a shield".to_owned(),
+            // Companions plan PR 8: what came of offering food to tame.
+            ServerMessage::AbilityLanded {
+                who: None,
+                landed: Landed::Tamed(taming),
+                ..
+            } => (wording.0.render(taming.key(), &shared::lang::Args::new()))
+                .unwrap_or_else(|_| taming.key().to_owned()),
             ServerMessage::AbilityLanded {
                 who: None, landed, ..
             } => traps::trap_words(landed)?,

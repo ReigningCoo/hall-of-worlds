@@ -69,6 +69,9 @@ impl Ability {
                 "Makes a trap beside you safe, leaving its parts; failing badly sets it off."
             }
             Self::SetTrap => "Sets a trap or trigger you carry beside you, to catch creatures.",
+            Self::Tame => {
+                "Offers food to a wild animal beside you, unaware or calm, to make it your pet."
+            }
         }
     }
 }

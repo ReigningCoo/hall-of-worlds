@@ -4,7 +4,8 @@
 //! owner's side by its stance (`foes.rs`), keeps near them (`follow.rs`),
 //! is a friend to them, their group and everyone's companions with them
 //! (`feeling.rs`), and is knocked out at 0 Health, never killed
-//! (`knocked.rs`). Never kept with a site.
+//! (`knocked.rs`). Never kept with a site. A wild animal tamed becomes one
+//! where it stands (`tamed.rs`).
 
 mod feeling;
 mod foes;
@@ -13,6 +14,7 @@ mod kept;
 mod knocked;
 mod made;
 mod state;
+mod tamed;
 
 use shared::companion::{CompanionKind, CompanionLook, Stance};
 use shared::id::Id;
@@ -24,6 +26,7 @@ pub(in crate::entities) use follow::mind_follow;
 pub(crate) use kept::Orders;
 pub(crate) use made::{CompanionBody, companion_mob, spawn_as};
 pub(crate) use state::CompanionState;
+pub(crate) use tamed::Wild;
 
 /// What ties a mob to its owner (`Mob::companion`).
 #[derive(Clone, Debug, PartialEq, Eq)]

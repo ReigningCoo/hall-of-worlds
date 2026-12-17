@@ -49,5 +49,7 @@ pub(super) fn icon_path(ability: Ability) -> &'static str {
         Ability::DetectTraps => "icons/lorc/trap-mask.png",
         Ability::DisarmTrap => "icons/lorc/mantrap.png",
         Ability::SetTrap => "icons/lorc/wolf-trap.png",
+        // A paw with a heart, a pet.
+        Ability::Tame => "icons/lorc/paw-heart.png",
     }
 }
