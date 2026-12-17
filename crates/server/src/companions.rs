@@ -12,6 +12,9 @@
 //! not with their owner are kept at The Way Inn, a bed or basket each
 //! (`inn`), seen in their room while their owner is upstairs there (`room`).
 //! Pets are trained in tricks (`training`) and do them (`tricks`).
+//! Hirelings are paid each day (`wages`), owed a share of coins picked up,
+//! and their morale moves with fights, gifts and deeds (`morale`); at 0 they
+//! leave (`leave`).
 
 mod ask;
 mod bought;
@@ -19,12 +22,15 @@ mod give;
 mod hire;
 mod inn;
 mod keep;
+mod leave;
 mod look;
+mod morale;
 mod room;
 mod shown;
 mod tell;
 mod training;
 mod tricks;
+mod wages;
 
 #[cfg(feature = "debug-api")]
 pub(crate) mod debug_api;
@@ -44,6 +50,7 @@ pub(crate) use give::{Rolled, give};
 pub(crate) use hire::hire;
 pub(crate) use inn::keeps_someone;
 pub(crate) use keep::keep;
+pub(crate) use morale::{deed, gift, own_hireling, picked_up};
 pub(crate) use shown::tell_shown;
 
 /// A client's companions: each as saved, and the mob itself while its
@@ -60,6 +67,8 @@ pub(crate) struct Companions {
     training: Option<training::Session>,
     /// The last whole second its pets sniffed about (`tricks`).
     sniffed_to: u64,
+    /// Where its hirelings' time was last counted to (`wages`).
+    wage_clock: wages::WageClock,
 }
 
 /// One companion of a client's.
@@ -76,6 +85,8 @@ pub(crate) struct Kept {
     told: Option<(VitalNow, VitalNow, u64)>,
     /// They are to be told again this tick.
     fresh: bool,
+    /// The tick since which it has been left at low Health (`morale`).
+    low_since: Option<u64>,
 }
 
 impl Companions {
@@ -87,6 +98,7 @@ impl Companions {
             shown: Vec::new(),
             training: None,
             sniffed_to: 0,
+            wage_clock: None,
         }
     }
 
@@ -111,6 +123,7 @@ impl Kept {
             state: None,
             told: None,
             fresh: false,
+            low_since: None,
         }
     }
 }
@@ -123,3 +136,5 @@ mod shown_tests;
 mod tests;
 #[cfg(test)]
 mod tricks_tests;
+#[cfg(test)]
+mod wages_tests;

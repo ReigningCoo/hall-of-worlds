@@ -1,7 +1,8 @@
 //! The server's news of the player's own companions: every one owned
 //! (`CompanionNews::All`), one changed (`Changed`), into `OwnCompanions`; an
 //! ask refused (`Refused`), a training session's end (`Trained`, ending the
-//! bar) and a pet's report (`Report`) said as notices in `companion.ftl`'s
+//! bar), a pet's report (`Report`), a hireling's day's pay (`Wage`) and its
+//! leaving (`Left`) said as notices in `companion.ftl`'s
 //! words; a
 //! pet newly owned waits to be named (`naming.rs`).
 
@@ -32,6 +33,23 @@ pub(super) fn take(owned: &mut OwnCompanions, news: &CompanionNews, lang: &Lang)
         CompanionNews::Shown(_) => {}
         CompanionNews::Trained { .. } | CompanionNews::Report { .. } => {
             return super::tricks::trick_words(owned, news, lang);
+        }
+        CompanionNews::Wage { who, copper, paid } => {
+            let name = (owned.owned.iter())
+                .find(|one| one.companion.id == *who)
+                .map_or("Your hireling", |one| one.companion.name.as_str());
+            let key = match paid {
+                true => "companion-wage-paid",
+                false => "companion-wage-missed",
+            };
+            let args = Args::new()
+                .text("name", name)
+                .text("copper", copper.to_string());
+            return lang.render(key, &args).ok();
+        }
+        CompanionNews::Left { name, .. } => {
+            let args = Args::new().text("name", name);
+            return lang.render("companion-left", &args).ok();
         }
     }
     None

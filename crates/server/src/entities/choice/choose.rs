@@ -131,8 +131,11 @@ fn mind(mob: &Mob, def: &BehaviourDef, friends: i32, tick: u64) -> Mind {
             fears_fire: def.fears_fire,
         };
     }
+    let mut drives = def.drives;
+    // A hireling's morale moves its courage (companions plan PR 11).
+    drives.courage = mob.courage(drives.courage);
     Mind {
-        drives: def.drives,
+        drives,
         // Shaken from being knocked out, it fears being hurt twice as much.
         hurt: mob.shaken_hurt(hurt(mob, tick)),
         friends,

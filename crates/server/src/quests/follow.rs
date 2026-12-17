@@ -150,6 +150,10 @@ pub(crate) fn killed(client: &mut Client, world: &mut ServerWorld, kill: &crate:
     if boss && let Some(chunk) = site {
         super::boss_kill::slew_boss(client, world, chunk, now);
     }
+    // A quest boss killed is a deed for hirelings with them (companions PR 11).
+    if boss {
+        crate::companions::deed(client, world);
+    }
     if let Some(chunk) = site {
         super::drops::drop_remains(client, world, kind, chunk);
     }

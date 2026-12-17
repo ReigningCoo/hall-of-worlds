@@ -1,6 +1,7 @@
 //! The open Companions panel drawn from `OwnCompanions`: a row per
 //! companion (its name, what it is and whether it is with the player or kept
-//! at The Way Inn, its stance chosen in a dropdown, a hireling's script, a
+//! at The Way Inn, its stance chosen in a dropdown, a hireling's script and
+//! its morale and pay (`pay_words`), a
 //! pet's trick and a trick to train in,
 //! Leave here or Call, only at the inn, and Dismiss).
 
@@ -38,6 +39,28 @@ pub(super) fn script_words(one: &Owned) -> String {
     }
 }
 
+/// A hireling's morale and pay as the row shows it (PR 11): "Morale 60,
+/// 40 copper a day + 10%" (with the share owed); nothing for the rest.
+pub(super) fn pay_words(one: &Owned) -> String {
+    let companion = &one.companion;
+    if !companion.is_paid() {
+        return String::new();
+    }
+    let morale = companion.morale.value();
+    let wage = match one.with_you {
+        true => companion.pay.wage,
+        false => companion.pay.retainer(),
+    };
+    let mut words = format!("Morale {morale}, {wage} copper a day");
+    if companion.pay.share > 0 {
+        words += &format!(" + {}%", companion.pay.share);
+    }
+    if companion.owed_share > 0 {
+        words += &format!(" ({} owed)", companion.owed_share);
+    }
+    words
+}
+
 /// Whether a row's Leave here or Call may be pressed: only at The Way Inn,
 /// and never to leave an escortee there.
 pub(super) fn may_place(one: &Owned, at_inn: bool) -> bool {
@@ -70,6 +93,7 @@ pub(super) fn show_panel(
         dom.set_options(&stance, stance_options());
         dom.set(&stance, "value", &stance_value(one.companion.stance));
         dom.set_text(&format!("companions/script.{at}"), script_words(one));
+        dom.set_text(&format!("companions/pay.{at}"), pay_words(one));
         show_tricks(&mut dom, at, one);
         let allowed = may_place(one, at_inn);
         for (button, shown) in [("leave", one.with_you), ("call", !one.with_you)] {

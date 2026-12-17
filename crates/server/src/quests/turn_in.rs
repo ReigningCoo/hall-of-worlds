@@ -66,6 +66,10 @@ pub(crate) fn turn_in(
     }
     finish(client, &quest, now);
     info!("{} handed in quest {id:?}", client.in_log());
+    // A quest handed in is a deed for hirelings with them (companions PR 11).
+    if !crate::companions::deed(client, world) {
+        return false;
+    }
     if !super::dungeon::quest_ended(client, world, id) {
         return false;
     }

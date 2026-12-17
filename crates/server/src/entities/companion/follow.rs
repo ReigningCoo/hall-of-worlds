@@ -29,6 +29,7 @@ impl Mob {
 /// Whether it was at rest before and so needs a turn. Nothing for any other
 /// mob.
 pub(in crate::entities) fn mind_follow(mob: &mut Mob, spots: &[Spot], tick: u64) -> bool {
+    super::morale::note_fight(mob, tick);
     let fighting = !mob.foes.fights.is_empty();
     let Some(tie) = mob.companion.as_mut() else {
         return false;

@@ -168,6 +168,7 @@ fn act_now(
         | GroundAction::Wear { item, .. }
         | GroundAction::Bin { item } => Some(item),
     };
+    let coins_before = client.inventory.coins_carried();
     let find = (taking.zip(bags::standing_at(client)))
         .and_then(|(item, (.., at))| bags::own_find(client, world, item, at));
     let done = match action {
@@ -224,6 +225,17 @@ fn act_now(
             client.unsaved = true;
             if let Some(find) = find {
                 crate::quests::picked_up(client, world, find.quest);
+            }
+            // Coins picked up give hirelings with them their share (PR 11).
+            let picked = client
+                .inventory
+                .coins_carried()
+                .saturating_sub(coins_before);
+            if taking.is_some()
+                && picked > 0
+                && !crate::companions::picked_up(client, world, picked)
+            {
+                return (false, Some(cost));
             }
             // Taken off the ground: a crouch for everyone to see, the taking
             // already done.

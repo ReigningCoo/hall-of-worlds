@@ -86,3 +86,6 @@ hireling-line-8 = "I've buried better than me. Hope I don't bury you."
 hireling-line-9 = "Coin first, questions after."
 hireling-line-10 = "I'm looking for a reason to leave this town. You'll do."
 hireling-line-11 = "Ask anyone here: { $name } finishes what { $name } starts."
+companion-wage-paid = You paid { $name } { $copper } copper for the day.
+companion-wage-missed = You couldn't pay { $name } for the day ({ $copper } copper): their morale falls.
+companion-left = { $name } has had enough and leaves your service.

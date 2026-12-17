@@ -6,7 +6,8 @@
 //! (`feeling.rs`), and is knocked out at 0 Health, never killed
 //! (`knocked.rs`). Never kept with a site. A wild animal tamed becomes one
 //! where it stands (`tamed.rs`). A pet does the trick it was told
-//! (`tricks.rs`, `sniff.rs`).
+//! (`tricks.rs`, `sniff.rs`). A hireling's fights move its morale, which
+//! feeds its courage (`morale.rs`).
 
 mod feeling;
 mod foes;
@@ -14,6 +15,7 @@ mod follow;
 mod kept;
 mod knocked;
 mod made;
+mod morale;
 mod sniff;
 mod state;
 mod tamed;
@@ -28,6 +30,7 @@ pub(in crate::entities) use feeling::companion_wants;
 pub(in crate::entities) use follow::mind_follow;
 pub(crate) use kept::Orders;
 pub(crate) use made::{CompanionBody, companion_mob, spawn_as};
+pub(crate) use morale::{FightNote, MoraleEvent};
 pub(crate) use sniff::Sniffed;
 pub(crate) use state::CompanionState;
 pub(crate) use tamed::Wild;
@@ -66,6 +69,14 @@ pub(crate) struct Tie {
     /// (`tricks.rs`).
     pub(crate) trick: Option<Trick>,
     pub(crate) tricks: TrickState,
+    /// A hireling's morale, from its orders (PR 11): moving its courage.
+    pub(crate) morale: Option<u8>,
+    /// Its owner harmed someone in the last few seconds (from its orders).
+    pub(crate) owner_fighting: bool,
+    /// The fight it is in (`morale.rs`).
+    pub(crate) fight: FightNote,
+    /// What moved its morale, not yet taken (`take_morale_events`).
+    pub(crate) events: Vec<MoraleEvent>,
 }
 
 impl Tie {
@@ -87,6 +98,10 @@ impl Tie {
             kept: false,
             trick: None,
             tricks: TrickState::default(),
+            morale: None,
+            owner_fighting: false,
+            fight: FightNote::default(),
+            events: Vec::new(),
         }
     }
 
