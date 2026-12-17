@@ -10,7 +10,7 @@
 //! feeds its courage (`morale.rs`). A hireling fights by its script and
 //! toggles (`script.rs`). It keeps its own gear, which its owner gives to
 //! a hireling through trade and takes back while it is knocked out
-//! (`gear.rs`).
+//! (`gear.rs`). A hireling's job decides its magic (`magic.rs`, `Mob::magic`).
 
 mod feeling;
 mod foes;
@@ -19,6 +19,7 @@ mod gear;
 mod kept;
 mod knocked;
 mod made;
+mod magic;
 mod morale;
 mod script;
 mod sniff;
@@ -26,7 +27,7 @@ mod state;
 mod tamed;
 mod tricks;
 
-use shared::companion::{CompanionKind, CompanionLook, Kit, Script, Stance, Toggles, Trick};
+use shared::companion::{CompanionKind, CompanionLook, Job, Kit, Script, Stance, Toggles, Trick};
 use shared::id::Id;
 
 use super::Mob;
@@ -36,6 +37,7 @@ pub(in crate::entities) use follow::mind_follow;
 pub(crate) use gear::gear_kinds;
 pub(crate) use kept::Orders;
 pub(crate) use made::{CompanionBody, companion_mob, spawn_as};
+pub(crate) use magic::magic_of;
 pub(crate) use morale::{FightNote, MoraleEvent};
 pub(super) use script::HOLD_COST;
 pub(crate) use script::companion_kit;
@@ -87,6 +89,8 @@ pub(crate) struct Tie {
     pub(crate) events: Vec<MoraleEvent>,
     /// A hireling's kit (PR 12), from how it was made.
     pub(crate) kit: Kit,
+    /// A hireling's job, from its save: the style its magic is rolled in.
+    pub(crate) job: Option<Job>,
     /// The script it fights by (its owner's choice if its kit allows, else
     /// the one that suits it) and its toggles, from its orders.
     pub(crate) script: Script,
@@ -122,6 +126,7 @@ impl Tie {
             fight: FightNote::default(),
             events: Vec::new(),
             kit: Kit::default(),
+            job: None,
             script: Script::Guardian,
             toggles: Toggles::default(),
             gear: None,

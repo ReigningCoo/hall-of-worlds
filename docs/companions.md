@@ -78,7 +78,9 @@ Hirelings are people of the playable races who work for pay. They have their own
 
 ### Hiring
 
-Click or tap the door of a town's **Inn** or **Tavern** and open the **Hirelings** tab. A board lists who is looking for work today, more in larger towns. Each shows their people, quality, the way they fight, their attributes, what they carry, a word about themselves and their daily wage. Choose one, choose the **share of coins found** you offer, and press **Hire**. A bigger share means a smaller wage.
+Click or tap the door of a town's **Inn** or **Tavern** and open the **Hirelings** tab. A board lists who is looking for work today, more in larger towns. Each shows their **job** with their name ("Mara Tull, healer"), their people, quality, attributes, what they carry, a word about themselves and their daily wage. Choose one, choose the **share of coins found** you offer, and press **Hire**. A bigger share means a smaller wage.
+
+The jobs are **archer**, **guardian**, **skirmisher** and **berserker**, who fight and come with the job's weapon (a bow, a sword and shield, a short sword, an axe), and **healer**, **caster** and **warder**, who always know spells of their job: healing, harmful spells, and warding and blessing. Hire for what your party lacks. A hireling starts on their job's script.
 
 The board changes each day and is the same for everyone: once someone is hired, they are gone from it until the next day. The Way Inn has no board.
 
@@ -96,7 +98,7 @@ Morale runs from 0 to 100 and starts at 60. High morale makes a hireling braver,
 
 ### Scripts and toggles
 
-Each hireling has a **script**: the way they fight. They start with the one that suits their gear, spells and attributes, shown in the panel as "Its own (Archer)", for example. You can choose another from the list. One they lack what it needs for is greyed with the reason (a Healer with no healing spell, say).
+Each hireling has a **script**: the way they fight. They start with their job's, or for a hireling hired before jobs the one that suits their gear, spells and attributes, shown in the panel as "Its own (Archer)", for example. You can choose another from the list. One they lack what it needs for is greyed with the reason (a Healer with no healing spell, say).
 
 | Script | How they fight |
 | ------ | -------------- |
@@ -106,6 +108,7 @@ Each hireling has a **script**: the way they fight. They start with the one that
 | Berserker | Charges in and never runs |
 | Caster | Keeps back and casts harmful spells |
 | Skirmisher | Goes for enemies already busy with someone on your side |
+| Warder | Stays near you, wards and blesses you and your group, keeps back from the fight |
 
 The toggles beside the script: **Potions** (drink potions when hurt), **Spells** (cast spells), **Coins** (pick up coins out of a fight, counted towards their share) and **Hold** (stay put rather than closing in or stepping back).
 

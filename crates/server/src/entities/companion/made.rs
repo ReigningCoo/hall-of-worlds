@@ -22,6 +22,9 @@ pub(crate) struct CompanionBody {
     pub(crate) seed: Seed,
     /// A hireling's quality, raising every attribute.
     pub(crate) quality: shared::item::Quality,
+    /// A hireling's job: its weapon added to what it rolls, its magic's
+    /// style.
+    pub(crate) job: Option<shared::companion::Job>,
 }
 
 /// A creature of `kind` rolled from `seed`, standing at `cell`, of `gender`
@@ -67,6 +70,9 @@ pub(crate) fn companion_mob(
         penned: false,
         ..spawn_as(body.seed, body.kind, body.gender, cell)
     };
+    if let Some(job) = body.job {
+        job.with_gear(&mut spawn.gear);
+    }
     spawn.attributes = shared::companion::board::with_quality(spawn.attributes, body.quality);
     let saved = gear.is_some();
     let carrying = gear.unwrap_or_else(|| {
@@ -90,13 +96,14 @@ pub(crate) fn companion_mob(
         }
         _ => tie.kit,
     };
-    let script = kit.script_now(None);
+    let script = kit.script_now(body.job.map(shared::companion::Job::script));
     Mob {
         memory: Memory::default(),
         companion: Some(Tie {
             fearless,
             kit,
             script,
+            job: body.job,
             gear: Some(carrying.clone()),
             gear_changed: false,
             ..tie

@@ -28,6 +28,7 @@ fn kit_of(world: &ServerWorld, save: &CompanionSave) -> Option<shared::companion
         gender: save.gender,
         seed: save.seed,
         quality: save.quality,
+        job: save.companion.job,
     };
     let who = (save.companion.id, save.companion.owner.0);
     let kit = crate::entities::companion::companion_kit(&world.populations.5, who, body);

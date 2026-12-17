@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use shared::behaviour::{Behaviours, Relation};
 use shared::combat::Body;
 use shared::dungeon::Level;
-use shared::grimoire::{Grimoire, MobMagic, Role};
+use shared::grimoire::{Grimoire, Role};
 use shared::id::Id;
 use shared::relief::Relief;
 use shared::spell::{CAST_COST, Spell, Where};
@@ -87,7 +87,7 @@ pub(in crate::entities) fn cast_turn(
         Doing::Fleeing { from, .. } | Doing::Breakout { from, .. } => (Some(from), true),
         _ => return None,
     };
-    let mut magic = MobMagic::of_member(mob.member(), mob.id, cast.grimoire)?;
+    let mut magic = mob.magic(cast.grimoire)?;
     // A hireling likes the spells its script does (PR 12).
     magic.style = mob.magic_style(magic.style);
     let view = view(mob, (level, relief), spots, enemy, fleeing, cast, tick);

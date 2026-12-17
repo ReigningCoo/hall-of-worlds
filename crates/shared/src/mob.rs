@@ -69,7 +69,7 @@ pub use raid::{AMBUSH_BY_ROAD_PERCENT, AMBUSH_OFF_ROAD_PERCENT, RAID_REACH, Raid
 pub use ranged_gear::mob_ammo;
 pub use roster::{ROSTER_MIN, Roster};
 pub use scent::{BASE_SCENT, MOST_SCENT, SCENT_KEPT_FOR, can_smell, scent_strength, smells_for};
-pub use shield_gear::give_mob_shield;
+pub use shield_gear::{give_any_shield, give_mob_shield};
 pub use title::{MobTitle, Occupation};
 pub use trail::{TRAIL_LONGEST, TRAIL_SHORTEST, wild_trail};
 pub use wild::{Habitat, wild_mob_id, wild_spawns};

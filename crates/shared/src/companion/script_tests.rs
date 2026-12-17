@@ -83,3 +83,24 @@ fn a_kit_follows_new_gear_keeping_its_spells() {
     assert!(!now.ranged && now.shield && now.heavy && now.heals);
     assert!(!archer.with_gear([]).ranged);
 }
+
+#[test]
+fn warding_spells_make_a_warder_only_needing_them() {
+    let warder = kit(&[], &[Role::Ward]);
+    assert!(warder.wards);
+    assert_eq!(warder.lacks(Script::Warder), None);
+    assert_eq!(
+        kit(&[], &[]).lacks(Script::Warder),
+        Some(Lack::WardingSpell)
+    );
+    // Only a thinker with nothing to shoot takes it up by itself.
+    assert_eq!(warder.suits(), Script::Guardian);
+    let mut attributes = Attributes::default();
+    attributes.set(
+        Attribute::Intellect,
+        attributes.get(Attribute::Strength) + 1,
+    );
+    let thinker = Kit::of(&attributes, [], [Role::Bless]);
+    assert_eq!(thinker.suits(), Script::Warder);
+    assert_eq!(ScriptDef::of(Script::Warder).style, MagicStyle::Warder);
+}

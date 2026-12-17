@@ -56,6 +56,16 @@ pub fn give_mob_shield(item: &mut Item, kind: CreatureKind) -> bool {
     let Some((_, family, material)) = shield_gear_of(kind) else {
         return false;
     };
+    give_shield(item, family, material)
+}
+
+/// As `give_mob_shield`, and for a kind with none of its own a wooden round
+/// one (a Guardian hireling's, hireling jobs).
+pub fn give_any_shield(item: &mut Item, kind: CreatureKind) -> bool {
+    give_mob_shield(item, kind) || give_shield(item, Family::Round, Material::Linden)
+}
+
+fn give_shield(item: &mut Item, family: Family, material: Material) -> bool {
     let mut rng: Rng = item.id.seed().derive("item form").rng();
     let Some(form): Option<ShieldForm> =
         roll_shield(&mut rng, family, item.made.size, Some(material))

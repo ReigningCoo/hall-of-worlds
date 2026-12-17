@@ -4,7 +4,7 @@
 
 use shared::combat::Wielded;
 use shared::creature::CreatureKind;
-use shared::grimoire::{Grimoire, MobMagic};
+use shared::grimoire::Grimoire;
 use shared::item::{Inventory, Item};
 use shared::ranged::RangedForm;
 use shared::sheet::Attributes;
@@ -48,7 +48,7 @@ impl<'a> Have<'a> {
             potions: (mob.fight.drink.potions.iter())
                 .map(|potion| potion.count)
                 .sum(),
-            caster: MobMagic::of_member(mob.member(), mob.id, grimoire).is_some(),
+            caster: mob.magic(grimoire).is_some(),
         }
     }
 

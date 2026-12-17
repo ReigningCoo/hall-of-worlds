@@ -54,7 +54,14 @@ fn hirelings_are_playable_peoples_as_their_bodies_roll() {
             assert!(hireling.kind.def().playable);
             let body = hireling.spawn();
             assert_eq!(body.gender, hireling.gender);
-            assert_eq!(hireling.script, suited_script(&body));
+            assert_eq!(hireling.script, hireling.job.script());
+            // A fighting job has what its script needs (a birdfolk's darts
+            // may suit Archer better, but a Berserker's axe still serves).
+            if hireling.job.magic().is_none() {
+                let gear = body.gear.iter().map(|(kind, _)| *kind);
+                let kit = crate::companion::Kit::of(&body.attributes, gear, []);
+                assert_eq!(kit.lacks(hireling.script), None, "{:?}", hireling.job);
+            }
             assert!(
                 crate::name::checked(&hireling.given).is_ok(),
                 "{}",
@@ -111,4 +118,45 @@ fn days_go_by_game_minutes() {
     assert_eq!(world_day(0), 0);
     assert_eq!(world_day(DAY_MINUTES - 1), 0);
     assert_eq!(world_day(DAY_MINUTES), 1);
+}
+
+#[test]
+fn every_job_turns_up_and_fighting_jobs_carry_their_weapon() {
+    let mut seen = std::collections::BTreeSet::new();
+    for day in 0..60 {
+        for hireling in board(&town(PoiKind::City, day * 3 + 5), 1, BuildingKind::Inn, day) {
+            seen.insert(hireling.job.key());
+            let gear: Vec<_> = hireling
+                .spawn()
+                .gear
+                .iter()
+                .map(|(kind, _)| *kind)
+                .collect();
+            for kind in hireling.job.gear() {
+                assert!(gear.contains(kind), "{:?} {gear:?}", hireling.job);
+            }
+        }
+    }
+    assert_eq!(seen.len(), Job::ALL.len(), "{seen:?}");
+}
+
+#[test]
+fn jobs_go_on_the_companion_and_old_saves_have_none() {
+    let mut companion = crate::companion::Companion::hireling(
+        crate::id::Id::for_test(1),
+        crate::protocol::CharacterId(crate::id::Id::for_test(2)),
+        "Mara".into(),
+        Default::default(),
+    );
+    assert_eq!(companion.default_script(), None);
+    companion.job = Some(Job::Warder);
+    assert_eq!(
+        companion.default_script(),
+        Some(crate::companion::Script::Warder)
+    );
+    companion.script = Some(crate::companion::Script::Archer);
+    assert_eq!(
+        companion.default_script(),
+        Some(crate::companion::Script::Archer)
+    );
 }

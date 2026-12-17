@@ -3,7 +3,7 @@
 //! who is on the board today (a row each), or one in full with their line,
 //! attributes and gear, the share of coins offered, their wage and Hire.
 
-use shared::companion::{Hireling, Script};
+use shared::companion::Hireling;
 use shared::lang::{Args, Lang};
 use shared::sheet::Attribute;
 use shared::story::Person;
@@ -51,12 +51,7 @@ pub(super) fn show_hirelings(ids: &Ids, talk: &OpenTalk, lang: &Lang, dom: &mut 
 fn show_list(ids: &Ids, hirelings: &[Hireling], lang: &Lang, dom: &mut Dom) {
     dom.empty(&ids.of("hirelings"));
     for (at, hireling) in hirelings.iter().enumerate() {
-        let args = Args::new()
-            .name("name", full_name(lang, hireling))
-            .name("creature", hireling.kind.def().name)
-            .name("quality", format!("{:?}", hireling.quality))
-            .name("script", script_name(lang, hireling.script))
-            .count("wage", i64::from(hireling.wage));
+        let args = named(lang, hireling).count("wage", i64::from(hireling.wage));
         let row = lang.render("hireling-row", &args).unwrap_or_default();
         dom.copy_template(&ids.of("hireling"), &ids.of("hirelings"), at);
         dom.set_text(&ids.at("hireling", at), row);
@@ -65,12 +60,7 @@ fn show_list(ids: &Ids, hirelings: &[Hireling], lang: &Lang, dom: &mut Dom) {
 
 /// One in full.
 fn show_one(ids: &Ids, hireling: &Hireling, share: u8, lang: &Lang, dom: &mut Dom) {
-    let title = format!(
-        "{}, {} ({:?})",
-        full_name(lang, hireling),
-        hireling.kind.def().name,
-        hireling.quality
-    );
+    let title = (lang.render("hireling-title", &named(lang, hireling))).unwrap_or_default();
     dom.set_text(&ids.of("h_title"), title);
     let line = format!("hireling-line-{}", hireling.line);
     let args = Args::new().name("name", &hireling.given);
@@ -117,8 +107,13 @@ fn full_name(lang: &Lang, hireling: &Hireling) -> String {
     (person.full_name(lang)).unwrap_or_else(|_| hireling.given.clone())
 }
 
-/// A script's name, as the Companions panel words it.
-fn script_name(lang: &Lang, script: Script) -> String {
-    let key = format!("hireling-script-{script:?}").to_lowercase();
-    plain(lang, &key)
+/// Who they are, as a row and the title word them: their name, their job
+/// ("Mara Tull, healer"), kind and quality.
+fn named(lang: &Lang, hireling: &Hireling) -> Args {
+    let job = plain(lang, &format!("hireling-job-{}", hireling.job.key()));
+    Args::new()
+        .name("name", full_name(lang, hireling))
+        .name("job", job)
+        .name("creature", hireling.kind.def().name)
+        .name("quality", format!("{:?}", hireling.quality))
 }

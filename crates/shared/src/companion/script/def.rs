@@ -79,6 +79,16 @@ impl ScriptDef {
                 leash: None,
                 flank: 30,
             },
+            // Hireling jobs (owner, 2026-12-17): by its owner like a
+            // Healer, a little bolder, liking Ward and Bless spells.
+            Script::Warder => Self {
+                style: MagicStyle::Warder,
+                courage: -10,
+                fearless: false,
+                keeps_range: true,
+                leash: Some(4),
+                flank: 0,
+            },
         }
     }
 
