@@ -1,0 +1,82 @@
+# Endgame: plan
+
+An optional endgame with a story leading to it and an impact when it is reached. Something big and nasty wants to take over the Hall of Worlds; if it won, everyone would lose the Hall and its gates. The way to it runs through dark gates on every planet, guarded by void creatures, through runes learnt by relighting them, and through the Astrolabe in The Way Inn's foyer, which sets where you step out onto the Hall. Each character lives it in a personal time loop: dying returns them to their bed at the inn, and winning rewinds the threat for them alone. Not built; no PR split yet.
+
+Our own lore throughout: nothing taken from other people's books, films or games.
+
+## Owner's decisions (2026-12-16)
+
+### Story
+1. Something big and nasty wants to take over the Hall. The lore: the **Stewards**, a vanished order who built the Hall and kept the inn, and a Hall that is failing.
+2. **A personal time loop.** A character's victory rewinds the threat for them; the shared world never changes under anyone.
+3. **Afterwards Garrick becomes the new master of the gates** (bittersweet). He stays innkeeper for everyone who hasn't won, while winners see a successor at the inn (a different-looking mob).
+4. **Rewards:** changes to the inn, signature powers, and a hint in hindsight at a bigger story the Hall and its planets are only a small part of (room for expansions).
+
+### Death is part of the loop
+5. Dying returns a character to their own bed at the inn. Others in the inn are implied to have carried them in. **Ironman stays final:** no loop, and none of these lines.
+6. Garrick's lines escalate:
+   - on a new character's first arrival, they seem familiar but he can't place it;
+   - on their first death, he starts the same speech, then catches himself ("...wait a minute, have I said this to you before?");
+   - after a couple more deaths, they already know all this, and next time they can just come downstairs when they feel better.
+
+### Dark gates (shared per server)
+7. From the start, **one gate per planet is dark**, picked pseudo-randomly. A dark gate has no magic field on the Hall side, and the gate itself looks dark and cracked or burnt instead of white marble. On the planet side it looks different too, with sputtering magic and burn marks.
+8. **Guarded:** every broken gate has a boss on the planet side, most with a group, made of **void creatures**: a subset of the normal races, jet black, with a faint starfield skin that gives them a little shape. Stealth can get past them. While the gate stays unfixed, they respawn or come out of the gate after a while.
+9. **Reconnecting** it from the planet side starts about an hour of recovery, on a logarithmic curve with a clear "fully restored" moment. When it is fully restored, any void creatures left despawn into the gate, where players can watch.
+10. **Runes are learnt only by crossing back through a recovering gate.** Anyone travelling through it during that hour gains one: the first rune not yet known in that gate's code.
+11. **24 hours after a planet's gate is restored, a different gate on it goes dark.**
+12. **The hook:** the first time a player sees a dark gate, a quest is added to talk to Garrick about it at the inn.
+
+### Runes and the Astrolabe
+13. **Runes are knowledge** (a magic signature), not items. Known and unknown runes are drawn differently everywhere.
+14. **The Astrolabe** stands in the inn's foyer, opposite the table, facing into the middle of the room: a vertical stone wedge, wider than deep, every face leaning inwards. On its face are carved runes showing the address of the most recent gate, coloured like the gates' own codes, with golden handprints on either side of them. It is made of the same mithril-veined marble as the gates.
+15. **Above the runes, a crystal window** shows the planet it points at, drawn by the existing `planet_view` renderer:
+    - a golden glow round the window when the address is a real gate;
+    - black and "dead" when the address is invalid;
+    - smeared and distorted as the planet turns when the chosen gate is broken. Seeing this adds the same "ask Garrick about the broken gates" quest as seeing a dark gate in the Hall.
+16. **Its panel** (a click or tap) has the same look:
+    - the window: a click or tap changes to another planet you know;
+    - the left and right hands: cycle through that planet's 16 gates, including ones never visited;
+    - each known rune glows and can be clicked or tapped to change it, which shows the other known runes underneath and turns the address rune's glow red. Changing a rune needs both the old rune and the new one known, so any change takes two runes.
+17. **It sets where you step out of the inn:** onto the Hall, directly opposite the chosen gate.
+18. An address that isn't a real gate means you can't leave the inn. Leaving the Astrolabe with an invalid address resets it to the most recent valid one.
+
+### The Hall staggered (built separately, now)
+19. One side of the Hall is offset, so the gates stagger. The inn's way out for a gate is then the void tile directly opposite it: the existing ways in, halfway between two gates in a row, line up with the gate on the other side.
+20. **Beyond the Hall:** an 8-rune address of eight different runes, the same for everyone on a server, dialled once a character knows all eight of its runes (able to change every rune in it). How many crossings that takes varies. It is only hinted at until then.
+
+### Gate material (built separately, now)
+21. Every gate is marble with thin slivers of mithril (silver) flowing through it, drawn by a shader: veins that look almost liquid but are solid. The Astrolabe uses the same material.
+
+### The ladder and play
+22. Dark gates and their void bosses, then places beyond the Hall, then the final place: a journey with its own rules, then the fight. **Instanced per character or group, scaling with its size.**
+23. Solo play is helped by hirelings and pets (`companions.md`, built).
+
+## How it sits on what exists
+
+- **Gates and addresses** (`shared/hall.md`): a gate's `GateAddress` is a planet seed and one of its 16 entrances; `GateCode` is its 7 runes (35 bits: design and address), with a design check that catches a mistyped code, and every rune is drawn from `RUNE_STROKES`, never a font. A rune "known" is one of the 32 `RUNES`, so a character's knowledge fits in 32 bits; "the first rune not yet known in that gate's code" reads the gate's `GateCode` left to right. The Astrolabe's address is a `GateCode`; "a real gate" is `GateCode::place()` returning one, so invalid addresses are exactly the ones the design check refuses. The key beyond the Hall is 8 runes, one more than a gate's code, so it can never be mistaken for one.
+- **The 16 ways onto a planet** (`shared/world_gate.md`): the hands cycle through `WorldGates::find`'s order, the same as `GateAddress::entrance()`. Dark gates are among these 16; "a different gate goes dark" picks another entrance. Crossing a planet between gates is however far apart its World Gates stand: the planet scale plan (queued) changes that spacing, so nothing here counts on a distance.
+- **The inn's ways in and out** (`shared/hall.md`'s `inn_way`, `the-way-inn.md`): today leaving the inn returns you to the walkway tile you stepped off from (saved on the character). The Astrolabe replaces that tile with the one opposite its chosen gate (`inn_way_opposite`, added with the stagger). The foyer's chair, table and chests were placed "only for looks, later the means to choose where you step out" (`the-way-inn.md` decision 5): the Astrolabe is that.
+- **Per viewer** (`inn-folk.md`'s `Mob::seen_by`): already shows a personal Garrick to a new character alone. The winner's successor, and Garrick missing for them, are the same rule turned round: each instance's innkeeper seen by those who haven't won, a successor by those who have.
+- **Garrick's lines** (`shared/tutorial.md`, `inn-folk.md`): the welcome dialog in his voice and the tutorial chain (`InnQuest`, `TutorialBook`) are where the déjà vu lines, the "ask Garrick about the broken gates" quest and the endgame's chain would go: a new `InnQuest` or a chain of its own beside it, words in `tutorial.ftl` or a new file.
+- **Death** (`shared/difficulty.md`): today a dead character takes their difficulty's rust (Normal 8 hours, Hard 24), drops what Hard and Ironman drop where they fell, and is put out of the site onto the world map (owner, 2026-11-07, "for now"; the server's `connections/combat/struck.rs`); Ironman is deleted. The bed return replaces only where they wake: in their own tier-1 room (`shared::inn::welcome`'s spot), the costs unchanged. Ironman keeps permanent death.
+- **Instancing** (`quests.md`, `groups.md`): quest dungeons are one copy per character, shared by group mates inside, reset an hour after leaving; The Way Inn's instances join a mate's. Places beyond the Hall and the final place follow the same pattern.
+- **Scaling with a group:** group size is `HOW_GROUP_SIZE` (6 by default). Whether companions count when scaling is in the `todo-companions-leftovers` memory and the open questions below.
+- **Stories** (`shared/story.md`): bosses get names and epithets from seeds (`Boss::new`); a void boss can be named the same way. The Stewards' story is fixed lore, more like the tutorial's words than a generated `Story`.
+- **The window** (`client/planet_view.md`): already draws any planet by seed as a turning globe with its World Gates ringed. The Astrolabe needs it in a smaller frame, with a glow, a dead black and a smeared look; it is a debug view now, also planned as the loading screen between planets.
+- **Void creatures:** a look over existing kinds (models are built from each kind's layout, `client: item_art`), not new kinds: jet black with a starfield skin, a shader like the gates' own.
+- **Sneaking past them:** `shared/noise.md`, `shared/alertness.md` (Sneak and the sneaking eye) already work on any mob.
+
+## Open questions
+
+- **The Astrolabe:** with the window and hands reaching any gate of a known planet, what knowing runes adds beyond reaching new planets and the key beyond the Hall. Whether "known planets" means planets visited, or planets whose codes you've seen.
+- **Hints:** how the key beyond the Hall is hinted at before it can be worked out.
+- **Void creatures:** which races they come from, and how bosses scale.
+- **Where dark gates' state is kept:** a sparse store per touched planet, the starting dark gate rolled from the server's seed (planets are never all made, so only touched ones keep anything).
+- **Story beats:** what relighting a gate gives besides runes, now that dark gates are everywhere, and how the Stewards' story is told.
+- **Death:** where a death outside the loop's reach leaves you (a dead group mate's body, say), and how the bed return fits `shared::difficulty`'s costs (whether Easy, Normal and Hard differ in it).
+- **The signature:** what it does besides travel (sealing rooms, marking places, names in the Hall).
+- **The end:** the final journey's rules, and the big bad itself.
+- **The winner's inn:** what it looks like with the successor, and Garrick's farewell.
+- **Groups:** whose loop a group follows, and whether mates who haven't won count it.
+- **Companions:** whether hirelings and pets count in a group's size when scaling instances and bosses.

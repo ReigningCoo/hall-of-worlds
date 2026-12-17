@@ -2444,3 +2444,19 @@ Owner, 2026-12-15 (butchered parts plan PR 1). Testicles are no longer a part th
 ## 2026-12-16: Companions: hirelings and pets as owned mobs
 
 Owner, 2026-12-16 (companions plan, `companions.md`). Pets and hirelings share one layer, `shared::companion`: a mob owned by a character, saved with that character rather than with a site, following them everywhere on the escorts' code, Kin to its owner and Ally to their group, knocked out at 0 Health rather than killed. How many may be with you is a game rule both sides check: `max(1, ⌊∛skill%⌋)` from Social › Animals for pets and Social › Leading for hirelings (escortees counting as hirelings), never more with you than the group size, and hirelings taking group slots (players + invites + every member's hirelings ≤ `HOW_GROUP_SIZE`); the rest are kept at The Way Inn, one a bed or pet bed. Animals became a branch with Taming and Training under it, keeping its path so saved practice stays. Escort quests' escortees become quest hirelings (PR 14). Built in 15 PRs (#987–#1000, then the players' page `docs/companions.md`), on the protocol's `ClientMessage::Companion` / `ServerMessage::Companion`; the server's `entities/companion` and `companions` keep them in the world. Claude's first-guess numbers (wages, morale, taming, training, patience) are listed in `companions.md` for the owner to check.
+
+## 2026-12-16: Endgame: shared dark gates, a personal story
+
+Owner, 2026-12-16 (endgame plan, `endgame.md`, not built). Dark gates are shared per server: one gate per planet is dark from the start, relit by anyone from the planet side, and another on that planet goes dark 24 hours after it is restored, so everyone sees the same gates broken and mended. The story is personal: a character's victory rewinds the threat for them alone (a time loop), and the shared world never changes under anyone. What a winner sees differently (Garrick gone, a successor at the inn) is shown per viewer, as `Mob::seen_by` already does for the welcome.
+
+## 2026-12-16: Runes are character knowledge
+
+Owner, 2026-12-16 (endgame plan). Runes are a magic signature a character knows, not items: they can't be traded, dropped or lost. One is learnt by crossing back through a gate during its hour of recovery (the first rune of that gate's code not yet known). Known and unknown runes are drawn differently everywhere runes are shown.
+
+## 2026-12-16: Travel by code only through the inn's Astrolabe
+
+Owner, 2026-12-16 (endgame plan). Dialling a gate's code is done only at the Astrolabe in The Way Inn's foyer, and only sets where you step out of the inn: onto the Hall, directly opposite the chosen gate (the Hall staggered so each way in faces a gate). There is no dialling at gates themselves or elsewhere; the way beyond the Hall is an 8-rune address dialled there too. An address that isn't a real gate keeps you in the inn.
+
+## 2026-12-16: Death returns you to your bed at the inn (Ironman stays final)
+
+Owner, 2026-12-16 (endgame plan). Part of the time loop: dying wakes a character in their own bed at The Way Inn, instead of on the world map outside the site (the "for now" rule of 2026-11-07), with Garrick's déjà vu lines growing with each death. The difficulty's costs (rust, what Hard drops) are unchanged; Ironman still deletes the character, with no loop and none of these lines.
