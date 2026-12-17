@@ -1,13 +1,15 @@
 //! The Hall of Worlds' own looks, over the dungeon view that draws its floor:
 //! the World Gates' models, with their codes in runes and water running down
-//! their openings, orange for gates the player has gone through. `GateModel`
-//! and `GateWater` are for World Gates on the world map too. See `docs/context/client/hall_view.md`.
+//! their openings, orange for gates the player has gone through, in marble
+//! veined with mithril (`stone`). `GateModel`, `GateWater` and `GateStone` are
+//! for World Gates on the world map too. See `docs/context/client/hall_view.md`.
 
 mod bend;
 mod gate;
 mod place;
 mod raise;
 mod sight;
+mod stone;
 mod visited;
 mod water;
 mod worn;
@@ -19,6 +21,7 @@ use shared::protocol::LevelKind;
 use crate::common::{CurrentDungeon, GameView};
 use crate::view3d::View3dSystems;
 pub use gate::GateModel;
+pub use stone::{GateStone, GateStoneMaterial, stone_coords};
 pub use visited::{GateWater, VisitedGates};
 
 pub struct HallViewPlugin;
@@ -26,6 +29,8 @@ pub struct HallViewPlugin;
 impl Plugin for HallViewPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(MaterialPlugin::<water::GateWaterMaterial>::default())
+            .add_plugins(MaterialPlugin::<GateStoneMaterial>::default())
+            .init_resource::<GateStone>()
             .init_resource::<place::Gates>()
             .init_resource::<worn::Worn>()
             .init_resource::<VisitedGates>()
@@ -53,7 +58,8 @@ impl Plugin for HallViewPlugin {
                 OnExit(GameView::Dungeon),
                 (place::remove_gates, worn::remove_worn),
             )
-            .add_systems(Update, sight::hall_reach.after(View3dSystems::Place));
+            .add_systems(Update, sight::hall_reach.after(View3dSystems::Place))
+            .add_systems(Update, stone::follow_motion);
     }
 }
 

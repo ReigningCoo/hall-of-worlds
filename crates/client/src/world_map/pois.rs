@@ -170,7 +170,8 @@ pub(super) fn add_models(
 
 impl PoiMeshes {
     /// Puts a model (and its outline, shown while the mouse is over it) on a
-    /// token's view, on a flat base: octagonal for `town`, else round.
+    /// token's view, on a flat base: octagonal for `town`, else round. Gives
+    /// back the model's entity.
     pub(super) fn attach(
         &mut self,
         commands: &mut Commands,
@@ -179,7 +180,7 @@ impl PoiMeshes {
         owner: Entity,
         (mesh, outline_mesh): ModelMeshes,
         town: bool,
-    ) {
+    ) -> Entity {
         // White, so what shows is the mesh's own colours.
         let material = self
             .material
@@ -234,6 +235,7 @@ impl PoiMeshes {
             ))
             .id();
         commands.entity(view).add_children(&[base, model, outline]);
+        model
     }
 }
 
