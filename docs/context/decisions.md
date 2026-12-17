@@ -2447,7 +2447,7 @@ Owner, 2026-12-16 (companions plan, `companions.md`). Pets and hirelings share o
 
 ## 2026-12-16: Endgame: shared dark gates, a personal story
 
-Owner, 2026-12-16 (endgame plan, `endgame.md`, not built). Dark gates are shared per server: one gate per planet is dark from the start, relit by anyone from the planet side, and another on that planet goes dark 24 hours after it is restored, so everyone sees the same gates broken and mended. The story is personal: a character's victory rewinds the threat for them alone (a time loop), and the shared world never changes under anyone. What a winner sees differently (Garrick gone, a successor at the inn) is shown per viewer, as `Mob::seen_by` already does for the welcome.
+Owner, 2026-12-16 (endgame plan, `endgame.md`, not built). Dark gates are shared per server: one gate per planet is dark from the start, relit by anyone from the planet side, and another on that planet goes dark 24 hours after it is restored, so everyone sees the same gates broken and mended. The story is personal: a character's victory rewinds the threat for them alone (a time loop), and the shared world never changes under anyone. What a winner sees differently (Garrick gone, a successor at the inn) is shown per viewer, as `Mob::seen_by` already does for the welcome. Owner, 2026-12-17: a group sees broken gates and void creatures while any member hasn't finished the main story; a winner alone, or with only winners, still sees a dark gate's marble damaged but the gate works for them. Void creatures go further than groups: whenever anyone near could see them, they are there for everyone near (minimap too), so strangers can help each other (community over consistency). The dark gates' state is kept outside any planet's data, as both the Hall and the planet read it.
 
 ## 2026-12-16: Runes are character knowledge
 
@@ -2459,7 +2459,7 @@ Owner, 2026-12-16 (endgame plan). Dialling a gate's code is done only at the Ast
 
 ## 2026-12-16: Death returns you to your bed at the inn (Ironman stays final)
 
-Owner, 2026-12-16 (endgame plan). Part of the time loop: dying wakes a character in their own bed at The Way Inn, instead of on the world map outside the site (the "for now" rule of 2026-11-07), with Garrick's déjà vu lines growing with each death. The difficulty's costs (rust, what Hard drops) are unchanged; Ironman still deletes the character, with no loop and none of these lines.
+Owner, 2026-12-16 (endgame plan). Part of the time loop: dying wakes a character in their own bed at The Way Inn, instead of on the world map outside the site (the "for now" rule of 2026-11-07), with Garrick's déjà vu lines growing with each death. The difficulty's costs (rust, what Hard drops) are unchanged; Ironman still deletes the character, with no loop and none of these lines. Owner, 2026-12-17: in the final battle, which can only be reached by trying it again, what Hard drops goes into the chest in the character's own room instead.
 
 ## 2026-12-16: The Hall staggered, every way in opposite a gate
 
