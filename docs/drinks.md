@@ -1,6 +1,6 @@
 ---
 title: Drinks
-nav_order: 9
+nav_order: 10
 parent: Gameplay
 ---
 
