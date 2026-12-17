@@ -14,7 +14,7 @@ mod quick;
 use bevy::prelude::*;
 use shared::item::Inventory;
 use shared::protocol::{ClientMessage, TradeAsk};
-use shared::trade::Place;
+use shared::trade::{Place, Share};
 
 use super::super::hold::{Target, drop_move};
 use super::super::{HeldBy, Holding};
@@ -23,7 +23,7 @@ use crate::common::{
     GaveItem, HeldOverGifts, HeldStock, Trading, buying_box, own_side, receive_box,
 };
 use crate::connection::ToServer;
-pub(super) use quick::quick_in_trade;
+pub(super) use quick::{quick_in_trade, sharing};
 
 /// Whether `item`, held from `from`'s grid, may be let go on `to`'s: back
 /// where it came from, or between a shop's stock and the Buying box (never
@@ -68,13 +68,28 @@ pub(super) fn let_go_in_trade(
     // Let go on the own side (Selling): sold, or offered.
     let selling = aim == Target::Someone(own_side());
     if selling && holding.stock.is_none() {
-        // Only whole things: part of a stack would be new.
-        let part = holding.group.take().is_some() | holding.counted.take().is_some();
-        if !part && trading.with.is_some() {
-            // To a character, `trade` offers it where it lands.
-            if trading.between.is_none() {
-                send(TradeAsk::Sell { item: held.item.id });
-            }
+        let part = match (holding.group.take(), holding.counted.take()) {
+            (Some((_, items)), _) => Some(items.into_iter().map(Share::one).collect()),
+            (_, Some((stack, count))) => Some(vec![Share { item: stack, count }]),
+            _ => None,
+        };
+        let whole = carried.find(held.item.id).map(Share::whole);
+        let shares: Vec<Share> = part.clone().or(whole.clone()).unwrap_or_default();
+        // A thing on its own, offered to a character, lands where let go
+        // (`trade` sends it); parts and stacks of several go a share at a
+        // time, to the first free places.
+        let where_let_go = part.is_none() && whole.is_some_and(|whole| whole.len() == 1);
+        if trading.with.is_none() || trading.asking {
+            return true;
+        }
+        let to_character = trading.between.is_some();
+        if !to_character || !where_let_go {
+            sharing(&shares, trading, carried)
+                .into_iter()
+                .for_each(&mut send);
+        }
+        if !to_character || where_let_go {
+            // Where it was let go: offered there (`trade`), or noted.
             if let Some(gift) = over_gifts.0.filter(|gift| gift.to == own_side()) {
                 gave.write(GaveItem(gift));
             }

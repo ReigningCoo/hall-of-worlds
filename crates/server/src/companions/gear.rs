@@ -27,7 +27,7 @@ pub(crate) fn hireling_takes(client: &Client, world: &ServerWorld, who: Id, item
     if !hireling && !super::morale::own_follower(client, who) {
         return true;
     }
-    let Some(item) = client.inventory.find(item) else {
+    let Some(item) = client.inventory.member(item) else {
         return true; // Refused as not carried instead.
     };
     if item.kind.coin_value().is_some() {

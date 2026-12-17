@@ -14,12 +14,23 @@ use crate::sites::{self};
 
 pub(super) mod salt;
 
-/// Answers a message about items. Whether the client is still welcome.
+/// Answers a message about items, then keeps any open trade on what is
+/// carried (`trade::follow_carried`). Whether the client is still welcome.
 pub(super) fn answer_items(
     client: &mut Client,
     message: ClientMessage,
     world: &mut ServerWorld,
 ) -> bool {
+    let before = super::trade::trade_open(client).then(|| client.inventory.clone());
+    let welcome = answer_now(client, message, world);
+    match before {
+        Some(before) => welcome && super::trade::follow_carried(client, &before),
+        None => welcome,
+    }
+}
+
+/// Answers a message about items.
+fn answer_now(client: &mut Client, message: ClientMessage, world: &mut ServerWorld) -> bool {
     // Part of a stack: lifted out on its own, then dealt with as anything is.
     let message = match stack_parts::lift(client, message) {
         Ok(message) => message,

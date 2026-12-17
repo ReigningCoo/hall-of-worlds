@@ -21,8 +21,10 @@ pub enum TradeAsk {
     Buy { item: Id, at: Option<BoxPlace> },
     /// Something in the Buying box put back in the stock.
     Unbuy { item: Id },
-    /// Something carried to sell: it stays carried until completed.
-    Sell { item: Id },
+    /// Something carried to sell: it stays carried until completed. `item`
+    /// alone, even from inside a stack, or `count` of a counted stack (1
+    /// for anything else; `trade::Share`).
+    Sell { item: Id, count: u32 },
     /// Something being sold, or offered to a character, taken back.
     Unsell { item: Id },
     /// Something carried put on one's side of a trade with a character, or
@@ -46,6 +48,9 @@ pub enum TradeAsk {
     Complete,
     /// Closing it, or giving up asking: nothing moves.
     Close,
+    /// Cancel: everything taken out of the trade (with a character, one's
+    /// own side emptied and unlocked), the trade staying open. Never refused.
+    Clear,
 }
 
 /// What the server tells of a trade.

@@ -9,10 +9,11 @@
 
 use shared::item::Inventory;
 use shared::protocol::{ClientMessage, TradeAsk};
+use shared::trade::Share;
 
 use super::super::super::hold::QuickFrom;
 use super::super::Outbox;
-use crate::common::{buying_box, own_side};
+use crate::common::{Trading, buying_box, own_side};
 use crate::connection::ToServer;
 
 /// Does the quick move in the trade, if one is open and this is for it:
@@ -32,13 +33,23 @@ pub(in crate::inventory::hold_items) fn quick_in_trade(
         QuickFrom::Carried(id) if carried.in_bin(id) || carried.placed(id).is_none() => {
             return false;
         }
-        QuickFrom::Carried(id) if trading.is_selling(id) => Some(TradeAsk::Unsell { item: id }),
-        QuickFrom::Carried(id) => match &trading.between {
-            Some(between) => (between.mine.first_free(id, carried)).map(TradeAsk::Offer),
-            // Still asking them: nothing to put it on yet.
-            None if trading.asking => None,
-            None => Some(TradeAsk::Sell { item: id }),
-        },
+        // Anything of it in the trade comes out; else all of it goes in.
+        QuickFrom::Carried(id) => {
+            let Some(item) = carried.find(id) else {
+                return true;
+            };
+            let sold = trading.sold_of(item);
+            let asks = match sold.is_empty() {
+                true => sharing(&Share::whole(item), trading, carried),
+                false => (sold.iter())
+                    .map(|share| TradeAsk::Unsell { item: share.item })
+                    .collect(),
+            };
+            for ask in asks {
+                out.to_server.write(ToServer(ClientMessage::Trade(ask)));
+            }
+            return true;
+        }
         QuickFrom::Stock { with: from, item } if from == own_side() => {
             Some(TradeAsk::Unsell { item })
         }
@@ -61,4 +72,35 @@ pub(in crate::inventory::hold_items) fn quick_in_trade(
         out.to_server.write(ToServer(ClientMessage::Trade(ask)));
     }
     true
+}
+
+/// The asks putting these shares of what is carried in the trade: sold to a
+/// shop, or offered to a character, each in the first free place on the own
+/// side after those before it. None while still asking them.
+pub(in crate::inventory::hold_items) fn sharing(
+    shares: &[Share],
+    trading: &Trading,
+    carried: &Inventory,
+) -> Vec<TradeAsk> {
+    let Some(between) = &trading.between else {
+        if trading.asking {
+            return Vec::new();
+        }
+        let sell = |share: &Share| TradeAsk::Sell {
+            item: share.item,
+            count: share.count,
+        };
+        return shares.iter().map(sell).collect();
+    };
+    let mut side = between.mine.clone();
+    let mut asks = Vec::new();
+    for &share in shares {
+        let Some(offer) = side.first_free(share, carried) else {
+            continue;
+        };
+        if side.offer(offer, carried).is_ok() {
+            asks.push(TradeAsk::Offer(offer));
+        }
+    }
+    asks
 }

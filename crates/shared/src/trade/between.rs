@@ -6,20 +6,38 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::Refusal;
+use super::{Refusal, Share};
 use crate::id::Id;
 use crate::item::{Inventory, Item, Rotation};
 
 /// How many cells wide and high each side of a trade is.
 pub const SIDE_CELLS: u8 = 8;
 
-/// Something carried put on one's side of a trade, where it lies there.
+/// Something carried put on one's side of a trade, where it lies there: a
+/// share of it (`Share`), `count` of a counted stack and 1 for anything
+/// else. The Buying box's things are offers too, always 1.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Offer {
     pub item: Id,
+    #[serde(default = "one")]
+    pub count: u32,
     pub x: u8,
     pub y: u8,
     pub rotation: Rotation,
+}
+
+fn one() -> u32 {
+    1
+}
+
+impl Offer {
+    /// The share of what is carried it puts in the trade.
+    pub fn share(&self) -> Share {
+        Share {
+            item: self.item,
+            count: self.count,
+        }
+    }
 }
 
 /// One side of a trade: what its character offers, and whether they are
@@ -50,7 +68,8 @@ impl Side {
     /// against what is `carried`: it must be carried, tradeable, and fit in
     /// the side beside the rest. Unlocks the side.
     pub fn offer(&mut self, offer: Offer, carried: &Inventory) -> Result<(), Refusal> {
-        let item = carried.find(offer.item).ok_or(Refusal::NotCarried)?;
+        let item = carried.share_of(offer.share()).ok_or(Refusal::NotCarried)?;
+        let item = &item;
         if !for_trade(item) {
             return Err(Refusal::NotForSale);
         }
@@ -58,15 +77,16 @@ impl Side {
         let within = |other: &Offer| {
             other.item != offer.item
                 && carried
-                    .find(other.item)
-                    .is_some_and(|outer| holds(outer, offer.item) || holds(item, other.item))
+                    .share_of(other.share())
+                    .is_some_and(|outer| holds(&outer, offer.item) || holds(item, other.item))
         };
         if self.offers.iter().any(within) {
             return Err(Refusal::AlreadyIn);
         }
         let mut taken = [[false; SIDE_CELLS as usize]; SIDE_CELLS as usize];
         for other in self.offers.iter().filter(|other| other.item != offer.item) {
-            let shape = carried.find(other.item).ok_or(Refusal::NotCarried)?.shape();
+            let other_item = carried.share_of(other.share()).ok_or(Refusal::NotCarried)?;
+            let shape = other_item.shape();
             for (x, y) in cells(shape.turned(other.rotation), other.x, other.y) {
                 taken[y as usize][x as usize] = true;
             }
@@ -87,8 +107,8 @@ impl Side {
     /// Where `item`, carried, would go on this side put in the first free
     /// place (along each row from the top left, turned a quarter if it fits
     /// only so), as a right-click puts it: `None` if it can't go at all.
-    pub fn first_free(&self, item: Id, carried: &Inventory) -> Option<Offer> {
-        carried.find(item)?;
+    pub fn first_free(&self, share: Share, carried: &Inventory) -> Option<Offer> {
+        carried.share_of(share)?;
         let places = (0..SIDE_CELLS).flat_map(|y| (0..SIDE_CELLS).map(move |x| (x, y)));
         let places: Vec<(u8, u8)> = places.collect();
         [Rotation::None, Rotation::None.next()]
@@ -96,7 +116,8 @@ impl Side {
             .find_map(|rotation| {
                 places.iter().find_map(|&(x, y)| {
                     let offer = Offer {
-                        item,
+                        item: share.item,
+                        count: share.count,
                         x,
                         y,
                         rotation,
@@ -117,14 +138,19 @@ impl Side {
     /// Whether everything offered is still carried and tradeable: what
     /// settling checks first.
     pub fn still_carried(&self, carried: &Inventory) -> bool {
-        (self.offers.iter()).all(|offer| carried.find(offer.item).is_some_and(for_trade))
+        (self.offers.iter())
+            .all(|offer| (carried.share_of(offer.share())).is_some_and(|item| for_trade(&item)))
     }
 
     /// What is offered, taken out of `carried` (with all in it), in order:
     /// `None`, and `carried` as it was, if anything has gone.
-    pub fn hand_over(&self, carried: &mut Inventory) -> Option<Vec<Item>> {
+    pub fn hand_over(
+        &self,
+        carried: &mut Inventory,
+        new_id: &mut impl FnMut() -> Id,
+    ) -> Option<Vec<Item>> {
         let mut trial = carried.clone();
-        let items = self.offers.iter().map(|offer| trial.hand_over(offer.item));
+        let items = (self.offers.iter()).map(|offer| trial.take_share(offer.share(), new_id));
         let items = items.collect::<Option<Vec<Item>>>()?;
         *carried = trial;
         Some(items)

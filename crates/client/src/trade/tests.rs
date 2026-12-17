@@ -42,6 +42,7 @@ fn sword(n: u128) -> Item {
 fn buying(item: &Item) -> (Offer, Item) {
     let buy = Offer {
         item: item.id,
+        count: 1,
         x: 0,
         y: 0,
         rotation: Rotation::None,

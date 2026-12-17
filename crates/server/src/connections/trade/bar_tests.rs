@@ -110,7 +110,7 @@ fn a_barkeep_buys_nothing() {
     (test.client.inventory)
         .give(sword, limits, &mut crate::ids::new_id)
         .unwrap();
-    let answers = test.send(&[ClientMessage::Trade(TradeAsk::Sell { item })]);
+    let answers = test.send(&[ClientMessage::Trade(TradeAsk::Sell { item, count: 1 })]);
     assert!(news(&answers).contains(&TradeNews::Refused(Refusal::NotForSale)));
 }
 

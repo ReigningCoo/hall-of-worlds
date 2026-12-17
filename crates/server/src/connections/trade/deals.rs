@@ -27,6 +27,7 @@ pub(in crate::connections) fn do_deals(clients: &mut [Client], worlds: &mut Serv
             match ask {
                 DealAsk::Open(with) => super::deal_open::open_deal(clients, world, i, with),
                 DealAsk::Change(ask) => super::deal_change::change_deal(clients, world, i, ask),
+                DealAsk::Followed => tell_pair(clients, i, partner(clients, i)),
             }
         }
     }
@@ -106,15 +107,23 @@ fn keep_dealing(clients: &mut [Client], world: &mut ServerWorld, i: usize) {
         return;
     }
     let client = &mut clients[i];
+    let carried = &client.inventory;
     let gone: Vec<Id> = (dealing.side.offers.iter())
-        .filter(|offer| !client.inventory.find(offer.item).is_some_and(for_trade))
+        .filter(|offer| {
+            !carried
+                .share_of(offer.share())
+                .is_some_and(|item| for_trade(&item))
+        })
         .map(|offer| offer.item)
         .collect();
-    if gone.is_empty() {
+    let Some(dealing) = &mut client.trade.dealing else {
         return;
-    }
-    if let Some(dealing) = &mut client.trade.dealing {
-        gone.iter().for_each(|&item| dealing.side.take_back(item));
+    };
+    // What has gone drops out, a count beyond what is carried is cut.
+    let followed = dealing.side.follow(carried, carried);
+    gone.iter().for_each(|&item| dealing.side.take_back(item));
+    if gone.is_empty() && !followed {
+        return;
     }
     tell_pair(clients, i, j);
 }

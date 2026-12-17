@@ -9,7 +9,7 @@ use bevy::prelude::*;
 use shared::id::Id;
 use shared::item::Item;
 use shared::site::BuildingKind;
-use shared::trade::{Between, Offer, Rates, Totals, TradingSetting, due, shop_asks};
+use shared::trade::{Between, Offer, Rates, Share, Totals, TradingSetting, due, shop_asks};
 use shared::value::total;
 
 mod partners;
@@ -51,8 +51,9 @@ pub struct Trading {
     pub asking: bool,
     /// The shop's rates for this character, and its kind, once told.
     pub terms: Option<(Rates, BuildingKind)>,
-    /// What is being sold, still carried.
-    pub selling: Vec<Id>,
+    /// What is being sold or offered, still carried: shares of it (one of a
+    /// stack alone, or part of a counted one).
+    pub selling: Vec<Share>,
     /// What is being bought, still the shop's, and where it lies in the
     /// Buying box.
     pub buying: Vec<(Offer, Item)>,
@@ -66,8 +67,11 @@ impl Trading {
         self.buying.iter().find(|(buy, _)| buy.item == item)
     }
 
-    pub fn is_selling(&self, item: Id) -> bool {
-        self.selling.contains(&item)
+    /// What of `item` (any of a stack's members) is sold or offered: the
+    /// shares taken out again by a right-click.
+    pub fn sold_of(&self, item: &Item) -> Vec<Share> {
+        let mine = |share: &&Share| item.members().any(|one| one.id == share.item);
+        self.selling.iter().filter(mine).copied().collect()
     }
 
     /// Whether anything is in it, either side: the window's dropdown stays

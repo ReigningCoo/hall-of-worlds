@@ -127,6 +127,7 @@ impl Two {
 fn offer(item: u128) -> TradeAsk {
     TradeAsk::Offer(Offer {
         item: Id::for_test(item),
+        count: 1,
         x: 0,
         y: 0,
         rotation: Rotation::None,

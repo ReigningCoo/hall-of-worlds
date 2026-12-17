@@ -1,7 +1,8 @@
 //! Cancel, under the Trade button (final trade tweaks, owner): empties the
-//! Selling and Buying boxes, nothing changing hands, by the asks that take
-//! each thing out (`Unsell`, `Unbuy`). With a character it takes back the own
-//! side and unlocks it.
+//! Selling and Buying boxes at once, nothing changing hands, by one ask the
+//! server never refuses (`TradeAsk::Clear`, owner 2026-12-17: nothing has
+//! left the inventory, so only the marks go). With a character it takes back
+//! the own side and unlocks it.
 
 use bevy::prelude::*;
 use shared::protocol::{ClientMessage, TradeAsk};
@@ -12,33 +13,31 @@ use crate::connection::ToServer;
 use crate::dom::{Dom, UiEvent, UiValue};
 use crate::widgets::UiId;
 
-/// The asks that empty the own side of the trade (and with a character
-/// unlock it): none if there is nothing to cancel.
-pub(super) fn cancelling(trading: &Trading) -> Vec<TradeAsk> {
-    let mut asks: Vec<TradeAsk> = Vec::new();
+/// Whether there is anything of one's own to cancel: something sold, offered
+/// or bought, or one's side locked in.
+pub(super) fn cancellable(trading: &Trading) -> bool {
     match &trading.between {
-        Some(between) => {
-            let offered = between.mine.offers.iter();
-            asks.extend(offered.map(|offer| TradeAsk::Unsell { item: offer.item }));
-            if between.mine.locked || !asks.is_empty() {
-                asks.push(TradeAsk::Lock(false));
-            }
+        Some(between) => between.mine.locked || !between.mine.offers.is_empty(),
+        None => {
+            trading.with.is_some() && (!trading.selling.is_empty() || !trading.buying.is_empty())
         }
-        None if trading.with.is_some() => {
-            let sold = trading.selling.iter();
-            asks.extend(sold.map(|&item| TradeAsk::Unsell { item }));
-            let bought = trading.buying.iter();
-            asks.extend(bought.map(|(offer, _)| TradeAsk::Unbuy { item: offer.item }));
-        }
-        None => {}
     }
-    asks
+}
+
+/// The trade emptied here straight away, as the server will: the own side
+/// (and with a shop the Buying box) cleared and unlocked.
+pub(super) fn cleared(trading: &mut Trading) {
+    trading.selling.clear();
+    trading.buying.clear();
+    if let Some(between) = &mut trading.between {
+        between.mine = shared::trade::Side::default();
+    }
 }
 
 /// Cancel pressed: everything taken out of the trade.
 pub(super) fn press_cancel(
     mut events: MessageReader<UiEvent>,
-    trading: Res<Trading>,
+    mut trading: ResMut<Trading>,
     mut window: ResMut<TradeWindow>,
     mut to_server: MessageWriter<ToServer>,
 ) {
@@ -48,8 +47,9 @@ pub(super) fn press_cancel(
         }
         window.said = None;
         window.dirty = true;
-        for ask in cancelling(&trading) {
-            to_server.write(ToServer(ClientMessage::Trade(ask)));
+        if cancellable(&trading) {
+            cleared(&mut trading);
+            to_server.write(ToServer(ClientMessage::Trade(TradeAsk::Clear)));
         }
     }
 }
@@ -59,5 +59,5 @@ pub(super) fn show_cancel(trading: Res<Trading>, window: Res<TradeWindow>, mut d
     if window.document.is_none() || !(trading.is_changed() || window.is_changed()) {
         return;
     }
-    dom.set_flag("trade/cancel", "disabled", cancelling(&trading).is_empty());
+    dom.set_flag("trade/cancel", "disabled", !cancellable(&trading));
 }

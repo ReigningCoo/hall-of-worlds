@@ -27,6 +27,7 @@ fn stand_in() -> impl FnMut() -> Id {
 fn offer(id: u128, x: u8, y: u8) -> Offer {
     Offer {
         item: Id::for_test(id),
+        count: 1,
         x,
         y,
         rotation: Rotation::None,
@@ -119,9 +120,9 @@ fn handing_over_is_all_or_nothing() {
     lost.hand_over(Id::for_test(2)).unwrap();
     assert!(!side.still_carried(&lost));
     let before = lost.clone();
-    assert!(side.hand_over(&mut lost).is_none());
+    assert!(side.hand_over(&mut lost, &mut stand_in()).is_none());
     assert_eq!(lost, before, "nothing taken");
-    let items = side.hand_over(&mut carried).unwrap();
+    let items = side.hand_over(&mut carried, &mut stand_in()).unwrap();
     assert_eq!(items.len(), 2);
     assert!(carried.find(Id::for_test(1)).is_none());
 }
@@ -165,11 +166,15 @@ fn the_first_free_place_is_beside_what_is_there() {
     let carried = carrying(vec![item(ItemKind::Dagger, 1), item(ItemKind::Dagger, 2)]);
     let shape = carried.find(Id::for_test(1)).unwrap().shape();
     let mut side = Side::default();
-    let first = side.first_free(Id::for_test(1), &carried).unwrap();
+    let first = side
+        .first_free(Share::one(Id::for_test(1)), &carried)
+        .unwrap();
     assert_eq!((first.x, first.y), (0, 0));
     side.offer(first, &carried).unwrap();
-    let next = side.first_free(Id::for_test(2), &carried).unwrap();
+    let next = side
+        .first_free(Share::one(Id::for_test(2)), &carried)
+        .unwrap();
     assert_eq!((next.x, next.y), (shape.width, 0));
     // Nothing not carried has a place.
-    assert_eq!(side.first_free(Id::for_test(9), &carried), None);
+    assert_eq!(side.first_free(Share::one(Id::for_test(9)), &carried), None);
 }

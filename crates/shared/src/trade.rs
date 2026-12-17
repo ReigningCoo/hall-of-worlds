@@ -16,6 +16,9 @@
 //!   box.
 //! - Trades between characters (`between.rs`): each side up to 8 × 8, settled
 //!   once both are locked in, into the other's receive box (`received.rs`).
+//! - What is sold or offered is a share of what is carried (`share.rs`): an
+//!   item even from inside a stack, or a number from a counted one, followed
+//!   as the inventory is stacked and sorted.
 //! - The Way Inn's barkeeps sell a short menu of drinks as a shop does
 //!   (`bar.rs`).
 
@@ -23,10 +26,12 @@ mod bar;
 mod between;
 mod buying;
 mod complete;
+mod follow;
 mod price;
 mod rates;
 mod received;
 mod settle;
+mod share;
 mod shop_trade;
 
 pub use bar::{BAR_SHOP, bar_menu};
@@ -37,6 +42,7 @@ pub use price::{NOT_SOLD_PERCENT, normally_sold, shop_asks, shop_pays};
 pub use rates::{MOST_SKILL, MOST_STANDING, Rates, skill_percent, standing_percent};
 pub use received::{Place, Received, TradingSetting};
 pub use settle::{HAGGLE_PERCENT, Payment, TIP_PERCENT, TRADE_PRACTICE, due, haggle_room, judge};
+pub use share::{Share, follow_shares};
 pub use shop_trade::{Refusal, ShopTrade, Totals, for_sale};
 
 use crate::spot::{CELL_SPAN, Spot};
@@ -65,5 +71,7 @@ mod bar_tests;
 mod between_tests;
 #[cfg(test)]
 mod buying_tests;
+#[cfg(test)]
+mod share_tests;
 #[cfg(test)]
 mod tests;

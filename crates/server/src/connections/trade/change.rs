@@ -4,7 +4,7 @@
 //! is told of is one that could be completed now.
 
 use shared::protocol::TradeAsk;
-use shared::trade::{Refusal, ShopTrade, for_sale};
+use shared::trade::{Refusal, Share, ShopTrade, for_sale};
 
 use super::terms_rates;
 use crate::connections::Client;
@@ -18,22 +18,29 @@ pub(super) fn changed(
     ask: TradeAsk,
 ) -> Result<ShopTrade, Refusal> {
     let mut trade = trade.clone();
+    // What has gone is out of it already, so taking things out is never
+    // refused for something else.
+    trade.follow(&client.inventory, &client.inventory);
     match ask {
         TradeAsk::Buy { item, at } => trade.buy(item, at, &terms.stock)?,
         TradeAsk::Unbuy { item } => trade.unbuy(item),
-        TradeAsk::Sell { item } => {
+        TradeAsk::Sell { item, count } => {
             if trade.has(item) {
                 return Err(Refusal::AlreadyIn);
             }
-            let found = client.inventory.find(item).ok_or(Refusal::NotCarried)?;
-            if !terms.buys() || !for_sale(found) || !client.may_take_off(item) {
+            let share = Share { item, count };
+            let found = client
+                .inventory
+                .share_of(share)
+                .ok_or(Refusal::NotCarried)?;
+            if !terms.buys() || !for_sale(&found) || !client.may_take_off(item) {
                 return Err(Refusal::NotForSale);
             }
-            trade.selling.push(item);
+            trade.selling.push(share);
         }
-        TradeAsk::Unsell { item } => trade.selling.retain(|&one| one != item),
+        TradeAsk::Unsell { item } => trade.selling.retain(|one| one.item != item),
         TradeAsk::Pay(paying) => trade.paying = paying,
-        TradeAsk::Complete | TradeAsk::Close => {}
+        TradeAsk::Complete | TradeAsk::Close | TradeAsk::Clear => {}
         // Trades with characters', and the receive box's (`trade.rs`).
         TradeAsk::Offer(_)
         | TradeAsk::Lock(_)

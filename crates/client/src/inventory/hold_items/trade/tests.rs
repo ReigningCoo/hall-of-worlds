@@ -50,6 +50,7 @@ fn stock_being_bought_goes_into_the_buying_box_only_once() {
     let item = shared::item::Item::new(Id::for_test(5), shared::item::ItemKind::Fruit);
     let offer = shared::trade::Offer {
         item: item.id,
+        count: 1,
         x: 0,
         y: 0,
         rotation: shared::item::Rotation::None,

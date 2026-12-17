@@ -73,10 +73,10 @@ fn between_players(clients: &mut [Client], i: usize, j: usize) -> Result<(), Ref
     }
     let (mut carried_a, mut carried_b) = (a.inventory.clone(), b.inventory.clone());
     let from_a = side_a
-        .hand_over(&mut carried_a)
+        .hand_over(&mut carried_a, &mut crate::ids::new_id)
         .ok_or(Refusal::NotCarried)?;
     let from_b = side_b
-        .hand_over(&mut carried_b)
+        .hand_over(&mut carried_b, &mut crate::ids::new_id)
         .ok_or(Refusal::NotCarried)?;
     (a.inventory, b.inventory) = (carried_a, carried_b);
     a.trade.saved.received.items.extend(from_b);
@@ -106,8 +106,15 @@ fn to_npc(client: &mut Client, world: &mut ServerWorld) -> Result<(), Refusal> {
         return to_own_hireling(client, world, &dealing);
     }
     for offer in &side.offers {
-        let copper = (client.inventory.find(offer.item)).map_or(0, crate::quests::copper_in);
-        match crate::entities::give_within(client, world, (offer.item, dealing.with), NPC_REACH) {
+        let share = offer.share();
+        let copper =
+            (client.inventory.share_of(share)).map_or(0, |item| crate::quests::copper_in(&item));
+        // Part of a stack made a thing of its own first.
+        let Some(item) = client.inventory.lift_share(share, &mut crate::ids::new_id) else {
+            warn!("{} no longer has {:?}", client.in_log(), offer.item);
+            continue;
+        };
+        match crate::entities::give_within(client, world, (item, dealing.with), NPC_REACH) {
             // Coins to a beggar raise standing in its town (trading plan PR 7).
             Ok(kind) => crate::quests::gave(client, world, kind, copper),
             Err(why) => warn!(
@@ -142,7 +149,7 @@ fn to_own_hireling(
     let mut copper = 0;
     let mut gear = Vec::new();
     for offer in offers {
-        match client.inventory.hand_over(offer.item) {
+        match (client.inventory).take_share(offer.share(), &mut crate::ids::new_id) {
             Some(item) if item.kind.coin_value().is_some() => {
                 copper += crate::quests::copper_in(&item);
             }

@@ -89,8 +89,17 @@ pub(super) fn note_gifts(
                     .own
                     .aim(gift, carried.0.find(gift.item), node, transform)
             {
+                // Moved, it keeps its count; new, it is all of it (a stack of
+                // several is offered by `inventory`, a share at a time).
+                let offered = (trading.between.as_ref())
+                    .and_then(|between| between.mine.offers.iter().find(|o| o.item == gift.item));
+                let count = offered.map(|offer| offer.count).or_else(|| {
+                    let item = carried.0.find(gift.item)?;
+                    Some(if item.is_counted() { item.count } else { 1 })
+                });
                 let offer = Offer {
                     item: gift.item,
+                    count: count.unwrap_or(1),
                     x,
                     y,
                     rotation: gift.rotation,

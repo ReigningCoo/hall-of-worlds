@@ -36,7 +36,7 @@ impl ShopTrade {
     /// the box as it is, unless nothing like it fits anywhere there: then it
     /// goes in the first place below.
     pub fn buy(&mut self, item: Id, at: Option<BoxPlace>, stock: &[Item]) -> Result<(), Refusal> {
-        if self.selling.contains(&item) {
+        if self.selling.iter().any(|share| share.item == item) {
             return Err(Refusal::AlreadyIn);
         }
         let found = stock.iter().find(|one| one.id == item);
@@ -58,6 +58,7 @@ impl ShopTrade {
         self.buying = rest;
         self.buying.push(Offer {
             item,
+            count: 1,
             x: place.x,
             y: place.y,
             rotation: place.rotation,
