@@ -27,6 +27,8 @@ mod dungeon_share;
 mod escort;
 mod escort_dots;
 mod escort_look;
+mod escort_mood;
+mod escort_with;
 mod escortee;
 mod finds;
 mod follow;
@@ -46,6 +48,7 @@ mod standing;
 mod turn_in;
 pub(crate) mod tutorial;
 
+pub(crate) use accept::accept_quest;
 pub(crate) use alms::copper_in;
 pub(crate) use ask::answer_quest;
 pub(crate) use bosses::boss_quest;
@@ -118,6 +121,8 @@ mod drops_tests;
 mod dungeon_share_tests;
 #[cfg(test)]
 mod dungeon_tests;
+#[cfg(test)]
+mod escort_hireling_tests;
 #[cfg(test)]
 mod escort_tests;
 #[cfg(test)]

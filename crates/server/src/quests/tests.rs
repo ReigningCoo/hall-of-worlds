@@ -203,6 +203,7 @@ fn kills_and_arrivals_move_steps_on() {
             counts: vec![0; quest.steps.len()],
             ready: false,
             escort: None,
+            ..Default::default()
         },
     );
     let other = if kind == CreatureKind::Kobold {

@@ -1,4 +1,5 @@
-//! Hirelings' morale on the server (companions plan PR 11): what their
+//! Hirelings' and escortees' morale on the server (companions plan PR 11,
+//! PR 14): what their
 //! fights did (`entities::companion::MoraleEvent`: knocked out, a battle
 //! won), being left at low Health, deeds done with them (a quest handed in, a
 //! quest boss killed, a puzzle safety solved: `deed`), coins given as a gift
@@ -21,10 +22,10 @@ use crate::storage::SiteId;
 /// Action ticks a second.
 const TICKS_A_SECOND: u64 = 20;
 
-/// Whether this companion's morale moves: hirelings only (pets keep theirs at
-/// the top; escortees' come with escorts as hirelings).
+/// Whether this companion's morale moves: hirelings and those escorted
+/// (pets keep theirs at the top).
 fn moves(kept: &Kept) -> bool {
-    kept.save.companion.kind == CompanionKind::Hireling
+    kept.save.companion.kind.is_hireling()
 }
 
 /// Whether it is with its owner, up and not kept at The Way Inn.
@@ -131,6 +132,14 @@ pub(crate) fn picked_up(client: &mut Client, world: &mut ServerWorld, copper: u6
 
 /// Whether `who` is one of the client's own hirelings (not an escortee).
 pub(crate) fn own_hireling(client: &Client, who: Id) -> bool {
+    (client.companions.kept.iter()).any(|kept| {
+        kept.save.companion.id == who && kept.save.companion.kind == CompanionKind::Hireling
+    })
+}
+
+/// Whether `who` is one of the client's own hirelings or someone they
+/// escort: those coins are given to as a gift.
+pub(crate) fn own_follower(client: &Client, who: Id) -> bool {
     (client.companions.kept.iter()).any(|kept| kept.save.companion.id == who && moves(kept))
 }
 
@@ -146,7 +155,7 @@ pub(crate) fn gift(client: &mut Client, world: &mut ServerWorld, who: Id, copper
     let before = companion.morale;
     companion
         .morale
-        .gift(gift_raise(copper, companion.pay.wage));
+        .gift(gift_raise(copper, companion.gift_wage()));
     let changed = match companion.morale != before {
         true => vec![i],
         false => Vec::new(),

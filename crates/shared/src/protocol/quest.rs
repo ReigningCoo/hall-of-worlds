@@ -245,4 +245,7 @@ pub enum QuestRefusal {
     NotOffered,
     /// It isn't one of theirs, or its steps aren't all done.
     NotReady,
+    /// Someone to escort would need a free hireling slot (Leading's limit,
+    /// the group's slots), and there isn't one (companions plan PR 14).
+    NoEscortRoom,
 }

@@ -133,14 +133,4 @@ impl ServerWorld {
         population.mobs.push(mob);
         true
     }
-
-    /// Whether an escortee keeps near its quester from now on.
-    pub(crate) fn set_following(&mut self, id: Id, following: bool) {
-        let mobs = self.populations.0.values_mut().flat_map(|p| &mut p.mobs);
-        for mob in mobs.filter(|mob| mob.id == id) {
-            if let Some(escort) = &mut mob.escort {
-                escort.following = following;
-            }
-        }
-    }
 }

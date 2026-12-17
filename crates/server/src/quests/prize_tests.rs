@@ -222,6 +222,7 @@ fn handing_in_the_line_pays_its_prize_or_keeps_the_same_one() {
         counts: vec![0; last.steps.len()],
         ready: false,
         escort: None,
+        ..Default::default()
     };
     (test.client.character.quests.taken).insert(last.id, progress);
     let (offered, _) = prize::prize_items(&test.client, &test.world, &last);

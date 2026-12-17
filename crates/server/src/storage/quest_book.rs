@@ -84,6 +84,18 @@ pub struct Progress {
     /// across (`quests::escort`); `None` before, and after it is home.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub escort: Option<EscortAt>,
+    /// Its escortee's morale once met (companions plan PR 14): the escortee
+    /// itself is never saved, being made again from the quest.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub escort_morale: Option<u8>,
+    /// Seconds of play since its escortee was met, which its patience is
+    /// counted against (`shared::companion::escort`).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub escort_seconds: u64,
+}
+
+fn is_zero(n: &u64) -> bool {
+    *n == 0
 }
 
 /// Where someone escorted is (`Progress::escort`).
@@ -98,6 +110,10 @@ pub enum EscortAt {
         level: u32,
         spot: shared::spot::Spot,
     },
+    /// Waiting by the World Gate at this world map point, as it wouldn't
+    /// leave its planet when the character went through (companions plan
+    /// PR 14), until they come back out of it.
+    AtGate { x: i64, y: i64 },
 }
 
 /// A quest failed or given up.

@@ -22,6 +22,7 @@ fn a_quest_to_hand_in_has_a_dot_on_its_givers_door_in_their_town() {
         counts: done.collect(),
         ready: true,
         escort: None,
+        ..Default::default()
     };
     test.client
         .character

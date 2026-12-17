@@ -72,6 +72,7 @@ fn taken(quest: &Quest) -> Progress {
         counts: vec![0; quest.steps.len()],
         ready: false,
         escort: None,
+        ..Default::default()
     }
 }
 

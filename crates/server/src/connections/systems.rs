@@ -140,8 +140,12 @@ pub(crate) fn sync_entities(
 pub(crate) fn follow_quests(
     mut connections: ResMut<Connections>,
     mut worlds: ResMut<ServerWorlds>,
+    options: Res<crate::ServerOptions>,
 ) {
-    for_each_world(&mut connections.clients, &mut worlds, crate::quests::follow);
+    let size = options.group_size();
+    for_each_world(&mut connections.clients, &mut worlds, |clients, world| {
+        crate::quests::follow(clients, world, size);
+    });
     let tutorial = crate::quests::tutorial::follow_tutorial;
     for_each_world(&mut connections.clients, &mut worlds, tutorial);
     // Companions follow everyone too (`companions`).

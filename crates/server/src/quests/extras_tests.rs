@@ -60,6 +60,7 @@ fn a_slay_step_brings_extras_of_its_kind_until_there_are_enough() {
         counts: vec![0; quest.steps.len()],
         ready: false,
         escort: None,
+        ..Default::default()
     };
     let book = &mut test.client.character.quests;
     book.taken.insert(quest.id, progress);
