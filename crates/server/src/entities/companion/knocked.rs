@@ -44,12 +44,15 @@ impl Mob {
         self.knocked_out() && health_left(&self.vitals, self.limits(), tick) >= GET_UP_PER_MILLE
     }
 
-    /// Doubles the hurt that makes it afraid while it is shaken (`Tie::shaken`).
+    /// Doubles the hurt that makes it afraid while it is shaken (`Tie::shaken`),
+    /// unless its script knows no fear (Berserker, PR 12).
     pub(in crate::entities) fn shaken_hurt(&self, hurt: i32) -> i32 {
-        match self
-            .companion
-            .as_ref()
-            .is_some_and(|tie| tie.shaken.is_some())
+        let fearless = self.script_def().is_some_and(|def| def.fearless);
+        match !fearless
+            && self
+                .companion
+                .as_ref()
+                .is_some_and(|tie| tie.shaken.is_some())
         {
             true => (hurt * 2).min(100),
             false => hurt,

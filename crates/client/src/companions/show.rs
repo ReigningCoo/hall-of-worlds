@@ -1,7 +1,7 @@
 //! The open Companions panel drawn from `OwnCompanions`: a row per
 //! companion (its name, what it is and whether it is with the player or kept
 //! at The Way Inn, its stance chosen in a dropdown, a hireling's script and
-//! its morale and pay (`pay_words`), a
+//! toggles (`script.rs`) and its morale and pay (`pay_words`), a
 //! pet's trick and a trick to train in,
 //! Leave here or Call, only at the inn, and Dismiss).
 
@@ -25,17 +25,6 @@ pub(super) fn what(one: &Owned) -> String {
     match one.with_you {
         true => kind.to_owned(),
         false => format!("{kind}, at the inn"),
-    }
-}
-
-/// A hireling's script as the row shows it (pets none).
-pub(super) fn script_words(one: &Owned) -> String {
-    if !one.companion.kind.is_hireling() {
-        return String::new();
-    }
-    match one.companion.script {
-        Some(script) => format!("Script: {script:?}"),
-        None => "Script: its own".to_owned(),
     }
 }
 
@@ -92,7 +81,7 @@ pub(super) fn show_panel(
         let stance = format!("companions/stance.{at}");
         dom.set_options(&stance, stance_options());
         dom.set(&stance, "value", &stance_value(one.companion.stance));
-        dom.set_text(&format!("companions/script.{at}"), script_words(one));
+        show_script(&mut dom, at, one);
         dom.set_text(&format!("companions/pay.{at}"), pay_words(one));
         show_tricks(&mut dom, at, one);
         let allowed = may_place(one, at_inn);
@@ -103,6 +92,31 @@ pub(super) fn show_panel(
         }
         panel.rows.push(one.companion.id);
     }
+}
+
+/// A hireling's script dropdown (greyed where it lacks something) and its
+/// toggles; hidden for others (PR 12).
+fn show_script(dom: &mut Dom, at: usize, one: &Owned) {
+    let hireling = one.companion.kind == CompanionKind::Hireling;
+    let script = format!("companions/script.{at}");
+    dom.set_flag(&script, "hidden", !hireling);
+    for (name, _) in super::script::TOGGLES {
+        let id = format!("companions/{name}.{at}");
+        dom.set_flag(&id, "hidden", !hireling);
+        let on = super::script::toggle_on(one.companion.toggles, name);
+        dom.set_flag(&id, "checked", on.unwrap_or(false));
+    }
+    if !hireling {
+        return;
+    }
+    let (options, greyed) = super::script::script_options(one);
+    dom.set_options(&script, options);
+    dom.set_options_greyed(&script, greyed);
+    dom.set(
+        &script,
+        "value",
+        &super::script::script_value(one.companion.script),
+    );
 }
 
 /// A pet's trick and Train dropdowns; hidden for others.

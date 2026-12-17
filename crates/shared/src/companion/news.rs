@@ -14,6 +14,9 @@ pub struct Owned {
     pub companion: Companion,
     pub look: EntityLook,
     pub with_you: bool,
+    /// A hireling's kit (PR 12): the script that suits it and what it lacks
+    /// for the others; `None` for the rest.
+    pub kit: Option<super::Kit>,
 }
 
 /// A companion down the left of the screen: its look (with

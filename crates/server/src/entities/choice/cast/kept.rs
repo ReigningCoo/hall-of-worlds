@@ -41,6 +41,26 @@ pub(in crate::entities) fn kept_of(mobs: &[Mob], tick: u64) -> Vec<Kept> {
         .collect()
 }
 
+/// The share of their Health each player playing has lost, 0 to 100: a
+/// hireling healing its side heals them too (companions plan PR 12).
+pub(in crate::entities) fn players_hurt(
+    clients: &[crate::connections::Client],
+    tick: u64,
+) -> Vec<(Id, i32)> {
+    (clients.iter())
+        .filter(|client| client.phase == crate::connections::Phase::Playing)
+        .map(|client| {
+            let limits = client.limits(tick);
+            let left = i32::from(crate::combat::health_left(
+                &client.sheet.vitals,
+                limits,
+                tick,
+            ));
+            (client.entity_id(), (1000 - left).clamp(0, 1000) / 10)
+        })
+        .collect()
+}
+
 /// Whether a harmful spell lies on `mob`.
 pub(super) fn cursed(mob: &Mob) -> bool {
     (mob.spells.effects().iter()).any(|effect| match effect.source {

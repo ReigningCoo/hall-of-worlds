@@ -31,6 +31,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     // So do bleeding wounds (combat feedback plan PR 5).
     super::bleed_mobs(world, tick);
     let everyone = everyone_playing(clients);
+    let players_hurt = super::choice::players_hurt(clients, tick);
     super::inn_folk::mind_inn_folk(world, &everyone, tick);
     let fires = super::choice::fires_by_place(clients, world);
     let lying = super::desire::lying_by_place(world);
@@ -128,7 +129,11 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         let first_blow = blows.len();
         let mut shot_here = Vec::new();
         let (kept, mut asks) = (kept_of(mobs, tick), Vec::new());
-        let mut cast = CastTurn::new((&grimoire, &behaviours), (&casting, &kept), &mut asks);
+        let mut cast = CastTurn::new(
+            (&grimoire, &behaviours),
+            (&casting, &kept, &players_hurt),
+            &mut asks,
+        );
         while let Some(&(when, id)) = due.first() {
             if when > tick {
                 break;

@@ -6,7 +6,8 @@
 //! `CompanionAsk`, which it checks; a pet newly owned is asked a name, and
 //! any can be renamed from the panel (`naming.rs`). A pet's tricks are
 //! chosen and trained in its row and under Tricks ▸ (`tricks.rs`,
-//! `fab_tricks.rs`; companions plan PR 9). See
+//! `fab_tricks.rs`; companions plan PR 9). A hireling's script and toggles
+//! are chosen in its row (`script.rs`; PR 12). See
 //! `docs/context/client/companions.md`.
 
 use bevy::prelude::*;
@@ -18,6 +19,7 @@ mod markup;
 mod naming;
 mod open;
 mod read;
+mod script;
 mod show;
 mod state;
 mod tricks;

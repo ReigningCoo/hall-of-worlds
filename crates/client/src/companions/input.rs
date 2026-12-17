@@ -1,4 +1,5 @@
-//! What the Companions panel asks: a row's stance or a pet's trick chosen,
+//! What the Companions panel asks: a row's stance, a hireling's script or
+//! toggles (`script.rs`) or a pet's trick chosen,
 //! a trick to train in (opening the bar, `tricks.rs`), Leave here or
 //! Call go to the server for that companion; Dismiss asks first; Rename asks
 //! for the name (`naming.rs`).
@@ -37,6 +38,12 @@ pub(super) fn ask_of(
             let trick = super::tricks::trick_of(value)??;
             Some(CompanionAsk::Train { who, trick })
         }
+        ("script", UiValue::Choice { value, .. }) => {
+            let script = super::script::script_of(value)?;
+            let now = owned.get(who).map(|one| one.companion.script);
+            (now != Some(script)).then_some(CompanionAsk::Script { who, script })
+        }
+        (name, UiValue::Flag(on)) => super::script::toggle_ask(owned.get(who)?, name, *on),
         ("leave", UiValue::Pressed) => Some(CompanionAsk::Leave(who)),
         ("call", UiValue::Pressed) => Some(CompanionAsk::Call(who)),
         _ => None,

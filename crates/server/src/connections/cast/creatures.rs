@@ -27,6 +27,14 @@ pub(super) struct Present {
     pub wills: Vec<u64>,
 }
 
+/// Whether the mob `id` on `place` is a companion on `player`'s side.
+fn sides_with(world: &ServerWorld, place: (SiteId, u32), id: Id, player: Id) -> bool {
+    let population = world.populations.0.get(&place);
+    let mut mobs = population.into_iter().flat_map(|p| &p.mobs);
+    mobs.find(|mob| mob.id == id)
+        .is_some_and(|mob| mob.sides_with(player))
+}
+
 impl Present {
     /// The place of the creature with this id, if it is here.
     pub fn index_of(&self, id: Id) -> Option<usize> {
@@ -103,7 +111,8 @@ fn for_player(
 
 /// Everyone on `place` as the mob `caster` sees them: its kin and allies
 /// friends, its enemies enemies (`entities::Viewer::Mob`); players enemies
-/// when it is unfriendly to them, otherwise neutral.
+/// when it is unfriendly to them, friends when it is a companion on their
+/// side (companions plan PR 12: a hireling heals them), otherwise neutral.
 fn for_mob(
     clients: &[Client],
     caster: &Caster,
@@ -126,9 +135,12 @@ fn for_mob(
             continue;
         };
         let player = (other.inventory.creature, other.entity_id());
-        let side = match mob_unfriendly_to(world, place, caster.id, player) {
-            true => Side::Enemy,
-            false => Side::Neutral,
+        let side = if sides_with(world, place, caster.id, other.entity_id()) {
+            Side::Friend
+        } else if mob_unfriendly_to(world, place, caster.id, player) {
+            Side::Enemy
+        } else {
+            Side::Neutral
         };
         present.add_player((index, other), body, side);
     }

@@ -1,7 +1,8 @@
 //! Fetch coins (companions plan PR 9): a pet told to fetch goes for bags
 //! holding coins, as desire would, and takes every coin there to bring to
 //! its owner (`companion::TrickState::fetched`, handed over beside them).
-//! Other companions take nothing for themselves.
+//! A hireling with its Coins toggle on (companions plan PR 12) does the
+//! same out of a fight. Other companions take nothing for themselves.
 
 use shared::behaviour::{BehaviourDef, Desire};
 use shared::companion::Trick;
@@ -16,6 +17,7 @@ use crate::ServerWorld;
 pub(super) fn desires_of(mob: &Mob, def: &BehaviourDef) -> Vec<Desire> {
     match mob.companion() {
         Some(tie) if tie.trick == Some(Trick::FetchCoins) && !tie.out => vec![Desire::Coins],
+        Some(_) if mob.picks_up_coins() => vec![Desire::Coins],
         Some(_) => Vec::new(),
         None => def.desires.clone(),
     }
@@ -34,8 +36,12 @@ pub(super) fn drive_of(mob: &Mob, drive: u8) -> u8 {
 pub(super) fn fetch_one(world: &mut ServerWorld, &Reached { place, mob, at }: &Reached) -> bool {
     let fetching = (world.populations.0.get(&place))
         .and_then(|population| population.mobs.iter().find(|one| one.id == mob))
-        .and_then(Mob::companion)
-        .is_some_and(|tie| tie.trick == Some(Trick::FetchCoins));
+        .is_some_and(|one| {
+            let fetches = one
+                .companion()
+                .is_some_and(|tie| tie.trick == Some(Trick::FetchCoins));
+            fetches || one.picks_up_coins()
+        });
     if !fetching {
         return false;
     }

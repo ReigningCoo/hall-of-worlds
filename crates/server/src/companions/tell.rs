@@ -14,7 +14,27 @@ fn owned(world: &ServerWorld, save: &CompanionSave) -> Owned {
         companion: save.companion.clone(),
         look: look_of(world, save),
         with_you: !save.at_inn,
+        kit: kit_of(world, save),
     }
+}
+
+/// A hireling's kit (PR 12): what scripts it has what it needs for.
+fn kit_of(world: &ServerWorld, save: &CompanionSave) -> Option<shared::companion::Kit> {
+    if save.companion.kind != shared::companion::CompanionKind::Hireling {
+        return None;
+    }
+    let body = crate::entities::companion::CompanionBody {
+        kind: save.creature,
+        gender: save.gender,
+        seed: save.seed,
+        quality: save.quality,
+    };
+    let who = (save.companion.id, save.companion.owner.0);
+    Some(crate::entities::companion::companion_kit(
+        &world.populations.5,
+        who,
+        body,
+    ))
 }
 
 /// Tells the client of all its companions, if it hasn't been told since

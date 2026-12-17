@@ -32,6 +32,10 @@ pub(in crate::entities) fn drink_turn(
     tick: u64,
     cast: &CastTurn,
 ) -> Option<u32> {
+    // A hireling told not to drink (PR 12).
+    if !mob.drinks_potions() {
+        return None;
+    }
     let memory = &mut mob.fight.drink;
     if memory.potions.is_empty() || cast.casting.contains(&mob.id) || tick < memory.next_think {
         return None;

@@ -49,12 +49,14 @@ pub use pay::{MOST_SHARE, Pay};
 pub use record::Companion;
 pub use refusal::CompanionRefusal;
 pub use report::{Compass, TrickReport};
-pub use script::{Script, Toggles};
+pub use script::{Kit, Lack, Script, ScriptDef, Toggles};
 pub use stance::Stance;
 pub use training::{Trained, tricks_most};
 pub use trick::Trick;
 pub use wages::shares_of;
 
+#[cfg(test)]
+mod script_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

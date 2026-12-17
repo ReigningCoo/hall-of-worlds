@@ -7,7 +7,8 @@
 //! (`knocked.rs`). Never kept with a site. A wild animal tamed becomes one
 //! where it stands (`tamed.rs`). A pet does the trick it was told
 //! (`tricks.rs`, `sniff.rs`). A hireling's fights move its morale, which
-//! feeds its courage (`morale.rs`).
+//! feeds its courage (`morale.rs`). A hireling fights by its script and
+//! toggles (`script.rs`).
 
 mod feeling;
 mod foes;
@@ -16,12 +17,13 @@ mod kept;
 mod knocked;
 mod made;
 mod morale;
+mod script;
 mod sniff;
 mod state;
 mod tamed;
 mod tricks;
 
-use shared::companion::{CompanionKind, CompanionLook, Stance, Trick};
+use shared::companion::{CompanionKind, CompanionLook, Kit, Script, Stance, Toggles, Trick};
 use shared::id::Id;
 
 use super::Mob;
@@ -31,6 +33,8 @@ pub(in crate::entities) use follow::mind_follow;
 pub(crate) use kept::Orders;
 pub(crate) use made::{CompanionBody, companion_mob, spawn_as};
 pub(crate) use morale::{FightNote, MoraleEvent};
+pub(super) use script::HOLD_COST;
+pub(crate) use script::companion_kit;
 pub(crate) use sniff::Sniffed;
 pub(crate) use state::CompanionState;
 pub(crate) use tamed::Wild;
@@ -77,6 +81,12 @@ pub(crate) struct Tie {
     pub(crate) fight: FightNote,
     /// What moved its morale, not yet taken (`take_morale_events`).
     pub(crate) events: Vec<MoraleEvent>,
+    /// A hireling's kit (PR 12), from how it was made.
+    pub(crate) kit: Kit,
+    /// The script it fights by (its owner's choice if its kit allows, else
+    /// the one that suits it) and its toggles, from its orders.
+    pub(crate) script: Script,
+    pub(crate) toggles: Toggles,
 }
 
 impl Tie {
@@ -102,6 +112,9 @@ impl Tie {
             owner_fighting: false,
             fight: FightNote::default(),
             events: Vec::new(),
+            kit: Kit::default(),
+            script: Script::Guardian,
+            toggles: Toggles::default(),
         }
     }
 
@@ -153,5 +166,7 @@ impl Mob {
     }
 }
 
+#[cfg(test)]
+mod script_tests;
 #[cfg(test)]
 mod tests;

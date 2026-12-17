@@ -14,7 +14,7 @@
 //! Pets are trained in tricks (`training`) and do them (`tricks`).
 //! Hirelings are paid each day (`wages`), owed a share of coins picked up,
 //! and their morale moves with fights, gifts and deeds (`morale`); at 0 they
-//! leave (`leave`).
+//! leave (`leave`). Having a hireling along practises Leading (`leading`).
 
 mod ask;
 mod bought;
@@ -22,6 +22,7 @@ mod give;
 mod hire;
 mod inn;
 mod keep;
+mod leading;
 mod leave;
 mod look;
 mod morale;
@@ -69,6 +70,9 @@ pub(crate) struct Companions {
     sniffed_to: u64,
     /// Where its hirelings' time was last counted to (`wages`).
     wage_clock: wages::WageClock,
+    /// The tick since which a hireling has been along without Leading
+    /// practised (`leading`).
+    led_since: Option<u64>,
 }
 
 /// One companion of a client's.
@@ -99,6 +103,7 @@ impl Companions {
             training: None,
             sniffed_to: 0,
             wage_clock: None,
+            led_since: None,
         }
     }
 
@@ -130,6 +135,8 @@ impl Kept {
 
 #[cfg(test)]
 mod inn_tests;
+#[cfg(test)]
+mod leading_tests;
 #[cfg(test)]
 mod shown_tests;
 #[cfg(test)]

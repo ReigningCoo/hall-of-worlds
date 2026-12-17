@@ -22,6 +22,9 @@ pub(in crate::entities) fn needs_potion(
     pressed: bool,
     tick: u64,
 ) -> Option<i32> {
+    if !mob.drinks_potions() {
+        return None;
+    }
     let mana = mob.vitals.at(Vital::Mana, mob.limits(), tick);
     let (reserve, heals) = MobMagic::of_member(mob.member(), mob.id, grimoire)
         .map_or((Points::ZERO, false), |magic| heal_reserve(&magic));
