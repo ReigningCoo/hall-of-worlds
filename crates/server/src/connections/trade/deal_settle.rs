@@ -2,7 +2,8 @@
 //! once or not at all. Between players, what each offered goes into the
 //! other's receive box (taking no room until taken out). To an NPC, what was
 //! offered is given to it, as Give Item would from a trade's reach (coins
-//! to a beggar raising standing: `quests::alms`).
+//! to a beggar raising standing: `quests::alms`). Coins to one's own hireling
+//! are a gift raising its morale (companions plan PR 11; gear comes later).
 
 use bevy::prelude::*;
 use shared::protocol::{TradeEnd, TradeNews};
@@ -98,6 +99,9 @@ fn to_npc(client: &mut Client, world: &mut ServerWorld) -> Result<(), Refusal> {
     {
         return Err(Refusal::NotCarried);
     }
+    if crate::companions::own_hireling(client, dealing.with) {
+        return to_own_hireling(client, world, &dealing);
+    }
     for offer in &side.offers {
         let copper = (client.inventory.find(offer.item)).map_or(0, crate::quests::copper_in);
         match crate::entities::give_within(client, world, (offer.item, dealing.with), NPC_REACH) {
@@ -113,5 +117,32 @@ fn to_npc(client: &mut Client, world: &mut ServerWorld) -> Result<(), Refusal> {
     info!("{} traded with {:?}", client.in_log(), dealing.with);
     client.unsaved = true;
     end(client, dealing.with, TradeEnd::Exchanged);
+    Ok(())
+}
+
+/// Coins offered to the player's own hireling are given as a gift, raising
+/// its morale (`companions::gift`); anything else is refused for now (gear
+/// for hirelings comes with the companions plan's PR 13).
+fn to_own_hireling(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    dealing: &super::Dealing,
+) -> Result<(), Refusal> {
+    let offers = &dealing.side.offers;
+    let coins = |offer: &&shared::trade::Offer| {
+        (client.inventory.find(offer.item)).is_some_and(|item| item.kind.coin_value().is_some())
+    };
+    if !offers.iter().all(|offer| coins(&offer)) {
+        return Err(Refusal::NotForSale);
+    }
+    let mut copper = 0;
+    for offer in offers {
+        if let Some(item) = client.inventory.hand_over(offer.item) {
+            copper += crate::quests::copper_in(&item);
+        }
+    }
+    client.unsaved = true;
+    end(client, dealing.with, TradeEnd::Exchanged);
+    crate::companions::gift(client, world, dealing.with, copper);
     Ok(())
 }

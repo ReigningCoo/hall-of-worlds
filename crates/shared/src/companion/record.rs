@@ -38,6 +38,14 @@ pub struct Companion {
     /// `training::LEARNED`), in order; gone once learned.
     #[serde(default)]
     pub training: Vec<(Trick, u8)>,
+    /// A hireling's game minutes worked towards its next day's wage
+    /// (companions plan PR 11, `wages.rs`), counted while its owner plays.
+    #[serde(default)]
+    pub worked: u32,
+    /// Copper owed of its share of coins picked up since it was last paid,
+    /// settled with the next day's wage.
+    #[serde(default)]
+    pub owed_share: u64,
 }
 
 impl Companion {
@@ -99,6 +107,8 @@ impl Companion {
             morale,
             trick: None,
             training: Vec::new(),
+            worked: 0,
+            owed_share: 0,
         }
     }
 

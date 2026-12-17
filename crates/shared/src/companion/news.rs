@@ -51,4 +51,9 @@ pub enum CompanionNews {
     },
     /// What a pet doing a trick has to tell (PR 9).
     Report { who: Id, report: TrickReport },
+    /// A hireling's day's pay (PR 11): `copper` handed over, or (`paid`
+    /// false) not found among the coins carried, its morale falling.
+    Wage { who: Id, copper: u64, paid: bool },
+    /// A hireling has left its owner's service, its morale gone (PR 11).
+    Left { who: Id, name: String },
 }

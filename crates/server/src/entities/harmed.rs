@@ -117,6 +117,7 @@ pub(crate) fn harm_mob(
     let mut left = health_left(&one.vitals, limits, tick);
     let (kind, size) = (one.kind, one.size());
     one.harmed_by.harmed(by.id, tick);
+    one.note_fight_harm(harm, tick);
     // It turns to whoever harmed it, and knows they are there.
     one.face(shared::spot::Spot::middle_of(by.position));
     one.noticed(by.id, tick);
@@ -167,6 +168,7 @@ pub(crate) fn harm_mob(
     let dead = one.health(tick) == Points::ZERO;
     if dead && companion {
         // Knocked out where it falls, never killed (`companion`).
+        one.note_knocked_out();
         one.knock_out();
     }
     // Killed by a hunter, it is eaten: nothing is left of it (`hunt`).

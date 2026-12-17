@@ -16,6 +16,9 @@ use crate::storage::SiteId;
 /// How long after its owner last harmed someone a companion counts them as
 /// who its owner goes for, in action ticks (10 s, Claude).
 const ASSIST_TICKS: u64 = 200;
+/// How recently its owner must have harmed someone to count as fighting
+/// when it is knocked out, in action ticks (5 s, Claude).
+const FIGHTING_TICKS: u64 = 100;
 
 /// What a companion is told of its owner each tick.
 pub(crate) struct Orders<'a> {
@@ -33,6 +36,8 @@ pub(crate) struct Orders<'a> {
     /// sets off from them that way.
     pub(crate) owner_at: Option<(i64, i64)>,
     pub(crate) facing: Heading,
+    /// A hireling's morale (PR 11), moving its courage; `None` for the rest.
+    pub(crate) morale: Option<u8>,
 }
 
 impl ServerWorld {
@@ -58,6 +63,9 @@ impl ServerWorld {
         let assist = (population.mobs.iter().filter(went_for))
             .min_by_key(|mob| cells_apart(mob.position, at))
             .map(|mob| mob.id);
+        let lately = tick.saturating_sub(FIGHTING_TICKS);
+        let owner_fighting =
+            (population.mobs.iter()).any(|mob| mob.harmed_by.harmed_since(owner, lately));
         let mob = &mut population.mobs[index];
         mob.seen_by = orders.kept.map(|_| owner);
         let position = mob.position;
@@ -96,6 +104,8 @@ impl ServerWorld {
         }
         tie.side = orders.side.to_vec();
         tie.assist = assist;
+        tie.owner_fighting = owner_fighting;
+        tie.morale = orders.morale;
         Some(tie.out)
     }
 

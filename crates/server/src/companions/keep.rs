@@ -6,6 +6,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use shared::companion::CompanionKind;
 use shared::id::Id;
 use shared::spot::Spot;
 
@@ -87,6 +88,8 @@ fn keep_theirs(
             trick: kept.save.companion.trick,
             owner_at: here.map(|(_, spot)| spot.cell()),
             facing: client.heading,
+            morale: (kept.save.companion.kind == CompanionKind::Hireling)
+                .then_some(kept.save.companion.morale.value()),
         };
         if in_room.is_none() {
             placed.push((id, place));
@@ -102,6 +105,25 @@ fn keep_theirs(
     client.unsaved |= changed;
     super::tricks::do_tricks(client, world, &placed, tick);
     let _ = super::training::keep_training(client, world, tick);
+    feel_and_pay(client, world, &placed, tick);
+}
+
+/// Morale moved by fights and low Health, and wages paid (PR 11): each
+/// changed is told, those whose morale ran out leave.
+fn feel_and_pay(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    placed: &[(Id, (SiteId, u32))],
+    tick: u64,
+) {
+    let mut changed = super::morale::feel(client, world, placed, tick);
+    let Some(paid) = super::wages::pay_wages(client, world) else {
+        return;
+    };
+    changed.extend(paid);
+    changed.sort_unstable();
+    changed.dedup();
+    let _ = super::leave::settle_changes(client, world, &changed);
 }
 
 /// Everyone on a client's companions' side: them, their group mates, and

@@ -13,7 +13,9 @@
 //! (`CompanionNews`), and why an ask was refused (`CompanionRefusal`, worded
 //! in `companion.ftl`); taming a wild animal into a pet (`tame`); training
 //! a pet in tricks (`training`) and what it tells of them (`TrickReport`);
-//! the hirelings on a town Inn's or Tavern's board each day (`board`).
+//! the hirelings on a town Inn's or Tavern's board each day (`board`);
+//! hirelings' wages and coin shares (`wages`) and how their morale moves
+//! (`morale_rules`).
 
 mod ask;
 pub mod board;
@@ -22,6 +24,7 @@ mod kind;
 mod limits;
 mod look;
 mod morale;
+pub mod morale_rules;
 mod news;
 mod pay;
 mod record;
@@ -32,6 +35,7 @@ mod stance;
 pub mod tame;
 pub mod training;
 mod trick;
+mod wages;
 
 pub use ask::CompanionAsk;
 pub use board::{Board, Hire, Hireling};
@@ -49,8 +53,11 @@ pub use script::{Script, Toggles};
 pub use stance::Stance;
 pub use training::{Trained, tricks_most};
 pub use trick::Trick;
+pub use wages::shares_of;
 
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod training_tests;
+#[cfg(test)]
+mod wages_tests;

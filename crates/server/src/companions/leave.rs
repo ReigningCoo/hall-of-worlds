@@ -1,0 +1,53 @@
+//! Telling a client of hirelings whose morale or pay changed (companions plan
+//! PR 11), and letting go those whose morale has run out: they leave their
+//! owner's service, as if dismissed, keeping whatever they were given.
+
+use shared::companion::CompanionNews;
+use shared::protocol::ServerMessage;
+
+use super::tell::{tell_all, tell_changed};
+use crate::ServerWorld;
+use crate::connections::Client;
+
+/// Companions `changed` (indices into the client's) are saved and told, and
+/// any whose morale is gone leave. `false` if the client has gone.
+pub(super) fn settle_changes(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    changed: &[usize],
+) -> bool {
+    if changed.is_empty() {
+        return true;
+    }
+    client.unsaved = true;
+    let mut gone = Vec::new();
+    for &i in changed {
+        let Some(kept) = client.companions.kept.get(i) else {
+            continue;
+        };
+        let save = kept.save.clone();
+        if save.companion.morale.is_gone() {
+            gone.push(i);
+        } else if !tell_changed(client, world, &save) {
+            return false;
+        }
+    }
+    gone.sort_unstable();
+    for &i in gone.iter().rev() {
+        let save = client.companions.kept.remove(i).save;
+        let who = save.companion.id;
+        world.take_escortee(who);
+        bevy::log::info!(
+            "{}'s companion {who:?} left, its morale gone",
+            client.in_log()
+        );
+        let name = save.companion.name;
+        if !client
+            .link
+            .send(&ServerMessage::Companion(CompanionNews::Left { who, name }))
+        {
+            return false;
+        }
+    }
+    gone.is_empty() || tell_all(client, world)
+}
