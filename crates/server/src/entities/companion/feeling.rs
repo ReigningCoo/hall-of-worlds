@@ -8,6 +8,7 @@ use shared::sheet::Feeling;
 
 use super::super::choice::Wants;
 use super::super::{Mob, Spot, cells_apart};
+use super::GUARD_REACH;
 
 impl Mob {
     /// As a companion, how it starts out feeling about a player outside its
@@ -32,7 +33,8 @@ impl Mob {
 /// What a companion wants with someone it sees, feeling `feeling` about
 /// them, by its stance: nothing with friends or whoever it has nothing
 /// against; its foes it goes for, keeps away from (Passive) or guards its
-/// place against (Stay, going for them only when they are on it). Knocked
+/// place against (Stay, going for them only when they are on it; guarding a
+/// spot, when they come within `GUARD_REACH` of it). Knocked
 /// out, nothing at all. `None` for any other mob.
 pub(in crate::entities) fn companion_wants(
     mob: &Mob,
@@ -42,6 +44,12 @@ pub(in crate::entities) fn companion_wants(
     let tie = mob.companion.as_ref()?;
     if tie.out || feeling != Feeling::Unfriendly {
         return Some(Wants::Nothing);
+    }
+    if let Some(guarded) = tie.guarding() {
+        return Some(match cells_apart(spot.position, guarded) <= GUARD_REACH {
+            true => Wants::Attack,
+            false => Wants::Guard,
+        });
     }
     Some(match tie.stance {
         Stance::Passive => Wants::KeepAway,

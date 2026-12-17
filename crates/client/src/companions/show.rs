@@ -1,6 +1,7 @@
 //! The open Companions panel drawn from `OwnCompanions`: a row per
 //! companion (its name, what it is and whether it is with the player or kept
-//! at The Way Inn, its stance chosen in a dropdown, a hireling's script,
+//! at The Way Inn, its stance chosen in a dropdown, a hireling's script, a
+//! pet's trick and a trick to train in,
 //! Leave here or Call, only at the inn, and Dismiss).
 
 use bevy::prelude::*;
@@ -69,6 +70,7 @@ pub(super) fn show_panel(
         dom.set_options(&stance, stance_options());
         dom.set(&stance, "value", &stance_value(one.companion.stance));
         dom.set_text(&format!("companions/script.{at}"), script_words(one));
+        show_tricks(&mut dom, at, one);
         let allowed = may_place(one, at_inn);
         for (button, shown) in [("leave", one.with_you), ("call", !one.with_you)] {
             let id = format!("companions/{button}.{at}");
@@ -77,4 +79,28 @@ pub(super) fn show_panel(
         }
         panel.rows.push(one.companion.id);
     }
+}
+
+/// A pet's trick and Train dropdowns; hidden for others.
+fn show_tricks(dom: &mut Dom, at: usize, one: &Owned) {
+    let pet = one.companion.kind == CompanionKind::Pet;
+    let (trick, train) = (
+        format!("companions/trick.{at}"),
+        format!("companions/train.{at}"),
+    );
+    dom.set_flag(&trick, "hidden", !pet);
+    dom.set_flag(&train, "hidden", !pet);
+    if !pet {
+        return;
+    }
+    dom.set_options(&trick, super::tricks::trick_options(one));
+    dom.set(
+        &trick,
+        "value",
+        &super::tricks::trick_value(one.companion.trick),
+    );
+    let options = super::tricks::train_options(one);
+    dom.set_flag(&train, "disabled", options.len() < 2);
+    dom.set_options(&train, options);
+    dom.set(&train, "value", "train");
 }

@@ -2,8 +2,9 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Companion, CompanionRefusal};
+use super::{Companion, CompanionRefusal, Trained, Trick, TrickReport};
 use crate::bonus::Effect;
+use crate::id::Id;
 use crate::mob::EntityLook;
 
 /// One of the player's companions as told: its record, its look for a
@@ -41,4 +42,13 @@ pub enum CompanionNews {
     /// group's). Whenever who, their names, effects or knocking out change;
     /// their Health and Mana come as `ServerMessage::Vitals` with `who`.
     Shown(Vec<ShownCompanion>),
+    /// What came of a training session (PR 9); a learned trick also comes
+    /// as `Changed`.
+    Trained {
+        who: Id,
+        trick: Trick,
+        outcome: Trained,
+    },
+    /// What a pet doing a trick has to tell (PR 9).
+    Report { who: Id, report: TrickReport },
 }

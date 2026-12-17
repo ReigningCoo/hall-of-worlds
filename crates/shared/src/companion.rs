@@ -11,7 +11,8 @@
 //! beds and pets' baskets) and whether one more may be owned (`may_own`);
 //! what a client asks (`CompanionAsk`) and is told
 //! (`CompanionNews`), and why an ask was refused (`CompanionRefusal`, worded
-//! in `companion.ftl`); taming a wild animal into a pet (`tame`).
+//! in `companion.ftl`); taming a wild animal into a pet (`tame`); training
+//! a pet in tricks (`training`) and what it tells of them (`TrickReport`).
 
 mod ask;
 mod keeping;
@@ -23,9 +24,11 @@ mod news;
 mod pay;
 mod record;
 mod refusal;
+mod report;
 mod script;
 mod stance;
 pub mod tame;
+pub mod training;
 mod trick;
 
 pub use ask::CompanionAsk;
@@ -38,9 +41,13 @@ pub use news::{CompanionNews, Owned, ShownCompanion};
 pub use pay::{MOST_SHARE, Pay};
 pub use record::Companion;
 pub use refusal::CompanionRefusal;
+pub use report::{Compass, TrickReport};
 pub use script::{Script, Toggles};
 pub use stance::Stance;
+pub use training::{Trained, tricks_most};
 pub use trick::Trick;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod training_tests;

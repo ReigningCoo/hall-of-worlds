@@ -1,6 +1,8 @@
 //! The server's news of the player's own companions: every one owned
 //! (`CompanionNews::All`), one changed (`Changed`), into `OwnCompanions`; an
-//! ask refused (`Refused`) said as a notice in `companion.ftl`'s words; a
+//! ask refused (`Refused`), a training session's end (`Trained`, ending the
+//! bar) and a pet's report (`Report`) said as notices in `companion.ftl`'s
+//! words; a
 //! pet newly owned waits to be named (`naming.rs`).
 
 use bevy::prelude::*;
@@ -28,6 +30,9 @@ pub(super) fn take(owned: &mut OwnCompanions, news: &CompanionNews, lang: &Lang)
         CompanionNews::Changed(one) => owned.change(one.as_ref().clone()),
         CompanionNews::Refused(why) => return Some(refused_words(why, lang)),
         CompanionNews::Shown(_) => {}
+        CompanionNews::Trained { .. } | CompanionNews::Report { .. } => {
+            return super::tricks::trick_words(owned, news, lang);
+        }
     }
     None
 }
@@ -38,12 +43,16 @@ pub(super) fn read_server(
     mut naming: ResMut<Naming>,
     wording: Res<Wording>,
     mut notify: MessageWriter<Notify>,
+    mut bars: MessageWriter<crate::common::ProgressAsk>,
 ) {
     for FromServer(message) in from_server.read() {
         let ServerMessage::Companion(news) = message else {
             continue;
         };
         naming.hear(&owned, news);
+        if let Some(end) = super::tricks::bar_end(news) {
+            bars.write(end);
+        }
         if let Some(words) = take(&mut owned, news, &wording.0) {
             notify.write(Notify(words));
         }

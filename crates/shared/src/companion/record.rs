@@ -30,6 +30,14 @@ pub struct Companion {
     pub pay: Pay,
     /// A hireling's or escortee's morale; pets keep theirs at the top.
     pub morale: Morale,
+    /// The trick a pet was told to do, if any (companions plan PR 9): one at
+    /// a time, Scout forgotten once it is back.
+    #[serde(default)]
+    pub trick: Option<Trick>,
+    /// Tricks a pet is being trained in and how far along each is (of
+    /// `training::LEARNED`), in order; gone once learned.
+    #[serde(default)]
+    pub training: Vec<(Trick, u8)>,
 }
 
 impl Companion {
@@ -89,6 +97,8 @@ impl Companion {
             toggles: Toggles::default(),
             pay,
             morale,
+            trick: None,
+            training: Vec::new(),
         }
     }
 

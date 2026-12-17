@@ -1,4 +1,5 @@
-//! What the Companions panel asks: a row's stance chosen, Leave here or
+//! What the Companions panel asks: a row's stance or a pet's trick chosen,
+//! a trick to train in (opening the bar, `tricks.rs`), Leave here or
 //! Call go to the server for that companion; Dismiss asks first; Rename asks
 //! for the name (`naming.rs`).
 
@@ -27,6 +28,15 @@ pub(super) fn ask_of(
             let now = owned.get(who).map(|one| one.companion.stance);
             (now != Some(stance)).then_some(CompanionAsk::Stance { who, stance })
         }
+        ("trick", UiValue::Choice { value, .. }) => {
+            let trick = super::tricks::trick_of(value)?;
+            let now = owned.get(who).map(|one| one.companion.trick);
+            (now != Some(trick)).then_some(CompanionAsk::Trick { who, trick })
+        }
+        ("train", UiValue::Choice { value, .. }) => {
+            let trick = super::tricks::trick_of(value)??;
+            Some(CompanionAsk::Train { who, trick })
+        }
         ("leave", UiValue::Pressed) => Some(CompanionAsk::Leave(who)),
         ("call", UiValue::Pressed) => Some(CompanionAsk::Call(who)),
         _ => None,
@@ -39,6 +49,7 @@ pub(super) fn read_events(
     mut panel: ResMut<CompanionsPanel>,
     owned: Res<OwnCompanions>,
     mut to_server: MessageWriter<ToServer>,
+    (mut bars, time): (MessageWriter<crate::common::ProgressAsk>, Res<Time>),
     mut dom: Dom,
 ) {
     for event in events.read() {
@@ -69,6 +80,11 @@ pub(super) fn read_events(
             _ => ask_of(&panel.rows, &owned, name, event.id.index(), &event.value),
         };
         if let Some(ask) = ask {
+            if let Some(bar) = super::tricks::train_bar(&ask, &owned, time.elapsed_secs_f64()) {
+                bars.write(bar);
+                // Back to "Train..." while the session runs.
+                panel.dirty = true;
+            }
             to_server.write(ToServer(ClientMessage::Companion(ask)));
         }
     }

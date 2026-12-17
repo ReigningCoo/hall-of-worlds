@@ -1,6 +1,6 @@
 //! The Companions panel as markup: a row per companion owned (name, what it
 //! is and where, its stance as a dropdown, room for a hireling's script and
-//! toggles (companions plan PR 12), Leave here or Call at The Way Inn, and
+//! toggles (companions plan PR 12), a pet's trick and training (PR 9), Leave here or Call at The Way Inn, and
 //! Rename and Dismiss), and the question Dismiss asks first; the naming
 //! requester (`naming.rs`).
 
@@ -21,6 +21,8 @@ pub(super) static PANEL: Template = html!(
       <td><p id="what" class="faint" width="130"/></td>
       <td><select id="stance" width="140"><option>Follow</option></select></td>
       <td><p id="script" class="faint" width="140"/></td>
+      <td><select id="trick" width="150"><option value="none">No trick</option></select></td>
+      <td><select id="train" width="170"><option value="train">Train...</option></select></td>
       <td>
         <button id="leave" disabled>Leave here</button>
         <button id="call" disabled hidden>Call</button>

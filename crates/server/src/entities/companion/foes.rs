@@ -2,13 +2,15 @@
 //! going for anyone on its side (its owner, their group, their companions,
 //! itself) always; with Assist also whoever its owner goes for; with Free
 //! also those its race would fight anyway; with Passive none, only those to
-//! keep away from.
+//! keep away from. Guarding a spot (a pet's trick, PR 9) also whatever its
+//! race would fight within `GUARD_REACH` of the spot.
 
 use shared::companion::Stance;
 use shared::id::Id;
 
-use super::super::Mob;
 use super::super::choice::Other;
+use super::super::{Mob, cells_apart};
+use super::GUARD_REACH;
 
 impl Mob {
     /// Puts a companion's foes in place of what its band would fight
@@ -32,6 +34,7 @@ impl Mob {
             !tie.sides_with(id) && others.iter().any(|other| other.id == id && other.fights)
         });
         let stance = tie.stance;
+        let would_fight = self.foes.fights.clone();
         if tie.out {
             self.foes = Default::default();
             return;
@@ -56,6 +59,18 @@ impl Mob {
                 self.foes = Default::default();
                 self.foes.fights = threats;
             }
+        }
+        if let Some(spot) = tie.guarding() {
+            // Guard spot (PR 9): also whatever it would fight coming near.
+            let near = |id: &Id| {
+                (others.iter()).any(|other| {
+                    other.id == *id && cells_apart(other.position, spot) <= GUARD_REACH
+                })
+            };
+            let coming: Vec<Id> = (would_fight.into_iter())
+                .filter(|id| !tie.sides_with(*id) && near(id))
+                .collect();
+            add(&mut self.foes.fights, coming.into_iter());
         }
     }
 }

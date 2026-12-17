@@ -29,6 +29,9 @@ pub(in crate::entities) fn take_up(
     tick: u64,
 ) {
     for one in reached {
+        if super::fetch::fetch_one(world, &one) {
+            continue;
+        }
         if !take_one(world, &one, (behaviours, grimoire), tick)
             && !scavenge_one(world, &one, behaviours, tick)
             && let Some(mob) = mob_mut(world, one.place, one.mob)

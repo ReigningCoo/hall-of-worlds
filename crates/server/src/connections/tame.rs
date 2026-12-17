@@ -112,12 +112,7 @@ pub(crate) fn land_tame(
     };
     let roll = target.seed().derive("tame").at(&[tick as i64]);
     let mut taming = check.outcome(roll);
-    if let Some(skill) = SkillId::find(TAMING) {
-        let amount = client.learning.skills.take(skill, TAME_PRACTICE, tick);
-        client.sheet.skills.practise(skill, amount);
-        client.sheet.skills.used(skill, client.activity.played);
-    }
-    client.unsaved = true;
+    practise_animals(client, TAMING, TAME_PRACTICE, tick);
     let place = client.visit.as_ref().map(|visit| visit.population());
     match (taming, place) {
         (Taming::Tamed, Some(place)) => {
@@ -184,4 +179,15 @@ fn landed_as(client: &mut Client, target: Id, landed: Landed) -> bool {
         target: Some(target),
         landed,
     })
+}
+
+/// Practises the skill at `path` (Taming, or Training: companions plan PR 9)
+/// by `amount`, through the 5-second windows all practice goes by.
+pub(crate) fn practise_animals(client: &mut Client, path: &str, amount: u32, tick: u64) {
+    if let Some(skill) = SkillId::find(path) {
+        let amount = client.learning.skills.take(skill, amount, tick);
+        client.sheet.skills.practise(skill, amount);
+        client.sheet.skills.used(skill, client.activity.played);
+    }
+    client.unsaved = true;
 }

@@ -1,4 +1,4 @@
-//! Tricks a pet can be trained in (companions plan PR 9 trains them).
+//! Tricks a pet can be trained in (companions plan PR 9, `training`).
 
 use serde::{Deserialize, Serialize};
 
@@ -18,4 +18,34 @@ pub enum Trick {
 impl Trick {
     /// Every trick.
     pub const ALL: [Self; 4] = [Self::FetchCoins, Self::Scout, Self::Search, Self::GuardSpot];
+
+    /// Its name in menus and panels.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::FetchCoins => "Fetch coins",
+            Self::Scout => "Scout",
+            Self::Search => "Search and track",
+            Self::GuardSpot => "Guard spot",
+        }
+    }
+
+    /// What it does, for tips.
+    pub fn tip(self) -> &'static str {
+        match self {
+            Self::FetchCoins => "Picks up coins it sees and brings them to you",
+            Self::Scout => "Ranges ahead the way you face and comes back to tell what it saw",
+            Self::Search => "Sniffs out traps, secret doors and creatures out of sight",
+            Self::GuardSpot => "Stays here and fights whatever comes near",
+        }
+    }
+
+    /// What learning it is, after "learning to": "fetch coins".
+    pub fn doing(self) -> &'static str {
+        match self {
+            Self::FetchCoins => "fetch coins",
+            Self::Scout => "scout",
+            Self::Search => "search and track",
+            Self::GuardSpot => "guard a spot",
+        }
+    }
 }

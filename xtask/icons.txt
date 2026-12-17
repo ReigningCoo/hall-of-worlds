@@ -280,3 +280,10 @@ delapouite/empty-wood-bucket-handle
 delapouite/trash-can
 # Tame (abilities/icons.rs)
 lorc/paw-heart
+# Pets' tricks: Tricks and No trick, then each trick (companions/fab_tricks.rs, tricks.rs)
+lorc/paw
+sbed/cancel
+delapouite/two-coins
+delapouite/binoculars
+delapouite/sniffing-dog
+delapouite/watchtower

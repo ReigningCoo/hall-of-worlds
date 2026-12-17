@@ -31,3 +31,26 @@ companion-tame-no-food = You carry nothing it eats.
 companion-hover-pet = { $name }, { POSSESSIVE($owner) } { $creature }
 companion-hover-hireling = { $name }, { POSSESSIVE($owner) } hireling
 companion-hover-escort = { $name }, escorted by { $owner }
+companion-not-pet = Only pets learn tricks.
+companion-knows-trick = It knows that trick already.
+companion-too-many-tricks = It can't learn any more tricks ({ $most } at most).
+companion-unknown-trick = It hasn't learned that trick.
+companion-not-beside = It must be with you, beside you and up to be trained.
+companion-busy = You are busy with something else.
+
+# Training a pet (`shared::companion::Trained`).
+
+companion-trained-progress = { $name } is learning to { $trick } ({ $done }%).
+companion-trained-learned = { $name } has learned to { $trick }!
+companion-trained-interrupted = The training was broken off.
+
+# What a pet doing a trick tells (`shared::companion::TrickReport`).
+
+companion-fetched = { $name } brings you { $coins }.
+companion-scouted = { $name } is back from scouting { $way }: { $seen }.
+companion-scouted-nobody = { $name } is back from scouting and saw nobody.
+companion-smelled = { $name } smells { A($creature) } to the { $way }, { $cells ->
+    [one] a cell off
+   *[other] { $cells } cells off
+}.
+companion-found = { $name } has sniffed out something hidden.

@@ -57,6 +57,7 @@ fn keep_theirs(
     let at = client.world_position();
     let room = room_cells(client, world);
     let mut changed = false;
+    let mut placed = Vec::new();
     for kept in &mut client.companions.kept {
         let id = kept.save.companion.id;
         let in_room = match kept.save.at_inn {
@@ -83,7 +84,13 @@ fn keep_theirs(
             stance: kept.save.companion.stance,
             side: &side,
             kept: in_room,
+            trick: kept.save.companion.trick,
+            owner_at: here.map(|(_, spot)| spot.cell()),
+            facing: client.heading,
         };
+        if in_room.is_none() {
+            placed.push((id, place));
+        }
         if let Some(out) = world.order_companion(place, id, &orders, tick)
             && out != kept.save.out
         {
@@ -93,6 +100,8 @@ fn keep_theirs(
         note(kept, world, tick);
     }
     client.unsaved |= changed;
+    super::tricks::do_tricks(client, world, &placed, tick);
+    let _ = super::training::keep_training(client, world, tick);
 }
 
 /// Everyone on a client's companions' side: them, their group mates, and

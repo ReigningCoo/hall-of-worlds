@@ -112,7 +112,7 @@ mod strength_room;
 mod stumble;
 mod systems;
 mod tailor;
-mod tame;
+pub(crate) mod tame;
 mod trade;
 mod visited_gates;
 mod vitals;

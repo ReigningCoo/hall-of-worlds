@@ -1,9 +1,10 @@
 //! A client's asks of its companions (`ClientMessage::Companion`): stance,
 //! script, toggles, a new name, letting one go, or at The Way Inn calling
-//! one or leaving it there (`inn.rs`). Each is checked to be theirs;
-//! scripts and toggles are a hireling's only.
+//! one or leaving it there (`inn.rs`), training a pet (`training.rs`) or
+//! telling it to do a trick it knows. Each is checked to be theirs; scripts
+//! and toggles are a hireling's only.
 
-use shared::companion::{CompanionAsk, CompanionRefusal};
+use shared::companion::{CompanionAsk, CompanionRefusal, Trick};
 use shared::id::Id;
 
 use super::tell::{tell_all, tell_changed, tell_refused};
@@ -23,6 +24,9 @@ pub(crate) fn ask(
         CompanionAsk::Dismiss(id) => return dismiss(client, world, id),
         CompanionAsk::Call(id) => super::inn::call(client, id, size),
         CompanionAsk::Leave(id) => super::inn::leave(client, world, id),
+        CompanionAsk::Train { who, trick } => {
+            return super::training::start(client, world, who, trick);
+        }
         _ => change(client, &ask),
     };
     match answer {
@@ -48,7 +52,14 @@ fn change(client: &mut Client, ask: &CompanionAsk) -> Result<Id, CompanionRefusa
     let save = find(client, who).ok_or(CompanionRefusal::NotYours)?;
     let companion = &mut save.companion;
     match ask {
-        CompanionAsk::Stance { stance, .. } => companion.stance = *stance,
+        CompanionAsk::Stance { stance, .. } => {
+            companion.stance = *stance;
+            // A stance given calls it back from scouting or a guarded spot.
+            if matches!(companion.trick, Some(Trick::Scout | Trick::GuardSpot)) {
+                companion.trick = None;
+            }
+        }
+        CompanionAsk::Trick { trick, .. } => companion.take_up(*trick)?,
         CompanionAsk::Script { script, .. } if companion.kind.is_hireling() => {
             companion.script = *script;
         }
@@ -61,7 +72,10 @@ fn change(client: &mut Client, ask: &CompanionAsk) -> Result<Id, CompanionRefusa
         CompanionAsk::Rename { name, .. } => {
             companion.name = shared::name::checked(name).map_err(|_| CompanionRefusal::BadName)?;
         }
-        CompanionAsk::Dismiss(_) | CompanionAsk::Call(_) | CompanionAsk::Leave(_) => {}
+        CompanionAsk::Dismiss(_)
+        | CompanionAsk::Call(_)
+        | CompanionAsk::Leave(_)
+        | CompanionAsk::Train { .. } => {}
     }
     Ok(who)
 }

@@ -4,10 +4,12 @@
 
 use std::collections::BTreeSet;
 
-use shared::companion::Stance;
+use shared::companion::{Stance, Trick};
+use shared::facing::Heading;
 use shared::id::Id;
 
 use super::super::{Mob, cells_apart};
+use super::Scouting;
 use crate::ServerWorld;
 use crate::storage::SiteId;
 
@@ -25,6 +27,12 @@ pub(crate) struct Orders<'a> {
     /// Kept at The Way Inn, staying on this cell by its bed or basket and
     /// seen by its owner alone (PR 5), whatever its stance.
     pub(crate) kept: Option<(i64, i64)>,
+    /// The trick it was told to do (PR 9): none while kept.
+    pub(crate) trick: Option<Trick>,
+    /// Where its owner stands on its level and the way they face: a scout
+    /// sets off from them that way.
+    pub(crate) owner_at: Option<(i64, i64)>,
+    pub(crate) facing: Heading,
 }
 
 impl ServerWorld {
@@ -79,6 +87,13 @@ impl ServerWorld {
         } else if tie.stance == Stance::Stay && tie.stay.is_none() {
             tie.stay = Some(position);
         }
+        let trick = orders.trick.filter(|_| orders.kept.is_none());
+        if tie.trick != trick {
+            take_up(tie, (trick, orders), position, tick);
+        }
+        if trick == Some(Trick::GuardSpot) && tie.stay.is_none() {
+            tie.stay = Some(position);
+        }
         tie.side = orders.side.to_vec();
         tie.assist = assist;
         Some(tie.out)
@@ -100,5 +115,30 @@ impl ServerWorld {
             population.mobs.retain(|mob| !gone.contains(&mob.id));
             population.due.retain(|(_, id)| !gone.contains(id));
         }
+    }
+}
+
+/// A companion takes up `trick` in place of the one it did: a scout sets off
+/// from its owner the way they face; guarding keeps to where it is now;
+/// leaving a guarded spot it follows again unless told to stay.
+fn take_up(
+    tie: &mut super::Tie,
+    (trick, orders): (Option<Trick>, &Orders),
+    position: (i64, i64),
+    tick: u64,
+) {
+    if tie.trick == Some(Trick::GuardSpot) && tie.stance != Stance::Stay {
+        tie.stay = None;
+    }
+    tie.trick = trick;
+    tie.tricks.scout = None;
+    tie.tricks.smelled.clear();
+    match trick {
+        Some(Trick::Scout) => {
+            let from = orders.owner_at.unwrap_or(position);
+            tie.tricks.scout = Some(Scouting::from(from, orders.facing, tick));
+        }
+        Some(Trick::GuardSpot) => tie.stay = Some(position),
+        _ => {}
     }
 }

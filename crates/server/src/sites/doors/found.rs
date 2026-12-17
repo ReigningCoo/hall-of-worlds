@@ -40,10 +40,19 @@ pub(crate) fn find_secret_doors(client: &mut Client, cells: &[(i64, i64)], count
 /// The secret doors within `DOOR_REACH` of the player's cell on their level
 /// that they don't know of yet: what looking about may find.
 pub(crate) fn unfound_secret_doors(client: &Client) -> Vec<(i64, i64)> {
+    match &client.visit {
+        Some(visit) => unfound_secret_doors_near(client, visit.position()),
+        None => Vec::new(),
+    }
+}
+
+/// The secret doors within touching distance of cell `(cx, cy)` of the
+/// player's level that they don't know of yet: a pet sniffing about there
+/// (companions plan PR 9) finds them for its owner.
+pub(crate) fn unfound_secret_doors_near(client: &Client, (cx, cy): (i64, i64)) -> Vec<(i64, i64)> {
     let Some(visit) = &client.visit else {
         return Vec::new();
     };
-    let (cx, cy) = visit.position();
     let level = &visit.level.level;
     let mut unfound = Vec::new();
     for y in cy - DOOR_REACH..=cy + DOOR_REACH {
