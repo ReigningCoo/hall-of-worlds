@@ -1,0 +1,105 @@
+//! A Calm on a mob: it stops fleeing and lets anyone come close (`timid.rs`,
+//! `spells.rs`), until any harm takes it off (`harmed.rs`, owner, 2026-12-17).
+
+use shared::bonus::{Effect, EndsOn, Source};
+use shared::creature::CreatureKind;
+use shared::id::Id;
+use shared::spell::CALMED;
+use shared::vitals::Points;
+
+use super::spells::lay_on_mob;
+use super::tests::{beside_a_mob, player, the_mob};
+use super::timid::{far_enough, too_near};
+use super::{Doing, Harmer, Spot, harm_mob};
+use crate::connections::tests::TestClient;
+
+/// The tester as a harmer or caster.
+fn tester(test: &TestClient) -> Harmer {
+    Harmer {
+        id: test.client.entity_id(),
+        position: player(test),
+        kind: CreatureKind::Human,
+        member: None,
+        struck: None,
+        critical: false,
+        how: shared::combat::HarmKind::Magic,
+    }
+}
+
+/// Lays a Calm on the test's mob, lasting a long while: whether it took.
+fn calm(test: &mut TestClient) -> bool {
+    let place = *test.world.populations.0.keys().next().unwrap();
+    let mob = the_mob(test).id;
+    let tick = test.world.action_clock.ticks();
+    let effect = Effect {
+        source: Source::Spell(CALMED),
+        bonuses: Vec::new(),
+        start: tick,
+        end: Some(tick + 100_000),
+        ends_on: EndsOn::NOTHING,
+    };
+    let by = tester(test);
+    lay_on_mob(&mut test.world, place, mob, effect, (by, place.1), tick)
+}
+
+/// Harms the test's mob by `harm`.
+fn harm(test: &mut TestClient, harm: Points) {
+    let place = *test.world.populations.0.keys().next().unwrap();
+    let mob = the_mob(test).id;
+    let tick = test.world.action_clock.ticks();
+    let by = tester(test);
+    harm_mob(&mut test.world, (place, place.1), mob, harm, by, tick).expect("harmed");
+}
+
+#[test]
+fn a_calmed_timid_mob_lets_someone_stand_next_to_it() {
+    let mut test = beside_a_mob(CreatureKind::Chicken, 1);
+    let mob = the_mob(&test);
+    let beside = Spot {
+        id: Id::for_test(9),
+        character: None,
+        kind: CreatureKind::Human,
+        position: player(&test),
+        at: shared::spot::Spot::middle_of(player(&test)),
+        scent: 100,
+        member: None,
+        flight: None,
+    };
+    assert!(too_near(&mob, &beside));
+    assert!(calm(&mut test));
+    let mob = the_mob(&test);
+    assert!(!too_near(&mob, &beside));
+    assert!(far_enough(&mob, &beside));
+}
+
+#[test]
+fn a_fleeing_mob_calmed_stops_at_once() {
+    let mut test = beside_a_mob(CreatureKind::Chicken, 1);
+    let from = test.client.entity_id();
+    for doing in [
+        Doing::Fleeing {
+            from,
+            struck: false,
+        },
+        Doing::Breakout {
+            from,
+            blows: 2,
+            past: None,
+        },
+    ] {
+        let population = test.world.populations.0.values_mut().next().unwrap();
+        population.mobs[0].doing = doing;
+        assert!(calm(&mut test));
+        assert_eq!(the_mob(&test).doing, Doing::Idle);
+    }
+}
+
+#[test]
+fn any_harm_takes_a_calm_off_and_none_leaves_it() {
+    let mut test = beside_a_mob(CreatureKind::Kobold, 3);
+    assert!(calm(&mut test));
+    harm(&mut test, Points::ZERO);
+    assert!(the_mob(&test).spells.has(CALMED));
+    harm(&mut test, Points::whole(1));
+    assert!(!the_mob(&test).spells.has(CALMED));
+}

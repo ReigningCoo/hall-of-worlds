@@ -114,6 +114,10 @@ pub(crate) fn harm_mob(
     let companion = one.companion().is_some();
     let limits = one.limits();
     one.vitals.hurt(harm, limits, tick, 0);
+    if harm != Points::ZERO {
+        // Any harm takes a Calm off before it decides what to do.
+        one.uncalm(tick);
+    }
     let mut left = health_left(&one.vitals, limits, tick);
     let (kind, size) = (one.kind, one.size());
     one.harmed_by.harmed(by.id, tick);
