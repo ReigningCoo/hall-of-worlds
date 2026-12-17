@@ -67,6 +67,12 @@ impl Client {
         }
     }
 
+    /// The map they are on, which searching's rolls go by (a pet sniffing
+    /// for them too, companions plan PR 9).
+    pub(crate) fn map_number(&self) -> u32 {
+        self.map
+    }
+
     /// Their Observation now.
     fn observation(&self) -> u32 {
         self.sheet.skills.value(observation_skill())

@@ -29,7 +29,24 @@ impl Client {
         let Some(visit) = &self.visit else {
             return false;
         };
-        let (px, py) = visit.position();
+        let near = (self.entity_id(), visit.position());
+        self.look_for_traps_near(world, (second, map), look, (perception, observation), near)
+    }
+
+    /// As `look_for_traps`, rolled by `roller` (`trap::finds_trap`) round cell
+    /// `(px, py)` of the player's level: a pet sniffing about there
+    /// (companions plan PR 9) finds them for its owner.
+    pub(crate) fn look_for_traps_near(
+        &mut self,
+        world: &mut ServerWorld,
+        (second, map): (u64, u32),
+        look: Look,
+        (perception, observation): (u16, u32),
+        (roller, (px, py)): (shared::id::Id, (i64, i64)),
+    ) -> bool {
+        let Some(visit) = &self.visit else {
+            return false;
+        };
         let mut in_reach = Vec::new();
         for place in visit.trap_places() {
             for trap in traps_on(world, place)
@@ -56,11 +73,10 @@ impl Client {
                 }
             }
         }
-        let me = self.entity_id();
         let mut found = false;
         for (place, trap, cell) in in_reach {
             let chance = find_per_mille(look, perception, observation, trap.difficulty());
-            if finds_trap(me, map, cell, second, chance) {
+            if finds_trap(roller, map, cell, second, chance) {
                 found |= match look {
                     Look::Detecting => self.detect_trap(place, &trap),
                     _ => self.learn_trap(place, &trap, false),

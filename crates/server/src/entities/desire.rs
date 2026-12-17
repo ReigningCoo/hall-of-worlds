@@ -7,9 +7,11 @@
 //! (`into_gear`). Going for a bag is one more choice for its scorer
 //! (`choice::Choice::Take`), scored by its desire drive less the cells to
 //! walk, so seeing an enemy or a friend usually wins; in a fight only a
-//! potion to drink now (`urgent`).
+//! potion to drink now (`urgent`). Companions take nothing for themselves:
+//! a pet told to fetch coins goes for coins only, for its owner (`fetch`).
 
 mod armour;
+mod fetch;
 mod have;
 mod into_gear;
 mod scavenge;
@@ -159,7 +161,8 @@ pub(super) fn take_option(
     (def, grimoire): (&BehaviourDef, &Grimoire),
     tick: u64,
 ) -> Option<Scored> {
-    let wants = bits(&def.desires);
+    let desires = fetch::desires_of(mob, def);
+    let wants = bits(&desires);
     if wants == 0 || !free_to_take(mob) {
         return None;
     }
@@ -174,10 +177,10 @@ pub(super) fn take_option(
         .filter(|bag| sees_cell(mob, level, bag.at.cell()))
         .collect();
     near.sort_by_key(|bag| (mob.spot.distance_squared(bag.at), bag.at));
-    let plain: Vec<Desire> = (def.desires.iter().copied())
+    let plain: Vec<Desire> = (desires.iter().copied())
         .filter(|desire| !desire.for_gear())
         .collect();
-    let gear: Vec<Desire> = (def.desires.iter().copied())
+    let gear: Vec<Desire> = (desires.iter().copied())
         .filter(|desire| desire.for_gear())
         .collect();
     let have = Have::of(mob, grimoire);
@@ -186,7 +189,8 @@ pub(super) fn take_option(
             || (bag.items.iter()).any(|item| worth::wanted_for(&have, &gear, item).is_some())
     };
     let bag = near.iter().find(worth)?;
-    let score = take_score(def.drives.desire, cells_apart(mob.position, bag.at.cell()));
+    let desire = fetch::drive_of(mob, def.drives.desire);
+    let score = take_score(desire, cells_apart(mob.position, bag.at.cell()));
     (score > 0).then_some(Scored {
         choice: Choice::Take(bag.at),
         score,
@@ -248,6 +252,8 @@ pub(super) fn reached(mob: &mut Mob, place: (SiteId, u32), tick: u64, all: &mut 
     }
 }
 
+#[cfg(test)]
+mod fetch_tests;
 #[cfg(test)]
 mod loot_tests;
 #[cfg(test)]

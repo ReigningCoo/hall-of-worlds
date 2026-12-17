@@ -4,12 +4,15 @@
 //! moving panel listing every companion owned with its stance; the Group
 //! panel shows the same as a section). Orders go to the server as
 //! `CompanionAsk`, which it checks; a pet newly owned is asked a name, and
-//! any can be renamed from the panel (`naming.rs`). See
+//! any can be renamed from the panel (`naming.rs`). A pet's tricks are
+//! chosen and trained in its row and under Tricks ▸ (`tricks.rs`,
+//! `fab_tricks.rs`; companions plan PR 9). See
 //! `docs/context/client/companions.md`.
 
 use bevy::prelude::*;
 
 mod fab;
+mod fab_tricks;
 mod input;
 mod markup;
 mod naming;
@@ -17,9 +20,12 @@ mod open;
 mod read;
 mod show;
 mod state;
+mod tricks;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tricks_tests;
 
 use crate::common::companions::{OpenCompanionsPanel, OwnCompanions};
 
@@ -37,6 +43,8 @@ impl Plugin for CompanionsPlugin {
                 (
                     fab::offer_orders.in_set(crate::common::FabSystems::Answer),
                     fab::take_chosen,
+                    fab_tricks::offer_tricks.in_set(crate::common::FabSystems::Answer),
+                    fab_tricks::take_trick,
                 ),
             )
             .add_systems(

@@ -123,6 +123,8 @@ pub mod fab_slot {
     pub const GROUP: u16 = 430;
     /// One's own companion: Stance ▸, then the Companions panel.
     pub const STANCE: u16 = 440;
+    /// One's own pet that knows a trick: Tricks ▸ (companions plan PR 9).
+    pub const TRICKS: u16 = 445;
     pub const COMPANIONS: u16 = 450;
     pub const MARK: u16 = 500;
     pub const REMOVE_MARK: u16 = 505;

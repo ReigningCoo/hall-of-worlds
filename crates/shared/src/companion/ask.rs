@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Script, Stance, Toggles};
+use super::{Script, Stance, Toggles, Trick};
 use crate::id::Id;
 
 /// An order to one of the player's own companions, named by its id. The
@@ -24,6 +24,11 @@ pub enum CompanionAsk {
     /// At The Way Inn: one with them stays in their room, in a free bed or
     /// basket (PR 5).
     Leave(Id),
+    /// A training session in a trick for a pet beside them (PR 9): it lasts
+    /// `training::TRAIN_SECONDS`, the client showing its bar.
+    Train { who: Id, trick: Trick },
+    /// Does a trick it knows from now, or none (PR 9).
+    Trick { who: Id, trick: Option<Trick> },
 }
 
 impl CompanionAsk {
@@ -33,7 +38,9 @@ impl CompanionAsk {
             Self::Stance { who, .. }
             | Self::Script { who, .. }
             | Self::Toggles { who, .. }
-            | Self::Rename { who, .. } => *who,
+            | Self::Rename { who, .. }
+            | Self::Train { who, .. }
+            | Self::Trick { who, .. } => *who,
             Self::Dismiss(who) | Self::Call(who) | Self::Leave(who) => *who,
         }
     }

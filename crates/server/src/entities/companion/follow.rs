@@ -43,6 +43,12 @@ pub(in crate::entities) fn mind_follow(mob: &mut Mob, spots: &[Spot], tick: u64)
         Some(seen) if tick.saturating_sub(seen) > CALM_TICKS => None,
         shaken => shaken,
     };
+    if let Some(turned) = scout_out(mob, tick) {
+        return turned;
+    }
+    let Some(tie) = mob.companion.as_ref() else {
+        return false;
+    };
     let owner = spots.iter().find(|spot| spot.id == tie.owner);
     let goal = match (tie.stay, owner) {
         (Some(stay), _) => Some((stay, None)),
@@ -76,4 +82,33 @@ pub(in crate::entities) fn mind_follow(mob: &mut Mob, spots: &[Spot], tick: u64)
     }
     mob.target = None;
     was_idle && mob.doing != Doing::Idle
+}
+
+/// A scout on its way out (Scout, `tricks.rs`): going to its goal unless
+/// fighting or otherwise busy, turning for home once there, out too long or
+/// stopped short. Whether it needs a turn, while it is still out; `None`
+/// once it is back (or not scouting), to follow as usual.
+fn scout_out(mob: &mut Mob, tick: u64) -> Option<bool> {
+    let tie = mob.companion.as_mut()?;
+    let scout = tie.tricks.scout.as_mut().filter(|scout| !scout.back)?;
+    // Given a second to set off before stopping counts.
+    let stopped = mob.doing == Doing::Idle && tick > scout.since + 20;
+    if scout.done_out(mob.position, stopped, tick) {
+        scout.back = true;
+        return None;
+    }
+    let goal = scout.goal;
+    let busy = !matches!(
+        mob.doing,
+        Doing::Idle | Doing::GoingHome { .. } | Doing::Settling { .. }
+    ) && !mob.following_owner();
+    if busy {
+        return Some(false);
+    }
+    let was_idle = mob.doing == Doing::Idle;
+    if mob.home != goal || !matches!(mob.doing, Doing::GoingHome { .. }) {
+        mob.walk_to(goal, tick);
+        mob.target = None;
+    }
+    Some(was_idle)
 }

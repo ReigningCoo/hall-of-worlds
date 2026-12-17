@@ -20,7 +20,7 @@ Searching (`ability::Ability::Search`, a toggle every creature knows; hidden poi
 ## Used by
 
 - `trap` (`find_per_mille`, `finds_trap`: traps found by the same chances and roll).
-- server: `connections/messages/searching.rs` (`Client::keep_search`, once a second: doors through `sites::unfound_secret_doors` and `learn_secret_doors` (group mates told), traps through `sites::traps`' `Client::look_for_traps` (traps plan PR 5: "trap here", found without their kind), the world map through `sites::found_on_map`), `world_map::stepped` (the reach after a step).
+- server: `connections/messages/searching.rs` (`Client::keep_search`, once a second: doors through `sites::unfound_secret_doors` and `learn_secret_doors` (group mates told), traps through `sites::traps`' `Client::look_for_traps` (traps plan PR 5: "trap here", found without their kind), the world map through `sites::found_on_map`), `world_map::stepped` (the reach after a step). Pets doing Search and track (companions plan PR 9, the server's `companions/tricks.rs`) roll the same chances round themselves through `unfound_secret_doors_near` and `look_for_traps_near`.
 
 ## Notes
 

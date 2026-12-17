@@ -10,6 +10,7 @@
 //! it is told of them all on joining and when one changes (`tell`). Those
 //! not with their owner are kept at The Way Inn, a bed or basket each
 //! (`inn`), seen in their room while their owner is upstairs there (`room`).
+//! Pets are trained in tricks (`training`) and do them (`tricks`).
 
 mod ask;
 mod bought;
@@ -20,6 +21,8 @@ mod look;
 mod room;
 mod shown;
 mod tell;
+mod training;
+mod tricks;
 
 #[cfg(feature = "debug-api")]
 pub(crate) mod debug_api;
@@ -50,6 +53,10 @@ pub(crate) struct Companions {
     /// The companions down the left as the client was last told them
     /// (`shown`).
     shown: Vec<ShownCompanion>,
+    /// A pet being trained, if any (`training`).
+    training: Option<training::Session>,
+    /// The last whole second its pets sniffed about (`tricks`).
+    sniffed_to: u64,
 }
 
 /// One companion of a client's.
@@ -75,6 +82,8 @@ impl Companions {
             kept: (saved.into_iter()).map(Kept::new).collect(),
             told: false,
             shown: Vec::new(),
+            training: None,
+            sniffed_to: 0,
         }
     }
 
@@ -109,3 +118,5 @@ mod inn_tests;
 mod shown_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tricks_tests;

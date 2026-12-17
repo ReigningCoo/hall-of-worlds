@@ -5,7 +5,8 @@
 //! is a friend to them, their group and everyone's companions with them
 //! (`feeling.rs`), and is knocked out at 0 Health, never killed
 //! (`knocked.rs`). Never kept with a site. A wild animal tamed becomes one
-//! where it stands (`tamed.rs`).
+//! where it stands (`tamed.rs`). A pet does the trick it was told
+//! (`tricks.rs`, `sniff.rs`).
 
 mod feeling;
 mod foes;
@@ -13,10 +14,12 @@ mod follow;
 mod kept;
 mod knocked;
 mod made;
+mod sniff;
 mod state;
 mod tamed;
+mod tricks;
 
-use shared::companion::{CompanionKind, CompanionLook, Stance};
+use shared::companion::{CompanionKind, CompanionLook, Stance, Trick};
 use shared::id::Id;
 
 use super::Mob;
@@ -25,8 +28,10 @@ pub(in crate::entities) use feeling::companion_wants;
 pub(in crate::entities) use follow::mind_follow;
 pub(crate) use kept::Orders;
 pub(crate) use made::{CompanionBody, companion_mob, spawn_as};
+pub(crate) use sniff::Sniffed;
 pub(crate) use state::CompanionState;
 pub(crate) use tamed::Wild;
+pub(crate) use tricks::{GUARD_REACH, Scouting, TrickState};
 
 /// What ties a mob to its owner (`Mob::companion`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -57,6 +62,10 @@ pub(crate) struct Tie {
     /// Kept at The Way Inn (PR 5): staying by its bed or basket, seen only
     /// by its owner.
     pub(crate) kept: bool,
+    /// The trick it was told to do (PR 9), and what it keeps meanwhile
+    /// (`tricks.rs`).
+    pub(crate) trick: Option<Trick>,
+    pub(crate) tricks: TrickState,
 }
 
 impl Tie {
@@ -76,12 +85,21 @@ impl Tie {
             shaken: None,
             fearless: false,
             kept: false,
+            trick: None,
+            tricks: TrickState::default(),
         }
     }
 
     /// Whether `id` is on its side.
     pub(crate) fn sides_with(&self, id: Id) -> bool {
         self.owner == id || self.side.contains(&id)
+    }
+
+    /// The spot it guards (Guard spot), if it does.
+    pub(crate) fn guarding(&self) -> Option<(i64, i64)> {
+        (self.trick == Some(Trick::GuardSpot))
+            .then_some(self.stay)
+            .flatten()
     }
 
     /// What everyone who sees it is told of it.
@@ -99,6 +117,12 @@ impl Mob {
     /// What ties it to its owner, if it is a companion.
     pub(crate) fn companion(&self) -> Option<&Tie> {
         self.companion.as_ref()
+    }
+
+    /// Its tie, to change in tests.
+    #[cfg(test)]
+    pub(crate) fn companion_mut(&mut self) -> Option<&mut Tie> {
+        self.companion.as_mut()
     }
 
     /// Whether it is a companion lying knocked out.

@@ -33,11 +33,23 @@ pub enum CompanionRefusal {
     NoRoomForHireling,
     /// Nor for another pet.
     NoRoomForPet,
+    /// Only pets learn tricks (PR 9).
+    NotPet,
+    /// It knows that trick already.
+    KnowsTrick,
+    /// Its Intellect allows it no more tricks.
+    TooManyTricks { most: u8 },
+    /// It hasn't learned that trick.
+    UnknownTrick,
+    /// Training needs it beside you, with you, and up.
+    NotBeside,
+    /// Something else is being done already.
+    Busy,
 }
 
 impl CompanionRefusal {
     /// Every kind, with sample values (tests).
-    pub const SAMPLES: [Self; 13] = [
+    pub const SAMPLES: [Self; 19] = [
         Self::TooManyPets { most: 1 },
         Self::TooManyHirelings { most: 2 },
         Self::TooManyWithYou { most: 6 },
@@ -51,6 +63,12 @@ impl CompanionRefusal {
         Self::NotAtInn,
         Self::NoRoomForHireling,
         Self::NoRoomForPet,
+        Self::NotPet,
+        Self::KnowsTrick,
+        Self::TooManyTricks { most: 2 },
+        Self::UnknownTrick,
+        Self::NotBeside,
+        Self::Busy,
     ];
 
     /// Its message in `companion.ftl`.
@@ -69,6 +87,12 @@ impl CompanionRefusal {
             Self::NotAtInn => "companion-not-at-inn",
             Self::NoRoomForHireling => "companion-no-room-hireling",
             Self::NoRoomForPet => "companion-no-room-pet",
+            Self::NotPet => "companion-not-pet",
+            Self::KnowsTrick => "companion-knows-trick",
+            Self::TooManyTricks { .. } => "companion-too-many-tricks",
+            Self::UnknownTrick => "companion-unknown-trick",
+            Self::NotBeside => "companion-not-beside",
+            Self::Busy => "companion-busy",
         }
     }
 
@@ -77,7 +101,8 @@ impl CompanionRefusal {
         match self {
             Self::TooManyPets { most }
             | Self::TooManyHirelings { most }
-            | Self::TooManyWithYou { most } => vec![("most".into(), most.to_string())],
+            | Self::TooManyWithYou { most }
+            | Self::TooManyTricks { most } => vec![("most".into(), most.to_string())],
             Self::GroupFull { size } => vec![("size".into(), size.to_string())],
             _ => Vec::new(),
         }
