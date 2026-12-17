@@ -25,6 +25,7 @@ pub(super) fn refusal_words(why: Refusal) -> &'static str {
         Refusal::NoRoomForPet => {
             "You have no room for another pet: bring fewer, or keep one in a Pet Basket at The Way Inn."
         }
+        Refusal::NotBetter => "They don't want that: it is no better than what they have.",
     }
 }
 

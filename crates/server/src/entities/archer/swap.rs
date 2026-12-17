@@ -78,7 +78,13 @@ pub(in super::super) fn make_swaps(world: &mut ServerWorld, tick: u64) {
         }
     }
     for (place, site, keep, (spot, size), swap) in chosen {
-        let Some((gear, dropped)) = swapped(world, site, keep, swap) else {
+        // A companion's gear is its own (companions plan PR 13).
+        let companion = world.edit_companion_gear(place, keep.0, |gear| swap_in(gear, swap));
+        let made = match companion {
+            Some(dropped) => dropped.map(|dropped| (None, dropped)),
+            None => swapped(world, site, keep, swap).map(|(gear, dropped)| (Some(gear), dropped)),
+        };
+        let Some((gear, dropped)) = made else {
             if let Some(archery) = mob_mut(world, place, keep.0).and_then(|m| m.archery.as_mut()) {
                 (archery.sidearm, archery.back) = (None, None);
             }
@@ -89,7 +95,7 @@ pub(in super::super) fn make_swaps(world: &mut ServerWorld, tick: u64) {
             let level = world.site_mut(place.0).levels.entry(index).or_default();
             crate::ground::drop_at(&mut level.ground, size, spot, [item]);
         }
-        if let Some(mob) = mob_mut(world, place, keep.0) {
+        if let (Some(gear), Some(mob)) = (gear, mob_mut(world, place, keep.0)) {
             mob.regear(&gear, tick);
         }
     }
@@ -104,11 +110,16 @@ fn swapped(
     swap: Swap,
 ) -> Option<(Inventory, Option<Item>)> {
     let gear = record_of(world, site, keep).gear.as_mut()?;
-    let dropped = match swap {
+    let dropped = swap_in(gear, swap)?;
+    Some((gear.clone(), dropped))
+}
+
+/// Makes `swap` in `gear`: anything let go of, or `None` if it can't be made.
+fn swap_in(gear: &mut Inventory, swap: Swap) -> Option<Option<Item>> {
+    Some(match swap {
         Swap::Draw { launcher, sidearm } => stow::draw(gear, launcher, sidearm)?.1,
         Swap::Back { launcher } => stow::swap_back(gear, launcher).map(|_| None)?,
-    };
-    Some((gear.clone(), dropped))
+    })
 }
 
 fn mob_mut(world: &mut ServerWorld, place: (SiteId, u32), id: Id) -> Option<&mut Mob> {

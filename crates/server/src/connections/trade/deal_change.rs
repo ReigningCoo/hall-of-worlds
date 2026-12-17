@@ -1,7 +1,8 @@
 //! Changing a trade with a character: answering being asked, offering or
 //! taking back, locking in or out, and closing. Any change to a side unlocks
 //! it; both sides are told after every change. Once both are locked in it
-//! settles (`deal_settle.rs`).
+//! settles (`deal_settle.rs`). One's own hireling refuses at once what is no
+//! better for it (companions plan PR 13).
 
 use bevy::prelude::*;
 use shared::protocol::{TradeAsk, TradeEnd, TradeNews};
@@ -40,7 +41,9 @@ pub(super) fn change_deal(
         }
         TradeAsk::Offer(offer) if open => {
             let client = &mut clients[i];
-            if client.may_take_off(offer.item) {
+            if !crate::companions::hireling_takes(client, world, dealing.with, offer.item) {
+                Err(Refusal::NotBetter)
+            } else if client.may_take_off(offer.item) {
                 let side = &mut client.trade.dealing.as_mut().expect("checked above").side;
                 side.offer(offer, &client.inventory)
             } else {

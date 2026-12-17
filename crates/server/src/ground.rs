@@ -16,6 +16,7 @@ use crate::ids::new_id;
 
 mod bags;
 mod eat;
+mod loot;
 mod pour;
 mod shield;
 mod take;
@@ -171,6 +172,9 @@ fn act_now(
     let coins_before = client.inventory.coins_carried();
     let find = (taking.zip(bags::standing_at(client)))
         .and_then(|(item, (.., at))| bags::own_find(client, world, item, at));
+    // A knocked-out hireling's gear, lifted onto the ground for this.
+    let looted = taking.and_then(|item| Some((item, loot::lift(client, world, item)?)));
+    let from_loot = looted.is_some();
     let done = match action {
         GroundAction::Drop { item, ref part } => dropped(client, world, item, part.clone()),
         GroundAction::Take {
@@ -220,6 +224,11 @@ fn act_now(
             0
         }),
     };
+    if let Some((item, lifted)) = looted
+        && !loot::settle(client, world, item, lifted, done.is_ok())
+    {
+        return (false, done.ok());
+    }
     let cost = match done {
         Ok(cost) => {
             client.unsaved = true;
@@ -232,6 +241,7 @@ fn act_now(
                 .coins_carried()
                 .saturating_sub(coins_before);
             if taking.is_some()
+                && !from_loot
                 && picked > 0
                 && !crate::companions::picked_up(client, world, picked)
             {

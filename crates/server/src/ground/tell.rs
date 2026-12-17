@@ -30,6 +30,8 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld) {
         let size = client.size();
         // The player's own quest item lying here, as if in a bag of its own.
         let find = crate::quests::find_here(client, world);
+        // Their own knocked-out hirelings' gear, for them alone (PR 13).
+        let loot = crate::companions::loot_here(client, world);
         let level = world.site(id).levels.get(&index);
         let ground = level.map(|level| &level.ground);
         let mut bags = ground.map_or_else(Vec::new, |ground| bags_in_reach(ground, size, at));
@@ -42,6 +44,12 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld) {
                 bags.push(find.at);
             }
             items.push(find.item);
+        }
+        for loot in loot {
+            if !bags.contains(&loot.at) {
+                bags.push(loot.at);
+            }
+            items.extend(loot.items);
         }
         let counted = items.iter().map(|item| (item.id, item.count())).collect();
         let reached = (!bags.is_empty()).then(|| (bags.clone(), counted));

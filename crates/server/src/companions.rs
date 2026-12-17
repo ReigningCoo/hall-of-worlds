@@ -15,9 +15,12 @@
 //! Hirelings are paid each day (`wages`), owed a share of coins picked up,
 //! and their morale moves with fights, gifts and deeds (`morale`); at 0 they
 //! leave (`leave`). Having a hireling along practises Leading (`leading`).
+//! Gear given through the trade window is changed into (`gear`), and taken
+//! back only from a hireling knocked out (`loot`).
 
 mod ask;
 mod bought;
+mod gear;
 mod give;
 mod hire;
 mod inn;
@@ -25,6 +28,7 @@ mod keep;
 mod leading;
 mod leave;
 mod look;
+mod loot;
 mod morale;
 mod room;
 mod shown;
@@ -47,10 +51,12 @@ use crate::storage::CompanionSave;
 
 pub(crate) use ask::ask;
 pub(crate) use bought::{pets_fit, take_pets};
+pub(crate) use gear::{copper_worth, give_gear, hireling_takes};
 pub(crate) use give::{Rolled, give};
 pub(crate) use hire::hire;
 pub(crate) use inn::keeps_someone;
 pub(crate) use keep::keep;
+pub(crate) use loot::{at_own, gear_taken, loot_here};
 pub(crate) use morale::{deed, gift, own_hireling, picked_up};
 pub(crate) use shown::tell_shown;
 
@@ -133,6 +139,8 @@ impl Kept {
     }
 }
 
+#[cfg(test)]
+mod gear_tests;
 #[cfg(test)]
 mod inn_tests;
 #[cfg(test)]

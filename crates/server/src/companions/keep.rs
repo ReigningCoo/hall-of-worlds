@@ -103,6 +103,11 @@ fn keep_theirs(
             kept.save.out = out;
             changed = true;
         }
+        // Gear given, taken back or used (PR 13): saved with them.
+        if let Some(gear) = world.take_gear_change(place, id) {
+            kept.save.gear = Some(gear);
+            changed = true;
+        }
         note(kept, world, tick);
     }
     client.unsaved |= changed;
@@ -169,8 +174,9 @@ fn bring(
 }
 
 /// A companion made again from its save, standing at `cell`, its food
-/// foraged near world map point `at`; knocked out if it was.
-pub(super) fn made(world: &ServerWorld, kept: &Kept, at: (i64, i64), cell: (i64, i64)) -> Mob {
+/// foraged near world map point `at`; knocked out if it was. Its gear, once
+/// rolled, is its own from then on (saved).
+pub(super) fn made(world: &ServerWorld, kept: &mut Kept, at: (i64, i64), cell: (i64, i64)) -> Mob {
     let save = &kept.save;
     let body = CompanionBody {
         kind: save.creature,
@@ -181,9 +187,13 @@ pub(super) fn made(world: &ServerWorld, kept: &Kept, at: (i64, i64), cell: (i64,
     let owner = save.companion.owner.0;
     let (kind, name) = (save.companion.kind, save.companion.name.clone());
     let tie = Tie::new(owner, kind, name, save.companion.stance);
-    let mut mob = companion_mob(world, (save.companion.id, at), body, tie, cell);
+    let gear = save.gear.clone();
+    let mut mob = companion_mob(world, (save.companion.id, at), body, (tie, gear), cell);
     if save.out {
         mob.lay_out(world.action_clock.ticks());
+    }
+    if kept.save.gear.is_none() {
+        kept.save.gear = mob.companion().and_then(|tie| tie.gear.clone());
     }
     mob
 }

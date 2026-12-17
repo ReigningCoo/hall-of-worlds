@@ -51,13 +51,14 @@ pub(super) fn owners_band(owner: Id) -> Band {
     Band(owner.seed().derive("companions").value())
 }
 
-/// A companion as a mob, standing at `cell`, dressed in what it was rolled
-/// with, its food foraged near world map point `at`.
+/// A companion as a mob, standing at `cell`, dressed in `gear` as saved
+/// (PR 13), else in what it was rolled with, its food foraged near world map
+/// point `at`.
 pub(crate) fn companion_mob(
     world: &ServerWorld,
     (id, at): (Id, (i64, i64)),
     body: CompanionBody,
-    tie: Tie,
+    (tie, gear): (Tie, Option<shared::item::Inventory>),
     cell: (i64, i64),
 ) -> Mob {
     let mut spawn = Spawn {
@@ -67,18 +68,25 @@ pub(crate) fn companion_mob(
         ..spawn_as(body.seed, body.kind, body.gender, cell)
     };
     spawn.attributes = shared::companion::board::with_quality(spawn.attributes, body.quality);
-    let carrying = dressed(
-        spawn.kind,
-        &spawn.attributes,
-        &spawn.gear,
-        0,
-        world.made_now(),
-        &world.habitat_at(at),
-    );
+    let saved = gear.is_some();
+    let carrying = gear.unwrap_or_else(|| {
+        dressed(
+            spawn.kind,
+            &spawn.attributes,
+            &spawn.gear,
+            0,
+            world.made_now(),
+            &world.habitat_at(at),
+        )
+    });
     let fearless = world.populations.1.of(body.kind).drives.courage >= 100;
     let kit = match tie.kind {
         shared::companion::CompanionKind::Hireling => {
-            super::companion_kit(&world.populations.5, (id, tie.owner), body)
+            let kit = super::companion_kit(&world.populations.5, (id, tie.owner), body);
+            match saved {
+                true => kit.with_gear(super::gear_kinds(&carrying)),
+                false => kit,
+            }
         }
         _ => tie.kit,
     };
@@ -89,6 +97,8 @@ pub(crate) fn companion_mob(
             fearless,
             kit,
             script,
+            gear: Some(carrying.clone()),
+            gear_changed: false,
             ..tie
         }),
         ..Mob::new(id, &spawn, &carrying, 0)

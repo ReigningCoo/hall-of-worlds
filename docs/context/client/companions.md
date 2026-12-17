@@ -9,6 +9,7 @@ The player's orders to their own companions (companions plan PR 4, `docs/context
 - `companions/fab.rs`: `offer_orders` (on `FabCategory::OwnCompanion`: Stance ▸ with every stance in `Stance::ALL`'s order, keys `companion.stance.<n>`, the one held greyed with what it does; Companions, `companion.panel`, opening the panel), `stance_items`, `stance_key`, `stance_of_key`, `take_chosen` (`CompanionAsk::Stance`, or `OpenCompanionsPanel`).
 - `companions/tricks.rs` (PR 9): a pet's dropdowns (`trick_options`: No trick and those known; `train_options`: Train... and the rest with their %; `trick_value`, `trick_of`), `train_bar` (Train asked opens the `companion.train` bar for `TRAIN_SECONDS`), `bar_end` (finished when a session lands, called off when broken off or refused), `trick_words` (`Trained` and `Report` in `companion.ftl`'s words), `trick_icon`.
 - `companions/fab_tricks.rs` (PR 9): `offer_tricks` (Tricks ▸, `fab_slot::TRICKS`, on one's own pet knowing a trick: No trick and each known, keys `companion.trick.<n>` or `.none`, the one done greyed), `trick_items`, `trick_key`, `take_trick` (`CompanionAsk::Trick`).
+- `companions/loot.rs` (PR 13): Open (`companion.open`, `fab_slot::OPEN`) on one's own hireling lying knocked out (`common::KnockedOut`, `OwnCompanions`' kind), and a click or tap on its token: in a bag's reach (`shared::ground::in_reach`) turns to it and opens the Character panel (`inventory::OpenCharacter`) on its gear, which the server shows them alone as a bag where it lies; else walks to its cell (`player::TravelTo`) and opens it on `Arrived` (`Heading`, `change_of_mind`, `open_on_arrival`), as `butcher` opens a body.
 - `companions/state.rs`: `CompanionsPanel` (the open document, its rows' companion ids, `dirty`).
 - `companions/open.rs`: `open_panel` (`OpenCompanionsPanel` opens it, or raises it if open), `notice_closed` (its close button, leaving the game).
 - `companions/show.rs`: `show_panel` (a row per companion: name, `what` (Pet, Hireling or Escorted, ", at the inn" when not with them), its stance in a dropdown, a hireling's script dropdown and toggles (`show_script`, PR 12) and `pay_words` (PR 11: "Morale 60, 40 copper a day + 10%", the retainer when kept, the share owed), Leave here when with them or Call when kept, greyed outside The Way Inn and for an escortee (`may_place`), Dismiss; "You have no companions."), drawn again when `OwnCompanions` changes or the player goes into or out of the inn.
@@ -23,8 +24,8 @@ The player's orders to their own companions (companions plan PR 4, `docs/context
 
 ## Depends on
 
-- `common`: `companions` (above), `FabMenu`, `FabCategory::OwnCompanion` (set by `entities`), `FabChosen`, `FabItem`, `FabState`, `fab_slot::STANCE`, `TRICKS` and `COMPANIONS`, `ProgressAsk`, `GameView`, `Session`, `Wording`.
-- `connection`: `FromServer`, `ToServer`; `notices`: `Notify`; `dom`: the markup, `Dom`, `UiEvent`, `UiValue`, `top_strip`; `widgets`: `UiId`.
+- `common`: `companions` (above), `FabMenu`, `FabCategory::OwnCompanion` (set by `entities`), `FabChosen`, `FabItem`, `FabState`, `fab_slot::STANCE`, `TRICKS`, `COMPANIONS` and `OPEN`, `KnockedOut`, `Other`, `SpotPosition`, `PlayerSize`, `FaceTowards`, `ClickMode`, `ProgressAsk`, `GameView`, `Session`, `Wording`.
+- `connection`: `FromServer`, `ToServer`; `inventory`: `OpenCharacter`; `player`: `Player`, `TravelTo`, `Arrived`, `TakeStep`, `Walking`; `view3d`: `ClickedToken`; `notices`: `Notify`; `dom`: the markup, `Dom`, `UiEvent`, `UiValue`, `top_strip`; `widgets`: `UiId`.
 - `shared::companion`, `shared::protocol`, `shared::lang`.
 
 ## Used by

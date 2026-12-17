@@ -1,5 +1,5 @@
-//! A player fighting: beginning an attack, its landing or fizzling, calling it
-//! off, being hit by mobs, and being killed.
+//! A player fighting: beginning an attack (never at their own companions),
+//! its landing or fizzling, calling it off, being hit by mobs, being killed.
 
 use bevy::prelude::*;
 use shared::ability::Ability;
@@ -10,9 +10,9 @@ use shared::protocol::{Landed, ServerMessage};
 use shared::skill::{familiarity, taught};
 
 use super::{Client, fell_tree};
-use crate::ServerWorld;
 use crate::combat::{Act, Pending, ticks_for};
 use crate::entities::{StrikeWith, Striker, hit_mob};
+use crate::{ServerWorld, companions};
 
 impl Client {
     pub(super) fn fighter(&self) -> Fighter<'_> {
@@ -120,8 +120,8 @@ pub(super) fn start_ability(
     if ability.is_toggle() && can_use {
         return (client.toggle(ability), 0);
     }
-    if !can_use || client.fight.pending.is_some() {
-        debug!("Not starting {ability:?}: can't, or already winding up");
+    if !can_use || client.fight.pending.is_some() || companions::at_own(client, ability, target) {
+        debug!("Not starting {ability:?}: can't, already winding up, or at one's own");
         return (true, 0);
     }
     // Using an ability on someone turns the player to them.

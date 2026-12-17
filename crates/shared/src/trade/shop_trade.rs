@@ -60,6 +60,10 @@ pub enum Refusal {
     /// No room for another pet bought: neither with them nor in a basket at
     /// The Way Inn (companions plan PR 7).
     NoRoomForPet,
+    /// One's own hireling won't take it: not better than what it has, nor a
+    /// potion it would drink or ammunition for what it shoots (companions
+    /// plan PR 13).
+    NotBetter,
 }
 
 /// A trade's sums: what the shop asks and pays in fine units, and what the

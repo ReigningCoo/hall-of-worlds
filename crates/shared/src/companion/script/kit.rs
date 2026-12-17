@@ -95,6 +95,25 @@ impl Kit {
         kit
     }
 
+    /// The same kit with its gear now `gear` (companions plan PR 13: gear
+    /// given or taken back), its spells and attributes as they were.
+    pub fn with_gear(self, gear: impl IntoIterator<Item = ItemKind>) -> Self {
+        let mut kit = Self {
+            ranged: false,
+            shield: false,
+            light_blade: false,
+            heavy: false,
+            ..self
+        };
+        for kind in gear {
+            kit.ranged |= RANGED.contains(&kind);
+            kit.shield |= kind == ItemKind::Shield;
+            kit.light_blade |= LIGHT.contains(&kind);
+            kit.heavy |= HEAVY.contains(&kind);
+        }
+        kit
+    }
+
     /// The script that suits it, first that fits of: healing spells Healer,
     /// harmful spells Caster (over a ranged weapon only when its Intellect
     /// is above its Strength), a ranged weapon Archer, a shield Guardian, a

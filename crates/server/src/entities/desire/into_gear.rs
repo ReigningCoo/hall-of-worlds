@@ -12,7 +12,7 @@ use crate::ids::new_id;
 /// Takes `item`, wanted for `desire`, into `gear`: what it let go of, or
 /// `item` back if it can't be taken.
 #[allow(clippy::result_large_err)] // Handing it back whole is the point.
-pub(super) fn into_gear(
+pub(in crate::entities) fn into_gear(
     gear: &mut Inventory,
     desire: Desire,
     item: Item,

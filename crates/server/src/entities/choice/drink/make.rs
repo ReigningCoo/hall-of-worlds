@@ -48,8 +48,17 @@ pub(in crate::entities) fn make_drinks(world: &mut ServerWorld, tick: u64) {
     }
     for one in drank {
         world.busy.push((one.keep.0, Busy::Drink, one.ticks));
+        // A companion's gear is its own (companions plan PR 13).
+        let companion = world.edit_companion_gear(one.place, one.keep.0, |gear| {
+            empty_bottles(gear, &one.stacks)
+        });
         // One whose gear isn't kept (developer tools') drank from nothing.
-        let Some((gear, dropped)) = emptied(world, one.site, one.keep, &one.stacks) else {
+        let found = match companion {
+            Some(dropped) => Some((None, dropped)),
+            None => emptied(world, one.site, one.keep, &one.stacks)
+                .map(|(gear, dropped)| (Some(gear), dropped)),
+        };
+        let Some((gear, dropped)) = found else {
             continue;
         };
         if !dropped.is_empty() {
@@ -58,7 +67,7 @@ pub(in crate::entities) fn make_drinks(world: &mut ServerWorld, tick: u64) {
             let (spot, size) = one.body;
             crate::ground::drop_at(&mut level.ground, size, spot, dropped);
         }
-        if let Some(mob) = mob_mut(world, one.place, one.keep.0) {
+        if let (Some(gear), Some(mob)) = (gear, mob_mut(world, one.place, one.keep.0)) {
             mob.regear(&gear, tick);
         }
     }
@@ -74,6 +83,13 @@ fn emptied(
     stacks: &[Id],
 ) -> Option<(Inventory, Vec<Item>)> {
     let gear = record_of(world, site, keep).gear.as_mut()?;
+    let dropped = empty_bottles(gear, stacks);
+    Some((gear.clone(), dropped))
+}
+
+/// Takes a bottle from each of `stacks` in `gear`, giving it back empty:
+/// the empty bottles with no room.
+fn empty_bottles(gear: &mut Inventory, stacks: &[Id]) -> Vec<Item> {
     let mut dropped = Vec::new();
     for &stack in stacks {
         let Some(mut bottle) = gear.take_one(stack, &mut new_id) else {
@@ -87,7 +103,7 @@ fn emptied(
             dropped.push(bottle);
         }
     }
-    Some((gear.clone(), dropped))
+    dropped
 }
 
 fn mob_mut(world: &mut ServerWorld, place: (SiteId, u32), id: Id) -> Option<&mut Mob> {

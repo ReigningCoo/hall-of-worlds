@@ -2,8 +2,11 @@
 //! once or not at all. Between players, what each offered goes into the
 //! other's receive box (taking no room until taken out). To an NPC, what was
 //! offered is given to it, as Give Item would from a trade's reach (coins
-//! to a beggar raising standing: `quests::alms`). Coins to one's own hireling
-//! are a gift raising its morale (companions plan PR 11; gear comes later).
+//! to a beggar raising standing: `quests::alms`). To one's own hireling,
+//! coins are a gift raising its morale (companions plan PR 11), and gear
+//! better for it is taken and changed into, what it replaced coming back in
+//! the receive box, its worth raising morale too (PR 13:
+//! `companions::give_gear`).
 
 use bevy::prelude::*;
 use shared::protocol::{TradeEnd, TradeNews};
@@ -120,29 +123,42 @@ fn to_npc(client: &mut Client, world: &mut ServerWorld) -> Result<(), Refusal> {
     Ok(())
 }
 
-/// Coins offered to the player's own hireling are given as a gift, raising
-/// its morale (`companions::gift`); anything else is refused for now (gear
-/// for hirelings comes with the companions plan's PR 13).
+/// What is offered to the player's own hireling: coins given as a gift
+/// raising its morale (`companions::gift`), gear it still wants taken into
+/// its gear (`companions::give_gear`), what it took off or no longer wants
+/// back in the receive box.
 fn to_own_hireling(
     client: &mut Client,
     world: &mut ServerWorld,
     dealing: &super::Dealing,
 ) -> Result<(), Refusal> {
     let offers = &dealing.side.offers;
-    let coins = |offer: &&shared::trade::Offer| {
-        (client.inventory.find(offer.item)).is_some_and(|item| item.kind.coin_value().is_some())
-    };
-    if !offers.iter().all(|offer| coins(&offer)) {
-        return Err(Refusal::NotForSale);
+    let who = dealing.with;
+    if !(offers.iter())
+        .all(|offer| crate::companions::hireling_takes(client, world, who, offer.item))
+    {
+        return Err(Refusal::NotBetter);
     }
     let mut copper = 0;
+    let mut gear = Vec::new();
     for offer in offers {
-        if let Some(item) = client.inventory.hand_over(offer.item) {
-            copper += crate::quests::copper_in(&item);
+        match client.inventory.hand_over(offer.item) {
+            Some(item) if item.kind.coin_value().is_some() => {
+                copper += crate::quests::copper_in(&item);
+            }
+            Some(item) => gear.push(item),
+            None => {}
         }
     }
     client.unsaved = true;
-    end(client, dealing.with, TradeEnd::Exchanged);
-    crate::companions::gift(client, world, dealing.with, copper);
+    end(client, who, TradeEnd::Exchanged);
+    if copper > 0 && !crate::companions::gift(client, world, who, copper) {
+        return Ok(());
+    }
+    if !gear.is_empty() {
+        let mut back = Vec::new();
+        crate::companions::give_gear(client, world, who, gear, &mut back);
+        client.trade.saved.received.items.extend(back);
+    }
     Ok(())
 }

@@ -120,6 +120,11 @@ pub(crate) fn take_mob_ammo(
     let one = population.mobs.iter().find(|one| one.id == mob)?;
     let keep = (one.id, one.home_level, one.home);
     let site = one.kept_with(place.0);
+    // A companion's gear is its own (companions plan PR 13).
+    // Its ammunition is counted on the mob already, so no regear.
+    if let Some(gear) = world.companion_gear_mut(place, mob) {
+        return gear.take_one(stack, &mut new_id);
+    }
     let gear = record_of(world, site, keep).gear.as_mut()?;
     gear.take_one(stack, &mut new_id)
 }
