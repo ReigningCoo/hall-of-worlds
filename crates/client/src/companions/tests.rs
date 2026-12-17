@@ -9,7 +9,8 @@ use super::input::{ask_of, dismiss_question};
 use super::markup::{NAMING, PANEL};
 use super::naming::Naming;
 use super::read::take;
-use super::show::{may_place, script_words, what};
+use super::script::{script_of, script_options, script_value};
+use super::show::{may_place, what};
 use crate::common::FabState;
 use crate::common::companions::{OwnCompanions, stance_value};
 use crate::dom::UiValue;
@@ -24,6 +25,7 @@ fn owned(n: u128, hireling: bool) -> Owned {
         companion,
         look: crate::common::member(n, "Rex").look,
         with_you: true,
+        kit: None,
     }
 }
 
@@ -134,16 +136,74 @@ fn a_row_asks_for_a_new_stance_only() {
 }
 
 #[test]
-fn rows_say_what_each_is_and_a_hirelings_script() {
+fn rows_say_what_each_is() {
     let mut pet = owned(5, false);
     assert_eq!(what(&pet), "Pet");
     pet.with_you = false;
     assert_eq!(what(&pet), "Pet, at the inn");
-    assert_eq!(script_words(&pet), "");
+}
+
+#[test]
+fn a_hirelings_scripts_are_its_own_then_each_greyed_with_what_it_lacks() {
     let mut hireling = owned(6, true);
-    assert_eq!(script_words(&hireling), "Script: its own");
-    hireling.companion.script = Some(Script::Archer);
-    assert_eq!(script_words(&hireling), "Script: Archer");
+    hireling.kit = Some(shared::companion::Kit {
+        ranged: true,
+        ..Default::default()
+    });
+    let (options, greyed) = script_options(&hireling);
+    assert_eq!(
+        options[0],
+        ("own".to_owned(), "Its own (Archer)".to_owned())
+    );
+    assert_eq!(options.len(), 1 + Script::ALL.len());
+    let healer = 1 + Script::ALL
+        .iter()
+        .position(|&s| s == Script::Healer)
+        .unwrap();
+    assert_eq!(options[healer].1, "Healer (no healing spell)");
+    assert!(greyed[healer]);
+    let archer = 1 + Script::ALL
+        .iter()
+        .position(|&s| s == Script::Archer)
+        .unwrap();
+    assert_eq!(options[archer].1, "Archer");
+    assert!(!greyed[archer] && !greyed[0]);
+    for script in [None, Some(Script::Caster)] {
+        assert_eq!(script_of(&script_value(script)), Some(script));
+    }
+}
+
+#[test]
+fn a_script_or_toggle_chosen_asks_the_server_once() {
+    let kept = OwnCompanions {
+        owned: vec![owned(5, true)],
+    };
+    let rows = [Id::for_test(5)];
+    let who = Id::for_test(5);
+    let pick = |value: &str| UiValue::Choice {
+        index: 0,
+        value: value.to_owned(),
+    };
+    let ask = ask_of(
+        &rows,
+        &kept,
+        "script",
+        Some(0),
+        &pick(&script_value(Some(Script::Berserker))),
+    );
+    let script = Some(Script::Berserker);
+    assert_eq!(ask, Some(CompanionAsk::Script { who, script }));
+    assert_eq!(ask_of(&rows, &kept, "script", Some(0), &pick("own")), None);
+    let ask = ask_of(&rows, &kept, "hold", Some(0), &UiValue::Flag(true));
+    let toggles = shared::companion::Toggles {
+        hold: true,
+        ..Default::default()
+    };
+    assert_eq!(ask, Some(CompanionAsk::Toggles { who, toggles }));
+    assert_eq!(
+        ask_of(&rows, &kept, "coins", Some(0), &UiValue::Flag(true)),
+        None
+    );
 }
 
 #[test]

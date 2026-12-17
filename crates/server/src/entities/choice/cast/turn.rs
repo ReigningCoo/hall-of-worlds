@@ -35,6 +35,8 @@ pub(in crate::entities) struct CastTurn<'a> {
     pub casting: &'a BTreeSet<Id>,
     /// The level's mobs as they stood (`kept_of`).
     pub kept: &'a [Kept],
+    /// How hurt each player is (`players_hurt`).
+    pub players: &'a [(Id, i32)],
     /// The casts begun this turn, for the server to start.
     pub asks: &'a mut Vec<CastAsk>,
 }
@@ -42,7 +44,7 @@ pub(in crate::entities) struct CastTurn<'a> {
 impl<'a> CastTurn<'a> {
     pub(in crate::entities) fn new(
         (grimoire, behaviours): (&'a Grimoire, &'a Behaviours),
-        (casting, kept): (&'a BTreeSet<Id>, &'a [Kept]),
+        (casting, kept, players): (&'a BTreeSet<Id>, &'a [Kept], &'a [(Id, i32)]),
         asks: &'a mut Vec<CastAsk>,
     ) -> Self {
         Self {
@@ -50,6 +52,7 @@ impl<'a> CastTurn<'a> {
             behaviours,
             casting,
             kept,
+            players,
             asks,
         }
     }
@@ -66,6 +69,10 @@ pub(in crate::entities) fn cast_turn(
     if cast.casting.contains(&mob.id) {
         return Some(0);
     }
+    // A hireling told not to cast (PR 12).
+    if !mob.casts_spells() {
+        return None;
+    }
     if tick < mob.fight.cast.next_think {
         return None;
     }
@@ -80,7 +87,9 @@ pub(in crate::entities) fn cast_turn(
         Doing::Fleeing { from, .. } | Doing::Breakout { from, .. } => (Some(from), true),
         _ => return None,
     };
-    let magic = MobMagic::of_member(mob.member(), mob.id, cast.grimoire)?;
+    let mut magic = MobMagic::of_member(mob.member(), mob.id, cast.grimoire)?;
+    // A hireling likes the spells its script does (PR 12).
+    magic.style = mob.magic_style(magic.style);
     let view = view(mob, (level, relief), spots, enemy, fleeing, cast, tick);
     let options = cast_options(&magic, &view);
     (mob.scores).set_casts(options.iter().map(|option| option.scored));
@@ -120,7 +129,9 @@ fn view<'a>(
         .filter(|one| one.id != mob.id && cells_apart(mob.position, one.position) <= FRIENDS_WITHIN)
         .filter(|one| {
             let relation = cast.behaviours.relation(mob.member(), one.member);
-            matches!(relation, Relation::Kin | Relation::Ally) && mob.target != Some(one.id)
+            let friend =
+                matches!(relation, Relation::Kin | Relation::Ally) || mob.sides_with(one.id);
+            friend && mob.target != Some(one.id)
         })
         .map(|one| {
             (
@@ -130,6 +141,7 @@ fn view<'a>(
                 one.cursed,
             )
         })
+        .chain(side_players(mob, relief, spots, cast))
         .collect();
     View {
         level,
@@ -146,6 +158,26 @@ fn view<'a>(
     }
 }
 
+/// A companion's owner and the other players on its side in sight, within
+/// `FRIENDS_WITHIN`, as friends to heal (companions plan PR 12).
+fn side_players<'a>(
+    mob: &'a Mob,
+    relief: Option<&'a Relief>,
+    spots: &'a [Spot],
+    cast: &'a CastTurn,
+) -> impl Iterator<Item = (Id, Body, i32, bool)> + 'a {
+    (spots.iter())
+        .filter(move |spot| spot.member.is_none() && mob.sides_with(spot.id))
+        .filter(move |spot| cells_apart(mob.position, spot.position) <= FRIENDS_WITHIN)
+        .map(move |spot| {
+            let hurt = (cast.players.iter())
+                .find(|(id, _)| *id == spot.id)
+                .map_or(0, |(_, hurt)| *hurt);
+            let body = Body::on(relief, spot.at, spot.kind.def().size);
+            (spot.id, body, hurt, false)
+        })
+}
+
 /// Before harming or weakening from afar, it keeps its enemy at a range, as
 /// an archer does: stepping back from one too near, and between casts from
 /// one inside the range it keeps, never twice running. What the step cost.
@@ -159,7 +191,7 @@ fn keep_away(
     let step = spell.first_where()?;
     let afar = matches!(step.place, Where::Missile | Where::Beam | Where::Point);
     let (_, them) = view.enemy.as_ref()?;
-    if !afar || !matches!(role, Role::Harm | Role::Weaken) {
+    if !afar || !matches!(role, Role::Harm | Role::Weaken) || !mob.keeps_range() {
         return None;
     }
     let apart = cells_apart(mob.position, them.at.cell());

@@ -72,8 +72,10 @@ pub(in super::super) fn archer_turn(
     let me = Body::on(relief, mob.spot, mob.size());
     let them = Body::on(relief, spot.at, spot.kind.def().size);
     let strength = mob.spells.attributes().unwrap_or(&mob.attributes).strength;
+    // A hireling by its script and not holding (PR 12): any other mob does.
+    let keeps = mob.keeps_range();
     if apart <= TOO_NEAR {
-        if let Some(cost) = step_back(mob, level, spot.position, taken) {
+        if keeps && let Some(cost) = step_back(mob, level, spot.position, taken) {
             mob.acts(Intention::BackOff);
             return Some(cost);
         }
@@ -83,7 +85,8 @@ pub(in super::super) fn archer_turn(
     let range = shot_range(archery, strength)?;
     // Inside its range, it backs off between shots, never twice running.
     let stepped = std::mem::take(&mut mob.archery.as_mut()?.stepped);
-    if apart < keep_range(range)
+    if keeps
+        && apart < keep_range(range)
         && !stepped
         && let Some(cost) = step_back(mob, level, spot.position, taken)
     {

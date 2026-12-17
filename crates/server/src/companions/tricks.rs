@@ -44,7 +44,8 @@ pub(super) fn do_tricks(
     }
 }
 
-/// Coins a pet fetched, given to its owner: what won't fit at their feet.
+/// Coins a pet fetched (or a hireling picked up), given to its owner: what
+/// won't fit at their feet.
 fn hand_over(client: &mut Client, world: &mut ServerWorld, id: Id, coins: Vec<shared::item::Item>) {
     let copper = (coins.iter())
         .map(|item| u64::from(item.count()) * item.kind.coin_value().unwrap_or(0))
@@ -60,6 +61,10 @@ fn hand_over(client: &mut Client, world: &mut ServerWorld, id: Id, coins: Vec<sh
     client.update_speed(tick);
     let _ = client.send_inventory();
     report(client, id, TrickReport::Fetched { copper });
+    // A hireling's coins count as picked up: its share and others' (PR 12).
+    if super::morale::own_hireling(client, id) {
+        let _ = super::morale::picked_up(client, world, copper);
+    }
 }
 
 /// A scout back beside its owner: it tells what it saw, and Scout is done.

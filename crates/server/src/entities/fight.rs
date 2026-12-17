@@ -105,8 +105,8 @@ impl Mob {
 /// One not yet in reach of an enemy in the next cell closes in on them
 /// (`close_in`). An archer keeps its distance and shoots (`archer`), its
 /// shots leaving into `shots`; a caster may cast instead (`cast_turn`), and
-/// any mob drink a potion (`drink_turn`).
-/// `taken` is where everyone stands, by cell.
+/// any mob drink a potion (`drink_turn`); a hireling holding its place waits
+/// (`Mob::holds`). `taken` is where everyone stands, by cell.
 pub(super) fn mob_turn(
     mob: &mut Mob,
     (level, relief): (&Level, Option<&Relief>),
@@ -116,9 +116,7 @@ pub(super) fn mob_turn(
 ) -> Option<u32> {
     let bodies = |mob: &Mob, target: Id| {
         let spot = spots.iter().find(|spot| spot.id == target)?;
-        let them = spot.body(relief);
-        let me = mob.body(relief);
-        Some((me, them))
+        Some((mob.body(relief), spot.body(relief)))
     };
     let reaches = |mob: &Mob, target: Id, swing: &Swing| {
         bodies(mob, target)
@@ -163,8 +161,7 @@ pub(super) fn mob_turn(
     if let Some(cost) = cast_turn(mob, (level, relief), spots, (tick, taken), cast) {
         return Some(cost);
     }
-    // One after an enemy, closing in to attack, a timid one caught near one, or
-    // one breaking out of a corner.
+    // One after an enemy, closing in, a timid one caught near one, or one out of a corner.
     let timid = strikes_at(mob, spots).map(|spot| spot.id);
     let after = match (timid, mob.doing) {
         (Some(from), _) => from,
@@ -180,6 +177,9 @@ pub(super) fn mob_turn(
     let sting = (mob.hive.is_some_and(|member| member.sting)).then_some(Natural::Sting);
     let swing = mob.fighter().swing_with(mob.fight.attacks, sting);
     if !reaches(mob, after, &swing) {
+        if timid.is_none() && mob.holds() {
+            return Some(super::companion::HOLD_COST);
+        }
         let (me, them) = bodies(mob, after)?;
         return close_in(mob, level, (&me, &them), swing.weapon.reach(), taken);
     }

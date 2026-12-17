@@ -1,5 +1,13 @@
 //! Hirelings' behaviour scripts and toggles, in the manner of Baldur's Gate's
-//! (companions plan PR 12 makes them work, on the mob brains).
+//! (companions plan PR 12): each script a row of weights and switches over
+//! the mob brains (`def.rs`), the one that suits a hireling's gear and spells
+//! its default, those it lacks something for greyed (`kit.rs`).
+
+mod def;
+mod kit;
+
+pub use def::ScriptDef;
+pub use kit::{Kit, Lack};
 
 use serde::{Deserialize, Serialize};
 
@@ -31,6 +39,23 @@ impl Script {
         Self::Caster,
         Self::Skirmisher,
     ];
+
+    /// Its name, as the Companions panel lists it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Archer => "Archer",
+            Self::Healer => "Healer",
+            Self::Guardian => "Guardian",
+            Self::Berserker => "Berserker",
+            Self::Caster => "Caster",
+            Self::Skirmisher => "Skirmisher",
+        }
+    }
+
+    /// Its weights and switches.
+    pub fn def(self) -> ScriptDef {
+        ScriptDef::of(self)
+    }
 }
 
 /// A hireling's switches, set in the Companions panel.

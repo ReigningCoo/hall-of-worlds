@@ -76,9 +76,21 @@ pub(crate) fn companion_mob(
         &world.habitat_at(at),
     );
     let fearless = world.populations.1.of(body.kind).drives.courage >= 100;
+    let kit = match tie.kind {
+        shared::companion::CompanionKind::Hireling => {
+            super::companion_kit(&world.populations.5, (id, tie.owner), body)
+        }
+        _ => tie.kit,
+    };
+    let script = kit.script_now(None);
     Mob {
         memory: Memory::default(),
-        companion: Some(Tie { fearless, ..tie }),
+        companion: Some(Tie {
+            fearless,
+            kit,
+            script,
+            ..tie
+        }),
         ..Mob::new(id, &spawn, &carrying, 0)
     }
 }

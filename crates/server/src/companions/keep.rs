@@ -47,6 +47,7 @@ fn keep_theirs(
     tick: u64,
 ) {
     tell_all_once(client, world);
+    super::leading::practise_leading(client, tick);
     if client.companions.kept.is_empty() {
         return;
     }
@@ -90,6 +91,8 @@ fn keep_theirs(
             facing: client.heading,
             morale: (kept.save.companion.kind == CompanionKind::Hireling)
                 .then_some(kept.save.companion.morale.value()),
+            script: kept.save.companion.script,
+            toggles: kept.save.companion.toggles,
         };
         if in_room.is_none() {
             placed.push((id, place));

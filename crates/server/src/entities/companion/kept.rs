@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use shared::companion::{Stance, Trick};
+use shared::companion::{Script, Stance, Toggles, Trick};
 use shared::facing::Heading;
 use shared::id::Id;
 
@@ -38,6 +38,10 @@ pub(crate) struct Orders<'a> {
     pub(crate) facing: Heading,
     /// A hireling's morale (PR 11), moving its courage; `None` for the rest.
     pub(crate) morale: Option<u8>,
+    /// A hireling's script as its owner chose it (`None`: the one that
+    /// suits it) and its toggles (PR 12).
+    pub(crate) script: Option<Script>,
+    pub(crate) toggles: Toggles,
 }
 
 impl ServerWorld {
@@ -106,6 +110,8 @@ impl ServerWorld {
         tie.assist = assist;
         tie.owner_fighting = owner_fighting;
         tie.morale = orders.morale;
+        tie.script = tie.kit.script_now(orders.script);
+        tie.toggles = orders.toggles;
         Some(tie.out)
     }
 

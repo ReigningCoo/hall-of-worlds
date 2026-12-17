@@ -19,7 +19,7 @@ mod ways;
 mod zigzag;
 
 pub(crate) use cast::CastMemory;
-pub(super) use cast::{CastTurn, cast_turn, heal_reserve, kept_of, start_casts};
+pub(super) use cast::{CastTurn, cast_turn, heal_reserve, kept_of, players_hurt, start_casts};
 pub(super) use choose::{after_harm, choose, hurt};
 pub(crate) use drink::DrinkMemory;
 pub(super) use drink::{drink_turn, enemy_of, heals_now, make_drinks, needs_potion, potions_of};

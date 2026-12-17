@@ -71,6 +71,8 @@ pub(in super::super) fn choose(
         let after = matches!(option.choice, Choice::Attack(_) | Choice::Approach(_));
         !(after && (option.choice.who()).is_some_and(|who| mob.think.out_of_reach(who, tick)))
     });
+    // A hireling's script: its leash to its owner, flanking (PR 12).
+    mob.script_options(spots, others, &mut options);
     options.extend(take);
     // A trained brain moves the hand-written scores, may weigh getting away
     // from any enemy, and rules out what it moves below 0.

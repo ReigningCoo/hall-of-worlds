@@ -68,7 +68,11 @@ impl Mob {
     }
 
     /// A hireling's courage with its morale; anyone else's as it is.
+    /// A hireling's script shifts it first (PR 12).
     pub(in crate::entities) fn courage(&self, courage: u8) -> u8 {
+        let courage = self
+            .script_def()
+            .map_or(courage, |def| def.courage_with(courage));
         match self.companion.as_ref().and_then(|tie| tie.morale) {
             Some(morale) => courage_with(courage, morale),
             None => courage,
