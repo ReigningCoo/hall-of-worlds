@@ -9,7 +9,7 @@
 
 use shared::behaviour::Member;
 use shared::companion::{CompanionKind, Kit, ScriptDef};
-use shared::grimoire::{Grimoire, MagicStyle, MobMagic};
+use shared::grimoire::{Grimoire, MagicStyle};
 use shared::id::Id;
 
 use super::super::choice::{Choice, Other, Scored};
@@ -18,19 +18,23 @@ use super::CompanionBody;
 use super::made::owners_band;
 
 /// The kit of hireling `id` of `owner`, rolled as `body`: what its gear,
-/// spells and attributes are, the same each time it is made.
+/// spells and attributes are (its job's weapon and magic among them), the
+/// same each time it is made.
 pub(crate) fn companion_kit(
     grimoire: &Grimoire,
     (id, owner): (Id, Id),
     body: CompanionBody,
 ) -> Kit {
-    let spawn = super::spawn_as(body.seed, body.kind, body.gender, (0, 0));
+    let mut spawn = super::spawn_as(body.seed, body.kind, body.gender, (0, 0));
+    if let Some(job) = body.job {
+        job.with_gear(&mut spawn.gear);
+    }
     let attributes = shared::companion::board::with_quality(spawn.attributes, body.quality);
     let member = Member {
         kind: body.kind,
         band: owners_band(owner),
     };
-    let magic = MobMagic::of_member(member, id, grimoire);
+    let magic = super::magic_of(member, body.job, id, grimoire);
     let roles = (magic.iter())
         .flat_map(|magic| magic.spells.iter())
         .flat_map(|known| known.roles.iter().copied());

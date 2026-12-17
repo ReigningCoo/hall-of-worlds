@@ -63,7 +63,8 @@ companion-found = { $name } has sniffed out something hidden.
 # Hireling boards at town inns and taverns (`shared::companion::board`).
 
 hireling-none = Nobody is looking for work today.
-hireling-row = { $name }, { $creature } ({ $quality }) · { $script } · { $wage } copper a day
+hireling-row = { $name }, { $job } · { $creature } ({ $quality }) · { $wage } copper a day
+hireling-title = { $name }, { $job } · { $creature } ({ $quality })
 hireling-wage = Wage: { $wage } copper a day, paid now and each day after.
 hireling-attributes = Strength { $strength }, Agility { $agility }, Toughness { $toughness }, Intellect { $intellect }, Perception { $perception }, Will { $will }
 hireling-gear = Carries: { $gear }
@@ -75,6 +76,14 @@ hireling-script-guardian = Guardian
 hireling-script-berserker = Berserker
 hireling-script-caster = Caster
 hireling-script-skirmisher = Skirmisher
+hireling-script-warder = Warder
+hireling-job-archer = archer
+hireling-job-guardian = guardian
+hireling-job-skirmisher = skirmisher
+hireling-job-berserker = berserker
+hireling-job-healer = healer
+hireling-job-caster = caster
+hireling-job-warder = warder
 hireling-line-0 = "I've walked every road from here to the coast. I'll walk yours."
 hireling-line-1 = "Fair pay and a dry bed, that's all I ask."
 hireling-line-2 = "I can hold a door shut against most things. Most."

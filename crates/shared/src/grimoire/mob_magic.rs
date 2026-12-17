@@ -3,7 +3,7 @@
 //! spells it knows from the grimoire (picked by its style, only ones it can
 //! cast) and the skills that cast them.
 
-use super::{Grimoire, GrimoireSpell, MagicStyle, caster_permille};
+use super::{Grimoire, GrimoireSpell, MagicStyle, Role, caster_permille};
 use crate::behaviour::Member;
 use crate::creature::CreatureKind;
 use crate::id::Id;
@@ -51,9 +51,30 @@ impl MobMagic {
         Self::rolled(member.kind, member.magic(), id, grimoire)
     }
 
+    /// The magic of a hireling hired for a spell job (`companion::Job`):
+    /// it always casts, in `style`, its first spell one of `role` where it
+    /// knows one it can cast, so it has what its job needs.
+    pub fn of_job(
+        kind: CreatureKind,
+        (style, role): (MagicStyle, Role),
+        id: Id,
+        grimoire: &Grimoire,
+    ) -> Option<Self> {
+        Self::rolled_with(kind, (Some(style), Some(role)), id, grimoire)
+    }
+
     fn rolled(
         kind: CreatureKind,
         band_style: Option<MagicStyle>,
+        id: Id,
+        grimoire: &Grimoire,
+    ) -> Option<Self> {
+        Self::rolled_with(kind, (band_style, None), id, grimoire)
+    }
+
+    fn rolled_with(
+        kind: CreatureKind,
+        (band_style, first): (Option<MagicStyle>, Option<Role>),
         id: Id,
         grimoire: &Grimoire,
     ) -> Option<Self> {
@@ -77,7 +98,8 @@ impl MobMagic {
         for branch in BRANCHES {
             skills.set_percent(node(branch), (magic_percent / 2).max(1));
         }
-        let spells = pick_spells(grimoire, style, magic_percent, &skills, &mut rng);
+        let picking = (style, first, magic_percent);
+        let spells = pick_spells(grimoire, picking, &skills, &mut rng);
         if spells.is_empty() {
             return None;
         }
@@ -106,11 +128,11 @@ impl MobMagic {
 
 /// Up to 2 spells and one more for each 10 Magic %, at most `MOST_SPELLS`,
 /// picked without repeats, more often the more the style likes them, among
-/// those it can cast and likes at all.
+/// those it can cast and likes at all; the first among those of role
+/// `first`, if it is given and it can cast one.
 fn pick_spells(
     grimoire: &Grimoire,
-    style: MagicStyle,
-    magic_percent: u32,
+    (style, first, magic_percent): (MagicStyle, Option<Role>, u32),
     skills: &Skills,
     rng: &mut Rng,
 ) -> Vec<GrimoireSpell> {
@@ -122,6 +144,14 @@ fn pick_spells(
         .collect();
     let wanted = (2 + magic_percent / 10).min(MOST_SPELLS) as usize;
     let mut spells = Vec::new();
+    let firsts: Vec<(usize, u64)> = (left.iter().enumerate())
+        .filter(|(_, (spell, _))| first.is_some_and(|role| spell.roles.contains(&role)))
+        .map(|(at, &(_, weight))| (at, weight))
+        .collect();
+    if !firsts.is_empty() {
+        let at = rng.pick_weighted(&firsts);
+        spells.push(left.remove(at).0.clone());
+    }
     while spells.len() < wanted && !left.is_empty() {
         let options: Vec<(usize, u64)> = left
             .iter()

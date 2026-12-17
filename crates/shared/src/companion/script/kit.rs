@@ -24,6 +24,9 @@ pub struct Kit {
     pub heals: bool,
     /// A spell harming or weakening an enemy.
     pub harms: bool,
+    /// A spell warding or blessing a friend (hireling jobs: Warder).
+    #[serde(default)]
+    pub wards: bool,
     /// Its Intellect is above its Strength.
     pub thinker: bool,
 }
@@ -35,6 +38,7 @@ pub enum Lack {
     HealingSpell,
     HarmfulSpell,
     LightBlade,
+    WardingSpell,
 }
 
 impl Lack {
@@ -45,6 +49,7 @@ impl Lack {
             Self::HealingSpell => "no healing spell",
             Self::HarmfulSpell => "no harmful spell",
             Self::LightBlade => "no light blade",
+            Self::WardingSpell => "no warding spell",
         }
     }
 }
@@ -91,6 +96,7 @@ impl Kit {
         for role in roles {
             kit.heals |= role == Role::HealFriend;
             kit.harms |= matches!(role, Role::Harm | Role::Weaken);
+            kit.wards |= matches!(role, Role::Ward | Role::Bless);
         }
         kit
     }
@@ -116,13 +122,16 @@ impl Kit {
 
     /// The script that suits it, first that fits of: healing spells Healer,
     /// harmful spells Caster (over a ranged weapon only when its Intellect
-    /// is above its Strength), a ranged weapon Archer, a shield Guardian, a
+    /// is above its Strength), warding spells Warder (only with Intellect
+    /// above Strength and no weapon to shoot), a ranged weapon Archer, a shield Guardian, a
     /// light blade Skirmisher, a heavy weapon Berserker; else Guardian.
     pub fn suits(&self) -> Script {
         if self.heals {
             Script::Healer
         } else if self.harms && (self.thinker || !self.ranged) {
             Script::Caster
+        } else if self.wards && self.thinker && !self.ranged {
+            Script::Warder
         } else if self.ranged {
             Script::Archer
         } else if self.shield {
@@ -137,14 +146,16 @@ impl Kit {
     }
 
     /// What it lacks for `script`, if anything: Archer a ranged weapon,
-    /// Healer a healing spell, Caster a harmful one, Skirmisher a light
-    /// blade; Guardian and Berserker fight with whatever they have.
+    /// Healer a healing spell, Caster a harmful one, Warder a warding one,
+    /// Skirmisher a light blade; Guardian and Berserker fight with whatever
+    /// they have.
     pub fn lacks(&self, script: Script) -> Option<Lack> {
         match script {
             Script::Archer => (!self.ranged).then_some(Lack::RangedWeapon),
             Script::Healer => (!self.heals).then_some(Lack::HealingSpell),
             Script::Caster => (!self.harms).then_some(Lack::HarmfulSpell),
             Script::Skirmisher => (!self.light_blade).then_some(Lack::LightBlade),
+            Script::Warder => (!self.wards).then_some(Lack::WardingSpell),
             Script::Guardian | Script::Berserker => None,
         }
     }

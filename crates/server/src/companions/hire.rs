@@ -98,6 +98,7 @@ pub(super) fn take_on(
     let kept = client.companions.kept.iter_mut();
     if let Some(kept) = kept.into_iter().find(|kept| kept.save.companion.id == who) {
         kept.save.companion.pay = pay;
+        kept.save.companion.job = Some(hireling.job);
         let save = kept.save.clone();
         if !tell_changed(client, world, &save) {
             bevy::log::debug!("{} went while hiring", client.in_log());

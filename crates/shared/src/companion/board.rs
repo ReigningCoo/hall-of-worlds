@@ -6,14 +6,13 @@
 
 mod hireling;
 mod quality;
-mod suits;
 
 use serde::{Deserialize, Serialize};
 
 pub use hireling::{Hireling, SHARES};
 pub use quality::{quality_percent, roll_quality, wage_of, with_quality};
-pub use suits::suited_script;
 
+use super::Job;
 use crate::creature::CreatureKind;
 use crate::poi::{ChunkPos, Poi, PoiKind};
 use crate::rng::Seed;
@@ -84,7 +83,9 @@ fn peoples() -> Vec<CreatureKind> {
 }
 
 /// Everyone on `town`'s board at `building` (a building of `kind`) on world
-/// day `day`, whether hired or not; none for a building with no board.
+/// day `day`, whether hired or not; none for a building with no board. Each
+/// slot's job is rolled first (`Job::roll`), then its people, name, line,
+/// quality and body.
 pub fn board(town: &Poi, building: u16, kind: BuildingKind, day: u64) -> Vec<Hireling> {
     if !has_board(kind) {
         return Vec::new();
@@ -95,13 +96,15 @@ pub fn board(town: &Poi, building: u16, kind: BuildingKind, day: u64) -> Vec<Hir
         .map(|slot| {
             let at = [i64::from(building), day, slot as i64];
             let own = Seed::new(town.seed.derive("hirelings").at(&at));
+            // The job first, from its own seed, so nothing else moves.
+            let job = Job::roll(&mut own.derive("job").rng());
             let mut rng = own.derive("kind").rng();
             let creature = peoples[rng.range_u64(0, peoples.len() as u64) as usize];
             let person = Household::new(creature, own.derive("household")).member(0);
             let line = own.derive("line").rng().range_u64(0, u64::from(LINES)) as u8;
             let quality = roll_quality(&mut own.derive("quality").rng());
             let made = (own.derive("body"), quality, line);
-            Hireling::new(slot as u8, creature, person, made)
+            Hireling::new(slot as u8, (creature, job), person, made)
         })
         .collect()
 }

@@ -90,7 +90,7 @@ fn keep_theirs(
             facing: client.heading,
             morale: (kept.save.companion.kind.is_hireling())
                 .then_some(kept.save.companion.morale.value()),
-            script: kept.save.companion.script,
+            script: kept.save.companion.default_script(),
             toggles: kept.save.companion.toggles,
         };
         if in_room.is_none() {
@@ -182,6 +182,7 @@ pub(super) fn made(world: &ServerWorld, kept: &mut Kept, at: (i64, i64), cell: (
         gender: save.gender,
         seed: save.seed,
         quality: save.quality,
+        job: save.companion.job,
     };
     let owner = save.companion.owner.0;
     let (kind, name) = (save.companion.kind, save.companion.name.clone());

@@ -1,7 +1,7 @@
 //! `Category`: which brain a mob thinks with, and how often at rest.
 
 use shared::behaviour::{BehaviourDef, Temper};
-use shared::grimoire::{Grimoire, MobMagic};
+use shared::grimoire::Grimoire;
 
 use super::super::Mob;
 
@@ -26,7 +26,7 @@ impl Category {
         if mob.hive.is_some() {
             return Self::Hive;
         }
-        if MobMagic::of_member(mob.member(), mob.id, grimoire).is_some() {
+        if mob.magic(grimoire).is_some() {
             return Self::Caster;
         }
         if mob.alignment.is_some() {

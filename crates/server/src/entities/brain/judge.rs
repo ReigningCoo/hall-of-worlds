@@ -1,8 +1,6 @@
 //! A mob's brain at one think: its inputs gathered, run through its
 //! category's net if there is one, and kept for the debug view (`Thought`).
 
-use shared::grimoire::MobMagic;
-
 use super::super::Mob;
 use super::super::think::{Around, Category};
 use super::hive::Hives;
@@ -32,7 +30,7 @@ pub(crate) fn judge(
         def: around.behaviours.of(mob.kind),
         facts: Facts::of(mob, around),
         hive: hives.of(mob),
-        caster: MobMagic::of_member(mob.member(), mob.id, around.grimoire).is_some(),
+        caster: mob.magic(around.grimoire).is_some(),
         tick,
     };
     let inputs = Inputs::of(mob, &reading);

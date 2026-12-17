@@ -27,17 +27,21 @@ pub enum Script {
     Caster,
     /// Darts in and out with a light blade (a light blade and Sneak).
     Skirmisher,
+    /// Stays by its owner, warding and blessing them and its group, out of
+    /// melee (warding spells; hireling jobs, owner 2026-12-17).
+    Warder,
 }
 
 impl Script {
     /// Every script, in the order the Companions panel lists them.
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Archer,
         Self::Healer,
         Self::Guardian,
         Self::Berserker,
         Self::Caster,
         Self::Skirmisher,
+        Self::Warder,
     ];
 
     /// Its name, as the Companions panel lists it.
@@ -49,6 +53,7 @@ impl Script {
             Self::Berserker => "Berserker",
             Self::Caster => "Caster",
             Self::Skirmisher => "Skirmisher",
+            Self::Warder => "Warder",
         }
     }
 

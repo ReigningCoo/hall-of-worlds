@@ -135,3 +135,24 @@ fn drider_casters_hex_and_centaur_casters_ward() {
         assert!(casters.iter().all(|magic| magic.style == style), "{kind:?}");
     }
 }
+
+#[test]
+fn a_spell_job_always_casts_in_its_style_with_a_spell_of_its_role() {
+    let grimoire = Grimoire::built_in_ref();
+    let jobs = [
+        (MagicStyle::Healer, Role::HealFriend),
+        (MagicStyle::Striker, Role::Harm),
+        (MagicStyle::Warder, Role::Ward),
+    ];
+    for (style, role) in jobs {
+        for n in 0..200 {
+            let id = Id::for_test(n);
+            let magic = MobMagic::of_job(CreatureKind::Human, (style, role), id, grimoire);
+            let magic = magic.expect("a spell job always casts");
+            assert_eq!(magic.style, style);
+            assert!(magic.spells[0].roles.contains(&role), "{style:?} {n}");
+            let again = MobMagic::of_job(CreatureKind::Human, (style, role), id, grimoire);
+            assert_eq!(again, Some(magic));
+        }
+    }
+}

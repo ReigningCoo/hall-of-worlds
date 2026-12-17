@@ -15,11 +15,13 @@
 //! a pet in tricks (`training`) and what it tells of them (`TrickReport`);
 //! the hirelings on a town Inn's or Tavern's board each day (`board`);
 //! hirelings' wages and coin shares (`wages`) and how their morale moves
-//! (`morale_rules`); escortees' patience on the way home (`escort`).
+//! (`morale_rules`); escortees' patience on the way home (`escort`); the
+//! job a hireling is hired for (`Job`).
 
 mod ask;
 pub mod board;
 pub mod escort;
+mod job;
 mod keeping;
 mod kind;
 mod limits;
@@ -40,6 +42,7 @@ mod wages;
 
 pub use ask::CompanionAsk;
 pub use board::{Board, Hire, Hireling};
+pub use job::Job;
 pub use keeping::{Keeping, may_own};
 pub use kind::CompanionKind;
 pub use limits::{GroupSlots, Limits, WithYou, limit, may_bring};

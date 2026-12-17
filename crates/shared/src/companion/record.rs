@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{CompanionKind, Morale, Pay, Script, Stance, Toggles, Trick};
+use super::{CompanionKind, Job, Morale, Pay, Script, Stance, Toggles, Trick};
 use crate::id::Id;
 use crate::protocol::CharacterId;
 
@@ -46,6 +46,12 @@ pub struct Companion {
     /// settled with the next day's wage.
     #[serde(default)]
     pub owed_share: u64,
+    /// The job a hireling was hired for from a board (hireling jobs, owner
+    /// 2026-12-17): its default script, and the style a spell job's magic is
+    /// rolled in each time it is made. `None` for the rest, and hirelings
+    /// hired before jobs, who behave as before.
+    #[serde(default)]
+    pub job: Option<Job>,
 }
 
 impl Companion {
@@ -109,7 +115,13 @@ impl Companion {
             training: Vec::new(),
             worked: 0,
             owed_share: 0,
+            job: None,
         }
+    }
+
+    /// The script it starts on, unless its owner chose one: its job's.
+    pub fn default_script(&self) -> Option<Script> {
+        self.script.or(self.job.map(Job::script))
     }
 
     /// Whether it has been trained in this trick.

@@ -3,7 +3,7 @@
 //! script, greyed with what it lacks), and the Potions, Spells, Coins and
 //! Hold checkboxes, each sent to the server as the whole set of toggles.
 
-use shared::companion::{CompanionAsk, Owned, Script, Toggles};
+use shared::companion::{CompanionAsk, Job, Owned, Script, Toggles};
 
 /// The toggles' checkboxes in a row, by id, with their labels.
 pub(super) const TOGGLES: [(&str, &str); 4] = [
@@ -28,15 +28,15 @@ pub(super) fn script_of(value: &str) -> Option<Option<Script>> {
     Script::ALL.get(at).map(|&script| Some(script))
 }
 
-/// What a hireling's script dropdown offers: its own ("Its own (Archer)"),
+/// What a hireling's script dropdown offers: its own ("Its own (Archer)",
+/// its job's or else the one its kit suits),
 /// then every script, with what it lacks for one it can't fight by; and
 /// which are greyed.
 pub(super) fn script_options(one: &Owned) -> (Vec<(String, String)>, Vec<bool>) {
     let kit = one.kit.unwrap_or_default();
-    let own = (
-        script_value(None),
-        format!("Its own ({})", kit.suits().name()),
-    );
+    // A hireling's own is its job's, where it has what that needs.
+    let own = kit.script_now(one.companion.job.map(Job::script));
+    let own = (script_value(None), format!("Its own ({})", own.name()));
     let mut options = vec![own];
     let mut greyed = vec![false];
     for script in Script::ALL {

@@ -72,9 +72,12 @@ fn a_berserker_is_never_shaken() {
 }
 
 #[test]
-fn archers_casters_and_healers_keep_range_unless_holding() {
+fn archers_casters_healers_and_warders_keep_range_unless_holding() {
     for script in Script::ALL {
-        let keeps = matches!(script, Script::Archer | Script::Caster | Script::Healer);
+        let keeps = matches!(
+            script,
+            Script::Archer | Script::Caster | Script::Healer | Script::Warder
+        );
         assert_eq!(hireling(script).keeps_range(), keeps, "{script:?}");
         let held = Toggles {
             hold: true,
@@ -170,4 +173,33 @@ fn a_skirmisher_flanks_an_enemy_fighting_its_owner() {
     mob.script_options(&[], &others, &mut options);
     assert_eq!(options[0].score, 80);
     assert_eq!(options[1].score, 50);
+}
+
+#[test]
+fn a_hirelings_job_decides_its_magic_and_kit() {
+    use shared::companion::Job;
+    let grimoire = shared::grimoire::Grimoire::built_in_ref();
+    let owner = Id::for_test(77);
+    for n in 0..30 {
+        let id = Id::for_test(1000 + n);
+        let body = |job| super::CompanionBody {
+            kind: CreatureKind::Human,
+            gender: shared::gender::Gender::Neutral,
+            seed: shared::rng::Seed::new(n as u64),
+            quality: shared::item::Quality::Common,
+            job,
+        };
+        for job in Job::ALL {
+            let kit = super::companion_kit(grimoire, (id, owner), body(Some(job)));
+            assert_eq!(kit.lacks(job.script()), None, "{job:?} {n}");
+            assert_eq!(kit.script_now(Some(job.script())), job.script());
+        }
+        let mut mob = hireling(Script::Guardian);
+        mob.id = id;
+        if let Some(tie) = mob.companion.as_mut() {
+            tie.job = Some(Job::Warder);
+        }
+        let magic = mob.magic(grimoire).expect("a Warder casts");
+        assert_eq!(magic.style, MagicStyle::Warder);
+    }
 }

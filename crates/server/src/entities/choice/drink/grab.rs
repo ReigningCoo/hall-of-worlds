@@ -4,7 +4,7 @@
 //! heal by spell to cast instead, and no Health potion of its own ready.
 
 use shared::brewing::Combination;
-use shared::grimoire::{Grimoire, MobMagic};
+use shared::grimoire::Grimoire;
 use shared::herb::Stat;
 use shared::item::Item;
 use shared::vitals::{Points, Vital};
@@ -26,7 +26,8 @@ pub(in crate::entities) fn needs_potion(
         return None;
     }
     let mana = mob.vitals.at(Vital::Mana, mob.limits(), tick);
-    let (reserve, heals) = MobMagic::of_member(mob.member(), mob.id, grimoire)
+    let (reserve, heals) = mob
+        .magic(grimoire)
         .map_or((Points::ZERO, false), |magic| heal_reserve(&magic));
     if heals && mana >= reserve || pick(mob, Stat::Health, tick).is_some() {
         return None;

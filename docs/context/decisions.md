@@ -2464,3 +2464,7 @@ Owner, 2026-12-16 (endgame plan). Part of the time loop: dying wakes a character
 ## 2026-12-16: The Hall staggered, every way in opposite a gate
 
 Owner, 2026-12-16 (endgame plan, PR 3). The south side's gates stand `GATE_SPACING / 2` (2) tiles along from the north's (`shared::hall::stagger`), so the hidden ways into The Way Inn, halfway between two gates on their own side, are each directly across the walkway from a gate on the other (`inn_way_opposite`): the Astrolabe will put you out of the inn facing the gate you chose. Only positions moved: gate numbers, addresses, codes and visited gates are unchanged. A character kept on a tile that became void comes back onto the walkway beside it (`server::hall::enter`).
+
+## 2026-12-17: Hireling jobs give the job's weapon; one way to roll a mob's magic
+
+Owner, 2026-12-17 (companions follow-up, PR 1). A board's hireling has a job decided before anything else is rolled. Fighting jobs are given their weapon on top of the rolled body (`companion::Job::with_gear`), not found by re-rolling bodies: playable peoples roll no weapons, so no re-roll could suit. Spell jobs force their magic's style through `MobMagic::of_job`, worked out from the saved job each time the hireling is made, never saved as spells. The server rolls every mob's magic through `Mob::magic`, so a hireling's job reaches every brain that asks.
