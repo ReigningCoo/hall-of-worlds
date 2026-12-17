@@ -1,7 +1,8 @@
 //! Identify landing on players (magic plan PR 13): what everything they wear
 //! hides, whether it is magical and whether it is blessed or cursed, is found
 //! out, for everyone from then on (`item::Known`); reversed (Conceal), it is
-//! hidden again. Mobs show nothing of theirs yet. Cast by a player on the
+//! hidden again. Cast at an item, it lands on that item alone
+//! (`at_item.rs`). Mobs show nothing of theirs yet. Cast by a player on the
 //! ground (traps plan PR 10), it finds the traps kept in the cells it lands
 //! on, with their kinds, as Detect Traps does short of their safeties
 //! (`identify_cells`); Conceal hides none. Secret doors there are
@@ -43,17 +44,7 @@ pub(super) fn identify_targets(
 fn know_worn(client: &mut Client, known: bool) -> bool {
     let mut changed = false;
     for item in &mut client.inventory.worn {
-        let can_hide = item.can_be_magical() || item.favour.is_some();
-        // Conceal hides only what there is to hide: plain things stay known
-        // to be plain.
-        let wanted = shared::item::Known {
-            magic: known || (!can_hide && item.known.magic),
-            favour: known || (!can_hide && item.known.favour),
-        };
-        if item.known != wanted {
-            item.known = wanted;
-            changed = true;
-        }
+        changed |= item.know(known);
     }
     changed
 }

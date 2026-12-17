@@ -61,7 +61,7 @@ Each effect has its own skill, and does more the better you are at it. **Void** 
 | Water | Makes you wet (fire then does half the harm); puts out fires | Ice: chills (a third slower) and freezes water to walk on |
 | Air | Knocks away from where the spell came from | Pulls towards it |
 | Earth | Holds still for a few seconds | Stoneskin: less harm from blows |
-| Identify | Finds out whether what someone wears is magical, blessed or cursed, for everyone; finds secret doors near where it lands | Conceal: hides what is worn again |
+| Identify | Finds out whether what someone wears is magical, blessed or cursed, for everyone; finds secret doors near where it lands. Cast at one item from its menu (Identify), it finds out that item's alone | Conceal: hides it again |
 | Curse | Weakens a creature's blows | Lifts curses, on what you wear too |
 | Illusion | Harder to hit | Ends illusions |
 | Warding | Better at resisting magic | Dispel: ends every spell's effect, good and bad |
@@ -96,6 +96,8 @@ Rest the pointer (or a finger) on a spell's picture, on the action bar, in your 
 A spell winds up before its first step; moving or Esc calls it off until then. After that the steps go on whatever you do.
 
 Right-click a spell on the action bar (or hold a finger on it) to have it cast by itself: one that only helps, when its first target is down to a quarter of their Health; one that only harms, when an enemy you have targeted is in reach. A spell that does both, or neither, is cast by hand.
+
+To cast a spell with Identify at one item, right-click the item (or hold a finger on it), wherever it is shown: something you carry or wear, or something lying within reach. **Identify** lists your spells with Identify (Conceal too). The spell costs its Mana and practises its skills as usual; its Identify lands on that item alone, and the rest of the spell lands on you.
 
 No spell reaches anyone else in [The Way Inn](the-way-inn).
 

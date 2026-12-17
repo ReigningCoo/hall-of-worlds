@@ -10,6 +10,7 @@
 //! Hall) only a spell with no where is cast, on the caster alone.
 //! Mobs cast by the same steps (`caster.rs`, `mobs.rs`).
 
+mod at_item;
 mod caster;
 mod conditions;
 mod creatures;
@@ -46,6 +47,7 @@ use crate::ServerWorld;
 use crate::combat::{Act, Pending, ticks_for};
 use crate::storage::SiteId;
 
+pub(super) use at_item::ask_cast_at_item;
 pub(crate) use mobs::MobCasts;
 pub(crate) use mobs::start_mob_cast;
 #[cfg(test)]
@@ -64,6 +66,8 @@ pub(crate) struct Casting {
     running: Option<Cast>,
     /// Missiles launched so far, numbering the next (`MissileId`).
     missiles: u32,
+    /// The item `asked` goes at (`SpellbookAsk::CastAtItem`), if any.
+    item: Option<Id>,
 }
 
 /// The spell asked for: one in the book by its key, or a design sent whole.
@@ -102,6 +106,9 @@ struct Cast {
     flying: Vec<flight::Flying>,
     /// What that step's missiles have landed on so far.
     landed: Vec<Aimed>,
+    /// Cast at this item (`at_item.rs`): its wheres are passed over, its
+    /// Identify lands on the item alone and the rest on the caster.
+    item: Option<Id>,
 }
 
 /// Something a where hit, kept between steps by id so it is followed if it
@@ -119,6 +126,7 @@ struct Aimed {
 pub(super) fn ask_cast(client: &mut Client, spell: Asked, target: Option<Id>) -> bool {
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {
         client.casting.asked = Some(spell);
+        client.casting.item = None;
         client.waiting.push_back(Action::UseAbility {
             ability: Ability::Magic,
             target,
@@ -148,6 +156,7 @@ pub(super) fn start_cast(
         debug!("Not casting: the spell isn't in the book");
         return (true, 0);
     };
+    let item = client.casting.item.take();
     let skills = Some(&client.sheet.skills);
     let limits = client.limits(tick);
     let mana = client.sheet.vitals.at(Vital::Mana, limits, tick);
@@ -157,13 +166,15 @@ pub(super) fn start_cast(
         Some("the design isn't allowed")
     } else if mana < spell_cost(&spell, skills) {
         Some("not enough Mana")
+    } else if let Some(item) = item {
+        at_item::refused(client, world, &spell, item)
     } else if spell.first_where().is_some() && crate::sites::in_inn(client) {
         Some("only on themselves in The Way Inn")
     } else {
         None
     };
     let place = client.visit.as_ref().map(|visit| visit.population());
-    if place.is_none() && spell.first_where().is_some() {
+    if place.is_none() && spell.first_where().is_some() && item.is_none() {
         debug!("Not casting: a where off levels");
         return (true, 0);
     }
@@ -196,6 +207,7 @@ pub(super) fn start_cast(
         landed: Vec::new(),
         part: 0,
         gathered: Vec::new(),
+        item,
     });
     let stayed = client.tell_started(&ServerMessage::AbilityStarted {
         who: None,

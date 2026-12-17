@@ -22,6 +22,9 @@ pub(super) fn answer(client: &mut Client, world: &ServerWorld, ask: SpellbookAsk
         SpellbookAsk::CastDesign { spell, target } => {
             return super::cast::ask_cast(client, Asked::Design(spell), target);
         }
+        SpellbookAsk::CastAtItem { spell, item } => {
+            return super::cast::ask_cast_at_item(client, spell, item);
+        }
         _ => {}
     }
     let skills = client.sheet.skills.clone();
@@ -44,7 +47,9 @@ pub(super) fn answer(client: &mut Client, world: &ServerWorld, ask: SpellbookAsk
         SpellbookAsk::Rename { spell, name } => book.rename(spell, name.as_deref()),
         SpellbookAsk::Favourite { spell, favourite } => book.set_favourite(spell, *favourite),
         SpellbookAsk::Remove { spell } => book.remove(spell).map(|_| ()),
-        SpellbookAsk::Cast { .. } | SpellbookAsk::CastDesign { .. } => return true,
+        SpellbookAsk::Cast { .. }
+        | SpellbookAsk::CastDesign { .. }
+        | SpellbookAsk::CastAtItem { .. } => return true,
     };
     let stored = matches!(ask, SpellbookAsk::Store { .. }) && done.is_ok();
     if stored {

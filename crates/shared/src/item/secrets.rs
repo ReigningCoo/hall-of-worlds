@@ -2,7 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::item::Item;
+use crate::id::Id;
+use crate::item::{Inventory, Item};
 
 /// How likely something that can be magical is to be, in percent. First guess.
 const MAGICAL_PERCENT: u64 = 5;
@@ -58,6 +59,23 @@ impl Item {
         };
     }
 
+    /// Finds out (`known`) whether it is magical and blessed or cursed, or hides
+    /// that again (Conceal): only what there is to hide, so plain things stay
+    /// known to be plain. Whether anything changed.
+    pub fn know(&mut self, known: bool) -> bool {
+        let can_hide = self.can_be_magical() || self.favour.is_some();
+        let wanted = Known {
+            magic: known || (!can_hide && self.known.magic),
+            favour: known || (!can_hide && self.known.favour),
+        };
+        let mut changed = self.known != wanted;
+        self.known = wanted;
+        for stacked in &mut self.above {
+            changed |= stacked.know(known);
+        }
+        changed
+    }
+
     /// As a client may see it, and everything in it: what hasn't been found out
     /// looks as if it wasn't there.
     pub fn hide_secrets(&mut self) {
@@ -73,5 +91,16 @@ impl Item {
         for stacked in &mut self.above {
             stacked.hide_secrets();
         }
+    }
+}
+
+impl Inventory {
+    /// `Item::know` on the item with this id carried or worn (anywhere but the
+    /// bin): whether anything changed, `None` if it isn't here.
+    pub fn know(&mut self, id: Id, known: bool) -> Option<bool> {
+        if self.in_bin(id) {
+            return None;
+        }
+        self.find_mut(id).map(|item| item.know(known))
     }
 }
