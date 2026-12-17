@@ -1,6 +1,8 @@
 //! What the server says of givers: what one has (opening their panel if
 //! there is anything, or always for a shop, which has its Trade button), a
-//! quest handed in, and something asked that couldn't be done.
+//! quest handed in, and something asked that couldn't be done; a town Inn's
+//! or Tavern's hireling board (opening its panel too), someone hired from
+//! it, and hiring refused (`hirelings`).
 
 use bevy::prelude::*;
 use shared::protocol::{OfferState, QuestNews, ServerMessage};
@@ -8,6 +10,7 @@ use shared::protocol::{OfferState, QuestNews, ServerMessage};
 use super::spawn::open_panel;
 use super::words::refusal;
 use super::{Keepers, OpenTalks};
+use crate::common::companions::OwnCompanions;
 use crate::common::{CurrentDungeon, Wording};
 use crate::connection::FromServer;
 use crate::dom::Dom;
@@ -18,6 +21,7 @@ pub(super) fn read_quest_news(
     dungeon: Res<CurrentDungeon>,
     wording: Res<Wording>,
     keepers: Res<Keepers>,
+    owned: Res<OwnCompanions>,
     mut open: ResMut<OpenTalks>,
     mut dom: Dom,
     mut commands: Commands,
@@ -85,6 +89,10 @@ pub(super) fn read_quest_news(
                     talk.refused = Some(refusal(&wording.0, *why));
                     talk.dirty = true;
                 }
+            }
+            QuestNews::Hirelings(_) | QuestNews::Hired { .. } | QuestNews::HireRefused { .. } => {
+                let found = (open.as_mut(), dungeon.as_ref(), &mut dom, &mut commands);
+                super::hirelings::hear(news, found, &owned, &wording.0);
             }
             // A quest taken moving on: shown as it is now.
             QuestNews::Changed(_) => {

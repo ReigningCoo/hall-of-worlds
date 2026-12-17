@@ -34,6 +34,9 @@ pub(super) struct OpenTalk {
     pub(super) refused: Option<String>,
     /// The quests page wants writing out again.
     pub(super) dirty: bool,
+    /// A town Inn's or Tavern's hireling board, as last told
+    /// (`QuestNews::Hirelings`), and what the player is doing with it.
+    pub(super) hiring: super::Hiring,
 }
 
 impl OpenTalk {
@@ -49,6 +52,7 @@ impl OpenTalk {
             ended: None,
             refused: None,
             dirty: true,
+            hiring: super::Hiring::default(),
         }
     }
 

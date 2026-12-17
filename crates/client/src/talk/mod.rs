@@ -1,7 +1,8 @@
 //! Talking at town doors: clicking one opens a panel named for who is behind
 //! it, with the quests they have (taking and handing them in), walking there
 //! first if the player isn't beside it; a shop's panel always opens, with
-//! a Trade button opening the trade window (`trade`) on it. The Way Inn's
+//! a Trade button opening the trade window (`trade`) on it. A town Inn's or
+//! Tavern's has a Hirelings tab: its board of hirelings, hired from there. The Way Inn's
 //! folk are talked to the same way, clicking them (`inn`). What there is comes from the server, which only
 //! tells someone in reach. See `docs/context/client/talk.md`.
 
@@ -15,6 +16,9 @@ use crate::player::PlayerSystems;
 mod close;
 mod detail;
 mod door_fab;
+mod hirelings;
+mod hirelings_page;
+mod hiring;
 mod inn;
 mod input;
 mod markup;
@@ -27,6 +31,7 @@ mod stock;
 mod words;
 
 use close::{close_on_escape, close_when_left};
+use hiring::Hiring;
 use open::{change_of_mind, follow_clicked_door, open_on_arrival};
 use state::{Heading, Keepers, OpenTalk, OpenTalks, beside, front_of, key_of};
 use stock::read_server;

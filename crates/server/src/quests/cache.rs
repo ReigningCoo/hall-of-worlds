@@ -30,6 +30,10 @@ pub(crate) struct TownQuests {
     pub(super) copies: super::Copies,
     /// Bandit camps cleared by their bounty (`camps`), saved with the world.
     pub(crate) cleared_camps: BTreeSet<ChunkPos>,
+    /// Hirelings hired from boards (`hirelings`): town, building, world day
+    /// and slot, gone from that board for everyone. Kept in memory only
+    /// (Claude's choice), days gone by forgotten.
+    pub(super) hired: BTreeSet<(ChunkPos, u16, u64, u8)>,
 }
 
 /// A town's givers' buildings and its normal quests.
@@ -49,6 +53,7 @@ impl TownQuests {
             bosses: HashMap::new(),
             copies: super::Copies::default(),
             cleared_camps,
+            hired: BTreeSet::new(),
         }
     }
 

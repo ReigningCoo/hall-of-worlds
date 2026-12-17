@@ -45,11 +45,19 @@ pub enum CompanionRefusal {
     NotBeside,
     /// Something else is being done already.
     Busy,
+    /// Hiring is done beside a town Inn's or Tavern's door (PR 10).
+    NotAtBoard,
+    /// They have been hired already, or aren't on today's board.
+    HirelingGone,
+    /// Not enough coins carried for the first day's wage.
+    TooDear { wage: u32 },
+    /// No room in the pack for the change.
+    NoRoomForChange,
 }
 
 impl CompanionRefusal {
     /// Every kind, with sample values (tests).
-    pub const SAMPLES: [Self; 19] = [
+    pub const SAMPLES: [Self; 23] = [
         Self::TooManyPets { most: 1 },
         Self::TooManyHirelings { most: 2 },
         Self::TooManyWithYou { most: 6 },
@@ -69,6 +77,10 @@ impl CompanionRefusal {
         Self::UnknownTrick,
         Self::NotBeside,
         Self::Busy,
+        Self::NotAtBoard,
+        Self::HirelingGone,
+        Self::TooDear { wage: 20 },
+        Self::NoRoomForChange,
     ];
 
     /// Its message in `companion.ftl`.
@@ -93,6 +105,10 @@ impl CompanionRefusal {
             Self::UnknownTrick => "companion-unknown-trick",
             Self::NotBeside => "companion-not-beside",
             Self::Busy => "companion-busy",
+            Self::NotAtBoard => "companion-not-at-board",
+            Self::HirelingGone => "companion-hireling-gone",
+            Self::TooDear { .. } => "companion-too-dear",
+            Self::NoRoomForChange => "companion-no-room-change",
         }
     }
 
@@ -104,6 +120,7 @@ impl CompanionRefusal {
             | Self::TooManyWithYou { most }
             | Self::TooManyTricks { most } => vec![("most".into(), most.to_string())],
             Self::GroupFull { size } => vec![("size".into(), size.to_string())],
+            Self::TooDear { wage } => vec![("wage".into(), wage.to_string())],
             _ => Vec::new(),
         }
     }

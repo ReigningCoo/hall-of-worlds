@@ -34,7 +34,9 @@ pub(crate) fn answer_quest(client: &mut Client, world: &mut ServerWorld, ask: Qu
                 building,
                 offers,
             };
+            // A town Inn's or Tavern's hireling board, after (PR 10).
             client.link.send(&ServerMessage::Quest(talk))
+                && super::tell_board(client, world, town, building)
         }
         QuestAsk::Markers { town } => {
             if client.quest_seen.town() != Some(town) {
@@ -62,6 +64,12 @@ pub(crate) fn answer_quest(client: &mut Client, world: &mut ServerWorld, ask: Qu
         QuestAsk::Track(id) => track(client, id),
         // The Way Inn's tutorial quests, Garrick's.
         QuestAsk::Inn(ask) => super::tutorial::answer_inn(client, world, ask),
+        // Answered with the group's size by `connections`' `act`; this is for
+        // tests and is never reached otherwise.
+        QuestAsk::Hire(hire) => {
+            let size = shared::group::DEFAULT_GROUP_SIZE;
+            crate::companions::hire(client, world, hire, size)
+        }
     }
 }
 

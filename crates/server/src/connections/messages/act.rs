@@ -98,6 +98,9 @@ fn do_action(
         Action::Up => (sites::go_up(client, world), 0),
         Action::OpenTrade { with } => (connections::trade::open(client, world, with), 0),
         Action::Trade(ask) => (connections::trade::answer(client, world, (ask, size)), 0),
+        Action::Quest(shared::protocol::QuestAsk::Hire(hire)) => {
+            (crate::companions::hire(client, world, hire, size), 0)
+        }
         Action::Quest(ask) => (crate::quests::answer_quest(client, world, ask), 0),
         Action::Ground(action) => ground::act(client, world, action),
         Action::Door(ask) => sites::door_act(client, world, ask),

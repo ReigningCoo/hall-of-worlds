@@ -151,6 +151,7 @@ pub(super) fn made(world: &ServerWorld, kept: &Kept, at: (i64, i64), cell: (i64,
         kind: save.creature,
         gender: save.gender,
         seed: save.seed,
+        quality: save.quality,
     };
     let owner = save.companion.owner.0;
     let (kind, name) = (save.companion.kind, save.companion.name.clone());

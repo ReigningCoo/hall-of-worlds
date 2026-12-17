@@ -1,6 +1,7 @@
 //! Writing out a panel when what it shows changes: its title (who is behind
 //! the door), which tab is shown, and the Quests page: the list of what the
-//! giver has, or one quest in full with the buttons that suit it.
+//! giver has, or one quest in full with the buttons that suit it; then the
+//! tabs and the Hirelings page (`hirelings_page`).
 
 use bevy::prelude::*;
 use shared::lang::Lang;
@@ -46,6 +47,7 @@ pub(super) fn show_pages(
             Some(detail) => show_detail(&ids, &detail, &mut dom),
             None => show_list(&ids, talk, (&book, keeper.is_some()), lang, &mut dom),
         }
+        super::hirelings_page::show_hirelings(&ids, talk, lang, &mut dom);
     }
 }
 

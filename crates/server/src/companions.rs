@@ -6,7 +6,8 @@
 //! world map or in the Hall (not seen there yet), told their owner's side and
 //! stance, and taken away once their owner has left the world. The client's
 //! asks (`ask`) change their stance, name, script and toggles or let them go;
-//! pets bought in towns become theirs (`bought`);
+//! pets bought in towns become theirs (`bought`), hirelings hired from
+//! town boards too (`hire`);
 //! it is told of them all on joining and when one changes (`tell`). Those
 //! not with their owner are kept at The Way Inn, a bed or basket each
 //! (`inn`), seen in their room while their owner is upstairs there (`room`).
@@ -15,6 +16,7 @@
 mod ask;
 mod bought;
 mod give;
+mod hire;
 mod inn;
 mod keep;
 mod look;
@@ -39,6 +41,7 @@ use crate::storage::CompanionSave;
 pub(crate) use ask::ask;
 pub(crate) use bought::{pets_fit, take_pets};
 pub(crate) use give::{Rolled, give};
+pub(crate) use hire::hire;
 pub(crate) use inn::keeps_someone;
 pub(crate) use keep::keep;
 pub(crate) use shown::tell_shown;

@@ -20,6 +20,8 @@ pub(crate) struct CompanionBody {
     pub(crate) kind: CreatureKind,
     pub(crate) gender: Gender,
     pub(crate) seed: Seed,
+    /// A hireling's quality, raising every attribute.
+    pub(crate) quality: shared::item::Quality,
 }
 
 /// A creature of `kind` rolled from `seed`, standing at `cell`, of `gender`
@@ -58,12 +60,13 @@ pub(crate) fn companion_mob(
     tie: Tie,
     cell: (i64, i64),
 ) -> Mob {
-    let spawn = Spawn {
+    let mut spawn = Spawn {
         number: ESCORT_NUMBER,
         band: owners_band(tie.owner),
         penned: false,
         ..spawn_as(body.seed, body.kind, body.gender, cell)
     };
+    spawn.attributes = shared::companion::board::with_quality(spawn.attributes, body.quality);
     let carrying = dressed(
         spawn.kind,
         &spawn.attributes,
