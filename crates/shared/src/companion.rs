@@ -11,7 +11,7 @@
 //! beds and pets' baskets) and whether one more may be owned (`may_own`);
 //! what a client asks (`CompanionAsk`) and is told
 //! (`CompanionNews`), and why an ask was refused (`CompanionRefusal`, worded
-//! in `companion.ftl`).
+//! in `companion.ftl`); taming a wild animal into a pet (`tame`).
 
 mod ask;
 mod keeping;
@@ -25,6 +25,7 @@ mod record;
 mod refusal;
 mod script;
 mod stance;
+pub mod tame;
 mod trick;
 
 pub use ask::CompanionAsk;

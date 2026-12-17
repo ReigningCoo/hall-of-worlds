@@ -35,10 +35,7 @@ pub(crate) fn take_pets(client: &mut Client, world: &ServerWorld, pets: Vec<Item
         let Some(pet) = item.pet() else {
             continue;
         };
-        let rolled = Rolled {
-            creature: pet.creature,
-            seed: pet.seed,
-        };
+        let rolled = Rolled::new(pet.creature, pet.seed);
         let given = give(
             client,
             world,

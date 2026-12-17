@@ -1,6 +1,7 @@
 //! Abilities in the menu of choices (`common::FabMenu`): Attack and Ranged
 //! Attack on anyone who can be fought (`Hostile`), Cast ▸ with the bar's
-//! spells for a creature (`Creature`), friend or enemy. Picked, the creature
+//! spells for a creature (`Creature`), friend or enemy; Tame on one that
+//! is no one's companion (`tame.rs`). Picked, the creature
 //! is the target and the ability is queued as if pressed (`Manual`), so
 //! Attack and spells walk into reach first as they always do; Ranged Attack
 //! out of range walks into range here (`chosen.rs`). On the level (PR 3):
@@ -16,6 +17,7 @@ mod extinguish;
 mod fight;
 mod here;
 mod level;
+mod tame;
 
 pub(super) use at_cell::{GoingTo, act_on_arrival, change_of_mind};
 pub(super) use cast::offer_cast;
@@ -24,6 +26,7 @@ pub(super) use extinguish::{extinguish_chosen, offer_extinguish};
 pub(super) use fight::offer_fighting;
 pub(super) use here::{here_chosen, offer_here};
 pub(super) use level::{level_chosen, offer_level};
+pub(super) use tame::offer_tame;
 
 use shared::id::Id;
 
@@ -35,6 +38,7 @@ const CAST: &str = "cast";
 const CAST_SLOT: &str = "cast.";
 const ATTACK: &str = "fight.attack";
 const RANGED: &str = "fight.ranged";
+const TAME: &str = "fight.tame";
 
 /// The creature the menu is about, if it has `category`.
 fn creature(menu: &FabMenu, category: FabCategory) -> Option<Id> {

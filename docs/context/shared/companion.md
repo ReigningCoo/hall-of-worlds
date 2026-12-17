@@ -18,7 +18,10 @@ Companions (companions plan, `docs/context/companions.md`), for both sides: the 
 - `companion/keeping.rs` (PR 5): `Keeping { beds, pet_beds }` (`of(pieces)`: a pet basket keeps a pet, any other bed a hireling), `may_keep(kind, kept)` (escortees never), `may_own(kind, brought, kept, keeping)`: with you, else kept at the inn, else refused.
 - `companion/look.rs` (PR 3): `CompanionLook { owner, owner_name, kind, out }` (`mob::EntityLook::companion`, told to everyone who sees it), `hover` ("Brindle, Ana's wolf", "Tom, Ana's hireling", "Tom, escorted by Ana", through `companion.ftl`).
 - `companion/news.rs`: `Owned { companion, look: EntityLook, with_you }`, `ShownCompanion { look, effects }` (PR 3: one down the left), `CompanionNews` (`All`, `Changed`, `Refused`, `Shown`: the player's own companions with them and their group mates', in owner order, whenever that changes; Health and Mana as `ServerMessage::Vitals` with `who`).
-- `crates/shared/src/lang/en/companion.ftl`: the refusals' words, and what the pointer names a companion.
+- `companion/tame.rs` (PR 8): taming a wild animal: `TAMING` (Social › Animals › Taming), `TAME_SECONDS` 3, `TameCheck { taming, empathy, will, temper, stage, predator }` with `chance()` (40 + Taming % + (Empathy − 100)/4 − (Will − 100)/2, temper Friendly +20 to Territorial −20, young +30, juvenile +15, a predator −25; 5 to 95) and `outcome(roll)`, `Taming` (`Tamed`, `Unmoved`, `Scared`, `Angered`, `NotCalm`, `Untameable(_)`, `NoFood`; `key()` into `companion.ftl`), sent as `protocol::Landed::Tamed`.
+- `companion/tame/who.rs`: `tameable(kind)` (beasts on four feet, birds and serpents; `Untameable::NotAnAnimal` for peoples, monsters, insects and fish, `TooWild` for a Hostile temper, `Owned` for a companion or the inn's folk), `is_predator` (hunts or scavenges in its built-in behaviour).
+- `companion/tame/food.rs`: `Eats` (`Plants`: fruit, vegetables, herbs; `Meat`: meat and eggs; `Both`), `eats(kind)` (a kept animal by its `livestock` diet, a predator meat, bears, boars, crows and ravens both, the rest plants), `food_for(inventory, kind)` (the stack to offer).
+- `crates/shared/src/lang/en/companion.ftl`: the refusals' words, what the pointer names a companion, and what came of taming.
 
 ## Public API
 
@@ -26,7 +29,7 @@ Everything above. Messages: `ClientMessage::Companion(CompanionAsk)` (ignored by
 
 ## Depends on
 
-- `id::Id`, `protocol::CharacterId`, `mob::EntityLook`, `herb::cube_root`, `skill` (`SkillId`, `Skills::percent`); `lang` in tests.
+- `id::Id`, `protocol::CharacterId`, `mob::EntityLook`, `herb::cube_root`, `skill` (`SkillId`, `Skills::percent`); taming: `behaviour` (tempers, hunting), `body::Beast`, `livestock` (diets, `Stage`), `item`; `lang` in tests.
 
 ## Used by
 

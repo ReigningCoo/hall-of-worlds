@@ -15,7 +15,7 @@ pub const TRAPS: &str = "stealth/traps";
 /// plan PR 6, until something teaches it), Alchemy, until
 /// it can be learned (TODO `todo-learn-alchemy`), and Fermenting and Cooking,
 /// until something teaches them, and Woodwork, Smithing, Leatherwork, Tailoring, Jewellery,
-/// Glassblowing and Pottery likewise.
+/// Glassblowing and Pottery likewise, and Taming (companions plan PR 8).
 const GIVEN_FOR_NOW: &[&str] = &[
     TRAPS,
     ALCHEMY,
@@ -28,6 +28,7 @@ const GIVEN_FOR_NOW: &[&str] = &[
     crate::jewellery::JEWELLERY,
     crate::glassblowing::GLASSBLOWING,
     crate::pottery::POTTERY,
+    crate::companion::tame::TAMING,
 ];
 
 impl Ability {
@@ -45,6 +46,7 @@ impl Ability {
             Self::Glassblowing => Some(crate::glassblowing::GLASSBLOWING),
             Self::Pottery => Some(crate::pottery::POTTERY),
             Self::DetectTraps | Self::DisarmTrap | Self::SetTrap => Some(TRAPS),
+            Self::Tame => Some(crate::companion::tame::TAMING),
             _ => None,
         }
     }

@@ -44,6 +44,8 @@ impl Ability {
             Self::Search | Self::DetectTraps => &[Perception],
             // As their branch, Traps.
             Self::DisarmTrap | Self::SetTrap => &[Agility, Intellect],
+            // As Animals, Taming's branch.
+            Self::Tame => &[Empathy],
             // Quick hands.
             Self::Sneak | Self::DrawWeapon => &[Agility],
             // As the ranged skills.

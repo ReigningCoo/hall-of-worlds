@@ -133,6 +133,9 @@ pub enum Ability {
     /// A trap or trigger carried set beside the player, perhaps after one of theirs (`trap`'s
     /// `own.rs`): catching only mobs and animals, at most 10, gone after 2 real days. From Traps.
     SetTrap,
+    /// Food offered to a wild animal beside the player, unaware or calm, to make it their pet
+    /// (`companion::tame`, companions plan PR 8). From Taming.
+    Tame,
 }
 
 /// Whether an ability is done when asked, or works by itself.
@@ -148,7 +151,7 @@ pub enum Use {
 
 impl Ability {
     /// Every ability, in the order they are listed to players.
-    pub const ALL: [Ability; 33] = [
+    pub const ALL: [Ability; 34] = [
         Self::Attack,
         Self::RangedAttack,
         Self::Defend,
@@ -160,6 +163,7 @@ impl Ability {
         Self::DetectTraps,
         Self::DisarmTrap,
         Self::SetTrap,
+        Self::Tame,
         Self::Flutter,
         Self::Kick,
         Self::NightVision,
@@ -220,6 +224,7 @@ impl Ability {
             Self::DetectTraps => "Detect Traps",
             Self::DisarmTrap => "Disarm Trap",
             Self::SetTrap => "Set Trap",
+            Self::Tame => "Tame",
         }
     }
 
@@ -239,35 +244,8 @@ impl Ability {
         match self {
             Self::NightVision => Use::Passive,
             Self::Sneak | Self::Search | Self::DetectTraps => Use::Toggle,
-            Self::Attack
-            | Self::Flutter
-            | Self::Kick
-            | Self::Trample
-            | Self::PressOil
-            | Self::PressJuice
-            | Self::Alchemy
-            | Self::CollectWater
-            | Self::FellTree
-            | Self::CutKindling
-            | Self::Ferment
-            | Self::MakeCampfire
-            | Self::Cook
-            | Self::Woodwork
-            | Self::Smith
-            | Self::Leatherwork
-            | Self::Tailor
-            | Self::Jewellery
-            | Self::Glassblowing
-            | Self::Pottery
-            | Self::Repair
-            | Self::Place
-            | Self::Magic
-            | Self::RangedAttack
-            | Self::Defend
-            | Self::Bash
-            | Self::DrawWeapon
-            | Self::DisarmTrap
-            | Self::SetTrap => Use::Active,
+            // Every other ability.
+            _ => Use::Active,
         }
     }
 

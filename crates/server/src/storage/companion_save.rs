@@ -8,6 +8,7 @@ use shared::companion::Companion;
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
 use shared::rng::Seed;
+use shared::sheet::Appearance;
 
 /// A companion as saved with its owner's character.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -26,4 +27,8 @@ pub struct CompanionSave {
     /// than with them (companions plan PR 5).
     #[serde(default)]
     pub at_inn: bool,
+    /// Its own looks, where they aren't what its seed rolls: a wild animal
+    /// tamed (companions plan PR 8) keeps the looks it had.
+    #[serde(default)]
+    pub looks: Option<Appearance>,
 }
