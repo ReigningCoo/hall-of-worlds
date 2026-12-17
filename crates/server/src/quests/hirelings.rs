@@ -34,8 +34,8 @@ pub(crate) fn board_today(world: &mut ServerWorld, town: ChunkPos, building: u16
     })
 }
 
-/// Notes slot `slot` of a board on `day` hired, gone for everyone; days
-/// before it are forgotten.
+/// Notes slot `slot` of a board on `day` hired, gone for everyone, and
+/// saves it with the world; days before it are forgotten.
 pub(crate) fn note_hired(
     world: &mut ServerWorld,
     town: ChunkPos,
@@ -45,6 +45,7 @@ pub(crate) fn note_hired(
     let hired = &mut world.quests.hired;
     hired.retain(|&(_, _, on, _)| on >= day);
     hired.insert((town, building, day, slot));
+    world.save_world();
 }
 
 /// Tells the client the board at `building`, if it has one. `false` if the

@@ -127,7 +127,7 @@ impl ServerWorld {
         shared: &Shared,
     ) -> Result<Self, String> {
         let saved = storage.load_world()?;
-        let cleared = (saved.as_ref()).map_or_else(Default::default, |s| s.cleared_camps.clone());
+        let kept = crate::quests::Remembered::from_save(saved.as_ref());
         let now = shared.clock.seconds();
         let mut changed = saved.is_none();
         let time = match saved {
@@ -206,7 +206,7 @@ impl ServerWorld {
             blood: default(),
             forgotten: Forgotten::default(),
             wilderness: crate::wilderness::WildernessMaps::new(&params),
-            quests: crate::quests::TownQuests::new(&params, cleared),
+            quests: crate::quests::TownQuests::new(&params, kept, minutes),
             traps: default(),
             params,
         };
