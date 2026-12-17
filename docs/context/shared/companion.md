@@ -33,7 +33,7 @@ Companions (companions plan, `docs/context/companions.md`), for both sides: the 
 
 ## Public API
 
-Everything above. Messages: `ClientMessage::Companion(CompanionAsk)` (ignored by the server until PR 2), `ServerMessage::Companion(CompanionNews)`.
+Everything above. Messages: `ClientMessage::Companion(CompanionAsk)`, `ServerMessage::Companion(CompanionNews)`; `QuestAsk::Hire` and `QuestNews::{Hirelings, Hired, HireRefused}` for the boards.
 
 ## Depends on
 
@@ -41,7 +41,7 @@ Everything above. Messages: `ClientMessage::Companion(CompanionAsk)` (ignored by
 
 ## Used by
 
-- The server's `entities/companion` and `companions`; the client's `group` (entries down the left), `entities` (hover names, names over tokens, lying), `minimap` (dots); `mob::EntityLook::companion`.
+- The server's `entities/companion` and `companions`; the client's `companions` (orders, the panel), `talk` (the Hirelings tab), `group` (entries down the left), `entities` (hover names, names over tokens, lying), `minimap` (dots); `mob::EntityLook::companion`.
 
 ## Notes
 
