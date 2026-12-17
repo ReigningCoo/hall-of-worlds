@@ -1,4 +1,4 @@
-use shared::hall::{GATE_SPACING, INN_WAY_OFFSET, WALKWAY_ROWS};
+use shared::hall::{GATE_SPACING, INN_WAY_OFFSET, Side, WALKWAY_ROWS, stagger};
 use shared::protocol::LevelInfo;
 
 use super::*;
@@ -35,6 +35,8 @@ fn a_click_on_a_way_in_goes_to_the_tile_in_front() {
     let dungeon = hall(origin);
     let x = INN_WAY_OFFSET;
     assert_eq!(inn_way_front(down_onto((x, -1)), &dungeon), Some((x, 0)));
+    // The south side's ways are staggered along with its gates.
+    let x = x + stagger(Side::South);
     let south = (x, WALKWAY_ROWS);
     let front = Some((x, WALKWAY_ROWS - 1));
     assert_eq!(inn_way_front(down_onto(south), &dungeon), front);

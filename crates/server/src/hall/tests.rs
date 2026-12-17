@@ -94,6 +94,17 @@ fn walking_round_the_seam_carries_on() {
 }
 
 #[test]
+fn a_save_on_the_void_comes_back_onto_the_walkway() {
+    // Before the sides were staggered a south gate stood at x = 4; now it is
+    // void there. Coming back, whoever was kept on it stands in front.
+    let mut test = TestClient::new();
+    let old_gate = Spot::middle_of((4, WALKWAY_ROWS));
+    assert!(super::enter(&mut test.client, &mut test.world, old_gate));
+    let walkway = Spot::middle_of((4, WALKWAY_ROWS - 1));
+    assert_eq!(test.client.character.hall, Some(walkway));
+}
+
+#[test]
 fn teleports_land_only_on_the_floor() {
     let (mut test, _, _) = in_the_hall();
     let answers = test.send(&[ClientMessage::DevTeleport { x: 1, y: -1 }]);

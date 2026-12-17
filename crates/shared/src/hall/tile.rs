@@ -21,7 +21,9 @@ pub fn wrap_x(x: i64) -> i64 {
 }
 
 /// What is at `(x, y)`. Rows `0..WALKWAY_ROWS` are walkway; the rows just
-/// beyond them hold a gate every `GATE_SPACING` tiles, and void between.
+/// beyond them hold a gate every `GATE_SPACING` tiles, and void between. The
+/// south side's gates stand `stagger` tiles along from the north's (owner,
+/// 2026-12-16), so every gate faces a way into the inn across the walkway.
 pub fn tile(x: i64, y: i64) -> Tile {
     if (0..WALKWAY_ROWS).contains(&y) {
         return Tile::Walkway;
@@ -31,11 +33,25 @@ pub fn tile(x: i64, y: i64) -> Tile {
         WALKWAY_ROWS => Side::South,
         _ => return Tile::Void,
     };
-    if wrap_x(x) % GATE_SPACING == 0 {
+    if along_side(x, side) == 0 {
         Tile::Gate(side)
     } else {
         Tile::Void
     }
+}
+
+/// How far along the south side's gates are from the north's: half the
+/// spacing, so the two sides are staggered.
+pub const fn stagger(side: Side) -> i64 {
+    match side {
+        Side::North => 0,
+        Side::South => GATE_SPACING / 2,
+    }
+}
+
+/// How far `x` is past the last gate on `side` (`0..GATE_SPACING`).
+pub(super) fn along_side(x: i64, side: Side) -> i64 {
+    (wrap_x(x) - stagger(side)).rem_euclid(GATE_SPACING)
 }
 
 /// The hue of the marble at `x`, in degrees (`0..360`): once round the colour

@@ -1,6 +1,8 @@
 //! Where a gate stands in the Hall, and its number along it.
 
-use super::{GATE_SPACING, GateAddress, GateCode, GateDesign, Tile, WALKWAY_ROWS, tile, wrap_x};
+use super::{
+    GATE_SPACING, GateAddress, GateCode, GateDesign, Tile, WALKWAY_ROWS, stagger, tile, wrap_x,
+};
 
 /// Which side of the walkway a gate is on, facing out into the void.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -9,8 +11,18 @@ pub enum Side {
     South,
 }
 
-/// One gate's place: its column (every `GATE_SPACING` tiles from `x = 0`)
-/// and side. Gates are numbered along the Hall, north then south in each
+impl Side {
+    /// The side across the walkway.
+    pub fn other(self) -> Self {
+        match self {
+            Self::North => Self::South,
+            Self::South => Self::North,
+        }
+    }
+}
+
+/// One gate's place: its column (every `GATE_SPACING` tiles from `x = 0` on
+/// the north side, `stagger` further along on the south) and side. Gates are numbered along the Hall, north then south in each
 /// column, so the number is `2 × column + side`: every `u32` is one gate.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct GatePlace {
@@ -41,7 +53,7 @@ impl GatePlace {
     pub fn at(x: i64, y: i64) -> Option<Self> {
         match tile(x, y) {
             Tile::Gate(side) => Some(Self {
-                column: (wrap_x(x) / GATE_SPACING) as u32,
+                column: ((wrap_x(x) - stagger(side)) / GATE_SPACING) as u32,
                 side,
             }),
             _ => None,
@@ -50,7 +62,7 @@ impl GatePlace {
 
     /// The tile it stands on.
     pub fn x(self) -> i64 {
-        i64::from(self.column) * GATE_SPACING
+        i64::from(self.column) * GATE_SPACING + stagger(self.side)
     }
 
     pub fn y(self) -> i64 {
