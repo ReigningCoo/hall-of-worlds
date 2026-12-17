@@ -91,27 +91,31 @@ fn with_no_hireling_slot_they_wait_and_say_why_once() {
 #[test]
 fn an_escort_quest_is_refused_with_no_hireling_slot() {
     let mut test = TestClient::new();
-    let (quest, _, _) = escort_quests(&mut test).remove(0);
+    let quests = escort_quests(&mut test);
     hire_one(&mut test);
     test.send(&[]);
-    assert!(accept(
-        &mut test.client,
-        &mut test.world,
-        quest.id,
-        NOW,
-        false
-    ));
-    assert!(!test.client.character.quests.taken.contains_key(&quest.id));
-    let refused = test.send(&[]).into_iter().any(|answer| {
-        matches!(
-            answer,
-            ServerMessage::Quest(QuestNews::Refused {
-                why: QuestRefusal::NoEscortRoom,
-                ..
+    // The first on offer (others may need standing or a chain first).
+    let quest = (quests.into_iter().map(|(quest, _, _)| quest))
+        .find(|quest| {
+            assert!(accept(
+                &mut test.client,
+                &mut test.world,
+                quest.id,
+                NOW,
+                false
+            ));
+            assert!(!test.client.character.quests.taken.contains_key(&quest.id));
+            test.send(&[]).into_iter().any(|answer| {
+                matches!(
+                    answer,
+                    ServerMessage::Quest(QuestNews::Refused {
+                        why: QuestRefusal::NoEscortRoom,
+                        ..
+                    })
+                )
             })
-        )
-    });
-    assert!(refused);
+        })
+        .expect("an escort quest on offer refused for want of room");
     // With the slot free, it is taken.
     test.client.companions.kept.clear();
     assert!(accept(

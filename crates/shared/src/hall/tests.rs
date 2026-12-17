@@ -7,10 +7,10 @@ use crate::world_gate::WORLD_GATES;
 const MASK: u64 = PLANETS as u64 - 1;
 const COLUMNS: u64 = (HALL_LENGTH / GATE_SPACING) as u64;
 
-/// Gate numbers to try: both ends, the sixteenths' edges, and many at random.
+/// Gate numbers to try: both ends, the eighths' edges, and many at random.
 fn numbers() -> Vec<u32> {
     let mut out = vec![0, 1, u32::MAX, u32::MAX - 1];
-    for k in 0..16u32 {
+    for k in 0..WORLD_GATES as u32 {
         out.extend([k << PLANET_BITS, (k << PLANET_BITS).wrapping_sub(1)]);
     }
     let mut rng = Seed::new(7).rng();
@@ -86,7 +86,7 @@ fn the_sides_are_staggered() {
 fn multipliers_undo_steps() {
     for k in 0..WORLD_GATES {
         assert_eq!(STEPS[k] % 2, 1);
-        assert_eq!((STEPS[k] * MULTIPLIERS[k]) & MASK, 1, "sixteenth {k}");
+        assert_eq!((STEPS[k] * MULTIPLIERS[k]) & MASK, 1, "eighth {k}");
     }
 }
 
@@ -105,7 +105,7 @@ fn addresses_and_places_go_both_ways() {
     let mut rng = Seed::new(8).rng();
     for _ in 0..5_000 {
         let seed = rng.range_u64(0, u64::from(PLANETS)) as u32;
-        for entrance in 0..16 {
+        for entrance in 0..WORLD_GATES {
             assert_eq!(seed_at(entrance, place_of(entrance, seed)), seed);
             let address = GateAddress::new(seed, entrance as u8).unwrap();
             assert_eq!(address.place().address(), address);
@@ -114,9 +114,9 @@ fn addresses_and_places_go_both_ways() {
 }
 
 #[test]
-fn a_planets_gates_are_a_sixteenth_apart() {
+fn a_planets_gates_are_a_eighth_apart() {
     for seed in [0, 1, 12345, PLANETS - 1] {
-        for entrance in 0..16u8 {
+        for entrance in 0..WORLD_GATES as u8 {
             let number = GateAddress::new(seed, entrance).unwrap().place().number();
             assert_eq!(number >> PLANET_BITS, u32::from(entrance));
         }
@@ -126,7 +126,7 @@ fn a_planets_gates_are_a_sixteenth_apart() {
 #[test]
 fn only_hall_planets_have_addresses() {
     assert!(GateAddress::new(PLANETS, 0).is_none());
-    assert!(GateAddress::new(0, 16).is_none());
+    assert!(GateAddress::new(0, WORLD_GATES as u8).is_none());
     let world = GateAddress::for_world(WorldSeed::new(12345), 3).unwrap();
     assert_eq!(world.world(), WorldSeed::new(12345));
     assert!(GateAddress::for_world(WorldSeed::new(u64::from(PLANETS)), 0).is_none());
@@ -141,10 +141,10 @@ fn side_by_side(column: u64) -> [u32; 4] {
 
 #[test]
 fn planets_are_neighbours_at_most_once() {
-    // Within a sixteenth, gates up to 3 numbers apart stand side by side (a
+    // Within a eighth, gates up to 3 numbers apart stand side by side (a
     // south gate between the north gates of its column and the next), and
     // their seeds differ by that many steps. No difference may come up in two
-    // sixteenths, nor be 0 (a planet beside itself).
+    // eighths, nor be 0 (a planet beside itself).
     let mut seen = std::collections::BTreeMap::new();
     for (k, step) in STEPS.iter().enumerate() {
         for apart in 1..=3u64 {
@@ -154,7 +154,7 @@ fn planets_are_neighbours_at_most_once() {
             ] {
                 assert_ne!(difference, 0);
                 if let Some(other) = seen.insert(difference, k) {
-                    assert_eq!(other, k, "sixteenths {other} and {k} share neighbours");
+                    assert_eq!(other, k, "eighths {other} and {k} share neighbours");
                 }
             }
         }
@@ -163,7 +163,7 @@ fn planets_are_neighbours_at_most_once() {
 
 #[test]
 fn neighbours_lead_to_different_planets() {
-    let edges = (0..16u64).map(|k| (k << PLANET_BITS) / 2);
+    let edges = (0..WORLD_GATES as u64).map(|k| (k << PLANET_BITS) / 2);
     let mut rng = Seed::new(9).rng();
     let random = (0..20_000).map(|_| rng.range_u64(0, COLUMNS));
     for column in edges
@@ -241,7 +241,7 @@ fn golden() {
     assert_eq!(place.design(), GateDesign::PointedArch);
     assert_eq!(place.code().to_string(), "ᚻᚠᚠ᛫ᚠᛇᚢᚣ");
     let address = GatePlace::from_number(1_000_000).address();
-    assert_eq!((address.seed(), address.entrance()), (123_989_860, 0));
+    assert_eq!((address.seed(), address.entrance()), (392_425_316, 0));
 }
 
 #[test]

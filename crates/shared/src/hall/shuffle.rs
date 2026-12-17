@@ -1,11 +1,11 @@
-//! How planets are laid out along each sixteenth of the Hall.
+//! How planets are laid out along each eighth of the Hall.
 //!
-//! Entrance `k` of every planet is in the `k`-th sixteenth, at place
+//! Entrance `k` of every planet is in the `k`-th eighth, at place
 //! `(MULTIPLIERS[k] × seed + OFFSETS[k]) mod PLANETS` within it. The
 //! multipliers are odd, so this is a shuffle: every seed has one place and
 //! every place one seed. It is undone by multiplying by `STEPS[k]`, the
 //! multiplier's inverse, which is also how much the seed changes from one
-//! place to the next. The steps differ enough between sixteenths that two
+//! place to the next. The steps differ enough between eighths that two
 //! planets are neighbours in at most one of them (checked by the tests).
 
 use super::{PLANET_BITS, PLANETS};
@@ -43,7 +43,7 @@ const fn table(salt: u64, odd: bool) -> [u64; WORLD_GATES] {
     out
 }
 
-/// How much the seed changes from one place to the next, per sixteenth.
+/// How much the seed changes from one place to the next, per eighth.
 pub(super) const STEPS: [u64; WORLD_GATES] = table(0x4841_4c4c_5354_4550, true);
 
 const fn inverses(steps: [u64; WORLD_GATES]) -> [u64; WORLD_GATES] {
@@ -59,15 +59,15 @@ const fn inverses(steps: [u64; WORLD_GATES]) -> [u64; WORLD_GATES] {
 pub(super) const MULTIPLIERS: [u64; WORLD_GATES] = inverses(STEPS);
 const OFFSETS: [u64; WORLD_GATES] = table(0x4841_4c4c_4f46_4653, false);
 
-/// The place of a seed's gate within its entrance's sixteenth.
+/// The place of a seed's gate within its entrance's eighth.
 pub(super) fn place_of(entrance: usize, seed: u32) -> u32 {
     ((MULTIPLIERS[entrance] * u64::from(seed) + OFFSETS[entrance]) & MASK) as u32
 }
 
-/// The seed whose gate is at this place within the sixteenth.
+/// The seed whose gate is at this place within the eighth.
 pub(super) fn seed_at(entrance: usize, place: u32) -> u32 {
     let from_start = (u64::from(place) + PLANETS as u64 - OFFSETS[entrance]) & MASK;
     ((STEPS[entrance] * from_start) & MASK) as u32
 }
 
-const _: () = assert!(PLANET_BITS + 4 == 32 && WORLD_GATES == 16);
+const _: () = assert!(PLANET_BITS + 3 == 32 && WORLD_GATES == 8);

@@ -130,7 +130,7 @@ fn ticks_for(from: (i64, i64), to: (i64, i64), speed: u32, on_level: bool) -> u3
     let cost = if on_level {
         site_move_cost(Spot::new(from.0, from.1), Spot::new(to.0, to.1))
     } else {
-        step_cost(from, to)
+        step_cost(from, to) * shared::energy::WORLD_STEP_SCALE
     };
     cost.div_ceil(speed.max(1)).min(MOST_TICKS)
 }

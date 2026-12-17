@@ -367,6 +367,31 @@ fn a_character_keeps_the_gates_they_have_gone_through() {
 }
 
 #[test]
+fn gates_from_before_the_eighths_are_forgotten() {
+    let save = CharacterSave {
+        world: WorldSeed::new(5).id(),
+        worlds: BTreeMap::new(),
+        inventory: Inventory::default(),
+        sheet: Sheet::default(),
+        gates: BTreeSet::from([7]),
+        playtime: 0,
+        action_bar: shared::ability::ActionBar::default(),
+        difficulty: None,
+        shown_as: None,
+        trading: Default::default(),
+        inn_room: None,
+        inn_tiers: Default::default(),
+        tutorial: Default::default(),
+        companions: Vec::new(),
+    };
+    let text = ron::to_string(&save).unwrap();
+    let old = text.replace(",hall_gates:", ",gates:");
+    assert_ne!(old, text);
+    let loaded = ron::from_str::<CharacterSave>(&old).unwrap();
+    assert_eq!(loaded.gates, BTreeSet::new());
+}
+
+#[test]
 fn a_save_from_before_gates_playtime_and_the_action_bar_still_loads() {
     let save = CharacterSave {
         world: WorldSeed::new(5).id(),
@@ -387,7 +412,7 @@ fn a_save_from_before_gates_playtime_and_the_action_bar_still_loads() {
     let text = ron::to_string(&save).unwrap();
     // Gates, playtime, the action bar and difficulty are the last fields: a
     // save from before them all ends after the sheet.
-    let old = format!("{})", &text[..text.find(",gates:").unwrap()]);
+    let old = format!("{})", &text[..text.find(",hall_gates:").unwrap()]);
     assert_ne!(old, text);
     assert_eq!(ron::from_str::<CharacterSave>(&old).unwrap(), save);
 }

@@ -3,7 +3,7 @@
 
 use bevy::math::DVec2;
 use bevy::prelude::*;
-use shared::energy::NORMAL_SPEED;
+use shared::energy::{NORMAL_SPEED, WORLD_STEP_SCALE};
 use shared::movement::{
     Step, WorldGround, searching_step_time, step_cost, step_on_world_map_by, world_step_time,
 };
@@ -140,7 +140,8 @@ pub(super) fn travel(
                 let road = roads.kind_of(at, next);
                 let on = footing(ground, conditions, road, next);
                 let time = world_step_time(at, next, ends, on, world_gait);
-                searching_step_time(time, searching.0) as f64 / step_cost(at, next) as f64
+                searching_step_time(time, searching.0) as f64
+                    / (step_cost(at, next) * WORLD_STEP_SCALE) as f64
             } else {
                 1.0
             };

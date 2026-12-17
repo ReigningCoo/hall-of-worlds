@@ -200,8 +200,10 @@ pub struct CharacterSave {
     pub sheet: Sheet,
     /// The World Gates they have gone through, either way, by the Hall gate
     /// each pair is (`hall::GatePlace::number`): gates join worlds, so this is
-    /// kept for them all.
-    #[serde(default)]
+    /// kept for them all. Saved as `hall_gates` since the Hall went to eighths
+    /// (2026-12-17): the numbers once saved as `gates` now lead elsewhere, so
+    /// they are left unread and forgotten.
+    #[serde(default, rename = "hall_gates")]
     pub gates: BTreeSet<u32>,
     /// How long they have been played, in action ticks: only while their
     /// player was doing things (`connections::playtime`). Missing from older

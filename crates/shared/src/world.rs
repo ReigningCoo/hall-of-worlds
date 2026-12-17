@@ -18,7 +18,7 @@ pub use time::{ClockRate, WorldTime};
 /// The world map generator's version (`WorldParams`, `surface`). Bump it only
 /// when the generated terrain changes in a way that matters, not for
 /// cosmetic changes: existing worlds keep the version they were made with.
-pub const WORLD_MAP_VERSION: u32 = 6;
+pub const WORLD_MAP_VERSION: u32 = 7;
 
 /// The furthest the tide reaches, on the height scale (10 m), for the most
 /// tilted planet (owner: realistic tides).

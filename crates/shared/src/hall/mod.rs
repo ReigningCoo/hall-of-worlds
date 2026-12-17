@@ -41,7 +41,7 @@ pub const WALKWAY_ROWS: i64 = 3;
 pub const GATE_SPACING: i64 = 4;
 /// Bits of a planet's seed in an address: every seed below `1 << PLANET_BITS`
 /// is a planet with gates in the Hall.
-pub const PLANET_BITS: u32 = 28;
+pub const PLANET_BITS: u32 = 29;
 /// Planets reachable from the Hall.
 pub const PLANETS: u32 = 1 << PLANET_BITS;
 

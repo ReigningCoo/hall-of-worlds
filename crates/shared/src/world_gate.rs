@@ -20,7 +20,7 @@ use crate::world::WorldParams;
 use land::{CELL, CoarseLand};
 
 /// World Gates on every planet.
-pub const WORLD_GATES: usize = 16;
+pub const WORLD_GATES: usize = 8;
 /// A screen's worth of land, in coarse cells: the world map shows about 400
 /// grid points across.
 const SCREEN: f64 = (400 * 400) as f64 / (CELL * CELL) as f64;
@@ -29,9 +29,11 @@ const SCREEN: f64 = (400 * 400) as f64 / (CELL * CELL) as f64;
 const FURTHEST_LATITUDE: f64 = 60.0;
 const ROOM_LATITUDE: f64 = 70.0;
 /// Gates' spacing on large planets, in grid points; smaller planets space them
-/// by a share of their width instead, so all of them fit.
-const MOST_SPACING: f64 = 1000.0;
-const SPACING_SHARE: f64 = 1.0 / 12.0;
+/// by a share of their width instead, so all of them fit. Measured with 8
+/// gates (2026-12-17): every planet still finds them all, a few in round 1 or
+/// 2, the nearest gate about 3,600 points off on an average planet.
+const MOST_SPACING: f64 = 2500.0;
+const SPACING_SHARE: f64 = 1.0 / 6.0;
 /// New spots tried each round.
 const TRIES_PER_ROUND: u32 = 512;
 

@@ -66,8 +66,11 @@ fn every_planet_has_all_its_gates() {
     for generator in SurfaceGenerator::ALL {
         let mut last_rounds = [0; ROUNDS.len()];
         let mut tries = 0;
+        let (mut nearest, mut widths) = (0.0, 0.0);
         for seed in 0..120 {
-            let (_, _, found) = gates(seed, generator);
+            let (_, surface, found) = gates(seed, generator);
+            nearest += nearest_apart(&found, surface.width()) / 120.0;
+            widths += surface.width() as f64 / 120.0;
             assert!(
                 found.complete(),
                 "{generator:?} seed {seed}: {} gates",
@@ -77,6 +80,25 @@ fn every_planet_has_all_its_gates() {
             last_rounds[last as usize] += 1;
             tries += found.tries;
         }
-        println!("{generator:?}: planets finishing in each round {last_rounds:?}, {tries} tries");
+        println!(
+            "{generator:?}: planets finishing in each round {last_rounds:?}, {tries} tries, \
+             gates {nearest:.0} points from the nearest on average, planets {widths:.0} round"
+        );
     }
+}
+
+/// The average distance from each gate to its nearest other.
+fn nearest_apart(found: &WorldGates, width: i64) -> f64 {
+    let gates = &found.gates;
+    let sum: f64 = gates
+        .iter()
+        .map(|gate| {
+            gates
+                .iter()
+                .filter(|other| *other != gate)
+                .map(|other| distance(other, (gate.x, gate.y), width))
+                .fold(f64::MAX, f64::min)
+        })
+        .sum();
+    sum / gates.len() as f64
 }

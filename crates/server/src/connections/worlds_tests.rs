@@ -372,10 +372,10 @@ fn dev_tools_go_to_a_world_gate_of_the_world_they_are_in() {
     let end = at_home_gate(&mut app, 0);
     end.send(&ClientMessage::DevGoToWorld {
         seed: None,
-        gate: Some(9),
+        gate: Some(5),
     });
     app.run_system_once(handle_messages).unwrap();
-    let gate = world_gate_of(&mut app, HOME, 9);
+    let gate = world_gate_of(&mut app, HOME, 5);
     let client = &app.resource::<Connections>().clients[0];
     assert_eq!(client.world, Some(HOME.id()));
     assert_eq!(client.world_position(), gate);
