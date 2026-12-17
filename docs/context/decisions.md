@@ -2460,3 +2460,7 @@ Owner, 2026-12-16 (endgame plan). Dialling a gate's code is done only at the Ast
 ## 2026-12-16: Death returns you to your bed at the inn (Ironman stays final)
 
 Owner, 2026-12-16 (endgame plan). Part of the time loop: dying wakes a character in their own bed at The Way Inn, instead of on the world map outside the site (the "for now" rule of 2026-11-07), with Garrick's déjà vu lines growing with each death. The difficulty's costs (rust, what Hard drops) are unchanged; Ironman still deletes the character, with no loop and none of these lines.
+
+## 2026-12-16: The Hall staggered, every way in opposite a gate
+
+Owner, 2026-12-16 (endgame plan, PR 3). The south side's gates stand `GATE_SPACING / 2` (2) tiles along from the north's (`shared::hall::stagger`), so the hidden ways into The Way Inn, halfway between two gates on their own side, are each directly across the walkway from a gate on the other (`inn_way_opposite`): the Astrolabe will put you out of the inn facing the gate you chose. Only positions moved: gate numbers, addresses, codes and visited gates are unchanged. A character kept on a tile that became void comes back onto the walkway beside it (`server::hall::enter`).

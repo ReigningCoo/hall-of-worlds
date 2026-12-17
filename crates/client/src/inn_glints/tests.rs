@@ -1,4 +1,4 @@
-use shared::hall::{GATE_SPACING, INN_WAY_OFFSET, WALKWAY_ROWS};
+use shared::hall::{self, GATE_SPACING, INN_WAY_OFFSET, WALKWAY_ROWS};
 use shared::inn;
 use shared::protocol::{LevelInfo, LevelKind};
 
@@ -27,8 +27,8 @@ fn hall_glints_on_every_way_in_both_sides() {
     assert_eq!(glints.len(), 2 * (64 / GATE_SPACING) as usize);
     for (&(x, y), &glint) in &glints {
         assert_eq!(glint, Glint::WayIn);
-        assert_eq!(x % GATE_SPACING, INN_WAY_OFFSET);
         assert!(y == -1 || y == WALKWAY_ROWS);
+        assert!(hall::inn_way(x, y).is_some());
     }
 }
 

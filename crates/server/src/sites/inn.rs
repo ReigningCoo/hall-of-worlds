@@ -144,13 +144,12 @@ pub(crate) fn dev_to_inn(
         (true, Some(back), _) => back,
         (_, _, Some(at)) => {
             let (x, y) = at.cell();
-            let way = x - (x - INN_WAY_OFFSET).rem_euclid(hall::GATE_SPACING);
             let side = if y < hall::WALKWAY_ROWS / 2 {
                 hall::Side::North
             } else {
                 hall::Side::South
             };
-            Spot::middle_of(hall::inn_way_front(way, side))
+            Spot::middle_of(hall::inn_way_front(hall::inn_way_near(x, side), side))
         }
         _ => {
             let place = server_hall::gate_for(client, world, None, None);

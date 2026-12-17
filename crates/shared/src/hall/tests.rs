@@ -24,8 +24,8 @@ fn walkway_gates_and_void() {
         for y in 0..WALKWAY_ROWS {
             assert_eq!(tile(x, y), Tile::Walkway);
         }
-        let gate = wrap_x(x) % GATE_SPACING == 0;
         for (y, side) in [(-1, Side::North), (WALKWAY_ROWS, Side::South)] {
+            let gate = wrap_x(x - stagger(side)) % GATE_SPACING == 0;
             let expected = if gate { Tile::Gate(side) } else { Tile::Void };
             assert_eq!(tile(x, y), expected, "{x}, {y}");
         }
@@ -61,6 +61,25 @@ fn every_gate_number_is_one_place() {
     }
     assert_eq!(GatePlace::at(1, -1), None);
     assert_eq!(GatePlace::at(0, 0), None);
+    assert_eq!(GatePlace::at(0, WALKWAY_ROWS), None);
+}
+
+#[test]
+fn the_sides_are_staggered() {
+    // North gates at 0, 4, 8 ...; south gates halfway between, at 2, 6 ...
+    let north = |x| tile(x, -1) == Tile::Gate(Side::North);
+    let south = |x| tile(x, WALKWAY_ROWS) == Tile::Gate(Side::South);
+    let norths: Vec<i64> = (-4..12).filter(|&x| north(x)).collect();
+    let souths: Vec<i64> = (-4..12).filter(|&x| south(x)).collect();
+    assert_eq!(norths, [-4, 0, 4, 8]);
+    assert_eq!(souths, [-2, 2, 6, 10]);
+    // Numbers still go north then south along the Hall.
+    assert_eq!(GatePlace::from_number(1).x(), 2);
+    assert_eq!(GatePlace::from_number(u32::MAX).x(), HALL_LENGTH - 2);
+    assert_eq!(
+        GatePlace::at(-2, WALKWAY_ROWS),
+        Some(GatePlace::from_number(u32::MAX))
+    );
 }
 
 #[test]
@@ -122,7 +141,8 @@ fn side_by_side(column: u64) -> [u32; 4] {
 
 #[test]
 fn planets_are_neighbours_at_most_once() {
-    // Within a sixteenth, gates up to 3 numbers apart stand side by side, and
+    // Within a sixteenth, gates up to 3 numbers apart stand side by side (a
+    // south gate between the north gates of its column and the next), and
     // their seeds differ by that many steps. No difference may come up in two
     // sixteenths, nor be 0 (a planet beside itself).
     let mut seen = std::collections::BTreeMap::new();
@@ -217,6 +237,7 @@ fn mistyped_codes_are_mostly_caught() {
 fn golden() {
     let place = GateAddress::new(12345, 0).unwrap().place();
     assert_eq!(place.number(), 175_562_835);
+    assert_eq!((place.x(), place.y()), (351_125_670, WALKWAY_ROWS));
     assert_eq!(place.design(), GateDesign::PointedArch);
     assert_eq!(place.code().to_string(), "ᚻᚠᚠ᛫ᚠᛇᚢᚣ");
     let address = GatePlace::from_number(1_000_000).address();
@@ -263,7 +284,6 @@ fn inn_ways_are_void_halfway_between_gates() {
                 continue;
             };
             assert_eq!(tile(x, y), Tile::Void, "{x}, {y}");
-            assert_eq!(wrap_x(x) % GATE_SPACING, INN_WAY_OFFSET);
             assert_eq!(tile(x - INN_WAY_OFFSET, y), Tile::Gate(side));
             assert_eq!(tile(x + INN_WAY_OFFSET, y), Tile::Gate(side));
             let (fx, fy) = inn_way_front(x, side);
@@ -277,7 +297,53 @@ fn inn_ways_are_void_halfway_between_gates() {
         .filter_map(|(x, y)| inn_way(x, y).map(|side| (x, side)))
         .collect();
     let (s, n) = (Side::South, Side::North);
-    assert_eq!(ways, [(2, n), (2, s), (6, n), (6, s)]);
+    assert_eq!(ways, [(0, s), (2, n), (4, s), (6, n)]);
+}
+
+#[test]
+fn every_way_in_faces_a_gate() {
+    for number in numbers() {
+        let gate = GatePlace::from_number(number);
+        let (x, side) = inn_way_opposite(gate);
+        assert_eq!(side, gate.side.other());
+        let way_y = GatePlace { column: 0, side }.y();
+        assert_eq!(inn_way(x, way_y), Some(side), "gate {number}");
+        assert_eq!(inn_way_front(x, side).0, gate.x());
+    }
+    // And every way in has a gate straight across from it.
+    for x in -8..8 {
+        for (y, side) in [(-1, Side::North), (WALKWAY_ROWS, Side::South)] {
+            if inn_way(x, y).is_some() {
+                let across = GatePlace::at(
+                    x,
+                    GatePlace {
+                        column: 0,
+                        side: side.other(),
+                    }
+                    .y(),
+                );
+                let gate = across.expect("a gate opposite");
+                assert_eq!(inn_way_opposite(gate), (wrap_x(x), side));
+            }
+        }
+    }
+}
+
+#[test]
+fn the_nearest_way_in() {
+    // North ways at 2, 6 ...; south ways at 0, 4 ... (west when as near).
+    let near = |x| inn_way_near(x, Side::North);
+    assert_eq!([0, 1, 2, 3, 4, 5].map(near), [-2, 2, 2, 2, 2, 6]);
+    let near = |x| inn_way_near(x, Side::South);
+    assert_eq!([-1, 0, 1, 2, 3].map(near), [0, 0, 0, 0, 4]);
+    for x in -20..20 {
+        for side in [Side::North, Side::South] {
+            let way = inn_way_near(x, side);
+            assert!((way - x).abs() <= INN_WAY_OFFSET);
+            let (fx, fy) = inn_way_front(way, side);
+            assert!(inn_way_behind(fx, fy).is_some(), "{x} {side:?}");
+        }
+    }
 }
 
 #[test]
