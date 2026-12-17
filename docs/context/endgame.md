@@ -41,16 +41,27 @@ Our own lore throughout: nothing taken from other people's books, films or games
 17. **It sets where you step out of the inn:** onto the Hall, directly opposite the chosen gate.
 18. An address that isn't a real gate means you can't leave the inn. Leaving the Astrolabe with an invalid address resets it to the most recent valid one.
 
-### The Hall staggered (built separately, now)
+### The Hall staggered (built: #1004)
 19. One side of the Hall is offset, so the gates stagger. The inn's way out for a gate is then the void tile directly opposite it: the existing ways in, halfway between two gates in a row, line up with the gate on the other side.
 20. **Beyond the Hall:** an 8-rune address of eight different runes, the same for everyone on a server, dialled once a character knows all eight of its runes (able to change every rune in it). How many crossings that takes varies. It is only hinted at until then.
 
-### Gate material (built separately, now)
+### Gate material (built: #1003)
 21. Every gate is marble with thin slivers of mithril (silver) flowing through it, drawn by a shader: veins that look almost liquid but are solid. The Astrolabe uses the same material.
 
 ### The ladder and play
 22. Dark gates and their void bosses, then places beyond the Hall, then the final place: a journey with its own rules, then the fight. **Instanced per character or group, scaling with its size.**
 23. Solo play is helped by hirelings and pets (`companions.md`, built).
+
+## Owner's decisions (2026-12-17, answering open questions)
+
+24. **Known planets** (the Astrolabe's window) are planets the character has visited.
+25. **Dark gates' state is kept outside any planet's data:** it is read both from the Hall and from on the planet.
+26. **Death in the final battle on Hard:** there is no way back there but to try the fight again, so what Hard drops comes back with the character, put in the chest in their own room, rather than left where nobody can reach it.
+27. **The signature also opens things:** a kind of lock, and a way of disarming traps, made for whoever holds the right key or keys (runes).
+28. **Finishing the main quest:** a character who has finished it still sees a dark gate's marble damaged, as everyone does, but the gate itself works normally for them (its field there, crossing allowed): a clue that something is still going on, never a block.
+29. **Groups:** each member may be at a different stage. If anyone in the group hasn't finished the main story, the whole group has broken gates and void creatures; if everyone has, void creatures don't appear for them and every gate works (damaged to look at, as above).
+30. **Void creatures are a global rule, beyond groups:** if anyone can see them (by their stage, or by being near another player who can), they are there for everyone near, minimap and all, so players can help each other without grouping. Community over consistency.
+31. **Companions count when fights scale:** a pet as half a player, a hireling as three quarters (both may need balancing later). The pet's half is a hidden benefit for bringing one.
 
 ## How it sits on what exists
 
@@ -59,24 +70,23 @@ Our own lore throughout: nothing taken from other people's books, films or games
 - **The inn's ways in and out** (`shared/hall.md`'s `inn_way`, `the-way-inn.md`): today leaving the inn returns you to the walkway tile you stepped off from (saved on the character). The Astrolabe replaces that tile with the one opposite its chosen gate (`inn_way_opposite`, added with the stagger). The foyer's chair, table and chests were placed "only for looks, later the means to choose where you step out" (`the-way-inn.md` decision 5): the Astrolabe is that.
 - **Per viewer** (`inn-folk.md`'s `Mob::seen_by`): already shows a personal Garrick to a new character alone. The winner's successor, and Garrick missing for them, are the same rule turned round: each instance's innkeeper seen by those who haven't won, a successor by those who have.
 - **Garrick's lines** (`shared/tutorial.md`, `inn-folk.md`): the welcome dialog in his voice and the tutorial chain (`InnQuest`, `TutorialBook`) are where the déjà vu lines, the "ask Garrick about the broken gates" quest and the endgame's chain would go: a new `InnQuest` or a chain of its own beside it, words in `tutorial.ftl` or a new file.
-- **Death** (`shared/difficulty.md`): today a dead character takes their difficulty's rust (Normal 8 hours, Hard 24), drops what Hard and Ironman drop where they fell, and is put out of the site onto the world map (owner, 2026-11-07, "for now"; the server's `connections/combat/struck.rs`); Ironman is deleted. The bed return replaces only where they wake: in their own tier-1 room (`shared::inn::welcome`'s spot), the costs unchanged. Ironman keeps permanent death.
+- **Death** (`shared/difficulty.md`): today a dead character takes their difficulty's rust (Normal 8 hours, Hard 24), drops what Hard and Ironman drop where they fell (`Inventory::drop_on_death`), and is put out of the site onto the world map (owner, 2026-11-07, "for now"; the server's `connections/combat/struck.rs`); Ironman is deleted. The bed return replaces only where they wake: in their own tier-1 room (`shared::inn::welcome`'s spot), the costs unchanged. Ironman keeps permanent death. In the final battle, Hard's drop goes into the own room's chest instead (`shared::chest`'s `Stored`, saved with the character) rather than onto the ground there.
 - **Instancing** (`quests.md`, `groups.md`): quest dungeons are one copy per character, shared by group mates inside, reset an hour after leaving; The Way Inn's instances join a mate's. Places beyond the Hall and the final place follow the same pattern.
-- **Scaling with a group:** group size is `HOW_GROUP_SIZE` (6 by default). Whether companions count when scaling is in the `todo-companions-leftovers` memory and the open questions below.
+- **Scaling with a group:** group size is `HOW_GROUP_SIZE` (6 by default); companions count as decision 31 says (pets ½, hirelings ¾), on top of the players, so the weights are worked in whole numbers (quarters of a player).
 - **Stories** (`shared/story.md`): bosses get names and epithets from seeds (`Boss::new`); a void boss can be named the same way. The Stewards' story is fixed lore, more like the tutorial's words than a generated `Story`.
 - **The window** (`client/planet_view.md`): already draws any planet by seed as a turning globe with its World Gates ringed. The Astrolabe needs it in a smaller frame, with a glow, a dead black and a smeared look; it is a debug view now, also planned as the loading screen between planets.
 - **Void creatures:** a look over existing kinds (models are built from each kind's layout, `client: item_art`), not new kinds: jet black with a starfield skin, a shader like the gates' own.
+- **Who sees what** (`Mob::seen_by`): dark gates' look and working are per viewer (decisions 28, 29: by the viewer's own stage and their group's); void creatures are per place instead (decision 30): present for all near them whenever anyone near could see them, then told to everyone as any mob is (`sync`, the minimap's dots).
+- **The dark gates' store:** a server-wide store by gate (`GateAddress`), beside the Hall's rules rather than inside any planet's save, holding each planet's dark gate, when it was relit and its recovery; a planet never touched keeps nothing and works out its first dark gate from the server's seed.
 - **Sneaking past them:** `shared/noise.md`, `shared/alertness.md` (Sneak and the sneaking eye) already work on any mob.
 
 ## Open questions
 
-- **The Astrolabe:** with the window and hands reaching any gate of a known planet, what knowing runes adds beyond reaching new planets and the key beyond the Hall. Whether "known planets" means planets visited, or planets whose codes you've seen.
+- **The Astrolabe:** with the window and hands reaching any gate of a visited planet, what knowing runes adds beyond reaching new planets and the key beyond the Hall.
 - **Hints:** how the key beyond the Hall is hinted at before it can be worked out.
 - **Void creatures:** which races they come from, and how bosses scale.
-- **Where dark gates' state is kept:** a sparse store per touched planet, the starting dark gate rolled from the server's seed (planets are never all made, so only touched ones keep anything).
 - **Story beats:** what relighting a gate gives besides runes, now that dark gates are everywhere, and how the Stewards' story is told.
-- **Death:** where a death outside the loop's reach leaves you (a dead group mate's body, say), and how the bed return fits `shared::difficulty`'s costs (whether Easy, Normal and Hard differ in it).
-- **The signature:** what it does besides travel (sealing rooms, marking places, names in the Hall).
+- **Death:** where a death outside the loop's reach leaves you (a dead group mate's body, say), and whether Easy, Normal and Hard differ in the bed return beyond the final battle's rule.
+- **The signature:** what else it does besides travel and its locks and traps (sealing rooms, marking places, names in the Hall), and how many runes a lock asks.
 - **The end:** the final journey's rules, and the big bad itself.
 - **The winner's inn:** what it looks like with the successor, and Garrick's farewell.
-- **Groups:** whose loop a group follows, and whether mates who haven't won count it.
-- **Companions:** whether hirelings and pets count in a group's size when scaling instances and bosses.
