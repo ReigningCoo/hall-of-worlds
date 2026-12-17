@@ -37,6 +37,10 @@ companion-too-many-tricks = It can't learn any more tricks ({ $most } at most).
 companion-unknown-trick = It hasn't learned that trick.
 companion-not-beside = It must be with you, beside you and up to be trained.
 companion-busy = You are busy with something else.
+companion-not-at-board = Hirelings are hired at a town inn's or tavern's door.
+companion-hireling-gone = They have found other work today.
+companion-too-dear = You need { $wage } copper for the first day's wage.
+companion-no-room-change = There is no room in your pack for the change.
 
 # Training a pet (`shared::companion::Trained`).
 
@@ -54,3 +58,31 @@ companion-smelled = { $name } smells { A($creature) } to the { $way }, { $cells 
    *[other] { $cells } cells off
 }.
 companion-found = { $name } has sniffed out something hidden.
+
+# Hireling boards at town inns and taverns (`shared::companion::board`).
+
+hireling-none = Nobody is looking for work today.
+hireling-row = { $name }, { $creature } ({ $quality }) · { $script } · { $wage } copper a day
+hireling-wage = Wage: { $wage } copper a day, paid now and each day after.
+hireling-attributes = Strength { $strength }, Agility { $agility }, Toughness { $toughness }, Intellect { $intellect }, Perception { $perception }, Will { $will }
+hireling-gear = Carries: { $gear }
+hireling-gear-none = Carries nothing of note.
+hireling-hired = { $name } joins you.
+hireling-script-archer = Archer
+hireling-script-healer = Healer
+hireling-script-guardian = Guardian
+hireling-script-berserker = Berserker
+hireling-script-caster = Caster
+hireling-script-skirmisher = Skirmisher
+hireling-line-0 = "I've walked every road from here to the coast. I'll walk yours."
+hireling-line-1 = "Fair pay and a dry bed, that's all I ask."
+hireling-line-2 = "I can hold a door shut against most things. Most."
+hireling-line-3 = "My last employer didn't come back. Not my fault, mind."
+hireling-line-4 = "I don't scare easy, and I don't drink on the job."
+hireling-line-5 = "Point me at trouble and stand back."
+hireling-line-6 = "I know which mushrooms not to eat. That's worth something."
+hireling-line-7 = "Quiet work suits me. So does quiet company."
+hireling-line-8 = "I've buried better than me. Hope I don't bury you."
+hireling-line-9 = "Coin first, questions after."
+hireling-line-10 = "I'm looking for a reason to leave this town. You'll do."
+hireling-line-11 = "Ask anyone here: { $name } finishes what { $name } starts."

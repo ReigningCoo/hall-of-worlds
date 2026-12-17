@@ -31,4 +31,9 @@ pub struct CompanionSave {
     /// tamed (companions plan PR 8) keeps the looks it had.
     #[serde(default)]
     pub looks: Option<Appearance>,
+    /// A hireling's quality (companions plan PR 10), raising every attribute
+    /// of its body (`shared::companion::board::with_quality`); Common for the
+    /// rest and older saves.
+    #[serde(default)]
+    pub quality: shared::item::Quality,
 }

@@ -1,5 +1,5 @@
-//! A character gains a companion: so far only by developer tools
-//! (`server.companion`), buying and taming (PRs 7, 8), later hiring (PR 10).
+//! A character gains a companion: by developer tools (`server.companion`),
+//! buying and taming (PRs 7, 8) and hiring (PR 10, `hire.rs`).
 //! It comes with them if `shared::companion::may_bring` lets it, else is
 //! kept at The Way Inn if a bed or basket is free there (`may_own`), else
 //! is refused.
@@ -27,6 +27,8 @@ pub(crate) struct Rolled {
     pub(crate) seed: Seed,
     /// The creature it already is: its id, gender and looks.
     pub(crate) already: Option<(Id, Gender, Appearance)>,
+    /// How good it is (a hireling's): Common for the rest.
+    pub(crate) quality: shared::item::Quality,
 }
 
 impl Rolled {
@@ -36,6 +38,7 @@ impl Rolled {
             creature,
             seed,
             already: None,
+            quality: shared::item::Quality::Common,
         }
     }
 }
@@ -83,6 +86,7 @@ pub(crate) fn give(
         out: false,
         at_inn: !with_you,
         looks,
+        quality: rolled.quality,
     };
     client.companions.kept.push(Kept::new(save));
     client.unsaved = true;

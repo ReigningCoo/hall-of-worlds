@@ -142,6 +142,7 @@ fn tamed(
         creature: wild.kind,
         seed: target.seed(),
         already: Some((target, wild.gender, wild.appearance)),
+        quality: shared::item::Quality::Common,
     };
     let given = give(
         client,

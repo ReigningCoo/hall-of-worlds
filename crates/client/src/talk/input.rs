@@ -2,7 +2,8 @@
 //! Accept, Decline, Complete and Back, and a shop's Trade (closing the panel
 //! and opening the trade window on its keeper). Taking or handing in a quest
 //! asks the giver again after, so the panel shows what they have now. A tap
-//! arrives as a press, so all of it works by touch.
+//! arrives as a press, so all of it works by touch. The tabs and the
+//! Hirelings page are `hiring.rs`'s.
 
 use bevy::prelude::*;
 use shared::id::Id;
@@ -30,8 +31,14 @@ pub(super) fn read_events(
         let Some(talk) = open.by_key(key) else {
             continue;
         };
-        let asks = match &event.value {
-            UiValue::Pressed => pressed(talk, name, event.id.index()),
+        // The tabs and the Hirelings page first.
+        let hiring = talk.hiring.event(name, &event.value, event.id.index());
+        let asks = match (hiring, &event.value) {
+            (Some(asks), _) => {
+                talk.dirty = true;
+                asks
+            }
+            (None, UiValue::Pressed) => pressed(talk, name, event.id.index()),
             _ => Vec::new(),
         };
         for ask in asks {

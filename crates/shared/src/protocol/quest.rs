@@ -54,6 +54,9 @@ pub enum QuestAsk {
     Enter(QuestId),
     /// The Way Inn's tutorial quests (shared::tutorial).
     Inn(super::InnAsk),
+    /// Hire someone from a town Inn's or Tavern's board, from beside its
+    /// door (companions plan PR 10): answered with `Hired` or `HireRefused`.
+    Hire(crate::companion::Hire),
 }
 
 /// What the server tells a client about quests.
@@ -121,6 +124,17 @@ pub enum QuestNews {
     Escort(Option<crate::movement::Gait>),
     /// The Way Inn's tutorial quests (shared::tutorial).
     Inn(super::InnNews),
+    /// Who is on a town Inn's or Tavern's board today (companions plan PR
+    /// 10): sent after `Talk` at its door.
+    Hirelings(crate::companion::Board),
+    /// Someone was hired from the board at `building`: now the player's
+    /// companion `who` (told also in `CompanionNews::All`).
+    Hired { building: u16, who: crate::id::Id },
+    /// Hiring from the board at `building` was refused, and why.
+    HireRefused {
+        building: u16,
+        why: crate::companion::CompanionRefusal,
+    },
 }
 
 /// A quest a step of which the character has already done, not taken yet.

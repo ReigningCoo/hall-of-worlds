@@ -12,9 +12,11 @@
 //! what a client asks (`CompanionAsk`) and is told
 //! (`CompanionNews`), and why an ask was refused (`CompanionRefusal`, worded
 //! in `companion.ftl`); taming a wild animal into a pet (`tame`); training
-//! a pet in tricks (`training`) and what it tells of them (`TrickReport`).
+//! a pet in tricks (`training`) and what it tells of them (`TrickReport`);
+//! the hirelings on a town Inn's or Tavern's board each day (`board`).
 
 mod ask;
+pub mod board;
 mod keeping;
 mod kind;
 mod limits;
@@ -32,6 +34,7 @@ pub mod training;
 mod trick;
 
 pub use ask::CompanionAsk;
+pub use board::{Board, Hire, Hireling};
 pub use keeping::{Keeping, may_own};
 pub use kind::CompanionKind;
 pub use limits::{GroupSlots, Limits, WithYou, limit, may_bring};
