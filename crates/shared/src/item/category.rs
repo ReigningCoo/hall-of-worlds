@@ -120,7 +120,10 @@ impl ItemKind {
             | Self::Sheath
             | Self::Scabbard
             | Self::Frog
-            | Self::SmallBox => Containers,
+            | Self::SmallBox
+            | Self::PetCollar
+            | Self::PackBelt
+            | Self::Saddle => Containers,
             Self::Fruit
             | Self::Vegetable
             | Self::Fungus

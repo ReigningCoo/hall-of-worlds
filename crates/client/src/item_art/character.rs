@@ -48,8 +48,8 @@ pub fn character_look(
     character_look_at(kind, gender, Stage::Adult, appearance, worn)
 }
 
-/// As `character_look`, at a stage of its life. An animal is its bare body, as
-/// nothing is drawn on it yet, with its sex's horns and size where they differ, young
+/// As `character_look`, at a stage of its life. An animal is its bare body (only its
+/// tack drawn on it), with its sex's horns and size where they differ, young
 /// or juvenile, or with a castrate's look when Neutral (`Layout::of_stage`); a young
 /// bird in its down.
 pub fn character_look_at(
@@ -78,6 +78,11 @@ pub fn character_look_at(
                 _ => colours,
             },
             hair,
+            // Tack (`shared::tack`): its only thing drawn yet.
+            tack: worn.iter().find_map(|worn| match &worn.form {
+                ItemForm::Tack(tack) => Some(*tack),
+                _ => None,
+            }),
         });
     }
     let worn: Vec<Look> = worn.iter().filter_map(piece_look).collect();
@@ -207,6 +212,7 @@ fn piece_look(worn: &WornLook) -> Option<Look> {
         | ItemForm::Butchered(_)
         | ItemForm::Spoiled(_)
         | ItemForm::Pet(_)
+        | ItemForm::Tack(_)
         | ItemForm::Food(_)
         | ItemForm::Yeast(_)
         | ItemForm::Log(_)

@@ -71,7 +71,7 @@ pub(crate) use hire::hire;
 pub(crate) use inn::keeps_someone;
 pub(crate) use keep::keep;
 pub(crate) use loot::{at_own, gear_taken, loot_here};
-pub(crate) use morale::{deed, own_follower, own_hireling, picked_up};
+pub(crate) use morale::{deed, own_carrier, own_follower, own_pet, picked_up};
 pub(crate) use shown::tell_shown;
 
 /// A client's companions: each as saved, and the mob itself while its

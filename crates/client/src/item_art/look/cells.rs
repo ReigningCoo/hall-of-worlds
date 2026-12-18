@@ -29,6 +29,10 @@ impl Look {
             Self::Bag => (3, 3),
             Self::Pouch => (2, 2),
             Self::Keyring | Self::HerbPouch => (2, 1),
+            Self::Tack(tack) => {
+                let shape = tack.tack.kind().def().shape;
+                (shape.width, shape.height)
+            }
             Self::Food(_) => (2, 1),
             Self::Butchered(part) => part.cells,
             Self::Dish(dish) => dish.cells,

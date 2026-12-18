@@ -60,6 +60,7 @@ mod smithing_def;
 mod spoiled_def;
 mod stack;
 mod stock_def;
+mod tack_def;
 mod tailor_def;
 mod tanning_def;
 mod tool_def;

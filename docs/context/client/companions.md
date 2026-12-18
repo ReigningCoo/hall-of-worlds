@@ -37,3 +37,4 @@ The player's orders to their own companions (companions plan PR 4, `docs/context
 
 - No key of its own: the panel opens from the Group panel (G) and the menu of choices on a companion.
 - A hireling's script dropdown (PR 12) starts with "Its own (X)", then every script, those its kit lacks something for greyed with the reason; the toggles below it ask `CompanionAsk::Toggles` with the one changed. Rename (PR 7) asks for the name in the naming requester; the server checks it (`BadName`).
+- A pet's Pack grid is what its worn tack holds (`sheet/read.rs`'s `gear_of`, companions' home plan PR 9); with none it says pets carry only in tack.

@@ -7,17 +7,19 @@ use bevy::prelude::*;
 use super::people::{Seen, people_near};
 use super::shops::shops_near;
 use super::state::TradeWindow;
+use crate::common::companions::OwnCompanions;
 use crate::common::{
     CurrentDungeon, HoverName, Other, SpotPosition, TradePartners, Trading, Wording,
 };
 use crate::player::Player;
+use shared::companion::CompanionKind;
 
 pub(super) fn list_partners(
     player: Query<&SpotPosition, With<Player>>,
     others: Query<(&Other, &SpotPosition, &HoverName)>,
     (dungeon, wording): (Res<CurrentDungeon>, Res<Wording>),
     (window, trading): (Res<TradeWindow>, Res<Trading>),
-    mut partners: ResMut<TradePartners>,
+    (mut partners, own): (ResMut<TradePartners>, Res<OwnCompanions>),
 ) {
     let Ok(player) = player.single() else {
         if !partners.list.is_empty() {
@@ -32,6 +34,8 @@ pub(super) fn list_partners(
             feeling: other.feeling,
             player: other.player,
             never_trades: other.never_trades,
+            own_pet: (own.get(other.id))
+                .is_some_and(|one| one.companion.kind == CompanionKind::Pet),
             name: name.0.clone(),
             at: at.0,
         })

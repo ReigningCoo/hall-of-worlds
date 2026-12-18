@@ -217,7 +217,14 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
         // item's seed; inns and taverns keep a few from their kitchens.
         BuildingKind::ScrollShop => &[(Recipe, 3), (Lantern, 1), (SmallBox, 1)],
         // An inn's stable sells tame animals as pets (companions plan PR 7).
-        BuildingKind::Inn => &[(Recipe, 1), (ItemKind::Pet, 1)],
+        // Its tack too (companions' home plan PR 9, `shared::tack`).
+        BuildingKind::Inn => &[
+            (Recipe, 1),
+            (ItemKind::Pet, 1),
+            (ItemKind::PetCollar, 1),
+            (ItemKind::PackBelt, 1),
+            (ItemKind::Saddle, 1),
+        ],
         BuildingKind::Tavern => &[(Recipe, 1)],
         // Jewellery's tools, ingots, gems and abrasives (`jewellers.rs`).
         BuildingKind::Jeweller => super::jewellers::JEWELLER,

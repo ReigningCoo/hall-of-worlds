@@ -7,7 +7,8 @@
 //! raises its morale by its worth against its wage, as coins given do (up to
 //! the gift cap), and what it is asked for lowers it as much again, uncapped;
 //! a trade that would leave it under `TAKING_FLOOR` is refused
-//! (`may_trade`).
+//! (`may_trade`). One's own pet (PR 9) takes tack it can wear and whatever
+//! its tack's pack has room for, coins too; its morale never moves for it.
 
 use shared::companion::morale_rules::{after_trade, may_take};
 use shared::id::Id;
@@ -28,14 +29,15 @@ pub(crate) fn copper_worth(item: &Item) -> u64 {
 /// anything to anyone else; coins to their own hireling, or anything it
 /// will carry.
 pub(crate) fn hireling_takes(client: &Client, world: &ServerWorld, who: Id, item: Id) -> bool {
-    let hireling = own_hireling(client, who);
+    let pet = super::morale::own_pet(client, who);
+    let hireling = own_hireling(client, who) || pet;
     if !hireling && !super::morale::own_follower(client, who) {
         return true;
     }
     let Some(item) = client.inventory.member(item) else {
         return true; // Refused as not carried instead.
     };
-    if item.kind.coin_value().is_some() {
+    if item.kind.coin_value().is_some() && !pet {
         return true;
     }
     // Someone escorted takes only coins (PR 14).
@@ -52,6 +54,9 @@ pub(crate) fn hireling_takes(client: &Client, world: &ServerWorld, who: Id, item
 /// `given` copper and take things worth `taken`: refused if its morale
 /// would be left under the floor.
 pub(crate) fn may_trade(client: &Client, who: Id, given: u64, taken: u64) -> Result<(), Refusal> {
+    if super::morale::own_pet(client, who) {
+        return Ok(());
+    }
     let kept = client.companions.kept.iter();
     let found = kept.map(|kept| &kept.save.companion).find(|c| c.id == who);
     match found {
@@ -140,7 +145,9 @@ pub(crate) fn traded(
     }
     let companion = &mut kept.save.companion;
     let wage = companion.gift_wage();
-    companion.morale = after_trade(companion.morale, given, taken, wage);
+    if companion.kind == shared::companion::CompanionKind::Hireling {
+        companion.morale = after_trade(companion.morale, given, taken, wage);
+    }
     bevy::log::info!(
         "{} traded with companion {who:?}: gave {given} copper's worth, took {taken}",
         client.in_log()

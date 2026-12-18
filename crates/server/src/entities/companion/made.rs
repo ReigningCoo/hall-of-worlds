@@ -85,6 +85,11 @@ pub(crate) fn companion_mob(
             &world.habitat_at(at),
         )
     });
+    // A pet carries only in its tack (companions' home plan PR 9).
+    let mut carrying = carrying;
+    if tie.kind == shared::companion::CompanionKind::Pet {
+        carrying.as_pet();
+    }
     let fearless = world.populations.1.of(body.kind).drives.courage >= 100;
     let kit = match tie.kind {
         shared::companion::CompanionKind::Hireling => {

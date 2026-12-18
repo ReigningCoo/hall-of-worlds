@@ -4,7 +4,7 @@
 //! can be changed (`gear_move`) only in its owner's room at The Way Inn,
 //! with it there (`room_place`); anywhere else the panel is only to look at.
 
-use shared::companion::{CompanionKind, CompanionNews, CompanionRefusal, CompanionSheet};
+use shared::companion::{CompanionNews, CompanionRefusal, CompanionSheet};
 use shared::id::Id;
 use shared::protocol::ServerMessage;
 
@@ -59,7 +59,6 @@ fn sheet_of(client: &Client, world: &ServerWorld, kept: &Kept) -> CompanionSheet
         Some(view) => (Some(view.attributes), Some(view.vitals), view.gear),
         None => (None, None, None),
     };
-    let hireling = save.companion.kind != CompanionKind::Pet;
     CompanionSheet {
         who,
         creature: save.creature,
@@ -67,8 +66,9 @@ fn sheet_of(client: &Client, world: &ServerWorld, kept: &Kept) -> CompanionSheet
         quality: save.quality,
         attributes,
         vitals,
-        // Its gear as on its mob, else as saved; a pet's pack comes later.
-        gear: live.or_else(|| save.gear.clone()).filter(|_| hireling),
+        // Its gear as on its mob, else as saved: a pet's is its tack and
+        // what that holds (PR 9).
+        gear: live.or_else(|| save.gear.clone()),
         skills: save.skills.clone(),
         spellbook: save.spellbook.clone(),
         editable: room_place(client, world, who).is_ok(),

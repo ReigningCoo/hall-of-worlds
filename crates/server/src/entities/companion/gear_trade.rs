@@ -5,9 +5,12 @@
 //! time changing takes, and what it then wears is locked, so it never swaps
 //! it out by itself; the rest goes into its pack. Anything it holds, carried
 //! or worn, can be asked for (`companion_held`, `take_from_hireling`), coming
-//! back unlocked.
+//! back unlocked. A pet (PR 9, `shared::tack`) puts on tack it can wear in
+//! place of its old piece, which comes back whole; the rest goes into its
+//! tack's pack.
 
 use shared::behaviour::Desire;
+use shared::companion::CompanionKind;
 use shared::id::Id;
 use shared::item::{Inventory, Item, StackLimits};
 use shared::trade::Share;
@@ -32,13 +35,28 @@ impl ServerWorld {
     /// Whether hireling `id` on `place` would take `item` from its owner:
     /// anything it would change into, or that there is room for in its pack.
     pub(crate) fn hireling_will_carry(&self, place: (SiteId, u32), id: Id, item: &Item) -> bool {
-        if self.companion_desire(place, id, item).is_some() {
+        if self.companion_desire(place, id, item).is_some() || self.pet_wears(place, id, item) {
             return true;
         }
         let Some(mut gear) = self.companion_held(place, id) else {
             return false;
         };
         (gear.give(item.clone(), StackLimits::default(), &mut new_id)).is_ok()
+    }
+
+    /// Whether companion `id` on `place` is a pet that would put `item` on:
+    /// tack it can wear.
+    fn pet_wears(&self, place: (SiteId, u32), id: Id, item: &Item) -> bool {
+        let Some(mut gear) = self.companion_held(place, id) else {
+            return false;
+        };
+        let pet = self.populations.0.get(&place).and_then(|population| {
+            let mob = population.mobs.iter().find(|mob| mob.id == id)?;
+            mob.companion
+                .as_ref()
+                .map(|tie| tie.kind == CompanionKind::Pet)
+        });
+        pet == Some(true) && item.tack().is_some() && gear.put_on_tack(item.clone()).is_ok()
     }
 
     /// What companion `id` on `place` would want `item` for, standing and
@@ -69,6 +87,9 @@ impl ServerWorld {
         item: Item,
     ) -> Result<Vec<Item>, Item> {
         let tick = self.action_clock.ticks();
+        if self.pet_wears(place, id, &item) {
+            return self.tack_on_pet(place, id, item);
+        }
         let desire = self.companion_desire(place, id, &item);
         let Some(mob) = self.companion_mob_mut(place, id) else {
             return Err(item);
@@ -106,6 +127,23 @@ impl ServerWorld {
             self.wait_mob(place, id, tick + ticks);
         }
         Ok(off)
+    }
+
+    /// Pet `id` on `place` puts on `item`, tack it can wear: its old piece
+    /// back, whole.
+    #[allow(clippy::result_large_err)] // Handing it back whole is the point.
+    fn tack_on_pet(&mut self, place: (SiteId, u32), id: Id, item: Item) -> Result<Vec<Item>, Item> {
+        let tick = self.action_clock.ticks();
+        let back = item.clone();
+        let Some(mob) = self.companion_mob_mut(place, id) else {
+            return Err(item);
+        };
+        let Some(mut gear) = mob.companion.as_ref().and_then(|tie| tie.gear.clone()) else {
+            return Err(item);
+        };
+        let old = gear.put_on_tack(item).map_err(|_| back)?;
+        set_gear(mob, gear, tick);
+        Ok(old.into_iter().collect())
     }
 
     /// `share` of what hireling `id` on `place` holds taken out of its gear

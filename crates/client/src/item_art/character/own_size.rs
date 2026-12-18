@@ -17,6 +17,7 @@ pub fn at_own_size(look: Look, kind: CreatureKind, size: Size) -> Look {
             layout,
             colours,
             hair,
+            tack,
             ..
         } => {
             let layout = layout.scaled(share);
@@ -25,6 +26,7 @@ pub fn at_own_size(look: Look, kind: CreatureKind, size: Size) -> Look {
                 layout: Box::new(layout),
                 colours,
                 hair,
+                tack,
             }
         }
         Look::Character {

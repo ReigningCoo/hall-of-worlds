@@ -37,6 +37,7 @@ impl ItemKind {
                 _ if self.is_stock_or_work() => self.stock_def(), // `stock_def.rs`
                 _ if self.has_tool_row() => self.tool_def(), // `tool_def.rs`
                 Self::Recipe | Self::SpellScroll => self.scroll_def(), // `scroll_def.rs`
+                _ if self.has_tack_row() => self.tack_def(), // Pets' tack: `tack_def.rs`.
                 _ if self.has_bag_row() => self.bag_def(), // Bags, boxes, backpacks: `bag_def.rs`.
                 // Both arms, or one; its form says its name, cells, weight and padding.
                 Self::ArmArmour => plain("Arm Armour", 2000, Shape::rectangle(2, 3)).worn(wear(

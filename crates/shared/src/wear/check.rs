@@ -67,6 +67,9 @@ impl Inventory {
                 return Err(WearRefused::WrongBody(location));
             }
         }
+        if let Some(location) = crate::tack::refused_for(self.creature, item) {
+            return Err(WearRefused::WrongBody(location));
+        }
         if covers_face(item) && !takes_closed_helmets(&Parts::of(self.creature)) {
             return Err(WearRefused::WrongBody(Location::Head));
         }
@@ -95,6 +98,13 @@ impl Inventory {
         if shield(item)
             && let Some(other) =
                 (self.worn.iter()).find(|other| other.id != item.id && shield(other))
+        {
+            return Some(other.id);
+        }
+        // One piece of tack at a time: a pet has one pack (`shared::tack`).
+        if item.tack().is_some()
+            && let Some(other) =
+                (self.worn.iter()).find(|other| other.id != item.id && other.tack().is_some())
         {
             return Some(other.id);
         }

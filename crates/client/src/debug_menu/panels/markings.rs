@@ -33,6 +33,7 @@ impl MarkedShown {
             height: shared::body::Frame::usual_height(self.kind),
             colours: Colours::of(self.kind, &appearance),
             hair: appearance.hair(self.kind),
+            tack: None,
         })
     }
 }

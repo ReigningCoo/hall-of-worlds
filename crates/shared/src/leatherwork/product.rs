@@ -73,7 +73,7 @@ use ItemKind as K;
 use Tool::{Awl, Last, RoundKnife};
 
 /// Every product, in the order the panel lists them.
-pub const PRODUCTS: [Product; 37] = [
+pub const PRODUCTS: [Product; 40] = [
     // Footwear of the leather builds, shaped on the Last.
     product(K::Shoes, &[RoundKnife, Awl, Last]),
     product(K::Boots, &[RoundKnife, Awl, Last]),
@@ -124,6 +124,11 @@ pub const PRODUCTS: [Product; 37] = [
     moulded(product(K::Sheath, &[RoundKnife, Awl, Last])),
     moulded(product(K::Scabbard, &[RoundKnife, Awl, Last])),
     buckled(product(K::Frog, &[RoundKnife, Awl]), 1),
+    // Pets' tack (companions' home plan PR 9, `shared::tack`): a collar and
+    // a pack belt buckled, a saddle shaped on the Last with saddlebags.
+    buckled(product(K::PetCollar, &[RoundKnife, Awl]), 1),
+    buckled(product(K::PackBelt, &[RoundKnife, Awl]), 2),
+    buckled(moulded(product(K::Saddle, &[RoundKnife, Awl, Last])), 2),
     // Parts: straps for Smithing's plate, cords and thongs for necklaces.
     cut(K::Strap, 4),
     // Traps (traps plan PR 10): a snare's noose and a tripwire cut from a

@@ -3,7 +3,8 @@
 //! beggars before other NPCs (trading plan PR 7: giving them coins raises
 //! standing). NPCs are the people kinds (those with an alignment) not
 //! unfriendly to the player, as the server judges them; a player set never to
-//! trade is listed greyed out.
+//! trade is listed greyed out. The player's own pets are listed too
+//! (companions' home plan PR 9): their tack's pack can be traded with.
 
 use shared::creature::CreatureKind;
 use shared::id::Id;
@@ -21,13 +22,15 @@ pub(super) struct Seen {
     pub(super) feeling: Feeling,
     pub(super) player: bool,
     pub(super) never_trades: bool,
+    /// One of the player's own pets.
+    pub(super) own_pet: bool,
     pub(super) name: String,
     pub(super) at: Spot,
 }
 
 /// Whether the server would trade with this NPC (besides its being in sight).
 fn trades(seen: &Seen) -> bool {
-    npc_trades(seen.kind, seen.feeling)
+    seen.own_pet || npc_trades(seen.kind, seen.feeling)
 }
 
 /// Whether the server would trade with an NPC of this kind feeling this way:
