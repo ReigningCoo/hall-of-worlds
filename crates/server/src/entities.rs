@@ -143,6 +143,7 @@ use spells::MobSpells;
 pub(crate) use spells::{dispel_mob_spells, end_mob_spells, lay_on_mob, poison_mobs};
 pub(crate) use stagger::stagger_mob;
 pub(super) use sync::{in_hall, sync};
+pub(crate) use tell::Redrawn;
 pub(crate) use watching::watched_warily;
 pub(crate) use wild::{WildAreas, keep_wild_areas};
 #[cfg(test)]

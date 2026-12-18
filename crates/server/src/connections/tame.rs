@@ -153,7 +153,10 @@ fn tamed(
     if given.is_err() {
         return false;
     }
-    let tie = Tie::new(client.entity_id(), CompanionKind::Pet, name, Stance::Follow);
+    let mut tie = Tie::new(client.entity_id(), CompanionKind::Pet, name, Stance::Follow);
+    // Named for its owner at once, not only by the next tick's orders: the
+    // look sent as it turns friendly would otherwise name no one.
+    tie.owner_name = client.name.clone();
     world.tame_in_place(place, target, tie);
     bevy::log::info!("{} tamed {target:?}", client.in_log());
     true

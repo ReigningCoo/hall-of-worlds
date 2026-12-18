@@ -43,8 +43,11 @@ fn a_named_mob_goes_by_its_name_and_occupation_others_by_their_kind() {
         },
         occupation: Occupation::Waiter,
     };
-    assert_eq!(hover_name(&look(Some(title)), &lang).0, "Mara Tull, waiter");
-    assert_eq!(hover_name(&look(None), &lang).0, "Human");
+    assert_eq!(
+        hover_name(&look(Some(title)), None, &lang).0,
+        "Mara Tull, waiter"
+    );
+    assert_eq!(hover_name(&look(None), None, &lang).0, "Human");
 }
 
 #[test]
@@ -61,7 +64,7 @@ fn a_hive_member_goes_by_its_colour_and_caste() {
             appearance,
             ..look(None)
         };
-        hover_name(&look, &lang).0
+        hover_name(&look, None, &lang).0
     };
     assert_eq!(ant(0, Caste::Worker), "Giant Ant Worker");
     assert_eq!(ant(1, Caste::Soldier), "Giant Red Ant Soldier");
@@ -82,8 +85,38 @@ fn a_companion_goes_by_its_name_and_whose_it_is() {
         out: false,
     };
     dog.companion = Some(owned.clone());
-    assert_eq!(hover_name(&dog, &lang).0, "Brindle, Ana's wolf");
+    let someone_else = Some(shared::id::Id::for_test(2));
+    assert_eq!(
+        hover_name(&dog, someone_else, &lang).0,
+        "Brindle, Ana's wolf"
+    );
     owned.kind = CompanionKind::Hireling;
     dog.companion = Some(owned);
-    assert_eq!(hover_name(&dog, &lang).0, "Brindle, Ana's hireling");
+    assert_eq!(
+        hover_name(&dog, someone_else, &lang).0,
+        "Brindle, Ana's hireling"
+    );
+}
+
+#[test]
+fn the_players_own_companion_is_theirs() {
+    use shared::companion::{CompanionKind, CompanionLook};
+    let lang = Lang::new(Language::English);
+    let me = shared::id::Id::for_test(1);
+    let mut horse = look(None);
+    horse.kind = CreatureKind::Wolf;
+    horse.name = Some("Bissy".into());
+    let named = |kind| {
+        let mut horse = horse.clone();
+        horse.companion = Some(CompanionLook {
+            owner: me,
+            owner_name: "Ana".into(),
+            kind,
+            out: false,
+        });
+        hover_name(&horse, Some(me), &lang).0
+    };
+    assert_eq!(named(CompanionKind::Pet), "Bissy, your wolf");
+    assert_eq!(named(CompanionKind::Hireling), "Bissy, your hireling");
+    assert_eq!(named(CompanionKind::Escort), "Bissy, escorted by you");
 }
