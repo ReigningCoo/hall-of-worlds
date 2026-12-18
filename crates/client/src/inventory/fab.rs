@@ -81,7 +81,12 @@ pub(super) fn offer_quick(
             QuickFrom::Stock { .. } => true,
             QuickFrom::Ground(_) => false,
         };
+    // A locked one is never put into a trade (companions' home plan PR 2).
+    let locked = target.item().is_some_and(shared::item::Item::holds_locked);
     let state = match in_trade {
+        true if locked && matches!(from, QuickFrom::Carried(_)) => {
+            FabState::Unable("It is locked.".to_owned())
+        }
         true => FabState::Ready,
         false => {
             // Only sites have ground.

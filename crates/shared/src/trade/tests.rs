@@ -215,3 +215,15 @@ fn reach_is_five_cells_from_the_door() {
     assert!(shop_in_reach(crate::spot::Spot::middle_of((15, 10)), door));
     assert!(!shop_in_reach(crate::spot::Spot::middle_of((16, 10)), door));
 }
+
+#[test]
+fn a_locked_item_is_not_for_sale() {
+    let mut dagger = Item::new(Id::for_test(1), ItemKind::Dagger);
+    dagger.locked = true;
+    assert!(!for_sale(&dagger));
+    let carried = carrying(vec![dagger]);
+    let mut trade = ShopTrade::new(Id::for_test(99));
+    trade.selling.push(Share::one(Id::for_test(1)));
+    let refused = trade.totals(&[], &carried, Rates::default(), BuildingKind::Blacksmith);
+    assert_eq!(refused, Err(Refusal::Locked));
+}

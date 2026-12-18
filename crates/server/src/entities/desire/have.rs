@@ -68,7 +68,7 @@ impl<'a> Have<'a> {
 /// `item` put on over `gear`, taking off whatever is in its way (as a
 /// player's swap does, `Inventory::wear_new_swapping`, but nothing put in
 /// the pack): the gear after and what came off, or `item` back if it can't
-/// go on.
+/// go on, or would take off something locked.
 #[allow(clippy::result_large_err)] // Handing it back whole is the point.
 pub(super) fn put_on(gear: &Inventory, item: Item) -> Result<(Inventory, Vec<Item>), Item> {
     let mut trial = gear.clone();
@@ -83,6 +83,10 @@ pub(super) fn put_on(gear: &Inventory, item: Item) -> Result<(Inventory, Vec<Ite
         let Some(at) = after.worn.iter().position(|worn| worn.id == id) else {
             return Err(item);
         };
+        // What its owner locked on it stays on (companions' home plan PR 2).
+        if after.worn[at].locked {
+            return Err(item);
+        }
         off.push(after.worn.remove(at).taken_off());
     }
     if after.wear_new(item.clone()).is_err() {

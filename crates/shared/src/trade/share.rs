@@ -98,8 +98,8 @@ impl Inventory {
 }
 
 /// `shares` again after what is carried changed from `before` to `after`,
-/// one for each, in order: `None` for one that has gone or joined an earlier
-/// one. A counted share whose stack merged into a look-alike follows it
+/// one for each, in order: `None` for one that has gone, been locked or
+/// joined an earlier one. A counted share whose stack merged into a look-alike follows it
 /// there; counts are kept within what is carried.
 pub fn follow_shares(
     shares: &[Share],
@@ -114,6 +114,8 @@ pub fn follow_shares(
                 .filter(|was| was.is_counted())
                 .and_then(|was| merged_into(was, after, &followed)),
         };
+        // Locked since it was put in: it drops out (companions' home PR 2).
+        let to = to.filter(|&to| !after.member(to).is_some_and(Item::holds_locked));
         let Some(to) = to else {
             followed.push(None);
             continue;

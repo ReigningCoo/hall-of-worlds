@@ -70,6 +70,9 @@ impl Side {
     pub fn offer(&mut self, offer: Offer, carried: &Inventory) -> Result<(), Refusal> {
         let item = carried.share_of(offer.share()).ok_or(Refusal::NotCarried)?;
         let item = &item;
+        if item.holds_locked() {
+            return Err(Refusal::Locked);
+        }
         if !for_trade(item) {
             return Err(Refusal::NotForSale);
         }
@@ -161,7 +164,7 @@ impl Side {
 /// quest item or something holding one (quest items are the character's
 /// own). Coins can, unlike to a shop.
 pub fn for_trade(item: &Item) -> bool {
-    !item.holds_quest_item()
+    !item.holds_quest_item() && !item.holds_locked()
 }
 
 /// Whether `outer` has `id` inside it, at any depth.

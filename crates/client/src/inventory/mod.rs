@@ -25,6 +25,7 @@ mod debug;
 mod dressing_bar;
 mod early_pictures;
 mod fab;
+mod fab_lock;
 mod filter;
 mod finger;
 mod hold_items;
@@ -159,6 +160,8 @@ impl Plugin for InventoryPlugin {
                 fab::find_item.in_set(crate::common::FabSystems::Find),
                 fab::offer_quick.in_set(crate::common::FabSystems::Answer),
                 fab::quick_chosen,
+                fab_lock::offer_lock.in_set(crate::common::FabSystems::Answer),
+                fab_lock::lock_chosen,
             ),
         );
         app.add_systems(PostUpdate, dressing_bar::take_dressing);

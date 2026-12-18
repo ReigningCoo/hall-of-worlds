@@ -137,6 +137,8 @@ pub mod fab_slot {
     pub const REPAIR: u16 = 310;
     /// Identify ▸ (FAB menu on items PR 2).
     pub const IDENTIFY: u16 = 320;
+    /// Lock or Unlock (companions' home plan PR 2).
+    pub const LOCK: u16 = 330;
     pub const EXAMINE: u16 = 900;
     /// The other things at the point.
     pub const ALSO_HERE: u16 = 1000;

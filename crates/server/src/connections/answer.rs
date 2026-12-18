@@ -211,6 +211,7 @@ pub(crate) fn answer(
         | ClientMessage::MoveItem { .. }
         | ClientMessage::StackItem { .. }
         | ClientMessage::SortGrid { .. }
+        | ClientMessage::LockItem { .. }
         | ClientMessage::FromStack { .. }
         | ClientMessage::PartOfStack { .. }
         | ClientMessage::StackFromGround { .. }

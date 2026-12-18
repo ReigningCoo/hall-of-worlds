@@ -84,6 +84,10 @@ pub struct Item {
     /// its next hundredth, since when it lies on the ground, salted.
     #[serde(default)]
     pub decay: crate::durability::Decay,
+    /// Locked by its owner (companions' home plan PR 2): a player's own
+    /// can't be traded, a companion's is never swapped out by itself.
+    #[serde(default)]
+    pub locked: bool,
 }
 
 /// What `count` is when a save doesn't say.
@@ -113,6 +117,7 @@ impl Item {
             pattern: None,
             condition: Default::default(),
             decay: Default::default(),
+            locked: false,
         }
     }
 

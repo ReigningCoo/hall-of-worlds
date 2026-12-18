@@ -1,5 +1,6 @@
 //! Selling while what is sold is stacked and sorted, part of a stack sold,
-//! and Cancel (`TradeAsk::Clear`) never refused (owner, 2026-12-17).
+//! Cancel (`TradeAsk::Clear`) never refused (owner, 2026-12-17), and locked
+//! items kept out (companions' home plan PR 2).
 
 use shared::id::Id;
 use shared::item::{Holder, Item, ItemKind, Placed, Rotation, StackLimits};
@@ -116,4 +117,23 @@ fn cancel_empties_the_trade_even_once_something_has_gone() {
     assert_eq!(refused(&answers), None);
     let shop = test.client.trade.shop.as_ref().expect("still open");
     assert!(shop.selling.is_empty() && shop.buying.is_empty());
+}
+
+fn lock(item: Id, locked: bool) -> ClientMessage {
+    ClientMessage::LockItem { item, locked }
+}
+
+#[test]
+fn a_locked_item_cant_be_sold_and_locking_takes_it_out() {
+    let (mut test, with) = at_a_roomy_shop();
+    let (a, b) = (lay_stone(&mut test), lay_stone(&mut test));
+    test.send(&[ClientMessage::OpenTrade { with }, lock(a, true)]);
+    assert!(test.client.inventory.find(a).unwrap().locked);
+    assert_eq!(refused(&test.send(&[sell(a)])), Some(Refusal::Locked));
+    test.send(&[sell(b)]);
+    assert_eq!(selling(&test), [Share::one(b)]);
+    test.send(&[lock(b, true)]);
+    assert!(selling(&test).is_empty(), "locked, it dropped out");
+    test.send(&[lock(b, false), sell(b)]);
+    assert_eq!(selling(&test), [Share::one(b)]);
 }
