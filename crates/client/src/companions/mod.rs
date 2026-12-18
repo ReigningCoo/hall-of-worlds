@@ -9,7 +9,8 @@
 //! `fab_tricks.rs`; companions plan PR 9). A hireling's script and toggles
 //! are chosen in its row (`script.rs`; PR 12).
 //! A hireling knocked out is opened like a body to take back what it was
-//! given (`loot.rs`; PR 13). See `docs/context/client/companions.md`.
+//! given (`loot.rs`; PR 13). A companion's own Character panel is
+//! `sheet/` (companions' home plan PR 8). See `docs/context/client/companions.md`.
 
 use bevy::prelude::*;
 
@@ -22,6 +23,7 @@ mod naming;
 mod open;
 mod read;
 mod script;
+mod sheet;
 mod show;
 mod state;
 mod tricks;
@@ -37,6 +39,7 @@ pub struct CompanionsPlugin;
 
 impl Plugin for CompanionsPlugin {
     fn build(&self, app: &mut App) {
+        sheet::add_systems(app);
         app.init_resource::<OwnCompanions>()
             .init_resource::<state::CompanionsPanel>()
             .init_resource::<naming::Naming>()

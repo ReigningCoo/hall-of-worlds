@@ -17,6 +17,7 @@ mod quick;
 mod read;
 mod salt;
 mod slot_at;
+mod theirs;
 mod tie;
 mod trade;
 
@@ -78,6 +79,8 @@ pub(super) struct Under<'w, 's> {
     trading: Res<'w, crate::common::Trading>,
     /// The clothes' slots, for the Back row (`slot_at`).
     slots: Query<'w, 's, &'static ClothesSlot>,
+    /// A companion's Character panel open (`theirs`).
+    their: Res<'w, crate::common::companions::TheirGear>,
 }
 
 /// What letting go of something tells the server and the rest of the client.
@@ -109,6 +112,8 @@ pub(super) struct Outbox<'w> {
     strength: Res<'w, super::strength_room::StrengthRoom>,
     /// The character's recipe book is on it (`read`).
     sheet: Res<'w, crate::character::CharacterSheet>,
+    /// A companion's Character panel open (`theirs`).
+    their: Res<'w, crate::common::companions::TheirGear>,
 }
 
 /// Picking up with the mouse, and keeping what is held as it should be. In

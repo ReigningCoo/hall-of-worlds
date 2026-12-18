@@ -18,6 +18,8 @@
 //! Gear given through the trade window is changed into (`gear`), and taken
 //! back only from a hireling knocked out (`loot`). Someone escorted joins
 //! as a quest hireling while its quest says so (`escort`), never saved.
+//! Their Character panels are told while open (`sheet`), and their things
+//! changed from them in their owner's room at the inn (`gear_move`).
 
 mod ask;
 mod bought;
@@ -25,6 +27,7 @@ mod chest_pay;
 mod dismiss;
 mod escort;
 mod gear;
+mod gear_move;
 mod give;
 mod given;
 mod hire;
@@ -36,6 +39,7 @@ mod look;
 mod loot;
 mod morale;
 mod room;
+mod sheet;
 mod shown;
 mod tell;
 mod training;
@@ -89,6 +93,8 @@ pub(crate) struct Companions {
     /// The tick since which a hireling has been along without Leading
     /// practised (`leading`).
     led_since: Option<u64>,
+    /// The companions whose Character panels are open (`sheet`).
+    looking: Vec<sheet::Looking>,
 }
 
 /// One companion of a client's.
@@ -120,6 +126,7 @@ impl Companions {
             sniffed_to: 0,
             wage_clock: None,
             led_since: None,
+            looking: Vec::new(),
         }
     }
 
@@ -161,6 +168,8 @@ mod given_tests;
 mod inn_tests;
 #[cfg(test)]
 mod leading_tests;
+#[cfg(test)]
+mod sheet_tests;
 #[cfg(test)]
 mod shown_tests;
 #[cfg(test)]

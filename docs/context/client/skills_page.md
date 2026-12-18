@@ -19,7 +19,7 @@ The Skills page: the Character panel's Skills tab (K), showing the skills the ch
 ## Public API
 
 - `skill_icon(SkillId)`: a skill's icon path in the assets, its own or the nearest above it's (`spell_design`'s wheres and effects).
-- For another list of skills as the tab's rows (`debug_menu`'s Learn Skills): `all_rows`, `fill_skill_row`, `show_skill_value`, `SkillCircle` (put on each `icon` canvas, its `value` kept up to date by whoever put it), `open_skill_rows` and `remember_skill_row` (its own key in `Preferences::open_skills`).
+- For another list of skills as the tab's rows (`debug_menu`'s Learn Skills): `all_rows`, `known_rows` (also `companions`' sheet), `fill_skill_row`, `show_skill_value`, `SkillCircle` (put on each `icon` canvas, its `value` kept up to date by whoever put it), `open_skill_rows` and `remember_skill_row` (its own key in `Preferences::open_skills`).
 - `SkillsPagePlugin`. It fills `common::SkillsPage`; `inventory` opens the panel on that tab by `Action::Skills` (K).
 
 ## Depends on

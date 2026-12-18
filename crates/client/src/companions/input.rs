@@ -56,7 +56,11 @@ pub(super) fn read_events(
     mut panel: ResMut<CompanionsPanel>,
     owned: Res<OwnCompanions>,
     mut to_server: MessageWriter<ToServer>,
-    (mut bars, time): (MessageWriter<crate::common::ProgressAsk>, Res<Time>),
+    (mut bars, time, mut sheets): (
+        MessageWriter<crate::common::ProgressAsk>,
+        Res<Time>,
+        MessageWriter<crate::common::companions::OpenCompanionSheet>,
+    ),
     mut dom: Dom,
 ) {
     for event in events.read() {
@@ -66,6 +70,13 @@ pub(super) fn read_events(
         let ask = match (name, &event.value) {
             ("dismiss", UiValue::Pressed) => {
                 ask_dismiss(&mut panel, &owned, event.id.index(), &mut dom);
+                None
+            }
+            ("sheet", UiValue::Pressed) => {
+                let index = event.id.index();
+                if let Some(&who) = index.and_then(|index| panel.rows.get(index)) {
+                    sheets.write(crate::common::companions::OpenCompanionSheet(who));
+                }
                 None
             }
             ("rename", UiValue::Pressed) => {

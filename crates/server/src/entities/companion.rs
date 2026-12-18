@@ -25,6 +25,7 @@ mod knocked;
 mod made;
 mod magic;
 mod morale;
+mod panel;
 mod rest;
 mod script;
 mod skills;

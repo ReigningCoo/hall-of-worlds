@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Companion, CompanionRefusal, Trained, Trick, TrickReport};
+use super::{Companion, CompanionRefusal, CompanionSheet, Trained, Trick, TrickReport};
 use crate::bonus::Effect;
 use crate::id::Id;
 use crate::mob::EntityLook;
@@ -69,4 +69,7 @@ pub enum CompanionNews {
     /// Someone escorted has had enough and set off home alone: the quest
     /// has failed (PR 14).
     WentHome { who: Id, name: String },
+    /// One whose Character panel is open, as it is now (companions' home
+    /// plan PR 8): on `CompanionAsk::Look` and whenever it changes.
+    Sheet(Box<CompanionSheet>),
 }

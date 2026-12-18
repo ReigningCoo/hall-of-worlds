@@ -143,3 +143,9 @@ You can own more than you bring, as long as each one you leave behind has a bed 
 Companions you don't bring wait in your own room upstairs at [The Way Inn](the-way-inn): one hireling for each bed, one pet for each **Pet Basket**. Your first room has a single bed, so you can keep one hireling and, until you put a basket down, no pet. Pet Baskets are made with [woodwork](woodwork) like any bed and put down in your room with Place. The larger rooms you can buy have more beds and room for more baskets. A bed or basket with someone in it can't be picked up.
 
 Kept companions stand by their bed or lie in their basket, and only you see them. Anywhere in the inn, the Companions panel's **Leave here** sends one with you to its bed, and **Call** brings a kept one to you. Kept companions aren't shown down the left.
+
+### A companion's Character panel
+
+Choose **Character** in the menu on one of your companions, or press **Character** in its row of the Companions panel. Its tabs show what it is, its morale, Health and Mana and attributes; what it wears and carries; the skills it knows; and a hireling's spells. Let go of something on its name to give it to it, as on its picture down the left.
+
+In your own room at The Way Inn, with the hireling there, drag things between your inventory, your room's chest or wardrobe (with its panel open) and what it wears or carries. Whatever you make it wear is locked on, so it won't change it for something else. Giving raises its morale by what the thing is worth and taking lowers it, as in a trade; it refuses a taking that would leave it too unhappy. Anywhere else the panel is only to look at.

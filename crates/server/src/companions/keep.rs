@@ -53,6 +53,7 @@ fn keep_theirs(
         let _ = super::tell::tell_all(client, world);
     }
     tell_all_once(client, world);
+    let _ = super::sheet::tell_sheets(client, world);
     super::leading::practise_leading(client, tick);
     if client.companions.kept.is_empty() {
         return;
