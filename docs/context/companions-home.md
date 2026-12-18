@@ -1,6 +1,6 @@
 # Companions' home plan
 
-The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 14 PRs (PR 12 split in two); PRs 1 to 12b built.
+The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 14 PRs (PR 12 split in two), all built; the players' page is `docs/companions.md`.
 
 It changes one decision of the companions plan: knocking a hireling out is no longer the only way to take gear back (trade can, from PR 3; `decisions.md`, 2026-12-17).
 
@@ -45,7 +45,7 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 10. **Auto-repair at the inn** (built). Kept and waiting hirelings repair what they hold, on their owner's playtime, by their skills (`durability`'s `choose_repair`, `plan_repair`, `apply_repair`). They use tools and materials from the room chest or their pack, and tools wear as usual.
 11. **Hirelings at work: the pattern, with Repair and Cooking.** Each craft panel gets a "Worker" dropdown (you, or a hireling with you or at the inn). The order is checked against the hireling's pack, what lies in reach, a bench or the hearth, and its skills. It walks to the bench, works (activity animation), and practises. Repair also works on your items when you ask. (built)
 12. **Hirelings at work: the other crafts.** Alchemy, Woodwork, Smithing, Leatherwork, Tailoring, Jewellery, Glassblowing and Pottery on the same pattern. Independent of PR 13, so it may be split if large. Split in two (2026-12-18): **12a** Woodwork, Smithing, Leatherwork and Tailoring with the stand-ins; **12b** Jewellery, Glassblowing, Pottery and Alchemy.
-13. **The wiki page:** `docs/companions.md`, adding the inn, trading, locking, skills, scrolls, pets' packs and work.
+13. **The wiki page:** `docs/companions.md`, adding the inn, trading, locking, skills, scrolls, pets' packs and work. (built, as the 14th PR)
 
 ## What PR 1 built
 
@@ -146,3 +146,6 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 - `Task::{Jewellery, Glassblow, Pottery, Alchemy}` and `Worked::{Jewelled, Glassblown, Potted, Alchemised}` (protocol 272); `Task`'s questions in `companion/work_task.rs` (`set_count`, `Task` itself `NamesItems`, so a whole task is stood in for); counted stacks stand in whatever their count. Each craft's check and run from any `Stand` with any `Hands` (`jewellery/run.rs`, `glass_pottery/run.rs`, `alchemy/run.rs`, the last split into `use_up.rs` and `product.rs`); `Hands::learn_lesson` (a player learns Alchemy's lesson, a hireling nothing); a hireling learns Gem Cutting at a Lapidary Wheel as a player does. `companions/work/craft_run.rs` runs every craft's order for a hireling. The Worker on the Jewellery, Glassblowing, Pottery and Alchemy panels; notices for what each made.
 - Claude's choices to confirm: hirelings learn no herb effects from Alchemy (they keep no herb knowledge); Alchemy's Start with a hireling needs only steps.
 
+## What the wiki PR built
+
+- `docs/companions.md`: waiting in your room (Hall and inn), resting, Giving them things (drops), pets' collars, pack belts and saddles, hirelings' skills and spells, trading with a hireling (giving, asking, the floor of 30), Locking things, wages from the room chest, mending at the inn, Hirelings at work (the Worker list on every craft panel); links from `controls.md` (Character, Lock / Unlock, giving, Worker), `the-way-inn.md` (waiting, mending) and `magic.md` (scrolls for hirelings). There is no Leatherwork page yet, so tack names Leatherwork unlinked.
