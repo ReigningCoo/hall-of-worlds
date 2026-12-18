@@ -8,7 +8,7 @@ use shared::inn::sells_rooms;
 use shared::mob::Occupation;
 use shared::protocol::{InnNews, QuestNews, ServerMessage};
 
-use super::state::{InnTalk, InnTalks, RoomsHad};
+use super::state::{InnTab, InnTalk, InnTalks, RoomsHad};
 use crate::common::{HoverName, Other, SpotPosition, Wording};
 use crate::connection::FromServer;
 use crate::dom::{DocumentOf, Dom, document, top_strip};
@@ -77,13 +77,14 @@ pub(in crate::talk) fn read_inn_news(
                 rooms.0 = Some(*tiers);
                 for talk in open.0.iter_mut().filter(|t| sells_rooms(t.occupation)) {
                     talk.sold = bought;
-                    talk.refused = None;
+                    talk.rooms_refused = None;
                     talk.dirty = true;
                 }
             }
             InnNews::RoomRefused { why, .. } => {
                 for talk in open.0.iter_mut().filter(|t| sells_rooms(t.occupation)) {
-                    talk.refused = Some(plain(&wording.0, why.message()));
+                    talk.rooms_refused = Some(plain(&wording.0, why.message()));
+                    talk.sold = false;
                     talk.dirty = true;
                 }
             }
@@ -117,6 +118,8 @@ fn open_panel<'a>(
             offer: None,
             ended: None,
             refused: None,
+            tab: InnTab::Talk,
+            rooms_refused: None,
             sold: false,
             dirty: true,
         });

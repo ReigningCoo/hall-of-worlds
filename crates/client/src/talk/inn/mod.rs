@@ -19,6 +19,7 @@ mod fab;
 mod input;
 mod news;
 mod open;
+mod rooms_page;
 mod show;
 mod state;
 

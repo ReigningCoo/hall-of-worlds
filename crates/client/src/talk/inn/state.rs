@@ -24,10 +24,41 @@ pub(in crate::talk) struct InnTalk {
     pub(in crate::talk) ended: Option<InnQuest>,
     /// What he says to something that couldn't be done.
     pub(in crate::talk) refused: Option<String>,
-    /// A room has just been bought from them: they say so.
+    /// The page shown: Talk, or Rooms on those who sell them.
+    pub(in crate::talk) tab: InnTab,
+    /// What they say to a room that couldn't be bought (on Rooms).
+    pub(in crate::talk) rooms_refused: Option<String>,
+    /// A room has just been bought from them: they say so (on Rooms).
     pub(in crate::talk) sold: bool,
     /// The panel wants writing out again.
     pub(in crate::talk) dirty: bool,
+}
+
+/// An inn panel's pages: what they say, and the rooms they sell (Garrick
+/// and the barkeeps only, `shared::inn::sells_rooms`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(in crate::talk) enum InnTab {
+    #[default]
+    Talk,
+    Rooms,
+}
+
+impl InnTab {
+    /// The tab bar's option at `index`: Talk, then Rooms.
+    pub(in crate::talk) fn at(index: usize) -> Self {
+        match index {
+            1 => Self::Rooms,
+            _ => Self::Talk,
+        }
+    }
+
+    /// Its option's words, the tab bar's `value`.
+    pub(in crate::talk) fn value(self) -> &'static str {
+        match self {
+            Self::Talk => "Talk",
+            Self::Rooms => "Rooms",
+        }
+    }
 }
 
 /// The own rooms the character has at The Way Inn, as last told
