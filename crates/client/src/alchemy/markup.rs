@@ -6,7 +6,7 @@
 //! the book's own form goes in it (`codex`, `craft_panel::craft_book!`).
 
 use crate::dom::Template;
-use crate::{craft_name_box, craft_run_buttons, craft_side, craft_tabs, html};
+use crate::{craft_name_box, craft_run_buttons, craft_side, craft_tabs, craft_worker, html};
 
 pub(super) static ALCHEMY: Template = html!(
     "alchemy",
@@ -28,6 +28,7 @@ pub(super) static ALCHEMY: Template = html!(
         craft_side!(
             "220",
             concat!(
+                craft_worker!(),
                 craft_run_buttons!(),
                 r#"<button id="write" title="Write it into your Codex, under the name in the Name box">Write</button>
         <span nowrap valign="middle">

@@ -8,22 +8,22 @@ use shared::alchemy::AlchemyOrder;
 use shared::crafting_bench::{BenchTools, Craft};
 
 use super::Client;
+use super::stand::Stand;
 use crate::ServerWorld;
 use crate::sites::bench_tools;
 
-/// The tools of the crafting bench `order` asks to work at, if the player is
-/// at it (`Visit::bench_faced`); `Err` if they aren't, `None` if it asks for
+/// The tools of the crafting bench `order` asks to work at, if someone at
+/// `stand` is at it (`Visit::bench_faced`); `Err` if they aren't, `None` if it asks for
 /// none. Checked before each run, so walking off or turning away stops it.
 pub(super) fn order_bench(
-    client: &Client,
+    stand: Stand,
     world: &mut ServerWorld,
     order: &AlchemyOrder,
 ) -> Result<Option<BenchTools>, ()> {
     let Some(asked) = order.bench else {
         return Ok(None);
     };
-    let visit = client.visit.as_ref().ok_or(())?;
-    let here = visit.bench_faced(client.heading).ok_or(())?;
+    let here = stand.bench_faced().ok_or(())?;
     if here.craft != Craft::Alchemy || !here.piece.cells().any(|cell| cell == asked) {
         return Err(());
     }
@@ -37,6 +37,6 @@ pub(super) fn can_use_at_bench(client: &Client, world: &mut ServerWorld) -> bool
     let Some(order) = client.alchemy.as_ref().filter(|_| known) else {
         return false;
     };
-    let bench = order_bench(client, world, order);
+    let bench = order_bench(Stand::of(client), world, order);
     bench.is_ok_and(|tools| tools.is_some_and(|tools| !tools.tools().is_empty()))
 }

@@ -6,6 +6,7 @@
 //! form takes, and the note when it is beyond the potter's skill.
 
 use bevy::prelude::*;
+use shared::companion::Task;
 use shared::herb::{skill_percent, skill_value};
 use shared::lang::{Args, Lang};
 use shared::pottery::{OPTIONS, POTTERY};
@@ -20,9 +21,10 @@ use super::refusals::unready_words;
 use super::run::step_seconds;
 use super::tools::FORM;
 use super::words::{chance_words, needs_words, planned, product_item, product_name};
+use crate::common::companions::OwnCompanions;
 use crate::common::{Wording, written};
 use crate::connection::ToServer;
-use crate::craft_panel::{beyond_words, press_count, show_buttons, space_shown};
+use crate::craft_panel::{Workers, beyond_words, press_count, show_buttons, space_shown, work_ask};
 use crate::dom::{Dom, SlotShown, UiEvent, UiValue};
 
 /// The product's frame.
@@ -32,7 +34,7 @@ pub(super) struct ProductSlot;
 /// Start, Stop, Clear and the count's buttons.
 pub(super) fn answer_panel(
     mut events: MessageReader<UiEvent>,
-    mut bench: ResMut<Bench>,
+    (mut bench, mut workers): (ResMut<Bench>, ResMut<Workers>),
     checker: Checker,
     time: Res<Time>,
     mut to_server: MessageWriter<ToServer>,
@@ -41,18 +43,32 @@ pub(super) fn answer_panel(
         let (FORM, name) = event.id.parts() else {
             continue;
         };
+        if workers.press(event, FORM) {
+            continue;
+        }
         if event.value != UiValue::Pressed {
             continue;
         }
         let carried = &checker.carried.0;
         let checked = checker.check(&bench);
-        let most = bench.most_runs(carried, checked.as_ref().ok());
+        let most = workers.most(FORM, bench.most_runs(carried, checked.as_ref().ok()));
         if press_count(name, &mut bench.count, most) {
             continue;
         }
         match name {
             "start" if bench.is_running() => {
                 to_server.write(ToServer(ClientMessage::CancelAbility));
+            }
+            "start" if let Some(who) = workers.of(FORM) => {
+                let Ok(mut order) = bench.order(bench.count, &checker.shop.0, carried) else {
+                    continue;
+                };
+                if let Ok(checked) = &checked {
+                    settle(&mut order, checked);
+                }
+                let at = order.bench;
+                let task = Task::Pottery(Box::new(order));
+                to_server.write(ToServer(work_ask(who, at, task)));
             }
             "start" => {
                 let Ok(checked) = checked else {
@@ -87,10 +103,15 @@ pub(super) fn show_side(
     wording: Res<Wording>,
     mut product: Query<&mut SlotShown, With<ProductSlot>>,
     added: Query<(), Added<ProductSlot>>,
+    (owned, mut workers): (Res<OwnCompanions>, ResMut<Workers>),
     mut dom: Dom,
 ) {
-    if !bench.is_open() || !(bench.is_changed() || checker.changed() || !added.is_empty()) {
+    let changed = bench.is_changed() || checker.changed() || !added.is_empty();
+    if !bench.is_open() || !(changed || owned.is_changed() || workers.is_changed()) {
         return;
+    }
+    if owned.is_changed() || !added.is_empty() {
+        workers.show(&mut dom, FORM, &owned);
     }
     let lang = &wording.0;
     let say = |id: &str| written(lang.render(id, &Args::new()));
@@ -98,8 +119,12 @@ pub(super) fn show_side(
     dom.set_text("pottery/words", say("pottery-words"));
     dom.set_text("pottery/where", say(where_id(&checker.shop.0)));
     let checked = checker.check(&bench);
-    let most = bench.most_runs(carried, checked.as_ref().ok());
-    let running = (bench.is_running(), checked.is_ok());
+    let most = workers.most(FORM, bench.most_runs(carried, checked.as_ref().ok()));
+    let theirs = bench.order(1, &checker.shop.0, carried).is_ok();
+    let running = (
+        bench.is_running(),
+        workers.ready(FORM, checked.is_ok(), theirs),
+    );
     show_buttons(&mut dom, FORM, (bench.count, most), running);
     show_needs(&bench, &checker.sheet.0.skills, lang, &mut dom);
     let made = (checked.as_ref().ok()).and_then(|c| product_item(c, carried.creature));

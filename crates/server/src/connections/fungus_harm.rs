@@ -9,6 +9,7 @@ use shared::brewing::Ingredient;
 use shared::difficulty::Difficulty;
 use shared::fungus::{Eater, Fungi, FungusDef, Guarded, MYCOLOGY, handling, recognised};
 use shared::herb::{skill_percent, skill_value};
+use shared::item::Inventory;
 use shared::magic::heal_skill;
 use shared::rng::Seed;
 
@@ -49,14 +50,14 @@ pub(super) fn handle_fungus(client: &mut Client, def: &FungusDef, now: u64) -> b
 
 /// The fungi ground in `order`'s Mortars from what is carried, once each, for
 /// the harm of handling them (`handle_fungus`).
-pub(super) fn fungi_in_order(client: &Client, order: &AlchemyOrder) -> Vec<&'static FungusDef> {
+pub(super) fn fungi_in_order(carried: &Inventory, order: &AlchemyOrder) -> Vec<&'static FungusDef> {
     let ground: Vec<_> = (order.steps.iter())
         .flat_map(|step| match step {
             OrderStep::Mortar { herbs, .. } => herbs.as_slice(),
             _ => &[],
         })
         .collect();
-    let mut fungi: Vec<&'static FungusDef> = (client.inventory.herb_stacks().into_iter())
+    let mut fungi: Vec<&'static FungusDef> = (carried.herb_stacks().into_iter())
         .filter(|stack| stack.ingredient == Ingredient::Fungus && ground.contains(&&stack.stack))
         .filter_map(|stack| Fungi::built_in().get(&stack.herb))
         .collect();

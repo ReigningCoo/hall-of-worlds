@@ -52,9 +52,7 @@ pub(crate) fn ask_work(
         }
     };
     let runs = work.task.runs().clamp(1, MOST_RUNS);
-    if let Task::Cook { count, .. } = &mut work.task {
-        *count = runs;
-    }
+    work.task.set_count(runs);
     let patterns = patterns_of(client, world, &work.task);
     if let Some((level, spot)) = spot {
         world.send_to_work(level, who, Some(spot));

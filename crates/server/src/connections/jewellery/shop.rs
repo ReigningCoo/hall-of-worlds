@@ -13,13 +13,13 @@ use shared::item::Item;
 use shared::jewellery::{Heat, JewelleryOrder, Jewelshop};
 
 use crate::ServerWorld;
-use crate::connections::Client;
 use crate::connections::fire_faced::{fire_faced, fire_near};
+use crate::connections::stand::Stand;
 use crate::sites::campfires::fire_now;
 use crate::sites::{BenchKey, bench_tools, town_buildings};
 
 /// The workshop found for an order, owning what `Jewelshop` borrows.
-pub(super) struct ShopHere {
+pub(crate) struct ShopHere {
     /// The Jeweller's Bench's tools, if at one.
     pub(super) bench: Option<Vec<Item>>,
     /// The Lapidary Wheel faced, where its storage is kept.
@@ -28,6 +28,8 @@ pub(super) struct ShopHere {
     pub(super) town: bool,
     pub(super) lapidary: bool,
     pub(super) heat: Heat,
+    /// The bench faced when the order asked for one, whose tools are worn.
+    pub(super) faced: Option<(BenchKey, Craft)>,
 }
 
 impl ShopHere {
@@ -43,10 +45,10 @@ impl ShopHere {
     }
 }
 
-/// The workshop the player is at for `order`; `Err` if it asks for a bench
-/// they aren't at, facing it.
+/// The workshop someone standing at `stand` is at for `order`; `Err` if it
+/// asks for a bench they aren't at, facing it.
 pub(super) fn jewelshop_here(
-    client: &Client,
+    stand: Stand,
     world: &mut ServerWorld,
     order: &JewelleryOrder,
 ) -> Result<ShopHere, ()> {
@@ -57,16 +59,17 @@ pub(super) fn jewelshop_here(
         town: false,
         lapidary: false,
         heat: Heat::default(),
+        faced: stand.faced_bench(order.bench),
     };
-    let visit = client.visit.as_ref();
+    let visit = stand.visit;
     if let Some(asked) = order.bench {
-        let bench = visit.ok_or(())?.bench_faced(client.heading).ok_or(())?;
+        let bench = stand.bench_faced().ok_or(())?;
         if !bench.piece.cells().any(|cell| cell == asked) {
             return Err(());
         }
         let now = fire_now(world);
         let tools = bench_tools(world, bench.key, bench.craft);
-        let near = fire_near(crate::connections::stand::Stand::of(client), world);
+        let near = fire_near(stand, world);
         match bench.craft {
             Craft::JewellersBench => {
                 let lit = tools.is_lit(now);
@@ -103,7 +106,7 @@ pub(super) fn jewelshop_here(
     // A town's Jeweller's Bench is always lit (`crafting_bench::town_jewellers_bench`).
     here.heat = Heat {
         furnace: here.town,
-        flame: here.town || fire_faced(crate::connections::stand::Stand::of(client), world),
+        flame: here.town || fire_faced(stand, world),
     };
     Ok(here)
 }

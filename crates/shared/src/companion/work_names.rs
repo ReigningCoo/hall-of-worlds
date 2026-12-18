@@ -2,8 +2,12 @@
 //! (`stand_in::NamesItems`, companions' home plan PR 12a).
 
 use super::stand_in::NamesItems;
+use crate::alchemy::{AlchemyOrder, OrderStep};
+use crate::glassblowing::{GlassJob, GlassblowingOrder};
 use crate::id::Id;
+use crate::jewellery::JewelleryOrder;
 use crate::leatherwork::{LeatherJob, LeatherworkOrder};
+use crate::pottery::{PotJob, PotteryOrder};
 use crate::smithing::{SmithWork, SmithingOrder};
 use crate::tailoring::{TailorJob, TailoringOrder};
 use crate::woodwork::{WoodworkOrder, Work};
@@ -101,5 +105,72 @@ impl NamesItems for TailoringOrder {
                 .chain(potion.as_mut())
                 .collect(),
         }
+    }
+}
+
+impl NamesItems for JewelleryOrder {
+    fn names_mut(&mut self) -> Vec<&mut Id> {
+        let mut ids: Vec<&mut Id> = (self.top.iter_mut().chain(&mut self.bottom)).collect();
+        ids.extend(&mut self.gems);
+        ids.extend(self.abrasive.iter_mut().chain(&mut self.potion));
+        ids
+    }
+}
+
+impl NamesItems for GlassblowingOrder {
+    fn names_mut(&mut self) -> Vec<&mut Id> {
+        match &mut self.job {
+            GlassJob::Melt {
+                flux,
+                cullet,
+                colourant,
+                ..
+            } => {
+                let mut ids: Vec<&mut Id> = flux.iter_mut().collect();
+                ids.extend(cullet);
+                ids.extend(colourant);
+                ids
+            }
+            GlassJob::Blow { glass, .. } => vec![glass],
+        }
+    }
+}
+
+impl NamesItems for PotteryOrder {
+    fn names_mut(&mut self) -> Vec<&mut Id> {
+        match &mut self.job {
+            PotJob::Form { clay, .. } => vec![clay],
+            PotJob::Fire {
+                greenware,
+                glaze,
+                colourant,
+            } => {
+                let mut ids = vec![greenware];
+                ids.extend(glaze.iter_mut().chain(colourant));
+                ids
+            }
+        }
+    }
+}
+
+impl NamesItems for AlchemyOrder {
+    fn names_mut(&mut self) -> Vec<&mut Id> {
+        let mut ids: Vec<&mut Id> = self.source.iter_mut().collect();
+        for step in &mut self.steps {
+            match step {
+                OrderStep::Mortar { herbs, solvent } => {
+                    ids.extend(herbs);
+                    ids.extend(solvent);
+                }
+                OrderStep::Retort { liquids, solid } => {
+                    ids.extend(liquids);
+                    ids.extend(solid);
+                }
+                OrderStep::Alembic { alcohol } => ids.extend(alcohol),
+                OrderStep::Filter { powder } => ids.extend(powder),
+                OrderStep::Cupel | OrderStep::Pelican => {}
+            }
+        }
+        ids
     }
 }
