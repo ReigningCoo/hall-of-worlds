@@ -26,14 +26,13 @@ use shared::smithing::{
 };
 
 use crate::ServerWorld;
-use crate::connections::Client;
-use crate::connections::give::give;
+use crate::connections::hands::Hands;
 use crate::ids::new_id;
 
 /// Lands a checked run: what it made, or `None` if what it uses is no
 /// longer there (nothing is taken then).
 pub(super) fn land_checked(
-    client: &mut Client,
+    hands: &mut impl Hands,
     world: &mut ServerWorld,
     checked: &SmithChecked,
 ) -> Option<Smithed> {
@@ -55,10 +54,10 @@ pub(super) fn land_checked(
             let mut left = ingot.clone();
             match take_material(&mut left, ingot_use(*blank, grams, &steps), new_id())? {
                 Taken::Whole => {
-                    client.inventory.take_one(ingot.id, &mut new_id)?;
+                    hands.inventory_mut().take_one(ingot.id, &mut new_id)?;
                 }
                 Taken::Cut(_) => {
-                    client.inventory.replace_carried(left);
+                    hands.inventory_mut().replace_carried(left);
                 }
             }
             let Some(quality) = rolled else {
@@ -79,25 +78,25 @@ pub(super) fn land_checked(
             lock,
             hilt,
         } => {
-            let mut blank = client.inventory.take_one(piece.id, &mut new_id)?;
+            let mut blank = hands.inventory_mut().take_one(piece.id, &mut new_id)?;
             if let Some((_, bottle)) = quench
-                && let Some(bottle) = client.inventory.take_one(*bottle, &mut new_id)
+                && let Some(bottle) = hands.inventory_mut().take_one(*bottle, &mut new_id)
             {
-                give(client, world, brewed_into(bottle, None));
+                hands.give(world, brewed_into(bottle, None));
             }
             let liquid = quench.as_ref().map(|(liquid, _)| liquid);
             let held = liquid.is_none_or(|liquid| {
-                quench_holds(quench_fails(liquid, &client.sheet.skills), quench_roll)
+                quench_holds(quench_fails(liquid, hands.skills()), quench_roll)
             });
             let Some(quality) = rolled.filter(|_| held) else {
                 quench_failed(&mut blank);
-                give(client, world, blank);
+                hands.give(world, blank);
                 return Some(match held {
                     true => Smithed::Failed,
                     false => Smithed::QuenchFailed,
                 });
             };
-            let wearer = client.inventory.creature;
+            let wearer = hands.inventory().creature;
             let ids = (new_id(), made_at);
             match completed(
                 &blank,
@@ -113,19 +112,19 @@ pub(super) fn land_checked(
                     if let Some(lock) = lock {
                         filed_to(&mut item, *lock);
                     }
-                    fit_hilt(client, &mut item, hilt);
+                    fit_hilt(hands, &mut item, hilt);
                     item
                 }
                 Err(why) => {
                     warn!("Smithing finished nothing from a checked order: {why:?}");
-                    give(client, world, blank);
+                    hands.give(world, blank);
                     return Some(Smithed::Failed);
                 }
             }
         }
         SmithInputs::Weld { a, b, folds } => {
             let (one, two) = (ingot_of(a)?, ingot_of(b)?);
-            take_whole(client, &[a.id, b.id])?;
+            take_whole(hands, &[a.id, b.id])?;
             let Some(quality) = rolled else {
                 return Some(Smithed::Failed);
             };
@@ -143,10 +142,10 @@ pub(super) fn land_checked(
                 .into_iter()
                 .flatten()
                 .collect();
-            take_whole(client, &ids)?;
+            take_whole(hands, &ids)?;
             if let Some((stack, pieces)) = *kindling {
-                let part = client.inventory.lift_count(stack, pieces, &mut new_id);
-                part.and_then(|part| client.inventory.hand_over(part))?;
+                let part = hands.inventory_mut().lift_count(stack, pieces, &mut new_id);
+                part.and_then(|part| hands.inventory_mut().hand_over(part))?;
             }
             let Some(quality) = rolled else {
                 return Some(Smithed::Failed);
@@ -154,7 +153,7 @@ pub(super) fn land_checked(
             alloy_ingot(*metal, grams, quality, new_id(), made_at)
         }
     };
-    Some(told(client, world, made))
+    Some(told(hands, world, made))
 }
 
 /// Gives a finished weapon the handle its Fit step was given (PR 7), and
@@ -162,7 +161,7 @@ pub(super) fn land_checked(
 /// real item, at most what is left of them. Armour (PRs 8 and 9) takes its
 /// fitting's Strap parts, leather or cloth and rivets instead, a scale coat given its
 /// backing.
-fn fit_hilt(client: &mut Client, item: &mut Item, hilt: &HiltTaken) {
+fn fit_hilt(hands: &mut impl Hands, item: &mut Item, hilt: &HiltTaken) {
     if let Some(fitting) = hilt.fitting {
         if let Some(backing) = hilt.backing {
             backed(item, backing);
@@ -170,12 +169,12 @@ fn fit_hilt(client: &mut Client, item: &mut Item, hilt: &HiltTaken) {
         let used = fitting_use(item, fitting);
         match hilt.leather {
             // Plate's Strap parts (leatherwork plan PR 5), counted.
-            Some(straps) if fitting == Fitting::Straps => take_count(client, straps, used.straps),
-            Some(leather) => take_stock(client, leather, used.leather),
+            Some(straps) if fitting == Fitting::Straps => take_count(hands, straps, used.straps),
+            Some(leather) => take_stock(hands, leather, used.leather),
             None => {}
         }
         if let Some(rivets) = hilt.rivets {
-            take_count(client, rivets, used.rivets);
+            take_count(hands, rivets, used.rivets);
         }
         return;
     }
@@ -187,30 +186,30 @@ fn fit_hilt(client: &mut Client, item: &mut Item, hilt: &HiltTaken) {
     }
     for (stack, grams) in [(hilt.wood, used.wood), (hilt.leather, used.leather)] {
         if let Some(stack) = stack {
-            take_stock(client, stack, grams);
+            take_stock(hands, stack, grams);
         }
     }
 }
 
 /// Takes `count` of the carried counted stack `id`, at most what it holds.
-fn take_count(client: &mut Client, id: shared::id::Id, count: u32) {
-    let Some(have) = client.inventory.carried_piece(id).map(Item::count) else {
+fn take_count(hands: &mut impl Hands, id: shared::id::Id, count: u32) {
+    let Some(have) = hands.inventory().carried_piece(id).map(Item::count) else {
         return;
     };
     let count = count.min(have);
     if count == 0 {
         return;
     }
-    let part = client.inventory.lift_count(id, count, &mut new_id);
+    let part = hands.inventory_mut().lift_count(id, count, &mut new_id);
     if let Some(part) = part {
-        client.inventory.hand_over(part);
+        hands.inventory_mut().hand_over(part);
     }
 }
 
 /// Takes `grams` of the carried stock `id`: the whole piece when that is
 /// all of it, else a smaller piece left.
-fn take_stock(client: &mut Client, id: shared::id::Id, grams: u32) {
-    let Some(piece) = client.inventory.carried_piece(id) else {
+fn take_stock(hands: &mut impl Hands, id: shared::id::Id, grams: u32) {
+    let Some(piece) = hands.inventory().carried_piece(id) else {
         return;
     };
     let mut left = piece.clone();
@@ -224,10 +223,10 @@ fn take_stock(client: &mut Client, id: shared::id::Id, grams: u32) {
     }
     match take_material(&mut left, used, new_id()) {
         Some(Taken::Cut(_)) => {
-            client.inventory.replace_carried(left);
+            hands.inventory_mut().replace_carried(left);
         }
         Some(Taken::Whole) => {
-            client.inventory.take_one(id, &mut new_id);
+            hands.inventory_mut().take_one(id, &mut new_id);
         }
         None => {}
     }
@@ -235,23 +234,23 @@ fn take_stock(client: &mut Client, id: shared::id::Id, grams: u32) {
 
 /// Takes each carried item in `ids` whole; `None` (nothing taken) if one
 /// isn't carried.
-fn take_whole(client: &mut Client, ids: &[shared::id::Id]) -> Option<()> {
-    let carried = |id: &shared::id::Id| client.inventory.carried_piece(*id).is_some();
+fn take_whole(hands: &mut impl Hands, ids: &[shared::id::Id]) -> Option<()> {
+    let carried = |id: &shared::id::Id| hands.inventory().carried_piece(*id).is_some();
     if !ids.iter().all(carried) {
         return None;
     }
     for &id in ids {
-        client.inventory.take_one(id, &mut new_id)?;
+        hands.inventory_mut().take_one(id, &mut new_id)?;
     }
     Some(())
 }
 
 /// Gives what a run made and says what it was.
-fn told(client: &mut Client, world: &mut ServerWorld, made: Item) -> Smithed {
+fn told(hands: &mut impl Hands, world: &mut ServerWorld, made: Item) -> Smithed {
     let told = Smithed::Made {
         kind: made.kind,
         quality: made.quality.unwrap_or(Quality::Common),
     };
-    give(client, world, made);
+    hands.give(world, made);
     told
 }

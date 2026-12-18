@@ -5,12 +5,14 @@
 
 use shared::companion::{CompanionRefusal, Task, Work, WorkStop};
 use shared::id::Id;
+use shared::item::Item;
 
 use super::Job;
 use super::run::{Place, stop, where_works};
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::entities::companion::work_stand;
+use crate::ground::lying_stack;
 
 /// Most repeats of one piece of work, as a player's (`cooking::MOST_REPEATS`).
 const MOST_RUNS: u32 = shared::cooking::MOST_REPEATS;
@@ -30,6 +32,7 @@ pub(crate) fn ask_work(
     }
     let place = where_works(client, world, who).ok_or(CompanionRefusal::CantWorkThere)?;
     let mut work = work;
+    work.at = work.at.or(work.task.bench());
     let spot = match (place, work.at) {
         (Place::Here(level), Some(at)) => {
             let visit = client
@@ -44,16 +47,15 @@ pub(crate) fn ask_work(
         // Away it works where it is, at no bench.
         (Place::Away, _) => {
             work.at = None;
+            work.task.forget_bench();
             None
         }
     };
-    let runs = match &mut work.task {
-        Task::Cook { count, .. } => {
-            *count = (*count).clamp(1, MOST_RUNS);
-            *count
-        }
-        Task::Repair { .. } => 1,
-    };
+    let runs = work.task.runs().clamp(1, MOST_RUNS);
+    if let Task::Cook { count, .. } = &mut work.task {
+        *count = runs;
+    }
+    let patterns = patterns_of(client, world, &work.task);
     if let Some((level, spot)) = spot {
         world.send_to_work(level, who, Some(spot));
     }
@@ -63,8 +65,20 @@ pub(crate) fn ask_work(
         lands: None,
         since: world.action_clock.ticks(),
         told: None,
+        patterns,
     });
     Ok(who)
+}
+
+/// The things `task`'s order names as its owner has them, carried or lying
+/// in reach.
+fn patterns_of(client: &Client, world: &mut ServerWorld, task: &Task) -> Vec<Item> {
+    (task.named().into_iter())
+        .filter_map(|id| match client.inventory.find(id) {
+            Some(item) => Some(item.clone()),
+            None => lying_stack(client, world, id).ok(),
+        })
+        .collect()
 }
 
 /// `CompanionAsk::StopWork`: called off, if it was working.

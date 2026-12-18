@@ -9,7 +9,7 @@ use crate::item_form::ItemForm;
 impl Item {
     /// What is compared to decide whether two look the same: as a client would see
     /// it, without what differs between any two items.
-    pub(super) fn as_compared(&self) -> Item {
+    pub(crate) fn as_compared(&self) -> Item {
         let mut copy = self.clone();
         copy.hide_secrets();
         // What is known shows already, and knowing there is nothing shows nothing.

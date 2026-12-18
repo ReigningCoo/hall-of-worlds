@@ -19,7 +19,7 @@ use crate::companions::{Rolled, give};
 use crate::connections::tests::TestClient;
 
 /// A player in a castle with a hireling given `kind`.
-fn with(kind: CompanionKind) -> (TestClient, Id) {
+pub(super) fn with(kind: CompanionKind) -> (TestClient, Id) {
     let mut test = TestClient::new();
     test.enter_a_castle();
     let rolled = Rolled::new(CreatureKind::Human, Seed::new(11));
@@ -30,7 +30,7 @@ fn with(kind: CompanionKind) -> (TestClient, Id) {
     (test, id)
 }
 
-fn hand(test: &mut TestClient, item: Item) {
+pub(super) fn hand(test: &mut TestClient, item: Item) {
     let gear = (test.client.companions.kept[0].save.gear.as_mut()).expect("gear");
     gear.give(item, StackLimits::default(), &mut crate::ids::new_id)
         .expect("room");
@@ -43,7 +43,7 @@ fn dull_sword() -> Item {
 }
 
 /// Its work begun, then landed a long while later.
-fn work_through(test: &mut TestClient) -> Vec<CompanionNews> {
+pub(super) fn work_through(test: &mut TestClient) -> Vec<CompanionNews> {
     let tick = test.world.action_clock.ticks();
     work_for_owner(&mut test.client, &mut test.world, tick);
     work_for_owner(&mut test.client, &mut test.world, tick + 100_000);

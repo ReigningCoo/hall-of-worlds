@@ -44,7 +44,7 @@ impl Here {
         };
         let item = match client.companions.kept[i].work.as_ref()?.work.task {
             shared::companion::Task::Repair { item } => item,
-            shared::companion::Task::Cook { .. } => return None,
+            _ => return None,
         };
         let mut here = Self {
             hands,

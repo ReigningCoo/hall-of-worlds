@@ -2488,3 +2488,7 @@ Owner, 2026-12-17 (companions' home plan, `companions-home.md`, 13 PRs). Steppin
 ## 2026-12-18: Crafts run by anyone's hands
 
 A craft's run on the server takes a worker through the `Hands` trait (`crates/server/src/connections/hands.rs`: what it carries, its skills, its recipe book, giving and practising), implemented by a player's `Client` and by a hireling's working copy (`companions/work/hands.rs`), so hirelings work by the same rules as players and each craft is moved over once (Cooking and Repair in companions' home plan PR 11, the others in PR 12). Waiting, walking and telling stay with each worker: a player's wind-up and `AbilityLanded`, a hireling's ticks and `CompanionNews::Worked`.
+
+## 2026-12-18: Crafts checked from a stand; hirelings' stand-ins
+
+Each craft's place (Workbench, Forge, workshop, Vat) is found from a `Stand` (`crates/server/src/connections/stand.rs`: where someone works from and what lies in its reach), not a `Client`, and `Hands` also takes what lies in reach, so one check and one run serve a player and a hireling (companions' home plan PR 12a). A hireling is shown its owner's order naming the owner's own things; each run its own carried or nearby things stand in for them (`shared::companion::stand_in`), best quality first. Claude's choice, to confirm with the owner.

@@ -11,27 +11,24 @@
 //! empty and the item made (`leatherwork/make.rs`). Each step's sub-skill
 //! (tanning's Tanning) is practised either way. Then the next run begins,
 //! until `count` runs are done or what it needs runs out. Moving or being
-//! harmed calls it off, repeats and all (`stop_collecting`).
+//! harmed calls it off, repeats and all (`stop_collecting`). A run itself
+//! is anyone's (`leatherwork/run.rs`): a hireling's too (companions' home
+//! plan PR 12a).
 
-use bevy::prelude::*;
 use shared::ability::Ability;
-use shared::alchemy::CERTAIN;
-use shared::leatherwork::{LEATHER_PRACTICE, LeatherChecked, LeatherworkOrder, Tool, run_ticks};
+use shared::leatherwork::{LeatherJob, LeatherworkOrder, run_ticks};
 use shared::protocol::{Landed, ServerMessage};
-use shared::rng::Seed;
-use shared::tanning::{TAN_PRACTICE, TANNING};
 
 use super::Client;
 use super::action::Action;
-use super::bench::{faced_bench, wear_tool};
-use super::give::practise;
+use super::stand::Stand;
 use crate::ServerWorld;
 use crate::combat::{Act, Pending};
-use crate::ids::new_id;
-use shop::{ShopHere, leathershop_here};
+pub(crate) use run::{check_leatherwork, leatherwork_run};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod make;
+mod run;
 mod shop;
 mod tan;
 mod vat;
@@ -52,27 +49,6 @@ pub(super) fn ask_leatherwork(client: &mut Client, mut order: LeatherworkOrder) 
     true
 }
 
-/// The workshop and one run of the kept order checked, or `None` if it
-/// can't be run now.
-fn checked(
-    client: &Client,
-    world: &mut ServerWorld,
-    order: &LeatherworkOrder,
-) -> Option<(ShopHere, LeatherChecked)> {
-    let Ok(here) = leathershop_here(client, world, order) else {
-        debug!("Not at leatherwork: not at the bench asked for");
-        return None;
-    };
-    let skills = &client.sheet.skills;
-    match (client.inventory).check_leatherwork(order, &here.shop(), skills) {
-        Ok(checked) => Some((here, checked)),
-        Err(why) => {
-            debug!("Not at leatherwork: {why:?}");
-            None
-        }
-    }
-}
-
 /// Leatherwork asked for with the order kept (`leatherwork`): a run begins
 /// if what is carried and the workshop allow it. Whether the client is
 /// still there, and what it cost.
@@ -80,7 +56,7 @@ pub(super) fn start_leatherwork(client: &mut Client, world: &mut ServerWorld) ->
     let Some(order) = client.leatherwork.clone() else {
         return (true, 0);
     };
-    if checked(client, world, &order).is_none() {
+    if check_leatherwork(Stand::of(client), client, world, &order).is_none() {
         client.leatherwork = None;
         return (true, 0);
     }
@@ -111,46 +87,17 @@ pub(super) fn land_leatherwork(client: &mut Client, world: &mut ServerWorld) -> 
     let Some(mut order) = client.leatherwork.take() else {
         return true;
     };
-    let Some((here, checked)) = checked(client, world, &order) else {
+    let tanned = matches!(order.job, LeatherJob::Tan { .. });
+    let ran = check_leatherwork(Stand::of(client), client, world, &order)
+        .and_then(|checked| leatherwork_run(client, world, checked, tick));
+    let Some(made) = ran else {
         return client.link.send(&ServerMessage::AbilityLanded {
             who: None,
             target: None,
             landed: Landed::Fizzled,
         });
     };
-    let mut rng = Seed::new(new_id().seed().value()).rng();
-    let rolls = (
-        rng.range_u64(0, u64::from(CERTAIN)) as u32,
-        rng.range_u64(0, u64::from(CERTAIN)) as u32,
-    );
-    let mut told_vat = None;
-    let made = match checked {
-        LeatherChecked::Tan(checked) => {
-            let vat = here.vat.expect("checked tanning has a Vat");
-            let made = tan::land_tan(client, world, &checked, vat, rolls);
-            practise(client, TANNING, TAN_PRACTICE, tick);
-            told_vat = Some(order.bench);
-            made
-        }
-        LeatherChecked::Make(checked) => {
-            let Some(made) = make::land_make(client, world, &checked, rolls) else {
-                return client.link.send(&ServerMessage::AbilityLanded {
-                    who: None,
-                    target: None,
-                    landed: Landed::Fizzled,
-                });
-            };
-            for step in &checked.steps {
-                practise(client, step.tool.sub_skill(), LEATHER_PRACTICE, tick);
-                let bench = faced_bench(client, order.bench);
-                let tool = step.tool;
-                wear_tool(client, world, bench, |item| {
-                    Tool::of_item(item) == Some(tool)
-                });
-            }
-            made
-        }
-    };
+    let bench = order.bench;
     order.count -= 1;
     let left = order.count;
     if left > 0 {
@@ -165,8 +112,8 @@ pub(super) fn land_leatherwork(client: &mut Client, world: &mut ServerWorld) -> 
             target: None,
             landed: Landed::Leatherwork { made, left },
         });
-    match told_vat {
-        Some(bench) => landed && vat::tell_vat(client, world, bench),
-        None => landed,
+    match tanned {
+        true => landed && vat::tell_vat(client, world, bench),
+        false => landed,
     }
 }

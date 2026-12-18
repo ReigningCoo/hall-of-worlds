@@ -9,6 +9,7 @@
 
 use bevy::prelude::*;
 use shared::clothing::{Pattern, Weave};
+use shared::companion::Task;
 use shared::crafting_bench::Craft;
 use shared::herb::{skill_percent, skill_value};
 use shared::protocol::ClientMessage;
@@ -25,8 +26,9 @@ use super::run::step_seconds;
 use super::tools::FORM;
 use super::words::{chance_words, needs_words, planned, product_item, product_name};
 use crate::common::Wording;
+use crate::common::companions::OwnCompanions;
 use crate::connection::ToServer;
-use crate::craft_panel::{beyond_words, press_count, show_buttons, space_shown};
+use crate::craft_panel::{Workers, beyond_words, press_count, show_buttons, space_shown, work_ask};
 use crate::dom::{Dom, SlotShown, UiEvent, UiValue};
 
 /// The product's frame.
@@ -62,7 +64,7 @@ fn index_of<T: PartialEq>(all: &[T], value: &T) -> usize {
 /// choices.
 pub(super) fn answer_panel(
     mut events: MessageReader<UiEvent>,
-    mut bench: ResMut<Bench>,
+    (mut bench, mut workers): (ResMut<Bench>, ResMut<Workers>),
     checker: Checker,
     time: Res<Time>,
     mut to_server: MessageWriter<ToServer>,
@@ -71,6 +73,9 @@ pub(super) fn answer_panel(
         let (FORM, name) = event.id.parts() else {
             continue;
         };
+        if workers.press(event, FORM) {
+            continue;
+        }
         match (name, &event.value) {
             ("combed", UiValue::Choice { index, .. }) => bench.combed = *index == 1,
             ("weave", UiValue::Choice { index, .. }) => {
@@ -84,7 +89,7 @@ pub(super) fn answer_panel(
             }
             (_, UiValue::Pressed) => press(
                 name,
-                &mut bench,
+                (&mut bench, &workers),
                 &checker,
                 time.elapsed_secs_f64(),
                 &mut to_server,
@@ -97,7 +102,7 @@ pub(super) fn answer_panel(
 /// A button pressed.
 fn press(
     name: &str,
-    bench: &mut Bench,
+    (bench, workers): (&mut Bench, &Workers),
     checker: &Checker,
     now: f64,
     to_server: &mut MessageWriter<ToServer>,
@@ -105,13 +110,22 @@ fn press(
     let carried = &checker.carried.0;
     let skills = &checker.sheet.0.skills;
     let checked = checker.check(bench);
-    let most = bench.most_runs(carried, checked.as_ref().ok());
+    let most = workers.most(FORM, bench.most_runs(carried, checked.as_ref().ok()));
     if press_count(name, &mut bench.count, most) {
         return;
     }
     match name {
         "start" if bench.is_running() => {
             to_server.write(ToServer(ClientMessage::CancelAbility));
+        }
+        "start" if let Some(who) = workers.of(FORM) => {
+            let shop = &checker.shop.0;
+            let Ok(order) = bench.hireling_order(bench.count, (carried, shop)) else {
+                return;
+            };
+            let at = order.bench;
+            let task = Task::Tailor(Box::new(order));
+            to_server.write(ToServer(work_ask(who, at, task)));
         }
         "start" => {
             let count = bench.count.min(most);
@@ -144,17 +158,26 @@ pub(super) fn show_side(
     wording: Res<Wording>,
     mut product: Query<&mut SlotShown, With<ProductSlot>>,
     added: Query<(), Added<ProductSlot>>,
+    (owned, mut workers): (Res<OwnCompanions>, ResMut<Workers>),
     mut dom: Dom,
 ) {
-    if !bench.is_open() || !(bench.is_changed() || checker.changed() || !added.is_empty()) {
+    let changed = bench.is_changed() || checker.changed() || !added.is_empty();
+    if !bench.is_open() || !(changed || owned.is_changed() || workers.is_changed()) {
         return;
+    }
+    if owned.is_changed() || !added.is_empty() {
+        workers.show(&mut dom, FORM, &owned);
     }
     let carried = &checker.carried.0;
     dom.set_text("tailoring/words", WORDS);
     dom.set_text("tailoring/where", where_words(&checker.shop.0));
     let checked = checker.check(&bench);
-    let most = bench.most_runs(carried, checked.as_ref().ok());
-    let running = (bench.is_running(), checked.is_ok());
+    let most = workers.most(FORM, bench.most_runs(carried, checked.as_ref().ok()));
+    let theirs = (bench.hireling_order(1, (carried, &checker.shop.0))).is_ok();
+    let running = (
+        bench.is_running(),
+        workers.ready(FORM, checked.is_ok(), theirs),
+    );
     show_buttons(&mut dom, FORM, (bench.count, most), running);
     show_choices(&bench, &checker.sheet.0.skills, &wording, &mut dom);
     let made = (checked.as_ref().ok()).and_then(|c| product_item(c, carried.creature));
