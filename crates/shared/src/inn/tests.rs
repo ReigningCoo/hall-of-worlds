@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use super::spots::*;
-use super::upstairs::lengths;
+use super::upstairs::size as tier_size;
 use super::*;
 use crate::dungeon::{Cell, Level, RoomId};
 use crate::site::SiteLevel;
@@ -67,7 +67,7 @@ fn golden_fingerprints() {
     let prints = [fingerprint(&floor(GROUND)), fingerprint(&floor(UPSTAIRS))];
     assert_eq!(
         prints,
-        [3634585738582127780, 5801853540422890675],
+        [3634585738582127780, 7754563322481075022],
         "{prints:?}"
     );
     assert!(level(FLOORS).is_none());
@@ -256,8 +256,20 @@ fn upstairs_bedrooms_grow_away_from_the_stairs() {
     for rect in &corridor.rects {
         assert_eq!(rect.width.min(rect.height), 2);
     }
-    assert_eq!(lengths(26), [3, 4, 5, 11]);
-    assert_eq!(lengths(18), [3, 4, 9]);
+    // Every tier one size, as many as the owner's layout (2026-12-17) has.
+    for (t, count) in [(1, 20), (2, 14), (3, 4), (4, 2)] {
+        let (long, deep) = tier_size(t);
+        let of_tier: Vec<_> = bedrooms.iter().filter(|r| tier(r) == t).collect();
+        assert_eq!(of_tier.len(), count, "tier {t}");
+        for room in of_tier {
+            let rect = room.rects[0];
+            let mut sides = [rect.width, rect.height];
+            sides.sort();
+            let mut want = [long, deep];
+            want.sort();
+            assert_eq!(sides, want, "tier {t}");
+        }
+    }
 }
 
 fn cells(rect: crate::site::Rect) -> impl Iterator<Item = (i64, i64)> {

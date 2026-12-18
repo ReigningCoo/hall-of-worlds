@@ -1,8 +1,8 @@
 //! Upstairs: corridors 2 wide in an H (two legs north to south, a crossbar
 //! between them with the stairs in its middle) and bedrooms on every side
-//! (`bedrooms.rs`): small beside the crossbar, growing away from it. Some
-//! of them, a tier each, are players' own rooms (`OwnRoom`, `own_rooms`);
-//! the rest are locked for now.
+//! (`bedrooms.rs`), each tier one size: the smallest beside the crossbar,
+//! the largest in the far north corners. Some of them, a tier each, are
+//! players' own rooms (`OwnRoom`, `own_rooms`); the rest are locked for now.
 
 use super::builder::{Built, span};
 use super::spots::{MIDDLE_X, STAIRS};
@@ -10,7 +10,7 @@ use super::{DEPTH, OPEN_TIER, RoomKind, WIDTH};
 use crate::site::Rect;
 
 #[cfg(test)]
-pub(super) use bedrooms::lengths;
+pub(super) use bedrooms::size;
 
 mod bedrooms;
 
