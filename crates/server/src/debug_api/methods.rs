@@ -120,6 +120,7 @@ fn mobs(In(request): In<Option<Value>>, worlds: Res<ServerWorlds>) -> BrpResult 
                         "doing": mob.doing,
                         "target": mob.target,
                         "alignment": mob.alignment.map(|alignment| alignment.value()),
+                        "sneaking": mob.sneaking(),
                     })
                 })
                 .collect();

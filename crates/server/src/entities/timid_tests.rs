@@ -22,6 +22,7 @@ fn friends_are_kept_one_cell_off_strangers_five_enemies_ten() {
         scent: 100,
         member: None,
         flight: None,
+        sneaking: false,
     };
     // Another chicken is a friend.
     assert!(too_near(&mob, &at(1, CreatureKind::Chicken)));

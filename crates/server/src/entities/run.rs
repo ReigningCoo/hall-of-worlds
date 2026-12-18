@@ -71,6 +71,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
                 scent: someone.scent,
                 member: None,
                 flight: None,
+                sneaking: someone.sneaking,
             })
             .collect();
         let Population {
@@ -81,7 +82,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             due,
             scents,
             last_at,
-            noises: kept,
+            noises,
             hives,
             ..
         } = population;
@@ -94,7 +95,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         let fighting: Vec<_> = here()
             .filter_map(|someone| Some((someone.spot, someone.fighting?)))
             .collect();
-        let made = made_here(std::mem::take(kept), &fighting, mobs, steps);
+        let made = made_here(std::mem::take(noises), &fighting, mobs, steps);
         let mut overheard = Overheard::of(&made);
         let fires_here = fires.get(&place).map_or(&[][..], Vec::as_slice);
         let lying_here = lying.get(&place).map_or(&[][..], Vec::as_slice);
@@ -227,6 +228,8 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             taken.insert(mob.position);
             let through = (&taken, &mut opened);
             close_behind(mob, level, doors.as_ref(), (was_at, place), through);
+            // Companions are heard stepping, paced and quieter sneaking.
+            let cost = super::steps::companion_moved(mob, (was_at, was_spot), cost, noises);
             mob.energy.spend(tick, mob.speed, cost);
             mob.target = mob.doing.target();
             before.after(mob);

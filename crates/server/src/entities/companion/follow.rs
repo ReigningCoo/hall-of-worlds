@@ -2,6 +2,8 @@
 //! whenever it isn't fighting or keeping away from someone; and how long it
 //! stays shaken after getting up in a fight.
 
+use shared::dungeon::Level;
+
 use super::super::{Doing, FRIENDLY_GAP, Mob, Spot, cells_apart};
 
 /// How far from its owner a companion lets itself be before it goes after
@@ -26,10 +28,16 @@ impl Mob {
 /// knocked out it does nothing; otherwise, when it is doing nothing of its
 /// own, it goes after its owner (`spots`: the players on its level) once
 /// they are further than `FOLLOW_GAP`, or back to where it was told to stay.
-/// Whether it was at rest before and so needs a turn. Nothing for any other
-/// mob.
-pub(in crate::entities) fn mind_follow(mob: &mut Mob, spots: &[Spot], tick: u64) -> bool {
+/// It sneaks when it sees its owner sneak (`sneak.rs`, on `level`). Whether
+/// it was at rest before and so needs a turn. Nothing for any other mob.
+pub(in crate::entities) fn mind_follow(
+    mob: &mut Mob,
+    level: &Level,
+    spots: &[Spot],
+    tick: u64,
+) -> bool {
     super::morale::note_fight(mob, tick);
+    super::sneak::copy_sneaking(mob, level, spots);
     let fighting = !mob.foes.fights.is_empty();
     let Some(tie) = mob.companion.as_mut() else {
         return false;

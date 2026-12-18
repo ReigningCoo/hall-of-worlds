@@ -41,7 +41,7 @@ pub(in crate::entities) fn mind_mobs(
         if !mob.knocked_out() {
             sense(mob, due, around, overheard, tick);
         }
-        if mind_follow(mob, around.spots, tick) {
+        if mind_follow(mob, around.level, around.spots, tick) {
             due.insert((mob.energy.ready_at(tick, mob.speed), mob.id));
         }
     }

@@ -417,6 +417,7 @@ fn an_angry_territorial_mob_only_chases_near_its_home() {
         scent: 100,
         member: None,
         flight: None,
+        sneaking: false,
     };
     assert_eq!(
         wants(&mob, &spot(LEASH), Feeling::Unfriendly),
@@ -1154,6 +1155,7 @@ fn seeing_them_again_ends_the_tracking() {
         scent: 100,
         member: None,
         flight: None,
+        sneaking: false,
     };
     let level = &test.world.populations.0.values().next().unwrap().level;
     track(&mut mob, level, &[spot], &scents, &Taken::new(), 20);

@@ -16,6 +16,8 @@ It fights your enemies, never you or the rest of your group, and your group's sp
 
 Your companions are shown down the left of the screen under you, smaller than group members: a picture with a Health bar, and a Mana bar for a hireling that has any. If you are not in a group, they show at full size, as members would. Each has its name over its head, and pointing at one tells whose it is ("Brindle, Ana's sheep", "Tom, Ana's hireling"). They are teal dots on the minimap.
 
+When you sneak, every companion that can see you sneaks too, crouching and moving at your slow pace, and goes on sneaking until it sees you stand up. Companions' footsteps can be heard like yours: one that isn't sneaking, or one in heavy armour, can give you away.
+
 ### Knocked out, not killed
 
 A companion is never killed. At 0 Health it is knocked out and lies where it falls, and enemies leave it alone. It still comes with you if you leave the level. It gets up once it has a quarter of its Health back, by healing or by resting. Getting up while there are enemies about leaves it shaken: much quicker to run from the fight, until it has seen no enemy for a while. Fearless kinds and Berserkers aren't shaken.

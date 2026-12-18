@@ -276,6 +276,7 @@ fn a_trained_brain_tips_the_hand_written_scores() {
         scent: 100,
         member: None,
         flight: None,
+        sneaking: false,
     };
     let level = open_floor();
     let rules = (Behaviours::built_in_ref(), Grimoire::built_in_ref());
