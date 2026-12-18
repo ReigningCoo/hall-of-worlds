@@ -23,19 +23,21 @@ use shared::protocol::Jewelled;
 
 use super::shop::ShopHere;
 use crate::ServerWorld;
-use crate::connections::Client;
-use crate::connections::give::give;
+use crate::connections::hands::Hands;
 use crate::ids::new_id;
 use crate::sites::{bench_tools, keep_bench};
 
 /// Takes `used` from the carried piece `part`, keeping the rest; whether
 /// it held enough.
-fn take_from(client: &mut Client, part: &Item, used: MaterialUse) -> bool {
+fn take_from(hands: &mut impl Hands, part: &Item, used: MaterialUse) -> bool {
     let mut left = part.clone();
     match take_material(&mut left, used, new_id()) {
-        Some(Taken::Whole) => client.inventory.take_one(part.id, &mut new_id).is_some(),
+        Some(Taken::Whole) => hands
+            .inventory_mut()
+            .take_one(part.id, &mut new_id)
+            .is_some(),
         Some(Taken::Cut(_)) => {
-            client.inventory.replace_carried(left);
+            hands.inventory_mut().replace_carried(left);
             true
         }
         None => false,
@@ -45,7 +47,7 @@ fn take_from(client: &mut Client, part: &Item, used: MaterialUse) -> bool {
 /// Takes `grams` of the abrasive, carried or from the Lapidary Wheel's
 /// storage; whether there was enough.
 fn take_abrasive(
-    client: &mut Client,
+    hands: &mut impl Hands,
     world: &mut ServerWorld,
     (here, checked): (&ShopHere, &JewelChecked),
     grams: u32,
@@ -58,7 +60,7 @@ fn take_abrasive(
         waste_percent: 0,
     };
     if !checked.abrasive_stored {
-        return take_from(client, abrasive, used);
+        return take_from(hands, abrasive, used);
     }
     let Some(key) = here.wheel else {
         return false;
@@ -79,7 +81,7 @@ fn take_abrasive(
 /// Lands a checked run with these chance and luck rolls: what it made, or
 /// `None` if what it uses no longer gives enough (nothing is taken then).
 pub(super) fn land_checked(
-    client: &mut Client,
+    hands: &mut impl Hands,
     world: &mut ServerWorld,
     (here, checked): (&ShopHere, &JewelChecked),
     (chance_roll, luck_roll): (u32, u32),
@@ -87,17 +89,17 @@ pub(super) fn land_checked(
     let quality = rolled(&checked.planned, chance_roll, luck_roll);
     match &checked.job {
         JewelJob::Cut { grams, .. } => {
-            if !take_abrasive(client, world, (here, checked), *grams) {
+            if !take_abrasive(hands, world, (here, checked), *grams) {
                 return None;
             }
             let rough = checked.top.as_ref()?;
-            drop(client.inventory.take_one(rough.id, &mut new_id));
+            drop(hands.inventory_mut().take_one(rough.id, &mut new_id));
             let Some(quality) = quality else {
                 return Some(Jewelled::Failed);
             };
             let job = &checked.job;
             let stone = checked.with_work(|work| cut_stone(work, job, quality, new_id()))?;
-            Some(given(client, world, vec![stone]))
+            Some(given(hands, world, vec![stone]))
         }
         JewelJob::Reset => {
             if quality.is_none() {
@@ -106,25 +108,25 @@ pub(super) fn land_checked(
             let piece = checked.top.as_ref()?;
             let gems: Vec<&Item> = checked.gems.iter().collect();
             let (piece_now, old) = reset(piece, &gems)?;
-            drop(client.inventory.take_one(piece.id, &mut new_id));
-            take_gems(client, checked);
+            drop(hands.inventory_mut().take_one(piece.id, &mut new_id));
+            take_gems(hands, checked);
             let mut made = vec![piece_now];
             made.extend(old);
-            Some(given(client, world, made))
+            Some(given(hands, world, made))
         }
-        JewelJob::Make { .. } => land_make(client, world, checked, quality),
+        JewelJob::Make { .. } => land_make(hands, world, checked, quality),
     }
 }
 
 /// Takes the gems to set.
-fn take_gems(client: &mut Client, checked: &JewelChecked) {
+fn take_gems(hands: &mut impl Hands, checked: &JewelChecked) {
     for gem in &checked.gems {
-        drop(client.inventory.take_one(gem.id, &mut new_id));
+        drop(hands.inventory_mut().take_one(gem.id, &mut new_id));
     }
 }
 
 /// Gives what was made: what to tell of it.
-fn given(client: &mut Client, world: &mut ServerWorld, made: Vec<Item>) -> Jewelled {
+fn given(hands: &mut impl Hands, world: &mut ServerWorld, made: Vec<Item>) -> Jewelled {
     let Some(first) = made.first() else {
         return Jewelled::Failed;
     };
@@ -134,14 +136,14 @@ fn given(client: &mut Client, world: &mut ServerWorld, made: Vec<Item>) -> Jewel
         quality: first.quality.unwrap_or(Quality::Common),
     };
     for item in made {
-        give(client, world, item);
+        hands.give(world, item);
     }
     told
 }
 
 /// Lands a making: `quality` the rolled one, `None` if it failed.
 fn land_make(
-    client: &mut Client,
+    hands: &mut impl Hands,
     world: &mut ServerWorld,
     checked: &JewelChecked,
     quality: Option<Quality>,
@@ -167,18 +169,18 @@ fn land_make(
         let Some(piece) = piece else { continue };
         match (lane, share) {
             (Lane::Cast(_), Some(share)) => {
-                take_from(client, piece, share);
+                take_from(hands, piece, share);
             }
             (Lane::Blank(_) | Lane::Cord, _) => {
-                drop(client.inventory.take_one(piece.id, &mut new_id));
+                drop(hands.inventory_mut().take_one(piece.id, &mut new_id));
             }
             _ => {}
         }
     }
     if let Some((_, id)) = &checked.potion
-        && let Some(bottle) = client.inventory.take_one(*id, &mut new_id)
+        && let Some(bottle) = hands.inventory_mut().take_one(*id, &mut new_id)
     {
-        give(client, world, brewed_into(bottle, None));
+        hands.give(world, brewed_into(bottle, None));
     }
     let Some(quality) = quality else {
         return Some(Jewelled::Failed);
@@ -187,7 +189,7 @@ fn land_make(
     let history = &checked.planned.history;
     let made = checked.with_work(|work| match finishing {
         true => {
-            let wearer = client.inventory.creature;
+            let wearer = hands.inventory().creature;
             let done = (history, quality);
             let item = made_item(
                 work,
@@ -206,7 +208,7 @@ fn land_make(
         false => made_blanks(work, job, &used, (history, quality), made_at, &mut new_id),
     });
     if *finishing && !made.is_empty() {
-        take_gems(client, checked);
+        take_gems(hands, checked);
     }
-    Some(given(client, world, made))
+    Some(given(hands, world, made))
 }

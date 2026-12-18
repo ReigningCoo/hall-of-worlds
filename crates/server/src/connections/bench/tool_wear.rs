@@ -7,19 +7,7 @@ use shared::crafting_bench::Craft;
 use shared::item::Item;
 
 use crate::ServerWorld;
-use crate::connections::Client;
 use crate::sites::{BenchKey, bench_tools, keep_bench};
-
-/// The crafting bench faced, when an order asked to work at the one at
-/// `asked` (its tools are used before carried ones).
-pub(in crate::connections) fn faced_bench(
-    client: &Client,
-    asked: Option<(i64, i64)>,
-) -> Option<(BenchKey, Craft)> {
-    asked?;
-    let bench = client.visit.as_ref()?.bench_faced(client.heading)?;
-    Some((bench.key, bench.craft))
-}
 
 /// Wears the tool that `is` one by a step's use: the bench's best usable
 /// one, else the best usable one carried. Whether one was found (the caller

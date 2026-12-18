@@ -7,7 +7,7 @@
 //! tab's own form goes in it (`glass_forms`, `craft_panel::craft_designs!`).
 
 use crate::dom::Template;
-use crate::{craft_run_buttons, craft_side, craft_tabs, html};
+use crate::{craft_run_buttons, craft_side, craft_tabs, craft_worker, html};
 
 pub(super) static GLASSBLOWING: Template = html!(
     "glassblowing",
@@ -31,6 +31,7 @@ pub(super) static GLASSBLOWING: Template = html!(
         craft_side!(
             "220",
             concat!(
+                craft_worker!(),
                 craft_run_buttons!(),
                 r#"<span nowrap valign="middle">
           <object-slot id="product"/>

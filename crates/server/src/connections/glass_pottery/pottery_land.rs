@@ -15,13 +15,13 @@ use shared::protocol::Crafted;
 use super::given;
 use super::take::{take_count, take_grams, take_kind};
 use crate::ServerWorld;
-use crate::connections::Client;
+use crate::connections::hands::Hands;
 use crate::ids::new_id;
 
 /// Lands a checked run with these chance and luck rolls: what it made, or
 /// `None` if what it uses no longer gives enough.
 pub(super) fn land_checked(
-    client: &mut Client,
+    hands: &mut impl Hands,
     world: &mut ServerWorld,
     checked: &PotChecked,
     (chance_roll, luck_roll): (u32, u32),
@@ -39,11 +39,11 @@ pub(super) fn land_checked(
                 Some(Temper::Grog) => Some(ItemKind::Grog),
                 None => None,
             };
-            if !take_grams(client, &parts.piece, used.clay) {
+            if !take_grams(hands, &parts.piece, used.clay) {
                 return None;
             }
             if let Some(kind) = temper
-                && !take_kind(client, kind, used.temper)
+                && !take_kind(hands, kind, used.temper)
             {
                 return None;
             }
@@ -56,17 +56,17 @@ pub(super) fn land_checked(
             let made = (made
                 .inspect_err(|why| warn!("Formed nothing from a checked order: {why:?}")))
             .ok()?;
-            Some(given(client, world, vec![made]))
+            Some(given(hands, world, vec![made]))
         }
         PotChecked::Fire { .. } => {
             let used = parts.with_firing(fire_use).ok()?;
             let greenware = &parts.piece;
-            let mut took = take_count(client, greenware.id, greenware.count());
+            let mut took = take_count(hands, greenware.id, greenware.count());
             if let Some(glaze) = &parts.glaze {
-                took &= take_count(client, glaze.id, used.glaze);
+                took &= take_count(hands, glaze.id, used.glaze);
             }
             if let Some(colourant) = &parts.colourant {
-                took &= take_count(client, colourant.id, used.colourant);
+                took &= take_count(hands, colourant.id, used.colourant);
             }
             if !took {
                 return None;
@@ -74,13 +74,13 @@ pub(super) fn land_checked(
             let Some(quality) = quality else {
                 return Some(Crafted::Failed);
             };
-            let wearer = client.inventory.creature;
+            let wearer = hands.inventory().creature;
             let made =
                 parts.with_firing(|firing| fire(firing, quality, wearer, made_at, &mut new_id));
             let made = (made
                 .inspect_err(|why| warn!("Fired nothing from a checked order: {why:?}")))
             .ok()?;
-            Some(given(client, world, vec![made]))
+            Some(given(hands, world, vec![made]))
         }
     }
 }

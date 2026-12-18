@@ -21,19 +21,21 @@ use shared::rng::Seed;
 
 use super::Client;
 use super::action::Action;
-use super::give::give;
+use super::hands::Hands;
 use crate::ServerWorld;
 use crate::combat::{Act, Pending};
 use crate::ids::new_id;
 
 pub(super) use glass::{land_glass, start_glass};
 pub(super) use pottery::{land_pottery, start_pottery};
+pub(crate) use run::{check_glass, check_pottery, glass_run, pottery_run};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod glass;
 mod glass_land;
 mod pottery;
 mod pottery_land;
+mod run;
 mod shop;
 mod take;
 
@@ -115,7 +117,7 @@ fn fizzled(client: &mut Client) -> bool {
 }
 
 /// Gives what was made: what to tell of it.
-fn given(client: &mut Client, world: &mut ServerWorld, made: Vec<Item>) -> Crafted {
+fn given(hands: &mut impl Hands, world: &mut ServerWorld, made: Vec<Item>) -> Crafted {
     let Some(first) = made.first() else {
         return Crafted::Failed;
     };
@@ -125,7 +127,7 @@ fn given(client: &mut Client, world: &mut ServerWorld, made: Vec<Item>) -> Craft
         quality: first.quality.unwrap_or(Quality::Common),
     };
     for item in made {
-        give(client, world, item);
+        hands.give(world, item);
     }
     told
 }

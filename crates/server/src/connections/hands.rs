@@ -4,6 +4,7 @@
 //! rather than a client, so the same rules use up, make, give and practise
 //! for either; only the asking, the wind-up and what is told differ.
 
+use shared::alchemy::{Known, Planned, lesson};
 use shared::fungus::FungusDef;
 use shared::id::Id;
 use shared::item::{Inventory, Item};
@@ -35,6 +36,10 @@ pub(crate) trait Hands {
     fn handle_fungus(&mut self, _def: &FungusDef, _tick: u64) {}
     /// A deed for The Way Inn's tutorial; nothing by default.
     fn deed(&mut self, _deed: Deed) {}
+
+    /// What a successful Alchemy run taught of an effect (players only:
+    /// hirelings keep no herb knowledge).
+    fn learn_lesson(&mut self, _planned: &Planned) {}
     /// Whose work it is (a town's Vat keeps hides by them): a player's own
     /// id, a hireling's owner's.
     fn whose(&self) -> Id;
@@ -96,6 +101,17 @@ impl Hands for Client {
 
     fn deed(&mut self, deed: Deed) {
         crate::quests::tutorial::deed(self, deed);
+    }
+
+    fn learn_lesson(&mut self, planned: &Planned) {
+        let sheet = &mut self.sheet;
+        let known = Known {
+            herbs: &sheet.herbs,
+            fungi: &sheet.fungi,
+        };
+        if let Some(lesson) = lesson(planned, known) {
+            lesson.learn(&mut sheet.herbs, &mut sheet.fungi);
+        }
     }
 
     fn whose(&self) -> Id {

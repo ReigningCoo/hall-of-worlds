@@ -7,6 +7,7 @@
 
 use bevy::prelude::*;
 use shared::alchemy::{AlchemySkills, Known, OrderRefused, preview, steps_allowed};
+use shared::companion::Task;
 use shared::crafting_bench::Craft;
 use shared::protocol::ClientMessage;
 
@@ -16,9 +17,10 @@ use super::markup::{AT_BENCH, NONE_KNOWN, WORDS};
 use super::rows::known_apparatus;
 use super::words::{chance_words, effect_words, product_item, product_name, refused_words};
 use crate::character::CharacterSheet;
+use crate::common::companions::OwnCompanions;
 use crate::common::{BenchHere, HerbTable};
 use crate::connection::ToServer;
-use crate::craft_panel::{press_count, show_buttons, space_shown};
+use crate::craft_panel::{Workers, press_count, show_buttons, space_shown, work_ask};
 use crate::dom::{Dom, SlotShown, UiEvent, UiValue};
 use crate::inventory::Carried;
 
@@ -29,7 +31,7 @@ pub(super) struct ProductSlot;
 /// Start, Stop, Clear and the count's buttons.
 pub(super) fn answer_panel(
     mut events: MessageReader<UiEvent>,
-    mut bench: ResMut<Bench>,
+    (mut bench, mut workers): (ResMut<Bench>, ResMut<Workers>),
     (carried, sheet, table): (Res<Carried>, Res<CharacterSheet>, Res<HerbTable>),
     here: Res<BenchHere>,
     time: Res<Time>,
@@ -39,16 +41,27 @@ pub(super) fn answer_panel(
         let ("alchemy", name) = event.id.parts() else {
             continue;
         };
+        if workers.press(event, FORM) {
+            continue;
+        }
         if event.value != UiValue::Pressed {
             continue;
         }
-        let most = bench.most_runs(&carried.0);
+        let most = workers.most(FORM, bench.most_runs(&carried.0));
         if press_count(name, &mut bench.count, most) {
             continue;
         }
         match name {
             "start" if bench.is_running() => {
                 to_server.write(ToServer(ClientMessage::CancelAbility));
+            }
+            "start" if let Some(who) = workers.of(FORM) => {
+                if bench.steps.is_empty() {
+                    continue;
+                }
+                let order = bench.order(bench.count, here.at());
+                let task = Task::Alchemy(Box::new(order));
+                to_server.write(ToServer(work_ask(who, here.at(), task)));
             }
             "start" => {
                 let skills = AlchemySkills::of(&sheet.0.skills);
@@ -78,12 +91,17 @@ pub(super) fn show_side(
     here: Res<BenchHere>,
     mut product: Query<&mut SlotShown, With<ProductSlot>>,
     added: Query<(), Added<ProductSlot>>,
+    (owned, mut workers): (Res<OwnCompanions>, ResMut<Workers>),
     mut dom: Dom,
 ) {
     let changed = bench.is_changed() || carried.is_changed() || sheet.is_changed();
     let changed = changed || here.is_changed() || table.is_changed();
+    let changed = changed || owned.is_changed() || workers.is_changed();
     if !bench.is_open() || !(changed || !added.is_empty()) {
         return;
+    }
+    if owned.is_changed() || !added.is_empty() {
+        workers.show(&mut dom, FORM, &owned);
     }
     let skills = AlchemySkills::of(&sheet.0.skills);
     let known = known_apparatus(&sheet.0.skills);
@@ -97,7 +115,7 @@ pub(super) fn show_side(
         "alchemy/steps",
         format!("Steps: {steps} ({allowed} allowed; each past that halves the chance)"),
     );
-    let most = bench.most_runs(&carried.0);
+    let most = workers.most(FORM, bench.most_runs(&carried.0));
     let checked = bench.check(&carried.0, &table.0, skills, &here);
     let at_bench = here
         .tools()
@@ -105,7 +123,11 @@ pub(super) fn show_side(
     dom.set_flag("alchemy/at_bench", "hidden", !at_bench);
     dom.set_text("alchemy/at_bench", AT_BENCH);
     let missing = bench.missing_any(&carried.0);
-    let running = (bench.is_running(), checked.is_ok() && !missing);
+    let own = checked.is_ok() && !missing;
+    let running = (
+        bench.is_running(),
+        workers.ready(FORM, own, !bench.steps.is_empty()),
+    );
     show_buttons(&mut dom, FORM, (bench.count, most), running);
     let item = checked.as_ref().ok().and_then(|c| product_item(&c.planned));
     for mut shown in &mut product {

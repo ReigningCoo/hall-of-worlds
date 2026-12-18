@@ -2,14 +2,15 @@
 //! PR 11): asked from a craft panel's Worker dropdown (`ask.rs`), each run
 //! checked and done by the craft's own rules with the hireling's hands
 //! (`hands.rs`, `connections::hands::Hands`): cooking (`cook.rs`) and
-//! repair (`repair.rs`), and Woodwork, Smithing, Leatherwork and Tailoring
-//! from its owner's order with its own things standing in (`crafts.rs`,
-//! PR 12a), ticked by `run.rs`. On its owner's level it walks
+//! repair (`repair.rs`), and the other crafts from its owner's order with
+//! its own things standing in (`crafts.rs`, `craft_run.rs`, PRs 12a and
+//! 12b), ticked by `run.rs`. On its owner's level it walks
 //! to what it works at first (`entities::companion::work`); kept or waiting
 //! at The Way Inn it works where it is. Work is never saved.
 
 mod ask;
 mod cook;
+mod craft_run;
 mod crafts;
 mod hands;
 mod keep;

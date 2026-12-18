@@ -51,6 +51,7 @@ mod wages;
 mod work;
 mod work_names;
 pub mod work_repair;
+mod work_task;
 
 pub use ask::CompanionAsk;
 pub use board::{Board, Hire, Hireling};

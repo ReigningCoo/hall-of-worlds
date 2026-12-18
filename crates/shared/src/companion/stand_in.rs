@@ -3,7 +3,8 @@
 //! owner's own things. Each run, every item it names is the hireling's if it
 //! carries it or it lies in the hireling's reach; otherwise the hireling
 //! uses one of its own things standing in for the owner's (`stands_in`):
-//! alike in everything but quality, condition, how much there is and green
+//! alike in everything but quality, condition, how many or how much there
+//! is and green
 //! wood's clocks. The best quality is taken first, each thing once while
 //! another will do. Claude's choice (to confirm): the owner shows a sample.
 
@@ -25,6 +26,7 @@ pub fn stands_in(pattern: &Item, item: &Item) -> bool {
 fn plain(item: &Item) -> Item {
     let mut copy = item.as_compared();
     copy.quality = None;
+    copy.count = 1;
     copy.condition = Default::default();
     copy.contents.clear();
     match &mut copy.form {

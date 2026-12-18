@@ -1,6 +1,6 @@
 # Companions' home plan
 
-The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 14 PRs (PR 12 split in two); PRs 1 to 12a built.
+The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 14 PRs (PR 12 split in two); PRs 1 to 12b built.
 
 It changes one decision of the companions plan: knocking a hireling out is no longer the only way to take gear back (trade can, from PR 3; `decisions.md`, 2026-12-17).
 
@@ -140,3 +140,9 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 - The server: where anyone works from (`connections/stand.rs`' `Stand`: the visit, spot, heading, size, the bench faced, the site's kind, what lies in reach as `ground::Reach`); `Hands` also takes what lies in reach (`lying`, `take_lying`, `replace_lying`, `take_piece`, `keep_rest`) and whose work it is (`whose`, a town Vat's owner). Each craft checked from a stand and run with any hands (`woodwork/run.rs`, `smith/run.rs`, `leatherwork/run.rs`, `tailor/run.rs`: `check_*`, `*_run`), the player's side unchanged. `companions/work/`: the owner's things captured as patterns when asked (`Job::patterns`), the bench asked walked to, each run stood in, checked and run by `crafts.rs` (`stand.rs` its stand); away at the inn it works with what it carries, at no bench.
 - The client: the Worker dropdown on the Woodwork, Smithing, Leatherwork and Tailoring panels (`Workers::most` and `ready`: a hireling's count up to the cooking limit, Start once the order can be written); notices for what it made, a failed run, a failed quench and a hide put to soak.
 - Claude's choices to confirm: the owner shows a sample of what to use (it must carry or have in reach one of each thing put in); the panel's preview is still the owner's own; tanned hides in a town's Vat are kept for the owner; nothing more is checked on the client for a hireling, the server stopping it when it runs out.
+
+## What PR 12b built
+
+- `Task::{Jewellery, Glassblow, Pottery, Alchemy}` and `Worked::{Jewelled, Glassblown, Potted, Alchemised}` (protocol 272); `Task`'s questions in `companion/work_task.rs` (`set_count`, `Task` itself `NamesItems`, so a whole task is stood in for); counted stacks stand in whatever their count. Each craft's check and run from any `Stand` with any `Hands` (`jewellery/run.rs`, `glass_pottery/run.rs`, `alchemy/run.rs`, the last split into `use_up.rs` and `product.rs`); `Hands::learn_lesson` (a player learns Alchemy's lesson, a hireling nothing); a hireling learns Gem Cutting at a Lapidary Wheel as a player does. `companions/work/craft_run.rs` runs every craft's order for a hireling. The Worker on the Jewellery, Glassblowing, Pottery and Alchemy panels; notices for what each made.
+- Claude's choices to confirm: hirelings learn no herb effects from Alchemy (they keep no herb knowledge); Alchemy's Start with a hireling needs only steps.
+

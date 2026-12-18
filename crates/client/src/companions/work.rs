@@ -4,7 +4,9 @@
 
 use shared::companion::{CompanionNews, Worked, Working};
 use shared::lang::{Args, Lang};
-use shared::protocol::{Cooked, Leathered, Smithed, Tailored, Woodworked};
+use shared::protocol::{
+    Alchemised, Cooked, Crafted, Jewelled, Leathered, Smithed, Tailored, Woodworked,
+};
 
 use crate::common::companions::OwnCompanions;
 
@@ -38,15 +40,12 @@ pub(super) fn work_words(
                 let percent = (now / 100).to_string();
                 (who, key, Args::new().text("percent", percent))
             }
-            Worked::Woodworked(_)
-            | Worked::Smithed(_)
-            | Worked::Leathered(_)
-            | Worked::Tailored(_) => {
+            Worked::Done(_) => (who, "companion-work-done", Args::new()),
+            Worked::Stopped(why) => (who, why.key(), Args::new()),
+            _ => {
                 let (key, args) = craft_words(worked)?;
                 (who, key, args)
             }
-            Worked::Done(_) => (who, "companion-work-done", Args::new()),
-            Worked::Stopped(why) => (who, why.key(), Args::new()),
         },
         _ => return None,
     };
@@ -56,7 +55,7 @@ pub(super) fn work_words(
     lang.render(key, &args.text("name", name)).ok()
 }
 
-/// What a run of Woodwork, Smithing, Leatherwork or Tailoring made.
+/// What a run of another craft made (PRs 12a and 12b).
 fn craft_words(worked: &Worked) -> Option<(&'static str, Args)> {
     let made = |count: u32, name: &str| {
         let made = format!("{count} × {name}");
@@ -68,7 +67,13 @@ fn craft_words(worked: &Worked) -> Option<(&'static str, Args)> {
         }
         Worked::Woodworked(Woodworked::Made { kind, count, .. })
         | Worked::Leathered(Leathered::Made { kind, count, .. })
-        | Worked::Tailored(Tailored::Made { kind, count, .. }) => made(*count, kind.def().name),
+        | Worked::Tailored(Tailored::Made { kind, count, .. })
+        | Worked::Jewelled(Jewelled::Made { kind, count, .. })
+        | Worked::Glassblown(Crafted::Made { kind, count, .. })
+        | Worked::Potted(Crafted::Made { kind, count, .. })
+        | Worked::Alchemised(Alchemised::Made { kind, count, .. }) => made(*count, kind.def().name),
+        Worked::Alchemised(Alchemised::Alcohol { count }) => made(*count, "pure alcohol"),
+        Worked::Alchemised(Alchemised::Water { count }) => made(*count, "water"),
         Worked::Smithed(Smithed::Made { kind, .. }) => made(1, kind.def().name),
         Worked::Smithed(Smithed::QuenchFailed) => {
             Some(("companion-work-quench-failed", Args::new()))
@@ -79,7 +84,13 @@ fn craft_words(worked: &Worked) -> Option<(&'static str, Args)> {
         Worked::Woodworked(Woodworked::Failed)
         | Worked::Smithed(Smithed::Failed)
         | Worked::Leathered(Leathered::Failed)
-        | Worked::Tailored(Tailored::Failed) => Some(("companion-work-failed", Args::new())),
+        | Worked::Tailored(Tailored::Failed)
+        | Worked::Jewelled(Jewelled::Failed)
+        | Worked::Glassblown(Crafted::Failed)
+        | Worked::Potted(Crafted::Failed)
+        | Worked::Alchemised(Alchemised::Failed | Alchemised::Nothing) => {
+            Some(("companion-work-failed", Args::new()))
+        }
         _ => None,
     }
 }

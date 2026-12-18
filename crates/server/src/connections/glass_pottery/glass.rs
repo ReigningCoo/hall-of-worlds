@@ -1,39 +1,16 @@
 //! Glassblowing's runs (glass and pottery plan PR 4): begun when asked
-//! with the order kept, landed by `glass_land.rs`.
+//! with the order kept, landed by `glass_land.rs`; a run itself
+//! is anyone's (`run.rs`).
 
-use bevy::prelude::*;
 use shared::ability::Ability;
-use shared::glassblowing::{GLASS_PRACTICE, GlassChecked, GlassblowingOrder};
 use shared::protocol::Landed;
 
-use super::shop::{Here, glassworks_here};
-use super::{begin, fizzled, glass_land, landed, rolls};
+use super::run::{check_glass, glass_run};
+use super::{begin, fizzled, landed};
 use crate::ServerWorld;
 use crate::combat::Act;
 use crate::connections::Client;
-use crate::connections::bench::{faced_bench, wear_tool};
-use crate::connections::give::practise;
-
-/// The workshop and one run of the kept order checked, or `None` if it
-/// can't be run now.
-fn checked(
-    client: &Client,
-    world: &mut ServerWorld,
-    order: &GlassblowingOrder,
-) -> Option<(Here, GlassChecked)> {
-    let Ok(here) = glassworks_here(client, world, order.bench) else {
-        debug!("Not glassblowing: not at the Glass Furnace asked for");
-        return None;
-    };
-    let skills = &client.sheet.skills;
-    match (client.inventory).check_glassblowing(order, &here.glassworks(), skills) {
-        Ok(checked) => Some((here, checked)),
-        Err(why) => {
-            debug!("Not glassblowing: {why:?}");
-            None
-        }
-    }
-}
+use crate::connections::stand::Stand;
 
 /// Glassblowing asked for with the order kept: a run begins if what is
 /// carried and the workshop allow it. Whether the client is still there,
@@ -45,7 +22,7 @@ pub(in crate::connections) fn start_glass(
     let Some(order) = client.glass_pottery.glass.clone() else {
         return (true, 0);
     };
-    let Some((_, checked)) = checked(client, world, &order) else {
+    let Some((_, checked)) = check_glass(Stand::of(client), client, world, &order) else {
         client.glass_pottery.glass = None;
         return (true, 0);
     };
@@ -66,17 +43,11 @@ pub(in crate::connections) fn land_glass(client: &mut Client, world: &mut Server
     let Some(mut order) = client.glass_pottery.glass.take() else {
         return true;
     };
-    let Some((_, checked)) = checked(client, world, &order) else {
+    let ran = check_glass(Stand::of(client), client, world, &order)
+        .and_then(|(here, checked)| glass_run(client, world, (&here, &checked), tick));
+    let Some(made) = ran else {
         return fizzled(client);
     };
-    let Some(made) = glass_land::land_checked(client, world, &checked, rolls()) else {
-        return fizzled(client);
-    };
-    for tool in checked.tools() {
-        practise(client, tool.sub_skill(), GLASS_PRACTICE, tick);
-        let (bench, kind) = (faced_bench(client, order.bench), tool.item());
-        wear_tool(client, world, bench, |item| kind == Some(item.kind));
-    }
     order.count -= 1;
     let left = order.count;
     if left > 0 {

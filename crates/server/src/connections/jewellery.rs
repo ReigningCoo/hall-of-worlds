@@ -9,27 +9,25 @@
 //! learned on first working at a Lapidary Wheel, as its Lap is no item.
 //! Then the next run begins, until `count` runs are done or what it needs
 //! runs out. Moving or being harmed calls it off, repeats and all
-//! (`stop_collecting`).
+//! (`stop_collecting`). A run itself is anyone's (`jewellery/run.rs`): a
+//! hireling's too (companions' home plan PR 12b).
 
-use bevy::prelude::*;
 use shared::ability::Ability;
-use shared::alchemy::CERTAIN;
-use shared::jewellery::{GEM_CUTTING, JEWEL_PRACTICE, JewelChecked, JewelleryOrder, run_ticks};
+use shared::jewellery::JewelleryOrder;
 use shared::protocol::{Landed, ServerMessage};
-use shared::rng::Seed;
-use shared::skill::SkillId;
 
 use super::Client;
 use super::action::Action;
-use super::bench::{faced_bench, wear_tool};
-use super::give::practise;
+use super::stand::Stand;
 use crate::ServerWorld;
 use crate::combat::{Act, Pending};
-use crate::ids::new_id;
-use shop::{ShopHere, jewelshop_here};
+pub(crate) use run::{
+    at_lapidary, check_jewellery, jewellery_run, jewellery_ticks, learn_gem_cutting,
+};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod land;
+mod run;
 mod shop;
 
 /// `ClientMessage::Jewellery`: the order kept for when it begins, and
@@ -46,40 +44,6 @@ pub(super) fn ask_jewellery(client: &mut Client, mut order: JewelleryOrder) -> b
     true
 }
 
-/// The workshop and one run of the kept order checked, or `None` if it
-/// can't be run now.
-fn checked(
-    client: &Client,
-    world: &mut ServerWorld,
-    order: &JewelleryOrder,
-) -> Option<(ShopHere, JewelChecked)> {
-    let Ok(here) = jewelshop_here(client, world, order) else {
-        debug!("Not at jewellery: not at the bench asked for");
-        return None;
-    };
-    let skills = &client.sheet.skills;
-    match (client.inventory).check_jewellery(order, &here.shop(), skills) {
-        Ok(checked) => Some((here, checked)),
-        Err(why) => {
-            debug!("Not at jewellery: {why:?}");
-            None
-        }
-    }
-}
-
-/// Gem Cutting learned on first working at a Lapidary Wheel (its Lap is
-/// no item to learn it by carrying): whether it was new.
-fn learn_gem_cutting(client: &mut Client, here: &ShopHere) -> bool {
-    let Some(id) = SkillId::find(GEM_CUTTING) else {
-        return false;
-    };
-    if !here.lapidary || client.sheet.skills.knows(id) {
-        return false;
-    }
-    client.sheet.skills.practise(id, 1);
-    true
-}
-
 /// Jewellery asked for with the order kept (`jewellery`): a run begins if
 /// what is carried and the workshop allow it. Whether the client is still
 /// there, and what it cost.
@@ -88,25 +52,18 @@ pub(super) fn start_jewellery(client: &mut Client, world: &mut ServerWorld) -> (
         return (true, 0);
     };
     let tick = world.action_clock.ticks();
-    if let Ok(here) = jewelshop_here(client, world, &order)
-        && learn_gem_cutting(client, &here)
-    {
+    let lapidary = at_lapidary(Stand::of(client), world, &order);
+    if learn_gem_cutting(client, lapidary, tick) {
         client.unsaved = true;
         if !client.send_sheet(tick) {
             return (false, 0);
         }
     }
-    let Some((_, checked)) = checked(client, world, &order) else {
+    let Some((_, checked)) = check_jewellery(Stand::of(client), client, world, &order) else {
         client.jewellery = None;
         return (true, 0);
     };
-    let skills = &client.sheet.skills;
-    let lands_in = run_ticks(
-        &checked.steps,
-        checked.links_chain(),
-        checked.cutting(),
-        skills,
-    );
+    let lands_in = jewellery_ticks(&checked, &client.sheet.skills);
     client.fight.pending = Some(Pending {
         target: client.entity_id(),
         act: Act::Jewellery,
@@ -124,15 +81,6 @@ pub(super) fn start_jewellery(client: &mut Client, world: &mut ServerWorld) -> (
     (stayed, cost)
 }
 
-/// Tells the client a run made nothing because what it needs changed.
-fn fizzled(client: &mut Client) -> bool {
-    client.link.send(&ServerMessage::AbilityLanded {
-        who: None,
-        target: None,
-        landed: Landed::Fizzled,
-    })
-}
-
 /// A run's wind-up is over: what it makes from what is still carried, or
 /// nothing if that changed; the next run asked for if any are left.
 /// `false` if the client has gone.
@@ -141,22 +89,15 @@ pub(super) fn land_jewellery(client: &mut Client, world: &mut ServerWorld) -> bo
     let Some(mut order) = client.jewellery.take() else {
         return true;
     };
-    let Some((here, checked)) = checked(client, world, &order) else {
-        return fizzled(client);
+    let ran = check_jewellery(Stand::of(client), client, world, &order)
+        .and_then(|(here, checked)| jewellery_run(client, world, (&here, &checked), tick));
+    let Some(made) = ran else {
+        return client.link.send(&ServerMessage::AbilityLanded {
+            who: None,
+            target: None,
+            landed: Landed::Fizzled,
+        });
     };
-    let mut rng = Seed::new(new_id().seed().value()).rng();
-    let rolls = (
-        rng.range_u64(0, u64::from(CERTAIN)) as u32,
-        rng.range_u64(0, u64::from(CERTAIN)) as u32,
-    );
-    let Some(made) = land::land_checked(client, world, (&here, &checked), rolls) else {
-        return fizzled(client);
-    };
-    for step in &checked.steps {
-        practise(client, step.tool.sub_skill(), JEWEL_PRACTICE, tick);
-        let (bench, tool) = (faced_bench(client, order.bench), step.tool.item());
-        wear_tool(client, world, bench, |item| tool == Some(item.kind));
-    }
     order.count -= 1;
     let left = order.count;
     if left > 0 {

@@ -15,13 +15,13 @@ use shared::protocol::Crafted;
 use super::given;
 use super::take::{take_amount, take_count, take_grams, take_kind};
 use crate::ServerWorld;
-use crate::connections::Client;
+use crate::connections::hands::Hands;
 use crate::ids::new_id;
 
 /// Lands a checked run with these chance and luck rolls: what it made, or
 /// `None` if what it uses no longer gives enough.
 pub(super) fn land_checked(
-    client: &mut Client,
+    hands: &mut impl Hands,
     world: &mut ServerWorld,
     checked: &GlassChecked,
     (chance_roll, luck_roll): (u32, u32),
@@ -30,16 +30,16 @@ pub(super) fn land_checked(
     let made_at = Some(world.made_now());
     match checked {
         GlassChecked::Melt { parts, checked, .. } => {
-            let mut took = take_kind(client, ItemKind::Sand, parts.sand)
-                && take_kind(client, ItemKind::Lime, checked.lime);
+            let mut took = take_kind(hands, ItemKind::Sand, parts.sand)
+                && take_kind(hands, ItemKind::Lime, checked.lime);
             if let Some(flux) = &parts.flux {
-                took &= take_amount(client, flux, checked.flux);
+                took &= take_amount(hands, flux, checked.flux);
             }
             if let Some(colourant) = &parts.colourant {
-                took &= take_amount(client, colourant, checked.colourant);
+                took &= take_amount(hands, colourant, checked.colourant);
             }
             for cullet in &parts.cullet {
-                took &= take_count(client, cullet.id, cullet.count());
+                took &= take_count(hands, cullet.id, cullet.count());
             }
             if !took {
                 return None;
@@ -48,19 +48,19 @@ pub(super) fn land_checked(
                 return Some(Crafted::Failed);
             };
             let made = melted(checked, quality, made_at, &mut new_id);
-            Some(given(client, world, made))
+            Some(given(hands, world, made))
         }
         GlassChecked::Blow { parts, planned, .. } => {
             let work_piece = new_id();
             let used = parts.with_blowing(|blowing| glass_use(blowing, work_piece));
             let used = used.ok()?;
-            if !take_grams(client, &parts.glass, used) {
+            if !take_grams(hands, &parts.glass, used) {
                 return None;
             }
             let Some(quality) = quality else {
                 return Some(Crafted::Failed);
             };
-            let wearer = client.inventory.creature;
+            let wearer = hands.inventory().creature;
             let history = planned.history.clone();
             let blown = parts.with_blowing(|blowing| {
                 let id = &mut new_id;
@@ -72,7 +72,7 @@ pub(super) fn land_checked(
                 .inspect_err(|why| warn!("Blew nothing from a checked order: {why:?}")))
             .ok()?;
             let made = std::iter::once(blown.item).chain(blown.cullet).collect();
-            Some(given(client, world, made))
+            Some(given(hands, world, made))
         }
     }
 }
