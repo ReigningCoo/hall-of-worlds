@@ -14,7 +14,7 @@ use crate::sites::{keep_held, settle_held};
 use crate::storage::SiteId;
 
 /// The cell of the open tier's own room's chest upstairs.
-pub(super) fn own_chest() -> Option<(i64, i64)> {
+pub(crate) fn own_chest() -> Option<(i64, i64)> {
     let room = inn::own_rooms().into_iter().find(|r| r.tier == OPEN_TIER)?;
     let level = inn::level(inn::UPSTAIRS)?.level;
     (level.furniture())

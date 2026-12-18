@@ -3,10 +3,11 @@
 //! other's receive box (taking no room until taken out). To an NPC, what was
 //! offered is given to it, as Give Item would from a trade's reach (coins
 //! to a beggar raising standing: `quests::alms`). To one's own hireling,
-//! coins are a gift raising its morale (companions plan PR 11), and gear
-//! better for it is taken and changed into, what it replaced coming back in
-//! the receive box, its worth raising morale too (PR 13:
-//! `companions::give_gear`).
+//! coins are a gift raising its morale (companions plan PR 11), anything
+//! else is carried or changed into (PR 13, companions' home plan PR 3:
+//! `companions::give_gear`), and what was asked of it comes out of its gear
+//! (`companions::take_asked`), all into the receive box; its morale moves by
+//! the worth of both (`companions::traded`), refused under the floor.
 
 use bevy::prelude::*;
 use shared::protocol::{TradeEnd, TradeNews};
@@ -94,7 +95,7 @@ fn between_players(clients: &mut [Client], i: usize, j: usize) -> Result<(), Ref
 fn to_npc(client: &mut Client, world: &mut ServerWorld) -> Result<(), Refusal> {
     let dealing = client.trade.dealing.clone().ok_or(Refusal::NotHere)?;
     let side = &dealing.side;
-    if side.offers.is_empty() {
+    if side.offers.is_empty() && dealing.asked.offers.is_empty() {
         return Err(Refusal::Nothing);
     }
     if !side.still_carried(&client.inventory)
@@ -130,10 +131,10 @@ fn to_npc(client: &mut Client, world: &mut ServerWorld) -> Result<(), Refusal> {
     Ok(())
 }
 
-/// What is offered to the player's own hireling: coins given as a gift
-/// raising its morale (`companions::gift`), gear it still wants taken into
-/// its gear (`companions::give_gear`), what it took off or no longer wants
-/// back in the receive box.
+/// What is offered to the player's own hireling (or someone escorted):
+/// coins given as a gift, anything else carried or changed into; what was
+/// asked of it taken out of its gear; what it took off, has no room for or
+/// was asked for in the receive box; its morale moved by the worth of both.
 fn to_own_hireling(
     client: &mut Client,
     world: &mut ServerWorld,
@@ -145,6 +146,21 @@ fn to_own_hireling(
         .all(|offer| crate::companions::hireling_takes(client, world, who, offer.item))
     {
         return Err(Refusal::NotBetter);
+    }
+    let asked: Vec<_> = dealing
+        .asked
+        .offers
+        .iter()
+        .map(|offer| offer.share())
+        .collect();
+    if !asked.is_empty() {
+        let gear = super::deal_hireling::held_by(client, world, who).ok_or(Refusal::NotHere)?;
+        if !dealing.asked.still_held(&gear) {
+            return Err(Refusal::NotStocked);
+        }
+        let taken = super::deal_hireling::asked_worth(&dealing.asked, &gear);
+        let given = super::deal_hireling::given_worth(client, dealing);
+        crate::companions::may_trade(client, who, given, taken)?;
     }
     let mut copper = 0;
     let mut gear = Vec::new();
@@ -159,13 +175,10 @@ fn to_own_hireling(
     }
     client.unsaved = true;
     end(client, who, TradeEnd::Exchanged);
-    if copper > 0 && !crate::companions::gift(client, world, who, copper) {
-        return Ok(());
-    }
-    if !gear.is_empty() {
-        let mut back = Vec::new();
-        crate::companions::give_gear(client, world, who, gear, &mut back);
-        client.trade.saved.received.items.extend(back);
-    }
+    let mut back = Vec::new();
+    let given = copper + crate::companions::give_gear(client, world, who, gear, &mut back);
+    let taken = crate::companions::take_asked(client, world, who, &asked, &mut back);
+    client.trade.saved.received.items.extend(back);
+    crate::companions::traded(client, world, who, given, taken);
     Ok(())
 }

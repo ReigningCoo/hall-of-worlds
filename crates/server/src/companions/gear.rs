@@ -1,14 +1,18 @@
-//! Gear given to one's own hireling through the trade window (companions
-//! plan PR 13): it shows interest only in what is better for it (the looting
-//! rules: `ServerWorld::hireling_wants`), refusing the rest as it is offered;
-//! on completing it changes into what it took (`ServerWorld::give_companion`),
-//! handing back what that replaced, and anything it no longer wants, into
-//! the receive box. What it took raises its morale by its worth against its
-//! wage, as coins given do (up to the gift cap).
+//! Trading with one's own hireling through the trade window (companions plan
+//! PR 13, companions' home plan PR 3). It carries anything there is room for
+//! (`ServerWorld::hireling_will_carry`), changing into what is better for it
+//! and locking that on (`ServerWorld::give_companion`), handing back what
+//! that replaced, and anything there is no room for, into the receive box.
+//! Anything it holds can be asked for (`take_asked`). What it is given
+//! raises its morale by its worth against its wage, as coins given do (up to
+//! the gift cap), and what it is asked for lowers it as much again, uncapped;
+//! a trade that would leave it under `TAKING_FLOOR` is refused
+//! (`may_trade`).
 
-use shared::companion::morale_rules::gift_raise;
+use shared::companion::morale_rules::{after_trade, may_take};
 use shared::id::Id;
 use shared::item::Item;
+use shared::trade::{Refusal, Share};
 
 use super::leave::settle_changes;
 use super::morale::own_hireling;
@@ -21,7 +25,8 @@ pub(crate) fn copper_worth(item: &Item) -> u64 {
 }
 
 /// Whether `item`, carried by the client, may go into a trade with `who`:
-/// anything to anyone else; coins to their own hireling, or what it wants.
+/// anything to anyone else; coins to their own hireling, or anything it
+/// will carry.
 pub(crate) fn hireling_takes(client: &Client, world: &ServerWorld, who: Id, item: Id) -> bool {
     let hireling = own_hireling(client, who);
     if !hireling && !super::morale::own_follower(client, who) {
@@ -40,20 +45,33 @@ pub(crate) fn hireling_takes(client: &Client, world: &ServerWorld, who: Id, item
     let Some(visit) = client.visit.as_ref() else {
         return false;
     };
-    world.hireling_wants(visit.population(), who, item)
+    world.hireling_will_carry(visit.population(), who, item)
 }
 
-/// `items` handed over to the client's own hireling `who`: each it still
-/// wants taken and changed into, the rest and what came off put in `back`
-/// (for the receive box); its morale raised by what it took. `false` if the
-/// client has gone.
+/// Whether the client's hireling `who` lets a trade give it things worth
+/// `given` copper and take things worth `taken`: refused if its morale
+/// would be left under the floor.
+pub(crate) fn may_trade(client: &Client, who: Id, given: u64, taken: u64) -> Result<(), Refusal> {
+    let kept = client.companions.kept.iter();
+    let found = kept.map(|kept| &kept.save.companion).find(|c| c.id == who);
+    match found {
+        Some(companion) if !may_take(companion.morale, given, taken, companion.gift_wage()) => {
+            Err(Refusal::TooUnhappy)
+        }
+        _ => Ok(()),
+    }
+}
+
+/// `items` handed over to the client's own hireling `who`: each carried or
+/// changed into, what there is no room for and what came off put in `back`
+/// (for the receive box). What it took is worth so much copper.
 pub(crate) fn give_gear(
     client: &mut Client,
     world: &mut ServerWorld,
     who: Id,
     items: Vec<Item>,
     back: &mut Vec<Item>,
-) -> bool {
+) -> u64 {
     let place = client.visit.as_ref().map(|visit| visit.population());
     let mut worth = 0;
     for item in items {
@@ -75,6 +93,43 @@ pub(crate) fn give_gear(
         }
     }
     client.unsaved = true;
+    worth
+}
+
+/// What was asked of the client's hireling `who` taken out of its gear, into
+/// `taken`: what it was worth in copper.
+pub(crate) fn take_asked(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    who: Id,
+    asked: &[Share],
+    taken: &mut Vec<Item>,
+) -> u64 {
+    let Some(place) = client.visit.as_ref().map(|visit| visit.population()) else {
+        return 0;
+    };
+    let mut worth = 0;
+    for &share in asked {
+        if let Some(item) = world.take_from_hireling(place, who, share) {
+            worth += copper_worth(&item);
+            taken.push(item);
+        }
+    }
+    client.unsaved = true;
+    worth
+}
+
+/// The client's hireling `who` was given things worth `given` copper and
+/// asked for things worth `taken` in a trade: its gear saved and its morale
+/// moved (`after_trade`). `false` if the client has gone.
+pub(crate) fn traded(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    who: Id,
+    given: u64,
+    taken: u64,
+) -> bool {
+    let place = client.visit.as_ref().map(|visit| visit.population());
     let found = (client.companions.kept.iter_mut().enumerate())
         .find(|(_, kept)| kept.save.companion.id == who);
     let Some((i, kept)) = found else {
@@ -84,9 +139,10 @@ pub(crate) fn give_gear(
         kept.save.gear = Some(gear);
     }
     let companion = &mut kept.save.companion;
-    companion.morale.gift(gift_raise(worth, companion.pay.wage));
+    let wage = companion.gift_wage();
+    companion.morale = after_trade(companion.morale, given, taken, wage);
     bevy::log::info!(
-        "{} gave companion {who:?} gear worth {worth} copper",
+        "{} traded with companion {who:?}: gave {given} copper's worth, took {taken}",
         client.in_log()
     );
     settle_changes(client, world, &[i])

@@ -38,7 +38,7 @@ A **daily wage** (per world-time day, paid up front from carried coins when hire
 
 ### Equipping hirelings through trade
 
-The trade window (T, `client: trade`, NPC trades already built) works with your hirelings: offer gear and they show interest only in what is **better for them** (the mob looting rules: `combat::ideal_damage` 10% more for weapons, 5% more cover or protection for shields and armour, potions they would drink); **significantly worse** items are refused in the window. On completing, they change into what they took (`Mob::regear`, with the changing-clothes time) and hand back what it replaced into the receive box. Given gear is theirs; when they leave or are dismissed they keep it.
+The trade window (T, `client: trade`, NPC trades already built) works with your hirelings: offer gear and they show interest only in what is **better for them** (the mob looting rules: `combat::ideal_damage` 10% more for weapons, 5% more cover or protection for shields and armour, potions they would drink); **significantly worse** items are refused in the window. On completing, they change into what they took (`Mob::regear`, with the changing-clothes time) and hand back what it replaced into the receive box. Given gear is theirs; when they leave or are dismissed they keep it (superseded by the companions' home plan's PR 3, `companions-home.md`: they carry anything given, wear what is better with it locked on, anything they hold can be asked for, and a dismissed one hands back what is locked on it).
 
 ### Taking gear back: only while they are knocked out
 

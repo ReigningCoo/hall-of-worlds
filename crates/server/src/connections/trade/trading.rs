@@ -36,6 +36,11 @@ pub(super) struct Dealing {
     pub(super) npc: bool,
     pub(super) state: DealState,
     pub(super) side: Side,
+    /// With one's own hireling (companions' home plan PR 3): what is asked
+    /// of it, and all it holds (carried or worn, and in what it wears), as
+    /// last seen (`deal_hireling.rs`); `None` with anyone else.
+    pub(super) asked: Side,
+    pub(super) held: Option<Vec<Item>>,
 }
 
 /// How far a trade with a character has got.
@@ -98,6 +103,8 @@ impl Dealing {
             npc,
             state,
             side: Side::default(),
+            asked: Side::default(),
+            held: None,
         }
     }
 }

@@ -62,6 +62,8 @@ pub use wages::shares_of;
 #[cfg(test)]
 mod escort_tests;
 #[cfg(test)]
+mod morale_tests;
+#[cfg(test)]
 mod script_tests;
 #[cfg(test)]
 mod tests;

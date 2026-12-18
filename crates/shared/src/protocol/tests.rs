@@ -485,6 +485,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
                 offers: Vec::new(),
                 locked: true,
             },
+            hireling: true,
         })),
         ServerMessage::Trade(super::TradeNews::Asked {
             by: Id::for_test(8),

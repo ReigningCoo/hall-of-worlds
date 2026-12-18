@@ -62,6 +62,21 @@ pub struct Trading {
 }
 
 impl Trading {
+    /// Whether the trade is with one's own hireling (companions' home plan
+    /// PR 3): what it holds shows as a shop's stock, asked for as it is
+    /// bought, into the Buying box (`buying`).
+    pub fn with_hireling(&self) -> bool {
+        self.between
+            .as_ref()
+            .is_some_and(|between| between.hireling)
+    }
+
+    /// Whether the other side has stock to take from: a shop, or one's own
+    /// hireling.
+    pub fn has_stock(&self) -> bool {
+        self.between.is_none() || self.with_hireling()
+    }
+
     /// Something being bought, by its id.
     pub fn bought(&self, item: Id) -> Option<&(Offer, Item)> {
         self.buying.iter().find(|(buy, _)| buy.item == item)
@@ -85,9 +100,10 @@ impl Trading {
 
     /// Whether buying `item` too would still be paid for by `coins` carried
     /// (coins + pending sales − pending buys, as `Totals::affordable`).
+    /// With one's own hireling anything it holds may be asked for, unpaid.
     pub fn affords(&self, item: &Item, coins: u64) -> bool {
         let Some((rates, _)) = self.terms else {
-            return false;
+            return self.with_hireling();
         };
         let asks = self.totals.asks + shop_asks(total(item), rates);
         due(asks, self.totals.pays) <= coins as i64

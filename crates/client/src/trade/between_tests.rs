@@ -51,6 +51,7 @@ fn between(mine: Vec<Offer>, theirs: Vec<Offer>, locked: (bool, bool)) -> Betwee
             offers: theirs,
             locked: locked.1,
         },
+        hireling: false,
     }
 }
 

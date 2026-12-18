@@ -50,7 +50,8 @@ pub fn gift_raise(copper: u64, wage: u32) -> u8 {
 }
 
 /// What gear worth `copper` takes off a hireling paid `wage` a day when taken
-/// back from it while knocked out (companions plan PR 13): as much as
+/// back from it, knocked out or through trade (companions plan PR 13,
+/// companions' home plan PR 3): as much as
 /// giving it raised morale (`gift_raise`), without the gift cap, at most all
 /// of it. `Morale::fall_keeping_one` never takes it below 1.
 pub fn gear_taken_fall(copper: u64, wage: u32) -> u8 {
@@ -59,6 +60,32 @@ pub fn gear_taken_fall(copper: u64, wage: u32) -> u8 {
     }
     let fall = copper * GIFT_PER_WAGE / u64::from(wage.max(1));
     fall.clamp(1, u64::from(super::MORALE_MOST)) as u8
+}
+
+/// Morale a taking through trade may not leave a hireling under: it refuses
+/// one that would (companions' home plan PR 3; Claude's guess, to confirm).
+pub const TAKING_FLOOR: u8 = 30;
+
+/// How far morale moves back towards a new hireling's (`HIRED_MORALE`) for
+/// each day's pay paid while it rests at The Way Inn, kept or waiting
+/// (companions' home plan PR 3; Claude's guess).
+pub const DRIFT_A_DAY: u8 = 10;
+
+/// A hireling's morale after a trade with its owner: raised by what it is
+/// given, worth `given` copper (up to the gift cap, `Morale::gift`), then
+/// lowered by what it is asked for, worth `taken` (`gear_taken_fall`).
+pub fn after_trade(morale: super::Morale, given: u64, taken: u64, wage: u32) -> super::Morale {
+    let mut after = morale;
+    after.gift(gift_raise(given, wage));
+    after.fall(gear_taken_fall(taken, wage));
+    after
+}
+
+/// Whether a hireling at `morale` lets its owner take things worth `taken`
+/// copper while giving it things worth `given`: nothing taken, or its morale
+/// left at `TAKING_FLOOR` or more.
+pub fn may_take(morale: super::Morale, given: u64, taken: u64, wage: u32) -> bool {
+    taken == 0 || after_trade(morale, given, taken, wage).value() >= TAKING_FLOOR
 }
 
 /// A hireling's courage with its morale: its race's drive moved by half of

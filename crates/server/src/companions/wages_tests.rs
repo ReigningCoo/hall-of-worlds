@@ -3,7 +3,7 @@
 //! of coins picked up owed with the next wage, gifts to the cap, deeds to the
 //! top, being knocked out, and leaving once morale runs out.
 
-use shared::companion::morale_rules::{MISSED_WAGE, knocked_out_fall};
+use shared::companion::morale_rules::{DRIFT_A_DAY, MISSED_WAGE, knocked_out_fall};
 use shared::companion::{CompanionKind, CompanionNews, GIFT_CAP, MORALE_MOST, Morale, Pay};
 use shared::creature::CreatureKind;
 use shared::id::Id;
@@ -11,7 +11,7 @@ use shared::rng::Seed;
 use shared::vitals::Points;
 
 use super::tests::{kept, mob, told};
-use super::{Rolled, deed, gift, give, picked_up};
+use super::{Rolled, deed, give, picked_up, traded};
 use crate::connections::tests::TestClient;
 use crate::entities::{Harmer, harm_mob};
 
@@ -71,6 +71,30 @@ fn kept_at_the_inn_a_hireling_takes_half() {
 }
 
 #[test]
+fn kept_at_the_inn_it_is_paid_from_the_room_chest_first() {
+    use shared::chest::{Chest, Storage, Stored};
+    use shared::item::{Item, ItemKind};
+    let (mut test, _) = with_hireling(41, 0, 1_000);
+    kept(&mut test);
+    test.client.companions.kept[0].save.at_inn = true;
+    test.client.companions.kept[0].save.companion.morale = Morale::new(40);
+    let at = crate::quests::tutorial::own_chest().expect("a chest");
+    let mut stored = Stored::new(Storage::Chest(Chest::Large));
+    let silver = Item::new(Id::for_test(70), ItemKind::SilverCoin);
+    stored.put(silver).unwrap();
+    test.client.inn.room.stores.insert(at, stored);
+    a_day_later(&mut test);
+    assert_eq!(
+        test.client.inventory.coins_carried(),
+        1_000,
+        "none carried spent"
+    );
+    assert_eq!(test.client.inn.room.stores[&at].coins_in(), 100 - 21);
+    // Paid while kept, morale drifts back towards a new hireling's.
+    assert_eq!(companion(&test).morale.value(), 40 + DRIFT_A_DAY);
+}
+
+#[test]
 fn a_missed_wage_lowers_morale_and_at_nothing_they_leave() {
     let (mut test, id) = with_hireling(40, 0, 0);
     kept(&mut test);
@@ -107,9 +131,9 @@ fn coins_picked_up_owe_a_share_paid_with_the_next_wage() {
 #[test]
 fn gifts_raise_morale_only_to_the_cap_and_deeds_to_the_top() {
     let (mut test, id) = with_hireling(40, 0, 0);
-    assert!(gift(&mut test.client, &mut test.world, id, 40));
+    assert!(traded(&mut test.client, &mut test.world, id, 40, 0));
     assert_eq!(companion(&test).morale.value(), 60 + 10);
-    assert!(gift(&mut test.client, &mut test.world, id, 4_000));
+    assert!(traded(&mut test.client, &mut test.world, id, 4_000, 0));
     assert_eq!(companion(&test).morale.value(), GIFT_CAP);
     assert!(deed(&mut test.client, &mut test.world));
     assert_eq!(companion(&test).morale.value(), MORALE_MOST);

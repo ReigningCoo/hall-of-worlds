@@ -1,6 +1,6 @@
 # Companions' home plan
 
-The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 13 PRs; PRs 1 and 2 built.
+The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 13 PRs; PRs 1 to 3 built.
 
 It changes one decision of the companions plan: knocking a hireling out is no longer the only way to take gear back (trade can, from PR 3; `decisions.md`, 2026-12-17).
 
@@ -35,7 +35,7 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 
 1. **The plan, and waiting at the inn** (built). Write the plan file and its CLAUDE.md row. Add a waiting state on `CompanionSave` beside `at_inn`: set on entering the Hall or inn, cleared on stepping onto a planet. Waiting companions stand in free cells of your room (`shared::inn`'s `keeping.rs`, `KeptSpots`), and the room counts them without beds. Kept companions rest there (suggestion 2). Server: `companions/inn.rs`, `room.rs`, the Hall and inn entries.
 2. **Locked items** (built). Add `Item::locked` (serde default). Lock / Unlock goes in the item FAB menu. Trades refuse locked items (`shared::trade` refusal). Companions' looting never swaps out a locked worn item (`entities/desire`).
-3. **Trading anything with hirelings.** The trade window shows their pack and worn items as a character's side. Offers go into their pack, and better unlocked gear still gets changed into. Asking for any item lowers morale, refused under the threshold. The knocked-out bag stays as it is. Server: `companions/gear.rs`, `trade/deal_settle.rs`, `entities/companion/gear.rs` (`hireling_wants` becomes "will carry"). Client: `trade`'s sides. Wages from the chest (suggestion 1) and the dismissal handback (suggestion 3) go here too.
+3. **Trading anything with hirelings** (built). The trade window shows their pack and worn items as a character's side. Offers go into their pack, and better unlocked gear still gets changed into. Asking for any item lowers morale, refused under the threshold. The knocked-out bag stays as it is. Server: `companions/gear.rs`, `trade/deal_settle.rs`, `entities/companion/gear.rs` (`hireling_wants` becomes "will carry"). Client: `trade`'s sides. Wages from the chest (suggestion 1) and the dismissal handback (suggestion 3) go here too.
 4. **Hireling skill sheets.** Add `shared::companion`'s `skills.rs`: a sheet rolled from job and quality, saved on `CompanionSave`. Old saves roll one once. Companions practise through the same `skill` practice as players (blows, casts, crafts). The scorer and `Kit` read skills where they read attributes as stand-ins today.
 5. **Hireling spellbooks.** Each hireling gets its own spellbook. Old saves get their rolled spells (`MobMagic::of_job`) written into it once, and casting by role reads from it (`entities/companion/magic.rs`). Gated by its Magic skills, as players are.
 6. **Spell scrolls.** Add `ItemKind::SpellScroll` (a spell's design; stacks by design) and Ink as a liquid made in Alchemy from oak galls and water (or Ash and oil). Writing needs parchment, an ink bottle and the Mana cost, from the Grimoire's Scribe button. Reading a scroll teaches the spell to players too. Herbalists sell parchment, ink and a few scrolls. Item art, `item_popup` and wiki go here.
@@ -51,7 +51,7 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 
 - `CompanionSave::waiting` (serde default): set by the server's `companions/waiting.rs` (`wait_or_rejoin`, each tick from `keep`) on everyone with a character but escortees while they are in the Hall or the inn, cleared anywhere else, when they are made again beside them. `Leave` clears it; `Call` sets it.
 - Waiting companions stand on `shared::inn::waiting_spots` (free floor of the own rooms the character has, none by a door, spread out first; any room layout, as the Inn rooms task relays the rooms), placed by `companions/room.rs`, seen by their owner alone while upstairs. No bed, not counted as kept (full wage, not the retainer), not down the left, not along for morale, coin shares, Leading or training. `Owned::waiting`, and the Companions panel says "waiting in your room".
-- Resting (suggestion 2, its first half): every kept or waiting companion in the room heals to full, gets up and stops being shaken (`ServerWorld::rest_companion`). Morale drifting towards 60 is not built yet.
+- Resting (suggestion 2, its first half): every kept or waiting companion in the room heals to full, gets up and stops being shaken (`ServerWorld::rest_companion`). Morale drifting towards 60 came with PR 3.
 
 ## What PR 2 built
 
@@ -61,3 +61,11 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 - Trades: `trade::Refusal::Locked` (selling to a shop, offering to a character), `for_sale` and `for_trade` false for anything holding something locked, `follow_shares` dropping what is locked while in a trade, Quick move into a trade greyed "It is locked."
 - Companions: `entities/desire/have.rs`'s `put_on` refuses a swap that would take off something locked, so neither looting nor gear given through trade ever changes it out.
 
+## What PR 3 built
+
+- Asking: with one's own hireling the trade window shows its pack and worn items (each with all in it) as stock and a Buying box, and `TradeAsk::Buy` / `Unbuy` ask for them (the server's `connections/trade/deal_hireling.rs`, `Dealing::asked` and `held` followed each tick; `shared::trade`'s `Side::ask`, `first_free_asked`, `still_held`; `Between::hireling`). Locked things can be asked for (unlocked on their way to the receive box); quest items can't.
+- Giving: anything there is room for goes into its pack; what it changes into is locked on it (`entities/companion/gear_trade.rs`'s `give_companion`, `hireling_will_carry`); what came off, or had no room, comes back in the receive box. `Refusal::NotBetter` now means no room.
+- Morale: given and taken worth settle together (`morale_rules::after_trade`, gift first); a taking leaving it under `TAKING_FLOOR` (30) is refused, `Refusal::TooUnhappy` (`may_take`, checked on asking and on completing). The server's `companions/gear.rs`: `may_trade`, `give_gear`, `take_asked`, `traded`.
+- Wages: a kept hireling's retainer comes first from coins lying in the room chest (`shared::chest`'s `Stored::pay_coins`, the server's `companions/chest_pay.rs`); paid while kept or waiting, morale drifts `DRIFT_A_DAY` (10) towards 60 (`Morale::drift`).
+- Dismissing: the hireling hands back what is locked on it, unlocked, into the receive box (`companions/dismiss.rs`, `connections::hand_to_receive_box`), keeping the rest.
+- Still to confirm: the floor of 30 and the drift of 10 a day are Claude's guesses.

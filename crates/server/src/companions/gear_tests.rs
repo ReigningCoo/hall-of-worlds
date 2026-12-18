@@ -1,11 +1,12 @@
-//! Gear for hirelings (companions plan PR 13): what they take through the
-//! trade window (only what is better for them), changing into it and handing
-//! back what it replaced, morale raised by its worth; taking it back only
-//! while they lie knocked out, morale falling but never to 0 by it; and
-//! their owner never attacking them.
+//! Gear for hirelings (companions plan PR 13, companions' home plan PR 3):
+//! what they take through the trade window (anything there is room for),
+//! changing into what is better and locking it on, handing back what it
+//! replaced, morale raised by its worth; taking it back while they lie
+//! knocked out, morale falling but never to 0 by it; and their owner never
+//! attacking them.
 
 use shared::ability::Ability;
-use shared::companion::{CompanionKind, Pay};
+use shared::companion::{CompanionAsk, CompanionKind, Pay};
 use shared::creature::CreatureKind;
 use shared::id::Id;
 use shared::item::{Item, ItemKind, Quality, StackLimits};
@@ -14,7 +15,7 @@ use shared::rng::Seed;
 use shared::vitals::Points;
 
 use super::tests::{kept, mob};
-use super::{Rolled, at_own, give, give_gear, hireling_takes, loot_here};
+use super::{Rolled, ask, at_own, give, give_gear, hireling_takes, loot_here, traded};
 use crate::connections::tests::TestClient;
 use crate::entities::{Harmer, harm_mob};
 use crate::ground::GroundAction;
@@ -74,32 +75,28 @@ fn morale(test: &TestClient) -> u8 {
 fn hand_over(test: &mut TestClient, id: Id, sword: Id) -> Vec<Item> {
     let item = test.client.inventory.hand_over(sword).expect("carried");
     let mut back = Vec::new();
-    assert!(give_gear(
-        &mut test.client,
-        &mut test.world,
-        id,
-        vec![item],
-        &mut back
-    ));
+    let worth = give_gear(&mut test.client, &mut test.world, id, vec![item], &mut back);
+    assert!(traded(&mut test.client, &mut test.world, id, worth, 0));
     back
 }
 
 #[test]
-fn a_hireling_takes_only_what_is_better_and_changes_into_it() {
+fn a_hireling_changes_into_what_is_better_and_carries_the_rest() {
     let (mut test, id, _) = with_bare_hireling();
     let first = carry_sword(&mut test, 1);
     assert!(hireling_takes(&test.client, &test.world, id, first));
     let before = morale(&test);
     assert!(hand_over(&mut test, id, first).is_empty());
     let gear = gear_of(&test, id).unwrap();
-    assert!(gear.iter().any(|item| item.id == first));
+    // Changed into, and locked on so it never swaps it out by itself.
+    assert!(gear.iter().any(|item| item.id == first && item.locked));
     // Its kit follows its gear (its default script with it).
     assert!(mob(&test, id).unwrap().companion().unwrap().kit.heavy);
     assert!(morale(&test) >= before);
     assert!(test.client.companions.kept[0].save.gear.is_some());
-    // The same sword again is no better.
+    // The same sword again is no better, but it carries it.
     let second = carry_sword(&mut test, 2);
-    assert!(!hireling_takes(&test.client, &test.world, id, second));
+    assert!(hireling_takes(&test.client, &test.world, id, second));
     // Something not its own to judge is never refused here.
     assert!(hireling_takes(
         &test.client,
@@ -110,15 +107,44 @@ fn a_hireling_takes_only_what_is_better_and_changes_into_it() {
 }
 
 #[test]
-fn what_it_no_longer_wants_comes_back() {
+fn what_is_no_better_goes_into_its_pack_unlocked() {
     let (mut test, id, _) = with_bare_hireling();
     let first = carry_sword(&mut test, 1);
     let second = carry_sword(&mut test, 2);
     assert!(hand_over(&mut test, id, first).is_empty());
-    let back = hand_over(&mut test, id, second);
-    assert_eq!(
-        back.iter().map(|item| item.id).collect::<Vec<_>>(),
-        [second]
+    assert!(hand_over(&mut test, id, second).is_empty());
+    let gear = mob(&test, id)
+        .unwrap()
+        .companion()
+        .unwrap()
+        .gear
+        .clone()
+        .unwrap();
+    assert!(gear.worn.iter().any(|item| item.id == first));
+    let carried = gear.find(second).expect("in its pack");
+    assert!(!carried.locked);
+    assert!(gear.worn.iter().all(|item| item.id != second));
+}
+
+#[test]
+fn let_go_it_hands_back_only_what_was_locked_on_it() {
+    let (mut test, id, _) = with_bare_hireling();
+    let first = carry_sword(&mut test, 1);
+    let second = carry_sword(&mut test, 2);
+    hand_over(&mut test, id, first);
+    hand_over(&mut test, id, second);
+    assert!(ask(
+        &mut test.client,
+        &mut test.world,
+        CompanionAsk::Dismiss(id),
+        6
+    ));
+    assert!(test.client.companions.kept.is_empty());
+    let received = test.client.received_items();
+    assert!(received.iter().any(|item| item.id == first && !item.locked));
+    assert!(
+        received.iter().all(|item| item.id != second),
+        "it keeps the rest"
     );
 }
 

@@ -56,6 +56,11 @@ pub struct Between {
     pub with: Id,
     pub mine: Side,
     pub theirs: Side,
+    /// With one's own hireling (companions' home plan PR 3): its side is
+    /// what is asked of it, and `TradeStock` all it holds, carried or worn,
+    /// to ask for as a shop's stock is bought.
+    #[serde(default)]
+    pub hireling: bool,
 }
 
 impl Side {
@@ -69,13 +74,29 @@ impl Side {
     /// the side beside the rest. Unlocks the side.
     pub fn offer(&mut self, offer: Offer, carried: &Inventory) -> Result<(), Refusal> {
         let item = carried.share_of(offer.share()).ok_or(Refusal::NotCarried)?;
-        let item = &item;
         if item.holds_locked() {
             return Err(Refusal::Locked);
         }
-        if !for_trade(item) {
+        if !for_trade(&item) {
             return Err(Refusal::NotForSale);
         }
+        self.place(offer, &item, carried)
+    }
+
+    /// `offer` of something one's own hireling `held` (carried or worn) put
+    /// on its side, as `offer` does, except that what its owner locked on
+    /// it may be asked for (companions' home plan PR 3). Unlocks the side.
+    pub fn ask(&mut self, offer: Offer, held: &Inventory) -> Result<(), Refusal> {
+        let item = held.share_of(offer.share()).ok_or(Refusal::NotStocked)?;
+        if item.holds_quest_item() {
+            return Err(Refusal::NotForSale);
+        }
+        self.place(offer, &item, held)
+    }
+
+    /// `offer` of `item` (its share of `carried`) put on this side if it
+    /// fits beside the rest, not inside something else on it.
+    fn place(&mut self, offer: Offer, item: &Item, carried: &Inventory) -> Result<(), Refusal> {
         // Inside something else offered: it goes with that already.
         let within = |other: &Offer| {
             other.item != offer.item
@@ -111,6 +132,22 @@ impl Side {
     /// place (along each row from the top left, turned a quarter if it fits
     /// only so), as a right-click puts it: `None` if it can't go at all.
     pub fn first_free(&self, share: Share, carried: &Inventory) -> Option<Offer> {
+        self.first_free_by(share, carried, Self::offer)
+    }
+
+    /// Where something one's own hireling `held` would go on its side put in
+    /// the first free place, as `first_free` (companions' home plan PR 3).
+    pub fn first_free_asked(&self, share: Share, held: &Inventory) -> Option<Offer> {
+        self.first_free_by(share, held, Self::ask)
+    }
+
+    /// The first place `put` takes `share` of `carried` on this side.
+    fn first_free_by(
+        &self,
+        share: Share,
+        carried: &Inventory,
+        put: impl Fn(&mut Self, Offer, &Inventory) -> Result<(), Refusal>,
+    ) -> Option<Offer> {
         carried.share_of(share)?;
         let places = (0..SIDE_CELLS).flat_map(|y| (0..SIDE_CELLS).map(move |x| (x, y)));
         let places: Vec<(u8, u8)> = places.collect();
@@ -125,7 +162,7 @@ impl Side {
                         y,
                         rotation,
                     };
-                    self.clone().offer(offer, carried).ok().map(|()| offer)
+                    put(&mut self.clone(), offer, carried).ok().map(|()| offer)
                 })
             })
     }
@@ -143,6 +180,14 @@ impl Side {
     pub fn still_carried(&self, carried: &Inventory) -> bool {
         (self.offers.iter())
             .all(|offer| (carried.share_of(offer.share())).is_some_and(|item| for_trade(&item)))
+    }
+
+    /// Whether everything asked of one's own hireling is still `held` by it
+    /// (companions' home plan PR 3).
+    pub fn still_held(&self, held: &Inventory) -> bool {
+        (self.offers.iter()).all(|offer| {
+            (held.share_of(offer.share())).is_some_and(|item| !item.holds_quest_item())
+        })
     }
 
     /// What is offered, taken out of `carried` (with all in it), in order:
