@@ -66,6 +66,9 @@ pub enum Refusal {
     /// potion it would drink or ammunition for what it shoots (companions
     /// plan PR 13).
     NotBetter,
+    /// Locked by its owner, or holding something locked (companions' home
+    /// plan PR 2): unlock it first.
+    Locked,
 }
 
 /// A trade's sums: what the shop asks and pays in fine units, and what the
@@ -121,6 +124,9 @@ impl ShopTrade {
         let mut pays = 0;
         for &share in &self.selling {
             let item = trial.share_of(share).ok_or(Refusal::NotCarried)?;
+            if item.holds_locked() {
+                return Err(Refusal::Locked);
+            }
             if !for_sale(&item) {
                 return Err(Refusal::NotForSale);
             }
@@ -138,12 +144,12 @@ impl ShopTrade {
 }
 
 /// Whether a shop takes it: never coins (they pay), quest items (the
-/// character's own) or anything holding either.
+/// character's own), anything locked, or anything holding any of these.
 pub fn for_sale(item: &Item) -> bool {
     fn holds_coins(item: &Item) -> bool {
         item.kind.coin_value().is_some()
             || (item.contents.iter()).any(|placed| holds_coins(&placed.item))
             || item.above.iter().any(holds_coins)
     }
-    !holds_coins(item) && !item.holds_quest_item()
+    !holds_coins(item) && !item.holds_quest_item() && !item.holds_locked()
 }

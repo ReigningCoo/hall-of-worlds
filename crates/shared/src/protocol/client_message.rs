@@ -110,8 +110,7 @@ pub enum ClientMessage {
     LookUpItems(Vec<Id>),
     /// A change to the open trade, completing or closing it (`TradeAsk`).
     Trade(TradeAsk),
-    /// Puts on something carried (a shield in a hand or slung, `at`), answered
-    /// with `Inventory`, whether or not it went on. Taking it off is `MoveItem`.
+    /// Puts on something carried (a shield in a hand or slung, `at`), answered with `Inventory`, whether or not it went on. Taking it off is `MoveItem`.
     WearItem { item: Id, at: crate::wear::WearAt },
     /// Ties a carried, empty bag that can go on a belt to this bag slot (from 0): after the last bag if that
     /// slot is empty, or in place of the bag there, which goes in the own grid, empty (`Inventory::tie_bag`).
@@ -121,8 +120,7 @@ pub enum ClientMessage {
     /// new one at their feet (`ground::nearest_in_reach`), in a site, after any moves to get there.
     /// Answered with `Inventory` and `GroundItems`, whether or not it could be done, as below.
     DropItem { item: Id },
-    /// Puts as much of something in a bag in the player's reach as fits on a
-    /// carried stack that looks the same, the rest staying on the ground.
+    /// Puts as much of something in a bag in the player's reach as fits on a carried stack that looks the same, the rest staying on the ground.
     StackFromGround { item: Id, onto: Id },
     /// Takes something from a bag in the player's reach, to this place.
     TakeFromGround {
@@ -136,6 +134,8 @@ pub enum ClientMessage {
     WearFromGround { item: Id, at: crate::wear::WearAt },
     /// Throws away something from a bag in the player's reach, as `BinItem`.
     BinFromGround { item: Id },
+    /// Locks or unlocks something carried or worn with its stack (`Item::locked`): `Inventory`.
+    LockItem { item: Id, locked: bool },
     /// Eats the top one of something carried or in a bag in reach (`bonus::is_food`), in turn
     /// with steps (`Sheet::eat`). Answered with `Inventory` (`GroundItems`), `Sheet`, `Vitals`.
     Consume { item: Id },

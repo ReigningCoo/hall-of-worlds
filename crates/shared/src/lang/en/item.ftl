@@ -184,6 +184,8 @@ item-lasts = { $line } for { $seconds } s
 ## into.
 
 item-servings = Cut into { $count } servings when eaten
+# Locked by its owner from the menu of choices (companions' home plan PR 2).
+item-locked = Locked: it can't be traded, and a companion keeps it on
 
 ## A vegetable or fungus that heals nothing raw: one rarely or never eaten raw
 ## (for cooking, later), or grain (for milling, later).

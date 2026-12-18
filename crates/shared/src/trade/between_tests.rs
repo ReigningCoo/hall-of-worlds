@@ -178,3 +178,15 @@ fn the_first_free_place_is_beside_what_is_there() {
     // Nothing not carried has a place.
     assert_eq!(side.first_free(Share::one(Id::for_test(9)), &carried), None);
 }
+
+#[test]
+fn a_locked_item_or_what_holds_one_cant_be_offered() {
+    let mut dagger = item(ItemKind::Dagger, 1);
+    dagger.locked = true;
+    let carried = carrying(vec![dagger]);
+    let mut side = Side::default();
+    assert_eq!(side.offer(offer(1, 0, 0), &carried), Err(Refusal::Locked));
+    let mut carried = carried;
+    carried.set_locked(Id::for_test(1), false);
+    assert_eq!(side.offer(offer(1, 0, 0), &carried), Ok(()));
+}

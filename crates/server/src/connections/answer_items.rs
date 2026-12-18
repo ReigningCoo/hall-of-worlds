@@ -131,6 +131,13 @@ fn answer_now(client: &mut Client, message: ClientMessage, world: &mut ServerWor
             client.update_speed(world.action_clock.ticks());
             client.send_inventory()
         }
+        ClientMessage::LockItem { item, locked } => {
+            // Takes no time; a locked one drops out of a trade (`follow_carried`).
+            if client.inventory.set_locked(item, locked) {
+                client.unsaved = true;
+            }
+            client.send_inventory()
+        }
         ClientMessage::SortGrid { holder } => {
             // Rearranging one grid takes no time.
             if client.inventory.sort_grid(holder, world.stacks) {

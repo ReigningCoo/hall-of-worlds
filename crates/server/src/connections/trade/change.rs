@@ -33,6 +33,9 @@ pub(super) fn changed(
                 .inventory
                 .share_of(share)
                 .ok_or(Refusal::NotCarried)?;
+            if found.holds_locked() {
+                return Err(Refusal::Locked);
+            }
             if !terms.buys() || !for_sale(&found) || !client.may_take_off(item) {
                 return Err(Refusal::NotForSale);
             }

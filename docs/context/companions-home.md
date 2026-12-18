@@ -1,6 +1,6 @@
 # Companions' home plan
 
-The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 13 PRs; PR 1 built.
+The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 13 PRs; PRs 1 and 2 built.
 
 It changes one decision of the companions plan: knocking a hireling out is no longer the only way to take gear back (trade can, from PR 3; `decisions.md`, 2026-12-17).
 
@@ -34,7 +34,7 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 ## PRs (each needs the one before unless said)
 
 1. **The plan, and waiting at the inn** (built). Write the plan file and its CLAUDE.md row. Add a waiting state on `CompanionSave` beside `at_inn`: set on entering the Hall or inn, cleared on stepping onto a planet. Waiting companions stand in free cells of your room (`shared::inn`'s `keeping.rs`, `KeptSpots`), and the room counts them without beds. Kept companions rest there (suggestion 2). Server: `companions/inn.rs`, `room.rs`, the Hall and inn entries.
-2. **Locked items.** Add `Item::locked` (serde default). Lock / Unlock goes in the item FAB menu (`client: abilities`' `fab/item.rs`, `common::fab::item`). Trades refuse locked items (`shared::trade` refusal). Companions' looting never swaps out a locked worn item (`entities/desire`). *Needs the FAB-on-items PR 2 (branch `fab-identify-items`) merged.*
+2. **Locked items** (built). Add `Item::locked` (serde default). Lock / Unlock goes in the item FAB menu. Trades refuse locked items (`shared::trade` refusal). Companions' looting never swaps out a locked worn item (`entities/desire`).
 3. **Trading anything with hirelings.** The trade window shows their pack and worn items as a character's side. Offers go into their pack, and better unlocked gear still gets changed into. Asking for any item lowers morale, refused under the threshold. The knocked-out bag stays as it is. Server: `companions/gear.rs`, `trade/deal_settle.rs`, `entities/companion/gear.rs` (`hireling_wants` becomes "will carry"). Client: `trade`'s sides. Wages from the chest (suggestion 1) and the dismissal handback (suggestion 3) go here too.
 4. **Hireling skill sheets.** Add `shared::companion`'s `skills.rs`: a sheet rolled from job and quality, saved on `CompanionSave`. Old saves roll one once. Companions practise through the same `skill` practice as players (blows, casts, crafts). The scorer and `Kit` read skills where they read attributes as stand-ins today.
 5. **Hireling spellbooks.** Each hireling gets its own spellbook. Old saves get their rolled spells (`MobMagic::of_job`) written into it once, and casting by role reads from it (`entities/companion/magic.rs`). Gated by its Magic skills, as players are.
@@ -52,3 +52,12 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 - `CompanionSave::waiting` (serde default): set by the server's `companions/waiting.rs` (`wait_or_rejoin`, each tick from `keep`) on everyone with a character but escortees while they are in the Hall or the inn, cleared anywhere else, when they are made again beside them. `Leave` clears it; `Call` sets it.
 - Waiting companions stand on `shared::inn::waiting_spots` (free floor of the own rooms the character has, none by a door, spread out first; any room layout, as the Inn rooms task relays the rooms), placed by `companions/room.rs`, seen by their owner alone while upstairs. No bed, not counted as kept (full wage, not the retainer), not down the left, not along for morale, coin shares, Leading or training. `Owned::waiting`, and the Companions panel says "waiting in your room".
 - Resting (suggestion 2, its first half): every kept or waiting companion in the room heals to full, gets up and stops being shaken (`ServerWorld::rest_companion`). Morale drifting towards 60 is not built yet.
+
+## What PR 2 built
+
+- `Item::locked` (serde default false), `Item::holds_locked` (itself, inside or stacked on), `Item::set_locked` and `Inventory::set_locked` (a whole stack together, so a locked stack never joins an unlocked one: `looks_like` compares the flag) in `shared::item`'s `locked.rs`.
+- `ClientMessage::LockItem { item, locked }` for something carried or worn, answered with `Inventory` (the server's `answer_items.rs`, taking no time).
+- Lock / Unlock in the menu of choices on one's own carried or worn item (`client: inventory`'s `fab_lock.rs`, `fab_slot::LOCK`, the padlock icons), shown at once; the item popup's notes say it is locked (`item.ftl`'s `item-locked`). In `inventory` rather than `abilities`' `fab/item.rs`, as it is about carried things, beside Quick move.
+- Trades: `trade::Refusal::Locked` (selling to a shop, offering to a character), `for_sale` and `for_trade` false for anything holding something locked, `follow_shares` dropping what is locked while in a trade, Quick move into a trade greyed "It is locked."
+- Companions: `entities/desire/have.rs`'s `put_on` refuses a swap that would take off something locked, so neither looting nor gear given through trade ever changes it out.
+

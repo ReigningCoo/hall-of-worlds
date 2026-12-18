@@ -36,6 +36,7 @@ mod kind_all;
 mod kind_weapons;
 mod kitchen_def;
 mod leather_def;
+mod locked;
 mod look_up;
 mod made;
 mod neck_def;
@@ -115,6 +116,8 @@ mod herb_pouch_tests;
 mod holder_tests;
 #[cfg(test)]
 mod kinds_tests;
+#[cfg(test)]
+mod locked_tests;
 
 #[cfg(test)]
 mod look_up_tests;

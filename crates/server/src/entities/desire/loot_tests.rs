@@ -268,3 +268,21 @@ fn in_a_fight_it_goes_for_a_potion_only_when_it_would_drink_it() {
     run(&mut test, 1);
     assert!(!matches!(the_mob(&test).doing, Doing::Taking { .. }));
 }
+
+#[test]
+fn a_locked_weapon_is_never_swapped_out() {
+    let sword = make(ItemKind::Sword, Quality::Common);
+    let mut knife = make(ItemKind::Knife, Quality::Poor);
+    let shield = make(ItemKind::Shield, Quality::Common);
+    // Both hands full, so the sword could only go where the knife is.
+    assert!(judged(
+        &wearing([knife.clone(), shield.clone()]),
+        Desire::Weapons,
+        &sword
+    ));
+    knife.locked = true;
+    assert!(
+        !judged(&wearing([knife, shield]), Desire::Weapons, &sword),
+        "its owner locked the knife on it (companions' home plan PR 2)"
+    );
+}

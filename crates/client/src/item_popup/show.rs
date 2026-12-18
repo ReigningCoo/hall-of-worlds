@@ -20,7 +20,7 @@ use super::size::size_line;
 use super::value::{show_value, value_pieces};
 use super::weapon::weapon_lines;
 use super::words::bonus_lines;
-use crate::common::{NO_QUALITY_NAME, Wording, quality_colour};
+use crate::common::{NO_QUALITY_NAME, Wording, quality_colour, written};
 use crate::dom::{Dom, Template};
 use crate::html;
 use crate::widgets::{Pointed, TextSize, UiId, weight_words};
@@ -28,7 +28,7 @@ use bevy::prelude::*;
 use shared::creature::Size;
 use shared::id::Id;
 use shared::item::Item;
-use shared::lang::Lang;
+use shared::lang::{Args, Lang};
 
 /// The popup: `name` is filled with the name in its colour once built; the
 /// rest are set as it opens, long words wrapping at 300 pixels.
@@ -130,9 +130,14 @@ pub(super) fn fill(
 ",
         ),
     );
-    let notes = &pointed.notes;
+    // Locked by its owner (companions' home plan PR 2).
+    let locked = (pointed.item.locked).then(|| lang.render("item-locked", &Args::new()));
+    let notes: Vec<String> = (Some(pointed.notes.clone()).filter(|n| !n.is_empty()))
+        .into_iter()
+        .chain(locked.map(written))
+        .collect();
     dom.set_flag(&id("notes"), "hidden", notes.is_empty());
-    dom.set_text(&id("notes"), notes.clone());
+    dom.set_text(&id("notes"), notes.join("\n"));
     let lines = effects.unwrap_or_else(|| bonus_lines(&pointed.item, lang));
     dom.set_flag(&id("bonuses"), "hidden", lines.is_empty());
     dom.set_text(&id("bonuses"), lines.join("\n"));

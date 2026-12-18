@@ -173,3 +173,13 @@ fn an_offer_of_part_of_a_stack_fits_as_one() {
     assert_eq!(items.len(), 2);
     assert_eq!(left.find(id(1)).map(Item::count), Some(1));
 }
+
+#[test]
+fn what_is_locked_drops_out_of_a_trade() {
+    let before = stones();
+    let mut after = before.clone();
+    assert!(after.set_locked(id(4), true));
+    let shares = [Share::one(id(4)), Share::one(id(3))];
+    let followed = follow_shares(&shares, &before, &after);
+    assert_eq!(followed, vec![None, Some(Share::one(id(3)))]);
+}
