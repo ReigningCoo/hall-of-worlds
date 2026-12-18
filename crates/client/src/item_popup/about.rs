@@ -38,8 +38,12 @@ pub(super) fn about(item: &Item, lang: &Lang) -> Option<String> {
 }
 
 /// How much a cask or vessel holds of how much, and whether it is sealed:
-/// "Holds 19.5 L of 20 L, opened".
+/// "Holds 19.5 L of 20 L, opened"; how many scrolls a bottle of Ink writes.
 fn holds(item: &Item, lang: &Lang) -> Option<String> {
+    if let Some(left) = item.ink_left() {
+        let args = Args::new().count("count", i64::from(left));
+        return Some(written(lang.render("item-ink-left", &args)));
+    }
     if item.bottle().is_some_and(|bottle| bottle.sealed) {
         return Some(written(lang.render("item-sealed-bottle", &Args::new())));
     }

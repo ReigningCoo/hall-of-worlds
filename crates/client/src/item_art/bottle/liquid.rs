@@ -14,6 +14,8 @@ const MILK: Rgb = Rgb(246, 242, 228);
 /// Honey's.
 const HONEY: Rgb = Rgb(222, 150, 30);
 const SOY_SAUCE: Rgb = Rgb(60, 28, 12);
+/// Ink: nearly black, a little blue.
+const INK: Rgb = Rgb(14, 14, 24);
 
 /// The most the steps added up (helpful minus harmful) count for lightness.
 pub(super) const MOST_NET: i16 = 12;
@@ -121,6 +123,11 @@ impl LiquidLook {
             // In its own colour (tailoring plan PR 2).
             Liquid::Dye(tint) => Some(plain(Base::Juice {
                 colour: tint.colour,
+                cordial: false,
+            })),
+            // Black (companions' home PR 6).
+            Liquid::Ink(_) => Some(plain(Base::Juice {
+                colour: INK,
                 cordial: false,
             })),
         }

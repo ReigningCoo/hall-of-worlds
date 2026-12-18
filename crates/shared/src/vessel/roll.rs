@@ -50,7 +50,7 @@ pub fn vessel_to(rng: &mut Rng, request: &RollRequest) -> Result<VesselForm, Ref
         Some(LiquidKind::Honey) => Ok(empty.full_of(crate::farmyard::rolled_honey(rng))),
         Some(LiquidKind::SoySauce) => Ok(empty.full_of(Liquid::SoySauce)),
         Some(LiquidKind::Dye) => Ok(empty.full_of(crate::dye::rolled_dye(rng))),
-        Some(LiquidKind::Potion) => Err(Refused(Field::Liquid)),
+        Some(LiquidKind::Potion | LiquidKind::Ink) => Err(Refused(Field::Liquid)),
     }
 }
 

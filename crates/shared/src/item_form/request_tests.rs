@@ -86,6 +86,7 @@ fn material_of(form: &ItemForm) -> Option<Material> {
         | ItemForm::Paste(_)
         | ItemForm::Powder(_)
         | ItemForm::Recipe(_)
+        | ItemForm::SpellScroll(_)
         | ItemForm::Lantern(_)
         | ItemForm::Butchered(_)
         | ItemForm::Spoiled(_)

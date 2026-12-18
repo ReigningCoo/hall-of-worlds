@@ -17,6 +17,7 @@ use crate::item::{Item, ItemKind, Made, MadeAt, Quality};
 use crate::livestock::Product;
 use crate::potion::bottle_to;
 use crate::rng::Seed;
+use crate::spell_scroll::rolled_scroll;
 
 /// Gives a new item its form, for kinds that have one, going by its quality and
 /// rolled from `seed`, keeping to what `request` asks; `RollRequest::NONE` rolls what
@@ -66,11 +67,12 @@ pub fn give_form_to(
             let form = crate::fungus::FungusForm::new(def, seed);
             (ItemForm::Fungus(form), Size::Medium)
         }
-        // A recipe scroll of a dish rolled from the seed (`recipe::dev_recipe`).
+        // A recipe scroll of a dish, a spell scroll of a beginner's spell.
         ItemKind::Recipe => {
             let form = crate::recipe::dev_recipe(None, seed).expect("the built-in dishes");
             (ItemForm::Recipe(form), Size::Medium)
         }
+        ItemKind::SpellScroll => (ItemForm::SpellScroll(rolled_scroll(seed)), Size::Medium),
         // Any grain's flour, rolled from the seed (`flour::dev_flour`).
         ItemKind::Flour => {
             let def = crate::flour::dev_flour(None, seed);
@@ -84,8 +86,7 @@ pub fn give_form_to(
             let form = crate::dyestuff::DyestuffForm { dyestuff };
             (ItemForm::Dyestuff(form), Size::Medium)
         }
-        // A colourant or glaze rolled from the seed (`shared::glass`,
-        // `shared::clay`).
+        // A colourant or glaze rolled from the seed (`shared::glass`, `clay`).
         ItemKind::Colourant => {
             let colourant = crate::glass::dev_colourant(seed);
             let form = crate::glass::ColourantForm { colourant };
@@ -155,8 +156,7 @@ pub fn give_form_to(
             ItemForm::Yeast(crate::yeast::YeastForm::default()),
             Size::Medium,
         ),
-        // Empty unless asked for a liquid or effects: potions are brewed
-        // (later), not rolled.
+        // Empty unless asked for a liquid or effects: potions are brewed, not rolled.
         ItemKind::Bottle => {
             let look = seed.derive("bottle look").value();
             let bottle = bottle_to(&mut rng, request, look)?;

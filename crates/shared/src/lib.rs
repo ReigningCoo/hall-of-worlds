@@ -120,6 +120,7 @@ pub mod site;
 pub mod skill;
 pub mod smithing;
 pub mod spell;
+pub mod spell_scroll;
 pub mod spot;
 pub mod stock;
 pub mod story;

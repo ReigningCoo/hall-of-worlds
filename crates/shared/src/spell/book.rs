@@ -96,6 +96,16 @@ impl Spellbook {
     ) -> Result<(), BookRefusal> {
         check(&spell, skills).map_err(BookRefusal::Design)?;
         let name = tidy_name(name)?;
+        self.put_first(spell, name)
+    }
+
+    /// Puts a design already checked at the front: refused if it is known
+    /// or the book is full (`store`, and a scroll's `learn`).
+    pub(crate) fn put_first(
+        &mut self,
+        spell: Spell,
+        name: Option<String>,
+    ) -> Result<(), BookRefusal> {
         if self.find(&spell).is_some() {
             return Err(BookRefusal::Known);
         }

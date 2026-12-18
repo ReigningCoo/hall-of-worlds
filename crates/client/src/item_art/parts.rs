@@ -86,6 +86,7 @@ pub(super) fn parts_of(
         Look::Dish(dish) => super::dish::dish_parts(dish, meshes, materials),
         Look::Yeast => super::yeast::yeast_parts(meshes, materials),
         Look::Recipe(scroll) => super::scroll::scroll_parts(scroll, meshes, materials),
+        Look::SpellScroll => super::spell_scroll::spell_scroll_parts(meshes, materials),
         Look::Solid(shared::item::ItemKind::Sulphur) => {
             super::solids::sulphur_parts(meshes, materials)
         }

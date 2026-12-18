@@ -90,6 +90,7 @@ pub fn look_of(item: &Item) -> Option<Look> {
             let craft = item.recipe().map(|form| form.craft).unwrap_or_default();
             return Some(Look::Recipe(super::ScrollLook { craft }));
         }
+        ItemKind::SpellScroll => return Some(Look::SpellScroll),
         kind @ (ItemKind::Salt
         | ItemKind::Sulphur
         | ItemKind::Mercury

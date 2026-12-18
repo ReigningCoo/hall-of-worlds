@@ -74,6 +74,7 @@ impl Batch {
         if let Some(dye) = &self.dye {
             return match dye.bottles(self.units) {
                 0 => Product::Nothing,
+                bottles if dye.ink => Product::Ink { bottles },
                 bottles => Product::Dye {
                     tint: dye.tint(),
                     bottles,

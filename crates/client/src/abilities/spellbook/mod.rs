@@ -3,13 +3,15 @@
 //! row with its picture, name and Mana, favourites at the top. A spell's
 //! picture is dragged onto the action bar like an ability on the Abilities
 //! page (`drag.rs`), or clicked or tapped to cast it as its slot would; the
-//! star marks a favourite, Edit puts it on the Design tab to change, and
+//! star marks a favourite, Scribe writes it on a scroll (`scribe.rs`), Edit
+//! puts it on the Design tab to change, and
 //! Remove asks first. Every change is asked of the server (`SpellbookAsk`),
 //! which answers with the sheet.
 
 mod answer;
 mod markup;
 mod names;
+mod scribe;
 mod show;
 
 use bevy::prelude::*;
@@ -18,6 +20,7 @@ use shared::spell::Spell;
 
 pub(super) use answer::answer_spellbook;
 pub(super) use names::{name_spells, spell_id};
+pub(super) use scribe::grey_scribe;
 pub(super) use show::{show_spellbook, spawn_spellbook};
 
 /// Where the page's ids are.
@@ -35,6 +38,8 @@ pub(super) struct SpellbookTab {
     pub(super) asking: Option<Spell>,
     /// The question as last shown.
     pub(super) shown: Option<Spell>,
+    /// How many times the list was drawn, so Scribe is greyed again on new rows.
+    pub(super) drawn: u32,
 }
 
 #[cfg(test)]

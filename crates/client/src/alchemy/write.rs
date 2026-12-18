@@ -64,6 +64,7 @@ pub(super) fn automatic_name(planned: &Planned, known: Known) -> String {
         Product::Alcohol { .. } => return "Pure alcohol".to_owned(),
         Product::Water { .. } => return "Water".to_owned(),
         Product::Dye { tint, .. } => return tint.name(),
+        Product::Ink { .. } => return "Ink".to_owned(),
         Product::Potion { .. } => "Potion",
         Product::Mixture { form, .. } => match form {
             Form::Paste => "Paste",

@@ -1,5 +1,5 @@
 //! What the player does on the Grimoire (`craft_panel::book_press`): the
-//! star marks a favourite or not; Edit puts the spell on the Magic panel's
+//! star marks a favourite or not; Scribe writes it on a scroll; Edit puts the spell on the Magic panel's
 //! Design tab to be changed (`spell_design::EditSpell`), where Replace swaps
 //! it; Remove asks first, and Remove in its question asks the server; Keep
 //! or a press outside leaves it. Each is asked at once (`SpellbookAsk`), and
@@ -7,6 +7,7 @@
 
 use bevy::prelude::*;
 use shared::protocol::{ClientMessage, SpellbookAsk};
+use shared::spell::SpellKey;
 
 use super::{FORM, SpellbookTab};
 use crate::connection::ToServer;
@@ -48,7 +49,13 @@ pub(in crate::abilities) fn answer_spellbook(
                 }
             }
             BookPress::Keep => tab.asking = None,
-            BookPress::Open(_) => {}
+            // Scribe (companions' home PR 6), greyed by `scribe.rs` when it can't.
+            BookPress::Open(at) => {
+                if let Some(kept) = row(at) {
+                    let spell = SpellKey::of(&kept.spell);
+                    ask(SpellbookAsk::Scribe { spell });
+                }
+            }
         }
     }
 }

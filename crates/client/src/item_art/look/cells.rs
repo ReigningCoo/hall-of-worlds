@@ -19,6 +19,7 @@ impl Look {
             | Self::Egg(_)
             | Self::Yeast
             | Self::Recipe(_)
+            | Self::SpellScroll
             | Self::Solid(_)
             | Self::Spoiled(_)
             | Self::Dyestuff(_)

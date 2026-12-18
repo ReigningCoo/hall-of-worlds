@@ -78,6 +78,8 @@ pub(super) enum Action {
     /// Reading a scroll into the recipe book or taking a recipe out
     /// (`recipe_book.rs`).
     Recipe(shared::protocol::RecipeAsk),
+    /// Scribing or learning a spell scroll (`SpellbookAsk::Scribe`, `Learn`).
+    Scroll(shared::protocol::SpellbookAsk),
     /// Looking into a corpse or taking a part (`butcher.rs`); `now` once a
     /// part's time has passed.
     Butcher {

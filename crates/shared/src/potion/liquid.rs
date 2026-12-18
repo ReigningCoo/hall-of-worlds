@@ -124,6 +124,9 @@ pub enum Liquid {
     /// A dye made from dyestuffs in the Alchemy panel (`shared::dye`,
     /// tailoring plan PR 2): its colour and whether it is fixed.
     Dye(crate::dye::Tint),
+    /// Ink for scribing spell scrolls (`shared::spell_scroll`, companions'
+    /// home PR 6), made in Alchemy from oak galls: how many scrolls it has left.
+    Ink(u8),
     // New liquids go at the end: messages carry one by its place in this list.
 }
 
@@ -143,6 +146,7 @@ impl Liquid {
             Self::Honey(_) => LiquidKind::Honey,
             Self::SoySauce => LiquidKind::SoySauce,
             Self::Dye(_) => LiquidKind::Dye,
+            Self::Ink(_) => LiquidKind::Ink,
         }
     }
 
@@ -221,6 +225,8 @@ pub enum LiquidKind {
     SoySauce,
     /// Some dye: Give Item rolls its colour.
     Dye,
+    /// Ink, a full bottle.
+    Ink,
 }
 
 impl LiquidKind {
@@ -242,6 +248,7 @@ impl LiquidKind {
                 Self::Honey,
                 Self::SoySauce,
                 Self::Dye,
+                Self::Ink,
             ])
             .collect()
     }
@@ -261,6 +268,7 @@ impl LiquidKind {
             Self::Honey => "Honey",
             Self::SoySauce => "Soy Sauce",
             Self::Dye => "Dye",
+            Self::Ink => "Ink",
         }
     }
 }

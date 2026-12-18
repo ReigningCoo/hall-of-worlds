@@ -46,6 +46,7 @@ impl ItemForm {
             | Self::Yeast(_)
             | Self::Food(_)
             | Self::Recipe(_)
+            | Self::SpellScroll(_)
             | Self::Lantern(_)
             | Self::Butchered(_)
             | Self::Stock(_)

@@ -32,6 +32,8 @@ const HERBALISTS: &[LiquidKind] = &[
     LiquidKind::Oil(Oil::Seed),
     LiquidKind::Milk,
     LiquidKind::Honey,
+    // For scribing spell scrolls (`shared::spell_scroll`).
+    LiquidKind::Ink,
 ];
 
 /// The liquids a kind of building's bottles hold: none if it sells no bottles.
@@ -60,6 +62,13 @@ pub fn stock_request(shop: BuildingKind, item: ItemKind, seed: Seed) -> RollRequ
     // A potter's and a glassworks' wares and vessels (`workshops.rs`).
     if let Some(request) = super::workshops::workshop_request(shop, item, seed) {
         return request;
+    }
+    // A herbalist's leather is Parchment, for spell scrolls.
+    if shop == BuildingKind::Herbalist && item == ItemKind::Leather {
+        return RollRequest {
+            material: Some(crate::material::Material::Parchment),
+            ..RollRequest::NONE
+        };
     }
     // Stock of what a town's shop keeps (`stock::shop_material`).
     if let Some(stock) = crate::stock::Stock::of(item) {

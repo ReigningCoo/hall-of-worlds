@@ -56,6 +56,7 @@ pub fn bottle_to(rng: &mut Rng, request: &RollRequest, look: u64) -> Result<Bott
         (Some(LiquidKind::Honey), _) => Some(crate::farmyard::rolled_honey(rng)),
         (Some(LiquidKind::SoySauce), _) => Some(Liquid::SoySauce),
         (Some(LiquidKind::Dye), _) => Some(crate::dye::rolled_dye(rng)),
+        (Some(LiquidKind::Ink), _) => Some(Liquid::Ink(crate::spell_scroll::INK_SCROLLS)),
     };
     // An empty potion is an empty bottle, of glass unless asked otherwise.
     let bottle = BottleForm::new(liquid, look);
