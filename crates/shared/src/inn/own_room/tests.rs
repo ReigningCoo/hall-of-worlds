@@ -12,12 +12,13 @@ fn a_room_a_tier_each_larger() {
     let area = |room: &OwnRoom| room.rect.width * room.rect.height;
     assert!(own.windows(2).all(|two| area(&two[0]) < area(&two[1])));
     // They are the layout's own rooms, with the same doors.
-    let marked: Vec<_> = (rooms(UPSTAIRS).into_iter())
+    let mut marked: Vec<_> = (rooms(UPSTAIRS).into_iter())
         .filter_map(|room| match room.kind {
             RoomKind::OwnRoom { tier } => Some((tier, room.rects[0], room.door)),
             _ => None,
         })
         .collect();
+    marked.sort_by_key(|&(tier, ..)| tier);
     let listed: Vec<_> = own.iter().map(|r| (r.tier, r.rect, Some(r.door))).collect();
     assert_eq!(marked, listed);
 }
