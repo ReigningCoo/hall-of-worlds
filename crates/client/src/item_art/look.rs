@@ -155,6 +155,8 @@ pub enum Look {
     Yeast,
     /// A recipe scroll, by its craft: the same for every dish (`scroll.rs`).
     Recipe(super::ScrollLook),
+    /// A spell scroll (`shared::spell_scroll`): one picture for every spell.
+    SpellScroll,
     /// Salt, Sulphur, Mercury, Ash, Tanbark, Alum, Alum Stone, Sand, Soda,
     /// Lime or Grog, by kind (`salt.rs`, `solids.rs`, `tanning.rs`, `dye.rs`,
     /// `kiln_goods.rs`).

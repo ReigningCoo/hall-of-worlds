@@ -36,3 +36,4 @@ What every item is worth (trading plan PR 1, `docs/context/trading.md`): one det
 - Set pieces (`shared::item_set`) are valued as any item of their kind and quality; nothing about sets changes value yet, and nothing stops them being traded.
 - A server's own herbs are valued as any herb (herbs go by weight and quality), so a client without its mods agrees.
 - Items made before forms existed weigh their kind's default, and are valued by it.
+- Ink is 12 coppers a litre (Claude's first guess, companions' home plan PR 6).

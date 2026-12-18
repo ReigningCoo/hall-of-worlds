@@ -60,6 +60,6 @@ pub fn cask_to(rng: &mut Rng, request: &RollRequest) -> Result<CaskForm, Refused
         Some(LiquidKind::Honey) => Ok(cask.full_of(crate::farmyard::rolled_honey(rng))),
         Some(LiquidKind::SoySauce) => Ok(cask.full_of(Liquid::SoySauce)),
         Some(LiquidKind::Dye) => Ok(cask.full_of(crate::dye::rolled_dye(rng))),
-        Some(LiquidKind::Potion) => Err(Refused(Field::Liquid)),
+        Some(LiquidKind::Potion | LiquidKind::Ink) => Err(Refused(Field::Liquid)),
     }
 }

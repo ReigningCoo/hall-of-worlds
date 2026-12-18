@@ -13,6 +13,7 @@ about-egg = A whole egg in its shell, kept for cooking.
 about-dish = Cooked food, a serving at a time. Eat it for Well Fed.
 about-intermediate = Part-made food, to finish later in a new row. Some change as they rest: warmth hurries them, cold slows them.
 about-recipe = A rolled scroll of a dish's recipe, to read into your recipe book. Reading it uses it up.
+about-spell-scroll = A rolled scroll of a spell, to learn into your spellbook. Learning it uses it up.
 about-ingot = A cast bar of metal, to be worked into something. A piece can be cut down, and pieces alike join into one.
 about-leather = A tanned skin, to be cut and sewn into something. A piece can be cut down, and pieces alike join into one.
 about-cloth = A bolt of cloth, to be cut and sewn into something. A piece can be cut down, and pieces alike join into one.
@@ -433,6 +434,14 @@ key-place-elsewhere = { $place }, on another planet
 knowledge-known = Known
 knowledge-not-known = Not known
 recipe-drop-on-self = Drop on yourself to add it to your recipe book
+spell-scroll-drop-on-self = Drop on yourself to add it to your spellbook
+
+## A bottle of Ink: how many spell scrolls it still writes.
+
+item-ink-left = Enough for { $count } { $count ->
+    [one] scroll
+   *[other] scrolls
+}
 
 ## An item's value in its popup, after a stack's whole value in coins: what
 ## one is worth, between these (trading plan PR 1).

@@ -107,7 +107,12 @@ impl Plugin for AbilitiesPlugin {
                 (
                     (page::fill_pages, page::name_abilities),
                     (spellbook::spawn_spellbook, spellbook::name_spells),
-                    (spellbook::answer_spellbook, spellbook::show_spellbook),
+                    (
+                        spellbook::answer_spellbook,
+                        spellbook::show_spellbook,
+                        spellbook::grey_scribe,
+                    )
+                        .chain(),
                     own_bar::take_bar,
                     peace::keep_peace,
                     held::use_by_key,

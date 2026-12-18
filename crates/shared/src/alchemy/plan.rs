@@ -44,15 +44,20 @@ pub enum Product {
     /// Water in `bottles` bottles (procedural liquids plan PR 3): Dirty Water
     /// alone filtered clean, a bottle per 100 ml.
     Water { bottles: u32 },
+    /// Ink in `bottles` bottles (companions' home PR 6): oak galls alone
+    /// made as a dye is (`DyeBatch::ink`), for scribing spell scrolls.
+    Ink { bottles: u32 },
 }
 
 impl Product {
     /// Its doses; none for nothing.
     pub fn contents(&self) -> &Contents {
         match self {
-            Self::Nothing | Self::Alcohol { .. } | Self::Dye { .. } | Self::Water { .. } => {
-                &NO_CONTENTS
-            }
+            Self::Nothing
+            | Self::Alcohol { .. }
+            | Self::Dye { .. }
+            | Self::Water { .. }
+            | Self::Ink { .. } => &NO_CONTENTS,
             Self::Mixture { contents, .. } | Self::Potion { contents, .. } => contents,
         }
     }
@@ -62,7 +67,7 @@ impl Product {
     pub fn has_quality(&self) -> bool {
         matches!(
             self,
-            Self::Mixture { .. } | Self::Potion { .. } | Self::Dye { .. }
+            Self::Mixture { .. } | Self::Potion { .. } | Self::Dye { .. } | Self::Ink { .. }
         )
     }
 }
@@ -160,7 +165,9 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
     let old = source.is_some_and(|stored| stored.form.is_old());
     let quality = product.has_quality().then(|| {
         let purity = match product {
-            Product::Dye { .. } => worked_score(DYE_PURITY, batch.circulated, process.at_bench),
+            Product::Dye { .. } | Product::Ink { .. } => {
+                worked_score(DYE_PURITY, batch.circulated, process.at_bench)
+            }
             _ => worked_quality(product.contents(), batch.circulated, process.at_bench),
         };
         let least = least_quality(purity, chance, skill_steps(steps, &used, skills), old);

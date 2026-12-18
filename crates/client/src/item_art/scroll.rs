@@ -15,7 +15,9 @@ use super::Part;
 /// How far an emblem is tipped towards the camera, so it shows its front.
 const TIP: f32 = 0.5;
 /// The roll's radius and length, against the picture's `VIEW_WIDTH` of 2.5.
-const RADIUS: f32 = 0.27;
+pub(super) const RADIUS: f32 = 0.27;
+/// A recipe scroll's ribbon.
+const RED_RIBBON: (f32, f32, f32) = (0.68, 0.12, 0.1);
 const LENGTH: f32 = 1.85;
 
 /// What stands on a scroll, by its craft.
@@ -58,13 +60,13 @@ pub(super) fn scroll_parts(
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
     let (angle, emblem) = look.style();
-    let mut parts = roll_parts(angle, meshes, materials);
+    let mut parts = roll_parts(angle, RED_RIBBON, meshes, materials);
     parts.extend(emblem_parts(emblem, meshes, materials));
     parts
 }
 
 /// A material of this colour, matt as paper and cloth are.
-fn matt(
+pub(super) fn matt(
     materials: &mut Assets<StandardMaterial>,
     (r, g, b): (f32, f32, f32),
 ) -> Handle<StandardMaterial> {
@@ -79,14 +81,15 @@ fn matt(
 /// The roll along the picture at `angle`, with the ribbon round it. Built
 /// along x with +y towards the camera (which looks down, -z up the picture),
 /// then turned about y.
-fn roll_parts(
+pub(super) fn roll_parts(
     angle: f32,
+    ribbon: (f32, f32, f32),
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
     let parchment = matt(materials, (0.93, 0.86, 0.68));
     let edge = matt(materials, (0.78, 0.68, 0.48));
-    let ribbon = matt(materials, (0.68, 0.12, 0.1));
+    let ribbon = matt(materials, ribbon);
     let along = Quat::from_rotation_z(FRAC_PI_2);
     let half = LENGTH / 2.0;
     let mut parts = vec![Part {

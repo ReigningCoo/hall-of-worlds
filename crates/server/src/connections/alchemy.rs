@@ -27,6 +27,7 @@ use shared::item_form::ItemForm;
 use shared::potion::{Liquid, Water};
 use shared::protocol::{Alchemised, Landed, ServerMessage};
 use shared::rng::Seed;
+use shared::spell_scroll::INK_SCROLLS;
 
 use super::Client;
 use super::action::Action;
@@ -249,7 +250,8 @@ fn give_product(
         Product::Potion { bottles, .. }
         | Product::Alcohol { bottles }
         | Product::Water { bottles }
-        | Product::Dye { bottles, .. } => *bottles as usize,
+        | Product::Dye { bottles, .. }
+        | Product::Ink { bottles } => *bottles as usize,
         _ => 0,
     };
     let mut count = 0;
@@ -267,6 +269,9 @@ fn give_product(
             Product::Dye { tint, .. } if at < filled => {
                 filled_with(bottle, Liquid::Dye(*tint), Some(quality))
             }
+            Product::Ink { .. } if at < filled => {
+                filled_with(bottle, Liquid::Ink(INK_SCROLLS), Some(quality))
+            }
             _ => brewed_into(bottle, None),
         };
         count += u32::from(at < filled);
@@ -283,7 +288,7 @@ fn give_product(
                 quality,
             }
         }
-        Product::Potion { .. } | Product::Dye { .. } => Alchemised::Made {
+        Product::Potion { .. } | Product::Dye { .. } | Product::Ink { .. } => Alchemised::Made {
             kind: ItemKind::Bottle,
             count,
             quality,

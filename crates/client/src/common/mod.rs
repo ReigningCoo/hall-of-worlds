@@ -174,7 +174,7 @@ pub use shots::{AimedAt, InFlight, ShotAim, Shots};
 pub use sky::SkyNow;
 use sky::update_sky;
 pub use sneaking::{DetectingTraps, MobAlert, Searching, Sneaking};
-pub use spell_cast::{can_cast_spell, in_inn};
+pub use spell_cast::{affords, can_cast_spell, in_inn};
 pub use spell_icon::{MAGIC_ICON, spell_icon};
 pub use states::{ClickMode, GameView, LoadingStep, ServerStatus, Session};
 pub use step_pad::{PadButton, PadSteps};

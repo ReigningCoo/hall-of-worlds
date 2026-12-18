@@ -50,6 +50,7 @@ mod ranged_def;
 mod refused;
 mod saved;
 mod saved_club;
+mod scroll_def;
 mod secrets;
 mod set_def;
 mod shape;

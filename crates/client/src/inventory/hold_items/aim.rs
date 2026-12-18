@@ -104,9 +104,9 @@ pub(super) fn aim_at(
         if from_ground && on_bin {
             return Target::Bin;
         }
-        if from_ground && on_body && item.recipe().is_some() {
-            // One scroll is read into the recipe book (`read`).
-            let allowed = super::read::readable(&sheet.0.book, item);
+        if from_ground && on_body && super::read::is_scroll(item) {
+            // One scroll is read into its book (`read`).
+            let allowed = super::read::readable(&sheet.0, item);
             return Target::Body {
                 allowed,
                 at: wear_at,
@@ -166,8 +166,8 @@ pub(super) fn aim_at(
             return Target::Nowhere;
         }
         if let Some((_, scroll)) = super::read::held_scroll(&carried.0, holding, held.id) {
-            // One scroll is read into the recipe book (`read`).
-            let allowed = super::read::readable(&sheet.0.book, &scroll);
+            // One scroll is read into its book (`read`).
+            let allowed = super::read::readable(&sheet.0, &scroll);
             return Target::Body {
                 allowed,
                 at: wear_at,

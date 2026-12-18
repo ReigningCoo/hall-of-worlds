@@ -105,6 +105,20 @@ No spell reaches anyone else in [The Way Inn](the-way-inn).
 
 The Grimoire tab (P) lists your spells, favourites first. Click the star to make one a favourite, and Remove to take it out of the book (asked first). **Edit** puts a spell on the Design tab: change its steps or its name, then **Replace** keeps the change in its place, on the action bar too, or **Save** keeps it as a new spell beside the old one. A spell without a name of yours is named from its steps: Heal, Healing Missile, Ball of Fire. You can keep up to 100 spells.
 
+## Spell scrolls
+
+A spell scroll holds one spell. To learn it, drag the scroll onto your clothes, as you would to eat or read a recipe. The spell goes into your spellbook and the scroll is used up. If you know the spell already, you keep the scroll. You can learn a spell before your Magic lets you cast it; you can cast it once your Magic is high enough.
+
+To write a scroll, press **Scribe** beside a spell on the Grimoire tab. You need:
+
+- a piece of Parchment (each scroll uses 20 g);
+- a bottle of Ink (one bottle writes 10 scrolls);
+- the spell's Mana cost.
+
+You can only scribe spells you can cast. Scribe is greyed out while something is missing; rest the pointer on it to see what. Scrolls of the same spell stack, and you can trade them or give them away.
+
+Herbalists sell Parchment, Ink and scrolls of a few spells any beginner can cast. You can also make Ink with [Alchemy](alchemy): grind oak galls with water in the Mortar, then heat it in the Retort.
+
 ## Skills
 
 Magic's skills are in four branches: **Arcane** (Fire, Water, Air, Earth, Void, Teleport, Haste, Levitate, Mana), **Divine** (Healing, Warding, Blessing, Curse, Poison, Calm), **Insight** (Identify, Illusion, Light) and **Form** (the five wheres). An effect's skill grows only when it changes something: Health restored, harm done, a fire lit, something found out. A where's skill grows when an effect it carried did something.

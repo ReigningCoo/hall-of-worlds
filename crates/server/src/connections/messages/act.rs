@@ -117,6 +117,7 @@ fn do_action(
         Action::Picking { x, y } => connections::pick_herb::pick_now(client, world, x, y),
         Action::Bench(ask) => connections::bench::bench_act(client, world, ask),
         Action::Recipe(ask) => connections::recipe_book::answer(client, world, ask),
+        Action::Scroll(ask) => connections::scroll::answer(client, world, ask),
         Action::Butcher { ask, now } => connections::butcher::act(client, world, ask, now),
         Action::Extinguish => connections::campfire::extinguish::start_out(client, world),
         // Nothing may harm anyone in The Way Inn.

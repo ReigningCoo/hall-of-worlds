@@ -130,6 +130,7 @@ mod setting_look;
 mod sheet;
 mod shield;
 mod spawn;
+mod spell_scroll;
 mod warm_up;
 
 use batch::Batch;

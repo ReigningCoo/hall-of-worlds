@@ -46,9 +46,12 @@ pub(super) fn product_item(planned: &Planned) -> Option<Item> {
             bottle.form = Some(ItemForm::Bottle(BottleForm::new(liquid, 0)));
             Some(bottle)
         }
-        Product::Dye { tint, .. } => {
+        Product::Dye { .. } | Product::Ink { .. } => {
             let mut bottle = Item::new(Id::stand_in(0), ItemKind::Bottle);
-            let liquid = Some(Liquid::Dye(*tint));
+            let liquid = Some(match &planned.product {
+                Product::Dye { tint, .. } => Liquid::Dye(*tint),
+                _ => Liquid::Ink(shared::spell_scroll::INK_SCROLLS),
+            });
             bottle.form = Some(ItemForm::Bottle(BottleForm::new(liquid, 0)));
             bottle.quality = Some(quality);
             Some(bottle)
@@ -89,6 +92,8 @@ pub(super) fn product_name(planned: &Planned) -> String {
         Product::Dye { tint, bottles } => {
             format!("{bottles} {quality:?} bottles of {}, at least", tint.name())
         }
+        Product::Ink { bottles: 1 } => format!("A {quality:?} Ink, at least"),
+        Product::Ink { bottles } => format!("{bottles} {quality:?} bottles of Ink, at least"),
     }
 }
 

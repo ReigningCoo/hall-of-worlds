@@ -50,6 +50,7 @@ pub(in crate::abilities) fn show_spellbook(
         show_book(&mut dom, FORM, &rows);
         tab.listed = book;
         tab.drawn_in = Some(document);
+        tab.drawn += 1;
     }
     if fresh || tab.shown != tab.asking {
         let question = tab.asking.as_ref().map(|spell| {

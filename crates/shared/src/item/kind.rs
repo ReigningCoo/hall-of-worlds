@@ -203,8 +203,8 @@ pub enum ItemKind {
     Pan,
     Bowl,
     Sieve,
-    /// A recipe scroll (`shared::recipe`): craft and dish in its form; read into the book, used up.
-    Recipe,
+    Recipe, // A recipe scroll (`shared::recipe`): craft and dish in its form; read, used up.
+    SpellScroll, // A spell scroll (`shared::spell_scroll`): a spell's design in its form; learnt.
     // Woodworking tools (woodwork plan PR 1, `item/woodwork_def.rs` says each one's use).
     Saw,
     Froe,

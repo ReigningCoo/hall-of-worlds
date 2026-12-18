@@ -155,6 +155,8 @@ pub enum ItemForm {
     Food(Box<crate::food::FoodForm>),
     /// A recipe scroll (`shared::recipe`): which craft and dish it teaches.
     Recipe(crate::recipe::RecipeForm),
+    /// A spell scroll (`shared::spell_scroll`): the spell it teaches.
+    SpellScroll(crate::spell_scroll::SpellScrollForm),
     /// A lantern (`shared::lantern`): the oil in its fount.
     Lantern(crate::lantern::LanternForm),
     /// A part taken from a corpse (`shared::butchery`): which and from what.
@@ -234,6 +236,7 @@ impl ItemForm {
             Self::Yeast(yeast) => yeast.strain.name().to_owned(),
             Self::Food(food) => food.name(),
             Self::Recipe(recipe) => recipe.name(),
+            Self::SpellScroll(scroll) => scroll.name(),
             Self::Lantern(_) => "Lantern".to_owned(),
             Self::Butchered(part) => part.name.clone(),
             Self::Stock(stock) => stock.name(),

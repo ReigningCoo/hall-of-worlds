@@ -2,11 +2,12 @@
 //! ground with water in the Mortar (`Step::Grind`), extracted with water in
 //! the Retort, make bottles of Dye (`Product::Dye`), not potions; Alum as the
 //! Retort's solid fixes one. Alum is made from Alum Stone as Salt is: leached
-//! with water in the Retort, the Alembic leaving the Alum behind.
+//! with water in the Retort, the Alembic leaving the Alum behind. Oak galls
+//! alone make Ink instead (`Product::Ink`, companions' home PR 6).
 
 use super::Refused;
 use crate::dye::Tint;
-use crate::dyestuff::{Dyeing, Mordant};
+use crate::dyestuff::{Dyeing, Dyestuff, Mordant};
 use crate::herb::Rgb;
 
 /// Bottles of dye each dyestuff ground can give, the water poured over it
@@ -30,6 +31,9 @@ pub(super) struct DyeBatch {
     pub wants_mordant: bool,
     /// Whether Alum has gone in.
     pub alum: bool,
+    /// Whether it is oak galls alone: Ink rather than a dye (companions'
+    /// home PR 6, Claude's choice of oak galls over Ash and oil).
+    pub ink: bool,
 }
 
 impl DyeBatch {
@@ -42,6 +46,7 @@ impl DyeBatch {
             colours: dyes.iter().map(|dye| dye.colour).collect(),
             wants_mordant: dyes.iter().any(|dye| dye.mordant != Mordant::None),
             alum: false,
+            ink: (dyes.iter()).all(|dye| *dye == Dyestuff::OakGalls.dyeing()),
         })
     }
 

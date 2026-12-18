@@ -1,6 +1,6 @@
 # Companions' home plan
 
-The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 13 PRs; PRs 1 to 5 built.
+The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 13 PRs; PRs 1 to 6 built.
 
 It changes one decision of the companions plan: knocking a hireling out is no longer the only way to take gear back (trade can, from PR 3; `decisions.md`, 2026-12-17).
 
@@ -38,7 +38,7 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 3. **Trading anything with hirelings** (built). The trade window shows their pack and worn items as a character's side. Offers go into their pack, and better unlocked gear still gets changed into. Asking for any item lowers morale, refused under the threshold. The knocked-out bag stays as it is. Server: `companions/gear.rs`, `trade/deal_settle.rs`, `entities/companion/gear.rs` (`hireling_wants` becomes "will carry"). Client: `trade`'s sides. Wages from the chest (suggestion 1) and the dismissal handback (suggestion 3) go here too.
 4. **Hireling skill sheets** (built). Add `shared::companion`'s `skills.rs`: a sheet rolled from job and quality, saved on `CompanionSave`. Old saves roll one once. Companions practise through the same `skill` practice as players (blows, casts, crafts). The scorer and `Kit` read skills where they read attributes as stand-ins today.
 5. **Hireling spellbooks** (built). Each hireling gets its own spellbook. Old saves get their rolled spells (`MobMagic::of_job`) written into it once, and casting by role reads from it (`entities/companion/magic.rs`). Gated by its Magic skills, as players are.
-6. **Spell scrolls.** Add `ItemKind::SpellScroll` (a spell's design; stacks by design) and Ink as a liquid made in Alchemy from oak galls and water (or Ash and oil). Writing needs parchment, an ink bottle and the Mana cost, from the Grimoire's Scribe button. Reading a scroll teaches the spell to players too. Herbalists sell parchment, ink and a few scrolls. Item art, `item_popup` and wiki go here.
+6. **Spell scrolls** (built). Add `ItemKind::SpellScroll` (a spell's design; stacks by design) and Ink as a liquid made in Alchemy from oak galls and water (or Ash and oil). Writing needs parchment, an ink bottle and the Mana cost, from the Grimoire's Scribe button. Reading a scroll teaches the spell to players too. Herbalists sell parchment, ink and a few scrolls. Item art, `item_popup` and wiki go here.
 7. **Dropping items on companions.** Drop onto their picture down the left or in their panel, within reach: food is eaten (Well Fed on mob bonuses), potions drunk, recipe scrolls read into their own recipe book, spell scrolls learnt. Pets only eat.
 8. **The inn's companion panel.** Click a waiting or kept companion, or use the Companions panel's button, to open a Character panel on them: Character, Inventory (worn slots and pack), Skills, Spells. You drag between your inventory, the room chest and theirs (new `CompanionAsk` moves, checked by `Inventory`). Anything you put on them is locked, and morale follows the trade rules. Away from the inn the panel is read-only (suggestion 4). Client: `inventory` panels made to take another owner. Server: `companions/` moves.
 9. **Pet tack and packs.** Pet bodies get wear slots for a collar or belt with a pouch, and a saddle with saddlebags for horses. New items (`shared::tack`), made by Leatherwork and sold by Inns' stables. A pet's pack shows in its panel and trade.
@@ -87,3 +87,12 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 - `Kit::with_spells`: a hireling's kit, and so its default script and the Companions panel's greying, follows what its book lets it cast (`book_roles`, in `entities/companion/made.rs` and `companions/tell.rs`).
 - `server.companion` lists each hireling's spells.
 - Claude's choices to confirm: the roles read from a design (Poison and fear as Weaken, lifting curses as Dispel); the spellbook isn't changed by anything yet (scrolls teach it from PR 7).
+
+## What PR 6 built
+
+- `shared::spell_scroll`: `ItemKind::SpellScroll` holding a design (`SpellScrollForm`, 1 × 1, counted, no quality, stacking by design, named "Scroll of" and the automatic name), `Spellbook::learn` (for PR 7's hirelings too) and `learn_scroll`, scribing's rules (`Inventory::scroll_supplies`, `ScribeRefused`), the beginners' spells.
+- Ink: `Liquid::Ink(scrolls left)`, made in Alchemy by grinding oak galls alone with water and extracting it in a Retort (`Product::Ink`); 10 scrolls a bottle; never poured.
+- The server's `connections/scroll.rs`: `SpellbookAsk::Scribe` (20 g of Parchment, one scroll of Ink, the spell's Mana) and `SpellbookAsk::Learn` (a scroll carried or lying in reach, used up; kept if known).
+- The client: Scribe on each Grimoire row, greyed with why; spell scrolls read by letting go on the clothes; the scroll's picture (blue ribbon and star), Ink's bottle, the popup's lines and the spell's tip.
+- Herbalists sell Parchment, Ink and a scroll of a beginner's spell; Give Item rolls one too.
+- Claude's choices to confirm: Ink from oak galls (rather than Ash and oil), 20 g a scroll, 10 scrolls a bottle, Ink at 12 coppers a litre, learning a scroll whose wheres aren't unlocked yet (casting still needs the Magic), the beginners' list (Heal, Light, Warding, Blessing, Haste, Levitate, Stoneskin).

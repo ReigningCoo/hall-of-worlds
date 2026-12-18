@@ -29,6 +29,8 @@ pub fn per_litre(liquid: &Liquid) -> u64 {
         Liquid::SoySauce => 10_000,
         // Dyestuffs' worth and the work (Claude's first guess).
         Liquid::Dye(_) => 12_000,
+        // Oak galls' worth and the work, as dye (Claude's first guess).
+        Liquid::Ink(_) => 12_000,
     }
 }
 

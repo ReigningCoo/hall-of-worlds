@@ -257,6 +257,7 @@ impl ItemKind {
             | Self::Powder
             | Self::Key
             | Self::Recipe
+            | Self::SpellScroll
             | Self::Keepsake
             | Self::Parcel
             | Self::Remains

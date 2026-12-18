@@ -1,10 +1,9 @@
 //! Connected clients: reading their messages, answering them, saving their characters.
 
 use bevy::prelude::*;
-use shared::creature::CreatureKind;
 use shared::protocol::{CharacterId, ServerLink};
 use shared::sheet::{Appearance, Build, Feeling, Sheet};
-use shared::{energy::Energy, gender::Gender, id::Id, item::Inventory};
+use shared::{creature::CreatureKind, energy::Energy, gender::Gender, id::Id, item::Inventory};
 use shared::{poi::ChunkPos, wear::WornLook, world::WorldId};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -101,6 +100,7 @@ mod roads;
 mod role;
 mod role_ask;
 mod rub_ointment;
+mod scroll;
 mod send_position;
 mod send_sheet;
 mod set_online;

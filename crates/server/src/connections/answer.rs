@@ -140,6 +140,9 @@ pub(crate) fn answer(
         }
         ClientMessage::Mark(ask) => client.answer_mark(ask, world),
         ClientMessage::TutorialRead(note) => crate::quests::read_note(client, world, note),
+        ClientMessage::Spellbook(ask) if super::scroll::is_scroll(&ask) => {
+            client.queue(Action::Scroll(ask))
+        }
         ClientMessage::Spellbook(ask) => super::spellbook::answer(client, world, ask),
         ClientMessage::Yeast(ask) => super::feed_yeast::answer(client, world, ask),
         ClientMessage::LookUpItems(ids) => {

@@ -42,7 +42,7 @@ impl PourRefused {
             Self::NotContainers => "Only casks, vessels and bottles can be poured.",
             Self::Itself => "That is the same one.",
             Self::Empty => "There is nothing in it to pour.",
-            Self::Potion => "Potions stay in their bottles.",
+            Self::Potion => "Potions and ink stay in their bottles.",
             Self::Different => "It holds something else.",
             Self::Full => "There is no room for it.",
             Self::NeedsTap => "Drawing from a cask needs a tap.",
@@ -77,7 +77,8 @@ pub fn pour(from: &Item, into: &Item, tap: bool) -> Result<Poured, PourRefused> 
     let Some(liquid) = source.liquid else {
         return Err(PourRefused::Empty);
     };
-    if matches!(liquid, Liquid::Potion(_)) {
+    // Potions stay in their bottles, and so does Ink (counted in scrolls).
+    if matches!(liquid, Liquid::Potion(_) | Liquid::Ink(_)) {
         return Err(PourRefused::Potion);
     }
     if [from, into].iter().any(|item| fermenting(item)) {

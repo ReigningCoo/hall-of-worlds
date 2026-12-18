@@ -90,6 +90,10 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             // For Alum and dyes in the Alchemy panel (tailoring plan PR 1).
             (AlumStone, 1),
             (Dyestuff, 1),
+            // Parchment and spell scrolls (companions' home PR 6): their
+            // leather is always Parchment (`bottled::stock_request`).
+            (ItemKind::Leather, 1),
+            (ItemKind::SpellScroll, 1),
         ],
         BuildingKind::Carpenter => &[
             (SmallBox, 2),

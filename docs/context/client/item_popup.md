@@ -49,3 +49,4 @@ An item's popup, wherever items are drawn (grids, clothes, bin, ground, shops, `
 - Ids are by the item's id, so one item has at most one popup; pointing at an item with a locked popup only keeps that.
 - Order: `follow_pointed` runs in `PostUpdate` after `widgets::ItemsPointed` and before `dom::BuildDocuments`, so a new popup is built and filled the frame it opens.
 - The id row's copy button is reached by moving onto the popup, which a `popup hover` stays open for; its press goes no further (`Pressable`).
+- Spell scrolls (companions' home plan PR 6): "Drop on yourself to add it to your spellbook" or that it is known (`knowledge.rs`'s `Teaches::Spell`), then the spell's tip lines for the reader (`spell::tip_lines`); a bottle of Ink says how many scrolls it still writes (`about.rs`, `item-ink-left`).

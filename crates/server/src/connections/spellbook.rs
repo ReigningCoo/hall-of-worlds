@@ -49,7 +49,9 @@ pub(super) fn answer(client: &mut Client, world: &ServerWorld, ask: SpellbookAsk
         SpellbookAsk::Remove { spell } => book.remove(spell).map(|_| ()),
         SpellbookAsk::Cast { .. }
         | SpellbookAsk::CastDesign { .. }
-        | SpellbookAsk::CastAtItem { .. } => return true,
+        | SpellbookAsk::CastAtItem { .. }
+        | SpellbookAsk::Scribe { .. }
+        | SpellbookAsk::Learn { .. } => return true,
     };
     let stored = matches!(ask, SpellbookAsk::Store { .. }) && done.is_ok();
     if stored {

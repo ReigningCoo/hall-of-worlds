@@ -49,4 +49,11 @@ pub enum SpellbookAsk {
         spell: crate::spell::SpellKey,
         item: crate::id::Id,
     },
+    /// Write a spell in the book onto a scroll (companions' home PR 6): a
+    /// carried piece of Parchment, a bottle of Ink and the spell's Mana
+    /// (`shared::spell_scroll`), the scroll given carried or at the feet.
+    Scribe { spell: crate::spell::SpellKey },
+    /// Learn the spell on a carried scroll, or one lying in reach, using one
+    /// up (`Spellbook::learn_scroll`); a known one is kept.
+    Learn { item: crate::id::Id },
 }

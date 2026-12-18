@@ -218,6 +218,7 @@ fn piece_look(worn: &WornLook) -> Option<Look> {
         | ItemForm::Vegetable(_)
         | ItemForm::Fungus(_)
         | ItemForm::Recipe(_)
+        | ItemForm::SpellScroll(_)
         | ItemForm::Lantern(_) => {
             return None;
         }

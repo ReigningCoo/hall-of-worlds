@@ -30,3 +30,4 @@ Pouring (drinks plan PR 2, `docs/context/drinks.md`): one rule for every contain
 
 - A stack's top one is poured: the server takes it off and gives it back on its own (a new id for counted bottles); one alone changes where it lies, carried or on the ground. The client shows a carried one alone at once and waits for `Inventory` otherwise.
 - The client aims only at carried containers, held from the inventory or from the ground; pouring into something lying on the ground is the server's already, but not aimed at yet.
+- Ink stays in its bottle as potions do (`PourRefused::Potion`, "Potions and ink stay in their bottles.").

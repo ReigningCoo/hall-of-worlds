@@ -564,6 +564,7 @@ fn counted_kinds_are_plain() {
                 | ItemKind::Paste
                 | ItemKind::Powder
                 | ItemKind::Recipe
+                | ItemKind::SpellScroll
                 | ItemKind::Dyestuff
                 | ItemKind::Colourant
                 | ItemKind::Glaze
