@@ -109,9 +109,11 @@ inn-staff-hello = Can't stop, I'm working.
 
 ## Rooms for sale (companions plan PR 6): Garrick and the barkeeps.
 
-inn-rooms-head = Larger rooms upstairs, yours on every world:
-# $tier: the room's tier, 2 to 4. $price: what it costs, in coins ("2 gold").
-inn-room-buy = Room { $tier }: { $price }
+inn-rooms-head = Rooms upstairs, yours on every world. A larger one takes your things with it:
+# $price: what it costs, in coins ("2 gold"), the words on its button.
+inn-room-buy = { $price }
+# The room the character has, in place of a price.
+inn-room-owned = Owned
 inn-room-bought = It's yours, and your things are in it already. The door's open for you and nobody else.
 inn-room-had = That room's already yours.
 inn-room-smaller = You've a bigger room than that already.
