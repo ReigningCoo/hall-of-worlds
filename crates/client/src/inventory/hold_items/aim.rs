@@ -47,14 +47,16 @@ pub(super) fn aim_at(
     let front = over.front.and_then(|front| {
         let up = std::iter::once(front).chain(parents.iter_ancestors(front));
         up.filter_map(|entity| marks.get(entity).ok()).find(
-            |(bin, drop, body, gifts, text, slot)| {
-                *bin || *drop || *body || gifts.is_some() || text.is_some() || slot.is_some()
+            |(bin, drop, body, gifts, text, slot, given)| {
+                let other = gifts.is_some() || text.is_some() || slot.is_some();
+                *bin || *drop || *body || other || given.is_some()
             },
         )
     });
     let on_slot = front.and_then(|marks| marks.5).map(|slot| slot.0);
+    let on_given = front.and_then(|marks| marks.6).copied();
     let (on_bin, on_drop, on_body, on_gifts, on_text) = front
-        .map(|(is_bin, is_drop, is_body, gifts, text, _)| {
+        .map(|(is_bin, is_drop, is_body, gifts, text, _, _)| {
             (
                 is_bin,
                 is_drop,
@@ -83,6 +85,10 @@ pub(super) fn aim_at(
     over_text.set_if_neq(HeldOverText(on_text));
     if on_text.is_some() {
         return Target::Nowhere;
+    }
+    if let Some(given) = on_given {
+        // Given to one of the player's own companions (`given`).
+        return super::given::given_aim(&carried.0, holding, held.id, given);
     }
     if let Some(slot) = on_slot {
         // Only a whole bag that is carried can be tied.

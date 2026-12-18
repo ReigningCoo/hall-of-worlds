@@ -88,9 +88,9 @@ impl MobSpells {
     }
 
     /// Lays `effect` on it in place of one from the same source (entangling,
-    /// `entangle.rs`).
+    /// `entangle.rs`), or one it replaces (food: `Source::replaced_by`).
     pub(super) fn lay(&mut self, effect: Effect) {
-        self.effects.retain(|old| old.source != effect.source);
+        (self.effects).retain(|old| !old.source.replaced_by(effect.source));
         self.effects.push(effect);
     }
 
@@ -124,7 +124,8 @@ impl MobSpells {
         self.pace = totals.per_mille(Stat::Speed);
         // Attributes moved by a Blessing, a Weakness, a wound or a potion.
         let weakened = self.is_under(Source::Coated(Wound::Weakening));
-        let drunk = (self.effects.iter()).any(|e| matches!(e.source, Source::Potion(_)));
+        let drunk = (self.effects.iter())
+            .any(|e| matches!(e.source, Source::Potion(_)) || super::companion::feeds(e.source));
         let blessed = self.has(BLESSED) || self.has(WEAKENED) || weakened || drunk;
         self.attributes = blessed.then(|| totals.attributes(base));
         if !self.effects.iter().any(|e| drains(e.source)) {
@@ -219,6 +220,8 @@ pub(crate) fn lay_on_mob(
 impl Mob {
     /// Works out what its spells do again at `tick`, its pace too.
     pub(super) fn refresh_spells(&mut self, tick: u64) {
+        // What eating restores ends with its effects (`companion::fed_restore`).
+        self.vitals.settle(self.limits(), tick);
         self.spells.refresh(tick, &self.attributes);
         self.repace(tick);
     }

@@ -44,7 +44,7 @@ pub(super) fn eat_fruit(
 
 /// The servings left of a cut fruit, vegetable or fungus, back where it came
 /// from.
-pub(super) fn put_back(client: &mut Client, world: &mut ServerWorld, rest: Item, carried: bool) {
+pub(crate) fn put_back(client: &mut Client, world: &mut ServerWorld, rest: Item, carried: bool) {
     let rest = match carried {
         true => match client.inventory.give(rest, world.stacks, &mut new_id) {
             Ok(()) => return,

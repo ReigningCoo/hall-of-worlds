@@ -1,7 +1,8 @@
 //! A client's asks of its companions (`ClientMessage::Companion`): stance,
 //! script, toggles, a new name, letting one go (`dismiss.rs`), or at The Way
 //! Inn calling one or leaving it there (`inn.rs`), training a pet
-//! (`training.rs`) or telling it to do a trick it knows. Each is checked to be theirs; scripts
+//! (`training.rs`), telling it to do a trick it knows, or giving it
+//! something to eat, drink, read or learn (`given.rs`). Each is checked to be theirs; scripts
 //! and toggles are a hireling's only.
 
 use shared::companion::{CompanionAsk, CompanionRefusal, Trick};
@@ -26,6 +27,14 @@ pub(crate) fn ask(
         CompanionAsk::Leave(id) => super::inn::leave(client, world, id),
         CompanionAsk::Train { who, trick } => {
             return super::training::start(client, world, who, trick);
+        }
+        CompanionAsk::Give { who, item } => {
+            let given = super::given::give(client, world, (who, item));
+            // What was carried changed, or was put right.
+            if !client.send_inventory() {
+                return false;
+            }
+            given
         }
         _ => change(client, &ask),
     };
@@ -75,7 +84,8 @@ fn change(client: &mut Client, ask: &CompanionAsk) -> Result<Id, CompanionRefusa
         CompanionAsk::Dismiss(_)
         | CompanionAsk::Call(_)
         | CompanionAsk::Leave(_)
-        | CompanionAsk::Train { .. } => {}
+        | CompanionAsk::Train { .. }
+        | CompanionAsk::Give { .. } => {}
     }
     Ok(who)
 }

@@ -45,6 +45,14 @@ companion-hireling-gone = They have found other work today.
 companion-too-dear = You need { $wage } copper for the first day's wage.
 companion-no-room-change = There is no room in your pack for the change.
 companion-escort-stays = You promised to see them home: give up the quest to let them go.
+companion-wont-eat = They won't take that.
+companion-too-far = They are too far away to take it.
+companion-unconscious = They are knocked out.
+companion-knows-recipe = That recipe is in their recipe book already.
+companion-knows-spell = That spell is in their spellbook already.
+companion-spellbook-full = Their spellbook is full.
+companion-cant-cast-yet = Their Magic can't cast that spell yet.
+companion-still-cooling = They drank a potion like that too lately.
 
 # Training a pet (`shared::companion::Trained`).
 

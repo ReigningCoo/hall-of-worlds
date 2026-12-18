@@ -16,6 +16,7 @@ use shared::mob::EntityLook;
 
 use super::entry::spawn_entry;
 use super::members::MembersCanvas;
+use crate::common::companions::TakesGiven;
 use crate::common::{OwnGroup, ServerTick};
 use crate::effect_bar::timed;
 
@@ -36,6 +37,9 @@ pub(super) struct Entry {
     pub effects: Vec<Effect>,
     /// A companion under its owner's entry: smaller and right-aligned.
     pub small: bool,
+    /// One of the player's own companions: things are given to it by
+    /// letting go of them on its entry (`TakesGiven`).
+    pub given: Option<TakesGiven>,
 }
 
 /// What the entries show at tick `now` (`None` before it is known): the
@@ -63,6 +67,7 @@ pub(super) fn shown(group: &OwnGroup, now: Option<f64>) -> Vec<Entry> {
             bars: (member.online, member.online),
             effects: showing(group.effects.get(&member.id), member.online),
             small: false,
+            given: None,
         });
         entries.extend(companions_of(Some(member.id)));
     }
@@ -91,6 +96,13 @@ fn companion_entry(
         bars: (true, mana && !pet),
         effects: showing(Some(&shown.effects), true),
         small,
+        given: (look.companion.as_ref())
+            .filter(|c| Some(c.owner) == group.me)
+            .map(|c| TakesGiven {
+                who: look.id,
+                kind: c.kind,
+                creature: look.kind,
+            }),
     }
 }
 

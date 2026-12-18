@@ -7,13 +7,21 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CompanionRefusal {
     /// Animals allows no more pets with you.
-    TooManyPets { most: u8 },
+    TooManyPets {
+        most: u8,
+    },
     /// Leading allows no more hirelings with you.
-    TooManyHirelings { most: u8 },
+    TooManyHirelings {
+        most: u8,
+    },
     /// No more companions with you than a group's size.
-    TooManyWithYou { most: u8 },
+    TooManyWithYou {
+        most: u8,
+    },
     /// The group's slots (players, invites and hirelings) are full.
-    GroupFull { size: u8 },
+    GroupFull {
+        size: u8,
+    },
     /// That companion isn't the player's.
     NotYours,
     /// Only hirelings have scripts and toggles.
@@ -38,7 +46,9 @@ pub enum CompanionRefusal {
     /// It knows that trick already.
     KnowsTrick,
     /// Its Intellect allows it no more tricks.
-    TooManyTricks { most: u8 },
+    TooManyTricks {
+        most: u8,
+    },
     /// It hasn't learned that trick.
     UnknownTrick,
     /// Training needs it beside you, with you, and up.
@@ -50,16 +60,33 @@ pub enum CompanionRefusal {
     /// They have been hired already, or aren't on today's board.
     HirelingGone,
     /// Not enough coins carried for the first day's wage.
-    TooDear { wage: u32 },
+    TooDear {
+        wage: u32,
+    },
     /// No room in the pack for the change.
     NoRoomForChange,
     /// Someone escorted can't be let go: giving up the quest does that.
     EscortStays,
+    /// It won't eat or use that (PR 7 of the companions' home plan).
+    WontEat,
+    /// Too far away to hand it over.
+    TooFar,
+    /// Knocked out: it can take nothing.
+    Unconscious,
+    /// Its recipe book has that recipe.
+    KnowsRecipe,
+    /// Its spellbook has that spell, or is full.
+    KnowsSpell,
+    SpellbookFull,
+    /// Its Magic skills can't cast that spell yet.
+    CantCastYet,
+    /// It drank a potion like it too lately.
+    StillCooling,
 }
 
 impl CompanionRefusal {
     /// Every kind, with sample values (tests).
-    pub const SAMPLES: [Self; 24] = [
+    pub const SAMPLES: [Self; 32] = [
         Self::TooManyPets { most: 1 },
         Self::TooManyHirelings { most: 2 },
         Self::TooManyWithYou { most: 6 },
@@ -84,6 +111,14 @@ impl CompanionRefusal {
         Self::TooDear { wage: 20 },
         Self::NoRoomForChange,
         Self::EscortStays,
+        Self::WontEat,
+        Self::TooFar,
+        Self::Unconscious,
+        Self::KnowsRecipe,
+        Self::KnowsSpell,
+        Self::SpellbookFull,
+        Self::CantCastYet,
+        Self::StillCooling,
     ];
 
     /// Its message in `companion.ftl`.
@@ -113,6 +148,14 @@ impl CompanionRefusal {
             Self::TooDear { .. } => "companion-too-dear",
             Self::NoRoomForChange => "companion-no-room-change",
             Self::EscortStays => "companion-escort-stays",
+            Self::WontEat => "companion-wont-eat",
+            Self::TooFar => "companion-too-far",
+            Self::Unconscious => "companion-unconscious",
+            Self::KnowsRecipe => "companion-knows-recipe",
+            Self::KnowsSpell => "companion-knows-spell",
+            Self::SpellbookFull => "companion-spellbook-full",
+            Self::CantCastYet => "companion-cant-cast-yet",
+            Self::StillCooling => "companion-still-cooling",
         }
     }
 

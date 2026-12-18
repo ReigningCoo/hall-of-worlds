@@ -26,6 +26,7 @@ mod dismiss;
 mod escort;
 mod gear;
 mod give;
+mod given;
 mod hire;
 mod inn;
 mod keep;
@@ -154,6 +155,8 @@ impl Kept {
 
 #[cfg(test)]
 mod gear_tests;
+#[cfg(test)]
+mod given_tests;
 #[cfg(test)]
 mod inn_tests;
 #[cfg(test)]

@@ -17,11 +17,12 @@
 //! hirelings' wages and coin shares (`wages`) and how their morale moves
 //! (`morale_rules`); escortees' patience on the way home (`escort`); the
 //! job a hireling is hired for (`Job`); a hireling's own skill sheet
-//! (`skills`).
+//! (`skills`); what it does with something let go of on it (`fed`).
 
 mod ask;
 pub mod board;
 pub mod escort;
+pub mod fed;
 mod job;
 mod keeping;
 mod kind;
@@ -63,6 +64,8 @@ pub use wages::shares_of;
 
 #[cfg(test)]
 mod escort_tests;
+#[cfg(test)]
+mod fed_tests;
 #[cfg(test)]
 mod morale_tests;
 #[cfg(test)]

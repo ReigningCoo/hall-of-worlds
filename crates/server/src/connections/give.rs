@@ -9,7 +9,7 @@ use crate::ServerWorld;
 use crate::ids::new_id;
 
 /// Into what is carried, or onto the ground if there is no room.
-pub(super) fn give(client: &mut Client, world: &mut ServerWorld, item: Item) {
+pub(crate) fn give(client: &mut Client, world: &mut ServerWorld, item: Item) {
     if let Err(item) = client.inventory.give(item, world.stacks, &mut new_id) {
         crate::ground::put_down(client, world, item);
         client.ground_told.again = true;

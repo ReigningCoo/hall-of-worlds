@@ -30,6 +30,16 @@ impl OwnCompanions {
     }
 }
 
+/// On something standing for one of the player's own companions (its entry
+/// down the left, `group`): what is held let go of on it is given to it to
+/// eat, drink, read or learn (companions' home plan PR 7, `inventory`).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TakesGiven {
+    pub who: Id,
+    pub kind: shared::companion::CompanionKind,
+    pub creature: shared::creature::CreatureKind,
+}
+
 /// Opens (or raises) the Companions panel: the Group panel's Companions
 /// button and the menu of choices' Companions.
 #[derive(Message, Clone, Copy, Debug)]

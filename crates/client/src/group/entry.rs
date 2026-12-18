@@ -87,7 +87,11 @@ pub(super) fn spawn_entry(column: &mut ChildSpawnerCommands, entry: &Entry, asse
         Pressable,
         MemberEntry(entry.id),
     );
-    column.spawn(shown).with_children(|inside| {
+    let mut spawned = column.spawn(shown);
+    if let Some(given) = entry.given {
+        spawned.insert(given);
+    }
+    spawned.with_children(|inside| {
         spawn_portrait(inside, entry, sizes.portrait);
         let side = Node {
             flex_direction: FlexDirection::Column,
