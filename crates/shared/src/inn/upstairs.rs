@@ -2,7 +2,8 @@
 //! between them with the stairs in its middle) and bedrooms on every side
 //! (`bedrooms.rs`), each tier one size: the smallest beside the crossbar,
 //! the largest in the far north corners. Some of them, a tier each, are
-//! players' own rooms (`OwnRoom`, `own_rooms`); the rest are locked for now.
+//! players' own rooms (`OwnRoom`, `own_rooms`); the rest are locked for now,
+//! as are the two large spare rooms in the middle (`spare.rs`).
 
 use super::builder::{Built, span};
 use super::spots::{MIDDLE_X, STAIRS};
@@ -13,6 +14,7 @@ use crate::site::Rect;
 pub(super) use bedrooms::size;
 
 mod bedrooms;
+mod spare;
 
 /// The west leg's columns; the east leg is its mirror.
 const LEG_X: (i64, i64) = (9, 10);
@@ -41,6 +43,10 @@ pub(super) fn build() -> Built {
         // and plain bedrooms are for later.
         let locked = !bedroom.own || tier > OPEN_TIER;
         built.door(bedroom.door, Some(room), locked);
+    }
+    for spare in spare::plan() {
+        let room = built.room(RoomKind::Spare, spare.rects);
+        built.door(spare.door, Some(room), true);
     }
     built
 }
