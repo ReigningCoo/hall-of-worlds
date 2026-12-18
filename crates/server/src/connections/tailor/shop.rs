@@ -10,19 +10,21 @@ use shared::item::Item;
 use shared::tailoring::{TailoringOrder, Tailorshop};
 
 use crate::ServerWorld;
-use crate::connections::Client;
 use crate::connections::fire_faced::{fire_faced, fire_near};
-use crate::sites::bench_tools;
+use crate::connections::stand::Stand;
+use crate::sites::{BenchKey, bench_tools};
 
 /// The tailoring benches.
 const BENCHES: [Craft; 3] = [Craft::SpinningWheel, Craft::Loom, Craft::TailorTable];
 
 /// The workshop found for an order, owning what `Tailorshop` borrows.
-pub(super) struct ShopHere {
+pub(crate) struct ShopHere {
     /// The bench's tools and which bench, if at one.
     pub(super) bench: Option<(Vec<Item>, Craft)>,
     pub(super) town: bool,
     pub(super) heat: bool,
+    /// The bench faced, whose tools wear first.
+    pub(super) faced: Option<(BenchKey, Craft)>,
 }
 
 impl ShopHere {
@@ -37,10 +39,11 @@ impl ShopHere {
     }
 }
 
-/// The workshop the player is at for `order`; `Err` if it asks for a bench
+/// The workshop someone at `stand` is at for `order` (a player, or a
+/// hireling: companions' home plan PR 12a); `Err` if it asks for a bench
 /// they aren't at, facing it.
 pub(super) fn tailorshop_here(
-    client: &Client,
+    stand: Stand,
     world: &mut ServerWorld,
     order: &TailoringOrder,
 ) -> Result<ShopHere, ()> {
@@ -48,23 +51,23 @@ pub(super) fn tailorshop_here(
         bench: None,
         town: false,
         heat: false,
+        faced: stand.faced_bench(order.bench),
     };
-    let visit = client.visit.as_ref();
     if let Some(asked) = order.bench {
-        let bench = visit.ok_or(())?.bench_faced(client.heading).ok_or(())?;
+        let bench = stand.bench_faced().ok_or(())?;
         if !BENCHES.contains(&bench.craft) || !bench.piece.cells().any(|cell| cell == asked) {
             return Err(());
         }
         let tools = bench_tools(world, bench.key, bench.craft).tools().to_vec();
         here.bench = Some((tools, bench.craft));
-        here.heat = fire_near(client, world);
+        here.heat = fire_near(stand, world);
         return Ok(here);
     }
-    if (visit.and_then(|visit| visit.site())).is_some_and(|site| town_tailor(site.kind())) {
+    if stand.site_kind().is_some_and(town_tailor) {
         here.town = true;
         here.heat = true;
         return Ok(here);
     }
-    here.heat = fire_faced(client, world);
+    here.heat = fire_faced(stand, world);
     Ok(here)
 }

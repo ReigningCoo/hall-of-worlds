@@ -66,7 +66,7 @@ pub(super) fn jewelshop_here(
         }
         let now = fire_now(world);
         let tools = bench_tools(world, bench.key, bench.craft);
-        let near = fire_near(client, world);
+        let near = fire_near(crate::connections::stand::Stand::of(client), world);
         match bench.craft {
             Craft::JewellersBench => {
                 let lit = tools.is_lit(now);
@@ -103,7 +103,7 @@ pub(super) fn jewelshop_here(
     // A town's Jeweller's Bench is always lit (`crafting_bench::town_jewellers_bench`).
     here.heat = Heat {
         furnace: here.town,
-        flame: here.town || fire_faced(client, world),
+        flame: here.town || fire_faced(crate::connections::stand::Stand::of(client), world),
     };
     Ok(here)
 }

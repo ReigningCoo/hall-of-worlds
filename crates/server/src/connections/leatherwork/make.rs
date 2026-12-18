@@ -14,36 +14,36 @@ use shared::leatherwork::{MakeChecked, make, part_uses, rolled};
 use shared::protocol::Leathered;
 
 use crate::ServerWorld;
-use crate::connections::Client;
-use crate::connections::give::give;
+use crate::connections::hands::Hands;
 use crate::ids::new_id;
 
 /// Takes `used` from the carried piece `part`, keeping the rest.
-fn take_from(client: &mut Client, part: &Item, used: MaterialUse) {
+fn take_from(hands: &mut impl Hands, part: &Item, used: MaterialUse) {
     let mut left = part.clone();
     match take_material(&mut left, used, new_id()) {
-        Some(Taken::Whole) => drop(client.inventory.take_one(part.id, &mut new_id)),
+        Some(Taken::Whole) => drop(hands.inventory_mut().take_one(part.id, &mut new_id)),
         Some(Taken::Cut(_)) => {
-            client.inventory.replace_carried(left);
+            hands.inventory_mut().replace_carried(left);
         }
         None => {}
     }
 }
 
 /// Takes a carried bottle and gives it back empty.
-fn empty_bottle(client: &mut Client, world: &mut ServerWorld, id: Id) {
-    if let Some(bottle) = client.inventory.take_one(id, &mut new_id) {
-        give(client, world, brewed_into(bottle, None));
+fn empty_bottle(hands: &mut impl Hands, world: &mut ServerWorld, id: Id) {
+    if let Some(bottle) = hands.inventory_mut().take_one(id, &mut new_id) {
+        hands.give(world, brewed_into(bottle, None));
     }
 }
 
 /// Takes `count` of the carried metal of `kind` among `metal`, stack by
 /// stack.
-fn take_metal(client: &mut Client, metal: &[Item], kind: ItemKind, mut count: u32) {
+fn take_metal(hands: &mut impl Hands, metal: &[Item], kind: ItemKind, mut count: u32) {
     for part in metal.iter().filter(|part| part.kind == kind) {
         let here = count.min(part.count());
-        let lifted = client.inventory.lift_count(part.id, here, &mut new_id);
-        lifted.and_then(|lifted| client.inventory.hand_over(lifted));
+        let carried = hands.inventory_mut();
+        let lifted = carried.lift_count(part.id, here, &mut new_id);
+        lifted.and_then(|lifted| carried.hand_over(lifted));
         count -= here;
     }
 }
@@ -51,7 +51,7 @@ fn take_metal(client: &mut Client, metal: &[Item], kind: ItemKind, mut count: u3
 /// Lands a checked making with these chance and luck rolls: what it made,
 /// or `None` if its pieces no longer give enough (nothing is taken then).
 pub(super) fn land_make(
-    client: &mut Client,
+    hands: &mut impl Hands,
     world: &mut ServerWorld,
     checked: &MakeChecked,
     (chance_roll, luck_roll): (u32, u32),
@@ -60,7 +60,7 @@ pub(super) fn land_make(
     let uses = checked.with_making(|making| part_uses(making, checked.product, work_piece));
     let uses = (uses.inspect_err(|why| debug!("Not at leatherwork: {why:?}"))).ok()?;
     for (part, used) in checked.leather.iter().zip(&uses.leather) {
-        take_from(client, part, *used);
+        take_from(hands, part, *used);
     }
     if let Some(thread) = &checked.thread {
         let used = MaterialUse {
@@ -68,29 +68,29 @@ pub(super) fn land_make(
             waste_percent: 0,
         };
         match thread.stock() {
-            Some(_) => take_from(client, thread, used),
-            None => drop(client.inventory.take_one(thread.id, &mut new_id)),
+            Some(_) => take_from(hands, thread, used),
+            None => drop(hands.inventory_mut().take_one(thread.id, &mut new_id)),
         }
     }
     take_metal(
-        client,
+        hands,
         &checked.metal,
         ItemKind::Buckle,
         checked.product.buckles,
     );
-    take_metal(client, &checked.metal, ItemKind::Rivets, uses.rivets);
+    take_metal(hands, &checked.metal, ItemKind::Rivets, uses.rivets);
     let bottles = checked
         .water
         .iter()
         .chain(checked.finish.as_ref().map(|(_, id)| id));
     for &bottle in bottles.collect::<Vec<_>>() {
-        empty_bottle(client, world, bottle);
+        empty_bottle(hands, world, bottle);
     }
     let Some(quality) = rolled(&checked.planned, chance_roll, luck_roll) else {
         return Some(Leathered::Failed);
     };
     let made_at = Some(world.made_now());
-    let wearer = client.inventory.creature;
+    let wearer = hands.inventory().creature;
     let history = checked.planned.history.clone();
     let made = checked.with_making(|making| {
         let product = checked.product;
@@ -111,6 +111,6 @@ pub(super) fn land_make(
         count: made.count(),
         quality: made.quality.unwrap_or(Quality::Common),
     };
-    give(client, world, made);
+    hands.give(world, made);
     Some(told)
 }

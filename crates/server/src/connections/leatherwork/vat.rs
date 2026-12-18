@@ -11,6 +11,7 @@ use super::shop::vat_here;
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::connections::give::give;
+use crate::connections::stand::Stand;
 use crate::ids::new_id;
 use crate::sites::keep_bench;
 
@@ -21,7 +22,7 @@ pub(in crate::connections) fn answer_vat(
     world: &mut ServerWorld,
     ask: VatAsk,
 ) -> bool {
-    let Ok((key, mut tools)) = vat_here(client, world, ask.bench) else {
+    let Ok((key, mut tools)) = vat_here(Stand::of(client), world, ask.bench) else {
         return client.link.send(&ServerMessage::Bench(BenchNews::Refused));
     };
     if ask.take {
@@ -50,7 +51,7 @@ pub(super) fn tell_vat(
     world: &mut ServerWorld,
     bench: Option<(i64, i64)>,
 ) -> bool {
-    let Ok((_, tools)) = vat_here(client, world, bench) else {
+    let Ok((_, tools)) = vat_here(Stand::of(client), world, bench) else {
         return true;
     };
     let news = BenchNews::Vat {

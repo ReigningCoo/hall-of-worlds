@@ -8,14 +8,13 @@
 
 use shared::companion::{Task, Worked};
 use shared::cooking::{Checked, CookOrder, CookingSkills, Ingredients, RecipeFill, run_ticks};
-use shared::facing::Heading;
-use shared::spot::Spot;
 
 use super::hands::HirelingHands;
 use super::run::{Begun, Place};
+use super::stand::stand_of;
 use crate::ServerWorld;
 use crate::connections::Client;
-use crate::connections::cook_run::cook_kitchen::{KitchenHere, Stand, kitchen_here};
+use crate::connections::cook_run::cook_kitchen::{KitchenHere, kitchen_here};
 use crate::connections::cook_run::{CookRan, check_cook, cook_run};
 use crate::connections::hand_to_receive_box;
 
@@ -34,20 +33,8 @@ fn prepare(
     else {
         return None;
     };
-    let who = client.companions.kept[i].save.companion.id;
-    let (visit, spot, heading) = match place {
-        Place::Here(level) => {
-            let (spot, heading, _) = world.at_work(level, who)?;
-            (client.visit.as_ref(), spot, heading)
-        }
-        Place::Away => (None, Spot::default(), Heading::default()),
-    };
-    let stand = Stand {
-        visit,
-        spot,
-        heading,
-        world_position: client.world_position(),
-    };
+    let hands = HirelingHands::of(client, world, i)?;
+    let stand = stand_of(client, world, (i, place), hands.size())?;
     let bench = job.work.at;
     // Only the hearth asked for matters to finding the kitchen.
     let asked = CookOrder {
@@ -59,7 +46,6 @@ fn prepare(
         count: 1,
     };
     let here = kitchen_here(stand, world, &asked).ok()?;
-    let hands = HirelingHands::of(client, world, i)?;
     let fill = RecipeFill {
         kitchen: here.kitchen(),
         bench,

@@ -9,16 +9,18 @@ use shared::item::Item;
 use shared::smithing::{ForgeHeat, SmithingOrder, Smithy};
 
 use crate::ServerWorld;
-use crate::connections::Client;
-use crate::sites::bench_tools;
+use crate::connections::stand::Stand;
 use crate::sites::campfires::fire_now;
+use crate::sites::{BenchKey, bench_tools};
 
 /// The smithy found for an order, owning what `Smithy` borrows.
-pub(super) struct SmithyHere {
+pub(crate) struct SmithyHere {
     /// The Forge's tools, if at one.
     pub(super) bench: Option<Vec<Item>>,
     pub(super) town: bool,
     pub(super) heat: ForgeHeat,
+    /// The Forge faced, whose tools wear first.
+    pub(super) faced: Option<(BenchKey, Craft)>,
 }
 
 impl SmithyHere {
@@ -32,10 +34,11 @@ impl SmithyHere {
     }
 }
 
-/// The smithy the player is at for `order`; `Err` if it asks for a Forge
+/// The smithy someone at `stand` is at for `order` (a player, or a
+/// hireling: companions' home plan PR 12a); `Err` if it asks for a Forge
 /// they aren't at, facing it.
 pub(super) fn smithy_here(
-    client: &Client,
+    stand: Stand,
     world: &mut ServerWorld,
     order: &SmithingOrder,
 ) -> Result<SmithyHere, ()> {
@@ -43,13 +46,10 @@ pub(super) fn smithy_here(
         bench: None,
         town: false,
         heat: ForgeHeat::default(),
+        faced: stand.faced_bench(order.bench),
     };
-    let visit = client.visit.as_ref();
     if let Some(asked) = order.bench {
-        let bench = visit.ok_or(())?.bench_faced(client.heading).ok_or(())?;
-        if bench.craft != Craft::Forge || !bench.piece.cells().any(|cell| cell == asked) {
-            return Err(());
-        }
+        let bench = stand.asked_bench(Craft::Forge, asked).ok_or(())?;
         let now = fire_now(world);
         let tools = bench_tools(world, bench.key, bench.craft);
         here.heat = ForgeHeat {
@@ -60,7 +60,7 @@ pub(super) fn smithy_here(
         here.bench = Some(tools.tools().to_vec());
         return Ok(here);
     }
-    if visit.is_some_and(|visit| visit.site().is_some_and(|site| town_forge(site.kind()))) {
+    if stand.site_kind().is_some_and(town_forge) {
         here.town = true;
         // A town's forge is always lit (`crafting_bench::town_forge`).
         here.heat = ForgeHeat {

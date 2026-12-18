@@ -18,7 +18,9 @@
 //! (`morale_rules`); escortees' patience on the way home (`escort`); the
 //! job a hireling is hired for (`Job`); a hireling's own skill sheet
 //! (`skills`); what it does with something let go of on it (`fed`); its
-//! Character panel's news and moves (`CompanionSheet`, `GearPlace`).
+//! Character panel's news and moves (`CompanionSheet`, `GearPlace`); its
+//! work at a craft (`Work`) with its own things standing in for its
+//! owner's (`stand_in`).
 
 mod ask;
 pub mod board;
@@ -41,11 +43,13 @@ mod script;
 mod sheet;
 pub mod skills;
 mod stance;
+pub mod stand_in;
 pub mod tame;
 pub mod training;
 mod trick;
 mod wages;
 mod work;
+mod work_names;
 pub mod work_repair;
 
 pub use ask::CompanionAsk;

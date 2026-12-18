@@ -12,16 +12,14 @@ use shared::item::{Item, Quality};
 use shared::protocol::Woodworked;
 use shared::woodwork::{Fit, MakeChecked, make, part_uses, rolled};
 
-use super::take::{keep_rest, take_piece};
 use crate::ServerWorld;
-use crate::connections::Client;
-use crate::connections::give::give;
+use crate::connections::hands::{Hands, keep_rest, take_piece};
 use crate::ids::new_id;
 
 /// Lands a checked making with these chance and luck rolls: what it made,
 /// or `None` if its parts no longer give enough (nothing is taken then).
 pub(super) fn land_make(
-    client: &mut Client,
+    hands: &mut impl Hands,
     world: &mut ServerWorld,
     checked: &MakeChecked,
     (chance_roll, luck_roll): (u32, u32),
@@ -35,28 +33,29 @@ pub(super) fn land_make(
         let mut left = part.clone();
         match take_material(&mut left, *used, new_id()) {
             Some(Taken::Whole) => {
-                take_piece(client, world, part.id);
+                take_piece(hands, world, part.id);
             }
-            Some(Taken::Cut(_)) => keep_rest(client, world, left),
+            Some(Taken::Cut(_)) => keep_rest(hands, world, left),
             None => {}
         }
     }
     for part in &checked.metal {
         let count = Fit::of(part).map_or(1, |fit| checked.product.uses_of(fit));
-        let lifted = client.inventory.lift_count(part.id, count, &mut new_id);
-        lifted.and_then(|lifted| client.inventory.hand_over(lifted));
+        let carried = hands.inventory_mut();
+        let lifted = carried.lift_count(part.id, count, &mut new_id);
+        lifted.and_then(|lifted| carried.hand_over(lifted));
     }
     if let Some((_, bottle)) = &checked.finish
-        && let Some(bottle) = client.inventory.take_one(*bottle, &mut new_id)
+        && let Some(bottle) = hands.inventory_mut().take_one(*bottle, &mut new_id)
     {
-        give(client, world, brewed_into(bottle, None));
+        hands.give(world, brewed_into(bottle, None));
     }
     let workbench = checked.place.workbench;
     let Some(quality) = rolled(&checked.planned, workbench, chance_roll, luck_roll) else {
         return Some(Woodworked::Failed);
     };
     let made_at = Some(world.made_now());
-    let wearer = client.inventory.creature;
+    let wearer = hands.inventory().creature;
     let history = checked.planned.history.clone();
     let made = checked.with_making(|making| {
         let product = checked.product;
@@ -85,9 +84,9 @@ pub(super) fn land_make(
         quality: made.item.quality.unwrap_or(Quality::Common),
         kindling: made.kindling.as_ref().map_or(0, Item::count),
     };
-    give(client, world, made.item);
+    hands.give(world, made.item);
     if let Some(kindling) = made.kindling {
-        give(client, world, kindling);
+        hands.give(world, kindling);
     }
     Some(told)
 }

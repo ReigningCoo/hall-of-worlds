@@ -51,6 +51,24 @@ impl Workers {
         self.listed.insert(form, listed);
     }
 
+    /// The most runs `form`'s count goes to: the player's `own`, or as many
+    /// as a hireling may be asked (its own pack is the server's to check).
+    pub fn most(&self, form: &str, own: u32) -> u32 {
+        match self.of(form) {
+            Some(_) => shared::cooking::MOST_REPEATS,
+            None => own,
+        }
+    }
+
+    /// Whether Start can be pressed on `form`: `own` for the player,
+    /// `theirs` (the order can be written) for a hireling.
+    pub fn ready(&self, form: &str, own: bool, theirs: bool) -> bool {
+        match self.of(form) {
+            Some(_) => theirs,
+            None => own,
+        }
+    }
+
     /// A choice on `form`'s dropdown taken in: whether `event` was one.
     pub fn press(&mut self, event: &UiEvent, form: &'static str) -> bool {
         let ((at, "worker"), UiValue::Choice { index, .. }) = (event.id.parts(), &event.value)

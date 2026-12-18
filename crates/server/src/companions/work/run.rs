@@ -110,6 +110,7 @@ fn begin(client: &mut Client, world: &mut ServerWorld, i: usize, place: Place) -
         shared::companion::Task::Repair { item } => {
             super::repair::begin(client, world, i, place, *item)
         }
+        _ => super::crafts::begin(client, world, i, place),
     }
 }
 
@@ -124,6 +125,7 @@ fn land(client: &mut Client, world: &mut ServerWorld, i: usize, place: Place, ti
         shared::companion::Task::Repair { item } => {
             super::repair::land(client, world, i, place, (*item, tick))
         }
+        _ => super::crafts::land(client, world, i, place, tick),
     };
     let Some(worked) = worked else {
         return stop(client, world, i, WorkStop::RanOut);

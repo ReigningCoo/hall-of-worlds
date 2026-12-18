@@ -9,26 +9,23 @@
 //! offcuts (`tailor/land.rs`). Each step's sub-skill is practised either
 //! way. Then the next run begins, until `count` runs are done or what it
 //! needs runs out. Moving or being harmed calls it off, repeats and all
-//! (`stop_collecting`).
+//! (`stop_collecting`). A run itself is anyone's (`tailor/run.rs`): a
+//! hireling's too (companions' home plan PR 12a).
 
-use bevy::prelude::*;
 use shared::ability::Ability;
-use shared::alchemy::CERTAIN;
 use shared::protocol::{Landed, ServerMessage};
-use shared::rng::Seed;
-use shared::tailoring::{TAILOR_PRACTICE, TailorChecked, TailoringOrder, Tool, run_ticks};
+use shared::tailoring::TailoringOrder;
 
 use super::Client;
 use super::action::Action;
-use super::bench::{faced_bench, wear_tool};
-use super::give::practise;
+use super::stand::Stand;
 use crate::ServerWorld;
 use crate::combat::{Act, Pending};
-use crate::ids::new_id;
-use shop::{ShopHere, tailorshop_here};
+pub(crate) use run::{check_tailor, tailor_run, tailor_ticks};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod land;
+mod run;
 mod shop;
 
 /// `ClientMessage::Tailor`: the order kept for when it begins, and Tailor
@@ -45,27 +42,6 @@ pub(super) fn ask_tailor(client: &mut Client, mut order: TailoringOrder) -> bool
     true
 }
 
-/// The workshop and one run of the kept order checked, or `None` if it
-/// can't be run now.
-fn checked(
-    client: &Client,
-    world: &mut ServerWorld,
-    order: &TailoringOrder,
-) -> Option<(ShopHere, TailorChecked)> {
-    let Ok(here) = tailorshop_here(client, world, order) else {
-        debug!("Not at tailoring: not at the bench asked for");
-        return None;
-    };
-    let skills = &client.sheet.skills;
-    match (client.inventory).check_tailoring(order, &here.shop(), skills) {
-        Ok(checked) => Some((here, checked)),
-        Err(why) => {
-            debug!("Not at tailoring: {why:?}");
-            None
-        }
-    }
-}
-
 /// Tailor asked for with the order kept (`tailoring`): a run begins if what
 /// is carried and the workshop allow it. Whether the client is still there,
 /// and what it cost.
@@ -73,13 +49,12 @@ pub(super) fn start_tailor(client: &mut Client, world: &mut ServerWorld) -> (boo
     let Some(order) = client.tailoring.clone() else {
         return (true, 0);
     };
-    let Some((here, checked)) = checked(client, world, &order) else {
+    let Some((here, checked)) = check_tailor(Stand::of(client), client, world, &order) else {
         client.tailoring = None;
         return (true, 0);
     };
     let tick = world.action_clock.ticks();
-    let wheel = here.shop().wheel();
-    let lands_in = run_ticks(checked.steps(), &client.sheet.skills, wheel);
+    let lands_in = tailor_ticks(&here, &checked, &client.sheet.skills);
     client.fight.pending = Some(Pending {
         target: client.entity_id(),
         act: Act::Tailor,
@@ -97,15 +72,6 @@ pub(super) fn start_tailor(client: &mut Client, world: &mut ServerWorld) -> (boo
     (stayed, cost)
 }
 
-/// Tells the client a run made nothing because what it needs changed.
-fn fizzled(client: &mut Client) -> bool {
-    client.link.send(&ServerMessage::AbilityLanded {
-        who: None,
-        target: None,
-        landed: Landed::Fizzled,
-    })
-}
-
 /// A run's wind-up is over: what it makes from what is still carried, or
 /// nothing if that changed; the next run asked for if any are left.
 /// `false` if the client has gone.
@@ -114,28 +80,15 @@ pub(super) fn land_tailor(client: &mut Client, world: &mut ServerWorld) -> bool 
     let Some(mut order) = client.tailoring.take() else {
         return true;
     };
-    let Some((_, checked)) = checked(client, world, &order) else {
-        return fizzled(client);
-    };
-    let mut rng = Seed::new(new_id().seed().value()).rng();
-    let rolls = (
-        rng.range_u64(0, u64::from(CERTAIN)) as u32,
-        rng.range_u64(0, u64::from(CERTAIN)) as u32,
-    );
-    let made = match &checked {
-        TailorChecked::Process(checked) => land::land_process(client, world, checked, rolls),
-        TailorChecked::Make(checked) => match land::land_make(client, world, checked, rolls) {
-            Some(made) => made,
-            None => return fizzled(client),
-        },
-    };
-    for step in checked.steps() {
-        practise(client, step.tool.sub_skill(), TAILOR_PRACTICE, tick);
-        let (bench, tool) = (faced_bench(client, order.bench), step.tool);
-        wear_tool(client, world, bench, |item| {
-            Tool::of_item(item) == Some(tool)
+    let ran = check_tailor(Stand::of(client), client, world, &order)
+        .and_then(|(here, checked)| tailor_run(client, world, (&here, &checked), tick));
+    let Some(made) = ran else {
+        return client.link.send(&ServerMessage::AbilityLanded {
+            who: None,
+            target: None,
+            landed: Landed::Fizzled,
         });
-    }
+    };
     order.count -= 1;
     let left = order.count;
     if left > 0 {

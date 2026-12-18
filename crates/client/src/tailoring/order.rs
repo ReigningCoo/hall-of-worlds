@@ -98,6 +98,16 @@ impl Bench {
         })
     }
 
+    /// The order shown to a hireling: every bottle of Dye, its own pack
+    /// checked by the server.
+    pub(super) fn hireling_order(
+        &self,
+        count: u32,
+        (carried, shop): (&Inventory, &ShopNow),
+    ) -> Result<TailoringOrder, Unready> {
+        self.order_with(count, shop, every_bottle(self, carried))
+    }
+
     /// The order and its check: with every bottle of Dye first, then only
     /// as many as the bath needs.
     pub(super) fn checked_order(

@@ -8,6 +8,7 @@
 
 use bevy::prelude::*;
 use shared::cask::Toast;
+use shared::companion::Task;
 use shared::item::ItemKind;
 use shared::protocol::ClientMessage;
 use shared::woodwork::{Blank, Tool, WoodChecked};
@@ -18,8 +19,9 @@ use super::markup::{AT_BENCH, AT_FIRE, AWAY, WORDS};
 use super::tools::FORM;
 use super::words::{chance_words, needs_words, product_item, product_name, unready_words};
 use crate::character::CharacterSheet;
+use crate::common::companions::OwnCompanions;
 use crate::connection::ToServer;
-use crate::craft_panel::{press_count, show_buttons, space_shown};
+use crate::craft_panel::{Workers, press_count, show_buttons, space_shown, work_ask};
 use crate::dom::{Dom, SlotShown, UiEvent, UiValue};
 use crate::inventory::Carried;
 
@@ -27,10 +29,12 @@ use crate::inventory::Carried;
 #[derive(Component)]
 pub(super) struct ProductSlot;
 
-/// Start, Stop, Clear, the count's buttons, and the rive and toast choices.
+/// The Worker, Start, Stop, Clear, the count's buttons, and the rive and
+/// toast choices. With a hireling as the Worker, Start shows it the order
+/// (`craft_panel::Workers`).
 pub(super) fn answer_panel(
     mut events: MessageReader<UiEvent>,
-    mut bench: ResMut<Bench>,
+    (mut bench, mut workers): (ResMut<Bench>, ResMut<Workers>),
     (carried, sheet, shop): (Res<Carried>, Res<CharacterSheet>, Res<Shop>),
     time: Res<Time>,
     mut to_server: MessageWriter<ToServer>,
@@ -39,6 +43,9 @@ pub(super) fn answer_panel(
         let (FORM, name) = event.id.parts() else {
             continue;
         };
+        if workers.press(event, FORM) {
+            continue;
+        }
         match (name, &event.value) {
             ("rive_into", UiValue::Choice { index, .. }) => {
                 bench.rive_into = if *index == 1 {
@@ -57,12 +64,20 @@ pub(super) fn answer_panel(
         }
         let checked = bench.check(&carried.0, &shop.0, &sheet.0.skills);
         let most = bench.most_runs(&carried.0, &shop.0, checked.as_ref().ok());
+        let most = workers.most(FORM, most);
         if press_count(name, &mut bench.count, most) {
             continue;
         }
         match name {
             "start" if bench.is_running() => {
                 to_server.write(ToServer(ClientMessage::CancelAbility));
+            }
+            "start" if let Some(who) = workers.of(FORM) => {
+                let Ok(order) = bench.order(bench.count, shop.0.bench_at()) else {
+                    continue;
+                };
+                let task = Task::Woodwork(Box::new(order));
+                to_server.write(ToServer(work_ask(who, shop.0.bench_at(), task)));
             }
             "start" => {
                 let Ok(checked) = checked else {
@@ -94,11 +109,16 @@ pub(super) fn show_side(
     (carried, sheet, shop): (Res<Carried>, Res<CharacterSheet>, Res<Shop>),
     mut product: Query<&mut SlotShown, With<ProductSlot>>,
     added: Query<(), Added<ProductSlot>>,
+    (owned, mut workers): (Res<OwnCompanions>, ResMut<Workers>),
     mut dom: Dom,
 ) {
     let changed = bench.is_changed() || carried.is_changed() || sheet.is_changed();
+    let changed = changed || owned.is_changed() || workers.is_changed();
     if !bench.is_open() || !(changed || shop.is_changed() || !added.is_empty()) {
         return;
+    }
+    if owned.is_changed() || !added.is_empty() {
+        workers.show(&mut dom, FORM, &owned);
     }
     dom.set_text("woodwork/words", WORDS);
     let place = match (shop.0.workbench(), shop.0.fire) {
@@ -108,8 +128,15 @@ pub(super) fn show_side(
     };
     dom.set_text("woodwork/where", place);
     let checked = bench.check(&carried.0, &shop.0, &sheet.0.skills);
-    let most = bench.most_runs(&carried.0, &shop.0, checked.as_ref().ok());
-    let running = (bench.is_running(), checked.is_ok());
+    let most = workers.most(
+        FORM,
+        bench.most_runs(&carried.0, &shop.0, checked.as_ref().ok()),
+    );
+    let theirs = bench.order(1, None).is_ok();
+    let running = (
+        bench.is_running(),
+        workers.ready(FORM, checked.is_ok(), theirs),
+    );
     show_buttons(&mut dom, FORM, (bench.count, most), running);
     show_choices(&bench, &mut dom);
     let made = (checked.as_ref().ok()).and_then(|c| product_item(c, &carried.0, shop.0.today));

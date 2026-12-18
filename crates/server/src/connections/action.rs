@@ -112,7 +112,7 @@ impl super::Client {
             | Action::Teleport { number, .. } => number,
             _ => return true,
         };
-        if self.waiting.len() < super::MOST_WAITING {
+        if self.waiting.len() < super::waiting::MOST_WAITING {
             self.waiting.push_back(action);
         } else {
             self.last_step = Some(number);

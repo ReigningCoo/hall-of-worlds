@@ -11,31 +11,25 @@
 //! (`woodwork::rolled`) and gives the item and the offcuts as kindling.
 //! Each step's sub-skill is practised either way. Then the next run
 //! begins, until `count` runs are done or what it needs runs out. Moving
-//! or being harmed calls it off, repeats and all (`stop_collecting`).
+//! or being harmed calls it off, repeats and all (`stop_collecting`). A run
+//! itself is anyone's (`woodwork/run.rs`): a hireling's too (companions'
+//! home plan PR 12a).
 
-use bevy::prelude::*;
 use shared::ability::Ability;
-use shared::alchemy::CERTAIN;
-use shared::item::Item;
-use shared::protocol::{Landed, ServerMessage, Woodworked};
-use shared::rng::Seed;
-use shared::woodwork::{Tool, WOOD_PRACTICE, WoodChecked, WoodworkOrder, process, run_ticks};
+use shared::protocol::{Landed, ServerMessage};
+use shared::woodwork::{WoodworkOrder, run_ticks};
 
 use super::Client;
 use super::action::Action;
-use super::bench::{faced_bench, wear_tool};
-use super::give::{give, practise};
+use super::stand::Stand;
 use crate::ServerWorld;
 use crate::combat::{Act, Pending};
-use crate::ids::new_id;
-use make::land_make;
-use shop::{ShopHere, workshop_here};
-use take::take_piece;
+pub(crate) use run::{check_woodwork, woodwork_run};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod make;
+mod run;
 mod shop;
-mod take;
 
 /// `ClientMessage::Woodwork`: the order kept for when it begins, and
 /// Woodwork asked for like any ability, one at a time. Always stays.
@@ -51,27 +45,6 @@ pub(super) fn ask_woodwork(client: &mut Client, mut order: WoodworkOrder) -> boo
     true
 }
 
-/// The workshop and one run of the kept order checked, or `None` if it
-/// can't be run now.
-fn checked(
-    client: &Client,
-    world: &mut ServerWorld,
-    order: &WoodworkOrder,
-) -> Option<(ShopHere, WoodChecked)> {
-    let Ok(here) = workshop_here(client, world, order) else {
-        debug!("Not woodworking: not at the Workbench asked for");
-        return None;
-    };
-    let checked = (client.inventory).check_woodwork(order, &here.workshop(), &client.sheet.skills);
-    match checked {
-        Ok(checked) => Some((here, checked)),
-        Err(why) => {
-            debug!("Not woodworking: {why:?}");
-            None
-        }
-    }
-}
-
 /// Woodwork asked for with the order kept (`woodwork`): a run begins if
 /// what is carried and the workshop allow it. Whether the client is still
 /// there, and what it cost.
@@ -79,7 +52,7 @@ pub(super) fn start_woodwork(client: &mut Client, world: &mut ServerWorld) -> (b
     let Some(order) = client.woodwork.clone() else {
         return (true, 0);
     };
-    if checked(client, world, &order).is_none() {
+    if check_woodwork(Stand::of(client), client, world, &order).is_none() {
         client.woodwork = None;
         return (true, 0);
     }
@@ -110,59 +83,14 @@ pub(super) fn land_woodwork(client: &mut Client, world: &mut ServerWorld) -> boo
     let Some(mut order) = client.woodwork.take() else {
         return true;
     };
-    let fizzled = |client: &mut Client| {
-        client.link.send(&ServerMessage::AbilityLanded {
+    let ran = check_woodwork(Stand::of(client), client, world, &order)
+        .and_then(|(here, checked)| woodwork_run(client, world, (&here, checked), tick));
+    let Some(made) = ran else {
+        return client.link.send(&ServerMessage::AbilityLanded {
             who: None,
             target: None,
             landed: Landed::Fizzled,
-        })
-    };
-    let Some((here, checked)) = checked(client, world, &order) else {
-        return fizzled(client);
-    };
-    let made = match checked {
-        WoodChecked::Process(checked) => {
-            let made_at = Some(world.made_now());
-            let Some(input) = take_piece(client, world, checked.input.id) else {
-                return fizzled(client);
-            };
-            let done = process(
-                checked.processing,
-                &input,
-                checked.root,
-                here.today,
-                made_at,
-                &mut new_id,
-            );
-            let Some(done) = done else {
-                give(client, world, input);
-                return fizzled(client);
-            };
-            let made = Woodworked::Processed {
-                blank: checked.processing.makes(),
-                pieces: done.pieces.len() as u32,
-                kindling: done.kindling.as_ref().map_or(0, Item::count),
-            };
-            for piece in done.pieces.into_iter().chain(done.kindling) {
-                give(client, world, piece);
-            }
-            practise(client, checked.step.tool.sub_skill(), WOOD_PRACTICE, tick);
-            wear(client, world, &order, checked.step.tool);
-            made
-        }
-        WoodChecked::Make(checked) => {
-            let mut rng = Seed::new(new_id().seed().value()).rng();
-            let chance_roll = rng.range_u64(0, u64::from(CERTAIN)) as u32;
-            let luck_roll = rng.range_u64(0, u64::from(CERTAIN)) as u32;
-            let Some(made) = land_make(client, world, &checked, (chance_roll, luck_roll)) else {
-                return fizzled(client);
-            };
-            for step in &checked.steps {
-                practise(client, step.tool.sub_skill(), WOOD_PRACTICE, tick);
-                wear(client, world, &order, step.tool);
-            }
-            made
-        }
+        });
     };
     order.count -= 1;
     let left = order.count;
@@ -178,12 +106,4 @@ pub(super) fn land_woodwork(client: &mut Client, world: &mut ServerWorld) -> boo
             target: None,
             landed: Landed::Woodwork { made, left },
         })
-}
-
-/// Wears the tool a step used (`tool_wear`): the Workbench's, else carried.
-fn wear(client: &mut Client, world: &mut ServerWorld, order: &WoodworkOrder, tool: Tool) {
-    let bench = faced_bench(client, order.bench);
-    wear_tool(client, world, bench, |item| {
-        Tool::of_item(item) == Some(tool)
-    });
 }

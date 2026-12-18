@@ -13,38 +13,10 @@ use shared::furniture::Furniture;
 use shared::item::{Item, ItemKind};
 use shared::potion::clean_water_faced;
 
-use shared::facing::Heading;
-use shared::spot::Spot;
-
 use crate::ServerWorld;
-use crate::connections::Client;
+pub(crate) use crate::connections::stand::Stand;
 use crate::sites::campfires::{fire_now, saved_campfire};
-use crate::sites::{BenchKey, Visit, fireside, settle_storage};
-
-/// Where someone cooks from: the level they are on (a player's visit, or
-/// their owner's for a hireling there), where they stand and face, and
-/// where in the world (for the warmth). `visit` `None`: nowhere on a level
-/// (a hireling kept away at the inn), cold.
-#[derive(Clone, Copy)]
-pub(crate) struct Stand<'a> {
-    pub(crate) visit: Option<&'a Visit>,
-    pub(crate) spot: Spot,
-    pub(crate) heading: Heading,
-    pub(crate) world_position: (i64, i64),
-}
-
-impl<'a> Stand<'a> {
-    /// A player where they are.
-    pub(crate) fn of(client: &'a Client) -> Self {
-        let visit = client.visit.as_ref();
-        Self {
-            visit,
-            spot: visit.map(Visit::spot).unwrap_or_default(),
-            heading: client.heading,
-            world_position: client.world_position(),
-        }
-    }
-}
+use crate::sites::{BenchKey, fireside, settle_storage};
 
 /// The kitchen found for an order, owning what `Kitchen` borrows.
 pub(crate) struct KitchenHere {
