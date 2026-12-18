@@ -107,6 +107,8 @@ fn keep_dealing(clients: &mut [Client], world: &mut ServerWorld, i: usize) {
         return;
     }
     let client = &mut clients[i];
+    // One's own hireling's things, as they are now (companions' home PR 3).
+    let held_changed = super::deal_hireling::follow_held(client, world);
     let carried = &client.inventory;
     let gone: Vec<Id> = (dealing.side.offers.iter())
         .filter(|offer| {
@@ -122,7 +124,7 @@ fn keep_dealing(clients: &mut [Client], world: &mut ServerWorld, i: usize) {
     // What has gone drops out, a count beyond what is carried is cut.
     let followed = dealing.side.follow(carried, carried);
     gone.iter().for_each(|&item| dealing.side.take_back(item));
-    if gone.is_empty() && !followed {
+    if gone.is_empty() && !followed && !held_changed {
         return;
     }
     tell_pair(clients, i, j);

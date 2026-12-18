@@ -25,6 +25,7 @@ use crate::sites::{ShopTerms, shop_terms};
 mod bar;
 mod change;
 mod deal_change;
+mod deal_hireling;
 mod deal_open;
 mod deal_settle;
 mod deal_tell;
@@ -36,6 +37,7 @@ mod trading;
 
 pub(super) use deals::do_deals;
 pub(super) use follow::{follow_carried, trading as trade_open};
+pub(crate) use received::hand_to_receive_box;
 pub(super) use received::{set_setting, told_on_joining};
 pub(crate) use trading::Trading;
 use trading::{DealAsk, DealState, Dealing};

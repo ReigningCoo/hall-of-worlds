@@ -1,8 +1,9 @@
 //! Changing a trade with a character: answering being asked, offering or
 //! taking back, locking in or out, and closing. Any change to a side unlocks
 //! it; both sides are told after every change. Once both are locked in it
-//! settles (`deal_settle.rs`). One's own hireling refuses at once what is no
-//! better for it (companions plan PR 13).
+//! settles (`deal_settle.rs`). One's own hireling refuses at once what it
+//! won't carry (companions plan PR 13), and is asked for what it holds as a
+//! shop's stock is bought (companions' home plan PR 3: `deal_hireling.rs`).
 
 use bevy::prelude::*;
 use shared::protocol::{TradeAsk, TradeEnd, TradeNews};
@@ -50,10 +51,20 @@ pub(super) fn change_deal(
                 Err(Refusal::NotForSale)
             }
         }
-        // Cancel: one's own side emptied and unlocked, never refused.
+        // Something one's own hireling holds asked for, or no longer.
+        TradeAsk::Buy { item, at } if open && dealing.held.is_some() => {
+            super::deal_hireling::ask(&mut clients[i], world, item, at)
+        }
+        TradeAsk::Unbuy { item } if open && dealing.held.is_some() => {
+            super::deal_hireling::unask(&mut clients[i], item);
+            Ok(())
+        }
+        // Cancel: one's own side emptied and unlocked, never refused (and
+        // nothing asked of one's own hireling any more).
         TradeAsk::Clear => {
             let dealing = clients[i].trade.dealing.as_mut().expect("checked above");
             dealing.side = shared::trade::Side::default();
+            dealing.asked = shared::trade::Side::default();
             Ok(())
         }
         TradeAsk::Unsell { item } if open => {

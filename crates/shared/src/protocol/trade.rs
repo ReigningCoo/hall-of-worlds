@@ -18,8 +18,12 @@ pub enum TradeAsk {
     /// Something from the shop's stock put in the Buying box at `at`, or
     /// moved there if it is in it already; with no place (a right-click), in
     /// the first free one, the box growing if need be (`ShopTrade::buy`).
+    /// With one's own hireling, something it holds (carried or worn) asked
+    /// for, on its side where the box's place says (companions' home plan
+    /// PR 3).
     Buy { item: Id, at: Option<BoxPlace> },
-    /// Something in the Buying box put back in the stock.
+    /// Something in the Buying box put back in the stock; with one's own
+    /// hireling, no longer asked for.
     Unbuy { item: Id },
     /// Something carried to sell: it stays carried until completed. `item`
     /// alone, even from inside a stack, or `count` of a counted stack (1

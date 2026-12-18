@@ -140,7 +140,7 @@ pub(super) use systems::{
     follow_quests, run_mobs, save_changes, save_due, share_doors, sync_entities, sync_ground,
     tell_the_time,
 };
-pub(crate) use trade::trade_opened;
+pub(crate) use trade::{hand_to_receive_box, trade_opened};
 pub(super) use welcome::made_for;
 use welcome::welcome;
 

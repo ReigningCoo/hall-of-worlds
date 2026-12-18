@@ -19,6 +19,7 @@ mod turn_in;
 mod welcome;
 
 pub(crate) use ask::answer_inn;
+pub(crate) use chest::own_chest;
 pub(crate) use deed::deed;
 pub(crate) use follow::follow_tutorial;
 pub(crate) use state::TutorialState;

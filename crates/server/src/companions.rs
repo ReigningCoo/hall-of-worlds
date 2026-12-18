@@ -21,6 +21,8 @@
 
 mod ask;
 mod bought;
+mod chest_pay;
+mod dismiss;
 mod escort;
 mod gear;
 mod give;
@@ -58,13 +60,13 @@ pub(crate) use escort::{
     Joining, escort_morale, escort_morale_fall, escort_room, has_escort, join_escort, part_escort,
     went_home,
 };
-pub(crate) use gear::{copper_worth, give_gear, hireling_takes};
+pub(crate) use gear::{copper_worth, give_gear, hireling_takes, may_trade, take_asked, traded};
 pub(crate) use give::{Rolled, give};
 pub(crate) use hire::hire;
 pub(crate) use inn::keeps_someone;
 pub(crate) use keep::keep;
 pub(crate) use loot::{at_own, gear_taken, loot_here};
-pub(crate) use morale::{deed, gift, own_follower, picked_up};
+pub(crate) use morale::{deed, own_follower, own_hireling, picked_up};
 pub(crate) use shown::tell_shown;
 
 /// A client's companions: each as saved, and the mob itself while its

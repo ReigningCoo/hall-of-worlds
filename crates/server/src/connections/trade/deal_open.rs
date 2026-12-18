@@ -86,6 +86,8 @@ fn with_npc(client: &mut Client, world: &mut ServerWorld, with: Id) -> Result<()
         return Err(Refusal::NotHere);
     }
     client.trade.dealing = Some(Dealing::new(with, true, DealState::Open));
+    // One's own hireling's things, to ask for (companions' home plan PR 3).
+    super::deal_hireling::follow_held(client, world);
     // Only this client: `tell_state` reaches it by index, so a one-long slice.
     tell_state(std::slice::from_mut(client), 0, None);
     Ok(())

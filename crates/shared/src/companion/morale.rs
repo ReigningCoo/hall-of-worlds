@@ -57,6 +57,15 @@ impl Morale {
         }
     }
 
+    /// Moved `by` back towards a new hireling's (`HIRED_MORALE`), never past
+    /// it: resting paid at The Way Inn (companions' home plan PR 3).
+    pub fn drift(&mut self, by: u8) {
+        self.0 = match self.0 < HIRED_MORALE {
+            true => self.0.saturating_add(by).min(HIRED_MORALE),
+            false => self.0.saturating_sub(by).max(HIRED_MORALE),
+        };
+    }
+
     /// Raised to the top by a deed done together (a battle won, a boss
     /// killed, a puzzle solved, a quest handed in).
     pub fn deed(&mut self) {

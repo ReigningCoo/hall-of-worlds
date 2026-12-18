@@ -1,6 +1,8 @@
 //! Telling both sides of a trade with a character how it stands: each its
 //! own side and the other's, with the other's things (`TradeStock`) first.
-//! An NPC's side is empty and always locked in.
+//! An NPC's side is empty and always locked in; one's own hireling's is
+//! what is asked of it, its things all it holds (companions' home plan
+//! PR 3).
 
 use shared::item::Item;
 use shared::protocol::{ServerMessage, TradeNews};
@@ -23,7 +25,10 @@ pub(super) fn tell_state(clients: &mut [Client], i: usize, j: Option<usize>) {
     };
     let (theirs, items) = match j.and_then(|j| Some((j, clients[j].trade.dealing.as_ref()?))) {
         Some((j, other)) => (other.side.clone(), offered(&clients[j], &other.side)),
-        None => (npc_side(), Vec::new()),
+        None => match &dealing.held {
+            Some(held) => (asked_side(&dealing.asked), held.clone()),
+            None => (npc_side(), Vec::new()),
+        },
     };
     let client = &mut clients[i];
     let items = client.as_seen(items);
@@ -32,6 +37,7 @@ pub(super) fn tell_state(clients: &mut [Client], i: usize, j: Option<usize>) {
         with,
         mine: dealing.side,
         theirs,
+        hireling: dealing.held.is_some(),
     };
     client.link.send(&ServerMessage::TradeStock { with, items });
     client
@@ -43,6 +49,14 @@ pub(super) fn tell_state(clients: &mut [Client], i: usize, j: Option<usize>) {
 pub(super) fn npc_side() -> Side {
     Side {
         offers: Vec::new(),
+        locked: true,
+    }
+}
+
+/// One's own hireling's side: what is asked of it, always locked in.
+fn asked_side(asked: &Side) -> Side {
+    Side {
+        offers: asked.offers.clone(),
         locked: true,
     }
 }

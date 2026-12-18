@@ -3,7 +3,8 @@
 //! (seen, not touched) in the Buying box's place, with the Trade toggle in
 //! the button's, "Asking..." over it while the one asked hasn't
 //! answered; or, once a trade has settled, only the receive box with Take
-//! all. A side locked in is drawn darker with a solid edge.
+//! all. A side locked in is drawn darker with a solid edge. With one's own
+//! hireling the Buying box and stock show, as a shop's, with the toggle.
 
 use bevy::prelude::*;
 use shared::protocol::{ClientMessage, TradeAsk};
@@ -37,8 +38,9 @@ pub(super) fn mode(window: &TradeWindow, trading: &Trading) -> Mode {
     }
 }
 
-/// What the parts last showed: the mode, locked in either side, and asking.
-type Shown = (Mode, bool, bool, bool);
+/// What the parts last showed: the mode, locked in either side, asking, and
+/// with one's own hireling.
+type Shown = (Mode, bool, bool, bool, bool);
 
 /// Shows and hides the window's parts for its mode, and the Trade toggle.
 pub(super) fn show_sides(
@@ -55,7 +57,8 @@ pub(super) fn show_sides(
     let between = trading.between.as_ref();
     let mine = between.is_some_and(|between| between.mine.locked);
     let theirs = between.is_some_and(|between| between.theirs.locked);
-    let now = (mode, mine, theirs, trading.asking);
+    let hireling = trading.with_hireling();
+    let now = (mode, mine, theirs, trading.asking, hireling);
     if shown.as_ref() == Some(&now) {
         return;
     }
@@ -65,9 +68,12 @@ pub(super) fn show_sides(
     dom.set_flag("trade/received_frame", "hidden", !receiving);
     // The Trade toggle where the Trade button is, with a character.
     dom.set_flag("trade/complete", "hidden", with_character);
-    dom.set_flag("trade/stock_frame", "hidden", with_character);
-    dom.set_flag("trade/buying", "hidden", with_character);
-    dom.set_flag("trade/theirs", "hidden", !with_character);
+    // One's own hireling's things show as a shop's stock, asked for into
+    // the Buying box (companions' home plan PR 3).
+    let their_grid = with_character && !hireling;
+    dom.set_flag("trade/stock_frame", "hidden", their_grid);
+    dom.set_flag("trade/buying", "hidden", their_grid);
+    dom.set_flag("trade/theirs", "hidden", !their_grid);
     dom.set_flag("trade/lock", "hidden", !with_character);
     dom.set_flag("trade/lock", "disabled", between.is_none());
     dom.set_flag("trade/lock", "selected", mine);

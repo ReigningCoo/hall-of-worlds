@@ -33,7 +33,7 @@ pub(super) fn may_go_to(
     item: shared::id::Id,
     (from, to): (shared::id::Id, shared::id::Id),
 ) -> bool {
-    let shop = trading.with.filter(|_| trading.between.is_none());
+    let shop = trading.with.filter(|_| trading.has_stock());
     let new = trading.bought(item).is_none();
     let swap = shop.is_some_and(|shop| {
         (from == shop && to == buying_box() && new) || (from == buying_box() && to == shop)
@@ -44,7 +44,7 @@ pub(super) fn may_go_to(
 /// Whether something held is a shop's, from its stock or the Buying box:
 /// it goes nowhere in the inventory.
 pub(super) fn is_shops(trading: &Trading, from: shared::id::Id) -> bool {
-    from == buying_box() || (trading.between.is_none() && Some(from) == trading.with)
+    from == buying_box() || (trading.has_stock() && Some(from) == trading.with)
 }
 
 /// Lets go in the trade, if this is in it: `true` if done.

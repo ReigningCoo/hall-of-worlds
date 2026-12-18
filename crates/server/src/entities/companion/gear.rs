@@ -1,19 +1,14 @@
 //! A companion's own gear (companions plan PR 13), kept on its `Tie` and
-//! saved with its owner (`companions`): what a hireling would take from its
-//! owner in a trade (the looting rules, `desire::worth_to_companion`), taking
-//! it into its gear and changing into it (`Mob::regear`, waiting the time
-//! changing takes), and what is taken back out of it while it lies knocked
-//! out. Each change re-derives its kit, so its default script follows its
+//! saved with its owner (`companions`): what is taken back out of it while
+//! it lies knocked out, and changes to it (`Mob::regear`); what trade gives
+//! and asks of it is `gear_trade.rs`. Each change re-derives its kit, so its default script follows its
 //! gear, and is marked for its owner's save (`take_gear_change`).
 
-use shared::behaviour::Desire;
 use shared::id::Id;
 use shared::item::{Inventory, Item, ItemKind, StackLimits};
 
 use super::super::Mob;
-use super::super::desire::{Have, into_gear, worth_to_companion};
 use crate::ServerWorld;
-use crate::combat::ticks_for;
 use crate::ids::new_id;
 use crate::storage::SiteId;
 
@@ -28,7 +23,7 @@ pub(crate) fn gear_kinds(gear: &Inventory) -> Vec<ItemKind> {
 
 impl ServerWorld {
     /// Companion `id` on level `place`, if there.
-    fn companion_mob_mut(&mut self, place: (SiteId, u32), id: Id) -> Option<&mut Mob> {
+    pub(super) fn companion_mob_mut(&mut self, place: (SiteId, u32), id: Id) -> Option<&mut Mob> {
         let population = self.populations.0.get_mut(&place)?;
         let mob = population.mobs.iter_mut().find(|mob| mob.id == id)?;
         mob.companion.is_some().then_some(mob)
@@ -55,53 +50,6 @@ impl ServerWorld {
         let mob = population.mobs.iter().find(|mob| mob.id == id)?;
         let tie = mob.companion.as_ref().filter(|tie| tie.out)?;
         Some((tie.gear.clone()?.spilled(), mob.spot))
-    }
-
-    /// Whether hireling `id` on `place` would take `item` from its owner:
-    /// better than what it has, by the looting rules.
-    pub(crate) fn hireling_wants(&self, place: (SiteId, u32), id: Id, item: &Item) -> bool {
-        self.companion_desire(place, id, item).is_some()
-    }
-
-    /// What companion `id` on `place` would want `item` for, standing and
-    /// keeping its own gear: none if it doesn't.
-    fn companion_desire(&self, place: (SiteId, u32), id: Id, item: &Item) -> Option<Desire> {
-        let population = self.populations.0.get(&place)?;
-        let mob = population.mobs.iter().find(|mob| mob.id == id)?;
-        let tie = mob.companion.as_ref()?;
-        if tie.out || tie.gear.is_none() {
-            return None;
-        }
-        worth_to_companion(&Have::of(mob, &self.populations.5), item)
-    }
-
-    /// Hireling `id` on `place` takes `item` into its gear and changes into
-    /// it: what it took off, or `item` back if it doesn't want it now.
-    #[allow(clippy::result_large_err)] // Handing it back whole is the point.
-    pub(crate) fn give_companion(
-        &mut self,
-        place: (SiteId, u32),
-        id: Id,
-        item: Item,
-    ) -> Result<Vec<Item>, Item> {
-        let tick = self.action_clock.ticks();
-        let Some(desire) = self.companion_desire(place, id, &item) else {
-            return Err(item);
-        };
-        let Some(mob) = self.companion_mob_mut(place, id) else {
-            return Err(item);
-        };
-        let Some(mut gear) = mob.companion.as_ref().and_then(|tie| tie.gear.clone()) else {
-            return Err(item);
-        };
-        let changing = [&item];
-        let mut cost = gear.changing_cost(&changing);
-        let off = into_gear(&mut gear, desire, item)?;
-        cost += gear.changing_cost(&off.iter().collect::<Vec<_>>());
-        let ticks = ticks_for(cost, mob.speed);
-        set_gear(mob, gear, tick);
-        self.wait_mob(place, id, tick + ticks);
-        Ok(off)
     }
 
     /// Takes `item` (whole) out of companion `id`'s gear on `place`.
@@ -171,7 +119,7 @@ impl ServerWorld {
     }
 
     /// Mob `id` on `place` does nothing more until `tick` (changing).
-    fn wait_mob(&mut self, place: (SiteId, u32), id: Id, tick: u64) {
+    pub(super) fn wait_mob(&mut self, place: (SiteId, u32), id: Id, tick: u64) {
         let Some(population) = self.populations.0.get_mut(&place) else {
             return;
         };
@@ -182,7 +130,7 @@ impl ServerWorld {
 
 /// `mob` now has `gear`: worked out again from it, its kit from what it
 /// holds, marked for its owner's save.
-fn set_gear(mob: &mut Mob, gear: Inventory, tick: u64) {
+pub(super) fn set_gear(mob: &mut Mob, gear: Inventory, tick: u64) {
     mob.regear(&gear, tick);
     if let Some(tie) = mob.companion.as_mut() {
         tie.kit = tie.kit.with_gear(gear_kinds(&gear));

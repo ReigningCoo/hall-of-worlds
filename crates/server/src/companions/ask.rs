@@ -1,13 +1,13 @@
 //! A client's asks of its companions (`ClientMessage::Companion`): stance,
-//! script, toggles, a new name, letting one go, or at The Way Inn calling
-//! one or leaving it there (`inn.rs`), training a pet (`training.rs`) or
-//! telling it to do a trick it knows. Each is checked to be theirs; scripts
+//! script, toggles, a new name, letting one go (`dismiss.rs`), or at The Way
+//! Inn calling one or leaving it there (`inn.rs`), training a pet
+//! (`training.rs`) or telling it to do a trick it knows. Each is checked to be theirs; scripts
 //! and toggles are a hireling's only.
 
 use shared::companion::{CompanionAsk, CompanionRefusal, Trick};
 use shared::id::Id;
 
-use super::tell::{tell_all, tell_changed, tell_refused};
+use super::tell::{tell_changed, tell_refused};
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::storage::CompanionSave;
@@ -21,7 +21,7 @@ pub(crate) fn ask(
     size: u8,
 ) -> bool {
     let answer = match ask {
-        CompanionAsk::Dismiss(id) => return dismiss(client, world, id),
+        CompanionAsk::Dismiss(id) => return super::dismiss::dismiss(client, world, id),
         CompanionAsk::Call(id) => super::inn::call(client, id, size),
         CompanionAsk::Leave(id) => super::inn::leave(client, world, id),
         CompanionAsk::Train { who, trick } => {
@@ -85,22 +85,4 @@ fn find(client: &mut Client, id: Id) -> Option<&mut CompanionSave> {
     let kept = client.companions.kept.iter_mut();
     kept.map(|kept| &mut kept.save)
         .find(|save| save.companion.id == id)
-}
-
-/// Lets a companion go: it leaves the level, and is no longer theirs.
-fn dismiss(client: &mut Client, world: &mut ServerWorld, id: Id) -> bool {
-    let Some(index) = (client.companions.kept.iter()).position(|k| k.save.companion.id == id)
-    else {
-        return tell_refused(client, CompanionRefusal::NotYours);
-    };
-    // Someone escorted goes only with its quest (PR 14).
-    if client.companions.kept[index].save.companion.kind == shared::companion::CompanionKind::Escort
-    {
-        return tell_refused(client, CompanionRefusal::EscortStays);
-    }
-    client.companions.kept.remove(index);
-    world.take_escortee(id);
-    client.unsaved = true;
-    bevy::log::info!("{} let companion {id:?} go", client.in_log());
-    tell_all(client, world)
 }

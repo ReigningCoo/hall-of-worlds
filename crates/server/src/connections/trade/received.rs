@@ -3,6 +3,7 @@
 //! setting how trades with players are taken, and telling both on joining.
 
 use bevy::prelude::*;
+use shared::item::Item;
 use shared::protocol::TradeNews;
 use shared::trade::{Place, TradingSetting};
 
@@ -49,4 +50,25 @@ pub(in crate::connections) fn told_on_joining(client: &mut Client) -> bool {
     let (setting, received) = (client.trade.setting(), client.trade.received().clone());
     (setting == TradingSetting::default() || tell(client, TradeNews::Setting(setting)))
         && (received.is_empty() || tell(client, TradeNews::Received(received)))
+}
+
+/// `items` put in the client's receive box (a dismissed hireling handing
+/// back what was locked on it: companions' home plan PR 3), and told so.
+/// `false` if it has gone.
+pub(crate) fn hand_to_receive_box(client: &mut Client, items: Vec<Item>) -> bool {
+    if items.is_empty() {
+        return true;
+    }
+    client.trade.saved.received.items.extend(items);
+    client.unsaved = true;
+    let received = client.trade.received().clone();
+    super::tell(client, TradeNews::Received(received))
+}
+
+#[cfg(test)]
+impl Client {
+    /// What lies in the client's receive box, for tests outside trading.
+    pub(crate) fn received_items(&self) -> &[Item] {
+        &self.trade.received().items
+    }
 }

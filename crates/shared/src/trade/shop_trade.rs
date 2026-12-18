@@ -62,13 +62,17 @@ pub enum Refusal {
     /// No room for another pet bought: neither with them nor in a basket at
     /// The Way Inn (companions plan PR 7).
     NoRoomForPet,
-    /// One's own hireling won't take it: not better than what it has, nor a
-    /// potion it would drink or ammunition for what it shoots (companions
-    /// plan PR 13).
+    /// One's own hireling won't take it: nothing it would change into, and
+    /// no room for it in its pack (companions plan PR 13, companions' home
+    /// plan PR 3; someone escorted takes only coins).
     NotBetter,
     /// Locked by its owner, or holding something locked (companions' home
     /// plan PR 2): unlock it first.
     Locked,
+    /// One's own hireling won't give it up: the taking would leave its
+    /// morale too low (`companion::morale_rules::may_take`; companions'
+    /// home plan PR 3).
+    TooUnhappy,
 }
 
 /// A trade's sums: what the shop asks and pays in fine units, and what the

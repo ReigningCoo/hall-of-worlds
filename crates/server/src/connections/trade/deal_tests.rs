@@ -125,13 +125,17 @@ impl Two {
 }
 
 fn offer(item: u128) -> TradeAsk {
-    TradeAsk::Offer(Offer {
+    TradeAsk::Offer(offer_of(item))
+}
+
+fn offer_of(item: u128) -> Offer {
+    Offer {
         item: Id::for_test(item),
         count: 1,
         x: 0,
         y: 0,
         rotation: Rotation::None,
-    })
+    }
 }
 
 fn locks(news: &[TradeNews]) -> Option<(bool, bool)> {
@@ -298,25 +302,22 @@ fn an_npc_takes_what_is_offered() {
     );
 }
 
-#[test]
-fn ones_own_hireling_takes_only_gear_better_for_it() {
+/// Player 0's own hireling beside them, paid 40 a day, owning nothing; and
+/// a made sword (14) carried beside the bare dagger (11).
+fn with_bare_hireling(two: &mut Two) -> (Id, (crate::storage::SiteId, u32)) {
     use crate::companions::{Rolled, give};
-    use shared::companion::CompanionKind;
+    use shared::companion::{CompanionKind, Pay};
     use shared::item::Quality;
     use shared::item_form::{ItemOrder, make_item};
     use shared::rng::Seed;
-    let mut two = Two::new();
-    let rolled = Rolled::new(CreatureKind::Human, shared::rng::Seed::new(11));
+    let rolled = Rolled::new(CreatureKind::Human, Seed::new(11));
     let given = (rolled, CompanionKind::Hireling, "Tom".to_owned());
     let client = &mut two.connections.clients[0];
     let hireling = give(client, &two.world, given, None).expect("given");
+    client.companions.kept[0].save.companion.pay = Pay::new(40, 0);
     crate::companions::keep(&mut two.connections.clients, &mut two.world);
-    // It owns nothing, so a dagger is better than what it has.
     let (place, _) = two.world.escortee_at(hireling).expect("beside them");
-    let mobs = &two.world.populations.0[&place].mobs;
-    let mob = mobs.iter().find(|mob| mob.id == hireling).unwrap();
-    let gear = mob.companion().unwrap().gear.clone().unwrap().spilled();
-    for item in gear {
+    for item in hireling_gear(two, hireling, place).spilled() {
         two.world.take_from_companion(place, hireling, item.id);
     }
     // The test's bare dagger (11) is no weapon worth having; a made sword is.
@@ -332,19 +333,122 @@ fn ones_own_hireling_takes_only_gear_better_for_it() {
     );
     let client = &mut two.connections.clients[0];
     (client.inventory.give(sword, StackLimits::NONE, new_id)).unwrap();
+    (hireling, place)
+}
+
+fn hireling_gear(
+    two: &Two,
+    hireling: Id,
+    place: (crate::storage::SiteId, u32),
+) -> shared::item::Inventory {
+    let mobs = &two.world.populations.0[&place].mobs;
+    let mob = mobs.iter().find(|mob| mob.id == hireling).unwrap();
+    mob.companion().unwrap().gear.clone().unwrap()
+}
+
+fn morale(two: &Two) -> u8 {
+    two.client(0).companions.kept[0]
+        .save
+        .companion
+        .morale
+        .value()
+}
+
+/// Asks for `item` of the hireling, at the top left of its side.
+fn ask(item: u128) -> TradeAsk {
+    let at = shared::trade::BoxPlace {
+        x: 0,
+        y: 0,
+        rotation: Rotation::None,
+    };
+    TradeAsk::Buy {
+        item: Id::for_test(item),
+        at: Some(at),
+    }
+}
+
+#[test]
+fn ones_own_hireling_carries_anything_and_locks_on_what_it_changes_into() {
+    let mut two = Two::new();
+    let (hireling, place) = with_bare_hireling(&mut two);
     two.ends[0].send(&ClientMessage::OpenTrade { with: hireling });
     two.tick();
     two.send(0, offer(11));
     let [first, _] = two.tick();
-    assert_eq!(refused(&first), Some(Refusal::NotBetter));
-    two.send(0, offer(14));
+    assert_eq!(refused(&first), None);
+    two.send(
+        0,
+        TradeAsk::Offer(Offer {
+            x: 4,
+            ..offer_of(14)
+        }),
+    );
     two.send(0, TradeAsk::Lock(true));
     let [first, _] = two.tick();
     assert_eq!(ended(&first), Some(TradeEnd::Exchanged));
     assert!(two.client(0).inventory.find(Id::for_test(14)).is_none());
     assert!(two.client(0).trade.received().is_empty());
-    let mobs = &two.world.populations.0[&place].mobs;
-    let mob = mobs.iter().find(|mob| mob.id == hireling).unwrap();
-    let gear = mob.companion().unwrap().gear.clone().unwrap();
-    assert!(gear.find(Id::for_test(14)).is_some(), "it changed into it");
+    let gear = hireling_gear(&two, hireling, place);
+    let sword = gear.worn.iter().find(|item| item.id == Id::for_test(14));
+    assert!(sword.expect("it changed into it").locked);
+    let dagger = gear.find(Id::for_test(11)).expect("it carries it");
+    assert!(!dagger.locked);
+}
+
+#[test]
+fn anything_it_holds_can_be_asked_for_at_a_cost_to_morale() {
+    let mut two = Two::new();
+    let (hireling, place) = with_bare_hireling(&mut two);
+    two.ends[0].send(&ClientMessage::OpenTrade { with: hireling });
+    two.tick();
+    two.send(0, offer(14));
+    two.send(0, TradeAsk::Lock(true));
+    two.tick();
+    let before = morale(&two);
+    two.ends[0].send(&ClientMessage::OpenTrade { with: hireling });
+    let [first, _] = two.tick();
+    let told = first.iter().rev().find_map(|news| match news {
+        TradeNews::Between(between) => Some(between.clone()),
+        _ => None,
+    });
+    assert!(told.expect("opened").hireling);
+    // Locked on it, the sword can still be asked for.
+    two.send(0, ask(14));
+    let [first, _] = two.tick();
+    assert_eq!(refused(&first), None);
+    two.send(0, TradeAsk::Lock(true));
+    let [first, _] = two.tick();
+    assert_eq!(ended(&first), Some(TradeEnd::Exchanged));
+    assert!(
+        hireling_gear(&two, hireling, place)
+            .find(Id::for_test(14))
+            .is_none()
+    );
+    let received = &two.client(0).trade.received().items;
+    assert!(
+        received
+            .iter()
+            .any(|item| item.id == Id::for_test(14) && !item.locked)
+    );
+    assert!(morale(&two) < before);
+}
+
+#[test]
+fn a_taking_that_would_leave_morale_under_the_floor_is_refused() {
+    use shared::companion::Morale;
+    use shared::companion::morale_rules::TAKING_FLOOR;
+    let mut two = Two::new();
+    let (hireling, _) = with_bare_hireling(&mut two);
+    two.ends[0].send(&ClientMessage::OpenTrade { with: hireling });
+    two.tick();
+    two.send(0, offer(14));
+    two.send(0, TradeAsk::Lock(true));
+    two.tick();
+    let save = &mut two.connections.clients[0].companions.kept[0].save;
+    save.companion.morale = Morale::new(TAKING_FLOOR);
+    two.ends[0].send(&ClientMessage::OpenTrade { with: hireling });
+    two.tick();
+    two.send(0, ask(14));
+    let [first, _] = two.tick();
+    assert_eq!(refused(&first), Some(Refusal::TooUnhappy));
 }

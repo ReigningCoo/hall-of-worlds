@@ -8,6 +8,7 @@
 //! (The Way Inn's private rooms, saved with the character).
 
 mod kind;
+mod pay;
 mod stored;
 
 pub use kind::{Chest, Storage, Wardrobe};

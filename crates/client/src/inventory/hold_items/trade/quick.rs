@@ -58,11 +58,11 @@ pub(in crate::inventory::hold_items) fn quick_in_trade(
         }
         // Stock already being bought (its copy in the Buying box): back out.
         QuickFrom::Stock { with: from, item }
-            if from == with && trading.between.is_none() && trading.bought(item).is_some() =>
+            if from == with && trading.has_stock() && trading.bought(item).is_some() =>
         {
             Some(TradeAsk::Unbuy { item })
         }
-        QuickFrom::Stock { with: from, item } if from == with && trading.between.is_none() => {
+        QuickFrom::Stock { with: from, item } if from == with && trading.has_stock() => {
             Some(TradeAsk::Buy { item, at: None })
         }
         // Another grid (the receive box, a character's side): nothing.

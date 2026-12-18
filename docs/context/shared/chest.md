@@ -7,6 +7,7 @@ Chests and wardrobes (tavern furniture plan PR 7): inn rooms' storage furniture 
 - `crates/shared/src/chest.rs`: the module, re-exports. Tests in `chest/tests.rs`.
 - `chest/kind.rs`: `Chest`, `Wardrobe`, `Storage`.
 - `chest/stored.rs`: `Stored`.
+- `chest/pay.rs`: `Stored::coins_in`, `pay_coins` (coins lying in it, highest first, the change put back; a kept hireling's retainer, companions' home plan PR 3). Tests in `chest/pay/tests.rs`.
 
 ## Public API
 

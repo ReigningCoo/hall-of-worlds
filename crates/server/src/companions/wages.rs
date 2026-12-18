@@ -2,10 +2,13 @@
 //! by in the owner's world since the last are counted (only while they play,
 //! and not across a change of world), and every whole day a hireling has
 //! worked its pay is taken from the coins its owner carries: its wage (half
-//! while kept at The Way Inn) and its share owed of coins picked up. Pay that
-//! can't be found lowers its morale (`morale.rs` sees it leave at 0).
+//! while kept at The Way Inn, taken from the room chest first: `chest_pay.rs`)
+//! and its share owed of coins picked up. Pay that can't be found lowers its
+//! morale (`morale.rs` sees it leave at 0); a day paid while it rests at the
+//! inn, kept or waiting, moves it back towards a new hireling's.
 
 use shared::companion::CompanionNews;
+use shared::companion::morale_rules::DRIFT_A_DAY;
 use shared::protocol::ServerMessage;
 use shared::world::WorldSeed;
 
@@ -42,7 +45,7 @@ fn minutes_gone(clock: &mut WageClock, world: &ServerWorld) -> u32 {
 /// Counts the client's hirelings' time and pays what is due: those whose
 /// day came round, by index (to tell and see whether they leave). `None` if
 /// the client has gone.
-pub(super) fn pay_wages(client: &mut Client, world: &ServerWorld) -> Option<Vec<usize>> {
+pub(super) fn pay_wages(client: &mut Client, world: &mut ServerWorld) -> Option<Vec<usize>> {
     let minutes = minutes_gone(&mut client.companions.wage_clock, world);
     if minutes == 0 {
         return Some(Vec::new());
@@ -70,22 +73,37 @@ pub(super) fn pay_wages(client: &mut Client, world: &ServerWorld) -> Option<Vec<
 
 /// Pays one day of hireling `i`'s from the coins carried, or notes it
 /// missed: what to tell, and whether coins were spent.
-fn pay_one(client: &mut Client, world: &ServerWorld, i: usize) -> (CompanionNews, bool) {
+fn pay_one(client: &mut Client, world: &mut ServerWorld, i: usize) -> (CompanionNews, bool) {
     let save = &client.companions.kept[i].save;
-    let (who, copper) = (save.companion.id, save.companion.due(save.at_inn));
+    let (who, copper, kept) = (
+        save.companion.id,
+        save.companion.due(save.at_inn),
+        save.at_inn,
+    );
+    // Kept at the inn, its retainer comes from the room chest first.
+    let from_chest = kept && copper > 0 && super::chest_pay::pay_from_chest(client, world, copper);
     let mut inventory = client.inventory.clone();
     let made_at = Some(world.made_now());
-    let paid = copper == 0
+    let paid = from_chest
+        || copper == 0
         || (inventory.pay_coins(copper, world.stacks, made_at, &mut crate::ids::new_id)).is_ok();
+    let resting = kept || client.companions.kept[i].save.waiting;
     let companion = &mut client.companions.kept[i].save.companion;
     if paid {
-        client.inventory = inventory;
+        if !from_chest {
+            client.inventory = inventory;
+        }
         companion.paid();
+        // Paid while resting at the inn, morale settles back towards a new
+        // hireling's (companions' home plan PR 3).
+        if resting {
+            companion.morale.drift(DRIFT_A_DAY);
+        }
     } else {
         companion.missed();
     }
     (
         CompanionNews::Wage { who, copper, paid },
-        paid && copper > 0,
+        paid && copper > 0 && !from_chest,
     )
 }

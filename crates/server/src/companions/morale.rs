@@ -2,12 +2,13 @@
 //! PR 14): what their
 //! fights did (`entities::companion::MoraleEvent`: knocked out, a battle
 //! won), being left at low Health, deeds done with them (a quest handed in, a
-//! quest boss killed, a puzzle safety solved: `deed`), coins given as a gift
-//! (`gift`) and their share of coins picked up (`picked_up`). Each changed is
+//! quest boss killed, a puzzle safety solved: `deed`) and their share of
+//! coins picked up (`picked_up`); what trade gives and takes is `gear.rs`'s
+//! (`traded`). Each changed is
 //! told, and one whose morale has run out leaves (`leave.rs`).
 
 use shared::companion::morale_rules::{
-    LOW_HEALTH_FALL, LOW_HEALTH_PER_MILLE, LOW_HEALTH_SECONDS, gift_raise, knocked_out_fall,
+    LOW_HEALTH_FALL, LOW_HEALTH_PER_MILLE, LOW_HEALTH_SECONDS, knocked_out_fall,
 };
 use shared::companion::{CompanionKind, shares_of};
 use shared::id::Id;
@@ -142,26 +143,4 @@ pub(crate) fn own_hireling(client: &Client, who: Id) -> bool {
 /// escort: those coins are given to as a gift.
 pub(crate) fn own_follower(client: &Client, who: Id) -> bool {
     (client.companions.kept.iter()).any(|kept| kept.save.companion.id == who && moves(kept))
-}
-
-/// `copper` given to their own hireling `who` as a gift: its morale raised by
-/// it against its wage, up to the gift cap. `false` if the client has gone.
-pub(crate) fn gift(client: &mut Client, world: &mut ServerWorld, who: Id, copper: u64) -> bool {
-    let found = (client.companions.kept.iter_mut().enumerate())
-        .find(|(_, kept)| kept.save.companion.id == who && moves(kept));
-    let Some((i, kept)) = found else {
-        return true;
-    };
-    let companion = &mut kept.save.companion;
-    let before = companion.morale;
-    companion
-        .morale
-        .gift(gift_raise(copper, companion.gift_wage()));
-    let changed = match companion.morale != before {
-        true => vec![i],
-        false => Vec::new(),
-    };
-    bevy::log::info!("{} gave companion {who:?} {copper} copper", client.in_log());
-    client.unsaved = true;
-    settle_changes(client, world, &changed)
 }

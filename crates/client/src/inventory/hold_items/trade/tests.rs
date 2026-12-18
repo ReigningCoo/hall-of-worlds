@@ -35,6 +35,7 @@ fn a_characters_side_is_not_a_shop() {
             with: Id::for_test(99),
             mine: Side::default(),
             theirs: Side::default(),
+            hireling: false,
         }),
         ..with_shop()
     };

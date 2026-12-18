@@ -10,7 +10,7 @@ use shared::item::{Item, Placed};
 use shared::protocol::{ClientMessage, ServerMessage, TradeEnd, TradeNews};
 use shared::trade::ShopTrade;
 
-use super::between::{follow_between, hear_between};
+use super::between::{follow_between, follow_hireling, hear_between};
 use super::open::open_window;
 use super::state::TradeWindow;
 use super::words::{ended_words, refusal_words};
@@ -158,7 +158,9 @@ fn take_state(trade: &ShopTrade, window: &TradeWindow, trading: &mut Trading) {
 /// Also when what is carried changes.
 pub(super) fn follow(window: &mut TradeWindow, trading: &mut Trading, carried: &Carried) {
     if let Some(between) = &trading.between {
+        let with = between.with;
         follow_between(window, between, carried);
+        follow_hireling(window, trading, with);
         window.dirty = true;
         return;
     }

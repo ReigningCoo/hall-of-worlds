@@ -17,6 +17,7 @@ mod feeling;
 mod foes;
 mod follow;
 mod gear;
+mod gear_trade;
 mod kept;
 mod knocked;
 mod made;
