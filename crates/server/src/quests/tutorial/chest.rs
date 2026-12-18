@@ -1,9 +1,10 @@
-//! The chest in the player's own room at the inn (the open tier's, at the
-//! foot of the bed), filled once per character with the Room quest's things
-//! when it is taken (`Chapter::chest`), for existing characters too.
+//! The chest in the player's own room at the inn (the first chest of the
+//! room they have, by the bed), filled once per character with the Room
+//! quest's things when it is taken (`Chapter::chest`), for existing
+//! characters too. Wages and mending reach it too (`companions`).
 
 use shared::furniture::{Furniture, Held, Holder};
-use shared::inn::{self, OPEN_TIER};
+use shared::inn::{self, RoomTiers};
 use shared::item::Item;
 use shared::tutorial::Gift;
 
@@ -13,21 +14,24 @@ use crate::connections::Client;
 use crate::sites::{keep_held, settle_held};
 use crate::storage::SiteId;
 
-/// The cell of the open tier's own room's chest upstairs.
-pub(crate) fn own_chest() -> Option<(i64, i64)> {
-    let room = inn::own_rooms().into_iter().find(|r| r.tier == OPEN_TIER)?;
-    let level = inn::level(inn::UPSTAIRS)?.level;
-    (level.furniture())
+/// The cell of the first chest upstairs of the own room a character has
+/// (`tiers`), north to south then west to east.
+pub(crate) fn own_chest(tiers: RoomTiers) -> Option<(i64, i64)> {
+    let tier = tiers.current();
+    let room = inn::own_rooms().into_iter().find(|r| r.tier == tier)?;
+    let mut chests: Vec<(i64, i64)> = (room.furniture().into_iter())
         .filter(|piece| matches!(piece.furniture, Furniture::Chest { .. }))
-        .find(|piece| room.rect.contains(piece.at.0, piece.at.1))
         .map(|piece| piece.at)
+        .collect();
+    chests.sort_by_key(|&(x, y)| (y, x));
+    chests.first().copied()
 }
 
 /// Puts `gifts` into the client's own chest: in the copy the home world
 /// keeps while they are in the inn, else in what is saved with them.
 /// Anything that doesn't fit is given to them instead.
 pub(super) fn fill(client: &mut Client, world: &mut ServerWorld, gifts: &[Gift]) {
-    let (Some(character), Some(at)) = (client.character_id, own_chest()) else {
+    let (Some(character), Some(at)) = (client.character_id, own_chest(client.inn.tiers)) else {
         return;
     };
     let items: Vec<Item> = (gifts.iter())

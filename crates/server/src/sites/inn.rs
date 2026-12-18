@@ -30,6 +30,7 @@ use shared::protocol::LevelKind;
 
 pub(crate) mod first_exit;
 mod folk;
+mod gather;
 mod litter;
 mod moving;
 mod own_furniture;
@@ -42,6 +43,7 @@ pub(crate) use folk::{
     InnFolks, InnRole, Player, Standing, populate_folk, run_folk, run_welcomes, share_inn_mess,
     tell_welcomes, tutorial_read,
 };
+pub(crate) use gather::moved_in;
 pub(crate) use litter::{Litter, clear_litter};
 pub(crate) use moving::{close_empty_inns, move_inn, out_of_inn};
 pub(crate) use own_furniture::own_furniture;
@@ -50,7 +52,8 @@ pub(crate) use own_room::{close_own_room, hidden_in_own_room, keep_own_room};
 pub(crate) use peace::refuses_harm;
 pub(in crate::sites) use stock::stock_inn;
 pub(crate) use stock::{Restocked, restock_inns};
-pub(crate) use tiers::{barred, own_door, owns_door};
+pub(in crate::sites) use tiers::open_own_door;
+pub(crate) use tiers::{barred, current_door, in_own_room, own_door, owns_door};
 
 /// Where a client is with the inn.
 #[derive(Debug, Default)]

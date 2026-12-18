@@ -32,7 +32,7 @@ pub(super) fn with_own_chest(
     world: &mut ServerWorld,
     change: impl FnOnce(&mut shared::chest::Stored) -> bool,
 ) -> Option<bool> {
-    let (Some(character), Some(at)) = (client.character_id, own_chest()) else {
+    let (Some(character), Some(at)) = (client.character_id, own_chest(client.inn.tiers)) else {
         return None;
     };
     let level = inn::level(inn::UPSTAIRS).map(|level| level.level);

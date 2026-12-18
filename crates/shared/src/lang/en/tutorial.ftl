@@ -112,8 +112,15 @@ inn-staff-hello = Can't stop, I'm working.
 inn-rooms-head = Larger rooms upstairs, yours on every world:
 # $tier: the room's tier, 2 to 4. $price: what it costs, in coins ("2 gold").
 inn-room-buy = Room { $tier }: { $price }
-inn-room-bought = It's yours. The door will open for you and nobody else.
+inn-room-bought = It's yours, and your things are in it already. The door's open for you and nobody else.
 inn-room-had = That room's already yours.
+inn-room-smaller = You've a bigger room than that already.
+inn-room-standing-in = Step out of your room first, and I'll move your things for you.
+inn-room-no-bed-for = Call your companions first; there'd be nowhere for them to sleep.
+inn-room-name-1 = Simple Room
+inn-room-name-2 = Comfortable Room
+inn-room-name-3 = Fine Room
+inn-room-name-4 = Luxury Suite
 inn-room-not-for-sale = I've no room like that.
 inn-room-nobody = Ask Garrick or someone at the bar.
 inn-room-too-dear = You haven't the coin for that one.

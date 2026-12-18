@@ -26,7 +26,13 @@ fn either_side(room: &OwnRoom) -> ((i64, i64), (i64, i64)) {
 
 /// Upstairs in the inn, before tier 2's door.
 fn before_tier_two() -> TestClient {
+    before_tier_two_with(RoomTiers::default())
+}
+
+/// Upstairs in the inn with the room of `tiers`, before tier 2's door.
+fn before_tier_two_with(tiers: RoomTiers) -> TestClient {
     let mut test = TestClient::new();
+    test.client.inn.tiers = tiers;
     test.send(&[ClientMessage::DevToInn]);
     let visit = test.client.visit.as_mut().expect("in the inn");
     visit.position = Spot::middle_of(spots::STAIRS);
@@ -65,30 +71,32 @@ fn a_tier_not_bought_stays_locked_and_barred() {
 }
 
 #[test]
-fn a_bought_tier_opens_for_its_owner_and_locks_again_when_shut() {
-    let mut test = before_tier_two();
-    test.client.inn.tiers = RoomTiers::default().with(2);
-    open_door(&mut test);
+fn the_room_had_stands_open_to_its_owner_and_cant_be_closed() {
+    let mut test = before_tier_two_with(RoomTiers::default().with(2));
     assert!(matches!(swing(&test), Some(Swing::Open(_))));
     let (outside, inside) = either_side(&tier_two());
     assert!(!barred(&test.client, inside));
     test.walk_to(inside);
     assert_eq!(test.client.visit.as_ref().unwrap().position(), inside);
 
-    // Back out and shut: locked again, for everyone else.
+    // Back out: shutting it is refused, and it stays open.
     test.walk_to(outside);
     test.send(&[ClientMessage::Door(DoorAsk::CloseNear)]);
-    assert_eq!(swing(&test), Some(Swing::Closed));
+    assert!(matches!(swing(&test), Some(Swing::Open(_))));
+    // Only in its owner's view: the inn's own copy of the door is shut.
     let (x, y) = tier_two().door;
-    assert!(
-        test.client
-            .visit
-            .as_ref()
-            .unwrap()
-            .level
-            .level
-            .is_locked(x, y)
-    );
+    let visit = test.client.visit.as_ref().unwrap();
+    let kept = test.world.site(visit.id()).levels.get(&inn::UPSTAIRS);
+    let kept = kept.and_then(|level| level.doors.get(&(x, y)));
+    assert!(kept.is_none_or(|door| door.swing.is_shut()));
+}
+
+#[test]
+fn a_room_given_up_is_barred_again() {
+    let mut test = before_tier_two_with(RoomTiers::default().with(2));
+    test.client.inn.tiers = RoomTiers::default().with(3);
+    let (_, inside) = either_side(&tier_two());
+    assert!(barred(&test.client, inside));
 }
 
 #[test]

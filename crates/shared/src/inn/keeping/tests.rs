@@ -70,14 +70,14 @@ fn a_basket_put_down_keeps_a_pet_in_it() {
 }
 
 #[test]
-fn every_tier_bought_brings_its_bed() {
-    let all = (2..=crate::inn::CORNER_TIER).fold(RoomTiers::default(), RoomTiers::with);
-    let pieces = own_furniture(all, &[]);
-    assert_eq!(Keeping::of(&pieces).beds, crate::inn::CORNER_TIER);
+fn only_the_room_had_keeps_companions() {
+    let four = RoomTiers::default().with(crate::inn::CORNER_TIER);
+    let pieces = own_furniture(four, &[]);
+    assert_eq!(Keeping::of(&pieces).beds, 1);
     let spots = KeptSpots::of(&upstairs(), &pieces);
-    assert_eq!(spots.beds.len(), usize::from(crate::inn::CORNER_TIER));
-    // Each beside a bed in a room of a tier bought.
+    assert_eq!(spots.beds.len(), 1);
+    // Beside the bed in the room had, the smaller ones given up.
     for cell in spots.beds {
-        assert!(own_room_at(UPSTAIRS, cell).is_some_and(|tier| all.has(tier)));
+        assert_eq!(own_room_at(UPSTAIRS, cell), Some(crate::inn::CORNER_TIER));
     }
 }

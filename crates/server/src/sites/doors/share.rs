@@ -37,12 +37,15 @@ pub(crate) fn share_doors(clients: &mut [Client], world: &mut ServerWorld) {
         }
     }
     for client in clients.iter_mut() {
+        // The door of the room they have at the inn stays open to them.
+        let mine = crate::sites::inn::current_door(client);
         let Some(visit) = &mut client.visit else {
             continue;
         };
         let mut any = false;
         for change in &changes {
             let here: Vec<(i64, i64)> = (visit.doors.iter())
+                .filter(|(at, _)| Some(**at) != mine)
                 .filter(|(_, door)| door.key == change.key && door.door != change.door)
                 .map(|(&at, _)| at)
                 .collect();

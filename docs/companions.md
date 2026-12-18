@@ -186,7 +186,7 @@ You can own more than you bring, as long as each one you leave behind has a bed 
 
 ## Keeping companions at The Way Inn
 
-Companions you don't bring wait in your own room upstairs at [The Way Inn](the-way-inn): one hireling for each bed, one pet for each **Pet Basket**. Your first room has a single bed, so you can keep one hireling and, until you put a basket down, no pet. Pet Baskets are made with [woodwork](woodwork) like any bed and put down in your room with Place. The larger rooms you can buy have more beds and room for more baskets. A bed or basket with someone in it can't be picked up.
+Companions you don't bring wait in your own room upstairs at [The Way Inn](the-way-inn): one hireling for each bed, one pet for each **Pet Basket**. Your first room has a single bed, so you can keep one hireling and, until you put a basket down, no pet. Pet Baskets are made with [woodwork](woodwork) like any bed and put down in your room with Place. A larger room you buy has room for more baskets; it can't be bought while the companions kept in your room would have no bed or basket in it. A bed or basket with someone in it can't be picked up.
 
 Kept companions stand by their bed or lie in their basket, and only you see them. Anywhere in the inn, the Companions panel's **Leave here** sends one with you to its bed, and **Call** brings a kept one to you. Kept companions aren't shown down the left. A kept hireling takes half wage.
 

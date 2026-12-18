@@ -142,3 +142,11 @@ pub(crate) fn keeps_someone(client: &Client, world: &ServerWorld, piece: &Piece)
     let (_, kept) = counted(client);
     kept.hirelings > left.beds || kept.pets > left.pet_beds
 }
+
+/// Whether the companions kept at the inn would each have a bed or basket
+/// among `pieces` (the furniture of a room the client would move into).
+pub(crate) fn kept_fit(client: &Client, pieces: &[Piece]) -> bool {
+    let room = Keeping::of(pieces);
+    let (_, kept) = counted(client);
+    kept.hirelings <= room.beds && kept.pets <= room.pet_beds
+}

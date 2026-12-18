@@ -35,7 +35,7 @@ fn kept_at_inn() -> (TestClient, (i64, i64)) {
         .expect("gear");
     gear.give(sword, StackLimits::default(), &mut crate::ids::new_id)
         .expect("room");
-    let at = crate::quests::tutorial::own_chest().expect("a chest");
+    let at = crate::quests::tutorial::own_chest(Default::default()).expect("a chest");
     let mut stored = Stored::new(Storage::Chest(Chest::Large));
     stored
         .put(Item::new(Id::for_test(81), ItemKind::Whetstone))

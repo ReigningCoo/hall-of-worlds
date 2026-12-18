@@ -49,7 +49,7 @@ fn at(test: &mut TestClient, quest: InnQuest) {
 /// What lies in the player's own chest: in the home world's copy while in
 /// the inn, else as saved with them.
 fn in_own_chest(test: &mut TestClient) -> Vec<ItemKind> {
-    let at = own_chest().expect("the open tier's chest");
+    let at = own_chest(Default::default()).expect("the open tier's chest");
     let id = SiteId::InnRoom(test.client.character_id.unwrap());
     let stored = match test.world.own_room(id) {
         Some(kept) => kept.stores.get(&at).cloned(),
@@ -65,7 +65,7 @@ fn before_own_chest(test: &mut TestClient) {
     test.send(&[ClientMessage::DevToInn]);
     let (x, y) = spots::STAIRS;
     test.send(&[ClientMessage::DevTeleport { x, y }, ClientMessage::Up]);
-    let chest = own_chest().unwrap();
+    let chest = own_chest(Default::default()).unwrap();
     test.send(&[
         ClientMessage::DevTeleport {
             x: chest.0,
@@ -159,7 +159,7 @@ fn taking_from_the_own_chest_counts_and_garrick_takes_it_back() {
     let mut test = TestClient::new();
     before_own_chest(&mut test);
     test.send(&[ClientMessage::TutorialRead(Tutorial::WayInn)]);
-    let chest = own_chest().unwrap();
+    let chest = own_chest(Default::default()).unwrap();
     let ids: Vec<Id> = {
         let visit = test.client.visit.as_ref().unwrap();
         let here = visit.held_at(chest.0, chest.1).expect("the chest");

@@ -2492,3 +2492,7 @@ A craft's run on the server takes a worker through the `Hands` trait (`crates/se
 ## 2026-12-18: Crafts checked from a stand; hirelings' stand-ins
 
 Each craft's place (Workbench, Forge, workshop, Vat) is found from a `Stand` (`crates/server/src/connections/stand.rs`: where someone works from and what lies in its reach), not a `Client`, and `Hands` also takes what lies in reach, so one check and one run serve a player and a hireling (companions' home plan PR 12a). A hireling is shown its owner's order naming the owner's own things; each run its own carried or nearby things stand in for them (`shared::companion::stand_in`), best quality first. Claude's choice, to confirm with the owner.
+
+## 2026-12-18: One own room at a time at The Way Inn
+
+A character has one own room at the inn (owner, 2026-12-17): `shared::inn::RoomTiers::current`, the largest tier bought, and `has` means that room alone, so every caller (beds kept, companions waiting, doors, `barred`, the room chest) follows it. Buying a larger room gives up the smaller; a smaller one is never bought. The saved bits stay, so old saves with several rooms load as the largest. What is in the own rooms' copy outside the room had is gathered into it by the server's `sites/inn/gather.rs`, worked by cell from the copy's `LevelSave` rather than from the furniture, so it also tidies old saves and a layout that moves (Inn rooms plan PR 2); it runs after buying and on coming into the inn. The room had's door stands open on its owner's own level only, never kept or shared, and can't be closed.

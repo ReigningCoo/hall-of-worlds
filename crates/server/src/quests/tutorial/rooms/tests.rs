@@ -1,6 +1,10 @@
-use shared::inn::{RoomRefusal, RoomTiers, room_price};
+use shared::companion::CompanionKind;
+use shared::creature::CreatureKind;
+use shared::inn::{self, RoomRefusal, RoomTiers, room_price, spots};
+use shared::item::{Item, ItemKind};
 use shared::mob::Occupation;
 use shared::protocol::{ClientMessage, InnAsk, InnNews, QuestAsk, QuestNews, ServerMessage};
+use shared::rng::Seed;
 
 use crate::connections::tests::TestClient;
 
@@ -99,4 +103,71 @@ fn the_rooms_had_go_with_the_book() {
         answer,
         ServerMessage::Quest(QuestNews::Inn(InnNews::Rooms(tiers))) if tiers.has(4)
     )));
+}
+
+#[test]
+fn a_smaller_room_is_never_bought() {
+    let mut test = beside_a_barkeep(room_price(4).unwrap());
+    test.client.inn.tiers = RoomTiers::default().with(3);
+    assert_eq!(refused(&buy(&mut test, 2)), Some(RoomRefusal::Smaller));
+    assert_eq!(test.client.inn.tiers.current(), 3);
+}
+
+#[test]
+fn not_while_standing_in_an_own_room() {
+    let mut test = beside_a_barkeep(room_price(2).unwrap());
+    let (x, y) = spots::STAIRS;
+    test.send(&[ClientMessage::DevTeleport { x, y }, ClientMessage::Up]);
+    let room = inn::own_rooms()[0];
+    let inside = (room.rect.x + 1, room.rect.y + 1);
+    test.send(&[ClientMessage::DevTeleport {
+        x: inside.0,
+        y: inside.1,
+    }]);
+    assert_eq!(test.client.visit.as_ref().unwrap().position(), inside);
+    assert_eq!(
+        refused(&buy(&mut test, 2)),
+        Some(RoomRefusal::StandingInRoom)
+    );
+    assert_eq!(test.client.inn.tiers, RoomTiers::default());
+}
+
+#[test]
+fn not_when_companions_kept_here_would_have_no_bed() {
+    let mut test = beside_a_barkeep(room_price(2).unwrap());
+    for kind in [CompanionKind::Hireling, CompanionKind::Hireling] {
+        let rolled = crate::companions::Rolled::new(CreatureKind::Human, Seed::new(7));
+        let given = (rolled, kind, "Tom".into());
+        crate::companions::give(&mut test.client, &test.world, given, None).unwrap();
+    }
+    for kept in &mut test.client.companions.kept {
+        kept.save.at_inn = true;
+    }
+    assert_eq!(refused(&buy(&mut test, 2)), Some(RoomRefusal::NoBedFor));
+    assert_eq!(test.client.inn.tiers, RoomTiers::default());
+}
+
+#[test]
+fn buying_moves_the_old_rooms_things_into_the_new() {
+    let mut test = beside_a_barkeep(room_price(2).unwrap());
+    let chest = crate::quests::tutorial::own_chest(RoomTiers::default()).unwrap();
+    let id = shared::id::Id::for_test(77);
+    let character = test.client.character_id.unwrap();
+    let saved = (test
+        .world
+        .site_mut(crate::storage::SiteId::InnRoom(character))
+        .levels)
+        .entry(inn::UPSTAIRS)
+        .or_default();
+    let mut stored =
+        shared::chest::Stored::new(shared::chest::Storage::Chest(shared::chest::Chest::Small));
+    stored.put(Item::new(id, ItemKind::Ring)).unwrap();
+    saved.stores.insert(chest, stored);
+    buy(&mut test, 2);
+    assert_eq!(test.client.inn.tiers.current(), 2);
+    let new = crate::quests::tutorial::own_chest(test.client.inn.tiers).unwrap();
+    assert_ne!(new, chest);
+    let room = &test.client.inn.room;
+    assert!(!room.stores.contains_key(&chest));
+    assert!(room.stores[&new].items().any(|item| item.id == id));
 }
