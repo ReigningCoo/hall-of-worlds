@@ -11,6 +11,7 @@
 //! toggles (`script.rs`). It keeps its own gear, which its owner gives to
 //! a hireling through trade and takes back while it is knocked out
 //! (`gear.rs`). A hireling's job decides its magic (`magic.rs`, `Mob::magic`).
+//! It sneaks when it sees its owner sneak (`sneak.rs`).
 
 mod feeling;
 mod foes;
@@ -22,6 +23,7 @@ mod made;
 mod magic;
 mod morale;
 mod script;
+mod sneak;
 mod sniff;
 mod state;
 mod tamed;
@@ -100,6 +102,8 @@ pub(crate) struct Tie {
     /// (`gear.rs`).
     pub(crate) gear: Option<shared::item::Inventory>,
     pub(crate) gear_changed: bool,
+    /// Sneaking with its owner (`sneak.rs`): never saved.
+    pub(crate) sneaking: bool,
 }
 
 impl Tie {
@@ -131,6 +135,7 @@ impl Tie {
             toggles: Toggles::default(),
             gear: None,
             gear_changed: false,
+            sneaking: false,
         }
     }
 
@@ -184,5 +189,7 @@ impl Mob {
 
 #[cfg(test)]
 mod script_tests;
+#[cfg(test)]
+mod sneak_tests;
 #[cfg(test)]
 mod tests;

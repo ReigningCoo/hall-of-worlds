@@ -186,4 +186,7 @@ pub(super) struct Spot {
     pub(super) member: Option<shared::behaviour::Member>,
     /// How high it flies, if it does (`flight.rs`): blows reach it only low.
     pub(super) flight: Option<shared::flight::Flight>,
+    /// Sneaking (a player's `Someone::sneaking`; false for a mob), which a
+    /// companion seeing its owner copies.
+    pub(super) sneaking: bool,
 }

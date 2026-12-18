@@ -132,6 +132,10 @@ Two PRs, in order.
    Claude's choices, to check: all seven jobs equally likely; fighting jobs are **given the job's weapon** (`Job::gear`: Archer a bow, Guardian a sword and a shield (a plain round linden one for peoples with no shield of their own, `mob::give_any_shield`), Skirmisher a short sword, Berserker an axe), as playable peoples roll no weapons, so re-rolling bodies could never suit; a spell job's first spell is one of its role (HealFriend, Harm, Ward) where it can cast one, so its script never greys; Warder's row: Warder style, courage −10, keeps range, leash 4 cells, no flank; a hireling with warding spells (Ward or Bless) and no job takes up Warder by itself only with Intellect above Strength and no ranged weapon; the board's row shows the job in place of the script.
 2. **The board's memory saved** (built): who was hired (`TownQuests::hired`: town, building, board day, slot) kept in `world.ron` (`WorldSave::hired`, empty for old saves) beside the cleared bandit camps (`quests::Remembered`), written whenever one is hired (`note_hired` saves the world); the board day is its expiry: past days are dropped on loading (`TownQuests::new` at the world's time) as they are on each hire.
 
+## Follow-up: sneaking with their owner (owner, 2026-12-17)
+
+Built: a companion that sees its owner sneak sneaks too (kept while out of sight, stopped without its owner or knocked out), shown crouching, moving at a sneaking pace. Companions' footsteps are now noise mobs hear (the only mobs' that are), as loud as a player's by their armour, half as loud sneaking. Claude's choices, to check: keeping the last seen state out of sight; no Sneaking skill for companions (hirelings' Sneaking and its practice left over).
+
 ## Verification (when built)
 
 `cargo xtask test`; server tests for following across levels and the world map, saving and loading companions, limits, wages; in-game checks through the debug API (spawn a hireling, set stances, screenshot the left strip solo and in a group).

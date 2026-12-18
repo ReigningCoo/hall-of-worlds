@@ -64,6 +64,7 @@ fn a_calmed_timid_mob_lets_someone_stand_next_to_it() {
         scent: 100,
         member: None,
         flight: None,
+        sneaking: false,
     };
     assert!(too_near(&mob, &beside));
     assert!(calm(&mut test));

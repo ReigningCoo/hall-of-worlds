@@ -131,6 +131,7 @@ pub(super) fn with_mobs(players: &[Spot], mobs: &[Mob]) -> Vec<Spot> {
             scent: mob.scent,
             member: Some(mob.member()),
             flight: mob.flight(),
+            sneaking: mob.sneaking(),
         });
     players.iter().cloned().chain(mobs).collect()
 }

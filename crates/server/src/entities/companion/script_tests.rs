@@ -40,6 +40,7 @@ fn spot(id: Id, position: (i64, i64)) -> Spot {
         scent: 100,
         member: None,
         flight: None,
+        sneaking: false,
     }
 }
 

@@ -1,13 +1,14 @@
 //! Players' steps on a level each tick: scent left on the cells they step
 //! off, and the sound of stepping into another, or, searching, of a tap a
-//! second standing still (hidden pois plan PR 3), for its mobs to hear.
+//! second standing still (hidden pois plan PR 3), for its mobs to hear; and
+//! companions' (owner, 2026-12-17), the only mobs heard stepping.
 
 use std::collections::BTreeMap;
 
 use shared::id::Id;
 
 use super::noise::Made;
-use super::{Scents, Someone, Spot};
+use super::{Mob, Scents, Someone, Spot};
 
 /// How often old scent marks are thrown away, in ticks: every 10 seconds.
 const SWEEP_EVERY: u64 = 200;
@@ -47,4 +48,43 @@ pub(super) fn players_steps(
         scents.sweep(tick);
     }
     steps
+}
+
+/// A companion's move from `was` (its cell and spot) costing `cost`: sneaking
+/// with its owner it goes no quicker than a sneaking pace (as
+/// `Client::sneak_cost`). Stepping into another cell it is heard next tick
+/// (`noises`), as loud as a player by the armour it wears, half as loud
+/// sneaking (no Sneaking skill: Claude's choice). The cost to spend; other
+/// mobs' unchanged and silent.
+pub(super) fn companion_moved(
+    mob: &Mob,
+    (was_at, was_spot): ((i64, i64), shared::spot::Spot),
+    cost: u32,
+    noises: &mut Vec<Made>,
+) -> u32 {
+    let Some(tie) = mob.companion() else {
+        return cost;
+    };
+    if was_at != mob.position {
+        noises.push(companion_step(mob, tie.sneaking));
+    }
+    match tie.sneaking && was_spot != mob.spot {
+        true => shared::energy::sneak_move_energy(cost, was_spot.distance(mob.spot), mob.speed),
+        false => cost,
+    }
+}
+
+/// A companion's step where it stands, sneaking or not.
+pub(super) fn companion_step(mob: &Mob, sneaking: bool) -> Made {
+    let feet = shared::noise::Footsteps {
+        sneaking,
+        searching: false,
+        skill: 0,
+        armour_grams: shared::bonus::armour_grams(&mob.worn),
+    };
+    Made {
+        noise: shared::noise::Noise::footsteps(mob.spot, feet),
+        by: Some(mob.id),
+        sneaker: None,
+    }
 }
