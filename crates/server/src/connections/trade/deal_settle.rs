@@ -103,7 +103,9 @@ fn to_npc(client: &mut Client, world: &mut ServerWorld) -> Result<(), Refusal> {
     {
         return Err(Refusal::NotCarried);
     }
-    if crate::companions::own_follower(client, dealing.with) {
+    if crate::companions::own_follower(client, dealing.with)
+        || crate::companions::own_pet(client, dealing.with)
+    {
         return to_own_hireling(client, world, &dealing);
     }
     for offer in &side.offers {
@@ -131,7 +133,8 @@ fn to_npc(client: &mut Client, world: &mut ServerWorld) -> Result<(), Refusal> {
     Ok(())
 }
 
-/// What is offered to the player's own hireling (or someone escorted):
+/// What is offered to the player's own hireling, pet (PR 9: no gift of
+/// coins, no morale) or someone escorted:
 /// coins given as a gift, anything else carried or changed into; what was
 /// asked of it taken out of its gear; what it took off, has no room for or
 /// was asked for in the receive box; its morale moved by the worth of both.
@@ -164,9 +167,11 @@ fn to_own_hireling(
     }
     let mut copper = 0;
     let mut gear = Vec::new();
+    // A pet carries coins in its pack, as anything else (PR 9).
+    let gift = !crate::companions::own_pet(client, who);
     for offer in offers {
         match (client.inventory).take_share(offer.share(), &mut crate::ids::new_id) {
-            Some(item) if item.kind.coin_value().is_some() => {
+            Some(item) if gift && item.kind.coin_value().is_some() => {
                 copper += crate::quests::copper_in(&item);
             }
             Some(item) => gear.push(item),

@@ -42,6 +42,7 @@ pub(super) fn parts_of(
             height,
             colours,
             hair,
+            ..
         } => super::body::body_parts(&layout, height, colours, hair, meshes, materials),
         Look::Character {
             kind,
@@ -76,6 +77,7 @@ pub(super) fn parts_of(
         Look::Key(key) => super::key::key_parts(&key, meshes, materials),
         Look::Keyring => super::keyring::keyring_parts(meshes, materials),
         Look::HerbPouch => super::herb_pouch::herb_pouch_parts(meshes, materials),
+        Look::Tack(tack) => super::tack::tack_parts(&tack, meshes, materials),
         Look::Butchered(part) => super::butchered::butchered_parts(part, meshes, materials),
         Look::Food(kind) => super::food::food_parts(kind, meshes, materials),
         Look::Tool(kind) => super::tool::tool_parts(kind, meshes, materials),

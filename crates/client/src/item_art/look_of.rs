@@ -19,6 +19,9 @@ pub fn look_of(item: &Item) -> Option<Look> {
         ItemKind::Keyring => return Some(Look::Keyring),
         ItemKind::Key => return Some(Look::Key(super::KeyLook::of(item))),
         ItemKind::HerbPouch => return Some(Look::HerbPouch),
+        _ if let Some(shared::item_form::ItemForm::Tack(tack)) = &item.form => {
+            return Some(Look::Tack(*tack));
+        }
         ItemKind::CopperCoin => return Some(Look::Coin(Material::Copper)),
         ItemKind::SilverCoin => return Some(Look::Coin(Material::Silver)),
         ItemKind::GoldCoin => return Some(Look::Coin(Material::Gold)),

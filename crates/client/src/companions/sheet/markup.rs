@@ -29,7 +29,7 @@ pub(super) static SHEET: Template = html!(
     </div>
     <div id="inventory_page" width="440" hidden>
       <p id="read_only" class="faint" hidden>Their things are changed only in your room at The Way Inn, with them there.</p>
-      <p id="no_pack" class="faint" hidden>Pets carry nothing yet.</p>
+      <p id="no_pack" class="faint" hidden>Pets carry only in a collar, pack belt or saddle they wear.</p>
       <div id="grids">
         <small>Wearing</small>
         <object-grid id="worn" type="item" places="packed" stacks="false" columns="8"/>

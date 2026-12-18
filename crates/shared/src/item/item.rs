@@ -156,8 +156,8 @@ impl Item {
             Some(ItemForm::Ware(ware)) => {
                 format!("{} {}", ware.material.name(), self.kind.def().name)
             }
+            Some(ItemForm::Tack(_)) | None => self.kind.def().name.to_owned(),
             Some(form) => form.name(),
-            None => self.kind.def().name.to_owned(),
         };
         match self.made.size {
             Size::Medium => plain,

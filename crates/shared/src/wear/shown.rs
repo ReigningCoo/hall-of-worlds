@@ -22,7 +22,8 @@ pub struct WornLook {
 
 impl ItemForm {
     /// Whether a character's picture draws it: armour, footwear, underclothes,
-    /// necklaces and clothes, built in place on the body. Rings aren't drawn yet.
+    /// necklaces and clothes, built in place on the body, and a beast's tack
+    /// (`shared::tack`). Rings aren't drawn yet.
     pub fn drawn_worn(&self) -> bool {
         matches!(
             self,
@@ -40,6 +41,7 @@ impl ItemForm {
                 | Self::Necklace(_)
                 | Self::Clothing(_)
                 | Self::Set(_)
+                | Self::Tack(_)
         )
     }
 }

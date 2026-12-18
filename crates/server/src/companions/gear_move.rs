@@ -5,7 +5,8 @@
 //! is locked on; what is taken from it comes back unlocked. Giving raises
 //! its morale by the worth and taking lowers it, as trading does
 //! (`morale_rules::after_trade`); a taking that would leave it under
-//! `TAKING_FLOOR` is refused.
+//! `TAKING_FLOOR` is refused. A pet's are its tack and what that holds
+//! (PR 9, `shared::tack`): no morale moves for them.
 
 use shared::companion::morale_rules::{after_trade, may_take};
 use shared::companion::{CompanionKind, CompanionRefusal, GearPlace};
@@ -30,7 +31,7 @@ use places::{from_carried, into_carried, own_chest, put_on};
 /// Where the companion is and what it holds: its place and its gear.
 type Theirs = ((SiteId, u32), Inventory);
 
-/// Moves `item` from `from` to `to` for the client's hireling `who`.
+/// Moves `item` from `from` to `to` for the client's hireling or pet `who`.
 pub(super) fn move_gear(
     client: &mut Client,
     world: &mut ServerWorld,
@@ -41,20 +42,22 @@ pub(super) fn move_gear(
         .find(|kept| kept.save.companion.id == who)
         .map(|kept| kept.save.companion.kind)
         .ok_or(CompanionRefusal::NotYours)?;
-    if kind != CompanionKind::Hireling {
-        return Err(CompanionRefusal::NotHireling);
-    }
+    let pet = match kind {
+        CompanionKind::Hireling => false,
+        CompanionKind::Pet => true,
+        CompanionKind::Escort => return Err(CompanionRefusal::NotHireling),
+    };
     let place = room_place(client, world, who)?;
     let gear = (world.companion_view(who).and_then(|view| view.gear))
         .ok_or(CompanionRefusal::NotHireling)?;
     let theirs = (place, gear);
     let worth = match (from.is_theirs(), to.is_theirs()) {
         (true, true) => return shift(world, theirs, (who, item), to),
-        (true, false) => -(take(client, world, theirs, (who, item), to)? as i64),
+        (true, false) => -(take(client, world, theirs, (who, item), (to, pet))? as i64),
         (false, true) => give_them(client, world, theirs, (who, item), (from, to))? as i64,
         (false, false) => return Err(CompanionRefusal::NotYours),
     };
-    settle(client, world, place, who, worth);
+    settle(client, world, place, who, if pet { 0 } else { worth });
     Ok(())
 }
 
@@ -91,7 +94,7 @@ fn take(
     world: &mut ServerWorld,
     (place, gear): Theirs,
     (who, item): (Id, Id),
-    to: GearPlace,
+    (to, pet): (GearPlace, bool),
 ) -> Result<u64, CompanionRefusal> {
     let found = gear.find(item).ok_or(CompanionRefusal::NotYours)?;
     if found.holds_quest_item() {
@@ -99,7 +102,7 @@ fn take(
     }
     let worth = copper_worth(found);
     let companion = companion_of(client, who)?;
-    if !may_take(companion.0, 0, worth, companion.1) {
+    if !pet && !may_take(companion.0, 0, worth, companion.1) {
         return Err(CompanionRefusal::TooUnhappy);
     }
     // Into the chest: there must be room first.

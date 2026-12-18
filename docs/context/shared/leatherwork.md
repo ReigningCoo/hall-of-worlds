@@ -44,3 +44,4 @@ Leatherwork's goods (leatherwork plan PR 4, owner 2026-12-01; plan `C:/Users/ryc
 - Claude's choices in PR 5 for the owner to check: every input carried (no leather lying in reach); a sinew taken whole for its thread; the times; Leatherwork given to everyone for now, as Woodwork and Smithing.
 - Hoods and bolas aren't made: no hood takes leather, and bolas aren't of it.
 - Tools and laces are drawn by `client: item_art` (`tool/leatherwork.rs`, `lace.rs`, PR 6); the benches by `dungeon_map` (`furniture/leather_bench.rs`, `tannery.rs`).
+- Pets' tack (companions' home plan PR 9, `shared::tack`): the Pet Collar and Pack Belt buckled with the Round Knife and Awl, the Saddle moulded on the Last too.

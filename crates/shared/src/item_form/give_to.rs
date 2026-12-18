@@ -18,6 +18,7 @@ use crate::livestock::Product;
 use crate::potion::bottle_to;
 use crate::rng::Seed;
 use crate::spell_scroll::rolled_scroll;
+use crate::tack::{Tack, tack_form};
 
 /// Gives a new item its form, for kinds that have one, going by its quality and
 /// rolled from `seed`, keeping to what `request` asks; `RollRequest::NONE` rolls what
@@ -73,6 +74,7 @@ pub fn give_form_to(
             (ItemForm::Recipe(form), Size::Medium)
         }
         ItemKind::SpellScroll => (ItemForm::SpellScroll(rolled_scroll(seed)), Size::Medium),
+        kind if let Some(tack) = Tack::of(kind) => tack_form(tack, size, seed, request.material),
         // Any grain's flour, rolled from the seed (`flour::dev_flour`).
         ItemKind::Flour => {
             let def = crate::flour::dev_flour(None, seed);
@@ -94,10 +96,8 @@ pub fn give_form_to(
         }
         ItemKind::Glaze => {
             let glaze = crate::clay::dev_glaze(seed);
-            (
-                ItemForm::Glaze(crate::clay::GlazeForm { glaze }),
-                Size::Medium,
-            )
+            let form = crate::clay::GlazeForm { glaze };
+            (ItemForm::Glaze(form), Size::Medium)
         }
         // A ware of the material asked for (`shared::ware`): its usual one
         // keeps no form.

@@ -137,6 +137,8 @@ pub enum Look {
     Keyring,
     /// The Herb Pouch: green linen with a leaf on it (`herb_pouch.rs`).
     HerbPouch,
+    /// A pet's tack: collar, pack belt or saddle (`tack.rs`).
+    Tack(shared::tack::TackForm),
     /// One of brewing's and Alchemy's tools (a cauldron, a mortar and pestle,
     /// a retort, an alembic, a cupel, a filter, a pelican or an oil press) or a tap, by its kind (`tool/`).
     Tool(shared::item::ItemKind),
@@ -243,6 +245,8 @@ pub enum Look {
         height: i32,
         colours: Colours,
         hair: Hair,
+        /// The tack it wears, drawn on its model (`shared::tack`).
+        tack: Option<shared::tack::TackForm>,
     },
     /// A body part of the way to becoming another, bare, filling a square picture as
     /// a token's: a creature changing its kind.

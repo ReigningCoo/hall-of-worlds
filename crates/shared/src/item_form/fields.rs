@@ -37,6 +37,8 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
     match kind {
         ItemKind::Rivets | ItemKind::CrossbowProd => &[Material],
         _ if kind.is_hanger() || kind.is_lace() => &[Material],
+        // Tack's leather (`shared::tack`).
+        ItemKind::PetCollar | ItemKind::PackBelt | ItemKind::Saddle => &[Material],
         ItemKind::CaskHoops => &[CaskSize, Material],
         ItemKind::WeaponHead => &[Part, Material, Limits],
         _ if kind.is_part() => &[Part, Material],

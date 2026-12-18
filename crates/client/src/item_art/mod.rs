@@ -55,6 +55,7 @@ mod solids;
 mod spoiled;
 mod stock;
 mod stock_glass;
+mod tack;
 mod tanning;
 mod tool;
 mod under;

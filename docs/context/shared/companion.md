@@ -51,3 +51,4 @@ Everything above. Messages: `ClientMessage::Companion(CompanionAsk)`, `ServerMes
 
 - Limits (owner, 2026-12-16): with you at once, pets and hirelings together, never more than the group size; hirelings (escortees too) take group slots, players + invites + every member's hirelings ≤ the size, a solo player a group of one; pets take none.
 - Pets keep morale at 100 and no pay; scripts and toggles are hirelings' only.
+- Pets carry only in worn tack (`shared::tack`, companions' home plan PR 9).

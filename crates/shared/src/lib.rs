@@ -126,6 +126,7 @@ pub mod stock;
 pub mod story;
 pub mod surface;
 pub mod swim;
+pub mod tack;
 pub mod tailoring;
 pub mod tanning;
 pub mod trade;

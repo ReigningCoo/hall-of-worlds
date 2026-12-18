@@ -139,6 +139,19 @@ pub(crate) fn own_hireling(client: &Client, who: Id) -> bool {
     })
 }
 
+/// Whether `who` is one of the client's own pets (PR 9: traded tack and
+/// what its pack holds).
+pub(crate) fn own_pet(client: &Client, who: Id) -> bool {
+    (client.companions.kept.iter())
+        .any(|kept| kept.save.companion.id == who && kept.save.companion.kind == CompanionKind::Pet)
+}
+
+/// Whether `who` is one of the client's own hirelings or pets: those whose
+/// things can be traded.
+pub(crate) fn own_carrier(client: &Client, who: Id) -> bool {
+    own_hireling(client, who) || own_pet(client, who)
+}
+
 /// Whether `who` is one of the client's own hirelings or someone they
 /// escort: those coins are given to as a gift.
 pub(crate) fn own_follower(client: &Client, who: Id) -> bool {

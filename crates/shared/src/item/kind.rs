@@ -32,6 +32,9 @@ pub enum ItemKind {
     Meat,
     AnimalPart, // A corpse's hide, organ, fat or other part (`shared::butchery`), with quality.
     Pet,        // A tame animal for sale (`shared::pet`), becoming a companion when bought.
+    PetCollar,  // Pets' tack (`shared::tack`): worn by beasts, their insides a pet's pack.
+    PackBelt,
+    Saddle,
     Spoiled, // Gone off (`shared::durability`): Rotten Food, Waste or a Spoiled Potion by its form.
     ArmArmour,
     ArmingCap,
@@ -252,13 +255,11 @@ pub enum ItemKind {
     Sheath, // Weapons' holders hung from the belt (`shared::sheath`): length and make in the form.
     Scabbard,
     Frog,
-    // Counted raw goods: tanning's (`shared::tanning`) and dyeing's (`shared::dyestuff`).
-    Tanbark,
+    Tanbark, // Counted raw goods: tanning's (`shared::tanning`), dyeing's (`shared::dyestuff`).
     Alum,
     AlumStone,
     Dyestuff,
-    // Leatherwork's tools and laces (`leather_def.rs`), then Tailoring's tools (`tailor_def.rs`).
-    RoundKnife,
+    RoundKnife, // Leatherwork's tools and laces (`leather_def.rs`), Tailoring's (`tailor_def.rs`).
     Awl,
     Last,
     Stamps,
@@ -270,8 +271,7 @@ pub enum ItemKind {
     Vat,
     Shears,
     Needle,
-    // Jewellery's tools (`shared::jewellery`, `item/jewellery_def.rs`), then abrasives (stock).
-    JewellersHammer,
+    JewellersHammer, // Jewellery's tools (`shared::jewellery`, `jewellery_def.rs`), abrasives.
     Pliers,
     Blowpipe,
     Graver,

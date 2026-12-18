@@ -12,7 +12,7 @@ use shared::trade::{BoxPlace, Offer, Refusal, Share};
 
 use super::Dealing;
 use crate::ServerWorld;
-use crate::companions::{copper_worth, own_hireling};
+use crate::companions::{copper_worth, own_carrier};
 use crate::connections::Client;
 
 /// All `gear` holds, each thing with all in it, and what is in what it
@@ -27,9 +27,10 @@ pub(super) fn held_items(gear: &Inventory) -> Vec<Item> {
     all
 }
 
-/// What the client's own hireling `who` holds now, if it is theirs and up.
+/// What the client's own hireling or pet `who` holds now, if it is theirs
+/// and up.
 pub(super) fn held_by(client: &Client, world: &ServerWorld, who: Id) -> Option<Inventory> {
-    if !own_hireling(client, who) {
+    if !own_carrier(client, who) {
         return None;
     }
     world.companion_held(client.visit.as_ref()?.population(), who)

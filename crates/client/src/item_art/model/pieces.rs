@@ -83,6 +83,7 @@ pub(super) fn pieces(look: &Look) -> Option<Pieces> {
             height,
             colours,
             hair,
+            tack,
         } => {
             // A body standing on two legs is drawn as tall as `height`; an animal's
             // layout is its own size already.
@@ -91,7 +92,16 @@ pub(super) fn pieces(look: &Look) -> Option<Pieces> {
                 None => 1.0,
             };
             let layout = layout.scaled((share * WHOLE as f32) as i32);
-            Some(bare(&layout, *colours, *hair))
+            let mut pieces = bare(&layout, *colours, *hair);
+            if let Some(tack) = tack {
+                pieces.pieces.push(Piece {
+                    triangles: super::super::body::tack_on(&layout, tack),
+                    material: material(super::super::body::tack_colour(tack)),
+                    bends: Bends::ByPlace,
+                });
+                pieces.pieces.retain(|piece| !piece.triangles.is_empty());
+            }
+            Some(pieces)
         }
         Look::Morph(morph) => {
             let t = morph.along();

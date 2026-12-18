@@ -157,6 +157,8 @@ pub enum ItemForm {
     Recipe(crate::recipe::RecipeForm),
     /// A spell scroll (`shared::spell_scroll`): the spell it teaches.
     SpellScroll(crate::spell_scroll::SpellScrollForm),
+    /// A piece of pets' tack (`shared::tack`): its leather.
+    Tack(crate::tack::TackForm),
     /// A lantern (`shared::lantern`): the oil in its fount.
     Lantern(crate::lantern::LanternForm),
     /// A part taken from a corpse (`shared::butchery`): which and from what.
@@ -253,6 +255,8 @@ impl ItemForm {
             Self::Ware(ware) => ware.material.name().to_owned(),
             Self::Spoiled(spoiled) => spoiled.name().to_owned(),
             Self::Pet(pet) => pet.name(),
+            // Its leather; `Item::name` keeps the kind's name ("Large Saddle").
+            Self::Tack(tack) => tack.leather.name().to_owned(),
         }
     }
 

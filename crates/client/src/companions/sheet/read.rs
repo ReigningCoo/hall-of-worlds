@@ -36,11 +36,14 @@ pub(super) fn hear_sheets(
     }
 }
 
-/// What it wears, and what is in its pack (bags with what is in them).
+/// What it wears, and what is in its pack (bags with what is in them): a
+/// pet's is what its worn tack holds (PR 9, `shared::tack`).
 pub(super) fn gear_of(sheet: &CompanionSheet) -> (Vec<Item>, Vec<Item>) {
     let Some(gear) = &sheet.gear else {
         return (Vec::new(), Vec::new());
     };
-    let pack = gear.items.iter().map(|placed| placed.item.clone());
+    let tack = (gear.worn.iter().find(|worn| worn.tack().is_some())).map(|tack| &tack.contents);
+    let tack = tack.into_iter().flatten();
+    let pack = (gear.items.iter().chain(tack)).map(|placed| placed.item.clone());
     (gear.worn.clone(), pack.collect())
 }

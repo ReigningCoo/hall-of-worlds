@@ -35,6 +35,7 @@ mod mouth;
 mod shapes;
 mod shell;
 mod sickle;
+mod tack;
 mod tail;
 mod trunk;
 mod wing_cases;
@@ -53,6 +54,7 @@ pub(super) use marks::split as split_marks;
 pub(super) use morph::placed as morph_placed;
 pub(super) use morph::{morph_parts, pieces as bare_pieces};
 pub(super) use shapes::{blob, limb, loft};
+pub(super) use tack::{tack_colour, tack_on};
 pub(super) use tail::tail_path;
 #[cfg(test)]
 pub(super) use trunk::Girth;

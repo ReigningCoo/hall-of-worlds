@@ -62,6 +62,7 @@ impl ItemForm {
             | Self::Paste(_)
             | Self::Powder(_)
             | Self::Lantern(_)
+            | Self::Tack(_)
             | Self::Ware(_) => None,
         }
     }
@@ -119,6 +120,7 @@ impl ItemForm {
             Self::Dyestuff(dyestuff) => Some(dyestuff.grams()),
             Self::Colourant(colourant) => Some(colourant.grams()),
             Self::Glaze(glaze) => Some(glaze.grams()),
+            Self::Tack(tack) => Some(tack.grams_at(size)),
             Self::Lantern(lantern) => {
                 Some(crate::item::ItemKind::Lantern.def().weight + lantern.grams())
             }

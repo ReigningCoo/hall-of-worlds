@@ -57,7 +57,18 @@ impl Inventory {
                         .first_place_for_new(item, holder, Rotation::None)
                         .is_some()
             })
+            .or_else(|| self.pack_for(item, limits))
             .unwrap_or(Holder::Inventory)
+    }
+
+    /// A worn piece of tack's pack with room for `item` (a pet's: `shared::tack`).
+    fn pack_for(&self, item: &Item, limits: StackLimits) -> Option<Holder> {
+        let pack = Holder::Inside(self.worn_pack()?);
+        let room = self.first_stack_for(item, pack, limits).is_some()
+            || self
+                .first_place_for_new(item, pack, Rotation::None)
+                .is_some();
+        room.then_some(pack)
     }
 
     /// Puts a new item where `route_for` says: on the first stack it can all go on,
