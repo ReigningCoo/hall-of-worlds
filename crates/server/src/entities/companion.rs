@@ -25,6 +25,7 @@ mod magic;
 mod morale;
 mod rest;
 mod script;
+mod skills;
 mod sneak;
 mod sniff;
 mod state;
@@ -45,6 +46,7 @@ pub(crate) use magic::magic_of;
 pub(crate) use morale::{FightNote, MoraleEvent};
 pub(super) use script::HOLD_COST;
 pub(crate) use script::companion_kit;
+pub(crate) use skills::hireling_sheet;
 pub(crate) use sniff::Sniffed;
 pub(crate) use state::CompanionState;
 pub(crate) use tamed::Wild;
@@ -104,6 +106,13 @@ pub(crate) struct Tie {
     /// (`gear.rs`).
     pub(crate) gear: Option<shared::item::Inventory>,
     pub(crate) gear_changed: bool,
+    /// A hireling's skill sheet (companions' home plan PR 4), from its save,
+    /// practised by its blows and casts (`skills.rs`), whether that changed
+    /// since its owner's save last took it, and its practice windows (one
+    /// practice per skill every 5 seconds, as a player's; never saved).
+    pub(crate) skills: Option<shared::skill::Skills>,
+    pub(crate) skills_changed: bool,
+    pub(crate) practice: shared::skill::Windows<shared::skill::SkillId>,
     /// Sneaking with its owner (`sneak.rs`): never saved.
     pub(crate) sneaking: bool,
 }
@@ -137,6 +146,9 @@ impl Tie {
             toggles: Toggles::default(),
             gear: None,
             gear_changed: false,
+            skills: None,
+            skills_changed: false,
+            practice: Default::default(),
             sneaking: false,
         }
     }

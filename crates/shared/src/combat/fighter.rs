@@ -21,8 +21,8 @@ use super::{
 /// first guess, to balance by playing.
 pub const PRACTICE_PER_BLOW: u32 = 8;
 
-/// One side of a fight: what it is, how able, how skilled (mobs have no skills
-/// yet, so count from the floor) and what it holds.
+/// One side of a fight: what it is, how able, how skilled (mobs but hirelings
+/// have no skills, so count from the floor) and what it holds.
 pub struct Fighter<'a> {
     pub kind: CreatureKind,
     pub attributes: &'a Attributes,
@@ -82,8 +82,9 @@ fn leans(skill: Option<SkillId>) -> &'static [crate::sheet::Attribute] {
 }
 
 impl<'a> Fighter<'a> {
-    /// A mob: no skills or raised ones yet, so counting from the floor;
-    /// wearing `worn`.
+    /// A mob: no skills or raised ones, so counting from the floor; wearing
+    /// `worn`. A hireling's own sheet is set on `skills` after (companions'
+    /// home plan PR 4).
     pub fn mob(
         kind: CreatureKind,
         attributes: &'a Attributes,

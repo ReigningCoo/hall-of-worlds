@@ -1,5 +1,6 @@
 //! `server.companion`: a player's companions (as saved, and their mobs), and
-//! giving one or knocking one out, for testing (companions plan PR 2).
+//! giving one or knocking one out, for testing (companions plan PR 2); a
+//! hireling's skill sheet (companions' home plan PR 4).
 
 use bevy::prelude::*;
 use serde::Deserialize;
@@ -82,6 +83,13 @@ pub(crate) fn companion(
                 "level": mob.map(|(place, _)| json!(place)),
                 "spot": mob.map(|(_, spot)| json!([spot.x, spot.y])),
                 "held": kept.held.is_some(),
+                // A hireling's sheet (companions' home plan PR 4): each
+                // known node's whole percentage, by path.
+                "skills": kept.save.skills.as_ref().map(|sheet| {
+                    (sheet.known())
+                        .map(|(id, _)| (id.path().to_string(), sheet.percent(id)))
+                        .collect::<std::collections::BTreeMap<_, _>>()
+                }),
             })
         })
         .collect();

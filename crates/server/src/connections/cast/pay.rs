@@ -71,15 +71,19 @@ pub(super) fn fizzle(clients: &mut [Client], caster: &Caster, target: Option<sha
 
 /// Practises the skills an effect that did something leant on: its own and
 /// the Form skills of the wheres that carried it, each at most once in 5
-/// seconds (`Windows`), as Heal was. Only a player's: a mob's skills come
-/// from its id (`shared::grimoire`).
+/// seconds (`Windows`), as Heal was. A player's, or a hireling's sheet
+/// (companions' home plan PR 4); other mobs' skills come from their id
+/// (`shared::grimoire`).
 pub(super) fn practise(
-    clients: &mut [Client],
+    (clients, world): (&mut [Client], &mut crate::ServerWorld),
     caster: &Caster,
     skills: impl Iterator<Item = SkillId>,
     tick: u64,
 ) {
     let Some(i) = caster.player() else {
+        if let super::caster::Who::Mob(place) = caster.who {
+            world.practise_mob((place, caster.id), skills, (PRACTICE_PER_CAST, tick));
+        }
         return;
     };
     let client = &mut clients[i];

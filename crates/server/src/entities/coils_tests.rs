@@ -40,6 +40,7 @@ fn blow(test: &TestClient, target: Id, natural: Natural) -> MobBlow {
         attributes: snake.attributes,
         wielded: Box::new(snake.wielded),
         guard: Default::default(),
+        skills: None,
         swing,
         body: Body::on(None, snake.spot, snake.size()),
     }

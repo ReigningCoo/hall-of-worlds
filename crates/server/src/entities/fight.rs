@@ -1,12 +1,10 @@
 //! Mobs fighting: attacking an enemy in reach, and being hit by a player.
 
 use shared::ability::Ability;
-use shared::combat::{Bleed, Body, Fighter, Guard, Natural, Placed, Swing, Wielded, in_reach};
-use shared::creature::CreatureKind;
+use shared::combat::{Bleed, Body, Fighter, Natural, Placed, Swing, in_reach};
 use shared::dungeon::Level;
 use shared::id::Id;
 use shared::relief::Relief;
-use shared::sheet::Attributes;
 use shared::vitals::{Points, Vital};
 
 use super::archer::{MobShot, archer_turn, loose_shot};
@@ -19,63 +17,22 @@ use crate::ServerWorld;
 use crate::combat::{Act, Pending, luck, ticks_for};
 use crate::storage::SiteId;
 
-/// What a mob did to a player this tick, for the player's client to be told
-/// once every level has had its turn; or to another mob (`mob_blows`).
-pub(crate) enum MobBlow {
-    Started {
-        mob: Id,
-        target: Id,
-        /// Attack, or Ranged Attack for an archer's shot (`archer`).
-        ability: Ability,
-        lands_in: u32,
-        ready_in: u32,
-    },
-    Landed {
-        mob: Id,
-        target: Id,
-        kind: CreatureKind,
-        attributes: Attributes,
-        /// Boxed, as it is the most of this blow (`clippy::large_enum_variant`).
-        wielded: Box<Wielded>,
-        /// What spells on it do to its blow (a Curse).
-        guard: Guard,
-        swing: Swing,
-        /// Where it stood as the blow landed.
-        body: Body,
-    },
-    Fizzled {
-        mob: Id,
-        target: Id,
-    },
-    /// An archer's shot left (`archer`): it flies on its own from here.
-    Loosed {
-        mob: Id,
-        target: Id,
-    },
-}
-
-impl MobBlow {
-    /// Who it is aimed at.
-    pub(crate) fn target(&self) -> Id {
-        match self {
-            Self::Started { target, .. }
-            | Self::Landed { target, .. }
-            | Self::Fizzled { target, .. }
-            | Self::Loosed { target, .. } => *target,
-        }
-    }
-}
+mod blow;
+pub(crate) use blow::MobBlow;
 
 impl Mob {
     pub(super) fn fighter(&self) -> Fighter<'_> {
         let attributes = self.spells.attributes().unwrap_or(&self.attributes);
-        Fighter::mob(
+        let mut fighter = Fighter::mob(
             self.kind,
             attributes,
             self.wielded,
             &self.worn,
             self.spells.guard(),
-        )
+        );
+        // A hireling fights by its own sheet (companions' home plan PR 4).
+        fighter.skills = self.sheet();
+        fighter
     }
 
     /// As a defender at `tick`: its Defence lowered while out of position.
@@ -144,6 +101,7 @@ pub(super) fn mob_turn(
                 attributes: *mob.spells.attributes().unwrap_or(&mob.attributes),
                 wielded: Box::new(mob.wielded),
                 guard: mob.spells.guard(),
+                skills: mob.sheet().cloned().map(Box::new),
                 swing,
                 body,
             }

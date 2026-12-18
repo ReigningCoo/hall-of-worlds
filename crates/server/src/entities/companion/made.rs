@@ -89,9 +89,14 @@ pub(crate) fn companion_mob(
     let kit = match tie.kind {
         shared::companion::CompanionKind::Hireling => {
             let kit = super::companion_kit(&world.populations.5, (id, tie.owner), body);
-            match saved {
+            let kit = match saved {
                 true => kit.with_gear(super::gear_kinds(&carrying)),
                 false => kit,
+            };
+            // A thinker by its skills, once it has a sheet (PR 4).
+            match &tie.skills {
+                Some(sheet) => kit.with_skills(sheet),
+                None => kit,
             }
         }
         _ => tie.kit,

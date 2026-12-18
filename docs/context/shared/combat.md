@@ -19,7 +19,7 @@ Combat's rules, the same for players and mobs on both sides: what an attack cost
 - `combat/weapon_wear.rs`: `WeaponWear { hardness, working, armour }` on every `Weapon` (durability plan PR 3): its striking part's hardness, how well it works at its condition (per mille, blows × it, none broken), how much faster it wears armour (`head_bite`: `FLANGE_BITE`, `SPLIT_FACE_BITE`, `BEAK_BITE` for flanges, split faces, beaks and picks); `BARE`, `flesh(hardness)` (natural weapons by `Natural::hardness`).
 - `combat/met.rs`: `Met { layers, hardest, shield, blocked }` (`Layered { item, taken }`, `MOST_MET`, `FLESH`, `with_layer`, `meeting`, `pieces`) on every `Hit`: what a blow or shot met that can wear, for the server to wear players' things by (durability plan PR 3). Tests in `met_tests.rs`.
 - `combat/wielded.rs`: `Wielded`. `combat/held_shield.rs`: `HeldShield`, `Inventory::held_shield` (tests in `held_shield_tests.rs`).
-- `combat/fighter.rs`: `Fighter`, `Swing`, `PRACTICE_PER_BLOW`, `FLAIL_RECOVERY`.
+- `combat/fighter.rs`: `Fighter`, `Swing`, `PRACTICE_PER_BLOW`, `FLAIL_RECOVERY`. `Fighter::mob` has no skills; the server sets `skills` for a hireling's sheet (companions' home plan PR 4).
 - `combat/block.rs`: `Block`, `Fighter::block`, `sector_of`, `shield_share`, `WEAPON_SIDE_SHARE`, `ROUNDED_SHARE`, `SHIELD_SIDE` (shields plan PR 3). Tests in `block_tests.rs`.
 - `combat/reach.rs`: `Body`, `ARM_PER_QUARTER`, `MM_PER_UNIT`, `arm_reach`, `reach_between`, `distance`, `within`, `in_reach` (never while either `Body` is `high`).
 - `combat/guard.rs`: `Guard` (magic plan PR 12).

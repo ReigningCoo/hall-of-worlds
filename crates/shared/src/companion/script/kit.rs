@@ -1,7 +1,8 @@
 //! What a hireling has to fight with (companions plan PR 12), from its gear,
 //! the spells it knows and its attributes: the script that suits it (its
-//! default) and why a script it lacks something for is greyed. Mobs have no
-//! skills yet, so its spells, gear and attributes stand for them.
+//! default) and why a script it lacks something for is greyed. A hireling
+//! with a skill sheet (companions' home plan PR 4) is a thinker by its
+//! skills; else its attributes stand for them.
 
 use serde::{Deserialize, Serialize};
 
@@ -27,7 +28,8 @@ pub struct Kit {
     /// A spell warding or blessing a friend (hireling jobs: Warder).
     #[serde(default)]
     pub wards: bool,
-    /// Its Intellect is above its Strength.
+    /// Its Magic is above its Combat (`with_skills`); without a sheet, its
+    /// Intellect above its Strength.
     pub thinker: bool,
 }
 
@@ -118,6 +120,16 @@ impl Kit {
             kit.heavy |= HEAVY.contains(&kind);
         }
         kit
+    }
+
+    /// The same kit judged by a skill sheet: a thinker when its Magic's
+    /// value is above its Combat's (companions' home plan PR 4).
+    pub fn with_skills(self, skills: &crate::skill::Skills) -> Self {
+        let value = |path| crate::skill::SkillId::find(path).map_or(0, |id| skills.value(id));
+        Self {
+            thinker: value("magic") > value("combat"),
+            ..self
+        }
     }
 
     /// The script that suits it, first that fits of: healing spells Healer,

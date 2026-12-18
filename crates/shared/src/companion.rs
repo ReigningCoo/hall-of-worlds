@@ -16,7 +16,8 @@
 //! the hirelings on a town Inn's or Tavern's board each day (`board`);
 //! hirelings' wages and coin shares (`wages`) and how their morale moves
 //! (`morale_rules`); escortees' patience on the way home (`escort`); the
-//! job a hireling is hired for (`Job`).
+//! job a hireling is hired for (`Job`); a hireling's own skill sheet
+//! (`skills`).
 
 mod ask;
 pub mod board;
@@ -34,6 +35,7 @@ mod record;
 mod refusal;
 mod report;
 mod script;
+pub mod skills;
 mod stance;
 pub mod tame;
 pub mod training;
@@ -65,6 +67,8 @@ mod escort_tests;
 mod morale_tests;
 #[cfg(test)]
 mod script_tests;
+#[cfg(test)]
+mod skills_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

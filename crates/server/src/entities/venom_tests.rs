@@ -48,6 +48,7 @@ fn ant_blow(test: &TestClient, target: shared::id::Id, natural: Natural) -> MobB
         attributes: ant.attributes,
         wielded: Box::new(ant.wielded),
         guard: Default::default(),
+        skills: None,
         swing,
         body: Body::on(None, ant.spot, ant.size()),
     }
