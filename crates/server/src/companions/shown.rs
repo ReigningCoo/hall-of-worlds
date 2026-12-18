@@ -115,10 +115,10 @@ fn shown_to(clients: &[Client], i: usize) -> Vec<Row> {
     rows
 }
 
-/// A companion's row, once its look is known; none for one kept at The Way
-/// Inn.
+/// A companion's row, once its look is known; none for one kept or waiting
+/// at The Way Inn.
 fn row(owner: &Client, kept: &Kept) -> Option<Row> {
-    if kept.save.at_inn {
+    if kept.save.at_inn || kept.save.waiting {
         return None;
     }
     let mut look = kept.look.clone()?;

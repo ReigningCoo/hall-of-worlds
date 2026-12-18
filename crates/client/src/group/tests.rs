@@ -213,6 +213,7 @@ fn the_companions_section_asks_for_a_new_stance_or_the_panel() {
             companion: Companion::pet(who, owner, "Rex".into()),
             look: crate::common::member(5, "Rex").look,
             with_you: true,
+            waiting: false,
             kit: None,
         }],
     };

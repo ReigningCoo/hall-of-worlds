@@ -33,7 +33,7 @@ mod tiers;
 mod upstairs;
 mod welcome;
 
-pub use keeping::{KeptSpots, own_furniture};
+pub use keeping::{KeptSpots, own_furniture, waiting_spots};
 pub use mess::{MessKind, MessMark};
 pub use own_room::{OwnRoom, own_room_at, own_room_door, own_rooms};
 pub use placing::{PlaceRefused, may_place};

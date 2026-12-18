@@ -14,6 +14,10 @@ pub struct Owned {
     pub companion: Companion,
     pub look: EntityLook,
     pub with_you: bool,
+    /// With them, but waiting in their rooms at The Way Inn while they are
+    /// in the Hall or the inn (companions' home plan PR 1).
+    #[serde(default)]
+    pub waiting: bool,
     /// A hireling's kit (PR 12): the script that suits it and what it lacks
     /// for the others; `None` for the rest.
     pub kit: Option<super::Kit>,

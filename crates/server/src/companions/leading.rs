@@ -16,8 +16,9 @@ pub(super) const LEAD_PRACTICE: u32 = 20;
 /// Counts the client's time with a hireling along, practising Leading each
 /// `LEAD_TICKS`.
 pub(super) fn practise_leading(client: &mut Client, tick: u64) {
-    let along = (client.companions.kept.iter())
-        .any(|kept| kept.save.companion.kind.is_hireling() && !kept.save.at_inn);
+    let along = (client.companions.kept.iter()).any(|kept| {
+        kept.save.companion.kind.is_hireling() && !kept.save.at_inn && !kept.save.waiting
+    });
     let since = &mut client.companions.led_since;
     if !along {
         *since = None;

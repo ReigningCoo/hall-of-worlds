@@ -56,7 +56,7 @@ fn may_start(
         .ok_or(CompanionRefusal::NotYours)?;
     let (beside, intellect) = beside(client, world, who).ok_or(CompanionRefusal::NotBeside)?;
     save.companion.may_train(trick, intellect)?;
-    match beside && !save.at_inn {
+    match beside && !save.at_inn && !save.waiting {
         true => Ok(()),
         false => Err(CompanionRefusal::NotBeside),
     }

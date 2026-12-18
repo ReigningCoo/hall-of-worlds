@@ -69,11 +69,13 @@ fn a_hireling_is_left_in_a_bed_at_the_inn_and_called_back() {
     assert_eq!(news, [CompanionNews::Refused(CompanionRefusal::NotAtInn)]);
     into_inn(&mut test);
     kept(&mut test);
+    // Told it waits (companions' home plan PR 1).
+    test.send(&[]);
     let news = asked(&mut test, CompanionAsk::Leave(id));
     assert!(matches!(&news[..], [CompanionNews::Changed(one)] if !one.with_you));
     assert!(at_inn(&test, id));
     // Downstairs it is nowhere; upstairs it is by its bed, seen by its owner
-    // alone.
+    // alone, staying where it is told.
     kept(&mut test);
     assert!(test.world.escortee_at(id).is_none());
     upstairs(&mut test);
@@ -84,13 +86,15 @@ fn a_hireling_is_left_in_a_bed_at_the_inn_and_called_back() {
     let level = inn::level(inn::UPSTAIRS).unwrap().level;
     let spots = KeptSpots::of(&level, &inn::own_furniture(Default::default(), &[]));
     assert_eq!(there.position, spots.beds[0]);
-    // Called, it comes along and is seen by all.
+    // Called, it is with them again, waiting in the room while they are at
+    // the inn (companions' home plan PR 1): off its bed, still seen by them
+    // alone, staying where it is told.
     let news = asked(&mut test, CompanionAsk::Call(id));
-    assert!(matches!(&news[..], [CompanionNews::Changed(one)] if one.with_you));
+    assert!(matches!(&news[..], [CompanionNews::Changed(one)] if one.with_you && one.waiting));
     kept(&mut test);
     let there = mob(&test, id).expect("still on the level");
-    assert_eq!(there.seen_by, None);
-    assert!(!there.companion().unwrap().kept);
+    assert_eq!(there.seen_by, Some(me));
+    assert!(there.companion().unwrap().kept);
 }
 
 #[test]

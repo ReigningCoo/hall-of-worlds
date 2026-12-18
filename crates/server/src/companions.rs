@@ -38,6 +38,7 @@ mod tell;
 mod training;
 mod tricks;
 mod wages;
+mod waiting;
 
 #[cfg(feature = "debug-api")]
 pub(crate) mod debug_api;
@@ -163,3 +164,5 @@ mod tests;
 mod tricks_tests;
 #[cfg(test)]
 mod wages_tests;
+#[cfg(test)]
+mod waiting_tests;

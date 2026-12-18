@@ -119,7 +119,10 @@ fn whose(client: &Client, id: Id) -> Result<(CompanionKind, bool), CompanionRefu
 fn set_at_inn(client: &mut Client, id: Id, at_inn: bool) {
     for kept in &mut client.companions.kept {
         if kept.save.companion.id == id {
+            // Left, it no longer waits; called, it waits until they step
+            // out onto a planet (`waiting`).
             kept.save.at_inn = at_inn;
+            kept.save.waiting = !at_inn;
         }
     }
     client.unsaved = true;

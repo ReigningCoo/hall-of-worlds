@@ -15,16 +15,17 @@ use crate::common::companions::{OwnCompanions, stance_options, stance_value};
 use crate::dom::Dom;
 
 /// What a row says it is: "Pet", "Hireling" or "Escorted", and where if not
-/// with the player.
+/// following the player: kept at the inn, or waiting in their room there.
 pub(super) fn what(one: &Owned) -> String {
     let kind = match one.companion.kind {
         CompanionKind::Pet => "Pet",
         CompanionKind::Hireling => "Hireling",
         CompanionKind::Escort => "Escorted",
     };
-    match one.with_you {
-        true => kind.to_owned(),
-        false => format!("{kind}, at the inn"),
+    match (one.with_you, one.waiting) {
+        (true, false) => kind.to_owned(),
+        (true, true) => format!("{kind}, waiting in your room"),
+        (false, _) => format!("{kind}, at the inn"),
     }
 }
 

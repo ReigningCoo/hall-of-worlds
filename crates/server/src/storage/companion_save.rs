@@ -27,6 +27,12 @@ pub struct CompanionSave {
     /// than with them (companions plan PR 5).
     #[serde(default)]
     pub at_inn: bool,
+    /// Waiting in their own rooms at The Way Inn while their owner is in the
+    /// Hall or the inn (companions' home plan PR 1): with them still, but on
+    /// no level beside them, and needing no bed; they rejoin them once they
+    /// step out onto a planet (`companions::waiting`).
+    #[serde(default)]
+    pub waiting: bool,
     /// Its own looks, where they aren't what its seed rolls: a wild animal
     /// tamed (companions plan PR 8) keeps the looks it had.
     #[serde(default)]

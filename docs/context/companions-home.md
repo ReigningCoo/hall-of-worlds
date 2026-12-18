@@ -1,0 +1,54 @@
+# Companions' home plan
+
+The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 13 PRs; PR 1 built.
+
+It changes one decision of the companions plan: knocking a hireling out is no longer the only way to take gear back (trade can, from PR 3; `decisions.md`, 2026-12-17).
+
+What it builds on: `companions.md` (companions as owned mobs, kept at the inn by beds and baskets, trade with one's own hirelings, looting the knocked out), `shared/companion.md`, `shared/inn.md` (own rooms, `KeptSpots`), `server/server.md` (`companions/`, `entities/companion/`), `client/companions.md`, `client/trade.md`, `client/inventory.md`, `shared/durability.md`, `shared/spell.md`, `shared/recipe.md`.
+
+## Owner's decisions (2026-12-17)
+
+- **Hall and inn:** stepping into the Hall or the inn sends everyone with you to your room. This needs no bed and doesn't count as being kept there (no retainer wage). They rejoin you when you step out onto a planet. Anyone you Leave stays. Escortees still wait at the gate.
+- **Trading at any time** (the trade window, within its 5 cells):
+  - They carry anything you give them, and wear what you ask them to.
+  - Anything they hold can be asked for. Giving raises morale by its worth (capped as now) and taking lowers it (as `gear_taken_fall`).
+  - They refuse a taking that would cost them too much morale.
+  - Knocked out, you can take anything, and morale never falls below 1 from it (as now).
+- **Locked items:** anything you make a companion wear is locked, so they never swap it out for something better by themselves. The item FAB menu gets Lock / Unlock. On a player's own items, locked means it can't be traded.
+- **Inn view:** at the inn, a companion opens a Character panel like your own: worn slots, pack, sheet, skills. Changing their items moves morale by the same rules. You can repair or replace their things there.
+- **Auto-repair:** hirelings kept at the inn repair their own things with repair tools from your room chest or their pack. It runs on your playtime, even while you're elsewhere.
+- **Skills:** hirelings get a real skill sheet, rolled from job and quality, saved, and practised by doing. Crafting, repairing and casting all use it, and their own spellbook replaces the rolled magic.
+- **Dropping items on them** works as it does on yourself: eat food, drink potions, read recipe scrolls, learn spell scrolls.
+- **Spell scrolls are items:** you write one from your spellbook with parchment, ink and the spell's Mana cost. Herbalists sell parchment, ink and some scrolls. Buying a scroll and giving it to a hireling is the main way they learn spells.
+- **Asking them to work:** every craft can be run by a hireling, with what they carry or have in reach, at a bench or with tools they carry.
+- **Pets:** a sheet, feeding by dropping food on them, and a small pack. Pets wear a collar or belt that holds a small pouch. Horses take a saddle and saddlebags, with far more room (horses need more work later).
+
+## Claude's suggestions for "anything else missing?" (to confirm)
+
+1. **Wages from the room chest:** kept hirelings take their retainer from coins in your room chest, so it isn't missed while you're away.
+2. **Resting at the inn:** companions waiting or kept there heal to full and stop being shaken. Morale drifts back towards 60 while they're paid.
+3. **Dismissing:** a dismissed hireling hands back the items you locked on them (they were yours to choose), and keeps the rest.
+4. **Read-only sheet anywhere:** the Companions panel's Sheet button shows the inn view read-only away from the inn. Items still move only through trade there.
+5. **The refusal threshold** (Claude's guess): they refuse a taking that would leave their morale under 30.
+
+## PRs (each needs the one before unless said)
+
+1. **The plan, and waiting at the inn** (built). Write the plan file and its CLAUDE.md row. Add a waiting state on `CompanionSave` beside `at_inn`: set on entering the Hall or inn, cleared on stepping onto a planet. Waiting companions stand in free cells of your room (`shared::inn`'s `keeping.rs`, `KeptSpots`), and the room counts them without beds. Kept companions rest there (suggestion 2). Server: `companions/inn.rs`, `room.rs`, the Hall and inn entries.
+2. **Locked items.** Add `Item::locked` (serde default). Lock / Unlock goes in the item FAB menu (`client: abilities`' `fab/item.rs`, `common::fab::item`). Trades refuse locked items (`shared::trade` refusal). Companions' looting never swaps out a locked worn item (`entities/desire`). *Needs the FAB-on-items PR 2 (branch `fab-identify-items`) merged.*
+3. **Trading anything with hirelings.** The trade window shows their pack and worn items as a character's side. Offers go into their pack, and better unlocked gear still gets changed into. Asking for any item lowers morale, refused under the threshold. The knocked-out bag stays as it is. Server: `companions/gear.rs`, `trade/deal_settle.rs`, `entities/companion/gear.rs` (`hireling_wants` becomes "will carry"). Client: `trade`'s sides. Wages from the chest (suggestion 1) and the dismissal handback (suggestion 3) go here too.
+4. **Hireling skill sheets.** Add `shared::companion`'s `skills.rs`: a sheet rolled from job and quality, saved on `CompanionSave`. Old saves roll one once. Companions practise through the same `skill` practice as players (blows, casts, crafts). The scorer and `Kit` read skills where they read attributes as stand-ins today.
+5. **Hireling spellbooks.** Each hireling gets its own spellbook. Old saves get their rolled spells (`MobMagic::of_job`) written into it once, and casting by role reads from it (`entities/companion/magic.rs`). Gated by its Magic skills, as players are.
+6. **Spell scrolls.** Add `ItemKind::SpellScroll` (a spell's design; stacks by design) and Ink as a liquid made in Alchemy from oak galls and water (or Ash and oil). Writing needs parchment, an ink bottle and the Mana cost, from the Grimoire's Scribe button. Reading a scroll teaches the spell to players too. Herbalists sell parchment, ink and a few scrolls. Item art, `item_popup` and wiki go here.
+7. **Dropping items on companions.** Drop onto their picture down the left or in their panel, within reach: food is eaten (Well Fed on mob bonuses), potions drunk, recipe scrolls read into their own recipe book, spell scrolls learnt. Pets only eat.
+8. **The inn's companion panel.** Click a waiting or kept companion, or use the Companions panel's button, to open a Character panel on them: Character, Inventory (worn slots and pack), Skills, Spells. You drag between your inventory, the room chest and theirs (new `CompanionAsk` moves, checked by `Inventory`). Anything you put on them is locked, and morale follows the trade rules. Away from the inn the panel is read-only (suggestion 4). Client: `inventory` panels made to take another owner. Server: `companions/` moves.
+9. **Pet tack and packs.** Pet bodies get wear slots for a collar or belt with a pouch, and a saddle with saddlebags for horses. New items (`shared::tack`), made by Leatherwork and sold by Inns' stables. A pet's pack shows in its panel and trade.
+10. **Auto-repair at the inn.** Kept and waiting hirelings repair what they hold, on their owner's playtime, by their skills (`durability`'s `choose_repair`, `plan_repair`, `apply_repair`). They use tools and materials from the room chest or their pack, and tools wear as usual.
+11. **Hirelings at work: the pattern, with Repair and Cooking.** Each craft panel gets a "Worker" dropdown (you, or a hireling with you or at the inn). The order is checked against the hireling's pack, what lies in reach, a bench or the hearth, and its skills. It walks to the bench, works (activity animation), and practises. Repair also works on your items when you ask.
+12. **Hirelings at work: the other crafts.** Alchemy, Woodwork, Smithing, Leatherwork, Tailoring, Jewellery, Glassblowing and Pottery on the same pattern. Independent of PR 13, so it may be split if large.
+13. **The wiki page:** `docs/companions.md`, adding the inn, trading, locking, skills, scrolls, pets' packs and work.
+
+## What PR 1 built
+
+- `CompanionSave::waiting` (serde default): set by the server's `companions/waiting.rs` (`wait_or_rejoin`, each tick from `keep`) on everyone with a character but escortees while they are in the Hall or the inn, cleared anywhere else, when they are made again beside them. `Leave` clears it; `Call` sets it.
+- Waiting companions stand on `shared::inn::waiting_spots` (free floor of the own rooms the character has, none by a door, spread out first; any room layout, as the Inn rooms task relays the rooms), placed by `companions/room.rs`, seen by their owner alone while upstairs. No bed, not counted as kept (full wage, not the retainer), not down the left, not along for morale, coin shares, Leading or training. `Owned::waiting`, and the Companions panel says "waiting in your room".
+- Resting (suggestion 2, its first half): every kept or waiting companion in the room heals to full, gets up and stops being shaken (`ServerWorld::rest_companion`). Morale drifting towards 60 is not built yet.

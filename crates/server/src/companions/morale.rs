@@ -28,9 +28,10 @@ fn moves(kept: &Kept) -> bool {
     kept.save.companion.kind.is_hireling()
 }
 
-/// Whether it is with its owner, up and not kept at The Way Inn.
+/// Whether it is with its owner, up and neither kept nor waiting at The Way
+/// Inn.
 fn with_owner(kept: &Kept) -> bool {
-    !kept.save.at_inn && !kept.save.out
+    !kept.save.at_inn && !kept.save.waiting && !kept.save.out
 }
 
 /// Takes what the fights of the client's companions on their levels
