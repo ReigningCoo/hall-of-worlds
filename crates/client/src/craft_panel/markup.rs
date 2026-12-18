@@ -159,3 +159,15 @@ macro_rules! craft_designs {
         $crate::craft_book!(@top $crate::craft_draft_writer!(), r#" width="64" height="64""#, $form, $words, $empty, "Remove draft", "item", $load)
     };
 }
+
+/// The Worker dropdown (companions' home plan PR 11): `worker`, the player
+/// ("You") or one of their hirelings, filled by `Workers::show`.
+#[macro_export]
+macro_rules! craft_worker {
+    () => {
+        concat!(
+            r#"<span nowrap valign="middle"><p class="faint">Worker</p>"#,
+            r#"<select id="worker" width="170"><option value="you">You</option></select></span>"#
+        )
+    };
+}

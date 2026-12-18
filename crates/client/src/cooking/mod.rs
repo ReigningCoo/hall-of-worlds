@@ -33,6 +33,7 @@ mod run;
 mod side;
 mod spaces;
 mod words;
+mod worker;
 
 use bevy::prelude::*;
 

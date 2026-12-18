@@ -26,7 +26,7 @@ pub struct Mended {
 /// `gear` with every tool and material for repairs lying in the `chest`
 /// laid in beside it (alone, never stacks or quest items): what the
 /// hireling works with. The ids borrowed.
-fn with_borrowed(gear: &Inventory, chest: &[Item]) -> (Inventory, Vec<Id>) {
+pub(super) fn with_borrowed(gear: &Inventory, chest: &[Item]) -> (Inventory, Vec<Id>) {
     let mut work = gear.clone();
     let mut borrowed = Vec::new();
     let usable =

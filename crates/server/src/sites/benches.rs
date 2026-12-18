@@ -53,7 +53,18 @@ impl Visit {
     /// The crafting bench the player is at to use it: within reach and
     /// facing it (`crafting_bench::bench_faced`).
     pub(crate) fn bench_faced(&self, heading: shared::facing::Heading) -> Option<BenchHere> {
-        let piece = shared::crafting_bench::bench_faced(&self.level.level, self.spot(), heading)?;
+        self.bench_faced_from(self.spot(), heading)
+    }
+
+    /// The crafting bench someone else on the level is at, standing at
+    /// `spot` facing `heading` (a hireling working: companions' home plan
+    /// PR 11).
+    pub(crate) fn bench_faced_from(
+        &self,
+        spot: shared::spot::Spot,
+        heading: shared::facing::Heading,
+    ) -> Option<BenchHere> {
+        let piece = shared::crafting_bench::bench_faced(&self.level.level, spot, heading)?;
         self.bench_at(piece.at.0, piece.at.1)
     }
 }

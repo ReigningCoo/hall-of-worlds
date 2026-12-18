@@ -21,6 +21,7 @@ mod open;
 mod panel;
 mod rows;
 mod show;
+mod worker;
 
 use bevy::prelude::*;
 
@@ -51,6 +52,7 @@ impl Plugin for RepairPlugin {
                     answer::follow_repair,
                     rows::show_rows,
                     show::show_details,
+                    worker::show_workers,
                 )
                     .chain(),
             )

@@ -88,6 +88,7 @@ impl Activity {
             Busy::Drink => Self::Drink,
             Busy::SetDown => Self::SetDown,
             Busy::PickUp => Self::PickUp,
+            Busy::Work(ability) => Self::of_ability(ability).unwrap_or(Self::Stir),
         }
     }
 }

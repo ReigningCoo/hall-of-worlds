@@ -55,6 +55,9 @@ pub(in crate::entities) fn mind_follow(
     if let Some(turned) = scout_out(mob, tick) {
         return turned;
     }
+    if let Some(turned) = super::work::go_to_work(mob, tick) {
+        return turned;
+    }
     let Some(tie) = mob.companion.as_ref() else {
         return false;
     };

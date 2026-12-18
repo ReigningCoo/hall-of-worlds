@@ -10,7 +10,8 @@
 //! hears of it by `sheet::tell_sheets`.
 
 use shared::companion::CompanionKind;
-use shared::companion::mending::{Mended, mend, next_mending};
+use shared::companion::mending::{mend, next_mending};
+use shared::id::Id;
 use shared::item::{Inventory, Item};
 use shared::skill::{SkillId, Skills};
 
@@ -71,12 +72,16 @@ fn work_on(client: &mut Client, world: &mut ServerWorld, i: usize, tick: u64) {
         return;
     };
     // The chest's borrowed things back first: if it has gone, nothing is done.
-    let back = |stored: &mut shared::chest::Stored| put_back(stored, &done);
+    let back = |stored: &mut shared::chest::Stored| put_back(stored, &done.chest);
     if !done.chest.is_empty() && with_own_chest(client, world, back) != Some(true) {
         return;
     }
     let skill = done.plan.method.sub_skill().and_then(SkillId::find);
-    keep_mended(client, world, i, done.gear, skill, tick);
+    let practised: Vec<_> = skill
+        .map(|skill| (skill, MENDING_PRACTICE))
+        .into_iter()
+        .collect();
+    super::work::keep_worked(client, world, i, done.gear, &practised, tick);
     bevy::log::debug!(
         "{}'s hireling {who:?} mended {:?} to {}",
         client.in_log(),
@@ -86,7 +91,7 @@ fn work_on(client: &mut Client, world: &mut ServerWorld, i: usize, tick: u64) {
 }
 
 /// What lies in the client's room chest now (nothing without one).
-fn chest_items(client: &mut Client, world: &mut ServerWorld) -> Vec<Item> {
+pub(super) fn chest_items(client: &mut Client, world: &mut ServerWorld) -> Vec<Item> {
     let mut items = Vec::new();
     let read = |stored: &mut shared::chest::Stored| {
         items = stored.items().cloned().collect();
@@ -98,12 +103,12 @@ fn chest_items(client: &mut Client, world: &mut ServerWorld) -> Vec<Item> {
 
 /// The chest's borrowed things put back as they are now, worn or used up.
 /// Whether they were all still there.
-fn put_back(stored: &mut shared::chest::Stored, done: &Mended) -> bool {
-    let all_there = (done.chest.iter()).all(|(id, _)| stored.items().any(|item| item.id == *id));
+pub(super) fn put_back(stored: &mut shared::chest::Stored, chest: &[(Id, Option<Item>)]) -> bool {
+    let all_there = (chest.iter()).all(|(id, _)| stored.items().any(|item| item.id == *id));
     if !all_there {
         return false;
     }
-    for (id, after) in &done.chest {
+    for (id, after) in chest {
         let at = stored.items.iter().position(|placed| placed.item.id == *id);
         let Some(at) = at else { continue };
         match after {
@@ -116,7 +121,7 @@ fn put_back(stored: &mut shared::chest::Stored, done: &Mended) -> bool {
 
 /// Hireling `i`'s gear and sheet as they are now: its mob's while it stands
 /// in the room, else its save's.
-fn gear_and_sheet(
+pub(super) fn gear_and_sheet(
     client: &Client,
     world: &ServerWorld,
     i: usize,
@@ -129,47 +134,6 @@ fn gear_and_sheet(
         None => save.gear.clone(),
     };
     (gear, save.skills.clone())
-}
-
-/// Hireling `i`'s gear after a repair and its sub-skill practised: on its
-/// mob, then saved from it, or straight into its save.
-fn keep_mended(
-    client: &mut Client,
-    world: &mut ServerWorld,
-    i: usize,
-    gear: Inventory,
-    skill: Option<SkillId>,
-    tick: u64,
-) {
-    let who = client.companions.kept[i].save.companion.id;
-    let save = &mut client.companions.kept[i].save;
-    match world.escortee_at(who).map(|(place, _)| place) {
-        Some(place) => {
-            let set = world.change_companion_gear(place, who, |held| {
-                *held = gear;
-                Ok::<_, ()>(())
-            });
-            if set.is_none() {
-                return;
-            }
-            if let Some(skill) = skill {
-                world.practise_mob((place, who), [skill], (MENDING_PRACTICE, tick));
-            }
-            if let Some(gear) = world.take_gear_change(place, who) {
-                save.gear = Some(gear);
-            }
-            if let Some(skills) = world.take_skills_change(place, who) {
-                save.skills = Some(skills);
-            }
-        }
-        None => {
-            save.gear = Some(gear);
-            if let (Some(skill), Some(skills)) = (skill, save.skills.as_mut()) {
-                skills.practise(skill, MENDING_PRACTICE);
-            }
-        }
-    }
-    client.unsaved = true;
 }
 
 #[cfg(test)]

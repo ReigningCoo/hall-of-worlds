@@ -3,9 +3,8 @@
 //! ask refused (`Refused`), a training session's end (`Trained`, ending the
 //! bar), a pet's report (`Report`), a hireling's day's pay (`Wage`), its
 //! leaving (`Left`) and an escortee staying behind or going home
-//! (`StaysBehind`, `WentHome`) said as notices in `companion.ftl`'s
-//! words; a
-//! pet newly owned waits to be named (`naming.rs`).
+//! (`StaysBehind`, `WentHome`) and a hireling's work (`Work`, `Worked`,
+//! `work.rs`) said as notices in `companion.ftl`'s words; a pet newly owned waits to be named (`naming.rs`).
 
 use bevy::prelude::*;
 use shared::companion::CompanionNews;
@@ -56,6 +55,9 @@ pub(super) fn take(owned: &mut OwnCompanions, news: &CompanionNews, lang: &Lang)
         CompanionNews::StaysBehind { name, .. } => {
             let args = Args::new().text("name", name);
             return lang.render("companion-stays-behind", &args).ok();
+        }
+        CompanionNews::Work { .. } | CompanionNews::Worked { .. } => {
+            return super::work::work_words(owned, news, lang);
         }
         CompanionNews::WentHome { name, .. } => {
             let args = Args::new().text("name", name);

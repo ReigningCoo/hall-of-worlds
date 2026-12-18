@@ -57,6 +57,23 @@ companion-not-in-room = Their things are changed only in your room at The Way In
 companion-too-unhappy = They won't give that up: they are too unhappy.
 companion-no-room-there = There is no room there for it.
 companion-cant-wear = They can't wear that.
+companion-cant-work-there = Only a hireling with you here, or at The Way Inn, can work for you.
+companion-lacks-things = They lack what that needs: ingredients, tools, skill or a fire.
+companion-nothing-to-repair = There is nothing they can mend there.
+
+# A hireling working at a craft (`shared::companion::Worked`, `Working`).
+
+companion-work-going = { $name } is on their way to work.
+companion-work-at = { $name } is working ({ $seconds } s, { $left } more after).
+companion-work-cooked = { $name } cooked { $made }.
+companion-work-cooked-failed = { $name } spoilt the dish.
+companion-work-repaired = { $name } mended one of their things to { $percent }%.
+companion-work-repaired-yours = { $name } hands back what you asked them to mend, now at { $percent }%.
+companion-work-done = { $name } has finished.
+companion-work-stopped = { $name } stops working.
+companion-work-cant-get-there = { $name } can't get there, and stops working.
+companion-work-ran-out = { $name } has run out of what the work needs, and stops.
+companion-work-gone = { $name } is no longer there to work, and stops.
 
 # Training a pet (`shared::companion::Trained`).
 

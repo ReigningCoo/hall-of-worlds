@@ -91,11 +91,18 @@ pub enum CompanionRefusal {
     NoRoomThere,
     /// It can't wear that.
     CantWear,
+    /// Work is asked only of a hireling with you on your level, or at The
+    /// Way Inn (PR 11 of the companions' home plan).
+    CantWorkThere,
+    /// It lacks what that needs: ingredients, tools, the skill or a fire.
+    LacksThings,
+    /// There is nothing it can mend there.
+    NothingToRepair,
 }
 
 impl CompanionRefusal {
     /// Every kind, with sample values (tests).
-    pub const SAMPLES: [Self; 36] = [
+    pub const SAMPLES: [Self; 39] = [
         Self::TooManyPets { most: 1 },
         Self::TooManyHirelings { most: 2 },
         Self::TooManyWithYou { most: 6 },
@@ -132,6 +139,9 @@ impl CompanionRefusal {
         Self::TooUnhappy,
         Self::NoRoomThere,
         Self::CantWear,
+        Self::CantWorkThere,
+        Self::LacksThings,
+        Self::NothingToRepair,
     ];
 
     /// Its message in `companion.ftl`.
@@ -173,6 +183,9 @@ impl CompanionRefusal {
             Self::TooUnhappy => "companion-too-unhappy",
             Self::NoRoomThere => "companion-no-room-there",
             Self::CantWear => "companion-cant-wear",
+            Self::CantWorkThere => "companion-cant-work-there",
+            Self::LacksThings => "companion-lacks-things",
+            Self::NothingToRepair => "companion-nothing-to-repair",
         }
     }
 

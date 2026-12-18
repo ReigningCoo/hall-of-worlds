@@ -6,22 +6,25 @@ use shared::cooking::{CookOrder, OrderInput, drawn};
 use shared::item::ItemKind;
 use shared::pour::BOTTLE_ML;
 
-use super::Client;
 use super::cook_kitchen::KitchenHere;
-use super::give::give;
 use crate::ServerWorld;
+use crate::connections::hands::Hands;
 use crate::ids::new_id;
 use crate::sites::{bench_tools, keep_bench};
 
 /// Takes what one run of `order` uses at `here`.
 pub(super) fn use_up(
-    client: &mut Client,
+    hands: &mut impl Hands,
     world: &mut ServerWorld,
     order: &CookOrder,
     here: &KitchenHere,
 ) {
     for &source in order.sources.iter().flatten() {
-        if client.inventory.take_one(source, &mut new_id).is_some() {
+        if hands
+            .inventory_mut()
+            .take_one(source, &mut new_id)
+            .is_some()
+        {
             continue;
         }
         if let Some((key, craft)) = here.bench {
@@ -35,10 +38,10 @@ pub(super) fn use_up(
         match *input {
             OrderInput::Food { stack, count } => {
                 for _ in 0..count {
-                    client.inventory.take_one(stack, &mut new_id);
+                    hands.inventory_mut().take_one(stack, &mut new_id);
                 }
             }
-            OrderInput::Liquid { stack, ml } => draw(client, world, stack, ml),
+            OrderInput::Liquid { stack, ml } => draw(hands, world, stack, ml),
             OrderInput::WaterFaced { .. } => {}
         }
     }
@@ -46,18 +49,18 @@ pub(super) fn use_up(
 
 /// Draws `ml` from the carried container stack `stack`: whole bottles taken
 /// and given back empty, a vessel or cask left holding less.
-fn draw(client: &mut Client, world: &mut ServerWorld, stack: shared::id::Id, ml: u32) {
-    let Some(item) = client.inventory.find(stack) else {
+fn draw(hands: &mut impl Hands, world: &mut ServerWorld, stack: shared::id::Id, ml: u32) {
+    let Some(item) = hands.inventory().find(stack) else {
         return;
     };
     if item.top().kind == ItemKind::Bottle {
         for _ in 0..ml / BOTTLE_ML {
-            if let Some(bottle) = client.inventory.take_one(stack, &mut new_id) {
-                give(client, world, drawn(&bottle, BOTTLE_ML));
+            if let Some(bottle) = hands.inventory_mut().take_one(stack, &mut new_id) {
+                hands.give(world, drawn(&bottle, BOTTLE_ML));
             }
         }
         return;
     }
     let less = drawn(item, ml);
-    client.inventory.replace_carried(less);
+    hands.inventory_mut().replace_carried(less);
 }

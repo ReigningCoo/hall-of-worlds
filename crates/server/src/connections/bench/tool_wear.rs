@@ -24,8 +24,8 @@ pub(in crate::connections) fn faced_bench(
 /// Wears the tool that `is` one by a step's use: the bench's best usable
 /// one, else the best usable one carried. Whether one was found (the caller
 /// sends the inventory, which may have changed).
-pub(in crate::connections) fn wear_tool(
-    client: &mut Client,
+pub(crate) fn wear_tool(
+    hands: &mut impl crate::connections::hands::Hands,
     world: &mut ServerWorld,
     bench: Option<(BenchKey, Craft)>,
     is: impl Fn(&Item) -> bool,
@@ -39,7 +39,5 @@ pub(in crate::connections) fn wear_tool(
             return true;
         }
     }
-    let worn = client.inventory.wear_carried_tool(is);
-    client.unsaved |= worn;
-    worn
+    hands.inventory_mut().wear_carried_tool(is)
 }

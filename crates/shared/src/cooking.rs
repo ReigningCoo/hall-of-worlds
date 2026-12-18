@@ -31,6 +31,7 @@ mod process;
 mod quality;
 mod recipe;
 mod recipe_build;
+mod recipe_fill;
 mod recipe_have;
 mod recipe_layout;
 mod recipe_order;
@@ -65,6 +66,7 @@ pub use process::{
 pub use quality::{AWAY_CAP, capped, ingredient_quality, least_quality, skill_steps};
 pub use recipe::{Recipe, RecipeInput, RecipeStep};
 pub use recipe_build::{build_recipe, dish_recipe, makes};
+pub use recipe_fill::RecipeFill;
 pub use recipe_unit::{is_liquid_food, unit_grams, usual_food};
 pub use run::{COOK_PRACTICE, drawn, heat_seconds, run_seconds, run_ticks};
 pub use shape::Shape;

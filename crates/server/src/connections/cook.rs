@@ -19,28 +19,15 @@
 
 use bevy::prelude::*;
 use shared::ability::Ability;
-use shared::alchemy::CERTAIN;
-use shared::cooking::{
-    COOK_PRACTICE, CookOrder, CookingSkills, Dishes, Ingredients, Outcome, heat_seconds, outcome,
-    run_ticks,
-};
-use shared::crafting_bench::hearth_ash;
-use shared::food::food_item;
-use shared::fungus::Fungi;
-use shared::item::{Item, ItemKind};
-use shared::protocol::{Cooked, Landed, ServerMessage};
-use shared::rng::Seed;
+use shared::cooking::{CookOrder, run_ticks};
+use shared::protocol::{Landed, ServerMessage};
 
 use super::Client;
 use super::action::Action;
-use super::bench::wear_tool;
-use super::cook_kitchen::{KitchenHere, kitchen_here};
-use super::cook_use::use_up;
-use super::fungus_harm::handle_fungus;
-use super::give::{give, practise};
+use super::cook_run::cook_kitchen::{KitchenHere, Stand, kitchen_here};
+use super::cook_run::{CookRan, check_cook, cook_run};
 use crate::ServerWorld;
 use crate::combat::{Act, Pending};
-use crate::ids::new_id;
 
 /// `ClientMessage::Cook`: the order kept for when it begins, and Cook asked
 /// for like any ability, one at a time. Always stays.
@@ -62,25 +49,12 @@ fn checked(
     world: &mut ServerWorld,
     order: &CookOrder,
 ) -> Option<(KitchenHere, shared::cooking::Checked)> {
-    let skills = CookingSkills::of(&client.sheet.skills);
-    let Ok(here) = kitchen_here(client, world, order) else {
+    let Ok(here) = kitchen_here(Stand::of(client), world, order) else {
         debug!("Not cooking: not at the hearth asked for");
         return None;
     };
-    let checked = client.inventory.check_cooking(
-        order,
-        here.kitchen(),
-        Ingredients::built_in(),
-        Dishes::built_in(),
-        skills,
-    );
-    match checked {
-        Ok(checked) => Some((here, checked)),
-        Err(why) => {
-            debug!("Not cooking: {why:?}");
-            None
-        }
-    }
+    let checked = check_cook(client, order, &here)?;
+    Some((here, checked))
 }
 
 /// Cook asked for with the order kept (`cooking`): a run begins if what is
@@ -94,7 +68,7 @@ pub(super) fn start_cook(client: &mut Client, world: &mut ServerWorld) -> (bool,
         client.cooking = None;
         return (true, 0);
     }
-    let skills = CookingSkills::of(&client.sheet.skills);
+    let skills = shared::cooking::CookingSkills::of(&client.sheet.skills);
     let tick = world.action_clock.ticks();
     let lands_in = run_ticks(&order.steps, skills);
     client.fight.pending = Some(Pending {
@@ -129,77 +103,7 @@ pub(super) fn land_cook(client: &mut Client, world: &mut ServerWorld) -> bool {
             landed: Landed::Fizzled,
         });
     };
-    for key in &checked.fungi {
-        if let Some(def) = Fungi::built_in().get(key) {
-            handle_fungus(client, def, tick);
-        }
-    }
-    // Read before the run takes anything, for the recipe book.
-    let own = (client.inventory).cooking_recipe(&order, &here.storage, Ingredients::built_in());
-    use_up(client, world, &order, &here);
-    let mut rng = Seed::new(new_id().seed().value()).rng();
-    let chance_roll = rng.range_u64(0, u64::from(CERTAIN)) as u32;
-    let luck_roll = rng.range_u64(0, u64::from(CERTAIN)) as u32;
-    let planned = &checked.planned;
-    let made = match outcome(planned, chance_roll, luck_roll) {
-        Outcome::Failed => Cooked::Failed,
-        Outcome::Made { qualities } => {
-            if let (Some(recipe), Some(last)) = (own, planned.outputs.last()) {
-                (client.sheet.book).remember_cooking(recipe, last.dish.name.clone());
-            }
-            for output in &planned.outputs {
-                if let shared::cooking::DishName::Real(dish) = &output.dish.name {
-                    crate::quests::tutorial::deed(
-                        client,
-                        shared::tutorial::Deed::Cooked(dish.clone()),
-                    );
-                }
-            }
-            let made_at = Some(world.made_now());
-            let mut items: Vec<Item> = (planned.outputs.iter().zip(qualities))
-                .map(|(output, quality)| {
-                    let ingredients = Ingredients::built_in();
-                    food_item(
-                        output,
-                        quality,
-                        checked.culture,
-                        ingredients,
-                        new_id(),
-                        made_at,
-                    )
-                })
-                .collect();
-            let cultured = |item: &Item| {
-                let rest = item.food().and_then(|food| food.rest.as_ref());
-                rest.is_some_and(|rest| rest.culture.is_some())
-            };
-            if let Some(culture) = order.culture.filter(|_| items.iter().any(cultured)) {
-                client.inventory.take_one(culture, &mut new_id);
-            }
-            let made = first_made(&items);
-            for item in items.drain(..) {
-                give(client, world, item);
-            }
-            made
-        }
-    };
-    let skills = CookingSkills::of(&client.sheet.skills);
-    let ash = if here.lit_hearth() {
-        hearth_ash(heat_seconds(&order.steps, skills))
-    } else {
-        0
-    };
-    if ash > 0 {
-        let mut item = Item::new(new_id(), ItemKind::Ash);
-        item.count = ash;
-        give(client, world, item);
-    }
-    for tool in &planned.practised {
-        practise(client, tool.sub_skill(), COOK_PRACTICE, tick);
-        let tool = *tool;
-        let serves = |item: &Item| shared::cooking::Tool::of_item(item.kind) == Some(tool);
-        wear_tool(client, world, here.bench, serves);
-    }
+    let CookRan { made, ash } = cook_run(client, world, (&order, &here, &checked), tick);
     order.count -= 1;
     let left = order.count;
     if left > 0 {
@@ -214,18 +118,4 @@ pub(super) fn land_cook(client: &mut Client, world: &mut ServerWorld) -> bool {
             target: None,
             landed: Landed::Cooked { made, ash, left },
         })
-}
-
-/// What a run that worked tells the client: its first output's kind, count
-/// and quality, and how many outputs there were.
-fn first_made(items: &[Item]) -> Cooked {
-    let Some(first) = items.first() else {
-        return Cooked::Failed;
-    };
-    Cooked::Made {
-        kind: first.kind,
-        count: first.count,
-        quality: first.quality.unwrap_or_default(),
-        outputs: items.len() as u32,
-    }
 }

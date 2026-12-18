@@ -49,6 +49,7 @@ mod training;
 mod tricks;
 mod wages;
 mod waiting;
+mod work;
 
 #[cfg(feature = "debug-api")]
 pub(crate) mod debug_api;
@@ -122,6 +123,8 @@ pub(crate) struct Kept {
     /// The ticks of its owner's playtime worked on its next repair at the
     /// inn (`mending`).
     mending: u64,
+    /// Work its owner asked of it, under way (`work`), never saved.
+    work: Option<work::Job>,
 }
 
 impl Companions {
@@ -167,6 +170,7 @@ impl Kept {
             fresh: false,
             low_since: None,
             mending: 0,
+            work: None,
         }
     }
 }

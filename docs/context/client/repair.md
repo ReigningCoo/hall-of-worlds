@@ -14,7 +14,8 @@ The Repair panel (durability plan PR 6, `shared::durability`'s `repair/`; the se
 - `details.rs`: `Details`, `details_of` (`find_repairable`, `Method::needs` with each found tool's quality (a town's at Common), `repaired_to`, `material_grams`, `repair_seconds`, `plan_repair`'s refusal).
 - `show.rs`: `ToolsCanvas`, `HammerIcon` (a smith's hammer has no picture without its form), `show_details` (drawn again when the details change: words, the tools' octagons, Repair or Clean greyed while refused or waiting).
 - `open.rs`: `TAB_NAMES`, `open_panel` (opens on the tab last chosen, or closes; with an item, opens or stays open on Everything with it chosen), `bind_panel`, `notice_closed`, `tell_open` (`common::OpenPanels`).
-- `answer.rs`: `answer_panel` (tabs, choosing, Repair sending `UseAbility`), `follow_repair` (Repair begun holds the button until it lands).
+- `answer.rs`: `answer_panel` (tabs, choosing, Repair sending `UseAbility`; with a hireling as the Worker, Repair and Its own things send `CompanionAsk::Work` with `Task::Repair`),
+- `worker.rs` (companions' home plan PR 11): `show_workers` (the Worker dropdown filled by `craft_panel::Workers`, Its own things shown and Repair offered with a hireling chosen). `follow_repair` (Repair begun holds the button until it lands).
 - `debug_api.rs` (debug API only): `client.repair {open?}`.
 
 ## Public API

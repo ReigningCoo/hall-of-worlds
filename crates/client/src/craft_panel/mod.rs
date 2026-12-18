@@ -33,6 +33,7 @@ mod tabs;
 mod tool;
 mod trap_only;
 mod work_space;
+mod worker;
 
 use bevy::prelude::*;
 
@@ -60,12 +61,14 @@ pub use trap_only::trap_only;
 #[allow(unused_imports)]
 pub use work_space::work_refusal;
 pub use work_space::{draft_shown, output_item};
+pub use worker::{Workers, work_ask};
 
 pub struct CraftPanelPlugin;
 
 impl Plugin for CraftPanelPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(UiMaterialPlugin::<octagon::OctagonMaterial>::default())
+        app.init_resource::<Workers>()
+            .add_plugins(UiMaterialPlugin::<octagon::OctagonMaterial>::default())
             .add_systems(PostUpdate, octagon::give_octagons);
     }
 }

@@ -126,6 +126,7 @@ fn keep_theirs(
     }
     client.unsaved |= changed;
     super::mending::mend_at_inn(client, world, tick);
+    super::work::work_for_owner(client, world, tick);
     super::tricks::do_tricks(client, world, &placed, tick);
     let _ = super::training::keep_training(client, world, tick);
     feel_and_pay(client, world, &placed, tick);

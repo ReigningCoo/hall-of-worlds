@@ -13,27 +13,55 @@ use shared::furniture::Furniture;
 use shared::item::{Item, ItemKind};
 use shared::potion::clean_water_faced;
 
-use super::Client;
+use shared::facing::Heading;
+use shared::spot::Spot;
+
 use crate::ServerWorld;
+use crate::connections::Client;
 use crate::sites::campfires::{fire_now, saved_campfire};
-use crate::sites::{BenchKey, fireside, settle_storage};
+use crate::sites::{BenchKey, Visit, fireside, settle_storage};
+
+/// Where someone cooks from: the level they are on (a player's visit, or
+/// their owner's for a hireling there), where they stand and face, and
+/// where in the world (for the warmth). `visit` `None`: nowhere on a level
+/// (a hireling kept away at the inn), cold.
+#[derive(Clone, Copy)]
+pub(crate) struct Stand<'a> {
+    pub(crate) visit: Option<&'a Visit>,
+    pub(crate) spot: Spot,
+    pub(crate) heading: Heading,
+    pub(crate) world_position: (i64, i64),
+}
+
+impl<'a> Stand<'a> {
+    /// A player where they are.
+    pub(crate) fn of(client: &'a Client) -> Self {
+        let visit = client.visit.as_ref();
+        Self {
+            visit,
+            spot: visit.map(Visit::spot).unwrap_or_default(),
+            heading: client.heading,
+            world_position: client.world_position(),
+        }
+    }
+}
 
 /// The kitchen found for an order, owning what `Kitchen` borrows.
-pub(super) struct KitchenHere {
+pub(crate) struct KitchenHere {
     pub(super) heat: Heat,
     pub(super) oven: bool,
     pub(super) tools: Vec<ItemKind>,
-    pub(super) storage: Vec<Item>,
+    pub(crate) storage: Vec<Item>,
     pub(super) water_faced: bool,
     /// The hearth worked at, if one was asked for: where its tools are kept.
-    pub(super) bench: Option<(BenchKey, Craft)>,
+    pub(crate) bench: Option<(BenchKey, Craft)>,
     /// Whether it is a fireplace asked for (which leaves Ash as a hearth).
     pub(super) fireplace: bool,
 }
 
 impl KitchenHere {
     /// As the rules take it.
-    pub(super) fn kitchen(&self) -> Kitchen<'_> {
+    pub(crate) fn kitchen(&self) -> Kitchen<'_> {
         Kitchen {
             heat: self.heat,
             oven: self.oven,
@@ -52,15 +80,14 @@ impl KitchenHere {
 
 /// The kitchen the cook is at for `order`; `Err` if it asks for a hearth
 /// they aren't at, facing it.
-pub(super) fn kitchen_here(
-    client: &Client,
+pub(crate) fn kitchen_here(
+    stand: Stand,
     world: &mut ServerWorld,
     order: &CookOrder,
 ) -> Result<KitchenHere, ()> {
-    let visit = client.visit.as_ref();
-    let water = visit.is_some_and(|visit| {
-        clean_water_faced(visit.cells(), visit.spot(), client.heading).is_some()
-    });
+    let visit = stand.visit;
+    let water = visit
+        .is_some_and(|visit| clean_water_faced(visit.cells(), stand.spot, stand.heading).is_some());
     let mut here = KitchenHere {
         heat: Heat::Cold,
         oven: false,
@@ -73,7 +100,7 @@ pub(super) fn kitchen_here(
     let now = fire_now(world);
     if let Some(asked) = order.bench {
         let visit = visit.ok_or(())?;
-        if let Some(piece) = fireplace_faced(visit.cells(), visit.spot(), client.heading)
+        if let Some(piece) = fireplace_faced(visit.cells(), stand.spot, stand.heading)
             && piece.cells().any(|cell| cell == asked)
         {
             let here_key = visit.held_at(piece.at.0, piece.at.1).ok_or(())?.key;
@@ -87,11 +114,13 @@ pub(super) fn kitchen_here(
             here.fireplace = true;
             return Ok(here);
         }
-        let bench = visit.bench_faced(client.heading).ok_or(())?;
+        let bench = visit
+            .bench_faced_from(stand.spot, stand.heading)
+            .ok_or(())?;
         if !bench.craft.is_hearth() || !bench.piece.cells().any(|cell| cell == asked) {
             return Err(());
         }
-        let celsius = world.habitat_at(client.world_position()).celsius;
+        let celsius = world.habitat_at(stand.world_position).celsius;
         let tools = settle_storage(world, bench.key, bench.craft, celsius);
         let lit = tools.is_lit(now);
         here.heat = if lit { Heat::Hearth } else { Heat::Cold };
@@ -117,7 +146,7 @@ pub(super) fn kitchen_here(
     }
     let level = visit.cells();
     let burning = |x: i64, y: i64| level.campfire_at(x, y).is_some();
-    if let Some((x, y)) = campfire_faced(level, visit.spot(), client.heading, burning) {
+    if let Some((x, y)) = campfire_faced(level, stand.spot, stand.heading, burning) {
         let key = visit.plant_key(x, y);
         if saved_campfire(world, key).is_some_and(|fire| fire.is_lit(now)) {
             here.heat = Heat::Fire;

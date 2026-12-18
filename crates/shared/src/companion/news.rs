@@ -72,4 +72,12 @@ pub enum CompanionNews {
     /// One whose Character panel is open, as it is now (companions' home
     /// plan PR 8): on `CompanionAsk::Look` and whenever it changes.
     Sheet(Box<CompanionSheet>),
+    /// What a hireling is doing for its owner now (companions' home plan
+    /// PR 11); `None` once it has stopped.
+    Work {
+        who: Id,
+        doing: Option<super::Working>,
+    },
+    /// What came of its work.
+    Worked { who: Id, worked: super::Worked },
 }

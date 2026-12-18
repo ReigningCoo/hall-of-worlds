@@ -55,6 +55,8 @@ pub(crate) fn ask(
             }
             moved.map(|()| who)
         }
+        CompanionAsk::Work { who, work } => super::work::ask_work(client, world, who, *work),
+        CompanionAsk::StopWork(who) => super::work::stop_work(client, world, who),
         _ => change(client, &ask),
     };
     match answer {
@@ -107,7 +109,9 @@ fn change(client: &mut Client, ask: &CompanionAsk) -> Result<Id, CompanionRefusa
         | CompanionAsk::Give { .. }
         | CompanionAsk::Look(_)
         | CompanionAsk::Unlook(_)
-        | CompanionAsk::Move { .. } => {}
+        | CompanionAsk::Move { .. }
+        | CompanionAsk::Work { .. }
+        | CompanionAsk::StopWork(_) => {}
     }
     Ok(who)
 }
