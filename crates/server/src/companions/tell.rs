@@ -34,8 +34,13 @@ fn kit_of(world: &ServerWorld, save: &CompanionSave) -> Option<shared::companion
     let who = (save.companion.id, save.companion.owner.0);
     let kit = crate::entities::companion::companion_kit(&world.populations.5, who, body);
     // Its own gear once made (PR 13), with what it was given.
-    Some(match &save.gear {
+    let kit = match &save.gear {
         Some(gear) => kit.with_gear(crate::entities::companion::gear_kinds(gear)),
+        None => kit,
+    };
+    // A thinker by its own sheet, once rolled (companions' home plan PR 4).
+    Some(match &save.skills {
+        Some(sheet) => kit.with_skills(sheet),
         None => kit,
     })
 }

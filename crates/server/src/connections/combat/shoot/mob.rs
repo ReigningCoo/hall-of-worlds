@@ -41,6 +41,8 @@ pub(super) struct MobFlight {
     pub(super) flight: InFlight,
     pub(super) kind: CreatureKind,
     pub(super) attributes: Attributes,
+    /// A hireling's skill sheet (companions' home plan PR 4).
+    pub(super) skills: Option<Box<shared::skill::Skills>>,
     pub(super) member: Option<Member>,
 }
 
@@ -84,6 +86,7 @@ pub(crate) fn loose_mob_shots(world: &mut ServerWorld, shots: Vec<((SiteId, u32)
             },
             kind: shot.kind,
             attributes: shot.attributes,
+            skills: shot.skills,
             member: Some(shot.member),
         });
     }
@@ -143,7 +146,12 @@ fn meet(
     let at = flight.flight.at(along);
     let id = present.ids[index];
     let tick = world.action_clock.ticks();
-    let shooter = (flight.id.shooter, shot.kind, &shot.attributes);
+    let shooter = (
+        flight.id.shooter,
+        shot.kind,
+        &shot.attributes,
+        shot.skills.as_deref(),
+    );
     if let Some(player) = present.players[index] {
         let stop = shot_player(&mut clients[player], world, (flight, shooter), tick);
         land(
@@ -155,13 +163,14 @@ fn meet(
         );
         return;
     }
-    let fighter = shared::combat::Fighter::mob(
+    let mut fighter = shared::combat::Fighter::mob(
         shot.kind,
         &shot.attributes,
         shared::combat::Wielded::of(&shared::item::Inventory::default()),
         &[],
         shared::combat::Guard::NONE,
     );
+    fighter.skills = shot.skills.as_deref();
     let by = Shooter {
         id: flight.id.shooter,
         position: flight.flight.from.cell(),
@@ -171,6 +180,13 @@ fn meet(
         member: shot.member,
     };
     let landed = shoot_mob(world, (flight.place, flight.here), id, by, tick);
+    // A hireling's shot that met someone practises its skill (PR 4).
+    let practice = (shared::combat::PRACTICE_PER_BLOW, tick);
+    world.practise_mob(
+        (flight.place, flight.id.shooter),
+        flight.shot.skill,
+        practice,
+    );
     let (on, stop, into) = match landed {
         Some(ShotOnMob {
             blocked: true,

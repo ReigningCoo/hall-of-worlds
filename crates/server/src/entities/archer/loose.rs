@@ -4,7 +4,7 @@
 //! (`MobShot`); else it fizzles.
 
 use shared::behaviour::Member;
-use shared::combat::{Body, Shot};
+use shared::combat::{Body, Shot, skill_percent};
 use shared::creature::CreatureKind;
 use shared::dungeon::Level;
 use shared::facing::Heading;
@@ -28,6 +28,9 @@ pub(crate) struct MobShot {
     pub mob: Id,
     pub kind: CreatureKind,
     pub attributes: Attributes,
+    /// A hireling's skill sheet (companions' home plan PR 4): what its shot
+    /// lands by.
+    pub skills: Option<Box<shared::skill::Skills>>,
     pub member: Member,
     /// The stack it comes from in what the mob carries, and one of it.
     pub stack: Id,
@@ -75,13 +78,19 @@ fn shot_at(
     let attributes = *mob.spells.attributes().unwrap_or(&mob.attributes);
     let me = Body::on(relief, mob.spot, mob.size());
     let (id, kind, member) = (mob.id, mob.kind, mob.member());
+    let skills = mob.sheet().cloned().map(Box::new);
     let archery = mob.archery.as_mut().filter(|archery| archery.ready())?;
     let held = archery.held()?;
     let quiver = archery.quiver.as_ref()?;
     let ammo = quiver.ammo.ammo();
     let loosed = loose(&held, ammo, attributes.strength)?;
     let accuracy = ammo.map_or(100, |ammo| ammo.accuracy_percent());
-    let spread = spread(&held, 0, attributes.perception, accuracy);
+    // A hireling aims by its skill with what it holds (PR 4); other mobs from
+    // the floor.
+    let skill = (skills.as_deref())
+        .zip(held.skill())
+        .map_or(0, |(sheet, id)| skill_percent(sheet.value(id)));
+    let spread = spread(&held, skill, attributes.perception, accuracy);
     let aimed = Heading::towards(me.at, spot.at)?;
     let (a, b) = id.0.as_u64_pair();
     let seed = Seed::new(tick).derive("mob shot").at(&[a as i64, b as i64]);
@@ -100,6 +109,7 @@ fn shot_at(
         mob: id,
         kind,
         attributes,
+        skills,
         member,
         stack,
         item,

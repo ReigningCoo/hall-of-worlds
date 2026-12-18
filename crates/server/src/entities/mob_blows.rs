@@ -7,7 +7,7 @@
 //! (`wound_mob`); a constrictor's coils hold it (`coil_mob`).
 
 use shared::coating::enters;
-use shared::combat::{Fighter, Natural, Placed, critical_harm};
+use shared::combat::{Fighter, Natural, PRACTICE_PER_BLOW, Placed, critical_harm};
 use shared::creature::{CreatureKind, coiled};
 use shared::id::Id;
 
@@ -27,6 +27,7 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
         attributes,
         wielded,
         guard,
+        skills,
         swing,
         body,
     } = blow
@@ -40,7 +41,8 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
     let (Some(attacker), Some(defender)) = (find(mob), find(target)) else {
         return;
     };
-    let fighter = Fighter::mob(kind, &attributes, *wielded, &[], guard);
+    let mut fighter = Fighter::mob(kind, &attributes, *wielded, &[], guard);
+    fighter.skills = skills.as_deref();
     let placed = Placed {
         attacker: body,
         target: defender.body(population.relief()),
@@ -60,6 +62,12 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
     // A blow on one caught off guard is a critical, as is a hidden part met
     // for the first time this fight, or one rolled by skill.
     let off_guard = defender.off_guard();
+    // A hireling practises its weapon, or its defence, as a player would
+    // (companions' home plan PR 4).
+    let defending = defender.fighter().practised_defending(hit.shield);
+    let blow = (PRACTICE_PER_BLOW, tick);
+    world.practise_mob((place, mob), fighter.practised_by(&swing), blow);
+    world.practise_mob((place, target), defending, blow);
     let Some(defender) = (world.populations.0.get_mut(&place))
         .and_then(|population| population.mobs.iter_mut().find(|one| one.id == target))
     else {

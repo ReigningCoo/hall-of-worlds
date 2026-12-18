@@ -77,7 +77,7 @@ pub(super) fn run_step(
     let skills = land(clients, caster, world, &at, effects, (&targets, &cells));
     if !skills.is_empty() {
         let skills = cast.forms.iter().copied().chain(skills);
-        practise(clients, caster, skills, tick);
+        practise((clients, world), caster, skills, tick);
     }
     let after = step_millis(caster.skills()) * TICKS_PER_SECOND as u64 / 1000;
     next_step(cast, tick + after)

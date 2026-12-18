@@ -7,6 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use shared::companion::CompanionKind;
 use shared::id::Id;
 use shared::spot::Spot;
 
@@ -17,7 +18,7 @@ use super::tell::tell_all_once;
 use crate::ServerWorld;
 use crate::connections::{Client, Phase};
 use crate::entities::Mob;
-use crate::entities::companion::{CompanionBody, Orders, Tie, companion_mob};
+use crate::entities::companion::{CompanionBody, Orders, Tie, companion_mob, hireling_sheet};
 use crate::storage::SiteId;
 
 /// Keeps the companions of every client in `world` (`clients`), and gets up
@@ -113,6 +114,11 @@ fn keep_theirs(
             kept.save.gear = Some(gear);
             changed = true;
         }
+        // A hireling's sheet practised (companions' home plan PR 4).
+        if let Some(skills) = world.take_skills_change(place, id) {
+            kept.save.skills = Some(skills);
+            changed = true;
+        }
         note(kept, world, tick);
     }
     client.unsaved |= changed;
@@ -192,7 +198,14 @@ pub(super) fn made(world: &ServerWorld, kept: &mut Kept, at: (i64, i64), cell: (
     };
     let owner = save.companion.owner.0;
     let (kind, name) = (save.companion.kind, save.companion.name.clone());
-    let tie = Tie::new(owner, kind, name, save.companion.stance);
+    let mut tie = Tie::new(owner, kind, name, save.companion.stance);
+    // A hireling's sheet, rolled once and kept (companions' home plan PR 4).
+    if kind == CompanionKind::Hireling && kept.save.skills.is_none() {
+        let id = (save.companion.id, owner);
+        kept.save.skills = Some(hireling_sheet(&world.populations.5, id, body));
+    }
+    let save = &kept.save;
+    tie.skills = save.skills.clone();
     let gear = save.gear.clone();
     let mut mob = companion_mob(world, (save.companion.id, at), body, (tie, gear), cell);
     if save.out {

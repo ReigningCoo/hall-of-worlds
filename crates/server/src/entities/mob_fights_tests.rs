@@ -93,6 +93,7 @@ fn a_mobs_blow_harms_another_and_it_remembers_the_attacker() {
         attributes: attacker.attributes,
         wielded: Box::new(attacker.wielded),
         guard: Default::default(),
+        skills: None,
         swing: attacker.fighter().swing(0),
         body: Body::on(None, attacker.spot, attacker.size()),
     };

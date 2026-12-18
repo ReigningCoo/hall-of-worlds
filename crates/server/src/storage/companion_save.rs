@@ -1,6 +1,7 @@
 //! What is saved of a character's companion (companions plan PR 2): its
 //! record (`shared::companion::Companion`), how its body is rolled, and
-//! whether it lies knocked out or is kept at The Way Inn, and its gear. The same on every
+//! whether it lies knocked out or is kept at The Way Inn, its gear and a
+//! hireling's skill sheet. The same on every
 //! world: it goes wherever its owner goes.
 
 use serde::{Deserialize, Serialize};
@@ -47,4 +48,10 @@ pub struct CompanionSave {
     /// `None` until first made, then rolled from its seed.
     #[serde(default)]
     pub gear: Option<shared::item::Inventory>,
+    /// A hireling's own skill sheet (companions' home plan PR 4): rolled
+    /// the first time it is made (`shared::companion::skills`), then
+    /// practised by doing. `None` until then, and always for pets and
+    /// escortees.
+    #[serde(default)]
+    pub skills: Option<shared::skill::Skills>,
 }

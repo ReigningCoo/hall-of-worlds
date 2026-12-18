@@ -9,14 +9,14 @@ use std::collections::BTreeMap;
 pub const WINDOW_TICKS: u64 = 100;
 
 /// One window: when it closes, and how much it has given so far.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Window {
     ends: u64,
     given: u32,
 }
 
 /// The open windows, by what they are for. Not saved: a reconnection starts afresh.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Windows<K>(BTreeMap<K, Window>);
 
 impl<K> Default for Windows<K> {

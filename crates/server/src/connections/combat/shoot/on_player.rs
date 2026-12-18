@@ -23,19 +23,28 @@ use crate::ServerWorld;
 use crate::combat::luck;
 use crate::connections::Client;
 
+/// Who loosed a mob's shot: its id, kind, attributes and a hireling's sheet.
+pub(super) type Shooter<'a> = (
+    Id,
+    CreatureKind,
+    &'a Attributes,
+    Option<&'a shared::skill::Skills>,
+);
+
 /// `shot`, loosed by mob `mob` (a `kind` with `attributes`), strikes
 /// `client`: how it stopped (armour or flesh), for whether it breaks.
 pub(super) fn shot_player(
     client: &mut Client,
     world: &mut ServerWorld,
-    (shot, (mob, kind, attributes)): (&InFlight, (Id, CreatureKind, &Attributes)),
+    (shot, (mob, kind, attributes, skills)): (&InFlight, Shooter),
     tick: u64,
 ) -> Stop {
     let Some(body) = client.body(world) else {
         return Stop::Flesh;
     };
     let wielded = Wielded::of(&Inventory::default());
-    let shooter = Fighter::mob(kind, attributes, wielded, &[], Guard::NONE);
+    let mut shooter = Fighter::mob(kind, attributes, wielded, &[], Guard::NONE);
+    shooter.skills = skills;
     let target = client.entity_id();
     let mut rng = luck(tick, mob, target);
     let seen = client.cone().is_none_or(|cone| cone.sees(shot.flight.from));

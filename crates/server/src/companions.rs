@@ -161,6 +161,8 @@ mod leading_tests;
 #[cfg(test)]
 mod shown_tests;
 #[cfg(test)]
+mod skills_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod tricks_tests;

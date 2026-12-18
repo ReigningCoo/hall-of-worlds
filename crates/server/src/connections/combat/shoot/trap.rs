@@ -58,6 +58,7 @@ pub(crate) fn loose_trap_shot(world: &mut ServerWorld, place: (SiteId, u32), sho
         },
         kind: CreatureKind::Human,
         attributes: Attributes::all(100),
+        skills: None,
         member: None,
     });
 }

@@ -62,11 +62,13 @@ pub(crate) fn take_mob_blows(
                 attributes,
                 wielded,
                 guard,
+                skills,
                 swing,
                 body,
                 ..
             } => {
-                let attacker = Fighter::mob(kind, &attributes, *wielded, &[], guard);
+                let mut attacker = Fighter::mob(kind, &attributes, *wielded, &[], guard);
+                attacker.skills = skills.as_deref();
                 let placed = client.body(world).map(|target| Placed {
                     attacker: body,
                     target,
