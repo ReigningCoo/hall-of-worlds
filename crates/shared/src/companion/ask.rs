@@ -48,6 +48,11 @@ pub enum CompanionAsk {
         from: GearPlace,
         to: GearPlace,
     },
+    /// Work at a craft (companions' home plan PR 11), in place of anything
+    /// it was working at.
+    Work { who: Id, work: Box<super::Work> },
+    /// Stop working.
+    StopWork(Id),
 }
 
 impl CompanionAsk {
@@ -61,12 +66,14 @@ impl CompanionAsk {
             | Self::Train { who, .. }
             | Self::Trick { who, .. }
             | Self::Give { who, .. }
-            | Self::Move { who, .. } => *who,
+            | Self::Move { who, .. }
+            | Self::Work { who, .. } => *who,
             Self::Dismiss(who)
             | Self::Call(who)
             | Self::Leave(who)
             | Self::Look(who)
-            | Self::Unlook(who) => *who,
+            | Self::Unlook(who)
+            | Self::StopWork(who) => *who,
         }
     }
 }

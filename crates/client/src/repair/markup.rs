@@ -5,14 +5,16 @@
 //! coloured by how well the item works (`colours.rs`). Under it, the item
 //! chosen: the tools it needs as `craft_panel`'s octagons (red-edged when
 //! none is to hand), what it uses, the time, how much comes back, and
-//! Repair or Clean.
+//! Repair or Clean. Above it the Worker (`craft_panel::Workers`): a hireling
+//! chosen mends the item chosen for the player, or its own things.
 
 use crate::dom::Template;
-use crate::html;
+use crate::{craft_worker, html};
 
 pub(super) static REPAIR: Template = html!(
     "repair",
-    r#"
+    concat!(
+        r#"
 <form id="repair">
   <panel id="panel" title="Repair" moveable left="60" top="22">
     <tab-bar id="tabs">
@@ -26,6 +28,10 @@ pub(super) static REPAIR: Template = html!(
       <table id="items" cellpadding="4"/>
     </scroll>
     <hr/>
+    <span nowrap valign="middle">"#,
+        craft_worker!(),
+        r#"<button id="own" hidden title="It mends the worst of its own things it can">Its own things</button>
+    </span>
     <p id="pick" class="faint" width="520">Choose an item to see what mending it needs.</p>
     <div id="details" hidden>
       <p id="chosen" class="medium" width="520"/>
@@ -49,6 +55,7 @@ pub(super) static REPAIR: Template = html!(
   </template>
 </form>
 "#
+    )
 );
 
 /// Under the list on the Nearby tab when nothing is near.

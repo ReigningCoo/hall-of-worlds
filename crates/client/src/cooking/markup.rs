@@ -1,13 +1,13 @@
 //! The Cooking panel as markup, from `craft_panel`'s pieces: a moving panel
 //! with two tabs. Cook (`design_page`): the tools along the top, the grid of
 //! rows under it (canvases `grid` fills), the beyond-skill note, the kitchen
-//! in words, and on the right Start, the count with its buttons, Clear, the
+//! in words, and on the right the Worker (`craft_panel::Workers`), Start, the count with its buttons, Clear, the
 //! culture's space, the product's frame and what one run would make.
 //! Recipes (`book_page`): the recipe book's own form goes in it
 //! (`recipes`, `craft_panel::craft_book!`).
 
 use crate::dom::Template;
-use crate::{craft_run_buttons, craft_side, craft_tabs, html};
+use crate::{craft_run_buttons, craft_side, craft_tabs, craft_worker, html};
 
 pub(super) static COOKING: Template = html!(
     "cooking",
@@ -28,6 +28,7 @@ pub(super) static COOKING: Template = html!(
         craft_side!(
             "240",
             concat!(
+                craft_worker!(),
                 craft_run_buttons!(),
                 r#"<span nowrap valign="middle">
             <canvas id="culture_space"/>

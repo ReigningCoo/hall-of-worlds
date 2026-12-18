@@ -34,6 +34,7 @@ mod sniff;
 mod state;
 mod tamed;
 mod tricks;
+mod work;
 
 use shared::companion::{CompanionKind, CompanionLook, Job, Kit, Script, Stance, Toggles, Trick};
 use shared::id::Id;
@@ -56,6 +57,7 @@ pub(crate) use sniff::Sniffed;
 pub(crate) use state::CompanionState;
 pub(crate) use tamed::Wild;
 pub(crate) use tricks::{GUARD_REACH, Scouting, TrickState};
+pub(crate) use work::{WorkSpot, work_stand};
 
 /// What ties a mob to its owner (`Mob::companion`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -123,6 +125,8 @@ pub(crate) struct Tie {
     pub(crate) spellbook: Option<shared::spell::Spellbook>,
     /// Sneaking with its owner (`sneak.rs`): never saved.
     pub(crate) sneaking: bool,
+    /// Where it was sent to work for its owner (`work.rs`): never saved.
+    pub(crate) work: Option<WorkSpot>,
 }
 
 impl Tie {
@@ -159,6 +163,7 @@ impl Tie {
             spellbook: None,
             practice: Default::default(),
             sneaking: false,
+            work: None,
         }
     }
 

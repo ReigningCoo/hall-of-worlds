@@ -27,6 +27,7 @@ mod sheet;
 mod show;
 mod state;
 mod tricks;
+mod work;
 
 #[cfg(test)]
 mod tests;

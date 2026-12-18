@@ -23,7 +23,8 @@ use crate::sites::{HeldHere, keep_held, settle_held};
 mod repair;
 mod tool_wear;
 pub(super) use repair::{land_repair, start_repair};
-pub(super) use tool_wear::{faced_bench, wear_tool};
+pub(super) use tool_wear::faced_bench;
+pub(crate) use tool_wear::wear_tool;
 
 /// Real time now, in Unix seconds, as food on the ground rests by.
 fn unix_now() -> u64 {

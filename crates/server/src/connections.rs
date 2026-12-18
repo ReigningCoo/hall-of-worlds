@@ -38,8 +38,7 @@ mod combat;
 mod connections_impl;
 mod consume;
 mod cook;
-mod cook_kitchen;
-mod cook_use;
+pub(crate) mod cook_run;
 mod cut_kindling;
 mod defend;
 mod delete_character;
@@ -68,6 +67,7 @@ mod give_items;
 mod glass_pottery;
 mod go_to_place;
 pub(crate) mod group;
+pub(crate) mod hands;
 #[cfg(feature = "listen")]
 mod hosting;
 mod jewellery;

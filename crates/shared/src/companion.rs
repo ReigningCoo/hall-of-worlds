@@ -45,6 +45,8 @@ pub mod tame;
 pub mod training;
 mod trick;
 mod wages;
+mod work;
+pub mod work_repair;
 
 pub use ask::CompanionAsk;
 pub use board::{Board, Hire, Hireling};
@@ -65,6 +67,7 @@ pub use stance::Stance;
 pub use training::{Trained, tricks_most};
 pub use trick::Trick;
 pub use wages::shares_of;
+pub use work::{Task, Work, WorkStop, Worked, Working};
 
 #[cfg(test)]
 mod escort_tests;

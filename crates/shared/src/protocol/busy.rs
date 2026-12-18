@@ -22,6 +22,9 @@ pub enum Busy {
     /// Taking something off the ground: a quick crouch, the taking itself
     /// done at once.
     PickUp,
+    /// A companion working at a craft for its owner (companions' home plan
+    /// PR 11): acted out as that ability is.
+    Work(crate::ability::Ability),
 }
 
 impl Busy {

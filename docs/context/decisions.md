@@ -2484,3 +2484,7 @@ Owner's decision (FAB menu on items, PR 1 of 2). The menu of choices (`fab_menu`
 ## 2026-12-17: Companions live at The Way Inn; gear back by trade too
 
 Owner, 2026-12-17 (companions' home plan, `companions-home.md`, 13 PRs). Stepping into the Hall or The Way Inn sends everyone with a character to wait in their own room (`CompanionSave::waiting`: no bed, not kept, no retainer), rejoining them on a planet; escortees still stay behind at the World Gate. This changes the companions plan's rule that knocking a hireling out is the only way to take gear back: from the home plan's PR 3, anything a hireling holds can be asked for through the trade window, morale falling as `gear_taken_fall` and refused under a threshold; looting the knocked out stays. Items a player makes a companion wear are locked (never swapped out by themselves), and hirelings get saved skill sheets, spellbooks, inn upkeep and crafting work in later PRs.
+
+## 2026-12-18: Crafts run by anyone's hands
+
+A craft's run on the server takes a worker through the `Hands` trait (`crates/server/src/connections/hands.rs`: what it carries, its skills, its recipe book, giving and practising), implemented by a player's `Client` and by a hireling's working copy (`companions/work/hands.rs`), so hirelings work by the same rules as players and each craft is moved over once (Cooking and Repair in companions' home plan PR 11, the others in PR 12). Waiting, walking and telling stay with each worker: a player's wind-up and `AbilityLanded`, a hireling's ticks and `CompanionNews::Worked`.
