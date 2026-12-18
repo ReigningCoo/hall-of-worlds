@@ -48,7 +48,8 @@ fn aimed(
         | Target::Drop { .. }
         | Target::Body { .. }
         | Target::BagSlot { .. }
-        | Target::Someone(_) => return None,
+        | Target::Someone(_)
+        | Target::Companion { .. } => return None,
         Target::Cells {
             holder,
             x,

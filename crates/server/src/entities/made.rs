@@ -101,7 +101,10 @@ impl Mob {
 
     /// The most Health and Mana it can have, with its bonuses.
     pub(super) fn limits(&self) -> shared::vitals::Limits {
-        (self.vitals).limits_with(&self.attributes, &self.bonuses, 0, None)
+        let mut limits = (self.vitals).limits_with(&self.attributes, &self.bonuses, 0, None);
+        // What a companion ate restores (companions' home plan PR 7).
+        super::companion::fed_restore(&mut limits, self.spells.effects());
+        limits
     }
 
     /// The site whose save keeps it, for a mob on a level of `here`: its own

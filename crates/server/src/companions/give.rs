@@ -91,6 +91,7 @@ pub(crate) fn give(
         gear: None,
         skills: None,
         spellbook: None,
+        recipes: Default::default(),
     };
     client.companions.kept.push(Kept::new(save));
     client.unsaved = true;

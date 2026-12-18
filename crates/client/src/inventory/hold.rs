@@ -37,6 +37,12 @@ pub(super) enum Target {
     /// On the clothes panel: it would be put on, if it can be; `at` the back
     /// on the Back row (a shield slung, shields plan PR 6).
     Body { allowed: bool, at: WearAt },
+    /// On one of the player's own companions' entries: given to it to eat,
+    /// drink, read or learn, if it would take it (companions' home plan PR 7).
+    Companion {
+        given: crate::common::companions::TakesGiven,
+        allowed: bool,
+    },
     /// On one of the belt's bag slots: it would be tied there (`bag_slots`).
     BagSlot { slot: u8, allowed: bool },
     /// In this grid with its top left cell here, which may be off the grid.
@@ -221,6 +227,7 @@ pub(super) fn drop_move(
         | Target::Body { .. }
         | Target::BagSlot { .. }
         | Target::Someone(_)
+        | Target::Companion { .. }
         | Target::Stack { .. }
         | Target::Pour { .. }
         | Target::Feed { .. }

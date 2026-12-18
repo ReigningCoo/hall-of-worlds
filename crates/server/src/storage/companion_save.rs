@@ -60,4 +60,8 @@ pub struct CompanionSave {
     /// `None` until then, and always for pets and escortees.
     #[serde(default)]
     pub spellbook: Option<shared::spell::Spellbook>,
+    /// A hireling's own recipe book (companions' home plan PR 7): scrolls
+    /// its owner gave it, read in (`companions::given`). Empty for the rest.
+    #[serde(default)]
+    pub recipes: shared::recipe::RecipeBook,
 }

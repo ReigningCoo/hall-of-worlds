@@ -9,6 +9,7 @@ mod aim;
 mod coat;
 mod eat;
 mod feed;
+mod given;
 mod let_go;
 mod pour;
 mod press;
@@ -64,6 +65,7 @@ pub(super) struct Under<'w, 's> {
             Option<&'static TakesGifts>,
             Option<&'static TakesItemText>,
             Option<&'static BagSlotNode>,
+            Option<&'static crate::common::companions::TakesGiven>,
         ),
     >,
     parents: Query<'w, 's, &'static ChildOf>,

@@ -29,6 +29,9 @@ pub enum CompanionAsk {
     Train { who: Id, trick: Trick },
     /// Does a trick it knows from now, or none (PR 9).
     Trick { who: Id, trick: Option<Trick> },
+    /// The top one of a carried stack let go of on it (companions' home
+    /// plan PR 7): eaten, drunk, read or learnt (`fed::given_use`).
+    Give { who: Id, item: Id },
 }
 
 impl CompanionAsk {
@@ -40,7 +43,8 @@ impl CompanionAsk {
             | Self::Toggles { who, .. }
             | Self::Rename { who, .. }
             | Self::Train { who, .. }
-            | Self::Trick { who, .. } => *who,
+            | Self::Trick { who, .. }
+            | Self::Give { who, .. } => *who,
             Self::Dismiss(who) | Self::Call(who) | Self::Leave(who) => *who,
         }
     }

@@ -11,8 +11,10 @@
 //! toggles (`script.rs`). It keeps its own gear, which its owner gives to
 //! a hireling through trade and takes back while it is knocked out
 //! (`gear.rs`). A hireling's job decides its magic (`magic.rs`, `Mob::magic`).
-//! It sneaks when it sees its owner sneak (`sneak.rs`).
+//! It sneaks when it sees its owner sneak (`sneak.rs`). It eats and drinks
+//! what its owner gives it (`fed.rs`).
 
+mod fed;
 mod feeling;
 mod foes;
 mod follow;
@@ -37,6 +39,7 @@ use shared::id::Id;
 
 use super::Mob;
 
+pub(in crate::entities) use fed::{fed_restore, feeds};
 pub(in crate::entities) use feeling::companion_wants;
 pub(in crate::entities) use follow::mind_follow;
 pub(crate) use gear::gear_kinds;
