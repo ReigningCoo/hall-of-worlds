@@ -81,6 +81,46 @@ fn a_deer_offered_fruit_becomes_a_pet_where_it_stands() {
     assert!(test.client.sheet.skills.practice(taming) > practice_for(100));
 }
 
+/// The last look of `id` told among `messages`.
+fn last_look(messages: &[ServerMessage], id: Id) -> Option<shared::mob::EntityLook> {
+    let mut seen = messages.iter().filter_map(|message| match message {
+        ServerMessage::EntitySeen(look) if look.id == id => Some(look.clone()),
+        _ => None,
+    });
+    seen.next_back()
+}
+
+#[test]
+fn a_tamed_pet_is_told_with_its_owner_and_told_again_when_renamed() {
+    let (mut test, id) = beside(CreatureKind::Deer);
+    test.client.name = "Ana".into();
+    give(&mut test, ItemKind::Fruit, 20);
+    let taming = SkillId::find(TAMING).unwrap();
+    test.client.sheet.skills.practise(taming, practice_for(100));
+    let mut told = Vec::new();
+    for _ in 0..8 {
+        test.send(&[tame(id)]);
+        test.land_for(80);
+        told.extend(test.send(&[]));
+        if owns(&test, id) {
+            break;
+        }
+    }
+    let look = last_look(&told, id).expect("told afresh as it turns friendly");
+    let owner = look.companion.expect("a companion").owner_name;
+    assert_eq!(owner, "Ana", "named for its owner at once");
+    let rename = shared::companion::CompanionAsk::Rename {
+        who: id,
+        name: "Bissy".into(),
+    };
+    let mut told = test.send(&[ClientMessage::Companion(rename)]);
+    // Companions are told their new name by the server's tick.
+    crate::companions::keep(std::slice::from_mut(&mut test.client), &mut test.world);
+    told.extend(test.send(&[]));
+    let look = last_look(&told, id).expect("told again under its new name");
+    assert_eq!(look.name.as_deref(), Some("Bissy"));
+}
+
 #[test]
 fn nothing_is_offered_without_food_it_eats() {
     let (mut test, id) = beside(CreatureKind::Deer);

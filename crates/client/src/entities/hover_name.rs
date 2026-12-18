@@ -1,6 +1,7 @@
 //! What the pointer names another creature as.
 
 use shared::behaviour::Caste;
+use shared::id::Id;
 use shared::lang::Lang;
 use shared::mob::EntityLook;
 use shared::sheet::Trait;
@@ -8,16 +9,18 @@ use shared::sheet::Trait;
 use crate::common::HoverName;
 
 /// What the pointer names another as: a companion by its name and whose it
-/// is ("Brindle, Ana's dog", in `lang`), a player by their character's name, a
+/// is ("Brindle, Ana's dog", in `lang`; "Brindle, your dog" when it is the
+/// player's own, `me`), a player by their character's name, a
 /// named mob by its name and occupation ("Mara Tull, cook", in `lang`), any
 /// other mob by its kind (a hive member's with its breed's colour and caste,
 /// `hive_name`).
-pub(super) fn hover_name(look: &EntityLook, lang: &Lang) -> HoverName {
+pub(super) fn hover_name(look: &EntityLook, me: Option<Id>, lang: &Lang) -> HoverName {
     let titled = (look.title.as_ref()).and_then(|title| title.text(lang).ok());
     let creature = look.kind.def().name;
     let owned = (look.companion.as_ref()).and_then(|companion| {
         let name = look.name.as_deref().unwrap_or(creature);
-        companion.hover(name, creature, lang).ok()
+        let mine = me == Some(companion.owner);
+        companion.hover(name, creature, mine, lang).ok()
     });
     HoverName(
         owned

@@ -105,6 +105,7 @@ fn read_server(
     mut to_server: MessageWriter<ToServer>,
     mut drawing: dressed::Drawing,
     wording: Res<crate::common::Wording>,
+    group: Res<crate::common::OwnGroup>,
     mut commands: Commands,
 ) {
     for FromServer(message) in from_server.read() {
@@ -135,7 +136,7 @@ fn read_server(
                         },
                         Icon(picture(look.kind).into()),
                         morph::SeenLooks(look.appearance.clone()),
-                        hover_name::hover_name(look, &wording.0),
+                        hover_name::hover_name(look, group.me, &wording.0),
                     ))
                     .id();
                 if let Some(mark) = &look.mark {
