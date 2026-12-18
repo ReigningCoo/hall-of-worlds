@@ -5,7 +5,7 @@
 
 ## The line the welcome note gains, pointing at quest 1.
 
-inn-welcome-chest = I've left a few things for you in the chest at the foot of your bed. Take them, then come and find me downstairs.
+inn-welcome-chest = I've left a few things for you in the chest between the beds. Take them, then come and find me downstairs.
 
 ## Titles.
 
@@ -21,7 +21,7 @@ inn-quest-wild-title = Into the Wild
 ## Garrick's offers.
 
 inn-quest-welcome-offer = Ah, you're awake! Welcome to The Way Inn.
-inn-quest-room-offer = That room upstairs is yours for as long as you want it. There's a chest at the foot of the bed with a few things in it: a belt, a keyring, a pouch and a couple of candles. Take them out and come back down to me.
+inn-quest-room-offer = That room upstairs is yours for as long as you want it. There's a chest between the beds with a few things in it: a belt, a keyring, a pouch and a couple of candles. Take them out and come back down to me.
 inn-quest-cooking-offer = You'll want something in your belly before you go anywhere. Go and see the cook in the kitchen, who'll give you some eggs and water and show you how the Range works.
 inn-quest-ale-offer = Nobody stays at my inn without trying the ale. See the barkeep at the bar, buy yourself a tankard and drink it. A few coppers, no more.
 inn-quest-given-spell-offer = There's a little magic in everyone, and a light is the first thing anyone should learn. I've written a spell of Light into your spellbook: put it on your action bar and cast it.
@@ -32,7 +32,7 @@ inn-quest-wild-offer = One last thing. Out there, things grow that no inn kitche
 ## What Garrick says while a quest is under way.
 
 inn-quest-welcome-under-way = Have a look in that chest upstairs.
-inn-quest-room-under-way = The chest's at the foot of your bed. Take everything out of it.
+inn-quest-room-under-way = The chest's between the beds. Take everything out of it.
 inn-quest-cooking-under-way = The cook will show you. Boil your egg, then eat it while it's hot.
 inn-quest-ale-under-way = The barkeep's at the bar. A tankard of ale, and drink it down.
 inn-quest-given-spell-under-way = Your Light spell's in your spellbook. Cast it.

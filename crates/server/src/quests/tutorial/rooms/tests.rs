@@ -135,7 +135,8 @@ fn not_while_standing_in_an_own_room() {
 #[test]
 fn not_when_companions_kept_here_would_have_no_bed() {
     let mut test = beside_a_barkeep(room_price(2).unwrap());
-    for kind in [CompanionKind::Hireling, CompanionKind::Hireling] {
+    // Four kept here, and a Comfortable Room has three beds.
+    for kind in [CompanionKind::Hireling; 4] {
         let rolled = crate::companions::Rolled::new(CreatureKind::Human, Seed::new(7));
         let given = (rolled, kind, "Tom".into());
         crate::companions::give(&mut test.client, &test.world, given, None).unwrap();

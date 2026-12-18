@@ -74,7 +74,8 @@ fn hangings(level: &Level, rooms: &[InnRoom]) -> Vec<Decor> {
     let seed = Seed::new(0x1A_4E_57).derive("inn hangings");
     let mut seen = BTreeSet::new();
     let mut decor = Vec::new();
-    for room in rooms {
+    // The spare rooms are bare: nothing hangs in them.
+    for room in rooms.iter().filter(|room| room.kind != RoomKind::Spare) {
         let choices = hangings_for(room.kind);
         for rect in &room.rects {
             for x in rect.x..rect.x + rect.width {

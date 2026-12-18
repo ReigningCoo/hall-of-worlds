@@ -43,14 +43,23 @@ pub enum RoomKind {
     OwnRoom {
         tier: u8,
     },
+    /// One of the two large rooms upstairs in the middle (north of the
+    /// crossbar, and a smaller one south of it), its corridor from the
+    /// crossbar included: always locked and empty, kept for later use. Not
+    /// public, so nothing in it is cleared; nobody's own room.
+    Spare,
 }
 
 impl RoomKind {
     /// Whether everyone in an instance shares it: all but bedrooms, players'
-    /// own rooms among them (a private room downstairs is shared by whoever
-    /// is in it). Things left lying in these are cleared after a while.
+    /// own rooms among them, and the spare rooms (a private room downstairs
+    /// is shared by whoever is in it). Things left lying in these are
+    /// cleared after a while.
     pub fn is_public(self) -> bool {
-        !matches!(self, Self::Bedroom { .. } | Self::OwnRoom { .. })
+        !matches!(
+            self,
+            Self::Bedroom { .. } | Self::OwnRoom { .. } | Self::Spare
+        )
     }
 }
 

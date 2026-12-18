@@ -28,7 +28,7 @@ fn a_board(test: &mut TestClient) -> (ChunkPos, u16, Vec<Hireling>) {
     for town in towns {
         for building in 0..200 {
             let board = crate::quests::board_today(&mut test.world, town, building);
-            if let Some(board) = board.filter(|board| board.hirelings.len() >= 3) {
+            if let Some(board) = board.filter(|board| board.hirelings.len() >= 4) {
                 return (town, building, board.hirelings);
             }
         }
@@ -123,7 +123,7 @@ fn only_offered_shares_and_slots() {
 fn past_the_limit_and_beds_they_are_refused() {
     let mut test = with_coins();
     let (town, building, board) = a_board(&mut test);
-    // Leading's one with them, tier 1's bed one more at the inn.
+    // Leading's one with them, tier 1's two beds two more at the inn.
     let first = take_on(
         &mut test.client,
         &mut test.world,
@@ -138,11 +138,18 @@ fn past_the_limit_and_beds_they_are_refused() {
         SIZE,
     );
     assert!(second.is_ok());
+    let third = take_on(
+        &mut test.client,
+        &mut test.world,
+        hire(town, building, board[2].slot, 0),
+        SIZE,
+    );
+    assert!(third.is_ok());
     let kept = test.client.companions.kept.iter();
-    assert_eq!(kept.filter(|k| k.save.at_inn).count(), 1);
+    assert_eq!(kept.filter(|k| k.save.at_inn).count(), 2);
     let before = test.client.inventory.coins_carried();
-    let third = hire(town, building, board[2].slot, 0);
-    let refused = take_on(&mut test.client, &mut test.world, third, SIZE);
+    let fourth = hire(town, building, board[3].slot, 0);
+    let refused = take_on(&mut test.client, &mut test.world, fourth, SIZE);
     assert_eq!(refused, Err(CompanionRefusal::NoRoomForHireling));
     assert_eq!(test.client.inventory.coins_carried(), before);
 }

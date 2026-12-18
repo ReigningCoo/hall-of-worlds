@@ -123,8 +123,12 @@ fn furniture_put_down_comes_back_into_a_chest() {
 fn bags_keep_their_own_cells_at_the_same_place_from_the_door() {
     let level = upstairs();
     let new = room(2);
-    // Two bags in the old room whose places in the new one are free.
-    let froms: Vec<(i64, i64)> = (free_cells(1).into_iter())
+    // Two bags in the old room whose places in the new one are free (on
+    // any of its cells: a layout may have moved its furniture since).
+    let old = room(1).rect;
+    let all =
+        (old.y..old.y + old.height).flat_map(|y| (old.x..old.x + old.width).map(move |x| (x, y)));
+    let froms: Vec<(i64, i64)> = all
         .filter(|&from| {
             let to = spot_for(&new, from);
             new.rect.contains(to.0, to.1) && free_for_bench(&level, to)

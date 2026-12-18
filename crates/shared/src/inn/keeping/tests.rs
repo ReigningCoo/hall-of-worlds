@@ -32,17 +32,17 @@ fn basket_placed(level: &Level) -> PlacedPiece {
 }
 
 #[test]
-fn a_new_character_keeps_one_hireling_and_no_pet() {
+fn a_new_character_keeps_two_hirelings_and_no_pet() {
     let pieces = own_furniture(RoomTiers::default(), &[]);
     assert_eq!(
         Keeping::of(&pieces),
         Keeping {
-            beds: 1,
+            beds: 2,
             pet_beds: 0
         }
     );
     let spots = KeptSpots::of(&upstairs(), &pieces);
-    assert_eq!(spots.beds.len(), 1);
+    assert_eq!(spots.beds.len(), 2);
     assert!(spots.baskets.is_empty());
     // Beside the bed, on free floor in the room.
     let bed = pieces[0];
@@ -65,7 +65,7 @@ fn a_basket_put_down_keeps_a_pet_in_it() {
     assert_eq!(Keeping::of(&pieces).pet_beds, 1);
     let spots = KeptSpots::of(&level, &pieces);
     assert_eq!(spots.baskets, vec![placed.piece.at]);
-    assert_eq!(spots.beds.len(), 1);
+    assert_eq!(spots.beds.len(), 2);
     assert!(placed.piece.material == Material::Wood(Wood::Oak));
 }
 
@@ -73,9 +73,9 @@ fn a_basket_put_down_keeps_a_pet_in_it() {
 fn only_the_room_had_keeps_companions() {
     let four = RoomTiers::default().with(crate::inn::CORNER_TIER);
     let pieces = own_furniture(four, &[]);
-    assert_eq!(Keeping::of(&pieces).beds, 1);
+    assert_eq!(Keeping::of(&pieces).beds, 5);
     let spots = KeptSpots::of(&upstairs(), &pieces);
-    assert_eq!(spots.beds.len(), 1);
+    assert_eq!(spots.beds.len(), 5);
     // Beside the bed in the room had, the smaller ones given up.
     for cell in spots.beds {
         assert_eq!(own_room_at(UPSTAIRS, cell), Some(crate::inn::CORNER_TIER));

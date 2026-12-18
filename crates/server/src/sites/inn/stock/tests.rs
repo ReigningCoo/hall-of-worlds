@@ -122,8 +122,9 @@ fn the_foyers_chests_are_only_to_look_at() {
     );
     let own = inn::level(inn::UPSTAIRS).expect("upstairs").level;
     let tier_one = inn::own_rooms()[0];
-    let mine = (own.furniture()).find(|p| tier_one.rect.contains(p.at.0, p.at.1));
-    let mine = mine.filter(|p| matches!(p.furniture, Furniture::Chest { .. }));
+    let mine = (own.furniture()).find(|p| {
+        tier_one.rect.contains(p.at.0, p.at.1) && matches!(p.furniture, Furniture::Chest { .. })
+    });
     assert!(!inn::look_only(
         inn::UPSTAIRS,
         mine.expect("an own room's chest")

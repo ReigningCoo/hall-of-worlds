@@ -51,7 +51,7 @@ fn cells_tell_their_room() {
 }
 
 #[test]
-fn each_has_a_bed_chests_and_a_wardrobe_to_be_used() {
+fn each_has_its_beds_chests_and_a_wardrobe_to_be_used() {
     let up = level(UPSTAIRS).unwrap().level;
     for room in own_rooms() {
         let pieces: Vec<_> = (up.furniture())
@@ -79,8 +79,16 @@ fn each_has_a_bed_chests_and_a_wardrobe_to_be_used() {
             }
         }
         let count = |f: fn(&Furniture) -> bool| pieces.iter().filter(|p| f(&p.furniture)).count();
-        assert_eq!(count(|f| matches!(f, Furniture::Bed { .. })), 1);
-        assert_eq!(count(|f| matches!(f, Furniture::Wardrobe { .. })), 1);
+        // 2 beds in the smallest, one more each tier up (owner, 2026-12-18).
+        let beds = usize::from(room.tier) + 1;
+        assert_eq!(count(|f| matches!(f, Furniture::Bed { .. })), beds);
+        // No wardrobe in a Simple Room, to leave room to wait (owner,
+        // 2026-12-18).
+        let wardrobes = usize::from(room.tier > 1);
+        assert_eq!(
+            count(|f| matches!(f, Furniture::Wardrobe { .. })),
+            wardrobes
+        );
         let chests = count(|f| matches!(f, Furniture::Chest { .. }));
         assert_eq!(chests, if room.tier > 2 { 2 } else { 1 });
         // Nothing in front of the door.

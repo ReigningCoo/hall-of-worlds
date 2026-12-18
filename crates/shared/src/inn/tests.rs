@@ -67,7 +67,7 @@ fn golden_fingerprints() {
     let prints = [fingerprint(&floor(GROUND)), fingerprint(&floor(UPSTAIRS))];
     assert_eq!(
         prints,
-        [3634585738582127780, 7754563322481075022],
+        [3634585738582127780, 7522159497839831744],
         "{prints:?}"
     );
     assert!(level(FLOORS).is_none());

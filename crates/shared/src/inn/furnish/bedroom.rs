@@ -1,28 +1,21 @@
 //! Upstairs' bedrooms, own rooms and the rest alike (The Way Inn plan, PR 4
-//! for own rooms, PR 5 for the rest), furnished by their tier: a bed with
-//! its head to a wall in the corner away from the door, the chests along
-//! that wall beside it, the wardrobe on the side wall past the bed's foot.
-//! The head wall is the north one unless the door is in it, then the south;
-//! so nothing stands in front of a door.
+//! for own rooms, PR 5 for the rest), furnished by their tier: beds, one a
+//! hireling kept (2 in a Simple Room, one more each tier up: owner,
+//! 2026-12-18), chests and a wardrobe. Every room of a tier is one size, so
+//! each tier has one layout (`layout.rs`), written as if the door were in
+//! the north wall and turned to where the room's door is. Nothing stands in
+//! front of the door, every bed has a free cell beside it of its own for a
+//! kept hireling, and the floor left keeps a way to every piece.
+
+mod layout;
 
 use super::super::{InnRoom, RoomKind};
 use super::OAK;
-use crate::chest::{Chest, Wardrobe};
 use crate::door::Side;
 use crate::furnishings::against_wall;
-use crate::furniture::{Bed, Furniture, Piece};
+use crate::furniture::Piece;
 use crate::site::Rect;
-
-/// What each tier's room has: its bed, its chests and its wardrobe; larger
-/// tiers more.
-fn furniture_of(tier: u8) -> (Bed, &'static [Chest], Wardrobe) {
-    match tier {
-        1 => (Bed::Single, &[Chest::Small], Wardrobe::Narrow),
-        2 => (Bed::Single, &[Chest::Large], Wardrobe::Narrow),
-        3 => (Bed::Double, &[Chest::Large, Chest::Small], Wardrobe::Wide),
-        _ => (Bed::Double, &[Chest::Large, Chest::Large], Wardrobe::Wide),
-    }
-}
+use layout::{Wall, layout};
 
 /// Every bedroom's and own room's pieces among `rooms`.
 pub(super) fn pieces(rooms: &[InnRoom]) -> Vec<Piece> {
@@ -39,73 +32,67 @@ pub(super) fn pieces(rooms: &[InnRoom]) -> Vec<Piece> {
     pieces
 }
 
-/// A tier `tier` bedroom's pieces: its floor `rect`, its door `door`.
-pub(in crate::inn) fn bedroom(tier: u8, rect: Rect, door: (i64, i64)) -> Vec<Piece> {
-    let (bed, chests, wardrobe) = furniture_of(tier);
-    let (x0, y0) = (rect.x, rect.y);
-    let (x1, y1) = (x0 + rect.width - 1, y0 + rect.height - 1);
-    // From the corner away from the door along the head wall, towards the
-    // door's side: the west corner when the door is east of the room, or
-    // in its north or south wall nearer its east end.
-    let inside = (x0..=x1).contains(&door.0);
-    let west_corner = door.0 > x1 || (inside && door.0 - x0 > x1 - door.0);
-    let (corner, toward, side) = match west_corner {
-        true => (x0, 1, Side::West),
-        false => (x1, -1, Side::East),
-    };
-    let head = if door.1 < y0 {
-        Side::South
-    } else {
-        Side::North
-    };
-    let length = i64::from(bed.length());
-    // The north cell of something `deep` cells north to south against the
-    // head wall, and of the wardrobe `long` cells past the bed's foot.
-    let against_head = |deep: i64| match head {
-        Side::South => y1 - deep + 1,
-        _ => y0,
-    };
-    let past_foot = |long: i64| match head {
-        Side::South => y1 - length - long + 1,
-        _ => y0 + length,
-    };
-    // The west cell of something `long` starting at `from` and running
-    // `toward`.
-    let west_of = |from: i64, long: i64| from.min(from + toward * (long - 1));
-    let width = i64::from(bed.width());
-    let mut pieces = Vec::new();
-    let bed_at = (west_of(corner, width), against_head(length));
-    let bed_size = (bed.length(), bed.width());
-    pieces.push(against_wall(
-        Furniture::Bed { bed },
-        bed_at,
-        bed_size,
-        head,
-        OAK,
-    ));
-    let mut next = corner + toward * width;
-    for &chest in chests {
-        let long = i64::from(chest.length());
-        let at = (west_of(next, long), against_head(1));
-        let size = (chest.length(), 1);
-        pieces.push(against_wall(
-            Furniture::Chest { chest },
-            at,
-            size,
-            head,
-            OAK,
-        ));
-        next += toward * long;
-    }
-    let long = i64::from(wardrobe.length());
-    let at = (corner, past_foot(long));
-    let size = (wardrobe.length(), 1);
-    pieces.push(against_wall(
-        Furniture::Wardrobe { wardrobe },
-        at,
-        size,
-        side,
-        OAK,
-    ));
-    pieces
+/// The room seen from its door: where a cell `across` along the door's wall
+/// (from its north or west end) and `deep` in from it is, and which wall
+/// each of its own walls is.
+struct Frame {
+    rect: Rect,
+    door: Side,
 }
+
+impl Frame {
+    fn of(rect: Rect, door: (i64, i64)) -> Self {
+        let (x1, y1) = (rect.x + rect.width - 1, rect.y + rect.height - 1);
+        let door = match door {
+            (_, y) if y < rect.y => Side::North,
+            (_, y) if y > y1 => Side::South,
+            (x, _) if x < rect.x => Side::West,
+            (x, _) if x > x1 => Side::East,
+            _ => unreachable!("a door in the room's own wall"),
+        };
+        Self { rect, door }
+    }
+
+    fn cell(&self, (across, deep): (i64, i64)) -> (i64, i64) {
+        let Rect {
+            x,
+            y,
+            width,
+            height,
+            ..
+        } = self.rect;
+        match self.door {
+            Side::North => (x + across, y + deep),
+            Side::South => (x + across, y + height - 1 - deep),
+            Side::West => (x + deep, y + across),
+            Side::East => (x + width - 1 - deep, y + across),
+        }
+    }
+
+    fn wall(&self, wall: Wall) -> Side {
+        let crosswise = matches!(self.door, Side::North | Side::South);
+        match wall {
+            Wall::Far => self.door.opposite(),
+            Wall::Start if crosswise => Side::West,
+            Wall::End if crosswise => Side::East,
+            Wall::Start => Side::North,
+            Wall::End => Side::South,
+        }
+    }
+}
+
+/// A tier `tier` bedroom's pieces, beds first: its floor `rect`, its door
+/// `door`.
+pub(in crate::inn) fn bedroom(tier: u8, rect: Rect, door: (i64, i64)) -> Vec<Piece> {
+    let frame = Frame::of(rect, door);
+    (layout(tier).iter())
+        .map(|one| {
+            let (a, b) = (frame.cell(one.from), frame.cell(one.to));
+            let at = (a.0.min(b.0), a.1.min(b.1));
+            against_wall(one.furniture, at, one.size(), frame.wall(one.wall), OAK)
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests;
