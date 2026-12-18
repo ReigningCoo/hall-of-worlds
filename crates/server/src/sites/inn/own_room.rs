@@ -50,14 +50,20 @@ pub(crate) fn hidden_in_own_room(level: Option<(SiteId, u32)>, at: (i64, i64)) -
 }
 
 /// The client's own rooms' copy kept by `world` (the home world) as saved,
-/// coming into the inn; already kept, as it is.
+/// coming into the inn, gathered into the room they have
+/// (`gather_own_room`: old saves, layouts moved); already kept, as it is.
 pub(super) fn open_own_room(client: &Client, world: &mut ServerWorld) {
     let Some(character) = client.character_id else {
         return;
     };
     let id = SiteId::InnRoom(character);
     if world.own_room(id).is_none() {
-        world.put_own_room(id, client.inn.room.clone());
+        let mut room = client.inn.room.clone();
+        if super::gather::gather_own_room(&mut room, client.inn.tiers).moved {
+            bevy::log::info!("Gathered {}'s things into their room", client.in_log());
+        }
+        // Kept with them by `keep_own_room` once they are in.
+        world.put_own_room(id, room);
     }
 }
 

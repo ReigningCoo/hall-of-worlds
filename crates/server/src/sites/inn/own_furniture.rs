@@ -136,7 +136,11 @@ fn put_piece(visit: &mut Visit, piece: shared::furniture::Piece) {
 
 /// Takes `placed`'s piece off the player's own level.
 fn take_piece(visit: &mut Visit, placed: &PlacedPiece) {
-    let piece = placed.piece;
+    lift_from_level(visit, placed.piece);
+}
+
+/// Takes `piece` off the player's own level, sending its cells again.
+pub(super) fn lift_from_level(visit: &mut Visit, piece: shared::furniture::Piece) {
     match piece.furniture.stands_on_furniture() {
         true => visit.level.level.remove_on_top(piece.at),
         false => visit.level.level.remove_furniture(piece.at),

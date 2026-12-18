@@ -1,53 +1,64 @@
-//! Buying larger own rooms (companions plan PR 6): every character has the
-//! tier-1 room (`OPEN_TIER`); tiers 2 to `CORNER_TIER` are bought, each on
-//! its own, for coins from Garrick or the bar. A bought tier's door opens
-//! for that character alone (the server's own-room doors), and its bed,
-//! chests and wardrobe are theirs, beds keeping companions.
+//! Buying a larger own room (companions plan PR 6; one at a time since
+//! 2026-12-17): every character has one own room, the tier-1 room
+//! (`OPEN_TIER`) until they buy a larger one for coins from Garrick or the
+//! bar. Buying gives up the smaller room, its things moving into the new
+//! one (the server's `gather.rs`); a smaller one is never bought. Its door
+//! stands open for that character alone, and its bed, chests and wardrobe
+//! are theirs, beds keeping companions.
 
 use serde::{Deserialize, Serialize};
 
 use super::{CORNER_TIER, OPEN_TIER};
 use crate::mob::Occupation;
 
-/// The own rooms' tiers a character has: `OPEN_TIER` always, and those
-/// bought. Saved with the character, the same on every world.
+/// The own room a character has: the largest tier they bought, else
+/// `OPEN_TIER`. Saved with the character, the same on every world.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct RoomTiers {
-    /// A bit a tier bought (bit `tier`); tiers up to `OPEN_TIER` are had
-    /// without one.
+    /// A bit a tier bought (bit `tier`). Saves from before one room at a
+    /// time may have several set: the highest is the room they have.
     bought: u8,
 }
 
 impl RoomTiers {
-    /// Whether the character has the own room of `tier`.
-    pub fn has(self, tier: u8) -> bool {
-        match tier {
-            0 => false,
-            t if t <= OPEN_TIER => true,
-            t if t <= CORNER_TIER => self.bought & (1 << t) != 0,
-            _ => false,
-        }
+    /// The tier of the room the character has.
+    pub fn current(self) -> u8 {
+        (OPEN_TIER + 1..=CORNER_TIER)
+            .rev()
+            .find(|&tier| self.bought & (1 << tier) != 0)
+            .unwrap_or(OPEN_TIER)
     }
 
-    /// With `tier` bought too (nothing changes past the largest).
+    /// Whether the character's own room is the one of `tier`.
+    pub fn has(self, tier: u8) -> bool {
+        tier == self.current()
+    }
+
+    /// With the room of `tier` instead (the open one, or nothing past the
+    /// largest, leaves it as it is).
     pub fn with(self, tier: u8) -> Self {
         match tier > OPEN_TIER && tier <= CORNER_TIER {
-            true => Self {
-                bought: self.bought | (1 << tier),
-            },
+            true => Self { bought: 1 << tier },
             false => self,
         }
     }
 
-    /// Every tier had, smallest first.
-    pub fn owned(self) -> impl Iterator<Item = u8> {
-        (1..=CORNER_TIER).filter(move |&tier| self.has(tier))
+    /// Whether the room of `tier` may be bought: one for sale larger than
+    /// the room had.
+    pub fn may_buy(self, tier: u8) -> bool {
+        tier > self.current() && room_price(tier).is_some()
     }
 
     /// Nothing bought: saves leave it out.
     pub fn is_default(&self) -> bool {
         self.bought == 0
     }
+}
+
+/// The id of the name of the own room of `tier` (`tutorial.ftl`):
+/// `inn-room-name-1` (Simple Room) to `-4` (Luxury Suite).
+pub fn room_name_id(tier: u8) -> String {
+    format!("inn-room-name-{tier}")
 }
 
 /// What the own room of `tier` costs, in copper: `None` for the one every
@@ -72,6 +83,13 @@ pub fn tiers_for_sale() -> impl Iterator<Item = u8> {
 pub enum RoomRefusal {
     /// Already theirs.
     Had,
+    /// Smaller than the room they have.
+    Smaller,
+    /// The buyer stands in their own room, which they would give up.
+    StandingInRoom,
+    /// Companions kept at the inn would have no bed or basket in the new
+    /// room.
+    NoBedFor,
     /// No such tier for sale.
     NotForSale,
     /// Nobody who sells rooms within reach.
@@ -87,6 +105,9 @@ impl RoomRefusal {
     pub fn message(self) -> &'static str {
         match self {
             Self::Had => "inn-room-had",
+            Self::Smaller => "inn-room-smaller",
+            Self::StandingInRoom => "inn-room-standing-in",
+            Self::NoBedFor => "inn-room-no-bed-for",
             Self::NotForSale => "inn-room-not-for-sale",
             Self::NobodyHere => "inn-room-nobody",
             Self::TooDear => "inn-room-too-dear",

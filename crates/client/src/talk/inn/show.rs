@@ -125,9 +125,9 @@ fn garrick(talk: &InnTalk, book: &InnBook, lang: &Lang) -> Page {
     page
 }
 
-/// The rooms not had yet, smallest first: "Room 2: 50 silver".
+/// The rooms larger than the one had, smallest first: "Room 2: 50 silver".
 fn for_sale(had: RoomTiers, lang: &Lang) -> Vec<(u8, String)> {
-    (tiers_for_sale().filter(|&tier| !had.has(tier)))
+    (tiers_for_sale().filter(|&tier| had.may_buy(tier)))
         .filter_map(|tier| Some((tier, room_price(tier)?)))
         .map(|(tier, price)| {
             let args = (Args::new())

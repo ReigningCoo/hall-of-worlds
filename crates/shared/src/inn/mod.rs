@@ -41,7 +41,7 @@ pub use posts::{Post, StaffPosts, staff_posts};
 pub use room::{CORNER_TIER, InnRoom, OPEN_TIER, RoomKind};
 pub use seats::{Seat, seats};
 pub use site::{KIND, is_way_out, look_only, site};
-pub use tiers::{RoomRefusal, RoomTiers, room_price, sells_rooms, tiers_for_sale};
+pub use tiers::{RoomRefusal, RoomTiers, room_name_id, room_price, sells_rooms, tiers_for_sale};
 pub use welcome::{Welcome, welcome};
 
 use crate::site::{Exit, SiteLevel, Stairs, StairsDirection};

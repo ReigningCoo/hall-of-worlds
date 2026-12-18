@@ -93,8 +93,11 @@ pub(crate) fn close_near(client: &mut Client, world: &mut ServerWorld) -> (bool,
         return (true, 0);
     };
     let (px, py) = visit.position();
+    // The door of the room they have at the inn stands open to them always.
+    let mine = crate::sites::inn::current_door(client);
     let near: Vec<((i64, i64), VisitDoor)> = (visit.doors.iter())
         .filter(|((x, y), _)| (x - px).abs().max((y - py).abs()) == 1)
+        .filter(|(at, _)| Some(**at) != mine)
         .filter(|(at, door)| match door.door.swing {
             Swing::Open(_) => true,
             Swing::Closed => door.door.lock.is_some_and(|lock| {

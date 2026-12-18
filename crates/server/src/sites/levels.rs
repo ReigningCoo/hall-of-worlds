@@ -244,6 +244,7 @@ pub(super) fn enter_level(
         own_room: (id.is_inn().then_some(client.character_id).flatten()).map(SiteId::InnRoom),
     };
     super::inn::put_own_furniture(world, &mut visit);
+    super::inn::open_own_door(&mut visit, client.inn.tiers);
     if visit.is_town() {
         let looks = visit.level.buildings.iter().map(|b| b.look.clone());
         let message = ServerMessage::Buildings(looks.collect());

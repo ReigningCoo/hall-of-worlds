@@ -71,11 +71,10 @@ pub(crate) use enter::test_enter_poi;
 pub(super) use enter::{dev_enter, enter_dungeon, enter_poi, generate, resume};
 pub(crate) use generator::{seen_poi, site_generator};
 pub(crate) use inn::{
-    InnMove, InnState, Litter, Restocked, clear_litter, close_empty_inns, move_inn, out_of_inn,
-    restock_inns,
+    InnMove, InnState, Litter, Restocked, clear_litter, close_empty_inns, close_own_room,
+    dev_to_inn, enter_from_hall, follow_inn, hidden_in_own_room, in_inn, in_own_room, inn_poi,
+    keep_own_room, leave_inn, move_inn, moved_in, out_of_inn, refuses_harm, restock_inns,
 };
-pub(crate) use inn::{close_own_room, hidden_in_own_room, keep_own_room, refuses_harm};
-pub(crate) use inn::{dev_to_inn, enter_from_hall, follow_inn, in_inn, inn_poi, leave_inn};
 use keepers::{NewKeepers, keepers_in_window, keepers_of};
 pub(crate) use keepers::{ShopTerms, keeper_building, near_shop, shop_terms, traded_with};
 pub(crate) use key_place::key_place;

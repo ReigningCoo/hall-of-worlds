@@ -78,7 +78,7 @@ fn kept_at_the_inn_it_is_paid_from_the_room_chest_first() {
     kept(&mut test);
     test.client.companions.kept[0].save.at_inn = true;
     test.client.companions.kept[0].save.companion.morale = Morale::new(40);
-    let at = crate::quests::tutorial::own_chest().expect("a chest");
+    let at = crate::quests::tutorial::own_chest(Default::default()).expect("a chest");
     let mut stored = Stored::new(Storage::Chest(Chest::Large));
     let silver = Item::new(Id::for_test(70), ItemKind::SilverCoin);
     stored.put(silver).unwrap();
