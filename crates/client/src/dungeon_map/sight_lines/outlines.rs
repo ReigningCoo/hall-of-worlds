@@ -8,8 +8,8 @@ use shared::dungeon::Sight;
 
 use super::super::CELL_SIZE;
 use super::{
-    Area, MASK_SPARE, MASK_TOO_BIG, MaskCamera, SightLines, SurfaceMaterial, Vec2d, WallMap,
-    add_cells, add_fan, cross_cells, fan_mesh, touch_cells, view_area,
+    Area, MASK_SPARE, MASK_TOO_BIG, MaskArea, MaskCamera, SightLines, SurfaceMaterial, Vec2d,
+    WallMap, add_cells, add_fan, cross_cells, fan_mesh, touch_cells, view_area,
 };
 use crate::common::{CurrentDungeon, DrawnGround, PlayerCone, SharesSight, SmoothPosition};
 use crate::player::Player;
@@ -98,6 +98,7 @@ pub fn place_mask(
     mut lines: ResMut<SightLines>,
     mut materials: ResMut<Assets<SurfaceMaterial>>,
     heights: Res<DrawnGround>,
+    mut shared_area: ResMut<MaskArea>,
 ) {
     let (camera, transform, orbit) = *view;
     // The ground the camera looks at (the player's, on raised land).
@@ -128,6 +129,7 @@ pub fn place_mask(
     };
     lines.area = Some(area);
     lines.shift = shift;
+    shared_area.set_if_neq(MaskArea(Some((area.min, area.max))));
     let (mut mask_transform, mut projection) = mask_camera.into_inner();
     let centre = (area.min + area.max) / 2.0;
     mask_transform.translation = Vec3::new(centre.x, 1.0, centre.y);

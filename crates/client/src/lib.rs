@@ -63,6 +63,7 @@ mod pottery;
 mod progress;
 mod quest_log;
 mod quests;
+mod radiance;
 mod repair;
 mod site;
 mod skills_page;
@@ -260,6 +261,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(music::MusicPlugin);
             app.add_plugins(sneak_eye::SneakEyePlugin);
             app.add_plugins(traps::TrapsPlugin);
+            app.add_plugins(radiance::RadiancePlugin);
             app.add_plugins(phone::PhonePlugin);
             app.add_plugins(inn_glints::InnGlintsPlugin);
             app.add_plugins(animation::AnimationPlugin);

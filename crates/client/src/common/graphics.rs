@@ -5,11 +5,13 @@
 
 mod choices;
 mod max_resolution;
+mod radiance_light;
 
 pub use choices::{
-    AntiAliasing, Background, FrameRate, Precipitation, Remembered, Shadows, ViewDistance,
+    AntiAliasing, Background, FrameRate, Lighting, Precipitation, Remembered, Shadows, ViewDistance,
 };
 pub use max_resolution::MaxResolution;
+pub use radiance_light::RadianceLight;
 
 use serde::{Deserialize, Serialize};
 
@@ -53,6 +55,9 @@ pub struct GraphicsPrefs {
     pub floor_textures: bool,
     /// How places seen before, but not now, are drawn in sites.
     pub remembered: Remembered,
+    /// How sites' floors are lit (a prototype, so the player's own: presets
+    /// leave it alone).
+    pub lighting: Lighting,
     /// Still water, and tokens and the camera jumping to their places rather
     /// than gliding. The player's own: presets leave it alone.
     pub reduce_motion: bool,
@@ -97,8 +102,8 @@ pub const RENDER_SCALES: (u8, u8) = (50, 100);
 /// eyes without lighting up the night (owner).
 pub const BRIGHTNESS_MOST: u8 = 49;
 
-/// Sets of Graphics settings, from fastest to best looking. Brightness and
-/// Reduce Motion are the player's own, and never set by these.
+/// Sets of Graphics settings, from fastest to best looking. Brightness,
+/// Lighting and Reduce Motion are the player's own, and never set by these.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Preset {
     Low,
@@ -121,6 +126,7 @@ impl Preset {
     pub fn over(self, prefs: GraphicsPrefs) -> GraphicsPrefs {
         GraphicsPrefs {
             brightness: prefs.brightness,
+            lighting: prefs.lighting,
             reduce_motion: prefs.reduce_motion,
             ..self.prefs()
         }
@@ -168,6 +174,7 @@ impl Preset {
             foliage: !low,
             floor_textures: true,
             remembered: Remembered::Show,
+            lighting: Lighting::Cells,
             reduce_motion: false,
         }
     }

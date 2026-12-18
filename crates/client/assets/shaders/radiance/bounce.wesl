@@ -1,0 +1,47 @@
+// Radiance cascades' bounces (`radiance/bounce.rs`): the scene with each wall
+// giving back, in its colour, the brightest light found just beside it last
+// frame. Lights and empty floor pass through as they are.
+
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
+
+struct Bounce {
+    bounce: f32,
+    spare_a: f32,
+    spare_b: f32,
+    spare_c: f32,
+}
+
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> params: Bounce;
+@group(constants::MATERIAL_BIND_GROUP) @binding(1) var raw: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(2) var albedo: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(3) var light: texture_2d<f32>;
+
+// How far beside a wall its light is looked for, in scene pixels.
+const BESIDE: f32 = 3.0;
+
+@fragment
+fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
+    let pixel = vec2<i32>(in.position.xy);
+    let found = textureLoad(raw, pixel, 0);
+    if found.a < 0.5 || max(found.r, max(found.g, found.b)) > 0.0 {
+        return found;
+    }
+    let scene = vec2<f32>(textureDimensions(raw));
+    let probes = vec2<f32>(textureDimensions(light));
+    let most_texel = vec2<i32>(probes) - vec2<i32>(1);
+    var most = vec3<f32>(0.0);
+    for (var side = 0; side < 4; side++) {
+        let way = vec2<f32>(vec2<i32>(side % 2, side / 2) * 2 - vec2<i32>(1));
+        for (var axis = 0; axis < 2; axis++) {
+            var offset = vec2<f32>(way.x, 0.0);
+            if axis == 1 {
+                offset = vec2<f32>(0.0, way.y);
+            }
+            let at = (in.position.xy + offset * BESIDE) / scene * probes;
+            let texel = clamp(vec2<i32>(at), vec2<i32>(0), most_texel);
+            most = max(most, textureLoad(light, texel, 0).rgb);
+        }
+    }
+    let colour = textureLoad(albedo, pixel, 0).rgb;
+    return vec4<f32>(colour * most * params.bounce, 1.0);
+}

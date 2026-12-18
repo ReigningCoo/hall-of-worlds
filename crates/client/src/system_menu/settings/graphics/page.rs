@@ -155,6 +155,14 @@ pub(super) static GRAPHICS: Template = html!(
             <option>Hide</option>
           </select>
         </span>
+        <span class="labelled" nowrap
+              title="How light falls in sites: by cells, as the game works it out, or by radiance cascades, softer and bouncing off walls (a prototype, lighting floors only so far). Radiance can make a big difference to speed.">
+          <label for="lighting" width="240">Lighting</label>
+          <select id="lighting" width="200">
+            <option>Cells</option>
+            <option>Radiance</option>
+          </select>
+        </span>
       </div>
       <div class="rows">
         <div class="tight"><h2>Motion</h2><hr/></div>

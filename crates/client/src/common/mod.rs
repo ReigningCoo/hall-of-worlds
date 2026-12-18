@@ -129,10 +129,7 @@ pub use dungeon::CurrentDungeon;
 pub use fab::*;
 pub use facing::{FaceTowards, Facing, PlayerCone, PlayerField, PointedAtMap};
 pub use fungus_name::{fungus_key_name, fungus_name, item_name};
-pub use graphics::{
-    AntiAliasing, BRIGHTNESS_MOST, Background, FrameRate, GraphicsPrefs, IN_BROWSER, MaxResolution,
-    Precipitation, Preset, RENDER_SCALES, Remembered, Shadows, ViewDistance,
-};
+pub use graphics::*;
 #[cfg(test)]
 pub(crate) use group::tests::{led_group, member};
 pub use group::{OpenGroupPanel, OwnGroup};

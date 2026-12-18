@@ -1,0 +1,93 @@
+//! Radiance cascades (radiance cascades plan PR 2, a prototype): global
+//! illumination worked out in 2D over the level's floor, seen from above,
+//! for the look alone. See `docs/context/client/radiance.md` and the plan,
+//! `docs/context/radiance-cascades.md`.
+//!
+//! Every pass is a camera drawing one picture, a full-screen quad with a
+//! fragment-only material (WebGL 2 has no compute): the scene (walls and
+//! closed doors blocking, lights glowing), walls lit by last frame's light
+//! (bounces), a jump-flooded distance field, each cascade from the top down
+//! to 0 merging the one above, and cascade 0 gathered into the light texture
+//! floors read (`common::RadianceLight`, `dungeon_map`'s floors).
+
+mod bounce;
+mod cascades;
+#[cfg(feature = "debug-api")]
+mod debug_api;
+mod discs;
+#[cfg(feature = "debug-api")]
+mod gpu_times;
+mod jump_flood;
+mod light;
+mod pass;
+mod scene;
+mod setting;
+mod show;
+mod stats;
+mod targets;
+mod tuning;
+mod walls;
+
+use bevy::prelude::*;
+use bevy::sprite_render::Material2dPlugin;
+
+use crate::common::GameView;
+
+/// The scene's pixels each way, over the sight mask's area.
+const SCENE_PIXELS: u32 = 512;
+
+/// The most cascades there can be (cameras made for each).
+const MAX_CASCADES: usize = 8;
+
+/// Each pass's own render layer, from this one on: the scene, the surfaces'
+/// colours, bounces, the seeds and jumps of the distance field, the
+/// cascades, the gather and the debug view.
+const FIRST_LAYER: usize = 40;
+const SCENE_LAYER: usize = FIRST_LAYER;
+const ALBEDO_LAYER: usize = FIRST_LAYER + 1;
+const BOUNCE_LAYER: usize = FIRST_LAYER + 2;
+const SEED_LAYER: usize = FIRST_LAYER + 3;
+const JUMP_LAYER: usize = FIRST_LAYER + 4;
+const CASCADE_LAYER: usize = JUMP_LAYER + jump_flood::JUMPS;
+const GATHER_LAYER: usize = CASCADE_LAYER + MAX_CASCADES;
+const SHOW_LAYER: usize = GATHER_LAYER + 1;
+
+/// Cameras run in this order, all before the mask (-1) and the view (0).
+const FIRST_ORDER: isize = -100;
+
+pub struct RadiancePlugin;
+
+impl Plugin for RadiancePlugin {
+    fn build(&self, app: &mut App) {
+        app.add_plugins((
+            Material2dPlugin::<bounce::BounceMaterial>::default(),
+            Material2dPlugin::<jump_flood::SeedMaterial>::default(),
+            Material2dPlugin::<jump_flood::JumpMaterial>::default(),
+            Material2dPlugin::<cascades::CascadeMaterial>::default(),
+            Material2dPlugin::<light::GatherMaterial>::default(),
+            Material2dPlugin::<show::ShowMaterial>::default(),
+        ))
+        .add_plugins(crate::dungeon_map::radiance_floors::Floors)
+        .init_resource::<tuning::Tuning>()
+        .init_resource::<stats::FrameTime>()
+        .add_systems(Startup, (targets::make, pass::spawn_passes).chain())
+        .add_systems(
+            Update,
+            (
+                setting::follow_setting,
+                targets::fit,
+                scene::place_scene,
+                walls::rebuild_walls,
+                discs::sync_discs,
+                (cascades::tune, bounce::tune, light::tune),
+                show::show,
+                stats::add_stats,
+            )
+                .chain()
+                .run_if(in_state(GameView::Dungeon)),
+        )
+        .add_systems(OnExit(GameView::Dungeon), setting::switch_off);
+        #[cfg(feature = "debug-api")]
+        debug_api::add(app);
+    }
+}

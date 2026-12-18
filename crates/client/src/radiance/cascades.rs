@@ -1,0 +1,110 @@
+//! The cascades: each pixel of a cascade's atlas is one probe and one
+//! direction. It marches its own interval through the distance field, finds
+//! light (RGB) and how much got through (β, alpha), and, if any did, adds
+//! the cascade above's light from there on: its four nearest probes
+//! interpolated, and its directions within this one averaged
+//! (`L[a,c] = L[a,b] + β·L[b,c]`).
+
+use bevy::prelude::*;
+use bevy::render::render_resource::{AsBindGroup, ShaderType};
+use bevy::shader::ShaderRef;
+use bevy::sprite_render::Material2d;
+
+use super::SCENE_PIXELS;
+use super::jump_flood::FINISHED;
+use super::pass::CascadePass;
+use super::targets::Targets;
+use super::tuning::Tuning;
+use crate::dungeon_map::radiance_floors::MaskArea;
+
+/// Order matches `cascade.wesl`; 80 bytes.
+#[derive(ShaderType, Clone, Copy, Debug, Default)]
+pub(super) struct CascadeParams {
+    area_min: Vec2,
+    area_size: Vec2,
+    probes: Vec2,
+    tile: Vec2,
+    next_probes: Vec2,
+    next_tile: Vec2,
+    /// Where the interval starts and ends, in world units.
+    interval: Vec2,
+    scene_size: Vec2,
+    branching: f32,
+    /// 1 for the top cascade, which merges nothing.
+    top: f32,
+    steps: f32,
+    spare: f32,
+}
+
+#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
+pub(super) struct CascadeMaterial {
+    #[uniform(0)]
+    params: CascadeParams,
+    #[texture(1)]
+    scene: Handle<Image>,
+    #[texture(2)]
+    distance: Handle<Image>,
+    #[texture(3)]
+    above: Handle<Image>,
+}
+
+impl CascadeMaterial {
+    /// Cascade `i`'s, merging cascade `i + 1`.
+    pub(super) fn new(targets: &Targets, i: usize) -> Self {
+        let above = targets.cascades.get(i + 1).unwrap_or(&targets.none);
+        Self {
+            params: CascadeParams::default(),
+            scene: targets.scene.clone(),
+            distance: targets.jumps[FINISHED].clone(),
+            above: above.clone(),
+        }
+    }
+}
+
+impl Material2d for CascadeMaterial {
+    fn fragment_shader() -> ShaderRef {
+        "shaders/radiance/cascade.wesl".into()
+    }
+}
+
+/// Cascade `i`'s numbers over `area` (its smallest corner and size).
+fn params_of(tuning: &Tuning, i: usize, (min, size): (Vec2, Vec2)) -> CascadeParams {
+    let spacing = size / tuning.probes as f32;
+    let length = tuning.interval * (spacing.x + spacing.y) / 2.0;
+    let top = i + 1 >= tuning.cascades;
+    let next = if top { i } else { i + 1 };
+    CascadeParams {
+        area_min: min,
+        area_size: size,
+        probes: Vec2::splat(tuning.probes_of(i) as f32),
+        tile: tuning.tile_of(i).as_vec2(),
+        next_probes: Vec2::splat(tuning.probes_of(next) as f32),
+        next_tile: tuning.tile_of(next).as_vec2(),
+        interval: tuning.interval_of(i) * length,
+        scene_size: Vec2::splat(SCENE_PIXELS as f32),
+        branching: tuning.branching as f32,
+        top: if top { 1.0 } else { 0.0 },
+        steps: tuning.steps as f32,
+        spare: 0.0,
+    }
+}
+
+/// Follows the tuning and the area.
+pub(super) fn tune(
+    tuning: Res<Tuning>,
+    area: Res<MaskArea>,
+    passes: Query<(&CascadePass, &MeshMaterial2d<CascadeMaterial>)>,
+    mut materials: ResMut<Assets<CascadeMaterial>>,
+) {
+    let Some((min, max)) = area.0 else {
+        return;
+    };
+    if !tuning.is_changed() && !area.is_changed() {
+        return;
+    }
+    for (pass, material) in &passes {
+        if let Some(mut stored) = materials.get_mut(&material.0) {
+            stored.params = params_of(&tuning, pass.0, (min, max - min));
+        }
+    }
+}

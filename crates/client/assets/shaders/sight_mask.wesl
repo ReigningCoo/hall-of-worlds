@@ -49,7 +49,9 @@ struct Mask {
     // Heat haze (`haze.wesl`): how far, in world units, what is behind is
     // bent at most; 0 for every other surface.
     haze: f32,
-    spare: f32,
+    // 1 when the light comes from `radiance_light` (radiance cascades) at the
+    // surface's place on the mask, in place of the vertex colours.
+    radiance: f32,
     // World units each layer of `ground_layers` repeats over, four to a
     // vector (0: not loaded yet).
     ground_repeat: array<vec4<f32>, 4>,
@@ -67,6 +69,7 @@ struct Mask {
 @group(constants::MATERIAL_BIND_GROUP) @binding(105) var ground_layers: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(106) var ground_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(107) var ground_map: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(108) var radiance_light: texture_2d<f32>;
 
 // How far in front of an upright surface the mask is read, in world units (a
 // tenth of a cell): a wall's side stands right on the edge of what is in sight.
@@ -231,6 +234,24 @@ fn ground_at(at: vec3<f32>, uv: vec2<f32>, plain: bool) -> Ground {
     return ground;
 }
 
+// Radiance cascades' light at a place on the floor (drawing-origin world `x`
+// and `z`), filtered between its probes: the mask's own mapping.
+fn radiance_at(at: vec2<f32>) -> vec3<f32> {
+    let size = vec2<f32>(textureDimensions(radiance_light));
+    let place = (at - mask.origin) * mask.per_unit * size - 0.5;
+    let low = floor(place);
+    let t = place - low;
+    let most = vec2<i32>(size) - vec2<i32>(1);
+    var light = vec3<f32>(0.0);
+    for (var corner = 0; corner < 4; corner++) {
+        let offset = vec2<i32>(corner % 2, corner / 2);
+        let texel = clamp(vec2<i32>(low) + offset, vec2<i32>(0), most);
+        let weight = mix(1.0 - t.x, t.x, f32(offset.x)) * mix(1.0 - t.y, t.y, f32(offset.y));
+        light += textureLoad(radiance_light, texel, 0).rgb * weight;
+    }
+    return light;
+}
+
 // A colour in linear light as memory's sepia, its lightness kept.
 fn sepia(colour: vec3<f32>) -> vec3<f32> {
     let on_screen = pow(max(colour, vec3<f32>(0.0)), vec3<f32>(1.0 / GAMMA));
@@ -333,6 +354,11 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     // On the level's own count, not the drawing origin's.
     let world = in.world_position.xyz + vec3<f32>(mask.world_shift.x, 0.0, mask.world_shift.y);
     var input = in;
+    @if(VERTEX_COLORS) {
+        if mask.radiance > 0.5 {
+            input.color = vec4<f32>(radiance_at(in.world_position.xz), in.color.a);
+        }
+    }
     if mask.repeat > 0.0 {
         input.uv = world_uv(world, normal) / mask.repeat;
     }
@@ -347,7 +373,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         }
         var colour = pbr_bindings::material.base_color * vec4<f32>(texel, 1.0);
         @if(VERTEX_COLORS) {
-            colour *= in.color;
+            colour *= input.color;
         }
         if !plain {
             var facing = normal;
@@ -389,7 +415,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         }
         var colour = pbr_bindings::material.base_color * texel;
         @if(VERTEX_COLORS) {
-            colour *= in.color;
+            colour *= input.color;
         }
         pbr_input.material.base_color = colour;
     }

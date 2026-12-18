@@ -5,7 +5,7 @@ use bevy::prelude::*;
 
 use super::options::{GraphicsControl, show_percent};
 use crate::common::{
-    AntiAliasing, BRIGHTNESS_MOST, Background, FrameRate, GraphicsPrefs, MaxResolution,
+    AntiAliasing, BRIGHTNESS_MOST, Background, FrameRate, GraphicsPrefs, Lighting, MaxResolution,
     Precipitation, Preferences, Preset, RENDER_SCALES, Remembered, Shadows, ViewDistance,
 };
 use crate::dom::Dom;
@@ -66,6 +66,7 @@ fn choose(prefs: &mut GraphicsPrefs, control: GraphicsControl, index: usize) {
             pick(&Precipitation::ALL, index, &mut prefs.precipitation)
         }
         GraphicsControl::Remembered => pick(&Remembered::ALL, index, &mut prefs.remembered),
+        GraphicsControl::Lighting => pick(&Lighting::ALL, index, &mut prefs.lighting),
         _ => {}
     }
 }
