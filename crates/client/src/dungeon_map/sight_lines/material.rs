@@ -77,7 +77,9 @@ pub struct MaskParams {
     /// Heat haze (`haze.wesl`): how far, in world units, what is behind it
     /// is bent at most; 0 for every other surface.
     haze: f32,
-    spare: f32,
+    /// 1 when the floor takes its light from `light` (radiance cascades) in
+    /// place of the vertex colours' cell light.
+    radiance: f32,
     /// World units one repeat of each of `ground_layers`' textures covers, by
     /// layer, four to a vector (0: not loaded yet).
     ground_repeat: [Vec4; 4],
@@ -135,6 +137,9 @@ pub struct SightMask {
     /// Each cell's ground kind, as its layer (`outdoor_ground::map`).
     #[texture(107)]
     ground_map: Option<Handle<Image>>,
+    /// Radiance cascades' light over the mask's area (`common::RadianceLight`).
+    #[texture(108)]
+    light: Option<Handle<Image>>,
 }
 
 impl MaterialExtension for SightMask {
@@ -210,6 +215,13 @@ impl SightMask {
         self.relief = relief;
     }
 
+    /// Lights the surface from radiance cascades' `light`, or by the vertex
+    /// colours again (`None`).
+    pub fn set_light(&mut self, light: Option<Handle<Image>>) {
+        self.params.radiance = if light.is_some() { 1.0 } else { 0.0 };
+        self.light = light;
+    }
+
     /// Draws the surface as the liquid `look`, with no picture.
     pub fn set_liquid(&mut self, look: &LiquidLook) {
         self.params.liquid = look.uniforms();
@@ -277,6 +289,7 @@ impl SightMask {
             relief: None,
             ground_layers: None,
             ground_map: None,
+            light: None,
         }
     }
 }

@@ -16,6 +16,7 @@ mod material;
 mod outlines;
 mod wall_map;
 
+pub use area::MaskArea;
 use area::{Area, view_area};
 pub use cells::add_cells;
 use cells::{cross_cells, touch_cells};

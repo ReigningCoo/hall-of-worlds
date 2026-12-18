@@ -4,8 +4,7 @@
 //! Only what the player (or anything sharing its sight) can see is drawn: floors, stairs, and thin
 //! walls with only the faces someone sees (`walls`). A seen side facing away from the camera is
 //! drawn half see-through. What was seen before but is out of sight now is drawn dim, in sepia and
-//! half see-through. Walls and floors use textures with normal maps chosen by place (`theme`,
-//! `textures`). Light is dull everywhere, and brighter near light sources, which walls block.
+//! half see-through. Textures by place (`theme`, `textures`); light by cell or `radiance`.
 
 mod bench_ghost;
 mod bench_picking;
@@ -44,6 +43,7 @@ mod picking;
 mod puddles;
 mod rack_bottles;
 mod rack_casks;
+pub mod radiance_floors;
 mod rain;
 mod rampart;
 mod shots;

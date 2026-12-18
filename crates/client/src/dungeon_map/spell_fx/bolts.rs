@@ -8,6 +8,7 @@ use bevy::prelude::*;
 use shared::protocol::MissileId;
 
 use super::super::CELL_SIZE;
+use super::super::fixed_lights::MovingGlows;
 use super::colours::look_colours;
 use super::news::FxQueue;
 use super::paint::Paint;
@@ -46,17 +47,22 @@ pub(crate) fn draw_bolts(
     missiles: Res<Missiles>,
     ground: Res<DrawnGround>,
     queue: Res<FxQueue>,
-    mut drawn: ResMut<DrawnBolts>,
+    (mut drawn, mut glows): (ResMut<DrawnBolts>, ResMut<MovingGlows>),
     mut places: Query<&mut Transform>,
 ) {
     if missiles.is_empty() && drawn.bolts.is_empty() {
+        if !glows.0.is_empty() {
+            glows.0.clear();
+        }
         return;
     }
+    glows.0.clear();
     let now = paint.now();
     let mut keep = HashMap::with_capacity(drawn.bolts.len());
     for (id, at, path) in missiles.at(now) {
         let colours = look_colours(&queue.looks.get(&id).copied().unwrap_or_default());
         let place = spot_drawn(&ground, at, CHEST);
+        glows.0.push((place.xz(), colours[0].to_vec3()));
         let ahead = way(path.heading);
         let turned = Quat::from_rotation_arc(Vec3::Z, ahead);
         let mut bolt = drawn.bolts.remove(&id).unwrap_or_else(|| {

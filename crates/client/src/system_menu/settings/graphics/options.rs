@@ -30,11 +30,12 @@ pub(in crate::system_menu) enum GraphicsControl {
     Foliage,
     FloorTextures,
     Remembered,
+    Lighting,
     ReduceMotion,
 }
 
 impl GraphicsControl {
-    pub(super) const ALL: [Self; 17] = [
+    pub(super) const ALL: [Self; 18] = [
         Self::Preset,
         Self::FrameRate,
         Self::VSync,
@@ -51,6 +52,7 @@ impl GraphicsControl {
         Self::Foliage,
         Self::FloorTextures,
         Self::Remembered,
+        Self::Lighting,
         Self::ReduceMotion,
     ];
 
@@ -73,6 +75,7 @@ impl GraphicsControl {
             Self::Foliage => "foliage",
             Self::FloorTextures => "floor_textures",
             Self::Remembered => "remembered",
+            Self::Lighting => "lighting",
             Self::ReduceMotion => "reduce_motion",
         }
     }
@@ -146,6 +149,7 @@ pub(super) fn show_options(dom: &mut Dom, prefs: &GraphicsPrefs) {
         (Control::ViewDistance, prefs.view_distance.name()),
         (Control::Precipitation, prefs.precipitation.name()),
         (Control::Remembered, prefs.remembered.name()),
+        (Control::Lighting, prefs.lighting.name()),
     ];
     for (control, name) in chosen {
         dom.set(&control.id(), "value", name);

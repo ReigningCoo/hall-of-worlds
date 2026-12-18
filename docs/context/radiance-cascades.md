@@ -1,6 +1,6 @@
 # Radiance cascades plan
 
-The owner's decisions and the PR list (2026-12-18). Not built: PR 1 is this plan, PR 2 a prototype to judge the look.
+The owner's decisions and the PR list (2026-12-18). PR 1 (this plan) and PR 2 (the prototype, `client: radiance`) are built; 3 to 7 are not.
 
 ## Sources
 
@@ -66,6 +66,17 @@ Radiance cascades are a hierarchy of light probes over the scene.
 7. **Default per platform** from the owner's browser numbers; players' docs (Graphics settings).
 
 Needs: each PR the one before; 3, 4 and 5 could go in any order once 2 has merged.
+
+## What the prototype found (PR 2)
+
+- **Built as planned**, plus a jump-flood distance field from the start (9 passes at 512²) and the fixed lights (candles, sconces, fungi, lava, spells) as discs; 19 cameras in all. Floors, ground and roads read the light; walls and models keep the cell light. Light from outside isn't in (PR 5), so daylit places are dark on Radiance; off in the Hall.
+- **Light strength:** a small disc lights only about r / (π d) of rays, so its colour is scaled by π × radius ÷ disc size, giving `strength` of its colour at its `LightSource` reach; 0.25 matches Cells' overall level in a tavern with warmer pools round the lights.
+- **×4 or ×2:** ×4 is smoother; ×2 shows blotchy streaks at under half the cost. ×4 stays the default.
+- **GPU time, native** (laptop, i9-13905H's discrete card, tavern at night, all radiance passes summed, varying a lot run to run): ×4 128² 1.5 ms, 256² 1.0 to 2.6 ms, 512² 4.0 ms; ×2 0.7, 1.1 and 2.1 ms; zoomed out 0.55 ms at 256² ×4. The frame stayed at 33.33 ms either way: the dev copy was held at 30 fps even on Unlimited and full screen, cause not found.
+- **Browser:** untried. The web build (`trunk build`, 2026-12-18) quits on master's own `textureNumLevels` in `sight_mask.wesl` (WebGL 2 lacks `TEXTURE_LEVELS`, since #887) before anything is drawn; the radiance passes are left for when that is fixed.
+- **Missiles in flight** light their way (`dungeon_map::MovingGlows`), which the cell light never did.
+- **Bounces** only off walls: a floor seen from above doesn't light another floor in 2D. One floor and one wall colour for now.
+- Diagonal streaks from cascade 0's 4 rays show faintly on open floor; worth the "bilinear fix" or more rays in PR 6.
 
 ## Open questions
 

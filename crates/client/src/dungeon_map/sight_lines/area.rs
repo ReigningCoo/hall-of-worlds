@@ -5,6 +5,13 @@ use bevy::prelude::*;
 
 use super::super::CELL_SIZE;
 
+/// Where the sight mask lies on the floor, in world units (`x` and `z`), and
+/// so the area anything drawn over it top-down (radiance cascades) covers:
+/// its texel `(u, v)` is at `min + (u, v) * (max - min)`. `None` until a
+/// level is shown. Changes only when the mask moves.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct MaskArea(pub Option<(Vec2, Vec2)>);
+
 /// A rectangle on the floor, in world units.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Area {
