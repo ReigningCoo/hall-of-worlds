@@ -93,10 +93,13 @@ pub(crate) fn companion_mob(
                 true => kit.with_gear(super::gear_kinds(&carrying)),
                 false => kit,
             };
-            // A thinker by its skills, once it has a sheet (PR 4).
-            match &tie.skills {
-                Some(sheet) => kit.with_skills(sheet),
-                None => kit,
+            // A thinker by its skills, once it has a sheet (PR 4), casting
+            // what its spellbook lets it (PR 5).
+            match (&tie.skills, &tie.spellbook) {
+                (Some(sheet), Some(book)) => (kit.with_skills(sheet))
+                    .with_spells(super::book_roles(book, sheet, &world.populations.5)),
+                (Some(sheet), None) => kit.with_skills(sheet),
+                (None, _) => kit,
             }
         }
         _ => tie.kit,

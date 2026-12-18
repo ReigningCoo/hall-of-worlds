@@ -132,6 +132,24 @@ impl Kit {
         }
     }
 
+    /// The same kit with its spells now those of `roles` (companions' home
+    /// plan PR 5: what its own spellbook lets it cast), its gear and
+    /// thinking as they were.
+    pub fn with_spells(self, roles: impl IntoIterator<Item = Role>) -> Self {
+        let mut kit = Self {
+            heals: false,
+            harms: false,
+            wards: false,
+            ..self
+        };
+        for role in roles {
+            kit.heals |= role == Role::HealFriend;
+            kit.harms |= matches!(role, Role::Harm | Role::Weaken);
+            kit.wards |= matches!(role, Role::Ward | Role::Bless);
+        }
+        kit
+    }
+
     /// The script that suits it, first that fits of: healing spells Healer,
     /// harmful spells Caster (over a ranged weapon only when its Intellect
     /// is above its Strength), warding spells Warder (only with Intellect

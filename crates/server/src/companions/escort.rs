@@ -63,6 +63,7 @@ pub(crate) fn join_escort(
         quality: shared::item::Quality::Common,
         gear: None,
         skills: None,
+        spellbook: None,
     };
     client.companions.kept.push(Kept::new(save));
     bevy::log::info!("{} is escorting {:?}", client.in_log(), joining.id);

@@ -54,4 +54,10 @@ pub struct CompanionSave {
     /// escortees.
     #[serde(default)]
     pub skills: Option<shared::skill::Skills>,
+    /// A hireling's own spellbook (companions' home plan PR 5): written the
+    /// first time it is made from the spells its job and id roll
+    /// (`shared::grimoire::book_of`), then its own; cast from by its sheet.
+    /// `None` until then, and always for pets and escortees.
+    #[serde(default)]
+    pub spellbook: Option<shared::spell::Spellbook>,
 }

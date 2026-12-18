@@ -43,6 +43,7 @@ pub(crate) use gear::gear_kinds;
 pub(crate) use kept::Orders;
 pub(crate) use made::{CompanionBody, companion_mob, spawn_as};
 pub(crate) use magic::magic_of;
+pub(crate) use magic::{book_roles, hireling_book};
 pub(crate) use morale::{FightNote, MoraleEvent};
 pub(super) use script::HOLD_COST;
 pub(crate) use script::companion_kit;
@@ -113,6 +114,9 @@ pub(crate) struct Tie {
     pub(crate) skills: Option<shared::skill::Skills>,
     pub(crate) skills_changed: bool,
     pub(crate) practice: shared::skill::Windows<shared::skill::SkillId>,
+    /// A hireling's spellbook (companions' home plan PR 5), from its save:
+    /// what it casts from, by its sheet (`magic.rs`).
+    pub(crate) spellbook: Option<shared::spell::Spellbook>,
     /// Sneaking with its owner (`sneak.rs`): never saved.
     pub(crate) sneaking: bool,
 }
@@ -148,6 +152,7 @@ impl Tie {
             gear_changed: false,
             skills: None,
             skills_changed: false,
+            spellbook: None,
             practice: Default::default(),
             sneaking: false,
         }

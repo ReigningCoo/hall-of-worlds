@@ -90,6 +90,7 @@ pub(crate) fn give(
         quality: rolled.quality,
         gear: None,
         skills: None,
+        spellbook: None,
     };
     client.companions.kept.push(Kept::new(save));
     client.unsaved = true;
