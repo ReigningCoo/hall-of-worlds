@@ -115,7 +115,7 @@ To write a scroll, press **Scribe** beside a spell on the Grimoire tab. You need
 - a bottle of Ink (one bottle writes 10 scrolls);
 - the spell's Mana cost.
 
-You can only scribe spells you can cast. Scribe is greyed out while something is missing; rest the pointer on it to see what. Scrolls of the same spell stack, and you can trade them or give them away.
+You can only scribe spells you can cast. Scribe is greyed out while something is missing; rest the pointer on it to see what. Scrolls of the same spell stack, and you can trade them or give them away. Giving one to a hireling is how they learn new spells (see [Companions](companions#skills-and-spells)).
 
 Herbalists sell Parchment, Ink and scrolls of a few spells any beginner can cast. You can also make Ink with [Alchemy](alchemy): grind oak galls with water in the Mortar, then heat it in the Retort.
 
