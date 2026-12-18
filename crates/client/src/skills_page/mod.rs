@@ -22,7 +22,7 @@ pub use circle::SkillCircle;
 pub use icons::icon_path as skill_icon;
 pub use remember::{open_skill_rows, remember_skill_row};
 pub use row::{fill_skill_row, show_skill_value};
-pub use rows::all_rows;
+pub use rows::{all_rows, known_rows};
 
 pub struct SkillsPagePlugin;
 

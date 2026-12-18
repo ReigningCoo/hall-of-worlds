@@ -35,7 +35,8 @@ pub(super) fn let_go_of(
         &carried.0,
         (over_gifts, held_stock),
         out,
-    ) || super::tie::let_go_on_slot(held, aim, holding, carried, out)
+    ) || super::theirs::let_go_theirs(held, aim, holding, carried, (over_gifts, held_stock), out)
+        || super::tie::let_go_on_slot(held, aim, holding, carried, out)
         || super::pour::pour_on(held, aim, holding, carried, held_stock, out)
         || super::feed::feed_on(held, aim, holding, carried, held_stock, out)
         || super::coat::coat_on(held, aim, holding, carried, held_stock, out)

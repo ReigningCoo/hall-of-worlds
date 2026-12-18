@@ -31,7 +31,8 @@ pub(super) fn take(owned: &mut OwnCompanions, news: &CompanionNews, lang: &Lang)
         CompanionNews::All(all) => owned.owned = all.clone(),
         CompanionNews::Changed(one) => owned.change(one.as_ref().clone()),
         CompanionNews::Refused(why) => return Some(refused_words(why, lang)),
-        CompanionNews::Shown(_) => {}
+        // The open Character panel's (`sheet/read.rs`).
+        CompanionNews::Shown(_) | CompanionNews::Sheet(_) => {}
         CompanionNews::Trained { .. } | CompanionNews::Report { .. } => {
             return super::tricks::trick_words(owned, news, lang);
         }

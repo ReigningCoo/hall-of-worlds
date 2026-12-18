@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Script, Stance, Toggles, Trick};
+use super::{GearPlace, Script, Stance, Toggles, Trick};
 use crate::id::Id;
 
 /// An order to one of the player's own companions, named by its id. The
@@ -32,6 +32,22 @@ pub enum CompanionAsk {
     /// The top one of a carried stack let go of on it (companions' home
     /// plan PR 7): eaten, drunk, read or learnt (`fed::given_use`).
     Give { who: Id, item: Id },
+    /// Its Character panel opened (companions' home plan PR 8): tell its
+    /// `CompanionSheet` now and whenever it changes, until `Unlook`.
+    Look(Id),
+    /// Its Character panel closed.
+    Unlook(Id),
+    /// Moves `item` from `from` to `to` on its panel, one of them its own
+    /// (`GearPlace::is_theirs`): only in its owner's room at The Way Inn
+    /// with it there. Giving raises its morale by the worth, taking lowers
+    /// it, refused under `morale_rules::TAKING_FLOOR`; what it is made to
+    /// wear is locked on.
+    Move {
+        who: Id,
+        item: Id,
+        from: GearPlace,
+        to: GearPlace,
+    },
 }
 
 impl CompanionAsk {
@@ -44,8 +60,13 @@ impl CompanionAsk {
             | Self::Rename { who, .. }
             | Self::Train { who, .. }
             | Self::Trick { who, .. }
-            | Self::Give { who, .. } => *who,
-            Self::Dismiss(who) | Self::Call(who) | Self::Leave(who) => *who,
+            | Self::Give { who, .. }
+            | Self::Move { who, .. } => *who,
+            Self::Dismiss(who)
+            | Self::Call(who)
+            | Self::Leave(who)
+            | Self::Look(who)
+            | Self::Unlook(who) => *who,
         }
     }
 }

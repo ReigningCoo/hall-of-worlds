@@ -53,6 +53,10 @@ companion-knows-spell = That spell is in their spellbook already.
 companion-spellbook-full = Their spellbook is full.
 companion-cant-cast-yet = Their Magic can't cast that spell yet.
 companion-still-cooling = They drank a potion like that too lately.
+companion-not-in-room = Their things are changed only in your room at The Way Inn, with them there.
+companion-too-unhappy = They won't give that up: they are too unhappy.
+companion-no-room-there = There is no room there for it.
+companion-cant-wear = They can't wear that.
 
 # Training a pet (`shared::companion::Trained`).
 

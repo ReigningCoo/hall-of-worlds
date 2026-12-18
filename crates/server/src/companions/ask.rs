@@ -2,7 +2,8 @@
 //! script, toggles, a new name, letting one go (`dismiss.rs`), or at The Way
 //! Inn calling one or leaving it there (`inn.rs`), training a pet
 //! (`training.rs`), telling it to do a trick it knows, or giving it
-//! something to eat, drink, read or learn (`given.rs`). Each is checked to be theirs; scripts
+//! something to eat, drink, read or learn (`given.rs`), opening and closing
+//! its Character panel (`sheet.rs`) and moving its things (`gear_move.rs`). Each is checked to be theirs; scripts
 //! and toggles are a hireling's only.
 
 use shared::companion::{CompanionAsk, CompanionRefusal, Trick};
@@ -35,6 +36,24 @@ pub(crate) fn ask(
                 return false;
             }
             given
+        }
+        CompanionAsk::Look(who) => return super::sheet::look(client, world, who),
+        CompanionAsk::Unlook(who) => {
+            super::sheet::unlook(client, who);
+            return true;
+        }
+        CompanionAsk::Move {
+            who,
+            item,
+            from,
+            to,
+        } => {
+            let moved = super::gear_move::move_gear(client, world, (who, item), (from, to));
+            // What was carried changed, or was put right; its panel follows.
+            if !client.send_inventory() || !super::sheet::tell_sheets(client, world) {
+                return false;
+            }
+            moved.map(|()| who)
         }
         _ => change(client, &ask),
     };
@@ -85,7 +104,10 @@ fn change(client: &mut Client, ask: &CompanionAsk) -> Result<Id, CompanionRefusa
         | CompanionAsk::Call(_)
         | CompanionAsk::Leave(_)
         | CompanionAsk::Train { .. }
-        | CompanionAsk::Give { .. } => {}
+        | CompanionAsk::Give { .. }
+        | CompanionAsk::Look(_)
+        | CompanionAsk::Unlook(_)
+        | CompanionAsk::Move { .. } => {}
     }
     Ok(who)
 }

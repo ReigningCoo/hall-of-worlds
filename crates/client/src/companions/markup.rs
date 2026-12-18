@@ -2,7 +2,8 @@
 //! is and where, its stance as a dropdown, a hireling's morale and pay
 //! (PR 11), a hireling's script as a dropdown and its toggles as checkboxes
 //! (companions plan PR 12), a pet's trick and training (PR 9), Leave here or Call at The Way Inn, and
-//! Rename and Dismiss), and the question Dismiss asks first; the naming
+//! Character (its own panel, companions' home plan PR 8), Rename and
+//! Dismiss), and the question Dismiss asks first; the naming
 //! requester (`naming.rs`).
 
 use crate::dom::Template;
@@ -35,6 +36,7 @@ pub(super) static PANEL: Template = html!(
         <button id="leave" disabled>Leave here</button>
         <button id="call" disabled hidden>Call</button>
       </td>
+      <td><button id="sheet">Character</button></td>
       <td><button id="rename">Rename</button></td>
       <td><button id="dismiss">Dismiss</button></td>
     </tr>

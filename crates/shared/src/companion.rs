@@ -17,7 +17,8 @@
 //! hirelings' wages and coin shares (`wages`) and how their morale moves
 //! (`morale_rules`); escortees' patience on the way home (`escort`); the
 //! job a hireling is hired for (`Job`); a hireling's own skill sheet
-//! (`skills`); what it does with something let go of on it (`fed`).
+//! (`skills`); what it does with something let go of on it (`fed`); its
+//! Character panel's news and moves (`CompanionSheet`, `GearPlace`).
 
 mod ask;
 pub mod board;
@@ -36,6 +37,7 @@ mod record;
 mod refusal;
 mod report;
 mod script;
+mod sheet;
 pub mod skills;
 mod stance;
 pub mod tame;
@@ -57,6 +59,7 @@ pub use record::Companion;
 pub use refusal::CompanionRefusal;
 pub use report::{Compass, TrickReport};
 pub use script::{Kit, Lack, Script, ScriptDef, Toggles};
+pub use sheet::{CompanionSheet, GearPlace, GridSpot, SheetVitals};
 pub use stance::Stance;
 pub use training::{Trained, tricks_most};
 pub use trick::Trick;

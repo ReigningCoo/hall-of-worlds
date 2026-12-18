@@ -1,13 +1,15 @@
 //! Orders in the menu of choices (`common::FabMenu`) on one of the player's
 //! own companions (`OwnCompanion`): Stance ▸ with every stance, always in the
-//! same places, the one it holds greyed; and Companions, opening the panel.
+//! same places, the one it holds greyed; Character, opening its own
+//! Character panel (companions' home plan PR 8, `sheet/`); and Companions,
+//! opening the panel.
 
 use bevy::prelude::*;
 use shared::companion::{CompanionAsk, Stance};
 use shared::protocol::ClientMessage;
 
 use crate::common::companions::{
-    OpenCompanionsPanel, OwnCompanions, stance_icon, stance_name, stance_tip,
+    OpenCompanionSheet, OpenCompanionsPanel, OwnCompanions, stance_icon, stance_name, stance_tip,
 };
 use crate::common::fab_slot;
 use crate::common::{FabCategory, FabChosen, FabIcon, FabItem, FabMenu, FabState, FabThing};
@@ -15,6 +17,7 @@ use crate::connection::ToServer;
 
 const STANCE: &str = "companion.stance";
 const COMPANIONS: &str = "companion.panel";
+const SHEET: &str = "companion.sheet";
 
 /// The menu key for a stance.
 pub(super) fn stance_key(stance: Stance) -> String {
@@ -60,6 +63,8 @@ pub(super) fn offer_orders(mut menu: ResMut<FabMenu>, owned: Res<OwnCompanions>)
     for item in stance_items(now) {
         menu.offer(item);
     }
+    let icon = FabIcon::Icon("delapouite/person");
+    menu.offer(FabItem::new(SHEET, icon, "Character", fab_slot::SHEET));
     let icon = FabIcon::Icon("delapouite/meeple-group");
     menu.offer(FabItem::new(
         COMPANIONS,
@@ -74,10 +79,15 @@ pub(super) fn take_chosen(
     mut chosen: MessageReader<FabChosen>,
     mut to_server: MessageWriter<ToServer>,
     mut open: MessageWriter<OpenCompanionsPanel>,
+    mut sheets: MessageWriter<OpenCompanionSheet>,
 ) {
     for chosen in chosen.read() {
         if chosen.key == COMPANIONS {
             open.write(OpenCompanionsPanel);
+            continue;
+        }
+        if let (SHEET, FabThing::Creature(who)) = (chosen.key.as_str(), chosen.target.thing) {
+            sheets.write(OpenCompanionSheet(who));
             continue;
         }
         let (FabThing::Creature(who), Some(stance)) =

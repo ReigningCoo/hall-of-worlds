@@ -82,11 +82,20 @@ pub enum CompanionRefusal {
     CantCastYet,
     /// It drank a potion like it too lately.
     StillCooling,
+    /// Its things are changed only in your room at The Way Inn, while it is
+    /// there with you (PR 8 of the companions' home plan).
+    NotInRoom,
+    /// Taking that would leave its morale too low: it won't give it up.
+    TooUnhappy,
+    /// There is no room there for it.
+    NoRoomThere,
+    /// It can't wear that.
+    CantWear,
 }
 
 impl CompanionRefusal {
     /// Every kind, with sample values (tests).
-    pub const SAMPLES: [Self; 32] = [
+    pub const SAMPLES: [Self; 36] = [
         Self::TooManyPets { most: 1 },
         Self::TooManyHirelings { most: 2 },
         Self::TooManyWithYou { most: 6 },
@@ -119,6 +128,10 @@ impl CompanionRefusal {
         Self::SpellbookFull,
         Self::CantCastYet,
         Self::StillCooling,
+        Self::NotInRoom,
+        Self::TooUnhappy,
+        Self::NoRoomThere,
+        Self::CantWear,
     ];
 
     /// Its message in `companion.ftl`.
@@ -156,6 +169,10 @@ impl CompanionRefusal {
             Self::SpellbookFull => "companion-spellbook-full",
             Self::CantCastYet => "companion-cant-cast-yet",
             Self::StillCooling => "companion-still-cooling",
+            Self::NotInRoom => "companion-not-in-room",
+            Self::TooUnhappy => "companion-too-unhappy",
+            Self::NoRoomThere => "companion-no-room-there",
+            Self::CantWear => "companion-cant-wear",
         }
     }
 

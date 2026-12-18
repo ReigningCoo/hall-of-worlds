@@ -33,6 +33,7 @@ pub(super) fn aim_at(
         sheet,
         trading,
         slots,
+        their,
     } = under;
     let inventory = &carried.0;
     let from_stock = holding.stock.as_ref().map(|(with, _)| *with);
@@ -71,9 +72,13 @@ pub(super) fn aim_at(
     let wear_at = super::slot_at(over.front, parents, slots);
     // Something of theirs can only go back to them (a shop's stock to the
     // Buying box too, and back); something carried not to a shop's.
-    let on_gifts = on_gifts.filter(|&to| match from_stock {
-        Some(from) => super::trade::may_go_to(trading, held.id, (from, to)),
-        None => !super::trade::is_shops(trading, to),
+    // A companion's grids go by their own rules (`theirs`).
+    let on_gifts = on_gifts.filter(|&to| match super::theirs::may_go(their, from_stock, to) {
+        Some(may) => may,
+        None => match from_stock {
+            Some(from) => super::trade::may_go_to(trading, held.id, (from, to)),
+            None => !super::trade::is_shops(trading, to),
+        },
     });
     over_gifts.0 = on_gifts.zip(at).map(|(to, at)| HeldGift {
         to,

@@ -126,6 +126,8 @@ pub mod fab_slot {
     /// One's own pet that knows a trick: Tricks ▸ (companions plan PR 9).
     pub const TRICKS: u16 = 445;
     pub const COMPANIONS: u16 = 450;
+    /// One's own companion's Character panel (companions' home plan PR 8).
+    pub const SHEET: u16 = 455;
     pub const MARK: u16 = 500;
     pub const REMOVE_MARK: u16 = 505;
     pub const SET_TRAP: u16 = 510;
