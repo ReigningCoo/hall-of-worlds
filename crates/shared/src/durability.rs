@@ -52,8 +52,8 @@ pub use preserve::{Life, PRESERVED_TIMES, is_hide, lifetime, maturing, saltable}
 pub use repair::{
     CLEAN_SECONDS, Method, Need, REPAIR_SECONDS, REPAIR_SECONDS_FULL, RepairAt, RepairMaterial,
     RepairPlace, RepairPlan, RepairRefused, RepairTool, Repairable, Repaired, ToolNeed,
-    apply_repair, can_repair_carried, choose_repair, find_repairable, material_grams, method,
-    needs_repair, plan_repair, repair_seconds, repair_words, repairable, repaired_to,
+    apply_repair, can_repair_carried, choose_repair, find_repairable, helps_repair, material_grams,
+    method, needs_repair, plan_repair, repair_seconds, repair_words, repairable, repaired_to,
 };
 pub use rot_off::Rotted;
 pub use rules::{Rules, WearRule, rules};

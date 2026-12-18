@@ -29,6 +29,7 @@ mod keeping;
 mod kind;
 mod limits;
 mod look;
+pub mod mending;
 mod morale;
 pub mod morale_rules;
 mod news;
@@ -69,6 +70,8 @@ pub use wages::shares_of;
 mod escort_tests;
 #[cfg(test)]
 mod fed_tests;
+#[cfg(test)]
+mod mending_tests;
 #[cfg(test)]
 mod morale_tests;
 #[cfg(test)]
