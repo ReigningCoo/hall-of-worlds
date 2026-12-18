@@ -21,7 +21,7 @@ mod words;
 pub use apply::{Repaired, apply_repair};
 pub use list::{Repairable, needs_repair, repairable};
 pub use method::{Method, method};
-pub use need::{Need, ToolNeed};
+pub use need::{Need, ToolNeed, helps_repair};
 pub use place::RepairPlace;
 pub use plan::{
     CLEAN_SECONDS, REPAIR_SECONDS, REPAIR_SECONDS_FULL, RepairAt, RepairPlan, RepairRefused,

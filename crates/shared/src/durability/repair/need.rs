@@ -4,7 +4,7 @@
 //! outlined red when none is to hand (durability plan PR 6).
 
 use super::every::every_item;
-use super::{Method, RepairPlace, RepairTool};
+use super::{Method, RepairMaterial, RepairPlace, RepairTool};
 use crate::item::{Inventory, Item, ItemKind};
 use crate::smithing::is_smiths_hammer;
 
@@ -127,4 +127,18 @@ impl Method {
             .map(|need| need.found)
             .collect()
     }
+}
+
+/// Whether `item` is a tool or a material some repair uses: what a hireling
+/// at The Way Inn borrows from its owner's room chest (companions' home
+/// plan PR 10, `companion::mending`).
+pub fn helps_repair(item: &Item) -> bool {
+    use ToolNeed::*;
+    let tools = [Edge, Hammer, Anvil, MailPliers, Awl, Carving];
+    let materials = [
+        RepairMaterial::Rings,
+        RepairMaterial::Thread,
+        RepairMaterial::Wood,
+    ];
+    tools.iter().any(|tool| tool.is(item)) || materials.iter().any(|one| one.is(item))
 }

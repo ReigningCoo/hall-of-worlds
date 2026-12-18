@@ -20,6 +20,8 @@
 //! as a quest hireling while its quest says so (`escort`), never saved.
 //! Their Character panels are told while open (`sheet`), and their things
 //! changed from them in their owner's room at the inn (`gear_move`).
+//! Hirelings at the inn mend their own things on their owner's playtime
+//! (`mending`).
 
 mod ask;
 mod bought;
@@ -37,6 +39,7 @@ mod leading;
 mod leave;
 mod look;
 mod loot;
+mod mending;
 mod morale;
 mod room;
 mod sheet;
@@ -95,6 +98,9 @@ pub(crate) struct Companions {
     led_since: Option<u64>,
     /// The companions whose Character panels are open (`sheet`).
     looking: Vec<sheet::Looking>,
+    /// The tick its hirelings' repairs at the inn were last counted to
+    /// (`mending`).
+    mend_clock: Option<u64>,
 }
 
 /// One companion of a client's.
@@ -113,6 +119,9 @@ pub(crate) struct Kept {
     fresh: bool,
     /// The tick since which it has been left at low Health (`morale`).
     low_since: Option<u64>,
+    /// The ticks of its owner's playtime worked on its next repair at the
+    /// inn (`mending`).
+    mending: u64,
 }
 
 impl Companions {
@@ -127,6 +136,7 @@ impl Companions {
             wage_clock: None,
             led_since: None,
             looking: Vec::new(),
+            mend_clock: None,
         }
     }
 
@@ -156,6 +166,7 @@ impl Kept {
             told: None,
             fresh: false,
             low_since: None,
+            mending: 0,
         }
     }
 }
