@@ -117,10 +117,11 @@ fn owning_more_than_with_you_and_beds_is_refused() {
     assert!(given(&mut test, CompanionKind::Pet, true).is_ok());
     let refused = given(&mut test, CompanionKind::Pet, true);
     assert_eq!(refused, Err(CompanionRefusal::NoRoomForPet));
-    // Leading allows one hireling with you, and the room has one bed.
+    // Leading allows one hireling with you, and the room has two beds.
     let first = given(&mut test, CompanionKind::Hireling, true).unwrap();
     let second = given(&mut test, CompanionKind::Hireling, true).unwrap();
-    assert!(!at_inn(&test, first) && at_inn(&test, second));
+    let third = given(&mut test, CompanionKind::Hireling, true).unwrap();
+    assert!(!at_inn(&test, first) && at_inn(&test, second) && at_inn(&test, third));
     let refused = given(&mut test, CompanionKind::Hireling, true);
     assert_eq!(refused, Err(CompanionRefusal::NoRoomForHireling));
     // Calling the kept one back is refused while the other is with them.

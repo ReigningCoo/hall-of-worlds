@@ -5,9 +5,9 @@
 //! ```text
 //! Simple Room 3 × 3    Comfortable 4 × 4   Fine Room 5 × 7     Luxury Suite 9 × 7
 //!  door above .         door above .        door above .        door above .
-//!  S . S                C . . W             . . . . .           . . . . . . . . .
+//!  . . .                C . . W             . . . . .           . . . . . . . . .
 //!  S . S                C . . .             . . . . c           . . . . . . . . .
-//!  c . w                S . S S             W . . . C           C . . . . . . . C
+//!  S c S                S . S S             W . . . C           C . . . . . . . C
 //!                       S . S S             W . . . C           C . . . . . . . C
 //!                                           . . . . .           . . . . . . . . .
 //!                                           S S D D S           S S D D . . . S S
@@ -16,10 +16,11 @@
 //!
 //! `S` a single bed, `D` the double, `C` a large chest, `c` a small one,
 //! `W` / `w` a wide / narrow wardrobe; chests and wardrobes with their backs
-//! to the nearest wall, open floor before them. In the Simple Room the beds'
-//! heads are to the door's wall, their kept hirelings beside them by the door
-//! and between them; elsewhere every bed's head is to the far wall, a free
-//! cell before its foot for its hireling.
+//! to the nearest wall, open floor before them. In the Simple Room (owner,
+//! 2026-12-18) no wardrobe and one chest between the beds' heads; its
+//! hirelings stand by the door (`KeptSpots` takes a cell by the door first),
+//! leaving the cell before the chest to wait on. Elsewhere every bed's head
+//! is to the far wall, a free cell before its foot for its hireling.
 
 use crate::chest::{Chest, Wardrobe};
 use crate::furniture::{Bed, Furniture};
@@ -27,8 +28,6 @@ use crate::furniture::{Bed, Furniture};
 /// One of a room's walls, seen from its door.
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Wall {
-    /// The wall with the door.
-    Door,
     /// Across from the door.
     Far,
     /// At the start of `across` (the north or west end of the door's wall).
@@ -87,14 +86,14 @@ const fn wardrobe(wardrobe: Wardrobe, from: (i64, i64), to: (i64, i64), wall: Wa
 
 use Bed::{Double, Single};
 use Chest::{Large, Small};
-use Wall::{Door, End, Far, Start};
+use Wall::{End, Far, Start};
 use Wardrobe::{Narrow, Wide};
 
-const SIMPLE: [Placed; 4] = [
-    bed(Single, (0, 0), (0, 1), Door),
-    bed(Single, (2, 0), (2, 1), Door),
-    chest(Small, (0, 2), (0, 2), Start),
-    wardrobe(Narrow, (2, 2), (2, 2), End),
+/// No wardrobe, one chest between the beds' heads (owner, 2026-12-18).
+const SIMPLE: [Placed; 3] = [
+    bed(Single, (0, 1), (0, 2), Far),
+    bed(Single, (2, 1), (2, 2), Far),
+    chest(Small, (1, 2), (1, 2), Far),
 ];
 
 const COMFORTABLE: [Placed; 5] = [

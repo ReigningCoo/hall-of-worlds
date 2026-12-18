@@ -44,7 +44,8 @@ impl KeptSpots {
     /// A cell for each bed and basket among `pieces`, north to south then
     /// west to east: on its basket, or on a free floor cell of the room
     /// beside its bed, none taken twice (none when a bed has no free cell
-    /// beside it). `level` is upstairs as the character sees it, their own
+    /// beside it); one next to the room's door first, as nobody waits there
+    /// (`waiting_spots`), so the rest of the floor is left to wait on. `level` is upstairs as the character sees it, their own
     /// pieces on it.
     pub fn of(level: &Level, pieces: &[Piece]) -> Self {
         let mut beds: Vec<&Piece> = (pieces.iter())
@@ -69,8 +70,9 @@ impl KeptSpots {
     }
 }
 
-/// A free floor cell of an own room beside `bed` and not in `taken`: the
-/// first north to south, west to east.
+/// A free floor cell of an own room beside `bed` and not in `taken`: one
+/// next to that room's door first, then the first north to south, west to
+/// east.
 fn beside(level: &Level, bed: &Piece, taken: &[(i64, i64)]) -> Option<(i64, i64)> {
     let mut near: Vec<(i64, i64)> = (bed.cells())
         .flat_map(|(x, y)| [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)])
@@ -78,7 +80,9 @@ fn beside(level: &Level, bed: &Piece, taken: &[(i64, i64)]) -> Option<(i64, i64)
         .filter(|&cell| own_room_at(UPSTAIRS, cell).is_some())
         .filter(|&cell| free_for_bench(level, cell) && !taken.contains(&cell))
         .collect();
-    near.sort_by_key(|&(x, y)| (y, x));
+    let doors: Vec<(i64, i64)> = own_rooms().iter().map(|room| room.door).collect();
+    let by_door = |cell: (i64, i64)| doors.iter().any(|&door| waiting::touches(cell, door));
+    near.sort_by_key(|&(x, y)| (!by_door((x, y)), y, x));
     near.first().copied()
 }
 

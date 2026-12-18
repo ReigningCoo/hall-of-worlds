@@ -30,7 +30,6 @@ pub(super) fn room_cells(client: &Client, world: &ServerWorld) -> Option<RoomCel
     let visit = client.visit.as_ref()?;
     let level = visit.inn_upstairs()?;
     let spots = KeptSpots::of(level, &own_pieces(client, world));
-    let taken: Vec<(i64, i64)> = spots.beds.iter().chain(&spots.baskets).copied().collect();
     let (mut beds, mut baskets) = (spots.beds.into_iter(), spots.baskets.into_iter());
     let kept = (client.companions.kept.iter()).filter(|kept| kept.save.at_inn);
     let mut cells: Vec<(Id, (i64, i64))> = kept
@@ -42,6 +41,8 @@ pub(super) fn room_cells(client: &Client, world: &ServerWorld) -> Option<RoomCel
             Some((kept.save.companion.id, cell?))
         })
         .collect();
+    // Waiting ones may stand by a bed nobody is kept in.
+    let taken: Vec<(i64, i64)> = cells.iter().map(|&(_, cell)| cell).collect();
     let waiting: Vec<Id> = (client.companions.kept.iter())
         .filter(|kept| kept.save.waiting && !kept.save.at_inn)
         .map(|kept| kept.save.companion.id)

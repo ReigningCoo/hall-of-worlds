@@ -24,8 +24,8 @@ fn reached(level: &Level, room: &InnRoom, door: (i64, i64)) -> BTreeSet<(i64, i6
 }
 
 /// As `KeptSpots::of` takes them (any bedroom, not only own rooms): beds in
-/// (y, x) order, each the first free cell beside it not taken.
-fn kept(level: &Level, room: &InnRoom, beds: &[&Piece]) -> Vec<(i64, i64)> {
+/// (y, x) order, each a free cell beside it not taken, by the door first.
+fn kept(level: &Level, room: &InnRoom, beds: &[&Piece], door: (i64, i64)) -> Vec<(i64, i64)> {
     let mut beds = beds.to_vec();
     beds.sort_by_key(|piece| (piece.at.1, piece.at.0));
     let mut taken = Vec::new();
@@ -34,7 +34,8 @@ fn kept(level: &Level, room: &InnRoom, beds: &[&Piece]) -> Vec<(i64, i64)> {
             .filter(|&c| !bed.covers(c) && room.contains(c.0, c.1))
             .filter(|&c| free_for_bench(level, c) && !taken.contains(&c))
             .collect();
-        near.sort_by_key(|&(x, y)| (y, x));
+        let by_door = |(x, y): (i64, i64)| (x - door.0).abs() <= 1 && (y - door.1).abs() <= 1;
+        near.sort_by_key(|&(x, y)| (!by_door((x, y)), y, x));
         taken.push(*near.first().expect("a free cell beside every bed"));
     }
     taken
@@ -62,7 +63,7 @@ fn every_bedroom_keeps_its_hirelings_and_a_way_to_everything() {
             .filter(|piece| matches!(piece.furniture, Furniture::Bed { .. }))
             .collect();
         assert_eq!(beds.len(), usize::from(tier) + 1, "{room:?}");
-        let kept = kept(&up, &room, &beds);
+        let kept = kept(&up, &room, &beds, door);
         let reached = reached(&up, &room, door);
         for piece in &pieces {
             let beside = piece.cells().flat_map(neighbours);
@@ -72,11 +73,13 @@ fn every_bedroom_keeps_its_hirelings_and_a_way_to_everything() {
             );
         }
         assert!(kept.iter().all(|cell| reached.contains(cell)));
-        // Waiting: free cells not by the door nor kept for a hireling.
+        // Waiting, with every bed kept: free cells not just inside the door
+        // nor kept for a hireling.
         let waiting = (reached.iter())
-            .filter(|&&(x, y)| (x - door.0).abs() > 1 || (y - door.1).abs() > 1)
+            .filter(|&&(x, y)| (x - door.0).abs() + (y - door.1).abs() > 1)
             .filter(|cell| !kept.contains(cell))
             .count();
+        // A Simple Room has one cell to wait on (owner's layout, 2026-12-18).
         let least = if tier == 1 { 1 } else { 2 };
         assert!(waiting >= least, "{waiting} to wait in {room:?}");
     }

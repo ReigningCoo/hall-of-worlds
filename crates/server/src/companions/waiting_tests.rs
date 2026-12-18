@@ -5,7 +5,7 @@
 use shared::companion::{CompanionAsk, CompanionKind, CompanionNews};
 use shared::creature::CreatureKind;
 use shared::id::Id;
-use shared::inn::{self, KeptSpots, spots, waiting_spots};
+use shared::inn::{self, spots, waiting_spots};
 use shared::protocol::ClientMessage;
 use shared::rng::Seed;
 
@@ -88,10 +88,8 @@ fn at_the_inn_they_wait_in_the_room_on_free_floor_and_rest() {
         .inn_upstairs()
         .unwrap()
         .clone();
-    let pieces = inn::own_furniture(Default::default(), &[]);
-    let beds = KeptSpots::of(&level, &pieces);
-    let taken: Vec<(i64, i64)> = beds.beds.iter().chain(&beds.baskets).copied().collect();
-    let free = waiting_spots(&level, Default::default(), &taken, 2);
+    // Nobody is kept in a bed, so they may stand by one.
+    let free = waiting_spots(&level, Default::default(), &[], 2);
     assert_eq!(free.len(), 2);
     for id in [hireling, pet] {
         let there = mob(&test, id).expect("in the room");
@@ -139,7 +137,8 @@ fn waiting_spots_keep_clear_of_the_door_and_spread_out() {
     assert!(!cells.is_empty());
     for (i, &(x, y)) in cells.iter().enumerate() {
         assert!(room.rect.contains(x, y));
-        assert!((x - room.door.0).abs() > 1 || (y - room.door.1).abs() > 1);
+        // Never just inside the door.
+        assert!((x - room.door.0).abs() + (y - room.door.1).abs() > 1);
         assert!(!cells[..i].contains(&(x, y)));
     }
 }

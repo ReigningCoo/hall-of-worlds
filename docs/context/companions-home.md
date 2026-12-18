@@ -50,7 +50,7 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 ## What PR 1 built
 
 - `CompanionSave::waiting` (serde default): set by the server's `companions/waiting.rs` (`wait_or_rejoin`, each tick from `keep`) on everyone with a character but escortees while they are in the Hall or the inn, cleared anywhere else, when they are made again beside them. `Leave` clears it; `Call` sets it.
-- Waiting companions stand on `shared::inn::waiting_spots` (free floor of the own rooms the character has, none by a door, spread out first; any room layout, as the Inn rooms task relays the rooms), placed by `companions/room.rs`, seen by their owner alone while upstairs. No bed, not counted as kept (full wage, not the retainer), not down the left, not along for morale, coin shares, Leading or training. `Owned::waiting`, and the Companions panel says "waiting in your room".
+- Waiting companions stand on `shared::inn::waiting_spots` (free floor of the own rooms the character has, none just inside a door, spread out first, by a bed only when no hireling is kept in it; any room layout, as the Inn rooms task relays the rooms), placed by `companions/room.rs`, seen by their owner alone while upstairs. No bed, not counted as kept (full wage, not the retainer), not down the left, not along for morale, coin shares, Leading or training. `Owned::waiting`, and the Companions panel says "waiting in your room".
 - Resting (suggestion 2, its first half): every kept or waiting companion in the room heals to full, gets up and stops being shaken (`ServerWorld::rest_companion`). Morale drifting towards 60 came with PR 3.
 
 ## What PR 2 built

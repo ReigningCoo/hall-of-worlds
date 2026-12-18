@@ -72,7 +72,6 @@ impl Frame {
     fn wall(&self, wall: Wall) -> Side {
         let crosswise = matches!(self.door, Side::North | Side::South);
         match wall {
-            Wall::Door => self.door,
             Wall::Far => self.door.opposite(),
             Wall::Start if crosswise => Side::West,
             Wall::End if crosswise => Side::East,
