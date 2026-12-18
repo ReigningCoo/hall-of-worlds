@@ -90,6 +90,13 @@ pub(crate) fn companion(
                         .map(|(id, _)| (id.path().to_string(), sheet.percent(id)))
                         .collect::<std::collections::BTreeMap<_, _>>()
                 }),
+                // Its spellbook (PR 5): each spell's key as the grimoire
+                // or `SpellKey` names it.
+                "spells": kept.save.spellbook.as_ref().map(|book| {
+                    (book.iter())
+                        .map(|kept| format!("{:016x}", shared::spell::SpellKey::of(&kept.spell).0))
+                        .collect::<Vec<_>>()
+                }),
             })
         })
         .collect();

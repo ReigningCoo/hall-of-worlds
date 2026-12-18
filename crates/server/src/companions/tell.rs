@@ -39,9 +39,14 @@ fn kit_of(world: &ServerWorld, save: &CompanionSave) -> Option<shared::companion
         None => kit,
     };
     // A thinker by its own sheet, once rolled (companions' home plan PR 4).
-    Some(match &save.skills {
-        Some(sheet) => kit.with_skills(sheet),
-        None => kit,
+    // Casting what its spellbook lets it (PR 5).
+    let grimoire = &world.populations.5;
+    Some(match (&save.skills, &save.spellbook) {
+        (Some(sheet), Some(book)) => (kit.with_skills(sheet)).with_spells(
+            crate::entities::companion::book_roles(book, sheet, grimoire),
+        ),
+        (Some(sheet), None) => kit.with_skills(sheet),
+        (None, _) => kit,
     })
 }
 

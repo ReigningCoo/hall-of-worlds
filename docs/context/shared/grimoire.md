@@ -11,6 +11,8 @@ Mobs' magic as data and rolls (mob combat abilities plan PR 3 of 12, owner's dec
 - `grimoire/table.rs`: `Grimoire`: `built_in`, `built_in_ref`, `read(ron_text)` (each checked, a key twice refused), `merge` (replacing by key, adding new keys), `get`, `iter`, `with_role`, `len`.
 - `grimoire/style.rs`: `MagicStyle` (Generalist, Healer, Striker, Warder, Hexer), `ROLLED` weights, `weight(role)` 0 to 10, `likes(roles)` (the best of a spell's roles), `of_kind(kind)` (bestiary plan PR 2: every drider caster a Hexer, every centaur one a Warder; other kinds roll theirs).
 - `grimoire/chance.rs`: `CASTER_KINDS` (kobold, goblin, orc, giant, lizardfolk; owner, 2026-12-12; drider and centaur, bestiary plan PR 2), `caster_permille(kind)`: 5‰ a point the Mind row (median plus kind bonus) averages over 70, at most 400‰; 0 for other kinds.
+- `grimoire/roles_of.rs` (companions' home plan PR 5): `roles_of(spell, grimoire)` (the grimoire entry's roles for the same design, else `design_roles`), `design_roles(spell)` (read from its outcomes: Heal HealSelf with no where or Self, HealFriend with a where not Self alone; harmful Harm, Weaken for curses, poison, fear and slowing; Warding, Illusion, stoneskin Ward; Blessing, Haste, Levitate, Mana Bless; a lone Void, lifting curses, curing poison Dispel; Teleport Escape).
+- `grimoire/from_book.rs` (PR 5): a hireling's spellbook as its magic: `book_of(magic)` (its spells in a `spell::Spellbook`, the first first, automatic names), `MobMagic::from_book(book, style, skills, grimoire)` (every spell `spell::check` passes for those skills, in the book's order, with `roles_of` and the grimoire's key or `book_` and its `SpellKey`; `None` when none). Tests in `grimoire/book_tests.rs`.
 - `grimoire/mob_magic.rs`: `MobMagic { style, magic_percent, spells, skills }`, `MobMagic::of(kind, id, grimoire)`, `MobMagic::of_member(member, id, grimoire)` (Bestiary plan PR 3: every member of a band whose variant has `magic` casts, in that style: hedge mages Generalist; else as `of`; the server always asks this way, through its `Mob::magic`), `MobMagic::of_job(kind, (style, role), id, grimoire)` (hireling jobs: always casts in `style`, its first spell one of `role` where it can cast one), `spell(key)`; `LEAST_MAGIC_PERCENT` 5, `MOST_MAGIC_PERCENT` 30.
 
 ## Public API
@@ -27,7 +29,7 @@ Mobs' magic as data and rolls (mob combat abilities plan PR 3 of 12, owner's dec
 
 ## Notes
 
-- Nothing is saved and nothing is sent to clients: a mob's magic is worked out again from its id, so changing the grimoire, a style's weights or the rolls changes existing mobs' magic.
+- Nothing is saved and nothing is sent to clients (but a hireling's spellbook, written once from its rolled magic and then its own, PR 5): a mob's magic is worked out again from its id, so changing the grimoire, a style's weights or the rolls changes existing mobs' magic.
 - A server's mods by key (as `behaviour`'s by race): `grimoire/*.ron` in its mods folder, read by the server's `grimoire.rs` with `read` and `merge`.
 - `Point` with Self ×2 reads "you and two friends" (`spell`'s rule), so `mend_band` and `bless_band` heal or bless the caster and up to two friends.
 - Spells, roles, weights and chances are first guesses for the owner to tune; a test checks every role has at least 2 spells, every style can cast at least 2 at the least Magic %, every spell is known by some mob, and every known spell passes `spell::check` for its mob's skills.

@@ -1,6 +1,6 @@
 # Companions' home plan
 
-The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 13 PRs; PRs 1 to 4 built.
+The follow-up to the companions plan (`companions.md`, all built): The Way Inn as where companions live and are managed, trading anything with hirelings, locked items, hirelings' own skills and spellbooks, spell scrolls, dropping items on companions, pets' packs, repairs and crafts done by hirelings. 13 PRs; PRs 1 to 5 built.
 
 It changes one decision of the companions plan: knocking a hireling out is no longer the only way to take gear back (trade can, from PR 3; `decisions.md`, 2026-12-17).
 
@@ -37,7 +37,7 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 2. **Locked items** (built). Add `Item::locked` (serde default). Lock / Unlock goes in the item FAB menu. Trades refuse locked items (`shared::trade` refusal). Companions' looting never swaps out a locked worn item (`entities/desire`).
 3. **Trading anything with hirelings** (built). The trade window shows their pack and worn items as a character's side. Offers go into their pack, and better unlocked gear still gets changed into. Asking for any item lowers morale, refused under the threshold. The knocked-out bag stays as it is. Server: `companions/gear.rs`, `trade/deal_settle.rs`, `entities/companion/gear.rs` (`hireling_wants` becomes "will carry"). Client: `trade`'s sides. Wages from the chest (suggestion 1) and the dismissal handback (suggestion 3) go here too.
 4. **Hireling skill sheets** (built). Add `shared::companion`'s `skills.rs`: a sheet rolled from job and quality, saved on `CompanionSave`. Old saves roll one once. Companions practise through the same `skill` practice as players (blows, casts, crafts). The scorer and `Kit` read skills where they read attributes as stand-ins today.
-5. **Hireling spellbooks.** Each hireling gets its own spellbook. Old saves get their rolled spells (`MobMagic::of_job`) written into it once, and casting by role reads from it (`entities/companion/magic.rs`). Gated by its Magic skills, as players are.
+5. **Hireling spellbooks** (built). Each hireling gets its own spellbook. Old saves get their rolled spells (`MobMagic::of_job`) written into it once, and casting by role reads from it (`entities/companion/magic.rs`). Gated by its Magic skills, as players are.
 6. **Spell scrolls.** Add `ItemKind::SpellScroll` (a spell's design; stacks by design) and Ink as a liquid made in Alchemy from oak galls and water (or Ash and oil). Writing needs parchment, an ink bottle and the Mana cost, from the Grimoire's Scribe button. Reading a scroll teaches the spell to players too. Herbalists sell parchment, ink and a few scrolls. Item art, `item_popup` and wiki go here.
 7. **Dropping items on companions.** Drop onto their picture down the left or in their panel, within reach: food is eaten (Well Fed on mob bonuses), potions drunk, recipe scrolls read into their own recipe book, spell scrolls learnt. Pets only eat.
 8. **The inn's companion panel.** Click a waiting or kept companion, or use the Companions panel's button, to open a Character panel on them: Character, Inventory (worn slots and pack), Skills, Spells. You drag between your inventory, the room chest and theirs (new `CompanionAsk` moves, checked by `Inventory`). Anything you put on them is locked, and morale follows the trade rules. Away from the inn the panel is read-only (suggestion 4). Client: `inventory` panels made to take another owner. Server: `companions/` moves.
@@ -78,3 +78,12 @@ What it builds on: `companions.md` (companions as owned mobs, kept at the inn by
 - Practised as a player's, one practice per skill every 5 seconds: its blows and its defending against mobs, its shots that meet someone, its casts' effects and wheres. Crafts' practice comes with PRs 10 to 12.
 - `server.companion` lists each hireling's sheet. Nothing new on the client: PR 8 shows it.
 - Claude's choices to confirm: pets and escortees have no sheet (pets fight by their race; escortees are never saved; pets may want one for tricks later); no rust on a hireling's sheet (it has no playtime of its own); no lower practice from fighting one kind often (no foes record); the jobs' numbers and the craft list are first guesses.
+
+## What PR 5 built
+
+- `CompanionSave::spellbook` (serde default) and `Tie::spellbook`: a player's `spell::Spellbook`, written the first time a hireling is made, new hires and old saves alike (`shared::grimoire::book_of` from the magic its job and id roll; empty when it rolls none), then its own (the server's `entities/companion/magic.rs`' `hireling_book`, `companions/keep.rs`). Pets and escortees have none.
+- Casting by role reads it: `Mob::magic` builds the hireling's magic from the book by `MobMagic::from_book` with its own sheet, so only spells its Magic skills unlock, as a player's (`spell::check`), in the book's order. Its style stays the rolled one's (else its job's, else Generalist), so `entities/choice/cast/` weighs roles as before.
+- Roles: a design the grimoire holds keeps the grimoire's roles; any other (a player's spell, from PR 6's scrolls) is read from what it does (`shared::grimoire::roles_of`, `design_roles`).
+- `Kit::with_spells`: a hireling's kit, and so its default script and the Companions panel's greying, follows what its book lets it cast (`book_roles`, in `entities/companion/made.rs` and `companions/tell.rs`).
+- `server.companion` lists each hireling's spells.
+- Claude's choices to confirm: the roles read from a design (Poison and fear as Weaken, lifting curses as Dispel); the spellbook isn't changed by anything yet (scrolls teach it from PR 7).

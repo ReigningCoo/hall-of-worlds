@@ -18,7 +18,9 @@ use super::tell::tell_all_once;
 use crate::ServerWorld;
 use crate::connections::{Client, Phase};
 use crate::entities::Mob;
-use crate::entities::companion::{CompanionBody, Orders, Tie, companion_mob, hireling_sheet};
+use crate::entities::companion::{
+    CompanionBody, Orders, Tie, companion_mob, hireling_book, hireling_sheet,
+};
 use crate::storage::SiteId;
 
 /// Keeps the companions of every client in `world` (`clients`), and gets up
@@ -204,8 +206,14 @@ pub(super) fn made(world: &ServerWorld, kept: &mut Kept, at: (i64, i64), cell: (
         let id = (save.companion.id, owner);
         kept.save.skills = Some(hireling_sheet(&world.populations.5, id, body));
     }
+    // Its spellbook, written once from its rolled spells (PR 5).
+    if kind == CompanionKind::Hireling && kept.save.spellbook.is_none() {
+        let id = (kept.save.companion.id, owner);
+        kept.save.spellbook = Some(hireling_book(&world.populations.5, id, body));
+    }
     let save = &kept.save;
     tie.skills = save.skills.clone();
+    tie.spellbook = save.spellbook.clone();
     let gear = save.gear.clone();
     let mut mob = companion_mob(world, (save.companion.id, at), body, (tie, gear), cell);
     if save.out {
