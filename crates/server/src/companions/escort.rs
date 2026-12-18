@@ -58,6 +58,7 @@ pub(crate) fn join_escort(
         seed: joining.seed,
         out: false,
         at_inn: false,
+        waiting: false,
         looks: None,
         quality: shared::item::Quality::Common,
         gear: None,

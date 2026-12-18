@@ -1,8 +1,9 @@
 //! Every tick, in each world: companions brought to their owner's level,
 //! held off it while they are on the world map or in the Hall, told their
 //! owner's side and stance, and taken away once their owner has left; those
-//! kept at The Way Inn seen in their room while their owner is upstairs
-//! there (`room.rs`).
+//! kept at The Way Inn, or waiting there while their owner is in the Hall or
+//! the inn (`waiting.rs`), seen in their room while their owner is upstairs
+//! there (`room.rs`), resting.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -45,6 +46,9 @@ fn keep_theirs(
     owned: &BTreeMap<Id, Vec<Id>>,
     tick: u64,
 ) {
+    if super::waiting::wait_or_rejoin(client) {
+        let _ = super::tell::tell_all(client, world);
+    }
     tell_all_once(client, world);
     super::leading::practise_leading(client, tick);
     if client.companions.kept.is_empty() {
@@ -61,7 +65,7 @@ fn keep_theirs(
     let mut placed = Vec::new();
     for kept in &mut client.companions.kept {
         let id = kept.save.companion.id;
-        let in_room = match kept.save.at_inn {
+        let in_room = match kept.save.at_inn || kept.save.waiting {
             true => match keep_in_room(world, kept, room.as_ref(), at) {
                 Some(cell) => Some(cell),
                 None => continue,
@@ -95,6 +99,8 @@ fn keep_theirs(
         };
         if in_room.is_none() {
             placed.push((id, place));
+        } else {
+            world.rest_companion(place, id, tick);
         }
         if let Some(out) = world.order_companion(place, id, &orders, tick)
             && out != kept.save.out

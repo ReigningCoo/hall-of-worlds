@@ -42,7 +42,7 @@ The trade window (T, `client: trade`, NPC trades already built) works with your 
 
 ### Taking gear back: only while they are knocked out
 
-A knocked-out hireling can be looted like a body (the Character panel opening on what it holds and wears, as `client: butcher`'s corpses do); this is the only way to take back what was given. The owner can't attack their own hirelings to bring this about (the server refuses it), though they may hold back in a fight.
+A knocked-out hireling can be looted like a body (the Character panel opening on what it holds and wears, as `client: butcher`'s corpses do); this was the only way to take back what was given (superseded by the companions' home plan, `companions-home.md`, owner 2026-12-17: from its PR 3 anything a hireling holds can be asked for through the trade window, morale falling, and looting the knocked out stays as well). The owner can't attack their own hirelings to bring this about (the server refuses it), though they may hold back in a fight.
 
 - **Morale on being knocked out** falls more when the owner wasn't fighting at the time (no blow or cast by the owner in the last few seconds), in proportion to the harm the hireling took in that fight.
 - **Morale on losing items** falls by the gift value in reverse (what the item would have raised it by, without the gift cap), so taking gear hurts as much as giving it helped. It never falls below 1 from this, so they don't walk out at once, but they will leave soon unless made up to quickly (the wage missed or a knock-out next takes it to 0).
@@ -68,6 +68,7 @@ An escort quest's escortee joins as a **hireling for the quest's duration** (no 
 - **Skill limits** (how many of each you can have with you): pets `max(1, ⌊∛(Animals %)⌋)` → 1 at first, 2 at 8%, 3 at 27%, 4 at 64% (5 at a specialised 125%); hirelings the same from **Leading**, practised once every 2 minutes while a hireling is with you (a longer window than `skill::Windows`' 5 s). Taming and Training are leaves under Animals.
 - **With you at once:** pets and hirelings together at most the group size (`HOW_GROUP_SIZE`, 6).
 - **Hirelings take group slots:** players + pending invites + every member's hirelings ≤ the group size. A solo player is a group of one for this. Pets take no slot.
+- **Waiting at The Way Inn** (companions' home plan PR 1, `companions-home.md`): in the Hall or the inn, everyone with you waits in your room, needing no bed and not kept; they rejoin you on a planet.
 - **Left at The Way Inn:** companions you own but don't bring stay in your own room, one hireling a **bed**, one pet a **pet bed** (basket). Room tiers give more beds and floor; beds and pet beds are furniture (Woodwork makes them, Place puts them down), so a bigger room means more companions kept. This makes **buying room tiers** (a Way Inn leftover) part of this plan. Left companions are seen in your room (sitting, sleeping, as inn folk) and are called to you or left there from the Companions panel while you are at the inn.
 - Owning: you may own as many as you can keep (with you + beds); hiring or taming one with no room is refused with a reason.
 

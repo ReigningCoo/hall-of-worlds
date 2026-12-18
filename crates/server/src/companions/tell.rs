@@ -14,6 +14,7 @@ fn owned(world: &ServerWorld, save: &CompanionSave) -> Owned {
         companion: save.companion.clone(),
         look: look_of(world, save),
         with_you: !save.at_inn,
+        waiting: save.waiting,
         kit: kit_of(world, save),
     }
 }

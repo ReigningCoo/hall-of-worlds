@@ -24,6 +24,7 @@ fn rex() -> OwnCompanions {
         companion,
         look: crate::common::member(2, "Rex").look,
         with_you: true,
+        waiting: false,
         kit: None,
     };
     OwnCompanions { owned: vec![one] }

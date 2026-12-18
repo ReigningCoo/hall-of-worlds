@@ -4,6 +4,10 @@
 //! (`companion::Keeping`), and where each kept companion is seen: a pet in
 //! its basket, a hireling on the floor beside its bed.
 
+mod waiting;
+
+pub use waiting::waiting_spots;
+
 use super::own_room::{OwnRoom, own_room_at, own_rooms};
 use super::{RoomTiers, UPSTAIRS};
 use crate::dungeon::Level;

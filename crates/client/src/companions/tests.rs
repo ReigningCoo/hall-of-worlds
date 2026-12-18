@@ -25,6 +25,7 @@ fn owned(n: u128, hireling: bool) -> Owned {
         companion,
         look: crate::common::member(n, "Rex").look,
         with_you: true,
+        waiting: false,
         kit: None,
     }
 }
@@ -139,7 +140,10 @@ fn a_row_asks_for_a_new_stance_only() {
 fn rows_say_what_each_is() {
     let mut pet = owned(5, false);
     assert_eq!(what(&pet), "Pet");
+    pet.waiting = true;
+    assert_eq!(what(&pet), "Pet, waiting in your room");
     pet.with_you = false;
+    pet.waiting = false;
     assert_eq!(what(&pet), "Pet, at the inn");
 }
 

@@ -22,6 +22,7 @@ mod knocked;
 mod made;
 mod magic;
 mod morale;
+mod rest;
 mod script;
 mod sneak;
 mod sniff;

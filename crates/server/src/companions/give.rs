@@ -85,6 +85,7 @@ pub(crate) fn give(
         seed: rolled.seed,
         out: false,
         at_inn: !with_you,
+        waiting: false,
         looks,
         quality: rolled.quality,
         gear: None,
