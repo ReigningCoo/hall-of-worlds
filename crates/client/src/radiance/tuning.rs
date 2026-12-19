@@ -55,6 +55,16 @@ pub(super) struct Tuning {
     /// Light kept in 8-bit pictures, squeezed to fit (`packing.wesl`): where
     /// float pictures can't be drawn to. No distance field and no bounces then.
     pub(super) packed: bool,
+    /// The bilinear fix: each ray merged with each of the four probes above
+    /// by its own ray, blended after (four marches a ray instead of one).
+    pub(super) bilinear: bool,
+    /// The radius of a moving light's disc in the scene, in cells: every
+    /// `LightSource` (Darkvision's grey too) and missiles in flight. Wider
+    /// than a probe's spacing, so as it moves the same rays keep catching it.
+    pub(super) disc_moving: f32,
+    /// The radius of a fixed light's disc, in cells: `FixedGlows` and
+    /// `Daylight`'s glows.
+    pub(super) disc_fixed: f32,
     pub(super) show: Show,
 }
 

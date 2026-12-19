@@ -132,6 +132,14 @@ Needs: each PR the one before; 3, 4 and 5 could go in any order once 2 has merge
 - **Times** (laptop RTX 4060, decor scene at night, 1280 × 800): natively the radiance passes' GPU time is a median of 0.20 ms on Low, 0.29 on Medium, 0.49 on High, and 0.21 on 8-bit Low; in Chrome (WebGL 2 through ANGLE, float targets available) a frame's work on the page's side is a median of 10.4 ms on Low, 10.7 on Medium, 10.9 on High. Both are held at 30 fps by the window or pane, so frame times don't show the levels apart.
 - **Defaults:** Low on phones, Medium elsewhere (the browser too); the presets set Low, Medium and High. Old saved Lighting choices (Cells, Radiance) load as the default.
 
+## Moving lights breaking up (bugfix after PR 7)
+
+- **The bug** (owner, 2026-12-19): moving lights (a Light spell, lanterns, others' lights, missiles) left blotchy rings on the ground as they moved. Their discs (a radius of 0.2 cells) were smaller than cascade 0's probe spacing (0.25 cells), so few rays caught them, and which ones changed as they moved: at one spot the pool of light nearly vanished, a cell on it broke into blotches.
+- **Owner's choice:** larger discs first (one lighting path). Analytic direct light was rejected as a second path, and probes centred on the player as making the world shimmer.
+- **Built:** `Tuning::disc_moving` (every `LightSource`, Darkvision's grey, missiles) and `disc_fixed` (`FixedGlows`, `Daylight`'s glows), both settable live through `client.radiance`. A disc's brightness goes as 1 / its radius (`discs::disc_gain`): in the 2D scene a ray meets a disc by its width, so a wider disc gives the same light round it, only softer.
+- **The bilinear fix** (described under PR 6) is built as a switch, `Tuning::bilinear` (`client.radiance bilinear=true`), off by default.
+- **Measured** (laptop RTX 4060, 1280 × 800, a Dev Area tavern's yard at night with a Light spell, radiance passes' GPU time, median of 15): Low 0.32 ms → 0.53 with the bilinear fix, Medium 0.22 → 0.60, High 0.32 → 0.61. At 0.2 the pool round the player differed wildly between two spots a cell apart; from 0.4 it holds, and 0.6 and 0.8 look alike in both, a soft, slightly square pool. The bilinear fix changed little that could be seen.
+
 ## Open questions
 
 - ~~Do float render targets work in every browser?~~ Where they don't, Low's 8-bit path is used (PR 7).

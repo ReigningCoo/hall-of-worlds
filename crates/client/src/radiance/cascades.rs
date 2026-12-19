@@ -37,7 +37,7 @@ pub(super) struct CascadeParams {
     /// 1 for cascade 0, whose probes under the sky have its light.
     first: f32,
     /// The sky's light on open ground; `w` flags: 1 by the distance field,
-    /// 2 light kept in 8 bits.
+    /// 2 light kept in 8 bits, 4 the bilinear fix.
     sky: Vec4,
 }
 
@@ -98,7 +98,8 @@ fn params_of(tuning: &Tuning, i: usize, grid: &Grid, sky: Vec3) -> CascadeParams
 fn flags(tuning: &Tuning) -> f32 {
     let field = if tuning.field { 1.0 } else { 0.0 };
     let packed = if tuning.packed { 2.0 } else { 0.0 };
-    field + packed
+    let bilinear = if tuning.bilinear { 4.0 } else { 0.0 };
+    field + packed + bilinear
 }
 
 /// Follows the tuning, the area and the sky.
