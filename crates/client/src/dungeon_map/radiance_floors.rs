@@ -19,10 +19,14 @@ pub use super::sight_lines::{MaskArea, MaskPlaced};
 use super::sight_lines::{SurfaceMaterial, Takes};
 use crate::common::{CurrentDungeon, DrawOrigin, RadianceLight, RadianceLit};
 
+mod colours;
+mod grid;
 mod models;
 mod sky;
 mod tint;
 
+pub use colours::SurfaceColours;
+pub use grid::{Grid, GridAsk, ProbeGrid};
 pub use sky::Daylight;
 
 /// The surfaces radiance lights, and which of their faces.
@@ -63,12 +67,19 @@ impl Plugin for Floors {
             .init_resource::<Daylight>()
             .init_resource::<RadianceLight>()
             .init_resource::<models::ModelPlace>()
+            .init_resource::<GridAsk>()
+            .init_resource::<ProbeGrid>()
+            .init_resource::<SurfaceColours>()
             .add_systems(
                 Update,
                 (
                     sky::follow_daylight.before(MaskPlaced),
-                    follow_radiance,
+                    grid::place_grid
+                        .in_set(MaskPlaced)
+                        .after(super::sight_lines::place_mask),
+                    follow_radiance.after(MaskPlaced),
                     models::follow_models.after(MaskPlaced),
+                    colours::follow_colours.before(MaskPlaced),
                 ),
             );
     }
@@ -114,17 +125,18 @@ fn wanted(light: &RadianceLight, dungeon: &CurrentDungeon) -> Option<RadianceLit
 
 /// Gives the lit surfaces' materials radiance's light and the sky's, or
 /// takes them away.
+#[allow(clippy::type_complexity)]
 fn follow_radiance(
-    (light, daylight): (Res<RadianceLight>, Res<Daylight>),
+    (light, daylight, grid): (Res<RadianceLight>, Res<Daylight>, Res<ProbeGrid>),
     dungeon: Res<CurrentDungeon>,
     surfaces: Option<Res<SurfaceMaterials>>,
     mut materials: ResMut<Assets<SurfaceMaterial>>,
-    mut given: Local<(Option<RadianceLit>, Vec3)>,
+    mut given: Local<(Option<RadianceLit>, Vec3, ProbeGrid)>,
 ) {
     let Some(surfaces) = surfaces else {
         return;
     };
-    let wanted = (wanted(&light, &dungeon), daylight.sky);
+    let wanted = (wanted(&light, &dungeon), daylight.sky, *grid);
     if *given == wanted {
         return;
     }
@@ -132,6 +144,9 @@ fn follow_radiance(
         if let Some(mut material) = materials.get_mut(&surfaces.solid[surface.index()]) {
             material.extension.set_light(wanted.0.as_ref(), takes);
             material.extension.set_sky(wanted.1);
+            if let Some(placed) = wanted.2.0 {
+                material.extension.place_radiance(placed.min, placed.size());
+            }
         }
     }
     *given = wanted;

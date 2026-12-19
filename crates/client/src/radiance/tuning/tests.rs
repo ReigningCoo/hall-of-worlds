@@ -4,7 +4,7 @@ use super::*;
 fn times_four_keeps_every_atlas_the_same_size() {
     let tuning = Tuning::default();
     for i in 0..tuning.cascades {
-        assert_eq!(tuning.atlas_of(i), UVec2::splat(512));
+        assert_eq!(tuning.atlas_of(UVec2::splat(256), i), UVec2::splat(512));
     }
     assert_eq!(tuning.tile_of(0), UVec2::splat(2));
     assert_eq!(tuning.tile_of(2), UVec2::splat(8));
@@ -17,7 +17,7 @@ fn times_two_tiles_alternate() {
         ..Tuning::default()
     };
     assert_eq!(tuning.tile_of(1), UVec2::new(4, 2));
-    assert_eq!(tuning.atlas_of(1), UVec2::new(512, 256));
+    assert_eq!(tuning.atlas_of(UVec2::splat(256), 1), UVec2::new(512, 256));
 }
 
 #[test]

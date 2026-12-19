@@ -10,9 +10,9 @@ use server::debug_api::{AddDebugMethod, BrpResult, Value, json, params, refused}
 use super::gpu_times::{self, gpu_times};
 use super::setting::drawing;
 use super::stats::FrameTime;
-use super::tuning::{Show, Tuning};
+use super::tuning::{Show, Tuning, base_probes};
 use crate::common::RadianceLight;
-use crate::dungeon_map::radiance_floors::MaskArea;
+use crate::dungeon_map::radiance_floors::ProbeGrid;
 
 pub(super) fn add(app: &mut App) {
     gpu_times::add(app);
@@ -26,7 +26,8 @@ struct Params {
     force: Option<String>,
     /// `"off"`, `"scene"`, `"albedo"`, `"distance"`, `"cascade<n>"`, `"light"`.
     show: Option<String>,
-    probes: Option<u32>,
+    per_cell: Option<f32>,
+    most: Option<u32>,
     branching: Option<u32>,
     cascades: Option<usize>,
     interval: Option<f32>,
@@ -47,15 +48,15 @@ fn show_named(name: &str) -> Option<Show> {
     })
 }
 
-/// `client.radiance {force?, show?, probes?, branching?, cascades?, interval?,
+/// `client.radiance {force?, show?, per_cell?, most?, branching?, cascades?, interval?,
 /// strength?, gain?, bounce?, steps?}`: answers the tuning after the change,
 /// whether it draws, the area it covers, the smoothed frame time and the
-/// last frame's GPU time by pass.
+/// last frame's GPU time by pass, and the probe grid.
 fn radiance(
     In(request): In<Option<Value>>,
     mut tuning: ResMut<Tuning>,
     light: Res<RadianceLight>,
-    area: Res<MaskArea>,
+    grid: Res<ProbeGrid>,
     frame: Res<FrameTime>,
     store: Res<DiagnosticsStore>,
 ) -> BrpResult {
@@ -72,13 +73,18 @@ fn radiance(
     if let Some(show) = asked.show {
         new.show = show_named(&show).ok_or_else(|| refused("no such picture".to_string()))?;
     }
-    if let Some(probes) = asked.probes {
-        if !probes.is_power_of_two() || !(16..=1024).contains(&probes) {
-            return Err(refused(
-                "probes is a power of two from 16 to 1024".to_string(),
-            ));
+    if let Some(per_cell) = asked.per_cell {
+        if !(0.25..=16.0).contains(&per_cell) {
+            return Err(refused("per_cell is 0.25 to 16".to_string()));
         }
-        new.probes = probes;
+        new.per_cell = per_cell;
+    }
+    if let Some(most) = asked.most {
+        let top = super::SCENE_PIXELS / super::SCENE_PER_PROBE;
+        if !(32..=top).contains(&most) {
+            return Err(refused(format!("most is 32 to {top}")));
+        }
+        new.most = most;
     }
     if let Some(branching) = asked.branching {
         if branching != 2 && branching != 4 {
@@ -99,13 +105,15 @@ fn radiance(
     new.steps = asked.steps.map_or(new.steps, |steps| steps.clamp(1, 64));
     tuning.set_if_neq(new);
     let atlases: Vec<_> = (0..new.cascades)
-        .map(|i| new.atlas_of(i).to_array())
+        .map(|i| new.atlas_of(base_probes(&grid), i).to_array())
         .collect();
     Ok(json!({
         "drawing": drawing(&light),
         "forced": new.forced,
         "show": format!("{:?}", new.show),
-        "probes": new.probes,
+        "per_cell": new.per_cell,
+        "most": new.most,
+        "probes": base_probes(&grid).to_array(),
         "branching": new.branching,
         "cascades": new.cascades,
         "atlases": atlases,
@@ -116,6 +124,7 @@ fn radiance(
         "steps": new.steps,
         "frame_ms": frame.0,
         "gpu_ms": gpu_times(&store),
-        "area": area.0.map(|(min, max)| [min.to_array(), max.to_array()]),
+        "area": grid.0.map(|g| [g.min.to_array(), g.max.to_array()]),
+        "spacing": grid.0.map(|g| g.spacing()),
     }))
 }

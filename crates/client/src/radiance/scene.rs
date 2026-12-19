@@ -1,7 +1,8 @@
-//! The scene seen from straight above, over the sight mask's area
-//! (`dungeon_map::MaskArea`): walls and closed doors blocking (`walls`),
+//! The scene seen from straight above, over the probe grid's area
+//! (`dungeon_map::ProbeGrid`, covering the sight mask's): walls and closed doors blocking (`walls`),
 //! lights as glowing discs (`discs`), and the surfaces' colours in a picture
-//! of their own (the floor's, plain for now, and the walls').
+//! of their own (the floor's, plain, and each wall's own: only walls give
+//! light back, `bounce`).
 //!
 //! Drawn in 2D: a world place `(x, z)` is `(x, -z)`, so the picture's top row
 //! is the area's smallest `z`, as the mask's is.
@@ -14,12 +15,10 @@ use super::pass::pass_camera;
 use super::targets::Targets;
 use super::walls::WallShape;
 use super::{ALBEDO_LAYER, FIRST_ORDER, SCENE_LAYER};
-use crate::dungeon_map::radiance_floors::MaskArea;
+use crate::dungeon_map::radiance_floors::ProbeGrid;
 
-/// The floor's colour for bounces, until surfaces give their own.
+/// The floor's colour in the colours' picture (bounces never read it).
 const FLOOR_COLOUR: Color = Color::srgb(0.42, 0.39, 0.35);
-/// The walls' colour for bounces.
-const WALL_COLOUR: Color = Color::srgb(0.6, 0.55, 0.48);
 
 /// The two cameras looking down on the area.
 #[derive(Component)]
@@ -30,7 +29,7 @@ pub(super) struct SceneCamera;
 pub(super) struct FloorQuad;
 
 /// Spawns the scene's and the colours' cameras, the floor and the walls'
-/// two entities (one blocking, one coloured), sharing one mesh.
+/// two entities (one blocking, one in each wall's colour).
 pub(super) fn spawn_scene(
     commands: &mut Commands,
     targets: &Targets,
@@ -54,9 +53,14 @@ pub(super) fn spawn_scene(
         RenderLayers::layer(ALBEDO_LAYER),
     ));
     let shape = meshes.add(Rectangle::new(0.0, 0.0));
-    for (layer, colour) in [(SCENE_LAYER, Color::BLACK), (ALBEDO_LAYER, WALL_COLOUR)] {
+    let coloured = meshes.add(Rectangle::new(0.0, 0.0));
+    let walls = [
+        (&shape, SCENE_LAYER, Color::BLACK),
+        (&coloured, ALBEDO_LAYER, Color::WHITE),
+    ];
+    for (mesh, layer, colour) in walls {
         commands.spawn((
-            Mesh2d(shape.clone()),
+            Mesh2d(mesh.clone()),
             MeshMaterial2d(colours.add(opaque(colour))),
             Transform::default(),
             RenderLayers::layer(layer),
@@ -64,22 +68,24 @@ pub(super) fn spawn_scene(
     }
     commands.insert_resource(WallShape {
         mesh: shape,
+        coloured,
         built_for: None,
     });
 }
 
-/// Keeps both cameras and the floor over the mask's area.
+/// Keeps both cameras and the floor over the grid's area.
 pub(super) fn place_scene(
-    area: Res<MaskArea>,
+    grid: Res<ProbeGrid>,
     mut cameras: Query<(&mut Transform, &mut Projection), With<SceneCamera>>,
     floor: Single<&mut Transform, (With<FloorQuad>, Without<SceneCamera>)>,
 ) {
-    if !area.is_changed() {
+    if !grid.is_changed() {
         return;
     }
-    let Some((min, max)) = area.0 else {
+    let Some(placed) = grid.0 else {
         return;
     };
+    let (min, max) = (placed.min, placed.max);
     let (centre, size) = ((min + max) / 2.0, max - min);
     let at = Vec3::new(centre.x, -centre.y, 0.0);
     for (mut transform, mut projection) in &mut cameras {

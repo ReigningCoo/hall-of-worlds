@@ -6,7 +6,7 @@ use bevy::render::render_resource::ShaderType;
 
 /// Order matches `struct Mask` in the shader. WebGL 2 refuses a uniform that
 /// isn't a multiple of 16 bytes (the game quits on entering a site): it is
-/// 256.
+/// 272.
 #[derive(ShaderType, Reflect, Clone, Copy, Debug, Default)]
 pub(in crate::dungeon_map::sight_lines) struct MaskParams {
     /// The corner of the mask with the smallest world `x` and `z`.
@@ -65,6 +65,9 @@ pub(in crate::dungeon_map::sight_lines) struct MaskParams {
     pub(super) rays_read: Vec4,
     /// The sky's light on open ground now (`set_sky`), `w` unused.
     pub(super) sky: Vec4,
+    /// Where radiance's light lies (`radiance_floors::ProbeGrid`, its own
+    /// area, snapped to the probes): corner `xy`, one over its size `zw`.
+    pub(super) radiance_place: Vec4,
 }
 
 impl MaskParams {

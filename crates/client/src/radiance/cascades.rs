@@ -10,12 +10,13 @@ use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
 use bevy::sprite_render::Material2d;
 
-use super::SCENE_PIXELS;
 use super::jump_flood::FINISHED;
 use super::pass::CascadePass;
 use super::targets::Targets;
+use super::targets::scene_pixels;
 use super::tuning::Tuning;
-use crate::dungeon_map::radiance_floors::{Daylight, MaskArea};
+use crate::dungeon_map::radiance_floors::Grid;
+use crate::dungeon_map::radiance_floors::{Daylight, ProbeGrid};
 
 /// Order matches `cascade.wesl`; 96 bytes.
 #[derive(ShaderType, Clone, Copy, Debug, Default)]
@@ -70,21 +71,20 @@ impl Material2d for CascadeMaterial {
     }
 }
 
-/// Cascade `i`'s numbers over `area` (its smallest corner and size).
-fn params_of(tuning: &Tuning, i: usize, (min, size): (Vec2, Vec2), sky: Vec3) -> CascadeParams {
-    let spacing = size / tuning.probes as f32;
-    let length = tuning.interval * (spacing.x + spacing.y) / 2.0;
+/// Cascade `i`'s numbers over the probe grid.
+fn params_of(tuning: &Tuning, i: usize, grid: &Grid, sky: Vec3) -> CascadeParams {
+    let length = tuning.interval * grid.spacing();
     let top = i + 1 >= tuning.cascades;
     let next = if top { i } else { i + 1 };
     CascadeParams {
-        area_min: min,
-        area_size: size,
-        probes: Vec2::splat(tuning.probes_of(i) as f32),
+        area_min: grid.min,
+        area_size: grid.size(),
+        probes: Tuning::probes_of(grid.probes, i).as_vec2(),
         tile: tuning.tile_of(i).as_vec2(),
-        next_probes: Vec2::splat(tuning.probes_of(next) as f32),
+        next_probes: Tuning::probes_of(grid.probes, next).as_vec2(),
         next_tile: tuning.tile_of(next).as_vec2(),
         interval: tuning.interval_of(i) * length,
-        scene_size: Vec2::splat(SCENE_PIXELS as f32),
+        scene_size: scene_pixels(grid.probes).as_vec2(),
         branching: tuning.branching as f32,
         top: if top { 1.0 } else { 0.0 },
         steps: tuning.steps as f32,
@@ -96,20 +96,19 @@ fn params_of(tuning: &Tuning, i: usize, (min, size): (Vec2, Vec2), sky: Vec3) ->
 /// Follows the tuning, the area and the sky.
 pub(super) fn tune(
     tuning: Res<Tuning>,
-    (area, daylight): (Res<MaskArea>, Res<Daylight>),
+    (grid, daylight): (Res<ProbeGrid>, Res<Daylight>),
     passes: Query<(&CascadePass, &MeshMaterial2d<CascadeMaterial>)>,
     mut materials: ResMut<Assets<CascadeMaterial>>,
 ) {
-    let Some((min, max)) = area.0 else {
+    let Some(placed) = grid.0 else {
         return;
     };
-    if !tuning.is_changed() && !area.is_changed() && !daylight.is_changed() {
+    if !tuning.is_changed() && !grid.is_changed() && !daylight.is_changed() {
         return;
     }
     for (pass, material) in &passes {
         if let Some(mut stored) = materials.get_mut(&material.0) {
-            let area = (min, max - min);
-            stored.params = params_of(&tuning, pass.0, area, daylight.sky);
+            stored.params = params_of(&tuning, pass.0, &placed, daylight.sky);
         }
     }
 }

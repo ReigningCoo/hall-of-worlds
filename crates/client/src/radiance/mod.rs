@@ -15,12 +15,14 @@ mod bounce;
 mod cascades;
 #[cfg(feature = "debug-api")]
 mod debug_api;
+mod disc_material;
 mod discs;
 #[cfg(feature = "debug-api")]
 mod gpu_times;
 mod jump_flood;
 mod light;
 mod pass;
+mod rebind;
 mod scene;
 mod setting;
 mod show;
@@ -35,7 +37,11 @@ use bevy::sprite_render::Material2dPlugin;
 use crate::common::GameView;
 use crate::dungeon_map::radiance_floors::MaskPlaced;
 
-/// The scene's pixels each way, over the sight mask's area.
+/// The scene's pixels each way for each of cascade 0's probes.
+const SCENE_PER_PROBE: u32 = 2;
+
+/// The most scene pixels each way (the jump flood's passes are for this
+/// many), so at most half as many probes.
 const SCENE_PIXELS: u32 = 512;
 
 /// The most cascades there can be (cameras made for each).
@@ -63,6 +69,7 @@ impl Plugin for RadiancePlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins((
             Material2dPlugin::<areas::AreaMaterial>::default(),
+            Material2dPlugin::<disc_material::DiscMaterial>::default(),
             Material2dPlugin::<bounce::BounceMaterial>::default(),
             Material2dPlugin::<jump_flood::SeedMaterial>::default(),
             Material2dPlugin::<jump_flood::JumpMaterial>::default(),
@@ -74,11 +81,13 @@ impl Plugin for RadiancePlugin {
         .init_resource::<tuning::Tuning>()
         .init_resource::<stats::FrameTime>()
         .add_systems(Startup, (targets::make, pass::spawn_passes).chain())
+        .add_systems(Update, tuning::ask_grid.before(MaskPlaced))
         .add_systems(
             Update,
             (
                 setting::follow_setting,
                 targets::fit,
+                rebind::rebind,
                 scene::place_scene,
                 walls::rebuild_walls,
                 areas::rebuild_areas,

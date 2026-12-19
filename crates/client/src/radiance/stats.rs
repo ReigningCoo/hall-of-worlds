@@ -4,8 +4,9 @@
 use bevy::prelude::*;
 
 use super::setting::drawing;
-use super::tuning::Tuning;
+use super::tuning::{Tuning, base_probes};
 use crate::common::{RadianceLight, ViewStats};
+use crate::dungeon_map::radiance_floors::ProbeGrid;
 
 /// How often the line is written again, in seconds.
 const EVERY: f32 = 0.5;
@@ -18,7 +19,7 @@ pub(super) struct FrameTime(pub(super) f32);
 /// Puts the line at the end of the stats, replacing the last one.
 pub(super) fn add_stats(
     time: Res<Time>,
-    tuning: Res<Tuning>,
+    (tuning, grid): (Res<Tuning>, Res<ProbeGrid>),
     light: Res<RadianceLight>,
     mut stats: ResMut<ViewStats>,
     mut frame: ResMut<FrameTime>,
@@ -31,10 +32,11 @@ pub(super) fn add_stats(
         return;
     }
     *since = 0.0;
+    let probes = base_probes(&grid);
     let line = if drawing(&light) {
         format!(
-            ", radiance {}² probes ×{} {} cascades",
-            tuning.probes, tuning.branching, tuning.cascades
+            ", radiance {}×{} probes ({} a cell, ×{}) {} cascades",
+            probes.x, probes.y, tuning.per_cell, tuning.branching, tuning.cascades
         )
     } else {
         ", radiance off".to_string()
