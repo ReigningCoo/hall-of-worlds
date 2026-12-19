@@ -2499,9 +2499,9 @@ A character has one own room at the inn (owner, 2026-12-17): `shared::inn::RoomT
 
 ## 2026-12-18: Global illumination by world-space 2D radiance cascades, visual only
 
-Owner, 2026-12-18 (radiance cascades plan, `radiance-cascades.md`). Light worked out by radiance cascades (Sannikov) in 2D over the level's floor plane, in world space, not screen space: our levels are cell grids seen from above. Purely visual: `LightGrid`, `Sight` and every rule on light and sight are unchanged, and the cell light stays the fallback behind Graphics › Lighting. Fragment passes only (no compute, no storage), so the WebGL 2 rules hold and the browser can run it; the owner judges its cost there. Bounces from the start, by feeding last frame's light back in.
+Owner, 2026-12-18 (radiance cascades plan, `radiance-cascades.md`). Light worked out by radiance cascades (Sannikov) in 2D over the level's floor plane, in world space, not screen space: our levels are cell grids seen from above. Purely visual: `LightGrid`, `Sight` and every rule on light and sight are unchanged. Fragment passes only (no compute, no storage), so the WebGL 2 rules hold and the browser can run it; the owner judges its cost there. Bounces from the start, by feeding last frame's light back in.
 
-Owner, 2026-12-19: radiance becomes the only look. The cell shading (vertex colours) is removed in the plan's PR 7, and Graphics › Lighting becomes quality levels (Low, Medium, High, perhaps Ultra), Low running wherever the game runs; `LightGrid` and the light rules stay.
+Owner, 2026-12-19: radiance becomes the only look. The cell shading (vertex colours) is removed (built in the plan's PR 7: meshes keep only tint and shading, every surface takes radiance, the Hall lit evenly), and Graphics › Lighting becomes quality levels, Low running wherever the game runs; `LightGrid` and the light rules stay. As built: Low, Medium and High (Ultra left out, as High already fills the 512² scene); Low is 2 probes a cell, ×2, no distance field and no bounces, and where float pictures can't be drawn to (WebGL 2 without `EXT_color_buffer_float`) every level falls back to it with light squeezed into 8-bit sRGB pictures (`L/(L+1)`). Old saved Cells and Radiance load as the default: Low on phones, Medium elsewhere.
 
 ## 2026-12-19: Mills 5 × 5 with turning sails, made smaller in place
 

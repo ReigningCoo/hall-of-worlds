@@ -1,7 +1,6 @@
-//! A surface lit by radiance cascades (`common::RadianceLit`) in place of the
-//! cell light: floors by the light from every way, upright faces by what
-//! comes towards them, the sky's light included (`sight_mask.wesl`'s
-//! `lit_by_radiance`).
+//! A surface lit by radiance cascades (`common::RadianceLit`): floors by the
+//! light from every way, upright faces by what comes towards them, the sky's
+//! light included (`sight_mask.wesl`'s `lit_by_radiance`).
 
 use bevy::prelude::*;
 
@@ -14,9 +13,12 @@ pub enum Takes {
     /// Every face: those facing up by the light where they are, upright ones
     /// by the light towards them (floors, ground, furniture).
     All,
-    /// Upright faces only: the tops keep the cell light (walls, doors,
-    /// frames), as inside a wall there is no light to read.
+    /// Upright faces by the light towards them, tops by the brightest light
+    /// beside them (walls, doors, frames), as inside a wall there is no
+    /// light to read.
     Upright,
+    /// By the sky's light alone (roofs, mill sails): over the rooms below.
+    Sky,
 }
 
 impl Takes {
@@ -24,23 +26,14 @@ impl Takes {
         match self {
             Self::All => 1.0,
             Self::Upright => 2.0,
+            Self::Sky => 3.0,
         }
     }
-
-    /// Whether a face with this normal takes radiance's light.
-    pub fn takes(self, normal: Vec3) -> bool {
-        self == Self::All || is_upright(normal)
-    }
-}
-
-/// Whether a face stands upright, as the shader tells (`UPRIGHT`).
-pub fn is_upright(normal: Vec3) -> bool {
-    normal.y.abs() < 0.5
 }
 
 impl SightMask {
-    /// Lights the surface's `takes` faces from radiance cascades, or all of
-    /// it by the vertex colours again (`None`).
+    /// Lights the surface from radiance cascades as `takes` says, or by its
+    /// vertex colours alone (`None`: the Hall of Worlds).
     pub fn set_light(&mut self, lit: Option<&RadianceLit>, takes: Takes) {
         let params = &mut self.params;
         match lit {
@@ -48,6 +41,7 @@ impl SightMask {
                 params.radiance = takes.value();
                 params.rays_read =
                     Vec4::new(lit.tile.x as f32, lit.tile.y as f32, lit.gain, lit.least);
+                params.sky.w = if lit.packed { 1.0 } else { 0.0 };
                 self.light = Some(lit.light.clone());
                 self.rays = Some(lit.rays.clone());
             }
@@ -69,6 +63,6 @@ impl SightMask {
     /// The sky's light on open ground now (`radiance_floors::Daylight`):
     /// nothing lit is brighter than full light unless the sky is.
     pub fn set_sky(&mut self, sky: Vec3) {
-        self.params.sky = sky.extend(0.0);
+        self.params.sky = sky.extend(self.params.sky.w);
     }
 }

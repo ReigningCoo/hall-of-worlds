@@ -6,6 +6,7 @@
 // The reading of radiance follows `sight_mask.wesl` (`radiance_at`,
 // `radiance_towards`, `with_ambient`); keep the two alike.
 
+import super::radiance::packing::read;
 import bevy_pbr::render::{
     forward_io::{FragmentOutput, VertexOutput},
     pbr_fragment::pbr_input_from_standard_material,
@@ -18,8 +19,9 @@ struct ModelLight {
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> model: ModelLight;
-// Three texels: (origin, per unit) of radiance's area; the sky's light now;
-// (gain, least light, cascade 0's tile).
+// Three texels: (origin, per unit) of radiance's area; the sky's light now
+// and 1 when its light is kept in 8 bits; (gain, least light, cascade 0's
+// tile).
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var place: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var radiance_light: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(103) var radiance_rays: texture_2d<f32>;
@@ -41,13 +43,14 @@ struct Place {
     tile: vec2<i32>,
     gain: f32,
     least: f32,
+    packed: bool,
 }
 
 fn read_place() -> Place {
     let first = textureLoad(place, vec2<i32>(0, 0), 0);
     let second = textureLoad(place, vec2<i32>(1, 0), 0);
     let third = textureLoad(place, vec2<i32>(2, 0), 0);
-    return Place(first.xy, first.zw, second.rgb, vec2<i32>(third.zw), third.x, third.y);
+    return Place(first.xy, first.zw, second.rgb, vec2<i32>(third.zw), third.x, third.y, second.w > 0.5);
 }
 
 // One of the four texels round a place (`low` its corner, in texels),
@@ -70,7 +73,8 @@ fn radiance_at(p: Place, at: vec2<f32>) -> vec3<f32> {
     var light = vec3<f32>(0.0);
     for (var corner = 0; corner < 4; corner++) {
         let texel = corner_texel(low, corner, size);
-        light += textureLoad(radiance_light, texel, 0).rgb * corner_weight(spot - low, corner);
+        let found = read(textureLoad(radiance_light, texel, 0).rgb, p.packed);
+        light += found * corner_weight(spot - low, corner);
     }
     return light;
 }
@@ -86,7 +90,8 @@ fn probe_towards(p: Place, probe: vec2<i32>, facing: vec2<f32>) -> vec4<f32> {
         let angle = (f32(ray) + 0.5) / f32(rays) * TAU;
         let weight = max(dot(vec2<f32>(cos(angle), sin(angle)), facing), 0.0);
         let texel = probe * p.tile + vec2<i32>(ray % p.tile.x, ray / p.tile.x);
-        sum += vec4<f32>(textureLoad(radiance_rays, texel, 0).rgb * weight, weight);
+        let found = read(textureLoad(radiance_rays, texel, 0).rgb, p.packed);
+        sum += vec4<f32>(found * weight, weight);
     }
     return sum;
 }

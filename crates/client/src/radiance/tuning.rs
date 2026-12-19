@@ -24,12 +24,10 @@ pub(super) enum Show {
     Light,
 }
 
-/// The prototype's knobs.
+/// What Graphics › Lighting's level sets (`quality`), and `client.radiance`
+/// can change while it runs.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub(super) struct Tuning {
-    /// Debug override of Graphics › Lighting: `Some(true)` on whatever it
-    /// says, `Some(false)` off.
-    pub(super) forced: Option<bool>,
     /// Cascade 0's probes a cell each way, pinned to the world grid
     /// (`dungeon_map::ProbeGrid`).
     pub(super) per_cell: f32,
@@ -49,26 +47,21 @@ pub(super) struct Tuning {
     pub(super) gain: f32,
     /// How much of the light reaching a wall it gives back (with its colour).
     pub(super) bounce: f32,
-    /// The most steps a ray takes through the distance field.
+    /// The most steps a ray takes, through the distance field or without.
     pub(super) steps: u32,
+    /// Whether rays skip open floor by a jump-flooded distance field, or
+    /// march in even steps.
+    pub(super) field: bool,
+    /// Light kept in 8-bit pictures, squeezed to fit (`packing.wesl`): where
+    /// float pictures can't be drawn to. No distance field and no bounces then.
+    pub(super) packed: bool,
     pub(super) show: Show,
 }
 
 impl Default for Tuning {
+    /// High's, with float pictures.
     fn default() -> Self {
-        Self {
-            forced: None,
-            per_cell: 4.0,
-            most: 256,
-            branching: 4,
-            cascades: 5,
-            interval: 1.5,
-            strength: 0.25,
-            gain: 1.0,
-            bounce: 0.5,
-            steps: 32,
-            show: Show::Off,
-        }
+        Self::of_level(crate::common::Lighting::High, true)
     }
 }
 

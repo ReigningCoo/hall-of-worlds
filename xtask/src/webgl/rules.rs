@@ -24,7 +24,9 @@ pub(super) fn target_problems(path: &str, text: &str) -> Vec<String> {
     let mut depth = 0;
     for (index, line) in text.lines().enumerate() {
         let place = format!("{path}:{}", index + 1);
-        if line.contains("RENDER_ATTACHMENT") {
+        // Asking whether a format can be drawn to makes no target.
+        let asked = line.contains(".contains(TextureUsages::RENDER_ATTACHMENT)");
+        if line.contains("RENDER_ATTACHMENT") && !asked {
             problems.push(format!(
                 "{place}: make render targets with `Image::new_target_texture`, so their format is checked"
             ));

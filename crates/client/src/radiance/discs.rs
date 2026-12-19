@@ -1,5 +1,5 @@
 //! Lights as glowing discs in the scene: every `LightSource` (lanterns,
-//! others' lights) and the level's fixed lights (`dungeon_map::FixedGlows`:
+//! others' lights, and a dim grey one as far as Darkvision reaches) and the level's fixed lights (`dungeon_map::FixedGlows`:
 //! candles, sconces, glowing fungi, spells' Light), missiles in flight
 //! (`MovingGlows`) and the glows from outside (`Daylight`: lit town windows
 //! just outside their wall, stairs open to the sky), each in its colour,
@@ -17,6 +17,10 @@ use crate::dungeon_map::radiance_floors::{Daylight, FixedGlows, MovingGlows, Pro
 
 /// How far a missile's light reaches, in cells.
 const MISSILE_REACH: u32 = 3;
+
+/// How Darkvision shows the dark past a light (`LightSource::darkvision`):
+/// a dim, cool grey, without colour.
+const DARKVISION_LIGHT: Vec3 = Vec3::new(0.32, 0.36, 0.4);
 
 /// A disc's radius, in cells.
 const DISC_CELLS: f32 = 0.2;
@@ -57,17 +61,17 @@ pub(super) fn sync_discs(
     let disc = DISC_CELLS * CELL_SIZE;
     let side = square_side(disc, pixel);
     let origin = heights.origin;
-    let moving = sources
-        .iter()
-        .filter(|(light, _)| light.radius > 0)
-        .map(|(light, at)| {
-            let place = origin.cells(at.x, at.y) * CELL_SIZE;
-            (
-                place,
-                LinearRgba::from(light.colour).to_vec3(),
-                light.radius,
-            )
-        });
+    let moving = sources.iter().flat_map(|(light, at)| {
+        let place = origin.cells(at.x, at.y) * CELL_SIZE;
+        let colour = LinearRgba::from(light.colour).to_vec3();
+        let lit = (light.radius > 0).then_some((place, colour, light.radius));
+        let dim = (light.darkvision > light.radius).then_some((
+            place,
+            DARKVISION_LIGHT,
+            light.darkvision,
+        ));
+        lit.into_iter().chain(dim)
+    });
     let staying = fixed
         .0
         .iter()
@@ -100,7 +104,7 @@ pub(super) fn sync_discs(
         // away, so this gives `strength` of its colour at its own radius.
         let reach = std::f32::consts::PI * radius as f32 / DISC_CELLS;
         let glow = colour * tuning.strength * reach;
-        let wanted = DiscParams::new(glow, disc, pixel);
+        let wanted = DiscParams::new(glow, disc, pixel, tuning.packed);
         if materials
             .get(&material.0)
             .is_some_and(|it| it.params != wanted)

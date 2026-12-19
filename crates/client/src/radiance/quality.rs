@@ -1,0 +1,82 @@
+//! Graphics › Lighting's levels (radiance cascades plan PR 7): the sizes and
+//! passes each sets, and Low's 8-bit pictures where float ones can't be
+//! drawn to (WebGL 2 without `EXT_color_buffer_float`).
+
+use bevy::prelude::*;
+use bevy::render::render_resource::{TextureFormat, TextureUsages};
+use bevy::render::renderer::RenderAdapter;
+
+use super::tuning::{Show, Tuning};
+use crate::common::{Lighting, Preferences};
+
+/// Whether float pictures can be drawn to here, found once the graphics card
+/// is known; `client.radiance` can say no to try Low's 8-bit pictures.
+#[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct FloatTargets(pub(super) bool);
+
+/// Asks the graphics card whether it can draw to `Rgba16Float`.
+pub(super) fn find_float_targets(mut commands: Commands, adapter: Option<Res<RenderAdapter>>) {
+    let Some(adapter) = adapter else {
+        return;
+    };
+    let features = adapter.get_texture_format_features(TextureFormat::Rgba16Float);
+    let drawable = features
+        .allowed_usages
+        .contains(TextureUsages::RENDER_ATTACHMENT);
+    if !drawable {
+        info!("Float pictures can't be drawn to: lighting stays at Low in 8 bits");
+    }
+    commands.insert_resource(FloatTargets(drawable));
+}
+
+impl Tuning {
+    /// A level's tuning; without float pictures every level is Low, packed.
+    pub(super) fn of_level(level: Lighting, floats: bool) -> Self {
+        let level = if floats { level } else { Lighting::Low };
+        // Cascade 0's probes a cell, the most each way (the scene twice
+        // that), rays ×2 or ×4 a cascade, cascades, steps, the distance field
+        // and bounces.
+        let (per_cell, most, branching, cascades, steps, field, bounce) = match level {
+            Lighting::Low => (2.0, 128, 2, 6, 48, false, 0.0),
+            Lighting::Medium => (4.0, 128, 4, 5, 32, true, 0.5),
+            Lighting::High => (4.0, 256, 4, 5, 32, true, 0.5),
+        };
+        Self {
+            per_cell,
+            most,
+            branching,
+            cascades,
+            interval: 1.5,
+            strength: 0.25,
+            gain: 1.0,
+            bounce,
+            steps,
+            field,
+            packed: !floats,
+            show: Show::Off,
+        }
+    }
+}
+
+/// Sets the tuning by the level chosen, when it or what can be drawn to
+/// changes; what `client.radiance` shows is kept.
+pub(super) fn follow_quality(
+    preferences: Res<Preferences>,
+    floats: Res<FloatTargets>,
+    mut tuning: ResMut<Tuning>,
+    mut followed: Local<Option<(Lighting, FloatTargets)>>,
+) {
+    let wanted = (preferences.graphics.lighting, *floats);
+    if *followed == Some(wanted) {
+        return;
+    }
+    *followed = Some(wanted);
+    let show = tuning.show;
+    tuning.set_if_neq(Tuning {
+        show,
+        ..Tuning::of_level(wanted.0, wanted.1.0)
+    });
+}
+
+#[cfg(test)]
+mod tests;

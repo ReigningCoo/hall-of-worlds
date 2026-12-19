@@ -468,17 +468,13 @@ fn sides_face_the_camera_by_its_position() {
 #[test]
 fn light_fades_and_stops_at_walls() {
     let level = Level::test_room();
-    let mut light = LightGrid::new(&level);
-    light.add_light(&level, (0, 0), 6, Vec3::ONE);
-    assert_eq!(light.at(0, 0), Vec3::ONE);
-    assert!(light.at(3, 0).x < light.at(1, 0).x);
-    assert!(light.at(6, 0).x > 0.0);
-    assert_eq!(light.at(7, 0), Vec3::ZERO);
+    let lit: std::collections::BTreeMap<_, _> = reach(&level, (0, 0), 6).into_iter().collect();
+    assert_eq!(lit[&(0, 0)], 1.0);
+    assert!(lit[&(3, 0)] < lit[&(1, 0)]);
+    assert!(lit[&(6, 0)] > 0.0);
+    assert!(!lit.contains_key(&(7, 0)));
     // Behind the short wall.
-    assert_eq!(light.at(-3, 0), Vec3::ZERO);
-    // Lights add up but never go past full.
-    light.add_light(&level, (1, 0), 6, Vec3::ONE);
-    assert_eq!(light.at(0, 0), Vec3::ONE);
+    assert!(!lit.contains_key(&(-3, 0)));
 }
 
 #[test]

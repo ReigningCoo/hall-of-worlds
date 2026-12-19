@@ -58,6 +58,30 @@ impl Built {
         Self::StoneBlocks,
     ];
 
+    /// Whether it is a roof's surface.
+    pub fn is_roof(self) -> bool {
+        matches!(
+            self,
+            Self::MudAndSticks | Self::Thatch | Self::Shingles | Self::ClayTiles | Self::Slates
+        )
+    }
+
+    /// Whether it is a wall's surface: a building's or round a site.
+    pub fn is_wall(self) -> bool {
+        matches!(
+            self,
+            Self::Wattle
+                | Self::Timber
+                | Self::Plaster
+                | Self::Brick
+                | Self::Stone
+                | Self::Palisade
+                | Self::PlankWall
+                | Self::RoughStone
+                | Self::StoneBlocks
+        )
+    }
+
     /// A road's surface (a bridge is boards), or `None` for any other cell.
     pub fn of_road(cell: Cell) -> Option<Self> {
         Some(match cell {

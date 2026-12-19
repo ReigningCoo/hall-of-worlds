@@ -10,6 +10,7 @@ import bevy_pbr::render::{
     pbr_functions::{alpha_discard, main_pass_post_lighting_processing},
 };
 import super::liquid::{Look, liquid_texel};
+import super::radiance::packing::read;
 @if(VIEW_TRANSMISSION_TEXTURE) import super::haze::haze_fragment;
 
 struct Mask {
@@ -36,7 +37,7 @@ struct Mask {
     // colour (those without are swapped for plain copies on the CPU).
     plain: f32,
     // 1 when `relief_map` holds the picture's normal map, shaded against
-    // `KEY_LIGHT` on top of the baked light.
+    // `KEY_LIGHT` on top of the light.
     relief: f32,
     // The outside ground (`outdoor_ground`): the cell `ground_map`'s first
     // texel is for, and its cells across and down (0: not the ground).
@@ -49,9 +50,9 @@ struct Mask {
     // Heat haze (`haze.wesl`): how far, in world units, what is behind is
     // bent at most; 0 for every other surface.
     haze: f32,
-    // How the surface takes radiance cascades' light in place of the vertex
-    // colours' lamps (`Takes`): 0 not at all, 1 every face, 2 upright faces
-    // only.
+    // How the surface takes radiance cascades' light (`Takes`): 0 not at all
+    // (the Hall, other floors), 1 every face, 2 upright faces towards them
+    // and tops beside them, 3 the sky's light alone.
     radiance: f32,
     // Mip levels of the base picture and of `ground_layers` (0: not known
     // yet): WebGL 2 has no `textureNumLevels`.
@@ -65,7 +66,8 @@ struct Mask {
     // Cascade 0's tile of directions in `radiance_rays`, its gain and the
     // least light, as the gather applies them.
     rays_read: vec4<f32>,
-    // The sky's light on open ground now (`rgb`); `w` unused.
+    // The sky's light on open ground now (`rgb`); `w` 1 when radiance's
+    // light is kept in 8 bits (`radiance/packing.wesl`).
     sky: vec4<f32>,
     // Where radiance's light lies (`ProbeGrid`, pinned to the world, not the
     // mask's area): its corner (`xy`) and one over its size (`zw`). 272
@@ -101,7 +103,7 @@ const WEDGE_NEAR: f32 = 4.8;
 
 // The fixed light the normal maps are shaded against: from high up, towards
 // the camera's usual left (world x west, z north), and how much the relief
-// may lighten or darken the baked light.
+// may lighten or darken the light.
 const KEY_LIGHT: vec3<f32> = vec3<f32>(-0.45, 0.8, -0.4);
 const RELIEF_STRENGTH: f32 = 0.9;
 const RELIEF_LEAST: f32 = 0.45;
@@ -260,7 +262,7 @@ fn radiance_at(at: vec2<f32>) -> vec3<f32> {
         let offset = vec2<i32>(corner % 2, corner / 2);
         let texel = clamp(vec2<i32>(low) + offset, vec2<i32>(0), most);
         let weight = mix(1.0 - t.x, t.x, f32(offset.x)) * mix(1.0 - t.y, t.y, f32(offset.y));
-        light += textureLoad(radiance_light, texel, 0).rgb * weight;
+        light += read(textureLoad(radiance_light, texel, 0).rgb, mask.sky.w > 0.5) * weight;
     }
     return light;
 }
@@ -297,7 +299,8 @@ fn probe_towards(probe: vec2<i32>, facing: vec2<f32>) -> vec4<f32> {
         let angle = (f32(ray) + 0.5) / f32(rays) * TAU;
         let weight = max(dot(vec2<f32>(cos(angle), sin(angle)), facing), 0.0);
         let texel = probe * tile + vec2<i32>(ray % tile.x, ray / tile.x);
-        sum += vec4<f32>(textureLoad(radiance_rays, texel, 0).rgb * weight, weight);
+        let ray_light = read(textureLoad(radiance_rays, texel, 0).rgb, mask.sky.w > 0.5);
+        sum += vec4<f32>(ray_light * weight, weight);
     }
     return sum;
 }
@@ -329,18 +332,39 @@ fn radiance_towards(at: vec2<f32>, facing: vec2<f32>) -> vec3<f32> {
     return max(light, vec3<f32>(mask.rays_read.w));
 }
 
-// A face's light on Radiance (`mask.radiance`), from its vertex colour:
-// only its own tint and shading where radiance lights it (`tint`), the cell
-// light still on the tops of walls (2), as there is no light inside a wall
-// to read. Upright faces take what radiance sends towards them a probe's
-// spacing in front of them, faces up what it has where they are; the sky's
-// light is in radiance's.
+// The brightest of radiance's light either side of a place, two probes'
+// spacing away each way: for the tops of walls, inside which there is no
+// light to read.
+fn radiance_beside(at: vec2<f32>) -> vec3<f32> {
+    let away = probe_spacing() * 2.0;
+    var light = vec3<f32>(0.0);
+    for (var side = 0; side < 4; side++) {
+        var offset = vec2<f32>(away, 0.0);
+        if side % 2 == 1 {
+            offset = -offset;
+        }
+        if side >= 2 {
+            offset = offset.yx;
+        }
+        light = max(light, radiance_at(at + offset));
+    }
+    return light;
+}
+
+// A face's light (`mask.radiance`), from its vertex colour, which holds only
+// its own tint and shading: radiance brings all the light. Upright faces take
+// what radiance sends towards them a probe's spacing in front of them, faces
+// up what it has where they are; the tops of walls (2) the brightest beside
+// them, roofs (3) the sky's light alone. The sky's light is in radiance's.
 fn lit_by_radiance(tint: vec3<f32>, at: vec2<f32>, normal: vec3<f32>) -> vec3<f32> {
+    if mask.radiance > 2.5 {
+        return tint * with_ambient(mask.sky.rgb);
+    }
     let flat = normal.xz;
     let upright = abs(normal.y) < UPRIGHT && dot(flat, flat) > 0.0001;
     if !upright {
         if mask.radiance > 1.5 {
-            return tint;
+            return tint * with_ambient(radiance_beside(at));
         }
         return tint * with_ambient(radiance_at(at));
     }
@@ -357,8 +381,8 @@ fn sepia(colour: vec3<f32>) -> vec3<f32> {
     return pow(toned, vec3<f32>(GAMMA));
 }
 
-// A liquid's surface (`mask.liquid`), drawn from its look: lit by the baked
-// light and the key light, with its glow shining whatever the light, in
+// A liquid's surface (`mask.liquid`), drawn from its look: lit by `in`'s
+// colour (radiance's light on it) and the key light, with its glow shining whatever the light, in
 // sepia when remembered. Its picture coordinates are how it flows there
 // (mesh/flow.rs).
 fn liquid_fragment(in: VertexOutput, is_front: bool, normal: vec3<f32>) -> FragmentOutput {
@@ -444,12 +468,6 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         }
     }
 
-    if mask.liquid[0].x > 0.5 {
-        return liquid_fragment(in, is_front, normal);
-    }
-
-    // On the level's own count, not the drawing origin's.
-    let world = in.world_position.xyz + vec3<f32>(mask.world_shift.x, 0.0, mask.world_shift.y);
     var input = in;
     @if(VERTEX_COLORS) {
         if mask.radiance > 0.5 {
@@ -457,6 +475,12 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
             input.color = vec4<f32>(lit, in.color.a);
         }
     }
+    if mask.liquid[0].x > 0.5 {
+        return liquid_fragment(input, is_front, normal);
+    }
+
+    // On the level's own count, not the drawing origin's.
+    let world = in.world_position.xyz + vec3<f32>(mask.world_shift.x, 0.0, mask.world_shift.y);
     if mask.repeat > 0.0 {
         input.uv = world_uv(world, normal) / mask.repeat;
     }
@@ -491,7 +515,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         return out;
     }
     // Sepia and plain colours are worked out from the picture itself, before
-    // the material's and the vertices' colours (the baked light) multiply it.
+    // the material's and the vertices' colours (radiance's light) multiply it.
     let levels = mask.levels.x;
     let plain = mask.plain > 0.5 && levels > 1.5;
     if mask.sepia > 0.5 || plain {
@@ -534,7 +558,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         pbr_input.material.base_color,
     );
     var out: FragmentOutput;
-    // Unlit: the light is baked into the vertex colours, so real lights would
+    // Unlit: radiance (or the Hall's even light) is in the colour, so real lights would
     // only add a shine.
     out.color = pbr_input.material.base_color;
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);

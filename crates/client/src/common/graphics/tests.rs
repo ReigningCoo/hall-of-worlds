@@ -81,3 +81,15 @@ fn render_scale_still_applies_below_max_resolution() {
     // 1440 of 1620 lines would be 0.89: Render Scale's half is less.
     assert_eq!(prefs.drawn_share(1620), 0.5);
 }
+
+#[test]
+fn presets_set_the_lighting() {
+    assert_eq!(Preset::Low.prefs().lighting, Lighting::Low);
+    assert_eq!(Preset::Medium.prefs().lighting, Lighting::default());
+    assert_eq!(Preset::High.prefs().lighting, Lighting::High);
+    let changed = GraphicsPrefs {
+        lighting: Lighting::Low,
+        ..Preset::High.prefs()
+    };
+    assert_eq!(changed.preset(), None);
+}

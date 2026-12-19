@@ -14,6 +14,7 @@
 // probes under the sky have the sky's light themselves, from every way.
 
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
+import super::packing::{read, store};
 
 struct Cascade {
     area_min: vec2<f32>,
@@ -31,7 +32,9 @@ struct Cascade {
     steps: f32,
     // 1 for cascade 0, whose probes under the sky have its light.
     first: f32,
-    // The sky's light on open ground (`rgb`); `w` unused. 96 bytes in all.
+    // The sky's light on open ground (`rgb`); `w` flags: 1 rays skip by the
+    // distance field, else march evenly; 2 light kept in 8 bits
+    // (`packing.wesl`). 96 bytes in all.
     sky: vec4<f32>,
 }
 
@@ -48,6 +51,16 @@ const MOST_BRANCHING: i32 = 4;
 // A scene pixel's alpha: under the sky over this, blocking over `BLOCKS`.
 const SKY: f32 = 0.1;
 const BLOCKS: f32 = 0.5;
+
+// Whether rays skip open floor by the distance field (`sky.w`'s 1).
+fn by_field() -> bool {
+    return (i32(params.sky.w + 0.5) & 1) != 0;
+}
+
+// Whether light is kept in 8 bits (`sky.w`'s 2).
+fn packed() -> bool {
+    return (i32(params.sky.w + 0.5) & 2) != 0;
+}
 
 // The scene pixel at a place, or none (alpha 0) outside the area.
 fn scene_at(place: vec2<f32>) -> vec4<f32> {
@@ -92,6 +105,8 @@ fn sky_over(place: vec2<f32>) -> bool {
 fn march(start: vec2<f32>, way: vec2<f32>, a: f32, b: f32) -> vec4<f32> {
     let texel = params.area_size / params.scene_size;
     let least_step = min(texel.x, texel.y) * 0.5;
+    // Without the field, even steps over the interval.
+    let even_step = max((b - a) / max(params.steps, 1.0), least_step);
     let reach = length(texel) * 0.5;
     let indoors = roofed(start + way * a);
     var t = a;
@@ -106,10 +121,14 @@ fn march(start: vec2<f32>, way: vec2<f32>, a: f32, b: f32) -> vec4<f32> {
         let at = vec2<i32>(pixel);
         let found = textureLoad(scene, at, 0);
         if found.a > BLOCKS {
-            return vec4<f32>(found.rgb, 0.0);
+            return vec4<f32>(read(found.rgb, packed()), 0.0);
         }
         if indoors && found.a > SKY {
             return vec4<f32>(params.sky.rgb, 0.0);
+        }
+        if !by_field() {
+            t += even_step;
+            continue;
         }
         let nearest = textureLoad(distance_field, at, 0);
         if nearest.z < 0.5 {
@@ -143,7 +162,7 @@ fn from_above(at: vec2<f32>, index: i32) -> vec3<f32> {
             }
             let ray = index * branching + m;
             let texel = probe * tile + vec2<i32>(ray % tile.x, ray / tile.x);
-            sum += textureLoad(above, texel, 0).rgb;
+            sum += read(textureLoad(above, texel, 0).rgb, packed());
         }
         light += sum / f32(branching) * weight;
     }
@@ -171,5 +190,5 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     if params.first > 0.5 && sky_over(at) {
         found = vec4<f32>(found.rgb + params.sky.rgb, found.a);
     }
-    return found;
+    return vec4<f32>(store(found.rgb, packed()), found.a);
 }

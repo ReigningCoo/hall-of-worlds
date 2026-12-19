@@ -20,6 +20,11 @@ use super::{
 #[derive(Component)]
 pub(super) struct RadianceCamera;
 
+/// The distance field's cameras and materials (its seeds and jumps), drawn
+/// only when the tuning asks for it (`Tuning::field`).
+#[derive(Component, Clone, Copy)]
+pub(super) struct FieldPass;
+
 /// A cascade's camera and material, by cascade.
 #[derive(Component, Clone, Copy)]
 pub(super) struct CascadePass(pub(super) usize);
@@ -48,7 +53,8 @@ pub(super) fn pass_camera(target: Handle<Image>, order: isize, layer: usize) -> 
         DebandDither::Disabled,
         Msaa::Off,
         RenderLayers::layer(layer),
-        // Float pictures keep light over 1 only through an HDR view.
+        // Float pictures keep light over 1 only through an HDR view
+        // (`setting` takes it off for 8-bit pictures).
         Hdr,
     )
 }
@@ -99,7 +105,7 @@ pub(super) fn spawn_passes(
     spawn_one(&mut commands, &quad, material, at, ());
     let material = seeds.add(SeedMaterial::new(&targets));
     let at = (targets.jumps[0].clone(), next(), SEED_LAYER);
-    spawn_one(&mut commands, &quad, material, at, ());
+    spawn_one(&mut commands, &quad, material, at, FieldPass);
     for jump in 0..JUMPS {
         let material = jumps.add(JumpMaterial::new(&targets, jump));
         let to = targets.jumps[(jump + 1) % 2].clone();
@@ -108,7 +114,7 @@ pub(super) fn spawn_passes(
             &quad,
             material,
             (to, next(), JUMP_LAYER + jump),
-            (),
+            FieldPass,
         );
     }
     // The top cascade first: each merges the one above.

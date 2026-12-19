@@ -36,7 +36,8 @@ pub(super) struct CascadeParams {
     steps: f32,
     /// 1 for cascade 0, whose probes under the sky have its light.
     first: f32,
-    /// The sky's light on open ground, `w` unused.
+    /// The sky's light on open ground; `w` flags: 1 by the distance field,
+    /// 2 light kept in 8 bits.
     sky: Vec4,
 }
 
@@ -89,8 +90,15 @@ fn params_of(tuning: &Tuning, i: usize, grid: &Grid, sky: Vec3) -> CascadeParams
         top: if top { 1.0 } else { 0.0 },
         steps: tuning.steps as f32,
         first: if i == 0 { 1.0 } else { 0.0 },
-        sky: sky.extend(0.0),
+        sky: sky.extend(flags(tuning)),
     }
+}
+
+/// `cascade.wesl`'s flags.
+fn flags(tuning: &Tuning) -> f32 {
+    let field = if tuning.field { 1.0 } else { 0.0 };
+    let packed = if tuning.packed { 2.0 } else { 0.0 };
+    field + packed
 }
 
 /// Follows the tuning, the area and the sky.

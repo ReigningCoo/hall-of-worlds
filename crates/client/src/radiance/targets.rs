@@ -1,6 +1,8 @@
 //! The pictures the passes draw into, kept sized to the tuning and the
 //! probe grid (`dungeon_map::ProbeGrid`: its probes each way follow the
-//! area lit, so the scene and every cascade are resized with it).
+//! area lit, so the scene and every cascade are resized with it). Light is
+//! kept in float pictures, or in 8-bit ones squeezed (`Tuning::packed`)
+//! where float ones can't be drawn to.
 
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureFormat};
@@ -14,7 +16,9 @@ use crate::dungeon_map::radiance_floors::ProbeGrid;
 pub(super) struct Targets {
     /// The surfaces' colours (sRGB, `Rgba8UnormSrgb`).
     pub(super) albedo: Handle<Image>,
-    /// Walls black and lights glowing, alpha 1 where something is.
+    /// Walls black and lights glowing, alpha 1 where something is. This and
+    /// every picture below but `albedo` are `Rgba16Float`, or with 8-bit
+    /// light `Rgba8UnormSrgb` (sRGB keeps dim light finer).
     pub(super) raw: Handle<Image>,
     /// `raw` with walls giving back last frame's light: what rays find.
     pub(super) scene: Handle<Image>,
@@ -27,7 +31,7 @@ pub(super) struct Targets {
     pub(super) light: Handle<Image>,
     /// Stands in for the cascade above the top one, which is never read.
     pub(super) none: Handle<Image>,
-    /// The tuning and cascade 0's probes the sizes are for.
+    /// The tuning and cascade 0's probes the sizes and formats are for.
     sized_for: Option<(Tuning, UVec2)>,
 }
 
@@ -38,6 +42,15 @@ pub(super) fn scene_pixels(probes: UVec2) -> UVec2 {
 
 fn float_target(size: UVec2) -> Image {
     Image::new_target_texture(size.x, size.y, TextureFormat::Rgba16Float, None)
+}
+
+/// The light's pictures' format.
+fn light_format(packed: bool) -> TextureFormat {
+    if packed {
+        TextureFormat::Rgba8UnormSrgb
+    } else {
+        TextureFormat::Rgba16Float
+    }
 }
 
 /// Makes every picture, a pixel each way until `fit` sizes them.
@@ -68,7 +81,9 @@ pub(super) fn make(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     });
 }
 
-/// Resizes every picture when the tuning or the grid changes their sizes.
+/// Resizes every picture when the tuning or the grid changes their sizes,
+/// and makes the light's anew in the other format when 8-bit light is
+/// switched (the passes' materials are bound again by `rebind`).
 pub(super) fn fit(
     (tuning, grid): (Res<Tuning>, Res<ProbeGrid>),
     mut targets: ResMut<Targets>,
@@ -76,14 +91,20 @@ pub(super) fn fit(
 ) {
     let wanted = *tuning;
     let probes = base_probes(&grid);
+    let albedo = targets.albedo.clone();
     let same = |(old, had): &(Tuning, UVec2)| {
-        (old.branching, old.cascades, *had) == (wanted.branching, wanted.cascades, probes)
+        (old.branching, old.cascades, old.packed, *had)
+            == (wanted.branching, wanted.cascades, wanted.packed, probes)
     };
+    let format = light_format(wanted.packed);
     if targets.sized_for.as_ref().is_some_and(same) {
         return;
     }
     let mut resize = |handle: &Handle<Image>, size: UVec2| {
         if let Some(mut image) = images.get_mut(handle) {
+            if handle != &albedo && image.texture_descriptor.format != format {
+                *image = Image::new_target_texture(1, 1, format, None);
+            }
             image.resize(Extent3d {
                 width: size.x.max(1),
                 height: size.y.max(1),
@@ -100,6 +121,7 @@ pub(super) fn fit(
         resize(handle, size);
     }
     resize(&targets.light, probes);
+    resize(&targets.none, UVec2::ONE);
     let scene = scene_pixels(probes);
     for handle in [&targets.albedo, &targets.raw, &targets.scene]
         .into_iter()

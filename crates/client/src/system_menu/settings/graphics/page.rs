@@ -156,11 +156,12 @@ pub(super) static GRAPHICS: Template = html!(
           </select>
         </span>
         <span class="labelled" nowrap
-              title="How light falls in sites: by cells, as the game works it out, or by radiance cascades, softer and bouncing off walls (a prototype, lighting floors only so far). Radiance can make a big difference to speed.">
+              title="How finely the light in sites is worked out: soft shadows, light round corners and off walls. Low is the quickest and runs everywhere; Medium and High are finer and bounce light off walls. Can make a big difference to speed.">
           <label for="lighting" width="240">Lighting</label>
           <select id="lighting" width="200">
-            <option>Cells</option>
-            <option>Radiance</option>
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
           </select>
         </span>
       </div>
