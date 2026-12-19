@@ -57,6 +57,7 @@ pub mod fireplace;
 pub mod flight;
 pub mod floor_sight;
 pub mod flour;
+pub mod fog;
 pub mod food;
 pub mod footwear;
 pub mod fruit;

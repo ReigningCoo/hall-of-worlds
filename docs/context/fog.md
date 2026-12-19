@@ -1,6 +1,6 @@
 # Fog and steam plan
 
-The owner's decisions and the PR list (2026-12-19). PR 1 (this plan) is built; 2 to 8 are not. It was queued after the radiance cascades plan, which is now finished (PR 7, #1043), so the fog drawn on sites (PRs 5 and 6) builds on radiance as the only light in sites.
+The owner's decisions and the PR list (2026-12-19). PR 1 (this plan) and PR 2 (the shared rules: `shared::fog`, `dungeon/fog.rs`) are built; 3 to 8 are not. It was queued after the radiance cascades plan, which is now finished (PR 7, #1043), so the fog drawn on sites (PRs 5 and 6) builds on radiance as the only light in sites.
 
 ## Context
 
@@ -50,7 +50,7 @@ What exists today:
 Every PR after this one needs PR 2. PRs 3 and 4 can go in either order. Radiance is finished, so PRs 5 and 6 need nothing more from it.
 
 1. **The plan:** this file, CLAUDE.md's row, the decisions entry.
-2. **Shared fog rules,** a new `shared::fog`:
+2. **Shared fog rules,** a new `shared::fog` (built):
    - **Data:** `FogDensity`, the sight cost along a line, the muffle share.
    - **On the level:** `Level::fog_at`, `set_spell_fog`, `outdoor_fog` / `set_outdoor_fog`, replacing `clouds.rs`; steam set at 255.
    - **Rules:** `clear_line` adds density up to the limit, `Sight` tells light from sight, `noise::muffled` counts fog.

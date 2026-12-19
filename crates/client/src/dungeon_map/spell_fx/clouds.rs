@@ -1,9 +1,11 @@
-//! Clouds of steam a spell left (magic plan PR 11, `SpellNews::Clouds`): a
-//! few pale puffs over each cell, fading as the cloud clears. A trap going
+//! Fog a spell left (magic plan PR 11, `SpellNews::Clouds`; steam at
+//! `fog::STEAM`): a few pale puffs over each cell, fainter as the fog is
+//! thinner, fading as it clears. A trap going
 //! off (traps plan PR 8, `SpellNews::TrapBurst`) leaves the same puffs in
 //! its burst's colour: fire, spores or dust.
 
 use bevy::prelude::*;
+use shared::fog::FogDensity;
 use shared::spot::Spot;
 use shared::trap::Burst;
 
@@ -18,7 +20,12 @@ const PUFFS: usize = 3;
 const PUFF: f32 = 0.55;
 
 /// Steam's pale grey.
-pub(super) const STEAM: LinearRgba = LinearRgba::new(0.75, 0.78, 0.8, 1.0);
+const STEAM: LinearRgba = LinearRgba::new(0.75, 0.78, 0.8, 1.0);
+
+/// Spell fog `density` thick: steam's grey, as opaque as the fog is thick.
+pub(super) fn fog_colour(density: FogDensity) -> LinearRgba {
+    STEAM.with_alpha(f32::from(density) / f32::from(shared::fog::STEAM))
+}
 
 /// A trap's burst's colour: fire bright orange, spores yellow-green, dust
 /// brown.

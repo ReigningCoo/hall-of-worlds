@@ -58,9 +58,13 @@ pub(crate) fn take_news(
             ServerMessage::Spell(SpellNews::Landed { on, look }) => {
                 queue.pending.push(Queued::Landed(on.clone(), *look));
             }
-            ServerMessage::Spell(SpellNews::Clouds { cells, millis }) => {
+            ServerMessage::Spell(SpellNews::Clouds {
+                cells,
+                millis,
+                density,
+            }) => {
                 let seconds = *millis as f32 / 1000.0;
-                let steam = super::clouds::STEAM;
+                let steam = super::clouds::fog_colour(*density);
                 queue
                     .pending
                     .push(Queued::Clouds(cells.clone(), seconds, steam));

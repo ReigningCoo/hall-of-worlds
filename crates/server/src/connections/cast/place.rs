@@ -8,6 +8,7 @@
 use std::collections::BTreeSet;
 
 use shared::energy::ACTION_TICKS_PER_SECOND;
+use shared::fog::STEAM;
 use shared::protocol::{ServerMessage, SpellNews};
 use shared::spell::{
     Acts, ICE_SECONDS, LIGHT_SECONDS, LIT, STEAM_SECONDS, cloud_cells, frozen_cells,
@@ -60,7 +61,7 @@ pub(super) fn act_on_cells(
         if acts.clouds {
             let until = at.tick + ticks(STEAM_SECONDS);
             for (x, y) in cloud_cells(visit.cells(), cell, count) {
-                world.spell_marks.cloud(visit.plant_key(x, y), until);
+                world.spell_marks.fog(visit.plant_key(x, y), STEAM, until);
                 clouds.insert((x, y));
             }
         }
@@ -74,6 +75,7 @@ pub(super) fn act_on_cells(
         let news = SpellNews::Clouds {
             cells: clouds.into_iter().collect(),
             millis,
+            density: STEAM,
         };
         tell_level(clients, at.present, &ServerMessage::Spell(news));
     }

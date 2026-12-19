@@ -2,6 +2,7 @@
 
 use super::{CELL_UNITS, Level, clear_line};
 use crate::facing::Cone;
+use crate::fog::Through;
 
 /// The cells that can be seen (or lit) from one or more points in a level.
 /// A wall is seen when an open cell touching it (corners too) is.
@@ -54,14 +55,21 @@ impl Sight {
     /// when a straight line between the centres misses every wall, so seeing
     /// is symmetric (if A sees B, B sees A): the rule for the game.
     pub fn add_view(&mut self, level: &Level, x: i64, y: i64, radius: Option<u32>) {
-        self.add(level, x, y, radius, None, false);
+        self.add(level, x, y, radius, None, Look::view(Through::Sight));
+    }
+
+    /// As `add_view`, but for light by the rules: the cells a light at
+    /// `(x, y)` reaches, out to `radius` cells. The same lines, but fog never
+    /// stops light.
+    pub fn add_light(&mut self, level: &Level, x: i64, y: i64, radius: Option<u32>) {
+        self.add(level, x, y, radius, None, Look::view(Through::Light));
     }
 
     /// As `add_view`, but only open cells whose middle is inside `cone` (its
     /// heading's cone or its near circle): what a creature facing a way sees,
     /// by the game's rule. Still symmetric along each line; the cone is not.
     pub fn add_view_in(&mut self, level: &Level, x: i64, y: i64, radius: Option<u32>, cone: &Cone) {
-        self.add(level, x, y, radius, Some(cone), false);
+        self.add(level, x, y, radius, Some(cone), Look::view(Through::Sight));
     }
 
     /// As `add_view`, but open cells count as seen when a line reaches near
@@ -69,7 +77,7 @@ impl Sight {
     /// corridor. Not symmetric, so only for drawing what a viewer can make
     /// out, never for game rules.
     pub fn add_glimpses(&mut self, level: &Level, x: i64, y: i64, radius: Option<u32>) {
-        self.add(level, x, y, radius, None, true);
+        self.add(level, x, y, radius, None, Look::glimpse());
     }
 
     /// As `add_glimpses`, inside `cone` only (`add_view_in`), for drawing.
@@ -81,7 +89,7 @@ impl Sight {
         radius: Option<u32>,
         cone: &Cone,
     ) {
-        self.add(level, x, y, radius, Some(cone), true);
+        self.add(level, x, y, radius, Some(cone), Look::glimpse());
     }
 
     fn add(
@@ -91,7 +99,7 @@ impl Sight {
         y: i64,
         radius: Option<u32>,
         cone: Option<&Cone>,
-        partly: bool,
+        look: Look,
     ) {
         // Nothing can be seen from inside a wall or outside the level.
         if !level.is_open(x, y) {
@@ -107,10 +115,11 @@ impl Sight {
                     continue;
                 }
                 let centre = (cx * CELL_UNITS, cy * CELL_UNITS);
-                let seen = clear_line(level, from, centre)
-                    || (partly
+                let through = look.through;
+                let seen = clear_line(level, from, centre, through)
+                    || (look.partly
                         && GLIMPSE_POINTS.iter().any(|(ox, oy)| {
-                            clear_line(level, from, (centre.0 + ox, centre.1 + oy))
+                            clear_line(level, from, (centre.0 + ox, centre.1 + oy), through)
                         }));
                 if seen {
                     self.reveal(level, cx, cy);
@@ -128,6 +137,30 @@ impl Sight {
                     self.mark(nx, ny);
                 }
             }
+        }
+    }
+}
+
+/// How `Sight::add` looks: what the lines are for, and whether glimpses near
+/// a cell's corners count.
+#[derive(Clone, Copy)]
+struct Look {
+    through: Through,
+    partly: bool,
+}
+
+impl Look {
+    fn view(through: Through) -> Self {
+        Self {
+            through,
+            partly: false,
+        }
+    }
+
+    fn glimpse() -> Self {
+        Self {
+            through: Through::Sight,
+            partly: true,
         }
     }
 }

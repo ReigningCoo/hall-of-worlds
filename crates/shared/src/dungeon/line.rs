@@ -1,15 +1,23 @@
-//! Whether a straight line between two points is clear of walls.
+//! Whether a straight line between two points is clear of walls, and of fog
+//! for sight.
 
 use super::{CELL_UNITS, HALF_CELL, Level, WallShape, bars_of, line_hits_box};
+use crate::fog::{OPAQUE, Through};
 use crate::spot::{CELL_SPAN, Spot};
 
-/// Whether the straight line between the middles of two cells misses every wall:
-/// the rule sight goes by, for something else that travels the same way.
+/// Fog counts on a cell a line passes through this far inside its edge, in
+/// units, so a line grazing a corner doesn't count the cells round it.
+const FOG_INSET: i64 = 4;
+
+/// Whether the straight line between the middles of two cells misses every
+/// wall and isn't stopped by fog: the rule sight goes by, for something else
+/// that travels the same way.
 pub fn line_is_clear(level: &Level, from: (i64, i64), to: (i64, i64)) -> bool {
     clear_line(
         level,
         (from.0 * CELL_UNITS, from.1 * CELL_UNITS),
         (to.0 * CELL_UNITS, to.1 * CELL_UNITS),
+        Through::Sight,
     )
 }
 
@@ -22,12 +30,22 @@ pub fn spots_are_clear(level: &Level, from: Spot, to: Spot) -> bool {
         level,
         (units(from.x), units(from.y)),
         (units(to.x), units(to.y)),
+        Through::Sight,
     )
 }
 
-/// Whether the straight line between two points (in units) misses every wall.
+/// Whether the straight line between two points (in units) misses every wall
+/// and, for sight, isn't stopped by fog: the fog of the cells it passes
+/// through (the end cells never) adds up until it reaches `fog::OPAQUE`.
 /// Goes through the cells it crosses, column by column from `from`.
-pub(super) fn clear_line(level: &Level, from: (i64, i64), to: (i64, i64)) -> bool {
+pub(super) fn clear_line(
+    level: &Level,
+    from: (i64, i64),
+    to: (i64, i64),
+    through: Through,
+) -> bool {
+    let foggy = through == Through::Sight && level.has_fog();
+    let mut fog = 0;
     let (dx, dy) = (to.0 - from.0, to.1 - from.1);
     let (first, last) = (cell_of(from.0), cell_of(to.0));
     let step = if last >= first { 1 } else { -1 };
@@ -59,15 +77,35 @@ pub(super) fn clear_line(level: &Level, from: (i64, i64), to: (i64, i64)) -> boo
             {
                 return false;
             }
-            // A cloud of steam hides what is behind it, not itself.
-            if level.cloud_at(column, row) && !ends.contains(&(column, row)) {
-                return false;
+            // Fog hides what is behind it, not itself.
+            if foggy && !ends.contains(&(column, row)) {
+                fog += fog_crossed(level, from, to, (column, row));
+                if fog >= OPAQUE {
+                    return false;
+                }
             }
         }
         if column == last {
             return true;
         }
         column += step;
+    }
+}
+
+/// The fog a line counts on `cell`: steam (`OPAQUE` or more) wherever the line
+/// comes near it, as steam always blocked; thinner fog only where the line
+/// passes through the cell.
+fn fog_crossed(level: &Level, from: (i64, i64), to: (i64, i64), cell: (i64, i64)) -> u32 {
+    let fog = u32::from(level.fog_at(cell.0, cell.1));
+    if fog == 0 || fog >= OPAQUE {
+        return fog;
+    }
+    let inner = HALF_CELL - FOG_INSET;
+    let (cx, cy) = (cell.0 * CELL_UNITS, cell.1 * CELL_UNITS);
+    if line_hits_box(from, to, (cx - inner, cy - inner), (cx + inner, cy + inner)) {
+        fog
+    } else {
+        0
     }
 }
 

@@ -146,7 +146,7 @@ fn ice_freezes_murky_water_but_never_mud() {
 fn a_cloud_of_steam_hides_what_is_behind_it() {
     let mut level = pond();
     assert!(line_is_clear(&level, (0, 0), (6, 0)));
-    level.set_cloud(3, 0, true);
+    level.set_spell_fog(3, 0, crate::fog::STEAM);
     assert!(!line_is_clear(&level, (0, 0), (6, 0)), "behind it");
     assert!(line_is_clear(&level, (0, 0), (3, 0)), "the cloud itself");
     assert_eq!(cloud_cells(&level, (3, 0), 1), [(2, 0), (3, 0), (4, 0)]);
