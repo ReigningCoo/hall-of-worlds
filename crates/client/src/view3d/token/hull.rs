@@ -164,7 +164,7 @@ impl Material for HullMaterial {
             _ => Face::Back,
         });
         if matches!(kind, HullKind::Black | HullKind::Glow) {
-            // Solid after all, writing its depth, as `common::InFront`.
+            // Solid after all, writing its depth, as `common::ModelLight`.
             if let Some(depth) = descriptor.depth_stencil.as_mut() {
                 depth.depth_write_enabled = Some(true);
             }

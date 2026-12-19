@@ -19,6 +19,7 @@ pub use super::sight_lines::{MaskArea, MaskPlaced};
 use super::sight_lines::{SurfaceMaterial, Takes};
 use crate::common::{CurrentDungeon, DrawOrigin, RadianceLight, RadianceLit};
 
+mod models;
 mod outdoor;
 
 pub use outdoor::OutdoorPicture;
@@ -59,7 +60,11 @@ impl Plugin for Floors {
             .init_resource::<MovingGlows>()
             .init_resource::<RadianceLight>()
             .init_resource::<OutdoorPicture>()
-            .add_systems(Update, follow_radiance);
+            .init_resource::<models::ModelPlace>()
+            .add_systems(
+                Update,
+                (follow_radiance, models::follow_models.after(MaskPlaced)),
+            );
     }
 }
 
@@ -97,6 +102,16 @@ impl RadianceDrawing<'_> {
     }
 }
 
+/// Radiance's light while it lights this level: never in the Hall of
+/// Worlds, lit evenly.
+fn wanted(light: &RadianceLight, dungeon: &CurrentDungeon) -> Option<RadianceLit> {
+    let in_hall = matches!(
+        dungeon.info.as_ref().map(|info| &info.kind),
+        Some(LevelKind::Hall { .. })
+    );
+    light.0.clone().filter(|_| !in_hall)
+}
+
 /// Gives the lit surfaces' materials radiance's light and the outside's, or
 /// takes them away.
 fn follow_radiance(
@@ -109,11 +124,7 @@ fn follow_radiance(
     let Some(surfaces) = surfaces else {
         return;
     };
-    let in_hall = matches!(
-        dungeon.info.as_ref().map(|info| &info.kind),
-        Some(LevelKind::Hall { .. })
-    );
-    let wanted = light.0.clone().filter(|_| !in_hall);
+    let wanted = wanted(&light, &dungeon);
     let outdoor = OutdoorPicture(picture.0.clone().filter(|_| wanted.is_some()));
     if given.0 == wanted && given.1 == outdoor {
         return;

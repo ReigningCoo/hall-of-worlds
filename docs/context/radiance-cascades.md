@@ -1,6 +1,6 @@
 # Radiance cascades plan
 
-The owner's decisions and the PR list (2026-12-18). PR 1 (this plan), PR 2 (the prototype, `client: radiance`) and PR 3 (walls and furniture by direction) are built; 4 to 7 are not.
+The owner's decisions and the PR list (2026-12-18). PR 1 (this plan), PR 2 (the prototype, `client: radiance`), PR 3 (walls and furniture by direction) and PR 4 (tokens and creature models) are built; 5 to 7 are not.
 
 ## Sources
 
@@ -44,7 +44,7 @@ Radiance cascades are a hierarchy of light probes over the scene.
 - **Cell light (`LightGrid`)** keeps working out light per cell for the rules and for everything this plan hasn't reached yet. With Lighting on Cells nothing changes.
 - **The sight mask** (`sight_lines`): `place_mask` already keeps a top-down orthographic `MaskCamera` over the floor the camera shows, cut to the level, and `WallMap` holds the bars of walls and closed doors. The radiance scene uses the same area (through a small `pub` resource from `sight_lines`) and the same bars as occluders.
 - **Floors** read the light texture through `SightMask` and `sight_mask.wesl` at their world position (the mask's own mapping, `world_shift` included), in place of the vertex light. Memory stays sepia as now.
-- **Walls, doors, furniture** take cascade 0's light towards their face's normal since PR 3; **tokens** keep their `PointLight`s until PR 4.
+- **Walls, doors, furniture** take cascade 0's light towards their face's normal since PR 3; **creature models and bags** take it by direction in their own shader since PR 4, the `PointLight`s left for ammunition and shots.
 - **Lights:** `LightSource`s (lanterns, darkvision aside), `FixedLights` (glowing fungi, lava rims), `SpellLights`, campfires and hearth fires; and `daylight::Spill` and `OutsideLight` for light from outside (PR 5).
 - **The relief shading** (`KEY_LIGHT`, normal maps) still multiplies whatever light a surface gets.
 - **WebGL 2:** targets `Rgba16Float` (emission and occlusion, cascades, light) and `Rgba8UnormSrgb` (surface colour); uniforms a multiple of 16 bytes; made with `Image::new_target_texture` so the check sees them.
@@ -91,6 +91,14 @@ Needs: each PR the one before; 3, 4 and 5 could go in any order once 2 has merge
 - **Look:** booths' and benches' sides facing a fire or the room light up, walls facing away from lava darken, the north wall of a cave shades along its length; towns at night unchanged (no lamps outdoors yet).
 - **Cost:** none measurable. Native, laptop RTX 4060, 256² ×4, 5 cascades, the dev copy held at 33.33 ms a frame either way; the GPU sum of the radiance passes and the main pass 3.0 to 4.4 ms before and 2.8 to 4.0 ms after (tavern at night, cave, town; noisy run to run).
 - **Left:** wall tops and roofs still take the cell light (PR 7 needs an answer); token models (PR 4); the light picture's outside part (PR 5).
+
+## What PR 4 found (tokens and creature models)
+
+- **In the material's shader, not a sample per entity:** `common::ModelMaterial` (every creature model's piece, and the bags, casks and logs on the ground through `lit_material`) has its own fragment shader, `model_light.wesl`. On Radiance it skips Bevy's lights and colours each fragment by radiance's light where it stands, mixed towards cascade 0 read a probe's spacing in front of it by its normal's level part, over the outdoor picture read the same way, then a soft key-light shading (0.7 to 1.1) so a model keeps its shape in flat light. So a model is lit on the side facing a lamp, as walls are, and per pixel, never a frame behind.
+- **One small picture for the mapping:** the many model materials change only when radiance turns on or off (or one is made); the mask's area, the outdoor picture's place, the tile, gain and least light go in a 3 × 1 `Rgba32Float` picture (`radiance_floors/models.rs`'s `ModelPlace`) changed in place, as the outdoor picture is. A sampled picture, so nothing new for WebGL 2; the uniform is 16 bytes.
+- **Kept:** outlines (hulls, their own material) and the hit flash (it swaps the material) unchanged; on Cells nothing changes, the `PointLight`s and ambient still light models; on Radiance they still light ammunition lying and shots in flight. The reading functions are copies of `sight_mask.wesl`'s, so PR 5 changes both `outdoor_at`s.
+- **Look:** patrons in the tavern at night as bright as the floor under them and warm from the fires, where they were near black; cave mobs lit by lava on the near side.
+- **Cost:** none in frame time. Native, laptop RTX 4060, 256² ×4, 5 cascades: 33.33 ms a frame before and after (the 30 fps cap); the GPU's main opaque pass 0.2 to 2.0 ms either side, noisy run to run (tavern 0.8 before, 2.0 after; cave 0.4 before, 0.2 after).
 
 ## Open questions
 

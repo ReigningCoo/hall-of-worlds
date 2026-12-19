@@ -154,7 +154,7 @@ pub use map::{
 };
 pub use map_marks::{MapMarks, in_cells, in_points, mark_name, near_way_round, point_at};
 pub use missiles::Missiles;
-pub use model_material::{ModelMaterial, model_material};
+pub use model_material::{ModelMaterial, ModelRadiance, lit_material, model_material};
 pub use open_panels::{HeldRefusal, OpenPanels};
 pub use own_ability::OwnAbility;
 pub use pointer::{

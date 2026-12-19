@@ -5,6 +5,7 @@ use shared::ground::Load;
 use shared::spot::Spot;
 use std::collections::BTreeMap;
 
+use crate::common::ModelMaterial;
 use crate::view3d::XrayMaterial;
 
 /// The bags known of on this level, by where they are in units, as last seen.
@@ -27,13 +28,14 @@ pub(super) struct BagAssets {
     /// Casks have one variety, 0.
     pub(super) bags: BTreeMap<(Load, u8), BagMeshes>,
     pub(super) star: Handle<Mesh>,
-    pub(super) lit: Handle<StandardMaterial>,
+    /// The lit ones are lit as creatures' models are (radiance on Radiance).
+    pub(super) lit: Handle<ModelMaterial>,
     pub(super) remembered: Handle<StandardMaterial>,
     /// Casks', coloured by their meshes alone (no weave).
-    pub(super) cask_lit: Handle<StandardMaterial>,
+    pub(super) cask_lit: Handle<ModelMaterial>,
     pub(super) cask_remembered: Handle<StandardMaterial>,
     /// Logs' bark: rougher, with no sheen.
-    pub(super) log_lit: Handle<StandardMaterial>,
+    pub(super) log_lit: Handle<ModelMaterial>,
     pub(super) sparkle: Handle<StandardMaterial>,
     pub(super) outline: Handle<StandardMaterial>,
     pub(super) star_edge: Handle<StandardMaterial>,
