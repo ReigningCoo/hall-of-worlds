@@ -3,6 +3,8 @@
 
 use bevy::prelude::*;
 
+use crate::dungeon_map::radiance_floors::{GridAsk, ProbeGrid};
+
 /// A picture shown over the view, for checking the passes.
 // Only the debug API asks for a picture.
 #[cfg_attr(not(feature = "debug-api"), allow(dead_code))]
@@ -28,8 +30,11 @@ pub(super) struct Tuning {
     /// Debug override of Graphics › Lighting: `Some(true)` on whatever it
     /// says, `Some(false)` off.
     pub(super) forced: Option<bool>,
-    /// Cascade 0's probes each way over the area.
-    pub(super) probes: u32,
+    /// Cascade 0's probes a cell each way, pinned to the world grid
+    /// (`dungeon_map::ProbeGrid`).
+    pub(super) per_cell: f32,
+    /// The most probes cascade 0 has each way: past it the spacing doubles.
+    pub(super) most: u32,
     /// Rays a cascade has for each of the one below's: 4 (Radiant 2d's, every
     /// cascade costing the same) or 2 (the paper's rule). Intervals grow by
     /// as much.
@@ -53,7 +58,8 @@ impl Default for Tuning {
     fn default() -> Self {
         Self {
             forced: None,
-            probes: 256,
+            per_cell: 4.0,
+            most: 256,
             branching: 4,
             cascades: 5,
             interval: 1.5,
@@ -67,9 +73,18 @@ impl Default for Tuning {
 }
 
 impl Tuning {
-    /// Cascade `i`'s probes each way.
-    pub(super) fn probes_of(&self, i: usize) -> u32 {
-        (self.probes >> i).max(1)
+    /// Cascade `i`'s probes each way, cascade 0 having `base`.
+    pub(super) fn probes_of(base: UVec2, i: usize) -> UVec2 {
+        (base >> i as u32).max(UVec2::ONE)
+    }
+
+    /// What the grid is asked for.
+    pub(super) fn grid_ask(&self) -> GridAsk {
+        GridAsk {
+            per_cell: self.per_cell,
+            most: self.most,
+            cascades: self.cascades,
+        }
     }
 
     /// Cascade `i`'s rays per probe: 4 at cascade 0.
@@ -85,9 +100,9 @@ impl Tuning {
         UVec2::new(across, rays / across)
     }
 
-    /// Cascade `i`'s atlas size in pixels.
-    pub(super) fn atlas_of(&self, i: usize) -> UVec2 {
-        self.tile_of(i) * self.probes_of(i)
+    /// Cascade `i`'s atlas size in pixels, cascade 0 having `base` probes.
+    pub(super) fn atlas_of(&self, base: UVec2, i: usize) -> UVec2 {
+        self.tile_of(i) * Self::probes_of(base, i)
     }
 
     /// Where cascade `i`'s interval starts and ends, in units of cascade 0's
@@ -97,6 +112,16 @@ impl Tuning {
         let sum = |n: i32| (k.powi(n) - 1.0) / (k - 1.0);
         Vec2::new(sum(i as i32), sum(i as i32 + 1))
     }
+}
+
+/// Hands the grid what the tuning asks of it, before the mask is placed.
+pub(super) fn ask_grid(tuning: Res<Tuning>, mut ask: ResMut<GridAsk>) {
+    ask.set_if_neq(tuning.grid_ask());
+}
+
+/// Cascade 0's probes each way now, or one while there is no grid.
+pub(super) fn base_probes(grid: &ProbeGrid) -> UVec2 {
+    grid.0.map_or(UVec2::ONE, |grid| grid.probes)
 }
 
 #[cfg(test)]

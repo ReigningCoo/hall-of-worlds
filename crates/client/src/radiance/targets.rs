@@ -1,10 +1,13 @@
-//! The pictures the passes draw into, kept sized to the tuning.
+//! The pictures the passes draw into, kept sized to the tuning and the
+//! probe grid (`dungeon_map::ProbeGrid`: its probes each way follow the
+//! area lit, so the scene and every cascade are resized with it).
 
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureFormat};
 
-use super::tuning::Tuning;
-use super::{MAX_CASCADES, SCENE_PIXELS};
+use super::tuning::{Tuning, base_probes};
+use super::{MAX_CASCADES, SCENE_PER_PROBE};
+use crate::dungeon_map::radiance_floors::ProbeGrid;
 
 /// Every picture, made once; sizes follow `Tuning`.
 #[derive(Resource)]
@@ -24,8 +27,13 @@ pub(super) struct Targets {
     pub(super) light: Handle<Image>,
     /// Stands in for the cascade above the top one, which is never read.
     pub(super) none: Handle<Image>,
-    /// The tuning the sizes are for.
-    sized_for: Option<Tuning>,
+    /// The tuning and cascade 0's probes the sizes are for.
+    sized_for: Option<(Tuning, UVec2)>,
+}
+
+/// The scene's pixels each way for cascade 0's probes.
+pub(super) fn scene_pixels(probes: UVec2) -> UVec2 {
+    probes * SCENE_PER_PROBE
 }
 
 fn float_target(size: UVec2) -> Image {
@@ -34,7 +42,7 @@ fn float_target(size: UVec2) -> Image {
 
 /// Makes every picture, a pixel each way until `fit` sizes them.
 pub(super) fn make(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
-    let scene = UVec2::splat(SCENE_PIXELS);
+    let scene = UVec2::ONE;
     let mut float = |size| images.add(float_target(size));
     let raw = float(scene);
     let lit = float(scene);
@@ -43,8 +51,8 @@ pub(super) fn make(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let light = float(UVec2::ONE);
     let none = float(UVec2::ONE);
     let albedo = images.add(Image::new_target_texture(
-        SCENE_PIXELS,
-        SCENE_PIXELS,
+        1,
+        1,
         TextureFormat::Rgba8UnormSrgb,
         None,
     ));
@@ -60,16 +68,16 @@ pub(super) fn make(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     });
 }
 
-/// Resizes the cascades and the light when the tuning changes their sizes.
+/// Resizes every picture when the tuning or the grid changes their sizes.
 pub(super) fn fit(
-    tuning: Res<Tuning>,
+    (tuning, grid): (Res<Tuning>, Res<ProbeGrid>),
     mut targets: ResMut<Targets>,
     mut images: ResMut<Assets<Image>>,
 ) {
     let wanted = *tuning;
-    let same = |old: &Tuning| {
-        (old.probes, old.branching, old.cascades)
-            == (wanted.probes, wanted.branching, wanted.cascades)
+    let probes = base_probes(&grid);
+    let same = |(old, had): &(Tuning, UVec2)| {
+        (old.branching, old.cascades, *had) == (wanted.branching, wanted.cascades, probes)
     };
     if targets.sized_for.as_ref().is_some_and(same) {
         return;
@@ -85,12 +93,19 @@ pub(super) fn fit(
     };
     for (i, handle) in targets.cascades.iter().enumerate() {
         let size = if i < wanted.cascades {
-            wanted.atlas_of(i)
+            wanted.atlas_of(probes, i)
         } else {
             UVec2::ONE
         };
         resize(handle, size);
     }
-    resize(&targets.light, UVec2::splat(wanted.probes));
-    targets.sized_for = Some(wanted);
+    resize(&targets.light, probes);
+    let scene = scene_pixels(probes);
+    for handle in [&targets.albedo, &targets.raw, &targets.scene]
+        .into_iter()
+        .chain(&targets.jumps)
+    {
+        resize(handle, scene);
+    }
+    targets.sized_for = Some((wanted, probes));
 }

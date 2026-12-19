@@ -59,6 +59,13 @@ impl SightMask {
         }
     }
 
+    /// Where radiance's light lies (`radiance_floors::ProbeGrid`): its
+    /// corner and size in drawing-origin world `x` and `z`.
+    pub fn place_radiance(&mut self, min: Vec2, size: Vec2) {
+        let per_unit = size.max(Vec2::ONE).recip();
+        self.params.radiance_place = Vec4::new(min.x, min.y, per_unit.x, per_unit.y);
+    }
+
     /// The sky's light on open ground now (`radiance_floors::Daylight`):
     /// nothing lit is brighter than full light unless the sky is.
     pub fn set_sky(&mut self, sky: Vec3) {

@@ -3,17 +3,17 @@
 //! candles, sconces, glowing fungi, spells' Light), missiles in flight
 //! (`MovingGlows`) and the glows from outside (`Daylight`: lit town windows
 //! just outside their wall, stairs open to the sky), each in its colour,
-//! brighter for a longer reach.
+//! brighter for a longer reach, soft at their edges (`disc_material`).
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
-use bevy::sprite_render::AlphaMode2d;
 
-use super::SCENE_LAYER;
+use super::disc_material::{DiscMaterial, DiscParams, square_side};
 use super::tuning::Tuning;
+use super::{SCENE_LAYER, SCENE_PER_PROBE};
 use crate::common::{DrawnGround, LightSource, SmoothPosition};
 use crate::dungeon_map::CELL_SIZE;
-use crate::dungeon_map::radiance_floors::{Daylight, FixedGlows, MovingGlows};
+use crate::dungeon_map::radiance_floors::{Daylight, FixedGlows, MovingGlows, ProbeGrid};
 
 /// How far a missile's light reaches, in cells.
 const MISSILE_REACH: u32 = 3;
@@ -36,20 +36,26 @@ type Glow = (Vec2, Vec3, u32);
 #[allow(clippy::type_complexity)]
 pub(super) fn sync_discs(
     mut commands: Commands,
-    (tuning, heights): (Res<Tuning>, Res<DrawnGround>),
+    (tuning, heights, grid): (Res<Tuning>, Res<DrawnGround>, Res<ProbeGrid>),
     sources: Query<(&LightSource, &SmoothPosition)>,
     (fixed, flying, daylight): (Res<FixedGlows>, Res<MovingGlows>, Res<Daylight>),
     mut discs: Query<
         (
             &mut Transform,
             &mut Visibility,
-            &MeshMaterial2d<ColorMaterial>,
+            &MeshMaterial2d<DiscMaterial>,
         ),
         With<Disc>,
     >,
-    (mut colours, mut meshes): (ResMut<Assets<ColorMaterial>>, ResMut<Assets<Mesh>>),
-    mut circle: Local<Option<Handle<Mesh>>>,
+    (mut materials, mut meshes): (ResMut<Assets<DiscMaterial>>, ResMut<Assets<Mesh>>),
+    mut square: Local<Option<Handle<Mesh>>>,
 ) {
+    let Some(placed) = grid.0 else {
+        return;
+    };
+    let pixel = placed.spacing() / SCENE_PER_PROBE as f32;
+    let disc = DISC_CELLS * CELL_SIZE;
+    let side = square_side(disc, pixel);
     let origin = heights.origin;
     let moving = sources
         .iter()
@@ -89,30 +95,27 @@ pub(super) fn sync_discs(
         shown += 1;
         visibility.set_if_neq(Visibility::Inherited);
         transform.translation = Vec3::new(place.x, -place.y, 1.0);
+        transform.scale = Vec3::new(side, side, 1.0);
         // A disc fills about DISC_CELLS / (π d) of the rays from d cells
         // away, so this gives `strength` of its colour at its own radius.
         let reach = std::f32::consts::PI * radius as f32 / DISC_CELLS;
         let glow = colour * tuning.strength * reach;
-        let wanted = Color::LinearRgba(LinearRgba::from_vec3(glow));
-        if colours
+        let wanted = DiscParams::new(glow, disc, pixel);
+        if materials
             .get(&material.0)
-            .is_some_and(|it| it.color != wanted)
-            && let Some(mut stored) = colours.get_mut(&material.0)
+            .is_some_and(|it| it.params != wanted)
+            && let Some(mut stored) = materials.get_mut(&material.0)
         {
-            stored.color = wanted;
+            stored.params = wanted;
         }
     }
-    let circle = circle.get_or_insert_with(|| meshes.add(Circle::new(DISC_CELLS * CELL_SIZE)));
+    let square = square.get_or_insert_with(|| meshes.add(Rectangle::new(1.0, 1.0)));
     for &(place, _, _) in glows.iter().skip(shown) {
         commands.spawn((
             Disc,
-            Mesh2d(circle.clone()),
-            MeshMaterial2d(colours.add(ColorMaterial {
-                color: Color::BLACK,
-                alpha_mode: AlphaMode2d::Opaque,
-                ..default()
-            })),
-            Transform::from_xyz(place.x, -place.y, 1.0),
+            Mesh2d(square.clone()),
+            MeshMaterial2d(materials.add(DiscMaterial::default())),
+            Transform::from_xyz(place.x, -place.y, 1.0).with_scale(Vec3::new(side, side, 1.0)),
             RenderLayers::layer(SCENE_LAYER),
         ));
     }

@@ -65,9 +65,12 @@ struct Mask {
     // Cascade 0's tile of directions in `radiance_rays`, its gain and the
     // least light, as the gather applies them.
     rays_read: vec4<f32>,
-    // The sky's light on open ground now (`rgb`); `w` unused. 256 bytes in
-    // all: WebGL 2 needs a multiple of 16.
+    // The sky's light on open ground now (`rgb`); `w` unused.
     sky: vec4<f32>,
+    // Where radiance's light lies (`ProbeGrid`, pinned to the world, not the
+    // mask's area): its corner (`xy`) and one over its size (`zw`). 272
+    // bytes in all: WebGL 2 needs a multiple of 16.
+    radiance_place: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> mask: Mask;
@@ -245,10 +248,10 @@ fn ground_at(at: vec3<f32>, uv: vec2<f32>, plain: bool) -> Ground {
 }
 
 // Radiance cascades' light at a place on the floor (drawing-origin world `x`
-// and `z`), filtered between its probes: the mask's own mapping.
+// and `z`), filtered between its probes.
 fn radiance_at(at: vec2<f32>) -> vec3<f32> {
     let size = vec2<f32>(textureDimensions(radiance_light));
-    let place = (at - mask.origin) * mask.per_unit * size - 0.5;
+    let place = (at - mask.radiance_place.xy) * mask.radiance_place.zw * size - 0.5;
     let low = floor(place);
     let t = place - low;
     let most = vec2<i32>(size) - vec2<i32>(1);
@@ -301,7 +304,7 @@ fn probe_towards(probe: vec2<i32>, facing: vec2<f32>) -> vec4<f32> {
 
 // The space between cascade 0's probes in world units, the larger way.
 fn probe_spacing() -> f32 {
-    let spacing = 1.0 / (mask.per_unit * vec2<f32>(textureDimensions(radiance_light)));
+    let spacing = 1.0 / (mask.radiance_place.zw * vec2<f32>(textureDimensions(radiance_light)));
     return max(spacing.x, spacing.y);
 }
 
@@ -311,7 +314,7 @@ fn probe_spacing() -> f32 {
 // probes, with the gather's gain and least light.
 fn radiance_towards(at: vec2<f32>, facing: vec2<f32>) -> vec3<f32> {
     let probes = vec2<f32>(textureDimensions(radiance_light));
-    let place = (at - mask.origin) * mask.per_unit * probes - 0.5;
+    let place = (at - mask.radiance_place.xy) * mask.radiance_place.zw * probes - 0.5;
     let low = floor(place);
     let t = place - low;
     let most = vec2<i32>(probes) - vec2<i32>(1);

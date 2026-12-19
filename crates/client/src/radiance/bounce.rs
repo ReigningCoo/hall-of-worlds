@@ -2,8 +2,9 @@
 //! reached it last frame, in its colour (`Tuning::bounce`), so lit walls
 //! tint the floor near them. Light builds up a bounce a frame.
 //!
-//! Last frame's light was made over last frame's area: when the mask moves,
-//! each wall reads it at the same world place, and nothing outside it.
+//! Last frame's light was made over last frame's grid: when the grid moves,
+//! each wall reads it at the same world place, and nothing outside it; when
+//! its probe counts change the light is made anew, so nothing is read.
 
 use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
@@ -12,7 +13,7 @@ use bevy::sprite_render::Material2d;
 
 use super::targets::Targets;
 use super::tuning::Tuning;
-use crate::dungeon_map::radiance_floors::{Daylight, MaskArea};
+use crate::dungeon_map::radiance_floors::{Daylight, Grid, ProbeGrid};
 
 /// Order matches `bounce.wesl`; 48 bytes. Areas in world x, z as min and
 /// size: the one drawn now and the one last frame's light was made over.
@@ -62,19 +63,21 @@ impl Material2d for BounceMaterial {
 /// light was made over (the area as it was the frame before).
 pub(super) fn tune(
     tuning: Res<Tuning>,
-    (area, daylight): (Res<MaskArea>, Res<Daylight>),
+    (grid, daylight): (Res<ProbeGrid>, Res<Daylight>),
     mut materials: ResMut<Assets<BounceMaterial>>,
-    mut last: Local<Option<(Vec2, Vec2)>>,
+    mut last: Local<Option<Grid>>,
 ) {
-    let Some(now) = area.0 else {
+    let Some(now) = grid.0 else {
         return;
     };
     let before = last.replace(now).unwrap_or(now);
+    // The light picture is made anew when its size changes: nothing to read.
+    let readable = before.probes == now.probes;
     let params = BounceParams {
-        now_min: now.0,
-        now_size: now.1 - now.0,
-        last_min: before.0,
-        last_size: before.1 - before.0,
+        now_min: now.min,
+        now_size: now.size(),
+        last_min: before.min,
+        last_size: if readable { before.size() } else { Vec2::ZERO },
         bounce: tuning.bounce,
         sky_r: daylight.sky.x,
         sky_g: daylight.sky.y,

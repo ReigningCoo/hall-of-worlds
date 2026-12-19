@@ -9,12 +9,12 @@ use super::pass::{CascadePass, RadianceCamera};
 use super::targets::Targets;
 use super::tuning::Tuning;
 use crate::common::{Lighting, Preferences, RadianceLight, RadianceLit};
-use crate::dungeon_map::radiance_floors::MaskArea;
+use crate::dungeon_map::radiance_floors::ProbeGrid;
 
 /// Whether radiance should draw now.
-fn wanted(preferences: &Preferences, tuning: &Tuning, area: &MaskArea) -> bool {
+fn wanted(preferences: &Preferences, tuning: &Tuning, grid: &ProbeGrid) -> bool {
     let chosen = preferences.graphics.lighting == Lighting::Radiance;
-    tuning.forced.unwrap_or(chosen) && area.0.is_some()
+    tuning.forced.unwrap_or(chosen) && grid.0.is_some()
 }
 
 /// What the surfaces read: the light, cascade 0 and how the gather treats it.
@@ -30,12 +30,12 @@ fn offered(targets: &Targets, tuning: &Tuning, preferences: &Preferences) -> Rad
 
 /// Switches the cameras and the surfaces' light by the setting.
 pub(super) fn follow_setting(
-    (preferences, tuning, area): (Res<Preferences>, Res<Tuning>, Res<MaskArea>),
+    (preferences, tuning, grid): (Res<Preferences>, Res<Tuning>, Res<ProbeGrid>),
     targets: Res<Targets>,
     mut cameras: Query<(&mut Camera, Option<&CascadePass>), With<RadianceCamera>>,
     mut light: ResMut<RadianceLight>,
 ) {
-    let on = wanted(&preferences, &tuning, &area);
+    let on = wanted(&preferences, &tuning, &grid);
     for (mut camera, cascade) in &mut cameras {
         let used = cascade.is_none_or(|pass| pass.0 < tuning.cascades);
         if camera.is_active != (on && used) {

@@ -2,8 +2,8 @@
 
 use bevy::prelude::*;
 
-/// What the `radiance` module offers the views over the sight mask's area
-/// (`dungeon_map::MaskArea`), while Graphics › Lighting is Radiance and it is
+/// What the `radiance` module offers the views over its probe grid
+/// (`dungeon_map::ProbeGrid`), while Graphics › Lighting is Radiance and it is
 /// drawing; `None` otherwise, and everything takes the cell light. Changes
 /// only when switched or retuned.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
