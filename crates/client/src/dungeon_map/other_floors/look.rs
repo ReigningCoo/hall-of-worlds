@@ -9,7 +9,7 @@ use bevy::prelude::*;
 use super::super::SurfaceMaterials;
 use super::super::daylight::OutsideLight;
 use super::super::mesh::Surface;
-use super::super::sight_lines::SurfaceMaterial;
+use super::super::sight_lines::{SurfaceMaterial, Takes};
 use super::floors::Floors;
 use super::which::kept_per_storey;
 use crate::common::{Lightning, OtherFloorLooks};
@@ -77,7 +77,7 @@ fn follow(
     // Nothing on another floor is cut by the edge of sight on the player's.
     made.extension.set_side(None);
     // Nor lit by radiance, which covers the player's floor alone.
-    made.extension.set_light(None);
+    made.extension.set_light(None, Takes::All);
     if let Some(mut had) = materials.get_mut(copy) {
         // The wedge is `aim_wedge`'s.
         made.extension.wedge_like(&had.extension);

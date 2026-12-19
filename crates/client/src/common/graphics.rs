@@ -11,7 +11,7 @@ pub use choices::{
     AntiAliasing, Background, FrameRate, Lighting, Precipitation, Remembered, Shadows, ViewDistance,
 };
 pub use max_resolution::MaxResolution;
-pub use radiance_light::RadianceLight;
+pub use radiance_light::{RadianceLight, RadianceLit};
 
 use serde::{Deserialize, Serialize};
 

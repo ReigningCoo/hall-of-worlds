@@ -1,6 +1,6 @@
 # Radiance cascades plan
 
-The owner's decisions and the PR list (2026-12-18). PR 1 (this plan) and PR 2 (the prototype, `client: radiance`) are built; 3 to 7 are not.
+The owner's decisions and the PR list (2026-12-18). PR 1 (this plan), PR 2 (the prototype, `client: radiance`) and PR 3 (walls and furniture by direction) are built; 4 to 7 are not.
 
 ## Sources
 
@@ -44,7 +44,7 @@ Radiance cascades are a hierarchy of light probes over the scene.
 - **Cell light (`LightGrid`)** keeps working out light per cell for the rules and for everything this plan hasn't reached yet. With Lighting on Cells nothing changes.
 - **The sight mask** (`sight_lines`): `place_mask` already keeps a top-down orthographic `MaskCamera` over the floor the camera shows, cut to the level, and `WallMap` holds the bars of walls and closed doors. The radiance scene uses the same area (through a small `pub` resource from `sight_lines`) and the same bars as occluders.
 - **Floors** read the light texture through `SightMask` and `sight_mask.wesl` at their world position (the mask's own mapping, `world_shift` included), in place of the vertex light. Memory stays sepia as now.
-- **Walls, doors, furniture** keep baked light until PR 3; **tokens** keep their `PointLight`s until PR 4.
+- **Walls, doors, furniture** take cascade 0's light towards their face's normal since PR 3; **tokens** keep their `PointLight`s until PR 4.
 - **Lights:** `LightSource`s (lanterns, darkvision aside), `FixedLights` (glowing fungi, lava rims), `SpellLights`, campfires and hearth fires; and `daylight::Spill` and `OutsideLight` for light from outside (PR 5).
 - **The relief shading** (`KEY_LIGHT`, normal maps) still multiplies whatever light a surface gets.
 - **WebGL 2:** targets `Rgba16Float` (emission and occlusion, cascades, light) and `Rgba8UnormSrgb` (surface colour); uniforms a multiple of 16 bytes; made with `Image::new_target_texture` so the check sees them.
@@ -82,6 +82,15 @@ Needs: each PR the one before; 3, 4 and 5 could go in any order once 2 has merge
 - **Bounces** only off walls: a floor seen from above doesn't light another floor in 2D. One floor and one wall colour for now.
 - Diagonal streaks from cascade 0's 4 rays show faintly on open floor; worth the "bilinear fix" or more rays in PR 6.
 - **Fixed after the prototype** (owner's bug report, 2026-12-18): lights and shadows lagged a frame or two as the camera moved (radiance now runs after `dungeon_map::MaskPlaced`, and bounces read last frame's light at the same world place), and town streets went black (floors keep the cell light's outside part and add radiance's over it, until PR 5 brings daylight in; PR 5 then drops `keep_outdoor`).
+
+## What PR 3 found (walls and furniture by direction)
+
+- **Read straight from cascade 0's atlas** in `sight_mask.wesl`, no new pass: the four probes round a point a probe's spacing in front of the face, each probe's directions weighted by their cosine with the face's normal and divided by the weights' sum (so even light reads as itself), then the gather's gain and least light. At 4 rays a probe that is 2 directions a face, each the average of its sector above; enough for a wall's whole front half. The atlas stays an `Rgba16Float` render target and is read with `textureLoad`, so nothing new for WebGL 2.
+- **Which faces:** floors, ground, roads, furniture, `WallBlend` and the towns' atlas on every face (up by the light where they are, upright by direction); walls, doors, frames, buildings' and sites' walls on upright faces only, their tops keeping the cell light, as inside a wall bar there is no light to read. Roofs, liquids, holes and mill sails keep the cell light.
+- **Tint:** adding lamp light to a vertex colour that holds tint × light washed furniture pale, and dividing by one brightness number tinted lamp light with the moon's blue. So on Radiance the lit faces' vertex colours keep only their tint and shading, and the outside's part of the cell light (what `keep_outdoor` kept) comes as a picture of grid corners, `Rgba32Float`, read with `textureLoad` and blended as the vertices were. PR 5 can replace that picture with radiance's own daylight, and PR 7 build vertex colours as tint alone.
+- **Look:** booths' and benches' sides facing a fire or the room light up, walls facing away from lava darken, the north wall of a cave shades along its length; towns at night unchanged (no lamps outdoors yet).
+- **Cost:** none measurable. Native, laptop RTX 4060, 256² ×4, 5 cascades, the dev copy held at 33.33 ms a frame either way; the GPU sum of the radiance passes and the main pass 3.0 to 4.4 ms before and 2.8 to 4.0 ms after (tavern at night, cave, town; noisy run to run).
+- **Left:** wall tops and roofs still take the cell light (PR 7 needs an answer); token models (PR 4); the light picture's outside part (PR 5).
 
 ## Open questions
 

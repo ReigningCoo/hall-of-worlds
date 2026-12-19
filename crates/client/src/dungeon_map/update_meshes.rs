@@ -12,6 +12,7 @@ use super::fixed_lights::FixedLights;
 use super::mesh::{LightGrid, View, build_posed};
 use super::other_floors::own_stack;
 use super::put_meshes::put_meshes;
+use super::radiance_floors::RadianceDrawing;
 use super::sight_lines::SightLines;
 use super::theme::Theme;
 use super::viewers;
@@ -19,7 +20,7 @@ use super::wild_ground::Wild;
 use super::{MemoryPart, SeeThroughPart, Shown, SolidPart, StairsThroughPart};
 use crate::common::{
     CurrentDungeon, DrawnGround, HallBend, LightSource, Lightning, MapPosition, OtherLevels,
-    PlayerCone, Preferences, RadianceLight, Remembered, SharesSight, ViewStats,
+    PlayerCone, Preferences, Remembered, SharesSight, ViewStats,
 };
 use crate::player::Player;
 use crate::view3d::ViewCamera;
@@ -81,7 +82,7 @@ pub(super) fn update_meshes(
         lines,
         mut lines_seen,
         lightning,
-        (heights, bend, radiance),
+        (heights, bend, mut radiance),
         cone,
         mut cone_seen,
     ): (
@@ -90,7 +91,7 @@ pub(super) fn update_meshes(
         Res<SightLines>,
         Local<u64>,
         Res<Lightning>,
-        (Res<DrawnGround>, Res<HallBend>, Res<RadianceLight>),
+        (Res<DrawnGround>, Res<HallBend>, RadianceDrawing),
         Res<PlayerCone>,
         Local<Option<(Heading, Field)>>,
     ),
@@ -208,9 +209,9 @@ pub(super) fn update_meshes(
         }
         light.add(super::daylight::WINDOW_LIGHT, |x, y| window_glow.at(x, y));
     }
-    // On Radiance, lit floors keep only this much, the outside's part: it
+    // On Radiance, lit surfaces keep only this much, the outside's part: it
     // brings the lamps' light itself (`radiance_floors`).
-    let outdoor = (radiance.0.is_some() && !in_hall).then(|| light.clone());
+    let outdoor = (radiance.on() && !in_hall).then(|| light.clone());
     if let Some(glow) = &fixed.glow {
         light.add_grid(glow);
     }
@@ -244,7 +245,7 @@ pub(super) fn update_meshes(
     );
     if let Some(outdoor) = &outdoor {
         let place = (level, heights.origin);
-        super::radiance_floors::keep_outdoor(&mut built.solid, place, &light, outdoor);
+        radiance.keep_outdoor(&mut built.solid, place, &light, outdoor);
     }
     built.bend(&bend);
     shown.sight = Some(sight.clone());

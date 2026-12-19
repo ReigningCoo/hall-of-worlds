@@ -142,9 +142,10 @@ pub fn place_mask(
     let ids: Vec<_> = materials.ids().collect();
     for id in ids {
         if let Some(mut material) = materials.get_mut(id) {
-            material.extension.params.origin = area.min;
-            material.extension.params.per_unit = area.size().recip();
-            material.extension.params.world_shift = shift;
+            material
+                .extension
+                .params
+                .place(area.min, area.size(), shift);
         }
     }
 }
