@@ -10,7 +10,7 @@ mod spill;
 mod town_lights;
 
 pub(super) use outside::{OutsideLight, tint_outside, token_ambient, update_outside};
-pub(super) use spill::{Spill, light_from_outside, open_air};
+pub(super) use spill::{Spill, light_from_outside, open_air, under_sky};
 #[cfg(test)]
 use town_lights::lights_delay;
 pub(super) use town_lights::{TownLights, update_town_lights};
@@ -27,7 +27,7 @@ const OPEN_AMBIENT_BRIGHTNESS: f32 = 1500.0;
 const SPILL_STRENGTH: f32 = 0.5;
 const SPILL_REACH: f32 = 4.0;
 /// The same down stairs open to the sky, where it falls from above.
-const STAIRS_REACH: f32 = 3.0;
+pub(super) const STAIRS_REACH: f32 = 3.0;
 
 /// How far a light low in the sky stretches spilt light along its way, and
 /// shortens it the other way: at most this much either way.

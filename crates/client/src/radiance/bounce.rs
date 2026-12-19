@@ -12,7 +12,7 @@ use bevy::sprite_render::Material2d;
 
 use super::targets::Targets;
 use super::tuning::Tuning;
-use crate::dungeon_map::radiance_floors::MaskArea;
+use crate::dungeon_map::radiance_floors::{Daylight, MaskArea};
 
 /// Order matches `bounce.wesl`; 48 bytes. Areas in world x, z as min and
 /// size: the one drawn now and the one last frame's light was made over.
@@ -23,9 +23,10 @@ pub(super) struct BounceParams {
     last_min: Vec2,
     last_size: Vec2,
     bounce: f32,
-    spare_a: f32,
-    spare_b: f32,
-    spare_c: f32,
+    /// The sky's light on open ground: left out beside walls under it.
+    sky_r: f32,
+    sky_g: f32,
+    sky_b: f32,
 }
 
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
@@ -61,7 +62,7 @@ impl Material2d for BounceMaterial {
 /// light was made over (the area as it was the frame before).
 pub(super) fn tune(
     tuning: Res<Tuning>,
-    area: Res<MaskArea>,
+    (area, daylight): (Res<MaskArea>, Res<Daylight>),
     mut materials: ResMut<Assets<BounceMaterial>>,
     mut last: Local<Option<(Vec2, Vec2)>>,
 ) {
@@ -75,7 +76,9 @@ pub(super) fn tune(
         last_min: before.0,
         last_size: before.1 - before.0,
         bounce: tuning.bounce,
-        ..default()
+        sky_r: daylight.sky.x,
+        sky_g: daylight.sky.y,
+        sky_b: daylight.sky.z,
     };
     let ids: Vec<_> = materials.ids().collect();
     for id in ids {

@@ -15,9 +15,9 @@ use super::jump_flood::FINISHED;
 use super::pass::CascadePass;
 use super::targets::Targets;
 use super::tuning::Tuning;
-use crate::dungeon_map::radiance_floors::MaskArea;
+use crate::dungeon_map::radiance_floors::{Daylight, MaskArea};
 
-/// Order matches `cascade.wesl`; 80 bytes.
+/// Order matches `cascade.wesl`; 96 bytes.
 #[derive(ShaderType, Clone, Copy, Debug, Default)]
 pub(super) struct CascadeParams {
     area_min: Vec2,
@@ -33,7 +33,10 @@ pub(super) struct CascadeParams {
     /// 1 for the top cascade, which merges nothing.
     top: f32,
     steps: f32,
-    spare: f32,
+    /// 1 for cascade 0, whose probes under the sky have its light.
+    first: f32,
+    /// The sky's light on open ground, `w` unused.
+    sky: Vec4,
 }
 
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
@@ -68,7 +71,7 @@ impl Material2d for CascadeMaterial {
 }
 
 /// Cascade `i`'s numbers over `area` (its smallest corner and size).
-fn params_of(tuning: &Tuning, i: usize, (min, size): (Vec2, Vec2)) -> CascadeParams {
+fn params_of(tuning: &Tuning, i: usize, (min, size): (Vec2, Vec2), sky: Vec3) -> CascadeParams {
     let spacing = size / tuning.probes as f32;
     let length = tuning.interval * (spacing.x + spacing.y) / 2.0;
     let top = i + 1 >= tuning.cascades;
@@ -85,26 +88,28 @@ fn params_of(tuning: &Tuning, i: usize, (min, size): (Vec2, Vec2)) -> CascadePar
         branching: tuning.branching as f32,
         top: if top { 1.0 } else { 0.0 },
         steps: tuning.steps as f32,
-        spare: 0.0,
+        first: if i == 0 { 1.0 } else { 0.0 },
+        sky: sky.extend(0.0),
     }
 }
 
-/// Follows the tuning and the area.
+/// Follows the tuning, the area and the sky.
 pub(super) fn tune(
     tuning: Res<Tuning>,
-    area: Res<MaskArea>,
+    (area, daylight): (Res<MaskArea>, Res<Daylight>),
     passes: Query<(&CascadePass, &MeshMaterial2d<CascadeMaterial>)>,
     mut materials: ResMut<Assets<CascadeMaterial>>,
 ) {
     let Some((min, max)) = area.0 else {
         return;
     };
-    if !tuning.is_changed() && !area.is_changed() {
+    if !tuning.is_changed() && !area.is_changed() && !daylight.is_changed() {
         return;
     }
     for (pass, material) in &passes {
         if let Some(mut stored) = materials.get_mut(&material.0) {
-            stored.params = params_of(&tuning, pass.0, (min, max - min));
+            let area = (min, max - min);
+            stored.params = params_of(&tuning, pass.0, area, daylight.sky);
         }
     }
 }

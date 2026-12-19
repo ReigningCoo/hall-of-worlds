@@ -81,10 +81,14 @@ pub(super) fn spawn_passes(
     mut seeds: ResMut<Assets<SeedMaterial>>,
     mut jumps: ResMut<Assets<JumpMaterial>>,
     mut cascades: ResMut<Assets<CascadeMaterial>>,
-    mut gathers: ResMut<Assets<GatherMaterial>>,
+    (mut gathers, mut areas): (
+        ResMut<Assets<GatherMaterial>>,
+        ResMut<Assets<super::areas::AreaMaterial>>,
+    ),
 ) {
     let quad = meshes.add(Rectangle::new(1.0, 1.0));
     super::scene::spawn_scene(&mut commands, &targets, &mut meshes, &mut colours);
+    super::areas::spawn_areas(&mut commands, &mut meshes, &mut areas);
     let mut order = FIRST_ORDER + 2;
     let mut next = || {
         order += 1;

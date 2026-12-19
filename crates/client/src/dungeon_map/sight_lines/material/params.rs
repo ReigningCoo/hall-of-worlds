@@ -63,9 +63,8 @@ pub(in crate::dungeon_map::sight_lines) struct MaskParams {
     pub(super) liquid: [Vec4; 3],
     /// Cascade 0's tile of directions, gain and least light (`rays`).
     pub(super) rays_read: Vec4,
-    /// Where `outdoor`'s first texel, the level's north-west grid corner,
-    /// is drawn (world `x` and `z`); the rest unused.
-    pub(super) outdoor_place: Vec4,
+    /// The sky's light on open ground now (`set_sky`), `w` unused.
+    pub(super) sky: Vec4,
 }
 
 impl MaskParams {

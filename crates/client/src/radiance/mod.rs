@@ -10,6 +10,7 @@
 //! to 0 merging the one above, and cascade 0 gathered into the light texture
 //! floors read (`common::RadianceLight`, `dungeon_map`'s floors).
 
+mod areas;
 mod bounce;
 mod cascades;
 #[cfg(feature = "debug-api")]
@@ -61,6 +62,7 @@ pub struct RadiancePlugin;
 impl Plugin for RadiancePlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins((
+            Material2dPlugin::<areas::AreaMaterial>::default(),
             Material2dPlugin::<bounce::BounceMaterial>::default(),
             Material2dPlugin::<jump_flood::SeedMaterial>::default(),
             Material2dPlugin::<jump_flood::JumpMaterial>::default(),
@@ -79,6 +81,7 @@ impl Plugin for RadiancePlugin {
                 targets::fit,
                 scene::place_scene,
                 walls::rebuild_walls,
+                areas::rebuild_areas,
                 discs::sync_discs,
                 (cascades::tune, bounce::tune, light::tune),
                 show::show,

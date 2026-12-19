@@ -2,7 +2,7 @@ use bevy::prelude::Vec3;
 use shared::dungeon::{Cell, Level};
 
 use super::glow_grid;
-use super::lava::lava_lights;
+use super::lava::{lava_cells, lava_lights};
 
 /// A room of floor from -12 to 12 each way, walled round.
 fn room() -> Level {
@@ -72,4 +72,13 @@ fn a_big_pool_is_no_brighter_than_a_strip() {
     for y in 1..=5 {
         assert_eq!(big_glow.at(0, y), strip_glow.at(0, y));
     }
+}
+
+#[test]
+fn every_lava_cell_glows_as_an_area() {
+    let mut level = room();
+    pool(&mut level, (0, 0), (2, 1));
+    let cells = lava_cells(&level);
+    assert_eq!(cells.len(), 6);
+    assert!(cells.iter().all(|&(_, colour)| colour.x > colour.z));
 }

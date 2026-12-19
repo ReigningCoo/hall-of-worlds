@@ -38,10 +38,6 @@ pub struct ModelLight {
     /// Cascade 0's atlas of directions.
     #[texture(103, sample_type = "float", filterable = false)]
     pub rays: Option<Handle<Image>>,
-    /// The outside's light at each grid corner (`dungeon_map`'s
-    /// `OutdoorPicture`).
-    #[texture(104, sample_type = "float", filterable = false)]
-    pub outdoor: Option<Handle<Image>>,
 }
 
 /// 16 bytes, as WebGL 2 needs a multiple of 16: `x` 1 when lit by radiance.
@@ -57,7 +53,6 @@ pub struct ModelRadiance {
     pub place: Handle<Image>,
     pub light: Handle<Image>,
     pub rays: Handle<Image>,
-    pub outdoor: Handle<Image>,
 }
 
 impl ModelLight {
@@ -70,7 +65,6 @@ impl ModelLight {
             place: self.place.clone()?,
             light: self.light.clone()?,
             rays: self.rays.clone()?,
-            outdoor: self.outdoor.clone()?,
         })
     }
 
@@ -80,7 +74,6 @@ impl ModelLight {
         self.place = radiance.map(|given| given.place.clone());
         self.light = radiance.map(|given| given.light.clone());
         self.rays = radiance.map(|given| given.rays.clone());
-        self.outdoor = radiance.map(|given| given.outdoor.clone());
     }
 }
 

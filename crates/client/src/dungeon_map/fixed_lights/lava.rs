@@ -33,6 +33,17 @@ pub(super) fn lava_lights(level: &Level) -> Vec<FixedLight> {
     lights
 }
 
+/// Every lava cell with its glow, for drawing lava as a glowing area
+/// (`radiance`).
+pub(super) fn lava_cells(level: &Level) -> Vec<((i64, i64), Vec3)> {
+    let (min_x, min_y, width, height) = level.bounds();
+    (min_y..min_y + height)
+        .flat_map(|y| (min_x..min_x + width).map(move |x| (x, y)))
+        .filter(|&(x, y)| level.cell(x, y) == Cell::Lava)
+        .map(|cell| (cell, LAVA_GLOW))
+        .collect()
+}
+
 /// Whether any of the eight cells round `(x, y)` is not lava.
 fn is_rim(level: &Level, x: i64, y: i64) -> bool {
     (-1..=1).any(|dy| (-1..=1).any(|dx| level.cell(x + dx, y + dy) != Cell::Lava))

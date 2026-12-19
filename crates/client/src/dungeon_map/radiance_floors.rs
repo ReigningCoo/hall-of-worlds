@@ -1,8 +1,8 @@
 //! Surfaces lit by radiance cascades (`radiance`): while `RadianceLight`
 //! holds its light, the surfaces in sight keep only their tint in their
-//! vertices, take the outside's part of the cell light from a picture of grid
-//! corners (`outdoor`), and add the lamps' and fires' light from radiance: floors, ground and roads by the light where they
-//! are, walls, doors, frames and furniture's sides by the light coming
+//! vertices (`tint`) and take all their light from radiance, the sky's
+//! included (`sky`, plan PR 5): floors, ground and roads by the light where
+//! they are, walls, doors, frames and furniture's sides by the light coming
 //! towards them (radiance cascades plan PR 3). Roofs, liquids and holes keep
 //! the cell light; memory stays sepia by it, and the Hall of Worlds, lit
 //! evenly, never changes.
@@ -13,16 +13,17 @@ use shared::dungeon::Level;
 use shared::protocol::LevelKind;
 
 use super::SurfaceMaterials;
-pub use super::fixed_lights::{FixedGlows, MovingGlows};
+pub use super::fixed_lights::{FixedGlows, GlowingCells, MovingGlows};
 use super::mesh::{Built, LightGrid, Surface};
 pub use super::sight_lines::{MaskArea, MaskPlaced};
 use super::sight_lines::{SurfaceMaterial, Takes};
 use crate::common::{CurrentDungeon, DrawOrigin, RadianceLight, RadianceLit};
 
 mod models;
-mod outdoor;
+mod sky;
+mod tint;
 
-pub use outdoor::OutdoorPicture;
+pub use sky::Daylight;
 
 /// The surfaces radiance lights, and which of their faces.
 const LIT: [(Surface, Takes); 23] = [
@@ -58,23 +59,25 @@ impl Plugin for Floors {
         app.init_resource::<MaskArea>()
             .init_resource::<FixedGlows>()
             .init_resource::<MovingGlows>()
+            .init_resource::<GlowingCells>()
+            .init_resource::<Daylight>()
             .init_resource::<RadianceLight>()
-            .init_resource::<OutdoorPicture>()
             .init_resource::<models::ModelPlace>()
             .add_systems(
                 Update,
-                (follow_radiance, models::follow_models.after(MaskPlaced)),
+                (
+                    sky::follow_daylight.before(MaskPlaced),
+                    follow_radiance,
+                    models::follow_models.after(MaskPlaced),
+                ),
             );
     }
 }
 
-/// What building the level's meshes needs of radiance: whether it is on,
-/// and where the outside's light goes.
+/// What building the level's meshes needs of radiance: whether it is on.
 #[derive(SystemParam)]
 pub(super) struct RadianceDrawing<'w> {
     light: Res<'w, RadianceLight>,
-    picture: ResMut<'w, OutdoorPicture>,
-    images: ResMut<'w, Assets<Image>>,
 }
 
 impl RadianceDrawing<'_> {
@@ -88,17 +91,14 @@ impl RadianceDrawing<'_> {
         self.light.is_changed()
     }
 
-    /// The lit faces keep only their tint, and the outside's part of the
-    /// light (`outdoor`) goes into the picture.
-    pub(super) fn keep_outdoor(
-        &mut self,
+    /// The lit faces keep only their tint: radiance brings their light.
+    pub(super) fn leave_tint(
+        &self,
         solid: &mut [Mesh],
         place: (&Level, DrawOrigin),
         all: &LightGrid,
-        outdoor: &LightGrid,
     ) {
-        outdoor::leave_tint(solid, place, all);
-        outdoor::paint(&mut self.picture, &mut self.images, place, outdoor);
+        tint::leave_tint(solid, place, all);
     }
 }
 
@@ -112,28 +112,27 @@ fn wanted(light: &RadianceLight, dungeon: &CurrentDungeon) -> Option<RadianceLit
     light.0.clone().filter(|_| !in_hall)
 }
 
-/// Gives the lit surfaces' materials radiance's light and the outside's, or
+/// Gives the lit surfaces' materials radiance's light and the sky's, or
 /// takes them away.
 fn follow_radiance(
-    (light, picture): (Res<RadianceLight>, Res<OutdoorPicture>),
+    (light, daylight): (Res<RadianceLight>, Res<Daylight>),
     dungeon: Res<CurrentDungeon>,
     surfaces: Option<Res<SurfaceMaterials>>,
     mut materials: ResMut<Assets<SurfaceMaterial>>,
-    mut given: Local<(Option<RadianceLit>, OutdoorPicture)>,
+    mut given: Local<(Option<RadianceLit>, Vec3)>,
 ) {
     let Some(surfaces) = surfaces else {
         return;
     };
-    let wanted = wanted(&light, &dungeon);
-    let outdoor = OutdoorPicture(picture.0.clone().filter(|_| wanted.is_some()));
-    if given.0 == wanted && given.1 == outdoor {
+    let wanted = (wanted(&light, &dungeon), daylight.sky);
+    if *given == wanted {
         return;
     }
     for (surface, takes) in LIT {
         if let Some(mut material) = materials.get_mut(&surfaces.solid[surface.index()]) {
-            material.extension.set_light(wanted.as_ref(), takes);
-            material.extension.set_outdoor(outdoor.0.clone());
+            material.extension.set_light(wanted.0.as_ref(), takes);
+            material.extension.set_sky(wanted.1);
         }
     }
-    *given = (wanted, outdoor);
+    *given = wanted;
 }

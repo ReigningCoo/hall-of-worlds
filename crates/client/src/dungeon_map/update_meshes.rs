@@ -82,7 +82,7 @@ pub(super) fn update_meshes(
         lines,
         mut lines_seen,
         lightning,
-        (heights, bend, mut radiance),
+        (heights, bend, radiance),
         cone,
         mut cone_seen,
     ): (
@@ -209,9 +209,6 @@ pub(super) fn update_meshes(
         }
         light.add(super::daylight::WINDOW_LIGHT, |x, y| window_glow.at(x, y));
     }
-    // On Radiance, lit surfaces keep only this much, the outside's part: it
-    // brings the lamps' light itself (`radiance_floors`).
-    let outdoor = (radiance.on() && !in_hall).then(|| light.clone());
     if let Some(glow) = &fixed.glow {
         light.add_grid(glow);
     }
@@ -243,9 +240,10 @@ pub(super) fn update_meshes(
         wild,
         &swings.drawn,
     );
-    if let Some(outdoor) = &outdoor {
-        let place = (level, heights.origin);
-        radiance.keep_outdoor(&mut built.solid, place, &light, outdoor);
+    // On Radiance, lit surfaces keep only their tint: it brings all their
+    // light, the sky's too (`radiance_floors`).
+    if radiance.on() && !in_hall {
+        radiance.leave_tint(&mut built.solid, (level, heights.origin), &light);
     }
     built.bend(&bend);
     shown.sight = Some(sight.clone());
