@@ -11,6 +11,7 @@ use bevy::render::render_resource::{
 use bevy::shader::ShaderRef;
 
 use super::super::liquid::LiquidLook;
+use super::Wedge;
 
 /// A surface's material: the standard one, shown only inside or only outside
 /// what the mask says is in sight.
@@ -34,7 +35,7 @@ impl MaskSide {
 
 /// Order matches `struct Mask` in the shader. WebGL 2 refuses a uniform that
 /// isn't a multiple of 16 bytes (the game quits on entering a site): it is
-/// 208.
+/// 224.
 #[derive(ShaderType, Reflect, Clone, Copy, Debug, Default)]
 pub struct MaskParams {
     /// The corner of the mask with the smallest world `x` and `z`.
@@ -80,25 +81,15 @@ pub struct MaskParams {
     /// 1 when the floor takes its light from `light` (radiance cascades) in
     /// place of the vertex colours' cell light.
     radiance: f32,
+    /// Mip levels of the base picture and of `ground_layers` (0: not known
+    /// yet), as WebGL 2 can't ask a texture for them.
+    levels: Vec2,
     /// World units one repeat of each of `ground_layers`' textures covers, by
     /// layer, four to a vector (0: not loaded yet).
     ground_repeat: [Vec4; 4],
     /// A liquid's look (`liquid::LiquidLook::uniforms`), drawn by
     /// `liquid.wesl` instead of a picture; all 0 for every other surface.
     liquid: [Vec4; 3],
-}
-
-/// A wedge, seen from above, in which nothing of a surface is drawn: what is
-/// on the floors above the player between them and the camera (owner's,
-/// 2026-11-16). It reaches up and down without end.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Wedge {
-    /// Its point (the player), in world `x` and `z`.
-    pub at: Vec2,
-    /// Which way it opens (towards the camera), of length 1.
-    pub towards: Vec2,
-    /// How wide it is, in degrees.
-    pub degrees: f32,
 }
 
 /// What makes a surface's pipeline differ: heat haze writes no depth, so
@@ -253,13 +244,23 @@ impl SightMask {
         self.params.plain > 0.5
     }
 
+    /// The base picture's mip levels, as the shader is told them.
+    pub fn base_levels(&self) -> u32 {
+        self.params.levels.x as u32
+    }
+
+    pub fn set_base_levels(&mut self, levels: u32) {
+        self.params.levels.x = levels as f32;
+    }
+
     pub fn set_plain(&mut self, plain: bool) {
         self.params.plain = if plain { 1.0 } else { 0.0 };
     }
 
     /// Draws the surface as the outside ground from `layers`, each layer
-    /// repeating every so many world units.
-    pub fn set_ground_layers(&mut self, layers: Handle<Image>, repeats: [f32; 16]) {
+    /// repeating every so many world units, with `levels` mip levels.
+    pub fn set_ground_layers(&mut self, layers: Handle<Image>, repeats: [f32; 16], levels: u32) {
+        self.params.levels.y = levels as f32;
         for (vector, four) in self.params.ground_repeat.iter_mut().zip(repeats.chunks(4)) {
             *vector = Vec4::from_slice(four);
         }

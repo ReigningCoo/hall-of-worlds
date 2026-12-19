@@ -52,11 +52,14 @@ struct Mask {
     // 1 when the light comes from `radiance_light` (radiance cascades) at the
     // surface's place on the mask, in place of the vertex colours.
     radiance: f32,
+    // Mip levels of the base picture and of `ground_layers` (0: not known
+    // yet): WebGL 2 has no `textureNumLevels`.
+    levels: vec2<f32>,
     // World units each layer of `ground_layers` repeats over, four to a
     // vector (0: not loaded yet).
     ground_repeat: array<vec4<f32>, 4>,
     // A liquid's look (`liquid.wesl`'s `Look`), drawn instead of a picture;
-    // all 0 for other surfaces. 208 bytes in all: WebGL 2 needs a multiple
+    // all 0 for other surfaces. 224 bytes in all: WebGL 2 needs a multiple
     // of 16.
     liquid: array<vec4<f32>, 3>,
 }
@@ -188,8 +191,8 @@ fn ground_repeat(kind: i32) -> f32 {
 
 // The outside ground at a place: each of the four cells round it its own
 // kind's texture, blended by how near their middles are (the borders
-// wandering), with its normal map's bump. `uv` is in world units; `levels`
-// how many mip levels there are, and `plain` the last one only.
+// wandering), with its normal map's bump. `uv` is in world units; `plain`
+// the last mip level only.
 struct Ground {
     colour: vec3<f32>,
     bump: vec3<f32>,
@@ -204,7 +207,7 @@ fn ground_at(at: vec3<f32>, uv: vec2<f32>, plain: bool) -> Ground {
     let first = floor(moved);
     let t = moved - first;
     let s = t * t * (3.0 - 2.0 * t);
-    let last = f32(textureNumLevels(ground_layers) - 1u);
+    let last = max(mask.levels.y - 1.0, 0.0);
     var ground = Ground(vec3<f32>(0.0), vec3<f32>(0.0));
     for (var corner = 0; corner < 4; corner++) {
         let offset = vec2<i32>(corner % 2, corner / 2);
@@ -394,8 +397,8 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     }
     // Sepia and plain colours are worked out from the picture itself, before
     // the material's and the vertices' colours (the baked light) multiply it.
-    let levels = textureNumLevels(pbr_bindings::base_color_texture);
-    let plain = mask.plain > 0.5 && levels > 1u;
+    let levels = mask.levels.x;
+    let plain = mask.plain > 0.5 && levels > 1.5;
     if mask.sepia > 0.5 || plain {
         var texel = textureSample(
             pbr_bindings::base_color_texture,
@@ -407,7 +410,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
                 pbr_bindings::base_color_texture,
                 pbr_bindings::base_color_sampler,
                 input.uv,
-                f32(levels - 1u),
+                levels - 1.0,
             );
         }
         if mask.sepia > 0.5 {

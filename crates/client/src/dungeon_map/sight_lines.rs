@@ -15,6 +15,7 @@ mod mask;
 mod material;
 mod outlines;
 mod wall_map;
+mod wedge;
 
 pub use area::MaskArea;
 use area::{Area, view_area};
@@ -22,9 +23,10 @@ pub use cells::add_cells;
 use cells::{cross_cells, touch_cells};
 use fan::{add_fan, fan_mesh};
 pub use mask::{MaskCamera, SightLines, spawn_mask};
-pub use material::{MaskSide, SightMask, SurfaceMaterial, Wedge};
+pub use material::{MaskSide, SightMask, SurfaceMaterial};
 pub use outlines::{OutlineMesh, place_mask, set_mask_active, update_outlines};
 pub use wall_map::{Vec2d, WallMap};
+pub use wedge::Wedge;
 
 /// The mask's pixels each way, however much of the level it covers.
 const MASK_PIXELS: u32 = 2048;

@@ -97,3 +97,11 @@ fn shaders_without_webgl_features_are_refused() {
     assert_eq!(found.len(), 2, "{found:?}");
     assert!(found[0].starts_with("a.wesl:2:"), "{found:?}");
 }
+
+#[test]
+fn texture_queries_webgl_lacks_are_refused() {
+    let text = "// textureNumLevels(t)\nlet n = textureNumLevels(t);\nlet s = textureNumSamples(m);\nlet g = textureGather(0, t, s, uv);\nlet d = textureDimensions(t);\n";
+    let problems = shader_problems("a.wesl", text);
+    assert_eq!(problems.len(), 3, "{problems:?}");
+    assert!(problems[0].starts_with("a.wesl:2:"));
+}
