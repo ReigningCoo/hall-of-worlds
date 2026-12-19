@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use shared::dungeon::Sight;
 
 use super::super::outlined::OutlinedMeshes;
+use super::super::town::MillSails;
 
 /// What a viewer (the player, or anything sharing its sight) sees from its
 /// cell.
@@ -43,4 +44,6 @@ pub struct DungeonMeshes {
     pub solid_faces: Vec<WallFace>,
     /// Models' outlines, and what shows of them through what hides them.
     pub outlined: OutlinedMeshes,
+    /// Seen mills' sails, to be turned.
+    pub(in crate::dungeon_map) mills: Vec<MillSails>,
 }

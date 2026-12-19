@@ -22,6 +22,8 @@ pub struct Shown {
     pub(super) outlined: Option<OutlinedMeshes>,
     /// Counts the times sight was worked out again, or the level changed.
     pub(super) looks: u64,
+    /// Seen mills' sails, which `town::mill` turns.
+    pub(super) mills: Vec<super::town::MillSails>,
 }
 
 /// The materials of the solid meshes (in `Surface::ALL` order), of the
