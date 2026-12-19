@@ -185,6 +185,9 @@ fn step(app: &mut App) {
     app.world_mut()
         .run_system_once(take_input)
         .expect("the system runs");
+    app.world_mut()
+        .run_system_once(keep_zoom::keep_zoom)
+        .expect("the system runs");
 }
 
 /// Lets go of the left button, a step later.
@@ -448,7 +451,7 @@ fn clicks_outside_close_the_map() {
 }
 
 #[test]
-fn the_wheel_zooms_from_twice_the_minimaps_scale_up_to_four_times() {
+fn the_wheel_zooms_from_twice_the_minimaps_scale_up_to_four_times_and_is_kept() {
     let mut app = app();
     open_map(&mut app);
     assert_eq!(app.world().resource::<FullMap>().zoom, OPENING_ZOOM);
@@ -459,9 +462,12 @@ fn the_wheel_zooms_from_twice_the_minimaps_scale_up_to_four_times() {
         step(&mut app);
     }
     assert_eq!(app.world().resource::<FullMap>().zoom, MAX_ZOOM);
-    // Opening again starts over.
+    // Closed and opened again, it keeps its zoom.
+    app.world_mut().resource_mut::<FullMap>().set_open(false);
+    step(&mut app);
     app.world_mut().resource_mut::<FullMap>().set_open(true);
-    assert_eq!(app.world().resource::<FullMap>().zoom, OPENING_ZOOM);
+    step(&mut app);
+    assert_eq!(app.world().resource::<FullMap>().zoom, MAX_ZOOM);
 }
 
 #[test]
