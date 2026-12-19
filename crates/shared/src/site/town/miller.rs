@@ -1,5 +1,5 @@
 //! Millers (owner, 2026-11-18): a round mill put into a finished town where
-//! its 9 × 9 and a cell of bare ground round it are free on the town's level
+//! a 9 × 9 and a cell of bare ground round it are free on the town's level
 //! (inside a wall, within what is built, clear of the ground kept along the
 //! wall), with its door towards the nearest road. If nothing fits, the town
 //! has none.
@@ -9,6 +9,10 @@
 //! the others keep their ids (and their quests). Taking 9 × 9 out of a field
 //! of bare ground with a ring of it left round leaves every cell as reachable
 //! as it was.
+//!
+//! The 9 × 9 is only kept while the town is made, so what comes after
+//! (workshops, pens) lands where it always has: the mill itself is 5 × 5
+//! (owner, 2026-12-19), laid in its middle last of all (`shrink_mills.rs`).
 
 use std::collections::VecDeque;
 
@@ -17,9 +21,14 @@ use super::{Block, BuildingKind, Placed, Town, TownBuilding};
 use crate::dungeon::{Cell, Level};
 use crate::rng::Seed;
 
-/// A mill's side, in cells, and how far its corners are rounded.
-const MILL_SIZE: i64 = 9;
-const MILL_CORNER: i64 = 4;
+/// The square kept for a mill while the town is made, and how far its
+/// corners are rounded (as mills were until 2026-12-19).
+pub(super) const MILL_KEPT: i64 = 9;
+const KEPT_CORNER: i64 = 4;
+
+/// A mill's own side, in cells, and how far its corners are rounded.
+pub(super) const MILL_SIZE: i64 = 5;
+pub(super) const MILL_CORNER: i64 = 2;
 
 /// Where a mill (or a workshop, `workshop.rs`) can go: its corner, its door
 /// and the way the door faces.
@@ -37,12 +46,12 @@ impl Town {
     pub(super) fn add_millers(&mut self, buildings: &mut Vec<TownBuilding>, area: Block) {
         let mut rng = Seed::new(self.seed.derive("miller").at(&[1])).rng();
         for _ in 0..self.millers {
-            let spots = self.square_spots(area, MILL_SIZE, 1);
+            let spots = self.square_spots(area, MILL_KEPT, 1);
             if spots.is_empty() {
                 return;
             }
             let spot = spots[roll(&mut rng, 0, spots.len() as i64 - 1) as usize];
-            let cells = mill_cells(spot.x, spot.y);
+            let cells = mill_cells(spot.x, spot.y, MILL_KEPT, KEPT_CORNER);
             for &(x, y) in &cells {
                 self.level.set(x, y, Cell::Wall);
             }
@@ -54,6 +63,7 @@ impl Town {
             };
             let index = buildings.len();
             buildings.push(self.make_building(index, &placed, BuildingKind::Miller));
+            self.mills.push((index, spot));
         }
     }
 
@@ -92,15 +102,14 @@ impl Town {
     }
 }
 
-/// A mill's cells with its corner at `(x, y)`: a square with its corners
-/// rounded, as a building's `Outline::RoundCorners`.
-fn mill_cells(x: i64, y: i64) -> Vec<(i64, i64)> {
-    let r = MILL_CORNER;
+/// A mill's cells with its corner at `(x, y)`: a square of `size` with its
+/// corners rounded by `r`, as a building's `Outline::RoundCorners`.
+pub(super) fn mill_cells(x: i64, y: i64, size: i64, r: i64) -> Vec<(i64, i64)> {
     let mut cells = Vec::new();
-    for cy in 0..MILL_SIZE {
-        for cx in 0..MILL_SIZE {
-            let dx = cx.min(MILL_SIZE - 1 - cx);
-            let dy = cy.min(MILL_SIZE - 1 - cy);
+    for cy in 0..size {
+        for cx in 0..size {
+            let dx = cx.min(size - 1 - cx);
+            let dy = cy.min(size - 1 - cy);
             // Within a quarter circle in each corner, in half cells.
             let (ax, ay) = (2 * (r - dx) - 1, 2 * (r - dy) - 1);
             if dx >= r || dy >= r || ax * ax + ay * ay <= 4 * r * r {

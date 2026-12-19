@@ -177,7 +177,7 @@ impl Plugin for DungeonMapPlugin {
             .init_resource::<spell_fx::FxQueue>()
             .add_plugins(MaterialPlugin::<rain::RainMaterial>::default())
             .add_plugins((puddles::PuddlesPlugin, outdoor_ground::OutdoorGroundPlugin))
-            .add_plugins((dressed::DressedPlugin, liquid::CrustPlugin))
+            .add_plugins((dressed::DressedPlugin, liquid::CrustPlugin, town::Sails))
             .add_plugins((blood::BloodPlugin, traps::TrapMapPlugin, face_point::Fab))
             .add_plugins(MaterialPlugin::<SurfaceMaterial>::default())
             .init_resource::<textures::MipQueue>()

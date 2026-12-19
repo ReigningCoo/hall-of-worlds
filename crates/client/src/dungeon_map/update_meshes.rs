@@ -250,6 +250,7 @@ pub(super) fn update_meshes(
     shown.sight = Some(sight.clone());
     dungeon.bypass_change_detection().remembered = remembered;
     (shown.solid_faces, shown.outlined) = (built.solid_faces, Some(built.outlined));
+    shown.mills = built.mills;
 
     let solid = solid
         .iter_mut()

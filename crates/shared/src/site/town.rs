@@ -36,6 +36,7 @@ mod place_building;
 mod plan;
 mod plot;
 mod road;
+mod shrink_mills;
 mod town_building;
 mod wall;
 mod workshop;
@@ -116,6 +117,8 @@ struct Town {
     wall: Option<WallMaterial>,
     /// How many millers to try to fit in once finished.
     millers: u8,
+    /// The mills put in, by building index, made smaller at the very end.
+    mills: Vec<(usize, miller::Spot)>,
     /// The potter and glassworks to try to fit in after them.
     workshops: workshop::Workshops,
 }
@@ -150,6 +153,7 @@ impl Town {
             arms,
             wall,
             millers,
+            mills: Vec::new(),
             workshops,
         }
     }

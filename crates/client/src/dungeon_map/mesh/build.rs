@@ -87,6 +87,7 @@ pub fn build_posed(
         stairs_through: Surface::ALL.iter().map(|_| Builder::default()).collect(),
         solid_faces: Vec::new(),
         outlined: Outlined::default(),
+        mills: Vec::new(),
     };
     let scene = Scene {
         level,
@@ -156,6 +157,7 @@ pub fn build_posed(
         stairs_through,
         solid_faces,
         outlined,
+        mills,
     } = layers;
     DungeonMeshes {
         has_solid: solid.iter().map(|b| !b.indices.is_empty()).collect(),
@@ -171,5 +173,6 @@ pub fn build_posed(
         stairs_through: stairs_through.into_iter().map(Builder::into_mesh).collect(),
         solid_faces,
         outlined: outlined.into_meshes(),
+        mills,
     }
 }

@@ -4,6 +4,7 @@ use bevy::prelude::*;
 
 use super::super::mesh::{Builder, Surface, WallFace};
 use super::super::outlined::Outlined;
+use super::super::town::MillSails;
 
 /// Which set of meshes something is drawn into.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,6 +28,8 @@ pub struct Layers {
     pub solid_faces: Vec<WallFace>,
     /// Models' outlines, and what shows of them through what hides them.
     pub outlined: Outlined,
+    /// Seen mills' sails, turned in a mesh of their own (`town::mill`).
+    pub(in crate::dungeon_map) mills: Vec<MillSails>,
 }
 
 impl Layers {

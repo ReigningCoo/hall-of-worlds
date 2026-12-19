@@ -49,25 +49,20 @@ fn most_towns_have_a_miller() {
     assert!(with * 2 > all, "only {with} of {all}");
 }
 
-/// A mill is 9 × 9 with rounded corners, its door in the middle of a side
-/// facing bare ground, with a cell of bare ground all round it.
+/// A mill is 5 × 5 with rounded corners, its door in the middle of a side
+/// facing bare ground, with bare ground all round it.
 #[test]
 fn mills_are_round_towers_with_room_round_them() {
     for (_, _, site) in towns() {
         let level = &site.level;
         for mill in millers(&site) {
             let id = Some(RoomId(mill.look.id));
-            let cells: Vec<(i64, i64)> = (mill.look.rects.iter())
-                .flat_map(|r| {
-                    (r.y..r.y + r.height)
-                        .flat_map(move |y| (r.x..r.x + r.width).map(move |x| (x, y)))
-                })
-                .collect();
-            assert_eq!(cells.len(), 81 - 4 * 3);
+            let cells = cells_of(mill);
+            assert_eq!(cells.len(), 25 - 4);
             let x0 = cells.iter().map(|c| c.0).min().unwrap();
             let y0 = cells.iter().map(|c| c.1).min().unwrap();
-            for y in y0 - 1..y0 + 10 {
-                for x in x0 - 1..x0 + 10 {
+            for y in y0 - 1..y0 + 6 {
+                for x in x0 - 1..x0 + 6 {
                     if level.room(x, y) != id {
                         assert!(level.cell(x, y).is_walkable(), "({x}, {y})");
                     }
@@ -75,11 +70,47 @@ fn mills_are_round_towers_with_room_round_them() {
             }
             let (dx, dy) = mill.look.faces;
             let (x, y) = mill.look.door;
+            assert_eq!(level.cell(x, y), Cell::BuildingDoor);
             assert_eq!(level.cell(x + dx, y + dy), Cell::Ground);
-            assert_eq!((x - x0 - 4) * dy, 0);
-            assert_eq!((y - y0 - 4) * dx, 0);
+            assert_eq!((x - x0 - 2) * dy, 0);
+            assert_eq!((y - y0 - 2) * dx, 0);
         }
     }
+}
+
+/// Each mill stands in the middle of the 9 × 9 once kept for it, all bare
+/// ground but for the mill (its rounded-off corners as they were).
+#[test]
+fn mills_stand_in_the_middle_of_their_old_place() {
+    let mut seen = 0;
+    for (_, _, site) in towns() {
+        let level = &site.level;
+        for mill in millers(&site) {
+            seen += 1;
+            let id = Some(RoomId(mill.look.id));
+            let cells = cells_of(mill);
+            let x0 = cells.iter().map(|c| c.0).min().unwrap() - 2;
+            let y0 = cells.iter().map(|c| c.1).min().unwrap() - 2;
+            for y in y0..y0 + 9 {
+                for x in x0..x0 + 9 {
+                    let corner = (x - x0).min(x0 + 8 - x) + (y - y0).min(y0 + 8 - y) < 2;
+                    if level.room(x, y) != id && !corner {
+                        assert_eq!(level.cell(x, y), Cell::Ground, "({x}, {y})");
+                        assert_eq!(level.room(x, y), None, "({x}, {y})");
+                    }
+                }
+            }
+        }
+    }
+    assert!(seen > 0);
+}
+
+fn cells_of(mill: &TownBuilding) -> Vec<(i64, i64)> {
+    (mill.look.rects.iter())
+        .flat_map(|r| {
+            (r.y..r.y + r.height).flat_map(move |y| (r.x..r.x + r.width).map(move |x| (x, y)))
+        })
+        .collect()
 }
 
 /// Millers come last, and everything else is as the town was before them:

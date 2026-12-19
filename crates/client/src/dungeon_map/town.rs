@@ -45,6 +45,7 @@ pub(super) use flat::{flat_layer, layer_colour};
 use hedge::Hedge;
 pub use hedges::build_hedges;
 use mill::{MILL_ROOF_RISE, build_mill};
+pub(in crate::dungeon_map) use mill::{MillSails, TurningSailsPlugin as Sails};
 use opening::Opening;
 pub(in crate::dungeon_map) use paint::{Paint, Painted};
 use roof::{Roof, roof_centre};

@@ -274,7 +274,7 @@ pub(super) fn load_tile(asset_server: &AssetServer, path: &'static str) -> Handl
         .load(path)
 }
 
-/// A surface's opacity when remembered: a fade (a mill's sail) keeps its
+/// A surface's opacity when remembered: a fade (a mill's sails) keeps its
 /// corners' own.
 fn memory_alpha(surface: Surface) -> f32 {
     if surface == Surface::TownBlend {
