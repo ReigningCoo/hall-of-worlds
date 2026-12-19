@@ -10,6 +10,11 @@ const SHADER_FEATURES: &[(&str, &str)] = &[
     ("var<storage", "storage buffers"),
     ("texture_storage", "storage textures"),
     ("@compute", "compute shaders"),
+    // GLSL ES 3.0 can't ask a texture these: pass them in a uniform.
+    ("textureNumLevels", "query of a texture's mip levels"),
+    ("textureNumSamples", "query of a texture's samples"),
+    ("textureGather", "texture gathers"),
+    ("texture_cube_array", "cube map arrays"),
 ];
 
 /// Render targets in one Rust file that WebGL 2 can't use, as `path:line: what`.

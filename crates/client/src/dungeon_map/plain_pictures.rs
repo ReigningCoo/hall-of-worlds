@@ -26,7 +26,7 @@ pub(super) struct PlainCopies {
 }
 
 /// Every frame: gives each surface its plain copy or its picture back, as the
-/// setting says.
+/// setting says, and tells its shader how many mip levels its picture has.
 pub(super) fn plain_pictures(
     preferences: Res<Preferences>,
     surfaces: Res<SurfaceMaterials>,
@@ -42,13 +42,22 @@ pub(super) fn plain_pictures(
         .chain(&surfaces.stairs_through)
         .chain([&surfaces.see_through]);
     for handle in all.clone() {
-        let plain = materials
-            .get(handle)
-            .is_some_and(|material| material.extension.plain());
-        if plain == textured
+        let Some(material) = materials.get(handle) else {
+            continue;
+        };
+        let plain = material.extension.plain();
+        // The shader can't ask WebGL 2 for a texture's levels: told them here.
+        let levels = material
+            .base
+            .base_color_texture
+            .as_ref()
+            .and_then(|picture| images.get(picture))
+            .map_or(0, |image| image.texture_descriptor.mip_level_count);
+        if (plain == textured || material.extension.base_levels() != levels)
             && let Some(mut material) = materials.get_mut(handle)
         {
             material.extension.set_plain(!textured);
+            material.extension.set_base_levels(levels);
         }
     }
     if textured && copies.picture.is_empty() {

@@ -68,12 +68,20 @@ pub(in crate::dungeon_map) fn make_ground_layers(
         return;
     };
     let repeats = GroundKind::ALL.map(|kind| kind.texture().cells * CELL_SIZE);
+    let Some(levels) = images
+        .get(&made)
+        .map(|array| array.texture_descriptor.mip_level_count)
+    else {
+        return;
+    };
     for handle in surfaces.ground() {
         let given = materials
             .get(handle)
             .is_some_and(|material| material.extension.has_ground_layers());
         if !given && let Some(mut material) = materials.get_mut(handle) {
-            material.extension.set_ground_layers(made.clone(), repeats);
+            material
+                .extension
+                .set_ground_layers(made.clone(), repeats, levels);
         }
     }
 }
