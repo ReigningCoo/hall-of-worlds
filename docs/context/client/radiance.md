@@ -1,6 +1,6 @@
 # radiance
 
-Light worked out by 2D radiance cascades over the level's floor plane (radiance cascades plan PR 2, a prototype; `docs/context/radiance-cascades.md`). Purely visual: `LightGrid` and the rules are untouched. Floors and ground read its light where they are; walls, doors, frames and furniture's sides read cascade 0 towards their normal (PR 3); tokens keep the cell light. Off unless Graphics › Lighting is Radiance (or `client.radiance force=on`).
+Light worked out by 2D radiance cascades over the level's floor plane (radiance cascades plan PR 2, a prototype; `docs/context/radiance-cascades.md`). Purely visual: `LightGrid` and the rules are untouched. Floors and ground read its light where they are; walls, doors, frames and furniture's sides read cascade 0 towards their normal (PR 3); creatures' models and bags on the ground read it towards each fragment's normal through `common::ModelMaterial` (PR 4, set by `dungeon_map`'s `radiance_floors/models.rs`). Off unless Graphics › Lighting is Radiance (or `client.radiance force=on`).
 
 ## Files
 

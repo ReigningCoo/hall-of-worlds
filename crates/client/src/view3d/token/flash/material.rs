@@ -87,7 +87,7 @@ impl Material for FlashMaterial {
             ],
         )?;
         descriptor.vertex.buffers = vec![vertex_layout];
-        // As `common::InFront`: whole, writing its depth, not blended.
+        // As `common::ModelLight`: whole, writing its depth, not blended.
         if let Some(depth) = descriptor.depth_stencil.as_mut() {
             depth.depth_write_enabled = Some(true);
         }
