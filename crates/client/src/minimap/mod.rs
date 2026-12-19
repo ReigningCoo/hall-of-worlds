@@ -35,6 +35,7 @@ mod group_dots;
 mod hold;
 mod hover;
 mod input;
+mod keep_zoom;
 mod layout;
 mod map_marks_draw;
 mod mark_paint;
@@ -179,6 +180,7 @@ impl Plugin for MinimapPlugin {
                     go_into_clicked_poi,
                     hold::hold_minimap,
                     take_input,
+                    keep_zoom::keep_zoom,
                     click::report_click,
                     floors::back_to_own_floor,
                 )
