@@ -207,7 +207,7 @@ impl Plugin for DungeonMapPlugin {
                     daylight::tint_outside,
                     daylight::token_ambient,
                     sight_lines::update_outlines,
-                    sight_lines::place_mask,
+                    sight_lines::place_mask.in_set(sight_lines::MaskPlaced),
                     door_swing::swing_doors,
                     (
                         fixed_lights::update_fixed_lights,

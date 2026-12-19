@@ -76,6 +76,8 @@ fn follow(
     made.base.alpha_mode = alpha_mode;
     // Nothing on another floor is cut by the edge of sight on the player's.
     made.extension.set_side(None);
+    // Nor lit by radiance, which covers the player's floor alone.
+    made.extension.set_light(None);
     if let Some(mut had) = materials.get_mut(copy) {
         // The wedge is `aim_wedge`'s.
         made.extension.wedge_like(&had.extension);

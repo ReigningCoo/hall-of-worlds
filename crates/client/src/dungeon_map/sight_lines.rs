@@ -17,8 +17,8 @@ mod outlines;
 mod wall_map;
 mod wedge;
 
-pub use area::MaskArea;
 use area::{Area, view_area};
+pub use area::{MaskArea, MaskPlaced};
 pub use cells::add_cells;
 use cells::{cross_cells, touch_cells};
 use fan::{add_fan, fan_mesh};

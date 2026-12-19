@@ -2500,3 +2500,5 @@ A character has one own room at the inn (owner, 2026-12-17): `shared::inn::RoomT
 ## 2026-12-18: Global illumination by world-space 2D radiance cascades, visual only
 
 Owner, 2026-12-18 (radiance cascades plan, `radiance-cascades.md`). Light worked out by radiance cascades (Sannikov) in 2D over the level's floor plane, in world space, not screen space: our levels are cell grids seen from above. Purely visual: `LightGrid`, `Sight` and every rule on light and sight are unchanged, and the cell light stays the fallback behind Graphics › Lighting. Fragment passes only (no compute, no storage), so the WebGL 2 rules hold and the browser can run it; the owner judges its cost there. Bounces from the start, by feeding last frame's light back in.
+
+Owner, 2026-12-19: radiance becomes the only look. The cell shading (vertex colours) is removed in the plan's PR 7, and Graphics › Lighting becomes quality levels (Low, Medium, High, perhaps Ultra), Low running wherever the game runs; `LightGrid` and the light rules stay.

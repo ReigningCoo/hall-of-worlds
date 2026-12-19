@@ -12,6 +12,12 @@ use super::super::CELL_SIZE;
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct MaskArea(pub Option<(Vec2, Vec2)>);
 
+/// The set holding `place_mask`, which moves the mask (and `MaskArea`, and
+/// every surface's mapping onto it): anything drawn over the same area runs
+/// after it, or floors read a new area while it draws the old one.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct MaskPlaced;
+
 /// A rectangle on the floor, in world units.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Area {

@@ -33,10 +33,11 @@ Radiance cascades are a hierarchy of light probes over the scene.
 ## Owner's decisions (2026-12-18)
 
 - **World-space 2D cascades over the level's floor plane,** not screen space.
-- **Purely visual.** `LightGrid`, `Sight` and every game rule about light and sight stay as they are; the cell light stays as the fallback and the default until PR 7 decides.
+- **Purely visual.** `LightGrid`, `Sight` and every game rule about light and sight stay as they are; the cell light's drawing stays only until PR 7.
 - **Everywhere if possible:** fragment passes only, no compute and no storage buffers or textures, so the WebGL 2 rules (`xtask/src/webgl/`) hold. The owner tests in the browser to decide on performance, so for this plan browser checks are part of the work (an exception to "develop on native").
 - **Bounces from the start.**
 - **Steps:** this plan doc first, then a prototype PR to judge the look before the rest.
+- **Radiance only (2026-12-19,** after playing with the prototype**):** radiance is to become the only look, and the cell shading (the light baked into vertex colours) goes. Graphics › Lighting changes from Cells / Radiance to a quality setting: Low, Medium, High and perhaps Ultra. `LightGrid` and the light rules stay; only their drawing goes.
 
 ## How it sits on the current lighting
 
@@ -63,7 +64,10 @@ Radiance cascades are a hierarchy of light probes over the scene.
 4. **Tokens and creature models** sampled from it, in place of their `PointLight`s.
 5. **Emissive surfaces:** lava, glowing fungi, campfires and hearths, spell lights, and windows and light from outside spilling in (`daylight::Spill`).
 6. **Tuning:** bounce strength, memory and sepia, other floors, the Hall's bend, Reduce Motion; interval extension and a jump-flood distance field if the numbers ask for them.
-7. **Default per platform** from the owner's browser numbers; players' docs (Graphics settings).
+7. **Radiance only:** the cell drawing removed, and Lighting replaced by quality levels setting the scene's resolution (256² to 512²), the number of cascades, rays per cascade (×2 or ×4), bounces on or off, and the distance field.
+   - Low is the fallback for phones and weak browsers, so it must run wherever the game runs.
+   - Memory's sepia, the other floors and the Hall need an answer that doesn't use the cell light.
+   - Needs PRs 3 to 5 in, and browser and phone numbers showing Low is cheap enough. Updates the players' docs (Graphics settings).
 
 Needs: each PR the one before; 3, 4 and 5 could go in any order once 2 has merged.
 
@@ -77,6 +81,7 @@ Needs: each PR the one before; 3, 4 and 5 could go in any order once 2 has merge
 - **Missiles in flight** light their way (`dungeon_map::MovingGlows`), which the cell light never did.
 - **Bounces** only off walls: a floor seen from above doesn't light another floor in 2D. One floor and one wall colour for now.
 - Diagonal streaks from cascade 0's 4 rays show faintly on open floor; worth the "bilinear fix" or more rays in PR 6.
+- **Fixed after the prototype** (owner's bug report, 2026-12-18): lights and shadows lagged a frame or two as the camera moved (radiance now runs after `dungeon_map::MaskPlaced`, and bounces read last frame's light at the same world place), and town streets went black (floors keep the cell light's outside part and add radiance's over it, until PR 5 brings daylight in; PR 5 then drops `keep_outdoor`).
 
 ## Open questions
 
@@ -84,6 +89,9 @@ Needs: each PR the one before; 3, 4 and 5 could go in any order once 2 has merge
 - Is one camera per pass cheap enough, or is one render-graph node running every pass needed?
 - How far outside the view should lights count (the scene's margin round the mask's area)?
 - ×2 or ×4 rays per cascade? The paper's rule against Radiant 2d's; the prototype measures both.
+- Does Low still need `Rgba16Float` render targets? Phones without `EXT_color_buffer_float` would need an 8-bit path.
+- Readability: soft light blurs which cells count as lit for Sneak and sight. Is the Sneak eye enough, or should the edge be shown some other way?
+- What should the defaults be per platform?
 
 ## Verification
 

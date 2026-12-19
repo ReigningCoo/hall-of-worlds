@@ -1,6 +1,9 @@
 //! Bounces: the scene again with each wall giving back the light that
 //! reached it last frame, in its colour (`Tuning::bounce`), so lit walls
 //! tint the floor near them. Light builds up a bounce a frame.
+//!
+//! Last frame's light was made over last frame's area: when the mask moves,
+//! each wall reads it at the same world place, and nothing outside it.
 
 use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
@@ -9,10 +12,16 @@ use bevy::sprite_render::Material2d;
 
 use super::targets::Targets;
 use super::tuning::Tuning;
+use crate::dungeon_map::radiance_floors::MaskArea;
 
-/// Order matches `bounce.wesl`; 16 bytes.
-#[derive(ShaderType, Clone, Copy, Debug, Default)]
+/// Order matches `bounce.wesl`; 48 bytes. Areas in world x, z as min and
+/// size: the one drawn now and the one last frame's light was made over.
+#[derive(ShaderType, Clone, Copy, Debug, Default, PartialEq)]
 pub(super) struct BounceParams {
+    now_min: Vec2,
+    now_size: Vec2,
+    last_min: Vec2,
+    last_size: Vec2,
     bounce: f32,
     spare_a: f32,
     spare_b: f32,
@@ -48,15 +57,33 @@ impl Material2d for BounceMaterial {
     }
 }
 
-/// Follows `Tuning::bounce`.
-pub(super) fn tune(tuning: Res<Tuning>, mut materials: ResMut<Assets<BounceMaterial>>) {
-    if !tuning.is_changed() {
+/// Follows `Tuning::bounce`, the area drawn now and the one last frame's
+/// light was made over (the area as it was the frame before).
+pub(super) fn tune(
+    tuning: Res<Tuning>,
+    area: Res<MaskArea>,
+    mut materials: ResMut<Assets<BounceMaterial>>,
+    mut last: Local<Option<(Vec2, Vec2)>>,
+) {
+    let Some(now) = area.0 else {
         return;
-    }
+    };
+    let before = last.replace(now).unwrap_or(now);
+    let params = BounceParams {
+        now_min: now.0,
+        now_size: now.1 - now.0,
+        last_min: before.0,
+        last_size: before.1 - before.0,
+        bounce: tuning.bounce,
+        ..default()
+    };
     let ids: Vec<_> = materials.ids().collect();
     for id in ids {
-        if let Some(mut material) = materials.get_mut(id) {
-            material.params.bounce = tuning.bounce;
+        // Only when it changes, or the material is sent again every frame.
+        if materials.get(id).is_some_and(|m| m.params != params)
+            && let Some(mut material) = materials.get_mut(id)
+        {
+            material.params = params;
         }
     }
 }

@@ -1,10 +1,15 @@
 // Radiance cascades' bounces (`radiance/bounce.rs`): the scene with each wall
 // giving back, in its colour, the brightest light found just beside it last
-// frame. Lights and empty floor pass through as they are.
+// frame. Lights and empty floor pass through as they are. Last frame's light
+// was made over last frame's area: read at the same world place, dark outside.
 
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
 struct Bounce {
+    now_min: vec2<f32>,
+    now_size: vec2<f32>,
+    last_min: vec2<f32>,
+    last_size: vec2<f32>,
     bounce: f32,
     spare_a: f32,
     spare_b: f32,
@@ -30,6 +35,9 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let probes = vec2<f32>(textureDimensions(light));
     let most_texel = vec2<i32>(probes) - vec2<i32>(1);
     var most = vec3<f32>(0.0);
+    if any(params.last_size <= vec2<f32>(0.0)) {
+        return found;
+    }
     for (var side = 0; side < 4; side++) {
         let way = vec2<f32>(vec2<i32>(side % 2, side / 2) * 2 - vec2<i32>(1));
         for (var axis = 0; axis < 2; axis++) {
@@ -37,8 +45,14 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
             if axis == 1 {
                 offset = vec2<f32>(0.0, way.y);
             }
-            let at = (in.position.xy + offset * BESIDE) / scene * probes;
-            let texel = clamp(vec2<i32>(at), vec2<i32>(0), most_texel);
+            // The same world place in last frame's light.
+            let now = (in.position.xy + offset * BESIDE) / scene;
+            let world = params.now_min + now * params.now_size;
+            let then = (world - params.last_min) / params.last_size;
+            if any(then < vec2<f32>(0.0)) || any(then >= vec2<f32>(1.0)) {
+                continue;
+            }
+            let texel = clamp(vec2<i32>(then * probes), vec2<i32>(0), most_texel);
             most = max(most, textureLoad(light, texel, 0).rgb);
         }
     }

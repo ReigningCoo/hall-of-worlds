@@ -1,8 +1,9 @@
 //! Floors lit by radiance cascades (`radiance`): while `RadianceLight` holds
-//! a light texture, the floors and ground in sight take their light from it
-//! in place of the cell light baked into their vertices. Memory stays sepia
-//! by the cell light, walls keep it too (radiance cascades plan PR 3), and the
-//! Hall of Worlds, lit evenly, never changes.
+//! a light texture, the floors and ground in sight keep only the outside's
+//! part of the cell light baked into their vertices (`outdoor`), and add the
+//! lamps' and fires' light from it. Memory stays sepia by the cell light,
+//! walls keep it too (radiance cascades plan PR 3), and the Hall of Worlds,
+//! lit evenly, never changes.
 
 use bevy::prelude::*;
 use shared::protocol::LevelKind;
@@ -10,9 +11,13 @@ use shared::protocol::LevelKind;
 use super::SurfaceMaterials;
 pub use super::fixed_lights::{FixedGlows, MovingGlows};
 use super::mesh::{Built, Surface};
-pub use super::sight_lines::MaskArea;
 use super::sight_lines::SurfaceMaterial;
+pub use super::sight_lines::{MaskArea, MaskPlaced};
 use crate::common::{CurrentDungeon, RadianceLight};
+
+mod outdoor;
+
+pub(super) use outdoor::keep_outdoor;
 
 /// The surfaces radiance lights: floors, ground and roads.
 const LIT: [Surface; 8] = [
