@@ -32,6 +32,7 @@ use bevy::prelude::*;
 use bevy::sprite_render::Material2dPlugin;
 
 use crate::common::GameView;
+use crate::dungeon_map::radiance_floors::MaskPlaced;
 
 /// The scene's pixels each way, over the sight mask's area.
 const SCENE_PIXELS: u32 = 512;
@@ -84,6 +85,7 @@ impl Plugin for RadiancePlugin {
                 stats::add_stats,
             )
                 .chain()
+                .after(MaskPlaced)
                 .run_if(in_state(GameView::Dungeon)),
         )
         .add_systems(OnExit(GameView::Dungeon), setting::switch_off);

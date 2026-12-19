@@ -10,6 +10,7 @@ const DARKVISION_LIGHT: Vec3 = Vec3::new(0.32, 0.36, 0.4);
 
 /// How much light reaches each cell of a level, as linear RGB from 0 (only
 /// the dull ambient light) to 1 (fully lit).
+#[derive(Clone)]
 pub struct LightGrid {
     min_x: i64,
     min_y: i64,

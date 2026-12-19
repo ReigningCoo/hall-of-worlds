@@ -255,6 +255,18 @@ fn radiance_at(at: vec2<f32>) -> vec3<f32> {
     return light;
 }
 
+// The dull light everywhere, as `dungeon_map`'s `AMBIENT_LIGHT`.
+const AMBIENT_LIGHT: f32 = 0.1;
+
+// A lit floor's light on Radiance: the outside's part of the cell light baked
+// into its vertices (`outdoor`, on top of the ambient), and radiance's lamps
+// and fires added over it as the cell light adds lights (`LightGrid`'s
+// brighter: never past full unless the outside already is).
+fn with_radiance(outdoor: vec3<f32>, at: vec2<f32>) -> vec3<f32> {
+    let lamps = radiance_at(at) * (1.0 - AMBIENT_LIGHT);
+    return min(outdoor + lamps, max(vec3<f32>(1.0), outdoor));
+}
+
 // A colour in linear light as memory's sepia, its lightness kept.
 fn sepia(colour: vec3<f32>) -> vec3<f32> {
     let on_screen = pow(max(colour, vec3<f32>(0.0)), vec3<f32>(1.0 / GAMMA));
@@ -359,7 +371,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     var input = in;
     @if(VERTEX_COLORS) {
         if mask.radiance > 0.5 {
-            input.color = vec4<f32>(radiance_at(in.world_position.xz), in.color.a);
+            input.color = vec4<f32>(with_radiance(in.color.rgb, in.world_position.xz), in.color.a);
         }
     }
     if mask.repeat > 0.0 {

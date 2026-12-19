@@ -19,7 +19,7 @@ use super::wild_ground::Wild;
 use super::{MemoryPart, SeeThroughPart, Shown, SolidPart, StairsThroughPart};
 use crate::common::{
     CurrentDungeon, DrawnGround, HallBend, LightSource, Lightning, MapPosition, OtherLevels,
-    PlayerCone, Preferences, Remembered, SharesSight, ViewStats,
+    PlayerCone, Preferences, RadianceLight, Remembered, SharesSight, ViewStats,
 };
 use crate::player::Player;
 use crate::view3d::ViewCamera;
@@ -81,7 +81,7 @@ pub(super) fn update_meshes(
         lines,
         mut lines_seen,
         lightning,
-        (heights, bend),
+        (heights, bend, radiance),
         cone,
         mut cone_seen,
     ): (
@@ -90,7 +90,7 @@ pub(super) fn update_meshes(
         Res<SightLines>,
         Local<u64>,
         Res<Lightning>,
-        (Res<DrawnGround>, Res<HallBend>),
+        (Res<DrawnGround>, Res<HallBend>, Res<RadianceLight>),
         Res<PlayerCone>,
         Local<Option<(Heading, Field)>>,
     ),
@@ -112,6 +112,7 @@ pub(super) fn update_meshes(
         || town_lights.is_changed()
         || heights.is_changed()
         || bend.is_changed()
+        || radiance.is_changed()
         || swings.is_changed()
         || others.is_changed()
         || fixed.is_changed()
@@ -207,6 +208,9 @@ pub(super) fn update_meshes(
         }
         light.add(super::daylight::WINDOW_LIGHT, |x, y| window_glow.at(x, y));
     }
+    // On Radiance, lit floors keep only this much, the outside's part: it
+    // brings the lamps' light itself (`radiance_floors`).
+    let outdoor = (radiance.0.is_some() && !in_hall).then(|| light.clone());
     if let Some(glow) = &fixed.glow {
         light.add_grid(glow);
     }
@@ -238,6 +242,10 @@ pub(super) fn update_meshes(
         wild,
         &swings.drawn,
     );
+    if let Some(outdoor) = &outdoor {
+        let place = (level, heights.origin);
+        super::radiance_floors::keep_outdoor(&mut built.solid, place, &light, outdoor);
+    }
     built.bend(&bend);
     shown.sight = Some(sight.clone());
     dungeon.bypass_change_detection().remembered = remembered;

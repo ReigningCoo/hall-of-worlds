@@ -11,7 +11,7 @@ Light worked out by 2D radiance cascades over the level's floor plane (radiance 
 - `src/radiance/scene.rs`: the scene and albedo cameras over `dungeon_map::MaskArea` (world x, −z), the floor quad; `place_scene`.
 - `src/radiance/walls.rs`: one mesh of walls' and closed doors' bars (`dungeon_map`'s wall bars), black with alpha 1 in the scene, wall colour in the albedo; `rebuild_walls` on a new level or origin.
 - `src/radiance/discs.rs`: an emissive disc for each `LightSource` and each `dungeon_map::FixedGlows` light (candles, fungi, lava, spells' Light) and each missile in flight (`MovingGlows`, a reach of 3 cells), pooled; a disc's colour is scaled so its light is `strength` of it at its reach.
-- `src/radiance/bounce.rs`: the scene with walls given back albedo × last frame's light beside them × bounce (the "scene" target the cascades march).
+- `src/radiance/bounce.rs`: the scene with walls given back albedo × last frame's light beside them × bounce (the "scene" target the cascades march); `BounceParams` carries the area drawn now and the one last frame's light was made over (the area a frame before), so it is read at the same world place, dark outside it.
 - `src/radiance/jump_flood.rs`: the seed pass and 9 jump flood passes (256 … 1) into a nearest-blocker field, so rays skip open floor.
 - `src/radiance/cascades.rs`: `CascadeMaterial` and its params per cascade, top down; `tune`.
 - `src/radiance/light.rs`: the gather into the light texture (one texel a cascade 0 probe, × gain, at least Brightness's least light); `tune`.
@@ -23,12 +23,12 @@ Light worked out by 2D radiance cascades over the level's floor plane (radiance 
 
 ## Public API
 
-None: other modules read `common::RadianceLight`; this module reads `dungeon_map::radiance_floors`' `MaskArea`, `FixedGlows` and `MovingGlows`, and adds its `Floors` plugin.
+None: other modules read `common::RadianceLight`; this module reads `dungeon_map::radiance_floors`' `MaskArea`, `FixedGlows` and `MovingGlows`, runs after its `MaskPlaced`, and adds its `Floors` plugin.
 
 ## Depends on
 
 - `common`: `GraphicsPrefs::lighting`, `Preferences`' least light, `LightSource`, `SmoothPosition`, `CurrentDungeon`, `DrawOrigin`, `ViewStats`, `RadianceLight`, `GameView`.
-- `dungeon_map`: `MaskArea` (the sight mask's area), `FixedGlows`, `MovingGlows`, the wall bars.
+- `dungeon_map`: `MaskArea` (the sight mask's area), `MaskPlaced` (every system runs after it), `FixedGlows`, `MovingGlows`, the wall bars.
 
 ## Used by
 
@@ -40,4 +40,5 @@ None: other modules read `common::RadianceLight`; this module reads `dungeon_map
 - Cascade i has `probes >> i` probes a side and `4·k^i` rays a probe (k the branching), one tile of directions a probe in its atlas; with ×4 every atlas is 2P × 2P. Its interval is `[l·(k^i − 1)/(k − 1), l·(k^{i+1} − 1)/(k − 1)]`, l cascade 0's interval in world units.
 - Rays store RGB and β (alpha, 1 if nothing blocked) and merge `L[a,c] = L[a,b] + β·L[b,c]`, the four probes above interpolated bilinearly and their k directions within this one averaged.
 - Bounce is from walls only: a 2D top-down floor doesn't light another floor. Albedo is one floor and one wall colour for now.
-- Light from outside (daylight, windows) isn't in yet (plan PR 5): outdoors and lit-by-day rooms are dark on Radiance. Off in the Hall.
+- Light from outside (daylight, windows) isn't in yet (plan PR 5): floors keep the cell light's outside part (daylight, moonlight, spill, windows' glow) in their vertex colours and add radiance's over it (`dungeon_map`'s `radiance_floors/outdoor.rs`, `sight_mask.wesl`'s `with_radiance`). Off in the Hall.
+- Order: every system runs after `dungeon_map::MaskPlaced`, so the scene, the cascades and the floors' mapping move in the same frame (once they lagged a frame and lights and shadows jumped as the camera moved).
