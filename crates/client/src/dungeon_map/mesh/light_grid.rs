@@ -3,11 +3,6 @@
 use bevy::prelude::*;
 use shared::dungeon::{Level, Sight};
 
-use crate::common::LightSource;
-
-/// How bright Darkvision shows the dark: a dim, cool grey, without colour.
-const DARKVISION_LIGHT: Vec3 = Vec3::new(0.32, 0.36, 0.4);
-
 /// How much light reaches each cell of a level, as linear RGB from 0 (only
 /// the dull ambient light) to 1 (fully lit).
 #[derive(Clone)]
@@ -49,43 +44,9 @@ impl LightGrid {
         }
     }
 
-    /// Adds as much of `colour` as `by` says at each cell.
-    pub fn add(&mut self, colour: Vec3, by: impl Fn(i64, i64) -> f32) {
-        for row in 0..self.height {
-            for col in 0..self.width {
-                let i = (row * self.width + col) as usize;
-                let amount = by(col + self.min_x, row + self.min_y);
-                self.light[i] = brighter(self.light[i], colour * amount);
-            }
-        }
-    }
-
-    /// Raises every cell to at least `least` of full light (Brightness). Only
-    /// what is in sight is drawn lit, so nothing unseen shows.
-    pub fn raise_to(&mut self, least: f32) {
-        for light in &mut self.light {
-            *light = light.max(Vec3::splat(least));
-        }
-    }
-
     /// The light at a cell (none outside the level).
     pub fn at(&self, x: i64, y: i64) -> Vec3 {
         self.index(x, y).map_or(Vec3::ZERO, |i| self.light[i])
-    }
-
-    /// Adds a light at `(x, y)` reaching `radius` cells. Walls block it (the
-    /// same rule as sight, from `shared`); it fades slowly at first, then
-    /// faster, to nothing just beyond the radius.
-    pub fn add_light(&mut self, level: &Level, (x, y): (i64, i64), radius: u32, colour: Vec3) {
-        if radius == 0 {
-            // No light at all (a player without a lit lantern).
-            return;
-        }
-        for ((cx, cy), strength) in reach(level, (x, y), radius) {
-            if let Some(i) = self.index(cx, cy) {
-                self.light[i] = brighter(self.light[i], colour * strength);
-            }
-        }
     }
 
     /// Adds `other`'s light, cell by cell (none where it has no cell).
@@ -96,21 +57,6 @@ impl LightGrid {
                 let more = other.at(col + self.min_x, row + self.min_y);
                 self.light[i] = brighter(self.light[i], more);
             }
-        }
-    }
-
-    /// A `LightSource` at `(x, y)`: its light, and past it its Darkvision,
-    /// dim and even to its edge (walls stop it as they stop light).
-    pub fn add_source(&mut self, level: &Level, (x, y): (i64, i64), source: &LightSource) {
-        let colour = LinearRgba::from(source.colour);
-        let colour = Vec3::new(colour.red, colour.green, colour.blue);
-        self.add_light(level, (x, y), source.radius, colour);
-        if source.darkvision > source.radius {
-            let mut seen = Sight::new(level);
-            seen.add_view(level, x, y, Some(source.darkvision));
-            self.add(DARKVISION_LIGHT, |cx, cy| {
-                f32::from(u8::from(seen.is_seen(cx, cy)))
-            });
         }
     }
 

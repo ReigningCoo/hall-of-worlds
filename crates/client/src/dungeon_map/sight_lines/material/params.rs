@@ -63,7 +63,8 @@ pub(in crate::dungeon_map::sight_lines) struct MaskParams {
     pub(super) liquid: [Vec4; 3],
     /// Cascade 0's tile of directions, gain and least light (`rays`).
     pub(super) rays_read: Vec4,
-    /// The sky's light on open ground now (`set_sky`), `w` unused.
+    /// The sky's light on open ground now (`set_sky`); `w` 1 when radiance's
+    /// light is kept in 8 bits (`set_light`).
     pub(super) sky: Vec4,
     /// Where radiance's light lies (`radiance_floors::ProbeGrid`, its own
     /// area, snapped to the probes): corner `xy`, one over its size `zw`.

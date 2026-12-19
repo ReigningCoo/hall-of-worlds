@@ -28,7 +28,7 @@ pub(super) struct BagAssets {
     /// Casks have one variety, 0.
     pub(super) bags: BTreeMap<(Load, u8), BagMeshes>,
     pub(super) star: Handle<Mesh>,
-    /// The lit ones are lit as creatures' models are (radiance on Radiance).
+    /// The lit ones are lit as creatures' models are (radiance in sites).
     pub(super) lit: Handle<ModelMaterial>,
     pub(super) remembered: Handle<StandardMaterial>,
     /// Casks', coloured by their meshes alone (no weave).

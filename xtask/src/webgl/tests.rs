@@ -91,6 +91,12 @@ fn hand_made_render_targets_are_refused() {
 }
 
 #[test]
+fn asking_whether_a_format_is_drawable_is_allowed() {
+    let text = "let ok = features.allowed_usages.contains(TextureUsages::RENDER_ATTACHMENT);\n";
+    assert!(target_problems("a.rs", text).is_empty());
+}
+
+#[test]
 fn shaders_without_webgl_features_are_refused() {
     let text = "// no var<storage here\n@group(0) @binding(0) var<storage, read> a: array<f32>;\n@compute @workgroup_size(8)\n";
     let found = shader_problems("a.wesl", text);

@@ -76,9 +76,9 @@ pub(super) fn follow_daylight(
 
 /// Every window of a building with its lights on, shining out of the wall
 /// the way it faces.
-/// How far a lit window's light reaches on Radiance, in cells: further than
-/// the cell light's `WINDOW_REACH`, as a disc's light falls off sooner and a
-/// moonlit street is already bright.
+/// How far a lit window's light reaches, in cells: further than the old cell
+/// light's 3, as a disc's light falls off sooner and a moonlit street is
+/// already bright.
 const WINDOW_GLOW_REACH: u32 = 5;
 
 fn lit_windows(dungeon: &CurrentDungeon, lights: &TownLights) -> Vec<OutsideGlow> {

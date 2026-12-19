@@ -1,5 +1,5 @@
-//! `client.radiance`: switches radiance cascades on or off whatever the
-//! setting, tunes them, and shows a pass's picture over the window. See
+//! `client.radiance`: tunes radiance cascades past Graphics › Lighting's
+//! level, tries 8-bit light, and shows a pass's picture over the window. See
 //! `docs/context/debug-api.md`.
 
 use bevy::diagnostic::DiagnosticsStore;
@@ -8,10 +8,11 @@ use serde::Deserialize;
 use server::debug_api::{AddDebugMethod, BrpResult, Value, json, params, refused};
 
 use super::gpu_times::{self, gpu_times};
+use super::quality::FloatTargets;
 use super::setting::drawing;
 use super::stats::FrameTime;
 use super::tuning::{Show, Tuning, base_probes};
-use crate::common::RadianceLight;
+use crate::common::{Preferences, RadianceLight};
 use crate::dungeon_map::radiance_floors::ProbeGrid;
 
 pub(super) fn add(app: &mut App) {
@@ -22,8 +23,11 @@ pub(super) fn add(app: &mut App) {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Params {
-    /// `"on"` or `"off"` whatever Graphics › Lighting says, or `"setting"`.
-    force: Option<String>,
+    /// `false` draws light into 8-bit pictures as where float ones can't
+    /// be (Low's, whatever the level), `true` into float ones if it can.
+    floats: Option<bool>,
+    /// `true` rays skip by the distance field, `false` march evenly.
+    field: Option<bool>,
     /// `"off"`, `"scene"`, `"albedo"`, `"distance"`, `"cascade<n>"`, `"light"`.
     show: Option<String>,
     per_cell: Option<f32>,
@@ -48,13 +52,16 @@ fn show_named(name: &str) -> Option<Show> {
     })
 }
 
-/// `client.radiance {force?, show?, per_cell?, most?, branching?, cascades?, interval?,
-/// strength?, gain?, bounce?, steps?}`: answers the tuning after the change,
+/// `client.radiance {floats?, field?, show?, per_cell?, most?, branching?, cascades?,
+/// interval?, strength?, gain?, bounce?, steps?}`: answers the level, the
+/// tuning after the change (until the level or `floats` changes it again),
 /// whether it draws, the area it covers, the smoothed frame time and the
 /// last frame's GPU time by pass, and the probe grid.
+#[allow(clippy::too_many_arguments)]
 fn radiance(
     In(request): In<Option<Value>>,
     mut tuning: ResMut<Tuning>,
+    (preferences, mut floats): (Res<Preferences>, Option<ResMut<FloatTargets>>),
     light: Res<RadianceLight>,
     grid: Res<ProbeGrid>,
     frame: Res<FrameTime>,
@@ -62,14 +69,13 @@ fn radiance(
 ) -> BrpResult {
     let asked: Params = params(request)?;
     let mut new = *tuning;
-    if let Some(force) = asked.force {
-        new.forced = match force.as_str() {
-            "on" => Some(true),
-            "off" => Some(false),
-            "setting" => None,
-            _ => return Err(refused("force is on, off or setting".to_string())),
-        };
+    if let Some(wanted) = asked.floats
+        && let Some(floats) = floats.as_mut()
+    {
+        // `quality` follows it next frame, retuning everything.
+        floats.set_if_neq(FloatTargets(wanted));
     }
+    new.field = asked.field.unwrap_or(new.field);
     if let Some(show) = asked.show {
         new.show = show_named(&show).ok_or_else(|| refused("no such picture".to_string()))?;
     }
@@ -109,7 +115,10 @@ fn radiance(
         .collect();
     Ok(json!({
         "drawing": drawing(&light),
-        "forced": new.forced,
+        "level": preferences.graphics.lighting.name(),
+        "floats": floats.map(|floats| floats.0),
+        "packed": new.packed,
+        "field": new.field,
         "show": format!("{:?}", new.show),
         "per_cell": new.per_cell,
         "most": new.most,

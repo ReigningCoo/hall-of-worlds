@@ -5,14 +5,15 @@
 // blocks, as a light does; the rest of the square is left alone.
 
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
+import super::packing::store;
 
 struct Disc {
     glow: vec4<f32>,
     // The disc's radius and a scene pixel, both as shares of the square's
-    // side; two spare.
+    // side; 1 when light is kept in 8 bits (`packing.wesl`); one spare.
     radius: f32,
     pixel: f32,
-    spare_a: f32,
+    packed: f32,
     spare_b: f32,
 }
 
@@ -25,5 +26,5 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     if covered <= 0.0 {
         discard;
     }
-    return vec4<f32>(disc.glow.rgb * covered, 1.0);
+    return vec4<f32>(store(disc.glow.rgb * covered, disc.packed > 0.5), 1.0);
 }

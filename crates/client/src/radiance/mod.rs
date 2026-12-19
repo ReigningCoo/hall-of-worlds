@@ -1,6 +1,7 @@
-//! Radiance cascades (radiance cascades plan PR 2, a prototype): global
-//! illumination worked out in 2D over the level's floor, seen from above,
-//! for the look alone. See `docs/context/client/radiance.md` and the plan,
+//! Radiance cascades (radiance cascades plan): the light in sites, worked out
+//! in 2D over the level's floor, seen from above, for the look alone (the
+//! game's rules keep the cell light), finer or quicker by Graphics ›
+//! Lighting (`quality`). See `docs/context/client/radiance.md` and the plan,
 //! `docs/context/radiance-cascades.md`.
 //!
 //! Every pass is a camera drawing one picture, a full-screen quad with a
@@ -8,7 +9,7 @@
 //! closed doors blocking, lights glowing), walls lit by last frame's light
 //! (bounces), a jump-flooded distance field, each cascade from the top down
 //! to 0 merging the one above, and cascade 0 gathered into the light texture
-//! floors read (`common::RadianceLight`, `dungeon_map`'s floors).
+//! every surface reads (`common::RadianceLight`, `dungeon_map`'s floors).
 
 mod areas;
 mod bounce;
@@ -22,6 +23,7 @@ mod gpu_times;
 mod jump_flood;
 mod light;
 mod pass;
+mod quality;
 mod rebind;
 mod scene;
 mod setting;
@@ -81,7 +83,16 @@ impl Plugin for RadiancePlugin {
         .init_resource::<tuning::Tuning>()
         .init_resource::<stats::FrameTime>()
         .add_systems(Startup, (targets::make, pass::spawn_passes).chain())
-        .add_systems(Update, tuning::ask_grid.before(MaskPlaced))
+        .add_systems(
+            Update,
+            (
+                quality::find_float_targets.run_if(not(resource_exists::<quality::FloatTargets>)),
+                quality::follow_quality.run_if(resource_exists::<quality::FloatTargets>),
+                tuning::ask_grid,
+            )
+                .chain()
+                .before(MaskPlaced),
+        )
         .add_systems(
             Update,
             (

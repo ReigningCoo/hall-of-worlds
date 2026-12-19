@@ -181,23 +181,3 @@ impl Remembered {
         }
     }
 }
-
-/// How sites' floors are lit: by the light worked out per cell (the game's
-/// rules), or by radiance cascades (`radiance`, a prototype).
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
-pub enum Lighting {
-    #[default]
-    Cells,
-    Radiance,
-}
-
-impl Lighting {
-    pub const ALL: [Self; 2] = [Self::Cells, Self::Radiance];
-
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Cells => "Cells",
-            Self::Radiance => "Radiance",
-        }
-    }
-}

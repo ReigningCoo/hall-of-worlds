@@ -3,9 +3,9 @@
 use bevy::prelude::*;
 
 /// What the `radiance` module offers the views over its probe grid
-/// (`dungeon_map::ProbeGrid`), while Graphics › Lighting is Radiance and it is
-/// drawing; `None` otherwise, and everything takes the cell light. Changes
-/// only when switched or retuned.
+/// (`dungeon_map::ProbeGrid`) while it draws a site; `None` otherwise (the
+/// Hall of Worlds, the world map), and surfaces keep their vertex colours.
+/// Changes only when switched or retuned.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct RadianceLight(pub Option<RadianceLit>);
 
@@ -22,4 +22,7 @@ pub struct RadianceLit {
     pub tile: UVec2,
     pub gain: f32,
     pub least: f32,
+    /// `rays` holds light squeezed into 8 bits (`packing.wesl`), to be
+    /// unpacked when read; `light` never is.
+    pub packed: bool,
 }

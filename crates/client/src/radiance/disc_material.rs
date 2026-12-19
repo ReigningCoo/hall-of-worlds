@@ -14,8 +14,9 @@ pub(super) struct DiscParams {
     glow: Vec4,
     radius: f32,
     pixel: f32,
-    spare_a: f32,
-    spare_b: f32,
+    /// 1 when light is kept in 8 bits (`packing.wesl`).
+    packed: f32,
+    spare: f32,
 }
 
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug, Default)]
@@ -38,13 +39,15 @@ pub(super) fn square_side(radius: f32, pixel: f32) -> f32 {
 
 impl DiscParams {
     /// A disc of `radius` glowing `glow` (linear), on its square, with scene
-    /// pixels `pixel` wide (both in world units).
-    pub(super) fn new(glow: Vec3, radius: f32, pixel: f32) -> Self {
+    /// pixels `pixel` wide (both in world units), squeezed into 8 bits when
+    /// `packed`.
+    pub(super) fn new(glow: Vec3, radius: f32, pixel: f32, packed: bool) -> Self {
         let side = square_side(radius, pixel);
         Self {
             glow: glow.extend(1.0),
             radius: radius / side,
             pixel: pixel / side,
+            packed: if packed { 1.0 } else { 0.0 },
             ..default()
         }
     }

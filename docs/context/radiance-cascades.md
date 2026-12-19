@@ -33,15 +33,15 @@ Radiance cascades are a hierarchy of light probes over the scene.
 ## Owner's decisions (2026-12-18)
 
 - **World-space 2D cascades over the level's floor plane,** not screen space.
-- **Purely visual.** `LightGrid`, `Sight` and every game rule about light and sight stay as they are; the cell light's drawing stays only until PR 7.
+- **Purely visual.** `LightGrid`, `Sight` and every game rule about light and sight stay as they are; the cell light's drawing went in PR 7.
 - **Everywhere if possible:** fragment passes only, no compute and no storage buffers or textures, so the WebGL 2 rules (`xtask/src/webgl/`) hold. The owner tests in the browser to decide on performance, so for this plan browser checks are part of the work (an exception to "develop on native").
 - **Bounces from the start.**
 - **Steps:** this plan doc first, then a prototype PR to judge the look before the rest.
-- **Radiance only (2026-12-19,** after playing with the prototype**):** radiance is to become the only look, and the cell shading (the light baked into vertex colours) goes. Graphics › Lighting changes from Cells / Radiance to a quality setting: Low, Medium, High and perhaps Ultra. `LightGrid` and the light rules stay; only their drawing goes.
+- **Radiance only (2026-12-19,** after playing with the prototype**):** radiance is to become the only look, and the cell shading (the light baked into vertex colours) goes. Graphics › Lighting changes from Cells / Radiance to a quality setting: Low, Medium, High and perhaps Ultra (built in PR 7: Low, Medium and High). `LightGrid` and the light rules stay; only their drawing goes.
 
 ## How it sits on the current lighting
 
-- **Cell light (`LightGrid`)** keeps working out light per cell for the rules and for everything this plan hasn't reached yet. With Lighting on Cells nothing changes.
+- **Cell light (`LightGrid`)** keeps working out light per cell for the rules; since PR 7 it is no longer drawn.
 - **The sight mask** (`sight_lines`): `place_mask` already keeps a top-down orthographic `MaskCamera` over the floor the camera shows, cut to the level, and `WallMap` holds the bars of walls and closed doors. The radiance scene uses the same area (through a small `pub` resource from `sight_lines`) and the same bars as occluders.
 - **Floors** read the light texture through `SightMask` and `sight_mask.wesl` at their world position (the mask's own mapping, `world_shift` included), in place of the vertex light. Memory stays sepia as now.
 - **Walls, doors, furniture** take cascade 0's light towards their face's normal since PR 3; **creature models and bags** take it by direction in their own shader since PR 4, the `PointLight`s left for ammunition and shots.
@@ -64,7 +64,7 @@ Radiance cascades are a hierarchy of light probes over the scene.
 4. **Tokens and creature models** sampled from it, in place of their `PointLight`s.
 5. **Emissive surfaces:** lava, glowing fungi, campfires and hearths, spell lights, and windows and light from outside spilling in (`daylight::Spill`). Built: the sky as scene pixels, lava as areas, lit town windows.
 6. **Tuning** (built): bounce strength, memory and sepia, other floors, the Hall's bend, Reduce Motion; interval extension and a jump-flood distance field if the numbers ask for them.
-7. **Radiance only:** the cell drawing removed, and Lighting replaced by quality levels setting the scene's resolution (256² to 512²), the number of cascades, rays per cascade (×2 or ×4), bounces on or off, and the distance field.
+7. **Radiance only** (built): the cell drawing removed, and Lighting replaced by quality levels setting the scene's resolution (256² to 512²), the number of cascades, rays per cascade (×2 or ×4), bounces on or off, and the distance field.
    - Low is the fallback for phones and weak browsers, so it must run wherever the game runs.
    - Memory's sepia, the other floors and the Hall need an answer that doesn't use the cell light.
    - Needs PRs 3 to 5 in, and browser and phone numbers showing Low is cheap enough. Updates the players' docs (Graphics settings).
@@ -122,15 +122,25 @@ Needs: each PR the one before; 3, 4 and 5 could go in any order once 2 has merge
 - **Interval extension:** not needed; no gaps between cascades show.
 - **Lit windows under a bright moon:** they look faint because the moon (about 0.6) already lights the street, and a window's light adds to it rather than standing out; `with_ambient`'s cap of 1 doesn't bind there. A softer cap with headroom (about 1.25) in both `with_ambient`s, or stronger window glows (`WINDOW_GLOW_REACH`, `WINDOW_LIGHT`), would answer it; not tuned, as no moonlit street with lit windows could be reached in a dev copy (the gate shut, the town unseen). Left for PR 7 or a follow-up.
 
+## What PR 7 found (radiance only, quality levels)
+
+- **The cell light is gone from drawing:** vertex colours carry only tints and shading; `LightGrid` is even (1, or the Hall's own light) and stays for the rules, `Sight` and fallbacks. Daylight's spill gave way to `daylight/open.rs` (which cells are under the sky); surfaces say what they take from radiance (`radiance_floors::Takes`: all of it, upright faces only, or the sky only, for roofs).
+- **Levels** (`radiance/quality.rs`): Low 2 probes a cell, ×2 rays, 6 cascades, 48 even steps without the distance field, no bounce; Medium 4 a cell, ×4, 5 cascades, the distance field, bounce ½, at most 128 probes each way; High the same with 256. An Ultra of 6 a cell was tried and dropped: the scene's cap of 512² made it double its spacing, coarser than High.
+- **8-bit Low:** without `Rgba16Float` render targets (found from the adapter in the main world, `FloatTargets`) every level falls back to Low with `Rgba8UnormSrgb` targets, no `Hdr`, and light packed as L/(L+1) (`shaders/radiance/packing.wesl`); it looks almost the same as float Low. `client.radiance floats=false` forces it for testing.
+- **Bilinear fix:** not needed; Low shows no rings at 2 probes a cell.
+- **Lit windows under a bright moon:** still not tuned (no moonlit street with lit windows reached in a dev copy); left as a follow-up.
+- **Times** (laptop RTX 4060, decor scene at night, 1280 × 800): natively the radiance passes' GPU time is a median of 0.20 ms on Low, 0.29 on Medium, 0.49 on High, and 0.21 on 8-bit Low; in Chrome (WebGL 2 through ANGLE, float targets available) a frame's work on the page's side is a median of 10.4 ms on Low, 10.7 on Medium, 10.9 on High. Both are held at 30 fps by the window or pane, so frame times don't show the levels apart.
+- **Defaults:** Low on phones, Medium elsewhere (the browser too); the presets set Low, Medium and High. Old saved Lighting choices (Cells, Radiance) load as the default.
+
 ## Open questions
 
-- Do float render targets (`Rgba16Float`, drawn to and blended) work in every browser the owner uses? WebGL 2 needs `EXT_color_buffer_float` for it; an `Rgba8UnormSrgb` fallback would lose range.
+- ~~Do float render targets work in every browser?~~ Where they don't, Low's 8-bit path is used (PR 7).
 - Is one camera per pass cheap enough, or is one render-graph node running every pass needed?
 - How far outside the view should lights count (the scene's margin round the mask's area)?
-- ×2 or ×4 rays per cascade? The paper's rule against Radiant 2d's; the prototype measures both.
-- Does Low still need `Rgba16Float` render targets? Phones without `EXT_color_buffer_float` would need an 8-bit path.
+- ~~×2 or ×4 rays per cascade?~~ Both: Low ×2, Medium and High ×4 (PR 7).
+- ~~Does Low still need `Rgba16Float` render targets?~~ No: the 8-bit path (PR 7).
 - Readability: soft light blurs which cells count as lit for Sneak and sight. Is the Sneak eye enough, or should the edge be shown some other way?
-- What should the defaults be per platform?
+- ~~What should the defaults be per platform?~~ Low on phones, Medium elsewhere (PR 7); worth checking on a real phone.
 
 ## Verification
 

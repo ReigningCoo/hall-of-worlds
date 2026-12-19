@@ -15,6 +15,7 @@ use bevy::sprite_render::Material2d;
 use shared::dungeon::Level;
 
 use super::SCENE_LAYER;
+use super::tuning::Tuning;
 use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround};
 use crate::dungeon_map::CELL_SIZE;
 use crate::dungeon_map::radiance_floors::{Daylight, GlowingCells};
@@ -46,7 +47,7 @@ impl Material2d for AreaMaterial {
 #[derive(Resource)]
 pub(super) struct AreaShape {
     mesh: Handle<Mesh>,
-    built_for: Option<(DrawOrigin, bool, bool)>,
+    built_for: Option<(DrawOrigin, bool, bool, bool)>,
 }
 
 /// Spawns the areas' entity in the scene.
@@ -69,31 +70,42 @@ pub(super) fn spawn_areas(
 }
 
 /// Builds the mesh again when the level, the drawing origin, whether it is
-/// a town or in the open air, or its glowing cells change.
+/// a town or in the open air, its glowing cells or 8-bit light change.
 pub(super) fn rebuild_areas(
-    (dungeon, heights): (Res<CurrentDungeon>, Res<DrawnGround>),
+    (dungeon, heights, tuning): (Res<CurrentDungeon>, Res<DrawnGround>, Res<Tuning>),
     (daylight, glowing): (Res<Daylight>, Res<GlowingCells>),
     mut shape: ResMut<AreaShape>,
     mut meshes: ResMut<Assets<Mesh>>,
 ) {
-    let wanted = Some((heights.origin, daylight.town, daylight.open_air));
+    let wanted = Some((
+        heights.origin,
+        daylight.town,
+        daylight.open_air,
+        tuning.packed,
+    ));
     if shape.built_for == wanted && !dungeon.is_changed() && !glowing.is_changed() {
         return;
     }
     shape.built_for = wanted;
-    let mesh = area_mesh(&dungeon.level, heights.origin, &daylight, &glowing);
+    let mesh = area_mesh(
+        &dungeon.level,
+        heights.origin,
+        (&daylight, &glowing),
+        tuning.packed,
+    );
     if let Some(mut stored) = meshes.get_mut(&shape.mesh) {
         *stored = mesh;
     }
 }
 
 /// Rectangles of cells, each row's runs of sky joined, and the glowing
-/// cells one by one.
+/// cells one by one, their light squeezed into 8 bits when `packed`
+/// (`packing.wesl`'s `pack`).
 fn area_mesh(
     level: &Level,
     origin: DrawOrigin,
-    daylight: &Daylight,
-    glowing: &GlowingCells,
+    (daylight, glowing): (&Daylight, &GlowingCells),
+    packed: bool,
 ) -> Mesh {
     let mut quads = Quads::default();
     let sky = [0.0, 0.0, 0.0, SKY_ALPHA];
@@ -113,7 +125,11 @@ fn area_mesh(
         }
     }
     for &((x, y), colour) in &glowing.0 {
-        let light = (colour * GLOW_STRENGTH).extend(1.0).to_array();
+        let mut light = colour * GLOW_STRENGTH;
+        if packed {
+            light /= light + Vec3::ONE;
+        }
+        let light = light.extend(1.0).to_array();
         quads.cells(origin, (x, x), y, GLOW_DEPTH, light);
     }
     quads.mesh()

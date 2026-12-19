@@ -6,6 +6,7 @@
 // would otherwise glow on its inner side too, lighting rooms through it.
 
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
+import super::packing::{read, store};
 
 struct Bounce {
     now_min: vec2<f32>,
@@ -17,6 +18,11 @@ struct Bounce {
     sky_r: f32,
     sky_g: f32,
     sky_b: f32,
+    // 1 when light is kept in 8 bits (`packing.wesl`); 64 bytes in all.
+    packed: f32,
+    spare_a: f32,
+    spare_b: f32,
+    spare_c: f32,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> params: Bounce;
@@ -58,7 +64,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
                 continue;
             }
             let texel = clamp(vec2<i32>(then * probes), vec2<i32>(0), most_texel);
-            var found_light = textureLoad(light, texel, 0).rgb;
+            var found_light = read(textureLoad(light, texel, 0).rgb, params.packed > 0.5);
             let beside = vec2<i32>(in.position.xy + offset * BESIDE);
             let most_pixel = vec2<i32>(scene) - vec2<i32>(1);
             let there = textureLoad(raw, clamp(beside, vec2<i32>(0), most_pixel), 0).a;
@@ -70,5 +76,5 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         }
     }
     let colour = textureLoad(albedo, pixel, 0).rgb;
-    return vec4<f32>(colour * most * params.bounce, 1.0);
+    return vec4<f32>(store(colour * most * params.bounce, params.packed > 0.5), 1.0);
 }

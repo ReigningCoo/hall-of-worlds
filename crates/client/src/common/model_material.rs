@@ -1,6 +1,6 @@
 //! What creatures' models (and bags on the ground) are drawn with: the usual lit
 //! material, drawn with the see-through things (after every x-ray behind them)
-//! while still writing its depth; on Radiance lit by radiance cascades' light
+//! while still writing its depth; in sites lit by radiance cascades' light
 //! where it stands, by direction, in place of the point lights and ambient
 //! (`assets/shaders/model_light.wesl`; radiance cascades plan PR 4).
 

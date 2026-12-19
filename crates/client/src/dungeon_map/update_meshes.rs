@@ -1,4 +1,7 @@
-//! Building the meshes again when anyone who sees or gives light moves.
+//! Building the meshes again when anyone who sees moves. Their vertex
+//! colours hold only each surface's tint and shading: radiance cascades
+//! (`radiance`) light everything in sites, and the Hall of Worlds has its own
+//! even light.
 
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
@@ -6,37 +9,36 @@ use shared::dungeon::Sight;
 use shared::facing::{Field, Heading};
 use shared::protocol::LevelKind;
 
-use super::daylight::{OutsideLight, Spill, TownLights};
+use super::daylight::TownLights;
 use super::door_swing::DoorSwings;
-use super::fixed_lights::FixedLights;
 use super::mesh::{LightGrid, View, build_posed};
 use super::other_floors::own_stack;
 use super::put_meshes::put_meshes;
-use super::radiance_floors::RadianceDrawing;
 use super::sight_lines::SightLines;
 use super::theme::Theme;
 use super::viewers;
 use super::wild_ground::Wild;
 use super::{MemoryPart, SeeThroughPart, Shown, SolidPart, StairsThroughPart};
 use crate::common::{
-    CurrentDungeon, DrawnGround, HallBend, LightSource, Lightning, MapPosition, OtherLevels,
-    PlayerCone, Preferences, Remembered, SharesSight, ViewStats,
+    CurrentDungeon, DrawnGround, HallBend, MapPosition, OtherLevels, PlayerCone, Preferences,
+    Remembered, SharesSight, ViewStats,
 };
 use crate::player::Player;
 use crate::view3d::ViewCamera;
 
 /// The Hall of Worlds' own light, everywhere in it.
 const HALL_LIGHT: f32 = 0.85;
-/// When anyone who sees or gives light moves, the level or the light outside
-/// changes, or the camera moves (turning, zooming or following the player): works out what
-/// is seen (and so remembered from now on) and how it is lit, and rebuilds
-/// the meshes.
+/// Everywhere else the vertices hold only their tint: radiance brings the
+/// light (`with_ambient` of this is 1).
+const TINT_ONLY: f32 = 1.0;
+/// When anyone who sees moves, the level changes, or the camera moves
+/// (turning, zooming or following the player): works out what is seen (and
+/// so remembered from now on), and rebuilds the meshes.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(super) fn update_meshes(
     mut dungeon: ResMut<CurrentDungeon>,
     player: Single<Ref<MapPosition>, With<Player>>,
     sharers: Query<Ref<MapPosition>, (With<SharesSight>, Without<Player>)>,
-    lights: Query<(Ref<MapPosition>, Ref<LightSource>)>,
     camera: Single<&Transform, With<ViewCamera>>,
     mut solid: Query<
         (&SolidPart, &Mesh3d, &mut Visibility),
@@ -64,41 +66,25 @@ pub(super) fn update_meshes(
     // moves.
     mut seen: Local<Option<(Vec<View>, Sight)>>,
     // Together, as Bevy limits how many things a system can ask for.
-    // With the settings: Brightness and whether remembered places show, as
-    // last built; the fixed lights' glow (fungi, lava).
-    (outside, mut spill, preferences, mut settings_seen, swings, others, fixed): (
-        Res<OutsideLight>,
-        Local<Spill>,
+    // With the settings: whether remembered places show, as last built.
+    (preferences, mut settings_seen, swings, others): (
         Res<Preferences>,
-        Local<Option<(u8, bool)>>,
+        Local<Option<bool>>,
         Res<DoorSwings>,
         Res<OtherLevels>,
-        Res<FixedLights>,
     ),
     // With the player's field of view, and the way it faced when last worked out.
-    (
-        town_lights,
-        mut window_glow,
-        lines,
-        mut lines_seen,
-        lightning,
-        (heights, bend, radiance),
-        cone,
-        mut cone_seen,
-    ): (
+    (town_lights, lines, mut lines_seen, (heights, bend), cone, mut cone_seen): (
         Res<TownLights>,
-        Local<Spill>,
         Res<SightLines>,
         Local<u64>,
-        Res<Lightning>,
-        (Res<DrawnGround>, Res<HallBend>, RadianceDrawing),
+        (Res<DrawnGround>, Res<HallBend>),
         Res<PlayerCone>,
         Local<Option<(Heading, Field)>>,
     ),
 ) {
     let camera = bend.unshift(camera.translation, super::CELL_SIZE);
-    let graphics = &preferences.graphics;
-    let settings = (graphics.brightness, graphics.remembered != Remembered::Hide);
+    let settings = preferences.graphics.remembered != Remembered::Hide;
     let facing = cone.0.map(|cone| (cone.heading, cone.field));
     let turned = *cone_seen != facing;
     *cone_seen = facing;
@@ -108,20 +94,13 @@ pub(super) fn update_meshes(
         || sharers.iter().any(|position| position.is_changed());
     let changed = *built_for != Some(camera)
         || looked_again
-        || outside.is_changed()
-        || lightning.is_changed()
         || town_lights.is_changed()
         || heights.is_changed()
         || bend.is_changed()
-        || radiance.is_changed()
         || swings.is_changed()
         || others.is_changed()
-        || fixed.is_changed()
         || *lines_seen != lines.changes
-        || *settings_seen != Some(settings)
-        || lights
-            .iter()
-            .any(|(position, light)| position.is_changed() || light.is_changed());
+        || *settings_seen != Some(settings);
     if !changed {
         return;
     }
@@ -191,31 +170,10 @@ pub(super) fn update_meshes(
             }
         }
     }
-    // The light from outside, with what spills in kept unless it has changed.
-    let is_town = dungeon.is_town();
-    let open_air = super::daylight::open_air(&dungeon);
-    if !is_town && (dungeon.is_changed() || outside.is_changed()) {
-        *spill = Spill::work_out(level, &dungeon.stairs, outside.travel, open_air);
-    }
-    let mut light = if in_hall {
-        LightGrid::filled(level, Vec3::splat(HALL_LIGHT))
-    } else {
-        let flash = lightning.0;
-        super::daylight::light_from_outside(level, &spill, &outside, flash, is_town, open_air)
-    };
-    if is_town {
-        if dungeon.is_changed() || town_lights.is_changed() {
-            *window_glow = Spill::from_windows(level, &dungeon.buildings, &town_lights.0);
-        }
-        light.add(super::daylight::WINDOW_LIGHT, |x, y| window_glow.at(x, y));
-    }
-    if let Some(glow) = &fixed.glow {
-        light.add_grid(glow);
-    }
-    for (position, source) in &lights {
-        light.add_source(level, (position.x, position.y), &source);
-    }
-    light.raise_to(graphics.least_light());
+    let light = LightGrid::filled(
+        level,
+        Vec3::splat(if in_hall { HALL_LIGHT } else { TINT_ONLY }),
+    );
     let theme = Theme::of_level(dungeon.info.as_ref().map(|info| info.kind));
     let looks = (
         &dungeon.buildings[..],
@@ -240,11 +198,6 @@ pub(super) fn update_meshes(
         wild,
         &swings.drawn,
     );
-    // On Radiance, lit surfaces keep only their tint: it brings all their
-    // light, the sky's too (`radiance_floors`).
-    if radiance.on() && !in_hall {
-        radiance.leave_tint(&mut built.solid, (level, heights.origin), &light);
-    }
     built.bend(&bend);
     shown.sight = Some(sight.clone());
     dungeon.bypass_change_detection().remembered = remembered;
@@ -264,7 +217,7 @@ pub(super) fn update_meshes(
         &mut meshes,
         built.memory,
         &built.has_memory,
-        settings.1,
+        settings,
         memory,
     );
     let through = stairs_through.iter_mut();
@@ -294,5 +247,5 @@ pub(super) fn update_meshes(
     });
     let outlines = lines.cost_ms;
     stats.summary =
-        format!("{place}{at_door}: sight, light and meshes {ms:.2} ms, lines {outlines:.2} ms");
+        format!("{place}{at_door}: sight and meshes {ms:.2} ms, lines {outlines:.2} ms");
 }
