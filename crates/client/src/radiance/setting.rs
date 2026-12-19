@@ -1,13 +1,14 @@
 //! Graphics › Lighting: on Radiance (or `client.radiance` forcing it) every
 //! pass draws while a site is shown and the mask has an area, and the light
-//! texture is offered to the floors; on Cells the cameras are off.
+//! texture and cascade 0 are offered to the surfaces; on Cells the cameras
+//! are off.
 
 use bevy::prelude::*;
 
 use super::pass::{CascadePass, RadianceCamera};
 use super::targets::Targets;
 use super::tuning::Tuning;
-use crate::common::{Lighting, Preferences, RadianceLight};
+use crate::common::{Lighting, Preferences, RadianceLight, RadianceLit};
 use crate::dungeon_map::radiance_floors::MaskArea;
 
 /// Whether radiance should draw now.
@@ -16,7 +17,18 @@ fn wanted(preferences: &Preferences, tuning: &Tuning, area: &MaskArea) -> bool {
     tuning.forced.unwrap_or(chosen) && area.0.is_some()
 }
 
-/// Switches the cameras and the floors' light by the setting.
+/// What the surfaces read: the light, cascade 0 and how the gather treats it.
+fn offered(targets: &Targets, tuning: &Tuning, preferences: &Preferences) -> RadianceLit {
+    RadianceLit {
+        light: targets.light.clone(),
+        rays: targets.cascades[0].clone(),
+        tile: tuning.tile_of(0),
+        gain: tuning.gain,
+        least: preferences.graphics.least_light(),
+    }
+}
+
+/// Switches the cameras and the surfaces' light by the setting.
 pub(super) fn follow_setting(
     (preferences, tuning, area): (Res<Preferences>, Res<Tuning>, Res<MaskArea>),
     targets: Res<Targets>,
@@ -30,10 +42,12 @@ pub(super) fn follow_setting(
             camera.is_active = on && used;
         }
     }
-    light.set_if_neq(RadianceLight(on.then(|| targets.light.clone())));
+    light.set_if_neq(RadianceLight(
+        on.then(|| offered(&targets, &tuning, &preferences)),
+    ));
 }
 
-/// Leaving the site: nothing draws, and floors go back to the cell light.
+/// Leaving the site: nothing draws, and surfaces go back to the cell light.
 pub(super) fn switch_off(
     mut cameras: Query<&mut Camera, With<RadianceCamera>>,
     mut light: ResMut<RadianceLight>,

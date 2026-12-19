@@ -6,12 +6,18 @@ use bevy::pbr::{
 };
 use bevy::prelude::*;
 use bevy::render::render_resource::{
-    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
+    AsBindGroup, RenderPipelineDescriptor, SpecializedMeshPipelineError,
 };
 use bevy::shader::ShaderRef;
 
 use super::super::liquid::LiquidLook;
 use super::Wedge;
+
+mod params;
+mod radiance;
+
+use params::MaskParams;
+pub use radiance::Takes;
 
 /// A surface's material: the standard one, shown only inside or only outside
 /// what the mask says is in sight.
@@ -31,65 +37,6 @@ impl MaskSide {
             Self::OutOfSight => -1.0,
         }
     }
-}
-
-/// Order matches `struct Mask` in the shader. WebGL 2 refuses a uniform that
-/// isn't a multiple of 16 bytes (the game quits on entering a site): it is
-/// 224.
-#[derive(ShaderType, Reflect, Clone, Copy, Debug, Default)]
-pub struct MaskParams {
-    /// The corner of the mask with the smallest world `x` and `z`.
-    pub(super) origin: Vec2,
-    /// One over the world size it covers.
-    pub(super) per_unit: Vec2,
-    side: f32,
-    /// 1 when a liquid moves (along `mesh::flow` where it slopes), by the
-    /// shader's own clock (Bevy's globals), so the material never changes
-    /// each frame; 0 on every material but the lit liquids', and with Reduce
-    /// Motion.
-    flowing: f32,
-    /// The cosine of half the wedge's angle (see `Wedge`).
-    wedge_cos: f32,
-    /// 1 when the wedge hides what is in it, 0 off.
-    wedge_on: f32,
-    /// The wedge's point, in world `x` and `z`.
-    wedge_at: Vec2,
-    /// Which way the wedge opens, in world `x` and `z`, of length 1.
-    wedge_towards: Vec2,
-    /// World units one repeat of the picture covers, its coordinates taken
-    /// from where the surface is; 0 keeps the mesh's own.
-    repeat: f32,
-    /// 1 for memory: the picture in sepia.
-    sepia: f32,
-    /// 1 with Floor Textures off: a picture with mipmaps as its average colour.
-    plain: f32,
-    /// 1 when `relief` holds the picture's normal map.
-    relief: f32,
-    /// The outside ground (`outdoor_ground`): the cell `ground_map`'s first
-    /// texel is for, and how many cells it has across and down (0: not the
-    /// ground, or not ready).
-    ground_origin: Vec2,
-    ground_size: Vec2,
-    /// Where the level's drawing origin (`common::DrawOrigin`) is, in world
-    /// units on the level's own count: added back to a surface's place for
-    /// what must stay where it is when the origin moves (pictures, the
-    /// ground's borders, liquids). Whole units, exact in an `f32`.
-    pub(super) world_shift: Vec2,
-    /// Heat haze (`haze.wesl`): how far, in world units, what is behind it
-    /// is bent at most; 0 for every other surface.
-    haze: f32,
-    /// 1 when the floor takes its light from `light` (radiance cascades) in
-    /// place of the vertex colours' cell light.
-    radiance: f32,
-    /// Mip levels of the base picture and of `ground_layers` (0: not known
-    /// yet), as WebGL 2 can't ask a texture for them.
-    levels: Vec2,
-    /// World units one repeat of each of `ground_layers`' textures covers, by
-    /// layer, four to a vector (0: not loaded yet).
-    ground_repeat: [Vec4; 4],
-    /// A liquid's look (`liquid::LiquidLook::uniforms`), drawn by
-    /// `liquid.wesl` instead of a picture; all 0 for every other surface.
-    liquid: [Vec4; 3],
 }
 
 /// What makes a surface's pipeline differ: heat haze writes no depth, so
@@ -131,6 +78,14 @@ pub struct SightMask {
     /// Radiance cascades' light over the mask's area (`common::RadianceLight`).
     #[texture(108)]
     light: Option<Handle<Image>>,
+    /// Cascade 0's atlas, for upright faces' light by direction.
+    #[texture(109)]
+    rays: Option<Handle<Image>>,
+    /// The outside's part of the cell light at each grid corner, on top of
+    /// the ambient (`radiance_floors::OutdoorPicture`): what lit faces keep
+    /// while radiance brings the lamps.
+    #[texture(110, sample_type = "float", filterable = false)]
+    outdoor: Option<Handle<Image>>,
 }
 
 impl MaterialExtension for SightMask {
@@ -204,13 +159,6 @@ impl SightMask {
         self.params.repeat = repeat;
         self.params.relief = if relief.is_some() { 1.0 } else { 0.0 };
         self.relief = relief;
-    }
-
-    /// Lights the surface from radiance cascades' `light`, or by the vertex
-    /// colours again (`None`).
-    pub fn set_light(&mut self, light: Option<Handle<Image>>) {
-        self.params.radiance = if light.is_some() { 1.0 } else { 0.0 };
-        self.light = light;
     }
 
     /// Draws the surface as the liquid `look`, with no picture.
@@ -291,6 +239,8 @@ impl SightMask {
             ground_layers: None,
             ground_map: None,
             light: None,
+            rays: None,
+            outdoor: None,
         }
     }
 }

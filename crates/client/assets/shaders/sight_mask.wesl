@@ -49,8 +49,9 @@ struct Mask {
     // Heat haze (`haze.wesl`): how far, in world units, what is behind is
     // bent at most; 0 for every other surface.
     haze: f32,
-    // 1 when the light comes from `radiance_light` (radiance cascades) at the
-    // surface's place on the mask, in place of the vertex colours.
+    // How the surface takes radiance cascades' light in place of the vertex
+    // colours' lamps (`Takes`): 0 not at all, 1 every face, 2 upright faces
+    // only.
     radiance: f32,
     // Mip levels of the base picture and of `ground_layers` (0: not known
     // yet): WebGL 2 has no `textureNumLevels`.
@@ -59,9 +60,15 @@ struct Mask {
     // vector (0: not loaded yet).
     ground_repeat: array<vec4<f32>, 4>,
     // A liquid's look (`liquid.wesl`'s `Look`), drawn instead of a picture;
-    // all 0 for other surfaces. 224 bytes in all: WebGL 2 needs a multiple
-    // of 16.
+    // all 0 for other surfaces.
     liquid: array<vec4<f32>, 3>,
+    // Cascade 0's tile of directions in `radiance_rays`, its gain and the
+    // least light, as the gather applies them.
+    rays_read: vec4<f32>,
+    // Where `outdoor_light`'s first texel, the level's north-west grid
+    // corner, is drawn (`x`, `z`); the rest unused. 256 bytes in all: WebGL 2
+    // needs a multiple of 16.
+    outdoor_place: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> mask: Mask;
@@ -73,6 +80,8 @@ struct Mask {
 @group(constants::MATERIAL_BIND_GROUP) @binding(106) var ground_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(107) var ground_map: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(108) var radiance_light: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(109) var radiance_rays: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(110) var outdoor_light: texture_2d<f32>;
 
 // How far in front of an upright surface the mask is read, in world units (a
 // tenth of a cell): a wall's side stands right on the edge of what is in sight.
@@ -258,13 +267,103 @@ fn radiance_at(at: vec2<f32>) -> vec3<f32> {
 // The dull light everywhere, as `dungeon_map`'s `AMBIENT_LIGHT`.
 const AMBIENT_LIGHT: f32 = 0.1;
 
-// A lit floor's light on Radiance: the outside's part of the cell light baked
-// into its vertices (`outdoor`, on top of the ambient), and radiance's lamps
-// and fires added over it as the cell light adds lights (`LightGrid`'s
-// brighter: never past full unless the outside already is).
-fn with_radiance(outdoor: vec3<f32>, at: vec2<f32>) -> vec3<f32> {
-    let lamps = radiance_at(at) * (1.0 - AMBIENT_LIGHT);
-    return min(outdoor + lamps, max(vec3<f32>(1.0), outdoor));
+// The outside's part of the cell light at a place (drawing-origin world `x`
+// and `z`), on top of the ambient: `outdoor_light`'s grid corners blended as
+// the vertex colours were.
+fn outdoor_at(at: vec2<f32>) -> vec3<f32> {
+    let size = vec2<i32>(textureDimensions(outdoor_light));
+    let place = (at - mask.outdoor_place.xy) / CELL;
+    let low = floor(place);
+    let t = place - low;
+    let most = size - vec2<i32>(1);
+    var light = vec3<f32>(0.0);
+    for (var corner = 0; corner < 4; corner++) {
+        let offset = vec2<i32>(corner % 2, corner / 2);
+        let texel = clamp(vec2<i32>(low) + offset, vec2<i32>(0), most);
+        let weight = mix(1.0 - t.x, t.x, f32(offset.x)) * mix(1.0 - t.y, t.y, f32(offset.y));
+        light += textureLoad(outdoor_light, texel, 0).rgb * weight;
+    }
+    return light;
+}
+
+// Radiance's lamps and fires (`lamps`) added over the outside's light at a
+// place (`outdoor`) as the cell light adds lights (`LightGrid`'s brighter:
+// never past full unless the outside already is).
+fn over_outdoor(outdoor: vec3<f32>, lamps: vec3<f32>) -> vec3<f32> {
+    return min(outdoor + lamps * (1.0 - AMBIENT_LIGHT), max(vec3<f32>(1.0), outdoor));
+}
+
+// The most rays cascade 0 may have (`gather.wesl`'s `MOST_RAYS`).
+const MOST_RAYS: i32 = 16;
+const TAU: f32 = 6.2831853;
+// Faces with a normal this flat stand upright (`Takes::takes`).
+const UPRIGHT: f32 = 0.5;
+
+// One cascade 0 probe's light coming towards a face looking `facing` (world
+// `x` and `z`, of length 1): its directions in front of the face, each by
+// how squarely it meets it (`cascade.wesl` sends ray `i` at angle
+// `(i + 0.5) / rays` of a turn, finding the light coming back along it).
+fn probe_towards(probe: vec2<i32>, facing: vec2<f32>) -> vec4<f32> {
+    let tile = vec2<i32>(mask.rays_read.xy);
+    let rays = tile.x * tile.y;
+    var sum = vec4<f32>(0.0);
+    for (var ray = 0; ray < MOST_RAYS; ray++) {
+        if ray >= rays {
+            break;
+        }
+        let angle = (f32(ray) + 0.5) / f32(rays) * TAU;
+        let weight = max(dot(vec2<f32>(cos(angle), sin(angle)), facing), 0.0);
+        let texel = probe * tile + vec2<i32>(ray % tile.x, ray / tile.x);
+        sum += vec4<f32>(textureLoad(radiance_rays, texel, 0).rgb * weight, weight);
+    }
+    return sum;
+}
+
+// The space between cascade 0's probes in world units, the larger way.
+fn probe_spacing() -> f32 {
+    let spacing = 1.0 / (mask.per_unit * vec2<f32>(textureDimensions(radiance_light)));
+    return max(spacing.x, spacing.y);
+}
+
+// Radiance's light coming towards a face looking `facing`, read at `at`
+// (drawing-origin world `x` and `z`; a probe's spacing in front of the face,
+// so the probes it blends lie outside the wall), between the four nearest
+// probes, with the gather's gain and least light.
+fn radiance_towards(at: vec2<f32>, facing: vec2<f32>) -> vec3<f32> {
+    let probes = vec2<f32>(textureDimensions(radiance_light));
+    let place = (at - mask.origin) * mask.per_unit * probes - 0.5;
+    let low = floor(place);
+    let t = place - low;
+    let most = vec2<i32>(probes) - vec2<i32>(1);
+    var sum = vec4<f32>(0.0);
+    for (var corner = 0; corner < 4; corner++) {
+        let offset = vec2<i32>(corner % 2, corner / 2);
+        let probe = clamp(vec2<i32>(low) + offset, vec2<i32>(0), most);
+        let weight = mix(1.0 - t.x, t.x, f32(offset.x)) * mix(1.0 - t.y, t.y, f32(offset.y));
+        sum += probe_towards(probe, facing) * weight;
+    }
+    let light = sum.rgb / max(sum.a, 0.0001) * mask.rays_read.z;
+    return max(light, vec3<f32>(mask.rays_read.w));
+}
+
+// A face's light on Radiance (`mask.radiance`), from its vertex colour:
+// only its own tint and shading where radiance lights it (`tint`), the cell
+// light still on the tops of walls (2), as there is no light inside a wall
+// to read. Upright faces take what radiance sends towards them and the
+// outside's light a probe's spacing in front of them, faces up what both
+// have where they are.
+fn lit_by_radiance(tint: vec3<f32>, at: vec2<f32>, normal: vec3<f32>) -> vec3<f32> {
+    let flat = normal.xz;
+    let upright = abs(normal.y) < UPRIGHT && dot(flat, flat) > 0.0001;
+    if !upright {
+        if mask.radiance > 1.5 {
+            return tint;
+        }
+        return tint * over_outdoor(outdoor_at(at), radiance_at(at));
+    }
+    let facing = normalize(flat);
+    let front = at + facing * probe_spacing();
+    return tint * over_outdoor(outdoor_at(front), radiance_towards(front, facing));
 }
 
 // A colour in linear light as memory's sepia, its lightness kept.
@@ -371,7 +470,8 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     var input = in;
     @if(VERTEX_COLORS) {
         if mask.radiance > 0.5 {
-            input.color = vec4<f32>(with_radiance(in.color.rgb, in.world_position.xz), in.color.a);
+            let lit = lit_by_radiance(in.color.rgb, in.world_position.xz, normal);
+            input.color = vec4<f32>(lit, in.color.a);
         }
     }
     if mask.repeat > 0.0 {

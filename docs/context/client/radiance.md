@@ -1,6 +1,6 @@
 # radiance
 
-Light worked out by 2D radiance cascades over the level's floor plane (radiance cascades plan PR 2, a prototype; `docs/context/radiance-cascades.md`). Purely visual: `LightGrid` and the rules are untouched. Only floors and ground read it so far; walls, furniture and tokens keep the cell light. Off unless Graphics › Lighting is Radiance (or `client.radiance force=on`).
+Light worked out by 2D radiance cascades over the level's floor plane (radiance cascades plan PR 2, a prototype; `docs/context/radiance-cascades.md`). Purely visual: `LightGrid` and the rules are untouched. Floors and ground read its light where they are; walls, doors, frames and furniture's sides read cascade 0 towards their normal (PR 3); tokens keep the cell light. Off unless Graphics › Lighting is Radiance (or `client.radiance force=on`).
 
 ## Files
 
@@ -15,7 +15,7 @@ Light worked out by 2D radiance cascades over the level's floor plane (radiance 
 - `src/radiance/jump_flood.rs`: the seed pass and 9 jump flood passes (256 … 1) into a nearest-blocker field, so rays skip open floor.
 - `src/radiance/cascades.rs`: `CascadeMaterial` and its params per cascade, top down; `tune`.
 - `src/radiance/light.rs`: the gather into the light texture (one texel a cascade 0 probe, × gain, at least Brightness's least light); `tune`.
-- `src/radiance/setting.rs`: `follow_setting` (cameras active, `common::RadianceLight`), `switch_off`, `drawing`.
+- `src/radiance/setting.rs`: `follow_setting` (cameras active, `common::RadianceLight` with `RadianceLit`: the light, cascade 0's atlas, its tile, the gain and the least light, so surfaces can read directions as the gather would), `switch_off`, `drawing`.
 - `src/radiance/show.rs`: a full-window debug view of one target, made only while asked for.
 - `src/radiance/stats.rs`: the `ViewStats` line (probes, branching, cascades, smoothed frame time).
 - `src/radiance/debug_api.rs`: `client.radiance`; `gpu_times.rs` (debug builds): Bevy's `RenderDiagnosticsPlugin` and the last frame's GPU time by pass.
@@ -23,7 +23,7 @@ Light worked out by 2D radiance cascades over the level's floor plane (radiance 
 
 ## Public API
 
-None: other modules read `common::RadianceLight`; this module reads `dungeon_map::radiance_floors`' `MaskArea`, `FixedGlows` and `MovingGlows`, runs after its `MaskPlaced`, and adds its `Floors` plugin.
+None: other modules read `common::RadianceLight` (`RadianceLit`); this module reads `dungeon_map::radiance_floors`' `MaskArea`, `FixedGlows` and `MovingGlows`, runs after its `MaskPlaced`, and adds its `Floors` plugin.
 
 ## Depends on
 
@@ -32,7 +32,7 @@ None: other modules read `common::RadianceLight`; this module reads `dungeon_map
 
 ## Used by
 
-- `dungeon_map` (`radiance_floors.rs`): floors' and ground's `SightMask` take `RadianceLight`'s texture.
+- `dungeon_map` (`radiance_floors.rs`): the lit surfaces' `SightMask` take `RadianceLight`'s light texture and cascade 0 (upright faces by direction).
 
 ## Notes
 
@@ -40,5 +40,6 @@ None: other modules read `common::RadianceLight`; this module reads `dungeon_map
 - Cascade i has `probes >> i` probes a side and `4·k^i` rays a probe (k the branching), one tile of directions a probe in its atlas; with ×4 every atlas is 2P × 2P. Its interval is `[l·(k^i − 1)/(k − 1), l·(k^{i+1} − 1)/(k − 1)]`, l cascade 0's interval in world units.
 - Rays store RGB and β (alpha, 1 if nothing blocked) and merge `L[a,c] = L[a,b] + β·L[b,c]`, the four probes above interpolated bilinearly and their k directions within this one averaged.
 - Bounce is from walls only: a 2D top-down floor doesn't light another floor. Albedo is one floor and one wall colour for now.
-- Light from outside (daylight, windows) isn't in yet (plan PR 5): floors keep the cell light's outside part (daylight, moonlight, spill, windows' glow) in their vertex colours and add radiance's over it (`dungeon_map`'s `radiance_floors/outdoor.rs`, `sight_mask.wesl`'s `with_radiance`). Off in the Hall.
+- Light from outside (daylight, windows) isn't in yet (plan PR 5): lit surfaces take the cell light's outside part (daylight, moonlight, spill, windows' glow) from a picture of grid corners (`dungeon_map`'s `OutdoorPicture`), their vertex colours keeping only their tint, and add radiance's over it (`sight_mask.wesl`'s `lit_by_radiance`). Off in the Hall.
+- Upright faces read cascade 0 a probe's spacing in front of them (so the probes blended lie outside the wall), its 4 directions weighted by their cosine with the face's normal; cascade 0's directions each average the sectors above them, so the light towards a face is its whole front half.
 - Order: every system runs after `dungeon_map::MaskPlaced`, so the scene, the cascades and the floors' mapping move in the same frame (once they lagged a frame and lights and shadows jumped as the camera moved).
