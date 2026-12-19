@@ -1,7 +1,9 @@
 //! Lights as glowing discs in the scene: every `LightSource` (lanterns,
 //! others' lights) and the level's fixed lights (`dungeon_map::FixedGlows`:
-//! candles, sconces, glowing fungi, lava's rims, spells' Light) and missiles
-//! in flight (`MovingGlows`), each in its colour, brighter for a longer reach.
+//! candles, sconces, glowing fungi, spells' Light), missiles in flight
+//! (`MovingGlows`) and the glows from outside (`Daylight`: lit town windows
+//! just outside their wall, stairs open to the sky), each in its colour,
+//! brighter for a longer reach.
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
@@ -11,13 +13,17 @@ use super::SCENE_LAYER;
 use super::tuning::Tuning;
 use crate::common::{DrawnGround, LightSource, SmoothPosition};
 use crate::dungeon_map::CELL_SIZE;
-use crate::dungeon_map::radiance_floors::{FixedGlows, MovingGlows};
+use crate::dungeon_map::radiance_floors::{Daylight, FixedGlows, MovingGlows};
 
 /// How far a missile's light reaches, in cells.
 const MISSILE_REACH: u32 = 3;
 
 /// A disc's radius, in cells.
 const DISC_CELLS: f32 = 0.2;
+
+/// How far out of its wall a lit window's disc is, in cells from the
+/// window's middle.
+const WINDOW_OUT: f32 = 0.6;
 
 /// One disc, reused frame to frame.
 #[derive(Component)]
@@ -32,7 +38,7 @@ pub(super) fn sync_discs(
     mut commands: Commands,
     (tuning, heights): (Res<Tuning>, Res<DrawnGround>),
     sources: Query<(&LightSource, &SmoothPosition)>,
-    (fixed, flying): (Res<FixedGlows>, Res<MovingGlows>),
+    (fixed, flying, daylight): (Res<FixedGlows>, Res<MovingGlows>, Res<Daylight>),
     mut discs: Query<
         (
             &mut Transform,
@@ -64,7 +70,16 @@ pub(super) fn sync_discs(
         .0
         .iter()
         .map(|&(place, colour)| (place, colour, MISSILE_REACH));
-    let glows: Vec<Glow> = moving.chain(staying).chain(missiles).collect();
+    let outside = daylight.glows.iter().map(|&((x, y), way, radius, colour)| {
+        let out = way.map_or(Vec2::ZERO, |(dx, dy)| Vec2::new(dx as f32, dy as f32));
+        let place = (origin.cell(x, y) + out * WINDOW_OUT) * CELL_SIZE;
+        (place, colour, radius)
+    });
+    let glows: Vec<Glow> = moving
+        .chain(staying)
+        .chain(missiles)
+        .chain(outside)
+        .collect();
     let mut shown = 0;
     for (mut transform, mut visibility, material) in &mut discs {
         let Some(&(place, colour, radius)) = glows.get(shown) else {

@@ -1,6 +1,6 @@
 # Radiance cascades plan
 
-The owner's decisions and the PR list (2026-12-18). PR 1 (this plan), PR 2 (the prototype, `client: radiance`), PR 3 (walls and furniture by direction) and PR 4 (tokens and creature models) are built; 5 to 7 are not.
+The owner's decisions and the PR list (2026-12-18). PR 1 (this plan), PR 2 (the prototype, `client: radiance`), PR 3 (walls and furniture by direction), PR 4 (tokens and creature models) and PR 5 (daylight and glowing surfaces) are built; 6 and 7 are not.
 
 ## Sources
 
@@ -62,7 +62,7 @@ Radiance cascades are a hierarchy of light probes over the scene.
    - **Checks:** natively, and in the browser through `trunk build` and the server's `HOW_WEB=dist`; screenshots of a dark cave room and a lit tavern on both settings, and frame times.
 3. **Walls, doors and furniture lit by direction:** the cascades' light towards each face's normal.
 4. **Tokens and creature models** sampled from it, in place of their `PointLight`s.
-5. **Emissive surfaces:** lava, glowing fungi, campfires and hearths, spell lights, and windows and light from outside spilling in (`daylight::Spill`).
+5. **Emissive surfaces:** lava, glowing fungi, campfires and hearths, spell lights, and windows and light from outside spilling in (`daylight::Spill`). Built: the sky as scene pixels, lava as areas, lit town windows.
 6. **Tuning:** bounce strength, memory and sepia, other floors, the Hall's bend, Reduce Motion; interval extension and a jump-flood distance field if the numbers ask for them.
 7. **Radiance only:** the cell drawing removed, and Lighting replaced by quality levels setting the scene's resolution (256² to 512²), the number of cascades, rays per cascade (×2 or ×4), bounces on or off, and the distance field.
    - Low is the fallback for phones and weak browsers, so it must run wherever the game runs.
@@ -99,6 +99,15 @@ Needs: each PR the one before; 3, 4 and 5 could go in any order once 2 has merge
 - **Kept:** outlines (hulls, their own material) and the hit flash (it swaps the material) unchanged; on Cells nothing changes, the `PointLight`s and ambient still light models; on Radiance they still light ammunition lying and shots in flight. The reading functions are copies of `sight_mask.wesl`'s, so PR 5 changes both `outdoor_at`s.
 - **Look:** patrons in the tavern at night as bright as the floor under them and warm from the fires, where they were near black; cave mobs lit by lava on the near side.
 - **Cost:** none in frame time. Native, laptop RTX 4060, 256² ×4, 5 cascades: 33.33 ms a frame before and after (the 30 fps cap); the GPU's main opaque pass 0.2 to 2.0 ms either side, noisy run to run (tavern 0.8 before, 2.0 after; cave 0.4 before, 0.2 after).
+
+## What PR 5 found (daylight and glowing surfaces)
+
+- **The sky as a third kind of scene pixel:** cells under the sky (`dungeon_map::Daylight::under_sky`: all of a town, as the cell light had it; elsewhere `daylight::under_sky`) are drawn into the scene at alpha 0.25, neither open nor blocking. A ray that starts under a roof stops at the first sky pixel and takes the sky's colour; one that starts under the sky ignores sky pixels, so it still finds lamps and lit windows; cascade 0 adds the sky's colour directly to every ray of a probe under it. So daylight comes through windows (now openings in the scene, not wall bars), doorways and skylights with soft edges and colour, and nothing is lit twice.
+- **Bounce takes the sky off** beside walls under the sky before giving light back, else every sunlit wall glowed into the room behind it.
+- **Composition:** `with_ambient(L) = min(0.1 + 0.9·L, max(1, 0.1 + 0.9·sky))` in both shaders replaces `over_outdoor`; the `OutdoorPicture` (`Rgba32Float`) and binding are gone, and models' place picture carries the sky's colour instead.
+- **Glowing areas:** lava is whole glowing cells (`GlowingCells`, × 1.2) on Radiance instead of discs at its rim; the cell light keeps its rim lights. Fungi, candles, campfires and spells stay discs (small already).
+- **Lit town windows at night** build on `daylight::TownLights` (buildings whose lights are on after dusk, staggered by a hash): each lit building's blind windows become a warm disc (reach 3) 0.6 of a cell out of the wall along `window_faces`, in `Daylight`'s glows with stairs open to the sky. The cell light's window glow stays for Cells.
+- **Known approximation:** a probe outside whose long ray passes through a building and out again can pick up the sky twice in the higher cascades; not seen in the shots.
 
 ## Open questions
 

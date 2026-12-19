@@ -1,7 +1,7 @@
 //! A surface lit by radiance cascades (`common::RadianceLit`) in place of the
-//! cell light's lamps: floors by the light from every way, upright faces by
-//! what comes towards them, both over the outside's light from a picture of
-//! grid corners (`sight_mask.wesl`'s `lit_by_radiance`).
+//! cell light: floors by the light from every way, upright faces by what
+//! comes towards them, the sky's light included (`sight_mask.wesl`'s
+//! `lit_by_radiance`).
 
 use bevy::prelude::*;
 
@@ -59,11 +59,9 @@ impl SightMask {
         }
     }
 
-    /// The outside's light at each grid corner, and where its first texel is
-    /// drawn (world `x` and `z`), or none.
-    pub fn set_outdoor(&mut self, outdoor: Option<(Handle<Image>, Vec2)>) {
-        let place = outdoor.as_ref().map_or(Vec2::ZERO, |(_, place)| *place);
-        self.params.outdoor_place = place.extend(0.0).extend(0.0);
-        self.outdoor = outdoor.map(|(picture, _)| picture);
+    /// The sky's light on open ground now (`radiance_floors::Daylight`):
+    /// nothing lit is brighter than full light unless the sky is.
+    pub fn set_sky(&mut self, sky: Vec3) {
+        self.params.sky = sky.extend(0.0);
     }
 }

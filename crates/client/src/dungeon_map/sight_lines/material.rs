@@ -81,11 +81,6 @@ pub struct SightMask {
     /// Cascade 0's atlas, for upright faces' light by direction.
     #[texture(109)]
     rays: Option<Handle<Image>>,
-    /// The outside's part of the cell light at each grid corner, on top of
-    /// the ambient (`radiance_floors::OutdoorPicture`): what lit faces keep
-    /// while radiance brings the lamps.
-    #[texture(110, sample_type = "float", filterable = false)]
-    outdoor: Option<Handle<Image>>,
 }
 
 impl MaterialExtension for SightMask {
@@ -240,7 +235,6 @@ impl SightMask {
             ground_map: None,
             light: None,
             rays: None,
-            outdoor: None,
         }
     }
 }

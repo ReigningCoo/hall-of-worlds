@@ -65,10 +65,9 @@ struct Mask {
     // Cascade 0's tile of directions in `radiance_rays`, its gain and the
     // least light, as the gather applies them.
     rays_read: vec4<f32>,
-    // Where `outdoor_light`'s first texel, the level's north-west grid
-    // corner, is drawn (`x`, `z`); the rest unused. 256 bytes in all: WebGL 2
-    // needs a multiple of 16.
-    outdoor_place: vec4<f32>,
+    // The sky's light on open ground now (`rgb`); `w` unused. 256 bytes in
+    // all: WebGL 2 needs a multiple of 16.
+    sky: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> mask: Mask;
@@ -81,7 +80,6 @@ struct Mask {
 @group(constants::MATERIAL_BIND_GROUP) @binding(107) var ground_map: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(108) var radiance_light: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(109) var radiance_rays: texture_2d<f32>;
-@group(constants::MATERIAL_BIND_GROUP) @binding(110) var outdoor_light: texture_2d<f32>;
 
 // How far in front of an upright surface the mask is read, in world units (a
 // tenth of a cell): a wall's side stands right on the edge of what is in sight.
@@ -267,30 +265,12 @@ fn radiance_at(at: vec2<f32>) -> vec3<f32> {
 // The dull light everywhere, as `dungeon_map`'s `AMBIENT_LIGHT`.
 const AMBIENT_LIGHT: f32 = 0.1;
 
-// The outside's part of the cell light at a place (drawing-origin world `x`
-// and `z`), on top of the ambient: `outdoor_light`'s grid corners blended as
-// the vertex colours were.
-fn outdoor_at(at: vec2<f32>) -> vec3<f32> {
-    let size = vec2<i32>(textureDimensions(outdoor_light));
-    let place = (at - mask.outdoor_place.xy) / CELL;
-    let low = floor(place);
-    let t = place - low;
-    let most = size - vec2<i32>(1);
-    var light = vec3<f32>(0.0);
-    for (var corner = 0; corner < 4; corner++) {
-        let offset = vec2<i32>(corner % 2, corner / 2);
-        let texel = clamp(vec2<i32>(low) + offset, vec2<i32>(0), most);
-        let weight = mix(1.0 - t.x, t.x, f32(offset.x)) * mix(1.0 - t.y, t.y, f32(offset.y));
-        light += textureLoad(outdoor_light, texel, 0).rgb * weight;
-    }
-    return light;
-}
-
-// Radiance's lamps and fires (`lamps`) added over the outside's light at a
-// place (`outdoor`) as the cell light adds lights (`LightGrid`'s brighter:
-// never past full unless the outside already is).
-fn over_outdoor(outdoor: vec3<f32>, lamps: vec3<f32>) -> vec3<f32> {
-    return min(outdoor + lamps * (1.0 - AMBIENT_LIGHT), max(vec3<f32>(1.0), outdoor));
+// Radiance's light (sky and lamps) on top of the ambient, as the cell light
+// has it (`with_ambient`): never past full light unless the sky is.
+fn with_ambient(light: vec3<f32>) -> vec3<f32> {
+    let lit = AMBIENT_LIGHT + (1.0 - AMBIENT_LIGHT) * light;
+    let sky = AMBIENT_LIGHT + (1.0 - AMBIENT_LIGHT) * mask.sky.rgb;
+    return min(lit, max(vec3<f32>(1.0), sky));
 }
 
 // The most rays cascade 0 may have (`gather.wesl`'s `MOST_RAYS`).
@@ -349,9 +329,9 @@ fn radiance_towards(at: vec2<f32>, facing: vec2<f32>) -> vec3<f32> {
 // A face's light on Radiance (`mask.radiance`), from its vertex colour:
 // only its own tint and shading where radiance lights it (`tint`), the cell
 // light still on the tops of walls (2), as there is no light inside a wall
-// to read. Upright faces take what radiance sends towards them and the
-// outside's light a probe's spacing in front of them, faces up what both
-// have where they are.
+// to read. Upright faces take what radiance sends towards them a probe's
+// spacing in front of them, faces up what it has where they are; the sky's
+// light is in radiance's.
 fn lit_by_radiance(tint: vec3<f32>, at: vec2<f32>, normal: vec3<f32>) -> vec3<f32> {
     let flat = normal.xz;
     let upright = abs(normal.y) < UPRIGHT && dot(flat, flat) > 0.0001;
@@ -359,11 +339,11 @@ fn lit_by_radiance(tint: vec3<f32>, at: vec2<f32>, normal: vec3<f32>) -> vec3<f3
         if mask.radiance > 1.5 {
             return tint;
         }
-        return tint * over_outdoor(outdoor_at(at), radiance_at(at));
+        return tint * with_ambient(radiance_at(at));
     }
     let facing = normalize(flat);
     let front = at + facing * probe_spacing();
-    return tint * over_outdoor(outdoor_at(front), radiance_towards(front, facing));
+    return tint * with_ambient(radiance_towards(front, facing));
 }
 
 // A colour in linear light as memory's sepia, its lightness kept.

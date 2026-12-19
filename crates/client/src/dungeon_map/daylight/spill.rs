@@ -43,7 +43,7 @@ pub(in crate::dungeon_map) fn open_air(dungeon: &CurrentDungeon) -> bool {
 /// Whether a cell has the sky over it. `open_air` says water and lava do too,
 /// in places that are all in the open apart from their buildings; underground,
 /// they don't.
-pub(super) fn under_sky(cell: Cell, open_air: bool) -> bool {
+pub(in crate::dungeon_map) fn under_sky(cell: Cell, open_air: bool) -> bool {
     cell.is_outside() || (open_air && cell.looks_liquid())
 }
 

@@ -5,6 +5,13 @@
 // above's light from the end of it: L[a,c] = L[a,b] + β·L[b,c], the four
 // nearest probes above interpolated and their directions within this one
 // averaged. Places are world units (`x` and `z` of the floor).
+//
+// The sky (radiance cascades plan PR 5): the scene marks cells under the sky
+// with alpha `SKY` (`radiance/areas.rs`). An interval starting under a roof
+// takes the sky's light where it first meets one, as from a light, so
+// daylight comes in through doorways, windows and skylights; one starting
+// under the sky passes over them, so it still finds lamps. Cascade 0's
+// probes under the sky have the sky's light themselves, from every way.
 
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
@@ -22,7 +29,10 @@ struct Cascade {
     // 1 for the top cascade: nothing above to merge.
     top: f32,
     steps: f32,
-    spare: f32,
+    // 1 for cascade 0, whose probes under the sky have its light.
+    first: f32,
+    // The sky's light on open ground (`rgb`); `w` unused. 96 bytes in all.
+    sky: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> params: Cascade;
@@ -35,6 +45,46 @@ const TAU: f32 = 6.2831853;
 const MOST_STEPS: i32 = 64;
 // The most rays above for each ray here (`branching`).
 const MOST_BRANCHING: i32 = 4;
+// A scene pixel's alpha: under the sky over this, blocking over `BLOCKS`.
+const SKY: f32 = 0.1;
+const BLOCKS: f32 = 0.5;
+
+// The scene pixel at a place, or none (alpha 0) outside the area.
+fn scene_at(place: vec2<f32>) -> vec4<f32> {
+    let texel = params.area_size / params.scene_size;
+    let pixel = (place - params.area_min) / texel;
+    if any(pixel < vec2<f32>(0.0)) || any(pixel >= params.scene_size) {
+        return vec4<f32>(0.0);
+    }
+    return textureLoad(scene, vec2<i32>(pixel), 0);
+}
+
+// Whether a place is open floor under a roof.
+fn roofed(place: vec2<f32>) -> bool {
+    return scene_at(place).a <= SKY;
+}
+
+// Whether a probe is under the sky: its pixel, or if it lies in a wall, a
+// pixel either side of it.
+fn sky_over(place: vec2<f32>) -> bool {
+    let found = scene_at(place).a;
+    if found <= BLOCKS {
+        return found > SKY;
+    }
+    let texel = params.area_size / params.scene_size;
+    for (var side = 0; side < 4; side++) {
+        let way = vec2<f32>(vec2<i32>(side % 2, side / 2) * 2 - vec2<i32>(1));
+        var offset = vec2<f32>(way.x, 0.0);
+        if side >= 2 {
+            offset = vec2<f32>(0.0, way.y);
+        }
+        let beside = scene_at(place + offset * texel * 2.0).a;
+        if beside > SKY && beside <= BLOCKS {
+            return true;
+        }
+    }
+    return false;
+}
 
 // The light along `way` from `start` between `a` and `b`, and how much of
 // what lies beyond gets through (alpha): 0 on meeting a wall or a light, or
@@ -43,6 +93,7 @@ fn march(start: vec2<f32>, way: vec2<f32>, a: f32, b: f32) -> vec4<f32> {
     let texel = params.area_size / params.scene_size;
     let least_step = min(texel.x, texel.y) * 0.5;
     let reach = length(texel) * 0.5;
+    let indoors = roofed(start + way * a);
     var t = a;
     for (var i = 0; i < MOST_STEPS; i++) {
         if f32(i) >= params.steps || t > b {
@@ -54,8 +105,11 @@ fn march(start: vec2<f32>, way: vec2<f32>, a: f32, b: f32) -> vec4<f32> {
         }
         let at = vec2<i32>(pixel);
         let found = textureLoad(scene, at, 0);
-        if found.a > 0.5 {
+        if found.a > BLOCKS {
             return vec4<f32>(found.rgb, 0.0);
+        }
+        if indoors && found.a > SKY {
+            return vec4<f32>(params.sky.rgb, 0.0);
         }
         let nearest = textureLoad(distance_field, at, 0);
         if nearest.z < 0.5 {
@@ -110,9 +164,12 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let way = vec2<f32>(cos(angle), sin(angle));
     let spacing = params.area_size / params.probes;
     let at = params.area_min + (vec2<f32>(probe) + 0.5) * spacing;
-    let found = march(at, way, params.interval.x, params.interval.y);
-    if params.top > 0.5 || found.a <= 0.0 {
-        return found;
+    var found = march(at, way, params.interval.x, params.interval.y);
+    if params.top < 0.5 && found.a > 0.0 {
+        found = vec4<f32>(found.rgb + found.a * from_above(at, index), found.a);
     }
-    return vec4<f32>(found.rgb + found.a * from_above(at, index), found.a);
+    if params.first > 0.5 && sky_over(at) {
+        found = vec4<f32>(found.rgb + params.sky.rgb, found.a);
+    }
+    return found;
 }

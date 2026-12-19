@@ -35,6 +35,12 @@ pub(super) struct FixedLight {
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct FixedGlows(pub Vec<((i64, i64), u32, Vec3)>);
 
+/// Cells glowing all over for `radiance` (lava), each with its linear
+/// colour: drawn as areas, where the cell light lights from their rims
+/// (`FixedGlows` leaves them out).
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct GlowingCells(pub Vec<((i64, i64), Vec3)>);
+
 /// Missiles in flight as lights for `radiance` (the cell light has none):
 /// each bolt's place drawn (world `x`, `z`) and its core's linear colour,
 /// kept by `spell_fx`'s `draw_bolts`, empty with none flying.
@@ -57,7 +63,7 @@ pub(super) fn update_fixed_lights(
     clock: Res<ServerClock>,
     spells: Res<SpellLights>,
     mut fixed: ResMut<FixedLights>,
-    mut glows: ResMut<FixedGlows>,
+    (mut glows, mut areas): (ResMut<FixedGlows>, ResMut<GlowingCells>),
 ) {
     let now = clock.minutes.max(0.0) as u64;
     let hour = Some(now / 60);
@@ -65,11 +71,12 @@ pub(super) fn update_fixed_lights(
         return;
     }
     let mut lights = fungi::fungus_lights(&dungeon.level, now);
-    lights.extend(lava::lava_lights(&dungeon.level));
     lights.extend(candles::candle_lights(&dungeon.level));
     lights.extend(spells.lights());
     let each = lights.iter().map(|it| (it.cell, it.radius, it.colour));
     glows.set_if_neq(FixedGlows(each.collect()));
+    areas.set_if_neq(GlowingCells(lava::lava_cells(&dungeon.level)));
+    lights.extend(lava::lava_lights(&dungeon.level));
     let glow = (!lights.is_empty()).then(|| glow_grid(&dungeon.level, &lights));
     if fixed.glow.is_none() && glow.is_none() {
         // Nothing to light: no change for `update_meshes` to see.

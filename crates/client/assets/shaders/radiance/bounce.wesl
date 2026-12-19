@@ -2,6 +2,8 @@
 // giving back, in its colour, the brightest light found just beside it last
 // frame. Lights and empty floor pass through as they are. Last frame's light
 // was made over last frame's area: read at the same world place, dark outside.
+// Beside a wall under the sky the sky's own light is left out: a sunlit wall
+// would otherwise glow on its inner side too, lighting rooms through it.
 
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
@@ -11,9 +13,10 @@ struct Bounce {
     last_min: vec2<f32>,
     last_size: vec2<f32>,
     bounce: f32,
-    spare_a: f32,
-    spare_b: f32,
-    spare_c: f32,
+    // The sky's light on open ground.
+    sky_r: f32,
+    sky_g: f32,
+    sky_b: f32,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> params: Bounce;
@@ -23,6 +26,8 @@ struct Bounce {
 
 // How far beside a wall its light is looked for, in scene pixels.
 const BESIDE: f32 = 3.0;
+// A scene pixel's alpha: under the sky over this, blocking over 0.5.
+const SKY: f32 = 0.1;
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
@@ -53,7 +58,15 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
                 continue;
             }
             let texel = clamp(vec2<i32>(then * probes), vec2<i32>(0), most_texel);
-            most = max(most, textureLoad(light, texel, 0).rgb);
+            var found_light = textureLoad(light, texel, 0).rgb;
+            let beside = vec2<i32>(in.position.xy + offset * BESIDE);
+            let most_pixel = vec2<i32>(scene) - vec2<i32>(1);
+            let there = textureLoad(raw, clamp(beside, vec2<i32>(0), most_pixel), 0).a;
+            if there > SKY && there <= 0.5 {
+                let sky = vec3<f32>(params.sky_r, params.sky_g, params.sky_b);
+                found_light = max(found_light - sky, vec3<f32>(0.0));
+            }
+            most = max(most, found_light);
         }
     }
     let colour = textureLoad(albedo, pixel, 0).rgb;

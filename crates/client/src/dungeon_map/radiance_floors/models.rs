@@ -7,11 +7,11 @@ use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
-use super::{MaskArea, OutdoorPicture};
+use super::{Daylight, MaskArea};
 use crate::common::{CurrentDungeon, ModelMaterial, ModelRadiance, RadianceLight, RadianceLit};
 
-/// Texels in the place picture: radiance's area, the outdoor picture's place
-/// and cascade 0's tile, the gain and least light (`model_light.wesl`).
+/// Texels in the place picture: radiance's area, the sky's light, the gain,
+/// least light and cascade 0's tile (`model_light.wesl`).
 const PLACE_TEXELS: u32 = 3;
 
 /// The place picture models read, made once.
@@ -22,19 +22,19 @@ pub(super) struct ModelPlace(Option<Handle<Image>>);
 /// new ones as they come, and keeps the place picture up to date.
 pub(super) fn follow_models(
     (light, dungeon): (Res<RadianceLight>, Res<CurrentDungeon>),
-    (area, outdoor): (Res<MaskArea>, Res<OutdoorPicture>),
+    (area, daylight): (Res<MaskArea>, Res<Daylight>),
     mut place: ResMut<ModelPlace>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<ModelMaterial>>,
 ) {
     let wanted = super::wanted(&light, &dungeon);
-    let given = match (&wanted, &outdoor.0, area.0) {
-        (Some(lit), Some((picture, picture_at)), Some((low, high))) => {
+    let given = match (&wanted, area.0) {
+        (Some(lit), Some((low, high))) => {
             let handle = place
                 .0
                 .get_or_insert_with(|| images.add(place_picture()))
                 .clone();
-            let data = place_data(lit, (low, high), *picture_at);
+            let data = place_data(lit, (low, high), daylight.sky);
             if let Some(mut image) = images.get_mut(&handle)
                 && image.data.as_deref() != Some(&data[..])
             {
@@ -44,7 +44,6 @@ pub(super) fn follow_models(
                 place: handle,
                 light: lit.light.clone(),
                 rays: lit.rays.clone(),
-                outdoor: picture.clone(),
             })
         }
         _ => None,
@@ -61,17 +60,13 @@ pub(super) fn follow_models(
 }
 
 /// The place picture's texels, four `f32`s each.
-fn place_data(lit: &RadianceLit, (low, high): (Vec2, Vec2), outdoor_at: Vec2) -> Vec<u8> {
+fn place_data(lit: &RadianceLit, (low, high): (Vec2, Vec2), sky: Vec3) -> Vec<u8> {
     let per_unit = Vec2::ONE / (high - low).max(Vec2::splat(1.0));
+    let (tile_x, tile_y) = (lit.tile.x as f32, lit.tile.y as f32);
     let texels = [
         [low.x, low.y, per_unit.x, per_unit.y],
-        [
-            outdoor_at.x,
-            outdoor_at.y,
-            lit.tile.x as f32,
-            lit.tile.y as f32,
-        ],
-        [lit.gain, lit.least, 0.0, 0.0],
+        [sky.x, sky.y, sky.z, 0.0],
+        [lit.gain, lit.least, tile_x, tile_y],
     ];
     texels
         .iter()
