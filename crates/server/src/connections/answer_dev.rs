@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 use shared::item_form::ItemOrder;
-use shared::protocol::{ClientMessage, DevFurniture};
+use shared::protocol::{ClientMessage, DevFurniture, SavedAreaAsk};
 
 use super::Client;
 use super::give_items::{Batch, give_items};
@@ -64,6 +64,9 @@ pub(super) fn answer_dev(
             sites::generate(client, world, (kind, seed, ruin), 0)
         }
         ClientMessage::DevGenerateArea(area) => sites::generate_area(client, world, area),
+        ClientMessage::DevSavedArea(ask) => {
+            sites::saved_area::answer_saved_area(client, world, ask)
+        }
         ClientMessage::DevMobs(tool) => crate::entities::dev_mobs(client, world, tool),
         ClientMessage::DevSetCell { x, y, cell } => sites::set_cell(client, world, x, y, cell),
         ClientMessage::DevFurniture(DevFurniture::Piece(piece)) => {
@@ -172,6 +175,7 @@ fn leaves_inn(message: &ClientMessage) -> bool {
             | ClientMessage::DevEnterSite { .. }
             | ClientMessage::DevGenerateSite { .. }
             | ClientMessage::DevGenerateArea(_)
+            | ClientMessage::DevSavedArea(SavedAreaAsk::Enter { .. })
             | ClientMessage::DevForgetMapOnServer
     )
 }

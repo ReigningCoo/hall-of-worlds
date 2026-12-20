@@ -16,6 +16,8 @@ pub(super) fn site_file_name(site: SiteId) -> String {
             format!("dev_{}_{seed}_ruin{ruin}.ron", kind as usize)
         }
         SiteId::DevArea(area) => format!("dev_area_{:016x}.ron", area.key()),
+        // Never saved as a site: its file is the Saved Area's own.
+        SiteId::Saved(key) => format!("saved_area_{key:016x}.ron"),
         SiteId::Wilderness => "wilderness.ron".into(),
         SiteId::Inn => "the_way_inn.ron".into(),
         SiteId::InnInstance(n) => format!("the_way_inn_{n}.ron"),

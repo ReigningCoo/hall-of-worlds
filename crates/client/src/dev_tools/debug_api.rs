@@ -19,6 +19,7 @@ mod mobs;
 mod moving;
 mod panels;
 mod places;
+mod saved_area;
 mod spells;
 mod state;
 mod vegetables;
@@ -41,6 +42,8 @@ pub(super) fn add(app: &mut App) {
         .add_debug_method("client.teleport", teleport)
         .add_debug_method("client.enter_site", enter_site)
         .add_debug_method("client.dev_area", dev_area)
+        .add_debug_method("client.save_area", saved_area::save_area)
+        .add_debug_method("client.saved_area", saved_area::saved_area)
         .add_debug_method("client.create_mob", mobs::create_mob)
         .add_debug_method("client.inspect_mob", mobs::inspect_mob)
         .add_debug_method("client.inspected", mobs::inspected)

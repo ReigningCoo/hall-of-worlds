@@ -53,6 +53,8 @@ pub(in crate::sites) fn ensure_locks(
     }
     let plan = match id {
         SiteId::DevArea(area) => area.spawns(site_level),
+        // Its locks are in its file (`locks_placed` is set on loading).
+        SiteId::Saved(_) => Vec::new(),
         _ => super::key_holders(world, poi, floor, &level, &stairs),
     };
     let saved = world.site_mut(id).levels.entry(index).or_default();

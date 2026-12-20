@@ -67,16 +67,7 @@ pub(super) fn dev_area_of(
             format!("no generator {name:?}: one of {}", names.join(", "))
         })?,
     };
-    let count = count.unwrap_or(3);
-    let mobs = match mobs.filter(|name| !name.is_empty()) {
-        None => DevMobs::Default,
-        Some(name) if name.eq_ignore_ascii_case("default") => DevMobs::Default,
-        Some(name) if name.eq_ignore_ascii_case("none") => DevMobs::None,
-        Some(name) => DevMobs::Kind {
-            kind: kind_named(name)?,
-            count,
-        },
-    };
+    let mobs = mobs_named(mobs, count)?;
     let seed = seed.filter(|seed| !seed.is_empty()).unwrap_or("1");
     Ok(DevArea {
         size,
@@ -85,6 +76,20 @@ pub(super) fn dev_area_of(
         seed: DevArea::seed_from_text(seed),
     }
     .checked())
+}
+
+/// Who is put in an area by name: Default (also none given), None, or
+/// `count` (3 if not given) of a kind.
+pub(super) fn mobs_named(mobs: Option<&str>, count: Option<u8>) -> Result<DevMobs, String> {
+    Ok(match mobs.filter(|name| !name.is_empty()) {
+        None => DevMobs::Default,
+        Some(name) if name.eq_ignore_ascii_case("default") => DevMobs::Default,
+        Some(name) if name.eq_ignore_ascii_case("none") => DevMobs::None,
+        Some(name) => DevMobs::Kind {
+            kind: kind_named(name)?,
+            count: count.unwrap_or(3),
+        },
+    })
 }
 
 /// A kind of creature by its name, as shown or as saved, in any case.

@@ -45,6 +45,7 @@ impl ServerWorld {
         let land = self.habitat_of_poi(&poi);
         let mut plan = match id {
             SiteId::DevArea(area) => area.spawns(level),
+            SiteId::Saved(key) => self.saved_areas.spawns(key, index, level),
             // The inn's folk are its own (`sites::populate_folk`, below).
             SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnRoom(_) => Vec::new(),
             // A quest's own dungeon: its own creatures, enough for its count.

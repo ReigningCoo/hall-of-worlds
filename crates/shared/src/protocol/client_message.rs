@@ -88,11 +88,8 @@ pub enum ClientMessage {
     /// The top `count` of a carried stack lifted out on its own, `then` done with it as for
     /// `FromStack`. A counted stack's (coins') part is new: the server gives it an id, put in
     /// `then` in place of the client's stand-in. Answered as `then` is.
-    PartOfStack {
-        stack: Id,
-        count: u32,
-        then: Box<ClientMessage>,
-    },
+    #[rustfmt::skip]
+    PartOfStack { stack: Id, count: u32, then: Box<ClientMessage> },
     /// Throws something carried in the bin with all in it, destroying what was there: `Inventory`.
     BinItem { item: Id },
     /// Gives something carried to a mob near enough and in sight, which remembers it: `Inventory`.
@@ -209,9 +206,10 @@ pub enum ClientMessage {
     /// Developer tools: make a site of this kind, seed and ruin (0 to 5) as if new, and go
     /// into it where the player stands on the world map, without adding it to the map.
     DevGenerateSite { kind: PoiKind, seed: u64, ruin: u8 },
-    /// Developer tools: make a Dev Area as if new and go into it; its way out
-    /// leads back to where the player was before the first of them.
+    /// Developer tools: make a Dev Area as if new and go into it; its way out leads back.
     DevGenerateArea(DevArea),
+    /// Developer tools: save, load or list Saved Areas (`SavedAreaAsk`), embedded server only.
+    DevSavedArea(super::SavedAreaAsk),
     /// Developer tools for mobs (`DevMobTool`): make, inspect, delete, freeze.
     DevMobs(DevMobTool),
     /// Developer tools: harm, spend, fill or raise Health and Mana, answered with `Vitals`.

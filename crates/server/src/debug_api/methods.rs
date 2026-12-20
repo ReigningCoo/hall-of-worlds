@@ -19,6 +19,7 @@ mod condition;
 mod inn_exit;
 mod puzzle;
 mod roster;
+mod saved_area;
 mod tick;
 mod trap;
 mod worlds;
@@ -47,6 +48,8 @@ pub(crate) fn add_server_methods(app: &mut App, data: Option<PathBuf>) {
     .add_debug_method("server.sites", sites)
     .add_debug_method("server.worlds", worlds::worlds)
     .add_debug_method("server.save", save)
+    .add_debug_method("server.save_area", saved_area::save_area)
+    .add_debug_method("server.saved_areas", saved_area::saved_areas)
     .add_debug_method("server.tick", tick::tick)
     .add_debug_method("server.trap", trap::trap)
     .add_debug_method("server.traps", trap::traps)

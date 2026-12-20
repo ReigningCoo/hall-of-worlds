@@ -137,7 +137,9 @@ pub(crate) fn resume(client: &mut Client, world: &mut ServerWorld, saved: VisitS
         SiteId::InnRoom(_) => None,
         SiteId::Wilderness => return super::wild::enter_wilderness(client, world, saved.position),
         // Never kept: back where they came from.
-        SiteId::DevArea(_) => return super::dev_area::back_from_area(client, world),
+        SiteId::DevArea(_) | SiteId::Saved(_) => {
+            return super::dev_area::back_from_area(client, world);
+        }
     };
     let Some(poi) = poi else {
         warn!("A character was in {id:?}, which isn't there");
@@ -177,12 +179,17 @@ pub(crate) fn resume(client: &mut Client, world: &mut ServerWorld, saved: VisitS
 /// Generates a site with the generator version it was first made with. If this
 /// server can't run that one any more, the site is forgotten and made anew.
 pub(super) fn make_site(world: &mut ServerWorld, poi: &Poi, id: SiteId) -> Option<Site> {
+    // Loaded, not generated: from the file read when it was entered.
+    if let SiteId::Saved(key) = id {
+        return world.saved_areas.site(key);
+    }
     let generator = match id {
         SiteId::Dev { ruin, .. } => Generator::for_poi(poi.kind).with_ruin(ruin),
         SiteId::DevArea(area) => Generator::DevArea(area),
         SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnRoom(_) => Generator::Inn,
         SiteId::Quest { quest, .. } => crate::quests::dungeon_of(world, quest)?.generator(),
         SiteId::Poi(_) | SiteId::Wilderness => super::site_generator(world, poi),
+        SiteId::Saved(_) => unreachable!("loaded above"),
     };
     let version = world.site(id).version;
     let site = Site::with_generator(poi.kind, poi.seed, version, generator);

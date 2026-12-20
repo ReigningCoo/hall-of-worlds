@@ -215,13 +215,13 @@ pub enum ServerMessage {
     TreeChopped { x: i64, y: i64, done: u16 },
     /// Developer tools: what the server knows of a mob, as lines (`DevMobTool::Inspect`).
     DevMobInfo { mob: Id, lines: Vec<String> },
+    /// Developer tools: Saved Areas listed, saved or refused (`SavedAreaNews`).
+    SavedArea(super::SavedAreaNews),
     /// Developer tools: the hidden alignment, after `ClientMessage::DevAlignment` alone.
     DevAlignment(crate::alignment::Alignment),
     /// Developer tools: the skills of the character (`who` none) or another, after `DevSkills`.
-    DevSkillsOf {
-        who: Option<Id>,
-        skills: crate::skill::Skills,
-    },
+    #[rustfmt::skip]
+    DevSkillsOf { who: Option<Id>, skills: crate::skill::Skills },
     /// The wilderness window's cells round known pois' cutouts (`Cutout::border`),
     /// sent with each window: hatched, a click walks there and leaves (`Up`).
     Borders(Vec<(i64, i64)>),

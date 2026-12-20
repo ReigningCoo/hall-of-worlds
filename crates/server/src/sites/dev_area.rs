@@ -16,6 +16,17 @@ use crate::{ServerWorld, hall};
 /// still goes back there.
 pub(crate) fn generate_area(client: &mut Client, world: &mut ServerWorld, area: DevArea) -> bool {
     let area = area.checked();
+    let id = SiteId::DevArea(area);
+    out_into_area(client, world, id);
+    let poi = dev_poi(client, area.kind(), area.seed);
+    let arrival = Arrival::From(Exit::WorldMap);
+    enter_site(client, world, poi, id, 0, arrival, false)
+}
+
+/// Out of wherever the player is, ready to go into the made area `id`: where
+/// they were kept from before the first (so another made from inside one
+/// still goes back there), the area they were in and `id` forgotten.
+pub(super) fn out_into_area(client: &mut Client, world: &mut ServerWorld, id: SiteId) {
     if client.character.dev_return.is_none() {
         client.character.dev_return = Some(DevReturn {
             world_position: client.world_position(),
@@ -27,14 +38,10 @@ pub(crate) fn generate_area(client: &mut Client, world: &mut ServerWorld, area: 
     if let Some(visit) = client.visit.take() {
         forget_if_area(client, world, visit.id);
     }
-    let id = SiteId::DevArea(area);
     forget_if_area(client, world, id);
-    let poi = dev_poi(client, area.kind(), area.seed);
-    let arrival = Arrival::From(Exit::WorldMap);
-    enter_site(client, world, poi, id, 0, arrival, false)
 }
 
-/// Out of the Dev Area they are in (forgotten, as none is kept) and back to
+/// Out of the Dev Area (or Saved Area) they are in (forgotten, as none is kept) and back to
 /// where they were before it: a site level, the wilderness, the Hall or the
 /// world map. `false` if the client has gone.
 pub(crate) fn back_from_area(client: &mut Client, world: &mut ServerWorld) -> bool {
@@ -60,9 +67,10 @@ pub(crate) fn back_from_area(client: &mut Client, world: &mut ServerWorld) -> bo
     }
 }
 
-/// Forgets a Dev Area, on the server and by the character; other sites stay.
-fn forget_if_area(client: &mut Client, world: &mut ServerWorld, id: SiteId) {
-    if let SiteId::DevArea(_) = id {
+/// Forgets a Dev Area or Saved Area, on the server and by the character;
+/// other sites stay.
+pub(super) fn forget_if_area(client: &mut Client, world: &mut ServerWorld, id: SiteId) {
+    if id.is_made_area() {
         world.forget_site(id);
         client.character.forget_site(&id);
     }
