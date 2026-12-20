@@ -3,8 +3,9 @@
 //! down onto the surface, found in short steps along it and then narrowed.
 
 use bevy::prelude::*;
+use shared::spot::Spot;
 
-use super::{CELL_SIZE, cell_of, drawn_cells};
+use super::{CELL_SIZE, cell_of, drawn_cells, spot_point};
 use crate::common::{DrawOrigin, DrawnGround};
 
 /// How far apart, across the ground, the ray is tried, in cells: under a
@@ -30,6 +31,19 @@ impl Ground<'_> {
     /// How high a cell's middle is drawn, in world units.
     pub fn at(&self, x: i64, y: i64) -> f32 {
         self.0.map_or(0.0, |ground| ground.drawn(x, y) * CELL_SIZE)
+    }
+
+    /// How high the ground is drawn at a place given in units, in world units.
+    pub fn at_spot(&self, spot: Spot) -> f32 {
+        self.0.map_or(0.0, |ground| {
+            let at = ground.origin.units((spot.x, spot.y));
+            ground.height_at(at.x, at.y) * CELL_SIZE
+        })
+    }
+
+    /// Where a place given in units is drawn on the ground, in world units.
+    pub fn place(&self, spot: Spot) -> Vec3 {
+        spot_point(self.origin(), spot).with_y(self.at_spot(spot))
     }
 
     /// How high the ground is at a point, in world units, or `None` over a

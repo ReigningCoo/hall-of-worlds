@@ -1,8 +1,9 @@
 //! Trees (woodcutting plan PR 3): every wild tree (`Cell::Tree`) as its kind's
 //! model (`plants::TreeModels`, the kind sent with the cells), and felled trees
 //! as their stumps and as they grow back, fruit trees too (a standing fruit
-//! tree is `fruit`'s), each standing on the ground in a variant and turned by
-//! its cell.
+//! tree is `fruit`'s), each standing on the ground at its trunk (a wild one's
+//! off its cell's middle: `Level::trunk_at`) in a variant and turned by its
+//! cell.
 //!
 //! Unlike other plants, trees are remembered: a remembered one is drawn in sepia
 //! where the sight mask says out of sight, and one in or beside sight also in
@@ -17,10 +18,10 @@ use shared::dungeon::{Cell, Level, Sight};
 use shared::fruit::Fruits;
 use shared::tree::{TreeKind, TreeStage};
 
-use super::cell_centre;
+use super::ground_hit::Ground;
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
-use super::{CELL_SIZE, DungeonScene, Shown};
+use super::{DungeonScene, Shown};
 use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround};
 use crate::plants::{TreeModel, TreeModels};
 
@@ -85,8 +86,8 @@ pub(super) fn update_trees(
         let Some(model) = tree_model(level, (x, y)) else {
             continue;
         };
-        let middle = cell_centre(heights.origin, x, y);
-        let ground = heights.height_of(x, y) * CELL_SIZE;
+        let foot = Ground(Some(&heights)).place(level.trunk_at(x, y));
+        let ground = foot.y;
         let now_drawn = Drawn {
             origin: heights.origin,
             model,
@@ -108,8 +109,7 @@ pub(super) fn update_trees(
         };
         let turn = super::fruit::looks(x, y).1;
         let mut tree = commands.spawn((
-            Transform::from_translation(middle.with_y(ground))
-                .with_rotation(Quat::from_rotation_y(turn)),
+            Transform::from_translation(foot).with_rotation(Quat::from_rotation_y(turn)),
             Visibility::default(),
         ));
         tree.with_children(|tree| {

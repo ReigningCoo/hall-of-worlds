@@ -18,7 +18,7 @@ mod door_swing;
 mod drawn;
 mod dress;
 mod dressed;
-pub(crate) use drawn::{cell_centre, cell_of, drawn_cells, spot_of};
+pub(crate) use drawn::{cell_centre, cell_of, drawn_cells, spot_of, spot_point};
 mod field;
 mod fixed_lights;
 pub mod fog;

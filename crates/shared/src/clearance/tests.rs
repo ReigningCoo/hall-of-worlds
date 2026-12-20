@@ -3,6 +3,7 @@ use crate::creature::Size;
 use crate::door::{Side, Swing};
 use crate::dungeon::{Cell, Level};
 use crate::spot::Spot;
+use crate::tree::TRUNK_JITTER;
 
 /// A floor room from `(-r, -r)` to `(r, r)`, walled round.
 fn room(r: i64) -> Level {
@@ -141,18 +142,49 @@ fn between_walls_touching_at_a_corner() {
 fn round_a_tree_trunk() {
     let mut level = room(3);
     level.set(1, 0, Cell::Tree);
-    assert!(!segment_is_legal(&level, Size::Tiny, m(0, 0), m(2, 0)));
-    // Past it, 110 units to one side: 80 units clear of the trunk.
-    let (a, b) = (m(0, 0).offset(0, 110), m(2, 0).offset(0, 110));
+    // The trunk stands off its cell's middle (`tree::trunk_spot`).
+    let trunk = level.trunk_at(1, 0);
+    let (dx, dy) = (trunk.x - m(1, 0).x, trunk.y - m(1, 0).y);
+    assert!(dx.abs() <= TRUNK_JITTER && dy.abs() <= TRUNK_JITTER);
+    let through = |side: i64| (m(0, 0).offset(0, dy + side), m(2, 0).offset(0, dy + side));
+    let (a, b) = through(0);
+    assert!(!segment_is_legal(&level, Size::Tiny, a, b));
+    // Past it, 110 units to the roomier side: 80 units clear of the trunk.
+    let (a, b) = through(if dy > 0 { -110 } else { 110 });
     assert_eq!(squeeze(&level, Size::Medium, a, b), Some(1000));
     assert_eq!(squeeze(&level, Size::Large, a, b), Some(2250));
     // A tree's cell has footing beside the trunk.
-    assert!(segment_is_legal(
-        &level,
-        Size::Tiny,
-        m(0, 0),
-        m(1, 0).offset(0, -70)
-    ));
+    let beside = trunk.offset(0, if dy > 0 { -70 } else { 70 });
+    assert!(segment_is_legal(&level, Size::Tiny, m(0, 0), beside));
+}
+
+#[test]
+fn between_two_trunks_side_by_side() {
+    // However their trunks stand, a Medium creature gets between two trees
+    // beside each other, at worst squeezed.
+    let mut level = room(5);
+    for x in -4..=3 {
+        for x in [x, x + 1] {
+            level.set(x, 0, Cell::Tree);
+        }
+        let (west, east) = (level.trunk_at(x, 0), level.trunk_at(x + 1, 0));
+        let mid = (west.x + east.x) / 2;
+        let (from, to) = (Spot::new(mid, m(0, -2).y), Spot::new(mid, m(0, 2).y));
+        assert!(
+            segment_is_legal(&level, Size::Medium, from, to),
+            "between {x} and {}",
+            x + 1
+        );
+        for x in [x, x + 1] {
+            level.set(x, 0, Cell::Floor);
+        }
+    }
+}
+
+#[test]
+fn fruit_trunks_stay_in_the_middle() {
+    let level = room(3);
+    assert_eq!(level.trunk_at(1, 0), m(1, 0), "not a wild tree");
 }
 
 #[test]

@@ -15,6 +15,21 @@ pub fn faced_cell(
     half: u16,
     wanted: impl Fn(&Level, i64, i64) -> bool,
 ) -> Option<(i64, i64)> {
+    let middle = |_: &Level, x, y| Spot::middle_of((x, y));
+    faced_cell_by(level, at, heading, reach, half, wanted, middle)
+}
+
+/// `faced_cell`, each cell judged by the spot `place` gives for it rather
+/// than its middle: a wild tree by its trunk (`Level::trunk_at`).
+pub fn faced_cell_by(
+    level: &Level,
+    at: Spot,
+    heading: Heading,
+    reach: u64,
+    half: u16,
+    wanted: impl Fn(&Level, i64, i64) -> bool,
+    place: impl Fn(&Level, i64, i64) -> Spot,
+) -> Option<(i64, i64)> {
     let (x, y) = at.cell();
     let mut best: Option<(u64, (i64, i64))> = None;
     for cy in y - 2..=y + 2 {
@@ -22,7 +37,7 @@ pub fn faced_cell(
             if !wanted(level, cx, cy) {
                 continue;
             }
-            let middle = Spot::middle_of((cx, cy));
+            let middle = place(level, cx, cy);
             let distance = at.distance(middle);
             let underfoot = distance <= HALF_SPAN as u64;
             let ahead =
