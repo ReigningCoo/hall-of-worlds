@@ -29,6 +29,22 @@ pub struct GroundMap {
     image: Option<Handle<Image>>,
 }
 
+impl GroundMap {
+    /// The ground kind drawn at cell `(x, y)`, once worked out.
+    pub fn kind_at(&self, x: i64, y: i64) -> Option<GroundKind> {
+        let (column, row) = (x - i64::from(self.origin.x), y - i64::from(self.origin.y));
+        let inside = (0..i64::from(self.size.x)).contains(&column)
+            && (0..i64::from(self.size.y)).contains(&row);
+        if !inside || self.image.is_none() {
+            return None;
+        }
+        let layer = self
+            .layers
+            .get((row * i64::from(self.size.x) + column) as usize)?;
+        GroundKind::ALL.get(usize::from(*layer)).copied()
+    }
+}
+
 /// Works the map out again when anything it comes from changes, and gives it
 /// to the ground's materials if it differs.
 #[allow(clippy::too_many_arguments)]

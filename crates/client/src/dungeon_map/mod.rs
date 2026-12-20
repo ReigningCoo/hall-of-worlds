@@ -27,8 +27,10 @@ mod fruit_picking;
 mod fruit_showcase;
 mod fungi;
 mod furniture;
+mod grass;
 mod herbs;
 mod own_ghost;
+mod plugins;
 pub use {field::CROP_STAGES, herbs::HERB_STAGES};
 mod gate_picking;
 mod ground_hit;
@@ -137,6 +139,7 @@ pub struct DungeonMapPlugin;
 impl Plugin for DungeonMapPlugin {
     fn build(&self, app: &mut App) {
         let in_view = in_state(GameView::Dungeon);
+        plugins::add(app);
         app.add_message::<DoorClicked>()
             .add_message::<InnWayClicked>()
             .add_message::<BenchClicked>()
@@ -172,13 +175,6 @@ impl Plugin for DungeonMapPlugin {
             .init_resource::<mess::InnMess>()
             .init_resource::<spell_fx::FxKit>()
             .init_resource::<spell_fx::FxQueue>()
-            .add_plugins((
-                MaterialPlugin::<rain::RainMaterial>::default(),
-                fog::FogPlugin,
-            ))
-            .add_plugins((puddles::PuddlesPlugin, outdoor_ground::OutdoorGroundPlugin))
-            .add_plugins((dressed::DressedPlugin, liquid::CrustPlugin, town::Sails))
-            .add_plugins((blood::BloodPlugin, traps::TrapMapPlugin, face_point::Fab))
             .add_plugins(MaterialPlugin::<SurfaceMaterial>::default())
             .init_resource::<textures::MipQueue>()
             .add_systems(Startup, spawn_scene)

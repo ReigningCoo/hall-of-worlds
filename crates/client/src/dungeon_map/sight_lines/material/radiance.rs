@@ -65,4 +65,21 @@ impl SightMask {
     pub fn set_sky(&mut self, sky: Vec3) {
         self.params.sky = sky.extend(self.params.sky.w);
     }
+
+    /// Takes `other`'s radiance light, sky and place as they are (grass
+    /// lit as the ground under it).
+    pub fn light_like(&mut self, other: &SightMask) {
+        let (params, from) = (&mut self.params, &other.params);
+        params.radiance = from.radiance;
+        params.rays_read = from.rays_read;
+        params.sky = from.sky;
+        params.radiance_place = from.radiance_place;
+        self.light.clone_from(&other.light);
+        self.rays.clone_from(&other.rays);
+    }
+
+    /// Whether radiance lights the surface.
+    pub fn radiance_lit(&self) -> bool {
+        self.params.radiance > 0.5
+    }
 }

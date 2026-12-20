@@ -164,6 +164,15 @@ pub(super) static GRAPHICS: Template = html!(
             <option>High</option>
           </select>
         </span>
+        <span class="labelled" nowrap
+              title="Grass blades on open ground in sites, kept clear of plants. Low draws about half as many as High. A medium difference.">
+          <label for="grass" width="240">Grass</label>
+          <select id="grass" width="200">
+            <option>Off</option>
+            <option>Low</option>
+            <option>High</option>
+          </select>
+        </span>
       </div>
       <div class="rows">
         <div class="tight"><h2>Motion</h2><hr/></div>

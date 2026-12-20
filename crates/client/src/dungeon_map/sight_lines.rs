@@ -23,7 +23,10 @@ pub use cells::add_cells;
 use cells::{cross_cells, touch_cells};
 use fan::{add_fan, fan_mesh};
 pub use mask::{MaskCamera, SightLines, spawn_mask};
-pub use material::{MaskSide, SightMask, SurfaceMaterial, Takes};
+pub use material::{
+    ATTRIBUTE_GRASS_ROOT, GrassThinning, MaskSide, SightMask, SurfaceMaterial, Takes,
+    load_grass_vertex,
+};
 pub use outlines::{OutlineMesh, place_mask, set_mask_active, update_outlines};
 pub use wall_map::{Vec2d, WallMap};
 pub use wedge::Wedge;

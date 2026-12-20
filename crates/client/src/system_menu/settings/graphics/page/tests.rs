@@ -1,6 +1,6 @@
 use super::*;
 use crate::common::{
-    AntiAliasing, Background, DisplayMode, FrameRate, MaxResolution, Precipitation, Preset,
+    AntiAliasing, Background, DisplayMode, FrameRate, Grass, MaxResolution, Precipitation, Preset,
     Remembered, Shadows, ViewDistance,
 };
 use crate::dom::{CheckedNode, Tag};
@@ -53,6 +53,7 @@ fn every_select_offers_its_settings_choices() {
     assert_eq!(offered("view_distance"), distances);
     let weather = names(&Precipitation::ALL, Precipitation::name);
     assert_eq!(offered("precipitation"), weather);
+    assert_eq!(offered("grass"), names(&Grass::ALL, Grass::name));
     let remembered = names(&Remembered::ALL, Remembered::name);
     assert_eq!(offered("remembered"), remembered);
     let background = names(&Background::ALL, Background::name);

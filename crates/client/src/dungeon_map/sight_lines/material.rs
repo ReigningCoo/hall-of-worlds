@@ -13,8 +13,11 @@ use bevy::shader::ShaderRef;
 use super::super::liquid::LiquidLook;
 use super::Wedge;
 
+mod grass;
 mod params;
 mod radiance;
+
+pub use grass::{ATTRIBUTE_GRASS_ROOT, GrassThinning, load_grass_vertex};
 
 use params::MaskParams;
 pub use radiance::Takes;
@@ -44,12 +47,15 @@ impl MaskSide {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct SightMaskKey {
     haze: bool,
+    /// Grass blades take their own vertex stage (`grass.wesl`).
+    grass: bool,
 }
 
 impl From<&SightMask> for SightMaskKey {
     fn from(mask: &SightMask) -> Self {
         Self {
             haze: mask.params.haze > 0.0,
+            grass: mask.params.grass.x > 0.5,
         }
     }
 }
@@ -91,13 +97,19 @@ impl MaterialExtension for SightMask {
     fn specialize(
         _pipeline: &MaterialExtensionPipeline,
         descriptor: &mut RenderPipelineDescriptor,
-        _layout: &MeshVertexBufferLayoutRef,
+        layout: &MeshVertexBufferLayoutRef,
         key: MaterialExtensionKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
         if key.bind_group_data.haze
             && let Some(depth) = descriptor.depth_stencil.as_mut()
         {
             depth.depth_write_enabled = Some(false);
+        }
+        if key.bind_group_data.grass
+            && let Some(shader) = grass::grass_vertex()
+        {
+            descriptor.vertex.shader = shader;
+            descriptor.vertex.buffers = vec![grass::blade_layout(layout)?];
         }
         Ok(())
     }

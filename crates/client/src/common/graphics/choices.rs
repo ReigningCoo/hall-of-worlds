@@ -181,3 +181,24 @@ impl Remembered {
         }
     }
 }
+
+/// Grass blades drawn on sites' open ground.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Grass {
+    Off,
+    /// About half as many blades.
+    Low,
+    High,
+}
+
+impl Grass {
+    pub const ALL: [Self; 3] = [Self::Off, Self::Low, Self::High];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Off => "Off",
+            Self::Low => "Low",
+            Self::High => "High",
+        }
+    }
+}
