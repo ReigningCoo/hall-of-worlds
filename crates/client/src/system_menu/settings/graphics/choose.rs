@@ -5,8 +5,9 @@ use bevy::prelude::*;
 
 use super::options::{GraphicsControl, show_percent};
 use crate::common::{
-    AntiAliasing, BRIGHTNESS_MOST, Background, FrameRate, GraphicsPrefs, Lighting, MaxResolution,
-    Precipitation, Preferences, Preset, RENDER_SCALES, Remembered, Shadows, ViewDistance,
+    AntiAliasing, BRIGHTNESS_MOST, Background, FrameRate, GraphicsPrefs, Grass, Lighting,
+    MaxResolution, Precipitation, Preferences, Preset, RENDER_SCALES, Remembered, Shadows,
+    ViewDistance,
 };
 use crate::dom::Dom;
 use crate::widgets::{DropdownChosen, SliderMoved, SwitchFlipped};
@@ -67,6 +68,7 @@ fn choose(prefs: &mut GraphicsPrefs, control: GraphicsControl, index: usize) {
         }
         GraphicsControl::Remembered => pick(&Remembered::ALL, index, &mut prefs.remembered),
         GraphicsControl::Lighting => pick(&Lighting::ALL, index, &mut prefs.lighting),
+        GraphicsControl::Grass => pick(&Grass::ALL, index, &mut prefs.grass),
         _ => {}
     }
 }

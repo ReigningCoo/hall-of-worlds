@@ -9,7 +9,7 @@ mod max_resolution;
 mod radiance_light;
 
 pub use choices::{
-    AntiAliasing, Background, FrameRate, Precipitation, Remembered, Shadows, ViewDistance,
+    AntiAliasing, Background, FrameRate, Grass, Precipitation, Remembered, Shadows, ViewDistance,
 };
 pub use lighting::Lighting;
 pub use max_resolution::MaxResolution;
@@ -59,6 +59,8 @@ pub struct GraphicsPrefs {
     pub remembered: Remembered,
     /// How finely radiance cascades work out the light in sites.
     pub lighting: Lighting,
+    /// Grass blades on sites' open ground.
+    pub grass: Grass,
     /// Still water, and tokens and the camera jumping to their places rather
     /// than gliding. The player's own: presets leave it alone.
     pub reduce_motion: bool,
@@ -179,6 +181,11 @@ impl Preset {
                 Self::Low => Lighting::Low,
                 Self::Medium => Lighting::default(),
                 Self::High => Lighting::High,
+            },
+            grass: match self {
+                Self::Low => Grass::Off,
+                Self::Medium => Grass::Low,
+                Self::High => Grass::High,
             },
             reduce_motion: false,
         }

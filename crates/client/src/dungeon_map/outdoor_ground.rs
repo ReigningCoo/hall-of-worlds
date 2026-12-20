@@ -13,7 +13,7 @@ use bevy::prelude::*;
 pub use kinds::GroundKind;
 pub(super) use layers::GroundLayers;
 use layers::make_ground_layers;
-use map::GroundMap;
+pub(super) use map::GroundMap;
 pub(super) use map::work_out_ground;
 
 /// The outside ground's resources, and its array made once the textures'
