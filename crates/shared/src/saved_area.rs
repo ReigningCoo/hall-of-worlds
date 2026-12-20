@@ -10,6 +10,8 @@
 
 mod area;
 mod check;
+mod clear;
+mod crop;
 mod error;
 mod from_level;
 mod heights;
@@ -21,7 +23,7 @@ mod text;
 mod things;
 mod to_level;
 
-pub use area::{SAVED_AREA_VERSION, SavedArea};
+pub use area::{DEFAULT_SQUARE, SAVED_AREA_VERSION, SQUARE_SIZES, SavedArea};
 pub use error::AreaError;
 pub use legend::{cell_mark, standard_cell};
 pub use level::SavedLevel;

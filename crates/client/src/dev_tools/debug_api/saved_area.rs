@@ -12,20 +12,28 @@ use crate::dev_tools::saved_area::enter;
 #[derive(Deserialize)]
 pub(super) struct SaveAreaParams {
     name: String,
+    /// In the wilderness, the square's cells across (0: the usual 64).
+    #[serde(default)]
+    size: u16,
     #[serde(default)]
     overwrite: bool,
 }
 
 /// `client.save_area { "name": "tavern", "overwrite": true }`: asks the
-/// server to save the site the player is in; it answers with a notice.
+/// server to save the site the player is in, or a square of wilderness
+/// `size` cells across round them; it answers with a notice.
 pub(super) fn save_area(
     In(request): In<Option<Value>>,
     mut to_server: MessageWriter<ToServer>,
 ) -> BrpResult {
-    let SaveAreaParams { name, overwrite } = params(request)?;
+    let SaveAreaParams {
+        name,
+        size,
+        overwrite,
+    } = params(request)?;
     let ask = SavedAreaAsk::Save {
         name: name.clone(),
-        size: 0,
+        size,
         overwrite,
     };
     to_server.write(ToServer(ClientMessage::DevSavedArea(ask)));

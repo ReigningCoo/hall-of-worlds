@@ -9,19 +9,23 @@ use shared::saved_area::{SavedArea, SavedLevel};
 use shared::site::{Site, SiteLevel};
 
 use super::super::{DoorSite, VisitDoors, put_made_benches, set_doors};
+use super::capture_wild::capture_wild;
 use super::things::things_of;
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::storage::SiteId;
 
-/// The site the player is in, as a Saved Area named `name`; or why not (not
-/// in a site, or in the inn; the wilderness waits for saved areas plan PR
-/// 3). Levels nobody has used are as generated, with no things; every
-/// level's mobs are made if they weren't, to be kept as they stand.
+/// Where the player is as a Saved Area named `name`: the site they are in,
+/// or in the wilderness a square `size` cells across round them (0 for the
+/// usual size, `capture_wild`); or why not (on the world map, in the Hall
+/// or the inn). A site's levels nobody has used are as generated, with no
+/// things; every level's mobs are made if they weren't, to be kept as they
+/// stand.
 pub(crate) fn capture(
     client: &Client,
     world: &mut ServerWorld,
     name: &str,
+    size: u16,
 ) -> Result<SavedArea, String> {
     if !SavedArea::is_good_name(name) {
         return Err(format!(
@@ -35,7 +39,8 @@ pub(crate) fn capture(
         });
     };
     if visit.is_wilderness() {
-        return Err("the wilderness can't be saved yet".into());
+        let area = capture_wild(world, (visit.position(), visit.wild_area()), name, size)?;
+        return checked(area);
     }
     let id = visit.id();
     if id.is_inn() || matches!(id, SiteId::InnRoom(_)) {
@@ -55,6 +60,11 @@ pub(crate) fn capture(
         let saved = capture_level(world, (id, poi, &site), index, live);
         area.levels.push(saved);
     }
+    checked(area)
+}
+
+/// `area`, or what is wrong with it if it wouldn't load.
+fn checked(area: SavedArea) -> Result<SavedArea, String> {
     let faults = area.check();
     if !faults.is_empty() {
         let faults: Vec<_> = faults.iter().take(5).map(ToString::to_string).collect();

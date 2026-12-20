@@ -16,13 +16,18 @@ pub(super) struct SaveAreaParams {
     player: usize,
     /// The file's name, letters, digits, `-` and `_`.
     name: String,
+    /// In the wilderness, the square's cells across (16 to 256; 64 when
+    /// left out).
+    #[serde(default)]
+    size: u16,
     /// Save over a file of that name already there.
     #[serde(default)]
     overwrite: bool,
 }
 
 /// `server.save_area { "name": "tavern", "overwrite": true }`: saves the site
-/// the player is in; answers the file and how many levels, mobs and things.
+/// the player is in, or a square of wilderness `size` cells across round
+/// them; answers the file and how many levels, mobs and things.
 pub(super) fn save_area(
     In(request): In<Option<Value>>,
     connections: Res<Connections>,
@@ -31,12 +36,13 @@ pub(super) fn save_area(
     let SaveAreaParams {
         player,
         name,
+        size,
         overwrite,
     } = params(request)?;
     let client = (connections.clients().get(player))
         .ok_or_else(|| refused(format!("no player {player}")))?;
     let world = worlds.of(client.world);
-    let area = capture(client, world, &name).map_err(refused)?;
+    let area = capture(client, world, &name, size).map_err(refused)?;
     let path = write(&world.saved_areas.folder(), &area, overwrite).map_err(refused)?;
     let SavedAreaNews::Saved {
         levels,
