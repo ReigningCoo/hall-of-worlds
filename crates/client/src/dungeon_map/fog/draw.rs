@@ -90,6 +90,7 @@ pub(super) fn update_field(
     let seconds = time.delta_secs().min(LONGEST_STEP);
     let changed = field.ease(|cell| Mist::of(level, &spell, cell, now), seconds);
     let texels = field.texels();
+    let made = field.image.is_none();
     let handle = field
         .image
         .get_or_insert_with(|| images.add(picture(rect, texels.clone())))
@@ -98,6 +99,9 @@ pub(super) fn update_field(
         && let Some(mut image) = images.get_mut(&handle)
     {
         *image = picture(rect, texels);
+        field.written = field.written.wrapping_add(1);
+    } else if made {
+        field.written = field.written.wrapping_add(1);
     }
 }
 

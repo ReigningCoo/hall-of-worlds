@@ -67,6 +67,11 @@ pub(super) struct Tuning {
     pub(super) disc_fixed: f32,
     /// Moving lights lit directly in cascade 0 (`direct`), not as discs.
     pub(super) direct: bool,
+    /// How much light a cell of the thickest fog (steam) lets through is
+    /// `e^-fog` (fog plan PR 6): 0 and fog is left out of the light.
+    pub(super) fog: f32,
+    /// How much of the light in fog it scatters back towards the rays.
+    pub(super) scatter: f32,
     pub(super) show: Show,
 }
 

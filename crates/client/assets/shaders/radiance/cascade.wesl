@@ -12,10 +12,16 @@
 // daylight comes in through doorways, windows and skylights; one starting
 // under the sky passes over them, so it still finds lamps. Cascade 0's
 // probes under the sky have the sky's light themselves, from every way.
+//
+// Fog (fog plan PR 6, `fog.wesl`): each interval keeps only the share of
+// what it found, and of what lies beyond, that gets through the fog it
+// crosses, and adds the light the fog scatters back; moving lights' direct
+// light dims along its line too.
 
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 import super::packing::{read, store};
 import super::direct::{Direct, MOST_DIRECT, ray_share};
+import super::fog::{Fog, fog_share, through_fog};
 
 struct Cascade {
     area_min: vec2<f32>,
@@ -46,6 +52,11 @@ struct Cascade {
 @group(constants::MATERIAL_BIND_GROUP) @binding(4) var<uniform> direct: Direct;
 // The scene before bounces: walls black, lights glowing (`direct.wesl`).
 @group(constants::MATERIAL_BIND_GROUP) @binding(5) var raw: texture_2d<f32>;
+// Fog: how to cross it, its field (a texel a cell) and last frame's light.
+@group(constants::MATERIAL_BIND_GROUP) @binding(6) var<uniform> fog_params: Fog;
+@group(constants::MATERIAL_BIND_GROUP) @binding(7) var fog_field: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(8) var fog_sampler: sampler;
+@group(constants::MATERIAL_BIND_GROUP) @binding(9) var last_light: texture_2d<f32>;
 
 const TAU: f32 = 6.2831853;
 // The most steps any ray takes (`params.steps` may ask for fewer).
@@ -110,8 +121,8 @@ fn sky_over(place: vec2<f32>) -> bool {
 
 // The light along `way` from `start` between `a` and `b`, and how much of
 // what lies beyond gets through (alpha): 0 on meeting a wall or a light, or
-// leaving the area.
-fn march(start: vec2<f32>, way: vec2<f32>, a: f32, b: f32) -> vec4<f32> {
+// leaving the area. `stopped` is set to where it stopped.
+fn march(start: vec2<f32>, way: vec2<f32>, a: f32, b: f32, stopped: ptr<function, f32>) -> vec4<f32> {
     let texel = params.area_size / params.scene_size;
     let least_step = min(texel.x, texel.y) * 0.5;
     // Without the field, even steps over the interval.
@@ -119,20 +130,24 @@ fn march(start: vec2<f32>, way: vec2<f32>, a: f32, b: f32) -> vec4<f32> {
     let reach = length(texel) * 0.5;
     let indoors = roofed(start + way * a);
     var t = a;
+    *stopped = b;
     for (var i = 0; i < MOST_STEPS; i++) {
         if f32(i) >= params.steps || t > b {
             break;
         }
         let pixel = (start + way * t - params.area_min) / texel;
         if any(pixel < vec2<f32>(0.0)) || any(pixel >= params.scene_size) {
+            *stopped = t;
             return vec4<f32>(0.0);
         }
         let at = vec2<i32>(pixel);
         let found = textureLoad(scene, at, 0);
         if found.a > BLOCKS {
+            *stopped = t;
             return vec4<f32>(read(found.rgb, packed()), 0.0);
         }
         if indoors && found.a > SKY {
+            *stopped = t;
             return vec4<f32>(params.sky.rgb, 0.0);
         }
         if !by_field() {
@@ -142,12 +157,22 @@ fn march(start: vec2<f32>, way: vec2<f32>, a: f32, b: f32) -> vec4<f32> {
         let nearest = textureLoad(distance_field, at, 0);
         if nearest.z < 0.5 {
             // Nothing anywhere: no light at all.
+            *stopped = t;
             return vec4<f32>(0.0);
         }
         let gap = length((nearest.xy - (vec2<f32>(at) + 0.5)) * texel) - reach;
         t += max(gap, least_step);
     }
     return vec4<f32>(0.0, 0.0, 0.0, 1.0);
+}
+
+// `march`, through the fog up to where it stopped: what it found and β
+// scaled by the share getting through, the light the fog scatters added.
+fn fogged(start: vec2<f32>, way: vec2<f32>, a: f32, b: f32) -> vec4<f32> {
+    var stopped = b;
+    let ray = march(start, way, a, b, &stopped);
+    let crossed = through_fog(fog_params, fog_field, fog_sampler, last_light, start, way, a, min(stopped, b));
+    return vec4<f32>(ray.rgb * crossed.a + crossed.rgb, ray.a * crossed.a);
 }
 
 // Whether nothing blocks the line from `start` to `end`: walls and closed
@@ -209,7 +234,8 @@ fn direct_light(at: vec2<f32>, index: i32, rays: i32) -> vec3<f32> {
             continue;
         }
         let far = max(length(to), direct.count.y);
-        light += direct.glows[i].rgb / far * share * f32(rays);
+        let through = fog_share(fog_params, fog_field, fog_sampler, at, direct.places[i].xy);
+        light += direct.glows[i].rgb / far * share * through * f32(rays);
     }
     return light;
 }
@@ -273,7 +299,7 @@ fn bilinear(at: vec2<f32>, way: vec2<f32>, index: i32) -> vec4<f32> {
         let upper = params.area_min + (it.xy + 0.5) * spacing;
         let along = upper + way * params.interval.y - start;
         let length_of = max(length(along), 1e-4);
-        let ray = march(start, along / length_of, 0.0, length_of);
+        let ray = fogged(start, along / length_of, 0.0, length_of);
         var light = ray.rgb;
         if ray.a > 0.0 {
             light += ray.a * above_probe(vec2<i32>(it.xy), index);
@@ -301,7 +327,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     if params.top < 0.5 && fixed_bilinearly() {
         found = bilinear(at, way, index);
     } else {
-        found = march(at, way, params.interval.x, params.interval.y);
+        found = fogged(at, way, params.interval.x, params.interval.y);
         if params.top < 0.5 && found.a > 0.0 {
             found = vec4<f32>(found.rgb + found.a * from_above(at, index), found.a);
         }

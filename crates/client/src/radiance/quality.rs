@@ -29,18 +29,28 @@ pub(super) fn find_float_targets(mut commands: Commands, adapter: Option<Res<Ren
     commands.insert_resource(FloatTargets(drawable));
 }
 
+/// Light through a cell of the thickest fog (steam) is `e^-2.5` (8%):
+/// Fog Here's (80) dims it to about a tenth over three cells, as sight is
+/// cut short, and mist (about 40) over six (`shared::fog`). Not on Low,
+/// which keeps every pass it can lean (as it has no bounces).
+const FOG: f32 = 2.5;
+
+/// The share of the light in fog scattered back: haloes round lights.
+const SCATTER: f32 = 0.7;
+
 impl Tuning {
     /// A level's tuning; without float pictures every level is Low, packed.
     pub(super) fn of_level(level: Lighting, floats: bool) -> Self {
         let level = if floats { level } else { Lighting::Low };
         // Cascade 0's probes a cell, the most each way (the scene twice
         // that), rays ×2 or ×4 a cascade, cascades, steps, the distance field
-        // and bounces.
+        // and bounces; fog in the light but on Low.
         let (per_cell, most, branching, cascades, steps, field, bounce) = match level {
             Lighting::Low => (2.0, 128, 2, 6, 48, false, 0.0),
             Lighting::Medium => (4.0, 128, 4, 5, 32, true, 0.5),
             Lighting::High => (4.0, 256, 4, 5, 32, true, 0.5),
         };
+        let fog = if level == Lighting::Low { 0.0 } else { FOG };
         Self {
             per_cell,
             most,
@@ -57,6 +67,8 @@ impl Tuning {
             disc_moving: 0.6,
             disc_fixed: 0.2,
             direct: true,
+            fog,
+            scatter: SCATTER,
             show: Show::Off,
         }
     }

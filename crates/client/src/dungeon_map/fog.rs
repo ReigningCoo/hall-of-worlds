@@ -10,10 +10,13 @@
 //! - `slices.rs`: the slices' mesh over the cells with fog.
 //! - `material.rs`: `FogMaterial` (`assets/shaders/fog.wesl`).
 //! - `draw.rs`: the systems keeping the picture, mesh and material.
+//! - `picture.rs`: `FogPicture`, the field's picture and place for radiance's
+//!   scene, so light dims through fog and scatters in it (fog plan PR 6).
 
 mod draw;
 mod field;
 mod material;
+mod picture;
 mod slices;
 mod spell;
 
@@ -22,6 +25,8 @@ use bevy::prelude::*;
 use super::radiance_floors::MaskPlaced;
 use crate::common::GameView;
 
+pub use picture::{FogFielded, FogPicture};
+
 pub(super) struct FogPlugin;
 
 impl Plugin for FogPlugin {
@@ -29,10 +34,17 @@ impl Plugin for FogPlugin {
         app.add_plugins(MaterialPlugin::<material::FogMaterial>::default())
             .init_resource::<spell::SpellFog>()
             .init_resource::<field::FogField>()
+            .init_resource::<FogPicture>()
             .add_systems(Update, spell::take_spell_fog)
             .add_systems(
                 Update,
-                (draw::spawn_fog, draw::update_field, draw::update_fog)
+                (
+                    draw::spawn_fog,
+                    (draw::update_field, picture::show_picture)
+                        .chain()
+                        .in_set(FogFielded),
+                    draw::update_fog,
+                )
                     .chain()
                     .after(MaskPlaced)
                     .run_if(in_state(GameView::Dungeon)),

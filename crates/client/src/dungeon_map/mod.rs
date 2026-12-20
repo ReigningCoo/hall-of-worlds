@@ -21,7 +21,7 @@ mod dressed;
 pub(crate) use drawn::{cell_centre, cell_of, drawn_cells, spot_of};
 mod field;
 mod fixed_lights;
-mod fog;
+pub mod fog;
 mod fruit;
 mod fruit_picking;
 mod fruit_showcase;
