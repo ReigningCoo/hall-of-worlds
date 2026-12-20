@@ -93,7 +93,11 @@ pub(in crate::sites) fn ensure_traps(
         return;
     }
     let trap_site = match id {
-        SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnRoom(_) | SiteId::DevArea(_) => {
+        SiteId::Inn
+        | SiteId::InnInstance(_)
+        | SiteId::InnRoom(_)
+        | SiteId::DevArea(_)
+        | SiteId::Saved(_) => {
             world.site_mut(id).levels.entry(index).or_default().traps = Some(Vec::new());
             return;
         }

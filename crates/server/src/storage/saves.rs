@@ -28,6 +28,10 @@ pub enum SiteId {
     /// Developer tools: a Dev Area made from these choices. Never kept: it is
     /// forgotten when made again and when left.
     DevArea(DevArea),
+    /// Developer tools: a Saved Area (`shared::saved_area`), by a hash of its
+    /// name (`sites::saved_area::key_of`). Never saved: loaded from its file
+    /// each time, forgotten when left and when loaded again.
+    Saved(u64),
     /// The world's wilderness (`shared::wilderness`): what players have
     /// changed of it, and what they have left there.
     Wilderness,
@@ -55,10 +59,19 @@ impl SiteId {
         matches!(self, Self::Inn | Self::InnInstance(_))
     }
 
-    /// Never kept in a site's file: the inn's instances, and own rooms (kept
-    /// with their character).
+    /// Never kept in a site's file: the inn's instances, own rooms (kept with
+    /// their character) and Saved Areas (kept in their own files).
     pub(crate) fn never_saved(self) -> bool {
-        matches!(self, Self::InnInstance(_) | Self::InnRoom(_))
+        matches!(
+            self,
+            Self::InnInstance(_) | Self::InnRoom(_) | Self::Saved(_)
+        )
+    }
+
+    /// A Dev Area or a Saved Area: on no map, forgotten when left, and left
+    /// back to where the player was before the first (`sites::dev_area`).
+    pub(crate) fn is_made_area(self) -> bool {
+        matches!(self, Self::DevArea(_) | Self::Saved(_))
     }
 }
 

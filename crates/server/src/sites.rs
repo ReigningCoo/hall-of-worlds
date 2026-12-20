@@ -38,6 +38,7 @@ mod quest_dots;
 mod quest_place;
 mod reach;
 mod remembered;
+pub(crate) mod saved_area;
 mod shop_here;
 mod sight;
 mod spell_fires;
@@ -112,8 +113,7 @@ pub(crate) struct Visit {
     id: SiteId,
     index: u32,
     level: SiteLevel,
-    /// Its stairs as players see them.
-    stairs: Vec<SeenStairs>,
+    stairs: Vec<SeenStairs>, // as players see them
     /// Its doors, as they are now (also set on `level`).
     doors: VisitDoors,
     /// Where the player is, in units.

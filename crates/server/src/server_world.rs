@@ -52,8 +52,7 @@ pub struct ServerWorld {
     pub(crate) server_clock: ServerClock,
     /// The world's time: game minutes since it began, by the server's clock.
     time: WorldTime,
-    /// What creatures' energy goes by (the server's).
-    pub(crate) action_clock: ActionClock,
+    pub(crate) action_clock: ActionClock, // what creatures' energy goes by
     /// The time's whole hours: the tide follows this, moving once an hour.
     pub(crate) hour: u32,
     /// `time` has been moved or sped up, which everyone in the world needs telling.
@@ -72,8 +71,7 @@ pub struct ServerWorld {
     unsaved_sites: Unsaved<SiteId>,
     /// Sites whose saves couldn't be reached: blank in `sites`, never saved over the real one.
     unreachable_sites: BTreeSet<SiteId>,
-    /// Who is on the site levels in use.
-    pub(crate) populations: Populations,
+    pub(crate) populations: Populations, // who is on the site levels in use
     /// What has been left lying in the inn's instances, and since when.
     pub(crate) litter: crate::sites::Litter,
     pub(crate) inn_restocked: crate::sites::Restocked, // racks last refilled
@@ -105,6 +103,7 @@ pub struct ServerWorld {
     pub(crate) wilderness: crate::wilderness::WildernessMaps,
     pub(crate) quests: crate::quests::TownQuests, // each town's, as worked out so far
     pub(crate) traps: crate::sites::traps::TrapsInPlay, // traps at work, never saved
+    pub(crate) saved_areas: crate::sites::saved_area::SavedAreas, // Saved Areas loaded lately, never saved
 }
 
 impl ServerWorld {
@@ -208,6 +207,7 @@ impl ServerWorld {
             wilderness: crate::wilderness::WildernessMaps::new(&params),
             quests: crate::quests::TownQuests::new(&params, kept, minutes),
             traps: default(),
+            saved_areas: default(),
             params,
         };
         // Only new worlds, and those saved before going by the server's clock:

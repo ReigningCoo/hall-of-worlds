@@ -61,6 +61,7 @@ mod quest_marks;
 mod quest_offer;
 mod recipe_ask;
 mod role_ask;
+mod saved_area;
 mod server_message;
 mod shield_news;
 mod shot_news;
@@ -104,6 +105,7 @@ pub use quest::{
 };
 pub use recipe_ask::RecipeAsk;
 pub use role_ask::{FoundAccount, RoleAnswer, RoleAsk, RoleSource};
+pub use saved_area::{SavedAreaAsk, SavedAreaNews};
 pub use server_message::ServerMessage;
 pub use shield_news::ShieldNews;
 pub use shot_news::{ShotId, ShotNews};
@@ -117,7 +119,7 @@ pub use yeast_ask::YeastAsk;
 
 /// Bump whenever a message changes, so mismatched clients and servers refuse
 /// each other instead of misreading messages.
-pub const PROTOCOL_VERSION: u32 = 272;
+pub const PROTOCOL_VERSION: u32 = 273;
 
 /// The most items one `ClientMessage::LookUpItems` is answered for.
 pub const MOST_LOOKED_UP: usize = 64;

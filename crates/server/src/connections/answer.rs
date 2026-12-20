@@ -263,6 +263,7 @@ pub(crate) fn answer(
         | ClientMessage::DevEnterSite { .. }
         | ClientMessage::DevGenerateSite { .. }
         | ClientMessage::DevGenerateArea(_)
+        | ClientMessage::DevSavedArea(_)
         | ClientMessage::DevMobs(_)
         | ClientMessage::DevSetCell { .. }
         | ClientMessage::DevFurniture(_)

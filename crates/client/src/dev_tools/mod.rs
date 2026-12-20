@@ -102,6 +102,7 @@ mod keep_drawing;
 mod menus;
 mod moving;
 mod parse;
+mod saved_area;
 mod screenshot;
 mod skip_menu;
 mod start;
@@ -150,6 +151,7 @@ impl Plugin for DevToolsPlugin {
 
         start::add(app);
         dev_area::add(app);
+        saved_area::add(app);
         forced::read(app);
         furniture::add(app);
         fake_cursor::add(app);

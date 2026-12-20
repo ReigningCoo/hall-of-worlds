@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 
+mod area_mob;
 pub(crate) mod arena_view;
 
 use shared::fog::FogDensity;

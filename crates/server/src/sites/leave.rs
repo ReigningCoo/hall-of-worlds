@@ -120,7 +120,7 @@ fn take_exit(client: &mut Client, world: &mut ServerWorld, exit: Exit) -> bool {
         return true;
     };
     let (x, y) = visit.position();
-    if let SiteId::DevArea(_) = visit.id {
+    if visit.id.is_made_area() {
         return super::dev_area::back_from_area(client, world);
     }
     if visit.id.is_inn() && exit == Exit::WorldMap {
@@ -226,7 +226,7 @@ pub(crate) fn killed(client: &mut Client, world: &mut ServerWorld) -> bool {
     if client
         .visit
         .as_ref()
-        .is_some_and(|visit| matches!(visit.id, SiteId::DevArea(_)))
+        .is_some_and(|visit| visit.id.is_made_area())
     {
         return super::dev_area::back_from_area(client, world);
     }
