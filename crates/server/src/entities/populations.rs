@@ -55,6 +55,21 @@ impl Populations {
         }
     }
 
+    /// Sets the spell fog (steam, the Fog spell) on a cell of a level for its
+    /// mobs (`sites::sync_spell_marks`), so it hides from them as from players.
+    pub(crate) fn set_spell_fog(
+        &mut self,
+        place: (SiteId, u32),
+        (x, y): (i64, i64),
+        fog: FogDensity,
+    ) {
+        if let Some(population) = self.0.get_mut(&place)
+            && population.level.spell_fog_at(x, y) != fog
+        {
+            population.level.set_spell_fog(x, y, fog);
+        }
+    }
+
     pub(crate) fn forget_all(&mut self) {
         self.0.clear();
         (self.3).0.clear();

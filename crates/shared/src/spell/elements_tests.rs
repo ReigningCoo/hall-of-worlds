@@ -46,7 +46,7 @@ fn each_outcome_acts_as_the_plan_says() {
     let ice = acts(Outcome::Part(Part::reversed(Effect::Water)));
     assert!(ice.chills && ice.freezes && !ice.harms);
     let steam = acts(Outcome::Mixture(Mixture::Steam));
-    assert!(steam.harms && steam.douses && steam.clouds);
+    assert!(steam.harms && steam.douses && steam.clouds == Some(Cloud::Steam));
     let harm = acts(Outcome::Part(Part::reversed(Effect::Heal)));
     assert!(harm.harms && !harm.on_place());
     assert!(!acts(Outcome::Part(Part::plain(Effect::Heal))).harms);

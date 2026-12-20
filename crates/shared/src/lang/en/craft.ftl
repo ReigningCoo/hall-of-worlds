@@ -29,9 +29,9 @@ spell-effect-unchanged = { $name }: { $does }. Void has no effect on it.
 
 spell-does-fire = harms by fire, dries the wet, and lights a fireplace with kindling in its basket; with Water in the same step, scalding steam
 spell-does-cold = harms by cold
-spell-does-water = soaks creatures and puts out campfires and fires
+spell-does-water = soaks creatures and puts out campfires and fires; with Air in the same step, a harmless fog that hides and muffles
 spell-does-ice = chills creatures, slowing them, and freezes water round where it lands to walk on
-spell-does-air = knocks creatures away from where the where came from
+spell-does-air = knocks creatures away from where the where came from; with Water in the same step, a harmless fog that hides and muffles
 spell-does-vacuum = pulls creatures in towards where the where came from
 spell-does-earth = holds a creature still for a time, against its Will
 spell-does-stoneskin = makes a creature take less harm for a time

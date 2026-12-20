@@ -2,7 +2,8 @@
 //! Fire burns, dries the wet and lights fireplaces; reversed, cold burns.
 //! Water wets and puts fires out; reversed, ice chills and freezes water to
 //! walk on. Steam (fire and water) scalds, puts fires out and leaves a cloud
-//! that blocks sight (owner, 2026-11-23). Heal reversed harms. PR 12: Air
+//! that blocks sight (owner, 2026-11-23); Fog (water and air) leaves a
+//! longer, thinner cloud, doing no harm (fog plan PR 4). Heal reversed harms. PR 12: Air
 //! knocks back, reversed pulls in; Earth, Poison, Curse, Illusion and Warding
 //! leave lasting effects (`lasting`), and reversed (Stoneskin aside) take
 //! them away (`ending`). PR 13: Identify finds out what worn things hide,
@@ -14,6 +15,7 @@
 
 use crate::dungeon::{Cell, Level};
 
+use super::cloud::Cloud;
 use super::combination::{Mixture, Outcome, outcomes};
 use super::design::{Spell, Step};
 use super::effect::Effect;
@@ -28,8 +30,6 @@ use super::utility::{
 
 /// Seconds water stays frozen, each ice.
 pub const ICE_SECONDS: u64 = 60;
-/// Seconds a cloud of steam lasts, each.
-pub const STEAM_SECONDS: u64 = 5;
 
 /// What an outcome does to creatures and to the place it lands on.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -48,8 +48,8 @@ pub struct Acts {
     pub douses: bool,
     /// Freezes water round where it lands (`frozen_cells`).
     pub freezes: bool,
-    /// Leaves a cloud of steam round where it lands (`cloud_cells`).
-    pub clouds: bool,
+    /// Leaves a cloud of steam or fog round where it lands (`cloud_cells`).
+    pub clouds: Option<Cloud>,
     /// Knocks creatures away from where the where came from (`Knock::Away`,
     /// Air) or pulls them towards it (`Knock::In`, a vacuum).
     pub knocks: Option<Knock>,
@@ -86,7 +86,12 @@ impl Acts {
     /// Whether it does anything to the place itself, not only to creatures:
     /// a first step landing only on such a place doesn't fizzle.
     pub fn on_place(self) -> bool {
-        self.lights || self.douses || self.freezes || self.clouds || self.glows || self.identifies
+        self.lights
+            || self.douses
+            || self.freezes
+            || self.clouds.is_some()
+            || self.glows
+            || self.identifies
     }
 }
 
@@ -106,16 +111,22 @@ pub fn acts_on_place(spell: &Spell) -> bool {
 pub fn acts(outcome: Outcome) -> Acts {
     let harms = does_harm(outcome);
     let none = Acts::default();
-    let Outcome::Part(part) = outcome else {
-        let Outcome::Mixture(Mixture::Steam) = outcome else {
-            return none;
-        };
-        return Acts {
-            harms,
-            douses: true,
-            clouds: true,
-            ..none
-        };
+    let part = match outcome {
+        Outcome::Mixture(Mixture::Steam) => {
+            return Acts {
+                harms,
+                douses: true,
+                clouds: Some(Cloud::Steam),
+                ..none
+            };
+        }
+        Outcome::Mixture(Mixture::Fog) => {
+            return Acts {
+                clouds: Some(Cloud::Fog),
+                ..none
+            };
+        }
+        Outcome::Part(part) => part,
     };
     match (part.effect, part.reversed) {
         (Effect::Fire, false) => Acts {
@@ -216,7 +227,7 @@ pub fn frozen_cells(level: &Level, (x, y): (i64, i64), count: u32) -> Vec<(i64, 
     })
 }
 
-/// The cells a cloud of `count` steams covers round `(x, y)`: every cell
+/// The cells a cloud of `count` steams or fogs covers round `(x, y)`: every cell
 /// sight passes through within `count` cells.
 pub fn cloud_cells(level: &Level, (x, y): (i64, i64), count: u32) -> Vec<(i64, i64)> {
     round(level, (x, y), count, Cell::is_open)

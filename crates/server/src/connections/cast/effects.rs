@@ -121,11 +121,12 @@ pub(super) fn land(
 }
 
 /// The skills an outcome practises: its effect's, and Void's when reversed;
-/// steam Fire's and Water's.
+/// steam Fire's and Water's, fog Water's and Air's.
 fn skills_of(outcome: Outcome) -> Vec<SkillId> {
     match outcome {
         Outcome::Part(part) if part.reversed => vec![part.effect.skill(), Effect::Void.skill()],
         Outcome::Part(part) => vec![part.effect.skill()],
         Outcome::Mixture(Mixture::Steam) => vec![Effect::Fire.skill(), Effect::Water.skill()],
+        Outcome::Mixture(Mixture::Fog) => vec![Effect::Water.skill(), Effect::Air.skill()],
     }
 }

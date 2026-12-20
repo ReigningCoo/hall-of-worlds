@@ -43,6 +43,7 @@ pub fn design_roles(spell: &Spell) -> Vec<Role> {
 fn outcome_roles(outcome: Outcome, on_self: bool, on_friend: bool) -> Vec<Role> {
     let part = match outcome {
         Outcome::Mixture(Mixture::Steam) => return vec![Role::Harm],
+        Outcome::Mixture(Mixture::Fog) => return Vec::new(),
         Outcome::Part(part) => part,
     };
     match (part.effect, part.reversed) {

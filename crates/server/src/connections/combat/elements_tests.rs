@@ -180,5 +180,8 @@ mod lasting;
 /// Light lasting and stacking, Void alone dispelling.
 mod dispel;
 
+/// The Fog spell (fog plan PR 4).
+mod fog;
+
 /// Identify, Teleport, Haste and Mana (magic plan PR 13).
 mod utility;

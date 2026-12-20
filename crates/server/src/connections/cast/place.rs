@@ -1,6 +1,7 @@
 //! What outcomes do to the cells they land on (magic plan PR 11): Fire
 //! lights fireplaces, Water and steam put fires out, ice freezes water round
-//! them and steam leaves clouds blocking sight (`spell::Acts`); a Light
+//! them, steam leaves clouds blocking sight and Fog thinner, longer ones
+//! (`spell::Acts`, `spell::Cloud`; fog plan PR 4); a Light
 //! that reached nobody lights its spots for a while (PR 13), only for the
 //! eye: everyone there is told (`SpellNews::Light`) and nothing is kept. The cells are
 //! those the last where hit, creature or not, or the caster's own.
@@ -8,11 +9,9 @@
 use std::collections::BTreeSet;
 
 use shared::energy::ACTION_TICKS_PER_SECOND;
-use shared::fog::STEAM;
 use shared::protocol::{ServerMessage, SpellNews};
 use shared::spell::{
-    Acts, ICE_SECONDS, LIGHT_SECONDS, LIT, STEAM_SECONDS, cloud_cells, frozen_cells,
-    utility_bonuses,
+    Acts, Cloud, ICE_SECONDS, LIGHT_SECONDS, LIT, cloud_cells, frozen_cells, utility_bonuses,
 };
 
 use super::super::Client;
@@ -58,11 +57,15 @@ pub(super) fn act_on_cells(
                 changed = true;
             }
         }
-        if acts.clouds {
-            let until = at.tick + ticks(STEAM_SECONDS);
+        if let Some(cloud) = acts.clouds {
+            let until = at.tick + ticks(cloud.seconds());
             for (x, y) in cloud_cells(visit.cells(), cell, count) {
-                world.spell_marks.fog(visit.plant_key(x, y), STEAM, until);
+                world
+                    .spell_marks
+                    .fog(visit.plant_key(x, y), cloud.density(count), until);
                 clouds.insert((x, y));
+                // A cloud laid did something: harmless Fog practises by it.
+                changed = true;
             }
         }
     }
@@ -70,16 +73,26 @@ pub(super) fn act_on_cells(
         tell_light(clients, at, (cells, skills_light(caster.skills())), count);
         changed = true;
     }
-    if !clouds.is_empty() {
-        let millis = (STEAM_SECONDS * 1000 * u64::from(count)).min(u64::from(u32::MAX)) as u32;
-        let news = SpellNews::Clouds {
-            cells: clouds.into_iter().collect(),
-            millis,
-            density: STEAM,
-        };
-        tell_level(clients, at.present, &ServerMessage::Spell(news));
+    if let Some(cloud) = acts.clouds.filter(|_| !clouds.is_empty()) {
+        tell_clouds(clients, at, (cloud, count), clouds.into_iter().collect());
     }
     changed
+}
+
+/// Tells everyone on the level that `count` of `cloud` lie over `cells`.
+fn tell_clouds(
+    clients: &mut [Client],
+    at: &Landing,
+    (cloud, count): (Cloud, u32),
+    cells: Vec<(i64, i64)>,
+) {
+    let millis = cloud.seconds() * 1000 * u64::from(count);
+    let news = SpellNews::Clouds {
+        cells,
+        millis: millis.min(u64::from(u32::MAX)) as u32,
+        density: cloud.density(count),
+    };
+    tell_level(clients, at.present, &ServerMessage::Spell(news));
 }
 
 /// How far a Light by a caster with `skills` reaches, in cells.

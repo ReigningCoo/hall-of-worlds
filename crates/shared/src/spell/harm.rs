@@ -26,10 +26,12 @@ pub fn warding_skill() -> SkillId {
 pub const STEAM_HARM: u64 = 1500;
 
 /// The skills an outcome's harm leans on: Fire for fire and cold, Healing
-/// for harm, Fire and Water for steam; none for what does no harm.
+/// for harm, Fire and Water for steam; none for what does no harm (fog).
 pub fn harm_skills(outcome: Outcome) -> &'static [Effect] {
-    let Outcome::Part(part) = outcome else {
-        return &[Effect::Fire, Effect::Water];
+    let part = match outcome {
+        Outcome::Mixture(Mixture::Steam) => return &[Effect::Fire, Effect::Water],
+        Outcome::Mixture(Mixture::Fog) => return &[],
+        Outcome::Part(part) => part,
     };
     match (part.effect, part.reversed) {
         (Effect::Fire, _) => &[Effect::Fire],
@@ -57,7 +59,7 @@ pub fn harm_before_resisting(outcome: Outcome, count: u32, skills: Option<&Skill
         / leans.len() as u64;
     let each = match outcome {
         Outcome::Mixture(Mixture::Steam) => each * STEAM_HARM / 1000,
-        Outcome::Part(_) => each,
+        Outcome::Mixture(Mixture::Fog) | Outcome::Part(_) => each,
     };
     Points((each * u64::from(count)).min(u64::from(u32::MAX)) as u32)
 }

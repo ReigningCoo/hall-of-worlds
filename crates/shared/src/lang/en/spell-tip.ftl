@@ -52,7 +52,10 @@ spell-tip-freezes = freezes water within { $cells ->
     [one] a cell
    *[other] { $cells } cells
 } for { $seconds } s
-spell-tip-clouds = a cloud of steam within { $cells ->
+spell-tip-clouds = { $cloud ->
+    [fog] fog hiding sight and muffling sound
+   *[steam] a cloud of steam
+} within { $cells ->
     [one] a cell
    *[other] { $cells } cells
 } for { $seconds } s

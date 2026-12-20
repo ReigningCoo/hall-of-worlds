@@ -142,9 +142,13 @@ fn fact_words(fact: Fact, lang: &Lang) -> String {
             "freezes",
             seconds(Args::new(), s).count("cells", i64::from(cells)),
         ),
-        Fact::Clouds { seconds: s, cells } => (
+        Fact::Clouds {
+            cloud,
+            seconds: s,
+            cells,
+        } => (
             "clouds",
-            seconds(Args::new(), s).count("cells", i64::from(cells)),
+            (seconds(Args::new(), s).count("cells", i64::from(cells))).text("cloud", cloud.key()),
         ),
         Fact::Knocks { milli_cells, away } => (
             if away { "knocks" } else { "pulls" },
