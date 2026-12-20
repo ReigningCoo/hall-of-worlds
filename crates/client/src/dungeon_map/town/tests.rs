@@ -98,3 +98,48 @@ fn all_sides_of_a_building_use_its_wall_picture() {
     }
     assert!(sides > 0);
 }
+
+/// How many of a mesh's vertices face `normal`.
+fn facing(mesh: &Mesh, normal: [f32; 3]) -> usize {
+    mesh.attribute(Mesh::ATTRIBUTE_NORMAL)
+        .and_then(|v| v.as_float3())
+        .map_or(0, |normals| {
+            normals.iter().filter(|&&n| n == normal).count()
+        })
+}
+
+/// Someone level with a building's south face, beside it, sees the street in
+/// front of it, so the face is drawn lit (and copied into memory): the mask
+/// shows whichever is right there. Once it went into memory alone, the mask
+/// hid that, and the face went black.
+#[test]
+fn a_face_level_with_the_viewer_is_lit_and_remembered() {
+    let (level, buildings) = town();
+    let mut sight = Sight::new(&level);
+    sight.add_view(&level, 9, 7, None);
+    let view = View {
+        cell: (9, 7),
+        sight: sight.clone(),
+    };
+    let light = LightGrid::filled(&level, Vec3::ONE);
+    // From the south, so south faces face the camera.
+    let camera = Vec3::new(9.5 * 24.0, 800.0, 2000.0);
+    let meshes = build(
+        &level,
+        &[view],
+        &sight,
+        &sight,
+        &light,
+        &[],
+        &buildings,
+        &BTreeSet::new(),
+        &[],
+        camera,
+        Shape::Built,
+        &Sight::new(&level),
+        None,
+    );
+    let walls = Surface::Built(Built::of_walls(WallKind::Stone)).index();
+    assert!(facing(&meshes.solid[walls], [0.0, 0.0, 1.0]) > 0);
+    assert!(facing(&meshes.memory[walls], [0.0, 0.0, 1.0]) > 0);
+}

@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 
-use super::super::mesh::{Surface, WallFace, faces_camera};
+use super::super::mesh::{Surface, View, WallFace, faces_camera};
 use super::super::walls::{Layer, Layers, Scene};
 use super::super::{CELL_SIZE, WALL_HEIGHT};
 use super::{Opening, Paint, SIDEWAYS_SHADE, emit, layer_colour, light_at};
@@ -20,7 +20,15 @@ pub(super) struct Piece {
 }
 
 /// Which layer a face goes in, or none: seen and facing the camera it is
-/// solid; seen and facing away, see-through; unseen and facing it, memory.
+/// solid; seen from in front and facing away, see-through; unseen and facing
+/// it, memory.
+///
+/// A face facing the camera is solid whenever the cell in front of it is in
+/// sight, even with every viewer behind its plane or level with it: solid
+/// faces are copied into memory too, and the sight mask, read just in front
+/// of the face, shows one or the other. Kept to viewers strictly in front, a
+/// face level with the player was memory only while the mask said it was in
+/// sight, so neither was drawn and the dark inside showed through.
 pub(super) fn face_layer(
     scene: &Scene,
     own: (i64, i64),
@@ -30,22 +38,27 @@ pub(super) fn face_layer(
 ) -> Option<Layer> {
     let level = scene.level;
     let middle = (piece.from + piece.to) / 2.0;
+    let seen_by = |view: &View| {
+        if level.is_open(outer.0, outer.1) {
+            view.sight.is_seen(outer.0, outer.1)
+        } else {
+            view.sight.is_seen(own.0, own.1)
+        }
+    };
+    let seen = scene.views.iter().any(seen_by);
     let in_front = scene.views.iter().any(|view| {
         let viewer = scene.centre(view.cell.0, view.cell.1);
-        piece.normal.dot(viewer - middle) >= 0.0
-            && if level.is_open(outer.0, outer.1) {
-                view.sight.is_seen(outer.0, outer.1)
-            } else {
-                view.sight.is_seen(own.0, own.1)
-            }
+        piece.normal.dot(viewer - middle) >= 0.0 && seen_by(view)
     });
     let facing = faces_camera(middle, piece.normal, scene.camera);
-    match (in_front, facing) {
-        _ if hides && (in_front || facing) => Some(Layer::SeeThrough),
-        (true, true) => Some(Layer::Solid),
-        (true, false) => Some(Layer::SeeThrough),
-        (false, true) => Some(Layer::Memory),
-        (false, false) => None,
+    if hides && (in_front || facing) {
+        Some(Layer::SeeThrough)
+    } else if facing {
+        Some(if seen { Layer::Solid } else { Layer::Memory })
+    } else if in_front {
+        Some(Layer::SeeThrough)
+    } else {
+        None
     }
 }
 
