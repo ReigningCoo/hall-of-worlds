@@ -21,6 +21,7 @@ mod sizes;
 mod target_dir;
 mod test_cache;
 mod textures;
+mod upload_ios;
 mod usage;
 mod web_deltas;
 mod webgl;
@@ -131,6 +132,7 @@ fn main() -> ExitCode {
         Some("package") => package::run(),
         Some("package-android") => package_android::run(),
         Some("package-ios") => package_ios::run(),
+        Some("upload-ios") => upload_ios::run(),
         Some("latest") => latest::run(),
         Some("compress-web") => compress_web::run(&env::args().skip(2).collect::<Vec<_>>()),
         Some("web-deltas") => web_deltas::run(&env::args().skip(2).collect::<Vec<_>>()),
