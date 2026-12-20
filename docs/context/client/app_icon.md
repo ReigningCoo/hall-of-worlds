@@ -1,6 +1,6 @@
 # client: app_icon
 
-The game window's icon (desktops, `cfg(desktop)`; Android's launcher icon is put in by `cargo xtask package-android`, the iOS app's by `cargo xtask package-ios` from `ios-icon-1024.png`, a full opaque square as iOS asks): the stylised HW, a large bronze W behind a smaller gold H, from the title font. The pictures are drawn by `cargo xtask app-icon` (`xtask/src/app_icon.rs`, design in `app_icon/svg.rs`) into `crates/client/assets/app_icon/` and kept in git. The program file's icon comes from `crates/client/build.rs` (`icon.ico`), and the web page's from `index.html` (`icon-<size>.png`, `apple-touch-icon.png`), not from this module.
+The game window's icon (desktops, `cfg(desktop)`; Android's launcher icon is put in by `cargo xtask package-android`, the iOS app's by `cargo xtask package-ios` from `ios-icon-1024.png`, a full opaque square as iOS asks): the stylised HW, a large bronze W behind a smaller gold H, from the title font. The pictures are drawn by `cargo xtask app-icon` (`xtask/src/app_icon.rs`, design in `app_icon/svg.rs`) into `crates/client/assets/app_icon/` and kept in git. The program file's icon comes from `crates/client/build.rs` (`icon.ico`), the Mac app's from `icon.icns` (PNGs from 16 to 1024 pixels, put in the app by `cargo xtask package` on macOS), and the web page's from `index.html` (`icon-<size>.png`, `apple-touch-icon.png`), not from this module.
 
 ## Files
 
@@ -17,5 +17,5 @@ The game window's icon (desktops, `cfg(desktop)`; Android's launcher icon is put
 
 ## Notes
 
-- macOS ignores window icons. It would need an app bundle with an `.icns`, which we don't build.
+- macOS ignores window icons: the app's icon is `icon.icns`, which `cargo xtask package` puts in `Hall of Worlds.app` on macOS.
 - To change the design, edit `xtask/src/app_icon/svg.rs` (colours, the H's size and place, the ring round it, the shadow), then run `cargo xtask app-icon` and commit the pictures.
