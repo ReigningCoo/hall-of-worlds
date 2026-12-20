@@ -1,4 +1,5 @@
-//! `cargo xtask package`: the release build as players get it.
+//! `cargo xtask package`: the release build as players get it. On macOS the
+//! app in a .dmg instead (`package_macos`).
 
 use std::env;
 use std::fs;
@@ -13,6 +14,9 @@ use super::{cargo, copy_dir, target_dir, workspace_root};
 /// `target/package/`): the layout players get, since release builds load
 /// assets from next to the executable.
 pub fn run() -> ExitCode {
+    if cfg!(target_os = "macos") {
+        return super::package_macos::run();
+    }
     let build = [
         "build",
         "--release",

@@ -24,13 +24,14 @@
 //! Needs macOS, Xcode, XcodeGen (`brew install xcodegen`) and both Rust
 //! targets (`rustup target add aarch64-apple-ios aarch64-apple-ios-sim`).
 
+pub(crate) mod api_key;
 mod archive;
-mod build_number;
+pub(crate) mod build_number;
 pub(crate) mod files;
 mod library;
 mod profile;
 pub(crate) mod secrets;
-mod signing;
+pub(crate) mod signing;
 
 use std::fs;
 use std::path::{Path, PathBuf};

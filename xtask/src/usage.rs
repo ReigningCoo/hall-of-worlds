@@ -24,12 +24,21 @@ Tasks:
           folder), removing those no longer listed, and credit their authors.
   app-icon
           Draw the game's own icon (the stylised HW, from the title font)
-          into the client's assets: PNGs, the favicons and the Windows .ico.
+          into the client's assets: PNGs, the favicons, the Windows .ico
+          and the Mac's .icns.
   hooks   Turn on the pre-commit hook for this checkout (once per clone).
   package Release build of the native client and server, put together
           with the game assets in package/ in cargo's target folder
           (target/package/ unless cargo is set to build elsewhere: what
-          the Build workflow uploads).
+          the Build workflow uploads). On macOS, hall-of-worlds.dmg
+          instead: a universal Hall of Worlds.app (assets inside) and the
+          server, signed with Developer ID (MACOS_CERTIFICATE_P12_BASE64,
+          MACOS_CERTIFICATE_PASSWORD, IOS_TEAM_ID) when set, ad hoc
+          without them.
+  notarize-macos
+          Have Apple notarize the app, server and .dmg package made on
+          macOS, with the APP_STORE_CONNECT_* key, and staple the tickets
+          on. Needs the signing secrets too, macOS and Xcode: run in CI.
   package-android
           The Android app (an APK, 64-bit ARM) in android/ in cargo's
           target folder: cargo-ndk, then Gradle in mobile/android/. Signed

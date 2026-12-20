@@ -5,7 +5,7 @@ use std::path::Path;
 use std::process::Command;
 
 /// Zips a file or folder as Finder would, keeping the folder itself.
-pub(super) fn zip(from: &Path, to: &Path) -> Result<(), String> {
+pub(crate) fn zip(from: &Path, to: &Path) -> Result<(), String> {
     let mut ditto = Command::new("ditto");
     ditto
         .args(["-c", "-k", "--sequesterRsrc", "--keepParent"])
@@ -16,7 +16,7 @@ pub(super) fn zip(from: &Path, to: &Path) -> Result<(), String> {
 }
 
 /// Runs a program in a folder, an error naming it if it fails.
-pub(super) fn run_in(command: &mut Command, folder: &Path, name: &str) -> Result<(), String> {
+pub(crate) fn run_in(command: &mut Command, folder: &Path, name: &str) -> Result<(), String> {
     command.current_dir(folder);
     run(command, name)
 }
@@ -33,7 +33,7 @@ pub(crate) fn run(command: &mut Command, name: &str) -> Result<(), String> {
 
 /// Runs a program and returns what it printed, an error naming it if it
 /// fails.
-pub(super) fn output(command: &mut Command, name: &str) -> Result<String, String> {
+pub(crate) fn output(command: &mut Command, name: &str) -> Result<String, String> {
     let out = command
         .output()
         .map_err(|error| format!("can't start {name}: {error}"))?;
@@ -47,7 +47,7 @@ pub(super) fn output(command: &mut Command, name: &str) -> Result<String, String
 }
 
 /// Copies a file, making its folder.
-pub(super) fn copy(from: &Path, to: &Path) -> Result<(), String> {
+pub(crate) fn copy(from: &Path, to: &Path) -> Result<(), String> {
     to.parent()
         .map_or(Ok(()), fs::create_dir_all)
         .and_then(|()| fs::copy(from, to).map(|_| ()))
