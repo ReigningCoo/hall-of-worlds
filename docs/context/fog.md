@@ -1,6 +1,6 @@
 # Fog and steam plan
 
-The owner's decisions and the PR list (2026-12-19). PR 1 (this plan), PR 2 (the shared rules: `shared::fog`, `dungeon/fog.rs`) and PR 3 (weather fog, lying snow and the cloud base: `shared::weather`'s `fog.rs`, the server's `sites/weather.rs`, `ServerMessage::Weather`) and PR 4 (the Fog spell: `shared::spell`'s `cloud.rs`) are built; 5 to 8 are not. It was queued after the radiance cascades plan, which is now finished (PR 7, #1043), so the fog drawn on sites (PRs 5 and 6) builds on radiance as the only light in sites.
+The owner's decisions and the PR list (2026-12-19). PR 1 (this plan), PR 2 (the shared rules: `shared::fog`, `dungeon/fog.rs`) and PR 3 (weather fog, lying snow and the cloud base: `shared::weather`'s `fog.rs`, the server's `sites/weather.rs`, `ServerMessage::Weather`) PR 4 (the Fog spell: `shared::spell`'s `cloud.rs`) and PR 5 (fog drawn on sites: `client: dungeon_map`'s `fog/`, `fog.wesl`) are built; 6 to 8 are not. It was queued after the radiance cascades plan, which is now finished (PR 7, #1043), so the fog drawn on sites (PRs 5 and 6) builds on radiance as the only light in sites.
 
 ## Context
 
@@ -70,12 +70,13 @@ Every PR after this one needs PR 2. PRs 3 and 4 can go in either order. Radiance
    - **Practice:** the Water and Air skills.
    - **Docs:** the spell tip (`spell-tip.ftl`), the players' Magic page (`docs/magic.md`), `magic-system.md`'s notes.
    - **As built:** `spell::Cloud` (Steam, Fog) on `Acts::clouds`, Fog 128 thick a pair plus 32 each more up to 224, 20 s a pair; `spell_marks` keeps each cloud on a cell with its own end, the thickest still there counting, set on the players' levels and on their mobs' copy (`Populations::set_spell_fog`: before, spell fog never reached mobs' sight); a cloud laid counts as the spell doing something, so harmless Fog practises Water and Air; the client's puffs tinted a cooler white below steam's density. First guesses listed in `magic-system.md`.
-5. **Fog drawn on sites:**
+5. **Fog drawn on sites** (built):
    - **Density texture** over the level with the sight mask's mapping (`sight_lines` area, `world_shift`): spell fog per cell and outdoor fog on outside cells, eased in and out over time.
    - **Fog layer:** a shader (a low sheet or a few stacked slices) with drifting noise, cut by the sight mask, distance fading what lies behind.
    - **Lit by radiance's light texture** (and cascade 0 by direction, as walls and models take it), so lanterns glow in it; at every Lighting level, the 8-bit Low included.
    - **Steam:** the puffs (`spell_fx/clouds.rs`) give way to the layer, tinted for steam.
    - **WebGL 2:** fragment passes only; the `xtask` WebGL 2 check passes. **Reduce Motion** stops the drift.
+   - **As built:** `dungeon_map`'s `fog/`: a field over the cells under the sight mask's area within the level (a texel a cell: thickness, steam and spell shares, eased in at 1.5 and out at 0.5 a second), three slices over the cells with fog and those round them, draped on the ground (`fog.wesl`): each fragment as hidden as the fog a line from the player to it crosses (12 steps; at least 0.35 of the fog where it stands), so mist thins sight as the rules do and steam hides at once, times drifting wisps, cut by the mask, tinted (mist, the Fog spell's cooler white, steam's grey) and lit by radiance's light where it is with the ambient, as models take it (cascade 0 by direction left out: fog has no facing). Spells' clouds come from `SpellNews::Clouds` into the drawing's own `SpellFog`: the client's `Level` still holds none. Never over a wall's cell (walls are drawn thin, so fog read from the next cell showed in buildings), sorted nearer than its middle so puddles and marks draw under it, the wisps fraying its edge and the mask softened so the slices' ends don't step. Checked natively in a rock cave (the Fog spell, steam) and a town at night (Fog Here, lit windows glowing through it). Trap bursts keep their puffs. All numbers first guesses.
 6. **Fog in the radiance scene:** density goes into the scene's occlusion as partial transparency (β below 1) and adds light scattered in, so light dims through fog and haloes round lights. On the scene picture's existing kinds of pixel (sky, lava, windows), at every level.
 7. **Clouds by elevation on the world map:**
    - **Weather texture:** the cloud base in its spare alpha channel (`world_map/sky/update.rs`).

@@ -1,10 +1,9 @@
 //! The dungeon (and building) view: a grid of floor and wall cells in 3D, seen through `view3d`'s
 //! camera with the same tokens as the world map. See `docs/context/client/dungeon_map.md`.
 //!
-//! Only what the player (or anything sharing its sight) can see is drawn: floors, stairs, and thin
-//! walls with only the faces someone sees (`walls`). A seen side facing away from the camera is
-//! drawn half see-through. What was seen before but is out of sight now is drawn dim, in sepia and
-//! half see-through. Textures by place (`theme`, `textures`); light by cell or `radiance`.
+//! Only what the player (or anything sharing its sight) sees is drawn: floors, stairs, thin walls
+//! with only the faces seen (`walls`), sides facing away half see-through. What was seen but is out
+//! of sight now is dim, sepia and half see-through. Textures by place (`theme`); light `radiance`.
 
 mod bench_ghost;
 mod bench_picking;
@@ -22,6 +21,7 @@ mod dressed;
 pub(crate) use drawn::{cell_centre, cell_of, drawn_cells, spot_of};
 mod field;
 mod fixed_lights;
+mod fog;
 mod fruit;
 mod fruit_picking;
 mod fruit_showcase;
@@ -61,9 +61,8 @@ mod vegetable_showcase;
 mod vegetables;
 mod walls;
 
-pub use theme::TOWN_ATLAS;
-pub use town::door_picture;
 pub(crate) use walls::DOOR_TOP;
+pub use {theme::TOWN_ATLAS, town::door_picture};
 
 use bevy::prelude::*;
 use daylight::{OutsideLight, TownLights};
@@ -121,10 +120,8 @@ const AMBIENT_LIGHT: f32 = 0.1;
 
 /// Opacity of wall sides facing away from the camera.
 const SEE_THROUGH_ALPHA: f32 = 0.5;
-
 /// Opacity of what is remembered but out of sight.
 const MEMORY_ALPHA: f32 = 0.5;
-
 /// Draws a wall's fade across the floor after the floor, before the walls.
 const BLEND_DEPTH_BIAS: f32 = -0.5;
 
@@ -175,7 +172,10 @@ impl Plugin for DungeonMapPlugin {
             .init_resource::<mess::InnMess>()
             .init_resource::<spell_fx::FxKit>()
             .init_resource::<spell_fx::FxQueue>()
-            .add_plugins(MaterialPlugin::<rain::RainMaterial>::default())
+            .add_plugins((
+                MaterialPlugin::<rain::RainMaterial>::default(),
+                fog::FogPlugin,
+            ))
             .add_plugins((puddles::PuddlesPlugin, outdoor_ground::OutdoorGroundPlugin))
             .add_plugins((dressed::DressedPlugin, liquid::CrustPlugin, town::Sails))
             .add_plugins((blood::BloodPlugin, traps::TrapMapPlugin, face_point::Fab))
