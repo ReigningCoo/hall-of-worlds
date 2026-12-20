@@ -13,6 +13,7 @@ mod beam;
 mod book;
 mod cast;
 mod check;
+mod cloud;
 mod combination;
 mod condition;
 mod cost;
@@ -51,9 +52,7 @@ mod under;
 mod utility;
 
 pub use about::effect_about;
-pub use acts::{
-    Acts, ICE_SECONDS, Knock, STEAM_SECONDS, acts, acts_on_place, cloud_cells, frozen_cells,
-};
+pub use acts::{Acts, ICE_SECONDS, Knock, acts, acts_on_place, cloud_cells, frozen_cells};
 pub use aim::where_reach;
 pub use auto_cast::{Aim, AutoCast, auto_cast};
 pub use beam::{BEAM_RANGE, BEAM_SPREAD, beam, beam_headings};
@@ -65,6 +64,9 @@ pub use cast::{
     CAST_COST, CAST_WIND_UP, STEP_MILLIS, cast_wind_up, heal_restores, step_millis, steps_millis,
 };
 pub use check::{DesignError, check, is_unlocked, unlocked_wheres};
+pub use cloud::{
+    Cloud, FOG_DENSITY, FOG_DENSITY_EACH, FOG_DENSITY_MOST, FOG_SECONDS, STEAM_SECONDS,
+};
 pub use combination::{COMBINATIONS, Combination, Mixture, Outcome, outcomes};
 pub use condition::{
     CHILL_SECONDS, CHILL_SPEED_PERCENT, CHILLED, WET, WET_FIRE, WET_SECONDS, chill, condition, wet,
@@ -133,6 +135,8 @@ mod dispel_tests;
 mod elements_tests;
 #[cfg(test)]
 mod flight_tests;
+#[cfg(test)]
+mod fog_tests;
 #[cfg(test)]
 mod hits_tests;
 #[cfg(test)]

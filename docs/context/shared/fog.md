@@ -20,7 +20,7 @@ Fog as a game rule (fog plan PR 2, `docs/context/fog.md`): how thick fog is on a
 - `dungeon`: `clear_line` (so `line_is_clear`, `spots_are_clear` and `Sight`; `Sight::add_light` for light), `Level`'s fog.
 - `noise`: `muffled` takes `muffle`'s share for the fog crossed.
 - `protocol`: `SpellNews::Clouds`'s `density`.
-- server: `sites/spell_marks.rs` (steam as spell fog), `connections/cast/place.rs`, `sites/weather.rs` (outdoor fog and snow).
+- server: `sites/spell_marks.rs` (steam and the Fog spell as spell fog, each cloud kept with its own end, the thickest still there counting, also on mobs' copy of the level), `connections/cast/place.rs`, `sites/weather.rs` (outdoor fog and snow).
 - `weather`: `Outdoors::fog`.
 - client: `dungeon_map`'s `spell_fx/clouds.rs` (`fog_colour`), `mesh::reach` (light through `add_light`).
 

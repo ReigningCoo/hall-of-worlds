@@ -7,9 +7,10 @@ use crate::skill::Skills;
 use crate::spot::CELL_SPAN;
 use crate::vitals::Points;
 
-use super::acts::{ICE_SECONDS, STEAM_SECONDS, acts};
+use super::acts::{ICE_SECONDS, acts};
 use super::beam::{BEAM_RANGE, BEAM_SPREAD};
 use super::cast::heal_restores;
+use super::cloud::Cloud;
 use super::combination::{Outcome, outcomes};
 use super::condition::{CHILL_SECONDS, CHILL_SPEED_PERCENT, WET_SECONDS};
 use super::cost::spell_cost;
@@ -30,7 +31,7 @@ use super::touch::touch_half_arc;
 use crate::bonus::Amount;
 use crate::facing::TURN;
 
-/// The most cells ice freezes or steam clouds round where it lands
+/// The most cells ice freezes or steam or fog clouds round where it lands
 /// (`acts::frozen_cells`, `cloud_cells`).
 const MOST_CELLS: u32 = 5;
 
@@ -106,8 +107,12 @@ pub enum Fact {
     Chills { seconds: u64, percent: u32 },
     /// Water within `cells` frozen for so long.
     Freezes { seconds: u64, cells: u32 },
-    /// A cloud within `cells` for so long.
-    Clouds { seconds: u64, cells: u32 },
+    /// A cloud of steam or fog within `cells` for so long.
+    Clouds {
+        cloud: Cloud,
+        seconds: u64,
+        cells: u32,
+    },
     /// Knocked away (or pulled in) this far.
     Knocks { milli_cells: u64, away: bool },
     /// Health lost each second for so long, before resisting.
@@ -210,6 +215,7 @@ pub fn facts(outcome: Outcome, count: u32, cost: Points, skills: Option<&Skills>
     }
     let seconds = |each: u64| each * u64::from(count);
     let cells = count.min(MOST_CELLS);
+    let cloud = does.clouds.unwrap_or(Cloud::Steam);
     let flags = [
         (does.dries, Fact::Dries),
         (does.lights, Fact::LightsFires),
@@ -235,9 +241,10 @@ pub fn facts(outcome: Outcome, count: u32, cost: Points, skills: Option<&Skills>
             },
         ),
         (
-            does.clouds,
+            does.clouds.is_some(),
             Fact::Clouds {
-                seconds: seconds(STEAM_SECONDS),
+                cloud,
+                seconds: seconds(cloud.seconds()),
                 cells,
             },
         ),

@@ -1,6 +1,6 @@
 # Fog and steam plan
 
-The owner's decisions and the PR list (2026-12-19). PR 1 (this plan), PR 2 (the shared rules: `shared::fog`, `dungeon/fog.rs`) and PR 3 (weather fog, lying snow and the cloud base: `shared::weather`'s `fog.rs`, the server's `sites/weather.rs`, `ServerMessage::Weather`) are built; 4 to 8 are not. It was queued after the radiance cascades plan, which is now finished (PR 7, #1043), so the fog drawn on sites (PRs 5 and 6) builds on radiance as the only light in sites.
+The owner's decisions and the PR list (2026-12-19). PR 1 (this plan), PR 2 (the shared rules: `shared::fog`, `dungeon/fog.rs`) and PR 3 (weather fog, lying snow and the cloud base: `shared::weather`'s `fog.rs`, the server's `sites/weather.rs`, `ServerMessage::Weather`) and PR 4 (the Fog spell: `shared::spell`'s `cloud.rs`) are built; 5 to 8 are not. It was queued after the radiance cascades plan, which is now finished (PR 7, #1043), so the fog drawn on sites (PRs 5 and 6) builds on radiance as the only light in sites.
 
 ## Context
 
@@ -64,11 +64,12 @@ Every PR after this one needs PR 2. PRs 3 and 4 can go in either order. Radiance
    - **Snow:** `noise::Footsteps` takes the flag for steps on outside cells, in the server's `run_mobs` and the sneak eye. Tests: steps quieter in snow, blows not.
    - **As built:** `WeatherField::outdoors` gives an `Outdoors` (cloud base, fog, `precipitates`, `snow_lies`), hill fog where the ground is near or above the cloud base and mist from late night to just after the main sun rises (`Celestial::misty_hour`); the server sends `ServerMessage::Weather(LevelWeather)` to each player when it changes and sets it on their population's level; the debug menu's Fog Here (`ClientMessage::DevFog`) forces thick fog on a level. All numbers first guesses.
    - **Precipitation:** `precipitates` used by Collect Water's Rain Water (`shared::potion`), the server's lightning (`server_world/lightning.rs`), and the rain drawn on the world map and on sites' outside cells (`dungeon_map/rain.rs`, `precipitation.wesl`, `site_precipitation.wesl`, through the weather texture). Test: no Rain Water above the cloud base.
-4. **The Fog spell:**
+4. **The Fog spell** (built):
    - **Shared:** `Mixture::Fog` (Water + Air) in `spell/combination.rs`, harmless; density and time grow with the count (first guess 20 s a count, against steam's 5 s).
    - **Server:** `connections/cast/place.rs` and `spell_marks` keep it per cell with an end time, the larger density winning where it meets steam.
    - **Practice:** the Water and Air skills.
    - **Docs:** the spell tip (`spell-tip.ftl`), the players' Magic page (`docs/magic.md`), `magic-system.md`'s notes.
+   - **As built:** `spell::Cloud` (Steam, Fog) on `Acts::clouds`, Fog 128 thick a pair plus 32 each more up to 224, 20 s a pair; `spell_marks` keeps each cloud on a cell with its own end, the thickest still there counting, set on the players' levels and on their mobs' copy (`Populations::set_spell_fog`: before, spell fog never reached mobs' sight); a cloud laid counts as the spell doing something, so harmless Fog practises Water and Air; the client's puffs tinted a cooler white below steam's density. First guesses listed in `magic-system.md`.
 5. **Fog drawn on sites:**
    - **Density texture** over the level with the sight mask's mapping (`sight_lines` area, `world_shift`): spell fog per cell and outdoor fog on outside cells, eased in and out over time.
    - **Fog layer:** a shader (a low sheet or a few stacked slices) with drifting noise, cut by the sight mask, distance fading what lies behind.

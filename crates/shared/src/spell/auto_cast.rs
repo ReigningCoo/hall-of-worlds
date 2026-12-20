@@ -14,7 +14,7 @@ use super::effect::Effect;
 pub enum Aim {
     Helpful,
     Harmful,
-    /// Neither: wetting, light, finding secrets, teleporting, dispelling all.
+    /// Neither: wetting, fog, light, finding secrets, teleporting, dispelling all.
     Neutral,
 }
 
@@ -24,6 +24,7 @@ impl Outcome {
         use Aim::{Harmful, Helpful, Neutral};
         let part = match self {
             Self::Mixture(Mixture::Steam) => return Harmful,
+            Self::Mixture(Mixture::Fog) => return Neutral,
             Self::Part(part) => part,
         };
         match (part.effect, part.reversed) {

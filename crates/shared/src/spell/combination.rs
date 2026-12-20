@@ -1,6 +1,6 @@
 //! The combination table: parts mixed in one step that make something else
-//! (fire + water = steam, the first row; the owner fills in the rest in the
-//! effects PRs). A mixture not in the table does each part.
+//! (fire + water = steam; water + air = fog, fog plan PR 4; the owner fills
+//! in the rest). A mixture not in the table does each part.
 
 use serde::{Deserialize, Serialize};
 
@@ -13,6 +13,8 @@ use super::part::{Part, parts};
 pub enum Mixture {
     /// Fire and water: scalding steam.
     Steam,
+    /// Water and air: a harmless fog hiding sight and sound (fog plan PR 4).
+    Fog,
 }
 
 impl Mixture {
@@ -20,6 +22,7 @@ impl Mixture {
     pub const fn key(self) -> &'static str {
         match self {
             Self::Steam => "steam",
+            Self::Fog => "fog",
         }
     }
 }
@@ -32,10 +35,16 @@ pub struct Combination {
 }
 
 /// Every combination, tried in this order.
-pub const COMBINATIONS: &[Combination] = &[Combination {
-    of: [Part::plain(Effect::Fire), Part::plain(Effect::Water)],
-    makes: Mixture::Steam,
-}];
+pub const COMBINATIONS: &[Combination] = &[
+    Combination {
+        of: [Part::plain(Effect::Fire), Part::plain(Effect::Water)],
+        makes: Mixture::Steam,
+    },
+    Combination {
+        of: [Part::plain(Effect::Water), Part::plain(Effect::Air)],
+        makes: Mixture::Fog,
+    },
+];
 
 /// What a step does in the end: a part, or a mixture.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]

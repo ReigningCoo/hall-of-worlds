@@ -82,3 +82,5 @@ spell-part-drain = Drain
     .adjective = Draining
 spell-part-steam = Steam
     .adjective = Scalding
+spell-part-fog = Fog
+    .adjective = Misting

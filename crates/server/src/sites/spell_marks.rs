@@ -1,10 +1,12 @@
 //! What spells leave on levels for a while (magic plan PR 11): water frozen
 //! by ice (`Cell::Ice`, walked on, what was there put back after) and spell
-//! fog such as steam (`Level::set_spell_fog`, thinning sight; fog plan PR 2). Kept by cell where plants
+//! fog, steam and Fog (`Level::set_spell_fog`, thinning sight; fog plan PRs 2
+//! and 4), the thickest cloud still there counting. Kept by cell where plants
 //! are (`PlantKey`, so the wilderness and its cutouts agree), until an action
 //! tick, never saved: a restart thaws everything. Every tick each player's
 //! level is given them as they are now, its cells sent again where that
-//! changed, and those over are forgotten.
+//! changed, and those over are forgotten. Spell fog is set on the level's
+//! mobs' copy too (`Populations::set_spell_fog`), so it hides from them.
 
 use std::collections::BTreeMap;
 
@@ -22,8 +24,9 @@ use crate::connections::Client;
 pub(crate) struct SpellMarks {
     /// Frozen water: what the cell was, and the tick it thaws at.
     ice: BTreeMap<PlantKey, (Cell, u64)>,
-    /// Spell fog (steam): how thick, and the tick it clears at.
-    fog: BTreeMap<PlantKey, (FogDensity, u64)>,
+    /// Spell fog (steam, Fog): each cloud's density and the tick it clears
+    /// at, so steam over Fog shows as steam only while it lasts.
+    fog: BTreeMap<PlantKey, Vec<(FogDensity, u64)>>,
 }
 
 impl SpellMarks {
@@ -34,18 +37,31 @@ impl SpellMarks {
         kept.1 = kept.1.max(until);
     }
 
-    /// Fog `density` thick over the cell at `key` until `until`; where there
-    /// is some already, the thicker and the longer are kept.
+    /// Fog `density` thick over the cell at `key` until `until`; the same
+    /// density there already lasts the longer, and while two clouds lie on a
+    /// cell the thicker counts (`thickest`).
     pub(crate) fn fog(&mut self, key: PlantKey, density: FogDensity, until: u64) {
-        let kept = self.fog.entry(key).or_insert((density, until));
-        *kept = (kept.0.max(density), kept.1.max(until));
+        let clouds = self.fog.entry(key).or_default();
+        match clouds.iter_mut().find(|(d, _)| *d == density) {
+            Some(kept) => kept.1 = kept.1.max(until),
+            None => clouds.push((density, until)),
+        }
     }
+}
+
+/// The thickest of `clouds` not yet cleared at `tick`, 0 for none.
+fn thickest(clouds: &[(FogDensity, u64)], tick: u64) -> FogDensity {
+    (clouds.iter())
+        .filter(|(_, until)| *until > tick)
+        .map(|(density, _)| *density)
+        .max()
+        .unwrap_or(0)
 }
 
 /// Sets every player's level's ice and spell fog as they are now, then forgets
 /// those over.
 pub(crate) fn sync_spell_marks(clients: &mut [Client], world: &mut ServerWorld) {
-    let marks = &world.spell_marks;
+    let (marks, populations) = (&world.spell_marks, &mut world.populations);
     if marks.ice.is_empty() && marks.fog.is_empty() {
         return;
     }
@@ -67,11 +83,13 @@ pub(crate) fn sync_spell_marks(clients: &mut [Client], world: &mut ServerWorld) 
                 changed = true;
             }
         }
-        for (&key, &(density, until)) in &marks.fog {
+        for (&key, clouds) in &marks.fog {
             let Some((x, y)) = visit.cell_of(key) else {
                 continue;
             };
-            let wanted = if until > tick { density } else { 0 };
+            let wanted = thickest(clouds, tick);
+            // Its mobs see by their own copy of the level.
+            populations.set_spell_fog(visit.population(), (x, y), wanted);
             if visit.cells().spell_fog_at(x, y) != wanted {
                 visit.level.level.set_spell_fog(x, y, wanted);
                 changed_at(visit, x, y);
@@ -85,5 +103,8 @@ pub(crate) fn sync_spell_marks(clients: &mut [Client], world: &mut ServerWorld) 
     }
     let marks = &mut world.spell_marks;
     marks.ice.retain(|_, (_, until)| *until > tick);
-    marks.fog.retain(|_, (_, until)| *until > tick);
+    for clouds in marks.fog.values_mut() {
+        clouds.retain(|(_, until)| *until > tick);
+    }
+    marks.fog.retain(|_, clouds| !clouds.is_empty());
 }
