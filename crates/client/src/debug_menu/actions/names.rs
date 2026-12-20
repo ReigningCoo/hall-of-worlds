@@ -39,6 +39,7 @@ impl DebugAction {
             Self::RegenerateDevArea => "Regenerate Dev Area",
             Self::RemakeSite => "Remake Site",
             Self::RevealMap => "Reveal Map",
+            Self::SaveArea => "Save Area",
             Self::SetTrapHere => "Set Trap Here",
             Self::ShowAllTraps => "Show All Traps",
             Self::ShowDebugInfo => "Show Debug Info",

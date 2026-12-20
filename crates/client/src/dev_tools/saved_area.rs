@@ -81,7 +81,7 @@ fn tell_news(mut from_server: MessageReader<FromServer>, mut notify: MessageWrit
             }
             SavedAreaNews::List(areas) => {
                 for (name, faults) in areas {
-                    info!("Saved Area {name}: {}", faults.join("; "));
+                    debug!("Saved Area {name}: {}", faults.join("; "));
                 }
             }
         }

@@ -23,7 +23,7 @@ Saved Areas (saved areas plan PR 1 of 4): static, hand-editable snapshots of a p
 
 ## Used by
 
-- `site` (`Site::from_saved`, `Plan::Saved`), `relief` (`LevelGround::of_site` gives a saved site's levels `Saved` or `Flat`). The server's `sites/saved_area/` (PR 2: captured from a site, loaded as `SiteId::Saved`; PR 3: a square of wilderness, `capture_wild.rs`), the client's `dev_tools` (`HOW_DEBUG_SAVED_AREA`); the editor later (PRs 3 and 4).
+- `site` (`Site::from_saved`, `Plan::Saved`), `relief` (`LevelGround::of_site` gives a saved site's levels `Saved` or `Flat`). The server's `sites/saved_area/` (PR 2: captured from a site, loaded as `SiteId::Saved`; PR 3: a square of wilderness, `capture_wild.rs`), the client's `dev_tools` (`HOW_DEBUG_SAVED_AREA`) and `debug_menu` (Dev Area's Generator, Save Area: PR 4).
 
 ## Notes
 

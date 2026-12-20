@@ -41,6 +41,7 @@ pub enum DebugAction {
     RegenerateDevArea,
     RemakeSite,
     RevealMap,
+    SaveArea,
     SetTrapHere,
     ShowAllTraps,
     ShowDebugInfo,
@@ -81,7 +82,7 @@ pub(super) struct Facts {
 impl DebugAction {
     /// Every action, in the order the menu lists them: by group (`Group`),
     /// then as the owner ordered each group.
-    pub(super) const ALL: [Self; 45] = [
+    pub(super) const ALL: [Self; 46] = [
         // Display
         Self::ShowDebugInfo,
         Self::LightningNow,
@@ -133,6 +134,7 @@ impl DebugAction {
         Self::GeneratePoi,
         Self::DevArea,
         Self::RegenerateDevArea,
+        Self::SaveArea,
         // Admin Tools
         Self::Accounts,
     ];
@@ -178,6 +180,7 @@ impl DebugAction {
                 | Self::WorldTime
                 | Self::GeneratePoi
                 | Self::DevArea
+                | Self::SaveArea
                 | Self::PlayTune
                 | Self::SetTrapHere
         )
@@ -212,6 +215,7 @@ impl DebugAction {
             | Self::ShowAllTraps
             | Self::ShowPuzzleParts
             | Self::SetTrapHere
+            | Self::SaveArea
             | Self::FogHere => facts.view == GameView::Dungeon,
             // A town is known from the start, and would only come straight back.
             Self::ForgetMap => !facts.in_town,

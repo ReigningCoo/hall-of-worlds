@@ -165,6 +165,7 @@ pub(super) fn run_actions(
             | DebugAction::ShowWidgets
             | DebugAction::TeleportToWorld
             | DebugAction::SetTrapHere
+            | DebugAction::SaveArea
             | DebugAction::Vitals => open.open(action, &mut commands, &mut dom, &nodes),
         }
     }

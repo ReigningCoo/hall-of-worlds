@@ -52,7 +52,8 @@ impl DebugAction {
             Self::LightningStrikeHere => DebugTool::LightningStrikeHere,
             Self::FogHere => DebugTool::FogHere,
             Self::GeneratePoi => DebugTool::GeneratePoi,
-            Self::DevArea | Self::RegenerateDevArea => DebugTool::DevArea,
+            // Saved Areas go with Dev Area.
+            Self::DevArea | Self::RegenerateDevArea | Self::SaveArea => DebugTool::DevArea,
         })
     }
 }
