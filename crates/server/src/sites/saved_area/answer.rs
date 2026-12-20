@@ -21,8 +21,10 @@ pub(crate) fn answer_saved_area(
     }
     match ask {
         SavedAreaAsk::Save {
-            name, overwrite, ..
-        } => match save(client, world, &name, overwrite) {
+            name,
+            size,
+            overwrite,
+        } => match save(client, world, (&name, size), overwrite) {
             Ok(news) => {
                 let listed = SavedAreaNews::List(list(&world.saved_areas.folder()));
                 tell(client, news) && tell(client, listed)
@@ -44,10 +46,10 @@ pub(crate) fn answer_saved_area(
 fn save(
     client: &Client,
     world: &mut ServerWorld,
-    name: &str,
+    (name, size): (&str, u16),
     overwrite: bool,
 ) -> Result<SavedAreaNews, String> {
-    let area = capture(client, world, name)?;
+    let area = capture(client, world, name, size)?;
     write(&world.saved_areas.folder(), &area, overwrite)?;
     Ok(saved_news(&area))
 }

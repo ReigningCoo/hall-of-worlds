@@ -96,7 +96,7 @@ fn a_saved_area_loads_with_the_same_cells_things_and_mobs() {
     enter(&mut test, "moat", DevMobs::Default);
     let visit = test.client.visit.as_ref().expect("in it");
     assert_eq!(visit.id, SiteId::Saved(key_of("moat")));
-    let again = capture(&test.client, &mut test.world, "again").unwrap();
+    let again = capture(&test.client, &mut test.world, "again", 0).unwrap();
     assert_eq!(again.levels, saved.levels);
 }
 

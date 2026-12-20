@@ -17,9 +17,11 @@ use shared::site::{DevMobs, Site, SiteLevel};
 
 mod answer;
 mod capture;
+mod capture_wild;
 mod enter;
 mod folder;
 mod mobs;
+mod moved;
 mod things;
 
 pub(crate) use answer::answer_saved_area;
@@ -100,3 +102,5 @@ impl SavedAreas {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod wild_tests;

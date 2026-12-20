@@ -57,7 +57,7 @@ pub(crate) fn area_level(world: &mut ServerWorld, at: (i64, i64), blocks: i64) -
 }
 
 /// The window round a player at `(x, y)`, `blocks` each side of theirs.
-fn window_of(world: &mut ServerWorld, (x, y): (i64, i64), blocks: i64) -> Window {
+pub(super) fn window_of(world: &mut ServerWorld, (x, y): (i64, i64), blocks: i64) -> Window {
     let wild = &world.wilderness.wild;
     let width = wild.width();
     let centre = wild.block_of(x, y);

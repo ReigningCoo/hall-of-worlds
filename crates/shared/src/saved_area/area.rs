@@ -9,6 +9,11 @@ use crate::poi::PoiKind;
 /// needs old files read differently.
 pub const SAVED_AREA_VERSION: u32 = 1;
 
+/// How many cells across a square of wilderness saved is when no size is
+/// given (saved areas plan PR 3), and the smallest and largest.
+pub const DEFAULT_SQUARE: u16 = 64;
+pub const SQUARE_SIZES: std::ops::RangeInclusive<u16> = 16..=256;
+
 fn version() -> u32 {
     SAVED_AREA_VERSION
 }
