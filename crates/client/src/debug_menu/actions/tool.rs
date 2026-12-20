@@ -50,6 +50,7 @@ impl DebugAction {
             Self::SetTrapHere => DebugTool::SetTrapHere,
             Self::WorldTime => DebugTool::WorldTime,
             Self::LightningStrikeHere => DebugTool::LightningStrikeHere,
+            Self::FogHere => DebugTool::FogHere,
             Self::GeneratePoi => DebugTool::GeneratePoi,
             Self::DevArea | Self::RegenerateDevArea => DebugTool::DevArea,
         })

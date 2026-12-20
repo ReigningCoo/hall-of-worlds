@@ -297,3 +297,21 @@ fn periods_follow_the_bodies() {
     }
     assert_eq!(world.period(world.bodies().len()), None);
 }
+
+/// Fog plan PR 3: mist's hour is late in the night up to just after the main
+/// sun rises, never at noon or in the evening.
+#[test]
+fn misty_hour_is_round_sunrise() {
+    let world = world(12345);
+    let noon = world.suns[0].noon;
+    assert_eq!(world.misty_hour(noon), 0.0);
+    // The sun is low and rising just before it is up.
+    let rising = (0..2400)
+        .map(|i| noon - 12.0 + i as f64 / 100.0)
+        .find(|&hours| world.misty_hour(hours) >= 0.99)
+        .expect("a misty hour");
+    let sun = &world.at(rising)[0];
+    assert!(sun.direction[1].abs() < 0.2 && sun.along < 0.0, "{sun:?}");
+    assert_eq!(world.misty_hour(noon + 6.0), 0.0);
+    assert!(world.misty_hour(rising - 2.0) > 0.0);
+}

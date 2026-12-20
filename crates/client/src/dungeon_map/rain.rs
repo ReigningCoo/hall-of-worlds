@@ -1,5 +1,6 @@
 //! Rain and snow over a site's outside ground: the weather at the site's place
-//! on the world map, falling only on outside cells in sight. Looks like the
+//! on the world map, falling only on outside cells in sight and only below the
+//! cloud base (`CurrentDungeon::weather`). Looks like the
 //! world map's (`assets/shaders/site_precipitation.wesl`). Purely visual.
 
 use bevy::asset::RenderAssetUsages;
@@ -218,8 +219,11 @@ pub fn update(
     // Worked out as `world_map::sky` does, so it matches the map outside.
     let weather = world.weather.sample(x, y, clock.hours());
     let temperature = world.climate.sample(x, y, world.params.sea_level);
+    // Nothing falls where the ground is at or above the cloud base: the
+    // server says (fog plan PR 3).
+    let falls = dungeon.weather.precipitates;
     let params = RainParams {
-        rain: weather.rain as f32,
+        rain: if falls { weather.rain as f32 } else { 0.0 },
         temperature: temperature.temperature as f32,
         spare: 0.0,
         fall_height: FALL_HEIGHT,

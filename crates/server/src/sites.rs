@@ -1,6 +1,5 @@
-//! Players in sites: entering, moving, stairs and leaving, and sending each player the cells of
-//! their level as they come to see them (or are about to), remembered with their character. Sites
-//! keep their generator version, levels' last visits and players' changes (`storage::SiteSave`).
+//! Players in sites: entering, moving, stairs, leaving, sending each player their level's cells as
+//! they come into sight. Sites keep generator versions, last visits and changes (`storage::SiteSave`).
 
 use bevy::prelude::*;
 use shared::creature::Size;
@@ -47,6 +46,7 @@ mod trade;
 pub(crate) mod traps;
 mod trees;
 mod up_down;
+mod weather;
 mod wild;
 
 pub(crate) use benches::{BenchHere, fireside, settle_held, settle_storage, share_benches};
@@ -99,6 +99,7 @@ pub(crate) use trees::{
     TreeChange, TreeNews, grow_trees, keep_tree, saved_tree, share_trees, tree_here, tree_stage,
 };
 pub(super) use up_down::{go_down, go_up};
+pub(crate) use weather::{LevelWeathers, dev_fog, tell_weather};
 pub(super) use wild::{area_level, explore, follow, leave_by_key};
 pub(crate) use wild::{found_on_map, wild_chunk};
 

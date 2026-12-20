@@ -2,7 +2,8 @@
 //! lying only on outside cells (`Cell::is_outside`), and spell fog by cell
 //! (steam at `fog::STEAM`). A cell's fog is the larger of the two. Sight lines
 //! (`line_is_clear`, `spots_are_clear`, `Sight`) add up the fog they cross;
-//! light ignores it. The server sets both; the client is told of them.
+//! light ignores it. Lying snow (fog plan PR 3) is kept here too, as weather
+//! on outside cells. The server sets them all; the client is told of them.
 
 use super::Level;
 use crate::fog::FogDensity;
@@ -48,6 +49,22 @@ impl Level {
     /// Sets the fog over the level's outside cells.
     pub fn set_outdoor_fog(&mut self, density: FogDensity) {
         self.outdoor_fog = density;
+    }
+
+    /// Whether snow lies on the level's outside cells, from the weather.
+    pub fn snow_lies(&self) -> bool {
+        self.snow_lies
+    }
+
+    /// Sets whether snow lies on the level's outside cells.
+    pub fn set_snow_lies(&mut self, lies: bool) {
+        self.snow_lies = lies;
+    }
+
+    /// Whether snow lies on `(x, y)`: an outside cell, with snow lying
+    /// (`noise::Footsteps::on_snow` quietens steps there).
+    pub fn snow_at(&self, x: i64, y: i64) -> bool {
+        self.snow_lies && self.cell(x, y).is_outside()
     }
 
     /// Whether any fog lies anywhere on the level, so lines can skip it.

@@ -138,3 +138,26 @@ fn a_blow_carries_by_its_weapons_loudness() {
     assert!(reach(Loudness::Quiet) < reach(Loudness::Ordinary));
     assert!(reach(Loudness::Ordinary) < reach(Loudness::Loud));
 }
+
+/// Fog plan PR 3: lying snow halves footsteps, on outside cells only, and no
+/// other sound.
+#[test]
+fn snow_quietens_footsteps_only() {
+    let walking = Footsteps::default();
+    let on_snow = walking.in_snow(true);
+    assert_eq!(
+        on_snow.loudness(),
+        walking.loudness() * SNOW_STEP_PER_MILLE / 1000
+    );
+    let sneaking = Footsteps {
+        sneaking: true,
+        ..Footsteps::default()
+    };
+    assert!(sneaking.in_snow(true).loudness() < sneaking.loudness());
+    let mut level = crate::dungeon::Level::new(0, 0, 3, 1);
+    level.set(0, 0, Cell::Ground);
+    level.set(1, 0, Cell::Floor);
+    assert!(!level.snow_at(0, 0));
+    level.set_snow_lies(true);
+    assert!(level.snow_at(0, 0) && !level.snow_at(1, 0));
+}

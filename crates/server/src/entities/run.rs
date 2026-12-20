@@ -89,7 +89,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
 
         // Players leave scent and are heard stepping (`steps.rs`).
         let here_now: Vec<_> = here().collect();
-        let steps = super::steps::players_steps((&spots, &here_now), last_at, scents, tick);
+        let steps = super::steps::players_steps((&spots, &here_now, level), last_at, scents, tick);
 
         // Those at rest turn to noises they hear.
         let fighting: Vec<_> = here()
@@ -229,7 +229,8 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             let through = (&taken, &mut opened);
             close_behind(mob, level, doors.as_ref(), (was_at, place), through);
             // Companions are heard stepping, paced and quieter sneaking.
-            let cost = super::steps::companion_moved(mob, (was_at, was_spot), cost, noises);
+            let cost =
+                super::steps::companion_moved((mob, level), (was_at, was_spot), cost, noises);
             mob.energy.spend(tick, mob.speed, cost);
             mob.target = mob.doing.target();
             before.after(mob);

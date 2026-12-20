@@ -259,6 +259,7 @@ pub(crate) fn answer(
         | ClientMessage::DevToHall { .. }
         | ClientMessage::DevToInn
         | ClientMessage::DevLightning
+        | ClientMessage::DevFog
         | ClientMessage::DevEnterSite { .. }
         | ClientMessage::DevGenerateSite { .. }
         | ClientMessage::DevGenerateArea(_)

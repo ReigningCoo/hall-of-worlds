@@ -11,6 +11,7 @@ mod celestial;
 mod colour_name;
 mod dev_tools;
 mod light;
+mod mist;
 mod moon;
 mod moon_path;
 mod now;

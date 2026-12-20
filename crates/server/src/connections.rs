@@ -196,8 +196,7 @@ pub struct Client {
     other_worlds: BTreeMap<WorldId, CharacterWorldSave>,
     /// What the character carries.
     pub(crate) inventory: Inventory,
-    /// Dev tools: told of every mob on its level, seen or not; mobs taking no notice of it, and
-    /// it walking through them; told items' secrets, without them being found out.
+    /// Dev tools: told of every mob on its level; ignored by mobs and walking through them; told items' secrets.
     pub(crate) detect_monsters: bool,
     pub(crate) god_mode: bool,
     pub(crate) truesight: bool,
@@ -205,9 +204,10 @@ pub struct Client {
     pub(crate) heading: shared::facing::Heading,
     /// Who the client has been told is in sight, and where.
     pub(crate) seen_entities: BTreeMap<Id, (i64, i64)>,
-    /// The way each was last told facing (`EntityLook::heading`, `Turned`), and feeling.
+    /// The way each was last told facing (`EntityLook::heading`, `Turned`), and feeling; its level's weather (`sites::tell_weather`).
     pub(crate) seen_headings: BTreeMap<Id, shared::facing::Heading>,
     pub(crate) seen_feelings: BTreeMap<Id, Feeling>,
+    pub(crate) told_weather: Option<shared::protocol::LevelWeather>,
     /// What each could be seen wearing when last told, to tell again on a change.
     pub(crate) seen_worn: BTreeMap<Id, Vec<WornLook>>,
     /// The marks each was told with, to tell again on a change.

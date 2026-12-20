@@ -66,10 +66,34 @@ fn mud_and_murky_water_are_filled_from_but_not_clean() {
 
 #[test]
 fn rain_is_caught_outside_in_steady_warm_rain() {
-    assert!(catches_rain(true, RAIN_AT, 0.5));
-    assert!(!catches_rain(false, 1.0, 0.5), "under a roof");
-    assert!(!catches_rain(true, RAIN_AT - 0.01, 0.5), "a drizzle");
-    assert!(!catches_rain(true, 1.0, 0.1), "snow");
+    assert!(catches_rain(true, RAIN_AT, 0.5, true));
+    assert!(!catches_rain(false, 1.0, 0.5, true), "under a roof");
+    assert!(!catches_rain(true, RAIN_AT - 0.01, 0.5, true), "a drizzle");
+    assert!(!catches_rain(true, 1.0, 0.1, true), "snow");
+}
+
+/// Fog plan PR 3 (owner): no Rain Water at or above the cloud base, however
+/// hard it rains below.
+#[test]
+fn no_rain_water_at_or_above_the_cloud_base() {
+    use crate::climate::ClimateSample;
+    use crate::weather::{WeatherSample, cloud_base_of, outdoors_of};
+    let weather = WeatherSample {
+        cover: 1.0,
+        rain: 0.9,
+    };
+    let climate = ClimateSample {
+        temperature: 0.6,
+        moisture: 0.7,
+    };
+    let base = cloud_base_of(weather, climate);
+    let caught = |metres| {
+        let falls = outdoors_of(weather, climate, metres, 0.0).precipitates;
+        catches_rain(true, weather.rain, climate.temperature, falls)
+    };
+    assert!(caught(base - 50));
+    assert!(!caught(base));
+    assert!(!caught(base + 800));
 }
 
 #[test]

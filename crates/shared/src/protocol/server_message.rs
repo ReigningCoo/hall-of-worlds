@@ -84,14 +84,14 @@ pub enum ServerMessage {
     ForgetWorldMap,
     /// A new whole hour has begun (`% 24` the time of day); the tide follows it.
     Hour(u32),
-    /// Lightning: `flash` where the player is (`WeatherField::lightning`, checked once a second),
-    /// and a bolt striking here, near enough to be seen, if one does (never on a player or by a
-    /// poi). One message for each bolt in sight, the flash with the first.
+    /// Lightning: `flash` where the player is (`WeatherField::lightning`, once a second), and a bolt
+    /// near enough to see, if one strikes (never on a player or by a poi), the flash with the first.
     Lightning { flash: bool, strike: Option<Strike> },
+    /// The weather on the player's level: on entering it, and when it changes (`LevelWeather`).
+    Weather(super::LevelWeather),
     /// The world's time has been moved, or now runs at another rate.
     WorldClock(WorldTime),
-    /// The server's clock has stopped or started again, at this many seconds, and every world's
-    /// time with it. While stopped, the clock in `Pong` says nothing new.
+    /// The server's clock stopped or started again at this many seconds, every world's with it.
     Paused { paused: bool, clock: f64 },
     /// The answer to `Ping`: its `sent`, and the server's clock (seconds) when
     /// answering, which every world's time is worked out from.

@@ -3,6 +3,8 @@
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
+use shared::climate::ClimateSample;
+use shared::weather::outdoors_of;
 use shared::world::GAME_HOUR_SECONDS;
 
 use super::super::lights::{FLASH_COLOUR, FLASH_LIT};
@@ -50,19 +52,25 @@ pub(super) fn work_out_moment(
                 hours,
             );
             let i = row * SKY_SIDE + column;
+            // None falls where the ground is at or above the cloud base.
+            let (climate, metres) = temperatures.places[i];
+            let falls = outdoors_of(weather, climate, metres, 0.0).precipitates;
+            let rain = if falls { weather.rain } else { 0.0 };
             data[i * 4] = (weather.cover * 255.0) as u8;
-            data[i * 4 + 1] = (weather.rain * 255.0) as u8;
+            data[i * 4 + 1] = (rain * 255.0) as u8;
             data[i * 4 + 2] = temperatures.values[i];
         }
     }
 }
 
-/// Temperature at each texture point, kept until the texture moves: it doesn't
-/// change with time.
+/// Temperature at each texture point, with its climate at sea level and its
+/// ground's height for the cloud base, kept until the texture moves: they
+/// don't change with time.
 #[derive(Default)]
 pub(super) struct Temperatures {
     origin: Option<(i64, i64)>,
     values: Vec<u8>,
+    places: Vec<(ClimateSample, i32)>,
 }
 
 impl Temperatures {
@@ -72,6 +80,7 @@ impl Temperatures {
         }
         self.origin = Some(origin);
         self.values.clear();
+        self.places.clear();
         let sea_level = world.params.sea_level;
         for row in 0..SKY_SIDE as i64 {
             for column in 0..SKY_SIDE as i64 {
@@ -79,8 +88,9 @@ impl Temperatures {
                     origin.0 + column * SKY_SPACING,
                     origin.1 + row * SKY_SPACING,
                 );
-                let temperature = world.climate.sample(x, y, sea_level).temperature;
-                self.values.push((temperature * 255.0) as u8);
+                let climate = world.climate.sample(x, y, sea_level);
+                self.values.push((climate.temperature * 255.0) as u8);
+                self.places.push((climate, world.ground.metres(x, y)));
             }
         }
     }

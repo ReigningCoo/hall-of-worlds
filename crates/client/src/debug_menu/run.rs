@@ -142,6 +142,9 @@ pub(super) fn run_actions(
             DebugAction::LightningStrikeHere => {
                 to_server.write(ToServer(ClientMessage::DevLightning));
             }
+            DebugAction::FogHere => {
+                to_server.write(ToServer(ClientMessage::DevFog));
+            }
             DebugAction::WorldTime | DebugAction::SunsAndMoons => {
                 open.toggle(action, &mut commands, &mut dom, &nodes);
             }

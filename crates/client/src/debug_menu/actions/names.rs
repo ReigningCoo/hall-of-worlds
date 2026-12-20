@@ -28,6 +28,7 @@ impl DebugAction {
             Self::Alignment => "Alignment",
             Self::LightningNow => "Lightning Now",
             Self::LightningStrikeHere => "Lightning Strike Here",
+            Self::FogHere => "Fog Here",
             Self::OpenAllDoors => "Open All Doors",
             Self::OtherFloors => "Other Floors",
             Self::PlaceFurniture => "Place Furniture",

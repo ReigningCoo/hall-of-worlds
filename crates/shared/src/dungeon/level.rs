@@ -71,6 +71,8 @@ pub struct Level {
     /// weather (`fog.rs`).
     pub(super) spell_fog: BTreeMap<(i64, i64), FogDensity>,
     pub(super) outdoor_fog: FogDensity,
+    /// Whether snow lies on the outside cells, from the weather (`fog.rs`).
+    pub(super) snow_lies: bool,
     /// Whether its walls are natural, wider at the foot (`PoiKind::natural_walls`).
     natural_walls: bool,
 }
@@ -103,6 +105,7 @@ impl Level {
             campfires: BTreeMap::new(),
             spell_fog: BTreeMap::new(),
             outdoor_fog: 0,
+            snow_lies: false,
             natural_walls: false,
         }
     }

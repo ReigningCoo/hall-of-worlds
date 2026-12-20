@@ -47,6 +47,7 @@ pub(super) fn answer_dev(
             world.lightning_asked.insert(client.entity_id());
             true
         }
+        ClientMessage::DevFog => sites::dev_fog(client, world),
         ClientMessage::DevVitals(what) => client.dev_vitals(what, world.action_clock.ticks()),
         ClientMessage::DevAlignment(change) => client.dev_alignment(change),
         ClientMessage::DevHerbs(change) => super::dev_herbs::dev_herbs(client, world, change),
