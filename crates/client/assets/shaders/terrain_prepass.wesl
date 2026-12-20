@@ -12,7 +12,8 @@ struct Sky {
     // How far between the moments when written, and Bevy's clock then.
     blend_from: f32,
     written: f32,
-    cloud_height: f32,
+    // The sea as drawn; the cloud base (alpha) is measured from it.
+    sea_level: f32,
     half: f32,
     right: vec2<f32>,
     towards: vec2<f32>,

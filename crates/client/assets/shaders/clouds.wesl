@@ -1,7 +1,10 @@
-// The world map's cloud layer: a see-through sheet straight above the terrain
-// window, ending in the same hard edge (the mesh is cut to it), its shape from the low-resolution sky texture with some fine detail added.
+// The world map's cloud layer: a see-through sheet over the terrain window,
+// ending in the same hard edge (the mesh is cut to it), its shape from the
+// low-resolution sky texture with some fine detail added. The mesh is a flat
+// grid round the player, lifted here to the cloud base (the texture's alpha),
+// so peaks above it rise through the sheet.
 
-import bevy_pbr::render::{forward_io::VertexOutput, mesh_view_bindings::globals};
+import bevy_pbr::render::mesh_view_bindings::{globals, view};
 
 struct Sky {
     origin_a: vec2<f32>,
@@ -10,7 +13,8 @@ struct Sky {
     // How far between the moments when written, and Bevy's clock then.
     blend_from: f32,
     written: f32,
-    cloud_height: f32,
+    // The sea as drawn; the cloud base (alpha) is measured from it.
+    sea_level: f32,
     half: f32,
     right: vec2<f32>,
     towards: vec2<f32>,
@@ -38,12 +42,41 @@ fn blend_now() -> f32 {
 }
 
 // The sky here: two moments of it, faded between so it changes smoothly.
+// Level 0, as vertex shaders have no level of detail of their own.
 fn sky_at(place: vec2<f32>) -> vec4<f32> {
     return mix(
-        textureSample(sky_a, sky_sampler, (place - sky.origin_a) / sky.extent),
-        textureSample(sky_b, sky_sampler, (place - sky.origin_b) / sky.extent),
+        textureSampleLevel(sky_a, sky_sampler, (place - sky.origin_a) / sky.extent, 0.0),
+        textureSampleLevel(sky_b, sky_sampler, (place - sky.origin_b) / sky.extent, 0.0),
         blend_now(),
     );
+}
+
+// Drawn units above the sea at an alpha of 1: `BASE_SPAN` in
+// `world_map/sky/base.rs` (255 steps of 20 m).
+const BASE_SPAN: f32 = 51.0;
+
+struct Vertex {
+    @location(0) position: vec3<f32>,
+}
+
+struct Output {
+    @builtin(position) clip: vec4<f32>,
+    // Where on the map, in grid units.
+    @location(0) place: vec2<f32>,
+}
+
+@vertex
+fn vertex(in: Vertex) -> Output {
+    var out: Output;
+    out.place = sky.centre + in.position.xz;
+    // Not drawn at all with the Clouds setting off.
+    if sky.shown.x < 0.5 {
+        out.clip = vec4<f32>(0.0, 0.0, 2.0, 1.0);
+        return out;
+    }
+    let base = sky.sea_level + sky_at(out.place).a * BASE_SPAN;
+    out.clip = view.clip_from_world * vec4<f32>(out.place.x, base, out.place.y, 1.0);
+    return out;
 }
 
 // The thickest cloud still lets this much of the map show.
@@ -80,9 +113,9 @@ fn smooth_noise(p: vec2<f32>) -> f32 {
 const TURN: mat2x2<f32> = mat2x2<f32>(0.8, 0.6, -0.6, 0.8);
 
 @fragment
-fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
+fn fragment(in: Output) -> @location(0) vec4<f32> {
     // The whole block takes the look of its middle.
-    let place = (floor(in.world_position.xz / BLOCK) + 0.5) * BLOCK;
+    let place = (floor(in.place / BLOCK) + 0.5) * BLOCK;
     let cell = sky_at(place);
 
     let wrapped = place % 4096.0;

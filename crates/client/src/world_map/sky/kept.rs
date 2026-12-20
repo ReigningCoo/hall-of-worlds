@@ -25,7 +25,7 @@ pub(super) fn looks_like(stored: &SkyParams, new: &SkyParams, now: f32) -> bool 
         && stored.origin_b == new.origin_b
         && stored.extent == new.extent
         && near(blend_at(stored, now), new.blend_from)
-        && stored.cloud_height == new.cloud_height
+        && stored.sea_level == new.sea_level
         && stored.half == new.half
         && stored.right == new.right
         && stored.towards == new.towards

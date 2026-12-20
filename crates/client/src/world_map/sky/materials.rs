@@ -22,7 +22,9 @@ pub struct SkyParams {
     pub(super) blend_from: f32,
     /// Bevy's clock (`globals.time`, wrapped) when written.
     pub(super) written: f32,
-    pub(super) cloud_height: f32,
+    /// The sea's level as drawn: the cloud base (the sky texture's alpha) is
+    /// measured from it.
+    pub(super) sea_level: f32,
     /// The terrain window (see `ViewSquare`).
     pub(super) half: f32,
     pub(super) right: Vec2,
@@ -77,6 +79,11 @@ pub struct CloudMaterial {
 }
 
 impl Material for CloudMaterial {
+    /// Lifts the sheet to the cloud base.
+    fn vertex_shader() -> ShaderRef {
+        "shaders/clouds.wesl".into()
+    }
+
     fn fragment_shader() -> ShaderRef {
         "shaders/clouds.wesl".into()
     }
@@ -91,6 +98,20 @@ impl Material for CloudMaterial {
 
     fn enable_shadows() -> bool {
         false
+    }
+
+    /// The sheet has only positions.
+    fn specialize(
+        _pipeline: &MaterialPipeline,
+        descriptor: &mut RenderPipelineDescriptor,
+        layout: &MeshVertexBufferLayoutRef,
+        _key: MaterialPipelineKey<Self>,
+    ) -> Result<(), SpecializedMeshPipelineError> {
+        let vertex_layout = layout
+            .0
+            .get_layout(&[Mesh::ATTRIBUTE_POSITION.at_shader_location(0)])?;
+        descriptor.vertex.buffers = vec![vertex_layout];
+        Ok(())
     }
 }
 

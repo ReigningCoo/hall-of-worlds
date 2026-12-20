@@ -11,7 +11,8 @@ struct Sky {
     // How far between the moments when written, and Bevy's clock then.
     blend_from: f32,
     written: f32,
-    cloud_height: f32,
+    // The sea as drawn; the cloud base (alpha) is measured from it.
+    sea_level: f32,
     half: f32,
     right: vec2<f32>,
     towards: vec2<f32>,
@@ -69,6 +70,9 @@ const HAIL_ABOVE: f32 = 0.8;
 const DROP_TILE: f32 = 600.0;
 // The lowest anything falls: below every shore.
 const LOWEST: f32 = 15.0;
+// Drawn units above the sea at an alpha of 1: `BASE_SPAN` in
+// `world_map/sky/base.rs`.
+const BASE_SPAN: f32 = 51.0;
 
 @vertex
 fn vertex(in: Vertex) -> Output {
@@ -121,7 +125,9 @@ fn vertex(in: Vertex) -> Output {
         out.is_round = 1.0;
     }
 
-    let fall = sky.cloud_height - LOWEST;
+    // From the cloud base (alpha), which is above the ground wherever
+    // anything falls.
+    let fall = max(sky.sea_level + cell.a * BASE_SPAN - LOWEST, 1.0);
     let height = LOWEST + fall * fract(in.seed.y - globals.time * speed / fall);
     let view_right = view.world_from_view[0].xyz;
     let place = vec3<f32>(ground.x, height, ground.y)
