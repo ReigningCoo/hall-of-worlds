@@ -7,7 +7,10 @@
 #   Windows, macOS and Linux, built from the same commit as the image
 # - the Android app (`cargo xtask package-android`), from the same commit
 # - the iOS app (`cargo xtask package-ios`: the simulator's app zipped and an
-#   unsigned .ipa), from the same commit
+#   .ipa), from the same commit, signed for App Store Connect and uploaded to
+#   TestFlight (`cargo xtask upload-ios`, internal testing) when the IOS_*
+#   and APP_STORE_CONNECT_* secrets are set: as a night only builds when
+#   something has merged, at most one TestFlight build a day
 # The web client also gets deltas (`cargo xtask web-deltas`) from the last
 # `PAST_NIGHTLIES` nightlies' wasm, read back out of their images exactly as
 # they were served, so a browser that played on a nightly server in the past
@@ -254,6 +257,10 @@ jobs:
     needs: image
     if: needs.image.outputs.build == 'true'
     runs-on: macos-latest
+    env:
+      # Whether to upload: both the signing and the App Store Connect
+      # secrets are set (secrets can't be read in a step's `if`).
+      UPLOAD: ${{ secrets.IOS_TEAM_ID != '' && secrets.APP_STORE_CONNECT_KEY_ID != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -265,15 +272,31 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ios
-      # The simulator's app zipped and an unsigned .ipa (no signing until
-      # there is an Apple Developer account).
-      - run: cargo xtask package-ios
+      # The simulator's app zipped and an .ipa, signed for App Store Connect
+      # with these secrets, or unsigned without them (as on forks).
+      - name: Build the app
+        env:
+          IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: cargo xtask package-ios
       - uses: actions/upload-artifact@v7
         with:
           name: hall-of-worlds-iOS-${{ needs.image.outputs.date }}-${{ needs.image.outputs.short }}
           path: target/ios
           retention-days: 14
           if-no-files-found: error
+      # To TestFlight: shows there once Apple has processed it. A failed
+      # upload doesn't hold back the night's tags: the builds themselves worked.
+      - name: Upload to TestFlight
+        if: env.UPLOAD == 'true'
+        continue-on-error: true
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
+        run: cargo xtask upload-ios
 
   tag:
     name: Tag the image

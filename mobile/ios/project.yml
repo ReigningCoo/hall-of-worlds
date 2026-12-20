@@ -43,7 +43,18 @@ targets:
         # The libraries and frameworks the game needs are passed by xtask
         # (what rustc says the static library needs), with -lclient.
         DEAD_CODE_STRIPPING: YES
-        # Unsigned until there is an Apple Developer account.
+        # Unsigned by default (the simulator's app, and forks without the
+        # secrets); `cargo xtask package-ios` turns signing on from the
+        # command line when it archives the phone's app for App Store
+        # Connect.
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: ""
+schemes:
+  # `xcodebuild archive` needs a scheme (the signed build for TestFlight).
+  HallOfWorlds:
+    build:
+      targets:
+        HallOfWorlds: all
+    archive:
+      config: Release

@@ -39,9 +39,17 @@ Tasks:
           Android NDK and SDK, Java 17 and Gradle: built in CI.
   package-ios
           The iOS app in ios/ in cargo's target folder: the simulator's
-          app zipped and an unsigned .ipa (64-bit ARM), from static
-          libraries, XcodeGen and xcodebuild in mobile/ios/. Needs macOS,
-          Xcode and XcodeGen: built in CI.
+          app zipped and an .ipa (64-bit ARM), from static libraries,
+          XcodeGen and xcodebuild in mobile/ios/. The .ipa is signed for
+          App Store Connect with IOS_CERTIFICATE_P12_BASE64,
+          IOS_CERTIFICATE_PASSWORD, IOS_PROFILE_BASE64 and IOS_TEAM_ID,
+          or unsigned without them. Needs macOS, Xcode and XcodeGen:
+          built in CI.
+  upload-ios
+          Send the signed .ipa package-ios made to App Store Connect
+          (TestFlight) with xcrun altool and the API key from
+          APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID and
+          APP_STORE_CONNECT_KEY_BASE64. Needs macOS and Xcode: run in CI.
   latest  Debug build with the debug API, copied with the assets into
           latest/ in cargo's target folder as hall-of-worlds-latest, with
           play.cmd to start it (debug API on port 15712): a copy to play
