@@ -19,4 +19,9 @@ impl Level {
             None => self.tree_kinds.remove(&(x, y)),
         };
     }
+
+    /// Every wild tree's kind that is known, by cell.
+    pub fn tree_kinds(&self) -> impl Iterator<Item = ((i64, i64), TreeKind)> + '_ {
+        self.tree_kinds.iter().map(|(&at, &kind)| (at, kind))
+    }
 }

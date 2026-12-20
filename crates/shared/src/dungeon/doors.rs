@@ -66,6 +66,11 @@ impl Level {
         self.locked.contains(&(x, y))
     }
 
+    /// Every door known to be locked, by cell.
+    pub fn locked_doors(&self) -> impl Iterator<Item = (i64, i64)> + '_ {
+        self.locked.iter().copied()
+    }
+
     /// Marks the door at `(x, y)` locked or not. A locked door is closed.
     pub fn set_locked(&mut self, x: i64, y: i64, locked: bool) {
         if locked {

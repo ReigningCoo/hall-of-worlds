@@ -74,7 +74,7 @@ impl StairsStyle {
 
 /// A staircase on a walkable cell. Using it takes you to `to`, where you
 /// arrive on the matching staircase.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Stairs {
     pub x: i64,
     pub y: i64,

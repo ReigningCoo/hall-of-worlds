@@ -47,6 +47,7 @@ mod for_poi;
 mod generator;
 mod level;
 mod poi_look;
+mod saved;
 #[allow(clippy::module_inception)]
 mod site;
 mod stairs;

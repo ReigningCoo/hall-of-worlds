@@ -34,12 +34,16 @@ pub enum LevelGround {
     },
     /// A cave level's gentle swell, from this number.
     Cave { seed: u64 },
+    /// A Saved Area's level: the heights stored with it
+    /// (`saved_area::SavedLevel::heights`), as they are.
+    Saved(Relief),
 }
 
 impl LevelGround {
     /// The ground of level `index` of `poi`'s `site` (`level` being that
     /// level): its first level is the land's when it is set into the
-    /// wilderness whole; a cave's other levels swell; the rest is flat.
+    /// wilderness whole; a cave's other levels swell; the rest is flat. A
+    /// Saved Area's levels have the heights stored with them, or are flat.
     pub fn of_site(
         wild: &Wilderness,
         ground: &WorldGround,
@@ -47,6 +51,9 @@ impl LevelGround {
         index: u32,
         level: &SiteLevel,
     ) -> Self {
+        if site.is_saved() {
+            return site.saved_relief(index).map_or(Self::Flat, Self::Saved);
+        }
         if index == 0 {
             let cutout = Cutout::new(wild, poi, level);
             if let Some(offset) = cutout.offset() {
@@ -80,6 +87,7 @@ impl LevelGround {
                 heights.relevel_by(flats, |x, y| !level.cell(x - ox, y - oy).is_outside());
                 Some(Relief::of_land(&heights, level.bounds(), *offset, stairs))
             }
+            Self::Saved(relief) => Some(relief.clone()),
             Self::Cave { seed } => {
                 let mut relief = cave::cave(level, *seed);
                 relief.level_stairs(stairs);

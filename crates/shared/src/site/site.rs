@@ -32,6 +32,8 @@ pub(super) enum Plan {
     DevArea(super::dev_area::Plan),
     /// The Way Inn (`shared::inn`), fixed: nothing to plan.
     Inn,
+    /// A Saved Area's levels as stored (`Site::from_saved`), checked.
+    Saved(std::sync::Arc<crate::saved_area::SavedArea>),
 }
 
 impl Site {
@@ -56,7 +58,6 @@ impl Site {
         generator: Generator,
     ) -> Option<Self> {
         let ruin = generator.ruin();
-        let ruined = ruin > 0;
         let plan = match generator {
             Generator::Building(options) if version == generator.version() => {
                 Plan::Building(super::building::Plan::new(&options, seed))
@@ -105,13 +106,18 @@ impl Site {
             Generator::Inn if version == INN_VERSION => Plan::Inn,
             _ => return None,
         };
-        Some(Self {
+        Some(Self::of_plan(kind, seed, ruin, plan))
+    }
+
+    /// A site of `plan`, ruined `ruin` (0 to 5).
+    pub(super) fn of_plan(kind: PoiKind, seed: Seed, ruin: u8, plan: Plan) -> Self {
+        Self {
             kind,
             seed,
             plan,
-            ruined,
+            ruined: ruin > 0,
             ruin,
-        })
+        }
     }
 
     /// Whether it is a ruined building, and is named as one.
@@ -134,13 +140,14 @@ impl Site {
         matches!(
             self.plan,
             Plan::Building(_) | Plan::Farm(_) | Plan::Herbalist(_) | Plan::Inn
-        )
+        ) || matches!(&self.plan, Plan::Saved(_) if super::saved::goes_up(self.kind))
     }
 
     /// Whether it is a cave (or a dug dungeon): its levels' floors swell
     /// (`relief::LevelGround::Cave`).
     pub fn is_cave(&self) -> bool {
         matches!(self.plan, Plan::Cave(_))
+            || matches!(&self.plan, Plan::Saved(_) if super::saved::is_cave(self.kind))
     }
 
     /// A bandit camp's campfire cell, which its bandits keep burning; `None`
@@ -159,6 +166,7 @@ impl Site {
             Plan::Building(plan) => plan.has_basement(),
             Plan::Farm(plan) => plan.has_basement(),
             Plan::Herbalist(plan) => plan.house().has_basement(),
+            Plan::Saved(area) => area.basement,
             _ => false,
         }
     }
@@ -178,6 +186,7 @@ impl Site {
             Plan::Farm(plan) => plan.levels(),
             Plan::Herbalist(plan) => plan.house().floors(),
             Plan::Inn => crate::inn::FLOORS,
+            Plan::Saved(area) => area.levels.len() as u32,
         }
     }
 
@@ -187,6 +196,9 @@ impl Site {
     /// `furnishings::furnish_rooms`; a Dev Area's building brings its own).
     pub fn level(&self, index: u32) -> SiteLevel {
         assert!(index < self.levels(), "no level {index}");
+        if let Plan::Saved(area) = &self.plan {
+            return super::saved::level(area, index);
+        }
         let mut level = match &self.plan {
             Plan::Building(plan) => plan.level(index),
             Plan::Cave(plan) => plan.level(index),
@@ -197,6 +209,7 @@ impl Site {
             Plan::BanditCamp(plan) => plan.level(),
             Plan::DevArea(plan) => plan.level(),
             Plan::Inn => crate::inn::level(index).expect("checked above"),
+            Plan::Saved(_) => unreachable!("returned above"),
         };
         // A Dev Area's building brings its own furniture; the inn's comes
         // from its own fixed places (The Way Inn plan, PR 5).
@@ -241,7 +254,7 @@ impl Site {
         let cellar =
             crate::cellar::cellar_level(self.kind, self.seed, self.levels(), self.has_basement());
         let dev_room = matches!(&self.plan, Plan::DevArea(plan) if !plan.may_have_cellar());
-        let inn = matches!(self.plan, Plan::Inn);
+        let inn = matches!(self.plan, Plan::Inn | Plan::Saved(_));
         if cellar != Some(index) || dev_room || inn {
             return Vec::new();
         }
