@@ -152,6 +152,8 @@ pub(super) struct FogField {
     pub(super) rect: Option<CellRect>,
     pub(super) mists: Vec<Mist>,
     pub(super) image: Option<Handle<Image>>,
+    /// Counts each time the picture is made or written again.
+    pub(super) written: u32,
 }
 
 impl FogField {

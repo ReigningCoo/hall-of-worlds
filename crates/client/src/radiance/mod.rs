@@ -19,6 +19,7 @@ mod debug_api;
 mod direct;
 mod disc_material;
 mod discs;
+mod fog;
 #[cfg(feature = "debug-api")]
 mod gpu_times;
 mod jump_flood;
@@ -38,6 +39,7 @@ use bevy::prelude::*;
 use bevy::sprite_render::Material2dPlugin;
 
 use crate::common::GameView;
+use crate::dungeon_map::fog::FogFielded;
 use crate::dungeon_map::radiance_floors::MaskPlaced;
 
 /// The scene's pixels each way for each of cascade 0's probes.
@@ -105,13 +107,14 @@ impl Plugin for RadiancePlugin {
                 walls::rebuild_walls,
                 areas::rebuild_areas,
                 discs::sync_discs,
-                (cascades::tune, bounce::tune, light::tune),
+                (cascades::tune, bounce::tune, light::tune, fog::tune),
                 direct::send_direct,
                 show::show,
                 stats::add_stats,
             )
                 .chain()
                 .after(MaskPlaced)
+                .after(FogFielded)
                 .run_if(in_state(GameView::Dungeon)),
         )
         .add_systems(OnExit(GameView::Dungeon), setting::switch_off);

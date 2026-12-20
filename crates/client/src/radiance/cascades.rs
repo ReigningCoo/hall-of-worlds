@@ -3,7 +3,8 @@
 //! light (RGB) and how much got through (β, alpha), and, if any did, adds
 //! the cascade above's light from there on: its four nearest probes
 //! interpolated, and its directions within this one averaged
-//! (`L[a,c] = L[a,b] + β·L[b,c]`).
+//! (`L[a,c] = L[a,b] + β·L[b,c]`). Fog along the way lowers β and adds the
+//! light it scatters (`fog`).
 
 use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
@@ -11,6 +12,7 @@ use bevy::shader::ShaderRef;
 use bevy::sprite_render::Material2d;
 
 use super::direct::DirectParams;
+use super::fog::FogParams;
 use super::jump_flood::FINISHED;
 use super::pass::CascadePass;
 use super::targets::Targets;
@@ -58,6 +60,14 @@ pub(super) struct CascadeMaterial {
     /// The scene before bounces, for walls alone (`direct`'s lines).
     #[texture(5)]
     raw: Handle<Image>,
+    /// Fog crossed (`fog`): how, the field (linear) and last frame's light.
+    #[uniform(6)]
+    pub(super) fog: FogParams,
+    #[texture(7)]
+    #[sampler(8)]
+    pub(super) fog_field: Handle<Image>,
+    #[texture(9)]
+    light: Handle<Image>,
 }
 
 impl CascadeMaterial {
@@ -71,6 +81,9 @@ impl CascadeMaterial {
             above: above.clone(),
             direct: DirectParams::default(),
             raw: targets.raw.clone(),
+            fog: FogParams::default(),
+            fog_field: targets.none.clone(),
+            light: targets.light.clone(),
         }
     }
 }

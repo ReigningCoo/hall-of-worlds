@@ -47,6 +47,10 @@ struct Params {
     gain: Option<f32>,
     bounce: Option<f32>,
     steps: Option<u32>,
+    /// Light through a cell of the thickest fog is `e^-fog` (0 leaves fog
+    /// out of the light), and the share of the light in it scattered back.
+    fog: Option<f32>,
+    scatter: Option<f32>,
 }
 
 fn show_named(name: &str) -> Option<Show> {
@@ -61,7 +65,7 @@ fn show_named(name: &str) -> Option<Show> {
 }
 
 /// `client.radiance {floats?, field?, bilinear?, disc_moving?, disc_fixed?, direct?, show?, per_cell?, most?, branching?, cascades?,
-/// interval?, strength?, gain?, bounce?, steps?}`: answers the level, the
+/// interval?, strength?, gain?, bounce?, steps?, fog?, scatter?}`: answers the level, the
 /// tuning after the change (until the level or `floats` changes it again),
 /// whether it draws, the area it covers, the smoothed frame time and the
 /// last frame's GPU time by pass, and the probe grid.
@@ -131,6 +135,10 @@ fn radiance(
     new.gain = asked.gain.unwrap_or(new.gain);
     new.bounce = asked.bounce.unwrap_or(new.bounce);
     new.steps = asked.steps.map_or(new.steps, |steps| steps.clamp(1, 64));
+    new.fog = asked.fog.map_or(new.fog, |fog| fog.clamp(0.0, 32.0));
+    new.scatter = asked
+        .scatter
+        .map_or(new.scatter, |scatter| scatter.clamp(0.0, 0.95));
     tuning.set_if_neq(new);
     let atlases: Vec<_> = (0..new.cascades)
         .map(|i| new.atlas_of(base_probes(&grid), i).to_array())
@@ -158,6 +166,8 @@ fn radiance(
         "gain": new.gain,
         "bounce": new.bounce,
         "steps": new.steps,
+        "fog": new.fog,
+        "scatter": new.scatter,
         "frame_ms": frame.0,
         "gpu_ms": gpu_times(&store),
         "area": grid.0.map(|g| [g.min.to_array(), g.max.to_array()]),
