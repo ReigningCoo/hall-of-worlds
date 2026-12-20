@@ -1,14 +1,15 @@
 //! Dev Area's and Create Mob's choices kept between runs (`Preferences`), so
 //! their panels open as last left, and Regenerate Dev Area, which makes the last
-//! area again without opening its panel.
+//! area (or Saved Area) again without opening its panel.
 
 use bevy::prelude::*;
 use shared::creature::CreatureKind;
-use shared::protocol::{ClientMessage, DevMob};
+use shared::protocol::DevMob;
 use shared::site::{DEV_AREA_SIZES, DevLayout};
 
 use super::DevAreaForm;
 use super::create_mob::ATTITUDES;
+use super::saved_areas::{SAVED_PREFIX, saved_label};
 use crate::common::{CreateMobOrder, CreateMobPrefs, DevAreaPrefs, Preferences};
 use crate::connection::ToServer;
 use crate::debug_menu::DebugAction;
@@ -65,7 +66,7 @@ fn regenerate(
 ) {
     for &action in actions.read() {
         if action == DebugAction::RegenerateDevArea {
-            to_server.write(ToServer(ClientMessage::DevGenerateArea(form.area())));
+            to_server.write(ToServer(form.message()));
         }
     }
 }
@@ -85,7 +86,10 @@ pub(super) fn dev_area_prefs(form: &DevAreaForm) -> DevAreaPrefs {
     };
     DevAreaPrefs {
         size: form.size,
-        generator: form.layout.name(),
+        generator: match &form.saved {
+            Some(name) => saved_label(name),
+            None => form.layout.name(),
+        },
         mobs,
         count: form.count,
         seed: form.seed.clone(),
@@ -106,6 +110,7 @@ pub(super) fn dev_area_form(kept: &DevAreaPrefs, seeds_made: i64) -> DevAreaForm
             start.size
         },
         layout: DevLayout::named(&kept.generator).unwrap_or(start.layout),
+        saved: kept.generator.strip_prefix(SAVED_PREFIX).map(str::to_owned),
         mobs,
         count: kept.count.max(1),
         seed: kept.seed.clone(),

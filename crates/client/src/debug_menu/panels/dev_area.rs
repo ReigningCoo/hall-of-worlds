@@ -1,9 +1,14 @@
 //! The Dev Area panel (owner's design): size, layout, who is in it and how many,
-//! and a seed of any words, then Generate, which goes straight in.
+//! and a seed of any words, then Generate, which goes straight in. The
+//! Generator also lists the Saved Areas (`saved_areas`), for which size and
+//! seed don't count.
 
 use bevy::prelude::*;
 use shared::creature::CreatureKind;
+use shared::protocol::{ClientMessage, SavedAreaAsk};
 use shared::site::{DEV_AREA_SIZES, DevArea, DevLayout, DevMobs, MOST_DEV_MOBS};
+
+use super::saved_areas::{SavedAreaNames, saved_label};
 
 use crate::dom::Template;
 use crate::html;
@@ -15,6 +20,8 @@ use crate::widgets::UiId;
 pub(in crate::debug_menu) struct DevAreaForm {
     pub(super) size: u16,
     pub(super) layout: DevLayout,
+    /// A Saved Area chosen in the Generator instead of `layout`, by name.
+    pub(super) saved: Option<String>,
     /// `None` for Default, `Some(None)` for None, else the kind.
     pub(super) mobs: Option<Option<CreatureKind>>,
     pub(super) count: u8,
@@ -28,6 +35,7 @@ impl Default for DevAreaForm {
         Self {
             size: DEV_AREA_SIZES[1],
             layout: DevLayout::Empty,
+            saved: None,
             mobs: None,
             count: 3,
             seed: String::new(),
@@ -39,21 +47,60 @@ impl Default for DevAreaForm {
 impl DevAreaForm {
     /// What to ask the server to make, as the panel says.
     pub(super) fn area(&self) -> DevArea {
-        let mobs = match self.mobs {
+        DevArea {
+            size: self.size,
+            layout: self.layout,
+            mobs: self.dev_mobs(),
+            seed: DevArea::seed_from_text(&self.seed),
+        }
+        .checked()
+    }
+
+    /// What Generate asks: the Saved Area chosen, with the mobs chosen, or
+    /// the area.
+    pub(super) fn message(&self) -> ClientMessage {
+        match &self.saved {
+            Some(name) => ClientMessage::DevSavedArea(SavedAreaAsk::Enter {
+                name: name.clone(),
+                mobs: self.area().mobs,
+            }),
+            None => ClientMessage::DevGenerateArea(self.area()),
+        }
+    }
+
+    fn dev_mobs(&self) -> DevMobs {
+        match self.mobs {
             None => DevMobs::Default,
             Some(None) => DevMobs::None,
             Some(Some(kind)) => DevMobs::Kind {
                 kind,
                 count: self.count,
             },
-        };
-        DevArea {
-            size: self.size,
-            layout: self.layout,
-            mobs,
-            seed: DevArea::seed_from_text(&self.seed),
         }
-        .checked()
+    }
+
+    /// The Generator's choice: the layouts, then the Saved Areas listed.
+    pub(super) fn generator_index(&self, saved: &SavedAreaNames) -> usize {
+        let layouts = DevLayout::all();
+        let listed = self
+            .saved
+            .as_ref()
+            .and_then(|name| saved.0.iter().position(|it| it == name));
+        match listed {
+            Some(at) => layouts.len() + at,
+            None => layouts.iter().position(|&l| l == self.layout).unwrap_or(0),
+        }
+    }
+
+    pub(super) fn choose_generator(&mut self, index: usize, saved: &SavedAreaNames) {
+        let layouts = DevLayout::all();
+        match layouts.get(index) {
+            Some(&layout) => {
+                self.layout = layout;
+                self.saved = None;
+            }
+            None => self.saved = saved.0.get(index - layouts.len()).cloned(),
+        }
     }
 
     /// Whether a count goes with the mobs chosen.
@@ -161,8 +208,9 @@ impl DevAreaChoice {
         }
     }
 
-    /// What it offers, in order.
-    pub(super) fn options(self) -> Vec<String> {
+    /// What it offers, in order: the Generator's Saved Areas after its
+    /// layouts.
+    pub(super) fn options(self, saved: &SavedAreaNames) -> Vec<String> {
         match self {
             Self::Size => DEV_AREA_SIZES
                 .iter()
@@ -171,6 +219,7 @@ impl DevAreaChoice {
             Self::Layout => DevLayout::all()
                 .into_iter()
                 .map(|layout| layout.name())
+                .chain(saved.0.iter().map(|name| saved_label(name)))
                 .collect(),
             Self::Mobs => {
                 let kinds = CreatureKind::ALL.iter().map(|kind| kind.def().name);

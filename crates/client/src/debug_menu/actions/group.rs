@@ -78,7 +78,8 @@ impl DebugAction {
             | Self::FogHere
             | Self::GeneratePoi
             | Self::DevArea
-            | Self::RegenerateDevArea => Group::World,
+            | Self::RegenerateDevArea
+            | Self::SaveArea => Group::World,
             Self::Accounts => Group::AdminTools,
         }
     }
