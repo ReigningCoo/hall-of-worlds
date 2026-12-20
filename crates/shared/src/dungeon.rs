@@ -12,11 +12,11 @@
 mod bars;
 mod campfires;
 mod cell;
-mod clouds;
 mod darkness;
 mod decor;
 mod doors;
 mod felled;
+mod fog;
 mod fruit;
 mod fungi;
 mod furniture;

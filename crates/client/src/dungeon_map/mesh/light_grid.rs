@@ -82,7 +82,7 @@ impl LightGrid {
 /// it fades slowly at first, then faster, to nothing just beyond the radius.
 pub fn reach(level: &Level, (x, y): (i64, i64), radius: u32) -> Vec<((i64, i64), f32)> {
     let mut reached = Sight::new(level);
-    reached.add_view(level, x, y, Some(radius));
+    reached.add_light(level, x, y, Some(radius));
     let reach = radius as f32 + 1.0;
     let r = i64::from(radius);
     let mut lit = Vec::new();

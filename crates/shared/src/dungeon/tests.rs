@@ -137,7 +137,12 @@ fn walls_block_only_where_they_stand() {
     let mut level = Level::test_room();
     // Beside a column, along a line that crosses its cell off centre.
     level.set(2, 0, Cell::Wall);
-    assert!(clear_line(&level, (0, -10), (160, 30)));
+    assert!(clear_line(
+        &level,
+        (0, -10),
+        (160, 30),
+        crate::fog::Through::Sight
+    ));
     let mut sight = Sight::new(&level);
     sight.add_view(&level, 0, 0, None);
     // Straight through it is hidden, the cells either side are not.

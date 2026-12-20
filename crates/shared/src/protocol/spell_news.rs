@@ -16,9 +16,14 @@ pub enum SpellNews {
     Where(Shown),
     /// An effect step landed on whoever stands at these spots.
     Landed { on: Vec<Spot>, look: Look },
-    /// Steam left clouds over these cells, blocking sight for `millis` real
-    /// milliseconds (magic plan PR 11).
-    Clouds { cells: Vec<(i64, i64)>, millis: u32 },
+    /// A spell left fog over these cells, `density` thick (`fog::FogDensity`;
+    /// steam `fog::STEAM`, blocking sight), for `millis` real milliseconds
+    /// (magic plan PR 11, fog plan PR 2).
+    Clouds {
+        cells: Vec<(i64, i64)>,
+        millis: u32,
+        density: crate::fog::FogDensity,
+    },
     /// A Light lit these cells, its light reaching `reach` cells round each,
     /// for `millis` real milliseconds (magic plan PR 13); drawn only.
     Light {

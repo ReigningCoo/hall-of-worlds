@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::{Cell, WallBar, WallShape, bars_of};
 use crate::decor::{Decor, DecorSlot};
 use crate::door::Swing;
+use crate::fog::FogDensity;
 use crate::fruit::FruitPlant;
 use crate::fungus::FungusPatch;
 use crate::furniture::Piece;
@@ -66,9 +67,10 @@ pub struct Level {
     pub(super) tree_kinds: BTreeMap<(i64, i64), TreeKind>,
     /// Campfires burning, by cell: pieces of kindling left (`campfires.rs`).
     pub(super) campfires: BTreeMap<(i64, i64), u8>,
-    /// Clouds of steam from spells, by cell: sight passes into them but not
-    /// through (`clouds.rs`).
-    pub(super) clouds: BTreeSet<(i64, i64)>,
+    /// Spell fog by cell (steam), and the fog over outside cells from the
+    /// weather (`fog.rs`).
+    pub(super) spell_fog: BTreeMap<(i64, i64), FogDensity>,
+    pub(super) outdoor_fog: FogDensity,
     /// Whether its walls are natural, wider at the foot (`PoiKind::natural_walls`).
     natural_walls: bool,
 }
@@ -99,7 +101,8 @@ impl Level {
             felled: BTreeMap::new(),
             tree_kinds: BTreeMap::new(),
             campfires: BTreeMap::new(),
-            clouds: BTreeSet::new(),
+            spell_fog: BTreeMap::new(),
+            outdoor_fog: 0,
             natural_walls: false,
         }
     }
