@@ -24,6 +24,7 @@ mod sky;
 
 pub use colours::SurfaceColours;
 pub use grid::{Grid, GridAsk, ProbeGrid};
+pub(super) use models::ModelPlace;
 pub use sky::Daylight;
 
 /// How each surface takes radiance's light.
@@ -68,7 +69,7 @@ impl Plugin for Floors {
 
 /// Radiance's light while it lights this level: never in the Hall of
 /// Worlds, lit evenly.
-fn wanted(light: &RadianceLight, dungeon: &CurrentDungeon) -> Option<RadianceLit> {
+pub(super) fn wanted(light: &RadianceLight, dungeon: &CurrentDungeon) -> Option<RadianceLit> {
     let in_hall = matches!(
         dungeon.info.as_ref().map(|info| &info.kind),
         Some(LevelKind::Hall { .. })

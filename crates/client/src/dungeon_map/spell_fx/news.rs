@@ -20,8 +20,8 @@ pub(super) enum Queued {
     Landed(Vec<Spot>, Look),
     /// A missile landing.
     Struck(Spot, Look),
-    /// Clouds over these cells, for this many seconds, in this colour
-    /// (a spell's steam, a trap's fire, spores or dust).
+    /// Clouds over these cells, for this many seconds, in this colour (a
+    /// trap's fire, spores or dust; spells' fog is `fog`'s).
     Clouds(Vec<(i64, i64)>, f32, LinearRgba),
 }
 
@@ -57,17 +57,6 @@ pub(crate) fn take_news(
             }
             ServerMessage::Spell(SpellNews::Landed { on, look }) => {
                 queue.pending.push(Queued::Landed(on.clone(), *look));
-            }
-            ServerMessage::Spell(SpellNews::Clouds {
-                cells,
-                millis,
-                density,
-            }) => {
-                let seconds = *millis as f32 / 1000.0;
-                let steam = super::clouds::fog_colour(*density);
-                queue
-                    .pending
-                    .push(Queued::Clouds(cells.clone(), seconds, steam));
             }
             ServerMessage::Spell(SpellNews::TrapBurst(burst)) => {
                 let seconds = f32::from(burst.seconds);

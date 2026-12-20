@@ -39,6 +39,7 @@ None: other modules read `common::RadianceLight` (`RadianceLit`); this module re
 ## Used by
 
 - `dungeon_map` (`radiance_floors.rs`): the lit surfaces' `SightMask` take `RadianceLight`'s light texture and cascade 0 (upright faces by direction).
+- `dungeon_map` (`fog/`): the fog's slices read the light texture where they are, through models' place picture (fog plan PR 5).
 
 ## Notes
 

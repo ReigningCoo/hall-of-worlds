@@ -15,9 +15,9 @@ use crate::common::{CurrentDungeon, ModelMaterial, ModelRadiance, RadianceLight,
 /// (`model_light.wesl`).
 const PLACE_TEXELS: u32 = 3;
 
-/// The place picture models read, made once.
+/// The place picture models (and the fog) read, made once.
 #[derive(Resource, Default)]
-pub(super) struct ModelPlace(Option<Handle<Image>>);
+pub(in crate::dungeon_map) struct ModelPlace(pub(in crate::dungeon_map) Option<Handle<Image>>);
 
 /// Gives every model's material radiance's textures (or takes them away),
 /// new ones as they come, and keeps the place picture up to date.

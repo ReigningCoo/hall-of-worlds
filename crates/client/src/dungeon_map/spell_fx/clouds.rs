@@ -1,12 +1,9 @@
-//! Fog a spell left (magic plan PR 11, `SpellNews::Clouds`; steam at
-//! `fog::STEAM`, the Fog spell thinner, fog plan PR 4): a few pale puffs over
-//! each cell, steam grey and Fog a cooler white, fainter as the fog is
-//! thinner, fading as it clears (until fog plan PR 5's layer). A trap going
-//! off (traps plan PR 8, `SpellNews::TrapBurst`) leaves the same puffs in
-//! its burst's colour: fire, spores or dust.
+//! A trap going off (traps plan PR 8, `SpellNews::TrapBurst`): a few puffs
+//! over each cell in its burst's colour (fire, spores or dust), fading as
+//! they clear. Spells' fog (steam, the Fog spell) is drawn by `fog` since
+//! fog plan PR 5.
 
 use bevy::prelude::*;
-use shared::fog::FogDensity;
 use shared::spot::Spot;
 use shared::trap::Burst;
 
@@ -19,23 +16,6 @@ use crate::common::DrawnGround;
 /// Puffs over a cell, and their size, in cells.
 const PUFFS: usize = 3;
 const PUFF: f32 = 0.55;
-
-/// Steam's pale grey.
-const STEAM: LinearRgba = LinearRgba::new(0.75, 0.78, 0.8, 1.0);
-
-/// The Fog spell's cooler, whiter tint.
-const FOG: LinearRgba = LinearRgba::new(0.86, 0.9, 0.95, 1.0);
-
-/// Spell fog `density` thick: steam's grey at `fog::STEAM`, else Fog's tint,
-/// as opaque as the fog is thick.
-pub(super) fn fog_colour(density: FogDensity) -> LinearRgba {
-    let tint = if density == shared::fog::STEAM {
-        STEAM
-    } else {
-        FOG
-    };
-    tint.with_alpha(f32::from(density) / f32::from(shared::fog::STEAM))
-}
 
 /// A trap's burst's colour: fire bright orange, spores yellow-green, dust
 /// brown.
