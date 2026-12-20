@@ -66,7 +66,10 @@ pub(super) fn show_eye(
         }
         return;
     };
-    let steps = Footsteps::of(true, false, &sheet.0.skills, &carried.0.worn);
+    // Lying snow quietens steps outside, as on the server.
+    let (x, y) = at.0.cell();
+    let steps = Footsteps::of(true, false, &sheet.0.skills, &carried.0.worn)
+        .in_snow(dungeon.level.snow_at(x, y));
     let mobs = (others.iter())
         .filter(|(other, _)| !other.player)
         .map(|(other, spot)| (other.kind, spot.0));

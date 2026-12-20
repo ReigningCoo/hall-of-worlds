@@ -21,7 +21,9 @@ const STRIKE_TRIES: u64 = 8;
 impl ServerWorld {
     /// Whether lightning flashes at this world map point during this whole
     /// second of the server's clock, worked out as clients work out the rain
-    /// they draw there (at sea level's temperature, as `world_map::sky` does).
+    /// they draw there (at sea level's temperature, as `world_map::sky` does),
+    /// and never where the ground stands at or above the cloud base (fog plan
+    /// PR 3, owner).
     pub(crate) fn lightning_at(&self, x: i64, y: i64, second: i64) -> bool {
         let hours = self.minutes() / MINUTES_PER_HOUR;
         let weather = self.weather.sample(x, y, hours);
@@ -29,9 +31,12 @@ impl ServerWorld {
             // Most places: no need to work out the climate.
             return false;
         }
-        let temperature = self.climate.sample(x, y, self.params.sea_level);
-        self.weather
-            .lightning(x, y, weather, temperature.temperature, second)
+        let climate = self.climate.sample(x, y, self.params.sea_level);
+        let ground = self.ground.metres(x, y);
+        shared::weather::outdoors_of(weather, climate, ground, 0.0).precipitates
+            && self
+                .weather
+                .lightning(x, y, weather, climate.temperature, second)
     }
 
     /// The lightning area a world map point is in (`WeatherField::lightning_area`).

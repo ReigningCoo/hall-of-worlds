@@ -4,7 +4,7 @@ A world's suns and moons, and where they are at any time, from the public terrai
 
 ## Files
 
-- `crates/shared/src/celestial.rs`: `Celestial`, `Body`, `BodyNow`, `BodyKind`, `ColourName`, `flat_light`, `brightest`, `MOST_BODIES`. Golden and chance tests. In `celestial/`: `celestial.rs` (`from_seed`), `body.rs`, `colour_name.rs`, `now.rs` (`at`), `period.rs`, `light.rs`, `sun.rs`, `moon.rs`, `moon_path.rs`, `vector.rs`, `dev_tools.rs`, `tide.rs` (`tide_pull`).
+- `crates/shared/src/celestial.rs`: `Celestial`, `Body`, `BodyNow`, `BodyKind`, `ColourName`, `flat_light`, `brightest`, `MOST_BODIES`. Golden and chance tests. In `celestial/`: `celestial.rs` (`from_seed`), `body.rs`, `colour_name.rs`, `now.rs` (`at`), `period.rs`, `light.rs`, `sun.rs`, `moon.rs`, `moon_path.rs`, `vector.rs`, `mist.rs` (`misty_hour(hours)`: 0 to 1, how misty the hour is, rising from late night to the main sun's rising and gone just after; fog plan PR 3), `dev_tools.rs`, `tide.rs` (`tide_pull`).
 
 ## Public API
 

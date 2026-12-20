@@ -75,6 +75,7 @@ impl DebugAction {
             | Self::SetTrapHere => Group::Level,
             Self::WorldTime
             | Self::LightningStrikeHere
+            | Self::FogHere
             | Self::GeneratePoi
             | Self::DevArea
             | Self::RegenerateDevArea => Group::World,

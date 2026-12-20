@@ -1,6 +1,7 @@
 //! The site level the player is on, as far as they know it.
 
 mod gone;
+mod weather;
 
 use bevy::prelude::*;
 use shared::dungeon::{Cell, Level, RoomId, Sight};
@@ -15,9 +16,8 @@ use super::floors::FirstFloor;
 mod plants;
 
 /// The site level the player is on, as far as the server has told: unknown
-/// cells are wall until their cells arrive. Its rules (walls block
-/// movement, sight and light) live in `shared::dungeon`. Changed by `site`
-/// when the server says the player has arrived, or sends cells.
+/// cells are wall until they arrive. Its rules live in `shared::dungeon`.
+/// Changed by `site` when the server says the player has arrived, or sends cells.
 #[derive(Resource)]
 pub struct CurrentDungeon {
     /// What the level is; `None` before any has been entered.
@@ -47,12 +47,14 @@ pub struct CurrentDungeon {
     /// castle's or fort's).
     pub in_poi_name: Option<String>,
     /// In the wilderness, the cells round the cutouts of pois the player
-    /// knows (`ServerMessage::Borders`): drawn hatched, and a click on one
-    /// walks there and leaves for the world map.
+    /// knows (`ServerMessage::Borders`): drawn hatched, a click leaving.
     pub borders: BTreeSet<(i64, i64)>,
     /// In the wilderness, the ground kept level that the server has told of
     /// (`ServerMessage::FlatGround`): pois' cutouts.
     pub flats: Vec<FlatGround>,
+    /// The weather outdoors here, as the server says (`ServerMessage::Weather`):
+    /// set by `set_weather`, which puts its fog and snow on `level` too.
+    pub weather: shared::protocol::LevelWeather,
 }
 
 impl Default for CurrentDungeon {
@@ -72,6 +74,7 @@ impl Default for CurrentDungeon {
             in_poi_name: None,
             borders: BTreeSet::new(),
             flats: Vec::new(),
+            weather: Default::default(),
         }
     }
 }
@@ -95,6 +98,7 @@ impl CurrentDungeon {
         self.in_poi_name = None;
         self.borders.clear();
         self.flats.clear();
+        self.weather = Default::default();
         self.info = Some(info);
     }
 
@@ -139,6 +143,7 @@ impl CurrentDungeon {
             }
         }
         (self.level, self.known, self.remembered) = (level, known, remembered);
+        self.set_weather(self.weather);
         let level = &self.level;
         self.stairs
             .retain(|stairs| level.contains(stairs.x, stairs.y));
@@ -242,10 +247,8 @@ impl CurrentDungeon {
             .any(|y| (min_x..min_x + width).any(|x| self.remembered.is_seen(x, y)))
     }
 
-    /// Where the player is, for the HUD, e.g. "Castle, floor 2 of 3", or
-    /// "Wilderness: RockCave" in a poi set into the wilderness ("Wilderness:
-    /// Thornbury" in a town, by its name; "Castle Ravenhold, floor 2 of 3").
-    /// A named place is written as it is, not in code style.
+    /// Where the player is, for the HUD, e.g. "Castle Ravenhold, floor 2 of 3",
+    /// or "Wilderness: Thornbury" in a poi set into the wilderness.
     pub fn describe(&self) -> String {
         let name = self.floor_name(FirstFloor(1));
         if let Some(kind) = self.in_poi.filter(|_| self.is_wilderness()) {

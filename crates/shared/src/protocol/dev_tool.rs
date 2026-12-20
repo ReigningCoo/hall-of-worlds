@@ -13,6 +13,7 @@ impl ClientMessage {
                 DebugTool::TeleportToWorld
             }
             Self::DevLightning => DebugTool::LightningStrikeHere,
+            Self::DevFog => DebugTool::FogHere,
             Self::DevSetCell { .. } => DebugTool::ChangeCellMode,
             Self::DevFurniture(_) => DebugTool::PlaceFurniture,
             Self::Bench(BenchAsk::Dev(_)) => DebugTool::CreateCraftingBench,

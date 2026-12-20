@@ -45,15 +45,16 @@ impl ServerWorld {
 
     /// Whether someone `outside` at this world map point catches Rain Water
     /// (`shared::potion::catches_rain`), by the weather now there, worked out
-    /// as clients work out the rain they draw (at sea level's temperature).
+    /// as clients work out the rain they draw (at sea level's temperature);
+    /// none where the ground stands at or above the cloud base.
     pub(crate) fn catches_rain(&self, x: i64, y: i64, outside: bool) -> bool {
         if !outside {
             return false;
         }
-        let hours = self.minutes() / MINUTES_PER_HOUR;
-        let rain = self.weather.sample(x, y, hours).rain;
+        let here = self.outdoors_at((x, y));
         let temperature = self.climate.sample(x, y, self.params.sea_level);
-        shared::potion::catches_rain(outside, rain, temperature.temperature)
+        let (rain, falls) = (here.weather.rain, here.precipitates);
+        shared::potion::catches_rain(outside, rain, temperature.temperature, falls)
     }
 
     /// Moon `moon`'s colour, by name, if it has one.

@@ -67,10 +67,12 @@ pub const RAIN_AT: f64 = 0.25;
 /// (not under a roof, not underground), and raining there at least `RAIN_AT`
 /// warm enough not to be sleet or snow (`weather::LIGHTNING_WARMEST`, the
 /// shaders' sleet line; `temperature` as `climate` gives it at sea level, as
-/// the drawn rain is). Water faced still wins over rain: the caller asks this
-/// only when `water_faced` finds none.
-pub fn catches_rain(outside: bool, rain: f64, temperature: f64) -> bool {
-    outside && rain >= RAIN_AT && temperature >= crate::weather::LIGHTNING_WARMEST
+/// the drawn rain is), and falling there: `falls`, the ground below the cloud
+/// base (`weather::Outdoors::precipitates`; fog plan PR 3, owner: no Rain
+/// Water in or above the cloud). Water faced still wins over rain: the caller
+/// asks this only when `water_faced` finds none.
+pub fn catches_rain(outside: bool, rain: f64, temperature: f64, falls: bool) -> bool {
+    outside && falls && rain >= RAIN_AT && temperature >= crate::weather::LIGHTNING_WARMEST
 }
 
 /// Whether a cell can be filled from: water, deep or shallow, murky water

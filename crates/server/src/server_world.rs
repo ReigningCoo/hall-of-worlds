@@ -25,6 +25,7 @@ mod new_version;
 mod sharing;
 mod sky;
 mod time;
+mod weather;
 
 pub(crate) use {forgetting::Forgotten, lightning::apart, sharing::Shared};
 
@@ -46,8 +47,7 @@ pub struct ServerWorld {
     pub(crate) rivers: shared::river::Rivers,
     pub(crate) river_points: shared::river::RiverPoints,
     params: WorldParams,
-    /// The suns and moons: the tide follows the moons.
-    celestial: Celestial,
+    celestial: Celestial, // the suns and moons: tides, mist's hour
     /// The server's clock, which the world's time is worked out from (`time`).
     pub(crate) server_clock: ServerClock,
     /// The world's time: game minutes since it began, by the server's clock.
@@ -58,11 +58,12 @@ pub struct ServerWorld {
     pub(crate) hour: u32,
     /// `time` has been moved or sped up, which everyone in the world needs telling.
     pub(crate) clock_moved: bool,
-    /// The whole second of the server's clock lightning was last looked for in.
-    pub(crate) lightning_second: i64,
+    pub(crate) lightning_second: i64, // the server clock's second last looked in
     /// Players who asked for lightning by them now (developer tools).
     pub(crate) lightning_asked: BTreeSet<shared::id::Id>,
-    /// The weather and climate, for lightning (`lightning_at`).
+    /// Each level's weather as last worked out, and Fog Here's (`sites::weather`).
+    pub(crate) level_weather: crate::sites::LevelWeathers,
+    /// The weather and climate, for lightning and levels' weather (`server_world/weather.rs`).
     weather: shared::weather::WeatherField,
     climate: shared::climate::Climate,
     pub(crate) storage: Storage,
@@ -102,8 +103,7 @@ pub struct ServerWorld {
     forgotten: Forgotten,
     /// The wilderness's generator and what was made of it lately.
     pub(crate) wilderness: crate::wilderness::WildernessMaps,
-    /// Each town's quests, as worked out so far.
-    pub(crate) quests: crate::quests::TownQuests,
+    pub(crate) quests: crate::quests::TownQuests, // each town's, as worked out so far
     pub(crate) traps: crate::sites::traps::TrapsInPlay, // traps at work, never saved
 }
 
@@ -202,6 +202,7 @@ impl ServerWorld {
             mobs_frozen: false,
             stacks: crate::stack_limits::from_environment(),
             spell_marks: default(),
+            level_weather: default(),
             blood: default(),
             forgotten: Forgotten::default(),
             wilderness: crate::wilderness::WildernessMaps::new(&params),

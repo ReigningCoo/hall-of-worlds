@@ -8,7 +8,9 @@ use crate::rng::Seed;
 use crate::world::WorldParams;
 use core::f64::consts::TAU;
 
+mod fog;
 mod lightning;
+pub use fog::{LIES_BELOW, Outdoors, SNOW_BELOW, cloud_base_of, outdoors_of};
 pub use lightning::{LIGHTNING_AREA, LIGHTNING_RAIN, LIGHTNING_WARMEST};
 
 /// Grid units per noise unit: single clouds, and the weather fronts they

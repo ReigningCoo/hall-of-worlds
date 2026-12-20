@@ -17,10 +17,11 @@ const SWEEP_EVERY: u64 = 200;
 /// a second, as loud as their steps.
 const TAP_EVERY: u64 = shared::energy::ACTION_TICKS_PER_SECOND as u64;
 
-/// The steps heard this tick from those seen here (`spots`, of `here`),
-/// leaving their scent and remembering where each stands (`last_at`).
+/// The steps heard this tick from those seen here (`spots`, of `here`), on
+/// `level` (lying snow quietens them), leaving their scent and remembering
+/// where each stands (`last_at`).
 pub(super) fn players_steps(
-    (spots, here): (&[Spot], &[&Someone]),
+    (spots, here, level): (&[Spot], &[&Someone], &shared::dungeon::Level),
     last_at: &mut BTreeMap<Id, ((i64, i64), u32)>,
     scents: &mut Scents,
     tick: u64,
@@ -34,7 +35,8 @@ pub(super) fn players_steps(
             if let Some(someone) = someone
                 && (was_at != spot.position || (tapping && someone.footsteps.searching))
             {
-                let feet = someone.footsteps;
+                let (x, y) = spot.position;
+                let feet = someone.footsteps.in_snow(level.snow_at(x, y));
                 steps.push(Made {
                     noise: shared::noise::Noise::footsteps(spot.at, feet),
                     by: Some(spot.id),
@@ -57,7 +59,7 @@ pub(super) fn players_steps(
 /// sneaking (no Sneaking skill: Claude's choice). The cost to spend; other
 /// mobs' unchanged and silent.
 pub(super) fn companion_moved(
-    mob: &Mob,
+    (mob, level): (&Mob, &shared::dungeon::Level),
     (was_at, was_spot): ((i64, i64), shared::spot::Spot),
     cost: u32,
     noises: &mut Vec<Made>,
@@ -66,7 +68,8 @@ pub(super) fn companion_moved(
         return cost;
     };
     if was_at != mob.position {
-        noises.push(companion_step(mob, tie.sneaking));
+        let (x, y) = mob.position;
+        noises.push(companion_step(mob, tie.sneaking, level.snow_at(x, y)));
     }
     match tie.sneaking && was_spot != mob.spot {
         true => shared::energy::sneak_move_energy(cost, was_spot.distance(mob.spot), mob.speed),
@@ -74,13 +77,14 @@ pub(super) fn companion_moved(
     }
 }
 
-/// A companion's step where it stands, sneaking or not.
-pub(super) fn companion_step(mob: &Mob, sneaking: bool) -> Made {
+/// A companion's step where it stands, sneaking or not, on lying snow or not.
+pub(super) fn companion_step(mob: &Mob, sneaking: bool, on_snow: bool) -> Made {
     let feet = shared::noise::Footsteps {
         sneaking,
         searching: false,
         skill: 0,
         armour_grams: shared::bonus::armour_grams(&mob.worn),
+        on_snow,
     };
     Made {
         noise: shared::noise::Noise::footsteps(mob.spot, feet),

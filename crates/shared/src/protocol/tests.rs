@@ -274,6 +274,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
         },
         ClientMessage::DevToInn,
         ClientMessage::DevLightning,
+        ClientMessage::DevFog,
         ClientMessage::DevRevealPois,
         ClientMessage::DevRevealMap,
         ClientMessage::DevForgetMap,
@@ -456,6 +457,11 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
                 seed: 9,
             }),
         },
+        ServerMessage::Weather(super::LevelWeather {
+            fog: 40,
+            snow_lies: true,
+            precipitates: true,
+        }),
         ServerMessage::WorldClock(WorldTime::at(405.0, 10.0, ClockRate::NORMAL)),
         ServerMessage::Paused {
             paused: true,

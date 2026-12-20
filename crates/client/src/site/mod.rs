@@ -191,6 +191,7 @@ fn change_map(
             ServerMessage::Borders(cells) => dungeon.borders = cells.iter().copied().collect(),
             ServerMessage::FlatGround(flats) => dungeon.add_flats(flats),
             ServerMessage::LevelCells(chunk) => dungeon.add(chunk),
+            &ServerMessage::Weather(weather) => dungeon.set_weather(weather),
             &ServerMessage::WildernessWindow { bounds } => dungeon.move_window(bounds),
             ServerMessage::InPoi { kind, name } => {
                 dungeon.in_poi = *kind;

@@ -35,6 +35,7 @@ impl WaterHere<'_> {
         let (px, py) = (self.place.0.x, self.place.0.y);
         let rain = world.weather.sample(px, py, self.clock.hours()).rain;
         let temperature = world.climate.sample(px, py, world.params.sea_level);
-        catches_rain(outside, rain, temperature.temperature)
+        let falls = self.dungeon.weather.precipitates;
+        catches_rain(outside, rain, temperature.temperature, falls)
     }
 }

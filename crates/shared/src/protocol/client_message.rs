@@ -95,8 +95,7 @@ pub enum ClientMessage {
     },
     /// Throws something carried in the bin with all in it, destroying what was there: `Inventory`.
     BinItem { item: Id },
-    /// Gives something carried to a mob near enough and in sight, which remembers it,
-    /// answered with `Inventory`, whether or not it could be done.
+    /// Gives something carried to a mob near enough and in sight, which remembers it: `Inventory`.
     GiveItem { item: Id, to: Id },
     /// Opens a trade with someone: a shop's keeper (`Keepers`), within `trade::REACH` of its door,
     /// or a player or NPC within `trade::REACH`, after any steps to get there. Answered with
@@ -105,8 +104,7 @@ pub enum ClientMessage {
     OpenTrade { with: Id },
     /// How the character takes trades with players, answered with `TradeNews::Setting`.
     SetTrading(crate::trade::TradingSetting),
-    /// What these items are, for showing where written in text (`crate::item_text`): answered
-    /// with `ItemsLookedUp`. Only the first `MOST_LOOKED_UP` of a message are looked up.
+    /// What these items are, to show in text (`item_text`): `ItemsLookedUp`, the first `MOST_LOOKED_UP`.
     LookUpItems(Vec<Id>),
     /// A change to the open trade, completing or closing it (`TradeAsk`).
     Trade(TradeAsk),
@@ -171,6 +169,8 @@ pub enum ClientMessage {
     DevToInn,
     /// Developer tools: lightning near the player now, whatever the weather (a flash, a bolt near).
     DevLightning,
+    /// Developer tools: Fog Here, thick fog on the player's level's outside cells, or gone again.
+    DevFog,
     /// Developer tools: into a site of any kind and seed, any level, ruined 0 to 5; embedded only.
     DevEnterSite {
         kind: PoiKind,

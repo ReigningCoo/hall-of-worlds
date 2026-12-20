@@ -53,6 +53,9 @@ pub enum DebugTool {
     // World.
     WorldTime,
     LightningStrikeHere,
+    /// Fog Here: thick fog on the outside cells of the level the player is
+    /// on, whatever the weather, until used again.
+    FogHere,
     GeneratePoi,
     /// Dev Area, and making it again.
     DevArea,
@@ -66,7 +69,7 @@ pub enum DebugTool {
 }
 
 impl DebugTool {
-    pub const ALL: [Self; 39] = [
+    pub const ALL: [Self; 40] = [
         Self::ShowDebugInfo,
         Self::LightningNow,
         Self::SunsAndMoons,
@@ -102,6 +105,7 @@ impl DebugTool {
         Self::SetTrapHere,
         Self::WorldTime,
         Self::LightningStrikeHere,
+        Self::FogHere,
         Self::GeneratePoi,
         Self::DevArea,
         Self::LoadDebugString,

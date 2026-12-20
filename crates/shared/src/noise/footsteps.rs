@@ -26,6 +26,11 @@ pub const SNEAK_BEST_PER_MILLE: u32 = 125;
 /// (owner, 2026-12-09).
 pub const SEARCH_PER_MILLE: u32 = 1250;
 
+/// What lying snow leaves of them, per mille, on outside cells (fog plan PR 3,
+/// owner: about half; a first guess). Only footsteps: blows, spells, doors,
+/// calls and shots sound as loud.
+pub const SNOW_STEP_PER_MILLE: u32 = 500;
+
 /// What footsteps are made of.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Footsteps {
@@ -37,6 +42,8 @@ pub struct Footsteps {
     pub skill: u32,
     /// The worn armour's own weight (`bonus::armour_grams`).
     pub armour_grams: u32,
+    /// Stepping on lying snow (`dungeon::Level::snow_at`).
+    pub on_snow: bool,
 }
 
 impl Footsteps {
@@ -48,7 +55,13 @@ impl Footsteps {
             searching,
             skill: skills.value(MOVEMENT_SKILLS.sneaking),
             armour_grams: armour_grams(worn),
+            on_snow: false,
         }
+    }
+
+    /// The same steps, on lying snow or not.
+    pub fn in_snow(self, on_snow: bool) -> Self {
+        Self { on_snow, ..self }
     }
 
     /// How far they are heard in the open by normal hearing, in units.
@@ -66,6 +79,10 @@ impl Footsteps {
                 u64::from(SNEAK_WORST_PER_MILLE) - gained / u64::from(FULL)
             }
         };
-        (loud * kept / 1000) as u32
+        let snow = match self.on_snow {
+            true => u64::from(SNOW_STEP_PER_MILLE),
+            false => 1000,
+        };
+        (loud * kept / 1000 * snow / 1000) as u32
     }
 }

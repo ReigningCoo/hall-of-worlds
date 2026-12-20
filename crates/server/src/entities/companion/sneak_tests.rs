@@ -88,9 +88,12 @@ fn without_its_owner_or_knocked_out_it_stops() {
 #[test]
 fn its_steps_are_half_as_loud_sneaking_and_louder_in_armour() {
     let (mut dog, ..) = with_dog(false);
-    let walking = companion_step(&dog, false).noise.loudness;
-    assert_eq!(companion_step(&dog, true).noise.loudness, walking / 2);
-    let made = companion_step(&dog, false);
+    let walking = companion_step(&dog, false, false).noise.loudness;
+    assert_eq!(
+        companion_step(&dog, true, false).noise.loudness,
+        walking / 2
+    );
+    let made = companion_step(&dog, false, false);
     assert_eq!(made.by, Some(dog.id));
     let cuirass = make_item(
         &ItemOrder::plain(ItemKind::TorsoArmour, Quality::Common),
@@ -101,5 +104,5 @@ fn its_steps_are_half_as_loud_sneaking_and_louder_in_armour() {
         &mut || Id::for_test(2),
     );
     dog.worn.push(cuirass);
-    assert!(companion_step(&dog, false).noise.loudness > walking);
+    assert!(companion_step(&dog, false, false).noise.loudness > walking);
 }

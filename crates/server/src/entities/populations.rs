@@ -4,6 +4,8 @@ use std::collections::BTreeMap;
 
 pub(crate) mod arena_view;
 
+use shared::fog::FogDensity;
+
 use super::Population;
 use crate::storage::SiteId;
 
@@ -42,6 +44,15 @@ impl Populations {
         self.0.retain(|(site, _), _| *site != id);
         (self.3).0.retain(|(site, _), _| *site != id);
         (self.3).1.retain(|_, welcome| welcome.site() != id);
+    }
+
+    /// Sets a level's weather for its mobs (`sites::tell_weather`): the fog on
+    /// its outside cells and whether snow lies there.
+    pub(crate) fn set_weather(&mut self, place: (SiteId, u32), fog: FogDensity, snow: bool) {
+        if let Some(population) = self.0.get_mut(&place) {
+            population.level.set_outdoor_fog(fog);
+            population.level.set_snow_lies(snow);
+        }
     }
 
     pub(crate) fn forget_all(&mut self) {

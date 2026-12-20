@@ -60,6 +60,7 @@ impl Client {
             seen_entities: BTreeMap::new(),
             seen_headings: BTreeMap::new(),
             seen_feelings: BTreeMap::new(),
+            told_weather: None,
             seen_worn: BTreeMap::new(),
             seen_marks: BTreeMap::new(),
             seen_stages: BTreeMap::new(),
@@ -148,6 +149,7 @@ impl Client {
         self.seen_entities.clear();
         self.seen_headings.clear();
         self.seen_feelings.clear();
+        self.told_weather = None;
         self.seen_worn.clear();
         self.seen_stages.clear();
         self.seen_lights.clear();

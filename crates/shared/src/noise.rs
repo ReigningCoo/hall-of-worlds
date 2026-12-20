@@ -10,7 +10,7 @@ mod muffle;
 
 pub use footsteps::{
     ARMOUR_GRAMS_PER_CELL, Footsteps, SEARCH_PER_MILLE, SNEAK_BEST_PER_MILLE,
-    SNEAK_WORST_PER_MILLE, WALK_CELLS,
+    SNEAK_WORST_PER_MILLE, SNOW_STEP_PER_MILLE, WALK_CELLS,
 };
 pub use hear::{Hearer, chance, heard, hearing_per_mille, reach, roll};
 pub use loudness::Loudness;
