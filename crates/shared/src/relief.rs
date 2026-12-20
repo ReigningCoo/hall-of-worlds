@@ -34,7 +34,7 @@ const HALF: i64 = UNITS_PER_CELL as i64 / 2;
 
 /// The heights of the corners of a rectangle of cells. Corner `(x, y)` is the
 /// north-west corner of cell `(x, y)`.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Relief {
     /// The cells it covers: `(min_x, min_y, width, height)`.
     bounds: (i64, i64, i64, i64),

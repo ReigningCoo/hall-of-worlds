@@ -30,7 +30,7 @@ const HIVE: i64 = 0x6869_7665;
 
 /// What a mob in a hive is to it: its hive, its caste, and its breed (by its
 /// place among its race's breeds) with whether that breed stings.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct InHive {
     pub family: Family,
     pub caste: Caste,

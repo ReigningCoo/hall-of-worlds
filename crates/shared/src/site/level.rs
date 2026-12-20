@@ -8,7 +8,9 @@ use crate::dungeon::Level;
 use crate::poi::PoiKind;
 
 /// Where a way out of a level leads.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum Exit {
     /// Back out to the world map, at the poi.
     WorldMap,

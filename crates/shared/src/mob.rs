@@ -92,8 +92,11 @@ const GENDER_ROLL: i64 = 2001;
 /// Which roll of a mob's own is its alignment's (`Alignment::rolled`).
 const ALIGNMENT_ROLL: i64 = 2002;
 
-/// One of a level's mobs, as generated.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// One of a level's mobs, as generated. Serde for Saved Areas
+/// (`saved_area::AreaMob`), every field defaulted so a hand-written one can
+/// name only its kind and place.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Spawn {
     /// Which of the level's mobs it is: what its id is saved against.
     pub number: u32,

@@ -112,6 +112,7 @@ pub mod river;
 pub mod rng;
 pub mod road;
 pub mod role;
+pub mod saved_area;
 pub mod search;
 pub mod sheath;
 pub mod sheet;

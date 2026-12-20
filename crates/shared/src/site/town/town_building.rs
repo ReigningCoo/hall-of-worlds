@@ -36,7 +36,7 @@ pub struct BuildingLook {
 }
 
 /// A building of a town. The numbers stay on the server.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TownBuilding {
     pub look: BuildingLook,
     /// How good it is, from 0 to 1000 (for 0 to 1).
