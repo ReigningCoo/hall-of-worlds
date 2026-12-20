@@ -5,9 +5,10 @@ use bevy::prelude::*;
 use shared::wilderness::SCALE;
 
 use super::rivers::KnownRivers;
+use super::sky::cloud_base_height;
 use super::terrain::{HeightCache, ViewSquare, shown_height_at};
 use super::{WorldMapScene, view_square};
-use crate::common::{BoltStruck, CurrentWorld, GameClock, MapPosition, Preferences};
+use crate::common::{BoltStruck, CurrentWorld, GameClock, MapPosition, Preferences, ServerClock};
 use crate::lightning::spawn_bolt;
 use crate::player::Player;
 use crate::surface_style::SurfaceStyle;
@@ -17,8 +18,8 @@ use crate::view3d::{OrbitCamera, ViewCamera};
 /// starting zoom, as wide as a broad river.
 const BOLT_WIDTH: f32 = 1.5;
 
-/// The least a bolt is tall, where the land comes near the clouds.
-const LEAST_HEIGHT: f32 = 30.0;
+/// The least a bolt is tall, where the land comes near the cloud base.
+const LEAST_HEIGHT: f32 = 2.0;
 
 /// Draws each bolt struck, if inside the window.
 #[allow(clippy::too_many_arguments)]
@@ -34,7 +35,7 @@ pub(super) fn strike(
     cache: Option<ResMut<HeightCache>>,
     player: Single<&MapPosition, With<Player>>,
     orbit: Single<&OrbitCamera, With<ViewCamera>>,
-    preferences: Res<Preferences>,
+    (preferences, server_clock): (Res<Preferences>, Res<ServerClock>),
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
@@ -69,7 +70,14 @@ pub(super) fn strike(
             world.water_level(&clock),
             (f64::from(x), f64::from(z)),
         );
-        let height = (super::sky::CLOUD_HEIGHT - ground).max(LEAST_HEIGHT);
+        // Up to the cloud base over it, where the sheet is drawn.
+        let base = cloud_base_height(
+            &world,
+            x.round() as i64,
+            z.round() as i64,
+            server_clock.hours(),
+        );
+        let height = (base - ground).max(LEAST_HEIGHT);
         let at = Vec3::new(x, ground, z);
         let bolt = spawn_bolt(
             &mut commands,

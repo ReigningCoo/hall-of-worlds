@@ -1,6 +1,7 @@
 //! Clouds, the darkening below them, moving water and precipitation.
 //!
-//! `shared::weather` gives cloud cover and rain at any place and time. Here it
+//! `shared::weather` gives cloud cover, rain and the cloud base at any place
+//! and time. Here it
 //! is sampled onto coarse textures around the player: two moments of the sky,
 //! a second apart, which the shaders fade between, so it changes smoothly
 //! however seldom it is worked out. Three shaders read them: the terrain
@@ -8,11 +9,14 @@
 //! precipitation (`precipitation.wesl`). All purely visual.
 
 // Split into files (`cargo xtask lint` keeps files small).
+mod base;
 mod kept;
 mod materials;
+mod sheet;
 mod spawn;
 mod update;
 
+pub(super) use base::cloud_base_height;
 pub use materials::{CloudMaterial, PrecipitationMaterial, SkyParams, TerrainMaterial, TerrainSky};
 pub use spawn::{SkyAssets, spawn};
 pub use update::update;
@@ -42,9 +46,6 @@ const DROP_TILE: f32 = 600.0;
 const SKY_COVERS: f32 = ((SKY_SIDE as i64 / 2) * SKY_SPACING - SKY_REACH) as f32;
 const _: () = assert!(SKY_COVERS >= MAX_HALF * std::f32::consts::SQRT_2);
 const _: () = assert!(DROP_TILE / 2.0 >= MAX_HALF * std::f32::consts::SQRT_2);
-
-/// Height of the cloud sheet, above the highest ground there is.
-pub(super) const CLOUD_HEIGHT: f32 = 170.0;
 
 /// How much of the ground's own colour is added round the player, in the dark.
 /// None in full light, where it would only clip.

@@ -15,7 +15,8 @@ struct Sky {
     // How far between the moments when written, and Bevy's clock then.
     blend_from: f32,
     written: f32,
-    cloud_height: f32,
+    // The sea as drawn; the cloud base (alpha) is measured from it.
+    sea_level: f32,
     half: f32,
     right: vec2<f32>,
     towards: vec2<f32>,
@@ -62,6 +63,22 @@ fn outside_window(place: vec2<f32>) -> bool {
 
 // How much a full cloud darkens the ground straight below it.
 const SHADOW: f32 = 0.2;
+
+// Drawn units above the sea at an alpha of 1: `BASE_SPAN` in
+// `world_map/sky/base.rs`.
+const BASE_SPAN: f32 = 51.0;
+// Ground in the cloud is fogged from this far below the cloud base, fully
+// this far above it, in drawn units (`shared::weather`'s hill fog: 100 m and
+// 200 m), and at most this much in full cover.
+const FOG_BELOW: f32 = 1.0;
+const FOG_ABOVE: f32 = 2.0;
+const MOST_FOG: f32 = 0.6;
+// How deep the cloud is in full cover, in drawn units (1,000 m), and how far
+// below its top it thins out: peaks higher still rise clear of it.
+const CLOUD_DEPTH: f32 = 10.0;
+const TOP_THINS: f32 = 3.0;
+// The cloud's colour, as the sheet's when it isn't raining.
+const FOG_COLOUR: vec3<f32> = vec3<f32>(0.9, 0.92, 0.95);
 
 // Round the player the ground is lightened, in grid units: fully out to one world
 // map chunk, then fading away. Added after lighting, so shadows don't matter.
@@ -227,7 +244,12 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         pbr_input.N = normalize(pbr_input.N - vec3<f32>(bump.x, 0.0, bump.y));
     }
 
-    colour *= 1.0 - SHADOW * above.r * sky.shown.y;
+    // How far into the cloud this ground stands, 0 below it to 1 inside:
+    // only ground below the cloud base is shaded by it.
+    let base = sky.sea_level + above.a * BASE_SPAN;
+    let into = clamp((place.y - base + FOG_BELOW) / (FOG_BELOW + FOG_ABOVE), 0.0, 1.0);
+    let under = 1.0 - smoothstep(0.0, FOG_BELOW / (FOG_BELOW + FOG_ABOVE), into);
+    colour *= 1.0 - SHADOW * above.r * sky.shown.y * under;
     pbr_input.material.base_color = vec4<f32>(colour, pbr_input.material.base_color.a);
 
     var out: FragmentOutput;
@@ -236,6 +258,12 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     out.color = vec4<f32>(out.color.rgb + colour * glow, out.color.a);
     // Brightness: never darker than this share of the colour in full light.
     out.color = vec4<f32>(max(out.color.rgb, colour * sky.still.x), out.color.a);
+    // Ground in the cloud fades into it, by the cover, so peaks rise out of
+    // the sheet (with the Clouds setting on).
+    let top = CLOUD_DEPTH * above.r;
+    let below_top = 1.0 - smoothstep(top - TOP_THINS, top, place.y - base);
+    let fog = into * below_top * above.r * MOST_FOG * sky.shown.x;
+    out.color = vec4<f32>(mix(out.color.rgb, FOG_COLOUR * sky.light.rgb, fog), out.color.a);
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
     return out;
 }

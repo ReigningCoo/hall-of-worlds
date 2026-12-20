@@ -1,7 +1,5 @@
 //! Working out the sky each moment, and passing it to the shaders every frame.
 
-use bevy::asset::RenderAssetUsages;
-use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use shared::climate::ClimateSample;
 use shared::weather::outdoors_of;
@@ -9,11 +7,13 @@ use shared::world::GAME_HOUR_SECONDS;
 
 use super::super::lights::{FLASH_COLOUR, FLASH_LIT};
 use super::super::map_sky::MapSky;
-use super::super::view_square;
+use super::super::{HEIGHT_SCALE, view_square};
+use super::base::base_alpha;
 use super::kept;
+use super::sheet::sheet_mesh;
 use super::{
-    CLOUD_HEIGHT, CloudMaterial, PLAYER_GLOW, PrecipitationMaterial, SKY_INTERVAL, SKY_REACH,
-    SKY_SIDE, SKY_SPACING, SkyAssets, SkyParams, TerrainMaterial,
+    CloudMaterial, PLAYER_GLOW, PrecipitationMaterial, SKY_INTERVAL, SKY_REACH, SKY_SIDE,
+    SKY_SPACING, SkyAssets, SkyParams, TerrainMaterial,
 };
 use crate::common::{
     CurrentWorld, GraphicsPrefs, Lightning, MapPosition, Preferences, ServerClock, Shadows,
@@ -54,11 +54,16 @@ pub(super) fn work_out_moment(
             let i = row * SKY_SIDE + column;
             // None falls where the ground is at or above the cloud base.
             let (climate, metres) = temperatures.places[i];
-            let falls = outdoors_of(weather, climate, metres, 0.0).precipitates;
-            let rain = if falls { weather.rain } else { 0.0 };
+            let outdoors = outdoors_of(weather, climate, metres, 0.0);
+            let rain = if outdoors.precipitates {
+                weather.rain
+            } else {
+                0.0
+            };
             data[i * 4] = (weather.cover * 255.0) as u8;
             data[i * 4 + 1] = (rain * 255.0) as u8;
             data[i * 4 + 2] = temperatures.values[i];
+            data[i * 4 + 3] = base_alpha(outdoors.cloud_base);
         }
     }
 }
@@ -204,7 +209,7 @@ pub fn update(
         extent: (SKY_SIDE as i64 * SKY_SPACING) as f32,
         blend_from: (1.0 - (state.newer_hours - hours) / interval).clamp(0.0, 1.0) as f32,
         written: now,
-        cloud_height: CLOUD_HEIGHT,
+        sea_level: world.params.sea_level as f32 * HEIGHT_SCALE,
         half: square.half,
         right: square.right,
         towards: square.towards,
@@ -251,22 +256,13 @@ pub fn update(
         material.sky_b = newer.clone();
     }
 
-    // The cloud sheet: the window's square, straight above it.
+    // The cloud sheet: a grid over the window's square, lifted to the cloud
+    // base by its shader.
     if state.square != Some((orbit.yaw, square.half))
         && let Some(mut mesh) = meshes.get_mut(&assets.cloud_sheet)
     {
         state.square = Some((orbit.yaw, square.half));
-        let corners = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
-            .map(|(u, v)| (square.right * u + square.towards * v) * square.half);
-        let positions: Vec<[f32; 3]> = corners.iter().map(|c| [c.x, CLOUD_HEIGHT, c.y]).collect();
-        *mesh = Mesh::new(
-            PrimitiveTopology::TriangleList,
-            RenderAssetUsages::default(),
-        )
-        .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, vec![[0.0, 1.0, 0.0]; 4])
-        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
-        // Seen from above whichever way it was wound.
-        .with_inserted_indices(Indices::U32(vec![0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]));
+        *mesh = sheet_mesh(&square);
     }
 }
 
