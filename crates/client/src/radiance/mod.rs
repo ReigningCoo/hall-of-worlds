@@ -16,6 +16,7 @@ mod bounce;
 mod cascades;
 #[cfg(feature = "debug-api")]
 mod debug_api;
+mod direct;
 mod disc_material;
 mod discs;
 #[cfg(feature = "debug-api")]
@@ -81,6 +82,7 @@ impl Plugin for RadiancePlugin {
         ))
         .add_plugins(crate::dungeon_map::radiance_floors::Floors)
         .init_resource::<tuning::Tuning>()
+        .init_resource::<direct::DirectLights>()
         .init_resource::<stats::FrameTime>()
         .add_systems(Startup, (targets::make, pass::spawn_passes).chain())
         .add_systems(
@@ -104,6 +106,7 @@ impl Plugin for RadiancePlugin {
                 areas::rebuild_areas,
                 discs::sync_discs,
                 (cascades::tune, bounce::tune, light::tune),
+                direct::send_direct,
                 show::show,
                 stats::add_stats,
             )

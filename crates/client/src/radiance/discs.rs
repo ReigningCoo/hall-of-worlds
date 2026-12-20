@@ -12,6 +12,7 @@
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 
+use super::direct::{DirectLights, MOST_DIRECT, Moving};
 use super::disc_material::{DiscMaterial, DiscParams, square_side};
 use super::tuning::Tuning;
 use super::{SCENE_LAYER, SCENE_PER_PROBE};
@@ -44,7 +45,12 @@ pub(super) fn sync_discs(
     mut commands: Commands,
     (tuning, heights, grid): (Res<Tuning>, Res<DrawnGround>, Res<ProbeGrid>),
     sources: Query<(&LightSource, &SmoothPosition)>,
-    (fixed, flying, daylight): (Res<FixedGlows>, Res<MovingGlows>, Res<Daylight>),
+    (fixed, flying, daylight, mut direct): (
+        Res<FixedGlows>,
+        Res<MovingGlows>,
+        Res<Daylight>,
+        ResMut<DirectLights>,
+    ),
     mut discs: Query<
         (
             &mut Transform,
@@ -65,33 +71,43 @@ pub(super) fn sync_discs(
     let moving = sources.iter().flat_map(|(light, at)| {
         let place = origin.cells(at.x, at.y) * CELL_SIZE;
         let colour = LinearRgba::from(light.colour).to_vec3();
-        let lit = (light.radius > 0).then_some((place, colour, light.radius, large));
+        let lit = (light.radius > 0).then_some((place, colour, light.radius));
         let dim = (light.darkvision > light.radius).then_some((
             place,
             DARKVISION_LIGHT,
             light.darkvision,
-            large,
         ));
         lit.into_iter().chain(dim)
     });
+    let missiles = flying
+        .0
+        .iter()
+        .map(|&(place, colour)| (place, colour, MISSILE_REACH));
+    let mut moving: Vec<Moving> = moving.chain(missiles).collect();
+    let lit_directly = if tuning.direct {
+        let middle = (placed.min + placed.max) / 2.0;
+        moving.sort_by(|a, b| {
+            a.0.distance_squared(middle)
+                .total_cmp(&b.0.distance_squared(middle))
+        });
+        moving.drain(..moving.len().min(MOST_DIRECT)).collect()
+    } else {
+        Vec::new()
+    };
+    direct.set_if_neq(DirectLights(lit_directly));
+    let moving = moving
+        .into_iter()
+        .map(|(place, colour, reach)| (place, colour, reach, large));
     let staying = fixed
         .0
         .iter()
         .map(|&((x, y), radius, colour)| (origin.cell(x, y) * CELL_SIZE, colour, radius, small));
-    let missiles = flying
-        .0
-        .iter()
-        .map(|&(place, colour)| (place, colour, MISSILE_REACH, large));
     let outside = daylight.glows.iter().map(|&((x, y), way, radius, colour)| {
         let out = way.map_or(Vec2::ZERO, |(dx, dy)| Vec2::new(dx as f32, dy as f32));
         let place = (origin.cell(x, y) + out * WINDOW_OUT) * CELL_SIZE;
         (place, colour, radius, small)
     });
-    let glows: Vec<Glow> = moving
-        .chain(staying)
-        .chain(missiles)
-        .chain(outside)
-        .collect();
+    let glows: Vec<Glow> = moving.chain(staying).chain(outside).collect();
     let mut shown = 0;
     for (mut transform, mut visibility, material) in &mut discs {
         let Some(&(place, colour, radius, cells)) = glows.get(shown) else {

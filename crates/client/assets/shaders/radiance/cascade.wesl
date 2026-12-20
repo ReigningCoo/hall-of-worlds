@@ -15,6 +15,7 @@
 
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 import super::packing::{read, store};
+import super::direct::{Direct, MOST_DIRECT, ray_share};
 
 struct Cascade {
     area_min: vec2<f32>,
@@ -42,6 +43,9 @@ struct Cascade {
 @group(constants::MATERIAL_BIND_GROUP) @binding(1) var scene: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(2) var distance_field: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(3) var above: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(4) var<uniform> direct: Direct;
+// The scene before bounces: walls black, lights glowing (`direct.wesl`).
+@group(constants::MATERIAL_BIND_GROUP) @binding(5) var raw: texture_2d<f32>;
 
 const TAU: f32 = 6.2831853;
 // The most steps any ray takes (`params.steps` may ask for fewer).
@@ -146,6 +150,70 @@ fn march(start: vec2<f32>, way: vec2<f32>, a: f32, b: f32) -> vec4<f32> {
     return vec4<f32>(0.0, 0.0, 0.0, 1.0);
 }
 
+// Whether nothing blocks the line from `start` to `end`: walls and closed
+// doors (black in the raw scene), not lights' discs; outside the area counts
+// as clear.
+fn clear_line(start: vec2<f32>, end: vec2<f32>) -> bool {
+    let texel = params.area_size / params.scene_size;
+    let least_step = min(texel.x, texel.y) * 0.5;
+    let along = end - start;
+    let length_of = length(along);
+    if length_of < least_step {
+        return true;
+    }
+    let way = along / length_of;
+    let most = i32(direct.count.z);
+    let even_step = max(length_of / max(direct.count.z, 1.0), least_step);
+    let reach = length(texel) * 0.5;
+    var t = 0.0;
+    for (var i = 0; i < 128; i++) {
+        if i >= most || t >= length_of {
+            break;
+        }
+        let pixel = (start + way * t - params.area_min) / texel;
+        if any(pixel < vec2<f32>(0.0)) || any(pixel >= params.scene_size) {
+            return true;
+        }
+        let at = vec2<i32>(pixel);
+        let found = textureLoad(raw, at, 0);
+        if found.a > BLOCKS && max(found.r, max(found.g, found.b)) <= 0.0 {
+            return false;
+        }
+        if !by_field() {
+            t += even_step;
+            continue;
+        }
+        let nearest = textureLoad(distance_field, at, 0);
+        if nearest.z < 0.5 {
+            return true;
+        }
+        let gap = length((nearest.xy - (vec2<f32>(at) + 0.5)) * texel) - reach;
+        t += max(gap, least_step);
+    }
+    return true;
+}
+
+// The moving lights' direct light along ray `index` of `rays` at `at`, as
+// that ray's share: the rays are averaged, so it is `rays` times the light.
+fn direct_light(at: vec2<f32>, index: i32, rays: i32) -> vec3<f32> {
+    var light = vec3<f32>(0.0);
+    let count = i32(direct.count.x);
+    for (var i = 0; i < MOST_DIRECT; i++) {
+        if i >= count {
+            break;
+        }
+        let to = direct.places[i].xy - at;
+        let way = atan2(to.y, to.x);
+        let share = ray_share(index, rays, select(way, way + 6.2831853, way < 0.0));
+        if share <= 0.0 || !clear_line(at, direct.places[i].xy) {
+            continue;
+        }
+        let far = max(length(to), direct.count.y);
+        light += direct.glows[i].rgb / far * share * f32(rays);
+    }
+    return light;
+}
+
 // The cascade above's probe `probe`, its directions within `index` averaged.
 fn above_probe(probe: vec2<i32>, index: i32) -> vec3<f32> {
     let tile = vec2<i32>(params.next_tile);
@@ -240,6 +308,9 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     }
     if params.first > 0.5 && sky_over(at) {
         found = vec4<f32>(found.rgb + params.sky.rgb, found.a);
+    }
+    if params.first > 0.5 {
+        found = vec4<f32>(found.rgb + direct_light(at, index, tile.x * tile.y), found.a);
     }
     return vec4<f32>(store(found.rgb, packed()), found.a);
 }

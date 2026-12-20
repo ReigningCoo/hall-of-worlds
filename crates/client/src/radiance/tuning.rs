@@ -65,6 +65,8 @@ pub(super) struct Tuning {
     /// The radius of a fixed light's disc, in cells: `FixedGlows` and
     /// `Daylight`'s glows.
     pub(super) disc_fixed: f32,
+    /// Moving lights lit directly in cascade 0 (`direct`), not as discs.
+    pub(super) direct: bool,
     pub(super) show: Show,
 }
 

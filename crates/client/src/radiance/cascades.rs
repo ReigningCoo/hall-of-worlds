@@ -10,6 +10,7 @@ use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
 use bevy::sprite_render::Material2d;
 
+use super::direct::DirectParams;
 use super::jump_flood::FINISHED;
 use super::pass::CascadePass;
 use super::targets::Targets;
@@ -51,6 +52,12 @@ pub(super) struct CascadeMaterial {
     distance: Handle<Image>,
     #[texture(3)]
     above: Handle<Image>,
+    /// Moving lights lit directly, cascade 0's only (`direct`).
+    #[uniform(4)]
+    pub(super) direct: DirectParams,
+    /// The scene before bounces, for walls alone (`direct`'s lines).
+    #[texture(5)]
+    raw: Handle<Image>,
 }
 
 impl CascadeMaterial {
@@ -62,6 +69,8 @@ impl CascadeMaterial {
             scene: targets.scene.clone(),
             distance: targets.jumps[FINISHED].clone(),
             above: above.clone(),
+            direct: DirectParams::default(),
+            raw: targets.raw.clone(),
         }
     }
 }
