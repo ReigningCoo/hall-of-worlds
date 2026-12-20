@@ -19,7 +19,7 @@ pub(super) fn signed_ipa(
     ipa: &Path,
 ) -> Result<(), String> {
     let folder = made.join("signing");
-    let keychain = Keychain::create(&folder, signing)?;
+    let keychain = Keychain::create(&folder, &signing.p12, &signing.password)?;
     let profile = install_profile(&folder, &signing.profile)?;
     let build = build_number::now();
     let archive = made.join("HallOfWorlds.xcarchive");

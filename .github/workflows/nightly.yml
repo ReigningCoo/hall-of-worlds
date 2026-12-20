@@ -4,7 +4,11 @@
 # - the web client and the standalone Linux server, copied out of that image
 #   (no second build of the slow web client)
 # - native packages (`cargo xtask package`: client, server and assets) for
-#   Windows, macOS and Linux, built from the same commit as the image
+#   Windows, macOS and Linux, built from the same commit as the image; the
+#   Mac's a .dmg signed with Developer ID and notarized (`cargo xtask
+#   notarize-macos`) when the MACOS_CERTIFICATE_*, IOS_TEAM_ID and
+#   APP_STORE_CONNECT_* secrets are set (a failed notarization keeping the
+#   signed .dmg), checked as a Mac would (`.github/scripts/macos.sh`)
 # - the Android app (`cargo xtask package-android`), from the same commit
 # - the iOS app (`cargo xtask package-ios`: the simulator's app zipped and an
 #   .ipa), from the same commit, signed for App Store Connect and uploaded to
@@ -180,6 +184,11 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
+    env:
+      # The Mac's: how far it is taken (secrets can't be read in a step's
+      # `if`): signed with Developer ID, then notarized as well.
+      MAC_SIGN: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 != '' }}
+      MAC_NOTARIZE: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 != '' && secrets.APP_STORE_CONNECT_KEY_ID != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -202,14 +211,55 @@ jobs:
               /etc/apt/sources.list.d/*.sources
             install
           }
+      # The Mac's .dmg holds one universal app: both targets are built.
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
-      - run: cargo xtask package
+      # On macOS a .dmg, its app and server signed with Developer ID when the
+      # certificate's secrets are set (ad hoc without them, as on forks).
+      - name: Package
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ runner.os == 'macOS' && secrets.MACOS_CERTIFICATE_P12_BASE64 || '' }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ runner.os == 'macOS' && secrets.MACOS_CERTIFICATE_PASSWORD || '' }}
+          IOS_TEAM_ID: ${{ runner.os == 'macOS' && secrets.IOS_TEAM_ID || '' }}
+        run: cargo xtask package
+      # The Mac's app, server and .dmg notarized (`cargo xtask
+      # notarize-macos`) with the App Store Connect key. A failure there
+      # doesn't hold back the night's tags: the signed .dmg is kept and
+      # checked as signed.
+      - name: Notarize
+        id: notarize
+        if: runner.os == 'macOS' && env.MAC_NOTARIZE == 'true'
+        continue-on-error: true
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
+        run: cargo xtask notarize-macos
       - uses: actions/upload-artifact@v7
         with:
           name: hall-of-worlds-${{ runner.os }}-${{ needs.image.outputs.date }}-${{ needs.image.outputs.short }}
           path: target/package
           retention-days: 14
           if-no-files-found: error
+      # As a player's Mac would judge it, since there is no Mac to try it on.
+      - name: Check the Mac's .dmg
+        if: runner.os == 'macOS'
+        run: .github/scripts/macos.sh check ${{ steps.notarize.outcome == 'success' && 'notarized' || (env.MAC_SIGN == 'true' && 'signed' || 'adhoc') }}
+      # Starting the game from the .dmg, if the runner can draw.
+      - name: Try the Mac's app
+        if: runner.os == 'macOS'
+        run: .github/scripts/macos.sh screenshot "$RUNNER_TEMP/screenshot/macos.png"
+      - if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v7
+        with:
+          name: hall-of-worlds-macOS-screenshot-${{ needs.image.outputs.date }}-${{ needs.image.outputs.short }}
+          path: ${{ runner.temp }}/screenshot
+          retention-days: 14
+          if-no-files-found: ignore
 
   android:
     name: Build (Android)

@@ -22,6 +22,8 @@ The native client runs on Windows, macOS and Linux, and includes a server for si
 
 Single player starts straight away. To join a server instead, see [Connecting a native client](hosting/#connecting-a-native-client).
 
+On a Mac, `cargo xtask package` makes `hall-of-worlds.dmg` in `target/package/` instead: open it and drag Hall of Worlds into Applications. The project's own builds are signed and checked by Apple, so macOS opens them like any downloaded app. The same app runs on Apple silicon and Intel Macs, with macOS 11 or newer.
+
 ## Android
 
 The Android app runs on phones and tablets with Android 12 or newer, in landscape. It plays single player on the device, or connects to a server with Connect... in the menu. Its single-player game can't be opened to others.
@@ -45,4 +47,4 @@ There is an iOS app for iPhones and iPads, but it can't be installed yet: it isn
 
 The simplest way is the published Docker image, `ghcr.io/reigningcoo/hall-of-worlds:latest`, which also serves the web client. See [Hosting a server](hosting/).
 
-`cargo xtask package` also builds the server on its own, as `hall-of-worlds-server`.
+`cargo xtask package` also builds the server on its own, as `hall-of-worlds-server` (on a Mac, beside the app in the `.dmg`).

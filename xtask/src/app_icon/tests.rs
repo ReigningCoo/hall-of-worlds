@@ -40,3 +40,17 @@ fn an_ico_points_at_each_png() {
     assert_eq!(file[22], 0);
     assert_eq!(&file[38..], &[1, 2, 3, 4, 5]);
 }
+
+#[test]
+fn an_icns_holds_each_png_after_its_type_and_length() {
+    let pngs = [(b"icp4", vec![1, 2, 3]), (b"ic10", vec![4])];
+    let file = icns::icns(&pngs);
+    assert_eq!(&file[..4], b"icns");
+    assert_eq!(&file[4..8], &(file.len() as u32).to_be_bytes());
+    assert_eq!(&file[8..12], b"icp4");
+    assert_eq!(&file[12..16], &11u32.to_be_bytes());
+    assert_eq!(&file[16..19], &[1, 2, 3]);
+    assert_eq!(&file[19..23], b"ic10");
+    assert_eq!(&file[23..27], &9u32.to_be_bytes());
+    assert_eq!(&file[27..], &[4]);
+}

@@ -12,6 +12,7 @@ mod accounts_panel;
 mod alchemy;
 mod animation;
 mod app_icon;
+mod asset_folder;
 mod butcher;
 mod character;
 mod character_create;
@@ -92,30 +93,6 @@ mod world_map;
 
 use bevy::prelude::*;
 
-/// Where Bevy loads assets from. Native debug builds use an `assets` folder
-/// beside the executable if there is one (a copy made by `cargo xtask latest`),
-/// and otherwise the source folder (an absolute path fixed at compile time), so
-/// the debug executable finds them however and wherever it is started.
-#[cfg(all(debug_assertions, desktop))]
-fn asset_folder() -> String {
-    let beside = std::env::current_exe()
-        .ok()
-        .and_then(|exe| Some(exe.parent()?.join("assets")))
-        .filter(|folder| folder.is_dir());
-    match beside {
-        Some(folder) => folder.to_string_lossy().into_owned(),
-        None => concat!(env!("CARGO_MANIFEST_DIR"), "/assets").to_string(),
-    }
-}
-
-/// Where Bevy loads assets from: `assets` next to the executable (native) or
-/// the page (web, copied there by Trunk). On Android Bevy reads them from the
-/// APK's own assets instead, whatever this says.
-#[cfg(not(all(debug_assertions, desktop)))]
-fn asset_folder() -> String {
-    "assets".to_string()
-}
-
 /// The iOS app's way in: its `main.m` (`mobile/ios/`) calls this, as Bevy's
 /// `#[bevy_main]` adds an entry only for Android. `extern "C"` and
 /// `no_mangle` keep the name as written, so C can find it in the library.
@@ -149,7 +126,7 @@ pub fn main() {
             ..default()
         },
         asset: AssetPlugin {
-            file_path: asset_folder(),
+            file_path: asset_folder::asset_folder(),
             // There are no `.meta` files, so don't look for one beside every asset
             // (on the web, each look is a request that fails with a 404).
             meta_check: bevy::asset::AssetMetaCheck::Never,

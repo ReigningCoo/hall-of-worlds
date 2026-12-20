@@ -15,6 +15,7 @@ mod latest;
 mod package;
 mod package_android;
 mod package_ios;
+mod package_macos;
 mod scenario;
 mod shapes;
 mod sizes;
@@ -133,6 +134,7 @@ fn main() -> ExitCode {
         Some("package-android") => package_android::run(),
         Some("package-ios") => package_ios::run(),
         Some("upload-ios") => upload_ios::run(),
+        Some("notarize-macos") => package_macos::notarize(),
         Some("latest") => latest::run(),
         Some("compress-web") => compress_web::run(&env::args().skip(2).collect::<Vec<_>>()),
         Some("web-deltas") => web_deltas::run(&env::args().skip(2).collect::<Vec<_>>()),

@@ -1,5 +1,6 @@
-//! What signing the phone's app needs, from the workflows' secrets, and the
-//! Apple Distribution certificate in a keychain of its own.
+//! What signing the phone's app needs, from the workflows' secrets, and a
+//! certificate in a keychain of its own (the phone's Apple Distribution one,
+//! or the Mac's Developer ID one for `package`).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -54,17 +55,19 @@ impl Signing {
 
 /// A keychain made for this build alone, holding the certificate; deleted
 /// again when dropped, so its key never outlives the build.
-pub(super) struct Keychain {
+pub(crate) struct Keychain {
     pub path: PathBuf,
 }
 
 impl Keychain {
-    /// Makes the keychain in `folder`, imports the certificate into it and
-    /// puts it first in the list codesign searches.
-    pub fn create(folder: &Path, signing: &Signing) -> Result<Self, String> {
+    /// Makes the keychain in `folder`, imports the certificate (`p12`, with
+    /// its password) into it and puts it first in the list codesign
+    /// searches. Used by `package-ios` and, for the Mac's Developer ID
+    /// certificate, `package`.
+    pub(crate) fn create(folder: &Path, p12: &[u8], p12_password: &str) -> Result<Self, String> {
         let path = folder.join("signing.keychain-db");
-        let p12 = folder.join("certificate.p12");
-        write(&p12, &signing.p12)?;
+        let p12_file = folder.join("certificate.p12");
+        write(&p12_file, p12)?;
         // Only this build ever opens it, and it is deleted afterwards.
         let password = format!(
             "{:x}{:x}",
@@ -93,13 +96,13 @@ impl Keychain {
             &["unlock-keychain", "-p", &password, &at],
             "unlock-keychain",
         )?;
-        let p12_at = p12.to_string_lossy().into_owned();
+        let p12_at = p12_file.to_string_lossy().into_owned();
         let imported = security(
             &[
                 "import",
                 &p12_at,
                 "-P",
-                &signing.password,
+                p12_password,
                 "-A",
                 "-t",
                 "cert",
@@ -110,7 +113,7 @@ impl Keychain {
             ],
             "import",
         );
-        std::fs::remove_file(&p12).map_err(|e| e.to_string())?;
+        std::fs::remove_file(&p12_file).map_err(|e| e.to_string())?;
         imported?;
         // Lets codesign use the key without asking.
         let mut partitions = Command::new("security");

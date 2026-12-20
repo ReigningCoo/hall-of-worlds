@@ -8,10 +8,13 @@
 //!   icons must be (`cargo xtask package-ios` puts it in).
 //! - `icon.ico`: the Windows program's icon, built into it by the client's
 //!   `build.rs`.
+//! - `icon.icns`: the Mac app's icon, which `cargo xtask package` puts in
+//!   the app on macOS.
 //!
 //! The pictures are kept in git, so this only needs running again when the
 //! design (in `svg.rs`) or the font changes.
 
+mod icns;
 mod ico;
 mod svg;
 
@@ -41,6 +44,8 @@ const ICO_SIZES: &[u32] = &[16, 24, 32, 48, 64, 128, 256];
 const APPLE_TOUCH: u32 = 180;
 /// The one size an iOS app's icon is given in, which iOS scales down.
 const IOS_ICON: u32 = 1024;
+/// The Mac's largest app icon (512 at twice the pixels), not among `PNGS`.
+const MAC_LARGEST: u32 = 1024;
 
 /// Draws every picture of the icon.
 pub fn make(root: &Path) -> ExitCode {
@@ -65,19 +70,26 @@ fn make_all(root: &Path) -> Result<usize, String> {
         fs::write(out.join(name), bytes).map_err(|e| format!("{OUT}/{name}: {e}"))
     };
     let mut for_ico = Vec::new();
+    let mut for_icns = Vec::new();
     for &(size, style) in PNGS {
         let png = render(&svg::icon(&font, style)?, size)?;
         write(&format!("icon-{size}.png"), &png)?;
+        if let Some(kind) = icns::kind(size) {
+            for_icns.push((kind, png.clone()));
+        }
         if ICO_SIZES.contains(&size) {
             for_ico.push((size, png));
         }
     }
+    let largest = render(&svg::icon(&font, Style::Framed)?, MAC_LARGEST)?;
+    for_icns.extend(icns::kind(MAC_LARGEST).map(|kind| (kind, largest)));
     let apple = render(&svg::icon(&font, Style::Square)?, APPLE_TOUCH)?;
     write("apple-touch-icon.png", &apple)?;
     let ios = render(&svg::icon(&font, Style::Square)?, IOS_ICON)?;
     write("ios-icon-1024.png", &ios)?;
     write("icon.ico", &ico::ico(&for_ico))?;
-    Ok(PNGS.len() + 3)
+    write("icon.icns", &icns::icns(&for_icns))?;
+    Ok(PNGS.len() + 4)
 }
 
 /// The SVG drawn as a PNG `size` pixels square.
