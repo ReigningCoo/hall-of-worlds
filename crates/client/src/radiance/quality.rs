@@ -53,13 +53,18 @@ impl Tuning {
             steps,
             field,
             packed: !floats,
+            bilinear: false,
+            disc_moving: 0.6,
+            disc_fixed: 0.2,
+            direct: true,
             show: Show::Off,
         }
     }
 }
 
 /// Sets the tuning by the level chosen, when it or what can be drawn to
-/// changes; what `client.radiance` shows is kept.
+/// changes; what `client.radiance` shows, the bilinear fix, the discs'
+/// sizes and direct light are kept.
 pub(super) fn follow_quality(
     preferences: Res<Preferences>,
     floats: Res<FloatTargets>,
@@ -71,9 +76,13 @@ pub(super) fn follow_quality(
         return;
     }
     *followed = Some(wanted);
-    let show = tuning.show;
+    let kept = *tuning;
     tuning.set_if_neq(Tuning {
-        show,
+        show: kept.show,
+        bilinear: kept.bilinear,
+        disc_moving: kept.disc_moving,
+        disc_fixed: kept.disc_fixed,
+        direct: kept.direct,
         ..Tuning::of_level(wanted.0, wanted.1.0)
     });
 }

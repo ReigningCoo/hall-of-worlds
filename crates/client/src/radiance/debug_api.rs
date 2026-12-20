@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use serde::Deserialize;
 use server::debug_api::{AddDebugMethod, BrpResult, Value, json, params, refused};
 
+use super::direct::DirectLights;
 use super::gpu_times::{self, gpu_times};
 use super::quality::FloatTargets;
 use super::setting::drawing;
@@ -28,6 +29,13 @@ struct Params {
     floats: Option<bool>,
     /// `true` rays skip by the distance field, `false` march evenly.
     field: Option<bool>,
+    /// `true` the bilinear fix when merging cascades, `false` without.
+    bilinear: Option<bool>,
+    /// Moving lights' and fixed lights' discs' radius, in cells.
+    disc_moving: Option<f32>,
+    disc_fixed: Option<f32>,
+    /// `true` moving lights lit directly in cascade 0, `false` as discs.
+    direct: Option<bool>,
     /// `"off"`, `"scene"`, `"albedo"`, `"distance"`, `"cascade<n>"`, `"light"`.
     show: Option<String>,
     per_cell: Option<f32>,
@@ -52,7 +60,7 @@ fn show_named(name: &str) -> Option<Show> {
     })
 }
 
-/// `client.radiance {floats?, field?, show?, per_cell?, most?, branching?, cascades?,
+/// `client.radiance {floats?, field?, bilinear?, disc_moving?, disc_fixed?, direct?, show?, per_cell?, most?, branching?, cascades?,
 /// interval?, strength?, gain?, bounce?, steps?}`: answers the level, the
 /// tuning after the change (until the level or `floats` changes it again),
 /// whether it draws, the area it covers, the smoothed frame time and the
@@ -66,6 +74,7 @@ fn radiance(
     grid: Res<ProbeGrid>,
     frame: Res<FrameTime>,
     store: Res<DiagnosticsStore>,
+    direct: Res<DirectLights>,
 ) -> BrpResult {
     let asked: Params = params(request)?;
     let mut new = *tuning;
@@ -76,6 +85,19 @@ fn radiance(
         floats.set_if_neq(FloatTargets(wanted));
     }
     new.field = asked.field.unwrap_or(new.field);
+    new.bilinear = asked.bilinear.unwrap_or(new.bilinear);
+    new.direct = asked.direct.unwrap_or(new.direct);
+    for (wanted, disc) in [
+        (asked.disc_moving, &mut new.disc_moving),
+        (asked.disc_fixed, &mut new.disc_fixed),
+    ] {
+        if let Some(wanted) = wanted {
+            if !(0.05..=2.0).contains(&wanted) {
+                return Err(refused("a disc is 0.05 to 2 cells".to_string()));
+            }
+            *disc = wanted;
+        }
+    }
     if let Some(show) = asked.show {
         new.show = show_named(&show).ok_or_else(|| refused("no such picture".to_string()))?;
     }
@@ -119,6 +141,11 @@ fn radiance(
         "floats": floats.map(|floats| floats.0),
         "packed": new.packed,
         "field": new.field,
+        "bilinear": new.bilinear,
+        "disc_moving": new.disc_moving,
+        "disc_fixed": new.disc_fixed,
+        "direct": new.direct,
+        "direct_lights": direct.0.iter().map(|(at, colour, reach)| json!({"at": at.to_array(), "colour": colour.to_array(), "reach": reach})).collect::<Vec<_>>(),
         "show": format!("{:?}", new.show),
         "per_cell": new.per_cell,
         "most": new.most,

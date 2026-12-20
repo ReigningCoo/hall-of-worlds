@@ -4,10 +4,15 @@
 //! (`MovingGlows`) and the glows from outside (`Daylight`: lit town windows
 //! just outside their wall, stairs open to the sky), each in its colour,
 //! brighter for a longer reach, soft at their edges (`disc_material`).
+//! Moving lights have wider discs than fixed ones (`Tuning::disc_moving`), so
+//! as they move the same rays keep catching them and their light stays whole
+//! instead of breaking into blotches; a wider disc is dimmer (`disc_gain`),
+//! giving the same light round it, only softer.
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 
+use super::direct::{DirectLights, MOST_DIRECT, Moving};
 use super::disc_material::{DiscMaterial, DiscParams, square_side};
 use super::tuning::Tuning;
 use super::{SCENE_LAYER, SCENE_PER_PROBE};
@@ -22,9 +27,6 @@ const MISSILE_REACH: u32 = 3;
 /// a dim, cool grey, without colour.
 const DARKVISION_LIGHT: Vec3 = Vec3::new(0.32, 0.36, 0.4);
 
-/// A disc's radius, in cells.
-const DISC_CELLS: f32 = 0.2;
-
 /// How far out of its wall a lit window's disc is, in cells from the
 /// window's middle.
 const WINDOW_OUT: f32 = 0.6;
@@ -33,8 +35,9 @@ const WINDOW_OUT: f32 = 0.6;
 #[derive(Component)]
 pub(super) struct Disc;
 
-/// A light to draw: where (world `x`, `z`), its colour (linear) and reach.
-type Glow = (Vec2, Vec3, u32);
+/// A light to draw: where (world `x`, `z`), its colour (linear), reach, and
+/// its disc's radius in cells (`Tuning::disc_moving` or `disc_fixed`).
+type Glow = (Vec2, Vec3, u32, f32);
 
 /// Puts a disc on every light, making or hiding discs as their number changes.
 #[allow(clippy::type_complexity)]
@@ -42,7 +45,12 @@ pub(super) fn sync_discs(
     mut commands: Commands,
     (tuning, heights, grid): (Res<Tuning>, Res<DrawnGround>, Res<ProbeGrid>),
     sources: Query<(&LightSource, &SmoothPosition)>,
-    (fixed, flying, daylight): (Res<FixedGlows>, Res<MovingGlows>, Res<Daylight>),
+    (fixed, flying, daylight, mut direct): (
+        Res<FixedGlows>,
+        Res<MovingGlows>,
+        Res<Daylight>,
+        ResMut<DirectLights>,
+    ),
     mut discs: Query<
         (
             &mut Transform,
@@ -58,8 +66,7 @@ pub(super) fn sync_discs(
         return;
     };
     let pixel = placed.spacing() / SCENE_PER_PROBE as f32;
-    let disc = DISC_CELLS * CELL_SIZE;
-    let side = square_side(disc, pixel);
+    let (small, large) = (tuning.disc_fixed, tuning.disc_moving);
     let origin = heights.origin;
     let moving = sources.iter().flat_map(|(light, at)| {
         let place = origin.cells(at.x, at.y) * CELL_SIZE;
@@ -72,38 +79,48 @@ pub(super) fn sync_discs(
         ));
         lit.into_iter().chain(dim)
     });
-    let staying = fixed
-        .0
-        .iter()
-        .map(|&((x, y), radius, colour)| (origin.cell(x, y) * CELL_SIZE, colour, radius));
     let missiles = flying
         .0
         .iter()
         .map(|&(place, colour)| (place, colour, MISSILE_REACH));
+    let mut moving: Vec<Moving> = moving.chain(missiles).collect();
+    let lit_directly = if tuning.direct {
+        let middle = (placed.min + placed.max) / 2.0;
+        moving.sort_by(|a, b| {
+            a.0.distance_squared(middle)
+                .total_cmp(&b.0.distance_squared(middle))
+        });
+        moving.drain(..moving.len().min(MOST_DIRECT)).collect()
+    } else {
+        Vec::new()
+    };
+    direct.set_if_neq(DirectLights(lit_directly));
+    let moving = moving
+        .into_iter()
+        .map(|(place, colour, reach)| (place, colour, reach, large));
+    let staying = fixed
+        .0
+        .iter()
+        .map(|&((x, y), radius, colour)| (origin.cell(x, y) * CELL_SIZE, colour, radius, small));
     let outside = daylight.glows.iter().map(|&((x, y), way, radius, colour)| {
         let out = way.map_or(Vec2::ZERO, |(dx, dy)| Vec2::new(dx as f32, dy as f32));
         let place = (origin.cell(x, y) + out * WINDOW_OUT) * CELL_SIZE;
-        (place, colour, radius)
+        (place, colour, radius, small)
     });
-    let glows: Vec<Glow> = moving
-        .chain(staying)
-        .chain(missiles)
-        .chain(outside)
-        .collect();
+    let glows: Vec<Glow> = moving.chain(staying).chain(outside).collect();
     let mut shown = 0;
     for (mut transform, mut visibility, material) in &mut discs {
-        let Some(&(place, colour, radius)) = glows.get(shown) else {
+        let Some(&(place, colour, radius, cells)) = glows.get(shown) else {
             visibility.set_if_neq(Visibility::Hidden);
             continue;
         };
         shown += 1;
         visibility.set_if_neq(Visibility::Inherited);
         transform.translation = Vec3::new(place.x, -place.y, 1.0);
+        let disc = cells * CELL_SIZE;
+        let side = square_side(disc, pixel);
         transform.scale = Vec3::new(side, side, 1.0);
-        // A disc fills about DISC_CELLS / (π d) of the rays from d cells
-        // away, so this gives `strength` of its colour at its own radius.
-        let reach = std::f32::consts::PI * radius as f32 / DISC_CELLS;
-        let glow = colour * tuning.strength * reach;
+        let glow = colour * tuning.strength * disc_gain(radius, cells);
         let wanted = DiscParams::new(glow, disc, pixel, tuning.packed);
         if materials
             .get(&material.0)
@@ -114,7 +131,8 @@ pub(super) fn sync_discs(
         }
     }
     let square = square.get_or_insert_with(|| meshes.add(Rectangle::new(1.0, 1.0)));
-    for &(place, _, _) in glows.iter().skip(shown) {
+    for &(place, _, _, cells) in glows.iter().skip(shown) {
+        let side = square_side(cells * CELL_SIZE, pixel);
         commands.spawn((
             Disc,
             Mesh2d(square.clone()),
@@ -124,3 +142,14 @@ pub(super) fn sync_discs(
         ));
     }
 }
+
+/// How much a disc of `cells` radius glows for a light of `reach` cells,
+/// times `Tuning::strength`: a ray meets a disc by its width, so a disc fills
+/// about `cells / (π d)` of the rays from `d` cells away, and this gives
+/// `strength` of its colour at its reach whatever the disc's size.
+pub(super) fn disc_gain(reach: u32, cells: f32) -> f32 {
+    std::f32::consts::PI * reach as f32 / cells
+}
+
+#[cfg(test)]
+mod tests;
