@@ -48,7 +48,7 @@ Where you fill a bottle decides which water you get:
 | Cave Water | Underground: caves and cellars | Makes harmful effects stronger |
 | Moon Water | Outside at night, with a moon in the sky | Makes helpful effects stronger |
 | Salt Water | The sea | Takes away the strongest helpful effect |
-| Rain Water | Outside in steady rain, facing no water | Takes away the strongest harmful effect |
+| Rain Water | Outside in steady rain, below the cloud (see [Weather and fog](weather)), facing no water | Takes away the strongest harmful effect |
 | Dirty Water | Mud and murky water, wherever they are | Nothing, but whatever is made with it is Poor |
 
 Water you face is always taken before the rain. Snow and sleet can't be caught.

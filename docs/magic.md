@@ -77,7 +77,7 @@ Each effect has its own skill, and does more the better you are at it. **Void** 
 
 **Fire and Water together** in one step make **steam**: it scalds (half again a fire's harm), puts fires out, and leaves a cloud for a few seconds that hides what is behind it.
 
-**Water and Air together** in one step make **fog**: it does no harm, but leaves a cloud over the spot and round it for 20 seconds a pair. Fog is thinner than steam: one cell of it only blurs what is behind, two cells hide it, and more pairs make it thicker. It also muffles sound, so it is good cover for sneaking past creatures. Where fog and steam meet, the thicker counts.
+**Water and Air together** in one step make **fog**: it does no harm, but leaves a cloud over the spot and round it for 20 seconds a pair. Fog is thinner than steam: one cell of it only blurs what is behind, two cells hide it, and more pairs make it thicker. It also muffles sound, so it is good cover for sneaking past creatures (see [Weather and fog](weather)). Where fog and steam meet, the thicker counts.
 
 What an effect leaves on you for a while shows in the bar at the top of the screen, with what it does and how long it has left. Casting the same lasting effect again on someone it still lies on adds the new time to what is left, keeping whichever is stronger. A spell with no where, on yourself, can be cast anywhere, on the world map and in the Hall too; spells with wheres only inside places. Calm and Fear only work on creatures, not on other players. When a Levitate ends over water or a hole, you can still jump out.
 

@@ -1,6 +1,6 @@
 # Fog and steam plan
 
-The owner's decisions and the PR list (2026-12-19). PR 1 (this plan), PR 2 (the shared rules: `shared::fog`, `dungeon/fog.rs`) and PR 3 (weather fog, lying snow and the cloud base: `shared::weather`'s `fog.rs`, the server's `sites/weather.rs`, `ServerMessage::Weather`) PR 4 (the Fog spell: `shared::spell`'s `cloud.rs`), PR 5 (fog drawn on sites: `client: dungeon_map`'s `fog/`, `fog.wesl`) and PR 6 (fog in the radiance scene: `client: radiance`'s `fog.rs`, `radiance/fog.wesl`) and PR 7 (the world map's clouds by elevation: `client: world_map`'s `sky/base.rs`, `sky/sheet.rs`, `clouds.wesl`, `terrain.wesl`) are built; 8 is not. It was queued after the radiance cascades plan, which is now finished (PR 7, #1043), so the fog drawn on sites (PRs 5 and 6) builds on radiance as the only light in sites.
+The owner's decisions and the PR list (2026-12-19). All 8 PRs are built. PR 1 (this plan), PR 2 (the shared rules: `shared::fog`, `dungeon/fog.rs`), PR 3 (weather fog, lying snow and the cloud base: `shared::weather`'s `fog.rs`, the server's `sites/weather.rs`, `ServerMessage::Weather`), PR 4 (the Fog spell: `shared::spell`'s `cloud.rs`), PR 5 (fog drawn on sites: `client: dungeon_map`'s `fog/`, `fog.wesl`) and PR 6 (fog in the radiance scene: `client: radiance`'s `fog.rs`, `radiance/fog.wesl`) and PR 7 (the world map's clouds by elevation: `client: world_map`'s `sky/base.rs`, `sky/sheet.rs`, `clouds.wesl`, `terrain.wesl`) and PR 8 (the players' page `docs/weather.md`) are built. It was queued after the radiance cascades plan, which is now finished (PR 7, #1043), so the fog drawn on sites (PRs 5 and 6) builds on radiance as the only light in sites.
 
 ## Context
 
@@ -85,7 +85,7 @@ Every PR after this one needs PR 2. PRs 3 and 4 can go in either order. Radiance
    - **Terrain** above the cloud base fogged in `terrain.wesl`, so peaks show through the sheet.
    - The planet view and the Hall are left alone. Graphics' Clouds setting turns all of it off.
    - **As built:** the alpha holds the cloud base in 20 m steps (`sky/base.rs`), drawn as the sea's level plus alpha × 51 units; the sheet a grid round the player at most 4 units apart (`sky/sheet.rs`); land fogged from 1 unit below the base to full 2 above by the cover, thinning out at the cloud's top (10 units × cover), so the highest peaks rise clear; no cloud shading above the base; rain falls from the base and bolts reach it. Checked natively on a Continents range at noon, peaks above the sheet. All numbers first guesses.
-8. **Players' pages:** a Weather and Fog page (or a section of one), Sneaking in fog, and this file marked built. Can fold into PR 7 if small.
+8. **Players' pages** (built): `docs/weather.md` (Weather and fog, under Gameplay): the cloud base, hill fog and nothing falling in or above the cloud, morning mist, fog's sight, hearing and light, the Fog and Steam spells' clouds, lying snow quietening steps, and sneaking in fog and snow (Sneak itself had no page, so its basics are there); linked from the Magic page's Fog, Alchemy's Rain Water and the Gameplay overview.
 
 ## Critical files
 
