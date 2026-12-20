@@ -3,12 +3,11 @@
 //! `cut_kindling.rs`).
 
 use shared::dungeon::Level;
-use shared::facing::{Heading, TURN, faced_cell};
+use shared::facing::{Heading, TURN};
 use shared::id::Id;
 use shared::item::{Inventory, Item};
-use shared::potion::COLLECT_REACH;
 use shared::spot::Spot;
-use shared::woodcutting::{LogAt, holds_tree, log_to_cut, tree_faced};
+use shared::woodcutting::{LogAt, log_to_cut, tree_faced, tree_faced_within};
 
 /// Whether Fell Tree can be asked for by someone at `at` facing `heading`:
 /// `Some(None)` with a tree faced, `Some(Some((cell, heading)))` with one in
@@ -23,8 +22,9 @@ pub(super) fn tree_to_fell(
         return Some(None);
     }
     let all_round = (TURN / 2) as u16;
-    let cell = faced_cell(level, at, heading, COLLECT_REACH, all_round, holds_tree)?;
-    Heading::towards(at, Spot::middle_of(cell)).map(|towards| Some((cell, towards)))
+    let cell = tree_faced_within(level, at, heading, all_round)?;
+    let trunk = level.trunk_at(cell.0, cell.1);
+    Heading::towards(at, trunk).map(|towards| Some((cell, towards)))
 }
 
 /// What Cut Kindling is aimed at: `Some(None)` for a log carried (the server

@@ -159,3 +159,26 @@ fn young_trees_give_fewer_logs() {
     let apple = Tree::Fruit("apple".to_owned());
     assert_eq!(apple.logs(TreeStage::Young), 1);
 }
+
+#[test]
+fn trunks_stand_inside_their_cells_off_the_middle() {
+    use crate::spot::{HALF_SPAN, Spot};
+    let mut moved = 0;
+    for y in -40..40 {
+        for x in -40..40 {
+            let trunk = trunk_spot(x, y);
+            assert_eq!(trunk, trunk_spot(x, y), "the same every call");
+            let middle = Spot::middle_of((x, y));
+            let (dx, dy) = (trunk.x - middle.x, trunk.y - middle.y);
+            assert!(dx.abs() <= TRUNK_JITTER && dy.abs() <= TRUNK_JITTER);
+            // Room round it: the trunk (30 units) well inside its cell.
+            assert!(dx.abs() + 30 < HALF_SPAN && dy.abs() + 30 < HALF_SPAN);
+            assert_eq!(trunk.cell(), (x, y));
+            if dx.abs().max(dy.abs()) > TRUNK_JITTER / 2 {
+                moved += 1;
+            }
+        }
+    }
+    // Spread over the square, not bunched at the middle.
+    assert!(moved * 100 > 6400 * 60, "{moved}");
+}

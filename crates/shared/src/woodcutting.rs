@@ -17,7 +17,7 @@ pub use axe::HeldAxe;
 pub use cut::{LogAt, cut_seconds, cut_ticks, log_to_cut};
 pub use damage::{DAMAGE_KEPT_MINUTES, Damage};
 pub use dev::dev_wood;
-pub use faced::{holds_tree, tree_faced};
+pub use faced::{holds_tree, tree_faced, tree_faced_within};
 pub use felling::{fell_seconds, fell_ticks};
 pub use kindling::{KINDLING_GRAMS, KindlingForm, kindling_from, new_kindling};
 pub use log::{LOG_CM3, LogForm, new_log};

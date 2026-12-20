@@ -1,7 +1,7 @@
 //! Fungus patches (fungi plan PR 4): each as its fungus's model
 //! (`plants::FungusModels`) at the stage it has grown to by the world's clock
 //! (`FungusPatch::stage`), in a variant and turned by its cell, standing on
-//! the ground. Like trees, they are remembered: drawn in sepia where the sight
+//! the ground (on a felled wild tree by its stump: `Level::trunk_at`). Like trees, they are remembered: drawn in sepia where the sight
 //! mask says out of sight, and in colour too where it says in sight. Picking
 //! them goes as herbs' do (`herbs::pick`). Glowing fungi full grown are drawn
 //! in their own colours whatever the light (`HerbMaterials::glow`), never
@@ -14,11 +14,11 @@ use bevy::prelude::*;
 use shared::fungus::Fungi;
 use shared::herb::STAGES;
 
-use super::cell_centre;
+use super::ground_hit::Ground;
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
 use super::trees::TreeMaterials;
-use super::{CELL_SIZE, DungeonScene, Shown};
+use super::{DungeonScene, Shown};
 use crate::common::{
     CurrentDungeon, DrawOrigin, DrawnGround, FungusShowcase, MapPosition, ServerClock,
 };
@@ -78,8 +78,9 @@ pub(super) fn update_fungi(
     let fungi = Fungi::built_in();
     for ((x, y), fungus, stage, in_sight) in wanted {
         let glows = stage == STAGES && fungi.get(&fungus).is_some_and(|def| def.glow.is_some());
-        let middle = cell_centre(heights.origin, x, y);
-        let ground = heights.height_of(x, y) * CELL_SIZE;
+        // On a felled wild tree, by its stump, off the cell's middle.
+        let foot = Ground(Some(&heights)).place(dungeon.level.trunk_at(x, y));
+        let ground = foot.y;
         let now_drawn = Drawn {
             origin: heights.origin,
             fungus,
@@ -100,8 +101,7 @@ pub(super) fn update_fungi(
             continue;
         };
         let mut patch = commands.spawn((
-            Transform::from_translation(middle.with_y(ground))
-                .with_rotation(Quat::from_rotation_y(turn)),
+            Transform::from_translation(foot).with_rotation(Quat::from_rotation_y(turn)),
             Visibility::default(),
         ));
         patch.with_children(|patch| {

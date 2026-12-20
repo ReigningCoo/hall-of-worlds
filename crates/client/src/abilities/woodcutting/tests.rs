@@ -17,7 +17,8 @@ fn a_tree_faced_is_felled_and_one_beside_is_turned_to_first() {
     let turned = tree_to_fell(&level, at, Heading::WEST).flatten();
     let (cell, heading) = turned.expect("turned to the tree behind");
     assert_eq!(cell, (1, 0));
-    assert!(heading.apart(Heading::EAST) < 100, "{heading:?}");
+    // Turned to its trunk, off its cell's middle.
+    assert_eq!(Heading::towards(at, level.trunk_at(1, 0)), Some(heading));
     let far = Spot::middle_of((-4, 0));
     assert_eq!(
         tree_to_fell(&level, far, Heading::EAST),

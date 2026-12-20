@@ -1,6 +1,7 @@
 //! A click (or tap) on a wild tree's model means the tree's own cell, as for
 //! fruit plants (`fruit_picking`): each tree is taken to be an upright
-//! cylinder as tall and wide as it is drawn (`plants::tree_size`), the nearest
+//! cylinder as tall and wide as it is drawn (`plants::tree_size`), standing at
+//! its trunk (`Level::trunk_at`, off its cell's middle), the nearest
 //! the ray goes into winning. Hover names it by its kind and how it has grown
 //! back; a click sends the player to the walkable cell beside it.
 
@@ -8,11 +9,11 @@ use bevy::prelude::*;
 use shared::dungeon::{Cell, Level, Sight};
 use shared::tree::TreeStage;
 
+use super::CELL_SIZE;
 use super::fruit_picking::into_cylinder;
 use super::ground_hit::Ground;
 use super::mesh::WallFace;
 use super::picking::hits_face;
-use super::{CELL_SIZE, cell_centre};
 use crate::plants::tree_size;
 
 /// The seen wild tree whose model the ray reaches first, if no solid wall
@@ -35,7 +36,7 @@ pub fn tree_clicked(
             let kind = level.tree_kind_at(x, y)?;
             let stage = level.felled_at(x, y).unwrap_or(TreeStage::Grown);
             let (high, radius) = tree_size(kind, stage)?;
-            let foot = cell_centre(ground.origin(), x, y).with_y(ground.at(x, y));
+            let foot = ground.place(level.trunk_at(x, y));
             Some((into_cylinder(ray, foot, high, radius)?, (x, y)))
         })
         .filter(|&(distance, _)| distance <= floor + CELL_SIZE * 0.1)

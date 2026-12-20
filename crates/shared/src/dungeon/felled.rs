@@ -7,7 +7,8 @@
 //! cells.
 
 use super::{Cell, Level};
-use crate::tree::TreeStage;
+use crate::spot::Spot;
+use crate::tree::{TreeStage, trunk_spot};
 
 impl Level {
     /// How far the tree felled at `(x, y)` has grown back, if one was felled
@@ -35,6 +36,16 @@ impl Level {
     /// not felled.
     pub fn stands_tree(&self, x: i64, y: i64) -> bool {
         (self.cell(x, y) == Cell::Tree && self.felled_at(x, y).is_none()) || self.has_trunk(x, y)
+    }
+
+    /// Where the trunk of a tree at `(x, y)` stands (standing, felled or
+    /// growing back): a wild one's off its cell's middle (`tree::trunk_spot`),
+    /// a fruit plant's at the middle.
+    pub fn trunk_at(&self, x: i64, y: i64) -> Spot {
+        match self.cell(x, y) == Cell::Tree && self.fruit_at(x, y).is_none() {
+            true => trunk_spot(x, y),
+            false => Spot::middle_of((x, y)),
+        }
     }
 
     /// How much longer a move over `(x, y)` takes than over open floor, in

@@ -11,6 +11,7 @@ Trees that can be felled (woodcutting plan, `docs/context/woodcutting.md`): the 
 - `tree/stage.rs`: `TreeStage` and its times and costs.
 - `tree/fruit_wood.rs`: `fruit_wood`, `fruit_kindling`, the fruit trees' woods and logs (or kindling) by key.
 - `tree/standing.rs`: `Tree`, `Tree::fruit_stage`.
+- `tree/trunk.rs`: `trunk_spot`, `TRUNK_JITTER`.
 
 ## Public API
 
@@ -20,9 +21,11 @@ Trees that can be felled (woodcutting plan, `docs/context/woodcutting.md`): the 
 - `Tree::{Wild(TreeKind), Fruit(String)}`: `wood()` (for logs or kindling), `logs(stage)`, `kindling(stage)` (scaled as logs); `Tree::fruit_stage(FruitStage)`: a standing fruit tree is young in its first round, else grown.
 - `TreeStage::{Stump, Cleared, Sapling, Young, HalfGrown, Grown}`: `after_felling(minutes)` (a stump for `STUMP_MINUTES`, a day; `Cleared`, nothing, until `REGROW_MINUTES`, 5 days; then a stage every `STAGE_MINUTES`, a week; `Grown` when the saved entry can go), `cost_per_mille()` (1000 a sapling or cleared, `STUMP_COST_PER_MILLE` 1500 a stump or young tree, `HALF_GROWN_COST_PER_MILLE` 3000, `None` grown: it blocks), `can_fell()` (young and up), `logs(grown)` (a quarter young, half half-grown, at least 1; none from a stump or sapling).
 
+- `trunk_spot(x, y) -> Spot` (grass and wind plan PR 1): where a wild tree's trunk stands, its cell's middle moved by a hash of the cell up to `TRUNK_JITTER` (48 units) east or west and north or south, so woods aren't a grid; nothing saved. `dungeon::Level::trunk_at` gives it for a wild tree (`Cell::Tree` with no fruit plant), the middle for a fruit trunk; `clearance`'s trunk blocker, `woodcutting::tree_faced` and the client's tree models, picking and fungi on stumps all go by it.
+
 ## Depends on
 
-- `climate` (`Biome`, `ClimateSample`), `vegetation` (`Cover`), `material` (`Material`, `Material::wood`), `herb` (`MINUTES_PER_DAY`), `serde`; tests `fruit`.
+- `climate` (`Biome`, `ClimateSample`), `vegetation` (`Cover`), `rng` and `spot` (`trunk_spot`), `material` (`Material`, `Material::wood`), `herb` (`MINUTES_PER_DAY`), `serde`; tests `fruit`.
 
 ## Used by
 
@@ -33,3 +36,4 @@ Trees that can be felled (woodcutting plan, `docs/context/woodcutting.md`): the 
 - A wild tree's kind is never saved: it is rolled again from the cell (`Wilderness::tree_kind_at`), so changing the table or the roll changes standing trees; a felled one's logs are given as it falls.
 - The roll's weights and the 3 °C border are Claude's, from the research's suggestion; fruit trees don't join the wild roll (plan).
 - World time is game minutes, as plants' growth (`fruit`, `herb`).
+- `TRUNK_JITTER` 48 (the plan's first guess was 60): two trunks side by side are never under 84 units apart, so a Medium creature (80 needed) always squeezes between them (clearance's test `between_two_trunks_side_by_side`).

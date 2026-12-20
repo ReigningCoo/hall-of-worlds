@@ -9,7 +9,7 @@ mod field;
 mod heading;
 
 pub use cone::Cone;
-pub use faced::faced_cell;
+pub use faced::{faced_cell, faced_cell_by};
 pub use field::{Field, NEAR, observation_skill};
 pub use heading::{EIGHTH, Heading, TURN, UNIT};
 
