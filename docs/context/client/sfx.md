@@ -13,7 +13,7 @@ Sound effects (sound effects plan PR 1 of 6): any module sends a `common::SoundC
 - `crates/client/src/sfx/loops.rs`: `SoundLoop { key, at, gain }` (component), `LoopVoice` (the looping audio, a child of its entity), `start_loops` (on a new or changed `SoundLoop`), `stop_loops` (its audio goes with the component; despawning the entity takes the child too), `follow_loops` (each loop's sink follows its channel's volume and the player's distance; its side follows the player and the view).
 - `crates/client/src/sfx/log.rs`: `SoundLog` (the last 50 cues, oldest first, each also logged at `debug`), `CueRecord` (key, resolved key, file, channel, place, gain, outcome), `CueOutcome` (Played, Unmapped, Silent, TooFar, Limited).
 - `crates/client/src/sfx/debug_api.rs` (debug API only): `client.sounds {play?, clear?}`.
-- `crates/client/assets/sounds/banks/game.sounds.ron`: the game's bank; a test checks every file it names exists.
+- `crates/client/assets/sounds/banks/game.sounds.ron`: the game's bank; a test checks every file it names exists. So far the interface's keys, from Kenney's CC0 packs in `assets/sounds/ui/` (credited in `assets/ATTRIBUTION.md` and `docs/credits.md`); the originals are kept in `D:\how-downloads\sounds\` on the owner's machine.
 
 ## Public API
 
