@@ -22,8 +22,9 @@ const FRONT_ZOOM: f64 = 800.0;
 const CLOUD_CHANGE: f64 = 0.2;
 const FRONT_CHANGE: f64 = 0.04;
 
-/// Grid units per game hour the whole sky drifts east.
-const WIND: f64 = 15.0;
+/// Grid units per game hour the whole sky drifts east (grid `x`); the
+/// client's grass and trees bend that way too.
+pub const WIND: f64 = 15.0;
 
 /// Clouds at one place, each `0..=1`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
