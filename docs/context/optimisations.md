@@ -114,3 +114,38 @@ Web, release build, the app's built-in browser with the pane hidden (a frame eve
 | Entering the game, warm | 3,006 / 1,294 (13 pipelines), then 2,006 / 329 | 2,046, 1,041 and 387 ms; 1,845, 570 and 307 ms |
 
 A cold cache couldn't be had again: the built-in browser keeps its compiled programs on disk across builds and a closed pane while the shaders are unchanged. Cold, the item pictures' programs (about 3 s each) now come while "Connecting..." is up, beside the scene's, instead of freezing the menu.
+
+## 2026-12-19: Vercidium's terrain tricks (YouTube 5zlfJW2VGLM)
+
+The video "When Your Game Is Bad But Your Optimisation Is Genius" shows three ways to draw a voxel world's terrain more cheaply. The owner asked whether any would help here; the GPU had never been measured, so this measures first (measured 2026-12-21).
+
+**Versions:** Bevy 0.20.0 (wgpu 30.0.1), Rust 1.100.0, Windows 11 (26200), NVIDIA GeForce RTX 4060 Laptop GPU, driver 621.47, Vulkan backend.
+
+**Method:** the native dev build (optimised, with the debug API), window 1920 × 1080 at 150% (2880 × 1620 pixels drawn), Graphics: shadows High, View Distance Far, clouds and foliage on, Lighting High, Grass High, frame rate unlimited. GPU time per pass from Bevy's `RenderDiagnosticsPlugin` (which `client.radiance` already adds in debug builds; its `gpu_ms` is the last frame's), sampled 10 to 20 times a second apart and averaged; the terrain's share found by hiding its chunks and measuring again, grass's by `client.grass {force}`. Both were a temporary debug method, not kept. **Caveat:** the laptop's screen was off, so frames were held to about 3 a second and the GPU dropped its clock (210 to 435 MHz, P8/P5, read with `nvidia-smi`): the same view measured 2.4 ms of GPU time early on and about 27 ms later. Absolute times are only good to a factor of ten; each pass's **share** of the frame stayed steady, so the shares are the result. CPU frame times meant nothing for the same reason (the frame was waiting about 265 ms to be shown) and weren't recorded; the CPU's own costs on the world map are in `client/world_map.md`.
+
+**The video's three ideas:**
+
+- **Slimmer vertices:** texture coordinates worked out from the position, X and Z from the vertex's index rather than stored, normals packed into two 16-bit angles, triangle strips rather than lists: a few bytes a vertex instead of tens.
+- **Batching:** every chunk in one multi-draw call, each draw reading its own place from a storage buffer by its draw id.
+- **Sinking LOD rings:** far terrain drawn coarser in rings round the camera, each ring sunk a little so the seams between rings hide under the finer ring.
+
+**Why batching and LOD don't fit:**
+
+- Batching: Bevy already batches meshes sharing a material and draws GPU-driven natively (its `early_mesh_preprocessing` and `bin_unpacking` passes, under 0.1 ms at the higher clock). The web build is WebGL 2, which has no storage buffers or indirect draws, so the video's way can't run there at all.
+- LOD: the world map is a small square window of land (400 × 400 grid points) seen from an orbit camera, never a horizon, so every chunk is about the same distance away; sites are small; the planet view is a globe of its own. There are no far rings to make coarser.
+
+**What slimming would save on the world map's chunks** (`world_map/terrain/chunk.rs`, `build_chunk`): a chunk is 33 × 33 = 1,089 vertices and 6,144 indices. A vertex was 56 bytes (position f32 × 3, normal f32 × 3, colour f32 × 4, and two UV slots of vegetation f32 × 2 each) with `U32` indices: about 61 KB of vertices and 25 KB of indices, about 86 KB a chunk, about 15 MB for the 170 to 196 chunks of a Far window. `U16` indices are free (a chunk's points fit) and save 12 KB a chunk. Packing a vertex to about 16 bytes (height, packed normal, colour as bytes, vegetation as bytes, X and Z from the index) would need our own vertex shader on `TerrainMaterial` (the terrain uses the standard one so the UV slots reach the fragment shader) and its shadow prepass.
+
+**Measured (shares of the GPU frame; ms at the higher clock in brackets where known):**
+
+| View | GPU frame | What it went on |
+| --- | --- | --- |
+| World map, Far, starting zoom (furthest out), 196 chunks | (2.4 ms) | Terrain about 71–73% (1.73 of 2.41 ms; 19.6 of 27.5 ms later). The main opaque pass was 1.77 ms with terrain, 0.04 ms without; the shadow pass 0.1 ms either way (4% of the frame; hiding the terrain didn't change it). The cloud sheet at the cloud base (`sky/sheet.rs`) wasn't showing at first (a clear noon); on the next day's noon it was (valley fog in white patches), with the transparent pass 2.3–2.8 ms of about 22–27 ms (about 10%). |
+| World map, Far, fully zoomed in | (3.0 ms) | Main opaque 2.4 ms with terrain, 0.03 ms without: the terrain fills more of the window, so costs more. |
+| World map, Far, starting zoom, a quarter of the pixels (1440 × 810) | (1.5 ms) | Main opaque 1.09 ms (from 1.77): the terrain's cost is mostly per pixel. Fitting a + b × pixels, about 0.8 ms is per vertex and triangle and 0.9 ms per pixel at full size. |
+| Town (Wyncote), Lighting High, 3,776 blades of grass | about 20–23 ms | Radiance about 37% (19 `main_opaque_pass_2d` passes 5.5 ms and their 21 `upscaling` blits 2.7 ms), the transparent 3D pass about 32% (7 ms; not split further), the main opaque 3D pass about 13% (2.8 ms), UI 5%. Grass High against Off was within the noise (±1 ms). |
+| Woodland wilderness, Lighting High, 214,514 blades of grass | about 21–26 ms | Main opaque 3D 15–21 ms (trees and grass). Grass High against Off, alternating twice: +4.0 and +7.1 ms on the main opaque pass, about +4.5 ms of about 21 ms, so grass is about 18% of the frame there. Radiance only about 2 ms here. |
+
+**`U16` indices (adopted):** as the terrain is well over 20% of the world map's GPU frame, `build_chunk` now uses `Indices::U16` (a `const` assert keeps a chunk's points within 65,536). Screenshots before and after at the same time and place differ only in the player's model (its idle breathing) and single pixels of drifting cloud. No measurable change in GPU time, as expected: at the higher clock 2.4 MB fewer index bytes a frame is about 0.01 ms.
+
+**Recommendation:** the terrain is most of the world map's GPU frame, but that frame is small (about 2.4 ms at a proper clock, against 16.7 ms for 60 frames a second), and more than half of the terrain's cost is per pixel (its fragment shader: lighting, vegetation, the window cut), which slimmer vertices don't touch. The per-vertex part (about 0.8 ms) is vertex shading and triangle set-up more than reading vertices (15 MB a frame is about 0.05 ms of bandwidth), so packing vertices to 16 bytes might save 0.1–0.3 ms for a vertex shader of our own to keep in step with Bevy's. Not worth it now. In sites the costs are elsewhere: radiance's passes and the transparent pass in towns, trees and grass in the wilderness. Worth measuring again with the screen on (to keep the GPU's clock up) before acting on any of it, and on the web, where WebGL is slower per draw.

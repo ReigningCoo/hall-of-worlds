@@ -13,6 +13,9 @@ use super::{TerrainGrid, ViewSquare};
 /// a draw call) but cost more to build as the player crosses into new ones.
 pub const CHUNK: i64 = 32;
 
+// A chunk's points are numbered in 16-bit indices (`build_chunk`).
+const _: () = assert!((CHUNK + 1) * (CHUNK + 1) <= 1 << 16);
+
 /// A box of grid points by world position: first and last corners, both
 /// included.
 pub type GridArea = ((i64, i64), (i64, i64));
@@ -97,7 +100,8 @@ pub fn build_chunk(grid: &TerrainGrid, (cx, cz): (i64, i64)) -> Mesh {
             kinds.push(grid.covers[i].zw().to_array());
         }
     }
-    let at = |dx: usize, dz: usize| (dz * side + dx) as u32;
+    // 33 × 33 points fit 16-bit indices, half the size of 32-bit ones.
+    let at = |dx: usize, dz: usize| (dz * side + dx) as u16;
     let mut indices = Vec::with_capacity(CHUNK as usize * CHUNK as usize * 6);
     for dz in 0..CHUNK as usize {
         for dx in 0..CHUNK as usize {
@@ -123,5 +127,5 @@ pub fn build_chunk(grid: &TerrainGrid, (cx, cz): (i64, i64)) -> Mesh {
     .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colours)
     .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, growing)
     .with_inserted_attribute(Mesh::ATTRIBUTE_UV_1, kinds)
-    .with_inserted_indices(Indices::U32(indices))
+    .with_inserted_indices(Indices::U16(indices))
 }
