@@ -6,7 +6,7 @@ parent: Client
 
 # Installation
 
-There are no public downloads yet. The ways to play are below.
+There is no finished release yet, but every day something changed there is a nightly build of everything, on the project's GitHub [Releases](https://github.com/ReigningCoo/hall-of-worlds/releases) page: the newest **Nightly** is at the top, with a file for each system named with its date. The ways to play are below.
 
 ## In a browser
 
@@ -14,7 +14,7 @@ Nothing to install: open the address of a server that serves the web client. The
 
 ## The native client
 
-The native client runs on Windows, macOS and Linux, and includes a server for single player. For now it has to be built from source:
+The native client runs on Windows, macOS and Linux, and includes a server for single player. Download it from the newest **Nightly** on the Releases page (`hall-of-worlds-Windows-…`, `hall-of-worlds-macOS-…` or `hall-of-worlds-Linux-…`) and unpack it, or build it from source:
 
 1. Follow the one-time setup in the project's [README](https://github.com/ReigningCoo/hall-of-worlds#one-time-setup-windows).
 2. Run `cargo xtask package`. The first build takes a while.
@@ -30,10 +30,9 @@ The Android app runs on phones and tablets with Android 12 or newer, in landscap
 
 It isn't in the Play Store yet, so it is installed by hand (sideloaded):
 
-1. On the project's GitHub page, open **Actions**, then the latest **Nightly** run, and download its `hall-of-worlds-Android-…` file (named with the date). You need to be signed in to GitHub to download it.
-2. Unzip it. Inside is `hall-of-worlds.apk`.
-3. Copy the APK to the phone or tablet, or download it there, and open it.
-4. Android asks whether to allow installing apps from where you opened it (the Files app or the browser). Allow it, then go back and install.
+1. On the project's GitHub [Releases](https://github.com/ReigningCoo/hall-of-worlds/releases) page, download the newest **Nightly**'s `hall-of-worlds-Android-….apk` (named with the date).
+2. Copy the APK to the phone or tablet, or download it there, and open it.
+3. Android asks whether to allow installing apps from where you opened it (the Files app or the browser). Allow it, then go back and install.
 
 A newer APK installs over the old one and keeps your saves. If Android says the app conflicts with one already installed, the new one was signed with a different key: uninstall the old one first, which deletes its saves.
 
