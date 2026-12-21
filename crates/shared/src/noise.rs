@@ -12,7 +12,7 @@ pub use footsteps::{
     ARMOUR_GRAMS_PER_CELL, Footsteps, SEARCH_PER_MILLE, SNEAK_BEST_PER_MILLE,
     SNEAK_WORST_PER_MILLE, SNOW_STEP_PER_MILLE, WALK_CELLS,
 };
-pub use hear::{Hearer, chance, heard, hearing_per_mille, reach, roll};
+pub use hear::{Hearer, chance, heard, heard_share, hearing_per_mille, reach, roll};
 pub use loudness::Loudness;
 pub use muffle::{DOOR_PER_MILLE, WALL_PER_MILLE, muffled};
 
@@ -110,5 +110,7 @@ impl Noise {
     }
 }
 
+#[cfg(test)]
+mod share_tests;
 #[cfg(test)]
 mod tests;

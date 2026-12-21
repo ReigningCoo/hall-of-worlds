@@ -72,6 +72,7 @@ mod skills_page;
 mod smithing;
 mod sneak_eye;
 mod sound;
+mod sound_marks;
 mod spell_design;
 mod spell_popup;
 mod starfield;
@@ -247,6 +248,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(music::MusicPlugin);
             app.add_plugins(sfx::SfxPlugin);
             app.add_plugins(sneak_eye::SneakEyePlugin);
+            app.add_plugins(sound_marks::SoundMarksPlugin);
             app.add_plugins(traps::TrapsPlugin);
             app.add_plugins(radiance::RadiancePlugin);
             app.add_plugins(phone::PhonePlugin);
