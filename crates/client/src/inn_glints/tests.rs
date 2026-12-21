@@ -40,12 +40,16 @@ fn hall_glints_follow_the_origin() {
 }
 
 #[test]
-fn inn_way_out_glints_inside_the_door_on_the_ground_floor_only() {
+fn inn_way_out_glints_at_the_door_on_the_ground_floor_only() {
     let ground = glinting(Some(&info(LevelKind::Inn, inn::GROUND)));
     let (x, y) = inn::spots::ENTRANCE;
     assert_eq!(
         ground.into_iter().collect::<Vec<_>>(),
-        vec![((x, y - 2), Glint::WayOut), ((x, y - 1), Glint::WayOut)]
+        vec![
+            ((x, y - 2), Glint::WayOut),
+            ((x, y - 1), Glint::WayOut),
+            ((x, y), Glint::WayOut)
+        ]
     );
     assert!(glinting(Some(&info(LevelKind::Inn, inn::GROUND + 1))).is_empty());
 }

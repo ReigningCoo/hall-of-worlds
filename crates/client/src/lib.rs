@@ -73,6 +73,7 @@ mod sneak_eye;
 mod sound;
 mod spell_design;
 mod spell_popup;
+mod starfield;
 mod step_pad;
 mod surface_style;
 mod system_menu;
@@ -241,6 +242,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(radiance::RadiancePlugin);
             app.add_plugins(phone::PhonePlugin);
             app.add_plugins(inn_glints::InnGlintsPlugin);
+            app.add_plugins(starfield::StarfieldPlugin);
             app.add_plugins(animation::AnimationPlugin);
             app.add_plugins(damage_numbers::DamageNumbersPlugin);
         }),

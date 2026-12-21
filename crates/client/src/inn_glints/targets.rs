@@ -7,7 +7,9 @@ use shared::inn;
 use shared::protocol::{LevelInfo, LevelKind};
 
 /// What glints: the Hall's way in, or the inn's way out (the two floor cells
-/// inside its entrance door, wholly inside so a closed door hides none).
+/// inside its entrance door and the door's own cell, as the Hall's golden
+/// tile marks the cell stepped onto to go through; from the usual view it
+/// shows as a doorstep below the closed door).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Glint {
     WayIn,
@@ -29,6 +31,7 @@ pub(super) fn glinting(info: Option<&LevelInfo>) -> BTreeMap<(i64, i64), Glint> 
                 .collect()
         }
         LevelKind::Inn if info.index == inn::GROUND => (inn::spots::WAY_OUT.into_iter())
+            .chain([inn::spots::ENTRANCE])
             .map(|cell| (cell, Glint::WayOut))
             .collect(),
         _ => BTreeMap::new(),
