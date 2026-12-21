@@ -1,6 +1,7 @@
 //! Glints where The Way Inn is gone into and left: on the Hall's way-in tiles
 //! (the void beyond the walkway's edge, `shared::hall::inn_way`) and on the
-//! two cells inside the inn's entrance door (`inn::spots::WAY_OUT`). Flecks
+//! two cells inside the inn's entrance door (`inn::spots::WAY_OUT`) and the
+//! door's own cell (`inn::spots::ENTRANCE`). Flecks
 //! like mica on a faint golden tile,
 //! drawn by one shader (`assets/shaders/mica.wesl`) that does all the moving,
 //! so nothing here runs on the frames between changes. See
