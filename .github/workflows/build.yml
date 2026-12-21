@@ -39,6 +39,16 @@ jobs:
       MAC_NOTARIZE: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 != '' && secrets.APP_STORE_CONNECT_KEY_ID != '' }}
     steps:
       - uses: actions/checkout@v7
+      # The certificate's secrets checked in seconds, before the long
+      # compile finds them wrong (`.github/scripts/check-signing.sh`);
+      # nothing to check without them.
+      - name: Check the signing secrets
+        if: runner.os == 'macOS'
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: .github/scripts/check-signing.sh macos
       # Needed by the build scripts of Bevy's audio/input/window crates.
       # If Ubuntu's own hosts can't be reached (the runners could not resolve
       # them for hours on 2026-11-11, and answered 503 on 2026-11-19), try a
@@ -147,6 +157,14 @@ jobs:
       UPLOAD: ${{ secrets.IOS_TEAM_ID != '' && secrets.APP_STORE_CONNECT_KEY_ID != '' }}
     steps:
       - uses: actions/checkout@v7
+      # The certificate's secrets checked in seconds, before the long
+      # compile finds them wrong (`.github/scripts/check-signing.sh`);
+      # nothing to check without them.
+      - name: Check the signing secrets
+        env:
+          IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+        run: .github/scripts/check-signing.sh ios
       # XcodeGen (MIT) writes the Xcode project from mobile/ios/project.yml.
       - run: brew install xcodegen
       - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
