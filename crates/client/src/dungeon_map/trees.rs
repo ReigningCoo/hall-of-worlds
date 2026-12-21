@@ -9,6 +9,8 @@
 //! where the sight mask says out of sight, and one in or beside sight also in
 //! colour where it says in sight, so the edge of sight falls across a tree as
 //! across a wall. Each tree is an entity under the scene, its copies children.
+//! A tree standing (not a stump) is drawn with `wind::SwayingTrees`, so it
+//! leans in stronger wind.
 
 use std::collections::HashMap;
 
@@ -21,6 +23,7 @@ use shared::tree::{TreeKind, TreeStage};
 use super::ground_hit::Ground;
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
+use super::wind::SwayingTrees;
 use super::{DungeonScene, Shown};
 use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround};
 use crate::plants::{TreeModel, TreeModels};
@@ -34,9 +37,13 @@ pub(super) struct TreeMaterials {
     pub(super) flash: Handle<SurfaceMaterial>,
 }
 
-/// On a tree's coloured copy, which flashes red when it is chopped.
+/// On a tree's coloured copy, which flashes red when it is chopped: what
+/// it is drawn with, and its red (swaying, or still for a stump).
 #[derive(Component)]
-pub(super) struct TreeFill;
+pub(super) struct TreeFill {
+    pub(super) fill: Handle<SurfaceMaterial>,
+    pub(super) flash: Handle<SurfaceMaterial>,
+}
 
 /// What a drawn tree shows, to tell when it must be drawn again.
 #[derive(Clone, Debug, PartialEq)]
@@ -71,7 +78,7 @@ pub(super) fn update_trees(
     mut commands: Commands,
     scene: Single<Entity, With<DungeonScene>>,
     (dungeon, shown, heights): (Res<CurrentDungeon>, Res<Shown>, Res<DrawnGround>),
-    (lit, sepia): (Res<HerbMaterials>, Res<TreeMaterials>),
+    (lit, sepia, swaying): (Res<HerbMaterials>, Res<TreeMaterials>, Res<SwayingTrees>),
     mut models: ResMut<TreeModels>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut drawn: ResMut<DrawnTrees>,
@@ -107,6 +114,7 @@ pub(super) fn update_trees(
         let Some(model) = models.get(&now_drawn.model, &mut meshes) else {
             continue;
         };
+        let looks = Looks::of(&now_drawn.model, &lit, &sepia, &swaying);
         let turn = super::fruit::looks(x, y).1;
         let mut tree = commands.spawn((
             Transform::from_translation(foot).with_rotation(Quat::from_rotation_y(turn)),
@@ -120,14 +128,17 @@ pub(super) fn update_trees(
                     NotShadowCaster,
                 ));
                 if fill {
-                    part.insert(TreeFill);
+                    part.insert(TreeFill {
+                        fill: looks.fill.clone(),
+                        flash: looks.flash.clone(),
+                    });
                 }
             };
-            copy(&model.memory, &sepia.memory, false);
-            copy(&model.outline, &sepia.outline, false);
+            copy(&model.memory, &looks.memory, false);
+            copy(&model.outline, &looks.memory_outline, false);
             if now_drawn.lit {
-                copy(&model.fill, &lit.fill, true);
-                copy(&model.outline, &lit.outline, false);
+                copy(&model.fill, &looks.fill, true);
+                copy(&model.outline, &looks.outline, false);
             }
         });
         let tree = tree.id();
@@ -181,4 +192,41 @@ pub(super) fn tree_model(level: &Level, (x, y): (i64, i64)) -> Option<TreeModel>
 /// what is seen.
 fn near_sight(sight: &Sight, x: i64, y: i64) -> bool {
     (-1..=1).any(|dy| (-1..=1).any(|dx| sight.is_seen(x + dx, y + dy)))
+}
+
+/// The materials one tree is drawn with: swaying ones for a standing tree,
+/// the plants' still ones for a stump or a cleared place.
+struct Looks {
+    fill: Handle<SurfaceMaterial>,
+    outline: Handle<SurfaceMaterial>,
+    memory: Handle<SurfaceMaterial>,
+    memory_outline: Handle<SurfaceMaterial>,
+    flash: Handle<SurfaceMaterial>,
+}
+
+impl Looks {
+    fn of(
+        model: &TreeModel,
+        lit: &HerbMaterials,
+        still: &TreeMaterials,
+        swaying: &SwayingTrees,
+    ) -> Self {
+        let (TreeModel::Wild(_, stage, _) | TreeModel::Fruit(_, stage, _)) = model;
+        if matches!(stage, TreeStage::Stump | TreeStage::Cleared) {
+            return Self {
+                fill: lit.fill.clone(),
+                outline: lit.outline.clone(),
+                memory: still.memory.clone(),
+                memory_outline: still.outline.clone(),
+                flash: still.flash.clone(),
+            };
+        }
+        Self {
+            fill: swaying.fill.clone(),
+            outline: swaying.outline.clone(),
+            memory: swaying.memory.clone(),
+            memory_outline: swaying.memory_outline.clone(),
+            flash: swaying.flash.clone(),
+        }
+    }
 }

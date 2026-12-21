@@ -28,6 +28,8 @@ mod place;
 #[cfg(test)]
 mod tests;
 
+pub(super) use material::GrassMaterial;
+
 /// Cells across a chunk of grass.
 const CHUNK: i64 = 16;
 

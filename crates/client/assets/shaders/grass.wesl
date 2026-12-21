@@ -1,7 +1,8 @@
 // Grass blades' vertex stage. Their fragment stage is every surface's
 // (`sight_mask.wesl`): cut at the edge of sight, lit by radiance as the ground.
 // Here, blades whose rank is past the share kept at the camera's distance
-// collapse onto their root, so zooming out draws fewer. See
+// collapse onto their root, so zooming out draws fewer; the rest bend in the
+// wind and lean away from creatures standing in them (`wind.wesl`). See
 // docs/context/client/dungeon_map.md (grass). Nothing here affects the game.
 
 import bevy_pbr::render::{
@@ -11,6 +12,7 @@ import bevy_pbr::render::{
     view_transformations::position_world_to_clip,
 };
 import super::mask_params::mask;
+import super::wind::blade_push;
 
 // What each blade's vertex holds (`dungeon_map/grass/blades.rs`).
 struct Blade {
@@ -20,7 +22,7 @@ struct Blade {
     @location(1) normal: vec3<f32>,
     // How far up the blade (0 root, 1 tip) and its rank for thinning (0 to 1).
     @location(2) along: vec2<f32>,
-    // Which way the blade leans (radians), for the wind later.
+    // Which way the blade leans (radians); the wind bends it on top.
     @location(3) facing: vec2<f32>,
     @location(5) color: vec4<f32>,
     // The blade's root, so all its vertices thin together.
@@ -44,6 +46,10 @@ fn vertex(in: Blade) -> VertexOutput {
         place = in.root;
     }
     out.world_position = mesh_functions::mesh_position_local_to_world(world_from_local, vec4<f32>(place, 1.0));
+    let share = in.along.x;
+    if share > 0.01 && place.y != in.root.y {
+        out.world_position = vec4<f32>(bent(out.world_position.xyz, root.xyz, share), 1.0);
+    }
     out.position = position_world_to_clip(out.world_position.xyz);
     @if(VERTEX_NORMALS)
     out.world_normal = mesh_functions::mesh_normal_local_to_world(in.normal, in.instance_index);
@@ -58,4 +64,16 @@ fn vertex(in: Blade) -> VertexOutput {
     @if(VERTEX_OUTPUT_INSTANCE_INDEX)
     out.instance_index = in.instance_index;
     return out;
+}
+
+// Where a vertex `share` of the way up a blade rooted at `root` is drawn,
+// bent over by the wind and creatures: more towards the tip, and lower as
+// the blade lies over, keeping about its length.
+fn bent(place: vec3<f32>, root: vec3<f32>, share: f32) -> vec3<f32> {
+    let height = max((place.y - root.y) / share, 0.01);
+    let push = blade_push(root.xz, height);
+    let over = min(length(push) / height, 0.95);
+    let curve = share * share;
+    let drop = height * (1.0 - sqrt(1.0 - over * over)) * curve;
+    return vec3<f32>(place.x + push.x * curve, place.y - drop, place.z + push.y * curve);
 }

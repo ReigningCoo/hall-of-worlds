@@ -16,11 +16,14 @@ use super::Wedge;
 mod grass;
 mod params;
 mod radiance;
+mod sway;
 
 pub use grass::{ATTRIBUTE_GRASS_ROOT, GrassThinning, load_grass_vertex};
 
 use params::MaskParams;
 pub use radiance::Takes;
+use sway::SwayParams;
+pub use sway::{MOST_PARTING, Wind, load_tree_vertex};
 
 /// A surface's material: the standard one, shown only inside or only outside
 /// what the mask says is in sight.
@@ -49,6 +52,8 @@ pub struct SightMaskKey {
     haze: bool,
     /// Grass blades take their own vertex stage (`grass.wesl`).
     grass: bool,
+    /// Trees swaying take theirs (`tree_sway.wesl`).
+    tree: bool,
 }
 
 impl From<&SightMask> for SightMaskKey {
@@ -56,6 +61,7 @@ impl From<&SightMask> for SightMaskKey {
         Self {
             haze: mask.params.haze > 0.0,
             grass: mask.params.grass.x > 0.5,
+            tree: mask.tree_sways(),
         }
     }
 }
@@ -87,6 +93,9 @@ pub struct SightMask {
     /// Cascade 0's atlas, for upright faces' light by direction.
     #[texture(109)]
     rays: Option<Handle<Image>>,
+    /// The wind and the creatures grass parts round (`sway.rs`).
+    #[uniform(110)]
+    sway: SwayParams,
 }
 
 impl MaterialExtension for SightMask {
@@ -110,6 +119,11 @@ impl MaterialExtension for SightMask {
         {
             descriptor.vertex.shader = shader;
             descriptor.vertex.buffers = vec![grass::blade_layout(layout)?];
+        }
+        if key.bind_group_data.tree
+            && let Some(shader) = sway::tree_vertex()
+        {
+            descriptor.vertex.shader = shader;
         }
         Ok(())
     }
@@ -247,6 +261,7 @@ impl SightMask {
             ground_map: None,
             light: None,
             rays: None,
+            sway: SwayParams::default(),
         }
     }
 }

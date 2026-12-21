@@ -27,7 +27,7 @@ Cloud cover and rain at any place and time, from the public terrain seed and the
 ## Notes
 
 - `Simplex4` is hand-written, since `fastnoise-lite` stops at 3D and the east-west wrap already uses three dimensions (time is the fourth). Only `+ - * /` and `floor`, seeded by shuffling its table.
-- Single clouds on top of larger, slower fronts, with the whole sky drifting east (`WIND`).
+- Single clouds on top of larger, slower fronts, with the whole sky drifting east (`WIND`, public: the client's grass and trees bend that way).
 - Rain or snow isn't decided here: the client combines `rain` with `shared::climate`'s temperature.
 - The weather fog is floats, so only the server works it out and sends it (`ServerMessage::Weather`); clients draw rain by `precipitates` the server sent for their level, and on the world map work it out themselves (purely visual).
 - Takes the world's clock, a float that only counts up (`ServerClock` on the client).

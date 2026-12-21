@@ -8,9 +8,8 @@ use std::collections::HashMap;
 use bevy::prelude::*;
 use shared::protocol::ServerMessage;
 
-use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
-use super::trees::{DrawnTrees, TreeFill, TreeMaterials};
+use super::trees::{DrawnTrees, TreeFill};
 use crate::connection::FromServer;
 
 /// How long a flash lasts, in seconds: a little longer than a token's, as a
@@ -67,28 +66,28 @@ pub(super) fn flash_trees(
     time: Res<Time>,
     mut flashes: ResMut<TreeFlashes>,
     drawn: Res<DrawnTrees>,
-    (lit, trees): (Res<HerbMaterials>, Res<TreeMaterials>),
     children: Query<&Children>,
-    mut fills: Query<&mut MeshMaterial3d<SurfaceMaterial>, With<TreeFill>>,
+    mut fills: Query<(&mut MeshMaterial3d<SurfaceMaterial>, &TreeFill)>,
 ) {
     let (red, ended) = flashes.tick(time.delta_secs());
-    let mut paint = |cell: (i64, i64), material: &Handle<SurfaceMaterial>| {
+    let mut paint = |cell: (i64, i64), red: bool| {
         let Some(tree) = drawn.at(cell) else {
             return;
         };
         for child in children.get(tree).into_iter().flatten() {
-            if let Ok(mut now) = fills.get_mut(*child)
-                && now.0 != *material
-            {
-                now.0 = material.clone();
+            if let Ok((mut now, fill)) = fills.get_mut(*child) {
+                let material = if red { &fill.flash } else { &fill.fill };
+                if now.0 != *material {
+                    now.0 = material.clone();
+                }
             }
         }
     };
     for cell in red {
-        paint(cell, &trees.flash);
+        paint(cell, true);
     }
     for cell in ended {
-        paint(cell, &lit.fill);
+        paint(cell, false);
     }
 }
 

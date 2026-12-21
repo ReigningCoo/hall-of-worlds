@@ -20,7 +20,7 @@ const THINNING: GrassThinning = GrassThinning {
 
 /// Grass's material.
 #[derive(Resource)]
-pub(super) struct GrassMaterial(pub(super) Handle<SurfaceMaterial>);
+pub(in crate::dungeon_map) struct GrassMaterial(pub(in crate::dungeon_map) Handle<SurfaceMaterial>);
 
 /// Makes grass's material from the plants' own, once the scene's are made.
 pub(super) fn make_grass_material(

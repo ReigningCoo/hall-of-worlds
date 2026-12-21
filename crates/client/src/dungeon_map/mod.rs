@@ -62,6 +62,7 @@ mod vegetable_plants;
 mod vegetable_showcase;
 mod vegetables;
 mod walls;
+mod wind;
 
 pub(crate) use walls::DOOR_TOP;
 pub use {theme::TOWN_ATLAS, town::door_picture};
