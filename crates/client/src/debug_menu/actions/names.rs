@@ -35,6 +35,7 @@ impl DebugAction {
             Self::PlayTestMusic => "Play Test Music",
             Self::PlayTune => "Play Tune",
             Self::PlayAllTunes => "Play All Tunes",
+            Self::SoundCues => "Sound Cues",
             Self::CreateCraftingBench => "Create Crafting Bench",
             Self::RegenerateDevArea => "Regenerate Dev Area",
             Self::RemakeSite => "Remake Site",

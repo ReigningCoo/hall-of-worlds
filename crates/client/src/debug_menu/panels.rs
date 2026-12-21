@@ -67,6 +67,7 @@ mod save_area;
 mod save_area_systems;
 mod saved_areas;
 mod set_trap;
+mod sound_cues;
 mod steps;
 mod teleport_to_world;
 mod teleport_to_world_systems;
@@ -130,6 +131,7 @@ pub(super) use place_furniture::{FurnitureChoice, FurnitureClickToPlace, Furnitu
 pub(super) use place_furniture_systems::add_place_furniture_panel;
 pub(super) use save_area_systems::add_save_area_panel;
 pub(super) use set_trap::add_set_trap_panel;
+pub(super) use sound_cues::add_sound_cues_panel;
 pub(super) use steps::{press_panel_buttons, update_panel_buttons};
 pub(super) use teleport_to_world::TeleportForm;
 pub(super) use teleport_to_world_systems::{

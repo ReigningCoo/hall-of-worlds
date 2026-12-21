@@ -149,6 +149,30 @@ static SETTINGS: Template = html!(
           <button id="music_mute" title="Mute"><img src="icon:delapouite/speaker"/></button>
           <button id="music_unmute" title="Unmute" hidden><img src="icon:delapouite/speaker-off"/></button>
         </span>
+        <span id="effects_row" class="labelled" nowrap
+              title="How loud the world's sounds play (blows, doors, spells), as a share of General Volume.">
+          <label for="effects" width="240">Effects Volume</label>
+          <input id="effects" type="range" min="0" max="100" step="1" width="200"/>
+          <span id="effects_percent" width="60"/>
+          <button id="effects_mute" title="Mute"><img src="icon:delapouite/speaker"/></button>
+          <button id="effects_unmute" title="Unmute" hidden><img src="icon:delapouite/speaker-off"/></button>
+        </span>
+        <span id="ambience_row" class="labelled" nowrap
+              title="How loud the world's background plays (rain, wind, fires, your own steps), as a share of General Volume.">
+          <label for="ambience" width="240">Ambience Volume</label>
+          <input id="ambience" type="range" min="0" max="100" step="1" width="200"/>
+          <span id="ambience_percent" width="60"/>
+          <button id="ambience_mute" title="Mute"><img src="icon:delapouite/speaker"/></button>
+          <button id="ambience_unmute" title="Unmute" hidden><img src="icon:delapouite/speaker-off"/></button>
+        </span>
+        <span id="interface_row" class="labelled" nowrap
+              title="How loud buttons, tabs, panels and notices sound, as a share of General Volume.">
+          <label for="interface" width="240">Interface Volume</label>
+          <input id="interface" type="range" min="0" max="100" step="1" width="200"/>
+          <span id="interface_percent" width="60"/>
+          <button id="interface_mute" title="Mute"><img src="icon:delapouite/speaker"/></button>
+          <button id="interface_unmute" title="Unmute" hidden><img src="icon:delapouite/speaker-off"/></button>
+        </span>
       </form>
     </div>
   </dialog>

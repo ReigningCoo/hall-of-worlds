@@ -1,0 +1,11 @@
+// The game's sound bank: what plays for each sound cue's key. A key with no
+// entry falls back to its parent key (`ui.choice.tab`, then `ui.choice`, then
+// `ui`); a key with nothing at any level plays nothing. Mods add their own
+// `<name>.sounds.ron` beside this one, read after it in name order, their
+// keys replacing the game's. Each entry: `files` (variants, one picked at
+// random), `gain` (1 as recorded), `pitch` (how far it may stray each time,
+// as a share), `channel` (Effects, Ambience or Interface), `looped`.
+(
+    sounds: {
+    },
+)

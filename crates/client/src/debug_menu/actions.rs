@@ -47,6 +47,7 @@ pub enum DebugAction {
     ShowDebugInfo,
     ShowPuzzleParts,
     ShowWidgets,
+    SoundCues,
     SunsAndMoons,
     TeleportMode,
     TeleportToWorld,
@@ -82,7 +83,7 @@ pub(super) struct Facts {
 impl DebugAction {
     /// Every action, in the order the menu lists them: by group (`Group`),
     /// then as the owner ordered each group.
-    pub(super) const ALL: [Self; 46] = [
+    pub(super) const ALL: [Self; 47] = [
         // Display
         Self::ShowDebugInfo,
         Self::LightningNow,
@@ -92,6 +93,7 @@ impl DebugAction {
         Self::PlayTune,
         Self::PlayAllTunes,
         Self::PlayTestMusic,
+        Self::SoundCues,
         // Galleries
         Self::ItemPictures,
         Self::ShowWidgets,
@@ -182,6 +184,7 @@ impl DebugAction {
                 | Self::DevArea
                 | Self::SaveArea
                 | Self::PlayTune
+                | Self::SoundCues
                 | Self::SetTrapHere
         )
     }

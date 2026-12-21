@@ -4,13 +4,33 @@ use bevy::audio::{GlobalVolume, Volume};
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use crate::common::{AudioPrefs, Preferences, SoundSwitches};
+use crate::common::{AudioPrefs, Preferences, SoundChannel, SoundSwitches};
 
 /// How loud music plays, as a linear gain on top of `GlobalVolume`: 0 while
 /// music is muted or off (`HOW_MUSIC`, `HOW_SOUND`), so whatever plays music
 /// can also stop when it is 0.
 #[derive(Resource, Clone, Copy, PartialEq, Debug, Default)]
 pub struct MusicVolume(pub f32);
+
+/// How loud each sound effect channel plays, as linear gains on top of
+/// `GlobalVolume`: 0 while the channel is muted or `HOW_SOUND` is off.
+#[derive(Resource, Clone, Copy, PartialEq, Debug, Default)]
+pub struct ChannelVolumes {
+    pub effects: f32,
+    pub ambience: f32,
+    pub interface: f32,
+}
+
+impl ChannelVolumes {
+    /// One channel's gain.
+    pub fn of(&self, channel: SoundChannel) -> f32 {
+        match channel {
+            SoundChannel::Effects => self.effects,
+            SoundChannel::Ambience => self.ambience,
+            SoundChannel::Interface => self.interface,
+        }
+    }
+}
 
 /// The gain a percentage plays at: squared, so the slider's middle sounds
 /// about half as loud rather than barely quieter.
@@ -32,7 +52,20 @@ pub(super) fn gains(prefs: AudioPrefs, switches: SoundSwitches) -> (f32, f32) {
     (general, music)
 }
 
-/// Sets `GlobalVolume` and `MusicVolume` when the preferences change (and at
+/// The sound effect channels' gains.
+pub(super) fn channel_gains(prefs: AudioPrefs, switches: SoundSwitches) -> ChannelVolumes {
+    let one = |percent: u8, muted: bool| match switches.sound && !muted {
+        true => gain(percent),
+        false => 0.0,
+    };
+    ChannelVolumes {
+        effects: one(prefs.effects, prefs.effects_muted),
+        ambience: one(prefs.ambience, prefs.ambience_muted),
+        interface: one(prefs.interface, prefs.interface_muted),
+    }
+}
+
+/// Sets `GlobalVolume`, `MusicVolume` and `ChannelVolumes` when the preferences change (and at
 /// the start). On phones and tablets both are 0 while the game is in the
 /// background (its window not in focus), so nothing plays there.
 pub(super) fn apply_volumes(
@@ -40,6 +73,7 @@ pub(super) fn apply_volumes(
     switches: Res<SoundSwitches>,
     global: Option<ResMut<GlobalVolume>>,
     mut music: ResMut<MusicVolume>,
+    mut channels: ResMut<ChannelVolumes>,
     window: Option<Single<&Window, With<PrimaryWindow>>>,
     mut done: Local<Option<bool>>,
 ) {
@@ -53,6 +87,11 @@ pub(super) fn apply_volumes(
         true => (0.0, 0.0),
         false => gains(preferences.audio, *switches),
     };
+    let channel_gains = match away {
+        true => ChannelVolumes::default(),
+        false => channel_gains(preferences.audio, *switches),
+    };
+    channels.set_if_neq(channel_gains);
     if let Some(mut global) = global {
         global.volume = Volume::Linear(general);
     }

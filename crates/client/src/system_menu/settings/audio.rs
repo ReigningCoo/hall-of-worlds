@@ -1,4 +1,5 @@
-//! Settings' Audio page: General and Music volumes, each a slider with a Mute
+//! Settings' Audio page: General, Music, Effects, Ambience and Interface
+//! volumes, each a slider with a Mute
 //! button drawn as a speaker, swapped for an Unmute button drawn as a
 //! crossed-out speaker and pressed (`selected`) while muted (a button's
 //! picture is fixed once built). Disabled, with a note saying why, while
@@ -65,16 +66,13 @@ pub(in crate::system_menu) fn show_audio_page(
         }
         None => dom.set_flag("settings.audio/off_note", "hidden", true),
     }
-    let (general, music) = (audio.general, audio.music);
-    show_row(
-        &mut dom,
-        "general",
-        general,
-        audio.general_muted,
-        switches.sound,
-    );
-    let music_on = switches.music_on();
-    show_row(&mut dom, "music", music, audio.music_muted, music_on);
+    for (row, (percent, muted)) in ROWS.iter().zip(rows(&audio)) {
+        let usable = match *row {
+            "music" => switches.music_on(),
+            _ => switches.sound,
+        };
+        show_row(&mut dom, row, percent, muted, usable);
+    }
 }
 
 /// Puts the page's choices into the preferences.
@@ -84,17 +82,17 @@ pub(in crate::system_menu) fn use_audio_page(
 ) {
     for event in events.read() {
         let mut audio = preferences.audio;
-        match (event.id.parts(), &event.value) {
-            (("settings.audio", "general"), UiValue::Number(value)) => {
-                audio.general = percent(*value);
-            }
-            (("settings.audio", "music"), UiValue::Number(value)) => {
-                audio.music = percent(*value);
-            }
-            (("settings.audio", "general_mute"), UiValue::Pressed) => audio.general_muted = true,
-            (("settings.audio", "general_unmute"), UiValue::Pressed) => audio.general_muted = false,
-            (("settings.audio", "music_mute"), UiValue::Pressed) => audio.music_muted = true,
-            (("settings.audio", "music_unmute"), UiValue::Pressed) => audio.music_muted = false,
+        let ("settings.audio", name) = event.id.parts() else {
+            continue;
+        };
+        let (row, part) = name.split_once('_').unwrap_or((name, ""));
+        let Some((percent, muted)) = row_mut(&mut audio, row) else {
+            continue;
+        };
+        match (part, &event.value) {
+            ("", UiValue::Number(value)) => *percent = to_percent(*value),
+            ("mute", UiValue::Pressed) => *muted = true,
+            ("unmute", UiValue::Pressed) => *muted = false,
             _ => continue,
         }
         // Only a real change, so the preferences aren't saved for nothing.
@@ -104,7 +102,33 @@ pub(in crate::system_menu) fn use_audio_page(
     }
 }
 
+/// The rows, by their names in ids, in the page's order.
+const ROWS: [&str; 5] = ["general", "music", "effects", "ambience", "interface"];
+
+/// Each row's percent and mute, in `ROWS`' order.
+fn rows(audio: &AudioPrefs) -> [(u8, bool); 5] {
+    [
+        (audio.general, audio.general_muted),
+        (audio.music, audio.music_muted),
+        (audio.effects, audio.effects_muted),
+        (audio.ambience, audio.ambience_muted),
+        (audio.interface, audio.interface_muted),
+    ]
+}
+
+/// A row's percent and mute to change, by its name.
+fn row_mut<'a>(audio: &'a mut AudioPrefs, row: &str) -> Option<(&'a mut u8, &'a mut bool)> {
+    Some(match row {
+        "general" => (&mut audio.general, &mut audio.general_muted),
+        "music" => (&mut audio.music, &mut audio.music_muted),
+        "effects" => (&mut audio.effects, &mut audio.effects_muted),
+        "ambience" => (&mut audio.ambience, &mut audio.ambience_muted),
+        "interface" => (&mut audio.interface, &mut audio.interface_muted),
+        _ => return None,
+    })
+}
+
 /// A slider's place as a whole percentage.
-fn percent(value: f32) -> u8 {
+fn to_percent(value: f32) -> u8 {
     value.round().clamp(0.0, 100.0) as u8
 }

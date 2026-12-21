@@ -7,6 +7,7 @@ mod attrs;
 mod build;
 mod change;
 mod check;
+mod control_cues;
 mod controls;
 mod dark;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
@@ -29,6 +30,7 @@ mod popup;
 mod restyle;
 mod slot_edge;
 mod strip;
+mod surface_cues;
 mod surfaces;
 mod tag;
 mod template;
@@ -95,6 +97,9 @@ pub struct DomPlugin;
 impl Plugin for DomPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<change::DomChange>()
+            // (`sfx` makes it too: here for the panels' sound hooks wherever
+            // documents are built.)
+            .add_message::<crate::common::SoundCue>()
             .init_resource::<change::WaitingChanges>()
             .init_resource::<later::StartupDocumentsLater>()
             .init_resource::<later::Pace>()
@@ -148,6 +153,12 @@ impl Plugin for DomPlugin {
                     .chain()
                     .before(bevy::ui::UiSystems::Layout),
             )
+            .add_systems(
+                PostUpdate,
+                surface_cues::surface_cues
+                    .after(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate),
+            )
+            .add_systems(Update, control_cues::control_cues)
             .add_systems(
                 PostUpdate,
                 help_mark::place_help_marks

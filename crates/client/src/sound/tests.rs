@@ -1,4 +1,4 @@
-use super::volume::{gain, gains};
+use super::volume::{channel_gains, gain, gains};
 use crate::common::{AudioPrefs, SoundSwitches};
 
 #[test]
@@ -34,4 +34,38 @@ fn mutes_and_switches_silence() {
         music: false,
     };
     assert_eq!(gains(AudioPrefs::default(), no_music).1, 0.0);
+}
+
+#[test]
+fn channels_follow_their_own_percentages_and_mutes() {
+    let on = SoundSwitches::default();
+    let prefs = AudioPrefs {
+        effects: 100,
+        ambience: 50,
+        interface_muted: true,
+        ..AudioPrefs::default()
+    };
+    let gains = channel_gains(prefs, on);
+    assert_eq!(gains.effects, 1.0);
+    assert_eq!(gains.ambience, 0.25);
+    assert_eq!(gains.interface, 0.0);
+}
+
+#[test]
+fn no_sound_silences_every_channel() {
+    let off = SoundSwitches {
+        sound: false,
+        music: true,
+    };
+    let gains = channel_gains(AudioPrefs::default(), off);
+    assert_eq!(
+        (gains.effects, gains.ambience, gains.interface),
+        (0.0, 0.0, 0.0)
+    );
+    // Music off leaves sound effects alone.
+    let no_music = SoundSwitches {
+        sound: true,
+        music: false,
+    };
+    assert!(channel_gains(AudioPrefs::default(), no_music).interface > 0.0);
 }
