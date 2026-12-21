@@ -101,6 +101,10 @@ pub(super) const CREDITS: &[Group] = &[
         ],
     ),
     (
+        "Sounds",
+        &[("Interface: Interface Sounds and UI Audio, CC0", "Kenney")],
+    ),
+    (
         "Software",
         &[(
             "Built with",
