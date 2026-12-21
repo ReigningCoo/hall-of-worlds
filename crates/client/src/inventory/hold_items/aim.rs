@@ -195,6 +195,15 @@ pub(super) fn aim_at(
         }
         // What is in its way comes off (owner, 2026-11-07).
         let tried = try_wearing(&carried.0, (held.id, None), wear_at, god.0, stacks.0);
+        // A belt item that can't be worn ties to the belt where there is room
+        // (owner, 2026-12-21), whole things only.
+        let whole = holding.group.is_none() && holding.counted.is_none();
+        if !worth_wearing(tried)
+            && whole
+            && let Some(tie) = super::super::bag_slots::belt_aim(&carried.0, held.id)
+        {
+            return tie;
+        }
         return Target::Body {
             allowed: worth_wearing(tried),
             at: wear_at,

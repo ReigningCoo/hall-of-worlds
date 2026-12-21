@@ -28,7 +28,8 @@ pub(super) fn quick_move(
     // Only sites have ground.
     let has_ground = *view.get() == GameView::Dungeon;
     let bags = open.bags_open();
-    let Some(found) = quick_target(&carried.0, &from, &bags, limits, has_ground) else {
+    let god = out.wear.1.0;
+    let Some(found) = quick_target(&carried.0, &from, &bags, limits, (has_ground, god)) else {
         return;
     };
     let (held, aim) = match found {

@@ -67,6 +67,7 @@ pub(super) fn offer_quick(
     view: Res<State<GameView>>,
     stacks: Res<Stacks>,
     trading: Res<Trading>,
+    god: Res<crate::common::GodMode>,
 ) {
     let Some(target) = menu.target().filter(|t| t.has(FabCategory::Item)) else {
         return;
@@ -92,7 +93,7 @@ pub(super) fn offer_quick(
             // Only sites have ground.
             let has_ground = *view.get() == GameView::Dungeon;
             let bags = open.bags_open();
-            match quick_target(&carried.0, &from, &bags, stacks.0, has_ground) {
+            match quick_target(&carried.0, &from, &bags, stacks.0, (has_ground, god.0)) {
                 Some(Ok(_)) => FabState::Ready,
                 Some(Err(why)) => FabState::Unable(why.words()),
                 None => FabState::Unable("It has nowhere else to go.".to_owned()),

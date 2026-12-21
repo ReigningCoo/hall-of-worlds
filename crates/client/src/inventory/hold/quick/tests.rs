@@ -29,7 +29,7 @@ fn from_the_ground_onto_a_stack_first() {
     let inventory = carrying(&[ItemKind::Stone, ItemKind::CopperCoin]);
     let coin = Item::new(id(9), ItemKind::CopperCoin);
     let from = QuickFrom::Ground(Box::new(coin));
-    let (held, aim) = quick_target(&inventory, &from, &[], LIMITS, true)
+    let (held, aim) = quick_target(&inventory, &from, &[], LIMITS, (true, false))
         .unwrap()
         .unwrap();
     assert_eq!(held.id, id(9));
@@ -47,7 +47,7 @@ fn from_the_ground_to_the_first_free_place() {
     let inventory = carrying(&[ItemKind::Stone]);
     let ring = Item::new(id(9), ItemKind::Ring);
     let from = QuickFrom::Ground(Box::new(ring.clone()));
-    let (held, aim) = quick_target(&inventory, &from, &[], LIMITS, true)
+    let (held, aim) = quick_target(&inventory, &from, &[], LIMITS, (true, false))
         .unwrap()
         .unwrap();
     let (x, y, rotation) = inventory
@@ -71,18 +71,18 @@ fn from_the_ground_to_the_first_free_place() {
 
 #[test]
 fn from_the_own_grid_to_the_ground_or_the_latest_bag() {
-    let inventory = carrying(&[ItemKind::Pouch, ItemKind::Ring, ItemKind::Bag]);
+    let inventory = carrying(&[ItemKind::Pouch, ItemKind::Key, ItemKind::Bag]);
     let from = QuickFrom::Carried(id(2));
-    let (_, aim) = quick_target(&inventory, &from, &[], LIMITS, true)
+    let (_, aim) = quick_target(&inventory, &from, &[], LIMITS, (true, false))
         .unwrap()
         .unwrap();
     assert_eq!(aim, Target::Drop { allowed: true });
     assert_eq!(
-        quick_target(&inventory, &from, &[], LIMITS, false),
+        quick_target(&inventory, &from, &[], LIMITS, (false, false)),
         Some(Err(QuickRefused::NoGround))
     );
     // The last opened or raised is the latest.
-    let (held, aim) = quick_target(&inventory, &from, &[id(1), id(3)], LIMITS, true)
+    let (held, aim) = quick_target(&inventory, &from, &[id(1), id(3)], LIMITS, (true, false))
         .unwrap()
         .unwrap();
     assert_eq!(
@@ -96,7 +96,7 @@ fn a_bag_never_goes_into_itself() {
     let inventory = carrying(&[ItemKind::Bag, ItemKind::Pouch]);
     let from = QuickFrom::Carried(id(2));
     // Its own panel is the latest: the one before it is used.
-    let (held, aim) = quick_target(&inventory, &from, &[id(1), id(2)], LIMITS, true)
+    let (held, aim) = quick_target(&inventory, &from, &[id(1), id(2)], LIMITS, (true, false))
         .unwrap()
         .unwrap();
     assert_eq!(
@@ -104,7 +104,7 @@ fn a_bag_never_goes_into_itself() {
         Some((Holder::Inside(id(1)), 0, 0, Rotation::None))
     );
     // Only its own panel is open: onto the ground.
-    let (_, aim) = quick_target(&inventory, &from, &[id(2)], LIMITS, true)
+    let (_, aim) = quick_target(&inventory, &from, &[id(2)], LIMITS, (true, false))
         .unwrap()
         .unwrap();
     assert_eq!(aim, Target::Drop { allowed: true });
@@ -112,12 +112,12 @@ fn a_bag_never_goes_into_itself() {
 
 #[test]
 fn from_a_bag_to_the_own_grid() {
-    let mut inventory = carrying(&[ItemKind::Pouch, ItemKind::Ring]);
+    let mut inventory = carrying(&[ItemKind::Pouch, ItemKind::Key]);
     inventory
         .move_item(id(2), Holder::Inside(id(1)), 0, 0, Rotation::None)
         .unwrap();
     let from = QuickFrom::Carried(id(2));
-    let (held, aim) = quick_target(&inventory, &from, &[id(1)], LIMITS, true)
+    let (held, aim) = quick_target(&inventory, &from, &[id(1)], LIMITS, (true, false))
         .unwrap()
         .unwrap();
     let (to, ..) = super::super::drop_move(&inventory, held, aim).unwrap();
@@ -129,5 +129,77 @@ fn nothing_for_what_is_worn_or_in_the_bin() {
     let mut inventory = carrying(&[ItemKind::Ring]);
     assert!(inventory.to_bin(id(1)));
     let from = QuickFrom::Carried(id(1));
-    assert_eq!(quick_target(&inventory, &from, &[], LIMITS, true), None);
+    assert_eq!(
+        quick_target(&inventory, &from, &[], LIMITS, (true, false)),
+        None
+    );
+}
+
+#[test]
+fn something_carried_that_can_be_worn_goes_on() {
+    let inventory = carrying(&[ItemKind::Ring]);
+    let from = QuickFrom::Carried(id(1));
+    let (held, aim) = quick_target(&inventory, &from, &[], LIMITS, (true, false))
+        .unwrap()
+        .unwrap();
+    assert_eq!(held.id, id(1));
+    assert_eq!(
+        aim,
+        Target::Body {
+            allowed: true,
+            at: WearAt::Usual
+        }
+    );
+}
+
+#[test]
+fn something_worn_comes_off_into_the_own_grid() {
+    let mut inventory = carrying(&[ItemKind::Ring]);
+    inventory.wear(id(1)).unwrap();
+    let from = QuickFrom::Carried(id(1));
+    let (held, aim) = quick_target(&inventory, &from, &[id(9)], LIMITS, (true, false))
+        .unwrap()
+        .unwrap();
+    let (to, ..) = super::super::drop_move(&inventory, held, aim).unwrap();
+    assert_eq!(to, Holder::Inventory);
+}
+
+#[test]
+fn a_key_on_a_tied_keyring_comes_into_the_own_grid() {
+    let mut inventory = carrying(&[ItemKind::Belt, ItemKind::Keyring, ItemKind::Key]);
+    inventory.wear(id(1)).unwrap();
+    inventory.tie_bag(id(2), 0).unwrap();
+    inventory
+        .move_item(id(3), Holder::Inside(id(2)), 0, 0, Rotation::None)
+        .unwrap();
+    let from = QuickFrom::Carried(id(3));
+    let (held, aim) = quick_target(&inventory, &from, &[], LIMITS, (true, false))
+        .unwrap()
+        .unwrap();
+    let (to, ..) = super::super::drop_move(&inventory, held, aim).unwrap();
+    assert_eq!(to, Holder::Inventory);
+}
+
+#[test]
+fn a_belt_bag_goes_on_the_belt_or_moves_as_usual() {
+    let mut inventory = carrying(&[ItemKind::Belt, ItemKind::Pouch, ItemKind::Pouch]);
+    inventory.wear(id(1)).unwrap();
+    let from = QuickFrom::Carried(id(2));
+    let (_, aim) = quick_target(&inventory, &from, &[], LIMITS, (true, false))
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        aim,
+        Target::BagSlot {
+            slot: 0,
+            allowed: true
+        }
+    );
+    // A Common belt has one slot, and the other is no better: onto the ground.
+    inventory.tie_bag(id(2), 0).unwrap();
+    let from = QuickFrom::Carried(id(3));
+    let (_, aim) = quick_target(&inventory, &from, &[], LIMITS, (true, false))
+        .unwrap()
+        .unwrap();
+    assert_eq!(aim, Target::Drop { allowed: true });
 }

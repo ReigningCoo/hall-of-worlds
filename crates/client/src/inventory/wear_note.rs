@@ -10,7 +10,7 @@ use shared::item::{Inventory, Item, StackLimits};
 use shared::lang::{Args, Lang};
 use shared::wear::{Fit, WearAt, WearRefused};
 
-use super::bag_slots::{check_place, explain_move, lift_refused};
+use super::bag_slots::{belt_refusal, check_place, explain_move, lift_refused};
 use super::hold::Target;
 use super::strength_room::StrengthRoom;
 use super::{Carried, Holding};
@@ -101,6 +101,12 @@ pub(super) fn show_wear_note(
         let eater = carried.0.creature;
         if let Some(why) = refused.and_then(|item| refusal(item, eater, &wording.0)) {
             return Some(why);
+        }
+        if new.is_none()
+            && let Some(why) = belt_refusal(&carried.0, held.item.id)
+        {
+            // A belt item with no room on the belt.
+            return Some(explain_move(why));
         }
         let tried = try_wearing(&carried.0, (held.item.id, new), at, god.0, stacks.0);
         tried.err().map(|why| explain(why, &carried.0))
