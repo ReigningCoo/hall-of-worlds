@@ -122,6 +122,13 @@ pub fn main() {
                 // In the browser, draw into the <canvas id="game"> in index.html.
                 canvas: Some("#game".into()),
                 fit_canvas_to_parent: true,
+                // Phones and tablets fill the screen. A windowed size would be
+                // passed to winit, whose iOS view takes it as its frame: on an
+                // iPad narrower than 1280 points the right went off screen.
+                #[cfg(mobile)]
+                mode: bevy::window::WindowMode::BorderlessFullscreen(
+                    bevy::window::MonitorSelection::Primary,
+                ),
                 ..default()
             }),
             ..default()

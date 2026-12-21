@@ -32,16 +32,20 @@ pub fn frame_settings(keep_drawing: bool, graphics: &GraphicsPrefs) -> WinitSett
     }
 }
 
-/// The window kept as left (native): placed on its monitor, following the
-/// display, remembered, and VSync as chosen.
+/// The window kept as left (desktops): placed on its monitor, following the
+/// display, remembered; and VSync as chosen (phones too).
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn register(app: &mut App) {
     app.add_systems(
         Update,
         (
-            super::window_open::place_on_monitor,
-            super::window_follow::follow_display,
-            super::window_save::remember_window,
+            (
+                super::window_open::place_on_monitor,
+                super::window_follow::follow_display,
+                super::window_save::remember_window,
+            )
+                // Phones and tablets are always full screen (`main`).
+                .run_if(|| !cfg!(mobile)),
             apply_vsync,
         ),
     );

@@ -5,11 +5,29 @@ use bevy::window::PrimaryWindow;
 
 use super::{Dragging, MoveablePanel, PanelMoved, PanelPlace, PanelResized};
 use crate::common::interface_area;
+use crate::phone::SafeArea;
 
 /// Where a panel of this size goes, wanted at `at`: wholly on the screen if it
 /// fits, otherwise with its top left on the screen, for the title bar.
 pub(super) fn on_screen(at: Vec2, size: Vec2, window: Vec2) -> Vec2 {
     at.min(window - size).max(Vec2::ZERO)
+}
+
+/// Where a panel of this size first goes in the window: a place given from
+/// an edge is that far in from the safe area's edge (phones and tablets: the
+/// notch, rounded corners and home bar; none elsewhere), as the HUD's own
+/// buttons are, so a panel above them stays above them.
+pub(super) fn first_place(first: PanelPlace, size: Vec2, window: Vec2, inset: SafeArea) -> Vec2 {
+    let top_left = Vec2::new(inset.left, inset.top);
+    let bottom_right = Vec2::new(inset.right, inset.bottom);
+    match first {
+        PanelPlace::TopLeft(at) => at + top_left,
+        PanelPlace::BottomRight(gap) => window - size - gap - bottom_right,
+        PanelPlace::BottomLeft(gap) => {
+            Vec2::new(gap.x + inset.left, window.y - size.y - gap.y - inset.bottom)
+        }
+        PanelPlace::Share(share) => share * window,
+    }
 }
 
 /// Where something at `at` belongs once the window has changed size: the same
@@ -23,6 +41,7 @@ pub(super) fn in_new_window(at: Vec2, old: Vec2, new: Vec2) -> Vec2 {
 pub(in crate::widgets) fn place_panels(
     window: Single<&Window, With<PrimaryWindow>>,
     scale: Res<UiScale>,
+    safe_area: Option<Res<SafeArea>>,
     mut moved: MessageWriter<PanelMoved>,
     mut resized: MessageWriter<PanelResized>,
     dragging: Option<ResMut<Dragging>>,
@@ -34,6 +53,9 @@ pub(in crate::widgets) fn place_panels(
         &mut Visibility,
     )>,
 ) {
+    let inset = safe_area.map_or_else(SafeArea::default, |area| {
+        area.in_ui_pixels(window.resolution.scale_factor(), scale.0)
+    });
     let window = interface_area(&window, &scale);
     // Minimised: nowhere to be, so everything stays as it is for coming back.
     if window.min_element() < 1.0 {
@@ -68,12 +90,7 @@ pub(in crate::widgets) fn place_panels(
         let laid_out = computed.size() * computed.inverse_scale_factor;
         let size = moveable.size.unwrap_or(laid_out);
         if let Some(first) = moveable.first.take() {
-            moveable.at = match first {
-                PanelPlace::TopLeft(at) => at,
-                PanelPlace::BottomRight(gap) => window - size - gap,
-                PanelPlace::BottomLeft(gap) => Vec2::new(gap.x, window.y - size.y - gap.y),
-                PanelPlace::Share(share) => share * window,
-            };
+            moveable.at = first_place(first, size, window, inset);
         }
         let at = on_screen(moveable.at, size, window);
         if moveable.at != at {

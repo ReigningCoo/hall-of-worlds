@@ -17,7 +17,6 @@ pub struct SafeArea {
 impl SafeArea {
     /// The same in the interface's own pixels (`Val::Px`), at this window
     /// scale and interface size (`UiScale`).
-    #[cfg_attr(not(mobile), allow(dead_code))]
     pub fn in_ui_pixels(self, scale_factor: f32, ui_scale: f32) -> Self {
         let per = (scale_factor * ui_scale).max(f32::EPSILON);
         Self {
