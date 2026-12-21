@@ -71,6 +71,12 @@ pub(super) fn let_go_of(
         if let Some(why) = item.and_then(|item| refusal(item, eater, &wording.0)) {
             // Food refused to the player's kind: the server would refuse it too.
             note.say_words(why, now);
+        } else if let Some(why) = (new.is_none())
+            .then(|| super::super::bag_slots::belt_refusal(&carried.0, held.item.id))
+            .flatten()
+        {
+            // A belt item with no room on the belt (`bag_slots::belt_place`).
+            note.say_words(super::super::bag_slots::explain_move(why), now);
         } else if let Err(why) = try_wearing(&carried.0, (held.item.id, new), at, god.0, stacks.0) {
             note.say(why, &carried.0, now);
         }

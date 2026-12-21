@@ -17,6 +17,9 @@ use super::panels::ItemCell;
 use super::{Carried, Holding};
 use crate::dom::{Dom, SlotShown, SlotThing};
 
+mod place;
+pub(super) use place::{belt_place, belt_refusal, ties_to_belt};
+
 /// As many slots as the best belt gives (Artifact): the markup has this many.
 pub(super) const MOST_SLOTS: usize = 6;
 
@@ -108,6 +111,18 @@ pub(super) fn tie_aim(carried: &Inventory, held: Held, slot: u8) -> Target {
     }
     let allowed = check_place(carried, held.id, slot).is_ok();
     Target::BagSlot { slot, allowed }
+}
+
+/// What letting go of a carried belt item on the clothes, away from its slots,
+/// would do when it can't be worn: tie it where `belt_place` says, that slot
+/// green, or `None` when it can't go on the belt either (red on the clothes,
+/// with `belt_refusal`'s words).
+pub(super) fn belt_aim(carried: &Inventory, id: Id) -> Option<Target> {
+    let slot = belt_place(carried, id).ok()?;
+    Some(Target::BagSlot {
+        slot,
+        allowed: true,
+    })
 }
 
 /// Something other than a holder let go on a hung place with a holder there:

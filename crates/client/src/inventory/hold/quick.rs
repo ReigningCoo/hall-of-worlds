@@ -4,6 +4,7 @@
 
 use shared::id::Id;
 use shared::item::{Holder, Inventory, Item, MoveRefused, Rotation, StackLimits};
+use shared::wear::WearAt;
 
 use super::{Held, Target};
 
@@ -49,13 +50,21 @@ impl QuickRefused {
 ///   panel opened or raised last (`open_bags`, the last is the latest) that it
 ///   may go in, the same way; with no bag panel open, onto the ground, as on the
 ///   Drop icon.
-/// - From any other bag: into the own grid (or a holder), the same way.
+/// - From any other bag (a tied holder, a keyring, too): into the own grid (or
+///   another holder), the same way.
+///
+/// Before that, for something carried (owner, 2026-12-21): something worn
+/// comes off into the own grid; a belt item not tied goes on the belt
+/// (`bag_slots::belt_place`: a free slot, or in place of a worse one of its
+/// kind), else moves as anything does (owner: a bag that can't go on opens on
+/// a double press instead, `hold_items/press.rs`); and anything that can be
+/// worn goes on, as let go on the clothes, if it can.
 pub(in crate::inventory) fn quick_target(
     inventory: &Inventory,
     from: &QuickFrom,
     open_bags: &[Id],
     limits: StackLimits,
-    has_ground: bool,
+    (has_ground, god): (bool, bool),
 ) -> Option<Result<(Held, Target), QuickRefused>> {
     let id = match from {
         QuickFrom::Ground(item) => return Some(into_new(inventory, item, limits)),
@@ -65,15 +74,27 @@ pub(in crate::inventory) fn quick_target(
     if inventory.in_bin(id) {
         return None;
     }
+    if let Some(worn) = inventory.worn.iter().find(|worn| worn.id == id) {
+        // Taken off into the own grid, as dragged there.
+        return Some(into_carried(inventory, worn, Holder::Inventory, limits));
+    }
     let (holder, placed) = inventory.placed(id)?;
     let item = &placed.item;
+    if let Some(first) = before_moving(inventory, item, god, limits) {
+        return Some(first);
+    }
     let in_own_grid = match holder {
         Holder::Inventory => true,
-        Holder::Inside(bag) => inventory.is_tied(bag),
+        // A tied bag's inside is the own grid's end; a holder's isn't.
+        Holder::Inside(bag) => inventory.adds_to_grid(bag),
     };
     if !in_own_grid {
-        // Keys go on a tied keyring first (`Inventory::route_for`).
-        let holder = inventory.route_for(item, limits);
+        // Keys go on a tied keyring first (`Inventory::route_for`), unless
+        // that is where they are.
+        let holder = match inventory.route_for(item, limits) {
+            routed if routed == holder => Holder::Inventory,
+            routed => routed,
+        };
         return Some(into_carried(inventory, item, holder, limits));
     }
     // Not into itself, or anything in it.
@@ -87,6 +108,35 @@ pub(in crate::inventory) fn quick_target(
         None if has_ground => Some(Ok((held(id), Target::Drop { allowed: true }))),
         None => Some(Err(QuickRefused::NoGround)),
     }
+}
+
+/// What comes before moving something carried: tying a belt item to the belt,
+/// or wearing it. `None` to move it as usual.
+fn before_moving(
+    inventory: &Inventory,
+    item: &Item,
+    god: bool,
+    limits: StackLimits,
+) -> Option<Result<(Held, Target), QuickRefused>> {
+    let id = item.id;
+    // (With no belt worn, a pouch is moved as any bag is.)
+    let belt = inventory.slots_for(shared::item::hangs_from_belt(item)) > 0;
+    if belt && super::super::bag_slots::ties_to_belt(item) && !inventory.is_tied(id) {
+        // (No room, nothing worse there, or a bag that isn't empty: moved as
+        // anything is.)
+        if let Ok(slot) = super::super::bag_slots::belt_place(inventory, id) {
+            let aim = Target::BagSlot {
+                slot,
+                allowed: true,
+            };
+            return Some(Ok((held(id), aim)));
+        }
+    }
+    // Only what surely goes on: anything else moves instead.
+    let at = WearAt::Usual;
+    let worn = super::super::wear_note::try_wearing(inventory, (id, None), at, god, limits);
+    worn.is_ok()
+        .then(|| Ok((held(id), Target::Body { allowed: true, at })))
 }
 
 /// Holding it by its first cell, unturned.

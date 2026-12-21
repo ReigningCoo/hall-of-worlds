@@ -1,7 +1,9 @@
 //! Taking this frame's presses on items: a double click on a bag opens it (not
 //! one tied to the belt, unless it is a holder such as a keyring), and on a
-//! lantern its fuel panel (`common::OpenLantern`), two taps on anything else move it to the other side
-//! (`quick`; in a trade window's grids, in or out of the trade), and a press on anything else picks it up.
+//! lantern its fuel panel (`common::OpenLantern`); a double click or two taps
+//! on anything else (a belt item not tied too, owner 2026-12-21) move it to the
+//! other side (`quick`: worn, tied or taken off first; in a trade window's
+//! grids, in or out of the trade), and a press on anything else picks it up.
 
 use bevy::prelude::*;
 use shared::id::Id;
@@ -54,6 +56,7 @@ pub(super) fn take_presses(
             .is_some_and(|item| item.container().is_some())
         && !carried.0.in_bin(id)
         && !carried.0.adds_to_grid(id)
+        && !wants_belt(&carried.0, id)
     {
         // A double click on a bag: the first lifted it, and it goes back.
         holding.put_back(object);
@@ -69,6 +72,23 @@ pub(super) fn take_presses(
         // A double click on a lantern: back where it was, and its fuel panel.
         holding.put_back(object);
         lanterns.write(OpenLantern(id));
+        pressed.clear();
+        return true;
+    }
+    if let Some(id) = clicked_held.filter(|_| new_press)
+        && last_press
+            .is_some_and(|(pressed, when)| pressed == id && now - when < DOUBLE_PRESS_SECONDS)
+    {
+        // A double click on anything else: back where it was, and a quick move,
+        // as two taps (owner, 2026-12-21).
+        let from = match holding.stock.clone() {
+            Some((with, item)) if with == GROUND => QuickFrom::Ground(Box::new(item)),
+            Some((with, _)) => QuickFrom::Stock { with, item: id },
+            None => QuickFrom::Carried(id),
+        };
+        holding.put_back(object);
+        holding.quick = Some(from);
+        *last_press = None;
         pressed.clear();
         return true;
     }
@@ -119,8 +139,8 @@ pub(super) fn take_presses(
                 let again = last_press
                     .is_some_and(|(last, when)| last == id && now - when < DOUBLE_PRESS_SECONDS);
                 *last_press = Some((id, now));
-                let bag = cell.item.container().is_some();
-                if again && !bag && cell.with == GROUND {
+                // (A bag on the ground can't be opened: it comes too.)
+                if again && cell.with == GROUND {
                     holding.quick = Some(QuickFrom::Ground(Box::new(cell.item.clone())));
                     *last_press = None;
                 } else if again && cell.with != GROUND {
@@ -140,6 +160,8 @@ pub(super) fn take_presses(
                 rotation: cell.rotation,
                 grip: cell.grip,
             };
+            // (For a double click.)
+            *last_press = Some((cell.item.id, now));
             holding.pick_up(object, &cell.item, held, Hand::Mouse, picked);
             holding.stock = Some((cell.with, cell.item.clone()));
             continue;
@@ -165,8 +187,10 @@ pub(super) fn take_presses(
             *last_press = None;
             continue;
         }
-        if again && tapped && !carried.0.find(cell.id).is_some_and(is_container) {
-            // Two taps on anything but a bag: a quick move (owner, 2026-11-17).
+        let container = carried.0.find(cell.id).is_some_and(is_container);
+        if again && tapped && (!container || wants_belt(&carried.0, cell.id)) {
+            // Two taps on anything but a bag: a quick move (owner, 2026-11-17),
+            // a belt bag going on the belt (2026-12-21).
             holding.quick = Some(QuickFrom::Carried(cell.id));
             split.0 = None;
             *last_press = None;
@@ -206,6 +230,18 @@ pub(super) fn take_presses(
 /// Whether it is a bag (or pouch): two taps open it rather than move it.
 fn is_container(item: &shared::item::Item) -> bool {
     item.container().is_some()
+}
+
+/// Whether a double click or two taps on this carried thing tie it to the belt
+/// rather than open it (owner, 2026-12-21): a belt item not tied that
+/// `belt_place` finds room for (a free slot, or a worse one of its kind to
+/// replace). Anything else opens as before; a lantern always its panel.
+fn wants_belt(carried: &Inventory, id: Id) -> bool {
+    let Some(item) = carried.find(id) else {
+        return false;
+    };
+    let belt_item = super::super::bag_slots::ties_to_belt(item) && item.lantern().is_none();
+    belt_item && super::super::bag_slots::belt_place(carried, id).is_ok()
 }
 
 /// Whether it is a lantern carried, not in the bin: two taps or clicks open
