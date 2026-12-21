@@ -4,9 +4,44 @@ use bevy::prelude::*;
 use bevy::ui::{ComputedStackIndex, UiGlobalTransform};
 
 use super::super::{ButtonPressed, ButtonState, Pressable, RaisePanel};
-use super::place::{in_new_window, on_screen};
+use super::place::{first_place, in_new_window, on_screen};
 use super::*;
 use crate::common::{TouchGesture, UiPointer};
+use crate::phone::SafeArea;
+
+#[test]
+fn panels_start_inside_the_safe_area() {
+    let window = Vec2::new(800.0, 600.0);
+    let size = Vec2::new(200.0, 100.0);
+    let none = SafeArea::default();
+    let gap = Vec2::new(8.0, 50.0);
+    let chat = PanelPlace::BottomLeft(gap);
+    assert_eq!(first_place(chat, size, window, none), Vec2::new(8.0, 450.0));
+    // A home bar 20 high and a notch 30 across on the left: in by both.
+    let phone = SafeArea {
+        left: 30.0,
+        top: 0.0,
+        right: 10.0,
+        bottom: 20.0,
+    };
+    assert_eq!(
+        first_place(chat, size, window, phone),
+        Vec2::new(38.0, 430.0)
+    );
+    let corner = PanelPlace::BottomRight(gap);
+    assert_eq!(
+        first_place(corner, size, window, phone),
+        Vec2::new(582.0, 430.0)
+    );
+    let top = PanelPlace::TopLeft(Vec2::new(40.0, 60.0));
+    assert_eq!(first_place(top, size, window, phone), Vec2::new(70.0, 60.0));
+    // A share of the window is the player's own place, kept.
+    let share = PanelPlace::Share(Vec2::new(0.25, 0.5));
+    assert_eq!(
+        first_place(share, size, window, phone),
+        Vec2::new(200.0, 300.0)
+    );
+}
 
 #[test]
 fn panels_stay_on_the_screen() {

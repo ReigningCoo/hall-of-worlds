@@ -9,8 +9,9 @@ use super::{Preferences, RememberWindow, WindowPrefs};
 
 /// Sets up the window, not yet made, from the saved preferences.
 pub(super) fn open_as_saved(app: &mut App, saved: &WindowPrefs) {
-    if cfg!(target_arch = "wasm32") {
-        // A browser's canvas fills the page anyway.
+    if cfg!(target_arch = "wasm32") || cfg!(mobile) {
+        // A browser's canvas fills the page anyway, and phones and tablets are
+        // always full screen (`main`).
         return;
     }
     let world = app.world_mut();
@@ -31,7 +32,7 @@ pub(super) fn maximise_as_saved(
     remember: Res<RememberWindow>,
     mut window: Single<&mut Window, With<PrimaryWindow>>,
 ) {
-    if cfg!(not(target_arch = "wasm32")) && remember.0 && preferences.window.maximised {
+    if cfg!(desktop) && remember.0 && preferences.window.maximised {
         window.set_maximized(true);
     }
 }

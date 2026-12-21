@@ -6,7 +6,7 @@ What phones and tablets (Android and iOS) need of their own: keeping the interfa
 
 - `crates/client/src/phone/mod.rs`: `PhonePlugin`: `SafeArea`; on Android `insets_android::read_insets`, on iOS `insets_ios::read_insets` and `open_pages` (calls `common::open_waiting_pages` on the main thread, `NonSendMarker`), both `Update`; on both `fit::fit_documents` in `PostUpdate` before UI layout.
 - `safe_area.rs`: `SafeArea` (physical pixels from each edge), `in_ui_pixels` (by the window's scale factor and `UiScale`), `pushed_in` (a root's sides in pixels moved in, `%` and `Auto` left alone). Unit tests.
-- `fit.rs`: `fit_documents`: every document that is a root of its own and placed absolutely (`dom::top_strip`, `bottom_strip`: the HUD pieces) moved in by the safe area, keeping its own sides (`Unfitted`) to move it again when the safe area or interface size changes. Moving panels and dialogs are the widgets' and stay where put.
+- `fit.rs`: `fit_documents`: every document that is a root of its own and placed absolutely (`dom::top_strip`, `bottom_strip`: the HUD pieces) moved in by the safe area, keeping its own sides (`Unfitted`) to move it again when the safe area or interface size changes. Moving panels and dialogs are the widgets' and stay where put (their first place is kept in from the safe area by `widgets`' `place_panels`).
 - `java.rs` (Android): `with_activity(call)`: JNI (`jni` 0.21) with the game's activity from Bevy's `ANDROID_APP`, on any thread (attached for the call), in a local frame, a Java exception logged and cleared.
 - `insets_android.rs`: the decor view's root `WindowInsets` for system bars and the display cutout, read once a second (`MainActivity` asks for `shortEdges`, so the game draws into the cutout).
 - `insets_ios.rs`: the UIKit view's `safeAreaInsets` (from winit's window handle, on the main thread) times the scale factor, every frame.
@@ -24,8 +24,10 @@ What phones and tablets (Android and iOS) need of their own: keeping the interfa
 ## Used by
 
 - `common` (`browser/android.rs`) and `widgets` (`clipboard/android.rs`): `java::with_activity`.
+- `widgets` (`moveable/place.rs`): `SafeArea`, moving panels' first place kept in from the edges as the HUD's documents are.
 
 ## Notes
 
 - Built only in CI (the Build and Nightly workflows): none of the Android or iOS code is compiled on Windows, so check those jobs after changing it.
+- Phones and tablets start `BorderlessFullscreen` (`main` in `lib.rs`), never windowed: winit's iOS backend makes its view the size Bevy asks for (1280 × 720 points by default) rather than the screen's, so on an iPad the right of the game was off screen. `common`'s window placing and following are desktop only.
 - Android surface loss on resume is Bevy's (bevy_winit drops the window's handle on suspend and makes a new window on resume); nothing here.
