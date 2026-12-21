@@ -7,5 +7,17 @@
 // as a share), `channel` (Effects, Ambience or Interface), `looped`.
 (
     sounds: {
+        // The interface (Kenney's Interface Sounds and UI Audio, CC0).
+        "ui": (files: ["sounds/ui/click_001.ogg"], gain: 0.5, pitch: 0.04, channel: Interface),
+        "ui.press": (files: ["sounds/ui/click_001.ogg", "sounds/ui/click_002.ogg", "sounds/ui/click_003.ogg"], gain: 0.5, pitch: 0.04, channel: Interface),
+        "ui.switch": (files: ["sounds/ui/ui_audio_switch2.ogg", "sounds/ui/ui_audio_switch3.ogg"], gain: 0.5, pitch: 0.03, channel: Interface),
+        "ui.switch.details": (files: ["sounds/ui/tick_001.ogg", "sounds/ui/tick_002.ogg"], gain: 0.5, pitch: 0.04, channel: Interface),
+        "ui.choice": (files: ["sounds/ui/select_001.ogg", "sounds/ui/select_002.ogg"], gain: 0.5, pitch: 0.03, channel: Interface),
+        "ui.choice.tab": (files: ["sounds/ui/select_005.ogg"], gain: 0.4, pitch: 0.03, channel: Interface),
+        "ui.slide": (files: ["sounds/ui/tick_004.ogg"], gain: 0.3, pitch: 0.06, channel: Interface),
+        "ui.key": (files: ["sounds/ui/confirmation_001.ogg"], gain: 0.5, channel: Interface),
+        "ui.panel.open": (files: ["sounds/ui/open_001.ogg"], gain: 0.4, pitch: 0.02, channel: Interface),
+        "ui.panel.close": (files: ["sounds/ui/close_001.ogg"], gain: 0.4, pitch: 0.02, channel: Interface),
+        "ui.notice": (files: ["sounds/ui/bong_001.ogg"], gain: 0.4, channel: Interface),
     },
 )

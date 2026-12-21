@@ -76,6 +76,12 @@ Its hurdy-gurdy and cornemuse (bank 8, programs 110 and 109) are from Early Euro
 - Licence: public domain, as the page states
 - Changes: only those two presets kept, each from its left channel alone, at 48 kHz instead of 192 kHz (filtered and resampled by `tools/subset_soundfont.py`).
 
+## `sounds/ui/`: interface sounds
+
+- Source: Kenney's **Interface Sounds** 1.0 (<https://kenney.nl/assets/interface-sounds>) and **UI Audio** (<https://kenney.nl/assets/ui-audio>, the files starting `ui_audio_`)
+- Licence: CC0 (<https://creativecommons.org/publicdomain/zero/1.0/>)
+- Changes: a few chosen; `select_001`, `select_002` and the UI Audio switches made mono.
+
 ## `music/tunes/`: medieval melodies
 
 Single-melody MIDI files written for the game from medieval manuscripts, each tune's source, the image or edition it was read from and its licence named in `music/playlists/game.playlist.ron`. The melodies are public domain; the editions read from are public domain or CC0, except:
