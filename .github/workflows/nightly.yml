@@ -1,6 +1,8 @@
 # Nightly builds: once a day (and when run by hand), if anything has merged
-# since the last one, saves downloadable builds of what the Docker image
-# `:latest` was built from:
+# since the last one, publishes downloadable builds of what the Docker image
+# `:latest` was built from, all at the same moment and only when every one of
+# them worked (players test against nightly servers, so the builds must match
+# the `:nightly` image):
 # - the web client and the standalone Linux server, copied out of that image
 #   (no second build of the slow web client)
 # - native packages (`cargo xtask package`: client, server and assets) for
@@ -11,19 +13,26 @@
 #   signed .dmg), checked as a Mac would (`.github/scripts/macos.sh`)
 # - the Android app (`cargo xtask package-android`), from the same commit
 # - the iOS app (`cargo xtask package-ios`: the simulator's app zipped and an
-#   .ipa), from the same commit, signed for App Store Connect and uploaded to
-#   TestFlight (`cargo xtask upload-ios`, internal testing) when the IOS_*
-#   and APP_STORE_CONNECT_* secrets are set: as a night only builds when
-#   something has merged, at most one TestFlight build a day
+#   .ipa), from the same commit, signed for App Store Connect when the IOS_*
+#   secrets are set
 # The web client also gets deltas (`cargo xtask web-deltas`) from the last
 # `PAST_NIGHTLIES` nightlies' wasm, read back out of their images exactly as
 # they were served, so a browser that played on a nightly server in the past
 # week downloads only what changed.
-# Then the image gets the tags `:nightly` and `:nightly-<date>`: the image
-# `:latest` was built from with one small layer of those deltas added (or the
-# same image, if there were none). The tags move only after every build has
-# worked, so a failed night is tried again the next night. `:latest` itself
-# gets no deltas: it changes too often for them to help.
+# Each build job only hands its files on, as an artifact kept a day. Once
+# every one has worked, publishing starts:
+# - `publish` makes one GitHub pre-release, `nightly-<date>-<short>`, with
+#   every build attached and the commit named, and keeps the newest
+#   `KEEP_RELEASES` nightly pre-releases (and their tags)
+# - `testflight` then uploads the .ipa to TestFlight (`cargo xtask
+#   upload-ios`, internal testing) when the IOS_* and APP_STORE_CONNECT_*
+#   secrets are set: as a night only builds when something has merged, at
+#   most one TestFlight build a day
+# - `tag` gives the image the tags `:nightly` and `:nightly-<date>`: the image
+#   `:latest` was built from with one small layer of those deltas added (or
+#   the same image, if there were none)
+# So a failed night publishes nothing and is tried again the next night.
+# `:latest` itself gets no deltas: it changes too often for them to help.
 # A run whose only trouble was a job never getting a runner (macOS ones, short
 # at times) is tried again half an hour later by `nightly-retry.yml`.
 name: Nightly
@@ -49,6 +58,8 @@ env:
   IMAGE: ghcr.io/reigningcoo/hall-of-worlds
   # How many earlier nightlies' builds the web client gets deltas from: a week.
   PAST_NIGHTLIES: 7
+  # How many nightly pre-releases are kept: two weeks of nights that built.
+  KEEP_RELEASES: 14
 
 jobs:
   image:
@@ -165,14 +176,14 @@ jobs:
         with:
           name: hall-of-worlds-web-${{ steps.check.outputs.date }}-${{ steps.check.outputs.short }}
           path: out/web
-          retention-days: 14
+          retention-days: 1
           if-no-files-found: error
       - if: steps.check.outputs.build == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: hall-of-worlds-server-Linux-${{ steps.check.outputs.date }}-${{ steps.check.outputs.short }}
           path: out/server
-          retention-days: 14
+          retention-days: 1
           if-no-files-found: error
 
   native:
@@ -225,7 +236,7 @@ jobs:
         run: cargo xtask package
       # The Mac's app, server and .dmg notarized (`cargo xtask
       # notarize-macos`) with the App Store Connect key. A failure there
-      # doesn't hold back the night's tags: the signed .dmg is kept and
+      # doesn't hold back the night's release: the signed .dmg is kept and
       # checked as signed.
       - name: Notarize
         id: notarize
@@ -243,7 +254,7 @@ jobs:
         with:
           name: hall-of-worlds-${{ runner.os }}-${{ needs.image.outputs.date }}-${{ needs.image.outputs.short }}
           path: target/package
-          retention-days: 14
+          retention-days: 1
           if-no-files-found: error
       # As a player's Mac would judge it, since there is no Mac to try it on.
       - name: Check the Mac's .dmg
@@ -299,7 +310,7 @@ jobs:
         with:
           name: hall-of-worlds-Android-${{ needs.image.outputs.date }}-${{ needs.image.outputs.short }}
           path: target/android
-          retention-days: 14
+          retention-days: 1
           if-no-files-found: error
 
   ios:
@@ -307,10 +318,6 @@ jobs:
     needs: image
     if: needs.image.outputs.build == 'true'
     runs-on: macos-latest
-    env:
-      # Whether to upload: both the signing and the App Store Connect
-      # secrets are set (secrets can't be read in a step's `if`).
-      UPLOAD: ${{ secrets.IOS_TEAM_ID != '' && secrets.APP_STORE_CONNECT_KEY_ID != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -335,12 +342,125 @@ jobs:
         with:
           name: hall-of-worlds-iOS-${{ needs.image.outputs.date }}-${{ needs.image.outputs.short }}
           path: target/ios
-          retention-days: 14
+          retention-days: 1
           if-no-files-found: error
-      # To TestFlight: shows there once Apple has processed it. A failed
-      # upload doesn't hold back the night's tags: the builds themselves worked.
+
+  # Runs only when every build above worked (a job is skipped when one it
+  # needs failed or was skipped), so either everything is published or
+  # nothing is.
+  publish:
+    name: Publish the release
+    needs: [image, native, android, ios]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: ${{ needs.image.outputs.sha }}
+      SHORT: ${{ needs.image.outputs.short }}
+      DATE: ${{ needs.image.outputs.date }}
+      # Whether to upload to TestFlight: both the signing and the App Store
+      # Connect secrets are set (secrets can't be read in a job's `if`).
+      UPLOAD: ${{ secrets.IOS_TEAM_ID != '' && secrets.APP_STORE_CONNECT_KEY_ID != '' }}
+    outputs:
+      testflight: ${{ steps.release.outputs.testflight }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: hall-of-worlds-*-${{ needs.image.outputs.date }}-${{ needs.image.outputs.short }}
+          path: artifacts
+      # One file a build, named after its artifact. Artifacts lose files'
+      # permissions, so the Linux programs are made executable again and
+      # packed with tar; the Mac's .dmg, the APK and the .ipa go as they are.
+      - name: Gather the files
+        run: |
+          mkdir release
+          for dir in artifacts/*/; do
+            dir=${dir%/}
+            name=$(basename "$dir")
+            case "$name" in
+              *-screenshot-*) ;;
+              hall-of-worlds-macOS-*) cp "$dir"/*.dmg "release/$name.dmg" ;;
+              hall-of-worlds-Android-*) cp "$dir"/*.apk "release/$name.apk" ;;
+              hall-of-worlds-iOS-*)
+                cp "$dir/hall-of-worlds.ipa" "release/$name.ipa"
+                cp "$dir/hall-of-worlds-simulator.zip" "release/${name/iOS/iOS-simulator}.zip"
+                ;;
+              hall-of-worlds-Linux-* | hall-of-worlds-server-Linux-*)
+                find "$dir" -maxdepth 1 -type f -name 'hall-of-worlds*' -exec chmod +x {} +
+                tar -czf "release/$name.tar.gz" -C "$dir" .
+                ;;
+              *) (cd "$dir" && zip -qr "$GITHUB_WORKSPACE/release/$name.zip" .) ;;
+            esac
+          done
+          ls -l release
+          end="$DATE-$SHORT"
+          for want in "web-$end.zip" "server-Linux-$end.tar.gz" "Windows-$end.zip" \
+            "Linux-$end.tar.gz" "macOS-$end.dmg" "Android-$end.apk" \
+            "iOS-$end.ipa" "iOS-simulator-$end.zip"; do
+            if [ ! -f "release/hall-of-worlds-$want" ]; then
+              echo "::error::hall-of-worlds-$want is missing"
+              exit 1
+            fi
+          done
+      # The tag has the commit in it, so a second night on one day (run by
+      # hand) gets its own; the same commit again replaces its release. The
+      # notes list what was merged since the last nightly.
+      - id: release
+        name: Make the pre-release
+        run: |
+          tag="nightly-$DATE-$SHORT"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release delete "$tag" --yes --cleanup-tag
+          fi
+          previous=$(gh release list --limit 100 --json tagName,isPrerelease \
+            --jq '.[] | select(.isPrerelease) | .tagName' \
+            | { grep -E '^nightly-' || true; } | sort -r | head -n 1)
+          notes="Nightly build of [\`$SHORT\`](https://github.com/$GH_REPO/commit/$SHA), the commit of the Docker image \`$IMAGE:nightly-$DATE\`: servers on \`:nightly\` run this build."
+          generated=()
+          if [ -n "$previous" ]; then
+            generated=(--generate-notes --notes-start-tag "$previous")
+          fi
+          gh release create "$tag" release/* \
+            --prerelease \
+            --latest=false \
+            --target "$SHA" \
+            --title "Nightly $DATE ($SHORT)" \
+            --notes "$notes" \
+            "${generated[@]}"
+          echo "testflight=$UPLOAD" >> "$GITHUB_OUTPUT"
+      - name: Keep the newest ${{ env.KEEP_RELEASES }} nightlies
+        run: |
+          gh release list --limit 200 --json tagName,isPrerelease \
+            --jq '.[] | select(.isPrerelease) | .tagName' \
+            | { grep -E '^nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}-' || true; } \
+            | sort -r \
+            | tail -n +"$((KEEP_RELEASES + 1))" \
+            | while read -r tag; do
+              echo "Removing $tag"
+              gh release delete "$tag" --yes --cleanup-tag
+            done
+
+  # To TestFlight, from the .ipa the release has: shows there once Apple has
+  # processed it. A failed upload doesn't fail the night: the builds are out.
+  testflight:
+    name: Upload to TestFlight
+    needs: [image, publish]
+    if: needs.publish.outputs.testflight == 'true'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.image.outputs.sha }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: testflight
+      - uses: actions/download-artifact@v8
+        with:
+          name: hall-of-worlds-iOS-${{ needs.image.outputs.date }}-${{ needs.image.outputs.short }}
+          path: target/ios
       - name: Upload to TestFlight
-        if: env.UPLOAD == 'true'
         continue-on-error: true
         env:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -348,9 +468,10 @@ jobs:
           APP_STORE_CONNECT_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
         run: cargo xtask upload-ios
 
+  # Alongside the release, after every build has worked.
   tag:
     name: Tag the image
-    needs: [image, native, android, ios]
+    needs: [image, publish]
     runs-on: ubuntu-24.04
     permissions:
       packages: write
