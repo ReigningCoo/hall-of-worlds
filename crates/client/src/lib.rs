@@ -66,6 +66,7 @@ mod quest_log;
 mod quests;
 mod radiance;
 mod repair;
+mod sfx;
 mod site;
 mod skills_page;
 mod smithing;
@@ -244,6 +245,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(map_marks::MapMarksPlugin);
             app.add_plugins(sound::SoundPlugin);
             app.add_plugins(music::MusicPlugin);
+            app.add_plugins(sfx::SfxPlugin);
             app.add_plugins(sneak_eye::SneakEyePlugin);
             app.add_plugins(traps::TrapsPlugin);
             app.add_plugins(radiance::RadiancePlugin);

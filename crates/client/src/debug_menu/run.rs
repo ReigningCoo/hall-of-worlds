@@ -155,6 +155,7 @@ pub(super) fn run_actions(
             | DebugAction::DrawingStates
             | DebugAction::OtherFloors
             | DebugAction::PlayTune
+            | DebugAction::SoundCues
             | DebugAction::ExamineMob
             | DebugAction::GiveItem
             | DebugAction::LearnSkills

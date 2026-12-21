@@ -24,6 +24,7 @@ What only your screen shows.
 | Play Tune | | Opens the Music panel, which stays open until closed. Its dropdown lists every tune the music has (type to search) and shows the one playing, with the places and times it is played in below. Choosing one plays it alone, round and round, wherever you are, until Reset. The clipboard button beside it copies the tune's title. Attack plays combat music as if you were being attacked, until it is pressed again, when the music eases back after its usual quiet spell; real attacks still count. Reset goes back to the music following where you are, with Attack off. Nothing is heard with sound or music off (`HOW_SOUND`, `HOW_MUSIC`) or muted in Settings, Audio. |
 | Play All Tunes | | Plays every tune in turn, each twice round and then linked into the next, wherever you are, until the Music panel's Reset. |
 | Play Test Music | | Plays a short phrase on each instrument the music has, then its drums, to hear that music plays and how each sounds (about a minute). Choosing it again starts it over. Nothing is heard with sound or music off (`HOW_SOUND`, `HOW_MUSIC`) or muted in Settings, Audio; sound is off by default in debug builds. |
+| Sound Cues | | Opens the Sound Cues panel. Its dropdown lists every sound key the game's and mods' sound banks name (type to search); Play plays the one chosen, as the game would, and the line below says what the last sound asked for anywhere played (its file), or why nothing did. Nothing is heard with sound off (`HOW_SOUND`) or its channel muted in Settings, Audio. |
 
 ## Galleries
 

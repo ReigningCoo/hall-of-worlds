@@ -9,7 +9,7 @@ use shared::protocol::{Alchemised, Landed, PickNews, ServerMessage};
 use shared::sheet::Sheet;
 
 use crate::character::CharacterSheet;
-use crate::common::{HerbTable, ProgressStack, Wording, fungus_key_name, words};
+use crate::common::{HerbTable, ProgressStack, SoundCue, Wording, fungus_key_name, words};
 use crate::connection::FromServer;
 use crate::dom::{Dom, Template, document, top_strip};
 use crate::html;
@@ -28,6 +28,7 @@ impl Plugin for NoticesPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Shown>()
             .add_message::<Notify>()
+            .add_message::<SoundCue>()
             .add_systems(Startup, spawn_notice)
             .add_systems(Update, (show_notices, below_bars));
     }
@@ -98,7 +99,7 @@ const LOCKED: &str = "Locked";
 /// place of any showing, and hides it after `SHOWN_FOR`.
 fn show_notices(
     (mut from_server, mut notify): (MessageReader<FromServer>, MessageReader<Notify>),
-    time: Res<Time>,
+    (time, mut cues): (Res<Time>, MessageWriter<SoundCue>),
     mut shown: ResMut<Shown>,
     mut dom: Dom,
     mut showing: Local<bool>,
@@ -173,6 +174,7 @@ fn show_notices(
     })) {
         dom.set_text("notices/words", words);
         shown.0 = SHOWN_FOR;
+        cues.write(SoundCue::plain("ui.notice"));
     }
     if shown.0 > 0.0 {
         shown.0 -= time.delta_secs();

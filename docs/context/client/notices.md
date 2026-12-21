@@ -13,7 +13,7 @@ Short notices that go by themselves (a snackbar), at the top middle of the windo
 
 ## Depends on
 
-- `common` (`words`, `HerbTable`, `ProgressStack`), `connection` (`FromServer`), `dom` (`Template`, `Dom`, `document`), `shared::protocol`.
+- `common` (`words`, `HerbTable`, `ProgressStack`, `SoundCue`: each notice shown sends `ui.notice`, for `sfx`), `connection` (`FromServer`), `dom` (`Template`, `Dom`, `document`), `shared::protocol`.
 
 ## Used by
 

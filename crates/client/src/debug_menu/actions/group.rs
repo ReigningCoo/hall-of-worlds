@@ -49,7 +49,8 @@ impl DebugAction {
             | Self::OtherFloors
             | Self::PlayTune
             | Self::PlayAllTunes
-            | Self::PlayTestMusic => Group::Display,
+            | Self::PlayTestMusic
+            | Self::SoundCues => Group::Display,
             Self::ItemPictures | Self::ShowWidgets | Self::ViewPlanet => Group::Galleries,
             Self::TeleportMode | Self::TeleportToWorld | Self::ToTheWayInn => Group::Travel,
             Self::GodMode

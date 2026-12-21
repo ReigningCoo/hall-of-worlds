@@ -25,6 +25,8 @@ The whole interface is markup: HTML's look with XML's closing rule, no CSS and n
 - `crates/client/src/dom/build.rs`: `Builder`, `BuildWith` (what building reads), `build_documents` (new documents but those waiting), `build_document` (one). In `build/`: `table.rs`, `progress.rs`, `surfaces.rs` (`panel`, `dialog`, `footer`, `popup`, `scroll`), `title_row.rs` (a big dialog's title, a `widgets::PanelTitleOf` its layer, and close button), `container.rs`, `details.rs` (a `details`' summary row: its gutter column, the indent, then a raised box holding the rest and the chevron, with the buttons' look (`widgets::ButtonState`); then its body).
 - `crates/client/src/dom/details.rs`: accordions at work: `INDENT`, `Indent`, `DetailsParts`, `SummaryOf` (`pub(crate)`: the debug API presses a summary as a button), `inner_indent`, `closed_by`, `chevron_turn`; `press_summary` (a click on a summary, not on a control in it, is a `ButtonPressed`), `toggle_details` (before `BuildDocuments`: flips `open`, closes same-`name` siblings, says `Flag` by the details' id, puts a `widgets::ScrollAnchor` on the summary), `show_open` (after `BuildDocuments`: the body's `Display`, the chevron's turn, `widgets::Sticky` on an open summary). Unit tests, and `details/click_tests.rs`: clicks on accordions in two documents at once.
 - `crates/client/src/dom/dark.rs`: a `dark` panel's darkening (`spawn`, from `fixed_panel`) and `follow_darkenings` (shown as the panel's `hidden` says).
+- `crates/client/src/dom/control_cues.rs`: sound hooks (`common::SoundCue`, played by `sfx`) for controls used: `key_for` (by the `UiEvent`'s value and the control's element: `ui.press`, `ui.switch`, `ui.switch.details`, `ui.slide`, `ui.key`, `ui.choice.tab` / `.select` / `.toggle` / `.colour`; none for typing, closing or dismissing), `control_cues` (`Update`; a slider at most every 0.08 s). Tests in `control_cue_tests.rs`.
+- `crates/client/src/dom/surface_cues.rs`: `surface_cues` (`PostUpdate`, after visibility is propagated): the sound hooks `ui.panel.open` and `ui.panel.close`, at most one of each a frame, as a moving panel or dialog comes into view or goes out of it (its `hidden`, its owner's `Visibility` on the layer, or gone with its document).
 - `crates/client/src/dom/surfaces.rs`: `follow_surfaces` (a panel's or dialog's `hidden`; a moving panel's or big dialog's `title` (`follow_title`); a moving panel's first place; a popup's `hidden`, `left`, `top`), `clear_surfaces`, `tidy_surfaces`.
 - `crates/client/src/dom/popup.rs`: `Popup` (`locked`, which owners may set too), `spawn_popup`, `press_locks`, `show_locks` (the padlock follows `locked`), `close_popups` (set `ClosePopups`); `popup/drag.rs`: `drag_popups`; `popup/hover.rs`: `KeptOpen`, `close_hovers` (a `hover` popup's closing by itself). Tests.
 - `crates/client/src/dom/strip.rs`: `top_strip()`, `bottom_strip()`.
@@ -107,7 +109,7 @@ What the move to markup left, on purpose or for the owner:
 
 ## Depends on
 
-- `common`: `UiPointer`, `in_interface`, `PointerSystems`, `Binding`, `KnownItems`.
+- `common`: `UiPointer`, `in_interface`, `PointerSystems`, `Binding`, `KnownItems`, `SoundCue`.
 - `widgets`: the widget inside each control and surface (`spawn_button`, `spawn_switch`, `TextBox`, `Dropdown`, `spawn_moveable_panel`, `spawn_grip_panel`, `spawn_dialog`, …) and their messages (`ButtonPressed`, …), `MoveablePanel::start_at`, `PanelTitleOf`, `RaisePanel`, `UiId`, `HoverTip`, `Progress`, `Spinner`, `item_text`, item pictures, `TextSize` and colours.
 
 ## Used by
