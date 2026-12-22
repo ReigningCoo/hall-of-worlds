@@ -63,8 +63,9 @@ pub(crate) fn capture(
     checked(area)
 }
 
-/// `area`, or what is wrong with it if it wouldn't load.
-fn checked(area: SavedArea) -> Result<SavedArea, String> {
+/// `area`, saved now, or what is wrong with it if it wouldn't load.
+fn checked(mut area: SavedArea) -> Result<SavedArea, String> {
+    area.saved_at = Some(crate::quests::unix_now().max(0) as u64);
     let faults = area.check();
     if !faults.is_empty() {
         let faults: Vec<_> = faults.iter().take(5).map(ToString::to_string).collect();

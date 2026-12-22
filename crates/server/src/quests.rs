@@ -54,6 +54,8 @@ pub(crate) use ask::answer_quest;
 pub(crate) use bosses::boss_quest;
 pub(crate) use cache::{Remembered, TownQuests};
 pub(crate) use camps::is_cleared as camp_cleared;
+#[cfg(test)]
+pub(crate) use clock::held::HeldClock;
 pub(crate) use clock::unix_now;
 pub(crate) use dungeon::{came_out, dungeon_of, dungeon_poi, enter as enter_dungeon};
 pub(crate) use dungeon_entrance::{entrance_in, entrance_near};
