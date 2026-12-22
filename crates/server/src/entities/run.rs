@@ -9,6 +9,7 @@ use super::doors::{Opened, close_behind, open_doors, way_level};
 use super::entangle::own_traps::keeping_off;
 use super::fight::{MobBlow, mob_turn};
 use super::foes::with_mobs;
+use super::heard::{Here, tell_heard};
 use super::mob_blows::{sort_blows, strike_mob};
 use super::noise::{Overheard, made_here};
 use super::on_ground::on_ground;
@@ -62,17 +63,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         let standing: Vec<(i64, i64)> = here().map(|someone| someone.position).collect();
         let spots: Vec<Spot> = here()
             .filter(|someone| !someone.god_mode)
-            .map(|someone| Spot {
-                id: someone.id,
-                character: someone.character,
-                kind: someone.look.0,
-                position: someone.position,
-                at: someone.spot,
-                scent: someone.scent,
-                member: None,
-                flight: None,
-                sneaking: someone.sneaking,
-            })
+            .map(Spot::of_player)
             .collect();
         let Population {
             mobs,
@@ -83,6 +74,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             scents,
             last_at,
             noises,
+            sounds,
             hives,
             ..
         } = population;
@@ -96,6 +88,9 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             .filter_map(|someone| Some((someone.spot, someone.fighting?)))
             .collect();
         let made = made_here(std::mem::take(noises), &fighting, mobs, steps);
+        // Players hear what they can't see (`heard`).
+        let heard = Here::new(place, level, mobs, &everyone);
+        tell_heard(clients, &heard, &made, &std::mem::take(sounds));
         let mut overheard = Overheard::of(&made);
         let fires_here = fires.get(&place).map_or(&[][..], Vec::as_slice);
         let lying_here = lying.get(&place).map_or(&[][..], Vec::as_slice);

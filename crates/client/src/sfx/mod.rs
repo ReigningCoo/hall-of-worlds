@@ -10,6 +10,7 @@
 mod bank;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
+mod heard;
 mod hearing;
 mod library;
 mod loader;
@@ -43,7 +44,10 @@ impl Plugin for SfxPlugin {
             .init_resource::<SoundLog>()
             .init_resource::<play::Dice>()
             .add_systems(Startup, play::spawn_listener)
-            .add_systems(Update, (library::load_banks, own_steps::own_steps))
+            .add_systems(
+                Update,
+                (library::load_banks, own_steps::own_steps, heard::take_heard),
+            )
             .add_systems(
                 Last,
                 (
@@ -59,6 +63,8 @@ impl Plugin for SfxPlugin {
     }
 }
 
+#[cfg(test)]
+mod heard_tests;
 #[cfg(test)]
 mod hearing_tests;
 #[cfg(test)]

@@ -6,7 +6,9 @@ use bevy::audio::Volume;
 use bevy::prelude::*;
 
 use super::bank::{BankEntry, resolve};
-use super::hearing::{Ears, Listener, best_share, spot_of};
+use shared::sound::{Listener, best_share};
+
+use super::hearing::{Ears, spot_of};
 use super::library::Sounds;
 use super::log::{CueOutcome, CueRecord, SoundLog};
 use super::place::{distance_gain, heard_from};
@@ -108,7 +110,9 @@ pub(super) fn play_cues(
     let mut playing: Vec<String> = voices.iter().map(|voice| voice.0.clone()).collect();
     for cue in cues.read() {
         let (mut near, way) = hearer.place(cue.at);
-        if let (Some(at), Some(loudness)) = (cue.at, cue.loudness) {
+        if let Some(share) = cue.heard {
+            near = share.min(1000) as f32 / 1000.0;
+        } else if let (Some(at), Some(loudness)) = (cue.at, cue.loudness) {
             let listeners = listeners.get_or_insert_with(|| ears.listeners());
             near = best_share(ears.level(), spot_of(at), loudness, listeners) as f32 / 1000.0;
         }
