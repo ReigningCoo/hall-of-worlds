@@ -7,6 +7,8 @@ use shared::creature::CreatureKind;
 use super::fit::crosses;
 use super::strap::Round;
 use super::*;
+use crate::item_art::body::coat_hair::mane_on;
+use crate::item_art::body::skin::Skin;
 use crate::item_art::body::{build_coated, trunk::neck_root};
 
 fn beasts(tack: Tack) -> impl Iterator<Item = (CreatureKind, Layout)> {
@@ -72,9 +74,9 @@ fn nothing_shows_through_tack() {
                 continue;
             }
             let (skin, coat) = build_coated(&layout);
-            // A mane may fall over a collar.
+            let mane = Skin::of(&layout).map_or(Vec::new(), |skin| mane_on(&layout, &skin));
             let skin = match tack {
-                Tack::Collar => skin.triangles,
+                Tack::Collar => [skin.triangles, mane].concat(),
                 _ => [skin.triangles, coat.triangles].concat(),
             };
             let parts = worn(&layout, tack);

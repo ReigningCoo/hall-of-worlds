@@ -84,11 +84,11 @@ fn every_corner_is_shaded_out_of_its_face() {
 fn every_animal_stands_on_the_ground_and_not_below_it() {
     for (name, layout) in animals() {
         let whole = animal::build(&layout);
-        let lowest = whole
-            .corners()
-            .map(|corner| corner.y)
-            .fold(f32::MAX, f32::min);
-        let tall = whole.corners().map(|corner| corner.y).fold(0.0, f32::max);
+        // Its hooves are apart from its skin.
+        let details = super::super::details(&layout, [0; 3], &whole.triangles);
+        let heights = || (whole.corners().chain(details.corners())).map(|corner| corner.y);
+        let lowest = heights().fold(f32::MAX, f32::min);
+        let tall = heights().fold(0.0, f32::max);
         assert!(lowest.abs() < tall * 0.03, "{name}: {lowest} of {tall}");
         let skin = build(&layout);
         assert!(skin.corners().all(|corner| corner.y > 0.0), "{name}");
@@ -116,7 +116,9 @@ fn no_animal_takes_too_many_triangles() {
     for (name, layout) in animals() {
         let skin = build(&layout).triangles.len();
         assert!((2_400..3_600).contains(&skin), "{name}: {skin}");
-        let whole = animal::build(&layout).triangles.len();
+        let whole = animal::build(&layout).triangles;
+        let details = super::super::details(&layout, [0; 3], &whole);
+        let whole = whole.len() + details.triangles.len();
         assert!(whole < 7_000, "{name}: {whole}");
     }
 }

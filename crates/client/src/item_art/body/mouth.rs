@@ -77,9 +77,16 @@ fn bill(triangles: &mut Vec<Triangle>, length: f32, knob: f32, shape: &HeadShape
 
 /// Up and out from the lower jaw near the front, curving back, as a boar's.
 fn tusks(triangles: &mut Vec<Triangle>, tusk: f32, shape: &HeadShape, axes: &HeadAxes) {
+    for path in tusk_paths(tusk, shape, axes) {
+        limb(triangles, &path);
+    }
+}
+
+/// Where the two run and how thick they are.
+pub(super) fn tusk_paths(tusk: f32, shape: &HeadShape, axes: &HeadAxes) -> [[(Vec3, f32); 3]; 2] {
     let jaw = shape.rings[HEAD_RINGS - 2];
     let (along, low, half) = (jaw.along as f32, -(jaw.belly as f32) * 0.4, jaw.half as f32);
-    for side in Side::BOTH {
+    Side::BOTH.map(|side| {
         let out = side.sign() as f32;
         let root = axes.at(along, low, out * half * 0.85);
         let middle = axes.at(
@@ -92,9 +99,6 @@ fn tusks(triangles: &mut Vec<Triangle>, tusk: f32, shape: &HeadShape, axes: &Hea
             low + tusk * 0.9,
             out * (half + tusk * 0.3),
         );
-        limb(
-            triangles,
-            &[(root, tusk * 0.12), (middle, tusk * 0.09), (tip, 2.0)],
-        );
-    }
+        [(root, tusk * 0.12), (middle, tusk * 0.09), (tip, 2.0)]
+    })
 }

@@ -11,6 +11,8 @@ use shared::body::{Layout, Role};
 use super::Shaped;
 
 mod blend;
+mod cast;
+mod face;
 mod grid;
 mod hanging;
 mod hump;

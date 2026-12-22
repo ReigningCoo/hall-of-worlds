@@ -20,10 +20,14 @@ const BLOCK: usize = 4;
 /// the skin for the whole block to be: more than it would seem, as solids only tell
 /// nearly how far off they are. With less, holes and lumps show (a test tells).
 const CLEAR: (f32, f32) = (1.7, 1.5);
+/// How long a cube is across the body, up and along it beside or under the head, as
+/// shares of its length elsewhere: a muzzle is little thicker than a cube.
+const FINE: [f32; 3] = [0.8, 0.7, 0.6];
 
 pub(super) struct Grid {
-    low: Vec3,
-    /// A cube's side, in millimetres.
+    /// Where the planes between the cubes are, each way.
+    lines: [Vec<f32>; 3],
+    /// A cube's side, in millimetres, away from the head.
     pub(super) cube: f32,
     /// How many corners there are each way.
     pub(super) size: [usize; 3],
@@ -42,11 +46,22 @@ impl Grid {
     fn with(blend: &Blend, cube: f32) -> Self {
         let [low, high] = blend.bounds();
         // From half a cube past the middle, so the two halves join on it.
-        let low = Vec3::new(-cube / 2.0, low.y - cube, low.z - cube);
-        let size = ((high - low) / cube).ceil().as_uvec3() + UVec3::splat(2);
-        let size = size.to_array().map(|side| side as usize);
+        let [from, to] = blend.fine;
+        let lines = std::array::from_fn(|way| {
+            let first = match way {
+                0 => -cube * step_at(way, 0.0, from, to) / 2.0,
+                _ => low[way] - cube,
+            };
+            let mut lines = vec![first];
+            while lines[lines.len() - 1] < high[way] + cube {
+                let last = lines[lines.len() - 1];
+                lines.push(last + cube * step_at(way, last, from, to));
+            }
+            lines
+        });
+        let size = lines.each_ref().map(Vec::len);
         let mut grid = Grid {
-            low,
+            lines,
             cube,
             size,
             outside: vec![0.0; size.iter().product()],
@@ -67,9 +82,10 @@ impl Grid {
         if (0..3).any(|way| from[way] >= self.size[way]) {
             return;
         }
-        let half = (side - 1) as f32 / 2.0 * self.cube;
-        let middle = blend.outside(self.corner(from) + Vec3::splat(half));
-        let clear = middle.abs() > half * 3.0_f32.sqrt() * CLEAR.0 + self.cube * CLEAR.1;
+        let last = std::array::from_fn(|way| (from[way] + side - 1).min(self.size[way] - 1));
+        let (low, high) = (self.corner(from), self.corner(last));
+        let middle = blend.outside((low + high) / 2.0);
+        let clear = middle.abs() > low.distance(high) / 2.0 * CLEAR.0 + self.cube * CLEAR.1;
         if !clear && side > 2 {
             let on = side / 2;
             for part in 0..8 {
@@ -111,7 +127,7 @@ impl Grid {
     }
 
     fn corner(&self, [x, y, z]: [usize; 3]) -> Vec3 {
-        self.low + Vec3::new(x as f32, y as f32, z as f32) * self.cube
+        Vec3::new(self.lines[0][x], self.lines[1][y], self.lines[2][z])
     }
 
     pub(super) fn index(&self, [x, y, z]: [usize; 3]) -> usize {
@@ -144,6 +160,14 @@ impl Grid {
             }
         }
         Some(sum / count)
+    }
+}
+
+/// How long the next cube from here is, in cubes, one way: shorter in the head's range.
+fn step_at(way: usize, at: f32, from: Vec3, to: Vec3) -> f32 {
+    match (from[way]..to[way]).contains(&at) {
+        true => FINE[way],
+        false => 1.0,
     }
 }
 

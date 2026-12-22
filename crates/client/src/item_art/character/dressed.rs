@@ -57,8 +57,11 @@ pub(in super::super) fn dressed(
         body::hair(&head, hair, cover).into(),
         material(colours.hair),
     ));
-    pieces.push((body::coat_hair(&layout).into(), material(colours.mane)));
+    pieces.push((body::coat_hair(&layout), material(colours.mane)));
     pieces.push((body::flesh(&layout).into(), material(colours::FLESH)));
+    // A taur's hooves.
+    let details = body::details(&layout, colours.coat, &[]);
+    pieces.push((details, material(colours::PAINTED)));
     // An aventail hangs from the helmet worn with it.
     let rim = worn.iter().find_map(|look| match look {
         Look::Head { head, .. } => Some(head.form.rim(&frame)),

@@ -4,7 +4,7 @@ use bevy::prelude::*;
 use shared::body::{Hair, Layout};
 
 use super::super::body::{Hold, Shaped, Triangle, bare_pieces, great_eye, tack_on};
-use super::super::colours::{Colours, FLESH, jelly, material};
+use super::super::colours::{Colours, FLESH, PAINTED, jelly, material};
 use super::super::morph::blend_colours;
 use super::super::{Look, character};
 use super::bones::BodyPart;
@@ -129,12 +129,13 @@ const WHOLE: i32 = 1000;
 const EYE: [[u8; 3]; 3] = [[240, 236, 222], [212, 160, 40], [16, 12, 10]];
 
 /// A bare body: skin, its markings, a taur's coat, feathers, hair, an animal's long hair
-/// and bare red skin, and a floating eye's great eye; a body of jelly see-through.
+/// and bare red skin, an animal's details in their own colours, and a floating eye's
+/// great eye; a body of jelly see-through.
 fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
     let see_through = layout.parts.jelly != shared::body::Jelly::None;
-    let [skin, marked, coat, feathers, hair, mane, flesh] =
-        bare_pieces(layout, hair, colours.marks);
-    let surface = [&skin, &marked, &coat]
+    let [skin, marked, coat, feathers, hair, mane, flesh, details] =
+        bare_pieces(layout, hair, &colours);
+    let surface = [&skin, &marked, &coat, &details]
         .into_iter()
         .flat_map(|shaped| &shaped.triangles)
         .copied()
@@ -151,6 +152,7 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
         (hair, colours.hair, Bends::ByPlace),
         (mane, colours.mane, Bends::ByPlace),
         (flesh, FLESH, Bends::ByPlace),
+        (details, PAINTED, Bends::ByPlace),
     ]
     .into_iter()
     .chain(

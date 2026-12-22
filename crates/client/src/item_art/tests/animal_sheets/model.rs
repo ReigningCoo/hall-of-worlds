@@ -6,6 +6,9 @@ use bevy::mesh::{MeshVertexAttribute, VertexAttributeValues};
 use bevy::prelude::*;
 
 use crate::common::{ModelMaterial, TokenModel};
+use shared::body::HEAD_RINGS;
+
+use crate::item_art::body::HeadAxes;
 use crate::item_art::{CreatureModels, Look};
 
 /// A built model with what its handles stand for.
@@ -72,6 +75,11 @@ impl Built {
             let places = vec3s(mesh, Mesh::ATTRIBUTE_POSITION);
             let normals = vec3s(mesh, Mesh::ATTRIBUTE_NORMAL);
             let moves = moved_by(mesh, &joints);
+            // A piece in more than one colour has each triangle's own.
+            let own = match mesh.attribute(Mesh::ATTRIBUTE_COLOR) {
+                Some(VertexAttributeValues::Float32x4(own)) => own.as_slice(),
+                _ => &[],
+            };
             for at in (0..places.len()).step_by(3) {
                 let corners: [Vec3; 3] =
                     std::array::from_fn(|c| moves[at + c].transform_point3(places[at + c]));
@@ -83,7 +91,8 @@ impl Built {
                 faces.push(Face {
                     corners,
                     normals,
-                    colour,
+                    colour: (own.get(at))
+                        .map_or(colour, |own| colour * Vec4::from(*own).truncate()),
                 });
             }
         }
@@ -116,4 +125,16 @@ fn moved_by(mesh: &Mesh, joints: &[Mat4]) -> Vec<Mat4> {
             })
         })
         .collect()
+}
+
+/// The middle of a look's measured head and how far across a picture of it is, ears
+/// and all.
+pub(super) fn head_of(look: &Look) -> Option<(Vec3, f32)> {
+    let Look::Body { layout, .. } = look else {
+        return None;
+    };
+    let shape = layout.head.shape?;
+    let (back, nose) = (shape.rings[0].along, shape.rings[HEAD_RINGS - 1].along);
+    let middle = HeadAxes::of(layout, &shape).at((back + nose) as f32 / 2.0, 0.0, 0.0);
+    Some((middle, (nose - back + layout.parts.ears) as f32 * 1.35))
 }

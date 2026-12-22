@@ -1,11 +1,12 @@
 //! A four-legged animal's body, and a taur's lower one: one smooth skin for its trunk,
 //! neck, head and upper legs (`skin.rs`), with what is thin or stands out of it drawn
-//! round its own path from inside the skin: shanks and feet (`shank.rs`), ears, a tail
-//! and teats, all shaded smooth; horns, antlers, tusks and a fringe with hard edges.
+//! round its own path from inside the skin: shanks and paws (`shank.rs`), ears, a fringe,
+//! a tail and teats, all shaded smooth. What has colours of its own (eyes, horns, hooves)
+//! is drawn apart (`details.rs`).
 
 use shared::body::Layout;
 
-use super::{Shaped, Skin, extras, features, head, limb_of, shank, shell};
+use super::{Shaped, Skin, details, extras, features, fringe, limb_of, shank, shell};
 
 pub(super) fn build(layout: &Layout) -> Shaped {
     let skin = Skin::whole(layout);
@@ -13,7 +14,8 @@ pub(super) fn build(layout: &Layout) -> Shaped {
     let (mut smooth, mut hard) = (Vec::new(), Vec::new());
     shell::shell(&mut hard, layout);
     if let Some(shape) = layout.head.shape.filter(|_| layout.head.length > 0) {
-        head::features(&mut smooth, &mut hard, layout, &shape);
+        smooth.extend(details::ears(layout, &shape));
+        fringe::over_brow(&mut smooth, layout, &shape);
     }
     extras::teats(&mut smooth, layout);
     shank::build(&mut body, layout, &skin, cube);

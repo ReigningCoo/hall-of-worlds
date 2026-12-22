@@ -15,6 +15,8 @@ pub(in crate::item_art) struct Shaped {
     pub(in crate::item_art) triangles: Vec<Triangle>,
     /// One for each triangle, or none at all for a faceted piece.
     pub(in crate::item_art) normals: Vec<Triangle>,
+    /// One for each triangle of a piece in more than one colour, or none at all.
+    pub(in crate::item_art) colours: Vec<[u8; 3]>,
 }
 
 /// Faces meeting at less than this (its cosine: about 60°) are shaded as one surface.
@@ -27,7 +29,7 @@ impl From<Vec<Triangle>> for Shaped {
     fn from(triangles: Vec<Triangle>) -> Self {
         Shaped {
             triangles,
-            normals: Vec::new(),
+            ..Self::default()
         }
     }
 }
@@ -35,7 +37,11 @@ impl From<Vec<Triangle>> for Shaped {
 impl Shaped {
     pub(super) fn with_normals(triangles: Vec<Triangle>, normals: Vec<Triangle>) -> Self {
         debug_assert_eq!(triangles.len(), normals.len());
-        Shaped { triangles, normals }
+        Shaped {
+            triangles,
+            normals,
+            colours: Vec::new(),
+        }
     }
 
     pub(in crate::item_art) fn is_empty(&self) -> bool {
@@ -79,6 +85,11 @@ impl Shaped {
         self.triangles.extend(triangles);
     }
 
+    /// Colours what was added since the last time, making it a piece in more than one.
+    pub(super) fn paint(&mut self, colour: [u8; 3]) {
+        self.colours.resize(self.triangles.len(), colour);
+    }
+
     /// Adds a smooth piece and the same on the other side of the body.
     pub(super) fn add_both(&mut self, piece: Shaped) {
         let over = |[a, b, c]: &Triangle| [a, c, b].map(|at| Vec3::new(-at.x, at.y, at.z));
@@ -100,7 +111,19 @@ impl Shaped {
     }
 
     pub(in crate::item_art) fn mesh(&self) -> Mesh {
-        mesh_with(&self.triangles, &self.normals)
+        let mesh = mesh_with(&self.triangles, &self.normals);
+        match self.colours.is_empty() {
+            true => mesh,
+            false => mesh.with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, self.painted()),
+        }
+    }
+
+    /// Each corner's colour, for a piece in more than one.
+    pub(in crate::item_art) fn painted(&self) -> Vec<[f32; 4]> {
+        let light = |[r, g, b]: [u8; 3]| Color::srgb_u8(r, g, b).to_linear().to_f32_array();
+        (self.colours.iter())
+            .flat_map(|colour| [light(*colour); 3])
+            .collect()
     }
 }
 

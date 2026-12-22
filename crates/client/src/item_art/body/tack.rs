@@ -94,7 +94,7 @@ pub(in crate::item_art) fn tack_on(layout: &Layout, form: &TackForm) -> Parts {
     }
     let fit = Fit::of(layout);
     match form.tack {
-        Tack::Collar => collar::build(&mut parts, &fit, layout),
+        Tack::Collar => collar::build(&mut parts, fit, layout),
         Tack::Belt => panniers::build(&mut parts, &fit, layout),
         Tack::Saddle => saddle::build(&mut parts, &fit, layout),
     }

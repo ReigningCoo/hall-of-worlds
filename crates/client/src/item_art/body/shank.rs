@@ -62,6 +62,9 @@ pub(super) fn build(body: &mut Shaped, layout: &Layout, skin: &Skin, cube: f32) 
         let shank = Shank::of(layout, leg);
         let mut foot = Vec::new();
         let end = foot_of(&mut foot, layout, &shank);
+        if has_hooves(layout) && shank.foot > 0.0 {
+            foot.clear();
+        }
         let mut one = Shaped::default();
         let mut rings = sections::of(&shank, end);
         if shank.is_slender(cube) {
@@ -71,6 +74,25 @@ pub(super) fn build(body: &mut Shaped, layout: &Layout, skin: &Skin, cube: f32) 
         one.add_smooth(foot);
         body.add_both(one);
     }
+}
+
+/// Whether its feet are hooves, drawn apart in their own colour (`details.rs`).
+fn has_hooves(layout: &Layout) -> bool {
+    layout.parts.feet == Feet::Hooves && layout.parts.toes != Toes::Pads
+}
+
+/// Its left hooves, if it has any.
+pub(super) fn hooves(layout: &Layout) -> Vec<Triangle> {
+    let mut hooves = Vec::new();
+    if has_hooves(layout) {
+        for leg in (layout.limbs()).filter(|leg| leg.side == Side::Left && has_shank(leg)) {
+            let shank = Shank::of(layout, leg);
+            if shank.foot > 0.0 {
+                foot_of(&mut hooves, layout, &shank);
+            }
+        }
+    }
+    hooves
 }
 
 /// The foot; where the leg ends in it, if it stands on one.
