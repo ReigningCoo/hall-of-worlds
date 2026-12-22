@@ -24,9 +24,17 @@ pub(super) fn build(
     shape: &HeadShape,
     axes: &HeadAxes,
 ) {
+    for path in paths(layout, shape, axes) {
+        limb(triangles, &path);
+    }
+}
+
+/// Where each beam and tine runs and how thick it is, each beam before its tines.
+pub(super) fn paths(layout: &Layout, shape: &HeadShape, axes: &HeadAxes) -> Vec<Vec<(Vec3, f32)>> {
+    let mut paths = Vec::new();
     let length = layout.parts.antlers as f32;
     if length <= 0.0 {
-        return;
+        return paths;
     }
     let skull = crown(shape);
     let (along, top, half) = (skull.along as f32, skull.back as f32, skull.half as f32);
@@ -49,7 +57,7 @@ pub(super) fn build(
                 (place(share), thick * (1.0 - 0.7 * t))
             })
             .collect();
-        limb(triangles, &beam);
+        paths.push(beam);
         for tine in 0..tines {
             // The first low over the brow, the rest spread up the beam.
             let t = if tine == 0 {
@@ -61,12 +69,14 @@ pub(super) fn build(
             let (root, long) = (place(share), length * if tine == 0 { 0.3 } else { 0.22 });
             let tip = place(share + Vec3::new(0.04, 0.12, 0.0)) + forwards(axes) * long;
             let middle = root.lerp(tip, 0.5) + Vec3::Y * long * 0.12;
-            limb(
-                triangles,
-                &[(root, thick * 0.55), (middle, thick * 0.4), (tip, 2.0)],
-            );
+            paths.push(vec![
+                (root, thick * 0.55),
+                (middle, thick * 0.4),
+                (tip, 2.0),
+            ]);
         }
     }
+    paths
 }
 
 /// The point this share of the way along the beam, as shares of its length.

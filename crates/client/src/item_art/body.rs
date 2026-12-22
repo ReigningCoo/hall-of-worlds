@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 use shared::body::{Hair, Layout, Limb, Role};
 
-use super::colours::{Colours, FLESH, material};
+use super::colours::{Colours, FLESH, PAINTED, material};
 use super::{CAMERA_AT, CAMERA_UP, OUTLINE_PIXELS, Part, VIEW_WIDTH};
 
 mod animal;
@@ -14,6 +14,7 @@ mod arachnid;
 mod arms;
 mod coat_hair;
 mod coat_shape;
+mod details;
 mod extras;
 mod eye;
 mod fan;
@@ -43,6 +44,7 @@ mod trunk;
 mod wing_cases;
 
 pub(super) use coat_hair::coat_hair;
+pub(super) use details::details;
 pub(super) use eye::great_eye;
 pub(super) use features::{wing_bones, wings};
 use fit::fitted;
@@ -244,6 +246,14 @@ fn lower_coat(layout: &Layout) -> Shaped {
     coat.into()
 }
 
+/// The colour of an animal's body, or of a taur's lower one.
+fn coat_colour(layout: &Layout, colours: &Colours) -> [u8; 3] {
+    match layout.upper {
+        Some(_) => colours.coat,
+        None => colours.skin,
+    }
+}
+
 /// A bare body standing as this layout says, as tall as `height` beside a person, in
 /// these colours, with this hair.
 pub(super) fn body_parts(
@@ -256,8 +266,8 @@ pub(super) fn body_parts(
 ) -> Vec<Part> {
     // The picture's plane faces the camera, as weapons' do.
     let camera = Transform::from_translation(CAMERA_AT).looking_at(Vec3::ZERO, CAMERA_UP);
-    let [skin, marked, coat, feathers, hair, mane, flesh] =
-        fitted(layout, height, hair, colours.marks);
+    let [skin, marked, coat, feathers, hair, mane, flesh, details] =
+        fitted(layout, height, hair, &colours);
     [
         (skin, colours.skin),
         (
@@ -269,6 +279,7 @@ pub(super) fn body_parts(
         (hair, colours.hair),
         (mane, colours.mane),
         (flesh, FLESH),
+        (details, PAINTED),
     ]
     .into_iter()
     .filter(|(shaped, _)| !shaped.is_empty())

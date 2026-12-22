@@ -87,8 +87,13 @@ pub(super) fn part_mesh(
             false => rigid(0),
         })
         .unzip();
-    mesh_with(triangles, &normals)
-        .with_inserted_attribute(ATTRIBUTE_BODY_PART, parts)
+    let mut mesh = mesh_with(triangles, &normals);
+    if !shaped.colours.is_empty() {
+        let mut colours = shaped.painted();
+        colours.resize(triangles.len() * 3, [1.0; 4]);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
+    }
+    mesh.with_inserted_attribute(ATTRIBUTE_BODY_PART, parts)
         .with_inserted_attribute(
             Mesh::ATTRIBUTE_JOINT_INDEX,
             VertexAttributeValues::Uint16x4(joints),

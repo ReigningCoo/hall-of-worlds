@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 use shared::body::{Layout, RINGS, Ring};
 
+use super::super::coat_hair::mane_on;
 use super::super::skin::Skin;
 use super::super::trunk::{Axes, middle_of, ring_at};
 use super::super::{Triangle, features, neck_and_head, trunk_and_coat};
@@ -26,6 +27,8 @@ pub(super) struct Fit {
     /// How far outside the surface tack lies.
     pub(super) clear: f32,
     rings: [Ring; RINGS],
+    /// A mane it lies over as well, once asked to (`over_mane`).
+    mane: Vec<Triangle>,
     surface: Surface,
 }
 
@@ -48,8 +51,18 @@ impl Fit {
             long,
             clear: long * flat,
             rings,
+            mane: Vec::new(),
             surface,
         }
+    }
+
+    /// The same, lying over an animal's mane too, which would come through what is only
+    /// as far out as its skin.
+    pub(super) fn over_mane(mut self, layout: &Layout) -> Self {
+        if let Surface::Skin(skin) = &self.surface {
+            self.mane = mane_on(layout, skin);
+        }
+        self
     }
 
     /// The trunk's ring this share of the way from the rump to the neck.
@@ -70,11 +83,16 @@ impl Fit {
 
     /// How far the surface is from a point inside the body, this way: 0 from outside.
     pub(super) fn reach(&self, from: Vec3, way: Vec3) -> f32 {
-        match &self.surface {
-            Surface::Skin(skin) => leaves(skin, from, way, self.long * 1.5),
-            Surface::Faces(faces) => (faces.iter())
+        let furthest = |faces: &[Triangle]| {
+            (faces.iter())
                 .filter_map(|face| crosses(face, from, way))
-                .fold(0.0, f32::max),
+                .fold(0.0, f32::max)
+        };
+        match &self.surface {
+            Surface::Skin(skin) => {
+                (skin.leaves(from, way, self.long * 1.5)).max(furthest(&self.mane))
+            }
+            Surface::Faces(faces) => furthest(faces),
         }
     }
 
@@ -113,33 +131,6 @@ impl Fit {
     pub(super) fn on(&self, from: Vec3, way: Vec3, out: f32) -> Vec3 {
         from + way * (self.reach(from, way) + self.clear + out)
     }
-}
-
-/// How far from a point this way a skin ends.
-fn leaves(skin: &Skin, from: Vec3, way: Vec3, most: f32) -> f32 {
-    let outside = |far: f32| skin.outside(from + way * far);
-    let least = most * 0.004;
-    let (mut inside, mut far) = (0.0, 0.0);
-    // Out by how deep it is, which may be too far: then back between the two.
-    loop {
-        let out = outside(far);
-        if out >= 0.0 {
-            break;
-        }
-        if far > most {
-            return far;
-        }
-        inside = far;
-        far += (-out).max(least);
-    }
-    for _ in 0..5 {
-        let middle = (inside + far) / 2.0;
-        match outside(middle) < 0.0 {
-            true => inside = middle,
-            false => far = middle,
-        }
-    }
-    far
 }
 
 /// How far across from a point on the middle a skin is met, coming in from `most`.

@@ -4,14 +4,13 @@
 
 use bevy::prelude::*;
 use shared::body::{BLEND_WHOLE, Hair, Layout};
-use shared::sheet::Marks;
 
-use super::super::colours::{FLESH, material};
+use super::super::colours::{FLESH, PAINTED, material};
 use super::super::morph::{MorphLook, blend_colours};
 use super::super::{CAMERA_AT, CAMERA_UP, Part, VIEW_WIDTH};
 use super::{
-    Cover, MARGIN_PIXELS, PIXELS_PER_CELL, Shaped, TILT, build_coated, coat_hair, flesh, hair,
-    marks, turn_of, wings,
+    Colours, Cover, MARGIN_PIXELS, PIXELS_PER_CELL, Shaped, TILT, build_coated, coat_colour,
+    coat_hair, details, flesh, hair, marks, turn_of, wings,
 };
 
 /// A token's picture is two cells square.
@@ -41,16 +40,21 @@ pub(in crate::item_art) fn placed(look: &MorphLook) -> Vec<(Shaped, [u8; 3])> {
     let layout = Layout::blend(&look.from, &look.to, t);
     let colours = blend_colours(&look.colours[0], &look.colours[1], t);
     let hair = look.hair[usize::from(t >= BLEND_WHOLE / 2)];
+    // Their sizes are the same without markings, and quicker told.
+    let bare = |end: usize| Colours {
+        marks: None,
+        ..look.colours[end]
+    };
     // As big in the picture as the bodies at either end, never overflowing it.
     let (from_turn, to_turn) = (turn_of(&look.from), turn_of(&look.to));
-    let from = filling(&pieces(&look.from, look.hair[0], None), from_turn).0;
-    let to = filling(&pieces(&look.to, look.hair[1], None), to_turn).0;
+    let from = filling(&pieces(&look.from, look.hair[0], &bare(0)), from_turn).0;
+    let to = filling(&pieces(&look.to, look.hair[1], &bare(1)), to_turn).0;
     let turn = from_turn + (to_turn - from_turn) * share;
-    let pieces = pieces(&layout, hair, colours.marks);
+    let pieces = pieces(&layout, hair, &colours);
     let (fits, middle) = filling(&pieces, turn);
     let scale = (from + (to - from) * share).min(fits);
     let view = view(turn);
-    let [skin, marked, coat, feathers, hair, mane, flesh] = pieces;
+    let [skin, marked, coat, feathers, hair, mane, flesh, details] = pieces;
     [
         (skin, colours.skin),
         (
@@ -62,6 +66,7 @@ pub(in crate::item_art) fn placed(look: &MorphLook) -> Vec<(Shaped, [u8; 3])> {
         (hair, colours.hair),
         (mane, colours.mane),
         (flesh, FLESH),
+        (details, PAINTED),
     ]
     .into_iter()
     .filter(|(shaped, _)| !shaped.is_empty())
@@ -73,17 +78,14 @@ fn view(turn: f32) -> Quat {
     Quat::from_rotation_x(TILT) * Quat::from_rotation_y(turn)
 }
 
-/// The skin, its markings, a taur's coat, feathers, hair, an animal's long hair and
-/// bare red skin.
+/// The skin, its markings, a taur's coat, feathers, hair, an animal's long hair,
+/// bare red skin and an animal's details, in colours of their own.
 /// Hair goes on the larger head: a taur's upper body's, unless it is still growing out
 /// of a body whose own head is shrinking away.
-pub(in crate::item_art) fn pieces(
-    layout: &Layout,
-    styled: Hair,
-    marked: Option<Marks>,
-) -> [Shaped; 7] {
+pub(in crate::item_art) fn pieces(layout: &Layout, styled: Hair, colours: &Colours) -> [Shaped; 8] {
     let ((skin, coat), feathers) = (build_coated(layout), wings(layout).into());
-    let (skin, marked) = marks::split(layout, skin, marked);
+    let drawn = skin.triangles.clone();
+    let (skin, marked) = marks::split(layout, skin, colours.marks);
     let upper = layout.upper_body();
     let head = match upper {
         Some(upper) if upper.head.length >= layout.head.length => upper,
@@ -96,14 +98,15 @@ pub(in crate::item_art) fn pieces(
         coat,
         feathers,
         hair,
-        coat_hair(layout).into(),
+        coat_hair(layout),
         flesh(layout).into(),
+        details(layout, coat_colour(layout, colours), &drawn),
     ]
 }
 
 /// How much to scale these, seen at this turn, to fill a token's picture with room for
 /// its black edge, and their middle as seen.
-fn filling(pieces: &[Shaped; 7], turn: f32) -> (f32, Vec3) {
+fn filling(pieces: &[Shaped; 8], turn: f32) -> (f32, Vec3) {
     let view = view(turn);
     let (mut low, mut high) = (Vec3::splat(f32::MAX), Vec3::splat(f32::MIN));
     for corner in pieces.iter().flat_map(Shaped::corners) {

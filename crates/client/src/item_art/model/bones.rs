@@ -55,11 +55,10 @@ impl Bones {
 
     /// The part a point moves with: the bone nearest it.
     pub(in crate::item_art) fn part_at(&self, at: Vec3) -> u32 {
-        let distance = |(_, from, to): &(u32, Vec3, Vec3)| distance_to(at, *from, *to);
-        self.0
-            .iter()
-            .min_by(|a, b| distance(a).total_cmp(&distance(b)))
-            .map_or(BodyPart::TRUNK, |bone| bone.0)
+        (self.0.iter())
+            .map(|(part, from, to)| (*part, distance_to(at, *from, *to)))
+            .min_by(|(_, a), (_, b)| a.total_cmp(b))
+            .map_or(BodyPart::TRUNK, |(part, _)| part)
     }
 }
 

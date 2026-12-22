@@ -22,7 +22,7 @@ fn every_body_stays_inside_its_picture_with_room_for_its_edge() {
         let per_cell = VIEW_WIDTH / wide.max(long);
         let edge = OUTLINE_PIXELS / PIXELS_PER_CELL * per_cell;
         for styled in hairs() {
-            let parts = fitted(&layout, height, styled, None);
+            let parts = fitted(&layout, height, styled, &Colours::PLAIN);
             for corner in parts.iter().flat_map(Shaped::corners) {
                 assert!(corner.is_finite());
                 assert!(corner.x.abs() + edge <= wide * per_cell / 2.0, "{layout:?}");
@@ -51,12 +51,12 @@ fn horses_have_manes_and_tails_of_hair() {
     assert!(!horse.is_empty());
     // A centaur keeps the horse's tail but has no horse's neck for a mane, so less.
     let centaur = drawn(CreatureKind::Centaur);
-    assert!(!centaur.is_empty() && centaur.len() < horse.len());
+    assert!(!centaur.is_empty() && centaur.triangles.len() < horse.triangles.len());
     assert!(!drawn(CreatureKind::Cattle).is_empty());
     assert!(drawn(CreatureKind::Human).is_empty());
     assert!(drawn(CreatureKind::Wolf).is_empty());
     // Hair hangs off the ground.
-    assert!(horse.iter().flatten().all(|corner| corner.y > 0.0));
+    assert!(horse.corners().all(|corner| corner.y > 0.0));
 }
 
 #[test]

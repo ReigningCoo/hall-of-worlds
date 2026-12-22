@@ -7,15 +7,16 @@
 //! aurochs bull's eel stripe (the top of the back), crossed over the withers for a
 //! donkey's cross; a fawn's spots over the back and upper flanks, a wild
 //! piglet's pale lines along the trunk, and a leopard's rosettes.
-//! `split` cuts the triangles.
+//! `split` and `smooth` cut the triangles.
 
 use bevy::prelude::*;
 use shared::body::{HEAD_RINGS, Layout, MAX_BONES};
 use shared::sheet::{Face, Marks};
 
 use super::super::model::{BodyPart, Bones};
-use super::{HeadAxes, point, trunk};
+use super::{HeadAxes, point, skin, trunk};
 
+mod smooth;
 mod split;
 
 pub(in crate::item_art) use split::split;
@@ -24,6 +25,8 @@ pub(in crate::item_art) use split::split;
 struct Body<'a> {
     layout: &'a Layout,
     bones: Bones,
+    /// The neck's two ends.
+    neck: [Vec3; 2],
     /// How big a patch is, in millimetres: a share of the trunk's length.
     patch: f32,
 }
@@ -60,6 +63,7 @@ impl<'a> Body<'a> {
         Body {
             layout,
             bones: Bones::of(layout),
+            neck: [trunk::neck_root(layout), point(layout.chin())],
             patch: (length * PATCH_SHARE).max(60.0),
         }
     }
@@ -147,8 +151,8 @@ impl<'a> Body<'a> {
 
     /// How far up the neck a point is, from its root (0) to the head (1).
     fn up_neck(&self, at: Vec3) -> f32 {
-        let root = trunk::neck_root(self.layout);
-        let neck = point(self.layout.chin()) - root;
+        let [root, chin] = self.neck;
+        let neck = chin - root;
         (at - root).dot(neck) / neck.length_squared().max(1.0)
     }
 
@@ -167,8 +171,7 @@ impl<'a> Body<'a> {
 
     /// Whether a point is on the underside of the neck.
     fn under_neck(&self, at: Vec3) -> bool {
-        let root = trunk::neck_root(self.layout);
-        let chin = point(self.layout.chin());
+        let [root, chin] = self.neck;
         let up_neck = (chin - root).normalize_or(Vec3::Y);
         let under = Vec3::X.cross(up_neck).normalize_or(Vec3::NEG_Y);
         (at - root).dot(under) > self.layout.neck.radius as f32 * 0.3
@@ -205,15 +208,19 @@ fn place_on_head(layout: &Layout, at: Vec3) -> Option<Place> {
     let deep = ((ring.belly + ring.back) as f32 / 2.0).max(1.0);
     let up = (up - (ring.back - ring.belly) as f32 / 2.0) / deep;
     let across = across / (ring.half as f32).max(1.0);
+    // An animal's cheeks and muzzle swell out of its rings, which its ears are behind.
+    let swollen = skin::is_animal(layout) && along > 0.0;
+    let (round, past) = if swollen { (3.5, 0.1) } else { (1.5, 0.0) };
     let (back, nose) = (
         shape.rings[0].along as f32,
         shape.rings[HEAD_RINGS - 1].along as f32,
     );
+    let past = 10.0 + (nose - back) * past;
     Some(Place {
         along: (along - back) / (nose - back).max(1.0),
         up,
         across,
-        inside: up * up + across * across <= 1.5 && along >= back - 10.0 && along <= nose + 10.0,
+        inside: up * up + across * across <= round && along >= back - 10.0 && along <= nose + past,
     })
 }
 

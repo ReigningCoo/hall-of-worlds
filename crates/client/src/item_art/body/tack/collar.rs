@@ -57,9 +57,11 @@ pub(super) fn place(fit: &Fit, layout: &Layout) -> Round {
     lowest.expect("the narrowest is").0
 }
 
-pub(super) fn build(parts: &mut Parts, fit: &Fit, layout: &Layout) {
-    let round = place(fit, layout);
-    let thick = round.length(fit) / TAU;
+pub(super) fn build(parts: &mut Parts, fit: Fit, layout: &Layout) {
+    let round = place(&fit, layout);
+    let thick = round.length(&fit) / TAU;
+    // Over the mane, but where it would go without one.
+    let fit = &fit.over_mane(layout);
     let band = parts.of(Stuff::Leather, Hold::Skin);
     let throat = round.strap(band, fit, [thick * WIDE, thick * 0.07], 2.0);
     // Straight down from there, before the breast where that is behind it.

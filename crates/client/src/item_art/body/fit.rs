@@ -3,11 +3,10 @@
 
 use bevy::prelude::*;
 use shared::body::{Hair, Layout, NONE, PERSON};
-use shared::sheet::Marks;
 
 use super::{
-    Cover, MARGIN_PIXELS, PIXELS_PER_CELL, Shaped, TILT, TURN, VIEW_WIDTH, build, build_coated,
-    cells, coat_hair, features, flesh, hair, marks,
+    Colours, Cover, MARGIN_PIXELS, PIXELS_PER_CELL, Shaped, TILT, TURN, VIEW_WIDTH, build,
+    build_coated, cells, coat_colour, coat_hair, details, features, flesh, hair, marks,
 };
 
 /// How far an animal or a taur is turned to its right: nearly side on.
@@ -42,21 +41,18 @@ fn bounds<'a>(corners: impl Iterator<Item = &'a Vec3>, view: Quat) -> (Vec3, Vec
 /// millimetres) is drawn that much smaller on the same ground, and anything that would
 /// still overflow it (wide horns, say) is fitted to it. The skin, its markings, a
 /// taur's coat, any feathers, any hair (on the upper body's head, for a taur), any
-/// mane and tail hair, then any bare red skin (a comb, wattles).
-pub(super) fn fitted(
-    layout: &Layout,
-    height: i32,
-    styled: Hair,
-    marked: Option<Marks>,
-) -> [Shaped; 7] {
+/// mane and tail hair, any bare red skin (a comb, wattles), then an animal's details.
+pub(super) fn fitted(layout: &Layout, height: i32, styled: Hair, colours: &Colours) -> [Shaped; 8] {
     let ((skin, coat), feathers) = (build_coated(layout), features::wings(layout).into());
-    let (skin, marked) = marks::split(layout, skin, marked);
+    let drawn = skin.triangles.clone();
+    let (skin, marked) = marks::split(layout, skin, colours.marks);
     let head = layout.upper_body().unwrap_or(*layout);
     let hair = hair(&head, styled, Cover::default()).into();
-    let mane = coat_hair(layout).into();
+    let mane = coat_hair(layout);
     let flesh = flesh(layout).into();
     let view = Quat::from_rotation_x(TILT) * Quat::from_rotation_y(turn_of(layout));
-    let pieces: [Shaped; 7] = [skin, marked, coat, feathers, hair, mane, flesh];
+    let details = details(layout, coat_colour(layout, colours), &drawn);
+    let pieces: [Shaped; 8] = [skin, marked, coat, feathers, hair, mane, flesh, details];
     let (low, high) = bounds(pieces.iter().flat_map(Shaped::corners), view);
     let (wide, long) = cells(layout);
     let (wide, long) = (wide as f32, long as f32);
