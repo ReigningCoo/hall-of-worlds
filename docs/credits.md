@@ -47,6 +47,7 @@ The tunes are medieval melodies, written into our own MIDI files from the manusc
 
 ## Sounds
 
+- **World and fights:** [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [RPG Audio](https://kenney.nl/assets/rpg-audio) by [Kenney](https://kenney.nl) (CC0).
 - **Interface:** [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [UI Audio](https://kenney.nl/assets/ui-audio) by [Kenney](https://kenney.nl) (CC0).
 
 ## Software
