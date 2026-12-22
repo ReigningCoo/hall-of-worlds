@@ -11,7 +11,8 @@ pub(super) const DEER: Sexes = Sexes {
     male: Sex {
         antlers: 780,
         tines: 5,
-        mane: 70,
+        mane: 210,
+        neck: 250,
         size: 1080,
         ..Sex::of(NONE)
     },

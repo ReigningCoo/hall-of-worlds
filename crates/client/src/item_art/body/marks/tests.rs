@@ -117,7 +117,17 @@ fn a_brindle_is_striped_on_trunk_and_legs_never_the_head() {
 /// one way as the other, so no gap opens where two triangles meet.
 #[test]
 fn an_animals_markings_leave_its_skin_whole() {
-    let kind = CreatureKind::Wolf;
+    for kind in [
+        CreatureKind::Wolf,
+        CreatureKind::Leopard,
+        CreatureKind::Hyena,
+        CreatureKind::Bison,
+    ] {
+        left_whole(kind);
+    }
+}
+
+fn left_whole(kind: CreatureKind) {
     let layout = Layout::at_size(kind).unwrap();
     let skin = super::super::skin::build(&layout);
     let before = area(&skin);
@@ -133,5 +143,15 @@ fn an_animals_markings_leave_its_skin_whole() {
         }
     }
     let open = edges.values().filter(|sum| **sum != 0).count();
-    assert_eq!(open, 0, "of {}", edges.len());
+    assert_eq!(open, 0, "{kind:?}, of {}", edges.len());
+}
+
+#[test]
+fn a_leopard_has_many_small_spots_and_none_on_its_head() {
+    let (layout, middles) = marked(CreatureKind::Leopard, 0);
+    let bones = Bones::of(&layout);
+    // Each about six triangles.
+    assert!(middles.len() > 600, "{}", middles.len());
+    let on_head = |at: &&Vec3| bones.part_at(**at) == BodyPart::HEAD;
+    assert!(middles.iter().filter(on_head).count() < middles.len() / 50);
 }

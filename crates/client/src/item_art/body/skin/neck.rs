@@ -2,7 +2,7 @@
 //! measured head, whose own solid is added here.
 
 use bevy::prelude::*;
-use shared::body::{HEAD_RINGS, HeadShape, Layout, Ring, Toes};
+use shared::body::{Feet, HEAD_RINGS, HeadShape, Layout, Ring, Toes};
 
 use super::super::head::{HeadAxes, crown, deep_rooted, neck_rings};
 use super::super::neck_curve::NeckCurve;
@@ -101,7 +101,8 @@ pub(super) fn neck_and_head(blend: &mut Blend, layout: &Layout) {
     let behind = behind_neck(&shape.rings, along.dot(crest), up.dot(crest), thick);
     let solid = Ringed::new(origin, along, -up, &behind);
     blend.add_fine(Solid::Ringed(solid), thick * 0.3);
-    if deep_rooted(layout) {
+    // A hunter's broad skull stands clear of its neck.
+    if deep_rooted(layout) && layout.parts.feet == Feet::Hooves {
         let on_neck = curve.at(0.62) + crest * thick * 0.3;
         nape(blend, &shape, &axes, (on_neck, thick));
     }

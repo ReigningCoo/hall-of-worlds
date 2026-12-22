@@ -23,22 +23,36 @@ fn place(kind: Kind) -> (f32, f32, f32, f32) {
         Kind::Cloven => (0.36, 32.0, 0.1, 0.055),
         Kind::Pig => (0.42, 42.0, 0.2, 0.035),
         Kind::Rabbit => (0.42, 24.0, 0.0, 0.1),
-        Kind::Bear => (0.48, 46.0, 0.5, 0.038),
-        Kind::Hunter => (0.48, 44.0, 0.5, 0.062),
+        Kind::Bear => (0.48, 52.0, 0.7, 0.038),
+        Kind::Hunter => (0.48, 52.0, 0.7, 0.058),
+        Kind::Cat => (0.46, 55.0, 0.45, 0.062),
+    }
+}
+
+/// How far a hunter's eyes look ahead rather than out of the side of its face, as a
+/// share of the way they would; a grazer's watch both sides.
+fn ahead(kind: Kind) -> f32 {
+    match kind {
+        Kind::Bear => 0.7,
+        Kind::Hunter => 0.8,
+        Kind::Cat => 1.0,
+        _ => 0.0,
     }
 }
 
 pub(super) fn build(details: &mut Shaped, face: &Face, coat: [u8; 3]) {
     let (share, turn, front, size) = place(face.kind);
     let (up, across) = turn.to_radians().sin_cos();
-    let spot = face.on(face.inside(share), face.way(across, up, front));
+    let mut spot = face.on(face.inside(share), face.way(across, up, front));
+    let ahead = face.way(0.0, 0.0, 1.0) * ahead(face.kind);
+    spot.out = (spot.out + ahead).normalize_or(spot.out);
     let eye = Eye::of(face, spot, size * face.long);
     let mut add = |part: Vec<Triangle>, colour| {
         details.add_smooth(on_both(part));
         details.paint(colour);
     };
     add(eye.dome(1.3, 0.1, 0.25, 6), shade(coat, 0.35));
-    if face.kind == Kind::Hunter {
+    if matches!(face.kind, Kind::Hunter | Kind::Cat) {
         add(eye.dome(0.95, 0.25, 0.35, 6), AMBER);
         add(eye.dome(0.42, 0.5, 0.12, 5), DARK);
     } else {
@@ -57,7 +71,7 @@ struct Eye {
 
 impl Eye {
     fn of(face: &Face, spot: Spot, half: f32) -> Self {
-        let (along, across) = spot.along(face.way(0.0, 0.12, 1.0));
+        let (along, across) = spot.along(face.way(-ahead(face.kind), 0.12, 1.0));
         Eye {
             spot,
             along,

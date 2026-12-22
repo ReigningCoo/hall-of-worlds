@@ -2,15 +2,15 @@
 //! coat's colour and those in the markings', by where each is on the body: under the
 //! trunk's middle for a pale belly, parts of a measured head for a face, and patches
 //! from the markings' own number laid over the trunk, neck, head and tops of the legs;
-//! a brindle's wavy stripes across the trunk, neck and legs; a drake's hood (the head
-//! and the neck's top half), a cock's hackles (the neck but its underside) and an
-//! aurochs bull's eel stripe (the top of the back), crossed over the withers for a
+//! a brindle's or tiger's wavy stripes (`stripes`) across the trunk, neck and legs; a
+//! drake's hood (the head and the neck's top half), a cock's hackles (the neck but its
+//! underside), a bison's dark front, a jackal's saddle and an aurochs bull's eel stripe (the top of the back), crossed over the withers for a
 //! donkey's cross; a fawn's spots over the back and upper flanks, a wild
 //! piglet's pale lines along the trunk, and a leopard's rosettes.
-//! `split` and `smooth` cut the triangles.
+//! `split` and `smooth` cut the triangles; an animal's spots are `dots`.
 
 use bevy::prelude::*;
-use shared::body::{HEAD_RINGS, Layout, MAX_BONES};
+use shared::body::{Feet, HEAD_RINGS, Layout, MAX_BONES, RINGS};
 use shared::sheet::{Face, Marks};
 
 use super::super::model::{BodyPart, Bones};
@@ -18,8 +18,10 @@ use super::neck_curve::NeckCurve;
 use super::{HeadAxes, skin, trunk};
 
 mod belly;
+mod dots;
 mod smooth;
 mod split;
+mod stripes;
 
 pub(in crate::item_art) use split::split;
 
@@ -38,14 +40,15 @@ struct Body<'a> {
 const PATCH_SHARE: f32 = 0.3;
 /// How much of the patched parts is marked, from 0 (all) to 1 (none).
 const PATCH_LEVEL: f32 = 0.52;
-/// How far apart a brindle's stripes are, as a share of a patch, and how much of
-/// that each stripe takes.
-const STRIPE_SHARE: f32 = 0.4;
-const STRIPE_WIDTH: f32 = 0.4;
 /// Where a donkey's shoulder stripe crosses the back, as a share of the way from
 /// the hips to the shoulders, and half its width.
 const CROSS_AT: f32 = 0.8;
 const CROSS_WIDTH: f32 = 0.035;
+/// Where a bison's dark front begins halfway up, as a share of the way from the hips to
+/// the shoulders.
+const CAPE_FROM: f32 = 0.86;
+/// How much further back it begins at the belly than halfway up.
+const CAPE_LEAN: f32 = 0.24;
 /// A fawn's spots: their size as a share of a patch, and how much of the back
 /// they cover, from 0 (all) to 1 (none).
 const SPOT_SHARE: f32 = 0.14;
@@ -79,6 +82,11 @@ impl<'a> Body<'a> {
     /// Whether a point of the skin is in the markings' colour.
     fn marked(&self, marks: &Marks, at: Vec3) -> bool {
         let part = self.bones.part_at(at);
+        // No other marking is on a head.
+        let heads = marks.belly || marks.hood || marks.face != Face::Bare;
+        if part == BodyPart::HEAD && !heads && marks.patches.is_none() {
+            return false;
+        }
         let face = match part {
             BodyPart::HEAD => place_on_head(self.layout, at),
             _ => None,
@@ -112,8 +120,12 @@ impl<'a> Body<'a> {
                 BodyPart::NECK => self.up_neck(at) > 0.5,
                 _ => false,
             };
-        let hackles = marks.hackles && part == BodyPart::NECK && !self.under_neck(at);
-        let eel = marks.eel && part == BodyPart::TRUNK && trunk::underside(self.layout, at) < -0.9;
+        let hackles = marks.hackles
+            && match part {
+                BodyPart::NECK => self.layout.parts.hump_along > 0 || !self.under_neck(at),
+                _ => self.caped(part, at),
+            };
+        let eel = marks.eel && part == BodyPart::TRUNK && self.down_back(at);
         let cross = marks.cross && part == BodyPart::TRUNK && self.over_shoulders(at);
         let spots = marks.spots && part == BodyPart::TRUNK && self.spotted(at);
         let lines = marks.lines && part == BodyPart::TRUNK && self.lined(at);
@@ -133,6 +145,17 @@ impl<'a> Body<'a> {
             || rosettes
     }
 
+    /// Whether a point is in a bison's dark front: from the top of the neck slanting down
+    /// behind the elbows in a ragged edge, under the paler hump.
+    fn caped(&self, part: u32, at: Vec3) -> bool {
+        let shoulders = self.layout.spine.shoulders as f32;
+        let ragged = noise(at / (self.patch * 0.4), 11) * 0.12;
+        self.layout.parts.hump_along > 0
+            && part != BodyPart::HEAD
+            && trunk::along(self.layout, at) / shoulders
+                > CAPE_FROM + ragged - trunk::underside(self.layout, at) * CAPE_LEAN
+    }
+
     /// Whether a point is in a fawn's spots: small and round, over the back
     /// and the upper flanks.
     fn spotted(&self, at: Vec3) -> bool {
@@ -145,6 +168,18 @@ impl<'a> Body<'a> {
     fn lined(&self, at: Vec3) -> bool {
         let down = trunk::underside(self.layout, at);
         (-0.95..0.5).contains(&down) && ((down + 1.0) * LINES).rem_euclid(1.0) < LINE_WIDTH
+    }
+
+    /// Whether a point is in an eel stripe: the top of the back, or a jackal's ragged
+    /// saddle down to the upper flanks.
+    fn down_back(&self, at: Vec3) -> bool {
+        let to = match self.layout.parts.feet {
+            Feet::Digitigrade if self.is_animal() => {
+                -0.62 + noise(at / (self.patch * 0.3), 13) * 0.5
+            }
+            _ => -0.9,
+        };
+        trunk::underside(self.layout, at) < to
     }
 
     /// Whether a point is in a donkey's shoulder stripe: a narrow band down
@@ -161,24 +196,24 @@ impl<'a> Body<'a> {
         self.neck.share(at)
     }
 
-    /// Whether a point is in a brindle's stripes: wavy bands across the trunk and
-    /// neck from front to back, and round the legs from top to bottom, never on the
-    /// head.
-    fn striped(&self, part: u32, at: Vec3) -> bool {
-        let part = part % BodyPart::UPPER;
-        if part == BodyPart::HEAD {
-            return false;
-        }
-        let along = if part <= BodyPart::NECK { at.z } else { at.y };
-        let wave = noise(at / (self.patch * 0.5), 7) - 0.5;
-        (along / (self.patch * STRIPE_SHARE) + wave * 1.4).rem_euclid(1.0) < STRIPE_WIDTH
+    /// Whether it is an animal's body, in one smooth skin.
+    fn is_animal(&self) -> bool {
+        !self.legs.is_empty()
     }
 
     /// Whether a point is on the underside of the neck.
     fn under_neck(&self, at: Vec3) -> bool {
         let share = self.neck.share(at).clamp(0.0, 1.0);
+        // Narrowing towards the breast, where a neck is far deeper.
+        let last = &self.layout.spine.rings[RINGS - 1];
+        let deep = (last.belly + last.back) as f32 / 2.0;
+        let thin = self.layout.neck.radius as f32 * 0.3;
+        let from = match self.is_animal() {
+            true => (deep * 0.62).max(thin),
+            false => thin,
+        };
         (at - self.neck.at(share)).dot(self.neck.under(share))
-            > self.layout.neck.radius as f32 * 0.3
+            > thin + (from - thin) * (1.0 - share / 0.75).max(0.0)
     }
 
     /// Whether patches go on this part: the trunk, neck and head, and the top two bones

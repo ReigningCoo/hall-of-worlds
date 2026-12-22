@@ -14,7 +14,6 @@ pub(super) const BISON: Sexes = Sexes {
         horn_length: 320,
         hump: 280,
         beard: 180,
-        mane: 50,
         size: 1100,
         ..Sex::of(NONE)
     },
@@ -52,7 +51,8 @@ pub(super) const ELK: Sexes = Sexes {
     male: Sex {
         antlers: 1000,
         tines: 6,
-        mane: 60,
+        mane: 240,
+        neck: 150,
         size: 1080,
         ..Sex::of(NONE)
     },

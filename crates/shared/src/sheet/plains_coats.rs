@@ -44,8 +44,8 @@ const ANTELOPE_COAT: &[Choice] = &[
 
 /// Dark brown to nearly black.
 const BISON_COAT: &[Choice] = &[
-    colour("Dark brown", [70, 48, 32]),
-    colour("Brown", [96, 66, 42]),
+    colour("Dark brown", [90, 60, 36]),
+    colour("Golden brown", [124, 84, 46]),
     colour("Black-brown", [46, 34, 28]),
 ];
 
@@ -83,8 +83,15 @@ const ANTELOPE_MARKS: &[Choice] = &[
     marked("White belly and blaze", marks(WHITE, true, Face::Blaze)),
 ];
 
-/// Bison: plain.
-const BISON_MARKS: &[Choice] = &[word("Plain")];
+/// Bison: a dark, woolly head, breast and front legs, the hump behind them paler.
+const BISON_MARKS: &[Choice] = &[marked(
+    "Dark front",
+    Marks {
+        hood: true,
+        hackles: true,
+        ..marks([42, 28, 22], false, Face::Whole)
+    },
+)];
 
 /// Elk: a dark head and neck, or plain.
 const ELK_MARKS: &[Choice] = &[
@@ -111,7 +118,7 @@ const JACKAL_MARKS: &[Choice] = &[
         "Dark saddle",
         Marks {
             eel: true,
-            ..marks([46, 40, 36], false, Face::Bare)
+            ..marks([68, 62, 58], false, Face::Bare)
         },
     ),
 ];

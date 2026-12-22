@@ -2,10 +2,9 @@
 //! way is out of it at each corner. Everything else is faceted: no normals here, each
 //! face lit by its own (`mesh_of`).
 
-use std::collections::HashMap;
-
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::PrimitiveTopology;
+use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 
 use super::Triangle;

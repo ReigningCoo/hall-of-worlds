@@ -10,6 +10,7 @@ use shared::body::{Layout, Wings};
 use super::trunk;
 use super::{HeadAxes, Shaped, Skin, Triangle, crown, limb, point};
 
+mod lion_mane;
 mod mane;
 
 /// Steps along the neck for the mane.

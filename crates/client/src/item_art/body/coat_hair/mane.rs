@@ -1,6 +1,6 @@
 //! An animal's mane, laid over its skin: thickest along the crest of the neck and
-//! thinning to a ragged edge down each side, further round the longer it is, to a ruff
-//! all but round a lion's neck. A horse's falls between its ears as well.
+//! thinning to a ragged edge down each side, further round the longer it is, to a stag's
+//! ruff all but round the neck. A lion's is `lion_mane.rs`. A horse's falls between its ears as well.
 
 use std::f32::consts::PI;
 
@@ -19,6 +19,10 @@ const ROUND: f32 = 2.75;
 /// How thick it is at the crest: this share of how long it hangs, but no more than this
 /// share of the neck's radius.
 const THICK: (f32, f32) = (0.3, 0.4);
+/// How much thicker a ruff is, that goes all but round.
+const FULL: f32 = 1.5;
+/// How far back over the shoulders a ruff begins, as a share of the neck's length.
+const BACK: f32 = 0.24;
 /// How thick it is at least, as a share of how far out the skin is: its strips are flat
 /// where the neck is round.
 const LEAST: f32 = 0.07;
@@ -30,6 +34,9 @@ pub(super) fn build(
     shape: &HeadShape,
     skin: &Skin,
 ) {
+    if super::lion_mane::is_one(layout) {
+        return super::lion_mane::build(triangles, layout, shape, skin);
+    }
     let hang = layout.parts.mane as f32;
     let radius = (layout.neck.radius as f32).max(1.0);
     let axes = HeadAxes::of(layout, shape);
@@ -40,13 +47,16 @@ pub(super) fn build(
     let along = (poll - curve.root).normalize_or(Vec3::Y);
     let straight = (Vec3::Y - along * Vec3::Y.dot(along)).normalize_or(Vec3::NEG_Z);
     let round = (hang / radius * 1.15).clamp(0.5, ROUND);
+    let ruff = round >= 2.0;
     // A short one narrows to the poll; a ruff frames the face.
-    let ends = if round < 2.0 { 0.42 } else { 0.6 };
+    let ends = if ruff { 0.72 } else { 0.42 };
+    let from = if ruff { BACK } else { 0.0 };
     let strips = (round / STRIP).ceil().max(2.0) as usize;
-    let thick = (hang * THICK.0).min(radius * THICK.1);
+    let thick = (hang * THICK.0).min(radius * THICK.1) * if ruff { FULL } else { 1.0 };
     let rows: Vec<Vec<Vec3>> = (0..=STEPS)
         .map(|step| {
-            let t = step as f32 / STEPS as f32;
+            let up = step as f32 / STEPS as f32;
+            let t = up * (1.0 + from) - from;
             let middle = curve.at(t).lerp(poll, t * t);
             let crest = match curve.bends() {
                 true => -curve.under(t),
@@ -57,11 +67,17 @@ pub(super) fn build(
                 false => straight,
             };
             // Longest in the middle of the neck, and ragged: every other lock shorter.
-            let full = ends + (1.0 - ends) * (t * PI).sin();
+            let full = ends + (1.0 - ends) * (up * PI).sin();
             let ragged = if step % 2 == 0 { 1.0 } else { 0.84 };
-            let reach = round * full * if step == 0 { 0.4 } else { ragged };
+            let reach = round
+                * full
+                * match step {
+                    0 if ruff => 0.9,
+                    0 => 0.4,
+                    _ => ragged,
+                };
             // Rising out of the coat at the withers.
-            let rise = (t * 3.0).min(1.0);
+            let rise = (up * 3.0).min(1.0);
             (0..=2 * strips)
                 .map(|at| {
                     let across = at as f32 / strips as f32 - 1.0;

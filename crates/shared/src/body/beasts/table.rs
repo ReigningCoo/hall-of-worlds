@@ -1,12 +1,11 @@
 //! The animals drawn so far, each with its body's measurements, parts and sexes.
 
-use super::super::measured::{COW, DOG};
+use super::super::measured::COW;
 use super::super::measured_heads::{COW_HEAD, HORSE_HEAD, WOLF_HEAD};
 use super::super::parts::{Ears, Feet, Horns, NONE, Parts, Snout, Tail, Toes, Wings};
 use super::arachnids::{GIANT_SCORPION, GIANT_SPIDER};
 use super::fishes::{EEL, FISH, SHARK};
 use super::insects::{GIANT_ANT, GIANT_BEETLE, GIANT_CENTIPEDE};
-use super::kept_trunks;
 use super::livestock::{GOAT, PIG, SHEEP, WATER_BUFFALO, YAK};
 use super::livestock_birds::{DUCK, GOOSE, GUINEAFOWL, MUSCOVY_DUCK, PIGEON, QUAIL, TURKEY};
 use super::livestock_more::{
@@ -21,6 +20,7 @@ use super::serpents::{PYTHON, VIPER};
 use super::wild_birds::{BAT, CROW, EAGLE, HAWK, OWL, RAVEN, VULTURE};
 use super::woodland::{BOAR, DEER, FOX, HARE};
 use super::{Beast, Bird, CHICKEN_HEAD, Fourfoot, Plan, bird_sexes, livestock_sexes, sexes};
+use super::{kept_trunks, wild_trunks};
 
 /// The animals drawn, measured from the research's heights and lengths (the
 /// middle of each range); the kept animals after the first five are in
@@ -60,13 +60,13 @@ pub static BEASTS: [Beast; 63] = [
             withers: 740,
             body: 720,
             barrel: (110, 160),
-            fore: [55, 42, 28, 30],
-            hind: [70, 51, 38, 36],
+            fore: [68, 56, 42, 38],
+            hind: [76, 58, 41, 38],
             foot: 110,
-            neck: (230, 65, 90),
+            neck: (295, 45, 112),
             head: (290, 8, &WOLF_HEAD),
             coat: 25,
-            measured: &DOG,
+            measured: &wild_trunks::WOLF,
         }),
         parts: Parts {
             snout: Snout::Long,

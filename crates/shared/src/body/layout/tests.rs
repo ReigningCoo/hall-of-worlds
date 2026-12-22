@@ -106,17 +106,24 @@ fn every_beast_stands_on_the_ground_without_a_frame() {
         };
         assert_eq!(legs, wanted, "{}", beast.name);
         // The head is above the back (an insect's in front of its body, a
-        // snake's low at the front of its coils).
-        if !matches!(
-            beast.plan,
-            Plan::Arthropod(_)
-                | Plan::Serpent(_)
-                | Plan::Ooze(_)
-                | Plan::Puddle(_)
-                | Plan::Floating(_)
-                | Plan::Fish(_)
-        ) {
-            assert!(layout.chin()[1] > layout.spine.at(layout.spine.neck_base)[1]);
+        // snake's low at the front of its coils, a bison's hung below its hump).
+        let low = beast.name == "Bison";
+        if !low
+            && !matches!(
+                beast.plan,
+                Plan::Arthropod(_)
+                    | Plan::Serpent(_)
+                    | Plan::Ooze(_)
+                    | Plan::Puddle(_)
+                    | Plan::Floating(_)
+                    | Plan::Fish(_)
+            )
+        {
+            assert!(
+                layout.chin()[1] > layout.spine.at(layout.spine.neck_base)[1],
+                "{}",
+                beast.name
+            );
         }
     }
 }

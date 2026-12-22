@@ -4,10 +4,13 @@
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
-use shared::body::{Layout, Role, Tail};
+use shared::body::{Ears, Feet, Layout, Role, Tail};
 
 use super::trunk::{self, Axes};
 use super::{Triangle, blob, limb};
+
+/// How much longer a tuft is than it is wide.
+const TUFT: f32 = 2.2;
 
 /// A tail from the base of the back, out behind and curving down, kept off the ground.
 pub(super) fn tail(triangles: &mut Vec<Triangle>, layout: &Layout, length: f32) {
@@ -16,14 +19,37 @@ pub(super) fn tail(triangles: &mut Vec<Triangle>, layout: &Layout, length: f32) 
         limb(triangles, &curl(&path, length));
         return;
     }
-    limb(triangles, &path);
+    match layout.parts.tail_shape {
+        Tail::Cat => limb(triangles, &rounded(&path)),
+        _ => limb(triangles, &path),
+    }
     if layout.parts.tail_shape == Tail::Tufted {
         let (end, _) = path[3];
-        blob(triangles, end, Vec3::new(1.0, 2.2, 1.0) * length * 0.06);
+        blob(triangles, end, Vec3::new(1.0, TUFT, 1.0) * length * 0.06);
     }
     if layout.parts.sting {
         sting(triangles, &path);
     }
+}
+
+/// A path through the same points in a curve.
+fn rounded(path: &[(Vec3, f32); 4]) -> Vec<(Vec3, f32)> {
+    const STEPS: usize = 3;
+    let at = |i: isize| path[i.clamp(0, 3) as usize];
+    let mut round: Vec<_> = (0..3isize)
+        .flat_map(|i| (0..STEPS).map(move |step| (i, step as f32 / STEPS as f32)))
+        .map(|(i, t)| {
+            let [a, b, c, d] = [i - 1, i, i + 1, i + 2].map(at);
+            let place = (b.0 * 2.0
+                + (c.0 - a.0) * t
+                + (a.0 * 2.0 - b.0 * 5.0 + c.0 * 4.0 - d.0) * t * t
+                + (b.0 * 3.0 - a.0 - c.0 * 3.0 + d.0) * t * t * t)
+                * 0.5;
+            (place, b.1 + (c.1 - b.1) * t)
+        })
+        .collect();
+    round.push(path[3]);
+    round
 }
 
 /// A pig's tail: out from the rump, once round in a curl to one side, and down.
@@ -57,6 +83,10 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
     // where it hangs nearly straight down.
     let deep = f(layout.spine.hips.half.1);
     let level = layout.spine.pitch >= 45;
+    // A fox's or a wolf's, not a yak's or a rabbit's.
+    let brush = layout.parts.tail_shape == Tail::Bushy
+        && layout.parts.feet == Feet::Digitigrade
+        && layout.parts.ear_shape != Ears::Long;
     // From the end of an abdomen, if it has one.
     let behind = f(layout.parts.abdomen) * 0.95;
     let axes = Axes::of(layout);
@@ -91,6 +121,9 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
     } else if level && tail_shape == Tail::Reptile {
         // Trailing straight back, sinking to the ground.
         [(0.04, 0.3), (0.08, 0.65), (0.1, 1.0)]
+    } else if level && brush {
+        // Hanging, held out behind the hocks.
+        [(0.2, 0.24), (0.5, 0.42), (0.77, 0.55)]
     } else if level && tail_shape == Tail::Bushy {
         // Hanging, a little out from the hocks.
         [(0.25, 0.2), (0.6, 0.28), (0.92, 0.32)]
@@ -111,9 +144,12 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
         .and_then(|limb| limb.bones[0])
         .map_or(f(layout.spine.hips.half.0) * 0.5, |bone| f(bone.radius));
     let thick = thigh * 0.55;
+    // A tuft hangs below the tip it is on.
+    let tufted = f32::from(u8::from(tail_shape == Tail::Tufted));
+    let lowest = 30.0 + tufted * length * 0.06 * TUFT;
     let along = |down: f32, back: f32| {
         let p = base + Vec3::new(0.0, -length * down, -length * back);
-        Vec3::new(p.x, p.y.max(30.0), p.z)
+        Vec3::new(p.x, p.y.max(lowest), p.z)
     };
     // Its thickness at the root and down it, by its shape.
     let [root, first, second, tip] = match tail_shape {
@@ -123,6 +159,7 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
             [wide, wide * 0.85, wide * 0.75, wide * 0.7]
         }
         Tail::Plain => [thick, thick * 0.7, thick * 0.4, 8.0],
+        Tail::Bushy if brush => [thick * 0.9, thick * 1.6, thick * 1.5, thick * 0.25],
         Tail::Bushy => [thick * 0.9, thick * 1.35, thick * 1.2, thick * 0.45],
         Tail::Cat => [thick * 0.55, thick * 0.5, thick * 0.45, thick * 0.35],
         // As thick as the rump where it leaves it.

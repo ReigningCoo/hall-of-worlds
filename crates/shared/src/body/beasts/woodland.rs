@@ -1,16 +1,14 @@
 //! Woodland game's bodies (Bestiary plan PR 6), from the research's heights
 //! and lengths (`docs/context/research-creatures.md`), the middle of each
-//! range: a neutral adult's, each sex's in `woodland_sexes.rs`. Each is built
-//! on a kept or hunted animal's trunk and head: the deer on the reindeer's
-//! build, the boar on the pig's, the fox on the wolf's, the hare on the
-//! rabbit's.
+//! range: a neutral adult's, each sex's in `woodland_sexes.rs`. Their
+//! trunks are drawn in `game_trunks.rs` and `wild_trunks.rs`, and the deer's and the
+//! hare's heads in `wild_heads.rs`; the fox has the wolf's trunk and head.
 
-use super::super::measured::{COW, DOG, HORSE};
 use super::super::measured_heads::WOLF_HEAD;
 use super::super::parts::{Ears, Feet, NONE, Parts, Snout, Tail};
-use super::drawn_heads::{BOAR_HEAD, RABBIT_HEAD, SHEEP_HEAD};
-use super::drawn_trunks::RABBIT as RABBIT_TRUNK;
-use super::{Beast, Fourfoot, Plan, woodland_sexes};
+use super::drawn_heads::BOAR_HEAD;
+use super::wild_heads::{DEER_HEAD, HARE_HEAD};
+use super::{Beast, Fourfoot, Plan, game_trunks, wild_trunks, woodland_sexes};
 
 /// A red deer: a reindeer's build, finer and longer in the leg, with a short
 /// tail and big ears; a neutral one has no antlers (a hind's head).
@@ -23,10 +21,10 @@ pub(super) const DEER: Beast = Beast {
         fore: [58, 44, 22, 18],
         hind: [78, 58, 28, 20],
         foot: 100,
-        neck: (480, 40, 75),
-        head: (420, 35, &SHEEP_HEAD),
+        neck: (565, 33, 75),
+        head: (420, 35, &DEER_HEAD),
         coat: 15,
-        measured: &HORSE,
+        measured: &game_trunks::DEER,
     }),
     parts: Parts {
         snout: Snout::Muzzle,
@@ -47,15 +45,15 @@ pub(super) const BOAR: Beast = Beast {
     name: "Boar",
     plan: Plan::Fourfoot(Fourfoot {
         withers: 820,
-        body: 950,
+        body: 800,
         barrel: (200, 330),
         fore: [62, 46, 22, 18],
         hind: [76, 56, 26, 20],
         foot: 55,
-        neck: (150, 70, 150),
+        neck: (166, 58, 150),
         head: (440, 30, &BOAR_HEAD),
         coat: 30,
-        measured: &COW,
+        measured: &game_trunks::BOAR,
     }),
     parts: Parts {
         snout: Snout::Muzzle,
@@ -73,7 +71,7 @@ pub(super) const BOAR: Beast = Beast {
     sexes: Some(woodland_sexes::BOAR),
 };
 
-/// A red fox: the wolf's measured trunk and head at half its size, slighter
+/// A red fox: the wolf's trunk and head at half its size, slighter
 /// in the leg, with big ears and a long, bushy tail.
 pub(super) const FOX: Beast = Beast {
     name: "Fox",
@@ -81,13 +79,13 @@ pub(super) const FOX: Beast = Beast {
         withers: 380,
         body: 420,
         barrel: (60, 90),
-        fore: [26, 20, 14, 14],
+        fore: [30, 24, 17, 15],
         hind: [34, 26, 18, 16],
         foot: 60,
-        neck: (130, 60, 48),
+        neck: (170, 45, 54),
         head: (165, 8, &WOLF_HEAD),
         coat: 20,
-        measured: &DOG,
+        measured: &wild_trunks::WOLF,
     }),
     parts: Parts {
         snout: Snout::Long,
@@ -102,26 +100,26 @@ pub(super) const FOX: Beast = Beast {
     sexes: Some(woodland_sexes::FOX),
 };
 
-/// A hare: the rabbit's trunk and head, bigger, higher on longer legs, with
-/// longer ears.
+/// A hare: bigger and leaner than a rabbit, higher on longer legs, with longer
+/// ears.
 pub(super) const HARE: Beast = Beast {
     name: "Hare",
     plan: Plan::Fourfoot(Fourfoot {
         withers: 280,
         body: 250,
         barrel: (70, 100),
-        fore: [12, 9, 7, 6],
-        hind: [26, 19, 11, 8],
+        fore: [15, 11, 8, 7],
+        hind: [32, 24, 12, 9],
         foot: 100,
-        neck: (55, 45, 35),
-        head: (120, 15, &RABBIT_HEAD),
+        neck: (100, 45, 35),
+        head: (120, 15, &HARE_HEAD),
         coat: 5,
-        measured: &RABBIT_TRUNK,
+        measured: &wild_trunks::HARE,
     }),
     parts: Parts {
         snout: Snout::Muzzle,
         snout_length: 26,
-        ears: 140,
+        ears: 150,
         ear_shape: Ears::Long,
         tail: 60,
         tail_shape: Tail::Bushy,

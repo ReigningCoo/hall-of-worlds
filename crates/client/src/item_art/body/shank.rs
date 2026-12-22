@@ -4,7 +4,7 @@
 //! or single (`hoof.rs`), or a paw or pad (`paw.rs`) at its end.
 
 use bevy::prelude::*;
-use shared::body::{Feet, Layout, Limb, Role, Side, Toes};
+use shared::body::{Ears, Feet, Layout, Limb, Role, Side, Toes};
 
 use super::{Shaped, Skin, Triangle, limb, point};
 
@@ -107,7 +107,7 @@ fn foot_of(foot: &mut Vec<Triangle>, layout: &Layout, shank: &Shank) -> Option<V
         (Feet::Hooves, Toes::One) => hoof::single(foot, shank),
         (Feet::Hooves, Toes::Two) => hoof::cloven(foot, shank),
         (Feet::Hooves, Toes::Pads) => paw::pads(foot, shank),
-        (feet, _) => paw::toes(foot, shank, feet, super::skin::climbs(layout) > 0.5),
+        (feet, _) => paw::toes(foot, shank, feet, layout.parts.ear_shape == Ears::Long),
     })
 }
 
