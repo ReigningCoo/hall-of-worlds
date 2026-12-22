@@ -57,7 +57,7 @@ pub(super) use morph::placed as morph_placed;
 pub(super) use morph::{morph_parts, pieces as bare_pieces};
 pub(super) use shaped::{Shaped, mesh_of, mesh_with};
 pub(super) use shapes::{blob, limb, loft};
-pub(super) use skin::{TrunkSolid, trunk_solid};
+pub(super) use skin::Skin;
 pub(super) use tack::{tack_colour, tack_on};
 pub(super) use tail::tail_path;
 #[cfg(test)]

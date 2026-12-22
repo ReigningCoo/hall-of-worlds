@@ -11,7 +11,13 @@ pub(super) fn ball(from: Vec3, half: Vec3) -> f32 {
     if steep <= f32::EPSILON {
         return -half.min_element();
     }
-    near * (near - 1.0) / steep
+    let outside = near * (near - 1.0) / steep;
+    if outside <= 0.0 {
+        return outside;
+    }
+    // Beside a flat ball's rim that is far too little, which would turn the skin in:
+    // it is at least as far off as the box the ball is in.
+    outside.max((from.abs() - half).max(Vec3::ZERO).length())
 }
 
 /// A place along a tube: its middle and its half width and half depth there.

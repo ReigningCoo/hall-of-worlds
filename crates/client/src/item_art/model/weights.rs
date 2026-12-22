@@ -7,6 +7,9 @@
 //! and head, so a hem by the hands stays put when they move and no skin shows
 //! through it.
 
+use std::cell::RefCell;
+use std::collections::HashMap;
+
 use bevy::prelude::*;
 use shared::body::{Layout, Role};
 
@@ -35,6 +38,33 @@ pub(super) struct Weigher<'a> {
     band: f32,
     /// A four-legged animal's, whose points go by how far they are outside it.
     flesh: Option<Flesh>,
+    /// What was worked out already: a model's pieces, outline and skin share most of
+    /// their places.
+    known: RefCell<HashMap<(Among, [u32; 3]), Weights>>,
+}
+
+/// Which joints a point may move with.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum Among {
+    /// All but folded wings'.
+    Body,
+    /// Folded wings' too.
+    Feathers,
+    /// Neither folded wings' nor the forearms' and hands'.
+    NoForearms,
+}
+
+impl Among {
+    fn may(self, joint: &RigJoint) -> bool {
+        let wing = joint.role == JointRole::Wing;
+        let forearm =
+            matches!(joint.role, JointRole::Limb(Role::Arm | Role::WingArm)) && joint.bone > 0;
+        match self {
+            Among::Body => !wing,
+            Among::Feathers => true,
+            Among::NoForearms => !wing && !forearm,
+        }
+    }
 }
 
 impl<'a> Weigher<'a> {
@@ -49,6 +79,7 @@ impl<'a> Weigher<'a> {
             rig,
             band: (span * BAND_SHARE).max(1.0),
             flesh: None,
+            known: RefCell::default(),
         }
     }
 
@@ -62,12 +93,12 @@ impl<'a> Weigher<'a> {
 
     /// The joints a point here moves with, never a folded wing's.
     pub(super) fn at(&self, at: Vec3) -> Weights {
-        self.among(at, |joint| joint.role != JointRole::Wing)
+        self.among(at, Among::Body)
     }
 
     /// The same for feathers, which folded wings move too.
     pub(super) fn feathers_at(&self, at: Vec3) -> Weights {
-        self.among(at, |_| true)
+        self.among(at, Among::Feathers)
     }
 
     /// The same for a point of a dressed body's trunk, legs or head, or of what is
@@ -75,38 +106,40 @@ impl<'a> Weigher<'a> {
     /// arm), which hang beside the hips, so a hem there stays put when they move.
     /// The upper arms still share the shoulders, so the seam there stays closed.
     pub(super) fn body_at(&self, at: Vec3) -> Weights {
-        self.among(at, |joint| {
-            joint.role != JointRole::Wing
-                && !(matches!(joint.role, JointRole::Limb(Role::Arm | Role::WingArm))
-                    && joint.bone > 0)
-        })
+        self.among(at, Among::NoForearms)
     }
 
-    /// The joints among those `may` allows that a point here moves with.
-    fn among(&self, at: Vec3, may: impl Fn(&RigJoint) -> bool) -> Weights {
-        let bare = |joint: &RigJoint| match may(joint) {
+    /// The joints among these that a point here moves with.
+    fn among(&self, at: Vec3, among: Among) -> Weights {
+        let key = (among, at.to_array().map(f32::to_bits));
+        *(self.known.borrow_mut().entry(key)).or_insert_with(|| self.weigh(at, among))
+    }
+
+    fn weigh(&self, at: Vec3, among: Among) -> Weights {
+        let bare = |joint: &RigJoint| match among.may(joint) {
             true => distance_to(at, joint.from, joint.to),
             false => f32::MAX,
         };
         let flesh = self.flesh.as_ref().filter(|_| {
             // Not for what is on or by a taur's upper body.
-            (self.rig.joints.iter())
-                .min_by(|a, b| bare(a).total_cmp(&bare(b)))
-                .is_some_and(|nearest| !nearest.upper)
+            let taur = self.rig.joints.iter().any(|joint| joint.upper);
+            !taur
+                || (self.rig.joints.iter())
+                    .min_by(|a, b| bare(a).total_cmp(&bare(b)))
+                    .is_some_and(|nearest| !nearest.upper)
         });
         let distance = |joint: &RigJoint| match flesh {
-            Some(flesh) if may(joint) && !joint.upper => flesh.outside(at, joint),
+            Some(flesh) if among.may(joint) && !joint.upper => flesh.outside(at, joint),
             _ => bare(joint),
         };
-        let nearest = (self.rig.joints.iter())
-            .map(distance)
-            .fold(f32::MAX, f32::min);
+        let distances: Vec<f32> = self.rig.joints.iter().map(distance).collect();
+        let nearest = distances.iter().copied().fold(f32::MAX, f32::min);
         // Each bone nearly as near as the nearest shares it, less the further it is;
         // the largest kept, the earlier joint first when equal, so ties go the same
         // way every time.
         let mut kept = [(0_usize, 0.0_f32); MOST];
-        for (joint, bone) in self.rig.joints.iter().enumerate() {
-            let past = ((distance(bone) - nearest) / self.band).min(1.0);
+        for (joint, distance) in distances.into_iter().enumerate() {
+            let past = ((distance - nearest) / self.band).min(1.0);
             let share = (1.0 - past) * (1.0 - past);
             if share <= 0.0 {
                 continue;

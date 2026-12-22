@@ -79,13 +79,10 @@ pub(super) fn part_mesh(
         .iter()
         .flat_map(|[a, b, c]| [bones.part_at((*a + *b + *c) / 3.0); 3])
         .collect();
-    // Several triangles meet at most corners: each place is weighed once.
-    let mut weighed: HashMap<[u32; 3], Weights> = HashMap::new();
     let (joints, weights): (Vec<[u16; 4]>, Vec<[f32; 4]>) = (triangles.iter().flatten())
         .enumerate()
         .map(|(at, corner)| match at < real {
-            true => *(weighed.entry(corner.to_array().map(f32::to_bits)))
-                .or_insert_with(|| moves.weights(weigher, *corner)),
+            true => moves.weights(weigher, *corner),
             // The bounds' corners stay with the root.
             false => rigid(0),
         })

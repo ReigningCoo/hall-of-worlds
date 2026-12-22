@@ -17,6 +17,8 @@ use super::skin::Skin;
 use super::trunk::{Axes, middle_of, ring_at};
 use super::{ROUND, Triangle, loft};
 
+mod seat;
+
 /// Tack's leather colour, by its leather.
 pub(in crate::item_art) fn tack_colour(form: &TackForm) -> [u8; 3] {
     match form.leather {
@@ -32,11 +34,12 @@ pub(in crate::item_art) fn tack_on(layout: &Layout, form: &TackForm) -> Vec<Tria
     if layout.frame().is_some() {
         return triangles;
     }
+    let rings = &layout.spine.rings;
     let fit = Fit {
         axes: Axes::of(layout),
         skin: Skin::of(layout),
+        clear: STRAP + (rings[RINGS - 1].along - rings[0].along) as f32 * FLAT,
     };
-    let rings = &layout.spine.rings;
     let (first, last) = (rings[0].along as f32, rings[RINGS - 1].along as f32);
     let at = |share: f32| ring_at(rings, first + (last - first) * share);
     match form.tack {
@@ -55,7 +58,7 @@ pub(in crate::item_art) fn tack_on(layout: &Layout, form: &TackForm) -> Vec<Tria
         Tack::Saddle => {
             let (girth, behind) = (at(0.62), at(0.4));
             band(&mut triangles, &fit, &girth, (20.0, STRAP));
-            seat(&mut triangles, &fit, (at(0.48), at(0.75)));
+            seat::build(&mut triangles, &fit, seat::place(layout), at);
             side_bags(&mut triangles, &fit, &behind, 0.7);
         }
     }
@@ -64,11 +67,16 @@ pub(in crate::item_art) fn tack_on(layout: &Layout, form: &TackForm) -> Vec<Tria
 
 /// How far off the skin a strap is, in millimetres.
 const STRAP: f32 = 4.0;
+/// How much further off a smooth skin it keeps, as a share of the trunk's length: the
+/// skin's flat triangles reach out of its true shape in a hollow (`skin/grid.rs`).
+const FLAT: f32 = 0.007;
 
 /// Where a beast's trunk is, and its skin if it is drawn as one.
 struct Fit {
     axes: Axes,
     skin: Option<Skin>,
+    /// How far off that skin a strap is.
+    clear: f32,
 }
 
 impl Fit {
@@ -85,7 +93,7 @@ impl Fit {
         // Moved by what a strap there needs, so what stands high keeps its shape.
         let fuller = self.skin.as_ref().map_or(Vec3::ZERO, |skin| {
             let strap = middle + way(STRAP);
-            skin.clear_of(strap, way(STRAP).normalize_or_zero(), STRAP) - strap
+            skin.clear_of(strap, way(STRAP).normalize_or_zero(), self.clear) - strap
         });
         middle + way(out) + fuller
     }
@@ -111,32 +119,6 @@ fn band(triangles: &mut Vec<Triangle>, fit: &Fit, ring: &Ring, (wide, out): (f32
             .collect()
     };
     loft(triangles, &[round(-wide / 2.0), round(wide / 2.0)]);
-}
-
-/// The saddle's seat over the back from `ring`s `(front, back)`, raised at
-/// both ends (pommel and cantle).
-fn seat(triangles: &mut Vec<Triangle>, fit: &Fit, (front, back): (Ring, Ring)) {
-    const ARC: usize = 6;
-    let section = |ring: &Ring, high: f32, nudge: f32| -> Vec<Vec3> {
-        let angle = |at: usize| PI + 0.35 + (PI - 0.7) * at as f32 / (ARC - 1) as f32;
-        let over = (0..ARC).map(|at| fit.outside(ring, angle(at), high, nudge));
-        let under = (0..ARC)
-            .rev()
-            .map(|at| fit.outside(ring, angle(at), STRAP, nudge));
-        over.chain(under).collect()
-    };
-    let rise = front.half as f32 * 0.3;
-    let rings = [
-        (front, rise * 1.4),
-        (front, rise),
-        (back, rise),
-        (back, rise * 1.6),
-    ];
-    let nudge = [8.0, -30.0, 30.0, -8.0];
-    let stations: Vec<Vec<Vec3>> = (rings.iter().zip(nudge))
-        .map(|((ring, high), nudge)| section(ring, *high, nudge))
-        .collect();
-    loft(triangles, &stations);
 }
 
 /// A bag hanging either side of `ring`, `share` of its depth tall.

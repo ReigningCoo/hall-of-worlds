@@ -1,7 +1,9 @@
 //! Humps on the back (`shared::body::Parts::humps`, `hump`): one in the middle of a
 //! dromedary's back, or two, one over the shoulders and one over the hips, as a
 //! Bactrian camel's; each a lump rising from the top of the trunk. A single hump may
-//! stand further forwards (`hump_along`), as a yak's over its shoulders.
+//! stand further forwards (`hump_along`), as a yak's over its shoulders. Only on a body
+//! shifting between an animal's shape and another: an animal's own grow out of its skin
+//! (`skin/hump.rs`).
 
 use bevy::prelude::*;
 use shared::body::Layout;
