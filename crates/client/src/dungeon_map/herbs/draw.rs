@@ -12,8 +12,8 @@ use super::super::cell_centre;
 use super::super::{CELL_SIZE, DungeonScene, Shown};
 use super::{HerbMaterials, shown_stage};
 use crate::common::{
-    CurrentDungeon, DrawOrigin, DrawnGround, HerbGrowthShift, HerbShowcase, HerbTable, MapPosition,
-    ServerClock, WorldReturn,
+    CurrentDungeon, DrawOrigin, DrawnGround, GroundShade, HerbGrowthShift, HerbShowcase, HerbTable,
+    MapPosition, ServerClock, WorldReturn,
 };
 use crate::plants::{PlantModels, patch_layout};
 use crate::player::Player;
@@ -113,6 +113,7 @@ pub(in crate::dungeon_map) fn update_herbs(
                 .with_scale(Vec3::splat(spot.scale));
             let plant = commands
                 .spawn((
+                    GroundShade::Leaves(model.fill.clone()),
                     transform,
                     Mesh3d(model.fill),
                     MeshMaterial3d(materials.fill.clone()),

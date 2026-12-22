@@ -18,11 +18,11 @@ mod tree;
 mod triangles;
 mod vegetable;
 
-pub use fruit::{FruitModels, fruit_plant_size};
+pub use fruit::{FruitModels, fruit_plant_size, fruit_spread};
 pub use fungus::{FungusModels, Shell};
 pub use layout::patch_layout;
 pub use models::PlantModels;
-pub use tree::{TreeModel, TreeModels, tree_size};
+pub use tree::{TreeModel, TreeModels, tree_size, tree_spread};
 pub use vegetable::VegetableModels;
 
 /// Keeps the plant models built so far.

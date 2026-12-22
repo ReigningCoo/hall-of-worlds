@@ -20,9 +20,9 @@ use super::cell_centre;
 use super::herbs::HerbMaterials;
 use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{
-    CurrentDungeon, DrawOrigin, DrawnGround, FruitShowcase, MapPosition, ServerClock,
+    CurrentDungeon, DrawOrigin, DrawnGround, FruitShowcase, GroundShade, MapPosition, ServerClock,
 };
-use crate::plants::FruitModels;
+use crate::plants::{FruitModels, fruit_spread};
 use crate::player::Player;
 
 /// What a drawn plant shows, to tell when it must be drawn again.
@@ -109,8 +109,13 @@ pub(super) fn update_fruit(
             turn
         };
         let model = models.get(def, stage, variant, &mut meshes);
+        let shade = match fruit_spread(def, stage) {
+            Some((trunk, crown)) => GroundShade::Tree { trunk, crown },
+            None => GroundShade::Leaves(model.fill.clone()),
+        };
         let plant = commands
             .spawn((
+                shade,
                 Transform::from_translation(middle.with_y(ground))
                     .with_rotation(Quat::from_rotation_y(turn)),
                 Mesh3d(model.fill),

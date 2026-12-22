@@ -20,7 +20,7 @@ use super::sight_lines::SurfaceMaterial;
 use super::trees::TreeMaterials;
 use super::{DungeonScene, Shown};
 use crate::common::{
-    CurrentDungeon, DrawOrigin, DrawnGround, FungusShowcase, MapPosition, ServerClock,
+    CurrentDungeon, DrawOrigin, DrawnGround, FungusShowcase, GroundShade, MapPosition, ServerClock,
 };
 use crate::plants::FungusModels;
 use crate::player::Player;
@@ -104,6 +104,9 @@ pub(super) fn update_fungi(
             Transform::from_translation(foot).with_rotation(Quat::from_rotation_y(turn)),
             Visibility::default(),
         ));
+        if now_drawn.lit {
+            patch.insert(GroundShade::Leaves(model.fill.clone()));
+        }
         patch.with_children(|patch| {
             let mut copy = |mesh: &Handle<Mesh>, material: &Handle<SurfaceMaterial>| {
                 patch.spawn((

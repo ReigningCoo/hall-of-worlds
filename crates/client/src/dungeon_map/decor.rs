@@ -18,7 +18,7 @@ use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
 use super::trees::TreeMaterials;
 use super::{CELL_SIZE, DungeonScene, Shown, cell_centre};
-use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround};
+use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround, GroundShade};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod boards;
@@ -171,6 +171,11 @@ pub(super) fn update_decor(
             .or_insert_with(|| want.look.build().build(&mut meshes, want.look.thin()))
             .clone();
         let mut spawned = commands.spawn((want.place, Visibility::default()));
+        if now.lit
+            && let Some(shade) = shade_of(&want, &model)
+        {
+            spawned.insert(shade);
+        }
         spawned.with_children(|piece| {
             let mut copy = |mesh: &Handle<Mesh>, material: &Handle<SurfaceMaterial>| {
                 piece.spawn((
@@ -220,6 +225,16 @@ fn furniture_look(piece: &Piece) -> Option<(DecorLook, f32)> {
         Furniture::Wardrobe { wardrobe } => (DecorLook::Wardrobe(wardrobe, piece.material), 0.0),
         _ => return None,
     })
+}
+
+/// The dark patch under a piece standing on the floor: furniture's, but for
+/// a games table's board, which lies on the table.
+fn shade_of(want: &Wanted, model: &DecorMeshes) -> Option<GroundShade> {
+    match (want.key, want.look) {
+        (Key::Furniture(_), DecorLook::Board(_)) => None,
+        (Key::Furniture(_), _) => Some(GroundShade::Block(model.fill.clone())),
+        _ => None,
+    }
 }
 
 /// Where a piece of furniture drawn with decor stands, `up` over the middle

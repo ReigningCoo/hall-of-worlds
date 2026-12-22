@@ -125,7 +125,7 @@ pub use difficulty::{IRONMAN_QUESTION, PlayDifficulty, difficulty_words};
 pub use display::{
     DisplayChoice, DisplayInUse, DisplayMode, RememberWindow, Resolution, WindowPrefs, resolutions,
 };
-pub use drawn_ground::{DrawOrigin, DrawnGround};
+pub use drawn_ground::{DrawOrigin, DrawnGround, GroundShade};
 pub use dungeon::CurrentDungeon;
 pub use fab::*;
 pub use facing::{FaceTowards, Facing, PlayerCone, PlayerField, PointedAtMap};
