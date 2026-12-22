@@ -1,6 +1,8 @@
 use super::scale::detail_for;
 use super::*;
 
+mod animal_sheets;
+
 #[test]
 fn pictures_get_more_detail_on_a_large_interface() {
     assert_eq!(detail_for(1.0), 1);

@@ -23,7 +23,7 @@ fn every_body_stays_inside_its_picture_with_room_for_its_edge() {
         let edge = OUTLINE_PIXELS / PIXELS_PER_CELL * per_cell;
         for styled in hairs() {
             let parts = fitted(&layout, height, styled, None);
-            for corner in parts.iter().flatten().flatten() {
+            for corner in parts.iter().flat_map(Shaped::corners) {
                 assert!(corner.is_finite());
                 assert!(corner.x.abs() + edge <= wide * per_cell / 2.0, "{layout:?}");
                 assert!(corner.y.abs() + edge <= long * per_cell / 2.0, "{layout:?}");
@@ -78,6 +78,6 @@ fn a_coo_has_a_fringe_and_long_hair_on_its_tail() {
     let layout = Layout::of(CreatureKind::Coo).unwrap();
     let mut without = layout;
     without.parts.fringe = 0;
-    assert!(build(&layout).len() > build(&without).len());
+    assert!(build(&layout).triangles.len() > build(&without).triangles.len());
     assert!(!coat_hair(&layout).is_empty());
 }

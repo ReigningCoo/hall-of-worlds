@@ -1,4 +1,4 @@
-//! A model's meshes: each piece flat-faced with its body parts, and the whole as one
+//! A model's meshes: each piece (faceted, or smooth) with its body parts, and the whole as one
 //! smooth surface for the outline and the x-ray; every vertex weighted to the joints
 //! it moves with (`weights.rs`).
 
@@ -8,7 +8,7 @@ use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{Indices, PrimitiveTopology, VertexAttributeValues};
 use bevy::prelude::*;
 
-use super::super::body::{Triangle, mesh_of};
+use super::super::body::{Shaped, Triangle, mesh_with};
 use super::bones::Bones;
 use super::weights::{Weigher, Weights, rigid};
 use crate::common::ATTRIBUTE_BODY_PART;
@@ -57,33 +57,40 @@ impl Moves {
     }
 }
 
-/// A piece's mesh, flat-faced as its picture's, each corner tagged with the body part
+/// A piece's mesh, faceted or smooth as its picture's, each corner tagged with the body part
 /// it is on and weighted to the joints it moves with.
 pub(super) fn part_mesh(
-    triangles: &[Triangle],
+    shaped: &Shaped,
     moves: Moves,
     bones: &Bones,
     weigher: &Weigher,
     bounds: Bounds,
 ) -> Mesh {
-    let mut triangles = triangles.to_vec();
+    let mut triangles = shaped.triangles.clone();
     let real = triangles.len() * 3;
     triangles.extend(bounds.map(|corner| [corner; 3]));
     let triangles = &triangles;
+    let mut normals = shaped.normals.clone();
+    if !normals.is_empty() {
+        normals.extend([[Vec3::Z; 3]; 3]);
+    }
     // A whole triangle is tagged by its middle, so the flash colours whole faces.
     let parts: Vec<u32> = triangles
         .iter()
         .flat_map(|[a, b, c]| [bones.part_at((*a + *b + *c) / 3.0); 3])
         .collect();
+    // Several triangles meet at most corners: each place is weighed once.
+    let mut weighed: HashMap<[u32; 3], Weights> = HashMap::new();
     let (joints, weights): (Vec<[u16; 4]>, Vec<[f32; 4]>) = (triangles.iter().flatten())
         .enumerate()
         .map(|(at, corner)| match at < real {
-            true => moves.weights(weigher, *corner),
+            true => *(weighed.entry(corner.to_array().map(f32::to_bits)))
+                .or_insert_with(|| moves.weights(weigher, *corner)),
             // The bounds' corners stay with the root.
             false => rigid(0),
         })
         .unzip();
-    mesh_of(triangles)
+    mesh_with(triangles, &normals)
         .with_inserted_attribute(ATTRIBUTE_BODY_PART, parts)
         .with_inserted_attribute(
             Mesh::ATTRIBUTE_JOINT_INDEX,

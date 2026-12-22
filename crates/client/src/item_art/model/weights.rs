@@ -8,11 +8,15 @@
 //! through it.
 
 use bevy::prelude::*;
-use shared::body::Role;
+use shared::body::{Layout, Role};
 
 use super::bones::distance_to;
 use crate::common::Rig;
 use crate::common::rig::{JointRole, RigJoint};
+
+mod flesh;
+
+use flesh::Flesh;
 
 /// The most joints a point moves with (Bevy's four).
 const MOST: usize = 4;
@@ -29,6 +33,8 @@ pub(super) type Weights = ([u16; MOST], [f32; MOST]);
 pub(super) struct Weigher<'a> {
     rig: &'a Rig,
     band: f32,
+    /// A four-legged animal's, whose points go by how far they are outside it.
+    flesh: Option<Flesh>,
 }
 
 impl<'a> Weigher<'a> {
@@ -42,6 +48,15 @@ impl<'a> Weigher<'a> {
         Self {
             rig,
             band: (span * BAND_SHARE).max(1.0),
+            flesh: None,
+        }
+    }
+
+    /// The same for this body, by an animal's flesh rather than its bones alone.
+    pub(super) fn of(rig: &'a Rig, layout: &Layout) -> Self {
+        Self {
+            flesh: Flesh::of(layout),
+            ..Self::new(rig)
         }
     }
 
@@ -69,9 +84,19 @@ impl<'a> Weigher<'a> {
 
     /// The joints among those `may` allows that a point here moves with.
     fn among(&self, at: Vec3, may: impl Fn(&RigJoint) -> bool) -> Weights {
-        let distance = |joint: &RigJoint| match may(joint) {
+        let bare = |joint: &RigJoint| match may(joint) {
             true => distance_to(at, joint.from, joint.to),
             false => f32::MAX,
+        };
+        let flesh = self.flesh.as_ref().filter(|_| {
+            // Not for what is on or by a taur's upper body.
+            (self.rig.joints.iter())
+                .min_by(|a, b| bare(a).total_cmp(&bare(b)))
+                .is_some_and(|nearest| !nearest.upper)
+        });
+        let distance = |joint: &RigJoint| match flesh {
+            Some(flesh) if may(joint) && !joint.upper => flesh.outside(at, joint),
+            _ => bare(joint),
         };
         let nearest = (self.rig.joints.iter())
             .map(distance)

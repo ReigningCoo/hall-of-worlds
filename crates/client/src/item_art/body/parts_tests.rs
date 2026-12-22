@@ -17,7 +17,11 @@ fn hen() -> Layout {
 fn adds(before: Layout, change: impl Fn(&mut Layout), group: usize) -> Layout {
     let mut after = before;
     change(&mut after);
-    let count = |layout: &Layout| morph::pieces(layout, Hair::NONE, None)[group].len();
+    let count = |layout: &Layout| {
+        morph::pieces(layout, Hair::NONE, None)[group]
+            .triangles
+            .len()
+    };
     assert!(
         count(&after) > count(&before),
         "group {group}: {:?}",
@@ -33,8 +37,7 @@ fn fits(layout: &Layout) {
     let per_cell = VIEW_WIDTH / (wide.max(long) as f32);
     for corner in fit::fitted(layout, 1750, Hair::NONE, None)
         .iter()
-        .flatten()
-        .flatten()
+        .flat_map(Shaped::corners)
     {
         assert!(corner.is_finite());
         assert!(corner.x.abs() <= wide as f32 * per_cell / 2.0);
@@ -53,8 +56,7 @@ fn antlers_rise_above_the_head_with_their_tines() {
     let tined = adds(plain, |l| l.parts.tines = 4, SKIN);
     let top = |layout: &Layout| {
         build(layout)
-            .iter()
-            .flatten()
+            .corners()
             .map(|corner| corner.y)
             .fold(f32::MIN, f32::max)
     };
@@ -86,11 +88,11 @@ fn humps_fleece_and_long_ears_are_skin() {
     let one = {
         let mut one = cattle();
         (one.parts.humps, one.parts.hump) = (1, 250);
-        build(&one).len()
+        build(&one).triangles.len()
     };
     let mut two = cattle();
     (two.parts.humps, two.parts.hump) = (2, 250);
-    assert!(build(&two).len() > one);
+    assert!(build(&two).triangles.len() > one);
     adds(
         cattle(),
         |l| (l.parts.coat_shape, l.parts.coat_length) = (Coat::Fleece, 60),
@@ -139,12 +141,7 @@ fn a_bill_tusks_and_webbed_feet_are_drawn() {
     let mut webbed = hen();
     webbed.parts.feet = Feet::Webbed;
     assert_ne!(build(&webbed), build(&hen()));
-    assert!(
-        build(&webbed)
-            .iter()
-            .flatten()
-            .all(|corner| corner.y >= 0.0)
-    );
+    assert!(build(&webbed).corners().all(|corner| corner.y >= 0.0));
     fits(&webbed);
 }
 

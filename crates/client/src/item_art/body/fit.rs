@@ -6,7 +6,7 @@ use shared::body::{Hair, Layout, NONE, PERSON};
 use shared::sheet::Marks;
 
 use super::{
-    Cover, MARGIN_PIXELS, PIXELS_PER_CELL, TILT, TURN, Triangle, VIEW_WIDTH, build, build_coated,
+    Cover, MARGIN_PIXELS, PIXELS_PER_CELL, Shaped, TILT, TURN, VIEW_WIDTH, build, build_coated,
     cells, coat_hair, features, flesh, hair, marks,
 };
 
@@ -26,10 +26,10 @@ pub(in crate::item_art) fn turn_of(layout: &Layout) -> f32 {
 /// How tall a person usually stands, in millimetres: the height that fills a picture.
 const AVERAGE_HEIGHT: i32 = 1750;
 
-/// The lowest and highest corners of these triangles as they are seen.
-fn bounds(triangles: &[Triangle], view: Quat) -> (Vec3, Vec3) {
+/// The lowest and highest of these corners as they are seen.
+fn bounds<'a>(corners: impl Iterator<Item = &'a Vec3>, view: Quat) -> (Vec3, Vec3) {
     let (mut low, mut high) = (Vec3::splat(f32::MAX), Vec3::splat(f32::MIN));
-    for corner in triangles.iter().flatten() {
+    for corner in corners {
         let corner = view * *corner;
         low = low.min(corner);
         high = high.max(corner);
@@ -48,20 +48,16 @@ pub(super) fn fitted(
     height: i32,
     styled: Hair,
     marked: Option<Marks>,
-) -> [Vec<Triangle>; 7] {
-    let ((skin, coat), feathers) = (build_coated(layout), features::wings(layout));
+) -> [Shaped; 7] {
+    let ((skin, coat), feathers) = (build_coated(layout), features::wings(layout).into());
     let (skin, marked) = marks::split(layout, skin, marked);
     let head = layout.upper_body().unwrap_or(*layout);
-    let hair = hair(&head, styled, Cover::default());
-    let mane = coat_hair(layout);
-    let flesh = flesh(layout);
+    let hair = hair(&head, styled, Cover::default()).into();
+    let mane = coat_hair(layout).into();
+    let flesh = flesh(layout).into();
     let view = Quat::from_rotation_x(TILT) * Quat::from_rotation_y(turn_of(layout));
-    let all: Vec<Triangle> = [&skin, &marked, &coat, &feathers, &hair, &mane, &flesh]
-        .into_iter()
-        .flatten()
-        .copied()
-        .collect();
-    let (low, high) = bounds(&all, view);
+    let pieces: [Shaped; 7] = [skin, marked, coat, feathers, hair, mane, flesh];
+    let (low, high) = bounds(pieces.iter().flat_map(Shaped::corners), view);
     let (wide, long) = cells(layout);
     let (wide, long) = (wide as f32, long as f32);
     let world_per_pixel = VIEW_WIDTH / (wide.max(long) * PIXELS_PER_CELL);
@@ -71,7 +67,8 @@ pub(super) fn fitted(
         (room(long) / size.y).min(room(wide) / size.x)
     };
     let scale = if layout.frame().is_some() {
-        let person = fit(bounds(&build(&Layout::biped(&PERSON.frame(), NONE)), view));
+        let person = build(&Layout::biped(&PERSON.frame(), NONE));
+        let person = fit(bounds(person.corners(), view));
         let shorter = height.min(AVERAGE_HEIGHT) as f32 / AVERAGE_HEIGHT as f32;
         (person * shorter).min(fit((low, high)))
     } else {
@@ -79,20 +76,13 @@ pub(super) fn fitted(
     };
     let middle = (low + high) / 2.0;
     let ground = -room(long) / 2.0;
-    let placed = |triangles: Vec<Triangle>| -> Vec<Triangle> {
-        triangles
-            .into_iter()
-            .map(|triangle| {
-                triangle.map(|corner| {
-                    let seen = view * corner;
-                    Vec3::new(
-                        (seen.x - middle.x) * scale,
-                        (seen.y - low.y) * scale + ground,
-                        (seen.z - middle.z) * scale,
-                    )
-                })
-            })
-            .collect()
-    };
-    [skin, marked, coat, feathers, hair, mane, flesh].map(placed)
+    pieces.map(|piece| {
+        piece.placed(view, |seen| {
+            Vec3::new(
+                (seen.x - middle.x) * scale,
+                (seen.y - low.y) * scale + ground,
+                (seen.z - middle.z) * scale,
+            )
+        })
+    })
 }
