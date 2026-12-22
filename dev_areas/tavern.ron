@@ -4,6 +4,7 @@
     kind: Castle,
     source: "Castle DevArea(DevArea { size: 32, layout: Tavern, mobs: Default, seed: 1 }), seed 1",
     seed: 1,
+    saved_at: Some(1797766247),
     levels: [
         (
             bounds: (-1, -1, 34, 34),

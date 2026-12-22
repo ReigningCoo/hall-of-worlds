@@ -6,6 +6,7 @@ use shared::site::{DevArea, DevLayout, DevMobs};
 
 use super::{capture, key_of, read, write};
 use crate::connections::tests::TestClient;
+use crate::quests::HeldClock;
 use crate::storage::SiteId;
 use crate::storage::tests::TestFolder;
 
@@ -83,6 +84,8 @@ fn refused(answers: &[ServerMessage]) -> bool {
 
 #[test]
 fn a_saved_area_loads_with_the_same_cells_things_and_mobs() {
+    // The loaf ages by the second: held still, it is exactly as saved.
+    let _clock = HeldClock::at(1_800_000_000);
     let folder = TestFolder::new();
     let mut test = in_an_area(&folder);
     let answers = save(&mut test, "moat", false);
@@ -98,6 +101,26 @@ fn a_saved_area_loads_with_the_same_cells_things_and_mobs() {
     assert_eq!(visit.id, SiteId::Saved(key_of("moat")));
     let again = capture(&test.client, &mut test.world, "again", 0).unwrap();
     assert_eq!(again.levels, saved.levels);
+}
+
+#[test]
+fn nothing_ages_in_its_file() {
+    const MONTH: i64 = 30 * 24 * 60 * 60;
+    let clock = HeldClock::at(1_800_000_000);
+    let folder = TestFolder::new();
+    let mut test = in_an_area(&folder);
+    // A loaf is rotten in five days: a while on the ground, then a month in
+    // the file.
+    clock.pass(1000);
+    save(&mut test, "moat", false);
+    clock.pass(MONTH);
+    enter(&mut test, "moat", DevMobs::Default);
+    let again = capture(&test.client, &mut test.world, "again", 0).unwrap();
+    let bags = again.levels[0].things.ground.values();
+    let loaf = bags.flatten().next().expect("the loaf");
+    assert_eq!(loaf.kind, ItemKind::Bread, "not rotten");
+    assert!(loaf.condition.now > 9_900, "{:?}", loaf.condition);
+    assert!(loaf.decay.part > 0 || loaf.condition.now < 10_000, "aged");
 }
 
 #[test]
