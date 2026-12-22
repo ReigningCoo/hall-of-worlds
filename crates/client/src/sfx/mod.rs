@@ -10,6 +10,8 @@
 mod ambience;
 mod bank;
 mod busy;
+mod combat;
+mod combat_keys;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
 mod doors;
@@ -25,7 +27,9 @@ mod news;
 mod own_steps;
 mod place;
 mod play;
+mod spells;
 mod thunder;
+mod traps;
 
 pub use library::SoundKeys;
 pub use log::SoundLog;
@@ -47,6 +51,7 @@ impl Plugin for SfxPlugin {
             .add_message::<crate::common::Footfall>()
             .init_resource::<doors::SeenDoors>()
             .init_resource::<thunder::Rolling>()
+            .init_resource::<traps::SeenTraps>()
             .init_resource::<library::Loading>()
             .init_resource::<library::Sounds>()
             .init_resource::<SoundKeys>()
@@ -60,6 +65,9 @@ impl Plugin for SfxPlugin {
                     own_steps::footsteps,
                     heard::take_heard,
                     news::take_news,
+                    combat::take_combat,
+                    spells::take_spells,
+                    traps::take_traps,
                     busy::take_busy,
                     busy::end_busy,
                     doors::door_sounds,
@@ -84,6 +92,8 @@ impl Plugin for SfxPlugin {
     }
 }
 
+#[cfg(test)]
+mod combat_tests;
 #[cfg(test)]
 mod heard_tests;
 #[cfg(test)]
