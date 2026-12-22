@@ -26,6 +26,22 @@ impl SafeArea {
             bottom: self.bottom / per,
         }
     }
+
+    /// The same, clear of an iPad's curved corners at the top too. iOS leaves
+    /// room for the home bar at the bottom and says nothing of the corners,
+    /// but only screens with a home bar have curved ones: so the top is kept
+    /// at least as far in as the bottom. An iPhone held sideways has insets
+    /// at its sides, which clear its corners already.
+    #[cfg_attr(not(target_os = "ios"), allow(dead_code))]
+    pub(super) fn clear_of_corners(self) -> Self {
+        if self.left > 0.0 || self.right > 0.0 {
+            return self;
+        }
+        Self {
+            top: self.top.max(self.bottom),
+            ..self
+        }
+    }
 }
 
 /// Where a document standing on its own over the game (`dom::top_strip`,

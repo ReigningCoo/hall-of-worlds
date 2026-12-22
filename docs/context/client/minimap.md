@@ -27,6 +27,7 @@ The maps: the round minimap always in the window's top-right corner, and the ful
 
 ## Depends on
 
+- `phone` (`WholeWindow` on the full map, so it stays in the window's middle; `SafeArea`, which moves the minimap in, for `find_hovered_body`).
 - `quests` (`QuestPois`, `MarkLook`, `TrackedDots`), `common` (`OwnGroup`, `DrawnGround`, `MapMarks`, `mark_name`, `Wording`, `Attitude`, `MapPosition`, `Other`, `OtherLevels`, `FirstFloor`, `CurrentWorld` with its rivers and `KnownRoads`, `KnownPois::is_known`, `CurrentDungeon`, `GameView`, `SkyNow`, `Portal`, `SmoothPosition`, `Token`), `surface_style` (`SurfaceStyle`), `view3d` (`OrbitCamera`, `View3dSystems`), `player` (`Player`, `PlayerSystems`), `world_map` (`window_half`, `poi_icon`), `dungeon_map` (`TOWN_ATLAS`, `door_picture`), `dom` (`Dom`, `document`, `top_strip`, `Hit`, `Finder`, `OwnPointer`, `Round`, `Reach`), `widgets`, `shared::dungeon`, `shared::poi`, `shared::river`, `shared::road`, `shared::site` (`BuildingKind`).
 
 ## Used by

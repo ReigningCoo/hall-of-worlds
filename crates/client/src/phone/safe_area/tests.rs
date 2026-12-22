@@ -38,3 +38,29 @@ fn only_sides_in_pixels_move_in() {
     // No safe area (desktops): nothing moves.
     assert_eq!(pushed_in(strip, SafeArea::default()), strip);
 }
+
+fn area(left: f32, top: f32, right: f32, bottom: f32) -> SafeArea {
+    SafeArea {
+        left,
+        top,
+        right,
+        bottom,
+    }
+}
+
+#[test]
+fn a_curved_ipads_top_is_as_far_in_as_its_bottom() {
+    let ipad = area(0.0, 0.0, 0.0, 40.0).clear_of_corners();
+    assert_eq!(ipad, area(0.0, 40.0, 0.0, 40.0));
+    // Already further in: kept.
+    let further = area(0.0, 48.0, 0.0, 40.0);
+    assert_eq!(further.clear_of_corners(), further);
+}
+
+#[test]
+fn other_screens_tops_stay() {
+    // An iPhone held sideways, and an iPad with a home button.
+    for screen in [area(177.0, 0.0, 177.0, 63.0), SafeArea::default()] {
+        assert_eq!(screen.clear_of_corners(), screen);
+    }
+}
