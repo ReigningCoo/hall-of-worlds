@@ -18,13 +18,14 @@ use super::action::{
     seated, shake_pose,
 };
 use super::flight::{Beat, fly};
+use super::footfall::came_down;
 use super::gait::{Body, sneak, walk};
 use super::idle::idle;
 use super::stride::Walker;
 use super::wobble::wobble;
 use crate::common::{
-    Acting, CurrentDungeon, Flies, GameView, Lying, MapPosition, Other, Preferences, Sneaking,
-    Sneaks,
+    Acting, CurrentDungeon, Flies, Footfall, GameView, Lying, MapPosition, Other, Preferences,
+    Sneaking, Sneaks,
 };
 use crate::player::Player;
 use crate::view3d::{MODEL_SCALE, ModelAnchor, ModelJoint, TokenView};
@@ -97,6 +98,7 @@ pub(super) fn animate(
     owners: Owners,
     mut anchors: Anchors,
     mut joints: Joints,
+    mut footfalls: MessageWriter<Footfall>,
 ) {
     if frozen.off {
         return;
@@ -145,8 +147,12 @@ pub(super) fn animate(
             Some(held) => walker.sneak = f32::from(u8::from(held)),
             None => walker.sneak_towards(sneaks, seconds),
         }
-        let mut legs = std::mem::take(&mut walker.legs);
+        let before = std::mem::take(&mut walker.legs);
+        let mut legs = before.clone();
         let mut pose = walk(&body, count, &walker, &mut legs);
+        if came_down(&body, &before, &legs, walker.moving, walker.aloft) {
+            footfalls.write(Footfall { owner: view.owner });
+        }
         walker.legs = legs;
         sneak(&mut pose, &body, rig, walker.sneak);
         if !still && frozen.phase.is_none() {

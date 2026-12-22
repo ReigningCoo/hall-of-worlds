@@ -11,6 +11,7 @@ mod apply;
 mod debug_api;
 mod fall;
 mod flight;
+mod footfall;
 mod gait;
 #[cfg(feature = "debug-api")]
 mod gesture_api;
@@ -28,6 +29,7 @@ pub struct AnimationPlugin;
 impl Plugin for AnimationPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Frozen>()
+            .add_message::<crate::common::Footfall>()
             .add_systems(
                 Update,
                 (

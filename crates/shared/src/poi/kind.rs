@@ -132,4 +132,22 @@ impl PoiKind {
                 | IceShelter
         )
     }
+
+    /// Whether its site's floors are rough stone: caves, ruins and crypts
+    /// (footwear's wear, `durability::Ground::Rough`, and footsteps' sound).
+    pub fn rough_floors(self) -> bool {
+        use PoiKind::*;
+        matches!(
+            self,
+            Ruins
+                | GrassyCave
+                | EarthCave
+                | RockCave
+                | IceCave
+                | Crypt
+                | MossyCrypt
+                | BloodyCrypt
+                | Mausoleum
+        )
+    }
 }
