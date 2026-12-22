@@ -8,6 +8,7 @@ use bevy::prelude::*;
 
 use super::bank::resolve;
 use super::library::Sounds;
+use super::log::{CueOutcome, CueRecord, SoundLog};
 use super::play::{Dice, hearer, pitch};
 use crate::common::{SmoothPosition, ViewTurn};
 use crate::player::Player;
@@ -39,6 +40,7 @@ pub(super) fn start_loops(
     sounds: Res<Sounds>,
     channels: Res<ChannelVolumes>,
     mut dice: ResMut<Dice>,
+    mut log: ResMut<SoundLog>,
 ) {
     for (owner, held, children) in &loops {
         for child in children.into_iter().flatten() {
@@ -46,13 +48,29 @@ pub(super) fn start_loops(
                 commands.entity(*child).despawn();
             }
         }
-        let Some((_, entry)) = resolve(&sounds.bank, &held.key) else {
+        let resolved = resolve(&sounds.bank, &held.key);
+        let mut record = CueRecord {
+            key: held.key.clone(),
+            resolved: resolved.map(|(key, _)| key.to_owned()),
+            file: None,
+            channel: resolved.map(|(_, entry)| entry.channel),
+            at: held.at.map(|at| at.to_array()),
+            gain: 0.0,
+            outcome: CueOutcome::Unmapped,
+        };
+        let Some((_, entry)) = resolved else {
+            log.keep(record);
             continue;
         };
         let file = &entry.files[dice.below(entry.files.len())];
         let Some(handle) = sounds.files.get(file) else {
+            log.keep(record);
             continue;
         };
+        record.file = Some(file.clone());
+        record.gain = entry.gain * held.gain;
+        record.outcome = CueOutcome::Played;
+        log.keep(record);
         let gain = entry.gain * held.gain;
         let settings = PlaybackSettings::LOOP
             .with_volume(Volume::Linear(gain * channels.of(entry.channel)))

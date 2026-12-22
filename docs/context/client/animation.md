@@ -7,6 +7,7 @@ Poses creatures' skinned models (animation plan, `docs/context/animation.md`): e
 - `crates/client/src/animation/mod.rs`: `AnimationPlugin` (`action::take_acting`, `take_casts`, `take_busy`, `pick_up_at_once`, `notice_flinches` and `notice_shakes`, then `apply::animate` and `fall::collapse`, in `Update`, after `view3d::View3dSystems::Place`); `Frozen` (resource: the debug API's hold, a phase and pace for every walk, or `off` to write no joints, and `act`, every action held so many seconds in).
 - `fall.rs` (combat feedback plan PR 6): `collapse`, after `view3d::View3dSystems::Place` beside `animate`: each model whose owner's `common::Lying` has `fell` posed in `action::collapse_pose` at `Lying::fallen` (and left limp in it; a snake never drops, already on the ground); bodies first seen lying keep their rest pose.
 - `apply.rs`: `animate`: for each `view3d::ModelAnchor` with a model (bodies, `common::Lying`, left alone), gives it a `Walker` the first frame, moves the stride on from its token view's place and the anchor's turn, then writes the pose into its joints (`view3d::ModelJoint`): walking (or settling), sneaking's crouch (`gait::sneak`, by `Walker::sneak`, eased towards the player's `common::Sneaking` or an `Other`'s `common::Sneaks`; `Frozen::sneak` holds it), idle laid on top unless Reduce Motion, sitting (`action::seated` by `Sitting`'s weight, on a seat by `common::seat` while still), then the owner's cast (`action::casting`, unless something else began since) or action (`action::act`), laid `over` by its weight, whatever they are busy at (`Doing`, unless something began since), and flinch, the trunk's `lift` added to its rest place.
+- `footfall.rs` (sound effects plan PR 4): `came_down` (a lower leg lifted last frame and down now, while walking (`Walker::moving` ≥ 0.5) and not flying); `apply::animate` then sends `common::Footfall` for the model's owner, one a frame at most.
 - `pose.rs`: `Pose` (a turn per joint in the rig's order and the root's lift, millimetres): `rest`, `turn`, `turn_about`, `mixed` (slerp between two), `and` (one laid on another).
 - `stride.rs`: `Walker` (component on the anchor: phase in strides, pace in leg lengths a second rising at once and eased down over 0.15 s (both ways over 0.6 s under Reduce Motion, whose tokens jump a cell at a time), `moving` and `trot` eased over 0.25 s, an idle seed, `sneak` eased over 0.3 s (`sneak_towards`), `settle` (`Some` while standing: settling, then settled), each leg's sine and lift last frame (`legs`)). Stopped is still for 0.1 s: `settle` starts from `legs`; starting from settled puts the phase at half a duty (both legs upright, one planted, one in the air). `advance` moves the phase by horizontal distance ÷ stride length, never by time; turning on the spot counts as a small circle walked; a move over 4 m or 6 leg lengths in a frame is a jump, not a stride. `freeze` for the debug API.
 - `gait/mod.rs`: `walk(body, joints, walker, legs)`: the walking pose, legs never eased (a planted foot would slide), arms, head and tail by `moving`, each leg's sine and lift into `legs`. `gait/body.rs`: `Body::of(rig)`: legs and arms as `Chain`s (joints from the body out, role, side, nth, upper, `reach`: a hanging leg's height or a spreading leg's reach along the ground, `out`), necks, heads, tail, a taur's upper trunk, `bird` (two legs and no hands), `reach` (the walking legs' average; a snake's a sixth of its trunk), `slither` and `coils` (a snake's trunk bones behind the root, `Rig::slither`; a fish's too), `swims` (`Rig::swims`, a fish: reach a quarter of its trunk). `gait/swim.rs` (Bestiary plan PR 19): `swim`, walking's pose for a fish (`walk` chooses it before `slither`): a wave by `Walker::phase` down its coils, 0.8 waves long, growing as the square of the way back to 0.55 rad at the tail, the forebody straight; nothing while still (a fish holding station lies still for now). `gait/slither.rs` (Bestiary plan PR 13): `slither`, walking's pose for a snake: a wave by `Walker::phase` running back down its coils and tail, 1.5 waves long, growing to 0.45 rad towards the tail, the forebody kept straight so the head holds its way; nothing while still (`walk` returns it alone). `wobble.rs` (Bestiary plan PR 14): `wobble(walker, seconds, idle)`, an ooze's or a slime's (`Body::jelly`, `Rig::jelly`) root joint scaled instead of bent, keeping its bulk (`squash`): a slump and rise once a stride while moving, a slow quiver standing; `apply` writes it as the root's scale, none under Reduce Motion.
@@ -26,7 +27,7 @@ Poses creatures' skinned models (animation plan, `docs/context/animation.md`): e
 
 ## Public API
 
-- `AnimationPlugin`. It sets `common::Acting` itself, from the server's messages.
+- `AnimationPlugin`. It sets `common::Acting` itself, from the server's messages, and sends `common::Footfall` (registered here) as feet come down.
 
 ## Depends on
 
@@ -39,7 +40,7 @@ Poses creatures' skinned models (animation plan, `docs/context/animation.md`): e
 
 ## Used by
 
-- Nothing; it writes the joints `view3d` made.
+- Nothing reads it but `sfx` (`common::Footfall`); it writes the joints `view3d` made.
 
 ## Notes
 

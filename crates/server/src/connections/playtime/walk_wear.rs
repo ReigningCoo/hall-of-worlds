@@ -5,26 +5,8 @@
 //! bare ground.
 
 use shared::durability::{Ground, WORLD_MAP_CELLS};
-use shared::poi::PoiKind;
 
 use crate::connections::Client;
-
-/// Whether a site's floors are rough stone: caves, ruins and crypts.
-fn rough(kind: PoiKind) -> bool {
-    use PoiKind::*;
-    matches!(
-        kind,
-        Ruins
-            | GrassyCave
-            | EarthCave
-            | RockCave
-            | IceCave
-            | Crypt
-            | MossyCrypt
-            | BloodyCrypt
-            | Mausoleum
-    )
-}
 
 impl Client {
     /// After a step or move from `from` on `map` that was `taken` (stayed,
@@ -49,7 +31,7 @@ impl Client {
         }
         let (ground, cells) = match &self.visit {
             Some(visit) => {
-                let rough = visit.site().is_some_and(|site| rough(site.kind()));
+                let rough = visit.site().is_some_and(|site| site.kind().rough_floors());
                 (Ground::of(visit.cells().cell(to.0, to.1), rough), 1)
             }
             None if self.character.hall.is_some() => (Ground::Bare, 1),
