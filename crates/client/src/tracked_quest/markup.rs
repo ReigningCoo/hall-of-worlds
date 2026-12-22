@@ -1,7 +1,10 @@
 //! The tracked quest's box as markup: dark like the map's hover box, in the
 //! window's top right corner under the minimap (`show` keeps its place). Its
 //! heading and "Return to" line are copies of a template per marker colour,
-//! as writing takes its class's colour only when made.
+//! as writing takes its class's colour only when made. Nothing goes round the
+//! box, each piece naming its own `form` instead: being placed, it would take
+//! no room in a form, and the pointer's search never looks inside something
+//! the pointer is off (`dom`'s `Hit`), so no click or tap would reach it.
 
 use bevy::prelude::*;
 
@@ -12,21 +15,19 @@ use crate::widgets::UiId;
 pub(super) static TRACKED: Template = crate::html!(
     "tracked",
     r#"
-<form id="tracked">
-  <div id="box" top="0" right="8" hidden>
-    <span class="tip">
-      <div id="lines" class="tight"/>
-    </span>
-  </div>
-  <template id="head_yellow"><span id="head" class="joined"><span id="mark" class="mark-yellow"/><p id="name"/></span></template>
-  <template id="head_blue"><span id="head" class="joined"><span id="mark" class="mark-blue"/><p id="name"/></span></template>
-  <template id="head_orange"><span id="head" class="joined"><span id="mark" class="mark-orange"/><p id="name"/></span></template>
-  <template id="head_grey"><span id="head" class="joined"><span id="mark" class="mark-grey"/><p id="name"/></span></template>
-  <template id="line"><p id="line"/></template>
-  <template id="return_yellow"><span id="return" class="joined"><p id="to"/><span id="ready" class="mark-yellow"/></span></template>
-  <template id="return_blue"><span id="return" class="joined"><p id="to"/><span id="ready" class="mark-blue"/></span></template>
-  <template id="return_orange"><span id="return" class="joined"><p id="to"/><span id="ready" class="mark-orange"/></span></template>
-</form>
+<div id="box" form="tracked" top="0" right="8" hidden>
+  <span class="tip">
+    <div id="lines" form="tracked" class="tight"/>
+  </span>
+</div>
+<template id="head_yellow" form="tracked"><span id="head" form="tracked" class="joined"><span id="mark" form="tracked" class="mark-yellow"/><p id="name" form="tracked"/></span></template>
+<template id="head_blue" form="tracked"><span id="head" form="tracked" class="joined"><span id="mark" form="tracked" class="mark-blue"/><p id="name" form="tracked"/></span></template>
+<template id="head_orange" form="tracked"><span id="head" form="tracked" class="joined"><span id="mark" form="tracked" class="mark-orange"/><p id="name" form="tracked"/></span></template>
+<template id="head_grey" form="tracked"><span id="head" form="tracked" class="joined"><span id="mark" form="tracked" class="mark-grey"/><p id="name" form="tracked"/></span></template>
+<template id="line" form="tracked"><p id="line" form="tracked"/></template>
+<template id="return_yellow" form="tracked"><span id="return" form="tracked" class="joined"><p id="to" form="tracked"/><span id="ready" form="tracked" class="mark-yellow"/></span></template>
+<template id="return_blue" form="tracked"><span id="return" form="tracked" class="joined"><p id="to" form="tracked"/><span id="ready" form="tracked" class="mark-blue"/></span></template>
+<template id="return_orange" form="tracked"><span id="return" form="tracked" class="joined"><p id="to" form="tracked"/><span id="ready" form="tracked" class="mark-orange"/></span></template>
 "#
 );
 
