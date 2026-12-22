@@ -2,7 +2,6 @@
 
 use std::collections::HashMap;
 
-use bevy::prelude::*;
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
 use shared::livestock::Stage;
@@ -134,5 +133,34 @@ fn only_animals_on_four_legs_and_taurs_have_a_skin() {
             forelegs && !layout.parts.sprawl,
             "{kind:?}"
         );
+    }
+}
+
+/// A strap goes round the outside of an animal: a pet's collar can be seen on it.
+#[test]
+fn tack_goes_over_the_skin_not_through_it() {
+    use shared::material::Material;
+    use shared::tack::{Tack, TackForm};
+    for kind in [CreatureKind::Horse, CreatureKind::Wolf, CreatureKind::Bear] {
+        let layout = Layout::at_size(kind).expect("a body");
+        let skin = solids(&layout);
+        for tack in [Tack::Collar, Tack::Belt, Tack::Saddle] {
+            let leather = Material::Leather;
+            let triangles = super::super::tack_on(&layout, &TackForm { tack, leather });
+            let far = layout.spine.rings.iter().map(|ring| ring.half).max();
+            for corner in triangles.iter().flatten() {
+                let out = skin.outside(*corner);
+                assert!(
+                    out < far.unwrap_or(0) as f32,
+                    "{kind:?} {tack:?}: {out} off"
+                );
+            }
+            // The first strap's sides, before anything hanging from it.
+            let strap = &triangles[..super::super::ROUND * 3 * 2];
+            for corner in strap.iter().flatten() {
+                let out = skin.outside(*corner);
+                assert!(out > 1.0, "{kind:?} {tack:?}: {out} at {corner}");
+            }
+        }
     }
 }

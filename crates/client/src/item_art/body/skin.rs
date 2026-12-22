@@ -5,6 +5,7 @@
 //! a taur's lower one. What is thin (shanks, feet, ears, horns, a tail) is still drawn
 //! round its own path, from inside the skin.
 
+use bevy::prelude::*;
 use shared::body::{Layout, Role};
 
 use super::Shaped;
@@ -36,6 +37,29 @@ pub(super) fn build(layout: &Layout) -> Shaped {
 /// An animal's trunk alone, for telling how far a point is outside it.
 pub(in crate::item_art) fn trunk_solid(layout: &Layout) -> Option<TrunkSolid> {
     is_animal(layout).then(|| ringed::trunk_solid(layout))
+}
+
+/// An animal's skin for what goes on it to keep clear of.
+pub(super) struct Skin(Blend);
+
+impl Skin {
+    /// `None` for a body not drawn as one skin.
+    pub(super) fn of(layout: &Layout) -> Option<Self> {
+        is_animal(layout).then(|| Skin(solids(layout)))
+    }
+
+    /// `from` moved along `way` until it is `clear` millimetres outside the skin.
+    pub(super) fn clear_of(&self, from: Vec3, way: Vec3, clear: f32) -> Vec3 {
+        let mut at = from;
+        for _ in 0..40 {
+            let short = clear - self.0.outside(at);
+            if short < 0.5 {
+                break;
+            }
+            at += way * short;
+        }
+        at
+    }
 }
 
 /// What it is blended from.

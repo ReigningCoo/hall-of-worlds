@@ -28,6 +28,8 @@ Four-legged animals' models as one continuous, smooth body with believable anato
 
 **Bending:** a point moves with the bone whose flesh it is in or nearest outside (`model/weights/flesh.rs`), not the nearest bone line as on other bodies: a barrel is so much thicker than a leg that its belly is nearer the thigh's bone than the spine, and a swinging leg would drag it along.
 
+**Tack** (`tack.rs`) goes round the trunk's rings, then out until it clears the skin (`skin::Skin::clear_of`); not yet out of fleece or round humps (PR 2). Check the sheets' tack rows after making a body fuller.
+
 `Shaped` (`shaped.rs`) carries triangles with their normals through markings, pictures and models. A piece with no normals is faceted, as everything but animals is. Add to it with `add_smooth` (shaded across edges, but for sharp ones) or `add_hard` (hooves, horns).
 
 To add a muscle or any other lump: `blend.add(Solid::chain(&[...]), soft)` in `muscles.rs` or a file beside it. To check it, take sheets.
