@@ -38,9 +38,8 @@ pub enum ServerMessage {
     /// The answer to `LookUpItems`: each item as the player may know it, alone (nothing in it or
     /// stacked on it), never where; `unknown`: ids it has nowhere it looks (destroyed, unloaded).
     ItemsLookedUp { found: Vec<Item>, unknown: Vec<Id> },
-    /// What is in the bags on the ground within the player's reach (`ground::in_reach`), nearest
-    /// bag first, when that changes, and only for them: where those bags are (in units) and all
-    /// that is in them. Empty once nothing is in reach.
+    /// What is in the bags on the ground within the player's reach (`ground::in_reach`), nearest bag
+    /// first, on a change, only for them: where (in units) and all in them. Empty once none is.
     GroundItems {
         bags: Vec<crate::spot::Spot>,
         items: Vec<Item>,
@@ -52,9 +51,8 @@ pub enum ServerMessage {
     GroundGone { at: crate::spot::Spot },
     /// Who keeps each shop of a town (after `Buildings`), by `BuildingLook::id`; behind the door.
     Keepers(Vec<Keeper>),
-    /// The player is in the game: the world they are in, its time (worked out from the server's
-    /// clock, which reads `server_clock` seconds now), and where they are on its world map (where
-    /// they left off). If they were in a site, `EnterLevel` follows.
+    /// The player is in the game: the world they are in, its time (from the server's clock, which
+    /// reads `server_clock` seconds now), and where on its world map they left off; `EnterLevel` follows in a site.
     Welcome {
         /// The character's name, as chosen in making them, and id (for `debug_report`).
         name: String,
@@ -297,4 +295,6 @@ pub enum ServerMessage {
     Traps(Vec<crate::trap::KnownTrap>, Vec<crate::trap::KnownPart>),
     /// Whether Detect Traps is on now (`Ability::DetectTraps`): as `Searching`.
     DetectingTraps(bool),
+    /// A sound the player heard but couldn't see made (`crate::sound`): by its class, where, how loud.
+    Sound(crate::sound::SoundNews),
 }

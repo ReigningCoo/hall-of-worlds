@@ -190,3 +190,20 @@ pub(super) struct Spot {
     /// companion seeing its owner copies.
     pub(super) sneaking: bool,
 }
+
+impl Spot {
+    /// A player as its mobs see them.
+    pub(super) fn of_player(someone: &Someone) -> Self {
+        Self {
+            id: someone.id,
+            character: someone.character,
+            kind: someone.look.0,
+            position: someone.position,
+            at: someone.spot,
+            scent: someone.scent,
+            member: None,
+            flight: None,
+            sneaking: someone.sneaking,
+        }
+    }
+}

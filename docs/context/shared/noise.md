@@ -22,7 +22,9 @@ Noise (mob behaviour plan PR 6): a sound at a place with a loudness, muffled by 
 
 - `combat`: `Weapon::loudness`; `blunt`: `BluntForm::loudness`; `trap`: `alarm_noise`.
 - server: `entities/noise.rs` (mobs hearing, blows by `Act::loudness`), `run_mobs` (footsteps), doors, casting and shooting (`make_noise`), `entities/curious.rs` (alarm calls, `Noise::call`).
-- client: `sneak_eye` (how noticeable the player is), `sfx` (`heard_share`: how loud the player, their companions and group members hear a cue).
+- `sound` (`best_share`: the loudest a player, their companions and group members hear a noise).
+- server: `entities/heard.rs` (what players hear but can't see).
+- client: `sneak_eye` (how noticeable the player is), `sfx` (through `shared::sound`).
 
 ## Notes
 

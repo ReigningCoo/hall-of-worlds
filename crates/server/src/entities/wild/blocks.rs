@@ -227,6 +227,7 @@ fn empty(level: shared::dungeon::Level) -> Population {
         scents: Default::default(),
         last_at: BTreeMap::new(),
         noises: Vec::new(),
+        sounds: Vec::new(),
         hives: Default::default(),
     }
 }
