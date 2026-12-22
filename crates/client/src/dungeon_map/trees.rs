@@ -25,8 +25,8 @@ use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
 use super::wind::SwayingTrees;
 use super::{DungeonScene, Shown};
-use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround};
-use crate::plants::{TreeModel, TreeModels};
+use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround, GroundShade};
+use crate::plants::{TreeModel, TreeModels, tree_spread};
 
 /// Trees' sepia copies' materials, for where they are remembered, and the red
 /// a tree flashes when chopped (`tree_flash`).
@@ -120,6 +120,12 @@ pub(super) fn update_trees(
             Transform::from_translation(foot).with_rotation(Quat::from_rotation_y(turn)),
             Visibility::default(),
         ));
+        // Only where some of it is in sight: patches aren't remembered.
+        if now_drawn.lit
+            && let Some((trunk, crown)) = tree_spread(&now_drawn.model)
+        {
+            tree.insert(GroundShade::Tree { trunk, crown });
+        }
         tree.with_children(|tree| {
             let mut copy = |mesh: &Handle<Mesh>, material: &Handle<SurfaceMaterial>, fill: bool| {
                 let mut part = tree.spawn((

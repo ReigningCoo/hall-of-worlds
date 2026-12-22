@@ -15,7 +15,7 @@ use shared::fruit::{FruitDef, FruitStage};
 use shared::rng::{Rng, Seed};
 use shared::tree::{Tree, TreeKind, TreeStage};
 
-use super::fruit::{build_sized, fruit_plant_size};
+use super::fruit::{build_sized, fruit_trunk};
 use super::models::VARIANTS;
 use super::pieces::Pieces;
 use super::plan::{WOOD, between, colour};
@@ -26,10 +26,12 @@ mod broadleaf;
 mod conifer;
 mod kinds;
 mod look;
+mod spread;
 mod stump;
 
 use kinds::{Crown, kind_look};
 use look::{Look, drawn_metres, stage_size, trunk_metres};
+pub use spread::tree_spread;
 
 /// For the trees' own random numbers: the same everywhere, so every client
 /// draws a tree alike.
@@ -148,7 +150,7 @@ fn fruit(def: &FruitDef, stage: TreeStage, variant: u8) -> Option<Pieces> {
         TreeStage::Stump => {
             let mut rng = Seed::new(LOOKS.derive(&def.key).at(&[0])).rng();
             // As thick as the fruit trees' own trunks (`fruit::tree`).
-            let thick = (fruit_plant_size(def).0 / 1.15 * 0.045).clamp(0.3, 1.6);
+            let thick = fruit_trunk(def);
             let wood = heartwood(&Tree::Fruit(def.key.clone()));
             let mut pieces = Pieces::default();
             stump::stump(&mut pieces, thick, (WOOD, wood), &mut rng);

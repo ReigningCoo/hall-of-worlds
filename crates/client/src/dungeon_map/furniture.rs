@@ -30,6 +30,7 @@ mod colour;
 mod crafting_bench;
 mod draw;
 mod fireplace;
+mod floor_boxes;
 mod forge;
 mod frame;
 mod games_table;
@@ -54,6 +55,7 @@ mod workbench;
 
 use bevy::prelude::*;
 use part::{Grain, Part};
+use shared::dungeon::Level;
 
 use super::CELL_SIZE;
 use super::walls::{Layers, Scene};
@@ -64,6 +66,7 @@ pub(super) use cask_rack::{cask_scale, cask_spot, rack_height};
 pub(super) use colour::of as material_colour;
 pub(super) use crafting_bench::{ghost_boxes, tool_spot};
 pub(super) use fireplace::basket_spot;
+pub(super) use floor_boxes::floor_boxes;
 pub(super) use hearth::firebox;
 
 /// How high a table's top is, and how thick.
@@ -90,12 +93,20 @@ fn build_piece(
     piece: &shared::furniture::Piece,
     (x, y): (i64, i64),
 ) {
+    let (parts, beyond) = parts_of(scene.level, piece);
+    draw::draw_parts(layers, scene, (piece, &parts), (x, y), beyond);
+}
+
+/// What `piece` is made of, and how far past the low and high edges of its
+/// cells it reaches (a seat's front under a table's edge). Nothing for what is
+/// drawn with decor.
+fn parts_of(level: &Level, piece: &shared::furniture::Piece) -> (Vec<Part>, (Vec3, Vec3)) {
     let mut beyond = (Vec3::ZERO, Vec3::ZERO);
     let parts = tables::parts(piece)
         .or_else(|| crafting_bench::parts(piece))
         .or_else(|| cask_rack::parts(piece))
         .or_else(|| bottle_rack::parts(piece))
-        .or_else(|| bar_counter::parts(scene.level, piece))
+        .or_else(|| bar_counter::parts(level, piece))
         .or_else(|| fireplace::parts(piece))
         .or_else(|| games_table::parts(piece))
         // Candles, barrels, sacks, beds, chests and wardrobes are drawn with
@@ -116,7 +127,7 @@ fn build_piece(
     let parts = match parts {
         Some(parts) if piece.furniture.stands_on_furniture() => {
             // As much higher as what it stands on is than a table.
-            let under = scene.level.furniture_at(piece.at.0, piece.at.1);
+            let under = level.furniture_at(piece.at.0, piece.at.1);
             let lift = Vec3::Y * under.map_or(0.0, lift_on);
             (parts.into_iter())
                 .map(|part| part::Part {
@@ -128,7 +139,7 @@ fn build_piece(
         }
         Some(parts) => parts,
         None => {
-            let under_table = seats::faces_table(scene.level, piece);
+            let under_table = seats::faces_table(level, piece);
             if under_table {
                 let (dx, dy) = piece.facing.beside((0, 0));
                 let ahead = Vec3::new(dx as f32, 0.0, dy as f32) * seats::OVERHANG;
@@ -137,7 +148,7 @@ fn build_piece(
             seats::parts(piece, under_table).unwrap_or_default()
         }
     };
-    draw::draw_parts(layers, scene, (piece, &parts), (x, y), beyond);
+    (parts, beyond)
 }
 
 #[cfg(test)]

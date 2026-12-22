@@ -9,7 +9,9 @@ use shared::movement::WildHeights;
 use shared::relief::{Relief, UNITS_PER_CELL};
 
 mod origin;
+mod shade;
 pub use origin::DrawOrigin;
+pub use shade::GroundShade;
 
 /// The ground of the current level, worked out by `player` whenever the level,
 /// its kind of ground, its stairs or (in the wilderness) its window's heights

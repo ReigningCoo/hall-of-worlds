@@ -34,6 +34,7 @@ mod plugins;
 pub use {field::CROP_STAGES, herbs::HERB_STAGES};
 mod gate_picking;
 mod ground_hit;
+mod ground_shade;
 mod holes;
 mod liquid;
 mod mesh;

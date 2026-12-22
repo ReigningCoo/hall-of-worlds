@@ -14,7 +14,8 @@ use shared::campfire::LIGHT_CELLS;
 use super::cell_centre;
 use super::{CELL_SIZE, DungeonScene};
 use crate::common::{
-    CurrentDungeon, DrawOrigin, DrawnGround, LightSource, MapPosition, Preferences, SmoothPosition,
+    CurrentDungeon, DrawOrigin, DrawnGround, GroundShade, LightSource, MapPosition, Preferences,
+    SmoothPosition,
 };
 
 mod model;
@@ -26,6 +27,9 @@ pub(super) const FIRE_LIGHT: Color = Color::srgb(1.0, 0.62, 0.28);
 
 /// How far embers' light reaches, in cells.
 const EMBER_CELLS: u32 = 1;
+
+/// How far the dark patch under a fire reaches: its ring of stones.
+const SHADE_RADIUS: f32 = CELL_SIZE * 0.32;
 
 /// What a drawn fire shows, to tell when it must be drawn again.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -101,6 +105,9 @@ pub(super) fn update_campfires(
                 position,
                 SmoothPosition::from(position),
                 light,
+                GroundShade::Round {
+                    radius: SHADE_RADIUS,
+                },
             ))
             .id();
         spawn_fire(&mut commands, fire, &parts, ((x, y), pieces), false);

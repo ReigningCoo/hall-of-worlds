@@ -71,6 +71,29 @@ pub fn fruit_plant_size(def: &FruitDef) -> (f32, f32) {
     (height * METRE * 1.15, width / 2.0 * METRE * 1.1)
 }
 
+/// The radius of `def`'s trunk grown, in world units.
+pub(super) fn fruit_trunk(def: &FruitDef) -> f32 {
+    (fruit_plant_size(def).0 / 1.15 * 0.045).clamp(0.3, 1.6)
+}
+
+/// `def`'s trunk's radius and its crown's reach, `size` as big as grown.
+pub(super) fn sized_spread(def: &FruitDef, size: f32) -> (f32, f32) {
+    (
+        fruit_trunk(def) * size.max(0.3),
+        fruit_plant_size(def).1 * size,
+    )
+}
+
+/// `sized_spread` of a plant with a trunk at `stage`; `None` for any other.
+pub fn fruit_spread(def: &FruitDef, stage: FruitStage) -> Option<(f32, f32)> {
+    let size = if stage == FruitStage::Young {
+        look::YOUNG
+    } else {
+        1.0
+    };
+    def.plant.has_trunk().then(|| sized_spread(def, size))
+}
+
 /// Builds variant `variant` of `def`'s plant at `stage`, standing on the
 /// origin.
 fn build(def: &FruitDef, stage: FruitStage, variant: u8) -> Pieces {

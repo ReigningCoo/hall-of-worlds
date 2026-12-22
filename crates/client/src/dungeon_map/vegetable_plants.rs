@@ -22,8 +22,8 @@ use super::field::CROP_STAGES;
 use super::herbs::HerbMaterials;
 use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{
-    CropGrowthShift, CurrentDungeon, DrawOrigin, DrawnGround, MapPosition, ServerClock,
-    VegetableShowcase,
+    CropGrowthShift, CurrentDungeon, DrawOrigin, DrawnGround, GroundShade, MapPosition,
+    ServerClock, VegetableShowcase,
 };
 use crate::plants::VegetableModels;
 use crate::player::Player;
@@ -117,6 +117,7 @@ pub(super) fn update_vegetables(
         };
         let cell = commands
             .spawn((
+                GroundShade::Leaves(model.fill.clone()),
                 Transform::from_translation(middle.with_y(ground))
                     .with_rotation(Quat::from_rotation_y(turn)),
                 Mesh3d(model.fill),
