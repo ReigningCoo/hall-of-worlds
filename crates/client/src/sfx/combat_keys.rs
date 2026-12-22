@@ -159,7 +159,7 @@ fn ranged_of(wield: &Wield) -> Option<Family> {
 
 /// A weapon's part of a key: blade or blunt, then its family
 /// (`blade.sword`, `blunt.mace`), from its skill key.
-fn weapon_key(weapon: WeaponType) -> String {
+pub(super) fn weapon_key(weapon: WeaponType) -> String {
     let kind = if weapon.is_blade() { "blade" } else { "blunt" };
     format!("{kind}.{}", weapon.key())
 }

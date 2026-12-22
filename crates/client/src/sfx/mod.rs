@@ -18,6 +18,10 @@ mod doors;
 mod ground;
 mod heard;
 mod hearing;
+#[cfg(test)]
+mod hooks;
+#[cfg(test)]
+mod hooks_tests;
 mod items;
 mod library;
 mod loader;
