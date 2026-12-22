@@ -14,8 +14,10 @@ use shared::body::{HEAD_RINGS, Layout, MAX_BONES};
 use shared::sheet::{Face, Marks};
 
 use super::super::model::{BodyPart, Bones};
-use super::{HeadAxes, point, skin, trunk};
+use super::neck_curve::NeckCurve;
+use super::{HeadAxes, skin, trunk};
 
+mod belly;
 mod smooth;
 mod split;
 
@@ -25,8 +27,9 @@ pub(in crate::item_art) use split::split;
 struct Body<'a> {
     layout: &'a Layout,
     bones: Bones,
-    /// The neck's two ends.
-    neck: [Vec3; 2],
+    neck: NeckCurve,
+    /// The tops of an animal's legs, none for any other body.
+    legs: Vec<Vec3>,
     /// How big a patch is, in millimetres: a share of the trunk's length.
     patch: f32,
 }
@@ -60,10 +63,15 @@ impl<'a> Body<'a> {
     fn of(layout: &'a Layout) -> Self {
         let rings = &layout.spine.rings;
         let length = (rings[rings.len() - 1].along - rings[0].along) as f32;
+        let legs = match skin::is_animal(layout) {
+            true => belly::leg_tops(layout),
+            false => Vec::new(),
+        };
         Body {
             layout,
+            legs,
             bones: Bones::of(layout),
-            neck: [trunk::neck_root(layout), point(layout.chin())],
+            neck: NeckCurve::of(layout),
             patch: (length * PATCH_SHARE).max(60.0),
         }
     }
@@ -82,10 +90,9 @@ impl<'a> Body<'a> {
         }
         let belly = marks.belly
             && match part {
-                BodyPart::TRUNK => trunk::underside(self.layout, at) > 0.15,
                 BodyPart::NECK => self.under_neck(at),
                 BodyPart::HEAD => on_head.is_some_and(|place| place.up < -0.25),
-                _ => false,
+                _ => self.pale_under(part, at),
             };
         let face = on_head.is_some_and(|place| match marks.face {
             Face::Bare => false,
@@ -151,9 +158,7 @@ impl<'a> Body<'a> {
 
     /// How far up the neck a point is, from its root (0) to the head (1).
     fn up_neck(&self, at: Vec3) -> f32 {
-        let [root, chin] = self.neck;
-        let neck = chin - root;
-        (at - root).dot(neck) / neck.length_squared().max(1.0)
+        self.neck.share(at)
     }
 
     /// Whether a point is in a brindle's stripes: wavy bands across the trunk and
@@ -171,10 +176,9 @@ impl<'a> Body<'a> {
 
     /// Whether a point is on the underside of the neck.
     fn under_neck(&self, at: Vec3) -> bool {
-        let [root, chin] = self.neck;
-        let up_neck = (chin - root).normalize_or(Vec3::Y);
-        let under = Vec3::X.cross(up_neck).normalize_or(Vec3::NEG_Y);
-        (at - root).dot(under) > self.layout.neck.radius as f32 * 0.3
+        let share = self.neck.share(at).clamp(0.0, 1.0);
+        (at - self.neck.at(share)).dot(self.neck.under(share))
+            > self.layout.neck.radius as f32 * 0.3
     }
 
     /// Whether patches go on this part: the trunk, neck and head, and the top two bones

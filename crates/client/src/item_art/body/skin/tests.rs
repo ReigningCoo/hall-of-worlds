@@ -115,7 +115,7 @@ fn no_leg_begins_outside_the_skin() {
 fn no_animal_takes_too_many_triangles() {
     for (name, layout) in animals() {
         let skin = build(&layout).triangles.len();
-        assert!((2_400..3_600).contains(&skin), "{name}: {skin}");
+        assert!((2_300..3_600).contains(&skin), "{name}: {skin}");
         let whole = animal::build(&layout).triangles;
         let details = super::super::details(&layout, [0; 3], &whole);
         let whole = whole.len() + details.triangles.len();

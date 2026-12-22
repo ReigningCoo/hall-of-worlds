@@ -8,7 +8,7 @@
 use super::super::measured::{COW, DOG, HORSE};
 use super::super::measured_heads::WOLF_HEAD;
 use super::super::parts::{Ears, Feet, NONE, Parts, Snout, Tail};
-use super::drawn_heads::{PIG_HEAD, RABBIT_HEAD, SHEEP_HEAD};
+use super::drawn_heads::{BOAR_HEAD, RABBIT_HEAD, SHEEP_HEAD};
 use super::drawn_trunks::RABBIT as RABBIT_TRUNK;
 use super::{Beast, Fourfoot, Plan, woodland_sexes};
 
@@ -53,7 +53,7 @@ pub(super) const BOAR: Beast = Beast {
         hind: [76, 56, 26, 20],
         foot: 55,
         neck: (150, 70, 150),
-        head: (440, 30, &PIG_HEAD),
+        head: (440, 30, &BOAR_HEAD),
         coat: 30,
         measured: &COW,
     }),

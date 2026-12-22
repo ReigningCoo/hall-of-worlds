@@ -7,7 +7,7 @@ use bevy::prelude::*;
 
 use super::super::{Shaped, Triangle};
 use super::face::{Face, Kind};
-use super::{DARK, on_both, outwards, shade};
+use super::{DARK, on_both, outwards, shade, snout};
 
 /// Where the mouth's line runs: from this share of the way to the nose, how many
 /// degrees below level round the head at its corner and at the nose.
@@ -15,8 +15,9 @@ fn mouth(kind: Kind) -> (f32, f32, f32) {
     match kind {
         Kind::Horse => (0.72, 38.0, 42.0),
         Kind::Camel => (0.6, 34.0, 38.0),
+        Kind::Cow => (0.64, 32.0, 36.0),
         Kind::Cloven => (0.66, 32.0, 38.0),
-        Kind::Pig => (0.5, 42.0, 48.0),
+        Kind::Pig => (0.5, 30.0, 40.0),
         Kind::Rabbit => (0.78, 36.0, 45.0),
         Kind::Bear | Kind::Hunter => (0.58, 30.0, 36.0),
     }
@@ -29,8 +30,9 @@ pub(super) fn build(details: &mut Shaped, face: &Face, coat: [u8; 3]) {
     };
     add(lips(face), DARK);
     match face.kind {
-        Kind::Horse | Kind::Camel | Kind::Pig => {}
-        Kind::Cloven | Kind::Rabbit => add(pad(face), shade(coat, 0.35)),
+        Kind::Horse | Kind::Camel => {}
+        Kind::Pig => add(snout::disc(face), shade(coat, 0.86)),
+        Kind::Cow | Kind::Cloven | Kind::Rabbit => add(pad(face), shade(coat, 0.35)),
         Kind::Bear | Kind::Hunter => add(pad(face), DARK),
     }
     if !matches!(face.kind, Kind::Bear | Kind::Hunter | Kind::Rabbit) {
@@ -71,8 +73,14 @@ fn pad(face: &Face) -> Vec<Triangle> {
         (0.0, -0.3),
     ];
     let from = face.inside(0.88);
+    // A cow's is nearly as wide as its muzzle, a rabbit's a small one.
+    let (wide, tall) = match face.kind {
+        Kind::Cow => (1.7, 0.9),
+        Kind::Rabbit => (0.6, 0.7),
+        _ => (1.0, 1.0),
+    };
     let on = |(across, up): (f32, f32), off: f32| {
-        face.on(from, face.way(across, up, 1.0))
+        face.on(from, face.way(across * wide, up * tall, 1.0))
             .off(face.long * off)
     };
     let middle = on((0.0, 0.45), 0.034);
@@ -87,8 +95,8 @@ fn pad(face: &Face) -> Vec<Triangle> {
 fn nostril(face: &Face) -> Vec<Triangle> {
     const POINTS: usize = 5;
     let (from, (across, up, ahead), size) = match face.kind {
-        // In the flat of the snout.
-        Kind::Pig => (0.9, (0.42, 0.1, 1.0), 0.042),
+        Kind::Pig => return snout::nostril(face),
+        Kind::Cow => (0.86, (1.05, 0.5, 0.9), 0.042),
         Kind::Horse => (0.9, (0.9, 0.5, 0.35), 0.05),
         Kind::Camel => (0.9, (0.6, 0.75, 0.6), 0.042),
         _ => (0.86, (0.85, 0.55, 0.9), 0.04),

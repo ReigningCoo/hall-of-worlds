@@ -1,11 +1,12 @@
 //! The animals drawn so far, each with its body's measurements, parts and sexes.
 
-use super::super::measured::{COW, DOG, HORSE};
+use super::super::measured::{COW, DOG};
 use super::super::measured_heads::{COW_HEAD, HORSE_HEAD, WOLF_HEAD};
 use super::super::parts::{Ears, Feet, Horns, NONE, Parts, Snout, Tail, Toes, Wings};
 use super::arachnids::{GIANT_SCORPION, GIANT_SPIDER};
 use super::fishes::{EEL, FISH, SHARK};
 use super::insects::{GIANT_ANT, GIANT_BEETLE, GIANT_CENTIPEDE};
+use super::kept_trunks;
 use super::livestock::{GOAT, PIG, SHEEP, WATER_BUFFALO, YAK};
 use super::livestock_birds::{DUCK, GOOSE, GUINEAFOWL, MUSCOVY_DUCK, PIGEON, QUAIL, TURKEY};
 use super::livestock_more::{
@@ -34,10 +35,10 @@ pub static BEASTS: [Beast; 63] = [
             fore: [100, 79, 50, 45],
             hind: [145, 125, 70, 50],
             foot: 100,
-            neck: (650, 45, 130),
+            neck: (650, 39, 150),
             head: (860, 45, &HORSE_HEAD),
             coat: 0,
-            measured: &HORSE,
+            measured: &kept_trunks::HORSE,
         }),
         parts: Parts {
             snout: Snout::Muzzle,
@@ -88,8 +89,8 @@ pub static BEASTS: [Beast; 63] = [
             fore: [105, 78, 46, 42],
             hind: [130, 103, 58, 51],
             foot: 104,
-            neck: (420, 75, 170),
-            head: (520, 40, &COW_HEAD),
+            neck: (420, 75, 180),
+            head: (560, 40, &COW_HEAD),
             coat: 0,
             measured: &COW,
         }),
@@ -122,7 +123,7 @@ pub static BEASTS: [Beast; 63] = [
             hind: [124, 98, 56, 50],
             foot: 100,
             neck: (360, 75, 170),
-            head: (480, 40, &COW_HEAD),
+            head: (510, 40, &COW_HEAD),
             coat: 70,
             measured: &COW,
         }),

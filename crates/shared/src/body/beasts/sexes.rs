@@ -43,6 +43,9 @@ pub struct Sex {
     /// How much more dewlap than the neutral body's, as a rabbit doe's; added as
     /// the mane is.
     pub dewlap: i32,
+    /// How much thicker its neck is than the neutral body's, in thousandths of it:
+    /// a bull's crest, a ram's.
+    pub neck: i32,
     /// How big it is, in thousandths of the neutral body.
     pub size: i32,
 }
@@ -69,6 +72,7 @@ impl Sex {
             udder: parts.udder,
             mane: 0,
             dewlap: 0,
+            neck: 0,
             size: WHOLE,
         }
     }
@@ -113,6 +117,7 @@ pub(super) const COO: Sexes = Sexes {
         horns: Horns::Forward,
         horn_length: 450,
         udder: 0,
+        neck: 100,
         size: 1087,
         ..Sex::of(NONE)
     },
@@ -140,6 +145,7 @@ impl Layout {
         };
         let mut sexed = layout;
         sexed.parts = sex.on(layout.parts);
+        sexed.neck.radius += layout.neck.radius * sex.neck / WHOLE;
         Some(match sex.size {
             WHOLE => sexed,
             size => sexed.scaled(size),

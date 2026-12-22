@@ -9,7 +9,7 @@ use super::strap::Round;
 use super::*;
 use crate::item_art::body::coat_hair::mane_on;
 use crate::item_art::body::skin::Skin;
-use crate::item_art::body::{build_coated, trunk::neck_root};
+use crate::item_art::body::{build_coated, neck_curve::NeckCurve};
 
 fn beasts(tack: Tack) -> impl Iterator<Item = (CreatureKind, Layout)> {
     (CreatureKind::ALL.into_iter())
@@ -39,17 +39,20 @@ fn a_collar_goes_round_the_lower_neck_square_to_it() {
         if layout.head.shape.is_none() || layout.parts.slither {
             continue;
         }
-        let root = neck_root(&layout);
-        let up = crate::item_art::body::point(layout.chin()) - root;
-        // How far along the neck its points are: all the same but for its width.
-        let along = |at: &Vec3| (*at - root).dot(up.normalize());
+        let curve = NeckCurve::of(&layout);
+        let up = curve.chin - curve.root;
+        let middle = band.iter().flatten().sum::<Vec3>() / (band.len() * 3) as f32;
+        let share = curve.share(middle);
+        // How far along the neck its points are, the way it goes there: all the same but
+        // for its width.
+        let way = curve.along(share).normalize();
+        let along = |at: &Vec3| (*at - middle).dot(way);
         let places = || band.iter().flatten().map(along);
         let first = places().fold(f32::MAX, f32::min);
         let last = places().fold(f32::MIN, f32::max);
         let across = |at: &Vec3| at.x;
         let wide = band.iter().flatten().map(across).fold(0.0, f32::max);
         assert!(last - first < wide * 0.5, "{kind:?}: {first} to {last}");
-        let share = (first + last) / 2.0 / up.length();
         assert!((0.1..0.7).contains(&share), "{kind:?}: {share}");
         // On a long neck, near the trunk.
         assert!(

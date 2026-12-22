@@ -34,9 +34,26 @@ pub const SHEEP_HEAD: MeasuredHead = MeasuredHead {
     ],
 };
 
-/// A pig's: broad jowls low at the back, a straight top tapering along the snout
-/// to a flat round disc for a nose.
+/// A pig's: broad jowls hanging low at the back, the face dished down to a short,
+/// thick snout ending in a flat round disc.
 pub const PIG_HEAD: MeasuredHead = MeasuredHead {
+    source: "drawn by hand",
+    length: 0,
+    pitch: 0,
+    rings: [
+        ring(-140, 20, -60, 60),
+        ring(0, 350, -370, 335),
+        ring(150, 362, -380, 325),
+        ring(300, 318, -335, 262),
+        ring(450, 250, -272, 178),
+        ring(600, 198, -218, 120),
+        ring(750, 172, -190, 104),
+        ring(870, 166, -180, 106),
+    ],
+};
+
+/// A wild boar's: a long wedge, its top straight from the brow to the disc of its nose.
+pub const BOAR_HEAD: MeasuredHead = MeasuredHead {
     source: "drawn by hand",
     length: 0,
     pitch: 0,
@@ -67,6 +84,40 @@ pub const CAMEL_HEAD: MeasuredHead = MeasuredHead {
         ring(580, 130, -185, 140),
         ring(720, 125, -180, 120),
         ring(850, 110, -150, 95),
+    ],
+};
+
+/// An alpaca's: a camel's, shorter in the face, with a deep, blunt muzzle.
+pub const ALPACA_HEAD: MeasuredHead = MeasuredHead {
+    source: "drawn by hand from the camel's",
+    length: 0,
+    pitch: 0,
+    rings: [
+        ring(-120, 10, -40, 40),
+        ring(20, 270, -230, 310),
+        ring(160, 280, -260, 330),
+        ring(300, 240, -270, 280),
+        ring(430, 195, -260, 200),
+        ring(560, 170, -245, 150),
+        ring(680, 155, -225, 115),
+        ring(790, 130, -180, 75),
+    ],
+};
+
+/// A mule's: long and narrow, with a straight face from the brow to a deep, blunt muzzle.
+pub const MULE_HEAD: MeasuredHead = MeasuredHead {
+    source: "drawn by hand from the horse's",
+    length: 0,
+    pitch: 0,
+    rings: [
+        ring(-270, 10, -140, -90),
+        ring(-140, 130, -165, 50),
+        ring(0, 150, -180, 225),
+        ring(130, 178, -188, 315),
+        ring(280, 160, -160, 300),
+        ring(440, 122, -132, 245),
+        ring(600, 112, -140, 185),
+        ring(745, 100, -150, 105),
     ],
 };
 
