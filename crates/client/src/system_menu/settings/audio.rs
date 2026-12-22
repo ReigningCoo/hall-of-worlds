@@ -3,11 +3,12 @@
 //! button drawn as a speaker, swapped for an Unmute button drawn as a
 //! crossed-out speaker and pressed (`selected`) while muted (a button's
 //! picture is fixed once built). Disabled, with a note saying why, while
-//! `HOW_SOUND` or `HOW_MUSIC` turns sound off for this run.
+//! `HOW_SOUND` or `HOW_MUSIC` turns sound off for this run. Below them the
+//! Sound Markers dropdown (Off, Only Sneaking, On), usable with sound off.
 
 use bevy::prelude::*;
 
-use crate::common::{AudioPrefs, Preferences, SoundSwitches};
+use crate::common::{AudioPrefs, Preferences, SoundMarkers, SoundSwitches};
 use crate::dom::{Dom, UiEvent, UiValue};
 
 /// Why no sound plays this run, if none does.
@@ -73,6 +74,30 @@ pub(in crate::system_menu) fn show_audio_page(
         };
         show_row(&mut dom, row, percent, muted, usable);
     }
+    dom.set(
+        "settings.audio/markers",
+        "value",
+        markers_value(audio.markers),
+    );
+}
+
+/// The Sound Markers dropdown's value for each choice.
+fn markers_value(markers: SoundMarkers) -> &'static str {
+    match markers {
+        SoundMarkers::Off => "off",
+        SoundMarkers::OnlySneaking => "sneaking",
+        SoundMarkers::On => "on",
+    }
+}
+
+/// The choice a Sound Markers value stands for.
+fn markers_of(value: &str) -> Option<SoundMarkers> {
+    Some(match value {
+        "off" => SoundMarkers::Off,
+        "sneaking" => SoundMarkers::OnlySneaking,
+        "on" => SoundMarkers::On,
+        _ => return None,
+    })
 }
 
 /// Puts the page's choices into the preferences.
@@ -85,15 +110,17 @@ pub(in crate::system_menu) fn use_audio_page(
         let ("settings.audio", name) = event.id.parts() else {
             continue;
         };
+        if let ("markers", UiValue::Choice { value, .. }) = (name, &event.value) {
+            audio.markers = markers_of(value).unwrap_or(audio.markers);
+        }
         let (row, part) = name.split_once('_').unwrap_or((name, ""));
-        let Some((percent, muted)) = row_mut(&mut audio, row) else {
-            continue;
-        };
-        match (part, &event.value) {
-            ("", UiValue::Number(value)) => *percent = to_percent(*value),
-            ("mute", UiValue::Pressed) => *muted = true,
-            ("unmute", UiValue::Pressed) => *muted = false,
-            _ => continue,
+        if let Some((percent, muted)) = row_mut(&mut audio, row) {
+            match (part, &event.value) {
+                ("", UiValue::Number(value)) => *percent = to_percent(*value),
+                ("mute", UiValue::Pressed) => *muted = true,
+                ("unmute", UiValue::Pressed) => *muted = false,
+                _ => {}
+            }
         }
         // Only a real change, so the preferences aren't saved for nothing.
         if preferences.audio != audio {

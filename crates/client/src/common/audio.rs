@@ -21,6 +21,29 @@ pub struct AudioPrefs {
     pub ambience_muted: bool,
     pub interface: u8,
     pub interface_muted: bool,
+    /// When sound markers are drawn (Sound Markers).
+    pub markers: SoundMarkers,
+}
+
+/// When sound markers are drawn where heard sounds were made (Settings,
+/// Audio, Sound Markers): never, only while the player sneaks, or always.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
+pub enum SoundMarkers {
+    Off,
+    OnlySneaking,
+    #[default]
+    On,
+}
+
+impl SoundMarkers {
+    /// Whether markers are drawn now, the player sneaking or not.
+    pub fn shown(self, sneaking: bool) -> bool {
+        match self {
+            Self::Off => false,
+            Self::OnlySneaking => sneaking,
+            Self::On => true,
+        }
+    }
 }
 
 /// The channel a sound effect plays on, each with its own volume in
@@ -41,13 +64,25 @@ pub enum SoundChannel {
 /// key, or for the nearest parent key that has something (`combat.hit.cut`,
 /// then `combat.hit`), and nothing if none does, so a hook can be in place
 /// before it has a sound. `at` is where it was made on the level, in cells
-/// (`x` east, `y` south, `z` up; none for interface sounds), panned and
-/// quietened by distance from the player. `gain` scales how loud it plays.
+/// (`x` east, `y` south, `z` up; none for interface sounds). `gain` scales how
+/// loud it plays.
+///
+/// A cue with a `loudness` (how far it carries in the open for normal
+/// hearing, in units, 240 a cell: `shared::noise::Noise::loudness`) is heard by
+/// the hearing rule (`shared::noise::heard_share`): the player, and their own
+/// companions and group members near, each with their own hearing, the
+/// loudest of them deciding how loud it plays; heard by none, it plays
+/// nothing. One without is quietened by distance from the player alone.
+/// `channel` puts it on another channel than its bank entry's; `mark` draws
+/// a sound marker where it was made (`SoundHeard`), on for cues on the level.
 #[derive(Message, Clone, Debug, PartialEq)]
 pub struct SoundCue {
     pub key: String,
     pub at: Option<Vec3>,
     pub gain: f32,
+    pub loudness: Option<u32>,
+    pub channel: Option<SoundChannel>,
+    pub mark: bool,
 }
 
 impl SoundCue {
@@ -57,19 +92,55 @@ impl SoundCue {
             key: key.into(),
             at: None,
             gain: 1.0,
+            loudness: None,
+            channel: None,
+            mark: false,
         }
     }
 
-    /// A sound made at a place on the level, in cells, at full gain.
-    // (Sound effects plan PR 2 sends the first world cues.)
-    #[allow(dead_code)]
+    /// A sound made at a place on the level, in cells, at full gain,
+    /// quietened by distance alone.
     pub fn at(key: impl Into<String>, at: Vec3) -> Self {
         Self {
-            key: key.into(),
             at: Some(at),
-            gain: 1.0,
+            mark: true,
+            ..Self::plain(key)
         }
     }
+
+    /// A noise made at a place on the level, in cells, carrying `loudness`
+    /// units: heard by the hearing rule.
+    pub fn noise(key: impl Into<String>, at: Vec3, loudness: u32) -> Self {
+        Self {
+            loudness: Some(loudness),
+            ..Self::at(key, at)
+        }
+    }
+
+    /// The same on `channel`, whatever its bank entry says.
+    pub fn on(self, channel: SoundChannel) -> Self {
+        Self {
+            channel: Some(channel),
+            ..self
+        }
+    }
+
+    /// The same with its marker drawn or not.
+    pub fn marked(self, mark: bool) -> Self {
+        Self { mark, ..self }
+    }
+}
+
+/// A sound made on the level that was heard (sound effects plan PR 2): where
+/// it was made, in cells, how loud it was heard, per mille (the loudest any
+/// listener heard it), and its key. Sent by `sfx` for every marked cue heard,
+/// whatever the volumes and whether or not it has a sound, so `sound_marks`
+/// draws its marker with sound muted too. Never for interface sounds.
+#[derive(Message, Clone, Debug, PartialEq)]
+pub struct SoundHeard {
+    pub at: Vec3,
+    pub share: u32,
+    pub key: String,
 }
 
 impl Default for AudioPrefs {
@@ -85,6 +156,7 @@ impl Default for AudioPrefs {
             ambience_muted: false,
             interface: 50,
             interface_muted: false,
+            markers: SoundMarkers::On,
         }
     }
 }

@@ -62,3 +62,18 @@ pub fn heard(level: &Level, noise: &Noise, hearer: &Hearer, tick: u64) -> bool {
     let chance = chance(level, noise, hearer);
     chance > 0 && roll(noise, hearer, tick) < chance
 }
+
+/// How loud `noise` is where `hearer` stands, per mille of its loudness at the
+/// source (sound effects plan PR 2): full beside it, falling evenly to nothing
+/// at its reach (after walls, closed doors and fog), 0 beyond. No roll, so it
+/// is never heard one time and missed the next; for playing and drawing what
+/// is heard, never for whether a mob hears (`heard`).
+pub fn heard_share(level: &Level, noise: &Noise, hearer: &Hearer) -> u32 {
+    let reach = u64::from(reach(level, noise, hearer));
+    let apart = noise.at.distance(hearer.at);
+    if apart >= reach {
+        0
+    } else {
+        ((reach - apart) * 1000 / reach) as u32
+    }
+}

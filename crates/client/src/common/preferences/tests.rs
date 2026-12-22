@@ -32,6 +32,7 @@ fn preferences_read_back_as_saved() {
             ambience_muted: true,
             interface: 0,
             interface_muted: false,
+            markers: crate::common::SoundMarkers::OnlySneaking,
         },
         quiet_slow_drawing: true,
         mark_colour: shared::map_mark::MarkColour::Purple,

@@ -6,10 +6,11 @@ use bevy::audio::Volume;
 use bevy::prelude::*;
 
 use super::bank::{BankEntry, resolve};
+use super::hearing::{Ears, Listener, best_share, spot_of};
 use super::library::Sounds;
 use super::log::{CueOutcome, CueRecord, SoundLog};
 use super::place::{distance_gain, heard_from};
-use crate::common::{SmoothPosition, SoundCue, ViewTurn};
+use crate::common::{SmoothPosition, SoundCue, SoundHeard, ViewTurn};
 use crate::player::Player;
 use crate::sound::ChannelVolumes;
 
@@ -87,37 +88,53 @@ impl Dice {
     }
 }
 
-/// Plays every cue sent this frame.
+/// Plays every cue sent this frame, and tells of each marked one heard
+/// (`SoundHeard`), played or not.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn play_cues(
     mut cues: MessageReader<SoundCue>,
     mut commands: Commands,
-    sounds: Res<Sounds>,
-    channels: Res<ChannelVolumes>,
+    (sounds, channels): (Res<Sounds>, Res<ChannelVolumes>),
     voices: Query<&Voice>,
     player: Query<&SmoothPosition, With<Player>>,
     turn: Res<ViewTurn>,
+    ears: Ears,
+    mut heard: MessageWriter<SoundHeard>,
     mut dice: ResMut<Dice>,
     mut log: ResMut<SoundLog>,
 ) {
     let hearer = hearer(&player, &turn);
+    let mut listeners: Option<Vec<Listener>> = None;
     let mut playing: Vec<String> = voices.iter().map(|voice| voice.0.clone()).collect();
     for cue in cues.read() {
+        let (mut near, way) = hearer.place(cue.at);
+        if let (Some(at), Some(loudness)) = (cue.at, cue.loudness) {
+            let listeners = listeners.get_or_insert_with(|| ears.listeners());
+            near = best_share(ears.level(), spot_of(at), loudness, listeners) as f32 / 1000.0;
+        }
+        if let Some(at) = cue.at.filter(|_| cue.mark && near > 0.0) {
+            let share = (near * cue.gain.clamp(0.0, 1.0) * 1000.0).round() as u32;
+            heard.write(SoundHeard {
+                at,
+                share,
+                key: cue.key.clone(),
+            });
+        }
         let resolved = resolve(&sounds.bank, &cue.key);
+        let channel = cue.channel.or(resolved.map(|(_, entry)| entry.channel));
         let mut record = CueRecord {
             key: cue.key.clone(),
             resolved: resolved.map(|(key, _)| key.to_owned()),
             file: None,
-            channel: resolved.map(|(_, entry)| entry.channel),
+            channel,
             at: cue.at.map(|at| at.to_array()),
             gain: 0.0,
             outcome: CueOutcome::Unmapped,
         };
-        if let Some((_, entry)) = resolved {
-            let (near, way) = hearer.place(cue.at);
-            let gain = entry.gain * cue.gain * near * channels.of(entry.channel);
+        if let (Some((_, entry)), Some(channel)) = (resolved, channel) {
+            let gain = entry.gain * cue.gain * near * channels.of(channel);
             let same = playing.iter().filter(|key| **key == cue.key).count();
-            record.outcome = if channels.of(entry.channel) <= 0.0 {
+            record.outcome = if channels.of(channel) <= 0.0 {
                 CueOutcome::Silent
             } else if near <= 0.0 {
                 CueOutcome::TooFar

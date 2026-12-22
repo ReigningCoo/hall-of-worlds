@@ -10,10 +10,12 @@
 mod bank;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
+mod hearing;
 mod library;
 mod loader;
 mod log;
 mod loops;
+mod own_steps;
 mod place;
 mod play;
 
@@ -24,7 +26,7 @@ pub use loops::SoundLoop;
 
 use bevy::prelude::*;
 
-use crate::common::SoundCue;
+use crate::common::{SoundCue, SoundHeard};
 
 pub struct SfxPlugin;
 
@@ -33,13 +35,15 @@ impl Plugin for SfxPlugin {
         app.init_asset::<loader::BankAsset>()
             .init_asset_loader::<loader::BankLoader>()
             .add_message::<SoundCue>()
+            .add_message::<SoundHeard>()
+            .init_resource::<own_steps::LastStep>()
             .init_resource::<library::Loading>()
             .init_resource::<library::Sounds>()
             .init_resource::<SoundKeys>()
             .init_resource::<SoundLog>()
             .init_resource::<play::Dice>()
             .add_systems(Startup, play::spawn_listener)
-            .add_systems(Update, library::load_banks)
+            .add_systems(Update, (library::load_banks, own_steps::own_steps))
             .add_systems(
                 Last,
                 (
@@ -55,5 +59,7 @@ impl Plugin for SfxPlugin {
     }
 }
 
+#[cfg(test)]
+mod hearing_tests;
 #[cfg(test)]
 mod tests;

@@ -173,6 +173,14 @@ static SETTINGS: Template = html!(
           <button id="interface_mute" title="Mute"><img src="icon:delapouite/speaker"/></button>
           <button id="interface_unmute" title="Unmute" hidden><img src="icon:delapouite/speaker-off"/></button>
         </span>
+        <span id="markers_row" class="labelled" nowrap title="Markers on the map where sounds you hear were made, as loud as you heard them; with sound off too.">
+          <label for="markers" width="240">Sound Markers</label>
+          <select id="markers" width="200" value="on">
+            <option value="off">Off</option>
+            <option value="sneaking">Only Sneaking</option>
+            <option value="on">On</option>
+          </select>
+        </span>
       </form>
     </div>
   </dialog>

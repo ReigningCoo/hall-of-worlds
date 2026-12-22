@@ -13,7 +13,7 @@ Whether this run plays sound at all, and the volumes chosen in Settings, Audio, 
 - `SoundPlugin`.
 - `MusicVolume(f32)` (resource): the linear gain music plays at on top of `GlobalVolume`; 0 while Music is muted or `HOW_MUSIC` / `HOW_SOUND` is off, so whatever plays music can stop then.
 - `ChannelVolumes { effects, ambience, interface }` (resource; `of(channel)`): each sound effect channel's linear gain on top of `GlobalVolume`, read by `sfx`.
-- In `common` (`common/audio.rs`): `AudioPrefs` (`Preferences::audio`: `general`, `music`, `effects`, `ambience`, `interface` as percentages, 100, 60, 80, 60 and 50 at first, each with a `_muted` flag), `SoundChannel`, `SoundCue` (`sfx`'s) and `SoundSwitches { sound, music }` (resource; `music_on()`), so `system_menu` reads them without depending on this module.
+- In `common` (`common/audio.rs`): `AudioPrefs` (`Preferences::audio`: `general`, `music`, `effects`, `ambience`, `interface` as percentages, 100, 60, 80, 60 and 50 at first, each with a `_muted` flag; `markers`: `SoundMarkers` (Off, OnlySneaking, On; `shown(sneaking)`), Settings' Sound Markers, read by `sound_marks`), `SoundChannel`, `SoundCue` and `SoundHeard` (`sfx`'s) and `SoundSwitches { sound, music }` (resource; `music_on()`), so `system_menu` reads them without depending on this module.
 
 ## Depends on
 
