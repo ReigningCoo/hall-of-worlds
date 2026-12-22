@@ -26,6 +26,11 @@ pub struct TokenView {
 }
 
 impl TokenView {
+    /// Its base's radius, in 3D units.
+    pub fn radius(&self) -> f32 {
+        self.radius
+    }
+
     /// The entity its 3D model stands on (`ModelAnchor`), for placing things
     /// by the model's height.
     pub fn model_anchor(&self) -> Entity {

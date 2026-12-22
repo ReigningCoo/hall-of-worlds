@@ -23,7 +23,7 @@ const WIDEST: f32 = 3.0;
 const WIDEST_LOW: f32 = 1.6;
 
 /// How big a young plant is against a grown one.
-const YOUNG: f32 = 0.45;
+pub(super) const YOUNG: f32 = 0.45;
 
 /// What shows on the plant besides its leaves.
 #[derive(Clone, Copy, Debug, PartialEq)]

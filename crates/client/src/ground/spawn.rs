@@ -1,6 +1,6 @@
 //! Making a bag's parts, and keeping the list up to date.
 
-use crate::common::DrawOrigin;
+use crate::common::{DrawOrigin, GroundShade};
 use bevy::prelude::*;
 use shared::ground::Load;
 use shared::spot::Spot;
@@ -51,7 +51,10 @@ pub(super) fn spawn_bag(
     let place = Transform::from_xyz(x * CELL_SIZE, 0.0, y * CELL_SIZE);
     let body = Transform::from_rotation(turned);
     let phase = (hash >> 16) as f32 % 100.0;
-    let root = commands.spawn((place, Visibility::Inherited)).id();
+    let shade = GroundShade::Round {
+        radius: size.radius,
+    };
+    let root = commands.spawn((place, Visibility::Inherited, shade)).id();
     let hidden = Visibility::Hidden;
     let parts = [
         commands
