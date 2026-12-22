@@ -7,8 +7,8 @@ use crate::id::Id;
 use crate::item::{ContainerDef, Inventory, ItemKind};
 
 /// Its grid (width, rows) and the most it holds in grams, by size: Claude's
-/// first guesses. A collar's pouch takes a few small things; a belt's two
-/// pouches more; saddlebags far more (owner: "far more storage").
+/// first guesses. A collar's pouch takes a few small things; panniers'
+/// two baskets more; saddlebags far more (owner: "far more storage").
 pub const PACK_LIMITS: [(Tack, Size, (u8, u8), u32); 9] = [
     (Tack::Collar, Size::Small, (2, 1), 1_000),
     (Tack::Collar, Size::Medium, (2, 2), 2_000),

@@ -1,13 +1,30 @@
-//! Tack's pictures (companions' home plan PR 9, `shared::tack`): a collar
-//! with its pouch, a pack belt with a pouch either side, a saddle with its
-//! girth and saddlebags, in its leather's colour. On a beast's model it is
-//! drawn by `body::tack_on`.
+//! Tack's pictures (companions' home plan PR 9, `shared::tack`): the same pieces a
+//! beast's model wears (`body::tack_on`), as they lie on a horse or a donkey, without
+//! the beast: a collar with its pouch, panniers with their pad and baskets, a saddle
+//! with its girth and saddlebags.
 
 use bevy::prelude::*;
-
-use super::Part;
-use super::colours::material;
+use shared::body::Layout;
+use shared::creature::CreatureKind;
 use shared::tack::{Tack, TackForm};
+
+use super::body::{Shaped, tack_on};
+use super::colours::material;
+use super::{CAMERA_AT, CAMERA_UP, Part, VIEW_WIDTH};
+
+/// How much of the picture's width and height it may fill.
+const FILL: f32 = 0.92;
+
+/// Whose it is drawn as, and how it is seen: turned from facing whoever looks, and from
+/// this far above.
+fn posed(tack: Tack) -> (CreatureKind, Quat) {
+    let seen = |turn: f32, above: f32| Quat::from_rotation_x(above) * Quat::from_rotation_y(turn);
+    match tack {
+        Tack::Collar => (CreatureKind::Horse, seen(0.6, 0.75)),
+        Tack::Belt => (CreatureKind::Donkey, seen(0.4, 0.6)),
+        Tack::Saddle => (CreatureKind::Horse, seen(0.95, 0.5)),
+    }
+}
 
 /// Its parts (`Look::Tack`), against the picture's `VIEW_WIDTH` of 2.5.
 pub(super) fn tack_parts(
@@ -15,65 +32,38 @@ pub(super) fn tack_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
-    let [r, g, b] = super::body::tack_colour(form);
-    let leather = materials.add(material([r, g, b]));
-    let dark = materials.add(material([r / 2, g / 2, b / 2]));
-    let mut part = |mesh: Mesh, material: &Handle<StandardMaterial>, transform: Transform| Part {
-        mesh: meshes.add(mesh),
-        material: material.clone(),
-        transform,
+    let (beast, view) = posed(form.tack);
+    let Some(layout) = Layout::of(beast) else {
+        return Vec::new();
     };
-    // Built lying flat, as the pictures' camera looks down on it (`y` up
-    // towards it, `-z` up the picture).
-    let ring = |major: f32, wide: f32| Torus::new(major - wide, major + wide).mesh().build();
-    match form.tack {
-        Tack::Collar => vec![
-            part(ring(0.8, 0.12), &leather, Transform::default()),
-            part(
-                Cuboid::new(0.55, 0.2, 0.45).into(),
-                &dark,
-                Transform::from_xyz(0.0, 0.1, 0.85),
+    let parts = tack_on(&layout, form).0;
+    let corners = || parts.iter().flat_map(|part| part.2.iter().flatten());
+    let (low, high) = corners().fold((Vec3::MAX, Vec3::MIN), |(low, high), corner| {
+        let seen = view * *corner;
+        (low.min(seen), high.max(seen))
+    });
+    let shape = form.tack.kind().def().shape;
+    let (wide, tall) = (shape.width as f32, shape.height as f32);
+    let room = Vec2::new(wide, tall) * VIEW_WIDTH / wide.max(tall) * FILL;
+    let scale = (room / (high - low).truncate()).min_element();
+    let middle = (low + high) / 2.0;
+    // The picture's plane faces the camera, as weapons' do.
+    let camera = Transform::from_translation(CAMERA_AT).looking_at(Vec3::ZERO, CAMERA_UP);
+    parts
+        .into_iter()
+        .map(|(stuff, _, triangles)| Part {
+            mesh: meshes.add(
+                Shaped::from(triangles)
+                    .placed(view, |seen| (seen - middle) * scale)
+                    .mesh(),
             ),
-        ],
-        Tack::Belt => vec![
-            part(
-                ring(0.9, 0.1),
-                &leather,
-                Transform::from_scale(Vec3::new(1.3, 1.0, 0.7)),
-            ),
-            part(
-                Cuboid::new(0.4, 0.3, 0.55).into(),
-                &dark,
-                Transform::from_xyz(-1.15, 0.1, 0.0),
-            ),
-            part(
-                Cuboid::new(0.4, 0.3, 0.55).into(),
-                &dark,
-                Transform::from_xyz(1.15, 0.1, 0.0),
-            ),
-        ],
-        Tack::Saddle => vec![
-            part(
-                Sphere::new(0.7).into(),
-                &leather,
-                Transform::from_xyz(0.0, 0.2, 0.0).with_scale(Vec3::new(0.9, 0.35, 1.3)),
-            ),
-            // The girth across under it.
-            part(
-                Cuboid::new(2.2, 0.06, 0.25).into(),
-                &dark,
-                Transform::default(),
-            ),
-            part(
-                Cuboid::new(0.45, 0.35, 0.7).into(),
-                &dark,
-                Transform::from_xyz(-0.95, 0.1, 0.6),
-            ),
-            part(
-                Cuboid::new(0.45, 0.35, 0.7).into(),
-                &dark,
-                Transform::from_xyz(0.95, 0.1, 0.6),
-            ),
-        ],
-    }
+            // Its straps are seen from inside too, with nobody in them.
+            material: materials.add(StandardMaterial {
+                double_sided: true,
+                cull_mode: None,
+                ..material(stuff.colour(form))
+            }),
+            transform: Transform::from_rotation(camera.rotation),
+        })
+        .collect()
 }

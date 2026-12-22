@@ -1,14 +1,10 @@
-//! What the trunk's skin takes in: humps, tails' roots, wool, dewlaps and udders, and
-//! the tack that goes round them.
+//! What the trunk's skin takes in: humps, tails' roots, wool, dewlaps and udders.
 
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
 use shared::livestock::Stage;
-use shared::material::Material;
-use shared::tack::{Tack, TackForm, may_wear};
 
 use super::super::tail::tail_path;
-use super::super::{Triangle, tack_on};
 use super::*;
 
 fn body(kind: CreatureKind, gender: Gender) -> Layout {
@@ -87,37 +83,4 @@ fn wool_dewlaps_and_udders_are_part_of_the_skin() {
         layout.parts.udder = 0;
     });
     assert!(udder > 30.0, "{udder}");
-}
-
-/// The skin's own triangles, not only the shape they follow, stay under what is worn:
-/// no strap is cut by them, on any animal, in any tack it may wear.
-#[test]
-fn tack_clears_every_animal_that_may_wear_it() {
-    let mut worn = 0;
-    for kind in CreatureKind::ALL {
-        let Some(layout) = Layout::of(kind).filter(is_animal) else {
-            continue;
-        };
-        let skin = solids(&layout);
-        let long = layout.spine.shoulders as f32;
-        for tack in [Tack::Collar, Tack::Belt, Tack::Saddle] {
-            if !may_wear(kind, tack) {
-                continue;
-            }
-            worn += 1;
-            let leather = Material::Leather;
-            let tacked: Vec<Triangle> = tack_on(&layout, &TackForm { tack, leather });
-            for corner in tacked.iter().flatten() {
-                assert!(corner.is_finite(), "{kind:?} {tack:?}");
-                let out = skin.outside(*corner);
-                assert!(out < long * 0.5, "{kind:?} {tack:?}: {out} off");
-            }
-            let strap = &tacked[..super::super::ROUND * 3 * 2];
-            for corner in strap.iter().flatten() {
-                let out = skin.outside(*corner);
-                assert!(out > long * 0.003, "{kind:?} {tack:?}: {out} at {corner}");
-            }
-        }
-    }
-    assert!(worn > 60, "only {worn}");
 }

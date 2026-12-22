@@ -1,12 +1,12 @@
 # Plan: realistic four-legged animals
 
-Four-legged animals' models as one continuous, smooth body with believable anatomy, each recognisable as its kind, in 6 PRs. The owner's decisions (2026-12-21): the whole four-legged body; animals smooth-shaded while people and items stay faceted for now.
+Four-legged animals' models as one continuous, smooth body with believable anatomy, each recognisable as its kind, in 7 PRs. The owner's decisions (2026-12-21): the whole four-legged body; animals smooth-shaded while people and items stay faceted for now. Collars and panniers (PR 4) were added on 2026-12-22: a collar round the neck near the trunk, square to it; a Pack Belt become Panniers, baskets rather than a thin belt.
 
 ## Scope
 
 - **In:** every `Plan::Fourfoot` animal that doesn't sprawl, with its sexes, young, juveniles and castrates, and the centaur's horse half (drawn by the same code).
 - **Out:** crocodile, giant lizard, tortoise, birds, insects, snakes, fish, people and beast peoples: exactly the triangles they had.
-- Drawing only: `shared::body`'s figures don't change in PRs 1 to 4, so hit places, reach and collision don't either. PRs 5 and 6 may adjust `Fourfoot` figures, which feed both.
+- Drawing only: `shared::body`'s figures don't change in PRs 1 to 5, so hit places, reach and collision don't either. PRs 6 and 7 may adjust `Fourfoot` figures, which feed both.
 
 ## PRs
 
@@ -15,9 +15,10 @@ Four-legged animals' models as one continuous, smooth body with believable anato
 | 1 | **One smooth skin** (built): trunk, neck, head, upper legs and their muscles blended into one surface; smooth shading; legs flowing out of the rump and shoulder | |
 | 2 | **Trunk** (built): rounded rump and tail root, humps growing out of the back, dewlap, udder and fleece blended in, tack still fitting; a triangle budget for every skin | 1 |
 | 3 | **Legs and feet** (built): oval sections, real hocks and knees, cloven or single hooves by animal, paws with toes | 1 |
-| 4 | **Heads:** eyes, nostrils, mouth line, cheeks and brow, cupped ears | 1 |
-| 5 | **Livestock, animal by animal:** proportions tuned against references, young and sexes too | 2–4 |
-| 6 | **Wild animals, animal by animal:** the same | 2–4 |
+| 4 | **Collars, panniers and saddles** (built): laid on the skin itself; a collar square to the neck, baskets, saddlebags, a pack frame round a dromedary's hump | 2 |
+| 5 | **Heads:** eyes, nostrils, mouth line, cheeks and brow, cupped ears | 1 |
+| 6 | **Livestock, animal by animal:** proportions tuned against references, young and sexes too | 2–5 |
+| 7 | **Wild animals, animal by animal:** the same | 2–5 |
 
 ## How a skin is made (`item_art/body/skin/`)
 
@@ -32,7 +33,13 @@ Four-legged animals' models as one continuous, smooth body with believable anato
 
 **Legs** (`shank.rs`, `shank/`): the skin ends just above the hock and the knee (`muscles.rs`: `GASKIN`, `FOREARM`), tapering inside the shank, a loft of oval rings (`sections.rs`, from the measured horse and dog) from there to the foot. The shank's first rings are cast onto the skin and shaded with the skin's own ways out (`ring.rs`), so no ring shows where they meet; change a muscle there and the shank follows. A leg thinner than the skin's cubes (rabbits', hares', some young) gets a core up through the arm (`sections::core`). A ring's front and back are given apart, which is what makes a point of hock behind and a flat knee in front. Feet by `Feet` and `Toes`: `hoof.rs` (single, or cloven with dewclaws, hard-edged), `paw.rs` (four toes, a bear five, or a camel's and llama's two pads). `Parts::toes` in `shared::body` says which hoof an animal has; it is for models only.
 
-**Tack** (`tack.rs`) goes round the trunk's rings, then out until it clears the skin (`skin::Skin::clear_of`), fleece and humps too, by a little more the longer the animal, as the skin's flat triangles reach out of its true shape in hollows. A saddle's seat (`tack/seat.rs`) goes between two humps and behind high shoulders. Check the sheets' tack rows after making a body fuller.
+**Tack** (`tack.rs`, `tack/`) is laid on the body's own surface, found by rays from inside it (`fit.rs`), so it fits any beast that may wear it, birds and tortoises too. `strap.rs` is a band pulled tight all round (a collar, a girth), flat over hollows; `sheet.rs` something lying over the back (a pad, a blanket, a seat).
+
+- **Collar** (`collar.rs`): square to the line from the neck's root to the chin, at the lowest of eight places from 0.12 to 0.68 of the way up it that is hardly longer round than the narrowest, so near the trunk on a long neck and in front of the shoulders on a bear or a bison. It moves as the skin under it, its pouch with the neck. Changing a neck or a head moves it: keep some of the neck between those places narrower than the shoulders, and check the collar rows.
+- **Panniers** (`panniers.rs`, `basket.rs`) and **saddlebags** (`saddle.rs`, `satchel.rs`) hang from just outside the widest of the body beside them, tops of the legs included, and move with the trunk.
+- `place.rs` says where a load goes: between two humps, round one (a pad open over it, and for a saddle a wooden pack frame, `frame.rs`), or behind high shoulders.
+
+A piece takes about 320 (collar), 1,140 (panniers) and 940 (saddle) triangles at most, counted apart from the beast's skin; a test holds them to it. Others check that a collar is square to its neck and in its place, and that no skin shows through. Check the sheets' tack rows after making a body fuller.
 
 `Shaped` (`shaped.rs`) carries triangles with their normals through markings, pictures and models. A piece with no normals is faceted, as everything but animals is. Add to it with `add_smooth` (shaded across edges, but for sharp ones) or `add_hard` (hooves, horns).
 
@@ -44,4 +51,4 @@ An ignored test draws every animal in scope: a picture an animal, a row for each
 
 `HOW_DEBUG_SHEETS=<folder> cargo test -p client --lib --features debug-api draw_animal_sheets -- --ignored`
 
-`HOW_DEBUG_SHEETS_ONLY=Pig,Cattle` draws only those. `HOW_DEBUG_SHEETS_LEGS=true` draws the legs close up instead. Beside the pictures, `numbers.txt` has each model's triangles and time to build, and `others.txt` a number for every other body's meshes: compare it with the last to see that nothing out of scope changed. Code: `item_art/tests/animal_sheets/`.
+`HOW_DEBUG_SHEETS_ONLY=Pig,Cattle` draws only those. `HOW_DEBUG_SHEETS_LEGS=true` draws the legs close up instead, and `HOW_DEBUG_SHEETS_TACK=true` only the tack, on every beast that may wear it. Beside the pictures, `numbers.txt` has each model's triangles and time to build, and `others.txt` a number for every other body's meshes: compare it with the last to see that nothing out of scope changed. Code: `item_art/tests/animal_sheets/`.

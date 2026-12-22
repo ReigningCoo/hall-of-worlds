@@ -125,7 +125,7 @@ pub const PRODUCTS: [Product; 40] = [
     moulded(product(K::Scabbard, &[RoundKnife, Awl, Last])),
     buckled(product(K::Frog, &[RoundKnife, Awl]), 1),
     // Pets' tack (companions' home plan PR 9, `shared::tack`): a collar and
-    // a pack belt buckled, a saddle shaped on the Last with saddlebags.
+    // panniers buckled, a saddle shaped on the Last with saddlebags.
     buckled(product(K::PetCollar, &[RoundKnife, Awl]), 1),
     buckled(product(K::PackBelt, &[RoundKnife, Awl]), 2),
     buckled(moulded(product(K::Saddle, &[RoundKnife, Awl, Last])), 2),

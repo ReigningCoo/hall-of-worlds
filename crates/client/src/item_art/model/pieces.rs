@@ -3,10 +3,11 @@
 use bevy::prelude::*;
 use shared::body::{Hair, Layout};
 
-use super::super::body::{Shaped, Triangle, bare_pieces, great_eye};
+use super::super::body::{Hold, Shaped, Triangle, bare_pieces, great_eye, tack_on};
 use super::super::colours::{Colours, FLESH, jelly, material};
 use super::super::morph::blend_colours;
 use super::super::{Look, character};
+use super::bones::BodyPart;
 
 /// How a piece of a model moves.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -94,12 +95,18 @@ pub(super) fn pieces(look: &Look) -> Option<Pieces> {
             let layout = layout.scaled((share * WHOLE as f32) as i32);
             let mut pieces = bare(&layout, *colours, *hair);
             if let Some(tack) = tack {
-                pieces.pieces.push(Piece {
-                    shaped: super::super::body::tack_on(&layout, tack).into(),
-                    material: material(super::super::body::tack_colour(tack)),
-                    bends: Bends::ByPlace,
-                });
-                pieces.pieces.retain(|piece| !piece.shaped.is_empty());
+                let worn = tack_on(&layout, tack).0.into_iter();
+                pieces
+                    .pieces
+                    .extend(worn.map(|(stuff, hold, triangles)| Piece {
+                        shaped: triangles.into(),
+                        material: material(stuff.colour(tack)),
+                        bends: match hold {
+                            Hold::Trunk => Bends::With(BodyPart::TRUNK),
+                            Hold::Neck => Bends::With(BodyPart::NECK),
+                            Hold::Skin => Bends::ByPlace,
+                        },
+                    }));
             }
             Some(pieces)
         }

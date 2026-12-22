@@ -73,15 +73,15 @@ Right-click a wild animal (or hold a finger on it) and choose **Tame**. You hold
 
 A tamed animal keeps its age, so a young one grows up with you. You name it as you would a pet you bought.
 
-### Collars, pack belts and saddles
+### Collars, panniers and saddles
 
 A pet carries things only in what it wears, one piece at a time:
 
 | Piece | Worn | Holds |
 | ----- | ---- | ----- |
-| Pet Collar | Round the neck | A small pouch |
-| Pack Belt | Round the body | A bigger pack |
-| Saddle | On the back; only horses, donkeys, mules, camels, llamas, reindeer and yaks | Saddlebags, with far more room |
+| Pet Collar | Round the neck, a small pouch hanging at the throat | A few small things |
+| Panniers | Over the back, a woven basket hanging either side | A bigger pack |
+| Saddle | On the back with saddlebags behind, or a pack frame round a dromedary's hump; only horses, donkeys, mules, camels, llamas, reindeer and yaks | Far more room |
 
 Each is made in a size for the animal, from Small to Huge, and a bigger animal's holds more. Only animals of Small size or larger can wear one. They are made of leather by Leatherwork, and Inns' stables sell them beside their pets.
 

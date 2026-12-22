@@ -123,3 +123,33 @@ fn people_and_the_wrong_animals_are_refused() {
             .is_ok()
     );
 }
+
+/// A donkey wearing a Pack Belt with three rivets in it, as one was saved before the
+/// belt became Panniers.
+const OLD_BELT: &str = r#"
+(creature:Donkey,outfitted:false,items:[],size:(0,0),own_cells:None,
+worn:[(id:("00000000-0000-6000-8000-000000000001"),kind:PackBelt,
+contents:[(item:(id:("00000000-0000-6000-8000-000000000002"),kind:Rivets,contents:[],
+made:(size:Medium,smallest:Medium,largest:Medium,fingers:None,magical:false),quality:None,
+made_at:None,name:None,set:None,form:None,favour:None,known:(magic:false,favour:false),
+above:[],count:3,quest:None,coating:None,quenched:None,pattern:None,condition:(now:10000,
+ceiling:10000),decay:(part:0,lying_since:None,salted:false),locked:false),x:0,y:0,
+rotation:r#None)],made:(size:Medium,smallest:Small,largest:Large,fingers:None,
+magical:false),quality:None,made_at:None,name:None,set:None,form:Some(Tack((tack:Belt,
+leather:Leather))),favour:None,known:(magic:false,favour:false),above:[],count:1,quest:None,
+coating:None,quenched:None,pattern:None,condition:(now:10000,ceiling:10000),decay:(part:0,
+lying_since:None,salted:false),locked:false)],bin:None,bag_slots:[])
+"#;
+
+#[test]
+fn a_saved_pack_belt_loads_as_panniers_with_its_contents() {
+    let donkey: Inventory = ron::from_str(OLD_BELT).expect("an old save loads");
+    let panniers = &donkey.worn[0];
+    assert_eq!(panniers.kind, ItemKind::PackBelt);
+    assert_eq!(panniers.kind.def().name, "Panniers");
+    assert_eq!(panniers.tack(), Some(Tack::Belt));
+    let [inside] = &panniers.contents[..] else {
+        panic!("{:?}", panniers.contents);
+    };
+    assert_eq!((inside.item.kind, inside.item.count), (ItemKind::Rivets, 3));
+}
