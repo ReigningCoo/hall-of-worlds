@@ -1,8 +1,10 @@
 //! Ears as cups: a leaf of skin rolled in at its edges, open to the front or the side,
 //! its back in the coat's colour (part of the skin) and its hollow in a darker one.
 
+use std::f32::consts::TAU;
+
 use bevy::prelude::*;
-use shared::body::{Ears, HeadShape, Layout, Toes};
+use shared::body::{Ears, HeadShape, Layout, Tail, Toes};
 
 use super::super::Triangle;
 use super::{HeadAxes, crown, on_both, outwards};
@@ -19,6 +21,15 @@ struct Stand {
     /// How wide it is from its root to its tip, in shares.
     outline: [f32; 5],
 }
+
+/// Round the back of an ear, from edge to edge: how far across, and how far out.
+const BACK: [(f32, f32); 5] = [
+    (-1.0, 0.0),
+    (-0.72, 0.72),
+    (0.0, 1.0),
+    (0.72, 0.72),
+    (1.0, 0.0),
+];
 
 const LEAF: [f32; 5] = [0.62, 1.0, 0.92, 0.58, 0.0];
 
@@ -149,15 +160,42 @@ impl Cup {
     }
 }
 
+impl Cup {
+    /// A round spot on the back of both ears, towards the tip, standing this many times
+    /// as far out as the back does.
+    fn spot(&self, off: f32) -> Vec<Triangle> {
+        const ROUND: usize = 8;
+        const AT: f32 = 2.4;
+        let on = |side: f32, along: f32| {
+            let row = (along.floor() as usize).min(self.rows.len() - 2);
+            let share = along - row as f32;
+            let [low, high] = [self.rows[row], self.rows[row + 1]];
+            let (at, half) = (low.0.lerp(high.0, share), low.1.lerp(high.1, share));
+            let deep = low.2.lerp(high.2, share) * (1.0 - side * side * 0.54) * off;
+            at + self.across * side * half - self.open * deep
+        };
+        let rim = |at: usize| {
+            let (sin, cos) = (at as f32 / ROUND as f32 * TAU).sin_cos();
+            on(cos * 0.42, AT + sin * 0.62)
+        };
+        on_both(
+            (0..ROUND)
+                .map(|at| outwards([on(0.0, AT), rim(at), rim(at + 1)], -self.open))
+                .collect(),
+        )
+    }
+}
+
+/// The false eyes a tiger and a leopard have behind them: the black backs of their
+/// ears, and the pale spots on those.
+pub(super) fn false_eyes(layout: &Layout, shape: &HeadShape) -> Option<[Vec<Triangle>; 2]> {
+    let cup = Cup::of(layout, shape).filter(|_| layout.parts.tail_shape == Tail::Cat)?;
+    let over = BACK.map(|(side, back)| (side * 1.03, back * 1.08));
+    Some([cup.sheet(&over, false), cup.spot(1.16)])
+}
+
 /// The backs of both ears, for the skin.
 pub(in crate::item_art::body) fn outsides(layout: &Layout, shape: &HeadShape) -> Vec<Triangle> {
-    const BACK: [(f32, f32); 5] = [
-        (-1.0, 0.0),
-        (-0.72, 0.72),
-        (0.0, 1.0),
-        (0.72, 0.72),
-        (1.0, 0.0),
-    ];
     Cup::of(layout, shape).map_or_else(Vec::new, |cup| cup.sheet(&BACK, false))
 }
 

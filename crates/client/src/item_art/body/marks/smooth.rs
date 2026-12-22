@@ -2,13 +2,13 @@
 //! through is cut along that edge, found on its sides, so the edge is a clean line. Its
 //! neighbour across a side finds the same place on it, so no gap opens between them.
 
-use std::collections::HashMap;
-
+use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 use shared::sheet::Marks;
 
 use super::super::Shaped;
 use super::Body;
+use super::dots::Dots;
 use super::split::{halved, middle_of};
 
 /// How many times a side is halved to find where a marking's edge crosses it.
@@ -23,10 +23,22 @@ struct Corner {
 
 /// The skin's triangles in the coat's colour and in the markings', the same surface.
 pub(super) fn split(body: &Body, marks: &Marks, skin: Shaped) -> (Shaped, Shaped) {
+    let dots = Dots::of(body, marks, &skin);
+    let marks = &Marks {
+        spots: false,
+        rosettes: false,
+        ..*marks
+    };
+    let none = Marks {
+        stripes: false,
+        ..Marks::brindle(marks.colour)
+    };
     let mut marking = Marking {
         body,
         marks,
-        corners: HashMap::new(),
+        dots,
+        only_dots: *marks == none,
+        corners: HashMap::with_capacity(skin.triangles.len()),
         edges: HashMap::new(),
     };
     let mut sides = [Shaped::default(), Shaped::default()];
@@ -66,8 +78,8 @@ pub(super) fn split(body: &Body, marks: &Marks, skin: Shaped) -> (Shaped, Shaped
 
 /// Whether there may be markings smaller than a triangle, or thinner.
 fn is_fine(marks: &Marks) -> bool {
-    let small = marks.stripes || marks.eel || marks.cross || marks.spots;
-    small || marks.lines || marks.rosettes || marks.patches.is_some()
+    let small = marks.stripes || marks.eel || marks.cross;
+    small || marks.lines || marks.patches.is_some()
 }
 
 /// Which corner is the only one marked, or the only one not.
@@ -80,11 +92,12 @@ fn odd_one([a, b, c]: [bool; 3]) -> Option<usize> {
     }
 }
 
-/// A corner's place, as something to look it up by.
-type Key = [u32; 3];
+/// A corner's place, as something to look it up by. A corner on the middle line is at 0
+/// on one side and at −0 on the other, its mirror: both are made 0.
+pub(super) type Key = [u32; 3];
 
-fn key(at: Vec3) -> Key {
-    at.to_array().map(f32::to_bits)
+pub(super) fn key(at: Vec3) -> Key {
+    at.to_array().map(|value| (value + 0.0).to_bits())
 }
 
 /// The markings on a body, remembering what was asked of them: each corner is shared by
@@ -92,13 +105,33 @@ fn key(at: Vec3) -> Key {
 struct Marking<'a> {
     body: &'a Body<'a>,
     marks: &'a Marks,
+    dots: Dots,
+    /// Whether there is nothing but those.
+    only_dots: bool,
     corners: HashMap<Key, bool>,
     edges: HashMap<[Key; 2], Corner>,
 }
 
 impl Marking<'_> {
     fn is_on(&mut self, at: Vec3) -> bool {
-        *(self.corners.entry(key(at))).or_insert_with(|| self.body.marked(self.marks, at))
+        self.dots.has(key(at))
+            || !self.only_dots
+                && *(self.corners.entry(key(at)))
+                    .or_insert_with(|| self.body.marked(self.marks, at))
+    }
+
+    /// The same as a share of the way from the first corner.
+    fn crossing(&mut self, from: Vec3, to: Vec3) -> f32 {
+        let marked = self.is_on(from);
+        let (mut low, mut high) = (0.0, 1.0);
+        for _ in 0..CLOSER {
+            let share = (low + high) / 2.0;
+            match self.body.marked(self.marks, from.lerp(to, share)) == marked {
+                true => low = share,
+                false => high = share,
+            }
+        }
+        (low + high) / 2.0
     }
 
     /// Where the marking's edge crosses the side between these two corners, one of them
@@ -110,16 +143,8 @@ impl Marking<'_> {
         if let Some(edge) = self.edges.get(&side) {
             return *edge;
         }
-        let marked = self.is_on(from.at);
-        let (mut low, mut high) = (0.0, 1.0);
-        for _ in 0..CLOSER {
-            let share = (low + high) / 2.0;
-            match self.body.marked(self.marks, from.at.lerp(to.at, share)) == marked {
-                true => low = share,
-                false => high = share,
-            }
-        }
-        let share = (low + high) / 2.0;
+        let dot = self.dots.edge(from.at, to.at);
+        let share = dot.unwrap_or_else(|| self.crossing(from.at, to.at));
         let edge = Corner {
             at: from.at.lerp(to.at, share),
             out: from.out.lerp(to.out, share).normalize_or_zero(),

@@ -8,7 +8,7 @@
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
-use shared::body::{Coat, Ears, HEAD_RINGS, HeadShape, Layout, RINGS, Ring, Side, Toes};
+use shared::body::{Coat, Ears, Feet, HEAD_RINGS, HeadShape, Layout, RINGS, Ring, Side, Toes};
 
 use super::neck_curve::NeckCurve;
 use super::trunk::Axes;
@@ -148,7 +148,9 @@ pub(super) fn deep_rooted(layout: &Layout) -> bool {
         _ if layout.parts.coat_shape == Coat::Ruff => true,
         Toes::One => true,
         Toes::Pads => !NeckCurve::of(layout).bends(),
-        _ => false,
+        _ if !super::skin::is_animal(layout) => false,
+        _ if layout.parts.feet != Feet::Hooves => layout.parts.ear_shape != Ears::Long,
+        _ => layout.neck.pitch < 50,
     }
 }
 

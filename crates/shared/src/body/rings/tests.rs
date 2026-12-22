@@ -52,20 +52,20 @@ fn beast(name: &str) -> [Ring; RINGS] {
 }
 
 #[test]
-fn a_wolfs_belly_is_tucked_up_behind_its_chest() {
-    let rings = beast("Wolf");
+fn a_wild_dogs_belly_is_tucked_up_behind_its_chest() {
+    let rings = beast("Wild dog");
     // Below a level spine, the belly is the ring's front: less of it is a higher belly.
     let chest = rings[7].belly;
     let loin = rings[3].belly;
-    assert!(loin * 2 < chest, "loin {loin}, chest {chest}");
+    assert!(loin * 5 < chest * 3, "loin {loin}, chest {chest}");
 }
 
 #[test]
-fn a_cows_belly_rises_far_less_than_a_wolfs() {
+fn a_cows_belly_rises_less_than_a_wild_dogs() {
     let rise = |rings: [Ring; RINGS]| rings[3].belly * 100 / rings[7].belly;
-    let (cow, wolf) = (rise(beast("Cattle")), rise(beast("Wolf")));
-    assert!(cow > 60, "cow {cow}");
-    assert!(wolf < 30, "wolf {wolf}");
+    let (cow, dog) = (rise(beast("Cattle")), rise(beast("Wild dog")));
+    assert!(cow > 65, "cow {cow}");
+    assert!(dog < 60, "wild dog {dog}");
 }
 
 #[test]

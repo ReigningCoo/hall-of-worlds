@@ -21,6 +21,8 @@ pub(super) use face::Kind;
 
 /// Eyes, nostrils and the line of the mouth.
 const DARK: [u8; 3] = [24, 18, 16];
+/// The spots behind a tiger's ears.
+const PALE: [u8; 3] = [236, 232, 222];
 const HOOF: [u8; 3] = [62, 53, 46];
 
 /// An animal's details, over a skin of this colour drawn with these triangles; nothing
@@ -39,6 +41,12 @@ pub(in crate::item_art) fn details(layout: &Layout, coat: [u8; 3], drawn: &[Tria
         nose::build(&mut details, &face, coat);
         details.add_smooth(ears::insides(layout, &shape));
         details.paint(shade(coat, 0.45));
+        if let Some([backs, spots]) = ears::false_eyes(layout, &shape) {
+            details.add_smooth(backs);
+            details.paint(DARK);
+            details.add_smooth(spots);
+            details.paint(PALE);
+        }
         horny::build(&mut details, layout, &shape);
     }
     details

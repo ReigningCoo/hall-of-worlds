@@ -20,9 +20,9 @@ pub(super) enum Solid {
 impl Solid {
     fn outside(&self, point: Vec3) -> f32 {
         match self {
-            Solid::Chain(tubes) => (tubes.iter())
-                .map(|tube| tube.outside(point))
-                .fold(f32::MAX, f32::min),
+            Solid::Chain(tubes) => {
+                (tubes.iter()).fold(f32::MAX, |nearest, tube| tube.outside(point, nearest))
+            }
             Solid::Ringed(ringed) => ringed.outside(point),
             Solid::Ball(middle, half) => ball(point - *middle, *half),
         }

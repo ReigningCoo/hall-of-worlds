@@ -24,8 +24,10 @@ pub(in crate::item_art::body) enum Kind {
     Rabbit,
     /// A bear's, with little eyes.
     Bear,
-    /// A dog's or a cat's: eyes to the front, with coloured irises.
+    /// A dog's: eyes to the front, with coloured irises.
     Hunter,
+    /// A cat's: broad and short, with a small nose.
+    Cat,
 }
 
 impl Kind {
@@ -40,6 +42,8 @@ impl Kind {
             (Feet::Hooves, _) => Kind::Cloven,
             (Feet::Plantigrade, _) => Kind::Bear,
             _ if layout.parts.ear_shape == Ears::Long => Kind::Rabbit,
+            // As blunt at the nose as a sixth of its length across.
+            _ if nose.half * 6 > nose.along => Kind::Cat,
             _ => Kind::Hunter,
         }
     }

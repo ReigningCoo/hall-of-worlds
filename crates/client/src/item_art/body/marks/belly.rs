@@ -2,7 +2,7 @@
 //! under the tail, so it ends nowhere in a straight edge.
 
 use bevy::prelude::*;
-use shared::body::{Layout, MAX_BONES};
+use shared::body::{Layout, MAX_BONES, RINGS};
 
 use super::super::super::model::BodyPart;
 use super::super::{point, trunk};
@@ -36,7 +36,12 @@ impl Body<'_> {
         }
         let shoulders = self.layout.spine.shoulders.max(1) as f32;
         let behind = trunk::along(self.layout, at) / shoulders < BEHIND;
-        under < LEG && !behind && under > edge(&self.legs, at, shoulders)
+        // Down the front of the breast, narrower than the throat.
+        let ring = self.layout.spine.rings[RINGS - 1];
+        let breast = trunk::along(self.layout, at) > ring.along as f32
+            && under > 0.35
+            && at.x.abs() < ring.half as f32 * 0.8;
+        breast || under < LEG && !behind && under > edge(&self.legs, at, shoulders)
     }
 }
 

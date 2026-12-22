@@ -1,18 +1,15 @@
 //! The plains' grazers and scavengers' bodies (Bestiary plan PR 8), from the
 //! research's heights and lengths (`docs/context/research-creatures.md`): a
-//! neutral adult's, each sex's in `plains_sexes.rs`. Each is built on a kept
-//! or hunted animal's trunk and head: the bison on the cow's, the antelope
-//! on the sheep's head (on the horse's slimmer trunk), the elk on the
-//! reindeer's build, the dogs on the wolf's, the hyena's back sloping.
+//! neutral adult's, each sex's in `plains_sexes.rs`. Their trunks are drawn in
+//! `game_trunks.rs` and `wild_trunks.rs` and their heads in `wild_heads.rs`; the dogs
+//! have the wolf's head.
 
-use super::super::measured::{COW, DOG, HORSE};
-use super::super::measured_heads::{COW_HEAD, WOLF_HEAD};
+use super::super::measured_heads::WOLF_HEAD;
 use super::super::parts::{Coat, Ears, Feet, Horns, NONE, Parts, Snout, Tail};
-use super::drawn_heads::SHEEP_HEAD;
-use super::drawn_trunks::HYENA as HYENA_TRUNK;
-use super::{Beast, Fourfoot, Plan, plains_sexes};
+use super::wild_heads::{BISON_HEAD, DEER_HEAD, HYENA_HEAD};
+use super::{Beast, Fourfoot, Plan, game_trunks, plains_sexes, wild_trunks};
 
-/// A bison: the cow's trunk, deeper in front, with a hump over the
+/// A bison: low behind and deep in front, with a hump over the
 /// shoulders, the head hung low, short horns, and a shaggy cape, beard and
 /// fringe over the forequarters.
 pub(super) const BISON: Beast = Beast {
@@ -24,10 +21,10 @@ pub(super) const BISON: Beast = Beast {
         fore: [115, 86, 48, 42],
         hind: [128, 100, 54, 46],
         foot: 105,
-        neck: (260, 85, 190),
-        head: (560, 65, &COW_HEAD),
+        neck: (340, 85, 190),
+        head: (600, 62, &BISON_HEAD),
         coat: 45,
-        measured: &COW,
+        measured: &game_trunks::BISON,
     }),
     parts: Parts {
         snout: Snout::Muzzle,
@@ -40,20 +37,19 @@ pub(super) const BISON: Beast = Beast {
         tail_shape: Tail::Thin,
         tail_hair: 150,
         feet: Feet::Hooves,
-        mane: 160,
         beard: 140,
         fringe: 90,
         humps: 1,
         hump: 220,
         hump_along: 1000,
-        coat_shape: Coat::Skirt,
-        coat_length: 120,
+        coat_shape: Coat::Ruff,
+        coat_length: 170,
         ..NONE
     },
     sexes: Some(plains_sexes::BISON),
 };
 
-/// An antelope: slim and long-legged, with the sheep's head, horns swept
+/// An antelope: slim and long-legged, with horns swept
 /// back and a short tufted tail.
 pub(super) const ANTELOPE: Beast = Beast {
     name: "Antelope",
@@ -64,10 +60,10 @@ pub(super) const ANTELOPE: Beast = Beast {
         fore: [42, 32, 16, 13],
         hind: [56, 42, 20, 15],
         foot: 70,
-        neck: (380, 40, 55),
-        head: (300, 40, &SHEEP_HEAD),
+        neck: (460, 30, 55),
+        head: (300, 40, &DEER_HEAD),
         coat: 5,
-        measured: &HORSE,
+        measured: &game_trunks::ANTELOPE,
     }),
     parts: Parts {
         snout: Snout::Muzzle,
@@ -96,10 +92,10 @@ pub(super) const ELK: Beast = Beast {
         fore: [80, 60, 32, 26],
         hind: [104, 80, 40, 30],
         foot: 120,
-        neck: (520, 45, 100),
-        head: (500, 35, &SHEEP_HEAD),
+        neck: (600, 45, 100),
+        head: (500, 35, &DEER_HEAD),
         coat: 25,
-        measured: &HORSE,
+        measured: &game_trunks::ELK,
     }),
     parts: Parts {
         snout: Snout::Muzzle,
@@ -126,10 +122,10 @@ pub(super) const WILD_DOG: Beast = Beast {
         fore: [40, 30, 20, 22],
         hind: [52, 38, 28, 26],
         foot: 90,
-        neck: (190, 65, 70),
+        neck: (255, 45, 70),
         head: (230, 8, &WOLF_HEAD),
         coat: 8,
-        measured: &DOG,
+        measured: &wild_trunks::WILD_DOG,
     }),
     parts: Parts {
         snout: Snout::Long,
@@ -155,15 +151,15 @@ pub(super) const JACKAL: Beast = Beast {
         fore: [28, 22, 15, 15],
         hind: [36, 28, 19, 17],
         foot: 70,
-        neck: (150, 60, 52),
+        neck: (197, 45, 52),
         head: (185, 8, &WOLF_HEAD),
         coat: 12,
-        measured: &DOG,
+        measured: &wild_trunks::WILD_DOG,
     }),
     parts: Parts {
         snout: Snout::Long,
         snout_length: 120,
-        ears: 95,
+        ears: 105,
         ear_shape: Ears::Upright,
         tail: 300,
         tail_shape: Tail::Bushy,
@@ -185,10 +181,10 @@ pub(super) const HYENA: Beast = Beast {
         fore: [62, 48, 30, 30],
         hind: [60, 44, 28, 26],
         foot: 100,
-        neck: (250, 55, 105),
-        head: (300, 12, &WOLF_HEAD),
+        neck: (310, 45, 105),
+        head: (300, 12, &HYENA_HEAD),
         coat: 12,
-        measured: &HYENA_TRUNK,
+        measured: &wild_trunks::HYENA,
     }),
     parts: Parts {
         snout: Snout::Muzzle,

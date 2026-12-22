@@ -8,8 +8,8 @@
 //! through it.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
 
+use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 use shared::body::{Layout, Role};
 

@@ -44,7 +44,10 @@ pub(super) struct Tube {
     to: Section,
     along: Vec3,
     deep: Vec3,
+    across: Vec3,
     long: f32,
+    /// The most it reaches from its middle line.
+    reach: f32,
     /// How round its ends are: 1 as balls, less the flatter.
     round: f32,
 }
@@ -53,12 +56,17 @@ impl Tube {
     pub(super) fn new(from: Section, to: Section) -> Self {
         let way = to.at - from.at;
         let along = way.normalize_or(Vec3::NEG_Y);
+        let deep = along.cross(Vec3::X).normalize_or(Vec3::Z);
+        let half = from.half.max(to.half);
         Tube {
             from,
             to,
             along,
-            deep: along.cross(Vec3::X).normalize_or(Vec3::Z),
+            deep,
+            across: along.cross(deep),
             long: way.length().max(1.0),
+            // To the corner of the box round its thickest place.
+            reach: half.extend(half.min_element()).length(),
             round: 1.0,
         }
     }
@@ -71,15 +79,22 @@ impl Tube {
         }
     }
 
-    pub(super) fn outside(&self, point: Vec3) -> f32 {
+    /// How far a point is outside it, or `nearest` if that is less.
+    pub(super) fn outside(&self, point: Vec3, nearest: f32) -> f32 {
         let from = point - self.from.at;
         let up = from.dot(self.along);
         let share = (up / self.long).clamp(0.0, 1.0);
+        // Never nearer than its middle line is, less the most it reaches from that:
+        // most tubes of a chain are told to be too far by this alone.
+        let clear = nearest + self.reach;
+        let middle = from - self.along * (share * self.long);
+        if clear > 0.0 && middle.length_squared() > clear * clear {
+            return nearest;
+        }
         let half = self.from.half.lerp(self.to.half, share);
-        let across = self.along.cross(self.deep);
         let past = up - share * self.long;
-        let local = Vec3::new(from.dot(across), from.dot(self.deep), past);
-        ball(local, half.extend(half.min_element() * self.round))
+        let local = Vec3::new(from.dot(self.across), from.dot(self.deep), past);
+        ball(local, half.extend(half.min_element() * self.round)).min(nearest)
     }
 
     /// The box it is in.

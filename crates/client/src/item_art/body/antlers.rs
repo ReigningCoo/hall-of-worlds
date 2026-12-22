@@ -17,6 +17,15 @@ const BEAM: [Vec3; 5] = [
     Vec3::new(0.4, 1.05, 0.1),
 ];
 
+/// A stag's, swept back and never forwards.
+const SWEPT: [Vec3; 5] = [
+    Vec3::new(0.0, 0.0, 0.0),
+    Vec3::new(0.2, 0.2, -0.36),
+    Vec3::new(0.38, 0.42, -0.66),
+    Vec3::new(0.44, 0.7, -0.84),
+    Vec3::new(0.36, 0.96, -0.9),
+];
+
 /// The antlers, if the head has any.
 pub(super) fn build(
     triangles: &mut Vec<Triangle>,
@@ -39,6 +48,9 @@ pub(super) fn paths(layout: &Layout, shape: &HeadShape, axes: &HeadAxes) -> Vec<
     let skull = crown(shape);
     let (along, top, half) = (skull.along as f32, skull.back as f32, skull.half as f32);
     let thick = (length * 0.045).max(5.0);
+    // A reindeer has no mane, only its ruff.
+    let stag = layout.parts.mane > 0;
+    let beam_of = if stag { &SWEPT } else { &BEAM };
     let tines = layout.parts.tines.clamp(0, 8) as usize;
     for side in Side::BOTH {
         let out = side.sign() as f32;
@@ -49,7 +61,7 @@ pub(super) fn paths(layout: &Layout, shape: &HeadShape, axes: &HeadAxes) -> Vec<
                 out * (half * 0.5 + share.x * length),
             )
         };
-        let beam: Vec<(Vec3, f32)> = BEAM
+        let beam: Vec<(Vec3, f32)> = beam_of
             .iter()
             .enumerate()
             .map(|(at, &share)| {
@@ -65,9 +77,14 @@ pub(super) fn paths(layout: &Layout, shape: &HeadShape, axes: &HeadAxes) -> Vec<
             } else {
                 0.35 + 0.55 * tine as f32 / tines as f32
             };
-            let share = along_beam(t);
+            // A stag's tines turn up as they reach forwards.
+            let way = match stag {
+                true => (forwards(axes) + Vec3::Y * 0.7).normalize(),
+                false => forwards(axes),
+            };
+            let share = along_beam(beam_of, t);
             let (root, long) = (place(share), length * if tine == 0 { 0.3 } else { 0.22 });
-            let tip = place(share + Vec3::new(0.04, 0.12, 0.0)) + forwards(axes) * long;
+            let tip = place(share + Vec3::new(0.04, 0.12, 0.0)) + way * long;
             let middle = root.lerp(tip, 0.5) + Vec3::Y * long * 0.12;
             paths.push(vec![
                 (root, thick * 0.55),
@@ -80,10 +97,10 @@ pub(super) fn paths(layout: &Layout, shape: &HeadShape, axes: &HeadAxes) -> Vec<
 }
 
 /// The point this share of the way along the beam, as shares of its length.
-fn along_beam(t: f32) -> Vec3 {
+fn along_beam(beam: &[Vec3; 5], t: f32) -> Vec3 {
     let scaled = t.clamp(0.0, 1.0) * (BEAM.len() - 1) as f32;
     let at = (scaled as usize).min(BEAM.len() - 2);
-    BEAM[at].lerp(BEAM[at + 1], scaled - at as f32)
+    beam[at].lerp(beam[at + 1], scaled - at as f32)
 }
 
 /// The head's forwards, level.
