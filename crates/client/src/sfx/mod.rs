@@ -7,18 +7,25 @@
 //! kept for the debug API (`client.sounds`) and the debug menu. See
 //! `docs/context/client/sfx.md`.
 
+mod ambience;
 mod bank;
+mod busy;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
+mod doors;
+mod ground;
 mod heard;
 mod hearing;
+mod items;
 mod library;
 mod loader;
 mod log;
 mod loops;
+mod news;
 mod own_steps;
 mod place;
 mod play;
+mod thunder;
 
 pub use library::SoundKeys;
 pub use log::SoundLog;
@@ -37,7 +44,9 @@ impl Plugin for SfxPlugin {
             .init_asset_loader::<loader::BankLoader>()
             .add_message::<SoundCue>()
             .add_message::<SoundHeard>()
-            .init_resource::<own_steps::LastStep>()
+            .add_message::<crate::common::Footfall>()
+            .init_resource::<doors::SeenDoors>()
+            .init_resource::<thunder::Rolling>()
             .init_resource::<library::Loading>()
             .init_resource::<library::Sounds>()
             .init_resource::<SoundKeys>()
@@ -46,7 +55,19 @@ impl Plugin for SfxPlugin {
             .add_systems(Startup, play::spawn_listener)
             .add_systems(
                 Update,
-                (library::load_banks, own_steps::own_steps, heard::take_heard),
+                (
+                    library::load_banks,
+                    own_steps::footsteps,
+                    heard::take_heard,
+                    news::take_news,
+                    busy::take_busy,
+                    busy::end_busy,
+                    doors::door_sounds,
+                    items::item_sounds,
+                    thunder::thunder,
+                    ambience::weather_loops,
+                    ambience::fire_loops,
+                ),
             )
             .add_systems(
                 Last,
@@ -69,3 +90,5 @@ mod heard_tests;
 mod hearing_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod world_tests;

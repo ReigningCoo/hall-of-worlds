@@ -52,6 +52,7 @@ mod drawn_ground;
 mod dungeon;
 mod fab;
 mod facing;
+mod footfall;
 mod fungus_name;
 mod graphics;
 mod group;
@@ -128,6 +129,7 @@ pub use drawn_ground::{DrawOrigin, DrawnGround};
 pub use dungeon::CurrentDungeon;
 pub use fab::*;
 pub use facing::{FaceTowards, Facing, PlayerCone, PlayerField, PointedAtMap};
+pub use footfall::Footfall;
 pub use fungus_name::{fungus_key_name, fungus_name, item_name};
 pub use graphics::*;
 #[cfg(test)]
