@@ -23,5 +23,6 @@ The tracked quest under the minimap (owner): the quest followed (`quests::follow
 
 ## Notes
 
+- `TRACKED` has no `<form>` round it: each piece names its own `form="tracked"`. The box is placed by `top` and `right`, so a form round it would have no height, and the pointer's search (`dom::Hit`) never looks inside something the pointer is off: no click or tap would reach the box. A test keeps it so.
 - "Return to ..." shows only once every step is done (Claude's choice: it is the next objective then; the Quest Log lists it always).
 - Its words are the Quest Log's: the story's title, `step_text` with counts, `return_text`.

@@ -1,4 +1,6 @@
 use super::lines::{objectives, return_line};
+use super::markup::TRACKED;
+use crate::dom::CheckedNode;
 use crate::quests::tests::entry;
 use bevy::prelude::*;
 use shared::lang::Lang;
@@ -26,6 +28,25 @@ fn once_every_step_is_done_only_returning_is_left() {
     assert!(objectives(&ready, &lang).is_empty());
     let words = return_line(&ready, &lang).unwrap();
     assert!(!words.contains('{'), "{words}");
+}
+
+#[test]
+fn the_markup_is_good() {
+    TRACKED.assert_good();
+}
+
+/// A form (or anything else) round the box would have no height, as the box
+/// is placed, and the pointer's search would stop there: no click or tap on
+/// the box would open the Quest Log.
+#[test]
+fn nothing_is_round_the_box() {
+    let nodes = TRACKED.checked().unwrap();
+    assert!(nodes.iter().any(|node| match node {
+        CheckedNode::Element(element) => {
+            (element.id.as_ref()).is_some_and(|id| id.parts() == ("tracked", "box"))
+        }
+        CheckedNode::Text(_) => false,
+    }));
 }
 
 /// Bevy only finds two parameters clashing when a system starts.
