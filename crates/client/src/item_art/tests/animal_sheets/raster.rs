@@ -9,7 +9,7 @@ use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
-use super::model::{Face, built};
+use super::model::{Face, built, head_of};
 use crate::item_art::Look;
 
 /// A drawing's side in pixels, and how many times finer it is worked out.
@@ -31,6 +31,14 @@ const VIEWS: [(f32, Option<f32>); 8] = [
     (PI / 2.0, Some(0.6)),
 ];
 
+/// What a sheet shows of each animal.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Shown {
+    Whole,
+    Legs,
+    Head,
+}
+
 /// Close up on the legs instead: the end of the body looked at, too (the fore end if it
 /// is true), as large as the half of it nearest the ground.
 const LEG_VIEWS: [(f32, Option<f32>, bool); 8] = [
@@ -44,17 +52,23 @@ const LEG_VIEWS: [(f32, Option<f32>, bool); 8] = [
     (PI / 2.0, Some(0.1), true),
 ];
 
+/// Close up on the head instead: its side, turning to the front, then from behind.
+const HEAD_TURNS: [f32; 8] = [PI / 2.0, 1.15, 0.75, 0.35, 0.0, -0.75, 2.4, PI];
+
+/// What a close-up is on.
+#[derive(Clone, Copy)]
+enum Close {
+    Legs { fore: bool },
+    Around { middle: Vec3, across: f32 },
+}
+
 /// Pixels in rows, each a light's red, green and blue.
 pub(super) struct Sheet {
     wide: usize,
     pixels: Vec<Vec3>,
 }
 
-pub(super) fn sheet(rows: &[(String, Look)], legs: bool) -> Sheet {
-    let views = match legs {
-        true => LEG_VIEWS.map(|(turn, walking, fore)| (turn, walking, Some(fore))),
-        false => VIEWS.map(|(turn, walking)| (turn, walking, None)),
-    };
+pub(super) fn sheet(rows: &[(String, Look)], shown: Shown) -> Sheet {
     let wide = SIDE * VIEWS.len();
     let mut sheet = Sheet {
         wide,
@@ -62,8 +76,18 @@ pub(super) fn sheet(rows: &[(String, Look)], legs: bool) -> Sheet {
     };
     for (row, (_, look)) in rows.iter().enumerate() {
         let built = built(look);
-        for (column, (turn, walking, legs)) in views.into_iter().enumerate() {
-            let drawn = drawing(built.faces(walking), turn, legs);
+        let views = match shown {
+            Shown::Whole => VIEWS.map(|(turn, walking)| (turn, walking, None)),
+            Shown::Legs => {
+                LEG_VIEWS.map(|(turn, walking, fore)| (turn, walking, Some(Close::Legs { fore })))
+            }
+            Shown::Head => {
+                let close = head_of(look).map(|(middle, across)| Close::Around { middle, across });
+                HEAD_TURNS.map(|turn| (turn, None, close))
+            }
+        };
+        for (column, (turn, walking, close)) in views.into_iter().enumerate() {
+            let drawn = drawing(built.faces(walking), turn, close);
             for y in 0..SIDE {
                 let from = (row * SIDE + y) * wide + column * SIDE;
                 sheet.pixels[from..from + SIDE].copy_from_slice(&drawn[y * SIDE..(y + 1) * SIDE]);
@@ -74,8 +98,8 @@ pub(super) fn sheet(rows: &[(String, Look)], legs: bool) -> Sheet {
 }
 
 /// One model from one place, as large as fits whichever way it is turned, or close up
-/// on its fore or hind legs.
-fn drawing(mut faces: Vec<Face>, turn: f32, legs: Option<bool>) -> Vec<Vec3> {
+/// on part of it.
+fn drawing(mut faces: Vec<Face>, turn: f32, close: Option<Close>) -> Vec<Vec3> {
     let view = Quat::from_rotation_x(TILT) * Quat::from_rotation_y(turn);
     let (mut low, mut high) = (Vec3::MAX, Vec3::MIN);
     for corner in faces.iter().flat_map(|face| face.corners) {
@@ -84,7 +108,15 @@ fn drawing(mut faces: Vec<Face>, turn: f32, legs: Option<bool>) -> Vec<Vec3> {
     let mut middle = (low + high) / 2.0;
     let side = SIDE * FINER;
     let mut scale = side as f32 * 0.95 / (high - low).max_element();
-    if let Some(fore) = legs {
+    if let Some(Close::Around {
+        middle: about,
+        across,
+    }) = close
+    {
+        middle = about;
+        scale = side as f32 / across;
+    }
+    if let Some(Close::Legs { fore }) = close {
         let tall = high.y - low.y;
         let feet = (faces.iter().flat_map(|face| face.corners))
             .filter(|corner| corner.y < low.y + tall * 0.05)

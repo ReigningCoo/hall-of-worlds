@@ -21,6 +21,8 @@ use crate::item_art::{Look, character_look_at};
 mod model;
 mod raster;
 
+use raster::Shown;
+
 /// Whether this body is one of the four-legged animals these sheets are about.
 fn is_animal(layout: &Layout) -> bool {
     !layout.parts.sprawl && layout.limbs().any(|limb| limb.role == Role::Foreleg)
@@ -71,7 +73,8 @@ fn rows(kind: CreatureKind, others: bool) -> Vec<(String, Look)> {
 
 /// Draws a sheet of each animal into the folder `HOW_DEBUG_SHEETS`, only those named
 /// in `HOW_DEBUG_SHEETS_ONLY` (`Pig,Horse`) if it is set, close up on their legs with
-/// `HOW_DEBUG_SHEETS_LEGS=true`, only the rows in tack of everything that wears any
+/// `HOW_DEBUG_SHEETS_LEGS=true` or on their heads with `HOW_DEBUG_SHEETS_HEADS=true`,
+/// only the rows in tack of everything that wears any
 /// with `HOW_DEBUG_SHEETS_TACK=true`, and `numbers.txt`: each
 /// row's model's triangles and the quickest of a few times building it; and
 /// `others.txt`, a number for every other body's meshes, the same as before unless
@@ -83,7 +86,12 @@ fn draw_animal_sheets() {
     std::fs::create_dir_all(&folder).expect("the folder");
     let only = std::env::var("HOW_DEBUG_SHEETS_ONLY").unwrap_or_default();
     let on = |name: &str| std::env::var(name).is_ok_and(|on| on == "true");
-    let (legs, tack) = (on("HOW_DEBUG_SHEETS_LEGS"), on("HOW_DEBUG_SHEETS_TACK"));
+    let tack = on("HOW_DEBUG_SHEETS_TACK");
+    let shown = match () {
+        _ if on("HOW_DEBUG_SHEETS_LEGS") => Shown::Legs,
+        _ if on("HOW_DEBUG_SHEETS_HEADS") => Shown::Head,
+        _ => Shown::Whole,
+    };
     let rows = |kind| {
         let mut rows = rows(kind, tack);
         rows.retain(|(_, look)| !tack || matches!(look, Look::Body { tack: Some(_), .. }));
@@ -105,7 +113,7 @@ fn draw_animal_sheets() {
             let folder = &folder;
             scope.spawn(move || {
                 for (kind, rows) in animals {
-                    raster::sheet(rows, legs).save(&folder.join(format!("{kind:?}.png")));
+                    raster::sheet(rows, shown).save(&folder.join(format!("{kind:?}.png")));
                 }
             });
         }

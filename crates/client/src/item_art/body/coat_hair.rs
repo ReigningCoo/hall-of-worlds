@@ -8,16 +8,31 @@ use bevy::prelude::*;
 use shared::body::{Layout, Wings};
 
 use super::trunk;
-use super::{HeadAxes, Triangle, crown, limb, point};
+use super::{HeadAxes, Shaped, Skin, Triangle, crown, limb, point};
+
+mod mane;
 
 /// Steps along the neck for the mane.
 const STEPS: usize = 8;
 
-/// The mane and tail hair this layout has, if any.
-pub(in crate::item_art) fn coat_hair(layout: &Layout) -> Vec<Triangle> {
+/// An animal's mane alone, for what is strapped over it; none for another body's.
+pub(super) fn mane_on(layout: &Layout, skin: &Skin) -> Vec<Triangle> {
     let mut triangles = Vec::new();
-    if layout.parts.mane > 0 {
-        mane(&mut triangles, layout, layout.parts.mane as f32);
+    if let (Some(shape), true) = (&layout.head.shape, layout.parts.mane > 0) {
+        mane::build(&mut triangles, layout, shape, skin);
+    }
+    triangles
+}
+
+/// The mane and tail hair this layout has, if any: an animal's shaded smooth, as its
+/// skin is.
+pub(in crate::item_art) fn coat_hair(layout: &Layout) -> Shaped {
+    let mut triangles = Vec::new();
+    let skin = (layout.parts.mane > 0).then(|| Skin::of(layout)).flatten();
+    match (skin, &layout.head.shape) {
+        (Some(skin), Some(shape)) => mane::build(&mut triangles, layout, shape, &skin),
+        _ if layout.parts.mane > 0 => mane(&mut triangles, layout, layout.parts.mane as f32),
+        _ => {}
     }
     if layout.parts.tail_hair > 0 && layout.parts.tail > 0 {
         tail_hair(&mut triangles, layout, layout.parts.tail_hair as f32);
@@ -26,7 +41,12 @@ pub(in crate::item_art) fn coat_hair(layout: &Layout) -> Vec<Triangle> {
         beard(&mut triangles, layout, layout.parts.beard as f32);
     }
     super::coat_shape::skirt(&mut triangles, layout);
-    triangles
+    if super::skin::is_animal(layout) {
+        let mut hair = Shaped::default();
+        hair.add_smooth(triangles);
+        return hair;
+    }
+    triangles.into()
 }
 
 /// A tuft hanging from under the chin of a measured head, a little forwards; a
@@ -71,8 +91,7 @@ fn breast_beard(triangles: &mut Vec<Triangle>, layout: &Layout, long: f32) {
     );
 }
 
-/// Along the top of the neck from the withers to behind the ears, a ridge falling a
-/// little way down each side; both faces drawn, as feathers are.
+/// On any other body: along the top of the neck to behind the ears, a ridge falling a little way down each side; both faces drawn, as feathers are.
 fn mane(triangles: &mut Vec<Triangle>, layout: &Layout, hang: f32) {
     let base = trunk::neck_root(layout);
     // To behind the ears: the top of a measured skull, or above the chin.

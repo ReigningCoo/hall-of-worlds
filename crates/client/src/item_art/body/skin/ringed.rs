@@ -4,11 +4,12 @@
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
-use shared::body::{Coat, Layout, RINGS, Ring};
+use shared::body::{Coat, HEAD_RINGS, Layout, RINGS, Ring};
 
 use super::super::head::{HeadAxes, neck_rings};
 use super::super::trunk::Axes;
 use super::blend::{Blend, Solid};
+use super::face;
 use super::solid::{Section, Tube, ball};
 
 /// How far past its last ring a solid is rounded, in that ring's smaller half size.
@@ -22,6 +23,8 @@ const RUMP_FROM: f32 = 0.5;
 const WOOL_UNDER: f32 = 0.35;
 const LOCKS: f32 = 0.15;
 const LOCKS_APART: f32 = 0.23;
+/// How far out of the middle of the neck a head's back end may be, in the neck's radius.
+const TUCKED: f32 = 0.6;
 
 /// How steeply the back still climbs past the rump, 0 on most animals to 1 on a
 /// rabbit, whose rump is not rounded off nor its tail high on it.
@@ -165,6 +168,24 @@ pub(super) fn trunk(blend: &mut Blend, layout: &Layout) {
     blend.add(Solid::Ringed(solid), 1.0);
 }
 
+/// A head's rings with its back end no further out of the neck's crest than the neck
+/// is thick, or it would stand out behind the ears as a lump. `along` and `up` are how
+/// much of a step each way is out of the crest.
+fn behind_neck(rings: &[Ring; HEAD_RINGS], along: f32, up: f32, thick: f32) -> [Ring; HEAD_RINGS] {
+    let mut rings = *rings;
+    if along > -0.1 {
+        return rings;
+    }
+    let top = (rings[0].back - rings[0].belly) as f32 / 2.0;
+    let furthest = ((thick * TUCKED - top * up) / along) as i32;
+    if furthest > rings[0].along {
+        rings[0].along = furthest.min(rings[2].along - 2);
+        let second = (rings[0].along + rings[2].along) / 2;
+        rings[1].along = rings[1].along.max(second);
+    }
+    rings
+}
+
 /// The neck, flowing out of the trunk and into the head, and a measured head.
 pub(super) fn neck_and_head(blend: &mut Blend, layout: &Layout) {
     let Some(shape) = layout.head.shape.filter(|_| layout.head.length > 0) else {
@@ -183,6 +204,9 @@ pub(super) fn neck_and_head(blend: &mut Blend, layout: &Layout) {
     let origin = axes.at(0.0, 0.0, 0.0);
     let up = axes.at(0.0, 1.0, 0.0) - origin;
     let along = axes.at(1.0, 0.0, 0.0) - origin;
-    let solid = Ringed::new(origin, along, -up, &shape.rings);
-    blend.add(Solid::Ringed(solid), thick * 0.3);
+    let crest = -rings[2].2.normalize_or(Vec3::NEG_Y);
+    let behind = behind_neck(&shape.rings, along.dot(crest), up.dot(crest), thick);
+    let solid = Ringed::new(origin, along, -up, &behind);
+    blend.add_fine(Solid::Ringed(solid), thick * 0.3);
+    face::build(blend, layout, &shape);
 }

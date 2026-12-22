@@ -1,0 +1,88 @@
+//! Eyes: each a low dome on the skin with a glint, inside dark lids: dark all over on
+//! grazers, whose great pupils are all one sees of them, with a coloured iris on hunters.
+
+use std::f32::consts::TAU;
+
+use bevy::prelude::*;
+
+use super::super::{Shaped, Triangle};
+use super::face::{Face, Kind, Spot};
+use super::{DARK, on_both, outwards, shade};
+
+const GLINT: [u8; 3] = [236, 236, 230];
+const AMBER: [u8; 3] = [196, 138, 44];
+
+/// Where an eye is and how big: its share of the way to the nose, how many degrees up
+/// round the head, how far it is turned to the front, and its half length as a share of
+/// the head's.
+fn place(kind: Kind) -> (f32, f32, f32, f32) {
+    match kind {
+        Kind::Horse => (0.3, 34.0, 0.0, 0.05),
+        Kind::Camel => (0.32, 36.0, 0.0, 0.05),
+        Kind::Cloven => (0.36, 32.0, 0.1, 0.055),
+        Kind::Pig => (0.42, 42.0, 0.2, 0.035),
+        Kind::Rabbit => (0.42, 24.0, 0.0, 0.1),
+        Kind::Bear => (0.48, 46.0, 0.5, 0.038),
+        Kind::Hunter => (0.48, 44.0, 0.5, 0.062),
+    }
+}
+
+pub(super) fn build(details: &mut Shaped, face: &Face, coat: [u8; 3]) {
+    let (share, turn, front, size) = place(face.kind);
+    let (up, across) = turn.to_radians().sin_cos();
+    let spot = face.on(face.inside(share), face.way(across, up, front));
+    let eye = Eye::of(face, spot, size * face.long);
+    let mut add = |part: Vec<Triangle>, colour| {
+        details.add_smooth(on_both(part));
+        details.paint(colour);
+    };
+    add(eye.dome(1.3, 0.1, 0.25, 6), shade(coat, 0.35));
+    if face.kind == Kind::Hunter {
+        add(eye.dome(0.95, 0.25, 0.35, 6), AMBER);
+        add(eye.dome(0.42, 0.5, 0.12, 5), DARK);
+    } else {
+        add(eye.dome(1.0, 0.25, 0.4, 6), DARK);
+    }
+    add(vec![eye.glint()], GLINT);
+}
+
+/// An eye's place, with directions along it (towards the nose) and up it.
+struct Eye {
+    spot: Spot,
+    along: Vec3,
+    up: Vec3,
+    half: f32,
+}
+
+impl Eye {
+    fn of(face: &Face, spot: Spot, half: f32) -> Self {
+        let (along, across) = spot.along(face.way(0.0, 0.12, 1.0));
+        Eye {
+            spot,
+            along,
+            up: across * across.y.signum(),
+            half,
+        }
+    }
+
+    /// A low dome this share of the eye's size, its rim this far off the skin and
+    /// bulging this much more, in half lengths.
+    fn dome(&self, size: f32, off: f32, bulge: f32, points: usize) -> Vec<Triangle> {
+        let size = size * self.half;
+        let top = self.spot.off((off + bulge) * self.half);
+        let rim = |at: usize| {
+            let (sin, cos) = (at as f32 / points as f32 * TAU).sin_cos();
+            let on = self.along * cos * size + self.up * sin * size * 0.8;
+            self.spot.off(off * self.half) + on
+        };
+        (0..points)
+            .map(|at| outwards([rim(at), rim((at + 1) % points), top], self.spot.out))
+            .collect()
+    }
+
+    fn glint(&self) -> Triangle {
+        let middle = self.spot.off(self.half * 0.66);
+        let at = |along: f32, up: f32| middle + (self.along * along + self.up * up) * self.half;
+        outwards([at(0.0, 0.2), at(0.4, 0.2), at(0.2, 0.52)], self.spot.out)
+    }
+}

@@ -53,10 +53,13 @@ impl Colours {
     }
 }
 
-/// A darker shade of a coat, for its long hair.
 /// Bare red skin: a comb, wattles, a snood, caruncles.
 pub(super) const FLESH: [u8; 3] = [190, 44, 38];
 
+/// For a piece whose triangles have colours of their own, which this lets through.
+pub(super) const PAINTED: [u8; 3] = [255; 3];
+
+/// A darker shade of a coat, for its long hair.
 pub(super) const fn darker(rgb: [u8; 3]) -> [u8; 3] {
     const fn shade(value: u8) -> u8 {
         (value as u16 * 2 / 5) as u8

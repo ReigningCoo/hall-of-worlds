@@ -70,7 +70,8 @@ fn bends(horns: Horns) -> Option<[(Vec3, f32); 2]> {
     })
 }
 
-fn paths(layout: &Layout, shape: &HeadShape, axes: &HeadAxes) -> Vec<Vec<(Vec3, f32)>> {
+/// As `horns_of`, on a head with this outline.
+pub(super) fn paths(layout: &Layout, shape: &HeadShape, axes: &HeadAxes) -> Vec<Vec<(Vec3, f32)>> {
     let parts = layout.parts;
     let horn = parts.horn_length as f32;
     let skull = crown(shape);

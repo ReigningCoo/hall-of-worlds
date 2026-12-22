@@ -61,14 +61,18 @@ struct Joined {
 
 /// Every solid of a skin.
 #[derive(Clone, Debug, Default)]
-pub(super) struct Blend(Vec<Joined>);
+pub(super) struct Blend {
+    solids: Vec<Joined>,
+    /// The box in which it is drawn finer: its head.
+    pub(super) fine: [Vec3; 2],
+}
 
 impl Blend {
     /// Adds a solid, its join with the rest rounded over about `soft` millimetres.
     pub(super) fn add(&mut self, solid: Solid, soft: f32) {
         let soft = soft.max(1.0);
         let [low, high] = solid.bounds();
-        self.0.push(Joined {
+        self.solids.push(Joined {
             solid,
             soft,
             low: low - soft,
@@ -76,11 +80,17 @@ impl Blend {
         });
     }
 
+    /// The same for a head, drawn finer than the rest.
+    pub(super) fn add_fine(&mut self, solid: Solid, soft: f32) {
+        self.fine = solid.bounds();
+        self.add(solid, soft);
+    }
+
     /// How far a point is outside the skin (negative inside), the same on both sides.
     pub(super) fn outside(&self, point: Vec3) -> f32 {
         let point = Vec3::new(point.x.abs(), point.y, point.z);
         let mut nearest = f32::MAX;
-        for joined in &self.0 {
+        for joined in &self.solids {
             // Outside its box, a solid is at least as far off as the box is.
             let to_box = (joined.low - point).max(point - joined.high);
             if to_box.max(Vec3::ZERO).length() > nearest.max(0.0) {
@@ -95,7 +105,7 @@ impl Blend {
 
     /// The box the skin is in, with room for its joins.
     pub(super) fn bounds(&self) -> [Vec3; 2] {
-        (self.0.iter()).fold([Vec3::MAX, Vec3::MIN], |[low, high], joined| {
+        (self.solids.iter()).fold([Vec3::MAX, Vec3::MIN], |[low, high], joined| {
             [low.min(joined.low), high.max(joined.high)]
         })
     }

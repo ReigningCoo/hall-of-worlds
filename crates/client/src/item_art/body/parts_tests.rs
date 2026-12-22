@@ -18,7 +18,7 @@ fn adds(before: Layout, change: impl Fn(&mut Layout), group: usize) -> Layout {
     let mut after = before;
     change(&mut after);
     let count = |layout: &Layout| {
-        morph::pieces(layout, Hair::NONE, None)[group]
+        morph::pieces(layout, Hair::NONE, &Colours::PLAIN)[group]
             .triangles
             .len()
     };
@@ -35,7 +35,7 @@ fn adds(before: Layout, change: impl Fn(&mut Layout), group: usize) -> Layout {
 fn fits(layout: &Layout) {
     let (wide, long) = cells(layout);
     let per_cell = VIEW_WIDTH / (wide.max(long) as f32);
-    for corner in fit::fitted(layout, 1750, Hair::NONE, None)
+    for corner in fit::fitted(layout, 1750, Hair::NONE, &Colours::PLAIN)
         .iter()
         .flat_map(Shaped::corners)
     {
@@ -47,16 +47,18 @@ fn fits(layout: &Layout) {
 
 const SKIN: usize = 0;
 const FEATHERS: usize = 3;
+const DETAILS: usize = 7;
 const MANE: usize = 5;
 const FLESH: usize = 6;
 
 #[test]
 fn antlers_rise_above_the_head_with_their_tines() {
-    let plain = adds(cattle(), |l| l.parts.antlers = 700, SKIN);
-    let tined = adds(plain, |l| l.parts.tines = 4, SKIN);
+    let plain = adds(cattle(), |l| l.parts.antlers = 700, DETAILS);
+    let tined = adds(plain, |l| l.parts.tines = 4, DETAILS);
     let top = |layout: &Layout| {
-        build(layout)
-            .corners()
+        let skin = build(layout);
+        let details = details(layout, Colours::PLAIN.skin, &skin.triangles);
+        (skin.corners().chain(details.corners()))
             .map(|corner| corner.y)
             .fold(f32::MIN, f32::max)
     };
@@ -116,12 +118,7 @@ fn a_beard_and_a_skirt_are_long_hair_off_the_ground() {
         |l| (l.parts.coat_shape, l.parts.coat_length) = (Coat::Skirt, 2000),
         MANE,
     );
-    assert!(
-        coat_hair(&yak)
-            .iter()
-            .flatten()
-            .all(|corner| corner.y > 0.0)
-    );
+    assert!(coat_hair(&yak).corners().all(|corner| corner.y > 0.0));
 }
 
 #[test]
@@ -140,7 +137,7 @@ fn combs_wattles_snoods_and_caruncles_are_bare_red_skin() {
 fn a_bill_tusks_and_webbed_feet_are_drawn() {
     // A beak is in the head's rings; a bill is drawn past them.
     adds(hen(), |l| l.parts.snout = Snout::Bill, SKIN);
-    adds(cattle(), |l| l.parts.tusks = 120, SKIN);
+    adds(cattle(), |l| l.parts.tusks = 120, DETAILS);
     // Three toes and webs between, in place of four toes.
     let mut webbed = hen();
     webbed.parts.feet = Feet::Webbed;
