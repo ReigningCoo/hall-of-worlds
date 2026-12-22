@@ -6,7 +6,7 @@ parent: Gameplay
 
 # Sound
 
-The game plays music and sound effects. What a sound effect tells you depends on what your character can hear, and every sound heard on the map can be shown as a marker, so you can play with the sound off. Only the interface's sounds play so far; the world's, fights' and spells' sounds are coming, and every place they will play is already in the game, ready for them or for a mod.
+The game plays music and sound effects. What a sound effect tells you depends on what your character can hear, and every sound heard on the map can be shown as a marker, so you can play with the sound off. Footsteps, doors, things you handle, trades, tree felling, hits, blocks and traps have sounds, and so does the interface. Weather, fires, spells, weapon swings and creatures' voices don't yet, but every place they will play is already in the game, ready for them or for a mod.
 
 ## Settings
 
@@ -57,11 +57,11 @@ Each key's entry has:
 
 | Field | Meaning |
 | --- | --- |
-| `files` | The sound files, from the `assets` folder; one is picked at random each time. Ogg Vorbis files are best. |
-| `gain` | How loud: 1 as recorded (the first choice), 0.5 half as loud. |
-| `pitch` | How far the pitch may stray each time, as a share: 0.05 is up to 5% higher or lower. 0 at first. |
-| `channel` | Which slider it follows: `Effects` (the first choice), `Ambience` or `Interface`. |
-| `looped` | `true` for a sound that plays round and round while it lasts, such as rain or a fire. |
+| `files` | None yet |
+| `gain` | None yet |
+| `pitch` | None yet |
+| `channel` | None yet |
+| `looped` | None yet |
 
 **Fallback:** a key with no entry plays its parent's sound, the key with its last part taken off: `combat.hit.cut.hard` plays `combat.hit.cut`'s, then `combat.hit`'s, then `combat`'s. A key with nothing at any level plays nothing. So one entry for `step` gives every footstep a sound, and an entry for `step.snow` gives snow its own. Keys only differ where a sound could differ, so a bank can be as broad or as fine as you like.
 
@@ -99,17 +99,17 @@ Footsteps, yours and others', by the ground underfoot (snow where it lies).
 
 | Key | Sound |
 | --- | --- |
-| `step.dirt` | None yet |
-| `step.floor` | None yet |
-| `step.grass` | None yet |
-| `step.gravel` | None yet |
-| `step.ice` | None yet |
-| `step.mud` | None yet |
-| `step.snow` | None yet |
-| `step.stone` | None yet |
-| `step.stone.rough` | None yet |
+| `step.dirt` | Its own |
+| `step.floor` | Its own |
+| `step.grass` | Its own |
+| `step.gravel` | Its own |
+| `step.ice` | Its own |
+| `step.mud` | Its own |
+| `step.snow` | Its own |
+| `step.stone` | Its own |
+| `step.stone.rough` | `step.stone`'s |
 | `step.water` | None yet |
-| `step.wood` | None yet |
+| `step.wood` | Its own |
 
 ### `door`
 
@@ -117,11 +117,11 @@ Doors opening, closing and breaking, and a locked or stuck one refusing you.
 
 | Key | Sound |
 | --- | --- |
-| `door.break` | None yet |
-| `door.close` | None yet |
-| `door.locked` | None yet |
-| `door.open` | None yet |
-| `door.stuck` | None yet |
+| `door.break` | Its own |
+| `door.close` | Its own |
+| `door.locked` | Its own |
+| `door.open` | Its own |
+| `door.stuck` | Its own |
 
 ### `item`
 
@@ -129,13 +129,13 @@ Things you handle: picking up, dropping, wearing, taking off, moving, throwing a
 
 | Key | Sound |
 | --- | --- |
-| `item.bin` | None yet |
-| `item.drop` | None yet |
-| `item.move` | None yet |
-| `item.pick_up` | None yet |
+| `item.bin` | Its own |
+| `item.drop` | Its own |
+| `item.move` | Its own |
+| `item.pick_up` | Its own |
 | `item.pour` | None yet |
-| `item.take_off` | None yet |
-| `item.wear` | None yet |
+| `item.take_off` | Its own |
+| `item.wear` | Its own |
 
 ### `busy`
 
@@ -156,8 +156,8 @@ Felling a tree: each chop, and its fall.
 
 | Key | Sound |
 | --- | --- |
-| `tree.chop` | None yet |
-| `tree.fall` | None yet |
+| `tree.chop` | Its own |
+| `tree.fall` | Its own |
 
 ### `pick`
 
@@ -165,10 +165,10 @@ Picking a plant, by what was picked.
 
 | Key | Sound |
 | --- | --- |
-| `pick.fruit` | None yet |
-| `pick.fungus` | None yet |
-| `pick.herb` | None yet |
-| `pick.vegetable` | None yet |
+| `pick.fruit` | `pick`'s |
+| `pick.fungus` | `pick`'s |
+| `pick.herb` | `pick`'s |
+| `pick.vegetable` | `pick`'s |
 
 ### `butcher`
 
@@ -176,7 +176,7 @@ A part taken from a body.
 
 | Key | Sound |
 | --- | --- |
-| `butcher.taken` | None yet |
+| `butcher.taken` | Its own |
 
 ### `trade`
 
@@ -184,8 +184,8 @@ A trade completed: coins paid, or things exchanged.
 
 | Key | Sound |
 | --- | --- |
-| `trade.coins` | None yet |
-| `trade.exchange` | None yet |
+| `trade.coins` | Its own |
+| `trade.exchange` | Its own |
 
 ### `weather`
 
@@ -213,7 +213,7 @@ Fights: swings by weapon, bows drawn and loosed, hits by the way they harm and w
 
 | Key | Sound |
 | --- | --- |
-| `combat.block` | None yet |
+| `combat.block` | Its own |
 | `combat.critical` | None yet |
 | `combat.defend` | None yet |
 | `combat.draw` | None yet |
@@ -230,31 +230,31 @@ Fights: swings by weapon, bows drawn and loosed, hits by the way they harm and w
 | `combat.draw.spear_thrower` | None yet |
 | `combat.harm.bleed` | None yet |
 | `combat.harm.poison` | None yet |
-| `combat.hit` | None yet |
-| `combat.hit.blunt` | None yet |
-| `combat.hit.blunt.flesh` | None yet |
-| `combat.hit.blunt.flesh.glance` | None yet |
-| `combat.hit.blunt.glance` | None yet |
-| `combat.hit.blunt.hard` | None yet |
-| `combat.hit.blunt.hard.glance` | None yet |
-| `combat.hit.blunt.soft` | None yet |
-| `combat.hit.blunt.soft.glance` | None yet |
-| `combat.hit.cut` | None yet |
-| `combat.hit.cut.flesh` | None yet |
-| `combat.hit.cut.flesh.glance` | None yet |
-| `combat.hit.cut.glance` | None yet |
-| `combat.hit.cut.hard` | None yet |
-| `combat.hit.cut.hard.glance` | None yet |
-| `combat.hit.cut.soft` | None yet |
-| `combat.hit.cut.soft.glance` | None yet |
-| `combat.hit.stab` | None yet |
-| `combat.hit.stab.flesh` | None yet |
-| `combat.hit.stab.flesh.glance` | None yet |
-| `combat.hit.stab.glance` | None yet |
-| `combat.hit.stab.hard` | None yet |
-| `combat.hit.stab.hard.glance` | None yet |
-| `combat.hit.stab.soft` | None yet |
-| `combat.hit.stab.soft.glance` | None yet |
+| `combat.hit` | Its own |
+| `combat.hit.blunt` | Its own |
+| `combat.hit.blunt.flesh` | `combat.hit.blunt`'s |
+| `combat.hit.blunt.flesh.glance` | `combat.hit.blunt`'s |
+| `combat.hit.blunt.glance` | `combat.hit.blunt`'s |
+| `combat.hit.blunt.hard` | Its own |
+| `combat.hit.blunt.hard.glance` | `combat.hit.blunt.hard`'s |
+| `combat.hit.blunt.soft` | Its own |
+| `combat.hit.blunt.soft.glance` | `combat.hit.blunt.soft`'s |
+| `combat.hit.cut` | Its own |
+| `combat.hit.cut.flesh` | `combat.hit.cut`'s |
+| `combat.hit.cut.flesh.glance` | `combat.hit.cut`'s |
+| `combat.hit.cut.glance` | Its own |
+| `combat.hit.cut.hard` | Its own |
+| `combat.hit.cut.hard.glance` | `combat.hit.cut.hard`'s |
+| `combat.hit.cut.soft` | Its own |
+| `combat.hit.cut.soft.glance` | `combat.hit.cut.soft`'s |
+| `combat.hit.stab` | Its own |
+| `combat.hit.stab.flesh` | `combat.hit.stab`'s |
+| `combat.hit.stab.flesh.glance` | `combat.hit.stab`'s |
+| `combat.hit.stab.glance` | Its own |
+| `combat.hit.stab.hard` | Its own |
+| `combat.hit.stab.hard.glance` | `combat.hit.stab.hard`'s |
+| `combat.hit.stab.soft` | Its own |
+| `combat.hit.stab.soft.glance` | `combat.hit.stab.soft`'s |
 | `combat.killed` | None yet |
 | `combat.loose` | None yet |
 | `combat.loose.blowgun` | None yet |
@@ -270,8 +270,8 @@ Fights: swings by weapon, bows drawn and loosed, hits by the way they harm and w
 | `combat.loose.spear_thrower` | None yet |
 | `combat.miss` | None yet |
 | `combat.shot.holds` | None yet |
-| `combat.shot.land` | None yet |
-| `combat.shot.land.shatter` | None yet |
+| `combat.shot.land` | Its own |
+| `combat.shot.land.shatter` | Its own |
 | `combat.swing.bash` | None yet |
 | `combat.swing.blade.axe` | None yet |
 | `combat.swing.blade.dagger` | None yet |
@@ -396,22 +396,22 @@ Traps going off (by device), their bursts, and disarming and setting them.
 | `trap.burst.dust` | None yet |
 | `trap.burst.fire` | None yet |
 | `trap.burst.spores` | None yet |
-| `trap.disarm.done` | None yet |
-| `trap.disarm.failed` | None yet |
-| `trap.set` | None yet |
-| `trap.spring` | None yet |
-| `trap.spring.alarm` | None yet |
-| `trap.spring.arrow` | None yet |
-| `trap.spring.deadfall` | None yet |
-| `trap.spring.flaming` | None yet |
-| `trap.spring.gas` | None yet |
-| `trap.spring.jaws` | None yet |
-| `trap.spring.needle` | None yet |
-| `trap.spring.net` | None yet |
-| `trap.spring.pit` | None yet |
-| `trap.spring.snare` | None yet |
-| `trap.spring.spikes` | None yet |
-| `trap.spring.trapdoor` | None yet |
+| `trap.disarm.done` | Its own |
+| `trap.disarm.failed` | Its own |
+| `trap.set` | Its own |
+| `trap.spring` | Its own |
+| `trap.spring.alarm` | Its own |
+| `trap.spring.arrow` | `trap.spring`'s |
+| `trap.spring.deadfall` | Its own |
+| `trap.spring.flaming` | `trap.spring`'s |
+| `trap.spring.gas` | `trap.spring`'s |
+| `trap.spring.jaws` | Its own |
+| `trap.spring.needle` | `trap.spring`'s |
+| `trap.spring.net` | `trap.spring`'s |
+| `trap.spring.pit` | `trap.spring`'s |
+| `trap.spring.snare` | `trap.spring`'s |
+| `trap.spring.spikes` | Its own |
+| `trap.spring.trapdoor` | Its own |
 
 ### `heard`
 
@@ -419,17 +419,17 @@ Sounds heard but not seen, as the server tells them, by what made them.
 
 | Key | Sound |
 | --- | --- |
-| `heard.blow.loud` | None yet |
-| `heard.blow.ordinary` | None yet |
-| `heard.blow.quiet` | None yet |
-| `heard.blow.silent` | None yet |
+| `heard.blow.loud` | Its own |
+| `heard.blow.ordinary` | `heard.blow`'s |
+| `heard.blow.quiet` | `heard.blow`'s |
+| `heard.blow.silent` | `heard.blow`'s |
 | `heard.call` | None yet |
-| `heard.door` | None yet |
-| `heard.door.kicked` | None yet |
-| `heard.impact` | None yet |
+| `heard.door` | Its own |
+| `heard.door.kicked` | Its own |
+| `heard.impact` | Its own |
 | `heard.shot` | None yet |
 | `heard.spell` | None yet |
-| `heard.step` | None yet |
-| `heard.trap` | None yet |
+| `heard.step` | Its own |
+| `heard.trap` | Its own |
 
 <!-- end of sound keys -->

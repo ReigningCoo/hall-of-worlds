@@ -19,5 +19,78 @@
         "ui.panel.open": (files: ["sounds/ui/open_001.ogg"], gain: 0.4, pitch: 0.02, channel: Interface),
         "ui.panel.close": (files: ["sounds/ui/close_001.ogg"], gain: 0.4, pitch: 0.02, channel: Interface),
         "ui.notice": (files: ["sounds/ui/bong_001.ogg"], gain: 0.4, channel: Interface),
+
+        // The world and fights (Kenney's Impact Sounds and RPG Audio, CC0), each
+        // gain levelling its recording.
+        // Footsteps, by ground.
+        "step.floor": (files: ["sounds/impact/footstep_concrete_000.ogg", "sounds/impact/footstep_concrete_001.ogg", "sounds/impact/footstep_concrete_002.ogg", "sounds/impact/footstep_concrete_003.ogg", "sounds/impact/footstep_concrete_004.ogg"], gain: 0.2, pitch: 0.06, channel: Effects),
+        "step.ice": (files: ["sounds/impact/footstep_concrete_000.ogg", "sounds/impact/footstep_concrete_001.ogg", "sounds/impact/footstep_concrete_002.ogg", "sounds/impact/footstep_concrete_003.ogg", "sounds/impact/footstep_concrete_004.ogg"], gain: 0.2, pitch: 0.06, channel: Effects),
+        "step.stone": (files: ["sounds/impact/footstep_concrete_000.ogg", "sounds/impact/footstep_concrete_001.ogg", "sounds/impact/footstep_concrete_002.ogg", "sounds/impact/footstep_concrete_003.ogg", "sounds/impact/footstep_concrete_004.ogg"], gain: 0.2, pitch: 0.06, channel: Effects),
+        "step.dirt": (files: ["sounds/rpg/footstep00.ogg", "sounds/rpg/footstep01.ogg", "sounds/rpg/footstep02.ogg", "sounds/rpg/footstep03.ogg", "sounds/rpg/footstep04.ogg", "sounds/rpg/footstep05.ogg", "sounds/rpg/footstep06.ogg", "sounds/rpg/footstep07.ogg", "sounds/rpg/footstep08.ogg", "sounds/rpg/footstep09.ogg"], gain: 0.18, pitch: 0.06, channel: Effects),
+        "step.gravel": (files: ["sounds/rpg/footstep00.ogg", "sounds/rpg/footstep01.ogg", "sounds/rpg/footstep02.ogg", "sounds/rpg/footstep03.ogg", "sounds/rpg/footstep04.ogg", "sounds/rpg/footstep05.ogg", "sounds/rpg/footstep06.ogg", "sounds/rpg/footstep07.ogg", "sounds/rpg/footstep08.ogg", "sounds/rpg/footstep09.ogg"], gain: 0.25, pitch: 0.06, channel: Effects),
+        "step.mud": (files: ["sounds/rpg/footstep00.ogg", "sounds/rpg/footstep01.ogg", "sounds/rpg/footstep02.ogg", "sounds/rpg/footstep03.ogg", "sounds/rpg/footstep04.ogg", "sounds/rpg/footstep05.ogg", "sounds/rpg/footstep06.ogg", "sounds/rpg/footstep07.ogg", "sounds/rpg/footstep08.ogg", "sounds/rpg/footstep09.ogg"], gain: 0.15, pitch: 0.06, channel: Effects),
+        "step.grass": (files: ["sounds/impact/footstep_grass_000.ogg", "sounds/impact/footstep_grass_001.ogg", "sounds/impact/footstep_grass_002.ogg", "sounds/impact/footstep_grass_003.ogg", "sounds/impact/footstep_grass_004.ogg"], gain: 0.35, pitch: 0.06, channel: Effects),
+        "step.snow": (files: ["sounds/impact/footstep_snow_000.ogg", "sounds/impact/footstep_snow_001.ogg", "sounds/impact/footstep_snow_002.ogg", "sounds/impact/footstep_snow_003.ogg", "sounds/impact/footstep_snow_004.ogg"], gain: 0.2, pitch: 0.06, channel: Effects),
+        "step.wood": (files: ["sounds/impact/footstep_wood_000.ogg", "sounds/impact/footstep_wood_001.ogg", "sounds/impact/footstep_wood_002.ogg", "sounds/impact/footstep_wood_003.ogg", "sounds/impact/footstep_wood_004.ogg"], gain: 0.2, pitch: 0.06, channel: Effects),
+
+        // Doors.
+        "door.open": (files: ["sounds/rpg/doorOpen_1.ogg", "sounds/rpg/doorOpen_2.ogg"], gain: 0.5, pitch: 0.06, channel: Effects),
+        "door.close": (files: ["sounds/rpg/doorClose_1.ogg", "sounds/rpg/doorClose_2.ogg", "sounds/rpg/doorClose_3.ogg", "sounds/rpg/doorClose_4.ogg"], gain: 0.3, pitch: 0.06, channel: Effects),
+        "door.locked": (files: ["sounds/rpg/metalLatch.ogg"], gain: 0.4, pitch: 0.06, channel: Effects),
+        "door.stuck": (files: ["sounds/rpg/creak1.ogg", "sounds/rpg/creak2.ogg", "sounds/rpg/creak3.ogg"], gain: 0.6, pitch: 0.06, channel: Effects),
+        "door.break": (files: ["sounds/impact/impactWood_heavy_000.ogg", "sounds/impact/impactWood_heavy_001.ogg", "sounds/impact/impactWood_heavy_002.ogg", "sounds/impact/impactWood_heavy_003.ogg", "sounds/impact/impactWood_heavy_004.ogg"], gain: 0.6, pitch: 0.06, channel: Effects),
+
+        // Things handled, and trades.
+        "item.pick_up": (files: ["sounds/rpg/handleSmallLeather.ogg", "sounds/rpg/handleSmallLeather2.ogg"], gain: 1.4, pitch: 0.06, channel: Effects),
+        "item.move": (files: ["sounds/rpg/handleSmallLeather.ogg", "sounds/rpg/handleSmallLeather2.ogg"], gain: 1.0, pitch: 0.06, channel: Effects),
+        "item.drop": (files: ["sounds/rpg/dropLeather.ogg"], gain: 0.25, pitch: 0.06, channel: Effects),
+        "item.bin": (files: ["sounds/rpg/dropLeather.ogg"], gain: 0.2, pitch: 0.06, channel: Effects),
+        "item.wear": (files: ["sounds/rpg/clothBelt.ogg", "sounds/rpg/clothBelt2.ogg"], gain: 0.9, pitch: 0.06, channel: Effects),
+        "item.take_off": (files: ["sounds/rpg/cloth1.ogg", "sounds/rpg/cloth2.ogg", "sounds/rpg/cloth3.ogg", "sounds/rpg/cloth4.ogg"], gain: 0.7, pitch: 0.06, channel: Effects),
+        "trade.coins": (files: ["sounds/rpg/handleCoins.ogg", "sounds/rpg/handleCoins2.ogg"], gain: 1.0, pitch: 0.06, channel: Effects),
+        "trade.exchange": (files: ["sounds/rpg/beltHandle1.ogg", "sounds/rpg/beltHandle2.ogg"], gain: 0.8, pitch: 0.06, channel: Effects),
+
+        // Trees, plants and bodies.
+        "tree.chop": (files: ["sounds/rpg/chop.ogg"], gain: 0.4, pitch: 0.06, channel: Effects),
+        "tree.fall": (files: ["sounds/impact/impactPlank_medium_000.ogg", "sounds/impact/impactPlank_medium_001.ogg", "sounds/impact/impactPlank_medium_002.ogg", "sounds/impact/impactPlank_medium_003.ogg", "sounds/impact/impactPlank_medium_004.ogg"], gain: 0.8, pitch: 0.06, channel: Effects),
+        "pick": (files: ["sounds/rpg/cloth1.ogg", "sounds/rpg/cloth2.ogg", "sounds/rpg/cloth3.ogg", "sounds/rpg/cloth4.ogg"], gain: 0.5, pitch: 0.06, channel: Effects),
+        "butcher.taken": (files: ["sounds/rpg/knifeSlice.ogg", "sounds/rpg/knifeSlice2.ogg"], gain: 0.35, pitch: 0.06, channel: Effects),
+
+        // Hits by the way they harm and what they meet; blocks and shots.
+        "combat.hit": (files: ["sounds/impact/impactPunch_medium_000.ogg", "sounds/impact/impactPunch_medium_001.ogg", "sounds/impact/impactPunch_medium_002.ogg", "sounds/impact/impactPunch_medium_003.ogg", "sounds/impact/impactPunch_medium_004.ogg"], gain: 0.35, pitch: 0.06, channel: Effects),
+        "combat.hit.cut": (files: ["sounds/rpg/knifeSlice.ogg", "sounds/rpg/knifeSlice2.ogg"], gain: 0.45, pitch: 0.06, channel: Effects),
+        "combat.hit.stab": (files: ["sounds/rpg/knifeSlice.ogg", "sounds/rpg/knifeSlice2.ogg"], gain: 0.4, pitch: 0.06, channel: Effects),
+        "combat.hit.cut.soft": (files: ["sounds/impact/impactSoft_heavy_000.ogg", "sounds/impact/impactSoft_heavy_001.ogg", "sounds/impact/impactSoft_heavy_002.ogg", "sounds/impact/impactSoft_heavy_003.ogg", "sounds/impact/impactSoft_heavy_004.ogg"], gain: 0.35, pitch: 0.06, channel: Effects),
+        "combat.hit.stab.soft": (files: ["sounds/impact/impactSoft_medium_000.ogg", "sounds/impact/impactSoft_medium_001.ogg", "sounds/impact/impactSoft_medium_002.ogg", "sounds/impact/impactSoft_medium_003.ogg", "sounds/impact/impactSoft_medium_004.ogg"], gain: 0.25, pitch: 0.06, channel: Effects),
+        "combat.hit.cut.hard": (files: ["sounds/impact/impactMetal_medium_000.ogg", "sounds/impact/impactMetal_medium_001.ogg", "sounds/impact/impactMetal_medium_002.ogg", "sounds/impact/impactMetal_medium_003.ogg", "sounds/impact/impactMetal_medium_004.ogg"], gain: 0.4, pitch: 0.06, channel: Effects),
+        "combat.hit.stab.hard": (files: ["sounds/impact/impactMetal_light_000.ogg", "sounds/impact/impactMetal_light_001.ogg", "sounds/impact/impactMetal_light_002.ogg", "sounds/impact/impactMetal_light_003.ogg", "sounds/impact/impactMetal_light_004.ogg"], gain: 0.4, pitch: 0.06, channel: Effects),
+        "combat.hit.cut.glance": (files: ["sounds/impact/impactMetal_light_000.ogg", "sounds/impact/impactMetal_light_001.ogg", "sounds/impact/impactMetal_light_002.ogg", "sounds/impact/impactMetal_light_003.ogg", "sounds/impact/impactMetal_light_004.ogg"], gain: 0.3, pitch: 0.06, channel: Effects),
+        "combat.hit.stab.glance": (files: ["sounds/impact/impactMetal_light_000.ogg", "sounds/impact/impactMetal_light_001.ogg", "sounds/impact/impactMetal_light_002.ogg", "sounds/impact/impactMetal_light_003.ogg", "sounds/impact/impactMetal_light_004.ogg"], gain: 0.3, pitch: 0.06, channel: Effects),
+        "combat.hit.blunt": (files: ["sounds/impact/impactPunch_heavy_000.ogg", "sounds/impact/impactPunch_heavy_001.ogg", "sounds/impact/impactPunch_heavy_002.ogg", "sounds/impact/impactPunch_heavy_003.ogg", "sounds/impact/impactPunch_heavy_004.ogg"], gain: 0.35, pitch: 0.06, channel: Effects),
+        "combat.hit.blunt.soft": (files: ["sounds/impact/impactSoft_heavy_000.ogg", "sounds/impact/impactSoft_heavy_001.ogg", "sounds/impact/impactSoft_heavy_002.ogg", "sounds/impact/impactSoft_heavy_003.ogg", "sounds/impact/impactSoft_heavy_004.ogg"], gain: 0.35, pitch: 0.06, channel: Effects),
+        "combat.hit.blunt.hard": (files: ["sounds/impact/impactPlate_heavy_000.ogg", "sounds/impact/impactPlate_heavy_001.ogg", "sounds/impact/impactPlate_heavy_002.ogg", "sounds/impact/impactPlate_heavy_003.ogg", "sounds/impact/impactPlate_heavy_004.ogg"], gain: 0.4, pitch: 0.06, channel: Effects),
+        "combat.block": (files: ["sounds/impact/impactWood_medium_000.ogg", "sounds/impact/impactWood_medium_001.ogg", "sounds/impact/impactWood_medium_002.ogg", "sounds/impact/impactWood_medium_003.ogg", "sounds/impact/impactWood_medium_004.ogg"], gain: 0.5, pitch: 0.06, channel: Effects),
+        "combat.shot.land": (files: ["sounds/impact/impactWood_light_000.ogg", "sounds/impact/impactWood_light_001.ogg", "sounds/impact/impactWood_light_002.ogg", "sounds/impact/impactWood_light_003.ogg", "sounds/impact/impactWood_light_004.ogg"], gain: 0.45, pitch: 0.06, channel: Effects),
+        "combat.shot.land.shatter": (files: ["sounds/impact/impactGlass_light_000.ogg", "sounds/impact/impactGlass_light_001.ogg", "sounds/impact/impactGlass_light_002.ogg", "sounds/impact/impactGlass_light_003.ogg", "sounds/impact/impactGlass_light_004.ogg"], gain: 0.4, pitch: 0.06, channel: Effects),
+
+        // Traps.
+        "trap.spring": (files: ["sounds/rpg/metalLatch.ogg"], gain: 0.45, pitch: 0.06, channel: Effects),
+        "trap.spring.jaws": (files: ["sounds/impact/impactMetal_heavy_000.ogg", "sounds/impact/impactMetal_heavy_001.ogg", "sounds/impact/impactMetal_heavy_002.ogg", "sounds/impact/impactMetal_heavy_003.ogg", "sounds/impact/impactMetal_heavy_004.ogg"], gain: 0.5, pitch: 0.06, channel: Effects),
+        "trap.spring.spikes": (files: ["sounds/impact/impactMetal_medium_000.ogg", "sounds/impact/impactMetal_medium_001.ogg", "sounds/impact/impactMetal_medium_002.ogg", "sounds/impact/impactMetal_medium_003.ogg", "sounds/impact/impactMetal_medium_004.ogg"], gain: 0.45, pitch: 0.06, channel: Effects),
+        "trap.spring.alarm": (files: ["sounds/impact/impactBell_heavy_000.ogg", "sounds/impact/impactBell_heavy_001.ogg", "sounds/impact/impactBell_heavy_002.ogg", "sounds/impact/impactBell_heavy_003.ogg", "sounds/impact/impactBell_heavy_004.ogg"], gain: 0.6, pitch: 0.06, channel: Effects),
+        "trap.spring.deadfall": (files: ["sounds/impact/impactWood_heavy_000.ogg", "sounds/impact/impactWood_heavy_001.ogg", "sounds/impact/impactWood_heavy_002.ogg", "sounds/impact/impactWood_heavy_003.ogg", "sounds/impact/impactWood_heavy_004.ogg"], gain: 0.6, pitch: 0.06, channel: Effects),
+        "trap.spring.trapdoor": (files: ["sounds/impact/impactWood_heavy_000.ogg", "sounds/impact/impactWood_heavy_001.ogg", "sounds/impact/impactWood_heavy_002.ogg", "sounds/impact/impactWood_heavy_003.ogg", "sounds/impact/impactWood_heavy_004.ogg"], gain: 0.5, pitch: 0.06, channel: Effects),
+        "trap.set": (files: ["sounds/rpg/metalClick.ogg"], gain: 1.2, pitch: 0.06, channel: Effects),
+        "trap.disarm.done": (files: ["sounds/rpg/metalClick.ogg"], gain: 1.2, pitch: 0.06, channel: Effects),
+        "trap.disarm.failed": (files: ["sounds/rpg/metalLatch.ogg"], gain: 0.45, pitch: 0.06, channel: Effects),
+
+        // Heard but not seen: as the same things seen.
+        "heard.step": (files: ["sounds/rpg/footstep00.ogg", "sounds/rpg/footstep01.ogg", "sounds/rpg/footstep02.ogg", "sounds/rpg/footstep03.ogg", "sounds/rpg/footstep04.ogg", "sounds/rpg/footstep05.ogg", "sounds/rpg/footstep06.ogg", "sounds/rpg/footstep07.ogg", "sounds/rpg/footstep08.ogg", "sounds/rpg/footstep09.ogg"], gain: 0.2, pitch: 0.06, channel: Effects),
+        "heard.door": (files: ["sounds/rpg/doorClose_1.ogg", "sounds/rpg/doorClose_2.ogg", "sounds/rpg/doorClose_3.ogg", "sounds/rpg/doorClose_4.ogg"], gain: 0.3, pitch: 0.06, channel: Effects),
+        "heard.door.kicked": (files: ["sounds/impact/impactWood_heavy_000.ogg", "sounds/impact/impactWood_heavy_001.ogg", "sounds/impact/impactWood_heavy_002.ogg", "sounds/impact/impactWood_heavy_003.ogg", "sounds/impact/impactWood_heavy_004.ogg"], gain: 0.6, pitch: 0.06, channel: Effects),
+        "heard.blow": (files: ["sounds/impact/impactPunch_medium_000.ogg", "sounds/impact/impactPunch_medium_001.ogg", "sounds/impact/impactPunch_medium_002.ogg", "sounds/impact/impactPunch_medium_003.ogg", "sounds/impact/impactPunch_medium_004.ogg"], gain: 0.35, pitch: 0.06, channel: Effects),
+        "heard.blow.loud": (files: ["sounds/impact/impactPlate_heavy_000.ogg", "sounds/impact/impactPlate_heavy_001.ogg", "sounds/impact/impactPlate_heavy_002.ogg", "sounds/impact/impactPlate_heavy_003.ogg", "sounds/impact/impactPlate_heavy_004.ogg"], gain: 0.4, pitch: 0.06, channel: Effects),
+        "heard.impact": (files: ["sounds/impact/impactWood_light_000.ogg", "sounds/impact/impactWood_light_001.ogg", "sounds/impact/impactWood_light_002.ogg", "sounds/impact/impactWood_light_003.ogg", "sounds/impact/impactWood_light_004.ogg"], gain: 0.45, pitch: 0.06, channel: Effects),
+        "heard.trap": (files: ["sounds/rpg/metalLatch.ogg"], gain: 0.45, pitch: 0.06, channel: Effects),
     },
 )
