@@ -62,3 +62,25 @@ struct Frozen {
     /// Every action held this many seconds after it began (`client.act`).
     act: Option<f32>,
 }
+
+/// Where a walk takes each joint of a rig at this moment of its stride (0 to 1), as
+/// matrices over points at rest, for other modules' tests.
+#[cfg(test)]
+pub(crate) fn walking_joints_for_tests(rig: &crate::common::Rig, phase: f32) -> Vec<Mat4> {
+    let mut walker = stride::Walker::new(0.0);
+    walker.freeze(phase, apply::FROZEN_PACE);
+    let count = rig.joints.len();
+    let pose = gait::walk(&gait::Body::of(rig), count, &walker, &mut Vec::new());
+    let mut placed: Vec<Mat4> = Vec::with_capacity(count);
+    for (at, joint) in rig.joints.iter().enumerate() {
+        let lift = joint.parent.map_or(pose.lift, |_| Vec3::ZERO);
+        let local = Mat4::from_rotation_translation(pose.turns[at], rig.rest_local(at) + lift);
+        placed.push(match joint.parent {
+            Some(parent) => placed[parent] * local,
+            None => local,
+        });
+    }
+    (placed.into_iter().zip(rig.inverse_binds()))
+        .map(|(joint, bind)| joint * bind)
+        .collect()
+}

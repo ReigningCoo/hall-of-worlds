@@ -74,10 +74,27 @@ pub(super) fn build(triangles: &mut Vec<Triangle>, layout: &Layout, shape: &Head
         .collect();
     loft(triangles, &rings);
     ears(triangles, layout, shape, &axes);
-    super::horns::build(triangles, layout, shape, &axes);
-    super::antlers::build(triangles, layout, shape, &axes);
-    super::fringe::build(triangles, layout, shape, &axes);
-    super::mouth::build(triangles, layout, shape, &axes);
+    hard_parts(triangles, layout, shape, &axes);
+}
+
+/// What is on an animal's head, whose skull is part of its skin (`skin.rs`): its ears
+/// smooth, the rest hard-edged.
+pub(super) fn features(
+    smooth: &mut Vec<Triangle>,
+    hard: &mut Vec<Triangle>,
+    layout: &Layout,
+    shape: &HeadShape,
+) {
+    let axes = HeadAxes::of(layout, shape);
+    ears(smooth, layout, shape, &axes);
+    hard_parts(hard, layout, shape, &axes);
+}
+
+fn hard_parts(triangles: &mut Vec<Triangle>, layout: &Layout, shape: &HeadShape, axes: &HeadAxes) {
+    super::horns::build(triangles, layout, shape, axes);
+    super::antlers::build(triangles, layout, shape, axes);
+    super::fringe::build(triangles, layout, shape, axes);
+    super::mouth::build(triangles, layout, shape, axes);
 }
 
 /// Points round an oval with these half axes.

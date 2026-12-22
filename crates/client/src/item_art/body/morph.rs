@@ -10,8 +10,8 @@ use super::super::colours::{FLESH, material};
 use super::super::morph::{MorphLook, blend_colours};
 use super::super::{CAMERA_AT, CAMERA_UP, Part, VIEW_WIDTH};
 use super::{
-    Cover, MARGIN_PIXELS, PIXELS_PER_CELL, TILT, Triangle, build_coated, coat_hair, flesh, hair,
-    marks, mesh_of, turn_of, wings,
+    Cover, MARGIN_PIXELS, PIXELS_PER_CELL, Shaped, TILT, build_coated, coat_hair, flesh, hair,
+    marks, turn_of, wings,
 };
 
 /// A token's picture is two cells square.
@@ -25,8 +25,8 @@ pub(in crate::item_art) fn morph_parts(
     let camera = Transform::from_translation(CAMERA_AT).looking_at(Vec3::ZERO, CAMERA_UP);
     placed(look)
         .into_iter()
-        .map(|(triangles, colour)| Part {
-            mesh: meshes.add(mesh_of(&triangles)),
+        .map(|(shaped, colour)| Part {
+            mesh: meshes.add(shaped.mesh()),
             material: materials.add(material(colour)),
             transform: Transform::from_rotation(camera.rotation),
         })
@@ -35,7 +35,7 @@ pub(in crate::item_art) fn morph_parts(
 
 /// The blended body's pieces in their colours, turned as seen and placed in the
 /// picture.
-pub(in crate::item_art) fn placed(look: &MorphLook) -> Vec<(Vec<Triangle>, [u8; 3])> {
+pub(in crate::item_art) fn placed(look: &MorphLook) -> Vec<(Shaped, [u8; 3])> {
     let t = look.along();
     let share = t as f32 / BLEND_WHOLE as f32;
     let layout = Layout::blend(&look.from, &look.to, t);
@@ -64,14 +64,8 @@ pub(in crate::item_art) fn placed(look: &MorphLook) -> Vec<(Vec<Triangle>, [u8; 
         (flesh, FLESH),
     ]
     .into_iter()
-    .filter(|(triangles, _)| !triangles.is_empty())
-    .map(|(triangles, colour)| {
-        let placed = triangles
-            .into_iter()
-            .map(|triangle| triangle.map(|corner| (view * corner - middle) * scale))
-            .collect();
-        (placed, colour)
-    })
+    .filter(|(shaped, _)| !shaped.is_empty())
+    .map(|(shaped, colour)| (shaped.placed(view, |seen| (seen - middle) * scale), colour))
     .collect()
 }
 
@@ -87,32 +81,32 @@ pub(in crate::item_art) fn pieces(
     layout: &Layout,
     styled: Hair,
     marked: Option<Marks>,
-) -> [Vec<Triangle>; 7] {
-    let ((skin, coat), feathers) = (build_coated(layout), wings(layout));
+) -> [Shaped; 7] {
+    let ((skin, coat), feathers) = (build_coated(layout), wings(layout).into());
     let (skin, marked) = marks::split(layout, skin, marked);
     let upper = layout.upper_body();
     let head = match upper {
         Some(upper) if upper.head.length >= layout.head.length => upper,
         _ => *layout,
     };
-    let hair = hair(&head, styled, Cover::default());
+    let hair = hair(&head, styled, Cover::default()).into();
     [
         skin,
         marked,
         coat,
         feathers,
         hair,
-        coat_hair(layout),
-        flesh(layout),
+        coat_hair(layout).into(),
+        flesh(layout).into(),
     ]
 }
 
 /// How much to scale these, seen at this turn, to fill a token's picture with room for
 /// its black edge, and their middle as seen.
-fn filling(pieces: &[Vec<Triangle>; 7], turn: f32) -> (f32, Vec3) {
+fn filling(pieces: &[Shaped; 7], turn: f32) -> (f32, Vec3) {
     let view = view(turn);
     let (mut low, mut high) = (Vec3::splat(f32::MAX), Vec3::splat(f32::MIN));
-    for corner in pieces.iter().flatten().flatten() {
+    for corner in pieces.iter().flat_map(Shaped::corners) {
         let seen = view * *corner;
         low = low.min(seen);
         high = high.max(seen);

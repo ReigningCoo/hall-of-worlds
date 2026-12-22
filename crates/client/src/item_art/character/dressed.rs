@@ -6,7 +6,8 @@ use shared::body::{Hair, Layout};
 use shared::creature::CreatureKind;
 
 use super::super::armour::Cover;
-use super::super::armour::{set, worn};
+use super::super::armour::worn;
+use super::super::body::Shaped;
 use super::super::colours::{self, Colours, material};
 use super::super::model::{Bends, BodyPart};
 use super::super::{Look, body, clothing, held, sheath, shield};
@@ -23,7 +24,7 @@ pub(in super::super) fn dressed(
     worn: &[Look],
     colours: Colours,
     hair: Hair,
-) -> Option<(set::Coloured, Vec<Bends>, Layout)> {
+) -> Option<(Vec<(Shaped, StandardMaterial)>, Vec<Bends>, Layout)> {
     let layout = Layout::of(kind)?;
     // What is worn is built on the frame and moved into place: on a taur, up onto its
     // lower body.
@@ -32,25 +33,28 @@ pub(in super::super) fn dressed(
     // The arms' skin apart: the rest never bends with the forearms or hands, as
     // what is worn over it doesn't, so neither shows through the other.
     let (skin, arms, coat) = body::build_coated_apart(&layout);
-    let (skin, marked) = body::split_marks(&layout, skin, colours.marks);
-    let (arms, arms_marked) = body::split_marks(&layout, arms, colours.marks);
+    let (skin, marked) = body::split_marks(&layout, skin.into(), colours.marks);
+    let (arms, arms_marked) = body::split_marks(&layout, arms.into(), colours.marks);
     let marks = colours.marks.map_or(colours.skin, |marks| marks.colour);
     // The first five are the skin (`model`'s `SKIN_PIECES`).
-    let mut pieces: set::Coloured = vec![
+    let mut pieces: Vec<(Shaped, StandardMaterial)> = vec![
         (skin, material(colours.skin)),
         (marked, material(marks)),
         (coat, material(colours.coat)),
         (arms, material(colours.skin)),
         (arms_marked, material(marks)),
-        (body::wings(&layout), material(colours.feathers)),
+        (body::wings(&layout).into(), material(colours.feathers)),
     ];
     let mut bends = vec![Bends::Body; 3];
     // The hair on the upper body's head, for a taur, under whatever covers it.
     let head = layout.upper_body().unwrap_or(layout);
     let cover = super::cover::cover_of(worn, &frame, offset.y);
-    pieces.push((body::hair(&head, hair, cover), material(colours.hair)));
-    pieces.push((body::coat_hair(&layout), material(colours.mane)));
-    pieces.push((body::flesh(&layout), material(colours::FLESH)));
+    pieces.push((
+        body::hair(&head, hair, cover).into(),
+        material(colours.hair),
+    ));
+    pieces.push((body::coat_hair(&layout).into(), material(colours.mane)));
+    pieces.push((body::flesh(&layout).into(), material(colours::FLESH)));
     // An aventail hangs from the helmet worn with it.
     let rim = worn.iter().find_map(|look| match look {
         Look::Head { head, .. } => Some(head.form.rim(&frame)),
@@ -60,11 +64,8 @@ pub(in super::super) fn dressed(
     bends.resize(pieces.len(), Bends::ByPlace);
     for look in worn {
         for (triangles, stuff, cover) in worn::worn(look, &frame, rim.as_deref(), &wearer) {
-            let moved = triangles
-                .into_iter()
-                .map(|triangle| triangle.map(|corner| corner + offset))
-                .collect();
-            pieces.push((moved, stuff));
+            let worn = Shaped::from(triangles);
+            pieces.push((worn.placed(Quat::IDENTITY, |corner| corner + offset), stuff));
             bends.push(match cover {
                 Cover::Body => Bends::Body,
                 Cover::Arm => Bends::ByPlace,
@@ -73,7 +74,7 @@ pub(in super::super) fn dressed(
     }
     for (held, hand) in held::held_in_hands(&layout, worn) {
         bends.extend(held.iter().map(|_| Bends::With(hand)));
-        pieces.extend(held);
+        pieces.extend(held.into_iter().map(|(held, stuff)| (held.into(), stuff)));
     }
     // A taur's upper trunk, where its hips and back are.
     let trunk = match layout.upper {
@@ -84,8 +85,8 @@ pub(in super::super) fn dressed(
         shield::slung_on(&layout, worn),
         sheath::hung_on(&layout, worn),
     ];
-    for piece in on_trunk.into_iter().flatten() {
-        pieces.push(piece);
+    for (piece, stuff) in on_trunk.into_iter().flatten() {
+        pieces.push((piece.into(), stuff));
         bends.push(Bends::With(trunk));
     }
     Some((pieces, bends, layout))

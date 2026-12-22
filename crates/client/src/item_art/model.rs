@@ -46,19 +46,24 @@ impl CreatureModels {
         }
         let built = pieces::pieces(look)?;
         let rig = rig::rig_of(&built.layout);
-        let weigher = weights::Weigher::new(&rig);
+        let weigher = weights::Weigher::of(&rig, &built.layout);
         let bones = bones::Bones::of(&built.layout);
         let struck = struck::struck_areas(&built.layout);
         let held = match look {
             Look::Character { worn, .. } => super::held::wields(worn),
             _ => Vec::new(),
         };
-        let bounds = mesh::bounds_of(built.pieces.iter().flat_map(|piece| &piece.triangles));
+        let bounds = mesh::bounds_of(
+            built
+                .pieces
+                .iter()
+                .flat_map(|piece| &piece.shaped.triangles),
+        );
         let mut parts = Vec::new();
         let mut hull = Vec::new();
         let (mut height, mut reach) = (0.0_f32, 0.0_f32);
         for piece in &built.pieces {
-            for corner in piece.triangles.iter().flatten() {
+            for corner in piece.shaped.corners() {
                 height = height.max(corner.y);
                 reach = reach.max(Vec2::new(corner.x, corner.z).length());
             }
@@ -71,7 +76,7 @@ impl CreatureModels {
             };
             parts.push((
                 meshes.add(mesh::part_mesh(
-                    &piece.triangles,
+                    &piece.shaped,
                     moves,
                     &bones,
                     &weigher,
@@ -79,7 +84,7 @@ impl CreatureModels {
                 )),
                 materials.add(model_material(piece.material.clone())),
             ));
-            hull.push((piece.triangles.as_slice(), moves));
+            hull.push((piece.shaped.triangles.as_slice(), moves));
         }
         let skin = [(built.skin.as_slice(), Moves::ByPlace)];
         let model = TokenModel(Arc::new(ModelMeshes {

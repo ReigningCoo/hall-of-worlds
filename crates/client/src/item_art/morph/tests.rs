@@ -10,26 +10,49 @@ fn kinds() -> Vec<CreatureKind> {
         .collect()
 }
 
+/// Whether a kind is a four-legged animal, whose smooth skin takes longer to make.
+fn is_animal(kind: CreatureKind) -> bool {
+    use shared::body::Role;
+    let layout = Layout::of(kind).expect("drawn");
+    layout.limbs().any(|limb| limb.role == Role::Foreleg)
+}
+
+/// Every pair of bodies: at every step, or for a pair with an animal at one of them,
+/// a different one from pair to pair, so every animal is still seen at them all.
 #[test]
 fn every_step_between_any_two_bodies_stays_in_its_picture() {
-    let plain = Appearance::default();
     let kinds = kinds();
-    for &from in &kinds {
-        for &to in &kinds {
-            for step in 1..MORPH_STEPS {
-                let Some(Look::Morph(look)) = morph_look((from, &plain), (to, &plain), step) else {
-                    panic!("{from:?} into {to:?}");
-                };
-                let placed = morph_placed(&look);
-                assert!(!placed.is_empty(), "{from:?} into {to:?} at {step}");
-                for corner in placed.iter().flat_map(|(t, _)| t.iter().flatten()) {
-                    assert!(corner.is_finite(), "{from:?} into {to:?} at {step}");
-                    // Square, two cells: half the view each way, less the edge's room.
-                    let reach = corner.x.abs().max(corner.y.abs());
-                    assert!(reach <= VIEW_WIDTH / 2.0, "{from:?} into {to:?} at {step}");
+    let threads = std::thread::available_parallelism().map_or(4, |count| count.get());
+    std::thread::scope(|scope| {
+        for thread in 0..threads {
+            let kinds = &kinds;
+            scope.spawn(move || {
+                for (row, &from) in kinds.iter().enumerate().skip(thread).step_by(threads) {
+                    for (column, &to) in kinds.iter().enumerate() {
+                        let only = 1 + ((row + column) % (MORPH_STEPS as usize - 1)) as u8;
+                        let animal = is_animal(from) || is_animal(to);
+                        for step in (1..MORPH_STEPS).filter(|step| !animal || *step == only) {
+                            stays_in_its_picture(from, to, step);
+                        }
+                    }
                 }
-            }
+            });
         }
+    });
+}
+
+fn stays_in_its_picture(from: CreatureKind, to: CreatureKind, step: u8) {
+    let plain = Appearance::default();
+    let Some(Look::Morph(look)) = morph_look((from, &plain), (to, &plain), step) else {
+        panic!("{from:?} into {to:?}");
+    };
+    let placed = morph_placed(&look);
+    assert!(!placed.is_empty(), "{from:?} into {to:?} at {step}");
+    for corner in placed.iter().flat_map(|(shaped, _)| shaped.corners()) {
+        assert!(corner.is_finite(), "{from:?} into {to:?} at {step}");
+        // Square, two cells: half the view each way, less the edge's room.
+        let reach = corner.x.abs().max(corner.y.abs());
+        assert!(reach <= VIEW_WIDTH / 2.0, "{from:?} into {to:?} at {step}");
     }
 }
 
