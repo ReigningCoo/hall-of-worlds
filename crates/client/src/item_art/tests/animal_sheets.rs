@@ -12,7 +12,9 @@ use shared::body::{Layout, Role};
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
 use shared::livestock::Stage;
+use shared::material::Material;
 use shared::sheet::{Appearance, Marks};
+use shared::tack::{Tack, TackForm};
 
 use crate::item_art::{Look, character_look_at};
 
@@ -48,6 +50,19 @@ fn rows(kind: CreatureKind) -> Vec<(String, Look)> {
             ..Marks::brindle([235, 228, 214])
         });
         rows.push(("Marked".to_string(), marked));
+    }
+    // And in tack, which goes by the trunk's rings rather than its skin.
+    for tack in [Tack::Saddle, Tack::Collar] {
+        let mut tacked = rows[0].1.clone();
+        if let Look::Body {
+            tack: worn, layout, ..
+        } = &mut tacked
+            && is_animal(layout)
+        {
+            let leather = Material::BuffLeather;
+            *worn = Some(TackForm { tack, leather });
+            rows.push((format!("{tack:?}"), tacked));
+        }
     }
     rows
 }

@@ -4,7 +4,7 @@ use shared::body::Layout;
 use shared::creature::CreatureKind;
 use shared::sheet::{Appearance, Trait};
 
-use super::super::build;
+use super::super::{Shaped, build};
 use super::*;
 
 fn marks(kind: CreatureKind, choice: u8) -> Marks {

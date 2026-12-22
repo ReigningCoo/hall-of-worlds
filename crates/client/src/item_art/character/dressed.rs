@@ -11,6 +11,10 @@ use super::super::body::Shaped;
 use super::super::colours::{self, Colours, material};
 use super::super::model::{Bends, BodyPart};
 use super::super::{Look, body, clothing, held, sheath, shield};
+
+/// A piece and what it is coloured with.
+type Coloured = (Shaped, StandardMaterial);
+
 /// A body of this kind wearing these, in millimetres on its frame (a person's height,
 /// whatever the kind), in its own colours, with what can be seen of its hair; for
 /// each piece how it bends (`model::Bends`: whole with its hand or the trunk for what
@@ -24,7 +28,7 @@ pub(in super::super) fn dressed(
     worn: &[Look],
     colours: Colours,
     hair: Hair,
-) -> Option<(Vec<(Shaped, StandardMaterial)>, Vec<Bends>, Layout)> {
+) -> Option<(Vec<Coloured>, Vec<Bends>, Layout)> {
     let layout = Layout::of(kind)?;
     // What is worn is built on the frame and moved into place: on a taur, up onto its
     // lower body.
@@ -37,7 +41,7 @@ pub(in super::super) fn dressed(
     let (arms, arms_marked) = body::split_marks(&layout, arms.into(), colours.marks);
     let marks = colours.marks.map_or(colours.skin, |marks| marks.colour);
     // The first five are the skin (`model`'s `SKIN_PIECES`).
-    let mut pieces: Vec<(Shaped, StandardMaterial)> = vec![
+    let mut pieces: Vec<Coloured> = vec![
         (skin, material(colours.skin)),
         (marked, material(marks)),
         (coat, material(colours.coat)),

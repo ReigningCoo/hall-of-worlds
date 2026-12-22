@@ -21,18 +21,20 @@ Four-legged animals' models as one continuous, smooth body with believable anato
 
 ## How a skin is made (`item_art/body/skin/`)
 
-1. `skin.rs` describes the body as **solids**: functions that say how far a point is outside them. The trunk and head go through the layout's own rings (`ringed.rs`), the neck and leg muscles are oval tubes between two sections (`solid.rs`, `muscles.rs`). Everything is worked out from the `Layout`, so the young, sexes and bodies between two need no figures of their own.
+1. `skin.rs` describes the body as **solids**: functions that say how far a point is outside them. The trunk and head go through the layout's own rings (`ringed.rs`), the neck and leg muscles are chains of oval tubes between sections (`solid.rs`, `muscles.rs`): a chain's tubes meet without swelling where they join, where separate tubes would bulge. Everything is worked out from the `Layout`, so the young, sexes and bodies between two need no figures of their own.
 2. `blend.rs` joins them, rounding each join over a given distance (its `soft`) rather than leaving a crease.
 3. `grid.rs` and `surface.rs` find where that shape's surface is and cover it in triangles ("surface nets"), with each corner's way out taken from the solids themselves. Only the left half is worked out; the right is its mirror, so solids are given for the **left side only**.
 4. `animal.rs` adds what is too thin for the grid as lofts that start inside the skin: shanks and feet (`shank.rs`), ears, tail; and what later PRs will blend in (humps, dewlap, udder, fleece).
 
+**Bending:** a point moves with the bone whose flesh it is in or nearest outside (`model/weights/flesh.rs`), not the nearest bone line as on other bodies: a barrel is so much thicker than a leg that its belly is nearer the thigh's bone than the spine, and a swinging leg would drag it along.
+
 `Shaped` (`shaped.rs`) carries triangles with their normals through markings, pictures and models. A piece with no normals is faceted, as everything but animals is. Add to it with `add_smooth` (shaded across edges, but for sharp ones) or `add_hard` (hooves, horns).
 
-To add a muscle or any other lump: `blend.add(Solid::Tube(...), soft)` in `muscles.rs` or a file beside it. To check it, take sheets.
+To add a muscle or any other lump: `blend.add(Solid::chain(&[...]), soft)` in `muscles.rs` or a file beside it. To check it, take sheets.
 
 ## Taking sheets
 
-An ignored test draws every animal in scope: a picture an animal, a row for each sex and stage that looks different and one with markings, seen from the side, front, rear, three-quarters behind and in front, then at three moments of a walk. It draws the game's own meshes itself, so it needs no window:
+An ignored test draws every animal in scope: a picture an animal, a row for each sex and stage that looks different one with markings and two in tack, seen from the side, front, rear, three-quarters behind and in front, then at three moments of a walk. It draws the game's own meshes itself, so it needs no window:
 
 `HOW_DEBUG_SHEETS=<folder> cargo test -p client --lib --features debug-api draw_animal_sheets -- --ignored`
 
