@@ -1,8 +1,10 @@
 //! Solids through a body's rings (`shared::body::Ring`): the trunk and a measured head,
 //! smooth from ring to ring and rounded at the ends, and the neck between them.
 
+use std::f32::consts::TAU;
+
 use bevy::prelude::*;
-use shared::body::{Layout, Ring};
+use shared::body::{Coat, Layout, RINGS, Ring};
 
 use super::super::head::{HeadAxes, neck_rings};
 use super::super::trunk::Axes;
@@ -12,9 +14,26 @@ use super::solid::{Section, Tube, ball};
 /// How far past its last ring a solid is rounded, in that ring's smaller half size.
 const BLUNT: f32 = 0.4;
 
+/// Where the rump begins to round off towards its tip: this share of the way from the
+/// trunk's second ring to its third. From the second itself it would be nearly flat.
+const RUMP_FROM: f32 = 0.5;
+/// How much wool there is under the belly, and how high its locks stand and how far
+/// apart they are, as shares of its thickness and of the trunk's length.
+const WOOL_UNDER: f32 = 0.35;
+const LOCKS: f32 = 0.15;
+const LOCKS_APART: f32 = 0.23;
+
+/// How steeply the back still climbs past the rump, 0 on most animals to 1 on a
+/// rabbit, whose rump is not rounded off nor its tail high on it.
+pub(in crate::item_art::body) fn climbs(layout: &Layout) -> f32 {
+    let deep = |ring: Ring| ((ring.belly + ring.back) as f32).max(1.0);
+    let [_, from, to, ..] = layout.spine.rings;
+    ((deep(to) / deep(from) - 1.0) * 10.0).clamp(0.0, 1.0)
+}
+
 /// A solid through rings along a line.
 #[derive(Clone, Debug)]
-pub(in crate::item_art) struct Ringed {
+pub(super) struct Ringed {
     base: Vec3,
     along: Vec3,
     /// The way a ring's `belly` is.
@@ -22,6 +41,8 @@ pub(in crate::item_art) struct Ringed {
     /// Each ring's place along the line, half width, half depth and how far its middle
     /// is towards the front.
     rings: Vec<Vec4>,
+    /// How high the locks of a fleece on it stand, and how close they are.
+    locks: Vec2,
 }
 
 impl Ringed {
@@ -39,6 +60,7 @@ impl Ringed {
             along,
             front,
             rings: rings.iter().map(ring).collect(),
+            locks: Vec2::ZERO,
         }
     }
 
@@ -63,7 +85,19 @@ impl Ringed {
         ring.max(Vec4::new(f32::MIN, 1.0, 1.0, f32::MIN))
     }
 
-    pub(in crate::item_art) fn outside(&self, point: Vec3) -> f32 {
+    pub(super) fn outside(&self, point: Vec3) -> f32 {
+        let smooth = self.smooth_outside(point);
+        let [high, close] = self.locks.to_array();
+        if high == 0.0 || smooth.abs() > high * 8.0 {
+            return smooth;
+        }
+        let from = (point - self.base) * close;
+        // Their rows bent, so they don't line up.
+        let (y, z) = (from.y + from.z.sin() * 1.1, from.z + from.y.cos() * 0.9);
+        smooth - high * from.x.cos() * y.sin() * z.sin()
+    }
+
+    fn smooth_outside(&self, point: Vec3) -> f32 {
         let from = point - self.base;
         let up = from.dot(self.along);
         let (x, y) = (from.x, from.dot(self.front));
@@ -104,12 +138,31 @@ fn curve(a: Vec4, b: Vec4, from: Vec4, to: Vec4, t: f32) -> Vec4 {
 
 /// The trunk, from the rump to the neck's base.
 pub(super) fn trunk(blend: &mut Blend, layout: &Layout) {
-    blend.add(Solid::Ringed(trunk_solid(layout)), 1.0);
-}
-
-pub(super) fn trunk_solid(layout: &Layout) -> Ringed {
     let axes = Axes::of(layout);
-    Ringed::new(axes.at(0.0), axes.along, axes.front, &layout.spine.rings)
+    let wool = match layout.parts.coat_shape {
+        Coat::Fleece => layout.parts.coat_length,
+        _ => 0,
+    };
+    let mut rings = layout.spine.rings;
+    let (from, to) = (rings[1], rings[2]);
+    let share = RUMP_FROM * (1.0 - climbs(layout));
+    let mix = |a: i32, b: i32| a + ((b - a) as f32 * share).round() as i32;
+    rings[1] = Ring {
+        along: mix(from.along, to.along),
+        half: mix(from.half, to.half),
+        belly: mix(from.belly, to.belly),
+        back: mix(from.back, to.back),
+    };
+    let long = (rings[RINGS - 1].along - rings[0].along) as f32;
+    rings[0].along -= wool / 2;
+    for ring in &mut rings {
+        ring.half += wool;
+        ring.back += wool;
+        ring.belly += (wool as f32 * WOOL_UNDER) as i32;
+    }
+    let mut solid = Ringed::new(axes.at(0.0), axes.along, axes.front, &rings);
+    solid.locks = Vec2::new(wool as f32 * LOCKS, TAU / (long * LOCKS_APART).max(1.0));
+    blend.add(Solid::Ringed(solid), 1.0);
 }
 
 /// The neck, flowing out of the trunk and into the head, and a measured head.

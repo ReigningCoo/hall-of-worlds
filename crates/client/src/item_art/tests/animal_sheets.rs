@@ -14,7 +14,7 @@ use shared::gender::Gender;
 use shared::livestock::Stage;
 use shared::material::Material;
 use shared::sheet::{Appearance, Marks};
-use shared::tack::{Tack, TackForm};
+use shared::tack::{Tack, TackForm, may_wear};
 
 use crate::item_art::{Look, character_look_at};
 
@@ -51,8 +51,9 @@ fn rows(kind: CreatureKind) -> Vec<(String, Look)> {
         });
         rows.push(("Marked".to_string(), marked));
     }
-    // And in tack, which goes by the trunk's rings rather than its skin.
-    for tack in [Tack::Saddle, Tack::Collar] {
+    // And in all the tack it may wear, which goes by the trunk's rings and its skin.
+    let wearable = [Tack::Saddle, Tack::Belt, Tack::Collar];
+    for tack in wearable.into_iter().filter(|tack| may_wear(kind, *tack)) {
         let mut tacked = rows[0].1.clone();
         if let Look::Body {
             tack: worn, layout, ..

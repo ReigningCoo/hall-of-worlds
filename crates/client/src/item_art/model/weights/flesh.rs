@@ -5,12 +5,12 @@
 use bevy::prelude::*;
 use shared::body::Layout;
 
-use super::super::super::body::{TrunkSolid, trunk_solid};
+use super::super::super::body::Skin;
 use super::super::bones::{BodyPart, distance_to};
 use crate::common::rig::{JointRole, RigJoint};
 
 pub(super) struct Flesh {
-    trunk: TrunkSolid,
+    trunk: Skin,
     /// Each limb's bones by body part, with how thick they are at both ends.
     limbs: Vec<(u32, [f32; 2])>,
     neck: f32,
@@ -20,7 +20,7 @@ pub(super) struct Flesh {
 impl Flesh {
     /// `None` for a body that isn't a four-legged animal's.
     pub(super) fn of(layout: &Layout) -> Option<Self> {
-        let trunk = trunk_solid(layout)?;
+        let trunk = Skin::of_trunk(layout)?;
         let mut limbs = Vec::new();
         for (slot, limb) in layout.limbs.iter().enumerate() {
             let bones = limb.iter().flat_map(|limb| limb.bones.iter().flatten());

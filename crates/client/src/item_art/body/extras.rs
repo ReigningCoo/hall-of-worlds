@@ -1,5 +1,6 @@
 //! Small extras on an animal's body: a cow's dewlap hanging under its neck, and its
-//! udder under the belly in front of the hind legs.
+//! udder under the belly in front of the hind legs. An animal drawn as one skin has them
+//! in it (`skin/hanging.rs`), and only its teats from here.
 
 use bevy::prelude::*;
 use shared::body::{Layout, Ring};
@@ -50,6 +51,16 @@ fn dewlap(triangles: &mut Vec<Triangle>, layout: &Layout, hang: f32) {
 
 /// An udder under the belly just in front of the hind legs, with four teats.
 fn udder(triangles: &mut Vec<Triangle>, layout: &Layout, size: f32) {
+    blob(
+        triangles,
+        udder_at(layout, size),
+        Vec3::new(size * 0.5, size * 0.45, size * 0.6),
+    );
+    teats(triangles, layout);
+}
+
+/// The middle of an udder this big.
+pub(super) fn udder_at(layout: &Layout, size: f32) -> Vec3 {
     let axes = Axes::of(layout);
     let along = layout.spine.shoulders as f32 * 0.18;
     // The ring nearest that far along, for where the belly is.
@@ -62,12 +73,16 @@ fn udder(triangles: &mut Vec<Triangle>, layout: &Layout, size: f32) {
     let belly = trunk::middle_of(&axes, &ring)
         + axes.front * (ring.belly + ring.back) as f32 / 2.0
         + axes.along * (along - ring.along as f32);
-    let middle = belly + axes.front * size * 0.3;
-    blob(
-        triangles,
-        middle,
-        Vec3::new(size * 0.5, size * 0.45, size * 0.6),
-    );
+    belly + axes.front * size * 0.45
+}
+
+/// An udder's four teats, if the body has one.
+pub(super) fn teats(triangles: &mut Vec<Triangle>, layout: &Layout) {
+    let size = layout.parts.udder as f32;
+    if size <= 0.0 {
+        return;
+    }
+    let middle = udder_at(layout, size);
     for (x, z) in [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)] {
         let from = middle + Vec3::new(x * size * 0.22, -size * 0.3, z * size * 0.25);
         limb(

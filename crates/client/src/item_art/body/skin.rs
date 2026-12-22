@@ -12,13 +12,17 @@ use super::Shaped;
 
 mod blend;
 mod grid;
+mod hanging;
+mod hump;
 mod muscles;
 mod ringed;
+mod rump;
 mod solid;
 mod surface;
 
 use blend::Blend;
-pub(in crate::item_art) use ringed::Ringed as TrunkSolid;
+pub(super) use hump::TWO as TWO_HUMPS;
+pub(super) use ringed::climbs;
 
 /// Whether a body is drawn as one skin: level on forelegs and hind legs under it, not
 /// sprawling out at its sides as a reptile's, with a measured head or none.
@@ -34,15 +38,23 @@ pub(super) fn build(layout: &Layout) -> Shaped {
     surface::build(&solids(layout))
 }
 
-/// An animal's trunk alone, for telling how far a point is outside it.
-pub(in crate::item_art) fn trunk_solid(layout: &Layout) -> Option<TrunkSolid> {
-    is_animal(layout).then(|| ringed::trunk_solid(layout))
-}
-
-/// An animal's skin for what goes on it to keep clear of.
-pub(super) struct Skin(Blend);
+/// An animal's skin, for telling how far a point is outside it.
+pub(in crate::item_art) struct Skin(Blend);
 
 impl Skin {
+    /// Its trunk alone, with what is part of it: its humps, wool and udder.
+    pub(in crate::item_art) fn of_trunk(layout: &Layout) -> Option<Self> {
+        is_animal(layout).then(|| {
+            let mut blend = Blend::default();
+            trunk(&mut blend, layout);
+            Skin(blend)
+        })
+    }
+
+    pub(in crate::item_art) fn outside(&self, point: Vec3) -> f32 {
+        self.0.outside(point)
+    }
+
     /// `None` for a body not drawn as one skin.
     pub(super) fn of(layout: &Layout) -> Option<Self> {
         is_animal(layout).then(|| Skin(solids(layout)))
@@ -65,11 +77,22 @@ impl Skin {
 /// What it is blended from.
 fn solids(layout: &Layout) -> Blend {
     let mut blend = Blend::default();
-    ringed::trunk(&mut blend, layout);
+    trunk(&mut blend, layout);
     ringed::neck_and_head(&mut blend, layout);
+    hanging::dewlap(&mut blend, layout);
     muscles::build(&mut blend, layout);
+    rump::tail_root(&mut blend, layout);
     blend
+}
+
+/// The trunk with what is part of it.
+fn trunk(blend: &mut Blend, layout: &Layout) {
+    ringed::trunk(blend, layout);
+    hump::build(blend, layout);
+    hanging::udder(blend, layout);
 }
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod trunk_tests;

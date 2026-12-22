@@ -4,7 +4,7 @@
 use bevy::prelude::*;
 
 use super::ringed::Ringed;
-use super::solid::{Section, Tube};
+use super::solid::{Section, Tube, ball};
 
 /// One solid of a skin.
 #[derive(Clone, Debug)]
@@ -13,6 +13,8 @@ pub(super) enum Solid {
     /// muscle, with nothing to round where they join.
     Chain(Vec<Tube>),
     Ringed(Ringed),
+    /// An oval ball: its middle and half sizes.
+    Ball(Vec3, Vec3),
 }
 
 impl Solid {
@@ -22,6 +24,7 @@ impl Solid {
                 .map(|tube| tube.outside(point))
                 .fold(f32::MAX, f32::min),
             Solid::Ringed(ringed) => ringed.outside(point),
+            Solid::Ball(middle, half) => ball(point - *middle, *half),
         }
     }
 
@@ -34,6 +37,7 @@ impl Solid {
                 })
             }
             Solid::Ringed(ringed) => ringed.bounds(),
+            Solid::Ball(middle, half) => [*middle - *half, *middle + *half],
         }
     }
 }

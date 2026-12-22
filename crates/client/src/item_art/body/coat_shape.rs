@@ -1,8 +1,9 @@
-//! A coat beyond its colour (`shared::body::Coat`): a sheep's thick fleece, a lumpy
+//! A coat beyond its colour (`shared::body::Coat`): a thick fleece, a lumpy
 //! shell round the trunk thinner under the belly, drawn as skin so markings fall on
 //! it; and a yak's skirt, long hair hanging from its flanks nearly to the ground with a
 //! ragged hem,
-//! drawn with the mane and tail hair.
+//! drawn with the mane and tail hair. The fleece here is only for a body shifting between
+//! an animal's shape and another: a sheep's is its skin (`skin/ringed.rs`).
 
 use std::f32::consts::TAU;
 

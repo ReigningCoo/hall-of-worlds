@@ -6,13 +6,20 @@ use bevy::prelude::*;
 
 use super::blend::Blend;
 
-/// Cubes along the longest side of the box a skin is in.
-const CUBES: f32 = 54.0;
-/// Corners along a block's side.
+/// How many cubes the left half of a skin passes through, about: each is two triangles
+/// on both sides. The same for every animal, however lean or stout, and few enough to
+/// keep one within three times the triangles of the tubes it was once drawn with.
+const CROSSED: f32 = 860.0;
+/// Cubes along the longest side of the box a skin is in for a first rough look at how
+/// much surface it has.
+const ROUGH: f32 = 18.0;
+/// Corners along a block's side; one near the skin is cut in eight, down to blocks of
+/// two each way.
 const BLOCK: usize = 4;
-/// How many of a block's half diagonals its middle must be off the skin for the whole
-/// block to be: more than one, as solids only tell nearly how far off they are.
-const CLEAR: f32 = 1.6;
+/// How many of a block's half diagonals and how many cubes more its middle must be off
+/// the skin for the whole block to be: more than it would seem, as solids only tell
+/// nearly how far off they are. With less, holes and lumps show (a test tells).
+const CLEAR: (f32, f32) = (1.7, 1.5);
 
 pub(super) struct Grid {
     low: Vec3,
@@ -24,9 +31,16 @@ pub(super) struct Grid {
 }
 
 impl Grid {
+    /// The cubes for this skin, as small as its triangles allow.
     pub(super) fn of(blend: &Blend) -> Self {
         let [low, high] = blend.bounds();
-        let cube = (high - low).max_element() / CUBES;
+        let rough = (high - low).max_element() / ROUGH;
+        let crossed = Grid::with(blend, rough).crossed();
+        Grid::with(blend, rough * (crossed as f32 / CROSSED).sqrt())
+    }
+
+    fn with(blend: &Blend, cube: f32) -> Self {
+        let [low, high] = blend.bounds();
         // From half a cube past the middle, so the two halves join on it.
         let low = Vec3::new(-cube / 2.0, low.y - cube, low.z - cube);
         let size = ((high - low) / cube).ceil().as_uvec3() + UVec3::splat(2);
@@ -41,19 +55,35 @@ impl Grid {
         for z in (0..long).step_by(BLOCK) {
             for y in (0..tall).step_by(BLOCK) {
                 for x in (0..wide).step_by(BLOCK) {
-                    grid.block(blend, [x, y, z]);
+                    grid.block(blend, [x, y, z], BLOCK);
                 }
             }
         }
         grid
     }
 
-    /// Works out the block from this corner.
-    fn block(&mut self, blend: &Blend, from: [usize; 3]) {
-        let half = (BLOCK - 1) as f32 / 2.0 * self.cube;
+    /// Works out the block from this corner, `side` corners each way.
+    fn block(&mut self, blend: &Blend, from: [usize; 3], side: usize) {
+        if (0..3).any(|way| from[way] >= self.size[way]) {
+            return;
+        }
+        let half = (side - 1) as f32 / 2.0 * self.cube;
         let middle = blend.outside(self.corner(from) + Vec3::splat(half));
-        let clear = middle.abs() > half * 3.0_f32.sqrt() * CLEAR;
-        let to: [usize; 3] = std::array::from_fn(|way| (from[way] + BLOCK).min(self.size[way]));
+        let clear = middle.abs() > half * 3.0_f32.sqrt() * CLEAR.0 + self.cube * CLEAR.1;
+        if !clear && side > 2 {
+            let on = side / 2;
+            for part in 0..8 {
+                let [x, y, z] = from;
+                let at = [
+                    x + (part & 1) * on,
+                    y + (part >> 1 & 1) * on,
+                    z + (part >> 2) * on,
+                ];
+                self.block(blend, at, on);
+            }
+            return;
+        }
+        let to: [usize; 3] = std::array::from_fn(|way| (from[way] + side).min(self.size[way]));
         for z in from[2]..to[2] {
             for y in from[1]..to[1] {
                 for x in from[0]..to[0] {
@@ -65,6 +95,15 @@ impl Grid {
                 }
             }
         }
+    }
+
+    /// How many cubes the skin passes through.
+    fn crossed(&self) -> usize {
+        let [wide, tall, long] = self.size.map(|side| 0..side - 1);
+        (long.flat_map(|z| tall.clone().map(move |y| (y, z))))
+            .flat_map(|(y, z)| wide.clone().map(move |x| [x, y, z]))
+            .filter(|at| self.crossing(*at).is_some())
+            .count()
     }
 
     pub(super) fn len(&self) -> usize {
@@ -107,3 +146,6 @@ impl Grid {
         Some(sum / count)
     }
 }
+
+#[cfg(test)]
+mod tests;
