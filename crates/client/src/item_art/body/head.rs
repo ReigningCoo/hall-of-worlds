@@ -8,9 +8,10 @@
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
-use shared::body::{Ears, HEAD_RINGS, HeadShape, Layout, RINGS, Ring, Side};
+use shared::body::{Coat, Ears, HEAD_RINGS, HeadShape, Layout, RINGS, Ring, Side, Toes};
 
-use super::trunk::{self, Axes};
+use super::neck_curve::NeckCurve;
+use super::trunk::Axes;
 use super::{ROUND, Triangle, limb, loft, point};
 
 /// The head's own directions, from where it sits on the neck.
@@ -106,26 +107,49 @@ pub(super) fn neck(triangles: &mut Vec<Triangle>, layout: &Layout) {
 pub(super) fn neck_rings(layout: &Layout) -> [(Vec3, Vec3, Vec3); 3] {
     let axes = Axes::of(layout);
     let last = layout.spine.rings[RINGS - 1];
-    let root = trunk::neck_root(layout);
-    let chin = point(layout.chin());
-    let up_neck = (chin - root).normalize_or(Vec3::Y);
-    // Out of the neck's underside, square to it: down when it reaches forwards.
-    let under = Vec3::X.cross(up_neck).normalize_or(Vec3::NEG_Y);
+    let curve = NeckCurve::of(layout);
     let top = layout.neck.radius as f32;
     let (across, deep) = (last.half as f32, (last.belly + last.back) as f32 / 2.0);
-    [
-        (
-            root - axes.along * 20.0,
+    // A horse's or a llama's grows out of the whole depth of its breast.
+    let base = match deep_rooted(layout) {
+        true => {
+            let under = curve.under(0.0);
+            let back = axes.along * axes.along.dot(under) * 0.5;
+            (
+                curve.root + (under * 0.12 - back) * deep,
+                Vec3::X * across,
+                under * deep * 0.92,
+            )
+        }
+        false => (
+            curve.root - axes.along * 20.0,
             Vec3::X * across * 0.9,
             axes.front * deep * 0.9,
         ),
+    };
+    [
+        base,
         (
-            root.lerp(chin, 0.4),
+            curve.at(0.4),
             Vec3::X * (across * 0.45 + top * 0.55),
-            under * (deep * 0.45 + top * 0.7),
+            curve.under(0.4) * (deep * 0.45 + top * 0.7),
         ),
-        (chin + up_neck * 20.0, Vec3::X * top, under * top * 1.15),
+        (
+            curve.chin + curve.along(1.0).normalize_or(Vec3::Y) * 20.0,
+            Vec3::X * top,
+            curve.under(1.0) * top * 1.15,
+        ),
     ]
+}
+
+/// Whether a neck is carried up out of a deep breast, as a horse's, a llama's and a reindeer's are.
+pub(super) fn deep_rooted(layout: &Layout) -> bool {
+    match layout.parts.toes {
+        _ if layout.parts.coat_shape == Coat::Ruff => true,
+        Toes::One => true,
+        Toes::Pads => !NeckCurve::of(layout).bends(),
+        _ => false,
+    }
 }
 
 /// Ears by their shape, standing on the skull's top or out from its sides.

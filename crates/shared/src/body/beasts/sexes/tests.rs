@@ -61,6 +61,7 @@ fn a_sex_puts_all_its_parts_on_and_keeps_the_rest() {
         horn_length: 0,
         mane: 40,
         dewlap: -500,
+        neck: 0,
         size: WHOLE,
     };
     let parts = stag.on(neutral);

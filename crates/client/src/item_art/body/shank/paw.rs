@@ -43,10 +43,19 @@ impl Spread {
     }
 }
 
-/// A dog's or cat's paw, or a bear's flat foot.
-pub(super) fn toes(foot: &mut Vec<Triangle>, shank: &Shank, feet: Feet) -> Vec3 {
+/// A dog's or cat's paw, a bear's flat foot, or a rabbit's that `hops`.
+pub(super) fn toes(foot: &mut Vec<Triangle>, shank: &Shank, feet: Feet, hops: bool) -> Vec3 {
     let [.., ankle, ground] = shank.joints;
     let (long, thick) = (shank.foot, shank.thick[2]);
+    // A hopper's hind foot is long and its forepaw small.
+    let long = long
+        * if !hops {
+            1.0
+        } else if shank.hind {
+            1.45
+        } else {
+            0.62
+        };
     let spread = Spread {
         middle: Vec3::new(ground.x, 0.0, ground.z),
         wide: (thick * 1.3).max(long * 0.23),

@@ -6,6 +6,7 @@ use super::super::measured::COW;
 use super::super::measured_heads::COW_HEAD;
 use super::super::parts::{Coat, Ears, Feet, Horns, NONE, Parts, Snout, Tail};
 use super::drawn_heads::{PIG_HEAD, SHEEP_HEAD};
+use super::kept_trunks;
 use super::{Beast, Fourfoot, Plan, livestock_sexes};
 
 /// A sheep: small and boxy under a thick fleece, with a long undocked tail.
@@ -18,8 +19,8 @@ pub(super) const SHEEP: Beast = Beast {
         fore: [52, 38, 20, 18],
         hind: [66, 50, 26, 22],
         foot: 55,
-        neck: (280, 50, 70),
-        head: (250, 45, &SHEEP_HEAD),
+        neck: (280, 50, 85),
+        head: (270, 45, &SHEEP_HEAD),
         coat: 0,
         measured: &COW,
     }),
@@ -50,10 +51,10 @@ pub(super) const GOAT: Beast = Beast {
         fore: [48, 34, 18, 16],
         hind: [60, 46, 22, 18],
         foot: 50,
-        neck: (300, 30, 55),
+        neck: (310, 30, 60),
         head: (230, 35, &SHEEP_HEAD),
         coat: 0,
-        measured: &COW,
+        measured: &kept_trunks::GOAT,
     }),
     parts: Parts {
         snout: Snout::Muzzle,
@@ -77,23 +78,23 @@ pub(super) const PIG: Beast = Beast {
     name: "Pig",
     plan: Plan::Fourfoot(Fourfoot {
         withers: 750,
-        body: 950,
-        barrel: (240, 330),
+        body: 880,
+        barrel: (240, 340),
         fore: [62, 46, 24, 20],
         hind: [82, 60, 28, 22],
         foot: 55,
-        neck: (160, 75, 150),
-        head: (360, 25, &PIG_HEAD),
+        neck: (150, 75, 160),
+        head: (390, 28, &PIG_HEAD),
         coat: 0,
-        measured: &COW,
+        measured: &kept_trunks::PIG,
     }),
     parts: Parts {
         snout: Snout::Muzzle,
         snout_length: 160,
-        ears: 110,
+        ears: 140,
         ear_shape: Ears::Upright,
         tail: 220,
-        tail_shape: Tail::Thin,
+        tail_shape: Tail::Curled,
         feet: Feet::Hooves,
         udder: 50,
         ..NONE
@@ -112,10 +113,10 @@ pub(super) const WATER_BUFFALO: Beast = Beast {
         fore: [112, 82, 48, 44],
         hind: [138, 108, 60, 52],
         foot: 110,
-        neck: (380, 85, 180),
-        head: (560, 35, &COW_HEAD),
+        neck: (400, 82, 190),
+        head: (600, 35, &COW_HEAD),
         coat: 0,
-        measured: &COW,
+        measured: &kept_trunks::WATER_BUFFALO,
     }),
     parts: Parts {
         snout: Snout::Muzzle,

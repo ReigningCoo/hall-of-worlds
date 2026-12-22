@@ -6,7 +6,7 @@
 
 use shared::body::Layout;
 
-use super::{Shaped, Skin, details, extras, features, fringe, limb_of, shank, shell};
+use super::{Shaped, Skin, details, extras, features, fringe, limb_of, ruff, shank, shell};
 
 pub(super) fn build(layout: &Layout) -> Shaped {
     let skin = Skin::whole(layout);
@@ -17,6 +17,7 @@ pub(super) fn build(layout: &Layout) -> Shaped {
         smooth.extend(details::ears(layout, &shape));
         fringe::over_brow(&mut smooth, layout, &shape);
     }
+    ruff::build(&mut smooth, layout);
     extras::teats(&mut smooth, layout);
     shank::build(&mut body, layout, &skin, cube);
     // Limbs of the body it is changing from or into.

@@ -2,7 +2,7 @@
 //! its back in the coat's colour (part of the skin) and its hollow in a darker one.
 
 use bevy::prelude::*;
-use shared::body::{Ears, HeadShape, Layout};
+use shared::body::{Ears, HeadShape, Layout, Toes};
 
 use super::super::Triangle;
 use super::{HeadAxes, crown, on_both, outwards};
@@ -22,9 +22,9 @@ struct Stand {
 
 const LEAF: [f32; 5] = [0.62, 1.0, 0.92, 0.58, 0.0];
 
-fn stand(ears: Ears) -> Stand {
+fn stand(layout: &Layout) -> Stand {
     let v = Vec3::new;
-    match ears {
+    match layout.parts.ear_shape {
         Ears::Upright => Stand {
             root: (0.72, 0.58),
             way: v(0.22, 1.0, -0.1),
@@ -32,6 +32,15 @@ fn stand(ears: Ears) -> Stand {
             open: v(0.45, 0.0, 1.0),
             wide: 0.27,
             outline: LEAF,
+        },
+        // A donkey's and a mule's: broader than a rabbit's, and spread.
+        Ears::Long if layout.parts.toes == Toes::One => Stand {
+            root: (0.8, 0.55),
+            way: v(0.36, 1.0, -0.2),
+            bend: v(-0.05, 0.0, 0.06),
+            open: v(0.6, 0.1, 1.0),
+            wide: 0.155,
+            outline: [0.5, 0.9, 1.0, 0.74, 0.0],
         },
         Ears::Long => Stand {
             root: (0.8, 0.45),
@@ -90,7 +99,7 @@ impl Cup {
         if reach <= 0.0 {
             return None;
         }
-        let stand = stand(layout.parts.ear_shape);
+        let stand = stand(layout);
         let skull = crown(shape);
         let root = HeadAxes::of(layout, shape).at(
             skull.along as f32,

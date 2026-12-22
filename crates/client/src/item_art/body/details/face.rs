@@ -14,7 +14,9 @@ pub(in crate::item_art::body) enum Kind {
     Horse,
     /// A camel's or a llama's.
     Camel,
-    /// A cow's, a sheep's or a deer's, with a bare nose.
+    /// A cow's, a buffalo's or a bison's: broad, with a wide bare muzzle.
+    Cow,
+    /// A sheep's or a deer's, with a bare nose.
     Cloven,
     /// Ending in a flat round snout.
     Pig,
@@ -28,11 +30,13 @@ pub(in crate::item_art::body) enum Kind {
 
 impl Kind {
     pub(in crate::item_art::body) fn of(layout: &Layout, shape: &HeadShape) -> Self {
-        let [.., before, nose] = &shape.rings;
+        let [_, skull, .., before, nose] = &shape.rings;
         match (layout.parts.feet, layout.parts.toes) {
             (Feet::Hooves, Toes::One) => Kind::Horse,
             (Feet::Hooves, Toes::Pads) => Kind::Camel,
             (Feet::Hooves, _) if nose.half * 10 > before.half * 9 => Kind::Pig,
+            // As broad across the brow as a third of its length.
+            (Feet::Hooves, _) if skull.half * 3 > nose.along => Kind::Cow,
             (Feet::Hooves, _) => Kind::Cloven,
             (Feet::Plantigrade, _) => Kind::Bear,
             _ if layout.parts.ear_shape == Ears::Long => Kind::Rabbit,
@@ -85,6 +89,13 @@ impl<'a> Face<'a> {
         let ring = ring_at(&self.shape.rings, self.long * share);
         let up = (ring.back - ring.belly) as f32 / 2.0;
         self.axes.at(self.long * share, up, 0.0)
+    }
+
+    /// The end of the snout: its middle, and half its width and height there.
+    pub(super) fn snout(&self) -> (Vec3, f32, f32) {
+        let nose = &self.shape.rings[HEAD_RINGS - 1];
+        let deep = (nose.belly + nose.back) as f32 / 2.0;
+        (self.inside(1.0), nose.half as f32, deep)
     }
 
     /// A direction in the head's own: across, up and forwards.

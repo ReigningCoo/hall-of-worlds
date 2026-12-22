@@ -7,7 +7,8 @@ use std::f32::consts::PI;
 use bevy::prelude::*;
 use shared::body::{HeadShape, Layout, Toes};
 
-use super::super::{HeadAxes, Skin, Triangle, crown, fringe, point, trunk};
+use super::super::neck_curve::NeckCurve;
+use super::super::{HeadAxes, Skin, Triangle, crown, fringe};
 
 /// Lengths along the neck.
 const STEPS: usize = 7;
@@ -34,11 +35,10 @@ pub(super) fn build(
     let axes = HeadAxes::of(layout, shape);
     let skull = crown(shape);
     // Inside the neck, from its root to the middle of the skull under the ears.
-    let root = trunk::neck_root(layout);
-    let chin = point(layout.chin());
+    let curve = NeckCurve::of(layout);
     let poll = axes.at(skull.along as f32 * 0.6, skull.back as f32 * 0.2, 0.0);
-    let along = (poll - root).normalize_or(Vec3::Y);
-    let crest = (Vec3::Y - along * Vec3::Y.dot(along)).normalize_or(Vec3::NEG_Z);
+    let along = (poll - curve.root).normalize_or(Vec3::Y);
+    let straight = (Vec3::Y - along * Vec3::Y.dot(along)).normalize_or(Vec3::NEG_Z);
     let round = (hang / radius * 1.15).clamp(0.5, ROUND);
     // A short one narrows to the poll; a ruff frames the face.
     let ends = if round < 2.0 { 0.42 } else { 0.6 };
@@ -47,7 +47,15 @@ pub(super) fn build(
     let rows: Vec<Vec<Vec3>> = (0..=STEPS)
         .map(|step| {
             let t = step as f32 / STEPS as f32;
-            let middle = root.lerp(chin, t).lerp(poll, t * t);
+            let middle = curve.at(t).lerp(poll, t * t);
+            let crest = match curve.bends() {
+                true => -curve.under(t),
+                // A horse's comes up between its ears.
+                false if layout.parts.toes == Toes::One => {
+                    straight.lerp(Vec3::Y, t * t).normalize()
+                }
+                false => straight,
+            };
             // Longest in the middle of the neck, and ragged: every other lock shorter.
             let full = ends + (1.0 - ends) * (t * PI).sin();
             let ragged = if step % 2 == 0 { 1.0 } else { 0.84 };
