@@ -2,14 +2,13 @@
 //! place on the same frame, so it is drawn on this. Smooth shapes, a little turned and
 //! seen slightly from above, as a token shows a character.
 
-use bevy::asset::RenderAssetUsages;
-use bevy::mesh::PrimitiveTopology;
 use bevy::prelude::*;
-use shared::body::{Hair, Layout, Role};
+use shared::body::{Hair, Layout, Limb, Role};
 
 use super::colours::{Colours, FLESH, material};
 use super::{CAMERA_AT, CAMERA_UP, OUTLINE_PIXELS, Part, VIEW_WIDTH};
 
+mod animal;
 mod antlers;
 mod arachnid;
 mod arms;
@@ -32,9 +31,12 @@ mod legs;
 mod marks;
 mod morph;
 mod mouth;
+mod shank;
+mod shaped;
 mod shapes;
 mod shell;
 mod sickle;
+mod skin;
 mod tack;
 mod tail;
 mod trunk;
@@ -53,7 +55,9 @@ pub(super) use marks::split as split_marks;
 #[cfg(test)]
 pub(super) use morph::placed as morph_placed;
 pub(super) use morph::{morph_parts, pieces as bare_pieces};
+pub(super) use shaped::{Shaped, mesh_of, mesh_with};
 pub(super) use shapes::{blob, limb, loft};
+pub(super) use skin::{TrunkSolid, trunk_solid};
 pub(super) use tack::{tack_colour, tack_on};
 pub(super) use tail::tail_path;
 #[cfg(test)]
@@ -92,14 +96,17 @@ fn point(mm: [i32; 3]) -> Vec3 {
 }
 
 /// The body, in millimetres, standing as its layout says, with whatever it has beyond
-/// a person's.
-pub(super) fn build(layout: &Layout) -> Vec<Triangle> {
+/// a person's: an animal's smooth (`animal.rs`), any other faceted.
+pub(super) fn build(layout: &Layout) -> Shaped {
+    if skin::is_animal(layout) {
+        return animal::build(layout);
+    }
     let mut triangles = Vec::new();
     trunk_and_coat(&mut triangles, layout);
     neck_and_head(&mut triangles, layout);
     limbs(&mut triangles, layout);
     features::rear(&mut triangles, layout);
-    triangles
+    triangles.into()
 }
 
 /// The same with the arms' skin apart, as a dressed body bends them apart (the
@@ -135,11 +142,15 @@ fn limbs(triangles: &mut Vec<Triangle>, layout: &Layout) {
 /// The limbs of the roles `which` takes.
 fn limbs_of(triangles: &mut Vec<Triangle>, layout: &Layout, which: impl Fn(Role) -> bool) {
     for limb in layout.limbs().filter(|limb| which(limb.role)) {
-        match limb.role {
-            Role::Arm | Role::WingArm => arms::build(triangles, layout, limb),
-            Role::Leg | Role::Foreleg | Role::Hindleg | Role::JointedLeg => {
-                legs::build(triangles, layout, limb, layout.parts.feet)
-            }
+        limb_of(triangles, layout, limb);
+    }
+}
+
+fn limb_of(triangles: &mut Vec<Triangle>, layout: &Layout, limb: &Limb) {
+    match limb.role {
+        Role::Arm | Role::WingArm => arms::build(triangles, layout, limb),
+        Role::Leg | Role::Foreleg | Role::Hindleg | Role::JointedLeg => {
+            legs::build(triangles, layout, limb, layout.parts.feet)
         }
     }
 }
@@ -198,19 +209,19 @@ fn neck(triangles: &mut Vec<Triangle>, layout: &Layout) {
 
 /// The body's skin, and apart from it the coat of a taur's lower body, which may be
 /// another colour.
-pub(super) fn build_coated(layout: &Layout) -> (Vec<Triangle>, Vec<Triangle>) {
+pub(super) fn build_coated(layout: &Layout) -> (Shaped, Shaped) {
     let Some(upper) = layout.upper_body() else {
-        return (build(layout), Vec::new());
+        return (build(layout), Shaped::default());
     };
     (build(&upper), lower_coat(layout))
 }
 
 /// As `build_coated`, the arms' skin apart (`build_apart`): the rest, the arms
 /// and the coat.
-pub(super) fn build_coated_apart(layout: &Layout) -> (Vec<Triangle>, Vec<Triangle>, Vec<Triangle>) {
+pub(super) fn build_coated_apart(layout: &Layout) -> (Vec<Triangle>, Vec<Triangle>, Shaped) {
     let Some(upper) = layout.upper_body() else {
         let (rest, arms) = build_apart(layout);
-        return (rest, arms, Vec::new());
+        return (rest, arms, Shaped::default());
     };
     let (rest, arms) = build_apart(&upper);
     (rest, arms, lower_coat(layout))
@@ -219,7 +230,10 @@ pub(super) fn build_coated_apart(layout: &Layout) -> (Vec<Triangle>, Vec<Triangl
 /// A taur's lower body: trunk, legs and tail, its neck and head left to the upper
 /// body, unless it still has one of its own, as when shapeshifting into or out of a
 /// taur.
-fn lower_coat(layout: &Layout) -> Vec<Triangle> {
+fn lower_coat(layout: &Layout) -> Shaped {
+    if skin::is_animal(layout) {
+        return animal::build(layout);
+    }
     let mut coat = Vec::new();
     trunk_and_coat(&mut coat, layout);
     if layout.head.length > 0 {
@@ -227,26 +241,7 @@ fn lower_coat(layout: &Layout) -> Vec<Triangle> {
     }
     limbs(&mut coat, layout);
     features::rear(&mut coat, layout);
-    coat
-}
-
-/// A flat-faced mesh of these triangles, as weapons' are.
-pub(super) fn mesh_of(triangles: &[Triangle]) -> Mesh {
-    let mut positions = Vec::with_capacity(triangles.len() * 3);
-    let mut normals = Vec::with_capacity(triangles.len() * 3);
-    for [a, b, c] in triangles {
-        let normal = (*b - *a).cross(*c - *a).normalize_or(Vec3::Z).to_array();
-        for corner in [a, b, c] {
-            positions.push(corner.to_array());
-            normals.push(normal);
-        }
-    }
-    Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::default(),
-    )
-    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
-    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+    coat.into()
 }
 
 /// A bare body standing as this layout says, as tall as `height` beside a person, in
@@ -276,9 +271,9 @@ pub(super) fn body_parts(
         (flesh, FLESH),
     ]
     .into_iter()
-    .filter(|(triangles, _)| !triangles.is_empty())
-    .map(|(triangles, colour)| Part {
-        mesh: meshes.add(mesh_of(&triangles)),
+    .filter(|(shaped, _)| !shaped.is_empty())
+    .map(|(shaped, colour)| Part {
+        mesh: meshes.add(shaped.mesh()),
         material: materials.add(material(colour)),
         transform: Transform::from_rotation(camera.rotation),
     })

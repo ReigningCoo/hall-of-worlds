@@ -8,7 +8,7 @@ use shared::creature::CreatureKind;
 use shared::item::Quality;
 
 use super::{Cover, Model, arms, feet, hands, head, legs, neck, shoulders, torso, waist};
-use crate::item_art::body::{Triangle, mesh_of};
+use crate::item_art::body::{Shaped, Triangle};
 use crate::item_art::{CAMERA_AT, CAMERA_UP, OUTLINE_PIXELS, Part, SetLook, VIEW_WIDTH};
 
 /// How many of a picture's pixels are one cell, for the margin's sake.
@@ -110,6 +110,9 @@ pub(in crate::item_art) fn fit(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
+    let pieces = (pieces.into_iter())
+        .map(|(triangles, material)| (triangles.into(), material))
+        .collect();
     fit_standing(pieces, cells, turned, None, meshes, materials)
 }
 
@@ -117,7 +120,7 @@ pub(in crate::item_art) fn fit(
 /// takes), drawn at that scale standing on the picture's floor instead, unless
 /// it would overflow: every character to the same scale.
 pub(in crate::item_art) fn fit_standing(
-    mut pieces: Coloured,
+    pieces: Vec<(Shaped, StandardMaterial)>,
     cells: (u8, u8),
     turned: f32,
     scale: Option<f32>,
@@ -125,15 +128,10 @@ pub(in crate::item_art) fn fit_standing(
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
     let view = Quat::from_rotation_x(TILT) * Quat::from_rotation_y(turned);
-    let turn = |triangles: &mut Vec<Triangle>, change: &dyn Fn(Vec3) -> Vec3| {
-        for triangle in triangles.iter_mut() {
-            *triangle = triangle.map(change);
-        }
-    };
-    for (triangles, _) in &mut pieces {
-        turn(triangles, &|point| view * point);
-    }
-    let corners = pieces.iter().flat_map(|(t, _)| t.iter().flatten());
+    let pieces: Vec<(Shaped, StandardMaterial)> = (pieces.into_iter())
+        .map(|(shaped, material)| (shaped.placed(view, |point| point), material))
+        .collect();
+    let corners = pieces.iter().flat_map(|(shaped, _)| shaped.corners());
     let (low, high) = corners.fold(
         (Vec3::splat(f32::MAX), Vec3::splat(f32::MIN)),
         |(low, high), &corner| (low.min(corner), high.max(corner)),
@@ -156,11 +154,11 @@ pub(in crate::item_art) fn fit_standing(
     let camera = Transform::from_translation(CAMERA_AT).looking_at(Vec3::ZERO, CAMERA_UP);
     pieces
         .into_iter()
-        .filter(|(triangles, _)| !triangles.is_empty())
-        .map(|(mut triangles, material)| {
-            turn(&mut triangles, &|point| (point - middle) * scale);
+        .filter(|(shaped, _)| !shaped.is_empty())
+        .map(|(shaped, material)| {
+            let shaped = shaped.placed(Quat::IDENTITY, |point| (point - middle) * scale);
             Part {
-                mesh: meshes.add(mesh_of(&triangles)),
+                mesh: meshes.add(shaped.mesh()),
                 material: materials.add(material),
                 transform: Transform::from_rotation(camera.rotation),
             }

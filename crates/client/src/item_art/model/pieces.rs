@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use shared::body::{Hair, Layout};
 
-use super::super::body::{Triangle, bare_pieces, great_eye};
+use super::super::body::{Shaped, Triangle, bare_pieces, great_eye};
 use super::super::colours::{Colours, FLESH, jelly, material};
 use super::super::morph::blend_colours;
 use super::super::{Look, character};
@@ -29,8 +29,8 @@ const SKIN_PIECES: usize = 5;
 
 /// One piece of a model.
 pub(super) struct Piece {
-    /// Triangles in millimetres.
-    pub(super) triangles: Vec<Triangle>,
+    /// In millimetres.
+    pub(super) shaped: Shaped,
     pub(super) material: StandardMaterial,
     pub(super) bends: Bends,
 }
@@ -61,17 +61,17 @@ pub(super) fn pieces(look: &Look) -> Option<Pieces> {
             let standing = Layout::at_size(*kind)?.scaled(*height);
             let share = standing.spine.base[1] as f32 / (layout.spine.base[1] as f32).max(1.0);
             let mut pieces: Vec<Piece> = (pieces.into_iter().zip(bends))
-                .map(|((triangles, material), bends)| Piece {
-                    triangles: scaled(triangles, share),
+                .map(|((shaped, material), bends)| Piece {
+                    shaped: shaped.placed(Quat::IDENTITY, |corner| corner * share),
                     material,
                     bends,
                 })
                 .collect();
             let skin = (pieces[..SKIN_PIECES].iter())
-                .flat_map(|piece| &piece.triangles)
+                .flat_map(|piece| &piece.shaped.triangles)
                 .copied()
                 .collect();
-            pieces.retain(|piece| !piece.triangles.is_empty());
+            pieces.retain(|piece| !piece.shaped.is_empty());
             Some(Pieces {
                 pieces,
                 skin,
@@ -95,11 +95,11 @@ pub(super) fn pieces(look: &Look) -> Option<Pieces> {
             let mut pieces = bare(&layout, *colours, *hair);
             if let Some(tack) = tack {
                 pieces.pieces.push(Piece {
-                    triangles: super::super::body::tack_on(&layout, tack),
+                    shaped: super::super::body::tack_on(&layout, tack).into(),
                     material: material(super::super::body::tack_colour(tack)),
                     bends: Bends::ByPlace,
                 });
-                pieces.pieces.retain(|piece| !piece.triangles.is_empty());
+                pieces.pieces.retain(|piece| !piece.shaped.is_empty());
             }
             Some(pieces)
         }
@@ -127,7 +127,11 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
     let see_through = layout.parts.jelly != shared::body::Jelly::None;
     let [skin, marked, coat, feathers, hair, mane, flesh] =
         bare_pieces(layout, hair, colours.marks);
-    let surface = skin.iter().chain(&marked).chain(&coat).copied().collect();
+    let surface = [&skin, &marked, &coat]
+        .into_iter()
+        .flat_map(|shaped| &shaped.triangles)
+        .copied()
+        .collect();
     let pieces = [
         (skin, colours.skin, Bends::ByPlace),
         (
@@ -143,11 +147,12 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
     ]
     .into_iter()
     .chain(
-        (great_eye(layout).into_iter().zip(EYE)).map(|(eye, colour)| (eye, colour, Bends::ByPlace)),
+        (great_eye(layout).into_iter().zip(EYE))
+            .map(|(eye, colour)| (eye.into(), colour, Bends::ByPlace)),
     )
-    .filter(|(triangles, ..)| !triangles.is_empty())
-    .map(|(triangles, colour, bends)| Piece {
-        triangles,
+    .filter(|(shaped, ..)| !shaped.is_empty())
+    .map(|(shaped, colour, bends)| Piece {
+        shaped,
         material: match see_through {
             true => jelly(colour),
             false => material(colour),
@@ -160,12 +165,4 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
         skin: surface,
         layout: *layout,
     }
-}
-
-/// Triangles made `share` times bigger about the ground under the middle.
-fn scaled(triangles: Vec<Triangle>, share: f32) -> Vec<Triangle> {
-    triangles
-        .into_iter()
-        .map(|triangle| triangle.map(|corner| corner * share))
-        .collect()
 }

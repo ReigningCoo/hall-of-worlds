@@ -89,3 +89,19 @@ fn the_same_place_gets_the_same_weights() {
         assert_eq!(weigher.at(at), weigher.at(at));
     }
 }
+
+/// The barrel is thicker than its legs: its belly is nearer a thigh than the spine.
+#[test]
+fn an_animals_belly_stays_with_its_trunk_when_a_leg_swings() {
+    for kind in [CreatureKind::Cattle, CreatureKind::Horse, CreatureKind::Pig] {
+        let layout = Layout::at_size(kind).expect("a body");
+        let rig = rig_of(&layout);
+        let weigher = Weigher::of(&rig, &layout);
+        let ring = layout.spine.rings[layout.spine.rings.len() / 2];
+        let [_, high, back] = layout.spine.base;
+        let (low, along) = (high - ring.belly, back + ring.along);
+        let (joints, weights) = weigher.at(Vec3::new(0.0, low as f32, along as f32));
+        assert_eq!(rig.joints[joints[0] as usize].role, JointRole::Trunk);
+        assert!(weights[0] > 0.95, "{kind:?}: {weights:?}");
+    }
+}

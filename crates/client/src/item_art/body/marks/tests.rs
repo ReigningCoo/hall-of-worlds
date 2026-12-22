@@ -4,7 +4,7 @@ use shared::body::Layout;
 use shared::creature::CreatureKind;
 use shared::sheet::{Appearance, Trait};
 
-use super::super::build;
+use super::super::{Shaped, build};
 use super::*;
 
 fn marks(kind: CreatureKind, choice: u8) -> Marks {
@@ -18,6 +18,7 @@ fn marked(kind: CreatureKind, choice: u8) -> (Layout, Vec<Vec3>) {
     let layout = Layout::at_size(kind).unwrap();
     let (_, marked) = split(&layout, build(&layout), Some(marks(kind, choice)));
     let middles = marked
+        .triangles
         .iter()
         .map(|[a, b, c]| (*a + *b + *c) / 3.0)
         .collect();
@@ -63,6 +64,13 @@ fn cattle_patches_differ_by_their_layout() {
     assert_ne!(first, second);
 }
 
+/// How much of the body these cover.
+fn area(shaped: &Shaped) -> f32 {
+    (shaped.triangles.iter())
+        .map(|[a, b, c]| (*b - *a).cross(*c - *a).length())
+        .sum()
+}
+
 #[test]
 fn every_marking_marks_something_and_leaves_some_coat() {
     for kind in CreatureKind::ALL {
@@ -74,7 +82,9 @@ fn every_marking_marks_something_and_leaves_some_coat() {
             let layout = Layout::at_size(kind).unwrap();
             let (kept, marked) = split(&layout, build(&layout), Some(marks));
             assert!(!marked.is_empty(), "{kind:?} {choice}");
-            assert!(kept.len() > marked.len(), "{kind:?} {choice}");
+            // By area, as an animal's triangles are smaller at a marking's edge.
+            let share = area(&kept) / (area(&kept) + area(&marked));
+            assert!(share > 0.4, "{kind:?} {choice}: {share} left");
         }
     }
 }
@@ -86,7 +96,8 @@ fn a_brindle_is_striped_on_trunk_and_legs_never_the_head() {
     let marks = coat.marks(CreatureKind::Coo).unwrap();
     let (kept, marked) = split(&layout, build(&layout), Some(marks));
     let bones = Bones::of(&layout);
-    let parts: Vec<u32> = marked
+    let striped = area(&marked) / (area(&kept) + area(&marked));
+    let parts: Vec<u32> = (marked.triangles)
         .iter()
         .map(|[a, b, c]| bones.part_at((*a + *b + *c) / 3.0))
         .collect();
@@ -98,10 +109,5 @@ fn a_brindle_is_striped_on_trunk_and_legs_never_the_head() {
     );
     assert_eq!(on(BodyPart::HEAD), 0);
     // Stripes, not a second coat: well under half is striped.
-    assert!(
-        kept.len() > marked.len() * 3 / 2,
-        "{} {}",
-        kept.len(),
-        marked.len()
-    );
+    assert!(striped < 0.4, "{striped}");
 }
