@@ -49,26 +49,51 @@ impl Leg {
         (self.half * (1.0 + out) - thick).max(self.joints[1].x * 0.3)
     }
 
-    /// The point where the drawn shank takes over (`shank.rs`), a little below
-    /// where it starts, thinner than it so the skin ends inside it.
+    /// Where the skin ends, inside the shank that has taken over by then (`shank.rs`).
     fn end(&self) -> Section {
-        let round = self.thick[2] * 0.86;
-        Section::new(self.joints[2], round, round)
+        let round = self.thick[2] * 0.6;
+        Section::new(self.joints[1].lerp(self.joints[2], 0.88), round, round)
     }
 
-    /// The lower part of the leg inside the skin: from its second joint to its third.
-    fn lower(&self, deeper: f32) -> [Section; 4] {
+    /// The lower part of the leg inside the skin: from its second joint to its third,
+    /// this wide and deep (`Lower`).
+    fn lower(&self, shape: &Lower) -> [Section; 4] {
         let (from, to) = (self.joints[1], self.joints[2]);
         let (top, low) = (self.thick[1], self.thick[2]);
+        let section = |at: Vec3, thick: f32, (across, deep): (f32, f32)| {
+            Section::new(at, thick * across, thick * deep)
+        };
         // Its muscle bulges above the middle, then thins quickly to the tendon.
-        let bulge = from.lerp(to, 0.3) - Vec3::Z * top * 0.08 * deeper;
-        let belly = Section::new(bulge, top * 0.74, top * 0.88 * deeper);
-        let start = Section::new(from, top * 0.8, top * 0.96 * deeper);
-        let thin = top.lerp(low, 0.85);
-        let tendon = Section::new(from.lerp(to, SHANK_FROM), thin * 0.92, thin);
-        [start, belly, tendon, self.end()]
+        let bulge = from.lerp(to, 0.3) - Vec3::Z * top * 0.08 * shape.muscle.1;
+        let tendon = from.lerp(to, SHANK_FROM);
+        [
+            section(from, top, shape.joint),
+            section(bulge, top, shape.muscle),
+            section(tendon, top.lerp(low, 0.85), shape.tendon),
+            self.end(),
+        ]
     }
 }
+
+/// How wide and deep the part of a leg above its hock or knee is, as shares of the
+/// thickness the body gives it there: all measured legs are far deeper than wide, the
+/// hind ones most (`cargo xtask shapes`).
+struct Lower {
+    joint: (f32, f32),
+    muscle: (f32, f32),
+    tendon: (f32, f32),
+}
+
+const GASKIN: Lower = Lower {
+    joint: (0.74, 1.12),
+    muscle: (0.62, 1.04),
+    tendon: (0.66, 1.2),
+};
+const FOREARM: Lower = Lower {
+    joint: (0.8, 1.02),
+    muscle: (0.7, 0.9),
+    tendon: (0.86, 1.02),
+};
 
 /// The left legs' upper parts and muscles.
 pub(super) fn build(blend: &mut Blend, layout: &Layout) {
@@ -100,19 +125,22 @@ fn haunch(blend: &mut Blend, leg: &Leg) {
     let thigh = Vec3::new(leg.across(wide, 0.04), thigh.y, thigh.z - top * 0.12);
     let croup = Section::new(croup, wide, top * 0.95);
     let thigh = Section::new(thigh, wide, top * 1.12);
-    let [knee_at, belly, tendon, end] = leg.lower(1.08);
+    let [mut knee_at, belly, tendon, end] = leg.lower(&GASKIN);
+    // A stout animal's hams come in to its narrow legs gradually.
+    knee_at.at.x = knee_at.at.x.lerp(thigh.at.x, 0.4);
     let down = [croup, thigh, knee_at, belly, tendon, end];
     blend.add(Solid::chain(&down), soft);
-    // The hamstrings, down the back of it, thinning into the hock's tendon.
+    // The hamstrings, down the back of it, gone into the gaskin well above the hock:
+    // any lower or softer and their join swells it.
     let seat = Vec3::new(
         leg.across(wide * 0.8, -0.18),
         hip.y + top * 0.4,
         hip.z - top * 0.62,
     );
     let seat = Section::new(seat, wide * 0.8, top * 0.62);
-    let behind = stifle.lerp(hock, 0.6) - Vec3::Z * knee * 0.1;
-    let behind = Section::new(behind, knee * 0.4, knee * 0.5);
-    blend.add(Solid::chain(&[seat, behind]), top * 1.1);
+    let behind = stifle.lerp(hock, 0.3) - Vec3::Z * knee * 0.35;
+    let behind = Section::new(behind, knee * 0.3, knee * 0.4);
+    blend.add(Solid::chain(&[seat, behind]), top * 0.6);
 }
 
 /// The shoulder blade's muscle, the upper arm and the forearm.
@@ -134,7 +162,7 @@ fn shoulder(blend: &mut Blend, leg: &Leg) {
     );
     let blade = Section::new(blade, wide * 0.8, top * 0.85);
     let front = Section::new(front, wide, top * 1.05);
-    let [bend, belly, tendon, end] = leg.lower(1.0);
+    let [bend, belly, tendon, end] = leg.lower(&FOREARM);
     let down = [blade, front, bend, belly, tendon, end];
     blend.add(Solid::chain(&down), soft);
 }

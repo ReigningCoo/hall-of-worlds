@@ -46,7 +46,7 @@ pub use measured_heads::{
     WOLF_HEAD,
 };
 pub use measured_person::{MeasuredUpright, PERSON_TRUNK};
-pub use parts::{Coat, Ears, Feet, Horns, Jelly, NONE, Parts, Snout, Tail, Wings};
+pub use parts::{Coat, Ears, Feet, Horns, Jelly, NONE, Parts, Snout, Tail, Toes, Wings};
 pub use proportions::{PERSON, Proportions};
 pub use rings::{HEAD_RINGS, RINGS, Ring};
 pub use taurs::{Arthropod, TAURS, Taur};

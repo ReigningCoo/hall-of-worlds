@@ -9,7 +9,7 @@ use super::blend::Blend;
 /// How many cubes the left half of a skin passes through, about: each is two triangles
 /// on both sides. The same for every animal, however lean or stout, and few enough to
 /// keep one within three times the triangles of the tubes it was once drawn with.
-const CROSSED: f32 = 860.0;
+const CROSSED: f32 = 740.0;
 /// Cubes along the longest side of the box a skin is in for a first rough look at how
 /// much surface it has.
 const ROUGH: f32 = 18.0;

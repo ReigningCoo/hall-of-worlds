@@ -1,6 +1,6 @@
 //! Blending what two bodies have beyond a person's: sizes move from one to the other;
 //! a snout, horns or a coat of another kind shrink to nothing by halfway and the new
-//! kind grows from there; feet, sprawling legs, wings, a sting, the count of humps and the shapes of
+//! kind grows from there; feet, toes, sprawling legs, wings, a sting, the count of humps and the shapes of
 //! ears and tail change at halfway.
 
 use super::super::Parts;
@@ -28,6 +28,7 @@ pub(super) fn blend(a: &Parts, b: &Parts, t: i32) -> Parts {
         sting: either(late, a.sting, b.sting),
         abdomen: mix(a.abdomen, b.abdomen, t),
         feet: either(late, a.feet, b.feet),
+        toes: either(late, a.toes, b.toes),
         sprawl: either(late, a.sprawl, b.sprawl),
         slither: either(late, a.slither, b.slither),
         jelly: either(late, a.jelly, b.jelly),
