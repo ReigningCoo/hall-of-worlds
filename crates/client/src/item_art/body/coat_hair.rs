@@ -15,12 +15,14 @@ mod mane;
 /// Steps along the neck for the mane.
 const STEPS: usize = 8;
 
-/// An animal's mane alone, for what is strapped over it; none for another body's.
+/// An animal's mane or ruff alone, for what is strapped over it; none for another body's.
 pub(super) fn mane_on(layout: &Layout, skin: &Skin) -> Vec<Triangle> {
     let mut triangles = Vec::new();
     if let (Some(shape), true) = (&layout.head.shape, layout.parts.mane > 0) {
         mane::build(&mut triangles, layout, shape, skin);
     }
+    // A ruff is in the way of a strap too.
+    super::ruff::build(&mut triangles, layout);
     triangles
 }
 

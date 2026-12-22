@@ -11,6 +11,7 @@ pub(super) const CATTLE: Sexes = Sexes {
     male: Sex {
         horns: Horns::Bull,
         horn_length: 300,
+        neck: 120,
         size: 1080,
         ..Sex::of(NONE)
     },
@@ -28,6 +29,7 @@ pub(super) const SHEEP: Sexes = Sexes {
     male: Sex {
         horns: Horns::Spiral,
         horn_length: 420,
+        neck: 150,
         size: 1100,
         ..Sex::of(NONE)
     },
@@ -45,6 +47,7 @@ pub(super) const GOAT: Sexes = Sexes {
         horns: Horns::Back,
         horn_length: 300,
         beard: 150,
+        neck: 200,
         size: 1100,
         ..Sex::of(NONE)
     },
@@ -62,6 +65,7 @@ pub(super) const GOAT: Sexes = Sexes {
 pub(super) const PIG: Sexes = Sexes {
     male: Sex {
         tusks: 60,
+        neck: 80,
         size: 1080,
         ..Sex::of(NONE)
     },
@@ -78,6 +82,7 @@ pub(super) const WATER_BUFFALO: Sexes = Sexes {
     male: Sex {
         horns: Horns::Sweep,
         horn_length: 650,
+        neck: 80,
         size: 1030,
         ..Sex::of(NONE)
     },
@@ -98,6 +103,7 @@ pub(super) const YAK: Sexes = Sexes {
         horns: Horns::Bull,
         horn_length: 650,
         hump: 130,
+        neck: 80,
         size: 1120,
         ..Sex::of(NONE)
     },

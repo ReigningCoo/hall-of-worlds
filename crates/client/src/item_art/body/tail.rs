@@ -1,6 +1,8 @@
 //! A tail from the base of the back: where it runs, from its root to its tip, and how
 //! thick it is along it, by its shape.
 
+use std::f32::consts::TAU;
+
 use bevy::prelude::*;
 use shared::body::{Layout, Role, Tail};
 
@@ -10,6 +12,10 @@ use super::{Triangle, blob, limb};
 /// A tail from the base of the back, out behind and curving down, kept off the ground.
 pub(super) fn tail(triangles: &mut Vec<Triangle>, layout: &Layout, length: f32) {
     let path = tail_path(layout, length);
+    if layout.parts.tail_shape == Tail::Curled {
+        limb(triangles, &curl(&path, length));
+        return;
+    }
     limb(triangles, &path);
     if layout.parts.tail_shape == Tail::Tufted {
         let (end, _) = path[3];
@@ -18,6 +24,21 @@ pub(super) fn tail(triangles: &mut Vec<Triangle>, layout: &Layout, length: f32) 
     if layout.parts.sting {
         sting(triangles, &path);
     }
+}
+
+/// A pig's tail: out from the rump, once round in a curl to one side, and down.
+fn curl(path: &[(Vec3, f32); 4], length: f32) -> Vec<(Vec3, f32)> {
+    const TURNS: usize = 7;
+    let ((root, thick), (out, slim)) = (path[0], path[1]);
+    let round = length * 0.11;
+    let mut curl = vec![(root, thick), (out, slim)];
+    curl.extend((1..=TURNS).map(|at| {
+        let t = at as f32 / TURNS as f32;
+        let (sin, cos) = (t * TAU).sin_cos();
+        let on = Vec3::new(t * round * 1.1, (cos - 1.0) * round, -sin * round);
+        (out + on, slim * (1.0 - 0.6 * t))
+    }));
+    curl
 }
 
 /// A scorpion's sting at the tip of its tail: a bulb, and a barb curving on from it.
@@ -61,6 +82,7 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
     };
     // Down is negative for a sting curling up over the back, ending forwards.
     let tail_shape = layout.parts.tail_shape;
+    let thin = tail_shape == Tail::Thin;
     let shape = if layout.parts.sting {
         [(-0.3, 0.25), (-0.7, 0.2), (-0.8, -0.1)]
     } else if level && tail_shape == Tail::Cat {
@@ -72,6 +94,12 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
     } else if level && tail_shape == Tail::Bushy {
         // Hanging, a little out from the hocks.
         [(0.25, 0.2), (0.6, 0.28), (0.92, 0.32)]
+    } else if level && tail_shape == Tail::Curled {
+        // Short of its length by its curl.
+        [(0.02, 0.2), (0.12, 0.38), (0.28, 0.45)]
+    } else if super::skin::is_animal(layout) && (thin || layout.parts.tail_hair > 0) {
+        // Over the croup and straight down behind the hams.
+        [(0.07, 0.13), (0.5, 0.21), (0.97, 0.22)]
     } else if level {
         [(0.15, 0.25), (0.55, 0.35), (0.95, 0.4)]
     } else {
@@ -102,7 +130,7 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
             let rump = f(layout.spine.rings[0].half).max(thick) * 0.9;
             [rump, rump * 0.6, rump * 0.35, 10.0]
         }
-        Tail::Thin | Tail::Tufted | Tail::Fan | Tail::Sickle => {
+        Tail::Thin | Tail::Curled | Tail::Tufted | Tail::Fan | Tail::Sickle => {
             [thick * 0.5, thick * 0.35, thick * 0.28, 6.0]
         }
     };

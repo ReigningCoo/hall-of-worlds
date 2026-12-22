@@ -107,7 +107,7 @@ fn foot_of(foot: &mut Vec<Triangle>, layout: &Layout, shank: &Shank) -> Option<V
         (Feet::Hooves, Toes::One) => hoof::single(foot, shank),
         (Feet::Hooves, Toes::Two) => hoof::cloven(foot, shank),
         (Feet::Hooves, Toes::Pads) => paw::pads(foot, shank),
-        (feet, _) => paw::toes(foot, shank, feet),
+        (feet, _) => paw::toes(foot, shank, feet, super::skin::climbs(layout) > 0.5),
     })
 }
 

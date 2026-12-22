@@ -74,6 +74,8 @@ pub enum Tail {
     Bushy,
     /// Thin its whole length, as a cow's (its switch is tail hair).
     Thin,
+    /// Thin and short, in a curl, as a pig's.
+    Curled,
     /// Thin, with a tuft at its end, as a lion's.
     Tufted,
     /// Long and furred evenly, hanging low and curling up at the tip, as a
@@ -130,6 +132,8 @@ pub enum Coat {
     /// Long hair hanging from the flanks and belly nearly to the ground, as a
     /// yak's skirt.
     Skirt,
+    /// Long hair hanging this far from the underside of the neck, as a reindeer's.
+    Ruff,
     /// A domed shell over the trunk, flat underneath, rising this far over the
     /// back: a tortoise's.
     Shell,

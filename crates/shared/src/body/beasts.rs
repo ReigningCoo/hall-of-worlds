@@ -27,6 +27,7 @@ mod drawn_trunks;
 mod fish;
 mod fishes;
 mod insects;
+mod kept_trunks;
 mod livestock;
 mod livestock_birds;
 mod livestock_more;

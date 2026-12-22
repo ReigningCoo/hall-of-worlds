@@ -22,12 +22,15 @@ pub(super) const DONKEY: Sexes = Sexes {
 /// bigger; cows with an udder.
 pub(super) const DROMEDARY: Sexes = Sexes {
     male: Sex {
-        hump: 340,
+        hump: 290,
+        beard: 150,
+        neck: 80,
         size: 1080,
         ..Sex::of(NONE)
     },
     female: Sex {
-        hump: 300,
+        hump: 250,
+        beard: 60,
         udder: 90,
         size: 930,
         ..Sex::of(NONE)
@@ -38,14 +41,15 @@ pub(super) const DROMEDARY: Sexes = Sexes {
 /// mane and beard; cows with lighter ones and an udder.
 pub(super) const BACTRIAN_CAMEL: Sexes = Sexes {
     male: Sex {
-        hump: 240,
+        hump: 220,
+        neck: 80,
         mane: 70,
         beard: 180,
         size: 1060,
         ..Sex::of(NONE)
     },
     female: Sex {
-        hump: 200,
+        hump: 180,
         mane: -30,
         beard: 60,
         udder: 80,
@@ -60,6 +64,7 @@ pub(super) const REINDEER: Sexes = Sexes {
     male: Sex {
         antlers: 820,
         tines: 6,
+        neck: 200,
         size: 1120,
         ..Sex::of(NONE)
     },

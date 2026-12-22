@@ -17,6 +17,7 @@ mod grid;
 mod hanging;
 mod hump;
 mod muscles;
+mod neck;
 mod ringed;
 mod rump;
 mod solid;
@@ -84,7 +85,7 @@ impl Skin {
 fn solids(layout: &Layout) -> Blend {
     let mut blend = Blend::default();
     trunk(&mut blend, layout);
-    ringed::neck_and_head(&mut blend, layout);
+    neck::neck_and_head(&mut blend, layout);
     hanging::dewlap(&mut blend, layout);
     muscles::build(&mut blend, layout);
     rump::tail_root(&mut blend, layout);

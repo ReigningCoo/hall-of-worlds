@@ -13,6 +13,7 @@ mod eyes;
 mod face;
 mod horny;
 mod nose;
+mod snout;
 
 pub(super) use ears::outsides as ears;
 use face::Face;

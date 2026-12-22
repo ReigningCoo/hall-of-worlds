@@ -2,10 +2,10 @@
 //! of a grazer, and the soft end of the muzzle, a dog's or a cat's in two whisker pads.
 
 use bevy::prelude::*;
-use shared::body::{HEAD_RINGS, HeadShape, Layout};
+use shared::body::{Coat, HEAD_RINGS, HeadShape, Layout, Toes};
 
 use super::super::details::Kind;
-use super::super::head::HeadAxes;
+use super::super::head::{HeadAxes, crown};
 use super::super::trunk::ring_at;
 use super::blend::{Blend, Solid};
 
@@ -27,6 +27,11 @@ fn swells(kind: Kind) -> [Swell; 3] {
             (0.32, [0.4, -0.3], [0.62, 0.6], 0.16),
             (0.92, [0.0, 0.05], [1.2, 1.05], 0.09),
         ],
+        Kind::Cow => [
+            (0.31, [0.62, 0.56], [0.36, 0.25], 0.08),
+            (0.34, [0.45, -0.35], [0.58, 0.55], 0.16),
+            (0.88, [0.0, 0.0], [2.1, 1.45], 0.14),
+        ],
         Kind::Cloven => [
             (0.31, [0.62, 0.56], [0.36, 0.25], 0.08),
             (0.34, [0.45, -0.35], [0.58, 0.55], 0.16),
@@ -40,7 +45,7 @@ fn swells(kind: Kind) -> [Swell; 3] {
         Kind::Rabbit => [
             (0.38, [0.6, 0.45], [0.42, 0.35], 0.1),
             (0.62, [0.5, -0.25], [0.58, 0.6], 0.16),
-            (0.9, [0.3, -0.05], [0.8, 0.8], 0.09),
+            (0.88, [0.3, -0.05], [1.0, 1.0], 0.1),
         ],
         Kind::Bear | Kind::Hunter => [
             (0.43, [0.5, 0.62], [0.42, 0.36], 0.08),
@@ -69,4 +74,18 @@ pub(super) fn build(blend: &mut Blend, layout: &Layout, shape: &HeadShape) {
         );
         blend.add(Solid::Ball(at, half), long * 0.05);
     }
+    topknot(blend, layout, shape, &axes);
+}
+
+/// The wool on the crown of a llama or an alpaca, thicker the longer its fleece is.
+fn topknot(blend: &mut Blend, layout: &Layout, shape: &HeadShape, axes: &HeadAxes) {
+    let parts = &layout.parts;
+    if parts.coat_shape != Coat::Fleece || parts.toes != Toes::Pads {
+        return;
+    }
+    let (skull, wool) = (crown(shape), parts.coat_length as f32);
+    let half = skull.half as f32;
+    let at = axes.at(skull.along as f32 * 0.6, skull.back as f32 * 0.7, 0.0);
+    let half = Vec3::new(half * 0.8, half * 0.5, half * 0.85) + Vec3::splat(wool * 0.55);
+    blend.add(Solid::Ball(at, half), wool * 0.5);
 }

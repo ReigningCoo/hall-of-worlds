@@ -10,6 +10,10 @@ use crate::gender::Gender;
 use super::looks::word;
 use super::{Choice, Pattern};
 
+mod pack;
+
+use pack::{CAMEL, DONKEY, LLAMA, MULE, REINDEER};
+
 /// Where on the body a second colour is, and the colour: the client draws it by
 /// region of the body (`item_art`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -204,52 +208,6 @@ const MINOTAUR: &[Choice] = &[
     word("Plain"),
     marked("White face", marks(WHITE, false, Face::Whole)),
     patched("Patched", WHITE, 10),
-];
-
-/// Donkeys: mostly a dark cross over the shoulders and along the back, or a
-/// pale muzzle, eyes and belly; mobs roll these with the weights in `mob::looks`.
-/// (One colour each, so a donkey has the cross or the pale points, not both.)
-const DONKEY: &[Choice] = &[
-    word("Plain"),
-    marked("Dark cross", DONKEY_CROSS),
-    marked("Pale points", marks(CREAM, true, Face::Mask)),
-];
-
-/// A donkey's dark stripe along the back and across the shoulders.
-const DONKEY_CROSS: Marks = Marks {
-    eel: true,
-    cross: true,
-    ..marks([58, 48, 42], false, Face::Bare)
-};
-
-/// Mules: mostly a donkey's mealy pale points, sometimes its cross, or a
-/// horse's blaze.
-const MULE: &[Choice] = &[
-    word("Plain"),
-    marked("Pale points", marks(CREAM, true, Face::Mask)),
-    marked("Dark cross", DONKEY_CROSS),
-    marked("Blaze", marks(WHITE, false, Face::Blaze)),
-];
-
-/// Camels: plain, or paler underneath.
-const CAMEL: &[Choice] = &[
-    word("Plain"),
-    marked("Pale belly", marks(CREAM, true, Face::Bare)),
-];
-
-/// Llamas and alpacas: plain, a white face, or piebald.
-const LLAMA: &[Choice] = &[
-    word("Plain"),
-    marked("White face", marks(WHITE, false, Face::Whole)),
-    patched("White patches", WHITE, 18),
-    patched("Dark patches", DARK, 19),
-];
-
-/// Reindeer: mostly a pale neck and belly; mobs roll these with the weights in
-/// `mob::looks`.
-const REINDEER: &[Choice] = &[
-    word("Plain"),
-    marked("Pale neck and belly", marks(CREAM, true, Face::Bare)),
 ];
 
 /// Rabbits: plain, a wild rabbit's pale belly, or a spotted rabbit's patches.

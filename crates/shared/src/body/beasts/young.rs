@@ -260,11 +260,11 @@ impl Young {
             dewlap: share(grown.dewlap, 300),
             fringe: share(grown.fringe, 500),
             coat_shape: match grown.coat_shape {
-                Coat::Skirt => Coat::Smooth,
+                Coat::Skirt | Coat::Ruff => Coat::Smooth,
                 shape => shape,
             },
             coat_length: match grown.coat_shape {
-                Coat::Skirt => 0,
+                Coat::Skirt | Coat::Ruff => 0,
                 _ => share(grown.coat_length, 600),
             },
             ..*grown

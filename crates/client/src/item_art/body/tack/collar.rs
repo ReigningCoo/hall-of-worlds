@@ -6,8 +6,7 @@ use std::f32::consts::TAU;
 use bevy::prelude::*;
 use shared::body::Layout;
 
-use super::super::point;
-use super::super::trunk::neck_root;
+use super::super::neck_curve::NeckCurve;
 use super::fit::Fit;
 use super::strap::Round;
 use super::{Hold, Parts, Stuff, satchel};
@@ -18,7 +17,7 @@ const PLACES: [f32; 8] = [0.12, 0.2, 0.28, 0.36, 0.44, 0.52, 0.6, 0.68];
 /// length holds its radius, so a long neck wears it low and one that is hardly there at
 /// its narrowest, and no more than this.
 const LONGER: f32 = 0.06;
-const LONGEST: f32 = 0.15;
+const LONGEST: f32 = 0.22;
 /// The band's width, as a share of the neck's radius there.
 const WIDE: f32 = 0.3;
 
@@ -29,14 +28,14 @@ pub(super) fn place(fit: &Fit, layout: &Layout) -> Round {
     if layout.head.shape.is_none() {
         return Round::trunk(fit, 0.94);
     }
-    let root = neck_root(layout);
-    let up = point(layout.chin()) - root;
-    // A body with no neck to speak of: on along its trunk.
-    let along = up.normalize_or(fit.axes.along);
-    let under = Vec3::X.cross(along).normalize_or(fit.axes.front);
+    let curve = NeckCurve::of(layout);
+    let up = curve.chin - curve.root;
     let rounds = PLACES.map(|share| {
+        // A body with no neck to speak of: on along its trunk.
+        let along = curve.along(share).normalize_or(fit.axes.along);
+        let under = Vec3::X.cross(along).normalize_or(fit.axes.front);
         let round = Round {
-            middle: root + up * share,
+            middle: curve.at(share),
             along,
             side: Vec3::X,
             under,
