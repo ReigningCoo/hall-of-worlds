@@ -137,7 +137,7 @@ pub enum Look {
     Keyring,
     /// The Herb Pouch: green linen with a leaf on it (`herb_pouch.rs`).
     HerbPouch,
-    /// A pet's tack: collar, pack belt or saddle (`tack.rs`).
+    /// A pet's tack: collar, panniers or saddle (`tack.rs`).
     Tack(shared::tack::TackForm),
     /// One of brewing's and Alchemy's tools (a cauldron, a mortar and pestle,
     /// a retort, an alembic, a cupel, a filter, a pelican or an oil press) or a tap, by its kind (`tool/`).

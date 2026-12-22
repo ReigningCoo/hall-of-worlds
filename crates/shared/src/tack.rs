@@ -1,7 +1,7 @@
 //! Pets' tack (companions' home plan PR 9, `docs/context/companions-home.md`):
 //! pets carry nothing of their own (owner, 2026-12-17), but a beast of Small
-//! size or larger can wear a Pet Collar or a Pack Belt with a small pouch on
-//! it, and the animals people ride or pack (horses, donkeys, mules, camels,
+//! size or larger can wear a Pet Collar with a small pouch on it or
+//! Panniers, a basket either side, and the animals people ride or pack (horses, donkeys, mules, camels,
 //! llamas, yaks, reindeer) a Saddle with saddlebags, giving far more room.
 //! Each is a worn container whose inside is the pet's pack, sized by the
 //! size it was made for; one at a time. Leatherwork makes them and Inns'
@@ -25,7 +25,8 @@ use crate::item::{Item, ItemKind};
 pub enum Tack {
     /// A collar round the neck with a small pouch hung from it.
     Collar,
-    /// A belt round the body (a girth) with a pouch either side.
+    /// Panniers: a pad over the back with a basket either side. A plain belt until
+    /// animal models plan PR 4, whose name saves keep (`ItemKind::PackBelt`).
     Belt,
     /// A riding or pack saddle with saddlebags over the back.
     Saddle,

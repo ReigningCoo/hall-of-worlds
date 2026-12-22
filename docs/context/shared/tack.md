@@ -1,10 +1,10 @@
 # shared: tack
 
-Pets' tack (companions' home plan PR 9, `docs/context/companions-home.md`): collars, pack belts and saddles a beast wears, each a container whose pack is all a pet carries. Not the companion (`shared::companion`), nor riding or Carry (left for later).
+Pets' tack (companions' home plan PR 9, `docs/context/companions-home.md`): collars, panniers and saddles a beast wears, each a container whose pack is all a pet carries. Not the companion (`shared::companion`), nor riding or Carry (left for later).
 
 ## Files
 
-- `crates/shared/src/tack.rs`: `Tack` (Collar, Belt, Saddle; `ALL`, `of(kind)`, `kind()`), `Item::tack`, re-exports.
+- `crates/shared/src/tack.rs`: `Tack` (Collar, Belt (panniers), Saddle; `ALL`, `of(kind)`, `kind()`), `Item::tack`, re-exports.
 - `tack/fits.rs`: `SADDLED` (the animals a saddle goes on), `may_wear(creature, tack)` (beasts of Small size or larger, never people, taurs or swimmers), `refused_for` (the place `wear` refuses it at).
 - `tack/form.rs`: `TackForm { tack, leather }` (`grams_at(size)`: the kind's weight by the size's quarters), `roll_form`, `roll_size` (one of its `PACK_LIMITS` sizes).
 - `tack/pack.rs`: `PACK_LIMITS` (grid and most weight by piece and size), `pack_grid(tack, size)` (nearest row at or below, else the smallest), `Inventory::as_pet` (no own grid once empty), `Inventory::worn_pack`.
@@ -24,5 +24,6 @@ Pets' tack (companions' home plan PR 9, `docs/context/companions-home.md`): coll
 
 ## Notes
 
+- Panniers were the Pack Belt until animal models plan PR 4: `Tack::Belt` and `ItemKind::PackBelt` keep that name, as saves do, so an old belt loads as Panniers with its contents.
 - Pack sizes, weight limits and weights are Claude's first guesses.
 - A pet made before PR 9 keeps its own grid until it is emptied.

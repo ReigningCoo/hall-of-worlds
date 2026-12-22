@@ -16,7 +16,7 @@ impl ItemKind {
 
     pub(super) const fn tack_def(self) -> ItemDef {
         let (name, grams, shape, layer, location) = match self {
-            Self::PackBelt => ("Pack Belt", 600, (4, 2), Layer::Skin, Location::Torso),
+            Self::PackBelt => ("Panniers", 600, (4, 2), Layer::Skin, Location::Torso),
             Self::Saddle => ("Saddle", 9_000, (4, 3), Layer::Outer, Location::Torso),
             _ => ("Pet Collar", 250, (3, 2), Layer::Skin, Location::Neck),
         };

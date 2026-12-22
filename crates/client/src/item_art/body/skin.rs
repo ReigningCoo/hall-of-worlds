@@ -21,7 +21,7 @@ mod solid;
 mod surface;
 
 use blend::Blend;
-pub(super) use hump::TWO as TWO_HUMPS;
+pub(super) use hump::{ONE as ONE_HUMP, TWO as TWO_HUMPS};
 pub(super) use ringed::climbs;
 
 /// Whether a body is drawn as one skin: level on forelegs and hind legs under it, not
@@ -75,19 +75,6 @@ impl Skin {
     /// `None` for a body not drawn as one skin.
     pub(super) fn of(layout: &Layout) -> Option<Self> {
         is_animal(layout).then(|| Skin::whole(layout))
-    }
-
-    /// `from` moved along `way` until it is `clear` millimetres outside the skin.
-    pub(super) fn clear_of(&self, from: Vec3, way: Vec3, clear: f32) -> Vec3 {
-        let mut at = from;
-        for _ in 0..40 {
-            let short = clear - self.0.outside(at);
-            if short < 0.5 {
-                break;
-            }
-            at += way * short;
-        }
-        at
     }
 }
 

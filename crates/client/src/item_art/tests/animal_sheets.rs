@@ -26,8 +26,9 @@ fn is_animal(layout: &Layout) -> bool {
     !layout.parts.sprawl && layout.limbs().any(|limb| limb.role == Role::Foreleg)
 }
 
-/// Each look worth a row, with its name.
-fn rows(kind: CreatureKind) -> Vec<(String, Look)> {
+/// Each look worth a row, with its name; tack on what isn't one of these animals too
+/// with `others`.
+fn rows(kind: CreatureKind, others: bool) -> Vec<(String, Look)> {
     let mut rows: Vec<(String, Look)> = Vec::new();
     for stage in [Stage::Adult, Stage::Juvenile, Stage::Young] {
         for gender in [Gender::Male, Gender::Female, Gender::Neutral] {
@@ -58,7 +59,7 @@ fn rows(kind: CreatureKind) -> Vec<(String, Look)> {
         if let Look::Body {
             tack: worn, layout, ..
         } = &mut tacked
-            && is_animal(layout)
+            && (is_animal(layout) || others)
         {
             let leather = Material::BuffLeather;
             *worn = Some(TackForm { tack, leather });
@@ -70,7 +71,8 @@ fn rows(kind: CreatureKind) -> Vec<(String, Look)> {
 
 /// Draws a sheet of each animal into the folder `HOW_DEBUG_SHEETS`, only those named
 /// in `HOW_DEBUG_SHEETS_ONLY` (`Pig,Horse`) if it is set, close up on their legs with
-/// `HOW_DEBUG_SHEETS_LEGS=true`, and `numbers.txt`: each
+/// `HOW_DEBUG_SHEETS_LEGS=true`, only the rows in tack of everything that wears any
+/// with `HOW_DEBUG_SHEETS_TACK=true`, and `numbers.txt`: each
 /// row's model's triangles and the quickest of a few times building it; and
 /// `others.txt`, a number for every other body's meshes, the same as before unless
 /// one changed.
@@ -80,13 +82,22 @@ fn draw_animal_sheets() {
     let folder = PathBuf::from(std::env::var("HOW_DEBUG_SHEETS").expect("HOW_DEBUG_SHEETS"));
     std::fs::create_dir_all(&folder).expect("the folder");
     let only = std::env::var("HOW_DEBUG_SHEETS_ONLY").unwrap_or_default();
+    let on = |name: &str| std::env::var(name).is_ok_and(|on| on == "true");
+    let (legs, tack) = (on("HOW_DEBUG_SHEETS_LEGS"), on("HOW_DEBUG_SHEETS_TACK"));
+    let rows = |kind| {
+        let mut rows = rows(kind, tack);
+        rows.retain(|(_, look)| !tack || matches!(look, Look::Body { tack: Some(_), .. }));
+        rows
+    };
     let animals: Vec<(CreatureKind, Vec<(String, Look)>)> = CreatureKind::ALL
         .into_iter()
-        .filter(|kind| Layout::of(*kind).is_some_and(|layout| is_animal(&layout)))
+        .filter(|kind| match tack {
+            true => may_wear(*kind, Tack::Collar),
+            false => Layout::of(*kind).is_some_and(|layout| is_animal(&layout)),
+        })
         .filter(|kind| only.is_empty() || only.split(',').any(|name| name == format!("{kind:?}")))
         .map(|kind| (kind, rows(kind)))
         .collect();
-    let legs = std::env::var("HOW_DEBUG_SHEETS_LEGS").is_ok_and(|on| on == "true");
     std::fs::write(folder.join("numbers.txt"), numbers(&animals)).expect("written");
     std::fs::write(folder.join("others.txt"), others()).expect("written");
     std::thread::scope(|scope| {
@@ -131,7 +142,7 @@ fn others() -> String {
         if Layout::of(kind).is_none_or(|layout| is_animal(&layout)) {
             continue;
         }
-        for (name, look) in rows(kind) {
+        for (name, look) in rows(kind, false) {
             lines += &format!(
                 "{kind:?}, {name}: {:016x}\n",
                 model::built(&look).fingerprint()
