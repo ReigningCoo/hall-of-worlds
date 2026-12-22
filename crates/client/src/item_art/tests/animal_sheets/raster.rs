@@ -31,13 +31,30 @@ const VIEWS: [(f32, Option<f32>); 8] = [
     (PI / 2.0, Some(0.6)),
 ];
 
+/// Close up on the legs instead: the end of the body looked at, too (the fore end if it
+/// is true), as large as the half of it nearest the ground.
+const LEG_VIEWS: [(f32, Option<f32>, bool); 8] = [
+    (PI / 2.0, None, false),
+    (PI / 2.0, None, true),
+    (0.0, None, true),
+    (PI, None, false),
+    (2.4, None, false),
+    (0.75, None, true),
+    (PI / 2.0, Some(0.1), false),
+    (PI / 2.0, Some(0.1), true),
+];
+
 /// Pixels in rows, each a light's red, green and blue.
 pub(super) struct Sheet {
     wide: usize,
     pixels: Vec<Vec3>,
 }
 
-pub(super) fn sheet(rows: &[(String, Look)]) -> Sheet {
+pub(super) fn sheet(rows: &[(String, Look)], legs: bool) -> Sheet {
+    let views = match legs {
+        true => LEG_VIEWS.map(|(turn, walking, fore)| (turn, walking, Some(fore))),
+        false => VIEWS.map(|(turn, walking)| (turn, walking, None)),
+    };
     let wide = SIDE * VIEWS.len();
     let mut sheet = Sheet {
         wide,
@@ -45,8 +62,8 @@ pub(super) fn sheet(rows: &[(String, Look)]) -> Sheet {
     };
     for (row, (_, look)) in rows.iter().enumerate() {
         let built = built(look);
-        for (column, (turn, walking)) in VIEWS.into_iter().enumerate() {
-            let drawn = drawing(built.faces(walking), turn);
+        for (column, (turn, walking, legs)) in views.into_iter().enumerate() {
+            let drawn = drawing(built.faces(walking), turn, legs);
             for y in 0..SIDE {
                 let from = (row * SIDE + y) * wide + column * SIDE;
                 sheet.pixels[from..from + SIDE].copy_from_slice(&drawn[y * SIDE..(y + 1) * SIDE]);
@@ -56,16 +73,29 @@ pub(super) fn sheet(rows: &[(String, Look)]) -> Sheet {
     sheet
 }
 
-/// One model from one place, as large as fits whichever way it is turned.
-fn drawing(mut faces: Vec<Face>, turn: f32) -> Vec<Vec3> {
+/// One model from one place, as large as fits whichever way it is turned, or close up
+/// on its fore or hind legs.
+fn drawing(mut faces: Vec<Face>, turn: f32, legs: Option<bool>) -> Vec<Vec3> {
     let view = Quat::from_rotation_x(TILT) * Quat::from_rotation_y(turn);
     let (mut low, mut high) = (Vec3::MAX, Vec3::MIN);
     for corner in faces.iter().flat_map(|face| face.corners) {
         (low, high) = (low.min(corner), high.max(corner));
     }
-    let middle = (low + high) / 2.0;
+    let mut middle = (low + high) / 2.0;
     let side = SIDE * FINER;
-    let scale = side as f32 * 0.95 / (high - low).max_element();
+    let mut scale = side as f32 * 0.95 / (high - low).max_element();
+    if let Some(fore) = legs {
+        let tall = high.y - low.y;
+        let feet = (faces.iter().flat_map(|face| face.corners))
+            .filter(|corner| corner.y < low.y + tall * 0.05)
+            .map(|corner| corner.z);
+        let end = match fore {
+            true => feet.fold(f32::MIN, f32::max) - tall * 0.05,
+            false => feet.fold(f32::MAX, f32::min) + tall * 0.05,
+        };
+        middle = Vec3::new(middle.x, low.y + tall * 0.24, end);
+        scale = side as f32 / (tall * 0.5);
+    }
     let half = side as f32 / 2.0;
     let mut pixels = vec![Vec3::splat(0.62); side * side];
     let mut depths = vec![f32::MIN; side * side];

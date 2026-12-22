@@ -3,6 +3,10 @@
 //! person's scale as everything on a frame is, so one body can later turn into another
 //! by changing the numbers.
 
+mod feet;
+
+pub use feet::{Feet, Toes};
+
 /// The front of the face.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Snout {
@@ -85,20 +89,6 @@ pub enum Tail {
     Sickle,
 }
 
-/// What a body stands on.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Feet {
-    /// Heels down, as a person's.
-    Plantigrade,
-    /// On its toes with the heel raised, as a dog's or a lizard's.
-    Digitigrade,
-    Hooves,
-    /// A bird's toes, three forward and one back.
-    Talons,
-    /// A water bird's: three toes forward joined by webs.
-    Webbed,
-}
-
 /// A body of jelly, if it is one (Bestiary plan PR 14).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Jelly {
@@ -169,6 +159,8 @@ pub struct Parts {
     /// A separate rear body this long behind the hips, as a spider's or a scorpion's.
     pub abdomen: i32,
     pub feet: Feet,
+    /// Which hooves an animal with `Feet::Hooves` has: only how they are drawn.
+    pub toes: Toes,
     /// Legs sprawling out at the sides, elbows and knees out and the feet
     /// planted wide, the belly low: a crocodile's, a lizard's or a
     /// tortoise's (`beasts/build.rs`'s sprawled legs).
@@ -256,6 +248,7 @@ pub const NONE: Parts = Parts {
     sting: false,
     abdomen: 0,
     feet: Feet::Plantigrade,
+    toes: Toes::Two,
     sprawl: false,
     slither: false,
     jelly: Jelly::None,
