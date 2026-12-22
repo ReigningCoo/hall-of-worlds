@@ -4,8 +4,8 @@
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use super::SafeArea;
 use super::safe_area::pushed_in;
+use super::{SafeArea, WholeWindow};
 use crate::dom::Document;
 
 /// A document's own place, as its owner gave it, before the safe area moved it
@@ -17,14 +17,17 @@ pub(super) struct Unfitted([Val; 4]);
 /// (absolute), in from the edges by the safe area, keeping where its owner
 /// put it to move it again when the safe area or the interface's size
 /// changes. Moving panels and dialogs are the widgets' and stay where they
-/// are put.
+/// are put, as does a document of the `WholeWindow`.
 #[allow(clippy::type_complexity)]
 pub(super) fn fit_documents(
     mut commands: Commands,
     area: Res<SafeArea>,
     ui_scale: Res<UiScale>,
     window: Option<Single<&Window, With<PrimaryWindow>>>,
-    mut roots: Query<(Entity, &mut Node, Option<&Unfitted>), (With<Document>, Without<ChildOf>)>,
+    mut roots: Query<
+        (Entity, &mut Node, Option<&Unfitted>),
+        (With<Document>, Without<ChildOf>, Without<WholeWindow>),
+    >,
 ) {
     let Some(window) = window else {
         return;

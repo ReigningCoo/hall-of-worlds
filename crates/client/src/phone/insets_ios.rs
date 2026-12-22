@@ -30,12 +30,13 @@ pub(super) fn read_insets(
         // SAFETY: winit's own view for this window, alive while the window is.
         let view: &UIView = unsafe { handle.ui_view.cast::<UIView>().as_ref() };
         let insets = view.safeAreaInsets();
-        Some(SafeArea {
+        let area = SafeArea {
             left: insets.left as f32 * scale,
             top: insets.top as f32 * scale,
             right: insets.right as f32 * scale,
             bottom: insets.bottom as f32 * scale,
-        })
+        };
+        Some(area.clear_of_corners())
     });
     if let Some(read) = read {
         area.set_if_neq(read);

@@ -10,6 +10,7 @@ use super::spawn::{marks_layer, new_picture};
 use super::{CLOSE_REACH, FULL_MAP_LAYER, HoverRunesPicture, MapPart, MapPictures};
 use crate::dom::{Dom, OwnPointer, Reach, Round, Template, document, top_strip};
 use crate::html;
+use crate::phone::WholeWindow;
 use crate::widgets::{Pressable, UiId, layer_z, spawn_close_button};
 
 /// The minimap: a place its picture is painted into, in the window's top
@@ -72,10 +73,10 @@ pub(super) fn spawn_maps(mut commands: Commands, mut images: ResMut<Assets<Image
     // Above the maps of the world, as the other corner pieces are.
     let minimap = (document(&MINIMAP), GlobalZIndex(10));
     commands.spawn(minimap).insert(top_strip());
-    // Over its darkening.
+    // Over its darkening, and in the window's middle, as its clicks are read.
     let over = GlobalZIndex(layer_z(FULL_MAP_LAYER) + 1);
     commands
-        .spawn((document(&FULL_MAP), over))
+        .spawn((document(&FULL_MAP), over, WholeWindow))
         .insert(top_strip());
     let width = RUNES_HEIGHT * gate_runes::aspect();
     dom.set("full_map/code", "width", &width.to_string());
