@@ -2,7 +2,7 @@
 
 use super::super::measured::{COW, DOG, HORSE};
 use super::super::measured_heads::{COW_HEAD, HORSE_HEAD, WOLF_HEAD};
-use super::super::parts::{Ears, Feet, Horns, NONE, Parts, Snout, Tail, Wings};
+use super::super::parts::{Ears, Feet, Horns, NONE, Parts, Snout, Tail, Toes, Wings};
 use super::arachnids::{GIANT_SCORPION, GIANT_SPIDER};
 use super::fishes::{EEL, FISH, SHARK};
 use super::insects::{GIANT_ANT, GIANT_BEETLE, GIANT_CENTIPEDE};
@@ -46,6 +46,7 @@ pub static BEASTS: [Beast; 63] = [
             ear_shape: Ears::Upright,
             tail: 900,
             feet: Feet::Hooves,
+            toes: Toes::One,
             mane: 140,
             tail_hair: 700,
             ..NONE

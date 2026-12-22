@@ -33,12 +33,13 @@ pub(super) fn is_animal(layout: &Layout) -> bool {
         && layout.limbs().any(|limb| limb.role == Role::Foreleg)
 }
 
-/// The skin of an animal's trunk, neck, head and upper legs.
+/// The triangles of an animal's skin alone.
+#[cfg(test)]
 pub(super) fn build(layout: &Layout) -> Shaped {
-    surface::build(&solids(layout))
+    Skin::whole(layout).surface().0
 }
 
-/// An animal's skin, for telling how far a point is outside it.
+/// An animal's skin, for drawing it and telling how far a point is outside it.
 pub(in crate::item_art) struct Skin(Blend);
 
 impl Skin {
@@ -51,13 +52,29 @@ impl Skin {
         })
     }
 
+    /// The skin of an animal's trunk, neck, head and upper legs.
+    pub(super) fn whole(layout: &Layout) -> Self {
+        Skin(solids(layout))
+    }
+
+    /// Its triangles, and how big the cubes they are from are: a leg thinner than one
+    /// may be missing from them.
+    pub(super) fn surface(&self) -> (Shaped, f32) {
+        surface::build(&self.0)
+    }
+
+    /// Which way is out of it at a point near it, from points `step` about it.
+    pub(super) fn way_out(&self, point: Vec3, step: f32) -> Vec3 {
+        self.0.way_out(point, step.max(1.0)).1.normalize_or_zero()
+    }
+
     pub(in crate::item_art) fn outside(&self, point: Vec3) -> f32 {
         self.0.outside(point)
     }
 
     /// `None` for a body not drawn as one skin.
     pub(super) fn of(layout: &Layout) -> Option<Self> {
-        is_animal(layout).then(|| Skin(solids(layout)))
+        is_animal(layout).then(|| Skin::whole(layout))
     }
 
     /// `from` moved along `way` until it is `clear` millimetres outside the skin.
@@ -93,6 +110,6 @@ fn trunk(blend: &mut Blend, layout: &Layout) {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;
 #[cfg(test)]
 mod trunk_tests;

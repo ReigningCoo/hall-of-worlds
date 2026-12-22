@@ -109,6 +109,7 @@ impl Taur {
                     tail: beast.parts.tail,
                     tail_hair: beast.parts.tail_hair,
                     feet: beast.parts.feet,
+                    toes: beast.parts.toes,
                     ..self.parts
                 };
                 // The person stands where the beast's neck was: it has none below, so

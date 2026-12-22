@@ -69,7 +69,8 @@ fn rows(kind: CreatureKind) -> Vec<(String, Look)> {
 }
 
 /// Draws a sheet of each animal into the folder `HOW_DEBUG_SHEETS`, only those named
-/// in `HOW_DEBUG_SHEETS_ONLY` (`Pig,Horse`) if it is set, and `numbers.txt`: each
+/// in `HOW_DEBUG_SHEETS_ONLY` (`Pig,Horse`) if it is set, close up on their legs with
+/// `HOW_DEBUG_SHEETS_LEGS=true`, and `numbers.txt`: each
 /// row's model's triangles and the quickest of a few times building it; and
 /// `others.txt`, a number for every other body's meshes, the same as before unless
 /// one changed.
@@ -85,6 +86,7 @@ fn draw_animal_sheets() {
         .filter(|kind| only.is_empty() || only.split(',').any(|name| name == format!("{kind:?}")))
         .map(|kind| (kind, rows(kind)))
         .collect();
+    let legs = std::env::var("HOW_DEBUG_SHEETS_LEGS").is_ok_and(|on| on == "true");
     std::fs::write(folder.join("numbers.txt"), numbers(&animals)).expect("written");
     std::fs::write(folder.join("others.txt"), others()).expect("written");
     std::thread::scope(|scope| {
@@ -92,7 +94,7 @@ fn draw_animal_sheets() {
             let folder = &folder;
             scope.spawn(move || {
                 for (kind, rows) in animals {
-                    raster::sheet(rows).save(&folder.join(format!("{kind:?}.png")));
+                    raster::sheet(rows, legs).save(&folder.join(format!("{kind:?}.png")));
                 }
             });
         }

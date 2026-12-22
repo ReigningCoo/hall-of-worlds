@@ -5,7 +5,7 @@
 
 use super::super::measured::HORSE;
 use super::super::measured_heads::HORSE_HEAD;
-use super::super::parts::{Coat, Ears, Feet, NONE, Parts, Snout, Tail};
+use super::super::parts::{Coat, Ears, Feet, NONE, Parts, Snout, Tail, Toes};
 use super::drawn_heads::{CAMEL_HEAD, RABBIT_HEAD, SHEEP_HEAD};
 use super::drawn_trunks::RABBIT as RABBIT_TRUNK;
 use super::{Beast, Fourfoot, Plan, more_sexes};
@@ -34,6 +34,7 @@ pub(super) const DONKEY: Beast = Beast {
         tail: 650,
         tail_shape: Tail::Thin,
         feet: Feet::Hooves,
+        toes: Toes::One,
         mane: 70,
         tail_hair: 200,
         ..NONE
@@ -64,6 +65,7 @@ pub(super) const MULE: Beast = Beast {
         ear_shape: Ears::Long,
         tail: 850,
         feet: Feet::Hooves,
+        toes: Toes::One,
         mane: 80,
         tail_hair: 550,
         ..NONE
@@ -95,6 +97,7 @@ pub(super) const DROMEDARY: Beast = Beast {
         tail: 500,
         tail_shape: Tail::Thin,
         feet: Feet::Hooves,
+        toes: Toes::Pads,
         tail_hair: 150,
         humps: 1,
         hump: 320,
@@ -127,6 +130,7 @@ pub(super) const BACTRIAN_CAMEL: Beast = Beast {
         tail: 500,
         tail_shape: Tail::Thin,
         feet: Feet::Hooves,
+        toes: Toes::Pads,
         mane: 120,
         tail_hair: 200,
         beard: 110,
@@ -160,6 +164,7 @@ pub(super) const LLAMA: Beast = Beast {
         ear_shape: Ears::Long,
         tail: 250,
         feet: Feet::Hooves,
+        toes: Toes::Pads,
         coat_shape: Coat::Fleece,
         coat_length: 30,
         ..NONE
@@ -190,6 +195,7 @@ pub(super) const ALPACA: Beast = Beast {
         ear_shape: Ears::Upright,
         tail: 180,
         feet: Feet::Hooves,
+        toes: Toes::Pads,
         coat_shape: Coat::Fleece,
         coat_length: 70,
         ..NONE

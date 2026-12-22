@@ -79,6 +79,15 @@ impl Shaped {
         self.triangles.extend(triangles);
     }
 
+    /// Adds a smooth piece and the same on the other side of the body.
+    pub(super) fn add_both(&mut self, piece: Shaped) {
+        let over = |[a, b, c]: &Triangle| [a, c, b].map(|at| Vec3::new(-at.x, at.y, at.z));
+        self.triangles.extend(piece.triangles.iter().map(over));
+        self.normals.extend(piece.normals.iter().map(over));
+        self.triangles.extend(piece.triangles);
+        self.normals.extend(piece.normals);
+    }
+
     /// Every corner turned and then moved (and scaled alike every way).
     pub(in crate::item_art) fn placed(mut self, turn: Quat, place: impl Fn(Vec3) -> Vec3) -> Self {
         for corner in self.triangles.iter_mut().flatten() {

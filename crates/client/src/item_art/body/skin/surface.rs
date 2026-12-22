@@ -17,8 +17,8 @@ struct Corner {
     out: Vec3,
 }
 
-/// The skin's triangles, smooth.
-pub(super) fn build(blend: &Blend) -> Shaped {
+/// The skin's triangles, smooth, and the size of the cubes they are from.
+pub(super) fn build(blend: &Blend) -> (Shaped, f32) {
     let grid = Grid::of(blend);
     let corners = corners(&grid, blend);
     let mut faces = Faces::default();
@@ -46,7 +46,8 @@ pub(super) fn build(blend: &Blend) -> Shaped {
             }
         }
     }
-    Shaped::with_normals(faces.triangles, faces.normals)
+    let skin = Shaped::with_normals(faces.triangles, faces.normals);
+    (skin, grid.cube)
 }
 
 #[derive(Default)]
