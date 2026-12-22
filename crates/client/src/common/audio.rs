@@ -73,14 +73,17 @@ pub enum SoundChannel {
 /// companions and group members near, each with their own hearing, the
 /// loudest of them deciding how loud it plays; heard by none, it plays
 /// nothing. One without is quietened by distance from the player alone.
-/// `channel` puts it on another channel than its bank entry's; `mark` draws
-/// a sound marker where it was made (`SoundHeard`), on for cues on the level.
+/// One `heard` already (the server's `ServerMessage::Sound`) plays as loud as
+/// that, per mille. `channel` puts it on another channel than its bank
+/// entry's; `mark` draws a sound marker where it was made (`SoundHeard`), on
+/// for cues on the level.
 #[derive(Message, Clone, Debug, PartialEq)]
 pub struct SoundCue {
     pub key: String,
     pub at: Option<Vec3>,
     pub gain: f32,
     pub loudness: Option<u32>,
+    pub heard: Option<u32>,
     pub channel: Option<SoundChannel>,
     pub mark: bool,
 }
@@ -93,6 +96,7 @@ impl SoundCue {
             at: None,
             gain: 1.0,
             loudness: None,
+            heard: None,
             channel: None,
             mark: false,
         }
@@ -113,6 +117,15 @@ impl SoundCue {
     pub fn noise(key: impl Into<String>, at: Vec3, loudness: u32) -> Self {
         Self {
             loudness: Some(loudness),
+            ..Self::at(key, at)
+        }
+    }
+
+    /// A sound made at a place on the level, in cells, that was heard
+    /// `share` per mille loud (the server's word): played as loud as that.
+    pub fn heard(key: impl Into<String>, at: Vec3, share: u32) -> Self {
+        Self {
+            heard: Some(share),
             ..Self::at(key, at)
         }
     }

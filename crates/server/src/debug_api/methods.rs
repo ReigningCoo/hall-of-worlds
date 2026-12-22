@@ -20,6 +20,7 @@ mod inn_exit;
 mod puzzle;
 mod roster;
 mod saved_area;
+mod sound;
 mod tick;
 mod trap;
 mod worlds;
@@ -54,6 +55,7 @@ pub(crate) fn add_server_methods(app: &mut App, data: Option<PathBuf>) {
     .add_debug_method("server.trap", trap::trap)
     .add_debug_method("server.traps", trap::traps)
     .add_debug_method("server.puzzle", puzzle::puzzle)
+    .add_debug_method("server.sound", sound::sound)
     .add_debug_method("server.quests", crate::quests::debug_api::quests)
     .add_debug_method("server.quest", crate::quests::debug_api::quest)
     .add_debug_method("server.companion", crate::companions::debug_api::companion);

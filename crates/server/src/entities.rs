@@ -51,6 +51,9 @@ mod gear;
 mod harmed;
 mod harmed_by;
 mod heal;
+pub(crate) mod heard;
+#[cfg(test)]
+mod heard_tests;
 mod hunt;
 mod inn_folk;
 mod inspect;
@@ -291,25 +294,24 @@ pub(crate) struct Population {
     level: Level,
     /// Where its stairs are, which new mobs keep away from.
     stairs: Vec<(i64, i64)>,
-    /// The shape of its ground (`None` where flat), for how far apart creatures
-    /// are in 3D (`combat::Body::on`).
+    /// Its ground's shape (`None` where flat), for 3D distances (`combat::Body::on`).
     relief: Option<shared::relief::Relief>,
     /// For opening doors on the way, a site level's (not the wilderness's).
     doors: Option<MobDoors>,
-    /// Who is due to act: the tick, and which mob. A mob at rest isn't here, so
-    /// costs nothing however long it rests.
+    /// Who is due to act (tick, mob); one at rest isn't here, so costs nothing.
     due: BTreeSet<(u64, Id)>,
     /// How many of its mobs are on other levels, so it must stay for their return.
     away: u32,
     empty_since: Option<Instant>,
     /// Everyone's scent marks on it.
     scents: Scents,
-    /// Where each player on it was last tick, and how strongly they smell, to
-    /// mark the cells they leave.
+    /// Where each player on it was last tick and how strongly they smell (scent).
     last_at: BTreeMap<Id, ((i64, i64), u32)>,
     /// Noises made since its mobs last ran (doors, spells: `noise::make_noise`;
     /// alarm calls, by whom: `curious::call_out`).
     noises: Vec<noise::Made>,
+    /// Sounds by key made since (`heard::make_sound`), only for players.
+    sounds: Vec<heard::Keyed>,
     /// Its hives' shared records (`brain`). Never saved.
     hives: brain::Hives,
 }
