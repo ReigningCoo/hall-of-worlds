@@ -82,6 +82,12 @@ Its hurdy-gurdy and cornemuse (bank 8, programs 110 and 109) are from Early Euro
 - Licence: CC0 (<https://creativecommons.org/publicdomain/zero/1.0/>)
 - Changes: a few chosen; `select_001`, `select_002` and the UI Audio switches made mono.
 
+## `sounds/impact/` and `sounds/rpg/`: the world's and fights' sounds
+
+- Source: Kenney's **Impact Sounds** 1.0 (<https://kenney.nl/assets/impact-sounds>) and **RPG Audio** (<https://kenney.nl/assets/rpg-audio>)
+- Licence: CC0 (<https://creativecommons.org/publicdomain/zero/1.0/>)
+- Changes: a selection, made mono.
+
 ## `music/tunes/`: medieval melodies
 
 Single-melody MIDI files written for the game from medieval manuscripts, each tune's source, the image or edition it was read from and its licence named in `music/playlists/game.playlist.ron`. The melodies are public domain; the editions read from are public domain or CC0, except:
