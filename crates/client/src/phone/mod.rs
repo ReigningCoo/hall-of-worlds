@@ -21,6 +21,11 @@ pub use safe_area::SafeArea;
 
 use bevy::prelude::*;
 
+/// On a document placed by the whole window's measures (the full map, in its
+/// middle): the safe area doesn't move it.
+#[derive(Component)]
+pub struct WholeWindow;
+
 pub struct PhonePlugin;
 
 impl Plugin for PhonePlugin {

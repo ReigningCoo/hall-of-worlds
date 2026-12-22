@@ -17,6 +17,7 @@ use crate::common::{
     SmoothPosition, Wording, mark_name,
 };
 use crate::dom::{Dom, Hit};
+use crate::phone::SafeArea;
 use crate::player::Player;
 use crate::view3d::OrbitCamera;
 
@@ -158,7 +159,8 @@ pub(super) fn spot_on_full_map(
     Some((map.to_grid(at.x, at.y), map.units_per_pixel))
 }
 
-/// Names the sun or moon by the minimap that the pointer is on, if any.
+/// Names the sun or moon by the minimap that the pointer is on, if any; `at` is
+/// where the pointer would be were the minimap right in the window's corner.
 pub(super) fn hovered_body(
     view: GameView,
     dungeon: &CurrentDungeon,
@@ -184,21 +186,28 @@ pub(super) fn hovered_body(
 /// box (`hover`). The full map covers them when open; anything of the
 /// interface in front of them hides them from the pointer (`dom::Hit`), and
 /// the picture they are drawn on is `inert`, so a click on one reaches
-/// whatever is under it.
+/// whatever is under it. The minimap is in from the corner by the safe area
+/// (`phone`), so the pointer's place is taken back out by as much.
 pub(super) fn find_hovered_body(
     view: Res<State<GameView>>,
     full: Res<FullMap>,
     (sky_now, dungeon, hit): (Res<SkyNow>, Res<CurrentDungeon>, Res<Hit>),
     window: Single<&Window, With<PrimaryWindow>>,
     ui_scale: Res<UiScale>,
+    safe_area: Res<SafeArea>,
     mut hovered: ResMut<HoveredInSky>,
 ) {
     let window = Room::of(&window, &ui_scale);
+    let inset = safe_area.in_ui_pixels(window.scale_factor(), 1.0);
+    let moved = Vec2::new(-inset.right, inset.top);
     let body = hit
         .at
         .filter(|_| !full.open && hit.target.is_none())
-        .and_then(|at| hovered_body(*view.get(), &dungeon, &sky_now, &window, at));
+        .and_then(|at| hovered_body(*view.get(), &dungeon, &sky_now, &window, at - moved));
     if hovered.0 != body {
         hovered.0 = body;
     }
 }
+
+#[cfg(test)]
+mod tests;
