@@ -18,6 +18,7 @@ mod heights;
 mod legend;
 mod level;
 mod mobs;
+mod move_on;
 mod rooms;
 mod text;
 mod things;
@@ -32,5 +33,7 @@ pub use things::{SavedThings, TreeState};
 
 #[cfg(test)]
 mod check_tests;
+#[cfg(test)]
+mod move_on_tests;
 #[cfg(test)]
 mod tests;

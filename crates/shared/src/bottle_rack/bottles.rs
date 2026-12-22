@@ -40,6 +40,11 @@ impl RackBottles {
         self.places.iter().flatten()
     }
 
+    /// The same, to change in place.
+    pub(crate) fn items_mut(&mut self) -> impl Iterator<Item = &mut Item> {
+        self.places.iter_mut().flatten()
+    }
+
     /// Whether a rack of `kind` is made for `item` (one alone, not a stack):
     /// a wine rack wine bottles, full or empty; a spirit rack those, flasks,
     /// and bottles of a fermented drink or pure alcohol (Claude's reading of

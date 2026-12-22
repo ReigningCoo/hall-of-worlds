@@ -27,7 +27,10 @@ pub(crate) fn enter_saved(
     name: &str,
     mobs: DevMobs,
 ) -> Result<bool, String> {
-    let area = Arc::new(read(&world.saved_areas.folder(), name)?);
+    let mut area = read(&world.saved_areas.folder(), name)?;
+    // What lies in it hasn't aged since it was saved.
+    area.move_on_to(crate::quests::unix_now().max(0) as u64);
+    let area = Arc::new(area);
     if let Err(faults) = Site::from_saved(area.clone()) {
         let faults: Vec<_> = faults.iter().take(5).map(ToString::to_string).collect();
         return Err(format!("{name} doesn't load: {}", faults.join("; ")));

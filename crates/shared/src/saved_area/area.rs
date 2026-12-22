@@ -52,6 +52,11 @@ pub struct SavedArea {
     /// Whether its last level is a basement, under the ground.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub basement: bool,
+    /// When it was captured, in real seconds since 1970, which things lying
+    /// about age by (`move_on_to`). None in a hand-written file: its things'
+    /// times are taken as they are.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saved_at: Option<u64>,
     pub levels: Vec<SavedLevel>,
 }
 
@@ -66,6 +71,7 @@ impl SavedArea {
             seed: 0,
             ruin: 0,
             basement: false,
+            saved_at: None,
             levels: Vec::new(),
         }
     }

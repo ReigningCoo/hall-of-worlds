@@ -37,6 +37,11 @@ impl BarVessels {
         self.places.iter().flatten()
     }
 
+    /// The same, to change in place.
+    pub(crate) fn items_mut(&mut self) -> impl Iterator<Item = &mut Item> {
+        self.places.iter_mut().flatten()
+    }
+
     /// Whether a bar is made for `item`: a drinking vessel (tankard, cup,
     /// goblet, drinking horn or jug), full or empty.
     pub fn suits(item: &Item) -> bool {

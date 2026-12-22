@@ -36,6 +36,11 @@ impl RackCasks {
         self.places.iter().flatten()
     }
 
+    /// The same, to change in place.
+    pub(crate) fn items_mut(&mut self) -> impl Iterator<Item = &mut Item> {
+        self.places.iter_mut().flatten()
+    }
+
     /// Whether it takes `item`: a cask of its size, while a place is free.
     pub fn takes(&self, item: &Item) -> bool {
         let size = match &item.form {

@@ -79,6 +79,11 @@ impl BenchTools {
         self.tools.iter().chain(&self.storage)
     }
 
+    /// The same, to change in place.
+    pub(crate) fn items_mut(&mut self) -> impl Iterator<Item = &mut Item> {
+        self.tools.iter_mut().chain(&mut self.storage)
+    }
+
     /// The tool of `kind` on it, if any.
     pub fn tool(&self, kind: ItemKind) -> Option<&Item> {
         self.tools.iter().find(|tool| tool.kind == kind)

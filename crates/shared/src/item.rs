@@ -38,6 +38,7 @@ mod kitchen_def;
 mod leather_def;
 mod locked;
 mod look_up;
+mod lying;
 mod made;
 mod neck_def;
 mod part_def;
