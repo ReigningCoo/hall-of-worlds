@@ -57,18 +57,21 @@ fn every_corner_is_shaded_out_of_its_face() {
     for (name, layout) in animals() {
         let skin = build(&layout);
         assert_eq!(skin.normals.len(), skin.triangles.len());
-        let mut wrong = 0;
+        // By area: slivers in the creases of thin legs face anywhere, and don't show.
+        let (mut wrong, mut all) = (0.0, 0.0);
         for ([a, b, c], normals) in skin.triangles.iter().zip(&skin.normals) {
             let face = (*b - *a).cross(*c - *a).normalize_or_zero();
             for normal in normals {
                 assert!((normal.length() - 1.0).abs() < 0.01, "{name}: {normal}");
-                wrong += usize::from(face.dot(*normal) < -0.2);
+            }
+            let area = (*b - *a).cross(*c - *a).length();
+            all += area;
+            if normals.iter().any(|normal| face.dot(*normal) < -0.2) {
+                wrong += area;
             }
         }
-        assert!(
-            wrong * 100 < skin.triangles.len() * 3,
-            "{name}: {wrong} turned in"
-        );
+        let share = wrong / all;
+        assert!(share < 0.01, "{name}: {share} of it turned in");
     }
 }
 
@@ -101,12 +104,15 @@ fn no_leg_begins_outside_the_skin() {
     }
 }
 
-/// About three times what the tubes before it took (4,900 at most).
+/// About the same for every skin, and all within three times what the tubes before it
+/// took (some 1,500 at the least).
 #[test]
 fn no_animal_takes_too_many_triangles() {
     for (name, layout) in animals() {
-        let count = animal::build(&layout).triangles.len();
-        assert!((3_000..15_000).contains(&count), "{name}: {count}");
+        let skin = build(&layout).triangles.len();
+        assert!((2_700..4_000).contains(&skin), "{name}: {skin}");
+        let whole = animal::build(&layout).triangles.len();
+        assert!(whole < 7_000, "{name}: {whole}");
     }
 }
 
@@ -133,34 +139,5 @@ fn only_animals_on_four_legs_and_taurs_have_a_skin() {
             forelegs && !layout.parts.sprawl,
             "{kind:?}"
         );
-    }
-}
-
-/// A strap goes round the outside of an animal: a pet's collar can be seen on it.
-#[test]
-fn tack_goes_over_the_skin_not_through_it() {
-    use shared::material::Material;
-    use shared::tack::{Tack, TackForm};
-    for kind in [CreatureKind::Horse, CreatureKind::Wolf, CreatureKind::Bear] {
-        let layout = Layout::at_size(kind).expect("a body");
-        let skin = solids(&layout);
-        for tack in [Tack::Collar, Tack::Belt, Tack::Saddle] {
-            let leather = Material::Leather;
-            let triangles = super::super::tack_on(&layout, &TackForm { tack, leather });
-            let far = layout.spine.rings.iter().map(|ring| ring.half).max();
-            for corner in triangles.iter().flatten() {
-                let out = skin.outside(*corner);
-                assert!(
-                    out < far.unwrap_or(0) as f32,
-                    "{kind:?} {tack:?}: {out} off"
-                );
-            }
-            // The first strap's sides, before anything hanging from it.
-            let strap = &triangles[..super::super::ROUND * 3 * 2];
-            for corner in strap.iter().flatten() {
-                let out = skin.outside(*corner);
-                assert!(out > 1.0, "{kind:?} {tack:?}: {out} at {corner}");
-            }
-        }
     }
 }

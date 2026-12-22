@@ -39,7 +39,16 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
     // From the end of an abdomen, if it has one.
     let behind = f(layout.parts.abdomen) * 0.95;
     let axes = Axes::of(layout);
-    let base = if level && layout.parts.abdomen == 0 {
+    let base = if super::skin::is_animal(layout) {
+        // High on the round of the rump, at the end of the croup; a rabbit's low.
+        let high = 1.0 - super::skin::climbs(layout);
+        let rings = &layout.spine.rings;
+        let (tip, full) = (rings[0], trunk::ring_at(rings, f(rings[1].along)));
+        let deep = f(full.belly + full.back) / 2.0;
+        let middle =
+            trunk::middle_of(&axes, &tip).lerp(trunk::middle_of(&axes, &full), 0.15 + 0.15 * high);
+        middle - axes.front * deep * 0.5 * high
+    } else if level && layout.parts.abdomen == 0 {
         // At the rump's tip, where the trunk's outline begins.
         trunk::middle_of(&axes, &layout.spine.rings[0])
     } else {

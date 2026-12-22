@@ -84,20 +84,24 @@ fn a_ram_has_coiled_horns_beside_its_face() {
 
 #[test]
 fn humps_fleece_and_long_ears_are_skin() {
-    adds(cattle(), |l| (l.parts.humps, l.parts.hump) = (1, 250), SKIN);
-    let one = {
-        let mut one = cattle();
-        (one.parts.humps, one.parts.hump) = (1, 250);
-        build(&one).triangles.len()
+    // All one skin of about as many triangles whatever it takes in, so by how far it
+    // reaches: up, and out to the sides.
+    let reach = |layout: &Layout, way: Vec3| {
+        fits(layout);
+        (skin::build(layout).corners())
+            .map(|corner| corner.dot(way))
+            .fold(f32::MIN, f32::max)
     };
-    let mut two = cattle();
-    (two.parts.humps, two.parts.hump) = (2, 250);
-    assert!(build(&two).triangles.len() > one);
-    adds(
-        cattle(),
-        |l| (l.parts.coat_shape, l.parts.coat_length) = (Coat::Fleece, 60),
-        SKIN,
-    );
+    let plain = cattle();
+    for humps in [1, 2] {
+        let mut humped = cattle();
+        (humped.parts.humps, humped.parts.hump) = (humps, 250);
+        let rise = reach(&humped, Vec3::Y) - reach(&plain, Vec3::Y);
+        assert!(rise > 100.0, "{humps}: {rise}");
+    }
+    let mut woolly = cattle();
+    (woolly.parts.coat_shape, woolly.parts.coat_length) = (Coat::Fleece, 60);
+    assert!(reach(&woolly, Vec3::X) > reach(&plain, Vec3::X) + 30.0);
     let mut long = cattle();
     long.parts.ear_shape = Ears::Long;
     long.parts.ears = 300;
