@@ -12,8 +12,12 @@ use web_delta::{hex, sha256};
 /// folder must have it added here**, or a change to it won't rerun the test.
 /// A crate missing from this list is never skipped.
 const RUN_TIME_DATA: &[(&str, &[&str])] = &[
-    // The abilities, entities, dungeon_map theme and skills_page icons tests.
-    ("crates/client", &["crates/client/assets"]),
+    // The abilities, entities, dungeon_map theme and skills_page icons tests;
+    // sfx/hooks_tests.rs scans the client's sources for sound keys.
+    (
+        "crates/client",
+        &["crates/client/assets", "crates/client/src"],
+    ),
     // environment/tests.rs scans the server's sources for variable names.
     ("crates/server", &["crates/server/src"]),
     ("crates/shared", &[]),

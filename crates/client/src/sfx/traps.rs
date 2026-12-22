@@ -79,7 +79,7 @@ pub(super) fn trap_sounds(message: &ServerMessage) -> Vec<TrapSound> {
 }
 
 /// A device's part of a key.
-const fn device_key(device: Device) -> &'static str {
+pub(super) const fn device_key(device: Device) -> &'static str {
     match device {
         Device::Snare => "snare",
         Device::JawTrap => "jaws",
