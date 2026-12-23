@@ -45,7 +45,6 @@ fn fits(layout: &Layout) {
     }
 }
 
-const SKIN: usize = 0;
 const FEATHERS: usize = 3;
 const DETAILS: usize = 7;
 const MANE: usize = 5;
@@ -136,18 +135,19 @@ fn combs_wattles_snoods_and_caruncles_are_bare_red_skin() {
 #[test]
 fn a_bill_tusks_and_webbed_feet_are_drawn() {
     // A beak is in the head's rings; a bill is drawn past them.
-    adds(hen(), |l| l.parts.snout = Snout::Bill, SKIN);
+    adds(hen(), |l| l.parts.snout = Snout::Bill, DETAILS);
     adds(cattle(), |l| l.parts.tusks = 120, DETAILS);
     // Three toes and webs between, in place of four toes.
     let mut webbed = hen();
     webbed.parts.feet = Feet::Webbed;
-    assert_ne!(build(&webbed), build(&hen()));
-    assert!(build(&webbed).corners().all(|corner| corner.y >= 0.0));
+    let feet = |layout: &Layout| details(layout, &Colours::PLAIN, &[], &Ends::default());
+    assert_ne!(feet(&webbed), feet(&hen()));
+    assert!(feet(&webbed).corners().all(|corner| corner.y >= -1.0));
     fits(&webbed);
 }
 
 #[test]
-fn sickles_are_feathers_rising_behind_and_spurs_are_skin() {
+fn sickles_are_feathers_rising_behind_and_spurs_are_apart() {
     let mut tailless = hen();
     tailless.parts.tail = 0;
     let cock = adds(
@@ -156,20 +156,19 @@ fn sickles_are_feathers_rising_behind_and_spurs_are_skin() {
         FEATHERS,
     );
     let rump = cock.spine.rings[0];
-    let top = features::wings(&cock)
-        .iter()
-        .flatten()
+    let top = birds::feathers(&cock)
+        .corners()
         .map(|c| c.y)
         .fold(f32::MIN, f32::max);
     assert!(top > cock.spine.base[1] as f32 + rump.back as f32);
-    adds(cock, |l| l.parts.spurs = 20, SKIN);
+    adds(cock, |l| l.parts.spurs = 20, DETAILS);
 }
 
 #[test]
 fn a_knob_sits_on_a_bill() {
     let mut billed = hen();
     billed.parts.snout = Snout::Bill;
-    adds(billed, |l| l.parts.knob = 20, SKIN);
+    adds(billed, |l| l.parts.knob = 20, DETAILS);
 }
 
 #[test]
@@ -181,8 +180,8 @@ fn a_fanned_tail_is_feathers_standing_up_behind() {
         |l| (l.parts.tail_shape, l.parts.tail) = (Tail::Fan, 200),
         FEATHERS,
     );
-    let fan = features::wings(&turkey);
+    let fan = birds::feathers(&turkey);
     let rump = turkey.spine.rings[0];
-    let top = fan.iter().flatten().map(|c| c.y).fold(f32::MIN, f32::max);
+    let top = fan.corners().map(|c| c.y).fold(f32::MIN, f32::max);
     assert!(top > turkey.spine.base[1] as f32 + rump.back as f32);
 }

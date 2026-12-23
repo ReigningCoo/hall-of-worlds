@@ -10,19 +10,21 @@
 //! `split` and `smooth` cut the triangles; an animal's spots are `dots`.
 
 use bevy::prelude::*;
-use shared::body::{Feet, HEAD_RINGS, Layout, MAX_BONES, RINGS};
+use shared::body::{Feet, Layout, MAX_BONES, RINGS};
 use shared::sheet::{Face, Marks};
 
 use super::super::model::{BodyPart, Bones};
 use super::neck_curve::NeckCurve;
-use super::{HeadAxes, skin, trunk};
+use super::{skin, trunk};
 
 mod belly;
 mod dots;
+mod on_head;
 mod smooth;
 mod split;
 mod stripes;
 
+use on_head::place_on_head;
 pub(in crate::item_art) use split::split;
 
 /// What telling where a point is takes.
@@ -94,7 +96,8 @@ impl<'a> Body<'a> {
         // Ears and horns stand out of the head's outline, and stay the coat's.
         let on_head = face.filter(|place| place.inside);
         if part == BodyPart::HEAD && on_head.is_none() {
-            return false;
+            // A bird's throat runs up under its beak.
+            return marks.belly && skin::is_bird(self.layout) && self.under_neck(at);
         }
         let belly = marks.belly
             && match part {
@@ -227,40 +230,6 @@ impl<'a> Body<'a> {
     fn patch_at(&self, layout: u8, at: Vec3) -> bool {
         noise(at / self.patch, u32::from(layout)) > PATCH_LEVEL
     }
-}
-
-/// Where a point is on a measured head, each in shares: from the back of the skull
-/// (0) to the nose (1), up from the middle of its ring and across in the ring's half
-/// sizes, and whether it is within the head's outline (not on an ear or a horn).
-#[derive(Clone, Copy)]
-struct Place {
-    along: f32,
-    up: f32,
-    across: f32,
-    inside: bool,
-}
-
-fn place_on_head(layout: &Layout, at: Vec3) -> Option<Place> {
-    let shape = layout.head.shape?;
-    let (along, up, across) = HeadAxes::of(layout, &shape).local(at);
-    let ring = trunk::ring_at(&shape.rings, along);
-    let deep = ((ring.belly + ring.back) as f32 / 2.0).max(1.0);
-    let up = (up - (ring.back - ring.belly) as f32 / 2.0) / deep;
-    let across = across / (ring.half as f32).max(1.0);
-    // An animal's cheeks and muzzle swell out of its rings, which its ears are behind.
-    let swollen = skin::is_animal(layout) && along > 0.0;
-    let (round, past) = if swollen { (3.5, 0.1) } else { (1.5, 0.0) };
-    let (back, nose) = (
-        shape.rings[0].along as f32,
-        shape.rings[HEAD_RINGS - 1].along as f32,
-    );
-    let past = 10.0 + (nose - back) * past;
-    Some(Place {
-        along: (along - back) / (nose - back).max(1.0),
-        up,
-        across,
-        inside: up * up + across * across <= round && along >= back - 10.0 && along <= nose + past,
-    })
 }
 
 /// Smooth noise from 0 to 1, changing over about one unit, different for each seed.

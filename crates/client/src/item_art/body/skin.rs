@@ -11,6 +11,7 @@ use shared::body::{Layout, Role};
 use super::Shaped;
 
 mod beast_head;
+mod bird;
 mod blend;
 mod cast;
 mod face;
@@ -29,6 +30,7 @@ mod surface;
 mod torso;
 
 pub(super) use beast_head::beast_shape;
+pub(super) use bird::{FEATHERED, behind, is_bird, skull_rings};
 use blend::Blend;
 pub(super) use hump::{ONE as ONE_HUMP, TWO as TWO_HUMPS};
 pub(super) use join::taur_join;
@@ -50,6 +52,11 @@ pub(super) fn is_animal(layout: &Layout) -> bool {
         && layout.limbs().any(|limb| limb.role == Role::Foreleg)
 }
 
+/// Whether a body is one of those this makes: an animal's or a bird's.
+fn is_one(layout: &Layout) -> bool {
+    is_animal(layout) || is_bird(layout)
+}
+
 /// The triangles of an animal's skin alone.
 #[cfg(test)]
 pub(super) fn build(layout: &Layout) -> Shaped {
@@ -62,9 +69,12 @@ pub(in crate::item_art) struct Skin(Blend);
 impl Skin {
     /// Its trunk alone, with what is part of it: its humps, wool and udder.
     pub(in crate::item_art) fn of_trunk(layout: &Layout) -> Option<Self> {
-        is_animal(layout).then(|| {
+        is_one(layout).then(|| {
             let mut blend = Blend::default();
-            trunk(&mut blend, layout);
+            match is_bird(layout) {
+                true => bird::trunk(&mut blend, layout),
+                false => trunk(&mut blend, layout),
+            }
             Skin(blend)
         })
     }
@@ -91,13 +101,18 @@ impl Skin {
 
     /// `None` for a body not drawn as one skin.
     pub(super) fn of(layout: &Layout) -> Option<Self> {
-        is_animal(layout).then(|| Skin::whole(layout))
+        is_one(layout).then(|| Skin::whole(layout))
     }
 }
 
 /// What it is blended from.
 fn solids(layout: &Layout) -> Blend {
     let mut blend = Blend::default();
+    if is_bird(layout) {
+        bird::trunk(&mut blend, layout);
+        bird::rest(&mut blend, layout);
+        return blend;
+    }
     trunk(&mut blend, layout);
     neck::neck_and_head(&mut blend, layout);
     hanging::dewlap(&mut blend, layout);

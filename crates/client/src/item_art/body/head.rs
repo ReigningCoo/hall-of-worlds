@@ -155,7 +155,12 @@ pub(super) fn deep_rooted(layout: &Layout) -> bool {
 }
 
 /// Ears by their shape, standing on the skull's top or out from its sides.
-fn ears(triangles: &mut Vec<Triangle>, layout: &Layout, shape: &HeadShape, axes: &HeadAxes) {
+pub(super) fn ears(
+    triangles: &mut Vec<Triangle>,
+    layout: &Layout,
+    shape: &HeadShape,
+    axes: &HeadAxes,
+) {
     let reach = layout.parts.ears as f32;
     if reach <= 0.0 {
         return;

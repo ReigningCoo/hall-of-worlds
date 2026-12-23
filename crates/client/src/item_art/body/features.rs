@@ -14,7 +14,7 @@ pub(super) fn rear(triangles: &mut Vec<Triangle>, layout: &Layout) {
         abdomen(triangles, layout);
         super::wing_cases::cases(triangles, layout);
     }
-    // A fan of feathers or sickles is drawn with the wings (`wings`).
+    // A fan of feathers or sickles is a bird's (`birds`).
     // Nor is that of a body whose arms are wings (`plumage.rs`).
     let feathered = matches!(layout.parts.tail_shape, Tail::Fan | Tail::Sickle)
         || layout.parts.wings == Wings::Arms;
@@ -46,18 +46,12 @@ pub(super) fn skull(layout: &Layout) -> Vec3 {
     point(layout.chin()) + Vec3::Y * (layout.head.length / 2) as f32
 }
 
-/// The feathers of wings and a fanned or sickle tail, if it has any: drawn apart from the skin,
-/// in their own colour.
+/// A bat's wings and a fish's fins, if it has any: drawn apart from the skin, in their
+/// own colour. Birds' feathers are `birds`'.
 pub(in crate::item_art) fn wings(layout: &Layout) -> Vec<Triangle> {
     let mut triangles = Vec::new();
-    if layout.parts.tail > 0 && layout.parts.tail_shape == Tail::Fan {
-        super::fan::build(&mut triangles, layout, layout.parts.tail as f32);
-    }
-    if layout.parts.tail > 0 && layout.parts.tail_shape == Tail::Sickle {
-        super::sickle::build(&mut triangles, layout, layout.parts.tail as f32);
-    }
-    if layout.parts.wings.folding() {
-        folded(&mut triangles, layout);
+    if layout.parts.wings == Wings::Leather {
+        leather(&mut triangles, layout);
     }
     if layout.parts.fins {
         super::fins::build(&mut triangles, layout);
@@ -203,16 +197,11 @@ fn hooked(triangles: &mut Vec<Triangle>, from: Vec3, length: f32, across: f32) {
     );
 }
 
-/// A bird's wings folded along its sides, from the shoulders back past the
-/// hips; a bat's thin leather ones flatter and longer, a membrane flapped as
-/// a bird's are.
-fn folded(triangles: &mut Vec<Triangle>, layout: &Layout) {
+/// A bat's thin leather wings folded along its sides, from the shoulders back past the
+/// hips.
+fn leather(triangles: &mut Vec<Triangle>, layout: &Layout) {
     let (across, deep, length) = folded_size(layout);
-    let leather = layout.parts.wings == Wings::Leather;
-    let (thick, tall, long) = match leather {
-        true => (0.08, 0.9, 0.7),
-        false => (0.25, 0.6, 0.55),
-    };
+    let (thick, tall, long) = (0.08, 0.9, 0.7);
     let axes = Axes::of(layout);
     for side in Side::BOTH {
         let out = Vec3::X * side.sign() as f32 * across * 0.75;
@@ -234,11 +223,11 @@ fn folded_size(layout: &Layout) -> (f32, f32, f32) {
     )
 }
 
-/// Folded wings' bones for flapping (`model::rig`), by side: from a pivot by the
+/// Leather wings' bones for flapping (`model::rig`), by side: from a pivot by the
 /// shoulder on the wing's inner edge back to its tip, so a turn about the spine
-/// lifts the wing away from the body. None without folded (or leather) wings.
+/// lifts the wing away from the body. None without such wings.
 pub(in crate::item_art) fn wing_bones(layout: &Layout) -> Vec<(Side, Vec3, Vec3)> {
-    if !layout.parts.wings.folding() {
+    if layout.parts.wings != Wings::Leather {
         return Vec::new();
     }
     let (across, _, length) = folded_size(layout);

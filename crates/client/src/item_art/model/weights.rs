@@ -15,7 +15,8 @@ use shared::body::{Layout, Role};
 
 use super::bones::distance_to;
 use crate::common::Rig;
-use crate::common::rig::{JointRole, RigJoint};
+use crate::common::rig::{JointRole, RigJoint, WingBone};
+use crate::item_art::body::WingShare;
 use crate::item_art::hand::Grips;
 
 mod flesh;
@@ -67,6 +68,10 @@ enum Among {
 
 impl Among {
     fn may(self, joint: &RigJoint) -> bool {
+        // A bird's feathers say themselves which bones they move with (`wing`).
+        if matches!(joint.role, JointRole::Feathered(_)) {
+            return false;
+        }
         let wing = joint.role == JointRole::Wing;
         let forearm = matches!(joint.role, JointRole::Limb(role) if is_arm(role)) && joint.bone > 0;
         match self {
@@ -140,6 +145,21 @@ impl<'a> Weigher<'a> {
         let (joints, shares) = self.arms_at(at);
         let most = (0..MOST).max_by(|&a, &b| shares[a].total_cmp(&shares[b]));
         self.rig.joints[usize::from(joints[most.unwrap_or(0)])].part
+    }
+
+    /// The joints a point of a bird's wing moves with.
+    pub(super) fn on_wing(&self, share: &WingShare) -> Weights {
+        let joint = |bone: Option<WingBone>| {
+            let of = |joint: &RigJoint| match bone {
+                Some(bone) => {
+                    joint.role == JointRole::Feathered(bone) && joint.side == Some(share.side)
+                }
+                None => joint.role == JointRole::Trunk,
+            };
+            self.rig.joints.iter().position(of).unwrap_or(0) as u16
+        };
+        let joints = [joint(share.from), joint(Some(share.to)), 0, 0];
+        (joints, [1.0 - share.share, share.share, 0.0, 0.0])
     }
 
     /// The joints among these that a point here moves with.
