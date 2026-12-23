@@ -60,7 +60,7 @@ const TAIL: usize = 5;
 /// feathers' own.
 pub(in crate::item_art) fn plumage(layout: &Layout) -> Shaped {
     if layout.parts.wings != Wings::Arms {
-        let bare = features::wings(layout);
+        let bare = features::fins(layout);
         return match bare.is_empty() {
             true => birds::feathers(layout),
             false => bare.into(),

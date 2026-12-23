@@ -2,7 +2,7 @@
 //! and what sort of animal's it is.
 
 use bevy::prelude::*;
-use shared::body::{Ears, Feet, HEAD_RINGS, HeadShape, Layout, People, Toes};
+use shared::body::{Ears, Feet, HEAD_RINGS, HeadShape, Layout, People, Toes, Wings};
 
 use super::super::trunk::ring_at;
 use super::{HeadAxes, Skin, Triangle};
@@ -28,6 +28,8 @@ pub(in crate::item_art::body) enum Kind {
     Hunter,
     /// A cat's: broad and short, with a small nose.
     Cat,
+    /// A bat's: little dark eyes over a short snout.
+    Bat,
     /// A lizard's: a long jaw with the eyes high at its sides.
     Reptile,
     /// A bird's, whose beak is laid on it (`beak.rs`).
@@ -51,6 +53,7 @@ impl Kind {
             (Feet::Hooves, _) if skull.half * 3 > nose.along => Kind::Cow,
             (Feet::Hooves, _) => Kind::Cloven,
             (Feet::Plantigrade, _) => Kind::Bear,
+            _ if layout.parts.wings == Wings::Leather => Kind::Bat,
             _ if layout.parts.ear_shape == Ears::Long => Kind::Rabbit,
             // As blunt at the nose as a sixth of its length across.
             _ if nose.half * 6 > nose.along => Kind::Cat,
@@ -59,26 +62,26 @@ impl Kind {
     }
 }
 
-pub(super) struct Face<'a> {
+pub(in crate::item_art::body) struct Face<'a> {
     axes: HeadAxes,
     shape: &'a HeadShape,
     skin: &'a Skin,
     /// The skin's triangles about the head: they cut off its corners a little.
     drawn: Vec<Triangle>,
-    pub(super) kind: Kind,
+    pub(in crate::item_art::body) kind: Kind,
     /// From where the head sits on the neck to its nose.
-    pub(super) long: f32,
+    pub(in crate::item_art::body) long: f32,
 }
 
 /// A place on the skin and which way is out of it there.
 #[derive(Clone, Copy)]
-pub(super) struct Spot {
-    pub(super) at: Vec3,
-    pub(super) out: Vec3,
+pub(in crate::item_art::body) struct Spot {
+    pub(in crate::item_art::body) at: Vec3,
+    pub(in crate::item_art::body) out: Vec3,
 }
 
 impl<'a> Face<'a> {
-    pub(super) fn of(
+    pub(in crate::item_art::body) fn of(
         layout: &Layout,
         shape: &'a HeadShape,
         skin: &'a Skin,
@@ -99,27 +102,27 @@ impl<'a> Face<'a> {
     }
 
     /// A point inside the head, this share of the way to the nose, in the middle of it.
-    pub(super) fn inside(&self, share: f32) -> Vec3 {
+    pub(in crate::item_art::body) fn inside(&self, share: f32) -> Vec3 {
         let ring = ring_at(&self.shape.rings, self.long * share);
         let up = (ring.back - ring.belly) as f32 / 2.0;
         self.axes.at(self.long * share, up, 0.0)
     }
 
     /// The end of the snout: its middle, and half its width and height there.
-    pub(super) fn snout(&self) -> (Vec3, f32, f32) {
+    pub(in crate::item_art::body) fn snout(&self) -> (Vec3, f32, f32) {
         let nose = &self.shape.rings[HEAD_RINGS - 1];
         let deep = (nose.belly + nose.back) as f32 / 2.0;
         (self.inside(1.0), nose.half as f32, deep)
     }
 
     /// A direction in the head's own: across, up and forwards.
-    pub(super) fn way(&self, across: f32, up: f32, forward: f32) -> Vec3 {
+    pub(in crate::item_art::body) fn way(&self, across: f32, up: f32, forward: f32) -> Vec3 {
         let way = self.axes.at(forward, up, across) - self.axes.at(0.0, 0.0, 0.0);
         way.normalize_or(Vec3::Y)
     }
 
     /// The skin met this way from a point inside the head.
-    pub(super) fn on(&self, from: Vec3, way: Vec3) -> Spot {
+    pub(in crate::item_art::body) fn on(&self, from: Vec3, way: Vec3) -> Spot {
         let far = self.skin.leaves(from, way, self.long);
         let out = self.skin.way_out(from + way * far, self.long * 0.03);
         // Where it is drawn, by the triangle met nearest to there.
@@ -135,7 +138,7 @@ impl<'a> Face<'a> {
 
     /// The skin this share of the way to the nose, `turn` degrees up from level round
     /// the left side of the head.
-    pub(super) fn round(&self, share: f32, turn: f32) -> Spot {
+    pub(in crate::item_art::body) fn round(&self, share: f32, turn: f32) -> Spot {
         let (up, across) = turn.to_radians().sin_cos();
         self.on(self.inside(share), self.way(across, up, 0.0))
     }
@@ -160,12 +163,12 @@ fn met([a, b, c]: &Triangle, from: Vec3, way: Vec3) -> Option<f32> {
 
 impl Spot {
     /// This moved off the skin by `far`.
-    pub(super) fn off(&self, far: f32) -> Vec3 {
+    pub(in crate::item_art::body) fn off(&self, far: f32) -> Vec3 {
         self.at + self.out * far
     }
 
     /// Two directions along the skin here: as near this way as can be, and square to it.
-    pub(super) fn along(&self, way: Vec3) -> (Vec3, Vec3) {
+    pub(in crate::item_art::body) fn along(&self, way: Vec3) -> (Vec3, Vec3) {
         let along = (way - self.out * way.dot(self.out)).normalize_or(Vec3::Z);
         (along, self.out.cross(along))
     }

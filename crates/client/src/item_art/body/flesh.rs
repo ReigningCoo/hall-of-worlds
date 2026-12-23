@@ -8,17 +8,17 @@ use std::f32::consts::PI;
 use bevy::prelude::*;
 use shared::body::{HEAD_RINGS, HeadShape, Layout, Side};
 
-use super::{HeadAxes, Triangle, blob, limb};
+use super::{HeadAxes, Triangle, birds, blob, limb};
 
 /// The bare skin this layout's head has, if any.
 pub(in crate::item_art) fn flesh(layout: &Layout) -> Vec<Triangle> {
     let mut triangles = Vec::new();
-    let Some(shape) = layout.head.shape else {
+    let Some(shape) = birds::head_shape(layout) else {
         return triangles;
     };
     let axes = HeadAxes::of(layout, &shape);
     let parts = layout.parts;
-    if parts.comb > 0 {
+    if parts.comb > 0 && !birds::has_casque(layout) {
         comb(&mut triangles, parts.comb as f32, &shape, &axes);
     }
     if parts.wattles > 0 {
@@ -33,20 +33,55 @@ pub(in crate::item_art) fn flesh(layout: &Layout) -> Vec<Triangle> {
     triangles
 }
 
-/// A row of lobes along the top of the skull.
+/// A comb's points: how far back along it each is and how high it stands, and how high
+/// the dip after it.
+const POINTS: [(f32, f32, f32); 5] = [
+    (0.06, 0.55, 0.42),
+    (0.28, 0.85, 0.5),
+    (0.5, 1.0, 0.55),
+    (0.74, 0.92, 0.52),
+    (1.02, 0.7, 0.0),
+];
+
+/// A single blade along the top of the skull from the beak back, cut into points.
 fn comb(triangles: &mut Vec<Triangle>, tall: f32, shape: &HeadShape, axes: &HeadAxes) {
-    for (at, lobe) in [(2, 0.8), (3, 1.0), (4, 0.75)] {
-        let ring = shape.rings[at];
-        let top = axes.at(
-            ring.along as f32,
-            ring.back as f32 + tall * 0.35 * lobe,
-            0.0,
-        );
-        blob(
-            triangles,
-            top,
-            Vec3::new(3.0, tall * 0.5 * lobe, tall * 0.3),
-        );
+    let (front, back) = (&shape.rings[4], &shape.rings[2]);
+    let (front, back) = (
+        Vec2::new(front.along as f32 + tall * 0.3, front.back as f32),
+        Vec2::new(back.along as f32 - tall * 0.65, back.back as f32 * 0.94),
+    );
+    let on = |along: f32, up: f32, across: f32| {
+        // Over the skull's curve, sunk a little into it.
+        let foot = front.lerp(back, along) + Vec2::Y * (0.5 - (along - 0.5).abs()) * tall * 0.1;
+        axes.at(foot.x, foot.y - tall * 0.12 + up * tall, across)
+    };
+    let thick = (tall * 0.1).max(1.5);
+    let mut edge = vec![(0.0, 0.0)];
+    for (at, (along, high, dip)) in POINTS.into_iter().enumerate() {
+        edge.push((along, high));
+        let next = POINTS.get(at + 1).map_or(1.0, |next| next.0);
+        edge.push(((along + next) / 2.0, dip));
+    }
+    for pair in edge.windows(2) {
+        let [(a, high), (b, higher)] = [pair[0], pair[1]];
+        for side in [1.0, -1.0] {
+            let quad = [
+                on(a.min(1.0), 0.0, side * thick),
+                on(b.min(1.0), 0.0, side * thick),
+                on(b, higher, side * thick * 0.35),
+                on(a, high, side * thick * 0.35),
+            ];
+            let mut faces = [[quad[0], quad[1], quad[2]], [quad[0], quad[2], quad[3]]];
+            for face in &mut faces {
+                if (face[1] - face[0]).cross(face[2] - face[0]).x * side < 0.0 {
+                    face.swap(1, 2);
+                }
+            }
+            triangles.extend(faces);
+        }
+        let [a, b] = [(a, high), (b, higher)]
+            .map(|(along, up)| [1.0, -1.0].map(|side| on(along, up, side * thick * 0.35)));
+        triangles.extend([[a[0], b[0], b[1]], [a[0], b[1], a[1]]]);
     }
 }
 

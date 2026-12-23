@@ -4,7 +4,7 @@
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
-use shared::body::{Ears, HeadShape, Layout, Tail, Toes};
+use shared::body::{Ears, HeadShape, Layout, Tail, Toes, Wings};
 
 use super::super::Triangle;
 use super::{HeadAxes, crown, on_both, outwards};
@@ -43,6 +43,15 @@ fn stand(layout: &Layout) -> Stand {
             open: v(0.45, 0.0, 1.0),
             wide: 0.27,
             outline: LEAF,
+        },
+        // A bat's: great cups, open to the front.
+        Ears::Long if layout.parts.wings == Wings::Leather => Stand {
+            root: (0.55, 0.62),
+            way: v(0.42, 1.0, 0.05),
+            bend: v(-0.04, 0.0, 0.04),
+            open: v(0.3, 0.0, 1.0),
+            wide: 0.33,
+            outline: [0.62, 1.0, 0.94, 0.62, 0.08],
         },
         // A donkey's and a mule's: broader than a rabbit's, and spread.
         Ears::Long if layout.parts.toes == Toes::One => Stand {
@@ -106,7 +115,9 @@ struct Cup {
 
 impl Cup {
     fn of(layout: &Layout, shape: &HeadShape) -> Option<Self> {
-        let reach = layout.parts.ears as f32;
+        let bat = layout.parts.wings == Wings::Leather;
+        // A bat's are most of its head.
+        let reach = layout.parts.ears as f32 * if bat { 1.4 } else { 1.0 };
         if reach <= 0.0 {
             return None;
         }

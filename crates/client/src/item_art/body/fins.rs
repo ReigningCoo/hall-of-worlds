@@ -2,7 +2,7 @@
 //! the back, swept back from a little behind the middle; a pair low on the
 //! sides behind the head; and an upright forked tail fin from the slender
 //! stalk at the trunk's end. All thin, drawn with both faces like the
-//! feathers they are drawn beside (`features::wings`).
+//! feathers they are drawn beside (`features::fins`).
 
 use bevy::prelude::*;
 use shared::body::Layout;

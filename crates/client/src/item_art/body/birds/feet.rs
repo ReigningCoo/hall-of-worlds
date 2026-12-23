@@ -7,9 +7,8 @@ use bevy::prelude::*;
 use shared::body::{Feet, Layout, Limb};
 
 use super::super::{Shaped, Triangle, loft, point, skin};
+use super::kinds::Kind;
 
-/// Scales, until each kind has its own.
-const SCALES: [u8; 3] = [188, 142, 70];
 const CLAWS: [u8; 3] = [58, 48, 42];
 
 /// A left leg, and the same on the right.
@@ -19,8 +18,9 @@ pub(super) fn build(details: &mut Shaped, layout: &Layout, leg: &Limb) {
     };
     let joints: Vec<Vec3> = layout.joints(leg).into_iter().map(point).collect();
     let [knee, hock, ground] = [joints[1], joints[2], joints[3]];
+    let legs = &Kind::of(layout).legs;
     // A chick's may round to nothing thick.
-    let thick = (shank.radius as f32).max(leg.foot as f32 * 0.07) * 1.15;
+    let thick = (shank.radius as f32).max(leg.foot as f32 * 0.07) * legs.thick;
     let ankle = ground + Vec3::Y * thick * 1.5;
     let mut scaly = Vec::new();
     let from = knee.lerp(hock, skin::FEATHERED - 0.25);
@@ -40,7 +40,7 @@ pub(super) fn build(details: &mut Shaped, layout: &Layout, leg: &Limb) {
     let webbed = layout.parts.feet == Feet::Webbed;
     let toes = toes(foot, webbed).map(|way| Toe::of(ankle, ground, way, thick));
     for toe in &toes {
-        toe.build(&mut scaly, &mut claws, thick);
+        toe.build(&mut scaly, &mut claws, thick, legs.claws);
     }
     if webbed {
         for pair in toes[..3].windows(2) {
@@ -53,7 +53,7 @@ pub(super) fn build(details: &mut Shaped, layout: &Layout, leg: &Limb) {
         let tip = root + Vec3::new(-spur * 0.3, spur * 0.25, -spur - thick * 0.5);
         round(&mut claws, 5, &[(root, thick * 0.6), (tip, 1.0)]);
     }
-    for (triangles, colour) in [(scaly, SCALES), (claws, CLAWS)] {
+    for (triangles, colour) in [(scaly, legs.colour), (claws, CLAWS)] {
         let mut piece = Shaped::default();
         piece.add_smooth(triangles);
         let mut both = Shaped::default();
@@ -91,7 +91,7 @@ impl Toe {
         }
     }
 
-    fn build(&self, scaly: &mut Vec<Triangle>, claws: &mut Vec<Triangle>, thick: f32) {
+    fn build(&self, scaly: &mut Vec<Triangle>, claws: &mut Vec<Triangle>, thick: f32, long: f32) {
         round(
             scaly,
             5,
@@ -101,8 +101,8 @@ impl Toe {
                 (self.end, thick * 0.45),
             ],
         );
-        let tip = (self.end + self.way * thick * 1.7).with_y(0.6);
-        let over = self.end + self.way * thick * 0.8 + Vec3::Y * thick * 0.12;
+        let tip = (self.end + self.way * thick * 1.7 * long).with_y(0.6);
+        let over = self.end + self.way * thick * 0.8 * long + Vec3::Y * thick * 0.12 * long;
         round(
             claws,
             4,

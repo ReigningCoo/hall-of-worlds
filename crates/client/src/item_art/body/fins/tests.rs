@@ -1,6 +1,6 @@
 use shared::body::{FISH_HEAD, Fish, NONE, Parts};
 
-use super::super::features::wings;
+use super::super::features::fins;
 
 fn fish() -> shared::body::Layout {
     Fish {
@@ -19,7 +19,7 @@ fn fish() -> shared::body::Layout {
 #[test]
 fn a_fish_has_fins_on_its_back_sides_and_tail() {
     let layout = fish();
-    let fins = wings(&layout);
+    let fins = fins(&layout);
     // Back fin, two side fins and three for the tail, each both faces.
     assert_eq!(fins.len(), (1 + 2 + 3) * 2);
     let points = fins.iter().flatten();
@@ -39,5 +39,5 @@ fn a_fish_has_fins_on_its_back_sides_and_tail() {
 fn nothing_else_has_fins() {
     let mut layout = fish();
     layout.parts.fins = false;
-    assert!(wings(&layout).is_empty());
+    assert!(fins(&layout).is_empty());
 }

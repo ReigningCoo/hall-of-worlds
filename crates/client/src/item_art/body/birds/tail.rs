@@ -9,6 +9,7 @@ use shared::body::{Layout, Tail};
 
 use super::super::trunk::Axes;
 use super::super::{Shaped, skin};
+use super::kinds::Kind;
 use super::sheet::{Point, Sheet};
 
 /// Feathers in a trailing tail and in an upright fan.
@@ -69,16 +70,17 @@ pub(in crate::item_art::body) fn path(layout: &Layout, long: f32) -> [(Vec3, f32
 fn trailing(feathers: &mut Shaped, layout: &Layout, long: f32) {
     let (at, way) = root(layout);
     // From within the rump, which the length is past.
-    let long = long + layout.spine.neck_base as f32 * 0.16;
-    let wide = (layout.spine.chest.half.0 as f32 * 0.3).min(long * 0.3);
+    let tail = &Kind::of(layout).tail;
+    let long = long * tail.long + layout.spine.neck_base as f32 * 0.16;
+    let wide = (layout.spine.chest.half.0 as f32 * tail.wide).min(long * 0.3);
     let out = Vec3::X.cross(way).normalize_or(Vec3::Y);
     let out = out * out.y.signum();
     let columns = (0..=TRAILING * 2)
         .map(|half| {
             let across = half as f32 / TRAILING as f32 - 1.0;
             let short = if half % 2 == 1 { 1.0 } else { 0.95 };
-            let end = long * short * (1.0 - 0.06 * across * across);
-            let (sin, cos) = (across * 0.3).sin_cos();
+            let end = long * short * (1.0 - tail.wedge * across.abs().powf(1.4));
+            let (sin, cos) = (across * tail.spread).sin_cos();
             let ray = way * cos + Vec3::X * sin;
             // Roofed: its middle feathers highest.
             let sink = across * across * wide * 0.4;
@@ -91,7 +93,7 @@ fn trailing(feathers: &mut Shaped, layout: &Layout, long: f32) {
                 .to_vec()
         })
         .collect();
-    let shade = |column: usize, row: usize| [222, 206, 172][row] - [0, 12][column / 2 % 2];
+    let shade = |column: usize, row: usize| tail.light[row] - [0, 12][column / 2 % 2];
     Sheet(columns).add(feathers, wide * 0.12, &[0, 1, 3], shade);
 }
 
@@ -115,7 +117,7 @@ fn fan(feathers: &mut Shaped, layout: &Layout, long: f32) {
                 .to_vec()
         })
         .collect();
-    let shade = |column: usize, row: usize| [196, 236, 255][row] - [0, 14][column / 2 % 2];
+    let shade = |column: usize, row: usize| [206, 124, 255][row] - [0, 14][column / 2 % 2];
     Sheet(columns).add(feathers, long * 0.02, &[0, 1, 3], shade);
 }
 

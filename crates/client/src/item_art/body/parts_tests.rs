@@ -2,7 +2,7 @@
 //! right group, standing clear of the ground and inside its picture.
 
 use super::*;
-use shared::body::{Coat, Ears, Feet, Horns, Snout, Tail};
+use shared::body::{Coat, Ears, Feet, Horns, Tail};
 use shared::creature::CreatureKind;
 
 fn cattle() -> Layout {
@@ -134,8 +134,13 @@ fn combs_wattles_snoods_and_caruncles_are_bare_red_skin() {
 
 #[test]
 fn a_bill_tusks_and_webbed_feet_are_drawn() {
-    // A beak is in the head's rings; a bill is drawn past them.
-    adds(hen(), |l| l.parts.snout = Snout::Bill, DETAILS);
+    let mut billed = hen();
+    billed.parts.animal = Some(CreatureKind::Duck);
+    assert_ne!(
+        birds::Kind::of(&billed).swept(),
+        birds::Kind::of(&hen()).swept()
+    );
+    fits(&billed);
     adds(cattle(), |l| l.parts.tusks = 120, DETAILS);
     // Three toes and webs between, in place of four toes.
     let mut webbed = hen();
@@ -166,9 +171,9 @@ fn sickles_are_feathers_rising_behind_and_spurs_are_apart() {
 
 #[test]
 fn a_knob_sits_on_a_bill() {
-    let mut billed = hen();
-    billed.parts.snout = Snout::Bill;
-    adds(billed, |l| l.parts.knob = 20, DETAILS);
+    let mut goose = Layout::of(CreatureKind::Goose).unwrap();
+    goose.parts.knob = 0;
+    adds(goose, |l| l.parts.knob = 20, DETAILS);
 }
 
 #[test]

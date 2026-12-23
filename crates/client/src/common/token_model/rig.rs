@@ -16,9 +16,8 @@ pub enum JointRole {
     Tail,
     /// A limb's bone, by the limb's role (arm, wing-arm, the kinds of leg).
     Limb(Role),
-    /// A folded leather wing (a bat's), lifted to flap: only it moves with it.
-    Wing,
-    /// A bone of a bird's folded wing, or its feathers: only they move with it.
+    /// A bone of a bird's or a bat's folded wing, or its feathers or skin: only they
+    /// move with it.
     Feathered(WingBone),
 }
 
@@ -61,7 +60,7 @@ pub struct RigJoint {
 
 impl RigJoint {
     /// Its name for the debug API: `trunk` (`trunk.1` on, a snake's), `neck`,
-    /// `head`, `tail.1`, `wing.left` (a bird's `wing.left.arm`, `forearm`, `hand`, `inner`, `outer`),
+    /// `head`, `tail.1`, `wing.left.arm` (`forearm`, `hand`, `inner`, `outer`),
     /// `arm.left.1` (the forearm, turning at the elbow), `jointedleg.right.0.2`
     /// for one of several legs; `upper.` first on a taur's upper body.
     #[allow(dead_code, reason = "used by client.pose; animation (PR 2) next")]
@@ -72,10 +71,6 @@ impl RigJoint {
             JointRole::Neck => "neck".to_string(),
             JointRole::Head => "head".to_string(),
             JointRole::Tail => format!("tail.{}", self.bone),
-            JointRole::Wing => match self.side {
-                Some(Side::Left) => "wing.left".to_string(),
-                _ => "wing.right".to_string(),
-            },
             JointRole::Feathered(bone) => {
                 let side = if self.side == Some(Side::Left) {
                     "left"
@@ -123,6 +118,8 @@ pub struct Rig {
     pub jelly: bool,
     /// Hovering above the ground (a floating eye's): it bobs.
     pub floating: bool,
+    /// How far back a bird sweeps its open wings' ends, over the usual.
+    pub swept: f32,
     /// How it carries itself, over whatever it does.
     pub posture: Posture,
 }

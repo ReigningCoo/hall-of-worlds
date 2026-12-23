@@ -1,6 +1,6 @@
 //! Flying (`common::Flies`, `shared::flight`): a flyer rises above the ground, high
-//! to travel and low to fight, and beats its wings (a bat's folded
-//! ones, wing-arms, and a bird's opened from their folds, `wings`) while it is up;
+//! to travel and low to fight, and beats its wings (wing-arms, and a
+//! bird's or a bat's opened from their folds, `wings`) while it is up;
 //! landed, it settles back and folds them.
 
 use std::f32::consts::TAU;
@@ -57,7 +57,6 @@ pub(super) fn fly(pose: &mut Pose, rig: &Rig, flight: Option<Flight>, aloft: &mu
             _ => 1.0,
         };
         let angle = match joint.role {
-            JointRole::Wing => 0.6 + 0.6 * beat,
             JointRole::Limb(Role::WingArm) if joint.bone == 0 => 1.4 + 0.5 * beat,
             _ => continue,
         };

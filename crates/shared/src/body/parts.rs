@@ -4,11 +4,14 @@
 //! by changing the numbers.
 
 mod feet;
+mod horns;
 mod people;
 
 pub use feet::{Feet, Toes};
+pub use horns::Horns;
 pub use people::People;
 
+use crate::creature::CreatureKind;
 use crate::gender::Gender;
 
 /// The front of the face.
@@ -27,29 +30,6 @@ pub enum Snout {
     /// A bird of prey's or a crow's: deep at the base and hooked down at the
     /// tip (Bestiary plan PR 18).
     Hooked,
-}
-
-/// Horns on the head.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Horns {
-    None,
-    /// Short and swept back, as a goat's or a kobold's.
-    Back,
-    /// Out to the sides and curving up, as a bull's.
-    Bull,
-    /// Long, out to the sides and sweeping up at the tips, slender: a highland
-    /// cow's.
-    Upturned,
-    /// Out to the sides, then curving forwards, thick: a highland bull's.
-    Forward,
-    /// Coiled back, down and round beside the face, ridged: a ram's.
-    Spiral,
-    /// Long, out to the sides and sweeping back in a crescent, the tips rising a
-    /// little: a water buffalo's.
-    Sweep,
-    /// One horn, from the front of the head curving up and forwards: a
-    /// rhinoceros beetle's.
-    Beetle,
 }
 
 /// The shape of the ears, however long they are (`Parts::ears`).
@@ -154,6 +134,9 @@ pub struct Parts {
     /// no figure differs by them.
     pub people: People,
     pub sex: Gender,
+    /// Which animal it is, if one: only for looks too, as a crow and an eagle have the
+    /// same parts.
+    pub animal: Option<CreatureKind>,
     pub snout: Snout,
     pub snout_length: i32,
     /// Ears reaching this far beyond a person's, in this shape.
@@ -253,6 +236,7 @@ pub struct Parts {
 pub const NONE: Parts = Parts {
     people: People::Human,
     sex: Gender::Neutral,
+    animal: None,
     snout: Snout::Flat,
     snout_length: 0,
     ears: 0,
