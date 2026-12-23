@@ -2,33 +2,32 @@
 
 use bevy::prelude::*;
 
-/// The root of a drawn token. It turns only with the view's roll (the Hall's
-/// twist at the player, none elsewhere), so children stand upright in the
-/// view; only its `base` tilts to the ground (`BaseTilt`). `owner` is
-/// the entity with the `Token`.
+use super::assets::ring_radius;
+
+/// The root of a drawn token, on the ground at its owner's place. It turns
+/// only with the view's roll (the Hall's twist at the player, none
+/// elsewhere), so its children stand upright in the view. `owner` is the
+/// entity with the `Token`.
 #[derive(Component)]
 pub struct TokenView {
     pub owner: Entity,
-    /// The base's four meshes' parent, turned to lie on the ground.
-    pub(in crate::view3d) base: Entity,
-    pub(super) body: Entity,
-    pub(super) outline: Entity,
-    /// The body and outline drawn through whatever hides them (`xray`).
-    pub(super) xray_body: Entity,
-    pub(super) xray_outline: Entity,
     pub(in crate::view3d) anchor: Entity,
     /// Where a 3D model stands (`model`), in place of the icon.
     pub(in crate::view3d) model: Entity,
-    /// The base's radius, in 3D units (`base_radius`), for clicks and tilt.
+    /// The radius of the circle it stands on, in 3D units (`base_radius`),
+    /// for clicks and what is laid round its feet.
     pub(in crate::view3d) radius: f32,
-    /// How the base is tilted to the ground now (`BaseTilt`).
-    pub(in crate::view3d) tilt: Quat,
 }
 
 impl TokenView {
-    /// Its base's radius, in 3D units.
+    /// The radius of the circle it stands on, in 3D units.
     pub fn radius(&self) -> f32 {
         self.radius
+    }
+
+    /// The radius of the target ring round it (`ring_radius`).
+    pub fn ring_radius(&self) -> f32 {
+        ring_radius(self.radius)
     }
 
     /// The entity its 3D model stands on (`ModelAnchor`), for placing things
@@ -36,18 +35,7 @@ impl TokenView {
     pub fn model_anchor(&self) -> Entity {
         self.model
     }
-
-    /// How the base is turned to lie on the ground under it (none on flat
-    /// ground): for things laid on its top, such as the target's reticule.
-    pub fn tilt(&self) -> Quat {
-        self.tilt
-    }
 }
-
-/// Marks a token's base: the parent of its body, outline and their x-ray
-/// copies, rotated by `place_camera_and_tokens` to lie on the ground.
-#[derive(Component)]
-pub struct TokenBase;
 
 /// A point above each token that is turned to face the camera every frame.
 /// The icon is its child: a flat quad in its XY plane, so it always shows the

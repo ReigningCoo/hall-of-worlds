@@ -10,7 +10,7 @@ use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::id::Id;
 use shared::protocol::ServerMessage;
 
-use super::health_bars::under_token;
+use super::health_bars::{BORDER_COLOUR, under_token};
 use crate::common::Other;
 use crate::connection::FromServer;
 use crate::view3d::{TokenView, ViewCamera};
@@ -91,7 +91,7 @@ pub(super) fn show_wind_up_bars(
         let Some(done) = progress_of(view.owner).filter(|_| shown.get()) else {
             continue;
         };
-        if let Some(node) = under_token(camera, eye, token, ui_scale.0, 1) {
+        if let Some(node) = under_token(camera, eye, (token, view.ring_radius()), ui_scale.0, 1) {
             placed.push((view.owner, node, done));
         }
     }
@@ -110,7 +110,12 @@ pub(super) fn show_wind_up_bars(
     }
     for (owner, node, done) in placed {
         commands
-            .spawn((WindUpBar(owner), node, BackgroundColor(EMPTY)))
+            .spawn((
+                WindUpBar(owner),
+                node,
+                BackgroundColor(EMPTY),
+                BorderColor::all(BORDER_COLOUR),
+            ))
             .with_child((
                 WindUpFill,
                 Node {

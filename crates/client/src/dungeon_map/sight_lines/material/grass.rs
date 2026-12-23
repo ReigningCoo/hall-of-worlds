@@ -7,7 +7,9 @@ use std::sync::OnceLock;
 
 use bevy::mesh::{MeshVertexAttribute, MeshVertexBufferLayoutRef, VertexBufferLayout};
 use bevy::prelude::*;
-use bevy::render::render_resource::{SpecializedMeshPipelineError, VertexFormat};
+use bevy::render::render_resource::{
+    RenderPipelineDescriptor, SpecializedMeshPipelineError, VertexFormat,
+};
 use bevy::shader::Shader;
 
 use super::SightMask;
@@ -43,6 +45,20 @@ pub(super) fn blade_layout(
         Mesh::ATTRIBUTE_COLOR.at_shader_location(5),
         ATTRIBUTE_GRASS_ROOT.at_shader_location(8),
     ])?)
+}
+
+/// Draws grass solid, though it is sorted with see-through things (to come
+/// after the x-rays, `view3d::AFTER_XRAYS`): as the colour it is, writing
+/// depth, that sort order not taken for a depth bias.
+pub(super) fn draw_solid(descriptor: &mut RenderPipelineDescriptor) {
+    if let Some(depth) = descriptor.depth_stencil.as_mut() {
+        depth.depth_write_enabled = Some(true);
+        depth.bias = default();
+    }
+    let targets = descriptor.fragment.iter_mut().flat_map(|f| &mut f.targets);
+    for target in targets.flatten() {
+        target.blend = None;
+    }
 }
 
 /// How blades thin as the camera draws away: all drawn nearer than `near`

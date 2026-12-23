@@ -48,7 +48,7 @@ When several abilities are automatic, they are tried from left to right along th
 
 ## How quick you are
 
-After every action you wait before you can act again. On the action bar, a shade over your abilities drains away as the wait ends. An ability that winds up for a second or more also shows a gold bar under the token, so you can see it coming, from enemies too.
+After every action you wait before you can act again. On the action bar, a shade over your abilities drains away as the wait ends. An ability that winds up for a second or more also shows a gold bar under whoever is winding it up, so you can see it coming, from enemies too.
 
 How long an attack takes depends on what you hold:
 
@@ -76,7 +76,7 @@ Armour doesn't protect you yet. A shield blocks blows and stops shots: see [Shie
 
 ## Health
 
-Your Health is the red half of the circle at the bottom of the screen, and comes mostly from Toughness. Anyone who is hurt shows a red bar under their token until they are whole again. You can't take stairs or leave a place in a fight. Out of a fight for 10 seconds, Health refills, from empty to full in about five minutes. Mana, the blue half, comes mostly from Will and refills all the time, fighting or not, at the same pace.
+Your Health is the red half of the circle at the bottom of the screen, and comes mostly from Toughness. Bars under creatures show their Health: red for enemies, always; green for you, your companions, your group and friendly creatures, and blue for neutral ones and other players, while they are hurt or near a fight. Point at anyone, or target them, to see their bar and their name. The ring on the ground shows your target. You can't take stairs or leave a place in a fight. Out of a fight for 10 seconds, Health refills, from empty to full in about five minutes. Mana, the blue half, comes mostly from Will and refills all the time, fighting or not, at the same pace.
 
 ## Holding weapons
 

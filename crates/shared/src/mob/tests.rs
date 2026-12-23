@@ -170,6 +170,10 @@ fn a_look_reads_back_from_a_message() {
         size: None,
         flight: None,
         companion: None,
+        health: HealthSeen {
+            left: 420,
+            calm_in: 90,
+        },
     };
     let bytes = postcard::to_allocvec(&look).unwrap();
     assert_eq!(postcard::from_bytes::<EntityLook>(&bytes).unwrap(), look);

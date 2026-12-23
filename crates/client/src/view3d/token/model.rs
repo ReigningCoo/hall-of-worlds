@@ -1,4 +1,4 @@
-//! Creatures' 3D models (`common::TokenModel`), standing on their tokens' bases in
+//! Creatures' 3D models (`common::TokenModel`), standing on the ground in
 //! place of their icons, with a black outline and their x-ray.
 
 use bevy::light::NotShadowCaster;
@@ -32,10 +32,10 @@ fn spawn_joints(commands: &mut Commands, anchor: Entity, rig: &Rig) -> Vec<Entit
 }
 
 /// World units a millimetre of a model is drawn: a person of the usual height stands
-/// about as tall as the pictures did, on a base drawn to the same scale.
+/// about as tall as the pictures did.
 pub const MODEL_SCALE: f32 = 0.0124;
 
-/// The point on top of a token's base a model stands on, turned about the
+/// The point on the ground a model stands on, turned about the
 /// vertical the way its owner faces (`turn_models`), scaled from millimetres.
 /// `shown` is the model and attitude colour it has; `angle` how far it is
 /// turned now, in radians.
@@ -74,7 +74,6 @@ pub fn sync_models(
     owners: Query<(&Token, Option<&TokenModel>, Option<&TokenGlow>)>,
     views: Query<&TokenView>,
     mut anchors: Query<(Entity, &mut ModelAnchor, &ChildOf)>,
-    mut visibility: Query<&mut Visibility, Without<ModelAnchor>>,
 ) {
     for (anchor, mut shown, child_of) in &mut anchors {
         let Ok(view) = views.get(child_of.parent()) else {
@@ -92,20 +91,6 @@ pub fn sync_models(
         commands.entity(anchor).despawn_children();
         shown.shown = wanted.clone();
         shown.joints.clear();
-        // The model stands over its base and would count as hiding it, so the base's
-        // x-ray only shows without one; the model's own shows where it is.
-        let no_base = owners
-            .get(view.owner)
-            .is_ok_and(|(token, ..)| token.no_base);
-        let base_xray = match no_base || wanted.is_some() {
-            true => Visibility::Hidden,
-            false => Visibility::Inherited,
-        };
-        for part in [view.xray_body, view.xray_outline] {
-            if let Ok(mut shown) = visibility.get_mut(part) {
-                shown.set_if_neq(base_xray);
-            }
-        }
         let Some((model, attitude, glow)) = wanted else {
             continue;
         };

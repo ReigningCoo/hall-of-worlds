@@ -6,7 +6,7 @@
 
 use bevy::prelude::*;
 
-use super::token::{self, BaseTilt, IconAnchor, ModelAnchor, TokenAssets, TokenBase, TokenView};
+use super::token::{self, IconAnchor, ModelAnchor, TokenAssets, TokenView};
 use super::{OrbitCamera, ViewCamera, ViewGrid, clearance};
 use crate::common::{DrawnGround, HallBend, Preferences, SmoothPosition, ViewFacing, ViewTurn};
 use crate::player::Player;
@@ -39,37 +39,16 @@ pub(super) fn place_camera_and_tokens(
             Without<ModelAnchor>,
         ),
     >,
-    mut views: Query<
-        (&mut TokenView, &mut Transform),
-        (
-            Without<IconAnchor>,
-            Without<ModelAnchor>,
-            Without<TokenBase>,
-        ),
-    >,
+    mut views: Query<(&TokenView, &mut Transform), (Without<IconAnchor>, Without<ModelAnchor>)>,
     mut anchors: Query<
         (&IconAnchor, &mut Transform),
         (
             Without<ViewCamera>,
             Without<TokenView>,
             Without<ModelAnchor>,
-            Without<TokenBase>,
         ),
     >,
-    mut models: Query<
-        (&ModelAnchor, &mut Transform),
-        (Without<ViewCamera>, Without<TokenView>, Without<TokenBase>),
-    >,
-    mut bases: Query<
-        &mut Transform,
-        (
-            With<TokenBase>,
-            Without<ViewCamera>,
-            Without<TokenView>,
-            Without<IconAnchor>,
-            Without<ModelAnchor>,
-        ),
-    >,
+    mut models: Query<(&ModelAnchor, &mut Transform), (Without<ViewCamera>, Without<TokenView>)>,
 ) {
     let (mut orbit, mut camera) = camera.into_inner();
     let size = grid.cell_size;
@@ -117,40 +96,24 @@ pub(super) fn place_camera_and_tokens(
     // standing upright. Scaling the anchor scales its icon by the owner's
     // `TokenSize`.
     let rotation = TokenAssets::icon_rotation(rolled.inverse() * camera.rotation);
-    let half = token::HALF_THICKNESS;
-    for (mut view, mut transform) in &mut views {
+    for (view, mut transform) in &mut views {
         let Ok(position) = positions.get(view.owner) else {
             continue;
         };
         let (x, y) = shown_at(position);
-        // Each base lies on the ground under it, tilted where it slopes, or
-        // with the Hall's twist there; worked out in the rolled view.
-        let middle = grid.at(&heights, &bend, x, y);
-        let tilt = match grid.raised && heights.slopes() {
-            true => BaseTilt::fit(view.radius, half, |dx, dz| {
-                grid.floor_at(&heights, &bend, x + dx / size, y + dz / size)
-            }),
-            false => BaseTilt::on_plane(middle.y, rolled.inverse() * bend.tilt(x) * Vec3::Y),
-        };
-        // The root at the base's middle; what stands on it stands on the
-        // middle of its top, `up` from there.
-        let up = tilt.up(half);
-        transform.translation = middle.with_y(tilt.bottom) + rolled * up;
+        // The root on the ground at the owner's place.
+        transform.translation = grid.at(&heights, &bend, x, y);
         transform.rotation = rolled;
-        view.tilt = rolled * tilt.rotation();
-        if let Ok(mut base) = bases.get_mut(view.base) {
-            base.rotation = tilt.rotation();
-        }
-        // The icon or model stays upright, its feet on the top's middle.
+        // The icon or model stands upright on the ground there.
         if let Ok((anchor, mut transform)) = anchors.get_mut(view.anchor) {
             let scale = anchor.scale();
             transform.rotation = rotation;
             transform.scale = Vec3::splat(scale);
-            transform.translation = TokenAssets::icon_offset(scale) + up - Vec3::Y * half;
+            transform.translation = TokenAssets::icon_offset(scale);
         }
         // Turned by `turn_models`.
         if let Ok((_, mut transform)) = models.get_mut(view.model) {
-            transform.translation = up;
+            transform.translation = Vec3::ZERO;
             transform.scale = Vec3::splat(token::MODEL_SCALE);
         }
     }

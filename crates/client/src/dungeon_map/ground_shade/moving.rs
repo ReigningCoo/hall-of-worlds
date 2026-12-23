@@ -13,10 +13,10 @@ use crate::common::{
 };
 use crate::view3d::TokenView;
 
-/// How far a standing creature's patch reaches past its base, in cells.
+/// How far a standing creature's patch reaches past its circle, in cells.
 const PAST_BASE: f32 = 0.35;
 
-/// A body's half length and half width, as shares of its base's radius.
+/// A body's half length and half width, as shares of its circle's radius.
 const BODY: Vec2 = Vec2::new(1.2, 0.4);
 
 /// Whose token it is: how it is drawn, where it is, and how it lies, flies or
@@ -52,7 +52,7 @@ pub(super) fn draw_moving_shades(
                     let along = Vec2::from_angle(facing.0.radians());
                     body_patch(middle, radius, along, lying.fallen(now))
                 }
-                None if token.no_base => return None,
+                None if !token.standing => return None,
                 None => standing_patch(middle, radius, flies.map(|flies| flies.0)),
             };
             let left = vanishing.map_or(1.0, |vanishing| vanishing.left(now).unwrap_or(0.0));
@@ -79,7 +79,7 @@ pub(super) fn draw_moving_shades(
     *was = patches;
 }
 
-/// Under a creature on its base; wider and fainter under one flying.
+/// Under a creature on its feet; wider and fainter under one flying.
 fn standing_patch(middle: Vec2, radius: f32, flight: Option<Flight>) -> Patch {
     let (wider, dark) = match flight {
         None | Some(Flight::Landed) => (1.0, FOOT),

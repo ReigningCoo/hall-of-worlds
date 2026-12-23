@@ -4,7 +4,7 @@
 use shared::creature::{CreatureKind, Size};
 use shared::dungeon::Level;
 use shared::id::Id;
-use shared::mob::scent_strength;
+use shared::mob::{HealthSeen, scent_strength};
 use shared::noise::Footsteps;
 use shared::pathfinding::{DistanceMap, Flood};
 use shared::protocol::CharacterId;
@@ -58,9 +58,11 @@ pub(crate) struct Someone {
     pub(super) never_trades: bool,
     /// Sneaking, which everyone who sees them is told (shown crouching).
     pub(super) sneaking: bool,
+    /// How hurt they are, which everyone they come into sight of is told.
+    pub(super) health: HealthSeen,
 }
 
-pub(super) fn everyone_playing(clients: &mut [Client]) -> Vec<Someone> {
+pub(super) fn everyone_playing(clients: &mut [Client], tick: u64) -> Vec<Someone> {
     clients
         .iter_mut()
         .filter(|client| client.phase == Phase::Playing && !client.is_gone())
@@ -103,6 +105,7 @@ pub(super) fn everyone_playing(clients: &mut [Client]) -> Vec<Someone> {
                 light: client.sheet.light_reach(&client.inventory),
                 never_trades: client.never_trades(),
                 sneaking: client.sneaking(),
+                health: HealthSeen::told(client.told_vitals(tick).0),
             }
         })
         .collect()

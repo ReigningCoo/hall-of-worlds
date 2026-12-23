@@ -21,6 +21,7 @@ mod caught;
 mod chosen;
 mod gear;
 mod hands;
+mod health_seen;
 mod herd;
 mod hive;
 mod kept;
@@ -54,6 +55,7 @@ use gear::gear_of;
 use gear::roll_gear;
 use gear::roll_member_gear;
 pub use hands::{GearHands, gear_hands, suits_hands};
+pub use health_seen::HealthSeen;
 pub use hive::{HIVE_NUMBERS, InHive, hive_spawns};
 pub use kept::site_spawns;
 pub use lairs::{Floor, Lair, who_lives_in};
@@ -264,6 +266,9 @@ pub struct EntityLook {
     /// knocked out. A change is told by sending the look again. `None` for
     /// everyone else.
     pub companion: Option<crate::companion::CompanionLook>,
+    /// How hurt it is as it is told, for its health bar; what harms and heals
+    /// it from then on is told as it happens.
+    pub health: HealthSeen,
 }
 
 /// What everyone sees of a quest boss (`quest::boss_of`, `quest::boss_tier`).

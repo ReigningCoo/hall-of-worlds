@@ -28,7 +28,7 @@ const DOOR_OUT: f32 = WALL_HALF_UNITS as f32 / CELL_UNITS as f32;
 /// designs are about 1.6.
 const OVER_GATE: f32 = 1.9;
 /// How high over a poi's token its marker floats, in token widths.
-const OVER_POI: f32 = 1.1;
+const OVER_POI: f32 = 1.175;
 /// How high over a Medium creature's feet its marker floats, in cells: over
 /// a person's head; others by their size.
 const OVER_CREATURE: f32 = 1.4;

@@ -1,5 +1,5 @@
-//! Tokens flashing red for a moment when their owner is harmed: the body
-//! and its picture, while the black outline stays (owner, 2026-11-07); a model
+//! Tokens flashing red for a moment when their owner is harmed: a picture
+//! all red (owner, 2026-11-07); a model
 //! dull red with the place struck bright (`models`, owner 2026-11-29).
 
 #[cfg(feature = "debug-api")]
@@ -77,22 +77,22 @@ impl TokenFlash {
     }
 }
 
-/// Draws each token red or as usual, by whether its owner is flashing, after
-/// `sync_tokens` and `sync_icons` have chosen its usual materials.
+/// Draws each token's picture red or as usual, by whether its owner is flashing, after
+/// `sync_icons` has chosen its usual material.
 #[allow(clippy::too_many_arguments)]
 pub fn flash_tokens(
     mut commands: Commands,
     time: Res<Time>,
     mut assets: ResMut<TokenAssets>,
     mut materials: ResMut<Assets<StandardMaterial>>,
-    mut owners: Query<(&Token, Option<&mut TokenFlash>)>,
+    mut owners: Query<Option<&mut TokenFlash>, With<Token>>,
     views: Query<&TokenView>,
     anchors: Query<(&IconAnchor, Option<&Children>)>,
     mut parts: Query<&mut MeshMaterial3d<StandardMaterial>>,
 ) {
     let seconds = time.delta_secs();
     for view in &views {
-        let Ok((token, flash)) = owners.get_mut(view.owner) else {
+        let Ok(flash) = owners.get_mut(view.owner) else {
             continue;
         };
         let red = match flash {
@@ -105,11 +105,6 @@ pub fn flash_tokens(
             }
             None => false,
         };
-        let body = match red {
-            true => assets.flash_body.clone(),
-            false => assets.colours[token.completed as usize][token.attitude as usize].clone(),
-        };
-        set(&mut parts, view.body, body);
         let Ok((anchor, Some(children))) = anchors.get(view.anchor) else {
             continue;
         };

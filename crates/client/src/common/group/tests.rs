@@ -29,6 +29,7 @@ pub(crate) fn member(n: u128, name: &str) -> Member {
         size: None,
         flight: None,
         companion: None,
+        health: shared::mob::HealthSeen::FULL,
     };
     Member {
         id: Id::for_test(n),
@@ -80,4 +81,15 @@ fn members_and_invites_are_found_by_name_as_typed() {
     assert_eq!(group.invited_named("CID"), Some(Id::for_test(3)));
     assert!(group.member_named("Cid").is_none());
     assert!(group.has(Id::for_test(3)) && !group.has(Id::for_test(4)));
+}
+
+#[test]
+fn mates_and_companions_are_on_the_players_side_but_not_those_invited() {
+    let mut group = led_group();
+    group.companions = vec![shared::companion::ShownCompanion {
+        look: member(4, "Brindle").look,
+        effects: Vec::new(),
+    }];
+    assert!(group.is_ours(Id::for_test(2)) && group.is_ours(Id::for_test(4)));
+    assert!(!group.is_ours(Id::for_test(3)) && !group.is_ours(Id::for_test(5)));
 }

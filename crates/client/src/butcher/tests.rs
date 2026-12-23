@@ -10,11 +10,11 @@ use crate::common::quality_colour;
 fn a_model_lies_on_the_ground_over_its_place() {
     // 400 mm tall, from 100 mm to its right to 60 mm to its left.
     let points = [[-100.0, 0.0, 0.0], [60.0, 400.0, 0.0], [0.0, 200.0, 50.0]];
-    let lying = lying_of(points.into_iter(), 10.0).expect("points");
-    assert_eq!(lying.lift, 90.0);
+    let lying = lying_of(points.into_iter()).expect("points");
+    assert_eq!(lying.lift, 100.0);
     assert_eq!(lying.shift, 200.0);
     assert_eq!(lying.thick, 160.0);
-    assert!(lying_of(std::iter::empty(), 0.0).is_none());
+    assert!(lying_of(std::iter::empty()).is_none());
 }
 
 #[test]

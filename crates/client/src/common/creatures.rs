@@ -106,7 +106,7 @@ impl PlayerGait {
 pub struct EscortGait(pub Option<shared::movement::Gait>);
 
 /// How big the player is, by their kind (`shared::creature::Size`), which
-/// `character` keeps up to date: their circle on levels and their token's base.
+/// `character` keeps up to date: their circle on levels and the ring round their feet.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct PlayerSize(pub shared::creature::Size);
 

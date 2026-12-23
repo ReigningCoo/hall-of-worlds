@@ -130,7 +130,7 @@ pub(crate) fn sync_entities(
     mut connections: ResMut<Connections>,
     mut worlds: ResMut<ServerWorlds>,
 ) {
-    let in_hall = crate::entities::in_hall(&mut connections.clients);
+    let in_hall = crate::entities::in_hall(&mut connections.clients, worlds.action_clock().ticks());
     for_each_world(&mut connections.clients, &mut worlds, |clients, world| {
         crate::entities::sync(clients, world, &in_hall);
     });

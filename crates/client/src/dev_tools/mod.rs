@@ -35,10 +35,9 @@
 //!   `client.window_size` resizes it while running.
 //! - `HOW_DEBUG_TITLE=text`: put `text` and a space before the window's title
 //!   (`Dev:` gives `Dev: Hall of Worlds`), to tell development copies apart.
-//! - `HOW_DEBUG_TOKEN=shape,attitude[,completed[,size]]`: the player's token, as
-//!   numbers (indexes into `TokenShape::ALL` and `Attitude::ALL`), e.g. `3,2`
-//!   is a blue hexagon; a third value of `1` makes it completed, a fourth is
-//!   an index into `TokenSize::ALL` (`0` tiny ... `5` titan).
+//! - `HOW_DEBUG_TOKEN=attitude[,size]`: the player's token, as numbers: an index
+//!   into `Attitude::ALL` (`2` neutral, blue where hidden) and one into
+//!   `TokenSize::ALL` for its picture (`0` tiny ... `5` titan).
 //! - `HOW_DEBUG_VIEW=yaw[,pitch[,zoom]]`: start with the map view turned by `yaw`
 //!   degrees (positive moves the camera towards the east; 90 looks west, 180
 //!   looks south), tilted to `pitch` degrees above the horizon and zoomed in

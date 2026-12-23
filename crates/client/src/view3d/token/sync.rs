@@ -1,31 +1,22 @@
-//! Creating, restyling and removing token views, their icons, and resizing them.
+//! Creating, restyling and removing token views and their icons.
 
 use bevy::image::{ImageLoaderSettings, ImageSampler};
 use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
-use bevy::window::PrimaryWindow;
 
-use super::super::camera::OrbitCamera;
 use super::{
     ICON_GAP_PIXELS, ICON_PIXEL, ICON_SHADOW_PIXELS, IconAnchor, ModelAnchor, TokenAssets,
-    TokenBase, TokenView, XrayMaterial, base_radius, outline_width, prism, raised_prism,
+    TokenView, XrayMaterial, base_radius,
 };
-use crate::common::{Icon, Token, TokenModel, TokenShape};
+use crate::common::{Icon, Token, TokenModel};
 
 /// Creates, restyles and removes token views to match the entities that have
 /// a `Token`.
-#[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn sync_tokens(
     mut commands: Commands,
-    assets: Res<TokenAssets>,
     added: Query<(Entity, &Token), Added<Token>>,
     tokens: Query<Ref<Token>>,
     mut views: Query<(Entity, &mut TokenView)>,
-    mut parts: Query<(&mut Mesh3d, &mut MeshMaterial3d<StandardMaterial>)>,
-    mut xray_parts: Query<
-        (&mut Mesh3d, &mut MeshMaterial3d<XrayMaterial>),
-        Without<MeshMaterial3d<StandardMaterial>>,
-    >,
     mut anchors: Query<&mut IconAnchor>,
 ) {
     for (view, mut token_view) in &mut views {
@@ -33,26 +24,7 @@ pub fn sync_tokens(
             // The owner was despawned or lost its token.
             Err(_) => commands.entity(view).despawn(),
             Ok(token) if token.is_changed() => {
-                let (shape, completed) = (token.shape as usize, token.completed as usize);
-                let base = token.base as usize;
                 token_view.radius = base_radius(token.base);
-                if let Ok((mut mesh, mut material)) = parts.get_mut(token_view.body) {
-                    mesh.0 = assets.bodies[base][shape].clone();
-                    material.0 = assets.colours[completed][token.attitude as usize].clone();
-                }
-                if let Ok((mut mesh, mut material)) = parts.get_mut(token_view.outline) {
-                    mesh.0 = assets.outlines[base][shape].clone();
-                    material.0 = assets.outline[completed].clone();
-                }
-                let attitude = token.attitude as usize;
-                if let Ok((mut mesh, mut material)) = xray_parts.get_mut(token_view.xray_body) {
-                    mesh.0 = assets.bodies[base][shape].clone();
-                    material.0 = assets.xray_fill[attitude].clone();
-                }
-                if let Ok((mut mesh, mut material)) = xray_parts.get_mut(token_view.xray_outline) {
-                    mesh.0 = assets.xray_outlines[base][shape].clone();
-                    material.0 = assets.xray_outline[attitude].clone();
-                }
                 if let Ok(mut anchor) = anchors.get_mut(token_view.anchor) {
                     anchor.scale = token.size.scale();
                     // Shown again, so its x-ray silhouette takes the new colour.
@@ -68,56 +40,11 @@ pub fn sync_tokens(
         if views.iter().any(|(_, view)| view.owner == owner) {
             continue;
         }
-        spawn_view(&mut commands, &assets, owner, token);
+        spawn_view(&mut commands, owner, token);
     }
 }
 
-pub(super) fn spawn_view(
-    commands: &mut Commands,
-    assets: &TokenAssets,
-    owner: Entity,
-    token: &Token,
-) {
-    let (shape, completed) = (token.shape as usize, token.completed as usize);
-    let size = token.base as usize;
-    let base = if token.no_base {
-        Visibility::Hidden
-    } else {
-        Visibility::Inherited
-    };
-    let body = commands
-        .spawn((
-            Mesh3d(assets.bodies[size][shape].clone()),
-            MeshMaterial3d(assets.colours[completed][token.attitude as usize].clone()),
-            base,
-        ))
-        .id();
-    let outline = commands
-        .spawn((
-            Mesh3d(assets.outlines[size][shape].clone()),
-            MeshMaterial3d(assets.outline[completed].clone()),
-            NotShadowCaster,
-            base,
-        ))
-        .id();
-    // Drawn through whatever hides them (`xray`): nothing shows while the
-    // token is in plain sight.
-    let xray_body = commands
-        .spawn((
-            Mesh3d(assets.bodies[size][shape].clone()),
-            MeshMaterial3d(assets.xray_fill[token.attitude as usize].clone()),
-            NotShadowCaster,
-            base,
-        ))
-        .id();
-    let xray_outline = commands
-        .spawn((
-            Mesh3d(assets.xray_outlines[size][shape].clone()),
-            MeshMaterial3d(assets.xray_outline[token.attitude as usize].clone()),
-            NotShadowCaster,
-            base,
-        ))
-        .id();
+fn spawn_view(commands: &mut Commands, owner: Entity, token: &Token) {
     let anchor = commands
         .spawn((
             IconAnchor {
@@ -136,30 +63,19 @@ pub(super) fn spawn_view(
             Visibility::default(),
         ))
         .id();
-    // Tilted to the ground by `place_camera_and_tokens`.
-    let tilted = commands
-        .spawn((TokenBase, Transform::default(), Visibility::default()))
-        .add_children(&[body, outline, xray_body, xray_outline])
-        .id();
     // Starts at the origin; `place_camera_and_tokens` moves it to the owner.
     commands
         .spawn((
             TokenView {
                 owner,
-                base: tilted,
-                body,
-                outline,
-                xray_body,
-                xray_outline,
                 anchor,
                 model,
                 radius: base_radius(token.base),
-                tilt: Quat::IDENTITY,
             },
             Transform::default(),
             Visibility::default(),
         ))
-        .add_children(&[tilted, anchor, model]);
+        .add_children(&[anchor, model]);
 }
 
 /// Shows each token owner's `Icon` on its anchor, unless a 3D model stands there
@@ -211,9 +127,8 @@ pub fn sync_icons(
                     // Unlit: the picture looks as drawn whatever the sun does.
                     unlit: true,
                     // Blended, after everything solid, so it writes no depth:
-                    // drawn into the depth, it would hide its own token's
-                    // back half from the x-ray, which would then show
-                    // through the picture. Pixel art is all there or not, and
+                    // drawn into the depth, it would count as hiding what is
+                    // behind it, whose x-ray would then show. Pixel art is all there or not, and
                     // drawn back to front with the rest.
                     alpha_mode: AlphaMode::Blend,
                     ..default()
@@ -244,8 +159,8 @@ pub fn sync_icons(
                 NotShadowCaster,
                 Transform::from_scale(Vec3::splat(scale)),
             ));
-            // Its feet sink into the token, which would hide them from the
-            // x-ray and show them over the token: raised clear of it.
+            // Its feet sink into the ground, which would count as hiding
+            // them: the x-ray is raised clear of it.
             let raised = (ICON_SHADOW_PIXELS - ICON_GAP_PIXELS) * ICON_PIXEL;
             icon.spawn((
                 Mesh3d(quad),
@@ -255,36 +170,4 @@ pub fn sync_icons(
             ));
         });
     }
-}
-
-/// When the window's height or the camera's zoom changes, rebuilds the
-/// outline meshes (keeping their handles, so every token picks them up) so
-/// outlines stay `OUTLINE_PIXELS` wide. Icons scale with the map, so they are
-/// left alone.
-pub fn resize_tokens(
-    window: Single<&Window, With<PrimaryWindow>>,
-    camera: Single<&OrbitCamera>,
-    mut assets: ResMut<TokenAssets>,
-    mut meshes: ResMut<Assets<Mesh>>,
-) {
-    let height = window.physical_height() as f32;
-    let distance = camera.distance;
-    // Minimised windows have no height; keep the old sizes.
-    if height == 0.0 || (height == assets.window_height && distance == assets.camera_distance) {
-        return;
-    }
-    let outline = outline_width(height, distance);
-    for size in shared::creature::Size::ALL {
-        for shape in TokenShape::ALL {
-            let (s, t) = (size as usize, shape as usize);
-            if let Some(mut mesh) = meshes.get_mut(&assets.outlines[s][t]) {
-                *mesh = prism(shape, size, outline);
-            }
-            if let Some(mut mesh) = meshes.get_mut(&assets.xray_outlines[s][t]) {
-                *mesh = raised_prism(shape, size, outline);
-            }
-        }
-    }
-    assets.window_height = height;
-    assets.camera_distance = distance;
 }

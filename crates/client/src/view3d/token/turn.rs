@@ -64,16 +64,15 @@ pub fn turn_models(
 
 /// Lays a model on its right side (its up turned to its right), raised and
 /// moved so it lies on the ground over its place: `fallen` of the way there
-/// from standing with no base (0) to lying (1), the knees buckling first
+/// from standing (0) to lying (1), the knees buckling first
 /// (`animation`) and the trunk tipping over after, faster as it goes. Its
 /// translation was set this frame (`place_camera_and_tokens`), so this adds
 /// to it once.
 fn lay_down(transform: &mut Transform, lying: &Lying, fallen: f32) {
     let along = transform.rotation;
     let tip = tipped(fallen);
-    let standing = Vec3::new(0.0, -lying.sink, 0.0);
     let flat = Vec3::new(lying.shift, lying.lift, 0.0);
-    let offset = standing.lerp(flat, tip) * super::MODEL_SCALE;
+    let offset = flat * tip * super::MODEL_SCALE;
     transform.translation += along * offset;
     transform.rotation = along * Quat::from_rotation_z(FRAC_PI_2 * tip);
 }

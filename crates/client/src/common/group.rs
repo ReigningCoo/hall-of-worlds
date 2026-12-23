@@ -65,6 +65,13 @@ impl OwnGroup {
             || self.invited.iter().any(|(one, _)| *one == id)
     }
 
+    /// Whether `id` is on the player's side: a member of their group, or a
+    /// companion of theirs or of a mate's.
+    pub fn is_ours(&self, id: Id) -> bool {
+        self.members.iter().any(|member| member.id == id)
+            || self.companions.iter().any(|shown| shown.look.id == id)
+    }
+
     /// A member by name as typed (`shared::name::key`).
     pub fn member_named(&self, name: &str) -> Option<&Member> {
         let key = shared::name::key(name);
