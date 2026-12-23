@@ -11,12 +11,14 @@
 
 use bevy::prelude::*;
 
+use super::update_meshes;
 use crate::common::GameView;
 use crate::view3d::View3dSystems;
 
 mod casters;
 mod light;
 mod reach;
+mod standing;
 mod way;
 
 pub(super) use casters::CasterMaterial;
@@ -37,8 +39,10 @@ impl Plugin for SunShadowsPlugin {
             .add_systems(OnExit(GameView::Dungeon), light::rest)
             .add_systems(
                 Update,
-                light::follow_sun
-                    .after(View3dSystems::Place)
+                (
+                    light::follow_sun.after(View3dSystems::Place),
+                    standing::stand_casters.after(update_meshes),
+                )
                     .run_if(in_state(GameView::Dungeon)),
             );
     }

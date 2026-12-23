@@ -26,6 +26,10 @@ pub fn build_buildings(layers: &mut Layers, scene: &Scene) {
     for building in scene.buildings {
         let id = RoomId(building.id);
         let seen = building_seen(scene, building, id);
+        // A building nobody has seen throws no shadow to tell of it.
+        if scene.casting && !seen {
+            continue;
+        }
         let mill = building.kind == BuildingKind::Miller;
         let hides = if mill { &tall } else { &hidden }.contains(&building.id);
         let marks = Marks::of(layers);

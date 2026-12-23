@@ -109,7 +109,7 @@ impl Tile<'_> {
 
     /// A box of the wall's picture from `low` to `high` (its bottom isn't
     /// drawn), each face showing as much of the picture as it is big.
-    fn wall_box(&self, layers: &mut Layers, layer: Layer, (l, h): (Vec3, Vec3)) {
+    pub(super) fn wall_box(&self, layers: &mut Layers, layer: Layer, (l, h): (Vec3, Vec3)) {
         let size = (h - l) / (2.0 * HALF_CELL);
         let uvs = |u: f32, v: f32| [[0.0, v], [u, v], [u, 0.0], [0.0, 0.0]];
         let at = Vec3::new;

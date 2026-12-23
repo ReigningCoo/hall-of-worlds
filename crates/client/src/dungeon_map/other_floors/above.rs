@@ -23,16 +23,23 @@ pub(in crate::dungeon_map) fn above_floor<'a>(
     level(index + 1).map_or(Above::Unknown, Above::Floor)
 }
 
+/// What stands on floor `index`, the player's own or one over it.
+pub(in crate::dungeon_map) fn floor_above<'a>(
+    info: &LevelInfo,
+    index: u32,
+    others: &'a OtherLevels,
+) -> Above<'a> {
+    above_floor(info, index, |index| {
+        others.level(index).map(|level| &level.level)
+    })
+}
+
 /// For the player's own floor: whether the floors below are drawn under it,
 /// and what stands on it.
 pub(in crate::dungeon_map) fn own_stack<'a>(
     info: Option<&LevelInfo>,
     others: &'a OtherLevels,
 ) -> (bool, Above<'a>) {
-    let above = info.map_or(Above::Nothing, |info| {
-        above_floor(info, info.index, |index| {
-            others.level(index).map(|level| &level.level)
-        })
-    });
+    let above = info.map_or(Above::Nothing, |info| floor_above(info, info.index, others));
     (has_floors_below(info), above)
 }

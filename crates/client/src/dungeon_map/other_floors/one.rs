@@ -45,6 +45,18 @@ impl Placed {
     }
 }
 
+/// Where the casters of a floor `up` storeys over the player's stand
+/// (`sun_shadows::standing`): as it is drawn, but reaching down through the gap
+/// under it, where a line of light would slip through.
+pub(in crate::dungeon_map) fn casting_place(up: u32, storey: f32) -> Transform {
+    let (height, stretch) = Placed::Above(up).height_and_stretch(storey);
+    Transform::from_translation(Vec3::Y * (height - TOP_GAP)).with_scale(Vec3::new(
+        1.0,
+        stretch + TOP_GAP / WALL_HEIGHT,
+        1.0,
+    ))
+}
+
 /// What every other floor is built from: the building, what the player sees
 /// of it now, where they and the camera are, and how it looks.
 pub(super) struct Building<'a> {

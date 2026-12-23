@@ -32,6 +32,22 @@ pub struct Layers {
     pub(in crate::dungeon_map) mills: Vec<MillSails>,
 }
 
+impl Default for Layers {
+    /// Nothing built yet: every mesh empty.
+    fn default() -> Self {
+        let empty = || Surface::ALL.iter().map(|_| Builder::default()).collect();
+        Self {
+            solid: empty(),
+            memory: empty(),
+            see_through: Builder::default(),
+            stairs_through: empty(),
+            solid_faces: Vec::new(),
+            outlined: Outlined::default(),
+            mills: Vec::new(),
+        }
+    }
+}
+
 impl Layers {
     pub(in crate::dungeon_map) fn builder(
         &mut self,

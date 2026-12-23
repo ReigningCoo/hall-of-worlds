@@ -36,6 +36,9 @@ pub(super) fn face_layer(
     piece: &Piece,
     hides: bool,
 ) -> Option<Layer> {
+    if scene.casting {
+        return Some(Layer::Solid);
+    }
     let level = scene.level;
     let middle = (piece.from + piece.to) / 2.0;
     let seen_by = |view: &View| {
