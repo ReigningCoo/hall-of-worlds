@@ -48,6 +48,8 @@ Garrick shows new travellers how things work, one quest at a time. Each teaches 
 
 A "!" over Garrick means he has a quest for you, a "?" that you can hand one in, and a grey "?" that you are still doing one. Click or tap him to take it (Accept), or to hand it in (Complete). Under way, the quest shows in your Quest Log (L), under The Way Inn whichever planet is chosen, and under the minimap while you follow it.
 
+While you are in the inn, the minimap and the full map show a yellow dot for whoever has something for you: Garrick with a quest to give or take back, or the cook or a barkeep a quest sends you to. If they are off the map, an arrow at its edge points to them, and upstairs it points to the stairs down.
+
 | Quest | What you do | Reward |
 | ----- | ----------- | ------ |
 | Welcome to The Way Inn | Read Garrick's note in your room | The next quest |

@@ -25,7 +25,7 @@ pub use book::{
     BossMarks, DoorMarkers, FindMarks, GateQuests, QuestBook, QuestPlanets, done_steps,
 };
 pub use dots::{LevelDots, OpenQuestLog, TrackedDots};
-pub use inn::{InnBook, InnMarks, followed_quest};
+pub use inn::{InnBook, InnDots, InnMarks, followed_quest};
 pub use inn_words::{
     inn_objective, inn_reward_line, inn_said, inn_step_lines, inn_step_text, inn_title,
 };
@@ -46,6 +46,7 @@ impl Plugin for QuestsPlugin {
             .init_resource::<BossMarks>()
             .init_resource::<InnBook>()
             .init_resource::<InnMarks>()
+            .init_resource::<InnDots>()
             .init_resource::<FindMarks>()
             .init_resource::<LevelDots>()
             .init_resource::<TrackedDots>()

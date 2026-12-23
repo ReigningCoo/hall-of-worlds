@@ -50,10 +50,23 @@ impl Mob {
         &self.worn
     }
 
+    /// Its speed now (Garrick's stroll, for tests).
+    #[cfg(test)]
+    pub(crate) fn pace(&self) -> u32 {
+        self.speed
+    }
+
     /// Whether it never fights and minds its own way: someone escorted, or
     /// one of the inn's folk.
     pub(crate) fn peaceful(&self) -> bool {
         self.escort.is_some() || self.inn.is_some()
+    }
+
+    /// Has it, just made, walk at half the normal pace whatever it wears (fine
+    /// shoes quicken a step), so chill and Haste still work on it.
+    pub(crate) fn stroll(&mut self) {
+        self.own_speed = shared::energy::NORMAL_SPEED / 2;
+        self.speed = self.own_speed;
     }
 
     /// Sends it walking to `cell` from `tick`, where it stops at rest (as

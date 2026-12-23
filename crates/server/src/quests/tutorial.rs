@@ -9,6 +9,7 @@ mod accept;
 mod ask;
 mod chest;
 mod deed;
+mod dots;
 mod follow;
 mod gifts;
 mod news;
@@ -25,5 +26,7 @@ pub(crate) use follow::follow_tutorial;
 pub(crate) use state::TutorialState;
 pub(crate) use welcome::read_note;
 
+#[cfg(test)]
+mod dots_tests;
 #[cfg(test)]
 mod tests;

@@ -70,7 +70,7 @@ pub(in crate::talk) fn read_inn_news(
                     talk.dirty = true;
                 }
             }
-            InnNews::Markers(_) => {}
+            InnNews::Markers(_) | InnNews::Dots(_) => {}
             InnNews::Rooms(tiers) => {
                 // One more than before: whoever sold it says so.
                 let bought = rooms.0.is_some_and(|had| had != *tiers);

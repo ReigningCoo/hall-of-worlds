@@ -7,6 +7,7 @@ use super::canvas::Canvas;
 use super::overlay::Under;
 use super::{DOT_OUTLINE, DOT_PIXELS};
 use crate::common::{Attitude, MapPosition, Other, Token};
+use crate::quests::InnMarks;
 
 /// Where someone is, the near way round the world, and their colour.
 pub(super) type Seen = ((i64, i64), Attitude);
@@ -15,17 +16,24 @@ pub(super) type Seen = ((i64, i64), Attitude);
 pub(super) type Others<'w, 's> = Query<
     'w,
     's,
-    (&'static MapPosition, &'static Token),
-    (With<Other>, Without<crate::common::Companioned>),
+    (&'static Other, &'static MapPosition, &'static Token),
+    Without<crate::common::Companioned>,
 >;
 
 /// Everyone the player is told of, in a set order so a list can be compared
 /// with the last. On the world map each is placed the near way round from
-/// `player` (`wrap` is the world's width).
-pub(super) fn seen(others: &Others, player: (f64, f64), wrap: Option<i64>) -> Vec<Seen> {
+/// `player` (`wrap` is the world's width). Not The Way Inn's folk who want the
+/// player: they are the quests' dots, which these would hide.
+pub(super) fn seen(
+    others: &Others,
+    wanting: &InnMarks,
+    player: (f64, f64),
+    wrap: Option<i64>,
+) -> Vec<Seen> {
     let mut seen: Vec<Seen> = others
         .iter()
-        .map(|(at, token)| ((near_way_round(at.x, player.0, wrap), at.y), token.attitude))
+        .filter(|(other, ..)| !wanting.wants(other.id))
+        .map(|(_, at, token)| ((near_way_round(at.x, player.0, wrap), at.y), token.attitude))
         .collect();
     seen.sort_by_key(|&((x, y), attitude)| (x, y, attitude as u8));
     seen

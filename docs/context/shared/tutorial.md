@@ -29,7 +29,7 @@ The Way Inn's tutorial, told as quests from Garrick Tailor, the innkeeper (tutor
 
 ## Used by
 
-- `shared::protocol`'s `inn_quest.rs`; the server's `quests/tutorial/` (PR 2: saves, offers, deeds, rewards, markers); the client (PR 3): `quests` (`InnBook`, `InnMarks`, the words), `talk`'s `inn/` (the panels), `quest_log`, `tracked_quest`.
+- `shared::protocol`'s `inn_quest.rs`; the server's `quests/tutorial/` (PR 2: saves, offers, deeds, rewards, markers); the client (PR 3): `quests` (`InnBook`, `InnMarks`, `InnDots`, the words), `talk`'s `inn/` (the panels), `quest_log`, `tracked_quest`.
 
 ## Notes
 
