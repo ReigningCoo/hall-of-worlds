@@ -135,10 +135,9 @@ pub struct Beast {
 impl Beast {
     /// The animal of this kind, by its name.
     pub fn of(kind: CreatureKind) -> Option<Beast> {
-        BEASTS
-            .iter()
-            .find(|beast| beast.name == kind.def().name)
-            .copied()
+        let mut beast = *(BEASTS.iter()).find(|beast| beast.name == kind.def().name)?;
+        beast.parts.animal = Some(kind);
+        Some(beast)
     }
 
     /// Its body's layout, at its own usual size.

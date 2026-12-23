@@ -15,7 +15,7 @@ use shared::sheet::{Face, Marks};
 
 use super::super::model::{BodyPart, Bones};
 use super::neck_curve::NeckCurve;
-use super::{skin, trunk};
+use super::{birds, skin, trunk};
 
 mod belly;
 mod dots;
@@ -34,6 +34,8 @@ struct Body<'a> {
     neck: NeckCurve,
     /// The tops of an animal's legs, none for any other body.
     legs: Vec<Vec3>,
+    /// How far up the neck a hood begins.
+    hood_from: f32,
     /// How big a patch is, in millimetres: a share of the trunk's length.
     patch: f32,
 }
@@ -77,6 +79,11 @@ impl<'a> Body<'a> {
             legs,
             bones: Bones::of(layout),
             neck: NeckCurve::of(layout),
+            // Bare from within the ruff.
+            hood_from: match skin::is_bird(layout) && birds::Kind::of(layout).has_ruff() {
+                true => 0.2,
+                false => 0.5,
+            },
             patch: (length * PATCH_SHARE).max(60.0),
         }
     }
@@ -97,7 +104,9 @@ impl<'a> Body<'a> {
         let on_head = face.filter(|place| place.inside);
         if part == BodyPart::HEAD && on_head.is_none() {
             // A bird's throat runs up under its beak.
-            return marks.belly && skin::is_bird(self.layout) && self.under_neck(at);
+            let bird = skin::is_bird(self.layout);
+            return bird
+                && (marks.hood || marks.belly && at.y < self.neck.chin.y && self.under_neck(at));
         }
         let belly = marks.belly
             && match part {
@@ -109,7 +118,8 @@ impl<'a> Body<'a> {
             Face::Bare => false,
             Face::Mask => place.along > 0.2 && place.up < 0.3,
             Face::Blaze => place.along > 0.25 && place.up > 0.2 && place.across.abs() < 0.35,
-            Face::Whole => true,
+            // An owl's is the discs round its eyes (`birds/eyes.rs`).
+            Face::Whole => !skin::is_bird(self.layout),
         });
         let patched = marks
             .patches
@@ -120,7 +130,7 @@ impl<'a> Body<'a> {
         let hood = marks.hood
             && match part {
                 BodyPart::HEAD => on_head.is_some(),
-                BodyPart::NECK => self.up_neck(at) > 0.5,
+                BodyPart::NECK => self.up_neck(at) > self.hood_from,
                 _ => false,
             };
         let hackles = marks.hackles

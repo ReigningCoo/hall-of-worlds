@@ -18,6 +18,7 @@ pub(super) fn blend(a: &Parts, b: &Parts, t: i32) -> Parts {
     Parts {
         people: either(late, a.people, b.people),
         sex: either(late, a.sex, b.sex),
+        animal: either(late, a.animal, b.animal),
         snout,
         snout_length,
         ears: mix(a.ears, b.ears, t),

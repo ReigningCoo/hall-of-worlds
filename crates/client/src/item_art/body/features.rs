@@ -1,6 +1,6 @@
 //! What a body has beyond a person's, drawn on its layout: snouts and beaks, pointed ears,
-//! horns, tusks, a tail (`tail.rs`), feathers along arms that are wings, folded
-//! wings and a bat's thin leather ones, and a fish's fins (`fins.rs`).
+//! horns, tusks, a tail (`tail.rs`), feathers along arms that are wings, and a
+//! fish's fins (`fins.rs`).
 
 use bevy::prelude::*;
 use shared::body::{Horns, Layout, Parts, Side, Snout, Tail, Wings};
@@ -46,13 +46,10 @@ pub(super) fn skull(layout: &Layout) -> Vec3 {
     point(layout.chin()) + Vec3::Y * (layout.head.length / 2) as f32
 }
 
-/// A bat's wings and a fish's fins, if it has any: drawn apart from the skin, in their
-/// own colour. Birds' feathers are `birds`'.
-pub(in crate::item_art) fn wings(layout: &Layout) -> Vec<Triangle> {
+/// A fish's fins, if it has any: drawn apart from the skin, in their own colour. Birds'
+/// feathers and a bat's wings are `birds`'.
+pub(in crate::item_art) fn fins(layout: &Layout) -> Vec<Triangle> {
     let mut triangles = Vec::new();
-    if layout.parts.wings == Wings::Leather {
-        leather(&mut triangles, layout);
-    }
     if layout.parts.fins {
         super::fins::build(&mut triangles, layout);
     }
@@ -195,48 +192,4 @@ fn hooked(triangles: &mut Vec<Triangle>, from: Vec3, length: f32, across: f32) {
             (from + Vec3::new(0.0, -length * 0.45, length), 2.0),
         ],
     );
-}
-
-/// A bat's thin leather wings folded along its sides, from the shoulders back past the
-/// hips.
-fn leather(triangles: &mut Vec<Triangle>, layout: &Layout) {
-    let (across, deep, length) = folded_size(layout);
-    let (thick, tall, long) = (0.08, 0.9, 0.7);
-    let axes = Axes::of(layout);
-    for side in Side::BOTH {
-        let out = Vec3::X * side.sign() as f32 * across * 0.75;
-        blob(
-            triangles,
-            axes.at(length * 0.4) + out,
-            Vec3::new(across * thick, deep * tall, length * long),
-        );
-    }
-}
-
-/// Folded wings' sizes: the chest's half width and depth, the length to the shoulders.
-fn folded_size(layout: &Layout) -> (f32, f32, f32) {
-    let s = &layout.spine;
-    (
-        s.chest.half.0 as f32,
-        s.chest.half.1 as f32,
-        s.shoulders as f32,
-    )
-}
-
-/// Leather wings' bones for flapping (`model::rig`), by side: from a pivot by the
-/// shoulder on the wing's inner edge back to its tip, so a turn about the spine
-/// lifts the wing away from the body. None without such wings.
-pub(in crate::item_art) fn wing_bones(layout: &Layout) -> Vec<(Side, Vec3, Vec3)> {
-    if layout.parts.wings != Wings::Leather {
-        return Vec::new();
-    }
-    let (across, _, length) = folded_size(layout);
-    let axes = Axes::of(layout);
-    (Side::BOTH.into_iter())
-        .map(|side| {
-            let out = Vec3::X * side.sign() as f32 * across;
-            let from = axes.at(length * 0.9) + out * 0.35;
-            (side, from, axes.at(-length * 0.1) + out * 0.75)
-        })
-        .collect()
 }

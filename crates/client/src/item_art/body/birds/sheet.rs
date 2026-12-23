@@ -63,7 +63,7 @@ impl Sheet {
 }
 
 /// Two faces turned to face out of these corners.
-fn quad(feathers: &mut Shaped, [a, b, c, d]: [Point; 4], light: u8) {
+pub(super) fn quad(feathers: &mut Shaped, [a, b, c, d]: [Point; 4], light: u8) {
     let across = (c.at - a.at).cross(d.at - b.at);
     let turned = across.dot(a.out + b.out + c.out + d.out) < 0.0;
     // Cut the shorter way across.

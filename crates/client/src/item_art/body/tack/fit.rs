@@ -41,7 +41,7 @@ impl Fit {
                 let mut faces = Vec::new();
                 trunk_and_coat(&mut faces, layout);
                 neck_and_head(&mut faces, layout);
-                faces.extend(features::wings(layout));
+                faces.extend(features::fins(layout));
                 (Surface::Faces(faces), FACETED)
             },
             |skin| (Surface::Skin(Box::new(skin)), FLAT),

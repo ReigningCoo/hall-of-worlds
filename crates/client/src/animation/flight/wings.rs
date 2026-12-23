@@ -50,10 +50,10 @@ pub(super) fn open(pose: &mut Pose, rig: &Rig, up: f32, beat: f32) {
     let along = (trunk.to - trunk.from).normalize_or(Vec3::Z);
     let mut whole = vec![Quat::IDENTITY; rig.joints.len()];
     for (at, joint) in rig.joints.iter().enumerate() {
-        let JointRole::Feathered(bone) = joint.role else {
+        if !matches!(joint.role, JointRole::Feathered(_)) {
             continue;
-        };
-        whole[at] = Quat::IDENTITY.slerp(opened(trunk, along, joint, bone, beat), ease);
+        }
+        whole[at] = Quat::IDENTITY.slerp(opened(trunk, along, joint, (beat, rig.swept)), ease);
         let on = joint.parent.map_or(Quat::IDENTITY, |parent| whole[parent]);
         pose.turn(at, on.inverse() * whole[at]);
     }
@@ -61,7 +61,10 @@ pub(super) fn open(pose: &mut Pose, rig: &Rig, up: f32, beat: f32) {
 }
 
 /// How far a joint turns from its fold to where it is at this beat.
-fn opened(trunk: &RigJoint, along: Vec3, joint: &RigJoint, bone: WingBone, beat: f32) -> Quat {
+fn opened(trunk: &RigJoint, along: Vec3, joint: &RigJoint, (beat, swept): (f32, f32)) -> Quat {
+    let JointRole::Feathered(bone) = joint.role else {
+        return Quat::IDENTITY;
+    };
     let side = match joint.side {
         Some(Side::Left) => Side::Left.sign(),
         _ => Side::Right.sign(),
@@ -72,7 +75,10 @@ fn opened(trunk: &RigJoint, along: Vec3, joint: &RigJoint, bone: WingBone, beat:
     let folded = frame(way, middle - along * middle.dot(along));
     let above = Vec3::X.cross(along) * -1.0;
     let above = above * above.y.signum();
-    let spread = spread(bone);
+    let mut spread = spread(bone);
+    if bone == WingBone::Hand {
+        spread.forward -= swept;
+    }
     let angle = spread.held + spread.beaten * (beat - spread.behind).sin();
     let (sin, cos) = angle.sin_cos();
     let outwards = Vec3::X * side * cos + above * sin;

@@ -94,7 +94,7 @@ impl Body {
                 JointRole::Head => body.heads.push(at),
                 JointRole::Tail => body.tail.push(at),
                 // Wings stay folded as they are.
-                JointRole::Limb(Role::WingArm) | JointRole::Wing | JointRole::Feathered(_) => {}
+                JointRole::Limb(Role::WingArm) | JointRole::Feathered(_) => {}
                 JointRole::Limb(role) => {
                     let side = joint.side.unwrap_or(Side::Left);
                     let list = match role {

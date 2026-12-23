@@ -20,8 +20,6 @@ pub(in crate::item_art) enum Bends {
     Body,
     /// By place but never with the legs: the arms' skin, and what is worn on them.
     Arms,
-    /// By place, folded wings too: feathers.
-    Feathers,
     /// Whole with this body part (`BodyPart`): what is held, slung or hung.
     With(u32),
 }
@@ -170,7 +168,7 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
             Bends::ByPlace,
         ),
         (coat, colours.coat, Bends::ByPlace),
-        (feathers, colours.feathers, Bends::Feathers),
+        (feathers, colours.feathers, Bends::ByPlace),
         (hair, colours.hair, Bends::ByPlace),
         (mane, colours.mane, Bends::ByPlace),
         (flesh, FLESH, Bends::ByPlace),

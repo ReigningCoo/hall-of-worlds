@@ -7,16 +7,33 @@ use shared::body::{Layout, Side};
 
 use super::super::trunk::Axes;
 use super::super::{Skin, skin};
+use super::kinds::{Kind, Wing};
 use crate::common::rig::WingBone;
 
 /// Places on a folded wing: how far along the body, in the back's length from the hips,
 /// and how far round it from the back, in degrees.
-pub(super) const SHOULDER: Vec2 = Vec2::new(0.78, 32.0);
-pub(super) const ELBOW: Vec2 = Vec2::new(0.38, 38.0);
-pub(super) const WRIST: Vec2 = Vec2::new(0.9, 88.0);
-pub(super) const HAND: Vec2 = Vec2::new(0.42, 104.0);
-/// Where the longest feathers end.
-pub(super) const TIP: Vec2 = Vec2::new(-0.66, 60.0);
+pub(super) struct Places {
+    pub(super) shoulder: Vec2,
+    pub(super) elbow: Vec2,
+    pub(super) wrist: Vec2,
+    pub(super) hand: Vec2,
+    /// Where the longest feathers end.
+    pub(super) tip: Vec2,
+}
+
+impl Places {
+    pub(super) fn of(wing: &Wing) -> Self {
+        let elbow = 0.78 - 0.4 * wing.arm;
+        let wrist = elbow + 0.52 * wing.arm;
+        Places {
+            shoulder: Vec2::new(0.78, 32.0),
+            elbow: Vec2::new(elbow, 38.0),
+            wrist: Vec2::new(wrist, 88.0),
+            hand: Vec2::new(wrist - 0.48 * wing.arm, 104.0),
+            tip: Vec2::new(wing.tip, 60.0),
+        }
+    }
+}
 
 /// How far off the body a folded wing lies, in the chest's half width.
 const OFF: f32 = 0.1;
@@ -37,7 +54,7 @@ impl Flank {
         Flank {
             axes: Axes::of(layout),
             // One changing into or out of a bird is not one yet.
-            trunk: Skin::of_trunk(layout).filter(|_| skin::is_bird(layout)),
+            trunk: Skin::of_trunk(layout).filter(|_| skin::flies(layout)),
             long: layout.spine.neck_base as f32,
             half: Vec2::new(across as f32, deep as f32),
             behind: skin::behind(layout) / 0.46,
@@ -84,8 +101,9 @@ pub(in crate::item_art) struct WingJoint {
 /// Both folded wings' joints, each after the one it hangs from.
 pub(in crate::item_art) fn wing_joints(layout: &Layout) -> Vec<WingJoint> {
     let flank = Flank::of(layout);
+    let places = Places::of(&Kind::of(layout).wing);
     let [shoulder, elbow, wrist, hand] =
-        [SHOULDER, ELBOW, WRIST, HAND].map(|place| flank.on(place, 0.0).0);
+        [places.shoulder, places.elbow, places.wrist, places.hand].map(|at| flank.on(at, 0.0).0);
     let back = -flank.axes.along * flank.long * 0.3;
     let joints = [
         (WingBone::Arm, None, shoulder, elbow),
