@@ -94,6 +94,7 @@ fn marks_app() -> (App, MapPictures, Entity) {
         .init_resource::<CurrentDungeon>()
         .init_resource::<OtherLevels>()
         .init_resource::<crate::quests::TrackedDots>()
+        .init_resource::<InnMarks>()
         .init_resource::<crate::common::OwnGroup>()
         .insert_resource(State::new(crate::common::GameView::Dungeon))
         .insert_resource(MarksLayer(Some(under(Some(((50.0, 50.0), 50.0))))))
@@ -177,4 +178,28 @@ fn on_another_floor_only_the_player_is_marked() {
     }
     app.update();
     assert_eq!(layer_pixel(&app, &pictures.minimap_marks, (70, 50))[3], 0);
+}
+
+#[test]
+fn someone_who_wants_the_player_is_the_quests_dot_alone() {
+    use shared::protocol::Marker;
+    use shared::quest::QuestKind;
+
+    let (mut app, pictures, _) = marks_app();
+    let id = shared::id::Id::for_test(1);
+    // Under way (a grey "?"), Garrick is anyone else.
+    let marks = |app: &mut App, marker| {
+        app.world_mut().resource_mut::<InnMarks>().0 = [(id, marker)].into();
+        app.update();
+    };
+    marks(&mut app, Marker::Taken);
+    let at = |app: &App| layer_pixel(app, &pictures.minimap_marks, (70, 50));
+    assert_eq!(at(&app)[0], 0xee);
+    // Ready, only the quest's own dot shows, where the server says he is.
+    app.insert_resource(TrackedDots {
+        rgb: crate::common::QUEST_YELLOW,
+        places: vec![(52, 50)],
+    });
+    marks(&mut app, Marker::Ready(QuestKind::Normal));
+    assert_eq!(at(&app)[..3], crate::common::QUEST_YELLOW);
 }

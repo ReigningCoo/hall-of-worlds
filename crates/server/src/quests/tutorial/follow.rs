@@ -2,7 +2,8 @@
 //! Garrick in their inn instance when it changes (as boss signs are sent):
 //! "!" with a quest to offer, a grey "?" while one is under way, "?" when it
 //! is ready, none once the chain is done; and a "?" over the cook or the
-//! barkeeps while a step waits on them.
+//! barkeeps while a step waits on them. With them, where the maps point to
+//! those who want the player (`dots.rs`).
 
 use shared::id::Id;
 use shared::mob::Occupation;
@@ -26,7 +27,12 @@ pub(crate) fn follow_tutorial(clients: &mut [Client], world: &mut ServerWorld) {
         let markers = markers(client, world);
         if markers != client.inn.tutorial.markers {
             client.inn.tutorial.markers = markers.clone();
-            let _ = tell(client, InnNews::Markers(markers));
+            let _ = tell(client, InnNews::Markers(markers.clone()));
+        }
+        let dots = super::dots::dots(client, world, &markers);
+        if dots != client.inn.tutorial.dots {
+            client.inn.tutorial.dots = dots.clone();
+            let _ = tell(client, InnNews::Dots(dots));
         }
     }
 }
@@ -64,7 +70,7 @@ fn markers(client: &Client, world: &ServerWorld) -> Vec<(Id, Marker)> {
 }
 
 /// Who of the staff the step under way waits on, if anyone.
-fn staff_wanted(book: &TutorialBook) -> Option<Occupation> {
+pub(super) fn staff_wanted(book: &TutorialBook) -> Option<Occupation> {
     let TutorialStage::UnderWay(quest) = book.stage() else {
         return None;
     };

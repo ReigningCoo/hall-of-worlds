@@ -64,6 +64,12 @@ fn the_instance_has_its_own_garrick_wandering_and_stopping_the_staff() {
     assert_eq!(keeper.len(), 1);
     assert!(is_garrick(keeper[0]));
     assert!(keeper[0].peaceful() && keeper[0].seen_by.is_none());
+    // At half his staff's pace.
+    let mobs = &test.world.populations.0[&place].mobs;
+    let staff = (mobs.iter())
+        .find(|mob| matches!(mob.inn, Some(InnRole::Staff(_))) && mob.kind == keeper[0].kind)
+        .expect("a human among the staff");
+    assert_eq!(keeper[0].pace(), staff.pace() / 2);
     let id = keeper[0].id;
     let mut places = std::collections::BTreeSet::new();
     let mut held = false;

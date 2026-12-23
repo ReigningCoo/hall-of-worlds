@@ -14,8 +14,9 @@ const TALKING: (u64, u64) = (8, 16);
 const LOOKING: (u64, u64) = (5, 12);
 /// Times he sets off without getting there before giving up on it.
 const GIVE_UP_AFTER: u8 = 4;
-/// Seconds walking before he counts as held up.
-const STUCK_AFTER: u64 = 12;
+/// Seconds walking before he counts as held up: longer than the staff, as he
+/// strolls (`Mob::stroll`).
+const STUCK_AFTER: u64 = 24;
 const CHOOSE: i64 = 70;
 const STAY: i64 = 71;
 

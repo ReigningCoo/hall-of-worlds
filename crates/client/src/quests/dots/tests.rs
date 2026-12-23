@@ -24,6 +24,7 @@ fn a_level_shows_what_the_server_sent_for_the_quest_followed() {
         .init_state::<GameView>()
         .init_resource::<QuestBook>()
         .init_resource::<LevelDots>()
+        .init_resource::<InnDots>()
         .init_resource::<TrackedDots>()
         .add_systems(Update, find_tracked_dots);
     let quest = entry(QuestState::Taken, vec![0, 0]);
@@ -44,4 +45,17 @@ fn a_level_shows_what_the_server_sent_for_the_quest_followed() {
     let dots = app.world().resource::<TrackedDots>();
     assert_eq!(dots.places, [(3, 4)]);
     assert_eq!(dots.rgb, crate::common::QUEST_BLUE);
+    // In The Way Inn, whoever wants the player is pointed to instead.
+    app.world_mut().resource_mut::<InnDots>().0 = vec![(7, 8)];
+    app.update();
+    let dots = app.world().resource::<TrackedDots>();
+    assert_eq!(dots.places, [(7, 8)]);
+    assert_eq!(dots.rgb, crate::common::QUEST_YELLOW);
+    // But never on the world map.
+    app.world_mut()
+        .resource_mut::<NextState<GameView>>()
+        .set(GameView::WorldMap);
+    app.update();
+    app.update();
+    assert!(app.world().resource::<TrackedDots>().places.is_empty());
 }
