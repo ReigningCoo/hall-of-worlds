@@ -2,6 +2,7 @@ use super::scale::detail_for;
 use super::*;
 
 mod animal_sheets;
+mod creature_sheets;
 mod people_dressed_tests;
 pub(super) mod people_sheets;
 mod sheets;

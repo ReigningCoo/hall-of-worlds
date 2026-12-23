@@ -86,12 +86,19 @@ impl CreatureModels {
                 )),
                 materials.add(model_material(piece.material.clone())),
             ));
-            hull.push((piece.shaped.triangles.as_slice(), moves));
+            hull.push(mesh::Covering {
+                triangles: &piece.shaped.triangles,
+                moves,
+                shares: &piece.shaped.shares,
+            });
         }
-        let skin = [
-            (built.skin.as_slice(), Moves::ByPlace),
-            (built.arms.as_slice(), Moves::Arms),
-        ];
+        let skin = [(&built.skin, Moves::ByPlace), (&built.arms, Moves::Arms)].map(
+            |(triangles, moves)| mesh::Covering {
+                triangles,
+                moves,
+                shares: &[],
+            },
+        );
         let model = TokenModel(Arc::new(ModelMeshes {
             parts,
             hull: meshes.add(mesh::hull_mesh(&hull, &weigher, bounds)),

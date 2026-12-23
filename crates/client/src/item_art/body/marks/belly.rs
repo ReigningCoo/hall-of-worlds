@@ -5,6 +5,7 @@ use bevy::prelude::*;
 use shared::body::{Layout, MAX_BONES, RINGS};
 
 use super::super::super::model::BodyPart;
+use super::super::skin::is_bird;
 use super::super::{point, trunk};
 use super::Body;
 
@@ -28,7 +29,15 @@ impl Body<'_> {
     pub(super) fn pale_under(&self, part: u32, at: Vec3) -> bool {
         let under = trunk::underside(self.layout, at);
         if self.legs.is_empty() {
-            return part == BodyPart::TRUNK && under > PLAIN;
+            // A bird's rump rises to its tail, and the pale ends before it.
+            let rump = match is_bird(self.layout) {
+                true => {
+                    let long = self.layout.spine.neck_base.max(1) as f32;
+                    (0.2 - trunk::along(self.layout, at) / long).max(0.0) * 3.0
+                }
+                false => 0.0,
+            };
+            return part == BodyPart::TRUNK && under > PLAIN + rump;
         }
         // The feet of an animal lying low on them are under its trunk too.
         if part > BodyPart::HEAD && (part - 3) as usize % MAX_BONES > 1 {

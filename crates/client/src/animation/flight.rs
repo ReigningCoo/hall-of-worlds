@@ -1,6 +1,7 @@
 //! Flying (`common::Flies`, `shared::flight`): a flyer rises above the ground, high
-//! to travel and low to fight, and beats its wings (folded wings' joints and
-//! wing-arms) while it is up; landed, it settles back and folds them.
+//! to travel and low to fight, and beats its wings (a bat's folded
+//! ones, wing-arms, and a bird's opened from their folds, `wings`) while it is up;
+//! landed, it settles back and folds them.
 
 use std::f32::consts::TAU;
 
@@ -12,8 +13,10 @@ use super::pose::Pose;
 use crate::common::Rig;
 use crate::common::rig::JointRole;
 
+mod wings;
+
 /// How high a flyer flies, in the model's millimetres (first guesses).
-const HIGH: f32 = 1500.0;
+pub(super) const HIGH: f32 = 1500.0;
 const LOW: f32 = 500.0;
 
 /// How quickly it rises or settles: the share of the way left gone a second.
@@ -59,6 +62,9 @@ pub(super) fn fly(pose: &mut Pose, rig: &Rig, flight: Option<Flight>, aloft: &mu
             _ => continue,
         };
         pose.turn_about(index, along, angle * up * sign);
+    }
+    if wings::has_any(rig) {
+        wings::open(pose, rig, up, at.now * beats * TAU + at.seed);
     }
 }
 

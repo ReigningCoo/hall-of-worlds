@@ -77,6 +77,8 @@ pub(crate) enum Moment {
     Walking(f32),
     /// On a chair, for those who can; others stand.
     Sitting,
+    /// Up in the air, this far through a beat of its wings, 0 to 1; those without stand.
+    Flying(f32),
 }
 
 /// Where each joint of a rig is at a moment, as matrices over points at rest, for other
@@ -97,6 +99,17 @@ pub(crate) fn joints_for_tests(rig: &crate::common::Rig, moment: Moment) -> Vec<
             if let Some(seated) = action::seated(&body, rig, count) {
                 seated.over(&mut pose, rig, 1.0);
             }
+        }
+        Moment::Flying(phase) => {
+            let mut aloft = flight::HIGH;
+            let beat = flight::Beat {
+                seconds: 0.0,
+                now: 0.0,
+                seed: phase * std::f32::consts::TAU,
+                still: false,
+            };
+            let high = Some(shared::flight::Flight::High);
+            flight::fly(&mut pose, rig, high, &mut aloft, beat);
         }
     }
     let free = f32::from(u8::from(moment != Moment::Sitting));

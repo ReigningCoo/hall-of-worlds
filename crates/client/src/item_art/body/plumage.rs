@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use shared::body::{Layout, Limb, Role, Side, Wings};
 
 use super::trunk::Axes;
-use super::{Shaped, Triangle, features, point};
+use super::{Shaped, Triangle, birds, features, point};
 
 /// A row of feathers along an arm: how many; from where to where, in its bones; how long
 /// they are at both ends, in the upper arm's length; how wide, as a share of that; how far
@@ -60,7 +60,11 @@ const TAIL: usize = 5;
 /// feathers' own.
 pub(in crate::item_art) fn plumage(layout: &Layout) -> Shaped {
     if layout.parts.wings != Wings::Arms {
-        return features::wings(layout).into();
+        let bare = features::wings(layout);
+        return match bare.is_empty() {
+            true => birds::feathers(layout),
+            false => bare.into(),
+        };
     }
     let mut feathers = Shaped::default();
     for side in Side::BOTH {
