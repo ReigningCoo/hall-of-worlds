@@ -5,8 +5,11 @@
 use bevy::prelude::*;
 use shared::body::Layout;
 
-use super::super::{point, trunk};
+use super::super::{features, point, trunk};
+use super::beast_head::beast_shape;
 use super::person::upper;
+use super::rump::{TailRoot, person_tail};
+use super::solid::ball;
 use super::torso::Torso;
 
 /// A round length between two points, its ends flat, with its radius at each.
@@ -29,12 +32,48 @@ impl Cone {
     }
 }
 
+/// The room there is for the head of a people that isn't a person's: a helmet's bowl
+/// above the brow and behind, and all there is in front of the face, as the head's own
+/// rings are kept (`shared::body::MeasuredHead::on_frame`).
+#[derive(Clone, Copy, Debug)]
+struct HeadRoom {
+    middle: Vec3,
+    half: Vec3,
+    /// The lowest a jaw goes, the height of the brow and where the face begins.
+    low: f32,
+    brow: f32,
+    face: f32,
+}
+
+impl HeadRoom {
+    fn of(layout: &Layout) -> Self {
+        let (across, deep) = layout.head.half;
+        let half = Vec3::new(across as f32, layout.head.length as f32 / 2.0, deep as f32);
+        let middle = features::skull(layout);
+        HeadRoom {
+            middle,
+            half,
+            low: middle.y - half.y * 1.15,
+            brow: middle.y + half.y * 0.17,
+            face: middle.z + half.z * 0.3,
+        }
+    }
+
+    fn outside(&self, at: Vec3) -> f32 {
+        let bowl = ball(at - self.middle, self.half);
+        let muzzle = (at.y - self.brow).max(self.face - at.z);
+        bowl.min(muzzle).max(self.low - at.y)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub(super) struct Outline {
     torso: Torso,
     cones: Vec<Cone>,
     /// The round of the shoulder: its middle and radius.
     shoulder: Option<(Vec3, f32)>,
+    head: Option<HeadRoom>,
+    tail: Option<TailRoot>,
 }
 
 impl Outline {
@@ -47,6 +86,14 @@ impl Outline {
             // On into the head, which hides its end.
             to: (chin + up * neck * 2.0, neck),
         }];
+        let head = beast_shape(layout).map(|_| HeadRoom::of(layout));
+        if let Some(head) = &head {
+            // Widening into the skull, as a person's does.
+            cones.push(Cone {
+                from: (root.lerp(chin, 0.4), neck),
+                to: (head.middle, head.half.x.max(neck)),
+            });
+        }
         let mut shoulder = None;
         if let Some((from, to, arm)) = upper(layout, true)
             && let [Some(above), Some(below), ..] = arm.bones
@@ -70,6 +117,8 @@ impl Outline {
             torso: Torso::plain(layout),
             cones,
             shoulder,
+            head,
+            tail: person_tail(layout),
         }
     }
 
@@ -78,6 +127,11 @@ impl Outline {
         let cones = self.cones.iter().map(|cone| cone.outside(at));
         let shoulder =
             (self.shoulder).map_or(f32::MAX, |(middle, round)| at.distance(middle) - round);
-        cones.fold(self.torso.outside(at).min(shoulder), f32::min)
+        let head = self.head.map_or(f32::MAX, |head| head.outside(at));
+        let tail = self.tail.as_ref().map_or(f32::MAX, |tail| tail.outside(at));
+        cones.fold(
+            self.torso.outside(at).min(shoulder).min(head).min(tail),
+            f32::min,
+        )
     }
 }

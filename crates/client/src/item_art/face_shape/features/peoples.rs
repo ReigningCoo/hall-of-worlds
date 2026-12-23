@@ -86,7 +86,12 @@ const GIANT_FACE: [Bump; 5] = [
 
 pub(super) const fn of(people: People) -> Features {
     match people {
-        People::Human => HUMAN,
+        People::Human
+        // Beasts' heads have none of this (`body/skin/beast_head.rs`).
+        | People::Kobold
+        | People::Lizardfolk
+        | People::Minotaur
+        | People::Birdfolk => HUMAN,
         People::Halfling => Features {
             jaw: 1.04,
             bumps: [&HALFLING_FACE, &[]],

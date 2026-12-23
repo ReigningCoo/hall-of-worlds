@@ -3,7 +3,7 @@
 //! wings and a bat's thin leather ones, and a fish's fins (`fins.rs`).
 
 use bevy::prelude::*;
-use shared::body::{Horns, Layout, Parts, Role, Side, Snout, Tail, Wings};
+use shared::body::{Horns, Layout, Parts, Side, Snout, Tail, Wings};
 
 use super::trunk::Axes;
 use super::{Triangle, blob, limb, point};
@@ -15,7 +15,10 @@ pub(super) fn rear(triangles: &mut Vec<Triangle>, layout: &Layout) {
         super::wing_cases::cases(triangles, layout);
     }
     // A fan of feathers or sickles is drawn with the wings (`wings`).
-    if layout.parts.tail > 0 && !matches!(layout.parts.tail_shape, Tail::Fan | Tail::Sickle) {
+    // Nor is that of a body whose arms are wings (`plumage.rs`).
+    let feathered = matches!(layout.parts.tail_shape, Tail::Fan | Tail::Sickle)
+        || layout.parts.wings == Wings::Arms;
+    if layout.parts.tail > 0 && !feathered {
         super::tail::tail(triangles, layout, layout.parts.tail as f32);
     }
 }
@@ -58,15 +61,6 @@ pub(in crate::item_art) fn wings(layout: &Layout) -> Vec<Triangle> {
     }
     if layout.parts.fins {
         super::fins::build(&mut triangles, layout);
-    }
-    if layout.parts.wings == Wings::Arms {
-        for side in Side::BOTH {
-            if let Some(arm) = layout.limb(Role::WingArm, side) {
-                let path: Vec<Vec3> = layout.joints(arm).into_iter().map(point).collect();
-                let reach = arm.bones[0].map_or(0, |bone| bone.span) as f32;
-                feathers(&mut triangles, &path, reach, side);
-            }
-        }
     }
     triangles
 }
@@ -186,29 +180,6 @@ pub(super) fn head(triangles: &mut Vec<Triangle>, layout: &Layout, parts: &Parts
                     (base + Vec3::new(out * tusk * 0.1, tusk, tusk * 0.2), 2.0),
                 ],
             );
-        }
-    }
-}
-
-/// Feathers along an arm that is a wing, spread out to the side and back from it, a
-/// little down, longest at the hand. Both faces are drawn, as the vane is thin.
-fn feathers(triangles: &mut Vec<Triangle>, path: &[Vec3], reach: f32, side: Side) {
-    let edge: Vec<(Vec3, Vec3)> = (0..=9)
-        .map(|step| {
-            let t = step as f32 / 9.0 * 3.0;
-            let (at, along) = ((t as usize).min(2), t.fract());
-            let on_arm = path[at].lerp(path[at + 1], if t >= 3.0 { 1.0 } else { along });
-            let long = reach * (0.6 + 0.6 * t / 3.0);
-            let tip =
-                on_arm + Vec3::new(side.sign() as f32 * long * 0.7, -long * 0.25, -long * 0.55);
-            (on_arm, tip)
-        })
-        .collect();
-    for pair in edge.windows(2) {
-        let [(a, a_tip), (b, b_tip)] = [pair[0], pair[1]];
-        for [p, q, r] in [[a, b, b_tip], [a, b_tip, a_tip]] {
-            triangles.push([p, q, r]);
-            triangles.push([p, r, q]);
         }
     }
 }

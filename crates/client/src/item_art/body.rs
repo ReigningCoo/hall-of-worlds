@@ -26,6 +26,7 @@ mod flesh;
 mod fringe;
 mod hair;
 mod head;
+mod hide;
 mod horns;
 mod humps;
 mod insect;
@@ -36,6 +37,7 @@ mod mouth;
 mod neck_and_head;
 mod neck_curve;
 mod person;
+mod plumage;
 mod ruff;
 mod shank;
 mod shaped;
@@ -51,21 +53,25 @@ mod wing_cases;
 pub(super) use coat_hair::coat_hair;
 pub(super) use details::details;
 pub(super) use eye::great_eye;
-pub(super) use features::{wing_bones, wings};
+pub(super) use features::wing_bones;
 use fit::fitted;
 pub(super) use fit::turn_of;
 pub(super) use flesh::flesh;
 pub(super) use hair::{Cover, ears_hidden, hair};
 pub(super) use head::{HeadAxes, crown};
+pub(super) use hide::shaded;
 pub(super) use horns::horns_of;
 pub(super) use marks::split as split_marks;
 #[cfg(test)]
 pub(super) use morph::placed as morph_placed;
 pub(super) use morph::{morph_parts, pieces as bare_pieces};
-use neck_and_head::{head_of, neck_and_head};
+use neck_and_head::neck_and_head;
 pub(super) use person::underwear;
+pub(super) use plumage::plumage;
 pub(super) use shaped::{Shaped, mesh_of, mesh_with};
 pub(super) use shapes::{blob, limb, loft, tube};
+#[cfg(test)]
+pub(super) use skin::by_the_tail;
 pub(super) use skin::{Skin, is_person};
 pub(super) use tack::{Hold, tack_on};
 pub(super) use tail::tail_path;
@@ -192,8 +198,11 @@ pub(super) fn build_coated_apart(layout: &Layout, top: bool, ends: Ends) -> [Sha
 /// body, unless it still has one of its own, as when shapeshifting into or out of a
 /// taur.
 fn lower_coat(layout: &Layout) -> Shaped {
+    let mut whole = Shaped::default();
+    whole.add_shaped(skin::taur_join(layout));
     if skin::is_animal(layout) {
-        return animal::build(layout);
+        whole.add_shaped(animal::build(layout));
+        return whole;
     }
     let mut coat = Vec::new();
     trunk_and_coat(&mut coat, layout);
@@ -202,7 +211,8 @@ fn lower_coat(layout: &Layout) -> Shaped {
     }
     limbs(&mut coat, layout);
     features::rear(&mut coat, layout);
-    coat.into()
+    whole.add_hard(coat);
+    whole
 }
 
 /// The colour of an animal's body, or of a taur's lower one.

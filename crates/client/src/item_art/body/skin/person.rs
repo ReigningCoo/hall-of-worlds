@@ -8,8 +8,10 @@ use shared::body::{Layout, Limb, Role, Side};
 use super::super::person::build::Build;
 use super::super::{legs, point, trunk};
 use super::Skin;
+use super::beast_head::{beast_shape, neck_and_head};
 use super::blend::{Blend, Solid};
 use super::outline::Outline;
+use super::rump::person_tail;
 use super::solid::{Section, Tube};
 use super::torso::Torso;
 
@@ -78,7 +80,13 @@ impl Skin {
             thigh(&mut blend, hip, knee, leg, build.leg[0]);
             buttock(&mut blend, hip, leg, hips);
         }
-        neck(&mut blend, layout, build.neck);
+        match beast_shape(layout) {
+            Some(shape) => neck_and_head(&mut blend, layout, &shape, build.neck),
+            None => neck(&mut blend, layout, build.neck),
+        }
+        if let Some(tail) = person_tail(layout) {
+            blend.add(tail.solid(), tail.soft());
+        }
         blend.outline = Some(Outline::of(layout));
         Skin(blend)
     }

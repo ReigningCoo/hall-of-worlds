@@ -121,6 +121,48 @@ const fn of_people(people: People) -> Build {
             neck: 0.98,
             ..PLAIN
         },
+        // Wiry, with no shoulders to speak of.
+        People::Kobold => Build {
+            across: [1.0, 0.92, 0.88, 0.88],
+            front: [1.0, 1.0, 0.86, 0.84],
+            back: [1.0, 0.95, 0.92, 0.9],
+            slope: [0.92, 0.94],
+            neck: 1.0,
+            arm: [0.84, 0.98, 0.86, 0.92],
+            leg: [0.98, 0.98, 0.9, 0.95],
+            lines: 0.6,
+            under: 0.3,
+        },
+        // Long and sleek, its back sloping up into its neck.
+        People::Lizardfolk => Build {
+            across: [1.04, 1.02, 0.97, 0.97],
+            slope: [0.95, 0.94],
+            neck: 1.1,
+            lines: 0.7,
+            under: 0.5,
+            ..PLAIN
+        },
+        // A bull's neck and shoulders on a narrow waist.
+        People::Minotaur => Build {
+            across: [0.96, 0.97, 1.0, 1.0],
+            front: [0.94, 0.92, 1.1, 1.06],
+            slope: [1.0, 0.94],
+            neck: 1.1,
+            lines: 1.5,
+            ..PLAIN
+        },
+        // A deep keel of a breast over slight hips, all softened by feathers.
+        People::Birdfolk => Build {
+            across: [0.95, 0.95, 0.94, 0.92],
+            front: [0.94, 0.98, 1.12, 1.04],
+            back: [0.95, 0.95, 0.92, 0.94],
+            slope: [0.95, 0.96],
+            neck: 0.96,
+            arm: [0.9, 0.94, 0.9, 0.9],
+            leg: [1.0, 0.92, 0.84, 0.86],
+            lines: 0.2,
+            under: 0.5,
+        },
     }
 }
 

@@ -3,8 +3,10 @@ use std::collections::HashMap;
 use shared::body::{Feet, Layout};
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
+use shared::sheet::Appearance;
 
 use super::*;
+use crate::item_art::colours::Colours;
 use crate::item_art::face_shape::{COLUMNS, FaceShape, ROWS, front};
 
 /// Every people's layout of each sex, a taur's upper body's as its own.
@@ -98,7 +100,11 @@ fn the_skin_stays_inside_the_outline_worn_things_are_made_to_fit() {
             Some(_) => root.y + (chin.y - root.y) * 0.4,
             None => f32::MAX,
         };
-        let below_the_head = rest.corners().filter(|at| at.y < top);
+        // A tail goes on out of it from where it is cut across that.
+        let tail = skin::person_tail(&layout);
+        let on_the_tail =
+            |at: &Vec3| (tail.as_ref()).is_some_and(|tail| (*at - tail.cut).dot(tail.along) > -1.0);
+        let below_the_head = (rest.corners()).filter(|at| at.y < top && !on_the_tail(at));
         let (furthest, at) = skin::furthest_out(&layout, below_the_head);
         // A little in the creases of the armpits, the fork and under the neck, where the
         // triangles span them; what people wear is loose there.
@@ -214,4 +220,24 @@ fn no_nose_is_out_of_a_closed_helmet() {
         let masked = furthest(shape.masked(true));
         assert!(masked < 1.05, "{kind:?} {:?}: {masked}", layout.parts.sex);
     }
+}
+
+#[test]
+fn underwear_is_seen_on_every_skin() {
+    for kind in CreatureKind::ALL {
+        let skin = Colours::of(kind, &Appearance::default()).skin;
+        let worn = underwear::colour_on(skin);
+        let apart: u32 = (skin.iter().zip(worn))
+            .map(|(a, b)| u32::from(a.abs_diff(b)))
+            .sum();
+        assert!(apart > 60, "{kind:?}: {skin:?} {worn:?}");
+    }
+}
+
+#[test]
+fn a_leg_bent_on_its_toes_is_straight_in_boots() {
+    let layout = Layout::of(CreatureKind::Lizardfolk).unwrap();
+    assert_eq!(Ends::default().standing(&layout), layout);
+    let shod = Ends::in_boots().standing(&layout);
+    assert_eq!(shod.parts.feet, Feet::Plantigrade);
 }

@@ -4,7 +4,7 @@
 
 use super::Proportions;
 use super::measured_heads::{COW_HEAD, MeasuredHead, REPTILE_HEAD};
-use super::parts::{Ears, Feet, Horns, NONE, Parts, People, Snout, Wings};
+use super::parts::{Ears, Feet, Horns, NONE, Parts, People, Snout, Tail, Wings};
 use crate::creature::CreatureKind;
 
 /// A body that stands on two legs, by name.
@@ -113,6 +113,7 @@ pub const FIRST_BIPEDS: [Biped; 9] = [
             950,
             [43, 850, 800, 950, 941],
             Parts {
+                people: People::Kobold,
                 snout: Snout::Long,
                 snout_length: 140,
                 horns: Horns::Back,
@@ -131,6 +132,7 @@ pub const FIRST_BIPEDS: [Biped; 9] = [
             1900,
             [75, 1000, 950, 1000, 980],
             Parts {
+                people: People::Lizardfolk,
                 snout: Snout::Long,
                 snout_length: 160,
                 tail: 1000,
@@ -147,13 +149,15 @@ pub const FIRST_BIPEDS: [Biped; 9] = [
             2450,
             [75, 1350, 1350, 1050, 980],
             Parts {
+                people: People::Minotaur,
                 snout: Snout::Muzzle,
                 snout_length: 110,
-                ears: 40,
+                ears: 110,
                 ear_shape: Ears::Sideways,
                 horns: Horns::Bull,
                 horn_length: 300,
                 tail: 600,
+                tail_shape: Tail::Tufted,
                 feet: Feet::Hooves,
                 ..NONE
             },
@@ -165,6 +169,7 @@ pub const FIRST_BIPEDS: [Biped; 9] = [
         1550,
         [75, 950, 800, 1000, 980],
         Parts {
+            people: People::Birdfolk,
             snout: Snout::Beak,
             snout_length: 90,
             tail: 250,

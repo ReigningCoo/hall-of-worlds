@@ -44,5 +44,34 @@ pub(super) fn posture_of(layout: &Layout) -> Posture {
             elbows: 0.16,
             ..straight
         },
+        // Creeping, its head low and its tail out behind.
+        People::Kobold => Posture {
+            lean: 0.24,
+            head_up: 0.95,
+            knees: 0.14,
+            arms_out: 0.1,
+            arms_forward: 0.06,
+            elbows: 0.5,
+        },
+        People::Lizardfolk => Posture {
+            lean: 0.14,
+            knees: 0.08,
+            arms_out: 0.1,
+            elbows: 0.26,
+            ..straight
+        },
+        // Heavy headed over great shoulders.
+        People::Minotaur => Posture {
+            lean: 0.12,
+            head_up: 0.7,
+            arms_out: 0.14,
+            elbows: 0.24,
+            ..straight
+        },
+        People::Birdfolk => Posture {
+            lean: 0.08,
+            elbows: 0.2,
+            ..straight
+        },
     }
 }

@@ -2,7 +2,7 @@
 //! and what sort of animal's it is.
 
 use bevy::prelude::*;
-use shared::body::{Ears, Feet, HEAD_RINGS, HeadShape, Layout, Toes};
+use shared::body::{Ears, Feet, HEAD_RINGS, HeadShape, Layout, People, Toes};
 
 use super::super::trunk::ring_at;
 use super::{HeadAxes, Skin, Triangle};
@@ -28,11 +28,21 @@ pub(in crate::item_art::body) enum Kind {
     Hunter,
     /// A cat's: broad and short, with a small nose.
     Cat,
+    /// A lizard's: a long jaw with the eyes high at its sides.
+    Reptile,
+    /// A bird's, whose beak is laid on it (`beak.rs`).
+    Bird,
 }
 
 impl Kind {
     pub(in crate::item_art::body) fn of(layout: &Layout, shape: &HeadShape) -> Self {
         let [_, skull, .., before, nose] = &shape.rings;
+        match layout.parts.people {
+            People::Kobold | People::Lizardfolk => return Kind::Reptile,
+            People::Minotaur => return Kind::Cow,
+            People::Birdfolk => return Kind::Bird,
+            _ => {}
+        }
         match (layout.parts.feet, layout.parts.toes) {
             (Feet::Hooves, Toes::One) => Kind::Horse,
             (Feet::Hooves, Toes::Pads) => Kind::Camel,
