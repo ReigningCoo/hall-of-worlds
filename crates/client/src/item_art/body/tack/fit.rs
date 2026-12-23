@@ -16,7 +16,7 @@ const FLAT: f32 = 0.008;
 const FACETED: f32 = 0.012;
 
 enum Surface {
-    Skin(Skin),
+    Skin(Box<Skin>),
     Faces(Vec<Triangle>),
 }
 
@@ -44,7 +44,7 @@ impl Fit {
                 faces.extend(features::wings(layout));
                 (Surface::Faces(faces), FACETED)
             },
-            |skin| (Surface::Skin(skin), FLAT),
+            |skin| (Surface::Skin(Box::new(skin)), FLAT),
         );
         Fit {
             axes: Axes::of(layout),

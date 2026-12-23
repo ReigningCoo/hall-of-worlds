@@ -5,27 +5,28 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use bevy::mesh::{MeshVertexAttribute, VertexAttributeValues};
 use bevy::prelude::*;
 
+use crate::animation::{Moment, joints_for_tests};
 use crate::common::{ModelMaterial, TokenModel};
-use shared::body::HEAD_RINGS;
+use shared::body::{Frame, HEAD_RINGS, Layout};
 
 use crate::item_art::body::HeadAxes;
 use crate::item_art::{CreatureModels, Look};
 
 /// A built model with what its handles stand for.
-pub(super) struct Built {
+pub(in crate::item_art::tests) struct Built {
     model: TokenModel,
     meshes: Assets<Mesh>,
     materials: Assets<ModelMaterial>,
 }
 
 /// One triangle to draw: its corners, which way each faces, and its colour.
-pub(super) struct Face {
-    pub(super) corners: [Vec3; 3],
-    pub(super) normals: [Vec3; 3],
-    pub(super) colour: Vec3,
+pub(in crate::item_art::tests) struct Face {
+    pub(in crate::item_art::tests) corners: [Vec3; 3],
+    pub(in crate::item_art::tests) normals: [Vec3; 3],
+    pub(in crate::item_art::tests) colour: Vec3,
 }
 
-pub(super) fn built(look: &Look) -> Built {
+pub(in crate::item_art::tests) fn built(look: &Look) -> Built {
     let (mut meshes, mut materials) = (Assets::default(), Assets::default());
     let mut binds = Assets::default();
     let model = CreatureModels::default()
@@ -39,7 +40,7 @@ pub(super) fn built(look: &Look) -> Built {
 }
 
 impl Built {
-    pub(super) fn triangles(&self) -> usize {
+    pub(in crate::item_art::tests) fn triangles(&self) -> usize {
         // Less the three of no size that set each mesh's bounds.
         (self.model.0.parts.iter())
             .map(|(mesh, _)| self.meshes.get(mesh).expect("built").count_vertices() / 3 - 3)
@@ -47,7 +48,7 @@ impl Built {
     }
 
     /// A number for every corner's place and way out, in order.
-    pub(super) fn fingerprint(&self) -> u64 {
+    pub(in crate::item_art::tests) fn fingerprint(&self) -> u64 {
         let mut hasher = DefaultHasher::new();
         for (mesh, _) in &self.model.0.parts {
             let mesh = self.meshes.get(mesh).expect("built");
@@ -60,13 +61,9 @@ impl Built {
         hasher.finish()
     }
 
-    /// Every triangle, standing or at a moment of its walk (0 to 1).
-    pub(super) fn faces(&self, walking: Option<f32>) -> Vec<Face> {
-        let rig = &self.model.0.rig;
-        let joints = match walking {
-            Some(phase) => crate::animation::walking_joints_for_tests(rig, phase),
-            None => vec![Mat4::IDENTITY; rig.joints.len()],
-        };
+    /// Every triangle, at a moment.
+    pub(in crate::item_art::tests) fn faces(&self, moment: Moment) -> Vec<Face> {
+        let joints = joints_for_tests(&self.model.0.rig, moment);
         let mut faces = Vec::new();
         for (mesh, material) in &self.model.0.parts {
             let mesh = self.meshes.get(mesh).expect("built");
@@ -129,7 +126,7 @@ fn moved_by(mesh: &Mesh, joints: &[Mat4]) -> Vec<Mat4> {
 
 /// The middle of a look's measured head and how far across a picture of it is, ears
 /// and all.
-pub(super) fn head_of(look: &Look) -> Option<(Vec3, f32)> {
+pub(in crate::item_art::tests) fn head_of(look: &Look) -> Option<(Vec3, f32)> {
     let Look::Body { layout, .. } = look else {
         return None;
     };
@@ -137,4 +134,18 @@ pub(super) fn head_of(look: &Look) -> Option<(Vec3, f32)> {
     let (back, nose) = (shape.rings[0].along, shape.rings[HEAD_RINGS - 1].along);
     let middle = HeadAxes::of(layout, &shape).at((back + nose) as f32 / 2.0, 0.0, 0.0);
     Some((middle, (nose - back + layout.parts.ears) as f32 * 1.35))
+}
+
+/// The middle of a people's body from its knees to its chin and how far across a
+/// picture of that is, in the size its model is at (a person's, whatever the kind).
+pub(in crate::item_art::tests) fn trunk_of(look: &Look) -> Option<(Vec3, f32)> {
+    let Look::Character { kind, .. } = look else {
+        return None;
+    };
+    let (frame, offset) = Layout::of(*kind)?.worn_frame()?;
+    // Models stand at their kind's own height, frames at a person's.
+    let size = Frame::usual_height(*kind) as f32 / frame.height as f32;
+    let (low, high) = (frame.knee as f32, frame.chin as f32);
+    let middle = Vec3::new(0.0, (low + high) / 2.0 + offset[1] as f32, offset[2] as f32);
+    Some((middle * size, (high - low) * size * 1.02))
 }

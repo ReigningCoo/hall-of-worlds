@@ -18,13 +18,20 @@ mod hanging;
 mod hump;
 mod muscles;
 mod neck;
+mod outline;
+mod person;
 mod ringed;
 mod rump;
 mod solid;
 mod surface;
+mod torso;
 
 use blend::Blend;
 pub(super) use hump::{ONE as ONE_HUMP, TWO as TWO_HUMPS};
+#[cfg(test)]
+pub(super) use person::furthest_out;
+pub(in crate::item_art) use person::is_person;
+pub(super) use person::{cut_share, has_bones, upper_bone};
 pub(super) use ringed::climbs;
 
 /// Whether a body is drawn as one skin: level on forelegs and hind legs under it, not

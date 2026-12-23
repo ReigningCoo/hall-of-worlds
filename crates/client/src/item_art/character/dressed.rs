@@ -21,7 +21,7 @@ type Coloured = (Shaped, StandardMaterial);
 /// is held, a slung shield and what hangs at the hips; what is worn on the body never
 /// with the forearms or hands; everything else with the body by place); and its
 /// layout. The skin and a
-/// taur's coat come first, either perhaps empty. `None` for a kind with no frame to
+/// taur's coat come first, any perhaps empty. `None` for a kind with no frame to
 /// wear things on.
 pub(in super::super) fn dressed(
     kind: CreatureKind,
@@ -36,20 +36,21 @@ pub(in super::super) fn dressed(
     let offset = Vec3::new(offset[0] as f32, offset[1] as f32, offset[2] as f32);
     // The arms' skin apart: the rest never bends with the forearms or hands, as
     // what is worn over it doesn't, so neither shows through the other.
-    let (skin, arms, coat) = body::build_coated_apart(&layout);
-    let (skin, marked) = body::split_marks(&layout, skin.into(), colours.marks);
-    let (arms, arms_marked) = body::split_marks(&layout, arms.into(), colours.marks);
+    let [skin, arms, underwear, coat] = body::build_coated_apart(&layout, colours.top);
+    let (skin, marked) = body::split_marks(&layout, skin, colours.marks);
+    let (arms, arms_marked) = body::split_marks(&layout, arms, colours.marks);
     let marks = colours.marks.map_or(colours.skin, |marks| marks.colour);
-    // The first five are the skin (`model`'s `SKIN_PIECES`).
+    // The first six are the skin (`model`'s `SKIN_PIECES`).
     let mut pieces: Vec<Coloured> = vec![
         (skin, material(colours.skin)),
         (marked, material(marks)),
+        (underwear, material(body::underwear::WHITE)),
         (coat, material(colours.coat)),
         (arms, material(colours.skin)),
         (arms_marked, material(marks)),
         (body::wings(&layout).into(), material(colours.feathers)),
     ];
-    let mut bends = vec![Bends::Body; 3];
+    let mut bends = vec![Bends::Body; 4];
     // The hair on the upper body's head, for a taur, under whatever covers it.
     let head = layout.upper_body().unwrap_or(layout);
     let cover = super::cover::cover_of(worn, &frame, offset.y);

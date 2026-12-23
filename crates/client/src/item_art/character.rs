@@ -89,7 +89,10 @@ pub fn character_look_at(
     Some(Look::Character {
         kind,
         worn,
-        colours: Colours::of(kind, appearance),
+        colours: Colours {
+            top: gender == Gender::Female,
+            ..Colours::of(kind, appearance)
+        },
         hair,
         height,
     })

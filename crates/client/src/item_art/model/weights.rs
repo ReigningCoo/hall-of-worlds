@@ -18,8 +18,10 @@ use crate::common::Rig;
 use crate::common::rig::{JointRole, RigJoint};
 
 mod flesh;
+mod hips;
 
 use flesh::Flesh;
+use hips::Hips;
 
 /// The most joints a point moves with (Bevy's four).
 const MOST: usize = 4;
@@ -38,6 +40,8 @@ pub(super) struct Weigher<'a> {
     band: f32,
     /// A four-legged animal's, whose points go by how far they are outside it.
     flesh: Option<Flesh>,
+    /// A people's, which bend there more smoothly.
+    hips: Option<Hips>,
     /// What was worked out already: a model's pieces, outline and skin share most of
     /// their places.
     known: RefCell<HashMap<(Among, [u32; 3]), Weights>>,
@@ -79,14 +83,17 @@ impl<'a> Weigher<'a> {
             rig,
             band: (span * BAND_SHARE).max(1.0),
             flesh: None,
+            hips: None,
             known: RefCell::default(),
         }
     }
 
-    /// The same for this body, by an animal's flesh rather than its bones alone.
+    /// The same for this body, by an animal's flesh rather than its bones alone, and
+    /// with a people's hips.
     pub(super) fn of(rig: &'a Rig, layout: &Layout) -> Self {
         Self {
             flesh: Flesh::of(layout),
+            hips: Hips::of(rig, layout),
             ..Self::new(rig)
         }
     }
@@ -155,7 +162,10 @@ impl<'a> Weigher<'a> {
             weights.0[slot] = joint as u16;
             weights.1[slot] = share / total;
         }
-        weights
+        match &self.hips {
+            Some(hips) => hips.bent(at, weights),
+            None => weights,
+        }
     }
 }
 

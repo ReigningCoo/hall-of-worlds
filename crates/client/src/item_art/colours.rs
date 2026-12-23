@@ -16,6 +16,8 @@ pub struct Colours {
     pub mane: [u8; 3],
     /// Markings over the skin (or coat), if it has any.
     pub marks: Option<Marks>,
+    /// Whether a people's plain underwear has a top as well as shorts: a woman's.
+    pub top: bool,
 }
 
 impl Colours {
@@ -28,6 +30,7 @@ impl Colours {
         hair: [92, 62, 40],
         mane: darker([199, 184, 163]),
         marks: None,
+        top: false,
     };
 
     /// A creature of this kind looking like this: plain where it has no choice. A body
@@ -49,6 +52,7 @@ impl Colours {
                 .unwrap_or(Self::PLAIN.feathers),
             hair: appearance.hair_colour(kind).unwrap_or(Self::PLAIN.hair),
             marks: appearance.marks(kind),
+            top: false,
         }
     }
 }
