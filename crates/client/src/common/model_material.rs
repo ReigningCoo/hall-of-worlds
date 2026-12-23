@@ -29,7 +29,8 @@ pub type ModelMaterial = ExtendedMaterial<StandardMaterial, ModelLight>;
 pub struct ModelLight {
     #[uniform(100)]
     pub params: ModelLightParams,
-    /// Where radiance's light lies (`RadianceModels`' `place`): three texels.
+    /// Where radiance's light lies (`dungeon_map`'s `ModelPlace`), the
+    /// sky's light and what the sun's shadows take from it: four texels.
     #[texture(101, sample_type = "float", filterable = false)]
     pub place: Option<Handle<Image>>,
     /// Radiance's light, a texel a cascade 0 probe.

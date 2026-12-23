@@ -5,7 +5,7 @@ use shared::ground::Load;
 use shared::spot::Spot;
 use std::collections::BTreeMap;
 
-use crate::common::ModelMaterial;
+use crate::common::{CasterMaterial, ModelMaterial};
 use crate::view3d::XrayMaterial;
 
 /// The bags known of on this level, by where they are in units, as last seen.
@@ -37,6 +37,8 @@ pub(super) struct BagAssets {
     /// Logs' bark: rougher, with no sheen.
     pub(super) log_lit: Handle<ModelMaterial>,
     pub(super) sparkle: Handle<StandardMaterial>,
+    /// Throws a bag's shadow, in sight or remembered.
+    pub(super) caster: CasterMaterial,
     pub(super) outline: Handle<StandardMaterial>,
     pub(super) star_edge: Handle<StandardMaterial>,
     /// The bag drawn through whatever hides it (`view3d::XrayMaterial`), white:

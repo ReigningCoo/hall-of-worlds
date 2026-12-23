@@ -9,12 +9,11 @@ use bevy::prelude::*;
 use shared::rng::Seed;
 
 use super::super::cell_centre;
-use super::super::sun_shadows::CasterMaterial;
 use super::super::{CELL_SIZE, DungeonScene, Shown};
 use super::{HerbMaterials, shown_stage};
 use crate::common::{
-    CurrentDungeon, DrawOrigin, DrawnGround, GroundShade, HerbGrowthShift, HerbShowcase, HerbTable,
-    MapPosition, ServerClock, WorldReturn,
+    CasterMaterial, CurrentDungeon, DrawOrigin, DrawnGround, GroundShade, HerbGrowthShift,
+    HerbShowcase, HerbTable, MapPosition, ServerClock, WorldReturn,
 };
 use crate::plants::{PlantModels, patch_layout};
 use crate::player::Player;

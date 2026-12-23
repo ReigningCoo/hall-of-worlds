@@ -6,11 +6,12 @@ use bevy::light::{CascadeShadowConfig, CascadeShadowConfigBuilder, DirectionalLi
 use bevy::prelude::*;
 
 use super::super::CELL_SIZE;
-use super::super::daylight::OutsideLight;
-use super::casters::{CASTER_LAYER, SunCaster};
+use super::super::daylight::{OutsideLight, open_air, open_to_sky};
 use super::way::{Falling, capped};
 use super::{SunShade, reach};
-use crate::common::{DrawnGround, Lightning, MapPosition, Preferences, Shadows};
+use crate::common::{
+    CASTER_LAYER, CurrentDungeon, DrawnGround, Lightning, MapPosition, Preferences, Shadows,
+};
 use crate::player::Player;
 use crate::view3d::{CAMERA_FOV_DEGREES, SHADOW_VIEW_LAYER, ViewCamera};
 
@@ -67,12 +68,12 @@ pub(super) fn rest(
 }
 
 /// Every frame in this view: throws the shadows the light outside does, if
-/// anything here casts any, eased from one hour to the next.
+/// any of the level has the sky over it, eased from one hour to the next.
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub(super) fn follow_sun(
     (outside, lightning, time): (Res<OutsideLight>, Res<Lightning>, Res<Time>),
     (preferences, heights): (Res<Preferences>, Res<DrawnGround>),
-    casters: Query<(), With<SunCaster>>,
+    dungeon: Res<CurrentDungeon>,
     player: Single<&MapPosition, With<Player>>,
     camera: Single<&Transform, (With<ViewCamera>, Without<ShadowLight>)>,
     light: Single<
@@ -86,7 +87,7 @@ pub(super) fn follow_sun(
     >,
     mut shadow_map: ResMut<DirectionalLightShadowMap>,
     mut shade: ResMut<SunShade>,
-    mut falling: Local<Falling>,
+    (mut falling, mut open): (Local<Falling>, Local<bool>),
 ) {
     let graphics = &preferences.graphics;
     let wanted = Falling {
@@ -94,7 +95,10 @@ pub(super) fn follow_sun(
         // Of the light as shown: Brightness lights a night more than its moon.
         taken: outside.light.max(Vec3::splat(graphics.least_light())) * outside.direct * SHADE,
     };
-    let casts = graphics.shadows != Shadows::Off && !casters.is_empty();
+    if dungeon.is_changed() {
+        *open = has_sky(&dungeon);
+    }
+    let casts = graphics.shadows != Shadows::Off && *open;
     // Shadows starting (arriving, the setting) are there at once.
     *falling = match graphics.reduce_motion || !casts {
         true => wanted,
@@ -130,3 +134,14 @@ pub(super) fn follow_sun(
         *config = cascade((near, far));
     }
 }
+
+/// Whether any of the level has the sky over it, for shadows to fall on.
+fn has_sky(dungeon: &CurrentDungeon) -> bool {
+    let (level, open_air) = (&dungeon.level, open_air(dungeon));
+    let (min_x, min_y, width, height) = level.bounds();
+    (min_y..min_y + height)
+        .any(|y| (min_x..min_x + width).any(|x| open_to_sky(level.cell(x, y), open_air)))
+}
+
+#[cfg(test)]
+mod tests;

@@ -1,6 +1,6 @@
 # Plan: shadows in sites and the wilderness
 
-Trees and everything else on a level sit on the ground in any light, throw shadows from the sun or the brightest moon, and block lamps in the dark, in 6 PRs. PRs 1 to 3 are built.
+Trees and everything else on a level sit on the ground in any light, throw shadows from the sun or the brightest moon, and block lamps in the dark, in 7 PRs. PRs 1 to 4 are built.
 
 **Owner's decisions (2026-12-21):**
 
@@ -23,11 +23,12 @@ Purely visual: `LightGrid`, sight and every shared rule stay as they are.
 | 1 | **Soft patches** (built) under trees, plants, furniture, decor, bags, fires, creatures and bodies | `dungeon_map/ground_shade/`, `common::GroundShade` |
 | 2 | **Sun shadows** (built): the shadow light, receiving in the shaders, the setting; trees and plants cast | new `dungeon_map/sun_shadows/`, `daylight/outside.rs`, `trees.rs`, `fruit.rs`, `sight_mask.wesl`, `radiance/{cascade,gather}.wesl` |
 | 3 | **Buildings** (built) with roofs, walls, ramparts, fences, hedges, furniture and decor cast | `sun_shadows/standing.rs`, `mesh/casting.rs`, `walls/casting.rs`, `decor.rs` |
-| 4 | Creatures and players cast (same skinned mesh and joints); models receive | `view3d/token/model.rs`, `model_light.wesl` |
-| 5 | **Lamp shadows** from trunks, standing barrels, wardrobes and tall racks | new `radiance/blockers.rs`, `radiance/scene.rs` |
-| 6 | Creatures block lamps: softened edges, screenshots and a short run for the owner before merging; dropped if it shimmers | `radiance/blockers.rs`, `direct.wesl` |
+| 4 | **Creatures** (built) and players cast, posed as they are, bags too; models receive | `common/sun_caster.rs`, `view3d/token/model.rs`, `ground/spawn.rs`, `model_light.wesl` |
+| 5 | **Bases gone**: no base discs, health bars by feeling, the target's ring on the ground | `view3d/token/` |
+| 6 | **Lamp shadows** from trunks, standing barrels, wardrobes and tall racks | new `radiance/blockers.rs`, `radiance/scene.rs` |
+| 7 | Creatures block lamps: softened edges, screenshots and a short run for the owner before merging; dropped if it shimmers | `radiance/blockers.rs`, `direct.wesl` |
 
-PR 5 doesn't need 2 to 4. PR 6 needs 5, and waits for the owner's look even in away mode. The rest go in order.
+PR 6 doesn't need 2 to 5. PR 7 needs 6, and waits for the owner's look even in away mode. The rest go in order.
 
 ## Soft patches (PR 1)
 
@@ -46,15 +47,19 @@ One Bevy `DirectionalLight` with a shadow map, used only for its shadow (next to
 - **Receivers:** cascade 0 writes "under the sky" in its unused alpha, `gather.wesl` passes it on in the light picture's alpha, and `sight_mask.wesl` and `model_light.wesl` take away the brightest body's share of the sky's light where the shadow map says shaded. Lamps, bounces and indoor light stay as they are.
 - **Strength** is that body's share of the sky's light, faded by cloud, so overcast days leave mostly the soft patches. None in the Hall, underground or during lightning.
 - **Direction** from `OutsideLight` (which gains the body's height and share), capped for low sun, eased over about a second when the game hour changes; at once with Reduce Motion.
-- **As built (PR 2):** `dungeon_map/sun_shadows/`. Bevy gives a view the lights that share a render layer with it, and a light's shadow map the things that share one with the light. So the light is on `view3d::SHADOW_VIEW_LAYER` (2, which the camera is on too, with nothing on it) and the casters' own layer (3), never on the scene's: nothing casts but the copies made by `CasterMaterial::casting`. PRs 3 and 4 only need to spawn more of those. The shader side is `sun_shade.wesl`'s `shaded`, which `model_light.wesl` can import (PR 4).
+- **As built (PR 2):** `dungeon_map/sun_shadows/`. Bevy gives a view the lights that share a render layer with it, and a light's shadow map the things that share one with the light. So the light is on `view3d::SHADOW_VIEW_LAYER` (2, which the camera is on too, with nothing on it) and the casters' own layer (3), never on the scene's: nothing casts but the copies made by `CasterMaterial::casting`. PRs 3 and 4 only spawn more of those. The shader side is `sun_shade.wesl`'s `shaded`, which `sight_mask.wesl` and `model_light.wesl` import.
 - A shadow takes 0.6 (`SHADE`) of the body's light, the rest coming from the sky all round, worked out from the light as shown (at least Brightness's least light, which is well over most moons' at night, so moonlight's shadows would otherwise vanish). Faces turned from the light are wholly in it, eased over the last few degrees (`GRAZING`).
 - **What stands (PR 3):** one shadow-only mesh for the player's own floor and one for each storey over it (`sun_shadows/standing.rs`), built from the level by `mesh::Casting`, never from the drawn meshes, which are cut down near the player and lack the sides nobody sees. Walls and openings have casters of their own (`walls/casting.rs`: full-height bars, with the holes of windows and open doors); ramparts, fences, pens, hedges, furniture and towns' buildings with their roofs are built by the same code as is drawn, into meshes only the shadow light sees (`Scene::casting` makes a town's buildings whole whatever the camera). Faces flat on the ground are left out.
 - Only remembered cells cast, and only those out in the open or beside it: indoors nothing takes the sun, so a wall further in would cost for nothing. A town's building casts whole once any of it was seen, as it is drawn. None in caves, whose open cells are holes in their roofs, and none for a storey the client doesn't have.
 - They are built again when the level, the storeys above or the ground change, or when what is remembered grows by a cell something stands on; never for the camera.
 - A wall's top takes its shade as if at full height (`sight_mask.wesl`), as a wall cut down near the player lies inside its own caster.
+- **Creatures (PR 4):** one copy of a model's hull (all of it as one mesh) with the model's own joints, a child of its anchor, so its shadow walks, lies, flies and shrinks away with it, and a creature out of sight, whose view is hidden, throws none. Bags, casks and logs cast in sight or remembered.
+- As the player casts everywhere, the light is on by whether any of the level has the sky over it (`light.rs`'s `has_sky`), no longer by whether anything casts.
+- **Models take shadows (PR 4):** `model_light.wesl` takes the sun's part away as `sight_mask.wesl` does. A model is drawn from the very mesh that casts, so the shadow is looked up 3 units (`OWN_SHADOW`, an eighth of a cell) towards the light: nothing speckles, and a limb throws none on its own trunk; a side turned from the light is still in shade. Trees and plants don't take shadows yet: their materials don't use `model_light.wesl`.
+- **The world map** is as it was: its lights don't share the casters' layer, so there only a creature's base throws a shadow. Once PR 5 takes bases away, figures there cast nothing unless its lights are put on `CASTER_LAYER` too (`world_map/lights.rs`); look for speckling on the models then, as they are lit by Bevy's lights there.
 - **Setting:** the existing Graphics › Shadows (Off, Low, High) covers sites too, with the same 1024 / 2048 map. Off keeps the soft patches.
 
-## Lamp shadows (PRs 5 and 6)
+## Lamp shadows (PRs 6 and 7)
 
 Blockers drawn black into radiance's raw scene beside the walls, so both direct lights (`clear_line`) and fixed lights stop at them. At least one probe wide (a quarter cell), as trunks are thinner than the light's grid. Anything holding or carrying a light never blocks its own.
 
