@@ -1,11 +1,10 @@
 //! The back of the hand and the lames over it.
 
-use bevy::prelude::*;
 use shared::armour::Style;
 use shared::armour::hands::{Fingers, HandsForm};
 
 use super::super::{Model, Stuff};
-use super::{Arc, Axes, LAME_STEP, Shape, add_arc, add_arc_bumped, flute, look_of, styled};
+use super::{Arc, Axes, Digit, LAME_STEP, Shape, add_arc, add_arc_bumped, flute, look_of, styled};
 
 /// The plate over the back of the hand, and the one over the knuckles.
 pub(super) fn add_back(
@@ -65,12 +64,12 @@ pub(super) fn add_lames(
     let tips = styled(form) && look.pointed_tips;
     match form.fingers {
         Fingers::Fingered => {
-            for &(knuckle, tip) in &shape.fingers {
+            for digit in &shape.fingers {
                 lames_along(
                     model,
                     stuff,
                     axes,
-                    (knuckle, tip),
+                    digit,
                     shape.finger + 2.0,
                     thick,
                     3,
@@ -81,7 +80,7 @@ pub(super) fn add_lames(
             }
         }
         Fingers::Mitten => {
-            let end = shape.palm + shape.reach() * 0.85;
+            let end = shape.palm + shape.bag.length();
             let curl = if form.locking { 2.9 } else { 1.8 };
             let count = 5;
             let span = (end - shape.palm - 8.0) / count as f32;
@@ -98,8 +97,8 @@ pub(super) fn add_lames(
                     (shape.breadth / 2.0 + 3.0) * narrow + step,
                 );
                 let arc = Arc {
-                    from: axes.at(from, 0.0, 0.0),
-                    to: axes.at(to, 0.0, 0.0),
+                    from: shape.frame(axes, from)[0],
+                    to: shape.frame(axes, to)[0],
                     start: radius,
                     end: if last {
                         (radius.0 * 0.4, radius.1 * 0.7)
@@ -118,7 +117,7 @@ pub(super) fn add_lames(
         model,
         stuff,
         axes,
-        shape.thumb_line,
+        &shape.thumb,
         shape.finger * 1.15 + 2.0,
         thick,
         2,
@@ -134,7 +133,7 @@ pub(super) fn lames_along(
     model: &mut Model,
     stuff: Stuff,
     axes: &Axes,
-    (root, tip): (Vec3, Vec3),
+    digit: &Digit,
     radius: f32,
     thick: f32,
     count: usize,
@@ -142,17 +141,22 @@ pub(super) fn lames_along(
     pointed: bool,
     angles: (f32, f32),
 ) {
-    let along = tip - root;
-    let step = 1.0 / count as f32;
+    let step = digit.length() / count as f32;
     for lame in 0..count {
         let last = lame == count - 1;
-        let from = root + along * (step * lame as f32 + if lame == 0 { 0.08 } else { 0.0 });
-        let to = root + along * (step * (lame + 1) as f32) + along.normalize() * (gap + 3.0);
+        let start = if lame == 0 {
+            digit.length() * 0.08
+        } else {
+            0.0
+        };
+        let (from, _) = digit.at(step * lame as f32 + start);
+        let (end, along) = digit.at(step * (lame + 1) as f32);
+        let to = end + along * (gap + 3.0);
         let r = radius + lame as f32 * LAME_STEP;
         let arc = Arc {
             from,
             to: if last && pointed {
-                to + along.normalize() * 10.0
+                to + along * 10.0
             } else {
                 to
             },

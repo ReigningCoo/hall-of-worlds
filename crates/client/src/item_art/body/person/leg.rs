@@ -1,5 +1,5 @@
 //! A leg below the hip: from inside the skin down the thigh to a narrow knee, a calf
-//! standing out behind the shin, and a slim ankle, into the foot. Shares are of how thick
+//! standing out behind the shin, and a slim ankle, on into the foot (`foot.rs`). Shares are of how thick
 //! the leg is there as hose are made to fit it (`armour::legs`' `Leg::skin`), so never
 //! over 1.
 
@@ -8,12 +8,15 @@ use shared::body::{Feet, Layout, Limb};
 
 use super::super::{Shaped, legs};
 use super::cut::Edge;
+use super::foot::BareFoot;
 use super::oval::{Oval, loft};
 use super::thick;
 
 /// Goes on from the skin where it is cut for it.
-pub(super) fn build(body: &mut Shaped, edge: Vec<Edge>, layout: &Layout, leg: &Limb) {
-    loft(body, edge, &ovals(layout, leg));
+pub(super) fn build(body: &mut Shaped, edge: Vec<Edge>, layout: &Layout, leg: &Limb, shod: bool) {
+    let foot = BareFoot::of(layout, leg).rings(shod);
+    let closed = !foot.is_empty();
+    loft(body, edge, &ovals(layout, leg), foot, closed);
 }
 
 /// How far down the shin the calf is thickest, as clothes have it.
@@ -55,7 +58,7 @@ fn ovals(layout: &Layout, leg: &Limb) -> Vec<Oval> {
         down(1.0, [0.92, 0.95, 0.95, 0.99]),
     ];
     match layout.parts.feet {
-        // On from the raised heel to the ball of the foot, closed there.
+        // On from the raised heel to the ball of the foot.
         Feet::Digitigrade => {
             let ball = legs::ball_of(layout, leg);
             let on = (ball - ankle).normalize_or(below);
@@ -63,9 +66,9 @@ fn ovals(layout: &Layout, leg: &Limb) -> Vec<Oval> {
                 heel.along = (below + on).normalize_or(below);
             }
             ovals.push(Oval::new(ankle.lerp(ball, 0.3), on, thin, [0.8; 4]));
-            ovals.push(Oval::new(ball, on, thin, [0.9; 4]));
-            ovals.push(Oval::new(ball + on * thin * 0.5, on, thin, [0.1; 4]));
         }
+        Feet::Plantigrade | Feet::Hooves => {}
+        // Into its toes, open inside them.
         _ => ovals.push(Oval::new(
             ankle + below * thin * 0.6,
             below,

@@ -1,6 +1,6 @@
 use super::*;
 use crate::armour::{Construction, Style};
-use crate::body::{Frame, Side};
+use crate::body::{Frame, Layout, Role, Side};
 use crate::creature::CreatureKind;
 use crate::creature::Size;
 use crate::material::Material;
@@ -137,6 +137,31 @@ fn weights_match_the_worked_out_figures() {
         }
     }
     assert!(plate.grams_at(Size::Large) > plate.grams());
+}
+
+#[test]
+fn a_bodys_own_hands_are_those_gloves_are_made_for() {
+    for kind in CreatureKind::ALL {
+        let Some((layout, (frame, [_, 0, _]))) =
+            Layout::of(kind).and_then(|layout| Some((layout, layout.worn_frame()?)))
+        else {
+            continue;
+        };
+        let digits = Hand::digits(kind.def().fingers());
+        let arms = (layout.limbs()).filter(|limb| matches!(limb.role, Role::Arm | Role::WingArm));
+        for arm in arms {
+            if let Some(hand) = Hand::of_arm(&layout, arm) {
+                let glove = Hand::of(&frame, arm.side, digits);
+                // The two round where a joint is on their own.
+                for (own, other) in [(hand.wrist, glove.wrist), (hand.tip, glove.tip)] {
+                    let near = own.iter().zip(other).all(|(a, b)| (a - b).abs() <= 2);
+                    assert!(near, "{kind:?}: {own:?} and {other:?}");
+                }
+                let (wrist, tip) = (glove.wrist, glove.tip);
+                assert_eq!(Hand { wrist, tip, ..hand }, glove, "{kind:?}");
+            }
+        }
+    }
 }
 
 #[test]

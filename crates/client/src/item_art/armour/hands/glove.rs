@@ -4,7 +4,7 @@ use bevy::prelude::*;
 
 use super::super::{Model, Stuff};
 use super::{Axes, Shape, ellipse};
-use crate::item_art::body::{limb, loft};
+use crate::item_art::body::{limb, loft, tube};
 
 /// A glove under everything, or the whole piece for mail, leather and padding:
 /// palm, fingers (or one bag for them) and thumb. `bands` shades every other strip of
@@ -24,8 +24,12 @@ pub(super) fn add_glove(
         (shape.palm + 4.0, shape.thick * 0.45, shape.breadth / 2.0),
     ];
     if mitten {
-        let end = shape.palm + shape.reach() * 0.85;
+        let end = shape.palm + shape.bag.length();
+        // Often enough to bend with closed fingers.
+        let on = |share: f32| shape.palm + shape.bag.length() * share;
         rings.extend([
+            (on(0.3), shape.thick * 0.42, shape.breadth / 2.0),
+            (on(0.55), shape.thick * 0.4, shape.breadth / 2.0),
             (end - 20.0, shape.thick * 0.38, shape.breadth / 2.0),
             (end - 6.0, shape.thick * 0.3, shape.breadth * 0.42),
             (end, shape.thick * 0.1, shape.breadth * 0.2),
@@ -36,10 +40,10 @@ pub(super) fn add_glove(
         .map(|(down, out, forward)| (down, out + swell, forward + swell))
         .collect();
     let lines = if mitten {
-        vec![shape.thumb_line]
+        vec![shape.thumb.clone()]
     } else {
         let mut lines = shape.fingers.clone();
-        lines.push(shape.thumb_line);
+        lines.push(shape.thumb.clone());
         lines
     };
     let band = bands.unwrap_or(f32::MAX);
@@ -51,7 +55,9 @@ pub(super) fn add_glove(
         for step in 0..steps {
             let lerp = |t: f32| {
                 let at = |a: f32, b: f32| a + (b - a) * t;
-                ellipse(axes, at(from.0, to.0), at(from.1, to.1), at(from.2, to.2))
+                let [middle, out, forward] = shape.frame(axes, at(from.0, to.0));
+                let (half_out, half_forward) = (at(from.1, to.1), at(from.2, to.2));
+                ellipse(middle, out * half_out, forward * half_forward)
             };
             let (a, b) = (step as f32 / steps as f32, (step + 1) as f32 / steps as f32);
             let stuff = if strip % 2 == 1 { Stuff::Shade } else { stuff };
@@ -60,22 +66,20 @@ pub(super) fn add_glove(
         }
     }
     // Fingers and thumb, likewise.
-    for (at, &(root, tip)) in lines.iter().enumerate() {
+    for (at, digit) in lines.iter().enumerate() {
         let thumb = at == lines.len() - 1;
         let radius = shape.finger * if thumb { 1.15 } else { 1.0 } + swell;
-        let length = root.distance(tip);
+        let length = digit.length();
         let steps = (length / band).ceil().max(1.0) as usize;
         for step in 0..steps {
             let (a, b) = (step as f32 / steps as f32, (step + 1) as f32 / steps as f32);
-            let narrow = |t: f32| radius * (1.0 - 0.15 * t);
+            let narrow = |far: f32| radius * (1.0 - 0.15 * far / length);
             let stuff = if step % 2 == 1 { Stuff::Shade } else { stuff };
-            limb(
-                model.of(stuff),
-                &[
-                    (root.lerp(tip, a), narrow(a)),
-                    (root.lerp(tip, b), narrow(b)),
-                ],
-            );
+            let line = digit.between(length * a, length * b);
+            let path: Vec<_> = (line.into_iter())
+                .map(|(at, far)| (at, narrow(far)))
+                .collect();
+            tube(model.of(stuff), &path, axes.forward);
         }
     }
 }

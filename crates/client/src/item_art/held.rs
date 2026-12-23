@@ -5,10 +5,12 @@
 //! and a little down. Pictures leave them out, so a pike never shrinks the body.
 
 use bevy::prelude::*;
+use shared::armour::hands::Hand;
 use shared::body::{Layout, Role, Side};
 
 use super::Look;
 use super::armour::set::Coloured;
+use super::hand::{Axes, Grip, Shape};
 use super::model::BodyPart;
 
 mod wields;
@@ -34,8 +36,6 @@ pub(super) struct Held {
     pub pieces: Coloured,
     pub grip: Vec3,
     pub hold: Hold,
-    /// Whether it is held in the left hand when it is the only thing held.
-    pub left: bool,
 }
 
 /// Whether this look is drawn in a hand rather than worn.
@@ -58,6 +58,34 @@ pub(super) fn held_of(look: &Look) -> Option<Held> {
     }
 }
 
+/// How this look is held, and whether left when it is the only thing held, without
+/// building it as `held_of` does.
+fn hold_of(look: &Look) -> Option<(Hold, bool)> {
+    match look {
+        Look::Blade { blade, .. } => Some((super::blade::hold_of(blade), false)),
+        Look::Blunt { blunt, .. } => Some((super::blunt::hold_of(&blunt.form).1, false)),
+        Look::Ranged { ranged, .. } => {
+            let (_, hold, left) = super::ranged::hold_of(ranged);
+            Some((hold, left))
+        }
+        Look::Shield { shield, .. } => (!shield.slung).then_some((Hold::Shield, true)),
+        _ => None,
+    }
+}
+
+/// What is held among these looks, by hand, and how: the first in the right hand (a
+/// lone bow in the left), the second in the other.
+pub(super) fn in_hands(worn: &[Look]) -> impl Iterator<Item = (Side, &Look, Hold)> {
+    let mut free = vec![Side::Right, Side::Left];
+    (worn.iter()).filter_map(move |look| {
+        let (hold, left) = hold_of(look)?;
+        let wanted = if left { Side::Left } else { Side::Right };
+        let at = free.iter().position(|&side| side == wanted).unwrap_or(0);
+        let side = (!free.is_empty()).then(|| free.remove(at))?;
+        Some((side, look, hold))
+    })
+}
+
 /// How far a hold is turned: where the model's x (across) and y (along) go.
 fn axes(hold: Hold) -> (Vec3, Vec3) {
     match hold {
@@ -70,19 +98,26 @@ fn axes(hold: Hold) -> (Vec3, Vec3) {
     }
 }
 
-/// The middle of a hand: halfway along the last bone of an arm; and that bone, as a
+/// Where a hand gripping like this holds something; and its bone, as a
 /// `model::BodyPart` of this body (before a taur's upper body's is added).
-fn hand(layout: &Layout, side: Side) -> Option<(Vec3, u32)> {
+fn hand(layout: &Layout, side: Side, grip: Grip) -> Option<(Vec3, u32)> {
+    // A birdfolk's wings have hands too.
+    let arm = |role| matches!(role, Role::Arm | Role::WingArm);
     let slot = (layout.limbs.iter())
-        .position(|limb| limb.is_some_and(|limb| limb.role == Role::Arm && limb.side == side))?;
+        .position(|limb| limb.is_some_and(|limb| arm(limb.role) && limb.side == side))?;
     let arm = layout.limbs[slot].as_ref()?;
     let joints = layout.joints(arm);
     let last = joints.len().checked_sub(2)?;
+    let part = BodyPart::limb(slot, last);
+    if let Some(hand) = Hand::of_arm(layout, arm) {
+        let axes = Axes::gripping(&hand, grip);
+        return Some((Shape::of(&hand, &axes, grip).held_at(&axes), part));
+    }
     let [wrist, end] = [last, joints.len() - 1].map(|at| {
         let [x, y, z] = joints[at];
         Vec3::new(x as f32, y as f32, z as f32)
     });
-    Some(((wrist + end) / 2.0, BodyPart::limb(slot, last)))
+    Some(((wrist + end) / 2.0, part))
 }
 
 /// Everything held in these looks, in the hands of this body (a taur's upper
@@ -104,28 +139,21 @@ pub(super) fn held_in_hands(layout: &Layout, worn: &[Look]) -> Vec<(Coloured, u3
         None => (*layout, 0),
     };
     let mut hands = Vec::new();
-    let mut free = vec![Side::Right, Side::Left];
-    for held in worn.iter().filter_map(held_of) {
-        if free.is_empty() {
-            break;
-        }
-        let wanted = if held.left { Side::Left } else { Side::Right };
-        let at = free.iter().position(|&side| side == wanted).unwrap_or(0);
-        let side = free.remove(at);
-        let Some((middle, bone)) = hand(&body, side) else {
+    for (side, look, hold) in in_hands(worn) {
+        let Some((held, (middle, bone))) = held_of(look).zip(hand(&body, side, Grip::on(hold)))
+        else {
             continue;
         };
         let (across, along) = axes(held.hold);
         let depth = across.cross(along);
-        let outwards = Vec3::X * middle.x.signum();
-        let beside = match held.hold {
-            Hold::Forward => Vec3::ZERO,
-            Hold::Upright | Hold::Hanging => outwards * 30.0,
-            Hold::Shield => outwards * 30.0 + Vec3::Z * 40.0,
+        let before = match held.hold {
+            // Its grip is behind it.
+            Hold::Shield => Vec3::Z * 25.0,
+            _ => Vec3::ZERO,
         };
         let place = |point: Vec3| {
             let from = point - held.grip;
-            middle + beside + across * from.x + along * from.y + depth * from.z
+            middle + before + across * from.x + along * from.y + depth * from.z
         };
         let mut moved: Coloured = (held.pieces.into_iter())
             .map(|(triangles, material)| {

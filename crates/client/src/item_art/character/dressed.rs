@@ -9,6 +9,7 @@ use super::super::armour::Cover;
 use super::super::armour::worn;
 use super::super::body::Shaped;
 use super::super::colours::{self, Colours, material};
+use super::super::hand::Ends;
 use super::super::model::{Bends, BodyPart};
 use super::super::{Look, body, clothing, held, sheath, shield};
 
@@ -34,9 +35,10 @@ pub(in super::super) fn dressed(
     // lower body.
     let (frame, offset) = layout.worn_frame()?;
     let offset = Vec3::new(offset[0] as f32, offset[1] as f32, offset[2] as f32);
+    let ends = Ends::of(worn);
     // The arms' skin apart: the rest never bends with the forearms or hands, as
     // what is worn over it doesn't, so neither shows through the other.
-    let [skin, arms, underwear, coat] = body::build_coated_apart(&layout, colours.top);
+    let [skin, arms, underwear, coat] = body::build_coated_apart(&layout, colours.top, ends);
     let (skin, marked) = body::split_marks(&layout, skin, colours.marks);
     let (arms, arms_marked) = body::split_marks(&layout, arms, colours.marks);
     let marks = colours.marks.map_or(colours.skin, |marks| marks.colour);
@@ -51,6 +53,7 @@ pub(in super::super) fn dressed(
         (body::wings(&layout).into(), material(colours.feathers)),
     ];
     let mut bends = vec![Bends::Body; 4];
+    bends.extend([Bends::Arms; 2]);
     // The hair on the upper body's head, for a taur, under whatever covers it.
     let head = layout.upper_body().unwrap_or(layout);
     let cover = super::cover::cover_of(worn, &frame, offset.y);
@@ -60,8 +63,8 @@ pub(in super::super) fn dressed(
     ));
     pieces.push((body::coat_hair(&layout), material(colours.mane)));
     pieces.push((body::flesh(&layout).into(), material(colours::FLESH)));
-    // A taur's hooves.
-    let details = body::details(&layout, colours.coat, &[]);
+    // Hooves and claws, and a taur's hooves.
+    let details = body::details(&layout, colours.coat, &[], ends.hide_feet(&layout));
     pieces.push((details, material(colours::PAINTED)));
     // An aventail hangs from the helmet worn with it.
     let rim = worn.iter().find_map(|look| match look {
@@ -76,7 +79,7 @@ pub(in super::super) fn dressed(
             pieces.push((worn.placed(Quat::IDENTITY, |corner| corner + offset), stuff));
             bends.push(match cover {
                 Cover::Body => Bends::Body,
-                Cover::Arm => Bends::ByPlace,
+                Cover::Arm => Bends::Arms,
             });
         }
     }

@@ -2,29 +2,18 @@
 //! same hands `held_in_hands` puts things in, by kind of thing.
 
 use shared::blade::Hands;
-use shared::body::Side;
 use shared::combat::WeaponType;
 
 use super::super::Look;
-use super::held_of;
+use super::in_hands;
 use crate::common::wield::{Held, Wield};
 
 /// Everything held in these looks, by hand: the first in the right hand (a lone
 /// bow in the left), the second in the other, as `held_in_hands` places them.
 pub(in crate::item_art) fn wields(worn: &[Look]) -> Vec<Wield> {
-    let mut free = vec![Side::Right, Side::Left];
     let mut wields = Vec::new();
     let mut either = false;
-    for look in worn {
-        let Some(placed) = held_of(look) else {
-            continue;
-        };
-        if free.is_empty() {
-            break;
-        }
-        let wanted = if placed.left { Side::Left } else { Side::Right };
-        let at = free.iter().position(|&side| side == wanted).unwrap_or(0);
-        let side = free.remove(at);
+    for (side, look, _) in in_hands(worn) {
         let held = match look {
             Look::Blade { blade, .. } => {
                 either |= blade.form.hands == Hands::OneOrTwo;

@@ -66,6 +66,32 @@ pub(in crate::item_art) fn limb(triangles: &mut Vec<Triangle>, path: &[(Vec3, f3
     loft(triangles, &rings);
 }
 
+/// A round limb whose rings all face the same way round `side`, however far round it the
+/// path bends (`limb` twists where a path turns back on itself): a finger's.
+pub(in crate::item_art) fn tube(triangles: &mut Vec<Triangle>, path: &[(Vec3, f32)], side: Vec3) {
+    let rings: Vec<Vec<Vec3>> = (0..path.len())
+        .map(|at| {
+            let (place, radius) = path[at];
+            let along = way_at(path, at);
+            let across = (side - along * side.dot(along)).normalize_or(Vec3::Z);
+            let other = along.cross(across);
+            (0..ROUND)
+                .map(|point| {
+                    let angle = point as f32 / ROUND as f32 * TAU;
+                    place + (across * angle.cos() + other * angle.sin()) * radius
+                })
+                .collect()
+        })
+        .collect();
+    loft(triangles, &rings);
+}
+
+/// The way a path goes at one of its points, between the points either side.
+pub(in crate::item_art::body) fn way_at(path: &[(Vec3, f32)], at: usize) -> Vec3 {
+    let next = path[(at + 1).min(path.len() - 1)].0;
+    (next - path[at.saturating_sub(1)].0).normalize_or(Vec3::Y)
+}
+
 /// A ball stretched to these half sizes.
 pub(in crate::item_art) fn blob(triangles: &mut Vec<Triangle>, centre: Vec3, half: Vec3) {
     let rings: Vec<Vec<Vec3>> = (0..=HEAD_RINGS)

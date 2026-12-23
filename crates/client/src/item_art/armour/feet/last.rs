@@ -1,6 +1,6 @@
-//! The shape foot armour is built over: the bare foot as `item_art/body.rs` draws it
-//! (a stretched ball from heel to toes), made bigger by a lift for the shoe, with its
-//! front drawn out to the toe a piece has. A shoemaker's last, in millimetres.
+//! The shape foot armour is built over: the room a bare foot takes up
+//! (`item_art/foot_shape.rs`), made bigger by a lift for the shoe, with its front drawn
+//! out to the toe a piece has. A shoemaker's last, in millimetres.
 
 use std::f32::consts::FRAC_PI_2;
 
@@ -8,10 +8,15 @@ use bevy::prelude::*;
 use shared::armour::feet::Toe;
 use shared::body::{Frame, Joint, Side};
 
+use crate::item_art::foot_shape::FootShape;
+
 /// Where the toe's own shape starts, behind the toes' tips.
 const TOE_ZONE: f32 = 50.0;
 /// Room kept between a broad toe and the middle line, so a pair never meet.
 const BETWEEN: f32 = 4.0;
+
+/// How far from its ends a foot starts closing.
+const CLOSES: f32 = 30.0;
 
 /// One foot of a frame.
 pub(in crate::item_art) struct Foot<'a> {
@@ -39,27 +44,28 @@ impl Foot<'_> {
         self.point(Joint::Toes(self.side)).z
     }
 
-    /// The bare foot's half width, half height and middle height: the ball's half
-    /// sizes, as the body draws it.
-    fn ball(&self) -> (f32, f32, f32) {
-        let half_height = self.frame.ankle as f32 / 2.0;
-        let half_width = self.frame.ankle_radius as f32 * 1.3;
-        (half_width, half_height, half_height)
+    /// The room the bare foot takes up.
+    pub fn shape(&self) -> FootShape {
+        FootShape {
+            heel: self.heel(),
+            toes: self.toes(),
+            ankle: self.frame.ankle as f32,
+            half: FootShape::half_of(self.frame.ankle_radius as f32),
+        }
     }
 
     /// How far the bare foot reaches out from its middle line at this z and height,
     /// for tests: negative outside the foot.
     #[cfg(test)]
     pub fn bare_reach(&self, z: f32, y: f32) -> f32 {
-        let (wide, high, middle) = self.ball();
-        let half_long = (self.toes() - self.heel()) / 2.0;
-        let along = (z - (self.toes() + self.heel()) / 2.0) / half_long;
+        if z <= self.heel() || z >= self.toes() {
+            return -1.0;
+        }
+        let (wide, high, middle) = self.shape().section(z, 0.0);
         let up = (y - middle) / high;
-        let left = 1.0 - along * along - up * up;
-        if left <= 0.0 {
-            -1.0
-        } else {
-            wide * left.sqrt()
+        match up.abs() < 1.0 {
+            true => wide * (1.0 - up * up).sqrt(),
+            false => -1.0,
         }
     }
 }
@@ -101,13 +107,9 @@ impl Last<'_> {
         self.foot.heel() - self.lift
     }
 
-    /// The lifted ball's half width, half height and middle height at z.
+    /// The lifted foot's half width, half height and middle height at z.
     fn rounded(&self, z: f32) -> (f32, f32, f32) {
-        let (wide, high, middle) = self.foot.ball();
-        let half_long = (self.foot.toes() - self.foot.heel()) / 2.0 + self.lift;
-        let along = (z - (self.foot.toes() + self.foot.heel()) / 2.0) / half_long;
-        let s = (1.0 - along * along).max(0.0).sqrt();
-        ((wide + self.lift) * s, (high + self.lift) * s, middle)
+        self.foot.shape().section(z, self.lift)
     }
 
     /// The section's half width, half height and middle height at z.
@@ -130,8 +132,7 @@ impl Last<'_> {
             }
             _ => {
                 // Broad: widening and flattening, then closing round or square.
-                let (bare_wide, _, _) = self.foot.ball();
-                let broad = bare_wide * self.width / 100.0 + self.lift;
+                let broad = self.foot.shape().half * self.width / 100.0 + self.lift;
                 let grow = smooth(t / 0.6);
                 let close_from = if self.toe == Toe::CowMouth { 0.9 } else { 0.6 };
                 let closing = if t > close_from {
@@ -200,7 +201,10 @@ impl Last<'_> {
         let across = self.at(z, round + 0.02) - self.at(z, round - 0.02);
         let along = self.at(z + step, round) - self.at(z - step, round);
         let (_, _, middle) = self.section(z);
-        let from_middle = point - Vec3::new(self.foot.x(), middle, z);
+        // From inside the foot, not straight across it: where the heel and toes close,
+        // the way out is along the foot.
+        let inside = z.clamp(self.back() + CLOSES, self.tip() - CLOSES);
+        let from_middle = point - Vec3::new(self.foot.x(), middle, inside);
         let mut out = across.cross(along).normalize_or(Vec3::ZERO);
         if out == Vec3::ZERO {
             out = from_middle.normalize_or(Vec3::Y);

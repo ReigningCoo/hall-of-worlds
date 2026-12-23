@@ -236,7 +236,9 @@ impl Cloth<'_> {
             let z = Self::between(back + 1.0, tip - 1.0, v);
             let (wide, high, middle) = last.section(z);
             let angle = u * TAU;
-            let point = Vec3::new(x + wide * angle.cos(), middle + high * angle.sin(), z);
+            // Flat underneath, as the foot is.
+            let y = (middle + high * angle.sin()).max(-lift);
+            let point = Vec3::new(x + wide * angle.cos(), y, z);
             let out = Vec3::new(
                 angle.cos() / wide.max(1.0),
                 angle.sin() / high.max(1.0),

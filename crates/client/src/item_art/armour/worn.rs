@@ -25,11 +25,10 @@ pub(in crate::item_art) fn worn(
         }
     };
     match look {
-        Look::Hands { hands: l, quality } => {
-            add(hands::build_pair(&l.form, frame, l.digits), &|s| {
-                hands::material_of(s, &l.form, *quality)
-            })
-        }
+        Look::Hands { hands: l, quality } => add(
+            hands::build_pair(&l.form, frame, l.digits, wearer.grips),
+            &|s| hands::material_of(s, &l.form, *quality),
+        ),
         Look::Shoulders {
             shoulders: l,
             quality,
@@ -87,7 +86,9 @@ pub(in crate::item_art) fn worn(
                 .map(|(triangles, material)| (triangles, material, Cover::Body))
                 .collect();
         }
-        Look::Set { set: l, quality } => return set::build(&l.form, frame, l.digits, *quality),
+        Look::Set { set: l, quality } => {
+            return set::build(&l.form, frame, (l.digits, wearer.grips), *quality);
+        }
         _ => {}
     }
     all

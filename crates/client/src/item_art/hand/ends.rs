@@ -1,0 +1,76 @@
+//! What the ends of a body's limbs are like as it is dressed: how its hands are held,
+//! and whether its fingers and toes are out of sight.
+
+use shared::armour::feet::{FeetForm, FeetPiece};
+use shared::armour::hands::Fingers;
+use shared::body::{Feet, Layout};
+use shared::clothing::{self, Garment};
+use shared::underclothes::{Garment as UnderGarment, HoseFeet};
+
+use super::super::Look;
+use super::Grips;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(in crate::item_art) struct Ends {
+    pub(in crate::item_art) grips: Grips,
+    /// Fingers wholly inside gloves or gauntlets, so not drawn.
+    pub(in crate::item_art) gloved: bool,
+    /// Toes wholly inside shoes or hose, so not drawn.
+    shod: bool,
+    /// In shoes with no back.
+    backless: bool,
+}
+
+impl Ends {
+    pub(in crate::item_art) fn of(worn: &[Look]) -> Self {
+        let mut ends = Self {
+            grips: Grips::of(worn),
+            ..Self::default()
+        };
+        for look in worn {
+            match look {
+                Look::Feet { feet, .. } => ends.shod |= covers_toes(&feet.form),
+                Look::Hands { hands, .. } => ends.gloved |= hands.form.fingers != Fingers::Open,
+                Look::Set { set, .. } => {
+                    ends.gloved |= (set.form.hands.as_ref())
+                        .is_some_and(|hands| hands.fingers != Fingers::Open);
+                    ends.shod |= set.form.feet.as_ref().is_some_and(covers_toes);
+                }
+                Look::Clothing { clothing, .. } => {
+                    if let Garment::Gloves(gloves) = &clothing.form.garment {
+                        ends.gloved |= gloves.fingers != clothing::Fingers::Fingerless;
+                    }
+                }
+                Look::Under { under, .. } => {
+                    ends.shod |= match &under.form.garment {
+                        UnderGarment::Hose(hose) => hose.feet == HoseFeet::Footed,
+                        UnderGarment::Socks(_) => true,
+                        _ => false,
+                    };
+                }
+                Look::Footwear { footwear, .. } if !footwear.form.open() => {
+                    match footwear.form.backless {
+                        true => ends.backless = true,
+                        false => ends.shod = true,
+                    }
+                }
+                _ => {}
+            }
+        }
+        ends
+    }
+
+    /// Whether what is worn hides this body's toes, claws or hooves, so they are not
+    /// drawn. A hoof or a bird's foot is seen from behind in backless shoes.
+    pub(in crate::item_art) fn hide_feet(&self, layout: &Layout) -> bool {
+        self.shod || self.backless && !matches!(layout.parts.feet, Feet::Hooves | Feet::Talons)
+    }
+}
+
+/// Whether foot armour goes over the toes too.
+fn covers_toes(feet: &FeetForm) -> bool {
+    match feet.piece {
+        FeetPiece::Sabatons | FeetPiece::MailShoes => true,
+        FeetPiece::FootGuards => feet.toes && !feet.bare_toes(),
+    }
+}

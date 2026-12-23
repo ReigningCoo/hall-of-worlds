@@ -9,6 +9,7 @@ use shared::item::Quality;
 
 use super::{Cover, Model, arms, feet, hands, head, legs, neck, shoulders, torso, waist};
 use crate::item_art::body::{Shaped, Triangle};
+use crate::item_art::hand::Grips;
 use crate::item_art::{CAMERA_AT, CAMERA_UP, OUTLINE_PIXELS, Part, SetLook, VIEW_WIDTH};
 
 /// How many of a picture's pixels are one cell, for the margin's sake.
@@ -26,11 +27,12 @@ pub(in crate::item_art) type Coloured = Vec<(Vec<Triangle>, StandardMaterial)>;
 pub(in crate::item_art) type Covered = Vec<(Vec<Triangle>, StandardMaterial, Cover)>;
 
 /// Every piece of a set built on this frame, as worn, each part with its material.
-/// `digits` is how many digits each hand has, for its gauntlets.
+/// `digits` is how many digits each hand has, and `grips` how they are held, for its
+/// gauntlets.
 pub(in crate::item_art) fn build(
     form: &SetForm,
     frame: &Frame,
-    digits: u8,
+    (digits, grips): (u8, Grips),
     quality: Option<Quality>,
 ) -> Covered {
     let mut all = Covered::new();
@@ -64,7 +66,7 @@ pub(in crate::item_art) fn build(
         });
     }
     if let Some(piece) = &form.hands {
-        let model = hands::build_pair(piece, frame, digits);
+        let model = hands::build_pair(piece, frame, digits, grips);
         add(model, &|s| hands::material_of(s, piece, quality));
     }
     if let Some(piece) = &form.shoulders {
@@ -96,7 +98,7 @@ pub(in crate::item_art) fn set_parts(
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
     let frame = Frame::of(CreatureKind::Human).expect("people have a frame");
-    let pieces = (build(&look.form, &frame, look.digits, quality).into_iter())
+    let pieces = (build(&look.form, &frame, (look.digits, Grips::FLAT), quality).into_iter())
         .map(|(triangles, material, _)| (triangles, material))
         .collect();
     fit(pieces, look.cells, TURN, meshes, materials)

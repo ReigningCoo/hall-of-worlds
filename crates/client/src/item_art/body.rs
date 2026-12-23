@@ -6,6 +6,7 @@ use bevy::prelude::*;
 use shared::body::{Hair, Layout, Limb, Role};
 
 use super::colours::{Colours, FLESH, PAINTED, material};
+use super::hand::Ends;
 use super::{CAMERA_AT, CAMERA_UP, OUTLINE_PIXELS, Part, VIEW_WIDTH};
 
 mod animal;
@@ -64,7 +65,7 @@ pub(super) use morph::{morph_parts, pieces as bare_pieces};
 use neck_and_head::{head_of, neck_and_head};
 pub(super) use person::underwear;
 pub(super) use shaped::{Shaped, mesh_of, mesh_with};
-pub(super) use shapes::{blob, limb, loft};
+pub(super) use shapes::{blob, limb, loft, tube};
 pub(super) use skin::{Skin, is_person};
 pub(super) use tack::{Hold, tack_on};
 pub(super) use tail::tail_path;
@@ -123,9 +124,9 @@ pub(super) fn build(layout: &Layout) -> Shaped {
 /// The same with the arms' skin apart, as a dressed body bends them apart (the
 /// rest never with the forearms or hands, as what is worn over it): the rest,
 /// the arms, and a people's underwear, with a top or not.
-fn build_apart(layout: &Layout, top: bool) -> [Shaped; 3] {
+fn build_apart(layout: &Layout, top: bool, ends: Ends) -> [Shaped; 3] {
     if skin::is_person(layout) {
-        return person::build_apart(layout, top);
+        return person::build_apart(layout, top, ends);
     }
     let (mut rest, mut arms) = (Vec::new(), Vec::new());
     trunk_and_coat(&mut rest, layout);
@@ -180,9 +181,9 @@ pub(super) fn build_coated(layout: &Layout) -> (Shaped, Shaped) {
 
 /// As `build_coated`, the arms' skin and the underwear apart (`build_apart`): the rest,
 /// the arms, the underwear and the coat.
-pub(super) fn build_coated_apart(layout: &Layout, top: bool) -> [Shaped; 4] {
+pub(super) fn build_coated_apart(layout: &Layout, top: bool, ends: Ends) -> [Shaped; 4] {
     let upper = layout.upper_body();
-    let [rest, arms, underwear] = build_apart(upper.as_ref().unwrap_or(layout), top);
+    let [rest, arms, underwear] = build_apart(upper.as_ref().unwrap_or(layout), top, ends);
     let coat = upper.map_or_else(Shaped::default, |_| lower_coat(layout));
     [rest, arms, underwear, coat]
 }

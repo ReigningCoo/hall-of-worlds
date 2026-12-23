@@ -15,6 +15,7 @@ use super::animal_sheets;
 use super::sheets::{Rows, chosen, drawn, fingerprints, numbers, on, raster::Shown, save_all};
 use crate::item_art::{Look, character_look_at};
 
+mod ends;
 pub(in crate::item_art) mod sets;
 
 /// Whether this body wears things: a people's, or a taur's upper one.
@@ -29,11 +30,16 @@ pub(super) fn look_of(kind: CreatureKind, worn: &[WornLook]) -> Look {
 
 fn look_as(kind: CreatureKind, gender: Gender, worn: &[WornLook]) -> Look {
     let looks = Appearance::default();
-    character_look_at(kind, gender, Stage::Adult, &looks, worn).expect("a people")
+    // Gloves made for its own hands.
+    let fingers = kind.def().fingers();
+    let worn: Vec<WornLook> = (worn.iter().cloned())
+        .map(|worn| WornLook { fingers, ..worn })
+        .collect();
+    character_look_at(kind, gender, Stage::Adult, &looks, &worn).expect("a people")
 }
 
-/// A people bare, a man and a woman, then in every set.
-fn rows(kind: CreatureKind) -> Vec<(String, Look)> {
+/// A people bare, a man and a woman, then in every set of what is being looked at.
+fn rows(kind: CreatureKind, shown: Shown) -> Vec<(String, Look)> {
     let look = |worn: &[_]| look_of(kind, worn);
     let mut rows = vec![
         ("Bare".to_string(), look(&[])),
@@ -42,17 +48,19 @@ fn rows(kind: CreatureKind) -> Vec<(String, Look)> {
     if on("HOW_DEBUG_SHEETS_BARE") {
         return rows;
     }
-    rows.extend(
-        sets::all()
-            .into_iter()
-            .map(|(name, set)| (name, look(&set))),
-    );
+    let sets = match shown {
+        Shown::Hands => ends::hands(),
+        Shown::Feet => ends::feet(),
+        _ => sets::all(),
+    };
+    rows.extend((sets.into_iter()).map(|(name, set)| (name, look(&set))));
     rows
 }
 
 /// Draws a sheet of each people into the folder `HOW_DEBUG_SHEETS`, with the same
 /// `_ONLY`, `_LEGS` and `_HEADS` as animals' and close up on the trunk with
-/// `HOW_DEBUG_SHEETS_TRUNK=true`, only bare with
+/// `HOW_DEBUG_SHEETS_TRUNK=true`, on the hands or the feet, holding and wearing other
+/// things, with `HOW_DEBUG_SHEETS_HANDS=true` or `_FEET=true`, only bare with
 /// `HOW_DEBUG_SHEETS_BARE=true`; `numbers.txt` as theirs; and `others.txt`, a number for
 /// every other body's meshes.
 #[test]
@@ -64,11 +72,13 @@ fn draw_people_sheets() {
         _ if on("HOW_DEBUG_SHEETS_LEGS") => Shown::Legs,
         _ if on("HOW_DEBUG_SHEETS_HEADS") => Shown::Head,
         _ if on("HOW_DEBUG_SHEETS_TRUNK") => Shown::Trunk,
+        _ if on("HOW_DEBUG_SHEETS_HANDS") => Shown::Hands,
+        _ if on("HOW_DEBUG_SHEETS_FEET") => Shown::Feet,
         _ => Shown::Whole,
     };
     let peoples: Vec<Rows> = drawn()
         .filter(|kind| is_people(*kind) && chosen(*kind))
-        .map(|kind| (kind, rows(kind)))
+        .map(|kind| (kind, rows(kind, shown)))
         .collect();
     std::fs::write(folder.join("numbers.txt"), numbers(&peoples)).expect("written");
     let others = drawn().filter(|kind| !is_people(*kind));

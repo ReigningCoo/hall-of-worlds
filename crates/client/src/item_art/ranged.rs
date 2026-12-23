@@ -100,8 +100,9 @@ pub(super) fn parts(
         .collect()
 }
 
-/// Where a weapon is held, in its model's millimetres, and how.
-fn hold_of(look: &RangedLook) -> (Vec2, Hold, bool) {
+/// Where a weapon is held, in its model's millimetres, and how; whether in the left hand
+/// when it is the only thing held.
+pub(super) fn hold_of(look: &RangedLook) -> (Vec2, Hold, bool) {
     let form = &look.form;
     let long = f32::from(form.length);
     let bottom = -long / 2.0;
@@ -128,7 +129,7 @@ fn hold_of(look: &RangedLook) -> (Vec2, Hold, bool) {
 pub(super) fn held(look: &RangedLook, quality: Option<Quality>) -> Held {
     let (model, _) = build(look);
     let palette = palette(look, quality);
-    let (grip, hold, left) = hold_of(look);
+    let (grip, hold, _) = hold_of(look);
     let pieces = model::STUFFS
         .iter()
         .zip(model.triangles)
@@ -139,7 +140,6 @@ pub(super) fn held(look: &RangedLook, quality: Option<Quality>) -> Held {
         pieces,
         grip: grip.extend(0.0),
         hold,
-        left,
     }
 }
 

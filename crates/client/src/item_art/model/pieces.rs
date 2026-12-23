@@ -5,6 +5,7 @@ use shared::body::{Hair, Layout};
 
 use super::super::body::{Hold, Shaped, Triangle, bare_pieces, great_eye, tack_on};
 use super::super::colours::{Colours, FLESH, PAINTED, jelly, material};
+use super::super::hand::Grips;
 use super::super::morph::blend_colours;
 use super::super::{Look, character};
 use super::bones::BodyPart;
@@ -12,11 +13,13 @@ use super::bones::BodyPart;
 /// How a piece of a model moves.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::item_art) enum Bends {
-    /// With the body by place: the skin, hair, and what is worn on the arms.
+    /// With the body by place: the skin and hair.
     ByPlace,
     /// By place but never with the forearms or hands: what is worn on the body,
     /// so a hem by the hands stays put when they are raised.
     Body,
+    /// By place but never with the legs: the arms' skin, and what is worn on them.
+    Arms,
     /// By place, folded wings too: feathers.
     Feathers,
     /// Whole with this body part (`BodyPart`): what is held, slung or hung.
@@ -28,6 +31,8 @@ pub(in crate::item_art) enum Bends {
 /// coat, then the arms'
 /// skin and markings.
 const SKIN_PIECES: usize = 6;
+/// Where the arms' are among those.
+const ARM_PIECES: usize = 4;
 
 /// One piece of a model.
 pub(super) struct Piece {
@@ -43,6 +48,10 @@ pub(super) struct Pieces {
     /// The skin and any coat alone: the body's closed surface, without what is worn
     /// or sheets of hair (whose inner faces would look hidden by the body).
     pub(super) skin: Vec<Triangle>,
+    /// The same of the arms, where they are apart from the rest.
+    pub(super) arms: Vec<Triangle>,
+    /// How its hands are held.
+    pub(super) grips: Grips,
     /// The body as built, at its real size, for telling which part each point is on.
     pub(super) layout: Layout,
 }
@@ -69,14 +78,20 @@ pub(super) fn pieces(look: &Look) -> Option<Pieces> {
                     bends,
                 })
                 .collect();
-            let skin = (pieces[..SKIN_PIECES].iter())
-                .flat_map(|piece| &piece.shaped.triangles)
-                .copied()
-                .collect();
+            let surface = |pieces: &[Piece]| -> Vec<Triangle> {
+                (pieces.iter())
+                    .flat_map(|piece| &piece.shaped.triangles)
+                    .copied()
+                    .collect()
+            };
+            let skin = surface(&pieces[..ARM_PIECES]);
+            let arms = surface(&pieces[ARM_PIECES..SKIN_PIECES]);
             pieces.retain(|piece| !piece.shaped.is_empty());
             Some(Pieces {
                 pieces,
                 skin,
+                arms,
+                grips: Grips::of(worn),
                 layout: standing,
             })
         }
@@ -173,6 +188,8 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
     Pieces {
         pieces,
         skin: surface,
+        arms: Vec::new(),
+        grips: Grips::default(),
         layout: *layout,
     }
 }

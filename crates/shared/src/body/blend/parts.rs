@@ -28,6 +28,7 @@ pub(super) fn blend(a: &Parts, b: &Parts, t: i32) -> Parts {
         sting: either(late, a.sting, b.sting),
         abdomen: mix(a.abdomen, b.abdomen, t),
         feet: either(late, a.feet, b.feet),
+        digits: either(late, a.digits, b.digits),
         toes: either(late, a.toes, b.toes),
         sprawl: either(late, a.sprawl, b.sprawl),
         slither: either(late, a.slither, b.slither),

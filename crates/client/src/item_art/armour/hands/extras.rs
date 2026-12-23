@@ -6,13 +6,13 @@ use shared::armour::{Construction, Style};
 use std::f32::consts::PI;
 
 use super::super::{Model, Stuff};
-use super::{Arc, Axes, Shape, across, add_arc};
+use super::{Arc, Axes, Digit, Shape, across, add_arc};
 use crate::item_art::body::limb;
 
 /// Spikes or studs on the knuckles, a bar, a disc, claws.
 pub(super) fn add_extras(model: &mut Model, form: &HandsForm, shape: &Shape, axes: &Axes) {
     let out = shape.thick / 2.0 + 9.0;
-    let knuckle_lines: Vec<Vec3> = shape.fingers.iter().map(|&(knuckle, _)| knuckle).collect();
+    let knuckle_lines: Vec<Vec3> = shape.fingers.iter().map(Digit::root).collect();
     match form.knuckles {
         Knuckles::Plain => {}
         Knuckles::Spiked if form.construction == Construction::Leather => {
@@ -58,15 +58,16 @@ pub(super) fn add_extras(model: &mut Model, form: &HandsForm, shape: &Shape, axe
         }
     }
     if form.claws {
-        for &(_, tip) in &shape.fingers {
-            let along = (tip - shape.fingers[0].0).normalize();
+        for digit in &shape.fingers {
+            let (tip, along) = digit.at(digit.length());
+            let (out, _) = across(along, axes);
             let r = shape.finger * 0.55;
             limb(
                 model.of(Stuff::Main),
                 &[
                     (tip, r),
-                    (tip + along * 20.0 - axes.out * 6.0, r * 0.6),
-                    (tip + along * 32.0 - axes.out * 16.0, 0.5),
+                    (tip + along * 20.0 - out * 6.0, r * 0.6),
+                    (tip + along * 32.0 - out * 16.0, 0.5),
                 ],
             );
         }
@@ -95,10 +96,8 @@ pub(super) fn add_tekko(model: &mut Model, shape: &Shape, axes: &Axes) {
     };
     add_arc(model, Stuff::Main, &top, axes, 2.0);
     // The loop, round the middle finger.
-    let middle = shape.fingers[shape.fingers.len() / 3];
-    let along = (middle.1 - middle.0).normalize();
+    let (centre, along) = shape.fingers[shape.fingers.len() / 3].at(18.0);
     let (out, forward) = across(along, axes);
-    let centre = middle.0 + along * 18.0;
     let mut path: Vec<(Vec3, f32)> = (0..12)
         .map(|at| {
             let angle = at as f32 / 12.0 * 2.0 * PI;
@@ -138,13 +137,13 @@ pub(super) fn add_scales(model: &mut Model, shape: &Shape, axes: &Axes) {
         }
     }
     let mut lines = shape.fingers.clone();
-    lines.push(shape.thumb_line);
-    for (root, tip) in lines {
-        let length = root.distance(tip);
+    lines.push(shape.thumb.clone());
+    for digit in lines {
+        let length = digit.length();
         let count = (length / 10.0) as usize;
         for at in 0..count {
-            let from = root.lerp(tip, at as f32 / count as f32);
-            let to = from + (tip - root).normalize() * 14.0;
+            let (from, along) = digit.at(length * at as f32 / count as f32);
+            let to = from + along * 14.0;
             let r = shape.finger + 2.5 + (count - at) as f32 * 0.3;
             let arc = Arc {
                 from,

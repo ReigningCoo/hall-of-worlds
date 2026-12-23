@@ -46,7 +46,7 @@ impl CreatureModels {
         }
         let built = pieces::pieces(look)?;
         let rig = rig::rig_of(&built.layout);
-        let weigher = weights::Weigher::of(&rig, &built.layout);
+        let weigher = weights::Weigher::of(&rig, &built.layout, built.grips);
         let bones = bones::Bones::of(&built.layout);
         let struck = struck::struck_areas(&built.layout);
         let held = match look {
@@ -71,6 +71,7 @@ impl CreatureModels {
             let moves = match piece.bends {
                 pieces::Bends::ByPlace => Moves::ByPlace,
                 pieces::Bends::Body => Moves::Body,
+                pieces::Bends::Arms => Moves::Arms,
                 pieces::Bends::Feathers => Moves::Feathers,
                 pieces::Bends::With(part) => rig.joint_of(part).map_or(Moves::ByPlace, Moves::With),
             };
@@ -86,7 +87,10 @@ impl CreatureModels {
             ));
             hull.push((piece.shaped.triangles.as_slice(), moves));
         }
-        let skin = [(built.skin.as_slice(), Moves::ByPlace)];
+        let skin = [
+            (built.skin.as_slice(), Moves::ByPlace),
+            (built.arms.as_slice(), Moves::Arms),
+        ];
         let model = TokenModel(Arc::new(ModelMeshes {
             parts,
             hull: meshes.add(mesh::hull_mesh(&hull, &weigher, bounds)),
