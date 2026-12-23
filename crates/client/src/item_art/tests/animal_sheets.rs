@@ -6,7 +6,6 @@
 //! graphics card is needed.
 
 use std::path::PathBuf;
-use std::time::Instant;
 
 use shared::body::{Layout, Role};
 use shared::creature::CreatureKind;
@@ -16,12 +15,8 @@ use shared::material::Material;
 use shared::sheet::{Appearance, Marks};
 use shared::tack::{Tack, TackForm, may_wear};
 
+use super::sheets::{Rows, chosen, drawn, fingerprints, numbers, on, raster::Shown, save_all};
 use crate::item_art::{Look, character_look_at};
-
-mod model;
-mod raster;
-
-use raster::Shown;
 
 /// Whether this body is one of the four-legged animals these sheets are about.
 fn is_animal(layout: &Layout) -> bool {
@@ -30,7 +25,7 @@ fn is_animal(layout: &Layout) -> bool {
 
 /// Each look worth a row, with its name; tack on what isn't one of these animals too
 /// with `others`.
-fn rows(kind: CreatureKind, others: bool) -> Vec<(String, Look)> {
+pub(super) fn rows(kind: CreatureKind, others: bool) -> Vec<(String, Look)> {
     let mut rows: Vec<(String, Look)> = Vec::new();
     for stage in [Stage::Adult, Stage::Juvenile, Stage::Young] {
         for gender in [Gender::Male, Gender::Female, Gender::Neutral] {
@@ -84,8 +79,6 @@ fn rows(kind: CreatureKind, others: bool) -> Vec<(String, Look)> {
 fn draw_animal_sheets() {
     let folder = PathBuf::from(std::env::var("HOW_DEBUG_SHEETS").expect("HOW_DEBUG_SHEETS"));
     std::fs::create_dir_all(&folder).expect("the folder");
-    let only = std::env::var("HOW_DEBUG_SHEETS_ONLY").unwrap_or_default();
-    let on = |name: &str| std::env::var(name).is_ok_and(|on| on == "true");
     let tack = on("HOW_DEBUG_SHEETS_TACK");
     let shown = match () {
         _ if on("HOW_DEBUG_SHEETS_LEGS") => Shown::Legs,
@@ -97,65 +90,22 @@ fn draw_animal_sheets() {
         rows.retain(|(_, look)| !tack || matches!(look, Look::Body { tack: Some(_), .. }));
         rows
     };
-    let animals: Vec<(CreatureKind, Vec<(String, Look)>)> = CreatureKind::ALL
+    let animals: Vec<Rows> = CreatureKind::ALL
         .into_iter()
         .filter(|kind| match tack {
             true => may_wear(*kind, Tack::Collar),
             false => Layout::of(*kind).is_some_and(|layout| is_animal(&layout)),
         })
-        .filter(|kind| only.is_empty() || only.split(',').any(|name| name == format!("{kind:?}")))
+        .filter(|kind| chosen(*kind))
         .map(|kind| (kind, rows(kind)))
         .collect();
     std::fs::write(folder.join("numbers.txt"), numbers(&animals)).expect("written");
     std::fs::write(folder.join("others.txt"), others()).expect("written");
-    std::thread::scope(|scope| {
-        for animals in animals.chunks(animals.len().div_ceil(6).max(1)) {
-            let folder = &folder;
-            scope.spawn(move || {
-                for (kind, rows) in animals {
-                    raster::sheet(rows, shown).save(&folder.join(format!("{kind:?}.png")));
-                }
-            });
-        }
-    });
+    save_all(&animals, shown, &folder);
 }
 
-/// A line for each row in turn, then the whole.
-fn numbers(animals: &[(CreatureKind, Vec<(String, Look)>)]) -> String {
-    let mut lines = String::new();
-    let (mut every, mut all, mut slowest) = (0.0, 0, 0.0_f32);
-    for (kind, rows) in animals {
-        for (name, look) in rows {
-            let took = (0..3).map(|_| {
-                let start = Instant::now();
-                std::hint::black_box(model::built(look));
-                start.elapsed().as_secs_f32() * 1000.0
-            });
-            let took = took.fold(f32::MAX, f32::min);
-            let count = model::built(look).triangles();
-            every += took;
-            all += count;
-            slowest = slowest.max(took);
-            lines += &format!("{kind:?}, {name}: {count} triangles, {took:.2} ms\n");
-        }
-    }
-    lines += &format!("All: {all} triangles, {every:.1} ms, slowest {slowest:.2} ms\n");
-    lines
-}
-
-/// A line for each body that isn't one of these animals.
+/// A line for each look of each body that isn't one of these animals.
 fn others() -> String {
-    let mut lines = String::new();
-    for kind in CreatureKind::ALL {
-        if Layout::of(kind).is_none_or(|layout| is_animal(&layout)) {
-            continue;
-        }
-        for (name, look) in rows(kind, false) {
-            lines += &format!(
-                "{kind:?}, {name}: {:016x}\n",
-                model::built(&look).fingerprint()
-            );
-        }
-    }
-    lines
+    let others = drawn().filter(|kind| Layout::of(*kind).is_none_or(|layout| !is_animal(&layout)));
+    fingerprints(others.map(|kind| (kind, rows(kind, false))))
 }

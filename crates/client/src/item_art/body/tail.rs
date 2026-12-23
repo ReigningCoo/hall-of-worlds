@@ -135,6 +135,10 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
         [(0.07, 0.13), (0.5, 0.21), (0.97, 0.22)]
     } else if level {
         [(0.15, 0.25), (0.55, 0.35), (0.95, 0.4)]
+    } else if super::skin::is_person(layout) {
+        // Held out behind to balance, high enough not to hang into sight between the
+        // legs from in front.
+        [(0.01, 0.35), (0.03, 0.72), (0.06, 1.0)]
     } else {
         [(0.25, 0.35), (0.45, 0.75), (0.5, 1.0)]
     };

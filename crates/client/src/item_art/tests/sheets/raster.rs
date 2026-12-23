@@ -9,10 +9,12 @@ use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
-use super::model::{Face, built, head_of};
+use super::model::{Face, built, head_of, trunk_of};
+use crate::animation::Moment::{self, Sitting, Standing, Walking};
 use crate::item_art::Look;
 
-/// A drawing's side in pixels, and how many times finer it is worked out.
+/// A drawing's side in pixels, unless `HOW_DEBUG_SHEETS_SIDE` says otherwise, and how
+/// many times finer it is worked out.
 const SIDE: usize = 300;
 const FINER: usize = 2;
 /// How far from above it is seen.
@@ -20,36 +22,38 @@ const TILT: f32 = 0.2;
 /// Each place it is seen from, as a turn from facing whoever looks, and the moment
 /// of its walk: its side, front and rear, from three-quarters behind and in front,
 /// then walking, from the side and behind.
-const VIEWS: [(f32, Option<f32>); 8] = [
-    (PI / 2.0, None),
-    (0.0, None),
-    (PI, None),
-    (2.4, None),
-    (0.75, None),
-    (PI / 2.0, Some(0.1)),
-    (2.4, Some(0.35)),
-    (PI / 2.0, Some(0.6)),
+const VIEWS: [(f32, Moment); 8] = [
+    (PI / 2.0, Standing),
+    (0.0, Standing),
+    (PI, Standing),
+    (2.4, Standing),
+    (0.75, Standing),
+    (PI / 2.0, Walking(0.1)),
+    (2.4, Walking(0.35)),
+    (PI / 2.0, Walking(0.6)),
 ];
 
 /// What a sheet shows of each animal.
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum Shown {
+pub(in crate::item_art::tests) enum Shown {
     Whole,
     Legs,
     Head,
+    /// From the knees to the chin, a people's.
+    Trunk,
 }
 
 /// Close up on the legs instead: the end of the body looked at, too (the fore end if it
 /// is true), as large as the half of it nearest the ground.
-const LEG_VIEWS: [(f32, Option<f32>, bool); 8] = [
-    (PI / 2.0, None, false),
-    (PI / 2.0, None, true),
-    (0.0, None, true),
-    (PI, None, false),
-    (2.4, None, false),
-    (0.75, None, true),
-    (PI / 2.0, Some(0.1), false),
-    (PI / 2.0, Some(0.1), true),
+const LEG_VIEWS: [(f32, Moment, bool); 8] = [
+    (PI / 2.0, Standing, false),
+    (PI / 2.0, Standing, true),
+    (0.0, Standing, true),
+    (PI, Standing, false),
+    (2.4, Standing, false),
+    (0.75, Standing, true),
+    (PI / 2.0, Walking(0.1), false),
+    (PI / 2.0, Walking(0.1), true),
 ];
 
 /// Close up on the head instead: its side, turning to the front, then from behind.
@@ -63,34 +67,45 @@ enum Close {
 }
 
 /// Pixels in rows, each a light's red, green and blue.
-pub(super) struct Sheet {
+pub(in crate::item_art::tests) struct Sheet {
     wide: usize,
     pixels: Vec<Vec3>,
 }
 
-pub(super) fn sheet(rows: &[(String, Look)], shown: Shown) -> Sheet {
-    let wide = SIDE * VIEWS.len();
+pub(in crate::item_art::tests) fn sheet(rows: &[(String, Look)], shown: Shown) -> Sheet {
+    let one = (std::env::var("HOW_DEBUG_SHEETS_SIDE").ok())
+        .map_or(SIDE, |side| side.parse().expect("pixels"));
+    let wide = one * VIEWS.len();
     let mut sheet = Sheet {
         wide,
-        pixels: vec![Vec3::ZERO; wide * SIDE * rows.len()],
+        pixels: vec![Vec3::ZERO; wide * one * rows.len()],
     };
     for (row, (_, look)) in rows.iter().enumerate() {
         let built = built(look);
         let views = match shown {
-            Shown::Whole => VIEWS.map(|(turn, walking)| (turn, walking, None)),
+            Shown::Whole => VIEWS.map(|(turn, moment)| (turn, moment, None)),
             Shown::Legs => {
-                LEG_VIEWS.map(|(turn, walking, fore)| (turn, walking, Some(Close::Legs { fore })))
+                LEG_VIEWS.map(|(turn, moment, fore)| (turn, moment, Some(Close::Legs { fore })))
+            }
+            Shown::Trunk => {
+                let close = trunk_of(look).map(|(middle, across)| Close::Around { middle, across });
+                VIEWS.map(|(turn, moment)| (turn, moment, close))
             }
             Shown::Head => {
                 let close = head_of(look).map(|(middle, across)| Close::Around { middle, across });
-                HEAD_TURNS.map(|turn| (turn, None, close))
+                HEAD_TURNS.map(|turn| (turn, Standing, close))
             }
         };
-        for (column, (turn, walking, close)) in views.into_iter().enumerate() {
-            let drawn = drawing(built.faces(walking), turn, close);
-            for y in 0..SIDE {
-                let from = (row * SIDE + y) * wide + column * SIDE;
-                sheet.pixels[from..from + SIDE].copy_from_slice(&drawn[y * SIDE..(y + 1) * SIDE]);
+        for (column, (turn, moment, close)) in views.into_iter().enumerate() {
+            // Sat down where it would stand, if asked.
+            let moment = match moment {
+                Standing if super::on("HOW_DEBUG_SHEETS_SITTING") => Sitting,
+                moment => moment,
+            };
+            let drawn = drawing(built.faces(moment), turn, close, one);
+            for y in 0..one {
+                let from = (row * one + y) * wide + column * one;
+                sheet.pixels[from..from + one].copy_from_slice(&drawn[y * one..(y + 1) * one]);
             }
         }
     }
@@ -99,14 +114,14 @@ pub(super) fn sheet(rows: &[(String, Look)], shown: Shown) -> Sheet {
 
 /// One model from one place, as large as fits whichever way it is turned, or close up
 /// on part of it.
-fn drawing(mut faces: Vec<Face>, turn: f32, close: Option<Close>) -> Vec<Vec3> {
+fn drawing(mut faces: Vec<Face>, turn: f32, close: Option<Close>, one: usize) -> Vec<Vec3> {
     let view = Quat::from_rotation_x(TILT) * Quat::from_rotation_y(turn);
     let (mut low, mut high) = (Vec3::MAX, Vec3::MIN);
     for corner in faces.iter().flat_map(|face| face.corners) {
         (low, high) = (low.min(corner), high.max(corner));
     }
     let mut middle = (low + high) / 2.0;
-    let side = SIDE * FINER;
+    let side = one * FINER;
     let mut scale = side as f32 * 0.95 / (high - low).max_element();
     if let Some(Close::Around {
         middle: about,
@@ -139,9 +154,9 @@ fn drawing(mut faces: Vec<Face>, turn: f32, close: Option<Close>) -> Vec<Vec3> {
         face.normals = face.normals.map(|normal| view * normal);
         fill(&mut pixels, &mut depths, side, face);
     }
-    (0..SIDE * SIDE)
+    (0..one * one)
         .map(|at| {
-            let (x, y) = (at % SIDE * FINER, at / SIDE * FINER);
+            let (x, y) = (at % one * FINER, at / one * FINER);
             let sum = (0..FINER * FINER)
                 .map(|sub| pixels[(y + sub / FINER) * side + x + sub % FINER])
                 .sum::<Vec3>();
@@ -188,7 +203,7 @@ fn fill(pixels: &mut [Vec3], depths: &mut [f32], side: usize, face: &Face) {
 }
 
 impl Sheet {
-    pub(super) fn save(&self, path: &Path) {
+    pub(in crate::item_art::tests) fn save(&self, path: &Path) {
         let bytes: Vec<u8> = (self.pixels.iter())
             .flat_map(|light| {
                 Color::linear_rgb(light.x, light.y, light.z)

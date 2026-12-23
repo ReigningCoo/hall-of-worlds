@@ -65,14 +65,37 @@ struct Frozen {
     act: Option<f32>,
 }
 
-/// Where a walk takes each joint of a rig at this moment of its stride (0 to 1), as
-/// matrices over points at rest, for other modules' tests.
+/// What a body is doing at the moment another module's test looks at it.
 #[cfg(test)]
-pub(crate) fn walking_joints_for_tests(rig: &crate::common::Rig, phase: f32) -> Vec<Mat4> {
-    let mut walker = stride::Walker::new(0.0);
-    walker.freeze(phase, apply::FROZEN_PACE);
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Moment {
+    Standing,
+    /// This far through its stride, 0 to 1.
+    Walking(f32),
+    /// On a chair, for those who can; others stand.
+    Sitting,
+}
+
+/// Where each joint of a rig is at a moment, as matrices over points at rest, for other
+/// modules' tests.
+#[cfg(test)]
+pub(crate) fn joints_for_tests(rig: &crate::common::Rig, moment: Moment) -> Vec<Mat4> {
     let count = rig.joints.len();
-    let pose = gait::walk(&gait::Body::of(rig), count, &walker, &mut Vec::new());
+    let body = gait::Body::of(rig);
+    let mut walker = stride::Walker::new(0.0);
+    let mut pose = pose::Pose::rest(count);
+    match moment {
+        Moment::Standing => {}
+        Moment::Walking(phase) => {
+            walker.freeze(phase, apply::FROZEN_PACE);
+            pose = gait::walk(&body, count, &walker, &mut Vec::new());
+        }
+        Moment::Sitting => {
+            if let Some(seated) = action::seated(&body, rig, count) {
+                seated.over(&mut pose, rig, 1.0);
+            }
+        }
+    }
     let mut placed: Vec<Mat4> = Vec::with_capacity(count);
     for (at, joint) in rig.joints.iter().enumerate() {
         let lift = joint.parent.map_or(pose.lift, |_| Vec3::ZERO);

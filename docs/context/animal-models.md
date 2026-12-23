@@ -51,7 +51,7 @@ What has colours of its own is one more piece, **details** (`details.rs`, `detai
 
 A piece takes about 320 (collar), 1,140 (panniers) and 940 (saddle) triangles at most, counted apart from the beast's skin; a test holds them to it. Others check that a collar is square to its neck and in its place, and that no skin shows through. Check the sheets' tack rows after making a body fuller.
 
-`Shaped` (`shaped.rs`) carries triangles with their normals through markings, pictures and models. A piece with no normals is faceted, as everything but animals is. Add to it with `add_smooth` (shaded across edges, but for sharp ones) or `add_hard` (hooves, horns).
+`Shaped` (`shaped.rs`) carries triangles with their normals through markings, pictures and models. A piece with no normals is faceted, as everything but animals and people's skins is. Add to it with `add_smooth` (shaded across edges, but for sharp ones) or `add_hard` (hooves, horns).
 
 To add a muscle or any other lump: `blend.add(Solid::chain(&[...]), soft)` in `muscles.rs` or a file beside it. To check it, take sheets.
 
@@ -61,7 +61,7 @@ An ignored test draws every animal in scope: a picture an animal, a row for each
 
 `HOW_DEBUG_SHEETS=<folder> cargo test -p client --lib --features debug-api draw_animal_sheets -- --ignored`
 
-`HOW_DEBUG_SHEETS_ONLY=Pig,Cattle` draws only those. `HOW_DEBUG_SHEETS_LEGS=true` draws the legs close up instead, `HOW_DEBUG_SHEETS_HEADS=true` the heads (from the side, front and three-quarters), and `HOW_DEBUG_SHEETS_TACK=true` only the tack, on every beast that may wear it. Beside the pictures, `numbers.txt` has each model's triangles and time to build, and `others.txt` a number for every other body's meshes: compare it with the last to see that nothing out of scope changed. Code: `item_art/tests/animal_sheets/`.
+`HOW_DEBUG_SHEETS_ONLY=Pig,Cattle` draws only those. `HOW_DEBUG_SHEETS_LEGS=true` draws the legs close up instead, `HOW_DEBUG_SHEETS_HEADS=true` the heads (from the side, front and three-quarters), and `HOW_DEBUG_SHEETS_TACK=true` only the tack, on every beast that may wear it. Beside the pictures, `numbers.txt` has each model's triangles and time to build, and `others.txt` a number for every other body's meshes: compare it with the last to see that nothing out of scope changed. Code: `item_art/tests/animal_sheets.rs`, drawing with `tests/sheets/`, which the people's sheets share (`people-models.md`).
 
 ## Left for later
 

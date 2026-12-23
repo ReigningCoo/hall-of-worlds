@@ -100,6 +100,11 @@ fn corners(grid: &Grid, blend: &Blend) -> Vec<Option<Corner>> {
                     continue;
                 };
                 let mut corner = onto(blend, middle, grid.cube);
+                // Once more where creases may have led it astray, for worn things fit
+                // this skin closely.
+                if blend.outline.is_some() {
+                    corner = onto(blend, corner.at, grid.cube);
+                }
                 // The first column straddles the body's middle: exactly on it, facing
                 // neither side.
                 if x == 0 {

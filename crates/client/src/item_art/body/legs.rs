@@ -24,48 +24,68 @@ pub(super) fn build(triangles: &mut Vec<Triangle>, layout: &Layout, leg: &Limb, 
         lower.radius as f32,
         lower.end_radius as f32,
     );
-    let foot = leg.foot as f32;
-    if feet == Feet::Digitigrade {
-        // The knee a little forwards, the heel raised well off the ground behind it, and
-        // the body on the balls of its feet.
-        let knee = knee + Vec3::Z * foot * 0.35;
-        let heel = Vec3::new(
-            ankle.x,
-            ankle.y + (knee.y - ankle.y) * 0.35,
-            ankle.z - foot * 0.3,
-        );
-        let ball = Vec3::new(ankle.x, ankle.y * 0.6, ankle.z + foot * 0.25);
-        limb(
-            triangles,
-            &[
-                (hip, thigh),
-                (knee, knee_radius),
-                (heel, ankle_radius * 1.1),
-                (ball, ankle_radius),
-            ],
-        );
-        blob(
-            triangles,
-            Vec3::new(ball.x, ankle.y * 0.3, ball.z + foot * 0.2),
-            Vec3::new(ankle_radius * 1.3, ankle.y * 0.3, foot * 0.3),
-        );
-        return;
+    let mut path = vec![(hip, thigh), (knee, knee_radius)];
+    match feet {
+        Feet::Digitigrade => {
+            let [_, knee, heel] = bend(layout, leg);
+            path[1].0 = knee;
+            path.push((heel, ankle_radius * 1.1));
+            path.push((ball_of(layout, leg), ankle_radius));
+        }
+        _ => path.extend([(knee.lerp(ankle, 0.3), calf), (ankle, ankle_radius)]),
     }
-    limb(
-        triangles,
-        &[
-            (hip, thigh),
-            (knee, knee_radius),
-            (knee.lerp(ankle, 0.3), calf),
-            (ankle, ankle_radius),
-        ],
+    limb(triangles, &path);
+    foot(triangles, layout, leg);
+}
+
+/// Where a leg of three bones goes: its hip, its knee and its heel or ankle. On the
+/// balls of its feet, the knee is a little forwards and the heel raised well off the
+/// ground behind it.
+pub(super) fn bend(layout: &Layout, leg: &Limb) -> [Vec3; 3] {
+    let joints: Vec<Vec3> = layout.joints(leg).into_iter().map(point).collect();
+    let (hip, knee, ankle) = (joints[0], joints[1], joints[2]);
+    if layout.parts.feet != Feet::Digitigrade {
+        return [hip, knee, ankle];
+    }
+    let foot = leg.foot as f32;
+    let knee = knee + Vec3::Z * foot * 0.35;
+    let heel = Vec3::new(
+        ankle.x,
+        ankle.y + (knee.y - ankle.y) * 0.35,
+        ankle.z - foot * 0.3,
     );
+    [hip, knee, heel]
+}
+
+/// The ball of a raised foot.
+pub(super) fn ball_of(layout: &Layout, leg: &Limb) -> Vec3 {
+    let ankle = point(layout.joints(leg)[2]);
+    let foot = leg.foot as f32;
+    Vec3::new(ankle.x, ankle.y * 0.6, ankle.z + foot * 0.25)
+}
+
+/// The foot of a leg of three bones, from its heel or ankle.
+pub(super) fn foot(triangles: &mut Vec<Triangle>, layout: &Layout, leg: &Limb) {
+    let joints: Vec<Vec3> = layout.joints(leg).into_iter().map(point).collect();
+    let [_, Some(lower), Some(_), ..] = leg.bones else {
+        return;
+    };
+    let (knee, ankle, ankle_radius) = (joints[1], joints[2], lower.end_radius as f32);
+    let foot = leg.foot as f32;
     // The foot along the ground below the ankle, three quarters of it in front.
     let (toes, heel) = (
         Vec3::new(ankle.x, 0.0, ankle.z + (foot * 0.75).floor()),
         Vec3::new(ankle.x, 0.0, ankle.z - (foot / 4.0).floor()),
     );
-    match feet {
+    match layout.parts.feet {
+        Feet::Digitigrade => {
+            let ball = ball_of(layout, leg);
+            blob(
+                triangles,
+                Vec3::new(ball.x, ankle.y * 0.3, ball.z + foot * 0.2),
+                Vec3::new(ankle_radius * 1.3, ankle.y * 0.3, foot * 0.3),
+            );
+        }
         Feet::Hooves => {
             // Widening down to the ground, a little forwards.
             limb(

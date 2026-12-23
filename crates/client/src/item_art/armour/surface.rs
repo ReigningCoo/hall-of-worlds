@@ -7,7 +7,7 @@ use super::{Model, Stuff, plate};
 use crate::item_art::body::blob;
 
 /// Points across a patch, at most.
-const ACROSS: usize = 16;
+pub(super) const ACROSS: usize = 16;
 
 /// A point on a surface and the way out from it, by two numbers from 0 to 1.
 pub(in crate::item_art) type Surface<'a> = &'a dyn Fn(f32, f32) -> (Vec3, Vec3);

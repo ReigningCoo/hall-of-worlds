@@ -24,9 +24,10 @@ pub(in crate::item_art) enum Bends {
 }
 
 /// How many of a dressed character's first pieces are its skin and coat
-/// (`character::dressed`): the skin, its markings, a taur's coat, then the arms'
+/// (`character::dressed`): the skin, its markings, the underwear, a taur's
+/// coat, then the arms'
 /// skin and markings.
-const SKIN_PIECES: usize = 5;
+const SKIN_PIECES: usize = 6;
 
 /// One piece of a model.
 pub(super) struct Piece {
