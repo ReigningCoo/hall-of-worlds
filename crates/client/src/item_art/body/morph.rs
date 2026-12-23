@@ -6,11 +6,12 @@ use bevy::prelude::*;
 use shared::body::{BLEND_WHOLE, Hair, Layout};
 
 use super::super::colours::{FLESH, PAINTED, material};
+use super::super::hand::Ends;
 use super::super::morph::{MorphLook, blend_colours};
 use super::super::{CAMERA_AT, CAMERA_UP, Part, VIEW_WIDTH};
 use super::{
-    Colours, Cover, MARGIN_PIXELS, PIXELS_PER_CELL, Shaped, TILT, build_coated, coat_colour,
-    coat_hair, details, flesh, hair, marks, skin, turn_of, underwear, wings,
+    Colours, Cover, MARGIN_PIXELS, PIXELS_PER_CELL, Shaped, TILT, build_coated, coat_hair, details,
+    flesh, hair, marks, skin, turn_of, underwear, wings,
 };
 
 /// A token's picture is two cells square.
@@ -96,8 +97,8 @@ pub(in crate::item_art) fn pieces(layout: &Layout, styled: Hair, colours: &Colou
         Some(upper) if upper.head.length >= layout.head.length => upper,
         _ => *layout,
     };
-    let hair = hair(&head, styled, Cover::default()).into();
-    let mut details = details(layout, coat_colour(layout, colours), &drawn, false);
+    let hair = hair(&head, styled, Cover::default());
+    let mut details = details(layout, colours, &drawn, &Ends::default());
     details.add_painted(underwear, underwear::WHITE);
     [
         skin,

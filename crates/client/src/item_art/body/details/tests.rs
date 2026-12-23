@@ -7,10 +7,15 @@ use super::super::skin::tests::animals;
 use super::*;
 
 const COAT: [u8; 3] = [150, 110, 70];
+const COLOURS: Colours = Colours {
+    skin: COAT,
+    ..Colours::PLAIN
+};
 
 /// An animal's details on its drawn skin.
 fn drawn(layout: &Layout) -> Shaped {
-    details(layout, COAT, &animal::build(layout).triangles, false)
+    let skin = animal::build(layout).triangles;
+    details(layout, &COLOURS, &skin, &Ends::default())
 }
 
 fn has_face(layout: &Layout) -> bool {
@@ -88,12 +93,9 @@ fn eyes_are_in_front_of_the_ears_and_above_the_mouth() {
 
 #[test]
 fn no_other_body_has_any() {
-    for kind in [
-        CreatureKind::Human,
-        CreatureKind::Chicken,
-        CreatureKind::Crocodile,
-    ] {
+    for kind in [CreatureKind::Chicken, CreatureKind::Crocodile] {
         let layout = Layout::of(kind).expect("drawn");
-        assert!(details(&layout, COAT, &[], false).is_empty(), "{kind:?}");
+        let details = details(&layout, &COLOURS, &[], &Ends::default());
+        assert!(details.is_empty(), "{kind:?}");
     }
 }

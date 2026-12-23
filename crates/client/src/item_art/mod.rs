@@ -18,6 +18,7 @@ mod debug_api;
 mod dish;
 mod dye;
 mod egg;
+mod face_shape;
 mod flour;
 mod flying;
 mod food;

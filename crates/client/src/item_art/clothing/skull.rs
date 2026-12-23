@@ -13,6 +13,7 @@ use crate::item_art::armour::neck::Around;
 use crate::item_art::armour::surface::{grid, ring_grid};
 use crate::item_art::armour::{Model, Stuff, plate};
 use crate::item_art::body::limb;
+use crate::item_art::face_shape::front;
 
 /// Off the head: clear of hair and of a linen coif (11 mm).
 pub(super) const OFF_HEAD: f32 = 15.0;
@@ -98,8 +99,12 @@ impl Wear<'_> {
         let y = self.head_y(down);
         let high = self.head_height() / 2.0;
         let centre = self.chin() + high;
-        let (across, deep) = self.head_half(y, 0.0);
+        let (across, mut deep) = self.head_half(y, 0.0);
         let (sin, cos) = angle.sin_cos();
+        // Out over the face, below its middle.
+        if y < centre && cos > 0.0 {
+            deep = deep.max(self.frame.head.1 as f32 * front((y - centre) / high));
+        }
         let skin = Vec3::new(across * sin, y, deep * cos);
         // Square to the ellipsoid above its middle, straight out below it.
         let out = if y > centre {

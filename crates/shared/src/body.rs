@@ -20,6 +20,7 @@ mod head_shape;
 mod layout;
 mod limbs;
 mod measured;
+mod measured_face;
 mod measured_heads;
 mod measured_person;
 mod parts;
@@ -41,6 +42,7 @@ pub use layout::{
 };
 pub use limbs::{has_hands, has_legs};
 pub use measured::{COW, DOG, HORSE, MEASURED, Measured, MeasuredRing};
+pub use measured_face::{FACE_LOWEST, FACE_RISES, FACE_TURNS, PERSON_FACE};
 pub use measured_heads::{
     COW_HEAD, DOG_HEAD, HORSE_HEAD, MEASURED_HEADS, MeasuredHead, PERSON_HEAD, REPTILE_HEAD,
     WOLF_HEAD,

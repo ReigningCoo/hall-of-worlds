@@ -15,6 +15,8 @@ pub type Point = [f64; 3];
 
 /// The group holding the skin.
 const SKIN: &str = "body";
+/// The group holding one of the eyes, the body's left.
+const EYE: &str = "helper-l-eye";
 /// What every joint's group starts with.
 const JOINT: &str = "joint-";
 
@@ -23,6 +25,8 @@ pub struct Mesh {
     pub points: Vec<Point>,
     /// The skin's faces: each the places of its corners in `points`.
     pub skin: Vec<Vec<usize>>,
+    /// The left eye's, the same way.
+    pub eye: Vec<Vec<usize>>,
     /// The points of each joint's cube, by the joint's name without `joint-`.
     joints: BTreeMap<String, Vec<usize>>,
 }
@@ -54,6 +58,8 @@ impl Mesh {
                         .ok_or_else(|| wrong("not a face"))?;
                     if group == SKIN {
                         mesh.skin.push(corners);
+                    } else if group == EYE {
+                        mesh.eye.push(corners);
                     } else if let Some(joint) = group.strip_prefix(JOINT) {
                         let cube = mesh.joints.entry(joint.to_string()).or_default();
                         cube.extend(corners);

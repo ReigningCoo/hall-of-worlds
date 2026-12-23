@@ -57,7 +57,7 @@ fn antlers_rise_above_the_head_with_their_tines() {
     let tined = adds(plain, |l| l.parts.tines = 4, DETAILS);
     let top = |layout: &Layout| {
         let skin = build(layout);
-        let details = details(layout, Colours::PLAIN.skin, &skin.triangles, false);
+        let details = details(layout, &Colours::PLAIN, &skin.triangles, &Ends::default());
         (skin.corners().chain(details.corners()))
             .map(|corner| corner.y)
             .fold(f32::MIN, f32::max)

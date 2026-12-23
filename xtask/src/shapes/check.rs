@@ -8,13 +8,14 @@ use std::process::ExitCode;
 
 use shared::body::{
     HEAD_RINGS, MEASURED, MEASURED_HEADS, Measured, MeasuredHead, MeasuredRing, MeasuredUpright,
-    PERSON_TRUNK, RINGS,
+    PERSON_FACE, PERSON_TRUNK, RINGS,
 };
 
+use super::face;
 use super::fourfoot::Fourfoot;
 use super::head::Head;
 use super::upright::Upright;
-use super::{FOURFEET, HEADS, measure, measure_head, measure_upright};
+use super::{BASE, FOURFEET, HEADS, measure, measure_head, measure_upright, reshaped};
 
 /// Fails if any committed figure differs from what is measured now.
 pub fn check(root: &Path) -> ExitCode {
@@ -29,6 +30,11 @@ pub fn check(root: &Path) -> ExitCode {
                 ));
             }
         }
+        Err(error) => wrong.push(error),
+    }
+    match reshaped(root, BASE) {
+        Ok(mesh) if face::measure(&mesh) == PERSON_FACE => {}
+        Ok(_) => wrong.push("Person's face: not shared::body::PERSON_FACE".to_string()),
         Err(error) => wrong.push(error),
     }
     for (name, target) in FOURFEET {
@@ -75,7 +81,7 @@ pub fn check(root: &Path) -> ExitCode {
         eprintln!("{line}");
     }
     eprintln!(
-        "==> FAILED: copy `cargo xtask shapes` into crates/shared/src/body/measured.rs (heads: measured_heads.rs, the person: measured_person.rs)"
+        "==> FAILED: copy `cargo xtask shapes` into crates/shared/src/body/measured.rs (heads: measured_heads.rs, the person: measured_person.rs, its face: measured_face.rs)"
     );
     ExitCode::FAILURE
 }
