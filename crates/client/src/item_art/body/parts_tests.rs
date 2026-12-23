@@ -156,7 +156,7 @@ fn sickles_are_feathers_rising_behind_and_spurs_are_skin() {
         FEATHERS,
     );
     let rump = cock.spine.rings[0];
-    let top = wings(&cock)
+    let top = features::wings(&cock)
         .iter()
         .flatten()
         .map(|c| c.y)
@@ -181,7 +181,7 @@ fn a_fanned_tail_is_feathers_standing_up_behind() {
         |l| (l.parts.tail_shape, l.parts.tail) = (Tail::Fan, 200),
         FEATHERS,
     );
-    let fan = wings(&turkey);
+    let fan = features::wings(&turkey);
     let rump = turkey.spine.rings[0];
     let top = fan.iter().flatten().map(|c| c.y).fold(f32::MIN, f32::max);
     assert!(top > turkey.spine.base[1] as f32 + rump.back as f32);

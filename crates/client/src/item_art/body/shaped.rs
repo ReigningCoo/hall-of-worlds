@@ -96,6 +96,12 @@ impl Shaped {
         self.paint(colour);
     }
 
+    /// Adds a smooth piece to another.
+    pub(super) fn add_shaped(&mut self, piece: Shaped) {
+        self.triangles.extend(piece.triangles);
+        self.normals.extend(piece.normals);
+    }
+
     /// Adds a smooth piece and the same on the other side of the body.
     pub(super) fn add_both(&mut self, piece: Shaped) {
         let over = |[a, b, c]: &Triangle| [a, c, b].map(|at| Vec3::new(-at.x, at.y, at.z));

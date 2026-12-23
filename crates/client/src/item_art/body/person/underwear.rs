@@ -4,12 +4,24 @@
 use bevy::prelude::*;
 use shared::body::{Layout, Limb, Role};
 
-use super::super::skin::{has_bones, upper_bone};
+use super::super::skin::{TailRoot, has_bones, person_tail, upper_bone};
 use super::super::{Shaped, Triangle};
 use super::cut::Edge;
 
 /// Its colour.
-pub(in crate::item_art) const WHITE: [u8; 3] = [238, 238, 234];
+const WHITE: [u8; 3] = [238, 238, 234];
+/// Over white feathers or skin, where white would not be seen.
+const LINEN: [u8; 3] = [150, 160, 176];
+/// The darkest a skin's darkest colour is for that.
+const PALE: u8 = 205;
+
+/// The colour of it over a skin of this colour.
+pub(in crate::item_art) fn colour_on(skin: [u8; 3]) -> [u8; 3] {
+    match skin.iter().all(|c| *c >= PALE) {
+        true => LINEN,
+        false => WHITE,
+    }
+}
 
 /// How far down the thigh the shorts reach, and how far from the hips to the waist.
 const HEM: f32 = 0.3;
@@ -21,6 +33,7 @@ struct Underwear {
     /// The shorts' hem and waistband.
     shorts: Option<(f32, f32)>,
     top: Option<Top>,
+    tail: Option<TailRoot>,
 }
 
 struct Top {
@@ -89,7 +102,8 @@ impl Underwear {
                 arm: (shoulder, elbow, thick * 1.08),
             }
         });
-        Underwear { shorts, top }
+        let tail = person_tail(layout);
+        Underwear { shorts, top, tail }
     }
 
     /// How far a point of the skin is outside it, about: below 0 under it.
@@ -106,7 +120,9 @@ impl Underwear {
                 .max(round - at.truncate().distance(neck.truncate()))
                 .max(armhole - at.distance(from + way * share))
         });
-        shorts.min(top)
+        // Round the root of a tail.
+        let tail = (self.tail.as_ref()).map_or(f32::MIN, |tail| tail.thick * 1.5 - tail.off(at));
+        shorts.max(tail).min(top)
     }
 
     /// Where its edge crosses the side between two corners, the same whichever is first.

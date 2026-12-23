@@ -10,12 +10,14 @@ use shared::body::{Layout, Role};
 
 use super::Shaped;
 
+mod beast_head;
 mod blend;
 mod cast;
 mod face;
 mod grid;
 mod hanging;
 mod hump;
+mod join;
 mod muscles;
 mod neck;
 mod outline;
@@ -26,13 +28,18 @@ mod solid;
 mod surface;
 mod torso;
 
+pub(super) use beast_head::beast_shape;
 use blend::Blend;
 pub(super) use hump::{ONE as ONE_HUMP, TWO as TWO_HUMPS};
+pub(super) use join::taur_join;
 #[cfg(test)]
 pub(super) use person::furthest_out;
 pub(in crate::item_art) use person::is_person;
 pub(super) use person::{cut_share, has_bones, upper_bone};
 pub(super) use ringed::climbs;
+#[cfg(test)]
+pub(in crate::item_art) use rump::by_the_tail;
+pub(super) use rump::{TailRoot, person_tail};
 
 /// Whether a body is drawn as one skin: level on forelegs and hind legs under it, not
 /// sprawling out at its sides as a reptile's, with a measured head or none.

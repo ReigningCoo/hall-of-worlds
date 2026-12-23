@@ -40,7 +40,10 @@ impl Grid {
         let [low, high] = blend.bounds();
         let rough = (high - low).max_element() / ROUGH;
         let crossed = Grid::with(blend, rough).crossed();
-        Grid::with(blend, rough * (crossed as f32 / CROSSED).sqrt())
+        Grid::with(
+            blend,
+            rough * (crossed as f32 / (CROSSED * (1.0 + blend.more))).sqrt(),
+        )
     }
 
     fn with(blend: &Blend, cube: f32) -> Self {

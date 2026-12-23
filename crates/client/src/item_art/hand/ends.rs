@@ -25,6 +25,8 @@ pub(in crate::item_art) struct Ends {
     backless: bool,
     /// Feet with anything on them at all, a sandal or a foot guard too.
     pub(in crate::item_art) covered: bool,
+    /// Legs in anything made for straight ones.
+    dressed: bool,
 }
 
 impl Ends {
@@ -34,6 +36,7 @@ impl Ends {
             ..Self::default()
         };
         for look in worn {
+            ends.dressed |= straightens(look);
             match look {
                 Look::Feet { feet, .. } => {
                     ends.shod |= covers_toes(&feet.form);
@@ -74,13 +77,55 @@ impl Ends {
             }
         }
         ends.covered |= ends.shod;
+        ends.dressed |= ends.covered;
         ends
+    }
+
+    #[cfg(test)]
+    pub(in crate::item_art) fn in_boots() -> Self {
+        Self {
+            shod: true,
+            covered: true,
+            dressed: true,
+            ..Self::default()
+        }
+    }
+
+    /// The body whose legs are drawn: one that stands on its toes straightens its bent
+    /// ones in hose, trousers and boots, which are cut for straight ones, and stands
+    /// flat in shoes.
+    pub(in crate::item_art) fn standing(&self, layout: &Layout) -> Layout {
+        let mut standing = *layout;
+        if self.dressed && layout.parts.feet == Feet::Digitigrade {
+            standing.parts.feet = Feet::Plantigrade;
+        }
+        standing
     }
 
     /// Whether what is worn hides this body's toes, claws or hooves, so they are not
     /// drawn. A hoof or a bird's foot is seen from behind in backless shoes.
     pub(in crate::item_art) fn hide_feet(&self, layout: &Layout) -> bool {
         self.shod || self.backless && !matches!(layout.parts.feet, Feet::Hooves | Feet::Talons)
+    }
+}
+
+/// Whether legs in this are straight.
+fn straightens(look: &Look) -> bool {
+    match look {
+        Look::Legs { .. } => true,
+        Look::Set { set, .. } => set.form.legs.is_some(),
+        Look::Clothing { clothing, .. } => matches!(
+            clothing.form.garment,
+            Garment::Trousers(_) | Garment::Skirt(_) | Garment::Robe(_)
+        ),
+        Look::Under { under, .. } => matches!(
+            under.form.garment,
+            UnderGarment::Braies(_)
+                | UnderGarment::Hose(_)
+                | UnderGarment::Socks(_)
+                | UnderGarment::Petticoat(_)
+        ),
+        _ => false,
     }
 }
 

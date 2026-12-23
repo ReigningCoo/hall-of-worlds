@@ -22,7 +22,7 @@ pub(super) fn build(
 /// Where a shaped head's horns run, one path for each, from the root out; none for a
 /// head without horns or without a shape.
 pub(in crate::item_art) fn horns_of(layout: &Layout) -> Vec<Vec<(Vec3, f32)>> {
-    match &layout.head.shape {
+    match &super::skin::beast_shape(layout).or(layout.head.shape) {
         Some(shape) => paths(layout, shape, &HeadAxes::of(layout, shape)),
         None => Vec::new(),
     }

@@ -48,13 +48,16 @@ pub(in super::super) fn dressed(
     let marks = colours.marks.map_or(colours.skin, |marks| marks.colour);
     // The first six are the skin (`model`'s `SKIN_PIECES`).
     let mut pieces: Vec<Coloured> = vec![
-        (skin, material(colours.skin)),
+        (body::shaded(&head, skin), material(colours.skin)),
         (marked, material(marks)),
-        (underwear, material(body::underwear::WHITE)),
+        (
+            underwear,
+            material(body::underwear::colour_on(colours.skin)),
+        ),
         (coat, material(colours.coat)),
-        (arms, material(colours.skin)),
+        (body::shaded(&head, arms), material(colours.skin)),
         (arms_marked, material(marks)),
-        (body::wings(&layout).into(), material(colours.feathers)),
+        (body::plumage(&layout), material(colours.feathers)),
     ];
     let mut bends = vec![Bends::Body; 4];
     bends.extend([Bends::Arms; 2]);

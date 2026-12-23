@@ -12,4 +12,8 @@ pub enum People {
     Orc,
     Goblin,
     Giant,
+    Kobold,
+    Lizardfolk,
+    Minotaur,
+    Birdfolk,
 }
