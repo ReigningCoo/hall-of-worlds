@@ -4,7 +4,7 @@
 //! they cooked well, the same process again moving to the front, and every
 //! alchemy formula written (crafting panels plan PR 6, `write`), at most
 //! `MOST_OWN` of each craft kept. Removing a learnt one read from a scroll gives the scroll
-//! back. Any may be a favourite: `listed` puts favourites first.
+//! back. Any may be a favourite (`favourites`): `listed` puts them first.
 
 use serde::{Deserialize, Serialize};
 
@@ -49,6 +49,12 @@ pub enum Own {
 }
 
 impl Own {
+    /// The shelf it is kept on: each craft's own recipes, and its drafts
+    /// apart, keep `MOST_OWN`.
+    pub(super) fn shelf(&self) -> (Craft, bool) {
+        (self.craft(), matches!(self, Self::Draft { .. }))
+    }
+
     pub fn craft(&self) -> Craft {
         match self {
             Self::Cooking { .. } => Craft::Cooking,
@@ -133,7 +139,7 @@ impl Entry {
         }
     }
 
-    fn set_favourite(&mut self, to: bool) {
+    pub(super) fn set_favourite(&mut self, to: bool) {
         match self {
             Self::Learnt { favourite, .. } => *favourite = to,
             Self::Own(own) => *own.favourite_mut() = to,
@@ -169,7 +175,7 @@ pub struct Removed {
 /// Every recipe one character knows, latest first: none in older saves.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(transparent)]
-pub struct RecipeBook(Vec<Entry>);
+pub struct RecipeBook(pub(super) Vec<Entry>);
 
 impl RecipeBook {
     /// Reads a scroll into the book, to the front. The caller uses the
@@ -213,9 +219,7 @@ impl RecipeBook {
     /// `MOST_OWN` of its craft dropped (favourites are kept, and not
     /// counted), so one craft never pushes another's out.
     pub fn remember(&mut self, own: Own) {
-        // Each craft's own recipes, and its drafts apart, keep `MOST_OWN`.
-        let shelf = |own: &Own| (own.craft(), matches!(own, Own::Draft { .. }));
-        let kept_on = shelf(&own);
+        let kept_on = own.shelf();
         let mut entry = Entry::Own(own);
         let before = self.0.iter().position(|old| old.same(&entry));
         if let Some(at) = before {
@@ -224,7 +228,7 @@ impl RecipeBook {
         self.0.insert(0, entry);
         let mut kept = 0;
         self.0.retain(|entry| match entry {
-            Entry::Own(own) if shelf(own) == kept_on && !entry.favourite() => {
+            Entry::Own(own) if own.shelf() == kept_on && !entry.favourite() => {
                 kept += 1;
                 kept <= MOST_OWN
             }
@@ -257,12 +261,6 @@ impl RecipeBook {
             _ => None,
         };
         Some(Removed { scroll })
-    }
-
-    /// Marks `entry` a favourite, or not: `false` if it isn't in the book.
-    pub fn set_favourite(&mut self, entry: &Entry, favourite: bool) -> bool {
-        let found = self.0.iter_mut().find(|e| e.same(entry));
-        found.map(|e| e.set_favourite(favourite)).is_some()
     }
 
     /// Every recipe as the book lists it: favourites first, then the rest,

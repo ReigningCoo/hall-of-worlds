@@ -175,7 +175,9 @@ impl Inventory {
         skills: &Skills,
     ) -> Result<PotChecked, PotOrderRefused> {
         let named = order.job.named();
-        if (named.iter().enumerate()).any(|(at, id)| named[..at].contains(id)) {
+        if !crate::craft::order_fits(order.steps.len(), named.len())
+            || crate::craft::named_twice(&named)
+        {
             return Err(PotOrderRefused::NotCarried);
         }
         let steps = (order.steps.iter())

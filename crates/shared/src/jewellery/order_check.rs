@@ -106,7 +106,9 @@ impl Inventory {
         skills: &Skills,
     ) -> Result<JewelChecked, JewelOrderRefused> {
         let named = order.named();
-        if (named.iter().enumerate()).any(|(at, id)| named[..at].contains(id)) {
+        if !crate::craft::order_fits(order.steps.len(), named.len())
+            || crate::craft::named_twice(&named)
+        {
             return Err(JewelOrderRefused::NotCarried);
         }
         let mut steps = Vec::new();

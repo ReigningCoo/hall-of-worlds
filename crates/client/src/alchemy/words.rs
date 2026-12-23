@@ -159,6 +159,7 @@ pub(super) fn refused_words(why: OrderRefused) -> &'static str {
             Refused::NoHerbs => "Put herbs in the Mortar.",
             Refused::SameHerb => "Only one of each herb counts.",
             Refused::NoLiquid => "Put a liquid in the Retort.",
+            Refused::TooBig => "Too many steps, or too many herbs in a Mortar.",
             Refused::TooMuchLiquid => "A Retort holds 500 ml at most.",
             Refused::Liquid => "A Retort takes only waters, oils, drinks and pure alcohol.",
             Refused::NothingToDistil => "An Alembic needs a liquid before it to distil.",

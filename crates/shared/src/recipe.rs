@@ -6,11 +6,13 @@
 
 mod book;
 mod craft;
+mod favourites;
 mod form;
 mod write;
 
 pub use book::{Entry, MOST_OWN, Own, RecipeBook, Refused, Removed};
 pub use craft::Craft;
+pub use favourites::{FavouriteRefused, MOST_FAVOURITES};
 pub use form::{RECIPE_GRAMS, RecipeForm, dev_recipe, new_item};
 pub use write::{MOST_NAME_CHARS, fitting_name};
 

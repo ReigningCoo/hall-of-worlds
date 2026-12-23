@@ -84,7 +84,8 @@ pub enum OrderRefused {
     Count,
     /// This tool isn't carried, nor to hand (an Oven: no lit hearth).
     Tool(Tool),
-    /// A source isn't a carried intermediate, nor one in the storage.
+    /// A source isn't a carried intermediate, nor one in the storage, or it
+    /// starts another row already.
     Source,
     /// A food stack isn't carried raw food with culinary data.
     Food,

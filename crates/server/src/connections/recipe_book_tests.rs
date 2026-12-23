@@ -5,7 +5,7 @@
 
 use shared::id::Id;
 use shared::item::{ItemKind, StackLimits};
-use shared::protocol::{ClientMessage, RecipeAsk, ServerMessage};
+use shared::protocol::{ClientMessage, RecipeAsk, RecipeNews, RecipeRefused, ServerMessage};
 use shared::recipe::{Entry, RecipeForm, new_item};
 
 use super::tests::TestClient;
@@ -35,7 +35,7 @@ fn scrolls(test: &TestClient) -> u32 {
 
 fn inserted(answers: &[ServerMessage]) -> Option<&Entry> {
     answers.iter().find_map(|answer| match answer {
-        ServerMessage::RecipeInserted(entry) => Some(entry),
+        ServerMessage::Recipe(RecipeNews::Inserted(entry)) => Some(entry),
         _ => None,
     })
 }
@@ -160,4 +160,87 @@ fn woodwork_drafts_are_written() {
     let book: Vec<_> = test.client.sheet.book.iter().collect();
     assert!(matches!(book[..],
         [Entry::Own(shared::recipe::Own::Draft { craft: Craft::Woodwork, name, .. })] if name == "Plain bow"));
+}
+
+/// Whether the whole sheet or everything carried was sent.
+fn sent_whole(answers: &[ServerMessage]) -> bool {
+    let whole = |answer: &ServerMessage| {
+        matches!(
+            answer,
+            ServerMessage::Sheet(_) | ServerMessage::Inventory(_)
+        )
+    };
+    answers.iter().any(whole)
+}
+
+fn news(answers: &[ServerMessage]) -> Vec<&RecipeNews> {
+    let mut found = Vec::new();
+    for answer in answers {
+        if let ServerMessage::Recipe(news) = answer {
+            found.push(news);
+        }
+    }
+    found
+}
+
+#[test]
+fn a_mark_or_a_writing_is_answered_with_that_entry_alone() {
+    let mut test = TestClient::new();
+    test.enter_a_castle();
+    let answers = test.send(&[write(formula(true), "Circled dust")]);
+    assert!(!sent_whole(&answers));
+    let [RecipeNews::Written(own)] = news(&answers)[..] else {
+        panic!("the formula written: {answers:?}");
+    };
+    let entry = Entry::Own(own.clone());
+    let mark = RecipeAsk::Favourite {
+        entry: entry.clone(),
+        favourite: true,
+    };
+    let answers = test.send(&[ClientMessage::Recipe(mark)]);
+    assert!(!sent_whole(&answers));
+    let [RecipeNews::Marked(marked)] = news(&answers)[..] else {
+        panic!("the formula marked: {answers:?}");
+    };
+    assert!(marked.same(&entry) && marked.favourite());
+}
+
+#[test]
+fn a_refused_ask_is_answered_with_why() {
+    let mut test = TestClient::new();
+    test.enter_a_castle();
+    let absent = Entry::Learnt {
+        craft: shared::recipe::Craft::Cooking,
+        dish: "naan".to_owned(),
+        scroll: true,
+        favourite: false,
+    };
+    let answers = test.send(&[
+        ClientMessage::Recipe(RecipeAsk::Remove(absent.clone())),
+        ClientMessage::Recipe(RecipeAsk::Favourite {
+            entry: absent,
+            favourite: true,
+        }),
+        write(formula(false), "Nothing to circulate"),
+        write(formula(true), "   "),
+    ]);
+    assert!(!sent_whole(&answers));
+    let refused = [
+        RecipeRefused::NotInBook,
+        RecipeRefused::NotInBook,
+        RecipeRefused::Formula,
+        RecipeRefused::Name,
+    ];
+    let expected: Vec<RecipeNews> = refused.map(RecipeNews::Refused).into();
+    assert_eq!(news(&answers), expected.iter().collect::<Vec<_>>());
+    // A scroll's client took it off its stack: what is carried comes back.
+    let answers = test.send(&[insert(Id::for_test(99))]);
+    let carried = |answer: &ServerMessage| matches!(answer, ServerMessage::Inventory(_));
+    assert!(answers.iter().any(carried));
+    let sheet = |answer: &ServerMessage| matches!(answer, ServerMessage::Sheet(_));
+    assert!(!answers.iter().any(sheet));
+    assert_eq!(
+        news(&answers),
+        [&RecipeNews::Refused(RecipeRefused::Scroll)]
+    );
 }

@@ -60,9 +60,14 @@ impl Inventory {
         if !(1..=super::MOST_REPEATS).contains(&order.count) {
             return Err(OrderRefused::Count);
         }
+        order.fits()?;
         let mut uses: BTreeMap<Id, Uses> = BTreeMap::new();
         let mut sources = Vec::new();
-        for source in &order.sources {
+        for (row, source) in order.sources.iter().enumerate() {
+            // One intermediate starts one row, wherever it is kept.
+            if source.is_some() && order.sources[..row].contains(source) {
+                return Err(OrderRefused::Source);
+            }
             sources.push(match source {
                 Some(id) => {
                     let carried = self.cook_stack(*id);
@@ -213,6 +218,9 @@ impl Inventory {
             OrderInput::WaterFaced { ml } => {
                 if !kitchen.water_faced {
                     return Err(OrderRefused::NoWaterFaced);
+                }
+                if ml == 0 {
+                    return Err(OrderRefused::Liquid);
                 }
                 Ok(Portion::Water { ml })
             }
