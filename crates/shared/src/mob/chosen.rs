@@ -89,6 +89,7 @@ pub fn spawn_in_band(seed: Seed, member: Member, number: u32, position: (i64, i6
         gear: roll_member_gear(&roll, member),
         coins: roll_member_coins(&roll, member),
         penned: false,
+        void: false,
         band,
         hive: None,
         size: None,

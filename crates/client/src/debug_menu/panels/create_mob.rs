@@ -3,6 +3,7 @@
 
 use bevy::prelude::*;
 use shared::creature::CreatureKind;
+use shared::protocol::DevMob;
 use shared::sheet::Feeling;
 
 use crate::dom::Template;
@@ -25,8 +26,24 @@ pub(in crate::debug_menu) enum MobChoice {
     Gear,
 }
 
-#[derive(Component)]
-pub(in crate::debug_menu) struct MobStill;
+/// One of the panel's checkboxes.
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+pub(in crate::debug_menu) enum MobSwitch {
+    /// Stands still and does nothing.
+    Still,
+    /// A void creature: jet black with a skin of stars.
+    Void,
+}
+
+impl MobSwitch {
+    /// The part of the order it turns on and off.
+    pub(super) fn of(self, order: &mut DevMob) -> &mut bool {
+        match self {
+            Self::Still => &mut order.still,
+            Self::Void => &mut order.void,
+        }
+    }
+}
 
 #[derive(Component)]
 pub(in crate::debug_menu) struct MobSeed;
@@ -57,6 +74,7 @@ pub(super) static CREATE_MOB: Template = html!(
       <label for="gear">Gear</label>
       <select id="gear" width="100"><option>Rolled</option></select>
       <input id="still" type="checkbox" label="Still" readonly/>
+      <input id="void" type="checkbox" label="Void" readonly/>
     </span>
     <span nowrap valign="middle">
       <label for="seed">Seed</label>
@@ -108,7 +126,8 @@ pub(super) fn bind(bound: &mut EntityCommands, id: &UiId) {
         return;
     }
     match name {
-        "still" => bound.insert(MobStill),
+        "still" => bound.insert(MobSwitch::Still),
+        "void" => bound.insert(MobSwitch::Void),
         "seed" => bound.insert(MobSeed),
         "new_seed" => bound.insert(MobNewSeed),
         "create" => bound.insert(MobCreate),

@@ -62,7 +62,9 @@ impl Plugin for View3dPlugin {
             .add_plugins(MaterialPlugin::<token::HullMaterial>::default())
             .add_plugins(MaterialPlugin::<crate::common::ModelMaterial>::default())
             .add_plugins(MaterialPlugin::<token::FlashMaterial>::default())
+            .add_plugins(MaterialPlugin::<token::VoidMaterial>::default())
             .init_resource::<token::FlashMaterials>()
+            .init_resource::<token::VoidMaterials>()
             .init_resource::<crate::common::CasterMaterial>()
             .init_resource::<token::HullMaterials>()
             .init_resource::<ViewGrid>()
@@ -100,6 +102,7 @@ impl Plugin for View3dPlugin {
                     // The world map finds its own (`world_map::tokens`).
                     ring_ground::find_ring_ground.run_if(in_state(GameView::Dungeon)),
                     token::turn_models,
+                    token::fade_models,
                     bands::drift_bands,
                 )
                     .chain()

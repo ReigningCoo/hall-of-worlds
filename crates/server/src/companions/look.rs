@@ -23,6 +23,7 @@ pub(super) fn look_of(world: &ServerWorld, save: &CompanionSave) -> EntityLook {
         mark: None,
         heading: shared::facing::Heading(0),
         boss: None,
+        void: false,
         stage: shared::livestock::Stage::Adult,
         light: 0,
         never_trades: false,

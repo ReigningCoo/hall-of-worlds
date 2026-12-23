@@ -140,6 +140,7 @@ pub struct CreateMobPrefs {
     pub attitude: String,
     pub gear: bool,
     pub still: bool,
+    pub void: bool,
     pub seed: u64,
 }
 

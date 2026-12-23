@@ -137,3 +137,18 @@ fn sleeves_still_move_with_the_forearms() {
     let worn = built.pieces[built.bare..].iter().flatten();
     assert!(worn.into_iter().any(|(_, arm)| *arm > 0.5));
 }
+
+/// The first pieces are the creature's own whatever it wears, as a void creature's
+/// skin counts them (`ModelMeshes::body_parts`).
+#[test]
+fn what_is_worn_comes_after_the_bodys_own_pieces() {
+    let body = |look: &Look| {
+        let built = pieces::pieces(look).expect("pieces");
+        (built.body, built.pieces.len())
+    };
+    let (own, all) = body(&bare());
+    assert_eq!(own, all, "a bare body wears nothing");
+    let (dressed, all) = body(&in_tunic(Sleeves::Wrist));
+    assert_eq!(dressed, own);
+    assert!(all > dressed, "the tunic");
+}

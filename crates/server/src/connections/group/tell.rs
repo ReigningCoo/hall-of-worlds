@@ -50,6 +50,7 @@ pub(super) fn look_of(client: &Client) -> EntityLook {
         mark: client.mark(),
         heading: Heading::SOUTH,
         boss: None,
+        void: false,
         stage: Stage::Adult,
         light: 0,
         never_trades: false,

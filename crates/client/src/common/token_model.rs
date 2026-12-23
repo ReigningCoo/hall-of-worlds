@@ -42,6 +42,9 @@ impl PartialEq for TokenModel {
 pub struct ModelMeshes {
     /// Each piece in what it is made of.
     pub parts: Vec<(Handle<Mesh>, Handle<super::ModelMaterial>)>,
+    /// How many of `parts`, from the first, are the creature's own body (its skin,
+    /// hair, feathers and face): the rest are what it wears and holds.
+    pub body_parts: usize,
     /// Its skeleton, and what takes its points into each joint's own space at rest
     /// (one asset for every token showing it).
     pub rig: Rig,

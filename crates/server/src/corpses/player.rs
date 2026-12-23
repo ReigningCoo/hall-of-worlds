@@ -35,6 +35,7 @@ pub(crate) fn leave_player(client: &mut Client, world: &mut ServerWorld, dropped
         appearance: client.sheet.appearance.clone(),
         stage: Stage::Adult,
         heading: client.heading,
+        void: false,
     };
     lie((world, site, index), (new_id(), at), shown, None, loot);
     if site == SiteId::Wilderness && index == 0 {

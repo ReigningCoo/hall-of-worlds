@@ -28,6 +28,7 @@ fn by_a_cow(died: u64) -> (TestClient, Id) {
         at,
         loot: false,
         parts: false,
+        void: false,
     };
     let level = test.world.site_mut(site).levels.entry(index).or_default();
     level.corpses.insert(id, CorpseSave { corpse, look, died });
@@ -147,6 +148,7 @@ fn bodies_go_by_what_is_left_in_them() {
         at: shared::spot::Spot::new(0, 0),
         loot: false,
         parts: false,
+        void: false,
     };
     let died = 1_000;
     let body = CorpseSave {

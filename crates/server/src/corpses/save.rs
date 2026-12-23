@@ -20,19 +20,23 @@ impl CorpseSave {
     /// Whether it has gone by `now` (seconds since 1970), `loot` saying
     /// whether anything still lies at its place: emptied of both parts and
     /// loot; with nothing to butcher, once it has lain `BODY_LASTS_SECONDS`
-    /// (what it held then shows as a bag); else once it has lain its hour.
+    /// (what it held then shows as a bag); else once it has lain its hour. A
+    /// void creature's, always empty, lies `BODY_LASTS_SECONDS`.
     pub(crate) fn gone(&self, now: u64, loot: bool) -> bool {
         let lain = now.saturating_sub(self.died);
+        if self.look.void {
+            return lain >= BODY_LASTS_SECONDS;
+        }
         match self.corpse.is_empty() {
             true => !loot || lain >= BODY_LASTS_SECONDS,
             false => lain >= CORPSE_LASTS_SECONDS,
         }
     }
 
-    /// Whether anything lies at its place on this ground.
+    /// Whether anything lies at its place on this ground: never a void
+    /// creature's, which holds nothing (a bag there is only a bag).
     pub(crate) fn holds(&self, ground: &crate::storage::SpotMap<Vec<shared::item::Item>>) -> bool {
-        ground
-            .get(&self.look.at)
-            .is_some_and(|items| !items.is_empty())
+        let here = ground.get(&self.look.at);
+        !self.look.void && here.is_some_and(|items| !items.is_empty())
     }
 }

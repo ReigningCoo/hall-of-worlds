@@ -6,7 +6,7 @@ use shared::creature::CreatureKind;
 
 use super::create_mob::ATTITUDES;
 use super::{
-    MobChoice, MobClickToPlace, MobCreate, MobNewSeed, MobSeed, MobStill, OpenPanels, new_seed,
+    MobChoice, MobClickToPlace, MobCreate, MobNewSeed, MobSeed, MobSwitch, OpenPanels, new_seed,
 };
 use crate::common::{ClickMode, CreateMobOrder, CurrentDungeon, DebugTools, GameView};
 use crate::debug_menu::DebugAction;
@@ -50,7 +50,7 @@ pub(super) fn can_place(view: &GameView, dungeon: &CurrentDungeon, dev_tools: bo
 fn start_create_mob_panel(
     mut seeds: Query<&mut TextBox, Added<MobSeed>>,
     dropdowns: Query<&MobChoice, Added<MobChoice>>,
-    mut still: Query<&mut Checked, Added<MobStill>>,
+    mut switches: Query<(&mut Checked, &MobSwitch), Added<MobSwitch>>,
     mut order: ResMut<CreateMobOrder>,
     mut made: ResMut<SeedsMade>,
     preferences: Res<crate::common::Preferences>,
@@ -83,8 +83,8 @@ fn start_create_mob_panel(
         dom.set_options(&id, options.map(|(at, name)| (at.to_string(), name)));
         dom.set(&id, "value", &selected.to_string());
     }
-    for mut checked in &mut still {
-        checked.0 = order.0.still;
+    for (mut checked, switch) in &mut switches {
+        checked.0 = *switch.of(&mut order.bypass_change_detection().0);
     }
 }
 
@@ -114,11 +114,11 @@ fn choose_mob_options(
     }
 }
 
-/// Still, the new seed button, and Create, which turns Mob Mode on and off.
+/// Still and Void, the new seed button, and Create, which turns Mob Mode on and off.
 #[allow(clippy::too_many_arguments)]
 fn press_mob_buttons(
     mut pressed: MessageReader<ButtonPressed>,
-    mut still: Query<&mut Checked, With<MobStill>>,
+    mut switches: Query<(&mut Checked, &MobSwitch)>,
     new_seeds: Query<(), With<MobNewSeed>>,
     create: Query<&ButtonState, With<MobCreate>>,
     mut seeds: Query<&mut TextBox, With<MobSeed>>,
@@ -128,9 +128,10 @@ fn press_mob_buttons(
     time: Res<Time<Real>>,
 ) {
     for press in pressed.read() {
-        if let Ok(mut checked) = still.get_mut(press.0) {
-            order.0.still = !order.0.still;
-            checked.0 = order.0.still;
+        if let Ok((mut checked, switch)) = switches.get_mut(press.0) {
+            let on = switch.of(&mut order.0);
+            *on = !*on;
+            checked.0 = *on;
         }
         if new_seeds.contains(press.0) {
             made.0 += 1;

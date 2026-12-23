@@ -20,9 +20,18 @@ fn a_collapse_runs_from_standing_to_lying() {
 
 #[test]
 fn vanishing_shrinks_to_nothing_then_is_gone() {
-    let going = Vanishing(5.0);
+    let going = Vanishing::shrinking(5.0);
     assert_eq!(going.left(5.0), Some(1.0));
     let half = going.left(5.0 + VANISH_SECONDS / 2.0).unwrap();
     assert!((half - 0.5).abs() < 1e-5);
     assert_eq!(going.left(5.0 + VANISH_SECONDS), None);
+}
+
+#[test]
+fn a_void_body_fades_for_longer() {
+    let going = Vanishing::body(5.0, true);
+    assert!(going.fades);
+    assert!(going.left(5.0 + VANISH_SECONDS).unwrap() > 0.9);
+    assert_eq!(going.left(5.0 + FADE_SECONDS), None);
+    assert_eq!(Vanishing::body(5.0, false), Vanishing::shrinking(5.0));
 }

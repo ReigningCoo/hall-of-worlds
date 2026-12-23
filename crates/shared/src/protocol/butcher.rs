@@ -26,6 +26,9 @@ pub struct CorpseLook {
     pub stage: Stage,
     pub heading: Heading,
     pub at: Spot,
+    /// A void creature's (`mob::Spawn::void`), drawn as it was alive.
+    #[serde(default)]
+    pub void: bool,
     /// It holds things, lying in reach as a bag's (combat feedback plan PR 6).
     #[serde(default)]
     pub loot: bool,

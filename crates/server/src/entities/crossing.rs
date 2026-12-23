@@ -2,8 +2,16 @@
 
 use shared::id::Id;
 
-use super::{Doing, Hop, Populations, SETTLING_STEPS, Someone, nearest_free};
+use super::{Doing, Populations, SETTLING_STEPS, Someone, nearest_free};
 use crate::storage::SiteId;
+
+/// Stairs a mob has come by: where they are here, and where they lead back to.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Hop {
+    pub(super) stairs: (i64, i64),
+    pub(super) to_level: u32,
+    pub(super) arrives: (i64, i64),
+}
 
 /// A mob going to another level.
 pub(super) struct Crossing {

@@ -128,6 +128,7 @@ pub(super) fn mob_prefs(order: &DevMob) -> CreateMobPrefs {
         attitude: attitude.to_owned(),
         gear: order.gear,
         still: order.still,
+        void: order.void,
         seed: order.seed,
     }
 }
@@ -143,6 +144,7 @@ pub(super) fn mob_order(kept: &CreateMobPrefs, start: DevMob) -> DevMob {
         attitude,
         gear: kept.gear,
         still: kept.still,
+        void: kept.void,
         seed: kept.seed,
         ..start
     }

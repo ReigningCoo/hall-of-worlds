@@ -5,8 +5,8 @@ use bevy::light::NotShadowCaster;
 use bevy::mesh::skinning::SkinnedMesh;
 use bevy::prelude::*;
 
-use super::{HullMaterials, TokenView};
-use crate::common::{CasterMaterial, ModelMaterial, Rig, Token, TokenGlow, TokenModel};
+use super::{HullMaterials, TokenView, VoidMaterial, VoidMaterials};
+use crate::common::{CasterMaterial, ModelMaterial, Rig, Token, TokenGlow, TokenModel, VoidSkin};
 
 /// One of a token's model's joints: its index in the rig (`Rig::joints`).
 #[derive(Component, Clone, Copy, Debug)]
@@ -35,13 +35,24 @@ fn spawn_joints(commands: &mut Commands, anchor: Entity, rig: &Rig) -> Vec<Entit
 /// about as tall as the pictures did.
 pub const MODEL_SCALE: f32 = 0.0124;
 
+/// What an anchor's model was built as.
+#[derive(Clone, PartialEq)]
+pub(super) struct Shown {
+    model: TokenModel,
+    /// Its owner's attitude, for its x-ray's colour.
+    attitude: usize,
+    glow: Option<TokenGlow>,
+    /// Drawn as a void creature (`VoidSkin`).
+    void: bool,
+}
+
 /// The point on the ground a model stands on, turned about the
 /// vertical the way its owner faces (`turn_models`), scaled from millimetres.
-/// `shown` is the model and attitude colour it has; `angle` how far it is
+/// `shown` is what it was built as; `angle` how far it is
 /// turned now, in radians.
 #[derive(Component, Default)]
 pub struct ModelAnchor {
-    pub(super) shown: Option<(TokenModel, usize, Option<TokenGlow>)>,
+    pub(super) shown: Option<Shown>,
     pub(super) angle: Option<f32>,
     /// The model's joints on this token, by the index of its rig's (`Rig::joints`),
     /// each a child of its parent joint, the root a child of the anchor.
@@ -51,7 +62,7 @@ pub struct ModelAnchor {
 impl ModelAnchor {
     /// The model shown, if any.
     pub fn model(&self) -> Option<&TokenModel> {
-        self.shown.as_ref().map(|(model, ..)| model)
+        self.shown.as_ref().map(|shown| &shown.model)
     }
 
     /// The joint entities of the model shown, in its rig's order: turn one's
@@ -61,17 +72,38 @@ impl ModelAnchor {
     }
 }
 
+/// What a model's piece is usually drawn with.
+#[derive(Clone)]
+pub(super) enum Usual {
+    /// What it is made of.
+    Model(Handle<ModelMaterial>),
+    /// A void creature's stars.
+    Void(Handle<VoidMaterial>),
+}
+
 /// One of a model's pieces, with the material it usually has (`flash` makes it red).
 #[derive(Component)]
-pub struct ModelPart(pub(super) Handle<ModelMaterial>);
+pub struct ModelPart(pub(super) Usual);
+
+/// What decides how an owner's model is drawn.
+type Look = (
+    &'static Token,
+    Option<&'static TokenModel>,
+    Option<&'static TokenGlow>,
+    Has<VoidSkin>,
+);
 
 /// Shows each token owner's `TokenModel` on its anchor, rebuilding it when the model or
 /// how its owner feels changes, and taking it away when there is none.
 pub fn sync_models(
     mut commands: Commands,
-    (mut hulls, caster): (ResMut<HullMaterials>, Res<CasterMaterial>),
+    (mut hulls, caster, stars): (
+        ResMut<HullMaterials>,
+        Res<CasterMaterial>,
+        Res<VoidMaterials>,
+    ),
     mut hull_materials: ResMut<Assets<super::hull::HullMaterial>>,
-    owners: Query<(&Token, Option<&TokenModel>, Option<&TokenGlow>)>,
+    owners: Query<Look>,
     views: Query<&TokenView>,
     mut anchors: Query<(Entity, &mut ModelAnchor, &ChildOf)>,
 ) {
@@ -82,8 +114,13 @@ pub fn sync_models(
         let wanted = owners
             .get(view.owner)
             .ok()
-            .and_then(|(token, model, glow)| {
-                model.map(|model| (model.clone(), token.attitude as usize, glow.copied()))
+            .and_then(|(token, model, glow, void)| {
+                Some(Shown {
+                    model: model?.clone(),
+                    attitude: token.attitude as usize,
+                    glow: glow.copied(),
+                    void,
+                })
             });
         if shown.shown == wanted {
             continue;
@@ -91,7 +128,13 @@ pub fn sync_models(
         commands.entity(anchor).despawn_children();
         shown.shown = wanted.clone();
         shown.joints.clear();
-        let Some((model, attitude, glow)) = wanted else {
+        let Some(Shown {
+            model,
+            attitude,
+            glow,
+            void,
+        }) = wanted
+        else {
             continue;
         };
         let meshes = &model.0;
@@ -102,14 +145,18 @@ pub fn sync_models(
             joints: shown.joints.clone(),
         };
         commands.entity(anchor).with_children(|parent| {
-            for (mesh, material) in &meshes.parts {
-                parent.spawn((
-                    Mesh3d(mesh.clone()),
-                    MeshMaterial3d(material.clone()),
-                    ModelPart(material.clone()),
-                    skinned.clone(),
-                    NotShadowCaster,
-                ));
+            for (at, (mesh, material)) in meshes.parts.iter().enumerate() {
+                let mut piece =
+                    parent.spawn((Mesh3d(mesh.clone()), skinned.clone(), NotShadowCaster));
+                if void && (at < meshes.body_parts || stars.worn) {
+                    let stars = stars.stars.clone();
+                    piece.insert((MeshMaterial3d(stars.clone()), ModelPart(Usual::Void(stars))));
+                } else {
+                    piece.insert((
+                        MeshMaterial3d(material.clone()),
+                        ModelPart(Usual::Model(material.clone())),
+                    ));
+                }
             }
             parent.spawn((
                 Mesh3d(meshes.hull.clone()),

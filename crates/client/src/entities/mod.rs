@@ -169,6 +169,9 @@ fn read_server(
                     let occupied = crate::common::Occupied(title.occupation);
                     (commands.entity(spawned)).insert((occupied, crate::common::Clickable));
                 }
+                if look.void {
+                    commands.entity(spawned).insert(crate::common::VoidSkin);
+                }
                 if let Some(boss) = &look.boss {
                     commands
                         .entity(spawned)
