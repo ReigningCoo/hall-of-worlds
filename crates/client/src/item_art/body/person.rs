@@ -18,8 +18,10 @@ use crate::item_art::hand::Ends;
 
 mod arm;
 mod cut;
+pub(super) mod ear;
 mod foot;
 mod hand;
+pub(super) mod head;
 mod leg;
 mod oval;
 mod tube;
@@ -40,7 +42,12 @@ pub(super) fn build_apart(layout: &Layout, top: bool, ends: Ends) -> [Shaped; 3]
     coat_shape::fleece(&mut smooth, layout);
     shell::shell(&mut smooth, layout);
     humps::build(&mut smooth, layout);
-    super::head_of(&mut smooth, layout);
+    if head::shape(layout).is_none() {
+        super::head_of(&mut smooth, layout);
+    }
+    if let Some(ear) = ear::Ear::of(layout).filter(|_| !ends.ears_hidden) {
+        rest.add_smooth(super::details::on_both(ear.skin()));
+    }
     for limb in layout.limbs() {
         match limb.role {
             Role::Arm | Role::WingArm if skin::has_bones(limb) => {
@@ -93,6 +100,9 @@ fn remembered(layout: &Layout) -> Trunk {
 fn trunk(layout: &Layout) -> Trunk {
     let (mut skin, _) = Skin::person(layout).surface();
     let edges = (going_on(layout).map(|limb| cut_for(&mut skin, layout, limb))).collect();
+    if let Some(shape) = head::shape(layout) {
+        head::build(&mut skin, layout, &shape);
+    }
     (skin, edges)
 }
 

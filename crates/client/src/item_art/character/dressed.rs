@@ -35,7 +35,11 @@ pub(in super::super) fn dressed(
     // lower body.
     let (frame, offset) = layout.worn_frame()?;
     let offset = Vec3::new(offset[0] as f32, offset[1] as f32, offset[2] as f32);
-    let ends = Ends::of(worn);
+    // The hair on the upper body's head, for a taur, under whatever covers it.
+    let head = layout.upper_body().unwrap_or(layout);
+    let cover = super::cover::cover_of(worn, &frame, offset.y);
+    let mut ends = Ends::of(worn);
+    ends.ears_hidden = body::ears_hidden(&head, hair, &cover);
     // The arms' skin apart: the rest never bends with the forearms or hands, as
     // what is worn over it doesn't, so neither shows through the other.
     let [skin, arms, underwear, coat] = body::build_coated_apart(&layout, colours.top, ends);
@@ -54,17 +58,11 @@ pub(in super::super) fn dressed(
     ];
     let mut bends = vec![Bends::Body; 4];
     bends.extend([Bends::Arms; 2]);
-    // The hair on the upper body's head, for a taur, under whatever covers it.
-    let head = layout.upper_body().unwrap_or(layout);
-    let cover = super::cover::cover_of(worn, &frame, offset.y);
-    pieces.push((
-        body::hair(&head, hair, cover).into(),
-        material(colours.hair),
-    ));
+    pieces.push((body::hair(&head, hair, cover), material(colours.hair)));
     pieces.push((body::coat_hair(&layout), material(colours.mane)));
     pieces.push((body::flesh(&layout).into(), material(colours::FLESH)));
-    // Hooves and claws, and a taur's hooves.
-    let details = body::details(&layout, colours.coat, &[], ends.hide_feet(&layout));
+    // Its face, hooves and claws, and a taur's hooves.
+    let details = body::details(&layout, &colours, &[], &ends);
     pieces.push((details, material(colours::PAINTED)));
     // An aventail hangs from the helmet worn with it.
     let rim = worn.iter().find_map(|look| match look {

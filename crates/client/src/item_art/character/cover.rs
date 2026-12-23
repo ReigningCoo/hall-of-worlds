@@ -4,6 +4,7 @@
 use shared::armour::head::HeadForm;
 use shared::armour::neck::{NeckForm, NeckKind};
 use shared::body::Frame;
+use shared::underclothes::{CoifForm, Garment};
 
 use crate::item_art::Look;
 use crate::item_art::body::Cover;
@@ -39,10 +40,29 @@ pub(super) fn cover_of(worn: &[Look], frame: &Frame, lift: f32) -> Cover {
             lowest.map_or(y, |lowest| lowest[at].min(y))
         }))
     });
+    let under_linen = worn.iter().any(|look| match look {
+        Look::Under { under, .. } => match &under.form.garment {
+            Garment::Coif(coif) => !matches!(
+                coif.form,
+                CoifForm::Skullcap | CoifForm::Taqiyah | CoifForm::Kufi
+            ),
+            Garment::Wimple(_) => true,
+            _ => false,
+        },
+        _ => false,
+    });
+    let pressed = worn.iter().any(|look| match look {
+        Look::Under { under, .. } => {
+            matches!(under.form.garment, Garment::Coif(_) | Garment::Wimple(_))
+        }
+        _ => false,
+    });
     let worn_kind = |kind: NeckKind| necks.iter().any(|form| form.kind == kind);
     Cover {
         rim,
         hidden: worn_kind(NeckKind::Aventail),
+        ears_covered: under_linen,
+        pressed,
         chin_covered: worn_kind(NeckKind::Bevor),
     }
 }

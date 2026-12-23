@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use shared::body::Layout;
+use shared::body::{Hair, Layout};
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
 use shared::livestock::Stage;
@@ -16,6 +16,7 @@ use super::sheets::{Rows, chosen, drawn, fingerprints, numbers, on, raster::Show
 use crate::item_art::{Look, character_look_at};
 
 mod ends;
+pub(in crate::item_art) mod heads;
 pub(in crate::item_art) mod sets;
 
 /// Whether this body wears things: a people's, or a taur's upper one.
@@ -48,6 +49,9 @@ fn rows(kind: CreatureKind, shown: Shown) -> Vec<(String, Look)> {
     if on("HOW_DEBUG_SHEETS_BARE") {
         return rows;
     }
+    if shown == Shown::Head {
+        return heads(kind);
+    }
     let sets = match shown {
         Shown::Hands => ends::hands(),
         Shown::Feet => ends::feet(),
@@ -57,11 +61,32 @@ fn rows(kind: CreatureKind, shown: Shown) -> Vec<(String, Look)> {
     rows
 }
 
+/// A people's head with every sort of hair and beard, a man's and a woman's bald, then in
+/// everything there is for a head (`HOW_DEBUG_SHEETS_WORN=true` for those alone).
+fn heads(kind: CreatureKind) -> Vec<(String, Look)> {
+    let hair = match on("HOW_DEBUG_SHEETS_WORN") {
+        true => Vec::new(),
+        false => heads::hair(),
+    };
+    (hair.into_iter().chain(heads::worn_on_heads()))
+        .map(|(name, hair, worn)| (name, with_hair(look_of(kind, &worn), hair)))
+        .collect()
+}
+
+/// The same look with this hair, if any is given.
+pub(super) fn with_hair(mut look: Look, styled: Option<Hair>) -> Look {
+    if let (Look::Character { hair, .. }, Some(styled)) = (&mut look, styled) {
+        *hair = styled;
+    }
+    look
+}
+
 /// Draws a sheet of each people into the folder `HOW_DEBUG_SHEETS`, with the same
 /// `_ONLY`, `_LEGS` and `_HEADS` as animals' and close up on the trunk with
 /// `HOW_DEBUG_SHEETS_TRUNK=true`, on the hands or the feet, holding and wearing other
 /// things, with `HOW_DEBUG_SHEETS_HANDS=true` or `_FEET=true`, only bare with
-/// `HOW_DEBUG_SHEETS_BARE=true`; `numbers.txt` as theirs; and `others.txt`, a number for
+/// `HOW_DEBUG_SHEETS_BARE=true`, of heads only covered ones with
+/// `HOW_DEBUG_SHEETS_WORN=true`; `numbers.txt` as theirs; and `others.txt`, a number for
 /// every other body's meshes.
 #[test]
 #[ignore = "draws pictures for people to look at"]

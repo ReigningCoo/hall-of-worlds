@@ -17,6 +17,8 @@ pub(in crate::item_art) struct Ends {
     pub(in crate::item_art) gloved: bool,
     /// Toes wholly inside shoes or hose, so not drawn.
     shod: bool,
+    /// Ears under a hood, a helmet or long hair, so not drawn.
+    pub(in crate::item_art) ears_hidden: bool,
     /// In shoes with no back.
     backless: bool,
 }

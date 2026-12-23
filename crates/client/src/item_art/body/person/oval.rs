@@ -71,7 +71,7 @@ impl Oval {
 /// foot's), closed at its end, or open where that is inside something.
 pub(super) fn loft(
     body: &mut Shaped,
-    mut edge: Vec<Edge>,
+    edge: Vec<Edge>,
     ovals: &[Oval],
     on: Vec<[Vec3; POINTS]>,
     closed: bool,
@@ -88,8 +88,8 @@ pub(super) fn loft(
     let rings: Vec<[Edge; POINTS]> = (0..=last)
         .map(|oval| std::array::from_fn(|at| (points[oval][at], normal(oval, at))))
         .collect();
-    edge.sort_by(|a, b| ovals[0].round(a.0).total_cmp(&ovals[0].round(b.0)));
-    join(body, &edge, &rings[0], &ovals[0]);
+    let turns = std::array::from_fn::<f32, POINTS, _>(|at| at as f32 / POINTS as f32);
+    join(body, edge, &rings[0], &turns, |at| ovals[0].round(at));
     for pair in rings.windows(2) {
         for at in 0..POINTS {
             let next = (at + 1) % POINTS;
@@ -109,31 +109,40 @@ pub(super) fn loft(
     }
 }
 
-/// Joins the cut skin's points to an oval's, both in turn round it: always on from
-/// whichever is behind.
-fn join(body: &mut Shaped, edge: &[Edge], ring: &[Edge; POINTS], oval: &Oval) {
+/// Joins the cut skin's points to a ring's, both in turn round it: always on from
+/// whichever is behind. `turns` is how far round each of the ring's points is, from 0 at
+/// the first, and `round` how far a point of the edge is, both up to 1.
+pub(super) fn join(
+    body: &mut Shaped,
+    mut edge: Vec<Edge>,
+    ring: &[Edge],
+    turns: &[f32],
+    round: impl Fn(Vec3) -> f32,
+) {
     if edge.len() < 3 {
         return;
     }
+    edge.sort_by(|a, b| round(a.0).total_cmp(&round(b.0)));
     let (mut above, mut below) = (0, 0);
-    let round = |at: usize| match at < edge.len() {
-        true => oval.round(edge[at].0),
-        false => 1.0 + oval.round(edge[0].0),
+    let edge_turn = |at: usize| match at < edge.len() {
+        true => round(edge[at].0),
+        false => 1.0 + round(edge[0].0),
     };
-    while above < edge.len() || below < POINTS {
-        let (from, to) = (edge[above % edge.len()], ring[below % POINTS]);
-        let next_below = (below + 1) as f32 / POINTS as f32;
-        if below >= POINTS || (above < edge.len() && round(above + 1) < next_below) {
+    let ring_turn = |at: usize| turns.get(at).copied().unwrap_or(1.0);
+    while above < edge.len() || below < ring.len() {
+        let (from, to) = (edge[above % edge.len()], ring[below % ring.len()]);
+        let edge_next = above < edge.len() && edge_turn(above + 1) < ring_turn(below + 1);
+        if below >= ring.len() || edge_next {
             above += 1;
             add(body, [from, edge[above % edge.len()], to]);
         } else {
             below += 1;
-            add(body, [from, ring[below % POINTS], to]);
+            add(body, [from, ring[below % ring.len()], to]);
         }
     }
 }
 
-fn add(body: &mut Shaped, face: [Edge; 3]) {
+pub(super) fn add(body: &mut Shaped, face: [Edge; 3]) {
     body.triangles.push(face.map(|(at, _)| at) as Triangle);
     body.normals.push(face.map(|(_, out)| out));
 }

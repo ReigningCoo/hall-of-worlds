@@ -3,15 +3,16 @@
 use std::collections::{HashMap, HashSet};
 
 use bevy::prelude::*;
-use shared::body::{Frame, Joint, Layout, Side};
+use shared::body::{Frame, Hair, Joint, Layout, Side};
 use shared::creature::CreatureKind;
 use shared::wear::WornLook;
 
 use crate::animation::Moment;
 
-use super::people_sheets::{is_people, look_of, sets};
+use super::people_sheets::{heads, is_people, look_of, sets, with_hair};
 use super::sheets::drawn;
 use super::sheets::model::{Face, built};
+use crate::item_art::Look;
 use crate::item_art::body::underwear;
 
 /// How far behind the skin what it came out of is looked for, and how far in front what
@@ -83,7 +84,12 @@ fn hit([a, b, c]: &[Vec3; 3], from: Vec3, way: Vec3) -> Option<f32> {
 /// The share of a people's skin from its neck to its ankles and wrists that has come
 /// out through what it wears, with one of the places.
 fn out(kind: CreatureKind, worn: &[WornLook], moment: Moment) -> (f32, Option<Vec3>) {
-    let built = built(&look_of(kind, worn));
+    out_of(kind, &look_of(kind, worn), moment, false)
+}
+
+/// The same of a look, or of the head above the neck.
+fn out_of(kind: CreatureKind, look: &Look, moment: Moment, head: bool) -> (f32, Option<Vec3>) {
+    let built = built(look);
     let standing = built.faces(Moment::Standing);
     let mut faces = built.faces(moment);
     let layout = Layout::of(kind).expect("a body");
@@ -95,6 +101,10 @@ fn out(kind: CreatureKind, worn: &[WornLook], moment: Moment) -> (f32, Option<Ve
     }
     let ours = |at: Vec3| {
         let at = at * size - IVec3::from(offset).as_vec3();
+        if head {
+            // Not the ears, which hats leave out; what hides them is tested apart.
+            return at.y > frame.chin as f32 && at.x.abs() < frame.head.0 as f32 * 1.02;
+        }
         let wrist = frame.joint(Joint::Wrist(Side::Left));
         let hand = at.x.abs() > wrist[0] as f32 - 60.0 && at.y < wrist[1] as f32 + 40.0;
         !hand && at.y > frame.ankle as f32 + 50.0 && at.y < frame.neck_base as f32
@@ -170,4 +180,40 @@ fn no_skin_shows_through_skirts() {
 #[test]
 fn no_skin_shows_through_armour() {
     check(&["Mail", "Plate"]);
+}
+
+/// Every way of wearing hair and a beard, and everything worn on a head or round a
+/// neck: no face comes out through any of it.
+fn check_heads(kinds: &[CreatureKind]) {
+    /// Hair grows out of the skin at its edges.
+    const MOST: f32 = 0.03;
+    let mut wrong = Vec::new();
+    for &kind in kinds {
+        // The hollow behind an ear counts too, the same on a bare head.
+        let bald = with_hair(look_of(kind, &[]), Some(Hair::NONE));
+        let (bare, _) = out_of(kind, &bald, Moment::Standing, true);
+        for (name, hair, worn) in heads::hair().into_iter().chain(heads::worn_on_heads()) {
+            let look = with_hair(look_of(kind, &worn), hair);
+            let (share, place) = out_of(kind, &look, Moment::Standing, true);
+            if share - bare > MOST {
+                wrong.push(format!("{kind:?} {name}: {share:.3} {place:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "a face shows:\n{}", wrong.join("\n"));
+}
+
+#[test]
+fn no_face_shows_through_what_is_on_a_head() {
+    check_heads(&[CreatureKind::Human]);
+}
+
+#[test]
+fn no_face_shows_through_what_is_on_a_goblins_head() {
+    check_heads(&[CreatureKind::Goblin]);
+}
+
+#[test]
+fn no_face_shows_through_what_is_on_a_dwarfs_head() {
+    check_heads(&[CreatureKind::Dwarf]);
 }

@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use shared::body::{Frame, Joint, Side};
 
 use crate::item_art::body::trunk_half;
+use crate::item_art::face_shape::front;
 
 /// A horizontal direction this far round from the front.
 pub(in crate::item_art) fn dir(angle: f32) -> Vec3 {
@@ -77,15 +78,27 @@ impl Around<'_> {
     }
 
     /// On the head at this height, `off` out from it: its section there is the
-    /// ellipsoid's, never smaller than the neck.
+    /// ellipsoid's, below its middle never smaller than the neck, and in front out to
+    /// the face.
     pub fn head(&self, angle: f32, y: f32, off: f32) -> Vec3 {
         let half_high = self.head_height() / 2.0;
         let centre = self.chin() + half_high;
         let shrink = (1.0 - ((y - centre) / half_high).powi(2)).max(0.0).sqrt();
         let (across, deep) = (Self::f(self.frame.head.0), Self::f(self.frame.head.1));
+        let face = match y < centre && angle.cos() > 0.0 {
+            true => deep * front((y - centre) / half_high),
+            false => 0.0,
+        };
+        if y > centre {
+            // Off it upwards too, so a cap closes over the crown.
+            let up = centre + (y - centre) * (1.0 + off / half_high);
+            let half = ((across * shrink).max(1.0), (deep * shrink).max(1.0));
+            return on_ellipse(half, up, angle, off * shrink);
+        }
+        let least = self.neck();
         let half = (
-            (across * shrink).max(self.neck()),
-            (deep * shrink).max(self.neck()),
+            (across * shrink).max(least),
+            (deep * shrink).max(least).max(face),
         );
         on_ellipse(half, y, angle, off)
     }

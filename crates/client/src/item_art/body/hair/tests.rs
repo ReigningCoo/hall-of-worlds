@@ -26,7 +26,7 @@ fn all_hair() -> impl Iterator<Item = Hair> {
 fn every_style_but_none_draws_something() {
     let layout = person();
     for styled in all_hair() {
-        let drawn = hair(&layout, styled, Cover::default());
+        let drawn = strands(&layout, styled, Cover::default());
         assert_eq!(drawn.is_empty(), styled == Hair::NONE, "{styled:?}");
         assert!(drawn.iter().flatten().all(|corner| corner.is_finite()));
     }
@@ -43,7 +43,7 @@ fn nothing_shows_above_a_rim() {
         ..default()
     };
     for styled in all_hair() {
-        for triangle in hair(&layout, styled, cover) {
+        for triangle in strands(&layout, styled, cover) {
             let lowest = triangle
                 .iter()
                 .map(|corner| corner.y)
@@ -67,7 +67,7 @@ fn a_knot_or_crest_goes_under_a_helmet() {
             beard: Beard::None,
         };
         let top = |cover| {
-            hair(&layout, styled, cover)
+            strands(&layout, styled, cover)
                 .iter()
                 .flatten()
                 .map(|corner| corner.y)
@@ -92,7 +92,7 @@ fn an_aventail_hides_it_and_a_bevor_the_beard() {
         hidden: true,
         ..default()
     };
-    assert!(hair(&layout, styled, hidden).is_empty());
+    assert!(strands(&layout, styled, hidden).is_empty());
     let bevor = Cover {
         chin_covered: true,
         ..default()
@@ -102,8 +102,8 @@ fn an_aventail_hides_it_and_a_bevor_the_beard() {
         ..styled
     };
     assert_eq!(
-        hair(&layout, styled, bevor).len(),
-        hair(&layout, no_beard, Cover::default()).len()
+        strands(&layout, styled, bevor).len(),
+        strands(&layout, no_beard, Cover::default()).len()
     );
 }
 

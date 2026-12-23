@@ -274,7 +274,7 @@ impl Cloth<'_> {
         let (chin, high) = (around.chin(), around.head_height());
         let surface = |u: f32, v: f32| {
             let share = Self::between(top, bottom, v);
-            let y = chin + high * share.min(0.995);
+            let y = chin + high * share.min(0.9999);
             let angle = face + u * (TAU - 2.0 * face);
             let point = around.head(angle, y, off);
             let middle = Vec3::new(0.0, chin + high / 2.0, 0.0);

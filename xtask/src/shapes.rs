@@ -14,6 +14,7 @@
 
 mod check;
 mod cut;
+mod face;
 mod fourfoot;
 mod head;
 mod leg;
@@ -43,7 +44,7 @@ Usage: cargo xtask shapes [rings=10]
   its trunk and its limbs' thickness, in thousandths of its height; for each
   four-legged beast (cow, dog, horse), `rings` rings along its trunk and its
   legs' thickness at levels up from the ground, in thousandths of its height
-  at the withers; and the heads' rings.";
+  at the withers; and the heads' rings and the person's face.";
 
 const SOURCE: &str = "spare_assets/makehuman";
 const BASE: &str = "base.obj";
@@ -102,7 +103,8 @@ pub fn run(root: &Path, args: &[String]) -> ExitCode {
 /// Every body's tables.
 fn measure_all(root: &Path, rings: usize) -> Result<Vec<String>, String> {
     let person = measure_upright(root, rings)?;
-    let mut tables = vec![table::upright("Person", BASE, &person)];
+    let face = face::measure(&reshaped(root, BASE)?);
+    let mut tables = vec![table::upright("Person", BASE, &person), face::table(&face)];
     for (name, target) in FOURFEET {
         let beast = measure(root, target, rings)?;
         tables.push(table::fourfoot(name, target, &beast));
