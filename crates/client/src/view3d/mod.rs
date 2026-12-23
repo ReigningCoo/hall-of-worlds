@@ -102,6 +102,7 @@ impl Plugin for View3dPlugin {
                     // The world map finds its own (`world_map::tokens`).
                     ring_ground::find_ring_ground.run_if(in_state(GameView::Dungeon)),
                     token::turn_models,
+                    token::fade_models,
                     bands::drift_bands,
                 )
                     .chain()

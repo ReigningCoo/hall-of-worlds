@@ -21,7 +21,8 @@ use crate::storage::SiteId;
 /// A mob that has died on this level (`place`'s site, its own level
 /// `here_index`) leaves its body where it lay, holding `loot`: an animal
 /// in the livestock or hunted table (`Carcass::of_kind`) with its parts, any
-/// other only if it had something.
+/// other only if it had something. A void creature (`Mob::void`) of any kind
+/// leaves its body alone: no parts, and what it had is gone with it (owner).
 pub(crate) fn leave(
     world: &mut ServerWorld,
     (site, here_index): (SiteId, u32),
@@ -29,7 +30,9 @@ pub(crate) fn leave(
     loot: Vec<Item>,
 ) {
     let minutes = world.minutes().max(0.0) as u64;
-    let corpse = Carcass::of_kind(dead.kind).map(|animal| {
+    let loot = if dead.void { Vec::new() } else { loot };
+    let animal = Carcass::of_kind(dead.kind).filter(|_| !dead.void);
+    let corpse = animal.map(|animal| {
         let condition = Condition::of(&animal, dead.id, dead.gender, minutes);
         let coat = dead.appearance.coat(dead.kind);
         let coat = coat.or_else(|| dead.appearance.skin(dead.kind));
@@ -64,7 +67,8 @@ pub(crate) struct Shown {
 }
 
 /// A body (`id`) lying at `at` on a level, with its parts (if an animal's)
-/// and holding `loot` at its place. Nothing at all leaves nothing.
+/// and holding `loot` at its place. Nothing at all leaves nothing, but for a
+/// void creature, whose body lies there empty.
 pub(crate) fn lie(
     (world, site, here_index): (&mut ServerWorld, SiteId, u32),
     (id, at): (Id, Spot),
@@ -72,7 +76,7 @@ pub(crate) fn lie(
     corpse: Option<Corpse>,
     loot: Vec<Item>,
 ) {
-    if corpse.is_none() && loot.is_empty() {
+    if corpse.is_none() && loot.is_empty() && !shown.void {
         return;
     }
     let look = CorpseLook {

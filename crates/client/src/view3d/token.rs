@@ -10,6 +10,7 @@
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod assets;
+mod fade;
 mod flash;
 mod hull;
 mod model;
@@ -26,6 +27,7 @@ mod xray;
 pub use assets::TokenAssets;
 use assets::base_radius;
 use assets::outline_width;
+pub use fade::fade_models;
 #[cfg(feature = "debug-api")]
 pub(super) use flash::debug_api::add as add_flash_debug_api;
 pub use flash::{FlashMaterial, FlashMaterials, TokenFlash, flash_models, flash_tokens};

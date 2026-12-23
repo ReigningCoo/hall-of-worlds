@@ -53,18 +53,47 @@ pub struct KnockedOut {
     pub fell: Option<f32>,
 }
 
-/// Going away: shrinking into the ground over `VANISH_SECONDS` from the
-/// app's time `0`, then despawned by whoever added it (a body, a bag).
+/// Going away from the app's time `since`, then despawned by whoever added it
+/// (a body, a bag): shrinking into the ground over `VANISH_SECONDS`, or if it
+/// `fades` (a void creature's body), fading out where it lies over
+/// `FADE_SECONDS`.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
-pub struct Vanishing(pub f32);
+pub struct Vanishing {
+    pub since: f32,
+    pub fades: bool,
+}
 
-/// How long vanishing takes, in seconds.
+/// How long shrinking away takes, in seconds.
 pub const VANISH_SECONDS: f32 = 0.5;
 
+/// How long fading out takes, in seconds.
+pub const FADE_SECONDS: f32 = 4.0;
+
 impl Vanishing {
+    /// Shrinking away from `now`.
+    pub fn shrinking(now: f32) -> Self {
+        Self {
+            since: now,
+            fades: false,
+        }
+    }
+
+    /// A body going from `now`: fading if a void creature's (`VoidSkin`).
+    pub fn body(now: f32, void: bool) -> Self {
+        Self {
+            since: now,
+            fades: void,
+        }
+    }
+
     /// How much of it is left at `now`: 1 to 0, eased; `None` once gone.
     pub fn left(&self, now: f32) -> Option<f32> {
-        let share = (now - self.0) / VANISH_SECONDS;
+        let takes = if self.fades {
+            FADE_SECONDS
+        } else {
+            VANISH_SECONDS
+        };
+        let share = (now - self.since) / takes;
         (share < 1.0).then(|| {
             let share = share.max(0.0);
             1.0 - share * share * (3.0 - 2.0 * share)

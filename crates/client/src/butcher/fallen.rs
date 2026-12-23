@@ -8,15 +8,17 @@ use bevy::prelude::*;
 use shared::protocol::{CorpseLook, ServerMessage};
 
 use super::corpses::{Corpse, Corpses, dead_name};
-use crate::common::{Clickable, Facing, Fallen, HoverName, MapPosition, SmoothPosition, Vanishing};
+use crate::common::{
+    Clickable, Facing, Fallen, HoverName, MapPosition, SmoothPosition, Vanishing, VoidSkin,
+};
 use crate::connection::FromServer;
 
 /// How long a fallen token lies waiting to be told of as a body, in
 /// seconds, before it vanishes: someone who left nothing.
 const UNCLAIMED_SECONDS: f32 = 3.0;
 
-/// Makes this fallen token the body told as `look`: clickable, named, where
-/// the server has it.
+/// Makes this fallen token the body told as `look`: clickable (but for a void
+/// creature's, which holds nothing), named, where the server has it.
 pub(super) fn keep_as_body(commands: &mut Commands, entity: Entity, look: &CorpseLook) {
     let (x, y) = look.at.cell();
     commands.entity(entity).insert((
@@ -24,14 +26,16 @@ pub(super) fn keep_as_body(commands: &mut Commands, entity: Entity, look: &Corps
         MapPosition { x, y },
         SmoothPosition::of_units((look.at.x, look.at.y)),
         Facing(look.heading),
-        Clickable,
         HoverName(dead_name(look)),
     ));
+    if !look.void {
+        commands.entity(entity).insert(Clickable);
+    }
 }
 
 /// Fallen tokens neither bodies yet nor vanishing.
 type Unbodied<'w, 's> =
-    Query<'w, 's, (Entity, &'static Fallen), (Without<Corpse>, Without<Vanishing>)>;
+    Query<'w, 's, (Entity, &'static Fallen, Has<VoidSkin>), (Without<Corpse>, Without<Vanishing>)>;
 
 /// Bodies and fallen tokens vanishing.
 type Going<'w, 's> = Query<'w, 's, (Entity, &'static Vanishing), Or<(With<Corpse>, With<Fallen>)>>;
@@ -46,7 +50,7 @@ pub(super) fn keep_fallen(
     mut commands: Commands,
 ) {
     let now = time.elapsed_secs();
-    for (entity, fell) in &fallen {
+    for (entity, fell, void) in &fallen {
         if let Some((drawn, look)) = corpses.0.get_mut(&fell.id) {
             if *drawn != entity {
                 commands.entity(*drawn).despawn();
@@ -54,7 +58,7 @@ pub(super) fn keep_fallen(
             }
             keep_as_body(&mut commands, entity, look);
         } else if now - fell.since > UNCLAIMED_SECONDS {
-            commands.entity(entity).insert(Vanishing(now));
+            commands.entity(entity).insert(Vanishing::body(now, void));
         }
     }
 }

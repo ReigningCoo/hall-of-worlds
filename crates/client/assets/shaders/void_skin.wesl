@@ -3,7 +3,9 @@
 // own space, in millimetres), so it stays on the same bit of skin however the
 // creature walks, bends or turns and wherever the camera is: nothing swims. Its
 // size is in pixels, so it is a soft dot at any zoom, and it fades where the skin
-// turns away, before it is too thin to draw steadily.
+// turns away, before it is too thin to draw steadily. A body fading out
+// (view3d/token/fade.rs) is thinned pixel by pixel, so it stays solid black skin
+// with nothing seen through it but the ground.
 
 import bevy_pbr::render::mesh_functions;
 import bevy_pbr::render::skinning;
@@ -41,6 +43,8 @@ struct Out {
     @location(3) normal: vec3<f32>,
     // How many millimetres of the model a pixel covers there.
     @location(4) pixel: f32,
+    // How much of it is gone, 0 to 1: a body fading out.
+    @location(5) @interpolate(flat) gone: f32,
 }
 
 @vertex
@@ -59,6 +63,7 @@ fn vertex(in: Vertex) -> Out {
     out.clip = position_world_to_clip(out.world);
     out.rest = in.position;
     out.rest_normal = in.normal;
+    out.gone = f32(mesh_functions::get_tag(in.instance_index)) / 255.0;
     let world_a_pixel = 2.0 * out.clip.w / (view.clip_from_view[1][1] * view.viewport.w);
     out.pixel = world_a_pixel / max(length(world_from_local[0].xyz), 1e-6);
     return out;
@@ -117,8 +122,16 @@ fn layer(at: vec3<f32>, normal: vec3<f32>, pixel: f32, side: f32, share: f32, br
     return light;
 }
 
+// An even scatter of thresholds over the pixels, 0 to 1 (interleaved gradient noise).
+fn scatter(pixel: vec2<f32>) -> f32 {
+    return fract(52.9829189 * fract(dot(floor(pixel), vec2<f32>(0.06711056, 0.00583715))));
+}
+
 @fragment
 fn fragment(in: Out, @builtin(front_facing) is_front: bool) -> @location(0) vec4<f32> {
+    if in.gone > 0.0 && scatter(in.clip.xy) < in.gone {
+        discard;
+    }
     let normal = normalize(in.normal) * select(-1.0, 1.0, is_front);
     let rest_normal = normalize(in.rest_normal);
     let facing = clamp(dot(normal, normalize(view.world_position - in.world)), 0.0, 1.0);

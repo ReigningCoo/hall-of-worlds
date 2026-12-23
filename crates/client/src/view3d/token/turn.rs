@@ -3,7 +3,7 @@
 //! whose owner faces no way turns to the camera, as the icons do. One lying
 //! down (`common::Lying`, a body) is laid on its side along its heading,
 //! tipping over as it collapses; one vanishing (`common::Vanishing`) shrinks
-//! into the ground.
+//! into the ground, unless it fades (`fade`).
 
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
@@ -56,7 +56,8 @@ pub fn turn_models(
         if let Some(lying) = lying {
             lay_down(&mut transform, lying, lying.fallen(now));
         }
-        if let Some(left) = vanishing.and_then(|vanishing| vanishing.left(now)) {
+        let shrinking = vanishing.filter(|vanishing| !vanishing.fades);
+        if let Some(left) = shrinking.and_then(|vanishing| vanishing.left(now)) {
             transform.scale *= left;
         }
     }

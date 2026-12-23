@@ -109,7 +109,7 @@ pub(crate) use bleed::{bleed_mob, bleed_mobs};
 pub(crate) use brain::brain_report;
 pub(crate) use chill::chill_mob;
 pub(crate) use choice::{CastMemory, DrinkMemory, Scores, Ways};
-use crossing::{Crossing, cross};
+use crossing::{Crossing, Hop, cross};
 pub(crate) use dev_gift::{give_to_mob, mob_in_sight};
 pub(crate) use dev_mob::dev_mobs;
 pub use doing::Doing;
@@ -268,14 +268,6 @@ pub(crate) struct Mob {
     own_size: Option<shared::creature::Size>,
     /// A flyer's height (`flight.rs`). Not saved.
     wings: Option<flight::Wings>,
-}
-
-/// Stairs a mob has come by: where they are here, and where they lead back to.
-#[derive(Clone, Copy, Debug)]
-struct Hop {
-    stairs: (i64, i64),
-    to_level: u32,
-    arrives: (i64, i64),
 }
 
 /// Someone has taken stairs: mobs after them that saw will follow.

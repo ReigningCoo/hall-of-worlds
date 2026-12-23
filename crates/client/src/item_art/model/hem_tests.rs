@@ -148,7 +148,7 @@ fn what_is_worn_comes_after_the_bodys_own_pieces() {
     };
     let (own, all) = body(&bare());
     assert_eq!(own, all, "a bare body wears nothing");
-    let (dressed, all) = body(&in_tunic(Sleeves::Long));
+    let (dressed, all) = body(&in_tunic(Sleeves::Wrist));
     assert_eq!(dressed, own);
     assert!(all > dressed, "the tunic");
 }

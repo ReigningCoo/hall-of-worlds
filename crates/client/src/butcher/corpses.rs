@@ -1,6 +1,7 @@
 //! The bodies on the player's level, as the server tells them
 //! (`ButcherNews::Corpses`: the whole list each time, those missing gone,
-//! vanishing): each a token not standing, clickable, named "Dead wolf",
+//! vanishing): each a token not standing, clickable (but for a void
+//! creature's, which holds nothing), named "Dead wolf",
 //! showing the creature's model facing the way it fell (laid down by
 //! `lying.rs`); one whose token was seen to fall is that token
 //! (`fallen.rs`), dressed as it was.
@@ -74,10 +75,11 @@ pub(super) fn read_corpses(
         match message {
             ServerMessage::Butcher(ButcherNews::Corpses(told)) => {
                 // Those gone vanish (`fallen::vanish` despawns them).
-                corpses.0.retain(|id, (entity, _)| {
+                corpses.0.retain(|id, (entity, look)| {
                     let kept = told.iter().any(|look| look.id == *id);
                     if !kept {
-                        commands.entity(*entity).try_insert(Vanishing(now));
+                        let going = Vanishing::body(now, look.void);
+                        commands.entity(*entity).try_insert(going);
                     }
                     kept
                 });
@@ -137,18 +139,19 @@ pub(super) fn read_corpses(
 /// A corpse's token: where it lies, the way it fell.
 fn spawn(look: &CorpseLook, commands: &mut Commands) -> Entity {
     let (x, y) = look.at.cell();
-    commands
-        .spawn((
-            Corpse(look.id),
-            MapPosition { x, y },
-            SmoothPosition::of_units((look.at.x, look.at.y)),
-            Facing(look.heading),
-            Token {
-                base: look.kind.def().size,
-                ..default()
-            },
-            Clickable,
-            HoverName(dead_name(look)),
-        ))
-        .id()
+    let mut body = commands.spawn((
+        Corpse(look.id),
+        MapPosition { x, y },
+        SmoothPosition::of_units((look.at.x, look.at.y)),
+        Facing(look.heading),
+        Token {
+            base: look.kind.def().size,
+            ..default()
+        },
+        HoverName(dead_name(look)),
+    ));
+    if !look.void {
+        body.insert(Clickable);
+    }
+    body.id()
 }

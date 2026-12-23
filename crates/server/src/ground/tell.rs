@@ -2,7 +2,7 @@
 //! which bags they see.
 
 use shared::ground::Load;
-use shared::protocol::ServerMessage;
+use shared::protocol::{CorpseLook, ServerMessage};
 use shared::spot::Spot;
 
 use super::bags::{bags_in_reach, standing_at};
@@ -136,9 +136,10 @@ fn tell_bags(client: &mut Client, world: &mut ServerWorld) {
         let ground = level.map(|level| &level.ground);
         let lying = ground.into_iter().flat_map(|ground| ground.iter());
         // What a body holds lies under it, unseen as a bag until it goes
-        // (combat feedback plan PR 6).
+        // (combat feedback plan PR 6); a void creature's holds nothing.
+        let hides = |look: &CorpseLook, at: &Spot| look.at == *at && !look.void;
         let under_body = |at: &Spot| {
-            level.is_some_and(|level| level.corpses.values().any(|body| body.look.at == *at))
+            level.is_some_and(|level| level.corpses.values().any(|body| hides(&body.look, at)))
         };
         let lying = lying.filter(|(at, _)| !under_body(at));
         piles.extend(lying.map(|(&at, items)| (at, Load::of(items))));
