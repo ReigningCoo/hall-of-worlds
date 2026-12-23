@@ -96,7 +96,7 @@ fn part(
         return;
     };
     let standing = (tokens.iter())
-        .filter(|(token, _, shown)| !token.no_base && shown.get())
+        .filter(|(token, _, shown)| token.standing && shown.get())
         .map(|(token, placed, _)| parting::Standing {
             at: placed.translation().xz(),
             radius_units: token.base.radius(),

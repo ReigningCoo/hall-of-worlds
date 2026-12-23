@@ -18,7 +18,7 @@ use super::MAX_HALF;
 use super::poi_model;
 use crate::common::{Clickable, CurrentWorld, MapPosition, Portal, SmoothPosition, Token};
 use crate::player::Player;
-use crate::view3d::{HoveredToken, TOKEN_DIAMETER, TOKEN_HALF_THICKNESS, TokenView};
+use crate::view3d::{HoveredToken, TOKEN_DIAMETER, TokenView};
 use bevy::light::NotShadowCaster;
 use bevy::render::render_resource::Face;
 
@@ -118,10 +118,7 @@ pub(super) fn spawn_nearby(
                     Clickable,
                     at,
                     SmoothPosition::from(at),
-                    Token {
-                        no_base: true,
-                        ..default()
-                    },
+                    Token::default(),
                     PoiShape {
                         kind: poi.kind,
                         look: poi.look,
@@ -201,15 +198,14 @@ impl PoiMeshes {
                 Mesh3d(base_mesh),
                 MeshMaterial3d(material.clone()),
                 NotShadowCaster,
-                // The view stands half a token's thickness above the ground.
-                Transform::from_xyz(0.0, BASE_LIFT - TOKEN_HALF_THICKNESS, 0.0),
+                Transform::from_xyz(0.0, BASE_LIFT, 0.0),
             ))
             .id();
         let model = commands
             .spawn((
                 Mesh3d(mesh),
                 MeshMaterial3d(material),
-                Transform::from_xyz(0.0, MODEL_LIFT - TOKEN_HALF_THICKNESS, 0.0),
+                Transform::from_xyz(0.0, MODEL_LIFT, 0.0),
             ))
             .id();
         // Drawn from inside, so only what stands out past the model shows.
@@ -230,7 +226,7 @@ impl PoiMeshes {
                 Mesh3d(outline_mesh),
                 MeshMaterial3d(outline_material),
                 NotShadowCaster,
-                Transform::from_xyz(0.0, MODEL_LIFT - TOKEN_HALF_THICKNESS, 0.0),
+                Transform::from_xyz(0.0, MODEL_LIFT, 0.0),
                 Visibility::Hidden,
             ))
             .id();

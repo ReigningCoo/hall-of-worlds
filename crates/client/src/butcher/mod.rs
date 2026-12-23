@@ -1,6 +1,6 @@
 //! Bodies and butchering them (action feedback plan PR 5, `shared::butchery`;
 //! combat feedback plan PR 6): every body on the level the server tells of,
-//! drawn as the creature's model lying on its side with no base (never a
+//! drawn as the creature's model lying on its side (never a
 //! target), collapsing there when seen to die, named "Dead wolf" when
 //! pointed at, vanishing when it goes; a click or tap walks into reach and
 //! opens the Character panel on what it holds and the Butcher panel,

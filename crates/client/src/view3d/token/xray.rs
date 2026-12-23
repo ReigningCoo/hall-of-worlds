@@ -43,6 +43,10 @@ const OUTLINE_ORDER: f32 = XRAY_FIRST + 0.01;
 /// bias is set apart, in `specialize`.
 pub(super) const XRAY_FIRST: f32 = -20_000.0;
 
+/// Sort order for what never counts as hiding anyone, though it may be in front
+/// (grass round their feet): after every x-ray, before all else see-through.
+pub const AFTER_XRAYS: f32 = XRAY_FIRST / 2.0;
+
 /// The colour x-ray outlines are for anything that isn't a token.
 pub const XRAY_WHITE: Color = Color::WHITE;
 

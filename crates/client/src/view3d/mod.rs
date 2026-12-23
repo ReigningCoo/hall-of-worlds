@@ -13,24 +13,25 @@ mod grid;
 mod light_clusters;
 mod place;
 mod render_scale;
+mod ring_ground;
 mod scene_shown;
 mod token;
 
 use bevy::pbr::{ScreenSpaceTransmission, ScreenSpaceTransmissionQuality};
 use bevy::prelude::*;
 use bevy::render::view::{DebandDither, Tonemapping};
-use bevy::window::PrimaryWindow;
 
+use crate::common::GameView;
 use crate::player::PlayerSystems;
 pub use camera::OrbitCamera;
 pub use grid::ViewGrid;
 use place::{ViewRoll, place_camera_and_tokens};
+pub use ring_ground::{RingCorner, RingGround};
 pub use scene_shown::SHADOW_VIEW_LAYER;
 use token::TokenAssets;
 pub use token::{
-    ClickedToken, DIAMETER as TOKEN_DIAMETER, HALF_THICKNESS as TOKEN_HALF_THICKNESS, HoveredToken,
-    MODEL_SCALE, ModelAnchor, ModelJoint, TURN_SPEED as MODEL_TURN_SPEED, TokenFlash, TokenView,
-    XRAY_WHITE, XrayMaterial,
+    AFTER_XRAYS, ClickedToken, DIAMETER as TOKEN_DIAMETER, HoveredToken, MODEL_SCALE, ModelAnchor,
+    ModelJoint, TURN_SPEED as MODEL_TURN_SPEED, TokenFlash, TokenView, XRAY_WHITE, XrayMaterial,
 };
 
 /// Vertical field of view. Narrow (a "long lens" from far away) flattens the
@@ -66,6 +67,7 @@ impl Plugin for View3dPlugin {
             .init_resource::<token::HullMaterials>()
             .init_resource::<ViewGrid>()
             .init_resource::<ViewRoll>()
+            .init_resource::<RingGround>()
             .init_resource::<ClickedToken>()
             .init_resource::<HoveredToken>()
             .configure_sets(Update, View3dSystems::Click.in_set(PlayerSystems::Input))
@@ -88,15 +90,15 @@ impl Plugin for View3dPlugin {
             .add_systems(
                 Update,
                 (
-                    token::resize_tokens,
                     token::grow_hulls,
                     token::sync_tokens,
-                    token::show_bases,
                     token::sync_icons,
                     token::sync_models,
                     token::flash_models,
                     token::flash_tokens,
                     place_camera_and_tokens,
+                    // The world map finds its own (`world_map::tokens`).
+                    ring_ground::find_ring_ground.run_if(in_state(GameView::Dungeon)),
                     token::turn_models,
                     bands::drift_bands,
                 )
@@ -126,13 +128,7 @@ pub enum View3dSystems {
 #[derive(Component)]
 pub struct ViewCamera;
 
-fn spawn_camera(
-    mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-    mut xray: ResMut<Assets<XrayMaterial>>,
-    window: Single<&Window, With<PrimaryWindow>>,
-) {
+fn spawn_camera(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>) {
     // Starts at the origin; `place_camera_and_tokens` moves it to the player.
     let orbit = OrbitCamera::new(
         CAMERA_PITCH_DEGREES.to_radians(),
@@ -165,11 +161,5 @@ fn spawn_camera(
         scene_shown::layers_for(false),
     ));
 
-    commands.insert_resource(TokenAssets::new(
-        &mut meshes,
-        &mut materials,
-        &mut xray,
-        window.physical_height() as f32,
-        orbit.distance,
-    ));
+    commands.insert_resource(TokenAssets::new(&mut meshes));
 }

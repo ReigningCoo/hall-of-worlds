@@ -41,7 +41,7 @@ impl Client {
 
     /// Its Health and Mana as told, to its player or its group: hidden
     /// poisons' starts left out (`Sheet::told_limits`).
-    pub(super) fn told_vitals(&self, now: u64) -> (VitalNow, VitalNow) {
+    pub(crate) fn told_vitals(&self, now: u64) -> (VitalNow, VitalNow) {
         let limits = self.sheet.told_limits(self.situation(), now);
         let vitals = &self.sheet.vitals;
         let told = |vital| vitals.told(vital, limits, now);

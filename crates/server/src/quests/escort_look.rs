@@ -75,6 +75,7 @@ pub(crate) fn world_look(
         size: None,
         flight: None,
         companion: None,
+        health: shared::mob::HealthSeen::FULL,
     };
     Some((look, client.speed))
 }

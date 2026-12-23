@@ -3,32 +3,24 @@
 use bevy::prelude::*;
 use shared::dungeon::Cell;
 
-use crate::common::{Attitude, Token, TokenShape, TokenSize};
+use crate::common::{Attitude, Token, TokenSize};
 
-/// `shape,attitude` or `shape,attitude,completed`, all numbers.
+/// `attitude` or `attitude,size`, both numbers.
 pub(super) fn parse_token(text: &str) -> Option<Token> {
     let mut numbers = text.split(',').map(|n| n.trim().parse::<usize>().ok());
-    let shape = numbers.next()??;
     let attitude = numbers.next()??;
-    let completed = numbers.next().flatten() == Some(1);
-    token_of(shape, attitude, completed, numbers.next().flatten())
+    token_of(attitude, numbers.next().flatten())
 }
 
-/// A token from indexes into `TokenShape::ALL`, `Attitude::ALL` and
-/// `TokenSize::ALL` (`Default` if none).
-pub(super) fn token_of(
-    shape: usize,
-    attitude: usize,
-    completed: bool,
-    size: Option<usize>,
-) -> Option<Token> {
+/// The player's token from indexes into `Attitude::ALL` and `TokenSize::ALL`
+/// (`Default` if none).
+pub(super) fn token_of(attitude: usize, size: Option<usize>) -> Option<Token> {
     Some(Token {
-        shape: *TokenShape::ALL.get(shape)?,
         attitude: *Attitude::ALL.get(attitude)?,
-        completed,
         size: size
             .and_then(|n| TokenSize::ALL.get(n).copied())
             .unwrap_or_default(),
+        standing: true,
         ..default()
     })
 }

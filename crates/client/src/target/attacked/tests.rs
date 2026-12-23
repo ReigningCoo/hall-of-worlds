@@ -31,6 +31,7 @@ fn seen(number: u128, feeling: Feeling) -> ServerMessage {
         size: None,
         flight: None,
         companion: None,
+        health: shared::mob::HealthSeen::FULL,
     })
 }
 

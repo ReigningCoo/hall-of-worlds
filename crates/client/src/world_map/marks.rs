@@ -1,7 +1,7 @@
 //! The player's own map marks (`common::MapMarks`) on the world map: each a
-//! token with no base, near the player, carrying a flat disc that looks like
-//! the mark on the maps, lying on the ground as a poi's base does (`mark_disc`). Hovering names it, as the full map does;
-//! clicking or tapping it travels there.
+//! token near the player, carrying a flat disc that looks like the mark on the
+//! maps, lying on the ground as a poi's base does (`mark_disc`). Hovering names
+//! it, as the full map does; clicking or tapping it travels there.
 //!
 //! Like pois, marks only exist as entities while the world map is the current
 //! view, and only within `pois::RANGE` of the player. They follow the
@@ -105,7 +105,6 @@ pub(super) fn sync_marks(
                 point,
                 smooth,
                 Token {
-                    no_base: true,
                     base: shared::creature::Size::Small,
                     ..default()
                 },

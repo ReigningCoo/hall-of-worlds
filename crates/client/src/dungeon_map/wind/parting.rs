@@ -1,6 +1,6 @@
 //! The creatures grass parts round: the `MOST_PARTING` tokens nearest the
-//! player that are drawn with a base (player, mobs, companions), each as its
-//! place and its base's radius in world units. Rounded so the material is
+//! player that are on their feet (player, mobs, companions), each as its
+//! place and its circle's radius in world units. Rounded so the material is
 //! written only when one moves.
 
 use bevy::prelude::*;
@@ -14,7 +14,7 @@ const UNITS_PER_CELL: f32 = 240.0;
 const STEP: f32 = 0.25;
 
 /// A token standing on the level: where (world `x`, `z`) and how big its
-/// base is (`Size::radius`, in units of 240 a cell).
+/// circle is (`Size::radius`, in units of 240 a cell).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Standing {
     pub(super) at: Vec2,
