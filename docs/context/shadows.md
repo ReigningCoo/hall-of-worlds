@@ -1,6 +1,6 @@
 # Plan: shadows in sites and the wilderness
 
-Trees and everything else on a level sit on the ground in any light, throw shadows from the sun or the brightest moon, and block lamps in the dark, in 7 PRs. PRs 1 to 5 are built.
+Trees and everything else on a level sit on the ground in any light, throw shadows from the sun or the brightest moon, and block lamps in the dark, in 7 PRs. PRs 1 to 6 are built.
 
 **Owner's decisions (2026-12-21):**
 
@@ -25,7 +25,7 @@ Purely visual: `LightGrid`, sight and every shared rule stay as they are.
 | 3 | **Buildings** (built) with roofs, walls, ramparts, fences, hedges, furniture and decor cast | `sun_shadows/standing.rs`, `mesh/casting.rs`, `walls/casting.rs`, `decor.rs` |
 | 4 | **Creatures** (built) and players cast, posed as they are, bags too; models receive | `common/sun_caster.rs`, `view3d/token/model.rs`, `ground/spawn.rs`, `model_light.wesl` |
 | 5 | **Bases gone** (built): no base discs, health bars by feeling, the target's ring on the ground | `view3d/token/`, `entities/health_bars/`, `target/ring_material.rs`, `view3d/ring_ground.rs` |
-| 6 | **Lamp shadows** from trunks, standing barrels, wardrobes and tall racks | new `radiance/blockers.rs`, `radiance/scene.rs` |
+| 6 | **Lamp shadows** (built) from trunks, standing barrels, wardrobes and tall racks | `radiance/blockers.rs`, `dungeon_map/radiance_floors/blockers.rs`, `radiance/{things,cascade,bounce}.wesl` |
 | 7 | Creatures block lamps: softened edges, screenshots and a short run for the owner before merging; dropped if it shimmers | `radiance/blockers.rs`, `direct.wesl` |
 
 PR 6 doesn't need 2 to 5. PR 7 needs 6, and waits for the owner's look even in away mode. The rest go in order.
@@ -62,6 +62,10 @@ One Bevy `DirectionalLight` with a shadow map, used only for its shadow (next to
 ## Lamp shadows (PRs 6 and 7)
 
 Blockers drawn black into radiance's raw scene beside the walls, so both direct lights (`clear_line`) and fixed lights stop at them. At least one probe wide (a quarter cell), as trunks are thinner than the light's grid. Anything holding or carrying a light never blocks its own.
+
+- **What blocks (PR 6):** `dungeon_map`'s `LampBlockers`: trunks (wild and fruit, not stumps or trees growing back), standing barrels, wardrobes, wine racks and cask racks at least 0.9 of a cell high, on remembered cells. The light is 2D, so a shadow runs to the edge of the light: tables, chests, crates and the like are left out. Anything on a cell with a fixed light (candles on a barrel) is left out too.
+- **Nothing goes dark itself (PR 6):** a thing isn't a wall: its top is seen, and probes stand inside it. Its pixels have an alpha of their own (`things.wesl`), also saying whether it is under the sky, and a probe inside one starts its rays at its edge. So tops, trunks and the ground at their feet are lit as before, and daylight is untouched.
+- **For PR 7:** a creature needs the same, and more so: its model reads the light where it stands, inside its own blocker. Trunks don't move, so their shadows' edges, which sit on the probes (a quarter of a cell), hold still; a walking creature's blocker would step from pixel to pixel (an eighth of a cell), so it needs edges covered by share, as the lights' discs have.
 
 ## Risks to settle early
 

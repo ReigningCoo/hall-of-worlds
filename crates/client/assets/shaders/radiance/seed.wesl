@@ -1,5 +1,5 @@
 // The jump flood's seeds (`radiance/jump_flood.rs`): every filled scene pixel
-// (alpha 1: a wall or a light) knows itself as the nearest, and so does the
+// (alpha over 0.5: a wall, a thing or a light) knows itself as the nearest, and so does the
 // sky's edge beside open floor under a roof (alpha `SKY`), so rays slow down
 // to find it there (`cascade.wesl`); the rest nothing.
 

@@ -95,6 +95,7 @@ pub(super) fn spawn_passes(
     let quad = meshes.add(Rectangle::new(1.0, 1.0));
     super::scene::spawn_scene(&mut commands, &targets, &mut meshes, &mut colours);
     super::areas::spawn_areas(&mut commands, &mut meshes, &mut areas);
+    super::blockers::spawn_blockers(&mut commands, &mut meshes, &mut areas);
     let mut order = FIRST_ORDER + 2;
     let mut next = || {
         order += 1;

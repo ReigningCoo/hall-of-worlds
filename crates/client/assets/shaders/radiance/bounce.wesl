@@ -7,6 +7,7 @@
 
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 import super::packing::{read, store};
+import super::things::has_sky;
 
 struct Bounce {
     now_min: vec2<f32>,
@@ -32,8 +33,6 @@ struct Bounce {
 
 // How far beside a wall its light is looked for, in scene pixels.
 const BESIDE: f32 = 3.0;
-// A scene pixel's alpha: under the sky over this, blocking over 0.5.
-const SKY: f32 = 0.1;
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
@@ -68,7 +67,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
             let beside = vec2<i32>(in.position.xy + offset * BESIDE);
             let most_pixel = vec2<i32>(scene) - vec2<i32>(1);
             let there = textureLoad(raw, clamp(beside, vec2<i32>(0), most_pixel), 0).a;
-            if there > SKY && there <= 0.5 {
+            if has_sky(there) {
                 let sky = vec3<f32>(params.sky_r, params.sky_g, params.sky_b);
                 found_light = max(found_light - sky, vec3<f32>(0.0));
             }
@@ -76,5 +75,5 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         }
     }
     let colour = textureLoad(albedo, pixel, 0).rgb;
-    return vec4<f32>(store(colour * most * params.bounce, params.packed > 0.5), 1.0);
+    return vec4<f32>(store(colour * most * params.bounce, params.packed > 0.5), found.a);
 }
