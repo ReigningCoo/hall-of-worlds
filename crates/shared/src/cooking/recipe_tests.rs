@@ -120,3 +120,21 @@ fn an_order_is_written_down_as_its_recipe() {
         None
     );
 }
+
+#[test]
+fn every_real_dish_still_comes_out_with_its_liquids_just_enough() {
+    let (ingredients, dishes) = (Ingredients::built_in(), Dishes::built_in());
+    let mut failed = Vec::new();
+    for def in dishes.iter() {
+        let mut recipe = dish_recipe(&def.key).expect("a recipe").clone();
+        for input in recipe.steps.iter_mut().flat_map(|step| &mut step.inputs) {
+            if let RecipeInput::Water { ml } | RecipeInput::Liquid { ml, .. } = input {
+                *ml = (*ml * 95).div_ceil(100);
+            }
+        }
+        if makes(&recipe, ingredients, dishes) != Some(DishName::Real(def.key.clone())) {
+            failed.push(def.key.clone());
+        }
+    }
+    assert!(failed.is_empty(), "{} don't: {failed:?}", failed.len());
+}

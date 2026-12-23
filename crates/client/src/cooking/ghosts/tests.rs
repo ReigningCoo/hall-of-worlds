@@ -109,3 +109,25 @@ fn a_stack_dropped_on_a_ghost_goes_in_as_far_as_is_missing() {
     assert_eq!(bench.steps[0].foods(), [(egg, 3)]);
     assert_eq!(bench.steps[0].ghosts(&carried).len(), 1);
 }
+
+#[test]
+fn water_just_short_leaves_no_ghost() {
+    let asking = |ml| {
+        let mut recipe = recipe();
+        recipe.steps[0].inputs[1] = RecipeInput::Water { ml };
+        recipe
+    };
+    let kitchen = KitchenNow::default();
+    let carried = carrying(vec![eggs(3), water_bottles(4)]);
+    let mut bench = Bench::default();
+    bench.load(&asking(410), &carried, &kitchen);
+    assert_eq!(bench.steps[0].liquids()[0].1, 400);
+    assert!(!bench.missing_any(&carried));
+    // Under 95% it is still missing.
+    bench.load(&asking(430), &carried, &kitchen);
+    let short = Ghost {
+        input: 1,
+        missing: 30,
+    };
+    assert_eq!(bench.steps[0].ghosts(&carried), [short]);
+}

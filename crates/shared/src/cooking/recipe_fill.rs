@@ -115,7 +115,7 @@ impl Inventory {
             left = left.saturating_sub(taken);
             out.push(put);
         }
-        (left == 0).then_some(out)
+        input.is_enough(input.amount() - left).then_some(out)
     }
 }
 
