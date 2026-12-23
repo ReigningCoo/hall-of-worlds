@@ -10,7 +10,7 @@ mod open;
 mod outside;
 mod town_lights;
 
-pub(super) use open::{open_air, under_sky};
+pub(super) use open::{open_air, open_to_sky, under_sky};
 #[cfg(test)]
 use outside::direct_share;
 pub(super) use outside::{OutsideLight, tint_outside, token_ambient, update_outside};

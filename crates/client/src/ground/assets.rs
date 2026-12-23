@@ -14,7 +14,7 @@ use super::{
     BagAssets, BagMeshes, LOWEST_SPARKLE, SPARKLE, SPARKLE_SCALE, STAR_EDGE, STAR_HOVER_OUTLINE,
     STAR_LONG, STAR_OUTLINE, STAR_SHORT, WEAVE_PIXELS,
 };
-use crate::common::{ModelMaterial, lit_material};
+use crate::common::{CasterMaterial, ModelMaterial, lit_material};
 use crate::view3d::{XRAY_WHITE, XrayMaterial};
 
 /// How big a look's sparkle is drawn.
@@ -118,6 +118,7 @@ pub(super) fn make_assets(
     mut images: ResMut<Assets<Image>>,
     mut xray: ResMut<Assets<XrayMaterial>>,
     mut lit_materials: ResMut<Assets<ModelMaterial>>,
+    caster: Res<CasterMaterial>,
 ) {
     let mut bags = BTreeMap::new();
     let casks = CaskSize::ALL.into_iter().flat_map(|size| {
@@ -140,6 +141,7 @@ pub(super) fn make_assets(
     let weave = images.add(weave_picture());
     commands.insert_resource(BagAssets {
         bags,
+        caster: caster.clone(),
         star: meshes.add(to_mesh(super::bag::star(STAR_LONG, STAR_SHORT, 0.0))),
         lit: lit_materials.add(lit_material(StandardMaterial {
             base_color_texture: Some(weave.clone()),

@@ -17,10 +17,9 @@ use super::daylight::{open_air, under_sky};
 use super::furniture::{TABLE_TOP, lift_on};
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
-use super::sun_shadows::CasterMaterial;
 use super::trees::TreeMaterials;
 use super::{CELL_SIZE, DungeonScene, Shown, cell_centre};
-use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround, GroundShade};
+use crate::common::{CasterMaterial, CurrentDungeon, DrawOrigin, DrawnGround, GroundShade};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod boards;

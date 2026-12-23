@@ -6,7 +6,7 @@ use bevy::mesh::skinning::SkinnedMesh;
 use bevy::prelude::*;
 
 use super::{HullMaterials, TokenView};
-use crate::common::{ModelMaterial, Rig, Token, TokenGlow, TokenModel};
+use crate::common::{CasterMaterial, ModelMaterial, Rig, Token, TokenGlow, TokenModel};
 
 /// One of a token's model's joints: its index in the rig (`Rig::joints`).
 #[derive(Component, Clone, Copy, Debug)]
@@ -69,7 +69,7 @@ pub struct ModelPart(pub(super) Handle<ModelMaterial>);
 /// how its owner feels changes, and taking it away when there is none.
 pub fn sync_models(
     mut commands: Commands,
-    mut hulls: ResMut<HullMaterials>,
+    (mut hulls, caster): (ResMut<HullMaterials>, Res<CasterMaterial>),
     mut hull_materials: ResMut<Assets<super::hull::HullMaterial>>,
     owners: Query<(&Token, Option<&TokenModel>, Option<&TokenGlow>)>,
     views: Query<&TokenView>,
@@ -132,6 +132,8 @@ pub fn sync_models(
                 skinned.clone(),
                 NotShadowCaster,
             ));
+            // Its shadow in sites, posed as it is: the whole of it is one mesh.
+            parent.spawn((caster.casting(&meshes.hull), skinned.clone()));
             if let Some(glow) = glow {
                 parent.spawn((
                     Mesh3d(meshes.hull.clone()),

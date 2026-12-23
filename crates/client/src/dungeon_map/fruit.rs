@@ -18,10 +18,10 @@ use shared::rng::Seed;
 
 use super::cell_centre;
 use super::herbs::HerbMaterials;
-use super::sun_shadows::CasterMaterial;
 use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{
-    CurrentDungeon, DrawOrigin, DrawnGround, FruitShowcase, GroundShade, MapPosition, ServerClock,
+    CasterMaterial, CurrentDungeon, DrawOrigin, DrawnGround, FruitShowcase, GroundShade,
+    MapPosition, ServerClock,
 };
 use crate::plants::{FruitModels, fruit_spread};
 use crate::player::Player;

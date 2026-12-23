@@ -25,3 +25,9 @@ pub(in crate::dungeon_map) fn open_air(dungeon: &CurrentDungeon) -> bool {
 pub(in crate::dungeon_map) fn under_sky(cell: Cell, open_air: bool) -> bool {
     cell.is_outside() || (open_air && cell.looks_liquid())
 }
+
+/// Whether the sun or moon can shine in at a cell: under the sky, or the air
+/// beside an upper floor.
+pub(in crate::dungeon_map) fn open_to_sky(cell: Cell, open_air: bool) -> bool {
+    cell == Cell::Air || under_sky(cell, open_air)
+}

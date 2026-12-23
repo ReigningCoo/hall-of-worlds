@@ -7,13 +7,13 @@ use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
-use super::{Daylight, ProbeGrid};
+use super::{Daylight, ProbeGrid, SunShade};
 use crate::common::{CurrentDungeon, ModelMaterial, ModelRadiance, RadianceLight, RadianceLit};
 
 /// Texels in the place picture: radiance's area, the sky's light and whether
-/// light is kept in 8 bits, the gain, least light and cascade 0's tile
-/// (`model_light.wesl`).
-const PLACE_TEXELS: u32 = 3;
+/// light is kept in 8 bits, the gain, least light and cascade 0's tile, and
+/// what the sun's shadows take from the light (`model_light.wesl`).
+const PLACE_TEXELS: u32 = 4;
 
 /// The place picture models (and the fog) read, made once.
 #[derive(Resource, Default)]
@@ -23,7 +23,7 @@ pub(in crate::dungeon_map) struct ModelPlace(pub(in crate::dungeon_map) Option<H
 /// new ones as they come, and keeps the place picture up to date.
 pub(super) fn follow_models(
     (light, dungeon): (Res<RadianceLight>, Res<CurrentDungeon>),
-    (grid, daylight): (Res<ProbeGrid>, Res<Daylight>),
+    (grid, daylight, shade): (Res<ProbeGrid>, Res<Daylight>, Res<SunShade>),
     mut place: ResMut<ModelPlace>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<ModelMaterial>>,
@@ -41,7 +41,7 @@ pub(super) fn follow_models(
                 .0
                 .get_or_insert_with(|| images.add(place_picture()))
                 .clone();
-            let data = place_data(lit, (placed.min, placed.max), daylight.sky);
+            let data = place_data(lit, (placed.min, placed.max), daylight.sky, shade.0);
             if let Some(mut image) = images.get_mut(&handle)
                 && image.data.as_deref() != Some(&data[..])
             {
@@ -67,13 +67,14 @@ pub(super) fn follow_models(
 }
 
 /// The place picture's texels, four `f32`s each.
-fn place_data(lit: &RadianceLit, (low, high): (Vec2, Vec2), sky: Vec3) -> Vec<u8> {
+fn place_data(lit: &RadianceLit, (low, high): (Vec2, Vec2), sky: Vec3, shade: Vec3) -> Vec<u8> {
     let per_unit = Vec2::ONE / (high - low).max(Vec2::splat(1.0));
     let (tile_x, tile_y) = (lit.tile.x as f32, lit.tile.y as f32);
     let texels = [
         [low.x, low.y, per_unit.x, per_unit.y],
         [sky.x, sky.y, sky.z, if lit.packed { 1.0 } else { 0.0 }],
         [lit.gain, lit.least, tile_x, tile_y],
+        [shade.x, shade.y, shade.z, 0.0],
     ];
     texels
         .iter()
