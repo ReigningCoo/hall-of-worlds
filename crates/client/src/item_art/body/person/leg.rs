@@ -16,16 +16,20 @@ use crate::item_art::hand::Ends;
 
 /// Goes on from the skin where it is cut for it.
 pub(super) fn build(body: &mut Shaped, edge: Vec<Edge>, layout: &Layout, leg: &Limb, ends: Ends) {
-    let foot = BareFoot::of(layout, leg, ends).rings(ends.hide_feet(layout));
+    let (standing, shod) = (ends.standing(layout), ends.hide_feet(layout));
+    // In shoes a foot is as they are.
+    let layout = if shod { &standing } else { layout };
+    let foot = BareFoot::of(layout, leg, ends).rings(shod);
     let closed = !foot.is_empty();
-    loft(body, edge, &ovals(layout, leg), foot, closed);
+    loft(body, edge, &ovals(layout, &standing, leg), foot, closed);
 }
 
 /// How far down the shin the calf is thickest, as clothes have it.
 const CALF: f32 = 0.3;
 
-fn ovals(layout: &Layout, leg: &Limb) -> Vec<Oval> {
-    let [hip, knee, ankle] = legs::bend(layout, leg);
+/// Down to the foot this body has, its legs bent as they are `standing`.
+fn ovals(layout: &Layout, standing: &Layout, leg: &Limb) -> Vec<Oval> {
+    let [hip, knee, ankle] = legs::bend(standing, leg);
     let ((thigh, knee_thick), (calf, thin)) = (thick(leg, 0), thick(leg, 1));
     let above = (knee - hip).normalize_or(Vec3::NEG_Y);
     let below = (ankle - knee).normalize_or(Vec3::NEG_Y);

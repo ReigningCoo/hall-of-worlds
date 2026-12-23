@@ -20,6 +20,9 @@ fn mouth(kind: Kind) -> (f32, f32, f32) {
         Kind::Pig => (0.5, 30.0, 40.0),
         Kind::Rabbit => (0.78, 36.0, 45.0),
         Kind::Bear | Kind::Hunter | Kind::Cat => (0.58, 30.0, 36.0),
+        Kind::Reptile => (0.3, 26.0, 24.0),
+        // Its beak's own (`beak.rs`).
+        Kind::Bird => (0.6, 30.0, 30.0),
     }
 }
 
@@ -30,7 +33,7 @@ pub(super) fn build(details: &mut Shaped, face: &Face, coat: [u8; 3]) {
     };
     add(lips(face), DARK);
     match face.kind {
-        Kind::Horse | Kind::Camel => {}
+        Kind::Horse | Kind::Camel | Kind::Reptile | Kind::Bird => {}
         Kind::Pig => add(snout::disc(face), shade(coat, 0.86)),
         Kind::Cow | Kind::Cloven | Kind::Rabbit => add(pad(face), shade(coat, 0.35)),
         Kind::Bear | Kind::Hunter | Kind::Cat => add(pad(face), DARK),
@@ -103,6 +106,7 @@ fn nostril(face: &Face) -> Vec<Triangle> {
         Kind::Cow => (0.86, (1.05, 0.5, 0.9), 0.042),
         Kind::Horse => (0.9, (0.9, 0.5, 0.35), 0.05),
         Kind::Camel => (0.9, (0.6, 0.75, 0.6), 0.042),
+        Kind::Reptile => (0.93, (0.7, 0.8, 0.35), 0.022),
         _ => (0.86, (0.85, 0.55, 0.9), 0.04),
     };
     let spot = face.on(face.inside(from), face.way(across, up, ahead));

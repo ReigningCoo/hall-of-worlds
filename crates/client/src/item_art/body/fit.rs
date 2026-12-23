@@ -7,7 +7,7 @@ use shared::body::{Hair, Layout, NONE, PERSON};
 use super::super::hand::Ends;
 use super::{
     Colours, Cover, MARGIN_PIXELS, PIXELS_PER_CELL, Shaped, TILT, TURN, VIEW_WIDTH, build,
-    build_coated, cells, coat_hair, details, features, flesh, hair, marks,
+    build_coated, cells, coat_hair, details, flesh, hair, marks, plumage,
 };
 
 /// How far an animal or a taur is turned to its right: nearly side on.
@@ -44,7 +44,7 @@ fn bounds<'a>(corners: impl Iterator<Item = &'a Vec3>, view: Quat) -> (Vec3, Vec
 /// taur's coat, any feathers, any hair (on the upper body's head, for a taur), any
 /// mane and tail hair, any bare red skin (a comb, wattles), then an animal's details.
 pub(super) fn fitted(layout: &Layout, height: i32, styled: Hair, colours: &Colours) -> [Shaped; 8] {
-    let ((skin, coat), feathers) = (build_coated(layout), features::wings(layout).into());
+    let ((skin, coat), feathers) = (build_coated(layout), plumage::plumage(layout));
     let drawn = skin.triangles.clone();
     let (skin, marked) = marks::split(layout, skin, colours.marks);
     let head = layout.upper_body().unwrap_or(*layout);

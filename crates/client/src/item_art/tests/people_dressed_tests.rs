@@ -6,6 +6,7 @@ use bevy::prelude::*;
 use shared::body::{Frame, Hair, Joint, Layout, Side};
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
+use shared::sheet::Appearance;
 use shared::wear::WornLook;
 
 use crate::animation::Moment;
@@ -14,7 +15,8 @@ use super::people_sheets::{heads, is_people, look_as, look_of, sets, with_hair};
 use super::sheets::drawn;
 use super::sheets::model::{Face, built};
 use crate::item_art::Look;
-use crate::item_art::body::underwear;
+use crate::item_art::body::{by_the_tail, underwear};
+use crate::item_art::colours::Colours;
 
 /// How far behind the skin what it came out of is looked for, and how far in front what
 /// still covers it, in millimetres.
@@ -111,7 +113,7 @@ fn out_of(kind: CreatureKind, look: &Look, moment: Moment, head: bool) -> (f32, 
         !hand && at.y > frame.ankle as f32 + 50.0 && at.y < frame.neck_base as f32
     };
     // The skin is a model's first piece; underwear is painted on it.
-    let [r, g, b] = underwear::WHITE;
+    let [r, g, b] = underwear::colour_on(Colours::of(kind, &Appearance::default()).skin);
     let bare = [
         faces[0].colour,
         Color::srgb_u8(r, g, b).to_linear().to_vec3(),
@@ -130,7 +132,8 @@ fn out_of(kind: CreatureKind, look: &Look, moment: Moment, head: bool) -> (f32, 
         }
         for (corner, at) in face.corners.into_iter().enumerate() {
             let new = seen.insert(at.to_array().map(f32::to_bits));
-            if !new || !ours(standing.corners[corner]) {
+            let at_rest = standing.corners[corner];
+            if !new || !ours(at_rest) || by_the_tail(&layout, at_rest * size) {
                 continue;
             }
             all += 1;
@@ -150,11 +153,6 @@ fn check(names: &[&str]) {
     assert_eq!(sets.len(), names.len());
     let mut wrong = Vec::new();
     for kind in drawn().filter(|kind| is_people(*kind)) {
-        // Their raised heels and bent knees stand out of straight hose and trousers,
-        // as they always have; taurs' lower bodies wear nothing.
-        if matches!(kind, CreatureKind::Kobold | CreatureKind::Lizardfolk) {
-            continue;
-        }
         for (set, worn) in &sets {
             // The same clothes on both, a woman's body no further out in any.
             let looks = [

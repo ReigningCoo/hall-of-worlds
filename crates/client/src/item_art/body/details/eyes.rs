@@ -26,6 +26,8 @@ fn place(kind: Kind) -> (f32, f32, f32, f32) {
         Kind::Bear => (0.48, 52.0, 0.7, 0.038),
         Kind::Hunter => (0.48, 52.0, 0.7, 0.058),
         Kind::Cat => (0.46, 55.0, 0.45, 0.062),
+        Kind::Reptile => (0.4, 40.0, 0.1, 0.062),
+        Kind::Bird => (0.42, 14.0, 0.35, 0.19),
     }
 }
 
@@ -36,6 +38,8 @@ fn ahead(kind: Kind) -> f32 {
         Kind::Bear => 0.7,
         Kind::Hunter => 0.8,
         Kind::Cat => 1.0,
+        Kind::Reptile => 0.3,
+        Kind::Bird => 0.5,
         _ => 0.0,
     }
 }
@@ -52,7 +56,10 @@ pub(super) fn build(details: &mut Shaped, face: &Face, coat: [u8; 3]) {
         details.paint(colour);
     };
     add(eye.dome(1.3, 0.1, 0.25, 6), shade(coat, 0.35));
-    if matches!(face.kind, Kind::Hunter | Kind::Cat) {
+    if matches!(
+        face.kind,
+        Kind::Hunter | Kind::Cat | Kind::Reptile | Kind::Bird
+    ) {
         add(eye.dome(0.95, 0.25, 0.35, 6), AMBER);
         add(eye.dome(0.42, 0.5, 0.12, 5), DARK);
     } else {
