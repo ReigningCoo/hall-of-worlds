@@ -26,6 +26,7 @@ mod gpu_times;
 mod jump_flood;
 mod light;
 mod pass;
+mod passers;
 mod quality;
 mod rebind;
 mod scene;
@@ -41,7 +42,7 @@ use bevy::sprite_render::Material2dPlugin;
 
 use crate::common::GameView;
 use crate::dungeon_map::fog::FogFielded;
-use crate::dungeon_map::radiance_floors::MaskPlaced;
+use crate::dungeon_map::radiance_floors::{MaskPlaced, PassersPlaced};
 
 /// The scene's pixels each way for each of cascade 0's probes.
 const SCENE_PER_PROBE: u32 = 2;
@@ -110,13 +111,14 @@ impl Plugin for RadiancePlugin {
                 areas::rebuild_areas,
                 discs::sync_discs,
                 (cascades::tune, bounce::tune, light::tune, fog::tune),
-                direct::send_direct,
+                (direct::send_direct, passers::send_passers),
                 show::show,
                 stats::add_stats,
             )
                 .chain()
                 .after(MaskPlaced)
                 .after(FogFielded)
+                .after(PassersPlaced)
                 .run_if(in_state(GameView::Dungeon)),
         )
         .add_systems(OnExit(GameView::Dungeon), setting::switch_off);

@@ -16,18 +16,20 @@ use super::mesh::Surface;
 pub use super::sight_lines::{MaskArea, MaskPlaced};
 use super::sight_lines::{SurfaceMaterial, Takes};
 use super::sun_shadows::SunShade;
-use crate::common::{CurrentDungeon, RadianceLight, RadianceLit};
+use crate::common::{CurrentDungeon, GameView, RadianceLight, RadianceLit};
 
 mod blockers;
 mod colours;
 mod grid;
 mod models;
+mod passers;
 mod sky;
 
 pub use blockers::{Blocker, LampBlockers};
 pub use colours::SurfaceColours;
 pub use grid::{Grid, GridAsk, ProbeGrid};
 pub(super) use models::ModelPlace;
+pub use passers::{LampPassers, Passer, PassersPlaced};
 pub use sky::Daylight;
 
 /// How each surface takes radiance's light.
@@ -56,6 +58,7 @@ impl Plugin for Floors {
             .init_resource::<ProbeGrid>()
             .init_resource::<SurfaceColours>()
             .init_resource::<blockers::LampBlockers>()
+            .init_resource::<LampPassers>()
             .add_systems(
                 Update,
                 (
@@ -69,6 +72,10 @@ impl Plugin for Floors {
                     blockers::follow_blockers
                         .after(sky::follow_daylight)
                         .before(MaskPlaced),
+                    passers::follow_passers
+                        .in_set(PassersPlaced)
+                        .after(super::showing::hide_unseen_tokens)
+                        .run_if(in_state(GameView::Dungeon)),
                 ),
             );
     }

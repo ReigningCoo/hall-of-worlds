@@ -36,6 +36,8 @@ struct Params {
     disc_fixed: Option<f32>,
     /// `true` moving lights lit directly in cascade 0, `false` as discs.
     direct: Option<bool>,
+    /// `true` creatures throw shadows from those lights, `false` none.
+    passers: Option<bool>,
     /// `"off"`, `"scene"`, `"albedo"`, `"distance"`, `"cascade<n>"`, `"light"`.
     show: Option<String>,
     per_cell: Option<f32>,
@@ -64,7 +66,7 @@ fn show_named(name: &str) -> Option<Show> {
     })
 }
 
-/// `client.radiance {floats?, field?, bilinear?, disc_moving?, disc_fixed?, direct?, show?, per_cell?, most?, branching?, cascades?,
+/// `client.radiance {floats?, field?, bilinear?, disc_moving?, disc_fixed?, direct?, passers?, show?, per_cell?, most?, branching?, cascades?,
 /// interval?, strength?, gain?, bounce?, steps?, fog?, scatter?}`: answers the level, the
 /// tuning after the change (until the level or `floats` changes it again),
 /// whether it draws, the area it covers, the smoothed frame time and the
@@ -91,6 +93,7 @@ fn radiance(
     new.field = asked.field.unwrap_or(new.field);
     new.bilinear = asked.bilinear.unwrap_or(new.bilinear);
     new.direct = asked.direct.unwrap_or(new.direct);
+    new.passers = asked.passers.unwrap_or(new.passers);
     for (wanted, disc) in [
         (asked.disc_moving, &mut new.disc_moving),
         (asked.disc_fixed, &mut new.disc_fixed),
@@ -153,7 +156,8 @@ fn radiance(
         "disc_moving": new.disc_moving,
         "disc_fixed": new.disc_fixed,
         "direct": new.direct,
-        "direct_lights": direct.0.iter().map(|(at, colour, reach)| json!({"at": at.to_array(), "colour": colour.to_array(), "reach": reach})).collect::<Vec<_>>(),
+        "passers": new.passers,
+        "direct_lights": direct.0.iter().map(|it| json!({"at": it.place.to_array(), "colour": it.colour.to_array(), "reach": it.reach})).collect::<Vec<_>>(),
         "show": format!("{:?}", new.show),
         "per_cell": new.per_cell,
         "most": new.most,

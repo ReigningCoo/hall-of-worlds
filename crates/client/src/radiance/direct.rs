@@ -22,8 +22,18 @@ const _: () = assert!(MOST_DIRECT == 16);
 /// as there, as a disc's would inside it.
 const NEAREST: f32 = 0.25;
 
-/// A moving light: where (world `x`, `z`), its colour (linear) and reach.
-pub(super) type Moving = (Vec2, Vec3, u32);
+/// A moving light.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Moving {
+    /// Where (world `x`, `z`).
+    pub(super) place: Vec2,
+    /// Linear.
+    pub(super) colour: Vec3,
+    /// In cells.
+    pub(super) reach: u32,
+    /// Darkvision's grey: sight, not a lamp, so creatures don't block it.
+    pub(super) sight: bool,
+}
 
 /// The moving lights lit directly this frame, set by `discs::sync_discs`.
 #[derive(Resource, Default, Clone, PartialEq)]
@@ -52,9 +62,9 @@ impl DirectParams {
             ),
             ..default()
         };
-        for (i, &(place, colour, reach)) in lights.iter().take(MOST_DIRECT).enumerate() {
-            params.places[i] = place.extend(0.0).extend(0.0);
-            let glow = colour * strength * reach as f32 * CELL_SIZE;
+        for (i, light) in lights.iter().take(MOST_DIRECT).enumerate() {
+            params.places[i] = light.place.extend(0.0).extend(0.0);
+            let glow = light.colour * strength * light.reach as f32 * CELL_SIZE;
             params.glows[i] = glow.extend(0.0);
         }
         params

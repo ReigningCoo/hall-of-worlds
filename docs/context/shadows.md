@@ -26,7 +26,7 @@ Purely visual: `LightGrid`, sight and every shared rule stay as they are.
 | 4 | **Creatures** (built) and players cast, posed as they are, bags too; models receive | `common/sun_caster.rs`, `view3d/token/model.rs`, `ground/spawn.rs`, `model_light.wesl` |
 | 5 | **Bases gone** (built): no base discs, health bars by feeling, the target's ring on the ground | `view3d/token/`, `entities/health_bars/`, `target/ring_material.rs`, `view3d/ring_ground.rs` |
 | 6 | **Lamp shadows** (built) from trunks, standing barrels, wardrobes and tall racks | `radiance/blockers.rs`, `dungeon_map/radiance_floors/blockers.rs`, `radiance/{things,cascade,bounce}.wesl` |
-| 7 | Creatures block lamps: softened edges, screenshots and a short run for the owner before merging; dropped if it shimmers | `radiance/blockers.rs`, `direct.wesl` |
+| 7 | **Creatures block moving lights and fires** (built as a trial; kept only if the owner says so) | `radiance/passers.rs`, `passers.wesl`, `dungeon_map/radiance_floors/passers.rs` |
 
 PR 6 doesn't need 2 to 5. PR 7 needs 6, and waits for the owner's look even in away mode. The rest go in order.
 
@@ -65,7 +65,10 @@ Blockers drawn black into radiance's raw scene beside the walls, so both direct 
 
 - **What blocks (PR 6):** `dungeon_map`'s `LampBlockers`: trunks (wild and fruit, not stumps or trees growing back), standing barrels, wardrobes, wine racks and cask racks at least 0.9 of a cell high, on remembered cells. The light is 2D, so a shadow runs to the edge of the light: tables, chests, crates and the like are left out. Anything on a cell with a fixed light (candles on a barrel) is left out too.
 - **Nothing goes dark itself (PR 6):** a thing isn't a wall: its top is seen, and probes stand inside it. Its pixels have an alpha of their own (`things.wesl`), also saying whether it is under the sky, and a probe inside one starts its rays at its edge. So tops, trunks and the ground at their feet are lit as before, and daylight is untouched.
-- **For PR 7:** a creature needs the same, and more so: its model reads the light where it stands, inside its own blocker. Trunks don't move, so their shadows' edges, which sit on the probes (a quarter of a cell), hold still; a walking creature's blocker would step from pixel to pixel (an eighth of a cell), so it needs edges covered by share, as the lights' discs have.
+- **Creatures (PR 7) are never drawn into the scene:** drawn in, a walker's edges would step an eighth of a cell at a time (worked out beforehand: its shadow stood still in 36 of 59 frames, then jumped). Each creature shown is a soft circle handed to cascade 0 (`LampPassers`, at most 32, the nearest), which works out what share of each moving light's width gets past it. Every part of that is continuous, so a shadow glides. Each light looks only at the creatures within 1.5 × its reach, their shadows fading from the reach out.
+- **Which lights:** those lit directly: carried lanterns, a light spell on someone, campfires, hearths and missiles. **Not** sconces, candles, chandeliers, glowing fungi or daylight, which are discs the cascades soften: nobody throws a shadow from those. Darkvision's grey isn't a lamp, so nothing blocks it.
+- **Nobody blocks their own light, or goes dark themselves:** a circle fades out as the light, or the place lit, comes inside it.
+- **Who:** creatures the player is shown (a hidden one's shadow would give it away), by height: none up to 0.35 of a cell, all from 0.7. Never bodies, swimmers or anything flying. Shadows fade over a quarter of a second as someone comes into sight or goes.
 
 ## Risks to settle early
 

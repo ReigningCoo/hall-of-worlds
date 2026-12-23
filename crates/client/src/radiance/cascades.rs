@@ -15,6 +15,7 @@ use super::direct::DirectParams;
 use super::fog::FogParams;
 use super::jump_flood::FINISHED;
 use super::pass::CascadePass;
+use super::passers::PasserParams;
 use super::targets::Targets;
 use super::targets::scene_pixels;
 use super::tuning::Tuning;
@@ -68,6 +69,9 @@ pub(super) struct CascadeMaterial {
     pub(super) fog_field: Handle<Image>,
     #[texture(9)]
     light: Handle<Image>,
+    /// Creatures in the way of those lights, cascade 0's only (`passers`).
+    #[uniform(10)]
+    pub(super) passers: PasserParams,
 }
 
 impl CascadeMaterial {
@@ -84,6 +88,7 @@ impl CascadeMaterial {
             fog: FogParams::default(),
             fog_field: targets.none.clone(),
             light: targets.light.clone(),
+            passers: PasserParams::default(),
         }
     }
 }

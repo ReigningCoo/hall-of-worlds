@@ -67,6 +67,7 @@ impl Tuning {
             disc_moving: 0.6,
             disc_fixed: 0.2,
             direct: true,
+            passers: true,
             fog,
             scatter: SCATTER,
             show: Show::Off,
@@ -95,6 +96,7 @@ pub(super) fn follow_quality(
         disc_moving: kept.disc_moving,
         disc_fixed: kept.disc_fixed,
         direct: kept.direct,
+        passers: kept.passers,
         ..Tuning::of_level(wanted.0, wanted.1.0)
     });
 }

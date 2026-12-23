@@ -27,6 +27,7 @@ import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 import super::packing::{read, store};
 import super::things::{has_sky, is_thing};
 import super::direct::{Direct, MOST_DIRECT, ray_share};
+import super::passers::{Passers, past_passers};
 import super::fog::{Fog, fog_share, through_fog};
 
 struct Cascade {
@@ -63,6 +64,8 @@ struct Cascade {
 @group(constants::MATERIAL_BIND_GROUP) @binding(7) var fog_field: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(8) var fog_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(9) var last_light: texture_2d<f32>;
+// Creatures in the way of the moving lights (`passers.wesl`).
+@group(constants::MATERIAL_BIND_GROUP) @binding(10) var<uniform> passers: Passers;
 
 const TAU: f32 = 6.2831853;
 // The most steps any ray takes (`params.steps` may ask for fewer).
@@ -261,8 +264,9 @@ fn direct_light(at: vec2<f32>, index: i32, rays: i32) -> vec3<f32> {
         if !clear_line(start, direct.places[i].xy) {
             continue;
         }
+        let past = past_passers(passers, i, at, direct.places[i].xy);
         let through = fog_share(fog_params, fog_field, fog_sampler, at, direct.places[i].xy);
-        light += direct.glows[i].rgb / far * share * through * f32(rays);
+        light += direct.glows[i].rgb / far * share * through * past * f32(rays);
     }
     return light;
 }

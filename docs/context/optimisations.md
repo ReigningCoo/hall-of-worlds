@@ -150,7 +150,7 @@ The video "When Your Game Is Bad But Your Optimisation Is Genius" shows three wa
 
 **Recommendation:** the terrain is most of the world map's GPU frame, but that frame is small (about 2.4 ms at a proper clock, against 16.7 ms for 60 frames a second), and more than half of the terrain's cost is per pixel (its fragment shader: lighting, vegetation, the window cut), which slimmer vertices don't touch. The per-vertex part (about 0.8 ms) is vertex shading and triangle set-up more than reading vertices (15 MB a frame is about 0.05 ms of bandwidth), so packing vertices to 16 bytes might save 0.1–0.3 ms for a vertex shader of our own to keep in step with Bevy's. Not worth it now. In sites the costs are elsewhere: radiance's passes and the transparent pass in towns, trees and grass in the wilderness. Worth measuring again with the screen on (to keep the GPU's clock up) before acting on any of it, and on the web, where WebGL is slower per draw.
 
-## Shadows in sites (shadows plan PRs 1 to 4 and 6, 2026-12-23)
+## Shadows in sites (shadows plan PRs 1 to 4, 6 and 7, 2026-12-23)
 
 **Method:** the native dev build, a 64 × 64 temperate rainforest development area with no creatures, camera at 50° and 800 units, sunny; `client.radiance`'s `gpu_ms` summed over its passes, 12 samples a setting, each setting twice in turn. The laptop's screen was asleep, so the GPU ran at a low, drifting clock (about 400 MHz; totals moved by 40% between runs of the same setting): compare shares, not milliseconds.
 
@@ -190,3 +190,12 @@ About 0.25 ms in all: one draw a creature in the shadow map, and next to nothing
 | Town | 1.48 of 25.0 (5.9%), 1.32 of 22.4 (5.9%) | 1.15 of 21.4 (5.4%), 1.32 of 24.7 (5.3%) |
 
 About 1% of the frame among trees (the distance field has more to step round, and probes in trunks look for their edge), nothing that shows in a town. The mesh of blockers is made again only when what is remembered changes.
+
+**Creatures blocking moving lights (PR 7):** `client.radiance passers=` on and off in turn in one copy, Lighting High, three rounds of 12 samples; radiance's passes (`main_opaque_pass_2d`) as a share of the frame. A made-up 36 × 24 room with 21 people round a campfire (the GPU at a proper clock), and The Way Inn's main room (six fires; screen asleep, a low and drifting clock).
+
+| Place | Without | With |
+| --- | --- | --- |
+| 21 people round a fire | 0.31 of 1.13 ms (27%) | 0.37 of 1.20 ms (31%) |
+| The Way Inn | 14.6, 13.8, 8.6% | 13.7, 17.6, 15.1% |
+
+About 0.06 ms by the fire; the inn's rounds differ by more than any cost. At first every light looked at every creature, before looking for walls, and radiance nearly doubled in the inn (about 3 to 5.5 ms at the low clock) for nothing to be seen. So each light has a bit for each creature near enough to it, and walls are asked first.
