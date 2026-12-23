@@ -4,6 +4,7 @@
 //! is lifted only then (`ground::StackPart`).
 
 use bevy::prelude::*;
+use shared::id::Id;
 use shared::protocol::{ClientMessage, PartMove};
 
 use super::{Action, Client};
@@ -19,9 +20,18 @@ pub(super) fn lift(client: &mut Client, message: ClientMessage) -> Result<Client
         ClientMessage::PartOfStack { stack, count, then } => (StackPart::Count(stack, count), then),
         other => return Ok(other),
     };
-    if let PartMove::DropItem { item } = then {
-        let part = Some(part);
-        let action = Action::Ground(GroundAction::Drop { item, part });
+    let waits = match then {
+        PartMove::DropItem { item } => {
+            let part = Some(part.clone());
+            Some(Action::Ground(GroundAction::Drop { item, part }))
+        }
+        PartMove::PutOnBench { bench, item } => {
+            let part = part.clone();
+            Some(Action::PutPart { bench, item, part })
+        }
+        _ => None,
+    };
+    if let Some(action) = waits {
         client.waiting.push_back(action);
         return Err(true);
     }
@@ -39,6 +49,25 @@ pub(super) fn lift(client: &mut Client, message: ClientMessage) -> Result<Client
                     Err(client.send_inventory())
                 }
             }
+        }
+    }
+}
+
+/// Lifts out what `item` stands for now that its turn has come: `part` of a
+/// stack, or without one `item` with everything above it. Its id, or `None`
+/// if there is no such part.
+pub(crate) fn lift_now(client: &mut Client, item: Id, part: Option<StackPart>) -> Option<Id> {
+    match part {
+        Some(StackPart::Group(stack, items)) => {
+            client.inventory.lift_group(stack, &items);
+            Some(item)
+        }
+        Some(StackPart::Count(stack, count)) => {
+            client.inventory.lift_count(stack, count, &mut new_id)
+        }
+        None => {
+            client.inventory.lift_part(item);
+            Some(item)
         }
     }
 }

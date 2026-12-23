@@ -1,6 +1,6 @@
 use super::PartMove;
 use crate::id::Id;
-use crate::protocol::ClientMessage;
+use crate::protocol::{BenchAsk, ClientMessage};
 
 /// The largest message the server reads (`network`'s `MAX_MESSAGE`).
 const LARGEST: usize = 64 * 1024;
@@ -14,6 +14,15 @@ fn a_part_named_again_is_about_the_new_id() {
     let named = part.naming(id).message();
     assert_eq!(named, ClientMessage::DropItem { item: id });
     assert_eq!(PartMove::of(&ClientMessage::UseExit), None);
+    let put = |item| {
+        ClientMessage::Bench(BenchAsk::Put {
+            bench: (3, -4),
+            item,
+        })
+    };
+    let part = PartMove::of(&put(stand_in)).expect("a part goes on a bench too");
+    assert_eq!(part.message(), put(stand_in));
+    assert_eq!(part.naming(id).message(), put(id));
 }
 
 /// A part message never holds another: the largest message made of them is

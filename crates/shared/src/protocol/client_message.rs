@@ -79,7 +79,7 @@ pub enum ClientMessage {
     SortGrid { holder: Holder },
     /// Some of the items of a carried stack (a mixed one), lifted out together, keeping their
     /// order: `then` is what to do with them, by the id of the lowest, answered as the message
-    /// of that name is.
+    /// it stands for is.
     FromStack {
         stack: Id,
         items: Vec<Id>,

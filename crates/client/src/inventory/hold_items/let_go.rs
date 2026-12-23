@@ -185,7 +185,6 @@ pub(super) fn let_go_of(
         return;
     }
     let mut send = |ToServer(then): ToServer| {
-        // Onto a crafting bench there is no part: the server says what it takes.
         to_server.write(ToServer(match (PartMove::of(&then), &group, counted) {
             (Some(then), Some((stack, items)), _) => ClientMessage::FromStack {
                 stack: *stack,

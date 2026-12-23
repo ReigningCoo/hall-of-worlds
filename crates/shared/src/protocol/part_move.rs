@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::ClientMessage;
+use super::{BenchAsk, ClientMessage};
 use crate::id::Id;
 use crate::item::{Holder, Rotation};
 use crate::wear::WearAt;
@@ -38,6 +38,11 @@ pub enum PartMove {
     DropItem {
         item: Id,
     },
+    /// `BenchAsk::Put`: onto a piece with places (a bench, a chest).
+    PutOnBench {
+        bench: (i64, i64),
+        item: Id,
+    },
 }
 
 impl PartMove {
@@ -62,6 +67,7 @@ impl PartMove {
             ClientMessage::WearItem { item, at } => Self::WearItem { item, at },
             ClientMessage::BinItem { item } => Self::BinItem { item },
             ClientMessage::DropItem { item } => Self::DropItem { item },
+            ClientMessage::Bench(BenchAsk::Put { bench, item }) => Self::PutOnBench { bench, item },
             _ => return None,
         })
     }
@@ -87,6 +93,7 @@ impl PartMove {
             Self::WearItem { item, at } => ClientMessage::WearItem { item, at },
             Self::BinItem { item } => ClientMessage::BinItem { item },
             Self::DropItem { item } => ClientMessage::DropItem { item },
+            Self::PutOnBench { bench, item } => ClientMessage::Bench(BenchAsk::Put { bench, item }),
         }
     }
 
@@ -98,7 +105,8 @@ impl PartMove {
         | Self::GiveItem { item, .. }
         | Self::WearItem { item, .. }
         | Self::BinItem { item }
-        | Self::DropItem { item }) = &mut self;
+        | Self::DropItem { item }
+        | Self::PutOnBench { item, .. }) = &mut self;
         *item = id;
         self
     }
