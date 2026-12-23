@@ -37,8 +37,10 @@ pub(super) fn use_up(
     for input in order.steps.iter().flat_map(|step| &step.inputs) {
         match *input {
             OrderInput::Food { stack, count } => {
-                for _ in 0..count {
-                    hands.inventory_mut().take_one(stack, &mut new_id);
+                // All at once: how many comes from the client's order.
+                let carried = hands.inventory_mut();
+                if let Some(used) = carried.lift_count(stack, count, &mut new_id) {
+                    carried.hand_over(used);
                 }
             }
             OrderInput::Liquid { stack, ml } => draw(hands, world, stack, ml),

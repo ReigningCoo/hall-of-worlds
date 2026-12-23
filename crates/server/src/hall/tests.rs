@@ -144,3 +144,23 @@ fn back_to_start_leaves_the_hall() {
     );
     assert_eq!(test.client.character.hall, None);
 }
+
+#[test]
+fn a_move_too_long_is_refused_without_building_its_stretch() {
+    let (mut test, _, _) = in_the_hall();
+    let before = test.client.character.hall;
+    let far = [
+        Spot::new(i64::MAX, 0),
+        Spot::new(i64::MIN, i64::MIN),
+        Spot::new(240 * 1_000_000_000_000, 0),
+    ];
+    for to in far {
+        test.move_to(to);
+        assert_eq!(test.client.character.hall, before);
+    }
+    let from = before.expect("in the Hall");
+    let size = test.client.size();
+    let gait = shared::movement::Gait::of(&test.client.sheet.skills);
+    let too_long = from.offset(shared::protocol::MOST_MOVE as i64 + 1, 0);
+    assert!(super::landing(from, too_long, gait, size).is_none());
+}

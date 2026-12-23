@@ -1,7 +1,7 @@
 use shared::id::Id;
 use shared::item::{Holder, Inventory, Item, ItemKind, Quality, Rotation};
 use shared::poi::PoiKind;
-use shared::protocol::{ClientMessage, ServerMessage};
+use shared::protocol::{ClientMessage, PartMove, ServerMessage};
 
 use crate::connections::tests::TestClient;
 
@@ -35,13 +35,13 @@ fn move_part(stack: Id, count: u32, x: u8) -> ClientMessage {
     ClientMessage::PartOfStack {
         stack,
         count,
-        then: Box::new(ClientMessage::MoveItem {
+        then: PartMove::MoveItem {
             item: Id::stand_in(1),
             to: Holder::Inventory,
             x,
             y: 0,
             rotation: Rotation::None,
-        }),
+        },
     }
 }
 
@@ -81,9 +81,9 @@ fn part_of_a_counted_stack_is_dropped_on_its_own() {
     let drop = ClientMessage::PartOfStack {
         stack: coins,
         count: 10,
-        then: Box::new(ClientMessage::DropItem {
+        then: PartMove::DropItem {
             item: Id::stand_in(1),
-        }),
+        },
     };
     let answers = test.send(&[drop]);
     assert_eq!(inventory(&answers).find(coins).map(Item::count), Some(20));
