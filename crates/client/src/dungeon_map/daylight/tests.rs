@@ -29,13 +29,43 @@ fn lights_come_on_over_about_an_hour() {
 fn lightning_whites_out_the_night_and_never_darkens_the_day() {
     let night = OutsideLight {
         light: Vec3::splat(0.05),
-        travel: Vec2::ZERO,
+        ..default()
     };
     assert_eq!(night.in_flash(1.0), FLASH_LIGHT);
     assert_eq!(night.in_flash(0.0), Vec3::splat(0.05));
     let day = OutsideLight {
         light: Vec3::splat(1.5),
-        travel: Vec2::ZERO,
+        ..default()
     };
     assert!(day.in_flash(1.0).cmpge(Vec3::splat(1.5)).all());
+}
+
+#[test]
+fn shadows_take_the_brightest_bodys_share_less_with_cloud() {
+    use shared::celestial::{Body, BodyKind, BodyNow};
+    let body = |light: f64| BodyNow {
+        body: Body {
+            kind: BodyKind::Sun,
+            colour: [1.0; 3],
+            colour_name: None,
+            size: 1.0,
+        },
+        direction: [0.0, 1.0, 0.0],
+        lit: 1.0,
+        waxing: false,
+        along: 0.0,
+        light: [light, light, 0.0],
+    };
+    let all = [body(0.75), body(0.25)];
+    let share = |cover| direct_share(&all[0], &all, cover);
+    // Its part of each channel, none of a channel nothing gives.
+    assert!(share(0.0).abs_diff_eq(Vec3::new(0.75, 0.75, 0.0), 0.03));
+    assert!(share(0.5).abs_diff_eq(share(0.0) / 2.0, 1e-6));
+    assert_eq!(share(1.0), Vec3::ZERO);
+    // A faint moon's shadows are weaker than a full one's.
+    let alone = |light| direct_share(&body(light), &[body(light)], 0.0).x;
+    assert!(alone(0.01) < 0.5 && alone(0.2) > 0.8);
+    // Nothing up gives nothing.
+    let dark = [body(0.0)];
+    assert_eq!(direct_share(&dark[0], &dark, 0.0), Vec3::ZERO);
 }

@@ -63,9 +63,12 @@ struct Mask {
     radiance_place: vec4<f32>,
     // Grass blades (`grass.wesl`'s vertex stage): `x` 1 for grass, `y` and
     // `z` the camera distances (world units) thinning begins and ends at,
-    // `w` the share of blades still drawn at the far end. 288 bytes in all:
-    // WebGL 2 needs a multiple of 16.
+    // `w` the share of blades still drawn at the far end.
     grass: vec4<f32>,
+    // What the sun's or a moon's shadow takes from the sky's light (`rgb`,
+    // `sun_shade.wesl`); 0: no shadows. 304 bytes in all: WebGL 2 needs a
+    // multiple of 16.
+    sun_shade: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> mask: Mask;

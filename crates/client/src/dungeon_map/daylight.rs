@@ -11,6 +11,8 @@ mod outside;
 mod town_lights;
 
 pub(super) use open::{open_air, under_sky};
+#[cfg(test)]
+use outside::direct_share;
 pub(super) use outside::{OutsideLight, tint_outside, token_ambient, update_outside};
 #[cfg(test)]
 use town_lights::lights_delay;

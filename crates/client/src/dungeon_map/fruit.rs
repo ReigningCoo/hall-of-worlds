@@ -18,6 +18,7 @@ use shared::rng::Seed;
 
 use super::cell_centre;
 use super::herbs::HerbMaterials;
+use super::sun_shadows::CasterMaterial;
 use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{
     CurrentDungeon, DrawOrigin, DrawnGround, FruitShowcase, GroundShade, MapPosition, ServerClock,
@@ -56,7 +57,7 @@ pub(super) fn update_fruit(
     (dungeon, shown, clock): (Res<CurrentDungeon>, Res<Shown>, Res<ServerClock>),
     (heights, showcase): (Res<DrawnGround>, Res<FruitShowcase>),
     player: Single<&MapPosition, With<Player>>,
-    materials: Res<HerbMaterials>,
+    (materials, caster): (Res<HerbMaterials>, Res<CasterMaterial>),
     mut models: ResMut<FruitModels>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut drawn: ResMut<DrawnFruit>,
@@ -113,6 +114,7 @@ pub(super) fn update_fruit(
             Some((trunk, crown)) => GroundShade::Tree { trunk, crown },
             None => GroundShade::Leaves(model.fill.clone()),
         };
+        let shadow = caster.casting(&model.fill);
         let plant = commands
             .spawn((
                 shade,
@@ -122,6 +124,7 @@ pub(super) fn update_fruit(
                 MeshMaterial3d(materials.fill.clone()),
                 NotShadowCaster,
             ))
+            .with_child(shadow)
             .with_child((
                 Mesh3d(model.outline),
                 MeshMaterial3d(materials.outline.clone()),

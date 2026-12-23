@@ -40,7 +40,7 @@ pub struct GraphicsPrefs {
     /// (`BRIGHTNESS_MOST` at most, so the dark still counts). The player's
     /// own: presets leave it alone.
     pub brightness: u8,
-    /// The world map's shadows (the brightest sun or moon's).
+    /// Shadows on the world map and in sites (the brightest sun or moon's).
     pub shadows: Shadows,
     /// The world map lit as at noon by the main sun alone, whatever the time.
     pub midday_sun: bool,

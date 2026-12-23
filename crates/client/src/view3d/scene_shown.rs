@@ -13,11 +13,18 @@ use crate::common::{GameView, ServerStatus};
 /// so it still draws the interface but no models.
 const NOTHING_LAYER: usize = 31;
 
+/// A layer nothing is drawn on, which the view camera is on as well as the
+/// scene's. Bevy gives a view only the lights sharing a layer with it, so a
+/// light on this one and on its casters' own layer throws shadows the camera
+/// sees from things it doesn't draw, and from nothing else (`dungeon_map`'s
+/// `sun_shadows`).
+pub const SHADOW_VIEW_LAYER: usize = 2;
+
 /// The layers the view camera draws: the scene's (Bevy's default, 0) once
 /// welcomed, otherwise none of the models.
 pub(super) fn layers_for(welcomed: bool) -> RenderLayers {
     match welcomed {
-        true => RenderLayers::default(),
+        true => RenderLayers::default().with(SHADOW_VIEW_LAYER),
         false => RenderLayers::layer(NOTHING_LAYER),
     }
 }
