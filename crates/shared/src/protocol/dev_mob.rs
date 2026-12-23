@@ -19,6 +19,8 @@ pub struct DevMob {
     pub gear: bool,
     /// It stands still and does nothing, even when hit: something to practise on.
     pub still: bool,
+    /// A void creature (`mob::Spawn::void`): jet black with a skin of stars.
+    pub void: bool,
     /// Its looks, build and gear, rolled as a level's own mob's.
     pub seed: u64,
 }

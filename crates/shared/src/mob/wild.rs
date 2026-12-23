@@ -228,6 +228,7 @@ impl Block<'_> {
                 gear: roll_member_gear(&own, banded),
                 coins: roll_member_coins(&own, banded),
                 penned: false,
+                void: false,
                 band,
                 hive: None,
                 size: None,

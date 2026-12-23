@@ -41,6 +41,7 @@ pub(crate) fn leave(
         appearance: dead.appearance.clone(),
         stage: stage_of(dead.kind, dead.id, minutes),
         heading: dead.heading,
+        void: dead.void,
     };
     lie(
         (world, site, here_index),
@@ -58,6 +59,8 @@ pub(crate) struct Shown {
     pub appearance: Appearance,
     pub stage: Stage,
     pub heading: Heading,
+    /// A void creature's (`Mob::void`).
+    pub void: bool,
 }
 
 /// A body (`id`) lying at `at` on a level, with its parts (if an animal's)
@@ -80,6 +83,7 @@ pub(crate) fn lie(
         stage: shown.stage,
         heading: shown.heading,
         at,
+        void: shown.void,
         loot: false,
         parts: false,
     };

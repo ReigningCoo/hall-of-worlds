@@ -20,6 +20,7 @@ mod pose_debug_api;
 mod skinned;
 mod sync;
 mod turn;
+mod void_skin;
 mod xray;
 
 pub use assets::TokenAssets;
@@ -37,6 +38,7 @@ pub use pick::{ClickedToken, HoveredToken, find_token_under_cursor};
 pub(super) use pose_debug_api::add as add_pose_debug_api;
 pub use sync::{sync_icons, sync_tokens};
 pub use turn::{TURN_SPEED, turn_models};
+pub use void_skin::{VoidMaterial, VoidMaterials};
 pub use xray::{AFTER_XRAYS, XRAY_WHITE, XrayMaterial};
 
 /// A Medium creature's width in 3D units: the diameter of the circle it

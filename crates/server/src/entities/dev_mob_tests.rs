@@ -30,6 +30,7 @@ fn order(x: i64, y: i64) -> DevMob {
         attitude: None,
         gear: true,
         still: false,
+        void: false,
         seed: 7,
     }
 }
@@ -213,4 +214,32 @@ fn frozen_mobs_stay_put_until_let_go() {
             mobs(&test)[0].position != (5, 16) || test.world.acted.iter().any(|one| one.who == id);
     }
     assert!(woke, "it moved or acted once let go");
+}
+
+#[test]
+fn a_void_creature_is_told_as_one_alive_and_dead() {
+    let mut test = in_an_area();
+    test.send(&[create(order(5, 16))]);
+    let void = DevMob {
+        void: true,
+        still: true,
+        x: 3,
+        ..order(5, 16)
+    };
+    let told: Vec<bool> = test
+        .send(&[create(void)])
+        .into_iter()
+        .chain(test.send(&[]))
+        .filter_map(|message| match message {
+            ServerMessage::EntitySeen(look) => Some(look.void),
+            _ => None,
+        })
+        .collect();
+    assert!(told.contains(&true));
+    let mob = mobs(&test).into_iter().find(|mob| mob.void).unwrap().id;
+    test.send(&[ClientMessage::DevKillMob { mob }]);
+    let visit = test.client.visit.as_ref().unwrap();
+    let place = (visit.id(), visit.index());
+    let level = &test.world.site(place.0).levels[&place.1];
+    assert!(level.corpses[&mob].look.void);
 }

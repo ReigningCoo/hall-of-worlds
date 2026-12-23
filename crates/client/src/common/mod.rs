@@ -87,6 +87,7 @@ mod token_model;
 mod trading;
 mod view;
 mod vitals;
+mod void_skin;
 mod wild_heights;
 mod window;
 #[cfg(not(target_arch = "wasm32"))]
@@ -186,6 +187,7 @@ pub use token_model::{ATTRIBUTE_BODY_PART, FlashArea, ModelMeshes, Rig, TokenMod
 pub use trading::*;
 pub use view::{ViewFacing, ViewStats, ViewTurn};
 pub use vitals::{BottomHud, OwnVitals, ToldVitals, VitalsCircle};
+pub use void_skin::VoidSkin;
 pub use wild_heights::{DRAWN_PER_16TH, WildCellHeights};
 pub use window::{KeepDrawing, frame_settings};
 pub use wording::Wording;

@@ -113,6 +113,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                     mark: someone.mark.clone(),
                     heading: someone.heading,
                     boss: None,
+                    void: false,
                     stage: Stage::Adult,
                     light: someone.light,
                     never_trades: someone.never_trades,
@@ -158,6 +159,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                         mark: None,
                         heading: mob.heading,
                         boss: boss.clone().filter(|_| mob.is_boss()),
+                        void: mob.void,
                         stage: stage_of(mob.kind, mob.id, minutes),
                         // Mobs carry no light: they have no darkness rule yet.
                         light: 0,

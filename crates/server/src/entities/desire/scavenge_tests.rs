@@ -37,6 +37,7 @@ fn by_a_body(kind: CreatureKind) -> (TestClient, Spot) {
         at,
         loot: false,
         parts: false,
+        void: false,
     };
     let (site, index) = *test.world.populations.0.keys().next().unwrap();
     let level = test.world.site_mut(site).levels.entry(index).or_default();

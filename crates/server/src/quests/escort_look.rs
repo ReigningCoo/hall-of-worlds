@@ -67,6 +67,7 @@ pub(crate) fn world_look(
         mark: None,
         heading: shared::facing::Heading(0),
         boss: None,
+        void: false,
         stage: shared::livestock::Stage::Adult,
         light: 0,
         never_trades: false,

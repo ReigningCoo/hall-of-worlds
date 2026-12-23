@@ -175,6 +175,7 @@ pub fn hive_spawns(
             gear: Vec::new(),
             coins: 0,
             penned: false,
+            void: false,
             band: Band::of_site(seed, kind),
             hive: Some(InHive {
                 family,

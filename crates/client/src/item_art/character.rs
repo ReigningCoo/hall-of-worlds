@@ -18,7 +18,7 @@ mod dressed;
 mod own_size;
 mod portrait;
 
-pub(super) use dressed::dressed;
+pub(super) use dressed::{BODY_PIECES, dressed};
 pub use own_size::at_own_size;
 pub use portrait::portrait_look;
 pub(super) use portrait::{PORTRAIT_CELLS, portrait_scale};

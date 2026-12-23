@@ -78,6 +78,7 @@ impl Mob {
             companion: None,
             inn: None,
             title: None,
+            void: spawn.void,
             seen_by: None,
             penned: spawn.penned,
             band: spawn.band,

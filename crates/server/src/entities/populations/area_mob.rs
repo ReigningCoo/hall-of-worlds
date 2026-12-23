@@ -61,5 +61,6 @@ fn spawn_of(mob: &Mob) -> Spawn {
         band: mob.band,
         hive: None,
         size: mob.own_size,
+        void: mob.void,
     }
 }

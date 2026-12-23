@@ -45,6 +45,8 @@ pub(super) struct Piece {
 /// What a model is made of.
 pub(super) struct Pieces {
     pub(super) pieces: Vec<Piece>,
+    /// How many of them, from the first, are the body's own, not worn or held.
+    pub(super) body: usize,
     /// The skin and any coat alone: the body's closed surface, without what is worn
     /// or sheets of hair (whose inner faces would look hidden by the body).
     pub(super) skin: Vec<Triangle>,
@@ -86,9 +88,13 @@ pub(super) fn pieces(look: &Look) -> Option<Pieces> {
             };
             let skin = surface(&pieces[..ARM_PIECES]);
             let arms = surface(&pieces[ARM_PIECES..SKIN_PIECES]);
+            let body = (pieces.iter().take(character::BODY_PIECES))
+                .filter(|piece| !piece.shaped.is_empty())
+                .count();
             pieces.retain(|piece| !piece.shaped.is_empty());
             Some(Pieces {
                 pieces,
+                body,
                 skin,
                 arms,
                 grips: Grips::of(worn),
@@ -156,7 +162,7 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
         .flat_map(|shaped| &shaped.triangles)
         .copied()
         .collect();
-    let pieces = [
+    let pieces: Vec<Piece> = [
         (skin, colours.skin, Bends::ByPlace),
         (
             marked,
@@ -186,6 +192,7 @@ fn bare(layout: &Layout, colours: Colours, hair: Hair) -> Pieces {
     })
     .collect();
     Pieces {
+        body: pieces.len(),
         pieces,
         skin: surface,
         arms: Vec::new(),

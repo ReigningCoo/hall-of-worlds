@@ -13,7 +13,7 @@ use shared::protocol::{ButcherNews, CorpseLook, ServerMessage};
 
 use crate::common::{
     Clickable, Facing, Fallen, HoverName, MapPosition, ModelMaterial, SmoothPosition, Token,
-    Vanishing,
+    Vanishing, VoidSkin,
 };
 use crate::connection::FromServer;
 use crate::item_art::{CreatureModels, character_look_at};
@@ -109,6 +109,9 @@ pub(super) fn read_corpses(
                     let model = built.and_then(|built| {
                         models.model(&built, &mut meshes, &mut materials, &mut binds)
                     });
+                    if look.void {
+                        commands.entity(entity).insert(VoidSkin);
+                    }
                     if let Some(model) = model {
                         commands.entity(entity).insert(model);
                     }

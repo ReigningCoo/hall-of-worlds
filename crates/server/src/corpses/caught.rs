@@ -35,6 +35,7 @@ pub(crate) fn leave_caught(
         appearance,
         stage: stage_of(kind, id, minutes),
         heading,
+        void: false,
     };
     let at = Spot::middle_of(cell);
     lie((world, site, index), (id, at), shown, corpse, Vec::new());

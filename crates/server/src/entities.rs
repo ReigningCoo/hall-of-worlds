@@ -240,6 +240,8 @@ pub(crate) struct Mob {
     pub(crate) inn: Option<crate::sites::inn::InnRole>,
     /// A named mob's name and occupation, told with its look (the inn's staff).
     pub(crate) title: Option<shared::mob::MobTitle>,
+    /// A void creature (`Spawn::void`), told with its look and its body's.
+    pub(crate) void: bool,
     /// Seen by this player (entity id) alone: the innkeeper welcoming them.
     pub(crate) seen_by: Option<Id>,
     /// A kept animal (`Spawn::penned`): never through a gate or over a fence.

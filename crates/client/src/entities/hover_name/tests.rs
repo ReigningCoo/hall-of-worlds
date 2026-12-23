@@ -20,6 +20,7 @@ fn look(title: Option<MobTitle>) -> EntityLook {
         mark: None,
         heading: shared::facing::Heading::WEST,
         boss: None,
+        void: false,
         stage: shared::livestock::Stage::Adult,
         light: 0,
         never_trades: false,

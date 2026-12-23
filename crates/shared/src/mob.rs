@@ -127,6 +127,9 @@ pub struct Spawn {
     /// A size of its own instead of its kind's (`creature::Size`): a half of
     /// a split ooze or slime (`split_size`). `None` for everyone else.
     pub size: Option<crate::creature::Size>,
+    /// A void creature (`docs/context/endgame.md`): drawn jet black with a
+    /// skin of stars, and nothing else different about it.
+    pub void: bool,
 }
 
 /// How near someone must be to give something, in cells.
@@ -207,6 +210,7 @@ pub fn spawns(seed: Seed, lair: Lair, level: &Level, stairs: &[(i64, i64)]) -> V
             gear: roll_member_gear(&roll, member),
             coins: roll_member_coins(&roll, member),
             penned: false,
+            void: false,
             band,
             hive: None,
             size: None,
@@ -241,6 +245,8 @@ pub struct EntityLook {
     /// A quest boss: who it is (its name, worded as "Grukk the Foul") and its
     /// tier, a quality, which it glows in (owner). `None` for anyone else.
     pub boss: Option<BossLook>,
+    /// A void creature (`Spawn::void`), drawn jet black with a skin of stars.
+    pub void: bool,
     /// Its stage of life (`livestock::stage_of`), for its body: grown for
     /// players and anyone not in the livestock table.
     pub stage: crate::livestock::Stage,
