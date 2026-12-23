@@ -100,6 +100,8 @@ pub(crate) fn start_mob_cast(
         next: 0,
         part: 0,
         gathered: Vec::new(),
+        centre: None,
+        shown: 0,
         item: None,
         due: tick + lands_in,
         place: Some(place),

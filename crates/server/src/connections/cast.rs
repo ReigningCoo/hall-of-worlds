@@ -28,6 +28,7 @@ mod pay;
 mod place;
 mod resolve;
 mod run;
+mod spread;
 mod step;
 mod told;
 
@@ -88,6 +89,11 @@ struct Cast {
     /// What that where step's wheres so far have hit: the next step's
     /// targets once its last where is done.
     gathered: Vec<Aimed>,
+    /// Where it was aimed (`run::aimed_at`), or the first thing it hit: which
+    /// hits are kept when there are too many (`spread.rs`).
+    centre: Option<Spot>,
+    /// How many of that step's wheres clients were told of to draw.
+    shown: usize,
     due: u64,
     /// The level it is cast on: it stops if the caster leaves. `None` off
     /// levels (the world map, the Hall), where only a spell with no where
@@ -113,7 +119,7 @@ struct Cast {
 
 /// Something a where hit, kept between steps by id so it is followed if it
 /// moves; a spot alone where it hit nobody.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct Aimed {
     creature: Option<Id>,
     at: Spot,
@@ -207,6 +213,8 @@ pub(super) fn start_cast(
         landed: Vec::new(),
         part: 0,
         gathered: Vec::new(),
+        centre: None,
+        shown: 0,
         item,
     });
     let stayed = client.tell_started(&ServerMessage::AbilityStarted {

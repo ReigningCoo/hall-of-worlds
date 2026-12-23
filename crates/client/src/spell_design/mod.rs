@@ -25,6 +25,7 @@ mod open;
 mod piece;
 mod places;
 mod preview;
+mod refused;
 mod right_click;
 mod rows;
 mod side;
@@ -103,6 +104,7 @@ impl Plugin for SpellDesignPlugin {
                     side::show_side,
                     cast::show_cast,
                     preview::show_preview,
+                    refused::tell_refused,
                 )
                     .chain(),
             );

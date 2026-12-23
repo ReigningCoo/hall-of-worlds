@@ -178,6 +178,26 @@ fn water_comes_from_any_source() {
         ..town()
     };
     assert!(check(&carried, &faced, at_water).is_ok());
+    let sea = OrderInput::WaterFaced { ml: u32::MAX };
+    assert_eq!(
+        check(&carried, &boil(vec![sea.clone(), sea]), at_water),
+        Err(OrderRefused::Liquid)
+    );
+}
+
+#[test]
+fn amounts_named_twice_add_up_however_large() {
+    let carried = carrying(vec![eggs(2), jug(500), bottles(2)]);
+    let half = 1 << 31;
+    let twice = order(Tool::Pan, vec![egg_in(half), egg_in(half)]);
+    assert_eq!(check(&carried, &twice, town()), Err(OrderRefused::TooFew));
+    for stack in [Id::for_test(2), Id::for_test(3)] {
+        let ml = 4_294_967_200;
+        let most = OrderInput::Liquid { stack, ml };
+        let rest = OrderInput::Liquid { stack, ml: 100 };
+        let twice = order(Tool::Cauldron, vec![egg_in(1), most, rest]);
+        assert_eq!(check(&carried, &twice, town()), Err(OrderRefused::TooFew));
+    }
 }
 
 #[test]

@@ -24,7 +24,7 @@ use crate::dom::{Dom, UiEvent, UiValue};
 const FORM: &str = "spell_design";
 
 /// A refusal in the player's words.
-fn refusal_words(why: BookRefusal) -> String {
+pub(super) fn refusal_words(why: BookRefusal) -> String {
     match why {
         BookRefusal::Design(error) => problem_words(error),
         BookRefusal::Known => "This spell is in your spellbook.".to_owned(),

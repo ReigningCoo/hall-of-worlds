@@ -2,11 +2,11 @@
 //! design checked against the character's skills, replacing one with a
 //! changed design (its action bar slots following it), renaming, favourites
 //! and removing, by `shared::spell::Spellbook`'s rules. Done at once, as it takes
-//! no time; answered with `Sheet` whether or not it could be done, refusals
-//! only logged (the client checks the same rules first).
+//! no time; answered with `Sheet` if it could be done, else with only
+//! `SpellbookRefused` (the client checks the same rules first).
 
 use bevy::log::warn;
-use shared::protocol::SpellbookAsk;
+use shared::protocol::{ServerMessage, SpellbookAsk};
 use shared::spell::{BookRefusal, SpellKey};
 
 use super::Client;
@@ -59,11 +59,14 @@ pub(super) fn answer(client: &mut Client, world: &ServerWorld, ask: SpellbookAsk
     }
     match done {
         Ok(()) => client.unsaved = true,
-        Err(why) => warn!(
-            "{} had a spellbook change refused: {}",
-            client.in_log(),
-            refusal(why)
-        ),
+        Err(why) => {
+            let words = refusal(why);
+            warn!(
+                "{} had a spellbook change refused: {words}",
+                client.in_log()
+            );
+            return client.link.send(&ServerMessage::SpellbookRefused(why));
+        }
     }
     client.send_sheet(world.action_clock.ticks())
 }

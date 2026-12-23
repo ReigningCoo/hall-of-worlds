@@ -75,7 +75,9 @@ pub use cost::{
     EFFECT_BASE, FORM_SAVING, LEAST, effect_cost, effect_step_cost, spell_cost, step_cost,
     where_part_cost, where_step_cost,
 };
-pub use design::{EffectStep, MAX_STEPS, MAX_WHERES, Spell, Step, WherePart, WhereStep};
+pub use design::{
+    EffectStep, MAX_EFFECTS, MAX_STEPS, MAX_WHERES, Spell, Step, WherePart, WhereStep,
+};
 pub use dispel::dispel;
 pub use effect::Effect;
 pub use ending::Ends;

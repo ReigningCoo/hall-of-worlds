@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use shared::bonus::{may_use_on_self, usable_on_self};
 use shared::energy::handling_cost;
 use shared::item::Item;
-use shared::protocol::{BenchAsk, ClientMessage};
+use shared::protocol::{BenchAsk, ClientMessage, PartMove};
 use shared::wear::WearAt;
 
 use super::super::hold::{Target, stack_onto};
@@ -185,18 +185,16 @@ pub(super) fn let_go_of(
         return;
     }
     let mut send = |ToServer(then): ToServer| {
-        to_server.write(ToServer(match (&group, counted) {
-            (Some((stack, items)), _) => ClientMessage::FromStack {
+        to_server.write(ToServer(match (PartMove::of(&then), &group, counted) {
+            (Some(then), Some((stack, items)), _) => ClientMessage::FromStack {
                 stack: *stack,
                 items: items.clone(),
-                then: Box::new(then),
+                then,
             },
-            (None, Some((stack, count))) => ClientMessage::PartOfStack {
-                stack,
-                count,
-                then: Box::new(then),
-            },
-            (None, None) => then,
+            (Some(then), None, Some((stack, count))) => {
+                ClientMessage::PartOfStack { stack, count, then }
+            }
+            _ => then,
         }));
     };
     if on_body {

@@ -10,7 +10,7 @@ use bevy::prelude::*;
 use shared::creature::Size;
 use shared::hall::{self, GateAddress, GatePlace};
 use shared::movement::{Gait, LevelMove, move_on_level};
-use shared::protocol::ServerMessage;
+use shared::protocol::{MOST_MOVE, ServerMessage};
 use shared::spot::{CELL_SPAN, Spot};
 use shared::world::WorldSeed;
 
@@ -23,6 +23,10 @@ pub(crate) const HALL_SIGHT: i64 = 40;
 /// How a move in the Hall from `from` to `to` (the Hall's own units) goes, if
 /// it can be taken: by the rule for any level, on the stretch round them.
 pub(crate) fn landing(from: Spot, to: Spot, gait: Gait, size: Size) -> Option<LevelMove> {
+    // Checked first: the stretch below is as wide as the move is long.
+    if from.distance(to) > MOST_MOVE {
+        return None;
+    }
     // Room for any move, a jump included.
     let west = from.cell().0.min(to.cell().0) - 2;
     let across = (from.cell().0 - to.cell().0).abs() + 5;

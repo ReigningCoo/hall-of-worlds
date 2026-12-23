@@ -17,6 +17,10 @@ pub(super) fn problem_words(error: DesignError) -> String {
         DesignError::NoEffect => "Add an effect: without one it does nothing.".to_owned(),
         DesignError::WhereAtEnd => "The last step is a where: add an effect after it.".to_owned(),
         DesignError::EmptyStep => "A step holds no effects.".to_owned(),
+        DesignError::TooManyEffects => format!(
+            "A step holds at most {} effects.",
+            shared::spell::MAX_EFFECTS
+        ),
         DesignError::ZeroCount => "A where or an effect is stacked no times.".to_owned(),
         DesignError::TooManyWheres => format!(
             "A step merges at most {} wheres.",

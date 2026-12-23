@@ -5,7 +5,7 @@
 
 use bevy::prelude::*;
 use shared::id::Id;
-use shared::protocol::ClientMessage;
+use shared::protocol::{ClientMessage, PartMove};
 
 use super::{Action, Client};
 use crate::ground::{GroundAction, StackPart};
@@ -20,58 +20,55 @@ pub(super) fn lift(client: &mut Client, message: ClientMessage) -> Result<Client
         ClientMessage::PartOfStack { stack, count, then } => (StackPart::Count(stack, count), then),
         other => return Ok(other),
     };
-    match *then {
-        ClientMessage::DropItem { item } => {
-            let part = Some(part);
-            let action = Action::Ground(GroundAction::Drop { item, part });
-            client.waiting.push_back(action);
-            Err(true)
+    let waits = match then {
+        PartMove::DropItem { item } => {
+            let part = Some(part.clone());
+            Some(Action::Ground(GroundAction::Drop { item, part }))
         }
-        then @ (ClientMessage::MoveItem { .. }
-        | ClientMessage::StackItem { .. }
-        | ClientMessage::GiveItem { .. }
-        | ClientMessage::WearItem { .. }
-        | ClientMessage::BinItem { .. }) => match part {
-            StackPart::Group(stack, items) => {
-                client.inventory.lift_group(stack, &items);
-                Ok(then)
-            }
-            StackPart::Count(stack, count) => {
-                match client.inventory.lift_count(stack, count, &mut new_id) {
-                    Some(id) => Ok(naming(then, id)),
-                    None => {
-                        warn!("Refused part of {stack:?}: no {count} there");
-                        Err(client.send_inventory())
-                    }
+        PartMove::PutOnBench { bench, item } => {
+            let part = part.clone();
+            Some(Action::PutPart { bench, item, part })
+        }
+        _ => None,
+    };
+    if let Some(action) = waits {
+        client.waiting.push_back(action);
+        return Err(true);
+    }
+    match part {
+        StackPart::Group(stack, items) => {
+            client.inventory.lift_group(stack, &items);
+            Ok(then.message())
+        }
+        StackPart::Count(stack, count) => {
+            match client.inventory.lift_count(stack, count, &mut new_id) {
+                // Named by the server, in place of the client's stand-in.
+                Some(id) => Ok(then.naming(id).message()),
+                None => {
+                    warn!("Refused part of {stack:?}: no {count} there");
+                    Err(client.send_inventory())
                 }
             }
-        },
-        other => {
-            warn!("Refused {other:?} for part of a stack");
-            Err(client.send_inventory())
         }
     }
 }
 
-/// The same message about the item `id` (a part just lifted out), in place of the
-/// one it named (the client's stand-in).
-fn naming(message: ClientMessage, id: Id) -> ClientMessage {
-    match message {
-        ClientMessage::MoveItem {
-            to, x, y, rotation, ..
-        } => ClientMessage::MoveItem {
-            item: id,
-            to,
-            x,
-            y,
-            rotation,
-        },
-        ClientMessage::StackItem { onto, .. } => ClientMessage::StackItem { item: id, onto },
-        ClientMessage::GiveItem { to, .. } => ClientMessage::GiveItem { item: id, to },
-        ClientMessage::WearItem { at, .. } => ClientMessage::WearItem { item: id, at },
-        ClientMessage::BinItem { .. } => ClientMessage::BinItem { item: id },
-        ClientMessage::DropItem { .. } => ClientMessage::DropItem { item: id },
-        other => other,
+/// Lifts out what `item` stands for now that its turn has come: `part` of a
+/// stack, or without one `item` with everything above it. Its id, or `None`
+/// if there is no such part.
+pub(crate) fn lift_now(client: &mut Client, item: Id, part: Option<StackPart>) -> Option<Id> {
+    match part {
+        Some(StackPart::Group(stack, items)) => {
+            client.inventory.lift_group(stack, &items);
+            Some(item)
+        }
+        Some(StackPart::Count(stack, count)) => {
+            client.inventory.lift_count(stack, count, &mut new_id)
+        }
+        None => {
+            client.inventory.lift_part(item);
+            Some(item)
+        }
     }
 }
 

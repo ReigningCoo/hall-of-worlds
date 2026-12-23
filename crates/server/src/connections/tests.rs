@@ -214,6 +214,13 @@ impl TestClient {
         self.send(&messages)
     }
 
+    /// Asks for one move straight to `to`, wherever that is.
+    pub fn move_to(&mut self, to: Spot) -> Vec<ServerMessage> {
+        self.next_step += 1;
+        let (map, number) = (self.client.map, self.next_step);
+        self.send_exact(&[ClientMessage::Move { map, number, to }])
+    }
+
     /// The cell the player is in on a level, or in the Hall as the client
     /// counts it; `None` on the world map.
     fn cell_on_level(&self) -> Option<(i64, i64)> {
@@ -1764,13 +1771,13 @@ fn a_group_from_a_mixed_stack_moves_together() {
     let from_stack = |x| ClientMessage::FromStack {
         stack: hats.id,
         items: plain.clone(),
-        then: Box::new(ClientMessage::MoveItem {
+        then: shared::protocol::PartMove::MoveItem {
             item: hats.id,
             to: Holder::Inventory,
             x,
             y: 0,
             rotation: Rotation::None,
-        }),
+        },
     };
     // Back where it was: refused, and it goes back on the stack.
     let carried = inventory(&test.send(&[from_stack(0)]));
@@ -1781,13 +1788,13 @@ fn a_group_from_a_mixed_stack_moves_together() {
     let from_stack = ClientMessage::FromStack {
         stack: bottom,
         items: plain.clone(),
-        then: Box::new(ClientMessage::MoveItem {
+        then: shared::protocol::PartMove::MoveItem {
             item: hats.id,
             to: Holder::Inventory,
             x: 3,
             y: 0,
             rotation: Rotation::None,
-        }),
+        },
     };
     let carried = inventory(&test.send(&[from_stack]));
     assert_eq!(carried.find(hats.id).map(Item::count), Some(2));

@@ -12,6 +12,7 @@ use shared::wear::WearAt;
 
 use crate::ServerWorld;
 use crate::connections::Client;
+use crate::connections::stack_parts::lift_now;
 use crate::ids::new_id;
 
 mod bags;
@@ -101,20 +102,7 @@ fn dropped(
 ) -> Result<u32, &'static str> {
     standing_at(client).ok_or("not in a site")?;
     // Part of a stack: see `connections::stack_parts`.
-    let item = match part {
-        Some(StackPart::Group(stack, items)) => {
-            client.inventory.lift_group(stack, &items);
-            item
-        }
-        Some(StackPart::Count(stack, count)) => client
-            .inventory
-            .lift_count(stack, count, &mut new_id)
-            .ok_or("no such part of a stack")?,
-        None => {
-            client.inventory.lift_part(item);
-            item
-        }
-    };
+    let item = lift_now(client, item, part).ok_or("no such part of a stack")?;
     if !client.may_take_off(item) {
         return Err("it won't come off");
     }
