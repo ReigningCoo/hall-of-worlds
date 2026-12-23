@@ -16,7 +16,7 @@ pub struct Builder {
     pub colours: Vec<[f32; 4]>,
     pub indices: Vec<u32>,
     /// The height of the ground each vertex stands on (sloping ground), which tops are measured from (`RAISED`).
-    bases: Vec<f32>,
+    pub(super) bases: Vec<f32>,
 }
 
 impl Builder {

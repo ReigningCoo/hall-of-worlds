@@ -8,9 +8,13 @@ import bevy_pbr::render::{
     shadows::fetch_directional_shadow,
 };
 
-// How far a place is in the shadow, 0 to 1: none facing away from the light
-// (nothing falls there from behind), or with no light throwing shadows (the
-// light may not have fitted: WebGL 2 takes one a view).
+// Faces turned nearly along the light darken over this much of their turn, so
+// round things have no hard line down them.
+const GRAZING: f32 = 0.12;
+
+// How far a place is in the shadow, 0 to 1: all of it facing away from the
+// light, none with no light throwing shadows (the light may not have fitted:
+// WebGL 2 takes one a view).
 fn shaded(at: vec4<f32>, normal: vec3<f32>, on_screen: vec2<f32>) -> f32 {
     for (var i = 0u; i < lights.n_directional_lights; i++) {
         let flags = lights.directional_lights[i].flags;
@@ -24,7 +28,7 @@ fn shaded(at: vec4<f32>, normal: vec3<f32>, on_screen: vec2<f32>) -> f32 {
         );
         let lit = fetch_directional_shadow(i, at, normal, depth, on_screen);
         let towards = lights.directional_lights[i].direction_to_light;
-        return select(0.0, 1.0 - lit, dot(normal, towards) > 0.0);
+        return 1.0 - lit * smoothstep(0.0, GRAZING, dot(normal, towards));
     }
     return 0.0;
 }

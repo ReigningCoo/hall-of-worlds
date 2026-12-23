@@ -403,7 +403,16 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let normal = normalize(in.world_normal);
     var shade = 0.0;
     if mask.sun_shade.r + mask.sun_shade.g + mask.sun_shade.b > 0.0 {
-        shade = shaded(in.world_position, normal, in.position.xy);
+        var place = in.world_position;
+        @if(VERTEX_UVS_B) {
+            // A wall's top as where it would be at full height: one cut down
+            // near the player is inside what throws the wall's shadow.
+            let up = place.y - in.uv_b.x > RAISED && normal.y > RAISED_NORMAL;
+            if up && mask.radiance > 1.5 && mask.radiance < 2.5 {
+                place.y = max(place.y, in.uv_b.x + CELL);
+            }
+        }
+        shade = shaded(place, normal, in.position.xy);
     }
     let at = in.world_position.xz + normal.xz * IN_FRONT;
     let place = (at - mask.origin) * mask.per_unit;

@@ -21,7 +21,7 @@ pub(super) fn floors_below(info: &LevelInfo) -> Vec<(u32, u32)> {
 
 /// The floors above the player's in a building, as `(level index, storeys
 /// up)`, nearest first: none in a cave, a town or a basement.
-pub(super) fn floors_above(info: &LevelInfo) -> Vec<(u32, u32)> {
+pub(in crate::dungeon_map) fn floors_above(info: &LevelInfo) -> Vec<(u32, u32)> {
     if !info.building || info.storey(info.index) < 0 {
         return Vec::new();
     }

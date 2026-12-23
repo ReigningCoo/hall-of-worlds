@@ -14,9 +14,10 @@ mod roof;
 mod which;
 
 use super::sight_lines::SurfaceMaterial;
-pub(super) use above::own_stack;
+pub(super) use above::{floor_above, own_stack};
 pub(super) use aim::aim_wedge;
 pub(super) use draw::draw_others;
 pub(super) use floors::Floors;
 pub(super) use look::follow_materials;
-pub(super) use which::has_floors_below;
+pub(super) use one::casting_place;
+pub(super) use which::{floors_above as storeys_above, has_floors_below};

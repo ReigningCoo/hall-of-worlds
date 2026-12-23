@@ -150,7 +150,7 @@ The video "When Your Game Is Bad But Your Optimisation Is Genius" shows three wa
 
 **Recommendation:** the terrain is most of the world map's GPU frame, but that frame is small (about 2.4 ms at a proper clock, against 16.7 ms for 60 frames a second), and more than half of the terrain's cost is per pixel (its fragment shader: lighting, vegetation, the window cut), which slimmer vertices don't touch. The per-vertex part (about 0.8 ms) is vertex shading and triangle set-up more than reading vertices (15 MB a frame is about 0.05 ms of bandwidth), so packing vertices to 16 bytes might save 0.1–0.3 ms for a vertex shader of our own to keep in step with Bevy's. Not worth it now. In sites the costs are elsewhere: radiance's passes and the transparent pass in towns, trees and grass in the wilderness. Worth measuring again with the screen on (to keep the GPU's clock up) before acting on any of it, and on the web, where WebGL is slower per draw.
 
-## Shadows in sites (shadows plan PRs 1 and 2, 2026-12-23)
+## Shadows in sites (shadows plan PRs 1 to 3, 2026-12-23)
 
 **Method:** the native dev build, a 64 × 64 temperate rainforest development area with no creatures, camera at 50° and 800 units, sunny; `client.radiance`'s `gpu_ms` summed over its passes, 12 samples a setting, each setting twice in turn. The laptop's screen was asleep, so the GPU ran at a low, drifting clock (about 400 MHz; totals moved by 40% between runs of the same setting): compare shares, not milliseconds.
 
@@ -162,3 +162,13 @@ The video "When Your Game Is Bad But Your Optimisation Is Genius" shows three wa
 | High, soft patches hidden | 26.7 / 30.0 ms | 1.4 / 1.6 | 18.2 / 20.6 | 1.9 / 2.1 |
 
 The shadow map is about 4 to 5% of the frame (1 to 1.4 ms at that clock), Low and High alike, and the opaque pass keeps the same share (61 to 63%) with it on or off, so looking shadows up costs nothing that shows here. Crowns needed no simpler casters. The soft patches are about 8% of the frame, all of it the transparent pass: more than the shadows. If woodland needs to be quicker, look at them (and at grass) first.
+
+**Buildings, walls and furniture casting (PR 3):** a town street (a made-up Town, seed 3, camera at 50°, 16:00), 2400 × 1350 pixels, the GPU at a proper clock this time (1.8 to 2.5 GHz); 12 samples a setting, two rounds.
+
+| Setting | Total | Shadow map pass | Main opaque pass |
+| --- | --- | --- | --- |
+| Shadows Off | 2.29 / 1.50 ms | 0.01 | 0.38 / 0.38 |
+| Shadows Low | 1.77 / 2.89 ms | 0.04 | 0.53 / 1.09 |
+| Shadows High | 2.70 / 1.77 ms | 0.06 | 0.52 / 0.54 |
+
+Totals swing by more than the shadows cost (radiance and what else the computer was doing). The shadow map itself is next to nothing in a town, as each floor's casters are one plain mesh; looking shadows up adds about 0.15 ms to the opaque pass. Casters are built on the CPU only when what stands on remembered cells changes.
