@@ -6,6 +6,7 @@ use std::f32::consts::TAU;
 use bevy::prelude::*;
 use shared::underclothes::{Coif, CoifForm, Wimple, WimpleForm};
 
+use super::crown::clear_of_eyes;
 use super::shape::Cloth;
 use crate::item_art::armour::{Model, Stuff};
 use crate::item_art::body::{limb, trunk_depth};
@@ -88,6 +89,7 @@ impl Cloth<'_> {
     fn meridian(&self, model: &mut Model, angle: f32, off: f32, to: f32) {
         let around = self.around();
         let (chin, high) = (around.chin(), around.head_height());
+        let to = to + clear_of_eyes(angle, to);
         let points: Vec<_> = (0..=8)
             .map(|step| {
                 let share = 0.99 - (0.99 - to) * step as f32 / 8.0;

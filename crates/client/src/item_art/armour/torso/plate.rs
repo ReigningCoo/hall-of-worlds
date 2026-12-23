@@ -34,6 +34,7 @@ pub(super) fn add_shell(model: &mut Model, form: &TorsoForm, frame: &Frame, thic
         breast: Some(breast),
         hem: 0.0,
         reach: None,
+        shoulders: false,
     };
     if breast == Breast::Discs {
         add_discs(model, &front, form.back);
@@ -108,6 +109,7 @@ fn add_details(model: &mut Model, form: &TorsoForm, front: &Shell) {
         let lower = Shell {
             out: front.out + 4.0,
             reach: Some(reach),
+            shoulders: false,
             ..*front
         };
         sheet(model, Stuff::Main, &lower, 2.0);

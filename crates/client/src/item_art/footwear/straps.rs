@@ -11,6 +11,10 @@ use crate::item_art::armour::feet::Last;
 use crate::item_art::armour::{Model, Stuff};
 use crate::item_art::body::{blob, limb};
 
+/// How much further off the foot straps lie than an upper, over its toes and knuckles.
+const OVER_FOOT: f32 = 5.0;
+/// Pieces of a thong's strap from between the toes to the side.
+const THONG_STEPS: usize = 6;
 /// How far round from the top a strap over the foot reaches: down to the sole.
 const OVER: f32 = 2.5;
 
@@ -49,7 +53,7 @@ fn ankle_strap(model: &mut Model, shoe: &Shoe, wide: f32) {
 
 /// Everything holding an open sole on.
 pub(super) fn add_straps(model: &mut Model, shoe: &Shoe) {
-    let last = shoe.last(shoe.lift());
+    let last = shoe.last(shoe.lift() + OVER_FOOT);
     match shoe.form.fastening {
         Fastening::ToeThong => add_toe_thong(model, shoe, &last),
         Fastening::Buckle => {
@@ -94,9 +98,16 @@ fn add_toe_thong(model: &mut Model, shoe: &Shoe, last: &Last) {
         return;
     }
     let z = foot.heel() + (foot.toes() - foot.heel()) * 0.6;
-    for side in [-1.75, 1.75] {
-        let (end, _) = last.point_out(z, side);
-        limb(model.of(Stuff::Main), &[(top, 3.5), (end, 3.5)]);
+    for side in [-1.75_f32, 1.75] {
+        // Over the foot rather than through it.
+        let over = (1..=THONG_STEPS).map(|step| {
+            let t = step as f32 / THONG_STEPS as f32;
+            let start = side.signum() * 0.25;
+            let (at, _) = last.point_out(top.z + (z - top.z) * t, start + (side - start) * t);
+            (at, 3.5)
+        });
+        let path: Vec<_> = std::iter::once((top, 3.5)).chain(over).collect();
+        limb(model.of(Stuff::Main), &path);
     }
 }
 

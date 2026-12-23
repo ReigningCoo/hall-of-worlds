@@ -34,6 +34,11 @@ impl Span {
     }
 }
 
+/// How far off the skin a soft shell's hem is at most, and how far above the waist it
+/// starts to draw in to it.
+const HEM_OUT: f32 = 9.0;
+const TUCKED_OVER: f32 = 60.0;
+
 /// A shell: how far out from the skin, what shape of breast, and where it stops.
 #[derive(Clone, Copy)]
 pub(super) struct Shell<'a> {
@@ -46,6 +51,9 @@ pub(super) struct Shell<'a> {
     pub hem: f32,
     /// Its top at most this far up its usual edge, 0 to 1: a plackart's or a band's.
     pub reach: Option<&'a dyn Fn(f32) -> f32>,
+    /// Whether it goes up to the shoulders all round, where cloth goes on over them,
+    /// rather than cut low for the neck and round the arms.
+    pub shoulders: bool,
 }
 
 fn hump(t: f32, centre: f32, width: f32) -> f32 {
@@ -57,6 +65,9 @@ impl Shell<'_> {
     /// the sides, the straps between.
     pub fn top(&self, angle: f32) -> f32 {
         let frame = self.frame;
+        if self.shoulders {
+            return frame.shoulder as f32;
+        }
         let front = angle.sin() > 0.0;
         let side = angle.cos().abs();
         let neck = frame.neck_base as f32 - if front { 60.0 } else { 15.0 };
@@ -150,7 +161,14 @@ impl Shell<'_> {
         } else {
             0.0
         };
-        let out = self.out + self.shaping(angle, y, x) + flare;
+        // Soft ones lie close at the hem, under what goes round the waist.
+        let tucked = if self.shoulders {
+            let low = 1.0 - ((y - self.frame.waist as f32) / TUCKED_OVER).clamp(0.0, 1.0);
+            (self.out - HEM_OUT).max(0.0) * low
+        } else {
+            0.0
+        };
+        let out = self.out - tucked + self.shaping(angle, y, x) + flare;
         girth.grown(out).at(angle, y)
     }
 }

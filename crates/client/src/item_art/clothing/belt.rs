@@ -16,6 +16,9 @@ use crate::item_art::armour::surface::grid;
 use crate::item_art::armour::{Model, Stuff, plate};
 use crate::item_art::body::{blob, limb};
 
+/// How far over the cloth it cinches a worn belt lies, clear of its folds.
+const OVER_CLOTH: f32 = 6.0;
+
 /// How tall a belt is.
 pub(super) fn height(belt: &Belt) -> f32 {
     match (belt.form, belt.width) {
@@ -89,7 +92,9 @@ impl Wear<'_> {
         } else {
             let middle = self.belt_height();
             let ease = match self.wearer() {
-                Some(_) => BELT_EASE,
+                // Under armour there is only room for a little.
+                Some(wearer) if wearer.covered.torso => BELT_EASE,
+                Some(_) => BELT_EASE + OVER_CLOTH,
                 None => FITTED,
             };
             // How far round, measured on the cloth.
@@ -122,9 +127,10 @@ impl Wear<'_> {
         } else {
             let surface = |u: f32, v: f32| at(u * length, (v - 0.5) * high, 0.0);
             let columns = (length / 20.0) as usize;
+            let rows = ((high / 15.0).ceil() as usize).max(2);
             plate(
                 model.of(Stuff::Main),
-                &grid(&surface, 2, columns),
+                &grid(&surface, rows, columns),
                 thick,
                 false,
             );

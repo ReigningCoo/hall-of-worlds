@@ -23,10 +23,10 @@ use shared::body::{Frame, Joint, Side};
 use shared::creature::CreatureKind;
 use shared::item::Quality;
 
-pub(in crate::item_art) use self::path::Arm;
+pub(in crate::item_art) use self::path::{Arm, capped_sleeve};
 use super::Model;
-use crate::item_art::body::mesh_of;
-use crate::item_art::{ArmsLook, CAMERA_AT, CAMERA_UP, OUTLINE_PIXELS, Part, VIEW_WIDTH};
+use crate::item_art::armour::picture_parts;
+use crate::item_art::{ArmsLook, OUTLINE_PIXELS, Part, VIEW_WIDTH};
 
 /// How far rigid pieces stand off the skin: an arming sleeve under them. Gauntlet
 /// cuffs go 8 mm further out over their lower ends (agreed with the hands' pieces).
@@ -115,15 +115,5 @@ pub(in crate::item_art) fn arms_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
-    let camera = Transform::from_translation(CAMERA_AT).looking_at(Vec3::ZERO, CAMERA_UP);
-    fitted(look)
-        .parts
-        .into_iter()
-        .filter(|(_, triangles)| !triangles.is_empty())
-        .map(|(stuff, triangles)| Part {
-            mesh: meshes.add(mesh_of(&triangles)),
-            material: materials.add(colour::material_of(stuff, &look.form, quality)),
-            transform: Transform::from_rotation(camera.rotation),
-        })
-        .collect()
+    picture_parts(fitted(look), &look.form, quality, meshes, materials)
 }

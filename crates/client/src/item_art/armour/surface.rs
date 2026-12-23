@@ -1,16 +1,41 @@
 //! Surfaces armour is built over, and what goes on them: plates over part of one,
-//! bands, scales, lines of shade and studs. Shared by every location's models.
+//! bands, scales and studs. Shared by every location's models.
 
 use bevy::prelude::*;
 
+pub(in crate::item_art) use super::marks::lines;
 use super::{Model, Stuff, plate};
 use crate::item_art::body::blob;
 
 /// Points across a patch, at most.
 pub(super) const ACROSS: usize = 16;
+/// Points right round what must look round, as cloth and mail do.
+pub(super) const ROUND: usize = 48;
 
 /// A point on a surface and the way out from it, by two numbers from 0 to 1.
 pub(in crate::item_art) type Surface<'a> = &'a dyn Fn(f32, f32) -> (Vec3, Vec3);
+
+/// Rows over the shoulders, from the top of the trunk's cloth to the neck.
+pub(in crate::item_art) const YOKE_ROWS: usize = 5;
+
+/// A point on cloth over the shoulders, `v` of the way from the trunk's top (`outer`)
+/// to the neck's opening (`inner`), and the way out: it turns over the edge from the
+/// trunk's way out, so the two are one surface.
+pub(in crate::item_art) fn over_shoulders(outer: Vec3, inner: Vec3, v: f32) -> (Vec3, Vec3) {
+    // Up quicker at the sides, to where sleeves come over the shoulders' round.
+    let side = outer.x.powi(2) / outer.with_y(0.0).length_squared().max(1.0);
+    let rise = 1.0 - (1.0 - v).powf(2.0 + 2.5 * side);
+    let point = Vec3::new(
+        outer.x + (inner.x - outer.x) * v,
+        outer.y + (inner.y - outer.y) * rise,
+        outer.z + (inner.z - outer.z) * v,
+    );
+    let flat = Vec3::new(outer.x, 0.0, outer.z).normalize_or(Vec3::X);
+    (
+        point,
+        flat.lerp(Vec3::Y, (v * 3.0).min(1.0)).normalize_or(Vec3::Y),
+    )
+}
 
 /// Rows of points over a surface: `rows` + 1 down it, `columns` + 1 across.
 pub(in crate::item_art) fn grid(
@@ -108,22 +133,6 @@ pub(in crate::item_art) fn scales(
             };
             plate(model.of(stuff), &grid(&scale, 3, 3), 1.2, false);
         }
-    }
-}
-
-/// Thin darker lines across a surface: rows of mail or rings, or quilting.
-pub(in crate::item_art) fn lines(model: &mut Model, surface: Surface, count: usize, lift: f32) {
-    for line in 1..count {
-        let v = line as f32 / count as f32;
-        patch(
-            model,
-            Stuff::Shade,
-            surface,
-            (0.0, 1.0),
-            (v - 0.012, v + 0.012),
-            lift,
-            0.6,
-        );
     }
 }
 

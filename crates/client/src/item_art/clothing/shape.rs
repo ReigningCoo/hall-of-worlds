@@ -267,7 +267,12 @@ impl Wear<'_> {
     /// A band right round the trunk at `height`, `high` tall, just over cloth `ease`
     /// off: hems, waistbands, sashes and stripes.
     pub fn band(&self, model: &mut Model, stuff: Stuff, height: f32, high: f32, ease: f32) {
-        let ease = move |height: f32, _| self.ease(ease, height) + self.thick + 0.5;
+        // Clear of the cloth when it folds, where there is room for it.
+        let clear = match self.wearer() {
+            Some(wearer) if !wearer.covered.torso && !wearer.covered.skirt => 6.0,
+            _ => 0.5,
+        };
+        let ease = move |height: f32, _| self.ease(ease, height) + self.thick + clear;
         self.trunk(
             model,
             stuff,

@@ -7,7 +7,7 @@ use shared::sheet::Appearance;
 
 use super::*;
 use crate::item_art::colours::Colours;
-use crate::item_art::face_shape::{COLUMNS, FaceShape, ROWS, front};
+use crate::item_art::face_shape::{COLUMNS, FaceCover, FaceShape, ROWS, front};
 
 /// Every people's layout of each sex, a taur's upper body's as its own.
 fn peoples() -> impl Iterator<Item = (CreatureKind, Layout)> {
@@ -217,7 +217,7 @@ fn no_nose_is_out_of_a_closed_helmet() {
         if kind == CreatureKind::Goblin {
             assert!(furthest(shape) > 1.2, "{kind:?} has a nose");
         }
-        let masked = furthest(shape.masked(true));
+        let masked = furthest(shape.behind(FaceCover::Helmet));
         assert!(masked < 1.05, "{kind:?} {:?}: {masked}", layout.parts.sex);
     }
 }

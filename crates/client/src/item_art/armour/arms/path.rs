@@ -1,11 +1,14 @@
 //! Where things are on an arm: points by how far down from the shoulder joint and how
 //! far round, as `item_art/body.rs` lofts the bare arm.
 
-use std::f32::consts::{FRAC_PI_2, PI};
+use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use bevy::prelude::*;
 use shared::armour::Style;
 use shared::body::{Frame, Joint, Side};
+
+use crate::item_art::armour::plate;
+use crate::item_art::body::Triangle;
 
 /// Round the arm: 0 is its outside, away from the body; a quarter turn its front; half
 /// a turn its inside, against the body; minus a quarter its back, the point of the
@@ -16,6 +19,12 @@ pub(super) const BACK: f32 = -FRAC_PI_2;
 /// Where a couter's fan and the outer ridges face: the outside, turned forwards a
 /// little as when the arm bends, so they show from the front.
 pub(super) const WING: f32 = 0.3 * PI;
+
+/// Rows over the round of the shoulder.
+const CAP_ROWS: usize = 5;
+/// How far the round of a sleeve's shoulder is drawn out towards the neck, against its
+/// width there.
+const TO_NECK: f32 = 1.4;
 
 /// How far either side of the elbow a bend is spread, in millimetres down the arm, so
 /// a sleeve curves round it rather than folding.
@@ -122,6 +131,51 @@ impl Arm<'_> {
         (self.centre(down) + out * radius, out)
     }
 
+    /// A point on a sleeve `ease` off the skin, with the way out: round, closed over
+    /// the shoulder, low enough to lie along the trunk's cloth.
+    fn capped(&self, down: f32, angle: f32, ease: f32) -> (Vec3, Vec3) {
+        let (middle, round) = self.cap(ease);
+        let over = (round * round - (down - middle).powi(2)).max(0.0).sqrt();
+        let tube = self.skin(down) + ease;
+        if down < middle || over > tube {
+            let (point, _) = self.round(down, angle, over);
+            let out = (point - self.centre(middle)).normalize_or(Vec3::Y);
+            // Drawn out towards the neck over the top, so the shoulder slopes up to it.
+            let above = ((middle - down) / round).clamp(0.0, 1.0);
+            let drawn = over * TO_NECK * above * (-angle.cos()).max(0.0);
+            let inwards = Vec3::NEG_X * self.side.sign() as f32;
+            (point + inwards * drawn, out)
+        } else {
+            self.round(down, angle, tube)
+        }
+    }
+
+    /// The same over a whole sleeve down to `to`: `u` round it, `v` down it from a
+    /// little below its top.
+    pub fn over(&self, u: f32, v: f32, ease: f32, to: f32) -> (Vec3, Vec3) {
+        let (middle, round) = self.cap(ease);
+        let from = middle - round * 0.95;
+        self.capped(from + (to - from) * v, u * TAU, ease)
+    }
+
+    /// How far down the middle of the shoulder's round is, and its radius: as the skin's.
+    fn cap(&self, ease: f32) -> (f32, f32) {
+        let thick = self.frame.upper_arm as f32;
+        (thick * 0.42, thick * 1.04 + ease)
+    }
+
+    /// Rows of a sleeve from over the shoulder to `to`: how far down each is, closest
+    /// over the top, where it turns quickest.
+    fn cap_rows(&self, ease: f32, to: f32) -> Vec<f32> {
+        let (middle, round) = self.cap(ease);
+        let mut rows: Vec<f32> = (0..=CAP_ROWS)
+            .map(|row| middle - round * (row as f32 / CAP_ROWS as f32 * FRAC_PI_2).cos())
+            .collect();
+        let rest = ((to - middle) / 35.0).ceil().max(0.0) as usize;
+        rows.extend((1..=rest).map(|row| middle + (to - middle) * row as f32 / rest as f32));
+        rows
+    }
+
     /// How far down the arm the elbow is.
     pub fn elbow(&self) -> f32 {
         self.frame.elbow_length as f32
@@ -141,6 +195,26 @@ impl Arm<'_> {
             fore * 1.05 + (fore * 0.7 - fore * 1.05) * along
         }
     }
+}
+
+/// A sleeve down to `to`, closed over the round of the shoulder, `ease(down)` off the
+/// skin, with `points` round it.
+pub(in crate::item_art) fn capped_sleeve(
+    triangles: &mut Vec<Triangle>,
+    arm: &Arm,
+    to: f32,
+    ease: &dyn Fn(f32) -> f32,
+    (points, thick): (usize, f32),
+) {
+    let ease = |down: f32| ease(down.max(0.0));
+    let grid: Vec<Vec<_>> = (arm.cap_rows(ease(0.0), to).into_iter())
+        .map(|down| {
+            (0..points)
+                .map(|at| arm.capped(down, at as f32 / points as f32 * TAU, ease(down)))
+                .collect()
+        })
+        .collect();
+    plate(triangles, &grid, thick, true);
 }
 
 /// How far out a style's plates stand at a turn, against round: Dwarven are eight-sided

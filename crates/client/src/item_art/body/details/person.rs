@@ -11,7 +11,7 @@ use super::super::person::{ear::Ear, head};
 use super::super::{Shaped, Triangle, limb};
 use super::{DARK, on_both, outwards, shade};
 use crate::item_art::colours::Colours;
-use crate::item_art::face_shape::{FaceShape, Features};
+use crate::item_art::face_shape::{FaceCover, FaceShape, Features};
 use crate::item_art::hand::Ends;
 
 const GLINT: [u8; 3] = [246, 246, 242];
@@ -72,7 +72,7 @@ pub(super) fn build(details: &mut Shaped, layout: &Layout, colours: &Colours, en
     let Some(shape) = head::shape(layout) else {
         return;
     };
-    let shape = shape.masked(ends.masked);
+    let shape = shape.behind(ends.face);
     let skin = colours.skin;
     let mut add = |part: Vec<Triangle>, colour: [u8; 3]| {
         details.add_smooth(on_both(part));
@@ -108,7 +108,7 @@ pub(super) fn build(details: &mut Shaped, layout: &Layout, colours: &Colours, en
     {
         add(ear.hollow(), shade(skin, 0.74));
     }
-    if layout.parts.tusks > 0 {
+    if layout.parts.tusks > 0 && ends.face == FaceCover::None {
         add(tusk(&shape, layout.parts.tusks as f32), TUSK);
     }
 }

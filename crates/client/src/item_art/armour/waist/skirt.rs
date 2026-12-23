@@ -11,10 +11,10 @@ use shared::body::{Frame, Side};
 use super::cover::cover;
 use super::hips::{BACK, FRONT, Hips, between};
 use super::{SOFT_OUT, STANDOFF};
-use crate::item_art::armour::Model;
-use crate::item_art::armour::Stuff;
 use crate::item_art::armour::legs::Leg;
-use crate::item_art::armour::surface::{lines, patch};
+use crate::item_art::armour::marks::rings;
+use crate::item_art::armour::surface::{ROUND, grid, patch};
+use crate::item_art::armour::{Model, Stuff, plate};
 
 /// Where a split skirt parts, as gaps in radians either side of these angles.
 const GAP: f32 = 0.05;
@@ -49,7 +49,7 @@ pub(super) fn add_skirt(model: &mut Model, form: &WaistForm, hips: &Hips, bottom
         Construction::Plate | Construction::Laminar => Stuff::Main,
         _ => Stuff::Backing,
     };
-    patch(model, stuff, &band, (0.0, 1.0), (0.0, 1.0), 0.0, 3.5);
+    plate(model.of(stuff), &grid(&band, 1, ROUND), 3.5, false);
     let rigid = form.construction == Construction::Plate;
     let out = if rigid { STANDOFF + 6.0 } else { SOFT_OUT };
     let flare = flare(form);
@@ -90,6 +90,6 @@ pub(super) fn add_breeches(model: &mut Model, form: &WaistForm, frame: &Frame, h
             leg.at(height, u * TAU, SOFT_OUT + 2.0)
         };
         patch(model, Stuff::Main, &tube, (0.0, 1.0), (0.0, 1.0), 0.0, 2.5);
-        lines(model, &tube, 6, 1.4);
+        rings(model.of(Stuff::Shade), &tube, high - low);
     }
 }

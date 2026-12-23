@@ -10,7 +10,6 @@ use bevy::prelude::*;
 
 use super::shape::Wear;
 use crate::item_art::armour::neck::Around;
-use crate::item_art::armour::surface::{grid, ring_grid};
 use crate::item_art::armour::{Model, Stuff, plate};
 use crate::item_art::body::limb;
 use crate::item_art::face_shape::front;
@@ -19,11 +18,47 @@ use crate::item_art::face_shape::front;
 pub(super) const OFF_HEAD: f32 = 15.0;
 /// Under a helmet's bowl: inside its shell, 10 mm off the head.
 const UNDER_HELMET: f32 = 7.0;
+/// How much fuller than an ellipsoid cloth is over the sides of a jaw: less is fuller.
+const JAW: f32 = 0.7;
 /// Points round the head.
 const ROUND: usize = 36;
 
 /// How far either side of the front a face opening reaches, by `down`.
 pub(super) type Gap<'a> = &'a dyn Fn(f32) -> f32;
+
+/// Rows of cloth over a head from `top` down to `bottom` (each a `down`): evenly, and
+/// close together where an opening starts or ends, so it is round there, not a notch.
+fn rows_down((top, bottom): (f32, f32), gap: Gap) -> Vec<f32> {
+    let count = (((bottom - top) * 16.0).ceil() as usize).max(2);
+    let mut rows = Vec::new();
+    for row in 0..=count {
+        let down = top + (bottom - top) * row as f32 / count as f32;
+        if let Some(&last) = rows.last()
+            && (gap(last) > 0.0) != (gap(down) > 0.0)
+        {
+            // Halved down to where the opening's end is.
+            let (mut shut, mut open) = match gap(down) > 0.0 {
+                true => (last, down),
+                false => (down, last),
+            };
+            let far = open;
+            for _ in 0..12 {
+                let middle = (shut + open) / 2.0;
+                match gap(middle) > 0.0 {
+                    true => open = middle,
+                    false => shut = middle,
+                }
+            }
+            let mut near = [0.0, 0.06, 0.3].map(|share| shut + (far - shut) * share);
+            if far < shut {
+                near.reverse();
+            }
+            rows.extend(near);
+        }
+        rows.push(down);
+    }
+    rows
+}
 
 impl Wear<'_> {
     pub fn around(&self) -> Around<'_> {
@@ -68,9 +103,13 @@ impl Wear<'_> {
         let centre = self.chin() + high;
         let shrink = (1.0 - ((y - centre) / high).powi(2)).max(0.0).sqrt();
         let (across, deep) = (self.frame.head.0 as f32, self.frame.head.1 as f32);
-        let neck = if y < centre { self.neck() } else { 0.0 };
+        // Fuller below, for a broad jaw.
+        let (neck, wide) = match y < centre {
+            true => (self.neck(), shrink.powf(JAW)),
+            false => (0.0, shrink),
+        };
         (
-            (across * shrink).max(neck) + off,
+            (across * wide).max(neck) + off,
             (deep * shrink).max(neck) + off,
         )
     }
@@ -131,20 +170,20 @@ impl Wear<'_> {
         off: &dyn Fn(f32, f32) -> f32,
         gap: Gap,
     ) {
-        let rows = (((bottom - top) * 16.0).ceil() as usize).max(2);
-        let open =
-            (0..=rows).any(|row| gap(Self::between(top, bottom, row as f32 / rows as f32)) > 0.0);
-        let surface = |u: f32, v: f32| {
-            let down = Self::between(top, bottom, v);
-            let gap = gap(down);
-            let angle = gap + u * (TAU - 2.0 * gap);
-            self.on_head(angle, down, off(angle, down))
-        };
-        let points = if open {
-            grid(&surface, rows, ROUND)
-        } else {
-            ring_grid(&surface, rows, ROUND)
-        };
+        let rows = rows_down((top, bottom), gap);
+        let open = rows.iter().any(|&down| gap(down) > 0.0);
+        let columns = if open { ROUND + 1 } else { ROUND };
+        let points: Vec<Vec<_>> = (rows.iter())
+            .map(|&down| {
+                let gap = gap(down);
+                (0..columns)
+                    .map(|column| {
+                        let angle = gap + column as f32 / ROUND as f32 * (TAU - 2.0 * gap);
+                        self.on_head(angle, down, off(angle, down))
+                    })
+                    .collect()
+            })
+            .collect();
         plate(model.of(stuff), &points, self.thick, !open);
     }
 
@@ -184,3 +223,6 @@ impl Wear<'_> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

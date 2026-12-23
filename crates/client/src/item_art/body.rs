@@ -45,6 +45,7 @@ mod shapes;
 mod shell;
 mod sickle;
 mod skin;
+mod smooth;
 mod tack;
 mod tail;
 mod trunk;
@@ -73,6 +74,7 @@ pub(super) use shapes::{blob, limb, loft, tube};
 #[cfg(test)]
 pub(super) use skin::by_the_tail;
 pub(super) use skin::{Skin, is_person};
+pub(super) use smooth::smooth_all;
 pub(super) use tack::{Hold, tack_on};
 pub(super) use tail::tail_path;
 #[cfg(test)]

@@ -7,7 +7,7 @@ use shared::body::Side;
 use shared::underclothes::{Band, BandForm, Cut, Length, Neck, Shirt, Sleeves, Stays};
 
 use super::shape::{BACK, CLOTH, Cloth, FITTED, FRONT, FULL, LOOSE};
-use crate::item_art::armour::surface::ring_grid;
+use crate::item_art::armour::surface::{YOKE_ROWS, over_shoulders, ring_grid};
 use crate::item_art::armour::{Model, Stuff, plate};
 use crate::item_art::body::limb;
 
@@ -51,11 +51,11 @@ impl Cloth<'_> {
             let angle = u * TAU;
             let (outer, _) = hips.at(shoulder, angle, ease);
             let inner = Vec3::new(neck * angle.cos(), base, neck * angle.sin());
-            (outer.lerp(inner, v), Vec3::Y)
+            over_shoulders(outer, inner, v)
         };
         plate(
             model.of(Stuff::Main),
-            &ring_grid(&surface, 3, 32),
+            &ring_grid(&surface, YOKE_ROWS, 32),
             CLOTH,
             true,
         );
@@ -127,7 +127,7 @@ impl Cloth<'_> {
             false => LOOSE,
         };
         for side in Side::BOTH {
-            self.arm(model, Stuff::Main, side, (-20.0, end), &ease);
+            self.sleeve(model, Stuff::Main, side, end, &ease);
         }
     }
 

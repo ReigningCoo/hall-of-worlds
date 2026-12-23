@@ -9,7 +9,7 @@ use bevy::prelude::*;
 use shared::armour::feet::Toe;
 use shared::body::{Frame, Side};
 
-use crate::item_art::armour::arms::Arm;
+use crate::item_art::armour::arms::{Arm, capped_sleeve};
 use crate::item_art::armour::feet::{Foot, Last};
 use crate::item_art::armour::legs::Leg;
 use crate::item_art::armour::neck::Around;
@@ -20,15 +20,17 @@ use crate::item_art::armour::{Model, Stuff, plate};
 /// How thick cloth is drawn.
 pub(super) const CLOTH: f32 = 1.2;
 /// Points round a tube, and rows down a short one.
-const ROUND: usize = 32;
+pub(super) const ROUND: usize = 32;
 /// Ease off the skin, in millimetres: close, fitted, loose and full.
 pub(super) const CLOSE: f32 = 1.5;
 pub(super) const FITTED: f32 = 3.0;
-pub(super) const LOOSE: f32 = 8.0;
+pub(super) const LOOSE: f32 = 9.0;
 pub(super) const FULL: f32 = 18.0;
 /// The most a tucked piece stands off the skin: on the body, and where it hangs free
 /// below the hips (still inside armour's 15 mm).
 const TUCKED: f32 = 2.5;
+/// The most with nothing over it on the trunk, so a bent back stays inside it.
+const SHOWN: f32 = 9.0;
 const TUCKED_HANGING: f32 = 12.0;
 
 /// Whether a piece is drawn alone, as loose as it is cut, or worn under others.
@@ -36,6 +38,8 @@ const TUCKED_HANGING: f32 = 12.0;
 pub(in crate::item_art) enum Fit {
     Alone,
     Tucked,
+    /// Worn with nothing over it on the trunk.
+    Shown,
 }
 
 /// One piece being built on a frame.
@@ -53,8 +57,9 @@ impl Cloth<'_> {
     pub fn ease(&self, ease: f32, hanging: bool) -> f32 {
         match self.fit {
             Fit::Alone => ease,
-            Fit::Tucked if hanging => ease.min(TUCKED_HANGING),
+            Fit::Tucked | Fit::Shown if hanging => ease.min(TUCKED_HANGING),
             Fit::Tucked => ease.min(TUCKED),
+            Fit::Shown => ease.min(SHOWN),
         }
     }
 
@@ -107,7 +112,7 @@ impl Cloth<'_> {
             let height = Self::between(top, bottom, v);
             hips.at(height, u * TAU, self.ease(ease(height), height < crotch))
         };
-        let rows = (((top - bottom) / 40.0).ceil() as usize).max(2);
+        let rows = (((top - bottom) / 28.0).ceil() as usize).max(2);
         plate(
             model.of(stuff),
             &ring_grid(&surface, rows, ROUND),
@@ -179,13 +184,13 @@ impl Cloth<'_> {
         );
     }
 
-    /// Cloth round one arm from `from` to `to` millimetres down it from the shoulder.
-    pub fn arm(
+    /// A sleeve from over the round of the shoulder to `to` millimetres down the arm.
+    pub fn sleeve(
         &self,
         model: &mut Model,
         stuff: Stuff,
         side: Side,
-        (from, to): (f32, f32),
+        to: f32,
         ease: &dyn Fn(f32) -> f32,
     ) {
         let arm = Arm {
@@ -193,17 +198,8 @@ impl Cloth<'_> {
             side,
             bend: 0.0,
         };
-        let surface = |u: f32, v: f32| {
-            let down = Self::between(from, to, v);
-            arm.at(down, u * TAU, self.ease(ease(down), false))
-        };
-        let rows = (((to - from) / 40.0).ceil() as usize).max(2);
-        plate(
-            model.arm_of(stuff),
-            &ring_grid(&surface, rows, ROUND),
-            CLOTH,
-            true,
-        );
+        let ease = |down: f32| self.ease(ease(down), false);
+        capped_sleeve(model.arm_of(stuff), &arm, to, &ease, (ROUND, CLOTH));
     }
 
     /// How far down the arm the wrist is.
@@ -257,37 +253,6 @@ impl Cloth<'_> {
     /// The body round the neck and head.
     pub fn around(&self) -> Around<'_> {
         Around { frame: self.frame }
-    }
-
-    /// Cloth over the head from `top` (a share of the way from the chin to the crown,
-    /// 1 at the crown) down to `bottom`, `off` the head: right round it when `face` is
-    /// 0, or leaving the face open that far either side of the front.
-    pub fn head(
-        &self,
-        model: &mut Model,
-        stuff: Stuff,
-        (top, bottom): (f32, f32),
-        off: f32,
-        face: f32,
-    ) {
-        let around = self.around();
-        let (chin, high) = (around.chin(), around.head_height());
-        let surface = |u: f32, v: f32| {
-            // Closer rows over the crown, where it turns quickest.
-            let v = if top >= 1.0 { v.powf(1.7) } else { v };
-            let share = Self::between(top, bottom, v);
-            let y = chin + high * share.min(0.9999);
-            let angle = face + u * (TAU - 2.0 * face);
-            let point = around.head(angle, y, off);
-            let middle = Vec3::new(0.0, chin + high / 2.0, 0.0);
-            (point, (point - middle).normalize_or(Vec3::Y))
-        };
-        let grid = if face > 0.0 {
-            crate::item_art::armour::surface::grid(&surface, 8, ROUND)
-        } else {
-            ring_grid(&surface, 8, ROUND)
-        };
-        plate(model.of(stuff), &grid, CLOTH, face <= 0.0);
     }
 }
 
