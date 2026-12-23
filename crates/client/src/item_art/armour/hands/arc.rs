@@ -64,12 +64,12 @@ pub(super) fn add_arc_bumped(
     plate(model.of(stuff), &arc_grid(arc, axes, bump), thick, false);
 }
 
-/// A flat ring round the hand's middle line at a distance down from the wrist.
-pub(super) fn ellipse(axes: &Axes, down: f32, half_out: f32, half_forward: f32) -> Vec<Vec3> {
+/// A flat ring round a point of the hand's middle line, so far out and forwards.
+pub(super) fn ellipse(middle: Vec3, out: Vec3, forward: Vec3) -> Vec<Vec3> {
     (0..ROUND)
         .map(|at| {
             let angle = at as f32 / ROUND as f32 * 2.0 * PI;
-            axes.at(down, half_out * angle.cos(), half_forward * angle.sin())
+            middle + out * angle.cos() + forward * angle.sin()
         })
         .collect()
 }

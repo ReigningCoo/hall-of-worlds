@@ -7,7 +7,7 @@ use bevy::prelude::*;
 
 use crate::animation::{Moment, joints_for_tests};
 use crate::common::{ModelMaterial, TokenModel};
-use shared::body::{Frame, HEAD_RINGS, Layout};
+use shared::body::{Frame, HEAD_RINGS, Joint, Layout, Side};
 
 use crate::item_art::body::HeadAxes;
 use crate::item_art::{CreatureModels, Look};
@@ -148,4 +148,32 @@ pub(in crate::item_art::tests) fn trunk_of(look: &Look) -> Option<(Vec3, f32)> {
     let (low, high) = (frame.knee as f32, frame.chin as f32);
     let middle = Vec3::new(0.0, (low + high) / 2.0 + offset[1] as f32, offset[2] as f32);
     Some((middle * size, (high - low) * size * 1.02))
+}
+
+/// The middle of a people's right or left hand and how far across a picture of it is.
+pub(in crate::item_art::tests) fn hand_of(look: &Look, right: bool) -> Option<(Vec3, f32)> {
+    let side = if right { Side::Right } else { Side::Left };
+    let ends = [Joint::Wrist(side), Joint::Fingertips(side)];
+    let (middle, size, frame) = between(look, ends)?;
+    Some((middle, frame.hand_length as f32 * size * 1.9))
+}
+
+/// The same between a people's feet.
+pub(in crate::item_art::tests) fn foot_of(look: &Look) -> Option<(Vec3, f32)> {
+    let ends = [Joint::Ankle(Side::Right), Joint::Toes(Side::Left)];
+    let (middle, size, frame) = between(look, ends)?;
+    Some((middle, frame.foot_length as f32 * size * 1.7))
+}
+
+/// The point between two of a people's joints, in the size its model is at, with that
+/// size and its frame.
+fn between(look: &Look, ends: [Joint; 2]) -> Option<(Vec3, f32, Frame)> {
+    let Look::Character { kind, .. } = look else {
+        return None;
+    };
+    let (frame, offset) = Layout::of(*kind)?.worn_frame()?;
+    let size = Frame::usual_height(*kind) as f32 / frame.height as f32;
+    let [from, to] = ends.map(|joint| IVec3::from(frame.joint(joint)).as_vec3());
+    let middle = (from + to) / 2.0 + IVec3::from(offset).as_vec3();
+    Some((middle * size, size, frame))
 }

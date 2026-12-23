@@ -44,7 +44,7 @@ impl Oval {
         (deep.cross(self.along).normalize_or(Vec3::X), deep)
     }
 
-    fn points(&self) -> [Vec3; POINTS] {
+    pub(super) fn points(&self) -> [Vec3; POINTS] {
         let (left, deep) = self.ways();
         // Out of the body on either side of it.
         let side = if self.at.x < 0.0 { -1.0 } else { 1.0 };
@@ -67,18 +67,25 @@ impl Oval {
     }
 }
 
-/// The surface from the cut skin's edge through these ovals, open at its end, which is
-/// inside the hand or foot.
-pub(super) fn loft(body: &mut Shaped, mut edge: Vec<Edge>, ovals: &[Oval]) {
-    let points: Vec<[Vec3; POINTS]> = ovals.iter().map(Oval::points).collect();
-    let last = ovals.len() - 1;
+/// The surface from the cut skin's edge through these ovals and then these rings (a
+/// foot's), closed at its end, or open where that is inside something.
+pub(super) fn loft(
+    body: &mut Shaped,
+    mut edge: Vec<Edge>,
+    ovals: &[Oval],
+    on: Vec<[Vec3; POINTS]>,
+    closed: bool,
+) {
+    let mut points: Vec<[Vec3; POINTS]> = ovals.iter().map(Oval::points).collect();
+    points.extend(on);
+    let last = points.len() - 1;
     let normal = |oval: usize, at: usize| {
         let (next, before) = ((at + 1) % POINTS, (at + POINTS - 1) % POINTS);
         let round = points[oval][next] - points[oval][before];
         let down = points[(oval + 1).min(last)][at] - points[oval.saturating_sub(1)][at];
         round.cross(down).normalize_or(Vec3::Z)
     };
-    let rings: Vec<[Edge; POINTS]> = (0..ovals.len())
+    let rings: Vec<[Edge; POINTS]> = (0..=last)
         .map(|oval| std::array::from_fn(|at| (points[oval][at], normal(oval, at))))
         .collect();
     edge.sort_by(|a, b| ovals[0].round(a.0).total_cmp(&ovals[0].round(b.0)));
@@ -89,6 +96,15 @@ pub(super) fn loft(body: &mut Shaped, mut edge: Vec<Edge>, ovals: &[Oval]) {
             let [above, below] = [&pair[0], &pair[1]];
             add(body, [above[at], above[next], below[next]]);
             add(body, [above[at], below[next], below[at]]);
+        }
+    }
+    if closed {
+        let end = &rings[last];
+        let middle = points[last].iter().sum::<Vec3>() / POINTS as f32;
+        let before = points[last - 1].iter().sum::<Vec3>() / POINTS as f32;
+        let way = (middle - before).normalize_or(Vec3::NEG_Y);
+        for at in 0..POINTS {
+            add(body, [end[at], end[(at + 1) % POINTS], (middle, way)]);
         }
     }
 }

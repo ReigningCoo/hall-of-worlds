@@ -98,6 +98,7 @@ pub const FIRST_BIPEDS: [Biped; 9] = [
                 horn_length: 70,
                 tail: 800,
                 feet: Feet::Digitigrade,
+                digits: 4,
                 ..NONE
             },
         ),
@@ -113,6 +114,7 @@ pub const FIRST_BIPEDS: [Biped; 9] = [
                 snout_length: 160,
                 tail: 1000,
                 feet: Feet::Digitigrade,
+                digits: 4,
                 ..NONE
             },
         ),
@@ -147,6 +149,7 @@ pub const FIRST_BIPEDS: [Biped; 9] = [
             tail: 250,
             feet: Feet::Talons,
             wings: Wings::Arms,
+            digits: 3,
             ..NONE
         },
     ),

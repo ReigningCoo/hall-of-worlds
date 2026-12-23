@@ -175,10 +175,9 @@ fn material_of(stuff: Stuff, form: &BladeForm, quality: Option<Quality>) -> Stan
 /// A weapon held in a hand: in millimetres, gripped partway down its handle,
 /// upright if it is long (a spear, a polearm), else pointing forwards.
 pub(super) fn held(look: &BladeLook, quality: Option<Quality>) -> super::held::Held {
-    use super::held::{Held, Hold};
+    use super::held::Held;
     let form = &look.form;
     let model = build(form);
-    let long = form.blade + form.handle > 1300;
     let grip = handle_at(form, if form.handle >= 400 { 0.6 } else { 0.45 });
     let pieces = STUFFS
         .iter()
@@ -189,9 +188,15 @@ pub(super) fn held(look: &BladeLook, quality: Option<Quality>) -> super::held::H
     Held {
         pieces,
         grip: grip.extend(0.0),
-        hold: if long { Hold::Upright } else { Hold::Forward },
-        left: false,
+        hold: hold_of(look),
     }
+}
+
+/// Upright at the side if long, else pointing forwards.
+pub(super) fn hold_of(look: &BladeLook) -> super::held::Hold {
+    use super::held::Hold;
+    let long = look.form.blade + look.form.handle > 1300;
+    if long { Hold::Upright } else { Hold::Forward }
 }
 
 /// A weapon's parts, all placed.

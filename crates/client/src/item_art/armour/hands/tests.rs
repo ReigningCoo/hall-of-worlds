@@ -43,7 +43,7 @@ fn every_pair_stays_inside_its_picture_with_room_for_its_edge() {
 fn worn_pieces_are_at_the_hands() {
     let frame = Frame::of(CreatureKind::Human).unwrap();
     for look in looks().take(300) {
-        let model = build_pair(&look.form, &frame, 5);
+        let model = build_pair(&look.form, &frame, 5, Grips::FLAT);
         for side in Side::BOTH {
             let hand = Hand::of(&frame, side, 5);
             let wrist = Vec3::new(

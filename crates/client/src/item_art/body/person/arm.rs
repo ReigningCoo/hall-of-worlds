@@ -1,5 +1,5 @@
 //! An arm below the shoulder: from inside the skin down the biceps to the elbow, the
-//! forearm's muscles thinning to a flat wrist, and into the hand. Shares are of how
+//! forearm's muscles thinning to a flat wrist, and on through the palm (`hand.rs`). Shares are of how
 //! thick the arm is there as sleeves are made to fit it (`armour::arms`' `Arm::skin`),
 //! so never over 1.
 
@@ -8,12 +8,26 @@ use shared::body::{Layout, Limb};
 
 use super::super::{Shaped, point};
 use super::cut::Edge;
+use super::hand::BareHand;
 use super::oval::{Oval, loft};
 use super::thick;
 
 /// Goes on from the skin where it is cut for it.
-pub(super) fn build(body: &mut Shaped, edge: Vec<Edge>, layout: &Layout, arm: &Limb) {
-    loft(body, edge, &ovals(layout, arm));
+pub(super) fn build(
+    body: &mut Shaped,
+    edge: Vec<Edge>,
+    layout: &Layout,
+    arm: &Limb,
+    hand: Option<&BareHand>,
+) {
+    let mut ovals = ovals(layout, arm);
+    let closed = hand.is_some();
+    if let (Some(hand), Some(wrist)) = (hand, ovals.last_mut()) {
+        let palm = hand.palm();
+        wrist.along = (wrist.along + palm[0].along).normalize_or(wrist.along);
+        ovals.extend(palm);
+    }
+    loft(body, edge, &ovals, Vec::new(), closed);
 }
 
 fn ovals(layout: &Layout, arm: &Limb) -> Vec<Oval> {
@@ -45,9 +59,5 @@ fn ovals(layout: &Layout, arm: &Limb) -> Vec<Oval> {
         down(0.7, [0.82, 0.78, 0.9, 0.86]),
         down(0.9, [0.74, 0.7, 0.92, 0.9]),
         down(1.0, [0.72, 0.68, 0.95, 0.95]),
-        Oval {
-            at: wrist + below * fore * 0.5,
-            ..down(1.0, [0.6, 0.56, 0.9, 0.9])
-        },
     ]
 }

@@ -133,6 +133,14 @@ pub(super) fn foot(triangles: &mut Vec<Triangle>, layout: &Layout, leg: &Limb) {
     }
 }
 
+/// The spurs of a leg of three bones, if its owner has any.
+pub(super) fn spurs_of(triangles: &mut Vec<Triangle>, layout: &Layout, leg: &Limb) {
+    let joints = layout.joints(leg);
+    let radius = leg.bones[1].map_or(0.0, |lower| lower.end_radius as f32);
+    let (knee, ankle) = (point(joints[1]), point(joints[2]));
+    spurs(triangles, knee, ankle, radius, layout.parts.spurs as f32);
+}
+
 /// A spur this long on the back of the shank, a little above the foot, pointing
 /// back and a little in and up.
 fn spurs(triangles: &mut Vec<Triangle>, knee: Vec3, ankle: Vec3, radius: f32, long: f32) {

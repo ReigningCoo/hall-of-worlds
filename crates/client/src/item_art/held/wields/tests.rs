@@ -2,6 +2,8 @@ use shared::creature::Size;
 use shared::ranged::{Design, roll_design};
 use shared::rng::Seed;
 
+use shared::body::Side;
+
 use super::*;
 use crate::item_art::RangedLook;
 

@@ -5,7 +5,7 @@ use shared::armour::hands::Hand;
 use shared::body::{Frame, Side};
 
 use super::super::{Model, Stuff};
-use super::{Axes, Shape, add_glove};
+use super::{Axes, Grip, Shape, add_glove};
 
 /// How much of each finger a fingerless glove covers.
 const STUB: f32 = 0.3;
@@ -21,22 +21,22 @@ pub(in crate::item_art) struct GloveCut {
     pub rows: Option<f32>,
 }
 
-/// One glove on one hand of `frame`.
+/// One glove on one hand of `frame`, with so many digits, held in this grip.
 pub(in crate::item_art) fn cloth_glove(
     model: &mut Model,
     frame: &Frame,
     side: Side,
-    digits: u8,
+    (digits, grip): (u8, Grip),
     cut: &GloveCut,
 ) {
     let hand = Hand::of(frame, side, digits);
-    let axes = Axes::of(&hand);
-    let mut shape = Shape::of(&hand, &axes);
+    let axes = Axes::gripping(&hand, grip);
+    let mut shape = Shape::of(&hand, &axes, grip);
     if cut.fingerless {
-        let stub =
-            |(root, tip): (bevy::prelude::Vec3, bevy::prelude::Vec3)| (root, root.lerp(tip, STUB));
-        shape.fingers = shape.fingers.iter().copied().map(stub).collect();
-        shape.thumb_line = stub(shape.thumb_line);
+        for digit in &mut shape.fingers {
+            *digit = digit.cut(STUB);
+        }
+        shape.thumb = shape.thumb.cut(STUB);
     }
     add_glove(
         model, &shape, &axes, cut.mitten, cut.swell, cut.stuff, cut.rows,

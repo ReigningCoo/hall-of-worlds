@@ -14,6 +14,7 @@ use crate::item_art::armour::hands::{GloveCut, cloth_glove};
 use crate::item_art::armour::surface::ring_grid;
 use crate::item_art::armour::{Model, Stuff, plate};
 use crate::item_art::body::limb;
+use crate::item_art::hand::Grip;
 
 /// Points round a cuff.
 const ROUND: usize = 24;
@@ -47,7 +48,8 @@ impl Wear<'_> {
         };
         // The cuff first, so a glove's parts start with its own cloth.
         self.glove_cuff(model, gloves, side, stuff, swell);
-        cloth_glove(model, self.frame, side, digits, &cut);
+        let grip = self.wearer().map_or(Grip::Flat, |on| on.grips.on(side));
+        cloth_glove(model, self.frame, side, (digits, grip), &cut);
     }
 
     /// The cuff up the forearm, its decoration and lining.

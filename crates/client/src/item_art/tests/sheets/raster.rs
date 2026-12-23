@@ -9,7 +9,7 @@ use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
-use super::model::{Face, built, head_of, trunk_of};
+use super::model::{Face, built, foot_of, hand_of, head_of, trunk_of};
 use crate::animation::Moment::{self, Sitting, Standing, Walking};
 use crate::item_art::Look;
 
@@ -41,6 +41,9 @@ pub(in crate::item_art::tests) enum Shown {
     Head,
     /// From the knees to the chin, a people's.
     Trunk,
+    /// A people's hands, one and then the other.
+    Hands,
+    Feet,
 }
 
 /// Close up on the legs instead: the end of the body looked at, too (the fore end if it
@@ -58,6 +61,13 @@ const LEG_VIEWS: [(f32, Moment, bool); 8] = [
 
 /// Close up on the head instead: its side, turning to the front, then from behind.
 const HEAD_TURNS: [f32; 8] = [PI / 2.0, 1.15, 0.75, 0.35, 0.0, -0.75, 2.4, PI];
+
+/// Close up on the hands: the right from outside, turning to the front, inside and
+/// behind it, then the left.
+const HAND_TURNS: [f32; 8] = [PI / 2.0, 0.75, 0.0, 2.6, -PI / 2.0, -0.75, 0.0, -2.6];
+
+/// Close up on the feet: from the side, turning to the front, and from behind.
+const FOOT_TURNS: [f32; 6] = [PI / 2.0, 1.1, 0.5, 0.0, 2.4, PI];
 
 /// What a close-up is on.
 #[derive(Clone, Copy)]
@@ -91,6 +101,18 @@ pub(in crate::item_art::tests) fn sheet(rows: &[(String, Look)], shown: Shown) -
                 let close = trunk_of(look).map(|(middle, across)| Close::Around { middle, across });
                 VIEWS.map(|(turn, moment)| (turn, moment, close))
             }
+            Shown::Hands => std::array::from_fn(|at| {
+                let close = hand_of(look, at < 4);
+                let close = close.map(|(middle, across)| Close::Around { middle, across });
+                (HAND_TURNS[at], Standing, close)
+            }),
+            Shown::Feet => std::array::from_fn(|at| {
+                let close = foot_of(look).map(|(middle, across)| Close::Around { middle, across });
+                match FOOT_TURNS.get(at) {
+                    Some(&turn) => (turn, Standing, close),
+                    None => (PI / 2.0, Walking(0.1 + 0.5 * (at - 6) as f32), close),
+                }
+            }),
             Shown::Head => {
                 let close = head_of(look).map(|(middle, across)| Close::Around { middle, across });
                 HEAD_TURNS.map(|turn| (turn, Standing, close))

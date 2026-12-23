@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use shared::body::Layout;
+use shared::body::{Feet, Layout};
 use shared::creature::CreatureKind;
 
 use super::*;
@@ -28,9 +28,9 @@ fn everyone_who_wears_things_has_a_persons_skin() {
 }
 
 #[test]
-fn the_skin_is_one_surface_open_only_at_the_wrists_and_ankles() {
+fn the_skin_is_one_surface_open_only_inside_talons() {
     for (kind, layout) in peoples() {
-        let (rest, arms) = one_skin(&layout);
+        let (rest, arms) = one_skin(&layout, Ends::default());
         let mut sides: HashMap<[[u32; 3]; 2], i32> = HashMap::new();
         let faces = rest.triangles.iter().chain(&arms.triangles);
         for face in faces {
@@ -43,7 +43,15 @@ fn the_skin_is_one_surface_open_only_at_the_wrists_and_ankles() {
         }
         // Each side of a triangle is another's too, the other way round.
         let open = sides.values().filter(|count| **count > 0).count();
-        let limbs = layout.limbs().filter(|limb| skin::has_bones(limb)).count();
+        let closed = matches!(
+            layout.parts.feet,
+            Feet::Plantigrade | Feet::Digitigrade | Feet::Hooves
+        );
+        let legs = (going_on(&layout)).filter(|limb| limb.role == Role::Leg && !closed);
+        let open_arms = going_on(&layout).filter(|limb| limb.role != Role::Leg);
+        let open_arms =
+            open_arms.filter(|arm| BareHand::of(&layout, arm, Ends::default()).is_none());
+        let limbs = legs.count() + open_arms.count();
         assert_eq!(open, limbs * oval::POINTS, "{kind:?}");
     }
 }
@@ -51,7 +59,7 @@ fn the_skin_is_one_surface_open_only_at_the_wrists_and_ankles() {
 #[test]
 fn the_skin_faces_out_as_it_is_shaded() {
     for (kind, layout) in peoples() {
-        let (rest, arms) = one_skin(&layout);
+        let (rest, arms) = one_skin(&layout, Ends::default());
         for skin in [rest, arms] {
             let wrong = (skin.triangles.iter().zip(&skin.normals))
                 .filter(|([a, b, c], shaded)| {
@@ -76,7 +84,7 @@ fn a_people_takes_no_more_than_three_times_the_triangles_it_did() {
 #[test]
 fn the_skin_stays_inside_the_outline_worn_things_are_made_to_fit() {
     for (kind, layout) in peoples() {
-        let (rest, _) = one_skin(&layout);
+        let (rest, _) = one_skin(&layout, Ends::default());
         let (furthest, at) = skin::furthest_out(&layout, rest.corners());
         // A little in the creases of the armpits and under the neck, where the
         // triangles span them; what people wear is loose there.
@@ -86,5 +94,27 @@ fn the_skin_stays_inside_the_outline_worn_things_are_made_to_fit() {
             0.5
         };
         assert!(furthest < most, "{kind:?}: {furthest} mm out at {at}");
+    }
+}
+
+#[test]
+fn feet_in_shoes_are_inside_them() {
+    for (kind, layout) in peoples() {
+        if layout.parts.feet != Feet::Plantigrade {
+            continue;
+        }
+        for leg in going_on(&layout).filter(|limb| limb.role == Role::Leg) {
+            let foot = foot::BareFoot::of(&layout, leg);
+            let shape = foot.shape();
+            for at in foot.rings(true).into_iter().flatten() {
+                if at.y > shape.ankle * 0.8 {
+                    continue; // Where the leg comes down into it.
+                }
+                let (wide, high, middle) = shape.section(at.z, 4.0);
+                let x = (at.x - foot.ankle.x) / wide;
+                let y = (at.y - middle) / high;
+                assert!(x.hypot(y) < 1.02, "{kind:?}: {at} {x} {y}");
+            }
+        }
     }
 }

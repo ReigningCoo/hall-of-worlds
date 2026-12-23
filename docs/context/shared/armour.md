@@ -43,7 +43,7 @@ What all armour shares, the pieces for each body location, and sets: single item
 - `head::roll(rng, kind, style, quality)`: a `HeadForm` for a `HeadKind::{Cap, Coif, Helmet, BevoredHelm}` (item kinds `ArmingCap`, `Coif`, `Helmet`, `BevoredHelm`).
 - `HeadForm { kind, construction, style, material, bowl, skull, face, cheeks, back, brim, top, ornament, studded, finish, cover, lacing }`: `allowed`, `name` (a `String`: ornament and unusual material first), `generic_name`, `specific_name`, `shape` (cells), `grams`, `grams_at(size)`, `helmet`, `tusks`, `laced`, `skull_cap`, `edge(frame) -> Edge { front, side, back }` (`Edge::height(degrees from the front)`), `rim(frame)`: 16 points round its lower edge in mm, from the front towards the left, for aventails to hang from. `OFF_HEAD`: shells stand 10 mm off the head. `Face::closed`, `Brim::round`, `Ornament::prefix`.
 - `Heraldry { field, charge, colour }` (`allowed`, `roll`), `Tincture` (`metal`), `Charge`: a simple coat of arms, for ailettes now and shields and surcoats later.
-- `hands::Hand::of(frame, side, digits)`: wrist, tip, length, palm, breadth, thickness, thumb, number of fingers, wrist radius, in millimetres. `Hand::digits(fingers)`: digits per hand from a body's finger count.
+- `hands::Hand::of(frame, side, digits)`: wrist, tip, length, palm, breadth, thickness, thumb, number of fingers, wrist radius, in millimetres. `Hand::of_arm(layout, arm)`: the same hand from a body's own arm (`Parts::digits`), a wing-arm's too. `Hand::digits(fingers)`: digits per hand from a body's finger count.
 
 ## Depends on
 
