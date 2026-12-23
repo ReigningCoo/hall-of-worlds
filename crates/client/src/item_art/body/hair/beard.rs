@@ -148,6 +148,7 @@ fn hang<const N: usize>(
     let chest = skull.neck_base.z + skull.chest_front + CLEAR;
     // From inside the hair on the chin.
     let from = skull.on_face(0.0, -44.0, -skull.across * 0.28);
+    let broad = (skull.face.as_ref()).map_or(1.0, |face| face.features.beard);
     let path: Vec<(Vec3, f32, f32)> = (widths.iter().enumerate())
         .map(|(at, (wide, thick))| {
             let down = at as f32 / (N - 1) as f32;
@@ -158,7 +159,7 @@ fn hang<const N: usize>(
             let x = side * skull.across * (0.2 + 0.4 * down);
             (
                 Vec3::new(x, from.y - long * down, z),
-                skull.across * wide,
+                skull.across * wide * broad,
                 thick,
             )
         })

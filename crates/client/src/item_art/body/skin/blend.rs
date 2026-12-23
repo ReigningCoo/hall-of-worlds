@@ -15,7 +15,7 @@ pub(super) enum Solid {
     /// muscle, with nothing to round where they join.
     Chain(Vec<Tube>),
     Ringed(Ringed),
-    Torso(Torso),
+    Torso(Box<Torso>),
     /// An oval ball: its middle and half sizes.
     Ball(Vec3, Vec3),
 }

@@ -21,6 +21,7 @@ use super::flight::{Beat, fly};
 use super::footfall::came_down;
 use super::gait::{Body, sneak, walk};
 use super::idle::idle;
+use super::posture::carry;
 use super::stride::Walker;
 use super::wobble::wobble;
 use crate::common::{
@@ -159,6 +160,8 @@ pub(super) fn animate(
             let weight = 1.0 - 0.8 * walker.moving;
             pose = pose.and(&idle(&body, count, now, walker.seed, weight));
         }
+        // How little its limbs are taken by anything but walking.
+        let mut free = 1.0 - walker.sneak;
         // An ooze's or a slime's wobble, on its root joint's scale.
         let squash = match body.jelly && !still {
             true => wobble(&walker, now, frozen.phase.is_none()),
@@ -181,6 +184,7 @@ pub(super) fn animate(
                 && let Some(sat) = seated(&body, rig, count)
             {
                 sat.over(&mut pose, rig, sitting.weight());
+                free *= 1.0 - sitting.weight();
             }
             // A spell cast since anything else begun is acted out instead.
             let cast = cast.filter(|cast| {
@@ -195,17 +199,20 @@ pub(super) fn animate(
                     casting(cast, lands.map(|acting| acting.lands), at, &body, count)
             {
                 action.over(&mut pose, rig, weight);
+                free *= 1.0 - weight;
             } else if let Some(acting) = acting
                 && let at = frozen.act.map_or(now, |t| acting.started + t)
                 && let Some((action, weight)) = act(acting, at, &model.0.held, &body, kind, count)
             {
                 action.over(&mut pose, rig, weight);
+                free *= 1.0 - weight;
             }
             if let Some(busy) = busy
                 && let at = frozen.act.map_or(now, |t| busy.started + t)
                 && let Some((action, weight)) = doing(busy, at, &body, count)
             {
                 action.over(&mut pose, rig, weight);
+                free *= 1.0 - weight;
             }
             let seed = walker.seed;
             let beat = Beat {
@@ -228,6 +235,7 @@ pub(super) fn animate(
                 shake.over(&mut pose, rig, weight);
             }
         }
+        carry(&mut pose, &body, rig, free.clamp(0.0, 1.0));
         for &joint in anchor.joints() {
             let Ok((ModelJoint(at), mut transform)) = joints.get_mut(joint) else {
                 continue;

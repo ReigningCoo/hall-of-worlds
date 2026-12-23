@@ -16,6 +16,8 @@ pub(super) fn blend(a: &Parts, b: &Parts, t: i32) -> Parts {
     );
     let late = t >= HALF;
     Parts {
+        people: either(late, a.people, b.people),
+        sex: either(late, a.sex, b.sex),
         snout,
         snout_length,
         ears: mix(a.ears, b.ears, t),

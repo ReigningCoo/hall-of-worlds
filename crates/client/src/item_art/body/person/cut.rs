@@ -5,6 +5,9 @@ use bevy::prelude::*;
 
 use super::super::{Shaped, Triangle};
 
+/// How near two points round a cut are the same one, in millimetres.
+const SAME: f32 = 1.0;
+
 /// Where a limb is cut: a point on its bone, the way down it, and how thick it is.
 pub(super) struct Cut {
     pub(super) at: Vec3,
@@ -58,10 +61,14 @@ impl Cut {
                         (corner, next)
                     };
                     let edge = self.between((face[kept], out[kept]), (face[gone], out[gone]));
-                    left.push(edge);
-                    if !edges.iter().any(|(at, _)| *at == edge.0) {
+                    // One a hair's breadth from another is it, or which comes first
+                    // round the limb would be a matter of chance.
+                    let same = |other: &&Edge| other.0.distance(edge.0) < SAME;
+                    let edge = edges.iter().find(same).copied().unwrap_or_else(|| {
                         edges.push(edge);
-                    }
+                        edge
+                    });
+                    left.push(edge);
                 }
             }
             for at in 1..left.len() - 1 {

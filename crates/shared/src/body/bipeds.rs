@@ -4,7 +4,7 @@
 
 use super::Proportions;
 use super::measured_heads::{COW_HEAD, MeasuredHead, REPTILE_HEAD};
-use super::parts::{Ears, Feet, Horns, NONE, Parts, Snout, Wings};
+use super::parts::{Ears, Feet, Horns, NONE, Parts, People, Snout, Wings};
 use crate::creature::CreatureKind;
 
 /// A body that stands on two legs, by name.
@@ -61,20 +61,37 @@ pub const FIRST_BIPEDS: [Biped; 9] = [
         "Halfling",
         1050,
         [53, 900, 900, 950, 922],
-        Parts { ears: 15, ..NONE },
+        Parts {
+            people: People::Halfling,
+            ears: 15,
+            ..NONE
+        },
     ),
-    biped("Dwarf", 1330, [53, 1250, 1300, 950, 863], NONE),
+    biped(
+        "Dwarf",
+        1330,
+        [53, 1250, 1300, 950, 863],
+        Parts {
+            people: People::Dwarf,
+            ..NONE
+        },
+    ),
     biped(
         "Elf",
         1700,
         [85, 900, 800, 1030, 1059],
-        Parts { ears: 60, ..NONE },
+        Parts {
+            people: People::Elf,
+            ears: 60,
+            ..NONE
+        },
     ),
     biped(
         "Orc",
         1820,
         [75, 1150, 1200, 1080, 961],
         Parts {
+            people: People::Orc,
             ears: 20,
             tusks: 30,
             ..NONE
@@ -84,7 +101,11 @@ pub const FIRST_BIPEDS: [Biped; 9] = [
         "Goblin",
         1050,
         [53, 850, 800, 1100, 902],
-        Parts { ears: 90, ..NONE },
+        Parts {
+            people: People::Goblin,
+            ears: 90,
+            ..NONE
+        },
     ),
     headed(
         biped(

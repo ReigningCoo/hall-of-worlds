@@ -7,14 +7,16 @@ use bevy::prelude::*;
 use shared::body::{Feet, Layout, Limb};
 
 use super::super::{Shaped, legs};
+use super::build::Build;
 use super::cut::Edge;
 use super::foot::BareFoot;
 use super::oval::{Oval, loft};
 use super::thick;
+use crate::item_art::hand::Ends;
 
 /// Goes on from the skin where it is cut for it.
-pub(super) fn build(body: &mut Shaped, edge: Vec<Edge>, layout: &Layout, leg: &Limb, shod: bool) {
-    let foot = BareFoot::of(layout, leg).rings(shod);
+pub(super) fn build(body: &mut Shaped, edge: Vec<Edge>, layout: &Layout, leg: &Limb, ends: Ends) {
+    let foot = BareFoot::of(layout, leg, ends).rings(ends.hide_feet(layout));
     let closed = !foot.is_empty();
     loft(body, edge, &ovals(layout, leg), foot, closed);
 }
@@ -28,9 +30,10 @@ fn ovals(layout: &Layout, leg: &Limb) -> Vec<Oval> {
     let above = (knee - hip).normalize_or(Vec3::NEG_Y);
     let below = (ankle - knee).normalize_or(Vec3::NEG_Y);
     let bend = (above + below).normalize_or(Vec3::NEG_Y);
+    let build = Build::of(layout);
     // Outer and inner side, front, back.
     let up = |share: f32, shares: [f32; 4]| {
-        let radius = thigh + (knee_thick - thigh) * share;
+        let radius = (thigh + (knee_thick - thigh) * share) * build.leg(share);
         Oval::new(hip.lerp(knee, share), above, radius, shares)
     };
     let down = |share: f32, shares: [f32; 4]| {
@@ -38,6 +41,7 @@ fn ovals(layout: &Layout, leg: &Limb) -> Vec<Oval> {
             true => knee_thick + (calf - knee_thick) * share / CALF,
             false => calf + (thin - calf) * (share - CALF) / (1.0 - CALF),
         };
+        let radius = radius * build.leg(1.0 + share);
         Oval::new(knee.lerp(ankle, share), below, radius, shares)
     };
     let mut ovals = vec![

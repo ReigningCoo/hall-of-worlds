@@ -17,6 +17,7 @@ mod gait;
 mod gesture_api;
 mod idle;
 mod pose;
+mod posture;
 mod stride;
 mod wobble;
 
@@ -69,6 +70,8 @@ struct Frozen {
 #[cfg(test)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Moment {
+    /// As its model is made, before it carries itself in any way.
+    Rest,
     Standing,
     /// This far through its stride, 0 to 1.
     Walking(f32),
@@ -85,7 +88,7 @@ pub(crate) fn joints_for_tests(rig: &crate::common::Rig, moment: Moment) -> Vec<
     let mut walker = stride::Walker::new(0.0);
     let mut pose = pose::Pose::rest(count);
     match moment {
-        Moment::Standing => {}
+        Moment::Rest | Moment::Standing => {}
         Moment::Walking(phase) => {
             walker.freeze(phase, apply::FROZEN_PACE);
             pose = gait::walk(&body, count, &walker, &mut Vec::new());
@@ -95,6 +98,10 @@ pub(crate) fn joints_for_tests(rig: &crate::common::Rig, moment: Moment) -> Vec<
                 seated.over(&mut pose, rig, 1.0);
             }
         }
+    }
+    let free = f32::from(u8::from(moment != Moment::Sitting));
+    if moment != Moment::Rest {
+        posture::carry(&mut pose, &body, rig, free);
     }
     let mut placed: Vec<Mat4> = Vec::with_capacity(count);
     for (at, joint) in rig.joints.iter().enumerate() {
