@@ -45,6 +45,11 @@ pub(super) fn parse_window(text: &str) -> Option<WindowStart> {
     }
 }
 
+/// What `HOW_DEBUG_WINDOW` asks for, if it can be read.
+pub(super) fn asked_window() -> Option<WindowStart> {
+    parse_window(&std::env::var(VARIABLE).ok()?)
+}
+
 pub(super) fn add(app: &mut App) {
     let Ok(text) = std::env::var(VARIABLE) else {
         return;

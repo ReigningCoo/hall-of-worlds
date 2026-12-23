@@ -13,6 +13,11 @@ use super::{Background, GraphicsPrefs};
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct KeepDrawing(pub bool);
 
+/// Whether this copy was opened behind the others on purpose (`dev_tools`), so
+/// being out of focus doesn't mean its player has gone: it never pauses for it.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct InBackground(pub bool);
+
 /// How often frames run: in focus at most the chosen frame rate (input still
 /// wakes the app at once). Out of focus they are a second apart, unless
 /// `keep_drawing` (while loading, which shouldn't wait for them, or with

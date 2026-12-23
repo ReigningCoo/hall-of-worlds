@@ -35,6 +35,8 @@
 //!   `client.window_size` resizes it while running.
 //! - `HOW_DEBUG_TITLE=text`: put `text` and a space before the window's title
 //!   (`Dev:` gives `Dev: Hall of Worlds`), to tell development copies apart.
+//! - `HOW_DEBUG_BACKGROUND=true|false`: open behind every other window without
+//!   taking the keyboard. On by default with a `HOW_DEBUG_TITLE`.
 //! - `HOW_DEBUG_TOKEN=attitude[,size]`: the player's token, as numbers: an index
 //!   into `Attitude::ALL` (`2` neutral, blue where hidden) and one into
 //!   `TokenSize::ALL` for its picture (`0` tiny ... `5` titan).
@@ -88,6 +90,7 @@ use bevy::prelude::*;
 use crate::common::GameView;
 
 // Split into files (`cargo xtask lint` keeps files small).
+mod background;
 mod dev_area;
 mod fake_cursor;
 mod forced;
@@ -159,6 +162,7 @@ impl Plugin for DevToolsPlugin {
         moving::add(app);
         view::add(app);
         window::add(app);
+        background::add(app);
         title::add(app);
         world::add(app);
         screenshot::add(app);
