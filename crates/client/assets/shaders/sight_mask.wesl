@@ -412,7 +412,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
                 place.y = max(place.y, in.uv_b.x + CELL);
             }
         }
-        shade = shaded(place, normal, in.position.xy);
+        shade = shaded(place, normal, in.position.xy, 0.0);
     }
     let at = in.world_position.xz + normal.xz * IN_FRONT;
     let place = (at - mask.origin) * mask.per_unit;

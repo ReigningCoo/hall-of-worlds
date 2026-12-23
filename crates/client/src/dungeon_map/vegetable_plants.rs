@@ -20,11 +20,10 @@ use shared::vegetable::Vegetables;
 use super::cell_centre;
 use super::field::CROP_STAGES;
 use super::herbs::HerbMaterials;
-use super::sun_shadows::CasterMaterial;
 use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{
-    CropGrowthShift, CurrentDungeon, DrawOrigin, DrawnGround, GroundShade, MapPosition,
-    ServerClock, VegetableShowcase,
+    CasterMaterial, CropGrowthShift, CurrentDungeon, DrawOrigin, DrawnGround, GroundShade,
+    MapPosition, ServerClock, VegetableShowcase,
 };
 use crate::plants::VegetableModels;
 use crate::player::Player;

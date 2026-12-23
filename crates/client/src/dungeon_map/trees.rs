@@ -23,10 +23,9 @@ use shared::tree::{TreeKind, TreeStage};
 use super::ground_hit::Ground;
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
-use super::sun_shadows::CasterMaterial;
 use super::wind::SwayingTrees;
 use super::{DungeonScene, Shown};
-use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround, GroundShade};
+use crate::common::{CasterMaterial, CurrentDungeon, DrawOrigin, DrawnGround, GroundShade};
 use crate::plants::{TreeModel, TreeModels, tree_spread};
 
 /// Trees' sepia copies' materials, for where they are remembered, and the red

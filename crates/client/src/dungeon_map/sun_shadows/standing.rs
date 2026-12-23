@@ -12,8 +12,7 @@ use super::super::mesh::Casting;
 use super::super::other_floors::{casting_place, floor_above, own_stack, storeys_above};
 use super::super::walls::Above;
 use super::super::{DungeonScene, Shown};
-use super::CasterMaterial;
-use crate::common::{CurrentDungeon, DrawnGround, OtherFloorLooks, OtherLevels};
+use crate::common::{CasterMaterial, CurrentDungeon, DrawnGround, OtherFloorLooks, OtherLevels};
 
 /// The casters there are now, the player's own floor's first, and what they
 /// were built for.

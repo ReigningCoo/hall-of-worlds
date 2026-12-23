@@ -84,6 +84,9 @@ pub(super) fn spawn_bag(
                 body,
             ))
             .id(),
+        commands
+            .spawn((assets.caster.casting(&meshes.lit), body))
+            .id(),
         // Seen through whatever hides it, whether in sight or remembered.
         commands
             .spawn((

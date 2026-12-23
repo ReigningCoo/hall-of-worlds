@@ -10,7 +10,7 @@ use shared::dungeon::{Cell, Level, Sight};
 use shared::site::{BuildingLook, FieldLook, WallLook};
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::super::daylight::under_sky;
+use super::super::daylight::{open_to_sky, under_sky};
 use super::super::theme::Shape;
 use super::super::walls::{Above, Layers, Scene, cast_opening, cast_wall};
 use super::super::{field, furniture, rampart, town};
@@ -66,8 +66,7 @@ impl Casting<'_> {
         (-1..=1).any(|dy| {
             (-1..=1).any(|dx| {
                 let (x, y) = (x + dx, y + dy);
-                let open = |cell| cell == Cell::Air || under_sky(cell, self.open_air);
-                level.contains(x, y) && open(level.cell(x, y))
+                level.contains(x, y) && open_to_sky(level.cell(x, y), self.open_air)
             })
         })
     }

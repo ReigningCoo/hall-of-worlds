@@ -62,6 +62,7 @@ impl Plugin for View3dPlugin {
             .add_plugins(MaterialPlugin::<crate::common::ModelMaterial>::default())
             .add_plugins(MaterialPlugin::<token::FlashMaterial>::default())
             .init_resource::<token::FlashMaterials>()
+            .init_resource::<crate::common::CasterMaterial>()
             .init_resource::<token::HullMaterials>()
             .init_resource::<ViewGrid>()
             .init_resource::<ViewRoll>()

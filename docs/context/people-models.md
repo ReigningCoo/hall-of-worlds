@@ -85,6 +85,8 @@ An ignored test draws every people: a picture each, a bare man and woman and the
 
 ## Speed
 
+Faces (PR 3): in the same room, 6.3 to 6.4 ms a frame against 6.0 to 6.1 before (two runs each, in turn; the patrons differ from run to run).
+
 Hands and feet (PR 2) cost nothing that could be measured: in a full Way Inn's main room (High lighting, 1920 × 1200) the graphics card takes 6.5 ms a frame, 6.5 to 6.7 before: no measurable change. A bare human is 5,674 triangles (5,452 before); the most for any people but the furry-footed halfling is a centaur woman's 8,688.
 
 After PR 1: A bare body takes 4,700 to 8,500 triangles (a halfling's curls 8,000 more), where it took 2,200 to 5,800. Building one takes about 8 ms the first time and little more than its clothes after, being remembered; before it was about 1.5 ms (all times: development builds, one after another, on a busy computer). In a full Way Inn (about 50 in sight, High lighting, 1920 × 1200) the graphics card took 5.2 ms a frame before and 6.3 after, of which about 0.9 is the bodies'.

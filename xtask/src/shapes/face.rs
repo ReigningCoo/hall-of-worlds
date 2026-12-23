@@ -49,8 +49,8 @@ pub fn measure(mesh: &Mesh) -> Face {
             let (from, to) = EARS;
             let (near, past) = (f64::from(row[from]), f64::from(row[to]));
             let turned = |at: usize| f64::from(FACE_TURNS[at] - FACE_TURNS[from]);
-            for at in from + 1..to {
-                row[at] = (near + (past - near) * turned(at) / turned(to)).round() as i32;
+            for (at, far) in row.iter_mut().enumerate().take(to).skip(from + 1) {
+                *far = (near + (past - near) * turned(at) / turned(to)).round() as i32;
             }
         }
     }
