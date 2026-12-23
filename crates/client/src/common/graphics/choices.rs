@@ -87,7 +87,7 @@ impl Background {
     }
 }
 
-/// The world map's shadows.
+/// Shadows from the sun or brightest moon, on the world map and in sites.
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Shadows {
     Off,
@@ -104,6 +104,15 @@ impl Shadows {
             Self::Off => "Off",
             Self::Low => "Low",
             Self::High => "High",
+        }
+    }
+
+    /// How many pixels across the shadow map is, in every view alike (Off
+    /// keeps High's, so turning shadows on again changes nothing).
+    pub fn map_size(self) -> usize {
+        match self {
+            Self::Low => 1024,
+            Self::Off | Self::High => 2048,
         }
     }
 }

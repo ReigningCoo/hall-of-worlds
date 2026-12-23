@@ -11,7 +11,8 @@
 // takes the sky's light where it first meets one, as from a light, so
 // daylight comes in through doorways, windows and skylights; one starting
 // under the sky passes over them, so it still finds lamps. Cascade 0's
-// probes under the sky have the sky's light themselves, from every way.
+// probes under the sky have the sky's light themselves, from every way, and
+// alpha 1 (0 under a roof) to say so.
 //
 // Fog (fog plan PR 6, `fog.wesl`): each interval keeps only the share of
 // what it found, and of what lies beyond, that gets through the fog it
@@ -332,11 +333,13 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
             found = vec4<f32>(found.rgb + found.a * from_above(at, index), found.a);
         }
     }
-    if params.first > 0.5 && sky_over(at) {
-        found = vec4<f32>(found.rgb + params.sky.rgb, found.a);
-    }
     if params.first > 0.5 {
-        found = vec4<f32>(found.rgb + direct_light(at, index, tile.x * tile.y), found.a);
+        // Nothing lies below cascade 0 to need its β: its alpha says whether
+        // the probe is under the sky, for the sun's shadows.
+        found = vec4<f32>(found.rgb + direct_light(at, index, tile.x * tile.y), 0.0);
+        if sky_over(at) {
+            found = vec4<f32>(found.rgb + params.sky.rgb, 1.0);
+        }
     }
     return vec4<f32>(store(found.rgb, packed()), found.a);
 }

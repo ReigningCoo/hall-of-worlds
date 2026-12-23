@@ -149,3 +149,16 @@ The video "When Your Game Is Bad But Your Optimisation Is Genius" shows three wa
 **`U16` indices (adopted):** as the terrain is well over 20% of the world map's GPU frame, `build_chunk` now uses `Indices::U16` (a `const` assert keeps a chunk's points within 65,536). Screenshots before and after at the same time and place differ only in the player's model (its idle breathing) and single pixels of drifting cloud. No measurable change in GPU time, as expected: at the higher clock 2.4 MB fewer index bytes a frame is about 0.01 ms.
 
 **Recommendation:** the terrain is most of the world map's GPU frame, but that frame is small (about 2.4 ms at a proper clock, against 16.7 ms for 60 frames a second), and more than half of the terrain's cost is per pixel (its fragment shader: lighting, vegetation, the window cut), which slimmer vertices don't touch. The per-vertex part (about 0.8 ms) is vertex shading and triangle set-up more than reading vertices (15 MB a frame is about 0.05 ms of bandwidth), so packing vertices to 16 bytes might save 0.1–0.3 ms for a vertex shader of our own to keep in step with Bevy's. Not worth it now. In sites the costs are elsewhere: radiance's passes and the transparent pass in towns, trees and grass in the wilderness. Worth measuring again with the screen on (to keep the GPU's clock up) before acting on any of it, and on the web, where WebGL is slower per draw.
+
+## Shadows in sites (shadows plan PRs 1 and 2, 2026-12-23)
+
+**Method:** the native dev build, a 64 × 64 temperate rainforest development area with no creatures, camera at 50° and 800 units, sunny; `client.radiance`'s `gpu_ms` summed over its passes, 12 samples a setting, each setting twice in turn. The laptop's screen was asleep, so the GPU ran at a low, drifting clock (about 400 MHz; totals moved by 40% between runs of the same setting): compare shares, not milliseconds.
+
+| Setting | Total | Shadow map pass | Main opaque pass | Main transparent pass |
+| --- | --- | --- | --- | --- |
+| Shadows Off | 28.6 / 23.6 ms | 0 | 17.9 / 14.4 | 5.2 / 4.5 |
+| Shadows Low | 34.2 / 26.4 ms | 1.2 / 0.9 | 21.3 / 16.5 | 5.7 / 4.3 |
+| Shadows High | 31.0 / 20.4 ms | 1.4 / 1.0 | 19.4 / 12.5 | 5.0 / 3.4 |
+| High, soft patches hidden | 26.7 / 30.0 ms | 1.4 / 1.6 | 18.2 / 20.6 | 1.9 / 2.1 |
+
+The shadow map is about 4 to 5% of the frame (1 to 1.4 ms at that clock), Low and High alike, and the opaque pass keeps the same share (61 to 63%) with it on or off, so looking shadows up costs nothing that shows here. Crowns needed no simpler casters. The soft patches are about 8% of the frame, all of it the transparent pass: more than the shadows. If woodland needs to be quicker, look at them (and at grass) first.

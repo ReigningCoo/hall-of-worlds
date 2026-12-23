@@ -1,5 +1,6 @@
 // Radiance cascades' gather (`radiance/light.rs`): a light texel per cascade
-// 0 probe, its directions averaged, times the gain, at least `least`.
+// 0 probe, its directions averaged, times the gain, at least `least`; alpha
+// is 1 under the sky, 0 under a roof, as cascade 0 has it.
 
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 import super::packing::{read, store};
@@ -35,5 +36,6 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         sum += read(textureLoad(cascade, texel, 0).rgb, params.packed > 0.5);
     }
     let light = max(sum / f32(max(rays, 1)) * params.gain, vec3<f32>(params.least));
-    return vec4<f32>(store(light, params.packed > 0.5), 1.0);
+    let under_sky = textureLoad(cascade, probe * tile, 0).a;
+    return vec4<f32>(store(light, params.packed > 0.5), under_sky);
 }

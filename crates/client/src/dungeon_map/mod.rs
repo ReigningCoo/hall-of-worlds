@@ -53,6 +53,7 @@ mod shots;
 mod sight_lines;
 mod spell_fx;
 mod stairs;
+mod sun_shadows;
 mod textures;
 mod theme;
 mod town;

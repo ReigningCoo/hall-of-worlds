@@ -25,6 +25,7 @@ use crate::player::PlayerSystems;
 pub use camera::OrbitCamera;
 pub use grid::ViewGrid;
 use place::{ViewRoll, place_camera_and_tokens};
+pub use scene_shown::SHADOW_VIEW_LAYER;
 use token::TokenAssets;
 pub use token::{
     ClickedToken, DIAMETER as TOKEN_DIAMETER, HALF_THICKNESS as TOKEN_HALF_THICKNESS, HoveredToken,

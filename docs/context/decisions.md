@@ -2558,3 +2558,7 @@ People models plan PR 1 (`people-models.md`). A people's trunk, shoulders and th
 ## 2026-12-22: A recipe's liquid is enough from 95% of what it asks
 
 Owner's decision. Recipes work out their water to 10 ml but bottles go in whole, so four bottles for 410 ml left a red ghost for the last 10 ml. Water, milk and honey count as enough from 95% of the amount (`RecipeInput::is_enough`, `shared::cooking`), wherever a recipe is matched to what is carried: the scroll, the Cooking panel's Make and hirelings' cooking. Foods stay exact, and the full amount still goes in when it is there. A test cooks every real dish with its liquids at 95%.
+
+## 2026-12-23: The sun's shadows are only a shadow map, from copies on their own layer
+
+Shadows plan PR 2. Sites are lit by radiance, not Bevy's lights, so the sun's directional light in sites gives no light: it only draws a shadow map, and surfaces under the sky (cascade 0's spare alpha says which) take 0.6 of the sun's or moon's part off radiance's light where it says shaded. What casts is a plain copy of each model on a render layer of its own rather than the model itself: shadows stay whole where models are cut at the edge of sight, and nothing casts by accident. The amount is taken from the light as shown, not the moon's true light, as Brightness lifts nights well above it and moonlight's shadows would not be seen; a thin crescent's are fainter.
