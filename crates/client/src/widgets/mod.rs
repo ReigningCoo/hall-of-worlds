@@ -24,6 +24,7 @@ mod liquid_motion;
 mod moveable;
 mod new_seed_icon;
 mod outlined;
+pub mod private_text;
 mod progress;
 mod queued_stripe;
 mod scale;
@@ -59,6 +60,8 @@ pub use colour_picker::{ColourChosen, ColourPicker, Swatch, spawn_colour_picker}
 pub use copy_button::spawn_copy_button;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 pub use debug_api::WidgetPlaces;
+#[cfg(all(test, feature = "debug-api"))]
+pub use debug_api::listed;
 pub use dropdown::{Dropdown, DropdownChosen, spawn_dropdown, spawn_icon_dropdown};
 pub use feedback::{ButtonStyle, ButtonTooltip};
 pub use filter_list::{HighlightStep, matches_filter};

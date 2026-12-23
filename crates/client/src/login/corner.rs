@@ -5,13 +5,15 @@
 //!
 //! Its place is markup, but its words are written here into that place and
 //! never given to `dom`: what `dom` holds can be read back through the debug
-//! API, which must never answer with an email address (CLAUDE.md's rule).
+//! API, which must never answer with an email address (CLAUDE.md's rule). They
+//! are `PrivateText` for the same reason, and only there while on show.
 
 use bevy::prelude::*;
 
 use crate::common::{AccountEmail, ChosenServer, MakingCharacter, Session};
 use crate::dom::{Template, bottom_strip, document};
 use crate::html;
+use crate::widgets::private_text::PrivateText;
 use crate::widgets::{TextSize, UiId, layer_z};
 
 /// Light, to read on the title's dark background.
@@ -40,7 +42,12 @@ pub(super) fn bind_corner(new: Query<(Entity, &UiId), Added<UiId>>, mut commands
     for (entity, id) in &new {
         if id.parts() == ("login", "corner") {
             let font = TextSize::Medium.font();
-            let words = (CornerWords, Text::new(""), font, TextColor(WORDS));
+            let words = (
+                (CornerWords, PrivateText),
+                Text::new(""),
+                font,
+                TextColor(WORDS),
+            );
             commands
                 .entity(entity)
                 .with_child((words, Visibility::Hidden));
@@ -71,25 +78,21 @@ pub(super) fn show_corner(
         return;
     }
     let mut lines = Vec::new();
-    if let Some(server) = &chosen.0 {
-        lines.push(format!("Playing on {}", server.label()));
+    if !session.is_playing() || making.0 {
+        if let Some(server) = &chosen.0 {
+            lines.push(format!("Playing on {}", server.label()));
+        }
+        if let Some(email) = &email.0 {
+            lines.push(format!("Logged in as {email}"));
+        }
     }
-    if let Some(email) = &email.0 {
-        lines.push(format!("Logged in as {email}"));
-    }
-    let shown = !lines.is_empty() && (!session.is_playing() || making.0);
-    words.1.set_if_neq(if shown {
-        Visibility::Inherited
-    } else {
+    words.1.set_if_neq(if lines.is_empty() {
         Visibility::Hidden
+    } else {
+        Visibility::Inherited
     });
     words.0.0 = lines.join("\n");
 }
 
 #[cfg(test)]
-mod tests {
-    #[test]
-    fn the_corner_is_good_markup() {
-        super::CORNER.assert_good();
-    }
-}
+mod tests;
