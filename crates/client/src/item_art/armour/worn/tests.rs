@@ -2,6 +2,7 @@ use super::*;
 use crate::item_art::body::{Girth, trunk_half};
 use crate::item_art::samples;
 use bevy::prelude::Vec3;
+use shared::armour::Construction;
 use shared::creature::CreatureKind;
 
 /// How many sample items of every kind are tried: enough for each place armour goes,
@@ -78,7 +79,7 @@ fn everything_worn_stays_outside_the_trunk_on_every_people() {
             worn_looks += 1;
             let deepest = parts
                 .iter()
-                .flat_map(|(triangles, _, _)| triangles.iter().flatten())
+                .flat_map(|(shaped, _, _)| shaped.corners())
                 .map(|&point| (trunk.inside(point), point))
                 .max_by(|a, b| a.0.total_cmp(&b.0))
                 .expect("a worn piece has points");
@@ -100,4 +101,34 @@ fn everything_worn_stays_outside_the_trunk_on_every_people() {
         "{count} inside the trunk:\n{}",
         wrong.join("\n")
     );
+}
+
+/// Cloth is smooth (its ways out differ within a face), plate faceted.
+#[test]
+fn soft_things_are_shaded_smooth_and_hard_ones_are_not() {
+    let frame = Frame::of(CreatureKind::Human).unwrap();
+    let mut seen = [0; 2];
+    for look in samples::looks(0, SAMPLES) {
+        let make = match &look {
+            Look::Clothing { .. } | Look::Under { .. } => None,
+            Look::Shoulders { shoulders, .. } => Some(shoulders.form.construction),
+            Look::Legs { legs, .. } => Some(legs.form.construction),
+            Look::Waist { waist, .. } => Some(waist.form.construction),
+            Look::Arms { arms, .. } => Some(arms.form.construction),
+            _ => continue,
+        };
+        let soft = match make {
+            None => true,
+            Some(Construction::Plate) => false,
+            Some(_) => continue,
+        };
+        let parts = worn(&look, &frame, None, &clothing::Wearer::default());
+        let Some((shaped, ..)) = parts.first() else {
+            continue;
+        };
+        let curved = (shaped.normals.iter()).any(|[a, b, _]| a.dot(*b) < 0.9999);
+        assert_eq!(curved, soft, "{}", name(&look));
+        seen[usize::from(soft)] += 1;
+    }
+    assert!(seen.iter().all(|&count| count > 3), "{seen:?}");
 }

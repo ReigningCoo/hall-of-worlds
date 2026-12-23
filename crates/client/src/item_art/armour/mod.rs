@@ -7,6 +7,8 @@ pub(super) mod feet;
 pub(super) mod hands;
 pub(super) mod head;
 pub(super) mod legs;
+mod made;
+mod marks;
 mod model;
 pub(super) mod neck;
 pub(super) mod set;
@@ -22,6 +24,7 @@ use shared::material::Material;
 use crate::item_art::body::Triangle;
 use crate::item_art::{Look, Part};
 
+pub(in crate::item_art) use made::{Made, picture_parts};
 pub(in crate::item_art) use model::{Cover, Model};
 
 /// An armour piece's parts, for the looks that are armour; none for others.

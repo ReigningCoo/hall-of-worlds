@@ -3,7 +3,11 @@
 use bevy::prelude::*;
 
 use super::Stuff;
-use crate::item_art::body::Triangle;
+use crate::item_art::body::{Shaped, Triangle, smooth_all};
+
+/// Corners are one if they are the same to this share of the whole piece (0.1 mm of a
+/// robe), whatever size it is drawn at.
+const FINEST: f32 = 16384.0;
 
 /// What part of a worn piece covers, for how it bends on a creature's model
 /// (`model`'s weights): the body, skirts and everything else never move with the
@@ -76,12 +80,29 @@ impl Model {
         self.cover = was;
     }
 
-    /// Each part with its stuff and what it covers.
-    pub(in crate::item_art) fn covered(
+    /// Each part with its stuff and what it covers, the `soft` ones shaded smooth, as
+    /// one surface where they meet, the rest with every edge hard.
+    pub(in crate::item_art) fn shaded(
         self,
-    ) -> impl Iterator<Item = (Stuff, Vec<Triangle>, Cover)> {
-        (self.parts.into_iter().zip(self.covers))
-            .map(|((stuff, triangles), cover)| (stuff, triangles, cover))
+        soft: impl Fn(Stuff) -> bool,
+    ) -> Vec<(Stuff, Shaped, Cover)> {
+        let (low, high) = self.bounds();
+        let weld = FINEST / (high - low).max_element().max(f32::MIN_POSITIVE);
+        let is_soft: Vec<bool> = self.parts.iter().map(|(stuff, _)| soft(*stuff)).collect();
+        let softs: Vec<&[Triangle]> = (self.parts.iter().zip(&is_soft))
+            .filter(|(_, soft)| **soft)
+            .map(|((_, triangles), _)| triangles.as_slice())
+            .collect();
+        let mut normals = smooth_all(&softs, weld).into_iter();
+        (self.parts.into_iter().zip(self.covers).zip(is_soft))
+            .map(|(((stuff, triangles), cover), soft)| {
+                let shaped = match soft.then(|| normals.next()).flatten() {
+                    Some(normals) => Shaped::with_normals(triangles, normals),
+                    None => Shaped::from(triangles),
+                };
+                (stuff, shaped, cover)
+            })
+            .collect()
     }
 
     pub(in crate::item_art) fn map(&mut self, change: impl Fn(Vec3) -> Vec3) {

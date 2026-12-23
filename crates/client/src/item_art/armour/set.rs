@@ -7,7 +7,8 @@ use shared::body::Frame;
 use shared::creature::CreatureKind;
 use shared::item::Quality;
 
-use super::{Cover, Model, arms, feet, hands, head, legs, neck, shoulders, torso, waist};
+use super::worn::dressed;
+use super::{Cover, arms, feet, hands, head, legs, neck, shoulders, torso, waist};
 use crate::item_art::body::{Shaped, Triangle};
 use crate::item_art::hand::Grips;
 use crate::item_art::{CAMERA_AT, CAMERA_UP, OUTLINE_PIXELS, Part, SetLook, VIEW_WIDTH};
@@ -23,8 +24,8 @@ const TILT: f32 = 0.25;
 /// Triangles with what they are made of.
 pub(in crate::item_art) type Coloured = Vec<(Vec<Triangle>, StandardMaterial)>;
 
-/// The same, each with what it covers.
-pub(in crate::item_art) type Covered = Vec<(Vec<Triangle>, StandardMaterial, Cover)>;
+/// Pieces, smooth or faceted, with what they are made of and what each covers.
+pub(in crate::item_art) type Covered = Vec<(Shaped, StandardMaterial, Cover)>;
 
 /// Every piece of a set built on this frame, as worn, each part with its material.
 /// `digits` is how many digits each hand has, and `grips` how they are held, for its
@@ -35,48 +36,29 @@ pub(in crate::item_art) fn build(
     (digits, grips): (u8, Grips),
     quality: Option<Quality>,
 ) -> Covered {
-    let mut all = Covered::new();
-    let mut add = |model: Model, colour: &dyn Fn(super::Stuff) -> StandardMaterial| {
-        for (stuff, triangles, cover) in model.covered() {
-            all.push((triangles, colour(stuff), cover));
-        }
-    };
-    let torso = &form.torso;
-    add(torso::build(torso, frame), &|s| {
-        torso::material_of(s, torso, quality)
-    });
+    let mut all = dressed(torso::build(&form.torso, frame), &form.torso, quality);
     if let Some(piece) = &form.waist {
-        add(waist::build(piece, frame), &|s| {
-            waist::material_of(s, piece, quality)
-        });
+        all.extend(dressed(waist::build(piece, frame), piece, quality));
     }
     if let Some(piece) = &form.legs {
-        add(legs::build(piece, frame), &|s| {
-            legs::material_of(s, piece, quality)
-        });
+        all.extend(dressed(legs::build(piece, frame), piece, quality));
     }
     if let Some(piece) = &form.feet {
-        add(feet::build(piece, frame), &|s| {
-            feet::material_of(s, piece, quality)
-        });
+        all.extend(dressed(feet::build(piece, frame), piece, quality));
     }
     if let Some(piece) = &form.arms {
-        add(arms::build(piece, frame), &|s| {
-            arms::material_of(s, piece, quality)
-        });
+        all.extend(dressed(arms::build(piece, frame), piece, quality));
     }
     if let Some(piece) = &form.hands {
         let model = hands::build_pair(piece, frame, digits, grips);
-        add(model, &|s| hands::material_of(s, piece, quality));
+        all.extend(dressed(model, piece, quality));
     }
     if let Some(piece) = &form.shoulders {
         let model = shoulders::build_pair(piece, frame);
-        add(model, &|s| shoulders::material_of(s, piece, quality));
+        all.extend(dressed(model, piece, quality));
     }
     if let Some(piece) = &form.head {
-        add(head::build(piece, frame), &|s| {
-            head::material_of(s, piece, quality)
-        });
+        all.extend(dressed(head::build(piece, frame), piece, quality));
     }
     if let Some(piece) = &form.neck {
         // An aventail hangs from the set's own helmet.
@@ -84,7 +66,7 @@ pub(in crate::item_art) fn build(
             Some(helmet) => neck::build_under(piece, frame, &helmet.rim(frame)),
             None => neck::build(piece, frame),
         };
-        add(model, &|s| neck::material_of(s, piece, quality));
+        all.extend(dressed(model, piece, quality));
     }
     all
 }
@@ -99,26 +81,13 @@ pub(in crate::item_art) fn set_parts(
 ) -> Vec<Part> {
     let frame = Frame::of(CreatureKind::Human).expect("people have a frame");
     let pieces = (build(&look.form, &frame, (look.digits, Grips::FLAT), quality).into_iter())
-        .map(|(triangles, material, _)| (triangles, material))
+        .map(|(shaped, material, _)| (shaped, material))
         .collect();
-    fit(pieces, look.cells, TURN, meshes, materials)
+    fit_standing(pieces, look.cells, TURN, None, meshes, materials)
 }
 
-/// Parts built on a frame, turned as a body is seen and fitted to these cells.
-pub(in crate::item_art) fn fit(
-    pieces: Coloured,
-    cells: (u8, u8),
-    turned: f32,
-    meshes: &mut Assets<Mesh>,
-    materials: &mut Assets<StandardMaterial>,
-) -> Vec<Part> {
-    let pieces = (pieces.into_iter())
-        .map(|(triangles, material)| (triangles.into(), material))
-        .collect();
-    fit_standing(pieces, cells, turned, None, meshes, materials)
-}
-
-/// As `fit`, or with `scale` (the share of the picture's height a millimetre
+/// Parts built on a frame, turned as a body is seen and fitted to these cells, or with
+/// `scale` (the share of the picture's height a millimetre
 /// takes), drawn at that scale standing on the picture's floor instead, unless
 /// it would overflow: every character to the same scale.
 pub(in crate::item_art) fn fit_standing(

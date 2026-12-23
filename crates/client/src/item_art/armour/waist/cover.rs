@@ -5,13 +5,14 @@
 use shared::armour::waist::WaistForm;
 use shared::armour::{Construction, Style};
 
-use crate::item_art::armour::surface::{ACROSS, Surface, bands, grid, lines, patch, scales, studs};
+use crate::item_art::armour::marks::{columns_round, rings};
+use crate::item_art::armour::surface::{Surface, bands, grid, lines, patch, scales, studs};
 use crate::item_art::armour::{Model, Stuff, plate};
 
 /// How far each lame or row stands out over the one below.
 const STEP: f32 = 1.4;
 /// The most a soft sheet goes down without a row of points to fold at, in millimetres.
-const FOLD: f32 = 40.0;
+const FOLD: f32 = 30.0;
 
 /// Thin stripes across a surface between rows, of this stuff: lacing.
 fn stripes(model: &mut Model, stuff: Stuff, surface: Surface, rows: usize, lift: f32) {
@@ -31,10 +32,16 @@ fn stripes(model: &mut Model, stuff: Stuff, surface: Surface, rows: usize, lift:
 }
 
 /// The whole surface in one soft sheet, in enough rows down its `long` millimetres to
-/// fold where the hips under it do, as whoever wears it sits down.
+/// fold where the hips under it do, as whoever wears it sits down, and as round as it
+/// goes.
 fn sheet(model: &mut Model, stuff: Stuff, surface: Surface, long: f32, thick: f32) {
     let rows = ((long / FOLD).ceil() as usize).max(2);
-    plate(model.of(stuff), &grid(surface, rows, ACROSS), thick, false);
+    plate(
+        model.of(stuff),
+        &grid(surface, rows, columns_round(surface)),
+        thick,
+        false,
+    );
 }
 
 /// The surface covered as the piece is made, in `rows` rows (lames, hoops, rows of
@@ -74,7 +81,7 @@ pub(super) fn cover(
         }
         C::Mail | C::RingMail => {
             sheet(model, Stuff::Main, surface, long, 2.5);
-            lines(model, surface, ((long / 22.0) as usize).max(3), 1.4);
+            rings(model.of(Stuff::Shade), surface, long);
         }
         C::PlatesInCloth => {
             sheet(model, Stuff::Cloth, surface, long, 3.0);

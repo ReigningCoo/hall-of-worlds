@@ -2,7 +2,7 @@
 //! strapped over them), ring mail, scales, lamellae, laminar hoops, brigandine,
 //! padding, splints on leather, and plates joined by mail (the dizçek).
 
-use std::f32::consts::PI;
+use std::f32::consts::{PI, TAU};
 
 use bevy::prelude::*;
 use shared::armour::legs::{Cover, Knee, LegsForm, Reinforce};
@@ -13,9 +13,13 @@ use super::path::{FRONT, Leg};
 use super::rigid::add_knee;
 use super::shapes::{Tube, flat, strips, turn};
 use super::{RIGID_LIFT, SOFT_LIFT};
-use crate::item_art::armour::surface::{bands, lines, patch, scales, studs};
+use crate::item_art::armour::marks::rings;
+use crate::item_art::armour::surface::{bands, patch, scales, studs};
 use crate::item_art::armour::{Model, Stuff};
 use crate::item_art::body::blob;
+
+/// How far apart straps are down the back of a leg, about, in millimetres.
+const STRAPS_APART: f32 = 130.0;
 
 /// From and to where a soft piece runs: its cover's span, the thigh's top following
 /// the crotch's slope as a cuisse does.
@@ -64,7 +68,7 @@ pub(super) fn add_soft(model: &mut Model, form: &LegsForm, leg: &Leg) {
     match form.construction {
         Construction::Mail => {
             tube.add(model, Stuff::Main, 2.0);
-            lines(model, &surface, (length / 9.0) as usize, 1.2);
+            rings(model.of(Stuff::Shade), &surface, length);
             if form.footed() {
                 add_mail_foot(model, leg);
             }
@@ -119,6 +123,9 @@ pub(super) fn add_soft(model: &mut Model, form: &LegsForm, leg: &Leg) {
             strips(model, Stuff::Shade, &tube, 18, 0.012, 3.2);
         }
     }
+    if !form.closed && form.construction != Construction::Laminar {
+        add_straps(model, leg, (top(FRONT), tube.bottom), lift);
+    }
     if form.knee != Knee::None {
         // Over the thick padding of gamboised cuisses, which had poleyns strapped on.
         let (over, stuff) = if form.construction == Construction::Padded {
@@ -130,6 +137,29 @@ pub(super) fn add_soft(model: &mut Model, form: &LegsForm, leg: &Leg) {
     }
     if form.reinforce != Reinforce::None {
         add_reinforcements(model, form, leg);
+    }
+}
+
+/// Leather straps across the open back of a piece that only covers the front.
+fn add_straps(model: &mut Model, leg: &Leg, (top, bottom): (f32, f32), lift: f32) {
+    let (front, behind) = turn(false);
+    let count = ((top - bottom) / STRAPS_APART).round().max(2.0) as usize;
+    for strap in 0..count {
+        let height = top + (bottom - top) * (strap as f32 + 0.5) / count as f32;
+        let across = |u: f32, v: f32| {
+            // From under one edge to under the other.
+            let angle = behind - 0.1 + (front + TAU - behind + 0.2) * u;
+            leg.at(height + (0.5 - v) * 16.0, angle, lift - 1.0)
+        };
+        patch(
+            model,
+            Stuff::Backing,
+            &across,
+            (0.0, 1.0),
+            (0.0, 1.0),
+            0.0,
+            2.0,
+        );
     }
 }
 

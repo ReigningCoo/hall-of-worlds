@@ -16,7 +16,7 @@ pub(super) fn add_mirrors(model: &mut Model, form: &TorsoForm, frame: &Frame) {
         return;
     };
     add_mail(model, form, frame, MAIL_OUT);
-    sleeves(model, Stuff::Main, frame, 10.0);
+    sleeves(model, Stuff::Main, frame, (10.0, true));
     let front = Shell {
         frame,
         span: Span::Front,
@@ -24,6 +24,7 @@ pub(super) fn add_mirrors(model: &mut Model, form: &TorsoForm, frame: &Frame) {
         breast: None,
         hem: 0.0,
         reach: None,
+        shoulders: false,
     };
     let back = Shell {
         span: Span::Back,

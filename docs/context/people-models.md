@@ -1,6 +1,6 @@
 # Plan: realistic peoples
 
-Every people's model as a believable body: one continuous skin, hands, feet and faces, each people told apart, and clothes to match, in 6 PRs. Approved by the owner on 2026-12-22, after the animals (`animal-models.md`).
+Every people's model as a believable body: one continuous skin, hands, feet and faces, each people told apart, and clothes to match, in 6 PRs (all built). Approved by the owner on 2026-12-22, after the animals (`animal-models.md`).
 
 ## Scope
 
@@ -24,7 +24,7 @@ Every people's model as a believable body: one continuous skin, hands, feet and 
 | 3 | **Faces** (built): eyes, brows, nose, mouth, jaw, ears, a neck flowing into the head; hair, beards and helmets still fitting | 1 |
 | 4 | **Peoples** (built): human, halfling, dwarf, elf, orc, goblin, giant, each with its own face, build and stance; male and female told apart | 2, 3 |
 | 5 | **Beast peoples** (built): kobold, lizardfolk, minotaur, birdfolk; the joins of centaur, drider and scorpion man | 4 |
-| 6 | **Clothes and armour:** soft things smooth-shaded, plate keeping hard edges; every kind of garment checked on every people | 5 |
+| 6 | **Clothes and armour** (built): soft things smooth-shaded, plate keeping hard edges; every kind of garment checked on every people | 5 |
 
 ## How a body is made (`item_art/body/person.rs`)
 
@@ -56,8 +56,6 @@ A skin is remembered by its `Layout` (`remembered`, 64 of them), since a crowd s
 
 **Tails** of upright peoples are held out behind, nearly level (`tail_path`), so none hangs into sight between the legs from in front (owner, 2026-12-22).
 
-**Known, for later PRs:** sleeves and torsos leave gaps at the shoulders where skin or lining shows (PR 6).
-
 ## How a head and face are made
 
 **The shape** is `item_art/face_shape.rs`' `FaceShape`: how far the skin is from the middle of the head in 19 rows by 12 columns a side, in shares of the head's half width, height and depth, so every people's head has it at its own size. It is measured from MakeHuman's base person by `cargo xtask shapes` (`shared::body::PERSON_FACE`; `cargo xtask test` checks it), then settled to fit what is worn on heads: the skull kept inside the rounded head (`Frame::head`) everything is built round, the lower face 0.12 further back, and only 0.6 of the nose's reach past the skull.
@@ -82,10 +80,10 @@ No figure in `Layout` or `Frame` was changed for looks (PR 4): reach, hit places
 - **Face** (`face_shape/features.rs`, `features/`): `Features` has a jaw, `Bump`s pushing the measured face out or in round a direction (`bumps.rs`, with a man's and a woman's own), eyes (size, tilt, colours), brows, lips, ears (size, reach, out, up), tusks, hairline and beard. Each people's are in `peoples.rs`.
 - **Stance** (`common::rig::Posture` on the `Rig`; each people's in `item_art/model/posture.rs`; laid over every pose by `animation/posture.rs`, `carry`): lean, knees, arms and elbows. An orc slouches, a goblin crouches, a dwarf's and a giant's arms are held off the body. Limbs busy with anything (`free`) go where they would, and the lean halves, or sitting would fold the hips more than clothes can. Only looks: nothing moves on the ground.
 - **Halfling feet** (`foot/hairy.rs`): long, broad and hairy, only while nothing is on them.
-- **To tune one**, change its row in those three places, draw sheets, and run `body/person/tests.rs` and `people_dressed_tests.rs`. Too much out shows as skin through a hood, collar or underclothes. Behind a closed helmet (`Ends::masked`) the face is pressed flat, or a goblin's nose came out through it.
+- **To tune one**, change its row in those three places, draw sheets, and run `body/person/tests.rs` and `people_dressed_tests.rs`. Too much out shows as skin through a hood, collar or underclothes. Behind a closed helmet, and below the eyes behind cloth over the mouth (`Ends::face`, `FaceCover`), the face is pressed flat, or a goblin's nose came out through it; an orc's tusks are left out there.
 - A woman never has a beard drawn, also when a kind's usual looks have one (dwarf women in the sheets did).
 
-**Known:** dressed, the sexes look alike but for face and hair, since clothes keep one cut (owner's decision). A stooping people's feet tilt very slightly, as the skin shares points between shin and foot. A goblin's nose stands past a nasal bar, and an orc's tusks through a veil or half mask (PR 6).
+**Known:** dressed, the sexes look alike but for face and hair, since clothes keep one cut (owner's decision). A stooping people's feet tilt very slightly, as the skin shares points between shin and foot.
 
 ## How beast peoples are made
 
@@ -102,6 +100,19 @@ The kobold, lizardfolk, minotaur and birdfolk have rows of their own in `People`
 
 **Known:** hose, trousers and boots a taur can never wear are still drawn hanging under it if put on by force, as the sheets do. A closed helmet does not go over a snout (`shared::wear`). Feathers on a birdfolk's arms come out through sleeves on purpose. The drider's and scorpion man's lower halves are still faceted.
 
+## How what is worn is made to fit
+
+No garment's cut or size changed, and no figure of `Frame`; both sexes wear the same.
+
+- **Soft or hard** (`armour/made.rs`, `Made::soft`): cloth, leather, padding, mail and soft shoes are shaded smooth, as one surface where their parts meet (`Model::shaded`, `body/smooth.rs`); plate, scales, splints and fittings keep every edge. Shading adds no triangles. A new form implements `Made`, and `picture_parts` and `dressed` do the rest, for pictures and models alike.
+- **Shoulders:** a whole sleeve is closed over the round of the shoulder and slopes up towards the neck (`capped_sleeve`, `armour/arms/path.rs`), to meet the yoke (`over_shoulders`) a coat, shirt or soft armour has round the neck.
+- **Mail** is rows of rings every 15 mm, laid on its outer face (`armour/marks.rs`, `rings`), which nothing sinks into: 37% fewer triangles than the cut lines before. Legwear made only for the front is tied across the open back with straps.
+- **Two layers at one place** flicker. Soft armour's hem is tucked in under waist pieces, and belts, sashes and waistbands lie 6 mm clear of the cloth where no armour is over them, with a row every 15 mm so they fold with it. Underclothes with nothing over them stand up to 9 mm off the skin, not 2.5 (`Fit::Shown`), or a bent back came through.
+- **Heads:** an opening in a hood or veil is round at its ends (`rows_down` in `clothing/skull.rs` puts rows close to them), linen caps rise above the brow in front (`under/crown.rs`), and a nasal bar stands out as it goes down.
+- **To check a new one:** draw sheets standing, walking and sitting, men and women, and run `people_dressed_tests.rs`, `armour/worn/tests.rs` and its place's own tests.
+
+**Known:** plate leaves white underwear in sight under a fauld's front, and a dwarf's skin a line above short hose. A goblin's thin neck leaves collars and coif skirts standing off. A corner of hair in front of the ear shows under some caps, like a sideburn. Sitting, a speck of an orc's back can show through a bodice.
+
 ## Taking sheets
 
 An ignored test draws every people: a picture each, a bare man and woman and then seven sets of clothes and armour (`tests/people_sheets/sets.rs`), a row each, from the side, front, rear, three-quarters behind and in front, then at three moments of a walk. It needs no window:
@@ -113,6 +124,10 @@ An ignored test draws every people: a picture each, a bare man and woman and the
 `tests/people_dressed_tests.rs` tries every people in every set, standing, walking and sitting (and women standing), and fails if more than 4% of the skin (underwear counted) is out through what is worn (before PR 1 up to 19% was, in underclothes; now under 4%, most of it at necklines). It does the same for a human's, a goblin's, a dwarf's, an orc's and a giant's face in every hair, beard and head or neck piece (3%, over a bald head's own).
 
 ## Speed
+
+**What is worn (PR 6):** the inn's main room (High, 1920 × 1200) takes 14.44 and 14.24 million graphics-card cycles a frame, against 13.72 and 14.83 before (two runs each, in turn; the patrons differ from run to run): no measurable change. All the sheets' sets on men of a people take about 9% fewer triangles, mail 37% fewer.
+
+**The whole plan:** the same room from the program as it was just before PR 1 takes 12.77 and 12.73 million cycles, so 12.5% more now, about 0.6 ms at 2,500 MHz (5.7 ms against 5.1). That counts everything merged between, creature shadows and lamps blocked by tall things among it, and discs under creatures taken away.
 
 Beast peoples (PR 5): the inn's main room (High, 1920 × 1200) takes 14.74 and 14.74 million graphics-card cycles a frame, against 14.12 and 14.10 before (two runs each, in turn, on the same base, the screen asleep): 4.5% more, about 0.3 ms at 2,500 MHz (5.9 ms against 5.6), in a room where about one patron in four is of these peoples. Triangles of a bare man / woman, before → after: kobold 5,146/5,382 → 6,328/6,464; lizardfolk 4,986/5,278 → 6,357/6,772; minotaur 5,426/5,676 → 6,805/7,289; birdfolk 5,042/5,574 → 6,963/7,370; centaur 9,454/9,876 → 9,790/10,212; drider 7,130/7,346 → 7,466/7,682; scorpion man 7,530/7,952 → 7,866/8,288. Building a centaur takes about 12 ms longer (42 against 28), the others about what they did.
 

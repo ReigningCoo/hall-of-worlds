@@ -13,9 +13,9 @@ use shared::item::Quality;
 use shared::material::{Category, Material};
 
 use super::{Model, Stuff, colour_of, darker, matte};
-use crate::item_art::body::mesh_of;
+use crate::item_art::armour::picture_parts;
 use crate::item_art::ring::metal_material;
-use crate::item_art::{CAMERA_AT, CAMERA_UP, HandsLook, OUTLINE_PIXELS, Part, VIEW_WIDTH};
+use crate::item_art::{HandsLook, OUTLINE_PIXELS, Part, VIEW_WIDTH};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod arc;
@@ -224,17 +224,7 @@ pub(in crate::item_art) fn hands_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
-    let camera = Transform::from_translation(CAMERA_AT).looking_at(Vec3::ZERO, CAMERA_UP);
-    fitted(look)
-        .parts
-        .into_iter()
-        .filter(|(_, triangles)| !triangles.is_empty())
-        .map(|(stuff, triangles)| Part {
-            mesh: meshes.add(mesh_of(&triangles)),
-            material: materials.add(material_of(stuff, &look.form, quality)),
-            transform: Transform::from_rotation(camera.rotation),
-        })
-        .collect()
+    picture_parts(fitted(look), &look.form, quality, meshes, materials)
 }
 
 #[cfg(test)]

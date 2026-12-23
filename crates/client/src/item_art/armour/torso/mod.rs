@@ -27,8 +27,8 @@ pub(in crate::item_art) use self::colour::{dye_colour, finished, material_of};
 use self::shell::{Shell, Span};
 use super::surface::studs;
 use super::{Model, Stuff};
-use crate::item_art::body::mesh_of;
-use crate::item_art::{CAMERA_AT, CAMERA_UP, OUTLINE_PIXELS, Part, TorsoLook, VIEW_WIDTH};
+use crate::item_art::armour::picture_parts;
+use crate::item_art::{OUTLINE_PIXELS, Part, TorsoLook, VIEW_WIDTH};
 
 /// How far a rigid shell stands out from the skin: clothes and padding (the shared
 /// 15 mm) and 10 mm more, so faulds tuck under its hem (agreed with the waist's pieces).
@@ -73,6 +73,7 @@ pub(in crate::item_art) fn build(form: &TorsoForm, frame: &Frame) -> Model {
             breast: None,
             hem: 8.0,
             reach: Some(&reach),
+            shoulders: false,
         };
         plate::sheet(&mut model, Stuff::Cloth, &lining, 6.0);
     }
@@ -94,6 +95,7 @@ fn add_studs(model: &mut Model, frame: &Frame, back: bool) {
             breast: None,
             hem: 0.0,
             reach: None,
+            shoulders: false,
         };
         let surface = |u: f32, v: f32| shell.at(u, v);
         studs(model, Stuff::Rivet, &surface, (7, 11), 5.0, 4.0);
@@ -125,15 +127,5 @@ pub(in crate::item_art) fn torso_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
-    let camera = Transform::from_translation(CAMERA_AT).looking_at(Vec3::ZERO, CAMERA_UP);
-    fitted(look)
-        .parts
-        .into_iter()
-        .filter(|(_, triangles)| !triangles.is_empty())
-        .map(|(stuff, triangles)| Part {
-            mesh: meshes.add(mesh_of(&triangles)),
-            material: materials.add(colour::material_of(stuff, &look.form, quality)),
-            transform: Transform::from_rotation(camera.rotation),
-        })
-        .collect()
+    picture_parts(fitted(look), &look.form, quality, meshes, materials)
 }

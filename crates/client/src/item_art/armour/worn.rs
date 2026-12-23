@@ -2,10 +2,11 @@
 //! character's picture is made of.
 
 use shared::body::Frame;
+use shared::item::Quality;
 
 use super::set::Covered;
 use super::{
-    Cover, Model, Stuff, arms, feet, hands, head, legs, neck, set, shoulders, torso, waist,
+    Cover, Made, Model, arms, feet, hands, head, legs, neck, set, shoulders, torso, waist,
 };
 use crate::item_art::{Look, clothing, footwear, necklace, under};
 
@@ -18,80 +19,76 @@ pub(in crate::item_art) fn worn(
     rim: Option<&[[i32; 3]]>,
     wearer: &clothing::Wearer,
 ) -> Covered {
-    let mut all = Covered::new();
-    let mut add = |model: Model, colour: &dyn Fn(Stuff) -> bevy::prelude::StandardMaterial| {
-        for (stuff, triangles, cover) in model.covered() {
-            all.push((triangles, colour(stuff), cover));
-        }
-    };
     match look {
-        Look::Hands { hands: l, quality } => add(
+        Look::Hands { hands: l, quality } => dressed(
             hands::build_pair(&l.form, frame, l.digits, wearer.grips),
-            &|s| hands::material_of(s, &l.form, *quality),
+            &l.form,
+            *quality,
         ),
         Look::Shoulders {
             shoulders: l,
             quality,
-        } => add(shoulders::build_pair(&l.form, frame), &|s| {
-            shoulders::material_of(s, &l.form, *quality)
-        }),
-        Look::Torso { torso: l, quality } => add(torso::build(&l.form, frame), &|s| {
-            torso::material_of(s, &l.form, *quality)
-        }),
-        Look::Head { head: l, quality } => add(head::build(&l.form, frame), &|s| {
-            head::material_of(s, &l.form, *quality)
-        }),
-        Look::Arms { arms: l, quality } => add(arms::build(&l.form, frame), &|s| {
-            arms::material_of(s, &l.form, *quality)
-        }),
-        Look::Legs { legs: l, quality } => add(legs::build(&l.form, frame), &|s| {
-            legs::material_of(s, &l.form, *quality)
-        }),
-        Look::Waist { waist: l, quality } => add(waist::build(&l.form, frame), &|s| {
-            waist::material_of(s, &l.form, *quality)
-        }),
-        Look::Feet { feet: l, quality } => add(feet::build(&l.form, frame), &|s| {
-            feet::material_of(s, &l.form, *quality)
-        }),
+        } => dressed(shoulders::build_pair(&l.form, frame), &l.form, *quality),
+        Look::Torso { torso: l, quality } => {
+            dressed(torso::build(&l.form, frame), &l.form, *quality)
+        }
+        Look::Head { head: l, quality } => dressed(head::build(&l.form, frame), &l.form, *quality),
+        Look::Arms { arms: l, quality } => dressed(arms::build(&l.form, frame), &l.form, *quality),
+        Look::Legs { legs: l, quality } => dressed(legs::build(&l.form, frame), &l.form, *quality),
+        Look::Waist { waist: l, quality } => {
+            dressed(waist::build(&l.form, frame), &l.form, *quality)
+        }
+        Look::Feet { feet: l, quality } => dressed(feet::build(&l.form, frame), &l.form, *quality),
         Look::Neck { neck: l, quality } => {
             let model = match rim {
                 Some(rim) => neck::build_under(&l.form, frame, rim),
                 None => neck::build(&l.form, frame),
             };
-            add(model, &|s| neck::material_of(s, &l.form, *quality));
+            dressed(model, &l.form, *quality)
         }
         Look::Footwear {
             footwear: l,
             quality,
-        } => add(footwear::build(&l.form, frame), &|s| {
-            footwear::material_of(s, &l.form, *quality)
-        }),
-        Look::Under { under: l, quality } => {
-            add(under::build(&l.form, frame, under::Fit::Tucked), &|s| {
-                under::material_of(s, &l.form, *quality)
-            })
-        }
+        } => dressed(footwear::build(&l.form, frame), &l.form, *quality),
+        Look::Under { under: l, quality } => dressed(
+            under::build(&l.form, frame, under_fit(wearer)),
+            &l.form,
+            *quality,
+        ),
         Look::Clothing {
             clothing: l,
             quality,
-        } => add(
+        } => dressed(
             clothing::build_for(&l.form, frame, clothing::Fit::Worn(*wearer), l.digits),
-            &|s| clothing::material_of(s, &l.form, *quality),
+            &l.form,
+            *quality,
         ),
         Look::Necklace {
             necklace: l,
             quality,
-        } => {
-            return (necklace::worn(l, frame, *quality).into_iter())
-                .map(|(triangles, material)| (triangles, material, Cover::Body))
-                .collect();
-        }
+        } => (necklace::worn(l, frame, *quality).into_iter())
+            .map(|(triangles, material)| (triangles.into(), material, Cover::Body))
+            .collect(),
         Look::Set { set: l, quality } => {
-            return set::build(&l.form, frame, (l.digits, wearer.grips), *quality);
+            set::build(&l.form, frame, (l.digits, wearer.grips), *quality)
         }
-        _ => {}
+        _ => Covered::new(),
     }
-    all
+}
+
+/// How close underclothes keep: closest when there is anything over them.
+fn under_fit(wearer: &clothing::Wearer) -> under::Fit {
+    match wearer.chest_out.is_some() || wearer.covered.torso {
+        true => under::Fit::Tucked,
+        false => under::Fit::Shown,
+    }
+}
+
+/// A piece's parts, soft ones shaded smooth, in their colours.
+pub(super) fn dressed(model: Model, form: &impl Made, quality: Option<Quality>) -> Covered {
+    (model.shaded(|stuff| form.soft(stuff)).into_iter())
+        .map(|(stuff, shaped, cover)| (shaped, form.material(stuff, quality), cover))
+        .collect()
 }
 
 #[cfg(test)]
