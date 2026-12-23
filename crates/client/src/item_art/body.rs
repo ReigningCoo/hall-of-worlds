@@ -32,7 +32,9 @@ mod legs;
 mod marks;
 mod morph;
 mod mouth;
+mod neck_and_head;
 mod neck_curve;
+mod person;
 mod ruff;
 mod shank;
 mod shaped;
@@ -59,9 +61,11 @@ pub(super) use marks::split as split_marks;
 #[cfg(test)]
 pub(super) use morph::placed as morph_placed;
 pub(super) use morph::{morph_parts, pieces as bare_pieces};
+use neck_and_head::{head_of, neck_and_head};
+pub(super) use person::underwear;
 pub(super) use shaped::{Shaped, mesh_of, mesh_with};
 pub(super) use shapes::{blob, limb, loft};
-pub(super) use skin::Skin;
+pub(super) use skin::{Skin, is_person};
 pub(super) use tack::{Hold, tack_on};
 pub(super) use tail::tail_path;
 #[cfg(test)]
@@ -105,6 +109,9 @@ pub(super) fn build(layout: &Layout) -> Shaped {
     if skin::is_animal(layout) {
         return animal::build(layout);
     }
+    if skin::is_person(layout) {
+        return person::build(layout);
+    }
     let mut triangles = Vec::new();
     trunk_and_coat(&mut triangles, layout);
     neck_and_head(&mut triangles, layout);
@@ -114,16 +121,19 @@ pub(super) fn build(layout: &Layout) -> Shaped {
 }
 
 /// The same with the arms' skin apart, as a dressed body bends them apart (the
-/// rest never with the forearms or hands, as what is worn over it): the rest, then
-/// the arms.
-fn build_apart(layout: &Layout) -> (Vec<Triangle>, Vec<Triangle>) {
+/// rest never with the forearms or hands, as what is worn over it): the rest,
+/// the arms, and a people's underwear, with a top or not.
+fn build_apart(layout: &Layout, top: bool) -> [Shaped; 3] {
+    if skin::is_person(layout) {
+        return person::build_apart(layout, top);
+    }
     let (mut rest, mut arms) = (Vec::new(), Vec::new());
     trunk_and_coat(&mut rest, layout);
     neck_and_head(&mut rest, layout);
     limbs_of(&mut rest, layout, |role| !is_arm(role));
     features::rear(&mut rest, layout);
     limbs_of(&mut arms, layout, is_arm);
-    (rest, arms)
+    [rest.into(), arms.into(), Shaped::default()]
 }
 
 fn is_arm(role: Role) -> bool {
@@ -159,58 +169,6 @@ fn limb_of(triangles: &mut Vec<Triangle>, layout: &Layout, limb: &Limb) {
     }
 }
 
-/// The neck from the top of the spine, and the head on it with its snout, ears, horns
-/// and tusks.
-fn neck_and_head(triangles: &mut Vec<Triangle>, layout: &Layout) {
-    // None at all: a body of jelly (an ooze's, a slime's).
-    if layout.head.length <= 0 {
-        return;
-    }
-    // A measured head: an animal's on a neck carrying on from its trunk, a beast
-    // people's on a person's neck, which neck armour is made to fit.
-    if let Some(shape) = layout.head.shape {
-        if layout.frame().is_some() {
-            neck(triangles, layout);
-        } else {
-            head::neck(triangles, layout);
-        }
-        head::build(triangles, layout, &shape);
-        extras::build(triangles, layout);
-        return;
-    }
-    neck(triangles, layout);
-    let head = layout.head;
-    blob(
-        triangles,
-        features::skull(layout),
-        Vec3::new(
-            head.half.0 as f32,
-            head.length as f32 / 2.0,
-            head.half.1 as f32,
-        ),
-    );
-    features::head(triangles, layout, &layout.parts);
-    insect::feelers(triangles, layout);
-    insect::horn(triangles, layout);
-    arachnid::jaws(triangles, layout);
-}
-
-/// A person's neck: round, from a little into the trunk to a little into the head.
-fn neck(triangles: &mut Vec<Triangle>, layout: &Layout) {
-    let axes = trunk::Axes::of(layout);
-    let neck_base = trunk::neck_root(layout);
-    let chin = point(layout.chin());
-    let up_neck = (chin - neck_base).normalize_or(Vec3::Y);
-    let neck = layout.neck.radius as f32;
-    limb(
-        triangles,
-        &[
-            (neck_base - axes.along * 20.0, neck),
-            (chin + up_neck * 20.0, neck),
-        ],
-    );
-}
-
 /// The body's skin, and apart from it the coat of a taur's lower body, which may be
 /// another colour.
 pub(super) fn build_coated(layout: &Layout) -> (Shaped, Shaped) {
@@ -220,15 +178,13 @@ pub(super) fn build_coated(layout: &Layout) -> (Shaped, Shaped) {
     (build(&upper), lower_coat(layout))
 }
 
-/// As `build_coated`, the arms' skin apart (`build_apart`): the rest, the arms
-/// and the coat.
-pub(super) fn build_coated_apart(layout: &Layout) -> (Vec<Triangle>, Vec<Triangle>, Shaped) {
-    let Some(upper) = layout.upper_body() else {
-        let (rest, arms) = build_apart(layout);
-        return (rest, arms, Shaped::default());
-    };
-    let (rest, arms) = build_apart(&upper);
-    (rest, arms, lower_coat(layout))
+/// As `build_coated`, the arms' skin and the underwear apart (`build_apart`): the rest,
+/// the arms, the underwear and the coat.
+pub(super) fn build_coated_apart(layout: &Layout, top: bool) -> [Shaped; 4] {
+    let upper = layout.upper_body();
+    let [rest, arms, underwear] = build_apart(upper.as_ref().unwrap_or(layout), top);
+    let coat = upper.map_or_else(Shaped::default, |_| lower_coat(layout));
+    [rest, arms, underwear, coat]
 }
 
 /// A taur's lower body: trunk, legs and tail, its neck and head left to the upper

@@ -10,7 +10,7 @@ use super::super::morph::{MorphLook, blend_colours};
 use super::super::{CAMERA_AT, CAMERA_UP, Part, VIEW_WIDTH};
 use super::{
     Colours, Cover, MARGIN_PIXELS, PIXELS_PER_CELL, Shaped, TILT, build_coated, coat_colour,
-    coat_hair, details, flesh, hair, marks, turn_of, wings,
+    coat_hair, details, flesh, hair, marks, skin, turn_of, underwear, wings,
 };
 
 /// A token's picture is two cells square.
@@ -85,13 +85,20 @@ fn view(turn: f32) -> Quat {
 pub(in crate::item_art) fn pieces(layout: &Layout, styled: Hair, colours: &Colours) -> [Shaped; 8] {
     let ((skin, coat), feathers) = (build_coated(layout), wings(layout).into());
     let drawn = skin.triangles.clone();
-    let (skin, marked) = marks::split(layout, skin, colours.marks);
     let upper = layout.upper_body();
+    let own = upper.as_ref().unwrap_or(layout);
+    let (skin, underwear) = match skin::is_person(own) {
+        true => underwear::split(own, skin, colours.top),
+        false => (skin, Shaped::default()),
+    };
+    let (skin, marked) = marks::split(layout, skin, colours.marks);
     let head = match upper {
         Some(upper) if upper.head.length >= layout.head.length => upper,
         _ => *layout,
     };
     let hair = hair(&head, styled, Cover::default()).into();
+    let mut details = details(layout, coat_colour(layout, colours), &drawn);
+    details.add_painted(underwear, underwear::WHITE);
     [
         skin,
         marked,
@@ -100,7 +107,7 @@ pub(in crate::item_art) fn pieces(layout: &Layout, styled: Hair, colours: &Colou
         hair,
         coat_hair(layout),
         flesh(layout).into(),
-        details(layout, coat_colour(layout, colours), &drawn),
+        details,
     ]
 }
 

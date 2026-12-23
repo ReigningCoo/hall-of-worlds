@@ -1,0 +1,78 @@
+//! Sheets of every people's model (`docs/context/people-models.md` says how to take
+//! them): a people a picture, bare in the first row, then in each of a few sets of
+//! clothes and armour, seen from the places animals' sheets are (`sheets/raster.rs`).
+
+use std::path::PathBuf;
+
+use shared::body::Layout;
+use shared::creature::CreatureKind;
+use shared::gender::Gender;
+use shared::livestock::Stage;
+use shared::sheet::Appearance;
+use shared::wear::WornLook;
+
+use super::animal_sheets;
+use super::sheets::{Rows, chosen, drawn, fingerprints, numbers, on, raster::Shown, save_all};
+use crate::item_art::{Look, character_look_at};
+
+pub(in crate::item_art) mod sets;
+
+/// Whether this body wears things: a people's, or a taur's upper one.
+pub(super) fn is_people(kind: CreatureKind) -> bool {
+    Layout::of(kind).is_some_and(|layout| layout.worn_frame().is_some())
+}
+
+/// A man of a people wearing these.
+pub(super) fn look_of(kind: CreatureKind, worn: &[WornLook]) -> Look {
+    look_as(kind, Gender::Male, worn)
+}
+
+fn look_as(kind: CreatureKind, gender: Gender, worn: &[WornLook]) -> Look {
+    let looks = Appearance::default();
+    character_look_at(kind, gender, Stage::Adult, &looks, worn).expect("a people")
+}
+
+/// A people bare, a man and a woman, then in every set.
+fn rows(kind: CreatureKind) -> Vec<(String, Look)> {
+    let look = |worn: &[_]| look_of(kind, worn);
+    let mut rows = vec![
+        ("Bare".to_string(), look(&[])),
+        ("Bare woman".to_string(), look_as(kind, Gender::Female, &[])),
+    ];
+    if on("HOW_DEBUG_SHEETS_BARE") {
+        return rows;
+    }
+    rows.extend(
+        sets::all()
+            .into_iter()
+            .map(|(name, set)| (name, look(&set))),
+    );
+    rows
+}
+
+/// Draws a sheet of each people into the folder `HOW_DEBUG_SHEETS`, with the same
+/// `_ONLY`, `_LEGS` and `_HEADS` as animals' and close up on the trunk with
+/// `HOW_DEBUG_SHEETS_TRUNK=true`, only bare with
+/// `HOW_DEBUG_SHEETS_BARE=true`; `numbers.txt` as theirs; and `others.txt`, a number for
+/// every other body's meshes.
+#[test]
+#[ignore = "draws pictures for people to look at"]
+fn draw_people_sheets() {
+    let folder = PathBuf::from(std::env::var("HOW_DEBUG_SHEETS").expect("HOW_DEBUG_SHEETS"));
+    std::fs::create_dir_all(&folder).expect("the folder");
+    let shown = match () {
+        _ if on("HOW_DEBUG_SHEETS_LEGS") => Shown::Legs,
+        _ if on("HOW_DEBUG_SHEETS_HEADS") => Shown::Head,
+        _ if on("HOW_DEBUG_SHEETS_TRUNK") => Shown::Trunk,
+        _ => Shown::Whole,
+    };
+    let peoples: Vec<Rows> = drawn()
+        .filter(|kind| is_people(*kind) && chosen(*kind))
+        .map(|kind| (kind, rows(kind)))
+        .collect();
+    std::fs::write(folder.join("numbers.txt"), numbers(&peoples)).expect("written");
+    let others = drawn().filter(|kind| !is_people(*kind));
+    let others = fingerprints(others.map(|kind| (kind, animal_sheets::rows(kind, false))));
+    std::fs::write(folder.join("others.txt"), others).expect("written");
+    save_all(&peoples, shown, &folder);
+}

@@ -3,8 +3,10 @@
 
 use bevy::prelude::*;
 
+use super::outline::Outline;
 use super::ringed::Ringed;
 use super::solid::{Section, Tube, ball};
+use super::torso::Torso;
 
 /// One solid of a skin.
 #[derive(Clone, Debug)]
@@ -13,6 +15,7 @@ pub(super) enum Solid {
     /// muscle, with nothing to round where they join.
     Chain(Vec<Tube>),
     Ringed(Ringed),
+    Torso(Torso),
     /// An oval ball: its middle and half sizes.
     Ball(Vec3, Vec3),
 }
@@ -24,6 +27,7 @@ impl Solid {
                 (tubes.iter()).fold(f32::MAX, |nearest, tube| tube.outside(point, nearest))
             }
             Solid::Ringed(ringed) => ringed.outside(point),
+            Solid::Torso(torso) => torso.outside(point),
             Solid::Ball(middle, half) => ball(point - *middle, *half),
         }
     }
@@ -37,6 +41,7 @@ impl Solid {
                 })
             }
             Solid::Ringed(ringed) => ringed.bounds(),
+            Solid::Torso(torso) => torso.bounds(),
             Solid::Ball(middle, half) => [*middle - *half, *middle + *half],
         }
     }
@@ -59,12 +64,20 @@ struct Joined {
     high: Vec3,
 }
 
+/// How near its skin a blend is kept in its outline: further than any join stands out
+/// of the solids it is between.
+const NEAR: f32 = 30.0;
+/// Over how much it is rounded off where it is held in.
+const EASE: f32 = 10.0;
+
 /// Every solid of a skin.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Blend {
     solids: Vec<Joined>,
     /// The box in which it is drawn finer: its head.
     pub(super) fine: [Vec3; 2],
+    /// What it never stands out of, if anything.
+    pub(super) outline: Option<Outline>,
 }
 
 impl Blend {
@@ -100,7 +113,15 @@ impl Blend {
             let close = (joined.soft - (nearest - next).abs()).max(0.0) / joined.soft;
             nearest = nearest.min(next) - close * close * joined.soft * 0.25;
         }
-        nearest
+        match &self.outline {
+            // Its joins never reach further out of its solids than this.
+            Some(outline) if nearest.abs() < NEAR => {
+                let outside = outline.outside(point);
+                let close = (EASE - (nearest - outside).abs()).max(0.0) / EASE;
+                nearest.max(outside) + close * close * EASE * 0.25
+            }
+            _ => nearest,
+        }
     }
 
     /// The box the skin is in, with room for its joins.

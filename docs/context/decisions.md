@@ -2539,9 +2539,9 @@ Owner's request: a night's builds are published at the same moment, and only whe
 
 Sound effects plan PR 1. Modules never play sound effects themselves: they send `common::SoundCue` by a dotted key (`ui.press`, `combat.hit.cut.metal`), placed on the level or not, and `client: sfx` plays what the sound banks (`assets/sounds/banks/*.sounds.ron`, the game's first, mods' after by name, later keys winning) have for it, falling back to parent keys and playing nothing if none has. So hooks go in wherever a sound could be, before it has one, and mods only add bank entries. Each entry names its channel (Effects, Ambience, Interface), each with its own volume and mute in Settings, Audio, under General. Bevy's own audio plays them; music keeps its own output. Still client-only: "Sound is client-only" holds until the server sends sound news (plan PR 3).
 
-## 2026-12-21: Four-legged animals as one blended skin, smooth-shaded; people not yet
+## 2026-12-21: Four-legged animals as one blended skin, smooth-shaded
 
-A four-legged animal's trunk, neck, head and upper legs are solids blended into one shape and meshed by our own surface nets (`client: item_art`'s `body/skin/`, no new dependency), instead of closed tubes pushed into each other, which left legs joining the body as sawn-off cylinders. Patching each join on each animal was the alternative; one skin fixes them all from the layout alone. Animals are smooth-shaded (owner), while people, other creatures and items stay faceted for now, so the two differ until people are done. The shape is drawing only: `shared::body`'s figures, and so hit places and reach, are unchanged. Plan: `animal-models.md`.
+A four-legged animal's trunk, neck, head and upper legs are solids blended into one shape and meshed by our own surface nets (`client: item_art`'s `body/skin/`, no new dependency), instead of closed tubes pushed into each other, which left legs joining the body as sawn-off cylinders. Patching each join on each animal was the alternative; one skin fixes them all from the layout alone. Animals are smooth-shaded (owner), while other creatures and items stay faceted for now (people have followed: see "Peoples' bodies as one skin"). The shape is drawing only: `shared::body`'s figures, and so hit places and reach, are unchanged. Plan: `animal-models.md`.
 
 ## 2026-12-22: The server sends sounds heard but not seen, by class
 
@@ -2550,6 +2550,10 @@ Sound effects plan PR 3, owner's decisions (2026-12-21). What a player sees, the
 ## 2026-12-22: Shadows in sites are for looks only, soft patches first
 
 Owner's decisions (2026-12-21, shadows plan, `shadows.md`): everything standing throws the sun's or brightest moon's shadow, its length capped at about 2.5 × its height and its direction true; lamps are blocked by trunks and tall things, and by creatures only once the owner has seen it. None of it touches the rules (`LightGrid`, sight). PR 1 lays soft dark patches under everything, whatever the light and settings, as merged meshes draped on the ground rather than a decal or a quad per thing: they follow slopes, are cut by the sight mask as plants are, and cost two draws. What stands still is marked with `common::GroundShade` where it is spawned, so a patch can't show for something that isn't drawn.
+
+## 2026-12-22: Peoples' bodies as one skin, carved inside the outline clothes fit
+
+People models plan PR 1 (`people-models.md`). A people's trunk, shoulders and thighs are blended as animals' are, but every garment and piece of armour is built on the body's rings and radii, some only 1.5 mm off, so the skin is held inside that outline and shape is carved in, never added: no clothes had to change. The thin arms and legs go on from the very points where that skin is cut across, one closed surface, rather than starting inside it, which showed as a ragged seam where two nearly equal surfaces crossed. Owner's decision: everyone has plain white underwear, shorts and a woman's short top, as colour only.
 
 ## 2026-12-22: A recipe's liquid is enough from 95% of what it asks
 

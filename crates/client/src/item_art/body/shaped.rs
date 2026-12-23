@@ -89,6 +89,13 @@ impl Shaped {
         self.colours.resize(self.triangles.len(), colour);
     }
 
+    /// Adds a smooth piece in a colour of its own to one in more than one.
+    pub(super) fn add_painted(&mut self, piece: Shaped, colour: [u8; 3]) {
+        self.triangles.extend(piece.triangles);
+        self.normals.extend(piece.normals);
+        self.paint(colour);
+    }
+
     /// Adds a smooth piece and the same on the other side of the body.
     pub(super) fn add_both(&mut self, piece: Shaped) {
         let over = |[a, b, c]: &Triangle| [a, c, b].map(|at| Vec3::new(-at.x, at.y, at.z));

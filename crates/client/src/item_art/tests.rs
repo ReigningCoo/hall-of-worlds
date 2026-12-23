@@ -2,6 +2,9 @@ use super::scale::detail_for;
 use super::*;
 
 mod animal_sheets;
+mod people_dressed_tests;
+pub(super) mod people_sheets;
+mod sheets;
 
 #[test]
 fn pictures_get_more_detail_on_a_large_interface() {
