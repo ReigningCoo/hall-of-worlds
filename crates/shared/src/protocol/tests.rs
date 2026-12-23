@@ -545,6 +545,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             Id::for_test(6),
             super::Marker::Ready(crate::quest::QuestKind::Normal),
         )]))),
+        ServerMessage::Quest(super::QuestNews::Inn(super::InnNews::Dots(vec![(20, -3)]))),
         ServerMessage::Quest(super::QuestNews::Talk {
             town: ChunkPos { x: 2, y: -1 },
             building: 4,

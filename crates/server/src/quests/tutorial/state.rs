@@ -15,6 +15,8 @@ pub(crate) struct TutorialState {
     pub(crate) told: bool,
     /// The markers over the inn's folk last sent (`follow.rs`).
     pub(crate) markers: Vec<(Id, Marker)>,
+    /// The cells the maps point to last sent (`dots.rs`).
+    pub(crate) dots: Vec<(i64, i64)>,
 }
 
 impl TutorialState {

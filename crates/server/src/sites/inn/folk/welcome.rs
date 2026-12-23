@@ -21,8 +21,8 @@ use crate::storage::SiteId;
 /// Times he sets off without getting there before he makes do: talking from
 /// where he is, or gone where he is.
 const GIVE_UP_AFTER: u8 = 6;
-/// Seconds walking before he counts as held up.
-const STUCK_AFTER: u64 = 10;
+/// Seconds walking before he counts as held up, at a stroll.
+const STUCK_AFTER: u64 = 20;
 
 /// One new character's welcome, kept by the player's entity id.
 #[derive(Debug)]

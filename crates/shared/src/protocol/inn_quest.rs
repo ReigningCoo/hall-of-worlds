@@ -74,6 +74,12 @@ pub enum InnNews {
     /// The marker over each of the inn's folk in the player's instance who
     /// has one (Garrick, by mob id): sent whenever it changes.
     Markers(Vec<(Id, Marker)>),
+    /// Where the maps point on the player's level of the inn: the cell of
+    /// each of its folk who wants them now (Garrick with a quest to offer or
+    /// take back, the staff a step waits on), in sight or not, or the stairs
+    /// when they are on the other floor. Sent whenever it changes, empty for
+    /// none.
+    Dots(Vec<(i64, i64)>),
     /// The own rooms the character has: sent on joining and when one is
     /// bought.
     Rooms(RoomTiers),
