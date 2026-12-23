@@ -200,6 +200,17 @@ impl Spellbook {
         self.spells.is_empty()
     }
 
+    /// Takes out every design that breaks the rules whoever casts it (from a
+    /// save older than one of them): a where not unlocked is no reason.
+    pub fn drop_broken(&mut self) {
+        self.spells.retain(|kept| {
+            matches!(
+                check(&kept.spell, None),
+                Ok(()) | Err(DesignError::Locked(_))
+            )
+        });
+    }
+
     fn find(&self, spell: &Spell) -> Option<usize> {
         self.spells.iter().position(|kept| kept.spell == *spell)
     }

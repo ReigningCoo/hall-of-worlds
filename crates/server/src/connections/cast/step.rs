@@ -9,13 +9,14 @@ use shared::spell::{
 };
 
 use super::creatures::Present;
+use super::spread::{MOST_SHOWN, Spread};
 use super::{Aimed, Cast};
 
 /// What `step`'s where now due (`Cast::part`) hits, as what comes next
 /// starts from (the caster facing `heading`), and how it looked from each
 /// place it started, to draw. Only the first where of the first step goes
 /// at the caster's target; a merged where goes on from each hit of the one
-/// before.
+/// before. Hits and looks alike are limited (`spread.rs`).
 pub(super) fn where_step(
     cast: &Cast,
     step: &WhereStep,
@@ -25,28 +26,28 @@ pub(super) fn where_step(
 ) -> (Vec<Aimed>, Vec<Shown>) {
     let creatures = &present.creatures;
     let look = Look::from_step(&cast.spell, cast.next);
-    let (mut aimed, mut looks) = (Vec::new(), Vec::new());
+    let (mut aimed, mut looks) = (Spread::new(cast.centre), Vec::new());
+    let most_shown = MOST_SHOWN.saturating_sub(cast.shown);
     let part = cast.part;
     for (origin, toward) in origins(cast, present, heading) {
+        let draw = looks.len() < most_shown;
         if part > 0 {
             let hits = part_hits(level, step, part, &origin, creatures);
-            let at = (step, part, look);
-            looks.extend(shown_part(level, at, &origin, creatures, &hits));
+            if draw {
+                let at = (step, part, look);
+                looks.extend(shown_part(level, at, &origin, creatures, &hits));
+            }
             aimed.extend(hits.iter().map(|hit| aimed_of(hit, present)));
             continue;
         }
         let hits = where_hits(level, step, &origin, toward, creatures);
-        looks.extend(shown(
-            level,
-            (step, look),
-            &origin,
-            toward,
-            creatures,
-            &hits,
-        ));
+        if draw {
+            let at = (step, look);
+            looks.extend(shown(level, at, &origin, toward, creatures, &hits));
+        }
         aimed.extend(hits.iter().map(|hit| aimed_of(hit, present)));
     }
-    (aimed, looks)
+    (aimed.done(), looks)
 }
 
 /// Where a where step starts, and what at: from the caster for the first

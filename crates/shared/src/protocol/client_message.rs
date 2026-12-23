@@ -261,7 +261,7 @@ pub enum ClientMessage {
     Cook(crate::cooking::CookOrder),
     /// About the recipe book (`RecipeAsk`): reading a scroll in, taking a recipe out.
     Recipe(super::RecipeAsk),
-    /// Change the spellbook (`SpellbookAsk`): answered with `Sheet`.
+    /// Change the spellbook (`SpellbookAsk`): answered with `Sheet`, or `SpellbookRefused`.
     Spellbook(super::SpellbookAsk),
     /// A Teleport's move to a seen cell (`spell::may_teleport_to`), numbered as `Move`: `Position`.
     Teleport { map: u32, number: u32, to: Spot },

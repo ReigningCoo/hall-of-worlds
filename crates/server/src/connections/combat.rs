@@ -377,6 +377,8 @@ mod repair_tests;
 #[cfg(test)]
 mod smith_tests;
 #[cfg(test)]
+mod spread_tests;
+#[cfg(test)]
 mod tailor_tests;
 #[cfg(test)]
 mod tame_tests;

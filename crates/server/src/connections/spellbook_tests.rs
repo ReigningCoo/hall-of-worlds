@@ -1,10 +1,10 @@
 //! The spellbook through a connected client (magic plan PR 4): a new
 //! character's holds Heal; designs stored only when unlocked; renamed,
-//! favourited and removed; every ask answered with the sheet.
+//! favourited and removed; every ask done answered with the sheet, one refused with why alone.
 
 use shared::protocol::{ClientMessage, ServerMessage, SpellbookAsk};
 use shared::skill::SkillId;
-use shared::spell::{Effect, Spell, Step, Where, heal_spell};
+use shared::spell::{BookRefusal, DesignError, Effect, Spell, Step, Where, heal_spell};
 
 use super::tests::TestClient;
 
@@ -40,7 +40,13 @@ fn a_locked_design_is_refused_until_magic_unlocks_it() {
         name: Some("Firebolt".to_owned()),
     };
     let answers = test.send(&[ask(store.clone())]);
-    assert!(told_sheet(&answers), "answered either way");
+    assert!(!told_sheet(&answers), "nothing changed");
+    let why = BookRefusal::Design(DesignError::Locked(Where::Missile));
+    assert!(
+        answers
+            .iter()
+            .any(|a| matches!(a, ServerMessage::SpellbookRefused(w) if *w == why))
+    );
     assert!(!test.client.sheet.spellbook.knows(&fire_missile()));
     let magic = SkillId::find("magic").unwrap();
     test.client.sheet.skills.set_percent(magic, 50);

@@ -250,3 +250,15 @@ fn automatic_names() {
     assert_eq!(name(vec![Step::at(Where::Beam, 2), steam]), "Scalding Beam");
     assert_eq!(name(vec![]), "Spell");
 }
+
+#[test]
+fn a_step_holds_only_so_many_effects() {
+    let of = |count| spell(vec![Step::effects(&vec![(Effect::Light, 1); count])]);
+    assert_eq!(check(&of(MAX_EFFECTS), None), Ok(()));
+    let crowded = check(&of(MAX_EFFECTS + 1), None);
+    assert_eq!(crowded, Err(DesignError::TooManyEffects));
+    // Told even when a where before it isn't unlocked.
+    let mut locked = of(MAX_EFFECTS + 1);
+    locked.steps.insert(0, Step::at(Where::Touch, 1));
+    assert_eq!(check(&locked, None), Err(DesignError::TooManyEffects));
+}
