@@ -71,24 +71,31 @@ pub(super) fn sync_discs(
     let moving = sources.iter().flat_map(|(light, at)| {
         let place = origin.cells(at.x, at.y) * CELL_SIZE;
         let colour = LinearRgba::from(light.colour).to_vec3();
-        let lit = (light.radius > 0).then_some((place, colour, light.radius));
-        let dim = (light.darkvision > light.radius).then_some((
+        let lit = (light.radius > 0).then_some(Moving {
             place,
-            DARKVISION_LIGHT,
-            light.darkvision,
-        ));
+            colour,
+            reach: light.radius,
+            sight: false,
+        });
+        let dim = (light.darkvision > light.radius).then_some(Moving {
+            place,
+            colour: DARKVISION_LIGHT,
+            reach: light.darkvision,
+            sight: true,
+        });
         lit.into_iter().chain(dim)
     });
-    let missiles = flying
-        .0
-        .iter()
-        .map(|&(place, colour)| (place, colour, MISSILE_REACH));
+    let missiles = flying.0.iter().map(|&(place, colour)| Moving {
+        place,
+        colour,
+        reach: MISSILE_REACH,
+        sight: false,
+    });
     let mut moving: Vec<Moving> = moving.chain(missiles).collect();
     let lit_directly = if tuning.direct {
         let middle = (placed.min + placed.max) / 2.0;
         moving.sort_by(|a, b| {
-            a.0.distance_squared(middle)
-                .total_cmp(&b.0.distance_squared(middle))
+            (a.place.distance_squared(middle)).total_cmp(&b.place.distance_squared(middle))
         });
         moving.drain(..moving.len().min(MOST_DIRECT)).collect()
     } else {
@@ -97,7 +104,7 @@ pub(super) fn sync_discs(
     direct.set_if_neq(DirectLights(lit_directly));
     let moving = moving
         .into_iter()
-        .map(|(place, colour, reach)| (place, colour, reach, large));
+        .map(|it| (it.place, it.colour, it.reach, large));
     let staying = fixed
         .0
         .iter()
