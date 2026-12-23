@@ -97,6 +97,11 @@ pub fn tree_size(kind: TreeKind, stage: TreeStage) -> Option<(f32, f32)> {
     (size > 0.0).then_some((height * metre * size * 1.15, reach))
 }
 
+/// The colour of a wild tree of `kind`'s bark (linear).
+pub fn bark_colour(kind: TreeKind) -> Vec3 {
+    colour(kind_look(kind).bark)
+}
+
 /// Builds `model`, standing on the origin; `None` for nothing.
 fn build(model: &TreeModel) -> Option<Pieces> {
     match model {

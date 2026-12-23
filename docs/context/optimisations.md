@@ -150,7 +150,7 @@ The video "When Your Game Is Bad But Your Optimisation Is Genius" shows three wa
 
 **Recommendation:** the terrain is most of the world map's GPU frame, but that frame is small (about 2.4 ms at a proper clock, against 16.7 ms for 60 frames a second), and more than half of the terrain's cost is per pixel (its fragment shader: lighting, vegetation, the window cut), which slimmer vertices don't touch. The per-vertex part (about 0.8 ms) is vertex shading and triangle set-up more than reading vertices (15 MB a frame is about 0.05 ms of bandwidth), so packing vertices to 16 bytes might save 0.1–0.3 ms for a vertex shader of our own to keep in step with Bevy's. Not worth it now. In sites the costs are elsewhere: radiance's passes and the transparent pass in towns, trees and grass in the wilderness. Worth measuring again with the screen on (to keep the GPU's clock up) before acting on any of it, and on the web, where WebGL is slower per draw.
 
-## Shadows in sites (shadows plan PRs 1 to 4, 2026-12-23)
+## Shadows in sites (shadows plan PRs 1 to 4 and 6, 2026-12-23)
 
 **Method:** the native dev build, a 64 × 64 temperate rainforest development area with no creatures, camera at 50° and 800 units, sunny; `client.radiance`'s `gpu_ms` summed over its passes, 12 samples a setting, each setting twice in turn. The laptop's screen was asleep, so the GPU ran at a low, drifting clock (about 400 MHz; totals moved by 40% between runs of the same setting): compare shares, not milliseconds.
 
@@ -181,3 +181,12 @@ Totals swing by more than the shadows cost (radiance and what else the computer 
 | Shadows High | 2.67 / 2.71 ms | 0.10 | 1.16 / 1.17 | 0.36 |
 
 About 0.25 ms in all: one draw a creature in the shadow map, and next to nothing for models looking shadows up.
+
+**Trunks and tall furniture blocking lamps (PR 6):** the same 64 × 64 rainforest and a made-up Town (seed 3), at night with the Light spell on the player, Lighting High; the program before and after in turn, twice, 10 samples each. The screen was asleep again (totals 21 to 34 ms), so compare radiance's passes (`main_opaque_pass_2d`) as a share.
+
+| Place | Before | After |
+| --- | --- | --- |
+| Woodland | 1.20 of 21.2 ms (5.7%), 1.82 of 29.5 (6.2%) | 2.41 of 33.6 (7.2%), 1.63 of 24.7 (6.6%) |
+| Town | 1.48 of 25.0 (5.9%), 1.32 of 22.4 (5.9%) | 1.15 of 21.4 (5.4%), 1.32 of 24.7 (5.3%) |
+
+About 1% of the frame among trees (the distance field has more to step round, and probes in trunks look for their edge), nothing that shows in a town. The mesh of blockers is made again only when what is remembered changes.

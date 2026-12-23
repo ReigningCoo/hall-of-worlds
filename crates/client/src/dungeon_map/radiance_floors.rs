@@ -18,11 +18,13 @@ use super::sight_lines::{SurfaceMaterial, Takes};
 use super::sun_shadows::SunShade;
 use crate::common::{CurrentDungeon, RadianceLight, RadianceLit};
 
+mod blockers;
 mod colours;
 mod grid;
 mod models;
 mod sky;
 
+pub use blockers::{Blocker, LampBlockers};
 pub use colours::SurfaceColours;
 pub use grid::{Grid, GridAsk, ProbeGrid};
 pub(super) use models::ModelPlace;
@@ -53,6 +55,7 @@ impl Plugin for Floors {
             .init_resource::<GridAsk>()
             .init_resource::<ProbeGrid>()
             .init_resource::<SurfaceColours>()
+            .init_resource::<blockers::LampBlockers>()
             .add_systems(
                 Update,
                 (
@@ -63,6 +66,9 @@ impl Plugin for Floors {
                     follow_radiance.after(MaskPlaced),
                     models::follow_models.after(MaskPlaced),
                     colours::follow_colours.before(MaskPlaced),
+                    blockers::follow_blockers
+                        .after(sky::follow_daylight)
+                        .before(MaskPlaced),
                 ),
             );
     }

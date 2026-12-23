@@ -21,7 +21,7 @@ use crate::dungeon_map::CELL_SIZE;
 use crate::dungeon_map::radiance_floors::{Daylight, GlowingCells};
 
 /// A sky cell's alpha in the scene: between open floor (0) and what blocks
-/// (over 0.5). `cascade.wesl`, `seed.wesl` and `bounce.wesl` know it.
+/// (over 0.5). `things.wesl` lists them all, and `seed.wesl` knows it too.
 const SKY_ALPHA: f32 = 0.25;
 
 /// How strongly a glowing cell shines, against its colour: a place beside a

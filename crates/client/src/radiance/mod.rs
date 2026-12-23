@@ -12,6 +12,7 @@
 //! every surface reads (`common::RadianceLight`, `dungeon_map`'s floors).
 
 mod areas;
+mod blockers;
 mod bounce;
 mod cascades;
 #[cfg(feature = "debug-api")]
@@ -105,6 +106,7 @@ impl Plugin for RadiancePlugin {
                 rebind::rebind,
                 scene::place_scene,
                 walls::rebuild_walls,
+                blockers::rebuild_blockers,
                 areas::rebuild_areas,
                 discs::sync_discs,
                 (cascades::tune, bounce::tune, light::tune, fog::tune),
