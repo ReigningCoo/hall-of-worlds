@@ -20,6 +20,7 @@ fn others_leave_it() {
         "HOW_DATA",
         "HOW_SERVER",
         "HOW_DEBUG_API",
+        "HOW_DEBUG_BACKGROUND",
         "HOW_DEBUG_TITLE"
     ])));
     assert!(!sets_up_start(names(&["HOW_DEBUG_SKIP_MENU"])));

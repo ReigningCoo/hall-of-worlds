@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-const VARIABLE: &str = "HOW_DEBUG_TITLE";
+pub(super) const VARIABLE: &str = "HOW_DEBUG_TITLE";
 
 pub(super) fn add(app: &mut App) {
     let Ok(prefix) = std::env::var(VARIABLE) else {

@@ -189,7 +189,7 @@ pub use view::{ViewFacing, ViewStats, ViewTurn};
 pub use vitals::{BottomHud, OwnVitals, ToldVitals, VitalsCircle};
 pub use void_skin::VoidSkin;
 pub use wild_heights::{DRAWN_PER_16TH, WildCellHeights};
-pub use window::{KeepDrawing, frame_settings};
+pub use window::{InBackground, KeepDrawing, frame_settings};
 pub use wording::Wording;
 pub use world::{CurrentWorld, KnownPois, WorldChanged};
 
@@ -211,6 +211,7 @@ impl Plugin for CommonPlugin {
             .init_resource::<Wording>()
             .init_resource::<SoundSwitches>()
             .init_resource::<KeepDrawing>()
+            .init_resource::<InBackground>()
             .init_resource::<OwnVitals>()
             .init_resource::<BottomHud>()
             .init_resource::<VitalsCircle>()
