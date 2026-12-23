@@ -50,11 +50,10 @@ mod tail;
 mod trunk;
 mod wing_cases;
 
-pub(super) use birds::wing_joints;
+pub(super) use birds::{Kind, wing_joints};
 pub(super) use coat_hair::coat_hair;
 pub(super) use details::details;
 pub(super) use eye::great_eye;
-pub(super) use features::wing_bones;
 use fit::fitted;
 pub(super) use fit::turn_of;
 pub(super) use flesh::flesh;
@@ -124,6 +123,9 @@ pub(super) fn build(layout: &Layout) -> Shaped {
     }
     if skin::is_bird(layout) {
         return birds::build(layout);
+    }
+    if skin::is_bat(layout) {
+        return birds::bat::build(layout);
     }
     let mut triangles = Vec::new();
     trunk_and_coat(&mut triangles, layout);

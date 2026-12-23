@@ -58,9 +58,7 @@ pub(super) struct Weigher<'a> {
 enum Among {
     /// All but folded wings'.
     Body,
-    /// Folded wings' too.
-    Feathers,
-    /// Neither folded wings' nor the forearms' and hands'.
+    /// Nor the forearms' and hands'.
     NoForearms,
     /// Only the trunk's, neck's, head's and arms': no legs, which hang beside the hands.
     Arms,
@@ -68,17 +66,15 @@ enum Among {
 
 impl Among {
     fn may(self, joint: &RigJoint) -> bool {
-        // A bird's feathers say themselves which bones they move with (`wing`).
+        // A bird's feathers and a bat's wings say themselves which bones they move with (`wing`).
         if matches!(joint.role, JointRole::Feathered(_)) {
             return false;
         }
-        let wing = joint.role == JointRole::Wing;
         let forearm = matches!(joint.role, JointRole::Limb(role) if is_arm(role)) && joint.bone > 0;
         match self {
-            Among::Body => !wing,
-            Among::Feathers => true,
-            Among::NoForearms => !wing && !forearm,
-            Among::Arms => !wing && !matches!(joint.role, JointRole::Limb(role) if !is_arm(role)),
+            Among::Body => true,
+            Among::NoForearms => !forearm,
+            Among::Arms => !matches!(joint.role, JointRole::Limb(role) if !is_arm(role)),
         }
     }
 }
@@ -120,11 +116,6 @@ impl<'a> Weigher<'a> {
     /// The joints a point here moves with, never a folded wing's.
     pub(super) fn at(&self, at: Vec3) -> Weights {
         self.among(at, Among::Body)
-    }
-
-    /// The same for feathers, which folded wings move too.
-    pub(super) fn feathers_at(&self, at: Vec3) -> Weights {
-        self.among(at, Among::Feathers)
     }
 
     /// The same for a point of a dressed body's trunk, legs or head, or of what is

@@ -26,6 +26,7 @@ fn place(kind: Kind) -> (f32, f32, f32, f32) {
         Kind::Bear => (0.48, 52.0, 0.7, 0.038),
         Kind::Hunter => (0.48, 52.0, 0.7, 0.058),
         Kind::Cat => (0.46, 55.0, 0.45, 0.062),
+        Kind::Bat => (0.47, 48.0, 0.4, 0.075),
         Kind::Reptile => (0.4, 40.0, 0.1, 0.062),
         Kind::Bird => (0.42, 14.0, 0.35, 0.19),
     }
@@ -37,30 +38,65 @@ fn ahead(kind: Kind) -> f32 {
     match kind {
         Kind::Bear => 0.7,
         Kind::Hunter => 0.8,
-        Kind::Cat => 1.0,
+        Kind::Cat | Kind::Bat => 1.0,
         Kind::Reptile => 0.3,
         Kind::Bird => 0.5,
         _ => 0.0,
     }
 }
 
-pub(super) fn build(details: &mut Shaped, face: &Face, coat: [u8; 3]) {
-    let (share, turn, front, size) = place(face.kind);
+/// What an eye is like.
+pub(in crate::item_art::body) struct Look {
+    /// As `place` gives it.
+    pub(in crate::item_art::body) place: (f32, f32, f32, f32),
+    /// As `ahead` gives it.
+    pub(in crate::item_art::body) ahead: f32,
+    pub(in crate::item_art::body) lids: [u8; 3],
+    /// None dark all over.
+    pub(in crate::item_art::body) iris: Option<[u8; 3]>,
+}
+
+/// Where such an eye is on this face, and the way it looks.
+pub(in crate::item_art::body) fn spot(face: &Face, look: &Look) -> Spot {
+    let (share, turn, front, _) = look.place;
     let (up, across) = turn.to_radians().sin_cos();
     let mut spot = face.on(face.inside(share), face.way(across, up, front));
-    let ahead = face.way(0.0, 0.0, 1.0) * ahead(face.kind);
+    let ahead = face.way(0.0, 0.0, 1.0) * look.ahead;
     spot.out = (spot.out + ahead).normalize_or(spot.out);
-    let eye = Eye::of(face, spot, size * face.long);
+    spot
+}
+
+pub(super) fn build(details: &mut Shaped, face: &Face, coat: [u8; 3]) {
+    let coloured = matches!(
+        face.kind,
+        Kind::Hunter | Kind::Cat | Kind::Reptile | Kind::Bird
+    );
+    let look = Look {
+        place: place(face.kind),
+        ahead: ahead(face.kind),
+        lids: shade(coat, 0.35),
+        iris: coloured.then_some(AMBER),
+    };
+    build_as(details, face, &look, 0.0);
+}
+
+/// Both eyes, this far off the skin.
+pub(in crate::item_art::body) fn build_as(
+    details: &mut Shaped,
+    face: &Face,
+    look: &Look,
+    off: f32,
+) {
+    let mut spot = spot(face, look);
+    spot.at = spot.off(off);
+    let eye = Eye::of(face, spot, look);
     let mut add = |part: Vec<Triangle>, colour| {
         details.add_smooth(on_both(part));
         details.paint(colour);
     };
-    add(eye.dome(1.3, 0.1, 0.25, 6), shade(coat, 0.35));
-    if matches!(
-        face.kind,
-        Kind::Hunter | Kind::Cat | Kind::Reptile | Kind::Bird
-    ) {
-        add(eye.dome(0.95, 0.25, 0.35, 6), AMBER);
+    add(eye.dome(1.3, 0.1, 0.25, 6), look.lids);
+    if let Some(iris) = look.iris {
+        add(eye.dome(0.95, 0.25, 0.35, 6), iris);
         add(eye.dome(0.42, 0.5, 0.12, 5), DARK);
     } else {
         add(eye.dome(1.0, 0.25, 0.4, 6), DARK);
@@ -77,13 +113,13 @@ struct Eye {
 }
 
 impl Eye {
-    fn of(face: &Face, spot: Spot, half: f32) -> Self {
-        let (along, across) = spot.along(face.way(-ahead(face.kind), 0.12, 1.0));
+    fn of(face: &Face, spot: Spot, look: &Look) -> Self {
+        let (along, across) = spot.along(face.way(-look.ahead, 0.12, 1.0));
         Eye {
             spot,
             along,
             up: across * across.y.signum(),
-            half,
+            half: look.place.3 * face.long,
         }
     }
 

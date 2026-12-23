@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use shared::body::{HEAD_RINGS, Layout};
 
-use super::super::{HeadAxes, skin, trunk};
+use super::super::{HeadAxes, birds, skin, trunk};
 
 /// Where a point is on a measured head, each in shares: from the back of the skull
 /// (0) to the nose (1), up from the middle of its ring and across in the ring's half
@@ -17,7 +17,7 @@ pub(super) struct Place {
 }
 
 pub(super) fn place_on_head(layout: &Layout, at: Vec3) -> Option<Place> {
-    let shape = layout.head.shape?;
+    let shape = birds::head_shape(layout)?;
     let (along, up, across) = HeadAxes::of(layout, &shape).local(at);
     let ring = match skin::is_bird(layout) {
         // Its beak is no part of its skin.

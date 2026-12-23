@@ -44,7 +44,12 @@ fn hands(rig: &Rig) -> Vec<usize> {
 
 #[test]
 fn wings_open_out_from_their_folds_alike() {
-    for kind in [CreatureKind::Crow, CreatureKind::Owl, CreatureKind::Duck] {
+    for kind in [
+        CreatureKind::Bat,
+        CreatureKind::Crow,
+        CreatureKind::Owl,
+        CreatureKind::Duck,
+    ] {
         let rig = rig_for_tests(kind);
         let folded = ends(&rig, &Pose::rest(rig.joints.len()));
         let open = ends(&rig, &aloft(&rig, 0.0));

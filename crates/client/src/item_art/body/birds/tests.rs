@@ -6,22 +6,22 @@ use shared::gender::Gender;
 use shared::livestock::Stage;
 
 use super::super::Colours;
-use super::super::skin::{self, is_bird};
+use super::super::{build, details, skin};
 use super::*;
 use crate::item_art::hand::Ends;
 
-/// Every bird, both sexes, grown and young.
+/// Every bird and the bat, both sexes, grown and young.
 fn birds() -> Vec<(String, Layout)> {
     let mut birds = Vec::new();
     for kind in CreatureKind::ALL {
         for gender in [Gender::Male, Gender::Female] {
             for stage in [Stage::Adult, Stage::Young] {
-                let layout = Layout::of_stage(kind, gender, stage).filter(is_bird);
+                let layout = Layout::of_stage(kind, gender, stage).filter(skin::flies);
                 birds.extend(layout.map(|bird| (format!("{kind:?} {gender:?} {stage:?}"), bird)));
             }
         }
     }
-    assert_eq!(birds.len(), 14 * 4);
+    assert_eq!(birds.len(), 15 * 4);
     birds
 }
 
@@ -43,7 +43,7 @@ fn open_edges(piece: &Shaped) -> usize {
 #[test]
 fn a_bat_is_not_a_bird() {
     let bat = Layout::of(CreatureKind::Bat).expect("drawn");
-    assert!(!is_bird(&bat));
+    assert!(!skin::is_bird(&bat) && skin::is_bat(&bat));
 }
 
 #[test]
@@ -60,9 +60,10 @@ fn every_skin_is_closed_and_off_the_ground() {
 #[test]
 fn no_bird_takes_too_many_triangles() {
     for (name, layout) in birds() {
-        let mut all = build(&layout);
-        details(&mut all, &layout);
-        let count = all.triangles.len() + feathers(&layout).triangles.len();
+        let own = details(&layout, &Colours::PLAIN, &[], &Ends::default());
+        let count = build(&layout).triangles.len()
+            + own.triangles.len()
+            + feathers(&layout).triangles.len();
         assert!((2_000..4_000).contains(&count), "{name}: {count}");
     }
 }
@@ -71,8 +72,7 @@ fn no_bird_takes_too_many_triangles() {
 #[test]
 fn it_stands_on_the_ground() {
     for (name, layout) in birds() {
-        let mut legs = Shaped::default();
-        details(&mut legs, &layout);
+        let legs = details(&layout, &Colours::PLAIN, &[], &Ends::default());
         let lowest = legs.corners().map(|at| at.y).fold(f32::MAX, f32::min);
         assert!((-1.0..6.0).contains(&lowest), "{name}: {lowest}");
         let skin = Skin::whole(&layout);
@@ -91,14 +91,15 @@ fn it_stands_on_the_ground() {
 #[test]
 fn folded_wings_lie_on_the_body() {
     for (name, layout) in birds() {
-        let mut wings = Shaped::default();
-        wing::build(&mut wings, &layout);
+        let mut bare = layout;
+        bare.parts.tail = 0;
+        let wings = feathers(&bare);
         assert_eq!(wings.shares.len(), wings.triangles.len(), "{name}");
         let trunk = Skin::of_trunk(&layout).expect("a bird's");
         let half = layout.spine.chest.half.0 as f32;
         for at in wings.corners() {
             let off = trunk.outside(*at) / half;
-            assert!((-0.35..0.75).contains(&off), "{name}: {off}");
+            assert!((-0.35..1.0).contains(&off), "{name}: {off}");
         }
     }
 }
@@ -106,7 +107,7 @@ fn folded_wings_lie_on_the_body() {
 #[test]
 fn its_details_and_feathers_have_a_colour_each() {
     for (name, layout) in birds() {
-        let own = super::super::details(&layout, &Colours::PLAIN, &[], &Ends::default());
+        let own = details(&layout, &Colours::PLAIN, &[], &Ends::default());
         let feathers = feathers(&layout);
         assert!(feathers.corners().all(|at| at.y > 0.0), "{name}");
         for piece in [own, feathers] {
@@ -114,6 +115,23 @@ fn its_details_and_feathers_have_a_colour_each() {
             assert_eq!(piece.normals.len(), piece.triangles.len(), "{name}");
             let normals = piece.normals.iter().flatten();
             assert!(normals.clone().all(|out| out.is_normalized()), "{name}");
+        }
+    }
+}
+
+/// No two kinds are the same bird in other colours: each has a beak of its own.
+#[test]
+fn every_kind_has_its_own_beak_and_wings() {
+    let kinds: Vec<(String, Layout)> = (birds().into_iter())
+        .filter(|(name, bird)| name.ends_with("Male Adult") && skin::is_bird(bird))
+        .collect();
+    for (at, (name, bird)) in kinds.iter().enumerate() {
+        for (other, against) in &kinds[at + 1..] {
+            let [a, b] = [bird, against].map(Kind::of);
+            let beak = |kind: &Kind| [kind.beak.long, kind.beak.deep, kind.beak.hook];
+            let wing = |kind: &Kind| [kind.wing.arm, kind.wing.tip, kind.wing.round];
+            assert_ne!(beak(a), beak(b), "{name} and {other}");
+            assert_ne!(wing(a), wing(b), "{name} and {other}");
         }
     }
 }

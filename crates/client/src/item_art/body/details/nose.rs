@@ -19,7 +19,7 @@ fn mouth(kind: Kind) -> (f32, f32, f32) {
         Kind::Cloven => (0.66, 32.0, 38.0),
         Kind::Pig => (0.5, 30.0, 40.0),
         Kind::Rabbit => (0.78, 36.0, 45.0),
-        Kind::Bear | Kind::Hunter | Kind::Cat => (0.58, 30.0, 36.0),
+        Kind::Bear | Kind::Hunter | Kind::Cat | Kind::Bat => (0.58, 30.0, 36.0),
         Kind::Reptile => (0.3, 26.0, 24.0),
         // Its beak's own (`beak.rs`).
         Kind::Bird => (0.6, 30.0, 30.0),
@@ -36,11 +36,11 @@ pub(super) fn build(details: &mut Shaped, face: &Face, coat: [u8; 3]) {
         Kind::Horse | Kind::Camel | Kind::Reptile | Kind::Bird => {}
         Kind::Pig => add(snout::disc(face), shade(coat, 0.86)),
         Kind::Cow | Kind::Cloven | Kind::Rabbit => add(pad(face), shade(coat, 0.35)),
-        Kind::Bear | Kind::Hunter | Kind::Cat => add(pad(face), DARK),
+        Kind::Bear | Kind::Hunter | Kind::Cat | Kind::Bat => add(pad(face), DARK),
     }
     if !matches!(
         face.kind,
-        Kind::Bear | Kind::Hunter | Kind::Cat | Kind::Rabbit
+        Kind::Bear | Kind::Hunter | Kind::Cat | Kind::Bat | Kind::Rabbit
     ) {
         add(nostril(face), DARK);
     }
@@ -83,7 +83,7 @@ fn pad(face: &Face) -> Vec<Triangle> {
     let (wide, tall) = match face.kind {
         Kind::Cow => (1.7, 0.9),
         Kind::Rabbit => (0.6, 0.7),
-        Kind::Cat => (0.6, 0.62),
+        Kind::Cat | Kind::Bat => (0.6, 0.62),
         _ => (1.0, 1.0),
     };
     let on = |(across, up): (f32, f32), off: f32| {

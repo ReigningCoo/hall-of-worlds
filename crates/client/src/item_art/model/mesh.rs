@@ -43,8 +43,6 @@ pub(super) enum Moves {
     Body,
     /// By place, but never the legs: the arms and what is worn on them.
     Arms,
-    /// By place, folded wings too.
-    Feathers,
     With(usize),
 }
 
@@ -54,7 +52,6 @@ impl Moves {
             Moves::ByPlace => weigher.at(at),
             Moves::Body => weigher.body_at(at),
             Moves::Arms => weigher.arms_at(at),
-            Moves::Feathers => weigher.feathers_at(at),
             Moves::With(joint) => rigid(joint),
         }
     }
@@ -148,7 +145,7 @@ pub(super) fn hull_mesh(pieces: &[Covering], weigher: &Weigher, bounds: Bounds) 
         // Bending ones join whatever way they bend: they weigh alike where they meet,
         // away from the forearms and hands.
         let with = match moves {
-            Moves::ByPlace | Moves::Body | Moves::Arms | Moves::Feathers => None,
+            Moves::ByPlace | Moves::Body | Moves::Arms => None,
             Moves::With(joint) => Some(([joint as u16, 0, 0, 0], 0)),
         };
         for (at, triangle) in triangles.iter().enumerate() {

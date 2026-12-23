@@ -3,9 +3,9 @@
 //! upper body standing on its lower one; a snake's trunk a chain (`coils`).
 
 use bevy::prelude::*;
-use shared::body::{Feet, Layout, Role, Wings};
+use shared::body::{Feet, Layout, Role};
 
-use super::super::body::{HeadAxes, neck_root, tail_path, wing_joints};
+use super::super::body::{HeadAxes, Kind, neck_root, tail_path, wing_joints};
 use super::bones::BodyPart;
 use crate::common::Rig;
 use crate::common::rig::{JointRole, RigJoint};
@@ -26,6 +26,9 @@ pub(in crate::item_art) fn rig_of(layout: &Layout) -> Rig {
     rig.swims = layout.parts.fins;
     rig.jelly = layout.parts.jelly != shared::body::Jelly::None;
     rig.floating = layout.parts.floating;
+    if layout.parts.wings.folding() {
+        rig.swept = Kind::of(layout).swept();
+    }
     rig.posture = super::posture::posture_of(layout);
     rig.amble = !rig.sprawl
         && layout.parts.feet == Feet::Plantigrade
@@ -99,20 +102,6 @@ fn add(rig: &mut Rig, layout: &Layout, on: Option<usize>) {
         );
     }
     limbs(rig, layout, first, trunk, upper);
-    // Folded wings, hanging from the trunk; their part the trunk's, so a hit
-    // there flashes it.
-    for (side, from, to) in super::super::body::wing_bones(layout) {
-        let wing = push(
-            rig,
-            BodyPart::TRUNK,
-            Some(trunk),
-            from,
-            to,
-            JointRole::Wing,
-            0,
-        );
-        rig.joints[wing].side = Some(side);
-    }
     feathered(rig, layout, first, trunk);
     if layout.parts.tail > 0 && !upper {
         let path = tail_path(layout, layout.parts.tail as f32);
@@ -132,10 +121,10 @@ fn add(rig: &mut Rig, layout: &Layout, on: Option<usize>) {
     }
 }
 
-/// A bird's wings' bones, folded, the first hanging from the trunk; their part the
+/// A bird's or a bat's wings' bones, folded, the first hanging from the trunk; their part the
 /// trunk's too.
 fn feathered(rig: &mut Rig, layout: &Layout, first: u32, trunk: usize) {
-    if layout.parts.wings != Wings::Folded {
+    if !layout.parts.wings.folding() {
         return;
     }
     let before = rig.joints.len();
