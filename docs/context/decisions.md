@@ -2549,7 +2549,7 @@ Sound effects plan PR 3, owner's decisions (2026-12-21). What a player sees, the
 
 ## 2026-12-22: Shadows in sites are for looks only, soft patches first
 
-Owner's decisions (2026-12-21, shadows plan, `shadows.md`): everything standing throws the sun's or brightest moon's shadow, its length capped at about 2.5 × its height and its direction true; lamps are blocked by trunks and tall things, and by creatures only once the owner has seen it. None of it touches the rules (`LightGrid`, sight). PR 1 lays soft dark patches under everything, whatever the light and settings, as merged meshes draped on the ground rather than a decal or a quad per thing: they follow slopes, are cut by the sight mask as plants are, and cost two draws. What stands still is marked with `common::GroundShade` where it is spawned, so a patch can't show for something that isn't drawn.
+Owner's decisions (2026-12-21, shadows plan, `shadows.md`): everything standing throws the sun's or brightest moon's shadow, its length capped at about 2.5 × its height and its direction true; lamps are blocked by trunks and tall things, and by creatures only once the owner has seen it (kept 2026-12-23, on Lighting's Medium and High; Low stays simpler). None of it touches the rules (`LightGrid`, sight). PR 1 lays soft dark patches under everything, whatever the light and settings, as merged meshes draped on the ground rather than a decal or a quad per thing: they follow slopes, are cut by the sight mask as plants are, and cost two draws. What stands still is marked with `common::GroundShade` where it is spawned, so a patch can't show for something that isn't drawn.
 
 ## 2026-12-22: Peoples' bodies as one skin, carved inside the outline clothes fit
 

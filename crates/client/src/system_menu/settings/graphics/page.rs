@@ -156,7 +156,7 @@ pub(super) static GRAPHICS: Template = html!(
           </select>
         </span>
         <span class="labelled" nowrap
-              title="How finely the light in sites is worked out: soft shadows, light round corners and off walls. Low is the quickest and runs everywhere; Medium and High are finer and bounce light off walls. Can make a big difference to speed.">
+              title="How finely the light in sites is worked out: soft shadows, light round corners and off walls. Low is the quickest and runs everywhere; Medium and High are finer, bounce light off walls, and have people and animals throw shadows from fires and lanterns. Can make a big difference to speed.">
           <label for="lighting" width="240">Lighting</label>
           <select id="lighting" width="200">
             <option>Low</option>

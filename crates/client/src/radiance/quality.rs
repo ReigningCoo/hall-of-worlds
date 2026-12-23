@@ -44,7 +44,7 @@ impl Tuning {
         let level = if floats { level } else { Lighting::Low };
         // Cascade 0's probes a cell, the most each way (the scene twice
         // that), rays ×2 or ×4 a cascade, cascades, steps, the distance field
-        // and bounces; fog in the light but on Low.
+        // and bounces; fog in the light and creatures' shadows but on Low.
         let (per_cell, most, branching, cascades, steps, field, bounce) = match level {
             Lighting::Low => (2.0, 128, 2, 6, 48, false, 0.0),
             Lighting::Medium => (4.0, 128, 4, 5, 32, true, 0.5),
@@ -67,7 +67,7 @@ impl Tuning {
             disc_moving: 0.6,
             disc_fixed: 0.2,
             direct: true,
-            passers: true,
+            passers: level != Lighting::Low,
             fog,
             scatter: SCATTER,
             show: Show::Off,
@@ -96,7 +96,6 @@ pub(super) fn follow_quality(
         disc_moving: kept.disc_moving,
         disc_fixed: kept.disc_fixed,
         direct: kept.direct,
-        passers: kept.passers,
         ..Tuning::of_level(wanted.0, wanted.1.0)
     });
 }
