@@ -10,7 +10,7 @@ const COAT: [u8; 3] = [150, 110, 70];
 
 /// An animal's details on its drawn skin.
 fn drawn(layout: &Layout) -> Shaped {
-    details(layout, COAT, &animal::build(layout).triangles)
+    details(layout, COAT, &animal::build(layout).triangles, false)
 }
 
 fn has_face(layout: &Layout) -> bool {
@@ -94,6 +94,6 @@ fn no_other_body_has_any() {
         CreatureKind::Crocodile,
     ] {
         let layout = Layout::of(kind).expect("drawn");
-        assert!(details(&layout, COAT, &[]).is_empty(), "{kind:?}");
+        assert!(details(&layout, COAT, &[], false).is_empty(), "{kind:?}");
     }
 }

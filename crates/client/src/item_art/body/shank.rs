@@ -105,10 +105,24 @@ fn foot_of(foot: &mut Vec<Triangle>, layout: &Layout, shank: &Shank) -> Option<V
     }
     Some(match (layout.parts.feet, layout.parts.toes) {
         (Feet::Hooves, Toes::One) => hoof::single(foot, shank),
-        (Feet::Hooves, Toes::Two) => hoof::cloven(foot, shank),
+        (Feet::Hooves, Toes::Two) => hoof::cloven(foot, shank, 0.85),
         (Feet::Hooves, Toes::Pads) => paw::pads(foot, shank),
         (feet, _) => paw::toes(foot, shank, feet, layout.parts.ear_shape == Ears::Long),
     })
+}
+
+/// A people's cloven hoof below an ankle this thick; where the pastern ends in it.
+pub(super) fn person_hoof(foot: &mut Vec<Triangle>, ankle: Vec3, thick: f32) -> Vec3 {
+    let ground = ankle.with_y(0.0);
+    let shank = Shank {
+        top: ankle,
+        joints: [ankle, ankle, ankle, ground],
+        thick: [thick; 3],
+        hind: true,
+        foot: thick * 3.4,
+    };
+    // Further in than an animal's: a people's leg has no fetlock standing out behind.
+    hoof::cloven(foot, &shank, 0.45)
 }
 
 /// The corners a leg begins with, for tests that they are inside the skin.

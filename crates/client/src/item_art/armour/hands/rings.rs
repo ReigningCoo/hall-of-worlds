@@ -23,7 +23,7 @@ fn ring(model: &mut Model, at: Vec3, way: Vec3) {
 /// glove swollen by `swell`.
 pub(super) fn add_rings(model: &mut Model, shape: &Shape, axes: &Axes, mitten: bool, swell: f32) {
     let end = if mitten {
-        shape.palm + shape.reach() * 0.8
+        shape.palm + shape.bag.length()
     } else {
         shape.palm
     };
@@ -34,14 +34,15 @@ pub(super) fn add_rings(model: &mut Model, shape: &Shape, axes: &Axes, mitten: b
         let deep = if down > shape.palm { 0.38 } else { 0.5 };
         let out = shape.thick * deep + swell + 1.0;
         let half = shape.breadth * 0.5;
+        let [middle, back, front] = shape.frame(axes, down);
         let columns = (half * 2.0 / STEP) as i32;
         for column in -columns / 2..=columns / 2 {
             let angle = column as f32 * STEP / half + if row % 2 == 1 { 0.12 } else { 0.0 };
             if angle.abs() > 1.3 {
                 continue;
             }
-            let way = (axes.out * angle.cos() + axes.forward * angle.sin()).normalize();
-            let at = axes.at(down, out * angle.cos(), (half + swell) * angle.sin());
+            let way = (back * angle.cos() + front * angle.sin()).normalize();
+            let at = middle + back * out * angle.cos() + front * (half + swell) * angle.sin();
             ring(model, at, way);
         }
     }
@@ -50,14 +51,13 @@ pub(super) fn add_rings(model: &mut Model, shape: &Shape, axes: &Axes, mitten: b
     } else {
         shape.fingers.clone()
     };
-    lines.push(shape.thumb_line);
-    for (root, tip) in lines {
-        let along = (tip - root).normalize();
-        let (out, forward) = across(along, axes);
-        let count = (root.distance(tip) / STEP) as usize;
+    lines.push(shape.thumb.clone());
+    for digit in lines {
+        let count = (digit.length() / STEP) as usize;
         let radius = shape.finger + swell + 1.0;
         for at in 0..count {
-            let centre = root + along * (4.0 + at as f32 * STEP);
+            let (centre, along) = digit.at(4.0 + at as f32 * STEP);
+            let (out, forward) = across(along, axes);
             for angle in [-0.9_f32, 0.0, 0.9] {
                 let way = out * angle.cos() + forward * angle.sin();
                 ring(model, centre + way * radius, way);

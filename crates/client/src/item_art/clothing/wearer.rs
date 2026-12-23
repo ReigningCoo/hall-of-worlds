@@ -14,6 +14,7 @@ use super::sleeve_out::SleeveOut;
 use super::worn_head::WornHead;
 use crate::item_art::Look;
 use crate::item_art::body::{tail_path, trunk_half};
+use crate::item_art::hand::Grips;
 
 /// Where armour worn over clothes covers them, so the cloth keeps inside it.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -34,6 +35,8 @@ pub(in crate::item_art) struct Wearer {
     /// A taur's upper body: nothing hangs below its hips.
     pub taur: bool,
     pub covered: Covered,
+    /// How its hands are held, for its gloves.
+    pub grips: Grips,
     /// Hooves or talons: trouser legs end in a cuff or a tie above them.
     pub hooves: bool,
     pub talons: bool,
@@ -110,6 +113,7 @@ impl Wearer {
             wings,
             taur,
             covered,
+            grips: Grips::of(worn),
             hooves: layout.parts.feet == Feet::Hooves,
             talons: layout.parts.feet == Feet::Talons,
             belt,

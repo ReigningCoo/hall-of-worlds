@@ -97,7 +97,7 @@ pub(in crate::item_art) fn pieces(layout: &Layout, styled: Hair, colours: &Colou
         _ => *layout,
     };
     let hair = hair(&head, styled, Cover::default()).into();
-    let mut details = details(layout, coat_colour(layout, colours), &drawn);
+    let mut details = details(layout, coat_colour(layout, colours), &drawn, false);
     details.add_painted(underwear, underwear::WHITE);
     [
         skin,

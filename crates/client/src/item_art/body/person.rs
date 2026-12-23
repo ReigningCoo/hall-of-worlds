@@ -3,8 +3,9 @@
 //! on from where it is cut across them (`person/cut.rs`, `arm.rs`, `leg.rs`). Everything
 //! worn is built on the outline the body's rings and radii give, some of it no more
 //! than 1.5 mm off, so the skin never stands out of that (`skin/outline.rs`): muscles
-//! are carved into it, not added to it. Heads, hands and feet are as they were, shaded
-//! smooth.
+//! are carved into it, not added to it. The arms go on into hands (`hand.rs`) and the
+//! legs into feet (`foot.rs`); fingers and toes are only drawn where they show. Heads
+//! are as they were, shaded smooth.
 
 use std::cell::RefCell;
 
@@ -12,20 +13,28 @@ use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 use shared::body::{Layout, Limb, Role};
 
-use super::{Shaped, Skin, arms, coat_shape, features, humps, legs, limb_of, shell, skin};
+use super::{Shaped, Skin, arms, coat_shape, features, humps, limb_of, shell, skin};
+use crate::item_art::hand::Ends;
 
 mod arm;
 mod cut;
+mod foot;
+mod hand;
 mod leg;
 mod oval;
+mod tube;
 pub(in crate::item_art) mod underwear;
 
 use cut::{Cut, Edge};
+use foot::BareFoot;
+pub(super) use foot::horny;
+use hand::BareHand;
 
 /// The body but its arms, its arms, which a dressed body bends apart (`build_apart`),
-/// and what of it is under its underwear, with a top or not.
-pub(super) fn build_apart(layout: &Layout, top: bool) -> [Shaped; 3] {
-    let (rest, mut arms) = remembered(layout);
+/// and what of it is under its underwear, with a top or not; its hands and feet held and
+/// covered like this.
+pub(super) fn build_apart(layout: &Layout, top: bool, ends: Ends) -> [Shaped; 3] {
+    let (rest, mut arms) = one_skin(layout, ends);
     let (mut rest, underwear) = underwear::split(layout, rest, top);
     let mut smooth = Vec::new();
     coat_shape::fleece(&mut smooth, layout);
@@ -35,11 +44,18 @@ pub(super) fn build_apart(layout: &Layout, top: bool) -> [Shaped; 3] {
     for limb in layout.limbs() {
         match limb.role {
             Role::Arm | Role::WingArm if skin::has_bones(limb) => {
-                let mut hand = Vec::new();
-                arms::hand(&mut hand, layout, limb);
-                arms.add_smooth(hand);
+                match BareHand::of(layout, limb, ends) {
+                    Some(hand) => hand.digits(&mut arms),
+                    None => {
+                        let mut hand = Vec::new();
+                        arms::hand(&mut hand, layout, limb);
+                        arms.add_smooth(hand);
+                    }
+                }
             }
-            Role::Leg if skin::has_bones(limb) => legs::foot(&mut smooth, layout, limb),
+            Role::Leg if skin::has_bones(limb) => {
+                BareFoot::of(layout, limb).toes(&mut rest, ends.hide_feet(layout));
+            }
             // A limb of the body it is changing from or into.
             _ => limb_of(&mut smooth, layout, limb),
         }
@@ -53,38 +69,51 @@ pub(super) fn build_apart(layout: &Layout, top: bool) -> [Shaped; 3] {
 const REMEMBERED: usize = 64;
 
 thread_local! {
-    static SKINS: RefCell<HashMap<Layout, (Shaped, Shaped)>> = RefCell::default();
+    static SKINS: RefCell<HashMap<Layout, Trunk>> = RefCell::default();
 }
 
-/// `one_skin`, remembered: a crowd shares a few bodies, each dressed in its own things,
+/// The skin of a trunk, neck and the tops of its limbs, and the edge it is cut at for
+/// each limb with bones, in turn.
+type Trunk = (Shaped, Vec<Vec<Edge>>);
+
+/// `trunk`, remembered: a crowd shares a few bodies, each dressed in its own things,
 /// and the skin is most of the work.
-fn remembered(layout: &Layout) -> (Shaped, Shaped) {
+fn remembered(layout: &Layout) -> Trunk {
     SKINS.with_borrow_mut(|skins| {
         // Steps of a shapeshift are bodies of their own, never seen again.
         if skins.len() >= REMEMBERED && !skins.contains_key(layout) {
             skins.clear();
         }
         (skins.entry(*layout))
-            .or_insert_with(|| one_skin(layout))
+            .or_insert_with(|| trunk(layout))
             .clone()
     })
 }
 
-/// The trunk, neck and legs, and the arms going on from it, to the wrists and ankles.
-fn one_skin(layout: &Layout) -> (Shaped, Shaped) {
-    let (mut rest, _) = Skin::person(layout).surface();
+fn trunk(layout: &Layout) -> Trunk {
+    let (mut skin, _) = Skin::person(layout).surface();
+    let edges = (going_on(layout).map(|limb| cut_for(&mut skin, layout, limb))).collect();
+    (skin, edges)
+}
+
+/// The arms and legs the skin goes on along.
+fn going_on(layout: &Layout) -> impl Iterator<Item = &Limb> {
+    (layout.limbs()).filter(|limb| {
+        skin::has_bones(limb) && matches!(limb.role, Role::Arm | Role::WingArm | Role::Leg)
+    })
+}
+
+/// The trunk, neck, legs and feet, and the arms and hands going on from it, but for the
+/// fingers and toes.
+fn one_skin(layout: &Layout, ends: Ends) -> (Shaped, Shaped) {
+    let (mut rest, edges) = remembered(layout);
     let mut arms = Shaped::default();
-    for limb in layout.limbs().filter(|limb| skin::has_bones(limb)) {
-        match limb.role {
-            Role::Arm | Role::WingArm => {
-                let edge = cut_for(&mut rest, layout, limb);
-                arm::build(&mut arms, edge, layout, limb);
-            }
-            Role::Leg => {
-                let edge = cut_for(&mut rest, layout, limb);
-                leg::build(&mut rest, edge, layout, limb);
-            }
-            _ => {}
+    for (limb, edge) in going_on(layout).zip(edges) {
+        if limb.role == Role::Leg {
+            leg::build(&mut rest, edge, layout, limb, ends.hide_feet(layout));
+        } else {
+            let hand = BareHand::of(layout, limb, ends);
+            arm::build(&mut arms, edge, layout, limb, hand.as_ref());
         }
     }
     (rest, arms)
@@ -93,7 +122,7 @@ fn one_skin(layout: &Layout) -> (Shaped, Shaped) {
 /// The whole of it.
 pub(super) fn build(layout: &Layout) -> Shaped {
     let mut body = Shaped::default();
-    for piece in build_apart(layout, false) {
+    for piece in build_apart(layout, false, Ends::default()) {
         body.triangles.extend(piece.triangles);
         body.normals.extend(piece.normals);
     }

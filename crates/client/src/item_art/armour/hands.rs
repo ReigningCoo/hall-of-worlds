@@ -27,10 +27,10 @@ mod glove;
 mod lay;
 mod look;
 mod rings;
-mod shape;
 
 pub(in crate::item_art) use self::cloth::{GloveCut, cloth_glove};
 pub(in crate::item_art) use self::lay::lay_pair;
+use crate::item_art::hand::{Axes, Digit, Grip, Grips, Shape, across};
 use arc::{Arc, add_arc, add_arc_bumped, ellipse};
 use back::{add_back, add_lames};
 use cuff::add_cuff;
@@ -38,7 +38,6 @@ use extras::{add_extras, add_scales, add_tekko};
 use glove::{add_glove, add_rivets};
 use look::{flute, look_of, styled};
 use rings::add_rings;
-use shape::{Axes, Shape, across};
 
 /// How many of a picture's pixels are one cell, for the margin's sake.
 const PIXELS_PER_CELL: f32 = 64.0;
@@ -62,10 +61,12 @@ pub(in crate::item_art) fn build_hand(
     frame: &Frame,
     side: Side,
     digits: u8,
+    grip: Grip,
 ) -> Model {
     let hand = Hand::of(frame, side, digits);
-    let axes = Axes::of(&hand);
-    let shape = Shape::of(&hand, &axes);
+    // The cuff stays along the forearm, however the hand is turned.
+    let (cuffs, axes) = (Axes::of(&hand), Axes::gripping(&hand, grip));
+    let shape = Shape::of(&hand, &axes, grip);
     let mut model = Model::default();
     let mitten = form.fingers == Fingers::Mitten;
     match form.construction {
@@ -79,7 +80,7 @@ pub(in crate::item_art) fn build_hand(
                 Stuff::Main,
                 Some(14.0),
             );
-            add_cuff(&mut model, form, &hand, frame, &axes, Stuff::Main);
+            add_cuff(&mut model, form, &hand, frame, &cuffs, Stuff::Main);
         }
         Construction::Mail => {
             add_glove(
@@ -91,28 +92,28 @@ pub(in crate::item_art) fn build_hand(
                 Stuff::Main,
                 Some(6.0),
             );
-            add_cuff(&mut model, form, &hand, frame, &axes, Stuff::Main);
+            add_cuff(&mut model, form, &hand, frame, &cuffs, Stuff::Main);
         }
         Construction::RingMail => {
             add_glove(&mut model, &shape, &axes, mitten, 2.0, Stuff::Backing, None);
-            add_cuff(&mut model, form, &hand, frame, &axes, Stuff::Backing);
+            add_cuff(&mut model, form, &hand, frame, &cuffs, Stuff::Backing);
             add_rings(&mut model, &shape, &axes, mitten, 2.0);
         }
         Construction::Leather => {
             add_glove(&mut model, &shape, &axes, mitten, 2.0, Stuff::Main, None);
-            add_cuff(&mut model, form, &hand, frame, &axes, Stuff::Main);
+            add_cuff(&mut model, form, &hand, frame, &cuffs, Stuff::Main);
             if form.knuckles == Knuckles::Spiked {
                 add_rivets(&mut model, &shape, &axes, 2.5, Stuff::Rivet);
             }
         }
         Construction::Scale => {
             add_glove(&mut model, &shape, &axes, mitten, 1.5, Stuff::Backing, None);
-            add_cuff(&mut model, form, &hand, frame, &axes, Stuff::Backing);
+            add_cuff(&mut model, form, &hand, frame, &cuffs, Stuff::Backing);
             add_scales(&mut model, &shape, &axes);
         }
         Construction::MailAndPlate if form.fingers == Fingers::Open => {
             add_tekko(&mut model, &shape, &axes);
-            add_cuff(&mut model, form, &hand, frame, &axes, Stuff::Cloth);
+            add_cuff(&mut model, form, &hand, frame, &cuffs, Stuff::Cloth);
         }
         Construction::MailAndPlate => {
             add_glove(
@@ -126,14 +127,14 @@ pub(in crate::item_art) fn build_hand(
             );
             add_back(&mut model, form, &shape, &axes, Stuff::Main, 1.2);
             add_lames(&mut model, form, &shape, &axes, Stuff::Main, -4.0);
-            add_cuff(&mut model, form, &hand, frame, &axes, Stuff::Main);
+            add_cuff(&mut model, form, &hand, frame, &cuffs, Stuff::Main);
         }
         Construction::PlatesInCloth => {
             add_glove(&mut model, &shape, &axes, mitten, 1.5, Stuff::Backing, None);
             add_back(&mut model, form, &shape, &axes, Stuff::Cloth, 1.7);
             add_rivets(&mut model, &shape, &axes, 7.0, Stuff::Rivet);
             add_lames(&mut model, form, &shape, &axes, Stuff::Main, 0.0);
-            add_cuff(&mut model, form, &hand, frame, &axes, Stuff::Cloth);
+            add_cuff(&mut model, form, &hand, frame, &cuffs, Stuff::Cloth);
         }
         _ => {
             if form.fingers != Fingers::Open {
@@ -141,20 +142,24 @@ pub(in crate::item_art) fn build_hand(
             }
             add_back(&mut model, form, &shape, &axes, Stuff::Main, 1.75);
             add_lames(&mut model, form, &shape, &axes, Stuff::Main, 0.0);
-            add_cuff(&mut model, form, &hand, frame, &axes, Stuff::Main);
+            add_cuff(&mut model, form, &hand, frame, &cuffs, Stuff::Main);
         }
     }
     add_extras(&mut model, form, &shape, &axes);
     model
 }
 
-/// Both hands of a pair, in place on this frame: for sets and a dressed character.
-// Waiting for those: only the tests use it so far.
-#[allow(dead_code)]
-pub(in crate::item_art) fn build_pair(form: &HandsForm, frame: &Frame, digits: u8) -> Model {
+/// Both hands of a pair, in place on this frame, held in these grips: for sets and a
+/// dressed character.
+pub(in crate::item_art) fn build_pair(
+    form: &HandsForm,
+    frame: &Frame,
+    digits: u8,
+    grips: Grips,
+) -> Model {
     let mut model = Model::default();
     for side in Side::BOTH {
-        model.join(build_hand(form, frame, side, digits));
+        model.join(build_hand(form, frame, side, digits, grips.on(side)));
     }
     model.all_on_arm()
 }
@@ -164,7 +169,7 @@ pub(in crate::item_art) fn build_pair(form: &HandsForm, frame: &Frame, digits: u
 /// choice), then fitted to the cells.
 fn fitted(look: &HandsLook) -> Model {
     let frame = Frame::of(CreatureKind::Human).expect("people have a frame");
-    let build = |side| build_hand(&look.form, &frame, side, look.digits);
+    let build = |side| build_hand(&look.form, &frame, side, look.digits, Grip::Flat);
     let mut picture = lay_pair(&frame, look.digits, &build);
     let (low, high) = picture.bounds();
     let (wide, long) = (look.cells.0 as f32, look.cells.1 as f32);

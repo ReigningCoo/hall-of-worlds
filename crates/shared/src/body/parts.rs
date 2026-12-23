@@ -163,6 +163,9 @@ pub struct Parts {
     /// A separate rear body this long behind the hips, as a spider's or a scorpion's.
     pub abdomen: i32,
     pub feet: Feet,
+    /// How many digits each hand of a body with hands has, its thumb among them: half
+    /// the fingers its kind has (`BodyDef::fingers`), as a test checks.
+    pub digits: u8,
     /// Which hooves an animal with `Feet::Hooves` has: only how they are drawn.
     pub toes: Toes,
     /// Legs sprawling out at the sides, elbows and knees out and the feet
@@ -252,6 +255,7 @@ pub const NONE: Parts = Parts {
     sting: false,
     abdomen: 0,
     feet: Feet::Plantigrade,
+    digits: 5,
     toes: Toes::Two,
     sprawl: false,
     slither: false,

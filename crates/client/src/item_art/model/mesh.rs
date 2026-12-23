@@ -41,6 +41,8 @@ pub(super) fn bounds_of<'a>(triangles: impl Iterator<Item = &'a Triangle>) -> Bo
 pub(super) enum Moves {
     ByPlace,
     Body,
+    /// By place, but never the legs: the arms and what is worn on them.
+    Arms,
     /// By place, folded wings too.
     Feathers,
     With(usize),
@@ -51,6 +53,7 @@ impl Moves {
         match self {
             Moves::ByPlace => weigher.at(at),
             Moves::Body => weigher.body_at(at),
+            Moves::Arms => weigher.arms_at(at),
             Moves::Feathers => weigher.feathers_at(at),
             Moves::With(joint) => rigid(joint),
         }
@@ -77,7 +80,15 @@ pub(super) fn part_mesh(
     // A whole triangle is tagged by its middle, so the flash colours whole faces.
     let parts: Vec<u32> = triangles
         .iter()
-        .flat_map(|[a, b, c]| [bones.part_at((*a + *b + *c) / 3.0); 3])
+        .flat_map(|[a, b, c]| {
+            let middle = (*a + *b + *c) / 3.0;
+            let part = match moves {
+                // A hand by the thigh is still the hand.
+                Moves::Arms => weigher.arm_part(middle),
+                _ => bones.part_at(middle),
+            };
+            [part; 3]
+        })
         .collect();
     let (joints, weights): (Vec<[u16; 4]>, Vec<[f32; 4]>) = (triangles.iter().flatten())
         .enumerate()
@@ -122,7 +133,7 @@ pub(super) fn hull_mesh(
         // Bending ones join whatever way they bend: they weigh alike where they meet,
         // away from the forearms and hands.
         let with = match moves {
-            Moves::ByPlace | Moves::Body | Moves::Feathers => None,
+            Moves::ByPlace | Moves::Body | Moves::Arms | Moves::Feathers => None,
             Moves::With(joint) => Some(joint),
         };
         for triangle in triangles {

@@ -160,7 +160,6 @@ pub(super) fn held(look: &ShieldLook, quality: Option<Quality>) -> Held {
         pieces,
         grip: grip_of(&look.form),
         hold: Hold::Shield,
-        left: true,
     }
 }
 

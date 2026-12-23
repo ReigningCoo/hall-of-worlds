@@ -11,7 +11,7 @@ use shared::rng::Seed;
 use shared::underclothes::{self, UnderPiece};
 use shared::wear::WornLook;
 
-const QUALITY: Quality = Quality::Common;
+pub(super) const QUALITY: Quality = Quality::Common;
 
 /// Each set with its name, from the least covering to the most.
 pub(in crate::item_art) fn all() -> Vec<(String, Vec<WornLook>)> {
@@ -61,11 +61,11 @@ pub(in crate::item_art) fn all() -> Vec<(String, Vec<WornLook>)> {
         .collect()
 }
 
-fn worn(form: ItemForm) -> WornLook {
+pub(super) fn worn(form: ItemForm) -> WornLook {
     WornLook {
         form,
         quality: Some(QUALITY),
-        fingers: Some(5),
+        fingers: None,
         sheathed: false,
     }
 }

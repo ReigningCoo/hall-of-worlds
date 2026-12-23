@@ -89,20 +89,21 @@ pub(super) fn single(foot: &mut Vec<Triangle>, shank: &Shank) -> Vec3 {
     hoof.end()
 }
 
-/// Two claws and two dewclaws; where the pastern ends in them.
-pub(super) fn cloven(foot: &mut Vec<Triangle>, shank: &Shank) -> Vec3 {
+/// Two claws and two dewclaws, growing this far behind the fetlock's middle (in its own
+/// radius); where the pastern ends in them.
+pub(super) fn cloven(foot: &mut Vec<Triangle>, shank: &Shank, behind: f32) -> Vec3 {
     let hoof = Standing::of(shank);
     for side in [1.0, -1.0] {
         hoof.wall(foot, &CLAW.map(|(x, z)| (x * side, z)));
-        dewclaw(foot, shank, side);
+        dewclaw(foot, shank, side, behind);
     }
     hoof.end()
 }
 
 /// A small claw behind the fetlock, off the ground.
-fn dewclaw(foot: &mut Vec<Triangle>, shank: &Shank, side: f32) {
+fn dewclaw(foot: &mut Vec<Triangle>, shank: &Shank, side: f32, behind: f32) {
     let (fetlock, thick) = (shank.joints[2], shank.thick[2]);
-    let root = fetlock + Vec3::new(side * 0.42, -0.1, -0.85) * thick;
+    let root = fetlock + Vec3::new(side * 0.42, -0.1, -behind) * thick;
     let tip = root + Vec3::new(side * 0.12, -0.95, -0.45) * thick;
     let round = [(0.0, 0.42), (0.34, -0.2), (-0.34, -0.2)];
     let round = round.map(|(x, y)| root + Vec3::new(x, y, 0.0) * thick);

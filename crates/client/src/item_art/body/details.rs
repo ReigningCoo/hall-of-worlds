@@ -6,7 +6,7 @@
 use bevy::prelude::*;
 use shared::body::Layout;
 
-use super::{HeadAxes, Shaped, Skin, Triangle, crown, shank, skin};
+use super::{HeadAxes, Shaped, Skin, Triangle, crown, person, shank, skin};
 
 mod ears;
 mod eyes;
@@ -26,9 +26,19 @@ const PALE: [u8; 3] = [236, 232, 222];
 const HOOF: [u8; 3] = [62, 53, 46];
 
 /// An animal's details, over a skin of this colour drawn with these triangles; nothing
-/// for any other body.
-pub(in crate::item_art) fn details(layout: &Layout, coat: [u8; 3], drawn: &[Triangle]) -> Shaped {
+/// but hooves and claws for a people, none if it is `shod`, or for any other body.
+pub(in crate::item_art) fn details(
+    layout: &Layout,
+    coat: [u8; 3],
+    drawn: &[Triangle],
+    shod: bool,
+) -> Shaped {
     let mut details = Shaped::default();
+    let upper = layout.upper_body();
+    if skin::is_person(upper.as_ref().unwrap_or(layout)) {
+        details.add_hard(person::horny(upper.as_ref().unwrap_or(layout), shod));
+        details.paint(HOOF);
+    }
     if !skin::is_animal(layout) {
         return details;
     }

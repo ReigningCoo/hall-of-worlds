@@ -16,11 +16,14 @@ use shared::body::{Layout, Role};
 use super::bones::distance_to;
 use crate::common::Rig;
 use crate::common::rig::{JointRole, RigJoint};
+use crate::item_art::hand::Grips;
 
 mod flesh;
+mod hands;
 mod hips;
 
 use flesh::Flesh;
+use hands::Hands;
 use hips::Hips;
 
 /// The most joints a point moves with (Bevy's four).
@@ -42,6 +45,8 @@ pub(super) struct Weigher<'a> {
     flesh: Option<Flesh>,
     /// A people's, which bend there more smoothly.
     hips: Option<Hips>,
+    /// A people's, each moving as one piece from its wrist.
+    hands: Option<Hands>,
     /// What was worked out already: a model's pieces, outline and skin share most of
     /// their places.
     known: RefCell<HashMap<(Among, [u32; 3]), Weights>>,
@@ -56,19 +61,25 @@ enum Among {
     Feathers,
     /// Neither folded wings' nor the forearms' and hands'.
     NoForearms,
+    /// Only the trunk's, neck's, head's and arms': no legs, which hang beside the hands.
+    Arms,
 }
 
 impl Among {
     fn may(self, joint: &RigJoint) -> bool {
         let wing = joint.role == JointRole::Wing;
-        let forearm =
-            matches!(joint.role, JointRole::Limb(Role::Arm | Role::WingArm)) && joint.bone > 0;
+        let forearm = matches!(joint.role, JointRole::Limb(role) if is_arm(role)) && joint.bone > 0;
         match self {
             Among::Body => !wing,
             Among::Feathers => true,
             Among::NoForearms => !wing && !forearm,
+            Among::Arms => !wing && !matches!(joint.role, JointRole::Limb(role) if !is_arm(role)),
         }
     }
+}
+
+fn is_arm(role: Role) -> bool {
+    matches!(role, Role::Arm | Role::WingArm)
 }
 
 impl<'a> Weigher<'a> {
@@ -84,16 +95,19 @@ impl<'a> Weigher<'a> {
             band: (span * BAND_SHARE).max(1.0),
             flesh: None,
             hips: None,
+            hands: None,
             known: RefCell::default(),
         }
     }
 
     /// The same for this body, by an animal's flesh rather than its bones alone, and
-    /// with a people's hips.
-    pub(super) fn of(rig: &'a Rig, layout: &Layout) -> Self {
+    /// with a people's hips
+    /// and its hands, held in these grips.
+    pub(super) fn of(rig: &'a Rig, layout: &Layout, grips: Grips) -> Self {
         Self {
             flesh: Flesh::of(layout),
             hips: Hips::of(rig, layout),
+            hands: Hands::of(rig, layout, grips),
             ..Self::new(rig)
         }
     }
@@ -114,6 +128,18 @@ impl<'a> Weigher<'a> {
     /// The upper arms still share the shoulders, so the seam there stays closed.
     pub(super) fn body_at(&self, at: Vec3) -> Weights {
         self.among(at, Among::NoForearms)
+    }
+
+    /// The same for the arms' own skin and what is worn on them: never the legs.
+    pub(super) fn arms_at(&self, at: Vec3) -> Weights {
+        self.among(at, Among::Arms)
+    }
+
+    /// The body part most of a point of the arms moves with.
+    pub(super) fn arm_part(&self, at: Vec3) -> u32 {
+        let (joints, shares) = self.arms_at(at);
+        let most = (0..MOST).max_by(|&a, &b| shares[a].total_cmp(&shares[b]));
+        self.rig.joints[usize::from(joints[most.unwrap_or(0)])].part
     }
 
     /// The joints among these that a point here moves with.
@@ -162,6 +188,10 @@ impl<'a> Weigher<'a> {
             weights.0[slot] = joint as u16;
             weights.1[slot] = share / total;
         }
+        let weights = match &self.hands {
+            Some(hands) if among == Among::Arms => hands.bent(at, weights),
+            _ => weights,
+        };
         match &self.hips {
             Some(hips) => hips.bent(at, weights),
             None => weights,

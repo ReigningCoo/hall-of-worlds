@@ -51,7 +51,7 @@ pub(super) fn fitted(layout: &Layout, height: i32, styled: Hair, colours: &Colou
     let mane = coat_hair(layout);
     let flesh = flesh(layout).into();
     let view = Quat::from_rotation_x(TILT) * Quat::from_rotation_y(turn_of(layout));
-    let details = details(layout, coat_colour(layout, colours), &drawn);
+    let details = details(layout, coat_colour(layout, colours), &drawn, false);
     let pieces: [Shaped; 8] = [skin, marked, coat, feathers, hair, mane, flesh, details];
     let (low, high) = bounds(pieces.iter().flat_map(Shaped::corners), view);
     let (wide, long) = cells(layout);

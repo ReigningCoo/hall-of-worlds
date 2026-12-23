@@ -67,7 +67,7 @@ fn material(form: &BluntForm, quality: Option<Quality>) -> impl Fn(Stuff) -> Sta
 }
 
 /// Where in its model a weapon is held, and how.
-fn hold_of(form: &BluntForm) -> (Vec2, Hold) {
+pub(super) fn hold_of(form: &BluntForm) -> (Vec2, Hold) {
     let handle = f32::from(form.handle);
     let long = handle + f32::from(form.head);
     match (form.build, form.head_kind) {
@@ -98,7 +98,6 @@ pub(super) fn held(look: &BluntLook, quality: Option<Quality>) -> Held {
         pieces,
         grip: grip.extend(0.0),
         hold,
-        left: false,
     }
 }
 
