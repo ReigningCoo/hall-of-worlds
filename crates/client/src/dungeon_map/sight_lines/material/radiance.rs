@@ -66,6 +66,12 @@ impl SightMask {
         self.params.sky = sky.extend(self.params.sky.w);
     }
 
+    /// What the sun's or a moon's shadow takes from the sky's light where it
+    /// falls (`sun_shadows::SunShade`); nothing: no shadows are looked for.
+    pub fn set_sun_shade(&mut self, taken: Vec3) {
+        self.params.sun_shade = taken.extend(0.0);
+    }
+
     /// Takes `other`'s radiance light, sky and place as they are (grass
     /// lit as the ground under it).
     pub fn light_like(&mut self, other: &SightMask) {
@@ -73,6 +79,7 @@ impl SightMask {
         params.radiance = from.radiance;
         params.rays_read = from.rays_read;
         params.sky = from.sky;
+        params.sun_shade = from.sun_shade;
         params.radiance_place = from.radiance_place;
         self.light.clone_from(&other.light);
         self.rays.clone_from(&other.rays);

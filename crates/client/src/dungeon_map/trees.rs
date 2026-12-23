@@ -23,6 +23,7 @@ use shared::tree::{TreeKind, TreeStage};
 use super::ground_hit::Ground;
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
+use super::sun_shadows::CasterMaterial;
 use super::wind::SwayingTrees;
 use super::{DungeonScene, Shown};
 use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround, GroundShade};
@@ -79,6 +80,7 @@ pub(super) fn update_trees(
     scene: Single<Entity, With<DungeonScene>>,
     (dungeon, shown, heights): (Res<CurrentDungeon>, Res<Shown>, Res<DrawnGround>),
     (lit, sepia, swaying): (Res<HerbMaterials>, Res<TreeMaterials>, Res<SwayingTrees>),
+    caster: Res<CasterMaterial>,
     mut models: ResMut<TreeModels>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut drawn: ResMut<DrawnTrees>,
@@ -146,6 +148,8 @@ pub(super) fn update_trees(
                 copy(&model.fill, &looks.fill, true);
                 copy(&model.outline, &looks.outline, false);
             }
+            // A remembered tree's shadow may fall into sight, so it casts too.
+            tree.spawn(caster.casting(&model.fill));
         });
         let tree = tree.id();
         commands.entity(*scene).add_child(tree);

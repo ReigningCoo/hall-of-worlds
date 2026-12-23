@@ -13,9 +13,11 @@ use bevy::prelude::*;
 use shared::decor::Decor;
 use shared::furniture::{Furniture, Piece};
 
+use super::daylight::{open_air, under_sky};
 use super::furniture::{TABLE_TOP, lift_on};
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
+use super::sun_shadows::CasterMaterial;
 use super::trees::TreeMaterials;
 use super::{CELL_SIZE, DungeonScene, Shown, cell_centre};
 use crate::common::{CurrentDungeon, DrawOrigin, DrawnGround, GroundShade};
@@ -85,7 +87,7 @@ pub(super) fn update_decor(
     mut commands: Commands,
     scene: Single<Entity, With<DungeonScene>>,
     (dungeon, shown, heights): (Res<CurrentDungeon>, Res<Shown>, Res<DrawnGround>),
-    (lit, sepia): (Res<HerbMaterials>, Res<TreeMaterials>),
+    (lit, sepia, caster): (Res<HerbMaterials>, Res<TreeMaterials>, Res<CasterMaterial>),
     mut models: ResMut<DecorModels>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut drawn: ResMut<DrawnDecor>,
@@ -193,6 +195,9 @@ pub(super) fn update_decor(
                     copy(flames, &lit.glow);
                 }
             }
+            if casts(&want, &dungeon) {
+                piece.spawn(caster.casting(&model.fill));
+            }
         });
         let entity = spawned.id();
         commands.entity(*scene).add_child(entity);
@@ -225,6 +230,14 @@ fn furniture_look(piece: &Piece) -> Option<(DecorLook, f32)> {
         Furniture::Wardrobe { wardrobe } => (DecorLook::Wardrobe(wardrobe, piece.material), 0.0),
         _ => return None,
     })
+}
+
+/// Whether a piece throws a shadow from the sun: out in the open, and not
+/// lying flat.
+fn casts(want: &Wanted, dungeon: &CurrentDungeon) -> bool {
+    let air = open_air(dungeon);
+    !matches!(want.look, DecorLook::Rug(..) | DecorLook::Board(_))
+        && (want.cells.iter()).any(|&(x, y)| under_sky(dungeon.level.cell(x, y), air))
 }
 
 /// The dark patch under a piece standing on the floor: furniture's, but for

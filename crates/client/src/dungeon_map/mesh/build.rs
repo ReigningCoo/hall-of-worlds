@@ -6,7 +6,6 @@ use shared::protocol::SeenStairs;
 use shared::site::{BuildingLook, FieldLook, WallLook};
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::super::outlined::Outlined;
 use super::super::theme::Shape;
 use super::super::town;
 use super::super::walls::{Above, Layers, LeafPose, Scene};
@@ -14,9 +13,7 @@ use super::super::wild_ground::Wild;
 use super::cutaway::{cut_height, settle_in_the_way};
 use super::flow::flow_liquid;
 use super::marks::Marks;
-use super::{
-    Builder, DungeonMeshes, LightGrid, Surface, View, build_cell_at, copy_as_memory, sizes,
-};
+use super::{Builder, DungeonMeshes, LightGrid, View, build_cell_at, copy_as_memory, sizes};
 
 /// Anything facing up with a normal over `RAISED_NORMAL`, this far over the
 /// floor, is a top (of a wall or a roof), which the mask doesn't cut, as sight
@@ -80,15 +77,7 @@ pub fn build_posed(
     wild: Option<Wild>,
     leaves: &BTreeMap<(i64, i64), LeafPose>,
 ) -> DungeonMeshes {
-    let mut layers = Layers {
-        solid: Surface::ALL.iter().map(|_| Builder::default()).collect(),
-        memory: Surface::ALL.iter().map(|_| Builder::default()).collect(),
-        see_through: Builder::default(),
-        stairs_through: Surface::ALL.iter().map(|_| Builder::default()).collect(),
-        solid_faces: Vec::new(),
-        outlined: Outlined::default(),
-        mills: Vec::new(),
-    };
+    let mut layers = Layers::default();
     let scene = Scene {
         level,
         views,
@@ -106,6 +95,7 @@ pub fn build_posed(
         leaves,
         open_below,
         above,
+        casting: false,
     };
     let (min_x, min_y, width, height) = level.bounds();
     // The first viewer is the player.

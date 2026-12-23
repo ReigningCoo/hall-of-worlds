@@ -1,7 +1,7 @@
 //! The light outside at the site's place, and what follows it.
 
 use bevy::prelude::*;
-use shared::celestial::{brightest, flat_light};
+use shared::celestial::{BodyNow, brightest, flat_light};
 
 use super::super::herbs::HerbMaterials;
 use super::super::mesh::with_ambient;
@@ -25,6 +25,13 @@ pub(in crate::dungeon_map) struct OutsideLight {
     /// The way the brightest light is going across the grid, longer the lower
     /// it is: 1 on the horizon, 0 straight overhead.
     pub travel: Vec2,
+    /// Towards the brightest sun or moon, of length 1: `x` east, `y` up, `z`
+    /// south.
+    pub towards: Vec3,
+    /// How much of the light coming straight from it, by channel, 0 to 1,
+    /// which its shadows take away: less the cloudier it is and the fainter
+    /// it is, nothing overcast or with nothing up.
+    pub direct: Vec3,
 }
 
 impl OutsideLight {
@@ -59,11 +66,33 @@ pub(in crate::dungeon_map) fn update_outside(
     let bodies = world.celestial.at(hours);
     let cover = world.weather.sample(place.0.x, place.0.y, hours).cover;
     let flat = flat_light(&bodies).map(|channel| (channel * (1.0 - CLOUD_SHADOW * cover)) as f32);
-    let [east, _, south] = bodies[brightest(&bodies)].direction;
+    let main = bodies[brightest(&bodies)];
+    let [east, up, south] = main.direction.map(|v| v as f32);
+    let light = Vec3::from_array(flat).min(Vec3::ONE);
     outside.set_if_neq(OutsideLight {
-        light: Vec3::from_array(flat).min(Vec3::ONE),
-        travel: -Vec2::new(east as f32, south as f32),
+        light,
+        travel: -Vec2::new(east, south),
+        towards: Vec3::new(east, up, south),
+        direct: direct_share(&main, &bodies, cover as f32),
     });
+}
+
+/// A sun or moon giving this much light on flat ground throws half as strong a
+/// shadow as a bright one: a thin crescent (a full moon overhead gives 0.2).
+const FAINT: f32 = 0.02;
+
+/// How much of all the bodies' light on flat ground comes straight from
+/// `one` under this much cloud, by channel, 0 to 1; a faint one's fades.
+pub(super) fn direct_share(one: &BodyNow, all: &[BodyNow], cover: f32) -> Vec3 {
+    let whole = flat_light(all);
+    let own = flat_light(std::slice::from_ref(one));
+    let share = std::array::from_fn(|i| match whole[i] > 0.0 {
+        true => (own[i] / whole[i]) as f32,
+        false => 0.0,
+    });
+    let strongest = one.flat_light() as f32;
+    let seen = strongest / (strongest + FAINT);
+    Vec3::from_array(share) * seen * (1.0 - cover.clamp(0.0, 1.0))
 }
 
 /// What isn't baked into meshes' colours follows the light: remembered open

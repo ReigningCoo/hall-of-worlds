@@ -42,6 +42,9 @@ pub struct Scene<'a> {
     /// What stands on the level's walls: battlements go only where nothing
     /// does (`battlements`).
     pub above: Above<'a>,
+    /// Whether this is built to throw shadows (`mesh::Casting`), not to be
+    /// drawn: every side of a town's buildings, wherever the camera is.
+    pub casting: bool,
 }
 
 /// The floor above a level, as far as it matters to the tops of its walls.

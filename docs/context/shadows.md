@@ -1,6 +1,6 @@
 # Plan: shadows in sites and the wilderness
 
-Trees and everything else on a level sit on the ground in any light, throw shadows from the sun or the brightest moon, and block lamps in the dark, in 6 PRs. PR 1 is built.
+Trees and everything else on a level sit on the ground in any light, throw shadows from the sun or the brightest moon, and block lamps in the dark, in 6 PRs. PRs 1 to 3 are built.
 
 **Owner's decisions (2026-12-21):**
 
@@ -21,8 +21,8 @@ Purely visual: `LightGrid`, sight and every shared rule stay as they are.
 | PR | What | Main files |
 | --- | --- | --- |
 | 1 | **Soft patches** (built) under trees, plants, furniture, decor, bags, fires, creatures and bodies | `dungeon_map/ground_shade/`, `common::GroundShade` |
-| 2 | **Sun shadows**: the shadow light, receiving in the shaders, the setting; trees and plants cast | new `dungeon_map/sun_shadows/`, `daylight/outside.rs`, `trees.rs`, `fruit.rs`, `sight_mask.wesl`, `radiance/{cascade,gather}.wesl` |
-| 3 | Buildings with roofs, walls, ramparts, fences, furniture and decor cast (boxes from `Level::wall_bars` and `furniture::Part`s) | `sun_shadows/`, `radiance/walls.rs`'s bar code shared |
+| 2 | **Sun shadows** (built): the shadow light, receiving in the shaders, the setting; trees and plants cast | new `dungeon_map/sun_shadows/`, `daylight/outside.rs`, `trees.rs`, `fruit.rs`, `sight_mask.wesl`, `radiance/{cascade,gather}.wesl` |
+| 3 | **Buildings** (built) with roofs, walls, ramparts, fences, hedges, furniture and decor cast | `sun_shadows/standing.rs`, `mesh/casting.rs`, `walls/casting.rs`, `decor.rs` |
 | 4 | Creatures and players cast (same skinned mesh and joints); models receive | `view3d/token/model.rs`, `model_light.wesl` |
 | 5 | **Lamp shadows** from trunks, standing barrels, wardrobes and tall racks | new `radiance/blockers.rs`, `radiance/scene.rs` |
 | 6 | Creatures block lamps: softened edges, screenshots and a short run for the owner before merging; dropped if it shimmers | `radiance/blockers.rs`, `direct.wesl` |
@@ -46,6 +46,12 @@ One Bevy `DirectionalLight` with a shadow map, used only for its shadow (next to
 - **Receivers:** cascade 0 writes "under the sky" in its unused alpha, `gather.wesl` passes it on in the light picture's alpha, and `sight_mask.wesl` and `model_light.wesl` take away the brightest body's share of the sky's light where the shadow map says shaded. Lamps, bounces and indoor light stay as they are.
 - **Strength** is that body's share of the sky's light, faded by cloud, so overcast days leave mostly the soft patches. None in the Hall, underground or during lightning.
 - **Direction** from `OutsideLight` (which gains the body's height and share), capped for low sun, eased over about a second when the game hour changes; at once with Reduce Motion.
+- **As built (PR 2):** `dungeon_map/sun_shadows/`. Bevy gives a view the lights that share a render layer with it, and a light's shadow map the things that share one with the light. So the light is on `view3d::SHADOW_VIEW_LAYER` (2, which the camera is on too, with nothing on it) and the casters' own layer (3), never on the scene's: nothing casts but the copies made by `CasterMaterial::casting`. PRs 3 and 4 only need to spawn more of those. The shader side is `sun_shade.wesl`'s `shaded`, which `model_light.wesl` can import (PR 4).
+- A shadow takes 0.6 (`SHADE`) of the body's light, the rest coming from the sky all round, worked out from the light as shown (at least Brightness's least light, which is well over most moons' at night, so moonlight's shadows would otherwise vanish). Faces turned from the light are wholly in it, eased over the last few degrees (`GRAZING`).
+- **What stands (PR 3):** one shadow-only mesh for the player's own floor and one for each storey over it (`sun_shadows/standing.rs`), built from the level by `mesh::Casting`, never from the drawn meshes, which are cut down near the player and lack the sides nobody sees. Walls and openings have casters of their own (`walls/casting.rs`: full-height bars, with the holes of windows and open doors); ramparts, fences, pens, hedges, furniture and towns' buildings with their roofs are built by the same code as is drawn, into meshes only the shadow light sees (`Scene::casting` makes a town's buildings whole whatever the camera). Faces flat on the ground are left out.
+- Only remembered cells cast, and only those out in the open or beside it: indoors nothing takes the sun, so a wall further in would cost for nothing. A town's building casts whole once any of it was seen, as it is drawn. None in caves, whose open cells are holes in their roofs, and none for a storey the client doesn't have.
+- They are built again when the level, the storeys above or the ground change, or when what is remembered grows by a cell something stands on; never for the camera.
+- A wall's top takes its shade as if at full height (`sight_mask.wesl`), as a wall cut down near the player lies inside its own caster.
 - **Setting:** the existing Graphics › Shadows (Off, Low, High) covers sites too, with the same 1024 / 2048 map. Off keeps the soft patches.
 
 ## Lamp shadows (PRs 5 and 6)
@@ -54,7 +60,7 @@ Blockers drawn black into radiance's raw scene beside the walls, so both direct 
 
 ## Risks to settle early
 
-- **Web:** WebGL 2 allows one directional light and one cascade, and `item_art`'s picture lights could take that place. The shader must look for a light with shadows on and otherwise draw none, leaving the soft patches. PR 2 checks this first.
+- **Web (settled in PR 2 from Bevy 0.20's source; not tried in a browser):** WebGL 2 allows one directional light and one cascade a view. Bevy sorts out the lights not sharing a layer with a view before it counts them, so `item_art`'s picture lights (layers 16 up) never take the site view's place, and one cascade is used everywhere. The shader still looks for a light with shadows on and otherwise draws none, leaving the soft patches.
 - **Cost:** a remembered wood can hold thousands of trees. Casters share meshes and one material, and the shadow distance is held to the view. If High adds more than about 2 ms in woodland, use simpler crown meshes.
 - **Speckling or gaps at feet:** tune the light's bias. Trees don't shade themselves.
 

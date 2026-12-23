@@ -20,6 +20,7 @@ use shared::vegetable::Vegetables;
 use super::cell_centre;
 use super::field::CROP_STAGES;
 use super::herbs::HerbMaterials;
+use super::sun_shadows::CasterMaterial;
 use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{
     CropGrowthShift, CurrentDungeon, DrawOrigin, DrawnGround, GroundShade, MapPosition,
@@ -60,7 +61,7 @@ pub(super) fn update_vegetables(
         Res<VegetableShowcase>,
     ),
     player: Single<&MapPosition, With<Player>>,
-    materials: Res<HerbMaterials>,
+    (materials, caster): (Res<HerbMaterials>, Res<CasterMaterial>),
     mut models: ResMut<VegetableModels>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut drawn: ResMut<DrawnVegetables>,
@@ -115,6 +116,7 @@ pub(super) fn update_vegetables(
         let Some(model) = models.get(def, stage, variant, &mut meshes) else {
             continue;
         };
+        let shadow = caster.casting(&model.fill);
         let cell = commands
             .spawn((
                 GroundShade::Leaves(model.fill.clone()),
@@ -124,6 +126,7 @@ pub(super) fn update_vegetables(
                 MeshMaterial3d(materials.fill.clone()),
                 NotShadowCaster,
             ))
+            .with_child(shadow)
             .with_child((
                 Mesh3d(model.outline),
                 MeshMaterial3d(materials.outline.clone()),

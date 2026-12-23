@@ -15,6 +15,7 @@ pub use super::fixed_lights::{FixedGlows, GlowingCells, MovingGlows};
 use super::mesh::Surface;
 pub use super::sight_lines::{MaskArea, MaskPlaced};
 use super::sight_lines::{SurfaceMaterial, Takes};
+use super::sun_shadows::SunShade;
 use crate::common::{CurrentDungeon, RadianceLight, RadianceLit};
 
 mod colours;
@@ -77,20 +78,21 @@ pub(super) fn wanted(light: &RadianceLight, dungeon: &CurrentDungeon) -> Option<
     light.0.clone().filter(|_| !in_hall)
 }
 
-/// Gives the lit surfaces' materials radiance's light and the sky's, or
-/// takes them away.
+/// Gives the lit surfaces' materials radiance's light, the sky's and what the
+/// sun's shadows take from it, or takes them away.
 #[allow(clippy::type_complexity)]
 fn follow_radiance(
     (light, daylight, grid): (Res<RadianceLight>, Res<Daylight>, Res<ProbeGrid>),
+    shade: Res<SunShade>,
     dungeon: Res<CurrentDungeon>,
     surfaces: Option<Res<SurfaceMaterials>>,
     mut materials: ResMut<Assets<SurfaceMaterial>>,
-    mut given: Local<(Option<RadianceLit>, Vec3, ProbeGrid)>,
+    mut given: Local<(Option<RadianceLit>, Vec3, ProbeGrid, Vec3)>,
 ) {
     let Some(surfaces) = surfaces else {
         return;
     };
-    let wanted = (wanted(&light, &dungeon), daylight.sky, *grid);
+    let wanted = (wanted(&light, &dungeon), daylight.sky, *grid, shade.0);
     if *given == wanted {
         return;
     }
@@ -100,6 +102,7 @@ fn follow_radiance(
                 .extension
                 .set_light(wanted.0.as_ref(), takes(surface));
             material.extension.set_sky(wanted.1);
+            material.extension.set_sun_shade(wanted.3);
             if let Some(placed) = wanted.2.0 {
                 material.extension.place_radiance(placed.min, placed.size());
             }

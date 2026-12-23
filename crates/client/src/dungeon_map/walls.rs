@@ -18,6 +18,7 @@ use super::{CELL_SIZE, WALL_HEIGHT};
 // Split into files (`cargo xtask lint` keeps files small).
 mod battlements;
 mod build;
+mod casting;
 mod door_leaf;
 mod faces;
 mod floor;
@@ -39,6 +40,7 @@ mod wall_quarter;
 
 use build::Tile;
 pub use build::{build_opening, build_wall};
+pub use casting::{cast_opening, cast_wall};
 pub use door_leaf::build_secret_door;
 pub use gate_leaf::build_gate_leaf;
 pub use layers::{Layer, Layers};

@@ -94,7 +94,7 @@ pub(super) static GRAPHICS: Template = html!(
           <span id="brightness_percent" width="60"/>
         </span>
         <span class="labelled" nowrap
-              title="Shadows cast by the sun or moons on the world map. Low has softer edges; Off saves graphics power. A medium difference.">
+              title="Shadows cast by the sun or brightest moon, on the world map and out in the open in places you visit. Low has softer edges; Off saves graphics power. A medium difference.">
           <label for="shadows" width="240">Shadows</label>
           <select id="shadows" width="200">
             <option>Off</option>

@@ -9,6 +9,7 @@ use bevy::prelude::*;
 use shared::rng::Seed;
 
 use super::super::cell_centre;
+use super::super::sun_shadows::CasterMaterial;
 use super::super::{CELL_SIZE, DungeonScene, Shown};
 use super::{HerbMaterials, shown_stage};
 use crate::common::{
@@ -51,7 +52,7 @@ pub(in crate::dungeon_map) fn update_herbs(
     (clock, shift, showcase): (Res<ServerClock>, Res<HerbGrowthShift>, Res<HerbShowcase>),
     (place, heights): (Res<WorldReturn>, Res<DrawnGround>),
     player: Single<&MapPosition, With<Player>>,
-    materials: Res<HerbMaterials>,
+    (materials, caster): (Res<HerbMaterials>, Res<CasterMaterial>),
     mut models: ResMut<PlantModels>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut drawn: ResMut<DrawnPatches>,
@@ -111,6 +112,7 @@ pub(in crate::dungeon_map) fn update_herbs(
             let transform = Transform::from_translation(foot)
                 .with_rotation(Quat::from_rotation_y(spot.turn))
                 .with_scale(Vec3::splat(spot.scale));
+            let shadow = caster.casting(&model.fill);
             let plant = commands
                 .spawn((
                     GroundShade::Leaves(model.fill.clone()),
@@ -119,6 +121,7 @@ pub(in crate::dungeon_map) fn update_herbs(
                     MeshMaterial3d(materials.fill.clone()),
                     NotShadowCaster,
                 ))
+                .with_child(shadow)
                 .with_child((
                     Mesh3d(model.outline),
                     MeshMaterial3d(materials.outline.clone()),

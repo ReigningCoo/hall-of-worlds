@@ -5,7 +5,7 @@ use bevy::prelude::*;
 
 use super::{
     blood, dressed, face_point, fog, grass, ground_shade, liquid, outdoor_ground, puddles, rain,
-    town, traps, wind,
+    sun_shadows, town, traps, wind,
 };
 
 /// Adds them.
@@ -21,5 +21,6 @@ pub(super) fn add(app: &mut App) {
         grass::GrassPlugin,
         wind::WindPlugin,
         ground_shade::GroundShadePlugin,
+        sun_shadows::SunShadowsPlugin,
     ));
 }

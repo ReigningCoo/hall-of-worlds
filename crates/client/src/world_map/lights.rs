@@ -61,10 +61,6 @@ pub(super) fn spawn(commands: &mut Commands) {
     }
 }
 
-/// Shadow map sizes for the Shadows setting's Low and High.
-const SHADOW_MAP_LOW: usize = 1024;
-const SHADOW_MAP_HIGH: usize = 2048;
-
 /// Every frame in this view: puts the lights where the suns and moons are.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn update(
@@ -85,10 +81,7 @@ pub(super) fn update(
     let sky = &sky.0;
     let graphics = &preferences.graphics;
     if let Some(mut map) = shadow_map {
-        let size = match graphics.shadows {
-            Shadows::Low => SHADOW_MAP_LOW,
-            Shadows::Off | Shadows::High => SHADOW_MAP_HIGH,
-        };
+        let size = graphics.shadows.map_size();
         if map.size != size {
             map.size = size;
         }

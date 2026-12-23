@@ -12,6 +12,7 @@ import bevy_pbr::render::{
 import super::liquid::{Look, liquid_texel};
 import super::mask_params::mask;
 import super::radiance::packing::read;
+import super::sun_shade::shaded;
 @if(VIEW_TRANSMISSION_TEXTURE) import super::haze::haze_fragment;
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var mask_picture: texture_2d<f32>;
@@ -188,19 +189,20 @@ fn ground_at(at: vec3<f32>, uv: vec2<f32>, plain: bool) -> Ground {
 }
 
 // Radiance cascades' light at a place on the floor (drawing-origin world `x`
-// and `z`), filtered between its probes.
-fn radiance_at(at: vec2<f32>) -> vec3<f32> {
+// and `z`), filtered between its probes; alpha is how far it is under the sky.
+fn radiance_at(at: vec2<f32>) -> vec4<f32> {
     let size = vec2<f32>(textureDimensions(radiance_light));
     let place = (at - mask.radiance_place.xy) * mask.radiance_place.zw * size - 0.5;
     let low = floor(place);
     let t = place - low;
     let most = vec2<i32>(size) - vec2<i32>(1);
-    var light = vec3<f32>(0.0);
+    var light = vec4<f32>(0.0);
     for (var corner = 0; corner < 4; corner++) {
         let offset = vec2<i32>(corner % 2, corner / 2);
         let texel = clamp(vec2<i32>(low) + offset, vec2<i32>(0), most);
         let weight = mix(1.0 - t.x, t.x, f32(offset.x)) * mix(1.0 - t.y, t.y, f32(offset.y));
-        light += read(textureLoad(radiance_light, texel, 0).rgb, mask.sky.w > 0.5) * weight;
+        let found = textureLoad(radiance_light, texel, 0);
+        light += vec4<f32>(read(found.rgb, mask.sky.w > 0.5), found.a) * weight;
     }
     return light;
 }
@@ -252,30 +254,33 @@ fn probe_spacing() -> f32 {
 // Radiance's light coming towards a face looking `facing`, read at `at`
 // (drawing-origin world `x` and `z`; a probe's spacing in front of the face,
 // so the probes it blends lie outside the wall), between the four nearest
-// probes, with the gather's gain and least light.
-fn radiance_towards(at: vec2<f32>, facing: vec2<f32>) -> vec3<f32> {
+// probes, with the gather's gain and least light; alpha as `radiance_at`'s.
+fn radiance_towards(at: vec2<f32>, facing: vec2<f32>) -> vec4<f32> {
     let probes = vec2<f32>(textureDimensions(radiance_light));
     let place = (at - mask.radiance_place.xy) * mask.radiance_place.zw * probes - 0.5;
     let low = floor(place);
     let t = place - low;
     let most = vec2<i32>(probes) - vec2<i32>(1);
     var sum = vec4<f32>(0.0);
+    var under_sky = 0.0;
     for (var corner = 0; corner < 4; corner++) {
         let offset = vec2<i32>(corner % 2, corner / 2);
         let probe = clamp(vec2<i32>(low) + offset, vec2<i32>(0), most);
         let weight = mix(1.0 - t.x, t.x, f32(offset.x)) * mix(1.0 - t.y, t.y, f32(offset.y));
         sum += probe_towards(probe, facing) * weight;
+        let first_ray = probe * vec2<i32>(mask.rays_read.xy);
+        under_sky += textureLoad(radiance_rays, first_ray, 0).a * weight;
     }
     let light = sum.rgb / max(sum.a, 0.0001) * mask.rays_read.z;
-    return max(light, vec3<f32>(mask.rays_read.w));
+    return vec4<f32>(max(light, vec3<f32>(mask.rays_read.w)), under_sky);
 }
 
 // The brightest of radiance's light either side of a place, two probes'
 // spacing away each way: for the tops of walls, inside which there is no
 // light to read.
-fn radiance_beside(at: vec2<f32>) -> vec3<f32> {
+fn radiance_beside(at: vec2<f32>) -> vec4<f32> {
     let away = probe_spacing() * 2.0;
-    var light = vec3<f32>(0.0);
+    var light = vec4<f32>(0.0);
     for (var side = 0; side < 4; side++) {
         var offset = vec2<f32>(away, 0.0);
         if side % 2 == 1 {
@@ -289,26 +294,35 @@ fn radiance_beside(at: vec2<f32>) -> vec3<f32> {
     return light;
 }
 
+// `light` with `shade` of the sun's or moon's part of the sky's light taken
+// away, as far as it is under the sky (alpha); lamps' light stays.
+fn without_sun(light: vec4<f32>, shade: f32) -> vec3<f32> {
+    return max(light.rgb - mask.sun_shade.rgb * light.a * shade, vec3<f32>(0.0));
+}
+
 // A face's light (`mask.radiance`), from its vertex colour, which holds only
 // its own tint and shading: radiance brings all the light. Upright faces take
 // what radiance sends towards them a probe's spacing in front of them, faces
 // up what it has where they are; the tops of walls (2) the brightest beside
-// them, roofs (3) the sky's light alone. The sky's light is in radiance's.
-fn lit_by_radiance(tint: vec3<f32>, at: vec2<f32>, normal: vec3<f32>) -> vec3<f32> {
+// them, roofs (3) the sky's light alone. The sky's light is in radiance's,
+// and `shade` (0 to 1) of the sun's part of it is taken away under the sky.
+fn lit_by_radiance(tint: vec3<f32>, at: vec2<f32>, normal: vec3<f32>, shade: f32) -> vec3<f32> {
     if mask.radiance > 2.5 {
-        return tint * with_ambient(mask.sky.rgb);
+        return tint * with_ambient(without_sun(vec4<f32>(mask.sky.rgb, 1.0), shade));
     }
+    // Radiance's light has the gather's gain, the sky's in it too.
+    let gained = shade * mask.rays_read.z;
     let flat = normal.xz;
     let upright = abs(normal.y) < UPRIGHT && dot(flat, flat) > 0.0001;
     if !upright {
         if mask.radiance > 1.5 {
-            return tint * with_ambient(radiance_beside(at));
+            return tint * with_ambient(without_sun(radiance_beside(at), gained));
         }
-        return tint * with_ambient(radiance_at(at));
+        return tint * with_ambient(without_sun(radiance_at(at), gained));
     }
     let facing = normalize(flat);
     let front = at + facing * probe_spacing();
-    return tint * with_ambient(radiance_towards(front, facing));
+    return tint * with_ambient(without_sun(radiance_towards(front, facing), gained));
 }
 
 // A colour in linear light as memory's sepia, its lightness kept.
@@ -387,6 +401,19 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     }
     // Sampled before anything can return, as derivatives need every fragment.
     let normal = normalize(in.world_normal);
+    var shade = 0.0;
+    if mask.sun_shade.r + mask.sun_shade.g + mask.sun_shade.b > 0.0 {
+        var place = in.world_position;
+        @if(VERTEX_UVS_B) {
+            // A wall's top as where it would be at full height: one cut down
+            // near the player is inside what throws the wall's shadow.
+            let up = place.y - in.uv_b.x > RAISED && normal.y > RAISED_NORMAL;
+            if up && mask.radiance > 1.5 && mask.radiance < 2.5 {
+                place.y = max(place.y, in.uv_b.x + CELL);
+            }
+        }
+        shade = shaded(place, normal, in.position.xy);
+    }
     let at = in.world_position.xz + normal.xz * IN_FRONT;
     let place = (at - mask.origin) * mask.per_unit;
     let in_sight = textureSample(mask_picture, mask_sampler, place).r > 0.5;
@@ -409,7 +436,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     var input = in;
     @if(VERTEX_COLORS) {
         if mask.radiance > 0.5 {
-            let lit = lit_by_radiance(in.color.rgb, in.world_position.xz, normal);
+            let lit = lit_by_radiance(in.color.rgb, in.world_position.xz, normal, shade);
             input.color = vec4<f32>(lit, in.color.a);
         }
     }
