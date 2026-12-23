@@ -872,6 +872,23 @@
         other_bands: Rival,
         bands: [(key: "wake", weight: 1)],
     ),
+    // A pair of mute swans minds its own business; with cygnets (placed by
+    // `mob::family`) the parents guard them and the cygnets keep away.
+    (
+        kind: MuteSwan,
+        temper: Neutral,
+        drives: (aggression: 60, courage: 80, curiosity: 40, wander: 40, cohesion: 80, guarding: 90, desire: 70),
+        defends: Allies,
+        alarm: Some((call: "hiss", loudness: 12)),
+        fears_fire: true,
+        desires: [Food],
+        bullies: true,
+        bands: [
+            (key: "pair", weight: 1),
+            (key: "family", placed: true, temper: Some(Territorial), allies: [MuteSwan]),
+            (key: "cygnets", placed: true, temper: Some(Timid), allies: [MuteSwan]),
+        ],
+    ),
     (
         kind: Bat,
         temper: Territorial,

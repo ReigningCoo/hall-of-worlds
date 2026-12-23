@@ -31,6 +31,11 @@ pub struct Sneaks;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Flies(pub shared::flight::Flight);
 
+/// How old a mob seen is (`EntityLook::stage`), on its `Other`: a mute swan
+/// raises its wings for its cygnets' sake (`animation`'s `busking`).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AtStage(pub shared::livestock::Stage);
+
 /// Someone's companion seen (`EntityLook::companion`), on its `Other`: whose,
 /// what kind, and whether knocked out. Named over its token, a dot of its own
 /// colour on the maps.

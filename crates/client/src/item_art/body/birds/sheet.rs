@@ -18,14 +18,18 @@ pub(super) struct Point {
 /// Columns, each of as many points.
 pub(super) struct Sheet(pub(super) Vec<Vec<Point>>);
 
+/// How light a feather is underneath.
+pub(super) const BELOW: u8 = 200;
+
 impl Sheet {
-    /// Adds it, this thick in the middle, its underside through these rows, each face in
-    /// the shade of its column and row (a share of the feathers' own colour).
+    /// Adds it, this thick in the middle, its underside through these rows in one shade,
+    /// each face above in that of its column and row (a share of the feathers' own
+    /// colour).
     pub(super) fn add(
         &self,
         feathers: &mut Shaped,
         thick: f32,
-        under: &[usize],
+        (under, below): (&[usize], u8),
         shade: impl Fn(usize, usize) -> u8,
     ) {
         let rows: Vec<usize> = (0..self.0[0].len()).collect();
@@ -52,7 +56,7 @@ impl Sheet {
                         point(column, pair[1]),
                     ];
                     let light = match side < 0.0 {
-                        true => 200,
+                        true => below,
                         false => shade(column, pair[0]),
                     };
                     quad(feathers, corners, light);

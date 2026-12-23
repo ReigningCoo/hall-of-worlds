@@ -30,7 +30,14 @@ impl Layout {
         Some(match stage {
             Stage::Adult => grown,
             Stage::Young => young(),
-            Stage::Juvenile => Layout::blend(&young(), &grown, JUVENILE_GROWN),
+            Stage::Juvenile => {
+                let mut half = Layout::blend(&young(), &grown, JUVENILE_GROWN);
+                if kind == CreatureKind::MuteSwan {
+                    // Its bill still grey, with nothing over it.
+                    half.parts.knob = 0;
+                }
+                half
+            }
         })
     }
 }

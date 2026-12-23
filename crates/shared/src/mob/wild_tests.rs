@@ -75,7 +75,7 @@ fn blocks_have_one_kind_each_besides_prey_and_the_same_every_time() {
             wild_spawns(seed, block, &level, boreal, Roster::EVERY, None)
         );
         let pack = own(herd.clone());
-        assert!(pack.len() <= (HERD.1 + MOST_YOUNG) as usize);
+        assert!(pack.len() <= (HERD.1 + family::MOST_YOUNG) as usize);
         let kind = pack.first().map(|mob| mob.kind);
         assert!(pack.iter().all(|mob| Some(mob.kind) == kind));
         // Any others are one herd of its prey.
@@ -124,7 +124,10 @@ fn water_birds_only_by_water() {
     let water_bird = |kind| {
         matches!(
             kind,
-            CreatureKind::Duck | CreatureKind::MuscovyDuck | CreatureKind::Goose
+            CreatureKind::Duck
+                | CreatureKind::MuscovyDuck
+                | CreatureKind::Goose
+                | CreatureKind::MuteSwan
         )
     };
     let dry = herds(9, &open_block(), grass, 300);

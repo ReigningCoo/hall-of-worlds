@@ -6,7 +6,8 @@
 //! `common::Sneaking`, others' `common::Sneaks`), idle motion on top of it (an ooze's or a slime's wobble, `wobble`), sitting when still on a seat (`Sitting`), then an
 //! action (`action`, from the owner's `common::Acting`) taking the arms and
 //! trunk while the legs keep walking, what the server says they are busy at
-//! (`Doing`), a flyer's height and wing beats (`flight`), and a flinch when harmed.
+//! (`Doing`), a swan's own poses (`swan`), a flyer's
+//! height and wing beats (`flight`), and a flinch when harmed.
 
 use std::f32::consts::TAU;
 
@@ -17,12 +18,14 @@ use super::action::{
     Doing, Flinching, Shaking, Sitting, SpellCast, act, casting, doing, flinch_pose, on_seat,
     seated, shake_pose,
 };
+use super::busking::Busking;
 use super::flight::{Beat, fly};
 use super::footfall::came_down;
 use super::gait::{Body, sneak, walk};
 use super::idle::idle;
 use super::posture::carry;
 use super::stride::Walker;
+use super::swan::{Swan, swan, wing_beating};
 use super::wobble::wobble;
 use crate::common::{
     Acting, CurrentDungeon, Flies, Footfall, GameView, Lying, MapPosition, Other, Preferences,
@@ -31,6 +34,8 @@ use crate::common::{
 use crate::player::Player;
 use crate::view3d::{MODEL_SCALE, ModelAnchor, ModelJoint, TokenView};
 use shared::ability::Ability;
+use shared::clearance::swims_in;
+use shared::creature::CreatureKind;
 
 /// The models' joints, apart from the anchors and token views whose places are read.
 type Joints<'w, 's> = Query<
@@ -53,6 +58,7 @@ type Owners<'w, 's> = Query<
             Option<&'static Flinching>,
             Option<&'static Shaking>,
             Option<&'static Flies>,
+            Has<Busking>,
         ),
         Option<&'static Doing>,
         Option<&'static MapPosition>,
@@ -167,7 +173,7 @@ pub(super) fn animate(
             true => wobble(&walker, now, frozen.phase.is_none()),
             false => Vec3::ONE,
         };
-        if let Ok((acting, cast, other, (flinching, shaking, flies), busy, at)) =
+        if let Ok((acting, cast, other, (flinching, shaking, flies, busking), busy, at)) =
             owners.get(view.owner)
         {
             let kind = other.map(|other| other.kind);
@@ -221,6 +227,16 @@ pub(super) fn animate(
                 seed,
                 still,
             };
+            if kind == Some(CreatureKind::MuteSwan) {
+                let on = Swan {
+                    on_water: at.is_some_and(|at| inside && swims_in(&dungeon.level, at.x, at.y)),
+                    busking,
+                    striking: wing_beating(acting, frozen.act, now),
+                    seconds,
+                    now,
+                };
+                swan(&mut pose, rig, &mut walker, on);
+            }
             fly(&mut pose, rig, flies.map(|f| f.0), &mut walker.aloft, beat);
             if let Some(&Flinching(since)) = flinching
                 && let Some((flinch, weight)) = flinch_pose(&body, count, now - since)

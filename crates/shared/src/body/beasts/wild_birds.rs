@@ -5,7 +5,7 @@
 //! head is a marking.
 
 use super::super::parts::{Ears, Feet, NONE, Parts, Snout, Tail, Wings};
-use super::drawn_heads::CAT_HEAD;
+use super::drawn_heads::{CAT_HEAD, DUCK_HEAD};
 use super::sexes::{Sex, Sexes};
 use super::{Beast, Bird, CHICKEN_HEAD, Plan};
 
@@ -148,6 +148,45 @@ pub(super) const VULTURE: Beast = Beast {
         ..WILD_BIRD
     },
     sexes: None,
+};
+
+/// Swans: cobs bigger, with a much bigger knob on the bill.
+const SWANS: Sexes = Sexes {
+    male: Sex {
+        knob: 34,
+        size: 1060,
+        ..Sex::of(NONE)
+    },
+    female: Sex {
+        knob: 17,
+        size: 940,
+        ..Sex::of(NONE)
+    },
+};
+
+/// A mute swan: twice a goose's height with its long neck up, its body deep
+/// over short legs, a black knob over its bill and a pointed tail.
+pub(super) const MUTE_SWAN: Beast = Beast {
+    name: "Mute swan",
+    plan: Plan::Bird(Bird {
+        hips: 330,
+        body: (520, 68),
+        barrel: (180, 205),
+        leg: 30,
+        neck: (500, 4, 38),
+        head: (150, 20, &DUCK_HEAD),
+    }),
+    parts: Parts {
+        snout: Snout::Bill,
+        snout_length: 95,
+        knob: 24,
+        feet: Feet::Webbed,
+        wings: Wings::Folded,
+        tail: 120,
+        tail_shape: Tail::Fan,
+        ..NONE
+    },
+    sexes: Some(SWANS),
 };
 
 /// A bat: a small furred body on short legs, a fox-like face with tall ears,

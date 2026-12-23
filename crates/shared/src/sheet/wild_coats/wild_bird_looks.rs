@@ -20,6 +20,7 @@ pub(in super::super) fn wild_feathers(kind: CreatureKind) -> Option<&'static [Ch
         Hawk => HAWK,
         Owl => OWL,
         Vulture => VULTURE,
+        MuteSwan => MUTE_SWAN,
         _ => return None,
     })
 }
@@ -84,6 +85,13 @@ const OWL: &[Choice] = &[
 const VULTURE: &[Choice] = &[
     colour("Tawny", [160, 128, 90]),
     colour("Black", [40, 36, 36]),
+];
+
+/// White, or very rarely (`mob::looks`) a melanistic one's sooty black, its
+/// bill as orange as any.
+const MUTE_SWAN: &[Choice] = &[
+    colour("White", [246, 246, 242]),
+    colour("Black", [38, 36, 38]),
 ];
 
 /// Plain, or (the grey ones) a hooded crow's black hood.

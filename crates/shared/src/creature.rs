@@ -48,7 +48,7 @@ pub use size::Size;
 
 impl CreatureKind {
     /// Every kind, alphabetically.
-    pub const ALL: [Self; 78] = [
+    pub const ALL: [Self; 79] = [
         Self::Alpaca,
         Self::Antelope,
         Self::BactrianCamel,
@@ -104,6 +104,7 @@ impl CreatureKind {
         Self::Minotaur,
         Self::Mule,
         Self::MuscovyDuck,
+        Self::MuteSwan,
         Self::Ooze,
         Self::Orc,
         Self::Owl,

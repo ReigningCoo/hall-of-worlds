@@ -13,7 +13,7 @@ use shared::sheet::Feeling;
 use super::choice::hurt;
 use super::cornered::is_cornered;
 use super::doubling_back::walk_towards;
-use super::moves::nearest_free;
+use super::nearest_free::nearest_free;
 use super::{Doing, Maps, Mob, Spot, THINKING_COST, Taken, cells_apart};
 
 /// It never breaks out more surely than this, in percent a turn cornered.

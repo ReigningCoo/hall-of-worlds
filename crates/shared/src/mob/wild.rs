@@ -3,6 +3,7 @@
 //! `wild_shares`), from the secret seed and the block's position alone, so a
 //! block let go and made again has them back as they were.
 
+use super::family;
 use super::herd::{Age, Herd};
 use super::raid::{AMBUSH_MEMBERS, AMBUSH_ROLL, Raid, ambush_den};
 use super::roster::Roster;
@@ -17,7 +18,7 @@ use crate::climate::Biome;
 use crate::dungeon::Level;
 use crate::gender::Gender;
 use crate::id::Id;
-use crate::livestock::Carcass;
+use crate::livestock::stages_of;
 use crate::rng::Seed;
 use crate::sheet::{Attributes, Build};
 use crate::wilderness::BlockPos;
@@ -52,9 +53,6 @@ const DESERT_EMPTY_PERCENT: u64 = 75;
 
 /// How many herds of kept animals' kinds out of 100 have young with them.
 const YOUNG_PERCENT: u64 = 40;
-
-/// The most young with a herd.
-const MOST_YOUNG: u64 = 2;
 
 /// Which of a block's rolls is its band's number.
 const BAND_ROLL: i64 = 90;
@@ -160,13 +158,11 @@ impl Block<'_> {
         let (seed, block, level) = (self.seed, self.block, self.level);
         let kind = resident.kind;
         // Some leave their young as they hatch (snakes).
-        let stages = Carcass::of_kind(kind)
-            .and_then(|animal| animal.stages)
-            .filter(|_| !kind.leaves_young());
+        let stages = stages_of(kind).filter(|_| !kind.leaves_young());
         let (fewest, most) = resident.pack;
         let grown = fewest + roll(100 + first) % (most - fewest + 1);
         let young = if stages.is_some() && roll(101 + first) % 100 < YOUNG_PERCENT {
-            1 + roll(102 + first) % MOST_YOUNG
+            family::young_with(kind, roll(102 + first))
         } else {
             0
         };
@@ -177,7 +173,6 @@ impl Block<'_> {
             Some(key) => Band::placed(Seed::new(roll(BAND_ROLL + first)), key),
             None => Band(roll(BAND_ROLL + first)),
         });
-        let banded = Member { kind, band };
         let mut mobs: Vec<Spawn> = Vec::new();
         for index in 0..(grown + young) as i64 {
             let member = first + index;
@@ -187,6 +182,8 @@ impl Block<'_> {
                 _ if index < grown as i64 => Age::Grown,
                 _ => Age::Young,
             };
+            let band = family::band(kind, band, age, roll(BAND_ROLL + first));
+            let banded = Member { kind, band };
             let Some(number) = herd.number(member, age, stages) else {
                 continue;
             };
@@ -203,6 +200,7 @@ impl Block<'_> {
             let gender = match Gender::rolled(own(61)) {
                 // A herd with young is led by their mother.
                 _ if young > 0 && index == 0 => Gender::Female,
+                _ if family::pairs(kind) => family::of_pair(index, own(63)),
                 // Nothing gelds wild animals.
                 Gender::Neutral if resident.form == Form::Wild => {
                     [Gender::Male, Gender::Female][(own(63) % 2) as usize]

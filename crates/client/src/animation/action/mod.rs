@@ -35,4 +35,4 @@ pub(super) use flinch::{Flinching, flinch_pose, notice_flinches};
 use melee::melee;
 pub(super) use shake::{Shaking, notice_shakes, shake_pose};
 pub(super) use take::take_acting;
-use timing::moment;
+pub(super) use timing::moment;

@@ -68,6 +68,7 @@ impl Selector for CreatureKind {
             Goat => "goat",
             Goblin => "goblin",
             Goose => "goose",
+            MuteSwan => "mute-swan",
             Guineafowl => "guineafowl",
             Halfling => "halfling",
             Horse => "horse",

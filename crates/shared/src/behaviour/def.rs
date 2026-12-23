@@ -125,6 +125,10 @@ pub struct BehaviourDef {
     /// a bag is, and eats from there a while.
     #[serde(default)]
     pub scavenges: bool,
+    /// Whether it bullies its own kind over food: one that takes some gives
+    /// another close by a peck, for show, harming nobody (mute swans).
+    #[serde(default)]
+    pub bullies: bool,
     /// When it is out and about (Bestiary plan PR 18): out of its hours it
     /// roosts.
     #[serde(default)]

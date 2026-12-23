@@ -114,6 +114,6 @@ pub(super) fn build(details: &mut Shaped, layout: &Layout, shape: &HeadShape, fa
             Vec3::new(knob * 0.5, knob * 0.6, knob * 0.7),
         );
         details.add_smooth(lump);
-        details.paint(beak.colour);
+        details.paint(beak.cere.unwrap_or(beak.colour));
     }
 }

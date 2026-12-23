@@ -4,10 +4,11 @@
 
 use shared::creature::Temper;
 use shared::dungeon::{Level, line_is_clear};
-use shared::movement::mob_can_stand;
+use shared::movement::mob_can_stand_by;
 use shared::sheet::Feeling;
 
-use super::{Mob, Spot, Taken, cells_apart, nearest_free};
+use super::nearest_free::nearest_free_by;
+use super::{Mob, Spot, Taken, cells_apart};
 
 /// How far round its home a territorial mob counts as its own, in cells.
 pub(super) const TERRITORY: i64 = 6;
@@ -55,10 +56,11 @@ pub(super) fn guard_cell(
 ) -> (i64, i64) {
     let spot = guard_spot(mob.home, intruder);
     let others = |cell: (i64, i64)| cell != mob.position && taken.contains(&cell);
-    if mob_can_stand(level, spot.0, spot.1) && !others(spot) {
+    let footing = mob.mover().1;
+    if mob_can_stand_by(level, footing, spot.0, spot.1) && !others(spot) {
         return spot;
     }
-    nearest_free(level, spot, others).unwrap_or(mob.home)
+    nearest_free_by(level, footing, spot, others).unwrap_or(mob.home)
 }
 
 /// Where to stand against someone: between them and home, at the territory's edge,

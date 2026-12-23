@@ -1,9 +1,9 @@
-//! A mob's steps: taking them, wandering, acting, and finding a free cell.
+//! A mob's steps: taking them, wandering and acting.
 
 use shared::clearance::check_segment_by;
 use shared::dungeon::{Level, line_is_clear};
 use shared::energy::{site_move_cost, site_step_cost};
-use shared::movement::{Step, mob_can_stand, mob_step_sized_by};
+use shared::movement::{Step, mob_step_sized_by};
 use shared::rng::Seed;
 use shared::spot::Spot as Units;
 use std::collections::BTreeSet;
@@ -278,22 +278,4 @@ pub(super) fn act(
             walked.unwrap_or(THINKING_COST)
         }
     }
-}
-
-/// The nearest walkable cell to this one that isn't taken, not far off.
-pub(super) fn nearest_free(
-    level: &Level,
-    cell: (i64, i64),
-    taken: impl Fn((i64, i64)) -> bool,
-) -> Option<(i64, i64)> {
-    const FURTHEST: i64 = 8;
-    (1..=FURTHEST).find_map(|reach| {
-        (-reach..=reach).find_map(|dy| {
-            (-reach..=reach).find_map(|dx| {
-                let spot = (cell.0 + dx, cell.1 + dy);
-                let on_edge = dx.abs().max(dy.abs()) == reach;
-                (on_edge && mob_can_stand(level, spot.0, spot.1) && !taken(spot)).then_some(spot)
-            })
-        })
-    })
 }

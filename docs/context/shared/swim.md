@@ -9,6 +9,7 @@ Swimming mobs (bestiary PR 19): which kinds live only in the water and what that
 ## Public API
 
 - `swims(kind)`: a beast on `body::Plan::Fish`; `mob::kind_footing` gives it `clearance::Footing::Aquatic`. The fish, eel and shark (PR 20).
+- `paddles(kind)`: the mute swan, at home on the water and on land alike: `mob::kind_footing` gives it `Footing::Swims`, by which mobs may stand in deep water (`movement`'s `sized_step.rs`). It is no swimmer (`swims` is false), so blows reach it from the bank, and the server moves it over water as quickly as over land (`entities/on_ground.rs`).
 - `in_water(level, at)`: someone standing in a wet cell (`Cell::is_wet`: deep water, shallows, mud), wading or swimming. `combat::in_reach` lets blows pass between a swimmer (`Body::swimming`) and someone else only while the other is in the water.
 
 ## Depends on

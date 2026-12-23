@@ -205,7 +205,11 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             }
             // Slower up and down hills and through shallows.
             let cost = match crossing {
-                None => on_ground(level, relief.as_ref(), (was_spot, mob.spot), cost),
+                None => {
+                    let paddles = shared::swim::paddles(mob.kind);
+                    let moved = (was_spot, mob.spot);
+                    on_ground(level, relief.as_ref(), moved, (cost, paddles))
+                }
                 Some(_) => cost,
             };
             // One with hands that came to a closed door opens it instead.

@@ -16,7 +16,7 @@ impl CreatureKind {
         use CreatureKind::*;
         match self {
             Alpaca | BactrianCamel | Boar | Cattle | Chicken | Coo | Deer | Donkey | Dromedary
-            | Duck | Fox | Goat | Goose | Guineafowl | Hare | Horse | Llama | Mule
+            | Duck | Fox | Goat | Goose | Guineafowl | Hare | Horse | Llama | MuteSwan | Mule
             | MuscovyDuck | Pig | Pigeon | Quail | Rabbit | Reindeer | Sheep | Turkey
             | WaterBuffalo | Wolf | Yak | GiantAnt | Bear | Leopard | Lion | Lynx | Tiger
             | Antelope | Bison | Elk | Hyena | Jackal | WildDog | Crocodile | GiantLizard

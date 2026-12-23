@@ -20,6 +20,7 @@ pub(super) const BAT: Kind = Kind {
         root: 0.95,
         taper: 1.6,
         throat: 0.0,
+        back: 1.0,
         sway: 0.0,
         skull: [1.0; 3],
         boots: 0.0,
@@ -42,6 +43,7 @@ pub(super) const BAT: Kind = Kind {
         disc: false,
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         colour: TOES,
         thick: 0.8,
@@ -62,6 +64,7 @@ pub(super) const BAT: Kind = Kind {
         fingers: 0.0,
         swept: 0.1,
         bars: false,
+        even: false,
     },
 };
 

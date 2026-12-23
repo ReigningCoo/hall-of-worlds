@@ -1,10 +1,12 @@
 //! Mobs' moves on a level's own ground: slower up and down slopes and through
-//! shallows, by the same shared rule as players' (`movement::LevelWay`).
+//! shallows, by the same shared rule as players' (`movement::LevelWay`); a
+//! swan on the water (`swim::paddles`) swims it as quickly as it walks.
 
 use shared::dungeon::Level;
 use shared::movement::{Gait, LevelWay};
 use shared::relief::Relief;
 use shared::spot::Spot;
+use shared::swim::in_water;
 
 /// What a mob's move from `from` to `to`, costing `cost` on flat dry ground
 /// (squeezes and all), takes on this level's ground: `cost` in proportion to
@@ -14,10 +16,10 @@ pub(super) fn on_ground(
     level: &Level,
     relief: Option<&Relief>,
     (from, to): (Spot, Spot),
-    cost: u32,
+    (cost, paddles): (u32, bool),
 ) -> u32 {
     let length = from.distance(to);
-    if length == 0 {
+    if length == 0 || (paddles && in_water(level, from) && in_water(level, to)) {
         return cost;
     }
     let way = LevelWay {
