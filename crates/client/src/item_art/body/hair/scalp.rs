@@ -48,13 +48,24 @@ pub(super) fn hairline(skull: &Skull, turn: f32) -> f32 {
     let next = next.unwrap_or(HAIRLINE.len() - 1).max(1);
     let (from, to) = (HAIRLINE[next - 1], HAIRLINE[next]);
     let rise = from.1 + (to.1 - from.1) * (round - from.0) / (to.0 - from.0);
-    skull.on_face(round, rise, 0.0).y
+    skull.on_face(round, rise + higher(skull, round), 0.0).y
+}
+
+/// How much higher than a plain head's its hair begins here.
+fn higher(skull: &Skull, round: f32) -> f32 {
+    let Some(face) = &skull.face else {
+        return 0.0;
+    };
+    let [front, temple] = face.features.hairline;
+    let near = |middle: f32, wide: f32| (-((round - middle) / wide).powi(2)).exp();
+    front * near(0.0, 22.0) + temple * near(42.0, 18.0)
 }
 
 /// Close hair: over the scalp to the hairline, thinning into the skin there.
 fn close(triangles: &mut Vec<Triangle>, skull: &Skull, cover: &Cover) {
     let crown = skull.middle + Vec3::Y * (skull.up + GROW);
     let column = |(turn, edge): (f32, f32)| {
+        let edge = edge + higher(skull, turn.abs());
         let top = match cover.rim {
             Some(_) => {
                 let rim = cover.rim_at(turn.to_radians());

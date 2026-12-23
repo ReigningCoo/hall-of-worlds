@@ -13,10 +13,11 @@ use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 use shared::body::{Layout, Limb, Role};
 
-use super::{Shaped, Skin, arms, coat_shape, features, humps, limb_of, shell, skin};
+use super::{Shaped, Skin, Triangle, arms, coat_shape, features, humps, limb_of, shell, skin};
 use crate::item_art::hand::Ends;
 
 mod arm;
+pub(super) mod build;
 mod cut;
 pub(super) mod ear;
 mod foot;
@@ -24,12 +25,13 @@ mod hand;
 pub(super) mod head;
 mod leg;
 mod oval;
+mod tail;
 mod tube;
 pub(in crate::item_art) mod underwear;
 
 use cut::{Cut, Edge};
 use foot::BareFoot;
-pub(super) use foot::horny;
+pub(super) use foot::{feet_hair, horny};
 use hand::BareHand;
 
 /// The body but its arms, its arms, which a dressed body bends apart (`build_apart`),
@@ -42,8 +44,8 @@ pub(super) fn build_apart(layout: &Layout, top: bool, ends: Ends) -> [Shaped; 3]
     coat_shape::fleece(&mut smooth, layout);
     shell::shell(&mut smooth, layout);
     humps::build(&mut smooth, layout);
-    if head::shape(layout).is_none() {
-        super::head_of(&mut smooth, layout);
+    if let Some(shape) = skin::beast_shape(layout).filter(|_| !ends.ears_hidden) {
+        smooth.extend(super::details::ears(layout, &shape));
     }
     if let Some(ear) = ear::Ear::of(layout).filter(|_| !ends.ears_hidden) {
         rest.add_smooth(super::details::on_both(ear.skin()));
@@ -61,13 +63,15 @@ pub(super) fn build_apart(layout: &Layout, top: bool, ends: Ends) -> [Shaped; 3]
                 }
             }
             Role::Leg if skin::has_bones(limb) => {
-                BareFoot::of(layout, limb).toes(&mut rest, ends.hide_feet(layout));
+                BareFoot::of(layout, limb, ends).toes(&mut rest, ends.hide_feet(layout));
             }
             // A limb of the body it is changing from or into.
             _ => limb_of(&mut smooth, layout, limb),
         }
     }
-    features::rear(&mut smooth, layout);
+    if skin::person_tail(layout).is_none() {
+        features::rear(&mut smooth, layout);
+    }
     rest.add_smooth(smooth);
     [rest, arms, underwear]
 }
@@ -76,7 +80,7 @@ pub(super) fn build_apart(layout: &Layout, top: bool, ends: Ends) -> [Shaped; 3]
 const REMEMBERED: usize = 64;
 
 thread_local! {
-    static SKINS: RefCell<HashMap<Layout, Trunk>> = RefCell::default();
+    static SKINS: RefCell<HashMap<(Layout, bool), Trunk>> = RefCell::default();
 }
 
 /// The skin of a trunk, neck and the tops of its limbs, and the edge it is cut at for
@@ -84,26 +88,33 @@ thread_local! {
 type Trunk = (Shaped, Vec<Vec<Edge>>);
 
 /// `trunk`, remembered: a crowd shares a few bodies, each dressed in its own things,
-/// and the skin is most of the work.
-fn remembered(layout: &Layout) -> Trunk {
+/// and the skin is most of the work. Its face is apart behind a closed helmet.
+fn remembered(layout: &Layout, masked: bool) -> Trunk {
+    let key = (*layout, masked);
     SKINS.with_borrow_mut(|skins| {
         // Steps of a shapeshift are bodies of their own, never seen again.
-        if skins.len() >= REMEMBERED && !skins.contains_key(layout) {
+        if skins.len() >= REMEMBERED && !skins.contains_key(&key) {
             skins.clear();
         }
-        (skins.entry(*layout))
-            .or_insert_with(|| trunk(layout))
+        (skins.entry(key))
+            .or_insert_with(|| trunk(layout, masked))
             .clone()
     })
 }
 
-fn trunk(layout: &Layout) -> Trunk {
+fn trunk(layout: &Layout, masked: bool) -> Trunk {
     let (mut skin, _) = Skin::person(layout).surface();
     let edges = (going_on(layout).map(|limb| cut_for(&mut skin, layout, limb))).collect();
     if let Some(shape) = head::shape(layout) {
-        head::build(&mut skin, layout, &shape);
+        head::build(&mut skin, layout, &shape.masked(masked));
     }
+    tail::build(&mut skin, layout);
     (skin, edges)
+}
+
+/// The skin as it is drawn, but for the limbs going on from it.
+pub(super) fn drawn(layout: &Layout) -> Vec<Triangle> {
+    remembered(layout, false).0.triangles
 }
 
 /// The arms and legs the skin goes on along.
@@ -116,11 +127,11 @@ fn going_on(layout: &Layout) -> impl Iterator<Item = &Limb> {
 /// The trunk, neck, legs and feet, and the arms and hands going on from it, but for the
 /// fingers and toes.
 fn one_skin(layout: &Layout, ends: Ends) -> (Shaped, Shaped) {
-    let (mut rest, edges) = remembered(layout);
+    let (mut rest, edges) = remembered(&ends.standing(layout), ends.masked);
     let mut arms = Shaped::default();
     for (limb, edge) in going_on(layout).zip(edges) {
         if limb.role == Role::Leg {
-            leg::build(&mut rest, edge, layout, limb, ends.hide_feet(layout));
+            leg::build(&mut rest, edge, layout, limb, ends);
         } else {
             let hand = BareHand::of(layout, limb, ends);
             arm::build(&mut arms, edge, layout, limb, hand.as_ref());

@@ -29,7 +29,7 @@ pub(super) fn look_of(kind: CreatureKind, worn: &[WornLook]) -> Look {
     look_as(kind, Gender::Male, worn)
 }
 
-fn look_as(kind: CreatureKind, gender: Gender, worn: &[WornLook]) -> Look {
+pub(super) fn look_as(kind: CreatureKind, gender: Gender, worn: &[WornLook]) -> Look {
     let looks = Appearance::default();
     // Gloves made for its own hands.
     let fingers = kind.def().fingers();
@@ -41,9 +41,13 @@ fn look_as(kind: CreatureKind, gender: Gender, worn: &[WornLook]) -> Look {
 
 /// A people bare, a man and a woman, then in every set of what is being looked at.
 fn rows(kind: CreatureKind, shown: Shown) -> Vec<(String, Look)> {
-    let look = |worn: &[_]| look_of(kind, worn);
+    let dressed = match on("HOW_DEBUG_SHEETS_WOMEN") {
+        true => Gender::Female,
+        false => Gender::Male,
+    };
+    let look = |worn: &[_]| look_as(kind, dressed, worn);
     let mut rows = vec![
-        ("Bare".to_string(), look(&[])),
+        ("Bare".to_string(), look_of(kind, &[])),
         ("Bare woman".to_string(), look_as(kind, Gender::Female, &[])),
     ];
     if on("HOW_DEBUG_SHEETS_BARE") {
@@ -86,7 +90,8 @@ pub(super) fn with_hair(mut look: Look, styled: Option<Hair>) -> Look {
 /// `HOW_DEBUG_SHEETS_TRUNK=true`, on the hands or the feet, holding and wearing other
 /// things, with `HOW_DEBUG_SHEETS_HANDS=true` or `_FEET=true`, only bare with
 /// `HOW_DEBUG_SHEETS_BARE=true`, of heads only covered ones with
-/// `HOW_DEBUG_SHEETS_WORN=true`; `numbers.txt` as theirs; and `others.txt`, a number for
+/// `HOW_DEBUG_SHEETS_WORN=true`, of dressed ones women with
+/// `HOW_DEBUG_SHEETS_WOMEN=true`; `numbers.txt` as theirs; and `others.txt`, a number for
 /// every other body's meshes.
 #[test]
 #[ignore = "draws pictures for people to look at"]

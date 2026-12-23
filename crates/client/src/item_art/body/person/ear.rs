@@ -43,13 +43,16 @@ impl Ear {
 
     /// On this head, its tip `reach` past a round ear's.
     fn on(shape: &FaceShape, reach: f32) -> Self {
-        let high = shape.half.y * 0.58;
+        let ears = shape.features.ears;
+        let high = shape.half.y * 0.58 * ears.size;
+        let reach = reach * ears.reach;
         let root = shape.on(88.0, -8.0, -4.0);
         // The longer it is, the more it stands out to the side.
-        let spread = (32.0 + reach * 0.35).to_radians();
+        let spread = (32.0 + reach * 0.35).min(75.0) + ears.out;
+        let spread = spread.to_radians();
         let back = Vec3::new(spread.sin(), 0.0, -spread.cos());
         let up = Vec3::new(0.0, 1.0, -0.14).normalize();
-        let tip = back * 0.75 + up * (0.8 - reach * 0.004);
+        let tip = back * 0.75 + up * (0.8 - reach * 0.004).max(0.4) * ears.up;
         let at = |x: f32, y: f32| root + (back * x + up * y) * high;
         Ear {
             edge: (EDGE.iter())

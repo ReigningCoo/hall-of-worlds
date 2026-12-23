@@ -6,15 +6,13 @@
 use bevy::prelude::*;
 use shared::body::{Layout, RINGS};
 
+use super::super::person::build::Build;
 use super::super::trunk::Axes;
 use super::solid::ball;
 
 /// How much of the outline's depth in front and behind is left at the hips, for the
 /// belly to slope in to and the seat to stand out from.
 const HIPS: (f32, f32) = (0.86, 0.84);
-/// How much of the outline is left at the shoulders and at the neck's base.
-const SHOULDERS: f32 = 0.92;
-const NECK: f32 = 0.78;
 /// How far inside the outline a carved trunk is, as a share of its width: about 3 mm.
 const INSET: f32 = 0.018;
 
@@ -33,6 +31,9 @@ pub(super) struct Torso {
     round: f32,
     /// A millimetre on a person, on this body: across and along it.
     unit: Vec2,
+    /// How deep its lines are drawn in, and the one under the chest.
+    lines: f32,
+    under: f32,
 }
 
 impl Torso {
@@ -60,6 +61,8 @@ impl Torso {
             carved: false,
             round: 0.0,
             unit: Vec2::new(layout.spine.chest.half.0 as f32 / 160.0, neck / 550.0),
+            lines: 1.0,
+            under: 1.0,
         }
     }
 
@@ -67,9 +70,13 @@ impl Torso {
     pub(super) fn carved(layout: &Layout, legs: bool) -> Self {
         let mut torso = Torso::plain(layout);
         torso.carved = true;
+        let build = Build::of(layout);
+        (torso.lines, torso.under) = (build.lines, build.under);
         let waist = (layout.spine.waist.along as f32).max(1.0);
         let inset = layout.spine.chest.half.0 as f32 * INSET;
         for ring in &mut torso.rings {
+            let [across, front, back] = build.trunk(layout, ring.x);
+            *ring *= Vec4::new(1.0, across, front, back);
             if legs {
                 let low = (1.0 - ring.x / waist).clamp(0.0, 1.0);
                 ring.z *= 1.0 + (HIPS.0 - 1.0) * low;
@@ -83,7 +90,7 @@ impl Torso {
             ));
         }
         // The shoulders' own round and the neck's stand out of these, less steeply.
-        for (at, share) in [(RINGS - 2, SHOULDERS), (RINGS - 1, NECK)] {
+        for (at, share) in [(RINGS - 2, build.slope[0]), (RINGS - 1, build.slope[1])] {
             let [along, across, front, back] = torso.rings[at].to_array();
             torso.rings[at] = Vec4::new(along, across * share, front * share, back * share);
         }
@@ -152,14 +159,14 @@ impl Torso {
         let hollow = if out < 0.0 {
             let spine = 9.0 * near(across, 24.0) * within(20.0, 520.0, 150.0);
             let cleft = 16.0 * near(across, 20.0) * within(-130.0, 50.0, 70.0);
-            spine + cleft
+            spine * self.lines + cleft
         } else {
             let breastbone = 6.0 * near(across, 22.0) * within(310.0, 500.0, 50.0);
             // Under the breast, rising to the armpits.
             let under = up - 315.0 - across * 0.18;
             let breast = 4.5 * near(under, 34.0) * near(across, 150.0);
             let belly = 3.0 * near(across, 18.0) * within(90.0, 320.0, 60.0);
-            breastbone + breast + belly
+            (breastbone + belly) * self.lines + breast * self.under
         };
         hollow * self.unit.x * (out.abs() * 1.6 - 0.2).clamp(0.0, 1.0)
     }

@@ -11,7 +11,7 @@ use super::super::morph::{MorphLook, blend_colours};
 use super::super::{CAMERA_AT, CAMERA_UP, Part, VIEW_WIDTH};
 use super::{
     Colours, Cover, MARGIN_PIXELS, PIXELS_PER_CELL, Shaped, TILT, build_coated, coat_hair, details,
-    flesh, hair, marks, skin, turn_of, underwear, wings,
+    flesh, hair, marks, plumage, shaded, skin, turn_of, underwear,
 };
 
 /// A token's picture is two cells square.
@@ -84,12 +84,12 @@ fn view(turn: f32) -> Quat {
 /// Hair goes on the larger head: a taur's upper body's, unless it is still growing out
 /// of a body whose own head is shrinking away.
 pub(in crate::item_art) fn pieces(layout: &Layout, styled: Hair, colours: &Colours) -> [Shaped; 8] {
-    let ((skin, coat), feathers) = (build_coated(layout), wings(layout).into());
+    let ((skin, coat), feathers) = (build_coated(layout), plumage(layout));
     let drawn = skin.triangles.clone();
     let upper = layout.upper_body();
     let own = upper.as_ref().unwrap_or(layout);
     let (skin, underwear) = match skin::is_person(own) {
-        true => underwear::split(own, skin, colours.top),
+        true => underwear::split(own, skin, colours.top()),
         false => (skin, Shaped::default()),
     };
     let (skin, marked) = marks::split(layout, skin, colours.marks);
@@ -97,9 +97,10 @@ pub(in crate::item_art) fn pieces(layout: &Layout, styled: Hair, colours: &Colou
         Some(upper) if upper.head.length >= layout.head.length => upper,
         _ => *layout,
     };
+    let skin = shaded(own, skin);
     let hair = hair(&head, styled, Cover::default());
     let mut details = details(layout, colours, &drawn, &Ends::default());
-    details.add_painted(underwear, underwear::WHITE);
+    details.add_painted(underwear, underwear::colour_on(colours.skin));
     [
         skin,
         marked,

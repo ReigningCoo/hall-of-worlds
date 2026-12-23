@@ -11,6 +11,8 @@ use super::super::hand::Ends;
 
 use super::{HeadAxes, Shaped, Skin, Triangle, coat_colour, crown, shank, skin};
 
+mod beak;
+mod beast_people;
 mod ears;
 mod eyes;
 mod face;
@@ -45,7 +47,10 @@ pub(in crate::item_art) fn details(
     if skin::is_person(own) {
         details.add_hard(super::person::horny(own, ends.hide_feet(own)));
         details.paint(HOOF);
-        person::build(&mut details, own, colours, !ends.ears_hidden);
+        details.add_hard(super::person::feet_hair(own, *ends));
+        details.paint(colours.hair);
+        person::build(&mut details, own, colours, ends);
+        beast_people::build(&mut details, own, colours);
     }
     if !skin::is_animal(layout) {
         return details;

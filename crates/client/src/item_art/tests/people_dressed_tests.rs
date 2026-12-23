@@ -5,15 +5,18 @@ use std::collections::{HashMap, HashSet};
 use bevy::prelude::*;
 use shared::body::{Frame, Hair, Joint, Layout, Side};
 use shared::creature::CreatureKind;
+use shared::gender::Gender;
+use shared::sheet::Appearance;
 use shared::wear::WornLook;
 
 use crate::animation::Moment;
 
-use super::people_sheets::{heads, is_people, look_of, sets, with_hair};
+use super::people_sheets::{heads, is_people, look_as, look_of, sets, with_hair};
 use super::sheets::drawn;
 use super::sheets::model::{Face, built};
 use crate::item_art::Look;
-use crate::item_art::body::underwear;
+use crate::item_art::body::{by_the_tail, underwear};
+use crate::item_art::colours::Colours;
 
 /// How far behind the skin what it came out of is looked for, and how far in front what
 /// still covers it, in millimetres.
@@ -83,14 +86,14 @@ fn hit([a, b, c]: &[Vec3; 3], from: Vec3, way: Vec3) -> Option<f32> {
 
 /// The share of a people's skin from its neck to its ankles and wrists that has come
 /// out through what it wears, with one of the places.
-fn out(kind: CreatureKind, worn: &[WornLook], moment: Moment) -> (f32, Option<Vec3>) {
-    out_of(kind, &look_of(kind, worn), moment, false)
+fn out(kind: CreatureKind, sex: Gender, worn: &[WornLook], moment: Moment) -> (f32, Option<Vec3>) {
+    out_of(kind, &look_as(kind, sex, worn), moment, false)
 }
 
 /// The same of a look, or of the head above the neck.
 fn out_of(kind: CreatureKind, look: &Look, moment: Moment, head: bool) -> (f32, Option<Vec3>) {
     let built = built(look);
-    let standing = built.faces(Moment::Standing);
+    let standing = built.faces(Moment::Rest);
     let mut faces = built.faces(moment);
     let layout = Layout::of(kind).expect("a body");
     let (frame, offset) = layout.worn_frame().expect("a frame");
@@ -110,7 +113,7 @@ fn out_of(kind: CreatureKind, look: &Look, moment: Moment, head: bool) -> (f32, 
         !hand && at.y > frame.ankle as f32 + 50.0 && at.y < frame.neck_base as f32
     };
     // The skin is a model's first piece; underwear is painted on it.
-    let [r, g, b] = underwear::WHITE;
+    let [r, g, b] = underwear::colour_on(Colours::of(kind, &Appearance::default()).skin);
     let bare = [
         faces[0].colour,
         Color::srgb_u8(r, g, b).to_linear().to_vec3(),
@@ -129,7 +132,8 @@ fn out_of(kind: CreatureKind, look: &Look, moment: Moment, head: bool) -> (f32, 
         }
         for (corner, at) in face.corners.into_iter().enumerate() {
             let new = seen.insert(at.to_array().map(f32::to_bits));
-            if !new || !ours(standing.corners[corner]) {
+            let at_rest = standing.corners[corner];
+            if !new || !ours(at_rest) || by_the_tail(&layout, at_rest * size) {
                 continue;
             }
             all += 1;
@@ -149,16 +153,20 @@ fn check(names: &[&str]) {
     assert_eq!(sets.len(), names.len());
     let mut wrong = Vec::new();
     for kind in drawn().filter(|kind| is_people(*kind)) {
-        // Their raised heels and bent knees stand out of straight hose and trousers,
-        // as they always have; taurs' lower bodies wear nothing.
-        if matches!(kind, CreatureKind::Kobold | CreatureKind::Lizardfolk) {
-            continue;
-        }
         for (set, worn) in &sets {
-            for moment in [Moment::Standing, Moment::Walking(0.2), Moment::Sitting] {
-                let (share, place) = out(kind, worn, moment);
+            // The same clothes on both, a woman's body no further out in any.
+            let looks = [
+                (Gender::Male, Moment::Standing),
+                (Gender::Male, Moment::Walking(0.2)),
+                (Gender::Male, Moment::Sitting),
+                (Gender::Female, Moment::Standing),
+            ];
+            for (sex, moment) in looks {
+                let (share, place) = out(kind, sex, worn, moment);
                 if share > MOST {
-                    wrong.push(format!("{kind:?} {set} {moment:?}: {share:.3} {place:?}"));
+                    wrong.push(format!(
+                        "{kind:?} {sex:?} {set} {moment:?}: {share:.3} {place:?}"
+                    ));
                 }
             }
         }
@@ -216,4 +224,14 @@ fn no_face_shows_through_what_is_on_a_goblins_head() {
 #[test]
 fn no_face_shows_through_what_is_on_a_dwarfs_head() {
     check_heads(&[CreatureKind::Dwarf]);
+}
+
+#[test]
+fn no_face_shows_through_what_is_on_an_orcs_head() {
+    check_heads(&[CreatureKind::Orc]);
+}
+
+#[test]
+fn no_face_shows_through_what_is_on_a_giants_head() {
+    check_heads(&[CreatureKind::Giant]);
 }

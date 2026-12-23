@@ -56,5 +56,7 @@ pub(crate) fn garrick(world: &ServerWorld, at: (i64, i64)) -> Mob {
         },
         occupation: Occupation::Innkeeper,
     });
+    // The boss doesn't hurry as his staff do (owner, 2026-12-22).
+    mob.stroll();
     mob
 }

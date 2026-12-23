@@ -11,11 +11,9 @@ use super::super::person::{ear::Ear, head};
 use super::super::{Shaped, Triangle, limb};
 use super::{DARK, on_both, outwards, shade};
 use crate::item_art::colours::Colours;
-use crate::item_art::face_shape::FaceShape;
+use crate::item_art::face_shape::{FaceShape, Features};
+use crate::item_art::hand::Ends;
 
-/// Everyone's eyes, until a look says.
-const IRIS: [u8; 3] = [94, 66, 40];
-const WHITE: [u8; 3] = [228, 222, 212];
 const GLINT: [u8; 3] = [246, 246, 242];
 const TUSK: [u8; 3] = [226, 214, 186];
 
@@ -68,28 +66,33 @@ const LIPS: [[Place; 4]; 3] = [
     [(0.0, -36.0), (5.0, -35.8), (11.0, -34.6), (17.0, -31.4)],
 ];
 
-/// A person's face, with the hollows of its ears if they are `heard` of: not under a
-/// hood or long hair.
-pub(super) fn build(details: &mut Shaped, layout: &Layout, colours: &Colours, ears: bool) {
+/// A person's face, with the hollows of its ears if they are not hidden under a hood
+/// or long hair.
+pub(super) fn build(details: &mut Shaped, layout: &Layout, colours: &Colours, ends: &Ends) {
     let Some(shape) = head::shape(layout) else {
         return;
     };
+    let shape = shape.masked(ends.masked);
     let skin = colours.skin;
     let mut add = |part: Vec<Triangle>, colour: [u8; 3]| {
         details.add_smooth(on_both(part));
         details.paint(colour);
     };
-    add(strip(&shape, &UPPER, &LOWER, 2, 1.2), WHITE);
-    add(disc(&shape, PUPIL, 4.7, 2.0), IRIS);
+    let features = shape.features;
+    let eye = |places: [Place; 6]| places.map(|place| features.eyes.at(place));
+    let (upper, lower) = (eye(UPPER), eye(LOWER));
+    add(strip(&shape, &upper, &lower, 2, 1.2), features.eyes.white);
+    add(disc(&shape, PUPIL, 4.7, 2.0), features.eyes.iris);
     add(disc(&shape, PUPIL, 2.2, 2.7), DARK);
     add(glint(&shape), GLINT);
-    add(strip(&shape, &UPPER.map(lash), &UPPER, 1, 3.0), DARK);
+    add(strip(&shape, &eye(UPPER.map(lash)), &upper, 1, 3.0), DARK);
     add(
-        strip(&shape, &LOWER, &LOWER.map(under), 1, 1.6),
+        strip(&shape, &lower, &eye(LOWER.map(under)), 1, 1.6),
         shade(skin, 0.72),
     );
-    add(strip(&shape, &BROW[0], &BROW[1], 1, 2.2), colours.hair);
-    let [upper, line, lower] = &LIPS;
+    let [above, below] = brow(&features);
+    add(strip(&shape, &above, &below, 1, 2.2), colours.hair);
+    let [upper, line, lower] = &mouth(&features);
     let lips = lip(skin);
     add(strip(&shape, upper, line, 1, 1.2), shade(lips, 0.88));
     add(strip(&shape, line, lower, 1, 1.2), lips);
@@ -100,7 +103,9 @@ pub(super) fn build(details: &mut Shaped, layout: &Layout, colours: &Colours, ea
         shade(lips, 0.42),
     );
     add(nostril(&shape), shade(skin, 0.35));
-    if ears && let Some(ear) = Ear::of(layout) {
+    if !ends.ears_hidden
+        && let Some(ear) = Ear::of(layout)
+    {
         add(ear.hollow(), shade(skin, 0.74));
     }
     if layout.parts.tusks > 0 {
@@ -115,6 +120,29 @@ fn lash((turn, rise): Place) -> Place {
         turn + (turn - 26.0) * 0.06,
         rise + 0.7 + 0.9 * middle.max(0.0),
     )
+}
+
+/// A brow's two edges, over eyes as big as these.
+fn brow(features: &Features) -> [[Place; 5]; 2] {
+    let [thick, slope] = features.brows;
+    let up = (features.eyes.at(UPPER[2]).1 - UPPER[2].1).max(0.0);
+    let slope = slope.to_radians().tan();
+    let place = |at: usize, share: f32| {
+        let ((_, above), (turn, below)) = (BROW[0][at], BROW[1][at]);
+        let rise = below + (above - below) * share;
+        (turn, rise + up + slope * (turn - 26.0))
+    };
+    [thick, 0.0].map(|share| std::array::from_fn(|at| place(at, share)))
+}
+
+/// The lips' three lines, as broad and as full as these.
+fn mouth(features: &Features) -> [[Place; 4]; 3] {
+    let [broad, full] = features.lips;
+    let place = |row: usize, at: usize| {
+        let ((turn, rise), line) = (LIPS[row][at], LIPS[1][at].1);
+        (turn * broad, line + (rise - line) * full)
+    };
+    std::array::from_fn(|row| std::array::from_fn(|at| place(row, at)))
 }
 
 /// The edge of the lower lid.
@@ -162,17 +190,23 @@ fn disc(shape: &FaceShape, middle: Place, half: f32, off: f32) -> Vec<Triangle> 
     let rim = |at: usize| {
         let (sin, cos) = (at as f32 / ROUND as f32 * TAU).sin_cos();
         let rise = middle.1 + sin * half * 0.9;
-        shape.on(middle.0 + cos * half, rise.min(1.4), off)
+        on_eye(shape, (middle.0 + cos * half, rise.min(1.4)), off)
     };
-    let out = shape.on(middle.0, middle.1, off + 5.0) - shape.on(middle.0, middle.1, off);
-    let centre = shape.on(middle.0, middle.1, off + 0.4);
+    let out = on_eye(shape, middle, off + 5.0) - on_eye(shape, middle, off);
+    let centre = on_eye(shape, middle, off + 0.4);
     (0..ROUND)
         .map(|at| outwards([rim(at), rim(at + 1), centre], out))
         .collect()
 }
 
+/// A place on a plain face's eye, on this one's.
+fn on_eye(shape: &FaceShape, place: Place, off: f32) -> Vec3 {
+    let (turn, rise) = shape.features.eyes.at(place);
+    shape.on(turn, rise, off)
+}
+
 fn glint(shape: &FaceShape) -> Vec<Triangle> {
-    let at = |turn: f32, rise: f32| shape.on(PUPIL.0 + turn, PUPIL.1 + rise, 3.6);
+    let at = |turn: f32, rise: f32| on_eye(shape, (PUPIL.0 + turn, PUPIL.1 + rise), 3.6);
     let face = [at(0.4, 0.8), at(2.2, 0.8), at(1.3, 2.5)];
     vec![outwards(face, Vec3::Z)]
 }
@@ -187,13 +221,15 @@ fn nostril(shape: &FaceShape) -> Vec<Triangle> {
 
 /// The left tusk, up from the lower lip.
 fn tusk(shape: &FaceShape, long: f32) -> Vec<Triangle> {
-    let root = shape.on(13.0, -34.0, 0.0);
+    let thick = shape.features.tusks;
+    let long = long * thick;
+    let root = shape.on(14.0 * shape.features.lips[0].sqrt(), -34.0, 0.0);
     let mut faces = Vec::new();
     let path = [
         (root, 5.5),
         (root + Vec3::new(long * 0.1, long * 0.5, long * 0.24), 4.5),
         (root + Vec3::new(long * 0.16, long, long * 0.2), 1.2),
     ];
-    limb(&mut faces, &path);
+    limb(&mut faces, &path.map(|(at, round)| (at, round * thick)));
     faces
 }

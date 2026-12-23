@@ -16,7 +16,7 @@ use super::chest::own_chest;
 use crate::connections::tests::TestClient;
 use crate::storage::{SiteId, TutorialSave};
 
-fn inn_news(answers: &[ServerMessage]) -> Vec<InnNews> {
+pub(super) fn inn_news(answers: &[ServerMessage]) -> Vec<InnNews> {
     (answers.iter())
         .filter_map(|answer| match answer {
             ServerMessage::Quest(QuestNews::Inn(news)) => Some(news.clone()),
@@ -34,7 +34,7 @@ fn book(test: &TestClient) -> &TutorialBook {
 }
 
 /// The book with every quest before `quest` done and `quest` taken.
-fn at(test: &mut TestClient, quest: InnQuest) {
+pub(super) fn at(test: &mut TestClient, quest: InnQuest) {
     let mut book = TutorialBook {
         done: vec![InnQuest::Welcome],
         ..TutorialBook::default()
@@ -77,7 +77,7 @@ fn before_own_chest(test: &mut TestClient) {
 }
 
 /// Mob of `occupation` on the player's floor of the inn (everyone's).
-fn folk(test: &TestClient, occupation: Occupation) -> Option<(Id, (i64, i64))> {
+pub(super) fn folk(test: &TestClient, occupation: Occupation) -> Option<(Id, (i64, i64))> {
     let visit = test.client.visit.as_ref()?;
     let population = test.world.populations.0.get(&visit.population())?;
     (population.mobs.iter())
@@ -91,7 +91,7 @@ fn folk(test: &TestClient, occupation: Occupation) -> Option<(Id, (i64, i64))> {
 }
 
 /// Downstairs in an instance, its folk about.
-fn downstairs() -> TestClient {
+pub(super) fn downstairs() -> TestClient {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevToInn]);
     for _ in 0..10 {

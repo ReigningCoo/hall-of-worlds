@@ -12,10 +12,13 @@ use super::super::{Shaped, legs, point, shank};
 use super::oval::POINTS;
 use super::tube::tube;
 use crate::item_art::foot_shape::FootShape;
+use crate::item_art::hand::Ends;
 
 mod clawed;
+mod hairy;
 mod horny;
 
+pub(in crate::item_art::body) use hairy::feet_hair;
 pub(in crate::item_art::body) use horny::horny;
 
 /// How much of the room shoes are made round a foot fills.
@@ -39,6 +42,8 @@ pub(super) struct BareFoot<'a> {
     leg: &'a Limb,
     pub(super) ankle: Vec3,
     radius: f32,
+    /// Big for its body (`hairy.rs`).
+    big: bool,
 }
 
 /// A ring round a foot, from its top to its underside and this far to its sides.
@@ -61,23 +66,28 @@ impl Slice {
 }
 
 impl<'a> BareFoot<'a> {
-    pub(super) fn of(layout: &'a Layout, leg: &'a Limb) -> Self {
+    pub(super) fn of(layout: &'a Layout, leg: &'a Limb, ends: Ends) -> Self {
         let radius = leg.bones[1].map_or(0.0, |lower| lower.end_radius as f32);
         Self {
             layout,
             leg,
             ankle: point(layout.joints(leg)[2]),
             radius,
+            big: hairy::are_big(layout, ends),
         }
     }
 
     pub(super) fn shape(&self) -> FootShape {
-        let foot = self.leg.foot as f32;
+        let (long, broad) = match self.big {
+            true => (hairy::LONG, hairy::BROAD),
+            false => (1.0, 1.0),
+        };
+        let foot = self.leg.foot as f32 * long;
         FootShape {
             heel: self.ankle.z - (foot / 4.0).floor(),
             toes: self.ankle.z + (foot * 0.75).floor(),
             ankle: self.ankle.y,
-            half: FootShape::half_of(self.radius),
+            half: FootShape::half_of(self.radius) * broad,
         }
     }
 

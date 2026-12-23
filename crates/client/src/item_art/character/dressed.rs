@@ -30,7 +30,7 @@ pub(in super::super) fn dressed(
     colours: Colours,
     hair: Hair,
 ) -> Option<(Vec<Coloured>, Vec<Bends>, Layout)> {
-    let layout = Layout::of(kind)?;
+    let layout = Layout::of_gender(kind, colours.sex)?;
     // What is worn is built on the frame and moved into place: on a taur, up onto its
     // lower body.
     let (frame, offset) = layout.worn_frame()?;
@@ -42,19 +42,22 @@ pub(in super::super) fn dressed(
     ends.ears_hidden = body::ears_hidden(&head, hair, &cover);
     // The arms' skin apart: the rest never bends with the forearms or hands, as
     // what is worn over it doesn't, so neither shows through the other.
-    let [skin, arms, underwear, coat] = body::build_coated_apart(&layout, colours.top, ends);
+    let [skin, arms, underwear, coat] = body::build_coated_apart(&layout, colours.top(), ends);
     let (skin, marked) = body::split_marks(&layout, skin, colours.marks);
     let (arms, arms_marked) = body::split_marks(&layout, arms, colours.marks);
     let marks = colours.marks.map_or(colours.skin, |marks| marks.colour);
     // The first six are the skin (`model`'s `SKIN_PIECES`).
     let mut pieces: Vec<Coloured> = vec![
-        (skin, material(colours.skin)),
+        (body::shaded(&head, skin), material(colours.skin)),
         (marked, material(marks)),
-        (underwear, material(body::underwear::WHITE)),
+        (
+            underwear,
+            material(body::underwear::colour_on(colours.skin)),
+        ),
         (coat, material(colours.coat)),
-        (arms, material(colours.skin)),
+        (body::shaded(&head, arms), material(colours.skin)),
         (arms_marked, material(marks)),
-        (body::wings(&layout).into(), material(colours.feathers)),
+        (body::plumage(&layout), material(colours.feathers)),
     ];
     let mut bends = vec![Bends::Body; 4];
     bends.extend([Bends::Arms; 2]);

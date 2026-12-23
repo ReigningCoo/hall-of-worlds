@@ -8,7 +8,7 @@
 use super::head_shape::HeadShape;
 use super::rings::{RINGS, Ring};
 use super::trig::{ONE, cos, sin};
-use super::{Beast, Biped, Frame, GIANT, PERSON, Parts, Side, Taur};
+use super::{Beast, Biped, Frame, GIANT, PERSON, Parts, People, Side, Taur};
 use crate::creature::CreatureKind;
 
 /// The most limbs a body has: a centipede's fourteen legs, with room to spare.
@@ -144,7 +144,10 @@ impl Layout {
         let parts = Parts::of(kind);
         match kind {
             CreatureKind::Human | CreatureKind::Beggar => Some(Self::biped(&PERSON.frame(), parts)),
-            CreatureKind::Giant => Some(Self::biped(&GIANT, parts)),
+            CreatureKind::Giant => {
+                let people = People::Giant;
+                Some(Self::biped(&GIANT, Parts { people, ..parts }))
+            }
             _ => Biped::of(kind)
                 .map(|biped| {
                     let frame = biped.proportions.frame();

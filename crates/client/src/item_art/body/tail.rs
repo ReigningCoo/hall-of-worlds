@@ -162,6 +162,10 @@ pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f3
             let wide = f(layout.spine.chest.half.0) * 0.4;
             [wide, wide * 0.85, wide * 0.75, wide * 0.7]
         }
+        // A bull's on a people, as stout as its body where it leaves it.
+        Tail::Tufted if super::skin::is_person(layout) => {
+            [thick * 0.85, thick * 0.55, thick * 0.32, 7.0]
+        }
         Tail::Plain => [thick, thick * 0.7, thick * 0.4, 8.0],
         Tail::Bushy if brush => [thick * 0.9, thick * 1.6, thick * 1.5, thick * 0.25],
         Tail::Bushy => [thick * 0.9, thick * 1.35, thick * 1.2, thick * 0.45],

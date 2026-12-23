@@ -19,8 +19,14 @@ pub(in crate::item_art) struct Ends {
     shod: bool,
     /// Ears under a hood, a helmet or long hair, so not drawn.
     pub(in crate::item_art) ears_hidden: bool,
+    /// A face behind a closed helmet, so pressed flat enough to be inside it.
+    pub(in crate::item_art) masked: bool,
     /// In shoes with no back.
     backless: bool,
+    /// Feet with anything on them at all, a sandal or a foot guard too.
+    pub(in crate::item_art) covered: bool,
+    /// Legs in anything made for straight ones.
+    dressed: bool,
 }
 
 impl Ends {
@@ -30,13 +36,20 @@ impl Ends {
             ..Self::default()
         };
         for look in worn {
+            ends.dressed |= straightens(look);
             match look {
-                Look::Feet { feet, .. } => ends.shod |= covers_toes(&feet.form),
+                Look::Feet { feet, .. } => {
+                    ends.shod |= covers_toes(&feet.form);
+                    ends.covered = true;
+                }
+                Look::Head { head, .. } => ends.masked |= head.form.face.closed(),
                 Look::Hands { hands, .. } => ends.gloved |= hands.form.fingers != Fingers::Open,
                 Look::Set { set, .. } => {
                     ends.gloved |= (set.form.hands.as_ref())
                         .is_some_and(|hands| hands.fingers != Fingers::Open);
                     ends.shod |= set.form.feet.as_ref().is_some_and(covers_toes);
+                    ends.covered |= set.form.feet.is_some();
+                    ends.masked |= (set.form.head.as_ref()).is_some_and(|head| head.face.closed());
                 }
                 Look::Clothing { clothing, .. } => {
                     if let Garment::Gloves(gloves) = &clothing.form.garment {
@@ -50,7 +63,11 @@ impl Ends {
                         _ => false,
                     };
                 }
-                Look::Footwear { footwear, .. } if !footwear.form.open() => {
+                Look::Footwear { footwear, .. } => {
+                    ends.covered = true;
+                    if footwear.form.open() {
+                        continue;
+                    }
                     match footwear.form.backless {
                         true => ends.backless = true,
                         false => ends.shod = true,
@@ -59,13 +76,56 @@ impl Ends {
                 _ => {}
             }
         }
+        ends.covered |= ends.shod;
+        ends.dressed |= ends.covered;
         ends
+    }
+
+    #[cfg(test)]
+    pub(in crate::item_art) fn in_boots() -> Self {
+        Self {
+            shod: true,
+            covered: true,
+            dressed: true,
+            ..Self::default()
+        }
+    }
+
+    /// The body whose legs are drawn: one that stands on its toes straightens its bent
+    /// ones in hose, trousers and boots, which are cut for straight ones, and stands
+    /// flat in shoes.
+    pub(in crate::item_art) fn standing(&self, layout: &Layout) -> Layout {
+        let mut standing = *layout;
+        if self.dressed && layout.parts.feet == Feet::Digitigrade {
+            standing.parts.feet = Feet::Plantigrade;
+        }
+        standing
     }
 
     /// Whether what is worn hides this body's toes, claws or hooves, so they are not
     /// drawn. A hoof or a bird's foot is seen from behind in backless shoes.
     pub(in crate::item_art) fn hide_feet(&self, layout: &Layout) -> bool {
         self.shod || self.backless && !matches!(layout.parts.feet, Feet::Hooves | Feet::Talons)
+    }
+}
+
+/// Whether legs in this are straight.
+fn straightens(look: &Look) -> bool {
+    match look {
+        Look::Legs { .. } => true,
+        Look::Set { set, .. } => set.form.legs.is_some(),
+        Look::Clothing { clothing, .. } => matches!(
+            clothing.form.garment,
+            Garment::Trousers(_) | Garment::Skirt(_) | Garment::Robe(_)
+        ),
+        Look::Under { under, .. } => matches!(
+            under.form.garment,
+            UnderGarment::Braies(_)
+                | UnderGarment::Hose(_)
+                | UnderGarment::Socks(_)
+                | UnderGarment::Petticoat(_)
+        ),
+        _ => false,
     }
 }
 

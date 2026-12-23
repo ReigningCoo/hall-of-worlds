@@ -18,7 +18,7 @@ use crate::common::{
     SmoothPosition,
 };
 use crate::player::Player;
-use crate::quests::TrackedDots;
+use crate::quests::{InnMarks, TrackedDots};
 
 /// What the map under the marks was last drawn with, which they must match:
 /// set by `draw_maps` whenever it draws.
@@ -63,7 +63,7 @@ pub(super) fn draw_marks(
     levels: Res<OtherLevels>,
     others: super::others::Others,
     companions: Query<&MapPosition, (With<Other>, With<Companioned>)>,
-    dots: Res<TrackedDots>,
+    (dots, wanting): (Res<TrackedDots>, Res<InnMarks>),
     group: Res<OwnGroup>,
     view: Res<State<GameView>>,
     mut last: Local<Option<MarksFrom>>,
@@ -78,7 +78,7 @@ pub(super) fn draw_marks(
         // Others are only on the player's floor.
         others: match under.other_floor {
             Some(_) => Vec::new(),
-            None => seen(&others, spot, under.wrap),
+            None => seen(&others, &wanting, spot, under.wrap),
         },
         quest: QuestMarks::of(&dots, spot, &under),
         group: group_marks(&group, spot, &under, *view.get() == GameView::WorldMap),

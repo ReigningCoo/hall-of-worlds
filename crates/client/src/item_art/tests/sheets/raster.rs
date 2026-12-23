@@ -10,7 +10,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 use super::model::{Face, built, foot_of, hand_of, head_of, trunk_of};
-use crate::animation::Moment::{self, Sitting, Standing, Walking};
+use crate::animation::Moment::{self, Rest, Sitting, Standing, Walking};
 use crate::item_art::Look;
 
 /// A drawing's side in pixels, unless `HOW_DEBUG_SHEETS_SIDE` says otherwise, and how
@@ -115,7 +115,8 @@ pub(in crate::item_art::tests) fn sheet(rows: &[(String, Look)], shown: Shown) -
             }),
             Shown::Head => {
                 let close = head_of(look).map(|(middle, across)| Close::Around { middle, across });
-                HEAD_TURNS.map(|turn| (turn, Standing, close))
+                // Not stooping, so it stays where it is looked for.
+                HEAD_TURNS.map(|turn| (turn, Rest, close))
             }
         };
         for (column, (turn, moment, close)) in views.into_iter().enumerate() {

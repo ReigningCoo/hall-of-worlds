@@ -6,7 +6,11 @@
 //! and beards leave room for how far its chin stands out (`front`).
 
 use bevy::prelude::*;
-use shared::body::{FACE_LOWEST, FACE_RISES, FACE_TURNS, PERSON_FACE};
+use shared::body::{FACE_LOWEST, FACE_RISES, FACE_TURNS, Layout, PERSON_FACE};
+
+mod features;
+
+pub(in crate::item_art) use features::Features;
 
 /// Rows from near the crown down to under the chin, and columns from the middle of the
 /// face round the left side to the middle of the back.
@@ -20,17 +24,51 @@ const CHIN_BACK: f32 = 0.12;
 /// How much of a real nose's reach past the skull is kept, so helmets close over it.
 const NOSE: f32 = 0.6;
 
+/// How far in front of a head's middle there is room behind any closed helmet, as a
+/// share of its half depth.
+const MASKED: f32 = 1.04;
+
 #[derive(Clone, Copy, Debug)]
 pub(in crate::item_art) struct FaceShape {
     /// The middle of the head, and half its width, height and depth.
     pub(in crate::item_art) middle: Vec3,
     pub(in crate::item_art) half: Vec3,
+    /// What its people and sex have that a plain head has not.
+    pub(in crate::item_art) features: Features,
+    /// Each corner in shares of the half sizes.
+    corners: [[Vec3; COLUMNS]; ROWS],
 }
 
 impl FaceShape {
+    /// The face of this body's people and sex, on a head this big.
+    pub(in crate::item_art) fn new(layout: &Layout, middle: Vec3, half: Vec3) -> Self {
+        let features = Features::of(layout.parts.people, layout.parts.sex);
+        let corner = |row, column| {
+            let place = (FACE_TURNS[column] as f32, rise(row, column));
+            features.shape(place, settled(row, column))
+        };
+        FaceShape {
+            middle,
+            half,
+            corners: std::array::from_fn(|row| std::array::from_fn(|at| corner(row, at))),
+            features,
+        }
+    }
+
+    /// The same behind a closed helmet: a nose, brow or jaw as far out as the helmet's
+    /// face pressed flat, as it is out of sight.
+    pub(in crate::item_art) fn masked(mut self, masked: bool) -> Self {
+        if masked {
+            for corner in self.corners.as_flattened_mut() {
+                corner.z = corner.z.min(MASKED);
+            }
+        }
+        self
+    }
+
     /// A corner of the skin.
     pub(in crate::item_art) fn corner(&self, row: usize, column: usize) -> Vec3 {
-        self.middle + settled(row, column) * self.half
+        self.middle + self.corners[row][column] * self.half
     }
 }
 

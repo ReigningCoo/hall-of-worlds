@@ -39,6 +39,19 @@ impl InnBook {
 #[derive(Resource, Default)]
 pub struct InnMarks(pub BTreeMap<Id, Marker>);
 
+impl InnMarks {
+    /// Whether this mob wants the player now: any marker but the grey "?" of
+    /// a quest under way. The maps point to those (`InnDots`).
+    pub fn wants(&self, mob: Id) -> bool {
+        (self.0.get(&mob)).is_some_and(|marker| *marker != Marker::Taken)
+    }
+}
+
+/// The cells of the inn's level the player is on that the maps point to
+/// (`InnNews::Dots`): whoever of its folk wants them, or the stairs.
+#[derive(Resource, Default)]
+pub struct InnDots(pub Vec<(i64, i64)>);
+
 /// Which steps of a tutorial quest are done, from how far along each is.
 pub fn inn_done_steps(entry: &InnEntry) -> Vec<bool> {
     let chapter = entry.quest.chapter();

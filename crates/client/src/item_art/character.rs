@@ -4,12 +4,12 @@
 use bevy::prelude::*;
 use shared::armour::hands::Hand;
 use shared::behaviour::Caste;
-use shared::body::{Hair, Layout};
+use shared::body::{Beard, Hair, Layout};
 use shared::creature::{CreatureKind, Size};
 use shared::gender::Gender;
 use shared::item_form::ItemForm;
 use shared::livestock::Stage;
-use shared::sheet::Appearance;
+use shared::sheet::{Appearance, Trait};
 use shared::wear::WornLook;
 
 mod cover;
@@ -64,7 +64,11 @@ pub fn character_look_at(
         Some(caste) => Layout::of_caste(kind, caste)?,
         None => Layout::of_stage(kind, gender, stage)?,
     };
-    let hair = appearance.hair(kind);
+    let mut hair = appearance.hair(kind);
+    if !Trait::Beard.applies(kind, gender) {
+        // Not even the one its kind has when none is chosen, as a dwarf's.
+        hair.beard = Beard::None;
+    }
     let height = appearance.height_share(kind);
     if layout.worn_frame().is_none() {
         // An animal's layout is at its own size: taller or shorter by its looks.
@@ -90,7 +94,7 @@ pub fn character_look_at(
         kind,
         worn,
         colours: Colours {
-            top: gender == Gender::Female,
+            sex: gender,
             ..Colours::of(kind, appearance)
         },
         hair,

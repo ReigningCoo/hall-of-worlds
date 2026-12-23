@@ -15,7 +15,7 @@ pub(super) enum Solid {
     /// muscle, with nothing to round where they join.
     Chain(Vec<Tube>),
     Ringed(Ringed),
-    Torso(Torso),
+    Torso(Box<Torso>),
     /// An oval ball: its middle and half sizes.
     Ball(Vec3, Vec3),
 }
@@ -76,6 +76,8 @@ pub(super) struct Blend {
     solids: Vec<Joined>,
     /// The box in which it is drawn finer: its head.
     pub(super) fine: [Vec3; 2],
+    /// How many more cubes it is made of than another, as a share (`grid.rs`).
+    pub(super) more: f32,
     /// What it never stands out of, if anything.
     pub(super) outline: Option<Outline>,
 }

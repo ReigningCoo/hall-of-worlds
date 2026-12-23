@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use shared::body::{Layout, Limb};
 
 use super::super::{Shaped, point};
+use super::build::Build;
 use super::cut::Edge;
 use super::hand::BareHand;
 use super::oval::{Oval, loft};
@@ -37,13 +38,15 @@ fn ovals(layout: &Layout, arm: &Limb) -> Vec<Oval> {
     let above = (elbow - shoulder).normalize_or(Vec3::NEG_Y);
     let below = (wrist - elbow).normalize_or(Vec3::NEG_Y);
     let bend = (above + below).normalize_or(Vec3::NEG_Y);
+    let build = Build::of(layout);
     // Outer and inner side, front, back.
     let up = |share: f32, shares: [f32; 4]| {
         let radius = upper + (fore * 1.05 - upper) * share;
+        let radius = radius * build.arm(share);
         Oval::new(shoulder.lerp(elbow, share), above, radius, shares)
     };
     let down = |share: f32, shares: [f32; 4]| {
-        let radius = fore * (1.05 - 0.35 * share);
+        let radius = fore * (1.05 - 0.35 * share) * build.arm(1.0 + share);
         Oval::new(elbow.lerp(wrist, share), below, radius, shares)
     };
     vec![
