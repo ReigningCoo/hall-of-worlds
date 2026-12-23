@@ -1,16 +1,17 @@
 # Plan: realistic other creatures
 
-Every creature that realistic animals (`animal-models.md`) and realistic peoples (`people-models.md`) left faceted gets a smooth, recognisable model, in 5 PRs approved by the owner on 2026-12-23. It reuses the blended skin (`item_art/body/skin/`, how it works: `animal-models.md`) and the painted details (`body/details/`).
+Every creature that realistic animals (`animal-models.md`) and realistic peoples (`people-models.md`) left faceted gets a smooth, recognisable model, in 6 PRs approved by the owner on 2026-12-23. It reuses the blended skin (`item_art/body/skin/`, how it works: `animal-models.md`) and the painted details (`body/details/`).
 
 ## PRs
 
 | PR | What | Needs |
 | --- | --- | --- |
 | 1 | **Birds' bodies** (built): one smooth skin, folded wings that open in flight, tail, legs and feet, for every `Plan::Bird` but the bat | |
-| 2 | **Birds, kind by kind, and the bat**: beaks, eyes, combs, wattles, markings, each kind's build | 1 |
-| 3 | **Reptiles and snakes**: crocodile, giant lizard, tortoise, viper, python | |
-| 4 | **Fish, eel and shark, then ooze and floating eye** | |
-| 5 | **Insects, spiders and scorpions**, with the drider's and scorpion man's lower halves | |
+| 2 | **The void skin** (built, for `endgame.md`): any creature drawn jet black with stars, below | 1 |
+| 3 | **Birds, kind by kind, and the bat**: beaks, eyes, combs, wattles, markings, each kind's build | 1 |
+| 4 | **Reptiles and snakes**: crocodile, giant lizard, tortoise, viper, python | |
+| 5 | **Fish, eel and shark, then ooze and floating eye** | |
+| 6 | **Insects, spiders and scorpions**, with the drider's and scorpion man's lower halves | |
 
 ## Rules
 
@@ -40,6 +41,10 @@ To change how an open wing looks, change `spread`; how a folded one does, `folde
 
 A bird is 2,900 to 3,500 triangles (a fowl about 4,000 to 4,400, a turkey 6,300), against 1,500 to 2,600 plain and 4,400 to 8,000 marked or crested before.
 
+## The void skin
+
+A look laid over any model, not a body of its own (`client: view3d`'s `token/void_skin.rs`, `assets/shaders/void_skin.wesl`): no mesh is built or changed for it, so whatever a later PR makes of a body is covered too. It needs two things of a model's meshes: each vertex's place at rest (stars are fixed there) and its normal (they lie flat on the skin, and the edge glows). `ModelMeshes::body_parts` says how many of the pieces are the creature's own rather than worn or held: `character/dressed.rs`'s `BODY_PIECES` for a dressed one, everything but tack for a bare one. Killed, a void creature leaves nothing to loot or butcher, only its body, which lies a minute and then fades out where it lies (owner). Try it with Create Mob's Void, or `client.create_mob {..., void: true}`.
+
 ## Taking sheets
 
 An ignored test draws every creature that is neither an animal nor a people, a row for each sex, stage, caste, marking and piece of tack, seen from the side, front, rear, three-quarters behind and in front, above, walking, then flying with wings low, high and from above:
@@ -50,5 +55,5 @@ An ignored test draws every creature that is neither an animal nor a people, a r
 
 ## Left for later
 
-- PR 2: every bird has the same proportions of wing and tail, one colour of beak and feet, and no eyes. A turkey's red hood ends in a hard edge.
+- PR 3: every bird has the same proportions of wing and tail, one colour of beak and feet, and no eyes. A turkey's red hood ends in a hard edge.
 - A bird walks with its wings shut and does not open them to land until it leaves its height; none glides.

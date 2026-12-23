@@ -87,6 +87,7 @@ impl Default for CreateMobOrder {
             attitude: None,
             gear: true,
             still: false,
+            void: false,
             seed: 1,
         })
     }

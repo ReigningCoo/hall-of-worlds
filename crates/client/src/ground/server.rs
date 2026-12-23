@@ -30,7 +30,9 @@ pub(super) fn read_server(
             ServerMessage::GroundGone { at } => {
                 if let Some(old) = bags.0.remove(at) {
                     let now = time.elapsed_secs();
-                    commands.entity(old.root).try_insert(Vanishing(now));
+                    commands
+                        .entity(old.root)
+                        .try_insert(Vanishing::shrinking(now));
                 }
             }
             // (A welcome may be from another server, after logging out.)

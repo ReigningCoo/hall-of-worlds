@@ -181,7 +181,7 @@ pub use step_pad::{PadButton, PadSteps};
 pub use sun_caster::{CASTER_LAYER, CasterMaterial};
 pub use target::Target;
 pub use token::{Attitude, Icon, Token, TokenSize};
-pub use token_glow::TokenGlow;
+pub use token_glow::{TokenGlow, VoidSkin};
 pub use token_model::{ATTRIBUTE_BODY_PART, FlashArea, ModelMeshes, Rig, TokenModel, rig, wield};
 pub use trading::*;
 pub use view::{ViewFacing, ViewStats, ViewTurn};

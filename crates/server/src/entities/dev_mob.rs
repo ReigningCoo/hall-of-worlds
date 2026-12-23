@@ -133,6 +133,7 @@ fn create_mob(
         spawn.gear.clear();
         spawn.coins = 0;
     }
+    spawn.void = order.void;
     let most = population.mobs.iter().map(|mob| mob.number).max();
     spawn.number = most
         .filter(|&n| n >= DEV_MOB_NUMBERS)

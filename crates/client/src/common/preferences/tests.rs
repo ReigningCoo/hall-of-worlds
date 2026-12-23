@@ -16,6 +16,7 @@ fn preferences_read_back_as_saved() {
             attitude: "Friendly".into(),
             gear: true,
             still: false,
+            void: true,
             seed: 9,
         }),
         interface_size: InterfaceSize::Percent(150),

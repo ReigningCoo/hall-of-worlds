@@ -42,6 +42,7 @@ fn a_mob_order_is_kept_and_read_back() {
         kind: CreatureKind::Orc,
         attitude: Some(Feeling::Friendly),
         still: true,
+        void: true,
         gear: false,
         seed: 42,
         ..CreateMobOrder::default().0

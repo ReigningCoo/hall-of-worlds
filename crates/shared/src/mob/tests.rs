@@ -162,6 +162,7 @@ fn a_look_reads_back_from_a_message() {
         mark: None,
         heading: crate::facing::Heading(12_345),
         boss: None,
+        void: false,
         stage: crate::livestock::Stage::Young,
         light: 0,
         never_trades: false,

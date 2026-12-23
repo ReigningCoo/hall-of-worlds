@@ -1,6 +1,7 @@
 //! Create Mob: mobs made to order on the player's level.
 
 use shared::creature::CreatureKind;
+use shared::item::{Item, ItemKind};
 use shared::protocol::{ClientMessage, DevMob, DevMobTool, ServerMessage};
 use shared::sheet::Feeling;
 use shared::site::{DevArea, DevLayout, DevMobs};
@@ -30,6 +31,7 @@ fn order(x: i64, y: i64) -> DevMob {
         attitude: None,
         gear: true,
         still: false,
+        void: false,
         seed: 7,
     }
 }
@@ -213,4 +215,53 @@ fn frozen_mobs_stay_put_until_let_go() {
             mobs(&test)[0].position != (5, 16) || test.world.acted.iter().any(|one| one.who == id);
     }
     assert!(woke, "it moved or acted once let go");
+}
+
+/// Kills a void `kind` (beside an ordinary wolf) and gives back the level and
+/// the dead one's id.
+fn void_death(kind: CreatureKind) -> (TestClient, shared::id::Id) {
+    let mut test = in_an_area();
+    test.send(&[create(order(5, 16))]);
+    let void = DevMob {
+        kind,
+        void: true,
+        still: true,
+        x: 3,
+        ..order(5, 16)
+    };
+    let told = test.send(&[create(void)]).into_iter();
+    let told: Vec<bool> = told
+        .chain(test.send(&[]))
+        .filter_map(|message| match message {
+            ServerMessage::EntitySeen(look) => Some(look.void),
+            _ => None,
+        })
+        .collect();
+    assert!(told.contains(&true), "told as void");
+    let mob = mobs(&test).into_iter().find(|mob| mob.void).unwrap().id;
+    // Something it carries, besides its own gear.
+    let visit = test.client.visit.as_ref().unwrap();
+    let (site, index) = (visit.id(), visit.index());
+    let level = test.world.site_mut(site).levels.entry(index).or_default();
+    let knife = Item::new(shared::id::Id::for_test(9), ItemKind::Dagger);
+    level.records.entry(mob).or_default().carried.push(knife);
+    test.send(&[ClientMessage::DevKillMob { mob }]);
+    (test, mob)
+}
+
+#[test]
+fn a_dead_void_creature_leaves_only_its_body() {
+    for kind in [CreatureKind::Wolf, CreatureKind::Goblin] {
+        let (mut test, mob) = void_death(kind);
+        let visit = test.client.visit.as_ref().unwrap();
+        let level = &test.world.site(visit.id()).levels[&visit.index()];
+        let body = &level.corpses[&mob];
+        assert!(body.look.void, "{kind:?}");
+        assert!(body.corpse.is_empty(), "{kind:?}: nothing to butcher");
+        assert!(level.ground.is_empty(), "{kind:?}: nothing to loot");
+        // Not gone at once as an emptied body is, but after its minute.
+        let lasts = shared::butchery::BODY_LASTS_SECONDS;
+        assert!(!body.gone(body.died + lasts - 1, false));
+        assert!(body.gone(body.died + lasts, false));
+    }
 }

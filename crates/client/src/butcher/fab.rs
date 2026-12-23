@@ -41,13 +41,14 @@ fn corpse_of(menu: &FabMenu, bodies: &Query<&Corpse>) -> Option<shared::id::Id> 
     bodies.get(token).ok().map(|&Corpse(id)| id)
 }
 
-/// Offers Butcher and Open on a corpse.
+/// Offers Butcher and Open on a corpse, but nothing on a void creature's.
 pub(super) fn offer_corpse(
     mut menu: ResMut<FabMenu>,
     (bodies, corpses): (Query<&Corpse>, Res<Corpses>),
     (player, size): (Single<&SpotPosition, With<Player>>, Res<PlayerSize>),
 ) {
-    let Some(look) = corpse_of(&menu, &bodies).and_then(|id| corpses.get(id)) else {
+    let look = corpse_of(&menu, &bodies).and_then(|id| corpses.get(id));
+    let Some(look) = look.filter(|look| !look.void) else {
         return;
     };
     let near = in_reach(size.0, player.0, look.at);

@@ -68,6 +68,7 @@ pub(crate) fn companion_mob(
         number: ESCORT_NUMBER,
         band: owners_band(tie.owner),
         penned: false,
+        void: false,
         ..spawn_as(body.seed, body.kind, body.gender, cell)
     };
     if let Some(job) = body.job {

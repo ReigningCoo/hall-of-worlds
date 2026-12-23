@@ -101,6 +101,7 @@ impl CreatureModels {
         );
         let model = TokenModel(Arc::new(ModelMeshes {
             parts,
+            body_parts: built.body,
             hull: meshes.add(mesh::hull_mesh(&hull, &weigher, bounds)),
             skin: meshes.add(mesh::hull_mesh(&skin, &weigher, bounds)),
             binds: binds.add(SkinnedMeshInverseBindposes::from(rig.inverse_binds())),

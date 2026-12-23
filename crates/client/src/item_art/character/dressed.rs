@@ -16,6 +16,10 @@ use super::super::{Look, body, clothing, held, sheath, shield};
 /// A piece and what it is coloured with.
 type Coloured = (Shaped, StandardMaterial);
 
+/// How many of the first pieces are the body's own, any perhaps empty: what it
+/// wears and holds comes after.
+pub(in super::super) const BODY_PIECES: usize = 11;
+
 /// A body of this kind wearing these, in millimetres on its frame (a person's height,
 /// whatever the kind), in its own colours, with what can be seen of its hair; for
 /// each piece how it bends (`model::Bends`: whole with its hand or the trunk for what
@@ -67,6 +71,7 @@ pub(in super::super) fn dressed(
     // Its face, hooves and claws, and a taur's hooves.
     let details = body::details(&layout, &colours, &[], &ends);
     pieces.push((details, material(colours::PAINTED)));
+    debug_assert_eq!(pieces.len(), BODY_PIECES);
     // An aventail hangs from the helmet worn with it.
     let rim = worn.iter().find_map(|look| match look {
         Look::Head { head, .. } => Some(head.form.rim(&frame)),
