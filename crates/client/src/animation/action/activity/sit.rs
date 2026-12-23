@@ -15,7 +15,7 @@ use crate::animation::gait::Body;
 use crate::common::Rig;
 use crate::common::seat::{SEAT_TOP_SHARE, is_seat};
 use crate::dungeon_map::CELL_SIZE;
-use crate::view3d::{MODEL_SCALE, TOKEN_HALF_THICKNESS};
+use crate::view3d::MODEL_SCALE;
 
 /// Seconds to sit down or stand up.
 const SETTLE: f32 = 0.5;
@@ -55,9 +55,9 @@ pub(in crate::animation) fn on_seat(level: &Level, (x, y): (i64, i64)) -> bool {
         .is_some_and(|piece| is_seat(piece.furniture))
 }
 
-/// A seat's top over the top of the token's base, in the model's millimetres.
+/// A seat's top over the ground, in the model's millimetres.
 fn seat_mm() -> f32 {
-    (CELL_SIZE * SEAT_TOP_SHARE - 2.0 * TOKEN_HALF_THICKNESS) / MODEL_SCALE
+    CELL_SIZE * SEAT_TOP_SHARE / MODEL_SCALE
 }
 
 /// A bone's length, in millimetres.

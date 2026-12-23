@@ -46,8 +46,10 @@ pub(super) fn glow(reach: f32, height: f32) -> (f32, f32) {
     (EDGE_LUMENS * to_edge * to_edge, 2.0 * to_edge)
 }
 
-/// Puts a town's light on its token's view, which stands half a token's
-/// thickness above the ground; nothing for any other kind of poi. Hidden with
+/// How far over the ground a town's light is besides its height, in 3D units.
+const RAISED: f32 = 1.2;
+
+/// Puts a town's light on its token's view, on the ground; nothing for any other kind of poi. Hidden with
 /// the view, so only towns in the window light anything, which keeps the
 /// lights few enough for WebGL 2.
 pub(super) fn attach(commands: &mut Commands, view: Entity, kind: PoiKind) {
@@ -67,7 +69,7 @@ pub(super) fn attach(commands: &mut Commands, view: Entity, kind: PoiKind) {
                 shadow_maps_enabled: false,
                 ..default()
             },
-            Transform::from_xyz(0.0, height, 0.0),
+            Transform::from_xyz(0.0, height + RAISED, 0.0),
         ))
         .id();
     commands.entity(view).add_child(light);

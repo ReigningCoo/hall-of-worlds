@@ -119,6 +119,7 @@ impl MaterialExtension for SightMask {
         {
             descriptor.vertex.shader = shader;
             descriptor.vertex.buffers = vec![grass::blade_layout(layout)?];
+            grass::draw_solid(descriptor);
         }
         if key.bind_group_data.tree
             && let Some(shader) = sway::tree_vertex()

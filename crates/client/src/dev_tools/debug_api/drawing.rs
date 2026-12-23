@@ -70,27 +70,18 @@ pub(super) fn herbs_shift(
 
 #[derive(Deserialize)]
 pub(super) struct TokenParams {
-    /// Indexes into `TokenShape::ALL`, `Attitude::ALL` and `TokenSize::ALL`.
-    shape: usize,
+    /// Indexes into `Attitude::ALL` and `TokenSize::ALL`.
     attitude: usize,
-    #[serde(default)]
-    completed: bool,
     size: Option<usize>,
 }
 
-/// `client.token { "shape": 3, "attitude": 3 }`: the player's token
+/// `client.token { "attitude": 3 }`: the player's token
 /// (`HOW_DEBUG_TOKEN`).
 pub(super) fn token(
     In(request): In<Option<Value>>,
     mut token: Single<&mut Token, With<Player>>,
 ) -> BrpResult {
-    let TokenParams {
-        shape,
-        attitude,
-        completed,
-        size,
-    } = params(request)?;
-    **token = token_of(shape, attitude, completed, size)
-        .ok_or_else(|| refused("no such shape, attitude or size"))?;
+    let TokenParams { attitude, size } = params(request)?;
+    **token = token_of(attitude, size).ok_or_else(|| refused("no such attitude or size"))?;
     done()
 }

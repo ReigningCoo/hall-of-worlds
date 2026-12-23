@@ -28,9 +28,9 @@ const PUSH_SHARE: f32 = 1.5;
 /// How much wider than the black outline a glow is grown.
 const GLOW_SHARE: f32 = 3.0;
 
-/// How far the x-ray is pulled towards the camera, in millimetres of the model, so its
-/// soles never count as hidden by the base it stands on.
-const PULL_MM: f32 = 40.0;
+/// How far the x-ray is pulled towards the camera, in millimetres of the model, so a
+/// foot on the uphill side of a slope never counts as hidden by the ground.
+const PULL_MM: f32 = 320.0;
 
 /// Sort order (`Material::depth_bias`, world units: more is drawn later): a model's
 /// x-ray, fill then outline, with every other x-ray (`XRAY_FIRST`), before any model's

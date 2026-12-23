@@ -11,7 +11,7 @@ use crate::common::{DrawnGround, HallBend};
 /// tokens stand on it. `raised`: the wilderness's cells are raised by their
 /// ground's shape (`common::DrawnGround`, flat in buildings), and so are the
 /// camera and tokens. In the Hall of Worlds everything is drawn bent and
-/// twisted (`common::HallBend`): `at` and `floor_at` say where, and the bend's
+/// twisted (`common::HallBend`): `at` says where, and the bend's
 /// `unshift` and `unbend_ray` lead back.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct ViewGrid {
@@ -21,13 +21,6 @@ pub struct ViewGrid {
 }
 
 impl ViewGrid {
-    /// The floor's height at grid position `(x, y)` (from the origin), in
-    /// world units: raised
-    /// by the ground's shape, and by the Hall's bend and twist.
-    pub fn floor_at(&self, heights: &DrawnGround, bend: &HallBend, x: f32, y: f32) -> f32 {
-        self.at(heights, bend, x, y).y
-    }
-
     /// Where grid position `(x, y)` (from the origin) is drawn on the floor,
     /// in world units:
     /// on its ground, and moved and turned with the Hall (`HallBend::shift`).

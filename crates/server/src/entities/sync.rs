@@ -2,7 +2,7 @@
 
 use shared::hall;
 use shared::livestock::{Stage, stage_of};
-use shared::mob::EntityLook;
+use shared::mob::{EntityLook, HealthSeen};
 use shared::protocol::{ServerMessage, WORLD_MAP_SIGHT};
 use shared::sheet::Feeling;
 use shared::spot::{CELL_SPAN, Spot};
@@ -17,8 +17,8 @@ use crate::connections::{Client, Phase};
 use crate::hall::HALL_SIGHT;
 
 /// Everyone playing who is in the Hall of Worlds, which all worlds share.
-pub(crate) fn in_hall(clients: &mut [Client]) -> Vec<Someone> {
-    let mut everyone = everyone_playing(clients);
+pub(crate) fn in_hall(clients: &mut [Client], tick: u64) -> Vec<Someone> {
+    let mut everyone = everyone_playing(clients, tick);
     everyone.retain(|someone| someone.in_hall);
     everyone
 }
@@ -28,7 +28,7 @@ pub(crate) fn in_hall(clients: &mut [Client]) -> Vec<Someone> {
 /// settled. Those in the Hall see everyone there (`in_hall`), from any world.
 pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[Someone]) {
     let playing = |client: &&mut Client| client.phase == Phase::Playing;
-    let mut everyone = everyone_playing(clients);
+    let mut everyone = everyone_playing(clients, world.action_clock.ticks());
     everyone.retain(|someone| !someone.in_hall);
 
     let now = Instant::now();
@@ -58,6 +58,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
     let width = world.width;
     // Whole game minutes, for mobs' ages (`shared::livestock::stage_of`).
     let minutes = world.minutes().max(0.0) as u64;
+    let tick = world.action_clock.ticks();
     for client in clients.iter_mut().filter(playing) {
         let here = client.visit.as_ref().map(|visit| visit.population());
         let me = client.character.world_position;
@@ -120,6 +121,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                     size: None,
                     flight: None,
                     companion: None,
+                    health: someone.health,
                 };
                 seen.push((look, someone.speed));
             }
@@ -165,6 +167,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                         size: mob.own_size(),
                         flight: mob.flight(),
                         companion: mob.companion().map(super::companion::Tie::look),
+                        health: HealthSeen::of(&mob.vitals, mob.limits(), tick),
                     };
                     seen.push((look, mob.speed()));
                 }

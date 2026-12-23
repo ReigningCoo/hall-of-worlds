@@ -17,7 +17,7 @@ use shared::map_mark::{MarkColour, MarkIcon};
 
 use super::marks::MarkToken;
 use crate::minimap::mark_pixels;
-use crate::view3d::{OrbitCamera, TOKEN_HALF_THICKNESS, TokenView, ViewCamera};
+use crate::view3d::{OrbitCamera, TokenView, ViewCamera};
 
 /// How far across a mark's disc is, in grid points: three quarters of a
 /// poi's token, as wide as a Small creature's base, whose circle takes its
@@ -83,8 +83,7 @@ pub(super) fn add_discs(
             Mesh3d(mesh),
             MeshMaterial3d(material),
             NotShadowCaster,
-            // The view stands half a token's thickness above the ground.
-            Transform::from_xyz(0.0, LIFT - TOKEN_HALF_THICKNESS, 0.0),
+            Transform::from_xyz(0.0, LIFT, 0.0),
         ));
     }
 }

@@ -337,6 +337,8 @@ mod feeling_shown_tests;
 #[cfg(test)]
 mod harmed_tests;
 #[cfg(test)]
+mod health_seen_tests;
+#[cfg(test)]
 mod mob_fights_tests;
 #[cfg(test)]
 mod quest_mobs_tests;

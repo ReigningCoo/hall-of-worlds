@@ -31,7 +31,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     super::poison_mobs(world, tick);
     // So do bleeding wounds (combat feedback plan PR 5).
     super::bleed_mobs(world, tick);
-    let everyone = everyone_playing(clients);
+    let everyone = everyone_playing(clients, tick);
     let players_hurt = super::choice::players_hurt(clients, tick);
     super::inn_folk::mind_inn_folk(world, &everyone, tick);
     let fires = super::choice::fires_by_place(clients, world);

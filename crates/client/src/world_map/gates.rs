@@ -17,7 +17,7 @@ use super::poi_model::PoiModel;
 use super::pois::{MODEL_LIFT, PoiMeshes};
 use crate::common::{Clickable, CurrentWorld, MapPosition, Portal, SmoothPosition, Token};
 use crate::hall_view::{GateModel, GateStone, GateWater, stone_coords};
-use crate::view3d::{TOKEN_HALF_THICKNESS, TokenView};
+use crate::view3d::TokenView;
 
 /// How tall a gate stands on the world map, in grid points: well above a
 /// five-floor tower (11), so it stands out from afar (owner).
@@ -102,10 +102,7 @@ fn spawn_gate(commands: &mut Commands, gate: GateInfo) -> Entity {
             Clickable,
             at,
             SmoothPosition::from(at),
-            Token {
-                no_base: true,
-                ..default()
-            },
+            Token::default(),
             GateShape(GatePlace::from_number(gate.place)),
         ))
         .id()
@@ -158,7 +155,7 @@ pub(super) fn add_gate_models(
             })
             .clone();
         // Everything turns to face the camera, the light at the top too.
-        let apex = MODEL_LIFT - TOKEN_HALF_THICKNESS + GATE_HEIGHT;
+        let apex = MODEL_LIFT + GATE_HEIGHT;
         let turn = spawn_turn(&mut commands, view, apex);
         let pair = (&mut *meshes, &mut *materials);
         let model = store.attach(
@@ -179,7 +176,7 @@ pub(super) fn add_gate_models(
                 Mesh3d(water),
                 // Blue, or orange once gone through (`hall_view`).
                 GateWater(place.number()),
-                Transform::from_xyz(0.0, MODEL_LIFT - TOKEN_HALF_THICKNESS, 0.0),
+                Transform::from_xyz(0.0, MODEL_LIFT, 0.0),
             ))
             .id();
         commands.entity(turn).add_child(sheet);

@@ -1,6 +1,6 @@
 //! Targeting creatures: the menu of choices opening on one, Tab and
 //! Shift+Tab to go through them from nearest to furthest, and targets chosen
-//! for the player; a black reticule turning on the target's token. See
+//! for the player; a black ring turning round the target's feet. See
 //! `docs/context/client/target.md`.
 
 mod attacked;
@@ -9,6 +9,8 @@ mod choose;
 mod keys;
 mod pick;
 mod reticule;
+mod ring;
+mod ring_material;
 mod seen;
 
 use bevy::prelude::*;
@@ -23,7 +25,8 @@ pub struct TargetPlugin;
 impl Plugin for TargetPlugin {
     fn build(&self, app: &mut App) {
         let playing = not(in_state(GameView::Connecting));
-        app.init_resource::<attacked::Feelings>()
+        app.add_plugins(MaterialPlugin::<ring_material::RingMaterial>::default())
+            .init_resource::<attacked::Feelings>()
             .add_systems(Startup, reticule::spawn_reticule)
             .add_systems(
                 Update,

@@ -86,8 +86,8 @@ pub(super) struct Shown<'a, 'w, 's> {
     pub(super) lying: &'a Query<'w, 's, &'static Lying>,
 }
 
-/// The nearest token at a point on the screen whose owner is `wanted`: on its base,
-/// its icon, or its model's upright box.
+/// The nearest token at a point on the screen whose owner is `wanted`: on its
+/// circle, its icon, or its model's upright box.
 pub(super) fn token_at(
     cursor: Vec2,
     camera: &Camera,

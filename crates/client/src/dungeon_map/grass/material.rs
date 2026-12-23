@@ -9,6 +9,7 @@ use super::super::herbs::HerbMaterials;
 use super::super::mesh::Surface;
 use super::super::parts::SurfaceMaterials;
 use super::super::sight_lines::{GrassThinning, SurfaceMaterial, load_grass_vertex};
+use crate::view3d::AFTER_XRAYS;
 
 /// How blades thin with the camera's distance, in drawn world units (24 a
 /// cell): all of them close by, a third from about 90 cells away.
@@ -35,6 +36,11 @@ pub(super) fn make_grass_material(
     };
     material.base.cull_mode = None;
     material.base.double_sided = true;
+    // Drawn once the x-rays of who is hidden have been, though it is as solid
+    // as ever (`SightMask`'s `specialize`): blades over someone's feet would
+    // otherwise show them in its colour.
+    material.base.alpha_mode = AlphaMode::Blend;
+    material.base.depth_bias = AFTER_XRAYS;
     material.extension.set_grass(THINNING);
     commands.insert_resource(GrassMaterial(materials.add(material)));
 }

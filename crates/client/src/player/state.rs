@@ -86,8 +86,10 @@ pub(super) fn spawn_player(mut commands: Commands) {
         Travel::default(),
         // As the server has a character to begin with.
         crate::common::Facing(shared::facing::Heading::SOUTH),
-        // A white circle (no attitude): drawn as a cylinder on the map.
-        Token::default(),
+        Token {
+            standing: true,
+            ..default()
+        },
         Icon("monsters/humanarcher.png".into()),
         LightSource {
             radius: LIGHT_RADIUS,
@@ -97,7 +99,7 @@ pub(super) fn spawn_player(mut commands: Commands) {
     ));
 }
 
-/// The player's token's base is drawn to their size.
+/// The circle the player stands on is drawn to their size.
 pub(super) fn size_token(
     size: Res<crate::common::PlayerSize>,
     mut token: Single<&mut Token, With<Player>>,

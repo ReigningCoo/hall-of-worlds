@@ -1,6 +1,6 @@
 //! The bodies on the player's level, as the server tells them
 //! (`ButcherNews::Corpses`: the whole list each time, those missing gone,
-//! vanishing): each a token with no base, clickable, named "Dead wolf",
+//! vanishing): each a token not standing, clickable, named "Dead wolf",
 //! showing the creature's model facing the way it fell (laid down by
 //! `lying.rs`); one whose token was seen to fall is that token
 //! (`fallen.rs`), dressed as it was.
@@ -131,7 +131,7 @@ pub(super) fn read_corpses(
     }
 }
 
-/// A corpse's token: where it lies, the way it fell, no base.
+/// A corpse's token: where it lies, the way it fell.
 fn spawn(look: &CorpseLook, commands: &mut Commands) -> Entity {
     let (x, y) = look.at.cell();
     commands
@@ -142,7 +142,6 @@ fn spawn(look: &CorpseLook, commands: &mut Commands) -> Entity {
             Facing(look.heading),
             Token {
                 base: look.kind.def().size,
-                no_base: true,
                 ..default()
             },
             Clickable,

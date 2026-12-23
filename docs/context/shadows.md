@@ -1,6 +1,6 @@
 # Plan: shadows in sites and the wilderness
 
-Trees and everything else on a level sit on the ground in any light, throw shadows from the sun or the brightest moon, and block lamps in the dark, in 7 PRs. PRs 1 to 4 are built.
+Trees and everything else on a level sit on the ground in any light, throw shadows from the sun or the brightest moon, and block lamps in the dark, in 7 PRs. PRs 1 to 5 are built.
 
 **Owner's decisions (2026-12-21):**
 
@@ -24,7 +24,7 @@ Purely visual: `LightGrid`, sight and every shared rule stay as they are.
 | 2 | **Sun shadows** (built): the shadow light, receiving in the shaders, the setting; trees and plants cast | new `dungeon_map/sun_shadows/`, `daylight/outside.rs`, `trees.rs`, `fruit.rs`, `sight_mask.wesl`, `radiance/{cascade,gather}.wesl` |
 | 3 | **Buildings** (built) with roofs, walls, ramparts, fences, hedges, furniture and decor cast | `sun_shadows/standing.rs`, `mesh/casting.rs`, `walls/casting.rs`, `decor.rs` |
 | 4 | **Creatures** (built) and players cast, posed as they are, bags too; models receive | `common/sun_caster.rs`, `view3d/token/model.rs`, `ground/spawn.rs`, `model_light.wesl` |
-| 5 | **Bases gone**: no base discs, health bars by feeling, the target's ring on the ground | `view3d/token/` |
+| 5 | **Bases gone** (built): no base discs, health bars by feeling, the target's ring on the ground | `view3d/token/`, `entities/health_bars/`, `target/ring_material.rs`, `view3d/ring_ground.rs` |
 | 6 | **Lamp shadows** from trunks, standing barrels, wardrobes and tall racks | new `radiance/blockers.rs`, `radiance/scene.rs` |
 | 7 | Creatures block lamps: softened edges, screenshots and a short run for the owner before merging; dropped if it shimmers | `radiance/blockers.rs`, `direct.wesl` |
 
@@ -56,7 +56,7 @@ One Bevy `DirectionalLight` with a shadow map, used only for its shadow (next to
 - **Creatures (PR 4):** one copy of a model's hull (all of it as one mesh) with the model's own joints, a child of its anchor, so its shadow walks, lies, flies and shrinks away with it, and a creature out of sight, whose view is hidden, throws none. Bags, casks and logs cast in sight or remembered.
 - As the player casts everywhere, the light is on by whether any of the level has the sky over it (`light.rs`'s `has_sky`), no longer by whether anything casts.
 - **Models take shadows (PR 4):** `model_light.wesl` takes the sun's part away as `sight_mask.wesl` does. A model is drawn from the very mesh that casts, so the shadow is looked up 3 units (`OWN_SHADOW`, an eighth of a cell) towards the light: nothing speckles, and a limb throws none on its own trunk; a side turned from the light is still in shade. Trees and plants don't take shadows yet: their materials don't use `model_light.wesl`.
-- **The world map** is as it was: its lights don't share the casters' layer, so there only a creature's base throws a shadow. Once PR 5 takes bases away, figures there cast nothing unless its lights are put on `CASTER_LAYER` too (`world_map/lights.rs`); look for speckling on the models then, as they are lit by Bevy's lights there.
+- **The world map (found in PR 5):** nothing there throws a real shadow in play. Its lights keep Bevy's usual shadow distance (150 units) while its camera is 1,100 away, 330 at the closest. With the distance fitted to the view (as `sun_shadows/reach.rs` does) and the lights on `CASTER_LAYER` too, figures would cast cleanly, with no speckling (tried close up), but so would every mountain: a change of look for the owner to decide, so left as it is.
 - **Setting:** the existing Graphics › Shadows (Off, Low, High) covers sites too, with the same 1024 / 2048 map. Off keeps the soft patches.
 
 ## Lamp shadows (PRs 6 and 7)

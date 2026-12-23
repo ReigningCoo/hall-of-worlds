@@ -10,8 +10,7 @@ use shared::id::Id;
 /// towards the way it faces' right, its length along its heading. In the
 /// model's millimetres: `lift` raises it so its lowest point lies on the
 /// ground, `shift` moves it sideways so it lies over its place, and `thick`
-/// is how high it then reaches, for clicks. `sink` is how far it stands
-/// lower with no base under it. With `fell`, the app's time it died, it
+/// is how high it then reaches, for clicks. With `fell`, the app's time it died, it
 /// collapses onto its side over `COLLAPSE_SECONDS` from then (`animation`
 /// buckles it, `view3d` tips it over).
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
@@ -19,7 +18,6 @@ pub struct Lying {
     pub lift: f32,
     pub shift: f32,
     pub thick: f32,
-    pub sink: f32,
     pub fell: Option<f32>,
 }
 

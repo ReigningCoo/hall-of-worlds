@@ -3,7 +3,6 @@
 
 mod boss_look;
 mod companion;
-mod companion_names;
 mod dressed;
 mod fab;
 mod facing;
@@ -11,8 +10,10 @@ mod fall;
 mod flash;
 mod health_bars;
 mod hover_name;
+mod last_fight;
 mod morph;
 mod moving;
+mod names;
 mod pictures;
 mod wind_up_bars;
 
@@ -39,15 +40,17 @@ impl Plugin for EntitiesPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Others>()
             .init_resource::<health_bars::SeenHealth>()
+            .init_resource::<last_fight::LastFight>()
             .init_resource::<wind_up_bars::SeenWindUps>()
             .add_systems(
                 PostUpdate,
                 (
                     health_bars::take_health,
+                    last_fight::note_fights,
                     health_bars::show_health_bars,
                     wind_up_bars::take_wind_ups,
                     wind_up_bars::show_wind_up_bars,
-                    companion_names::show_names,
+                    names::show_names,
                 )
                     .chain()
                     // Placed before the interface's layout, or they show a frame late.
@@ -75,7 +78,7 @@ impl Plugin for EntitiesPlugin {
     }
 }
 
-/// The colour of a token, from how what it stands for feels about the player.
+/// A token's attitude, from how what it stands for feels about the player.
 fn attitude(feeling: Feeling) -> Attitude {
     match feeling {
         Feeling::None => Attitude::None,
@@ -132,6 +135,7 @@ fn read_server(
                             size: picture_size(look.kind),
                             base: look.size.unwrap_or(look.kind.def().size),
                             attitude: attitude(look.feeling),
+                            standing: true,
                             ..default()
                         },
                         Icon(picture(look.kind).into()),
