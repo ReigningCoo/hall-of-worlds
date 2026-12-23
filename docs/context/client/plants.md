@@ -31,7 +31,7 @@ Herbs' plants as 3D models: built from each herb's `shared::herb::PlantLook` (sh
 
 ## Public API
 
-- `PlantsPlugin`, `PlantModels`, `FruitModels`, `VegetableModels`, `TreeModels`, `FungusModels` (resources), `Shell` (a model put together from smooth pieces, with its fill, outline and memory meshes; `dungeon_map`'s bench tools), `TreeModel`, `patch_layout`, `fruit_plant_size`, `tree_size`, `tree_spread`, `fruit_spread` (a trunk's radius and crown's reach at a stage, for `dungeon_map`'s `ground_shade`; `tree/spread.rs`, `fruit.rs`).
+- `PlantsPlugin`, `PlantModels`, `FruitModels`, `VegetableModels`, `TreeModels`, `FungusModels` (resources), `Shell` (a model put together from smooth pieces, with its fill, outline and memory meshes; `dungeon_map`'s bench tools), `TreeModel`, `patch_layout`, `fruit_plant_size`, `tree_size`, `bark_colour` (a wild kind's), `tree_spread`, `fruit_spread` (a trunk's radius and crown's reach at a stage, for `dungeon_map`'s `ground_shade`; `tree/spread.rs`, `fruit.rs`).
 
 ## Depends on
 

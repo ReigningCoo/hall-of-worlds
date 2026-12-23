@@ -14,6 +14,10 @@
 // probes under the sky have the sky's light themselves, from every way, and
 // alpha 1 (0 under a roof) to say so.
 //
+// Things standing in the way (`radiance/blockers.rs`) block as walls do, but
+// a probe inside one starts each ray where it leaves it (`edge_of`): else a
+// barrel's top and the ground at a trunk's foot would go dark.
+//
 // Fog (fog plan PR 6, `fog.wesl`): each interval keeps only the share of
 // what it found, and of what lies beyond, that gets through the fog it
 // crosses, and adds the light the fog scatters back; moving lights' direct
@@ -21,6 +25,7 @@
 
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 import super::packing::{read, store};
+import super::things::{has_sky, is_thing};
 import super::direct::{Direct, MOST_DIRECT, ray_share};
 import super::fog::{Fog, fog_share, through_fog};
 
@@ -64,6 +69,8 @@ const TAU: f32 = 6.2831853;
 const MOST_STEPS: i32 = 64;
 // The most rays above for each ray here (`branching`).
 const MOST_BRANCHING: i32 = 4;
+// The most scene pixels a probe looks for the edge of a thing it is inside.
+const MOST_INSIDE: i32 = 24;
 // A scene pixel's alpha: under the sky over this, blocking over `BLOCKS`.
 const SKY: f32 = 0.1;
 const BLOCKS: f32 = 0.5;
@@ -102,8 +109,8 @@ fn roofed(place: vec2<f32>) -> bool {
 // pixel either side of it.
 fn sky_over(place: vec2<f32>) -> bool {
     let found = scene_at(place).a;
-    if found <= BLOCKS {
-        return found > SKY;
+    if found <= BLOCKS || is_thing(found) {
+        return has_sky(found);
     }
     let texel = params.area_size / params.scene_size;
     for (var side = 0; side < 4; side++) {
@@ -112,12 +119,26 @@ fn sky_over(place: vec2<f32>) -> bool {
         if side >= 2 {
             offset = vec2<f32>(0.0, way.y);
         }
-        let beside = scene_at(place + offset * texel * 2.0).a;
-        if beside > SKY && beside <= BLOCKS {
+        if has_sky(scene_at(place + offset * texel * 2.0).a) {
             return true;
         }
     }
     return false;
+}
+
+// How far along `way` from `at` a probe inside a thing is out of it, at most
+// `most`: 0 for one that isn't inside any.
+fn edge_of(at: vec2<f32>, way: vec2<f32>, most: f32) -> f32 {
+    let texel = params.area_size / params.scene_size;
+    let step = min(texel.x, texel.y);
+    var t = 0.0;
+    for (var i = 0; i < MOST_INSIDE; i++) {
+        if t >= most || !is_thing(scene_at(at + way * t).a) {
+            break;
+        }
+        t += step;
+    }
+    return min(t, most);
 }
 
 // The light along `way` from `start` between `a` and `b`, and how much of
@@ -176,9 +197,9 @@ fn fogged(start: vec2<f32>, way: vec2<f32>, a: f32, b: f32) -> vec4<f32> {
     return vec4<f32>(ray.rgb * crossed.a + crossed.rgb, ray.a * crossed.a);
 }
 
-// Whether nothing blocks the line from `start` to `end`: walls and closed
-// doors (black in the raw scene), not lights' discs; outside the area counts
-// as clear.
+// Whether nothing blocks the line from `start` to `end`: walls, closed doors
+// and things (black in the raw scene), not lights' discs; outside the area
+// counts as clear.
 fn clear_line(start: vec2<f32>, end: vec2<f32>) -> bool {
     let texel = params.area_size / params.scene_size;
     let least_step = min(texel.x, texel.y) * 0.5;
@@ -231,10 +252,15 @@ fn direct_light(at: vec2<f32>, index: i32, rays: i32) -> vec3<f32> {
         let to = direct.places[i].xy - at;
         let way = atan2(to.y, to.x);
         let share = ray_share(index, rays, select(way, way + 6.2831853, way < 0.0));
-        if share <= 0.0 || !clear_line(at, direct.places[i].xy) {
+        if share <= 0.0 {
             continue;
         }
         let far = max(length(to), direct.count.y);
+        let towards = to / max(length(to), 1e-4);
+        let start = at + towards * edge_of(at, towards, length(to));
+        if !clear_line(start, direct.places[i].xy) {
+            continue;
+        }
         let through = fog_share(fog_params, fog_field, fog_sampler, at, direct.places[i].xy);
         light += direct.glows[i].rgb / far * share * through * f32(rays);
     }
@@ -324,13 +350,17 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let way = vec2<f32>(cos(angle), sin(angle));
     let spacing = params.area_size / params.probes;
     let at = params.area_min + (vec2<f32>(probe) + 0.5) * spacing;
+    var start = at;
+    if params.first > 0.5 {
+        start += way * edge_of(at, way, params.area_size.x);
+    }
     var found: vec4<f32>;
     if params.top < 0.5 && fixed_bilinearly() {
-        found = bilinear(at, way, index);
+        found = bilinear(start, way, index);
     } else {
-        found = fogged(at, way, params.interval.x, params.interval.y);
+        found = fogged(start, way, params.interval.x, params.interval.y);
         if params.top < 0.5 && found.a > 0.0 {
-            found = vec4<f32>(found.rgb + found.a * from_above(at, index), found.a);
+            found = vec4<f32>(found.rgb + found.a * from_above(start, index), found.a);
         }
     }
     if params.first > 0.5 {
