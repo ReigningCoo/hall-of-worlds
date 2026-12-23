@@ -3,9 +3,9 @@
 //! upper body standing on its lower one; a snake's trunk a chain (`coils`).
 
 use bevy::prelude::*;
-use shared::body::{Feet, Layout, Role};
+use shared::body::{Feet, Layout, Role, Wings};
 
-use super::super::body::{HeadAxes, neck_root, tail_path};
+use super::super::body::{HeadAxes, neck_root, tail_path, wing_joints};
 use super::bones::BodyPart;
 use crate::common::Rig;
 use crate::common::rig::{JointRole, RigJoint};
@@ -113,6 +113,7 @@ fn add(rig: &mut Rig, layout: &Layout, on: Option<usize>) {
         );
         rig.joints[wing].side = Some(side);
     }
+    feathered(rig, layout, first, trunk);
     if layout.parts.tail > 0 && !upper {
         let path = tail_path(layout, layout.parts.tail as f32);
         let mut parent = rear;
@@ -128,6 +129,35 @@ fn add(rig: &mut Rig, layout: &Layout, on: Option<usize>) {
                 bone,
             );
         }
+    }
+}
+
+/// A bird's wings' bones, folded, the first hanging from the trunk; their part the
+/// trunk's too.
+fn feathered(rig: &mut Rig, layout: &Layout, first: u32, trunk: usize) {
+    if layout.parts.wings != Wings::Folded {
+        return;
+    }
+    let before = rig.joints.len();
+    for joint in wing_joints(layout) {
+        let on = joint.on.and_then(|on| {
+            (rig.joints[before..].iter())
+                .position(|hung| {
+                    hung.side == Some(joint.side) && hung.role == JointRole::Feathered(on)
+                })
+                .map(|at| before + at)
+        });
+        rig.joints.push(RigJoint {
+            part: first + BodyPart::TRUNK,
+            parent: on.or(Some(trunk)),
+            from: joint.from,
+            to: joint.to,
+            role: JointRole::Feathered(joint.bone),
+            side: Some(joint.side),
+            bone: 0,
+            nth: 0,
+            upper: first > 0,
+        });
     }
 }
 

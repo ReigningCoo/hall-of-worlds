@@ -93,7 +93,7 @@ fn eyes_are_in_front_of_the_ears_and_above_the_mouth() {
 
 #[test]
 fn no_other_body_has_any() {
-    for kind in [CreatureKind::Chicken, CreatureKind::Crocodile] {
+    for kind in [CreatureKind::Bat, CreatureKind::Crocodile] {
         let layout = Layout::of(kind).expect("drawn");
         let details = details(&layout, &COLOURS, &[], &Ends::default());
         assert!(details.is_empty(), "{kind:?}");

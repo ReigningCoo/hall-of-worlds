@@ -33,7 +33,7 @@ const HOOF: [u8; 3] = [62, 53, 46];
 
 /// An animal's details, over a skin in these colours drawn with these triangles; a
 /// people's face (`details/person.rs`) with its hooves and claws, but what its `ends`
-/// hide; nothing for any other body.
+/// hide; a bird's beak and legs (`birds.rs`); nothing for any other body.
 pub(in crate::item_art) fn details(
     layout: &Layout,
     colours: &Colours,
@@ -51,6 +51,9 @@ pub(in crate::item_art) fn details(
         details.paint(colours.hair);
         person::build(&mut details, own, colours, ends);
         beast_people::build(&mut details, own, colours);
+    }
+    if skin::is_bird(layout) {
+        super::birds::details(&mut details, layout);
     }
     if !skin::is_animal(layout) {
         return details;

@@ -19,7 +19,7 @@ use super::sheets::{Rows, chosen, drawn, fingerprints, numbers, on, raster::Show
 use crate::item_art::{Look, character_look_at};
 
 /// Whether this body is one of the four-legged animals these sheets are about.
-fn is_animal(layout: &Layout) -> bool {
+pub(super) fn is_animal(layout: &Layout) -> bool {
     !layout.parts.sprawl && layout.limbs().any(|limb| limb.role == Role::Foreleg)
 }
 

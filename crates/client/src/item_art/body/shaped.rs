@@ -5,9 +5,11 @@
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::PrimitiveTopology;
 use bevy::prelude::*;
+use shared::body::Side;
 
 use super::Triangle;
 use super::smooth::smooth_normals;
+use crate::common::rig::WingBone;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(in crate::item_art) struct Shaped {
@@ -16,6 +18,19 @@ pub(in crate::item_art) struct Shaped {
     pub(in crate::item_art) normals: Vec<Triangle>,
     /// One for each triangle of a piece in more than one colour, or none at all.
     pub(in crate::item_art) colours: Vec<[u8; 3]>,
+    /// What moves each corner of its first triangles, a bird's wings': folded, its bones
+    /// lie together, so places don't tell. The rest move by their places.
+    pub(in crate::item_art) shares: Vec<[WingShare; 3]>,
+}
+
+/// What a point of a bird's wing moves with: a share of the second, the rest of the
+/// first (the trunk, if none).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in crate::item_art) struct WingShare {
+    pub(in crate::item_art) side: Side,
+    pub(in crate::item_art) from: Option<WingBone>,
+    pub(in crate::item_art) to: WingBone,
+    pub(in crate::item_art) share: f32,
 }
 
 /// How close corners are to be one, in parts of a millimetre.
@@ -40,7 +55,7 @@ impl Shaped {
         Shaped {
             triangles,
             normals,
-            colours: Vec::new(),
+            ..Self::default()
         }
     }
 

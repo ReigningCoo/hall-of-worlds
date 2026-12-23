@@ -13,12 +13,12 @@ mod animal;
 mod antlers;
 mod arachnid;
 mod arms;
+mod birds;
 mod coat_hair;
 mod coat_shape;
 mod details;
 mod extras;
 mod eye;
-mod fan;
 mod features;
 mod fins;
 mod fit;
@@ -43,7 +43,6 @@ mod shank;
 mod shaped;
 mod shapes;
 mod shell;
-mod sickle;
 mod skin;
 mod smooth;
 mod tack;
@@ -51,6 +50,7 @@ mod tail;
 mod trunk;
 mod wing_cases;
 
+pub(super) use birds::wing_joints;
 pub(super) use coat_hair::coat_hair;
 pub(super) use details::details;
 pub(super) use eye::great_eye;
@@ -69,7 +69,7 @@ pub(super) use morph::{morph_parts, pieces as bare_pieces};
 use neck_and_head::neck_and_head;
 pub(super) use person::underwear;
 pub(super) use plumage::plumage;
-pub(super) use shaped::{Shaped, mesh_of, mesh_with};
+pub(super) use shaped::{Shaped, WingShare, mesh_of, mesh_with};
 pub(super) use shapes::{blob, limb, loft, tube};
 #[cfg(test)]
 pub(super) use skin::by_the_tail;
@@ -113,13 +113,17 @@ fn point(mm: [i32; 3]) -> Vec3 {
 }
 
 /// The body, in millimetres, standing as its layout says, with whatever it has beyond
-/// a person's: an animal's smooth (`animal.rs`), any other faceted.
+/// a person's: an animal's, a people's and a bird's smooth (`animal.rs`, `person.rs`,
+/// `birds.rs`), any other faceted.
 pub(super) fn build(layout: &Layout) -> Shaped {
     if skin::is_animal(layout) {
         return animal::build(layout);
     }
     if skin::is_person(layout) {
         return person::build(layout);
+    }
+    if skin::is_bird(layout) {
+        return birds::build(layout);
     }
     let mut triangles = Vec::new();
     trunk_and_coat(&mut triangles, layout);

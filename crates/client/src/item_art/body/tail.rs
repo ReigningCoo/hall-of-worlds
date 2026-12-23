@@ -4,7 +4,7 @@
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
-use shared::body::{Ears, Feet, Layout, Role, Tail};
+use shared::body::{Ears, Feet, Layout, Role, Tail, Wings};
 
 use super::trunk::{self, Axes};
 use super::{Triangle, blob, limb};
@@ -78,6 +78,9 @@ fn sting(triangles: &mut Vec<Triangle>, path: &[(Vec3, f32); 4]) {
 
 /// Where a tail this long runs, from its root to its tip, and how thick it is there.
 pub(in crate::item_art) fn tail_path(layout: &Layout, length: f32) -> [(Vec3, f32); 4] {
+    if layout.parts.wings == Wings::Folded {
+        return super::birds::tail_path(layout, length);
+    }
     let f = |value: i32| value as f32;
     // Behind the hips, whichever way the back leans; high on the rump of a level back,
     // where it hangs nearly straight down.

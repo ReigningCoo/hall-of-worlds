@@ -10,7 +10,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 use super::model::{Face, built, foot_of, hand_of, head_of, trunk_of};
-use crate::animation::Moment::{self, Rest, Sitting, Standing, Walking};
+use crate::animation::Moment::{self, Flying, Rest, Sitting, Standing, Walking};
 use crate::item_art::Look;
 
 /// A drawing's side in pixels, unless `HOW_DEBUG_SHEETS_SIDE` says otherwise, and how
@@ -33,10 +33,28 @@ const VIEWS: [(f32, Moment); 8] = [
     (PI / 2.0, Walking(0.6)),
 ];
 
+/// The same of any other creature, with how far from above it is seen: its side, front and
+/// rear, from three-quarters behind and in front, from above, walking, then flying (its
+/// wings low, high and from above).
+const CREATURE_VIEWS: [(f32, f32, Moment); 10] = [
+    (PI / 2.0, TILT, Standing),
+    (0.0, TILT, Standing),
+    (PI, TILT, Standing),
+    (2.4, TILT, Standing),
+    (0.75, TILT, Standing),
+    (PI / 2.0, 1.2, Standing),
+    (PI / 2.0, TILT, Walking(0.1)),
+    (0.75, TILT, Flying(0.75)),
+    (0.75, TILT, Flying(0.25)),
+    (2.4, 0.9, Flying(0.5)),
+];
+
 /// What a sheet shows of each animal.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(in crate::item_art::tests) enum Shown {
     Whole,
+    /// Whole, from the places other creatures are seen from.
+    Creature,
     Legs,
     Head,
     /// From the knees to the chin, a people's.
@@ -85,47 +103,32 @@ pub(in crate::item_art::tests) struct Sheet {
 pub(in crate::item_art::tests) fn sheet(rows: &[(String, Look)], shown: Shown) -> Sheet {
     let one = (std::env::var("HOW_DEBUG_SHEETS_SIDE").ok())
         .map_or(SIDE, |side| side.parse().expect("pixels"));
-    let wide = one * VIEWS.len();
+    let columns = match shown {
+        Shown::Creature => CREATURE_VIEWS.len(),
+        _ => VIEWS.len(),
+    };
+    let wide = one * columns;
     let mut sheet = Sheet {
         wide,
         pixels: vec![Vec3::ZERO; wide * one * rows.len()],
     };
     for (row, (_, look)) in rows.iter().enumerate() {
         let built = built(look);
-        let views = match shown {
-            Shown::Whole => VIEWS.map(|(turn, moment)| (turn, moment, None)),
-            Shown::Legs => {
-                LEG_VIEWS.map(|(turn, moment, fore)| (turn, moment, Some(Close::Legs { fore })))
-            }
-            Shown::Trunk => {
-                let close = trunk_of(look).map(|(middle, across)| Close::Around { middle, across });
-                VIEWS.map(|(turn, moment)| (turn, moment, close))
-            }
-            Shown::Hands => std::array::from_fn(|at| {
-                let close = hand_of(look, at < 4);
-                let close = close.map(|(middle, across)| Close::Around { middle, across });
-                (HAND_TURNS[at], Standing, close)
-            }),
-            Shown::Feet => std::array::from_fn(|at| {
-                let close = foot_of(look).map(|(middle, across)| Close::Around { middle, across });
-                match FOOT_TURNS.get(at) {
-                    Some(&turn) => (turn, Standing, close),
-                    None => (PI / 2.0, Walking(0.1 + 0.5 * (at - 6) as f32), close),
-                }
-            }),
-            Shown::Head => {
-                let close = head_of(look).map(|(middle, across)| Close::Around { middle, across });
-                // Not stooping, so it stays where it is looked for.
-                HEAD_TURNS.map(|turn| (turn, Rest, close))
-            }
+        let views: Vec<View> = match shown {
+            Shown::Creature => (CREATURE_VIEWS.iter())
+                .map(|&(turn, tilt, moment)| (turn, tilt, moment, None))
+                .collect(),
+            shown => (views_of(look, shown).into_iter())
+                .map(|(turn, moment, close)| (turn, TILT, moment, close))
+                .collect(),
         };
-        for (column, (turn, moment, close)) in views.into_iter().enumerate() {
+        for (column, (turn, tilt, moment, close)) in views.into_iter().enumerate() {
             // Sat down where it would stand, if asked.
             let moment = match moment {
                 Standing if super::on("HOW_DEBUG_SHEETS_SITTING") => Sitting,
                 moment => moment,
             };
-            let drawn = drawing(built.faces(moment), turn, close, one);
+            let drawn = drawing(built.faces(moment), (turn, tilt), close, one);
             for y in 0..one {
                 let from = (row * one + y) * wide + column * one;
                 sheet.pixels[from..from + one].copy_from_slice(&drawn[y * one..(y + 1) * one]);
@@ -135,10 +138,50 @@ pub(in crate::item_art::tests) fn sheet(rows: &[(String, Look)], shown: Shown) -
     sheet
 }
 
+/// Where a drawing is seen from (turned, and from above), at what moment, and what it is
+/// close up on.
+type View = (f32, f32, Moment, Option<Close>);
+
+/// The places an animal or a people is seen from.
+fn views_of(look: &Look, shown: Shown) -> [(f32, Moment, Option<Close>); 8] {
+    match shown {
+        Shown::Whole | Shown::Creature => VIEWS.map(|(turn, moment)| (turn, moment, None)),
+        Shown::Legs => {
+            LEG_VIEWS.map(|(turn, moment, fore)| (turn, moment, Some(Close::Legs { fore })))
+        }
+        Shown::Trunk => {
+            let close = trunk_of(look).map(|(middle, across)| Close::Around { middle, across });
+            VIEWS.map(|(turn, moment)| (turn, moment, close))
+        }
+        Shown::Hands => std::array::from_fn(|at| {
+            let close = hand_of(look, at < 4);
+            let close = close.map(|(middle, across)| Close::Around { middle, across });
+            (HAND_TURNS[at], Standing, close)
+        }),
+        Shown::Feet => std::array::from_fn(|at| {
+            let close = foot_of(look).map(|(middle, across)| Close::Around { middle, across });
+            match FOOT_TURNS.get(at) {
+                Some(&turn) => (turn, Standing, close),
+                None => (PI / 2.0, Walking(0.1 + 0.5 * (at - 6) as f32), close),
+            }
+        }),
+        Shown::Head => {
+            let close = head_of(look).map(|(middle, across)| Close::Around { middle, across });
+            // Not stooping, so it stays where it is looked for.
+            HEAD_TURNS.map(|turn| (turn, Rest, close))
+        }
+    }
+}
+
 /// One model from one place, as large as fits whichever way it is turned, or close up
 /// on part of it.
-fn drawing(mut faces: Vec<Face>, turn: f32, close: Option<Close>, one: usize) -> Vec<Vec3> {
-    let view = Quat::from_rotation_x(TILT) * Quat::from_rotation_y(turn);
+fn drawing(
+    mut faces: Vec<Face>,
+    (turn, tilt): (f32, f32),
+    close: Option<Close>,
+    one: usize,
+) -> Vec<Vec3> {
+    let view = Quat::from_rotation_x(tilt) * Quat::from_rotation_y(turn);
     let (mut low, mut high) = (Vec3::MAX, Vec3::MIN);
     for corner in faces.iter().flat_map(|face| face.corners) {
         (low, high) = (low.min(corner), high.max(corner));
