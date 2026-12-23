@@ -30,3 +30,13 @@ fn towards_cuts_a_move_evenly() {
     assert_eq!(a.towards(b, 4, 4), b);
     assert_eq!(a.towards(b, 1, 4), Spot::new(250, -125));
 }
+
+#[test]
+fn the_furthest_spots_are_only_far_apart() {
+    let (west, east) = (Spot::new(i64::MIN, i64::MIN), Spot::new(i64::MAX, i64::MAX));
+    assert_eq!(west.distance(east), u64::MAX);
+    assert_eq!(east.distance(west), u64::MAX);
+    assert_eq!(east.offset(CELL_SPAN, CELL_SPAN), east);
+    assert_eq!(west.offset(-CELL_SPAN, -CELL_SPAN), west);
+    assert!(east.cell().0 > 0 && west.cell().0 < 0);
+}

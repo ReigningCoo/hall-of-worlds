@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use super::login::{CharacterId, Credentials, NewCharacter};
 use super::{
     DevAlignment, DevFurniture, DevGive, DevMobTool, DevSkills, DevVitals, DoorAsk, KindChange,
-    OnlineSettings, TradeAsk,
+    OnlineSettings, PartMove, TradeAsk,
 };
 use crate::ability::{Ability, BarChange};
 use crate::difficulty::{Difficulties, Difficulty};
@@ -78,18 +78,18 @@ pub enum ClientMessage {
     /// stacked, then largest first from the top left. `Inventory`; nothing changes if it won't fit.
     SortGrid { holder: Holder },
     /// Some of the items of a carried stack (a mixed one), lifted out together, keeping their
-    /// order: `then` is what to do with them, by the id of the lowest. It is one of `MoveItem`,
-    /// `StackItem`, `GiveItem`, `WearItem`, `BinItem` or `DropItem`, and answered as that is.
+    /// order: `then` is what to do with them, by the id of the lowest, answered as the message
+    /// it stands for is.
     FromStack {
         stack: Id,
         items: Vec<Id>,
-        then: Box<ClientMessage>,
+        then: PartMove,
     },
     /// The top `count` of a carried stack lifted out on its own, `then` done with it as for
     /// `FromStack`. A counted stack's (coins') part is new: the server gives it an id, put in
     /// `then` in place of the client's stand-in. Answered as `then` is.
     #[rustfmt::skip]
-    PartOfStack { stack: Id, count: u32, then: Box<ClientMessage> },
+    PartOfStack { stack: Id, count: u32, then: PartMove },
     /// Throws something carried in the bin with all in it, destroying what was there: `Inventory`.
     BinItem { item: Id },
     /// Gives something carried to a mob near enough and in sight, which remembers it: `Inventory`.
@@ -261,7 +261,7 @@ pub enum ClientMessage {
     Cook(crate::cooking::CookOrder),
     /// About the recipe book (`RecipeAsk`): reading a scroll in, taking a recipe out.
     Recipe(super::RecipeAsk),
-    /// Change the spellbook (`SpellbookAsk`): answered with `Sheet`.
+    /// Change the spellbook (`SpellbookAsk`): answered with `Sheet`, or `SpellbookRefused`.
     Spellbook(super::SpellbookAsk),
     /// A Teleport's move to a seen cell (`spell::may_teleport_to`), numbered as `Move`: `Position`.
     Teleport { map: u32, number: u32, to: Spot },

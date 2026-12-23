@@ -58,7 +58,7 @@ fn handling_things_sounds_by_what_is_asked() {
     let part = ClientMessage::PartOfStack {
         stack: item,
         count: 2,
-        then: Box::new(ClientMessage::BinItem { item }),
+        then: shared::protocol::PartMove::BinItem { item },
     };
     assert_eq!(item_key(&part, &none), Some("item.bin"));
     assert_eq!(item_key(&ClientMessage::Extinguish, &none), None);

@@ -34,11 +34,16 @@ pub struct Checked {
     pub culture: Option<Culture>,
 }
 
-/// What one run takes of a stack: items, or millilitres of a container.
+/// The most water one run draws from the water faced, in all: a cubic metre,
+/// more than the largest cask holds.
+const MOST_FACED_ML: u64 = 1_000_000;
+
+/// What one run takes of a stack: items, or millilitres of a container. Added
+/// up wider than an order names them, so no sum can wrap.
 #[derive(Default)]
 struct Uses {
-    count: u32,
-    ml: u32,
+    count: u64,
+    ml: u64,
 }
 
 impl Inventory {
@@ -72,6 +77,13 @@ impl Inventory {
                 }
                 None => None,
             });
+        }
+        let faced = (order.steps.iter().flat_map(|step| &step.inputs)).map(|input| match input {
+            OrderInput::WaterFaced { ml } => u64::from(*ml),
+            _ => 0,
+        });
+        if faced.sum::<u64>() > MOST_FACED_ML {
+            return Err(OrderRefused::Liquid);
         }
         let mut steps = Vec::new();
         let mut fungi = Vec::new();
@@ -115,9 +127,9 @@ impl Inventory {
             let held = Held::of(stack.top());
             let enough = match held {
                 Some(held) if used.ml > 0 && stack.top().kind != ItemKind::Bottle => {
-                    held.ml >= used.ml && used.count == 0
+                    u64::from(held.ml) >= used.ml && used.count == 0
                 }
-                _ => stack.count() >= used.count + used.ml / BOTTLE_ML,
+                _ => u64::from(stack.count()) >= used.count + used.ml / u64::from(BOTTLE_ML),
             };
             if !enough {
                 return Err(OrderRefused::TooFew);
@@ -166,7 +178,7 @@ impl Inventory {
                 if count == 0 {
                     return Err(OrderRefused::Food);
                 }
-                uses.entry(stack).or_default().count += count;
+                uses.entry(stack).or_default().count += u64::from(count);
                 Ok(Portion::Food {
                     source: def.source,
                     key: def.key.clone(),
@@ -183,7 +195,7 @@ impl Inventory {
                 if ml == 0 || (bottle && ml % BOTTLE_ML != 0) {
                     return Err(OrderRefused::Liquid);
                 }
-                uses.entry(stack).or_default().ml += ml;
+                uses.entry(stack).or_default().ml += u64::from(ml);
                 match &liquid {
                     Liquid::Water(water) if water.is_dirty() => Err(OrderRefused::Liquid),
                     Liquid::Water(_) => Ok(Portion::Water { ml }),

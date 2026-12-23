@@ -89,7 +89,7 @@ pub enum OrderRefused {
     /// A food stack isn't carried raw food with culinary data.
     Food,
     /// A liquid isn't a carried bottle, vessel or cask of water, milk or
-    /// honey, or a bottle not taken whole.
+    /// honey, or a bottle not taken whole; or far too much water faced.
     Liquid,
     /// No water faced.
     NoWaterFaced,

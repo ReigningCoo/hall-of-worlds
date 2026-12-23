@@ -148,8 +148,7 @@ pub enum ServerMessage {
     /// drawing can place: the Hall's own cell `x` is `at`'s cell's `x + origin`. `origin` is a
     /// multiple of `GATE_SPACING`, so the cells are the same either way.
     EnterHall { at: crate::spot::Spot, origin: i64 },
-    /// The player is on the world map, here: back out of a site, or sent
-    /// back to the start by dev tools.
+    /// The player is on the world map, here: back out of a site, or at the start by dev tools.
     OnWorldMap { x: i64, y: i64 },
     /// Developer tools: the player has jumped to here, on the map they are
     /// on, in its measure (`protocol::moves`).
@@ -162,6 +161,8 @@ pub enum ServerMessage {
     Inventory(Inventory),
     /// What the character is like, for them alone: after `Welcome`, and when it changes.
     Sheet(crate::sheet::Sheet),
+    /// A change to the spellbook refused (`SpellbookAsk`), and why: the book is as it was.
+    SpellbookRefused(crate::spell::BookRefusal),
     /// The player's attributes with every bonus (`Sheet::attributes_with`), what
     /// rules go by: after `Sheet` on joining, and whenever they change.
     Attributes(crate::sheet::Attributes),
@@ -182,8 +183,7 @@ pub enum ServerMessage {
     EntitySeen(EntityLook),
     /// Everyone in sight whose way of moving changed this tick: one message a tick at most.
     Moves(Vec<super::Stretch>),
-    /// Something has gone out of sight, or away; `died` if it died, which only
-    /// those who could see it are told.
+    /// Something has gone out of sight, or away; `died` (told only to those who saw it) if it died.
     EntityGone { id: Id, died: bool },
     /// The character's action bar: after `Sheet`, and answering every
     /// `ClientMessage::ActionBar`, so a refused change is put right.

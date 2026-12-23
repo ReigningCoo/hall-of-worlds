@@ -10,6 +10,7 @@
 
 use bevy::prelude::*;
 use shared::furniture::Furniture;
+use shared::id::Id;
 use shared::protocol::{BenchAsk, BenchNews, ServerMessage};
 use shared::trap::Mount;
 use shared::tutorial::Deed;
@@ -17,6 +18,7 @@ use shared::tutorial::Deed;
 use super::Client;
 use super::give::give;
 use crate::ServerWorld;
+use crate::ground::StackPart;
 use crate::sites::{HeldHere, keep_held, settle_held};
 
 // Tools wearing with use (durability plan PR 4), the bench's or carried.
@@ -30,12 +32,14 @@ fn unix_now() -> u64 {
     crate::quests::unix_now().max(0) as u64
 }
 
-/// Does what was asked of the bench. Whether the client is still there, and
-/// what it cost (nothing).
+/// Does what was asked of the bench, `part` being the part of a stack put on
+/// it, if it is one. Whether the client is still there, and what it cost
+/// (nothing).
 pub(super) fn bench_act(
     client: &mut Client,
     world: &mut ServerWorld,
     ask: BenchAsk,
+    part: Option<StackPart>,
 ) -> (bool, u32) {
     if let BenchAsk::Own(ask) = ask {
         return (crate::sites::inn::own_furniture(client, world, ask), 0);
@@ -76,7 +80,7 @@ pub(super) fn bench_act(
             let cost = super::bar_pour::pour_at_bar(client, world, here, (from, into));
             return (client.send_inventory(), cost);
         }
-        BenchAsk::Put { item, .. } => !put(client, world, here, item),
+        BenchAsk::Put { item, .. } => !put(client, world, here, (item, part)),
         BenchAsk::Dev(_) | BenchAsk::Own(_) | BenchAsk::Vat(_) => false,
         BenchAsk::Take { item, .. } => {
             // From the chest in their own room at the inn: Garrick's Room quest.
@@ -90,11 +94,19 @@ pub(super) fn bench_act(
     (stayed && client.send_inventory(), 0)
 }
 
-/// Puts carried `item` on the piece, giving back what it swaps with. Whether
+/// Puts carried `item` (or this part of its stack) on the piece, giving back what it swaps with. Whether
 /// the piece took it; something that can't be let go of is not refused by
 /// the piece, only left where it is.
-fn put(client: &mut Client, world: &mut ServerWorld, here: HeldHere, item: shared::id::Id) -> bool {
-    client.inventory.lift_part(item);
+fn put(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    here: HeldHere,
+    (item, part): (Id, Option<StackPart>),
+) -> bool {
+    // No such part: left where it is.
+    let Some(item) = super::stack_parts::lift_now(client, item, part) else {
+        return true;
+    };
     // Of a stack (bottles), only one goes, one to a place; a log basket's
     // place takes a stack of kindling, up to as many as it holds.
     let per_place = here.holder.per_place();
@@ -148,12 +160,7 @@ fn put(client: &mut Client, world: &mut ServerWorld, here: HeldHere, item: share
 
 /// Takes `item` off the piece into what is carried (or onto the ground).
 /// Whether it was there to take.
-fn take(
-    client: &mut Client,
-    world: &mut ServerWorld,
-    here: HeldHere,
-    item: shared::id::Id,
-) -> bool {
+fn take(client: &mut Client, world: &mut ServerWorld, here: HeldHere, item: Id) -> bool {
     let celsius = world.habitat_at(client.world_position()).celsius;
     let mut tools = settle_held(world, here.key, here.holder, celsius);
     let Some(mut tool) = tools.take(item) else {

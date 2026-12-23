@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::design::{MAX_STEPS, MAX_WHERES, Spell, Step};
+use super::design::{MAX_EFFECTS, MAX_STEPS, MAX_WHERES, Spell, Step};
 use super::place::Where;
 use crate::skill::{SkillId, Skills, VALUE_SCALE};
 
@@ -22,13 +22,15 @@ pub enum DesignError {
     WhereAtEnd,
     /// An effect step holding no effects.
     EmptyStep,
+    /// More than `MAX_EFFECTS` in one step.
+    TooManyEffects,
     /// A where or an effect stacked 0 times.
     ZeroCount,
     /// More than `MAX_WHERES` wheres merged in one step.
     TooManyWheres,
     /// Filters in a step other than the first.
     FilterNotFirst,
-    /// A where the caster hasn't unlocked.
+    /// A where the caster hasn't unlocked: only when nothing else is wrong.
     Locked(Where),
 }
 
@@ -70,6 +72,7 @@ pub fn check(spell: &Spell, skills: Option<&Skills>) -> Result<(), DesignError> 
         return Err(DesignError::WhereAtEnd);
     }
     let unlocked = unlocked_wheres(skills);
+    let mut locked = None;
     for (index, step) in spell.steps.iter().enumerate() {
         match step {
             Step::Where(step) => {
@@ -82,13 +85,15 @@ pub fn check(spell: &Spell, skills: Option<&Skills>) -> Result<(), DesignError> 
                 if index > 0 && step.filters.any() {
                     return Err(DesignError::FilterNotFirst);
                 }
-                if let Some(part) = step.parts().find(|part| part.place as usize >= unlocked) {
-                    return Err(DesignError::Locked(part.place));
-                }
+                let first = step.parts().find(|part| part.place as usize >= unlocked);
+                locked = locked.or(first);
             }
             Step::Effects(step) => {
                 if step.effects.is_empty() {
                     return Err(DesignError::EmptyStep);
+                }
+                if step.effects.len() > MAX_EFFECTS {
+                    return Err(DesignError::TooManyEffects);
                 }
                 if step.effects.iter().any(|(_, count)| *count == 0) {
                     return Err(DesignError::ZeroCount);
@@ -96,5 +101,8 @@ pub fn check(spell: &Spell, skills: Option<&Skills>) -> Result<(), DesignError> 
             }
         }
     }
-    Ok(())
+    match locked {
+        Some(part) => Err(DesignError::Locked(part.place)),
+        None => Ok(()),
+    }
 }

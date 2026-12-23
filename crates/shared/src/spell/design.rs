@@ -51,6 +51,10 @@ pub struct WherePart {
     pub count: u8,
 }
 
+/// At most this many effects in one step, however they are stacked (a first
+/// guess): a safety net, as Mana is the real limit.
+pub const MAX_EFFECTS: usize = 100;
+
 /// Effects in order, each stacked a number of times (Heal ×2 is two Heals).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct EffectStep {

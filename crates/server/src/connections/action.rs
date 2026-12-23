@@ -75,6 +75,13 @@ pub(super) enum Action {
     },
     /// Putting a tool on a crafting bench or taking one off (`bench.rs`).
     Bench(shared::protocol::BenchAsk),
+    /// Putting part of a stack on one (`PartMove::PutOnBench`), lifted out
+    /// when its turn comes.
+    PutPart {
+        bench: (i64, i64),
+        item: Id,
+        part: crate::ground::StackPart,
+    },
     /// Reading a scroll into the recipe book or taking a recipe out
     /// (`recipe_book.rs`).
     Recipe(shared::protocol::RecipeAsk),

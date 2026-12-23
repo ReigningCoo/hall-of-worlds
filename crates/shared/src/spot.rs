@@ -43,8 +43,8 @@ impl Spot {
     /// east (or south) of it.
     pub fn cell(self) -> (i64, i64) {
         (
-            (self.x + HALF_SPAN).div_euclid(CELL_SPAN),
-            (self.y + HALF_SPAN).div_euclid(CELL_SPAN),
+            self.x.saturating_add(HALF_SPAN).div_euclid(CELL_SPAN),
+            self.y.saturating_add(HALF_SPAN).div_euclid(CELL_SPAN),
         )
     }
 
@@ -54,15 +54,18 @@ impl Spot {
         self.distance_squared(Self::middle_of(cell)) <= (UNDERFOOT as u128).pow(2)
     }
 
-    /// This spot moved by `(dx, dy)` units.
+    /// This spot moved by `(dx, dy)` units, stopping at the furthest there can
+    /// be: a client may name any spot.
     pub const fn offset(self, dx: i64, dy: i64) -> Self {
-        Self::new(self.x + dx, self.y + dy)
+        Self::new(self.x.saturating_add(dx), self.y.saturating_add(dy))
     }
 
-    /// The square of the distance to `other`, exactly.
+    /// The square of the distance to `other`, exactly (but for the furthest
+    /// apart two spots can be, which is as much as fits).
     pub fn distance_squared(self, other: Self) -> u128 {
-        let (dx, dy) = ((other.x - self.x) as i128, (other.y - self.y) as i128);
-        (dx * dx + dy * dy) as u128
+        let (dx, dy) = (self.x.abs_diff(other.x), self.y.abs_diff(other.y));
+        let square = |apart: u64| u128::from(apart).pow(2);
+        square(dx).saturating_add(square(dy))
     }
 
     /// The distance to `other`, rounded down to a whole unit.

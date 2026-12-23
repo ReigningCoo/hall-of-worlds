@@ -104,6 +104,7 @@ fn where_part(
         let hit = (aimed.iter().chain(&cast.gathered)).any(|a| a.creature.is_some());
         let on_place = !aimed.is_empty() && acts_on_place(&cast.spell);
         if !first || !last || hit || on_place {
+            cast.shown += looks.len();
             for shown in looks {
                 let news = ServerMessage::Spell(SpellNews::Where(shown));
                 tell_level(clients, present, &news);

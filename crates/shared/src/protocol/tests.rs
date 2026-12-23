@@ -118,16 +118,16 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
         ClientMessage::FromStack {
             stack: Id(uuid::Uuid::from_u128(7)),
             items: vec![Id(uuid::Uuid::from_u128(8))],
-            then: Box::new(ClientMessage::BinItem {
+            then: PartMove::BinItem {
                 item: Id(uuid::Uuid::from_u128(8)),
-            }),
+            },
         },
         ClientMessage::PartOfStack {
             stack: Id(uuid::Uuid::from_u128(7)),
             count: 40,
-            then: Box::new(ClientMessage::DropItem {
+            then: PartMove::DropItem {
                 item: Id::stand_in(1),
-            }),
+            },
         },
         ClientMessage::StackFromGround {
             item: Id(uuid::Uuid::from_u128(7)),

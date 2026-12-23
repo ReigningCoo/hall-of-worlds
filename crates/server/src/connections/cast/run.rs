@@ -9,13 +9,15 @@
 use bevy::prelude::*;
 use shared::protocol::{CastNews, ServerMessage};
 use shared::spell::{Step, acts_on_place};
+use shared::spot::Spot;
 
 use super::super::Client;
 use super::caster::Caster;
-use super::creatures::present;
+use super::creatures::{Present, present};
 use super::flight::fly;
 use super::pay::{fizzle, pay};
 use super::resolve::run_step;
+use super::spread::Spread;
 use super::{Aimed, Cast};
 use crate::{ServerWorld, ServerWorlds};
 
@@ -88,6 +90,7 @@ pub(super) fn pass(
         debug!("A spell stopped: its caster left the level");
         return (None, false);
     };
+    cast.centre = cast.centre.or_else(|| aimed_at(&cast, &present));
     if !cast.flying.is_empty() {
         let Some(aimed) = fly(clients, &mut cast, &present, tick) else {
             return (Some(cast), false);
@@ -108,10 +111,23 @@ pub(super) fn pass(
     (kept, more)
 }
 
+/// Where a spell is aimed: at the caster by the Self filter, else at their
+/// target, if here.
+fn aimed_at(cast: &Cast, present: &Present) -> Option<Spot> {
+    let on_self = (cast.spell.first_where()).is_some_and(|step| step.filters.caster);
+    let index = if on_self {
+        Some(0)
+    } else {
+        cast.toward.and_then(|id| present.index_of(id))
+    };
+    index.map(|index| present.creatures[index].body.at)
+}
+
 /// A where has hit `aimed`. A merged where follows from those hits on the
 /// same tick; after a step's last where, everything its wheres hit is the
-/// next step's targets, due at once. A first step that hit nobody, or
-/// without the Mana as it lands, fizzles. What to keep of the cast.
+/// next step's targets, due at once, as many as `Spread` keeps. A first step
+/// that hit nobody, or without the Mana as it lands, fizzles. What to keep
+/// of the cast.
 pub(super) fn finish_where(
     clients: &mut [Client],
     world: &mut ServerWorld,
@@ -126,7 +142,12 @@ pub(super) fn finish_where(
     let wheres = step.len();
     let form = step.parts().nth(cast.part).map(|part| part.place.skill());
     cast.forms.extend(form);
-    cast.gathered.extend(aimed.iter().copied());
+    let first_hit = aimed.first().map(|hit| hit.at);
+    cast.centre = cast.centre.or(first_hit);
+    let mut all = Spread::new(cast.centre);
+    all.extend(std::mem::take(&mut cast.gathered));
+    all.extend(aimed.iter().copied());
+    cast.gathered = all.done();
     if cast.part + 1 < wheres && !aimed.is_empty() {
         // The step's next where leads on from these hits.
         cast.part += 1;
@@ -151,6 +172,7 @@ pub(super) fn finish_where(
 /// On to the next step, due at `due`, if there is one.
 pub(super) fn next_step(mut cast: Cast, due: u64) -> Option<Cast> {
     cast.next += 1;
+    cast.shown = 0;
     (cast.next < cast.spell.steps.len()).then(|| {
         cast.due = due;
         cast

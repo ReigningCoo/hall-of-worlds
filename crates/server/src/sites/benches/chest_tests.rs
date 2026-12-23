@@ -5,7 +5,7 @@ use shared::furniture::{Furniture, Held, Material, Piece, Wood};
 use shared::id::Id;
 use shared::item::{Favour, Item, ItemKind, StackLimits};
 use shared::protocol::{
-    BenchAsk, BenchNews, ClientMessage, DevFurniture, SeenBench, ServerMessage,
+    BenchAsk, BenchNews, ClientMessage, DevFurniture, PartMove, SeenBench, ServerMessage,
 };
 use shared::site::{DevArea, DevLayout, DevMobs};
 
@@ -60,8 +60,8 @@ fn put(test: &mut TestClient, bench: (i64, i64), n: u128) -> (Vec<SeenBench>, bo
     (told, refused || also)
 }
 
-#[test]
-fn a_chest_keeps_anything_a_wardrobe_only_clothes() {
+/// A client in reach of the chest and the wardrobe.
+fn beside_them() -> TestClient {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevGenerateArea(DevArea {
         size: 32,
@@ -76,6 +76,12 @@ fn a_chest_keeps_anything_a_wardrobe_only_clothes() {
         ClientMessage::Face(Heading::NORTH),
     ]);
     share(&mut test);
+    test
+}
+
+#[test]
+fn a_chest_keeps_anything_a_wardrobe_only_clothes() {
+    let mut test = beside_them();
     let visit = test.client.visit.as_ref().unwrap();
     let (id, index) = (visit.id, visit.index);
     // A cursed ring, not known to be.
@@ -120,4 +126,83 @@ fn a_chest_keeps_anything_a_wardrobe_only_clothes() {
     assert!(test.client.inventory.find(Id::for_test(1)).is_some());
     let kept = &test.world.site(id).levels[&index].stores[&(6, 10)];
     assert_eq!(kept.items().count(), 0);
+}
+
+/// How many of each thing lie in the chest, by id.
+fn in_the_chest(test: &mut TestClient) -> Vec<(Id, u32)> {
+    let visit = test.client.visit.as_ref().unwrap();
+    let level = &test.world.site(visit.id).levels[&visit.index];
+    let kept = level.stores.get(&(6, 10));
+    let items = kept.into_iter().flat_map(|stored| stored.items());
+    items.map(|item| (item.id, item.count())).collect()
+}
+
+fn give(test: &mut TestClient, item: Item) {
+    let new_id = &mut shared::id::stand_ins();
+    let given = (test.client.inventory).give(item, StackLimits::default(), new_id);
+    assert!(given.is_ok());
+}
+
+#[test]
+fn a_group_from_a_mixed_stack_goes_in_alone() {
+    let mut test = beside_them();
+    for n in 1..=4 {
+        give(&mut test, Item::new(Id::for_test(n), ItemKind::Hat));
+    }
+    let stack = &mut test.client.inventory.items[0].item;
+    let ids: Vec<Id> = stack.members().map(|hat| hat.id).collect();
+    assert_eq!(ids.len(), 4, "one stack");
+    // The second and the top one are known to be cursed.
+    for above in [0, 2] {
+        stack.above[above].favour = Some(Favour::Cursed);
+        stack.above[above].known.favour = true;
+    }
+    // The plain two, by the lowest: never what lies above it.
+    let plain = vec![ids[0], ids[2]];
+    let put = |bench| ClientMessage::FromStack {
+        stack: ids[0],
+        items: plain.clone(),
+        then: PartMove::PutOnBench {
+            bench,
+            item: ids[0],
+        },
+    };
+    // Out of reach: the stack is whole again.
+    test.send(&[put((40, 40))]);
+    assert_eq!(test.client.inventory.items.len(), 1);
+    assert_eq!(test.client.inventory.items[0].item.count(), 4);
+    test.send(&[put((6, 10))]);
+    let kept = in_the_chest(&mut test);
+    assert_eq!(kept.iter().map(|(_, count)| count).sum::<u32>(), 2);
+    // The cursed two are left, as one stack in their order.
+    let left = &test.client.inventory.items;
+    assert_eq!(left.len(), 1);
+    let left: Vec<Id> = left[0].item.members().map(|hat| hat.id).collect();
+    assert_eq!(left, [ids[1], ids[3]]);
+}
+
+#[test]
+fn part_of_a_counted_stack_goes_in_with_a_new_id() {
+    let mut test = beside_them();
+    let mut coins = Item::new(Id::for_test(1), ItemKind::CopperCoin);
+    coins.count = 30;
+    give(&mut test, coins);
+    let coins = test.client.inventory.items[0].item.id;
+    let put = |bench, count| ClientMessage::PartOfStack {
+        stack: coins,
+        count,
+        then: PartMove::PutOnBench {
+            bench,
+            item: Id::stand_in(1),
+        },
+    };
+    let left = |test: &TestClient| test.client.inventory.count_of(ItemKind::CopperCoin);
+    // A wardrobe takes no coins, and there are not 31.
+    test.send(&[put((9, 10), 10), put((6, 10), 31)]);
+    assert_eq!((left(&test), in_the_chest(&mut test).len()), (30, 0));
+    assert_eq!(test.client.inventory.items.len(), 1);
+    test.send(&[put((6, 10), 10)]);
+    let kept = in_the_chest(&mut test);
+    assert_eq!((left(&test), kept.len(), kept[0].1), (20, 1, 10));
+    assert!(kept[0].0 != coins && !kept[0].0.is_stand_in());
 }

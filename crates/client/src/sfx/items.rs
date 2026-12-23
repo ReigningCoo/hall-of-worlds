@@ -28,7 +28,7 @@ pub(super) fn item_key(message: &ClientMessage, worn: &dyn Fn(Id) -> bool) -> Op
         ClientMessage::BinItem { .. } | ClientMessage::BinFromGround { .. } => "item.bin",
         ClientMessage::Pour { .. } | ClientMessage::FillLantern { .. } => "item.pour",
         ClientMessage::FromStack { then, .. } | ClientMessage::PartOfStack { then, .. } => {
-            return item_key(then, worn);
+            return item_key(&then.message(), worn);
         }
         _ => return None,
     };

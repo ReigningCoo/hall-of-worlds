@@ -2,8 +2,8 @@
 //! PR 6, `shared::spell_scroll`): a spell in the book written onto a scroll
 //! with carried Parchment and Ink for its Mana, the scroll given carried or
 //! at the feet; a scroll carried or lying in reach learnt into the book and
-//! used up (a known one kept). Answered with `Inventory`, `Sheet` and
-//! `Vitals`, refusals only logged (the client checks the same rules first).
+//! used up (a known one kept). Answered with `Inventory` and `Vitals`, and
+//! `Sheet` if it was done, refusals only logged (the client checks the same rules first).
 
 use bevy::prelude::*;
 use shared::craft::{MaterialUse, Taken, take_material};
@@ -42,6 +42,7 @@ pub(super) fn answer(
         SpellbookAsk::Learn { item } => learn(client, world, item),
         _ => return (true, 0),
     };
+    let changed = done.is_ok();
     let cost = match done {
         Ok(()) => {
             client.unsaved = true;
@@ -53,7 +54,7 @@ pub(super) fn answer(
         }
     };
     client.ground_told.again = true;
-    let told = client.send_inventory() && client.send_sheet(tick);
+    let told = client.send_inventory() && (!changed || client.send_sheet(tick));
     client.send_vitals(tick);
     (told, cost)
 }

@@ -5,8 +5,8 @@ use serde::{Deserialize, Serialize};
 use crate::spell::Spell;
 
 /// A client asking to change its spellbook, at once (it takes no time).
-/// Answered with `Sheet` (the book is on it), whether or not it could be done;
-/// refusals are only logged, as the client checks the same rules first.
+/// Answered with `Sheet` (the book is on it), or with only
+/// `SpellbookRefused`; the client checks the same rules first.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SpellbookAsk {
     /// Keep a design, checked against the caster's skills (`spell::check`),

@@ -106,7 +106,7 @@ mod send_sheet;
 mod set_online;
 pub(crate) mod smith;
 mod spellbook;
-mod stack_parts;
+pub(crate) mod stack_parts;
 pub(crate) mod stand;
 mod starting_kit;
 mod strength_room;

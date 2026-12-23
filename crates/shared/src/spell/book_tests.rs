@@ -147,3 +147,15 @@ fn replacing_keeps_the_place_and_favourite_and_refuses_another_kept_spell() {
     let gone = book.replace(&fire_missile(), light, None, None);
     assert_eq!(gone, Err(BookRefusal::NotInBook));
 }
+
+#[test]
+fn designs_breaking_the_rules_are_dropped_and_locked_ones_kept() {
+    let mut book = Spellbook::empty();
+    let crowded = Spell::new(vec![Step::effects(&[(Effect::Light, 1); 101])]);
+    for spell in [crowded, fire_missile(), heal_spell()] {
+        book.put_first(spell, None).unwrap();
+    }
+    book.drop_broken();
+    assert_eq!(book.len(), 2);
+    assert!(book.knows(&fire_missile()), "only locked");
+}
