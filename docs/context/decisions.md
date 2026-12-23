@@ -2550,3 +2550,7 @@ Sound effects plan PR 3, owner's decisions (2026-12-21). What a player sees, the
 ## 2026-12-22: Shadows in sites are for looks only, soft patches first
 
 Owner's decisions (2026-12-21, shadows plan, `shadows.md`): everything standing throws the sun's or brightest moon's shadow, its length capped at about 2.5 × its height and its direction true; lamps are blocked by trunks and tall things, and by creatures only once the owner has seen it. None of it touches the rules (`LightGrid`, sight). PR 1 lays soft dark patches under everything, whatever the light and settings, as merged meshes draped on the ground rather than a decal or a quad per thing: they follow slopes, are cut by the sight mask as plants are, and cost two draws. What stands still is marked with `common::GroundShade` where it is spawned, so a patch can't show for something that isn't drawn.
+
+## 2026-12-22: A recipe's liquid is enough from 95% of what it asks
+
+Owner's decision. Recipes work out their water to 10 ml but bottles go in whole, so four bottles for 410 ml left a red ghost for the last 10 ml. Water, milk and honey count as enough from 95% of the amount (`RecipeInput::is_enough`, `shared::cooking`), wherever a recipe is matched to what is carried: the scroll, the Cooking panel's Make and hirelings' cooking. Foods stay exact, and the full amount still goes in when it is there. A test cooks every real dish with its liquids at 95%.

@@ -95,7 +95,7 @@ inn-step-picked = Pick a herb or plant on a world
 
 ## The cook.
 
-inn-cook-cooking = Garrick sent you? Here, four eggs, four bottles of water, and a recipe for egg drop soup. Read the recipe first. Then face the Range and use Cook: put the eggs and the water in the Cauldron and start it. Eat it while it's warm and you'll feel well fed for a good while.
+inn-cook-cooking = Garrick sent you? Here, four eggs, five bottles of water, and a recipe for egg drop soup. Read the recipe first. Then face the Range and use Cook: put the eggs and the water in the Cauldron and start it. Eat it while it's warm and you'll feel well fed for a good while.
 inn-cook-hello = Mind the Range, it's hot.
 
 ## The barkeep.

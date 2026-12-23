@@ -101,9 +101,9 @@ fn gifts_and_handouts() {
     let cooking = InnQuest::Cooking.chapter();
     let handout = cooking.handout.expect("the cook's eggs");
     assert_eq!(handout.by, Occupation::Cook);
-    // Egg Drop Soup's recipe: 4 eggs and about 400 ml of water.
+    // Egg Drop Soup's recipe: 4 eggs and 410 ml of water.
     assert_eq!(handout.gifts[0], Gift::Eggs(4));
-    assert_eq!(handout.gifts[1], Gift::Water(4));
+    assert_eq!(handout.gifts[1], Gift::Water(5));
     assert_eq!(handout.gifts[1].kind(), crate::item::ItemKind::Bottle);
     assert_eq!(
         InnQuest::Hall.chapter().reward,
@@ -148,4 +148,38 @@ fn every_quest_and_step_has_words() {
     for occupation in Occupation::ALL {
         assert!(lang.has(&format!("inn-step-{}", Deed::TalkedTo(occupation).key())));
     }
+}
+
+#[test]
+fn the_cook_gives_what_the_recipe_asks() {
+    use crate::cooking::{
+        DishName, Dishes, Ingredients, RecipeInput, dish_recipe, makes, usual_food,
+    };
+    let gifts = InnQuest::Cooking.chapter().handout.unwrap().gifts;
+    let given = |kind| -> u32 {
+        (gifts.iter().filter(|gift| gift.kind() == kind))
+            .map(Gift::count)
+            .sum()
+    };
+    let eggs = given(crate::item::ItemKind::Egg);
+    let water = given(crate::item::ItemKind::Bottle) * crate::pour::BOTTLE_ML;
+    let (ingredients, dishes) = (Ingredients::built_in(), Dishes::built_in());
+    let mut recipe = dish_recipe(TUTORIAL_DISH).expect("a recipe").clone();
+    for input in recipe.steps.iter_mut().flat_map(|step| &mut step.inputs) {
+        match input {
+            RecipeInput::Food { foods, count } => {
+                let usual = usual_food(&foods[0], ingredients).expect("a food");
+                assert_eq!(usual.0, crate::cooking::Source::Egg);
+                assert_eq!(*count, eggs);
+            }
+            RecipeInput::Water { ml } => {
+                assert!(*ml <= water, "{ml} ml asked, {water} ml given");
+                *ml = water;
+            }
+            RecipeInput::Liquid { .. } => panic!("no milk or honey is given"),
+        }
+    }
+    // Every bottle poured in still makes the soup.
+    let made = makes(&recipe, ingredients, dishes);
+    assert_eq!(made, Some(DishName::Real(TUTORIAL_DISH.to_owned())));
 }

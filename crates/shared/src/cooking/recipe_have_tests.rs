@@ -53,7 +53,12 @@ fn water_is_counted_by_the_millilitre() {
     let carried = carrying(vec![water_bottles(2)]);
     let water = |ml| RecipeInput::Water { ml };
     assert!(carried.has_recipe_input(&water(2 * BOTTLE_ML), ingredients));
-    assert!(!carried.has_recipe_input(&water(2 * BOTTLE_ML + 1), ingredients));
+    // Enough from 95%: 200 ml for 210, not for 211.
+    assert!(carried.has_recipe_input(&water(210), ingredients));
+    assert!(!carried.has_recipe_input(&water(211), ingredients));
+    // Nothing at all is never enough, however little is asked.
+    let none = carrying(Vec::new());
+    assert!(!none.has_recipe_input(&water(10), ingredients));
     let milk = RecipeInput::Liquid {
         foods: vec![Wanted::Any(Source::Milk)],
         ml: 100,
