@@ -55,7 +55,7 @@ pub(super) use features::{wing_bones, wings};
 use fit::fitted;
 pub(super) use fit::turn_of;
 pub(super) use flesh::flesh;
-pub(super) use hair::{Cover, hair};
+pub(super) use hair::{Cover, ears_hidden, hair};
 pub(super) use head::{HeadAxes, crown};
 pub(super) use horns::horns_of;
 pub(super) use marks::split as split_marks;

@@ -273,8 +273,10 @@ impl Cloth<'_> {
         let around = self.around();
         let (chin, high) = (around.chin(), around.head_height());
         let surface = |u: f32, v: f32| {
+            // Closer rows over the crown, where it turns quickest.
+            let v = if top >= 1.0 { v.powf(1.7) } else { v };
             let share = Self::between(top, bottom, v);
-            let y = chin + high * share.min(0.995);
+            let y = chin + high * share.min(0.9999);
             let angle = face + u * (TAU - 2.0 * face);
             let point = around.head(angle, y, off);
             let middle = Vec3::new(0.0, chin + high / 2.0, 0.0);

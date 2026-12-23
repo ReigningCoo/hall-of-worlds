@@ -1,12 +1,13 @@
 //! What hair adds to the cap: a tail, two braids, a knot on top, a crest, curls. A
 //! tail or braids come out from under a helmet's rim, if one is worn low.
 
-use std::f32::consts::{FRAC_PI_2, PI, TAU};
+use std::f32::consts::{PI, TAU};
 
 use bevy::prelude::*;
 use shared::body::HairStyle;
 
 use super::super::{blob, limb};
+use super::lock::{curl, lock};
 use super::scalp::{GROW, cap, hairline};
 use super::{Cover, Skull, Triangle};
 
@@ -15,7 +16,10 @@ use super::{Cover, Skull, Triangle};
 fn root(skull: &Skull, cover: &Cover, turn: f32, height: f32) -> Option<Vec3> {
     let y = height.min(cover.rim_at(turn) - 12.0);
     let lowest = skull.middle.y - skull.up * 0.8;
-    (y >= lowest).then(|| skull.at(turn, skull.down_to(y, GROW), GROW - 3.0))
+    (y >= lowest).then(|| {
+        let round = turn.to_degrees();
+        skull.on_face(round, skull.rise_of(round, y), GROW - 3.0)
+    })
 }
 
 /// How far back of the spine hanging hair keeps, to lie over the back (and armour).
@@ -58,7 +62,7 @@ pub(super) fn braids(triangles: &mut Vec<Triangle>, skull: &Skull, cover: &Cover
                 let along = step as f32 / steps as f32;
                 let y = from.y + (end - from.y) * along;
                 let clear = behind(skull, 12.0).min(from.z);
-                let z = from.z + (clear - from.z) * along.sqrt();
+                let z = from.z + (clear - from.z) * along.powf(0.75);
                 let thick = if step % 2 == 0 { 13.0 } else { 9.0 } * (1.0 - along * 0.4);
                 (Vec3::new(from.x * (1.0 - along * 0.3), y, z), thick)
             })
@@ -69,29 +73,41 @@ pub(super) fn braids(triangles: &mut Vec<Triangle>, skull: &Skull, cover: &Cover
 
 /// A knot on the crown, a little behind its top.
 pub(super) fn topknot(triangles: &mut Vec<Triangle>, skull: &Skull) {
-    let top = skull.at(PI, 0.25, GROW);
-    blob(triangles, top + Vec3::Y * 18.0, Vec3::new(22.0, 20.0, 22.0));
+    let top = skull.on_face(180.0, 74.0, GROW);
+    blob(triangles, top + Vec3::Y * 10.0, Vec3::new(24.0, 22.0, 24.0));
 }
 
 /// A ridge of hair from the forehead over the crown to the nape, the sides bare.
 pub(super) fn crest(triangles: &mut Vec<Triangle>, skull: &Skull) {
-    let front = [0.85, 0.55, 0.25].map(|down| (0.0, down, 10.0));
-    let back = [0.0, 0.3, 0.65, 1.0, 1.35, FRAC_PI_2 + 0.35].map(|down| (PI, down, 12.0));
-    let path: Vec<(Vec3, f32)> = front
-        .into_iter()
-        .chain(back)
-        .map(|(turn, down, thick)| (skull.at(turn, down, 12.0), thick * 1.3))
-        .collect();
-    limb(triangles, &path);
+    // How far round and up each place on it is, and how high it stands there.
+    const RIDGE: [(f32, f32, f32); 10] = [
+        (0.0, 38.0, 4.0),
+        (0.0, 50.0, 18.0),
+        (0.0, 65.0, 26.0),
+        (180.0, 85.0, 30.0),
+        (180.0, 65.0, 30.0),
+        (180.0, 45.0, 28.0),
+        (180.0, 25.0, 26.0),
+        (180.0, 5.0, 22.0),
+        (180.0, -18.0, 16.0),
+        (180.0, -42.0, 4.0),
+    ];
+    let place = |(round, up, high): (f32, f32, f32)| {
+        // Straight out from the head's middle there.
+        let on = skull.on_face(round, up, 0.0);
+        let out = (on - skull.middle).normalize_or(Vec3::Y);
+        (on + out * high * 0.4, 6.0 + high * 0.15, high)
+    };
+    lock(triangles, &RIDGE.map(place));
 }
 
 /// A mop of curls over a close cap, where hair grows and below any rim.
 pub(super) fn curls(triangles: &mut Vec<Triangle>, skull: &Skull, cover: &Cover) {
     cap(triangles, skull, cover, HairStyle::Short);
     let mut place = |turn: f32, down: f32| {
-        let at = skull.at(turn, down, GROW + 4.0);
+        let at = skull.at(turn, down, GROW + 2.0);
         if at.y >= hairline(skull, turn) - 5.0 && at.y < cover.rim_at(turn) {
-            blob(triangles, at, Vec3::splat(20.0));
+            curl(triangles, at, 21.0);
         }
     };
     place(0.0, 0.0);

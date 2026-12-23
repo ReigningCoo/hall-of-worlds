@@ -128,12 +128,19 @@ fn moved_by(mesh: &Mesh, joints: &[Mat4]) -> Vec<Mat4> {
 /// and all.
 pub(in crate::item_art::tests) fn head_of(look: &Look) -> Option<(Vec3, f32)> {
     let Look::Body { layout, .. } = look else {
-        return None;
+        return face_of(look);
     };
     let shape = layout.head.shape?;
     let (back, nose) = (shape.rings[0].along, shape.rings[HEAD_RINGS - 1].along);
     let middle = HeadAxes::of(layout, &shape).at((back + nose) as f32 / 2.0, 0.0, 0.0);
     Some((middle, (nose - back + layout.parts.ears) as f32 * 1.35))
+}
+
+/// The same for a people's head, down to its collar.
+fn face_of(look: &Look) -> Option<(Vec3, f32)> {
+    let (middle, size, frame) = between(look, [Joint::Chin, Joint::Crown])?;
+    let high = (frame.height - frame.chin) as f32 * size;
+    Some((middle - Vec3::Y * high * 0.08, high * 1.55))
 }
 
 /// The middle of a people's body from its knees to its chin and how far across a

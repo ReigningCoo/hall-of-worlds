@@ -6,7 +6,8 @@ use shared::creature::CreatureKind;
 use shared::gender::Gender;
 use shared::livestock::Stage;
 
-use super::super::{animal, shank};
+use super::super::super::hand::Ends;
+use super::super::{Colours, animal, shank};
 use super::*;
 
 /// Every kind in scope, both sexes, grown and young.
@@ -85,7 +86,8 @@ fn every_animal_stands_on_the_ground_and_not_below_it() {
     for (name, layout) in animals() {
         let whole = animal::build(&layout);
         // Its hooves are apart from its skin.
-        let details = super::super::details(&layout, [0; 3], &whole.triangles, false);
+        let details =
+            super::super::details(&layout, &Colours::PLAIN, &whole.triangles, &Ends::default());
         let heights = || (whole.corners().chain(details.corners())).map(|corner| corner.y);
         let lowest = heights().fold(f32::MAX, f32::min);
         let tall = heights().fold(0.0, f32::max);
@@ -117,7 +119,7 @@ fn no_animal_takes_too_many_triangles() {
         let skin = build(&layout).triangles.len();
         assert!((2_300..3_600).contains(&skin), "{name}: {skin}");
         let whole = animal::build(&layout).triangles;
-        let details = super::super::details(&layout, [0; 3], &whole, false);
+        let details = super::super::details(&layout, &Colours::PLAIN, &whole, &Ends::default());
         let whole = whole.len() + details.triangles.len();
         assert!(whole < 7_000, "{name}: {whole}");
     }

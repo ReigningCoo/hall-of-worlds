@@ -4,9 +4,10 @@
 use bevy::prelude::*;
 use shared::body::{Hair, Layout, NONE, PERSON};
 
+use super::super::hand::Ends;
 use super::{
     Colours, Cover, MARGIN_PIXELS, PIXELS_PER_CELL, Shaped, TILT, TURN, VIEW_WIDTH, build,
-    build_coated, cells, coat_colour, coat_hair, details, features, flesh, hair, marks,
+    build_coated, cells, coat_hair, details, features, flesh, hair, marks,
 };
 
 /// How far an animal or a taur is turned to its right: nearly side on.
@@ -47,11 +48,11 @@ pub(super) fn fitted(layout: &Layout, height: i32, styled: Hair, colours: &Colou
     let drawn = skin.triangles.clone();
     let (skin, marked) = marks::split(layout, skin, colours.marks);
     let head = layout.upper_body().unwrap_or(*layout);
-    let hair = hair(&head, styled, Cover::default()).into();
+    let hair = hair(&head, styled, Cover::default());
     let mane = coat_hair(layout);
     let flesh = flesh(layout).into();
     let view = Quat::from_rotation_x(TILT) * Quat::from_rotation_y(turn_of(layout));
-    let details = details(layout, coat_colour(layout, colours), &drawn, false);
+    let details = details(layout, colours, &drawn, &Ends::default());
     let pieces: [Shaped; 8] = [skin, marked, coat, feathers, hair, mane, flesh, details];
     let (low, high) = bounds(pieces.iter().flat_map(Shaped::corners), view);
     let (wide, long) = cells(layout);

@@ -4,6 +4,7 @@ use shared::body::{Feet, Layout};
 use shared::creature::CreatureKind;
 
 use super::*;
+use crate::item_art::face_shape::{COLUMNS, FaceShape, ROWS, front};
 
 /// Every people's layout, a taur's upper body's as its own.
 fn peoples() -> impl Iterator<Item = (CreatureKind, Layout)> {
@@ -85,7 +86,17 @@ fn a_people_takes_no_more_than_three_times_the_triangles_it_did() {
 fn the_skin_stays_inside_the_outline_worn_things_are_made_to_fit() {
     for (kind, layout) in peoples() {
         let (rest, _) = one_skin(&layout, Ends::default());
-        let (furthest, at) = skin::furthest_out(&layout, rest.corners());
+        // The neck flows into the head from where the skin is cut across it.
+        let (root, chin) = (
+            super::super::trunk::neck_root(&layout),
+            super::super::point(layout.chin()),
+        );
+        let top = match head::shape(&layout) {
+            Some(_) => root.y + (chin.y - root.y) * 0.4,
+            None => f32::MAX,
+        };
+        let below_the_head = rest.corners().filter(|at| at.y < top);
+        let (furthest, at) = skin::furthest_out(&layout, below_the_head);
         // A little in the creases of the armpits and under the neck, where the
         // triangles span them; what people wear is loose there.
         let most = if at.y > layout.spine.base[1] as f32 {
@@ -95,6 +106,62 @@ fn the_skin_stays_inside_the_outline_worn_things_are_made_to_fit() {
         };
         assert!(furthest < most, "{kind:?}: {furthest} mm out at {at}");
     }
+}
+
+/// Every people's head that is a person's.
+fn heads() -> impl Iterator<Item = (CreatureKind, Layout, FaceShape)> {
+    peoples().filter_map(|(kind, layout)| Some((kind, layout, head::shape(&layout)?)))
+}
+
+#[test]
+fn a_head_is_inside_what_is_worn_on_it() {
+    for (kind, _, shape) in heads() {
+        for row in 0..ROWS {
+            for column in 0..COLUMNS {
+                let at = (shape.corner(row, column) - shape.middle) / shape.half;
+                // A nose stands out in front, inside any helmet's face.
+                let out = at.length();
+                let nose = column < 4 && (-0.6..0.0).contains(&at.y);
+                let most = if nose { 1.13 } else { 1.03 };
+                // Upright below the middle, as helmets hang, and out to the face.
+                let below = Vec3::new(at.x, 0.0, at.z).length();
+                let out = if at.y < 0.0 { below } else { out };
+                assert!(out < most, "{kind:?}: {row} {column} {at}");
+                if at.y < 0.0 && at.z > 0.0 && !nose {
+                    let room = front(at.y);
+                    assert!(at.z < room + 0.06, "{kind:?}: {row} {column} {at} {room}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn what_is_laid_on_a_face_is_on_its_skin() {
+    let (_, _, shape) = heads().next().expect("a head");
+    for row in 1..ROWS {
+        // Straight ahead rows are as far up as they say.
+        let rise = shared::body::FACE_RISES[row] as f32;
+        let on = shape.on(0.0, rise, 0.0);
+        assert!(on.distance(shape.corner(row, 0)) < 0.1, "{row}: {on}");
+    }
+    let off = shape.on(25.0, 0.0, 3.0).distance(shape.on(25.0, 0.0, 0.0));
+    assert!((off - 3.0).abs() < 0.01, "{off}");
+    let [left, right] = [20.0, -20.0].map(|turn| shape.on(turn, -30.0, 1.0));
+    assert_eq!(left, right.with_x(-right.x));
+}
+
+#[test]
+fn ears_are_as_long_as_they_should_be_and_outside_the_head() {
+    let tip = |kind| {
+        let layout = Layout::of(kind).expect("a body");
+        let ear = ear::Ear::of(&layout).expect("ears");
+        let corners = ear.skin().into_iter().flatten();
+        corners.map(|at| at.x).fold(0.0, f32::max) / layout.head.half.0 as f32
+    };
+    let [human, orc, elf] = [CreatureKind::Human, CreatureKind::Orc, CreatureKind::Elf].map(tip);
+    assert!(human > 1.0 && human < 1.4, "{human}");
+    assert!(human < orc && orc < elf, "{human} {orc} {elf}");
 }
 
 #[test]

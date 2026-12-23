@@ -6,13 +6,17 @@
 use bevy::prelude::*;
 use shared::body::Layout;
 
-use super::{HeadAxes, Shaped, Skin, Triangle, crown, person, shank, skin};
+use super::super::colours::Colours;
+use super::super::hand::Ends;
+
+use super::{HeadAxes, Shaped, Skin, Triangle, coat_colour, crown, shank, skin};
 
 mod ears;
 mod eyes;
 mod face;
 mod horny;
 mod nose;
+mod person;
 mod snout;
 
 pub(super) use ears::outsides as ears;
@@ -25,19 +29,23 @@ const DARK: [u8; 3] = [24, 18, 16];
 const PALE: [u8; 3] = [236, 232, 222];
 const HOOF: [u8; 3] = [62, 53, 46];
 
-/// An animal's details, over a skin of this colour drawn with these triangles; nothing
-/// but hooves and claws for a people, none if it is `shod`, or for any other body.
+/// An animal's details, over a skin in these colours drawn with these triangles; a
+/// people's face (`details/person.rs`) with its hooves and claws, but what its `ends`
+/// hide; nothing for any other body.
 pub(in crate::item_art) fn details(
     layout: &Layout,
-    coat: [u8; 3],
+    colours: &Colours,
     drawn: &[Triangle],
-    shod: bool,
+    ends: &Ends,
 ) -> Shaped {
     let mut details = Shaped::default();
+    let coat = coat_colour(layout, colours);
     let upper = layout.upper_body();
-    if skin::is_person(upper.as_ref().unwrap_or(layout)) {
-        details.add_hard(person::horny(upper.as_ref().unwrap_or(layout), shod));
+    let own = upper.as_ref().unwrap_or(layout);
+    if skin::is_person(own) {
+        details.add_hard(super::person::horny(own, ends.hide_feet(own)));
         details.paint(HOOF);
+        person::build(&mut details, own, colours, !ends.ears_hidden);
     }
     if !skin::is_animal(layout) {
         return details;
@@ -63,7 +71,7 @@ pub(in crate::item_art) fn details(
 }
 
 /// What is on the left side, and the same on the right.
-fn on_both(mut left: Vec<Triangle>) -> Vec<Triangle> {
+pub(super) fn on_both(mut left: Vec<Triangle>) -> Vec<Triangle> {
     let mirrored = |[a, b, c]: &Triangle| [*a, *c, *b].map(|at| at.with_x(-at.x));
     let right: Vec<Triangle> = left.iter().map(mirrored).collect();
     left.extend(right);
