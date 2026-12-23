@@ -132,9 +132,13 @@ pub(super) const COO: Sexes = Sexes {
 
 impl Layout {
     /// A kind's body as `Layout::of`, for a creature of this gender: a beast
-    /// whose sexes differ has its sex's parts (`Sex`) and size.
+    /// whose sexes differ has its sex's parts (`Sex`) and size; a people
+    /// is only drawn as its sex (`Parts::sex`), every figure the same.
     pub fn of_gender(kind: CreatureKind, gender: Gender) -> Option<Layout> {
-        let layout = Layout::of(kind)?;
+        let mut layout = Layout::of(kind)?;
+        if layout.worn_frame().is_some() {
+            layout.parts.sex = gender;
+        }
         let Some(sexes) = Beast::of(kind).and_then(|beast| beast.sexes) else {
             return Some(layout);
         };

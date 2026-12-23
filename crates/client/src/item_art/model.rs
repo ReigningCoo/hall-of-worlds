@@ -10,6 +10,7 @@ mod mesh;
 mod pieces;
 
 pub(super) use pieces::Bends;
+mod posture;
 mod rig;
 mod struck;
 mod weights;

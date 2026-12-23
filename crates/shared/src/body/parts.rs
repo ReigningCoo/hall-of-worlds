@@ -4,8 +4,12 @@
 //! by changing the numbers.
 
 mod feet;
+mod people;
 
 pub use feet::{Feet, Toes};
+pub use people::People;
+
+use crate::gender::Gender;
 
 /// The front of the face.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -146,6 +150,10 @@ pub enum Coat {
 /// the body, 0 for none.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Parts {
+    /// Whose build, face and stance it is drawn with, and which sex's: only for looks,
+    /// no figure differs by them.
+    pub people: People,
+    pub sex: Gender,
     pub snout: Snout,
     pub snout_length: i32,
     /// Ears reaching this far beyond a person's, in this shape.
@@ -243,6 +251,8 @@ pub struct Parts {
 
 /// A person: nothing more.
 pub const NONE: Parts = Parts {
+    people: People::Human,
+    sex: Gender::Neutral,
     snout: Snout::Flat,
     snout_length: 0,
     ears: 0,

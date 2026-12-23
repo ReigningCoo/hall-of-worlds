@@ -45,7 +45,9 @@ pub(in crate::item_art) fn details(
     if skin::is_person(own) {
         details.add_hard(super::person::horny(own, ends.hide_feet(own)));
         details.paint(HOOF);
-        person::build(&mut details, own, colours, !ends.ears_hidden);
+        details.add_hard(super::person::feet_hair(own, *ends));
+        details.paint(colours.hair);
+        person::build(&mut details, own, colours, ends);
     }
     if !skin::is_animal(layout) {
         return details;

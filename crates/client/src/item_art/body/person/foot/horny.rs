@@ -6,6 +6,7 @@ use shared::body::{Feet, Layout, Role};
 use super::super::super::{Triangle, shank, skin};
 use super::super::tube::faces;
 use super::BareFoot;
+use crate::item_art::hand::Ends;
 
 /// Both feet's; nothing for whoever has a person's, or shoes over them.
 pub(in crate::item_art::body) fn horny(layout: &Layout, shod: bool) -> Vec<Triangle> {
@@ -17,7 +18,7 @@ pub(in crate::item_art::body) fn horny(layout: &Layout, shod: bool) -> Vec<Trian
         .filter(|limb| limb.role == Role::Leg && skin::has_bones(limb));
     let mut horn = Vec::new();
     for leg in legs {
-        let foot = BareFoot::of(layout, leg);
+        let foot = BareFoot::of(layout, leg, Ends::default());
         if layout.parts.feet == Feet::Hooves {
             shank::person_hoof(&mut horn, foot.ankle, foot.radius);
         }

@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use shared::body::Side;
 use shared::hit_location::PartKind;
 
+mod posture;
 pub mod rig;
 pub mod wield;
 pub use rig::Rig;

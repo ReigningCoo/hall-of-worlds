@@ -26,13 +26,13 @@ const NECK: [f32; 3] = [0.72, 0.48, 0.24];
 pub(in crate::item_art) fn shape(layout: &Layout) -> Option<FaceShape> {
     let head = layout.head;
     let person = skin::is_person(layout) && head.shape.is_none();
-    (person && layout.parts.snout == Snout::Flat).then(|| FaceShape {
-        middle: features::skull(layout),
-        half: Vec3::new(
+    (person && layout.parts.snout == Snout::Flat).then(|| {
+        let half = Vec3::new(
             head.half.0 as f32,
             head.length as f32 / 2.0,
             head.half.1 as f32,
-        ),
+        );
+        FaceShape::new(layout, features::skull(layout), half)
     })
 }
 

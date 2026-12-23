@@ -2,6 +2,7 @@
 
 use bevy::prelude::*;
 use shared::creature::CreatureKind;
+use shared::gender::Gender;
 use shared::sheet::{Appearance, Marks};
 
 /// Skin (or coat), a taur's lower body's coat, feathers, hair, and an animal's mane and
@@ -16,8 +17,9 @@ pub struct Colours {
     pub mane: [u8; 3],
     /// Markings over the skin (or coat), if it has any.
     pub marks: Option<Marks>,
-    /// Whether a people's plain underwear has a top as well as shorts: a woman's.
-    pub top: bool,
+    /// Which sex's build and face a people is drawn with; a woman's plain underwear has
+    /// a top as well as shorts.
+    pub sex: Gender,
 }
 
 impl Colours {
@@ -30,8 +32,13 @@ impl Colours {
         hair: [92, 62, 40],
         mane: darker([199, 184, 163]),
         marks: None,
-        top: false,
+        sex: Gender::Neutral,
     };
+
+    /// Whether its underwear has a top.
+    pub(super) fn top(&self) -> bool {
+        self.sex == Gender::Female
+    }
 
     /// A creature of this kind looking like this: plain where it has no choice. A body
     /// covered in feathers alone (a bird's) is drawn in its feathers' colour; wings
@@ -52,7 +59,7 @@ impl Colours {
                 .unwrap_or(Self::PLAIN.feathers),
             hair: appearance.hair_colour(kind).unwrap_or(Self::PLAIN.hair),
             marks: appearance.marks(kind),
-            top: false,
+            sex: Gender::Neutral,
         }
     }
 }

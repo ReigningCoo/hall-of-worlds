@@ -29,11 +29,13 @@ fn only_kinds_with_sexes_change_by_gender() {
             continue;
         }
         for gender in [Gender::Male, Gender::Female] {
-            assert_eq!(
-                Layout::of_gender(kind, gender),
-                Layout::of(kind),
-                "{kind:?}"
-            );
+            let mut sexed = Layout::of_gender(kind, gender);
+            // Peoples are only told which sex to draw: no figure differs.
+            if let Some(layout) = sexed.as_mut().filter(|body| body.worn_frame().is_some()) {
+                assert_eq!(layout.parts.sex, gender, "{kind:?}");
+                layout.parts.sex = Gender::Neutral;
+            }
+            assert_eq!(sexed, Layout::of(kind), "{kind:?}");
         }
     }
 }

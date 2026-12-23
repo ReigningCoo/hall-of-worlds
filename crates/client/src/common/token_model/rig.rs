@@ -5,6 +5,8 @@
 use bevy::prelude::*;
 use shared::body::{Role, Side};
 
+pub use super::posture::Posture;
+
 /// What a joint's bone is for, so poses can find the legs, arms and the rest.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum JointRole {
@@ -97,6 +99,8 @@ pub struct Rig {
     pub jelly: bool,
     /// Hovering above the ground (a floating eye's): it bobs.
     pub floating: bool,
+    /// How it carries itself, over whatever it does.
+    pub posture: Posture,
 }
 
 impl Rig {

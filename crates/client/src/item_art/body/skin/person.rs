@@ -5,6 +5,7 @@
 use bevy::prelude::*;
 use shared::body::{Layout, Limb, Role, Side};
 
+use super::super::person::build::Build;
 use super::super::{legs, point, trunk};
 use super::Skin;
 use super::blend::{Blend, Solid};
@@ -70,23 +71,24 @@ impl Skin {
         let mut blend = Blend::default();
         let torso = Torso::carved(layout, upper(layout, false).is_some());
         let hips = torso.hips();
-        blend.add(Solid::Torso(torso), 1.0);
-        shoulders(&mut blend, layout);
+        blend.add(Solid::Torso(Box::new(torso)), 1.0);
+        let build = Build::of(layout);
+        shoulders(&mut blend, layout, &build);
         if let Some((hip, knee, leg)) = upper(layout, false) {
-            thigh(&mut blend, hip, knee, leg);
+            thigh(&mut blend, hip, knee, leg, build.leg[0]);
             buttock(&mut blend, hip, leg, hips);
         }
-        neck(&mut blend, layout);
+        neck(&mut blend, layout, build.neck);
         blend.outline = Some(Outline::of(layout));
         Skin(blend)
     }
 }
 
 /// Up from inside the trunk, slimmer than collars fit it, into the head.
-fn neck(blend: &mut Blend, layout: &Layout) {
+fn neck(blend: &mut Blend, layout: &Layout, full: f32) {
     let (root, chin) = (trunk::neck_root(layout), point(layout.chin()));
     let up = (chin - root).normalize_or(Vec3::Y);
-    let thick = layout.neck.radius as f32;
+    let thick = layout.neck.radius as f32 * full;
     let at = |along: Vec3, share: f32| Section::new(along, thick * share, thick * share);
     let sections = [
         at(root - up * thick * 0.4, 0.98),
@@ -108,14 +110,15 @@ fn upper_limb(sections: &[Section]) -> Solid {
 }
 
 /// The round of the shoulder and the upper arm to below where the arm is drawn from.
-fn shoulders(blend: &mut Blend, layout: &Layout) {
+fn shoulders(blend: &mut Blend, layout: &Layout, build: &Build) {
     let Some((shoulder, elbow, arm)) = upper(layout, true) else {
         return;
     };
     let [Some(upper), Some(fore), ..] = arm.bones else {
         return;
     };
-    let (thick, thin) = (upper.radius as f32, fore.radius as f32 * 1.05);
+    let full = build.arm[0];
+    let (thick, thin) = (upper.radius as f32 * full, fore.radius as f32 * 1.05 * full);
     let along = (elbow - shoulder).normalize_or(Vec3::NEG_Y);
     let at = |share: f32, of: f32| {
         let round = (thick + (thin - thick) * share) * of;
@@ -128,14 +131,21 @@ fn shoulders(blend: &mut Blend, layout: &Layout) {
         at(ARM_CUT + PAST_CUT, 0.94),
     ];
     blend.add(upper_limb(&sections), thick * 0.9);
+    // From the neck out to it, so a slight body's arms still hang from its shoulders.
+    let root = trunk::neck_root(layout).lerp(shoulder, 0.3) + along * thick * 1.15;
+    let sections = [
+        Section::new(root, thick * 0.66, thick * 0.66),
+        Section::new(shoulder + along * thick * 0.95, thick * 0.74, thick * 0.74),
+    ];
+    blend.add(Solid::chain(&sections), thick * 0.4);
 }
 
 /// From the hip to below where the leg is drawn from.
-fn thigh(blend: &mut Blend, hip: Vec3, knee: Vec3, leg: &Limb) {
+fn thigh(blend: &mut Blend, hip: Vec3, knee: Vec3, leg: &Limb, full: f32) {
     let Some(bone) = leg.bones[0] else {
         return;
     };
-    let (thick, thin) = (bone.radius as f32, bone.end_radius as f32);
+    let (thick, thin) = (bone.radius as f32 * full, bone.end_radius as f32 * full);
     let at = |share: f32, of: f32| {
         let round = (thick + (thin - thick) * share) * of;
         Section::new(hip.lerp(knee, share), round, round)

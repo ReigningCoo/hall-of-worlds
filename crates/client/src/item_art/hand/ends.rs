@@ -19,8 +19,12 @@ pub(in crate::item_art) struct Ends {
     shod: bool,
     /// Ears under a hood, a helmet or long hair, so not drawn.
     pub(in crate::item_art) ears_hidden: bool,
+    /// A face behind a closed helmet, so pressed flat enough to be inside it.
+    pub(in crate::item_art) masked: bool,
     /// In shoes with no back.
     backless: bool,
+    /// Feet with anything on them at all, a sandal or a foot guard too.
+    pub(in crate::item_art) covered: bool,
 }
 
 impl Ends {
@@ -31,12 +35,18 @@ impl Ends {
         };
         for look in worn {
             match look {
-                Look::Feet { feet, .. } => ends.shod |= covers_toes(&feet.form),
+                Look::Feet { feet, .. } => {
+                    ends.shod |= covers_toes(&feet.form);
+                    ends.covered = true;
+                }
+                Look::Head { head, .. } => ends.masked |= head.form.face.closed(),
                 Look::Hands { hands, .. } => ends.gloved |= hands.form.fingers != Fingers::Open,
                 Look::Set { set, .. } => {
                     ends.gloved |= (set.form.hands.as_ref())
                         .is_some_and(|hands| hands.fingers != Fingers::Open);
                     ends.shod |= set.form.feet.as_ref().is_some_and(covers_toes);
+                    ends.covered |= set.form.feet.is_some();
+                    ends.masked |= (set.form.head.as_ref()).is_some_and(|head| head.face.closed());
                 }
                 Look::Clothing { clothing, .. } => {
                     if let Garment::Gloves(gloves) = &clothing.form.garment {
@@ -50,7 +60,11 @@ impl Ends {
                         _ => false,
                     };
                 }
-                Look::Footwear { footwear, .. } if !footwear.form.open() => {
+                Look::Footwear { footwear, .. } => {
+                    ends.covered = true;
+                    if footwear.form.open() {
+                        continue;
+                    }
                     match footwear.form.backless {
                         true => ends.backless = true,
                         false => ends.shod = true,
@@ -59,6 +73,7 @@ impl Ends {
                 _ => {}
             }
         }
+        ends.covered |= ends.shod;
         ends
     }
 

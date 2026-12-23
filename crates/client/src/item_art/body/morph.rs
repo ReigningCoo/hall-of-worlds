@@ -89,7 +89,7 @@ pub(in crate::item_art) fn pieces(layout: &Layout, styled: Hair, colours: &Colou
     let upper = layout.upper_body();
     let own = upper.as_ref().unwrap_or(layout);
     let (skin, underwear) = match skin::is_person(own) {
-        true => underwear::split(own, skin, colours.top),
+        true => underwear::split(own, skin, colours.top()),
         false => (skin, Shaped::default()),
     };
     let (skin, marked) = marks::split(layout, skin, colours.marks);
