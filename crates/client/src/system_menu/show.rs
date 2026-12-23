@@ -5,7 +5,7 @@ use bevy::window::PrimaryWindow;
 use shared::protocol::ClientMessage;
 
 use super::{GearButton, Layer, MenuButton, PausedText, SystemMenu};
-use crate::common::{GameView, LoadingStep, Preferences, ServerClock, Session};
+use crate::common::{GameView, InBackground, LoadingStep, Preferences, ServerClock, Session};
 use crate::connection::ToServer;
 use crate::dom::Dom;
 
@@ -124,10 +124,11 @@ pub(super) fn ask_for_pause(
     clock: Res<ServerClock>,
     preferences: Res<Preferences>,
     window: Single<&Window, With<PrimaryWindow>>,
+    in_background: Res<InBackground>,
     mut asked: Local<bool>,
     mut to_server: MessageWriter<ToServer>,
 ) {
-    let away = (preferences.pause_unfocused || cfg!(mobile)) && !window.focused;
+    let away = (preferences.pause_unfocused || cfg!(mobile)) && !window.focused && !in_background.0;
     let wanted = (menu.is_open() || away) && clock.can_pause;
     if wanted != *asked {
         *asked = wanted;
