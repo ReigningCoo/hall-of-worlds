@@ -51,9 +51,13 @@ impl Wear<'_> {
         self.horn_slits(model, off);
     }
 
-    /// The face's opening, by `down`: closed over the crown, open from the brow.
+    /// The face's opening, by `down`: closed over the crown, open from the brow, round
+    /// at the top.
     fn framed(from: f32, wide: f32) -> impl Fn(f32) -> f32 {
-        move |down: f32| wide * ((down - from) / 0.12).clamp(0.0, 1.0)
+        move |down: f32| {
+            let t = 1.0 - ((down - from) / 0.14).clamp(0.0, 1.0);
+            wide * (1.0 - t * t).sqrt()
+        }
     }
 
     /// Over the head to `down`, open round the face, then falling to its reach.
@@ -246,7 +250,7 @@ impl Wear<'_> {
         let lift = if self.snout() { 24.0 } else { 0.0 };
         let surface = |u: f32, v: f32| {
             let angle = (u - 0.5) * 2.0 * (FRAC_PI_2 + 0.5);
-            let down = 0.6 + v * 0.42;
+            let down = 0.54 + v * 0.48;
             let front = angle.cos().max(0.0);
             let (point, out) = self.on_head(angle, down, OFF_HEAD + 4.0);
             (point + Vec3::Z * front * lift, out)

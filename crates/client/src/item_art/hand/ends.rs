@@ -3,12 +3,14 @@
 
 use shared::armour::feet::{FeetForm, FeetPiece};
 use shared::armour::hands::Fingers;
+use shared::armour::head::Face;
 use shared::body::{Feet, Layout};
-use shared::clothing::{self, Garment};
+use shared::clothing::{self, Garment, NeckwearForm};
 use shared::underclothes::{Garment as UnderGarment, HoseFeet};
 
 use super::super::Look;
 use super::Grips;
+use crate::item_art::face_shape::FaceCover;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(in crate::item_art) struct Ends {
@@ -19,8 +21,8 @@ pub(in crate::item_art) struct Ends {
     shod: bool,
     /// Ears under a hood, a helmet or long hair, so not drawn.
     pub(in crate::item_art) ears_hidden: bool,
-    /// A face behind a closed helmet, so pressed flat enough to be inside it.
-    pub(in crate::item_art) masked: bool,
+    /// What covers the face, which is pressed flat enough to be behind it.
+    pub(in crate::item_art) face: FaceCover,
     /// In shoes with no back.
     backless: bool,
     /// Feet with anything on them at all, a sandal or a foot guard too.
@@ -42,20 +44,26 @@ impl Ends {
                     ends.shod |= covers_toes(&feet.form);
                     ends.covered = true;
                 }
-                Look::Head { head, .. } => ends.masked |= head.form.face.closed(),
+                Look::Head { head, .. } => ends.cover_face(head.form.face),
                 Look::Hands { hands, .. } => ends.gloved |= hands.form.fingers != Fingers::Open,
                 Look::Set { set, .. } => {
                     ends.gloved |= (set.form.hands.as_ref())
                         .is_some_and(|hands| hands.fingers != Fingers::Open);
                     ends.shod |= set.form.feet.as_ref().is_some_and(covers_toes);
                     ends.covered |= set.form.feet.is_some();
-                    ends.masked |= (set.form.head.as_ref()).is_some_and(|head| head.face.closed());
-                }
-                Look::Clothing { clothing, .. } => {
-                    if let Garment::Gloves(gloves) = &clothing.form.garment {
-                        ends.gloved |= gloves.fingers != clothing::Fingers::Fingerless;
+                    if let Some(head) = &set.form.head {
+                        ends.cover_face(head.face);
                     }
                 }
+                Look::Clothing { clothing, .. } => match &clothing.form.garment {
+                    Garment::Gloves(gloves) => {
+                        ends.gloved |= gloves.fingers != clothing::Fingers::Fingerless;
+                    }
+                    garment if covers_mouth(garment) && ends.face == FaceCover::None => {
+                        ends.face = FaceCover::Cloth;
+                    }
+                    _ => {}
+                },
                 Look::Under { under, .. } => {
                     ends.shod |= match &under.form.garment {
                         UnderGarment::Hose(hose) => hose.feet == HoseFeet::Footed,
@@ -79,6 +87,13 @@ impl Ends {
         ends.covered |= ends.shod;
         ends.dressed |= ends.covered;
         ends
+    }
+
+    /// Behind a helmet with this face.
+    fn cover_face(&mut self, face: Face) {
+        if face.closed() {
+            self.face = FaceCover::Helmet;
+        }
     }
 
     #[cfg(test)]
@@ -109,6 +124,15 @@ impl Ends {
     }
 }
 
+/// Whether cloth is over the mouth and nose.
+fn covers_mouth(garment: &Garment) -> bool {
+    match garment {
+        Garment::Headcloth(cloth) => cloth.face_covered,
+        Garment::Neckwear(neckwear) => neckwear.form == NeckwearForm::Bandana,
+        _ => false,
+    }
+}
+
 /// Whether legs in this are straight.
 fn straightens(look: &Look) -> bool {
     match look {
@@ -136,3 +160,6 @@ fn covers_toes(feet: &FeetForm) -> bool {
         FeetPiece::FootGuards => feet.toes && !feet.bare_toes(),
     }
 }
+
+#[cfg(test)]
+mod tests;

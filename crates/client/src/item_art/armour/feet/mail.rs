@@ -33,7 +33,12 @@ pub(super) fn add_mail_shoe(model: &mut Model, form: &FeetForm, last: &Last, foo
         ankle_band(model, Stuff::Backing, &leg, cuff, radius, PI, 2.0);
     } else {
         sheet(model, Stuff::Main, &whole, 2.0);
-        lines(model, &whole, 14, 1.2);
+        // Under the shoe no further out than the mail, which lies on the ground.
+        let above = |u: f32, v: f32| {
+            let (point, out) = whole(u, v);
+            (point.with_y(point.y.max(2.5)), out)
+        };
+        lines(model, &above, 14, 1.2);
         let band = if form.japanese() {
             Stuff::Cloth
         } else {

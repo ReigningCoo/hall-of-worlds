@@ -10,6 +10,7 @@ use super::plate::add_disc;
 use super::plates::strips;
 use super::shell::{Shell, Span};
 use super::soft::{MAIL_OUT, add_mail, round_shell, wrap};
+use crate::item_art::armour::marks::seam;
 use crate::item_art::armour::surface::{lines, patch, studs};
 use crate::item_art::armour::{Model, Stuff};
 
@@ -51,19 +52,11 @@ pub(super) fn add_brigandine(model: &mut Model, form: &TorsoForm, frame: &Frame)
         studs(model, Stuff::Rivet, &surface, (rows, columns), 2.0, radius);
     }
     // Closed down the front.
-    patch(
-        model,
-        Stuff::Shade,
-        &surface,
-        (0.245, 0.255),
-        (0.0, 1.0),
-        2.5,
-        1.0,
-    );
+    seam(model.of(Stuff::Shade), &surface, 0.25, 0.01, 2.5);
     if form.style == Style::Chinese {
         // A round mirror over the heart.
         let (point, out) = shell.at(0.25, 0.65);
-        add_disc(model, point + out * 3.0, out, 55.0);
+        add_disc(model, point + out * 5.0, out, 55.0);
     }
 }
 
@@ -102,6 +95,7 @@ pub(super) fn add_plated_mail(model: &mut Model, form: &TorsoForm, frame: &Frame
             breast: None,
             hem: 0.0,
             reach: None,
+            shoulders: false,
         };
         plate_rows(model, &shell, rows);
     }

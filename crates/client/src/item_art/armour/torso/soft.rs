@@ -1,25 +1,28 @@
 //! What hangs rather than holds its shape: mail and ring mail, padding and the arming
 //! vest, buff leather, and their short sleeves. Each goes right round the body.
 
-use std::f32::consts::PI;
+use std::f32::consts::{PI, TAU};
 
 use bevy::prelude::*;
 use shared::armour::torso::{Quilting, TorsoBody, TorsoForm, Weave};
-use shared::body::{Frame, Joint, Side};
+use shared::body::{Frame, Side};
 use shared::material::Material;
 
 use super::ROWS;
 use super::shell::{Shell, Span};
-use crate::item_art::armour::surface::{grid, lines, patch, studs};
+use crate::item_art::armour::arms::{Arm, capped_sleeve};
+use crate::item_art::armour::marks::{rings, seam};
+use crate::item_art::armour::surface::{
+    ROUND, YOKE_ROWS, grid, lines, over_shoulders, patch, studs,
+};
 use crate::item_art::armour::{Model, Stuff, plate};
-use crate::item_art::body::limb;
 
-/// Points round: enough for quilting to show.
-const ROUND: usize = 48;
 /// How far mail, padding and the vest stand off the skin.
 pub(super) const MAIL_OUT: f32 = 12.0;
 const PADDED_OUT: f32 = 15.0;
 const VEST_OUT: f32 = 6.0;
+/// How far off the neck their openings are.
+const NECK_OPEN: f32 = 18.0;
 
 pub(super) fn round_shell(frame: &Frame, out: f32, hem: f32) -> Shell<'_> {
     Shell {
@@ -29,6 +32,7 @@ pub(super) fn round_shell(frame: &Frame, out: f32, hem: f32) -> Shell<'_> {
         breast: None,
         hem,
         reach: None,
+        shoulders: true,
     }
 }
 
@@ -50,17 +54,42 @@ pub(super) fn wrap(
         thick,
         false,
     );
+    if shell.span == Span::Round && shell.shoulders {
+        let over = |u: f32, v: f32| yoke(shell.frame, surface(u, 1.0).0, u, v);
+        plate(
+            model.of(stuff),
+            &grid(&over, YOKE_ROWS, ROUND),
+            thick,
+            false,
+        );
+    }
 }
 
-/// A short sleeve round the top of each arm, as far as the middle of the upper arm.
-pub(super) fn sleeves(model: &mut Model, stuff: Stuff, frame: &Frame, out: f32) {
+/// On from the top of a shell (`edge`, `u` round it) over the shoulders to round the neck.
+fn yoke(frame: &Frame, edge: Vec3, u: f32, v: f32) -> (Vec3, Vec3) {
+    let neck = frame.neck as f32 + NECK_OPEN;
+    let angle = u * TAU;
+    let base = frame.neck_base as f32;
+    let inner = Vec3::new(neck * angle.cos(), base, neck * angle.sin());
+    over_shoulders(edge, inner, v)
+}
+
+/// A short sleeve round the top of each arm, as far as the middle of the upper arm,
+/// with rows of rings if it is mail.
+pub(super) fn sleeves(model: &mut Model, stuff: Stuff, frame: &Frame, (out, ringed): (f32, bool)) {
     for side in Side::BOTH {
-        let shoulder = frame.joint(Joint::Shoulder(side));
-        let elbow = frame.joint(Joint::Elbow(side));
-        let at = |mm: [i32; 3]| Vec3::new(mm[0] as f32, mm[1] as f32, mm[2] as f32);
-        let (top, end) = (at(shoulder), at(shoulder).lerp(at(elbow), 0.5));
-        let radius = frame.upper_arm as f32 + out;
-        limb(model.of(stuff), &[(top, radius * 1.15), (end, radius)]);
+        let arm = Arm {
+            frame,
+            side,
+            bend: 0.0,
+        };
+        let to = arm.elbow() / 2.0;
+        capped_sleeve(model.arm_of(stuff), &arm, to, &|_| out, (24, 3.0));
+        if ringed {
+            let round = |u: f32, v: f32| arm.over(u, v, out, to);
+            let shade = model.arm_of(Stuff::Shade);
+            rings(shade, &round, to + arm.skin(0.0) / 2.0);
+        }
     }
 }
 
@@ -98,7 +127,10 @@ pub(super) fn add_mail(model: &mut Model, form: &TorsoForm, frame: &Frame, out: 
         }
     } else {
         wrap(model, Stuff::Main, &shell, 3.0, &|_, _| 0.0);
-        lines(model, &surface, 26, 1.2);
+        let shade = model.of(Stuff::Shade);
+        rings(shade, &surface, shell.top(0.0) - shell.bottom(0.0));
+        let over = |u: f32, v: f32| yoke(frame, surface(u, 1.0).0, u, v);
+        rings(shade, &over, frame.shoulder_half as f32 * 0.6);
     }
     if form.trim.is_some() {
         patch(
@@ -116,7 +148,7 @@ pub(super) fn add_mail(model: &mut Model, form: &TorsoForm, frame: &Frame, out: 
             model,
             if japanese { Stuff::Cloth } else { Stuff::Main },
             frame,
-            10.0,
+            (10.0, !japanese),
         );
     }
 }
@@ -128,7 +160,7 @@ pub(super) fn add_ring_mail(model: &mut Model, form: &TorsoForm, frame: &Frame) 
     let surface = |u: f32, v: f32| shell.at(u, v);
     studs(model, Stuff::Main, &surface, (10, 34), 2.5, 4.5);
     if form.sleeves() {
-        sleeves(model, Stuff::Backing, frame, 10.0);
+        sleeves(model, Stuff::Backing, frame, (10.0, false));
     }
 }
 
@@ -178,17 +210,9 @@ pub(super) fn add_padded(model: &mut Model, form: &TorsoForm, frame: &Frame) {
         }
     }
     // Closed down the front.
-    patch(
-        model,
-        Stuff::Shade,
-        &surface,
-        (0.245, 0.255),
-        (0.0, 1.0),
-        thick / 2.0,
-        1.0,
-    );
+    seam(model.of(Stuff::Shade), &surface, 0.25, 0.01, thick / 2.0);
     if form.sleeves() {
-        sleeves(model, stuff, frame, 14.0);
+        sleeves(model, stuff, frame, (14.0, false));
     }
 }
 
@@ -197,13 +221,5 @@ pub(super) fn add_buff(model: &mut Model, frame: &Frame) {
     let shell = round_shell(frame, MAIL_OUT, 0.0);
     wrap(model, Stuff::Main, &shell, 4.0, &|_, _| 0.0);
     let surface = |u: f32, v: f32| shell.at(u, v);
-    patch(
-        model,
-        Stuff::Shade,
-        &surface,
-        (0.245, 0.255),
-        (0.0, 1.0),
-        2.0,
-        1.0,
-    );
+    seam(model.of(Stuff::Shade), &surface, 0.25, 0.01, 2.0);
 }

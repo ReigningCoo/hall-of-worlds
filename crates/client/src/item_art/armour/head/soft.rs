@@ -99,6 +99,6 @@ pub(super) fn add_coif(model: &mut Model, form: &HeadForm, frame: &Frame) {
         quilting(model, &hood);
     } else {
         lines(model, &top, 10, 1.6);
-        lines(model, &skirt, 8, 1.6);
+        lines(model, &skirt, 8, 3.0);
     }
 }

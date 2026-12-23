@@ -54,15 +54,17 @@ impl Wear<'_> {
             self.down_at(self.neck_base() + 12.0)
         };
         self.over_head(model, Stuff::Main, (0.0, base), &|_, _| off, &gap);
+        // Closest together at the top and bottom, where it turns.
+        let round = |step: usize| (1.0 - (step as f32 / 24.0 * PI).cos()) / 2.0;
         // The opening's edge, hemmed or drawn close.
         let edge: Vec<(Vec3, f32)> = (0..=24)
             .map(|step| {
-                let down = from + (to - from) * step as f32 / 24.0;
+                let down = from + (to - from) * round(step);
                 let angle = gap(down);
                 (self.on_head(angle, down, off + 1.0).0, 2.0)
             })
             .chain((0..=24).map(|step| {
-                let down = to - (to - from) * step as f32 / 24.0;
+                let down = to - (to - from) * round(step);
                 let angle = -gap(down);
                 (self.on_head(angle, down, off + 1.0).0, 2.0)
             }))

@@ -6,6 +6,7 @@ use shared::body::Frame;
 
 use super::soft::{MAIL_OUT, round_shell, sleeves, wrap};
 use super::{cloth, mirror, rows, slats};
+use crate::item_art::armour::marks::seam;
 use crate::item_art::armour::surface::{Surface, lines, patch, scales, studs};
 use crate::item_art::armour::{Model, Stuff};
 
@@ -49,15 +50,7 @@ pub(super) fn stripes(model: &mut Model, stuff: Stuff, surface: Surface, rows: u
 pub(super) fn strips(model: &mut Model, stuff: Stuff, surface: Surface, count: usize, lift: f32) {
     for column in 0..count {
         let u = (column as f32 + 0.5) / count as f32;
-        patch(
-            model,
-            stuff,
-            surface,
-            (u - 0.003, u + 0.003),
-            (0.0, 1.0),
-            lift,
-            0.8,
-        );
+        seam(model.of(stuff), surface, u, 0.006, lift);
     }
 }
 
@@ -98,6 +91,6 @@ fn add_scales(model: &mut Model, form: &TorsoForm, frame: &Frame) {
         lines(model, &surface, rows, 3.0 + rows as f32 * 0.9);
     }
     if has_sleeves {
-        sleeves(model, Stuff::Main, frame, 10.0);
+        sleeves(model, Stuff::Main, frame, (10.0, false));
     }
 }

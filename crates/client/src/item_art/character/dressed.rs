@@ -75,8 +75,7 @@ pub(in super::super) fn dressed(
     let wearer = clothing::Wearer::of(&layout, worn);
     bends.resize(pieces.len(), Bends::ByPlace);
     for look in worn {
-        for (triangles, stuff, cover) in worn::worn(look, &frame, rim.as_deref(), &wearer) {
-            let worn = Shaped::from(triangles);
+        for (worn, stuff, cover) in worn::worn(look, &frame, rim.as_deref(), &wearer) {
             pieces.push((worn.placed(Quat::IDENTITY, |corner| corner + offset), stuff));
             bends.push(match cover {
                 Cover::Body => Bends::Body,

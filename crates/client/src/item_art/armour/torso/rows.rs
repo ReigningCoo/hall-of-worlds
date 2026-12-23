@@ -55,6 +55,7 @@ pub(super) fn add_lamellar(model: &mut Model, form: &TorsoForm, frame: &Frame) {
             breast: None,
             hem: 20.0,
             reach: None,
+            shoulders: false,
         };
         vec![
             front,

@@ -14,6 +14,7 @@ use bevy::prelude::*;
 use shared::body::{Layout, Limb, Role};
 
 use super::{Shaped, Skin, Triangle, arms, coat_shape, features, humps, limb_of, shell, skin};
+use crate::item_art::face_shape::FaceCover;
 use crate::item_art::hand::Ends;
 
 mod arm;
@@ -80,7 +81,7 @@ pub(super) fn build_apart(layout: &Layout, top: bool, ends: Ends) -> [Shaped; 3]
 const REMEMBERED: usize = 64;
 
 thread_local! {
-    static SKINS: RefCell<HashMap<(Layout, bool), Trunk>> = RefCell::default();
+    static SKINS: RefCell<HashMap<(Layout, FaceCover), Trunk>> = RefCell::default();
 }
 
 /// The skin of a trunk, neck and the tops of its limbs, and the edge it is cut at for
@@ -89,24 +90,24 @@ type Trunk = (Shaped, Vec<Vec<Edge>>);
 
 /// `trunk`, remembered: a crowd shares a few bodies, each dressed in its own things,
 /// and the skin is most of the work. Its face is apart behind a closed helmet.
-fn remembered(layout: &Layout, masked: bool) -> Trunk {
-    let key = (*layout, masked);
+fn remembered(layout: &Layout, cover: FaceCover) -> Trunk {
+    let key = (*layout, cover);
     SKINS.with_borrow_mut(|skins| {
         // Steps of a shapeshift are bodies of their own, never seen again.
         if skins.len() >= REMEMBERED && !skins.contains_key(&key) {
             skins.clear();
         }
         (skins.entry(key))
-            .or_insert_with(|| trunk(layout, masked))
+            .or_insert_with(|| trunk(layout, cover))
             .clone()
     })
 }
 
-fn trunk(layout: &Layout, masked: bool) -> Trunk {
+fn trunk(layout: &Layout, cover: FaceCover) -> Trunk {
     let (mut skin, _) = Skin::person(layout).surface();
     let edges = (going_on(layout).map(|limb| cut_for(&mut skin, layout, limb))).collect();
     if let Some(shape) = head::shape(layout) {
-        head::build(&mut skin, layout, &shape.masked(masked));
+        head::build(&mut skin, layout, &shape.behind(cover));
     }
     tail::build(&mut skin, layout);
     (skin, edges)
@@ -114,7 +115,7 @@ fn trunk(layout: &Layout, masked: bool) -> Trunk {
 
 /// The skin as it is drawn, but for the limbs going on from it.
 pub(super) fn drawn(layout: &Layout) -> Vec<Triangle> {
-    remembered(layout, false).0.triangles
+    remembered(layout, FaceCover::None).0.triangles
 }
 
 /// The arms and legs the skin goes on along.
@@ -127,7 +128,7 @@ fn going_on(layout: &Layout) -> impl Iterator<Item = &Limb> {
 /// The trunk, neck, legs and feet, and the arms and hands going on from it, but for the
 /// fingers and toes.
 fn one_skin(layout: &Layout, ends: Ends) -> (Shaped, Shaped) {
-    let (mut rest, edges) = remembered(&ends.standing(layout), ends.masked);
+    let (mut rest, edges) = remembered(&ends.standing(layout), ends.face);
     let mut arms = Shaped::default();
     for (limb, edge) in going_on(layout).zip(edges) {
         if limb.role == Role::Leg {

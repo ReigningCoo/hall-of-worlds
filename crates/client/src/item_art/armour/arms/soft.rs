@@ -6,10 +6,11 @@ use std::f32::consts::PI;
 use shared::armour::arms::{ArmsForm, Couter, Reach};
 use shared::armour::{Construction, Style};
 
-use super::path::{Arm, BACK, OUTSIDE};
+use super::path::{Arm, BACK, OUTSIDE, capped_sleeve};
 use super::rigid::add_couter;
 use super::shapes::{Tube, flat, ring, strips};
 use super::{RIGID_LIFT, SOFT_LIFT};
+use crate::item_art::armour::marks::rings;
 use crate::item_art::armour::surface::{bands, lines, patch, scales, studs};
 use crate::item_art::armour::{Model, Stuff};
 
@@ -35,10 +36,13 @@ pub(super) fn add_sleeve(model: &mut Model, form: &ArmsForm, arm: &Arm) {
     };
     let surface = |u: f32, v: f32| tube.at(u, v);
     let length = bottom - top;
+    if form.reach == Reach::Whole {
+        add_cap(model, form.construction, arm, top);
+    }
     match form.construction {
         Construction::Mail => {
             tube.add(model, Stuff::Main, 2.0);
-            lines(model, &surface, (length / 9.0) as usize, 1.2);
+            rings(model.of(Stuff::Shade), &surface, length);
             if form.trim.is_some() {
                 ring(
                     model,
@@ -106,6 +110,24 @@ pub(super) fn add_sleeve(model: &mut Model, form: &ArmsForm, arm: &Arm) {
             style: form.style,
         };
         plates.add(model, Stuff::Main, 1.4);
+    }
+}
+
+/// The top of a sleeve over the round of the shoulder, plain, down to where the sleeve
+/// goes on from it: in what it is made of or, for small plates, what they are on.
+fn add_cap(model: &mut Model, make: Construction, arm: &Arm, to: f32) {
+    let (stuff, thick) = match make {
+        Construction::Mail | Construction::MailAndPlate => (Stuff::Main, 2.0),
+        Construction::RingMail | Construction::Scale => (Stuff::Backing, 2.0),
+        Construction::Lamellar => (Stuff::Cloth, 2.0),
+        Construction::PlatesInCloth => (Stuff::Cloth, 4.0),
+        _ => (Stuff::Main, 6.0),
+    };
+    let points = (24, thick);
+    capped_sleeve(model.of(stuff), arm, to, &|_| SOFT_LIFT, points);
+    if matches!(make, Construction::Mail | Construction::MailAndPlate) {
+        let round = |u: f32, v: f32| arm.over(u, v, SOFT_LIFT, to);
+        rings(model.of(Stuff::Shade), &round, to + arm.skin(0.0) / 2.0);
     }
 }
 

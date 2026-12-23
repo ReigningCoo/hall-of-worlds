@@ -6,7 +6,7 @@ use std::f32::consts::TAU;
 use bevy::prelude::*;
 
 use super::shape::Wear;
-use crate::item_art::armour::surface::{grid, ring_grid};
+use crate::item_art::armour::surface::{YOKE_ROWS, grid, over_shoulders, ring_grid};
 use crate::item_art::armour::{Model, Stuff, plate};
 use crate::item_art::body::{blob, limb};
 
@@ -15,27 +15,33 @@ pub(super) type On = (f32, f32);
 /// How far cloth is cut off the skin, by height and angle round.
 pub(super) type Ease<'e> = &'e dyn Fn(f32, f32) -> f32;
 
+/// Steps of a strap over a shoulder, from front to back.
+const OVER_STEPS: usize = 8;
+
 impl Wear<'_> {
     /// Over the shoulders, from the trunk's top (`ease` off it) in to round the neck,
     /// `open` beyond the neck's skin, standing up off the shoulders as far as it does
     /// off the trunk so it lies over a shirt's yoke.
     pub fn yoke(&self, model: &mut Model, stuff: Stuff, ease: f32, open: f32) {
-        let hips = self.hips();
-        let (shoulder, base) = (self.shoulder(), self.neck_base());
-        let ease = self.ease(ease, shoulder);
-        let open = self.neck() + self.sleeve_ease(open);
-        let surface = |u: f32, v: f32| {
-            let angle = u * TAU;
-            let (outer, _) = hips.at(shoulder, angle, ease);
-            let inner = Vec3::new(open * angle.cos(), base, open * angle.sin());
-            (outer.lerp(inner, v) + Vec3::Y * ease * 0.6, Vec3::Y)
-        };
+        let surface = |u: f32, v: f32| self.over(u * TAU, v, ease, open);
         plate(
             model.of(stuff),
-            &ring_grid(&surface, 3, 40),
+            &ring_grid(&surface, YOKE_ROWS, 40),
             self.thick,
             true,
         );
+    }
+
+    /// A point on cloth over the shoulders, this far round and `v` of the way in from the
+    /// trunk's top to the neck's opening, with the way out.
+    fn over(&self, angle: f32, v: f32, ease: f32, open: f32) -> (Vec3, Vec3) {
+        let ease = self.ease(ease, self.shoulder());
+        let open = self.neck() + self.sleeve_ease(open);
+        let (outer, _) = self.hips().at(self.shoulder(), angle, ease);
+        let inner = Vec3::new(open * angle.cos(), self.neck_base(), open * angle.sin());
+        // From the trunk's very top, up off the shoulders.
+        let (point, out) = over_shoulders(outer, inner, v);
+        (point + Vec3::Y * ease * 0.6 * (v * 3.0).min(1.0), out)
     }
 
     /// A broad strap from the front of the trunk at `from` over each shoulder (1 the
@@ -51,22 +57,35 @@ impl Wear<'_> {
         wide: f32,
         ease: f32,
     ) {
-        let base = self.neck_base();
+        let ease = ease + 2.0;
         for &side in sides {
-            let over = side * (self.neck() + 10.0 + wide / 2.0);
-            let lift = self.ease(ease, self.shoulder()) + self.thick;
-            let top = (Vec3::new(over, base + lift * 0.6, 0.0), Vec3::Y);
             let up = |angle: f32| -> Vec<(Vec3, Vec3)> {
                 (0..4)
                     .map(|step| {
-                        let height = Self::between(from, base, step as f32 / 5.0);
-                        self.at(height, angle, ease + 1.0)
+                        let height = Self::between(from, self.shoulder(), step as f32 / 4.0);
+                        self.at(height, angle, ease)
                     })
                     .collect()
             };
-            let mut path = up(super::shape::FRONT - side * 0.5);
-            path.push(top);
-            path.extend(up(super::shape::BACK + side * 0.5).into_iter().rev());
+            let (front, back) = (
+                super::shape::FRONT - side * 0.5,
+                super::shape::BACK + side * 0.5,
+            );
+            // Over the shoulder a hand's width from the neck, as the yoke would lie.
+            let from_middle = self.neck() + 10.0 + wide / 2.0;
+            let round = back - front - if side > 0.0 { TAU } else { 0.0 };
+            let across = (0..=OVER_STEPS).map(|step| {
+                let angle = front + round * step as f32 / OVER_STEPS as f32;
+                let edges = [0.0, 1.0].map(|v| self.over(angle, v, ease, 0.0).0);
+                let [outer, inner] = edges.map(|edge| edge.x.abs());
+                let v = ((outer - from_middle) / (outer - inner).max(1.0)).clamp(0.0, 1.0);
+                let (point, out) = self.over(angle, v, ease, 0.0);
+                // Straight up the slope, lying on the shoulder where a yoke is fuller.
+                (point.with_y(edges[0].y.lerp(edges[1].y, v)), out)
+            });
+            let mut path = up(front);
+            path.extend(across);
+            path.extend(up(back).into_iter().rev());
             self.ribbon(model, stuff, &path, wide);
         }
     }

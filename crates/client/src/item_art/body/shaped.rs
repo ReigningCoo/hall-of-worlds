@@ -4,10 +4,10 @@
 
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::PrimitiveTopology;
-use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 
 use super::Triangle;
+use super::smooth::smooth_normals;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(in crate::item_art) struct Shaped {
@@ -18,8 +18,6 @@ pub(in crate::item_art) struct Shaped {
     pub(in crate::item_art) colours: Vec<[u8; 3]>,
 }
 
-/// Faces meeting at less than this (its cosine: about 60°) are shaded as one surface.
-const CREASE: f32 = 0.5;
 /// How close corners are to be one, in parts of a millimetre.
 const WELD: f32 = 10.0;
 
@@ -34,7 +32,10 @@ impl From<Vec<Triangle>> for Shaped {
 }
 
 impl Shaped {
-    pub(super) fn with_normals(triangles: Vec<Triangle>, normals: Vec<Triangle>) -> Self {
+    pub(in crate::item_art) fn with_normals(
+        triangles: Vec<Triangle>,
+        normals: Vec<Triangle>,
+    ) -> Self {
         debug_assert_eq!(triangles.len(), normals.len());
         Shaped {
             triangles,
@@ -63,24 +64,8 @@ impl Shaped {
 
     /// Adds triangles shaded across their edges, but for sharp ones, to a smooth piece.
     pub(super) fn add_smooth(&mut self, triangles: Vec<Triangle>) {
-        let key = |corner: &Vec3| (*corner * WELD).round().as_ivec3().to_array();
-        let mut meeting: HashMap<[i32; 3], Vec<Vec3>> = HashMap::new();
-        for face in &triangles {
-            // Its way out and size together: bigger faces count for more.
-            let facing = facing(face);
-            for corner in face {
-                meeting.entry(key(corner)).or_default().push(facing);
-            }
-        }
-        self.normals.extend(triangles.iter().map(|face| {
-            let own = facing(face).normalize_or(Vec3::Z);
-            face.map(|corner| {
-                (meeting[&key(&corner)].iter())
-                    .filter(|other| other.dot(own) >= other.length() * CREASE)
-                    .sum::<Vec3>()
-                    .normalize_or(own)
-            })
-        }));
+        let [normals] = smooth_normals([&triangles], WELD);
+        self.normals.extend(normals);
         self.triangles.extend(triangles);
     }
 
@@ -140,7 +125,7 @@ impl Shaped {
 }
 
 /// Out of a face, as long as twice its size.
-fn facing([a, b, c]: &Triangle) -> Vec3 {
+pub(super) fn facing([a, b, c]: &Triangle) -> Vec3 {
     (*b - *a).cross(*c - *a)
 }
 

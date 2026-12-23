@@ -26,8 +26,8 @@ use shared::item::Quality;
 pub(in crate::item_art) use self::path::Leg;
 pub(in crate::item_art) use self::rigid::add_knee;
 use super::Model;
-use crate::item_art::body::mesh_of;
-use crate::item_art::{CAMERA_AT, CAMERA_UP, LegsLook, OUTLINE_PIXELS, Part, VIEW_WIDTH};
+use crate::item_art::armour::picture_parts;
+use crate::item_art::{LegsLook, OUTLINE_PIXELS, Part, VIEW_WIDTH};
 
 /// How far rigid pieces stand off the skin: arming hose under them. Waist's hanging
 /// tassets stand 35 mm off the thigh, over them (agreed with the waist's pieces).
@@ -89,15 +89,5 @@ pub(in crate::item_art) fn legs_parts(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Part> {
-    let camera = Transform::from_translation(CAMERA_AT).looking_at(Vec3::ZERO, CAMERA_UP);
-    fitted(look)
-        .parts
-        .into_iter()
-        .filter(|(_, triangles)| !triangles.is_empty())
-        .map(|(stuff, triangles)| Part {
-            mesh: meshes.add(mesh_of(&triangles)),
-            material: materials.add(colour::material_of(stuff, &look.form, quality)),
-            transform: Transform::from_rotation(camera.rotation),
-        })
-        .collect()
+    picture_parts(fitted(look), &look.form, quality, meshes, materials)
 }

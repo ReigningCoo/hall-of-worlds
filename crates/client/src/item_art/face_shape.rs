@@ -28,6 +28,20 @@ const NOSE: f32 = 0.6;
 /// share of its half depth.
 const MASKED: f32 = 1.04;
 
+/// Where cloth over a mouth and nose starts, in half heads up from the head's middle.
+const CLOTH_TOP: f32 = -0.12;
+
+/// What covers a face, so that much of it is out of sight.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub(in crate::item_art) enum FaceCover {
+    #[default]
+    None,
+    /// Cloth over the mouth and nose: a bandana, a litham, half a mask.
+    Cloth,
+    /// A closed helmet or a whole mask.
+    Helmet,
+}
+
 #[derive(Clone, Copy, Debug)]
 pub(in crate::item_art) struct FaceShape {
     /// The middle of the head, and half its width, height and depth.
@@ -55,13 +69,16 @@ impl FaceShape {
         }
     }
 
-    /// The same behind a closed helmet: a nose, brow or jaw as far out as the helmet's
-    /// face pressed flat, as it is out of sight.
-    pub(in crate::item_art) fn masked(mut self, masked: bool) -> Self {
-        if masked {
-            for corner in self.corners.as_flattened_mut() {
-                corner.z = corner.z.min(MASKED);
-            }
+    /// The same behind what covers it: a nose, brow or jaw as far out as a helmet's face
+    /// pressed flat, as it is out of sight; behind cloth only from under the eyes down.
+    pub(in crate::item_art) fn behind(mut self, cover: FaceCover) -> Self {
+        for corner in self.corners.as_flattened_mut() {
+            let room = match cover {
+                FaceCover::None => continue,
+                FaceCover::Helmet => MASKED,
+                FaceCover::Cloth => MASKED + smooth(CLOTH_TOP, CLOTH_TOP + 0.2, corner.y),
+            };
+            corner.z = corner.z.min(room);
         }
         self
     }

@@ -139,15 +139,19 @@ pub(super) fn add_face(model: &mut Model, form: &HeadForm, shell: &Shell) {
     }
 }
 
-/// A bar down the nose.
+/// A bar down the nose, standing further out the lower it is, as a nose does.
 fn nasal(model: &mut Model, shell: &Shell, from: f32, to: f32) {
-    bowl_patch(
+    let out = |_: f32, v: f32| 3.0 + 21.0 * (1.0 - v);
+    let (heights, size) = ((to, from + 10.0), (4, 2));
+    sheet(
         model,
         Stuff::Main,
         shell,
         (-0.1, 0.1),
-        (to, from + 10.0),
+        heights,
+        &out,
         3.0,
+        size,
     );
 }
 
