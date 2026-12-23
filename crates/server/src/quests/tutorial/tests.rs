@@ -1,3 +1,4 @@
+use shared::cooking::{Ingredients, dish_recipe};
 use shared::facing::Heading;
 use shared::furniture::Held;
 use shared::id::Id;
@@ -9,7 +10,7 @@ use shared::protocol::{
     QuestRefusal, ServerMessage, Tutorial,
 };
 use shared::quest::QuestKind;
-use shared::tutorial::{Deed, InnQuest, TutorialBook, Whose, given_spell};
+use shared::tutorial::{Deed, InnQuest, TUTORIAL_DISH, TutorialBook, Whose, given_spell};
 
 use super::chest::own_chest;
 use crate::connections::tests::TestClient;
@@ -223,8 +224,17 @@ fn the_cook_hands_over_eggs_water_and_a_scroll() {
     ask(&mut test, InnAsk::Talk { mob: cook });
     assert_eq!(book(&test).counts, [1, 0, 0, 0]);
     assert_eq!(carried(&test, ItemKind::Egg), 4);
-    assert_eq!(carried(&test, ItemKind::Bottle), 4);
+    assert_eq!(carried(&test, ItemKind::Bottle), 5);
     assert_eq!(carried(&test, ItemKind::Recipe), 1);
+    // All the recipe asks for is there: the bottles hold water.
+    let recipe = dish_recipe(TUTORIAL_DISH).expect("a recipe");
+    for input in recipe.steps.iter().flat_map(|step| &step.inputs) {
+        let inventory = &test.client.inventory;
+        assert!(
+            inventory.has_recipe_input(input, Ingredients::built_in()),
+            "{input:?}"
+        );
+    }
     // Talking again gives nothing more.
     ask(&mut test, InnAsk::Talk { mob: cook });
     assert_eq!(carried(&test, ItemKind::Egg), 4);

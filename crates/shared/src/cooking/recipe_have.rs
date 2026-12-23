@@ -9,6 +9,10 @@ use crate::item::{Inventory, Item};
 use crate::potion::Liquid;
 use crate::pour::Held;
 
+/// How much of a liquid a recipe asks for is enough, in percent (owner,
+/// 2026-12-22): bottles go in whole, so four are enough for 410 ml.
+const ENOUGH_LIQUID: u64 = 95;
+
 impl RecipeInput {
     /// Whether a stack whose top is `top` can go in for this input: an item
     /// of any of its foods, a bottle, vessel or cask of any of its liquids,
@@ -37,6 +41,15 @@ impl RecipeInput {
         }
     }
 
+    /// Whether `given` (items, or millilitres) is enough: every item of a
+    /// food, but a liquid from `ENOUGH_LIQUID` of what is asked.
+    pub fn is_enough(&self, given: u32) -> bool {
+        match self.is_liquid() {
+            true => u64::from(given) * 100 >= u64::from(self.amount()) * ENOUGH_LIQUID,
+            false => given >= self.amount(),
+        }
+    }
+
     /// Whether it is counted in millilitres.
     pub fn is_liquid(&self) -> bool {
         !matches!(self, Self::Food { .. })
@@ -45,7 +58,7 @@ impl RecipeInput {
 
 impl Inventory {
     /// Whether enough of `input` is carried: as many items of any of its
-    /// foods, as many millilitres of any of its liquids, or of water.
+    /// foods, enough of any of its liquids, or of water (`is_enough`).
     pub fn has_recipe_input(&self, input: &RecipeInput, ingredients: &Ingredients) -> bool {
         let stacks = self.recipe_stacks(input, ingredients);
         let carried: u32 = match input.is_liquid() {
@@ -54,7 +67,7 @@ impl Inventory {
                 .map(|stack| Held::of(stack.top()).map_or(0, |held| held.ml) * stack.count())
                 .sum(),
         };
-        carried >= input.amount()
+        input.is_enough(carried)
     }
 
     /// Every carried stack that can go in for `input` (`RecipeInput::takes`),

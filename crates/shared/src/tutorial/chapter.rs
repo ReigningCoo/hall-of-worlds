@@ -79,7 +79,7 @@ impl InnQuest {
             Self::Cooking => {
                 chapter.handout = Some(Handout {
                     by: Occupation::Cook,
-                    gifts: vec![Gift::Eggs(4), Gift::Water(4), Gift::Recipe(dish())],
+                    gifts: vec![Gift::Eggs(4), Gift::Water(5), Gift::Recipe(dish())],
                 });
                 chapter.steps = vec![
                     once(Deed::TalkedTo(Occupation::Cook)),

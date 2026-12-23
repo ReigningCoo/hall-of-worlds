@@ -40,18 +40,24 @@ impl Wants for RecipeInput {
 impl Station {
     /// What of `wanted` is not put in yet (`craft_panel::ghosts`): each
     /// input takes from the boxes holding what matches it, the water faced
-    /// counting as water first.
+    /// counting as water first. A liquid just short of what is asked is
+    /// enough (`RecipeInput::is_enough`).
     pub(super) fn ghosts(&self, carried: &Inventory) -> Vec<Ghost> {
         let put: Vec<(Id, u32)> = (self.inputs.0.iter()).map(|i| (i.id, i.amount)).collect();
         let mut faced = self.faced;
-        ghosts(&self.wanted, &put, carried, |wanted, need| {
+        let mut ghosts = ghosts(&self.wanted, &put, carried, |wanted, need| {
             if !matches!(wanted, RecipeInput::Water { .. }) {
                 return 0;
             }
             let taken = need.min(faced);
             faced -= taken;
             taken
-        })
+        });
+        ghosts.retain(|ghost| {
+            let wanted = &self.wanted[ghost.input];
+            !wanted.is_enough(wanted.amount() - ghost.missing)
+        });
+        ghosts
     }
 }
 

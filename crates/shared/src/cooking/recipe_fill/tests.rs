@@ -98,3 +98,28 @@ fn water_faced_comes_first_and_anything_missing_gives_nothing() {
             .is_none()
     );
 }
+
+#[test]
+fn a_liquid_just_short_is_enough_and_a_food_never_is() {
+    let ingredients = Ingredients::built_in();
+    let asking = |ml| {
+        let mut recipe = whisked();
+        recipe.steps[0].inputs[1] = RecipeInput::Water { ml };
+        recipe
+    };
+    let four = carrying(vec![eggs(2), water_bottles(4)]);
+    let order = (four.order_for_recipe(&asking(410), fill(false), ingredients)).expect("enough");
+    assert!(matches!(
+        order.steps[0].inputs[1],
+        OrderInput::Liquid { ml: 400, .. }
+    ));
+    let short = four.order_for_recipe(&asking(430), fill(false), ingredients);
+    assert!(short.is_none());
+    // All of it goes in when it is there.
+    let five = carrying(vec![eggs(2), water_bottles(5)]);
+    let order = (five.order_for_recipe(&asking(410), fill(false), ingredients)).unwrap();
+    assert!(matches!(
+        order.steps[0].inputs[1],
+        OrderInput::Liquid { ml: 500, .. }
+    ));
+}
