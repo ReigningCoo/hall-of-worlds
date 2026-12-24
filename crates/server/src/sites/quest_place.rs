@@ -70,6 +70,18 @@ impl Visit {
     }
 }
 
+/// Whether the player is in the town in `town`, on its own level or beside
+/// where it is set into the wilderness: quick, and true wherever
+/// `beside_giver` can be.
+pub(crate) fn in_town(client: &Client, town: ChunkPos) -> bool {
+    client.visit.as_ref().is_some_and(|visit| {
+        if visit.is_wilderness() {
+            return visit.mirrors.iter().any(|m| m.id == SiteId::Poi(town));
+        }
+        visit.poi().is_some_and(|poi| poi.chunk == town)
+    })
+}
+
 /// Whether the player stands beside the door of building `building` of the
 /// town in `town` (`shop::beside_door`), on its own level or where it is set
 /// into the wilderness.

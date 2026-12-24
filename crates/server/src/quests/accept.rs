@@ -4,7 +4,7 @@
 
 use bevy::prelude::*;
 use shared::protocol::{QuestNews, QuestRefusal, ServerMessage};
-use shared::quest::{DungeonWay, Quest, QuestId};
+use shared::quest::{DungeonWay, Quest, QuestId, Slot, utc_day};
 
 use super::{MOST_TAKEN, log, offers, tell_markers};
 use crate::ServerWorld;
@@ -36,6 +36,14 @@ fn accept_in(
     (now, size): (i64, u8),
     reach: bool,
 ) -> bool {
+    // Asked before the quest is made, which takes its whole town.
+    if reach && !crate::sites::in_town(client, id.town) {
+        warn!("{} asked for a quest of a town elsewhere", client.in_log());
+        return true;
+    }
+    if matches!(id.slot, Slot::Daily { day, .. } if day != utc_day(now)) {
+        return refuse(client, id, QuestRefusal::NotOffered);
+    }
     let Some(building) = giver_of(world, id) else {
         warn!(
             "{} asked for a quest that doesn't exist: {id:?}",

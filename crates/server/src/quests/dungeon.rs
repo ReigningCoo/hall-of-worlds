@@ -60,6 +60,11 @@ pub(crate) fn enter(
     id: QuestId,
     reach: bool,
 ) -> bool {
+    // Asked before the quest is made, which takes its whole town.
+    if !client.character.quests.taken.contains_key(&id) {
+        warn!("{} asked to enter {id:?}, not taken", client.in_log());
+        return true;
+    }
     let Some(quest) = cache::quest(world, id) else {
         return true;
     };
@@ -72,7 +77,6 @@ pub(crate) fn enter(
         info!("Refused going into a quest's dungeon while fighting");
         return true;
     }
-    let taken = client.character.quests.taken.contains_key(&id);
     let beside = !reach
         || match dungeon.way {
             DungeonWay::Cellar => {
@@ -86,7 +90,7 @@ pub(crate) fn enter(
         };
     let back = client.visit.as_ref().map(crate::sites::Visit::save);
     let in_one = back.is_some_and(|back| matches!(back.site, SiteId::Quest { .. }));
-    if !taken || !beside || in_one || client.character.hall.is_some() {
+    if !beside || in_one || client.character.hall.is_some() {
         warn!(
             "{} asked to enter {id:?}'s dungeon from elsewhere",
             client.in_log()

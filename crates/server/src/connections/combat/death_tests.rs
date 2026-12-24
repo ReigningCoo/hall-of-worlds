@@ -215,3 +215,26 @@ fn work_under_way_is_called_off_and_the_pack_sent_again() {
     assert!((told.iter()).any(|message| matches!(message, ServerMessage::Inventory(_))));
     assert!(test.client.fight.pending.is_none());
 }
+
+#[test]
+fn steps_not_walked_are_answered_where_no_other_map_follows() {
+    use crate::connections::Action;
+
+    let mut test = TestClient::new();
+    assert!(test.client.visit.is_none(), "on the world map");
+    let at = test.client.world_position();
+    for number in 1..=2 {
+        let step = shared::movement::Step::new(1, 0).unwrap();
+        test.client.waiting.push_back(Action::Step { number, step });
+    }
+    dies(&mut test);
+    test.client.send_position();
+    let told: Vec<_> = std::iter::from_fn(|| test.end.receive().unwrap()).collect();
+    let answer = ServerMessage::Position {
+        map: test.client_map(),
+        step: 2,
+        x: at.0,
+        y: at.1,
+    };
+    assert!(told.contains(&answer), "{told:?}");
+}

@@ -97,6 +97,18 @@ pub(super) enum Action {
     Extinguish,
 }
 
+impl Action {
+    /// A step's or move's number, as the client counts them.
+    pub(super) fn number(&self) -> Option<u32> {
+        match *self {
+            Self::Step { number, .. }
+            | Self::Move { number, .. }
+            | Self::Teleport { number, .. } => Some(number),
+            _ => None,
+        }
+    }
+}
+
 impl super::Client {
     /// Queues an action behind the steps before it, unless far too much waits
     /// already: then it isn't done, and the client is put right on what it may
@@ -121,11 +133,8 @@ impl super::Client {
     /// Queues a step or move, unless too many wait already (its `Position`
     /// then puts the client right). Always stays.
     pub(super) fn queue_move(&mut self, action: Action) -> bool {
-        let number = match action {
-            Action::Step { number, .. }
-            | Action::Move { number, .. }
-            | Action::Teleport { number, .. } => number,
-            _ => return true,
+        let Some(number) = action.number() else {
+            return true;
         };
         if self.waiting.len() < super::waiting::MOST_WAITING {
             self.waiting.push_back(action);

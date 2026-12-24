@@ -16,7 +16,7 @@ use uuid::Uuid;
 
 use crate::id::Id;
 
-pub use kind::{KIND_START, KindToken, kind_at};
+pub use kind::{KIND_START, KindToken, LONGEST_TOKEN, kind_at};
 
 /// What starts an item in text.
 pub const ITEM_START: &str = "${item:";

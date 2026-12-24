@@ -18,6 +18,8 @@ use crate::potion::Water;
 pub const KIND_START: &str = "${kind:";
 /// The longest a kind's writing between `${kind:` and `}` may be.
 const MOST_LENGTH: usize = 80;
+/// The most bytes an item or kind written in text takes.
+pub const LONGEST_TOKEN: usize = KIND_START.len() + MOST_LENGTH + "}".len();
 
 /// A kind of item, as written in text.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]

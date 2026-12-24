@@ -90,7 +90,7 @@ pub(crate) use plants::{
     site_plants,
 };
 pub(crate) use quest_ground::QuestGround;
-pub(crate) use quest_place::{QuestPlace, beside_giver, town_buildings};
+pub(crate) use quest_place::{QuestPlace, beside_giver, in_town, town_buildings};
 pub(crate) use sight::update_sight;
 pub(super) use sight::{forget_level, reveal_level, truesight_changed};
 pub(crate) use spell_fires::{douse, light_by_spell};
