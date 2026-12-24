@@ -68,6 +68,20 @@ pub(crate) struct TrapsInPlay {
     pub(crate) hunted_hour: Option<u64>,
 }
 
+impl TrapsInPlay {
+    /// Everyone of the population on `from` is now of the one on `to` (live
+    /// areas of the wilderness joined): those held stay held.
+    pub(crate) fn moved(&mut self, from: (SiteId, u32), to: (SiteId, u32)) {
+        for hold in &mut self.holds {
+            if let Victim::Mob { place, .. } = &mut hold.victim
+                && *place == from
+            {
+                *place = to;
+            }
+        }
+    }
+}
+
 /// Fire reaching `cell` on `place` once the server's clock reaches `due_ms`:
 /// a flaming trap there goes off.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

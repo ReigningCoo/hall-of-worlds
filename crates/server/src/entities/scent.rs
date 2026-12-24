@@ -35,6 +35,13 @@ pub struct Mark {
 pub struct Scents(BTreeMap<(i64, i64), BTreeMap<Id, Mark>>);
 
 impl Scents {
+    /// Those of a live area joined to this one.
+    pub(super) fn join(&mut self, others: Self) {
+        for (cell, marks) in others.0 {
+            self.0.entry(cell).or_default().extend(marks);
+        }
+    }
+
     /// Someone left this cell, going this way.
     pub(super) fn lay(&mut self, who: Id, cell: (i64, i64), went: Went, strength: u32, now: u64) {
         let mark = Mark {

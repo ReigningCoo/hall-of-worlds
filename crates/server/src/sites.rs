@@ -101,7 +101,7 @@ pub(crate) use trees::{
 };
 pub(super) use up_down::{go_down, go_up};
 pub(crate) use weather::{LevelWeathers, dev_fog, tell_weather};
-pub(super) use wild::{area_level, explore, follow, leave_by_key};
+pub(super) use wild::{Sides, area_level, explore, follow, leave_by_key};
 pub(crate) use wild::{found_on_map, wild_chunk};
 
 /// How far in a town others can be made out, in cells.

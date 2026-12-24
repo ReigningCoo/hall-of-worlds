@@ -3,14 +3,14 @@
 
 use shared::dungeon::Level;
 use shared::mob::Floor;
-use shared::movement::{FlatGround, WildHeights};
+use shared::movement::FlatGround;
 use shared::poi::ChunkPos;
 use shared::protocol::SeenStairs;
-use shared::relief::Relief;
 use shared::site::{BuildingLook, FieldLook, SiteLevel, Stairs};
 use shared::wilderness::{BLOCK_SIZE, BlockPos, SCALE};
 use std::collections::BTreeSet;
 
+use super::area::Sides;
 use super::ensure_chunk;
 use super::frame::{Frame, turn_of};
 use crate::ServerWorld;
@@ -39,39 +39,26 @@ pub(super) fn window(world: &mut ServerWorld, at: (i64, i64)) -> Window {
     window_of(world, at, WINDOW_BLOCKS)
 }
 
-/// The cells of the block a player at `(x, y)` is in and `blocks` round it,
-/// in their frame: a live area's level, for its mobs to find their way on,
-/// and its ground's shape (as the client draws it: `relief::Relief::of_land`
-/// with the cutouts' flats and stairs).
-pub(crate) fn area_level(world: &mut ServerWorld, at: (i64, i64), blocks: i64) -> (Level, Relief) {
-    let window = window_of(world, at, blocks);
-    let flats: Vec<FlatGround> = (window.cutouts.iter())
-        .flat_map(|set_in| set_in.flats.iter().copied())
-        .collect();
-    let stairs: Vec<_> = window.stairs.iter().map(|s| (s.x, s.y)).collect();
-    let level = window.level.level;
-    let bounds = level.bounds();
-    let heights = WildHeights::new(&world.ground, bounds).with_flats(&flats, &level);
-    let relief = Relief::of_land(&heights, bounds, (0, 0), &stairs);
-    (level, relief)
-}
-
-/// The window round a player at `(x, y)`, `blocks` each side of theirs.
-pub(super) fn window_of(world: &mut ServerWorld, (x, y): (i64, i64), blocks: i64) -> Window {
+/// The window round a player at `(x, y)`, with the blocks `sides` of theirs.
+pub(super) fn window_of(
+    world: &mut ServerWorld,
+    (x, y): (i64, i64),
+    sides: impl Into<Sides>,
+) -> Window {
+    let sides = sides.into();
     let wild = &world.wilderness.wild;
     let width = wild.width();
     let centre = wild.block_of(x, y);
     let (bx, by, columns, rows) = wild.block_bounds(centre);
-    let reach = blocks * BLOCK_SIZE;
     let mut frame = Frame {
         // The player's x less where it is round the planet.
         shift: x - wild.wrap(x),
         width,
         bounds: (
-            bx + x - wild.wrap(x) - reach,
-            by - reach,
-            columns + 2 * reach,
-            rows + 2 * reach,
+            bx + x - wild.wrap(x) - sides.west * BLOCK_SIZE,
+            by - sides.north * BLOCK_SIZE,
+            columns + (sides.west + sides.east) * BLOCK_SIZE,
+            rows + (sides.north + sides.south) * BLOCK_SIZE,
         ),
     };
     let (min_x, min_y, columns, rows) = frame.bounds;
