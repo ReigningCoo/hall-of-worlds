@@ -7,6 +7,7 @@ use shared::hit_location::{Facing, HitPart, PartKind, parts_of};
 
 use super::BodyPart;
 use crate::common::FlashArea;
+use crate::item_art::body::arthropods::{head_at, is_arthropod};
 
 /// Far enough to leave a box open on that side, in millimetres.
 const FAR: i32 = 1_000_000;
@@ -53,6 +54,9 @@ fn area(body: &Layout, first: u32, part: &HitPart) -> FlashArea {
             // beast's the half of its head further out.
             let chin = body.chin()[2];
             let middle = match body.head.shape {
+                _ if first == 0 && is_arthropod(body) => {
+                    head_at(body).map_or(chin, |(_, middle)| middle as i32)
+                }
                 Some(shape) if body.neck.pitch >= UPRIGHT_UNDER => chin + shape.bounds().1.1,
                 _ => chin,
             };

@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use shared::body::Layout;
 
-use super::{Triangle, arachnid, blob, extras, features, head, insect, limb, point, trunk};
+use super::{Triangle, blob, extras, features, head, limb, point, trunk};
 
 /// The neck from the top of the spine, and the head on it with its snout, ears, horns
 /// and tusks.
@@ -39,9 +39,6 @@ pub(super) fn head_of(triangles: &mut Vec<Triangle>, layout: &Layout) {
         ),
     );
     features::head(triangles, layout, &layout.parts);
-    insect::feelers(triangles, layout);
-    insect::horn(triangles, layout);
-    arachnid::jaws(triangles, layout);
 }
 
 /// A person's neck: round, from a little into the trunk to a little into the head.
