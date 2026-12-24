@@ -1,6 +1,6 @@
 # shared: vessel
 
-Vessels (drinks plan PR 2, `docs/context/drinks.md`): one item kind, `ItemKind::Vessel`, not counted, whose form says which vessel it is and the one liquid in it by the millilitre (`shared::potion`'s liquids, never a potion). Filled and emptied by `shared::pour`; water drunk from one does nothing, juice and cordial restore Mana (`shared::juice`), and a fermented drink twice as much, with its units of alcohol (`shared::alcohol`). Pictures are the client's `item_art` (`vessel.rs`).
+Vessels (drinks plan PR 2, `docs/context/design/food-gathering.md`): one item kind, `ItemKind::Vessel`, not counted, whose form says which vessel it is and the one liquid in it by the millilitre (`shared::potion`'s liquids, never a potion). Filled and emptied by `shared::pour`; water drunk from one does nothing, juice and cordial restore Mana (`shared::juice`), and a fermented drink twice as much, with its units of alcohol (`shared::alcohol`). Pictures are the client's `item_art` (`vessel.rs`).
 
 ## Files
 

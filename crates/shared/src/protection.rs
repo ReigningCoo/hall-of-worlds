@@ -4,7 +4,7 @@
 //! worn on (`Piece::cover`, from its shape), and a blow meets the layers Outer to
 //! Skin in turn, each one either missed or met (`guards_at`, `through`). Pure
 //! rules: the server's hits use them from PR 4. See
-//! `docs/context/shared/protection.md` and `docs/context/combat-armour.md`.
+//! `docs/context/shared/protection.md` and `docs/context/design/combat.md`.
 
 mod cover;
 mod cover_limbs;

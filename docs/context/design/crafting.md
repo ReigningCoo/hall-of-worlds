@@ -73,7 +73,7 @@ Inputs must be carried, with two exceptions: Woodwork takes wood lying in reach,
 
 ## Hirelings at a craft
 
-Every crafting panel has a Worker: the player, or one of their hirelings ([social](social.md)). A hireling works by the same check and the same run as a player, with its own skills, tools, materials and practice. The order names the owner's things as samples, and the hireling uses its own that match them in everything but quality, condition and amount, the best quality first (Claude's choice, not confirmed). It walks to the bench its owner faces; one at The Way Inn works where it stands, with no bench or fire.
+Every crafting panel has a Worker: the player, or one of their hirelings ([social](social.md)). A hireling works by the same check and the same run as a player, with its own skills, tools, materials and practice. The order names the owner's things as samples, and the hireling uses its own that match them in everything but quality, condition and amount, the best quality first (owner). It walks to the bench its owner faces; one at The Way Inn works where it stands, with no bench or fire.
 
 ## Alchemy
 
@@ -87,7 +87,7 @@ The server decides which **water** a bottle holds by where it is filled:
 - Moon Water, outside with no sun up and a moon: helpful ones a quarter stronger.
 - Salt Water, from the sea: takes away the strongest helpful one.
 - Rain Water, outside in steady rain facing no water: takes away the strongest harmful one.
-- Dirty Water, from mud or murky water: the product is Poor whatever the luck. A Retort of nothing else, then a Filter with no Powder, turns it back into plain Water (owner). Cooking, fermenting, cordial and yeast refuse it, and it leaches no Alum (Claude's choices, not confirmed).
+- Dirty Water, from mud or murky water: the product is Poor whatever the luck. A Retort of nothing else, then a Filter with no Powder, turns it back into plain Water (owner). Cooking, fermenting, cordial and yeast refuse it, and it leaches no Alum (owner).
 - Plain Water, anywhere else: no effect.
 
 **Oils** strengthen a row of the attributes by a quarter: Grain Oil the Body, Nut Oil the Mind, Seed Oil the Spirit, and Neutral Oil (from other vegetables) none. Health counts as Body and Mana as Mind. A boost is always at least one step.
@@ -264,7 +264,7 @@ Known gaps in what is built, not settled in detail:
 
 - Woodwork: taps' brass spigots, and shields' facings of hide or leather.
 - Smithing: nothing makes pewter or its vessels; plain tools keep no metal of their own; a pattern-welded weapon has a plain one's name and value, and hafting drops a head's pattern; brigandines' plates are hardened leather until there is a metal plate part.
-- Tailoring: nothing wholly of fur; cloth stored in a Tailor's Table can't be used from there; near a bench only a campfire heats the Vat, not a hearth.
+- Tailoring: nothing wholly of fur; cloth stored in a Tailor's Table can't be used from there; near a bench only a campfire heats the Vat, and a lit hearth is to as well (owner).
 - Alchemy: dye formulas can't be written in the Codex.
 
 ## Where to look

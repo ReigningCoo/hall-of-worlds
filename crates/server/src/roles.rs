@@ -1,5 +1,5 @@
 //! Account roles (see `shared::role` and "Roles" in
-//! `docs/context/architecture.md`): which account holds which role, kept in
+//! `docs/context/design/server.md`): which account holds which role, kept in
 //! the data folder's `roles.ron` (`file`, `disk`), with every change written to
 //! the audit log (`audit`), and a networked server with no Owner claimed by a
 //! code (`claim`).

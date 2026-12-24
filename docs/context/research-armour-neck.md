@@ -1,6 +1,6 @@
 # Research: armour for the neck
 
-Done 2026-11-03 by the Neck chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/FVKs5art2jjtJod9Aextxr) and said yes to all seven questions; the answers are below and in `decisions.md`. Code: `crates/shared/src/armour/neck/`, `crates/client/src/item_art/armour/neck/`.
+Done 2026-11-03 by the Neck chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/FVKs5art2jjtJod9Aextxr) and said yes to all seven questions; the answers are below and in `design/items.md`. Code: `crates/shared/src/armour/neck/`, `crates/client/src/item_art/armour/neck/`.
 
 Evidence: **S** sourced (Wikipedia quote), **W** worked out, **E** estimate or general knowledge.
 

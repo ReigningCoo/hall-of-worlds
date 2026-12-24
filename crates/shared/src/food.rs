@@ -1,4 +1,4 @@
-//! Food items (cooking plan PR 6, `docs/context/cooking.md`): what cooking
+//! Food items (cooking plan PR 6, `docs/context/design/food-gathering.md`): what cooking
 //! makes. A Dish (`ItemKind::Dish`) is real food in servings, eaten anywhere
 //! for Well Fed; an intermediate (`ItemKind::Intermediate`: dough, noodles,
 //! roux, stock, butter, fresh cheese, warm milk, yoghurt) is a row stopped

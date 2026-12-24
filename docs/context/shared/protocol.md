@@ -1,6 +1,6 @@
 # shared: protocol
 
-The messages between clients and the server, and the `Link` that carries them. Clients send intents; the server sends what the player may know. Design: "Map data" in `architecture.md`.
+The messages between clients and the server, and the `Link` that carries them. Clients send intents; the server sends what the player may know. Design: "What the client knows of a map" in `docs/context/design/foundations.md`.
 
 ## Files
 

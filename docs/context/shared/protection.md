@@ -1,6 +1,6 @@
 # shared: protection
 
-What armour does against blows (weapon damage and armour plan PR 2, `docs/context/combat-armour.md`): how much each piece takes off each damage type, how much of each place it covers, and a blow meeting the layers in turn. Pure rules; not choosing where a blow lands or applying harm (the server's hits, PR 4), nor the pieces' shapes (`shared::armour`).
+What armour does against blows (weapon damage and armour plan PR 2, `docs/context/design/combat.md`): how much each piece takes off each damage type, how much of each place it covers, and a blow meeting the layers in turn. Pure rules; not choosing where a blow lands or applying harm (the server's hits, PR 4), nor the pieces' shapes (`shared::armour`).
 
 ## Files
 

@@ -23,7 +23,7 @@ pub enum Source {
 }
 
 /// What an ingredient is in a dish. A dish is classified by its tool steps
-/// and the mix of these (`docs/context/cooking.md`).
+/// and the mix of these (`docs/context/design/food-gathering.md`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Role {
     Starch,

@@ -1,6 +1,6 @@
 # shared: trap
 
-Traps' data (traps plan PR 1, `docs/context/traps.md`): every device with its built-in trigger, the separate trigger items, both as items, links making traps into sequences, safeties, and a set trap's state. Its rules (PR 2): setting off, sequences firing, safeties worked, each device's effects, and the sums for setting, detecting and disarming. Where the generators place them (PR 3): by poi and denizens, on the ground, walls, doors and chests, sequences and safeties, from the seed. What going off leaves of a trap and what a player asks of a safety (PR 4). What a player knows of one, as told (PR 5). How denizens meet their own traps (PR 9). Players' own traps: limits, expiry, links and what setting refuses (PR 6). Which craft makes each piece and snare hunting's chances (PR 10). Puzzle safeties' parts and rules (trap puzzles plan PR 1, `~/.claude/plans/trap-puzzles-multi-part-safeties.md`), and where the generator puts puzzles and their parts across a site's floors (PR 2). Not the server's keeping of them (its `sites/traps/` stores and plays them).
+Traps' data (traps plan PR 1, `docs/context/design/places.md`): every device with its built-in trigger, the separate trigger items, both as items, links making traps into sequences, safeties, and a set trap's state. Its rules (PR 2): setting off, sequences firing, safeties worked, each device's effects, and the sums for setting, detecting and disarming. Where the generators place them (PR 3): by poi and denizens, on the ground, walls, doors and chests, sequences and safeties, from the seed. What going off leaves of a trap and what a player asks of a safety (PR 4). What a player knows of one, as told (PR 5). How denizens meet their own traps (PR 9). Players' own traps: limits, expiry, links and what setting refuses (PR 6). Which craft makes each piece and snare hunting's chances (PR 10). Puzzle safeties' parts and rules (trap puzzles plan PR 1), and where the generator puts puzzles and their parts across a site's floors (PR 2). Not the server's keeping of them (its `sites/traps/` stores and plays them).
 
 ## Files
 
@@ -70,4 +70,4 @@ Everything re-exported from `trap.rs` above. Through `item_form`: `ItemForm::Tra
 - A sky safety is never kept as `Safe`: `Sky::holds` works it out from `celestial`.
 - Trap items don't wear yet (`durability::Wears`): planned with the rules.
 - Trap items have no picture of their own yet (the client's PR 7).
-- Own traps' limits, times and practice are Claude's first guesses (`traps.md` PR 6).
+- Own traps' limits, times and practice are Claude's first guesses.

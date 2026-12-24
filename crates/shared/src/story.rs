@@ -8,7 +8,7 @@
 //! beats chosen from the text seed, a `Cast` by role, grouped into up to three
 //! paragraphs as a `Story` the server sends; the client words it in its
 //! language (`Story::paragraphs_text`). See `docs/context/shared/story.md`,
-//! `docs/context/story-text.md` and `docs/context/research-story-plots.md`.
+//! `docs/context/design/quests.md` and `docs/context/research-story-plots.md`.
 
 mod apply;
 mod beat;

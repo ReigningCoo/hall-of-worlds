@@ -1,4 +1,4 @@
-//! Sheets of every people's model (`docs/context/people-models.md` says how to take
+//! Sheets of every people's model (`docs/context/client/models-howto.md` says how to take
 //! them): a people a picture, bare in the first row, then in each of a few sets of
 //! clothes and armour, seen from the places animals' sheets are (`sheets/raster.rs`).
 

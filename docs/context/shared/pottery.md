@@ -1,6 +1,6 @@
 # shared: pottery
 
-Pottery (glass and pottery plan PR 3, owner 2026-12-01; the plan and its decisions are `docs/context/glass-pottery.md`): two processes on `shared::craft`, each a row of steps with one of five tools, each tool with its own sub-skill under `crafting/pottery`. Forming makes a Greenware work piece from clay stock at a Potter's Wheel; firing turns it into a draft's pot at a lit Kiln, perhaps glazed. Pottery's goods (bodies, Grog, glazes) are `shared::clay`; the order the server runs is PR 4 (`PotteryOrder`, `check_pottery`; the server's `connections/glass_pottery/`), the panel PR 5.
+Pottery (glass and pottery plan PR 3, owner 2026-12-01; the plan and its decisions are `docs/context/design/crafting.md`): two processes on `shared::craft`, each a row of steps with one of five tools, each tool with its own sub-skill under `crafting/pottery`. Forming makes a Greenware work piece from clay stock at a Potter's Wheel; firing turns it into a draft's pot at a lit Kiln, perhaps glazed. Pottery's goods (bodies, Grog, glazes) are `shared::clay`; the order the server runs is PR 4 (`PotteryOrder`, `check_pottery`; the server's `connections/glass_pottery/`), the panel PR 5.
 
 ## Files
 

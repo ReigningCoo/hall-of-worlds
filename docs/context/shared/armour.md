@@ -1,6 +1,6 @@
 # shared: armour
 
-What all armour shares, the pieces for each body location, and sets: single items made of several locations' pieces (see `decisions.md`, "Armour: sets of pieces").
+What all armour shares, the pieces for each body location, and sets: single items made of several locations' pieces (see `docs/context/design/items.md`).
 
 ## Files
 

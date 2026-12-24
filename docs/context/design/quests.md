@@ -80,7 +80,7 @@ Alignment itself is in [characters](characters.md). For quests:
 - What fails a quest today: an escortee killed or gone home, and a bounty cleared by someone else.
 - **Dailies:** the one on offer is the current UTC day's, the same for everyone. A giver offers the next one 24 hours after the last was handed in. An accepted daily is kept until done, because players don't always control their time (owner).
 - **Coins** depend on the town's size (from 30 to 120 copper before anything else, first guess), the work, the distance and the place in the chain. Dailies pay half.
-- 20% of quests promise something extra: an item, training or a favour. Of these only recipe scrolls are given so far.
+- 20% of quests promise something extra: an item, training or a favour. Of these only recipe scrolls are given so far, which is to change: see the end of this page.
 - Rewards are all or nothing and go only into the inventory, never into the hands or onto the ground (owner). Without room, the quest waits at "?" and the giver says why.
 - What a prize is comes from the character and the quest, so it is the same however often they try to hand in. Otherwise a player could keep trying for a better one.
 
@@ -141,7 +141,7 @@ Already in the game: the Hall's staggered gates, the gates' veins of mithril, an
 
 ## Decided, not built
 
-- Items other than recipe scrolls, training and favours as ordinary quests' rewards.
+- The other items quests promise, really given. Training and favours are not to be offered until they exist (owner).
 - Quests failing by a time limit or by a giver's own condition.
 - More ways of doing a step, so that no skill shuts anyone out: taming or carrying the lost dog, intimidating, and later tracking, persuading, lockpicking and deciphering. Quests already carry some of these as data, but nothing acts on them.
 - Twists and moral choices in later parts of chains, which may move alignment (betraying a quest −30). They need quests to be able to ask the player to choose.

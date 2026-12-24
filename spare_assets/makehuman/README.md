@@ -1,6 +1,6 @@
 # MakeHuman meshes
 
-Shapes that creatures' bodies are measured from by `cargo xtask shapes` (`xtask/src/shapes.rs`). Never shipped, and never read by the game: only figures measured from them go into the code (`docs/context/creature-shapes.md`).
+Shapes that creatures' bodies are measured from by `cargo xtask shapes` (`xtask/src/shapes.rs`). Never shipped, and never read by the game: only figures measured from them go into the code (`docs/context/client/models-howto.md`).
 
 The files are unchanged, as downloaded (line endings too: `.gitattributes` stops git changing them). They are plain text:
 

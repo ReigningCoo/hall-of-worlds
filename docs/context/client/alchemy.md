@@ -1,6 +1,6 @@
 # client: alchemy
 
-The Alchemy panel (Alchemy plan PR 4, `docs/context/alchemy.md`; on `craft_panel` since crafting panels PR 2): opened by the Alchemy ability, a moving panel with two tabs: Mix, where the player builds a process from the apparatus whose sub-skills they know (the rest shown locked), puts carried stacks into each step's drop spaces, sees what one run makes at its least quality, starts it, or writes it into the Codex under a name; and Codex (crafting panels plan PR 6), the formulas written, each made again from whatever is carried. Every figure comes from `shared::alchemy` (`Inventory::check_alchemy`, `plan`, `preview`), the server's own rules. Native and web.
+The Alchemy panel (Alchemy plan PR 4, `docs/context/design/crafting.md`; on `craft_panel` since crafting panels PR 2): opened by the Alchemy ability, a moving panel with two tabs: Mix, where the player builds a process from the apparatus whose sub-skills they know (the rest shown locked), puts carried stacks into each step's drop spaces, sees what one run makes at its least quality, starts it, or writes it into the Codex under a name; and Codex (crafting panels plan PR 6), the formulas written, each made again from whatever is carried. Every figure comes from `shared::alchemy` (`Inventory::check_alchemy`, `plan`, `preview`), the server's own rules. Native and web.
 
 ## Files
 

@@ -97,7 +97,7 @@ Mobs always see by their cone, so creeping up behind one works. They notice some
 
 Nobody gives light without something to carry it (owner). A lit lantern lights 10 cells while held or tied to the belt, one to a belt. It holds 200 ml of any oil and burns 100 ml an hour of play. Open flames are to be held only, never tied on (owner). New characters start with a full lantern and two bottles of oil. Darkvision counts from nothing: 2 cells a step and 1 more for each quality over Poor, at most 24.
 
-Light only decides what a player is shown. Darkness doesn't yet hide anyone from a mob, and mobs carry no lights. How light looks is in [looks and sound](looks-sound.md).
+Light only decides what a player is shown for now. Mobs see in the dark as well as by day and carry no lights, which is to change: see the end of this page. How light looks is in [looks and sound](looks-sound.md).
 
 ## Fog
 
@@ -149,7 +149,7 @@ A creature reaches its own radius and 150 units more. So anyone in the middle of
 
 ## Decided, not built
 
-- Light as a rule: darkness hiding creatures from sight, and kinds that see in the dark. The research gives each kind's dark sight, kept but unused.
+- **Mobs seeing by rules like players'** (owner): darkness hiding creatures from them, unless there is light or their kind sees in the dark. The research gives each kind's dark sight, kept but unused.
 - Height blocking sight. Seeing over things from the waist up is too complicated for now (owner), and height already costs walking.
 - Players told what their own nose picks up, and a tracking skill.
 - Rain and water washing scent away, and metal rather than weight making a trail stronger.

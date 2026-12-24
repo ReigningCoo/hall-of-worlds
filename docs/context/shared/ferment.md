@@ -1,6 +1,6 @@
 # shared: ferment
 
-Ferment and vinegar (drinks plan PR 6, `docs/context/drinks.md`): applying the fermentation rules (`shared::fermentation`) to casks. Ferment's order and what it starts, the yeasts it uses, what its panel offers, and time passing on casks: fermenting, ageing sealed, opened drinks turning to vinegar, opened juice fermenting wild. Times are real seconds, a game day a real hour.
+Ferment and vinegar (drinks plan PR 6, `docs/context/design/food-gathering.md`): applying the fermentation rules (`shared::fermentation`) to casks. Ferment's order and what it starts, the yeasts it uses, what its panel offers, and time passing on casks: fermenting, ageing sealed, opened drinks turning to vinegar, opened juice fermenting wild. Times are real seconds, a game day a real hour.
 
 ## Files
 

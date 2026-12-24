@@ -1,5 +1,5 @@
-//! The elements markup may use. Anything else is an error until it is needed:
-//! see `docs/context/html-interface.md` for the whole planned set.
+//! The elements markup may use. Anything else is an error until it is needed
+//! (`docs/context/design/interface.md`, "The markup").
 
 /// What an element is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

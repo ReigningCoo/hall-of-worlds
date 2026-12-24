@@ -25,4 +25,4 @@ Everything above. Messages: `ClientMessage::Group(GroupAsk)`, `ServerMessage::Gr
 
 ## Notes
 
-- Pending invites count towards the limit. The owner's decisions are in `docs/context/groups.md`.
+- Pending invites count towards the limit. The owner's decisions are in `docs/context/design/social.md`.

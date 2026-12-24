@@ -1,5 +1,5 @@
 //! Glassblowing (glass and pottery plan, owner 2026-12-01; the plan is
-//! `docs/context/glass-pottery.md`): two processes on `shared::craft`, each
+//! `docs/context/design/crafting.md`): two processes on `shared::craft`, each
 //! a row of steps with a tool, each tool with its own sub-skill under
 //! Crafting › Glassblowing. Melting (`Melt`): the Glass Pot takes Sand, a
 //! flux (`Flux`: Ash green, Soda clear, Lead crystal), Lime, cullet and a

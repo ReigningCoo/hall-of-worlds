@@ -1,6 +1,6 @@
 # shared: fermentation
 
-The fermentation rules (drinks plan PR 5, `docs/context/drinks.md`, owner's decisions 16 to 18): pure functions in whole numbers, no items, clocks or interface of their own. Ferment and vinegar (PR 6) apply them: what goes into a cask, what it becomes, how strong, sweet and good, how long it takes, how it ages, and how long it keeps once opened. Strengths are in tenths of a percent of alcohol (`58` is 5.8%); times in real seconds, a game day being a real hour (`GAME_DAY_SECS`).
+The fermentation rules (drinks plan PR 5, `docs/context/design/food-gathering.md`): pure functions in whole numbers, no items, clocks or interface of their own. Ferment and vinegar (PR 6) apply them: what goes into a cask, what it becomes, how strong, sweet and good, how long it takes, how it ages, and how long it keeps once opened. Strengths are in tenths of a percent of alcohol (`58` is 5.8%); times in real seconds, a game day being a real hour (`GAME_DAY_SECS`).
 
 ## Files
 

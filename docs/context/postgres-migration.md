@@ -1,6 +1,6 @@
 # Postgres migration (plan, not built)
 
-The owner's plan for an optional Postgres backend, as an alternative to RON files, and a tool to move saves between the two. **To do once the data schema has matured:** tables are costly to change, and the saved data is still growing quickly. Before starting, check everything here against the save structs of the day (`storage.rs`, `accounts.rs`, plus whatever has been added since), and the crates' current versions and licences. Why: see `decisions.md`.
+The owner's plan for an optional Postgres backend, as an alternative to RON files, and a tool to move saves between the two. **To do once the data schema has matured:** tables are costly to change, and the saved data is still growing quickly. Before starting, check everything here against the save structs of the day (`storage.rs`, `accounts.rs`, plus whatever has been added since), and the crates' current versions and licences. Why: see `design/server.md`.
 
 ## Already built
 
@@ -45,7 +45,7 @@ The owner's plan for an optional Postgres backend, as an alternative to RON file
   - Unset, on a migrated server (the tool's marker file in the data folder): refuse, rather than run on old files.
   - A Postgres advisory lock per world: a second server on the same one is refused.
 - **Tests:** the shared backend tests in `save_queue.rs` run against it too. `cargo xtask test` has no database and Docker isn't on the owner's machine, so real Postgres tests run only when `HOW_DEBUG_TEST_DATABASE_URL` is set. Postgres on Windows or on the test server is needed to run them.
-- **Docs:** `docs/saves.md`, `docs/environment-variables.md`, `docs/hosting/` with `docker-compose.yml`, `server/server.md`, `project.md`, `decisions.md`.
+- **Docs:** `docs/saves.md`, `docs/environment-variables.md`, `docs/hosting/` with `docker-compose.yml`, `server/server.md`, `project.md`, `design/server.md`.
 
 ## Step 3: Migration tool (one PR)
 

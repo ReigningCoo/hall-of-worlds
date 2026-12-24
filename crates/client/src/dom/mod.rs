@@ -1,7 +1,7 @@
 //! The interface as markup: HTML's look with XML's closing rule, no CSS and
 //! no scripts. Templates are checked strictly, built into Bevy UI nodes, and
 //! changed by id through `Dom`. See `docs/context/client/dom.md`, and
-//! `docs/context/html-interface.md` for the whole plan this is the start of.
+//! `docs/context/design/interface.md` for the rules behind it.
 
 mod attrs;
 mod build;

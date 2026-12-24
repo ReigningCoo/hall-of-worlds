@@ -1,6 +1,6 @@
 # client: dom
 
-The whole interface is markup: HTML's look with XML's closing rule, no CSS and no scripts. A template is checked strictly, built into Bevy UI nodes, and changed by id. Every screen, panel, dialog and piece over the game's view is a document built here; what the player does comes back by id. Input follows the browser's rules: one search finds what the pointer is on, and only that reacts. The old `widgets` module is now the toolkit underneath: it draws and runs each control inside its element, and holds item pictures, shaders and the interface size (`widgets.md`). The plan this came from, and why: `docs/context/html-interface.md`. How each piece should look: `docs/context/ui-design.md`.
+The whole interface is markup: HTML's look with XML's closing rule, no CSS and no scripts. A template is checked strictly, built into Bevy UI nodes, and changed by id. Every screen, panel, dialog and piece over the game's view is a document built here; what the player does comes back by id. Input follows the browser's rules: one search finds what the pointer is on, and only that reacts. The old `widgets` module is now the toolkit underneath: it draws and runs each control inside its element, and holds item pictures, shaders and the interface size (`widgets.md`). The rules behind it, and why: `docs/context/design/interface.md`. How each piece should look: `docs/context/ui-design.md`.
 
 ## Writing a screen
 

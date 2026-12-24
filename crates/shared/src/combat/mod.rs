@@ -1,6 +1,6 @@
 //! Combat's rules: what an attack costs and how much harm it does, the same for
 //! players and mobs. See `docs/context/shared/combat.md`, and the design in
-//! `docs/context/abilities-skills.md`.
+//! `docs/context/design/combat.md`.
 
 mod aim;
 mod bash;

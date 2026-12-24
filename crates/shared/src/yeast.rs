@@ -1,5 +1,6 @@
-//! Yeast (drinks plan, PR 4; owner's decisions 26 to 31 in
-//! `docs/context/drinks.md`): bought from shops, nearly always Common. Each
+//! Yeast (drinks plan, PR 4;
+//! `docs/context/design/food-gathering.md`): bought from shops,
+//! nearly always Common. Each
 //! yeast is its own item (`ItemKind::Yeast`, not counted), so a stack keeps
 //! each one's clock and progress. Unfed, it loses a quality step every 24
 //! hours (Poor stays Poor), counted in playtime while carried and in real time

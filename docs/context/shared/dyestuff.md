@@ -1,6 +1,6 @@
 # shared: dyestuff
 
-Dyestuffs (tailoring plan PR 1): the bought ones as items (`ItemKind::Dyestuff`: kermes, indigo, orchil, murex purple, oak galls, safflower, cochineal), Alum Stone (`ItemKind::AlumStone`), and what every dye source gives (`Dyeing`: a colour and a mordant), bought or a plant (woad, weld, madder, saffron crocus, turmeric, henna herbs; walnut, elder fruit; onion). Made into Dye (`shared::dye`) and Alum Stone into Alum in the Alchemy panel (PR 2: `shared::alchemy`'s Grind and `Solid::AlumStone`). Plan: `docs/context/tailoring.md`; research: `research-tailoring.md`.
+Dyestuffs (tailoring plan PR 1): the bought ones as items (`ItemKind::Dyestuff`: kermes, indigo, orchil, murex purple, oak galls, safflower, cochineal), Alum Stone (`ItemKind::AlumStone`), and what every dye source gives (`Dyeing`: a colour and a mordant), bought or a plant (woad, weld, madder, saffron crocus, turmeric, henna herbs; walnut, elder fruit; onion). Made into Dye (`shared::dye`) and Alum Stone into Alum in the Alchemy panel (PR 2: `shared::alchemy`'s Grind and `Solid::AlumStone`). Plan: `docs/context/design/crafting.md`; research: `research-tailoring.md`.
 
 ## Files
 

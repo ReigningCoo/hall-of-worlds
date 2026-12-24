@@ -1,5 +1,5 @@
 //! The named weapons. Sizes and popularity came from research recorded in
-//! `docs/context/research/bladed-weapons.md`. A generic row is only there to roll from:
+//! `docs/context/research-bladed-weapons.md`. A generic row is only there to roll from:
 //! such a weapon takes the generic name of its cell. A specific row's name goes on
 //! anything that fits it, however it was rolled.
 

@@ -15,7 +15,7 @@
 //!
 //! Its shapes (cells, rooms, doors, stairs), then its furniture and decor
 //! placed in code from fixed places (`spots`, `furnish`). See
-//! `docs/context/shared/inn.md` and the plan, `docs/context/the-way-inn.md`.
+//! `docs/context/shared/inn.md` and `docs/context/design/way-inn.md`.
 
 mod builder;
 mod furnish;

@@ -1,6 +1,6 @@
 # shared: livestock
 
-The animals people keep (owner's research, 2026-11-19): a table of data with lookups, no gameplay yet. Livestock plan PR 1 of 8 (2 body parts and the sexes, 3 to 5 new kinds with models, 6 life stages and castrates, 7 wild animals from the table, 8 kept animals on farms and in towns; production later). Research, the owner's decisions (numbered there, and below) and every table: `docs/context/research-livestock.md`.
+The animals people keep (owner's research, 2026-11-19): a table of data with lookups; farms, wild herds, ages and butchery all use it. Livestock plan PR 1 of 8 (2 body parts and the sexes, 3 to 5 new kinds with models, 6 life stages and castrates, 7 wild animals from the table, 8 kept animals on farms and in towns; production later). Research, the owner's decisions (numbered there, and below) and every table: `docs/context/research-livestock.md`.
 
 ## Files
 

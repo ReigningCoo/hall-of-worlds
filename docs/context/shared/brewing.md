@@ -1,6 +1,6 @@
 # shared: brewing
 
-The brewing rules (brewing plan PR 4, owner's decisions 6 to 16 and 18 in `docs/context/brewing.md`): herbs and an oil ground into an ointment, an ointment and a water brewed into a potion, a potion's quality and how long it lasts, and an ointment used on oneself. Pure functions on whole numbers, so client and server agree. Also Grind's shared pieces (PR 6): the ointment item, the carried stacks, ointment on the skin and the recipes a character remembers. And Brew's (PR 7): the carried stacks, the bottle of water turned into the potion, what brewing teaches of herbs. And drinking's (PR 8): a potion's effects and the cooldowns. Grind and Brew themselves, their orders, times and practice, gave way to `shared::alchemy` (Alchemy plan PR 3), which uses these sums and stacks.
+The brewing rules (brewing plan PR 4, `docs/context/design/crafting.md`): herbs and an oil ground into an ointment, an ointment and a water brewed into a potion, a potion's quality and how long it lasts, and an ointment used on oneself. Pure functions on whole numbers, so client and server agree. Also Grind's shared pieces (PR 6): the ointment item, the carried stacks, ointment on the skin and the recipes a character remembers. And Brew's (PR 7): the carried stacks, the bottle of water turned into the potion, what brewing teaches of herbs. And drinking's (PR 8): a potion's effects and the cooldowns. Grind and Brew themselves, their orders, times and practice, gave way to `shared::alchemy` (Alchemy plan PR 3), which uses these sums and stacks.
 
 ## Files
 

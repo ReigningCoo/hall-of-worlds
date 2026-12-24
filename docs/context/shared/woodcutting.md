@@ -1,6 +1,6 @@
 # shared: woodcutting
 
-Woodcutting's rules (plan: `docs/context/woodcutting.md`): the one-handed axe held, the tree faced, how long felling takes and the damage a cut-short felling leaves, logs and kindling as items, and which log Cut Kindling splits. The trees themselves (kinds, logs per tree, regrowing) are `shared::tree`; the abilities are `shared::ability`'s. The server's side: `connections/fell_tree.rs`, `cut_kindling.rs`, `sites/trees`.
+Woodcutting's rules (plan: `docs/context/design/food-gathering.md`): the one-handed axe held, the tree faced, how long felling takes and the damage a cut-short felling leaves, logs and kindling as items, and which log Cut Kindling splits. The trees themselves (kinds, logs per tree, regrowing) are `shared::tree`; the abilities are `shared::ability`'s. The server's side: `connections/fell_tree.rs`, `cut_kindling.rs`, `sites/trees`.
 
 ## Files
 

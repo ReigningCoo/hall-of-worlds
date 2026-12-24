@@ -146,7 +146,7 @@ Kept per character. A server allows some of the four; a character on one it stop
 - **Learning Alchemy before using it.** Everyone is given it for now.
 - **Alignment's visible effects:** timid animals coming nearer good characters and keeping further from evil ones, and hints from townsfolk. How killing another player moves it is to be settled when players can fight each other.
 - **Starting classes:** ready-made settings for the triangles with a better starting kit. The details aren't settled.
-- **A smaller purse to start with** than the 1 gold given for testing. The amount isn't settled.
+- **A smaller purse to start with** than the 1 gold given for testing. The amount is to be settled when prices are balanced (owner).
 - **Attributes shown as nested bars,** with fewer numbers.
 - Investing in businesses and becoming a mayor are ideas only, not planned.
 

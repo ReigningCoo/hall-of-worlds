@@ -4,7 +4,7 @@
 //! bottle's shape, glass and stopper from. Bottles stack by liquid, potions
 //! also by quality, whatever they look like. Press Oil fills them with
 //! oil (`press.rs`); brewing and drinking are `shared::brewing`'s
-//! (`docs/context/brewing.md`). A potion goes on the action bar by its
+//! (`docs/context/design/crafting.md`). A potion goes on the action bar by its
 //! `PotionKey` (`key.rs`). See `docs/context/shared/potion.md`.
 
 mod carried;

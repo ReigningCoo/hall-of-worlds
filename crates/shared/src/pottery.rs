@@ -1,5 +1,5 @@
 //! Pottery (glass and pottery plan, owner 2026-12-01; the plan is
-//! `docs/context/glass-pottery.md`): two processes on `shared::craft`, each
+//! `docs/context/design/crafting.md`): two processes on `shared::craft`, each
 //! a row of steps with a tool, each tool with its own sub-skill under
 //! Crafting › Pottery. Forming (`Forming`): the Wedging Wire (clay of a body
 //! with Sand or Grog as temper), the Potter's Wheel's own wheel (the kind and

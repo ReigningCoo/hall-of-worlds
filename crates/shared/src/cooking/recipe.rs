@@ -1,4 +1,4 @@
-//! A cooking recipe (recipes plan, `docs/context/recipes.md`): a process
+//! A cooking recipe (recipes plan, `docs/context/design/food-gathering.md`): a process
 //! written down as what goes where, foods by what they are and how many, not
 //! by the item or its quality. A real dish's is built from its pattern
 //! (`dish_recipe`); a character's own is remembered from what they cooked

@@ -1,4 +1,4 @@
-//! Creature animation (animation plan, `docs/context/animation.md`): every model
+//! Creature animation (animation plan, `docs/context/design/looks-sound.md`): every model
 //! walks by how far it moved, in a gait for its body plan, and stands with idle
 //! motion; abilities begun are acted out over it (`action`). See
 //! `docs/context/client/animation.md`.

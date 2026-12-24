@@ -1,6 +1,6 @@
 # shared: glass
 
-Glass's goods (glass and pottery plan PR 1, owner 2026-12-01): the colours glass stock comes in and the colourants that make them. The Glassblowing rules (melting, blowing, annealing) are `shared::glassblowing` (PR 2). Glass itself is stock (`shared::stock`'s `Stock::Glass`), its colour by key in `StockForm::source`. Plan: `C:/Users/rycoc/.claude/plans/glass-pottery-code.md`; research `glass-pottery-research.md` in the Crafting chats' notes.
+Glass's goods (glass and pottery plan PR 1, owner 2026-12-01): the colours glass stock comes in and the colourants that make them. The Glassblowing rules (melting, blowing, annealing) are `shared::glassblowing` (PR 2). Glass itself is stock (`shared::stock`'s `Stock::Glass`), its colour by key in `StockForm::source`. Design: `docs/context/design/crafting.md`.
 
 ## Files
 

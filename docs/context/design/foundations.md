@@ -133,7 +133,7 @@ RogueBasin's [articles](https://www.roguebasin.com/index.php?title=Articles) are
 
 ## Decided, not built
 
-- **Sites resetting.** A site's mobs come back once nobody has been in it for a while. When each level was last visited is already saved, but only the wilderness and quest dungeons reset so far. How long to wait is not settled.
+- **Sites resetting.** A site's mobs come back once nobody has been in it for a while. When each level was last visited is already saved, but only the wilderness and quest dungeons reset so far. The wait is an hour with nobody there (owner), as in the wilderness.
 - **Digging and breaking walls.** Changed cells are already saved over the generated level and survive resets, but only a developer tool changes any.
 - **Chunk versions.** Each chunk of a map would count its changes, so that changed cells are sent again when they come back into view.
 - **More on world map chunks:** changes to their terrain, and what lies between a place and each player, such as its attitude to them. They carry only the poi and its name.

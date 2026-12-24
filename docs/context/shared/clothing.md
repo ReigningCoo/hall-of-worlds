@@ -1,6 +1,6 @@
 # shared: clothing
 
-Clothes on the Middle layer: everything worn over underclothes and under cloaks and armour, footwear apart. So far tunics, robes, doublets, bodices and vests on the torso, trousers and skirts on the legs, belts and gloves, hoods, caps, headcloths, headdresses, neckwear and shawls, and hats on the Outer layer (PRs 1 to 3 of 6; models follow). Medieval and earlier first, later pieces (to 1700) rarer. What one is like is rolled once and saved, with its names, cells and weight. Not the rules for wearing (`wear`), nor underclothes (`underclothes`), nor models (client `item_art`, still to come).
+Clothes on the Middle layer: everything worn over underclothes and under cloaks and armour, footwear apart. So far tunics, robes, doublets, bodices and vests on the torso, trousers and skirts on the legs, belts and gloves, hoods, caps, headcloths, headdresses, neckwear and shawls, and hats on the Outer layer (PRs 1 to 3 of 6). Medieval and earlier first, later pieces (to 1700) rarer. What one is like is rolled once and saved, with its names, cells and weight. Not the rules for wearing (`wear`), nor underclothes (`underclothes`), nor models (client `item_art`).
 
 ## Files
 

@@ -1,6 +1,6 @@
 # shared: companion
 
-Companions (companions plan, `docs/context/companions.md`), for both sides: the record of a pet, hireling or escortee a character owns (`Companion`), its stance, tricks, script, toggles, pay and morale, how many may be with you, what a client asks (`CompanionAsk`) and is told (`CompanionNews`), and why an ask came to nothing (`CompanionRefusal`, worded in `companion.ftl`). Not keeping companions in the world (the server's `entities/companion` and `companions`) nor showing them (the client's `group`, `entities`, `minimap`).
+Companions (companions plan, `docs/context/design/social.md`), for both sides: the record of a pet, hireling or escortee a character owns (`Companion`), its stance, tricks, script, toggles, pay and morale, how many may be with you, what a client asks (`CompanionAsk`) and is told (`CompanionNews`), and why an ask came to nothing (`CompanionRefusal`, worded in `companion.ftl`). Not keeping companions in the world (the server's `entities/companion` and `companions`) nor showing them (the client's `group`, `entities`, `minimap`).
 
 ## Files
 

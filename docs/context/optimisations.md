@@ -33,7 +33,7 @@ Planned so that pictures need not be drawn again each time the game starts. Meas
 
 Not adopted. A full inventory is a few dozen pictures, so under a second once compiled, with each item's edge showing until then. The compile would mostly be saved only for the first look at an inventory, while a cache would need reading pictures back from the graphics card, a PNG library, file handling on another thread, clearing out old files and a version to raise when drawing changes, for native only. Worth another look if models get much more expensive, or if the wait on first opening an inventory is noticed.
 
-Since then (2026-11-03) pictures are drawn a page at a time with a 2D edge (see `decisions.md`): 300 pictures take about 1.75 s rather than 6.8 s, and 40 about 0.57 s rather than 1.29 s, of which building the models is under a tenth. A cache would save even less now.
+Since then (2026-11-03) pictures are drawn a page at a time with a 2D edge (see `design/looks-sound.md`): 300 pictures take about 1.75 s rather than 6.8 s, and 40 about 0.57 s rather than 1.29 s, of which building the models is under a tenth. A cache would save even less now.
 
 ## 2026-11-28: Where the web client's start-up time goes
 

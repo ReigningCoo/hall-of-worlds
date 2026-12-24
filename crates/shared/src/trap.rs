@@ -1,4 +1,4 @@
-//! Traps (traps plan PR 1, `docs/context/traps.md`): the data only. Devices,
+//! Traps (traps plan PR 1, `docs/context/design/places.md`): the data only. Devices,
 //! each set off by its own built-in trigger (`Device`, `Trigger`), the
 //! separate trigger items (`TriggerItem`: tripwire, pressure plate), both as
 //! items (`ItemKind::Trap`, `ItemKind::TrapTrigger` with `TrapForm`), links
