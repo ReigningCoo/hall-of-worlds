@@ -28,6 +28,10 @@ pub(crate) fn turn_in(
     now: i64,
     reach: bool,
 ) -> bool {
+    // Asked before the quest is made, which takes its whole town.
+    if !client.character.quests.taken.contains_key(&id) {
+        return refuse(client, id, QuestRefusal::NotReady);
+    }
     let Some(quest) = cache::quest(world, id) else {
         return true;
     };

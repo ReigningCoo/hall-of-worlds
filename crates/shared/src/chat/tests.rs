@@ -58,6 +58,18 @@ fn items_count_as_one_character() {
 }
 
 #[test]
+fn a_full_line_fits_whatever_it_is_written_with() {
+    let item = item_token(Id::for_test(7));
+    let kind = format!("${{kind:herb:{}}}", "a".repeat(80 - "herb:".len()));
+    // Accents, right to left, letters of four bytes, items, and the longest
+    // kinds there can be.
+    for one in ["é", "ש", "م", "\u{1F409}", &item, &kind] {
+        assert!(fits(&one.repeat(MAX_CHAT)), "{one}");
+        assert!(!fits(&one.repeat(MAX_CHAT + 1)), "{one}");
+    }
+}
+
+#[test]
 fn lines_are_cleaned_and_items_swapped() {
     assert_eq!(clean(" a\nb\tc\u{7} "), "a b c");
     let (old, new) = (Id::for_test(1), Id::for_test(2));

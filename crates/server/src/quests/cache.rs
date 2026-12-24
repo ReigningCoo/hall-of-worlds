@@ -86,6 +86,19 @@ impl TownQuests {
     pub(super) fn kept(&self, chunk: ChunkPos) -> Option<&Town> {
         self.towns.get(&chunk)
     }
+
+    /// Lets every town and daily go, for tests.
+    #[cfg(test)]
+    pub(super) fn forget_towns(&mut self) {
+        self.towns.clear();
+        self.dailies.clear();
+    }
+
+    /// Whether a giver's daily of a day has been worked out, for tests.
+    #[cfg(test)]
+    pub(super) fn keeps_daily(&self, town: ChunkPos, building: u16, day: i64) -> bool {
+        self.dailies.contains_key(&(town, building, day))
+    }
 }
 
 /// The town in `chunk`, with its quests, or `None` if there is no town there.
@@ -97,6 +110,12 @@ pub(crate) fn town(world: &mut ServerWorld, chunk: ChunkPos) -> Option<Town> {
         .pois
         .in_chunk(chunk)
         .filter(|poi| poi.kind.is_town())?;
+    // Kept by the town's own chunk, however many times round the planet the
+    // one asked for is.
+    let chunk = poi.chunk;
+    if let Some(town) = world.quests.towns.get(&chunk) {
+        return Some(town.clone());
+    }
     let buildings = town_buildings(world, &poi);
     let made = Town {
         poi,
@@ -120,11 +139,11 @@ pub(crate) fn daily(
     building: u16,
     day: i64,
 ) -> Option<Arc<Quest>> {
-    let key = (chunk, building, day);
+    let town = town(world, chunk)?;
+    let key = (town.poi.chunk, building, day);
     if let Some(found) = world.quests.dailies.get(&key) {
         return found.clone();
     }
-    let town = town(world, chunk)?;
     let made = with_quest_world(world, |view| {
         daily_quest(view, &town.poi, &town.buildings, building, day).map(Arc::new)
     });

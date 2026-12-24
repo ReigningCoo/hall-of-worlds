@@ -15,7 +15,7 @@ use crate::{ServerOptions, ServerWorld};
 const EFFORT_A_TICK: u32 = 32;
 
 /// How much answering a message takes: more for what is answered with
-/// everything carried or the whole sheet, or looks for a login.
+/// everything carried or the whole sheet, looks for a login or makes quests.
 fn effort(message: &ClientMessage) -> u32 {
     match message {
         ClientMessage::Login(_)
@@ -46,6 +46,7 @@ fn effort(message: &ClientMessage) -> u32 {
         | ClientMessage::Recipe(_)
         | ClientMessage::Spellbook(_)
         | ClientMessage::LookUpItems(_)
+        | ClientMessage::Quest(_)
         | ClientMessage::Role(_) => 8,
         _ => 1,
     }

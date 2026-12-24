@@ -8,7 +8,7 @@ use shared::protocol::ServerMessage;
 use shared::shield::Family;
 use shared::vitals::{Points, Vital};
 
-use super::super::Client;
+use super::super::{Action, Client};
 use crate::ServerWorld;
 use crate::combat::{Harm, health_left};
 
@@ -87,6 +87,10 @@ pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorl
     crate::connections::cast::stop(client);
     // Dying stanches a bleeding wound.
     super::bleed::stanch(client);
+    // Steps not walked are answered with where they died, if no other map
+    // follows.
+    let unwalked = client.waiting.iter().filter_map(Action::number).last();
+    let map = client.map;
     client.waiting.clear();
     client.served_at = None;
     // Dying ends everything bad on them (`bonus::Effect::ends_at_death`), what
@@ -117,6 +121,10 @@ pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorl
     let permanent = difficulty.permanent_death();
     client.died_for_good = permanent;
     crate::sites::killed(client, world);
+    if let Some(number) = unwalked.filter(|_| client.map == map) {
+        client.last_step = Some(number);
+        client.steps_done = number;
+    }
     client.send_sheet(tick);
     client.send_vitals(tick);
     client.link.send(&ServerMessage::Killed { permanent });

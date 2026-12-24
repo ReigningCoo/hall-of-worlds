@@ -110,6 +110,8 @@ fn send_markers(client: &mut Client, world: &mut ServerWorld, town: ChunkPos, no
 }
 
 #[cfg(test)]
+mod asks_tests;
+#[cfg(test)]
 mod boss_tests;
 #[cfg(test)]
 mod camps_tests;

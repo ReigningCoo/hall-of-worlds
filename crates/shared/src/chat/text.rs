@@ -2,7 +2,7 @@
 //! and the items written in them swapped for others (the server's snapshots).
 
 use crate::id::Id;
-use crate::item_text::{Piece, item_token, pieces};
+use crate::item_text::{LONGEST_TOKEN, Piece, item_token, pieces};
 
 /// The most a line may be, in characters, each item or kind written in it
 /// counting as one.
@@ -19,9 +19,10 @@ pub fn length(text: &str) -> usize {
         .sum()
 }
 
-/// Whether a line is short enough to send.
+/// Whether a line is short enough to send: by its bytes first, as no line of
+/// `MAX_CHAT` can take more than that many of the longest items and kinds.
 pub fn fits(text: &str) -> bool {
-    length(text) <= MAX_CHAT
+    text.len() <= MAX_CHAT * LONGEST_TOKEN && length(text) <= MAX_CHAT
 }
 
 /// The words on one line, trimmed: line breaks (Unicode's own too), tabs and
