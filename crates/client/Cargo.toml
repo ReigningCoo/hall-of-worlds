@@ -15,10 +15,14 @@ publish.workspace = true
 # `cdylib` itself (`cargo rustc --crate-type cdylib`).
 [lib]
 path = "src/lib.rs"
+# No doc tests (examples in comments) to run: `cargo xtask lint` checks.
+doctest = false
 
 [[bin]]
 name = "hall-of-worlds"
 path = "src/main.rs"
+# No tests of its own (they are the library's): `cargo xtask lint` checks.
+test = false
 
 [dependencies]
 shared.workspace = true

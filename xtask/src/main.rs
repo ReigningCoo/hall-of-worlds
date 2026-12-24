@@ -22,6 +22,7 @@ mod sizes;
 mod target_dir;
 mod test_cache;
 mod textures;
+mod untested;
 mod upload_ios;
 mod usage;
 mod web_deltas;
@@ -109,6 +110,7 @@ fn main() -> ExitCode {
                 env::args().skip(2).any(|arg| arg == "--all"),
             ),
             sizes::check(&workspace_root()),
+            untested::check(&workspace_root()),
             webgl::check(&workspace_root()),
             dockerfiles::check(&workspace_root()),
             icons::check(&workspace_root()),
@@ -120,6 +122,7 @@ fn main() -> ExitCode {
             run_checks(LINTS),
             android_lint::check(),
             sizes::check(&workspace_root()),
+            untested::check(&workspace_root()),
             webgl::check(&workspace_root()),
             dockerfiles::check(&workspace_root()),
             icons::check(&workspace_root()),

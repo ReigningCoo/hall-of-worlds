@@ -18,6 +18,8 @@ doctest = false
 [[bin]]
 name = "hall-of-worlds-server"
 path = "src/main.rs"
+# No tests of its own (they are the library's): `cargo xtask lint` checks.
+test = false
 # A networked server only: without `listen` there is nothing to listen with.
 required-features = ["listen"]
 
@@ -26,6 +28,7 @@ required-features = ["listen"]
 [[bin]]
 name = "hall-of-worlds-arena"
 path = "src/bin/arena.rs"
+test = false
 
 [dependencies]
 shared.workspace = true
