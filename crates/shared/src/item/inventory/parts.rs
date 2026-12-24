@@ -25,6 +25,15 @@ impl Inventory {
         self.hand_over(one)
     }
 
+    /// Takes the one `id` names out of what is carried, also from the top of a
+    /// stack (`Item::one_off`): that one and nothing under it.
+    pub fn take_named(&mut self, id: Id, new_id: &mut impl FnMut() -> Id) -> Option<Item> {
+        if self.find(id).is_none() {
+            self.lift_part(id)?;
+        }
+        self.take_one(id, new_id)
+    }
+
     /// Lifts the top `count` of a stack in a grid out on its own, lying where the
     /// stack does, like `lift_part`: the part's id. Part of a counted stack is new,
     /// its id from `new_id` (the server's, or a stand-in for a guess); all of a

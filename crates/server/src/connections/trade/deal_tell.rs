@@ -8,10 +8,15 @@ use shared::item::Item;
 use shared::protocol::{ServerMessage, TradeNews};
 use shared::trade::{Between, Side};
 
+use super::deal_version::moved_on;
 use crate::connections::Client;
 
-/// Tells client `i`, and the other player `j` if any, the trade as each sees it.
+/// Tells client `i`, and the other player `j` if any, the trade as each sees
+/// it, both unlocked if anything has changed.
 pub(super) fn tell_pair(clients: &mut [Client], i: usize, j: Option<usize>) {
+    if let Some(j) = j {
+        moved_on(clients, i, j);
+    }
     tell_state(clients, i, j);
     if let Some(j) = j {
         tell_state(clients, j, Some(i));
@@ -37,6 +42,7 @@ pub(super) fn tell_state(clients: &mut [Client], i: usize, j: Option<usize>) {
         with,
         mine: dealing.side,
         theirs,
+        version: dealing.version,
         hireling: dealing.held.is_some(),
     };
     client.link.send(&ServerMessage::TradeStock { with, items });
@@ -63,7 +69,7 @@ fn asked_side(asked: &Side) -> Side {
 
 /// The things offered on a side, as they would be handed over (with all in
 /// them; one of a stack alone, part of a counted one by its count).
-fn offered(client: &Client, side: &Side) -> Vec<Item> {
+pub(super) fn offered(client: &Client, side: &Side) -> Vec<Item> {
     let found = (side.offers.iter()).map(|offer| client.inventory.share_of(offer.share()));
     found.flatten().collect()
 }

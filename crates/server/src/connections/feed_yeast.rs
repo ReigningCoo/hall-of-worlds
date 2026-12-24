@@ -40,8 +40,10 @@ fn fed(
     yeast: Id,
     flour: Id,
 ) -> Result<(), &'static str> {
-    if client.inventory.is_worn(yeast) {
-        return Err("yeast worn");
+    for id in [yeast, flour] {
+        if client.inventory.is_worn(id) || client.inventory.in_bin(id) {
+            return Err("worn or thrown away");
+        }
     }
     let stack = client.inventory.find(yeast).ok_or("no such yeast")?;
     let supplies = client.inventory.feed_supplies(flour);
@@ -74,8 +76,10 @@ fn draw_water(client: &mut Client, world: &mut ServerWorld) -> Result<(), &'stat
     let source = client.inventory.water_source().ok_or("no water")?;
     let source = side(client, world, source)?;
     let after = drawn(source.stack.top()).ok_or("no water")?;
-    put_back(client, world, &source, after);
-    Ok(())
+    match put_back(client, world, &source, after) {
+        true => Ok(()),
+        false => Err("no water"),
+    }
 }
 
 /// Begins a starter from a bottle off the carried stack `water` and a sack of
@@ -88,11 +92,13 @@ fn started(
 ) -> Result<(), &'static str> {
     let bottle = client.inventory.find(water).ok_or("no such bottle")?;
     let sack = client.inventory.find(flour).ok_or("no such flour")?;
-    if client.inventory.is_worn(water) || client.inventory.is_worn(flour) {
-        return Err("worn");
+    for id in [water, flour] {
+        if client.inventory.is_worn(id) || client.inventory.in_bin(id) {
+            return Err("worn or thrown away");
+        }
     }
     can_start(sack.top(), bottle.top()).map_err(|why| why.words())?;
-    client.inventory.take_one(water, &mut new_id);
+    (client.inventory.take_one(water, &mut new_id)).ok_or("the bottle can't be taken")?;
     client.inventory.use_flour(flour, 1);
     give(client, world, new_starter(new_id(), Some(world.made_now())));
     let tick = world.action_clock.ticks();

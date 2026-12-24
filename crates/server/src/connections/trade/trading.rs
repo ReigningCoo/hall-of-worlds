@@ -7,6 +7,7 @@ use shared::item::Item;
 use shared::protocol::TradeAsk;
 use shared::trade::{Received, ShopTrade, Side, TradingSetting};
 
+use super::deal_version::Shown;
 use crate::storage::TradeSave;
 
 /// A client's trading.
@@ -41,6 +42,10 @@ pub(super) struct Dealing {
     /// last seen (`deal_hireling.rs`); `None` with anyone else.
     pub(super) asked: Side,
     pub(super) held: Option<Vec<Item>>,
+    /// With a player: this side as the other was last shown it, and the
+    /// trade's version, the same on both sides (`deal_version.rs`).
+    pub(super) shown: Shown,
+    pub(super) version: u32,
 }
 
 /// How far a trade with a character has got.
@@ -105,6 +110,8 @@ impl Dealing {
             side: Side::default(),
             asked: Side::default(),
             held: None,
+            shown: Shown::default(),
+            version: 0,
         }
     }
 }

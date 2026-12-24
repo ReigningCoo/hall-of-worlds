@@ -32,11 +32,14 @@ pub enum TradeAsk {
     /// Something being sold, or offered to a character, taken back.
     Unsell { item: Id },
     /// Something carried put on one's side of a trade with a character, or
-    /// moved there: it stays carried until settled. Unlocks the side.
+    /// moved there: it stays carried until settled. Unlocks both sides.
     Offer(Offer),
-    /// Locking in (the Trade toggle) or out of a trade with a character:
-    /// once both sides are locked in it settles.
-    Lock(bool),
+    /// Locking in to a trade with a character (the Trade toggle) as it was
+    /// last told, by its version (`Between::version`): refused (`Changed`)
+    /// if it has moved on since. Once both sides are locked in it settles.
+    Lock { version: u32 },
+    /// Locking out again.
+    Unlock,
     /// The answer to being asked to trade (`TradeNews::Asked`) by `by`.
     Answer { by: Id, allow: bool },
     /// One thing taken out of the receive box to a place (works with no trade
@@ -53,7 +56,7 @@ pub enum TradeAsk {
     /// Closing it, or giving up asking: nothing moves.
     Close,
     /// Cancel: everything taken out of the trade (with a character, one's
-    /// own side emptied and unlocked), the trade staying open. Never refused.
+    /// own side emptied, both unlocked), the trade staying open. Never refused.
     Clear,
 }
 

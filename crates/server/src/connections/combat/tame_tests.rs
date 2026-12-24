@@ -138,3 +138,30 @@ fn peoples_are_never_tamed() {
     let never = Taming::Untameable(Untameable::NotAnAnimal);
     assert_eq!(tamings(&told), [never]);
 }
+
+#[test]
+fn an_animal_someone_else_tamed_first_is_theirs() {
+    use crate::entities::companion::Tie;
+    use shared::companion::{CompanionKind, Stance};
+    let (mut test, id) = beside(CreatureKind::Deer);
+    give(&mut test, ItemKind::Fruit, 20);
+    test.send(&[tame(id)]);
+    assert!(test.client.fight.pending.is_some(), "food offered");
+    // Another player's offer lands before this one's.
+    let place = test.client.visit.as_ref().unwrap().population();
+    let other = Id::for_test(77);
+    let tie = |owner| Tie::new(owner, CompanionKind::Pet, "Bissy".into(), Stance::Follow);
+    assert!(test.world.tame_in_place(place, id, tie(other)));
+    let food = test.client.inventory.count_of(ItemKind::Fruit);
+    test.land_for(80);
+    let told = tamings(&test.send(&[]));
+    assert_eq!(told, [Taming::Untameable(Untameable::Owned)]);
+    assert_eq!(test.client.inventory.count_of(ItemKind::Fruit), food);
+    assert!(!owns(&test, id));
+    assert!(
+        !test
+            .world
+            .tame_in_place(place, id, tie(test.client.entity_id())),
+        "a companion is never tamed again"
+    );
+}

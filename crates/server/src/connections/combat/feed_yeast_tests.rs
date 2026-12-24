@@ -73,3 +73,33 @@ fn flour_on_a_bottle_of_water_begins_a_starter() {
     let starter = test.client.inventory.find(starter).unwrap();
     assert!(starter.yeast().unwrap().developing > 0);
 }
+
+#[test]
+fn nothing_in_the_bin_begins_a_starter_or_feeds_yeast() {
+    let mut test = TestClient::new();
+    test.enter_a_castle();
+    let mut waters = bottle(3, WATER);
+    waters.count = 2;
+    give(&mut test, waters);
+    give(&mut test, flour(2, 2));
+    let start = ClientMessage::Yeast(YeastAsk::Start {
+        water: Id::for_test(3),
+        flour: Id::for_test(2),
+    });
+    let bin = |id| ClientMessage::BinItem {
+        item: Id::for_test(id),
+    };
+    test.send(&[bin(3), start.clone()]);
+    assert_eq!(count(&test, ItemKind::Yeast), 0, "water in the bin");
+    assert_eq!(count(&test, ItemKind::Flour), 2);
+    give(&mut test, bottle(4, WATER));
+    test.send(&[
+        bin(2),
+        ClientMessage::Yeast(YeastAsk::Start {
+            water: Id::for_test(4),
+            flour: Id::for_test(2),
+        }),
+    ]);
+    assert_eq!(count(&test, ItemKind::Yeast), 0, "flour in the bin");
+    assert_eq!(count(&test, ItemKind::Bottle), 1);
+}

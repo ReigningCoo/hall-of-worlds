@@ -33,7 +33,7 @@ use crate::sites::{bench_tools, keep_bench};
 const RING_TICKS: u64 = 70 * 20 + 2;
 const CUT_TICKS: u64 = 60 * 20 + 2;
 
-fn give(test: &mut TestClient, item: Item) {
+pub(super) fn give(test: &mut TestClient, item: Item) {
     let new_id = &mut stand_ins();
     let given = test.client.inventory.give(item, StackLimits::NONE, new_id);
     assert!(given.is_ok());
@@ -79,7 +79,7 @@ fn rough_amethyst(id: u128) -> Item {
 /// A client in an empty Dev Area, facing north from `(7, 11)` at a `craft`
 /// bench along `(6, 10)` and `(7, 10)` (or at `(7, 10)` alone, a 1 × 1 one)
 /// holding `tools`.
-fn at_a_bench(craft: Craft, tools: &[ItemKind]) -> TestClient {
+pub(super) fn at_a_bench(craft: Craft, tools: &[ItemKind]) -> TestClient {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevGenerateArea(DevArea {
         size: 32,

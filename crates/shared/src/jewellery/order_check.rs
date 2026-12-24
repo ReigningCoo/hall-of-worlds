@@ -30,7 +30,8 @@ pub enum JewelOrderRefused {
 pub struct JewelChecked {
     pub draft: Option<Draft>,
     pub steps: Vec<JewelStep>,
-    /// The pieces in each row, the gems and the abrasive, as they are now.
+    /// The pieces in each row, the gems and the abrasive, as they are now:
+    /// each one alone, off the top of a stack (`Inventory::take_named`).
     pub top: Option<Item>,
     pub bottom: Option<Item>,
     pub gems: Vec<Item>,
@@ -91,9 +92,9 @@ impl JewelChecked {
 }
 
 impl Inventory {
-    /// A carried piece named, if any.
+    /// A carried piece named, if any: one of a stack, its top.
     fn jewel_piece(&self, id: Option<Id>) -> Result<Option<Item>, JewelOrderRefused> {
-        id.map(|id| self.carried_piece(id).cloned())
+        id.map(|id| self.carried_piece(id).map(Item::one_off))
             .map(|piece| piece.ok_or(JewelOrderRefused::NotCarried))
             .transpose()
     }
@@ -134,7 +135,7 @@ impl Inventory {
             },
         };
         let gems = (order.gems.iter())
-            .map(|&id| self.carried_piece(id).cloned())
+            .map(|&id| self.carried_piece(id).map(Item::one_off))
             .collect::<Option<Vec<Item>>>()
             .ok_or(JewelOrderRefused::NotCarried)?;
         let mut checked = JewelChecked {

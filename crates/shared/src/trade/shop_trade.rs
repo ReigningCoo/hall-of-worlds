@@ -73,6 +73,9 @@ pub enum Refusal {
     /// morale too low (`companion::morale_rules::may_take`; companions'
     /// home plan PR 3).
     TooUnhappy,
+    /// The trade changed since the player last saw it: they are shown it as
+    /// it is, both sides unlocked.
+    Changed,
 }
 
 /// A trade's sums: what the shop asks and pays in fine units, and what the

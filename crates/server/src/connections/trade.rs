@@ -29,6 +29,7 @@ mod deal_hireling;
 mod deal_open;
 mod deal_settle;
 mod deal_tell;
+mod deal_version;
 mod deals;
 mod follow;
 mod received;
@@ -112,7 +113,7 @@ pub(super) fn answer(
     }
     let for_dealing = matches!(
         ask,
-        TradeAsk::Offer(_) | TradeAsk::Lock(_) | TradeAsk::Answer { .. }
+        TradeAsk::Offer(_) | TradeAsk::Lock { .. } | TradeAsk::Unlock | TradeAsk::Answer { .. }
     );
     if client.trade.dealing.is_some() || for_dealing {
         client.trade.asked.push(DealAsk::Change(ask));
@@ -235,3 +236,5 @@ mod pet_tests;
 mod stack_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod version_tests;

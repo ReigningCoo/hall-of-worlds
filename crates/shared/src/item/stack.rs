@@ -100,6 +100,15 @@ impl Item {
         self.above.last().unwrap_or(self)
     }
 
+    /// The one that comes off first, alone (`Inventory::take_named`): its top,
+    /// or one of a counted stack.
+    pub fn one_off(&self) -> Item {
+        let mut one = self.top().clone();
+        one.above.clear();
+        one.count = 1;
+        one
+    }
+
     /// Every item in it, from the bottom up: a counted stack is one, whatever its count.
     pub fn members(&self) -> impl DoubleEndedIterator<Item = &Item> {
         std::iter::once(self).chain(&self.above)

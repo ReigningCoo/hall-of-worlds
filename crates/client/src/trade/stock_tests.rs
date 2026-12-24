@@ -99,6 +99,7 @@ fn cancel_with_a_character_takes_back_the_own_side_and_unlocks_it() {
             mine,
             theirs: shared::trade::Side::default(),
             hireling: false,
+            version: 0,
         }),
         ..trading_with_shop()
     };

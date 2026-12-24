@@ -95,6 +95,8 @@ impl Plugin for TradePlugin {
 #[cfg(test)]
 mod between_tests;
 #[cfg(test)]
+mod server_tests;
+#[cfg(test)]
 mod stock_tests;
 #[cfg(test)]
 mod tests;
