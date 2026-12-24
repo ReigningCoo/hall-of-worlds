@@ -9,8 +9,8 @@ use super::Shown;
 use super::ground_hit::Ground;
 use super::inn_way_click::InnWayClicked;
 use crate::common::{
-    AimedAt, ClickMode, CreateMobOrder, CurrentDungeon, DrawnGround, FurnitureClicked, HallBend,
-    HoveredBag, MapPosition, PointerPosition, ShotAim,
+    AimedAt, ClickMode, CreateMobOrder, CurrentDungeon, DoorSigns, DrawnGround, FurnitureClicked,
+    HallBend, HoveredBag, MapPosition, PointerPosition, ShotAim,
 };
 use crate::connection::ToServer;
 use crate::player::{Player, TravelTo};
@@ -43,7 +43,7 @@ pub(super) fn pick_on_click(
     shown: Res<Shown>,
     bag: Res<HoveredBag>,
     order: Res<CreateMobOrder>,
-    (heights, bend): (Res<DrawnGround>, Res<HallBend>),
+    (heights, bend, signs): (Res<DrawnGround>, Res<HallBend>, Res<DoorSigns>),
     player: Single<&MapPosition, With<Player>>,
     mut travel: MessageWriter<TravelTo>,
     (mut door_clicked, mut bench_clicked): (
@@ -128,7 +128,9 @@ pub(super) fn pick_on_click(
         safety.write(SafetyClicked { x, y, part });
         return;
     }
-    let door = super::picking::door_clicked(ray, &dungeon.buildings, &shown.solid_faces, ground);
+    let door = (signs.hit(ray)).or_else(|| {
+        super::picking::door_clicked(ray, &dungeon.buildings, &shown.solid_faces, ground)
+    });
     if let Some(building) = door
         && *mode != ClickMode::Teleport
     {

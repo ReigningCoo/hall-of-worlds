@@ -29,7 +29,7 @@ pub(super) use name::{name_item_at_pointer, show_item_tooltip, spawn_name_box};
 pub use nodes::{at_cell, covering, logical_rect, shown_at};
 pub use picture::{item_picture, picture_in_square};
 use picture::{picture_node, picture_turned};
-pub use wear::wear_in_slot;
+pub use wear::{broken_across, wear_in_slot};
 
 /// A grid cell, across, in logical pixels.
 pub const CELL: f32 = 32.0;

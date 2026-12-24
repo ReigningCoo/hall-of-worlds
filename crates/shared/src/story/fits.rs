@@ -71,11 +71,14 @@ impl Draft<'_> {
             Accused => self.used.roles.contains(&Role::Rival),
             DebtOwed => request.destination.is_some(),
             OrderPending => {
+                // Not one the giver has, handing it over to be delivered.
+                let has_it = self.has_goal(Goal::Deliver) && !self.has_goal(Goal::Find);
                 self.has_goal(Goal::Gather)
-                    || request.item.is_some_and(|item| {
-                        use ItemCategory::*;
-                        matches!(item, Goods | Herb | Tool | Remedy | Book)
-                    })
+                    || !has_it
+                        && request.item.is_some_and(|item| {
+                            use ItemCategory::*;
+                            matches!(item, Goods | Herb | Tool | Remedy | Book)
+                        })
             }
             ThreatSeen => creatures,
             DiedThere => self.errand.is_some() && self.relative_can_become(State::Dead),

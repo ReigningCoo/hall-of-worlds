@@ -43,6 +43,7 @@ impl Plugin for QuestsPlugin {
             .init_resource::<GateQuests>()
             .init_resource::<QuestPlanets>()
             .init_resource::<QuestPois>()
+            .init_resource::<crate::common::DoorSigns>()
             .init_resource::<BossMarks>()
             .init_resource::<InnBook>()
             .init_resource::<InnMarks>()

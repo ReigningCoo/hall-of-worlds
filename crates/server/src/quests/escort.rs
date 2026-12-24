@@ -203,16 +203,20 @@ pub(crate) fn world_gait(client: &Client) -> shared::movement::Gait {
     }
 }
 
-/// Tells the client the gait an escort with them sets, when it changes.
+/// Tells the client whom they escort and have with them, and the gait that
+/// sets, when it changes.
 fn tell_gait(client: &mut Client) -> bool {
-    let gait = has_escort_with(client).then_some(shared::movement::Gait::UNSKILLED);
-    if client.quest_seen.escort_gait == Some(gait) {
+    let with: Vec<QuestId> = (client.character.quests.taken.iter())
+        .filter(|(_, progress)| progress.escort == Some(EscortAt::With))
+        .map(|(&id, _)| id)
+        .collect();
+    if client.quest_seen.escorting.as_ref() == Some(&with) {
         return true;
     }
-    client.quest_seen.escort_gait = Some(gait);
-    client
-        .link
-        .send(&ServerMessage::Quest(QuestNews::Escort(gait)))
+    client.quest_seen.escorting = Some(with.clone());
+    let gait = (!with.is_empty()).then_some(shared::movement::Gait::UNSKILLED);
+    let news = QuestNews::Escort { gait, with };
+    client.link.send(&ServerMessage::Quest(news))
 }
 
 /// Someone escorted was killed while waiting (owner): their quester's quest

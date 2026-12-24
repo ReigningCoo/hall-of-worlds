@@ -50,7 +50,8 @@ pub(super) fn read_server(
                     inn.tracked = false;
                 }
             }
-            ServerMessage::Quest(QuestNews::Escort(gait)) => {
+            ServerMessage::Quest(QuestNews::Escort { gait, with }) => {
+                book.escorting.clone_from(with);
                 escort.set_if_neq(crate::common::EscortGait(*gait));
             }
             ServerMessage::Quest(QuestNews::Finds(told)) => finds.0.clone_from(told),

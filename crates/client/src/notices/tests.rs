@@ -42,6 +42,7 @@ fn a_locked_door_shows_a_notice_that_goes_by_itself() {
     app.add_message::<FromServer>()
         .init_resource::<HerbTable>()
         .init_resource::<CharacterSheet>()
+        .init_resource::<crate::inventory::Carried>()
         .init_resource::<Wording>()
         .init_resource::<ProgressStack>()
         .add_plugins(NoticesPlugin);

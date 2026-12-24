@@ -374,3 +374,25 @@ fn ranged_attack_with_no_target_and_no_spot_is_passed_over() {
     app.update();
     assert!(sent(&mut app).is_empty());
 }
+
+#[test]
+fn a_spell_waits_for_the_one_still_going_but_nothing_else_does() {
+    let mut app = app(OwnAbility {
+        casting: true,
+        ..default()
+    });
+    app.world_mut().resource_mut::<Manual>().queued =
+        [BarThing::heal(), Ability::Attack.into()].into();
+    app.update();
+    assert!(matches!(
+        sent(&mut app)[..],
+        [ClientMessage::UseAbility { .. }]
+    ));
+    let manual = app.world().resource::<Manual>();
+    assert_eq!(manual.queued, [BarThing::heal()], "kept until it can go");
+}
+
+#[test]
+fn a_toggle_needs_no_target() {
+    assert_eq!(super::aim(Ability::Search, None), Some(None));
+}
