@@ -310,6 +310,34 @@ fn a_road_found_runs_through_the_wilderness() {
 }
 
 #[test]
+fn a_road_found_again_changes_nothing() {
+    let mut test = TestClient::new();
+    let (px, py) = test.client.world_position();
+    let road = |y: i64, b: i64| {
+        std::sync::Arc::new(shared::road::Road {
+            link: shared::road::RoadLink::new(ChunkPos { x: 0, y: 0 }, ChunkPos { x: b, y: 0 }),
+            kind: shared::road::RoadKind::Track,
+            points: (px - 8..=px + 8).map(|x| (x, y)).collect(),
+        })
+    };
+    test.world.wilderness.add_road(road(py, 1));
+    test.send(&[ClientMessage::Down]);
+    let here = test.world.pois.chunk_at(px, py);
+    assert!(test.world.wilderness.chunk(here).is_some());
+    // Each player who comes near has it found for them again.
+    for _ in 0..3 {
+        test.world.wilderness.add_road(road(py, 1));
+    }
+    assert_eq!(test.world.wilderness.roads_near(here).len(), 1);
+    let kept = test.world.wilderness.chunk(here).is_some();
+    assert!(kept, "the land made isn't made again");
+    // Another road is still added.
+    test.world.wilderness.add_road(road(py + 1, 2));
+    assert_eq!(test.world.wilderness.roads_near(here).len(), 2);
+    assert!(test.world.wilderness.chunk(here).is_none());
+}
+
+#[test]
 fn stepping_onto_a_world_gate_goes_through_it() {
     // New characters arrive at a World Gate.
     let mut test = TestClient::new();
