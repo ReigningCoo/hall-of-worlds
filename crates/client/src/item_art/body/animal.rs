@@ -6,13 +6,12 @@
 
 use shared::body::Layout;
 
-use super::{Shaped, Skin, details, extras, features, fringe, limb_of, ruff, shank, shell};
+use super::{Shaped, Skin, details, extras, features, fringe, limb_of, ruff, shank};
 
 pub(super) fn build(layout: &Layout) -> Shaped {
     let skin = Skin::whole(layout);
     let (mut body, cube) = skin.surface();
     let (mut smooth, mut hard) = (Vec::new(), Vec::new());
-    shell::shell(&mut hard, layout);
     if let Some(shape) = layout.head.shape.filter(|_| layout.head.length > 0) {
         smooth.extend(details::ears(layout, &shape));
         fringe::over_brow(&mut smooth, layout, &shape);

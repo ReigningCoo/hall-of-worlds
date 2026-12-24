@@ -15,7 +15,7 @@ use shared::sheet::{Face, Marks};
 
 use super::super::model::{BodyPart, Bones};
 use super::neck_curve::NeckCurve;
-use super::{birds, skin, trunk};
+use super::{birds, reptiles, skin, snakes, trunk};
 
 mod belly;
 mod dots;
@@ -34,6 +34,9 @@ struct Body<'a> {
     neck: NeckCurve,
     /// The tops of an animal's legs, none for any other body.
     legs: Vec<Vec3>,
+    /// Where places are on a sprawling reptile or a snake, none for any other body.
+    reptile: Option<reptiles::marks::Places<'a>>,
+    snake: Option<snakes::marks::Places<'a>>,
     /// How far up the neck a hood begins.
     hood_from: f32,
     /// How big a patch is, in millimetres: a share of the trunk's length.
@@ -77,6 +80,8 @@ impl<'a> Body<'a> {
         Body {
             layout,
             legs,
+            reptile: (skin::is_reptile(layout)).then(|| reptiles::marks::Places::of(layout)),
+            snake: snakes::is_snake(layout).then(|| snakes::marks::Places::of(layout)),
             bones: Bones::of(layout),
             neck: NeckCurve::of(layout),
             // Bare from within the ruff.
@@ -90,6 +95,15 @@ impl<'a> Body<'a> {
 
     /// Whether a point of the skin is in the markings' colour.
     fn marked(&self, marks: &Marks, at: Vec3) -> bool {
+        if let Some(snake) = &self.snake {
+            return snake.marked(marks, at);
+        }
+        if let Some(reptile) = &self.reptile {
+            let patched = marks
+                .patches
+                .is_some_and(|layout| self.patch_at(layout, at));
+            return patched || reptile.marked(marks, at);
+        }
         let part = self.bones.part_at(at);
         // No other marking is on a head.
         let heads = marks.belly || marks.hood || marks.face != Face::Bare;
@@ -243,7 +257,7 @@ impl<'a> Body<'a> {
 }
 
 /// Smooth noise from 0 to 1, changing over about one unit, different for each seed.
-fn noise(at: Vec3, seed: u32) -> f32 {
+pub(super) fn noise(at: Vec3, seed: u32) -> f32 {
     let base = at.floor();
     let t = at - base;
     let smooth = t * t * (Vec3::splat(3.0) - 2.0 * t);

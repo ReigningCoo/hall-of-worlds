@@ -72,6 +72,8 @@ pub(in crate::animation) struct Body {
     pub floating: bool,
     /// A snake's trunk bones behind the root, front to back.
     pub coils: Vec<usize>,
+    /// How far a snake goes while one of its waves passes down it, in millimetres.
+    pub wave: Option<f32>,
 }
 
 impl Body {
@@ -140,17 +142,24 @@ impl Body {
             true => 400.0,
             false => walking.iter().sum::<f32>() / walking.len() as f32,
         };
+        body.wave = (body.slither && !body.swims).then(|| {
+            let tail = length_of(rig, JointRole::Tail);
+            super::slither::wave_length(trunk_length(rig) + tail)
+        });
         body
     }
 }
 
 /// How long the trunk's bones are together, in millimetres.
 fn trunk_length(rig: &Rig) -> f32 {
+    length_of(rig, JointRole::Trunk).max(1.0)
+}
+
+fn length_of(rig: &Rig, role: JointRole) -> f32 {
     (rig.joints.iter())
-        .filter(|joint| joint.role == JointRole::Trunk && !joint.upper)
+        .filter(|joint| joint.role == role && !joint.upper)
         .map(|joint| joint.from.distance(joint.to))
-        .sum::<f32>()
-        .max(1.0)
+        .sum()
 }
 
 /// A chain's reach and the way it points, from its first joint to its last bone's end.

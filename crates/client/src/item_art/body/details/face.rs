@@ -45,6 +45,9 @@ impl Kind {
             People::Birdfolk => return Kind::Bird,
             _ => {}
         }
+        if layout.parts.sprawl || layout.parts.slither {
+            return Kind::Reptile;
+        }
         match (layout.parts.feet, layout.parts.toes) {
             (Feet::Hooves, Toes::One) => Kind::Horse,
             (Feet::Hooves, Toes::Pads) => Kind::Camel,

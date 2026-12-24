@@ -135,6 +135,7 @@ pub(super) fn animate(
         let body = Body::of(rig);
         let count = rig.joints.len();
         let angle = 2.0 * turned.rotation.y.atan2(turned.rotation.w);
+        walker.wave = body.wave;
         match frozen.phase {
             Some(phase) => walker.freeze(phase, frozen.pace.unwrap_or(FROZEN_PACE)),
             None => walker.advance(

@@ -93,7 +93,13 @@ pub(crate) fn joints_for_tests(rig: &crate::common::Rig, moment: Moment) -> Vec<
     let mut walker = stride::Walker::new(0.0);
     let mut pose = pose::Pose::rest(count);
     match moment {
-        Moment::Rest | Moment::Standing => {}
+        Moment::Rest => {}
+        // A snake lies in curves.
+        Moment::Standing => {
+            if body.wave.is_some() {
+                pose = gait::walk(&body, count, &walker, &mut Vec::new());
+            }
+        }
         Moment::Walking(phase) => {
             walker.freeze(phase, apply::FROZEN_PACE);
             pose = gait::walk(&body, count, &walker, &mut Vec::new());

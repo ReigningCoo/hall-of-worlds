@@ -23,6 +23,7 @@ mod muscles;
 mod neck;
 mod outline;
 mod person;
+mod reptile;
 mod ringed;
 mod rump;
 mod solid;
@@ -38,6 +39,7 @@ pub(super) use join::taur_join;
 pub(super) use person::furthest_out;
 pub(in crate::item_art) use person::is_person;
 pub(super) use person::{cut_share, has_bones, upper_bone};
+pub(super) use reptile::{is_reptile, is_shelled};
 pub(super) use ringed::climbs;
 #[cfg(test)]
 pub(in crate::item_art) use rump::by_the_tail;
@@ -52,9 +54,10 @@ pub(super) fn is_animal(layout: &Layout) -> bool {
         && layout.limbs().any(|limb| limb.role == Role::Foreleg)
 }
 
-/// Whether a body is one of those this makes: an animal's, a bird's or a bat's.
+/// Whether a body is one of those this makes: an animal's, a bird's, a bat's or a sprawling
+/// reptile's.
 fn is_one(layout: &Layout) -> bool {
-    is_animal(layout) || flies(layout)
+    is_animal(layout) || flies(layout) || is_reptile(layout)
 }
 
 /// The triangles of an animal's skin alone.
@@ -71,9 +74,12 @@ impl Skin {
     pub(in crate::item_art) fn of_trunk(layout: &Layout) -> Option<Self> {
         is_one(layout).then(|| {
             let mut blend = Blend::default();
-            match flies(layout) {
-                true => bird::trunk(&mut blend, layout),
-                false => trunk(&mut blend, layout),
+            if flies(layout) {
+                bird::trunk(&mut blend, layout);
+            } else if is_reptile(layout) {
+                reptile::trunk(&mut blend, layout);
+            } else {
+                trunk(&mut blend, layout);
             }
             Skin(blend)
         })
@@ -111,6 +117,10 @@ fn solids(layout: &Layout) -> Blend {
     if flies(layout) {
         bird::trunk(&mut blend, layout);
         bird::rest(&mut blend, layout);
+        return blend;
+    }
+    if is_reptile(layout) {
+        reptile::whole(&mut blend, layout);
         return blend;
     }
     trunk(&mut blend, layout);

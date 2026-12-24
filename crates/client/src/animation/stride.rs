@@ -51,6 +51,8 @@ pub(super) struct Walker {
     pub settle: Option<Settle>,
     /// Each leg's sine and lift last frame (`gait::walk`), for settling from.
     pub legs: Vec<(f32, f32)>,
+    /// How far a snake's stride takes it (`Body::wave`), whatever its pace.
+    pub wave: Option<f32>,
     /// Seconds it has kept still.
     still_for: f32,
     /// How high it flies now, eased, in the model's millimetres (`flight`).
@@ -73,6 +75,7 @@ impl Walker {
             sneak: 0.0,
             settle: Some(Settle::default()),
             legs: Vec::new(),
+            wave: None,
             still_for: 0.0,
             aloft: 0.0,
             afloat: 0.0,
@@ -140,7 +143,8 @@ impl Walker {
             (None, false) => self.settle = Some(Settle::from(&self.legs)),
             (Some(settle), true) => {
                 // From standing: both legs upright, one planted, one in the air.
-                if settle.done() {
+                // A snake goes on from the bends it lies in.
+                if settle.done() && self.wave.is_none() {
                     self.phase = stride_shape(self.pace).0 / 2.0;
                 }
                 self.settle = None;
@@ -148,7 +152,8 @@ impl Walker {
             (None, true) => {}
         }
         if self.settle.is_none() {
-            let stride = stride_length(reach, self.pace.max(STILL_PACE));
+            let stride =
+                (self.wave).unwrap_or_else(|| stride_length(reach, self.pace.max(STILL_PACE)));
             self.phase = (self.phase + travelled / stride).rem_euclid(1.0);
         }
     }

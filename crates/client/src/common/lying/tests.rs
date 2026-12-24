@@ -6,6 +6,7 @@ fn a_collapse_runs_from_standing_to_lying() {
         lift: 0.0,
         shift: 0.0,
         thick: 0.0,
+        flat: false,
         fell: Some(10.0),
     };
     assert_eq!(lying.fallen(10.0), 0.0);

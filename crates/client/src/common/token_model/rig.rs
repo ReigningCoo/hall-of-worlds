@@ -125,6 +125,11 @@ pub struct Rig {
 }
 
 impl Rig {
+    /// Whether dying leaves it lying as it is rather than tipped onto its side: a snake.
+    pub fn lies_flat(&self) -> bool {
+        self.slither && !self.swims
+    }
+
     /// The joint whose bone is this body part.
     pub fn joint_of(&self, part: u32) -> Option<usize> {
         self.joints.iter().position(|joint| joint.part == part)

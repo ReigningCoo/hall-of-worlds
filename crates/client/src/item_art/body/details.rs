@@ -59,6 +59,12 @@ pub(in crate::item_art) fn details(
         super::birds::bat::toes(&mut details, layout);
         details_of_head(&mut details, layout, coat, drawn);
     }
+    if skin::is_reptile(layout) {
+        super::reptiles::details(&mut details, layout, colours, drawn);
+    }
+    if super::snakes::is_snake(layout) {
+        super::snakes::details(&mut details, layout, colours);
+    }
     if !skin::is_animal(layout) {
         return details;
     }

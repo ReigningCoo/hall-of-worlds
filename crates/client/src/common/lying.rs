@@ -18,6 +18,8 @@ pub struct Lying {
     pub lift: f32,
     pub shift: f32,
     pub thick: f32,
+    /// Not tipped over at all: a snake, which turns over along its own length instead.
+    pub flat: bool,
     pub fell: Option<f32>,
 }
 
