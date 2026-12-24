@@ -60,7 +60,7 @@ impl CreatureKind {
             Alpaca | BactrianCamel | Dromedary | Goat | Llama => 320,
             Boar | Pig => 310,
             Pigeon | Quail => 340,
-            Duck | MuscovyDuck | Goose => 320,
+            Duck | MuscovyDuck | Goose | MuteSwan => 320,
             Chicken | Guineafowl | Turkey => 300,
             // Crows and ravens see widely; hunters' eyes face forwards, an
             // owl's most of all; a bat's small eyes see little either way.
@@ -128,7 +128,7 @@ impl CreatureKind {
             WaterBuffalo | Yak => senses(Normal, DarkSight::Low, Normal, Keen),
             Centaur => senses(Keen, DarkSight::None, Normal, Normal),
             Chicken | Duck | MuscovyDuck | Quail => senses(Normal, DarkSight::None, Normal, Poor),
-            Goose => senses(Keen, DarkSight::None, Keen, Poor),
+            Goose | MuteSwan => senses(Keen, DarkSight::None, Keen, Poor),
             Guineafowl => senses(Keen, DarkSight::None, Keen, Poor),
             Pigeon | Turkey => senses(Keen, DarkSight::None, Normal, Poor),
             Drider | Dwarf | ScorpionMan => senses(Normal, DarkSight::Dark, Normal, Normal),

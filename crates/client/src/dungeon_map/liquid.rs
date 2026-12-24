@@ -65,7 +65,7 @@ impl LooksLiquid for shared::dungeon::Cell {
 pub const CHANNEL_HALF: f32 = CELL_SIZE / 4.0;
 
 /// How far the surface of a liquid is below the floor.
-const SURFACE_DROP: f32 = CELL_SIZE * 0.1;
+pub const SURFACE_DROP: f32 = CELL_SIZE * 0.1;
 
 /// How deep a narrow channel is in the middle of its cell, and how deep liquid
 /// gets anywhere else.

@@ -129,6 +129,8 @@ impl CreatureKind {
             Pig | Boar => &[N::Tusks, N::Bite],
             Rabbit | Hare => &[N::Bite, N::Claws],
             Chicken | Guineafowl | Turkey => &[N::Beak, N::Spurs],
+            // A swan beats with the bony bend of its wings, and pecks.
+            MuteSwan => &[N::Beak, N::Wings, N::Wings],
             Duck | Goose | MuscovyDuck | Pigeon | Quail => &[N::Beak],
             // Hunters strike with their talons, then tear with their hooked
             // beaks; crows, ravens and vultures peck; a bat bites.
@@ -174,7 +176,7 @@ impl CreatureKind {
             }
             Kobold | Lizardfolk => NaturalArmour::all(FineScales),
             Birdfolk | Chicken | Crow | Duck | Eagle | Goose | Guineafowl | Hawk | MuscovyDuck
-            | Owl | Pigeon | Quail | Raven | Turkey | Vulture => Some(NaturalArmour {
+            | MuteSwan | Owl | Pigeon | Quail | Raven | Turkey | Vulture => Some(NaturalArmour {
                 coat: Feathers,
                 cover: 800,
                 over: Over::All,

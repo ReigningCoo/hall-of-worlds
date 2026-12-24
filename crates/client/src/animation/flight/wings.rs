@@ -44,7 +44,7 @@ pub(super) fn has_any(rig: &Rig) -> bool {
 }
 
 /// Opens the wings this far (0 folded to 1), at this turn of the beat.
-pub(super) fn open(pose: &mut Pose, rig: &Rig, up: f32, beat: f32) {
+pub(in crate::animation) fn open(pose: &mut Pose, rig: &Rig, up: f32, beat: f32) {
     let ease = up * up * (3.0 - 2.0 * up);
     let trunk = &rig.joints[0];
     let along = (trunk.to - trunk.from).normalize_or(Vec3::Z);

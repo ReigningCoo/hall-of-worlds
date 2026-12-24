@@ -10,7 +10,7 @@ use super::super::Shaped;
 use super::super::shaped::WingShare;
 use super::folded::{Flank, Places};
 use super::kinds::Kind;
-use super::sheet::{Point, Sheet, quad};
+use super::sheet::{BELOW, Point, Sheet, quad};
 use super::wing::{ALL, Column, ON_ARM, ON_FOREARM};
 use crate::common::rig::WingBone::{self, Arm, Forearm};
 
@@ -81,7 +81,7 @@ pub(super) fn build(wings: &mut Shaped, layout: &Layout) {
     for side in Side::BOTH {
         let over = |point: &Point| mirrored(point, side);
         let sheet = (columns.iter()).map(|column| column.iter().map(over).collect());
-        Sheet(sheet.collect()).add(wings, half * THICK, &UNDER, |column, _| {
+        Sheet(sheet.collect()).add(wings, half * THICK, (&UNDER, BELOW), |column, _| {
             // Slack in the middle of each fold.
             SKIN[(column / 3) % 2]
         });

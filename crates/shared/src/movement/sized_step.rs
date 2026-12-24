@@ -2,7 +2,8 @@
 //! but their bodies are circles (free positions, PR 5). A slime also seeps
 //! under closed doors (`clearance::Footing::Seeps`, Bestiary plan PR 15); a
 //! flyer goes over water, holes and fences (`Footing::Flies`, PR 17); a fish
-//! keeps to water (`Footing::Aquatic`, PR 19).
+//! keeps to water (`Footing::Aquatic`, PR 19); a swan swims deep water as it
+//! walks (`Footing::Swims`).
 
 use super::{Step, mob_can_stand};
 use crate::clearance::{Footing, check_segment_by, swims_in, under_door};
@@ -52,7 +53,7 @@ pub fn mob_step_sized_by(
 /// under a closed door too (`clearance::under_door`); one flying over water,
 /// lava, holes and fences (`Cell::is_jumpable`; never a World Gate, a wall or
 /// a closed door); a fish only in water (`clearance::swims_in`), never on
-/// land. Good swimmers and floating mobs keep to the plain rule for now.
+/// land; a swan deep water too. Floating mobs keep to the plain rule for now.
 pub fn mob_can_stand_by(level: &Level, footing: Footing, x: i64, y: i64) -> bool {
     if footing == Footing::Aquatic {
         return swims_in(level, x, y);
@@ -61,7 +62,8 @@ pub fn mob_can_stand_by(level: &Level, footing: Footing, x: i64, y: i64) -> bool
         || match footing {
             Footing::Seeps => under_door(level, x, y),
             Footing::Flies => level.cell(x, y).is_jumpable(),
-            Footing::Walks | Footing::Swims | Footing::Floats | Footing::Aquatic => false,
+            Footing::Swims => level.cell(x, y).is_deep_water(),
+            Footing::Walks | Footing::Floats | Footing::Aquatic => false,
         }
 }
 

@@ -63,6 +63,7 @@ mod made;
 mod mob_blows;
 mod mob_caster;
 mod moves;
+mod nearest_free;
 mod noise;
 #[cfg(test)]
 mod noise_tests;
@@ -86,6 +87,8 @@ mod stagger;
 mod stagger_tests;
 mod steps;
 mod suited;
+#[cfg(test)]
+mod swim_tests;
 mod sync;
 mod target;
 mod tell;
@@ -134,7 +137,8 @@ pub(crate) use mob_blows::mob_out_of_position;
 pub(crate) use mob_caster::{
     mob_caster, mob_unfriendly_to, restore_mob_mana, spend_mob_mana, turn_mob_to,
 };
-use moves::{Taken, act, nearest_free, take_step};
+use moves::{Taken, act, take_step};
+use nearest_free::nearest_free;
 pub(crate) use noise::make_noise;
 use notice::{Maps, Someone, Spot, cells_apart, everyone_playing};
 pub(crate) use populations::{Populations, arena_view};

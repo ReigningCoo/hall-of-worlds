@@ -1,6 +1,7 @@
 //! Wild birds and bats (Bestiary plan PR 18): crows, ravens, eagles, hawks,
-//! owls and vultures, and bats, from the creature research
-//! (`docs/context/research-creatures.md`). All of them fly
+//! owls and vultures, mute swans, and bats, from the creature research
+//! (`docs/context/research-creatures.md`). All but the
+//! swans, which swim on the water (`shared::swim::paddles`), fly
 //! (`shared::flight::flies`). Bats are bigger than most real ones (a flying
 //! fox's size), so they are worth a fight. Attributes, skills and weights are
 //! first guesses, a neutral adult's, as the kept birds' are.
@@ -119,6 +120,22 @@ pub(super) const VULTURE: CreatureDef = flyer(
     &[("survival/observation", level_practice(5))],
     DAY,
     FEATHERED,
+);
+
+/// Mute swans (about 11 kg): slow on land, at home on the water, their wings
+/// striking hard.
+pub(super) const MUTE_SWAN: CreatureDef = flyer(
+    "Mute swan",
+    11_000,
+    Size::Small,
+    70,
+    [55, 60, 55, 20],
+    &[
+        ("athletics/swimming", level_practice(10)),
+        ("survival/observation", level_practice(3)),
+    ],
+    DAY,
+    &[Trait::FeatherColour],
 );
 
 /// Bats (about 1 kg, a flying fox's size): furred, on leather wings, out by

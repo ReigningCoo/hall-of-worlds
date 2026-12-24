@@ -55,6 +55,10 @@ pub(super) struct Walker {
     still_for: f32,
     /// How high it flies now, eased, in the model's millimetres (`flight`).
     pub aloft: f32,
+    /// How much a swan sits in the water rather than stands, and how far its wings are
+    /// raised: 0 to 1, eased (`swan`).
+    pub afloat: f32,
+    pub raised: f32,
 }
 
 impl Walker {
@@ -71,6 +75,8 @@ impl Walker {
             legs: Vec::new(),
             still_for: 0.0,
             aloft: 0.0,
+            afloat: 0.0,
+            raised: 0.0,
         }
     }
 

@@ -1,6 +1,6 @@
 //! Kept birds from the livestock research (`docs/context/research-livestock.md`,
-//! livestock plan PR 5): ducks, Muscovy ducks, geese, turkeys, guineafowl, pigeons
-//! and quail (chickens are in `bodies.rs`). Their rows in `shared::livestock`
+//! livestock plan PR 5): chickens, ducks, Muscovy ducks, geese, turkeys, guineafowl, pigeons
+//! and quail. Their rows in `shared::livestock`
 //! name these kinds (the Muscovy's is a variant of the duck's); their bodies'
 //! looks are `shared::body::BEASTS`. Attributes, skills and weights are first
 //! guesses, a neutral adult's, as the chicken's are.
@@ -38,6 +38,16 @@ const fn bird(
         looks: &[Trait::FeatherColour, Trait::Markings],
     }
 }
+
+/// The chicken; `CHICKEN` is its body's places.
+pub(super) const HEN: CreatureDef = bird(
+    "Chicken",
+    2_500,
+    Size::Tiny,
+    70,
+    [10, 80, 20, 10],
+    &[("gathering/foraging", 27_000)],
+);
 
 /// Ducks (about 3 kg): waddling on land, at home on water.
 pub(super) const DUCK: CreatureDef = bird(

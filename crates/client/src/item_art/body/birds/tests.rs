@@ -21,7 +21,7 @@ fn birds() -> Vec<(String, Layout)> {
             }
         }
     }
-    assert_eq!(birds.len(), 15 * 4);
+    assert_eq!(birds.len(), 16 * 4);
     birds
 }
 

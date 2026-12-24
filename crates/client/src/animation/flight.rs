@@ -13,7 +13,7 @@ use super::pose::Pose;
 use crate::common::Rig;
 use crate::common::rig::JointRole;
 
-mod wings;
+pub(super) mod wings;
 
 /// How high a flyer flies, in the model's millimetres (first guesses).
 pub(super) const HIGH: f32 = 1500.0;

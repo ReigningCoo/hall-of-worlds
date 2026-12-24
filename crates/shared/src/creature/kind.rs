@@ -104,6 +104,9 @@ pub enum CreatureKind {
     Minotaur,
     /// A donkey sire's and a horse mare's sterile young.
     Mule,
+    /// A mute swan: the great white water bird of ponds, lakes and slow rivers,
+    /// swimming on the water in pairs and driving off anyone near its cygnets.
+    MuteSwan,
     /// A Muscovy duck: its own kind, sharing the duck's livestock row.
     MuscovyDuck,
     /// An ooze: a tall, slumping column of acid jelly, keeping a rough shape.

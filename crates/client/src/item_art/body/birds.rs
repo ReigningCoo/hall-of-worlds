@@ -16,6 +16,7 @@ mod eyes;
 mod feet;
 mod folded;
 pub(super) mod kinds;
+mod mask;
 mod membrane;
 mod ruff;
 mod sheet;
@@ -52,6 +53,9 @@ pub(super) fn details(
         crest::casque(details, layout, &shape);
         let coat = coat_colour(layout, colours);
         ruff::build(details, layout);
+        if let Some(bare) = Kind::of(layout).mask {
+            mask::build(details, &face, bare);
+        }
         eyes::build(details, layout, &face, (coat, colours.marks));
     }
     for leg in layout.limbs().filter(|leg| leg.side == Side::Left) {

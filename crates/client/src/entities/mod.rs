@@ -11,6 +11,7 @@ mod flash;
 mod health_bars;
 mod hover_name;
 mod last_fight;
+mod marked;
 mod morph;
 mod moving;
 mod names;
@@ -143,40 +144,7 @@ fn read_server(
                         hover_name::hover_name(look, group.me, &wording.0),
                     ))
                     .id();
-                if let Some(mark) = &look.mark {
-                    commands
-                        .entity(spawned)
-                        .insert(crate::common::StaffMark(mark.shown().to_owned()));
-                }
-                if look.light > shared::dungeon::CARRIED_LIGHT {
-                    // A burning lantern: others see by it too.
-                    commands.entity(spawned).insert(crate::common::LightSource {
-                        radius: look.light,
-                        colour: crate::common::LANTERN_COLOUR,
-                        darkvision: 0,
-                    });
-                }
-                if look.sneaking {
-                    commands.entity(spawned).insert(crate::common::Sneaks);
-                }
-                if let Some(flight) = look.flight {
-                    commands
-                        .entity(spawned)
-                        .insert(crate::common::Flies(flight));
-                }
-                if let Some(title) = &look.title {
-                    // The inn's folk: a click or tap talks to them (`talk`).
-                    let occupied = crate::common::Occupied(title.occupation);
-                    (commands.entity(spawned)).insert((occupied, crate::common::Clickable));
-                }
-                if look.void {
-                    commands.entity(spawned).insert(crate::common::VoidSkin);
-                }
-                if let Some(boss) = &look.boss {
-                    commands
-                        .entity(spawned)
-                        .insert(boss_look::SeenBoss(boss.clone()));
-                }
+                marked::mark(&mut commands, spawned, look);
                 let picture = drawing.dressed_at(
                     look.kind,
                     (look.gender, look.stage, look.size),

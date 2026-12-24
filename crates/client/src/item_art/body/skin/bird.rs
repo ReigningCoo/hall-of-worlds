@@ -60,6 +60,11 @@ pub(in crate::item_art::body) fn behind(layout: &Layout) -> f32 {
     (room / down.max(1.0)).min(-BODY[0][0])
 }
 
+/// How much of a heaped back there is this far along the body.
+fn heaped(along: f32) -> f32 {
+    (1.0 - ((along - 0.25) / 0.75).powi(2)).max(0.0)
+}
+
 /// The body alone.
 pub(super) fn trunk(blend: &mut Blend, layout: &Layout) {
     let axes = Axes::of(layout);
@@ -79,7 +84,8 @@ pub(super) fn trunk(blend: &mut Blend, layout: &Layout) {
         // A chick on its short legs is not on the ground.
         belly: (breast * deep as f32 * build.breast_at(along)).min(room(along.max(-behind) * long))
             as i32,
-        back: (back * deep as f32) as i32,
+        // Highest over the hips, down to the usual by the neck and the tail.
+        back: (back * deep as f32 * (1.0 + (build.back - 1.0) * heaped(along))) as i32,
     });
     let solid = Ringed::new(axes.at(0.0), axes.along, axes.front, &rings);
     blend.add(Solid::Ringed(solid), 1.0);

@@ -11,7 +11,7 @@ use super::super::Shaped;
 use super::super::shaped::WingShare;
 use super::folded::{Flank, Places};
 use super::kinds::{Kind, Wing};
-use super::sheet::{Point, Sheet};
+use super::sheet::{BELOW, Point, Sheet};
 use crate::common::rig::WingBone::{self, Arm, Forearm, Hand, Inner, Outer};
 
 /// Feathers on the upper arm, the forearm and the hand.
@@ -35,6 +35,9 @@ const BARRED: [f32; 6] = [0.0, 0.34, 0.45, 0.66, 0.77, 1.0];
 const BARS: [usize; 2] = [1, 3];
 /// Those its underside has.
 const UNDER: [usize; 3] = [0, 3, 5];
+
+/// A bird's all of one colour: only enough to tell a feather from the next.
+pub(super) const EVEN: [u8; 2] = [255, 249];
 
 /// How thick a wing is, in the chest's half width.
 const THICK: f32 = 0.05;
@@ -69,14 +72,23 @@ pub(super) fn build(feathers: &mut Shaped, layout: &Layout) {
             }
         };
         let columns = (left.iter()).map(|column| column.iter().map(mirrored).collect());
-        Sheet(columns.collect()).add(feathers, flank.half.x * THICK, &UNDER, |column, row| {
-            // Long feathers darker than those by the body.
-            let deep = if column / 2 < ON_ARM + 2 { 0.45 } else { 1.0 };
-            if wing.bars && BARS.contains(&row) && column / 2 < ON_ARM + ON_FOREARM {
-                return 92;
-            }
-            255 - (f32::from(255 - ROWS[row].2) * deep) as u8 - [0, 14][column / 2 % 2]
-        });
+        let below = if wing.even { EVEN[1] } else { BELOW };
+        Sheet(columns.collect()).add(
+            feathers,
+            flank.half.x * THICK,
+            (&UNDER, below),
+            |column, row| {
+                if wing.even {
+                    return EVEN[column / 2 % 2];
+                }
+                // Long feathers darker than those by the body.
+                let deep = if column / 2 < ON_ARM + 2 { 0.45 } else { 1.0 };
+                if wing.bars && BARS.contains(&row) && column / 2 < ON_ARM + ON_FOREARM {
+                    return 92;
+                }
+                255 - (f32::from(255 - ROWS[row].2) * deep) as u8 - [0, 14][column / 2 % 2]
+            },
+        );
     }
 }
 

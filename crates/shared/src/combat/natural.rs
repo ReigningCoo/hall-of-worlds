@@ -30,6 +30,9 @@ pub enum Natural {
     Beak,
     /// A bird's spurs or talons.
     Spurs,
+    /// A swan's wings beaten at whoever comes too near: blunt, by the hard
+    /// bend of the wing.
+    Wings,
     /// A scorpion's sting.
     Sting,
     /// A constrictor's coils thrown round its prey and squeezing: blunt, and
@@ -49,6 +52,7 @@ impl Natural {
             | Natural::Butt
             | Natural::Hooves
             | Natural::Coils
+            | Natural::Wings
             | Natural::Acid => Split::BLUNT,
             Natural::Claws => Split::new(800, 150, 50),
             Natural::Bite => Split::new(300, 600, 100),
@@ -79,7 +83,7 @@ impl Natural {
     pub const fn harm(self) -> u64 {
         match self {
             Natural::Fist | Natural::Foot | Natural::Acid => 1000,
-            Natural::Butt | Natural::Coils => 1100,
+            Natural::Butt | Natural::Coils | Natural::Wings => 1100,
             Natural::Claws | Natural::Antlers | Natural::Sting => 1200,
             Natural::Bite | Natural::Horns | Natural::Tusks | Natural::Hooves => 1300,
             Natural::Spurs => 900,
