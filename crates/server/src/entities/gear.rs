@@ -284,6 +284,10 @@ pub(super) fn forget_spawn(
     if kept_with == SiteId::Wilderness {
         super::wild::touched(world, gone.home);
     }
+    // One fewer of its block's about, so the block isn't thought still full.
+    if place.0 == SiteId::Wilderness && gone.is_kept() {
+        world.wilderness.gone(gone.home);
+    }
     // What it had is saved with the level it belongs on, wherever it has got to.
     // One not kept (developer tools', a quest's extras) is never marked dead.
     let kept = gone.is_kept();

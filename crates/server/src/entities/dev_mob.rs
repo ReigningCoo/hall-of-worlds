@@ -134,10 +134,8 @@ fn create_mob(
         spawn.coins = 0;
     }
     spawn.void = order.void;
-    let most = population.mobs.iter().map(|mob| mob.number).max();
-    spawn.number = most
-        .filter(|&n| n >= DEV_MOB_NUMBERS)
-        .map_or(DEV_MOB_NUMBERS, |n| n + 1);
+    let made = population.mobs.iter().filter(|mob| mob.is_dev_made());
+    spawn.number = (made.map(|mob| mob.number).max()).map_or(DEV_MOB_NUMBERS, |n| n + 1);
     let carrying = dressed(
         spawn.kind,
         &spawn.attributes,

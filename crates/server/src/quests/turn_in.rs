@@ -79,7 +79,7 @@ pub(crate) fn turn_in(
             id,
             ending: quest.ending.clone(),
         }))
-        && log::tell_changed(client, world, id)
+        && log::tell_handed_in(client, world, &quest)
         && tell_markers(client, world, id.town, now)
 }
 

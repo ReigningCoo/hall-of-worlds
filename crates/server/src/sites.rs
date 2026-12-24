@@ -35,6 +35,7 @@ mod place;
 mod place_name;
 mod plants;
 mod quest_dots;
+mod quest_ground;
 mod quest_place;
 mod reach;
 mod remembered;
@@ -90,6 +91,7 @@ pub(crate) use plants::{
     PlantChange, keep_harvest, picked_of, plant_key, put_plants, set_picked, share_plants,
     site_plants,
 };
+pub(crate) use quest_ground::QuestGround;
 pub(crate) use quest_place::{QuestPlace, beside_giver, town_buildings};
 pub(crate) use sight::update_sight;
 pub(super) use sight::{forget_level, reveal_level, truesight_changed};

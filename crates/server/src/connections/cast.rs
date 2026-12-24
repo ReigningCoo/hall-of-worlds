@@ -237,6 +237,16 @@ pub(super) fn land_cast(client: &mut Client, world: &ServerWorld) -> bool {
     true
 }
 
+/// Ends whatever `client` is casting or was about to, telling them if a spell
+/// had begun: they have died.
+pub(super) fn stop(client: &mut Client) {
+    (client.casting.asked, client.casting.item) = (None, None);
+    if client.casting.running.take().is_some() {
+        client.link.send(&ServerMessage::CastEnded);
+        client.tell_cast(CastNews::Over);
+    }
+}
+
 /// A wind-up called off: a spell's goes with it.
 pub(super) fn call_off(client: &mut Client, act: Act) {
     if matches!(act, Act::Cast) && client.casting.running.take().is_some() {

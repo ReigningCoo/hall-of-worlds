@@ -117,5 +117,19 @@ pub(super) fn credit_kills(clients: &mut [Client], world: &mut ServerWorld) {
     }
 }
 
+/// For tests: a mob on the client's level dies by their hand, and it counts.
+#[cfg(test)]
+pub(crate) fn killed_by(client: &mut Client, world: &mut ServerWorld, mob: Id) {
+    let place = client.visit.as_ref().expect("on a level").population();
+    let now = world.action_clock.ticks();
+    let population = world.populations.0.get_mut(&place).expect("in use");
+    let one = population.mobs.iter_mut().find(|one| one.id == mob);
+    one.expect("about")
+        .harmed_by
+        .harmed(client.entity_id(), now);
+    super::gear::bury(world, place, place.1, mob, true);
+    credit_kills(std::slice::from_mut(client), world);
+}
+
 #[cfg(test)]
 mod tests;

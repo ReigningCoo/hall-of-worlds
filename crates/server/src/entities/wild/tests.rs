@@ -160,6 +160,23 @@ fn a_block_left_alone_long_enough_brings_its_dead_back() {
 }
 
 #[test]
+fn a_block_whose_mob_was_killed_has_the_rest_back_after_a_while() {
+    let mut test = exploring();
+    let place = test.client.visit.as_ref().unwrap().population();
+    let before = mobs_about(&test);
+    let dead: Vec<_> = before.iter().copied().step_by(2).collect();
+    for &mob in &dead {
+        super::super::gear::bury(&mut test.world, place, 0, mob, true);
+    }
+    leave_and_forget(&mut test);
+    assert!(test.world.wilderness.areas.living.is_empty());
+    test.send(&[ClientMessage::Down]);
+    areas_tick(&mut test);
+    let left = before.into_iter().filter(|mob| !dead.contains(mob));
+    assert_eq!(mobs_about(&test), left.collect());
+}
+
+#[test]
 fn wild_areas_save_no_scent_or_chasers() {
     let mut test = exploring();
     test.world.save_mobs();

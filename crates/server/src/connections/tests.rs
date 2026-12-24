@@ -4,7 +4,6 @@ use super::waiting::MOST_WAITING;
 use crate::ServerWorlds;
 use crate::accounts::{Accounts, LoginKey};
 use crate::ground::{self};
-use crate::sites::{self};
 use crate::{ServerOptions, ServerWorld};
 use shared::creature::CreatureKind;
 use shared::id::Id;
@@ -269,9 +268,7 @@ impl TestClient {
     /// The client leaves: saves it (as `handle_messages` does), and
     /// returns the world.
     pub fn leave(mut self) -> ServerWorld {
-        sites::leave(&self.client, &mut self.world);
-        self.client.save(&mut self.world);
-        self.world.save_sites();
+        self.client.disconnect(&mut self.world);
         self.world
     }
 }

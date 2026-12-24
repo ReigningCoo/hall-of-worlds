@@ -72,18 +72,16 @@ pub(super) fn site_mobs(world: &mut ServerWorld, block: BlockPos, shift: i64) ->
 /// numbers of those still about in an area are given, for it to leave out.
 pub(crate) fn take_site_mobs_back(world: &mut ServerWorld, id: SiteId) -> BTreeSet<u32> {
     let maps = &mut world.wilderness;
+    let mut home = Vec::new();
     for (mobs, _) in maps.areas.kept.values_mut() {
         for mob in mobs.extract_if(.., |mob| mob.kept_in == Some(id)) {
-            let home = maps.wild.block_of(mob.home.0, mob.home.1);
-            if let Some(count) = maps.areas.living.get_mut(&home) {
-                *count = count.saturating_sub(1);
-                if *count == 0 {
-                    maps.areas.living.remove(&home);
-                }
-            }
+            home.push(mob.home);
         }
     }
     maps.areas.kept.retain(|_, (mobs, _)| !mobs.is_empty());
+    for home in home {
+        maps.gone(home);
+    }
     world
         .populations
         .0

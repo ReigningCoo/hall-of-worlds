@@ -102,3 +102,53 @@ fn ironman_is_deleted_once_the_mobs_turn_is_done() {
         ServerMessage::Characters { list, can_create: true, .. } if list.is_empty()
     )));
 }
+
+#[test]
+fn a_spell_begun_ends_with_its_caster_who_can_cast_again() {
+    use shared::protocol::{ClientMessage, SpellbookAsk};
+    use shared::spell::{SpellKey, heal_spell};
+
+    let (mut test, _) = beside(CreatureKind::Kobold);
+    let heal = heal_spell();
+    let ask = ClientMessage::Spellbook(SpellbookAsk::Cast {
+        spell: SpellKey::of(&heal),
+        target: None,
+    });
+    let began = |told: &[ServerMessage]| {
+        (told.iter()).any(|message| matches!(message, ServerMessage::AbilityStarted { .. }))
+    };
+    assert!(began(&test.send(std::slice::from_ref(&ask))));
+    let tick = test.world.action_clock.ticks();
+    super::struck::killed(&mut test.client, &mut test.world, tick);
+    let told: Vec<_> = std::iter::from_fn(|| test.end.receive().unwrap()).collect();
+    assert!(told.contains(&ServerMessage::CastEnded));
+    // On the world map, whole again and rested.
+    test.world.action_clock.advance(400);
+    assert!(began(&test.send(&[ask])));
+}
+
+#[test]
+fn dying_ends_what_was_laid_on_them() {
+    use shared::bonus::{Effect, EndsOn, Source};
+    use shared::spell::{FRIGHTENED, HASTED};
+
+    let (mut test, _) = beside(CreatureKind::Kobold);
+    let laid = |source| Effect {
+        source,
+        bonuses: Vec::new(),
+        start: 0,
+        end: Some(1_000_000),
+        ends_on: EndsOn::NOTHING,
+    };
+    let coated = Source::Coated(shared::coating::Wound::Draining);
+    let sheet = &mut test.client.sheet;
+    (sheet.effects.0).extend([Source::Spell(HASTED), coated].map(laid));
+    sheet.later.add(laid(Source::Spell(FRIGHTENED)), true);
+    let tick = test.world.action_clock.ticks();
+    super::struck::killed(&mut test.client, &mut test.world, tick);
+    let left: Vec<_> = (test.client.sheet.effects.0.iter())
+        .map(|effect| effect.source)
+        .collect();
+    assert_eq!(left, vec![Source::Spell(HASTED)]);
+    assert!(test.client.sheet.later.is_empty());
+}

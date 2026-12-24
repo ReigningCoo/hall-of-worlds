@@ -7,6 +7,7 @@
 //! rounded once, so nothing builds up from adding and taking away a piece at a
 //! time. Integers only: amounts are thousandths.
 
+mod death;
 mod eating;
 mod effect;
 mod effects;

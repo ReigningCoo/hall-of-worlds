@@ -1,4 +1,4 @@
-//! Quest mobs on coming to a site level (owner): the poi's boss comes back if
+//! Quest mobs on coming to a site level, or a site's set into the wilderness (owner): the poi's boss comes back if
 //! it is down and the character is on its step or hasn't killed it, and a
 //! "Slay" step brings extras of its kind until there are enough for what the
 //! character still needs.
@@ -13,27 +13,30 @@ use crate::ServerWorld;
 use crate::connections::Client;
 
 /// The boss and extras for the level the player has just come to.
-pub(super) fn quest_mobs(client: &Client, world: &mut ServerWorld) {
+pub(super) fn quest_mobs(client: &mut Client, world: &mut ServerWorld) {
     let Some(visit) = &client.visit else {
         return;
     };
     // A quest's own dungeon has its creatures from the start, and no boss.
-    if visit.is_wilderness() || matches!(visit.id(), crate::storage::SiteId::Quest { .. }) {
-        return;
-    }
-    let (Some(poi), Some(site)) = (visit.poi().copied(), visit.site()) else {
+    let Some(place) = visit.quest_place().filter(|at| at.dungeon.is_none()) else {
         return;
     };
-    let levels = site.levels();
-    let place = visit.population();
-    let book = &client.character.quests;
-    if let Some(boss) = boss_quest(world, poi.chunk)
-        && regard(world, book, boss).brings_back()
-    {
-        world.bring_back_boss(place, &poi, levels);
+    let chunk = place.poi.chunk;
+    let boss = (place.deepest.then(|| boss_quest(world, chunk)).flatten())
+        .is_some_and(|boss| regard(world, &client.character.quests, boss).brings_back());
+    let wanted = kills_wanted(client, world, chunk);
+    if !boss && wanted.is_empty() {
+        return;
     }
-    for (kind, wanted) in kills_wanted(client, world, poi.chunk) {
-        world.top_up(place, &poi, kind, wanted);
+    let Some(ground) = visit.quest_ground(world) else {
+        return;
+    };
+    if boss {
+        world.bring_back_boss(&ground);
+    }
+    for want in wanted {
+        let seen = |(x, y)| client.visit.as_mut().is_some_and(|v| v.can_see(x, y));
+        world.top_up(&ground, want, seen);
     }
 }
 

@@ -135,12 +135,16 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
         if let (Some(level), Some(visit)) = (here, &mut client.visit)
             && let Some(population) = world.populations.0.get(&level)
         {
-            // Its site's quest boss, as everyone sees it.
-            let has_boss = population.mobs.iter().any(super::Mob::is_boss);
-            let boss = (visit.poi().filter(|_| has_boss)).map(|poi| shared::mob::BossLook {
-                boss: shared::quest::boss_of(poi),
-                tier: shared::quest::boss_tier(poi),
-            });
+            // A site's quest boss, as everyone sees it.
+            let of_site = visit.poi().copied();
+            let boss_look = |mob: &super::Mob| {
+                let home = || world.pois.in_chunk(mob.home_chunk(level.0)?);
+                let poi = of_site.or_else(home)?;
+                Some(shared::mob::BossLook {
+                    boss: shared::quest::boss_of(&poi),
+                    tier: shared::quest::boss_tier(&poi),
+                })
+            };
             let mine = |mob: &&super::Mob| mob.seen_by.is_none_or(|id| id == me_id);
             for mob in population.mobs.iter().filter(mine) {
                 if detect || (visit.can_see(mob.position.0, mob.position.1) && ahead(mob.spot)) {
@@ -158,7 +162,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                         worn: mob.shown.clone(),
                         mark: None,
                         heading: mob.heading,
-                        boss: boss.clone().filter(|_| mob.is_boss()),
+                        boss: mob.is_boss().then(|| boss_look(mob)).flatten(),
                         void: mob.void,
                         stage: stage_of(mob.kind, mob.id, minutes),
                         // Mobs carry no light: they have no darkness rule yet.

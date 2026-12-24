@@ -105,8 +105,10 @@ fn keep(world: &mut ServerWorld, mobs: Vec<Mob>) {
     let now = Instant::now();
     let maps = &mut world.wilderness;
     // Someone escorted isn't kept: it comes back by its quester (`escortee`);
-    // nor is a companion, kept with its owner (`companion`).
-    for mob in (mobs.into_iter()).filter(|mob| mob.escort.is_none() && mob.companion.is_none()) {
+    // nor is a companion, kept with its owner (`companion`), nor a quest's
+    // extras.
+    let stays = |mob: &Mob| mob.escort.is_none() && mob.companion.is_none() && !mob.is_extra();
+    for mob in mobs.into_iter().filter(stays) {
         let block = maps.wild.block_of(mob.position.0, mob.position.1);
         let kept = maps
             .areas
@@ -133,14 +135,8 @@ pub(super) fn forget_old(world: &mut ServerWorld, now: Instant) {
         let Some((mobs, _)) = maps.areas.kept.remove(&block) else {
             continue;
         };
-        for mob in mobs {
-            let home = maps.wild.block_of(mob.home.0, mob.home.1);
-            if let Some(count) = maps.areas.living.get_mut(&home) {
-                *count = count.saturating_sub(1);
-                if *count == 0 {
-                    maps.areas.living.remove(&home);
-                }
-            }
+        for mob in mobs.iter().filter(|mob| mob.is_kept()) {
+            maps.gone(mob.home);
         }
     }
 }
@@ -198,6 +194,7 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
             let spawn = shared::mob::Spawn { position, ..spawn };
             Mob {
                 memory: record.map_or_else(Memory::default, |r| r.memory.clone()),
+                wild: true,
                 ..Mob::new(id, &spawn, &carrying, 0)
             }
         })

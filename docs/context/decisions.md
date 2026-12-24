@@ -2588,3 +2588,7 @@ Phones come back by `hallofworlds://login` (RFC 8252's other way for native apps
 Owner-approved plan (Claude's numbers, listed in `server.md`). The server serves its ports with its own small accept loop over hyper instead of `axum::serve`, so that a connection has its place, and its time to ask, from the moment it is accepted. Connections are counted in all and by public address, never by private ones (Docker, a router or a tunnel may bring many players in by one), and behind a proxy not by address at all unless the host names the header their proxy sets: guessing at forwarded addresses would let anyone choose theirs, and counting the proxy would shut players out. What a client sends too fast waits rather than being dropped, first between ticks and then in its socket, so a slow moment costs nobody their connection. A login on a provider's website may take the 11 minutes it has, and 13 are allowed.
 
 In a browser each server has its own guest token, as natively. The page's own server keeps the one it had, and servers already in Connect's list were given it once, so nobody's guest was lost.
+
+## 2026-12-24: What dying ends, and what waits while logged out
+
+Dying ends what was killing the character or was laid on them to harm them (`Effect::ends_at_death`), and a cast under way; what helps them runs on. A deadly fungus's poison waits while its eater is logged out (owner), started or not, so nobody dies while away; other effects run on by real time as before, and other poisons never take the last point.

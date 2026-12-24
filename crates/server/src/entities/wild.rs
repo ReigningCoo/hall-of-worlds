@@ -9,6 +9,7 @@
 //! wilderness's level 0).
 
 mod blocks;
+mod living;
 mod resets;
 mod site_mobs;
 mod trails;

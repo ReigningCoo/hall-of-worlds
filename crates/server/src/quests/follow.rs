@@ -133,15 +133,16 @@ fn arrive(client: &mut Client, world: &mut ServerWorld, place: Option<QuestPlace
     }
 }
 
-/// The player shared in `kill`: steps counting its kind on its level's site
+/// The player shared in `kill`: steps counting its kind at its site
 /// move on, and towns round about think better of them if it was hostile.
 pub(crate) fn killed(client: &mut Client, world: &mut ServerWorld, kill: &crate::entities::Kill) {
-    let (kind, site, boss) = (kill.kind, kill.place.0, kill.boss);
-    let dungeon = match site {
+    let (kind, boss) = (kill.kind, kill.boss);
+    let dungeon = match kill.place.0 {
         SiteId::Quest { quest, .. } => Some(quest),
         _ => None,
     };
-    let site = match site {
+    // Its own site's, wherever it was killed: about in the wilderness too.
+    let site = match kill.home {
         SiteId::Poi(chunk) => Some(chunk),
         _ => None,
     };

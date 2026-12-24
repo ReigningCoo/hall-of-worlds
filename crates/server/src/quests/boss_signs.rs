@@ -3,11 +3,13 @@
 //! its step, none once dealt with. Sent as `QuestNews::Bosses` when it changes.
 
 use shared::id::Id;
+use shared::poi::ChunkPos;
 use shared::protocol::{BossMark, QuestNews, ServerMessage};
 
 use super::bosses::{boss_quest, regard};
 use crate::ServerWorld;
 use crate::connections::Client;
+use crate::entities::Mob;
 
 /// Sends the signs over the bosses in sight, if they have changed. `false` if
 /// the client has gone.
@@ -34,27 +36,36 @@ fn bosses_seen(client: &Client, world: &mut ServerWorld) -> Vec<BossMark> {
     sign.map(|sign| BossMark { id, sign }).into_iter().collect()
 }
 
-/// The quest boss on the player's level they have been told of, with its
-/// site's poi.
-pub(super) fn boss_in_sight(
+/// A quest boss on the player's level they have been told of, with its site's
+/// poi: only one of the poi in `chunk`, if given.
+fn boss_seen<'a>(
     client: &Client,
-    world: &ServerWorld,
-) -> Option<(Id, shared::poi::ChunkPos)> {
+    world: &'a ServerWorld,
+    chunk: Option<ChunkPos>,
+) -> Option<(&'a Mob, ChunkPos)> {
     let visit = client.visit.as_ref()?;
-    let chunk = visit.poi()?.chunk;
-    let population = world.populations.0.get(&visit.population())?;
-    let boss = population.mobs.iter().find(|mob| mob.is_boss())?;
-    client
-        .seen_entities
-        .contains_key(&boss.id)
-        .then_some((boss.id, chunk))
+    let place = visit.population();
+    let mobs = world.populations.0.get(&place)?.mobs.iter();
+    mobs.filter(|mob| mob.is_boss() && client.seen_entities.contains_key(&mob.id))
+        .filter_map(|mob| {
+            let at = visit.poi().map(|poi| poi.chunk);
+            Some((mob, at.or_else(|| mob.home_chunk(place.0))?))
+        })
+        .find(|&(_, at)| chunk.is_none_or(|chunk| chunk == at))
 }
 
-/// The cell of the quest boss on the player's level, while in sight: its dot.
-pub(super) fn boss_cell(client: &Client, world: &ServerWorld) -> Option<(i64, i64)> {
-    let (id, _) = boss_in_sight(client, world)?;
-    let visit = client.visit.as_ref()?;
-    let population = world.populations.0.get(&visit.population())?;
-    let boss = population.mobs.iter().find(|mob| mob.id == id)?;
-    Some(boss.position)
+/// Which quest boss the player sees, with its site's poi.
+pub(super) fn boss_in_sight(client: &Client, world: &ServerWorld) -> Option<(Id, ChunkPos)> {
+    let (boss, chunk) = boss_seen(client, world, None)?;
+    Some((boss.id, chunk))
+}
+
+/// The cell of the quest boss the player sees (of the poi in `chunk`, if
+/// given): its dot.
+pub(super) fn boss_cell(
+    client: &Client,
+    world: &ServerWorld,
+    chunk: Option<ChunkPos>,
+) -> Option<(i64, i64)> {
+    Some(boss_seen(client, world, chunk)?.0.position)
 }

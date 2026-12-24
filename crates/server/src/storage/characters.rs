@@ -25,6 +25,8 @@ pub struct Everywhere {
     pub gates: BTreeSet<u32>,
     /// `CharacterSave::playtime`.
     pub playtime: u64,
+    /// `CharacterSave::saved_at`.
+    pub saved_at: Option<u64>,
     /// `CharacterSave::action_bar`.
     pub action_bar: ActionBar,
     /// `CharacterSave::difficulty`.
@@ -129,6 +131,11 @@ impl Storage {
         Ok(self.character(id)?.map_or(0, |save| save.playtime))
     }
 
+    /// The action tick a character was last saved at, if its save says.
+    pub fn load_saved_at(&self, id: &CharacterId) -> Result<Option<u64>, String> {
+        Ok(self.character(id)?.and_then(|save| save.saved_at))
+    }
+
     /// A character's action bar (a new character's if they are new).
     pub fn load_action_bar(&self, id: &CharacterId) -> Result<ActionBar, String> {
         Ok(self
@@ -223,6 +230,7 @@ impl Storage {
                     sheet: everywhere.sheet,
                     gates: everywhere.gates,
                     playtime: everywhere.playtime,
+                    saved_at: everywhere.saved_at,
                     action_bar: everywhere.action_bar,
                     difficulty: everywhere.difficulty,
                     shown_as: everywhere.shown_as,

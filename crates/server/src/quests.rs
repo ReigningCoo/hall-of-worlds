@@ -62,7 +62,7 @@ pub(crate) use dungeon_entrance::{entrance_in, entrance_near};
 pub(crate) use dungeon_share::{Copies, credit_mates, note_copies};
 pub(crate) use escort::{escortee_killed, world_gait};
 pub(crate) use escort_look::world_look as escort_on_world_map;
-pub(crate) use finds::{Find, find_here, picked_up};
+pub(crate) use finds::{Find, find_here, find_spot, picked_up};
 pub(crate) use follow::{Seen, follow, killed};
 pub(crate) use hirelings::{board_today, note_hired, tell_board};
 pub(crate) use planet_log::answer_planet_logs;
@@ -145,6 +145,8 @@ mod parcel_tests;
 mod planets_tests;
 #[cfg(test)]
 mod prize_tests;
+#[cfg(test)]
+mod set_in_tests;
 #[cfg(test)]
 mod stage_tests;
 #[cfg(test)]

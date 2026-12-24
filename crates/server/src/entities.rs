@@ -128,6 +128,8 @@ pub(super) use gear::{give, give_within, kill};
 pub(crate) use harmed::{Harmer, MobHit, harm_mob};
 use harmed_by::HarmedBy;
 pub(crate) use harmed_by::Kill;
+#[cfg(test)]
+pub(crate) use harmed_by::killed_by;
 pub(crate) use heal::{SpellMob, Viewer, heal_mob, mobs_for_spell};
 pub(crate) use inn_folk::{inn_mob, inn_mob_wearing};
 #[cfg(test)]
@@ -142,6 +144,7 @@ use nearest_free::nearest_free;
 pub(crate) use noise::make_noise;
 use notice::{Maps, Someone, Spot, cells_apart, everyone_playing};
 pub(crate) use populations::{Populations, arena_view};
+pub(crate) use quest_mobs::boss_spawn;
 pub(super) use run::run_mobs;
 pub(crate) use scent::Scents;
 pub(crate) use shot::{Shooter, ShotOnMob, lodge, pierce_mob, shoot_mob};
@@ -235,6 +238,9 @@ pub(crate) struct Mob {
     /// A site's own mob about in the wilderness: the site whose first level
     /// keeps it (`home_level` 0), its `home` in wilderness cells.
     kept_in: Option<SiteId>,
+    /// One of a wilderness block's own: its number may be any, so it says
+    /// nothing of what made it (`made.rs`).
+    wild: bool,
     /// Someone a quester escorts (`escortee`): never kept, friendly to all.
     escort: Option<Escortee>,
     /// A character's companion (`companion`): never kept, on its owner's side.
