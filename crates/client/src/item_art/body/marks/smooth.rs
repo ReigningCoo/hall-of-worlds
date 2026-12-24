@@ -23,9 +23,9 @@ struct Corner {
 
 /// The skin's triangles in the coat's colour and in the markings', the same surface.
 pub(super) fn split(body: &Body, marks: &Marks, skin: Shaped) -> (Shaped, Shaped) {
-    // A reptile's or a snake's markings are laid out along it, wide enough for its
+    // A reptile's, a snake's or a fish's markings are laid out along it, wide enough for its
     // triangles.
-    let by_place = body.reptile.is_some() || body.snake.is_some();
+    let by_place = body.reptile.is_some() || body.snake.is_some() || body.fish.is_some();
     let (dots, marks) = match by_place {
         true => (Dots::default(), marks),
         false => {

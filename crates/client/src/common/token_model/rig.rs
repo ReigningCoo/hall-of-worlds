@@ -125,9 +125,10 @@ pub struct Rig {
 }
 
 impl Rig {
-    /// Whether dying leaves it lying as it is rather than tipped onto its side: a snake.
+    /// Whether dying leaves it lying as it is rather than tipped onto its side: a snake,
+    /// or an ooze or a slime, which has no side to tip onto.
     pub fn lies_flat(&self) -> bool {
-        self.slither && !self.swims
+        (self.slither && !self.swims) || self.jelly
     }
 
     /// The joint whose bone is this body part.

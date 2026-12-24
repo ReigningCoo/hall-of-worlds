@@ -50,13 +50,15 @@ pub(super) fn collapse(
         let body = Body::of(rig);
         let count = rig.joints.len();
         let mut pose = Pose::rest(count);
-        if rig.lies_flat() {
+        if rig.slither && rig.lies_flat() {
             let fallen = lies.fallen(now);
             let over = PI * fallen * fallen * (3.0 - 2.0 * fallen);
             let still = Walker::new(0.0);
             lie(&mut pose, &body, walker.unwrap_or(&still), over);
         }
-        collapse_pose(&body, count, lies.fallen(now)).over(&mut pose, rig, 1.0);
+        if !rig.jelly {
+            collapse_pose(&body, count, lies.fallen(now)).over(&mut pose, rig, 1.0);
+        }
         for &joint in anchor.joints() {
             let Ok((ModelJoint(at), mut transform)) = joints.get_mut(joint) else {
                 continue;
@@ -67,9 +69,23 @@ pub(super) fn collapse(
             let mut place = rig.rest_local(*at);
             if rig.joints[*at].parent.is_none() {
                 place += pose.lift;
+                if rig.jelly {
+                    transform.scale = sagged(lies.fallen(now));
+                }
             }
             transform.translation = place;
             transform.rotation = turn;
         }
     }
 }
+
+/// The scale of an ooze's or a slime's root joint by how far through its collapse it is:
+/// it sinks into a low heap, spreading as it does.
+fn sagged(fallen: f32) -> Vec3 {
+    let gone = fallen * fallen * (3.0 - 2.0 * fallen);
+    let wide = 1.0 + 0.2 * gone;
+    Vec3::new(wide, 1.0 - 0.6 * gone, wide)
+}
+
+#[cfg(test)]
+mod tests;
