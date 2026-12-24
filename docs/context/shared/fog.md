@@ -1,6 +1,6 @@
 # shared: fog
 
-Fog as a game rule (fog plan PR 2, `docs/context/fog.md`): how thick fog is on a cell, and what it does to sight and hearing. Where fog lies is kept on `dungeon::Level` (`dungeon/fog.rs`); the weather's outdoor fog (PR 3) is worked out by `shared::weather`'s `outdoors` and set by the server, the Fog spell comes in PR 4. Not how fog is drawn (client `dungeon_map`, PR 5).
+Fog as a game rule (fog plan PR 2, `docs/context/design/worlds.md`): how thick fog is on a cell, and what it does to sight and hearing. Where fog lies is kept on `dungeon::Level` (`dungeon/fog.rs`); the weather's outdoor fog (PR 3) is worked out by `shared::weather`'s `outdoors` and set by the server; the Fog spell sets spell fog. Not how fog is drawn (client `dungeon_map`, PR 5).
 
 ## Files
 

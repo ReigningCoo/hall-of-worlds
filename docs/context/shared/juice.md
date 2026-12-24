@@ -1,6 +1,6 @@
 # shared: juice
 
-Juice and cordial (drinks plan PR 3, `docs/context/drinks.md`): fruit pressed into juice with the oil press (Press Juice), how much juice a fruit gives, cordial poured from juice and water, and what drinking either does. The liquids are `potion::Liquid::{Juice, Cordial}` (by the fruit's key), held by casks, vessels and bottles like any other; fermenting them is later PRs'.
+Juice and cordial (drinks plan PR 3, `docs/context/design/food-gathering.md`): fruit pressed into juice with the oil press (Press Juice), how much juice a fruit gives, cordial poured from juice and water, and what drinking either does. The liquids are `potion::Liquid::{Juice, Cordial}` (by the fruit's key), held by casks, vessels and bottles like any other; fermenting them is later PRs'.
 
 ## Files
 

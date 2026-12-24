@@ -80,7 +80,7 @@ Alignment itself is in [characters](characters.md). For quests:
 - What fails a quest today: an escortee killed or gone home, and a bounty cleared by someone else.
 - **Dailies:** the one on offer is the current UTC day's, the same for everyone. A giver offers the next one 24 hours after the last was handed in. An accepted daily is kept until done, because players don't always control their time (owner).
 - **Coins** depend on the town's size (from 30 to 120 copper before anything else, first guess), the work, the distance and the place in the chain. Dailies pay half.
-- 20% of quests promise something extra: an item, training or a favour. Of these only recipe scrolls are given so far.
+- 20% of quests promise something extra: an item, training or a favour. Of these only recipe scrolls are given so far, which is to change: see the end of this page.
 - Rewards are all or nothing and go only into the inventory, never into the hands or onto the ground (owner). Without room, the quest waits at "?" and the giver says why.
 - What a prize is comes from the character and the quest, so it is the same however often they try to hand in. Otherwise a player could keep trying for a better one.
 
@@ -93,7 +93,7 @@ Alignment itself is in [characters](characters.md). For quests:
 - **Collected parts** go straight into the pack of each quester who shared in the kill. Nobody else's loot changes. A part with no room for it is lost and doesn't count.
 - A character without the quest sees a red "!" over a boss or a unique item. Dealing with it early is remembered, and its giver then offers the quest with that step done.
 - **Bosses** stand on their site's deepest level. They come in four tiers: Uncommon (50%), Rare (30%), Epic (15%) and Legendary (5%). Each step above Common adds 2 to every attribute. They glow in their tier's colour outside the usual black outline, and are named when pointed at.
-- A dead boss comes back whenever someone arrives who still needs it or has never dealt with it. Every quester who shared in the kill gets it. Bosses, slay kills, items and people to escort are the same whether a place is entered from the world map or walked into from the wilderness.
+- A dead boss comes back whenever someone arrives who still needs it or has never dealt with it. Every quester who shared in the kill gets it. Bosses, slay kills, items and people to escort are the same whether a place is entered from the world map or walked into from the wilderness. A site with one level has that as its deepest.
 
 ## Quest dungeons
 
@@ -141,7 +141,7 @@ Already in the game: the Hall's staggered gates, the gates' veins of mithril, an
 
 ## Decided, not built
 
-- Items other than recipe scrolls, training and favours as ordinary quests' rewards.
+- The other items quests promise, really given. Training and favours are not to be offered until they exist (owner).
 - Quests failing by a time limit or by a giver's own condition.
 - More ways of doing a step, so that no skill shuts anyone out: taming or carrying the lost dog, intimidating, and later tracking, persuading, lockpicking and deciphering. Quests already carry some of these as data, but nothing acts on them.
 - Twists and moral choices in later parts of chains, which may move alignment (betraying a quest −30). They need quests to be able to ask the player to choose.

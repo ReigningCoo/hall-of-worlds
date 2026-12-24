@@ -1,6 +1,6 @@
 # shared: fungus
 
-Mushrooms, fungi and lichens (owner, 2026-11-19): what each is, the table of them (built in), fungi as counted items (one, a handful, or a large piece cut into servings when eaten), and what eating one raw does. Modelled on `shared::vegetable`, with its own kind and table (`decisions.md`, 2026-11-19). The plan, in 9 PRs, and what each builds: `docs/context/fungi.md` (PR 1 built: the table, items, eating raw; PR 2: pictures and wiki; PR 3: where they grow and picking; PR 4: models on the maps; PR 6: poisons; PR 7: knowing them; PR 8: Alchemy; PR 9: harm from handling; all built). Research and the owner's decisions: `docs/context/research-fungi.md`.
+Mushrooms, fungi and lichens (owner, 2026-11-19): what each is, the table of them (built in), fungi as counted items (one, a handful, or a large piece cut into servings when eaten), and what eating one raw does. Modelled on `shared::vegetable`, with its own kind and table (`docs/context/design/food-gathering.md`). What each PR of the plan built (PR 1: the table, items, eating raw; PR 2: pictures and wiki; PR 3: where they grow and picking; PR 4: models on the maps; PR 6: poisons; PR 7: knowing them; PR 8: Alchemy; PR 9: harm from handling; all built). Research and the owner's decisions: `docs/context/research-fungi.md`.
 
 ## Files
 

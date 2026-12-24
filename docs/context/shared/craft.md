@@ -1,6 +1,6 @@
 # shared: craft
 
-The crafting rules every item craft builds on (crafting foundations PR 2, owner 2026-12-01; plan `foundations-plan.md` in the Crafting chats' notes): the shared sums (moved here from Alchemy, which Alchemy and Cooking now use), work pieces, drafts, which tool decides which option, the finishing step, quench liquids, quality, materials by grams plus waste, and heat for fired benches. Rules only: no craft uses them yet. Each craft adds its own benches (`crafting_bench::Craft`), tools with one sub-skill each, steps, blanks, option table and server; the panel is foundations PR 3 (`client: craft_panel`).
+The crafting rules every item craft builds on (crafting foundations PR 2, owner 2026-12-01): the shared sums (moved here from Alchemy, which Alchemy and Cooking now use), work pieces, drafts, which tool decides which option, the finishing step, quench liquids, quality, materials by grams plus waste, and heat for fired benches. Rules only, used by every item craft. Each craft adds its own benches (`crafting_bench::Craft`), tools with one sub-skill each, steps, blanks, option table and server; the panel is foundations PR 3 (`client: craft_panel`).
 
 ## Files
 

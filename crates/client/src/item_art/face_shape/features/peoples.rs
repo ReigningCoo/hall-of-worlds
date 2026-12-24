@@ -1,4 +1,4 @@
-//! Each people's face (`docs/context/people-models.md`, "How peoples differ").
+//! Each people's face (`docs/context/client/models-howto.md`, "How peoples differ").
 
 use shared::body::People;
 

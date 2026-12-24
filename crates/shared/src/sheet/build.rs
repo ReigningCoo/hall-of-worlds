@@ -1,6 +1,6 @@
 //! The three triangles attributes are chosen with: a dot in each, and how far
 //! they are turned. Integers only, so client and server always agree. See
-//! `docs/context/abilities-skills.md`.
+//! `docs/context/design/characters.md`.
 
 use serde::{Deserialize, Serialize};
 

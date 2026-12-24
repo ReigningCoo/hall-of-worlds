@@ -1,6 +1,6 @@
 # shared: cellar
 
-Cellar casks (drinks plan PR 9, `docs/context/drinks.md`): castles and towers may have one room of larger casks, and what each holds when first found. Where they stand is shared, from hashes; the casks themselves are items the server makes (`server` `sites/cellar.rs`) and leaves lying on the ground, so they block no one and anyone may tap, fill, ferment in or carry them off.
+Cellar casks (drinks plan PR 9, `docs/context/design/food-gathering.md`): castles and towers may have one room of larger casks, and what each holds when first found. Where they stand is shared, from hashes; the casks themselves are items the server makes (`server` `sites/cellar.rs`) and leaves lying on the ground, so they block no one and anyone may tap, fill, ferment in or carry them off.
 
 ## Files
 

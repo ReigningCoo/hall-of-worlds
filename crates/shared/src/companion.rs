@@ -1,4 +1,4 @@
-//! Companions (companions plan, `docs/context/companions.md`): pets and
+//! Companions (companions plan, `docs/context/design/social.md`): pets and
 //! hirelings a character owns, following them everywhere and saved with
 //! them, plus escort quests' escortees as hirelings for the quest. A pet
 //! fights by instinct, takes stances and learns tricks; a hireling is paid a

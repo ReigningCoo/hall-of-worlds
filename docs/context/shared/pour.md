@@ -1,6 +1,6 @@
 # shared: pour
 
-Pouring (drinks plan PR 2, `docs/context/drinks.md`): one rule for every container of a liquid, casks (`shared::cask`), vessels (`shared::vessel`) and bottles (`shared::potion`). The server decides (`ClientMessage::Pour`, `connections/pour.rs`); the client aims by the same rule (`inventory`'s `Target::Pour`).
+Pouring (drinks plan PR 2, `docs/context/design/food-gathering.md`): one rule for every container of a liquid, casks (`shared::cask`), vessels (`shared::vessel`) and bottles (`shared::potion`). The server decides (`ClientMessage::Pour`, `connections/pour.rs`); the client aims by the same rule (`inventory`'s `Target::Pour`).
 
 ## Files
 

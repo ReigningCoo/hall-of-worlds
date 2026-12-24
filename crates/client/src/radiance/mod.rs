@@ -2,7 +2,7 @@
 //! in 2D over the level's floor, seen from above, for the look alone (the
 //! game's rules keep the cell light), finer or quicker by Graphics ›
 //! Lighting (`quality`). See `docs/context/client/radiance.md` and the plan,
-//! `docs/context/radiance-cascades.md`.
+//! `docs/context/design/looks-sound.md`.
 //!
 //! Every pass is a camera drawing one picture, a full-screen quad with a
 //! fragment-only material (WebGL 2 has no compute): the scene (walls and

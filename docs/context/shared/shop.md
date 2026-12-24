@@ -31,6 +31,6 @@ What town shops have in stock, and working it out when one is opened. Only the s
 - A roll is hashed from the minute making began, so what is part made stays the same however often a shop is looked at.
 - Past `replaced_after` (90 days ÷ √rivals) old stock is gone and only that much time is run, so a long absence costs no more.
 - Reopening after `TOP_UP_AFTER` (a game day) below `minimum` adds extras up to a random count between it and the target, using none of the shop's time.
-- A miller has his own setting (owner, 2026-11-18; `MILLER_MOST` and `MILLER_SACKS_AT_*` in `shop.rs`): at most 10 sacks, made at 2 a game day for the worst miller to 3 for the best (not by rivals or the flour, which has no quality), and never topped up on reopening (`tops_up`). Players' sheaves milled for them, when paid trade exists, are apart from this (`docs/context/milling.md`).
-- All numbers are first guesses. Design: `decisions.md`, 2026-11-02, item quality.
+- A miller has his own setting (owner, 2026-11-18; `MILLER_MOST` and `MILLER_SACKS_AT_*` in `shop.rs`): at most 10 sacks, made at 2 a game day for the worst miller to 3 for the best (not by rivals or the flour, which has no quality), and never topped up on reopening (`tops_up`). Players' sheaves milled for them, when paid trade exists, are apart from this (`docs/context/design/food-gathering.md`).
+- All numbers are first guesses. Design: `docs/context/design/items.md`.
 - Herbalists also sell Parchment (their Leather is always Parchment, `bottled.rs`'s `stock_request`), bottles of Ink and a spell scroll of a beginner's spell (`spell_scroll::rolled_scroll`) (companions' home plan PR 6).

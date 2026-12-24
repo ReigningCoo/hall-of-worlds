@@ -1,6 +1,6 @@
 # shared: coating
 
-Poison coatings (ranged weapons plan PR 8, `docs/context/ranged-weapons.md`): a poison paste from Alchemy spread on what harms by an edge or a point, the poison it carries on an item for a few hits, and what it does in a wound. Not the hit itself (`combat`) nor laying effects on mobs (the server's `entities/wound.rs`).
+Poison coatings (ranged weapons plan PR 8, `docs/context/design/combat.md`): a poison paste from Alchemy spread on what harms by an edge or a point, the poison it carries on an item for a few hits, and what it does in a wound. Not the hit itself (`combat`) nor laying effects on mobs (the server's `entities/wound.rs`).
 
 ## Files
 

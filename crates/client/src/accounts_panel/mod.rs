@@ -3,7 +3,7 @@
 //! role (for good or a while, with a reason), renaming roles, and reading the
 //! audit log. Also keeps the account's role (`common::AccountRole`). The
 //! server checks everything asked; see "Roles" in
-//! `docs/context/architecture.md`.
+//! `docs/context/design/server.md`.
 
 use bevy::prelude::*;
 

@@ -1,6 +1,6 @@
 # Research: armour for the head
 
-Done 2026-11-03 by the Head chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/1pDxkxyRcMwvCQ14xzDDQY); their answers are in section 13 and in `decisions.md`. Code: `crates/shared/src/armour/head/`, `crates/client/src/item_art/armour/head/`. Where the code differs from the plan below, the code and `armour.md` win: the helmet rows are in `head/table.rs`, and a few moved apart to keep their names (barbutes have no flare, Boeotian helmets have one).
+Done 2026-11-03 by the Head chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/1pDxkxyRcMwvCQ14xzDDQY); their answers are in section 13 and in `design/items.md`. Code: `crates/shared/src/armour/head/`, `crates/client/src/item_art/armour/head/`. Where the code differs from the plan below, the code and `armour.md` win: the helmet rows are in `head/table.rs`, and a few moved apart to keep their names (barbutes have no flare, Boeotian helmets have one).
 
 Evidence: **S** sourced (Wikipedia quote), **W** worked out, **E** estimate or general knowledge.
 

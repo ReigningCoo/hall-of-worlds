@@ -1,6 +1,6 @@
 # shared: flour
 
-Flour as items: a grain's 30 g sheaf milled into a sack of that grain's flour, one flour per grain (17). Not milling itself, which is trade with a town's miller, not built yet: plan in `docs/context/milling.md`.
+Flour as items: a grain's 30 g sheaf milled into a sack of that grain's flour, one flour per grain (17). Not milling itself, which is trade with a town's miller, not built yet: plan in `docs/context/design/food-gathering.md`.
 
 ## Files
 

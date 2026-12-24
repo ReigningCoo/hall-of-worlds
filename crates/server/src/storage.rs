@@ -3,7 +3,7 @@
 //! through the save thread (`save_queue`).
 //!
 //! Everything is in the server's own data folder, never shared with a
-//! client's (see `docs/context/architecture.md`), as RON files, readable by
+//! client's (see `docs/context/design/server.md`), as RON files, readable by
 //! people. Fields added later must have `#[serde(default)]`, so older saves
 //! still load.
 

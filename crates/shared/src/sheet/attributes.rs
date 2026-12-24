@@ -1,5 +1,5 @@
 //! The nine attributes: what a body, mind and spirit are. See
-//! `docs/context/abilities-skills.md`.
+//! `docs/context/design/characters.md`.
 
 use serde::{Deserialize, Serialize};
 

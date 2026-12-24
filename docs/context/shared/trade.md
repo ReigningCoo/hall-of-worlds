@@ -1,6 +1,6 @@
 # shared: trade
 
-The rules every trade goes by (trading plan PR 3, `docs/context/trading.md`), shared so the client can say beforehand what the server will do: a shop's rates for a character, what it pays and asks, what is due, tips and haggling, and completing a shop trade all at once; trades between characters (PR 5): sides, offers, locking in, and the receive box. Not the trade window (client `trade`).
+The rules every trade goes by (trading plan PR 3, `docs/context/design/items.md`), shared so the client can say beforehand what the server will do: a shop's rates for a character, what it pays and asks, what is due, tips and haggling, and completing a shop trade all at once; trades between characters (PR 5): sides, offers, locking in, and the receive box. Not the trade window (client `trade`).
 
 ## Files
 

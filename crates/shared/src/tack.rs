@@ -1,4 +1,4 @@
-//! Pets' tack (companions' home plan PR 9, `docs/context/companions-home.md`):
+//! Pets' tack (companions' home plan PR 9, `docs/context/design/social.md`):
 //! pets carry nothing of their own (owner, 2026-12-17), but a beast of Small
 //! size or larger can wear a Pet Collar with a small pouch on it or
 //! Panniers, a basket either side, and the animals people ride or pack (horses, donkeys, mules, camels,

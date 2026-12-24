@@ -120,7 +120,7 @@ pub fn resisted(harm: Points, power: u64, resistance: u64) -> Points {
 }
 
 /// Whether a harmful effect that is not Health lost (ice's chill) takes
-/// hold: the ratio contest (`abilities-skills.md`), a roll from 0 to
+/// hold: the ratio contest (`docs/context/design/combat.md`), a roll from 0 to
 /// `power + resistance − 1` under `power`.
 pub fn takes_hold(power: u64, resistance: u64, rng: &mut Rng) -> bool {
     let power = power.max(1);

@@ -1,6 +1,6 @@
 # Research: armour for the torso
 
-Done 2026-11-03 by the Torso chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/XZ45Ef31Rd6wEiTgFzXwgs, with 29 reference pictures from Wikimedia Commons, credited there); their answers are recorded below and in `decisions.md`. Code: `crates/shared/src/armour/torso/`, `crates/client/src/item_art/armour/torso/`.
+Done 2026-11-03 by the Torso chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/XZ45Ef31Rd6wEiTgFzXwgs, with 29 reference pictures from Wikimedia Commons, credited there); their answers are recorded below and in `design/items.md`. Code: `crates/shared/src/armour/torso/`, `crates/client/src/item_art/armour/torso/`.
 
 Evidence: **S** sourced (Wikipedia quote), **W** worked out, **E** estimate or general knowledge.
 

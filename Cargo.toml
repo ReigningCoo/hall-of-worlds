@@ -1,5 +1,5 @@
 # Workspace: shared game rules, the client app, and helper commands.
-# See docs/context/architecture.md for what goes where.
+# See docs/context/design/foundations.md for what goes where.
 [workspace]
 members = ["crates/client", "crates/server", "crates/shared", "crates/web_delta", "xtask"]
 resolver = "3"

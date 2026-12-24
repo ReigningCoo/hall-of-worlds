@@ -1,6 +1,6 @@
 # shared: jewellery
 
-Jewellery's data (jewellery plan PR 1) and rules (PR 2), on `shared::craft`: the eight tools with their sub-skills under Crafting › Jewellery and learning them by carrying a tool; steps in two rows with a join, as Cooking's; blanks and what a design needs; which step decides which option; cutting gems by hardness; setting and unsetting gems; heat; the process checked, what it takes, its chance and quality, waste and times, and what it gives. Not the benches (`crafting_bench`'s Jeweller's Bench and Lapidary Wheel), gems' hardness (`material::Material::hardness`) or the abrasives (`stock::Stock::Abrasive`). The order the server runs (PR 3): `JewelleryOrder`, `Jewelshop`, `Inventory::check_jewellery`. Plan: `docs/context/jewellery.md`.
+Jewellery's data (jewellery plan PR 1) and rules (PR 2), on `shared::craft`: the eight tools with their sub-skills under Crafting › Jewellery and learning them by carrying a tool; steps in two rows with a join, as Cooking's; blanks and what a design needs; which step decides which option; cutting gems by hardness; setting and unsetting gems; heat; the process checked, what it takes, its chance and quality, waste and times, and what it gives. Not the benches (`crafting_bench`'s Jeweller's Bench and Lapidary Wheel), gems' hardness (`material::Material::hardness`) or the abrasives (`stock::Stock::Abrasive`). The order the server runs (PR 3): `JewelleryOrder`, `Jewelshop`, `Inventory::check_jewellery`. Plan: `docs/context/design/crafting.md`.
 
 ## Files
 

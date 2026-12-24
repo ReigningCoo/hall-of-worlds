@@ -48,7 +48,7 @@ pub fn harm_of(harm: Harm, quality: Quality, roll: u32) -> Points {
     Points((rolled * quality_factor(quality) / 1000) as u32)
 }
 
-/// The dodge check against a trap (`abilities-skills.md`: Athletics ›
+/// The dodge check against a trap (`docs/context/design/characters.md`: Athletics ›
 /// Dodging with Survival › Observation, Agility): percentages of each skill
 /// (0 to 100) and Agility.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

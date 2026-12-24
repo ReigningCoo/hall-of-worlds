@@ -1,4 +1,4 @@
-//! Spell scrolls (companions' home plan PR 6, `docs/context/companions-home.md`):
+//! Spell scrolls (companions' home plan PR 6, `docs/context/design/social.md`):
 //! a spell's design written on parchment in ink (`ItemKind::SpellScroll`),
 //! scribed from one's own spellbook with a piece of Parchment, a bottle of
 //! Ink and the spell's Mana, and read to learn the spell. Herbalists sell

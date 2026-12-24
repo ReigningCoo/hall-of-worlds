@@ -1,6 +1,6 @@
 # shared: recipe
 
-Recipes (plan: `docs/context/recipes.md`): recipe scrolls as items, and each character's recipe book of learnt and own recipes. Cooking's recipes, Alchemy's formulas written on the Mix tab (crafting panels plan PR 6, the Codex), and item crafts' drafts (`shared::craft::Draft`, crafting foundations PR 2). A cooking recipe itself, and every real dish's, is `shared::cooking`'s `Recipe`.
+Recipes (plan: `docs/context/design/food-gathering.md`): recipe scrolls as items, and each character's recipe book of learnt and own recipes. Cooking's recipes, Alchemy's formulas written on the Mix tab (crafting panels plan PR 6, the Codex), and item crafts' drafts (`shared::craft::Draft`, crafting foundations PR 2). A cooking recipe itself, and every real dish's, is `shared::cooking`'s `Recipe`.
 
 ## Files
 

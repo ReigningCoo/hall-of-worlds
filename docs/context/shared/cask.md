@@ -1,6 +1,6 @@
 # shared: cask
 
-Casks (drinks plan PR 1, `docs/context/drinks.md`): one item kind, `ItemKind::Cask`, not counted, whose form says its size, wood and the one liquid in it by the litre (`shared::potion`'s liquids). Collect Water pours into one once no empty bottle is left. Pictures and ground models are the client's `item_art` and `ground`. Research: `docs/context/research-drinks.md`.
+Casks (drinks plan PR 1, `docs/context/design/food-gathering.md`): one item kind, `ItemKind::Cask`, not counted, whose form says its size, wood and the one liquid in it by the litre (`shared::potion`'s liquids). Collect Water pours into one once no empty bottle is left. Pictures and ground models are the client's `item_art` and `ground`. Research: `docs/context/research-drinks.md`.
 
 ## Files
 

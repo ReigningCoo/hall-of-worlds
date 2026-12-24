@@ -1,4 +1,4 @@
-//! The cloud base on the world map (fog plan PR 7, `docs/context/fog.md`):
+//! The cloud base on the world map (fog plan PR 7, `docs/context/design/worlds.md`):
 //! `shared::weather`'s cloud base in metres, kept in the sky texture's alpha
 //! and drawn as a height. The cloud sheet is lifted to it, land above it is
 //! fogged, rain falls from it, and bolts of lightning reach it.

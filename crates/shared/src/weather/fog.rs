@@ -1,5 +1,5 @@
 //! Weather fog, precipitation and lying snow at a place (fog plan PR 3,
-//! `docs/context/fog.md`): a cloud base in metres above the sea from the
+//! `docs/context/design/worlds.md`): a cloud base in metres above the sea from the
 //! weather and climate, hill fog where the ground stands in the cloud,
 //! radiation fog in moist, clear air round dawn, no rain, sleet, snow or hail
 //! at or above the cloud base, and snow lying where it falls and is cold

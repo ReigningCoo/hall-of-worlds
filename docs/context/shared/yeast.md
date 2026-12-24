@@ -1,6 +1,6 @@
 # shared: yeast
 
-Yeast as items (drinks plan PR 4, `docs/context/drinks.md`, owner's decisions 26 to 31): `ItemKind::Yeast` with a `YeastForm` keeping its clock, progress and use; feeding with flour and water, splitting and starters (PR 8). Using it is `shared::ferment`'s (PR 6).
+Yeast as items (drinks plan PR 4, `docs/context/design/food-gathering.md`): `ItemKind::Yeast` with a `YeastForm` keeping its clock, progress and use; feeding with flour and water, splitting and starters (PR 8). Using it is `shared::ferment`'s (PR 6).
 
 ## Files
 

@@ -62,7 +62,7 @@ pub fn feed_points(fermenting: u32) -> u32 {
 /// The chance in 100 that an on-time feed brings a step up, with `progress`
 /// after it: the progress itself at Poor, halved at Common, a third at
 /// Uncommon and so on; none at `BEST_BY_FEEDING` or above. First guess: a
-/// Common yeast fed on time by a beginner, about 10 feeds on average.
+/// Common yeast fed on time by a beginner, about 5 feeds on average.
 pub fn step_up_chance(quality: Quality, progress: u32) -> u32 {
     if quality >= BEST_BY_FEEDING {
         return 0;

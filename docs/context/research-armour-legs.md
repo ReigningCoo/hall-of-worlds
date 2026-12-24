@@ -1,6 +1,6 @@
 # Research: armour for the legs
 
-Done 2026-11-03 by the Legs chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/FxiC2zmWQofYnzsofXZdAj) and answered yes to all six questions; the answers are below and in `decisions.md`. Code: `crates/shared/src/armour/legs/`, `crates/client/src/item_art/armour/legs/`.
+Done 2026-11-03 by the Legs chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/FxiC2zmWQofYnzsofXZdAj) and answered yes to all six questions; the answers are below and in `design/items.md`. Code: `crates/shared/src/armour/legs/`, `crates/client/src/item_art/armour/legs/`.
 
 Evidence: **S** sourced (Wikipedia quote or museum record), **W** worked out, **E** estimate or general knowledge.
 

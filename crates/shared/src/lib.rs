@@ -2,7 +2,7 @@
 //!
 //! Everything here must be deterministic: the same inputs give bit-identical
 //! results on every platform, including WebAssembly. See
-//! `docs/context/architecture.md` for the rules.
+//! `docs/context/design/foundations.md` for the rules.
 
 pub mod ability;
 pub mod alchemy;

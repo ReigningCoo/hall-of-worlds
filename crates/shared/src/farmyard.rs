@@ -1,4 +1,4 @@
-//! Milk, eggs and honey as items (cooking plan PR 3, `docs/context/cooking.md`):
+//! Milk, eggs and honey as items (cooking plan PR 3, `docs/context/design/food-gathering.md`):
 //! one of each for every kept animal that gives it (`livestock`'s produce).
 //! Milk and honey are liquids (`potion::Liquid::Milk`, `Honey`), held by the
 //! millilitre in bottles, vessels and casks as water is; eggs are counted

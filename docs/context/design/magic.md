@@ -137,7 +137,7 @@ Mana is the real limit on a spell. The caps on steps, wheres and effects only ke
 - **Darkness on a place,** and Light on a place kept for those who come later. At present a light on bare ground is only seen by those there when it was cast.
 - **Calm and Fear on players.** They work on creatures only. What they would do to a player isn't settled.
 - **More mixtures.** The owner is to choose them.
-- **Rare effects learned from books or trainers** (Teleport, say), if not every effect should be open from the start. The owner hasn't settled this.
+- **Rare effects learned from trainers or books** (Teleport, say). Every effect is open from the start until there are trainers (owner).
 - **Mobs designing spells of their own.** They cast from the server's list, and never yet choose one meant for escaping.
 - **Ice that mobs know about.** Water frozen by a spell carries players but not mobs.
 - **Fire lighting lanterns,** once a lantern can be unlit.

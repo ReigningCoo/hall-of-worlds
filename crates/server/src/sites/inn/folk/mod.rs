@@ -1,4 +1,4 @@
-//! The Way Inn's folk (inn folk plan, `docs/context/inn-folk.md`): its
+//! The Way Inn's folk (inn folk plan, `docs/context/design/way-inn.md`): its
 //! patrons, staff (`staff.rs`) and cleaners (`cleaner.rs`), the mess
 //! patrons leave (`mess.rs`), and Garrick Tailor, the innkeeper
 //! (`garrick.rs`, `keeper.rs`), who also welcomes new characters in their

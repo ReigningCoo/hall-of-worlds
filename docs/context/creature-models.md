@@ -1,6 +1,6 @@
 # Plan: realistic other creatures
 
-Every creature that realistic animals (`animal-models.md`) and realistic peoples (`people-models.md`) left faceted gets a smooth, recognisable model, in 6 PRs approved by the owner on 2026-12-23, all built. It reuses the blended skin (`item_art/body/skin/`, how it works: `animal-models.md`) and the painted details (`body/details/`).
+Every creature that the realistic animals and peoples (`client/models-howto.md`) left faceted gets a smooth, recognisable model, in 6 PRs approved by the owner on 2026-12-23, all built. It reuses the blended skin (`item_art/body/skin/`, how it works: `client/models-howto.md`) and the painted details (`body/details/`).
 
 ## PRs
 

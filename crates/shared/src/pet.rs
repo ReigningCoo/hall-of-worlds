@@ -1,4 +1,4 @@
-//! Pets sold in towns (companions plan PR 7, `docs/context/companions.md`):
+//! Pets sold in towns (companions plan PR 7, `docs/context/design/social.md`):
 //! a tame animal in a shop's stock as an item (`ItemKind::Pet`, its
 //! `PetForm`), which on being bought becomes a companion instead of going
 //! into the buyer's inventory (`trade::complete`'s `Completed::pets`). Which

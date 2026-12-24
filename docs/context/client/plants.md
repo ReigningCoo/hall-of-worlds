@@ -1,6 +1,6 @@
 # client: plants
 
-Herbs' plants as 3D models: built from each herb's `shared::herb::PlantLook` (shape, height, spread, leaf and flower colours and sizes) at each of the four stages, in a few variants each, with black outlines; and where a patch's plants stand in its cell. Fruit plants' models too, by family from each fruit's `FruitPlantLook`, at their four stages; and vegetable plants', a cell of them at a time, by plant shape. Trees' models too (woodcutting plan PR 3): every wild kind at each stage a felled one grows back through, stumps, and felled fruit trees growing back. Fungus patches' too (fungi plan PR 4), by form, from `item_art`'s fungus meshes. Placing them on the maps, and when, is `dungeon_map`'s (`herbs.rs`, `fruit.rs`, `vegetable_plants.rs`, `trees.rs`).
+Herbs' plants as 3D models: built from each herb's `shared::herb::PlantLook` (shape, height, spread, leaf and flower colours and sizes) at each of the four stages, in a few variants each, with black outlines; and where a patch's plants stand in its cell. Fruit plants' models too, by family (13) from each fruit's `FruitPlantLook`, at their four stages; and vegetable plants', a cell of them at a time, by plant shape (18). Trees' models too (woodcutting plan PR 3): every wild kind at each stage a felled one grows back through, stumps, and felled fruit trees growing back. Fungus patches' too (fungi plan PR 4), by form, from `item_art`'s fungus meshes. Placing them on the maps, and when, is `dungeon_map`'s (`herbs.rs`, `fruit.rs`, `vegetable_plants.rs`, `trees.rs`).
 
 ## Files
 
