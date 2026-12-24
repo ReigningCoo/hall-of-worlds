@@ -8,10 +8,12 @@ Tasks:
           Check formatting, type-check and lint (warnings are errors) for
           both native and the browser (wasm), then run the tests. Run this
           before merging. A crate's tests are skipped if its test binary and
-          the files they read are unchanged since they passed; --all (or
-          the CI variable being set) runs every one.
+          the files they read are unchanged since they passed (relinking
+          alone doesn't count); --all (or the CI variable being set) runs
+          every one.
   lint    The same checks without the tests, and the file size, WebGL 2,
-          Dockerfile and icon checks. The pre-commit hook runs this.
+          Dockerfile and icon checks, and that nothing left out of the
+          tests has one. The pre-commit hook runs this.
           Both also lint the client for Android when ANDROID_NDK_HOME is
           set (with cargo-ndk), and otherwise say it was skipped.
   sizes   Lower the entries in xtask/large-files.txt to the files' sizes

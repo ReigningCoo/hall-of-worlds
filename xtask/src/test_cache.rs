@@ -1,19 +1,22 @@
 //! `cargo xtask test`'s test step, skipping test binaries that already passed.
 //!
 //! Rust builds all of a crate's tests into one program, its test binary. If
-//! that file is byte for byte the same as one that passed before, and the
-//! files its tests read while running are too, running it again gives the
-//! same result, so it is skipped. Cargo rebuilds a binary whenever its code
-//! (or anything it depends on) changes, so an unchanged file means unchanged
-//! code.
+//! that file is the same as one that passed before (byte for byte, but for the
+//! few that change on every link: `link_fields`), and the files its tests read
+//! while running are too, running it again gives the same result, so it is
+//! skipped. Cargo rebuilds a binary whenever its code (or anything it depends
+//! on) changes, so an unchanged file means unchanged code.
 //!
 //! The cache is for local development only: with `--all`, or whenever `CI` is
 //! set (GitHub Actions sets it), every binary runs.
 
 mod binaries;
 mod key;
+mod link_fields;
 mod store;
 
+#[cfg(test)]
+mod link_fields_tests;
 #[cfg(test)]
 mod tests;
 
