@@ -40,8 +40,9 @@ pub(super) fn drink_vessel(
             form: Some(ItemForm::Vessel(after)),
             ..side.stack.top().clone()
         };
-        put_back(client, world, &side, changed);
-        if let Some(liquid) = liquid {
+        if put_back(client, world, &side, changed)
+            && let Some(liquid) = liquid
+        {
             drink_effect_of(client, &liquid, ml, world.action_clock.ticks());
         }
         client.unsaved = true;

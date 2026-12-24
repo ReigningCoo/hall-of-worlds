@@ -17,6 +17,7 @@ Pottery (glass and pottery plan PR 3, owner 2026-12-01; the plan and its decisio
 - `pottery/fire_plan.rs`: `fire_steps`, `fire_history`, `plan_firing`, `UNGLAZED_STEPS`.
 - `pottery/fire_make.rs`: `fire_use`, `GlazeUse`, `fire`.
 - `pottery/order.rs`: `PotteryOrder`, `PotJob`.
+- `pottery/shape.rs`: `PotShape { vessel, size }`, what Greenware was thrown as (`WorkForm::pot`); `fired_as` a draft, refused for another vessel or size, any vessel firing as the one thrown. Older saves' Greenware has none and fires as any.
 - `pottery/order_check.rs`: `Potshop`, `PotOrderRefused`, `PotParts`, `PotChecked`, `Inventory::pot_tool`, `Inventory::check_pottery`. Tests in `order_tests.rs`.
 - `pottery/options.rs`: `OPTIONS`, `WHEEL_DECIDES`, `request_for`.
 - `pottery/weight.rs`: `finishing_draft`, `fired_grams`.

@@ -45,7 +45,8 @@ impl Inventory {
     /// Whether the carried Salt stack `salt` may salt the carried `target`:
     /// how much it would use.
     pub fn check_salt(&self, salt: Id, target: Id) -> Result<u32, SaltRefused> {
-        let (Some(salt), Some(target)) = (self.find(salt), self.find(target)) else {
+        let (Some(salt), Some(target)) = (self.carried_piece(salt), self.carried_piece(target))
+        else {
             return Err(SaltRefused::NotCarried);
         };
         if salt.top().kind != ItemKind::Salt {

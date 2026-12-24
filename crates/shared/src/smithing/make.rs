@@ -81,6 +81,8 @@ pub fn shaped(
         construction: draft.request.construction,
         pattern: None,
         jewel: None,
+        rolls: None,
+        pot: None,
     };
     new_work_piece(form, quality, id, made_at)
 }

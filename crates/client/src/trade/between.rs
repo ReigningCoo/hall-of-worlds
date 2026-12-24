@@ -103,10 +103,8 @@ pub(super) fn follow_hireling(window: &mut TradeWindow, trading: &mut Trading, w
     let Some(between) = trading.between.as_ref().filter(|between| between.hireling) else {
         return;
     };
-    let asked = (between.theirs.offers.iter()).filter_map(|offer| {
-        let item = window.stock.iter().find(|item| item.id == offer.item)?;
-        Some((*offer, item.clone()))
-    });
+    let asked = (between.theirs.offers.iter())
+        .filter_map(|offer| Some((*offer, offer.share().among(&window.stock)?)));
     trading.buying = asked.collect();
     let stock = window.stock.clone();
     let grid = window.their_grid(with);

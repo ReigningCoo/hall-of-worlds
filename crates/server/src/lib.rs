@@ -180,7 +180,7 @@ impl Plugin for ServerPlugin {
                     slow_frames::open_update,
                     (
                         advance_action_clock,
-                        connections::finish_logins,
+                        connections::tell_turned_down,
                         connections::check_discord,
                     )
                         .chain(),

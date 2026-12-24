@@ -26,15 +26,15 @@ const CASTLE: ClientMessage = ClientMessage::DevEnterSite {
 
 /// Two players side by side in a castle, two cells apart, each carrying a
 /// dagger (ids 11 and 12).
-struct Two {
-    connections: Connections,
+pub(super) struct Two {
+    pub(super) connections: Connections,
     world: ServerWorld,
-    ends: [ClientLink; 2],
+    pub(super) ends: [ClientLink; 2],
     at: (i64, i64),
 }
 
 impl Two {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let mut connections = Connections::default();
         let ends = [1, 2].map(|n| {
             let (end, link) = local_pair();
@@ -74,7 +74,7 @@ impl Two {
         self.ends[n].send(&ClientMessage::DevTeleport { x, y });
     }
 
-    fn client(&self, n: usize) -> &Client {
+    pub(super) fn client(&self, n: usize) -> &Client {
         &self.connections.clients[n]
     }
 
@@ -82,12 +82,18 @@ impl Two {
         Id::for_test(n as u128 + 1)
     }
 
-    fn send(&mut self, n: usize, ask: TradeAsk) {
+    pub(super) fn send(&mut self, n: usize, ask: TradeAsk) {
         self.ends[n].send(&ClientMessage::Trade(ask));
     }
 
+    /// Player `n` locks in to the trade as it stands.
+    pub(super) fn lock(&mut self, n: usize) {
+        let version = self.client(n).trade.dealing.as_ref().unwrap().version;
+        self.send(n, TradeAsk::Lock { version });
+    }
+
     /// One tick, and the trade news each was told.
-    fn tick(&mut self) -> [Vec<TradeNews>; 2] {
+    pub(super) fn tick(&mut self) -> [Vec<TradeNews>; 2] {
         tick_both(&mut self.connections, &mut self.world);
         [0, 1].map(|n| {
             let answers = std::iter::from_fn(|| self.ends[n].receive().ok().flatten());
@@ -100,7 +106,7 @@ impl Two {
     }
 
     /// Player 0 opens a trade with player 1, who allows it.
-    fn opened(&mut self) {
+    pub(super) fn opened(&mut self) {
         self.ends[0].send(&ClientMessage::OpenTrade { with: Self::id(1) });
         let [first, second] = self.tick();
         assert!(first.contains(&TradeNews::Asking { with: Self::id(1) }));
@@ -124,7 +130,7 @@ impl Two {
     }
 }
 
-fn offer(item: u128) -> TradeAsk {
+pub(super) fn offer(item: u128) -> TradeAsk {
     TradeAsk::Offer(offer_of(item))
 }
 
@@ -138,21 +144,21 @@ fn offer_of(item: u128) -> Offer {
     }
 }
 
-fn locks(news: &[TradeNews]) -> Option<(bool, bool)> {
+pub(super) fn locks(news: &[TradeNews]) -> Option<(bool, bool)> {
     news.iter().rev().find_map(|news| match news {
         TradeNews::Between(between) => Some((between.mine.locked, between.theirs.locked)),
         _ => None,
     })
 }
 
-fn ended(news: &[TradeNews]) -> Option<TradeEnd> {
+pub(super) fn ended(news: &[TradeNews]) -> Option<TradeEnd> {
     news.iter().find_map(|news| match news {
         TradeNews::Ended { why, .. } => Some(*why),
         _ => None,
     })
 }
 
-fn refused(news: &[TradeNews]) -> Option<Refusal> {
+pub(super) fn refused(news: &[TradeNews]) -> Option<Refusal> {
     news.iter().find_map(|news| match news {
         TradeNews::Refused(why) => Some(*why),
         _ => None,
@@ -164,14 +170,15 @@ fn both_locked_in_swaps_into_the_receive_boxes() {
     let mut two = Two::new();
     two.opened();
     two.send(0, offer(11));
-    two.send(0, TradeAsk::Lock(true));
+    two.tick();
+    two.lock(0);
     let [_, second] = two.tick();
     assert_eq!(
         locks(&second),
         Some((false, true)),
         "the other sees it locked"
     );
-    // A change to a side unlocks it.
+    // A change to a side unlocks both.
     two.send(
         0,
         TradeAsk::Unsell {
@@ -186,8 +193,9 @@ fn both_locked_in_swaps_into_the_receive_boxes() {
         "nothing moved"
     );
     two.send(1, offer(12));
-    two.send(0, TradeAsk::Lock(true));
-    two.send(1, TradeAsk::Lock(true));
+    two.tick();
+    two.lock(0);
+    two.lock(1);
     let [first, second] = two.tick();
     assert_eq!(ended(&first), Some(TradeEnd::Exchanged));
     assert_eq!(ended(&second), Some(TradeEnd::Exchanged));
@@ -288,11 +296,11 @@ fn an_npc_takes_what_is_offered() {
         theirs.expect("it opens").locked,
         "an NPC is always locked in"
     );
-    two.send(0, TradeAsk::Lock(true));
+    two.lock(0);
     let [first, _] = two.tick();
     assert_eq!(refused(&first), Some(Refusal::Nothing));
     two.send(0, offer(11));
-    two.send(0, TradeAsk::Lock(true));
+    two.lock(0);
     let [first, _] = two.tick();
     assert_eq!(ended(&first), Some(TradeEnd::Exchanged));
     assert!(two.client(0).inventory.find(Id::for_test(11)).is_none());
@@ -383,7 +391,7 @@ fn ones_own_hireling_carries_anything_and_locks_on_what_it_changes_into() {
             ..offer_of(14)
         }),
     );
-    two.send(0, TradeAsk::Lock(true));
+    two.lock(0);
     let [first, _] = two.tick();
     assert_eq!(ended(&first), Some(TradeEnd::Exchanged));
     assert!(two.client(0).inventory.find(Id::for_test(14)).is_none());
@@ -402,7 +410,7 @@ fn anything_it_holds_can_be_asked_for_at_a_cost_to_morale() {
     two.ends[0].send(&ClientMessage::OpenTrade { with: hireling });
     two.tick();
     two.send(0, offer(14));
-    two.send(0, TradeAsk::Lock(true));
+    two.lock(0);
     two.tick();
     let before = morale(&two);
     two.ends[0].send(&ClientMessage::OpenTrade { with: hireling });
@@ -416,7 +424,7 @@ fn anything_it_holds_can_be_asked_for_at_a_cost_to_morale() {
     two.send(0, ask(14));
     let [first, _] = two.tick();
     assert_eq!(refused(&first), None);
-    two.send(0, TradeAsk::Lock(true));
+    two.lock(0);
     let [first, _] = two.tick();
     assert_eq!(ended(&first), Some(TradeEnd::Exchanged));
     assert!(
@@ -442,7 +450,7 @@ fn a_taking_that_would_leave_morale_under_the_floor_is_refused() {
     two.ends[0].send(&ClientMessage::OpenTrade { with: hireling });
     two.tick();
     two.send(0, offer(14));
-    two.send(0, TradeAsk::Lock(true));
+    two.lock(0);
     two.tick();
     let save = &mut two.connections.clients[0].companions.kept[0].save;
     save.companion.morale = Morale::new(TAKING_FLOOR);

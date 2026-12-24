@@ -6,7 +6,7 @@
 //! (merging accounts isn't done). Logged by account id only.
 
 use bevy::prelude::*;
-use shared::protocol::{DiscordLink, ServerMessage};
+use shared::protocol::{ComeBack, DiscordLink, ServerMessage};
 
 use super::super::Client;
 use crate::accounts::{AccountId, Accounts, LoginKey};
@@ -33,6 +33,7 @@ pub(super) fn tell_discord(client: &Client, accounts: &mut Accounts, logins: &Lo
 /// the page to open, or why not. `false` if the client has gone.
 pub(in super::super) fn link_discord(
     client: &mut Client,
+    back: ComeBack,
     accounts: &mut Accounts,
     logins: Option<&Logins>,
 ) -> bool {
@@ -56,28 +57,23 @@ pub(in super::super) fn link_discord(
         Ok(_) => {}
         Err(error) => return client.refuse_for_saves(&error),
     }
-    match logins.begin_link(id) {
-        Ok((state, url)) => {
-            if let Some(old) = client.login_state.replace(state) {
-                logins.forget(&old);
-            }
-            client.link.send(&ServerMessage::OpenLogin { url })
-        }
+    match logins.begin_link(id, back) {
+        Ok(begun) => super::open_login(client, begun, logins),
         Err(reason) => failed(client, &reason),
     }
 }
 
 /// Finishes linking Discord to `id`, the account of the client that began it,
-/// once the player is back from Discord's page. `false` if the client should go.
+/// once it has brought the receipt. `false` if the client should go.
 pub(super) fn finish_link(
     client: &mut Client,
     id: AccountId,
-    proved: Result<Proved, String>,
+    proved: Proved,
     accounts: &mut Accounts,
     logins: &Logins,
 ) -> bool {
     let told = match proved {
-        Ok(Proved::Discord(user)) => {
+        Proved::Discord(user) => {
             let key = LoginKey::Discord(logins.discord_key(user.id));
             match link(id, user.id, &key, accounts) {
                 Ok(DiscordLink::Linked) => {
@@ -88,11 +84,7 @@ pub(super) fn finish_link(
                 Err(error) => return client.refuse_for_saves(&error),
             }
         }
-        Ok(Proved::Email(_)) => DiscordLink::Failed("that wasn't Discord".into()),
-        Err(reason) => {
-            info!("Account {} couldn't link Discord: {reason}", id.0);
-            DiscordLink::Failed(reason)
-        }
+        Proved::Email(_) => DiscordLink::Failed("that wasn't Discord".into()),
     };
     client.link.send(&ServerMessage::DiscordLink(told))
 }

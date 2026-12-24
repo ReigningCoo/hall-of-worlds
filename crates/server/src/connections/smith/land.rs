@@ -1,8 +1,7 @@
 //! One run of a smithing order landing (`smith.rs`, smithing plan PR 3):
 //! the chance and luck rolled from a fresh seed (`craft::outcome`), what it
 //! uses taken, and what it made given. Shaping cuts the blank's grams and
-//! waste from the ingot (the rest kept as a smaller piece), weighed again
-//! for the real work piece; welding and alloying use their ingots (and
+//! waste from the ingot (the rest kept as a smaller piece); welding and alloying use their ingots (and
 //! steel's kindling) whole. Finishing takes the blank and the quench's
 //! bottle (given back empty): on a failed chance or a failed quench the
 //! blank comes back a step poorer, to be finished again (owner's). A key is
@@ -15,14 +14,14 @@
 
 use bevy::prelude::*;
 use shared::brewing::brewed_into;
-use shared::craft::{CERTAIN, MaterialUse, Taken, finish_seed, outcome, take_material};
+use shared::craft::{CERTAIN, MaterialUse, Taken, outcome, rolled_from, take_material};
 use shared::item::{Item, Quality};
 use shared::protocol::Smithed;
 use shared::rng::Seed;
 use shared::smithing::{
-    Fitting, HiltTaken, SmithChecked, SmithInputs, alloy_ingot, backed, blank_grams, completed,
-    filed_to, fitting_use, hilt_use, hilted, ingot_of, ingot_use, patterned, product_grams,
-    quench_failed, quench_fails, quench_holds, shaped, steps_of, weld_ingot,
+    Fitting, HiltTaken, SmithChecked, SmithInputs, alloy_ingot, backed, completed, filed_to,
+    fitting_use, hilt_use, hilted, ingot_of, patterned, quench_failed, quench_fails, quench_holds,
+    shaped, steps_of, weld_ingot,
 };
 
 use crate::ServerWorld;
@@ -46,13 +45,13 @@ pub(super) fn land_checked(
         SmithInputs::Shape {
             ingot,
             draft,
-            blank,
             metal,
+            rolls,
+            used,
+            ..
         } => {
-            let id = new_id();
-            let grams = product_grams(draft, *metal, finish_seed(id))?;
             let mut left = ingot.clone();
-            match take_material(&mut left, ingot_use(*blank, grams, &steps), new_id())? {
+            match take_material(&mut left, *used, new_id())? {
                 Taken::Whole => {
                     hands.inventory_mut().take_one(ingot.id, &mut new_id)?;
                 }
@@ -65,9 +64,9 @@ pub(super) fn land_checked(
             };
             let materials = ingot.quality.unwrap_or(Quality::Common);
             let history = checked.planned.history.clone();
-            let grams = blank_grams(*blank, grams);
             let ranks = (history, materials, quality);
-            let mut piece = shaped(draft, *metal, grams, ranks, id, made_at);
+            let mut piece = shaped(draft, *metal, used.grams, ranks, new_id(), made_at);
+            rolled_from(&mut piece, *rolls);
             patterned(&mut piece, ingot);
             piece
         }

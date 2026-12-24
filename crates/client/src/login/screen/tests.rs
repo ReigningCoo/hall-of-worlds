@@ -19,6 +19,7 @@ fn choosing_offers_each_provider_then_guest_and_cancel() {
     let choosing = LoggingIn::Choosing {
         providers: vec![provider("google", "Google")],
         guests: true,
+        elsewhere: None,
         failed: None,
     };
     let (_, failed, providers, shown) = asked(&choosing).unwrap();
@@ -41,6 +42,7 @@ fn a_failure_is_said_and_the_browser_step_offers_the_page_again() {
     let failed = LoggingIn::Choosing {
         providers: Vec::new(),
         guests: false,
+        elsewhere: None,
         failed: Some("the page was closed".into()),
     };
     let (words, said_failed, _, shown) = asked(&failed).unwrap();
@@ -71,6 +73,7 @@ fn a_discord_invitation_is_offered_while_choosing_and_opened_when_pressed() {
     let choosing = LoggingIn::Choosing {
         providers: vec![provider("google", "Google"), discord.clone()],
         guests: false,
+        elsewhere: None,
         failed: None,
     };
     assert_eq!(invite(&choosing), Some("https://discord.example.com"));
@@ -87,7 +90,25 @@ fn a_discord_invitation_is_offered_while_choosing_and_opened_when_pressed() {
     let plain = LoggingIn::Choosing {
         providers: vec![provider("google", "Google")],
         guests: true,
+        elsewhere: None,
         failed: None,
     };
     assert_eq!(invite(&plain), None);
+}
+
+#[test]
+fn where_an_account_can_log_in_is_said_with_only_a_guest_offered() {
+    let elsewhere = |guests| LoggingIn::Choosing {
+        providers: Vec::new(),
+        guests,
+        elsewhere: Some("To log in with an account, open https://a.example/web/.".into()),
+        failed: None,
+    };
+    let (words, failed, providers, shown) = asked(&elsewhere(true)).unwrap();
+    assert!(words.contains("https://a.example/web/") && words.contains("guest"));
+    assert!(!failed && providers.is_empty());
+    assert_eq!(shown, ["guest", "cancel"]);
+    let (words, _, _, shown) = asked(&elsewhere(false)).unwrap();
+    assert!(!words.contains("guest"));
+    assert_eq!(shown, ["cancel"]);
 }

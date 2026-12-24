@@ -5,7 +5,7 @@ use super::{
     LeatherJob, LeatherStep, Leathershop, LeatherworkOrder, MakeRefused, Making, Product,
     part_uses, plan_making,
 };
-use crate::craft::{Draft, Planned, Quench, WorkHistory};
+use crate::craft::{Draft, Planned, Quench, WorkHistory, roll_id};
 use crate::id::Id;
 use crate::item::{Inventory, Item, Quality};
 use crate::skill::Skills;
@@ -47,6 +47,9 @@ pub struct TanJobChecked {
 pub struct MakeChecked {
     pub product: &'static Product,
     pub draft: Draft,
+    /// What it is rolled from (`craft::roll_id`): the same item weighed here,
+    /// shown on the panel and made.
+    pub rolls: Id,
     pub steps: Vec<LeatherStep>,
     /// The leather, thread and metal as carried now, in order.
     pub leather: Vec<Item>,
@@ -194,6 +197,7 @@ impl Inventory {
                 };
                 let finish = bottle(finish)?;
                 let checked = MakeChecked {
+                    rolls: roll_id(&leather_items),
                     product: Product::of(draft.kind, draft.request.construction)
                         .ok_or(LeatherRefused::Make(MakeRefused::NotMade))?,
                     draft: *draft,
@@ -214,7 +218,7 @@ impl Inventory {
                 let (product, planned) = checked
                     .with_making(|making| {
                         let product = making.check()?;
-                        part_uses(making, product, Id::stand_in(0))?;
+                        part_uses(making, product, checked.rolls)?;
                         Ok((product, plan_making(making, skills)))
                     })
                     .map_err(LeatherRefused::Make)?;

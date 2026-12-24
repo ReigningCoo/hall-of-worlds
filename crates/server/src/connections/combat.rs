@@ -325,6 +325,8 @@ mod collect_water_tests;
 #[cfg(test)]
 mod cook_tests;
 #[cfg(test)]
+mod craft_roll_tests;
+#[cfg(test)]
 mod death_tests;
 #[cfg(test)]
 mod draw_weapon_tests;
@@ -374,6 +376,8 @@ mod press_moromi_tests;
 mod press_oil_tests;
 #[cfg(test)]
 mod repair_tests;
+#[cfg(test)]
+mod reset_tests;
 #[cfg(test)]
 mod smith_tests;
 #[cfg(test)]

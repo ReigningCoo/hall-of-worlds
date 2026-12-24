@@ -1,8 +1,7 @@
 //! Opening a page in the player's own browser: on desktops, the system's
 //! default browser; on the web, a new tab; on Android an Intent to view it
 //! (`android`); on iOS `UIApplication`'s `openURL` (`ios`), on the main thread.
-//! Logging in needs no way back: the game waits on the server, which hears
-//! from the provider itself.
+//! How a login there comes back to the game is `connection`'s `come_back`.
 
 /// Whether an address from a server may be opened: `https://`, or plain
 /// `http://` on this machine (a provider tried out locally), with nothing in it

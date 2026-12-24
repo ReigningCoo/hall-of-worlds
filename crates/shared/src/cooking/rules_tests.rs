@@ -247,3 +247,23 @@ fn outcome_rolls_chance_then_luck() {
 fn dishes() -> &'static Dishes {
     Dishes::built_in()
 }
+
+#[test]
+fn water_alone_makes_nothing() {
+    let bowl = |row| Step::at(Tool::Bowl, 0, row, vec![water()]);
+    let mut process = Process {
+        rows: 1,
+        sources: Vec::new(),
+        steps: vec![bowl(0), Step::at(Tool::Bowl, 1, 0, vec![water()])],
+        heat: Heat::Hearth,
+    };
+    let planned = |process: &Process| {
+        plan(process, ingredients(), Dishes::built_in(), skilled(50)).map(|made| made.outputs.len())
+    };
+    assert_eq!(planned(&process), Err(Refused::OnlyWater { step: 1 }));
+    // Nor beside a dish: each thing made holds some food.
+    process = stew(Heat::Hearth);
+    assert_eq!(planned(&process), Ok(1));
+    process.steps.push(bowl(1));
+    assert_eq!(planned(&process), Err(Refused::OnlyWater { step: 2 }));
+}

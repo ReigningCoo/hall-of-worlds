@@ -1,7 +1,7 @@
 //! Trades between two characters, players or a player and an NPC (trading
 //! plan PR 5): each side up to `SIDE_CELLS` × `SIDE_CELLS`, what is offered
-//! staying carried until both are locked in, any change to a side unlocking
-//! it. Each side is kept by its own character (the server's client), so the
+//! staying carried until both are locked in, any change to either side
+//! unlocking both. Each side is kept by its own character (the server's client), so the
 //! state either is told is both sides put together (`Between`).
 
 use serde::{Deserialize, Serialize};
@@ -56,6 +56,10 @@ pub struct Between {
     pub with: Id,
     pub mine: Side,
     pub theirs: Side,
+    /// Which version of the trade this is: it moves on whenever anything on
+    /// either side changes, and locking in names it (`TradeAsk::Lock`).
+    #[serde(default)]
+    pub version: u32,
     /// With one's own hireling (companions' home plan PR 3): its side is
     /// what is asked of it, and `TradeStock` all it holds, carried or worn,
     /// to ask for as a shop's stock is bought.

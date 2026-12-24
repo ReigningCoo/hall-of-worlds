@@ -193,6 +193,10 @@ pub enum Refused {
     NoLiquid {
         step: usize,
     },
+    /// What comes out of it holds no food, only water.
+    OnlyWater {
+        step: usize,
+    },
     /// A heat step with no heat.
     NoHeat {
         step: usize,

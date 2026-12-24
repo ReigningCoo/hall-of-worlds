@@ -16,8 +16,11 @@ pub(in crate::abilities) fn show_panel(
     carried: Res<Carried>,
     reach: Res<GroundInReach>,
     mut dom: Dom,
+    mut was_open: Local<bool>,
 ) {
-    let opened = fermenting.is_changed() && fermenting.open;
+    // Only as it opens: choosing changes the resource too.
+    let opened = fermenting.open && !*was_open;
+    *was_open = fermenting.open;
     if opened || (fermenting.open && (carried.is_changed() || reach.is_changed())) {
         let choices = carried.0.ferment_choices();
         let found = |ids: &[shared::id::Id]| -> Vec<Item> {

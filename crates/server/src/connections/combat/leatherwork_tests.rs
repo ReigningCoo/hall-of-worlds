@@ -37,7 +37,7 @@ fn give(test: &mut TestClient, item: Item) {
 
 /// A client in an empty Dev Area, facing north from `(7, 11)`, with a
 /// Tannery along `(6, 10)` to `(8, 10)` if `tannery`.
-fn in_a_workshop(tannery: bool) -> TestClient {
+pub(super) fn in_a_workshop(tannery: bool) -> TestClient {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevGenerateArea(DevArea {
         size: 32,
@@ -116,7 +116,7 @@ fn counted(kind: ItemKind, count: u32, id: u128) -> Item {
     item
 }
 
-fn stock(stock: Stock, material: Leather, grams: u32, id: u128) -> Item {
+pub(super) fn stock(stock: Stock, material: Leather, grams: u32, id: u128) -> Item {
     let form = StockForm {
         stock,
         material,

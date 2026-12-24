@@ -1,6 +1,6 @@
 //! The two processes of a smithed item checked (smithing plan PR 3): an
-//! ingot shaped into a draft's blank (its weight rolled from the work piece
-//! to be, so the server weighs it again for the real one), and a blank
+//! ingot shaped into a draft's blank (its weight rolled from the ingot, and
+//! kept with the blank so it is finished as it was weighed), and a blank
 //! finished into its item with any quench.
 
 use super::trap::{check_trap_finishing, smith_draft};
@@ -9,7 +9,7 @@ use super::{
     Smithy, Work, blank_grams, check_finishing, check_metal, check_shaping, check_work, ingot_of,
     ingot_use, key_lock, plan_smithing, product_grams, run_seconds, steps_of,
 };
-use crate::craft::{Draft, Quench, WorkHistory, finish_seed};
+use crate::craft::{Draft, Quench, WorkHistory, finish_seed, roll_id};
 use crate::id::Id;
 use crate::item::{Inventory, ItemKind, Quality};
 use crate::skill::Skills;
@@ -34,9 +34,11 @@ impl Inventory {
         let kinds = steps_of(&steps);
         check_shaping(blank, &kinds)?;
         check_metal(draft.kind, metal)?;
-        let seed = finish_seed(Id::stand_in(0));
+        let rolls = roll_id([item]);
+        let seed = finish_seed(rolls);
         let grams = product_grams(draft, metal, seed).ok_or(SmithRefused::DraftUnfit)?;
-        if ingot_use(blank, grams, &kinds).taken() > have {
+        let used = ingot_use(blank, grams, &kinds);
+        if used.taken() > have {
             return Err(OrderRefused::TooLittle);
         }
         let blank_grams = blank_grams(blank, grams);
@@ -62,6 +64,8 @@ impl Inventory {
                 draft: *draft,
                 blank,
                 metal,
+                rolls,
+                used,
             },
             planned,
             seconds,

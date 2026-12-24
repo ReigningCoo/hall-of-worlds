@@ -106,6 +106,13 @@ pub fn plan(
             }
         })
         .collect::<Vec<Output>>();
+    let foodless = |out: &&Output| {
+        let mut portions = out.portions.iter();
+        portions.all(|portion| matches!(portion, Portion::Water { .. }))
+    };
+    if let Some(out) = outputs.iter().find(foodless) {
+        return Err(Refused::OnlyWater { step: out.step });
+    }
     if outputs.iter().any(|out| out.portions.len() > MOST_PORTIONS) {
         return Err(Refused::TooMuch);
     }

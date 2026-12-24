@@ -46,6 +46,14 @@ pub struct WorkForm {
     /// torc blank, mount or charm. Older saves have none.
     #[serde(default)]
     pub jewel: Option<crate::jewellery::Blank>,
+    /// What its finishing is rolled from (`roll_id`), as it was when it was
+    /// weighed; its own id if `None`, as in older saves.
+    #[serde(default)]
+    pub rolls: Option<Id>,
+    /// Greenware's form: the vessel and size it was thrown to. Older saves
+    /// have none.
+    #[serde(default)]
+    pub pot: Option<crate::pottery::PotShape>,
 }
 
 impl WorkForm {
@@ -56,7 +64,11 @@ impl WorkForm {
         let (material, kind) = (self.material.name(), self.becomes.def().name);
         match self.jewel {
             Some(blank) => format!("{material} {}", blank.word()),
-            None if self.is_greenware() => format!("Greenware {material} {kind}"),
+            None if self.is_greenware() => {
+                let vessel = self.pot.and_then(|pot| pot.vessel);
+                let kind = vessel.map_or(kind, |vessel| vessel.name());
+                format!("Greenware {material} {kind}")
+            }
             None => format!("{material} {kind} Blank"),
         }
     }
@@ -84,6 +96,8 @@ pub fn dev_work_piece(material: Option<Material>) -> Result<WorkForm, Refused> {
         construction: None,
         pattern: None,
         jewel: None,
+        rolls: None,
+        pot: None,
     })
 }
 
@@ -96,6 +110,13 @@ pub fn new_work_piece(form: WorkForm, quality: Quality, id: Id, made_at: Option<
     item
 }
 
+/// Keeps what `piece` was weighed by, so its finishing makes just that.
+pub fn rolled_from(piece: &mut Item, rolls: Id) {
+    if let Some(ItemForm::Work(work)) = &mut piece.form {
+        work.rolls = Some(rolls);
+    }
+}
+
 impl Item {
     /// Which work piece it is, if it is one.
     pub fn work(&self) -> Option<&WorkForm> {
@@ -103,5 +124,11 @@ impl Item {
             Some(ItemForm::Work(work)) => Some(work),
             _ => None,
         }
+    }
+
+    /// What finishing it as a work piece is rolled from (`finish_seed`):
+    /// what it was weighed by, else its own id.
+    pub fn rolls_from(&self) -> Id {
+        self.work().and_then(|work| work.rolls).unwrap_or(self.id)
     }
 }

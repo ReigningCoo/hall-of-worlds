@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::login::{CharacterId, Credentials, NewCharacter};
+use super::login::{CharacterId, ComeBack, Credentials, LoginReceipt, NewCharacter};
 use super::{
     DevAlignment, DevFurniture, DevGive, DevMobTool, DevSkills, DevVitals, DoorAsk, KindChange,
     OnlineSettings, PartMove, TradeAsk,
@@ -27,7 +27,9 @@ pub enum ClientMessage {
     /// Logs in, once `LoginOptions` has arrived, answered with `Characters`.
     Login(Credentials),
     /// Links Discord to the account logged in to (`DiscordLink`): answered with `OpenLogin`.
-    LinkDiscord,
+    LinkDiscord { back: ComeBack },
+    /// Finishes the login (or link) this connection began, once the browser brings the receipt.
+    FinishLogin(LoginReceipt),
     /// Plays this character of the account's, answered with `Welcome`.
     ChooseCharacter { id: CharacterId },
     /// Deletes one of the account's characters (save and all) while choosing: `Characters` again.

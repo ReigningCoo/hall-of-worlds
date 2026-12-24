@@ -20,10 +20,10 @@ pub(super) struct Side {
     carried: bool,
 }
 
-/// The container `id`, carried (not worn) or lying in the player's reach.
+/// The container `id`, carried (not worn, nor in the bin) or lying in the player's reach.
 pub(super) fn side(client: &Client, world: &mut ServerWorld, id: Id) -> Result<Side, &'static str> {
     if let Some(found) = client.inventory.find(id) {
-        if client.inventory.is_worn(id) || found.holds_quest_item() {
+        if client.inventory.is_worn(id) || client.inventory.in_bin(id) || found.holds_quest_item() {
             return Err("it can't be used from there");
         }
         return Ok(Side {
@@ -39,25 +39,31 @@ pub(super) fn side(client: &Client, world: &mut ServerWorld, id: Id) -> Result<S
 }
 
 /// Puts `changed`, the side's top one with a new form, back: in place if it
-/// was alone, else taken off its stack and given to the player.
-pub(super) fn put_back(client: &mut Client, world: &mut ServerWorld, side: &Side, changed: Item) {
+/// was alone, else taken off its stack and given to the player. `false`, and
+/// nothing changed, if it is no longer where it was.
+pub(super) fn put_back(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    side: &Side,
+    changed: Item,
+) -> bool {
     if side.stack.count() == 1 {
-        match side.carried {
-            true => {
-                client.inventory.replace_carried(changed);
-            }
-            false => crate::ground::replace_lying(client, world, changed),
+        if side.carried {
+            return client.inventory.replace_carried(changed);
         }
-        return;
+        crate::ground::replace_lying(client, world, changed);
+        return true;
     }
     let taken = match side.carried {
         true => client.inventory.take_one(side.stack.id, &mut new_id),
         false => crate::ground::take_top_lying(client, world, side.stack.id).ok(),
     };
-    if let Some(mut one) = taken {
-        one.form = changed.form;
-        give(client, world, one);
-    }
+    let Some(mut one) = taken else {
+        return false;
+    };
+    one.form = changed.form;
+    give(client, world, one);
+    true
 }
 
 /// Pours `from` into `into`: whether the client is still there, and what it
@@ -95,7 +101,12 @@ fn poured(
     let tap = client.inventory.count_of(ItemKind::Tap) > 0;
     let done = shared::pour::pour(source.stack.top(), target.stack.top(), tap)
         .map_err(PourRefused::words)?;
-    put_back(client, world, &source, done.from);
-    put_back(client, world, &target, done.into);
+    // Out of the one first: what wasn't taken is never poured.
+    if !put_back(client, world, &source, done.from) {
+        return Err("it can't be poured from where it is");
+    }
+    if !put_back(client, world, &target, done.into) {
+        return Err("it can't be poured into where it is");
+    }
     Ok(done.ml)
 }

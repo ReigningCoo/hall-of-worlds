@@ -74,6 +74,16 @@ pub(super) enum Target {
     },
 }
 
+impl Target {
+    /// Whether it only puts what is held somewhere, using nothing.
+    fn only_moves(self) -> bool {
+        matches!(
+            self,
+            Target::Nowhere | Target::Cells { .. } | Target::Stack { .. } | Target::Bag { .. }
+        )
+    }
+}
+
 /// The stack a drop would go on, if that is what it would do and may.
 pub(super) fn stack_onto(target: Target) -> Option<Id> {
     match target {
@@ -151,11 +161,13 @@ pub(super) fn target(
     let Some(grid) = inventory.grid(holder) else {
         return Target::Nowhere;
     };
+    // What is thrown away can be taken back out, never used on anything.
     if let Some(placed) = on_cell(grid, (cell_x, cell_y), held.id)
         && let Some(item) = inventory.find(held.id)
         && let Some(aim) = onto_item(inventory, item, placed, limits, |bag| {
             inventory.first_place_for(held.id, Holder::Inside(bag), held.rotation)
         })
+        && (aim.only_moves() || !inventory.in_bin(held.id))
     {
         return aim;
     }

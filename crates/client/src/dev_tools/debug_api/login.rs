@@ -15,6 +15,8 @@ pub(super) enum LoginShown {
     Choosing,
     /// The same, after a try that failed.
     Failed,
+    /// Only a guest, with where to log in with an account.
+    Elsewhere,
     /// Waiting for the provider's page to be sent.
     Opening,
     /// Waiting while the player logs in on the provider's page.
@@ -27,7 +29,7 @@ pub(super) struct LoginParams {
 }
 
 /// `client.login_screen { "show": "choosing" }`: `closed`, `choosing`,
-/// `failed`, `opening` or `browser`. Only what the screen shows: nothing is
+/// `failed`, `elsewhere`, `opening` or `browser`. Only what the screen shows: nothing is
 /// asked of a server, and its buttons' choices go nowhere.
 pub(super) fn login_screen(
     In(request): In<Option<Value>>,
@@ -42,6 +44,7 @@ pub(super) fn login_screen(
     let choosing = |failed: Option<&str>| LoggingIn::Choosing {
         providers: vec![provider("first", "First"), provider("second", "Second")],
         guests: true,
+        elsewhere: None,
         failed: failed.map(str::to_owned),
     };
     let in_browser = |url: Option<&str>| LoggingIn::InBrowser {
@@ -52,6 +55,15 @@ pub(super) fn login_screen(
         LoginShown::Closed => LoggingIn::Not,
         LoginShown::Choosing => choosing(None),
         LoginShown::Failed => choosing(Some("the page was closed")),
+        LoginShown::Elsewhere => LoggingIn::Choosing {
+            providers: Vec::new(),
+            guests: true,
+            elsewhere: Some(
+                "To log in with an account, open https://example.invalid/web/ in your browser."
+                    .into(),
+            ),
+            failed: None,
+        },
         LoginShown::Opening => in_browser(None),
         LoginShown::Browser => in_browser(Some("https://example.invalid/login")),
     };

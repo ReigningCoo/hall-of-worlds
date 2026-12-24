@@ -118,7 +118,9 @@ pub(super) fn land_ferment(client: &mut Client, world: &mut ServerWorld) -> bool
         form: form.map(ItemForm::Cask),
         ..cask.stack.top().clone()
     };
-    put_back(client, world, &cask, started);
+    if !put_back(client, world, &cask, started) {
+        warn!("{}'s cask was gone as it began to ferment", client.in_log());
+    }
     practise(client, FERMENTING, FERMENT_PRACTICE, tick);
     client.unsaved = true;
     client.ground_told.again = true;

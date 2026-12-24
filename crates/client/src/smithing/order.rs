@@ -5,13 +5,11 @@
 //! into it, else an ingot is shaped into its blank; with none, a Weld step
 //! welds two ingots, else a Found step alloys them (or iron with kindling).
 
-use shared::craft::finish_seed;
 use shared::id::Id;
 use shared::item::Inventory;
 use shared::skill::Skills;
 use shared::smithing::{
     Hilt, OrderRefused, SmithChecked, SmithInputs, SmithWork, SmithingOrder, Step, ingot_of,
-    ingot_use, product_grams, steps_of,
 };
 
 use super::bench::{Bench, Kind};
@@ -121,21 +119,10 @@ impl Bench {
     pub(super) fn most_runs(&self, carried: &Inventory, checked: Option<&SmithChecked>) -> u32 {
         let count = |id: Id| to_hand(carried, id).map_or(0, |item| item.count());
         let mut runs: Vec<u32> = self.all(Kind::Quench).into_iter().map(count).collect();
-        match checked.map(|checked| (checked, &checked.inputs)) {
-            Some((
-                checked,
-                SmithInputs::Shape {
-                    ingot,
-                    draft,
-                    blank,
-                    metal,
-                },
-            )) => {
-                let seed = finish_seed(Id::stand_in(0));
+        match checked.map(|checked| &checked.inputs) {
+            Some(SmithInputs::Shape { ingot, used, .. }) => {
                 let have = ingot_of(ingot).map_or(0, |(_, grams)| grams);
-                let grams = product_grams(draft, *metal, seed).unwrap_or(have);
-                let taken = ingot_use(*blank, grams, &steps_of(&checked.steps)).taken();
-                runs.push(have / taken.max(1));
+                runs.push(have / used.taken().max(1));
             }
             Some(_) => runs.push(1),
             None => {}

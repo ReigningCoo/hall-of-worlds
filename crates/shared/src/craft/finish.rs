@@ -23,7 +23,7 @@ pub enum FinishRefused {
 }
 
 /// The seed the finished item's open options are rolled from: the work
-/// piece's own, so finishing it again rolls the same.
+/// piece's own (`Item::rolls_from`), so finishing it again rolls the same.
 pub fn finish_seed(work_piece: Id) -> Seed {
     work_piece.seed().derive("finish")
 }
@@ -56,6 +56,6 @@ pub fn finish(
         request,
         ..ItemOrder::plain(draft.kind, quality)
     };
-    let seed = finish_seed(work_piece.id);
+    let seed = finish_seed(work_piece.rolls_from());
     try_make_item(&order, wearer, id, seed, made_at, new_id).map_err(FinishRefused::Request)
 }

@@ -6,7 +6,7 @@ use super::{
     Workshop, part_uses, plan_making, processing,
 };
 use crate::cask::Toast;
-use crate::craft::{Draft, Planned, Quench, sub_root};
+use crate::craft::{Draft, Planned, Quench, roll_id, sub_root};
 use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::skill::Skills;
@@ -42,6 +42,9 @@ pub struct ProcessChecked {
 pub struct MakeChecked {
     pub product: &'static Product,
     pub draft: Draft,
+    /// What it is rolled from (`craft::roll_id`): the same item weighed here,
+    /// shown on the panel and made.
+    pub rolls: Id,
     pub steps: Vec<WoodStep>,
     /// The parts as carried now, in order.
     pub parts: Vec<Item>,
@@ -164,11 +167,13 @@ impl Inventory {
                     today: shop.today,
                 };
                 let product = making.check().map_err(WoodRefused::Make)?;
-                part_uses(&making, product, Id::stand_in(0)).map_err(WoodRefused::Make)?;
+                let rolls = roll_id(refs.iter().copied());
+                part_uses(&making, product, rolls).map_err(WoodRefused::Make)?;
                 let planned = plan_making(&making, product, skills);
                 let checked = MakeChecked {
                     product,
                     draft: *draft,
+                    rolls,
                     steps,
                     parts: held,
                     metal: fitted,

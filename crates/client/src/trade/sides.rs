@@ -139,7 +139,12 @@ pub(super) fn press_lock(
             let Some(between) = &trading.between else {
                 continue;
             };
-            TradeAsk::Lock(!between.mine.locked)
+            match between.mine.locked {
+                true => TradeAsk::Unlock,
+                false => TradeAsk::Lock {
+                    version: between.version,
+                },
+            }
         } else if event.id == UiId::new("trade", "take_all") {
             TradeAsk::TakeAll
         } else {

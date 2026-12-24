@@ -31,7 +31,8 @@ pub(super) fn read_server(
 ) {
     for FromServer(message) in from_server.read() {
         match message {
-            // (A welcome may be from another server, after logging out.)
+            // (A welcome may be from another server, after logging out, or for
+            // another character: what was received and the setting are theirs.)
             ServerMessage::Welcome { .. }
             | ServerMessage::EnterLevel(_)
             | ServerMessage::EnterHall { .. } => {
@@ -39,6 +40,11 @@ pub(super) fn read_server(
                 window.forget_trade();
                 window.asked = None;
                 *trading = Trading::default();
+                if matches!(message, ServerMessage::Welcome { .. }) {
+                    window.received.clear();
+                    window.receive.heard(&[]);
+                    *setting = TradeSetting::default();
+                }
             }
             ServerMessage::Keepers(list) => {
                 window.keepers = list.iter().map(|one| (one.building, one.clone())).collect();

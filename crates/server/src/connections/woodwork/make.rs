@@ -24,8 +24,7 @@ pub(super) fn land_make(
     checked: &MakeChecked,
     (chance_roll, luck_roll): (u32, u32),
 ) -> Option<Woodworked> {
-    let work_piece = new_id();
-    let uses = checked.with_making(|making| part_uses(making, checked.product, work_piece));
+    let uses = checked.with_making(|making| part_uses(making, checked.product, checked.rolls));
     let uses = uses
         .inspect_err(|why| debug!("Not woodworking: {why:?}"))
         .ok()?;
@@ -66,7 +65,7 @@ pub(super) fn land_make(
             history,
             quality,
             wearer,
-            work_piece,
+            checked.rolls,
             made_at,
             &mut new_id,
         )

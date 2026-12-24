@@ -4,23 +4,20 @@ use shared::protocol::{
 };
 
 use super::login_tests::Server;
-use super::tests::answers;
 use crate::accounts::{AccountId, LoginKey};
-use crate::oidc::tests::{FakeProvider, come_back};
+use crate::oidc::tests::FakeProvider;
 
 /// Logs in through the fake Discord, coming back with `code`: what the client
 /// is told once the login is finished.
 fn through_discord(server: &mut Server, end: &ClientLink, code: &str) -> Vec<ServerMessage> {
     let told = server.send(
         end,
-        ClientMessage::Login(Credentials::Provider(DISCORD.into())),
+        ClientMessage::Login(super::login_tests::provider(DISCORD)),
     );
-    let [ServerMessage::OpenLogin { url }] = &told[..] else {
+    let [ServerMessage::OpenLogin { url, .. }] = &told[..] else {
         panic!("{told:?}");
     };
-    come_back(server.logins.as_ref().unwrap(), url, code);
-    server.tick();
-    answers(end)
+    server.bring_back(end, url, code)
 }
 
 fn account(server: &Server, client: usize) -> AccountId {
@@ -34,7 +31,7 @@ fn a_player_logs_in_through_discord_and_the_account_keeps_their_discord_id() {
     let provider = FakeProvider::start();
     let mut server = Server::new(Some(provider.discord_logins("secret", false)));
     let (end, told) = server.connect();
-    let [ServerMessage::LoginOptions { methods }] = &told[..] else {
+    let [ServerMessage::LoginOptions { methods, .. }] = &told[..] else {
         panic!("{told:?}");
     };
     let invite = Some("https://discord.example.com/invite".to_owned());
@@ -104,7 +101,13 @@ fn discord_only_lets_in_no_guests_and_no_session_without_discord() {
     let (end, told) = server.connect();
     let invite = Some("https://discord.example.com/invite".to_owned());
     let methods = vec![LoginMethod::Discord { invite }];
-    assert_eq!(told, [ServerMessage::LoginOptions { methods }]);
+    assert_eq!(
+        told,
+        [ServerMessage::LoginOptions {
+            methods,
+            address: Some("http://localhost:24690".into()),
+        }]
+    );
     let told = server.send(
         &end,
         ClientMessage::Login(Credentials::Guest(GuestToken([3; 32]))),

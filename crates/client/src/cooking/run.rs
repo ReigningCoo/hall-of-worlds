@@ -9,66 +9,36 @@
 use bevy::prelude::*;
 use shared::ability::Ability;
 use shared::cooking::CookingSkills;
-use shared::protocol::{Cooked, Landed, ServerMessage};
+use shared::protocol::{Cooked, Landed};
 
 use super::bench::Bench;
 use super::boxes::FORM;
 use super::words::{output_colour, output_item};
 use crate::character::CharacterSheet;
 use crate::common::OwnAbility;
-use crate::connection::FromServer;
-use crate::craft_panel::{Fill, Octagon, Wash, paint_fill, run_done};
+use crate::craft_panel::{Fill, Octagon, RunNews, Wash, paint_fill, run_done};
 
-/// Following the server's answers to the order.
-pub(super) fn follow_run(
-    mut from_server: MessageReader<FromServer>,
-    mut bench: ResMut<Bench>,
-    time: Res<Time>,
-) {
-    let now = time.elapsed_secs_f64();
-    for FromServer(message) in from_server.read() {
-        let Some(mut running) = bench.running.clone() else {
-            continue;
-        };
-        match message {
-            ServerMessage::AbilityStarted {
-                who: None,
-                ability: Ability::Cook,
-                ..
-            } => running.started = true,
-            ServerMessage::AbilityLanded {
-                who: None,
-                landed: Landed::Cooked { made, left, .. },
-                ..
-            } => {
-                let first = running.planned.as_ref().and_then(|p| p.outputs.first());
-                if let (Cooked::Made { quality, count, .. }, Some(output)) = (made, first) {
-                    let mut item = output_item(output, *quality);
-                    item.count = *count;
-                    bench.made = Some(item);
-                }
-                if *left == 0 {
-                    bench.running = None;
-                    continue;
-                }
-                // The next run is asked for by the server itself.
-                (running.started, running.asked) = (false, now);
+/// Following the server's answers to the order (`craft_panel::RunNews`).
+pub(super) fn follow_run(mut news: RunNews, mut bench: ResMut<Bench>) {
+    let mut made_now = None;
+    let running = bench.running.as_ref();
+    let now = news.follow(running, Ability::Cook, |landed, planned| {
+        if let Landed::Cooked { made, left, .. } = landed {
+            let first = planned.and_then(|plan| plan.outputs.first());
+            if let (Cooked::Made { quality, count, .. }, Some(output)) = (made, first) {
+                let mut item = output_item(output, *quality);
+                item.count = *count;
+                made_now = Some(Some(item));
             }
-            ServerMessage::AbilityLanded {
-                who: None,
-                landed: Landed::Cancelled,
-                ..
-            } => {
-                bench.running = None;
-                continue;
-            }
-            _ => continue,
+            return Some(*left);
         }
-        bench.running = Some(running);
+        None
+    });
+    if let Some(made) = made_now {
+        bench.made = made;
     }
-    let gave_up = (bench.running.as_ref()).is_some_and(|r| r.given_up(now));
-    if gave_up {
-        bench.running = None;
+    if let Some(running) = now {
+        bench.running = running;
     }
 }
 

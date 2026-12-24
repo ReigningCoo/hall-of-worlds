@@ -4,9 +4,8 @@ use shared::protocol::{
 };
 
 use super::super::login_tests::Server;
-use super::super::tests::answers;
 use crate::accounts::AccountId;
-use crate::oidc::tests::{FakeProvider, come_back};
+use crate::oidc::tests::{BACK, FakeProvider, come_back};
 
 /// The id the fake Discord gives for the code "good".
 const NELLY: u64 = 80351110224678912;
@@ -21,33 +20,29 @@ fn through(
 ) -> Vec<ServerMessage> {
     let told = server.send(
         end,
-        ClientMessage::Login(Credentials::Provider(provider.into())),
+        ClientMessage::Login(super::super::login_tests::provider(provider)),
     );
-    let [ServerMessage::OpenLogin { url }] = &told[..] else {
+    let [ServerMessage::OpenLogin { url, .. }] = &told[..] else {
         panic!("{told:?}");
     };
-    come_back(server.logins.as_ref().unwrap(), url, code);
-    server.tick();
-    answers(end)
+    server.bring_back(end, url, code)
 }
 
 /// Asks to link Discord and comes back from it with `code`: what the client
 /// is told once that is finished.
 fn link(server: &mut Server, end: &ClientLink, code: &str) -> Vec<ServerMessage> {
-    let told = server.send(end, ClientMessage::LinkDiscord);
-    let [ServerMessage::OpenLogin { url }] = &told[..] else {
+    let told = server.send(end, ClientMessage::LinkDiscord { back: BACK });
+    let [ServerMessage::OpenLogin { url, .. }] = &told[..] else {
         panic!("{told:?}");
     };
     let url = url.clone();
-    assert_eq!(
-        come_back(server.logins.as_ref().unwrap(), &url, code),
-        StatusCode::OK
-    );
-    server.tick();
-    let told = answers(end);
+    let told = server.bring_back(end, &url, code);
     // The state is used once.
     let logins = server.logins.as_ref().unwrap();
-    assert_eq!(come_back(logins, &url, code), StatusCode::BAD_REQUEST);
+    assert_eq!(
+        come_back(logins, &url, code).status,
+        StatusCode::BAD_REQUEST
+    );
     told
 }
 
@@ -82,7 +77,7 @@ fn an_account_links_discord_and_then_either_login_opens_it() {
     assert_eq!(told, [ServerMessage::DiscordLink(DiscordLink::Linked)]);
     assert_eq!(linked(&mut server, &id), Some(NELLY));
     // Asking again only says so.
-    let told = server.send(&end, ClientMessage::LinkDiscord);
+    let told = server.send(&end, ClientMessage::LinkDiscord { back: BACK });
     assert_eq!(told, [ServerMessage::DiscordLink(DiscordLink::Linked)]);
 
     // Through Discord, to the same account, which says it is linked.
@@ -140,13 +135,11 @@ fn a_link_that_goes_wrong_says_why_and_can_be_tried_again() {
     let mut server = Server::new(Some(provider.discord_logins("secret", false)));
     let (end, _) = server.connect();
     through(&mut server, &end, "fake", "good");
-    let told = server.send(&end, ClientMessage::LinkDiscord);
-    let [ServerMessage::OpenLogin { url }] = &told[..] else {
+    let told = server.send(&end, ClientMessage::LinkDiscord { back: BACK });
+    let [ServerMessage::OpenLogin { url, .. }] = &told[..] else {
         panic!("{told:?}");
     };
-    come_back(server.logins.as_ref().unwrap(), url, "noid");
-    server.tick();
-    let told = answers(&end);
+    let told = server.bring_back(&end, url, "noid");
     assert!(
         matches!(
             told[..],
@@ -171,7 +164,7 @@ fn guests_and_servers_without_discord_are_not_offered_linking() {
         matches!(told[..], [ServerMessage::Characters { .. }]),
         "{told:?}"
     );
-    let told = server.send(&end, ClientMessage::LinkDiscord);
+    let told = server.send(&end, ClientMessage::LinkDiscord { back: BACK });
     assert!(
         matches!(
             told[..],
@@ -193,7 +186,7 @@ fn guests_and_servers_without_discord_are_not_offered_linking() {
         ),
         "{told:?}"
     );
-    let told = server.send(&end, ClientMessage::LinkDiscord);
+    let told = server.send(&end, ClientMessage::LinkDiscord { back: BACK });
     assert!(
         matches!(
             told[..],

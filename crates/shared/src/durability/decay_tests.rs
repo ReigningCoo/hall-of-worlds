@@ -122,6 +122,26 @@ fn salting_keeps_meat_longer_and_stops_a_hide() {
 }
 
 #[test]
+fn salt_thrown_away_salts_nothing() {
+    use crate::item::{Inventory, StackLimits};
+    let salt = Item {
+        count: 500,
+        ..Item::new(Id::for_test(8), ItemKind::Salt)
+    };
+    let (salt_id, meat) = (salt.id, meat());
+    let mut carried = Inventory::default();
+    for item in [salt, meat.clone()] {
+        let new_id = &mut || Id::for_test(9);
+        (carried.give(item, StackLimits::NONE, new_id)).unwrap();
+    }
+    assert!(carried.check_salt(salt_id, meat.id).is_ok());
+    assert!(carried.to_bin(salt_id));
+    let refused = carried.salt(salt_id, meat.id, &mut || Id::for_test(10));
+    assert!(refused.is_err());
+    assert!(!carried.find(meat.id).unwrap().decay.salted);
+}
+
+#[test]
 fn nothing_decays_while_it_matures() {
     let mut dough = Item::new(Id::for_test(3), ItemKind::Intermediate);
     let mut form = crate::food::dev_food(

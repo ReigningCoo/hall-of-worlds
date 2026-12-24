@@ -28,7 +28,8 @@ pub fn fire_use(firing: &Firing) -> Result<GlazeUse, FireRefused> {
         return Ok(GlazeUse::default());
     };
     let body = firing.body().ok_or(FireRefused::NotGreenware)?;
-    let grams = fired_grams(firing.draft, body, firing.greenware.id).ok_or(FireRefused::NotMade)?;
+    let grams = fired_grams(firing.draft, body, firing.greenware.rolls_from())
+        .ok_or(FireRefused::NotMade)?;
     let used = GlazeUse {
         glaze: glazing.needed(grams),
         colourant: glazing.colourant(),

@@ -8,7 +8,7 @@
 //! A failure uses up what it took.
 
 use bevy::prelude::*;
-use shared::glassblowing::{GlassChecked, blow, glass_use, melted, rolled};
+use shared::glassblowing::{GlassChecked, blow, melted, rolled};
 use shared::item::ItemKind;
 use shared::protocol::Crafted;
 
@@ -50,11 +50,12 @@ pub(super) fn land_checked(
             let made = melted(checked, quality, made_at, &mut new_id);
             Some(given(hands, world, made))
         }
-        GlassChecked::Blow { parts, planned, .. } => {
-            let work_piece = new_id();
-            let used = parts.with_blowing(|blowing| glass_use(blowing, work_piece));
-            let used = used.ok()?;
-            if !take_grams(hands, &parts.glass, used) {
+        GlassChecked::Blow {
+            parts,
+            used,
+            planned,
+        } => {
+            if !take_grams(hands, &parts.glass, *used) {
                 return None;
             }
             let Some(quality) = quality else {
@@ -65,7 +66,14 @@ pub(super) fn land_checked(
             let blown = parts.with_blowing(|blowing| {
                 let id = &mut new_id;
                 blow(
-                    blowing, used, history, quality, wearer, work_piece, made_at, id,
+                    blowing,
+                    *used,
+                    history,
+                    quality,
+                    wearer,
+                    parts.rolls,
+                    made_at,
+                    id,
                 )
             });
             let blown = (blown

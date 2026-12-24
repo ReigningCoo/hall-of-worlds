@@ -56,8 +56,7 @@ pub(super) fn land_make(
     checked: &MakeChecked,
     (chance_roll, luck_roll): (u32, u32),
 ) -> Option<Leathered> {
-    let work_piece = new_id();
-    let uses = checked.with_making(|making| part_uses(making, checked.product, work_piece));
+    let uses = checked.with_making(|making| part_uses(making, checked.product, checked.rolls));
     let uses = (uses.inspect_err(|why| debug!("Not at leatherwork: {why:?}"))).ok()?;
     for (part, used) in checked.leather.iter().zip(&uses.leather) {
         take_from(hands, part, *used);
@@ -96,7 +95,15 @@ pub(super) fn land_make(
         let product = checked.product;
         let ids = &mut new_id;
         make(
-            making, product, &uses, history, quality, wearer, work_piece, made_at, ids,
+            making,
+            product,
+            &uses,
+            history,
+            quality,
+            wearer,
+            checked.rolls,
+            made_at,
+            ids,
         )
     });
     let made = match made {
