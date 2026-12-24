@@ -56,7 +56,7 @@ Change the `environment` and `ports` of the example:
 
 - **Let's Encrypt:** the domain's public port 443 must reach this server, directly rather than through a proxy. The self-signed certificate is used until the new one arrives, with no restart needed.
 - **Your own certificate:** replaced files are picked up within an hour, with no restart needed.
-- **A reverse proxy:** it must pass WebSockets. Cloudflare's does. The web client's files come already compressed, and say how long they may be kept, so a proxy that caches needs no rules of its own for them. After an update, browsers that have an earlier build download only what changed, if the proxy passes compression dictionaries through (Cloudflare can).
+- **A reverse proxy:** it must pass WebSockets. Cloudflare's does. The web client's files come already compressed, and say how long they may be kept, so a proxy that caches needs no rules of its own for them. After an update, browsers that have an earlier build download only what changed, if the proxy passes compression dictionaries through (Cloudflare can). Every player then reaches the server from the proxy's address, so turn `HOW_BEHIND_PROXY` on even if the proxy uses the secure port: otherwise a proxy on another network counts as one address, with no more than `HOW_ADDRESS_CONNECTION_LIMIT` connections.
 
 These can't be mixed: settings that disagree stop the server from starting, and it says why.
 
@@ -262,6 +262,7 @@ Every port answers it, the plain one too, so a dashboard on the same Docker netw
 ## Things to know
 
 - **Anyone who can reach the server can play as a guest,** unless `HOW_GUESTS` is `false` and a provider is set up. A guest gets their own character, tied to that browser or native client.
+- **Connections are limited,** generously: 800 at once, 100 of them from one public address (`HOW_CONNECTION_LIMIT` and `HOW_ADDRESS_CONNECTION_LIMIT`; see [environment variables](../environment-variables)). Someone who connects and does nothing for 5 minutes on the login screen, or an hour while choosing a character, is disconnected.
 - **A networked server never pauses.** The system menu (or a player's window going into the background) doesn't stop the world for anyone, whatever the settings, and nor does a native client's own server while Online is on: see [Pausing](../client#pausing).
 - **Hosting from the game itself:** a native client can open its own world to others with Online in the system menu, on one secure port (24691 unless Server Options says otherwise), with a certificate it makes. With UPnP turned on in Server Options (or `HOW_UPNP=true`), it asks your router to forward that port to the computer while it is online, and says there how that went and the address players on the internet connect to. Otherwise, or if the router has no UPnP or refuses, forward the port yourself. Windows may ask whether the game can use the network the first time: allow it, or the router's answer can't get through. If your internet provider shares one address between many homes, Server Options says so: no forwarding gets players through then. A standalone server is better for a world that is always there.
 - **Time stops only when the server does.** The server's clock is saved, and carries on from there next time. Every world's time goes by it, so a world nobody is in keeps its time going too.
