@@ -20,7 +20,8 @@ const RUN_TIME_DATA: &[(&str, &[&str])] = &[
         &["crates/client/assets", "crates/client/src"],
     ),
     // environment/tests.rs scans the server's sources for variable names.
-    ("crates/server", &["crates/server/src"]),
+    // The Saved Areas folder is the server's to read, tests included.
+    ("crates/server", &["crates/server/src", "dev_areas"]),
     ("crates/shared", &[]),
     ("crates/web_delta", &[]),
     (
@@ -57,20 +58,38 @@ const RUN_TIME_DATA: &[(&str, &[&str])] = &[
 /// The binary's key, or `None` if its crate isn't in `RUN_TIME_DATA` or the
 /// binary can't be read (then it always runs).
 pub(crate) fn of(root: &Path, binary: &TestBinary) -> Option<String> {
-    let package = binary.package_dir.strip_prefix(root).ok()?;
-    let package = package.to_string_lossy().replace('\\', "/");
-    let (_, data) = RUN_TIME_DATA.iter().find(|(name, _)| *name == package)?;
+    let (_, data) = run_time_data(root, binary)?;
     let program = link_fields::left_out(fs::read(&binary.path).ok()?);
     Some(key(&program, root, data))
 }
 
+/// The binary's crate and the files its tests read, if it is listed.
+pub(crate) fn run_time_data(
+    root: &Path,
+    binary: &TestBinary,
+) -> Option<(&'static str, &'static [&'static str])> {
+    let package = binary.package_dir.strip_prefix(root).ok()?;
+    let package = package.to_string_lossy().replace('\\', "/");
+    RUN_TIME_DATA
+        .iter()
+        .find(|(name, _)| *name == package)
+        .copied()
+}
+
 /// Hashes the program (without its link fields), then every data file by its path and contents.
-pub(crate) fn key(program: &[u8], root: &Path, data: &[&str]) -> String {
+pub(crate) fn key(program: &[u8], root: &Path, data: &[&'static str]) -> String {
     let mut summary = format!("program {}\n", hex(&sha256(program)));
+    summary.push_str(&hash_files(root, data.iter().copied()));
+    hex(&sha256(summary.as_bytes()))
+}
+
+/// A line for every file in these places, with its path and its hash.
+pub(crate) fn hash_files(root: &Path, data: impl Iterator<Item = &'static str>) -> String {
+    let mut summary = String::new();
     for path in data {
         add_files(&mut summary, root, &root.join(path));
     }
-    hex(&sha256(summary.as_bytes()))
+    summary
 }
 
 /// Adds a line per file (in a folder, every file in it, in name order).
