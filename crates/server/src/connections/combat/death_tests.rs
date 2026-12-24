@@ -164,14 +164,14 @@ fn dies(test: &mut TestClient) -> Vec<ServerMessage> {
 #[test]
 fn nothing_slows_or_holds_them_once_dead() {
     use shared::bonus::{Effect, EndsOn, Source};
-    use shared::spell::SLOWED;
+    use shared::spell::CHILLED;
 
     let (mut test, _) = beside(CreatureKind::Kobold);
     let tick = test.world.action_clock.ticks();
     test.client.update_speed(tick);
     let usual = test.client.speed;
     let effect = Effect {
-        source: Source::Spell(SLOWED),
+        source: Source::Spell(CHILLED),
         bonuses: Vec::new(),
         start: 0,
         end: Some(tick + 1_000_000),
