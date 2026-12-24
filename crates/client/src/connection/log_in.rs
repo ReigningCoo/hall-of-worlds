@@ -15,7 +15,7 @@ use super::saved_login::{self, SavedLogin};
 use super::socket::Target;
 use super::{Connecting, FromServer, ServerConnection, give_up};
 use crate::common::{
-    AccountDiscord, AccountEmail, LoggingIn, LoginChoice, ServerStatus, Session, open_in_browser,
+    AccountDiscord, AccountEmail, LoggingIn, LoginChoice, ServerStatus, Session, open_login_page,
 };
 
 /// Answers the server's login messages.
@@ -40,7 +40,7 @@ pub(super) fn answer_login(
             // Given up on before the page's address came.
             ServerMessage::OpenLogin { state, .. } if !coming.expect(state) => Ok(()),
             ServerMessage::OpenLogin { url, .. } => {
-                if let Err(reason) = open_in_browser(url) {
+                if let Err(reason) = open_login_page(url) {
                     warn!("Can't open the login page: {reason}");
                 }
                 if let LoggingIn::InBrowser { url: shown, .. } = &mut *logging_in {

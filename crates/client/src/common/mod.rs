@@ -4,7 +4,7 @@
 //! feature modules belong here. See `docs/context/client/common.md`.
 
 mod acting;
-mod browser;
+pub(crate) mod browser;
 mod characters;
 pub mod controls;
 mod floors;
@@ -104,9 +104,9 @@ pub use audio::{AudioPrefs, SoundChannel, SoundCue, SoundHeard, SoundMarkers, So
 pub use bench_ghost::{BenchGhost, PlacingGhost};
 pub use benches::{BenchHere, Benches};
 pub use bonus_words::{amount_of, bonus_line, does_words, effect_lines, stat_words, written};
-pub use browser::open_in_browser;
 #[cfg(target_os = "ios")]
 pub use browser::open_waiting_pages;
+pub use browser::{open_in_browser, open_login_page};
 pub use characters::{CharacterChoice, CharacterSelect, CurrentCharacter, PlayFor, PlayableHere};
 pub use clock::{CropGrowthShift, GameClock, HerbGrowthShift, NIGHT_LIGHT, ServerClock};
 #[cfg(test)]

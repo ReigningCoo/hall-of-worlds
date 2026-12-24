@@ -2398,6 +2398,7 @@ version = "0.1.0"
 dependencies = [
  "arboard",
  "bevy",
+ "block2 0.5.1",
  "jni 0.21.1",
  "js-sys",
  "midly",

@@ -5,7 +5,7 @@
 
 use bevy::prelude::*;
 
-use crate::common::{LoggingIn, LoginChoice, open_in_browser};
+use crate::common::{LoggingIn, LoginChoice, open_in_browser, open_login_page};
 use crate::dom::{Dom, Template, document};
 use crate::html;
 use crate::widgets::{ButtonPressed, UiId};
@@ -184,7 +184,11 @@ pub(super) fn press_buttons(
                 choices.write(choice);
             }
             Some(Err(url)) => {
-                if let Err(reason) = open_in_browser(&url) {
+                let opened = match &*logging_in {
+                    LoggingIn::InBrowser { .. } => open_login_page(&url),
+                    _ => open_in_browser(&url),
+                };
+                if let Err(reason) = opened {
                     warn!("Can't open the page: {reason}");
                 }
             }

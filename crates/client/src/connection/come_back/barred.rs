@@ -6,15 +6,13 @@
 use super::super::socket::Target;
 
 /// Why providers aren't offered here, for the player.
-// Each only comes up on its own kind of device.
+// It only comes up in a browser.
 #[allow(dead_code)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(in crate::connection) enum Barred {
     /// This page isn't from the server's login address, which is this if it
     /// is known.
     Elsewhere(Option<String>),
-    /// The phone apps can't yet.
-    Phone,
 }
 
 impl Barred {
@@ -27,7 +25,6 @@ impl Barred {
             Self::Elsewhere(None) => {
                 "To log in with an account, open this server's own page in your browser.".into()
             }
-            Self::Phone => "Logging in with an account isn't possible in this app yet.".into(),
         }
     }
 
@@ -40,7 +37,6 @@ impl Barred {
             Self::Elsewhere(None) => {
                 "it can only be linked on this server's own page in your browser".into()
             }
-            Self::Phone => "it isn't possible in this app yet".into(),
         }
     }
 }
@@ -49,10 +45,8 @@ impl Barred {
 /// is where the server says players are sent back to.
 #[cfg_attr(not(target_arch = "wasm32"), allow(unused_variables))]
 pub(in crate::connection) fn barred(target: &Target, address: Option<&str>) -> Option<Barred> {
-    #[cfg(desktop)]
+    #[cfg(not(target_arch = "wasm32"))]
     return None;
-    #[cfg(mobile)]
-    return Some(Barred::Phone);
     #[cfg(target_arch = "wasm32")]
     {
         let origin = web_sys::window()?.location().origin().ok()?;

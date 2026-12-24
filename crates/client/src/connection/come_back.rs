@@ -7,7 +7,7 @@
 //! - Browsers: the server's page keeps it in local storage (`page`), so the
 //!   game's page must come from the address players are sent back to
 //!   (`barred`).
-//! - Phones: not yet, so providers aren't offered there.
+//! - Phones: the server's page opens the app's own address (`phone`).
 
 use bevy::prelude::*;
 use shared::protocol::{ClientMessage, ComeBack};
@@ -21,6 +21,8 @@ mod loopback;
 mod page;
 #[cfg(mobile)]
 mod phone;
+#[cfg(not(target_arch = "wasm32"))]
+mod receipt_in;
 
 pub(super) use barred::{Barred, barred};
 #[cfg(desktop)]

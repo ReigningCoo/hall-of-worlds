@@ -16,6 +16,8 @@ mod fit;
 mod insets_android;
 #[cfg(target_os = "ios")]
 mod insets_ios;
+#[cfg(target_os = "android")]
+mod opened_android;
 
 pub use safe_area::SafeArea;
 
@@ -43,8 +45,8 @@ impl Plugin for PhonePlugin {
     }
 }
 
-/// Opens the pages asked for (`common::open_in_browser`) where UIKit allows,
-/// on the main thread.
+/// Opens the pages asked for (`common::open_in_browser`, `open_login_page`)
+/// where UIKit allows, on the main thread.
 #[cfg(target_os = "ios")]
 fn open_pages(_main_thread: bevy::ecs::system::NonSendMarker) {
     if let Some(main_thread) = objc2_foundation::MainThreadMarker::new() {

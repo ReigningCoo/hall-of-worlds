@@ -76,12 +76,14 @@ bevy = { workspace = true, features = ["default", "jpeg", "android-game-activity
 # cpal).
 jni = "0.21"
 
-# iOS's UIKit: opening the browser, the clipboard and the safe area
-# (MIT; the versions winit already uses).
+# iOS's UIKit: opening the browser, logging in, the clipboard and the safe
+# area (MIT; the versions winit already uses).
 [target.'cfg(target_os = "ios")'.dependencies]
+block2 = "0.5"
 objc2 = "0.5"
 objc2-foundation = { version = "0.2", features = [
     "NSDictionary",
+    "NSError",
     "NSString",
     "NSThread",
     "NSURL",
@@ -93,6 +95,7 @@ objc2-ui-kit = { version = "0.2", features = [
     "UIPasteboard",
     "UIResponder",
     "UIView",
+    "UIWindow",
 ] }
 
 # The browser's WebSocket, location, storage and clipboard, and asking servers
