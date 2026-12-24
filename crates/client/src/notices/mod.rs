@@ -14,6 +14,7 @@ use crate::connection::FromServer;
 use crate::dom::{Dom, Template, document, top_strip};
 use crate::html;
 
+mod broken;
 mod traps;
 
 pub use traps::Notify;
@@ -30,7 +31,7 @@ impl Plugin for NoticesPlugin {
             .add_message::<Notify>()
             .add_message::<SoundCue>()
             .add_systems(Startup, spawn_notice)
-            .add_systems(Update, (show_notices, below_bars));
+            .add_systems(Update, (broken::tell_broken, show_notices, below_bars));
     }
 }
 

@@ -4,9 +4,11 @@
 //! used by hand.
 
 use shared::ability::{Ability, ActionBar, BarThing};
+use shared::item::Inventory;
 
 use bevy::prelude::*;
 
+use super::broken::broken_abilities;
 use super::ferment::Fermenting;
 use super::manual::Manual;
 use super::press_juice::JuiceChooser;
@@ -28,6 +30,8 @@ pub(super) struct Marks {
     auto: Vec<BarThing>,
     on: Vec<Ability>,
     queued: Vec<BarThing>,
+    /// Those done with something broken (`broken.rs`).
+    broken: Vec<Ability>,
 }
 
 impl Marks {
@@ -51,7 +55,14 @@ impl Marks {
             auto,
             on,
             queued: manual.queued.iter().copied().collect(),
+            broken: Vec::new(),
         }
+    }
+
+    /// With what is done with something broken marked, by what is carried.
+    pub(super) fn with_broken(mut self, carried: &Inventory) -> Self {
+        self.broken = broken_abilities(carried);
+        self
     }
 
     /// How this ability or spell is being used.
@@ -63,6 +74,7 @@ impl Marks {
                 .ability()
                 .is_some_and(|ability| self.on.contains(&ability)),
             queued: self.queued.contains(&thing),
+            broken: (thing.ability()).is_some_and(|ability| self.broken.contains(&ability)),
         }
     }
 }

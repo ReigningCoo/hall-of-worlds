@@ -19,7 +19,7 @@ use super::picking::{door_clicked, pick};
 use super::tree_picking::{tree_clicked, tree_name};
 use crate::character::CharacterSheet;
 use crate::common::{
-    self, CurrentDungeon, DrawnGround, GameView, HallBend, HerbTable, HoveredOnMap,
+    self, CurrentDungeon, DoorSigns, DrawnGround, GameView, HallBend, HerbTable, HoveredOnMap,
     PointerPosition, ServerClock, Wording,
 };
 use crate::dom::Hit;
@@ -38,7 +38,12 @@ pub(super) fn name_hovered_place(
     pointer: Res<PointerPosition>,
     camera: Single<(&Camera, &GlobalTransform), With<ViewCamera>>,
     (dungeon, shown): (Res<CurrentDungeon>, Res<Shown>),
-    (heights, wording, bend): (Res<DrawnGround>, Res<Wording>, Res<HallBend>),
+    (heights, wording, bend, signs): (
+        Res<DrawnGround>,
+        Res<Wording>,
+        Res<HallBend>,
+        Res<DoorSigns>,
+    ),
     (table, sheet, clock): (Res<HerbTable>, Res<CharacterSheet>, Res<ServerClock>),
     (hit, mut hovered, known): (Res<Hit>, ResMut<HoveredOnMap>, Res<KnownTraps>),
 ) {
@@ -55,7 +60,8 @@ pub(super) fn name_hovered_place(
             if trap.is_some() {
                 return trap;
             }
-            let door = door_clicked(ray, &dungeon.buildings, &shown.solid_faces, ground);
+            let door = (signs.hit(ray))
+                .or_else(|| door_clicked(ray, &dungeon.buildings, &shown.solid_faces, ground));
             if let Some(id) = door {
                 let building = dungeon.buildings.iter().find(|b| b.id == id)?;
                 return Some(building.kind.name().to_owned());

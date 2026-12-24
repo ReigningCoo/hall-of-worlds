@@ -6,7 +6,7 @@
 use bevy::prelude::*;
 use shared::poi::ChunkPos;
 use shared::protocol::QuestState;
-use shared::quest::Target;
+use shared::quest::{Hook, Target};
 use std::collections::BTreeMap;
 
 use super::{MarkLook, QuestBook, done_steps};
@@ -35,8 +35,14 @@ pub(super) fn marks_of(book: &QuestBook) -> BTreeMap<ChunkPos, MarkLook> {
                 let done = done_steps(entry);
                 let open = (entry.steps.iter().enumerate())
                     .filter(|(i, step)| !done[*i] && step.is_open(&done));
+                let escorting = book.escorting.contains(&entry.id);
                 for (_, step) in open {
                     let chunk = match step.target {
+                        // With them already: home.
+                        Target::Poi {
+                            hook: Hook::Escortee,
+                            ..
+                        } if escorting => entry.id.town,
                         // A quest's own dungeon: its giver's town.
                         Target::Poi { chunk, .. }
                         | Target::Town { chunk }

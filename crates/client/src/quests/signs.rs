@@ -18,7 +18,7 @@ use super::anchors::{
 use super::on_top::{OnTopMaterial, on_top};
 use super::sign_mesh::sign_mesh;
 use super::{BossMarks, DoorMarkers, FindMarks, GateQuests, InnMarks, MarkLook, QuestPois};
-use crate::common::{CurrentDungeon, DrawnGround, GameView, HallBend, Other, Portal};
+use crate::common::{CurrentDungeon, DoorSigns, DrawnGround, GameView, HallBend, Other, Portal};
 use crate::dungeon_map::CELL_SIZE;
 use crate::view3d::{TOKEN_DIAMETER, ViewCamera};
 
@@ -66,7 +66,12 @@ pub(super) fn show_marks(
     view: Res<State<GameView>>,
     (dungeon, ground, bend): (Res<CurrentDungeon>, Res<DrawnGround>, Res<HallBend>),
     (doors, gates, pois): (Res<DoorMarkers>, Res<GateQuests>, Res<QuestPois>),
-    (bosses, finds, inn): (Res<BossMarks>, Res<FindMarks>, Res<InnMarks>),
+    (bosses, finds, inn, mut signs): (
+        Res<BossMarks>,
+        Res<FindMarks>,
+        Res<InnMarks>,
+        ResMut<DoorSigns>,
+    ),
     camera: ViewEye,
     tokens: Tokens,
     (portals, others): (Query<&Portal>, Query<&Other>),
@@ -95,9 +100,16 @@ pub(super) fn show_marks(
         _ => Vec::new(),
     };
     let (camera, projection, eye) = *camera;
+    let mut over_doors = Vec::new();
     let mut placed: Vec<(MarkOver, MarkLook, Transform)> = (anchors.into_iter())
         .map(|(over, at, look)| (over, look, place(camera, projection, eye, at)))
+        .inspect(|(over, _, at)| {
+            if let MarkOver::Door(building) = over {
+                over_doors.push((*building, *at));
+            }
+        })
         .collect();
+    signs.0 = over_doors;
     for (entity, mark, mut transform, mut global) in &mut marks {
         let same = (placed.iter()).position(|(over, look, _)| (*over, *look) == (mark.0, mark.1));
         match same {

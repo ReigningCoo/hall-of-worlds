@@ -21,6 +21,9 @@ pub struct QuestBook {
     /// Quests whose boss they killed, or whose item they found, before
     /// taking them: each giver's town is marked.
     pub ahead: Vec<DoneAhead>,
+    /// The quests whose escortee is with them (`QuestNews::Escort`): their
+    /// way is home now, not where they were found.
+    pub escorting: Vec<QuestId>,
 }
 
 /// The signs over the quest bosses in sight, by mob (`QuestNews::Bosses`).

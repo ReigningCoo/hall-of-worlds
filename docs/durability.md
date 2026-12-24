@@ -11,7 +11,7 @@ Things wear out with use, and food and other living things go off with time. Eve
 
 ## Condition
 
-An item's popup shows its condition ("Condition 87%"), and items that have worn a little have a thin bar under them in your grids. A broken item looks cracked.
+An item's popup shows its condition ("Condition 87%"), and items that have worn a little have a thin bar under them in your grids. A broken item looks cracked, and so does any ability on the bar that needs it. A notice names a worn or held item when it breaks.
 
 Condition has a **ceiling**: the most repair can bring it back to. A new item's ceiling is 100%. When the ceiling is lower, the popup says so: "Condition 40% (repairs to 90%)".
 

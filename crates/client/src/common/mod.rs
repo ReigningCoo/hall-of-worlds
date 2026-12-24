@@ -48,6 +48,7 @@ mod creatures;
 mod debug;
 mod difficulty;
 mod display;
+mod door_signs;
 mod drawn_ground;
 mod dungeon;
 mod fab;
@@ -126,6 +127,7 @@ pub use difficulty::{IRONMAN_QUESTION, PlayDifficulty, difficulty_words};
 pub use display::{
     DisplayChoice, DisplayInUse, DisplayMode, RememberWindow, Resolution, WindowPrefs, resolutions,
 };
+pub use door_signs::DoorSigns;
 pub use drawn_ground::{DrawOrigin, DrawnGround, GroundShade};
 pub use dungeon::CurrentDungeon;
 pub use fab::*;
@@ -259,11 +261,6 @@ impl Plugin for CommonPlugin {
             .init_resource::<ViewFacing>()
             .init_resource::<ViewTurn>()
             .init_resource::<ClickMode>()
-            .init_resource::<PlayerSpeed>()
-            .init_resource::<PlayerMoveCost>()
-            .init_resource::<PlayerGait>()
-            .init_resource::<EscortGait>()
-            .init_resource::<PlayerSize>()
             .init_resource::<WildCellHeights>()
             .init_resource::<DrawnGround>()
             .init_resource::<HallBend>()
@@ -288,6 +285,7 @@ impl Plugin for CommonPlugin {
                 PreUpdate,
                 update_sky.run_if(resource_exists::<CurrentWorld>),
             );
+        creatures::register(app);
         debug::register(app);
         facing::register(app);
         fab::register(app);

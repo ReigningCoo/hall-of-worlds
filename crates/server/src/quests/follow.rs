@@ -36,8 +36,8 @@ pub(crate) struct Seen {
     pub(super) bosses: Vec<shared::protocol::BossMark>,
     /// The sign over the player's quest item in sight, as last sent.
     pub(super) finds: Vec<shared::protocol::FindMark>,
-    /// The gait of someone escorted with them, as last sent (`None`: not yet).
-    pub(super) escort_gait: Option<Option<shared::movement::Gait>>,
+    /// The quests of those escorted with them, as last sent (`None`: not yet).
+    pub(super) escorting: Option<Vec<QuestId>>,
     /// Their escorts' clock and refusals told (`escort`).
     pub(super) escort: super::escort::EscortSeen,
     /// Where they were on the world map, for someone escorted a step behind.

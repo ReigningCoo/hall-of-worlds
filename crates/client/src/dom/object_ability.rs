@@ -56,6 +56,8 @@ pub struct AbilityMarks {
     pub on: bool,
     /// Waiting to be used: stripes chasing round inside it.
     pub queued: bool,
+    /// What it is done with is broken: a crack across it, as over the item.
+    pub broken: bool,
 }
 
 /// A list of abilities, set by its owner. They have no shape: each takes one

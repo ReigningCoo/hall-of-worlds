@@ -115,26 +115,13 @@ impl CurrentDungeon {
     /// what is known of it where the two overlap stays.
     pub fn move_window(&mut self, bounds: (i64, i64, i64, i64)) {
         let (min_x, min_y, width, height) = bounds;
-        let mut level = Level::new(min_x, min_y, width, height);
+        // Whole: the server won't send cells the client already has again.
+        let level = self.level.moved_to(bounds);
         let mut known = Sight::new(&level);
         let mut remembered = Sight::new(&level);
         for y in min_y..min_y + height {
             for x in min_x..min_x + width {
                 if self.known.is_seen(x, y) {
-                    level.set(x, y, self.level.cell(x, y));
-                    level.set_room(x, y, self.level.room(x, y));
-                    // A door with no swing counts as open, so how each
-                    // hangs must come along too: the server won't send
-                    // cells the client already has again.
-                    if self.level.is_locked(x, y) {
-                        level.set_locked(x, y, true);
-                    }
-                    if let Some(swing) = self.level.swing(x, y) {
-                        level.set_swing(x, y, swing);
-                    }
-                    // Trees' kinds and how felled ones have grown, alike.
-                    level.set_tree_kind(x, y, self.level.tree_kind_at(x, y));
-                    level.set_felled(x, y, self.level.felled_at(x, y));
                     known.insert(x, y);
                 }
                 if self.remembered.is_seen(x, y) {

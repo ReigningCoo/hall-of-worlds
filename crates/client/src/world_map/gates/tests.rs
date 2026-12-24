@@ -16,3 +16,19 @@ fn every_gate_fits_its_base() {
         );
     }
 }
+
+/// Past the seam, or just short of it, the gates beyond it stand near.
+#[test]
+fn a_gate_stands_at_the_turn_nearest_the_player() {
+    let gate = GateInfo {
+        entrance: 0,
+        x: 990,
+        y: 5,
+        place: 0,
+    };
+    let at = |x| beside(&gate, x, 1000).x;
+    assert_eq!(at(900), 990);
+    assert_eq!(at(10), -10, "just across the seam");
+    assert_eq!(at(-2005), -2010, "two turns on");
+    assert_eq!(at(1980), 1990);
+}

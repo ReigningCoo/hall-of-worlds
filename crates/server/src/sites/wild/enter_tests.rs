@@ -68,18 +68,76 @@ fn a_town_stepped_into_is_sent_whole() {
     let (wx, wy, wc, wr) = visit.level.level.bounds();
     let (tx, ty, tc, tr) = town;
     assert!(wx <= tx && wy <= ty && tx + tc <= wx + wc && ty + tr <= wy + wr);
+    assert_all_remembered(&answers, town);
+}
+
+/// All of `area` is in `answers` as remembered.
+fn assert_all_remembered(answers: &[ServerMessage], area: (i64, i64, i64, i64)) {
     let mut sent = crate::storage::CellMasks::new();
-    for answer in &answers {
+    for answer in answers {
         if let ServerMessage::LevelCells(chunk) = answer
             && chunk.remembered
         {
             *sent.entry(chunk.chunk).or_default() |= chunk.mask;
         }
     }
-    for (chunk, mask) in cells_in(town) {
+    for (chunk, mask) in cells_in(area) {
         let got = sent.get(&chunk).copied().unwrap_or(0);
         assert_eq!(got & mask, mask, "all of {chunk:?}");
     }
+}
+
+/// Coming in from the land round it, some of the town has been sent already,
+/// near what was in sight or to shape what is remembered: all of it is still
+/// remembered once in.
+#[test]
+fn a_town_walked_into_from_outside_is_sent_whole() {
+    let mut test = TestClient::new();
+    let poi = at_a_town(&mut test);
+    let inside = {
+        test.send(&[ClientMessage::EnterSite { chunk: poi.chunk }]);
+        position(&test)
+    };
+    let set_in = visit_cutouts(&test);
+    let town = set_in.iter().find(|set_in| set_in.chunk == poi.chunk);
+    let town = town.expect("the town set in").bounds;
+    // Just outside, with the town in sight, forgetting it all first.
+    let outside = {
+        let level = &test.client.visit.as_ref().unwrap().level.level;
+        let (x, y, width, height) = town;
+        let ring = (x - 2..x + width + 2)
+            .flat_map(|cx| [(cx, y - 2), (cx, y + height + 1)])
+            .find(|&(cx, cy)| level.cell(cx, cy).is_outside() && level.is_walkable(cx, cy));
+        ring.expect("open ground beside the town")
+    };
+    test.send(&[ClientMessage::Up]);
+    test.client.character.memory.clear();
+    test.client.character.world_position = (poi.x + ENTER_DISTANCE + 1, poi.y);
+    test.send(&[ClientMessage::Down]);
+    // In hops: the level reaches only a few blocks round the player.
+    for _ in 0..8 {
+        let level = &test.client.visit.as_ref().unwrap().level.level;
+        let far = |&(x, y): &(i64, i64)| (x - outside.0).abs() + (y - outside.1).abs();
+        let (min_x, min_y, width, height) = level.bounds();
+        let (x, y) = (min_y + 4..min_y + height - 4)
+            .flat_map(|y| (min_x + 4..min_x + width - 4).map(move |x| (x, y)))
+            .filter(|&(x, y)| level.cell(x, y).is_outside() && level.is_walkable(x, y))
+            .min_by_key(far)
+            .unwrap();
+        put(&mut test, (x, y));
+    }
+    assert_eq!(position(&test), outside);
+    let answers = put(&mut test, inside);
+    assert_all_remembered(&answers, town);
+}
+
+/// Puts the player at a cell, with the level going along as for a move there.
+fn put(test: &mut TestClient, (x, y): (i64, i64)) -> Vec<ServerMessage> {
+    let mut answers = test.send(&[ClientMessage::DevTeleport { x, y }]);
+    assert_eq!(position(test), (x, y));
+    assert!(crate::sites::follow(&mut test.client, &mut test.world));
+    answers.extend(test.send(&[]));
+    answers
 }
 
 fn visit_cutouts(test: &TestClient) -> Vec<crate::sites::SetIn> {

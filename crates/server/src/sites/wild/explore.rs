@@ -85,6 +85,7 @@ pub(in crate::sites) fn enter_wilderness(
         doors: made.doors,
         position,
         sent: CellMasks::new(),
+        known: CellMasks::new(),
         mirrors: made.mirrors,
         wild_area: 0,
         further: 0,
@@ -175,6 +176,7 @@ pub(crate) fn follow(client: &mut Client, world: &mut ServerWorld) -> bool {
     let bounds = visit.level.level.bounds();
     // The client lets go of what is outside the window now.
     keep_within(&mut visit.sent, bounds);
+    keep_within(&mut visit.known, bounds);
     let mirrors = visit.mirrors.clone();
     let cutouts = set_ins(visit).to_vec();
     if !client
