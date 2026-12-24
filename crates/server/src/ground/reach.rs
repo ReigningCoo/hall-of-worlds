@@ -31,6 +31,16 @@ impl Reach {
             .find(|bag| bags[bag].iter().any(|one| one.id == item))
     }
 
+    /// Everything lying in reach, stack by stack, nearest bags first.
+    pub(crate) fn all(self, world: &mut ServerWorld) -> Vec<Item> {
+        let Some(level) = world.site(self.site).levels.get(&self.index) else {
+            return Vec::new();
+        };
+        (bags_in_reach(&level.ground, self.size, self.at).iter())
+            .flat_map(|bag| level.ground[bag].iter().cloned())
+            .collect()
+    }
+
     /// `item` (its whole stack) as it lies in reach.
     pub(crate) fn lying(self, world: &mut ServerWorld, item: Id) -> Option<Item> {
         let bag = self.holding(world, item)?;

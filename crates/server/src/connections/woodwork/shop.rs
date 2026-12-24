@@ -9,10 +9,10 @@
 use shared::crafting_bench::{Craft, town_workbench};
 use shared::id::Id;
 use shared::item::Item;
-use shared::woodwork::{WoodworkOrder, Work, Workshop, game_day};
+use shared::woodwork::{Product, WoodworkOrder, Work, Workshop, game_day};
 
 use crate::ServerWorld;
-use crate::connections::fire_faced::fire_faced;
+use crate::connections::fire_faced::{fire_faced, fire_near};
 use crate::connections::hands::Hands;
 use crate::connections::stand::Stand;
 use crate::sites::{BenchKey, bench_tools};
@@ -62,6 +62,8 @@ pub(crate) fn workshop_here(
     if let Some(asked) = order.bench {
         let bench = stand.asked_bench(Craft::Workbench, asked).ok_or(())?;
         here.bench = Some(bench_tools(world, bench.key, bench.craft).tools().to_vec());
+        // Facing the Workbench, the fire beside it can't be faced too.
+        here.fire = fire_near(stand, world);
         return Ok(here);
     }
     if stand.visit.is_none() {
@@ -77,10 +79,17 @@ pub(crate) fn workshop_here(
 }
 
 /// The pieces `order` names (its input, its parts) that aren't carried but
-/// lie in reach.
+/// lie in reach; all lying there for something built of many
+/// (`Product::built_of_pieces`).
 fn lying_named(hands: &impl Hands, world: &mut ServerWorld, order: &WoodworkOrder) -> Vec<Item> {
     let named: Vec<Id> = match &order.work {
         Work::Process { input, .. } => vec![*input],
+        Work::Make { draft, metal, .. }
+            if Product::for_making(draft.kind, !metal.is_empty())
+                .is_some_and(Product::built_of_pieces) =>
+        {
+            return hands.all_lying(world);
+        }
         Work::Make { parts, .. } => parts.clone(),
     };
     let carried = |id: &Id| hands.inventory().carried_piece(*id).is_some();

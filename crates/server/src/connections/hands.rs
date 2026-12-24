@@ -15,7 +15,7 @@ use shared::tutorial::Deed;
 use super::Client;
 use super::give::{give, practise};
 use crate::ServerWorld;
-use crate::ground::{lying_stack, replace_lying, take_lying};
+use crate::ground::{all_lying, lying_stack, replace_lying, take_lying};
 use crate::ids::new_id;
 
 /// Someone working at a craft.
@@ -45,6 +45,8 @@ pub(crate) trait Hands {
     fn whose(&self) -> Id;
     /// `item` (its whole stack) lying in their reach, as it is.
     fn lying(&self, world: &mut ServerWorld, item: Id) -> Option<Item>;
+    /// Everything lying in their reach, stack by stack.
+    fn all_lying(&self, world: &mut ServerWorld) -> Vec<Item>;
     /// Takes `item` (its whole stack) from where it lies in their reach.
     fn take_lying(&mut self, world: &mut ServerWorld, item: Id) -> Option<Item>;
     /// Puts `item` in place of the one with its id lying in their reach.
@@ -120,6 +122,10 @@ impl Hands for Client {
 
     fn lying(&self, world: &mut ServerWorld, item: Id) -> Option<Item> {
         lying_stack(self, world, item).ok()
+    }
+
+    fn all_lying(&self, world: &mut ServerWorld) -> Vec<Item> {
+        all_lying(self, world)
     }
 
     fn take_lying(&mut self, world: &mut ServerWorld, item: Id) -> Option<Item> {

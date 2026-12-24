@@ -24,7 +24,7 @@ mod shield;
 mod take;
 mod tell;
 
-pub(crate) use bags::{drop_at, lay_at, put_down};
+pub(crate) use bags::{all_lying, drop_at, lay_at, put_down};
 use bags::{leave_on_ground, lying, standing_at, take_up};
 pub(crate) use eat::{food_lying, take_food, take_one_lying};
 pub(crate) use pour::{lying_stack, replace_lying, take_top_lying};

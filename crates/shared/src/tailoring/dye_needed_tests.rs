@@ -35,3 +35,47 @@ fn however_many_bottles_are_named_the_bath_takes_what_it_needs() {
     let more = dyes.iter().map(|&(id, count)| (id, count + 5)).collect();
     assert!(checked(more).is_ok());
 }
+
+#[test]
+fn a_stack_of_dye_counts_each_bottle_once() {
+    let mut blue = dye_bottle(10, Rgb(0, 0, 200), true);
+    blue.count = 6;
+    let mut red = dye_bottle(11, Rgb(200, 0, 0), true);
+    red.count = 2;
+    let carried = carrying(vec![blue, red]);
+    let (one, two) = (Id::for_test(10), Id::for_test(11));
+    let (bottles, taken) = carried.tailor_bottles(&[(one, 6), (two, 2)]).unwrap();
+    assert_eq!(taken, [(one, 6), (two, 2)]);
+    let poured: Vec<&Item> = bottles.iter().collect();
+    let (mixed, ml) = bath(&poured).unwrap();
+    assert_eq!(ml, 8 * BOTTLE_ML);
+    // Blended six parts to two.
+    let (blue, red) = (dye_in(poured[0]).unwrap().0, dye_in(poured[7]).unwrap().0);
+    let expected = blue.blend(6 * BOTTLE_ML, red, 2 * BOTTLE_ML);
+    let off = |a: u8, b: u8| a.abs_diff(b);
+    let (Rgb(r, g, b), Rgb(er, eg, eb)) = (mixed.colour, expected.colour);
+    assert!(
+        off(r, er) < 9 && off(g, eg) < 9 && off(b, eb) < 9,
+        "{mixed:?} {expected:?}"
+    );
+}
+
+#[test]
+fn what_a_design_leaves_open_is_never_rolled_beyond_what_was_put_in() {
+    let shop = Tailorshop {
+        town: true,
+        heat: true,
+        ..Tailorshop::default()
+    };
+    for id in 100..160 {
+        let mut cloth = wool_cloth();
+        cloth.id = Id::for_test(id);
+        let carried = carrying(vec![cloth, linen_thread()]);
+        let mut order = tunic(Vec::new());
+        if let TailorJob::Make { cloth, .. } = &mut order.job {
+            *cloth = vec![Id::for_test(id)];
+        }
+        let checked = carried.check_tailoring(&order, &shop, &Skills::default());
+        assert!(checked.is_ok(), "{id}: {:?}", checked.err());
+    }
+}

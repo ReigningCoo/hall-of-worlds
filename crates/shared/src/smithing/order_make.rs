@@ -9,7 +9,7 @@ use super::{
     Smithy, Work, blank_grams, check_finishing, check_metal, check_shaping, check_work, ingot_of,
     ingot_use, key_lock, plan_smithing, product_grams, run_seconds, steps_of,
 };
-use crate::craft::{Draft, Quench, WorkHistory, finish_seed, roll_id};
+use crate::craft::{Draft, Quench, WorkHistory, finish_seed, first_roll, roll_id};
 use crate::id::Id;
 use crate::item::{Inventory, ItemKind, Quality};
 use crate::skill::Skills;
@@ -34,13 +34,15 @@ impl Inventory {
         let kinds = steps_of(&steps);
         check_shaping(blank, &kinds)?;
         check_metal(draft.kind, metal)?;
-        let rolls = roll_id([item]);
-        let seed = finish_seed(rolls);
-        let grams = product_grams(draft, metal, seed).ok_or(SmithRefused::DraftUnfit)?;
-        let used = ingot_use(blank, grams, &kinds);
-        if used.taken() > have {
-            return Err(OrderRefused::TooLittle);
-        }
+        let (rolls, (grams, used)) = first_roll(roll_id([item]), |rolls| {
+            let seed = finish_seed(rolls);
+            let grams = product_grams(draft, metal, seed).ok_or(SmithRefused::DraftUnfit)?;
+            let used = ingot_use(blank, grams, &kinds);
+            match used.taken() > have {
+                true => Err(OrderRefused::TooLittle),
+                false => Ok((grams, used)),
+            }
+        })?;
         let blank_grams = blank_grams(blank, grams);
         check_work(&steps, metal, blank_grams, smithy.heat)?;
         let before = WorkHistory::default();

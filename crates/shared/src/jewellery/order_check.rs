@@ -6,7 +6,7 @@ use super::{
     JewelJob, JewelRefused, JewelStep, JewelUses, JewelWork, JewelleryOrder, Jewelshop,
     plan_jewellery, uses,
 };
-use crate::craft::{Draft, Planned, Quench, roll_id};
+use crate::craft::{Draft, Planned, Quench, first_roll, roll_id};
 use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::skill::Skills;
@@ -166,15 +166,16 @@ impl Inventory {
                 quality: crate::item::Quality::Common,
             },
         };
-        let (job, used, planned) = checked
+        let (job, rolls, used, planned) = checked
             .with_work(|work| {
                 let job = work.check()?;
-                let used = uses(work, &job, checked.rolls)?;
+                let (rolls, used) = first_roll(checked.rolls, |rolls| uses(work, &job, rolls))?;
                 let planned = plan_jewellery(work, &job, skills);
-                Ok((job, used, planned))
+                Ok((job, rolls, used, planned))
             })
             .map_err(JewelOrderRefused::Work)?;
         checked.job = job;
+        checked.rolls = rolls;
         checked.uses = used;
         checked.planned = planned;
         Ok(checked)

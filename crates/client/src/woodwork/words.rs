@@ -75,6 +75,9 @@ pub(super) fn needs_words(kind: ItemKind) -> Option<String> {
     parts.extend(product.metal.iter().map(|&fit| fit_word(fit)));
     let tools: Vec<&str> = product.tools.iter().map(|tool| tool.name()).collect();
     let mut words = format!("Takes {}; needs {}", parts.join(" and "), list(&tools));
+    if product.built_of_pieces() {
+        words.push_str("; more pieces like them, carried or lying in reach, are used as needed");
+    }
     if product.bends {
         words.push_str("; bent at a lit fire with the Mallet");
     }
@@ -167,7 +170,9 @@ fn make_words(why: MakeRefused) -> &'static str {
         MakeRefused::NeedsFire => "This needs a lit fire faced: a campfire, hearth or fireplace.",
         MakeRefused::PartCount => "Not as many pieces of wood as it takes.",
         MakeRefused::WrongPart(_) => "A piece of wood isn't the blank this takes.",
-        MakeRefused::TooLittle(_) => "A piece of wood is too small.",
+        MakeRefused::TooLittle(_) => {
+            "Not enough wood: a piece is too small, or more pieces like it are needed."
+        }
         MakeRefused::Head => "Only Blunt and Fire heads are made of wood; fit metal arrowheads.",
         MakeRefused::MetalCount => "Not as many metal parts as it takes, or too few heads.",
         MakeRefused::WrongMetal(_) => {

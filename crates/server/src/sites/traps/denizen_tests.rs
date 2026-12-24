@@ -1,6 +1,7 @@
 //! Denizens and their own traps (traps plan PR 9): which they keep off, the
 //! safeties they work, and their own traps catching them only when driven in.
 
+use shared::companion::{CompanionKind, Stance};
 use shared::item::Quality;
 use shared::ranged::Tangle;
 use shared::trap::{Device, Safe, Safety, SafetyKind, SetTrap, Setter, TrapAt, TrapPiece};
@@ -8,6 +9,7 @@ use shared::trap::{Device, Safe, Safety, SafetyKind, SetTrap, Setter, TrapAt, Tr
 use super::play_tests::{cave, cell, place, set, snare, trap};
 use super::{denizen_traps, opened_by_mob, run_traps};
 use crate::connections::tests::TestClient;
+use crate::entities::companion::Tie;
 use crate::entities::is_tangled;
 use crate::entities::trapped::{TrapMob, mobs_for_traps};
 use crate::ids::new_id;
@@ -45,7 +47,7 @@ fn denizens_keep_off_their_jaw_traps_but_not_snares_or_strangers_traps() {
     let mut strangers = jaws((x + 4, y));
     strangers.setter = Setter::Character(new_id());
     set(&mut cave.test, strangers);
-    let all = denizen_traps(&mut cave.test.world);
+    let all = denizen_traps(&mut cave.test.world, &[]);
     let avoided = all[&population].avoided(mob.id, mob.grams, false);
     assert_eq!(avoided, [(x + 2, y)].into_iter().collect());
     // Floating over it, there is nothing to keep off.
@@ -77,7 +79,7 @@ fn a_denizen_pulls_its_traps_lever_and_passes() {
     ));
     let id = levered.id;
     set(&mut cave.test, levered);
-    let all = denizen_traps(&mut cave.test.world);
+    let all = denizen_traps(&mut cave.test.world, &[]);
     assert!(
         all[&population]
             .avoided(mob.id, mob.grams, false)
@@ -115,4 +117,40 @@ fn a_stranger_opening_a_trapped_door_sets_it_off() {
     );
     // Gone off, it resets itself a moment later.
     assert!(matches!(trap(&mut cave.test, id).safe, Safe::Until(_)));
+}
+
+#[test]
+fn a_companion_knows_the_traps_its_owner_does() {
+    let mut cave = cave();
+    let (population, mob) = first_mob(&cave.test);
+    let owner = cave.test.client.entity_id();
+    let mobs = &mut (cave.test.world.populations.0.get_mut(&population).unwrap()).mobs;
+    let pet = mobs.iter_mut().find(|one| one.id == mob.id).unwrap();
+    pet.tie_to(Tie::new(
+        owner,
+        CompanionKind::Pet,
+        "Rex".into(),
+        Stance::Follow,
+    ));
+    let snared =
+        |test: &mut TestClient| is_tangled(&mut test.world, population, mob.id, Tangle::Snared);
+    let pet = mobs_for_traps(&cave.test.world, population);
+    let pet = *pet.iter().find(|one| one.id == mob.id).unwrap();
+    assert!(!pet.denizen);
+    // Its owner's snare it steps over; their jaw trap it goes round.
+    set(&mut cave.test, snare(mob.cell, Setter::Character(owner)));
+    came_in(&mut cave.test, population, pet);
+    assert!(!snared(&mut cave.test));
+    let (x, y) = mob.cell;
+    let mut jaw = jaws((x + 2, y));
+    jaw.setter = Setter::Character(owner);
+    set(&mut cave.test, jaw);
+    let clients = std::slice::from_ref(&cave.test.client);
+    let all = denizen_traps(&mut cave.test.world, clients);
+    let avoided = all[&population].avoided_with(owner, (pet.grams, false));
+    assert_eq!(avoided, [(x + 2, y)].into_iter().collect());
+    // One of the site's its owner hasn't found, it knows nothing of either.
+    set(&mut cave.test, snare(mob.cell, Setter::Site));
+    came_in(&mut cave.test, population, pet);
+    assert!(snared(&mut cave.test));
 }

@@ -64,9 +64,10 @@ impl Inventory {
     }
 
     /// Whether a smith's hammer (blunt weapons' Hammer or Sledgehammer) is
-    /// carried.
+    /// carried, in the pack or in a hand.
     pub fn has_smiths_hammer(&self) -> bool {
         self.stacks_where(is_smiths_hammer).next().is_some()
+            || self.worn.iter().any(is_smiths_hammer)
     }
 
     /// Whether tongs are carried.

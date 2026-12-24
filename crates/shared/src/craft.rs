@@ -34,7 +34,7 @@ pub use order_size::{MOST_ORDER_ITEMS, MOST_ORDER_STEPS, named_twice, order_fits
 pub use plan::{Planned, StepUse, outcome, plan};
 pub use quality::{least_quality, tool_tenths};
 pub use quench::{QUENCH_PERCENT, Quench, Quenched};
-pub use roll::roll_id;
+pub use roll::{first_roll, roll_id};
 pub use sums::{
     CERTAIN, LUCKY_ONCE, LUCKY_TWICE, chance, luck_steps, moved, skill_steps, square_root_up,
     steps_allowed, succeeds,

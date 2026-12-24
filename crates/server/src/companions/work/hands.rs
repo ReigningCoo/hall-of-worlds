@@ -94,6 +94,10 @@ impl Hands for HirelingHands {
         self.reach?.lying(world, item)
     }
 
+    fn all_lying(&self, world: &mut ServerWorld) -> Vec<Item> {
+        self.reach.map_or(Vec::new(), |reach| reach.all(world))
+    }
+
     fn take_lying(&mut self, world: &mut ServerWorld, item: Id) -> Option<Item> {
         let taken = self.reach?.take(world, item);
         self.ground_changed |= taken.is_some();

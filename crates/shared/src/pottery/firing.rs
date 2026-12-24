@@ -90,12 +90,13 @@ impl Firing<'_> {
     /// Checks it, giving what it makes.
     pub fn check(&self) -> Result<&'static Product, FireRefused> {
         let product = Product::of(self.draft).ok_or(FireRefused::NotMade)?;
-        if !self.draft.fits() {
-            return Err(FireRefused::DraftUnfit);
-        }
         let work = self.work().ok_or(FireRefused::NotGreenware)?;
+        // First, as another's form given this pot's vessel and size may not fit.
         if work.becomes != self.draft.kind {
             return Err(FireRefused::OtherKind);
+        }
+        if !self.draft.fits() {
+            return Err(FireRefused::DraftUnfit);
         }
         if (work.pot).is_some_and(|pot| pot.fired_as(self.draft).is_none()) {
             return Err(FireRefused::OtherKind);

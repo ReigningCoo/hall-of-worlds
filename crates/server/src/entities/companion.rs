@@ -196,6 +196,12 @@ impl Mob {
         self.companion.as_ref()
     }
 
+    /// Made a companion, in tests.
+    #[cfg(test)]
+    pub(crate) fn tie_to(&mut self, tie: Tie) {
+        self.companion = Some(tie);
+    }
+
     /// Its tie, to change in tests.
     #[cfg(test)]
     pub(crate) fn companion_mut(&mut self) -> Option<&mut Tie> {

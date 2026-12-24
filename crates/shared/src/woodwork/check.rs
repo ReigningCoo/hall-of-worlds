@@ -2,11 +2,11 @@
 //! both sides use it, the server before each run and when it lands.
 
 use super::{
-    MakeRefused, Making, ProcessRefused, Processing, Product, Tool, WoodStep, WoodworkOrder,
-    Workshop, part_uses, plan_making, processing,
+    Gathered, MakeRefused, Making, ProcessRefused, Processing, Product, Tool, WoodStep,
+    WoodworkOrder, Workshop, part_uses, plan_making, processing,
 };
 use crate::cask::Toast;
-use crate::craft::{Draft, Planned, Quench, roll_id, sub_root};
+use crate::craft::{Draft, Planned, Quench, first_roll, roll_id, sub_root};
 use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::skill::Skills;
@@ -46,8 +46,10 @@ pub struct MakeChecked {
     /// shown on the panel and made.
     pub rolls: Id,
     pub steps: Vec<WoodStep>,
-    /// The parts as carried now, in order.
+    /// The parts, in order: each as one piece of all its box has to draw on.
     pub parts: Vec<Item>,
+    /// The pieces each part is made up of (`Gathered`).
+    pub gathered: Vec<Gathered>,
     /// The metal parts as carried now, in order.
     pub metal: Vec<Item>,
     /// The finish and the bottle it comes from.
@@ -154,6 +156,15 @@ impl Inventory {
                         Some((Quench::of(bottle).ok_or(WoodRefused::Finish)?, *id))
                     }
                 };
+                // Rolled from the pieces named, however many are used with them.
+                let rolls = roll_id(&held);
+                let built = Product::for_making(draft.kind, !metal.is_empty())
+                    .is_some_and(Product::built_of_pieces);
+                let gathered = match built {
+                    true => self.gather_wood(&held, shop),
+                    false => held.into_iter().map(Gathered::one).collect(),
+                };
+                let held: Vec<Item> = gathered.iter().map(Gathered::whole).collect();
                 let refs: Vec<&Item> = held.iter().collect();
                 let metal_refs: Vec<&Item> = fitted.iter().collect();
                 let making = Making {
@@ -167,8 +178,8 @@ impl Inventory {
                     today: shop.today,
                 };
                 let product = making.check().map_err(WoodRefused::Make)?;
-                let rolls = roll_id(refs.iter().copied());
-                part_uses(&making, product, rolls).map_err(WoodRefused::Make)?;
+                let (rolls, _) = first_roll(rolls, |rolls| part_uses(&making, product, rolls))
+                    .map_err(WoodRefused::Make)?;
                 let planned = plan_making(&making, product, skills);
                 let checked = MakeChecked {
                     product,
@@ -176,6 +187,7 @@ impl Inventory {
                     rolls,
                     steps,
                     parts: held,
+                    gathered,
                     metal: fitted,
                     finish,
                     toast: *toast,

@@ -8,10 +8,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use shared::id::Id;
-use shared::trap::{DenizenWay, SafeFor, SetTrap};
+use shared::trap::{Cause, DenizenWay, Passer, SafeFor, SetTrap};
 
 use super::{TrapNow, TrapPlace, is_ready, trap_mut, traps_on};
 use crate::ServerWorld;
+use crate::connections::Client;
 use crate::storage::SiteId;
 
 /// One site level's traps as its denizens see them.
@@ -21,6 +22,8 @@ pub(crate) struct DenizenTraps {
     traps: Vec<(SetTrap, bool)>,
     /// The locks each mob carries a key to (`MobRecord::carried`).
     keys: BTreeMap<Id, BTreeSet<Id>>,
+    /// Those of its traps each player knows, for their companions.
+    known: BTreeMap<Id, BTreeSet<Id>>,
 }
 
 impl DenizenTraps {
@@ -31,16 +34,44 @@ impl DenizenTraps {
         let carries = |lock| keys.is_some_and(|keys| keys.contains(&lock));
         (self.traps.iter())
             .filter(|(trap, ready)| trap.denizen_avoids((grams, levitating), *ready, carries))
-            .map(|(trap, _)| {
-                let (x, y) = trap.at.cell();
-                (i64::from(x), i64::from(y))
-            })
+            .map(|(trap, _)| cell_of(trap))
+            .collect()
+    }
+
+    /// The cells a companion of player `owner`, weighing `grams`
+    /// (`levitating` or not), keeps off: those of the traps its owner knows
+    /// that it would set off all the same.
+    pub(crate) fn avoided_with(
+        &self,
+        owner: Id,
+        (grams, levitating): (u32, bool),
+    ) -> BTreeSet<(i64, i64)> {
+        let passer = Passer {
+            grams,
+            levitating,
+            knows: true,
+            player: false,
+        };
+        let known = self.known.get(&owner);
+        (self.traps.iter())
+            .filter(|(trap, _)| known.is_some_and(|known| known.contains(&trap.id)))
+            .filter(|(trap, ready)| trap.sets_off(Cause::Enters(passer), *ready))
+            .map(|(trap, _)| cell_of(trap))
             .collect()
     }
 }
 
-/// Every site level with mobs and traps, as its denizens see its traps now.
-pub(crate) fn denizen_traps(world: &mut ServerWorld) -> BTreeMap<(SiteId, u32), DenizenTraps> {
+fn cell_of(trap: &SetTrap) -> (i64, i64) {
+    let (x, y) = trap.at.cell();
+    (i64::from(x), i64::from(y))
+}
+
+/// Every site level with mobs and traps, as its denizens see its traps now,
+/// and as the companions of `clients` do.
+pub(crate) fn denizen_traps(
+    world: &mut ServerWorld,
+    clients: &[Client],
+) -> BTreeMap<(SiteId, u32), DenizenTraps> {
     let now = TrapNow::of(world);
     let places: Vec<(SiteId, u32)> = (world.populations.0.keys())
         .filter(|(site, _)| *site != SiteId::Wilderness)
@@ -52,6 +83,13 @@ pub(crate) fn denizen_traps(world: &mut ServerWorld) -> BTreeMap<(SiteId, u32), 
         if traps.is_empty() {
             continue;
         }
+        let place = TrapPlace { site, index };
+        let known = (clients.iter())
+            .map(|client| {
+                let knows = traps.iter().filter(|trap| client.knows_trap(place, trap));
+                (client.entity_id(), knows.map(|trap| trap.id).collect())
+            })
+            .collect();
         let traps = (traps.into_iter())
             .map(|trap| {
                 let ready = is_ready(world, &trap, now);
@@ -67,7 +105,7 @@ pub(crate) fn denizen_traps(world: &mut ServerWorld) -> BTreeMap<(SiteId, u32), 
                 (mob, locks)
             })
             .collect();
-        all.insert((site, index), DenizenTraps { traps, keys });
+        all.insert((site, index), DenizenTraps { traps, keys, known });
     }
     all
 }

@@ -60,9 +60,7 @@ impl Inventory {
                 return Err(TailorRefused::NotCarried);
             }
             taken.push((id, count));
-            let mut one = stack.top().clone();
-            one.above.clear();
-            bottles.extend(std::iter::repeat_n(one, count as usize));
+            bottles.extend(std::iter::repeat_n(stack.one_off(), count as usize));
         }
         Ok((bottles, taken))
     }

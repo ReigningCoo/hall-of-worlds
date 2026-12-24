@@ -1,7 +1,8 @@
 //! Denizens keeping off their own traps (traps plan PR 9): before each mob's
 //! turn, the cells of its level's traps it would set off and can't make safe
 //! (`sites::traps::DenizenTraps`) are as good as taken for it, and its
-//! distance maps go round them. Escorts and The Way Inn's folk know none.
+//! distance maps go round them. A companion does so with those its owner
+//! knows. Escorts and The Way Inn's folk know none.
 
 use shared::bonus::Source;
 
@@ -9,10 +10,10 @@ use super::super::{Maps, Mob, Taken};
 use crate::sites::traps::DenizenTraps;
 
 impl Mob {
-    /// One of its level's own, knowing the level's traps: not an escort or
-    /// one of The Way Inn's folk.
+    /// One of its level's own, knowing the level's traps: not an escort, a
+    /// companion or one of The Way Inn's folk.
     pub(crate) fn is_denizen(&self) -> bool {
-        self.escort.is_none() && self.inn.is_none()
+        self.escort.is_none() && self.inn.is_none() && self.companion().is_none()
     }
 
     /// Under the Levitate spell, floating over what is stepped on.
@@ -31,10 +32,10 @@ pub(in crate::entities) fn keeping_off(
     (taken, feared): (&Taken, Option<Taken>),
     maps: &mut Maps,
 ) -> Option<Taken> {
-    let avoided = match traps {
-        Some(traps) if mob.is_denizen() => {
-            traps.avoided(mob.id, mob.kind.def().weight, mob.levitating())
-        }
+    let body = (mob.kind.def().weight, mob.levitating());
+    let avoided = match (traps, mob.companion()) {
+        (Some(traps), Some(tie)) => traps.avoided_with(tie.owner, body),
+        (Some(traps), None) if mob.is_denizen() => traps.avoided(mob.id, body.0, body.1),
         _ => Default::default(),
     };
     if avoided.is_empty() {
