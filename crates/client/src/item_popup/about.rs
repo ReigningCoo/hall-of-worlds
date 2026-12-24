@@ -2,6 +2,7 @@
 //! (`about-<kind>`, such as `about-dwarven-bread`), a line under its name; a
 //! cask's or vessel's says how much it holds too, and whether it is sealed (a
 //! cask's drink and clocks: `cask.rs`); a
+//! full bottle's how good the bottle itself is; a
 //! yeast's when each in the stack next needs feeding (`yeast.rs`); cooked
 //! food's foods, diet labels and rest (`food.rs`).
 
@@ -18,7 +19,8 @@ pub(super) fn about(item: &Item, lang: &Lang) -> Option<String> {
     let about = lang
         .has(&id)
         .then(|| written(lang.render(&id, &Args::new())));
-    let more = holds(item.top(), lang)
+    let more = in_bottle(item.top(), lang)
+        .or_else(|| holds(item.top(), lang))
         .map(|holds| match super::cask::cask_lines(item.top(), lang) {
             Some(cask) => format!(
                 "{holds}
@@ -34,6 +36,19 @@ pub(super) fn about(item: &Item, lang: &Lang) -> Option<String> {
     Some(match about {
         Some(about) => format!("{about}\n{holds}"),
         None => holds,
+    })
+}
+
+/// A full bottle's own quality (owner, 2026-12-24: it is a thing of its own,
+/// kept when emptied; an empty one's colours its name), and what `holds`
+/// says of it: "In a Common bottle".
+fn in_bottle(item: &Item, lang: &Lang) -> Option<String> {
+    let bottle = item.bottle().filter(|bottle| !bottle.is_empty())?;
+    let args = Args::new().text("quality", format!("{:?}", bottle.quality));
+    let own = written(lang.render("item-in-bottle", &args));
+    Some(match holds(item, lang) {
+        Some(holds) => format!("{own}\n{holds}"),
+        None => own,
     })
 }
 

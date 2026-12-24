@@ -3,7 +3,6 @@
 use shared::alchemy::{Product, new_mixture};
 use shared::brewing::brewed_into;
 use shared::item::{Item, ItemKind, Quality};
-use shared::item_form::ItemForm;
 use shared::potion::{Liquid, Water};
 use shared::protocol::Alchemised;
 use shared::spell_scroll::INK_SCROLLS;
@@ -14,8 +13,8 @@ use crate::ids::new_id;
 
 /// `bottle` filled with `liquid` at `quality` (pure alcohol has none).
 fn filled_with(mut bottle: Item, liquid: Liquid, quality: Option<Quality>) -> Item {
+    bottle.refill_bottle(Some(liquid));
     bottle.quality = quality;
-    bottle.form = Some(ItemForm::Bottle(bottle.bottle_refilled(Some(liquid))));
     bottle
 }
 

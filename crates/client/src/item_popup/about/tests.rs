@@ -66,3 +66,20 @@ fn a_fermenting_cask_says_what_it_will_be_and_when() {
         "{words}"
     );
 }
+
+#[test]
+fn a_full_bottle_says_how_good_the_bottle_is() {
+    use shared::item::Quality;
+    use shared::potion::{Liquid, Water};
+    let lang = Lang::new(Language::English);
+    let mut bottle = Item::new(Id::for_test(1), ItemKind::Bottle);
+    bottle.refill_bottle(None);
+    // An empty one's name is in its colour already.
+    assert_eq!(about(&bottle, &lang), None);
+    bottle.refill_bottle(Some(Liquid::Water(Water::Plain)));
+    assert_eq!(about(&bottle, &lang).as_deref(), Some("In a Common bottle"));
+    if let Some(shared::item_form::ItemForm::Bottle(form)) = &mut bottle.form {
+        form.quality = Quality::Epic;
+    }
+    assert_eq!(about(&bottle, &lang).as_deref(), Some("In an Epic bottle"));
+}

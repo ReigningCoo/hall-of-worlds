@@ -7,7 +7,6 @@
 use bevy::prelude::*;
 use shared::brewing::{Combination, drunk};
 use shared::item::{Item, Quality};
-use shared::item_form::ItemForm;
 use shared::vitals::{Points, Vital};
 
 use super::Client;
@@ -63,7 +62,6 @@ pub(super) fn drink(client: &mut Client, world: &mut ServerWorld, mut potion: It
     }
     client.unsaved = true;
     client.refresh_attributes(now);
-    potion.form = Some(ItemForm::Bottle(bottle.refilled(None)));
-    potion.quality = None;
+    potion.refill_bottle(None);
     give(client, world, potion);
 }

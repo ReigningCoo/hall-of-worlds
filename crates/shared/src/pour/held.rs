@@ -57,8 +57,13 @@ pub(super) fn holding(item: &Item, liquid: &Liquid, ml: u32, sealed: bool) -> It
             let vessel = vessel.clone().holding(liquid, ml);
             ItemForm::Vessel(if sealed { vessel.sealed() } else { vessel })
         }
-        Some(ItemForm::Bottle(bottle)) => {
-            ItemForm::Bottle(bottle.refilled(liquid).with_seal(sealed))
+        Some(ItemForm::Bottle(_)) => {
+            let mut item = item.clone();
+            item.refill_bottle(liquid);
+            if let Some(ItemForm::Bottle(bottle)) = item.form.take() {
+                item.form = Some(ItemForm::Bottle(bottle.with_seal(sealed)));
+            }
+            return item;
         }
         _ => return item.clone(),
     };
