@@ -84,6 +84,7 @@ pub(super) fn take_timing(
                 manual.lands = now;
             }
             // Over, or gone with the one who cast it.
+<<<<<<< HEAD
             ServerMessage::CastEnded | ServerMessage::Welcome { .. } => {
                 own.casting = false;
             }
@@ -93,6 +94,13 @@ pub(super) fn take_timing(
                 (own.lands, own.ready, manual.lands) = (now, now, now);
                 cancelled.write(CancelledEnergy(0));
             }
+=======
+            ServerMessage::CastEnded
+            | ServerMessage::Killed { .. }
+            | ServerMessage::Welcome { .. } => {
+                own.casting = false;
+            }
+>>>>>>> origin/master
             _ => {}
         }
     }
