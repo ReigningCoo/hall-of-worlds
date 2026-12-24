@@ -74,7 +74,10 @@ pub(crate) fn answer(
             if options.guests {
                 methods.insert(0, LoginMethod::Guest);
             }
-            client.link.send(&ServerMessage::LoginOptions { methods })
+            let address = logins.map(|logins| logins.address().to_owned());
+            client
+                .link
+                .send(&ServerMessage::LoginOptions { methods, address })
         }
         ClientMessage::Login(_) if client.phase != Phase::LoggingIn => {
             refuse(client, "not the time to log in".into())
@@ -82,7 +85,12 @@ pub(crate) fn answer(
         ClientMessage::Login(credentials) => {
             log_in(client, credentials, world, accounts, options, logins)
         }
-        ClientMessage::LinkDiscord => super::login::link_discord(client, accounts, logins),
+        ClientMessage::LinkDiscord { back } => {
+            super::login::link_discord(client, back, accounts, logins)
+        }
+        ClientMessage::FinishLogin(receipt) => {
+            super::login::finish_login(client, receipt, accounts, world, options, logins)
+        }
         // Only once Discord is linked, while the server requires it.
         ClientMessage::ChooseCharacter { .. } | ClientMessage::CreateCharacter(_)
             if client.discord.must_link =>

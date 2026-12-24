@@ -1,23 +1,25 @@
 //! Logging in: as a guest, with a session token, or on a provider's website
-//! (`oidc`), whose logins are finished here once the player is back
-//! (`finish_logins`). Account events are logged by the account's id, never by
+//! (`oidc`), whose logins are finished in `finish`. Account events are logged by the account's id, never by
 //! anything a person could be known by.
 
 use bevy::prelude::*;
-use shared::protocol::{Credentials, EmailAddress, ServerMessage};
+use shared::protocol::{Credentials, ServerMessage};
 
+use super::Client;
 use super::characters::offer_characters;
-use super::{Client, Connections, Phase};
 use crate::accounts::{AccountId, Accounts, LoginKey};
-use crate::oidc::{Logins, Proved};
+use crate::oidc::{Begun, Logins};
 use crate::roles::Held;
 use crate::storage::now;
-use crate::{ServerOptions, ServerWorld, ServerWorlds};
+use crate::{ServerOptions, ServerWorld};
 use shared::role::{BANNED, Permission};
 
+mod finish;
 mod link_discord;
 mod member;
 
+pub(super) use finish::finish_login;
+pub(crate) use finish::tell_turned_down;
 pub(super) use link_discord::link_discord;
 use link_discord::{finish_link, tell_discord};
 pub(crate) use member::check_discord;
@@ -52,7 +54,7 @@ pub(super) fn log_in(
             Ok(id) => logged_in(client, id, "as a guest", accounts, world, options),
             Err(error) => client.refuse_for_saves(&error),
         },
-        (Credentials::Session(_) | Credentials::Provider(_), None) => {
+        (Credentials::Session(_) | Credentials::Provider { .. }, None) => {
             failed(client, "this server doesn't take account logins just now")
         }
         (Credentials::Session(token), Some(logins)) => match accounts.session(&token) {
@@ -65,16 +67,21 @@ pub(super) fn log_in(
             Ok(None) => failed(client, "this login has run out: log in again"),
             Err(error) => client.refuse_for_saves(&error),
         },
-        (Credentials::Provider(name), Some(logins)) => match logins.begin(&name) {
-            Ok((state, url)) => {
-                if let Some(old) = client.login_state.replace(state) {
-                    logins.forget(&old);
-                }
-                client.link.send(&ServerMessage::OpenLogin { url })
-            }
+        (Credentials::Provider { name, back }, Some(logins)) => match logins.begin(&name, back) {
+            Ok(begun) => open_login(client, begun, logins),
             Err(reason) => failed(client, &reason),
         },
     }
+}
+
+/// Sends the client to a provider's page for the login it just began, the only
+/// one it can finish now. `false` if the client has gone.
+fn open_login(client: &mut Client, begun: Begun, logins: &Logins) -> bool {
+    let Begun { state, url } = begun;
+    if let Some(old) = client.login_state.replace(state.clone()) {
+        logins.forget(&old);
+    }
+    client.link.send(&ServerMessage::OpenLogin { url, state })
 }
 
 /// A client has logged in to an account, and is offered its characters
@@ -118,79 +125,5 @@ pub(super) fn banned(held: &Held) -> String {
     match held.reason.as_str() {
         "" => format!("this account is banned{until}"),
         reason => format!("this account is banned{until}: {reason}"),
-    }
-}
-
-/// Finishes the logins players have come back from providers' websites with,
-/// for the clients still waiting on them.
-pub(crate) fn finish_logins(
-    mut connections: ResMut<Connections>,
-    mut worlds: ResMut<ServerWorlds>,
-    options: Res<ServerOptions>,
-    logins: Option<Res<Logins>>,
-) {
-    let Some(logins) = logins else {
-        return;
-    };
-    let Connections {
-        clients, accounts, ..
-    } = &mut *connections;
-    for finished in logins.finished() {
-        // A link is only for the client logged in to its account.
-        let waiting = clients.iter_mut().find(|client| {
-            !client.gone
-                && match finished.link {
-                    Some(id) => client.account == Some(id),
-                    None => client.phase == Phase::LoggingIn,
-                }
-                && client.login_state.as_deref() == Some(finished.state.as_str())
-        });
-        // It left, or began another.
-        let Some(client) = waiting else {
-            continue;
-        };
-        client.login_state = None;
-        let world = worlds.of(client.world);
-        let stay = match (finished.link, finished.proved) {
-            (Some(id), proved) => finish_link(client, id, proved, accounts, &logins),
-            (None, Ok(proved)) => {
-                let (key, shown) = match &proved {
-                    Proved::Email(email) => {
-                        (LoginKey::Email(logins.email_key(email)), email.clone())
-                    }
-                    Proved::Discord(user) => (
-                        LoginKey::Discord(logins.discord_key(user.id)),
-                        format!("{} on Discord", user.name),
-                    ),
-                };
-                let made = accounts.log_in(&key).and_then(|id| {
-                    if let Proved::Discord(user) = &proved {
-                        accounts.note_discord(&id, user.id)?;
-                    }
-                    Ok((id, accounts.new_session(id)?))
-                });
-                match made {
-                    Ok((id, session)) => {
-                        let email = EmailAddress(shown);
-                        let how = format!("through {}", finished.provider);
-                        client
-                            .link
-                            .send(&ServerMessage::LoggedIn { session, email })
-                            && let_in(client, id, how, accounts, world, &options, &logins)
-                    }
-                    Err(error) => client.refuse_for_saves(&error),
-                }
-            }
-            (None, Err(reason)) => {
-                info!(
-                    "A login through {} didn't work: {reason}",
-                    finished.provider
-                );
-                client.link.send(&ServerMessage::LoginFailed(reason))
-            }
-        };
-        if !stay {
-            client.disconnect(world);
-        }
     }
 }

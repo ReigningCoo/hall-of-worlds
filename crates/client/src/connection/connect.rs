@@ -24,6 +24,8 @@ pub(super) struct Connecting {
     pub(super) guest: Option<GuestToken>,
     /// The ways the server offered to log in (`LoginOptions`).
     pub(super) methods: Vec<shared::protocol::LoginMethod>,
+    /// Where it says providers send players back to (`LoginOptions`).
+    pub(super) address: Option<String>,
     /// Whether the kept account's session was tried, so a refusal forgets it.
     pub(super) tried_session: bool,
     /// Whether the server has offered characters since connecting: only its
@@ -129,6 +131,8 @@ pub(super) fn hang_up(commands: &mut Commands) {
     commands.insert_resource(crate::common::CharacterRefused(None));
     commands.insert_resource(crate::common::CharacterSelect::default());
     commands.insert_resource(crate::common::LoggingIn::Not);
+    // A login under way in the browser can't be finished on another connection.
+    commands.insert_resource(super::ComingBack::default());
     commands.insert_resource(crate::common::PlayDifficulty::default());
     commands.insert_resource(crate::common::Lockdown(None));
     #[cfg(target_arch = "wasm32")]

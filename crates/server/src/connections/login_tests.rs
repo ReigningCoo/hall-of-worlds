@@ -8,7 +8,7 @@ use shared::world::WorldSeed;
 use super::tests::{MAKES, answers};
 use super::*;
 use crate::oidc::Logins;
-use crate::oidc::tests::{FakeProvider, come_back};
+use crate::oidc::tests::{BACK, FakeProvider, come_back};
 use crate::{ServerOptions, ServerWorld};
 
 /// A server's connections and world, with logins through `logins`.
@@ -40,7 +40,23 @@ impl Server {
         (end, told)
     }
 
-    /// Finishes logins and answers messages, as a tick does.
+    /// The player comes back from the provider's page `url` with `code`, and
+    /// the client brings the receipt if there is one: what it is told.
+    pub(super) fn bring_back(
+        &mut self,
+        end: &ClientLink,
+        url: &str,
+        code: &str,
+    ) -> Vec<ServerMessage> {
+        let back = come_back(self.logins.as_ref().unwrap(), url, code);
+        if let Some(receipt) = back.receipt() {
+            return self.send(end, ClientMessage::FinishLogin(receipt));
+        }
+        self.tick();
+        answers(end)
+    }
+
+    /// Tells of failed logins and answers messages, as a tick does.
     pub(super) fn tick(&mut self) {
         let mut app = World::new();
         app.insert_resource(self.connections.take().unwrap());
@@ -53,7 +69,7 @@ impl Server {
             app.insert_resource(logins.clone());
         }
         use bevy::ecs::system::RunSystemOnce;
-        app.run_system_once(finish_logins).unwrap();
+        app.run_system_once(tell_turned_down).unwrap();
         app.run_system_once(super::login::check_discord).unwrap();
         app.run_system_once(handle_messages).unwrap();
         self.connections = app.remove_resource::<Connections>();
@@ -72,19 +88,28 @@ impl Server {
     }
 }
 
+/// Logging in with the provider of this name, by a game on a desktop.
+pub(super) fn provider(name: &str) -> Credentials {
+    Credentials::Provider {
+        name: name.into(),
+        back: BACK,
+    }
+}
+
+/// The answer to hello, offering `methods`.
+fn options(methods: Vec<LoginMethod>, server: &Server) -> ServerMessage {
+    let address = server.logins.as_ref().map(|it| it.address().to_owned());
+    ServerMessage::LoginOptions { methods, address }
+}
+
 /// Logs in through the fake provider, coming back with `code`: what the
 /// client is told once the login is finished.
 fn through_provider(server: &mut Server, end: &ClientLink, code: &str) -> Vec<ServerMessage> {
-    let told = server.send(
-        end,
-        ClientMessage::Login(Credentials::Provider("fake".into())),
-    );
-    let [ServerMessage::OpenLogin { url }] = &told[..] else {
+    let told = server.send(end, ClientMessage::Login(provider("fake")));
+    let [ServerMessage::OpenLogin { url, .. }] = &told[..] else {
         panic!("{told:?}");
     };
-    come_back(server.logins.as_ref().unwrap(), url, code);
-    server.tick();
-    answers(end)
+    server.bring_back(end, url, code)
 }
 
 #[test]
@@ -97,7 +122,7 @@ fn a_player_logs_in_through_a_provider_then_with_the_session() {
         label: "Fake".into(),
     };
     let methods = vec![LoginMethod::Guest, fake];
-    assert_eq!(told, [ServerMessage::LoginOptions { methods }]);
+    assert_eq!(told, [options(methods, &server)]);
 
     let told = through_provider(&mut server, &end, "good");
     let [
@@ -156,7 +181,7 @@ fn a_failed_login_can_be_tried_again_or_another_way() {
         matches!(told[..], [ServerMessage::LoginFailed(_)]),
         "{told:?}"
     );
-    let nowhere = Credentials::Provider("nowhere".into());
+    let nowhere = super::login_tests::provider("nowhere");
     let told = server.send(&end, ClientMessage::Login(nowhere));
     assert!(
         matches!(told[..], [ServerMessage::LoginFailed(_)]),
@@ -178,10 +203,10 @@ fn without_providers_only_guests_log_in() {
     let mut server = Server::new(None);
     let (end, told) = server.connect();
     let methods = vec![LoginMethod::Guest];
-    assert_eq!(told, [ServerMessage::LoginOptions { methods }]);
+    assert_eq!(told, [options(methods, &server)]);
     for credentials in [
         Credentials::Session(SessionToken([9; 32])),
-        Credentials::Provider("google".into()),
+        provider("google"),
     ] {
         let told = server.send(&end, ClientMessage::Login(credentials));
         assert!(

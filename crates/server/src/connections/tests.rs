@@ -1125,7 +1125,8 @@ fn logging_in_comes_after_hello_and_before_anything_else() {
     assert_eq!(
         told[0],
         ServerMessage::LoginOptions {
-            methods: vec![LoginMethod::Guest]
+            methods: vec![LoginMethod::Guest],
+            address: None,
         }
     );
     assert!(matches!(told[1], ServerMessage::Refused(_)));
@@ -1157,7 +1158,8 @@ fn a_server_can_turn_guests_away() {
     assert_eq!(
         told[0],
         ServerMessage::LoginOptions {
-            methods: Vec::new()
+            methods: Vec::new(),
+            address: None,
         }
     );
     assert!(matches!(told[1], ServerMessage::Refused(_)));

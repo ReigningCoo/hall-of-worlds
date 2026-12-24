@@ -10,7 +10,7 @@ use super::super::login_tests::Server;
 use super::super::tests::answers;
 use super::member::{CANT_CHECK, LINK_FIRST, NOT_A_MEMBER};
 use crate::accounts::{AccountId, LoginKey};
-use crate::oidc::tests::{FAKE_SERVER, FakeProvider, come_back};
+use crate::oidc::tests::{BACK, FAKE_SERVER, FakeProvider};
 use crate::roles::{Actor, Change, Roles};
 use crate::storage::now;
 
@@ -58,14 +58,12 @@ fn through(
 ) -> Vec<ServerMessage> {
     let told = server.send(
         end,
-        ClientMessage::Login(Credentials::Provider(provider.into())),
+        ClientMessage::Login(super::super::login_tests::provider(provider)),
     );
-    let [ServerMessage::OpenLogin { url }] = &told[..] else {
+    let [ServerMessage::OpenLogin { url, .. }] = &told[..] else {
         panic!("{told:?}");
     };
-    come_back(server.logins.as_ref().unwrap(), url, code);
-    server.tick();
-    let mut told = answers(end);
+    let mut told = server.bring_back(end, url, code);
     if told.len() == 1 {
         told.extend(settle(server, end));
     }
@@ -192,13 +190,11 @@ fn an_account_without_discord_must_link_it_before_playing() {
     // Linking a member lets the account play, with its Discord role.
     let (end, _) = server.connect();
     through(&mut server, &end, "fake", "good");
-    let told = server.send(&end, ClientMessage::LinkDiscord);
-    let [ServerMessage::OpenLogin { url }] = &told[..] else {
+    let told = server.send(&end, ClientMessage::LinkDiscord { back: BACK });
+    let [ServerMessage::OpenLogin { url, .. }] = &told[..] else {
         panic!("{told:?}");
     };
-    come_back(server.logins.as_ref().unwrap(), url, "good");
-    server.tick();
-    let told = answers(&end);
+    let told = server.bring_back(&end, url, "good");
     assert_eq!(told, [ServerMessage::DiscordLink(DiscordLink::Linked)]);
     let told = settle(&mut server, &end);
     assert!(matches!(told[..], [ServerMessage::Role(_)]), "{told:?}");

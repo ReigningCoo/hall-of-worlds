@@ -21,8 +21,8 @@ pub use level::{
 };
 pub use link::{ClientLink, Link, LinkError, ServerLink, Wire, local_pair, wired};
 pub use login::{
-    CharacterId, Credentials, DISCORD, DiscordLink, EmailAddress, GuestToken, LoginMethod,
-    NewCharacter, SessionToken,
+    APP_SCHEME, CharacterId, ComeBack, Credentials, DISCORD, DiscordLink, EmailAddress, GuestToken,
+    LoginMethod, LoginReceipt, NewCharacter, SessionToken, receipt_key,
 };
 pub use online::{OnlineSettings, OnlineState, RouterPort};
 pub use version::{GAME_NAME, ServerVersion, VERSION_PATH};
@@ -121,7 +121,7 @@ pub use yeast_ask::YeastAsk;
 
 /// Bump whenever a message changes, so mismatched clients and servers refuse
 /// each other instead of misreading messages.
-pub const PROTOCOL_VERSION: u32 = 282;
+pub const PROTOCOL_VERSION: u32 = 283;
 
 /// The most items one `ClientMessage::LookUpItems` is answered for.
 pub const MOST_LOOKED_UP: usize = 64;
