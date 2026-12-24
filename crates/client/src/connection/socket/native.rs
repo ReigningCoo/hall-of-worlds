@@ -16,18 +16,18 @@ pub(in crate::connection) fn open(
 ) -> (ClientLink, LatestPong, Refusal) {
     use std::net::TcpStream;
     use std::thread;
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     use tungstenite::client::IntoClientRequest;
+    use tungstenite::client_tls_with_config;
     use tungstenite::handshake::HandshakeError;
     use tungstenite::http::StatusCode;
     use tungstenite::stream::MaybeTlsStream;
-    use tungstenite::{Message, client_tls_with_config};
 
-    use super::super::ping::PING_EVERY;
+    use super::carry::{Ended, carry};
 
-    // How long a read waits before checking for something to send.
-    const POLL: Duration = Duration::from_millis(2);
+    // How long hanging up waits for the last messages to go.
+    const LAST_WORDS: Duration = Duration::from_secs(1);
 
     let (link, wire) = shared::protocol::wired();
     let (to_link, from_link) = wire.into_parts();
@@ -93,47 +93,22 @@ pub(in crate::connection) fn open(
                 MaybeTlsStream::Rustls(stream) => Some(&stream.sock),
                 _ => None,
             };
-            if let Some(tcp) = tcp {
-                let _ = tcp.set_read_timeout(Some(POLL));
+            let Some(Ok(tcp)) = tcp.map(TcpStream::try_clone) else {
+                bevy::log::warn!("Can't use the connection to the server");
+                return;
+            };
+            if let Err(error) = tcp.set_nonblocking(true) {
+                bevy::log::warn!("Can't use the connection to the server: {error}");
+                return;
             }
-            let mut next_ping = Instant::now();
-            loop {
-                // Everything the game has sent, then whatever has arrived.
-                loop {
-                    match from_link.try_recv() {
-                        Ok(bytes) => {
-                            if socket.send(Message::Binary(bytes.into())).is_err() {
-                                return;
-                            }
-                        }
-                        Err(std::sync::mpsc::TryRecvError::Empty) => break,
-                        Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                            let _ = socket.close(None);
-                            return;
-                        }
-                    }
-                }
-                if Instant::now() >= next_ping {
-                    next_ping = Instant::now() + PING_EVERY;
-                    if socket.send(Message::Binary(pinger.ping().into())).is_err() {
-                        return;
-                    }
-                }
-                match socket.read() {
-                    Ok(Message::Binary(bytes)) => {
-                        if !pinger.took_pong(&bytes) && to_link.send(bytes.to_vec()).is_err() {
-                            return;
-                        }
-                    }
-                    Ok(Message::Close(_)) => return,
-                    Ok(_) => {}
-                    Err(tungstenite::Error::Io(error))
-                        if matches!(
-                            error.kind(),
-                            std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
-                        ) => {}
-                    Err(_) => return,
-                }
+            let ended = carry(&mut socket, &from_link, &to_link, &pinger);
+            bevy::log::info!("The connection to the server ended: {ended}");
+            if matches!(ended, Ended::HungUp) {
+                // What is still waiting goes first, but not for long.
+                let _ = tcp.set_nonblocking(false);
+                let _ = tcp.set_write_timeout(Some(LAST_WORDS));
+                let _ = socket.close(None);
+                let _ = socket.flush();
             }
         })
         .expect("the socket thread can start");

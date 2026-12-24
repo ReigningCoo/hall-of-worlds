@@ -203,6 +203,8 @@ impl SaveBackend for FileBackend {
                 found.push(AccountId(shared::id::Id(id)));
             }
         }
+        // A folder lists its files in any order on Linux: the oldest first.
+        found.sort();
         Ok(found)
     }
 }

@@ -94,9 +94,9 @@ fn all_and_ci_run_everything() {
 #[test]
 fn test_binaries_are_found_in_cargos_messages() {
     let messages = [
-        r#"{"reason":"compiler-artifact","manifest_path":"C:\\game\\crates\\shared\\Cargo.toml","profile":{"test":true},"executable":"D:\\target\\debug\\deps\\shared-1.exe"}"#,
+        r#"{"reason":"compiler-artifact","manifest_path":"C:/game/crates/shared/Cargo.toml","profile":{"test":true},"executable":"D:/target/debug/deps/shared-1.exe"}"#,
         // A library built for others to use, not for tests.
-        r#"{"reason":"compiler-artifact","manifest_path":"C:\\game\\crates\\shared\\Cargo.toml","profile":{"test":false},"executable":null}"#,
+        r#"{"reason":"compiler-artifact","manifest_path":"C:/game/crates/shared/Cargo.toml","profile":{"test":false},"executable":null}"#,
         r#"{"reason":"build-finished","success":true}"#,
         "not JSON",
     ]
@@ -104,8 +104,8 @@ fn test_binaries_are_found_in_cargos_messages() {
     assert_eq!(
         parse(&messages),
         vec![TestBinary {
-            path: PathBuf::from(r"D:\target\debug\deps\shared-1.exe"),
-            package_dir: Path::new(r"C:\game\crates\shared").to_path_buf(),
+            path: PathBuf::from("D:/target/debug/deps/shared-1.exe"),
+            package_dir: Path::new("C:/game/crates/shared").to_path_buf(),
         }]
     );
 }
