@@ -36,7 +36,7 @@ pub(super) fn station_ok(station: &Station) -> Result<(), Refusal> {
         return Err("A step takes at most 6 foods");
     }
     if count(Kind::Liquid) > MOST_LIQUIDS {
-        return Err("A step takes at most 2 liquids");
+        return Err("A step takes at most 3 liquids");
     }
     Ok(())
 }

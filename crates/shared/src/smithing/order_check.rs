@@ -124,6 +124,10 @@ impl Inventory {
         if order.steps.is_empty() {
             return Err(SmithRefused::NoSteps.into());
         }
+        // What it names is a fixed few, whatever the work.
+        if !crate::craft::order_fits(order.steps.len(), 0) {
+            return Err(OrderRefused::NotCarried);
+        }
         let mut steps = Vec::new();
         for &step in &order.steps {
             let worked = self

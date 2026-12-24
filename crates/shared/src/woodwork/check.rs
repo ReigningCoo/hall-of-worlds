@@ -88,7 +88,11 @@ impl Inventory {
         shop: &Workshop,
         skills: &Skills,
     ) -> Result<WoodChecked, WoodRefused> {
-        if order.steps.is_empty() {
+        let named = match &order.work {
+            super::Work::Process { .. } => 1,
+            super::Work::Make { parts, metal, .. } => parts.len() + metal.len(),
+        };
+        if order.steps.is_empty() || !crate::craft::order_fits(order.steps.len(), named) {
             return Err(WoodRefused::Steps);
         }
         let mut steps = Vec::new();

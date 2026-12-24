@@ -20,6 +20,7 @@ use crate::widgets::UiId;
 mod attribute_lines;
 mod collapse;
 mod listed;
+mod recipe_news;
 mod vitals_lines;
 
 pub use listed::describe_listed;
@@ -37,6 +38,7 @@ impl Plugin for CharacterPlugin {
                 Update,
                 (
                     read_server,
+                    recipe_news::tell_refused,
                     publish_speed,
                     collapse::spend_collapse,
                     publish_field,
@@ -65,6 +67,7 @@ fn read_server(
     for message in from_server.read() {
         match &message.0 {
             ServerMessage::Sheet(new) => sheet.0 = new.clone(),
+            ServerMessage::Recipe(news) => recipe_news::take_in(&mut sheet.0.book, news),
             ServerMessage::Attributes(new) => with.0 = Some(*new),
             _ => {}
         }

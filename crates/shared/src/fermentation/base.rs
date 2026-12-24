@@ -51,6 +51,14 @@ impl DrinkKind {
 }
 
 impl Base {
+    /// Whether the fruit or vegetable tables have it.
+    pub fn is_known(&self) -> bool {
+        match self {
+            Self::Fruit(key) => Fruits::built_in().get(key).is_some(),
+            Self::Grain(key) => Vegetables::built_in().get(key).is_some(),
+        }
+    }
+
     pub fn kind(&self) -> DrinkKind {
         DrinkKind::of(self)
     }

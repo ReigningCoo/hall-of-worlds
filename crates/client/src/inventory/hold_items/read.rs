@@ -4,7 +4,7 @@
 //! (`eat`): `RecipeAsk::Insert` or `SpellbookAsk::Learn`, one scroll used up
 //! at once as the server will, the rest of the stack staying where it was.
 //! A scroll known already is kept, and the line under the clothes says so.
-//! The server then tells `RecipeInserted`, which opens the reading panel
+//! The server then tells `RecipeNews::Inserted`, which opens the reading panel
 //! (`cooking`), or the sheet with the spell in the book.
 
 use bevy::prelude::*;

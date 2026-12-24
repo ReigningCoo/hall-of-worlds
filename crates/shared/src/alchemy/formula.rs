@@ -88,6 +88,8 @@ pub enum FormulaRefused {
     UnknownHerb,
     /// A Mortar's solvent that is neither an oil nor pure alcohol.
     Solvent,
+    /// A drink that can't be made: from nothing known, or too strong.
+    Drink,
     /// The rules refused the process.
     Rules(Refused),
 }
@@ -148,9 +150,7 @@ impl Formula {
 
     /// The process it stands for, with every herb at Common, or why not.
     pub fn process<'a>(&'a self, herbs: &'a Herbs) -> Result<Process<'a>, FormulaRefused> {
-        if self.steps.len() > MOST_FORMULA_STEPS {
-            return Err(FormulaRefused::TooBig);
-        }
+        self.fits()?;
         let mut steps = Vec::new();
         for step in &self.steps {
             steps.push(match step {
@@ -158,9 +158,6 @@ impl Formula {
                     herbs: keys,
                     solvent,
                 } => {
-                    if keys.len() > MOST_HERBS {
-                        return Err(FormulaRefused::TooBig);
-                    }
                     let ground = (keys.iter())
                         .map(|key| ground(key, herbs).ok_or(FormulaRefused::UnknownHerb))
                         .collect::<Result<_, _>>()?;

@@ -3,6 +3,7 @@
 //! asks of each), how many runs, and whether it is running.
 
 use bevy::prelude::*;
+use shared::alchemy::MOST_FORMULA_STEPS;
 use shared::alchemy::{Apparatus, Form, Planned, Wanted};
 use shared::id::Id;
 use shared::item::Item;
@@ -109,6 +110,9 @@ impl Bench {
 
     /// Puts a new step of this apparatus at `at` (at most the end).
     pub(super) fn insert(&mut self, at: usize, apparatus: Apparatus) {
+        if self.steps.len() >= MOST_FORMULA_STEPS {
+            return;
+        }
         let at = at.min(self.steps.len());
         self.steps.insert(at, Station::new(apparatus));
         self.made = None;

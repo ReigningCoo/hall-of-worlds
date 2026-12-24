@@ -16,6 +16,7 @@ use server::debug_api::{BrpResult, refused};
 
 use super::fullscreen::Darkening;
 use super::moveable::MoveablePanel;
+use super::private_text::PrivateText;
 use super::scroll::ScrollArea;
 use super::slider::Slider;
 use super::tabs::{Tab, Tabs};
@@ -31,6 +32,21 @@ pub(super) fn add(app: &mut App) {
         .add_debug_method("client.ui.set", set::set)
         .add_debug_method("client.ui.press", set::press)
         .add_debug_method("client.ui.close", set::close);
+}
+
+/// Everything `client.ui.list` answers with, hidden ones too, for tests of
+/// what it must never tell.
+#[cfg(test)]
+pub fn listed(world: &mut World) -> String {
+    world.init_resource::<super::key_box::KeyWaiting>();
+    world.init_resource::<TextFocus>();
+    world.init_resource::<UiScale>();
+    let asked = Some(server::debug_api::json!({ "all": true }));
+    let answer = world.run_system_cached_with(describe::list, asked);
+    answer
+        .expect("the system runs")
+        .expect("an answer")
+        .to_string()
 }
 
 /// What kind of widget something with a `UiId` is.
@@ -111,7 +127,8 @@ struct Widgets<'w, 's> {
     panels: Query<'w, 's, (), With<MoveablePanel>>,
     scrolls: Query<'w, 's, &'static ScrollPosition, With<ScrollArea>>,
     children: Query<'w, 's, &'static Children>,
-    texts: Query<'w, 's, &'static Text>,
+    /// Words that may be told.
+    texts: Query<'w, 's, &'static Text, Without<PrivateText>>,
     tooltips: Query<'w, 's, &'static ButtonTooltip>,
     parents: Query<'w, 's, &'static ChildOf>,
     depths: Query<'w, 's, &'static GlobalZIndex>,
@@ -217,7 +234,7 @@ impl Widgets<'_, '_> {
             .or_else(|| self.tooltips.get(entity).ok().map(|tip| tip.0.clone()))
     }
 
-    /// The first writing in it or under it.
+    /// The first writing in it or under it, but none that is private.
     fn words(&self, entity: Entity) -> Option<String> {
         if let Ok(text) = self.texts.get(entity) {
             return Some(text.0.clone());

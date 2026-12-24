@@ -6,6 +6,7 @@
 use bevy::prelude::*;
 use shared::cask::Toast;
 use shared::craft::Draft;
+use shared::craft::MOST_ORDER_STEPS;
 use shared::id::Id;
 use shared::item::Item;
 use shared::woodwork::{Blank, Tool};
@@ -97,6 +98,9 @@ impl Bench {
 
     /// Puts a new step of this tool at `at` (at most the end).
     pub(super) fn insert(&mut self, at: usize, tool: Tool) {
+        if self.steps.len() >= MOST_ORDER_STEPS {
+            return;
+        }
         let at = at.min(self.steps.len());
         self.steps.insert(at, Station::new(tool));
         self.made = None;

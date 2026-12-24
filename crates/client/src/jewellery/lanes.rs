@@ -5,6 +5,7 @@
 //! row's before the join, the bottom row's, the join, then the top row's
 //! after it. Where each is drawn is `Layout`.
 
+use shared::craft::MOST_ORDER_STEPS;
 use shared::jewellery::{JOINING_TOOLS, Row, Tool};
 
 use super::bench::{Bench, Station};
@@ -73,6 +74,9 @@ impl Bench {
     /// Puts a new step with `tool` `n`th in `row`'s drawn steps; whether it
     /// went in.
     pub(super) fn insert(&mut self, at: (Row, usize), tool: Tool) -> bool {
+        if self.steps.len() >= MOST_ORDER_STEPS {
+            return false;
+        }
         let Some((index, row)) = self.index_for(at) else {
             return false;
         };

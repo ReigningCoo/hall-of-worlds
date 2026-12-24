@@ -184,7 +184,11 @@ impl Inventory {
         skills: &Skills,
     ) -> Result<GlassChecked, GlassOrderRefused> {
         let named = order.job.named();
-        if (named.iter().enumerate()).any(|(at, id)| named[..at].contains(id)) {
+        let steps = match &order.job {
+            GlassJob::Melt { .. } => 0,
+            GlassJob::Blow { steps, .. } => steps.len(),
+        };
+        if !crate::craft::order_fits(steps, named.len()) || crate::craft::named_twice(&named) {
             return Err(GlassOrderRefused::NotCarried);
         }
         match &order.job {

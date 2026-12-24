@@ -2,6 +2,7 @@
 //! each output's ingredients, history, balance and least quality.
 
 use super::grid::{Input, flow};
+use super::size::{MOST_PORTIONS, joined};
 use super::{
     CookingSkills, Diet, Dish, Dishes, Heat, History, Ingredients, Portion, Process, Refused,
     Shape, Tool, balance, chance, classify, ingredient_quality, least_quality,
@@ -13,7 +14,8 @@ use crate::item::Quality;
 pub struct Output {
     /// The step it comes out of.
     pub step: usize,
-    /// Everything that went into it, sources' included.
+    /// Everything that went into it, sources' included, alike ones joined
+    /// (`size::joined`), at most `MOST_PORTIONS`.
     pub portions: Vec<Portion>,
     /// Its steps (this session's and its sources') and the sub-skills at
     /// them, for an intermediate to carry on.
@@ -50,6 +52,9 @@ pub fn plan(
     skills: CookingSkills,
 ) -> Result<Planned, Refused> {
     let flow = flow(process)?;
+    if !process.fits() {
+        return Err(Refused::TooMuch);
+    }
     let known = |portions: &[Portion]| {
         portions.iter().all(|portion| match portion {
             Portion::Food { source, key, .. } => ingredients.get(*source, key).is_some(),
@@ -68,8 +73,7 @@ pub fn plan(
         if step.tool.needs_heat() && process.heat == Heat::Cold {
             return Err(Refused::NoHeat { step: i });
         }
-        let (portions, _, _) = gather(process, &flow.inputs, skills, i);
-        if step.tool.needs_liquid() && !portions.iter().any(Portion::is_liquid) {
+        if step.tool.needs_liquid() && !has_liquid(process, &flow.inputs, i) {
             return Err(Refused::NoLiquid { step: i });
         }
     }
@@ -77,7 +81,9 @@ pub fn plan(
     let chance = chance(skills.cooking_percent(), halves);
     let outputs = (flow.ends.iter())
         .map(|&step| {
+            // Each step goes on to one other at most, so each is gathered once.
             let (portions, history, water) = gather(process, &flow.inputs, skills, step);
+            let portions = joined(portions);
             let shape = Shape::of(&history, &portions, water, ingredients);
             let dish = classify(&portions, &shape, ingredients, dishes);
             let balance = balance(&portions, ingredients, &dish.wants(dishes));
@@ -99,13 +105,28 @@ pub fn plan(
                 water,
             }
         })
-        .collect();
+        .collect::<Vec<Output>>();
+    if outputs.iter().any(|out| out.portions.len() > MOST_PORTIONS) {
+        return Err(Refused::TooMuch);
+    }
     Ok(Planned {
         chance,
         outputs,
         practised: process.steps.iter().map(|step| step.tool).collect(),
         heat: process.heat,
     })
+}
+
+/// Whether any water or milk goes into step `i`, put in there or before.
+fn has_liquid(process: &Process, inputs: &[Vec<Input>], i: usize) -> bool {
+    let any = |portions: &[Portion]| portions.iter().any(Portion::is_liquid);
+    any(&process.steps[i].portions)
+        || inputs[i].iter().any(|&input| match input {
+            Input::Step(j) => has_liquid(process, inputs, j),
+            Input::Source(row) => (process.sources.get(usize::from(row)))
+                .and_then(Option::as_ref)
+                .is_some_and(|source| any(&source.portions)),
+        })
 }
 
 /// Everything that went into step `i` (its own portions after what it

@@ -116,6 +116,7 @@ pub(super) fn refused_words(why: &OrderRefused, heat: Heat) -> String {
 /// Why the rules refuse a process.
 fn rules_words(why: &Refused, heat: Heat) -> &'static str {
     match why {
+        Refused::TooMuch => "That is too much for one dish.",
         Refused::Rows => "Too many rows.",
         Refused::NoSteps => "Add a step.",
         Refused::OutOfGrid { .. } => "A step is off the grid.",

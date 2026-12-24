@@ -28,6 +28,7 @@ mod recognise;
 mod retort;
 mod run;
 mod salt;
+mod size;
 mod skills;
 mod solid;
 mod transform;

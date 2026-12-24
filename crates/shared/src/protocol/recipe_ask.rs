@@ -7,11 +7,11 @@ use serde::{Deserialize, Serialize};
 use crate::alchemy::Formula;
 use crate::craft::Draft;
 use crate::id::Id;
-use crate::recipe::{Craft, Entry};
+use crate::recipe::{Craft, Entry, Own};
 
-/// A client asking about its recipe book, in turn with its steps. Answered
-/// with `Inventory` and `Sheet` (the book is on it), whether or not it could
-/// be done; a scroll read is also told as `ServerMessage::RecipeInserted`.
+/// A client asking about its recipe book, in turn with its steps. A scroll
+/// read or a recipe taken out is answered with `Inventory` and `Sheet` (the
+/// book is on it), anything else only with a `RecipeNews`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RecipeAsk {
     /// Read one scroll off the stack `item`, carried or lying in reach, into
@@ -37,4 +37,36 @@ pub enum RecipeAsk {
         draft: Draft,
         name: String,
     },
+}
+
+/// About the recipe book (`ServerMessage::Recipe`).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RecipeNews {
+    /// A scroll was read into the book: after `Sheet`, to open.
+    Inserted(Entry),
+    /// This was written into the book, to its front (`RecipeBook::remember`).
+    Written(Own),
+    /// This recipe is now a favourite, or no longer, as it says.
+    Marked(Entry),
+    /// What was asked can't be done (a scroll not read comes with
+    /// `Inventory`, as the client took it off its stack at once).
+    Refused(RecipeRefused),
+}
+
+/// Why a change to the recipe book was refused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RecipeRefused {
+    /// No scroll that can be read is there.
+    Scroll,
+    /// The scroll's recipe is in the book already.
+    Known,
+    NotInBook,
+    /// `MOST_FAVOURITES` of that craft's are marked already.
+    FavouritesFull,
+    /// Not a name a recipe may have.
+    Name,
+    /// The rules refuse that formula.
+    Formula,
+    /// The craft takes no drafts, or its kind not those options.
+    Draft,
 }

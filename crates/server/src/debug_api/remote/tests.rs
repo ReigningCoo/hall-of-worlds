@@ -34,3 +34,18 @@ fn methods_wait_until_the_api_has_started() {
     let methods = app.world().resource::<RemoteMethods>();
     assert!(methods.get("test.answer").is_some());
 }
+
+#[test]
+fn bevys_methods_for_any_component_are_left_out() {
+    let mut app = App::new();
+    app.add_plugins(RemotePlugin::default());
+    let methods = |app: &App| app.world().resource::<RemoteMethods>().methods();
+    let any = |names: &[String]| names.iter().any(|name| name.starts_with("world."));
+    assert!(any(&methods(&app)));
+    leave_out_world_methods(&mut app);
+    let mut left = methods(&app);
+    left.sort();
+    let mut kept = KEPT.map(str::to_owned);
+    kept.sort();
+    assert_eq!(left, kept);
+}
