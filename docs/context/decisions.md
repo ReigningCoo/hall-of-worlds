@@ -12,6 +12,10 @@ How the game works, and why, is in the [design files](design/index.md). This is 
 
 Dying ends what was killing the character or was laid on them to harm them (`Effect::ends_at_death`), and a cast under way; what helps them runs on. A deadly fungus's poison waits while its eater is logged out (owner), started or not, so nobody dies while away; other effects run on by real time, and other poisons never take the last point.
 
+## 2026-12-24: Comments don't run the tests again (owner)
+
+`cargo xtask test` skips a program whose sources only changed in comments or layout, by a second key made from their tokens. It may only ever run too much: whatever isn't accounted for means no such key, and `--all` and `CI` still run everything. How it works is under "Checks" in [project.md](project.md).
+
 ## 2026-12-24: What a plan leaves open
 
 A craft never rolls an open choice (any make, any design) as something needing more, or other, material than was put in, while the plan allows anything that can be made. Refusing one piece in three for a choice nobody made read as a fault.
