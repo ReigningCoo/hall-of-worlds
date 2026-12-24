@@ -89,7 +89,7 @@ pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorl
     super::bleed::stanch(client);
     // Steps not walked are answered with where they died, if no other map
     // follows.
-    let unwalked = client.waiting.iter().filter_map(Action::number).last();
+    let unwalked = client.waiting.iter().filter_map(Action::number).next_back();
     let map = client.map;
     client.waiting.clear();
     client.served_at = None;
