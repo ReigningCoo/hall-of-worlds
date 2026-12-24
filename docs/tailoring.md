@@ -96,7 +96,7 @@ To make clothes, you first need a **design**: what to make. Designs are kept on 
 - **To use one,** press **Use** beside it. The design goes onto the bench and, if no steps are there yet, the Shears and Needle are laid out for you.
 - A star keeps a design at the top of the list, and **Remove** throws one away (it asks first).
 
-A design asks for the Shears and the Needle. The Shears decide padding's style, the Vat the colour, and the Needle the finish. A garment's own cut and trimmings are left to chance for now.
+A design asks for the Shears and the Needle. The Shears decide padding's style, the Vat the colour, and the Needle the finish. A garment has choices of its own as well: its cut, such as its length and sleeves, with the Shears, and its closures, decoration, lining and quilting with the Needle. Whatever you don't choose is left to chance. A fur lining takes fur, and gold thread a gold ingot.
 
 ## Making things
 

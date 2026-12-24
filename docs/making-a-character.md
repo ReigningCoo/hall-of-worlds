@@ -40,7 +40,7 @@ You have nine attributes, in three rows:
 - **Empathy:** reading people and creatures, and divine magic.
 - **Aura:** standing up to magic, curses and possession.
 
-For now only some of them do anything: Strength decides how much you can carry and how hard you hit, Agility how quick your attacks are, Strength and Agility how well you fight, Agility and Perception how well you defend, Toughness your Health and Will your Mana. See [Fighting](fighting).
+Strength decides how much you can carry and how hard you hit, Agility how quick your attacks are, Strength and Agility how well you fight, Agility and Perception how well you defend, Toughness your Health and Will your Mana. Perception also steadies your aim with bows and thrown weapons. Intellect and Empathy make spells stronger, each for its own kinds of magic, and Aura and Will resist spells cast at you. See [Fighting](fighting) and [Magic](magic).
 
 ## The triangles
 
