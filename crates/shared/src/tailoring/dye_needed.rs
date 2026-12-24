@@ -50,11 +50,14 @@ impl Inventory {
     }
 
     /// So many bottles from each carried stack named, or all it has left,
-    /// one item each, and how many from each.
+    /// one item each, and how many from each. A stack an earlier run emptied
+    /// is passed over, unless no stack named is left.
     pub(super) fn tailor_bottles(&self, stacks: &[(Id, u32)]) -> Result<DyeTaken, TailorRefused> {
         let (mut bottles, mut taken) = (Vec::new(), Vec::new());
         for &(id, count) in stacks {
-            let stack = self.carried_piece(id).ok_or(TailorRefused::NotCarried)?;
+            let Some(stack) = self.carried_piece(id) else {
+                continue;
+            };
             let count = count.min(stack.count());
             if count == 0 {
                 return Err(TailorRefused::NotCarried);
@@ -62,6 +65,9 @@ impl Inventory {
             taken.push((id, count));
             bottles.extend(std::iter::repeat_n(stack.one_off(), count as usize));
         }
-        Ok((bottles, taken))
+        match taken.is_empty() && !stacks.is_empty() {
+            true => Err(TailorRefused::NotCarried),
+            false => Ok((bottles, taken)),
+        }
     }
 }

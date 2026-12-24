@@ -1,7 +1,8 @@
 //! What each input box takes, all carried (the server's rule but for the
 //! abrasive, which may also lie in a Lapidary Wheel's storage): an ingot,
-//! a blank, a leather cord, a rough gem or a ring or necklace to reset
-//! (what a row works: one to a row, in that row's steps before the join),
+//! a blank, a rough gem or a ring or necklace to reset (what a row works:
+//! one to a row, in that row's steps before the join), a leather cord (the
+//! top row's piece, with no steps of its own: in the join's box),
 //! cut stones to set, an abrasive (in the Lap's step) and a bottle of a
 //! potion (in a Burnisher's). At most `MOST_BOXES` a step, `MOST_GEMS` cut
 //! stones. Which goes with which steps is the rules' to say
@@ -23,8 +24,8 @@ pub(super) const MOST_GEMS: usize = 8;
 
 /// What a box takes, and how to empty or move a filled one.
 pub(super) fn tip(filled: bool) -> String {
-    let takes = "An ingot, a blank, a leather cord, a rough gem or a ring or necklace \
-        (one a row, worked by its steps); cut stones to set; an abrasive at the Lap; a \
+    let takes = "An ingot, a blank, a rough gem or a ring or necklace (one a row, \
+        worked by its steps); a leather cord at the join; cut stones to set; an abrasive at the Lap; a \
         potion at a Burnisher";
     match filled {
         true => format!("{takes}. Click to take it out, or drag it to another box."),
@@ -75,6 +76,10 @@ pub(super) fn station_ok(station: &Station) -> Result<(), Refusal> {
     }
     for input in &station.inputs.0 {
         match input.kind {
+            Kind::Cord if station.row != Row::Join => {
+                return Err("A cord needs no work: put it in the step that joins the rows");
+            }
+            Kind::Cord => {}
             kind if kind.is_piece() && station.row == Row::Join => {
                 return Err("The join works the rows' pieces: put this in a row's own steps");
             }
@@ -105,6 +110,8 @@ pub(super) fn bench_ok(steps: &[Station]) -> Result<(), Refusal> {
             }
             seen.push(input.id);
             match input.kind {
+                // `station_ok` has it in the join.
+                Kind::Cord => pieces[0] += 1,
                 kind if kind.is_piece() && joined => {
                     return Err("After the join the steps work the joined piece");
                 }

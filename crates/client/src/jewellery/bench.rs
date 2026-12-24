@@ -142,13 +142,24 @@ impl Bench {
     }
 
     /// The piece worked by `row` (`Row::Top` or `Row::Bottom`): the first
-    /// in that row's steps before the join.
+    /// in that row's steps before the join. A leather cord needs no steps of
+    /// its own, so it is the top row's from the join's own box.
     pub(super) fn piece_of(&self, row: Row) -> Option<Id> {
         (self.steps.iter())
             .take_while(|station| station.row != Row::Join)
             .filter(|station| station.row == row)
             .flat_map(|station| station.inputs.0.iter())
             .find(|input| input.kind.is_piece())
+            .map(|input| input.id)
+            .or_else(|| self.cord().filter(|_| row == Row::Top))
+    }
+
+    /// The leather cord in the join's box, if any.
+    fn cord(&self) -> Option<Id> {
+        (self.steps.iter())
+            .filter(|station| station.row == Row::Join)
+            .flat_map(|station| station.inputs.0.iter())
+            .find(|input| input.kind == Kind::Cord)
             .map(|input| input.id)
     }
 

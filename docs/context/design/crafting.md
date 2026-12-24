@@ -148,7 +148,7 @@ Seven tools: Saw (Sawing), Axe (Hewing), Froe (Riving), Drawknife (Shaving), Chi
 
 **The Lathe is only at a Workbench, and nothing better than Rare is made away from one** (owner).
 
-It makes bows, arrows, casks, bowls, clogs, wooden clubs, staves and shields, and every wooden piece of furniture. **Casks and furniture are built of many pieces:** each box names one piece, and more like it, carried or lying in reach, are used as needed, so every size of cask comes from riven staves. What is carved or bent from one piece still needs one big enough. A campfire within two cells of a Workbench counts as a fire there. Joinery also fits **Smithing's parts**: heads onto hafts, hoops onto casks, bosses onto shields. A lock, hinges or corner plates make a thing a step better.
+It makes bows, arrows, casks, bowls, clogs, wooden clubs, staves and shields, and every wooden piece of furniture. **Casks and furniture are built of many pieces:** each box names one piece, and more like it, carried or lying in reach, are used as needed, so every size of cask comes from riven staves. Anything else is made from the piece put in, and takes more like it only when that is too small: a dozen arrows, a giant's bow. A campfire within two cells of a Workbench counts as a fire there. Joinery also fits **Smithing's parts**: heads onto hafts, hoops onto casks, bosses onto shields. A lock, hinges or corner plates make a thing a step better.
 
 **Furniture** is an item for each kind of piece that players can put down only in their own room at [The Way Inn](way-inn.md). Generated furniture is never taken (owner).
 
@@ -222,7 +222,7 @@ The owner wants crafts to depend on each other. Axes, spears, polearms, maces an
 
 Eight tools: Crucible (Casting), Draw Plate (Wiredrawing), Jeweller's Hammer (Forming), Pliers (Linking), Blowpipe (Soldering), Graver (Engraving), Burnisher (Burnishing, which sets gems) and the Lapidary Wheel's own Lap (Gem Cutting).
 
-**Two rows and one join.** The top row works a ring's band or a necklace's strand, the bottom row what hangs from it. A Blowpipe or Pliers step joins them, and every step after works the joined piece. The Crucible needs a lit Jeweller's Bench or a Forge; the Blowpipe takes any flame.
+**Two rows and one join.** The top row works a ring's band or a necklace's strand, the bottom row what hangs from it. A leather cord is a strand with no work of its own, so it goes straight into the joining step. A Blowpipe or Pliers step joins them, and every step after works the joined piece. The Crucible needs a lit Jeweller's Bench or a Forge; the Blowpipe takes any flame.
 
 **Gems.** A rough stone is cut on the Lap with an abrasive that is used up. Emery cuts up to topaz, cuts ruby and sapphire slowly at half the chance, and never cuts diamond; Diamond Dust cuts everything. A faceted stone comes out a size smaller, a cabochon the same size, and never better than the rough. Settings are made round the gems given, so crafting never makes a stone out of nothing. The Burnisher alone takes the gems out of any ring or necklace and sets others.
 
