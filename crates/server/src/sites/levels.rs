@@ -238,6 +238,7 @@ pub(super) fn enter_level(
         doors,
         position,
         sent: CellMasks::new(),
+        known: CellMasks::new(),
         mirrors,
         wild_area: 0,
         further: 0,

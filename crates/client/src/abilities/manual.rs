@@ -102,6 +102,14 @@ impl Manual {
         book.or(design.map(|spell| (spell, false)))
     }
 
+    /// Takes the first queued that can be asked for: spells wait in place
+    /// while one is still going (`casting`).
+    fn next(&mut self, casting: bool) -> Option<BarThing> {
+        let waits = |thing: &BarThing| casting && thing.spell().is_some();
+        let index = self.queued.iter().position(|thing| !waits(thing))?;
+        self.queued.remove(index)
+    }
+
     /// Moving takes the place of everything chosen.
     pub(super) fn forget(&mut self) {
         self.queued.clear();
@@ -145,7 +153,7 @@ pub(super) fn ask_wanted(
         return;
     }
     let standing = player.single().ok().map(|(at, facing)| (at.0, facing.0));
-    while let Some(thing) = manual.queued.pop_front() {
+    while let Some(thing) = manual.next(own.casting) {
         let ability = match thing {
             BarThing::Ability(ability) => ability,
             BarThing::Spell(key) => {
@@ -280,6 +288,8 @@ fn aim(ability: Ability, target: Option<Id>) -> Option<Option<Id>> {
         | Ability::CutKindling
         | Ability::MakeCampfire
         | Ability::DrawWeapon => Some(None),
+        // Turned on and off, on the player (Search, from the menu of choices).
+        ability if ability.is_toggle() => Some(None),
         _ => target.map(Some),
     }
 }

@@ -86,7 +86,8 @@ pub(super) fn fill_pages(
             &manual,
             (*toggles.0, *toggles.1, *toggles.2),
             &panels,
-        ),
+        )
+        .with_broken(&carried.0),
     );
     for (page, drawn) in &pages {
         if drawn == Some(&now) {

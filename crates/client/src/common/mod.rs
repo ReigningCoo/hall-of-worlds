@@ -48,6 +48,7 @@ mod creatures;
 mod debug;
 mod difficulty;
 mod display;
+mod door_signs;
 mod drawn_ground;
 mod dungeon;
 mod fab;
@@ -126,6 +127,7 @@ pub use difficulty::{IRONMAN_QUESTION, PlayDifficulty, difficulty_words};
 pub use display::{
     DisplayChoice, DisplayInUse, DisplayMode, RememberWindow, Resolution, WindowPrefs, resolutions,
 };
+pub use door_signs::DoorSigns;
 pub use drawn_ground::{DrawOrigin, DrawnGround, GroundShade};
 pub use dungeon::CurrentDungeon;
 pub use fab::*;

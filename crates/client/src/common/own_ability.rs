@@ -1,6 +1,7 @@
 //! The ability the player is using, as the server timed it.
 
 use bevy::prelude::*;
+use shared::ability::Ability;
 
 /// When the player's ability lands and when they can act again, by `Time`
 /// (seconds since starting), from `ServerMessage::AbilityStarted`. `abilities`
@@ -16,6 +17,11 @@ pub struct OwnAbility {
     /// Until when an ability asked for hasn't been answered yet, so it isn't
     /// asked for again meanwhile.
     pub asked_until: f64,
+    /// What began last.
+    pub begun: Option<Ability>,
+    /// A spell of theirs is still going, from its wind-up to its last step
+    /// and missile: the server casts no other meanwhile, though they can act.
+    pub casting: bool,
 }
 
 /// How long before the player can act again the next ability may be asked

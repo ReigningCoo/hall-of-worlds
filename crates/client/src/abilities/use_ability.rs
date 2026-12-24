@@ -9,6 +9,7 @@ use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::protocol::{ClientMessage, Landed, ServerMessage};
 use shared::sheet::Feeling;
 
+use super::approach::weapon_reach;
 use super::defend;
 use super::manual::Manual;
 use super::own_bar::OwnBar;
@@ -63,6 +64,8 @@ pub(super) fn take_timing(
                     lands: now + seconds(*lands_in),
                     ready: now + seconds(*ready_in),
                     asked_until: 0.0,
+                    begun: Some(*ability),
+                    casting: own.casting || *ability == Ability::Magic,
                 };
                 manual.begun(*ability, own.lands);
             }
@@ -72,9 +75,18 @@ pub(super) fn take_timing(
                 ..
             } => {
                 let penalty = f64::from(CANCEL_PENALTY) / f64::from(speed.0.max(1));
+                if own.begun == Some(Ability::Magic) {
+                    own.casting = false;
+                }
                 own.lands = now;
                 own.ready = now + penalty / ACTION_TICKS_PER_SECOND;
                 manual.lands = now;
+            }
+            // Over, or gone with the one who cast it.
+            ServerMessage::CastEnded
+            | ServerMessage::Killed { .. }
+            | ServerMessage::Welcome { .. } => {
+                own.casting = false;
             }
             _ => {}
         }
@@ -158,7 +170,7 @@ pub(super) fn use_automatic(
             {
                 let reach = match ability {
                     Ability::Bash => Weapon::UNARMED.reach(),
-                    _ => Wielded::of(&carried.0).main.reach(),
+                    _ => weapon_reach(&Wielded::of(&carried.0)),
                 };
                 let reached = enemy.filter(|(_, them)| in_reach(&dungeon.level, &me, reach, them));
                 if let Some((id, _)) = reached {
@@ -196,7 +208,10 @@ pub(super) fn use_automatic(
                     return;
                 }
             }
-            BarThing::Spell(key) if can_cast(key, &sheet.0, (&vitals, now), peace.0) => {
+            // Passed over while the last one is going.
+            BarThing::Spell(key)
+                if !own.casting && can_cast(key, &sheet.0, (&vitals, now), peace.0) =>
+            {
                 let aimed = spell_of(key, &sheet.0)
                     .and_then(|spell| auto_aim(spell, (&vitals, now), &standing));
                 if let Some(at) = aimed {
@@ -208,3 +223,6 @@ pub(super) fn use_automatic(
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

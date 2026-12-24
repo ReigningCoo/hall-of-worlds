@@ -120,6 +120,9 @@ pub(crate) struct Visit {
     position: Spot,
     /// The cells the client has been sent on this visit.
     sent: CellMasks,
+    /// Those of them sent as remembered in the wilderness: the rest of `sent`
+    /// only shape what is, or are near sight.
+    known: CellMasks,
     /// The cells already looked out from for what to send, and what was seen
     /// from them, so each step only looks from the cells that are new.
     looked_from: Sight,

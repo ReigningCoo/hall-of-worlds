@@ -6,7 +6,9 @@ use crate::connections::Client;
 use crate::sites::{Place, Visit, add_masks, cells_in, send_cells};
 
 /// Sends the town the player stands in, if any, as remembered: what the
-/// client hasn't been sent on this visit, or has let go of.
+/// client hasn't been sent so on this visit, or has let go of. Cells sent only
+/// to shape others, or as near sight, are sent again: until seen, the client
+/// doesn't draw them.
 pub(super) fn send_town(client: &mut Client) -> bool {
     let Some(mut visit) = client.visit.take() else {
         return true;
@@ -16,11 +18,12 @@ pub(super) fn send_town(client: &mut Client) -> bool {
         let mut new = cells_in(bounds);
         for (chunk, mask) in &visit.sent {
             if let Some(found) = new.get_mut(chunk) {
-                *found &= !mask;
+                *found &= !(mask & visit.known.get(chunk).copied().unwrap_or(0));
             }
         }
         new.retain(|_, mask| *mask != 0);
         sent = send_cells(client, &visit, &new, true);
+        add_masks(&mut visit.known, new.clone());
         add_masks(&mut visit.sent, new);
     }
     client.visit = Some(visit);

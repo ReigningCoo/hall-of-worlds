@@ -117,11 +117,15 @@ pub enum QuestNews {
     /// before taking them: each giver's town has a marker on the maps until
     /// the quest is taken. Sent with the log and whenever it changes.
     Ahead(Vec<DoneAhead>),
-    /// Someone the player escorts is with them: their gait (owner: on the
-    /// world map the pair go at the pace of the slower, so world map steps
-    /// are paced by `Gait::slower` of it and the player's). `None` when
-    /// nobody is with them. Sent whenever it changes.
-    Escort(Option<crate::movement::Gait>),
+    /// Whom the player escorts and has with them: `gait` is theirs (owner: on
+    /// the world map the pair go at the pace of the slower, so world map steps
+    /// are paced by `Gait::slower` of it and the player's), `None` when nobody
+    /// is, and `with` the quests they are of, whose way is home now. Sent
+    /// whenever it changes.
+    Escort {
+        gait: Option<crate::movement::Gait>,
+        with: Vec<QuestId>,
+    },
     /// The Way Inn's tutorial quests (shared::tutorial).
     Inn(super::InnNews),
     /// Who is on a town Inn's or Tavern's board today (companions plan PR

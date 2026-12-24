@@ -39,6 +39,9 @@ pub(super) fn send_remembered(client: &mut Client, visit: &mut Visit) -> bool {
     if !send_cells(client, visit, &neighbours, false) {
         return false;
     }
+    if visit.is_wilderness() {
+        add_masks(&mut visit.known, remembered.clone());
+    }
     add_masks(&mut visit.sent, remembered);
     add_masks(&mut visit.sent, neighbours);
     true

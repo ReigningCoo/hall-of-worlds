@@ -208,3 +208,20 @@ fn a_sign_is_ringed_in_black_under_its_colour() {
         assert!((-0.1..=0.0).contains(&low) && (1.0..=1.1).contains(&high));
     }
 }
+
+#[test]
+fn someone_escorted_is_marked_where_they_wait_then_the_way_home() {
+    let mut taken = entry(QuestState::Taken, vec![0, 0]);
+    for step in &mut taken.steps {
+        step.target = Target::Poi {
+            chunk: CAVE,
+            hook: Hook::Escortee,
+        };
+    }
+    let id = taken.id;
+    let mut book = book_of(taken);
+    let marked = |book: &QuestBook| marks_of(book).into_keys().collect::<Vec<_>>();
+    assert_eq!(marked(&book), [CAVE]);
+    book.escorting = vec![id];
+    assert_eq!(marked(&book), [TOWN]);
+}

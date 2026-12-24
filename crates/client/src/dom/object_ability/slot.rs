@@ -5,8 +5,8 @@ use bevy::prelude::*;
 
 use super::{AbilityCell, AbilityMarks, AbilitySlotShown, SlotPart};
 use crate::widgets::{
-    ABILITY, ALLOWED, GRID_LINE, REFUSED, TextSize, queued_stripe, set_edge, spawn_ability,
-    spawn_outlined_text,
+    ABILITY, ALLOWED, GRID_LINE, REFUSED, TextSize, broken_across, queued_stripe, set_edge,
+    spawn_ability, spawn_outlined_text,
 };
 
 const EMPTY_EDGE: f32 = 2.0;
@@ -52,6 +52,9 @@ fn edge(colour: Color) -> impl Bundle {
 /// The edges and stripes saying how an ability is being used, over the whole
 /// of `inside` (a slot, or an ability's place in a list `of`).
 pub(super) fn draw_marks(inside: &mut ChildSpawnerCommands, of: Entity, marks: AbilityMarks) {
+    if marks.broken {
+        broken_across(inside, ABILITY);
+    }
     if marks.auto {
         inside.spawn(set_edge(None, UiRect::all(px(EDGE)), 0.0));
     }

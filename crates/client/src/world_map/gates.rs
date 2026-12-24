@@ -15,8 +15,11 @@ use shared::world::WorldId;
 use super::gate_view::spawn_turn;
 use super::poi_model::PoiModel;
 use super::pois::{MODEL_LIFT, PoiMeshes};
-use crate::common::{Clickable, CurrentWorld, MapPosition, Portal, SmoothPosition, Token};
+use crate::common::{
+    Clickable, CurrentWorld, MapPosition, Portal, SmoothPosition, Token, near_way_round,
+};
 use crate::hall_view::{GateModel, GateStone, GateWater, stone_coords};
+use crate::player::Player;
 use crate::view3d::TokenView;
 
 /// How tall a gate stands on the world map, in grid points: well above a
@@ -32,6 +35,18 @@ pub(super) struct SpawnedGates {
     entities: Vec<Entity>,
     world: Option<WorldId>,
 }
+
+/// The gate tokens, to be placed again as the player goes round the planet.
+type PlacedGates<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static Portal,
+        &'static mut MapPosition,
+        &'static mut SmoothPosition,
+    ),
+    (With<GateShape>, Without<Player>),
+>;
 
 /// The Hall gate a token's gate leads to, which it looks just like.
 #[derive(Component, Clone, Copy)]
@@ -73,13 +88,26 @@ pub fn gate_picture(place: u32, size: u32) -> Vec<u8> {
 }
 
 /// Spawns every World Gate of the world (there are only a few, far apart: the
-/// world map hides those outside its window), once the view is current.
+/// world map hides those outside its window), once the view is current, and
+/// moves them the near way round the planet from the player as they go.
 pub(super) fn spawn_gates(
     mut commands: Commands,
     world: Res<CurrentWorld>,
+    player: Single<Ref<MapPosition>, With<Player>>,
     mut spawned: ResMut<SpawnedGates>,
+    mut placed: PlacedGates,
 ) {
+    let width = world.surface.width();
     if spawned.world == Some(world.id) {
+        if player.is_changed() {
+            for (portal, mut at, mut exact) in &mut placed {
+                if let Portal::Gate(gate) = portal {
+                    let now = beside(gate, player.x, width);
+                    at.set_if_neq(now);
+                    exact.set_if_neq(SmoothPosition::from(now));
+                }
+            }
+        }
         return;
     }
     spawned.world = Some(world.id);
@@ -87,15 +115,22 @@ pub(super) fn spawn_gates(
         commands.entity(entity).despawn();
     }
     for gate in &world.gates {
-        spawned.entities.push(spawn_gate(&mut commands, *gate));
+        let at = beside(gate, player.x, width);
+        spawned.entities.push(spawn_gate(&mut commands, *gate, at));
     }
 }
 
-fn spawn_gate(commands: &mut Commands, gate: GateInfo) -> Entity {
-    let at = MapPosition {
-        x: gate.x,
+/// Where `gate` stands for a player at `x`, who may have walked on past the
+/// seam of a planet `width` round: at its turn nearest them.
+fn beside(gate: &GateInfo, x: i64, width: i64) -> MapPosition {
+    let across = near_way_round((gate.x - x) as f64, width) as i64;
+    MapPosition {
+        x: x + across,
         y: gate.y,
-    };
+    }
+}
+
+fn spawn_gate(commands: &mut Commands, gate: GateInfo, at: MapPosition) -> Entity {
     commands
         .spawn((
             Portal::Gate(gate),

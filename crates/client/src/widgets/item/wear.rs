@@ -57,10 +57,7 @@ pub(super) fn spawn_wear(
             let cell = super::at_cell(corner.0 + x as f32, corner.1 + y as f32);
             parent.spawn((cell, BackgroundColor(BROKEN_TINT)));
         }
-        let at = |share: Vec2| Vec2::new(left + share.x * width, top + share.y * height);
-        for pair in CRACK_POINTS.windows(2) {
-            parent.spawn(crack(at(pair[0]), at(pair[1])));
-        }
+        spawn_crack(parent, Vec2::new(left, top), Vec2::new(width, height));
     }
     let bar = Node {
         position_type: PositionType::Absolute,
@@ -83,6 +80,31 @@ fn fill(share: f32) -> Node {
         width: percent(share * 100.0),
         height: percent(100.0),
         ..default()
+    }
+}
+
+/// The tint and crack of something broken over a square `side` across: an
+/// ability done with it.
+pub fn broken_across(parent: &mut ChildSpawnerCommands, side: f32) {
+    let node = Node {
+        position_type: PositionType::Absolute,
+        width: px(side),
+        height: px(side),
+        border_radius: BorderRadius::all(px(4.0)),
+        ..default()
+    };
+    parent.spawn((node, BackgroundColor(BROKEN_TINT)));
+    spawn_crack(
+        parent,
+        Vec2::splat(INSIDE),
+        Vec2::splat(side - INSIDE * 2.0),
+    );
+}
+
+/// The crack across `size` from `corner`.
+fn spawn_crack(parent: &mut ChildSpawnerCommands, corner: Vec2, size: Vec2) {
+    for pair in CRACK_POINTS.windows(2) {
+        parent.spawn(crack(corner + pair[0] * size, corner + pair[1] * size));
     }
 }
 

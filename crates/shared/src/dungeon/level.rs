@@ -13,6 +13,8 @@ use crate::herb::HerbPatch;
 use crate::tree::{TreeKind, TreeStage};
 use crate::vegetable::VegetablePlant;
 
+mod moved;
+
 /// Which room of a level a cell belongs to, as planned by its generator
 /// (corridors, walls and outside ground belong to none). For mobs later. In a
 /// town it is the building instead, whose walls have it too: walls of different
