@@ -3,18 +3,22 @@
 //! collapse (`action::collapse_pose`) each frame, and then lies limp in it.
 //! `apply::animate` leaves every lying model alone; one that never fell
 //! (a body first seen lying) keeps its rest pose. A snake turns over onto its back in
-//! the bends it lies in (`gait::lie`), seen to die or not.
+//! the bends it lies in (`gait::lie`), seen to die or not; an insect, a spider
+//! or a scorpion rolls onto its back, its legs drawn in (`belly_up`).
 
 use std::f32::consts::PI;
 
 use bevy::prelude::*;
 
+use self::belly_up::belly_up;
 use super::action::collapse_pose;
 use super::gait::{Body, lie};
 use super::pose::Pose;
 use super::stride::Walker;
 use crate::common::Lying;
 use crate::view3d::{ModelAnchor, ModelJoint, TokenView};
+
+mod belly_up;
 
 /// The models' joints, apart from the anchors and token views.
 type Joints<'w, 's> = Query<
@@ -56,7 +60,9 @@ pub(super) fn collapse(
             let still = Walker::new(0.0);
             lie(&mut pose, &body, walker.unwrap_or(&still), over);
         }
-        if !rig.jelly {
+        if let Some(back) = rig.on_its_back {
+            belly_up(&mut pose, rig, back, lies.fallen(now));
+        } else if !rig.jelly {
             collapse_pose(&body, count, lies.fallen(now)).over(&mut pose, rig, 1.0);
         }
         for &joint in anchor.joints() {

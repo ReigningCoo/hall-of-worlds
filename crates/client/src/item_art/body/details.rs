@@ -74,6 +74,9 @@ pub(in crate::item_art) fn details(
     if super::orb::is_orb(layout) {
         super::orb::details(&mut details, layout, colours);
     }
+    if super::arthropods::is_arthropod(layout) {
+        super::arthropods::details(&mut details, layout, colours);
+    }
     if !skin::is_animal(layout) {
         return details;
     }

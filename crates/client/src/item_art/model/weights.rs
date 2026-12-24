@@ -23,11 +23,13 @@ mod flesh;
 mod hands;
 mod hips;
 mod line;
+pub(super) mod shell;
 
 use flesh::Flesh;
 use hands::Hands;
 use hips::Hips;
 use line::Line;
+use shell::Shell;
 
 /// The most joints a point moves with (Bevy's four).
 const MOST: usize = 4;
@@ -48,6 +50,8 @@ pub(super) struct Weigher<'a> {
     flesh: Option<Flesh>,
     /// A snake's bones in a row, whose points go by how far along it they are.
     line: Option<Line>,
+    /// An insect's or its like, whose shell never bends with its legs.
+    shell: Option<Shell>,
     /// A people's, which bend there more smoothly.
     hips: Option<Hips>,
     /// A people's, each moving as one piece from its wrist.
@@ -100,6 +104,7 @@ impl<'a> Weigher<'a> {
             band: (span * BAND_SHARE).max(1.0),
             flesh: None,
             line: None,
+            shell: None,
             hips: None,
             hands: None,
             known: RefCell::default(),
@@ -113,6 +118,7 @@ impl<'a> Weigher<'a> {
         Self {
             flesh: Flesh::of(layout),
             line: Line::of(rig, layout),
+            shell: Shell::of(rig, layout),
             hips: Hips::of(rig, layout),
             hands: Hands::of(rig, layout, grips),
             ..Self::new(rig)
@@ -169,6 +175,13 @@ impl<'a> Weigher<'a> {
         if let Some(line) = &self.line {
             return line.at(at);
         }
+        if let Some(shell) = &self.shell {
+            let upper = self.rig.joints.iter().filter(|joint| joint.upper);
+            let other = upper.map(|joint| distance_to(at, joint.from, joint.to));
+            if let Some(weights) = shell.at(at, other.fold(f32::MAX, f32::min)) {
+                return weights;
+            }
+        }
         let bare = |joint: &RigJoint| match among.may(joint) {
             true => distance_to(at, joint.from, joint.to),
             false => f32::MAX,
@@ -185,7 +198,10 @@ impl<'a> Weigher<'a> {
             Some(flesh) if among.may(joint) && !joint.upper => flesh.outside(at, joint),
             _ => bare(joint),
         };
-        let distances: Vec<f32> = self.rig.joints.iter().map(distance).collect();
+        let told = |at: usize| self.shell.as_ref().is_some_and(|shell| shell.has(at));
+        let distances: Vec<f32> = (self.rig.joints.iter().enumerate())
+            .map(|(at, joint)| if told(at) { f32::MAX } else { distance(joint) })
+            .collect();
         let nearest = distances.iter().copied().fold(f32::MAX, f32::min);
         // Each bone nearly as near as the nearest shares it, less the further it is;
         // the largest kept, the earlier joint first when equal, so ties go the same

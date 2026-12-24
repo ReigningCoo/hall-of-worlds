@@ -25,6 +25,12 @@ pub(super) fn leg_on<'a>(body: &'a Body, side: Side, roles: &[Role]) -> Option<&
         .or_else(|| body.legs.iter().find(fits))
 }
 
+/// Whether its claws are a scorpion's: no forelegs, only jointed ones.
+fn has_pincers(body: &Body) -> bool {
+    leg_on(body, Side::Left, &[Role::Foreleg]).is_none()
+        && leg_on(body, Side::Left, &[Role::JointedLeg]).is_some()
+}
+
 /// `stroke` from 0 (wound back) to 1 (struck through); a kick also goes on to
 /// 2 (drawn back after).
 pub(super) fn natural(chosen: Chosen, stroke: f32, body: &Body, joints: usize) -> Action {
@@ -33,8 +39,9 @@ pub(super) fn natural(chosen: Chosen, stroke: f32, body: &Body, joints: usize) -
     let reach = body.reach;
     match chosen.moves {
         Move::Kick => kick(&mut action, body, chosen.side, swing),
-        Move::Claw => {
-            let roles = [Role::Foreleg, Role::JointedLeg];
+        // A scorpion's are the pincers on its head, struck with below.
+        Move::Claw if !has_pincers(body) => {
+            let roles = [Role::Foreleg];
             if let Some(leg) = leg_on(body, chosen.side, &roles) {
                 action.set(leg.joints[0], aim(leg.side, between(1.3, 0.4, stroke), 0.0));
                 if let Some(&bend) = leg.joints.get(1) {
@@ -44,7 +51,7 @@ pub(super) fn natural(chosen: Chosen, stroke: f32, body: &Body, joints: usize) -
             action.trunk = trunk(chosen.side, 0.0, between(-0.15, 0.15, stroke));
             action.lift = Vec3::Z * between(-0.05, 0.12, stroke) * reach;
         }
-        // A bite, and every other blow with the head.
+        // A bite, a scorpion's pincers, and every other blow with the head.
         _ => {
             let neck = between(-0.3, 0.3, stroke);
             for &at in &body.necks {

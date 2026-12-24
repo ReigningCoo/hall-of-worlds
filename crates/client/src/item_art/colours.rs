@@ -1,9 +1,12 @@
 //! The colours a creature's body is drawn in, from how it looks.
 
 use bevy::prelude::*;
+use shared::body::Layout;
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
 use shared::sheet::{Appearance, Marks};
+
+use super::body::arthropods;
 
 /// Skin (or coat), a taur's lower body's coat, feathers, hair, and an animal's mane and
 /// tail hair, as red, green and blue from 0 to 255.
@@ -49,6 +52,13 @@ impl Colours {
             .or_else(|| appearance.feathers(kind))
             .unwrap_or(Self::PLAIN.skin);
         let coat = appearance.coat(kind).unwrap_or(skin);
+        // An insect's or its like, or only the lower half of a drider or a scorpion man.
+        let shelled = Layout::of(kind).filter(arthropods::is_arthropod);
+        let (skin, coat) = match shelled.map(|layout| layout.upper.is_some()) {
+            Some(true) => (skin, arthropods::shining(coat)),
+            Some(false) => (arthropods::shining(skin), arthropods::shining(coat)),
+            None => (skin, coat),
+        };
         Self {
             skin,
             coat,

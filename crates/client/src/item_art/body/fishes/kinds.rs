@@ -4,6 +4,8 @@
 use shared::body::Layout;
 use shared::creature::CreatureKind;
 
+use super::super::curve::through_rows;
+
 mod eel;
 mod fish;
 mod shark;
@@ -82,39 +84,9 @@ impl Kind {
         }
     }
 
-    /// Its half width, back and belly this far along: a smooth curve through its rows,
-    /// never past them.
+    /// Its half width, back and belly this far along.
     pub(super) fn outline_at(&self, along: f32) -> [f32; 3] {
-        let rows = &self.outline;
-        let next = (rows.iter())
-            .position(|row| row[0] > along)
-            .unwrap_or(OUTLINE - 1)
-            .max(1);
-        let (a, b) = (rows[next - 1], rows[next]);
-        let long = b[0] - a[0];
-        let t = ((along - a[0]) / long).clamp(0.0, 1.0);
-        std::array::from_fn(|of| {
-            let slope = |row: usize| {
-                let to = |row: usize| {
-                    (rows[row + 1][of + 1] - rows[row][of + 1]) / (rows[row + 1][0] - rows[row][0])
-                };
-                match row {
-                    0 => to(0),
-                    _ if row == OUTLINE - 1 => to(row - 1),
-                    // Level where it turns, else gentler than either side (their
-                    // harmonic mean).
-                    _ => match (to(row - 1), to(row)) {
-                        (p, q) if p * q <= 0.0 => 0.0,
-                        (p, q) => 2.0 * p * q / (p + q),
-                    },
-                }
-            };
-            let (p, q) = (slope(next - 1) * long, slope(next) * long);
-            let (t2, t3) = (t * t, t * t * t);
-            a[of + 1] * (2.0 * t3 - 3.0 * t2 + 1.0)
-                + p * (t3 - 2.0 * t2 + t)
-                + b[of + 1] * (3.0 * t2 - 2.0 * t3)
-                + q * (t3 - t2)
-        })
+        let [_, half, back, belly] = through_rows(&self.outline, along);
+        [half, back, belly]
     }
 }

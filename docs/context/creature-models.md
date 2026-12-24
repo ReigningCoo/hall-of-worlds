@@ -1,6 +1,6 @@
 # Plan: realistic other creatures
 
-Every creature that realistic animals (`animal-models.md`) and realistic peoples (`people-models.md`) left faceted gets a smooth, recognisable model, in 6 PRs approved by the owner on 2026-12-23. It reuses the blended skin (`item_art/body/skin/`, how it works: `animal-models.md`) and the painted details (`body/details/`).
+Every creature that realistic animals (`animal-models.md`) and realistic peoples (`people-models.md`) left faceted gets a smooth, recognisable model, in 6 PRs approved by the owner on 2026-12-23, all built. It reuses the blended skin (`item_art/body/skin/`, how it works: `animal-models.md`) and the painted details (`body/details/`).
 
 ## PRs
 
@@ -11,7 +11,7 @@ Every creature that realistic animals (`animal-models.md`) and realistic peoples
 | 3 | **Birds, kind by kind, and the bat** (built): beaks, eyes, combs, wattles, markings, each kind's build | 1 |
 | 4 | **Reptiles and snakes** (built): crocodile, giant lizard, tortoise, viper, python | |
 | 5 | **Fish, eel and shark, ooze, slime and floating eye** (built) | |
-| 6 | **Insects, spiders and scorpions**, with the drider's and scorpion man's lower halves | |
+| 6 | **Insects, spiders and scorpions** (built), with the drider's and scorpion man's lower halves | |
 
 ## Rules
 
@@ -83,6 +83,19 @@ A bird is 3,000 to 3,900 triangles (a Muscovy drake 5,900, a turkey 6,400) and a
 
 `body/orb.rs`: a leathery ball with heavy lids round a bulging eyeball (veins, iris, pupil, glint), so which way it looks shows from the side too, and nerves trailing behind, so its back is plainly its back.
 
+## Insects, spiders and scorpions
+
+`body/arthropods.rs`: the giant ant (every caste), beetle, centipede, scorpion and spider, and the lower halves of the drider and the scorpion man (`is_arthropod`: any jointed leg).
+
+- **Hard plates:** each is a smooth loft of its own (`plates.rs`), overlapping the one behind, so a plate is smooth and its edge is crisp. A body is an `Outline`: rows of how far along, half width, up, down and raised, in shares of the layout's size. **To change a kind's shape, change the rows in its file in `arthropods/bodies/`.**
+- **Legs** (`legs.rs`): hip, thigh, shin and foot along the leg's own bones, pinched at the joints, with claws. `of(kind)` has each kind's thickness, bow and spines.
+- **Laid on it**, in colours of their own: pale skin between plates (`Made::bands`), a beetle's grooves, a spider's bars, eyes, jaws.
+- **Colour:** most shells are named nearly black, which hid every plate. `shining` draws the darkest lighter.
+- **What moves** (`model/weights/shell.rs`): a leg's points go by nearness to their own bones, along its bow, and everything else stays with the trunk, so no plate bends. Beetles' and centipedes' legs come out so close to their plates that the plates' corners are kept by place.
+- **A hit's flash** (`model/bones.rs`, `model/struck.rs`): a spider's and a scorpion's head does not move apart from its body, so `head_at` says where it begins, and any of these heads is Face in front of its middle and Head behind it.
+- **Taurs:** the front of the body stays as full as the person on it (`TAURS` in `spider.rs` and `scorpion.rs`), narrowing where their hands hang.
+- **Dead:** on its back with its legs drawn in (`client: animation`'s `fall/belly_up.rs`), as high as `back_height` says; a new shape needs that kept right (a test checks it).
+
 ## Markings by place
 
 `reptiles/marks.rs`, `snakes/marks.rs` and `fishes/marks.rs` say what is marked by where a point is along and round the body, not by noise: bands, rows of spots, a zigzag, blotches, a stripe through the eye. `marks/smooth.rs` cuts triangles along their edges by testing their corners, so a marking, or a gap between two, narrower than a triangle's side comes out as stray slivers: keep them wider, or make the body's rows finer (`TRUNK`, `CORNERS`, `OVALS`).
@@ -92,6 +105,8 @@ A bird is 3,000 to 3,900 triangles (a Muscovy drake 5,900, a turkey 6,400) and a
 Adults: crocodile 6,700 triangles, giant lizard 7,700, tortoise 4,500, viper 5,700, python 5,500, against 7,800, 7,800, 2,200 (8,700 with pale plates), 2,200 and 2,400 before. A model is built once, in 8 to 22 ms.
 
 Fish 2,500 triangles, eel and shark 2,800, ooze 580, slime 420, floating eye 1,360, against 1,840, 1,740, 1,930, 220, 240 and 890 before; built in 1 to 6 ms.
+
+Ant 3,200 triangles, beetle 3,700 to 3,800, spider 4,000, scorpion 5,200, centipede 5,700, against 1,630, 2,060 to 2,140, 1,730, 2,710 and 2,380 before; a bare drider 9,600 to 9,800 and scorpion man 10,100 to 10,500, person included. Built in 8 to 15 ms (4 to 20 before). 40 ants in view: a median of about 4 million GPU cycles a frame both before and after, in five runs each of 3.3 to 5.4 (no difference that shows).
 
 ## The void skin
 
@@ -110,3 +125,6 @@ An ignored test draws every creature that is neither an animal nor a people, a r
 - Markings of feathers (a drake's neck ring and wing patch, a guineafowl's spots, a hawk's streaks): a bird's skin and feathers are each one colour with shades.
 - A turkey's and a guineafowl's bare hood ends in a hard edge.
 - A bird walks with its wings shut and does not open them to land until it leaves its height; none glides.
+- A dead beetle's horn, and an ant's feelers, go into the ground it lies on.
+- An ant's feelers do not move by themselves, and jaws and pincers do not open and shut.
+- None of the creatures has been looked at in a browser.
