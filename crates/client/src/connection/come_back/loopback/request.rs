@@ -7,6 +7,8 @@ use std::time::{Duration, Instant};
 
 use shared::protocol::LoginReceipt;
 
+use super::super::receipt_in::receipt_in;
+
 /// The most of a request that is read.
 const MOST_READ: usize = 4096;
 
@@ -17,7 +19,7 @@ const SEND_WITHIN: Duration = Duration::from_secs(2);
 /// for the login with this `state`.
 pub(super) fn answer(mut stream: TcpStream, state: Option<&str>) -> Option<LoginReceipt> {
     let request = read(&mut stream)?;
-    let receipt = state.and_then(|state| receipt_in(&request, state));
+    let receipt = state.and_then(|state| receipt_asked(&request, state));
     let (status, said) = match receipt {
         Some(_) => (
             "200 OK",
@@ -65,20 +67,12 @@ fn read(stream: &mut TcpStream) -> Option<String> {
     String::from_utf8(request).ok()
 }
 
-/// The receipt in a request for `/login`, if it has this `state` too. Both are
-/// plain letters and digits, so nothing needs decoding.
-fn receipt_in(request: &str, state: &str) -> Option<LoginReceipt> {
+/// The receipt in a request for `/login`, if it has this `state` too.
+fn receipt_asked(request: &str, state: &str) -> Option<LoginReceipt> {
     let query = request
         .lines()
         .next()?
         .strip_prefix("GET /login?")?
         .strip_suffix(" HTTP/1.1")?;
-    let value = |name: &str| {
-        let mut pairs = query.split('&').filter_map(|pair| pair.split_once('='));
-        pairs.find(|(key, _)| *key == name).map(|(_, value)| value)
-    };
-    if value("state")? != state {
-        return None;
-    }
-    LoginReceipt::from_hex(value("receipt")?)
+    receipt_in(query, state)
 }

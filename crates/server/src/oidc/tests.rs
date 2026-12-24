@@ -466,9 +466,21 @@ fn the_receipt_goes_only_to_the_browsers_own_device() {
     let start = format!("http://127.0.0.1:4321/login?state={state}&receipt=");
     assert!(to(&came).starts_with(&start));
 
+    // A phone's page goes to the app, and has a link to it for a browser that
+    // waits for a tap.
     let (state, came) = back_by(ComeBack::App);
-    let start = format!("hallofworlds://login?state={state}&receipt=");
-    assert!(to(&came).starts_with(&start));
+    assert_eq!(came.status, StatusCode::OK);
+    assert!(came.receipt().is_none());
+    let address = format!("hallofworlds://login?state={state}&receipt=");
+    for start in ["<a href=\"", "location.replace(\""] {
+        let start = format!("{start}{address}");
+        let kept = came.page.split_once(&start).unwrap().1;
+        assert_eq!(&kept[64..65], "\"");
+        let receipt = LoginReceipt::from_hex(&kept[..64]).unwrap();
+        // The same one in both, which works once.
+        let first = start.starts_with("<a");
+        assert_eq!(logins.redeem(&receipt, &state).is_some(), first);
+    }
 
     // A page keeps it in the browser, under the login's own key.
     let (state, came) = back_by(ComeBack::Page);

@@ -1,5 +1,6 @@
 package com.hallofworlds.game;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -21,7 +22,30 @@ public class MainActivity extends GameActivity {
         attributes.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         getWindow().setAttributes(attributes);
+        tellOpenedAt(getIntent());
     }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        tellOpenedAt(intent);
+    }
+
+    /**
+     * Tells the game the address that opened it, if one did: a login in the
+     * browser coming back. The game checks that it is its own.
+     */
+    private static void tellOpenedAt(Intent intent) {
+        if (intent != null && Intent.ACTION_VIEW.equals(intent.getAction())) {
+            String address = intent.getDataString();
+            if (address != null) {
+                openedAt(address);
+            }
+        }
+    }
+
+    /** In the client library: crates/client/src/phone/opened_android.rs. */
+    private static native void openedAt(String address);
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {

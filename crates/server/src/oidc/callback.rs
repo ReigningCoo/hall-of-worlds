@@ -80,7 +80,20 @@ fn to_the_game(back: ComeBack, state: &str, receipt: &LoginReceipt) -> Response 
     let receipt = receipt.to_hex();
     let address = match back {
         ComeBack::Loopback { port } => format!("http://127.0.0.1:{port}/login"),
-        ComeBack::App => format!("{APP_SCHEME}://login"),
+        ComeBack::App => {
+            // Some browsers only open an app when the player taps, so there
+            // is a link as well as going there at once.
+            let address = format!("{APP_SCHEME}://login?state={state}&receipt={receipt}");
+            let link = format!(
+                "<p><a href=\"{address}\">Back to the game</a></p>\
+                 <script>location.replace(\"{address}\");</script>"
+            );
+            return page(
+                StatusCode::OK,
+                "Nearly there: go back to the game in the next minute to finish.",
+                &link,
+            );
+        }
         ComeBack::Page => {
             let key = receipt_key(state);
             // Taken away again if the game never comes for it. A tab a page
@@ -107,8 +120,8 @@ fn to_the_game(back: ComeBack, state: &str, receipt: &LoginReceipt) -> Response 
         .into_response()
 }
 
-/// A plain page saying what happened, with `script` at its end.
-fn page(status: StatusCode, said: &str, script: &str) -> Response {
+/// A plain page saying what happened, with `end` (markup) after it.
+fn page(status: StatusCode, said: &str, end: &str) -> Response {
     let said = said
         .replace('&', "&amp;")
         .replace('<', "&lt;")
@@ -118,7 +131,7 @@ fn page(status: StatusCode, said: &str, script: &str) -> Response {
          <meta name=\"viewport\" content=\"width=device-width\">\
          <title>Hall of Worlds</title></head>\
          <body style=\"font-family: sans-serif; margin: 3em auto; max-width: 30em\">\
-         <h1>Hall of Worlds</h1><p>{said}</p>{script}</body></html>"
+         <h1>Hall of Worlds</h1><p>{said}</p>{end}</body></html>"
     );
     (status, PRIVATE, Html(page)).into_response()
 }
