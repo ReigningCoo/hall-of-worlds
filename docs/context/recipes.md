@@ -49,7 +49,7 @@ Owner's decisions (2026-11-21). Recipe scrolls teach real dishes; each character
 Claude's choices, for the owner to tune:
 
 - A scroll is read by letting go of it on the clothes panel (as eating), carried or from the ground: `ClientMessage::Recipe(RecipeAsk::Insert)`, queued behind steps like eating. A scroll the book has is kept; its popup says "Already in your recipe book", else "Drop on yourself to add it to your recipe book". `RecipeAsk::Remove(entry)` is ready for PR 5's Remove button.
-- PR 4's hook: after reading, the server sends `ServerMessage::RecipeInserted(entry)` (after `Sheet`); until the reading panel opens on it, a notice says "Recipe for Naan added to your recipe book".
+- PR 4's hook: after reading, the server sends `RecipeNews::Inserted(entry)` (after `Sheet`); until the reading panel opens on it, a notice says "Recipe for Naan added to your recipe book".
 - Every cooking run that works is remembered as an own recipe, named as its last output was classified.
 - Scroll shops sell scrolls (3 in 5 of what they make), and inns and taverns sell only scrolls (which makes them shops). A quest's item reward may be a recipe (one in six of item rewards), given on hand-in as a scroll of a dish rolled from the prize seed.
 - The picture: a parchment roll lying from bottom left to top right, tied with red ribbon, a white chef's hat standing on it (`item_art/scroll.rs`; Alchemy's angle and emblem go in `ScrollLook::style`).
@@ -58,7 +58,7 @@ Claude's choices, for the owner to tune:
 
 In `client/cooking` (`reading/`, `docs/context/client/cooking.md`), as the Cooking panel's grid is drawn there. Claude's choices, for the owner to tune:
 
-- Opened on reading a scroll (`RecipeInserted`, in place of the old notice) and by `cooking::ReadRecipe(entry)` (PR 5's Read). A moving panel drawn as an unrolled scroll (`dom`'s `panel rolled`: a shaded roll with wooden knobs across its top and bottom, the top one moving it), titled with the dish.
+- Opened on reading a scroll (`RecipeNews`, in place of the old notice) and by `cooking::ReadRecipe(entry)` (PR 5's Read). A moving panel drawn as an unrolled scroll (`dom`'s `panel rolled`: a shaded roll with wooden knobs across its top and bottom, the top one moving it), titled with the dish.
 - A real dish says where it is from ("A dish from Indian cooking"); an own recipe shows a quill and "Your recipe" in blue-black ink instead.
 - The grid as the Cooking panel's, read only: tool boxes (a join two rows tall), each input the kind's usual item with its count (liquids and water in 100 ml, as the Cooking panel counts them), a row's intermediate among its first step's spaces, tools outlined red or in the quality of the one used, as on the panel. Hover tips name every food an input may be ("Carrot or Parsnip").
 - The steps written out from `recipe.ftl`, numbered in the order they are worked (column by column, the top row first): "1. Take 2 [carrot], and cut it with a [knife].", "2. Take what you have so far, add 200 ml of [water], and fry it in a [pan].", joins "Bring both rows together, …", a row from an intermediate "Take your dough, …"; then "That makes Naan."

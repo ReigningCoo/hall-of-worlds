@@ -267,8 +267,8 @@ pub enum ServerMessage {
     Marks(super::MarkNews),
     /// About crafting benches on the player's level (`BenchNews`).
     Bench(super::BenchNews),
-    /// A scroll read into the recipe book (`ClientMessage::Recipe`), after `Sheet`, to open.
-    RecipeInserted(crate::recipe::Entry),
+    /// About the recipe book (`ClientMessage::Recipe`): `RecipeNews`.
+    Recipe(super::RecipeNews),
     /// A note for a new player, shown once when it is wanted (`Tutorial`).
     Tutorial(super::Tutorial),
     /// About missiles flying on the player's level (`MissileNews`).

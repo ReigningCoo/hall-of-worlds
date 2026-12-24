@@ -16,10 +16,8 @@ use shared::pour::{BOTTLE_ML, Held};
 use super::bench::{Bench, Station};
 use super::limits::has_room;
 
-/// The most food spaces a step shows.
-pub(super) const MOST_FOODS: usize = 6;
-/// The most liquid spaces a step shows.
-pub(super) const MOST_LIQUIDS: usize = 2;
+pub(super) use shared::cooking::{MOST_FOODS, MOST_LIQUIDS};
+
 /// Millilitres added a time to a liquid or the water faced.
 pub(super) const ML_STEP: u32 = BOTTLE_ML;
 /// The most millilitres of water faced a step takes before going back to none.

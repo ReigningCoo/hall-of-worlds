@@ -3,7 +3,8 @@
 //! from its own stacks (`recipe_stacks`, its own grid first), water from
 //! what it faces first, each row's intermediate from what it carries or the
 //! hearth's storage, and a yeast it carries as the culture if asked for.
-//! `None` if anything is missing.
+//! `None` if anything is missing, or a step would take more stacks than it
+//! may (`size`).
 
 use super::{CookOrder, Kitchen, OrderInput, OrderStep, Recipe, RecipeInput};
 use crate::id::Id;
@@ -11,6 +12,7 @@ use crate::item::{Inventory, Item, ItemKind};
 use crate::pour::{BOTTLE_ML, Held};
 
 use super::Ingredients;
+use super::size::inputs_fit;
 
 /// What filling a recipe needs besides what is carried.
 #[derive(Clone, Copy, Debug)]
@@ -32,20 +34,28 @@ impl Inventory {
         ingredients: &Ingredients,
     ) -> Option<CookOrder> {
         let mut sources = Vec::new();
+        // Each row starts from one of its own.
+        let mut taken = Vec::new();
         for source in &recipe.sources {
-            sources.push(match source {
-                Some(rest) => Some(match self.intermediate_stack(*rest) {
+            let found = match source {
+                Some(rest) => Some(match self.intermediate_stack(*rest, &taken) {
                     Some(stack) => stack.id,
-                    None => stored(fill.kitchen.storage, *rest)?,
+                    None => stored(fill.kitchen.storage, *rest, &taken)?,
                 }),
                 None => None,
-            });
+            };
+            taken.extend(found);
+            sources.push(found);
         }
         let mut steps = Vec::new();
         for step in &recipe.steps {
             let mut inputs = Vec::new();
             for input in &step.inputs {
                 inputs.extend(self.fill_input(input, fill.kitchen.water_faced, ingredients)?);
+            }
+            let inputs = joined_inputs(inputs);
+            if !inputs_fit(&inputs) {
+                return None;
             }
             steps.push(OrderStep {
                 tool: step.tool,
@@ -130,14 +140,30 @@ fn liquid_from(stack: &Item, left: u32) -> Option<u32> {
     Some(held.ml.min(left))
 }
 
-/// An intermediate of this kind in the hearth's storage.
-fn stored(storage: &[Item], rest: crate::food::Rest) -> Option<Id> {
+/// A step's inputs with the water faced added up into one.
+fn joined_inputs(inputs: Vec<OrderInput>) -> Vec<OrderInput> {
+    let faced: u32 = (inputs.iter())
+        .map(|input| match input {
+            OrderInput::WaterFaced { ml } => *ml,
+            _ => 0,
+        })
+        .fold(0, u32::saturating_add);
+    let mut out = inputs;
+    out.retain(|input| !matches!(input, OrderInput::WaterFaced { .. }));
+    out.extend((faced > 0).then_some(OrderInput::WaterFaced { ml: faced }));
+    out
+}
+
+/// An intermediate of this kind in the hearth's storage, not taken yet.
+fn stored(storage: &[Item], rest: crate::food::Rest, taken: &[Id]) -> Option<Id> {
     let is_it = |item: &&Item| {
         (item.food())
             .and_then(|food| food.rest.as_ref())
             .is_some_and(|clock| clock.kind == rest)
     };
-    storage.iter().find(is_it).map(|item| item.id)
+    (storage.iter().filter(is_it))
+        .find(|item| !taken.contains(&item.id))
+        .map(|item| item.id)
 }
 
 #[cfg(test)]

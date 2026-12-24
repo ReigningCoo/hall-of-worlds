@@ -150,5 +150,7 @@ pub enum Refused {
     /// Dye through an apparatus it can't go through (an Alembic, a Cupel, a
     /// Filter), or a liquid other than water in its Retort.
     Dye,
+    /// More steps than a process may have, or more herbs than a Mortar takes.
+    TooBig,
     // New refusals go at the end.
 }

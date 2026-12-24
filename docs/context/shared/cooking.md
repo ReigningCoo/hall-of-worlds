@@ -17,6 +17,7 @@ Cooking (plan: `docs/context/cooking.md`, research: `docs/context/research-cooki
 - `cooking/balance.rs`: `balance`, `is_seasoning` and its constants.
 - `cooking/quality.rs`: `ingredient_quality`, `skill_steps`, `least_quality`, `capped`, `AWAY_CAP`.
 - `cooking/plan.rs`: `plan`, `Planned`, `Output`. Tests (with the rest of the rules) in `cooking/rules_tests.rs`.
+- `cooking/size.rs`: how large a process may be: `MOST_FOODS` (6), `MOST_LIQUIDS` (3) and the water faced once a step (the panel's limits), `MOST_PORTIONS` and `MOST_HISTORY` (128) and `MOST_GRAMS` (a tonne) for what an output holds; `CookOrder::fits` (checked first), `Recipe::fits` (loaded books, looser), `joined` (alike portions added up into one in every output, so working an intermediate again never adds a portion). Past them `Refused::TooMuch`. One intermediate starts one row, carried or stored (`OrderRefused::Source`). A saved intermediate over the most still loads, but starts nothing.
 - `cooking/outcome.rs`: `outcome`, `Outcome`.
 - `cooking/dishes.ron`: the real dishes as patterns (219), generated once from the research's `final_dishes.json` (rests left out, its food names mapped to ingredient keys, unmappable ones such as vinegar and wine dropped) and edited by hand from now on.
 - `cooking/dish.rs`: `DishDef` and its `check`, `Wanted`, `Wetness`, `DishForm`. `cooking/dishes.rs`: `Dishes`, built in.

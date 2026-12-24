@@ -137,6 +137,7 @@ impl Inventory {
         if !(1..=MOST_REPEATS).contains(&order.count) {
             return Err(OrderRefused::Count);
         }
+        order.fits().map_err(OrderRefused::Rules)?;
         let mut uses = BTreeMap::new();
         let source = match order.source {
             Some(id) => Some(self.alchemy_source(id, &mut uses)?),

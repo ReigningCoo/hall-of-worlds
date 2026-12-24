@@ -120,7 +120,7 @@ fn favourites_are_listed_first_and_kept() {
     let first = |book: &RecipeBook| book.listed().next().cloned().expect("listed");
     assert!(matches!(first(&book), Entry::Learnt { dish, .. } if dish == "pita"));
     let own_entry = book.iter().nth(1).expect("own").clone();
-    assert!(book.set_favourite(&own_entry, true));
+    assert!(book.set_favourite(&own_entry, true).is_ok());
     assert!(first(&book).favourite());
     assert!(matches!(first(&book), Entry::Own(_)));
     // Cooking it again keeps it a favourite.
@@ -135,7 +135,10 @@ fn favourites_are_listed_first_and_kept() {
     let owns = book.iter().filter(|e| matches!(e, Entry::Own(_))).count();
     assert_eq!(owns, MOST_OWN + 1);
     book.remove(&own_entry).expect("in it");
-    assert!(!book.set_favourite(&own_entry, true), "not in the book");
+    assert!(
+        book.set_favourite(&own_entry, true).is_err(),
+        "not in the book"
+    );
 }
 
 #[test]
@@ -195,7 +198,7 @@ fn written_formulas_are_kept_apart_from_cooking() {
     assert_eq!(of(&book, Craft::Alchemy), MOST_OWN);
     // The same formula again is renamed, keeping its mark.
     let entry = book.iter().next().unwrap().clone();
-    assert!(book.set_favourite(&entry, true));
+    assert!(book.set_favourite(&entry, true).is_ok());
     book.write(formula(MOST_OWN + 3), "Fine dust".to_owned());
     let first = book.iter().next().unwrap();
     assert!(first.favourite());

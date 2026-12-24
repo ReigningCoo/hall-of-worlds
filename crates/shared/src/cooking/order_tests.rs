@@ -180,9 +180,20 @@ fn water_comes_from_any_source() {
     assert!(check(&carried, &faced, at_water).is_ok());
     let sea = OrderInput::WaterFaced { ml: u32::MAX };
     assert_eq!(
-        check(&carried, &boil(vec![sea.clone(), sea]), at_water),
+        check(&carried, &boil(vec![sea.clone()]), at_water),
         Err(OrderRefused::Liquid)
     );
+    // The water faced goes in once a step.
+    assert_eq!(
+        check(&carried, &boil(vec![sea.clone(), sea]), at_water),
+        Err(OrderRefused::Rules(Refused::TooMuch))
+    );
+    // What two steps draw counts together.
+    let mut twice = boil(vec![OrderInput::WaterFaced { ml: 600_000 }]);
+    let mut second = twice.steps[0].clone();
+    second.column += 1;
+    twice.steps.push(second);
+    assert_eq!(check(&carried, &twice, at_water), Err(OrderRefused::Liquid));
 }
 
 #[test]
@@ -283,4 +294,99 @@ fn a_row_starts_from_an_intermediate_carried_or_stored() {
         ..town()
     };
     assert!(check(&nothing, &cut, range).is_ok());
+}
+
+/// A stored Butter, `Id::for_test(20)`.
+fn butter() -> Item {
+    let carried = carrying(vec![eggs(1)]);
+    let mut form = {
+        let checked = check(&carried, &order(Tool::Pan, vec![egg_in(1)]), town()).unwrap();
+        let output = &checked.planned.outputs[0];
+        crate::food::FoodForm {
+            dish: output.dish.clone(),
+            portions: output.portions.clone(),
+            history: output.history.clone(),
+            rest: None,
+        }
+    };
+    let rest = crate::food::Rest::Butter;
+    form.rest = Some(crate::food::RestClock::new(
+        rest,
+        crate::item::Quality::Common,
+        None,
+    ));
+    let mut item = Item::new(Id::for_test(20), ItemKind::Intermediate);
+    item.form = Some(ItemForm::Food(Box::new(form)));
+    item
+}
+
+#[test]
+fn one_intermediate_starts_one_row() {
+    let storage = [butter()];
+    let kitchen = Kitchen {
+        storage: &storage,
+        ..town()
+    };
+    let id = Some(Id::for_test(20));
+    let mut joined = order(Tool::Bowl, Vec::new());
+    joined.rows = 2;
+    joined.steps[0].height = 2;
+    joined.sources = vec![id, id];
+    let stored = check(&carrying(Vec::new()), &joined, kitchen);
+    assert_eq!(stored, Err(OrderRefused::Source));
+    let carried = check(&carrying(vec![butter()]), &joined, town());
+    assert_eq!(carried, Err(OrderRefused::Source));
+    let mut one = order(Tool::Bowl, Vec::new());
+    one.sources = vec![id];
+    assert!(check(&carrying(Vec::new()), &one, kitchen).is_ok());
+}
+
+#[test]
+fn a_recipe_starts_each_row_from_its_own_intermediate() {
+    let rest = Some(crate::food::Rest::Butter);
+    let step = RecipeStep {
+        tool: Tool::Bowl,
+        column: 0,
+        row: 0,
+        height: 2,
+        inputs: Vec::new(),
+    };
+    let recipe = Recipe {
+        rows: 2,
+        sources: vec![rest, rest],
+        steps: vec![step],
+    };
+    let fill = |storage: &[Item]| {
+        let kitchen = Kitchen { storage, ..town() };
+        let fill = RecipeFill {
+            kitchen,
+            bench: None,
+            count: 1,
+            culture: false,
+        };
+        carrying(Vec::new()).order_for_recipe(&recipe, fill, Ingredients::built_in())
+    };
+    assert_eq!(fill(&[butter()]), None, "one can't start both rows");
+    let mut other = butter();
+    other.id = Id::for_test(21);
+    let order = fill(&[butter(), other]).expect("one for each row");
+    let ids = [20, 21].map(|n| Some(Id::for_test(n)));
+    assert_eq!(order.sources, ids);
+}
+
+#[test]
+fn a_step_takes_so_many_inputs() {
+    let carried = carrying(vec![eggs(20), jug(1000)]);
+    let kitchen = Kitchen {
+        water_faced: true,
+        ..town()
+    };
+    let too_much = Err(OrderRefused::Rules(Refused::TooMuch));
+    let bowl = |inputs| check(&carried, &order(Tool::Bowl, inputs), kitchen);
+    assert!(bowl(vec![egg_in(1); MOST_FOODS]).is_ok());
+    assert_eq!(bowl(vec![egg_in(1); MOST_FOODS + 1]), too_much);
+    let faced = OrderInput::WaterFaced { ml: 10 };
+    assert_eq!(bowl(vec![egg_in(1), faced.clone(), faced]), too_much);
+    let none = OrderInput::WaterFaced { ml: 0 };
+    assert_eq!(bowl(vec![egg_in(1), none]), Err(OrderRefused::Liquid));
 }

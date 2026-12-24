@@ -58,6 +58,8 @@ impl Storage {
                     .appearance
                     .fit(save.inventory.creature, save.sheet.gender);
                 save.sheet.spellbook.drop_broken();
+                save.sheet.book.tidy();
+                (save.companions.iter_mut()).for_each(|companion| companion.recipes.tidy());
                 (save.companions.iter_mut())
                     .filter_map(|companion| companion.spellbook.as_mut())
                     .for_each(shared::spell::Spellbook::drop_broken);

@@ -205,6 +205,8 @@ pub enum Refused {
     UnknownInSource {
         row: u8,
     },
+    /// More in one step, or in what comes out, than there may be (`size`).
+    TooMuch,
     /// A source no step takes.
     UnusedSource {
         row: u8,

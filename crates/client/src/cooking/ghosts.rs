@@ -101,10 +101,13 @@ impl Bench {
             let Some(rest) = self.source_missing(row) else {
                 continue;
             };
+            // Each row starts from one of its own.
+            let taken: Vec<Id> = self.sources.iter().copied().flatten().collect();
             let stored = (kitchen.storage.iter()).find(|item| {
-                (item.food().and_then(|f| f.rest.as_ref())).is_some_and(|c| c.kind == rest)
+                !taken.contains(&item.id)
+                    && (item.food().and_then(|f| f.rest.as_ref())).is_some_and(|c| c.kind == rest)
             });
-            let found = carried.intermediate_stack(rest).or(stored);
+            let found = carried.intermediate_stack(rest, &taken).or(stored);
             if let Some(item) = found {
                 self.sources[row] = Some(item.id);
                 changed = true;

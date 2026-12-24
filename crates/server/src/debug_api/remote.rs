@@ -5,7 +5,9 @@ use std::net::{Ipv4Addr, TcpListener};
 use bevy::ecs::system::BoxedSystem;
 use bevy::prelude::*;
 use bevy_remote::http::RemoteHttpPlugin;
-use bevy_remote::{RemoteMethodSystemId, RemoteMethods, RemotePlugin, error_codes};
+use bevy_remote::{
+    RemoteMethodSystemId, RemoteMethods, RemotePlugin, builtin_methods, error_codes,
+};
 use serde::de::DeserializeOwned;
 
 pub use bevy_remote::{BrpError, BrpResult};
@@ -82,7 +84,30 @@ pub(super) fn start(app: &mut App, port: u16) {
             .with_address(Ipv4Addr::LOCALHOST)
             .with_port(port),
     ));
+    leave_out_world_methods(app);
     info!("Debug API on http://127.0.0.1:{port}");
+}
+
+/// Bevy's own methods that are kept: what there is to call, and its schedules.
+const KEPT: [&str; 3] = [
+    builtin_methods::RPC_DISCOVER_METHOD,
+    builtin_methods::BRP_SCHEDULE_LIST,
+    builtin_methods::BRP_SCHEDULE_GRAPH,
+];
+
+/// Leaves out Bevy's methods that read and change any component, resource or
+/// message (`world.*`): they would answer with whatever words are on screen,
+/// and the account's email address, shown at the startup menu, must never be
+/// in an answer. Our own methods say what each may tell.
+fn leave_out_world_methods(app: &mut App) {
+    let mut kept = RemoteMethods::new();
+    let all = app.world().resource::<RemoteMethods>();
+    for name in KEPT {
+        if let Some(&method) = all.get(name) {
+            kept.insert(name, method);
+        }
+    }
+    app.insert_resource(kept);
 }
 
 /// Puts the methods modules added in place, if the remote protocol started.

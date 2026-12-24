@@ -5,6 +5,7 @@
 
 use bevy::prelude::*;
 use shared::craft::Draft;
+use shared::craft::MOST_ORDER_STEPS;
 use shared::id::Id;
 use shared::item::Item;
 use shared::leatherwork::Tool;
@@ -159,6 +160,9 @@ impl Bench {
 
     /// Puts a new step of this kind at `at` (at most the end).
     pub(super) fn insert(&mut self, at: usize, step: Step) {
+        if self.steps.len() >= MOST_ORDER_STEPS {
+            return;
+        }
         let at = at.min(self.steps.len());
         self.steps.insert(at, Station::new(step));
         self.made = None;

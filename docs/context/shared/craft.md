@@ -14,6 +14,7 @@ The crafting rules every item craft builds on (crafting foundations PR 2, owner 
 - `craft/work.rs`: `WorkForm`, `new_work_piece`, `dev_work_piece`, `WORK_LABOUR_PERCENT`, `Item::work`.
 - `craft/draft.rs`: `Draft`, `MOST_DRAFT_NAME`.
 - `craft/options.rs`: `Decides`, `OptionTable`.
+- `craft/order_size.rs`: `MOST_ORDER_STEPS` (24), `MOST_ORDER_ITEMS` (32), `order_fits`, `named_twice`: how large any item craft's order may be, checked before its tools are looked up; the panels stop adding steps there.
 - `craft/finish.rs`: `finish`, `finish_seed`, `FinishRefused`.
 - `craft/quench.rs`: `Quench`, `Quenched`, `QUENCH_PERCENT`.
 - `craft/heat.rs`: `Heat`, `heat_at`.

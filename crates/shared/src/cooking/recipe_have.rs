@@ -5,6 +5,7 @@
 
 use super::{Ingredients, RecipeInput, Wanted};
 use crate::food::Rest;
+use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::potion::Liquid;
 use crate::pour::Held;
@@ -84,18 +85,18 @@ impl Inventory {
 
     /// Whether an intermediate of this kind is carried, to start a row from.
     pub fn has_intermediate(&self, rest: Rest) -> bool {
-        self.intermediate_stack(rest).is_some()
+        self.intermediate_stack(rest, &[]).is_some()
     }
 
     /// A carried stack of intermediate of this kind, to start a row from.
-    pub fn intermediate_stack(&self, rest: Rest) -> Option<&Item> {
+    pub fn intermediate_stack(&self, rest: Rest, taken: &[Id]) -> Option<&Item> {
         let is_it = |top: &Item| {
             (top.food())
                 .and_then(|food| food.rest.as_ref())
                 .is_some_and(|clock| clock.kind == rest)
         };
         (self.stacks_where(is_it))
-            .find(|(stack, _)| !self.is_worn(stack.id))
+            .find(|(stack, _)| !self.is_worn(stack.id) && !taken.contains(&stack.id))
             .map(|(stack, _)| stack)
     }
 }

@@ -107,6 +107,13 @@ impl Inventory {
         shop: &Leathershop,
         skills: &Skills,
     ) -> Result<LeatherChecked, LeatherRefused> {
+        let named = match &order.job {
+            LeatherJob::Tan { agents, .. } => agents.len(),
+            LeatherJob::Make { leather, metal, .. } => leather.len() + metal.len(),
+        };
+        if !crate::craft::order_fits(order.steps.len(), named) {
+            return Err(LeatherRefused::NotCarried);
+        }
         match &order.job {
             LeatherJob::Tan {
                 hide,

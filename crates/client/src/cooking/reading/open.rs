@@ -1,10 +1,10 @@
 //! Opening and closing the reading panel: `ReadRecipe` (the Recipes tab,
-//! PR 5) or a scroll just read into the book (`RecipeInserted`) opens it on
+//! PR 5) or a scroll just read into the book (`RecipeNews::Inserted`) opens it on
 //! that recipe, or shows that one if it is open already; its close button,
 //! or leaving the game, closes it.
 
 use bevy::prelude::*;
-use shared::protocol::ServerMessage;
+use shared::protocol::{RecipeNews, ServerMessage};
 use shared::recipe::Entry;
 
 use super::super::ReadRecipe;
@@ -37,7 +37,7 @@ pub(super) fn open_reading(
     mut commands: Commands,
 ) {
     let inserted = (from_server.read()).filter_map(|FromServer(message)| match message {
-        ServerMessage::RecipeInserted(entry) => Some(entry.clone()),
+        ServerMessage::Recipe(RecipeNews::Inserted(entry)) => Some(entry.clone()),
         _ => None,
     });
     let asked: Vec<Entry> = (asked.read().map(|ReadRecipe(entry)| entry.clone()))
