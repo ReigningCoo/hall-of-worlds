@@ -15,6 +15,9 @@ mod draft_book;
 mod draft_extras;
 mod draft_writer;
 mod extra_options;
+mod follow;
+#[cfg(test)]
+mod follow_tests;
 mod footwear_value;
 mod garment_options;
 mod ghost;
@@ -41,6 +44,7 @@ pub use about::tool_tip;
 pub use book::{BookPress, BookRow, book_press, show_asking, show_book};
 pub use draft_book::{beyond_words, draft_entries, draft_item, draft_row};
 pub use draft_writer::{DraftPress, DraftWriter, draft_press, show_draft_writer, write_ask};
+pub use follow::RunNews;
 pub use ghost::{Ghost, Wants, ghost_shown, ghosts};
 pub use inputs::{Input, Inputs, Refusal, swap};
 pub use name_box::show_name_box;

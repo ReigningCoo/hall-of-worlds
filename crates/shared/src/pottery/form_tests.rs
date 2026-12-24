@@ -244,7 +244,7 @@ fn forming_takes_clay_and_temper_and_gives_greenware() {
     let work = made.work().expect("a work piece");
     assert!(work.is_greenware());
     assert_eq!(work.becomes, ItemKind::Vessel);
-    assert_eq!(made.name(), "Greenware Stoneware Cup");
+    assert_eq!(made.name(), "Greenware Stoneware Jug");
     let little = clay(Material::Stoneware, 10);
     assert_eq!(
         clay_use(&forming(&jug, &row, &little, 9), piece),
