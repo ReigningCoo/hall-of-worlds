@@ -1,8 +1,10 @@
 //! Health bars: under the feet of whoever `rule` says has one (owner,
 //! 2026-12-23): enemies always, everyone else near a fight, hurt, pointed at
 //! or targeted, in the colour of how they feel. The player's from their own
-//! Health; others' from what they were last seen with (`seen`).
+//! Health; others' from what they were last seen with (`seen`). A boss's
+//! has an edge of rough metal (`edge`).
 
+mod edge;
 mod place;
 mod rule;
 mod seen;
@@ -16,7 +18,8 @@ use crate::common::{Other, OwnGroup, OwnVitals, SmoothPosition, Target};
 use crate::player::Player;
 use crate::view3d::{HoveredToken, TokenView, ViewCamera};
 
-pub(super) use place::{BORDER_COLOUR, under_token};
+pub(super) use edge::{BossEdgeMaterial, BossEdges, Ranked, make_boss_edges, width as edge_width};
+pub(super) use place::{BORDER_COLOUR, Row, under_token};
 use rule::{Fight, Now};
 pub(super) use seen::{SeenHealth, take_health};
 
@@ -36,6 +39,7 @@ struct Placed {
     node: Node,
     share: f32,
     colour: Color,
+    rank: Option<Ranked>,
 }
 
 /// Places a bar under everyone in sight who has one, and takes away the rest.
@@ -44,10 +48,11 @@ pub(super) fn show_health_bars(
     (time, last): (Res<Time>, Res<LastFight>),
     (seen, own, group): (Res<SeenHealth>, Res<OwnVitals>, Res<OwnGroup>),
     (target, hovered): (Res<Target>, Res<HoveredToken>),
-    ui_scale: Res<UiScale>,
+    (ui_scale, edges): (Res<UiScale>, Res<BossEdges>),
     camera: Single<(&Camera, &GlobalTransform), With<ViewCamera>>,
     tokens: Query<(&TokenView, &GlobalTransform, &InheritedVisibility)>,
     owners: Query<(Option<&Other>, Has<Player>, &SmoothPosition)>,
+    ranks: Query<&Ranked>,
     mut bars: Query<(Entity, &HealthBar, &mut Node, &Children)>,
     mut fills: Query<(&mut Node, &mut BackgroundColor), (With<HealthFill>, Without<HealthBar>)>,
     mut commands: Commands,
@@ -93,11 +98,16 @@ pub(super) fn show_health_bars(
         .filter(|(.., shown)| shown.get())
         .filter_map(|(view, token, _)| {
             let (share, colour) = bar_of(view.owner)?;
+            let rank = ranks.get(view.owner).ok().copied();
+            let row = Row::Health {
+                edge: edge_width(rank.as_ref()),
+            };
             Some(Placed {
                 owner: view.owner,
-                node: under_token(camera, eye, (token, view.ring_radius()), ui_scale.0, 0)?,
+                node: under_token(camera, eye, (token, view.ring_radius()), ui_scale.0, row)?,
                 share,
                 colour,
+                rank,
             })
         })
         .collect();
@@ -116,21 +126,23 @@ pub(super) fn show_health_bars(
         }
     }
     for new in placed {
-        commands
-            .spawn((
-                HealthBar(new.owner),
-                new.node,
-                BackgroundColor(EMPTY),
-                BorderColor::all(BORDER_COLOUR),
-            ))
-            .with_child((
-                HealthFill,
-                Node {
-                    width: percent(new.share * 100.0),
-                    height: percent(100.0),
-                    ..default()
-                },
-                BackgroundColor(new.colour),
-            ));
+        let mut bar = commands.spawn((
+            HealthBar(new.owner),
+            new.node,
+            BackgroundColor(EMPTY),
+            BorderColor::all(BORDER_COLOUR),
+        ));
+        bar.with_child((
+            HealthFill,
+            Node {
+                width: percent(new.share * 100.0),
+                height: percent(100.0),
+                ..default()
+            },
+            BackgroundColor(new.colour),
+        ));
+        if let Some(Ranked(rank)) = new.rank {
+            bar.with_child(edges.edge(rank));
+        }
     }
 }

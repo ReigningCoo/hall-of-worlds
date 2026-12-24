@@ -43,6 +43,7 @@ fn a_mob_order_is_kept_and_read_back() {
         attitude: Some(Feeling::Friendly),
         still: true,
         void: true,
+        boss: true,
         gear: false,
         seed: 42,
         ..CreateMobOrder::default().0

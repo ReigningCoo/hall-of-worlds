@@ -25,6 +25,9 @@ pub(super) struct CreateMobParams {
     /// Jet black with a skin of stars.
     #[serde(default)]
     void: bool,
+    /// Harder, with a silver edge to its health bar.
+    #[serde(default)]
+    boss: bool,
     #[serde(default = "super::places::one")]
     seed: u64,
 }
@@ -34,8 +37,8 @@ fn yes() -> bool {
 }
 
 /// `client.create_mob { "kind": "Goblin", "x": 5, "y": 16, "attitude": "Friendly",
-/// "gear": true, "still": false, "void": false, "seed": 1 }`: puts a mob made to order on a
-/// cell of the site level, as a click in Mob Mode does. The server refuses
+/// "gear": true, "still": false, "void": false, "boss": false,
+/// "seed": 1 }`: puts a mob made to order on a cell of the site level, as a click in Mob Mode does. The server refuses
 /// walls, cells someone is on and the wilderness.
 pub(super) fn create_mob(
     In(request): In<Option<Value>>,
@@ -54,6 +57,7 @@ pub(super) fn create_mob(
             gear: p.gear,
             still: p.still,
             void: p.void,
+            boss: p.boss,
             seed: p.seed,
         },
     ))));

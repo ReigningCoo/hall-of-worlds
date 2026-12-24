@@ -16,6 +16,7 @@ use crate::sheet::{Appearance, Attributes, Build, Feeling};
 use crate::wear::WornLook;
 
 mod blobs;
+mod boss;
 mod camp;
 mod caught;
 mod chosen;
@@ -47,6 +48,7 @@ mod wild_looks;
 mod wild_prey;
 mod wild_shares;
 pub use blobs::{HALF_HEALTH_PERCENT, half_health, kind_footing, split_size, splits_when_cut};
+pub use boss::{BOSS_ATTRIBUTES, BossRank, TIER_ATTRIBUTES, boss_attributes};
 pub use camp::{CAMP_BANDITS, CAMP_MAGES, camp_band, camp_bandits};
 pub use caught::{small_game, wild_body};
 pub use chosen::{chosen_spawns, spawn_at, spawn_in_band};
@@ -131,6 +133,9 @@ pub struct Spawn {
     /// A void creature (`docs/context/endgame.md`): drawn jet black with a
     /// skin of stars, and nothing else different about it.
     pub void: bool,
+    /// A boss (`boss`), a quest's or not: its Health is raised by it, its
+    /// attributes are already (`make_boss`). `None` for everyone else.
+    pub boss: Option<BossRank>,
 }
 
 /// How near someone must be to give something, in cells.
@@ -212,6 +217,7 @@ pub fn spawns(seed: Seed, lair: Lair, level: &Level, stairs: &[(i64, i64)]) -> V
             coins: roll_member_coins(&roll, member),
             penned: false,
             void: false,
+            boss: None,
             band,
             hive: None,
             size: None,
@@ -246,6 +252,9 @@ pub struct EntityLook {
     /// A quest boss: who it is (its name, worded as "Grukk the Foul") and its
     /// tier, a quality, which it glows in (owner). `None` for anyone else.
     pub boss: Option<BossLook>,
+    /// Any boss, a quest's or not: its health bar's edge (owner). `None` for
+    /// everyone else.
+    pub rank: Option<BossRank>,
     /// A void creature (`Spawn::void`), drawn jet black with a skin of stars.
     pub void: bool,
     /// Its stage of life (`livestock::stage_of`), for its body: grown for

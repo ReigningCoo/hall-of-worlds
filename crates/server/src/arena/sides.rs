@@ -92,6 +92,8 @@ pub(super) fn set_out(scenario: &Scenario, seed: Seed, brains: Brains) -> Result
                     breed: hive.breed,
                     sting: false,
                 }),
+                // The first of those tested leads the rest.
+                boss: scenario.boss.filter(|_| group.tested && tested.is_empty()),
             };
             if !add_arena_mob(world, place, new) {
                 return Err(format!(
