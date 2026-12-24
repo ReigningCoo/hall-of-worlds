@@ -65,6 +65,15 @@ pub(in crate::item_art) fn details(
     if super::snakes::is_snake(layout) {
         super::snakes::details(&mut details, layout, colours);
     }
+    if super::fishes::is_fish(layout) {
+        super::fishes::details(&mut details, layout, colours);
+    }
+    if super::jelly::is_jelly(layout) {
+        super::jelly::details(&mut details, layout, colours);
+    }
+    if super::orb::is_orb(layout) {
+        super::orb::details(&mut details, layout, colours);
+    }
     if !skin::is_animal(layout) {
         return details;
     }

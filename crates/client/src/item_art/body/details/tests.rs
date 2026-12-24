@@ -92,8 +92,8 @@ fn eyes_are_in_front_of_the_ears_and_above_the_mouth() {
 }
 
 #[test]
-fn a_fish_has_none() {
+fn a_fish_has_its_fins_and_face() {
     let layout = Layout::of(CreatureKind::Eel).expect("drawn");
     let details = details(&layout, &COLOURS, &[], &Ends::default());
-    assert!(details.is_empty());
+    assert!(!details.is_empty());
 }

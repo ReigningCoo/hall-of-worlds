@@ -1,6 +1,5 @@
 //! What a body has beyond a person's, drawn on its layout: snouts and beaks, pointed ears,
-//! horns, tusks, a tail (`tail.rs`), feathers along arms that are wings, and a
-//! fish's fins (`fins.rs`).
+//! horns, tusks, a tail (`tail.rs`) and feathers along arms that are wings.
 
 use bevy::prelude::*;
 use shared::body::{Horns, Layout, Parts, Side, Snout, Tail, Wings};
@@ -44,16 +43,6 @@ pub(super) fn skull(layout: &Layout) -> Vec3 {
         return super::insect::skull(layout);
     }
     point(layout.chin()) + Vec3::Y * (layout.head.length / 2) as f32
-}
-
-/// A fish's fins, if it has any: drawn apart from the skin, in their own colour. Birds'
-/// feathers and a bat's wings are `birds`'.
-pub(in crate::item_art) fn fins(layout: &Layout) -> Vec<Triangle> {
-    let mut triangles = Vec::new();
-    if layout.parts.fins {
-        super::fins::build(&mut triangles, layout);
-    }
-    triangles
 }
 
 /// The snout, ears, horns and tusks, placed by the head's middle and half sizes.
