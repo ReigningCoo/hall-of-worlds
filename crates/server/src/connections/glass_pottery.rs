@@ -64,7 +64,7 @@ pub(super) fn ask_pottery(client: &mut Client, mut order: PotteryOrder) -> bool 
 /// The ability asked for, one at a time.
 fn ask(client: &mut Client, ability: Ability) -> bool {
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {
-        client.waiting.push_back(Action::UseAbility {
+        client.queue(Action::UseAbility {
             ability,
             target: None,
         });

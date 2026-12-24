@@ -6,31 +6,28 @@ use shared::protocol::ServerAddress;
 use super::super::refusal::TriedServer;
 use super::super::{Action, SystemMenu};
 use super::check::AddressCheck;
+use super::keys::{PastedKey, keys_to_try};
 use super::popups::CertificateBox;
 use super::{AddressBox, SUGGESTED_SERVER};
 use crate::common::{ChosenServer, LoginChoice, PlayFor, Preferences, SavedServer, Session};
+use crate::connection::PortAndKey;
 use crate::dom::Dom;
 use crate::widgets::{ButtonPressed, TextBox, TextFocus};
 
 /// What Connect has been told since it opened.
 #[derive(Resource, Default)]
 pub(in crate::system_menu) struct ConnectForm {
-    /// A certificate's key pasted in (or `None`, cleared), and the address it is for.
-    pasted: Option<(String, Option<String>)>,
+    /// A certificate's key pasted in, or cleared.
+    pasted: Option<PastedKey>,
     /// The server the requester asks about forgetting.
     forgetting: Option<String>,
 }
 
 impl ConnectForm {
-    /// The key kept for `address`: pasted in (or cleared) here, otherwise saved.
-    pub(super) fn key_for(&self, address: &str, saved: &[SavedServer]) -> Option<String> {
-        match &self.pasted {
-            Some((pasted_for, key)) if pasted_for == address => key.clone(),
-            _ => saved
-                .iter()
-                .find(|server| server.address == address)
-                .and_then(|server| server.key.clone()),
-        }
+    /// The ports to try for what was typed, each with the key kept for it
+    /// (`keys::keys_to_try`).
+    pub(super) fn keys_to_try(&self, text: &str, saved: &[SavedServer]) -> Vec<PortAndKey> {
+        keys_to_try(text, self.pasted.as_ref(), saved)
     }
 }
 
@@ -59,7 +56,8 @@ pub(in crate::system_menu) fn open_connect(
         // Back from a refusal: the key just tried is still in the padlock.
         let tried = tried.0.as_ref().filter(|_| before == SystemMenu::Refused);
         if let Some(server) = tried {
-            form.pasted = Some((server.address.clone(), server.key.clone()));
+            let key = server.key.clone();
+            form.pasted = key.and_then(|key| PastedKey::new(&server.address, Some(key)));
         }
         let latest = tried.or(preferences.servers.first());
         // With no server known yet, the game's own is suggested.
@@ -150,14 +148,15 @@ pub(in crate::system_menu) fn use_connect(
             *menu = SystemMenu::Certificate;
         }
         (Action::KeepCertificate, SystemMenu::Certificate) => {
-            if let (Some(address), Some(key)) = (in_box, pasted_key(&certificate.text)) {
-                form.pasted = Some((address, Some(key)));
+            if let (Some(_), Some(key)) = (in_box, pasted_key(&certificate.text)) {
+                form.pasted = PastedKey::new(&address.text, Some(key));
                 *menu = SystemMenu::Connect;
             }
         }
         (Action::ClearCertificate, SystemMenu::Certificate) => {
-            if let Some(address) = in_box {
-                form.pasted = Some((address, None));
+            if let Some(cleared) = PastedKey::new(&address.text, None) {
+                preferences.forget_keys(|server| cleared.is_for(server));
+                form.pasted = Some(cleared);
             }
             *menu = SystemMenu::Connect;
         }
@@ -165,9 +164,12 @@ pub(in crate::system_menu) fn use_connect(
             // The port that answered is always kept with the server (owner).
             let found = check
                 .ready_for(&address.text)
-                .map(|(found, version)| (found.with_port(), version.name.clone()));
-            if let (Some(typed), Some((found, name))) = (in_box, found) {
-                let key = form.key_for(&typed, &preferences.servers);
+                .map(|(found, version)| (found.clone(), version.name.clone()));
+            if let Some((found, name)) = found {
+                let keys = form.keys_to_try(&address.text, &preferences.servers);
+                let key = keys.into_iter().find(|(port, _)| *port == found.port);
+                let key = key.and_then(|(_, key)| key);
+                let found = found.with_port();
                 address.text.clone_from(&found);
                 chosen.0 = Some(SavedServer {
                     address: found,

@@ -60,7 +60,7 @@ use discord_link::keep_discord_link;
 use log_in::{answer_login, choose_login, show_account};
 use log_out::{back_at_start, log_out, now_playing, start_playing};
 pub use messages::{FromServer, ServerConnection, ToServer};
-pub use probe::{ProbeResult, ServerProbe};
+pub use probe::{PortAndKey, ProbeResult, ServerProbe};
 use receive::receive;
 use remember::remember_server;
 use send::{count_map_changes, hang_up_on_exit, send, send_steps};
@@ -136,7 +136,7 @@ impl Plugin for ConnectionPlugin {
             );
         #[cfg(target_arch = "wasm32")]
         app.add_systems(Last, pump_socket.after(send))
-            .add_systems(Startup, home::ask_home)
+            .add_systems(Startup, (home::ask_home, guest::keep_for_known_servers))
             .add_systems(Update, home::take_home_answer);
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(Update, (hosting::ask_to_host, difficulty::ask_difficulties));

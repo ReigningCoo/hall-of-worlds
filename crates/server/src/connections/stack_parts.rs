@@ -32,7 +32,7 @@ pub(super) fn lift(client: &mut Client, message: ClientMessage) -> Result<Client
         _ => None,
     };
     if let Some(action) = waits {
-        client.waiting.push_back(action);
+        client.queue(action);
         return Err(true);
     }
     match part {

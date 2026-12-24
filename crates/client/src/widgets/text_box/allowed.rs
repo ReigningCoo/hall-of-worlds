@@ -2,15 +2,20 @@
 //! box of several lines, digits only in a box for them, and no more than its
 //! most.
 
+use shared::chat::turns_text;
+
 use super::{TextBox, units};
 
 /// What of `typed` a box keeps: line breaks only in a box of several lines
-/// (`\r\n` and `\r` as `\n`), and only digits in a box for them.
+/// (`\r\n`, `\r` and Unicode's own as `\n`), only digits in a box for them,
+/// and nothing that turns the text after it round.
 pub(in crate::widgets) fn allowed(typed: &str, digits_only: bool, multiline: bool) -> String {
-    let typed = typed.replace("\r\n", "\n").replace('\r', "\n");
+    let typed = typed
+        .replace("\r\n", "\n")
+        .replace(['\r', '\u{2028}', '\u{2029}'], "\n");
     let keeps = |c: char| match c {
         '\n' => multiline && !digits_only,
-        _ => !c.is_control() && (!digits_only || c.is_ascii_digit()),
+        _ => !c.is_control() && !turns_text(c) && (!digits_only || c.is_ascii_digit()),
     };
     typed.chars().filter(|&c| keeps(c)).collect()
 }

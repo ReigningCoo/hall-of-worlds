@@ -61,12 +61,11 @@ pub(in crate::system_menu) fn show_connect(
     for mut state in &mut connect {
         state.set_if_neq(enabled_if(found));
     }
-    let key = in_box
-        .as_ref()
-        .and_then(|address| form.key_for(address, &preferences.servers));
+    let keys = form.keys_to_try(&address.text, &preferences.servers);
+    let kept = keys.iter().any(|(_, key)| key.is_some());
     for (mut state, mut tooltip, children) in &mut padlock {
         state.set_if_neq(enabled_if(in_box.is_some()));
-        let words = if key.is_some() {
+        let words = if kept {
             "Certificate kept: only a server with it is accepted"
         } else {
             "Certificate: paste in the server's, so only it is accepted"
@@ -74,11 +73,7 @@ pub(in crate::system_menu) fn show_connect(
         if tooltip.0 != words {
             tooltip.0 = words.into();
         }
-        let picture = if key.is_some() {
-            &icons.shut
-        } else {
-            &icons.open
-        };
+        let picture = if kept { &icons.shut } else { &icons.open };
         for &child in children {
             if let Ok(mut image) = pictures.get_mut(child)
                 && image.image != *picture

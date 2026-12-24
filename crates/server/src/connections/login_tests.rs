@@ -83,7 +83,13 @@ impl Server {
         answers(end)
     }
 
-    fn connected(&self) -> usize {
+    /// Lets this many action ticks pass, then ticks.
+    pub(super) fn wait(&mut self, ticks: u64) {
+        self.world.as_mut().unwrap().action_clock.advance(ticks);
+        self.tick();
+    }
+
+    pub(super) fn connected(&self) -> usize {
         self.connections.as_ref().unwrap().clients.len()
     }
 }
@@ -274,4 +280,28 @@ fn a_banned_account_is_turned_away_and_told_why() {
             "this account is banned: cheating".into()
         )]
     );
+}
+
+#[test]
+fn a_client_that_never_logs_in_is_let_go() {
+    let mut server = Server::new(None);
+    let (end, _) = server.connect();
+    let minute = 60 * shared::energy::ACTION_TICKS_PER_SECOND as u64;
+    server.wait(4 * minute);
+    assert_eq!(server.connected(), 1);
+    server.wait(2 * minute);
+    assert_eq!(server.connected(), 0);
+    assert!(matches!(&answers(&end)[..], [ServerMessage::Refused(_)]));
+}
+
+#[test]
+fn a_tick_answers_only_so_many_of_a_clients_messages() {
+    let mut server = Server::new(None);
+    let (end, _) = server.connect();
+    let session = Credentials::Session(SessionToken([7; 32]));
+    for _ in 0..200 {
+        end.send(&ClientMessage::Login(session.clone()));
+    }
+    server.tick();
+    assert!(answers(&end).len() < 50);
 }

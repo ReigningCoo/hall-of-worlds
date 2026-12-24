@@ -14,6 +14,7 @@ use crate::widgets::{ButtonTooltip, HoverTip, UiId};
 // Split into files (`cargo xtask lint` keeps files small).
 mod check;
 mod form;
+mod keys;
 mod mark;
 mod popups;
 mod show;

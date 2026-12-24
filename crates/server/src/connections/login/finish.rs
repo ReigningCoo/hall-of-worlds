@@ -22,14 +22,17 @@ pub(in super::super) fn finish_login(
     options: &ServerOptions,
     logins: Option<&Logins>,
 ) -> bool {
-    let brought = client.login_state.as_deref().zip(logins);
+    if !client.may_try_login() {
+        return false;
+    }
+    let brought = client.login.state.as_deref().zip(logins);
     let found = brought.and_then(|(state, logins)| Some((logins.redeem(&receipt, state)?, logins)));
     let Some((finished, logins)) = found.filter(|(finished, _)| is_for(client, finished.link))
     else {
         let reason = "that login has run out or was already used".into();
         return didnt_work(client, client.phase != Phase::LoggingIn, reason);
     };
-    client.login_state = None;
+    client.login.state = None;
     match finished.link {
         Some(id) => finish_link(client, id, finished.proved, accounts, logins),
         None => let_in_with(client, finished, accounts, world, options, logins),
@@ -101,19 +104,21 @@ pub(crate) fn tell_turned_down(
     let Some(logins) = logins else {
         return;
     };
+    let now = worlds.action_clock().ticks();
     for turned_down in logins.turned_down() {
         let (provider, reason) = (&turned_down.provider, turned_down.reason);
         info!("A login through {provider} didn't work: {reason}");
         let waiting = connections.clients.iter_mut().find(|client| {
             !client.gone
                 && is_for(client, turned_down.link)
-                && client.login_state.as_deref() == Some(turned_down.state.as_str())
+                && client.login.state.as_deref() == Some(turned_down.state.as_str())
         });
         // It left, or began another.
         let Some(client) = waiting else {
             continue;
         };
-        client.login_state = None;
+        client.login.state = None;
+        client.login.heard(now);
         if !didnt_work(client, turned_down.link.is_some(), reason) {
             client.disconnect(worlds.of(client.world));
         }

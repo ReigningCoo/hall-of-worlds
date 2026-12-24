@@ -5,37 +5,23 @@
 //! - Native: in `guest_tokens.ron` beside the preferences, by `host:port`.
 //!   `HOW_DEBUG_GUEST` names a slot, so that clients on one computer can be
 //!   different guests.
-//! - Web: in the browser's local storage, which is already per server.
+//! - Web: in the browser's local storage (`web`): the page's own server's under
+//!   the key it has always had, and others' by `host:port` (`web_key`).
 
+#[cfg(not(target_arch = "wasm32"))]
 use shared::protocol::GuestToken;
 
+#[cfg(not(target_arch = "wasm32"))]
 use super::socket::Target;
 
-/// This client's token for `target`, made now if it has none. An error if a
-/// safe one can't be made.
+// Split into files (`cargo xtask lint` keeps files small).
 #[cfg(target_arch = "wasm32")]
-pub(super) fn token(_target: &Target) -> Result<GuestToken, String> {
-    const KEY: &str = "hall-of-worlds-guest-token";
-    let window = web_sys::window().ok_or("no window")?;
-    let storage = window.local_storage().ok().flatten();
-    let saved = storage
-        .as_ref()
-        .and_then(|storage| storage.get_item(KEY).ok().flatten())
-        .and_then(|text| GuestToken::from_hex(&text));
-    if let Some(token) = saved {
-        return Ok(token);
-    }
-    let mut bytes = [0; 32];
-    window
-        .crypto()
-        .and_then(|crypto| crypto.get_random_values_with_u8_array(&mut bytes))
-        .map_err(|_| "This browser can't provide secure random numbers".to_owned())?;
-    let token = GuestToken(bytes);
-    if let Some(storage) = storage {
-        let _ = storage.set_item(KEY, &token.to_hex());
-    }
-    Ok(token)
-}
+mod web;
+#[cfg(any(target_arch = "wasm32", test))]
+mod web_key;
+
+#[cfg(target_arch = "wasm32")]
+pub(super) use web::{keep_for_known_servers, token};
 
 /// This client's token for `target`, made now if it has none. An error if a
 /// safe one can't be made.

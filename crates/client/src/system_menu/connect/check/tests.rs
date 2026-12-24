@@ -50,7 +50,7 @@ fn reasons_name_the_ports_tried() {
 #[test]
 fn ready_only_for_the_text_checked() {
     let check = AddressCheck {
-        of: Some(("play.example.com".into(), None)),
+        of: Some(("play.example.com".into(), Vec::new())),
         checked: Checked::Found {
             address: asked(),
             version: ServerVersion::this(),

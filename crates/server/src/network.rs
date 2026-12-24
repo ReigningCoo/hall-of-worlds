@@ -40,14 +40,16 @@ use crate::tls::{Certificates, Security};
 // Split into files (`cargo xtask lint` keeps files small).
 mod health;
 mod health_check;
+mod limits;
 mod memlog;
 mod online;
+mod places;
 mod ports;
 mod routes;
+mod serve_port;
 mod socket;
 mod stats;
 mod stop;
-mod tls_listener;
 mod upnp;
 mod upnp_plugin;
 mod web_files;
@@ -55,7 +57,9 @@ mod web_files;
 pub use health::HEALTH_PATH;
 use health::{Heartbeat, track_heartbeat};
 pub use health_check::check_health;
+pub use limits::ConnectionLimits;
 pub use online::OnlinePlugin;
+use places::Places;
 use ports::{Extras, open_ports};
 #[cfg(test)]
 use routes::serve;
@@ -64,7 +68,6 @@ use socket::upgrade;
 use stats::Stats;
 pub use stats::StatsKey;
 use stop::{stop_signal, stop_when_asked};
-use tls_listener::TlsListener;
 pub use upnp_plugin::{UpnpChoice, UpnpPlugin};
 pub use web_files::WebClient;
 
@@ -106,6 +109,8 @@ pub struct NetworkPlugin {
     pub logins: Option<Logins>,
     /// The key `/_stats` answers to; without one, it isn't served.
     pub stats: Option<StatsKey>,
+    /// How many connections to take.
+    pub limits: ConnectionLimits,
 }
 
 /// The secure port, and the certificate it uses.
@@ -140,6 +145,8 @@ struct Sockets {
     heartbeat: Heartbeat,
     ping_every: Duration,
     silent_after: Duration,
+    /// The connections open, on every port.
+    places: Arc<Places>,
     /// Logging in through providers (`oidc`), whose page players come back to
     /// is served with the game.
     logins: Option<Logins>,
@@ -167,6 +174,7 @@ impl Plugin for NetworkPlugin {
             Extras {
                 logins: self.logins.clone(),
                 stats,
+                limits: self.limits.clone(),
             },
         )
         .unwrap_or_else(|error| panic!("{error}"));
@@ -186,6 +194,8 @@ impl Plugin for NetworkPlugin {
 
 #[cfg(test)]
 mod health_tests;
+#[cfg(test)]
+mod limits_tests;
 #[cfg(test)]
 mod stats_tests;
 #[cfg(test)]

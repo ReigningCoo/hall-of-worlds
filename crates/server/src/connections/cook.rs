@@ -34,7 +34,7 @@ use crate::combat::{Act, Pending};
 pub(super) fn ask_cook(client: &mut Client, order: CookOrder) -> bool {
     client.cooking = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {
-        client.waiting.push_back(Action::UseAbility {
+        client.queue(Action::UseAbility {
             ability: Ability::Cook,
             target: None,
         });

@@ -170,8 +170,8 @@ pub struct Client {
     makes_characters: bool,
     /// The account it logged in to (none on an embedded server).
     account: Option<AccountId>,
-    /// The login it began on a provider's website, by its state (`oidc`).
-    login_state: Option<String>,
+    /// How far it has got with logging in, and how long that may take.
+    login: login::LoginUnderWay,
     /// Its account and the server's Discord, when membership is required.
     discord: login::DiscordGate,
     /// Its character: given when it connected, or decided by logging in.

@@ -52,9 +52,10 @@ base64 = { version = "0.22", optional = true }
 uuid = { workspace = true, features = ["std", "rng", "v5", "v6"] }
 # Logging in through providers' websites (OIDC): HTTPS requests to them, checked
 # with the operating system's authorities, and their addresses and answers.
+# Hyper also serves the ports, with limits on how long a client may take.
 # All MIT/Apache-2.0, and already brought in by instant-acme.
-hyper = { version = "1", features = ["client", "http1"], optional = true }
-hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"], optional = true }
+hyper = { version = "1", features = ["client", "http1", "server"], optional = true }
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "server", "service", "tokio"], optional = true }
 hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "ring", "tls12", "rustls-platform-verifier"], optional = true }
 http-body-util = { version = "0.1", optional = true }
 url = { version = "2", optional = true }

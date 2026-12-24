@@ -39,3 +39,19 @@ fn an_older_saved_server_has_no_name() {
     let saved: SavedServer = ron::from_str(r#"(address: "a.example", key: None)"#).unwrap();
     assert_eq!(saved.name, None);
 }
+
+#[test]
+fn a_kept_key_stays_until_it_is_let_go() {
+    let mut preferences = Preferences::default();
+    preferences.joined(&server("a.example", Some("key")));
+    // The same server, as Connect writes it once its port has answered.
+    preferences.joined(&server("a.example:24691", None));
+    assert_eq!(
+        preferences.servers,
+        [server("a.example:24691", Some("key"))]
+    );
+    preferences.forget_keys(|address| address.host == "b.example");
+    assert_eq!(preferences.servers[0].key.as_deref(), Some("key"));
+    preferences.forget_keys(|address| address.host == "a.example");
+    assert_eq!(preferences.servers[0].key, None);
+}

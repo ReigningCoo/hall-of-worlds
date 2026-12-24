@@ -41,6 +41,9 @@ pub enum ProbeResult {
     NoAnswer,
 }
 
+/// A port to ask, and the fingerprint its certificate's key must have, if any.
+pub type PortAndKey = (u16, Option<String>);
+
 /// Asking an address, under way. Dropping it forgets the answers, which still
 /// arrive but go nowhere.
 pub struct ServerProbe {
@@ -49,23 +52,24 @@ pub struct ServerProbe {
 }
 
 impl ServerProbe {
-    /// Asks every port in `ports` on `address`'s host; `key` is the certificate's
-    /// key fingerprint kept for it, if any (native only: a browser checks
-    /// certificates itself).
-    pub fn start(address: &ServerAddress, ports: Vec<u16>, key: Option<String>) -> Self {
+    /// Asks every port in `ports` on `address`'s host, each with the
+    /// certificate's key fingerprint kept for it, if any (native only: a
+    /// browser checks certificates itself).
+    pub fn start(address: &ServerAddress, ports: Vec<PortAndKey>) -> Self {
         let answers = Arc::new(Mutex::new(vec![None; ports.len()]));
-        for (index, &port) in ports.iter().enumerate() {
+        for (index, (port, key)) in ports.iter().enumerate() {
             let answers = answers.clone();
             let done = move |answer| answers.lock().expect("never poisoned")[index] = Some(answer);
-            let at = address.at_port(port);
+            let at = address.at_port(*port);
             #[cfg(not(target_arch = "wasm32"))]
             native::ask(at, key.clone(), done);
             #[cfg(target_arch = "wasm32")]
             {
-                let _ = &key;
+                let _ = key;
                 browser::ask(&at, done);
             }
         }
+        let ports = ports.into_iter().map(|(port, _)| port).collect();
         Self { ports, answers }
     }
 

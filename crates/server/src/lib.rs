@@ -4,8 +4,7 @@
 //! Native only. It runs either as the standalone `hall-of-worlds-server` binary (dedicated /
 //! Docker) or embedded in a native client for single player, on its own thread with its own
 //! Bevy world. The web client never includes it. Clients talk to it only through messages
-//! (`shared::protocol`), even when embedded. It saves its worlds, sites, characters
-//! (`storage`) and accounts (`accounts`) in its own data folder.
+//! (`shared::protocol`), even when embedded. It saves everything in a data folder (`storage`).
 
 mod accounts;
 pub mod arena;
@@ -63,7 +62,8 @@ pub use environment::{
 };
 #[cfg(feature = "listen")]
 pub use network::{
-    NetworkPlugin, OnlinePlugin, StatsKey, UpnpChoice, UpnpPlugin, WebClient, check_health,
+    ConnectionLimits, NetworkPlugin, OnlinePlugin, StatsKey, UpnpChoice, UpnpPlugin, WebClient,
+    check_health,
 };
 #[cfg(feature = "listen")]
 pub use oidc::Logins;

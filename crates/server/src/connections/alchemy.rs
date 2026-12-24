@@ -37,7 +37,7 @@ mod use_up;
 pub(super) fn ask_alchemy(client: &mut Client, order: AlchemyOrder) -> bool {
     client.alchemy = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {
-        client.waiting.push_back(Action::UseAbility {
+        client.queue(Action::UseAbility {
             ability: Ability::Alchemy,
             target: None,
         });

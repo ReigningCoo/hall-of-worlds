@@ -24,14 +24,27 @@ pub fn fits(text: &str) -> bool {
     length(text) <= MAX_CHAT
 }
 
-/// The words with line breaks, tabs and other control characters made
-/// spaces, trimmed.
+/// The words on one line, trimmed: line breaks (Unicode's own too), tabs and
+/// other control characters made spaces, and marks that turn text round left out.
 pub fn clean(text: &str) -> String {
     let spaced: String = text
         .chars()
-        .map(|c| if c.is_control() { ' ' } else { c })
+        .filter(|&c| !turns_text(c))
+        .map(|c| if breaks_line(c) { ' ' } else { c })
         .collect();
     spaced.trim().into()
+}
+
+/// Whether a character starts a new line or paragraph, or is any other
+/// control character.
+fn breaks_line(c: char) -> bool {
+    c.is_control() || matches!(c, '\u{2028}' | '\u{2029}')
+}
+
+/// Whether a character changes the direction of the text after it
+/// (Unicode's embeddings, overrides and isolates).
+pub fn turns_text(c: char) -> bool {
+    matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')
 }
 
 /// The text with every item written in it swapped for `swap`'s, everything

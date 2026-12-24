@@ -41,7 +41,7 @@ pub(super) fn ask_leatherwork(client: &mut Client, mut order: LeatherworkOrder) 
     order.count = order.count.max(1);
     client.leatherwork = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {
-        client.waiting.push_back(Action::UseAbility {
+        client.queue(Action::UseAbility {
             ability: Ability::Leatherwork,
             target: None,
         });

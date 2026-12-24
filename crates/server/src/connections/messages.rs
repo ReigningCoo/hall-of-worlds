@@ -6,17 +6,17 @@ use shared::role::Permission;
 use shared::world::WorldId;
 
 use super::moving::change_world;
-use super::playtime::shows_activity;
-use super::{Client, Connections, Phase, answer, chat, look_up, welcome};
+use super::{Client, Connections, Phase, chat, look_up, welcome};
 use crate::accounts::Accounts;
 use crate::oidc::Logins;
 use crate::sites;
-use crate::{ServerOptions, ServerWorlds};
+use crate::{ServerOptions, ServerWorld, ServerWorlds};
 
 mod act;
 mod forgotten;
 mod inn_moves;
 mod moves;
+mod read;
 mod searching;
 mod sneaking;
 mod teleport;
@@ -26,6 +26,7 @@ mod trap_work;
 pub(super) use act::act;
 use forgotten::put_out_of_forgotten_sites;
 use inn_moves::moved_in_or_out;
+use read::read_messages;
 pub(crate) use sneaking::Sneak;
 
 /// Answers every message that has arrived, and forgets clients that have
@@ -48,51 +49,9 @@ pub(crate) fn handle_messages(
             continue;
         }
         let world = worlds.of(client.world);
-        let stay = loop {
-            match client.link.receive() {
-                Ok(Some(message)) => {
-                    if shows_activity(&message) {
-                        client.activity.did_something(world.action_clock.ticks());
-                    }
-                    if !answer(
-                        client,
-                        message,
-                        world,
-                        accounts,
-                        &options,
-                        logins.as_deref(),
-                    ) {
-                        break false;
-                    }
-                    // The rest once it has been welcomed (below).
-                    if client.phase == Phase::Joining {
-                        break true;
-                    }
-                }
-                Ok(None) => {
-                    break super::combat::land_ability(client, world)
-                        && act(client, world, options.group_size())
-                        && client.send_position()
-                        && (client.phase != Phase::Playing || {
-                            let now = world.action_clock.ticks();
-                            client.keep_time(world, options.idle_minutes)
-                                && client.keep_alcohol(now)
-                                && client.keep_vitals(now)
-                                && client.keep_search(world, now)
-                                && {
-                                    super::combat::die_of_poison(client, world, now);
-                                    super::combat::bleed(client, world, now);
-                                    true
-                                }
-                                && super::strength_room::fit_to_strength(client, world)
-                        });
-                }
-                Err(error) => {
-                    info!("A client left ({error:?})");
-                    break false;
-                }
-            }
-        };
+        let stay = read_messages(client, world, accounts, &options, logins.as_deref())
+            // Its queue once it has been welcomed (below).
+            && (client.phase == Phase::Joining || keep_going(client, world, &options));
         let stay =
             stay && match client.going_to.take() {
                 Some(going) => change_world(client, &mut worlds, going, &options),
@@ -129,6 +88,28 @@ pub(crate) fn handle_messages(
     crate::quests::answer_planet_logs(clients, &mut worlds);
     super::role_ask::refresh_roles(clients, accounts, &mut worlds);
     clients.retain(|client| !client.gone);
+}
+
+/// Does what a client has queued, and what time brings them. `false` if it has
+/// gone or should.
+fn keep_going(client: &mut Client, world: &mut ServerWorld, options: &ServerOptions) -> bool {
+    super::combat::land_ability(client, world)
+        && act(client, world, options.group_size())
+        && client.send_position()
+        && client.may_wait(world.action_clock.ticks())
+        && (client.phase != Phase::Playing || {
+            let now = world.action_clock.ticks();
+            client.keep_time(world, options.idle_minutes)
+                && client.keep_alcohol(now)
+                && client.keep_vitals(now)
+                && client.keep_search(world, now)
+                && {
+                    super::combat::die_of_poison(client, world, now);
+                    super::combat::bleed(client, world, now);
+                    true
+                }
+                && super::strength_room::fit_to_strength(client, world)
+        })
 }
 
 /// Welcomes client `i`, whose character is decided. Anyone else playing that
