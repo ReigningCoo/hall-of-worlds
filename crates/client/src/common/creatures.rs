@@ -174,3 +174,12 @@ impl Default for MakesCharacters {
         Self(true)
     }
 }
+
+/// How the player's body moves, kept from the start.
+pub(super) fn register(app: &mut App) {
+    app.init_resource::<PlayerSpeed>()
+        .init_resource::<PlayerMoveCost>()
+        .init_resource::<PlayerGait>()
+        .init_resource::<EscortGait>()
+        .init_resource::<PlayerSize>();
+}

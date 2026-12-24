@@ -107,7 +107,7 @@ fn a_town_walked_into_from_outside_is_sent_whole() {
         let (x, y, width, height) = town;
         let ring = (x - 2..x + width + 2)
             .flat_map(|cx| [(cx, y - 2), (cx, y + height + 1)])
-            .find(|&(cx, cy)| level.is_walkable(cx, cy));
+            .find(|&(cx, cy)| level.cell(cx, cy).is_outside() && level.is_walkable(cx, cy));
         ring.expect("open ground beside the town")
     };
     test.send(&[ClientMessage::Up]);
@@ -119,18 +119,25 @@ fn a_town_walked_into_from_outside_is_sent_whole() {
         let level = &test.client.visit.as_ref().unwrap().level.level;
         let far = |&(x, y): &(i64, i64)| (x - outside.0).abs() + (y - outside.1).abs();
         let (min_x, min_y, width, height) = level.bounds();
-        let (x, y) = (min_y..min_y + height)
-            .flat_map(|y| (min_x..min_x + width).map(move |x| (x, y)))
-            .filter(|&(x, y)| level.is_walkable(x, y))
+        let (x, y) = (min_y + 4..min_y + height - 4)
+            .flat_map(|y| (min_x + 4..min_x + width - 4).map(move |x| (x, y)))
+            .filter(|&(x, y)| level.cell(x, y).is_outside() && level.is_walkable(x, y))
             .min_by_key(far)
             .unwrap();
-        test.send(&[ClientMessage::DevTeleport { x, y }]);
+        put(&mut test, (x, y));
     }
     assert_eq!(position(&test), outside);
-    let (x, y) = inside;
-    let answers = test.send(&[ClientMessage::DevTeleport { x, y }]);
-    assert_eq!(position(&test), inside);
+    let answers = put(&mut test, inside);
     assert_all_remembered(&answers, town);
+}
+
+/// Puts the player at a cell, with the level going along as for a move there.
+fn put(test: &mut TestClient, (x, y): (i64, i64)) -> Vec<ServerMessage> {
+    let mut answers = test.send(&[ClientMessage::DevTeleport { x, y }]);
+    assert_eq!(position(test), (x, y));
+    assert!(crate::sites::follow(&mut test.client, &mut test.world));
+    answers.extend(test.send(&[]));
+    answers
 }
 
 fn visit_cutouts(test: &TestClient) -> Vec<crate::sites::SetIn> {

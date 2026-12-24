@@ -261,11 +261,6 @@ impl Plugin for CommonPlugin {
             .init_resource::<ViewFacing>()
             .init_resource::<ViewTurn>()
             .init_resource::<ClickMode>()
-            .init_resource::<PlayerSpeed>()
-            .init_resource::<PlayerMoveCost>()
-            .init_resource::<PlayerGait>()
-            .init_resource::<EscortGait>()
-            .init_resource::<PlayerSize>()
             .init_resource::<WildCellHeights>()
             .init_resource::<DrawnGround>()
             .init_resource::<HallBend>()
@@ -290,6 +285,7 @@ impl Plugin for CommonPlugin {
                 PreUpdate,
                 update_sky.run_if(resource_exists::<CurrentWorld>),
             );
+        creatures::register(app);
         debug::register(app);
         facing::register(app);
         fab::register(app);
