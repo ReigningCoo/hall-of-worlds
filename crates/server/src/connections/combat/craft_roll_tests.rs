@@ -165,7 +165,7 @@ fn clothes_begun_are_sewn() {
         ItemKind::Hose,
         ItemKind::Vest,
     ] {
-        tries_near(&mut test, 50..=1700, cloth, |cloth| ask(kind, cloth));
+        tries_near(&mut test, 5..=900, cloth, |cloth| ask(kind, cloth));
     }
 }
 

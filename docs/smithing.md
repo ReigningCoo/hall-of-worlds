@@ -30,7 +30,7 @@ A **Small Anvil** is a stake anvil you can carry. It stands in for the full anvi
 
 ### Hammer and tongs
 
-Every hot step needs a smith's hammer and **Tongs**, carried. The smith's hammer is a **Hammer** or **Sledgehammer** from the [blunt weapons](blunt-weapons/), which blacksmiths sell.
+Every hot step needs a smith's hammer and **Tongs**, carried (the hammer may be in your hand). The smith's hammer is a **Hammer** or **Sledgehammer** from the [blunt weapons](blunt-weapons/), which blacksmiths sell.
 
 ## Steps and tools
 

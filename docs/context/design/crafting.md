@@ -148,7 +148,7 @@ Seven tools: Saw (Sawing), Axe (Hewing), Froe (Riving), Drawknife (Shaving), Chi
 
 **The Lathe is only at a Workbench, and nothing better than Rare is made away from one** (owner).
 
-It makes bows, arrows, casks, bowls, clogs, wooden clubs, staves and shields, and every wooden piece of furniture. Joinery also fits **Smithing's parts**: heads onto hafts, hoops onto casks, bosses onto shields. A lock, hinges or corner plates make a thing a step better.
+It makes bows, arrows, casks, bowls, clogs, wooden clubs, staves and shields, and every wooden piece of furniture. **Casks and furniture are built of many pieces:** each box names one piece, and more like it, carried or lying in reach, are used as needed, so every size of cask comes from riven staves. What is carved or bent from one piece still needs one big enough. A campfire within two cells of a Workbench counts as a fire there. Joinery also fits **Smithing's parts**: heads onto hafts, hoops onto casks, bosses onto shields. A lock, hinges or corner plates make a thing a step better.
 
 **Furniture** is an item for each kind of piece that players can put down only in their own room at [The Way Inn](way-inn.md). Generated furniture is never taken (owner).
 

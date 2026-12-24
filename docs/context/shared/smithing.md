@@ -26,7 +26,7 @@ Smithing (smithing plan, owner 2026-12-01; plan in `docs/context/design/crafting
 - `smithing/make.rs`: `product_grams`, `blank_grams`, `ingot_use`, `shaped`, `patterned`, `completed`.
 - `smithing/ingots.rs`: `ingot_of`, `check_weld`, `weld_ingot`, `alloy_of`, `alloy_ingot`.
 - `smithing/order.rs`: `SmithingOrder`, `SmithWork`.
-- `smithing/smithy.rs`: `Smithy`, `Inventory::{smith_tool, smith_step, has_smiths_hammer, has_tongs}`.
+- `smithing/smithy.rs`: `Smithy`, `Inventory::{smith_tool, smith_step, has_smiths_hammer, has_tongs}`. The smith's hammer may be in a hand.
 - `smithing/order_check.rs`: `OrderRefused`, `SmithInputs`, `SmithChecked`, `Inventory::check_smithing`; `order_make.rs` (shaping and finishing checked), `order_ingots.rs` (welding and alloying checked).
 - `smithing/learn.rs`: `SMITH_PRACTICE`, `learn_sub_skills`. Tests in `order_tests.rs`; parts (PR 5) in `parts_tests.rs`.
 
