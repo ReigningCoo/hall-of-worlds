@@ -15,6 +15,7 @@ pub(super) const CHICKEN: Kind = Kind {
         root: 1.0,
         taper: 1.7,
         throat: 0.0,
+        back: 1.0,
         sway: 0.03,
         skull: [0.92, 0.95, 1.0],
         boots: 0.0,
@@ -37,6 +38,7 @@ pub(super) const CHICKEN: Kind = Kind {
         disc: false,
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         colour: YELLOW,
         thick: 1.15,
@@ -57,6 +59,7 @@ pub(super) const CHICKEN: Kind = Kind {
         fingers: 0.1,
         swept: 0.0,
         bars: false,
+        even: false,
     },
 };
 
@@ -85,6 +88,7 @@ pub(super) const TURKEY: Kind = Kind {
         ..CHICKEN.eye
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         colour: [172, 124, 112],
         thick: 1.1,
@@ -129,6 +133,7 @@ pub(super) const GUINEAFOWL: Kind = Kind {
         ..CHICKEN.eye
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         colour: [74, 70, 72],
         thick: 1.0,
@@ -175,6 +180,7 @@ pub(super) const PIGEON: Kind = Kind {
         ..CHICKEN.eye
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         colour: [196, 74, 74],
         thick: 1.15,
@@ -195,6 +201,7 @@ pub(super) const PIGEON: Kind = Kind {
         fingers: 0.0,
         swept: 0.35,
         bars: true,
+        even: false,
     },
 };
 
@@ -226,6 +233,7 @@ pub(super) const QUAIL: Kind = Kind {
         ..CHICKEN.eye
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         colour: [206, 164, 132],
         thick: 1.1,

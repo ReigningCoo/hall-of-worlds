@@ -123,6 +123,8 @@
     (kind: Owl, biomes: [BorealForest, SeasonalForest, TemperateRainforest, Woodland], rarity: Uncommon, pack: (1, 1)),
     (kind: Owl, biomes: [Tundra, TropicalRainforest], rarity: Rare, pack: (1, 1)),
     (kind: Vulture, biomes: [Savanna, Desert], warmth: Hot, rarity: Uncommon, pack: (2, 4)),
+    // Mute swans: a pair on the water of the milder lands, near its edge.
+    (kind: MuteSwan, biomes: [Grassland, Woodland, SeasonalForest, TemperateRainforest], place: ByWater, rarity: Common, pack: (2, 2)),
     (kind: Bat, biomes: [TropicalRainforest], rarity: Uncommon, pack: (3, 6)),
     // Centaur herds on the open plains.
     (kind: Centaur, biomes: [Grassland, Savanna], rarity: Uncommon, pack: (3, 5)),

@@ -382,6 +382,10 @@ creature-goose = { $count ->
    *[other] geese
 }
 creature-guineafowl = guineafowl
+creature-mute-swan = { $count ->
+    [one] mute swan
+   *[other] mute swans
+}
 creature-halfling = { $count ->
     [one] halfling
    *[other] halflings

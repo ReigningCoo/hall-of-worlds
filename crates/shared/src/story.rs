@@ -60,11 +60,13 @@ fn is_people(kind: CreatureKind) -> bool {
     match kind {
         Alpaca | BactrianCamel | Boar | Cattle | Chicken | Coo | Deer | Donkey | Dromedary
         | Duck | Fox | Goat | Goose | Guineafowl | Hare | Horse | Llama | Mule | MuscovyDuck
-        | Pig | Pigeon | Quail | Rabbit | Reindeer | Sheep | Turkey | WaterBuffalo | Wolf | Yak
-        | GiantAnt | Bear | Leopard | Lion | Lynx | Tiger | Antelope | Bison | Elk | Hyena
-        | Jackal | WildDog | Crocodile | GiantLizard | Tortoise | GiantScorpion | GiantSpider
-        | GiantBeetle | GiantCentipede | Python | Viper | Ooze | Slime | FloatingEye | Bat
-        | Crow | Eagle | Hawk | Owl | Raven | Vulture | Fish | Eel | Shark => false,
+        | MuteSwan | Pig | Pigeon | Quail | Rabbit | Reindeer | Sheep | Turkey | WaterBuffalo
+        | Wolf | Yak | GiantAnt | Bear | Leopard | Lion | Lynx | Tiger | Antelope | Bison | Elk
+        | Hyena | Jackal | WildDog | Crocodile | GiantLizard | Tortoise | GiantScorpion
+        | GiantSpider | GiantBeetle | GiantCentipede | Python | Viper | Ooze | Slime
+        | FloatingEye | Bat | Crow | Eagle | Hawk | Owl | Raven | Vulture | Fish | Eel | Shark => {
+            false
+        }
         Beggar | Birdfolk | Centaur | Drider | Dwarf | Elf | Giant | Goblin | Halfling | Human
         | Kobold | Lizardfolk | Minotaur | Orc | ScorpionMan => true,
     }

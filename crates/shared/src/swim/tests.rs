@@ -234,3 +234,19 @@ fn a_fish_can_be_struck_on_its_forebody_flanks_and_head() {
     }
     assert!(parts.iter().all(|part| part.high > part.low));
 }
+
+#[test]
+fn a_swan_walks_and_swims_on_the_water_alike() {
+    let level = river();
+    let footing = crate::mob::kind_footing(CreatureKind::MuteSwan);
+    assert_eq!(footing, Footing::Swims);
+    assert!(paddles(CreatureKind::MuteSwan) && !swims(CreatureKind::MuteSwan));
+    // From one bank to the other, a cell at a time, and back.
+    for x in 1..9 {
+        assert_eq!(east(&level, footing, (x, 2)), Some((x + 1, 2)));
+        assert_eq!(west(&level, footing, (x + 1, 2)), Some((x, 2)));
+    }
+    // Never lava.
+    let lava = room(&[(4, Cell::Lava), (5, Cell::Lava)]);
+    assert_eq!(east(&lava, footing, (3, 2)), None);
+}

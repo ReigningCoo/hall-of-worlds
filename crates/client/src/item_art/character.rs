@@ -77,10 +77,7 @@ pub fn character_look_at(
         return Some(Look::Body {
             layout: Box::new(layout),
             height: layout.spine.base[1],
-            colours: match stage {
-                Stage::Young => down::in_down(kind, colours),
-                _ => colours,
-            },
+            colours: down::at_stage(kind, stage, colours),
             hair,
             // Tack (`shared::tack`): its only thing drawn yet.
             tack: worn.iter().find_map(|worn| match &worn.form {

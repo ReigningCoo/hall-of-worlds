@@ -14,6 +14,7 @@ pub(super) const CROW: Kind = Kind {
         root: 1.0,
         taper: 2.3,
         throat: 0.0,
+        back: 1.0,
         sway: 0.0,
         skull: [1.0, 0.92, 1.1],
         boots: 0.15,
@@ -36,6 +37,7 @@ pub(super) const CROW: Kind = Kind {
         disc: false,
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         colour: BLACK,
         thick: 1.1,
@@ -56,6 +58,7 @@ pub(super) const CROW: Kind = Kind {
         fingers: 0.7,
         swept: 0.0,
         bars: false,
+        even: false,
     },
 };
 
@@ -108,6 +111,7 @@ pub(super) const VULTURE: Kind = Kind {
         root: 1.0,
         taper: 3.4,
         throat: 0.0,
+        back: 1.0,
         sway: -0.12,
         skull: [0.72, 0.72, 1.15],
         boots: 0.35,
@@ -130,6 +134,7 @@ pub(super) const VULTURE: Kind = Kind {
         disc: false,
     },
     ruff: Some([232, 222, 204]),
+    mask: None,
     legs: Legs {
         colour: [138, 130, 126],
         thick: 1.2,
@@ -150,5 +155,6 @@ pub(super) const VULTURE: Kind = Kind {
         fingers: 1.0,
         swept: -0.35,
         bars: false,
+        even: false,
     },
 };

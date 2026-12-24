@@ -104,6 +104,7 @@ use herbs::{
 };
 pub use inn_way_click::InnWayClicked;
 use lights::sync_lights;
+pub(crate) use liquid::SURFACE_DROP;
 pub use parts::Shown;
 use parts::{
     DungeonScene, MemoryPart, SeeThroughPart, SolidPart, StairsThroughPart, SurfaceMaterials,

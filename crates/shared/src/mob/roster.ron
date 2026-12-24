@@ -83,6 +83,9 @@
     (kind: Owl, bits: [28, 29]),
     (kind: Vulture, bits: [6, 20]),
     (kind: Bat, bits: [3, 12]),
+    // Mute swans with the fish, on most planets (7, 11, 23), and the deer and
+    // foxes of the mild woods (17, 28).
+    (kind: MuteSwan, bits: [7, 17, 23]),
     // Fish, eels and sharks (Bestiary plan PR 20): fish on three of the
     // quietest bits, so most planets have them (7, 11, 23); eels with the
     // fish and the crocodiles of the rivers (7, 15); sharks with the fish and

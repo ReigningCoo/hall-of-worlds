@@ -7,6 +7,7 @@
 mod act_api;
 mod action;
 mod apply;
+mod busking;
 #[cfg(feature = "debug-api")]
 mod debug_api;
 mod fall;
@@ -19,6 +20,7 @@ mod idle;
 mod pose;
 mod posture;
 mod stride;
+mod swan;
 mod wobble;
 
 use bevy::prelude::*;
@@ -40,6 +42,7 @@ impl Plugin for AnimationPlugin {
                     action::pick_up_at_once,
                     action::notice_flinches,
                     action::notice_shakes,
+                    busking::mind_busking,
                 )
                     .before(apply::animate)
                     .after(View3dSystems::Place),

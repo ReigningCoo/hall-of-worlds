@@ -2,7 +2,7 @@
 //! it (water, the open sea, roads, open ground), the den a pack or herd
 //! gathers round, and the cells its members may start on: open ground for
 //! most, water for swimmers (Bestiary plan PR 20: fish, eels and sharks,
-//! `shared::swim`).
+//! `shared::swim`), and the water by the bank for swans.
 
 use super::wild::TRIES;
 use super::wild_shares::Around;
@@ -10,7 +10,7 @@ use crate::clearance::swims_in;
 use crate::creature::CreatureKind;
 use crate::dungeon::{Cell, Level};
 use crate::livestock::Place;
-use crate::swim::swims;
+use crate::swim::{paddles, swims};
 
 /// How far a pack's members start from its den, in cells each way.
 pub(super) const SPREAD: i64 = 3;
@@ -32,7 +32,7 @@ pub(super) fn open(level: &Level, x: i64, y: i64) -> bool {
 /// water for one of the open sea), else open ground.
 pub(super) fn starts_on(level: &Level, kind: CreatureKind, x: i64, y: i64) -> bool {
     level.contains(x, y)
-        && match swims(kind) {
+        && match swims(kind) || paddles(kind) {
             true => swims_in(level, x, y),
             false => open(level, x, y),
         }
@@ -73,7 +73,7 @@ pub(super) fn den(
     roll: &impl Fn(i64) -> u64,
 ) -> Option<(i64, i64)> {
     let (min_x, min_y, width, height) = level.bounds();
-    if swims(kind) {
+    if swims(kind) || paddles(kind) {
         return water_den(level, kind, place, roll);
     }
     let by_water = |x: i64, y: i64| {
@@ -88,8 +88,8 @@ pub(super) fn den(
 }
 
 /// A swimmer's den: one of the cells it may swim in (deep water for one of
-/// the open sea), picked among them all, as a river may be only a thread
-/// across the block.
+/// the open sea, near the bank for swans), picked among them all, as a river
+/// may be only a thread across the block.
 fn water_den(
     level: &Level,
     kind: CreatureKind,
@@ -100,7 +100,13 @@ fn water_den(
     let cells: Vec<(i64, i64)> = (min_y..min_y + height)
         .flat_map(|y| (min_x..min_x + width).map(move |x| (x, y)))
         .filter(|&(x, y)| starts_on(level, kind, x, y))
+        .filter(|&(x, y)| !paddles(kind) || by_the_bank(level, x, y))
         .filter(|&(x, y)| place != Place::Sea || level.cell(x, y).is_deep_water())
         .collect();
     (!cells.is_empty()).then(|| cells[(roll(2) % cells.len() as u64) as usize])
+}
+
+/// Whether open ground is within a pack's spread of this cell.
+fn by_the_bank(level: &Level, x: i64, y: i64) -> bool {
+    (-SPREAD..=SPREAD).any(|dy| (-SPREAD..=SPREAD).any(|dx| open(level, x + dx, y + dy)))
 }

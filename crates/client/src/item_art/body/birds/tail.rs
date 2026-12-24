@@ -10,7 +10,8 @@ use shared::body::{Layout, Tail};
 use super::super::trunk::Axes;
 use super::super::{Shaped, skin};
 use super::kinds::Kind;
-use super::sheet::{Point, Sheet};
+use super::sheet::{BELOW, Point, Sheet};
+use super::wing::EVEN;
 
 /// Feathers in a trailing tail and in an upright fan.
 const TRAILING: usize = 7;
@@ -93,8 +94,12 @@ fn trailing(feathers: &mut Shaped, layout: &Layout, long: f32) {
                 .to_vec()
         })
         .collect();
-    let shade = |column: usize, row: usize| tail.light[row] - [0, 12][column / 2 % 2];
-    Sheet(columns).add(feathers, wide * 0.12, &[0, 1, 3], shade);
+    let even = Kind::of(layout).wing.even;
+    let shade = |column: usize, row: usize| match even {
+        true => EVEN[column / 2 % 2],
+        false => tail.light[row] - [0, 12][column / 2 % 2],
+    };
+    Sheet(columns).add(feathers, wide * 0.12, (&[0, 1, 3], BELOW), shade);
 }
 
 /// A half circle of feathers leaning a little back.
@@ -118,7 +123,7 @@ fn fan(feathers: &mut Shaped, layout: &Layout, long: f32) {
         })
         .collect();
     let shade = |column: usize, row: usize| [206, 124, 255][row] - [0, 14][column / 2 % 2];
-    Sheet(columns).add(feathers, long * 0.02, &[0, 1, 3], shade);
+    Sheet(columns).add(feathers, long * 0.02, (&[0, 1, 3], BELOW), shade);
 }
 
 /// Long narrow feathers up and back, over the top and down past where they began.
@@ -151,6 +156,6 @@ fn sickles(feathers: &mut Shaped, layout: &Layout, long: f32) {
             })
             .collect();
         let light = [255, 226][at % 2];
-        Sheet(columns).add(feathers, wide * 0.24, &[0, 1, 2], |_, _| light);
+        Sheet(columns).add(feathers, wide * 0.24, (&[0, 1, 2], BELOW), |_, _| light);
     }
 }

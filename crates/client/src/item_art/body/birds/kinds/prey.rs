@@ -16,6 +16,7 @@ pub(super) const HAWK: Kind = Kind {
         root: 1.0,
         taper: 2.1,
         throat: 0.0,
+        back: 1.0,
         sway: 0.0,
         skull: [1.15, 0.98, 1.2],
         boots: 0.25,
@@ -38,6 +39,7 @@ pub(super) const HAWK: Kind = Kind {
         disc: false,
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         colour: YELLOW,
         thick: 1.2,
@@ -58,6 +60,7 @@ pub(super) const HAWK: Kind = Kind {
         fingers: 0.45,
         swept: -0.1,
         bars: false,
+        even: false,
     },
 };
 
@@ -88,6 +91,7 @@ pub(super) const EAGLE: Kind = Kind {
         ..HAWK.eye
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         thick: 1.35,
         claws: 1.8,
@@ -108,6 +112,7 @@ pub(super) const EAGLE: Kind = Kind {
         fingers: 1.0,
         swept: -0.35,
         bars: false,
+        even: false,
     },
 };
 
@@ -122,6 +127,7 @@ pub(super) const OWL: Kind = Kind {
         root: 0.95,
         taper: 0.9,
         throat: 0.0,
+        back: 1.0,
         sway: 0.0,
         skull: [1.72, 1.02, 1.75],
         boots: 1.0,
@@ -144,6 +150,7 @@ pub(super) const OWL: Kind = Kind {
         disc: true,
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         colour: [186, 164, 126],
         thick: 1.3,
@@ -164,5 +171,6 @@ pub(super) const OWL: Kind = Kind {
         fingers: 0.15,
         swept: -0.15,
         bars: false,
+        even: false,
     },
 };

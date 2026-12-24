@@ -35,6 +35,7 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::Duck
         | CreatureKind::MuscovyDuck
         | CreatureKind::Goose
+        | CreatureKind::MuteSwan
         | CreatureKind::Turkey
         | CreatureKind::Guineafowl
         | CreatureKind::Pigeon
@@ -105,6 +106,7 @@ pub(super) fn picture_size(kind: CreatureKind) -> TokenSize {
         | CreatureKind::Duck
         | CreatureKind::MuscovyDuck
         | CreatureKind::Goose
+        | CreatureKind::MuteSwan
         | CreatureKind::Turkey
         | CreatureKind::Guineafowl
         | CreatureKind::Pigeon

@@ -39,6 +39,10 @@ One sheet a wing, 12 feathers in rows of coverts over flight feathers, is both t
 
 To change how every open wing looks, change `spread`; how one kind's does, its `Wing` row (`arm`, `tip`, `broad`, `round`, `fingers`, `swept`, `bars`), whose `swept` reaches the animation as `Rig::swept`.
 
+### The mute swan
+
+A creature of its own, asked for by the owner on 2026-12-23. `birds/kinds/swan.rs`: `MUTE_SWAN` and `CYGNET` (no knob: a slate bill and grey legs; half-grown ones too, whose knob `Layout::of_stage` leaves off). Tuned to the owner's photos: `Build::back` heaps the back its folded wings lie on, `birds/mask.rs` is the bare black skin from the bill to the eyes. A knob takes its cere's colour. `character/down.rs`'s `at_stage` gives cygnets fawn-grey down, half-grown ones dusty grey-brown feathers; a grown one is one colour all over (`Wing::even`: no darker flight feathers; owner). Its poses are `client: animation`'s `swan.rs`: `afloat` sits it in the water, `swan/raised.rs` arches its wings over its back (busking), and it beats them as it strikes, lunging (`swan/lunge.rs`); `busking.rs` says when.
+
 ### The bat
 
 `birds/bat.rs`: its `Kind`, its skin with great cupped ears (`details/ears.rs`) and its feet. Its body is a bird's with a round rump, its head and face an animal's (`details/face.rs`'s `Kind::Bat`). `birds/membrane.rs`: its wings, one thin sheet a side on the same columns and bones as a bird's, its edge drawn in between three fingers and the ankle (`drawn_in`), with the arm and fingers as rods (`rod`) and a thumb claw.

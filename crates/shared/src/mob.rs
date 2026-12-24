@@ -19,6 +19,7 @@ mod blobs;
 mod camp;
 mod caught;
 mod chosen;
+mod family;
 mod gear;
 mod hands;
 mod health_seen;

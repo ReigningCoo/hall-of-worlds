@@ -72,8 +72,9 @@ fn a_river_has_fish_and_eels_in_it_but_no_sharks() {
         assert_ne!(mob.kind, Shark, "a shark up a river");
     }
     assert!(swimmers.iter().any(|mob| mob.kind == Eel), "no eels");
-    // Those on the land stay on the land.
-    for mob in mobs.iter().filter(|mob| !swims(mob.kind)) {
+    // Those on the land stay on the land, but for swans.
+    let land = |mob: &&Spawn| !swims(mob.kind) && !crate::swim::paddles(mob.kind);
+    for mob in mobs.iter().filter(land) {
         assert!(!river.cell(mob.position.0, mob.position.1).is_wet());
     }
 }

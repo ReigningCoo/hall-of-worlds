@@ -7,7 +7,7 @@ use super::blobs::{OOZE, SLIME};
 use super::fishes::{EEL, FISH, SHARK};
 use super::guesses::{PERSON, medians};
 use super::livestock::{GOAT, PIG, SHEEP, WATER_BUFFALO, YAK};
-use super::livestock_birds::{DUCK, GOOSE, GUINEAFOWL, MUSCOVY_DUCK, PIGEON, QUAIL, TURKEY};
+use super::livestock_birds::{DUCK, GOOSE, GUINEAFOWL, HEN, MUSCOVY_DUCK, PIGEON, QUAIL, TURKEY};
 use super::livestock_more::{
     ALPACA, BACTRIAN_CAMEL, DONKEY, DROMEDARY, LLAMA, MULE, RABBIT, REINDEER,
 };
@@ -20,7 +20,7 @@ use super::reptiles::{CROCODILE, GIANT_LIZARD, TORTOISE};
 use super::serpents::{PYTHON, VIPER};
 use super::taurs::{DRIDER, SCORPION_MAN};
 use super::vermin::{GIANT_BEETLE, GIANT_CENTIPEDE};
-use super::wild_birds::{BAT, CROW, EAGLE, HAWK, OWL, RAVEN, VULTURE};
+use super::wild_birds::{BAT, CROW, EAGLE, HAWK, MUTE_SWAN, OWL, RAVEN, VULTURE};
 use super::woodland::{BOAR, DEER, FOX, HARE};
 use super::{BodyPart, CreatureDef, CreatureKind, Layer, Location, Size};
 use crate::sheet::{Ability, Trait};
@@ -122,10 +122,8 @@ pub(super) const CENTAUR: [BodyPart; 11] = [
 impl CreatureKind {
     pub const fn def(self) -> CreatureDef {
         use crate::sheet::Attribute::Agility;
-        use Ability::{Flutter, Kick, NightVision, Trample};
-        use Trait::{
-            Beard, CoatColour, FeatherColour, HairColour, HairStyle, Height, Markings, SkinShade,
-        };
+        use Ability::{Kick, NightVision, Trample};
+        use Trait::{Beard, CoatColour, HairColour, HairStyle, Height, Markings, SkinShade};
         match self {
             Self::Birdfolk => BIRDFOLK,
             Self::Cattle => CATTLE,
@@ -196,6 +194,7 @@ impl CreatureKind {
             Self::Owl => OWL,
             Self::Raven => RAVEN,
             Self::Vulture => VULTURE,
+            Self::MuteSwan => MUTE_SWAN,
             Self::Fish => FISH,
             Self::Eel => EEL,
             Self::Shark => SHARK,
@@ -215,21 +214,7 @@ impl CreatureKind {
                 abilities: &[Kick, Trample],
                 looks: &[HairColour, HairStyle, Beard, SkinShade, CoatColour, Height],
             },
-            Self::Chicken => CreatureDef {
-                name: "Chicken",
-                weight: 2_500,
-                size: Size::Tiny,
-                inventory: (2, 2),
-                body: &CHICKEN,
-                speed: 70,
-                uses_stairs: false,
-                playable: false,
-                attributes: medians(10, 80, 20, 10),
-                bonus_set: &[],
-                skills: &[("gathering/foraging", 27_000)],
-                abilities: &[Flutter],
-                looks: &[FeatherColour, Markings],
-            },
+            Self::Chicken => HEN,
             Self::Giant => CreatureDef {
                 name: "Giant",
                 weight: 1_500_000,

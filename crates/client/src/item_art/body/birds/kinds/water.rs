@@ -15,6 +15,7 @@ pub(super) const DUCK: Kind = Kind {
         root: 0.95,
         taper: 2.6,
         throat: 0.0,
+        back: 1.0,
         sway: 0.07,
         skull: [0.95, 1.0, 1.1],
         boots: 0.0,
@@ -36,6 +37,7 @@ pub(super) const DUCK: Kind = Kind {
         ..CHICKEN.eye
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         colour: ORANGE,
         thick: 1.15,
@@ -56,6 +58,7 @@ pub(super) const DUCK: Kind = Kind {
         fingers: 0.0,
         swept: 0.3,
         bars: false,
+        even: false,
     },
 };
 
@@ -82,6 +85,7 @@ pub(super) const MUSCOVY_DUCK: Kind = Kind {
         ..DUCK.eye
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         colour: [84, 78, 70],
         ..DUCK.legs
@@ -129,6 +133,7 @@ pub(super) const GOOSE: Kind = Kind {
         ..DUCK.eye
     },
     ruff: None,
+    mask: None,
     legs: Legs {
         colour: ORANGE,
         thick: 1.2,
@@ -149,5 +154,6 @@ pub(super) const GOOSE: Kind = Kind {
         fingers: 0.15,
         swept: 0.12,
         bars: false,
+        even: false,
     },
 };

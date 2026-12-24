@@ -10,6 +10,7 @@ use super::bat::BAT;
 
 mod kept;
 mod prey;
+mod swan;
 mod water;
 mod wild;
 
@@ -19,6 +20,8 @@ pub(in crate::item_art) struct Kind {
     pub(super) eye: Eye,
     /// Pale down in a ring round the foot of a bare neck (`ruff.rs`).
     pub(super) ruff: Option<[u8; 3]>,
+    /// Bare skin from the bill to the eyes (`mask.rs`).
+    pub(super) mask: Option<[u8; 3]>,
     pub(super) legs: Legs,
     pub(super) tail: Tail,
     pub(super) wing: Wing,
@@ -38,6 +41,8 @@ pub(in crate::item_art::body) struct Build {
     pub(in crate::item_art::body) taper: f32,
     /// How shaggy its throat is, in the neck's thickness.
     pub(in crate::item_art::body) throat: f32,
+    /// How high its back is, heaped with the feathers its folded wings lie on.
+    pub(in crate::item_art::body) back: f32,
     /// How far the neck bends in an S, as a share of its length.
     pub(in crate::item_art::body) sway: f32,
     /// The skull's width, its height above its line and how full its brow is.
@@ -58,7 +63,7 @@ pub(super) struct Beak {
     pub(super) flat: bool,
     pub(super) colour: [u8; 3],
     pub(super) tip: [u8; 3],
-    /// The bare skin round its base.
+    /// The bare skin round its base, and a knob's colour over it.
     pub(super) cere: Option<[u8; 3]>,
 }
 
@@ -113,6 +118,8 @@ pub(super) struct Wing {
     pub(super) swept: f32,
     /// Two dark bars over the folded wing.
     pub(super) bars: bool,
+    /// Its feathers, and its tail's, all but as light as its body.
+    pub(super) even: bool,
 }
 
 impl Build {
@@ -133,6 +140,8 @@ impl Kind {
             Some(CreatureKind::Duck) => &water::DUCK,
             Some(CreatureKind::MuscovyDuck) => &water::MUSCOVY_DUCK,
             Some(CreatureKind::Goose) => &water::GOOSE,
+            Some(CreatureKind::MuteSwan) if layout.parts.knob == 0 => &swan::CYGNET,
+            Some(CreatureKind::MuteSwan) => &swan::MUTE_SWAN,
             Some(CreatureKind::Turkey) => &kept::TURKEY,
             Some(CreatureKind::Guineafowl) => &kept::GUINEAFOWL,
             Some(CreatureKind::Pigeon) => &kept::PIGEON,

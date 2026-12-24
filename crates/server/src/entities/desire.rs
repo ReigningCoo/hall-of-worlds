@@ -11,6 +11,7 @@
 //! a pet told to fetch coins goes for coins only, for its owner (`fetch`).
 
 mod armour;
+mod bully;
 mod fetch;
 mod have;
 mod into_gear;

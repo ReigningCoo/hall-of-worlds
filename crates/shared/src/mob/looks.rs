@@ -15,7 +15,7 @@ use crate::sheet::{Appearance, Trait};
 /// dark cross, mules mostly pale-pointed and reindeer mostly pale-necked. Cocks
 /// mostly have hackles, drakes a green head and quail their sex's breast; ducks
 /// are mostly white or mallard, turkeys white or bronze, guineafowl pearl grey and
-/// pigeons blue-grey with a shining neck.
+/// pigeons blue-grey with a shining neck. One mute swan in 200 is black.
 const WEIGHTS: &[(CreatureKind, Trait, &[u64])] = &[
     (CreatureKind::Coo, Trait::CoatColour, &[60, 22, 6, 6, 3, 3]),
     (
@@ -47,6 +47,7 @@ const WEIGHTS: &[(CreatureKind, Trait, &[u64])] = &[
     (CreatureKind::Guineafowl, Trait::Markings, &[4, 1]),
     (CreatureKind::Pigeon, Trait::FeatherColour, &[5, 2, 1, 1, 1]),
     (CreatureKind::Pigeon, Trait::Markings, &[1, 4, 1]),
+    (CreatureKind::MuteSwan, Trait::FeatherColour, &[199, 1]),
     (CreatureKind::Quail, Trait::FeatherColour, &[6, 1, 1, 1]),
     (CreatureKind::Quail, Trait::Markings, &[1, 4, 4]),
 ];

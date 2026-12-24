@@ -4,7 +4,8 @@
 //! `MobRecord::gear` (`into_gear`), what it let go of falling at its feet,
 //! and the mob worked out again (`Mob::regear`). Everyone who sees it sees
 //! it stoop (`Busy::PickUp`). A scavenger with nothing there worth it eats
-//! off a body at the place instead (`scavenge`). With nothing there worth it,
+//! off a body at the place instead (`scavenge`). One of a race that bullies
+//! its own kind may peck another by the food (`bully`). With nothing there worth it,
 //! or no gear kept (developer tools' mobs), it passes the bag over a while.
 
 use shared::behaviour::Behaviours;
@@ -13,6 +14,7 @@ use shared::protocol::Busy;
 
 use super::super::Mob;
 use super::super::gear::record_of;
+use super::bully::bully;
 use super::have::Have;
 use super::into_gear::into_gear;
 use super::scavenge::{EATING, eat, take_cut};
@@ -32,8 +34,9 @@ pub(in crate::entities) fn take_up(
         if super::fetch::fetch_one(world, &one) {
             continue;
         }
-        if !take_one(world, &one, (behaviours, grimoire), tick)
-            && !scavenge_one(world, &one, behaviours, tick)
+        if take_one(world, &one, (behaviours, grimoire), tick) {
+            bully(world, &one, behaviours, tick);
+        } else if !scavenge_one(world, &one, behaviours, tick)
             && let Some(mob) = mob_mut(world, one.place, one.mob)
         {
             mob.passed_over = Some((one.at, tick + PASS_OVER));
