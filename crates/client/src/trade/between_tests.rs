@@ -53,6 +53,7 @@ fn between(mine: Vec<Offer>, theirs: Vec<Offer>, locked: (bool, bool)) -> Betwee
             locked: locked.1,
         },
         hireling: false,
+        version: 0,
     }
 }
 
@@ -200,4 +201,52 @@ fn each_side_is_placed_where_it_was_put_and_the_middle_says_who_gains() {
     assert_eq!(said.theirs, copper_shown(total(&theirs)));
     assert!(said.theirs > 0);
     assert_eq!(said.difference, None, "no coins change hands");
+}
+
+/// What the own side and theirs are worth, `mine` offered from what is
+/// `carried` and `theirs` found among `offered`.
+fn worths(mine: Offer, carried: Inventory, theirs: Offer, offered: &[Item]) -> (u64, u64) {
+    let deal = between(vec![mine], vec![theirs], (false, false));
+    let trading = Trading {
+        with: Some(deal.with),
+        between: Some(deal),
+        ..Trading::default()
+    };
+    let said = sums(&trading, &Carried(carried), offered);
+    (said.own, said.theirs)
+}
+
+#[test]
+fn a_part_offered_is_worth_that_part() {
+    let coins = Item {
+        count: 40,
+        ..Item::new(Id::for_test(1), ItemKind::SilverCoin)
+    };
+    let one = Item {
+        count: 1,
+        ..coins.clone()
+    };
+    // Swords on one another: each offered alone, wherever it lies.
+    let mut swords = Item::new(Id::for_test(2), ItemKind::Sword);
+    let alone = swords.clone();
+    let above = [3, 4].map(|n| Item::new(Id::for_test(n), ItemKind::Sword));
+    swords.above = above.to_vec();
+    let sword = copper_shown(total(&alone));
+    let mut carried = Inventory::default();
+    for item in [coins, swords.clone()] {
+        let new_id = &mut || Id::NOBODY;
+        (carried.give(item, shared::item::StackLimits::NONE, new_id)).unwrap();
+    }
+    let theirs = offer(&swords, 0);
+    let stock = std::slice::from_ref(&swords);
+    let (own, their) = worths(offer(&one, 0), carried.clone(), theirs, stock);
+    assert_eq!(own, copper_shown(total(&one)), "one coin of forty");
+    assert_eq!(their, sword, "the bottom one alone");
+    for n in [2, 3] {
+        let mine = Offer {
+            item: Id::for_test(n),
+            ..theirs
+        };
+        assert_eq!(worths(mine, carried.clone(), theirs, stock).0, sword);
+    }
 }

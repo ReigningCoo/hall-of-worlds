@@ -10,7 +10,7 @@
 use bevy::prelude::*;
 use shared::item::Item;
 use shared::protocol::{ClientMessage, TradeAsk};
-use shared::trade::Between;
+use shared::trade::{Between, Share, Side};
 use shared::value::{FINE_PER_COPPER, copper_shown, total};
 
 use super::state::TradeWindow;
@@ -46,17 +46,16 @@ pub(super) fn sums(trading: &Trading, carried: &Carried, offered: &[Item]) -> Su
     }
 }
 
-/// With a character: each side's worth; no coins change hands.
+/// With a character: each side's worth, as much of each thing as is offered;
+/// no coins change hands.
 fn between_sums(between: &Between, carried: &Carried, offered: &[Item]) -> Sums {
-    let worth = |side: &shared::trade::Side, find: &dyn Fn(shared::id::Id) -> Option<u64>| {
-        let found = side.offers.iter().filter_map(|offer| find(offer.item));
-        copper_shown(found.sum())
+    let worth = |side: &Side, find: &dyn Fn(Share) -> Option<Item>| {
+        let found = (side.offers.iter()).filter_map(|offer| find(offer.share()));
+        copper_shown(found.map(|item| total(&item)).sum())
     };
-    let own = worth(&between.mine, &|id| carried.0.find(id).map(total));
-    let find_theirs = |id| offered.iter().find(|item| item.id == id).map(total);
     Sums {
-        own,
-        theirs: worth(&between.theirs, &find_theirs),
+        own: worth(&between.mine, &|share| carried.0.share_of(share)),
+        theirs: worth(&between.theirs, &|share| share.among(offered)),
         difference: None,
     }
 }

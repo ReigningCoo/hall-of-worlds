@@ -25,6 +25,26 @@ impl Share {
         Self { item, count: 1 }
     }
 
+    /// This share of `item`: it alone, without what is above it, and as many
+    /// as the share's.
+    fn of(self, item: &Item) -> Item {
+        let mut alone = item.clone();
+        alone.above.clear();
+        if alone.is_counted() {
+            alone.count = self.count;
+        }
+        alone
+    }
+
+    /// This share among things told of by the server (the other side's), also
+    /// one inside a stack.
+    pub fn among(self, items: &[Item]) -> Option<Item> {
+        let mut members = items.iter().flat_map(Item::members);
+        members
+            .find(|one| one.id == self.item)
+            .map(|one| self.of(one))
+    }
+
     /// All of `item` as it lies: each member of a stack, or the whole count
     /// of a counted one.
     pub fn whole(item: &Item) -> Vec<Self> {
@@ -59,12 +79,7 @@ impl Inventory {
         if !item.is_counted() && share.count != 1 {
             return None;
         }
-        let mut alone = item.clone();
-        alone.above.clear();
-        if alone.is_counted() {
-            alone.count = share.count;
-        }
-        Some(alone)
+        Some(share.of(item))
     }
 
     /// A share taken out of what is carried (with all in it): lifted out of

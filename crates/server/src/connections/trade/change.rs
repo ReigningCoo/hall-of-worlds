@@ -46,7 +46,8 @@ pub(super) fn changed(
         TradeAsk::Complete | TradeAsk::Close | TradeAsk::Clear => {}
         // Trades with characters', and the receive box's (`trade.rs`).
         TradeAsk::Offer(_)
-        | TradeAsk::Lock(_)
+        | TradeAsk::Lock { .. }
+        | TradeAsk::Unlock
         | TradeAsk::Answer { .. }
         | TradeAsk::Take(_)
         | TradeAsk::TakeAll => return Err(Refusal::NotHere),

@@ -19,6 +19,8 @@
 //! - What is sold or offered is a share of what is carried (`share.rs`): an
 //!   item even from inside a stack, or a number from a counted one, followed
 //!   as the inventory is stacked and sorted.
+//! - Any change to either side, or to anything offered (`unchanged.rs`),
+//!   unlocks both, and locking in names the trade's version it is for.
 //! - The Way Inn's barkeeps sell a short menu of drinks as a shop does
 //!   (`bar.rs`).
 
@@ -33,6 +35,7 @@ mod received;
 mod settle;
 mod share;
 mod shop_trade;
+mod unchanged;
 
 pub use bar::{BAR_SHOP, bar_menu};
 pub use between::{Between, Offer, SIDE_CELLS, Side, for_trade};
@@ -44,6 +47,7 @@ pub use received::{Place, Received, TradingSetting};
 pub use settle::{HAGGLE_PERCENT, Payment, TIP_PERCENT, TRADE_PRACTICE, due, haggle_room, judge};
 pub use share::{Share, follow_shares};
 pub use shop_trade::{Refusal, ShopTrade, Totals, for_sale};
+pub use unchanged::unchanged;
 
 use crate::spot::{CELL_SPAN, Spot};
 
@@ -75,3 +79,5 @@ mod buying_tests;
 mod share_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod unchanged_tests;

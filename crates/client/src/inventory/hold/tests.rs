@@ -253,6 +253,10 @@ fn a_container_on_another_pours_into_it() {
             allowed: true
         }
     );
+    // Thrown away, it pours nowhere.
+    assert!(inventory.to_bin(id(1)));
+    let aim = target(&inventory, held(1), on_cup, LIMITS);
+    assert!(!matches!(aim, Target::Pour { .. }), "{aim:?}");
 }
 
 #[test]

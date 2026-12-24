@@ -3,7 +3,7 @@
 //! (`deal_open.rs`, `deal_change.rs`), then every trade kept honest. One whose
 //! other side has gone, closed, left the level or walked out of reach ends
 //! with nothing moved; something offered but no longer carried is taken off
-//! its side, unlocking it.
+//! its side, and any change to what is offered unlocks both (`deal_version.rs`).
 
 use bevy::prelude::*;
 use shared::id::Id;
@@ -11,6 +11,7 @@ use shared::protocol::TradeEnd;
 use shared::trade::{REACH_CELLS, for_trade, in_reach};
 
 use super::deal_tell::tell_pair;
+use super::deal_version::moved_on;
 use super::{DealAsk, DealState, end};
 use crate::connections::{Client, Phase};
 use crate::{ServerWorld, ServerWorlds};
@@ -124,7 +125,9 @@ fn keep_dealing(clients: &mut [Client], world: &mut ServerWorld, i: usize) {
     // What has gone drops out, a count beyond what is carried is cut.
     let followed = dealing.side.follow(carried, carried);
     gone.iter().for_each(|&item| dealing.side.take_back(item));
-    if gone.is_empty() && !followed && !held_changed {
+    // Anything in what is offered counts too: a bag emptied, a flask drunk.
+    let moved = j.is_some_and(|j| moved_on(clients, i, j));
+    if gone.is_empty() && !followed && !held_changed && !moved {
         return;
     }
     tell_pair(clients, i, j);

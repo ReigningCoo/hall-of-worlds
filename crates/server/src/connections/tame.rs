@@ -94,6 +94,10 @@ pub(crate) fn land_tame(
     let (true, Some(wild)) = (reached, wild(client, world, target)) else {
         return landed_as(client, target, Landed::Fizzled);
     };
+    // Someone else's offer may have landed first.
+    if wild.owned {
+        return landed(client, target, Taming::Untameable(Untameable::Owned));
+    }
     if !wild.calm {
         return landed(client, target, Taming::NotCalm);
     }

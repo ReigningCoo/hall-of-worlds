@@ -58,10 +58,12 @@ fn filled(
         .clone();
     let source = side(client, world, bottle)?;
     let done = fill(&found, source.stack.top()).map_err(words)?;
+    if !put_back(client, world, &source, done.bottle) {
+        return Err("the bottle can't be emptied there");
+    }
     if !client.inventory.replace_carried(done.lantern) {
         return Err("the lantern can't be filled there");
     }
-    put_back(client, world, &source, done.bottle);
     Ok(done.ml)
 }
 

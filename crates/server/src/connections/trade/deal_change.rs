@@ -1,6 +1,6 @@
 //! Changing a trade with a character: answering being asked, offering or
 //! taking back, locking in or out, and closing. Any change to a side unlocks
-//! it; both sides are told after every change. Once both are locked in it
+//! both (`deal_version.rs`); both are told after every change. Once both are locked in it
 //! settles (`deal_settle.rs`). One's own hireling refuses at once what it
 //! won't carry (companions plan PR 13), and is asked for what it holds as a
 //! shop's stock is bought (companions' home plan PR 3: `deal_hireling.rs`).
@@ -10,6 +10,7 @@ use shared::protocol::{TradeAsk, TradeEnd, TradeNews};
 use shared::trade::Refusal;
 
 use super::deal_tell::{tell_pair, tell_state};
+use super::deal_version::moved_on;
 use super::deals::{end_deal, partner};
 use super::{DealState, tell};
 use crate::ServerWorld;
@@ -72,15 +73,29 @@ pub(super) fn change_deal(
             dealing.side.take_back(item);
             Ok(())
         }
-        TradeAsk::Lock(locked) if open => {
+        TradeAsk::Lock { version } if open => {
+            // Only to what they have seen: not if it has changed since.
+            if let Some(j) = j
+                && (moved_on(clients, i, j) || version != version_now(&clients[i]))
+            {
+                debug!("{} locked in to a trade since changed", clients[i].in_log());
+                tell(&mut clients[i], TradeNews::Refused(Refusal::Changed));
+                tell_pair(clients, i, Some(j));
+                return;
+            }
             let dealing = clients[i].trade.dealing.as_mut().expect("checked above");
-            dealing.side.locked = locked;
+            dealing.side.locked = true;
             let npc = dealing.npc;
             let theirs = j.and_then(|j| clients[j].trade.dealing.as_ref());
-            if locked && (npc || theirs.is_some_and(|theirs| theirs.side.locked)) {
+            if npc || theirs.is_some_and(|theirs| theirs.side.locked) {
                 super::deal_settle::settle(clients, world, i, j);
                 return;
             }
+            Ok(())
+        }
+        TradeAsk::Unlock if open => {
+            let dealing = clients[i].trade.dealing.as_mut().expect("checked above");
+            dealing.side.locked = false;
             Ok(())
         }
         _ => Err(Refusal::NotHere),
@@ -92,6 +107,11 @@ pub(super) fn change_deal(
         return;
     }
     tell_pair(clients, i, j);
+}
+
+/// The version of client `i`'s trade.
+fn version_now(client: &Client) -> u32 {
+    (client.trade.dealing.as_ref()).map_or(0, |dealing| dealing.version)
 }
 
 /// Client `i` answers being asked by `j`: opened on both sides, or `j` told

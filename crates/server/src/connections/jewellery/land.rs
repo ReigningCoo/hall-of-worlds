@@ -34,7 +34,7 @@ fn take_from(hands: &mut impl Hands, part: &Item, used: MaterialUse) -> bool {
     match take_material(&mut left, used, new_id()) {
         Some(Taken::Whole) => hands
             .inventory_mut()
-            .take_one(part.id, &mut new_id)
+            .take_named(part.id, &mut new_id)
             .is_some(),
         Some(Taken::Cut(_)) => {
             hands.inventory_mut().replace_carried(left);
@@ -93,7 +93,7 @@ pub(super) fn land_checked(
                 return None;
             }
             let rough = checked.top.as_ref()?;
-            drop(hands.inventory_mut().take_one(rough.id, &mut new_id));
+            drop(hands.inventory_mut().take_named(rough.id, &mut new_id));
             let Some(quality) = quality else {
                 return Some(Jewelled::Failed);
             };
@@ -108,7 +108,7 @@ pub(super) fn land_checked(
             let piece = checked.top.as_ref()?;
             let gems: Vec<&Item> = checked.gems.iter().collect();
             let (piece_now, old) = reset(piece, &gems)?;
-            drop(hands.inventory_mut().take_one(piece.id, &mut new_id));
+            drop(hands.inventory_mut().take_named(piece.id, &mut new_id));
             take_gems(hands, checked);
             let mut made = vec![piece_now];
             made.extend(old);
@@ -121,7 +121,7 @@ pub(super) fn land_checked(
 /// Takes the gems to set.
 fn take_gems(hands: &mut impl Hands, checked: &JewelChecked) {
     for gem in &checked.gems {
-        drop(hands.inventory_mut().take_one(gem.id, &mut new_id));
+        drop(hands.inventory_mut().take_named(gem.id, &mut new_id));
     }
 }
 
@@ -172,13 +172,13 @@ fn land_make(
                 take_from(hands, piece, share);
             }
             (Lane::Blank(_) | Lane::Cord, _) => {
-                drop(hands.inventory_mut().take_one(piece.id, &mut new_id));
+                drop(hands.inventory_mut().take_named(piece.id, &mut new_id));
             }
             _ => {}
         }
     }
     if let Some((_, id)) = &checked.potion
-        && let Some(bottle) = hands.inventory_mut().take_one(*id, &mut new_id)
+        && let Some(bottle) = hands.inventory_mut().take_named(*id, &mut new_id)
     {
         hands.give(world, brewed_into(bottle, None));
     }

@@ -123,3 +123,51 @@ fn water_is_drunk_from_a_vessel_which_stays() {
     let left = carried(&test, 5).vessel().unwrap().ml;
     assert_eq!(left, 2000 - SERVING_ML);
 }
+
+/// Two alike bottles of water in one stack.
+fn two_bottles(id: u128) -> Item {
+    let mut bottles = with_form(
+        id,
+        ItemKind::Bottle,
+        ItemForm::Bottle(BottleForm::new(Some(WATER), 1)),
+    );
+    bottles.count = 2;
+    bottles
+}
+
+#[test]
+fn nothing_is_poured_or_drunk_from_the_bin() {
+    let mut test = TestClient::new();
+    test.enter_a_castle();
+    give(&mut test, two_bottles(1));
+    give(&mut test, tankard(2));
+    test.send(&[ClientMessage::BinItem {
+        item: Id::for_test(1),
+    }]);
+    assert!(test.client.inventory.in_bin(Id::for_test(1)));
+    pour(&mut test, 1, 2);
+    assert!(carried(&test, 2).vessel().unwrap().is_empty());
+    assert_eq!(carried(&test, 1).count(), 2);
+    // Nor is what is thrown away poured into.
+    test.send(&[ClientMessage::BinItem {
+        item: Id::for_test(2),
+    }]);
+    give(&mut test, two_bottles(3));
+    pour(&mut test, 3, 2);
+    assert_eq!(carried(&test, 3).count(), 2);
+}
+
+#[test]
+fn a_stack_poured_from_is_a_bottle_fewer() {
+    let mut test = TestClient::new();
+    test.enter_a_castle();
+    give(&mut test, two_bottles(1));
+    give(&mut test, tankard(2));
+    pour(&mut test, 1, 2);
+    assert_eq!(carried(&test, 2).vessel().unwrap().ml, 100);
+    let full: u32 = (test.client.inventory.items.iter())
+        .filter(|placed| placed.item.bottle().is_some_and(|b| !b.is_empty()))
+        .map(|placed| placed.item.count())
+        .sum();
+    assert_eq!(full, 1);
+}

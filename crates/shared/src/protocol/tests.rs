@@ -211,7 +211,8 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             y: 0,
             rotation: Rotation::None,
         })),
-        ClientMessage::Trade(super::TradeAsk::Lock(true)),
+        ClientMessage::Trade(super::TradeAsk::Lock { version: 3 }),
+        ClientMessage::Trade(super::TradeAsk::Unlock),
         ClientMessage::Trade(super::TradeAsk::Sell {
             item: Id::for_test(5),
             count: 2,
@@ -493,6 +494,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
                 locked: true,
             },
             hireling: true,
+            version: 4,
         })),
         ServerMessage::Trade(super::TradeNews::Asked {
             by: Id::for_test(8),

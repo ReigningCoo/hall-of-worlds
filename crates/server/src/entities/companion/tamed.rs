@@ -85,6 +85,9 @@ impl ServerWorld {
         let Some(wild) = population.mobs.iter().find(|mob| mob.id == id).cloned() else {
             return false;
         };
+        if wild.companion.is_some() {
+            return false;
+        }
         forget_spawn(self, place, &wild);
         let fearless = self.populations.1.of(wild.kind).drives.courage >= 100;
         let Some(population) = self.populations.0.get_mut(&place) else {

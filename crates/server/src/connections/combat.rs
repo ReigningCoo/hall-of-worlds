@@ -375,6 +375,8 @@ mod press_oil_tests;
 #[cfg(test)]
 mod repair_tests;
 #[cfg(test)]
+mod reset_tests;
+#[cfg(test)]
 mod smith_tests;
 #[cfg(test)]
 mod spread_tests;

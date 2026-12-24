@@ -62,7 +62,9 @@ fn poured(
         return Err("it isn't stored there");
     }
     keep_held(world, piece.key, held);
-    put_back(client, world, &target, done.into);
+    if !put_back(client, world, &target, done.into) {
+        return Err("it can't be poured into where it is");
+    }
     Ok(done.ml)
 }
 
