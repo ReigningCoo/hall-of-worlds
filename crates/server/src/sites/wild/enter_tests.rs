@@ -114,8 +114,18 @@ fn a_town_walked_into_from_outside_is_sent_whole() {
     test.client.character.memory.clear();
     test.client.character.world_position = (poi.x + ENTER_DISTANCE + 1, poi.y);
     test.send(&[ClientMessage::Down]);
-    let (x, y) = outside;
-    test.send(&[ClientMessage::DevTeleport { x, y }]);
+    // In hops: the level reaches only a few blocks round the player.
+    for _ in 0..8 {
+        let level = &test.client.visit.as_ref().unwrap().level.level;
+        let far = |&(x, y): &(i64, i64)| (x - outside.0).abs() + (y - outside.1).abs();
+        let (min_x, min_y, width, height) = level.bounds();
+        let (x, y) = (min_y..min_y + height)
+            .flat_map(|y| (min_x..min_x + width).map(move |x| (x, y)))
+            .filter(|&(x, y)| level.is_walkable(x, y))
+            .min_by_key(far)
+            .unwrap();
+        test.send(&[ClientMessage::DevTeleport { x, y }]);
+    }
     assert_eq!(position(&test), outside);
     let (x, y) = inside;
     let answers = test.send(&[ClientMessage::DevTeleport { x, y }]);
