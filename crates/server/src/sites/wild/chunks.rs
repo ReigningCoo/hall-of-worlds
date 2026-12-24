@@ -38,6 +38,7 @@ pub(in crate::sites) fn ensure_chunk(world: &mut ServerWorld, chunk: ChunkPos) {
     let (mut entrance, mut town, mut spawns) = (None, Vec::new(), Vec::new());
     let (mut herbs, mut fruit, mut vegetables) = (Vec::new(), Vec::new(), Vec::new());
     let mut fungi = Vec::new();
+    let (mut only_level, mut find_spot) = (false, None);
     let border = plan.cutout().map(Cutout::border).unwrap_or_default();
     let flats = plan
         .cutout()
@@ -53,6 +54,15 @@ pub(in crate::sites) fn ensure_chunk(world: &mut ServerWorld, chunk: ChunkPos) {
             town.clone_from(&first.buildings);
             let land = world.habitat_of_poi(cutout.poi());
             spawns = first_level_mobs(cutout.poi(), (&first, Floor::of(site, 0)), offset, land);
+            only_level = site.levels() == 1;
+            if only_level {
+                let poi = *cutout.poi();
+                let stairs: Vec<_> = first.stairs.iter().map(|s| (s.x, s.y)).collect();
+                let on = (&first.level, &stairs[..]);
+                find_spot = crate::quests::find_spot(&poi, on);
+                let boss = crate::entities::boss_spawn(world, &poi, (0, 1), on);
+                spawns.extend(boss.map(|spawn| moved_spawn(spawn, offset)));
+            }
             let plants = crate::sites::site_plants(world, (cutout.poi(), site), 0, &first);
             let moved = |(x, y): (i64, i64)| (x + offset.0, y + offset.1);
             herbs = (plants.herbs.into_iter())
@@ -90,6 +100,8 @@ pub(in crate::sites) fn ensure_chunk(world: &mut ServerWorld, chunk: ChunkPos) {
         fruit,
         vegetables,
         fungi,
+        only_level,
+        find_spot,
     });
 }
 
@@ -108,17 +120,22 @@ fn entrance_of(cutout: &Cutout, first: &SiteLevel) -> Option<(i64, i64)> {
 fn first_level_mobs(
     poi: &Poi,
     (first, floor): (&SiteLevel, Floor),
-    (ox, oy): (i64, i64),
+    offset: (i64, i64),
     land: Habitat,
 ) -> Vec<Spawn> {
     let stairs: Vec<_> = first.stairs.iter().map(|s| (s.x, s.y)).collect();
     let made = site_spawns(poi.seed, Lair::of(poi, floor), first, &stairs, land);
     made.into_iter()
-        .map(|spawn| Spawn {
-            position: (spawn.position.0 + ox, spawn.position.1 + oy),
-            ..spawn
-        })
+        .map(|spawn| moved_spawn(spawn, offset))
         .collect()
+}
+
+/// A mob of a site's level, moved by `offset` into the wilderness.
+fn moved_spawn(spawn: Spawn, (ox, oy): (i64, i64)) -> Spawn {
+    Spawn {
+        position: (spawn.position.0 + ox, spawn.position.1 + oy),
+        ..spawn
+    }
 }
 
 /// A site's first level's town buildings and farm fields, moved by `offset`.

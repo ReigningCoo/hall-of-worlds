@@ -4,7 +4,7 @@
 use shared::bonus::{Effect, EndsOn, Source};
 use shared::creature::CreatureKind;
 use shared::id::Id;
-use shared::spell::CALMED;
+use shared::spell::{CALMED, FRIGHTENED, Part};
 use shared::vitals::Points;
 
 use super::spells::lay_on_mob;
@@ -28,11 +28,17 @@ fn tester(test: &TestClient) -> Harmer {
 
 /// Lays a Calm on the test's mob, lasting a long while: whether it took.
 fn calm(test: &mut TestClient) -> bool {
+    lay(test, CALMED)
+}
+
+/// Lays what `part` leaves on the test's mob, lasting a long while: whether
+/// it took.
+fn lay(test: &mut TestClient, part: Part) -> bool {
     let place = *test.world.populations.0.keys().next().unwrap();
     let mob = the_mob(test).id;
     let tick = test.world.action_clock.ticks();
     let effect = Effect {
-        source: Source::Spell(CALMED),
+        source: Source::Spell(part),
         bonuses: Vec::new(),
         start: tick,
         end: Some(tick + 100_000),
@@ -103,4 +109,24 @@ fn any_harm_takes_a_calm_off_and_none_leaves_it() {
     assert!(the_mob(&test).spells.has(CALMED));
     harm(&mut test, Points::whole(1));
     assert!(!the_mob(&test).spells.has(CALMED));
+}
+
+#[test]
+fn a_mob_at_rest_frightened_runs_away() {
+    let mut test = beside_a_mob(CreatureKind::Kobold, 3);
+    let population = test.world.populations.0.values_mut().next().unwrap();
+    population.mobs[0].doing = Doing::Idle;
+    population.due.clear();
+    let (before, from) = (the_mob(&test).position, player(&test));
+    assert!(lay(&mut test, FRIGHTENED));
+    // Again before it has moved gives it no second turn.
+    assert!(lay(&mut test, FRIGHTENED));
+    let population = test.world.populations.0.values().next().unwrap();
+    assert_eq!(population.due.len(), 1);
+    super::tests::run(&mut test, 40);
+    let after = the_mob(&test).position;
+    assert!(
+        super::cells_apart(from, after) > super::cells_apart(from, before),
+        "{before:?} to {after:?}, from {from:?}"
+    );
 }

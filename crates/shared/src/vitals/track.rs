@@ -203,10 +203,20 @@ impl Track {
         self.settled = self.settled.max(now);
     }
 
+    /// Itself as it stands, `away` ticks later: the time between hasn't
+    /// counted, for refilling or draining.
+    pub(crate) fn put_off(self, away: u64) -> Self {
+        Self {
+            since: self.since + away,
+            settled: self.settled + away,
+            ..self
+        }
+    }
+
     /// Keeps its share (settled first) as its most goes from `old` to `new`,
     /// rounding down. Full stays full, and to or from a most of 0 it stays as
     /// it was (`settle`).
-    pub(super) fn rescale(&mut self, old: u32, new: u32) {
+    pub(crate) fn rescale(&mut self, old: u32, new: u32) {
         if self.value == u32::MAX || old == 0 || new == 0 {
             return;
         }

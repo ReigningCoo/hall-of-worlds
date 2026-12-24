@@ -61,9 +61,9 @@ impl Later {
             .for_each(|p| p.known = true);
     }
 
-    /// Forgets every one from a source this says (dying cures poisons).
-    pub fn forget(&mut self, which: impl Fn(Source) -> bool) {
-        self.0.retain(|p| !which(p.effect.source));
+    /// Forgets every one this says (dying cures poisons).
+    pub fn forget(&mut self, which: impl Fn(&Effect) -> bool) {
+        self.0.retain(|p| !which(&p.effect));
     }
 
     /// Only those known: what its player is sent.

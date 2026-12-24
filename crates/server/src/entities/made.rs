@@ -5,6 +5,7 @@ use shared::creature::Size;
 use shared::id::Id;
 use shared::item::Inventory;
 use shared::mob::{Memory, Spawn};
+use shared::poi::ChunkPos;
 use shared::spot::Spot;
 
 use super::regear::Geared;
@@ -74,6 +75,7 @@ impl Mob {
             pacing: Default::default(),
             still: false,
             kept_in: None,
+            wild: false,
             escort: None,
             companion: None,
             inn: None,
@@ -110,7 +112,7 @@ impl Mob {
 
     /// The site whose save keeps it, for a mob on a level of `here`: its own
     /// site's, if it is a site's mob about in the wilderness.
-    pub(super) fn kept_with(&self, here: SiteId) -> SiteId {
+    pub(crate) fn kept_with(&self, here: SiteId) -> SiteId {
         self.kept_in.unwrap_or(here)
     }
 
@@ -154,18 +156,32 @@ impl Mob {
 
     /// Whether developer tools made it: it is never kept.
     pub(super) fn is_dev_made(&self) -> bool {
-        self.number >= DEV_MOB_NUMBERS
+        !self.wild && self.number >= DEV_MOB_NUMBERS
+    }
+
+    /// The poi whose site it belongs to, on a level of site `here`.
+    pub(crate) fn home_chunk(&self, here: SiteId) -> Option<ChunkPos> {
+        match self.kept_with(here) {
+            SiteId::Poi(chunk) => Some(chunk),
+            _ => None,
+        }
+    }
+
+    /// Whether it is an extra a quest brought, which goes with the ground it
+    /// was brought to.
+    pub(super) fn is_extra(&self) -> bool {
+        !self.wild && (EXTRA_NUMBERS..ESCORT_NUMBER).contains(&self.number)
     }
 
     /// Whether it is its site's quest boss.
     pub(crate) fn is_boss(&self) -> bool {
-        self.number == BOSS_NUMBER
+        !self.wild && self.number == BOSS_NUMBER
     }
 
     /// Whether its site's save keeps it: a level's own or the boss, not one
     /// developer tools made, a quest's extra, a split-off half or the inn's
     /// folk.
     pub(crate) fn is_kept(&self) -> bool {
-        self.number < SPLIT_NUMBERS || self.is_boss()
+        self.wild || self.number < SPLIT_NUMBERS || self.is_boss()
     }
 }

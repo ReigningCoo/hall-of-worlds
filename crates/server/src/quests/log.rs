@@ -2,7 +2,7 @@
 //! the planet, made again from its town's seed, and their daily givers.
 
 use shared::protocol::{DailyDone, LogEntry, QuestNews, QuestState};
-use shared::quest::{Quest, QuestId, utc_day};
+use shared::quest::{Quest, QuestId, QuestKind, utc_day};
 
 use super::{cache, done_flags};
 use crate::ServerWorld;
@@ -103,6 +103,19 @@ pub(crate) fn book_log(
         })
         .collect();
     (quests, dailies)
+}
+
+/// Tells the client a quest has been handed in. A daily is only kept counted
+/// by its giver, so the whole log goes, without it. `false` if the client has
+/// gone.
+pub(super) fn tell_handed_in(client: &mut Client, world: &mut ServerWorld, quest: &Quest) -> bool {
+    if quest.kind != QuestKind::Daily {
+        return tell_changed(client, world, quest.id);
+    }
+    let log = whole_log(client, world);
+    client
+        .link
+        .send(&shared::protocol::ServerMessage::Quest(log))
 }
 
 /// Tells the client one quest has changed. `false` if it has gone.

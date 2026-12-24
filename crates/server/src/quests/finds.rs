@@ -8,6 +8,7 @@
 
 use bevy::prelude::*;
 use shared::creature::CreatureKind;
+use shared::dungeon::Level;
 use shared::id::Id;
 use shared::item::{Item, ItemKind, Quality};
 use shared::item_form::{ItemOrder, make_item};
@@ -22,6 +23,7 @@ use super::bosses::{HookQuest, Regard, hook_quest, regard};
 use super::{cache, done_flags, log, tell_markers};
 use crate::ServerWorld;
 use crate::connections::Client;
+use crate::storage::SiteId;
 use crate::world_map::learn_place;
 
 /// A quest item lying for one character: where, what, and whose quest.
@@ -34,33 +36,37 @@ pub(crate) struct Find {
 
 /// The quest item lying on the level the player is on for them, if one is.
 pub(crate) fn find_here(client: &Client, world: &mut ServerWorld) -> Option<Find> {
-    let visit = client
-        .visit
-        .as_ref()
-        .filter(|visit| !visit.is_wilderness())?;
-    let poi = *visit.poi()?;
-    let levels = visit.site()?.levels();
-    if visit.index() + 1 != levels {
+    let visit = client.visit.as_ref()?;
+    let place = visit.quest_place()?;
+    if !place.deepest {
         return None;
     }
+    let poi = place.poi;
     let quest = hook_quest(world, poi.chunk, Hook::Item)?;
     let carried = client.inventory.quest_items(quest.id) > 0;
     if carried || regard(world, &client.character.quests, quest) == Regard::Dealt {
         return None;
     }
-    let stairs = world.stairs_of(visit.population());
-    let seed = poi.seed.derive("quest item").derive("spot");
-    // Clear of the stairs if there is room, else anywhere on the level.
-    let spot = |clear_of: &[(i64, i64)]| {
-        chosen_spawns(seed, CreatureKind::Human, 1, visit.cells(), clear_of).pop()
+    let at = if visit.is_wilderness() {
+        // Worked out once with the chunk its site is set into.
+        let spot = Spot::middle_of(crate::sites::wild_chunk(world, poi.chunk)?.find_spot?);
+        visit.spot_here((SiteId::Poi(poi.chunk), place.level), spot)?
+    } else {
+        let stairs = world.stairs_of(visit.population());
+        Spot::middle_of(find_spot(&poi, (visit.cells(), &stairs))?)
     };
-    let at = spot(&stairs).or_else(|| spot(&[]))?.position;
     let item = made(world, &poi, quest, client.entity_id());
-    Some(Find {
-        at: Spot::middle_of(at),
-        item,
-        quest,
-    })
+    Some(Find { at, item, quest })
+}
+
+/// Where the quest item of `poi` lies on its site's deepest level, with these
+/// stairs: clear of them if there is room, else anywhere on it.
+pub(crate) fn find_spot(poi: &Poi, (level, stairs): (&Level, &[(i64, i64)])) -> Option<(i64, i64)> {
+    let seed = poi.seed.derive("quest item").derive("spot");
+    let spot = |clear_of: &[(i64, i64)]| {
+        chosen_spawns(seed, CreatureKind::Human, 1, level, clear_of).pop()
+    };
+    Some(spot(stairs).or_else(|| spot(&[]))?.position)
 }
 
 /// The item itself, the same each time for one character: rings and

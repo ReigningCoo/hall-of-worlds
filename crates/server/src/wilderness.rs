@@ -65,6 +65,11 @@ pub(crate) struct WildChunk {
     pub(crate) vegetables: Vec<((i64, i64), shared::vegetable::VegetablePlant)>,
     /// The fungi on its first level (a cave mouth's, its trees'), the same way.
     pub(crate) fungi: Vec<((i64, i64), shared::fungus::FungusPatch)>,
+    /// Its site's first level is set in and is its only one, so what quests
+    /// have on a deepest level is there: its boss among `spawns`, and where
+    /// its quest item lies, in the site's cells (`quests::find_spot`).
+    pub(crate) only_level: bool,
+    pub(crate) find_spot: Option<(i64, i64)>,
 }
 
 /// The wilderness of one world.

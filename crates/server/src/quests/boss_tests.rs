@@ -202,11 +202,11 @@ fn a_dead_boss_comes_back_for_whoever_still_wants_it() {
     // Someone who killed it, with no quest: it stays down.
     let boss = found(&mut test, &poi);
     test.client.character.quests.slain.insert(boss.id);
-    super::arrivals::quest_mobs(&test.client, &mut test.world);
+    super::arrivals::quest_mobs(&mut test.client, &mut test.world);
     assert!(boss_on(&test, place).is_none());
 
     // Someone who hasn't: it comes back.
     test.client.character.quests.slain.clear();
-    super::arrivals::quest_mobs(&test.client, &mut test.world);
+    super::arrivals::quest_mobs(&mut test.client, &mut test.world);
     assert!(boss_on(&test, place).is_some());
 }

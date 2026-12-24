@@ -70,7 +70,7 @@ impl ServerWorld {
         };
         if let SiteId::Poi(_) = id {
             let boss =
-                super::quest_mobs::boss_spawn(self, &poi, (index, levels), &level.level, &stairs);
+                super::quest_mobs::boss_spawn(self, &poi, (index, levels), (&level.level, &stairs));
             plan.extend(boss);
         }
         let self_tick = self.action_clock.ticks();

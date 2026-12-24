@@ -54,10 +54,15 @@ impl Client {
         (&mut self.sheet, situation)
     }
 
-    /// On joining: what it wears counts as it is, with no share to keep.
-    pub(super) fn start_wearing(&mut self, now: u64) {
+    /// On joining: what it wears counts as it is, with no share to keep. A
+    /// deadly poison has waited since they left at `left` (owner).
+    pub(super) fn start_wearing(&mut self, left: Option<u64>, now: u64) {
         self.bonused.wearing = self.inventory.worn.clone();
         self.bonused.told = None;
+        if let Some(left) = left {
+            let (sheet, situation) = self.sheet_and_situation();
+            sheet.wait_poisons(situation, left, now);
+        }
         self.refresh_attributes(now);
     }
 

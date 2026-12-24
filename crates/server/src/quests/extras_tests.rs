@@ -69,7 +69,7 @@ fn a_slay_step_brings_extras_of_its_kind_until_there_are_enough() {
     assert_eq!(wanted, vec![(kind, needed)]);
 
     assert!(test_enter_poi(&mut test.client, &mut test.world, poi, 0));
-    quest_mobs(&test.client, &mut test.world);
+    quest_mobs(&mut test.client, &mut test.world);
     let place = (SiteId::Poi(poi.chunk), 0);
     let population = test.world.populations.0.get(&place).unwrap();
     let of_kind = population.mobs.iter().filter(|mob| mob.kind == kind);
@@ -79,7 +79,7 @@ fn a_slay_step_brings_extras_of_its_kind_until_there_are_enough() {
 
     // Coming again with them still about brings no more.
     let before = population.mobs.len();
-    quest_mobs(&test.client, &mut test.world);
+    quest_mobs(&mut test.client, &mut test.world);
     let population = test.world.populations.0.get(&place).unwrap();
     assert_eq!(population.mobs.len(), before);
 }

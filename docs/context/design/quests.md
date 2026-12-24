@@ -93,7 +93,7 @@ Alignment itself is in [characters](characters.md). For quests:
 - **Collected parts** go straight into the pack of each quester who shared in the kill. Nobody else's loot changes. A part with no room for it is lost and doesn't count.
 - A character without the quest sees a red "!" over a boss or a unique item. Dealing with it early is remembered, and its giver then offers the quest with that step done.
 - **Bosses** stand on their site's deepest level. They come in four tiers: Uncommon (50%), Rare (30%), Epic (15%) and Legendary (5%). Each step above Common adds 2 to every attribute. They glow in their tier's colour outside the usual black outline, and are named when pointed at.
-- A dead boss comes back whenever someone arrives who still needs it or has never dealt with it. Every quester who shared in the kill gets it.
+- A dead boss comes back whenever someone arrives who still needs it or has never dealt with it. Every quester who shared in the kill gets it. Bosses, slay kills, items and people to escort are the same whether a place is entered from the world map or walked into from the wilderness. A site with one level has that as its deepest.
 
 ## Quest dungeons
 

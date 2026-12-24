@@ -232,6 +232,7 @@ fn add_cutout(world: &mut ServerWorld, frame: &Frame, chunk: ChunkPos, window: &
     window.cutouts.push(SetIn {
         chunk,
         kind: cutout.poi().kind,
+        only_level: wild_chunk.only_level,
         bounds,
         entrance: entrance.map(|(x, y)| (x + turn, y)),
         border: wild_chunk

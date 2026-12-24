@@ -19,11 +19,15 @@ use super::escortee::{escort_step, escortee_id, made, who};
 use super::{cache, done_flags};
 use crate::ServerWorld;
 use crate::connections::Client;
-use crate::storage::EscortAt;
+use crate::storage::{EscortAt, SiteId};
 
 /// How near a quester must come to someone waiting, in cells (or world map
 /// points by a gate), for them to join (Claude).
 pub(super) const MEET_GAP: i64 = 2;
+
+/// How near a player in the wilderness is to someone waiting there, in cells,
+/// when they are about: a block, so always in the player's area.
+const IN_AREA: i64 = 64;
 
 /// What `keep_escorts` remembers for a client between ticks.
 #[derive(Clone, Debug, Default)]
@@ -99,17 +103,19 @@ fn keep_one(
         None => {
             let place = client.visit.as_ref().and_then(|v| v.quest_place());
             let theirs = place.is_some_and(|p| p.poi.chunk == chunk && p.deepest);
-            if let (true, Some((level, _))) = (theirs, here)
+            if theirs
                 && found.is_none()
-                && let Some(cell) = waiting_cell(client, world, &who)
+                && let Some((place, cell)) = waiting_cell(client, world, &who)
             {
                 let escortee = made(world, client, id, &who, (cell, false));
-                if world.put_escortee(level, escortee, Spot::middle_of(cell)) {
+                if world.put_escortee(place, escortee, Spot::middle_of(cell)) {
                     let spot = world
                         .escortee_at(mob)
                         .map_or(Spot::middle_of(cell), |at| at.1);
-                    let (site, level) = level;
-                    set_state(client, id, Some(EscortAt::Waiting { site, level, spot }));
+                    let at = client.visit.as_ref().map(|v| v.site_spot(spot));
+                    let waiting =
+                        at.map(|((site, level), spot)| EscortAt::Waiting { site, level, spot });
+                    set_state(client, id, waiting);
                 }
             }
             true
@@ -121,15 +127,25 @@ fn keep_one(
                         return super::escort_with::meet(client, world, quest, size);
                     }
                     client.quest_seen.escort.refused.remove(&id);
-                    if them != spot {
-                        let (site, level) = place;
-                        let spot = them;
+                    // Kept as the site's own, as areas of the wilderness don't last.
+                    let at = client.visit.as_ref().map(|v| v.site_spot(them));
+                    if let Some((home, spot)) = at.filter(|at| *at != ((site, level), spot))
+                        && home == (site, level)
+                    {
                         set_state(client, id, Some(EscortAt::Waiting { site, level, spot }));
                     }
                 }
-                (None, Some((place, _))) if place == (site, level) => {
-                    let escortee = made(world, client, id, &who, (spot.cell(), false));
-                    world.put_escortee(place, escortee, spot);
+                (None, Some((place, me))) => {
+                    let at = client.visit.as_ref();
+                    let at = at.and_then(|v| v.spot_here((site, level), spot));
+                    // In a site, anywhere on their level; in the wilderness,
+                    // well inside the area the player is in.
+                    let close =
+                        place == (site, level) || at.is_some_and(|at| near(at, me, IN_AREA));
+                    if let Some(at) = at.filter(|_| close) {
+                        let escortee = made(world, client, id, &who, (at.cell(), false));
+                        world.put_escortee(place, escortee, at);
+                    }
                 }
                 _ => {}
             }
@@ -142,19 +158,20 @@ fn keep_one(
     }
 }
 
-/// Where someone waits to be met on the level the player is on: a cell from
+/// Where someone waits to be met on the level the player is on (or their
+/// site's, set into the wilderness): its population, and a cell there from
 /// the quest's own seed, clear of the stairs if there is room.
 fn waiting_cell(
     client: &Client,
-    world: &ServerWorld,
+    world: &mut ServerWorld,
     who: &super::escortee::Who,
-) -> Option<(i64, i64)> {
-    let visit = client.visit.as_ref()?;
-    let stairs = world.stairs_of(visit.population());
+) -> Option<((SiteId, u32), (i64, i64))> {
+    let ground = client.visit.as_ref()?.quest_ground(world)?;
     let spawn = |clear_of: &[(i64, i64)]| {
-        shared::mob::chosen_spawns(who.seed, who.kind, 1, visit.cells(), clear_of).pop()
+        shared::mob::chosen_spawns(who.seed, who.kind, 1, &ground.level, clear_of).pop()
     };
-    Some(spawn(&stairs).or_else(|| spawn(&[]))?.position)
+    let spawn = spawn(&ground.stairs).or_else(|| spawn(&[]))?;
+    Some((ground.place, ground.here(spawn.position)))
 }
 
 fn near(a: Spot, b: Spot, cells: i64) -> bool {

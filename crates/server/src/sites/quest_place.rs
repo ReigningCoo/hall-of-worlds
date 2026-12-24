@@ -18,7 +18,8 @@ pub(crate) struct QuestPlace {
     pub(crate) poi: Poi,
     /// Which of its levels (0 for a poi set into the wilderness).
     pub(crate) level: u32,
-    /// Whether it is the site's deepest level.
+    /// Whether it is the site's deepest level: its only one is, set into the
+    /// wilderness.
     pub(crate) deepest: bool,
     /// In a quest's own dungeon (whose made-up poi is at the giver's town):
     /// that quest's. Only its own steps count there.
@@ -39,11 +40,16 @@ impl Visit {
                     _ => None,
                 },
             }),
-            Place::Wilderness { in_poi, .. } => in_poi.map(|poi| QuestPlace {
-                poi,
-                level: 0,
-                deepest: false,
-                dungeon: None,
+            Place::Wilderness {
+                in_poi, cutouts, ..
+            } => in_poi.map(|poi| {
+                let set_in = cutouts.iter().find(|cutout| cutout.chunk == poi.chunk);
+                QuestPlace {
+                    poi,
+                    level: 0,
+                    deepest: set_in.is_some_and(|cutout| cutout.only_level),
+                    dungeon: None,
+                }
             }),
         }
     }

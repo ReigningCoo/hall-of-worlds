@@ -12,6 +12,10 @@
 //! (mob combat abilities plan PR 6) lies on it the same way, its attributes
 //! counting in fights.
 
+mod ended;
+
+pub(crate) use ended::{dispel_mob_spells, end_mob_spells};
+
 use shared::bonus::{Effect, Source, Stat, Totals};
 use shared::coating::Wound;
 use shared::combat::Guard;
@@ -19,12 +23,13 @@ use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::id::Id;
 use shared::sheet::Attributes;
 use shared::spell::{
-    ANCHORED, BLESSED, CALMED, DARKENED, Ends, FRIGHTENED, LEVITATING, LIT, PARALYSED, POISONED,
+    ANCHORED, BLESSED, CALMED, DARKENED, FRIGHTENED, LEVITATING, LIT, PARALYSED, POISONED,
     TELEPORTING, WEAKENED,
 };
 use shared::vitals::{Points, Vital};
 
 use super::harmed::{Harmer, harm_mob};
+use super::think::Wake;
 use super::{Doing, Mob};
 use crate::ServerWorld;
 use crate::storage::SiteId;
@@ -195,12 +200,7 @@ pub(crate) fn lay_on_mob(
     if effect.source == Source::Spell(CALMED) && (busy || one.doing.target().is_some()) {
         one.doing = Doing::Idle;
     }
-    if effect.source == Source::Spell(FRIGHTENED) {
-        one.doing = Doing::Fleeing {
-            from: by.id,
-            struck: false,
-        };
-    }
+    let due = (effect.source == Source::Spell(FRIGHTENED)).then(|| one.frighten(by.id, tick));
     let spells = &mut one.spells;
     // Cast again, it lasts longer (`bonus::Effect::stacked_on`).
     let effect = match spells
@@ -214,10 +214,26 @@ pub(crate) fn lay_on_mob(
     spells.effects.retain(|old| old.source != effect.source);
     spells.effects.push(effect);
     one.refresh_spells(tick);
+    // One at rest has no turn to come until it is given one.
+    if let (Some(due), Some(population)) = (due, world.populations.0.get_mut(&place))
+        && !population.due.iter().any(|&(_, id)| id == mob)
+    {
+        population.due.insert((due, mob));
+    }
     true
 }
 
 impl Mob {
+    /// Sends it fleeing `from`, waking it: the tick its first step is due.
+    fn frighten(&mut self, from: Id, tick: u64) -> u64 {
+        self.doing = Doing::Fleeing {
+            from,
+            struck: false,
+        };
+        self.wake(Wake::Alarm);
+        self.next_due(tick)
+    }
+
     /// Works out what its spells do again at `tick`, its pace too.
     pub(super) fn refresh_spells(&mut self, tick: u64) {
         // What eating restores ends with its effects (`companion::fed_restore`).
@@ -225,48 +241,6 @@ impl Mob {
         self.spells.refresh(tick, &self.attributes);
         self.repace(tick);
     }
-}
-
-/// Ends the spells' effects `ends` ends on mob `mob` (dispelling ends a
-/// chill too). Whether any were.
-pub(crate) fn end_mob_spells(
-    world: &mut ServerWorld,
-    place: (SiteId, u32),
-    mob: Id,
-    ends: Ends,
-    tick: u64,
-) -> bool {
-    let Some(one) = find(world, place, mob) else {
-        return false;
-    };
-    let before = one.spells.effects.len();
-    (one.spells.effects).retain(|effect| !ends.ends(effect.source));
-    let mut ended = one.spells.effects.len() != before;
-    if ends == Ends::Spells && one.chilled.is_some() {
-        one.chilled = None;
-        ended = true;
-    }
-    one.refresh_spells(tick);
-    ended
-}
-
-/// `voids` Voids dispel mob `mob`'s spells (`spell::dispel`; a chill is
-/// kept apart, so it stays). Whether any was.
-pub(crate) fn dispel_mob_spells(
-    world: &mut ServerWorld,
-    place: (SiteId, u32),
-    mob: Id,
-    voids: u32,
-    tick: u64,
-) -> bool {
-    let Some(one) = find(world, place, mob) else {
-        return false;
-    };
-    let changed = shared::spell::dispel(&mut one.spells.effects, voids, tick);
-    if changed {
-        one.refresh_spells(tick);
-    }
-    changed
 }
 
 /// Every tick: forgets mobs' spells that have ended, and harms those a

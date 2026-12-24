@@ -223,6 +223,11 @@ pub struct CharacterSave {
     /// saves.
     #[serde(default)]
     pub playtime: u64,
+    /// The action tick this was saved at: when their player left, once they
+    /// have (a deadly poison waits while they are away:
+    /// `Sheet::wait_poisons`). Missing from older saves.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saved_at: Option<u64>,
     /// Their action bar. Older saves start with the new character's (Attack first).
     #[serde(default)]
     pub action_bar: ActionBar,

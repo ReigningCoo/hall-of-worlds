@@ -99,6 +99,7 @@ pub(super) fn welcome(
             let inventory = world.storage.load_inventory(id)?;
             let gates = world.storage.load_gates(id)?;
             let played = world.storage.load_playtime(id)?;
+            let left = world.storage.load_saved_at(id)?;
             let bar = world.storage.load_action_bar(id)?;
             let difficulty = world.storage.load_difficulty(id)?;
             let shown = world.storage.load_shown_as(id)?;
@@ -114,13 +115,19 @@ pub(super) fn welcome(
                 inventory,
                 world.storage.load_sheet(id)?,
                 gates,
-                (played, bar, difficulty, shown, room),
+                ((played, left), bar, difficulty, shown, room),
             ))
         });
     // Not `Playing` yet, so nothing blank can be saved over the real character.
     let new;
     match loaded {
-        Ok((character, inventory, sheet, gates, (played, bar, difficulty, shown, room))) => {
+        Ok((
+            character,
+            inventory,
+            sheet,
+            gates,
+            ((played, left), bar, difficulty, shown, room),
+        )) => {
             client.action_bar = bar;
             (client.inn.room, client.trade) = (room.0, super::trade::Trading::loaded(room.1));
             client.inn.tutorial = crate::quests::TutorialState::loaded(room.2);
@@ -161,7 +168,7 @@ pub(super) fn welcome(
             }
             give_first_clothes(&mut client.inventory, world.made_now());
             client.speed = client.sheet.speed(&client.inventory);
-            client.start_wearing(world.action_clock.ticks());
+            client.start_wearing(left, world.action_clock.ticks());
             super::strength_room::size_on_joining(client, world.stacks);
             client.unsaved = true;
         }

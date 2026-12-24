@@ -58,7 +58,7 @@ Nine, in a grid. Each row is one side of a creature, each column one way of bein
 - On a networked server both go on refilling while the player is away, which is accepted because monsters refill too (owner).
 - Both are kept in thousandths, as whole numbers, so server and client refill exactly alike and small blows aren't lost to rounding. They are shown rounded up.
 - When a bonus changes the most there can be, the share left stays the same, so taking a ring off and on neither heals nor hurts. The most Health is never under 1; the most Mana can be 0.
-- A draining poison stops at 1 Health, unless it is a deadly one, which kills. Dying cures poisons.
+- A draining poison stops at 1 Health, unless it is a deadly one, which kills. A deadly poison waits while its eater is logged out, so nobody dies while away (owner). Dying cures poisons.
 
 ## Bonuses and effects
 
@@ -121,7 +121,7 @@ Kept per character. A server allows some of the four; a character on one it stop
 - Only harm from creatures to players is scaled, so mobs fighting each other are the same for everyone.
 - Hard and Ironman also see only ahead of them: see [movement and senses](movement-senses.md).
 - **Dying is meant to be mild** (owner). The rust falls on every skill, whatever its clock says, but 8 hours of it takes a 50% skill only to 49.3%, and 24 hours to 48.1%.
-- A character who dies is put out onto the world map with full Health, keeping what they carry except as above. What Hard and Ironman drop lies where they fell.
+- A character who dies is put out onto the world map with full Health, keeping what they carry except as above. What Hard and Ironman drop lies where they fell. Dying ends every poison, wound and harmful spell on them, and a cast under way. What helps them runs on.
 
 ## Alignment
 

@@ -7,3 +7,7 @@ How the game works, and why, is in the [design files](design/index.md). This is 
 - **What only matters to one module** goes in that module's context file, not here.
 - **Folding in** is a step of making a release ("Before a release" in `CLAUDE.md`): each entry is worked into its design file, then removed from here. Git keeps the old text.
 - Don't reverse a decision without the owner agreeing.
+
+## 2026-12-24: What dying ends, and what waits while logged out
+
+Dying ends what was killing the character or was laid on them to harm them (`Effect::ends_at_death`), and a cast under way; what helps them runs on. A deadly fungus's poison waits while its eater is logged out (owner), started or not, so nobody dies while away; other effects run on by real time, and other poisons never take the last point.

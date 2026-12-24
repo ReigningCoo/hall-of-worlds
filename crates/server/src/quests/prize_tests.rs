@@ -6,7 +6,7 @@ use shared::item::{Item, ItemKind, Quality};
 use shared::item_form::ItemForm;
 use shared::item_set::SetPiece;
 use shared::poi::{CHUNK_SIZE, ChunkPos, PoiKind};
-use shared::protocol::OfferState;
+use shared::protocol::{OfferState, QuestNews, ServerMessage};
 use shared::quest::{Quest, QuestKind, SECONDS_PER_DAY, Slot, daily_givers, set_item_of, utc_day};
 use shared::story::RewardPart;
 
@@ -102,7 +102,19 @@ fn a_daily_is_kept_until_handed_in_and_the_next_comes_a_day_later() {
     assert_eq!(kept.id, today.id);
 
     // Handed in: nothing until a whole day has gone by, then that day's.
+    test.send(&[]);
     finish(&mut test, &today, later);
+    // Their client is told it is no longer under way, and who it was for.
+    let told = test.send(&[]);
+    let log = (told.iter()).find_map(|message| match message {
+        ServerMessage::Quest(QuestNews::Log {
+            quests, dailies, ..
+        }) => Some((quests, dailies)),
+        _ => None,
+    });
+    let (quests, dailies) = log.expect("the log without it");
+    assert!(quests.iter().all(|quest| quest.id != today.id));
+    assert_eq!((dailies[0].building, dailies[0].count), (building, 1));
     assert!(!test.client.character.quests.taken.contains_key(&today.id));
     assert!(the_daily(&mut test, town, building, later + SECONDS_PER_DAY - 1).is_none());
     let next = the_daily(&mut test, town, building, later + SECONDS_PER_DAY).expect("the next");

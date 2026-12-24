@@ -226,6 +226,7 @@ impl Client {
                 sheet: self.sheet.clone(),
                 gates: self.gates.clone(),
                 playtime: self.activity.played,
+                saved_at: Some(world.action_clock.ticks()),
                 action_bar: self.action_bar.clone(),
                 difficulty: self.difficulty,
                 shown_as: self.shown_to_save(),
@@ -283,6 +284,9 @@ impl Client {
     /// saved.
     pub(super) fn disconnect(&mut self, world: &mut ServerWorld) {
         self.gone = true;
+        // Saved at this tick even if nothing else has changed, for a deadly
+        // poison to wait from (`wait_poisons`).
+        self.unsaved |= self.sheet.deadly_poisoned();
         sites::leave(self, world);
         self.save(world);
         sites::close_own_room(self, world);

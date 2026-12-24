@@ -46,6 +46,7 @@ mod feeling_shown;
 mod fight;
 mod flight;
 mod foes;
+mod forget_spawn;
 mod gaze;
 mod gear;
 mod harmed;
@@ -85,6 +86,7 @@ mod split;
 mod stagger;
 #[cfg(test)]
 mod stagger_tests;
+mod stairs_taken;
 mod steps;
 mod suited;
 #[cfg(test)]
@@ -128,6 +130,8 @@ pub(super) use gear::{give, give_within, kill};
 pub(crate) use harmed::{Harmer, MobHit, harm_mob};
 use harmed_by::HarmedBy;
 pub(crate) use harmed_by::Kill;
+#[cfg(test)]
+pub(crate) use harmed_by::killed_by;
 pub(crate) use heal::{SpellMob, Viewer, heal_mob, mobs_for_spell};
 pub(crate) use inn_folk::{inn_mob, inn_mob_wearing};
 #[cfg(test)]
@@ -142,6 +146,7 @@ use nearest_free::nearest_free;
 pub(crate) use noise::make_noise;
 use notice::{Maps, Someone, Spot, cells_apart, everyone_playing};
 pub(crate) use populations::{Populations, arena_view};
+pub(crate) use quest_mobs::boss_spawn;
 pub(super) use run::run_mobs;
 pub(crate) use scent::Scents;
 pub(crate) use shot::{Shooter, ShotOnMob, lodge, pierce_mob, shoot_mob};
@@ -149,6 +154,7 @@ pub(crate) use shove::{knock_mob, shove, shoved_to};
 use spells::MobSpells;
 pub(crate) use spells::{dispel_mob_spells, end_mob_spells, lay_on_mob, poison_mobs};
 pub(crate) use stagger::stagger_mob;
+pub(crate) use stairs_taken::StairsTaken;
 pub(super) use sync::{in_hall, sync};
 pub(crate) use tell::Redrawn;
 pub(crate) use watching::watched_warily;
@@ -235,6 +241,9 @@ pub(crate) struct Mob {
     /// A site's own mob about in the wilderness: the site whose first level
     /// keeps it (`home_level` 0), its `home` in wilderness cells.
     kept_in: Option<SiteId>,
+    /// One of a wilderness block's own: its number may be any, so it says
+    /// nothing of what made it (`made.rs`).
+    wild: bool,
     /// Someone a quester escorts (`escortee`): never kept, friendly to all.
     escort: Option<Escortee>,
     /// A character's companion (`companion`): never kept, on its owner's side.
@@ -272,16 +281,6 @@ pub(crate) struct Mob {
     own_size: Option<shared::creature::Size>,
     /// A flyer's height (`flight.rs`). Not saved.
     wings: Option<flight::Wings>,
-}
-
-/// Someone has taken stairs: mobs after them that saw will follow.
-pub(crate) struct StairsTaken {
-    pub who: Id,
-    pub site: SiteId,
-    pub from_level: u32,
-    pub stairs: (i64, i64),
-    pub to_level: u32,
-    pub arrives: (i64, i64),
 }
 
 /// The mobs of one level, and how long nobody has been there.

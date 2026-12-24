@@ -4,6 +4,7 @@
 
 use shared::protocol::level_chunk;
 use shared::quest::Quest;
+use shared::spot::Spot;
 
 use super::escortee::escortee_id;
 use crate::ServerWorld;
@@ -38,8 +39,8 @@ pub(super) fn escort_cells(
             _ => Vec::new(),
         },
         EscortAt::Waiting { site, level, spot } => {
-            if (site, level) == (visit.id(), visit.index()) {
-                vec![spot.cell()]
+            if let Some(at) = visit.spot_here((site, level), spot) {
+                vec![at.cell()]
             } else if site == visit.id() {
                 visit.stairs_towards(level, |cell| remembered(client, visit, cell))
             } else if let SiteId::Poi(chunk) = site
@@ -53,10 +54,13 @@ pub(super) fn escort_cells(
     })
 }
 
-/// Whether the character remembers a cell of the level they are on.
-fn remembered(client: &Client, visit: &Visit, (x, y): (i64, i64)) -> bool {
-    let memory = client.character.memory.get(&visit.id());
-    let level = memory.and_then(|levels| levels.get(&visit.index()));
+/// Whether the character remembers a cell of the level they are on: of a
+/// site's own level, where one is set into the wilderness.
+pub(super) fn remembered(client: &Client, visit: &Visit, cell: (i64, i64)) -> bool {
+    let ((site, index), spot) = visit.site_spot(Spot::middle_of(cell));
+    let (x, y) = spot.cell();
+    let memory = client.character.memory.get(&site);
+    let level = memory.and_then(|levels| levels.get(&index));
     let (chunk, bit) = level_chunk(x, y);
     level.is_some_and(|masks| masks.get(&chunk).is_some_and(|m| m & (1 << bit) != 0))
 }

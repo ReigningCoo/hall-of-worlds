@@ -7,10 +7,11 @@
 //! item once where it lies has been seen. The world map needs none: the
 //! client has every step's poi, made known on taking the quest.
 
-use shared::protocol::{QuestDots, QuestNews, ServerMessage, level_chunk};
+use shared::protocol::{QuestDots, QuestNews, ServerMessage};
 use shared::quest::{Hook, Quest, QuestId, Step, Target};
 
 use super::boss_signs::boss_cell;
+use super::escort_dots::remembered;
 use super::{cache, done_flags};
 use crate::ServerWorld;
 use crate::connections::Client;
@@ -44,7 +45,7 @@ pub(super) fn tell_dots(client: &mut Client, world: &mut ServerWorld) -> bool {
         progress: (client.character.quests.taken.iter())
             .map(|(id, progress)| (*id, progress.counts.clone()))
             .collect(),
-        boss: boss_cell(client, world),
+        boss: boss_cell(client, world, None),
         escorts: (client.character.quests.taken.iter())
             .filter(|(_, progress)| progress.escort.is_some())
             .map(|(id, progress)| (*id, progress.escort))
@@ -134,27 +135,16 @@ fn step_cells(
     {
         return cells;
     }
-    if visit.is_wilderness() {
-        let poi = world.pois.in_chunk(chunk);
-        return poi
-            .and_then(|poi| visit.wild_cell_of(&poi))
-            .into_iter()
-            .collect();
-    }
-    let in_it = visit.poi().is_some_and(|poi| poi.chunk == chunk);
+    let in_it =
+        (visit.quest_place()).is_some_and(|at| at.poi.chunk == chunk && at.dungeon.is_none());
     // The boss itself, once in sight.
     if in_it
         && hook == Some(Hook::Boss)
-        && let Some(cell) = boss_cell(client, world)
+        && let Some(cell) = boss_cell(client, world, Some(chunk))
     {
         return vec![cell];
     }
-    let memory = client.character.memory.get(&visit.id());
-    let remembered = memory.and_then(|levels| levels.get(&visit.index()));
-    let seen = |(x, y): (i64, i64)| {
-        let (chunk, bit) = level_chunk(x, y);
-        remembered.is_some_and(|masks| masks.get(&chunk).is_some_and(|m| m & (1 << bit) != 0))
-    };
+    let seen = |cell| remembered(client, visit, cell);
     // Their own quest item, once where it lies has been seen.
     if in_it
         && hook == Some(Hook::Item)
@@ -162,6 +152,13 @@ fn step_cells(
         && seen(find.at.cell())
     {
         return vec![find.at.cell()];
+    }
+    if visit.is_wilderness() {
+        let poi = world.pois.in_chunk(chunk);
+        return poi
+            .and_then(|poi| visit.wild_cell_of(&poi))
+            .into_iter()
+            .collect();
     }
     let goal = hook.and_then(|hook| goal_level(visit, hook));
     match goal {

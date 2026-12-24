@@ -50,6 +50,8 @@ pub(crate) struct SetIn {
     pub(crate) border: Vec<(i64, i64)>,
     /// Its covered ground kept level (`wilderness::Cutout::flats`).
     pub(crate) flats: Vec<FlatGround>,
+    /// Its site's only level is set in, so its deepest is here.
+    pub(crate) only_level: bool,
 }
 
 impl Place {

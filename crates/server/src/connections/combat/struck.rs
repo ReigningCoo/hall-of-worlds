@@ -1,7 +1,7 @@
 //! A player struck by a mob: harmed, practising Defence, and perhaps killed.
 
 use bevy::prelude::*;
-use shared::bonus::{Cancel, Source};
+use shared::bonus::{Cancel, Effect};
 use shared::combat::{HarmKind, Struck};
 use shared::creature::CreatureKind;
 use shared::protocol::ServerMessage;
@@ -79,18 +79,16 @@ pub(crate) fn die_of_poison(client: &mut Client, world: &mut ServerWorld, tick: 
 /// after this tick's blows (`died_for_good`).
 pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorld, tick: u64) {
     client.fight.pending = None;
+    // A spell begun ends with them, so they can cast again.
+    crate::connections::cast::stop(client);
     // Dying stanches a bleeding wound.
     super::bleed::stanch(client);
     client.waiting.clear();
     client.served_at = None;
-    // Dying cures poisons, those still to start too, so one can't kill again.
-    let poison = |source| matches!(source, Source::Poison | Source::FungusPoison(_));
-    client
-        .sheet
-        .effects
-        .0
-        .retain(|effect| !poison(effect.source));
-    client.sheet.later.forget(poison);
+    // Dying ends everything bad on them (`bonus::Effect::ends_at_death`), what
+    // is still to start too, so no poison can kill again.
+    (client.sheet.effects.0).retain(|effect| !effect.ends_at_death());
+    client.sheet.later.forget(Effect::ends_at_death);
     client.sheet.vitals.fill();
     client.unsaved = true;
     let difficulty = client.playing_on();
