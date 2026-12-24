@@ -21,8 +21,11 @@ pub(in crate::traps) fn show_panel(
     (carried, known): (Res<Carried>, Res<KnownTraps>),
     player: Single<&MapPosition, With<Player>>,
     mut dom: Dom,
+    mut was_open: Local<bool>,
 ) {
-    let opened = panel.is_changed() && panel.open;
+    // Only as it opens: choosing changes the resource too.
+    let opened = panel.open && !*was_open;
+    *was_open = panel.open;
     if opened || (panel.open && (carried.is_changed() || known.is_changed())) {
         let choices = carried.0.carried_traps();
         if choices != panel.choices || opened {

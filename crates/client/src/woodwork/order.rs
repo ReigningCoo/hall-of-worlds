@@ -2,9 +2,10 @@
 //! the server's own check (`Inventory::check_woodwork`) where the player is
 //! working, and how many runs what is to hand allows.
 
+use shared::cask::Toast;
 use shared::craft::MaterialUse;
 use shared::id::Id;
-use shared::item::Inventory;
+use shared::item::{Inventory, ItemKind};
 use shared::skill::Skills;
 use shared::woodwork::{Fit, WoodChecked, WoodRefused, WoodworkOrder, Work, part_uses};
 
@@ -44,7 +45,11 @@ impl Bench {
                 parts: wood,
                 metal: self.all(Kind::Metal),
                 finish: self.all(Kind::Finish).first().copied(),
-                toast: self.toast,
+                // Chosen for a cask, it stays chosen: nothing else is toasted.
+                toast: match draft.kind {
+                    ItemKind::Cask => self.toast,
+                    _ => Toast::Untoasted,
+                },
             },
             None => Work::Process {
                 input: *wood.first().ok_or(Unready::NoWood)?,

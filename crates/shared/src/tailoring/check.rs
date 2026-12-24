@@ -94,6 +94,9 @@ impl MakeChecked {
     }
 }
 
+/// Bottles of Dye, one item each, and how many come from each stack.
+type DyeTaken = (Vec<Item>, Vec<(Id, u32)>);
+
 /// What one run of an order does.
 #[derive(Clone, Debug)]
 pub enum TailorChecked {
@@ -111,6 +114,16 @@ impl TailorChecked {
     }
 }
 
+impl TailorChecked {
+    /// The bottles of Dye it takes, and how many from each stack.
+    pub fn dye_stacks(&self) -> &[(Id, u32)] {
+        match self {
+            Self::Process(checked) => &checked.dye_stacks,
+            Self::Make(checked) => &checked.dye_stacks,
+        }
+    }
+}
+
 impl Inventory {
     /// Each of `ids` carried, none twice.
     fn tailor_pieces(&self, ids: &[Id]) -> Result<Vec<Item>, TailorRefused> {
@@ -120,19 +133,22 @@ impl Inventory {
             .ok_or(TailorRefused::NotCarried)
     }
 
-    /// So many bottles from each carried stack named, one item each.
-    fn tailor_bottles(&self, stacks: &[(Id, u32)]) -> Result<Vec<Item>, TailorRefused> {
-        let mut bottles = Vec::new();
+    /// So many bottles from each carried stack named, or all it has left,
+    /// one item each, and how many from each.
+    fn tailor_bottles(&self, stacks: &[(Id, u32)]) -> Result<DyeTaken, TailorRefused> {
+        let (mut bottles, mut taken) = (Vec::new(), Vec::new());
         for &(id, count) in stacks {
             let stack = self.carried_piece(id).ok_or(TailorRefused::NotCarried)?;
-            if count == 0 || count > stack.count() {
+            let count = count.min(stack.count());
+            if count == 0 {
                 return Err(TailorRefused::NotCarried);
             }
+            taken.push((id, count));
             let mut one = stack.top().clone();
             one.above.clear();
             bottles.extend(std::iter::repeat_n(one, count as usize));
         }
-        Ok(bottles)
+        Ok((bottles, taken))
     }
 
     /// A carried bottle named, as a quench (water or a potion); `wrong` if
@@ -149,8 +165,9 @@ impl Inventory {
         Ok(Some((Quench::of(bottle).ok_or(wrong)?, id)))
     }
 
-    /// Checks one run of `order` at `shop` for a tailor with `skills`.
-    pub fn check_tailoring(
+    /// Checks one run of `order` at `shop` for a tailor with `skills`, with
+    /// every bottle of Dye it names (`check_tailoring` trims them).
+    pub(super) fn check_tailoring_row(
         &self,
         order: &TailoringOrder,
         shop: &Tailorshop,
@@ -181,7 +198,7 @@ impl Inventory {
                     Some(_) => return Err(TailorRefused::Water),
                 };
                 let input_items = self.tailor_pieces(inputs)?;
-                let dye_items = self.tailor_bottles(dyes)?;
+                let (dye_items, dye_stacks) = self.tailor_bottles(dyes)?;
                 let input_refs: Vec<&Item> = input_items.iter().collect();
                 let dye_refs: Vec<&Item> = dye_items.iter().collect();
                 let process = Process {
@@ -201,7 +218,7 @@ impl Inventory {
                 let checked = ProcessChecked {
                     inputs: input_items.clone(),
                     dyes: dye_items.clone(),
-                    dye_stacks: dyes.clone(),
+                    dye_stacks,
                     water,
                     combed: *combed,
                     cloth: *cloth,
@@ -235,6 +252,7 @@ impl Inventory {
                 };
                 let (thread, fur, gold) = (one(thread)?, one(fur)?, one(gold)?);
                 let cloth = self.tailor_pieces(cloth)?;
+                let (dyes, dye_stacks) = self.tailor_bottles(dyes)?;
                 let mut checked = MakeChecked {
                     product: Product::of(draft.kind, draft.request.construction)
                         .ok_or(TailorRefused::Make(MakeRefused::NotMade))?,
@@ -245,8 +263,8 @@ impl Inventory {
                     thread,
                     fur,
                     gold,
-                    dyes: self.tailor_bottles(dyes)?,
-                    dye_stacks: dyes.clone(),
+                    dyes,
+                    dye_stacks,
                     potion,
                     heat: shop.heat,
                     bench: shop.at_bench(),

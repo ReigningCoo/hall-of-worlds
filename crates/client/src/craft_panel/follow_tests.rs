@@ -41,7 +41,7 @@ fn a_run_goes_on_while_more_are_left() {
     assert!(!run.started, "another craft's");
     assert_eq!(after(&mut run, &started(Ability::Pottery), None), Step::On);
     assert!(run.started);
-    let own = landed(Landed::Healed { points: 1 });
+    let own = landed(Landed::Door { left: 1 });
     assert_eq!(after(&mut run, &own, None), Step::Nothing, "not its own");
     assert_eq!(after(&mut run, &own, Some(2)), Step::On);
     assert_eq!(

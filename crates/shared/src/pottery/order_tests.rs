@@ -132,3 +132,35 @@ fn firing_needs_a_lit_kiln() {
     let checked = carried.check_pottery(&fire_cup(), &lit, &skills);
     assert!(matches!(checked, Ok(PotChecked::Fire { .. })));
 }
+
+#[test]
+fn greenware_fires_as_the_vessel_it_was_thrown_as() {
+    let mut pot = greenware(&vessel_draft(VesselKind::Cup), Material::Earthenware);
+    assert_eq!(pot.name(), "Greenware Earthenware Cup");
+    let kiln = Potshop {
+        kiln: true,
+        lit: true,
+        ..Potshop::default()
+    };
+    let fired = |pot: &Item, vessel| {
+        let mut order = fire_cup();
+        order.draft.request.vessel = vessel;
+        let skills = Skills::default();
+        (carrying(vec![pot.clone()]).check_pottery(&order, &kiln, &skills))
+            .map(|checked| checked.parts().draft.request.vessel)
+    };
+    assert_eq!(
+        fired(&pot, Some(VesselKind::Cup)),
+        Ok(Some(VesselKind::Cup))
+    );
+    assert_eq!(fired(&pot, None), Ok(Some(VesselKind::Cup)), "any vessel");
+    assert_eq!(
+        fired(&pot, Some(VesselKind::Jug)),
+        Err(PotOrderRefused::Fire(FireRefused::OtherKind))
+    );
+    // One from an older save doesn't say, and fires as either.
+    if let Some(crate::item_form::ItemForm::Work(work)) = &mut pot.form {
+        work.pot = None;
+    }
+    assert!(fired(&pot, Some(VesselKind::Jug)).is_ok());
+}

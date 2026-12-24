@@ -56,3 +56,6 @@ impl Fermenting {
         })
     }
 }
+
+#[cfg(test)]
+mod tests;

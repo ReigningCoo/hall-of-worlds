@@ -13,9 +13,9 @@ pub(super) use apply::{WaitingChanges, apply_changes};
 
 /// Something to change about the element with this id (`form/name`).
 #[derive(Message, Clone, Debug, PartialEq)]
-pub(super) struct DomChange {
+pub(crate) struct DomChange {
     pub id: String,
-    pub change: Change,
+    pub(super) change: Change,
 }
 
 #[derive(Clone, Debug, PartialEq)]

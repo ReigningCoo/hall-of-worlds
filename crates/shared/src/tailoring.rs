@@ -14,6 +14,7 @@ mod check;
 mod cloth_ask;
 mod dress;
 mod dye_bath;
+mod dye_needed;
 mod make;
 mod making;
 mod options;
@@ -33,6 +34,7 @@ pub use check::{MakeChecked, ProcessChecked, TailorChecked, TailorRefused};
 pub use cloth_ask::ClothAsk;
 pub use dress::dress;
 pub use dye_bath::{BOTTLE_ML, GRAMS_A_ML, bath, dye_in, ml_for};
+pub use dye_needed::bottles_for;
 pub use make::{LEAST_THREAD, OFFCUT_PERCENT, THREAD_PER_KG, TailorUses, make, offcuts, uses};
 pub use making::{MakeRefused, Making, cloth_of};
 pub use options::{OPTIONS, request_for};
@@ -50,6 +52,8 @@ pub use textile::{Grade, Prep, Textile};
 pub use tool::{CARDING, CUTTING_OUT, DYEING, SEWING, SPINNING, TAILORING, Tool, WEAVING};
 pub use trim::{GOLD_NET_GRAMS, GOLD_THREAD_GRAMS, fur_grams, gold_grams, is_fur, is_gold};
 
+#[cfg(test)]
+mod dye_needed_tests;
 #[cfg(test)]
 mod making_tests;
 #[cfg(test)]
