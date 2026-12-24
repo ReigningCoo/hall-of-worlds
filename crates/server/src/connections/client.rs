@@ -45,7 +45,7 @@ impl Client {
             inn: default(),
             trade: Default::default(),
             account: None,
-            login_state: None,
+            login: Default::default(),
             discord: Default::default(),
             character_id,
             name: String::new(),

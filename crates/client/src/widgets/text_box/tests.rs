@@ -11,6 +11,8 @@ fn digit_boxes_only_keep_digits() {
 fn boxes_of_several_lines_keep_line_breaks() {
     assert_eq!(allowed("a\r\nb\rc\nd\t", false, true), "a\nb\nc\nd");
     assert_eq!(allowed("1\n2", true, true), "12");
+    assert_eq!(allowed("a\u{2028}b\u{202E}c", false, false), "abc");
+    assert_eq!(allowed("a\u{2029}b", false, true), "a\nb");
 }
 
 #[test]

@@ -22,7 +22,7 @@ pub use names::{
 };
 pub use rate::{ChatRate, RATE_LINES, RATE_SECONDS};
 pub use system::SystemLine;
-pub use text::{MAX_CHAT, clean, fits, length, swap_items};
+pub use text::{MAX_CHAT, clean, fits, length, swap_items, turns_text};
 
 #[cfg(test)]
 mod tests;

@@ -1039,3 +1039,23 @@ fn wires_carry_the_bytes_both_ways() {
     drop(server_wire);
     assert_eq!(server.receive(), Err(LinkError::Closed));
 }
+
+#[test]
+fn a_counted_link_says_what_is_unread_and_hands_on_what_is_sent() {
+    let (sent, taken) = std::sync::mpsc::channel();
+    let (link, far) =
+        super::link::counted::<ServerMessage, ClientMessage>(move |bytes| sent.send(bytes).is_ok());
+    let bytes = postcard::to_allocvec(&ClientMessage::UseExit).unwrap();
+    assert_eq!(far.unread(), 0);
+    assert!(far.deliver(bytes.clone()) && far.deliver(bytes));
+    let both = far.unread();
+    assert_eq!(link.receive().unwrap(), Some(ClientMessage::UseExit));
+    assert_eq!(far.unread() * 2, both);
+    link.receive().unwrap();
+    assert_eq!(far.unread(), 0);
+    assert!(link.send(&ServerMessage::ForgetWorldMap));
+    assert!(taken.recv().is_ok());
+    drop(link);
+    // Nothing can be sent any more, and nothing taken.
+    assert!(taken.recv().is_err() && !far.deliver(Vec::new()));
+}

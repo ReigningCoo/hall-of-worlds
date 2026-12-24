@@ -143,7 +143,7 @@ pub(crate) fn answer(
         ClientMessage::Trade(ask) => client.queue(Action::Trade(ask)),
         ClientMessage::SetTrading(setting) => super::trade::set_setting(client, setting),
         ClientMessage::Quest(ask) => {
-            client.waiting.push_back(Action::Quest(ask));
+            client.queue(Action::Quest(ask));
             true
         }
         ClientMessage::Mark(ask) => client.answer_mark(ask, world),
@@ -240,7 +240,7 @@ pub(crate) fn answer(
             true
         }
         ClientMessage::Door(ask) => {
-            client.waiting.push_back(Action::Door(ask));
+            client.queue(Action::Door(ask));
             true
         }
         ClientMessage::Consume { item } => client.queue(Action::Consume { item }),

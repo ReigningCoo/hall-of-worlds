@@ -17,6 +17,7 @@ use shared::role::{BANNED, Permission};
 mod finish;
 mod link_discord;
 mod member;
+mod patience;
 
 pub(super) use finish::finish_login;
 pub(crate) use finish::tell_turned_down;
@@ -25,6 +26,7 @@ use link_discord::{finish_link, tell_discord};
 pub(crate) use member::check_discord;
 pub(super) use member::{DiscordGate, LINK_FIRST};
 use member::{check_linked, let_in};
+pub(crate) use patience::LoginUnderWay;
 
 #[cfg(test)]
 mod link_discord_tests;
@@ -43,6 +45,9 @@ pub(super) fn log_in(
     let failed = |client: &Client, reason: &str| {
         client.link.send(&ServerMessage::LoginFailed(reason.into()))
     };
+    if !client.may_try_login() {
+        return false;
+    }
     match (credentials, logins) {
         (Credentials::Guest(_), _) if !options.guests => {
             client.link.send(&ServerMessage::Refused(
@@ -78,7 +83,7 @@ pub(super) fn log_in(
 /// one it can finish now. `false` if the client has gone.
 fn open_login(client: &mut Client, begun: Begun, logins: &Logins) -> bool {
     let Begun { state, url } = begun;
-    if let Some(old) = client.login_state.replace(state.clone()) {
+    if let Some(old) = client.login.state.replace(state.clone()) {
         logins.forget(&old);
     }
     client.link.send(&ServerMessage::OpenLogin { url, state })

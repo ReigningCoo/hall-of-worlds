@@ -30,6 +30,7 @@ pub(super) fn serve_web(heartbeat: Heartbeat, web: Option<WebClient>) -> SocketA
         connections: Arc::default(),
         heartbeat,
         ping_every: PING_EVERY,
+        places: Arc::default(),
         silent_after: SILENT_AFTER,
         logins: None,
         stats: None,

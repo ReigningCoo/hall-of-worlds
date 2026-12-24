@@ -29,7 +29,7 @@ pub(super) fn ask_ferment(client: &mut Client, order: FermentOrder) -> bool {
     client.fermenting = Some(order);
     let asked = (client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. }));
     if !asked {
-        client.waiting.push_back(Action::UseAbility {
+        client.queue(Action::UseAbility {
             ability: Ability::Ferment,
             target: None,
         });

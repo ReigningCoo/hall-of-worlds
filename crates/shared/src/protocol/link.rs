@@ -8,12 +8,13 @@
 //! shared between the two sides by accident.
 
 use std::marker::PhantomData;
-use std::sync::Mutex;
 use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
+use std::sync::{Arc, Mutex};
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+use super::backlog::Backlog;
 use super::{ClientMessage, ServerMessage};
 
 /// The client's end: sends `ClientMessage`s, receives `ServerMessage`s.
@@ -21,13 +22,19 @@ pub type ClientLink = Link<ClientMessage, ServerMessage>;
 /// The server's end of one client's connection.
 pub type ServerLink = Link<ServerMessage, ClientMessage>;
 
+/// Where a `Link`'s messages go: `false` once the other end has gone.
+type Outgoing = Box<dyn Fn(Vec<u8>) -> bool + Send + Sync>;
+
 /// One end of a connection, sending `Out` messages and receiving `In`.
 pub struct Link<Out, In> {
-    outgoing: Sender<Vec<u8>>,
+    outgoing: Outgoing,
     // A `Receiver` may only be used by one thread at a time; the `Mutex`
     // makes that a rule the compiler can check, so a `Link` can be shared
     // (for example as a Bevy resource).
     incoming: Mutex<Receiver<Vec<u8>>>,
+    /// What has arrived and isn't received yet, if that is counted
+    /// (`counted`).
+    unread: Option<Arc<Backlog>>,
     // Remembers the message types without storing any (`fn` so it doesn't
     // affect whether a `Link` can move between threads).
     messages: PhantomData<fn(Out) -> In>,
@@ -82,6 +89,42 @@ pub fn wired<Out: Serialize, In: DeserializeOwned>() -> (Link<Out, In>, Wire) {
     (Link::new(outgoing, incoming), Wire { to_link, from_link })
 }
 
+/// The far end of a `counted` link: hands it what arrives, and says how much of
+/// that it hasn't read yet, so that a socket can wait for it.
+pub struct Counted {
+    to_link: Sender<Vec<u8>>,
+    unread: Arc<Backlog>,
+}
+
+impl Counted {
+    /// Hands the `Link` a message that arrived. `false` once it has gone.
+    pub fn deliver(&self, bytes: Vec<u8>) -> bool {
+        self.unread.add(bytes.len());
+        self.to_link.send(bytes).is_ok()
+    }
+
+    /// How much of what arrived isn't read yet (`Backlog`).
+    pub fn unread(&self) -> usize {
+        self.unread.room()
+    }
+}
+
+/// A `Link` whose messages `outgoing` takes as they are sent (`false` once the
+/// other end has gone), dropped with the link; and what hands it messages.
+pub fn counted<Out: Serialize, In: DeserializeOwned>(
+    outgoing: impl Fn(Vec<u8>) -> bool + Send + Sync + 'static,
+) -> (Link<Out, In>, Counted) {
+    let (to_link, incoming) = mpsc::channel();
+    let unread = Arc::new(Backlog::default());
+    let link = Link {
+        outgoing: Box::new(outgoing),
+        incoming: Mutex::new(incoming),
+        unread: Some(unread.clone()),
+        messages: PhantomData,
+    };
+    (link, Counted { to_link, unread })
+}
+
 /// Both ends of a new in-process connection.
 pub fn local_pair() -> (ClientLink, ServerLink) {
     let (to_server, from_client) = mpsc::channel();
@@ -95,8 +138,9 @@ pub fn local_pair() -> (ClientLink, ServerLink) {
 impl<Out: Serialize, In: DeserializeOwned> Link<Out, In> {
     fn new(outgoing: Sender<Vec<u8>>, incoming: Receiver<Vec<u8>>) -> Self {
         Self {
-            outgoing,
+            outgoing: Box::new(move |bytes| outgoing.send(bytes).is_ok()),
             incoming: Mutex::new(incoming),
+            unread: None,
             messages: PhantomData,
         }
     }
@@ -104,16 +148,21 @@ impl<Out: Serialize, In: DeserializeOwned> Link<Out, In> {
     /// Sends a message. `false` if the other end has gone.
     pub fn send(&self, message: &Out) -> bool {
         let bytes = postcard::to_allocvec(message).expect("messages always encode");
-        self.outgoing.send(bytes).is_ok()
+        (self.outgoing)(bytes)
     }
 
     /// The next message that has arrived, or `None` if there isn't one yet.
     pub fn receive(&self) -> Result<Option<In>, LinkError> {
         let incoming = self.incoming.lock().expect("never poisoned");
         match incoming.try_recv() {
-            Ok(bytes) => postcard::from_bytes(&bytes)
-                .map(Some)
-                .map_err(|_| LinkError::Garbled),
+            Ok(bytes) => {
+                if let Some(unread) = &self.unread {
+                    unread.take(bytes.len());
+                }
+                postcard::from_bytes(&bytes)
+                    .map(Some)
+                    .map_err(|_| LinkError::Garbled)
+            }
             Err(TryRecvError::Empty) => Ok(None),
             Err(TryRecvError::Disconnected) => Err(LinkError::Closed),
         }

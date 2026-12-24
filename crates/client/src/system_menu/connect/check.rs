@@ -12,9 +12,9 @@ use shared::protocol::{
 
 use super::super::SystemMenu;
 use super::AddressBox;
-use super::form::{ConnectForm, address_in};
+use super::form::ConnectForm;
 use crate::common::Preferences;
-use crate::connection::{ProbeResult, ServerProbe};
+use crate::connection::{PortAndKey, ProbeResult, ServerProbe};
 use crate::widgets::{TextBox, TextEdited};
 
 /// How long typing must stop before the address is checked, in seconds.
@@ -41,8 +41,9 @@ pub(super) enum Checked {
 /// The check of the address in the box.
 #[derive(Resource, Default)]
 pub(in crate::system_menu) struct AddressCheck {
-    /// What the check is of: the box's text and the key kept for it.
-    of: Option<(String, Option<String>)>,
+    /// What the check is of: the box's text, and the ports to try with the key
+    /// kept for each.
+    of: Option<(String, Vec<PortAndKey>)>,
     /// When it last changed, by the real clock.
     changed_at: f64,
     /// Changed by typing (so wait), not by being filled in.
@@ -83,9 +84,9 @@ pub(in crate::system_menu) fn check_address(
         return;
     }
     let text = address.1.text.clone();
-    let key = address_in(&text).and_then(|shown| form.key_for(&shown, &preferences.servers));
+    let keys = form.keys_to_try(&text, &preferences.servers);
     let now = time.elapsed_secs_f64();
-    let of = Some((text.clone(), key.clone()));
+    let of = Some((text.clone(), keys.clone()));
     if check.of != of {
         *check = AddressCheck {
             of,
@@ -94,12 +95,12 @@ pub(in crate::system_menu) fn check_address(
             ..default()
         };
     }
-    let ports = ServerAddress::ports_to_try(&text);
+    let ports: Vec<u16> = keys.iter().map(|(port, _)| *port).collect();
     if check.checked == Checked::Waiting
         && let Some(asked) = ServerAddress::parse(&text)
         && (!check.typed || now - check.changed_at >= TYPING_PAUSE)
     {
-        check.probe = Some(ServerProbe::start(&asked, ports.clone(), key));
+        check.probe = Some(ServerProbe::start(&asked, keys));
         check.checked = Checked::Checking;
     }
     if check.checked == Checked::Checking

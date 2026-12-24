@@ -27,9 +27,7 @@ pub(in crate::connections) fn use_ability(
         .iter()
         .any(|action| matches!(action, Action::UseAbility { .. }))
     {
-        client
-            .waiting
-            .push_back(Action::UseAbility { ability, target });
+        client.queue(Action::UseAbility { ability, target });
     }
     true
 }

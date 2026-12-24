@@ -36,7 +36,7 @@ pub(super) fn ask_jewellery(client: &mut Client, mut order: JewelleryOrder) -> b
     order.count = order.count.max(1);
     client.jewellery = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {
-        client.waiting.push_back(Action::UseAbility {
+        client.queue(Action::UseAbility {
             ability: Ability::Jewellery,
             target: None,
         });

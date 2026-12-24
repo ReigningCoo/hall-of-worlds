@@ -32,7 +32,7 @@ pub(super) fn ask_smith(client: &mut Client, mut order: SmithingOrder) -> bool {
     order.count = order.count.max(1);
     client.smithing = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {
-        client.waiting.push_back(Action::UseAbility {
+        client.queue(Action::UseAbility {
             ability: Ability::Smith,
             target: None,
         });

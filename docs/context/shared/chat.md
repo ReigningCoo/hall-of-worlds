@@ -11,7 +11,7 @@ Chat between players, for both sides: reading a typed line, a line's limits, how
 - `chat/line.rs`: `ChatAsk` (`Say`, `Me`, `Tell { to, text }`, `Claim(code)`, `Group(text)`; its `Debug` hides the words and code), `ChatKind` (`Say`, `Me`, `TellFrom`, `TellTo`, `System`, `Group`), `Where` (`Same`, `HallOrInn`, `Elsewhere`; `Where::of(planet, hall_or_inn, hearer's planet)`), `ChatLine { kind, name, mark, place, text, args }` (`ChatLine::system`).
 - `chat/rate.rs`: `RATE_LINES` (5) in `RATE_SECONDS` (5), `ChatRate` (a token bucket in action ticks: `allow(now)`).
 - `chat/system.rs`: `SystemLine` (`UnknownCommand`, `NotOnline { name }`, `TooLong`, `TooFast`, `NotAllowed`, `NotCarried`, `Claimed`, `ClaimGuest`, `NoGroup`; `key()` in `chat.ftl`, `args()`, `SAMPLES`).
-- `chat/text.rs`: `MAX_CHAT` (256), `length` (an item or kind written in counting as one character), `fits`, `clean` (control characters made spaces, trimmed), `swap_items` (each `${item:…}` swapped, the rest kept).
+- `chat/text.rs`: `MAX_CHAT` (256), `length` (an item or kind written in counting as one character), `fits`, `clean` (control characters and Unicode's line breaks made spaces, characters that turn text round (`turns_text`) left out, trimmed), `swap_items` (each `${item:…}` swapped, the rest kept).
 - `lang/en/chat.ftl`: the system lines' words.
 
 ## Public API

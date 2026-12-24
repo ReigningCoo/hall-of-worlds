@@ -49,7 +49,7 @@ fn answer_now(client: &mut Client, message: ClientMessage, world: &mut ServerWor
     match message {
         ClientMessage::DropItem { item } => {
             let action = Action::Ground(GroundAction::Drop { item, part: None });
-            client.waiting.push_back(action);
+            client.queue(action);
             true
         }
         ClientMessage::TakeFromGround {
@@ -59,7 +59,7 @@ fn answer_now(client: &mut Client, message: ClientMessage, world: &mut ServerWor
             y,
             rotation,
         } => {
-            client.waiting.push_back(Action::Ground(GroundAction::Take {
+            client.queue(Action::Ground(GroundAction::Take {
                 item,
                 to,
                 x,
@@ -70,17 +70,17 @@ fn answer_now(client: &mut Client, message: ClientMessage, world: &mut ServerWor
         }
         ClientMessage::StackFromGround { item, onto } => {
             let action = Action::Ground(GroundAction::Stack { item, onto });
-            client.waiting.push_back(action);
+            client.queue(action);
             true
         }
         ClientMessage::WearFromGround { item, at } => {
             let action = Action::Ground(GroundAction::Wear { item, at });
-            client.waiting.push_back(action);
+            client.queue(action);
             true
         }
         ClientMessage::BinFromGround { item } => {
             let action = Action::Ground(GroundAction::Bin { item });
-            client.waiting.push_back(action);
+            client.queue(action);
             true
         }
         ClientMessage::MoveItem {

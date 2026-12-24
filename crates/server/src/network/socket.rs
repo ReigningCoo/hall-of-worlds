@@ -1,22 +1,49 @@
 //! Carrying messages over one WebSocket: sending, pinging and logging trouble.
 
+use axum::Extension;
 use axum::extract::State;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use axum::response::Response;
+use axum::http::{HeaderMap, StatusCode};
+use axum::response::{IntoResponse, Response};
 use bevy::prelude::*;
-use shared::protocol::{ClientMessage, ServerMessage, wired};
+use shared::protocol::{Backlog, ClientMessage, ServerMessage, counted};
+use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::thread;
 use std::time::{Duration, Instant};
 
+use super::places::Place;
 use super::{MAX_MESSAGE, NO_ANSWER_AFTER, Sockets};
 use crate::latency::{Latency, Pings};
 
-/// A request to open a WebSocket.
-pub(super) async fn upgrade(upgrade: WebSocketUpgrade, State(sockets): State<Sockets>) -> Response {
+/// How much of what a client sent may be unread by the game (`Backlog`) before
+/// no more is read from its socket: the most of it a game held up for some
+/// seconds leaves waiting, many times over.
+const MOST_UNREAD: usize = 256 * 1024;
+
+/// How soon to look again whether the game has caught up.
+const LOOK_AGAIN: Duration = Duration::from_millis(10);
+
+/// How much may wait to be sent to a client: more than any level takes. One
+/// that falls further behind is dropped, and connects again.
+const MOST_UNSENT: usize = 32 * 1024 * 1024;
+
+/// A request to open a WebSocket, which keeps its connection's place until it
+/// closes, and one by its player's address if a proxy says it.
+pub(super) async fn upgrade(
+    upgrade: WebSocketUpgrade,
+    Extension(place): Extension<Arc<Place>>,
+    State(sockets): State<Sockets>,
+    headers: HeaderMap,
+) -> Response {
+    let Some(by_proxy) = sockets.places.enter_by_proxy(&headers) else {
+        return StatusCode::TOO_MANY_REQUESTS.into_response();
+    };
     upgrade
         .max_message_size(MAX_MESSAGE)
-        .on_upgrade(move |socket| carry(socket, sockets))
+        .on_upgrade(async move |socket| {
+            carry(socket, sockets).await;
+            drop((place, by_proxy));
+        })
 }
 
 /// Sends a message, or why it didn't go: it failed, or the client isn't
@@ -48,7 +75,12 @@ pub(super) fn log_trouble(number: u64, latency: &Latency, troubled: bool) {
 /// either side goes or the client falls silent. Pings are answered here
 /// instead, and this times its own.
 async fn carry(mut socket: WebSocket, sockets: Sockets) {
-    let (link, wire) = wired();
+    let (outgoing, mut to_socket) = tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
+    let unsent = Arc::new(Backlog::default());
+    let (link, to_link) = counted({
+        let unsent = unsent.clone();
+        move |bytes: Vec<u8>| unsent.add(bytes.len()) <= MOST_UNSENT && outgoing.send(bytes).is_ok()
+    });
     if sockets.new_connections.send(link).is_err() {
         return;
     }
@@ -57,23 +89,16 @@ async fn carry(mut socket: WebSocket, sockets: Sockets) {
     let mut pings = Pings::new();
     let mut latency = Latency::default();
     let mut last_heard = Instant::now();
-    let (to_link, from_link) = wire.into_parts();
-    // `from_link` only has a waiting `recv`: a thread waits on it and passes
-    // what the game sends to this task. It ends when the game drops the link.
-    let (outgoing, mut to_socket) = tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
-    thread::spawn(move || {
-        while let Ok(bytes) = from_link.recv() {
-            if outgoing.send(bytes).is_err() {
-                break;
-            }
-        }
-    });
     let mut ping = tokio::time::interval(sockets.ping_every);
     // After a hold-up, carry on rather than sending the missed ones in a burst.
     ping.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     let ended = loop {
         tokio::select! {
-            incoming = socket.recv() => {
+            // The rest waits in the socket until the game has caught up.
+            _ = tokio::time::sleep(LOOK_AGAIN), if to_link.unread() >= MOST_UNREAD => {
+                last_heard = Instant::now();
+            }
+            incoming = socket.recv(), if to_link.unread() < MOST_UNREAD => {
                 last_heard = Instant::now();
                 match incoming {
                     Some(Ok(Message::Binary(bytes))) => {
@@ -83,7 +108,7 @@ async fn carry(mut socket: WebSocket, sockets: Sockets) {
                             if let Err(why) = send(&mut socket, pong, limit).await {
                                 break why;
                             }
-                        } else if to_link.send(bytes.to_vec()).is_err() {
+                        } else if !to_link.deliver(bytes.to_vec()) {
                             break "the game dropped it".to_owned();
                         }
                     }
@@ -105,6 +130,7 @@ async fn carry(mut socket: WebSocket, sockets: Sockets) {
             }
             outgoing = to_socket.recv() => match outgoing {
                 Some(bytes) => {
+                    unsent.take(bytes.len());
                     let message = Message::Binary(bytes.into());
                     if let Err(why) = send(&mut socket, message, limit).await {
                         break why;
@@ -120,6 +146,9 @@ async fn carry(mut socket: WebSocket, sockets: Sockets) {
                 let now = Instant::now();
                 if now.duration_since(last_heard) >= limit {
                     break "it has gone silent".to_owned();
+                }
+                if unsent.room() > MOST_UNSENT {
+                    break "too much waits to be sent to it".to_owned();
                 }
                 if pings
                     .waiting_since()

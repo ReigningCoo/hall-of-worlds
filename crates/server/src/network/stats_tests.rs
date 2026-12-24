@@ -25,6 +25,7 @@ fn serve_stats() -> SocketAddr {
         connections: Arc::default(),
         heartbeat: Heartbeat::default(),
         ping_every: PING_EVERY,
+        places: Arc::default(),
         silent_after: SILENT_AFTER,
         logins: None,
         stats: Some(stats),
