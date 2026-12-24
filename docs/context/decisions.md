@@ -19,3 +19,7 @@ A craft never rolls an open choice (any make, any design) as something needing m
 ## 2026-12-24: Players near each other share the wilderness's creatures
 
 Players 4 blocks (256 cells) apart or nearer are in one live area, which grows to hold them all, where each used to have their own unless they stood in the middle of another's. Two areas can't both hold a block, so with one each, some of the land round a player had no creatures in it for them. An area's players may be at most 6 blocks across, as its level is made whole; a crowd spread wider has several, and still sees each other.
+
+## 2026-12-24: The wilderness's creatures drop what they carry
+
+Those of the wilderness's own, such as bandits in ambush, leave the weapons, armour, potions and coins they were made with when they die, as a site's do. This adds loot to the wilderness.
