@@ -189,3 +189,51 @@ fn only_the_dye_needed_is_named() {
     assert!(wanted > 0 && wanted < 10, "{wanted} bottles");
     assert_eq!(dyes[0].1, wanted);
 }
+
+#[test]
+fn more_runs_name_every_bottle_of_the_same_dye() {
+    let mut items = vec![
+        stock(Stock::Cloth, Material::Wool, 50_000, 3),
+        stock(Stock::Thread, Material::Linen, 2000, 4),
+    ];
+    items.extend((10..70).map(dye_bottle));
+    let carried = carrying(items);
+    let mut bench = Bench::default();
+    let draft = Draft::new(ItemKind::Tunic, None, RollRequest::NONE);
+    use_design(&mut bench, draft, "Red tunic".to_owned());
+    bench.insert(2, Tool::Vat);
+    put(&mut bench, &carried, 0, &[3, 4]);
+    let stacks: Vec<Id> = (carried.items.iter())
+        .map(|placed| &placed.item)
+        .filter(|item| item.kind == ItemKind::Bottle)
+        .map(|item| item.id)
+        .take(2)
+        .collect();
+    let held: u32 = (stacks.iter())
+        .map(|&id| carried.find(id).unwrap().count())
+        .sum();
+    for (place, &id) in stacks.iter().enumerate() {
+        assert!(drop_in(&mut bench, &carried, Place::Input(2, place), id));
+    }
+    let named = |count| {
+        let (order, checked) = bench
+            .checked_order(count, (&carried, &town(), &skills()))
+            .unwrap();
+        let TailorJob::Make { dyes, .. } = order.job else {
+            panic!("a making");
+        };
+        let bottles: u32 = dyes.iter().map(|&(_, count)| count).sum();
+        (bottles, checked)
+    };
+    let (one, checked) = named(1);
+    assert!(one < held, "{one} of {held}");
+    assert_eq!(named(3).0, held);
+    let most = bench.most_runs(&carried, Some(&checked));
+    assert_eq!(most, held / one);
+    // A hireling uses its own, so no count of the player's is sent.
+    let order = bench.hireling_order(3, (&carried, &town())).unwrap();
+    let TailorJob::Make { dyes, .. } = order.job else {
+        panic!("a making");
+    };
+    assert!(dyes.iter().all(|&(_, count)| count == u32::MAX));
+}

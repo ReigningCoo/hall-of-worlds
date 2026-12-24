@@ -1,7 +1,9 @@
 //! Big joined things are built of many pieces: each input box takes one
 //! named, and more like it to hand (carried, or lying in reach) make up what
 //! it holds too little of. So a cask of any size comes from riven staves of
-//! the usual weight, and a table from sawn planks.
+//! the usual weight, and a table from sawn planks. Anything else is made from
+//! the piece named alone, and takes more only when that is too small: a dozen
+//! arrows from a few shafts, a giant's bow from more than one stave.
 
 use super::{Product, Workshop};
 use crate::furniture::FURNITURE_KINDS;
@@ -19,9 +21,9 @@ pub struct Gathered {
 }
 
 impl Product {
-    /// Whether each of its boxes may be made up from several pieces: casks,
-    /// furniture and the like, built of staves or planks. What is carved or
-    /// bent from one piece needs that piece big enough.
+    /// Whether each of its boxes is always made up from several pieces: casks,
+    /// furniture and the like, built of staves or planks. Anything else uses
+    /// the piece named by itself if that is big enough.
     pub fn built_of_pieces(&self) -> bool {
         matches!(
             self.kind,

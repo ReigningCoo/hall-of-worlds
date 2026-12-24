@@ -10,7 +10,7 @@ Tailoring's rules (tailoring plan PR 3, owner 2026-12-01; plan `docs/context/des
 - `tailoring/stage.rs`: `Stage`, `fibre_of`, `textile_of`.
 - `tailoring/cloth_ask.rs`: `ClothAsk`.
 - `tailoring/dye_bath.rs`: `dye_in`, `bath`, `ml_for`, `BOTTLE_ML`, `GRAMS_A_ML`.
-- `tailoring/dye_needed.rs`: `bottles_for`, `Inventory::check_tailoring` (checks the row with every bottle of Dye named, then with only those its bath needs, so no order empties more).
+- `tailoring/dye_needed.rs`: `bottles_for`, `Inventory::check_tailoring` (checks the row with every bottle of Dye named, then with only those its bath needs, so no order empties more; a stack an earlier run emptied is passed over, `NotCarried` once none is left).
 - `tailoring/process.rs`: `Process`, `TailorStep`, `ProcessRefused`, `Processed`.
 - `tailoring/process_steps.rs`: each step's rule and waste, `spun_grade`.
 - `tailoring/product.rs`: `Product`, `OTHERS`, `padding_layers`.

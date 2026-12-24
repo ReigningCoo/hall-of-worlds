@@ -4,12 +4,12 @@
 //! carries it or it lies in the hireling's reach; otherwise the hireling
 //! uses one of its own things standing in for the owner's (`stands_in`):
 //! alike in everything but quality, condition, how many or how much there
-//! is and green
-//! wood's clocks. The best quality is taken first, each thing once while
+//! is, green wood's clocks and the work done on a blank so far. The best quality is taken first, each thing once while
 //! another will do. Claude's choice (to confirm): the owner shows a sample.
 
+use crate::craft::WorkHistory;
 use crate::id::Id;
-use crate::item::{Inventory, Item, Placed};
+use crate::item::{Inventory, Item, Placed, Quality};
 use crate::item_form::ItemForm;
 
 /// An order whose items can be stood in for: every item id it names.
@@ -37,6 +37,13 @@ fn plain(item: &Item) -> Item {
             }
         }
         Some(ItemForm::Log(log)) => log.green_day = None,
+        // A blank or Greenware by what it becomes, not by how it was made.
+        Some(ItemForm::Work(work)) => {
+            work.rolls = None;
+            work.grams = 0;
+            work.materials = Quality::Common;
+            work.history = WorkHistory::default();
+        }
         _ => {}
     }
     copy

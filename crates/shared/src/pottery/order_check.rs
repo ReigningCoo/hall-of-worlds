@@ -72,7 +72,8 @@ pub struct PotParts {
 }
 
 impl PotParts {
-    /// Any vessel asked for: one of clay's own that this row can throw.
+    /// Any vessel asked for: one of clay's own that this row can throw from
+    /// the clay and temper there are.
     fn settle_vessel(&mut self) {
         let request = &self.draft.request;
         if self.draft.kind != ItemKind::Vessel || request.vessel.is_some() {
@@ -81,7 +82,9 @@ impl PotParts {
         self.draft.request.vessel = any_vessel(&CLAY_VESSELS, self.rolls, |vessel| {
             let mut trial = self.clone();
             trial.draft.request.vessel = Some(vessel);
-            trial.with_forming(|forming| forming.check().is_ok())
+            trial.with_forming(|forming| {
+                forming.check().is_ok() && clay_use(forming, self.rolls).is_ok()
+            })
         });
     }
 
@@ -206,11 +209,13 @@ impl Inventory {
         let missing = || PotOrderRefused::NotCarried;
         let (piece, sand, grog, glaze, colourant) = match order.job {
             PotJob::Form { clay, sand, grog } => {
-                let carried = |kind| self.count_of(kind);
-                if carried(ItemKind::Sand) < sand || carried(ItemKind::Grog) < grog {
-                    return Err(missing());
-                }
-                (clay, sand, grog, None, None)
+                // No more than there is: `clay_use` says whether it is enough.
+                let to_hand = |kind, asked: u32| match self.count_of(kind) {
+                    0 if asked > 0 => Err(missing()),
+                    carried => Ok(asked.min(carried)),
+                };
+                let sand = to_hand(ItemKind::Sand, sand)?;
+                (clay, sand, to_hand(ItemKind::Grog, grog)?, None, None)
             }
             PotJob::Fire {
                 greenware,
