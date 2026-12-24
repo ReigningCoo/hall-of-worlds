@@ -104,7 +104,7 @@ Players can play as guests, or log in with an account through a provider's websi
       HOW_LOGIN_URL: "https://game.example.com"
 ```
 
-With Let's Encrypt, `HOW_LOGIN_URL` can be left out: the domain is used.
+With Let's Encrypt, `HOW_LOGIN_URL` can be left out: the domain is used. It must be the address players open the game at in their browsers, including the port if there is one: a browser can only log in with Google or Discord on a page from that address, and anywhere else the game names the address to open instead.
 
 To keep the client secret out of the Compose file, give it as a Docker secret and name its file with `HOW_OIDC_GOOGLE_CLIENT_SECRET_FILE`. `HOW_LOGIN_SECRET_FILE` does the same for the login secret.
 
@@ -128,7 +128,7 @@ The server only asks Google for the player's email address, and only one Google 
 
 If the provider can't be reached when the server starts, or a setting is missing, the server says so in its log and lets players in as guests only. `HOW_GUEST_MODE: "true"` does that on purpose.
 
-Players then choose Log in with Google or Play as Guest when they join. The page opens in their own browser, and once they have logged in there they go back to the game. Their game remembers the login, so they only see that page again after 90 days without playing, or after Change User on Character Select. Logins only go over a secure connection, so a server reached through an unsecured port offers guests only.
+Players then choose Log in with Google or Play as Guest when they join. The page opens in their own browser, and once they have logged in there they go back to the game on the same device, within a minute, to finish. They have 10 minutes to log in. Their game remembers the login, so they only see that page again after 90 days without playing, or after Change User on Character Select. Logins only go over a secure connection, so a server reached through an unsecured port offers guests only.
 
 ## Logging in with Discord
 

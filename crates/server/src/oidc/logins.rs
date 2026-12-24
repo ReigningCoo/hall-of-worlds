@@ -2,19 +2,21 @@
 //! under way (only with the `listen` feature).
 
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Instant;
 
 use axum::Router;
 use axum::extract::RawQuery;
 use axum::routing::get;
 use bevy::prelude::*;
-use shared::protocol::LoginMethod;
+use shared::protocol::{ComeBack, LoginMethod, LoginReceipt};
 
 use super::http::Http;
 use super::members::Members;
 use super::pending::{Pending, Waiting};
 use super::provider::{Kind, Provider};
-use super::{CALLBACK_PATH, Finished, LoginSecret, Membership, Setup, callback};
+use super::receipts::Receipts;
+use super::{Begun, CALLBACK_PATH, Finished, LoginSecret, Membership, Setup, TurnedDown, callback};
 use crate::accounts::{AccountId, DiscordKey, EmailKey};
 
 /// The providers this server logs players in with, and the logins under way.
@@ -35,7 +37,8 @@ pub(super) struct Inner {
     /// required (`HOW_DISCORD_SERVER_ID`).
     members: Option<Members>,
     pending: Mutex<Pending>,
-    finished: (Mutex<Sender<Finished>>, Mutex<Receiver<Finished>>),
+    receipts: Mutex<Receipts>,
+    turned_down: (Mutex<Sender<TurnedDown>>, Mutex<Receiver<TurnedDown>>),
 }
 
 impl Logins {
@@ -84,7 +87,8 @@ impl Logins {
             http,
             members,
             pending: Mutex::default(),
-            finished: (Mutex::new(sender), Mutex::new(receiver)),
+            receipts: Mutex::default(),
+            turned_down: (Mutex::new(sender), Mutex::new(receiver)),
         })))
     }
 
@@ -133,13 +137,18 @@ impl Logins {
             .collect()
     }
 
-    /// Starts logging in with the provider of this name: its state, to find the
-    /// login again when it is finished, and the page to send the player to.
-    /// An error says why it can't.
-    pub(crate) fn begin(&self, name: &str) -> Result<(String, String), String> {
+    /// The address providers send players back to, for `LoginOptions`.
+    pub(crate) fn address(&self) -> &str {
+        let callback = &self.0.callback;
+        callback.strip_suffix(CALLBACK_PATH).unwrap_or(callback)
+    }
+
+    /// Starts logging in with the provider of this name, for a game its
+    /// player's browser reaches by `back`. An error says why it can't.
+    pub(crate) fn begin(&self, name: &str, back: ComeBack) -> Result<Begun, String> {
         let found = self.0.providers.iter().position(|p| p.name == name);
         let index = found.ok_or_else(|| format!("this server doesn't log in with {name:?}"))?;
-        self.begin_at(index, None)
+        self.begin_at(index, None, back)
     }
 
     /// Whether this server logs in with Discord.
@@ -155,38 +164,60 @@ impl Logins {
 
     /// Starts linking Discord to this account (logged in to another way): as
     /// `begin`, but it finishes with `Finished::link` set, used only once.
-    pub(crate) fn begin_link(&self, account: AccountId) -> Result<(String, String), String> {
+    pub(crate) fn begin_link(&self, account: AccountId, back: ComeBack) -> Result<Begun, String> {
         let index = self
             .discord()
             .ok_or("this server doesn't log in with Discord")?;
-        self.begin_at(index, Some(account))
+        self.begin_at(index, Some(account), back)
     }
 
-    fn begin_at(&self, index: usize, link: Option<AccountId>) -> Result<(String, String), String> {
+    fn begin_at(
+        &self,
+        index: usize,
+        link: Option<AccountId>,
+        back: ComeBack,
+    ) -> Result<Begun, String> {
         let mut pending = self.0.pending.lock().expect("never poisoned");
-        let (state, challenge) = pending.begin(index, link)?;
-        let page = self.0.providers[index].login_page(&self.0.callback, &state, &challenge);
-        Ok((state, page))
+        let (state, challenge) = pending.begin(index, link, back)?;
+        let url = self.0.providers[index].login_page(&self.0.callback, &state, &challenge);
+        Ok(Begun { state, url })
     }
 
     /// Forgets a login its player gave up on, so it can't be finished.
     pub(crate) fn forget(&self, state: &str) {
         self.0.pending.lock().expect("never poisoned").forget(state);
+        self.receipts().forget(state);
     }
 
     pub(super) fn take(&self, state: &str) -> Option<Waiting> {
         self.0.pending.lock().expect("never poisoned").take(state)
     }
 
-    pub(super) fn finish(&self, finished: Finished) {
-        let sender = self.0.finished.0.lock().expect("never poisoned");
-        // The receiver lives as long as this.
-        let _ = sender.send(finished);
+    fn receipts(&self) -> MutexGuard<'_, Receipts> {
+        self.0.receipts.lock().expect("never poisoned")
     }
 
-    /// The logins back from providers since last asked.
-    pub(crate) fn finished(&self) -> Vec<Finished> {
-        let receiver = self.0.finished.1.lock().expect("never poisoned");
+    /// Keeps a login a provider said yes to for the game that began it, which
+    /// needs the receipt to finish it (`redeem`).
+    pub(super) fn keep(&self, finished: Finished) -> Result<LoginReceipt, String> {
+        self.receipts().keep(finished, Instant::now())
+    }
+
+    /// The login this receipt was given for, if it was begun with `state` and
+    /// the receipt hasn't run out or been used.
+    pub(crate) fn redeem(&self, receipt: &LoginReceipt, state: &str) -> Option<Finished> {
+        self.receipts().take(receipt, state, Instant::now())
+    }
+
+    pub(super) fn turn_down(&self, turned_down: TurnedDown) {
+        let sender = self.0.turned_down.0.lock().expect("never poisoned");
+        // The receiver lives as long as this.
+        let _ = sender.send(turned_down);
+    }
+
+    /// The logins that didn't work on the provider's website since last asked.
+    pub(crate) fn turned_down(&self) -> Vec<TurnedDown> {
+        let receiver = self.0.turned_down.1.lock().expect("never poisoned");
         receiver.try_iter().collect()
     }
 

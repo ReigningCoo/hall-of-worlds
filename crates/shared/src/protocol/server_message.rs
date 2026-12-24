@@ -14,10 +14,13 @@ use serde::{Deserialize, Serialize};
 /// From the server to a client.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum ServerMessage {
-    /// The answer to `Hello`: the ways to log in here.
-    LoginOptions { methods: Vec<LoginMethod> },
-    /// The account's characters, to choose from, delete or add to (if `can_create`), and the
-    /// difficulties a new one may have: on logging in, and again after one is deleted.
+    /// The answer to `Hello`: the ways to log in here, and the address providers send players back to
+    /// (`https://game.example.com`; a browser must have the game open from there), if any do.
+    LoginOptions {
+        methods: Vec<LoginMethod>,
+        address: Option<String>,
+    },
+    /// The account's characters, to choose from, delete or add to (if `can_create`), and the difficulties a new one may have: on logging in, and again after one is deleted.
     Characters {
         list: Vec<ListedCharacter>,
         can_create: bool,
@@ -25,8 +28,7 @@ pub enum ServerMessage {
     },
     /// The new character asked for wasn't made, and why: the client goes on choosing, nothing lost.
     CharacterRefused(String),
-    /// The character's difficulty (`None` while there is no character yet) and the ones the server
-    /// allows: after `Welcome`, after `SetDifficulty`, and whenever the server's change.
+    /// The character's difficulty (`None` while there is no character yet) and the ones the server allows: after `Welcome`, after `SetDifficulty`, and whenever the server's change.
     Difficulty {
         current: Option<Difficulty>,
         allowed: Difficulties,
@@ -226,13 +228,11 @@ pub enum ServerMessage {
     /// Ground the wilderness keeps level (pois' covered cells, `Cutout::flats`: a rectangle each, its
     /// open cells not levelled), with a cutout's first cell sent in each window (`WildHeights::with_flats`).
     FlatGround(Vec<crate::movement::FlatGround>),
-    /// The player has just found a poi in the wilderness, by seeing its way in or
-    /// stepping inside it: known from now on (not sent for towns, known to all).
+    /// The player has just found a poi in the wilderness, by seeing its way in or stepping inside it: known from now on (not sent for towns, known to all).
     PoiFound { kind: crate::poi::PoiKind },
-    /// The answer to `Credentials::Provider`: the provider's page to log in on, in the browser.
-    OpenLogin { url: String },
-    /// The player logged in on the provider's website: the token to log in with next time
-    /// (`Credentials::Session`), and the address the provider gave, for the menus. `Characters` follows.
+    /// The answer to `Credentials::Provider` and `LinkDiscord`: the provider's page to log in on, in the browser, and the `state` its receipt will come with.
+    OpenLogin { url: String, state: String },
+    /// The login is finished: the token to log in with next time (`Credentials::Session`), and the address the provider gave, for the menus. `Characters` follows.
     LoggedIn {
         session: SessionToken,
         email: EmailAddress,

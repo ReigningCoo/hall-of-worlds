@@ -4,7 +4,7 @@ use shared::protocol::LoginMethod;
 
 use super::config::providers_from;
 use super::discord::{DISCORD_SITE, DiscordSettings, discord_from, discord_user};
-use super::tests::{FakeProvider, come_back, variables};
+use super::tests::{BACK, FakeProvider, come_back, variables};
 use super::*;
 
 #[test]
@@ -108,7 +108,8 @@ fn a_discord_login_goes_through_discords_page_and_comes_back_with_the_user() {
     assert_eq!(logins.methods()[1], LoginMethod::Discord { invite });
     assert!(!logins.discord_only());
 
-    let (state, page) = logins.begin(shared::protocol::DISCORD).unwrap();
+    let begun = logins.begin(shared::protocol::DISCORD, BACK).unwrap();
+    let Begun { state, url: page } = begun;
     assert!(page.starts_with(&format!("{}/oauth2/authorize?", provider.base)));
     let url = url::Url::parse(&page).unwrap();
     let asked = |name: &str| {
@@ -119,21 +120,21 @@ fn a_discord_login_goes_through_discords_page_and_comes_back_with_the_user() {
     assert_eq!(asked("scope").as_deref(), Some("identify"));
     assert_eq!(asked("code_challenge_method").as_deref(), Some("S256"));
 
-    assert_eq!(come_back(&logins, &page, "good"), StatusCode::OK);
-    let finished = logins.finished();
-    assert_eq!(finished[0].state, state);
-    assert_eq!(finished[0].provider, "discord");
-    let Ok(Proved::Discord(user)) = &finished[0].proved else {
-        panic!("{:?}", finished[0].proved);
+    let receipt = come_back(&logins, &page, "good").receipt().unwrap();
+    let finished = logins.redeem(&receipt, &state).unwrap();
+    assert_eq!(finished.provider, "discord");
+    let Proved::Discord(user) = &finished.proved else {
+        panic!("{:?}", finished.proved);
     };
     assert_eq!(user.id, 80351110224678912);
     assert_eq!(user.name, "nelly");
 
     // No id, or a code Discord doesn't know.
     for code in ["noid", "unknown"] {
-        let (_, page) = logins.begin("discord").unwrap();
-        assert_eq!(come_back(&logins, &page, code), StatusCode::BAD_REQUEST);
-        assert!(logins.finished()[0].proved.is_err(), "{code}");
+        let page = logins.begin("discord", BACK).unwrap().url;
+        let back = come_back(&logins, &page, code);
+        assert_eq!(back.status, StatusCode::BAD_REQUEST);
+        assert_eq!(logins.turned_down().len(), 1, "{code}");
     }
 }
 
@@ -144,5 +145,5 @@ fn discord_only_offers_only_discord() {
     assert!(logins.discord_only());
     let invite = Some("https://discord.example.com/invite".to_owned());
     assert_eq!(logins.methods(), [LoginMethod::Discord { invite }]);
-    assert!(logins.begin("fake").is_err());
+    assert!(logins.begin("fake", BACK).is_err());
 }

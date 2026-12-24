@@ -24,10 +24,12 @@ pub enum LoggingIn {
     #[default]
     Not,
     /// The player chooses how to log in: with a provider, or as a guest if
-    /// `guests`. `failed` says why the last try didn't work.
+    /// `guests`. `elsewhere` says where to log in with an account when that
+    /// can't be done from here; `failed` why the last try didn't work.
     Choosing {
         providers: Vec<LoginProvider>,
         guests: bool,
+        elsewhere: Option<String>,
         failed: Option<String>,
     },
     /// Waiting while the player logs in on the provider's page, in their

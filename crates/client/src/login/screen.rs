@@ -52,6 +52,7 @@ fn asked(logging_in: &LoggingIn) -> Option<(String, bool, Vec<String>, Vec<&'sta
         LoggingIn::Choosing {
             providers,
             guests,
+            elsewhere,
             failed,
         } => {
             let labels = providers.iter();
@@ -62,7 +63,7 @@ fn asked(logging_in: &LoggingIn) -> Option<(String, bool, Vec<String>, Vec<&'sta
             };
             let (words, failed) = match failed {
                 Some(reason) => (format!("Logging in didn't work: {reason}."), true),
-                None => (choosing_words(*guests), false),
+                None => (choosing_words(*guests, elsewhere.as_deref()), false),
             };
             Some((words, failed, labels.collect(), shown))
         }
@@ -132,8 +133,13 @@ pub(super) fn show_screen(logging_in: Res<LoggingIn>, mut dom: Dom) {
     dom.set(&first, "class", "main");
 }
 
-fn choosing_words(guests: bool) -> String {
-    if guests {
+fn choosing_words(guests: bool, elsewhere: Option<&str>) -> String {
+    if let Some(elsewhere) = elsewhere {
+        match guests {
+            true => format!("{elsewhere} You can play as a guest here."),
+            false => elsewhere.to_owned(),
+        }
+    } else if guests {
         "Log in to keep your characters with your account, or play as a guest on this \
          computer."
             .into()

@@ -6,9 +6,9 @@
 use std::convert::Infallible;
 
 use bevy::prelude::*;
-use shared::protocol::LoginMethod;
+use shared::protocol::{ComeBack, LoginMethod, LoginReceipt};
 
-use super::{Finished, Membership};
+use super::{Begun, Finished, Membership, TurnedDown};
 use crate::accounts::{AccountId, DiscordKey, EmailKey};
 
 /// Stands in for the networked server's `Logins`.
@@ -36,7 +36,11 @@ impl Logins {
         match self.0 {}
     }
 
-    pub(crate) fn begin(&self, _name: &str) -> Result<(String, String), String> {
+    pub(crate) fn address(&self) -> &str {
+        match self.0 {}
+    }
+
+    pub(crate) fn begin(&self, _name: &str, _back: ComeBack) -> Result<Begun, String> {
         match self.0 {}
     }
 
@@ -44,7 +48,7 @@ impl Logins {
         match self.0 {}
     }
 
-    pub(crate) fn begin_link(&self, _account: AccountId) -> Result<(String, String), String> {
+    pub(crate) fn begin_link(&self, _account: AccountId, _back: ComeBack) -> Result<Begun, String> {
         match self.0 {}
     }
 
@@ -52,7 +56,11 @@ impl Logins {
         match self.0 {}
     }
 
-    pub(crate) fn finished(&self) -> Vec<Finished> {
+    pub(crate) fn redeem(&self, _receipt: &LoginReceipt, _state: &str) -> Option<Finished> {
+        match self.0 {}
+    }
+
+    pub(crate) fn turned_down(&self) -> Vec<TurnedDown> {
         match self.0 {}
     }
 

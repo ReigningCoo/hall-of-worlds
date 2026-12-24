@@ -21,7 +21,7 @@ pub enum LoginMethod {
     /// "Google".
     Provider { name: String, label: String },
     /// Logging in on Discord's website (plain OAuth2), started with
-    /// `Credentials::Provider(DISCORD.into())`. `invite` is the server's
+    /// `Credentials::Provider` naming it `DISCORD`. `invite` is the server's
     /// invitation to its Discord server, for a "Join our Discord" button.
     Discord { invite: Option<String> },
 }
@@ -52,10 +52,64 @@ pub enum Credentials {
     /// The token a server gave in `LoggedIn`, to log in again without the
     /// provider's website until it runs out.
     Session(SessionToken),
-    /// On this provider's website (`LoginMethod::Provider` named so): answered
-    /// with `OpenLogin`, then `LoggedIn` and `Characters` once done there, or
-    /// `LoginFailed`.
-    Provider(String),
+    /// On the website of the provider of this name (`LoginMethod::Provider`):
+    /// answered with `OpenLogin`. Once done there, the browser takes a
+    /// `LoginReceipt` to the game the way `back` says, and the game's
+    /// `ClientMessage::FinishLogin` is answered with `LoggedIn` and
+    /// `Characters`; or `LoginFailed` comes at any point.
+    Provider {
+        name: String,
+        back: ComeBack,
+    },
+}
+
+/// How a browser that has finished on a provider's website reaches the game
+/// that began the login, always on the browser's own device. Never an address:
+/// the server only ever sends a receipt to one of these.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ComeBack {
+    /// The game listens on this port of `127.0.0.1` (desktops).
+    Loopback { port: u16 },
+    /// The game is a page from the same address as the server's: the receipt
+    /// waits in the browser's local storage, under `receipt_key`.
+    Page,
+    /// The game is an app the device opens for `APP_SCHEME` addresses (phones).
+    App,
+}
+
+/// The scheme of the addresses that open the phone apps (`ComeBack::App`).
+pub const APP_SCHEME: &str = "hallofworlds";
+
+/// Where a login's receipt waits in a browser's local storage
+/// (`ComeBack::Page`), by the login's state (`ServerMessage::OpenLogin`).
+pub fn receipt_key(state: &str) -> String {
+    format!("hall-of-worlds-receipt {state}")
+}
+
+/// What the server gives a browser that has logged in on a provider's
+/// website, for the game on the same device to finish that login with
+/// (`ClientMessage::FinishLogin`): once, soon after, and only on the
+/// connection that began it.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct LoginReceipt(pub [u8; 32]);
+
+impl LoginReceipt {
+    /// As text, for an address or the browser's storage.
+    pub fn to_hex(&self) -> String {
+        to_hex(&self.0)
+    }
+
+    /// The receipt `to_hex` wrote, if this is one.
+    pub fn from_hex(text: &str) -> Option<Self> {
+        from_hex(text).map(Self)
+    }
+}
+
+/// By hand, so a receipt never reaches a log.
+impl fmt::Debug for LoginReceipt {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("LoginReceipt(hidden)")
+    }
 }
 
 /// A guest's secret: anyone holding it plays that guest. A client keeps one per

@@ -11,7 +11,7 @@ use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use ring::digest::{SHA256, digest};
 use serde_json::json;
-use shared::protocol::LoginMethod;
+use shared::protocol::{ComeBack, LoginMethod, LoginReceipt, receipt_key};
 
 use super::config::{ProviderSettings, callback_from, providers_from, secure_enough};
 use super::discord::DiscordSettings;
@@ -232,23 +232,50 @@ fn answer(status: StatusCode, body: serde_json::Value) -> Answer {
     )
 }
 
+/// How the games in tests are reached (`ComeBack`).
+pub(crate) const BACK: ComeBack = ComeBack::Loopback { port: 4321 };
+
+/// What the browser is given on coming back from a provider.
+pub(crate) struct CameBack {
+    pub status: StatusCode,
+    pub headers: HeaderMap,
+    pub page: String,
+}
+
+impl CameBack {
+    /// The receipt in the address it is sent on to, if it is.
+    pub(crate) fn receipt(&self) -> Option<LoginReceipt> {
+        let address = self.headers.get(header::LOCATION)?.to_str().unwrap();
+        let url = url::Url::parse(address).unwrap();
+        let found = url.query_pairs().find(|(key, _)| key == "receipt")?.1;
+        LoginReceipt::from_hex(&found)
+    }
+}
+
 /// A player coming back from the provider's page `url` with `code`, as the
-/// browser would: the page's status.
-pub(crate) fn come_back(logins: &Logins, url: &str, code: &str) -> StatusCode {
+/// browser would.
+pub(crate) fn come_back(logins: &Logins, url: &str, code: &str) -> CameBack {
     let url = url::Url::parse(url).unwrap();
     let state = url.query_pairs().find(|(key, _)| key == "state").unwrap().1;
     come_back_with(logins, &format!("state={state}&code={code}"))
 }
 
-pub(super) fn come_back_with(logins: &Logins, query: &str) -> StatusCode {
+pub(super) fn come_back_with(logins: &Logins, query: &str) -> CameBack {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .unwrap();
     let query = RawQuery(Some(query.to_owned()));
-    runtime
-        .block_on(callback::came_back(logins.clone(), query))
-        .0
+    runtime.block_on(async {
+        let answer = callback::came_back(logins.clone(), query).await;
+        let (parts, body) = answer.into_parts();
+        let body = axum::body::to_bytes(body, 10_000).await.unwrap();
+        CameBack {
+            status: parts.status,
+            headers: parts.headers,
+            page: String::from_utf8(body.to_vec()).unwrap(),
+        }
+    })
 }
 
 pub(super) fn variables(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
@@ -381,8 +408,8 @@ fn a_login_goes_through_the_providers_page_and_comes_back_with_the_address() {
             label: "Fake".into()
         }]
     );
-    assert!(logins.begin("google").is_err());
-    let (state, page) = logins.begin("fake").unwrap();
+    assert!(logins.begin("google", BACK).is_err());
+    let Begun { state, url: page } = logins.begin("fake", BACK).unwrap();
     let url = url::Url::parse(&page).unwrap();
     assert!(page.starts_with(&format!("{}/authorize?", provider.base)));
     let asked = |name: &str| {
@@ -398,13 +425,13 @@ fn a_login_goes_through_the_providers_page_and_comes_back_with_the_address() {
     );
     assert_eq!(asked("code_challenge_method").as_deref(), Some("S256"));
 
-    assert_eq!(come_back(&logins, &page, "good"), StatusCode::OK);
-    let finished = logins.finished();
-    assert_eq!(finished.len(), 1);
-    assert_eq!(finished[0].state, state);
-    assert_eq!(finished[0].provider, "fake");
-    let Ok(Proved::Email(email)) = &finished[0].proved else {
-        panic!("{:?}", finished[0].proved);
+    let back = come_back(&logins, &page, "good");
+    assert_eq!(back.status, StatusCode::SEE_OTHER);
+    let finished = logins.redeem(&back.receipt().unwrap(), &state).unwrap();
+    assert_eq!(finished.state, state);
+    assert_eq!(finished.provider, "fake");
+    let Proved::Email(email) = &finished.proved else {
+        panic!("{:?}", finished.proved);
     };
     assert_eq!(email, " Someone@Example.com");
     // The PKCE verifier sent is the one the challenge was made from.
@@ -413,8 +440,44 @@ fn a_login_goes_through_the_providers_page_and_comes_back_with_the_address() {
     assert_eq!(asked("code_challenge"), Some(challenge));
 
     // A state works once.
-    assert_eq!(come_back(&logins, &page, "good"), StatusCode::BAD_REQUEST);
-    assert!(logins.finished().is_empty());
+    let again = come_back(&logins, &page, "good");
+    assert_eq!(again.status, StatusCode::BAD_REQUEST);
+    assert!(again.receipt().is_none() && logins.turned_down().is_empty());
+}
+
+#[test]
+fn the_receipt_goes_only_to_the_browsers_own_device() {
+    let provider = FakeProvider::start();
+    let logins = provider.logins("secret");
+    let back_by = |back| {
+        let Begun { state, url } = logins.begin("fake", back).unwrap();
+        let came = come_back(&logins, &url, "good");
+        for (name, value) in [
+            (header::CACHE_CONTROL, "no-store"),
+            (header::REFERRER_POLICY, "no-referrer"),
+        ] {
+            assert_eq!(came.headers[name], value);
+        }
+        (state, came)
+    };
+    let to = |came: &CameBack| came.headers[header::LOCATION].to_str().unwrap().to_owned();
+
+    let (state, came) = back_by(BACK);
+    let start = format!("http://127.0.0.1:4321/login?state={state}&receipt=");
+    assert!(to(&came).starts_with(&start));
+
+    let (state, came) = back_by(ComeBack::App);
+    let start = format!("hallofworlds://login?state={state}&receipt=");
+    assert!(to(&came).starts_with(&start));
+
+    // A page keeps it in the browser, under the login's own key.
+    let (state, came) = back_by(ComeBack::Page);
+    assert_eq!(came.status, StatusCode::OK);
+    assert!(came.receipt().is_none());
+    let start = format!("localStorage.setItem(\"{}\", \"", receipt_key(&state));
+    let kept = came.page.split_once(&start).unwrap().1;
+    let receipt = LoginReceipt::from_hex(&kept[..64]).unwrap();
+    assert!(logins.redeem(&receipt, &state).is_some());
 }
 
 #[test]
@@ -426,25 +489,31 @@ fn a_login_that_goes_wrong_comes_back_with_why() {
         ("unknown", None),
         ("", Some("error=access_denied")),
     ] {
-        let (state, page) = logins.begin("fake").unwrap();
-        let status = match query {
+        let Begun { state, url: page } = logins.begin("fake", BACK).unwrap();
+        let back = match query {
             Some(query) => come_back_with(&logins, &format!("state={state}&{query}")),
             None => come_back(&logins, &page, code),
         };
-        assert_eq!(status, StatusCode::BAD_REQUEST);
-        let finished = logins.finished();
-        assert!(finished[0].proved.is_err(), "{code}");
+        assert_eq!(back.status, StatusCode::BAD_REQUEST);
+        assert!(back.receipt().is_none());
+        assert_eq!(logins.turned_down()[0].state, state, "{code}");
     }
     assert_eq!(
-        come_back_with(&logins, "state=made-up&code=good"),
+        come_back_with(&logins, "state=made-up&code=good").status,
         StatusCode::BAD_REQUEST
     );
-    assert_eq!(come_back_with(&logins, ""), StatusCode::BAD_REQUEST);
+    assert_eq!(come_back_with(&logins, "").status, StatusCode::BAD_REQUEST);
     // Given up on, it can't be finished.
-    let (state, _) = logins.begin("fake").unwrap();
+    let state = logins.begin("fake", BACK).unwrap().state;
     logins.forget(&state);
     let query = format!("state={state}&code=good");
-    assert_eq!(come_back_with(&logins, &query), StatusCode::BAD_REQUEST);
+    let back = come_back_with(&logins, &query);
+    assert_eq!(back.status, StatusCode::BAD_REQUEST);
+    // Nor once it only waits for its game.
+    let Begun { state, url } = logins.begin("fake", BACK).unwrap();
+    let receipt = come_back(&logins, &url, "good").receipt().unwrap();
+    logins.forget(&state);
+    assert!(logins.redeem(&receipt, &state).is_none());
 }
 
 #[test]

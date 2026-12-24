@@ -370,6 +370,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
         },
         ServerMessage::LoginOptions {
             methods: vec![LoginMethod::Guest],
+            address: Some("https://game.example.com".into()),
         },
         ServerMessage::Characters {
             list: vec![ListedCharacter {
