@@ -8093,6 +8093,7 @@ dependencies = [
  "base64 0.22.1",
  "brotli",
  "image",
+ "proc-macro2",
  "resvg",
  "ron",
  "serde",
