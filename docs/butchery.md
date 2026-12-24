@@ -6,7 +6,7 @@ parent: Gameplay
 
 # Butchery
 
-An animal you kill leaves its body where it fell: farm animals, wild herds and wolves alike. People leave no body, only what they wore and carried. Back to [Gameplay](gameplay).
+An animal you kill leaves its body where it fell: farm animals, wild herds and wolves alike. People leave a body too if they had anything on them, holding what they wore and carried. Back to [Gameplay](gameplay).
 
 ## What a body holds
 
@@ -34,4 +34,4 @@ Each part needs some skill to take whole. Meat and the hide are the easiest, and
 
 What you would get depends on your own skill, so two people looking at the same body can see different qualities. A part one of you takes is gone for everyone.
 
-Meat and organs can be cooked. Hides can't be cured into leather yet.
+Meat and organs can be cooked. Hides can be made into leather at a Tannery, with the Leatherwork ability.

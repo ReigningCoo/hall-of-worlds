@@ -40,7 +40,7 @@ When you switch away from the game, single player pauses and saves, and the musi
 
 ## iOS
 
-There is an iOS app for iPhones and iPads, but it can't be installed yet: it isn't signed, which iOS needs for any app outside the App Store.
+There is an iOS app for iPhones and iPads, but you can't install it yet: for now it goes only to the project's own testers.
 
 ## A server
 

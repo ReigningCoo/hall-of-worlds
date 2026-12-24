@@ -23,7 +23,7 @@ A body has places for clothes and armour: head, neck, shoulders, arms, torso, wa
 | Outer | Armour, and over the feet, sabatons |
 | Over | Cloth worn over armour: surcoats and tabards |
 
-Only one thing goes on each layer of a place. Something can only be put on or taken off when nothing on a higher layer covers it, so armour comes off before the padding under it. Some armour has its own padding and takes the Middle layer as well: you can't wear a gambeson under a full harness.
+Only one thing goes on each layer of a place. You can put on or take off something under a higher layer, such as the padding under your armour, but it takes longer, more so the heavier what covers it is. Some armour has its own padding and takes the Middle layer as well: you can't wear a gambeson under a full harness.
 
 A piece counts only for the places it really covers: a mail coat that reaches the knee guards the waist, not the legs.
 

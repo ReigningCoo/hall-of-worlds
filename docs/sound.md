@@ -57,11 +57,11 @@ Each key's entry has:
 
 | Field | Meaning |
 | --- | --- |
-| `files` | None yet |
-| `gain` | None yet |
-| `pitch` | None yet |
-| `channel` | None yet |
-| `looped` | None yet |
+| `files` | The sound files, by their paths in `assets/`. One is picked at random each time |
+| `gain` | How loud it plays: 1 is as recorded (if left out), 0.5 half that |
+| `pitch` | How far the pitch may stray each time, as a share: 0.05 is up to 5% higher or lower. 0 if left out |
+| `channel` | Which volume in Settings it goes by: `Effects` (if left out), `Ambience` or `Interface` |
+| `looped` | `true` for a sound that plays round and round, such as rain. `false` if left out |
 
 **Fallback:** a key with no entry plays its parent's sound, the key with its last part taken off: `combat.hit.cut.hard` plays `combat.hit.cut`'s, then `combat.hit`'s, then `combat`'s. A key with nothing at any level plays nothing. So one entry for `step` gives every footstep a sound, and an entry for `step.snow` gives snow its own. Keys only differ where a sound could differ, so a bank can be as broad or as fine as you like.
 
