@@ -52,7 +52,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     let mut opened: Vec<Opened> = Vec::new();
     let mut unheard = Vec::new();
     // What each site level's denizens know of its traps (traps plan PR 9).
-    let own_traps = crate::sites::traps::denizen_traps(world);
+    let own_traps = crate::sites::traps::denizen_traps(world, clients);
     for (&place, population) in &mut world.populations.0 {
         let here = || {
             everyone

@@ -10,6 +10,7 @@
 
 use bevy::prelude::*;
 use shared::glass::GlassColour;
+use shared::herb::Rgb;
 use shared::item::Item;
 use shared::material::{Category, Material};
 use shared::stock::Stock;
@@ -29,6 +30,8 @@ pub struct StockLook {
     pub cut: Option<Blank>,
     /// Glass's colour (glass and pottery plan PR 1), `None` for other stock.
     pub glass: Option<GlassColour>,
+    /// The colour fibre, thread or cloth was dyed; `None` for its own.
+    pub dyed: Option<Rgb>,
 }
 
 impl StockLook {
@@ -46,6 +49,7 @@ impl StockLook {
                 cells: (shape.width, shape.height),
                 cut: None,
                 glass: None,
+                dyed: None,
             });
         }
         let stock = item.stock()?;
@@ -56,6 +60,7 @@ impl StockLook {
             cells: (shape.width, shape.height),
             cut: item.wood_cut().map(|cut| cut.blank),
             glass: stock.glass_colour(),
+            dyed: (stock.textile.as_ref()).and_then(|textile| textile.colour),
         })
     }
 }
@@ -75,11 +80,15 @@ pub(super) fn stock_parts(
     if let Some(parts) = super::stock_glass::glass_or_clay_parts(look, cell, meshes, materials) {
         return parts;
     }
-    let material = materials.add(material_of(look.material));
+    let mut plain = material_of(look.material);
+    if let Some(Rgb(red, green, blue)) = look.dyed {
+        plain.base_color = Color::srgb_u8(red, green, blue);
+    }
     let darker = materials.add(StandardMaterial {
-        base_color: material_of(look.material).base_color.darker(0.12),
-        ..material_of(look.material)
+        base_color: plain.base_color.darker(0.12),
+        ..plain.clone()
     });
+    let material = materials.add(plain);
     // The middle of each cell, in rows from the top of the picture.
     let cells = (0..look.cells.1).flat_map(|row| {
         (0..look.cells.0).map(move |column| {

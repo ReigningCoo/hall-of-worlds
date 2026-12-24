@@ -84,7 +84,19 @@ pub(super) fn keep_shop(bench: Res<super::bench::Bench>, here: ShopHere, mut sho
     }
 }
 
+/// How far from the player, in cells, a campfire heats a Workbench's work:
+/// facing the bench, they can't face the fire too.
+const NEAR: i64 = 2;
+
 impl ShopHere<'_, '_> {
+    /// Whether a lit campfire burns within `NEAR` cells of `at`.
+    fn fire_near(&self, at: shared::spot::Spot) -> bool {
+        let level = &self.dungeon.level;
+        let (px, py) = at.cell();
+        (py - NEAR..=py + NEAR)
+            .any(|y| (px - NEAR..=px + NEAR).any(|x| level.campfire_at(x, y).is_some()))
+    }
+
     /// The workshop the player is at now.
     fn now(&self) -> ShopNow {
         let mut now = ShopNow {
@@ -103,6 +115,7 @@ impl ShopHere<'_, '_> {
             && tools.craft == Craft::Workbench
         {
             now.bench = Some((piece.at, tools.tools().to_vec()));
+            now.fire = self.fire_near(at.0);
             return now;
         }
         let poi = self.dungeon.info.as_ref().and_then(|info| info.kind.poi());

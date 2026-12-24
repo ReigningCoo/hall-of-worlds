@@ -159,6 +159,21 @@ pub(super) fn lying(
     found.cloned().ok_or("that isn't in reach")
 }
 
+/// Everything in the bags in the player's reach, nearest first.
+pub(crate) fn all_lying(client: &Client, world: &mut ServerWorld) -> Vec<Item> {
+    let Some((site, index, at)) = standing_at(client) else {
+        return Vec::new();
+    };
+    let size = client.size();
+    let reach = super::reach::Reach {
+        site,
+        index,
+        at,
+        size,
+    };
+    reach.all(world)
+}
+
 /// The player's own quest item lying in reach, if `item` is it: it lies for
 /// them alone (`quests::find_here`), so taking it takes nothing from a bag.
 pub(super) fn own_find(

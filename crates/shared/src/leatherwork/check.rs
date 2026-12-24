@@ -5,7 +5,7 @@ use super::{
     LeatherJob, LeatherStep, Leathershop, LeatherworkOrder, MakeRefused, Making, Product,
     part_uses, plan_making,
 };
-use crate::craft::{Draft, Planned, Quench, WorkHistory, roll_id};
+use crate::craft::{Draft, Planned, Quench, WorkHistory, first_roll, roll_id};
 use crate::id::Id;
 use crate::item::{Inventory, Item, Quality};
 use crate::skill::Skills;
@@ -215,15 +215,17 @@ impl Inventory {
                         quality: Quality::Common,
                     },
                 };
-                let (product, planned) = checked
+                let (product, rolls, planned) = checked
                     .with_making(|making| {
                         let product = making.check()?;
-                        part_uses(making, product, checked.rolls)?;
-                        Ok((product, plan_making(making, skills)))
+                        let (rolls, _) =
+                            first_roll(checked.rolls, |rolls| part_uses(making, product, rolls))?;
+                        Ok((product, rolls, plan_making(making, skills)))
                     })
                     .map_err(LeatherRefused::Make)?;
                 Ok(LeatherChecked::Make(Box::new(MakeChecked {
                     product,
+                    rolls,
                     planned,
                     ..checked
                 })))

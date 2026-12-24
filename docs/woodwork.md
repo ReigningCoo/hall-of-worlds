@@ -95,7 +95,9 @@ Using Woodwork opens the Woodwork panel, with your Inventory beside it.
 - **The row of steps:** left to right. Drag a step along the row to move it, or off the row to take it out. Under each step are spaces for what goes into it: drag logs and wood from your Inventory or the ground into them, and click one to take it out.
 - **On the right:** **Start**, how many times to make it, and what one run makes, at the least quality it can be, with the chance of success under it. **Clear** empties the bench.
 
-A plan says which pieces of wood it takes and which tools its row must have, in any order; the spaces show what each needs. Casks, standing barrels and sieves need a **fire** close by, to steam-bend their wood, and a fire hardens the points of arrows, bolts and darts: face a lit campfire, fireplace or hearth, or work in a town. A cask can also be **toasted** inside at a fire, so what ages in it ages faster.
+**Casks, furniture, boxes and oil presses** are built of many pieces. Put one piece in each space; more like it (the same wood and cut, no worse, and seasoned if it is) are used as needed, carried or lying within reach. A Pin takes about 10 kg of staves, a Tun more than 200 kg.
+
+A plan says which pieces of wood it takes and which tools its row must have, in any order; the spaces show what each needs. Casks, standing barrels and sieves need a **fire** close by, to steam-bend their wood, and a fire hardens the points of arrows, bolts and darts: face a lit campfire, fireplace or hearth, have a lit campfire within two cells of the Workbench you face, or work in a town. A cask can also be **toasted** inside at a fire, so what ages in it ages faster.
 
 While it runs, the steps fade, then colour fills along them as each is done. Each step takes 20 or 30 seconds, less with practice in its skill. **Stop**, moving or being hurt calls it off.
 

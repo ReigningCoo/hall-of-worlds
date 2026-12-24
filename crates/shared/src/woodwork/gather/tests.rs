@@ -1,0 +1,153 @@
+use crate::cask::{CaskSize, Toast};
+use crate::craft::Draft;
+use crate::crafting_bench::new_tool;
+use crate::id::{Id, stand_ins};
+use crate::item::{Inventory, Item, ItemKind, Quality, StackLimits};
+use crate::item_form::RollRequest;
+use crate::material::Material;
+use crate::skill::Skills;
+use crate::woodwork::*;
+
+/// Pieces as riven or sawn from a seasoned log, ids from `first`.
+fn pieces(blank: Blank, count: u128, first: u128) -> Vec<Item> {
+    let cut = WoodCut {
+        blank,
+        green_day: None,
+    };
+    let piece = |n| {
+        let id = Id::for_test(first + n);
+        let grams = blank.usual_grams();
+        new_wood_piece(Material::Oak, cut, grams, Quality::Common, id, None)
+    };
+    (0..count).map(piece).collect()
+}
+
+fn with_tools(tools: &[ItemKind]) -> Inventory {
+    let mut inventory = Inventory::default();
+    for (n, &kind) in tools.iter().enumerate() {
+        let tool = new_tool(Id::for_test(900 + n as u128), kind, Quality::Common);
+        (inventory.give(tool, StackLimits::default(), &mut stand_ins())).unwrap();
+    }
+    inventory
+}
+
+fn make(kind: ItemKind, request: RollRequest, parts: &[&Item]) -> WoodworkOrder {
+    let product = Product::of(kind).unwrap();
+    WoodworkOrder {
+        steps: product.tools.to_vec(),
+        work: Work::Make {
+            draft: Draft::new(kind, None, request),
+            parts: parts.iter().map(|part| part.id).collect(),
+            metal: Vec::new(),
+            finish: None,
+            toast: Toast::Untoasted,
+        },
+        bench: None,
+        count: 1,
+    }
+}
+
+fn check(order: &WoodworkOrder, lying: &[Item]) -> Result<Box<MakeChecked>, WoodRefused> {
+    let shop = Workshop {
+        town: true,
+        fire: true,
+        lying,
+        ..Workshop::default()
+    };
+    match with_tools(&[]).check_woodwork(order, &shop, &Skills::default())? {
+        WoodChecked::Make(made) => Ok(made),
+        WoodChecked::Process(_) => panic!("a making"),
+    }
+}
+
+#[test]
+fn every_cask_can_be_made_from_riven_staves() {
+    for size in CaskSize::ALL {
+        let request = RollRequest {
+            cask_size: Some(size),
+            ..RollRequest::NONE
+        };
+        let needed = size.oak_grams() * (100 + WASTE_PERCENT) / 100;
+        let count = needed.div_ceil(Blank::Stave.usual_grams()) + 2;
+        let staves = pieces(Blank::Stave, u128::from(count), 1);
+        let order = make(ItemKind::Cask, request, &[&staves[0], &staves[1]]);
+        let made = check(&order, &staves).unwrap_or_else(|why| panic!("{size:?}: {why:?}"));
+        // Each box takes just what it needs, and no stave is in both.
+        let uses = made.with_making(|making| part_uses(making, made.product, made.rolls));
+        let mut used: Vec<Id> = Vec::new();
+        for (part, wanted) in made.gathered.iter().zip(uses.unwrap()) {
+            let taking = part.taking(wanted.taken());
+            let grams: u32 = taking.iter().map(|(_, grams)| grams).sum();
+            assert_eq!(grams, wanted.taken(), "{size:?}");
+            used.extend(taking.iter().map(|(piece, _)| piece.id));
+        }
+        let all = used.len();
+        used.sort();
+        used.dedup();
+        assert_eq!(used.len(), all, "{size:?}");
+        // Too few are refused.
+        let few = &staves[..staves.len() / 2];
+        let why = check(&order, few).map(|_| ());
+        assert!(matches!(
+            why,
+            Err(WoodRefused::Make(MakeRefused::TooLittle(_)))
+        ));
+    }
+}
+
+#[test]
+fn everything_built_of_pieces_can_be_made_from_usual_ones() {
+    for product in PRODUCTS.iter().filter(|one| one.built_of_pieces()) {
+        let mut lying = Vec::new();
+        let mut named = Vec::new();
+        for (at, &blank) in product.parts.iter().enumerate() {
+            named.push(lying.len());
+            lying.extend(pieces(blank, 150, 1000 * (at as u128 + 1)));
+        }
+        let parts: Vec<&Item> = named.iter().map(|&at| &lying[at]).collect();
+        let order = make(product.kind, RollRequest::NONE, &parts);
+        if let Err(why) = check(&order, &lying) {
+            panic!("{:?}: {why:?}", product.kind);
+        }
+    }
+}
+
+#[test]
+fn only_wood_like_the_piece_named_is_used_with_it_and_the_named_last() {
+    let mut staves = pieces(Blank::Stave, 4, 1);
+    staves[1].quality = Some(Quality::Poor);
+    staves[2].quality = Some(Quality::Rare);
+    let green = WoodCut {
+        blank: Blank::Stave,
+        green_day: Some(0),
+    };
+    let id = Id::for_test(20);
+    let cut = new_wood_piece(Material::Oak, green, 2000, Quality::Common, id, None);
+    let mut lying = staves.clone();
+    lying.push(cut);
+    lying.extend(pieces(Blank::Billet, 3, 30));
+    let shop = Workshop {
+        lying: &lying,
+        ..Workshop::default()
+    };
+    let named = &staves[..1];
+    let gathered = with_tools(&[]).gather_wood(named, &shop);
+    let taken: Vec<Id> = (gathered[0].taking(u32::MAX).iter())
+        .map(|(piece, _)| piece.id)
+        .collect();
+    // The Common one before the Rare; not the Poor, the green or the billets.
+    assert_eq!(taken, [4, 3, 1].map(Id::for_test));
+}
+
+#[test]
+fn a_bow_is_still_one_stave() {
+    let stave = pieces(Blank::Stave, 1, 1);
+    let mut small = stave.clone();
+    if let Some(crate::item_form::ItemForm::Stock(form)) = &mut small[0].form {
+        form.grams = 100;
+    }
+    small.extend(pieces(Blank::Stave, 5, 10));
+    let order = make(ItemKind::Bow, RollRequest::NONE, &[&small[0]]);
+    let why = check(&order, &small).map(|_| ());
+    assert_eq!(why, Err(WoodRefused::Make(MakeRefused::TooLittle(0))));
+}

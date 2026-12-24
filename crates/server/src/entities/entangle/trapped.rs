@@ -26,6 +26,8 @@ pub(crate) struct TrapMob {
     /// One of the level's own (not an escort or The Way Inn's folk), which
     /// knows its traps (`sites::traps`' `denizens.rs`).
     pub(crate) denizen: bool,
+    /// Whose companion it is, which knows the traps they do.
+    pub(crate) owner: Option<Id>,
 }
 
 /// Every mob of the population on `place`, as traps see it.
@@ -41,6 +43,7 @@ pub(crate) fn mobs_for_traps(world: &ServerWorld, place: (SiteId, u32)) -> Vec<T
             grams: one.kind.def().weight,
             levitating: one.levitating(),
             denizen: one.is_denizen(),
+            owner: one.companion().map(|tie| tie.owner),
         })
         .collect()
 }

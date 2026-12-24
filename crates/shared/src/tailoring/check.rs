@@ -5,7 +5,7 @@ use super::{
     MakeRefused, Making, Process, ProcessRefused, Processed, Product, TailorJob, TailorStep,
     TailorUses, TailoringOrder, Tailorshop, plan_making, plan_process, uses,
 };
-use crate::craft::{Draft, Planned, Quench, roll_id};
+use crate::craft::{Draft, Planned, Quench, first_roll, roll_id};
 use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::skill::Skills;
@@ -258,14 +258,17 @@ impl Inventory {
                     },
                     planned: unplanned(),
                 };
-                let (product, used, planned) = checked
+                let (product, rolls, used, planned) = checked
                     .with_making(|making| {
                         let product = making.check()?;
-                        let used = uses(making, &product, checked.rolls, skills)?;
-                        Ok((product, used, plan_making(making, skills)))
+                        let (rolls, used) = first_roll(checked.rolls, |rolls| {
+                            uses(making, &product, rolls, skills)
+                        })?;
+                        Ok((product, rolls, used, plan_making(making, skills)))
                     })
                     .map_err(TailorRefused::Make)?;
                 checked.product = product;
+                checked.rolls = rolls;
                 checked.uses = used;
                 checked.planned = planned;
                 Ok(TailorChecked::Make(Box::new(checked)))

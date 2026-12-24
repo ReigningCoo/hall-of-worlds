@@ -33,7 +33,7 @@ fn with_kindling() -> TestClient {
     test
 }
 
-fn make_campfire(test: &mut TestClient) {
+pub(super) fn make_campfire(test: &mut TestClient) {
     test.send(&[ClientMessage::UseAbility {
         ability: Ability::MakeCampfire,
         target: None,

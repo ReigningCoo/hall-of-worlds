@@ -7,7 +7,7 @@
 
 use bevy::prelude::*;
 use shared::brewing::brewed_into;
-use shared::craft::{Taken, take_material};
+use shared::craft::{MaterialUse, Taken, take_material};
 use shared::item::{Item, Quality};
 use shared::protocol::Woodworked;
 use shared::woodwork::{Fit, MakeChecked, make, part_uses, rolled};
@@ -28,14 +28,20 @@ pub(super) fn land_make(
     let uses = uses
         .inspect_err(|why| debug!("Not woodworking: {why:?}"))
         .ok()?;
-    for (part, used) in checked.parts.iter().zip(&uses) {
-        let mut left = part.clone();
-        match take_material(&mut left, *used, new_id()) {
-            Some(Taken::Whole) => {
-                take_piece(hands, world, part.id);
+    for (part, used) in checked.gathered.iter().zip(&uses) {
+        for (piece, grams) in part.taking(used.taken()) {
+            let used = MaterialUse {
+                grams,
+                waste_percent: 0,
+            };
+            let mut left = piece.clone();
+            match take_material(&mut left, used, new_id()) {
+                Some(Taken::Whole) => {
+                    take_piece(hands, world, piece.id);
+                }
+                Some(Taken::Cut(_)) => keep_rest(hands, world, left),
+                None => {}
             }
-            Some(Taken::Cut(_)) => keep_rest(hands, world, left),
-            None => {}
         }
     }
     for part in &checked.metal {

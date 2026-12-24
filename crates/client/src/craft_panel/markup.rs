@@ -167,7 +167,7 @@ macro_rules! craft_worker {
     () => {
         concat!(
             r#"<span nowrap valign="middle"><p class="faint">Worker</p>"#,
-            r#"<select id="worker" width="170"><option value="you">You</option></select></span>"#
+            r#"<select id="worker" width="170" title="Who does the work. A hireling uses what is in their own pack, never what is in yours."><option value="you">You</option></select></span>"#
         )
     };
 }

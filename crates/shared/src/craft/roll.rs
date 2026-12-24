@@ -21,3 +21,26 @@ pub fn roll_id<'a>(parts: impl IntoIterator<Item = &'a Item>) -> Id {
     });
     Id::stand_in(rolled.value())
 }
+
+/// The rolls tried for what a draft leaves open, before saying why it can't
+/// be made.
+const TRIES: i64 = 16;
+
+/// The first of `rolls` and the rolls after it that `check` allows, with what
+/// it gave: what a draft leaves open is never rolled as something needing
+/// more, or other, than was put in, while anything else can be made. When
+/// none can, why the first can't.
+pub fn first_roll<T, E>(rolls: Id, check: impl Fn(Id) -> Result<T, E>) -> Result<(Id, T), E> {
+    let why = match check(rolls) {
+        Ok(found) => return Ok((rolls, found)),
+        Err(why) => why,
+    };
+    let next = rolls.seed().derive("another roll");
+    (1..TRIES)
+        .map(|at| Id::stand_in(next.at(&[at])))
+        .find_map(|rolls| Some((rolls, check(rolls).ok()?)))
+        .ok_or(why)
+}
+
+#[cfg(test)]
+mod tests;

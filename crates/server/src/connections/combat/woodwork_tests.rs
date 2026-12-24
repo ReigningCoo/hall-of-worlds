@@ -7,14 +7,16 @@
 use shared::cask::Toast;
 use shared::craft::Draft;
 use shared::crafting_bench::{Craft, new_tool};
+use shared::creature::CreatureKind;
 use shared::door::Side;
 use shared::facing::Heading;
 use shared::furniture::{Furniture, Material, Piece, Wood};
 use shared::id::Id;
 use shared::item::{Item, ItemKind, Quality, StackLimits};
-use shared::item_form::RollRequest;
+use shared::item_form::{ItemOrder, RollRequest, make_item};
 use shared::material::Material as Timber;
 use shared::protocol::{BenchAsk, ClientMessage, DevBench, Landed, ServerMessage, Woodworked};
+use shared::rng::Seed;
 use shared::site::{DevArea, DevLayout, DevMobs};
 use shared::skill::SkillId;
 use shared::woodcutting::new_log;
@@ -207,4 +209,82 @@ fn moving_calls_woodwork_off() {
     assert!(test.client.woodwork.is_none(), "the runs left go too");
     run(&mut test, SLOW_TICKS, false);
     assert_eq!(count_of(&test, ItemKind::Bowl), 0);
+}
+
+/// A wooden Mallet, whichever roll of the kind is one.
+fn mallet(id: u128) -> Item {
+    let order = ItemOrder::plain(ItemKind::Hammer, Quality::Common);
+    let mut inside = shared::id::stand_ins();
+    (0..)
+        .map(|seed| {
+            let (id, seed) = (Id::for_test(id), Seed::new(seed));
+            make_item(&order, CreatureKind::Human, id, seed, None, &mut inside)
+        })
+        .find(shared::woodwork::is_mallet)
+        .unwrap()
+}
+
+/// A cask at a Workbench with a campfire beside it, from more staves than its
+/// two boxes name, carried and lying: each used is taken once.
+#[test]
+fn a_cask_is_built_of_many_staves_at_a_workbench_by_a_fire() {
+    let mut test = in_a_workshop(true);
+    let kindling = shared::woodcutting::new_kindling(Timber::Oak, 5, Id::for_test(80), None);
+    give(&mut test, kindling);
+    (test.client.sheet.abilities).learn_from(&test.client.inventory);
+    test.send(&[ClientMessage::Face(Heading::EAST)]);
+    super::campfire_tests::make_campfire(&mut test);
+    run(&mut test, shared::campfire::light_ticks() + 1, false);
+    crate::sites::sync_campfires(std::slice::from_mut(&mut test.client), &mut test.world);
+    test.send(&[ClientMessage::Face(Heading::NORTH)]);
+    give(
+        &mut test,
+        new_tool(Id::for_test(92), ItemKind::Drawknife, Quality::Common),
+    );
+    give(&mut test, mallet(93));
+    let cut = WoodCut {
+        blank: Blank::Stave,
+        green_day: None,
+    };
+    let stave = |n| {
+        let id = Id::for_test(n);
+        new_wood_piece(Timber::Oak, cut, 2000, Quality::Common, id, None)
+    };
+    for n in 100..104 {
+        give(&mut test, stave(n));
+    }
+    for n in 104..110 {
+        crate::ground::put_down(&mut test.client, &mut test.world, stave(n));
+    }
+    received(&mut test);
+    let request = RollRequest {
+        cask_size: Some(shared::cask::CaskSize::Pin),
+        ..RollRequest::NONE
+    };
+    let order = WoodworkOrder {
+        steps: vec![Tool::Drawknife, Tool::Mallet],
+        work: Work::Make {
+            draft: Draft::new(ItemKind::Cask, None, request),
+            parts: vec![Id::for_test(100), Id::for_test(101)],
+            metal: Vec::new(),
+            finish: None,
+            toast: Toast::Medium,
+        },
+        bench: Some((6, 10)),
+        count: 1,
+    };
+    test.send(&[ClientMessage::Woodwork(order)]);
+    assert!(test.client.fight.pending.is_some(), "it winds up");
+    run(&mut test, 2 * SLOW_TICKS, false);
+    assert_eq!(landed(&mut test).len(), 1);
+    let grams = |item: &Item| item.stock().map_or(0, |stock| stock.grams);
+    let carried = &test.client.inventory;
+    let carried: u32 = (carried.items.iter())
+        .flat_map(|placed| placed.item.members())
+        .map(grams)
+        .sum();
+    let lying = crate::ground::all_lying(&test.client, &mut test.world);
+    let left = carried + lying.iter().map(grams).sum::<u32>();
+    // 8 kg and a quarter more, of the 20 kg there were.
+    assert_eq!(left, 10_000);
 }
