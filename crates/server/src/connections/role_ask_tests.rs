@@ -221,7 +221,7 @@ fn an_admin_hands_a_role_given_by_hand_back_to_discord() {
 #[test]
 fn a_player_is_refused_before_any_account_is_looked_for() {
     let (mut accounts, _, mut client, end) = staff(PLAYER);
-    let nobody = shared::id::Id(uuid::Uuid::from_u128(77));
+    let nobody = shared::protocol::CharacterId(shared::id::Id(uuid::Uuid::from_u128(77)));
     let asks = [
         RoleAsk::Give {
             character: nobody,
