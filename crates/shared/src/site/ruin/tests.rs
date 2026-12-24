@@ -50,10 +50,9 @@ fn no_ruin_changes_nothing() {
     assert_eq!(plain.ruin, 0);
     let plan = Plan::new(&plain, seed);
     assert!(plan.floors() >= 1);
-    assert_eq!(plan.level(0), Plan::new(&plain, seed).level(0));
-    assert!(
-        cells_of(&plan.level(0).level).all(|(x, y)| plan.level(0).level.cell(x, y) != Cell::Hole)
-    );
+    let floor = plan.level(0);
+    assert_eq!(floor, Plan::new(&plain, seed).level(0));
+    assert!(cells_of(&floor.level).all(|(x, y)| floor.level.cell(x, y) != Cell::Hole));
 }
 
 /// Damage only takes cells away: anything left is as the plan made it.

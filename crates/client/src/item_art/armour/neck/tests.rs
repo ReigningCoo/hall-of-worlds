@@ -1,5 +1,6 @@
 use super::*;
 use crate::item_art::body::trunk_half;
+use crate::item_art::tests::side_by_side::side_by_side;
 use shared::armour::Style;
 use shared::armour::neck::roll;
 use shared::body::{Joint, Side};
@@ -79,18 +80,19 @@ fn inside(frame: &Frame, point: Vec3) -> f32 {
 
 #[test]
 fn worn_pieces_stay_off_the_body() {
+    let looks: Vec<_> = looks().collect();
     for kind in [
         CreatureKind::Human,
         CreatureKind::Giant,
         CreatureKind::Kobold,
     ] {
         let frame = Frame::of(kind).unwrap();
-        for look in looks() {
+        side_by_side(&looks, |look| {
             let model = build(&look.form, &frame);
             for corner in model.parts.iter().flat_map(|(_, t)| t.iter().flatten()) {
                 let depth = inside(&frame, *corner);
                 assert!(depth < 1.0, "{kind:?} {:?} {corner} {depth}", look.form);
             }
-        }
+        });
     }
 }
