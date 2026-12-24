@@ -15,3 +15,7 @@ Dying ends what was killing the character or was laid on them to harm them (`Eff
 ## 2026-12-24: What a plan leaves open
 
 A craft never rolls an open choice (any make, any design) as something needing more, or other, material than was put in, while the plan allows anything that can be made. Refusing one piece in three for a choice nobody made read as a fault.
+
+## 2026-12-24: Players near each other share the wilderness's creatures
+
+Players 4 blocks (256 cells) apart or nearer are in one live area, which grows to hold them all, where each used to have their own unless they stood in the middle of another's. Two areas can't both hold a block, so with one each, some of the land round a player had no creatures in it for them. An area's players may be at most 6 blocks across, as its level is made whole; a crowd spread wider has several, and still sees each other.
